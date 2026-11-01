@@ -830,3 +830,8 @@ small), then E3 (a structural reduction), then E4.
   16/31 tight patterns (paper fig:wall; phase 2 = phase 1 reflected, middle row constant). But the
   300 heaviest glue patterns fall into 45 classes up to symmetry, and windows of that wall carry
   only 3.5% of the mass, so the glue is varied.
+* **VERIFIED, stronger form: `period2_density_le_half_add_forbidden`.** Every period-2 oscillator has
+  density ≤ 1/2 + 10·φ, where φ is the fraction of its 3×3 pair windows (both phase orders) that lie
+  in `p2forbidden`. The penalty is M = 10·den (9.79·den is needed). New general lemma
+  `GCert.period2_density_le_add_bad`. The avoid theorem is the case φ = 0. This is a stability
+  theorem like the activity one: excess density needs windows of the two oscillators, in proportion.

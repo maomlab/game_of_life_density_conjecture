@@ -1091,7 +1091,7 @@ Lean name & statement & file \\
 \lean{period2\_no\_activity\_bound} & $p=2$: no bound density $+\kappa$ activity $\le 1/2$, $\kappa>0$ & \lean{Period2Sharp} \\
 \lean{oscillator\_density\_period2\_le} & $p=2$: density $\le 2033/4000=0.50825$ & \lean{Period2Thin} \\
 \lean{Thin.tendsto\_c2thin} & $p=2$: the LP values of $3\times k$ pair windows converge to $c^\ast_2$ (\cref{prop:thin}) & \lean{ThinWindow} \\
-\lean{period2\_density\_le\_half\_of\_avoid} & $p=2$: density $\le1/2$ if no $3\times3$ pair window is one of $328$ windows of two oscillators & \lean{Period2Forbid} \\
+\lean{period2\_density\_le\_half\_add\_forbidden} & $p=2$: density $\le\frac12+10\,\phi$, $\phi$ the fraction of $3\times3$ windows among $328$ windows of two oscillators & \lean{Period2Forbid} \\
 \lean{oscillator\_density\_le\_8\_13} & every period: phase-averaged density $\le 8/13$ & \lean{Bound813} \\
 \lean{oscillator\_density\_le\_16\_31} & every period: phase-averaged density $\le 16/31$ & \lean{Bound332} \\
 \lean{oscillator\_density\_le\_88\_171} & every period: phase-averaged density $\le 88/171$ & \lean{BoundG} \\
@@ -2041,16 +2041,24 @@ $\langle(14,0),(4,2)\rangle$ and $\langle(16,0),(7,2)\rangle$, $634$ of the $679
 patterns, gives $1/2$ to six decimals. Forbidding windows of genuine orbits is not a relaxation of
 the problem, but on $3\times3$ it yields a theorem of a new kind.
 
-\begin{theorem}[\lean{period2\_density\_le\_half\_of\_avoid}]\label{thm:p2forbid}
-Let $x$ be an oscillator whose period divides $2$, and suppose that no $3\times3$ window of the pair
-$(x,F(x))$ or $(F(x),x)$ coincides with a mixed $3\times3$ pair window of the period-2 oscillators
-on the tori $\langle(5,0),(2,5)\rangle$ and $\langle(5,0),(2,4)\rangle$, in any orientation. Then
-$x$ has density at most $1/2$.
+\begin{theorem}[\lean{period2\_density\_le\_half\_add\_forbidden},
+\lean{period2\_density\_le\_half\_of\_avoid}]\label{thm:p2forbid}
+Call a $3\times3$ window of the pair $(x,F(x))$ or $(F(x),x)$ \emph{forbidden} if it coincides with a
+mixed $3\times3$ pair window of the period-2 oscillators on the tori $\langle(5,0),(2,5)\rangle$ and
+$\langle(5,0),(2,4)\rangle$, in any orientation. Every oscillator $x$ whose period divides $2$
+satisfies
+\[
+  \dens_2(x;v,n)\le\tfrac12+10\,\phi(x;v,n)+\varepsilon\qquad\text{for all large }n\text{ and all }v,
+\]
+where $\phi(x;v,n)$ is the fraction of forbidden windows among the $2n^2$ windows of the box. In
+particular an oscillator without forbidden windows has density at most $1/2$.
 \end{theorem}
 
 The proof in Lean (\lean{GolDensity/Period2Forbid.lean}) uses the exact certificate of the
-restricted LP, with the forbidden patterns penalised by an extra objective factor that vanishes on
-oscillators avoiding them (the generalized certificates of \cref{sec:new}). So on the smallest
+restricted LP, with the forbidden patterns penalised by an extra objective factor of $-10$ times
+the denominator (the generalized certificates of \cref{sec:new}; the largest penalty needed is
+$9.79$ times the denominator). Like the activity bound of \cref{thm:activity}, the theorem is a
+stability statement: excess density needs forbidden windows, in proportion. So on the smallest
 window the period-2 obstruction is not diffuse: it is two specific oscillators of density $1/2$,
 whose windows the relaxation combines into mixtures denser than any genuine orbit.
 

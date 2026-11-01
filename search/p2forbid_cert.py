@@ -7,7 +7,7 @@ logs/p2_forbid_33_exact.pkl) proves L*(P0(0) + P1(0)) + sum of e1, e2 transfers 
 pattern that is not forbidden.  As a GCert (GolDensity/General.lean, s = (0, 0)) this becomes
   den * P0(0) + [e1, e2 transfers] + [e3 transfer h(a) = L*a on the origin] + extra <= c
 with den = 2L, c = L, and one extra factor on all 18 window cells equal to -M on the forbidden
-patterns and 0 elsewhere (M = the largest excess of a forbidden pattern).  The extra tree only
+patterns and 0 elsewhere (M = 10 den, above the largest excess 9.79 den of a forbidden pattern).  The extra tree only
 collapses all-zero subtrees, so its nonzero leaves sit at depth 18 and spell out the forbidden
 patterns; the list `p2forbidden` of those patterns is written to the data module as well.
 usage: python3 p2forbid_cert.py OUTDIR R FILES      (run from search/)"""
@@ -70,9 +70,11 @@ trees.append(('node', ('leaf', 0), ('leaf', L)))
 C, D = L, 2 * L
 isf = np.isin(pats, np.array(forb, dtype=np.int64))
 assert max(tot[~isf]) <= C, "certificate fails on an allowed pattern"
-M = int(max(tot[isf]) - C)
-print(f"c/den = {C}/{D} = 1/2; largest excess of a forbidden pattern M = {M} = {M / D:.4f} * den",
-      flush=True)
+Mneed = int(max(tot[isf]) - C)
+M = 10 * D                                   # a round penalty: density <= 1/2 + 10 * frequency
+assert M >= Mneed
+print(f"c/den = {C}/{D} = 1/2; largest excess of a forbidden pattern {Mneed} = {Mneed / D:.4f} * den; "
+      f"penalty M = 10 * den", flush=True)
 
 
 def build_nz(vals):
