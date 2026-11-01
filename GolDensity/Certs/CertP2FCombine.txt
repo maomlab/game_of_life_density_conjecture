@@ -1,0 +1,6 @@
+theorem certP2F_bnb : bdfs certP2F.base.c certP2F.base.W.length 0 certP2F.mfactors = true := by
+  show bdfs certP2F.base.c (12 + 6) 0 certP2F.mfactors = true
+  refine bdfs_of_prefixes _ 12 6 0 _ (fun l hl => ?_)
+  rcases l with _ | ⟨v0, _ | ⟨v1, _ | ⟨v2, _ | ⟨v3, _ | ⟨v4, _ | ⟨v5, _ | ⟨_, _⟩⟩⟩⟩⟩⟩⟩ <;> simp only [List.length_cons, List.length_nil] at hl <;> try omega
+  cases v0 <;> cases v1 <;> cases v2 <;> cases v3 <;> cases v4 <;> cases v5
+  exacts [certP2F_p0, certP2F_p1, certP2F_p2, certP2F_p3, certP2F_p4, certP2F_p5, certP2F_p6, certP2F_p7, certP2F_p8, certP2F_p9, certP2F_p10, certP2F_p11, certP2F_p12, certP2F_p13, certP2F_p14, certP2F_p15, certP2F_p16, certP2F_p17, certP2F_p18, certP2F_p19, certP2F_p20, certP2F_p21, certP2F_p22, certP2F_p23, certP2F_p24, certP2F_p25, certP2F_p26, certP2F_p27, certP2F_p28, certP2F_p29, certP2F_p30, certP2F_p31, certP2F_p32, certP2F_p33, certP2F_p34, certP2F_p35, certP2F_p36, certP2F_p37, certP2F_p38, certP2F_p39, certP2F_p40, certP2F_p41, certP2F_p42, certP2F_p43, certP2F_p44, certP2F_p45, certP2F_p46, certP2F_p47, certP2F_p48, certP2F_p49, certP2F_p50, certP2F_p51, certP2F_p52, certP2F_p53, certP2F_p54, certP2F_p55, certP2F_p56, certP2F_p57, certP2F_p58, certP2F_p59, certP2F_p60, certP2F_p61, certP2F_p62, certP2F_p63]

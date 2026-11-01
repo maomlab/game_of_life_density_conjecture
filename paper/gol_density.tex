@@ -1087,6 +1087,7 @@ Lean name & statement & file \\
 \lean{period2\_no\_activity\_bound} & $p=2$: no bound density $+\kappa$ activity $\le 1/2$, $\kappa>0$ & \lean{Period2Sharp} \\
 \lean{oscillator\_density\_period2\_le} & $p=2$: density $\le 2033/4000=0.50825$ & \lean{Period2Thin} \\
 \lean{Thin.tendsto\_c2thin} & $p=2$: the LP values of $3\times k$ pair windows converge to $c^\ast_2$ (\cref{prop:thin}) & \lean{ThinWindow} \\
+\lean{period2\_density\_le\_half\_of\_avoid} & $p=2$: density $\le1/2$ if no $3\times3$ pair window is one of $328$ windows of two oscillators & \lean{Period2Forbid} \\
 \lean{oscillator\_density\_le\_8\_13} & every period: phase-averaged density $\le 8/13$ & \lean{Bound813} \\
 \lean{oscillator\_density\_le\_16\_31} & every period: phase-averaged density $\le 16/31$ & \lean{Bound332} \\
 \lean{oscillator\_density\_le\_88\_171} & every period: phase-averaged density $\le 88/171$ & \lean{BoundG} \\
@@ -2028,6 +2029,26 @@ and the heaviest glue a dead one (\cref{fig:pieces}\panel{b,c}). The oscillator 
 ($15\%$) as well, joined by oscillators on $\langle(12,0),(5,2)\rangle$,
 $\langle(14,0),(4,2)\rangle$ (the one whose rotor cannot be split) and $\langle(16,0),(7,2)\rangle$
 (\lean{search/p2\_pieces\_gpu.py}).
+
+On $3\times3$ these two oscillators account for the whole excess. If their $328$ mixed $3\times3$ pair
+windows are forbidden, the LP value drops from $16/31$ to exactly $1/2$, with an exact rational
+certificate; forbidding either set alone gives $0.5025$ or $0.5017$ (\lean{search/p2\_forbid.py}).
+Forbidding windows of genuine orbits is not a relaxation of the problem, but it yields a theorem of
+a new kind.
+
+\begin{theorem}[\lean{period2\_density\_le\_half\_of\_avoid}]\label{thm:p2forbid}
+Let $x$ be an oscillator whose period divides $2$, and suppose that no $3\times3$ window of the pair
+$(x,F(x))$ or $(F(x),x)$ coincides with a mixed $3\times3$ pair window of the period-2 oscillators
+on the tori $\langle(5,0),(2,5)\rangle$ and $\langle(5,0),(2,4)\rangle$, in any orientation. Then
+$x$ has density at most $1/2$.
+\end{theorem}
+
+The proof in Lean (\lean{GolDensity/Period2Forbid.lean}) uses the exact certificate of the
+restricted LP, with the forbidden patterns penalised by an extra objective factor that vanishes on
+oscillators avoiding them (the generalized certificates of \cref{sec:new}). So on the smallest
+window the period-2 obstruction is not a diffuse phenomenon: it is two specific oscillators of
+density $1/2$, whose windows can be combined, through the window, into mixtures that are denser
+than any genuine orbit.
 
 Beyond $3\times4$ we use the softmax distribution of the smoothed dual of \cref{sec:lp} at
 $\beta=10^4$ as an approximate optimum; on $4\times3$ it reproduces the exact $3\times4$ split to

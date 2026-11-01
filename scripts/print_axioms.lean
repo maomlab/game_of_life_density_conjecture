@@ -61,3 +61,4 @@ import GolDensity
 #print axioms Thin.c2thin_antitone
 #print axioms Thin.cstar2_le_c2thin
 #print axioms Thin.tendsto_c2thin
+#print axioms period2_density_le_half_of_avoid

@@ -801,3 +801,13 @@ small), then E3 (a structural reduction), then E4.
   kind in the checker. Proof strategy suggested: discharging plus "dangerous configurations"
   (as in the four-colour theorem) — certify 1/2 away from windows of a finite list of small
   oscillators, and analyse the neighbourhoods of those windows separately on larger windows.
+* **VERIFIED: `period2_density_le_half_of_avoid` (`GolDensity/Period2Forbid.lean`, standard axioms).**
+  A period-2 oscillator none of whose 3×3 pair windows (`p2win x v t`) is in `p2forbidden` (the
+  328 mixed windows of the oscillators on ⟨(5,0),(2,5)⟩ and ⟨(5,0),(2,4)⟩) has density ≤ 1/2.
+  - The certificate (`search/p2forbid_cert.py`) is a GCert on the 18-cell pair window: the exact
+    rational tables (den 1.2·10⁹), a time transfer for the phase average, and an extra factor of
+    −M on the forbidden patterns (M = 9.79·den).
+  - New general lemma `GCert.period2_density_le_of_extra`: a GCert with life/lifeBack constraints
+    and nonnegative extra terms bounds period-2 densities.
+  - `VTree.mem_nzPaths`: a nonzero tree value means the window is a listed path.
+  - Kernel cost: 2 prefix modules, about 5 CPU-min.

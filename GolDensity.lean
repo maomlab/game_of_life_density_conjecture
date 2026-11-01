@@ -34,3 +34,4 @@ import GolDensity.Main
 import GolDensity.Period2Sharp
 import GolDensity.Period2Thin
 import GolDensity.ThinWindow
+import GolDensity.Period2Forbid
