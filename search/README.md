@@ -60,6 +60,9 @@ linear algebra), python-sat (SAT searches), torch with MPS (GPU solver in `ext/`
 | `p2cert.py gpu\|export w0 h0 w1 h1 ...` | period-2 certificates on shaped thin windows: GPU solve, trust-region polish, rounding, slack-aware tree compression, Lean export (`CertP2C*`); `make_p2t_lean.py` writes `GolDensity/Period2Thin.lean` |
 | `p2_export.py` | first version for equal 3 x h blocks (superseded by `p2cert.py`; its 36 MB tables were too large for Lean) |
 | `p2_split.py split\|half FILE\|--reps` | stator/rotor test for period 2: can the rotor be split into two parts that each give, with the stator, a set of maximal degree 3 (then Elkies' theorem would give 1/2)? Five of the nine types of density-1/2 period-2 cycles split, four do not |
+| `p2_critical.py w` | critical graphs of the period-2 cylinder problem (vertical period `w`): the column-pair edges on cycles of mean exactly 1/2; their walks are all density-1/2 orbits of vertical period `w` (growth rates of the components) |
+| `p2_coboundary.py COLS ROWS` | tightness test: is there a certificate on the pair window that is tight on every pattern of every known density-1/2 orbit (tori ≤ 32 cells, plus cylinder orbits with `CYL=2,3,...`)? A linear system; inconsistency would prove c(W) > 1/2 |
+| `p2_genuine_mass.py COLS ROWS` | splits the optimal period-2 pseudo-measure into genuine extremal patterns and glue, by type (static, complementary, mixed) |
 
 Regeneration (from this directory):
 ```

@@ -138,6 +138,79 @@ the window, a fat extremal set) is consistent with c*₂ = 1/2 and *no* finite c
 none of the candidates above survives. Next cheapest probes: the certificate-class variant of the
 rotor split; automaton transfers on 3-column strips.
 
+## Characterizing the period-2 obstruction (2026-11-01, after v0.3.0)
+
+User question: rather than push the thin-window certificates further, characterize the obstruction
+for period 2; would graph theory help?
+
+**Framing (graph theory that helps).**
+* *Max-mean cycles and circulations.* By `prop:thin`, c*₂ is a max-mean problem on a graph Γ whose
+  vertices are two-column strips (infinite height, both phases) and whose edges are admissible
+  three-column strips; certificates are potentials (LP / Karp duality). For vertical period w
+  (cylinders) Γ_w is finite, its maximal cycle mean is exactly 1/2 (w ≤ 7), and the density-1/2
+  orbits of vertical period w are exactly the walks in the *critical graph* (max-plus algebra). The
+  thin LP of height k is the same problem on a quotient that identifies strips with equal height-k
+  statistics; its excess is a circulation on the quotient that does not lift. A finite certificate
+  needs a potential that is local and additive in the height. Cylinder potentials always exist
+  but may depend on the whole column: this is a failure of a *local* coboundary (Livšic) theorem in
+  2D.
+* *Cohomology of pattern graphs.* Tightness on genuine extremal orbits is a linear system. With
+  one transfer it is a potential problem on a graph (consistent iff every cycle has zero charge);
+  with two it is the same question on a 2-complex. An inconsistency would rigorously prove
+  c(W) > 1/2 on windows far beyond LP reach.
+* *Perfect colourings.* F(A) = ¬A means that (A, ¬A) is a perfect 2-colouring of the king graph
+  with closed-neighbourhood matrix [[6,3],[3,6]], det 27 ≠ 0. So by Herva–Kari (Theory Comput.
+  Syst. 2023, Cor. 22) every complementary oscillator is doubly periodic.
+
+**Graph theory that does not help (much).** Spectral / Hoffman-type ratio bounds are weak: for sets
+of maximal degree 3 in the king graph (still lifes, and the stator S) the bound is
+(3+4)/(8+4) = 7/12. Delsarte / positive-definite cuts were already tested and add nothing. Hall /
+matching (inject S into D) is equivalent to the statement; local certificates are exactly local
+fractional transports, so it gives no new leverage.
+
+**Experiments.**
+* `search/p2_critical.py w`: critical graphs of the cylinder problem. w=4: 90 states, largest
+  component growth rate 1.659; w=5: 616 states, 1.463; w=6: 120 states, 1.554. These are
+  infinite extremal families with positive entropy.
+* `search/p2_coboundary.py COLS ROWS` (with `CYL=2,3,4,5`): the tightness system for all 24 684
+  density-1/2 cycles of period 1 or 2 on tori ≤ 32 cells plus the cylinder orbits is **consistent**
+  on every pair window up to 5×5 and 3×8. Caveat: unknowns outnumber equations, so the test is weak.
+  So the known extremal orbits do not conflict.
+* Extremal patterns are rare: 884 of 44 919 admissible 3×3 pair patterns occur in a known
+  density-1/2 orbit.
+* `search/p2_genuine_mass.py 3 3`: the optimal pseudo-measure of maximal support (16/31, 185
+  patterns) splits as follows.
+  - Genuine extremal patterns carry 82% of the mass: 19% still-life pieces at density exactly 1/2,
+    0% complementary pieces, and 62% mixed rotor/stator pieces at density 0.569.
+  - Glue carries 18%: mixed patterns of density 0.352 that occur in no known extremal orbit,
+    including the cylinders of w = 6.
+  - The glue is near-genuine: of the 68 glue patterns, 16 are 1 flip from a genuine pattern (always
+    an edge cell), 8 are 2 flips away and 44 are 3. It is rotor-rich: rotor fraction 0.44 against
+    0.30 in the genuine part.
+* `p2_genuine_mass.py 3 4` (88/171; 1 436 of 679 842 admissible patterns are genuine): genuine
+  77%, of which static 14% at 0.542 (no longer exactly 1/2) and mixed 63% at 0.533; complementary
+  0%; glue 23%, all mixed, at 0.450.
+* **Reading:** the obstruction is not a conflict among extremal orbits. The relaxation
+  over-represents the dense parts of genuine pieces, mostly mixed rotor/stator ones (on 3×4 also
+  dense static ones), and replaces their sparse surroundings by slightly corrupted copies that
+  always contain rotor cells. Complementary pieces never appear (and are rigid). A proof has to
+  control how dense pieces sit next to rotor activity.
+
+**Next ideas, in order of value per effort.**
+1. *Glue across heights:* the glue grew from 18% (3×3) to 23% (3×4). Repeat on 3×5 or 3×6 from the GPU
+   softmax primal. Does the glue fraction shrink, and do the dense mixed pieces stay the same? A
+   stable family of dense mixed pieces would be the concrete target for a structural (Hales-style)
+   argument.
+2. *Mixed-region structure:* classify the density-1/2 orbits whose windows are mixed (rotor and
+   stator together). They form the walls of the 16/31 and 88/171 tight patterns. Find out whether
+   maximizing measures can contain such regions with positive frequency or only as thin
+   interfaces between still-life and rotor phases.
+3. *Overdetermined tightness test:* larger extremal families (w = 7 cylinders; tori N ≤ 36;
+   still-life tile families; walls stacked at all spacings). An inconsistency would be a rigorous,
+   LP-free proof that c(W) > 1/2 on big windows, and its witness would show the obstruction.
+4. *Lifting test:* decompose optimal thin pseudo-measures into vertically periodic strips (cycles
+   of the de Bruijn graph) and locate the face matchings that do not lift.
+
 ## Status and priorities (re-evaluated 2026-10-30, evening)
 
 | Direction | State |

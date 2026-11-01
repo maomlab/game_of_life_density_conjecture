@@ -1947,6 +1947,57 @@ in both directions, and boxes up to $9\times9$, but no $10\times10$ box and no t
 structures thus grow with the window, consistent with the slow decrease of the LP values, and we
 found no sign of a fixed dense structure behind them.
 
+\paragraph{What the excess is made of.} A certificate of value exactly $1/2$ is tight at every
+window position of every period-2 orbit of density $1/2$, since summed over one period its
+inequality becomes an equality. For a given window this is a system of linear equations in the
+transfer tables. With one transfer it is a potential problem on a graph, solvable if and only if
+every cycle has total charge zero; with two it is the same question for a two-dimensional complex.
+We collected the patterns of all $24\,684$ cycles of density $1/2$ and period $1$ or $2$ on tori
+with at most $32$ cells, in all orientations and both phase orders. We added the cylinder orbits of
+vertical period $w\le5$. For a fixed $w$ these are the walks in the \emph{critical graph} of the
+max-mean-cycle problem of \cref{sec:strips}: the edges of the column-pair graph that lie on cycles
+of mean exactly $1/2$. This graph has components with exponential growth (growth rates $1.66$,
+$1.46$ and $1.55$ per column for $w=4,5,6$), so these are infinite families. On every pair window
+up to $5\times5$ and $3\times8$ the system is consistent (\lean{search/p2\_coboundary.py},
+\lean{search/p2\_critical.py}). The test is weak, because these systems have more unknowns than
+equations, but as far as it goes the known extremal orbits do not conflict: a certificate could be
+tight on all of them at once. The obstruction therefore involves patterns that occur in no
+density-$1/2$ orbit.
+
+Patterns that occur in some density-$1/2$ orbit are rare. They are $884$ of the $44\,919$
+admissible patterns of the $3\times3$ pair window, and $1\,436$ of the $679\,842$ of the $3\times4$
+window. Yet the optimal pseudo-measures of maximal support put most of their mass on them
+(\lean{search/p2\_genuine\_mass.py}). We split each window into \emph{static} (both phases equal
+on the whole window), \emph{complementary} (the second phase the negation of the first) and
+\emph{mixed}, and call \emph{glue} the patterns that occur in no known extremal orbit:
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{$3\times3$, value $16/31$} & \multicolumn{2}{c}{$3\times4$, value $88/171$} \\
+ & mass & density & mass & density \\
+\midrule
+genuine, static & $0.194$ & $0.500$ & $0.140$ & $0.542$ \\
+genuine, complementary & $0$ & & $0$ & \\
+genuine, mixed & $0.624$ & $0.569$ & $0.628$ & $0.533$ \\
+glue (all mixed) & $0.182$ & $0.352$ & $0.232$ & $0.450$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+None of the glue occurs on the cylinders with $w=6$ either. On $3\times3$ all $68$ glue patterns lie
+within three cell flips of genuine extremal patterns ($16$ within one flip, always of an edge
+cell), and they are rotor-rich: rotor fraction $0.44$, against $0.30$ in the genuine part. So the
+relaxation over-represents the dense parts of genuine pieces, mostly pieces in which rotor and
+stator mix, and replaces their sparse surroundings by slightly corrupted copies that always contain
+rotor cells. On $3\times3$ the static pieces stay at exactly $1/2$, Elkies' certificate being tight
+on them; on $3\times4$ dense static pieces are over-represented too, next to mixed glue.
+Complementary pieces never appear, and they are rigid. A configuration with $F(A)=\neg A$ is
+exactly a perfect two-colouring of the king graph in which every closed neighbourhood of a cell of
+either colour has six cells of that colour and three of the other. By a theorem of Herva and Kari
+\cite[Cor.~22]{herva2023} it is therefore doubly periodic. A proof for period~$2$ has to control
+how dense pieces sit next to rotor activity. Purely static regions are handled by Elkies' argument
+and purely complementary ones are periodic.
+
 \begin{table}[t]
 \centering
 \caption{LP values. ``Exact'' marks rational optima. Entries ``$\le$'' are upper bounds
@@ -2067,7 +2118,7 @@ maximized over all lattices of that index. For $N=1$ and $N=3$ the only cycles a
 \label{fig:torus}
 \end{figure}
 
-\subsection{Transfer matrices for periodic strips}
+\subsection{Transfer matrices for periodic strips}\label{sec:strips}
 Orbits that are periodic in only one spatial direction live on an infinite strip. They can be
 analysed exactly by walking along the strip one column at a time, the transfer-matrix method of
 one-dimensional statistical mechanics and symbolic dynamics. Fix a vertical period $w$ and a
