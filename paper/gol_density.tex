@@ -2007,6 +2007,27 @@ relaxation over-represents the dense parts of genuine pieces, mostly pieces in w
 stator mix, and replaces their sparse surroundings by slightly corrupted copies that always contain
 rotor cells. On $3\times3$ the static pieces stay at exactly $1/2$, Elkies' certificate being tight
 on them; on $3\times4$ dense static pieces are over-represented too, next to mixed glue.
+The genuine mixed pieces come from very few oscillators. We attribute each piece to the smallest
+period-2 orbit on a torus that contains it (\lean{search/p2\_pieces.py}). On $3\times3$, $32\%$
+of the mass then comes from one oscillator on the $20$-cell torus $\langle(5,0),(2,4)\rangle$
+(rotor fraction $2/5$) and $30\%$ from one on the $25$-cell torus $\langle(5,0),(2,5)\rangle$
+(rotor fraction $7/25$). The latter is the main supplier on $4\times3$ ($35\%$) and on $3\times5$
+($15\%$) as well, joined by oscillators on $\langle(12,0),(5,2)\rangle$,
+$\langle(14,0),(4,2)\rangle$ (the one whose rotor cannot be split) and $\langle(16,0),(7,2)\rangle$
+(\lean{search/p2\_pieces\_gpu.py}).
+
+Beyond $3\times4$ we use the softmax distribution of the smoothed dual of \cref{sec:lp} at
+$\beta=10^4$ as an approximate optimum; on $4\times3$ it reproduces the exact $3\times4$ split to
+within one percentage point (\lean{search/p2\_glue\_gpu.py}). On $3\times5$ the picture changes:
+only $49\%$ of the mass lies on known genuine patterns, the genuine mixed pieces are now sparse
+(density $0.38$), and the glue is dense ($51\%$ of the mass, density $0.59$). This is not an
+artefact of an incomplete list of extremal orbits, as far as we can test it. A SAT solver finds
+none of the $60$ heaviest glue patterns ($16\%$ of the mass, mostly with a live centre in both
+phases) in any period-2 orbit of density exactly $1/2$ on a twisted torus with at most $48$ cells,
+while it finds genuine patterns on tori of $24$ to $32$ cells (\lean{search/p2\_extend\_sat.py}).
+So as the window grows, the relaxation keeps the same few oscillators but moves the excess from
+over-weighted genuine pieces into dense patterns that occur in no extremal orbit.
+
 Complementary pieces never appear, and they are rigid. A configuration with $F(A)=\neg A$ is
 exactly a perfect two-colouring of the king graph in which every closed neighbourhood of a cell of
 either colour has six cells of that colour and three of the other. By a theorem of Herva and Kari

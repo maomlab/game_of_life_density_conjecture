@@ -775,6 +775,16 @@ small), then E3 (a structural reduction), then E4.
   calibrated on 4×3, where it reproduces the exact 3×4 split):
   - 3×5: genuine 49% (static 14% at 0.538, mixed 35% at 0.384), glue 51% (mixed, 0.586);
   - the roles flip relative to 3×3 and 3×4, where the glue is sparse;
-  - caveat: the known genuine set covers only 0.02% of 3×5 patterns. `search/p2_extend_sat.py`
-    asks SAT whether the heaviest glue patterns lie in density-1/2 orbits on tori ≤ 48 cells
-    (running).
+  - caveat: the known genuine set covers only 0.02% of 3×5 patterns. But `search/p2_extend_sat.py`
+    finds none of the 60 heaviest glue patterns (16% of the mass, mostly with a live centre in both
+    phases) in any period-2 orbit of density exactly 1/2 on a twisted torus with N ≤ 48 cells (no
+    timeouts; the same encoding finds genuine patterns at N = 24–32), so the glue is real.
+* **Which oscillators supply the fake solutions** (`search/p2_pieces.py`, `p2_pieces_gpu.py`).
+  - 3×3: 32% from the oscillator on ⟨(5,0),(2,4)⟩ (N = 20, rotor 2/5) and 30% from the one on
+    ⟨(5,0),(2,5)⟩ (N = 25, rotor 7/25).
+  - 4×3: the N = 25 oscillator carries 35%, the N = 20 one 12%, plus ⟨(12,0),(5,2)⟩ 9%,
+    ⟨(14,0),(4,2)⟩ 5% (the non-splittable one) and ⟨(16,0),(7,2)⟩ 2%.
+  - 3×5: the N = 25 oscillator carries 15%, the others 3–4% each.
+  - So the obstruction is organised around a handful of small oscillators that mix rotor and
+    stator. A structural argument could start from the N = 25 oscillator: what must surround its
+    dense windows?
