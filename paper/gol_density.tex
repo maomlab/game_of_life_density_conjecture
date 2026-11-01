@@ -2007,11 +2007,24 @@ relaxation over-represents the dense parts of genuine pieces, mostly pieces in w
 stator mix, and replaces their sparse surroundings by slightly corrupted copies that always contain
 rotor cells. On $3\times3$ the static pieces stay at exactly $1/2$, Elkies' certificate being tight
 on them; on $3\times4$ dense static pieces are over-represented too, next to mixed glue.
+\begin{figure}[tbp]
+\centering
+\input{figures/pieces.tex}
+\caption{(\textbf{a}) The period-2 oscillator on the torus $\langle(5,0),(2,5)\rangle$ in its two
+phases, two periods in each direction; dark cells are live in both phases, blue cells in one
+phase only. (\textbf{b}) The three heaviest genuine mixed patterns of the optimal pseudo-measure of
+the $3\times3$ pair window (value $16/31$), each in its two phases, with its probability; the
+outlined centre cell is live in both phases. (\textbf{c}) The three heaviest glue patterns, which
+occur in no known density-$1/2$ orbit; their centre cell is dead in both phases.}
+\label{fig:pieces}
+\end{figure}
+
 The genuine mixed pieces come from very few oscillators. We attribute each piece to the smallest
 period-2 orbit on a torus that contains it (\lean{search/p2\_pieces.py}). On $3\times3$, $32\%$
 of the mass then comes from one oscillator on the $20$-cell torus $\langle(5,0),(2,4)\rangle$
 (rotor fraction $2/5$) and $30\%$ from one on the $25$-cell torus $\langle(5,0),(2,5)\rangle$
-(rotor fraction $7/25$). The latter is the main supplier on $4\times3$ ($35\%$) and on $3\times5$
+(rotor fraction $7/25$; \cref{fig:pieces}\panel{a}). The heaviest genuine pieces have a live centre
+and the heaviest glue a dead one (\cref{fig:pieces}\panel{b,c}). The oscillator on $\langle(5,0),(2,5)\rangle$ is the main supplier on $4\times3$ ($35\%$) and on $3\times5$
 ($15\%$) as well, joined by oscillators on $\langle(12,0),(5,2)\rangle$,
 $\langle(14,0),(4,2)\rangle$ (the one whose rotor cannot be split) and $\langle(16,0),(7,2)\rangle$
 (\lean{search/p2\_pieces\_gpu.py}).

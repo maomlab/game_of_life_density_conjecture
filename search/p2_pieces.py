@@ -79,3 +79,30 @@ for o, m in sorted(orbmass.items(), key=lambda t: -t[1])[:6]:
     for j in reversed(range(8, 8 + 2*b)):
         print("   " + "".join("#" if Z0[j, i] else "." for i in range(8, 8 + 2*a)) + "   " +
               "".join("#" if Z1[j, i] else "." for i in range(8, 8 + 2*a)))
+# data for paper/figures/make_pieces_fig.py
+import json
+def grid_of(code, t):
+    return [[(code >> (t * 9 + j * 3 + i)) & 1 for i in range(3)] for j in range(3)]
+def distinct(cands, m):
+    # one representative per mass value (equal masses are symmetric images)
+    out = []
+    for n in cands:
+        if all(abs(mu[n] - mu[q]) > 1e-7 for q in out):
+            out.append(n)
+        if len(out) == m:
+            break
+    return out
+gen_top = distinct([n for n in order if mixed[n] and pat2orb.get(int(pats[n]))], 3)
+glue_top = distinct([n for n in order if mixed[n] and not pat2orb.get(int(pats[n]))], 3)
+def orbit_crop(oid, w, h):
+    a, b, s, xx = orbs_list[oid]
+    Z0 = unfold(a, b, s, xx, 48); Z1 = life(Z0)
+    return [[[int(Z[8 + j, 8 + i]) for i in range(w)] for j in range(h)] for Z in (Z0, Z1)]
+o212 = next(o for o, (a, b, s, r) in enumerate(info) if (a, b, s) == (5, 5, 2))
+json.dump({"orbit": {"lattice": [5, 2, 5], "phases": orbit_crop(o212, 10, 10)},
+           "genuine": [{"mass": float(mu[n]), "dens": float(val[n]),
+                        "phases": [grid_of(int(pats[n]), 0), grid_of(int(pats[n]), 1)]} for n in gen_top],
+           "glue": [{"mass": float(mu[n]), "dens": float(val[n]),
+                     "phases": [grid_of(int(pats[n]), 0), grid_of(int(pats[n]), 1)]} for n in glue_top]},
+          open('../paper/figures/pieces.json', 'w'), indent=1)
+print("wrote ../paper/figures/pieces.json")
