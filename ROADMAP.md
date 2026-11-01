@@ -894,3 +894,9 @@ small), then E3 (a structural reduction), then E4.
   at the full window: the optimal face is large (the maximal-support optimum has 82% of its glue
   mass on depth-1 patterns, but other optima avoid them), and the dangerous configurations are not
   tiny seeds.
+* **G1 seams: glue is not mainly a seam** (`search/p2_glue_depth.py`). Depth of a glue pattern = the
+  largest h such that all its slices of h consecutive rows are genuine. Glue mass by depth: 3×3
+  (exact optimum) 82% depth 1, 18% depth 2; 3×4 (exact) 43% / 32% / 25% at depths 1/2/3; 3×5 (top
+  300, 43% of the glue) 29% / 21% / 21% / 29% at depths 1–4. Seams between two genuine slabs
+  (depth l−1) carry only a quarter of the glue; the rest is non-genuine already on thinner slices,
+  at every height and evenly spread over the vertical positions.
