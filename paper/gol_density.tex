@@ -1964,29 +1964,24 @@ in both directions, and boxes up to $9\times9$, but no $10\times10$ box and no t
 structures thus grow with the window, consistent with the slow decrease of the LP values, and we
 found no sign of a fixed dense structure behind them.
 
-\paragraph{What the excess is made of.} A certificate of value exactly $1/2$ is tight at every
-window position of every period-2 orbit of density $1/2$, since summed over one period its
-inequality becomes an equality. For a given window this is a system of linear equations in the
-transfer tables. With one transfer it is a potential problem on a graph, solvable if and only if
-every cycle has total charge zero; with two it is the same question for a two-dimensional complex.
-We collected the patterns of all $24\,684$ cycles of density $1/2$ and period $1$ or $2$ on tori
-with at most $32$ cells, in all orientations and both phase orders. We added the cylinder orbits of
-vertical period $w\le5$. For a fixed $w$ these are the walks in the \emph{critical graph} of the
-max-mean-cycle problem of \cref{sec:strips}: the edges of the column-pair graph that lie on cycles
-of mean exactly $1/2$. This graph has components with exponential growth (growth rates $1.66$,
-$1.46$ and $1.55$ per column for $w=4,5,6$), so these are infinite families. On every pair window
-up to $5\times5$ and $3\times8$ the system is consistent (\lean{search/p2\_coboundary.py},
-\lean{search/p2\_critical.py}). The test is weak, because these systems have more unknowns than
-equations, but as far as it goes the known extremal orbits do not conflict: a certificate could be
-tight on all of them at once. The obstruction therefore involves patterns that occur in no
-density-$1/2$ orbit.
+\paragraph{What the excess is made of.} An optimal pseudo-measure of value above $1/2$ is a
+statistical description of window patterns that looks consistent through the window but, if the
+conjecture is true, comes from no actual oscillator. To see what it is made of, we compare its
+patterns with those of the \emph{extremal orbits}, the period-2 oscillators of density exactly
+$1/2$. We use the $24\,684$ cycles of density $1/2$ and period $1$ or $2$ on tori with at most $32$
+cells, in all orientations and both phase orders, and the orbits on cylinders of vertical period
+$w\le6$. For each $w$ the latter are the walks in a finite graph, the \emph{critical graph} of the
+max-mean-cycle problem of \cref{sec:strips}, which consists of the edges of the column-pair graph
+on cycles of mean exactly $1/2$. It has components with exponential growth (growth rates $1.66$,
+$1.46$ and $1.55$ per column for $w=4,5,6$), so these are infinite families
+(\lean{search/p2\_critical.py}). A window pattern is \emph{genuine} if it occurs in one of these
+orbits, and \emph{glue} otherwise. A pattern is \emph{static} if its two phases agree on the whole
+window, \emph{complementary} if the second phase is the negation of the first, and \emph{mixed}
+otherwise.
 
-Patterns that occur in some density-$1/2$ orbit are rare. They are $884$ of the $44\,919$
-admissible patterns of the $3\times3$ pair window, and $1\,436$ of the $679\,842$ of the $3\times4$
-window. Yet the optimal pseudo-measures of maximal support put most of their mass on them
-(\lean{search/p2\_genuine\_mass.py}). We split each window into \emph{static} (both phases equal
-on the whole window), \emph{complementary} (the second phase the negation of the first) and
-\emph{mixed}, and call \emph{glue} the patterns that occur in no known extremal orbit:
+Genuine patterns are rare: $884$ of the $44\,919$ admissible patterns of the $3\times3$ pair window,
+and $1\,436$ of the $679\,842$ of the $3\times4$ window. Yet the optimal pseudo-measures of maximal
+support put most of their mass on them (\lean{search/p2\_genuine\_mass.py}):
 \begin{center}
 \small
 \begin{tabular}{@{}lcccc@{}}
@@ -2001,13 +1996,15 @@ glue (all mixed) & $0.182$ & $0.352$ & $0.232$ & $0.450$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-None of the glue occurs on the cylinders with $w=6$ either. On $3\times3$ all $68$ glue patterns lie
-within three cell flips of genuine extremal patterns ($16$ within one flip, always of an edge
-cell), and they are rotor-rich: rotor fraction $0.44$, against $0.30$ in the genuine part. So the
-relaxation over-represents the dense parts of genuine pieces, mostly pieces in which rotor and
-stator mix, and replaces their sparse surroundings by slightly corrupted copies that always contain
-rotor cells. On $3\times3$ the static pieces stay at exactly $1/2$, Elkies' certificate being tight
-on them; on $3\times4$ dense static pieces are over-represented too, next to mixed glue.
+So the relaxation keeps mostly genuine pieces, but it over-represents their dense parts (density
+$0.57$ and $0.53$ instead of $1/2$, mostly in mixed pieces) and fills the gaps with glue of low
+density. The glue is close to genuine: on $3\times3$ all $68$ glue patterns lie within three cell
+flips of genuine ones ($16$ within one flip, always of an edge cell), and they contain more rotor
+cells than the genuine part ($44\%$ against $30\%$). No glue pattern occurs on the cylinders with
+$w=6$ either. On $3\times3$ the static pieces stay at exactly $1/2$, Elkies' certificate being tight
+on them; on $3\times4$ dense static pieces are over-represented too. \Cref{fig:pieces} shows the
+heaviest pieces.
+
 \begin{figure}[tbp]
 \centering
 \input{figures/pieces.tex}
@@ -2020,30 +2017,25 @@ occur in no known density-$1/2$ orbit; their centre cell is dead in both phases.
 \label{fig:pieces}
 \end{figure}
 
-The genuine mixed pieces come from very few oscillators. We attribute each piece to the smallest
-period-2 orbit on a torus that contains it (\lean{search/p2\_pieces.py}). On $3\times3$, $32\%$
-of the mass then comes from one oscillator on the $20$-cell torus $\langle(5,0),(2,4)\rangle$
-(rotor fraction $2/5$) and $30\%$ from one on the $25$-cell torus $\langle(5,0),(2,5)\rangle$
-(rotor fraction $7/25$; \cref{fig:pieces}\panel{a}). The heaviest genuine pieces have a live centre
-and the heaviest glue a dead one (\cref{fig:pieces}\panel{b,c}). The oscillator on $\langle(5,0),(2,5)\rangle$ is the main supplier on $4\times3$ ($35\%$) and on $3\times5$
-($15\%$) as well, joined by oscillators on $\langle(12,0),(5,2)\rangle$,
-$\langle(14,0),(4,2)\rangle$ (the one whose rotor cannot be split) and $\langle(16,0),(7,2)\rangle$
-(\lean{search/p2\_pieces\_gpu.py}).
+\paragraph{Two oscillators on $3\times3$.} The genuine mixed pieces come from very few
+oscillators. We attribute each piece to the smallest period-2 orbit on a torus that contains it
+(\lean{search/p2\_pieces.py}). On $3\times3$, $32\%$ of the mass then comes from one oscillator on
+the $20$-cell torus $\langle(5,0),(2,4)\rangle$ (rotor fraction $2/5$) and $30\%$ from one on the
+$25$-cell torus $\langle(5,0),(2,5)\rangle$ (rotor fraction $7/25$; \cref{fig:pieces}\panel{a}). The
+heaviest genuine pieces have a live centre and the heaviest glue a dead one
+(\cref{fig:pieces}\panel{b,c}). The oscillator on $\langle(5,0),(2,5)\rangle$ is also the main
+supplier on $4\times3$ ($35\%$) and on $3\times5$ ($15\%$), joined by oscillators on
+$\langle(12,0),(5,2)\rangle$, $\langle(14,0),(4,2)\rangle$ (the one whose rotor cannot be split) and
+$\langle(16,0),(7,2)\rangle$ (\lean{search/p2\_pieces\_gpu.py}).
 
 On $3\times3$ these two oscillators account for the whole excess. If their $328$ mixed $3\times3$ pair
 windows are forbidden, the LP value drops from $16/31$ to exactly $1/2$, with an exact rational
 certificate; forbidding either set alone gives $0.5025$ or $0.5017$ (\lean{search/p2\_forbid.py}).
-The same holds one size larger. On $4\times3$ (value $88/171$), forbidding the windows of the same two
-oscillators leaves $0.500832$, and forbidding also those of the oscillators on
-$\langle(12,0),(5,2)\rangle$, $\langle(14,0),(4,2)\rangle$ and $\langle(16,0),(7,2)\rangle$, $634$ of the
-$679\,842$ admissible patterns, gives $1/2$ to six decimals. On $3\times5$ this stops. Forbidding the
-windows of the seven oscillators that supply most of its genuine pieces lowers the smoothed bound
-only from $0.5093$ to $0.5045$, and forbidding the mixed windows of all $575$ period-2 cycles on tori
-with at most $32$ cells still leaves $0.5043$ (\lean{search/p2\_forbid\_gpu.py}). These are upper
-bounds, but they lie far above the solver's error on the windows where we can check it, so the
-$3\times5$ excess can apparently be assembled from still-life pieces and glue alone. Forbidding
-windows of genuine orbits is not a relaxation of the problem, but on $3\times3$ it yields a theorem
-of a new kind.
+On $4\times3$ (value $88/171$), forbidding the windows of the same two oscillators leaves
+$0.500832$, and forbidding also those of the oscillators on $\langle(12,0),(5,2)\rangle$,
+$\langle(14,0),(4,2)\rangle$ and $\langle(16,0),(7,2)\rangle$, $634$ of the $679\,842$ admissible
+patterns, gives $1/2$ to six decimals. Forbidding windows of genuine orbits is not a relaxation of
+the problem, but on $3\times3$ it yields a theorem of a new kind.
 
 \begin{theorem}[\lean{period2\_density\_le\_half\_of\_avoid}]\label{thm:p2forbid}
 Let $x$ be an oscillator whose period divides $2$, and suppose that no $3\times3$ window of the pair
@@ -2055,24 +2047,38 @@ $x$ has density at most $1/2$.
 The proof in Lean (\lean{GolDensity/Period2Forbid.lean}) uses the exact certificate of the
 restricted LP, with the forbidden patterns penalised by an extra objective factor that vanishes on
 oscillators avoiding them (the generalized certificates of \cref{sec:new}). So on the smallest
-window the period-2 obstruction is not a diffuse phenomenon: it is two specific oscillators of
-density $1/2$, whose windows can be combined, through the window, into mixtures that are denser
-than any genuine orbit.
+window the period-2 obstruction is not diffuse: it is two specific oscillators of density $1/2$,
+whose windows the relaxation combines into mixtures denser than any genuine orbit.
 
-Beyond $3\times4$ we use the softmax distribution of the smoothed dual of \cref{sec:lp} at
-$\beta=10^4$ as an approximate optimum; on $4\times3$ it reproduces the exact $3\times4$ split to
-within one percentage point (\lean{search/p2\_glue\_gpu.py}). On $3\times5$ the picture changes:
-only $49\%$ of the mass lies on known genuine patterns, the genuine mixed pieces are now sparse
-(density $0.38$), and the glue is dense ($51\%$ of the mass, density $0.59$). This is not an
-artefact of an incomplete list of extremal orbits, as far as we can test it. A SAT solver finds
-none of the $60$ heaviest glue patterns ($16\%$ of the mass, mostly with a live centre in both
+\paragraph{Larger windows.} Beyond $3\times4$ we use the softmax distribution of the smoothed dual
+of \cref{sec:lp} at $\beta=10^4$ as an approximate optimum; on $4\times3$ it reproduces the exact
+$3\times4$ split to within one percentage point (\lean{search/p2\_glue\_gpu.py}). On $3\times5$ the
+picture changes. Only $49\%$ of the mass lies on known genuine patterns, the genuine mixed pieces
+are now sparse (density $0.38$), and the glue is dense ($51\%$ of the mass, density $0.59$). As far
+as we can test it, this is not an artefact of an incomplete list of extremal orbits: a SAT solver
+finds none of the $60$ heaviest glue patterns ($16\%$ of the mass, mostly with a live centre in both
 phases) in any period-2 orbit of density exactly $1/2$ on a twisted torus with at most $48$ cells,
-while it finds genuine patterns on tori of $24$ to $32$ cells (\lean{search/p2\_extend\_sat.py}).
-The heaviest of them is a full-height window of the wall of \cref{fig:wall}, but the glue is varied: the
-$300$ heaviest glue patterns fall into $45$ classes up to symmetry, and windows of that wall carry
-only $3.5\%$ of the mass. So as the window grows, the relaxation keeps the same few oscillators but
-moves the excess from over-weighted genuine pieces into dense patterns that occur in no extremal
-orbit.
+while it finds genuine patterns on tori of $24$ to $32$ cells (\lean{search/p2\_extend\_sat.py}). The
+heaviest glue pattern is a full-height window of the wall of \cref{fig:wall}, but the glue is
+varied: the $300$ heaviest glue patterns fall into $45$ classes up to symmetry, and windows of that
+wall carry only $3.5\%$ of the mass. Nor does a short list of oscillators carry the $3\times5$
+excess. Forbidding the windows of the seven oscillators that supply most of its genuine pieces
+lowers the smoothed bound only from $0.5093$ to $0.5045$, and forbidding the mixed windows of all
+$575$ period-2 cycles on tori with at most $32$ cells still leaves $0.5043$
+(\lean{search/p2\_forbid\_gpu.py}). These are upper bounds, but they lie far above the solver's
+error on the windows where we can check it. So as the window grows, the relaxation moves the excess
+from over-weighted genuine pieces into dense patterns that occur in no extremal orbit.
+
+\paragraph{The extremal orbits do not conflict.} A certificate of value exactly $1/2$ is tight at
+every window position of every period-2 orbit of density $1/2$, since summed over one period its
+inequality becomes an equality. For a given window this is a system of linear equations in the
+transfer tables. With one transfer it is a potential problem on a graph, solvable if and only if
+every cycle has total charge zero; with two it is the same question for a two-dimensional complex.
+For the torus cycles and the cylinder orbits with $w\le5$, the system is consistent on every pair
+window up to $5\times5$ and $3\times8$ (\lean{search/p2\_coboundary.py}). The test is weak, because these systems have more
+unknowns than equations, but as far as it goes a certificate could be tight on all known extremal
+orbits at once: the obstruction is not a conflict among genuine orbits, but the way the relaxation
+recombines their pieces.
 
 Complementary pieces never appear, and they are rigid. A configuration with $F(A)=\neg A$ is
 exactly a perfect two-colouring of the king graph in which every closed neighbourhood of a cell of
