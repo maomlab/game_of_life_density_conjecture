@@ -752,3 +752,29 @@ small), then E3 (a structural reduction), then E4.
   periods, thin 3×6/3×3 ≤ 0.509147 and 3×6/3×4 ≤ 0.507951 (this corrects the earlier note that
   all-period thin shapes are weaker). The paper's "×0.73 per row" claim is replaced by the data and
   a caveat on GPU looseness. The Lean theorem table is now an `xltabular` (it overflowed its page).
+* **Thin-window theorem verified in Lean (2026-11-01).** `GolDensity/ThinWindow.lean` (1179 lines,
+  standard axioms): `Thin.c2thin_antitone`, `Thin.cstar2_le_c2thin`, `Thin.tendsto_c2thin`
+  (`c2thin n → cstar2`). `c2thin n` is the LP on the 3 × (n+1) pair window without partial
+  constraints, with the objective at the bottom cell of the middle column. `cstar2` is the sup of
+  `∫ (A 0 + B 0)/2` over shift-invariant probability measures on pairs with life A = B, life B = A.
+  The proof avoids Kolmogorov extension and disintegration (Krylov–Bogolyubov):
+  - glue near-optimal 3-column laws into (L+2)² boxes by a finite column Markov chain;
+  - average over the L² interior translations (finite sums of Dirac masses);
+  - take a cluster point via Mathlib's `CompactSpace (ProbabilityMeasure Ω)` (Prokhorov file);
+  - invariance follows from the O(1/L) estimate plus `ext_of_forall_integral_eq_of_IsFiniteMeasure`;
+  - support on period-2 orbits follows from a continuous rule-violation indicator.
+* **All-periods bound 0.5089 (in progress).** The thin window lower 3×6 / upper 3×3 (27 cells,
+  10 668 776 patterns) was solved by the CPU torch solver (`DEVICE=cpu ext/st_shape_gpu.py 6 3`,
+  0.509133 in 9 min; the GPU run was killed by macOS "Impacting Interactivity").
+  `search/stthin_cert.py`: trust-region interior point gives LP 0.5088827, rounding to 10⁻⁶ gives
+  an exact max of 0.508885. Certified value 508900/10⁶ = 0.5089, with slack-aware compression
+  811K → 506K leaves; the 11.4 MB of data is split into 5 chained modules of 2.5 MB (85 s and
+  10.7 GB each). There are 64 prefix modules, each about 20 CPU-min and 11.4 GB, so about
+  21 CPU-h in total. `GolDensity/BoundG3.lean`: `oscillator_density_le_5089`. Lean build running.
+* **Glue across heights** (`search/p2_glue_gpu.py`, softmax of the smoothed dual at β = 10⁴;
+  calibrated on 4×3, where it reproduces the exact 3×4 split):
+  - 3×5: genuine 49% (static 14% at 0.538, mixed 35% at 0.384), glue 51% (mixed, 0.586);
+  - the roles flip relative to 3×3 and 3×4, where the glue is sparse;
+  - caveat: the known genuine set covers only 0.02% of 3×5 patterns. `search/p2_extend_sat.py`
+    asks SAT whether the heaviest glue patterns lie in density-1/2 orbits on tori ≤ 48 cells
+    (running).
