@@ -1,7 +1,7 @@
 # Roadmap: future directions
 
 Status as of 2026-11-01 (see the log and the re-evaluation below). Proved in Lean, standard
-axioms only: Elkies (still lifes), 8/13, 16/31, 88/171 and **51123/100000 = 0.51123 for all
+axioms only: Elkies (still lifes), 8/13, 16/31, 88/171, 0.51123 and **5089/10000 = 0.5089 for all
 periods**; **the conjecture for period 3** (and density + activity/400 ≤ 1/2 for period 3, while
 no such activity bound holds for period 2; **period 2 ≤ 0.50825**);
 **exactly 8/15** for single phases of period 2 (Elkies' Q2) and a phase of density 22/29 > 3/4

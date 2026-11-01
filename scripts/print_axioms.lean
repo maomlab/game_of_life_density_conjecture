@@ -63,3 +63,4 @@ import GolDensity
 #print axioms Thin.tendsto_c2thin
 #print axioms period2_density_le_half_of_avoid
 #print axioms period2_density_le_half_add_forbidden
+#print axioms oscillator_density_le_5089

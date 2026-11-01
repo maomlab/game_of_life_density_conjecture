@@ -1,0 +1,8 @@
+all periods, lower 3x6 / upper 3x3: |W|=27 10668776 patterns, vars 546436 (8s)
+  beta 30: F=1.502787 upper=0.590641 E_pi f=0.451833 (100s)
+  beta 100: F=0.638210 upper=0.532911 E_pi f=0.486951 (191s)
+  beta 300: F=0.545910 upper=0.516494 E_pi f=0.504088 (253s)
+  beta 1000: F=0.520054 upper=0.511084 E_pi f=0.508401 (400s)
+  beta 3000: F=0.512393 upper=0.509613 E_pi f=0.508391 (487s)
+  beta 10000: F=0.509980 upper=0.509133 E_pi f=0.508020 (530s)
+RESULT st_shape lower 3x6/upper 3x3: upper bound 0.509133

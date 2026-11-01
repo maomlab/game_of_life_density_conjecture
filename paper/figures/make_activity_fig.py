@@ -1,6 +1,6 @@
 """Density versus activity for every Life cycle on every torus with at most 22 cells
 (search/torus/act_1_22.log, from cycles.c with DUMP_ACT=1), against the proved bounds
-density <= 1/2 + activity/20 (Activity.lean) and density <= 0.51123 (BoundG2.lean).
+density <= 1/2 + activity/20 (Activity.lean) and density <= 0.5089 (BoundG3.lean).
 usage: python3 make_activity_fig.py"""
 import re
 from fractions import Fraction as F
@@ -31,8 +31,8 @@ ax.scatter(xs, ys, s=7, color=BLUE, alpha=0.55, lw=0, zorder=3, label="Life cycl
 X = [0, 1]
 ax.plot(X, [0.5 + x / 20 for x in X], color=ORANGE, lw=1.4, zorder=4,
         label="proved: density $\\leq \\frac{1}{2} +\\frac{1}{20}\\,$activity")
-ax.axhline(0.51123, color=ORANGE, lw=1.0, ls=(0, (4, 2)), zorder=4,
-           label="proved: density $\\leq 0.51123$")
+ax.axhline(0.5089, color=ORANGE, lw=1.0, ls=(0, (4, 2)), zorder=4,
+           label="proved: density $\\leq 0.5089$")
 ax.axhline(0.5, color=INK2, lw=0.7, ls=(0, (1, 2)), zorder=2)
 ax.text(0.985, 0.497, "1/2", ha="right", va="top", fontsize=7.5, color=INK2)
 ax.set_xlim(-0.01, 1.01)

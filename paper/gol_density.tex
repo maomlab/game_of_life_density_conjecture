@@ -40,10 +40,10 @@
 
 \providecommand{\PtwoTime}{about $41$ CPU-minutes}
 \providecommand{\GeneralLimits}{The all-period certificate for $88/171$ takes about $36$
-CPU-minutes, and the $25$-cell certificate for $0.51123$ about $2.8$ CPU-hours. The natural next
-windows, with a $5\times4$ or $4\times4$ upper part, have $10^7$--$10^8$ admissible patterns. They
-would need a more compact data encoding than decision trees, and a checker whose memory does not
-grow with the data.}
+CPU-minutes, the $25$-cell certificate for $0.51123$ about $2.8$ CPU-hours, and the $27$-cell thin
+certificate for $0.5089$, with $10^7$ admissible patterns, about $17$ CPU-hours; its decision trees
+had to be compressed and its data split over several modules. Windows with $10^8$ patterns would
+need a more compact data encoding and a checker whose memory does not grow with the data.}
 \providecommand{\CylMax}{4}
 \providecommand{\TwistList}{$(1,\pm2)$, $(2,\pm1)$, $(1,\pm3)$, $(3,\pm1)$, $(2,\pm2)$, $(2,\pm3)$ and $(3,\pm2)$}
 \providecommand{\MovingWide}{A wider search with every $q\le8$ that is a multiple of the
@@ -60,7 +60,7 @@ most of it for $q=8$) is also unsatisfiable throughout.}
 \fvset{fontsize=\small,frame=single,framesep=2mm,rulecolor=\color{black!30}}
 
 \title{Local certificates for the oscillator density problem in Conway's Game of Life:\\
-a Lean-verified bound of $0.51123$ and answers to two questions of Elkies}
+a Lean-verified bound of $0.5089$ and answers to two questions of Elkies}
 
 \author{Matthew J. O'Meara}
 \affil{Gilbert S. Omenn Department of Computational Medicine and Bioinformatics, University of Michigan, Ann Arbor, MI, USA}
@@ -85,13 +85,11 @@ whether every phase of a period-2 oscillator has density at most $1/2$.
 
 We prove the following in the Lean~4 proof assistant with Mathlib, using only Lean's standard
 axioms.
-(i) Every oscillator has density at most $51123/100000=0.51123$; its excess over $1/2$ is less
-than a fifth of that of the previous bound. Every period-2 oscillator has density at most
-$0.50825$, and at most $1/2$ if none of its $3\times3$ windows with a changing cell occurs in two
-particular period-2 oscillators of density $1/2$, which carry the whole excess of the smallest
-relaxation.
-(ii) \textbf{The conjecture holds for period $3$}: every oscillator whose period divides $3$ has
-density at most $1/2$.
+(i) Every oscillator has density at most $5089/10000=0.5089$
+(ii) Every period-2 oscillator has density at most $0.50825$, and every period-2 oscillator where
+none of its $3\times3$ windows with a changing cell occurs in two particular period-2 oscillators
+has density at most $1/2$
+(ii) Every period-3 oscillator has density at most $1/2$.
 (iii) The conjecture holds, for every period, for oscillators that are invariant under a nonzero
 translation of length at most $4$, and for oscillators that reappear translated by a nonzero
 vector after one or two generations, at most at the speed of light. The bound $1/2$ is attained
@@ -343,9 +341,10 @@ weighting can give exactly $1/2$, even for still lifes.
 \item \emph{Verified bounds} (\cref{sec:results}): Elkies' theorem, and hence the still-life
   case $p=1$; the classical $8/13$; $16/31\approx0.516129$ for every period, from a certificate
   on the $3\times3\times2$ box; $88/171\approx0.514620$, from a $21$-cell window made of a
-  $4\times3$ block and, one generation later, its central $3\times3$ block; and
-  \textbf{$51123/100000=0.51123$ for every period}, from a $25$-cell window made of a $4\times4$
-  block and its central $3\times3$ block. The $88/171$ certificate also shows that the LP value
+  $4\times3$ block and, one generation later, its central $3\times3$ block; $51123/100000=0.51123$,
+  from a $25$-cell window made of a $4\times4$ block and its central $3\times3$ block; and
+  \textbf{$5089/10000=0.5089$ for every period}, from a $27$-cell window only three cells wide, a
+  $3\times6$ block and, one generation later, a $3\times3$ block. The $88/171$ certificate also shows that the LP value
   of the $4\times3\times2$ box is exactly $88/171$. For period $2$, $2033/4000=0.50825$, from a
   window only three cells wide (\cref{thm:p2thin}); and density at most $1/2$ for period-2
   oscillators that avoid the windows of two small oscillators, which carry the whole excess of the
@@ -587,6 +586,7 @@ $1176/2087$ & $0.5635$ & pyramid $6\times6+4\times4+2\times2$ & K.~Amling, 8 Jan
 $16/31$ & $0.5161$ & $3\times3\times2$, telescoping certificate & this work (Lean-verified) \\
 $88/171$ & $0.5146$ & $4\times3$ then $3\times3$ (21 cells), certificate & this work (Lean-verified) \\
 $51123/10^5$ & $0.5112$ & $4\times4$ then $3\times3$ (25 cells), certificate & this work (Lean-verified) \\
+$5089/10^4$ & $0.5089$ & $3\times6$ then $3\times3$ (27 cells), certificate & this work (Lean-verified) \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{Period 2 only (pure weights):} $736/1299\approx0.567$, $64/115\approx0.557$
 (NooneAtAll3).}\\
@@ -1051,13 +1051,13 @@ and are checked by the verified checkers.
 \lean{\#print axioms} reports \lean{[propext, Classical.choice, Quot.sound]} for every theorem in
 \cref{tab:lean}. Without the branch-and-bound certificates, a clean build takes about $7$ minutes
 wall time (about $32$ CPU-minutes) on a 12-core Apple M2 Max. Those certificates add about
-$59$ CPU-hours of kernel checking: about $21$ CPU-hours for period~$3$, $25$ for its activity
-version, $4$ for the period-2 bound $0.50825$, $2.8$ for $0.51123$, $2.5$ for the space-time
+$76$ CPU-hours of kernel checking: about $21$ CPU-hours for period~$3$, $25$ for its activity
+version, $17$ for $0.5089$, $4$ for the period-2 bound $0.50825$, $2.8$ for $0.51123$, $2.5$ for the space-time
 certificates, $1.5$ for the
 $(4,0)$ and $(0,4)$ cylinders, and less than an hour for all the others. A Lean process needs
 $7$--$13$\,GB of memory, so the wall time depends on how many fit in memory. With
 \lean{LEAN\_NUM\_THREADS=3}, lake runs at most three Lean processes at a time, and a clean build
-takes about $20$ hours.
+takes about $26$ hours.
 
 %======================================================================
 \section{Verified results}\label{sec:results}
@@ -1095,7 +1095,8 @@ Lean name & statement & file \\
 \lean{oscillator\_density\_le\_8\_13} & every period: phase-averaged density $\le 8/13$ & \lean{Bound813} \\
 \lean{oscillator\_density\_le\_16\_31} & every period: phase-averaged density $\le 16/31$ & \lean{Bound332} \\
 \lean{oscillator\_density\_le\_88\_171} & every period: phase-averaged density $\le 88/171$ & \lean{BoundG} \\
-\lean{oscillator\_density\_le\_51123} & \textbf{every period: phase-averaged density $\le 0.51123$} & \lean{BoundG2} \\
+\lean{oscillator\_density\_le\_51123} & every period: phase-averaged density $\le 0.51123$ & \lean{BoundG2} \\
+\lean{oscillator\_density\_le\_5089} & \textbf{every period: phase-averaged density $\le 0.5089$} & \lean{BoundG3} \\
 \lean{period2\_phase\_density\_le} & $F^2(x)=x$ $\Rightarrow$ density of $x$ $\le 2679/5000$ & \lean{BoundM5} \\
 \lean{period2\_both\_phases\_le} & the same for both phases $x$, $F(x)$ & \lean{BoundM5} \\
 \lean{period2\_phase\_density\_le\_8\_15} & \textbf{$F^2(x)=x$ $\Rightarrow$ density of $x$ $\le 8/15$} & \lean{BoundP2Exact} \\
@@ -1128,6 +1129,7 @@ $8/13$ & 18 cells; 8 transfers with steps $(o,1)$, $o\in\Moore$ & elimination & 
 $16/31$ & $3\times3\times2$; $e_1,e_2,e_3$ on $2{\times}3{\times}2$, $3{\times}2{\times}2$, $3{\times}3{\times}1$; $\mathrm{den}=31\cdot10^6$ & DFS, 64 prefixes & $2^{18}$ ($131072$ admissible) & $\approx8$ CPU-min \\
 $88/171$ & $4\times3$ at $t=-1$, $3\times3$ at $t=0$ (21 cells); 9 \texttt{life}; $e_1,e_2,e_3$; $\mathrm{den}=1.71\cdot10^7$ & branch and bound, 256 prefixes & $2^{21}$ ($354468$ admissible) & \GKernel \\
 $51123/10^5$ & $4\times4$ at $t=-1$, $3\times3$ at $t=0$ (25 cells); 9 \texttt{life}; $e_1,e_2,e_3$; $\mathrm{den}=10^7$ & branch and bound, 512 prefixes & $2^{25}$ ($1490432$ admissible) & $\approx2.8$ CPU-h \\
+$5089/10^4$ & $3\times6$ at $t=-1$, $3\times3$ at $t=0$ (27 cells); 9 \texttt{life}; $e_1,e_2,e_3$; $\mathrm{den}=10^6$ & branch and bound, 4096 prefixes & $2^{27}$ ($10668776$ admissible) & $\approx17$ CPU-h \\
 $2679/5000$ & $3\times3$ pair window; 9 \texttt{life}, 9 \texttt{lifeBack}; $e_1,e_2$; $\mathrm{den}=5\cdot10^7$ & DFS, 64 prefixes & $2^{18}$ ($44919$ admissible) & $\approx22$ CPU-min \\
 $1/2$ (period $3$) & $3\times3\times3$, references modulo $(0,0,3)$; $e_1,e_2$ split by generation, two-cell $e_3$; $\mathrm{den}=3\cdot10^6$ & branch and bound, 4096 prefixes & $2^{27}$ ($8488123$ admissible) & $\approx21$ CPU-h \\
 $8/15$ (one phase, period 2) & $x$ on $4\times3$, $F(x)$ on $3\times3$ (21 cells); 9 \texttt{life}, 9 \texttt{lifeBack}; $e_1,e_2$; $\mathrm{den}=1.5\cdot10^7$ & branch and bound, 256 prefixes & $2^{21}$ ($176503$ admissible) & \PtwoKernel \\
@@ -1247,16 +1249,32 @@ Widening the lower layer further helps again. With a $4\times4$ block at time $t
 central $3\times3$ block at $t=0$ ($25$ cells, $9$ \texttt{life} constraints, transfers along
 $e_1,e_2,e_3$), the LP has $1\,490\,432$ admissible patterns and value $0.5112272\ldots$. A
 lower layer of $5\times3$ gives $0.512261$, and a cross-shaped lower layer gives no gain over
-$16/31$. A taller lower layer is better still, as for period~$2$ (\cref{sec:period2}): $3\times6$
-then $3\times3$ ($27$ cells) gives at most $0.509147$, and $3\times6$ then $3\times4$ at most
-$0.507951$, both below the $4\times4\times2$ value with far fewer patterns
-(\cref{tab:lp}, \lean{search/ext/st\_shape\_gpu.py}). We have not certified them. The value is not a recognisable rational with a small denominator, and the optimal face
+$16/31$. The value is not a recognisable rational with a small denominator, and the optimal face
 has $12\,651$ tight rows, so we do not reconstruct an exact optimum. Instead we round the
 interior-point tables to the grid $10^{-7}$ and compute the largest left-hand side
 of~\eqref{eq:cert} exactly in integers: it is $0.5112274$. We certify the constant
 $51123/100000$ just above it, as for $2679/5000$. The certificate data take $3.2$\,MB; the
 branch-and-bound checker verifies them in $512$ prefix lemmas, which take about $2.8$ CPU-hours
 and about $10$\,GB of memory each.
+
+\subsection{The bound $0.5089$}
+\begin{theorem}[\lean{oscillator\_density\_le\_5089}]\label{thm:5089}
+For every $p\ge1$ and every $x$ with $F^p(x)=x$: for every $\varepsilon>0$ there is $N$ with
+$\dens_p(x;v,n)\le\frac{5089}{10000}+\varepsilon$ for all $n\ge N$ and all $v\in\Z^2$.
+\end{theorem}
+A taller and thinner lower layer is better still, as for period~$2$ (\cref{sec:period2}). With a
+$3\times6$ block at $t=-1$ and a $3\times3$ block at $t=0$ ($27$ cells, both centred) the window
+has $10\,668\,776$ admissible patterns, and the smoothed dual gives at most $0.509133$; $3\times6$
+then $3\times4$ gives at most $0.507951$. Both are below the $4\times4\times2$ value with far fewer
+patterns (\cref{tab:lp}, \lean{search/ext/st\_shape\_gpu.py}). For the first, an interior-point
+solve on the $348\,115$ near-tight rows, in a trust region around the smoothed solution, reaches
+$0.5088827$. Rounded to the grid $10^{-6}$, the tables give the exact maximum $0.508885$ over all
+admissible patterns, and we certify $5089/10000$, using the slack to compress the decision trees
+(\lean{search/stthin\_cert.py}). The $11$\,MB of tables are spread over five chained modules,
+since Lean's memory grows with the size of a module. The branch-and-bound checker verifies the
+certificate in $4096$ prefix lemmas in $64$ modules, about $17$ CPU-hours at about $12$\,GB each.
+So the excess over $1/2$ of every oscillator is less than $0.0089$, one seventh of the excess of the
+best published bound $1176/2087$.
 
 \subsection{Single phases of period-2 oscillators}
 \begin{theorem}[\lean{period2\_phase\_density\_le}]
@@ -1395,8 +1413,8 @@ For every $p\ge1$ and every $x$ with $F^p(x)=x$: for every $\varepsilon>0$ there
 The theorem is a quantitative, stability form of the conjecture. It contains the still-life case,
 and it says that an oscillator of density $\frac12+\delta$ must change state at a fraction at
 least $20\delta$ of its cell-steps: excess density can only come from activity. Together with
-\cref{thm:51123} it confines every oscillator to the region
-$\dens\le\min\bigl(0.51123,\ \frac12+\frac{\mathrm{act}}{20}\bigr)$
+\cref{thm:5089} it confines every oscillator to the region
+$\dens\le\min\bigl(0.5089,\ \frac12+\frac{\mathrm{act}}{20}\bigr)$
 (\cref{fig:activity}).
 
 \begin{figure}[tbp]
@@ -1863,8 +1881,8 @@ of $10^{-6}$ and then compressed: a decision tree collapses wherever the entries
 made equal without pushing any pattern over the bound, which halves the trees. The exact maximum of
 the certificate inequality over all $5\,477\,408$ admissible patterns is $0.508244$, and the
 certified value is $0.50825$ (\lean{search/p2cert.py}, \lean{GolDensity/Period2Thin.lean}, $64$
-modules, about $4$ CPU-hours). For period-2 oscillators this improves the bound $0.51123$ of
-\cref{thm:51123}: their excess over $1/2$ drops by a quarter.
+modules, about $4$ CPU-hours). For period-2 oscillators this improves the all-periods bound $0.5089$ of
+\cref{thm:5089}.
 
 Information from distant rows cannot be
 compressed much. If the horizontal transfer of the $3\times5$ window sees the two outer rows only
@@ -2118,7 +2136,7 @@ space-time & $2\times3\times2$ & & & $2/3$ & exact\\
  & $4\times3$ then $3\times3$ & $354\,468$ & $49\,664$ & $88/171=0.514620$ & exact (Lean) \\
  & $5\times3$ then $3\times3$ & $1\,333\,597$ & $328\,192$ & $0.512261$ & \\
  & $4\times4$ then $3\times3$ & $1\,490\,432$ & $524\,800$ & $0.511227$ & Lean: $0.51123$ \\
- & $3\times6$ then $3\times3$ & $10\,668\,776$ & $546\,436$ & $\le 0.509147$ & \\
+ & $3\times6$ then $3\times3$ & $10\,668\,776$ & $546\,436$ & $\le 0.509133$ & Lean: $0.5089$ \\
  & $3\times6$ then $3\times4$ & $37\,359\,036$ & $1\,911\,748$ & $\le 0.507951$ & \\
  & $4\times3\times2$ & $2\,646\,816$ & $146\,140$ & $88/171=0.514620$ & exact, see text \\
  & $4\times4\times2$ & $142\,592\,288$ & $5\,335\,008$ & $\le 0.510392$ & \\
@@ -2328,9 +2346,9 @@ repetitions, are unsatisfiable.
 
 \paragraph{What is proved.}
 In Lean we have Elkies' theorem and the still-life case, the conjecture for period $3$
-(\cref{thm:period3}), and the bounds $16/31$, $88/171$ and
-$0.51123$ for every period. The last improves the best published bound $1176/2087$, reducing the
-excess over $1/2$ by a factor of more than five ($0.0112$ instead of $0.0635$). We also answer two questions of Elkies about
+(\cref{thm:period3}), and the bounds $16/31$, $88/171$, $0.51123$ and
+$0.5089$ for every period. The last improves the best published bound $1176/2087$, reducing the
+excess over $1/2$ by a factor of more than seven ($0.0089$ instead of $0.0635$). We also answer two questions of Elkies about
 single phases: the largest density of a phase of a period-2 oscillator is exactly $8/15$, and a
 phase of an oscillator can be denser than $3/4$. We also have a stability theorem (density at
 most $\frac12+\frac1{20}$ activity) and the conjecture itself for all oscillators with a period
@@ -2526,6 +2544,11 @@ $N$ & classes & cycles & max dens. & $=1/2$ & $N$ & classes & cycles & max dens.
 
 \section{Selected Lean statements}
 \begin{Verbatim}
+theorem oscillator_density_le_5089 (p : ℕ) (hp : 0 < p) (x : Config)
+    (hx : life^[p] x = x) :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,
+      phaseAvgDensity x p v n ≤ 5089 / 10000 + ε
+
 theorem oscillator_density_le_51123 (p : ℕ) (hp : 0 < p) (x : Config)
     (hx : life^[p] x = x) :
     ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,

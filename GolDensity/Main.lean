@@ -31,6 +31,9 @@ is **not** proved here (the oscillator density conjecture is open).  What is pro
 * `oscillator_density_add_activity_period3` — for period 3, density plus `1/400` of the
   activity is at most `1/2`: a period-3 oscillator loses density when it changes state
   (`GolDensity/Period3Act.lean`, the same tables with an extra objective term);
+* `oscillator_density_le_5089` — every oscillator has density at most `5089/10000 = 0.5089`
+  (`GolDensity/BoundG3.lean`: a 27-cell window three cells wide, `10 668 776` admissible
+  patterns, `4096` branch-and-bound prefix lemmas, about `17` CPU-hours);
 * `oscillator_density_period2_le` — every period-2 oscillator has density at most
   `2033/4000 = 0.50825` (`GolDensity/Period2Thin.lean`: one certificate on a window three cells
   wide, the first phase on `3 × 6` and the second on `3 × 3`, `5 477 408` admissible patterns);
