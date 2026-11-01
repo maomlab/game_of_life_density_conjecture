@@ -1,0 +1,13 @@
+|W|=25 patterns=1490432 vars=524801 (8s)
+IPM c = 0.511227165229 (3634s)
+rational guess c* = 47379/92677 (error 8.70e-11)
+slack quantiles ['1.60e-14', '1.76e-12', '4.24e-04', '1.58e-02', '3.45e-02', '1.47e-01']
+  rows with slack < 1e-09: 12489
+  rows with slack < 1e-08: 12640
+  rows with slack < 1e-07: 12651
+  rows with slack < 1e-06: 12651
+  rows with slack < 1e-05: 12660
+  rows with slack < 0.0001: 13054
+used columns 101041 of 524801
+tight rows 12651, columns in them 14382
+rank 12126 (4481s)

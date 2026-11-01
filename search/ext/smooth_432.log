@@ -1,0 +1,5 @@
+window 4x3x2: 2646816 patterns (0s)
+vars 146140
+  beta 30: F=0.894189 upper(max v)=0.592133 E_pi f=0.450098 |grad|_1=2.53e-04 it=3000 (376s)
+  beta 100: F=0.599907 upper(max v)=0.538327 E_pi f=0.490372 |grad|_1=6.13e-04 it=3000 (885s)
+  beta 300: F=0.535569 upper(max v)=0.518346 E_pi f=0.509481 |grad|_1=3.08e-03 it=3000 (1475s)

@@ -1,0 +1,21 @@
+w=5 p=2: 1048576 states, 1419537 edges (10s)
+  cycle-capable subgraph: 12637 states, 27347 edges
+RESULT w=5 p=2: no cycle with density > 1/2 (iterations 8, 11s)
+w=4 p=3: 16777216 states, 18513103 edges (1328s)
+  cycle-capable subgraph: 319 states, 525 edges
+RESULT w=4 p=3: no cycle with density > 1/2 (iterations 3, 1330s)
+w=3 p=4: 16777216 states, 17437652 edges (6492s)
+  cycle-capable subgraph: 97 states, 300 edges
+RESULT w=3 p=4: no cycle with density > 1/2 (iterations 3, 6494s)
+w=5 p=1: 1024 states, 2613 edges (0s)
+  cycle-capable subgraph: 583 states, 2233 edges
+RESULT w=5 p=1: no cycle with density > 1/2 (iterations 8, 0s)
+w=6 p=1: 4096 states, 12320 edges (0s)
+  cycle-capable subgraph: 2515 states, 10986 edges
+RESULT w=6 p=1: no cycle with density > 1/2 (iterations 5, 0s)
+w=7 p=1: 16384 states, 57235 edges (0s)
+  cycle-capable subgraph: 7864 states, 44159 edges
+RESULT w=7 p=1: no cycle with density > 1/2 (iterations 13, 0s)
+w=6 p=2: 16777216 states, 23964098 edges (193s)
+  cycle-capable subgraph: 29567 states, 65806 edges
+RESULT w=6 p=2: no cycle with density > 1/2 (iterations 7, 196s)

@@ -1,0 +1,26 @@
+# Lean build output and Mathlib cache (rebuild with `lake exe cache get && LEAN_NUM_THREADS=3 lake build`)
+.lake/
+
+# Python, macOS
+__pycache__/
+.DS_Store
+
+# Temporary build logs and experiments
+scratch/
+
+# Third-party material (forum thread printout, cited in README); not redistributed
+background/
+
+# Compiled search binaries (build from the .c sources)
+search/rows/r22
+search/torus/cycles
+
+# Large LP solution arrays, regenerable with search/ext/*.py (p2avg_54.npy alone is 147 MB)
+search/ext/*.npy
+search/logs/*.npy
+
+# LaTeX build products (build with `tectonic gol_density.tex`)
+paper/*.pdf
+paper/*.blg
+paper/*.aux
+paper/*.log

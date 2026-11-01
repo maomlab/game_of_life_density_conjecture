@@ -1,0 +1,3 @@
+3x3 pair window: 44919 patterns, 25 known offsets, 4 monomials (1s)
+  round 0: LP value 0.516129, best completion min eigenvalue 2.010e-14 (48 free offsets; dual check -1.547e-10) (11s)
+3x3 pair window, 6x6 box, site, sign condition: value 0.516129 after 0 cuts

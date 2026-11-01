@@ -1,0 +1,5 @@
+lower 4x3 / upper 3x3: |W|=21 patterns=354468
+  kappa=0.010: max density - kappa*activity = 0.511345029 (226s)
+  kappa=0.020: max density - kappa*activity = 0.508070175 (248s)
+  kappa=0.030: max density - kappa*activity = 0.505333334 (238s)
+  kappa=0.040: max density - kappa*activity = 0.502666667 (221s)

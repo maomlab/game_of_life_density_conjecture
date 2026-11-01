@@ -1,0 +1,50 @@
+\subsection{The conjecture for period 3}\label{sec:period3}
+By the remark after \cref{prop:p2lower}, period-2 pseudo-orbits bound every window of the general
+LP from below, whatever its number of layers. A configuration with $F^3(x)=x$ and $F^2(x)=x$ is a
+still life, so imposing the period $3$ removes the period-2 pseudo-orbits. We use the space-time
+period vector $S=(0,0,3)$ of \cref{sec:spacetime}: the window consists of three generations of a
+$3\times3$ block, and the Life constraints of the last generation have their targets in the
+first. The spatial transfers are split by time: for each generation $t$ there is an $e_1$-term
+and an $e_2$-term on the $12$ cells of the block, minus a column or a row, in generations $t$ and
+$t+1$. A two-cell time transfer on the origin column, with $h(a,b)=(2a+b)/3$, turns the
+objective $P(0)$ into the time average of the origin column. No transfer wraps around, so the
+window can be ordered generation by generation, which lets the branch-and-bound checker see each
+Life constraint complete as soon as the next generation is assigned.
+
+\begin{theorem}[\lean{oscillator\_density\_period3}]\label{thm:period3}
+For every $x$ with $F^3(x)=x$ and every $\varepsilon>0$ there is $N$ with
+$\dens_3(x;v,n)\le\frac12+\varepsilon$ for all $n\ge N$ and all $v$. More generally
+(\lean{oscillator\_density\_le\_half\_of\_period\_dvd\_3}), if $F^p(x)=x$ and $F^3(x)=x$, then
+$\dens_p(x;v,n)\le\frac12+\varepsilon$ for large $n$.
+\end{theorem}
+
+So the oscillator density conjecture holds for period $3$. The LP has $8\,488\,123$ admissible
+patterns and $6\cdot2^{12}+4$ table entries, and its value is exactly $1/2$. We solved it in
+three steps:
+\begin{enumerate}
+\item the entropy-smoothed dual, computed without enumerating patterns (see below), with upper
+  bound $0.500112$;
+\item a trust region around that solution: with every table entry within $\delta$ of it, a row
+  moves by at most $14\delta$, so only the $43\,725$ rows within $14\delta$ of $1/2$
+  ($\delta=0.002$) enter the interior-point solve;
+\item exact reconstruction of the optimum $1/2$ from the $144$ tight rows, followed by an exact
+  check of all admissible patterns.
+\end{enumerate}
+All $144$ tight patterns are constant in time, that is, they are pieces of still lifes; every
+pattern that changes in time has positive slack, and every pattern in which the origin changes
+state has slack at least $0.00277$. So the same tables show that a period-3 oscillator loses
+density when it changes state: $\text{density}+\frac1{400}\,\text{activity}\le\frac12$
+(\lean{oscillator\_density\_add\_activity\_period3}). The densest period-3 cycles on tori with at most $28$ cells
+have density $41/84\approx0.488$.
+
+Period $3$ is special among the periods we could test. The constraints of the window act between
+consecutive generations, so its admissible patterns are the closed walks of length $p$ in a graph
+on the $512$ patterns of a $3\times3$ block. With transfer tables that are sums over time of one
+table on two consecutive generations ($2\cdot4096$ entries; for $p=3$ they reach $0.500112$, as
+good as the full tables), the smoothed dual is $\beta^{-1}\log\operatorname{tr}E^p$ for a
+$512\times512$ matrix $E$. It needs no enumeration of patterns, and the exact maximum over all
+patterns is a max-plus matrix power. On $3\times3$ blocks this gives the upper bounds $0.5162$ for
+period $2$ (the exact value is $16/31$), $1/2$ for period $3$, $0.5068$ for period $5$ and
+$0.5128$ for period $7$; periods $4$ and $6$ are at least $16/31$, because period-2 pseudo-orbits
+repeat with these periods. A closed walk of length $5$ or $7$ can imitate period $2$ for several
+generations, and a $3\times3$ block cannot see far enough to exclude it.

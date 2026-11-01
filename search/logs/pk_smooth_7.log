@@ -1,0 +1,7 @@
+  beta 30: F = 1.553987, max over walks 0.760829 (34s)
+  beta 100: F = 0.768436, max over walks 0.578064 (62s)
+  beta 300: F = 0.569508, max over walks 0.536905 (107s)
+  beta 1000: F = 0.524083, max over walks 0.519119 (196s)
+  beta 3000: F = 0.515717, max over walks 0.514239 (289s)
+  beta 10000: F = 0.513199, max over walks 0.512767 (355s)
+k=7: structured period-k LP <= 0.512767

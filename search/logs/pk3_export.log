@@ -1,0 +1,21 @@
+certP3: |W|=27 cons=15 patterns=8488123 (28s)
+  GPU: max 0.500107 (29s)
+  trust region 0.005: rows 10362 LP 0.500000000 (29s)
+  full max 0.500000000
+|W|=27 patterns=10362 vars=524293 (0s)
+IPM c = 0.500000000000 (0s)
+slack quantiles ['-1.11e-16', '5.77e-15', '3.79e-14', '1.78e-02', '2.00e-02', '2.83e-02']
+  rows with slack < 1e-09: 144
+  rows with slack < 1e-08: 144
+  rows with slack < 1e-07: 144
+  rows with slack < 1e-06: 144
+  rows with slack < 1e-05: 144
+  rows with slack < 0.0001: 144
+used columns 13077 of 524293
+tight rows 144, columns in them 100
+rank 83 (0s)
+common denominator 1000000 (2s)
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (2s)
+saved logs/certP3.pkl
+exact check on all 8488123 patterns (D = 1000000): max 500000 <= C 500000: True (41s)
+wrote CertP3: 8366156 bytes, R=9, files=16, c/den=1/2

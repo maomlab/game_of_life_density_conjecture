@@ -1,0 +1,10 @@
+k=3: layer graph with 94592 edges
+  iter 0: master c = -inf, oracle max = 1.000000000, rows 511 (+511) (2s)
+  iter 1: master c = -179.566666667, oracle max = 200.333333333, rows 1016 (+505) (3s)
+  iter 2: master c = -114.750000000, oracle max = 241.000000000, rows 1497 (+481) (5s)
+  iter 3: master c = -88.674820333, oracle max = 241.000000000, rows 1949 (+452) (6s)
+  iter 4: master c = -73.215684371, oracle max = 241.000000000, rows 2377 (+428) (9s)
+  iter 5: master c = -59.884812782, oracle max = 240.666666667, rows 2796 (+419) (13s)
+  iter 6: master c = -45.792760562, oracle max = 241.000000000, rows 3184 (+388) (20s)
+  iter 7: master c = -35.325895825, oracle max = 241.000000000, rows 3581 (+397) (32s)
+  iter 8: master c = -27.793319973, oracle max = 229.122406212, rows 3978 (+397) (60s)

@@ -1,0 +1,6 @@
+theorem cert332_dfs : dfs cert332.base.c cert332.base.W.length 0 cert332.factors = true := by
+  show dfs cert332.base.c (12 + 6) 0 cert332.factors = true
+  refine dfs_of_prefixes _ 12 6 0 _ (fun l hl => ?_)
+  rcases l with _ | ⟨v0, _ | ⟨v1, _ | ⟨v2, _ | ⟨v3, _ | ⟨v4, _ | ⟨v5, _ | ⟨_, _⟩⟩⟩⟩⟩⟩⟩ <;> simp only [List.length_cons, List.length_nil] at hl <;> try omega
+  cases v0 <;> cases v1 <;> cases v2 <;> cases v3 <;> cases v4 <;> cases v5
+  exacts [cert332_p0, cert332_p1, cert332_p2, cert332_p3, cert332_p4, cert332_p5, cert332_p6, cert332_p7, cert332_p8, cert332_p9, cert332_p10, cert332_p11, cert332_p12, cert332_p13, cert332_p14, cert332_p15, cert332_p16, cert332_p17, cert332_p18, cert332_p19, cert332_p20, cert332_p21, cert332_p22, cert332_p23, cert332_p24, cert332_p25, cert332_p26, cert332_p27, cert332_p28, cert332_p29, cert332_p30, cert332_p31, cert332_p32, cert332_p33, cert332_p34, cert332_p35, cert332_p36, cert332_p37, cert332_p38, cert332_p39, cert332_p40, cert332_p41, cert332_p42, cert332_p43, cert332_p44, cert332_p45, cert332_p46, cert332_p47, cert332_p48, cert332_p49, cert332_p50, cert332_p51, cert332_p52, cert332_p53, cert332_p54, cert332_p55, cert332_p56, cert332_p57, cert332_p58, cert332_p59, cert332_p60, cert332_p61, cert332_p62, cert332_p63]

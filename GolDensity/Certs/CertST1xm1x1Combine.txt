@@ -1,0 +1,6 @@
+theorem certST1xm1x1_bnb : bdfs certST1xm1x1.base.c certST1xm1x1.base.W.length 0 certST1xm1x1.mfactors = true := by
+  show bdfs certST1xm1x1.base.c (4 + 5) 0 certST1xm1x1.mfactors = true
+  refine bdfs_of_prefixes _ 4 5 0 _ (fun l hl => ?_)
+  rcases l with _ | ⟨v0, _ | ⟨v1, _ | ⟨v2, _ | ⟨v3, _ | ⟨v4, _ | ⟨_, _⟩⟩⟩⟩⟩⟩ <;> simp only [List.length_cons, List.length_nil] at hl <;> try omega
+  cases v0 <;> cases v1 <;> cases v2 <;> cases v3 <;> cases v4
+  exacts [certST1xm1x1_p0, certST1xm1x1_p1, certST1xm1x1_p2, certST1xm1x1_p3, certST1xm1x1_p4, certST1xm1x1_p5, certST1xm1x1_p6, certST1xm1x1_p7, certST1xm1x1_p8, certST1xm1x1_p9, certST1xm1x1_p10, certST1xm1x1_p11, certST1xm1x1_p12, certST1xm1x1_p13, certST1xm1x1_p14, certST1xm1x1_p15, certST1xm1x1_p16, certST1xm1x1_p17, certST1xm1x1_p18, certST1xm1x1_p19, certST1xm1x1_p20, certST1xm1x1_p21, certST1xm1x1_p22, certST1xm1x1_p23, certST1xm1x1_p24, certST1xm1x1_p25, certST1xm1x1_p26, certST1xm1x1_p27, certST1xm1x1_p28, certST1xm1x1_p29, certST1xm1x1_p30, certST1xm1x1_p31]

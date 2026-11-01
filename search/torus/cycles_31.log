@@ -1,0 +1,10 @@
+# N=31: 9 lattices up to symmetry
+lattice a=1 b=31 s=0 N=31 cycles=658 cyclestates=3659 max_density=0.387097 (p=4, state=18892809) half_cycles=0 half_oscillating=0
+lattice a=31 b=1 s=1 N=31 cycles=140028 cyclestates=140028 max_density=0.322581 (p=1, state=85217605) half_cycles=0 half_oscillating=0
+lattice a=31 b=1 s=2 N=31 cycles=72231 cyclestates=113523 max_density=0.483871 (p=1, state=715826517) half_cycles=0 half_oscillating=0
+lattice a=31 b=1 s=3 N=31 cycles=41541 cyclestates=43029 max_density=0.483871 (p=2, state=1894838753) half_cycles=0 half_oscillating=0
+lattice a=31 b=1 s=4 N=31 cycles=4126 cyclestates=4837 max_density=0.483871 (p=1, state=715827541) half_cycles=0 half_oscillating=0
+lattice a=31 b=1 s=5 N=31 cycles=9681 cyclestates=11285 max_density=0.483871 (p=1, state=94984735) half_cycles=0 half_oscillating=0
+lattice a=31 b=1 s=7 N=31 cycles=5868 cyclestates=7379 max_density=0.483871 (p=1, state=2080634887) half_cycles=0 half_oscillating=0
+lattice a=31 b=1 s=11 N=31 cycles=8495 cyclestates=8898 max_density=0.483871 (p=1, state=1430957396) half_cycles=0 half_oscillating=0
+lattice a=31 b=1 s=12 N=31 cycles=7701 cyclestates=10076 max_density=0.483871 (p=1, state=692753837) half_cycles=0 half_oscillating=0

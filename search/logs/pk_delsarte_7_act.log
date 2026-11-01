@@ -1,0 +1,8 @@
+p=7 penalty=act: 512 nodes
+  lambda=+0.03500: LP <= 0.500942  (167s)
+  lambda=+0.04750: LP <= 0.500109 (<= 1/2) (284s)
+  lambda=+0.04125: LP <= 0.500116 (<= 1/2) (428s)
+  lambda=+0.03812: LP <= 0.500177  (616s)
+  lambda=+0.03969: LP <= 0.500127 (<= 1/2) (777s)
+  lambda=+0.03891: LP <= 0.500145 (<= 1/2) (950s)
+p=7 act: smallest lambda with density <= 1/2 + lambda*act: about 0.0389 (bracket [0.0381, 0.0389])

@@ -1,0 +1,8 @@
+p=5 penalty=s1: 1024 nodes
+  lambda=+0.90000: LP <= 0.500107 (<= 1/2) (548s)
+  lambda=+0.50000: LP <= 0.500154  (1511s)
+  lambda=+0.70000: LP <= 0.500109 (<= 1/2) (2057s)
+  lambda=+0.60000: LP <= 0.500110 (<= 1/2) (2685s)
+  lambda=+0.55000: LP <= 0.500124 (<= 1/2) (3382s)
+  lambda=+0.52500: LP <= 0.500131 (<= 1/2) (4141s)
+p=5 s1: smallest lambda with density <= 1/2 + lambda*s1: about 0.5250 (bracket [0.5000, 0.5250])

@@ -1,0 +1,35 @@
+|W|=24 patterns=679842 vars=327681 (0s)
+IPM c = 1.029239766082 (1034s)
+slack quantiles ['-1.78e-15', '2.72e-03', '1.43e-02', '6.35e-02', '1.37e-01', '1.13e+00']
+  rows with slack < 1e-09: 258
+  rows with slack < 1e-08: 258
+  rows with slack < 1e-07: 258
+  rows with slack < 1e-06: 258
+  rows with slack < 1e-05: 258
+  rows with slack < 0.0001: 258
+used columns 82707 of 327681
+tight rows 258, columns in them 428
+rank 254 (1035s)
+common denominator 171000000 (1035s)
+exact check: max (val + A h) = 176/171 vs c* = 176/171: OK (1036s)
+saved logs/p2_43_exact.pkl
+tight patterns: 258 (1043s)
+  open 3x3: tileable (1043s)
+  open 4x4: tileable (1043s)
+  open 5x5: tileable (1043s)
+  open 6x6: tileable (1043s)
+  open 7x7: tileable (1043s)
+  open 8x8: tileable (1044s)
+  open 9x9: tileable (1044s)
+  open 10x10: NOT tileable (1044s)
+  torus 2x2: no (1044s)
+  torus 3x3: no (1044s)
+  torus 4x4: no (1044s)
+  torus 5x5: no (1045s)
+  torus 6x6: no (1045s)
+  torus 7x7: no (1045s)
+  torus 8x8: no (1046s)
+  torus 9x9: no (1046s)
+  torus 10x10: no (1047s)
+  torus 11x11: no (1048s)
+  torus 12x12: no (1049s)

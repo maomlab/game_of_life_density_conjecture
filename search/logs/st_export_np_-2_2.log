@@ -1,0 +1,18 @@
+certSTm2x2x2: |W|=18 patterns=94592 LP=0.500000000
+|W|=18 patterns=94592 vars=9217 (0s)
+IPM c = 0.500000000000 (36s)
+slack quantiles ['-2.78e-17', '4.27e-04', '2.43e-03', '1.23e-02', '2.85e-02', '1.33e-01']
+  rows with slack < 1e-09: 52
+  rows with slack < 1e-08: 52
+  rows with slack < 1e-07: 52
+  rows with slack < 1e-06: 52
+  rows with slack < 1e-05: 52
+  rows with slack < 0.0001: 52
+used columns 7937 of 9217
+tight rows 52, columns in them 104
+rank 42 (36s)
+common denominator 1000000 (36s)
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (36s)
+saved logs/certSTm2x2x2.pkl
+exact check: max 500000 <= C 500000 True
+wrote CertSTm2x2x2: 237292 bytes, R=6, files=4, c/den=1/2

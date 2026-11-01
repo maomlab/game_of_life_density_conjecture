@@ -1,0 +1,180 @@
+certTw1x3: |W|=22 patterns=182553
+|W|=22 patterns=182553 vars=1050625 (0s)
+IPM c = 0.500000000000 (87s)
+slack quantiles ['-3.33e-16', '6.64e-03', '2.29e-02', '7.05e-02', '1.25e-01', '7.11e+00']
+  rows with slack < 1e-09: 35
+  rows with slack < 1e-08: 35
+  rows with slack < 1e-07: 35
+  rows with slack < 1e-06: 35
+  rows with slack < 1e-05: 35
+  rows with slack < 0.0001: 35
+used columns 94097 of 1050625
+tight rows 35, columns in them 34
+rank 31 (87s)
+common denominator 1000000 (90s)
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (90s)
+saved logs/certTw1x3.pkl
+exact check: max 500000 <= C 500000 True
+wrote CertTw1x3: 2532179 bytes, R=6, files=4, c/den=1/2, K=0
+certTw3x1: |W|=22 patterns=182553
+|W|=22 patterns=182553 vars=1050625 (0s)
+IPM c = 0.500000000000 (57s)
+slack quantiles ['-3.33e-16', '6.64e-03', '2.29e-02', '7.05e-02', '1.25e-01', '7.11e+00']
+  rows with slack < 1e-09: 35
+  rows with slack < 1e-08: 35
+  rows with slack < 1e-07: 35
+  rows with slack < 1e-06: 35
+  rows with slack < 1e-05: 35
+  rows with slack < 0.0001: 35
+used columns 94097 of 1050625
+tight rows 35, columns in them 34
+rank 31 (57s)
+common denominator 1000000 (59s)
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (59s)
+saved logs/certTw3x1.pkl
+exact check: max 500000 <= C 500000 True
+wrote CertTw3x1: 2532180 bytes, R=6, files=4, c/den=1/2, K=0
+certTw1xm3: |W|=22 patterns=182553
+|W|=22 patterns=182553 vars=1050625 (0s)
+IPM c = 0.500000000000 (55s)
+slack quantiles ['-3.33e-16', '6.64e-03', '2.29e-02', '7.05e-02', '1.25e-01', '7.11e+00']
+  rows with slack < 1e-09: 35
+  rows with slack < 1e-08: 35
+  rows with slack < 1e-07: 35
+  rows with slack < 1e-06: 35
+  rows with slack < 1e-05: 35
+  rows with slack < 0.0001: 35
+used columns 94097 of 1050625
+tight rows 35, columns in them 34
+rank 31 (55s)
+common denominator 1000000 (57s)
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (57s)
+saved logs/certTw1xm3.pkl
+exact check: max 500000 <= C 500000 True
+wrote CertTw1xm3: 2533377 bytes, R=6, files=4, c/den=1/2, K=0
+certTw3xm1: |W|=22 patterns=182553
+|W|=22 patterns=182553 vars=1050625 (0s)
+IPM c = 0.500000000000 (53s)
+slack quantiles ['-3.33e-16', '6.64e-03', '2.29e-02', '7.05e-02', '1.25e-01', '7.11e+00']
+  rows with slack < 1e-09: 35
+  rows with slack < 1e-08: 35
+  rows with slack < 1e-07: 35
+  rows with slack < 1e-06: 35
+  rows with slack < 1e-05: 35
+  rows with slack < 0.0001: 35
+used columns 94097 of 1050625
+tight rows 35, columns in them 34
+rank 31 (53s)
+common denominator 1000000 (54s)
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (54s)
+saved logs/certTw3xm1.pkl
+exact check: max 500000 <= C 500000 True
+wrote CertTw3xm1: 2533377 bytes, R=6, files=4, c/den=1/2, K=0
+certTw2x2: |W|=20 patterns=48020
+|W|=20 patterns=48020 vars=67585 (0s)
+IPM c = 0.500000000000 (13s)
+slack quantiles ['-8.88e-16', '2.31e-03', '1.36e-02', '5.15e-02', '9.83e-02', '1.31e+00']
+  rows with slack < 1e-09: 48
+  rows with slack < 1e-08: 48
+  rows with slack < 1e-07: 48
+  rows with slack < 1e-06: 48
+  rows with slack < 1e-05: 48
+  rows with slack < 0.0001: 48
+used columns 14738 of 67585
+tight rows 48, columns in them 112
+rank 42 (13s)
+common denominator 1000000 (13s)
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (13s)
+saved logs/certTw2x2.pkl
+exact check: max 500000 <= C 500000 True
+wrote CertTw2x2: 402166 bytes, R=6, files=4, c/den=1/2, K=0
+certTw2xm2: |W|=20 patterns=48020
+|W|=20 patterns=48020 vars=67585 (0s)
+IPM c = 0.500000000000 (13s)
+slack quantiles ['-8.88e-16', '2.31e-03', '1.36e-02', '5.15e-02', '9.83e-02', '1.31e+00']
+  rows with slack < 1e-09: 48
+  rows with slack < 1e-08: 48
+  rows with slack < 1e-07: 48
+  rows with slack < 1e-06: 48
+  rows with slack < 1e-05: 48
+  rows with slack < 0.0001: 48
+used columns 14738 of 67585
+tight rows 48, columns in them 112
+rank 42 (13s)
+common denominator 1000000 (13s)
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (13s)
+saved logs/certTw2xm2.pkl
+exact check: max 500000 <= C 500000 True
+wrote CertTw2xm2: 402390 bytes, R=6, files=4, c/den=1/2, K=0
+certTw2x3: |W|=22 patterns=440642
+|W|=22 patterns=440642 vars=1050625 (0s)
+IPM c = 0.500000000000 (229s)
+slack quantiles ['-1.11e-16', '6.62e-03', '2.12e-02', '6.07e-02', '1.01e-01', '6.53e+00']
+  rows with slack < 1e-09: 16
+  rows with slack < 1e-08: 16
+  rows with slack < 1e-07: 16
+  rows with slack < 1e-06: 16
+  rows with slack < 1e-05: 16
+  rows with slack < 0.0001: 16
+used columns 227385 of 1050625
+tight rows 16, columns in them 16
+rank 13 (229s)
+common denominator 1000000 (231s)
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (232s)
+saved logs/certTw2x3.pkl
+exact check: max 500000 <= C 500000 True
+wrote CertTw2x3: 5106473 bytes, R=6, files=4, c/den=1/2, K=0
+certTw3x2: |W|=22 patterns=440642
+|W|=22 patterns=440642 vars=1050625 (0s)
+IPM c = 0.500000000000 (251s)
+slack quantiles ['-1.11e-16', '6.62e-03', '2.12e-02', '6.07e-02', '1.01e-01', '6.53e+00']
+  rows with slack < 1e-09: 16
+  rows with slack < 1e-08: 16
+  rows with slack < 1e-07: 16
+  rows with slack < 1e-06: 16
+  rows with slack < 1e-05: 16
+  rows with slack < 0.0001: 16
+used columns 227385 of 1050625
+tight rows 16, columns in them 16
+rank 13 (251s)
+common denominator 1000000 (253s)
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (254s)
+saved logs/certTw3x2.pkl
+exact check: max 500000 <= C 500000 True
+wrote CertTw3x2: 5106471 bytes, R=6, files=4, c/den=1/2, K=0
+certTw2xm3: |W|=22 patterns=440642
+|W|=22 patterns=440642 vars=1050625 (0s)
+IPM c = 0.500000000000 (318s)
+slack quantiles ['-1.11e-16', '6.62e-03', '2.12e-02', '6.07e-02', '1.01e-01', '6.53e+00']
+  rows with slack < 1e-09: 16
+  rows with slack < 1e-08: 16
+  rows with slack < 1e-07: 16
+  rows with slack < 1e-06: 16
+  rows with slack < 1e-05: 16
+  rows with slack < 0.0001: 16
+used columns 227385 of 1050625
+tight rows 16, columns in them 16
+rank 13 (318s)
+common denominator 1000000 (320s)
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (321s)
+saved logs/certTw2xm3.pkl
+exact check: max 500000 <= C 500000 True
+wrote CertTw2xm3: 5108824 bytes, R=6, files=4, c/den=1/2, K=0
+certTw3xm2: |W|=22 patterns=440642
+|W|=22 patterns=440642 vars=1050625 (0s)
+IPM c = 0.500000000000 (289s)
+slack quantiles ['-1.11e-16', '6.62e-03', '2.12e-02', '6.07e-02', '1.01e-01', '6.53e+00']
+  rows with slack < 1e-09: 16
+  rows with slack < 1e-08: 16
+  rows with slack < 1e-07: 16
+  rows with slack < 1e-06: 16
+  rows with slack < 1e-05: 16
+  rows with slack < 0.0001: 16
+used columns 227385 of 1050625
+tight rows 16, columns in them 16
+rank 13 (289s)
+common denominator 1000000 (291s)
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (292s)
+saved logs/certTw3xm2.pkl
+exact check: max 500000 <= C 500000 True
+wrote CertTw3xm2: 5108824 bytes, R=6, files=4, c/den=1/2, K=0

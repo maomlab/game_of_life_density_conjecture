@@ -1,0 +1,6 @@
+theorem certCylH1_bnb : bdfs certCylH1.base.c certCylH1.base.W.length 0 certCylH1.mfactors = true := by
+  show bdfs certCylH1.base.c (4 + 2) 0 certCylH1.mfactors = true
+  refine bdfs_of_prefixes _ 4 2 0 _ (fun l hl => ?_)
+  rcases l with _ | ⟨v0, _ | ⟨v1, _ | ⟨_, _⟩⟩⟩ <;> simp only [List.length_cons, List.length_nil] at hl <;> try omega
+  cases v0 <;> cases v1
+  exacts [certCylH1_p0, certCylH1_p1, certCylH1_p2, certCylH1_p3]

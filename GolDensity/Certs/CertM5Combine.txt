@@ -1,0 +1,6 @@
+theorem certM5_dfs : dfs certM5.base.c certM5.base.W.length 0 certM5.factors = true := by
+  show dfs certM5.base.c (12 + 6) 0 certM5.factors = true
+  refine dfs_of_prefixes _ 12 6 0 _ (fun l hl => ?_)
+  rcases l with _ | ⟨v0, _ | ⟨v1, _ | ⟨v2, _ | ⟨v3, _ | ⟨v4, _ | ⟨v5, _ | ⟨_, _⟩⟩⟩⟩⟩⟩⟩ <;> simp only [List.length_cons, List.length_nil] at hl <;> try omega
+  cases v0 <;> cases v1 <;> cases v2 <;> cases v3 <;> cases v4 <;> cases v5
+  exacts [certM5_p0, certM5_p1, certM5_p2, certM5_p3, certM5_p4, certM5_p5, certM5_p6, certM5_p7, certM5_p8, certM5_p9, certM5_p10, certM5_p11, certM5_p12, certM5_p13, certM5_p14, certM5_p15, certM5_p16, certM5_p17, certM5_p18, certM5_p19, certM5_p20, certM5_p21, certM5_p22, certM5_p23, certM5_p24, certM5_p25, certM5_p26, certM5_p27, certM5_p28, certM5_p29, certM5_p30, certM5_p31, certM5_p32, certM5_p33, certM5_p34, certM5_p35, certM5_p36, certM5_p37, certM5_p38, certM5_p39, certM5_p40, certM5_p41, certM5_p42, certM5_p43, certM5_p44, certM5_p45, certM5_p46, certM5_p47, certM5_p48, certM5_p49, certM5_p50, certM5_p51, certM5_p52, certM5_p53, certM5_p54, certM5_p55, certM5_p56, certM5_p57, certM5_p58, certM5_p59, certM5_p60, certM5_p61, certM5_p62, certM5_p63]

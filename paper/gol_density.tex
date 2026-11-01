@@ -1,0 +1,2196 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmonofont{DejaVuSansMono.ttf}[Scale=0.84]
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,array,multirow,tabularx}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{calc,decorations.pathreplacing}
+\usepackage{fancyvrb}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[font=small,labelfont=bf,margin=1.5em]{caption}
+\captionsetup[table]{position=top}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{authblk}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Moore}{\mathcal{N}}
+\newcommand{\Adm}{\operatorname{Adm}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\dens}{D}
+\newcommand{\panel}[1]{\textbf{#1}}
+
+\providecommand{\PtwoTime}{about $41$ CPU-minutes}
+\providecommand{\GeneralLimits}{The all-period certificate for $88/171$ takes about $36$
+CPU-minutes, and the $25$-cell certificate for $0.51123$ about $2.8$ CPU-hours. The natural next
+windows, with a $5\times4$ or $4\times4$ upper part, have $10^7$--$10^8$ admissible patterns. They
+would need a more compact data encoding than decision trees, and a checker whose memory does not
+grow with the data.}
+\providecommand{\CylMax}{4}
+\providecommand{\TwistList}{$(1,\pm2)$, $(2,\pm1)$, $(1,\pm3)$, $(3,\pm1)$, $(2,\pm2)$, $(2,\pm3)$ and $(3,\pm2)$}
+\providecommand{\MovingWide}{A wider search with every $q\le8$ that is a multiple of the
+background period and every $|w|_\infty\le\min(3,q)$ ($7780$ instances, about $20$ CPU-hours,
+most of it for $q=8$) is also unsatisfiable throughout.}
+\providecommand{\GTime}{about $36$ CPU-minutes}
+\providecommand{\GKernel}{$\approx36$ CPU-min}
+\providecommand{\PtwoKernel}{$\approx41$ CPU-min}
+\definecolor{live}{HTML}{26324A}
+\definecolor{accent}{HTML}{2A78D6}
+\definecolor{seam}{HTML}{EB6834}
+
+\setlength{\emergencystretch}{2.5em}
+\fvset{fontsize=\small,frame=single,framesep=2mm,rulecolor=\color{black!30}}
+
+\title{Local certificates for the oscillator density problem in Conway's Game of Life:\\
+a Lean-verified bound of $0.51123$ and answers to two questions of Elkies}
+
+\author{Matthew J. O'Meara}
+\affil{Gilbert S. Omenn Department of Computational Medicine and Bioinformatics, University of Michigan, Ann Arbor, MI, USA}
+\affil{Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA\\
+\texttt{maom@umich.edu}}
+\date{October 30, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Conway's Game of Life, an \emph{oscillator} is a configuration of live and dead cells on the
+infinite square grid that returns to itself after some number $p$ of generations. The
+oscillator density conjecture asserts that at most half of the cells of an oscillator can be
+live, on average over its $p$ generations and over large squares placed anywhere in the plane.
+Elkies proved that a set of cells in which every cell has at most three neighbours in the set
+has density at most $1/2$. Every live cell of a still life ($p=1$) has at most three live
+neighbours, so this settles the case $p=1$. For general $p$ the best bound we found in the
+literature is $1176/2087\approx0.5635$ (Amling, 2024). Elkies also asked two questions about
+single phases: how dense a single phase of an oscillator can be (his example reaches $3/4$), and
+whether every phase of a period-2 oscillator has density at most $1/2$.
+
+We prove the following in the Lean~4 proof assistant with Mathlib, using only Lean's standard
+axioms.
+(i) Every oscillator has density at most $51123/100000=0.51123$; its excess over $1/2$ is less
+than a fifth of that of the previous bound.
+(ii) \textbf{The conjecture holds for period $3$}: every oscillator whose period divides $3$ has
+density at most $1/2$.
+(iii) The conjecture holds, for every period, for oscillators that are invariant under a nonzero
+translation of length at most $4$, and for oscillators that reappear translated by a nonzero
+vector after one or two generations, at most at the speed of light. The bound $1/2$ is attained
+in these families, except under the diagonal translation $(1,1)$, where the maximal density is
+exactly $3/8$.
+(iv) Excess density costs activity: every oscillator satisfies
+$\text{density}\le\frac12+\frac1{20}\,\text{activity}$, where the activity is the fraction of
+cell-steps at which a cell changes state.
+(v) Both questions of Elkies have negative answers: the densest phase of a period-2 oscillator has
+density exactly $8/15$, and an oscillator of period $72$ has a phase of density $22/29>3/4$.
+We also verify Elkies' theorem.
+Numerically, linear programs with up to $1.7\times10^8$ constraints give $0.5104$ for all periods
+and $0.5074$ for period $2$, and the excess over $1/2$ shrinks by about $7\%$ per window cell.
+These values converge to the largest density $c^\ast$ of any infinite Life history, periodic or
+not, and period-2 behaviour keeps them above $1/2$. The still lifes of density $1/2$ have
+positive entropy, which makes Fourier bounds of Delsarte type slack at the optimum. An
+exhaustive enumeration of all $1.9$ million Life cycles on all (possibly skewed) tori with at
+most $32$ cells finds a maximal average density of exactly $1/2$, attained by $329$ essentially
+different oscillators. Exact tests on periodic strips, and searches with satisfiability (SAT)
+solvers on larger tori and for stationary and moving localized defects in all $329$
+backgrounds, found no oscillator denser than $1/2$. The conjecture remains open for every period
+other than $1$ and $3$.
+
+The bounds come from \emph{local certificates}: finite tables of numbers on the patterns of a
+small space-time window which, once checked pattern by pattern, imply a density bound for every
+oscillator, as in the discharging method of graph theory. Certificates generalize the
+cell-weighting arguments behind the earlier bounds and avoid an obstruction to exact cell-weight
+bounds pointed out by Merzenich. We prove their soundness once in Lean and check each
+certificate inside Lean's trusted kernel, with checkers proved correct in Lean (among them a
+branch-and-bound search) and without \texttt{native\_decide}. Optimal certificates are solutions
+of linear programs, which we solve exactly in rational arithmetic, or approximately with an
+entropy-smoothed dual on a GPU. Wrap-around windows, space-time period vectors and extra
+objective terms extend the method to the results (ii)--(iv).
+\end{abstract}
+
+
+%======================================================================
+\section{Introduction}
+%======================================================================
+
+In Conway's Game of Life~\cite{gardner1970,winningways} every cell of the infinite square grid
+$\Z^2$ is either live or dead, and all cells are updated simultaneously in discrete
+generations. Life is a famous example of a simple deterministic local rule with genuinely complex
+behaviour. Its patterns include oscillators of every period~\cite{brown2023}, moving spaceships,
+guns that emit them, and constructions that simulate any computer~\cite{winningways}. Each cell
+has eight \emph{neighbours}: the cells that share an edge or a corner with it
+(\cref{fig:life}\panel{a}). A live cell survives to the next generation if two or three of its
+neighbours are live, and a dead cell becomes live if exactly three of its neighbours are live;
+every other cell is dead in the next generation. This rule is written B3/S23 (birth on $3$,
+survival on $2$ or $3$). A \emph{configuration} assigns live or dead to every cell. We write $F$
+for the map that sends a configuration to the next generation and $F^p=F\circ\cdots\circ F$ for
+$p$ generations. A configuration $x$ with $F^p(x)=x$ is an \emph{oscillator} of period $p$, and
+a \emph{still life} if $p=1$. We do not require $p$ to be the smallest such number: an
+oscillator of period $p$ is also an oscillator of period $2p$, $3p$, and so on, and the smallest
+of its periods is its \emph{minimal period}. The $p$ configurations $x,F(x),\dots,F^{p-1}(x)$
+that an oscillator passes through are its \emph{phases}; the blinker of
+\cref{fig:life}\panel{b} is an oscillator with two phases. Unlike the finite patterns usually
+catalogued by Life enthusiasts, an oscillator here may have infinitely many live cells. Only
+such oscillators matter for density, because a finite pattern occupies a vanishing fraction of
+large squares. An important example is an \emph{agar}: a configuration that fills the whole
+plane with a pattern repeating periodically in both directions, like wallpaper
+(\cref{fig:life}\panel{c}). How dense can an oscillator be, that is, what fraction of the cells
+can be live, on average over its phases?
+
+\begin{figure}[ht]
+\centering
+\input{figures/life_intro.tex}
+\caption{The Game of Life. (\panel{a}) The eight neighbours (shaded) of a cell $v$.
+(\panel{b}) The blinker, an oscillator of period~$2$. Each number is the count of live neighbours
+of its cell: the centre survives with $2$, the two end cells die with $1$, and the cells above
+and below the centre are born with $3$. (\panel{c}) A patch of the stripe agar, in which every
+other column is live. It extends periodically over the whole plane, is a still life (each live
+cell has two live neighbours, each dead cell six), and has density exactly $1/2$.}
+\label{fig:life}
+\end{figure}
+
+For still lifes the answer is $1/2$. This was proved by Elkies~\cite{elkies1999}, who showed
+more generally that a set $S\subseteq\Z^2$ in which every element has at most three neighbours
+in $S$ has density at most $1/2$. The stripe agar of \cref{fig:life}\panel{c} is a still life
+of density exactly $1/2$, so the bound is sharp. For oscillators the density has to be averaged
+over the phases, because single phases can be denser: Elkies exhibits a period-6 oscillator with
+phases of density $3/4$. He also asks how dense a single phase can be, and whether each phase of
+a period-2 oscillator has density at most $1/2$; we answer both questions in \cref{sec:phases}.
+The natural conjecture, recorded on the LifeWiki~\cite{lifewikidensity} and discussed
+in~\cite{elkies1999}, is the following.
+
+\begin{conjecture}[oscillator density]\label{conj:main}
+For every $p\ge1$ and every configuration $x$ with $F^p(x)=x$, the phase-averaged density of
+$x$ is at most $1/2$ (\cref{def:density}). Informally: in every sufficiently large square,
+wherever it is placed, at most about half of the cells are live, on average over the $p$ phases.
+\end{conjecture}
+
+Since the phases of an oscillator of period $p$ simply repeat when it is regarded as an
+oscillator of period $2p$, the phase-averaged density does not depend on which period is used,
+and the conjecture for a period $p$ contains the conjecture for every divisor of $p$.
+
+\paragraph{Why this question?}
+Because Life can compute, most questions about the long-term fate of a pattern are undecidable.
+Statements that constrain \emph{every} configuration of a given kind are therefore rare and
+valuable. The density of oscillators is one of the simplest such statements. It asks how much
+room the rule leaves for activity that persists forever. Crowding kills cells and isolation
+kills cells, and an oscillator must avoid both indefinitely. The conjectured answer, $1/2$, says
+that no repeating pattern can on average be more crowded than a field of stripes. The
+finite-board version of the still-life question, packing as many live cells as possible into an
+$n\times n$ board, has become a standard benchmark in constraint programming~\cite{chu2009,chu2012}.
+
+The question also has counterparts in other fields.
+\begin{itemize}
+\item \emph{Statistical physics.} Life has served as a model of nonequilibrium dynamics; random
+  initial states relax to a sparse debris of still lifes and oscillators, and whether this
+  relaxation is critical was debated~\cite{bak1989}. Our question concerns the opposite extreme,
+  the densest persistent behaviour. Finding the largest density of configurations that satisfy
+  local constraints is a ground-state problem for a lattice model with local interactions. A
+  classical question there is why ground states are periodic crystals~\cite{radin1987}. Aperiodic
+  tile sets~\cite{berger1966,robinson1971} show that local rules alone need not force
+  periodicity. Whether the densest infinite Life history is attained by an oscillator
+  (\cref{sec:structure}) is a question of the same kind.
+\item \emph{Dynamical systems.} Ergodic optimization studies the largest average of a function
+  over the invariant measures of a dynamical system~\cite{jenkinson2006}. Its central dual objects
+  are functions $h$ that make the averaged quantity pointwise bounded once a difference
+  $h\circ T-h$ is added. These are exactly the telescoping transfers of our certificates. For
+  one-dimensional expanding maps the optimum is generically attained on a periodic
+  orbit~\cite{contreras2016}. Life gives a natural three-dimensional test case (two space
+  dimensions and time) in which periodicity is not automatic.
+\item \emph{Packing.} The question is a packing problem: how densely can live cells be placed
+  if Life's local rule must hold forever? Elkies' proof for still lifes uses Voronoi cells, the
+  classical tool for packing discs and spheres~\cite{fejestoth1953}. For the Kepler conjecture,
+  Fejes Tóth proposed a strategy that Hales carried out~\cite{hales2005}: density is
+  redistributed locally, a computer verifies an inequality for every local configuration (Hales
+  used about $10^5$ linear programs), and the whole argument was finally checked
+  formally~\cite{hales2017}. Gauss had settled the case of lattice packings long
+  before~\cite{gauss1831}. Local redistribution of the same kind, called discharging, proved the
+  four-colour theorem~\cite{appel1977}, whose proof has also been checked
+  formally~\cite{gonthier2008}. A second family of density bounds is global: the
+  linear-programming bounds of Delsarte for codes~\cite{delsarte1973} and of Cohn and Elkies for
+  sphere packings~\cite{cohn2003} use the positive-definiteness of correlation functions. They are
+  sharp in dimensions $8$ and $24$~\cite{viazovska2017,cohn2017}, where the densest packing is
+  unique, but not in dimension $3$, where the densest packings include all stackings of hexagonal
+  layers. In each case a dual object certifies a density bound, and the central question is when
+  such bounds are sharp.
+\item \emph{Error-correcting codes.} A set of configurations defined by a local rule that must
+  hold at every site is a code with local checks. Cellular automata already supply such codes:
+  the ground states of the Newman--Moore spin model are the space-time histories of a linear
+  cellular automaton that draws Sierpiński triangles~\cite{newman1999}, and fractal
+  constructions of the same kind give quantum stabilizer codes~\cite{haah2011,yoshida2013}. For
+  quantum codes whose checks are local on a two-dimensional lattice of $n$ qubits, the number $k$
+  of encoded qubits and the distance $d$ obey the density-type bound $kd^2=O(n)$~\cite{bravyi2010},
+  and Delsarte's linear-programming bound has a quantum version through weight
+  enumerators~\cite{shor1997,rains1998}. Conversely, local update rules of cellular-automaton type
+  serve as decoders that remove errors from topological quantum memories~\cite{harrington2004,
+  kubica2019}; the configurations that such a rule never removes are errors it cannot correct.
+  Life is a nonlinear example: its space-time histories form a code defined by a single local
+  check, and the density question asks for the largest weight per site of a codeword that is
+  periodic in time.
+\item \emph{Computability.} The best bound obtainable from finite windows converges to the true
+  answer from above (\cref{thm:limit}). Whether the limit is computable parallels the
+  characterization of entropies of multidimensional shifts of finite type as exactly the numbers
+  computable from above~\cite{hochman2010}.
+\end{itemize}
+
+\paragraph{Why is it hard?}
+Three features make the problem harder than it looks.
+\begin{itemize}
+\item \emph{Single phases can be much denser than the average} (\cref{fig:stacks}). Elkies'
+  period-6 oscillator $\{x: x_1\equiv 0,1 \bmod 8\}$ passes through phases of density
+  $1/4,1/4,3/4,1/4,1/4,3/4$, averaging $5/12$. A period-2 oscillator on the $5\times5$ torus
+  has phases of density $12/25$ and $13/25$ and average exactly $1/2$, so even an oscillator that
+  attains the conjectured bound can have a phase above it. We find a period-2 oscillator with a
+  phase of density $8/15$ and a period-72 oscillator with a phase of density $22/29>3/4$
+  (\cref{sec:phases}). So density cannot be bounded one generation at a time: dense phases are
+  paid for by sparse ones, and the accounting may stretch over many generations.
+\item \emph{Many different oscillators reach $1/2$.} The stripes are only the simplest. On tori
+  with at most $32$ cells we found $329$ essentially different oscillators of average density
+  exactly $1/2$: $315$ still lifes and $14$ of period~$2$ (\cref{sec:search}).
+  \Cref{fig:gallery} shows several of them:
+  \begin{itemize}
+  \item still lifes of offset dominoes, staircases, zigzags and irregular-looking patterns;
+  \item the period-2 ``Venetian blinds'', whose two phases are complementary;
+  \item the period-2 oscillator on the $5\times5$ torus of \cref{fig:stacks}\panel{a}.
+  \end{itemize}
+  A proof must be exactly tight on every one of them at once. This is the root of Merzenich's
+  observation that no finite cell weighting can reach $1/2$ (\cref{sec:background}).
+\item \emph{A counterexample could be tiny and hidden.} Because an oscillator may be infinite, a
+  single local defect that adds even one live cell per period to any density-$1/2$ background,
+  repeated sparsely, would already break the conjecture (\cref{prop:defect}). The same holds
+  for a defect that travels through the background. A proof must rule out every such
+  modification of every background.
+\end{itemize}
+
+\begin{figure}[tbp]
+\centering
+\input{figures/stacks.tex}
+\caption{How single phases can exceed density $1/2$. Each oscillator is drawn as a stack of its
+generations, with time running upward, and each layer shows an $8\times8$ patch of the
+periodic pattern with live cells raised. The label beside a layer gives the density of that
+phase in the whole plane; layers denser than $1/2$ are tinted and labelled in orange.
+(\panel{a})~A period-2 oscillator on the $5\times5$ torus: one phase is denser than $1/2$, yet
+the average is exactly $1/2$. (\panel{b})~A period-5 oscillator on the twisted torus
+$\langle(9,0),(2,3)\rangle$: one phase of density $14/27$, average $58/135\approx0.43$.
+(\panel{c})~Elkies' period-6 oscillator $\{x: x_1\equiv0,1\bmod8\}$, shown rotated by a quarter
+turn: two phases of density $3/4$, average $5/12$.}
+\label{fig:stacks}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/gallery_half.pdf}
+\caption{Dense oscillators. Each panel shows a $12\times12$ patch of a pattern that repeats
+periodically over the plane. The shaded parallelogram marks one unit cell: its translates by
+the periods of the pattern tile the plane, and each translate contains the same pattern. The
+oscillators in rows 1 and 2 have
+average density exactly $1/2$. Those in rows 3 and 4 have longer periods and are shown in their
+densest phase. Orange titles mark oscillators with a phase denser than $1/2$. The last two panels are
+the period-6 oscillator of Elkies~\cite{elkies1999} and a period-72 oscillator with uniform rows
+(\cref{sec:phases}); the unit cell of the latter is a column of $29$ cells, longer than the
+patch.}
+\label{fig:gallery}
+\end{figure}
+
+The classical upper bound $8/13$ is attributed to H.~Holzwart (1992)~\cite{lifewikidensity}. In
+December 2023 and January 2024, contributors to the ConwayLife forum~\cite{forum2024} lowered it
+to $17/28$, $26/43$, $320/559$ and finally $1176/2087\approx0.5635$ (K.~Amling). All four bounds
+come from \emph{cell-weighting} arguments on a finite \emph{space-time box}. We write
+$a\times b\times T$ for the box formed by an $a\times b$ block of cells followed through $T$
+consecutive generations; for example, the $3\times3\times2$ box consists of a $3\times3$ block at
+two successive generations (\cref{fig:window}). Non-negative weights are placed on the cells of
+the box, and one computes the largest total weight that the live cells of a legal evolution can
+carry in the box. This maximum, divided by the total weight of the box, bounds the density
+(\cref{sec:background}). In the same thread M.~Merzenich (Sokwe) argued that no finite cell
+weighting can give exactly $1/2$, even for still lifes.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item \emph{A certificate framework with machine-checked soundness}
+  (\cref{sec:certs,sec:structure,sec:lean}). A \emph{local certificate} is a finite table of
+  numbers attached to the possible patterns of a small space-time window, together with one
+  numerical inequality that must hold for each of these patterns. Certificates generalize cell
+  weightings (\cref{prop:weights}) and avoid Merzenich's obstruction: for still lifes a
+  certificate on a $3\times3$ window gives exactly $1/2$. We prove, once and for all periods,
+  that a checked certificate implies a density bound for every oscillator. The proof is
+  formalized in the Lean~4 proof assistant with its mathematics library
+  Mathlib~\cite{lean4,mathlib2020}, which checks every step of a proof mechanically. We also
+  give four certificate checkers, each proved correct in Lean, which run inside Lean's trusted
+  kernel. The newest, a branch-and-bound search, makes windows of up to $27$ cells affordable.
+\item \emph{Verified bounds} (\cref{sec:results}): Elkies' theorem, and hence the still-life
+  case $p=1$; the classical $8/13$; $16/31\approx0.516129$ for every period, from a certificate
+  on the $3\times3\times2$ box; $88/171\approx0.514620$, from a $21$-cell window made of a
+  $4\times3$ block and, one generation later, its central $3\times3$ block; and
+  \textbf{$51123/100000=0.51123$ for every period}, from a $25$-cell window made of a $4\times4$
+  block and its central $3\times3$ block. The $88/171$ certificate also shows that the LP value
+  of the $4\times3\times2$ box is exactly $88/171$.
+\item \emph{A proof of the conjecture for period $3$} (\cref{sec:period3}). We prove in Lean that
+  every oscillator whose period divides $3$ has density at most $1/2$. Period-2 pseudo-orbits
+  are what keeps the general certificates above $1/2$, and imposing the period $3$ removes them.
+  One certificate on three generations of a $3\times3$ block then has value exactly $1/2$; its
+  $8\,488\,123$ admissible patterns are checked in Lean's kernel in about $21$ CPU-hours.
+\item \emph{Lean-verified bounds on the density of single phases} (\cref{sec:phases}). We answer
+  Elkies' two questions. The largest density of a single phase of a period-2 oscillator is
+  \textbf{exactly $8/15$}: a certificate proves the upper bound, and an explicit oscillator
+  attains it. So single phases of period-2 oscillators can be denser than $1/2$. A single phase
+  of an oscillator of period $72$ has density $22/29>3/4$, so single phases can also exceed the
+  density $3/4$ of Elkies' example. Both lower bounds are explicit doubly periodic oscillators
+  whose properties are proved in Lean.
+\item \emph{Activity-dependent density bounds} (\cref{sec:new}). Every oscillator has density at
+  most $\frac12+\frac1{20}\,\text{activity}$, where the activity is the fraction of cell-steps at
+  which a cell changes state. So an oscillator of density $\frac12+\delta$ must change state at a
+  fraction $20\delta$ of its cell-steps. For period $3$, density plus $\frac1{400}$ of the
+  activity is at most $\frac12$: a period-3 oscillator loses density whenever it changes state.
+  The certificates carry the activity as an extra term in their objective.
+\item \emph{Bounds for infinite families} (\cref{sec:new}). The conjecture holds, for every time
+  period, for every oscillator with a nonzero period vector of length at most $4$, and for every
+  oscillator whose first or second generation is a translate of itself (with the restrictions of
+  \cref{thm:spacetime}). The certificates for these families use windows that wrap around a
+  cylinder, or around a vector of space-time. The bound $1/2$ is attained in all of these
+  families except under the diagonal translation $(1,1)$, where the maximal density is exactly
+  $3/8$.
+\item \emph{Computational evidence and the limits of the method}
+  (\cref{sec:structure,sec:lp,sec:search,sec:discussion}). Finding the best certificate on a
+  given window is a \emph{linear program} (LP): the optimization of a linear function subject to
+  linear inequalities, here one inequality for each pattern of the window. We solved such LPs
+  with up to $1.7\times10^8$ inequalities. Their values exceed $1/2$ by an amount that shrinks
+  slowly, roughly geometrically, as the window grows. They decrease to a number $c^\ast$, the
+  largest density that any infinite Life history, periodic or not, can have in a statistical
+  sense (\cref{thm:limit}), so local certificates can prove the conjecture only if $c^\ast=1/2$.
+  The still lifes of density $1/2$ have positive entropy (\cref{prop:entropy}); this makes the
+  global Fourier bounds of Delsarte type slack at the optimum, while local certificates stay
+  sharp. Finally, a single localized ``defect'' that adds live cells to an oscillator of density
+  $1/2$ would already give a counterexample (\cref{prop:defect}). We searched for counterexamples
+  among spatially periodic oscillators, periodic strips and localized defects, using exhaustive
+  enumeration and \emph{SAT solvers}, programs that decide whether a system of Boolean
+  constraints has a solution. None was found.
+\end{enumerate}
+
+We stress what is \emph{not} achieved: \cref{conj:main} is not proved, and no counterexample is
+known. The evidence collected here is consistent with the conjecture. It also suggests that
+local certificates on windows small enough to enumerate cannot reach $1/2$ for oscillators of
+period $2$, although they do for periods $1$ and $3$.
+
+%======================================================================
+\section{Definitions}\label{sec:defs}
+%======================================================================
+
+We now make these notions precise. Cells are the points of $\Z^2$. Let
+$\Moore=\{-1,0,1\}^2\setminus\{(0,0)\}$ be the set of the eight offsets from a cell to its
+neighbours, so that the neighbours of a cell $v$ are the cells $v+o$ with $o\in\Moore$
+(\cref{fig:life}\panel{a}). A \emph{configuration} is a map $x:\Z^2\to\{0,1\}$, where $1$ means live and
+$0$ dead; we identify $x$ with its set of live cells. The \emph{Life map} $F$ sends a
+configuration to the next generation by applying the B3/S23 rule at every cell simultaneously.
+Since $\sum_{o\in\Moore}x(v+o)$ is the number of live neighbours of $v$,
+\[
+F(x)(v)=1 \iff \textstyle\sum_{o\in\Moore}x(v+o)=3\ \text{ or }\ \bigl(x(v)=1 \text{ and }
+\sum_{o\in\Moore}x(v+o)=2\bigr).
+\]
+For $v\in\Z^2$ and $n\in\N$ let $B(v,n)=v+[0,n)^2$ be the $n\times n$ square of cells with
+lower-left corner $v$.
+
+\begin{definition}\label{def:density}
+For $p\ge1$ the \emph{phase-averaged box density} is
+\[
+\dens_p(x;v,n)=\frac{1}{p\,n^2}\sum_{t=0}^{p-1}\bigl|F^t(x)\cap B(v,n)\bigr|,
+\]
+the fraction of live cells in the square $B(v,n)$, averaged over the $p$ phases
+$x,F(x),\dots,F^{p-1}(x)$. \Cref{conj:main} asserts that, if $F^p(x)=x$, then for every
+$\varepsilon>0$ there is $N$ such that $\dens_p(x;v,n)\le\frac12+\varepsilon$ for all $n\ge N$
+and all $v$. That is, $\limsup_{n\to\infty}\sup_v \dens_p(x;v,n)\le 1/2$. Because of the
+supremum over $v$, every large square must satisfy the bound, wherever it is placed; this is
+the \emph{upper Banach density}.
+\end{definition}
+
+The formal statement, with definitions fixed in advance and copied verbatim into the Lean
+development (\lean{GolDensity/Defs.lean}), is shown below. Readers unfamiliar with Lean can skip
+it; it transcribes the definitions above line by line. \lean{Config} is a configuration,
+\lean{offsets} is $\Moore$, \lean{life} is $F$, \lean{life\^{}[t]} is $F^t$, \lean{box v n} is
+$B(v,n)$, \lean{liveCount} counts live cells, and \lean{phaseAvgDensity} is $\dens_p$.
+\begin{Verbatim}
+abbrev Config := ℤ × ℤ → Bool
+def offsets : Finset (ℤ × ℤ) :=
+  (Finset.Icc (-1 : ℤ) 1 ×ˢ Finset.Icc (-1 : ℤ) 1).erase (0, 0)
+def liveNeighbors (x : Config) (v : ℤ × ℤ) : ℕ :=
+  (offsets.filter (fun d => x (v + d) = true)).card
+def life (x : Config) : Config := fun v =>
+  let k := liveNeighbors x v
+  if x v then (k == 2 || k == 3) else k == 3
+def box (v : ℤ × ℤ) (n : ℕ) : Finset (ℤ × ℤ) :=
+  Finset.Ico v.1 (v.1 + (n : ℤ)) ×ˢ Finset.Ico v.2 (v.2 + (n : ℤ))
+def liveCount (x : Config) (S : Finset (ℤ × ℤ)) : ℕ :=
+  (S.filter (fun v => x v = true)).card
+noncomputable def phaseAvgDensity (x : Config) (p : ℕ) (v : ℤ × ℤ) (n : ℕ) : ℝ :=
+  (∑ t ∈ Finset.range p, (liveCount (life^[t] x) (box v n) : ℝ))
+    / ((p : ℝ) * (n : ℝ) ^ 2)
+
+theorem oscillator_density (p : ℕ) (hp : 0 < p) (x : Config)
+    (hx : life^[p] x = x) :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,
+      phaseAvgDensity x p v n ≤ 1 / 2 + ε
+\end{Verbatim}
+The theorem \lean{oscillator\_density} is the open conjecture. All results below are stated in
+exactly this form, with $1/2$ replaced by the constant proved.
+
+\paragraph{The space-time lift.}
+An oscillator is a dynamical object, but the arguments of Elkies, the cell-weight bounds and the
+certificates of this paper all count live cells in \emph{static} local patterns. The bridge
+between the two is to stack the phases $x,F(x),F^2(x),\dots$ on top of one another. This gives a
+single three-dimensional array of cells, with two space coordinates and one time coordinate.
+\Cref{fig:lift} shows the idea for a one-dimensional cellular automaton, where space is a line
+and the stacked generations form a two-dimensional picture. Three features of the picture carry
+over to Life, and the rest of the paper relies on them.
+\begin{itemize}
+\item The dynamics become a \emph{local constraint}: each cell of the array is determined by the
+  cells directly beneath it (three cells in \cref{fig:lift}\panel{a}, a $3\times3$ block for Life).
+\item The phase-averaged density becomes an ordinary density: $\dens_p(x;v,n)$ is the fraction
+  of live cells of the array in the $n\times n\times p$ box above $B(v,n)$.
+\item Periodicity becomes a symmetry: layer $t+p$ equals layer $t$, so time can be wrapped
+  around a circle of length $p$ (\cref{fig:lift}\panel{b}).
+\end{itemize}
+Questions about oscillators thus become questions about three-dimensional $0/1$ arrays that
+satisfy local constraints. This is the setting of the certificates of \cref{sec:certs}.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[b]{0.45\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/spacetime_ca.pdf}\\[2pt]
+{\small (\textbf{a})}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.52\linewidth}
+\centering
+\begin{tikzpicture}
+  \node[anchor=south west,inner sep=0] (img) at (0,0)
+    {\includegraphics[width=0.87\linewidth]{figures/tube.png}};
+  \begin{scope}[x={(img.south east)},y={(img.north west)}]
+    \draw[->,black!65,thick] (0.10,0.30) -- (0.62,-0.02)
+      node[pos=0.45,below left=-1pt,font=\small,black!75] {space $x$};
+    \node[font=\small,text=accent,anchor=west,align=left] at (1.0,0.40) {time\\[-1pt]$t$};
+    \node[font=\scriptsize,text=seam,anchor=north,align=center] at (0.86,-0.01)
+      {seam: $t=p$\\ glued to $t=0$};
+  \end{scope}
+\end{tikzpicture}\\[2pt]
+{\small (\textbf{b})}
+\end{minipage}
+\caption{The space-time lift, illustrated for a one-dimensional cellular automaton (elementary
+rule~$73$: a cell is live in the next generation exactly when its three-cell neighbourhood, left
+neighbour, itself and right neighbour, contains no live cell or exactly two adjacent live
+cells). (\panel{a})~Space-time diagram of an orbit of period $p=15$; row $t$ is generation $t$, and the
+configuration also repeats every $20$ cells in space. The blue boxes show the local rule: three
+cells at time $t$ determine the cell above them at time $t+1$. Rows $t$ and $t+15$ are identical
+(orange lines). The dark vertical bands never change and play the role of still lifes; the
+pockets between them oscillate with periods $3$ and $5$. (\panel{b})~Because the orbit repeats in time,
+one period can be wrapped around a tube. Space runs along the tube and time runs around it (blue
+arrow), and generation $p$ is glued to generation $0$ along the orange seam. The phase-averaged
+density is the dark fraction of the tube's surface, here $0.48$. For Life, space is
+two-dimensional and the lift is a three-dimensional array that is periodic in its third
+coordinate; it cannot be drawn as a tube, but it has the same three features.}
+\label{fig:lift}
+\end{figure}
+
+Formally, for $F^p(x)=x$ define $y_x:\Z^3\to\{0,1\}$ by $y_x(v,t)=F^{t\bmod p}(x)(v)$. Then
+$y_x(\cdot,t+1)=F(y_x(\cdot,t))$ for all $t\in\Z$, $y_x$ is $p$-periodic in $t$, and
+$p\,n^2\,\dens_p(x;v,n)=\bigl|\{u\in B(v,n)\times[0,p): y_x(u)=1\}\bigr|$.
+More generally, a \emph{bi-infinite orbit} is any $y:\Z^3\to\{0,1\}$ with
+$y(\cdot,t+1)=F(y(\cdot,t))$ for all $t\in\Z$: an infinite history of Life, extending forever
+into the past and the future, which need not repeat. We write $X\subseteq\{0,1\}^{\Z^3}$ for the
+set of bi-infinite orbits. In the language of symbolic dynamics, $X$ is a three-dimensional
+\emph{shift of finite type}~\cite{lindmarcus1995}: the set of all $0/1$ arrays on $\Z^3$ that
+avoid a finite list of forbidden local patterns (here, the $3\times3\times2$ patterns that violate
+the Life rule).
+
+%======================================================================
+\section{Background}\label{sec:background}
+%======================================================================
+
+\paragraph{Still lifes.}
+Elkies~\cite{elkies1999} proved the case $p=1$ with Voronoi cells. To each live cell he assigns
+its \emph{Voronoi cell}: the region of the plane that is closer to it than to any other live cell,
+measured in a suitably modified $\ell_\infty$ distance. These regions tile the plane, so the
+density of live cells is the reciprocal of their average area. After regrouping the regions
+locally, an extensive case analysis shows that the average area is at least $2$, hence the
+density is at most $1/2$. Elkies notes that this local regrouping is related to discharging, the
+idea behind the certificates of this paper. The argument covers every set of \emph{maximal
+degree} at most three, meaning that every live cell has at most three live neighbours. This
+includes all still lifes, because a live cell with four or more live neighbours dies. He also
+asked whether every
+oscillator has average density at most $1/2$. For period~2 he asked further whether \emph{each}
+phase has density at most $1/2$ (``knowing no counterexample''). Finally he asked how large the
+density of a single phase of an oscillator can be: whether it can come arbitrarily close to $1$,
+or even exceed $3/4$, the value reached by two phases of his period-6 oscillator
+$\{x: x_1\not\equiv 4,5 \bmod 8\}$. As noted in the forum discussion~\cite{forum2024}, explicit
+weighting arguments already appear in~\cite{elkies1999}, credited to G.~Kuperberg, for variants
+of the still-life problem.
+
+\paragraph{Cell-weight bounds.}
+Choose non-negative weights $w$ on a finite box $\Omega\subset\Z^3$ with total weight $S$. Suppose the
+total weight of the live cells of every legal evolution restricted to $\Omega$ is at most $C$. Now
+sum this inequality over all translates of $\Omega$ in a large region of space-time. Each cell lies
+in many translates and receives total weight $S$ from them, so $S$ times the number of live cells
+is at most $C$ times the number of translates. Hence every orbit has density at most $C/S$, up to
+boundary effects that vanish for large regions. NooneAtAll3 framed
+this as a linear program in $w$~\cite{forum2024}. \Cref{tab:history} lists the bounds obtained
+this way. Amling's $1176/2087$ uses a three-layer pyramid $6\times6+4\times4+2\times2$: a
+$6\times6$ block at one generation, its central $4\times4$ block at the next generation and the
+central $2\times2$ block at the one after. Larger boxes exhausted the memory of the solvers he
+tried. To our knowledge it is still the best published bound.
+
+\begin{table}[t]
+\centering
+\caption{Upper bounds on the average density of oscillators. All bounds other than ours come from
+pure cell-weight linear programs~\cite{forum2024,lifewikidensity}. In the ``box'' column,
+$a\times b\times T$ is an $a\times b$ block over $T$ generations, $3\times3+1$ cell is a
+$3\times3$ block and its centre cell one generation later, and a pyramid lists blocks of
+shrinking size in successive generations.}
+\label{tab:history}
+\begin{tabular}{@{}llll@{}}
+\toprule
+bound & value & box & source \\
+\midrule
+$8/13$ & $0.6154$ & $3\times3 + 1$ cell & H.~Holzwart, 1992 \\
+$17/28$ & $0.6071$ & $3\times3\times3$ & 400spartans, 16 Dec 2023 \\
+$26/43$ & $0.6047$ & $3\times3\times4$ & NooneAtAll3, 26 Dec 2023 \\
+$320/559$ & $0.5725$ & pyramid $5\times5+3\times3+1\times1$ & NooneAtAll3, 26 Dec 2023 \\
+$1176/2087$ & $0.5635$ & pyramid $6\times6+4\times4+2\times2$ & K.~Amling, 8 Jan 2024 \\
+\midrule
+$16/31$ & $0.5161$ & $3\times3\times2$, telescoping certificate & this work (Lean-verified) \\
+$88/171$ & $0.5146$ & $4\times3$ then $3\times3$ (21 cells), certificate & this work (Lean-verified) \\
+$51123/10^5$ & $0.5112$ & $4\times4$ then $3\times3$ (25 cells), certificate & this work (Lean-verified) \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Period 2 only (pure weights):} $736/1299\approx0.567$, $64/115\approx0.557$
+(NooneAtAll3).}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Merzenich's obstruction.}
+Merzenich~\cite{forum2024} argued that no finite $N\times N$ cell weighting gives exactly $1/2$,
+even for still lifes. Consider still lifes whose complement is also a still life, together with
+pairs of such still lifes that differ in a few cells. If a weighting gives exactly $1/2$, then
+every such pattern must carry weight exactly $1/2$. Propagating this along a sequence of
+single-cell differences forces every weight to vanish, a contradiction.
+
+\paragraph{Amling's remarks.}
+Amling conjectured that cell-weight bounds are nevertheless asymptotically sharp for Life. He
+observed that in one dimension such bounds are asymptotically sharp for any local constraint. In
+two dimensions, aperiodic tile sets~\cite{berger1966,robinson1971}, finite sets of tiles that
+can tile the plane but only non-periodically, show that asymptotic sharpness can fail for
+general local constraint systems.
+
+%======================================================================
+\section{Local certificates}\label{sec:certs}
+%======================================================================
+
+Before the formal definitions we explain the idea, using the space-time lift of \cref{sec:defs}.
+Give every live cell of the space-time array one unit of charge. Then move charge between nearby
+positions according to rules that look only at a bounded neighbourhood. Moving charge does not
+change the total. If, after the move, every position holds at most $c$ units of charge, then
+the density is at most $c$, up to boundary effects that vanish for large boxes. A certificate
+specifies the rules for moving charge as tables indexed by local patterns. The inequality checked
+for each window pattern says exactly that no position ends up with more than $c$. Cell-weight
+bounds are the special case in which the amount moved depends linearly on the cells
+(\cref{prop:weights}).
+
+\subsection{Windows, constraints and admissible patterns}
+A \emph{window} is a finite set $W\subset\Z^3$ of space-time positions containing the origin. A
+\emph{pattern} is a map $P:W\to\{0,1\}$, that is, an assignment of live or dead to every cell of
+the window. Our framework allows three kinds of local constraints:
+\begin{itemize}
+\item \texttt{life}$(b,V)$: the cell $b+(0,0,1)$ is obtained from $b$ by the B3/S23 rule. Only the
+  neighbours $b+(o,0)$ with $o\in V\subseteq\Moore$ lie in the window and are \emph{visible}; the
+  others are hidden. The constraint holds if some number $e\in\{0,\dots,8-|V|\}$ of live hidden
+  neighbours makes the rule consistent.
+\item \texttt{lifeBack}$(b,V)$: the same, with target $b-(0,0,1)$. This constraint is valid in
+  orbits of period dividing $2$, where the previous generation equals the next one.
+\item \texttt{deg}$(m)$: if $b$ is live, at most $m$ of its visible neighbours are live.
+\end{itemize}
+A pattern is \emph{admissible} if it satisfies all constraints of the certificate. We write
+$\Adm(W)$ for the set of admissible patterns. If every constraint is satisfied by every
+translate of an orbit $y$, then every translate of $y$ restricted to $W$ is admissible.
+
+\subsection{Certificates and soundness}
+
+\begin{definition}\label{def:cert}
+A \emph{certificate} consists of a window $W$, a list of constraints, integers $c$ and
+$\mathrm{den}>0$, and \emph{transfers} $(d_k,W'_k,h_k)$, $k=1,\dots,m$. Each transfer has a
+\emph{step} $d_k\in\Z^3$, a \emph{support} $W'_k$ with $W'_k\cup(W'_k+d_k)\subseteq W$, and a
+\emph{transfer table} $h_k:\{0,1\}^{W'_k}\to\Z$. The certificate is \emph{valid} if for every
+$P\in\Adm(W)$
+\begin{equation}\label{eq:cert}
+\mathrm{den}\cdot P(0)+\sum_{k=1}^m\Bigl(h_k\bigl(P(\cdot+d_k)|_{W'_k}\bigr)-h_k\bigl(P|_{W'_k}\bigr)\Bigr)\le c .
+\end{equation}
+\end{definition}
+
+Here $P|_{W'_k}$ is the sub-pattern that $P$ shows on the support $W'_k$, and
+$P(\cdot+d_k)|_{W'_k}$ is the sub-pattern that $P$ shows on the translate $W'_k+d_k$, read as a
+pattern on $W'_k$.
+
+\paragraph{Transfers as moving charge.} We read~\eqref{eq:cert} in the language of
+discharging~\cite{appel1977}, in units of $1/\mathrm{den}$. Every live position of space-time
+starts with charge $\mathrm{den}$. Transfer $k$ then moves charge along the step $-d_k$: every
+position $u$ looks at the pattern in its own copy $u+W'_k$ of the support, reads off a number
+from the transfer table $h_k$, and sends that much charge to the position $u-d_k$. Seen from the
+origin, transfer $k$ sends away $h_k(P|_{W'_k})$ and receives $h_k(P(\cdot+d_k)|_{W'_k})$ from
+the position $d_k$, which applies the same table to the pattern that it sees. The left side
+of~\eqref{eq:cert} is therefore the charge at the origin after all transfers, and the inequality
+says that no position ends with more than $c$, that is, more than $c/\mathrm{den}$ in ordinary
+units. The transfer tables may be arbitrary functions of their sub-patterns.
+
+\paragraph{Telescoping.} A sum \emph{telescopes} when its consecutive terms cancel in pairs and
+only the first and last survive, as the sections of a collapsible telescope slide into one
+another:
+\[
+\textstyle\sum_{i=0}^{n-1}\bigl(g(i+1)-g(i)\bigr)=g(n)-g(0).
+\]
+Transfers are designed to telescope. Sum~\eqref{eq:cert} over all positions of a large box. Every
+transfer between two positions inside the box is counted twice, once as charge sent and once as
+charge received, and cancels. Only charge that crosses the boundary of the box survives. In a
+box of side $n$ the boundary contains only a fraction of order $1/n$ of the positions, so this
+leftover is negligible. Hence the total initial charge, which is $\mathrm{den}$ times the number
+of live cells in the box, is at most about $c$ times the number of positions. This is why the
+transfer tables never need to satisfy any condition other than~\eqref{eq:cert}: whatever they
+are, they only move charge around. \Cref{ex:toy} and \cref{fig:toy} show the mechanism in one
+dimension.
+
+\begin{example}[a one-dimensional certificate]\label{ex:toy}
+Consider $0/1$ sequences $s:\Z\to\{0,1\}$ with no two consecutive $1$s. Take the window
+$W=\{0,1\}$ with the constraint ``not both cells live'', $\mathrm{den}=2$, $c=1$, and one transfer
+with step $d=1$, support $W'=\{0\}$ and transfer table $h(a)=a$. Then~\eqref{eq:cert} reads
+$2P(0)+P(1)-P(0)\le1$, that is, $P(0)+P(1)\le1$, which holds for the three admissible patterns
+$00$, $01$, $10$. As discharging, in ordinary units: every live position starts with charge $1$
+and sends $\frac12$ to its left neighbour, which is dead; afterwards no position holds more than
+$\frac12$ (\cref{fig:toy}). Apply
+the inequality at the positions $i=0,\dots,n-1$ of $s$ and add. The transfer terms telescope to
+$s(n)-s(0)$, so $2\,|\{i<n: s(i)=1\}|\le n+1$, and the fraction of $1$s among $n$ consecutive
+positions is at most $\frac12+\frac1{2n}$. The alternating sequence $1010\cdots1$ of odd length
+$n$ attains this bound, so the boundary term is genuinely needed in a finite box. Here the
+transfer table is linear, so this certificate is a cell weighting (weight $\frac12$ on each of the
+two cells). The certificates of \cref{sec:results} use transfer tables on supports of up to $12$
+cells, with values that are not linear in the cells.
+\end{example}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.74cm,y=0.74cm]
+  % before: the sequence s(-1..10); live positions carry charge 1 (in ordinary units)
+  \foreach \i/\v in {-1/0,0/1,1/0,2/1,3/0,4/0,5/1,6/0,7/1,8/0,9/1,10/0} {
+    \ifnum\v=1
+      \filldraw[fill=live,draw=black!35,line width=0.3pt] (\i-0.5,1.7) rectangle ++(1,1);
+      \node[text=white,font=\small] at (\i,2.2) {$1$};
+    \else
+      \filldraw[fill=white,draw=black!35,line width=0.3pt] (\i-0.5,1.7) rectangle ++(1,1);
+      \node[text=black!55,font=\small] at (\i,2.2) {$0$};
+    \fi
+  }
+  % after: position i holds (s(i)+s(i+1))/2
+  \foreach \i/\v in {-1/1,0/1,1/1,2/1,3/0,4/1,5/1,6/1,7/1,8/1,9/1} {
+    \ifnum\v=1
+      \filldraw[fill=accent!18,draw=black!35,line width=0.3pt] (\i-0.5,-0.5) rectangle ++(1,1);
+      \node[font=\small] at (\i,0) {$\tfrac12$};
+    \else
+      \filldraw[fill=white,draw=black!35,line width=0.3pt] (\i-0.5,-0.5) rectangle ++(1,1);
+      \node[text=black!55,font=\small] at (\i,0) {$0$};
+    \fi
+  }
+  \draw[black!35,line width=0.3pt] (9.5,-0.5) rectangle ++(1,1);
+  % fade the positions outside the box
+  \fill[white,opacity=0.6] (-1.52,-0.52) rectangle (-0.5,2.72);
+  \fill[white,opacity=0.6] (9.5,-0.52) rectangle (10.52,2.72);
+  % transfers: each live position sends 1/2 to its left neighbour
+  \foreach \i in {2,5,7,9}
+    \draw[->,accent,thick] (\i-0.05,2.75) to[out=125,in=55]
+      node[above=-1pt,font=\scriptsize] {$\tfrac12$} (\i-0.95,2.75);
+  \draw[->,seam,thick] (-0.05,2.75) to[out=125,in=55] (-0.95,2.75);
+  % the box of n = 10 positions
+  \draw[seam,dashed,thick] (-0.5,-0.7) rectangle (9.5,4.0);
+  \foreach \i in {-1,...,10} \node[font=\tiny,text=black!55] at (\i,-0.95) {$\i$};
+  \node[font=\scriptsize,text=seam] at (4.5,-1.45) {box of $n=10$ positions};
+  % row labels and totals
+  \node[anchor=east,font=\small,align=right] at (-1.7,2.2) {before:\\[-1pt]$s(i)$};
+  \node[anchor=east,font=\small,align=right] at (-1.7,0) {after\\[-1pt]transfers};
+  \node[anchor=west,font=\scriptsize,align=left] at (10.8,2.2) {$5$ live cells\\in the box};
+  \node[anchor=west,font=\scriptsize,align=left] at (10.8,0) {every position\\holds $\le\tfrac12$};
+  \node[anchor=east,font=\scriptsize,align=right,text=seam] at (-0.85,3.45) {$\tfrac12$ leaves\\the box};
+\end{tikzpicture}
+\caption{\Cref{ex:toy} as discharging. Top: a sequence with no two consecutive $1$s; every live
+position starts with charge $1$. The single transfer (step $d=1$, transfer table $h(a)=a$,
+$\mathrm{den}=2$) makes every position $i$ send $h(s(i))/\mathrm{den}=s(i)/2$ to its left
+neighbour (arrows). Bottom: afterwards position $i$ holds $(s(i)+s(i+1))/2\le\frac12$, which
+is~\eqref{eq:cert} divided by $\mathrm{den}$. Inside the dashed box the transfers between
+positions of the box cancel in pairs (telescoping). Only charge that crosses the boundary of the
+box remains: here $\frac12$ leaves on the left (orange arrow) and nothing enters on the right.
+Hence the number of live cells in the box is $5=4\frac12+\frac12$: the charge left in the box,
+which is at most $n/2$, plus the net outflow, which is at most $\frac12$.}
+\label{fig:toy}
+\end{figure}
+
+\begin{theorem}[soundness; \lean{abstract\_sound}, \lean{Cert.oscillator\_bound}]\label{thm:sound}
+Let a valid certificate use only \texttt{life} constraints, and let
+$K=\sum_k 2\,(\max|h_k|/\mathrm{den})\,(|d_{k,1}|+|d_{k,2}|)$. Then for every $p\ge1$, every $x$
+with $F^p(x)=x$, every $v\in\Z^2$ and every $n\ge1$,
+\[
+\dens_p(x;v,n)\le \frac{c}{\mathrm{den}}+\frac{K}{n}.
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Put $G_k(u)=h_k\bigl(y_x(\cdot+u)|_{W'_k}\bigr)/\mathrm{den}$. Applying~\eqref{eq:cert} to the
+translate $y_x(\cdot+u)|_W$ gives
+$y_x(u)+\sum_k\bigl(G_k(u+d_k)-G_k(u)\bigr)\le c/\mathrm{den}$ for every $u\in\Z^3$. Sum this
+over $u\in B(v,n)\times[0,p)$. Split each difference $G_k(u+d_k)-G_k(u)$ into a time step and
+two spatial steps. The time steps cancel exactly, because $G_k$ is $p$-periodic in $t$ and so
+$\sum_{t<p}G(t+s)=\sum_{t<p}G(t)$: on the tube of \cref{fig:lift}\panel{b}, charge that leaves the box
+through the seam re-enters it from the other side. Shifting a sum of $n$ consecutive values of a bounded function
+along a line by $a$ changes it by at most $2\max|G|\,|a|$. Hence the spatial steps contribute at
+least $-K\,n\,p$. Dividing by $p\,n^2$ gives the claim.
+\end{proof}
+
+The bound is uniform in $p$, $x$ and $v$, and the boundary term $K/n$ vanishes as
+$n\to\infty$. This gives the $\varepsilon$--$N$ form of \cref{def:density}
+(\lean{Cert.oscillator\_density\_le}). Two variants are proved in the same way.
+\begin{itemize}
+\item \texttt{deg}$(m)$ constraints with purely spatial transfers bound the density of static sets of
+  maximal degree $m$ (\lean{Cert.static\_density\_le}).
+\item \texttt{life}/\texttt{lifeBack} constraints with purely spatial transfers ($d_{k,3}=0$) bound
+  the density of a \emph{single phase} of a period-2 oscillator (\lean{Cert.phase\_density\_le\_p2}).
+  Here the spatial telescoping takes place within one generation, and both rule directions hold
+  because $F^2(x)=x$.
+\end{itemize}
+
+\subsection{The linear program and its dual}\label{sec:lpdual}
+Fix $W$, the constraints and the supports $(d_k,W'_k)$. The smallest attainable
+$c/\mathrm{den}$ is the value $c(W)$ of a linear program. Its variables are $c$ and the entries
+of the transfer tables $h_k$, now allowed to be real; there is one inequality~\eqref{eq:cert} for each $P\in\Adm(W)$, and we
+normalize $\mathrm{den}=1$. Every linear program has a \emph{dual} linear program with the same
+optimal value (LP duality), and here the dual has a natural interpretation:
+\begin{equation}\label{eq:dual}
+\begin{aligned}
+c(W)=\max\Bigl\{\mu\bigl(P(0)=1\bigr) :\ &\mu \text{ a probability measure on } \Adm(W),\\
+&(\pi_{W'_k})_\ast\mu=(\pi_{W'_k+d_k}\circ\tau_{d_k})_\ast\mu \text{ for all } k\Bigr\},
+\end{aligned}
+\end{equation}
+where $\pi_A$ denotes restriction to $A$, $\tau_d$ translation by $d$, and $(\cdot)_\ast\mu$ the
+resulting distribution of sub-patterns. In words, the dual looks for a random admissible window
+pattern that is live at the origin with the largest possible probability, subject to one
+condition for each $k$: the sub-pattern seen on $W'_k$ and the sub-pattern seen on its translate
+$W'_k+d_k$ have the same distribution. An oscillator that is also periodic in space gives such a
+random pattern: look at its space-time lift through the window at a uniformly random position
+within one space-time period. The probability of a live origin is then the density of the
+oscillator. The converse fails: a random pattern can
+look consistent through the window without coming from any orbit. This is why $c(W)$ can exceed
+the true maximal density. We call the feasible $\mu$ \emph{local pseudo-measures}. This is the
+local consistency relaxation familiar from
+graphical models~\cite{wainwright2008} and the Sherali--Adams hierarchy~\cite{sherali1990}. An
+optimal rational solution $(c,h)$, scaled to integers, is a certificate.
+
+%======================================================================
+\section{Structure of the method}\label{sec:structure}
+%======================================================================
+
+\begin{proposition}[cell weights are certificates]\label{prop:weights}
+Let weights $w:\Omega\to\Q_{\ge0}$ on a finite box $\Omega\ni0$ with total $S$ satisfy
+$\sum_{u\in\Omega}w(u)P(u)\le C$ for all admissible $P$ on $\Omega$. Then there is a certificate on a
+window $W\supseteq\Omega$ with $c/\mathrm{den}=C/S$, whose transfer tables are linear functions of a
+single cell.
+\end{proposition}
+\begin{proof}
+Write $\sum_u w(u)P(u)=S\,P(0)+\sum_u w(u)\bigl(P(u)-P(0)\bigr)$. Choose a lattice path of
+unit steps $e_i$ from $0$ to each $u$; then $P(u)-P(0)$ is a sum of differences
+$P(a+e_i)-P(a)$, each of which is a transfer with step $e_i$, support $\{a\}$ and the identity
+as transfer table.
+\end{proof}
+
+Consequently the certificate LP on a window is never worse than the cell-weight LP on the same
+box. On $3\times3\times2$ the cell-weight optimum is $8/13$, as computed by
+NooneAtAll3~\cite{forum2024}. The certificate optimum is $16/31$
+(\cref{sec:results}). On the $3\times3$ still-life window, the certificate LP for maximal degree
+three has value exactly $1/2$ (\cref{thm:elkies}).
+
+\begin{remark}[Merzenich's obstruction does not apply]
+Still lifes have maximal degree at most three, so the cell-weight optimum on any box for sets of
+maximal degree three is at least the still-life cell-weight optimum, which by Merzenich's argument
+exceeds $1/2$. Our $3\times3$ certificate for maximal degree three attains exactly $1/2$. The
+argument fails for certificates because a certificate's value is not linear in the cells: two
+patterns that differ in one cell may differ arbitrarily in the values of their transfer tables.
+The transfers can therefore absorb local rearrangements that do not change the number of live
+cells.
+\end{remark}
+
+For general certificates, the analogue of Merzenich's single-cell differences is a local
+modification of an oscillator that adds live cells. We now define such modifications, called
+defects, and show that any one of them in a background of density $1/2$ would by itself disprove
+the conjecture.
+
+The backgrounds of interest are periodic in space. A \emph{lattice} $L\subseteq\Z^2$ is a group of
+translations such as $m\Z\times m\Z$; a configuration is periodic under $L$ if shifting it by any
+vector of $L$ leaves it unchanged. If $L$ has finite index $N$, such a configuration is
+determined by its values on $N$ cells (for $L=m\Z\times m\Z$, an $m\times m$ block), so it is the
+same thing as a configuration on a torus of $N$ cells.
+
+\begin{definition}[defect]\label{def:defect}
+Let $a$ be an oscillator with $F^q(a)=a$, which we call the \emph{background}. A \emph{defect} in
+$a$ consists of a finite region $R\subset\Z^2$, a multiple $p$ of $q$, and a configuration $z$
+with $F^p(z)=z$ that agrees with the background outside $R$ at all times:
+$F^t(z)(v)=F^t(a)(v)$ for all $t\ge0$ and all $v\notin R$. Its \emph{excess} is
+\[
+\mathrm{exc}(z)=\sum_{t=0}^{p-1}\bigl|F^t(z)\cap R\bigr|-\sum_{t=0}^{p-1}\bigl|F^t(a)\cap R\bigr|,
+\]
+the number of live cells that the defect adds inside $R$, counted over one period of $p$
+generations. A \emph{positive-excess defect} is a defect with $\mathrm{exc}(z)>0$.
+\end{definition}
+
+In words, a defect is a disturbance that stays inside a bounded region forever, repeats with
+period $p$, and leaves the background untouched outside that region. Its excess compares its
+number of live cells with that of the piece of background it replaces.
+
+\begin{proposition}[defects give counterexamples]\label{prop:defect}
+Let the background $a$ be periodic under a finite-index lattice $L\subseteq\Z^2$ and have
+phase-averaged density $1/2$. If $a$ has a positive-excess defect of period $p$, then there is an
+oscillator of period $p$ with phase-averaged density greater than $1/2$.
+\end{proposition}
+\begin{proof}
+Let $R$ and $z$ be as in \cref{def:defect}. Choose a sublattice $L'\subseteq L$ so sparse that
+the translates $R+\ell$ ($\ell\in L'$), each thickened by one cell, are pairwise disjoint. Let
+$z'$ agree with the corresponding translate of $z$ on each $R+\ell$ and with $a$ elsewhere. The
+Life rule is local and $z$ agrees with $a$ around $R$ at all times, so $F^t(z')$ is obtained in
+the same way from $F^t(z)$. Hence $F^p(z')=z'$. The configuration $z'$ is $L'$-periodic, and one
+period of it contains one copy of the defect. Its phase-averaged density is therefore
+$1/2+\mathrm{exc}(z)/(p\,[\Z^2:L'])>1/2$.
+\end{proof}
+
+\subsection{What local certificates can and cannot prove}
+
+\paragraph{Why measures.} A certificate looks at an orbit only through its window, one position
+at a time, and it uses the periodicity of an oscillator only to cancel the transfers in time.
+What it bounds is therefore a frequency: how often the origin of the window is live when the
+window is placed at a typical position of a Life history. Probability measures are the natural
+language for such frequencies. They let us treat all Life histories at once, periodic or not, and
+take limits as the window grows. The outcome is a precise description of what certificates can
+prove (\cref{thm:limit}).
+
+\paragraph{Bi-infinite orbits.} Recall from \cref{sec:defs} that a \emph{bi-infinite orbit} is a
+space-time array $y:\Z^3\to\{0,1\}$ in which every layer is the Life successor of the layer below
+it, $y(\cdot,t+1)=F(y(\cdot,t))$, for all times $t\in\Z$, negative as well as positive. It is a
+complete history of Life with no beginning and no end. The space-time lift $y_x$ of an
+oscillator is a bi-infinite orbit, but there are others. For example, a single glider travelling
+forever across an otherwise empty plane gives a bi-infinite orbit that never repeats. We write
+$X$ for the set of all bi-infinite orbits.
+
+\paragraph{Invariant measures and $c^\ast$.} A \emph{shift-invariant probability measure} $\mu$ on
+$X$ is a random bi-infinite orbit whose statistics do not change under translation in space and
+time: every finite pattern is as likely to appear at one position as at any other. For example,
+take an oscillator that is also periodic in space and shift its space-time lift by a uniformly
+random vector of one space-time period. The probability $\mu(y(0)=1)$ that the origin is live
+is then exactly the density of the oscillator. Let
+\[
+c^\ast=\sup\bigl\{\mu(y(0)=1):\ \mu \text{ a shift-invariant probability measure on } X\bigr\}.
+\]
+Informally, $c^\ast$ is the largest density that any bi-infinite orbit, periodic or not, can have
+on average. Every oscillator, even one that is not periodic in space, has density at most
+$c^\ast$. Indeed, in the squares where its density is largest, the frequencies with which finite
+patterns occur converge, along a subsequence, to a shift-invariant measure on $X$, whose
+probability of a live origin is that density. The converse inequality is not known: $c^\ast$
+also accounts for non-periodic orbits, so it could in principle exceed the largest density of
+any oscillator.
+
+These limits are taken in the standard technical setting. Measures are Borel probability
+measures for the product topology on $\{0,1\}^{\Z^3}$, in which $X$ is closed and therefore
+compact; this compactness is what makes the limit arguments here and in the proof of
+\cref{thm:limit} work.
+
+The next theorem says that local certificates measure exactly $c^\ast$. Informally, a certificate
+on $W$ sees an orbit only through the window $W$, so it cannot exclude random patterns that look
+consistent through $W$. As $W$ grows, such patterns are forced, in the limit, to come from
+genuine bi-infinite orbits.
+
+\begin{theorem}[convergence to $c^\ast$]\label{thm:limit}
+Let $W_n=[-n,n]^3$, impose all \texttt{life} constraints whose cells lie in $W_n$, and take transfers
+along $e_1,e_2,e_3$ with maximal supports $W'_{n,i}=W_n\cap(W_n-e_i)$. Then $c(W_n)$ is
+non-increasing and $c(W_n)\to c^\ast$. In particular:
+\begin{enumerate}
+\item for every $\gamma>c^\ast$ there is a certificate proving density $\le\gamma$ for all
+  oscillators;
+\item no certificate of this form proves a bound below $c^\ast$. If $c^\ast>1/2$, local
+  certificates cannot prove \cref{conj:main}.
+\end{enumerate}
+\end{theorem}
+\begin{proof}[Proof sketch]
+\emph{Monotonicity.} An admissible pattern on $W_{n+1}$ restricts to an admissible pattern on
+$W_n$, and transfer tables on $W'_{n,i}$ extend to $W'_{n+1,i}$ by ignoring the extra cells.
+
+\emph{Lower bound.} Integrate~\eqref{eq:cert} against an invariant $\mu$ on $X$. By invariance,
+$\int h_k\circ\tau_{d_k}\,d\mu=\int h_k\,d\mu$, so $\mu(y(0)=1)\le c/\mathrm{den}$. Hence
+$c(W_n)\ge c^\ast$.
+
+\emph{Upper bound.} Let $\mu_n$ be optimal for~\eqref{eq:dual} on $W_n$. For each fixed finite
+box $A$ and all large $n$, the marginals of $\mu_n$ on $A$ and on $A+e_i$ agree up to
+translation. By compactness (countably many $A$, finite state spaces) a subsequence of the
+marginals converges for every $A$. The limits are consistent under restriction and translation,
+so by Kolmogorov's extension theorem they define a shift-invariant measure $\mu$ on
+$\{0,1\}^{\Z^3}$. Every local \texttt{life} constraint has $\mu_n$-probability $1$ once it lies in
+$W_n$, so $\mu$ is supported on $X$. Finally
+$\mu(y(0)=1)=\lim c(W_n)$, hence $\lim c(W_n)\le c^\ast$.
+\end{proof}
+
+In the language of ergodic optimization~\cite{jenkinson2006}, $c^\ast$ is the largest average of
+the indicator of a live origin over invariant measures, and \cref{thm:limit} is a local,
+multidimensional form of the duality between maximizing measures and sub-actions (the transfer
+tables). The theorem makes precise the main caveat of the method: a certificate proves the stronger
+statement $c^\ast\le c/\mathrm{den}$, about \emph{all} invariant measures on bi-infinite orbits.
+Periodicity enters only through the cancellation of the transfers in time. Since the $c(W_n)$ are LP
+values converging from above, $c^\ast$ is \emph{upper semi-computable}: an algorithm can produce a
+decreasing sequence of upper bounds that converges to $c^\ast$, though without any guaranteed
+rate. This parallels the
+characterization of the entropies of multidimensional shifts of finite type as exactly the
+upper semi-computable numbers~\cite{hochman2010}. We do not know whether $c^\ast$ is computable.
+
+\paragraph{Fixed periods have no gap.} The same argument applies to the certificates of
+\cref{sec:spacetime,sec:period3}, whose windows wrap around time modulo $(0,0,p)$. Their values
+decrease to $c^\ast_p$, the largest density of a shift-invariant measure on bi-infinite orbits of
+period $p$. Unlike $c^\ast$, this number is the true answer for period $p$: by the ergodic
+decomposition some ergodic measure $\mu$ attains $c^\ast_p$, and by the pointwise ergodic theorem
+a $\mu$-typical orbit has density $c^\ast_p$ in large boxes centred at the origin. Its time-$0$
+slice is an oscillator of period $p$ whose phase-averaged upper Banach density is at least
+$c^\ast_p$. So for each fixed $p$, \cref{conj:main} holds for period $p$ exactly when the
+period-$p$ LP values converge to $1/2$; the caveat above, that a certificate bounds all
+bi-infinite orbits and not only periodic ones, does not arise. For period $2$
+the values $16/31$, $88/171$, $0.5104$ and $0.5074$ (\cref{sec:lp}) must therefore tend to $1/2$
+if the conjecture is true. What remains open is whether some finite window attains $1/2$, as the
+$3\times3$ window does for period $1$ and the $3\times3\times3$ window for period $3$.
+
+Whether $c(W)=1/2$ is attained on some finite window is a separate question. For cell weights
+Merzenich's argument rules it out; for certificates we know of no obstruction.
+
+%======================================================================
+\section{Formalization in Lean}\label{sec:lean}
+%======================================================================
+
+In Lean, as in other proof assistants, every proof is checked by the \emph{kernel}, a small
+program that is the only component one has to trust. Lean's mathematics library Mathlib supplies
+the real numbers, finite sums and the other standard mathematics used here. Large finite
+verifications are handled by \emph{proof by reflection}, as in the formal proofs of the
+four-colour theorem and the Kepler conjecture~\cite{gonthier2008,hales2017}. One writes a
+checker program inside Lean and proves once that a positive answer implies the desired
+mathematical statement. The kernel then evaluates the checker on the certificate data. We use the
+kernel's own evaluator (\lean{decide +kernel}). We do not use \lean{native\_decide}, which would
+additionally trust Lean's compiler and add an axiom.
+
+The development uses Lean~4 (v4.35.0) and Mathlib (tag v4.35.0). It contains no
+\lean{sorry}, \lean{admit}, new \lean{axiom} or \lean{native\_decide}. The trusted base is the
+Lean kernel, the three standard axioms, and the fixed definitions of \cref{sec:defs}. All
+external tools (LP solvers, enumerators) produce \emph{data}. The data enter Lean as definitions
+and are checked by the verified checkers.
+
+\paragraph{Architecture.}
+\begin{itemize}
+\item \lean{Telescope.lean}: \lean{abstract\_sound}, the telescoping inequality of
+  \cref{thm:sound} for arbitrary bounded time-periodic $G_k$ (real-valued, no Life involved).
+\item \lean{Checker.lean}: tables stored as decision trees \lean{VTree}, which branch on one cell
+  at a time and share common sub-tables; constraints \lean{LCon} of the
+  kinds \lean{life}, \lean{deg} and \lean{lifeBack}; certificates \lean{Cert}; a brute-force
+  checker over all $2^{|W|}$ bitmasks; and its soundness theorem \lean{Cert.check\_sound}.
+\item \lean{Elim.lean}: \lean{ECert}, a checker for variable-elimination proofs produced
+  externally. Each step asserts a local inequality $\sum\text{kids}\le\text{out}$ on a small local
+  universe, checked by enumeration. A permutation check shows that all factors telescope; the
+  soundness proof is purely algebraic and needs no acyclicity.
+\item \lean{DFS.lean}: \lean{DCert}, a depth-first enumeration of the window in which all
+  decision trees descend simultaneously. Constraints become penalty factors, verified
+  non-negative where the constraint holds. The lemma \lean{dfs\_of\_prefixes} splits the search
+  into $2^r$ independent kernel computations, which Lean can check in parallel.
+\item \lean{Assembly.lean}: the space-time lift and the identity
+  $y_x(\cdot,t+1)=F(y_x(\cdot,t))$ for all $t\in\Z$ (\lean{lift\_step}); the validity of
+  \lean{life} constraints with partial neighbourhoods; and the final theorem
+  \lean{Cert.oscillator\_density\_le}.
+\item \lean{PerPhase.lean}: the single-phase theorem \lean{Cert.phase\_density\_le\_p2}, using
+  the validity of \lean{lifeBack} constraints in period-2 orbits.
+\item \lean{BnB.lean}: a branch-and-bound checker. Every decision tree is annotated with an upper
+  bound on its values (\lean{VTree.annotate}), and a branch of the depth-first search is closed as
+  soon as the bounds of the current subtrees sum to at most $c$ (\lean{bdfs}). Soundness needs
+  only that a tree's values never exceed its bound. Constraints enter as large negative penalties,
+  so a branch that violates a constraint is closed immediately. On the $2679/5000$ certificate
+  this is $2$--$5$ times faster than the plain DFS, and it makes the $21$-cell certificate of
+  \cref{sec:phases} affordable.
+\item \lean{PhaseCounterexample.lean}: doubly periodic configurations given by one tile
+  (\lean{perConfig}). One Life step is reduced to a finite check on the tile, and densities on
+  boxes whose side is a common period are computed exactly. This file contains the oscillators of
+  \cref{sec:phases}.
+\end{itemize}
+
+\paragraph{Axiom check.}
+\lean{\#print axioms} reports \lean{[propext, Classical.choice, Quot.sound]} for every theorem in
+\cref{tab:lean}. Without the branch-and-bound certificates, a clean build takes about $7$ minutes
+wall time (about $32$ CPU-minutes) on a 12-core Apple M2 Max. Those certificates add about
+$55$ CPU-hours of kernel checking: about $21$ CPU-hours for period~$3$, $25$ for its activity
+version, $2.8$ for $0.51123$, $2.5$ for the space-time certificates, $1.5$ for the
+$(4,0)$ and $(0,4)$ cylinders, and less than an hour for all the others. A Lean process needs
+$7$--$13$\,GB of memory, so the wall time depends on how many fit in memory. With
+\lean{LEAN\_NUM\_THREADS=3}, lake runs at most three Lean processes at a time, and a clean build
+takes about $19$ hours.
+
+%======================================================================
+\section{Verified results}\label{sec:results}
+%======================================================================
+
+\begin{table}[t]
+\centering
+\caption{Theorems proved in Lean. Each has the hypotheses of \lean{oscillator\_density} (or the
+stated variant) and the conclusion $\forall\varepsilon>0\,\exists N\,\forall n\ge N\,\forall v$,
+density $\le$ bound $+\,\varepsilon$.}
+\label{tab:lean}
+\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Lean name & statement & file \\
+\midrule
+\lean{life\_stripes} & $F(\text{stripes})=\text{stripes}$ & \lean{Sanity} \\
+\lean{phaseAvgDensity\_stripes} & stripes have density exactly $1/2$ on the boxes $B(0,2m)$, $m\ge1$ & \lean{Sanity} \\
+\lean{blinker\_period\_two} & the blinker has period exactly 2 & \lean{Sanity} \\
+\lean{elkies\_density} & max.\ degree $\le3$ $\Rightarrow$ density $\le 1/2$ & \lean{Elkies} \\
+\lean{oscillator\_density\_one} & the target theorem for $p=1$ & \lean{Elkies} \\
+\lean{oscillator\_density\_period3} & \textbf{the target theorem for $p=3$} & \lean{Period3} \\
+\lean{oscillator\_density\_le\_half\_of\_period\_dvd\_3} & $F^3(x)=x$, any $p$: density $\le 1/2$ & \lean{Period3} \\
+\lean{oscillator\_density\_add\_activity\_period3} & $p=3$: density $+\frac1{400}$ activity $\le 1/2$ & \lean{Period3Act} \\
+\lean{oscillator\_density\_le\_8\_13} & every period: phase-averaged density $\le 8/13$ & \lean{Bound813} \\
+\lean{oscillator\_density\_le\_16\_31} & every period: phase-averaged density $\le 16/31$ & \lean{Bound332} \\
+\lean{oscillator\_density\_le\_88\_171} & every period: phase-averaged density $\le 88/171$ & \lean{BoundG} \\
+\lean{oscillator\_density\_le\_51123} & \textbf{every period: phase-averaged density $\le 0.51123$} & \lean{BoundG2} \\
+\lean{period2\_phase\_density\_le} & $F^2(x)=x$ $\Rightarrow$ density of $x$ $\le 2679/5000$ & \lean{BoundM5} \\
+\lean{period2\_both\_phases\_le} & the same for both phases $x$, $F(x)$ & \lean{BoundM5} \\
+\lean{period2\_phase\_density\_le\_8\_15} & \textbf{$F^2(x)=x$ $\Rightarrow$ density of $x$ $\le 8/15$} & \lean{BoundP2Exact} \\
+\lean{period2\_phase\_density\_not\_le} & for $c<8/15$ the bound $c$ fails for some phase of period 2 & \lean{PhaseCounterexample} \\
+\lean{period2\_phase\_density\_sup} & both of the above: $8/15$ is exact & \lean{BoundP2Exact} \\
+\lean{oscillator\_phase\_density\_not\_le} & for $c<22/29$ the bound $c$ fails for some phase of period 72 & \lean{PhaseCounterexample} \\
+\lean{oscillator\_density\_le\_half\_add\_activity} & \textbf{every period: density $\le\frac12+\frac1{20}$ activity} & \lean{Activity} \\
+\lean{oscillator\_density\_le\_half\_of\_period\_h}$a$, \lean{\_v}$a$ & \textbf{period vector $(a,0)$ or $(0,a)$, $a\le\CylMax$: density $\le 1/2$} & \lean{Cylinder} \\
+\lean{oscillator\_density\_le\_of\_period\_1x2}, \dots & period vector \TwistList: density $\le 1/2$ & \lean{Twisted} \\
+\lean{oscillator\_density\_le\_half\_of\_short\_period} & \textbf{any period vector $s\ne0$ with $|s|^2\le16$: density $\le 1/2$} & \lean{ShortPeriod} \\
+\lean{short\_period\_density\_sup} & for these $s$ other than $(\pm1,\pm1)$: $1/2$ is attained & \lean{ShortPeriodSharp} \\
+\lean{diagonal\_period\_density\_sup} & $s=(\pm1,\pm1)$: maximal density exactly $3/8$ & \lean{ShortPeriodSharp} \\
+\lean{oscillator\_density\_le\_half\_of\_translate} & \textbf{$F^k(x)$ a translate of $x$ by $(a,b)$, $k\le2$, $|a|,|b|\le k$, $(a,b,k)\ne(0,0,2)$: density $\le 1/2$} & \lean{SpaceTimeEven} \\
+\lean{st\_translate\_density\_sup} & for these $(a,b,k)$ with $(a,b)\ne(\pm1,\pm1)$: $1/2$ is attained & \lean{SpaceTimeEven} \\
+\lean{diagonal\_light\_speed\_density\_sup} & $F(x)$ is $x$ moved by $(\pm1,\pm1)$: maximal density exactly $1/3$ & \lean{DiagonalSpeed} \\
+\lean{diagonal\_oscillator\_density\_sup} & \textbf{period vector $(1,1)$: maximal density exactly $3/8$} & \lean{Twisted} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Certificates checked by the Lean kernel.}
+\label{tab:certs}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.5cm}l@{}}
+\toprule
+bound & window and transfers & checker & patterns & kernel time \\
+\midrule
+$1/2$ (degree $\le3$) & $3\times3$; transfers along $e_1,e_2$ on $2\times3$ and $3\times2$; $\mathrm{den}=4$ & brute force & $2^9$ & $\approx1$\,s \\
+$8/13$ & 18 cells; 8 transfers with steps $(o,1)$, $o\in\Moore$ & elimination & 18 steps of $\le10$ cells & $\approx3$\,s \\
+$16/31$ & $3\times3\times2$; $e_1,e_2,e_3$ on $2{\times}3{\times}2$, $3{\times}2{\times}2$, $3{\times}3{\times}1$; $\mathrm{den}=31\cdot10^6$ & DFS, 64 prefixes & $2^{18}$ ($131072$ admissible) & $\approx8$ CPU-min \\
+$88/171$ & $4\times3$ at $t=-1$, $3\times3$ at $t=0$ (21 cells); 9 \texttt{life}; $e_1,e_2,e_3$; $\mathrm{den}=1.71\cdot10^7$ & branch and bound, 256 prefixes & $2^{21}$ ($354468$ admissible) & \GKernel \\
+$51123/10^5$ & $4\times4$ at $t=-1$, $3\times3$ at $t=0$ (25 cells); 9 \texttt{life}; $e_1,e_2,e_3$; $\mathrm{den}=10^7$ & branch and bound, 512 prefixes & $2^{25}$ ($1490432$ admissible) & $\approx2.8$ CPU-h \\
+$2679/5000$ & $3\times3$ pair window; 9 \texttt{life}, 9 \texttt{lifeBack}; $e_1,e_2$; $\mathrm{den}=5\cdot10^7$ & DFS, 64 prefixes & $2^{18}$ ($44919$ admissible) & $\approx22$ CPU-min \\
+$1/2$ (period $3$) & $3\times3\times3$, references modulo $(0,0,3)$; $e_1,e_2$ split by generation, two-cell $e_3$; $\mathrm{den}=3\cdot10^6$ & branch and bound, 4096 prefixes & $2^{27}$ ($8488123$ admissible) & $\approx21$ CPU-h \\
+$8/15$ (one phase, period 2) & $x$ on $4\times3$, $F(x)$ on $3\times3$ (21 cells); 9 \texttt{life}, 9 \texttt{lifeBack}; $e_1,e_2$; $\mathrm{den}=1.5\cdot10^7$ & branch and bound, 256 prefixes & $2^{21}$ ($176503$ admissible) & \PtwoKernel \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Still lifes}
+\begin{theorem}[Elkies; \lean{elkies\_density}]\label{thm:elkies}
+If every live cell of $x$ has at most three live neighbours, then for every $\varepsilon>0$
+there is $N$ with $|x\cap B(v,n)|/n^2\le\frac12+\varepsilon$ for all $n\ge N$ and all $v$. In
+particular \lean{oscillator\_density} holds for $p=1$.
+\end{theorem}
+The proof is a single certificate on the $3\times3$ window with nine \texttt{deg}(3)
+constraints, $\mathrm{den}=4$, $c=2$, and two tables on six cells each. It is found by linear
+programming and replaces Elkies' case analysis. The certificate LP for maximal degree three has
+value $1/2$ on the $3\times3$, $3\times4$, $4\times4$ and $3\times5$ windows. As a sanity check,
+the value for maximal degree four on $3\times3$ is $8/13$.
+
+\subsection{The classical bound}
+\begin{theorem}[\lean{oscillator\_density\_le\_8\_13}]
+Every oscillator has phase-averaged density at most $8/13$.
+\end{theorem}
+This is the $3\times3+1$ weighting: weight $1$ on the eight neighbours at time $t$ and weight $5$
+on the centre at time $t+1$. As a certificate it uses eight transfers with steps $(o,1)$, $o\in\Moore$. It
+is checked by the elimination checker in about three seconds.
+
+\subsection{The bound $16/31$}
+\begin{theorem}[\lean{oscillator\_density\_le\_16\_31}]\label{thm:1631}
+For every $p\ge1$ and every $x$ with $F^p(x)=x$: for every $\varepsilon>0$ there is $N$ with
+$\dens_p(x;v,n)\le\frac{16}{31}+\varepsilon$ for all $n\ge N$ and all $v\in\Z^2$.
+\end{theorem}
+The window is $W=[-1,1]^2\times\{-1,0\}$ with origin $(0,0,0)$ in the upper layer. There is one
+\texttt{life} constraint: the centre of the lower layer determines the centre of the upper layer.
+There are three transfers, with steps $e_1,e_2,e_3$ and supports the $2\times3\times2$,
+$3\times2\times2$ and $3\times3\times1$ sub-windows; their transfer tables have $4096$, $4096$ and $512$ entries
+(\cref{fig:window}).
+
+The LP value is exactly $16/31$. We solved the LP with the interior-point method of
+HiGHS~\cite{highs2018}, identified the tight constraints, and solved the resulting system
+exactly over $\Q$ with common denominator $31\cdot10^6$. The DFS checker verifies the
+certificate data, which take 236\,KB as decision trees. The $2^{18}$ assignments are split into $64$ prefix lemmas, which
+take about $8$ CPU-minutes and about $7$\,GB per process.
+
+Strengthening the relaxation on this window does not change its value. Each of the following
+also gives $16/31$:
+\begin{itemize}
+\item imposing \texttt{life} constraints with partially visible neighbourhoods at all cells;
+\item adding a cell of a third layer;
+\item restricting to the $87851$ patterns that extend to a consistent $5\times5$ context;
+\item adding diagonal spatial and space-time shift vectors.
+\end{itemize}
+The optimal pseudo-measure returned by the interior-point method is supported on $162$ window
+patterns. These are fragments of the stripe still life and of period-2 configurations.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.72]
+  \foreach \ox/\lab in {0/{$t=-1$},5.2/{$t=0$}} {
+    \node at (\ox+1.5,3.45) {\small\lab};
+  }
+  % constraint: 3x3 neighbourhood at t=-1 determines the centre at t=0
+  \fill[blue!12] (0,0) rectangle (3,3);
+  \fill[blue!45] (1.12,1.12) rectangle (1.88,1.88);
+  \foreach \ox in {0,5.2}
+    \foreach \i in {0,1,2} \foreach \j in {0,1,2}
+      \draw[black!55] (\ox+\i,\j) rectangle ++(1,1);
+  \fill[orange!80!red] (6.7,1.5) circle (0.22);
+  \draw[->,thick,blue!60!black] (2.2,1.5) .. controls (3.4,2.3) and (4.8,2.3) .. (6.4,1.62);
+  \node[blue!50!black,font=\scriptsize] at (4.1,2.6) {B3/S23};
+  \node[font=\scriptsize,anchor=west] at (8.7,2.0) {\textcolor{orange!80!red}{$\bullet$} origin, $P(0)$};
+  \node[font=\scriptsize,anchor=west] at (8.7,1.2) {\textcolor{blue!45}{$\blacksquare$} constrained cell};
+  % e1 sub-windows (columns of both layers)
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (0.05,-0.2) -- (1.95,-0.2)
+     node[midway,below=5pt,font=\scriptsize] {$W'_1$};
+  \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (1.05,-1.45) -- (2.95,-1.45)
+     node[midway,below=5pt,font=\scriptsize] {$W'_1+e_1$};
+\end{tikzpicture}
+\caption{The $3\times3\times2$ window of \cref{thm:1631}. The single constraint states that the
+centre at $t=0$ follows from the $3\times3$ neighbourhood at $t=-1$. The transfer along $e_1$
+has as support the columns $\{-1,0\}$ of both layers (12 cells); \eqref{eq:cert} compares its
+transfer table on $W'_1$ with the same table on the translate $W'_1+e_1$. The transfers along
+$e_2$ and $e_3$ are analogous, with the support of the $e_3$ transfer the full layer $t=-1$.}
+\label{fig:window}
+\end{figure}
+
+\subsection{The bound $88/171$}
+\begin{theorem}[\lean{oscillator\_density\_le\_88\_171}]\label{thm:88171}
+For every $p\ge1$ and every $x$ with $F^p(x)=x$: for every $\varepsilon>0$ there is $N$ with
+$\dens_p(x;v,n)\le\frac{88}{171}+\varepsilon$ for all $n\ge N$ and all $v\in\Z^2$.
+\end{theorem}
+The window has $21$ cells: a $4\times3$ block at time $t=-1$ and its central $3\times3$ block at
+time $t=0$, with the origin at the centre of the upper block. There are $9$ \texttt{life}
+constraints, one below each upper cell, with partially visible neighbourhoods. There are three
+transfers, with steps $e_1,e_2,e_3$ and supports of $15$, $14$ and $9$ cells (all cells whose
+translate is still in the window); their tables have $2^{15}$, $2^{14}$ and $2^9$ entries. The
+strengthenings of the $3\times3\times2$ window listed above leave its value at $16/31$, but
+widening the lower layer alone lowers it to $88/171$. This equals the period-2 average value on
+the $4\times3$ pair window.
+
+The LP has $354\,468$ admissible patterns. Its interior-point solution has $256$ tight rows (of
+rank $255$). As for $16/31$, we fix $c$, round the other table entries to a grid and solve the
+tight equations exactly over $\Q$. This gives a certificate with
+$c/\mathrm{den}=88/171$ exactly and denominator $1.71\times10^7$, verified exactly on every
+admissible pattern. The certificate data take $777$\,KB. The branch-and-bound checker of
+\cref{sec:lean} verifies it in $256$ prefix lemmas, which take \GTime{} in total. Because the
+$4\times3\times2$ box contains this window, its LP value is at most $88/171$; by
+\cref{prop:p2lower} it is also at least $88/171$, so the LP value of the $4\times3\times2$ box is
+exactly $88/171$.
+
+\subsection{The bound $0.51123$}
+\begin{theorem}[\lean{oscillator\_density\_le\_51123}]\label{thm:51123}
+For every $p\ge1$ and every $x$ with $F^p(x)=x$: for every $\varepsilon>0$ there is $N$ with
+$\dens_p(x;v,n)\le\frac{51123}{100000}+\varepsilon$ for all $n\ge N$ and all $v\in\Z^2$.
+\end{theorem}
+Widening the lower layer further helps again. With a $4\times4$ block at time $t=-1$ and its
+central $3\times3$ block at $t=0$ ($25$ cells, $9$ \texttt{life} constraints, transfers along
+$e_1,e_2,e_3$), the LP has $1\,490\,432$ admissible patterns and value $0.5112272\ldots$. A
+lower layer of $5\times3$ gives $0.512261$, and a cross-shaped lower layer gives no gain over
+$16/31$. The value is not a recognisable rational with a small denominator, and the optimal face
+has $12\,651$ tight rows, so we do not reconstruct an exact optimum. Instead we round the
+interior-point tables to the grid $10^{-7}$ and compute the largest left-hand side
+of~\eqref{eq:cert} exactly in integers: it is $0.5112274$. We certify the constant
+$51123/100000$ just above it, as for $2679/5000$. The certificate data take $3.2$\,MB; the
+branch-and-bound checker verifies them in $512$ prefix lemmas, which take about $2.8$ CPU-hours
+and about $10$\,GB of memory each.
+
+\subsection{Single phases of period-2 oscillators}
+\begin{theorem}[\lean{period2\_phase\_density\_le}]
+If $F^2(x)=x$, then for every $\varepsilon>0$ there is $N$ with
+$|x\cap B(v,n)|/n^2\le\frac{2679}{5000}+\varepsilon$ for all $n\ge N$ and all $v$. The same
+holds for $F(x)$.
+\end{theorem}
+The pair window carries generations $x$ and $F(x)$ on a $3\times3$ block. Its constraints are
+nine forward constraints and nine backward constraints, with partial neighbourhoods. The transfers
+are purely spatial. The LP optimum is $0.53579981\ldots$, which we round up to $2679/5000$. On the
+$4\times3$ pair window the optimum is $8/15$; \cref{sec:phases} shows that $8/15$ is the exact
+answer.
+
+%======================================================================
+\section{Single phases: two questions of Elkies}\label{sec:phases}
+%======================================================================
+
+The extension of the torus enumeration of \cref{sec:search} to single phases answers both of
+Elkies' questions about the density of one phase. For every cycle on every torus with at most
+$32$ cells, the enumerator records the densest phase, overall, among cycles of period~$2$, and
+for each period.
+
+\subsection{Period 2: the answer is exactly $8/15$}
+
+\begin{theorem}[\lean{period2\_phase\_density\_sup}]\label{thm:p2phase}
+\leavevmode
+\begin{enumerate}
+\item If $F^2(x)=x$, then for every $\varepsilon>0$ there is $N$ with
+  $|x\cap B(v,n)|/n^2\le\frac{8}{15}+\varepsilon$ for all $n\ge N$ and all $v$.
+\item For every $c<8/15$ this fails with $8/15$ replaced by $c$: there is a configuration $x$ with
+  $F^2(x)=x\ne F(x)$ whose density on the boxes $B(0,15n)$ is exactly $8/15$.
+\end{enumerate}
+In particular, a phase of a period-2 oscillator can have density greater than $1/2$.
+\end{theorem}
+
+\paragraph{The oscillator.} \Cref{fig:p2phase} shows the witness. It is periodic under the
+twisted lattice $\langle(5,0),(1,3)\rangle$ of index $15$: shifting it by $5$ cells horizontally,
+or by $3$ rows and $1$ cell sideways, leaves it unchanged. One phase has $8$ live cells in each
+period and the other has $6$, so the average density is $7/15<1/2$, as the conjecture requires.
+Among all period-2 cycles on tori with at most $32$ cells, no phase is denser than $8/15$. The
+first torus with a phase above $1/2$ is $5\times5$, with phases of density $13/25$ and $12/25$.
+In Lean the configuration is given by a $5\times15$ tile (\lean{perConfig}), and
+$F(F(x))=x$ is reduced to a finite check on one tile.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{figures/phase_p2.pdf}
+\caption{A period-2 oscillator with a phase of density $8/15$ (part of the plane; the pattern
+continues periodically). The orange box is one period of the lattice
+$\langle(5,0),(1,3)\rangle$: it contains $8$ live cells in the phase $x$ and $6$ in $F(x)$.
+Every phase of every period-2 oscillator has density at most $8/15$ (\cref{thm:p2phase}).}
+\label{fig:p2phase}
+\end{figure}
+
+\paragraph{The certificate.} The full $4\times3$ pair window has LP value $8/15$, but with $24$
+cells, $679\,842$ admissible patterns and tables of $327\,680$ entries its certificate is too large
+for the kernel. Two reductions make it practical. First, the window can be shrunk. Removing
+corners from both layers falls back to the $3\times3$ value $0.5358$, but keeping the phase $x$ on
+the $4\times3$ block and $F(x)$ only on the central $3\times3$ block keeps the value $8/15$. This
+window has $21$ cells, $176\,503$ admissible patterns and $49\,152$ table entries. Second, the
+interior-point solution has only $64$ tight rows among the $176\,503$. By complementary slackness
+they include every window pattern of the oscillator of \cref{fig:p2phase}, whose pattern
+distribution is an optimal solution of the dual~\eqref{eq:dual}. Fixing $c=8/15$, rounding the other table entries to a grid
+and solving the $64$ tight equations exactly over $\Q$ gives a certificate with denominator
+$1.5\times10^7$, verified exactly on every admissible pattern. Table entries used by no
+admissible pattern are left free, so the decision trees compress to $719$\,KB of Lean source.
+The kernel check uses the branch-and-bound checker of \cref{sec:lean}, split into $256$ prefix
+lemmas that take \PtwoTime{} in total.
+
+Here the LP bound is attained: the optimal pseudo-measure of the LP is the pattern distribution
+of a genuine oscillator. This is the only problem in this paper, apart from still lifes, where a
+local certificate is provably optimal.
+
+\subsection{Any period: a phase denser than $3/4$}
+
+\begin{theorem}[\lean{oscillator\_phase\_density\_not\_le}]\label{thm:rowphase}
+There is a configuration $x$ with $F^{72}(x)=x$ whose density on the boxes $B(0,29n)$ is exactly
+$22/29\approx0.7586$. Hence for every $c<22/29$, and in particular for $c=3/4$, the bound
+``every phase of every oscillator has density at most $c$'' is false.
+\end{theorem}
+
+The witness has \emph{uniform rows}: each row is entirely live or entirely dead. Such
+configurations stay row-uniform, and Life acts on the sequence of rows as an elementary cellular
+automaton. A cell in a live row has two live neighbours in its own row and three in each live
+neighbouring row, so it survives exactly when both neighbouring rows are dead. A cell in a dead row
+is born exactly when one of the two neighbouring rows is live. This is elementary rule~22. On a ring
+of $29$ rows, rule~22 has a cycle of length $72$ with one phase in which $22$ rows are live
+(\cref{fig:rowphase}). The dense phase arises from a sparse one in which live rows are isolated:
+each isolated live row survives and both of its neighbours are born, so locally the pattern
+$100100\cdots$ becomes $111111\cdots$.
+
+Exhaustive enumeration gives the densest phase $22/29$ on tori with at most $32$ cells. Random
+sampling of rule~22 cycles on rings of up to $64$ rows finds $37/48\approx0.771$ (period $8496$),
+not formalized. Whether single phases can come arbitrarily close to density $1$ remains open.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\linewidth]{figures/phase_rows.pdf}
+\caption{Space-time diagram of a period-72 oscillator with uniform rows (row $j$ is shown dark at
+time $t$ when it is live). In the phase $t=0$ (orange) $22$ of every $29$ rows are live, so that
+phase has density $22/29>3/4$; the average density over the period is $0.343$.}
+\label{fig:rowphase}
+\end{figure}
+
+%======================================================================
+\section{New kinds of results}\label{sec:new}
+%======================================================================
+
+The results below follow from small certificates once the framework is generalized in two
+ways (\lean{GolDensity/General.lean}). First, a constraint may refer to a window cell that
+differs from the true neighbour by $\pm s$ for a fixed vector $s$. This is sound for
+configurations periodic under $s$, and lets a small window wrap around a cylinder. Second, the
+objective $\mathrm{den}\cdot P(0)$ may be supplemented by extra tables on window cells. The
+branch-and-bound checker and the telescoping argument carry over unchanged
+(\lean{GCert.sound}, \lean{GCert.oscillator\_density\_le\_periodic},
+\lean{GCert.oscillator\_density\_le\_activity}). In \cref{sec:spacetime} the vector $s$ becomes
+a vector of space-time, which also identifies cells of different generations, and
+\cref{sec:period3} uses the purely temporal vector $(0,0,3)$ to prove the conjecture for
+period~$3$.
+
+\subsection{Excess density costs activity}
+The \emph{activity} of an oscillator is the fraction of cell-steps at which a cell changes state:
+\[
+\mathrm{act}_p(x;v,n)=\frac{1}{p\,n^2}\sum_{t=0}^{p-1}\bigl|\{w\in B(v,n): F^t(x)(w)\ne F^{t+1}(x)(w)\}\bigr|.
+\]
+Still lifes have activity $0$; the Venetian blinds have activity $1$.
+
+\begin{theorem}[\lean{oscillator\_density\_le\_half\_add\_activity}]\label{thm:activity}
+For every $p\ge1$ and every $x$ with $F^p(x)=x$: for every $\varepsilon>0$ there is $N$ with
+\[
+\dens_p(x;v,n)\le\frac12+\frac1{20}\,\mathrm{act}_p(x;v,n)+\varepsilon
+\quad\text{for all } n\ge N \text{ and all } v.
+\]
+\end{theorem}
+
+The theorem is a quantitative, stability form of the conjecture. It contains the still-life case,
+and it says that an oscillator of density $\frac12+\delta$ must change state at a fraction at
+least $20\delta$ of its cell-steps: excess density can only come from activity. Together with
+\cref{thm:51123} it confines every oscillator to the region
+$\dens\le\min\bigl(0.51123,\ \frac12+\frac{\mathrm{act}}{20}\bigr)$
+(\cref{fig:activity}).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/activity.pdf}
+\caption{Average density against activity for every Life cycle on every torus
+$\mathbb{Z}^2/\Lambda$ with at most $22$ cells ($303$ distinct points, from
+\texttt{search/torus/cycles.c}). The proved bounds confine all oscillators to the region below
+both orange lines; the cycles found never exceed $1/2$. Activity $1$ with density $1/2$ is a
+cycle in which every cell flips at every step.}
+\label{fig:activity}
+\end{figure}
+
+The certificate lives on the $3\times3\times2$ window, with the extra objective term
+$-K\,[P(0)\ne P(0-e_3)]$. Its LP, maximizing density minus $\kappa$ times activity, has value
+$\max\bigl(\frac12,\ \frac{16}{31}-\frac{10}{31}\kappa\bigr)$. So $\kappa=1/20$ is the
+smallest constant this window can certify, and the larger $21$-cell window of
+\cref{thm:88171} gives the same threshold. The exact certificate has $\mathrm{den}=6\cdot10^7$
+and $K/\mathrm{den}=1/20$, and is checked by branch and bound in a few minutes.
+
+\subsection{The conjecture for oscillators with a short period vector}
+An oscillator that is invariant under the translation by $(a,0)$ lives on a cylinder of
+circumference $a$. For $a=1$ every row is constant, and Life acts on the sequence of rows as
+elementary rule~22 (\cref{sec:phases}). We take a window of $3$ rows and $2$ generations that
+wraps once around the cylinder, so its constraints see every neighbour. Then the certificate LP
+has value exactly $1/2$ for $a=1,2,3,4$. Certified in Lean for $a\le\CylMax$:
+
+\begin{theorem}[\lean{oscillator\_density\_le\_half\_of\_period\_h}$a$,
+\lean{\_v}$a$]\label{thm:cylinder}
+Let $1\le a\le\CylMax$, $p\ge1$, and let $x$ satisfy $F^p(x)=x$ and $x(w+(a,0))=x(w)$ for all
+$w$ (or $x(w+(0,a))=x(w)$ for all $w$). Then for every $\varepsilon>0$ there is $N$ with
+$\dens_p(x;v,n)\le\frac12+\varepsilon$ for all $n\ge N$ and all $v$.
+\end{theorem}
+
+So the conjecture holds, for every time period at once, for all oscillators with one of these
+period vectors. This includes every oscillator with uniform rows, such as Elkies' period-6
+oscillator and the period-72 oscillator with a phase of density $22/29$. The strip tests of
+\cref{sec:search} are exact for vertical periods up to $7$, but only for time periods up to $4$.
+The cylinder certificates cover every time period, and since a certificate bounds all
+bi-infinite orbits (\cref{thm:limit}), they even show $c^\ast=1/2$ within these families. The
+certificates are small: $6$, $12$, $18$ and $24$ cells for $a=1,2,3,4$.
+
+\subsection{Twisted period vectors}
+For a translation $s=(a,b)$ with $b\ne0$ the quotient $\Z^2/\langle s\rangle$ is again a cylinder,
+now winding diagonally. Let $g=\gcd(a,b)$ and $s'=s/g$. The classes are indexed by $(d,m)$, where
+$d=(b\,i-a\,j)/g$ and $m\in\Z_g$, and the class $(d,m)$ is represented by the cell $d\,e+m\,s'$.
+Here $e$ is a Bezout vector with $(b\,e_1-a\,e_2)/g=1$, so translation by $e$ (or by $s'$) moves
+between representatives and serves as a transfer. Every neighbour of a representative differs
+from the representative of its class by a multiple $k\,s$, with $|k|\le2$ in all our cases, and
+the generalized validity check accepts such multiples. The window consists of the
+representatives with $|d|\le D$ in two generations: $14$--$22$ cells.
+
+The certificate LP gives exactly $1/2$ for \TwistList, so the conjecture holds for oscillators
+invariant under these translations (\lean{oscillator\_density\_le\_of\_period\_1x2} and
+analogues). Since invariance under $s$ and under $-s$ are the same condition, these certificates
+and the cylinder certificates together cover every short period vector.
+
+\begin{theorem}[\lean{oscillator\_density\_le\_half\_of\_short\_period}]\label{thm:shortperiod}
+Let $s\in\Z^2$, $s\ne0$, with $s_1^2+s_2^2\le16$, and let $x$ satisfy $F^p(x)=x$ for some
+$p\ge1$ and $x(w+s)=x(w)$ for all $w$. Then for every $\varepsilon>0$ there is $N$ with
+$\dens_p(x;v,n)\le\frac12+\varepsilon$ for all $n\ge N$ and all $v$.
+\end{theorem}
+
+The bound is sharp. For every such $s$ other than $(\pm1,\pm1)$ some still life of density
+exactly $1/2$ is invariant under $s$: vertical stripes if $s_1$ is even, horizontal stripes if
+$s_2$ is even, and for $(\pm1,\pm3)$, $(\pm3,\pm1)$ the stripes of the torus
+$\Z^2/\langle(2,0),(1,3)\rangle$, which shift by one column every three rows, and their
+reflections (\lean{short\_period\_density\_sup}). So the maximal density of oscillators
+invariant under a translation of length at most $4$ is exactly $1/2$, except for the diagonal
+translations $(\pm1,\pm1)$, where it is exactly $3/8$ (\cref{thm:diagonal}).
+
+In particular every cycle of Life on a torus $\Z^2/\Lambda$ whose lattice $\Lambda$ contains a
+nonzero vector of length at most $4$ has density at most $1/2$, however large the torus. The
+cylinder certificate for $(0,4)$ is the transpose of the one for $(4,0)$, by the symmetry
+$(i,j)\mapsto(j,i)$ of Life, checked again exactly. The first vectors not covered are $(4,\pm1)$,
+$(1,\pm4)$ and $(3,\pm3)$; for $(3,3)$ the windows we could solve give only $2/3$. The diagonal translations behave differently.
+
+\begin{theorem}[\lean{diagonal\_oscillator\_density\_sup}]\label{thm:diagonal}
+Every oscillator invariant under the translation by $(1,1)$ has density at most $3/8$, and no
+smaller constant holds. The same is true for $(1,-1)$
+(\lean{diagonal\_period\_density\_sup}, with the witness reflected).
+\end{theorem}
+
+The upper bound is a $14$-cell certificate with value exactly $3/8$. The lower bound is a
+period-4 oscillator of diagonal stripes, with phases of density $\frac14,\frac12,\frac14,
+\frac12$; it lives on the torus $\Z^2/\langle(8,0),(1,1)\rangle$. On tori containing $(1,1)$ the
+enumeration also finds no cycle denser than $3/8$. The reason for the lower value is visible in
+the reduction to one dimension. A configuration invariant under $(1,1)$ is a sequence $f(d)$
+indexed by the diagonal $d=i-j$, and the live-neighbour count of a cell on diagonal $d$ is
+$2f(d)+2f(d-1)+2f(d+1)+f(d-2)+f(d+2)$: each cell counts itself twice among its own neighbours,
+which makes survival harder. Among the families defined by a period vector that we have
+treated, it is the only one whose maximal density differs from $1/2$.
+
+These results suggest a general programme: restrict to configurations invariant under a
+subgroup of translations, which reduces the dimension of the problem, and determine the maximal
+density family by family. The obstacle to larger cases is the enumeration of admissible
+patterns, which grows like $2^{6a}$ for cylinders of circumference $a$.
+
+\subsection{Oscillators that reappear translated}\label{sec:spacetime}
+Some oscillators return to a translate of themselves before they return to themselves: after
+$k$ generations the pattern is the original one moved by a vector $s$,
+\[
+F^k(x)(w+s)=x(w)\qquad\text{for all } w.
+\]
+We call $(s,k)$ a \emph{space-time period vector}. With $k=0$ it is a period vector as above;
+with $s=0$ it says that the period divides $k$; and $(s,k)=(0,1)$ describes the still lifes. The
+space-time lift is then invariant under the translation of space-time by $S=(s,k)$
+(\lean{lift\_stPeriod}), and we can treat it like a twisted period vector, one dimension up.
+Every point of space-time is congruent modulo $S$ to one in the layers $0,\dots,k-1$, so a window
+of $k$ layers suffices: a Life constraint in the top layer has its target in layer $k$, which
+wraps around to layer $0$, shifted by $-s$ (\cref{fig:stwindow}). In the checker
+(\lean{GolDensity/SpaceTime.lean})
+every reference of a certificate may point to any window cell congruent to it modulo $S$. This
+applies to the base and target of a constraint, to its neighbours, and to the cells of the
+transfer tables. One technical point remains. The branch-and-bound checker needs the cells of
+each table in increasing window order, both before and after the transfer. We order the window
+by the two functionals $k\,i-a\,t$ and $k\,j-b\,t$, which vanish on $S=(a,b,k)$. When $S$ is
+primitive this is a translation-invariant total order on the classes, so every transfer preserves
+it. When $S$ is not primitive, as for $(2,0,2)$, the classes form a group with torsion: $(1,0,1)$
+has order $2$, since twice it is $S$. No total order of such a group is translation invariant,
+and a SAT search confirms that no order of the $3\times3\times2$ window is preserved by all three
+transfers. The checker then \emph{re-keys} each table: it sorts the table's cells and rebuilds the
+table so that it reads its bits in sorted order, and a short proof shows that no value changes
+(\lean{rekey\_eval}, \lean{SCert.soundR} in \lean{GolDensity/SpaceTimeR.lean}).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/spacetime_window.pdf}
+\caption{A space-time period vector $S=(s,k)$ with $k=2$, in a cross-section of space-time along
+one spatial axis (on which $s$ has component $1$). Cells with the same letter are congruent
+modulo $S$, so they agree in every oscillator with this symmetry. The two layers of the window
+(blue) contain one cell of each class. The Life constraint at $E$ (orange) needs the next state
+of $E$, one generation up (dashed). That cell is a copy of the window cell $A$, translated
+by~$S$.}
+\label{fig:stwindow}
+\end{figure}
+
+\begin{theorem}[\lean{oscillator\_density\_le\_half\_of\_translate}]\label{thm:spacetime}
+Let $k\in\{1,2\}$ and $s=(a,b)$ with $|a|,|b|\le k$ and $(s,k)\ne(0,0,2)$. If $F^p(x)=x$ and
+$F^k(x)(w+s)=x(w)$ for all $w$, then for every $\varepsilon>0$ there is $N$ with
+$\dens_p(x;v,n)\le\frac12+\varepsilon$ for all $n\ge N$ and all $v$.
+\end{theorem}
+
+The bound is sharp for every such $(s,k)$ with $s\ne(\pm1,\pm1)$: such an $s$ has an even
+coordinate, so vertical or horizontal stripes are a still life of density $1/2$ invariant under
+$s$, and a still life invariant under $s$ is in the family for every $k$
+(\lean{st\_translate\_density\_sup}). So the excluded vector $(0,0,2)$, which describes all
+period-2 oscillators, is the only gap among the space-time vectors with $k\le2$. Diagonal motion at the speed of light is again special:
+
+\begin{theorem}[\lean{diagonal\_light\_speed\_density\_sup}]\label{thm:lightspeed}
+If $F(x)$ is $x$ moved by $(a,b)$ with $a,b\in\{\pm1\}$, then the density of $x$ is at most
+$1/3$, and $1/3$ is attained.
+\end{theorem}
+
+The upper bound is a certificate on $4\times4$ blocks with value exactly $1/3$ (the $3\times3$
+block gives $12/31$). The lower bound, found by SAT on the torus $\Z^2/6\Z^2$, is a still life:
+two of every six diagonals are live ($i-j\equiv1,3 \pmod 6$). It is invariant under $(1,1)$, so
+$F(x)=x$ is $x$ moved by $(1,1)$. The densest patterns that move diagonally at the speed of light
+thus need not move at all. The condition
+$|a|,|b|\le k$ says that the pattern moves no faster than light, one cell per generation. For
+$(s,k)=(0,2)$, all period-2 oscillators, the same window gives only $16/31$. The theorem rests on
+$33$ certificates, of $9$ cells for $k=1$ (one $3\times3$ block) and $18$ cells for $k=2$ (two
+$3\times3$ layers). The eight with $a$ and $b$ both even need the time transfer that wraps around
+(without it the window gives $0.5072$) and hence the re-keyed checker. For $(s,k)=(0,1)$ the
+theorem is a new proof of the still-life bound. For $s=(1,1)$ and $k=2$ the maximal density lies
+between $3/7$ and $0.4444$. For $k=3$, windows
+of $18$ cells give only $5/8$ to $2/3$; for $s=0$ the $27$-cell window of three $3\times3$ layers
+gives exactly $1/2$ (\cref{sec:period3}).
+
+\subsection{The conjecture for period 3}\label{sec:period3}
+By the remark after \cref{prop:p2lower}, period-2 pseudo-orbits bound every window of the general
+LP from below, whatever its number of layers. A configuration with $F^3(x)=x$ and $F^2(x)=x$ is a
+still life, so imposing the period $3$ removes the period-2 pseudo-orbits. We use the space-time
+period vector $S=(0,0,3)$ of \cref{sec:spacetime}: the window consists of three generations of a
+$3\times3$ block, and the Life constraints of the last generation have their targets in the
+first. The spatial transfers are split by time: for each generation $t$ there is an $e_1$-term
+and an $e_2$-term on the $12$ cells of the block, minus a column or a row, in generations $t$ and
+$t+1$. A two-cell time transfer on the origin column, with $h(a,b)=(2a+b)/3$, turns the
+objective $P(0)$ into the time average of the origin column. No transfer wraps around, so the
+window can be ordered generation by generation, which lets the branch-and-bound checker see each
+Life constraint complete as soon as the next generation is assigned.
+
+\begin{theorem}[\lean{oscillator\_density\_period3}]\label{thm:period3}
+For every $x$ with $F^3(x)=x$ and every $\varepsilon>0$ there is $N$ with
+$\dens_3(x;v,n)\le\frac12+\varepsilon$ for all $n\ge N$ and all $v$. More generally
+(\lean{oscillator\_density\_le\_half\_of\_period\_dvd\_3}), if $F^p(x)=x$ and $F^3(x)=x$, then
+$\dens_p(x;v,n)\le\frac12+\varepsilon$ for large $n$.
+\end{theorem}
+
+The kernel check splits the branch-and-bound search into $4096$ prefix lemmas, in $64$ modules of
+about $13$\,GB each; together they take about $21$ CPU-hours, the largest certificate of this
+paper.
+
+So the oscillator density conjecture holds for period $3$. The LP has $8\,488\,123$ admissible
+patterns and $6\cdot2^{12}+4$ table entries, and its value is exactly $1/2$. We solved it in
+three steps:
+\begin{enumerate}
+\item the entropy-smoothed dual, computed without enumerating patterns (see below), with upper
+  bound $0.500112$;
+\item a trust region around that solution: with every table entry within $\delta$ of it, a row
+  moves by at most $14\delta$, so only the $43\,725$ rows within $14\delta$ of $1/2$
+  ($\delta=0.002$) enter the interior-point solve;
+\item exact reconstruction of the optimum $1/2$ from the $144$ tight rows, followed by an exact
+  check of all admissible patterns.
+\end{enumerate}
+All $144$ tight patterns are constant in time, that is, they are pieces of still lifes; every
+pattern that changes in time has positive slack, and every pattern in which the origin changes
+state has slack at least $0.00277$. So the same tables, with an extra objective term that rewards
+changes of state at the origin, show that a period-3 oscillator loses density when it changes
+state: $\text{density}+\frac1{400}\,\text{activity}\le\frac12$. This certificate is checked
+by branch and bound in Lean's kernel (\lean{oscillator\_density\_add\_activity\_period3},
+\lean{GolDensity/Period3Act.lean}, $64$ modules). The densest
+period-3 cycles on tori with at most $28$ cells have density $41/84\approx0.488$.
+
+Period $3$ is special among the periods we could test. The constraints of the window act between
+consecutive generations, so its admissible patterns are the closed walks of length $p$ in a graph
+on the $512$ patterns of a $3\times3$ block. With transfer tables that are sums over time of one
+table on two consecutive generations ($2\cdot4096$ entries; for $p=3$ they reach $0.500112$, as
+good as the full tables), the smoothed dual is $\beta^{-1}\log\operatorname{tr}E^p$ for a
+$512\times512$ matrix $E$. It needs no enumeration of patterns, and the exact maximum over all
+patterns is a max-plus matrix power. On $3\times3$ blocks this gives the upper bounds $0.5162$ for
+period $2$ (the exact value is $16/31$), $1/2$ for period $3$, $0.5068$ for period $5$ and
+$0.5128$ for period $7$; periods $4$ and $6$ are at least $16/31$, because period-2 pseudo-orbits
+repeat with these periods. A closed walk of length $5$ or $7$ can imitate period $2$ for several
+generations, and a $3\times3$ block cannot see far enough to exclude it.
+
+\paragraph{Temporal spectra.}
+The temporal spectrum makes this precise. The time series of a cell of a period-$p$ oscillator
+has its Fourier spectrum on the frequencies $k/p$. Let $S_k$ be the spectral mass at $\pm k/p$,
+averaged over the cells and normalized so that the activity is
+$\sum_k 2(1-\cos(2\pi k/p))\,S_k$. The densest configurations are static, so a penalty on
+non-zero temporal frequencies can be tight at the optimum (\cref{sec:discussion}), as for
+the codes and packings of Delsarte, where the bound is a positive combination of spectral
+quantities. We computed, with the time-structured LP on $3\times3$ blocks (numerically, not
+verified in Lean; \lean{search/pk\_delsarte.py}), the smallest $\lambda$ with
+$\text{density}\le\frac12+\lambda\cdot\text{penalty}$ for every oscillator of period $p$:
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+penalty & $p=3$ & $p=5$ & $p=7$ & $p=9$ \\
+\midrule
+activity (all frequencies) & $-0.040$ & $0.0217$ & $0.0385$ & $0.0463$ \\
+$S_{(p-1)/2}$ (frequencies nearest $1/2$) & $-0.12$ & $0.080$--$0.085$ & & \\
+$S_1$ (frequencies nearest $0$) & $-0.12$ & $0.50$--$0.53$ & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+(for $p=3$ the two frequencies coincide and the activity is $3S_1$; for all periods together the
+stability theorem gives $1/20$, which the odd periods approach as they imitate period $2$ more
+closely). So a period-3 oscillator loses density when it changes state, numerically
+$\text{density}+\frac1{25}\,\text{activity}\le\frac12$, about sixteen times the coefficient $1/400$
+of the exact certificate above. For $p=5$ the activity charges $0.030$ to $S_1$ and $0.0785$ to $S_2$; charging only
+the frequencies $\pm2/5$, the nearest to $1/2$, costs barely more, while charging only $\pm1/5$
+costs about six times as much. Dually, the optimal pseudo-orbits put $80\%$ ($p=5$) and $76\%$ ($p=7$)
+of their non-zero spectral mass at the frequencies nearest $1/2$ (\lean{search/pk\_spectrum.py}).
+The excess density of odd periods is near-period-2 behaviour.
+
+A single frequency suffices for prime $p$ because of an arithmetic fact. A sequence of $0$s and
+$1$s of period $p$ whose Fourier coefficient vanishes at a non-zero frequency is constant: the
+coefficient is a sum of distinct $p$-th roots of unity, and such a sum vanishes only if it is empty
+or complete, since the cyclotomic polynomial $\Phi_p$ is irreducible of degree $p-1$. So a large
+enough penalty on any one frequency leaves only still lifes. For composite $p$ the vanishing sums
+of roots of unity are richer~\cite{debruijn1953,lam2000}. For $p=9$, a vanishing coefficient at
+$\pm4/9$ forces every cell to have period $3$, which the period-3 certificate handles. For
+$p=15$, a vanishing coefficient at $\pm7/15$ still allows period $5$, which $3\times3$ blocks
+cannot certify. A temporal Delsarte bound for all odd periods therefore needs weight near $1/2$
+at every level of the divisors of $p$, and windows that grow with the period.
+
+%======================================================================
+\section{Larger relaxations}\label{sec:lp}
+%======================================================================
+
+\subsection{An entropy-smoothed dual on a GPU}
+The windows beyond $3\times3\times2$ have $10^6$--$10^8$ admissible patterns and $10^5$--$10^7$
+table entries. At these sizes interior-point solvers became impractical: HiGHS did not finish the
+$4\times3\times2$ LP within an hour. Write the left side of~\eqref{eq:cert} as
+$v_P(h)=f_P+(Ah)_P$ and minimize the smoothed maximum
+\[
+\Phi_\beta(h)=\frac1\beta\log\sum_{P\in\Adm(W)}e^{\beta v_P(h)},
+\]
+which satisfies $\max_P v_P(h)\le\Phi_\beta(h)\le\max_P v_P(h)+\beta^{-1}\log|\Adm(W)|$,
+by L-BFGS with a strong-Wolfe line search~\cite{liu1989lbfgs}. We use the continuation
+$\beta=30,100,300,1000,3000,10000$ (entropy smoothing~\cite{nesterov2005}). In words, the
+maximum over patterns, which is not differentiable, is replaced by a smooth ``soft maximum''
+that approaches it as $\beta$ grows. L-BFGS is a standard quasi-Newton method for smooth
+optimization that needs only gradients. The computation runs in single precision with
+PyTorch~\cite{pytorch2019} on the Apple M2 Max GPU. For every iterate $h$,
+the number $\max_P v_P(h)$, re-evaluated in double precision, is (up to floating-point rounding)
+a valid certificate constant for the enumerated pattern set. The softmax distribution $\pi\propto e^{\beta v}$ satisfies
+$A^{\!\top}\pi=\nabla\Phi_\beta$, so as the gradient vanishes it approaches a feasible point
+of~\eqref{eq:dual}. The quantity $\mathbb{E}_\pi f$ is therefore an approximate (non-rigorous)
+lower estimate.
+
+These upper bounds are computational evidence, not theorems. The admissible patterns are
+enumerated by unverified Python code, and the maximum is evaluated in floating point. To certify
+any of them in Lean would require exporting $h$ in rational form and running a kernel check
+(\cref{sec:discussion}).
+
+\subsection{Period-2 relaxations and their relation to the general LP}
+The \emph{period-2 average problem} on a $k\times l$ pair window has the following ingredients:
+\begin{itemize}
+\item patterns $(P_0,P_1)$ on $[k]\times[l]\times\{0,1\}$;
+\item forward and backward B3/S23 constraints, with partial neighbourhoods;
+\item spatial transfers along $e_1,e_2$;
+\item the objective $\frac12(P_0(0)+P_1(0))$.
+\end{itemize}
+Its value bounds the average density of period-2 oscillators.
+
+\begin{proposition}\label{prop:p2lower}
+The period-2 average value on a $k\times l$ pair window is at most the general space-time value
+on the $k\times l\times2$ window.
+\end{proposition}
+\begin{proof}
+Let $\mu$ be a period-2 pseudo-measure, and symmetrize it under the swap of the two layers. The
+result satisfies the forward constraint, the spatial consistency conditions and the
+time-consistency condition (equal layer marginals). Its value $\mu(P_0(0)=1)$ equals the average
+objective.
+\end{proof}
+
+The construction does not depend on the number of layers. Repeating the symmetrized pair
+$(P_0,P_1)$ periodically in time, as $(P_0,P_1,P_0,\dots)$, gives a feasible point of the general
+LP on $k\times l\times T$ for every $T\ge2$, with the same value. So no number of layers brings
+the general value below the period-2 value on the same spatial window. On every window where we
+computed both, the two values coincide (\cref{tab:lp}). The reach of local certificates is
+therefore governed by bi-infinite period-2 orbits, and the decisive question for the method is
+whether the period-2 value reaches $1/2$ on some finite spatial window. The families of
+\cref{sec:new} fit this picture. There a space-time translation other than the time shift by $2$
+is imposed, and windows of $6$ to $24$ cells already reach $1/2$
+(\cref{thm:cylinder,thm:spacetime}).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/wall.pdf}
+\caption{A wall of tight patterns of the exact period-2 certificate on the $3\times3$ block (value
+$16/31$): a strip of height $5$, periodic with period $6$ along the strip (three periods shown), in
+both phases. Every $3\times3$ window of it is a tight pattern. Such walls cannot be stacked: the
+tight patterns fill no $9\times9$ box.}
+\label{fig:wall}
+\end{figure}
+
+\paragraph{The extremal patterns do not fit together.} A configuration all of whose windows are
+tight patterns of a certificate, meaning that the certificate inequality holds with equality, has
+average density exactly $c$, by telescoping. The optimal pseudo-measures live on tight patterns,
+so the tight patterns show what the excess of a relaxation is made of. We computed the $162$
+tight patterns of the exact period-2 certificate on the $3\times3$ block (value $16/31$;
+\lean{search/tight\_tiling.py}), and a SAT solver decided which regions they can fill in both
+phases. They fill horizontal strips of height up to $5$ of any length, periodically with
+period~$6$. (In the $18$ such walls of height $5$ the second phase is the first reflected top to
+bottom, and the middle row is constant; \cref{fig:wall}.) But they fill no strip of height $6$ longer than $13$,
+no $9\times9$ box, and no torus. So the optimal pseudo-measure of the $3\times3$ relaxation is a
+locally consistent mixture of wall-like pieces at most five cells high that cannot be stacked,
+and in every $9\times9$ box a genuine period-2 oscillator has a window with positive slack. With
+the smallest positive slack $\delta=193/775000$, and since every $7\times7$ block of window
+positions contains such a window, this finite non-tiling statement already gives the density
+bound $16/31-\delta/49$ for period~2. The gain is negligible, but the mechanism is general: a
+certificate together with a finite proof that its tight patterns cannot tile a box gives a
+strictly better bound. The $258$ tight patterns of the $4\times3$ certificate (value $88/171$)
+behave in the same way, one size larger. They fill strips at most $6$ cells thick of any length,
+in both directions, and boxes up to $9\times9$, but no $10\times10$ box and no torus. The extremal
+structures thus grow with the window, consistent with the slow decrease of the LP values, and we
+found no sign of a fixed dense structure behind them.
+
+\begin{table}[t]
+\centering
+\caption{LP values. ``Exact'' marks rational optima. Entries ``$\le$'' are upper bounds
+$\max_Pv_P(h)$ from the GPU solver (floating point, unverified enumeration). Lower ends of intervals
+come from \cref{prop:p2lower}; the lower end $0.514620$ is $88/171$. ``Patterns'' counts admissible
+patterns and ``variables'' counts table entries.}
+\label{tab:lp}
+\footnotesize\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}llrrll@{}}
+\toprule
+problem & window & patterns & variables & value & note \\
+\midrule
+degree $\le3$ & $3{\times}3$, $3{\times}4$, $4{\times}4$, $3{\times}5$ & & & $1/2$ & exact \\
+\addlinespace
+space-time & $2\times3\times2$ & & & $2/3$ & exact\\
+ & $3\times3\times2$ & $131072$ & $8704$ & $16/31=0.516129$ & exact (Lean) \\
+ & $4\times3$ then $3\times3$ & $354\,468$ & $49\,664$ & $88/171=0.514620$ & exact (Lean) \\
+ & $5\times3$ then $3\times3$ & $1\,333\,597$ & $328\,192$ & $0.512261$ & \\
+ & $4\times4$ then $3\times3$ & $1\,490\,432$ & $524\,800$ & $0.511227$ & Lean: $0.51123$ \\
+ & $4\times3\times2$ & $2\,646\,816$ & $146\,140$ & $88/171=0.514620$ & exact, see text \\
+ & $4\times4\times2$ & $142\,592\,288$ & $5\,335\,008$ & $\le 0.510392$ & \\
+\addlinespace
+period 2, avg. & $3\times3$ & & & $16/31=0.516129$ & exact \\
+ & $4\times3$ & & & $88/171=0.514620$ & exact \\
+ & $4\times4$ & $10\,159\,773$ & $1\,332\,824$ & $\le 0.510391$ & \\
+ & $5\times4$ & $166\,060\,079$ & $19\,202\,813$ & $\le 0.507397$ & \\
+\addlinespace
+period 2, one phase & $3\times3$ & $44919$ & & $0.535800$ & Lean: $2679/5000$ \\
+ & $4\times3$ & $679\,842$ & $327\,680$ & $8/15=0.533333$ & exact \\
+ & $x$: $4\times3$, $F(x)$: $3\times3$ & $176\,503$ & $49\,152$ & $8/15=0.533333$ & exact (Lean) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Results}
+\Cref{tab:lp} collects the LP values. Three observations stand out.
+\begin{enumerate}
+\item On every window where both were computed, the general space-time value is close to the
+  period-2 average value. On $3\times3\times2$ and on $4\times3\times2$ they coincide. For
+  $4\times3\times2$ this follows from two bounds. \Cref{prop:p2lower} gives at least $88/171$.
+  The $4\times3\times2$ box contains the $21$-cell window of \cref{thm:88171}, whose value is
+  $88/171$, so the box's value is at most that. (The GPU solver had given $\le0.514705$.) On
+  $4\times4\times2$ the general upper bound $0.510392$ agrees with the period-2 upper bound
+  $0.510391$ to within $10^{-6}$, the accuracy of the solver. The extremal
+  pseudo-measures we inspected are dominated by period-2 and still-life fragments of density
+  close to $1/2$.
+\item The excess over $1/2$ decreases slowly. For the period-2 problem it is $0.0161$, $0.0146$,
+  $0.0104$ and $0.0074$ at $9$, $12$, $16$ and $20$ cells per layer
+  (\cref{fig:trend}). A log-linear fit gives a factor of about $0.93$ per added cell, with no sign
+  of a sudden drop to $1/2$.
+\item The admissible-pattern count roughly doubles with each added cell ($1.0\times10^7$ at $16$
+  cells, $1.7\times10^8$ at $20$). Extrapolating the fit, an excess of $10^{-3}$ would need about
+  $47$ cells per layer and on the order of $10^{16}$ patterns. Such extrapolation is not evidence
+  that $c(W)\to1/2$, only that windows small enough to enumerate will not reach $1/2$.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.68\linewidth]{figures/lp_trend.pdf}
+\caption{Excess of the LP value over $1/2$ against the number of cells per time layer
+(log scale). Filled markers are exact values; open markers are upper bounds from the GPU solver.
+The orange squares show the general space-time LP $a\times b\times2$; on $3\times3\times2$ and
+$4\times3\times2$ it equals the period-2 value exactly, and on $4\times4\times2$ the two upper
+bounds agree to $10^{-6}$. The dashed line is a log-linear fit to the period-2 values.}
+\label{fig:trend}
+\end{figure}
+
+%======================================================================
+\section{Searching for counterexamples}\label{sec:search}
+%======================================================================
+
+By \cref{thm:limit}, if the LP values stalled above $1/2$, an orbit of density greater than
+$1/2$ would be the natural explanation. We searched for one in four ways. The basic observation
+is the following remark.
+
+\begin{remark}
+If $x$ is periodic under a lattice $L\subseteq\Z^2$ of index $N$ (\cref{sec:structure}), the
+dynamics reduce to a map on the $2^N$ configurations of the torus $\Z^2/L$ with $N$ cells, and
+every orbit eventually enters a cycle. Every cycle is an oscillator in the sense of
+\cref{conj:main}. This includes moving agars: if $F^q(x)$ is a
+translate of $x$ by $w$, then $F^{qk}(x)=x$, where $k$ is the order of $w$ in $\Z^2/L$. The
+density of a cycle is its average live fraction over the cycle.
+\end{remark}
+
+\subsection{Exhaustive enumeration on small tori}\label{sec:tori}
+Every lattice of index $N$ has a unique canonical basis (its Hermite normal form)
+$\langle(a,0),(s,b)\rangle$ with $ab=N$ and $0\le s<a$. Geometrically, the torus is an $a\times b$
+rectangle whose left and right edges are glued directly and whose top and bottom edges are glued
+with a horizontal shift $s$. We enumerated these
+lattices up to the rotations and reflections of $\Z^2$. For each of them a C program follows $F$
+from all $2^N$ states, that is, it computes the graph with an arrow from each state to its
+successor, and finds every cycle. Rows are updated with a lookup table for $a\le8$ and with
+bitwise operations that update many cells at once for larger $a$. The step function was
+validated against a direct implementation of the plane rule.
+
+For $N\le32$ there are $290$ lattice classes, with a total of $1\,911\,264$ cycles on
+$2\,479\,263$ cyclic states. \textbf{No cycle has average density greater than $1/2$.} The
+maximum is exactly $1/2$ for every even $N$, and also for $N=25$. For odd $N\ne25$ (with $N\ge5$)
+the maximum is $(N-1)/(2N)$ (\cref{fig:torus}). For $N=25$ all $150$ cycles of density exactly
+$1/2$ have even period; on an odd torus, density exactly $1/2$ requires an even period.
+\Cref{tab:torus} in the appendix gives the per-$N$ data.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.68\linewidth]{figures/torus_max.pdf}
+\caption{Maximal average density over all Life cycles on tori $\Z^2/L$ with $N$ cells,
+maximized over all lattices of that index. For $N=1$ and $N=3$ the only cycles are empty.}
+\label{fig:torus}
+\end{figure}
+
+\subsection{Transfer matrices for periodic strips}
+Orbits that are periodic in only one spatial direction live on an infinite strip. They can be
+analysed exactly by walking along the strip one column at a time, the transfer-matrix method of
+one-dimensional statistical mechanics and symbolic dynamics. Fix a vertical period $w$ and a
+temporal period dividing $p$, and allow arbitrary behaviour horizontally. A column of such an orbit is a block of $w\times p$ bits. Consecutive column pairs
+$(A,B)\to(B,C)$ form a directed graph, in which an edge is present when the evolution of column
+$B$ is consistent with its neighbours $A$ and $C$ in all $p$ phases. We give the edge the weight
+$2|B|-pw$. An orbit with upper density greater than $1/2$ along the strip exists if and only if
+the graph has a cycle of positive weight. This also covers horizontally non-periodic orbits,
+because the upper density of a bi-infinite walk is at most the maximal cycle mean.
+
+We decide this exactly. First we prune to the subgraph of vertices with both in- and out-edges.
+Then we iterate the monotone map $V\mapsto\max\bigl(0,\max_{s\to d}(\mathrm{wt}+V(d))\bigr)$,
+which stabilizes if and only if there is no positive cycle. The results are in \cref{tab:strip}.
+By the dihedral symmetry the strips also cover horizontal periods, so every orbit with a period
+vector $(w,0)$ or $(0,w)$ and temporal period in the stated range has density at most $1/2$. This
+holds for every lattice containing such a vector.
+
+\begin{table}[t]
+\centering
+\caption{Exact strip tests: no orbit with vertical period $w$, temporal period dividing $p$ and
+arbitrary horizontal structure has density greater than $1/2$. Periods dividing the listed ones are
+included. Also verified: $(w,p)=(2,2),(3,2),(4,1),(4,2),(3,3),(2,4)$. Coverage: $p\le2$ with
+$w\le7$; $p=3$ with $w\le4$; $p=4$ with $w\le3$. The fifth column gives vertices / edges after
+pruning. The $(7,2)$ run needed $38$\,GB of memory.}
+\label{tab:strip}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$w$ & $p$ & column pairs & edges & cycle-capable subgraph & time \\
+\midrule
+5 & 1 & $1024$ & $2613$ & $583$ / $2233$ & $<1$\,s \\
+6 & 1 & $4096$ & $12320$ & $2515$ / $10986$ & $<1$\,s \\
+7 & 1 & $16384$ & $57235$ & $7864$ / $44159$ & $<1$\,s \\
+5 & 2 & $1\,048\,576$ & $1\,419\,537$ & $12637$ / $27347$ & $11$\,s \\
+6 & 2 & $16\,777\,216$ & $23\,964\,098$ & $29567$ / $65806$ & $196$\,s \\
+7 & 2 & $268\,435\,456$ & $405\,488\,737$ & $129724$ / $318045$ & $5618$\,s \\
+4 & 3 & $16\,777\,216$ & $18\,513\,103$ & $319$ / $525$ & $1330$\,s \\
+3 & 4 & $16\,777\,216$ & $17\,437\,652$ & $97$ / $300$ & $6494$\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{SAT on larger tori}
+For tori beyond the exhaustive range we used a SAT solver. We encoded the statement ``$F^p(x)=x$
+on $\Z^2/L$ with more than $pN/2$ live cell-phases'' as a Boolean formula, with one variable per
+cell and phase, in conjunctive normal form (the standard input format of SAT solvers). The
+requirement on the number of live cells is encoded with a totalizer, a standard counting
+circuit. We solved the instances with CaDiCaL via PySAT~\cite{cadical2020,pysat2018}. An
+\emph{unsatisfiable} instance is one for which the solver proves that no such oscillator exists.
+The following period-2 instances are unsatisfiable:
+$\langle(6,0),(s,6)\rangle$ for $s=0,1,2,3$; $\langle(7,0),(s,5)\rangle$ for $s=0,2$;
+$\langle(7,0),(0,6)\rangle$; $\langle(8,0),(0,5)\rangle$; and $\langle(8,0),(0,6)\rangle$. These
+take $106$--$2097$\,s each.
+Several of them are also implied by the strip results, so they serve as an independent
+cross-check; $\langle(7,0),(2,5)\rangle$ is not. The $6\times6$ torus with periods $3$ and $4$,
+and the $7\times7$ torus with period $2$, each timed out after one hour.
+
+\subsection{Localized defects}
+\Cref{prop:defect} reduces the search for counterexamples near a density-$1/2$ background to a
+search for positive-excess defects. We encoded such defects in SAT:
+\begin{itemize}
+\item the background $a$ is fixed outside an $M\times M$ region $R$;
+\item the rule is enforced on $R$ and on the ring of cells around it;
+\item at least one live cell-phase more than the background is required in $R$.
+\end{itemize}
+We used two backgrounds, the stripe still life and the period-2 agar of thick stripes (live iff
+$(j+2t)\bmod4\in\{0,1\}$, whose two phases are complementary). All instances are unsatisfiable:
+\begin{itemize}
+\item stripes with $M=8$, $p\in\{1,2,3,4,6\}$;
+\item stripes with $M=10$, $p\in\{1,2\}$;
+\item thick stripes with $M=8$, $p\in\{2,4,6\}$.
+\end{itemize}
+Hence no defect whose period divides $p$ fits in a region of this size in this position relative
+to the background.
+
+Any spatially periodic oscillator of density exactly $1/2$ can serve as a background, so we then
+took them all from the torus enumeration. On tori with at most $32$ cells there are $329$ of
+them up to translation, rotation, reflection, time shift and the choice of torus: $315$ still
+lifes and $14$ of period~$2$ (\cref{fig:gallery} shows some). We identified repetitions by an
+invariant, the frequencies of $4\times4$ windows in each phase minimized over the symmetries,
+which could occasionally merge two distinct backgrounds. Each background was searched with $M=8$
+and with $p$ equal to its period and to twice its period. Some backgrounds were searched several
+times, once for each torus on which they occur, giving $800$ instances. All are unsatisfiable.
+
+\paragraph{Moving defects.} A defect need not stay in place. Suppose $z$ agrees with the
+background outside a region that moves by a vector $w$ every $q$ generations, with
+$F^q(z)=z(\cdot-w)$, where $w$ is a period of the background and $q$ a multiple of its period.
+Then copies of $z$ placed on a sparse sublattice $L'$ of the background's lattice move in
+parallel and never meet. If $k$ is the order of $w$ modulo $L'$, the result is an oscillator of
+period $qk$. Its density exceeds $1/2$ if the defect has positive excess, so a moving
+positive-excess defect would also be a counterexample. A single glider is the simplest moving
+defect, in the empty background.
+
+We encoded moving defects in SAT in a frame that moves with the defect. Generation $q$ must
+equal generation $0$ shifted by $w$, and the background is enforced outside the region. The
+encoding finds the glider and the lightweight spaceship in the empty background, and rejects
+speeds that are known to be impossible for small patterns. In each of the $329$ backgrounds we
+searched $M=8$, every velocity with $|w|_\infty\le2$, and every $q\le4$ that is a multiple of the
+background period and satisfies $|w|_\infty\le q$. All $1896$ instances, again counting
+repetitions, are unsatisfiable.
+\MovingWide
+
+%======================================================================
+\section{Discussion}\label{sec:discussion}
+%======================================================================
+
+\paragraph{What is proved.}
+In Lean we have Elkies' theorem and the still-life case, the conjecture for period $3$
+(\cref{thm:period3}), and the bounds $16/31$, $88/171$ and
+$0.51123$ for every period. The last improves the best published bound $1176/2087$, reducing the
+excess over $1/2$ by a factor of more than five ($0.0112$ instead of $0.0635$). We also answer two questions of Elkies about
+single phases: the largest density of a phase of a period-2 oscillator is exactly $8/15$, and a
+phase of an oscillator can be denser than $3/4$. We also have a stability theorem (density at
+most $\frac12+\frac1{20}$ activity) and the conjecture itself for all oscillators with a period
+vector of length at most $4$, and for those that reappear translated after one or two
+generations (\cref{thm:spacetime}). To our knowledge all of these are new, but we could not
+check every recent discussion in the Life community. The certificate framework, its soundness
+proof and the checkers are generic and reusable for other density questions about local
+rules.
+
+\paragraph{What is not.}
+\Cref{conj:main} is open for every period other than $1$ and $3$. Local certificates can prove it only if $c^\ast=1/2$.
+Period $2$ is the crux: no number of time layers brings a window below its period-2 value
+(\cref{sec:lp}), and the periods $5$ and $7$ fail on $3\times3$ blocks because closed orbits
+of these lengths can imitate period $2$ (\cref{sec:period3}). Even then a proof
+requires either a finite window with $c(W)=1/2$, which no known argument excludes for
+certificates, or a uniform family of certificates whose construction is itself verified. The
+data of \cref{sec:lp} indicate that windows small enough to enumerate do not reach $1/2$. The
+searches of \cref{sec:search} found no counterexample. They are all consistent with
+\cref{conj:main} and with $c^\ast=1/2$.
+
+\paragraph{Engineering limits.}
+The plain DFS checker costs about $1.8$\,ms of kernel time per leaf, so a $24$-cell window
+($2^{24}$ leaves) would take roughly $8.5$ CPU-hours. Three devices made larger certificates
+practical:
+\begin{itemize}
+\item the branch-and-bound checker, which closes branches that violate a constraint;
+\item windows whose two layers have different shapes, which keep the LP value with fewer cells;
+\item exact reconstruction from the interior-point solution when the optimal face has few tight
+  rows.
+\end{itemize}
+Together they certify the $21$-cell period-2 window in under an hour. With transfer tables
+split by generation and a generation-major window order, the $27$-cell period-3 window takes
+about $21$ CPU-hours. \GeneralLimits
+
+\paragraph{Directions.}
+The extremal pseudo-measures concentrate on period-2 and still-life fragments. This suggests
+combining an Elkies-type argument for still lifes with a dedicated analysis of period-2 behaviour,
+much as Hales' proof of the Kepler conjecture singles out the local configurations of the densest
+packings~\cite{hales2005}. The stability theorem (\cref{thm:activity}) points the same way:
+excess density requires activity.
+
+Packing theory suggests a second, global strategy. The bounds of Delsarte and of Cohn and Elkies
+combine two conditions on the pair statistics of a configuration: positive-definiteness, and a
+sign condition (the distance distribution is nonnegative and vanishes inside the exclusion
+radius). We tested the analogue for Life (\lean{search/pd\_cuts.py}, \lean{search/pd\_delsarte.py}).
+At every offset beyond the window, the joint distribution of the states of two sites, or of two
+horizontal dominoes, must be a probability distribution with the known marginals, and the
+block-Toeplitz matrix of all of them must be positive semidefinite on boxes of up to $8\times8$
+sites. For the optimal period-2 pseudo-measures on the $3\times3$ and $4\times3$ pair windows
+these conditions add nothing. Nor do they for still lifes on $3\times2$ and $4\times2$ windows
+(\lean{search/pd\_delsarte\_still.py}), where the LP value is $2/3$ although the $3\times3$
+window already gives $1/2$. So long-range Fourier information does not replace window size,
+unlike for codes and sphere packings, where semidefinite and three-point bounds strengthen the
+linear-programming bounds~\cite{lovasz1979,cohn2022}. The reason is structural: Delsarte-type
+bounds are strong when the exclusion rule is itself a condition on pairs, as in packing, while
+Life's rule involves ten cells, and pair statistics of small features do not see it.
+
+Sharpness gives a second reason. The Cohn--Elkies bound is sharp in dimensions $8$ and $24$,
+where the densest packing is unique, and not in dimension $3$, where the densest packings include
+all stackings of hexagonal layers. The optimum of Life is more degenerate still.
+
+\begin{figure}[tbp]
+\centering
+\input{figures/tiles.tex}
+\caption{Two $4\times7$ tiles of density $1/2$ (they differ in the outlined cells). Every
+arrangement of copies of $A$ and $B$ is a still life of density $1/2$
+(\cref{prop:entropy}); right, a random arrangement of $3\times4$ tiles.}
+\label{fig:tiles}
+\end{figure}
+
+\begin{proposition}\label{prop:entropy}
+The tiles $A$ and $B$ of \cref{fig:tiles} have density $1/2$, and every arrangement of copies of
+them that fills the plane is a still life. Hence the still lifes of density $1/2$ have entropy at
+least $(\ln 2)/28$ per cell.
+\end{proposition}
+
+\begin{proof}
+Every $3\times3$ window of an arrangement lies in a $2\times2$ block of tiles. So it suffices
+that the $16$ arrangements of a $2\times2$ block, on the $8\times14$ torus, are still lifes, which a
+direct computation confirms. (The tiles were found by SAT, \lean{search/sl\_tiles.py}.)
+\end{proof}
+
+A transfer matrix on cylinders $\Z/w\times\Z$ suggests more (\lean{search/sl\_degeneracy.py}).
+The number of density-1/2 still lifes of length $L$ on the cylinder grows like $\rho_w^L$,
+where $\rho_w$ is the golden ratio for $w=2,4,6$, $\sqrt3$ for $w=5,7$, and $1.88$, $1.80$,
+$2.13$, $2.12$ for $w=8,\dots,11$. Thus $(\ln\rho_w)/w$ lies between $0.065$ and $0.08$ for
+$6\le w\le 11$. As for hard-core lattice gases, the growth rates are algebraic numbers that depend
+on arithmetic properties of $w$. For the hard-hexagon gas Baxter computed the entropy exactly,
+using the Rogers--Ramanujan identities~\cite{baxter1980}; the residual entropy of the densest
+still lifes is a constant of the same kind.
+
+Positive entropy has a sharp consequence for Fourier methods. In a random arrangement of the
+tiles, the live cells form a stationary field (after averaging over a fundamental domain) whose
+spectral measure has the density $|\hat D(\xi)|^2/112$, where $D$ is the difference of the two
+tiles. This density is positive for almost every frequency $\xi$. If $K$ is a nonzero summable
+positive-definite function on $\Z^2$ and $C$ the correlation function of the live cells, then
+$\sum_v K(v)C(v)-\hat K(0)m^2=\int\hat K\,d\sigma>0$ for these arrangements. A density bound that
+rests on the positivity of this quantity is therefore never tight on them, although they have
+density $1/2$. Positive-definiteness is slack at the optimum, and it cannot be an essential
+ingredient of an exact proof of \cref{conj:main}, whose oscillators include the still lifes.
+Local certificates do not have this problem: the patterns of these arrangements all occur in
+density-1/2 still lifes on tori, so Elkies' $3\times3$ certificate is tight on every one of them.
+Time behaves differently. The densest configurations are static, so their temporal spectrum is
+concentrated at the frequency $0$, and penalties on other temporal frequencies can be tight at the
+optimum. The activity is such a penalty: averaged over space and time it equals
+$\int2(1-\cos2\pi\omega)\,dS(\omega)$, where $S$ is the temporal spectral measure of the live
+cells. The period-3 certificate uses that the temporal spectrum of a period-3 oscillator lies in
+$\{0,\pm1/3\}$. In this language, the period-2 case asks for the effect of temporal spectral mass
+at the frequency $1/2$.
+
+Whether the optimal
+pseudo-measures come from genuine invariant measures at all is a realizability question of the
+kind studied for point processes~\cite{kuna2007}.
+Aperiodic behaviour matters for the method even though it cannot disprove the conjecture: an
+aperiodic bi-infinite orbit of density above $1/2$ would give $c^\ast>1/2$, and certificates
+could then never prove \cref{conj:main}. A finite search cannot exhibit such an orbit, because a
+dense finite piece of space-time need not extend to an infinite history. It would require a
+structural, for example hierarchical, construction. Conversely, a structure becomes a genuine
+oscillator when it is bounded in space, repeats in time up to a shift, and glues cleanly to a
+periodic background. This is the case for stationary and moving defects
+(\cref{prop:defect} and \cref{sec:search}) and for walls between two phases stacked at a fixed
+spacing. The last case is covered only by the strip tests of \cref{sec:search}, so far for
+small vertical periods.
+
+Elkies' question whether single phases can come arbitrarily close to density $1$ remains open.
+The rule-22 picture of \cref{sec:phases} suggests looking for long cycles of rule~22 that
+contain ever longer stretches of the pattern $100100\cdots$. Finally,
+\cref{thm:limit} reframes the problem in terms of invariant measures. Whether $c^\ast=1/2$, i.e.\
+whether \emph{every} bi-infinite Life orbit has upper density at most $1/2$, is a natural
+strengthening of \cref{conj:main}. It is the strongest statement that local certificates can
+establish.
+
+\section*{Code and data availability}
+The Lean development, the certificate data and all search code are in the project repository:
+\begin{itemize}
+\item \lean{GolDensity/}: the Lean sources, with generated certificates in
+  \lean{GolDensity/Certs/};
+\item \lean{search/}: Python and C code for the LPs, certificate export, GPU solver, torus
+  enumeration, strip transfer matrices and SAT encodings;
+\item \lean{background/}: the forum thread~\cite{forum2024};
+\item \lean{paper/figures/}: the scripts that generate the figures (Matplotlib, a TikZ generator,
+  and Blender~5.2 scripts for the renderings in \cref{fig:lift}\panel{b} and \cref{fig:stacks}).
+\end{itemize}
+Build with \lean{lake exe cache get \&\& LEAN\_NUM\_THREADS=3 lake build}, and check axioms with
+\lean{lake env lean scripts/print\_axioms.lean}. Toolchain: \lean{leanprover/lean4:v4.35.0} and
+Mathlib \lean{v4.35.0} (commit \lean{56a0058}). Search software: Python~3.10, NumPy~1.26,
+SciPy~1.15, HiGHS~1.15 (\lean{highspy}), python-flint~0.9, PySAT~1.9, PyTorch~2.4 (MPS backend).
+All computations ran on a single Apple M2 Max (12 cores, 64\,GB).
+
+\section*{Acknowledgments}
+The formal development, the search code and the computations were produced with the assistance
+of Claude (Anthropic), an AI system, working under the author's direction. All Lean theorems are
+machine-checked; all other numerical claims are reproducible from the code and logs in the
+repository. We thank the contributors to the ConwayLife forum thread~\cite{forum2024}, whose
+bounds and discussion are summarized in \cref{sec:background}.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\section{Per-index torus data}\label{app:torus}
+
+\begin{table}[h]
+\centering
+\caption{Exhaustive cycle enumeration on $\Z^2/L$, all lattices $L$ of index $N\le32$ up to
+dihedral symmetry. ``$=1/2$'': number of cycles of average density exactly $1/2$ (of which with
+period $>1$).}
+\label{tab:torus}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrl@{\qquad}rrrrl@{}}
+\toprule
+$N$ & classes & cycles & max dens. & $=1/2$ & $N$ & classes & cycles & max dens. & $=1/2$ \\
+\midrule
+1 & 1 & 1 & $0$ & 0 & 17 & 6 & 2\,029 & $8/17$ & 0 \\
+2 & 2 & 4 & $1/2$ & 2 (0) & 18 & 13 & 10\,110 & $1/2$ & 274 (0) \\
+3 & 2 & 2 & $0$ & 0 & 19 & 6 & 3\,504 & $9/19$ & 0 \\
+4 & 4 & 22 & $1/2$ & 14 (2) & 20 & 15 & 10\,037 & $1/2$ & 732 (58) \\
+5 & 3 & 18 & $2/5$ & 0 & 21 & 10 & 12\,155 & $10/21$ & 0 \\
+6 & 5 & 29 & $1/2$ & 12 (0) & 22 & 11 & 14\,950 & $1/2$ & 674 (0) \\
+7 & 3 & 40 & $3/7$ & 0 & 23 & 7 & 15\,680 & $11/23$ & 0 \\
+8 & 7 & 125 & $1/2$ & 56 (10) & 24 & 21 & 50\,189 & $1/2$ & 1844 (78) \\
+9 & 5 & 329 & $4/9$ & 0 & 25 & 10 & 44\,414 & $1/2$ & 150 (150) \\
+10 & 7 & 195 & $1/2$ & 38 (0) & 26 & 13 & 61\,235 & $1/2$ & 1732 (0) \\
+11 & 4 & 215 & $5/11$ & 0 & 27 & 12 & 208\,687 & $13/27$ & 0 \\
+12 & 11 & 579 & $1/2$ & 134 (18) & 28 & 18 & 131\,553 & $1/2$ & 3996 (66) \\
+13 & 5 & 529 & $6/13$ & 0 & 29 & 9 & 142\,108 & $14/29$ & 0 \\
+14 & 8 & 920 & $1/2$ & 108 (0) & 30 & 22 & 344\,731 & $1/2$ & 4562 (0) \\
+15 & 8 & 1\,546 & $7/15$ & 0 & 31 & 9 & 290\,329 & $15/31$ & 0 \\
+16 & 12 & 2\,674 & $1/2$ & 336 (46) & 32 & 21 & 562\,325 & $1/2$ & 10022 (148) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Selected Lean statements}
+\begin{Verbatim}
+theorem oscillator_density_le_51123 (p : ℕ) (hp : 0 < p) (x : Config)
+    (hx : life^[p] x = x) :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,
+      phaseAvgDensity x p v n ≤ 51123 / 100000 + ε
+
+theorem oscillator_density_le_88_171 (p : ℕ) (hp : 0 < p) (x : Config)
+    (hx : life^[p] x = x) :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,
+      phaseAvgDensity x p v n ≤ 88 / 171 + ε
+
+theorem oscillator_density_le_16_31 (p : ℕ) (hp : 0 < p) (x : Config)
+    (hx : life^[p] x = x) :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,
+      phaseAvgDensity x p v n ≤ 16 / 31 + ε
+
+theorem elkies_density (x : Config)
+    (hx : ∀ v, x v = true → liveNeighbors x v ≤ 3) :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,
+      (liveCount x (box v n) : ℝ) / (n : ℝ) ^ 2 ≤ 1 / 2 + ε
+
+theorem period2_phase_density_sup :
+    (∀ x : Config, life (life x) = x → ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N,
+      ∀ v : ℤ × ℤ, (liveCount x (box v n) : ℝ) / (n : ℝ) ^ 2 ≤ 8 / 15 + ε) ∧
+    ∀ c : ℝ, c < 8 / 15 → ¬ ∀ x : Config, life (life x) = x → ∀ ε : ℝ,
+      0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,
+        (liveCount x (box v n) : ℝ) / (n : ℝ) ^ 2 ≤ c + ε
+
+theorem oscillator_phase_density_not_le (c : ℝ) (hc : c < 22 / 29) :
+    ¬ ∀ p : ℕ, 0 < p → ∀ x : Config, life^[p] x = x → ∀ ε : ℝ, 0 < ε →
+      ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,
+        (liveCount x (box v n) : ℝ) / (n : ℝ) ^ 2 ≤ c + ε
+
+theorem abstract_sound {ι : Type*} (s : Finset ι) (d : ι → Pt) (G : ι → Pt → ℝ)
+    (M : ι → ℝ) (hM : ∀ k ∈ s, ∀ u, |G k u| ≤ M k) (p : ℕ)
+    (hper : ∀ k ∈ s, ∀ i j t, G k (i, j, t + p) = G k (i, j, t))
+    (f : Pt → ℝ) (c : ℝ) (hloc : ∀ u, f u + ∑ k ∈ s, (G k (u + d k) - G k u) ≤ c)
+    (v : ℤ × ℤ) (n : ℕ) :
+    ∑ t ∈ range p, ∑ i ∈ range n, ∑ j ∈ range n, f (v.1 + i, v.2 + j, t)
+      ≤ c * p * n ^ 2
+        + (∑ k ∈ s, 2 * M k * (|((d k).1 : ℝ)| + |((d k).2.1 : ℝ)|)) * n * p
+\end{Verbatim}
+
+\end{document}

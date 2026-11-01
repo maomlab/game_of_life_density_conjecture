@@ -1,0 +1,21 @@
+w=7 p=2: 268435456 states, 405488737 edges (5525s)
+  cycle-capable subgraph: 129724 states, 318045 edges
+RESULT w=7 p=2: no cycle with density > 1/2 (iterations 15, 5618s)
+     5619.05 real      4031.15 user      1338.15 sys
+         38231932928  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             5844102  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+             3196682  involuntary context switches
+      34687945979930  instructions retired
+      16498000248008  cycles elapsed
+         46743870632  peak memory footprint

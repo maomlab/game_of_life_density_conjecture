@@ -1,0 +1,584 @@
+# Roadmap: future directions
+
+Status as of 2026-10-31 (see the log and the re-evaluation below). Proved in Lean, standard
+axioms only: Elkies (still lifes), 8/13, 16/31, 88/171 and **51123/100000 = 0.51123 for all
+periods**; **the conjecture for period 3** (and density + activity/400 ≤ 1/2 for period 3);
+**exactly 8/15** for single phases of period 2 (Elkies' Q2) and a phase of density 22/29 > 3/4
+(Elkies' Q3); density ≤ 1/2 + activity/20 for all periods; the conjecture for every oscillator with
+a period vector of length ≤ 4 and for every oscillator that reappears translated after one or two
+generations (except pure period 2). LP evidence: the best certificate value on the 4×4×2 window is
+≤ 0.510392, and the excess over 1/2 shrinks by about ×0.93 per window cell. No counterexample has
+been found (tori up to 32 cells, strips, SAT, stationary and moving defects in 329 backgrounds).
+See `paper/gol_density.pdf`.
+
+The directions below are ordered by expected value per unit of effort. Each one has a concrete
+first step and a stopping rule, so that effort goes where it pays.
+
+## Re-evaluation (2026-10-31): where the method stands
+
+**Done.** M0–M3 and M5 of OBJECTIVES.md; M4 (the full conjecture) is open. Every direction on
+the list below with a feasible Lean target has been carried out except incremental extensions
+(longer period vectors, k = 3 space-time vectors, a slightly better all-period constant).
+
+**The kernel frontier.** The largest certificates checked so far have ≈ 10⁷ admissible patterns
+(period 3: 8.5·10⁶ patterns, 21 CPU-h; its activity version 25 CPU-h; ≈ 13 GB per process).
+Kernel evaluation costs about 7–9 ms per admissible pattern (0.51123: 6.8 ms; period 3: 8.9
+ms), so ≈ 10⁸ patterns (≈ 200 CPU-h) is the practical ceiling on this machine.
+
+**Period 2 is beyond that frontier.** For each fixed period p, the period-p LP values converge to
+the true maximal density of period-p oscillators (no aperiodic gap; paper, remark after
+`thm:limit`). So the period-2 case is provable by a certificate exactly when some finite window
+attains 1/2. On every window we can solve, it does not: 16/31 (3×3, 9 cells per layer), 88/171
+(4×3), 0.5104 (4×4), 0.5074 (5×4, 1.7·10⁸ patterns), excess ×0.93 per cell. Geometric decay
+never reaches 1/2 exactly, and even an excess below 10⁻³ would need about 48 cells per layer
+(7×7, far beyond any enumeration) at this rate; the tight
+structures of the optimal certificates grow with the window (walls 5 → 6 cells thick, largest
+tileable box 8×8 → 9×9). Odd periods 5, 7 imitate period 2 on 3×3 blocks (0.5068, 0.5128), and a
+period-5 certificate on 4×3 blocks would have ≈ 10¹² patterns. Fourier (Delsarte) constraints add
+nothing at feasible sizes, and the degeneracy of the density-1/2 still lifes makes them slack at
+the optimum in any case.
+
+**Consequence.** A proof of the conjecture, or even of the period-2 case, needs either a
+non-local argument (a new idea, for example a Hales-style split of the stator from the rotor in
+which the rotor is handled globally) or a checker whose cost does not grow with the number of
+patterns (structured tables verified by variable elimination, E4; cost exponential in the
+treewidth, ≈ 4m bits for m-row windows, so also limited to m ≤ 4 in the kernel). Neither is in
+reach of incremental work.
+
+**Remaining options, by cost.**
+| Option | Gain | Cost |
+|---|---|---|
+| Period-3 activity constant 1/400 → ≈ 1/25 | stronger constant for a niche theorem | new exact solve + ≈ 25 CPU-h kernel |
+| Period-2-only bound 0.5104 (4×4 pair window) | period 2 only, −0.0008 | ≈ 1.7·10⁷ patterns, ≈ 30 CPU-h |
+| All-period bound ≈ 0.5108 (lower 5×4, upper 3×3, 29 cells) | headline −0.0004 | ≈ 8·10⁶ patterns, LP + ≈ 20 CPU-h |
+| Period vectors of length ≤ 5 ((4,1), (3,3), (4,2), (5,0), (4,3)) | family | windows of 26–36 cells, up to ≈ 100 CPU-h each |
+| k = 3 space-time vectors | family | 27-cell windows, ≈ 21 CPU-h each, 9 classes up to symmetry |
+| Period 5 on 4×3 blocks (LP only) | tests whether odd periods escape period 2 at the next scale | new 4096-state log-space solver, many GPU-hours; no Lean proof possible |
+| Clean-checkout build test | acceptance criterion | ≈ 19 h wall (`LEAN_NUM_THREADS=3 lake build`) |
+
+## Status and priorities (re-evaluated 2026-10-30, evening)
+
+| Direction | State |
+|---|---|
+| A (Elkies Q2, Q3) | **done**: 8/15 exact; 22/29 > 3/4 |
+| B (disproof) | stopping rule met: stationary and moving defects in 329 backgrounds, strips p ≤ 2, w ≤ 7, all empty |
+| C (verified bound) | 0.51123 (25 cells); next windows have 10⁷–10⁸ patterns: diminishing returns |
+| D (proof) | open |
+| E1 (stability) | **done**: density ≤ 1/2 + activity/20 |
+| E2 (period vectors) | **done and verified**: every period vector s ≠ 0 of length ≤ 4 (`oscillator_density_le_half_of_short_period`, \|s\|² ≤ 16, standard axioms); next: (4, ±1), (1, ±4) (one LP plus symmetries), (3, ±3) |
+| E7 (space-time vectors) | **done and verified**: `oscillator_density_le_half_of_translate` (k ≤ 2, \|a\|, \|b\| ≤ k, every vector except the pure period-2 (0, 0, 2); 33 certificates, 8 re-keyed; standard axioms); sharp unless (a, b) = (±1, ±1) |
+| E3 (period-2 dominance) | lower half proved: no number of layers beats the period-2 value (observation below) |
+| E8 (fixed periods) | **period 3 done and verified**: `oscillator_density_period3` (`GolDensity/Period3.lean`, 4096 prefix lemmas, 21 CPU-h, standard axioms); period-3 activity version (density + activity/400 ≤ 1/2) building; periods 5, 7 not certifiable on 3×3 (0.5068, 0.5128) |
+| E5 (Fourier / packing) | PD alone and PD + sign condition (true Delsarte analogue) add nothing on 3×3 (see log); density-1/2 still lifes look highly degenerate (entropy ≈ 0.07 per cell on cylinders w ≤ 10) |
+| E4, E6 | not started |
+
+**Observation (layers do not help beyond period 2).** A period-2 pseudo-orbit on a two-layer
+window B × {0, 1} (the LP with the time transfer wrapping modulo (0, 0, 2)) extends to any number
+of layers by copying layer 0 into layer 2, and the copy is a feasible point of the general LP
+on B × {0, …, T}. So the general LP on B × {0, …, T} is at least the period-2 LP on B × {0, 1}
+for every T, and adding time layers can never push a window below its period-2 value. Together
+with E7 (every primitive space-time vector (s, k), k ≤ 2, s ≠ 0, gives ≤ 1/2 on tiny windows,
+while (0, 0, 2) gives 16/31) this points to **period-2 structure as the obstruction** for local
+certificates.
+
+**Priorities, in order.**
+
+1. *Finish the families in flight* (cheap, new theorems): build and integrate the twisted,
+   cylinder (4, 0)/(0, 4) and space-time certificates; `ShortPeriod.lean`
+   (|s|² ≤ 13) and `oscillator_density_le_half_of_st_period`.
+2. *E8. Periods without period-2 sub-orbits.* **Period 3: the LP on 3×3×3 is exactly 1/2**, and
+   an exact certificate is exported (checked in Python on all 8.5·10⁶ patterns); the Lean
+   build is queued. If it builds, the conjecture holds **for all period-3 oscillators**. Next:
+   period 5 needs 45-cell windows, so it needs the incremental enumeration and trust-region
+   machinery at a larger scale; periods 4 and 6 contain period 2 and cannot be certified on
+   3×3 blocks.
+3. *E3/E4 on pair windows.* If period 2 is the obstruction, the certificate question becomes two
+   dimensional: pairs (x, F(x)) with F²(x) = x. Push the period-2 LP to large spatial windows
+   with row generation and a dynamic-programming oracle over strips, and decide whether its
+   value reaches 1/2 at a finite size.
+4. *B3 for period 2.* Test whether the support of the optimal period-2 pseudo-measures can be
+   realized by genuine period-2 orbits (LP-guided SAT on tori); a positive answer would be a
+   counterexample, a negative one shows where the LP is loose.
+
+Deprioritized: more general-window certificates (C), more defect searches (B), E5.
+
+## A. Elkies' single-phase questions (cheap; a definitive answer is possible)
+
+Elkies (1998, §5) asks two questions besides the main conjecture:
+
+* **Q2.** Does each phase of a period-2 oscillator have density ≤ 1/2? Our verified bound is
+  2679/5000 ≈ 0.5358, and the 4×3 pair-window LP gives 8/15.
+* **Q3.** How dense can a single phase of any oscillator be? Can it exceed 3/4 (his period-6
+  "Venetian blinds" analogue reaches 3/4)?
+
+A phase that beats either bound on a torus would be a finite, checkable witness. It could be
+stated and proved in Lean with `decide`, like `life_stripes`.
+
+1. Extend `search/torus/cycles.c` to record single-phase maxima (overall, for period 2, and per
+   period) on every torus with N ≤ 32 cells.
+2. SAT on larger tori: period 2 with one phase above 1/2; any period with one phase above 3/4.
+3. If witnesses are found, formalize them. If not, push the per-phase LP (4×4 pair window, GPU)
+   to tighten the upper bound for Q2.
+
+## B. Disproof side of the main conjecture (moderate cost)
+
+By Proposition 5.4 a positive-excess defect in **any** density-1/2 spatially periodic
+background is a counterexample. So far we tried only two backgrounds.
+
+1. Collect every density-1/2 cycle from the torus enumeration, up to symmetry, as backgrounds.
+2. Run SAT defect searches (8×8 regions, periods dividing small multiples of the background
+   period) in each one.
+3. LP-guided search: restrict torus SAT instances to the patterns in the support of the optimal
+   LP pseudo-measures, to test whether the LP excess comes from real orbits.
+4. **Moving defects.** A disturbance that travels through a density-1/2 agar with velocity w
+   (shift w every q generations) and leaves the background unchanged behind it. Copies placed on
+   a sparse sublattice that contains w move in parallel and never meet, so a positive-excess
+   moving defect is a counterexample, just as a stationary one is (Prop. 5.4). The stationary
+   search does not cover this. First step: rewrite `defect_sat.py` in a frame that moves with
+   the defect (the region R shifts by w every q steps; the background is enforced outside it),
+   for small velocities (|w| ≤ 2 per q ≤ 4 steps), M = 8, in the 329 backgrounds.
+5. **Line defects (walls).** A boundary between two density-1/2 phases with positive excess per
+   unit length. Walls stacked at a fixed spacing give a counterexample. The strip transfer
+   matrices already exclude walls of vertical period w ≤ 6 with p ≤ 2 (and smaller ranges for
+   p = 3, 4); extend them to w = 7, 8 and p = 3, 4 with a sparser state encoding.
+6. Stopping rule for B: if moving and line defects are excluded at these sizes, the evidence
+   that no local positive-excess structure exists becomes strong. The remaining effort should
+   then go to C and D.
+
+### How aperiodic behaviour fits in
+
+Certificates bound c*, the largest density over *all* bi-infinite orbits, periodic or not
+(Theorem 5.5). An aperiodic orbit of density above 1/2 would therefore not disprove the
+conjecture, but it would prove that local certificates cannot reach 1/2. Finite searches
+cannot show this, because a dense finite space-time box need not extend to an infinite history
+(extendability is undecidable for general 2D tilings of this kind). It would need a structural
+construction, for example a hierarchical or substitution pattern. Aperiodic structures become
+genuine oscillators when they are bounded in space (stationary or moving), repeat in time up to
+a shift, and glue cleanly to a periodic background: the cases B1, B4 and B5. A dense region
+that is chaotic gives no such guarantee, since closing it on a torus can send it into a sparse
+cycle.
+
+## C. A better verified bound (engineering)
+
+1. Survey window shapes (3×3×3, 5×3×2, crosses, windows with corners removed) for the best LP
+   value per admissible pattern. The aim is a window well below 16/31 that the Lean kernel can
+   still check.
+2. Compact certificate encoding (packed arrays instead of decision trees), and a checker with
+   constraint propagation, so that the DFS leaf count tracks the number of admissible patterns
+   rather than 2^|W|.
+3. Certify the best feasible window in Lean (target: 4×3×2 ≈ 0.5147, or better).
+
+## D. Toward a proof (long term)
+
+* For period 2, the average density is ≤ 1/2 exactly when the always-live cells are no denser
+  than the always-dead cells. Look for a discharging argument for this reformulation, guided by
+  the dual LP solutions.
+* Analyse the optimal pseudo-measures: which local patterns carry the excess, and why do they
+  fail to assemble into orbits?
+* Decide whether c* = 1/2. Theorem 5.5 shows that certificates can succeed only in that case.
+  A lower bound c* > 1/2 needs an explicit infinite orbit, either periodic (B) or an aperiodic
+  construction; a finite search cannot provide one (see "How aperiodic behaviour fits in").
+
+## E. New directions (2026-10-30, after the user asked for innovative rather than incremental ideas)
+
+Quick probes for E1 and E2 came back positive. Each direction lists what is new, the first step, and
+what success would give.
+
+* **E1. Stability theorems: excess density costs activity.** Penalise state changes: maximise
+  density − κ·activity, where activity is the fraction of cell-steps that flip. Probe
+  (`search/stability_lp.py`): on the 3×3×2 window the value is 16/31 − (10/31)κ, and it is exactly
+  1/2 from κ = 1/20 on. The 21-cell window also reaches 1/2 at κ = 1/20. Hence every oscillator
+  should satisfy **density ≤ min(16/31, 1/2 + activity/20)**: a quantitative, stability form of
+  the conjecture that contains the still-life case (activity 0). Next: an exact certificate, a
+  Lean soundness theorem with a general objective table (the current `Cert` hard-codes den·P(0)),
+  and a figure of all torus cycles in the density–activity plane against this line. Variants use
+  other resources: rotor fraction, births per cell, distance from the nearest density-1/2
+  background.
+* **E2. Dimension reduction: proving the conjecture for infinite families.** Oscillators with a
+  period vector (a, 0) live on a cylinder of circumference a. For a = 1 (rows constant) Life is
+  elementary rule 22. Probe (`search/cyl_lp.py`, `search/eca_lp.py`): the certificate LP on a window
+  of 3 rows × 2 generations around the whole cylinder gives **exactly 1/2 for a = 1, 2, 3** (a = 4
+  is running; 2-row windows fail for a ≥ 3). If certified, the conjecture holds for every
+  oscillator with a horizontal or vertical period at most 3, for every time period, and even for
+  bi-infinite non-periodic histories in those families. The strip tests only reached time period
+  4. Next: a cylinder soundness theorem in Lean (configurations invariant under one translation),
+  exact certificates for a = 1..3, then push a (smarter enumeration) and twisted period vectors
+  (a, b).
+* **E3. The period-2 dominance conjecture.** On every window where both were computed, the
+  general space-time LP equals the period-2 LP: 3×3×2 (16/31); 4×3×2 and the 21-cell window
+  (both 88/171); 4×4×2 (to 10⁻⁶). If this holds for all windows, the reach of certificates is
+  decided by bi-infinite period-2 orbits: a two-dimensional problem (pairs of configurations) that
+  admits much larger windows and 2D methods (transfer matrices, tropical tensor networks). Next:
+  test 3-layer windows; look for a symmetrisation proof (general pseudo-measure → period-2 one).
+* **E4. Structured certificates beyond enumeration.** Write transfer tables as sums of small
+  local tables placed at many offsets in a large window (e.g. 6×6×2). Solve the LP by cutting
+  planes, with an ILP/MaxSAT oracle finding the most violated pattern. Check the certificate by
+  variable elimination along a low-treewidth order instead of enumerating 2^|W| patterns
+  (`ECert` already exists).
+* **E5. Long-range (Delsarte / Cohn–Elkies-type) constraints.** Add positive-definiteness of the
+  stationary two-point correlation function (a Fourier condition) to the local LP. It brings in
+  long-range information at polynomial cost, as LP bounds do for sphere packing. Since Life's rule
+  involves 10 cells, the right objects are correlations between local *patterns*, not single
+  cells. **First test (cheap):** take the optimal pseudo-measure of the period-2 LP (3×3, 4×3, or
+  the GPU softmax for 4×4/5×4), compute the pattern correlations it fixes on the window's
+  difference set, and solve the SDP "do they extend to a positive-definite function on a large
+  box (block-Toeplitz PSD with free entries outside the difference set)?". Infeasible ⇒ a combined
+  local + Fourier relaxation is strictly stronger (as Lovász theta / three-point bounds
+  strengthen Delsarte). Formal verification would need Fourier analysis on boxes in Lean.
+* **E9. Hales-style separation of tight configurations (stator / rotor).** In Hales' proof of the
+  Kepler conjecture the local configurations of the densest packings are treated separately.
+  Here the tight patterns of the period-3 certificate are exactly still-life pieces, the extremal
+  pseudo-measures of the general LP sit on still-life and period-2 fragments, and E1 says excess
+  density needs activity. Program: bound the stator (cells constant over the period) by an
+  Elkies-type argument and the rotor by a slack argument, with a certificate whose objective
+  splits into the two parts. For period 2 this is the reformulation |always live| ≤ |always dead|
+  of D.
+* **E6. Constructive side.** SAT large-neighbourhood search on large tori, starting from the
+  densest cycles of period ≥ 3 (41/84 on tori ≤ 28 cells) and from density-1/2 backgrounds. On
+  the theory side, try hierarchical (substitution) constructions of dense aperiodic orbits to
+  test c* > 1/2.
+
+* **E7. Space-time period vectors.** An oscillator may reappear *translated* before it
+  reappears: life^[k] x is x moved by s. Its space-time lift is invariant under S = (s, k), and a
+  window of k layers whose references wrap modulo S carries the whole constraint system (a
+  constraint in layer k − 1 has its target in layer 0). k = 1, s = 0 are the still lifes; s = 0,
+  k = 2 is all of period 2 (LP 16/31, excluded by primitivity). Probe (`search/st_twist.py`):
+  every primitive (a, b, k) with k ≤ 2 and |a|, |b| ≤ k has LP value ≤ 1/2 on k layers of 3×3
+  (diagonal light speed: 12/31 on 3×3, 1/3 on 4×4). The non-primitive (2, 0, 2), (2, 2, 2), …
+  also give 1/2, but only with a wrapping time transfer that no window order preserves (the
+  branch-and-bound checker needs sorted table scopes). k = 3 needs 27-cell windows (18 cells give
+  5/8–2/3).
+
+Suggested order: E2 and E1 (new theorem types; the probes are positive; the certificates are
+small), then E3 (a structural reduction), then E4.
+
+## Log
+
+* 2026-10-30: roadmap written; started A1.
+* 2026-10-30, **A1 done; Q2 and Q3 answered** (`GolDensity/PhaseCounterexample.lean`, standard
+  axioms only):
+  * Q2 is false: `period2_phase_density_not_le` proves that no bound below 8/15 holds for single
+    phases of period-2 oscillators. Witness: a period-2 oscillator on the twisted torus
+    ⟨(5,0),(1,3)⟩, with phases of density 8/15 and 6/15 (it also has periods (5,0) and
+    (0,15)). With `period2_phase_density_le`, the true supremum lies in
+    [8/15, 2679/5000] = [0.5333, 0.5358]. 8/15 is the largest single phase of any period-2
+    cycle on tori with at most 30 cells, and it equals the 4×3 pair-window LP value.
+  * Q3, exceeding 3/4: yes. `oscillator_phase_density_not_le` proves that no bound below 22/29
+    ≈ 0.7586 holds for single phases of oscillators. Witness: a configuration with uniform rows
+    (Life acts on its rows as rule 22) with period 72 and 29 rows. Random sampling of rule 22 on
+    48 rows finds 37/48 ≈ 0.771 (period 8,496). Whether single phases can approach 1 is open.
+* A2 next: exact 8/15. Removing corners from the 4×3 window, or shrinking the transfer supports
+  to 12 cells, falls back to 0.5358, so the certificate needs the full 4×3 window. Plan: a
+  branch-and-bound DFS checker (prune when Σ max ≤ c, soundness via eval ≤ max) plus a compact
+  table encoding.
+* A2: the 21-cell window with x on 4×3 and life x on the central 3×3 has LP value exactly 8/15.
+  Its IPM solution has only 64 tight rows, so the exact reconstruction (`exact_lp.py`) gives a
+  certificate with c = 8/15 and denominator 1.5·10⁷. New checker `GolDensity/BnB.lean`
+  (branch and bound over annotated trees; 2–5× faster than the DFS on M5). Certificate:
+  `CertP2*`; theorem `period2_phase_density_sup` in `BoundP2Exact.lean` (256 prefix lemmas,
+  ~12 s each).
+* **A2 done (verified):** `period2_phase_density_sup` builds (256 prefix lemmas, 41 CPU-min of
+  kernel time; standard axioms). The largest density of a single phase of a period-2 oscillator
+  is exactly 8/15.
+* C1: for all periods, the 21-cell window with lower layer 4×3 and upper layer 3×3 has LP value
+  88/171 ≈ 0.514620 (below 16/31). Exact certificate: 256 tight rows, denominator 1.71·10⁷,
+  verified exactly over 354,468 patterns (`st_exact.py`). Lean: `CertG*`, theorem
+  `oscillator_density_le_88_171` in `BoundG.lean` (256 branch-and-bound prefix lemmas). It also
+  follows that the LP value of the 4×3×2 box is exactly 88/171 (sub-window bound plus the
+  period-2 lower bound).
+* **C1 done (verified):** `oscillator_density_le_88_171` builds (256 prefix lemmas, 36 CPU-min of
+  kernel time; standard axioms). The verified bound for all periods is now 88/171 ≈ 0.514620.
+* Next for C: try lower 5×3 / upper 3×3 and lower 4×4 / upper 3×3 (`st_shapes.py`). The 4×4×2
+  value is ≈ 0.5104; if a 25-cell window gets close, certify a rounded-up constant from a GPU
+  solution with the same pipeline.
+* B1 done: density-1/2 backgrounds from tori with N ≤ 30 (first reported as 306; the corrected
+  dedup gives 251: 240 still lifes, 11 of period 2); SAT defect search with M = 8 and p ∈ {pA, 2pA}: all 612 instances UNSAT (~20 min).
+* Single-phase enumeration completed for N ≤ 32: the densest period-2 phase is 8/15 and the
+  densest phase of any period is 22/29; no cycle has average density above 1/2.
+* C2: GPU estimate for the 25-cell window (lower 4×4, upper 3×3): ≤ 0.51156 (1.49M patterns,
+  101k table entries). Exact pipeline running (`SHAPE="lower 4x4 / upper 3x3" st_exact.py`, with
+  the LP value recognised as a small rational); exporter `CERT_KIND=st44` (512 prefix lemmas).
+* B1 extended to N ≤ 32: 800 instances, all UNSAT (`bg_defects_M8_N32.log`). **Dedup fix:** the
+  first invariant compared raw window counts, which scale with the torus size, so one infinite
+  pattern on several tori counted several times ("400"). With frequencies there are **329**
+  distinct backgrounds (315 still lifes, 14 of period 2). The old invariant was finer, so every
+  distinct background was still searched; the conclusions stand.
+* B4 and B5 added after discussion with the user (aperiodic and dense structures, and when they
+  can be made periodic).
+* C2: exact LP values (HiGHS IPM), all periods: lower 5×3 / upper 3×3 (24 cells) 0.512261;
+  **lower 4×4 / upper 3×3 (25 cells) 0.5112272**; cross-shaped lower layer 16/31 (no gain). The
+  25-cell value is not a recognisable small rational and has 12,651 tight rows, so exact
+  reconstruction is impractical. Instead (`st_round.py`): round the IPM tables to 1/10⁷, compute
+  the maximum exactly, and certify c = 51123/100000 or the next grid value. Then export with
+  `CERT_KIND=st44` (512 prefix lemmas); expect ~3–6 CPU-h and ~15+ GB per Lean process (run 3
+  at a time).
+* B4 first pass done: 1,896 moving-defect instances (M = 8, |w|∞ ≤ 2, q ≤ 4) in the 329
+  backgrounds (with repetitions), all UNSAT. Wider pass running (q ≤ 8, |w|∞ ≤ 3; 7,780 instances).
+* B5: strip test w = 7, p = 2 running (`strip/strip_7_2.log`).
+* B4 wider pass done: 7,780 moving-defect instances (M = 8, q ≤ 8 a multiple of the background
+  period, |w|∞ ≤ min(3, q)), all UNSAT (~20 CPU-h, mostly q = 8). B5: strip w = 7, p = 2: no
+  orbit above 1/2 (268M column pairs, 405M edges, 94 min, 38 GB). Strip coverage is now p ≤ 2
+  with w ≤ 7, p = 3 with w ≤ 4, and p = 4 with w ≤ 3.
+* C2: rounded certificate for the 25-cell window: largest left-hand side 0.5112274, certified
+  c = 51123/100000 (`st_round.py`; 3.2 MB of Lean data; 512 prefix lemmas at ~19 s and ~10 GB
+  each). Theorem `oscillator_density_le_51123` in `BoundG2.lean`; build running.
+* **C2 done (verified):** `oscillator_density_le_51123` builds (512 prefix lemmas, 2.8 CPU-h of
+  kernel time at 5 in parallel; standard axioms). The verified bound for all periods is now
+  0.51123 (excess 0.0112, against 0.0635 for 1176/2087). Next windows (5×4 or 4×4 upper parts)
+  have 10⁷–10⁸ patterns and need a more compact encoding than decision trees.
+* **E1 done (verified):** `oscillator_density_le_half_add_activity`: density ≤ 1/2 + activity/20
+  for every oscillator (3×3×2 window plus the extra factor −K[P(0) ≠ P(0−e₃)]; den 6·10⁷,
+  K/den = 1/20). Framework: `GolDensity/General.lean` (`GCert`: period vector and extra objective
+  factors; `GCert.sound`, `oscillator_density_le_periodic`, `oscillator_density_le_activity`).
+* **E2 done for a ≤ 3 (verified):** `oscillator_density_le_half_of_period_{h,v}{1,2,3}` (windows of
+  3 rows × 2 generations wrapping around the cylinder; certificates of 6, 12 and 18 cells, exact
+  c = 1/2). a = 4 (24 cells): the LP is 1/2; exact export and build running. Next: twisted
+  period vectors (a, b); larger a needs incremental enumeration (2^{6a} patterns).
+* **E2, twisted vectors (verified):** `GolDensity/Twisted.lean`. Classes of ℤ²/⟨s⟩ represented
+  by d·e + m·s′ (`search/twist.py`); wrap-around generalized to multiples k·s with |k| ≤ 8
+  (`perEq`). (1, ±2) and (2, ±1): density ≤ 1/2. **Diagonal (1, 1): maximal density exactly 3/8**
+  (`diagonal_oscillator_density_sup`; certificate value 3/8, period-4 diagonal-stripe witness;
+  tori containing (1, 1) also max out at 3/8). (1, −1): ≤ 3/8. Queued: (1, ±3), (3, ±1),
+  (2, ±2), (2, ±3), (3, ±2) (`logs/twist_batch.sh`).
+* **E2 continued:** (1, ±3), (3, ±1), (2, ±2), (2, ±3), (3, ±2) exported with exact value 1/2
+  (windows of 20–22 cells); (3, ±3) needs more than 18 cells (D = 1 gives 2/3; probes running).
+  Cylinder (4, 0) exported (24 cells, 625k patterns, exact 1/2 after a 48 min IPM).
+* **E7 (space-time period vectors):** `GolDensity/SpaceTime.lean` (`SCert`, references modulo a
+  space-time vector, `lift_stPeriod`, `SCert.oscillator_density_le`) and `search/st_export.py`;
+  the k = 1 certificates (9 cells) build in seconds. Target theorem
+  `oscillator_density_le_half_of_st_period` over all 25 primitive (a, b, k), k ≤ 2, |a|, |b| ≤ k.
+
+* **E8 (periods without period-2 sub-orbits): period 3 looks certifiable.** Period-k LP on k
+  layers of 3×3 with the last layer's constraints wrapping to layer 0 (`search/ext/pk_gpu.py`,
+  objective averaged over the origin column, transfers e1, e2): k = 2 gives 16/31 (same as the
+  full time transfer), **k = 3 gives ≤ 0.500107 (GPU) with dual estimate 0.49997**, and ≥ 1/2
+  since density-1/2 still lifes are feasible. 3×2 blocks give 2/3 for every k. Period 4 cannot
+  be certified on 3×3 (period-2 pseudo-orbits repeat to period 4, so its value is ≥ 16/31);
+  period 5 would need 45-cell windows. The averaged objective is den·P(0) plus a 2-cell time
+  transfer h(a, b) = (2a + b)/3 that never wraps, so it fits `SCert` with S = (0, 0, 3).
+  Exact export by row generation running (`search/pk_export.py`, 8.5·10⁶ patterns; Lean file
+  from `search/make_pk_lean.py`). For the non-primitive k = 2 vectors the averaged objective is
+  much weaker (0.6, 0.6875): there the wrapping time transfer is essential.
+* **E8: exact period-3 certificate.** `search/pk_export.py 3`: the saved GPU solution, mapped to
+  the export layout, plus a trust region (δ = 0.005: only the 10,362 rows within 6δ of 1/2 enter
+  the IPM, the rest cannot become violated) gives LP value exactly 1/2 at once; 144 tight rows,
+  rank 83, exact reconstruction with den = 10⁶, **exact check on all 8,488,123 admissible
+  patterns: max = c = 1/2**. Lean data 8.4 MB, 512 prefix lemmas in 16 files; build queued after
+  the twisted/cylinder batch (`scratch/build3.sh`), then `python3 search/make_pk_lean.py 3` and
+  `GolDensity/Period3.lean` (`oscillator_density_period3`). Not yet claimed: the kernel check is
+  the proof.
+* **E8, structure of the period-3 certificate.** All 144 tight patterns are constant in time
+  (still-life patterns); every non-static pattern has slack ≥ 0.0051, and every pattern in which
+  the origin flips between t = 0 and t = 1 has slack ≥ 0.0105. So the same tables certify
+  P(0) + [P(0) ≠ P(0 + e₃)]/100 ≤ 1/2, i.e. **density ≤ 1/2 − activity/100 for period 3**:
+  for period 3, unlike in general (E1), activity *lowers* the density bound. Follow-up: an extra
+  objective factor in `SCert` (as in `GCert`) and a second 512-lemma build.
+* **E8: enumeration-free period-k LP; period 3 is special.** Admissible patterns of k layers of
+  3×3 (last wrapping to first) are exactly the closed walks of length k in the *layer graph* (512
+  nodes, 94,592 edges). With time-structured tables (the e1/e2 table is a sum over t of one
+  4096-entry table on two consecutive layers minus a column/row) a walk's value is a sum of edge
+  weights, so the smoothed dual is (1/β) log trace(E^k) (log-space products on the GPU,
+  `search/pk_smooth.py`) and the exact maximum over walks is a max-plus power
+  (`search/pk_maxplus.py`). The structured tables lose nothing for k = 3 (0.500112 vs 0.500107
+  with full 2^18-entry tables). Upper bounds on 3×3: k = 2: 0.516211 (≈ 16/31), **k = 3:
+  0.500112 (exact value 1/2)**, k = 5: 0.506773, k = 7: 0.512767; k = 4, 6 are ≥ 16/31. So
+  period 3 is not the first of a family: longer odd periods are not certifiable on 3×3 blocks,
+  presumably because a closed walk can imitate period 2 for several steps (P, Q, P, Q, P, P)
+  while the window cannot see far enough. 4×3 blocks have a 4096-node layer graph; the products
+  cost 64× more (feasible offline, not interactively).
+* **E8: making the period-3 kernel check feasible.** The first certificate (two 2^18-entry
+  tables, window ordered (i, j, t), 512 prefix lemmas) needs 200 s and **47 GB per lemma**: four
+  in parallel thrashed the machine (40 GB swap). Fixes: (1) time-split tables, six 12-cell slice
+  terms instead of two 18-cell tables (`search/pk_export_struct.py`; same LP value 1/2, exact
+  check on all patterns, den 3·10⁶, data 8.4 MB → 0.6 MB); (2) window ordered generation by
+  generation, so every Life constraint is complete once the next generation is assigned;
+  (3) R = 12 (4096 prefix lemmas in 64 files): ~17 s and ≤ 13 GB per lemma, ~19 CPU-hours in all.
+  Pipeline `scratch/build_all.sh`: space-time certificates, (0, 4), period 3, period-3 activity.
+  With the time-split tables the flip patterns have slack ≥ 0.00277 (not 0.0105 as with the big
+  tables), so the formal activity bound is density + activity/400 ≤ 1/2.
+* **E4, first instance (time direction).** `pk_smooth.py` / `pk_maxplus.py` are structured
+  certificates without enumeration: tables that are sums of one local table over time turn the
+  LP into a statement about closed walks in a transfer graph, solved by log-space matrix powers
+  (smoothed dual) and max-plus powers (exact maximum). Natural extension, the real E4 target:
+  structure the *spatial* transfers the same way (an e1 table that is a sum over column positions
+  of one table on two adjacent columns), so that the period-2 LP on wide pair windows
+  (k rows × l columns, l large) becomes a walk problem in a column graph with 2^{2k} nodes. By
+  the layer observation, the period-2 value on spatial windows is what decides whether local
+  certificates can ever reach 1/2 for all periods; today it is known only up to 5×4 (≤ 0.507397).
+* **E7 verified (2026-10-30, 23:45).** All 25 space-time certificates build; the umbrella theorem
+  `oscillator_density_le_half_of_st_period` uses only the standard axioms (lesson: inside `first`,
+  term-level `by` blocks log errors instead of failing, and `norm_num` can leave `False` as a
+  goal; use tactic blocks ending in `done`).
+* **E5 first test: negative so far.** `search/pd_test.py` (joint SDP) and `search/pd_cuts.py`
+  (cutting planes: HiGHS LP over pseudo-measures + small SCS completion SDP, cut from the PSD dual).
+  The LP-optimal period-2 pseudo-measure on the 3×3 pair window has correlations with a positive
+  semidefinite block-Toeplitz completion on 4×4, 6×6 and 8×8 boxes (site features 1, x0, x1, x0x1)
+  and on a 5×5 box with domino features (16 monomials): no cut, value stays 16/31. Since that μ is
+  feasible for the joint SDP, positive-definiteness at this order adds nothing on 3×3. Running:
+  4×3 window (88/171), site features, 6×6 box.
+
+* **B3/D: tight patterns do not tile (new diagnostic).** `search/tight_tiling.py`: exact period-2
+  certificate on 3×3 (value 16/31, 162 tight patterns); SAT on regions where every 3×3 window is
+  tight. Tileable: horizontal strips of height ≤ 5 of any length (periodically, period 6 for
+  heights 4, 5); height 6: ≤ 13 long; heights 7, 8: ≤ 9 long; **no 9×9 box, no torus**. So the
+  optimal pseudo-measure is a locally consistent mixture of *wall* pieces at most 5 cells high
+  that cannot be stacked (the walls themselves are not dense: the centre rows of a height-5 wall
+  have density 4/9, the rest is carried by transfer terms at the strip edges; phase 1 is phase 0
+  reflected, the middle row is a stator); every 9×9 box of a genuine period-2 oscillator contains a
+  window with positive slack. With the smallest
+  positive slack δ = 193/775000 a finite non-tiling proof gives period-2 density ≤ 16/31 − δ/49
+  (negligible gain, general mechanism). Connects to B5 (walls): the right object for the period-2
+  problem is the interaction between parallel walls. Running: the same for the 4×3 certificate
+  (88/171). Next: interaction LP for walls (strip transfer matrices with height ≥ 6).
+* **E5, 4×3 window: also negative.** The LP-optimal period-2 pseudo-measure on the 4×3 pair
+  window (88/171) has correlations (site features) with a PSD block-Toeplitz completion on a 6×6
+  box: no cut (LP over 679,842 patterns by HiGHS IPM, 15 min). Positive-definiteness of low-order
+  correlations appears to follow from local consistency at these sizes; the obstruction found by
+  the tiling test (walls that cannot be stacked) is of higher order. Running: domino features on
+  4×3, 5×5 box.
+* **E5 conclusion at feasible sizes: negative.** Domino features on the 4×3 window (5×5 box) also
+  complete (no cut, value 88/171). Positive-definiteness of site/domino correlations is implied by
+  local consistency on 3×3 and 4×3; the wall obstruction is higher order. Recorded in the paper's
+  Directions. A stronger version would use features as large as the walls (≥ 6 cells across), i.e.
+  windows of ~9×9, out of reach for explicit pseudo-measures.
+* **E2: length ≤ 4 verified.** (0, 4) by transposition of (4, 0), rebuilt with R = 10 (the R = 6
+  prefix lemmas needed ~20 GB each and thrashed at four in parallel; R = 10: 7 GB, 8 s each).
+  `oscillator_density_le_half_of_short_period` now covers every s ≠ 0 with |s|² ≤ 16.
+
+* **E2 sharp (verified).** `short_period_density_sup` (`GolDensity/ShortPeriodSharp.lean`): for
+  every s ≠ 0 with |s|² ≤ 16 other than (±1, ±1) the maximal density of oscillators invariant
+  under s is exactly 1/2 (vertical stripes if s.1 even, horizontal stripes if s.2 even, and for
+  (±1, ±3), (±3, ±1) the stripes of ℤ²/⟨(2, 0), (1, 3)⟩ shifted by one column every three rows,
+  reflected and transposed). With `diagonal_period_density_sup` (3/8 for (±1, ±1); reflected
+  witness for (1, −1)) this classifies the maximal density for **all** period vectors of length
+  ≤ 4: 3/8 for (±1, ±1), 1/2 otherwise.
+* **B3/D, 4×3 certificate (88/171).** 258 tight patterns; they tile strips of thickness ≤ 6 of
+  any length in both orientations (thickness 7: ≤ 13 long; 9–11: ≤ 8–11), boxes up to 9×9, **no
+  10×10 box, no torus**; smallest positive slack 9.8·10⁻⁵ (per phase). Compared with 3×3 (walls
+  ≤ 5 thick, boxes ≤ 8×8) the extremal structures grow by one cell with the window: the excess of
+  each relaxation is carried by structures of the window's own size, consistent with the slow
+  decrease of the LP values, and no fixed dense structure appears behind them. A cheap
+  quantitative probe of the period-2 problem: track the largest tileable box and the wall
+  thickness as the window grows (5×4 needs the GPU solution plus a trust region for exactness).
+
+* **E7 sharp (verified).** `st_period_density_sup` (`GolDensity/SpaceTimeSharp.lean`): for every
+  vector of `oscillator_density_le_half_of_st_period` with (a, b) ≠ (±1, ±1) the bound 1/2 is
+  attained (a still life invariant under (a, b) is in the family for every k; stripes, since such
+  (a, b) has an even coordinate). Open: the exact value for (±1, ±1, 1) (LP 1/3 on 4×4) and
+  (±1, ±1, 2) (LP 0.4536 on 3×3×2).
+* **E7: diagonal light speed is exactly 1/3 (verified).** `diagonal_light_speed_density_sup`
+  (`GolDensity/DiagonalSpeed.lean`): if life x is x moved by (±1, ±1), density ≤ 1/3 (4×4 space-time
+  certificates, exact value 1/3; the 3×3 block gives 12/31), and 1/3 is attained by a still life
+  found by SAT on ℤ²/6ℤ²: two of every six diagonals live (i − j ≡ 1, 3 mod 6), invariant under
+  (1, 1). So for k = 1 the maximal density is now known for every (a, b), |a|, |b| ≤ 1: 1/2, except
+  1/3 diagonally. Open: (±1, ±1, 2) (LP 0.4536 on 3×3×2).
+* **E7, (±1, ±1, 2) bracketed.** Diagonal motion at half the speed of light (life² x = x moved by
+  (1, 1)): 3/7 ≤ max ≤ 0.444392 (lower: SAT on a 1×7 torus, a row-uniform pattern; upper: LP on the
+  4×3×2 window with time-averaged objective; 3×3×2 gives 0.4536 with the wrapping time transfer,
+  0.4585 averaged). A SAT search over n×m tori (n ≤ m ≤ 8, in increasing order) found nothing denser than 3/7
+  before its 40-minute limit (not exhaustive). An exact
+  value needs a matching witness and a ≥ 24-cell certificate.
+* **E8: THE CONJECTURE FOR PERIOD 3 IS VERIFIED (2026-10-31).** `oscillator_density_period3`
+  (every x with life^[3] x = x has phase-averaged density ≤ 1/2 + ε on large boxes) and
+  `oscillator_density_le_half_of_period_dvd_3` (any p, when life^[3] x = x), in
+  `GolDensity/Period3.lean` (generated by `search/make_pk_lean.py 3`). All 64 prefix modules
+  (4096 lemmas, R = 12) built without error: 21.4 CPU-h of kernel time, ≈ 13 GB per process, three
+  in parallel. Axioms: propext, Classical.choice, Quot.sound. Integrated in `GolDensity.lean`,
+  `scripts/print_axioms.lean`, README, `Main.lean` and the paper (`sec:period3`, abstract,
+  contributions, tables, Discussion). The activity version (`Period3Act.lean`) is building.
+* **E7, non-primitive vectors (in progress).** (2, 0, 2), (2, 2, 2) and their images have LP value
+  exactly 1/2 on 3×3×2, but only with the wrapping time transfer (split / no-wrap: 0.50716 and
+  16/31); a SAT search over all window orders (scratchpad `order_sat.py`) shows that no order of
+  the 18 cells is kept by all three transfers (the classes modulo S have torsion: (1, 0, 1) has
+  order 2). New `GolDensity/SpaceTimeR.lean`: `rekey` sorts a factor's cells and rebuilds its table
+  (`VTree.ofFun`), `SCert.soundR` gives the unchanged `SCert.Sound`. `st_export.py` now accepts
+  non-primitive S (generation-major order, re-keyed factors); `search/make_st_even_lean.py` writes
+  `GolDensity/SpaceTimeEven.lean` with `oscillator_density_le_half_of_translate` (every (a, b, k),
+  k ≤ 2, |a|, |b| ≤ k, except (0, 0, 2)) and `st_translate_density_sup`. Building: 8 certificates ×
+  4 prefix modules (`scratch/nonprim.sh`, ≈ 3 min and 8 GB each).
+* **E5 revisited: the true Delsarte analogue (negative on 3×3).** The first E5 test imposed only
+  positive definiteness, with free long-range blocks. Delsarte's LP (codes) and Cohn–Elkies
+  (packings) also impose a sign condition: the distance distribution is nonnegative / the
+  auxiliary function is ≤ 0 beyond the exclusion radius. Analogue: every long-range block must be
+  the moment matrix of a genuine joint distribution of two sites' states (known one-site
+  marginals, nonnegative joint probabilities). `search/pd_delsarte.py` (cutting planes; the cut
+  comes from the dual of the completion problem, including the marginal constraints): the optimal
+  3×3 period-2 pseudo-measure still completes on a 6×6 box (site features): no cut, 16/31.
+* **Packing analogy: how degenerate is the optimum?** Fourier bounds are sharp where the optimum
+  is unique (E8, Leech) and not sharp in dimension 3, where FCC/HCP stackings give subextensive
+  degeneracy (Hales needed local case analysis). `search/sl_degeneracy.py`: density-1/2 still
+  lifes on the cylinder ℤ/w × ℤ are the cycles of the tight subgraph of the row-pair transfer
+  graph; their number grows like ρ_w^L with ρ_w = φ, 1, φ, √3, φ, √3, 1.881, 1.795, 2.131 for
+  w = 2..10, log ρ_w / w ≈ 0.08, 0.078, 0.079, 0.065, 0.076 for w = 6..10. If this persists, the
+  density-1/2 still lifes have positive entropy per cell — far more degenerate than the Kepler
+  optimum — and any sharp two-point Fourier bound would need its auxiliary function to vanish on
+  the spectral supports of all of them. Local (Hales-type) certificates are the natural tool,
+  and they are sharp here (Elkies 3×3, period 3, period vectors).
+
+* **Packing / Fourier exploration (2026-10-31, user request).** Findings:
+  1. *Delsarte analogue does not replace window size.* PD + sign condition (genuine long-range pair
+     distributions, `search/pd_delsarte.py`, `search/pd_delsarte_still.py`) gives no cut for the
+     period-2 3×3 pseudo-measure (site features, 6×6 box) and none for still lifes on 3×2 / 4×2
+     windows (LP 2/3; site features on 6×6, domino features on 5×5), although 3×3 gives 1/2.
+     Reason: Delsarte-type bounds bite when the exclusion rule is a pair condition (packing);
+     Life's rule is a 10-cell condition invisible to low-order pair statistics.
+  2. *The densest still lifes have positive entropy (proved).* Tiles A = `.o.oo.o/.o..o.o/.oo.o.o/
+     .o..o.o`, B = `.o.oo.o/.o.o..o/.o.o.oo/.o.o..o` (4×7, density 1/2, found by SAT,
+     `search/sl_tiles.py`): every arrangement is a still life (all 16 arrangements of a 2×2 block on
+     the 8×14 torus checked; 200 random arrangements re-checked). Entropy ≥ ln 2 / 28 ≈ 0.0248 per
+     cell. Cylinder transfer matrices (`search/sl_degeneracy.py`) give ρ_w = φ, 1, φ, √3, φ, √3,
+     1.881, 1.795, 2.131, 2.121 (w = 2..11), (ln ρ_w)/w ≈ 0.065–0.08 for w = 6..11. Paper:
+     `prop:entropy`, `fig:tiles` (`paper/figures/make_tiles_fig.py`).
+  3. *Consequence: Fourier positivity is slack at the optimum.* Random A/B arrangements have an
+     absolutely continuous spectral part with density |D̂(ξ)|²/112 > 0 a.e. (D = A − B), so for
+     every nonzero summable PD kernel K, Σ K(v)C(v) − K̂(0)m² > 0 on configurations of density 1/2:
+     no exact (value-1/2) proof for any family containing the still lifes can use spatial
+     positive-definiteness essentially. Local certificates are tight on all of them (Elkies 3×3).
+     Contrast: E8/Leech unique optimum (Cohn–Elkies sharp); Kepler stacking degeneracy
+     (subextensive; Cohn–Elkies not sharp, Hales local); Life: positive entropy.
+  4. *Temporal Fourier is compatible with sharpness.* The optimizers are static (temporal spectrum
+     at 0); activity = ∫ 2(1 − cos 2πω) dS(ω); period p ⇔ temporal spectrum in (1/p)ℤ. E1 and the
+     period-3 activity theorem are temporal-spectrum penalties; period 2 is the question of the
+     weight at ω = 1/2. Next idea: a "temporal Delsarte" family — certify density ≤ 1/2 + Σ_ω κ(ω)
+     S(ω) for oscillators whose temporal spectrum avoids a neighbourhood of 1/2 (odd periods
+     p with windows growing like p).
+* **Temporal Delsarte bounds for odd periods (2026-10-31, user request; LP level, not Lean).**
+  `search/pk_delsarte.py`: smallest λ with density ≤ 1/2 + λ·(temporal penalty) for period-p
+  oscillators, certified (floating point, smoothing error ≈ 1.5·10⁻⁴) by the time-structured
+  period-p LP on 3×3 blocks; penalties: activity (weight 2(1 − cos 2πω), all frequencies), S_near
+  (spectral mass at ±(p−1)/(2p), the frequencies nearest 1/2; layer graph augmented by the
+  origin's last (p−3)/2 states), S_1 (±1/p, farthest from 1/2). `search/pk_spectrum.py`: expected
+  temporal spectrum of the optimal (entropy-regularized) pseudo-orbits.
+  - p = 3: density + activity/25 ≤ 1/2 (λ_act ≈ −0.040; the Lean certificate in progress has 1/400:
+    a dedicated exact solve could improve it ~10–16×, but the GPU objective is the time-averaged
+    flip and `SCertX` uses a single-time flip — follow-up).
+  - Activity coefficient λ_act: p = 3: −0.040; p = 5: 0.0217; p = 7: 0.0385; p = 9: 0.0463
+    (bracket [0.0459, 0.0467]); all periods (E1): 1/20. Odd periods approach the period-2 value.
+  - p = 5, single frequencies: S_near (±2/5) needs λ ≈ 0.080–0.085 (activity charges 0.0785 there
+    plus 0.030 at ±1/5); S_1 (±1/5) needs λ ≈ 0.50–0.525, about six times more. The bound lives at
+    the frequency nearest 1/2. In the paper: `sec:period3`, paragraph "Temporal spectra".
+  - Optimal pseudo-orbits: p = 3 static (activity 0); p = 5: 80.5% of the non-zero temporal
+    spectral mass at ±2/5; p = 7: 76.3% at ±3/7. The excess sits at the frequency nearest 1/2.
+  - Number theory: a 0/1 sequence of prime period p with one vanishing non-zero Fourier coefficient
+    is constant (Φ_p irreducible: vanishing 0/1 sums of p-th roots of unity are empty or complete),
+    so for prime p any single-frequency penalty reduces to still lifes at large λ; for p = 3^a a
+    coefficient coprime to p vanishes only for period p/3 per cell (de Bruijn, Lam–Leung), so the
+    near-1/2 penalty reduces p = 9 to period 3 (certified on 3×3); for p = 15 it does not exclude
+    period 5 (frequencies 3k/15), so composite periods need weights at the near-1/2 frequency of
+    every uncertified divisor. On 3×3 blocks the certified periods are 1 and 3.
+  - E5 domino-feature Delsarte test on the 3×3 period-2 window: timed out (SCS, 16 monomials,
+    5×5 box) before the first round — incomplete.
+* **E7 complete for k ≤ 2 (verified).** All 8 non-primitive certificates built (32 prefix modules,
+  ≈ 3 min and 8 GB each); `GolDensity/SpaceTimeEven.lean`: `oscillator_density_le_half_of_translate`
+  and `st_translate_density_sup`, standard axioms. Integrated (imports, print_axioms, Main, README,
+  paper `thm:spacetime`, abstract, Lean table).
+* **E8: period-3 activity verified (2026-10-31).** `oscillator_density_add_activity_period3`
+  (`GolDensity/Period3Act.lean`, 64 modules, ≈ 25 CPU-h): for period 3, density + activity/400 ≤ 1/2.
+  Integrated (GolDensity.lean, print_axioms, README, Main, paper). Full `lake build GolDensity`
+  passes; all 55 audited theorems depend only on propext, Classical.choice, Quot.sound.
+* **Build:** `LEAN_NUM_THREADS=k lake build` caps lake at k concurrent Lean processes (tested), so a
+  clean build fits in 64 GB with k = 3 (≈ 56 CPU-h, ≈ 19 h wall). README and paper updated; the
+  old "7 min" figure predated the large certificates.
+* **Fixed periods have no gap (paper remark).** The period-p LP values converge to the maximal
+  density of period-p oscillators itself, by the ergodic decomposition and the pointwise ergodic
+  theorem; the period-p case is certifiable iff some finite window attains 1/2.

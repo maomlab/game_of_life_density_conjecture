@@ -1,0 +1,11 @@
+4x3 minus left corners         |W|=20 patterns=149736 vars=20481 LP=0.535799811 (8/15=0.533333333) 31s
+4x3 minus right corners        |W|=20 patterns=149736 vars=20481 LP=0.535799810 (8/15=0.533333333) 33s
+4x3 minus 4 corners            |W|=16 patterns=32172 vars=1281 LP=0.750000000 (8/15=0.533333333) 0s
+Traceback (most recent call last):
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/m5_shapes.py", line 86, in <module>
+    v, N, nv, dt = lp_value(W, cons, terms)
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/m5_shapes.py", line 30, in lp_value
+    pats = admissible_patterns(W, cons)
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/certlib.py", line 53, in admissible_patterns
+    nxt = bit(idx[add(b, (0, 0, 1) if kind == 'life' else (0, 0, -1))])
+KeyError: (-2, -1, 1)

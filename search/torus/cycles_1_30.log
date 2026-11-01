@@ -1,0 +1,290 @@
+# N=1: 1 lattices up to symmetry
+lattice a=1 b=1 s=0 N=1 cycles=1 cyclestates=1 max_density=0.000000 (p=1, state=0) half_cycles=0 half_oscillating=0
+# N=2: 2 lattices up to symmetry
+lattice a=1 b=2 s=0 N=2 cycles=3 cyclestates=3 max_density=0.500000 (p=1, state=1) half_cycles=2 half_oscillating=0
+lattice a=2 b=1 s=1 N=2 cycles=1 cyclestates=1 max_density=0.000000 (p=1, state=0) half_cycles=0 half_oscillating=0
+# N=3: 2 lattices up to symmetry
+lattice a=1 b=3 s=0 N=3 cycles=1 cyclestates=1 max_density=0.000000 (p=1, state=0) half_cycles=0 half_oscillating=0
+lattice a=3 b=1 s=1 N=3 cycles=1 cyclestates=1 max_density=0.000000 (p=1, state=0) half_cycles=0 half_oscillating=0
+# N=4: 4 lattices up to symmetry
+lattice a=1 b=4 s=0 N=4 cycles=5 cyclestates=7 max_density=0.500000 (p=2, state=3) half_cycles=4 half_oscillating=2
+lattice a=4 b=1 s=1 N=4 cycles=5 cyclestates=5 max_density=0.250000 (p=1, state=1) half_cycles=0 half_oscillating=0
+lattice a=2 b=2 s=1 N=4 cycles=7 cyclestates=7 max_density=0.500000 (p=1, state=12) half_cycles=6 half_oscillating=0
+lattice a=2 b=2 s=0 N=4 cycles=5 cyclestates=5 max_density=0.500000 (p=1, state=3) half_cycles=4 half_oscillating=0
+# N=5: 3 lattices up to symmetry
+lattice a=1 b=5 s=0 N=5 cycles=1 cyclestates=1 max_density=0.000000 (p=1, state=0) half_cycles=0 half_oscillating=0
+lattice a=5 b=1 s=1 N=5 cycles=6 cyclestates=6 max_density=0.200000 (p=1, state=1) half_cycles=0 half_oscillating=0
+lattice a=5 b=1 s=2 N=5 cycles=11 cyclestates=11 max_density=0.400000 (p=1, state=3) half_cycles=0 half_oscillating=0
+# N=6: 5 lattices up to symmetry
+lattice a=1 b=6 s=0 N=6 cycles=3 cyclestates=3 max_density=0.500000 (p=1, state=21) half_cycles=2 half_oscillating=0
+lattice a=6 b=1 s=1 N=6 cycles=13 cyclestates=13 max_density=0.333333 (p=1, state=5) half_cycles=0 half_oscillating=0
+lattice a=3 b=2 s=1 N=6 cycles=3 cyclestates=3 max_density=0.500000 (p=1, state=7) half_cycles=2 half_oscillating=0
+lattice a=2 b=3 s=1 N=6 cycles=7 cyclestates=7 max_density=0.500000 (p=1, state=21) half_cycles=6 half_oscillating=0
+lattice a=2 b=3 s=0 N=6 cycles=3 cyclestates=3 max_density=0.500000 (p=1, state=21) half_cycles=2 half_oscillating=0
+# N=7: 3 lattices up to symmetry
+lattice a=1 b=7 s=0 N=7 cycles=3 cyclestates=15 max_density=0.428571 (p=7, state=11) half_cycles=0 half_oscillating=0
+lattice a=7 b=1 s=1 N=7 cycles=15 cyclestates=15 max_density=0.285714 (p=1, state=40) half_cycles=0 half_oscillating=0
+lattice a=7 b=1 s=2 N=7 cycles=22 cyclestates=36 max_density=0.428571 (p=1, state=19) half_cycles=0 half_oscillating=0
+# N=8: 7 lattices up to symmetry
+lattice a=1 b=8 s=0 N=8 cycles=13 cyclestates=47 max_density=0.500000 (p=2, state=51) half_cycles=4 half_oscillating=2
+lattice a=8 b=1 s=1 N=8 cycles=27 cyclestates=53 max_density=0.375000 (p=4, state=132) half_cycles=0 half_oscillating=0
+lattice a=4 b=2 s=1 N=8 cycles=11 cyclestates=23 max_density=0.500000 (p=1, state=15) half_cycles=6 half_oscillating=0
+lattice a=8 b=1 s=3 N=8 cycles=33 cyclestates=45 max_density=0.500000 (p=1, state=15) half_cycles=16 half_oscillating=0
+lattice a=2 b=4 s=1 N=8 cycles=13 cyclestates=15 max_density=0.500000 (p=2, state=15) half_cycles=12 half_oscillating=2
+lattice a=2 b=4 s=0 N=8 cycles=15 cyclestates=21 max_density=0.500000 (p=2, state=15) half_cycles=14 half_oscillating=6
+lattice a=4 b=2 s=2 N=8 cycles=13 cyclestates=13 max_density=0.500000 (p=1, state=240) half_cycles=4 half_oscillating=0
+# N=9: 5 lattices up to symmetry
+lattice a=1 b=9 s=0 N=9 cycles=10 cyclestates=37 max_density=0.388889 (p=4, state=72) half_cycles=0 half_oscillating=0
+lattice a=9 b=1 s=1 N=9 cycles=28 cyclestates=28 max_density=0.222222 (p=1, state=136) half_cycles=0 half_oscillating=0
+lattice a=9 b=1 s=2 N=9 cycles=37 cyclestates=46 max_density=0.444444 (p=1, state=51) half_cycles=0 half_oscillating=0
+lattice a=3 b=3 s=1 N=9 cycles=127 cyclestates=127 max_density=0.444444 (p=1, state=15) half_cycles=0 half_oscillating=0
+lattice a=3 b=3 s=0 N=9 cycles=127 cyclestates=127 max_density=0.444444 (p=1, state=15) half_cycles=0 half_oscillating=0
+# N=10: 7 lattices up to symmetry
+lattice a=1 b=10 s=0 N=10 cycles=28 cyclestates=123 max_density=0.500000 (p=1, state=341) half_cycles=2 half_oscillating=0
+lattice a=10 b=1 s=1 N=10 cycles=46 cyclestates=46 max_density=0.300000 (p=1, state=69) half_cycles=0 half_oscillating=0
+lattice a=5 b=2 s=1 N=10 cycles=35 cyclestates=113 max_density=0.500000 (p=1, state=31) half_cycles=2 half_oscillating=0
+lattice a=10 b=1 s=3 N=10 cycles=11 cyclestates=11 max_density=0.400000 (p=1, state=99) half_cycles=0 half_oscillating=0
+lattice a=5 b=2 s=2 N=10 cycles=43 cyclestates=58 max_density=0.500000 (p=1, state=31) half_cycles=12 half_oscillating=0
+lattice a=2 b=5 s=1 N=10 cycles=15 cyclestates=51 max_density=0.500000 (p=1, state=341) half_cycles=10 half_oscillating=0
+lattice a=2 b=5 s=0 N=10 cycles=17 cyclestates=53 max_density=0.500000 (p=1, state=341) half_cycles=12 half_oscillating=0
+# N=11: 4 lattices up to symmetry
+lattice a=1 b=11 s=0 N=11 cycles=25 cyclestates=122 max_density=0.454545 (p=11, state=1159) half_cycles=0 half_oscillating=0
+lattice a=11 b=1 s=1 N=11 cycles=67 cyclestates=67 max_density=0.272727 (p=1, state=69) half_cycles=0 half_oscillating=0
+lattice a=11 b=1 s=2 N=11 cycles=78 cyclestates=100 max_density=0.454545 (p=1, state=203) half_cycles=0 half_oscillating=0
+lattice a=11 b=1 s=3 N=11 cycles=45 cyclestates=45 max_density=0.454545 (p=1, state=796) half_cycles=0 half_oscillating=0
+# N=12: 11 lattices up to symmetry
+lattice a=1 b=12 s=0 N=12 cycles=23 cyclestates=91 max_density=0.500000 (p=2, state=819) half_cycles=4 half_oscillating=2
+lattice a=12 b=1 s=1 N=12 cycles=109 cyclestates=149 max_density=0.333333 (p=6, state=2120) half_cycles=0 half_oscillating=0
+lattice a=6 b=2 s=1 N=12 cycles=79 cyclestates=115 max_density=0.500000 (p=1, state=63) half_cycles=18 half_oscillating=0
+lattice a=4 b=3 s=1 N=12 cycles=35 cyclestates=35 max_density=0.500000 (p=1, state=1450) half_cycles=6 half_oscillating=0
+lattice a=3 b=4 s=1 N=12 cycles=41 cyclestates=43 max_density=0.500000 (p=2, state=63) half_cycles=4 half_oscillating=2
+lattice a=12 b=1 s=5 N=12 cycles=131 cyclestates=185 max_density=0.500000 (p=1, state=63) half_cycles=48 half_oscillating=12
+lattice a=2 b=6 s=1 N=12 cycles=23 cyclestates=67 max_density=0.500000 (p=1, state=3276) half_cycles=18 half_oscillating=0
+lattice a=2 b=6 s=0 N=12 cycles=31 cyclestates=71 max_density=0.500000 (p=1, state=819) half_cycles=22 half_oscillating=0
+lattice a=6 b=2 s=2 N=12 cycles=35 cyclestates=53 max_density=0.500000 (p=1, state=63) half_cycles=4 half_oscillating=0
+lattice a=4 b=3 s=2 N=12 cycles=31 cyclestates=43 max_density=0.500000 (p=1, state=1365) half_cycles=6 half_oscillating=0
+lattice a=3 b=4 s=0 N=12 cycles=41 cyclestates=43 max_density=0.500000 (p=2, state=63) half_cycles=4 half_oscillating=2
+# N=13: 5 lattices up to symmetry
+lattice a=1 b=13 s=0 N=13 cycles=14 cyclestates=66 max_density=0.369231 (p=5, state=528) half_cycles=0 half_oscillating=0
+lattice a=13 b=1 s=1 N=13 cycles=144 cyclestates=144 max_density=0.307692 (p=1, state=325) half_cycles=0 half_oscillating=0
+lattice a=13 b=1 s=2 N=13 cycles=144 cyclestates=196 max_density=0.461538 (p=1, state=811) half_cycles=0 half_oscillating=0
+lattice a=13 b=1 s=3 N=13 cycles=66 cyclestates=66 max_density=0.461538 (p=1, state=1806) half_cycles=0 half_oscillating=0
+lattice a=13 b=1 s=5 N=13 cycles=161 cyclestates=391 max_density=0.461538 (p=1, state=63) half_cycles=0 half_oscillating=0
+# N=14: 8 lattices up to symmetry
+lattice a=1 b=14 s=0 N=14 cycles=19 cyclestates=185 max_density=0.500000 (p=1, state=5461) half_cycles=2 half_oscillating=0
+lattice a=14 b=1 s=1 N=14 cycles=211 cyclestates=211 max_density=0.285714 (p=1, state=5160) half_cycles=0 half_oscillating=0
+lattice a=7 b=2 s=1 N=14 cycles=199 cyclestates=332 max_density=0.500000 (p=1, state=127) half_cycles=16 half_oscillating=0
+lattice a=14 b=1 s=3 N=14 cycles=134 cyclestates=190 max_density=0.428571 (p=1, state=1806) half_cycles=0 half_oscillating=0
+lattice a=7 b=2 s=3 N=14 cycles=115 cyclestates=304 max_density=0.500000 (p=1, state=127) half_cycles=2 half_oscillating=0
+lattice a=7 b=2 s=2 N=14 cycles=170 cyclestates=381 max_density=0.500000 (p=1, state=127) half_cycles=30 half_oscillating=0
+lattice a=2 b=7 s=1 N=14 cycles=35 cyclestates=99 max_density=0.500000 (p=1, state=5461) half_cycles=28 half_oscillating=0
+lattice a=2 b=7 s=0 N=14 cycles=37 cyclestates=101 max_density=0.500000 (p=1, state=5461) half_cycles=30 half_oscillating=0
+# N=15: 8 lattices up to symmetry
+lattice a=1 b=15 s=0 N=15 cycles=7 cyclestates=121 max_density=0.366667 (p=20, state=1544) half_cycles=0 half_oscillating=0
+lattice a=15 b=1 s=1 N=15 cycles=308 cyclestates=396 max_density=0.355556 (p=45, state=579) half_cycles=0 half_oscillating=0
+lattice a=15 b=1 s=2 N=15 cycles=251 cyclestates=341 max_density=0.466667 (p=1, state=3243) half_cycles=0 half_oscillating=0
+lattice a=5 b=3 s=1 N=15 cycles=281 cyclestates=296 max_density=0.466667 (p=2, state=21066) half_cycles=0 half_oscillating=0
+lattice a=15 b=1 s=4 N=15 cycles=226 cyclestates=471 max_density=0.466667 (p=1, state=7228) half_cycles=0 half_oscillating=0
+lattice a=3 b=5 s=1 N=15 cycles=121 cyclestates=121 max_density=0.466667 (p=1, state=967) half_cycles=0 half_oscillating=0
+lattice a=5 b=3 s=2 N=15 cycles=231 cyclestates=366 max_density=0.466667 (p=1, state=21157) half_cycles=0 half_oscillating=0
+lattice a=3 b=5 s=0 N=15 cycles=121 cyclestates=121 max_density=0.466667 (p=1, state=967) half_cycles=0 half_oscillating=0
+# N=16: 12 lattices up to symmetry
+lattice a=1 b=16 s=0 N=16 cycles=45 cyclestates=447 max_density=0.500000 (p=2, state=13107) half_cycles=4 half_oscillating=2
+lattice a=16 b=1 s=1 N=16 cycles=467 cyclestates=549 max_density=0.375000 (p=4, state=33924) half_cycles=0 half_oscillating=0
+lattice a=8 b=2 s=1 N=16 cycles=339 cyclestates=471 max_density=0.500000 (p=1, state=255) half_cycles=22 half_oscillating=0
+lattice a=16 b=1 s=3 N=16 cycles=393 cyclestates=413 max_density=0.500000 (p=1, state=50115) half_cycles=32 half_oscillating=0
+lattice a=4 b=4 s=1 N=16 cycles=159 cyclestates=255 max_density=0.500000 (p=2, state=255) half_cycles=12 half_oscillating=2
+lattice a=8 b=2 s=3 N=16 cycles=133 cyclestates=279 max_density=0.500000 (p=1, state=255) half_cycles=6 half_oscillating=0
+lattice a=16 b=1 s=7 N=16 cycles=279 cyclestates=581 max_density=0.500000 (p=1, state=255) half_cycles=64 half_oscillating=0
+lattice a=2 b=8 s=1 N=16 cycles=65 cyclestates=159 max_density=0.500000 (p=2, state=3855) half_cycles=52 half_oscillating=2
+lattice a=2 b=8 s=0 N=16 cycles=71 cyclestates=165 max_density=0.500000 (p=2, state=3855) half_cycles=54 half_oscillating=6
+lattice a=8 b=2 s=2 N=16 cycles=271 cyclestates=549 max_density=0.500000 (p=1, state=65280) half_cycles=36 half_oscillating=0
+lattice a=4 b=4 s=2 N=16 cycles=107 cyclestates=213 max_density=0.500000 (p=2, state=255) half_cycles=14 half_oscillating=6
+lattice a=4 b=4 s=0 N=16 cycles=345 cyclestates=1245 max_density=0.500000 (p=2, state=255) half_cycles=40 half_oscillating=28
+# N=17: 6 lattices up to symmetry
+lattice a=1 b=17 s=0 N=17 cycles=52 cyclestates=715 max_density=0.389140 (p=26, state=271) half_cycles=0 half_oscillating=0
+lattice a=17 b=1 s=1 N=17 cycles=664 cyclestates=664 max_density=0.294118 (p=1, state=4421) half_cycles=0 half_oscillating=0
+lattice a=17 b=1 s=2 N=17 cycles=443 cyclestates=613 max_density=0.470588 (p=1, state=43669) half_cycles=0 half_oscillating=0
+lattice a=17 b=1 s=3 N=17 cycles=392 cyclestates=426 max_density=0.470588 (p=1, state=99267) half_cycles=0 half_oscillating=0
+lattice a=17 b=1 s=4 N=17 cycles=256 cyclestates=851 max_density=0.470588 (p=1, state=123360) half_cycles=0 half_oscillating=0
+lattice a=17 b=1 s=5 N=17 cycles=222 cyclestates=307 max_density=0.470588 (p=1, state=108874) half_cycles=0 half_oscillating=0
+# N=18: 13 lattices up to symmetry
+lattice a=1 b=18 s=0 N=18 cycles=84 cyclestates=669 max_density=0.500000 (p=1, state=87381) half_cycles=2 half_oscillating=0
+lattice a=18 b=1 s=1 N=18 cycles=976 cyclestates=976 max_density=0.333333 (p=1, state=20805) half_cycles=0 half_oscillating=0
+lattice a=9 b=2 s=1 N=18 cycles=678 cyclestates=912 max_density=0.500000 (p=1, state=511) half_cycles=20 half_oscillating=0
+lattice a=6 b=3 s=1 N=18 cycles=523 cyclestates=655 max_density=0.500000 (p=1, state=88746) half_cycles=6 half_oscillating=0
+lattice a=9 b=2 s=4 N=18 cycles=212 cyclestates=552 max_density=0.500000 (p=1, state=511) half_cycles=2 half_oscillating=0
+lattice a=18 b=1 s=5 N=18 cycles=454 cyclestates=580 max_density=0.444444 (p=1, state=173416) half_cycles=0 half_oscillating=0
+lattice a=3 b=6 s=1 N=18 cycles=2595 cyclestates=2595 max_density=0.500000 (p=1, state=233016) half_cycles=2 half_oscillating=0
+lattice a=9 b=2 s=2 N=18 cycles=441 cyclestates=858 max_density=0.500000 (p=1, state=511) half_cycles=74 half_oscillating=0
+lattice a=2 b=9 s=1 N=18 cycles=92 cyclestates=187 max_density=0.500000 (p=1, state=87381) half_cycles=78 half_oscillating=0
+lattice a=2 b=9 s=0 N=18 cycles=88 cyclestates=183 max_density=0.500000 (p=1, state=87381) half_cycles=74 half_oscillating=0
+lattice a=6 b=3 s=2 N=18 cycles=246 cyclestates=309 max_density=0.500000 (p=1, state=174762) half_cycles=2 half_oscillating=0
+lattice a=3 b=6 s=0 N=18 cycles=2595 cyclestates=2595 max_density=0.500000 (p=1, state=233016) half_cycles=2 half_oscillating=0
+lattice a=6 b=3 s=3 N=18 cycles=1126 cyclestates=1693 max_density=0.500000 (p=1, state=88746) half_cycles=12 half_oscillating=0
+# N=19: 6 lattices up to symmetry
+lattice a=1 b=19 s=0 N=19 cycles=115 cyclestates=1065 max_density=0.394737 (p=4, state=66113) half_cycles=0 half_oscillating=0
+lattice a=19 b=1 s=1 N=19 cycles=1426 cyclestates=1426 max_density=0.315789 (p=1, state=20805) half_cycles=0 half_oscillating=0
+lattice a=19 b=1 s=2 N=19 cycles=856 cyclestates=1217 max_density=0.473684 (p=1, state=174677) half_cycles=0 half_oscillating=0
+lattice a=19 b=1 s=3 N=19 cycles=400 cyclestates=400 max_density=0.473684 (p=1, state=57799) half_cycles=0 half_oscillating=0
+lattice a=19 b=1 s=4 N=19 cycles=288 cyclestates=495 max_density=0.473684 (p=1, state=460675) half_cycles=0 half_oscillating=0
+lattice a=19 b=1 s=7 N=19 cycles=419 cyclestates=495 max_density=0.473684 (p=1, state=88725) half_cycles=0 half_oscillating=0
+# N=20: 15 lattices up to symmetry
+lattice a=1 b=20 s=0 N=20 cycles=170 cyclestates=1247 max_density=0.500000 (p=2, state=209715) half_cycles=4 half_oscillating=2
+lattice a=20 b=1 s=1 N=20 cycles=2114 cyclestates=2290 max_density=0.350000 (p=10, state=280648) half_cycles=0 half_oscillating=0
+lattice a=10 b=2 s=1 N=20 cycles=1429 cyclestates=2037 max_density=0.500000 (p=1, state=1023) half_cycles=26 half_oscillating=0
+lattice a=20 b=1 s=3 N=20 cycles=885 cyclestates=935 max_density=0.450000 (p=1, state=58247) half_cycles=0 half_oscillating=0
+lattice a=5 b=4 s=1 N=20 cycles=407 cyclestates=602 max_density=0.500000 (p=2, state=1023) half_cycles=34 half_oscillating=2
+lattice a=4 b=5 s=1 N=20 cycles=411 cyclestates=735 max_density=0.500000 (p=1, state=167695) half_cycles=40 half_oscillating=10
+lattice a=10 b=2 s=3 N=20 cycles=547 cyclestates=562 max_density=0.500000 (p=1, state=1047552) half_cycles=16 half_oscillating=0
+lattice a=5 b=4 s=2 N=20 cycles=557 cyclestates=837 max_density=0.500000 (p=1, state=1016800) half_cycles=24 half_oscillating=22
+lattice a=20 b=1 s=9 N=20 cycles=714 cyclestates=1430 max_density=0.500000 (p=1, state=1023) half_cycles=100 half_oscillating=0
+lattice a=2 b=10 s=1 N=20 cycles=164 cyclestates=487 max_density=0.500000 (p=1, state=838860) half_cycles=126 half_oscillating=0
+lattice a=2 b=10 s=0 N=20 cycles=178 cyclestates=485 max_density=0.500000 (p=1, state=209715) half_cycles=124 half_oscillating=0
+lattice a=10 b=2 s=2 N=20 cycles=988 cyclestates=1890 max_density=0.500000 (p=1, state=1023) half_cycles=144 half_oscillating=0
+lattice a=10 b=2 s=4 N=20 cycles=489 cyclestates=1195 max_density=0.500000 (p=1, state=699050) half_cycles=4 half_oscillating=0
+lattice a=4 b=5 s=2 N=20 cycles=523 cyclestates=977 max_density=0.500000 (p=1, state=270095) half_cycles=46 half_oscillating=10
+lattice a=4 b=5 s=0 N=20 cycles=461 cyclestates=1097 max_density=0.500000 (p=1, state=1016560) half_cycles=44 half_oscillating=12
+# N=21: 10 lattices up to symmetry
+lattice a=1 b=21 s=0 N=21 cycles=114 cyclestates=981 max_density=0.428571 (p=7, state=181643) half_cycles=0 half_oscillating=0
+lattice a=21 b=1 s=1 N=21 cycles=3060 cyclestates=3060 max_density=0.285714 (p=1, state=20805) half_cycles=0 half_oscillating=0
+lattice a=21 b=1 s=2 N=21 cycles=1807 cyclestates=2682 max_density=0.476190 (p=1, state=698709) half_cycles=0 half_oscillating=0
+lattice a=7 b=3 s=1 N=21 cycles=1051 cyclestates=1065 max_density=0.476190 (p=1, state=726504) half_cycles=0 half_oscillating=0
+lattice a=21 b=1 s=4 N=21 cycles=471 cyclestates=729 max_density=0.476190 (p=1, state=2032608) half_cycles=0 half_oscillating=0
+lattice a=7 b=3 s=3 N=21 cycles=857 cyclestates=1401 max_density=0.476190 (p=1, state=96791) half_cycles=0 half_oscillating=0
+lattice a=3 b=7 s=1 N=21 cycles=1242 cyclestates=1443 max_density=0.476190 (p=1, state=61895) half_cycles=0 half_oscillating=0
+lattice a=21 b=1 s=8 N=21 cycles=1869 cyclestates=2787 max_density=0.476190 (p=1, state=2559) half_cycles=0 half_oscillating=0
+lattice a=7 b=3 s=2 N=21 cycles=442 cyclestates=540 max_density=0.476190 (p=1, state=346805) half_cycles=0 half_oscillating=0
+lattice a=3 b=7 s=0 N=21 cycles=1242 cyclestates=1443 max_density=0.476190 (p=1, state=61895) half_cycles=0 half_oscillating=0
+# N=22: 11 lattices up to symmetry
+lattice a=1 b=22 s=0 N=22 cycles=108 cyclestates=652 max_density=0.500000 (p=1, state=1398101) half_cycles=2 half_oscillating=0
+lattice a=22 b=1 s=1 N=22 cycles=4489 cyclestates=4489 max_density=0.318182 (p=1, state=282949) half_cycles=0 half_oscillating=0
+lattice a=11 b=2 s=1 N=22 cycles=2940 cyclestates=4238 max_density=0.500000 (p=1, state=2047) half_cycles=24 half_oscillating=0
+lattice a=22 b=1 s=3 N=22 cycles=2047 cyclestates=2069 max_density=0.500000 (p=1, state=2331875) half_cycles=22 half_oscillating=0
+lattice a=11 b=2 s=5 N=22 cycles=555 cyclestates=817 max_density=0.500000 (p=1, state=2047) half_cycles=24 half_oscillating=0
+lattice a=22 b=1 s=5 N=22 cycles=854 cyclestates=1596 max_density=0.454545 (p=1, state=369965) half_cycles=0 half_oscillating=0
+lattice a=11 b=2 s=4 N=22 cycles=751 cyclestates=1070 max_density=0.500000 (p=1, state=2047) half_cycles=2 half_oscillating=0
+lattice a=11 b=2 s=3 N=22 cycles=1037 cyclestates=1103 max_density=0.500000 (p=1, state=2047) half_cycles=2 half_oscillating=0
+lattice a=11 b=2 s=2 N=22 cycles=1681 cyclestates=3061 max_density=0.500000 (p=1, state=2047) half_cycles=200 half_oscillating=0
+lattice a=2 b=11 s=1 N=22 cycles=243 cyclestates=760 max_density=0.500000 (p=1, state=1398101) half_cycles=198 half_oscillating=0
+lattice a=2 b=11 s=0 N=22 cycles=245 cyclestates=762 max_density=0.500000 (p=1, state=1398101) half_cycles=200 half_oscillating=0
+# N=23: 7 lattices up to symmetry
+lattice a=1 b=23 s=0 N=23 cycles=95 cyclestates=898 max_density=0.408696 (p=10, state=2033544) half_cycles=0 half_oscillating=0
+lattice a=23 b=1 s=1 N=23 cycles=6579 cyclestates=6579 max_density=0.304348 (p=1, state=282949) half_cycles=0 half_oscillating=0
+lattice a=23 b=1 s=2 N=23 cycles=3911 cyclestates=5866 max_density=0.478261 (p=1, state=2794837) half_cycles=0 half_oscillating=0
+lattice a=23 b=1 s=3 N=23 cycles=2232 cyclestates=2301 max_density=0.478261 (p=1, state=6414817) half_cycles=0 half_oscillating=0
+lattice a=23 b=1 s=4 N=23 cycles=647 cyclestates=898 max_density=0.478261 (p=1, state=986654) half_cycles=0 half_oscillating=0
+lattice a=23 b=1 s=5 N=23 cycles=1431 cyclestates=2048 max_density=0.478261 (p=2, state=8130432) half_cycles=0 half_oscillating=0
+lattice a=23 b=1 s=7 N=23 cycles=785 cyclestates=1082 max_density=0.478261 (p=1, state=5417306) half_cycles=0 half_oscillating=0
+# N=24: 21 lattices up to symmetry
+lattice a=1 b=24 s=0 N=24 cycles=163 cyclestates=6155 max_density=0.500000 (p=2, state=3355443) half_cycles=4 half_oscillating=2
+lattice a=24 b=1 s=1 N=24 cycles=9683 cyclestates=10013 max_density=0.375000 (p=4, state=4342338) half_cycles=0 half_oscillating=0
+lattice a=12 b=2 s=1 N=24 cycles=5915 cyclestates=8843 max_density=0.500000 (p=1, state=4095) half_cycles=42 half_oscillating=0
+lattice a=8 b=3 s=1 N=24 cycles=4431 cyclestates=4731 max_density=0.500000 (p=1, state=10859670) half_cycles=22 half_oscillating=0
+lattice a=6 b=4 s=1 N=24 cycles=1197 cyclestates=1683 max_density=0.500000 (p=2, state=4095) half_cycles=36 half_oscillating=2
+lattice a=24 b=1 s=5 N=24 cycles=2903 cyclestates=4377 max_density=0.500000 (p=1, state=11873106) half_cycles=112 half_oscillating=12
+lattice a=4 b=6 s=1 N=24 cycles=617 cyclestates=1331 max_density=0.500000 (p=1, state=11183445) half_cycles=18 half_oscillating=0
+lattice a=24 b=1 s=7 N=24 cycles=2145 cyclestates=2969 max_density=0.500000 (p=1, state=10006353) half_cycles=144 half_oscillating=12
+lattice a=3 b=8 s=1 N=24 cycles=3073 cyclestates=3539 max_density=0.500000 (p=2, state=14712327) half_cycles=4 half_oscillating=2
+lattice a=8 b=3 s=3 N=24 cycles=2085 cyclestates=3347 max_density=0.500000 (p=1, state=5614250) half_cycles=6 half_oscillating=0
+lattice a=12 b=2 s=5 N=24 cycles=1177 cyclestates=2291 max_density=0.500000 (p=1, state=4095) half_cycles=30 half_oscillating=12
+lattice a=24 b=1 s=11 N=24 cycles=2961 cyclestates=5349 max_density=0.500000 (p=1, state=6269445) half_cycles=256 half_oscillating=0
+lattice a=2 b=12 s=1 N=24 cycles=371 cyclestates=1083 max_density=0.500000 (p=2, state=12829635) half_cycles=324 half_oscillating=2
+lattice a=2 b=12 s=0 N=24 cycles=411 cyclestates=1095 max_density=0.500000 (p=2, state=12829635) half_cycles=332 half_oscillating=6
+lattice a=12 b=2 s=2 N=24 cycles=3449 cyclestates=6241 max_density=0.500000 (p=1, state=16773120) half_cycles=412 half_oscillating=12
+lattice a=8 b=3 s=2 N=24 cycles=1721 cyclestates=2387 max_density=0.500000 (p=1, state=5592405) half_cycles=6 half_oscillating=0
+lattice a=6 b=4 s=2 N=24 cycles=1489 cyclestates=2277 max_density=0.500000 (p=2, state=4095) half_cycles=26 half_oscillating=6
+lattice a=4 b=6 s=2 N=24 cycles=819 cyclestates=2047 max_density=0.500000 (p=1, state=11184810) half_cycles=22 half_oscillating=0
+lattice a=3 b=8 s=0 N=24 cycles=3073 cyclestates=3539 max_density=0.500000 (p=2, state=14712327) half_cycles=4 half_oscillating=2
+lattice a=6 b=4 s=3 N=24 cycles=1453 cyclestates=2787 max_density=0.500000 (p=2, state=4095) half_cycles=12 half_oscillating=2
+lattice a=4 b=6 s=0 N=24 cycles=1053 cyclestates=2247 max_density=0.500000 (p=1, state=5592405) half_cycles=32 half_oscillating=6
+# N=25: 10 lattices up to symmetry
+lattice a=1 b=25 s=0 N=25 cycles=132 cyclestates=3651 max_density=0.384615 (p=26, state=61680) half_cycles=0 half_oscillating=0
+lattice a=25 b=1 s=1 N=25 cycles=14133 cyclestates=14181 max_density=0.360000 (p=25, state=647747) half_cycles=0 half_oscillating=0
+lattice a=25 b=1 s=2 N=25 cycles=8236 cyclestates=12461 max_density=0.480000 (p=1, state=11184789) half_cycles=0 half_oscillating=0
+lattice a=25 b=1 s=3 N=25 cycles=5761 cyclestates=5936 max_density=0.480000 (p=2, state=6194104) half_cycles=0 half_oscillating=0
+lattice a=25 b=1 s=4 N=25 cycles=887 cyclestates=2181 max_density=0.480000 (p=1, state=22369610) half_cycles=0 half_oscillating=0
+lattice a=5 b=5 s=1 N=25 cycles=3846 cyclestates=5826 max_density=0.480000 (p=2, state=13220200) half_cycles=0 half_oscillating=0
+lattice a=25 b=1 s=7 N=25 cycles=1340 cyclestates=2911 max_density=0.480000 (p=2, state=25230343) half_cycles=0 half_oscillating=0
+lattice a=25 b=1 s=9 N=25 cycles=1406 cyclestates=1581 max_density=0.480000 (p=1, state=19567978) half_cycles=0 half_oscillating=0
+lattice a=5 b=5 s=2 N=25 cycles=3492 cyclestates=4976 max_density=0.500000 (p=2, state=242877) half_cycles=50 half_oscillating=50
+lattice a=5 b=5 s=0 N=25 cycles=5181 cyclestates=8406 max_density=0.500000 (p=2, state=27883534) half_cycles=100 half_oscillating=100
+# N=26: 13 lattices up to symmetry
+lattice a=1 b=26 s=0 N=26 cycles=208 cyclestates=6126 max_density=0.500000 (p=1, state=22369621) half_cycles=2 half_oscillating=0
+lattice a=26 b=1 s=1 N=26 cycles=20710 cyclestates=20710 max_density=0.307692 (p=1, state=1331525) half_cycles=0 half_oscillating=0
+lattice a=13 b=2 s=1 N=26 cycles=11820 cyclestates=17982 max_density=0.500000 (p=1, state=8191) half_cycles=54 half_oscillating=0
+lattice a=26 b=1 s=3 N=26 cycles=6800 cyclestates=7320 max_density=0.461538 (p=1, state=50824899) half_cycles=0 half_oscillating=0
+lattice a=13 b=2 s=6 N=26 cycles=1320 cyclestates=1914 max_density=0.500000 (p=1, state=8191) half_cycles=28 half_oscillating=0
+lattice a=26 b=1 s=5 N=26 cycles=4394 cyclestates=7515 max_density=0.500000 (p=1, state=2972191) half_cycles=52 half_oscillating=0
+lattice a=13 b=2 s=4 N=26 cycles=1706 cyclestates=2122 max_density=0.500000 (p=1, state=8191) half_cycles=2 half_oscillating=0
+lattice a=26 b=1 s=7 N=26 cycles=1626 cyclestates=2016 max_density=0.461538 (p=1, state=4129272) half_cycles=0 half_oscillating=0
+lattice a=13 b=2 s=3 N=26 cycles=2919 cyclestates=3409 max_density=0.500000 (p=1, state=8191) half_cycles=2 half_oscillating=0
+lattice a=13 b=2 s=5 N=26 cycles=2901 cyclestates=4280 max_density=0.500000 (p=1, state=8191) half_cycles=28 half_oscillating=0
+lattice a=13 b=2 s=2 N=26 cycles=5689 cyclestates=10390 max_density=0.500000 (p=1, state=8191) half_cycles=522 half_oscillating=0
+lattice a=2 b=13 s=1 N=26 cycles=570 cyclestates=1522 max_density=0.500000 (p=1, state=22369621) half_cycles=520 half_oscillating=0
+lattice a=2 b=13 s=0 N=26 cycles=572 cyclestates=1524 max_density=0.500000 (p=1, state=22369621) half_cycles=522 half_oscillating=0
+# N=27: 12 lattices up to symmetry
+lattice a=1 b=27 s=0 N=27 cycles=317 cyclestates=11701 max_density=0.396514 (p=459, state=118489294) half_cycles=0 half_oscillating=0
+lattice a=27 b=1 s=1 N=27 cycles=30349 cyclestates=30349 max_density=0.296296 (p=1, state=1331525) half_cycles=0 half_oscillating=0
+lattice a=27 b=1 s=2 N=27 cycles=17074 cyclestates=26047 max_density=0.481481 (p=1, state=44739157) half_cycles=0 half_oscillating=0
+lattice a=9 b=3 s=1 N=27 cycles=8767 cyclestates=9145 max_density=0.481481 (p=1, state=45176744) half_cycles=0 half_oscillating=0
+lattice a=27 b=1 s=4 N=27 cycles=1420 cyclestates=1585 max_density=0.481481 (p=1, state=44389717) half_cycles=0 half_oscillating=0
+lattice a=27 b=1 s=5 N=27 cycles=3690 cyclestates=4366 max_density=0.481481 (p=1, state=4067087) half_cycles=0 half_oscillating=0
+lattice a=9 b=3 s=4 N=27 cycles=2345 cyclestates=3016 max_density=0.481481 (p=2, state=86680914) half_cycles=0 half_oscillating=0
+lattice a=27 b=1 s=8 N=27 cycles=4672 cyclestates=5941 max_density=0.481481 (p=1, state=89434794) half_cycles=0 half_oscillating=0
+lattice a=3 b=9 s=1 N=27 cycles=66241 cyclestates=66511 max_density=0.481481 (p=1, state=117935672) half_cycles=0 half_oscillating=0
+lattice a=9 b=3 s=2 N=27 cycles=2395 cyclestates=3097 max_density=0.481481 (p=1, state=78288218) half_cycles=0 half_oscillating=0
+lattice a=3 b=9 s=0 N=27 cycles=66241 cyclestates=66511 max_density=0.481481 (p=1, state=117935672) half_cycles=0 half_oscillating=0
+lattice a=9 b=3 s=3 N=27 cycles=5176 cyclestates=6643 max_density=0.481481 (p=1, state=75848107) half_cycles=0 half_oscillating=0
+# N=28: 18 lattices up to symmetry
+lattice a=1 b=28 s=0 N=28 cycles=543 cyclestates=4697 max_density=0.500000 (p=2, state=53687091) half_cycles=4 half_oscillating=2
+lattice a=28 b=1 s=1 N=28 cycles=44539 cyclestates=45211 max_density=0.357143 (p=14, state=69477412) half_cycles=0 half_oscillating=0
+lattice a=14 b=2 s=1 N=28 cycles=23891 cyclestates=37044 max_density=0.500000 (p=1, state=16383) half_cycles=76 half_oscillating=0
+lattice a=28 b=1 s=3 N=28 cycles=11604 cyclestates=12178 max_density=0.500000 (p=1, state=149240035) half_cycles=28 half_oscillating=0
+lattice a=7 b=4 s=1 N=28 cycles=2089 cyclestates=3080 max_density=0.500000 (p=1, state=2080895) half_cycles=32 half_oscillating=2
+lattice a=28 b=1 s=5 N=28 cycles=4346 cyclestates=6802 max_density=0.500000 (p=1, state=189483858) half_cycles=28 half_oscillating=0
+lattice a=14 b=2 s=5 N=28 cycles=4394 cyclestates=6349 max_density=0.500000 (p=1, state=268419072) half_cycles=90 half_oscillating=0
+lattice a=4 b=7 s=1 N=28 cycles=1281 cyclestates=3071 max_density=0.500000 (p=1, state=89478485) half_cycles=70 half_oscillating=14
+lattice a=7 b=4 s=3 N=28 cycles=3742 cyclestates=5341 max_density=0.500000 (p=2, state=16383) half_cycles=88 half_oscillating=2
+lattice a=14 b=2 s=3 N=28 cycles=5033 cyclestates=5656 max_density=0.500000 (p=1, state=268419072) half_cycles=6 half_oscillating=0
+lattice a=7 b=4 s=2 N=28 cycles=2151 cyclestates=2828 max_density=0.500000 (p=2, state=16383) half_cycles=18 half_oscillating=2
+lattice a=28 b=1 s=13 N=28 cycles=10261 cyclestates=19311 max_density=0.500000 (p=1, state=16383) half_cycles=784 half_oscillating=0
+lattice a=2 b=14 s=1 N=28 cycles=907 cyclestates=2261 max_density=0.500000 (p=1, state=214748364) half_cycles=846 half_oscillating=0
+lattice a=2 b=14 s=0 N=28 cycles=953 cyclestates=2259 max_density=0.500000 (p=1, state=53687091) half_cycles=844 half_oscillating=0
+lattice a=14 b=2 s=2 N=28 cycles=10369 cyclestates=20067 max_density=0.500000 (p=1, state=16383) half_cycles=900 half_oscillating=0
+lattice a=14 b=2 s=4 N=28 cycles=2830 cyclestates=4114 max_density=0.500000 (p=1, state=16383) half_cycles=32 half_oscillating=14
+lattice a=4 b=7 s=2 N=28 cycles=1467 cyclestates=2933 max_density=0.500000 (p=1, state=89478485) half_cycles=76 half_oscillating=14
+lattice a=4 b=7 s=0 N=28 cycles=1153 cyclestates=1981 max_density=0.500000 (p=1, state=89478485) half_cycles=74 half_oscillating=16
+# N=29: 9 lattices up to symmetry
+lattice a=1 b=29 s=0 N=29 cycles=672 cyclestates=6787 max_density=0.396552 (p=4, state=151142544) half_cycles=0 half_oscillating=0
+lattice a=29 b=1 s=1 N=29 cycles=65193 cyclestates=65193 max_density=0.310345 (p=1, state=18108741) half_cycles=0 half_oscillating=0
+lattice a=29 b=1 s=2 N=29 cycles=35033 cyclestates=54115 max_density=0.482759 (p=1, state=357917514) half_cycles=0 half_oscillating=0
+lattice a=29 b=1 s=3 N=29 cycles=17952 cyclestates=18329 max_density=0.482759 (p=1, state=410546627) half_cycles=0 half_oscillating=0
+lattice a=29 b=1 s=4 N=29 cycles=2381 cyclestates=2785 max_density=0.482759 (p=1, state=357870250) half_cycles=0 half_oscillating=0
+lattice a=29 b=1 s=5 N=29 cycles=5693 cyclestates=6990 max_density=0.482759 (p=2, state=155883429) half_cycles=0 half_oscillating=0
+lattice a=29 b=1 s=8 N=29 cycles=4270 cyclestates=7077 max_density=0.482759 (p=1, state=178956949) half_cycles=0 half_oscillating=0
+lattice a=29 b=1 s=9 N=29 cycles=5163 cyclestates=5511 max_density=0.482759 (p=1, state=355112282) half_cycles=0 half_oscillating=0
+lattice a=29 b=1 s=12 N=29 cycles=5751 cyclestates=7860 max_density=0.482759 (p=1, state=411051007) half_cycles=0 half_oscillating=0
+# N=30: 22 lattices up to symmetry
+lattice a=1 b=30 s=0 N=30 cycles=945 cyclestates=18123 max_density=0.500000 (p=1, state=357913941) half_cycles=2 half_oscillating=0
+lattice a=30 b=1 s=1 N=30 cycles=95554 cyclestates=95818 max_density=0.355556 (p=45, state=549603204) half_cycles=0 half_oscillating=0
+lattice a=15 b=2 s=1 N=30 cycles=48995 cyclestates=77183 max_density=0.500000 (p=1, state=32767) half_cycles=92 half_oscillating=0
+lattice a=10 b=3 s=1 N=30 cycles=25114 cyclestates=25982 max_density=0.500000 (p=1, state=715478357) half_cycles=6 half_oscillating=0
+lattice a=15 b=2 s=7 N=30 cycles=3666 cyclestates=5023 max_density=0.500000 (p=1, state=32767) half_cycles=42 half_oscillating=0
+lattice a=6 b=5 s=1 N=30 cycles=7386 cyclestates=10623 max_density=0.500000 (p=1, state=715740501) half_cycles=10 half_oscillating=0
+lattice a=5 b=6 s=1 N=30 cycles=9650 cyclestates=12478 max_density=0.500000 (p=1, state=759862697) half_cycles=42 half_oscillating=0
+lattice a=30 b=1 s=7 N=30 cycles=3556 cyclestates=5123 max_density=0.466667 (p=1, state=447044229) half_cycles=0 half_oscillating=0
+lattice a=15 b=2 s=4 N=30 cycles=5194 cyclestates=7433 max_density=0.500000 (p=1, state=32767) half_cycles=2 half_oscillating=0
+lattice a=10 b=3 s=3 N=30 cycles=12297 cyclestates=14512 max_density=0.500000 (p=1, state=123611762) half_cycles=66 half_oscillating=0
+lattice a=3 b=10 s=1 N=30 cycles=23608 cyclestates=28023 max_density=0.500000 (p=1, state=954437176) half_cycles=2 half_oscillating=0
+lattice a=30 b=1 s=11 N=30 cycles=16751 cyclestates=21523 max_density=0.466667 (p=1, state=168189786) half_cycles=0 half_oscillating=0
+lattice a=5 b=6 s=2 N=30 cycles=10097 cyclestates=12188 max_density=0.500000 (p=1, state=32537631) half_cycles=62 half_oscillating=0
+lattice a=15 b=2 s=2 N=30 cycles=18823 cyclestates=35788 max_density=0.500000 (p=1, state=32767) half_cycles=1362 half_oscillating=0
+lattice a=2 b=15 s=1 N=30 cycles=1449 cyclestates=3687 max_density=0.500000 (p=1, state=357913941) half_cycles=1366 half_oscillating=0
+lattice a=2 b=15 s=0 N=30 cycles=1445 cyclestates=3683 max_density=0.500000 (p=1, state=357913941) half_cycles=1362 half_oscillating=0
+lattice a=10 b=3 s=2 N=30 cycles=7138 cyclestates=8068 max_density=0.500000 (p=1, state=715827882) half_cycles=12 half_oscillating=0
+lattice a=6 b=5 s=2 N=30 cycles=6924 cyclestates=9203 max_density=0.500000 (p=1, state=715827882) half_cycles=12 half_oscillating=0
+lattice a=10 b=3 s=4 N=30 cycles=4862 cyclestates=6638 max_density=0.500000 (p=1, state=715827882) half_cycles=32 half_oscillating=0
+lattice a=3 b=10 s=0 N=30 cycles=23608 cyclestates=28023 max_density=0.500000 (p=1, state=954437176) half_cycles=2 half_oscillating=0
+lattice a=6 b=5 s=3 N=30 cycles=6581 cyclestates=8847 max_density=0.500000 (p=1, state=357915306) half_cycles=16 half_oscillating=0
+lattice a=5 b=6 s=0 N=30 cycles=11088 cyclestates=14513 max_density=0.500000 (p=1, state=32537631) half_cycles=72 half_oscillating=0

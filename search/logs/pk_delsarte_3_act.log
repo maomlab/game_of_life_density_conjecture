@@ -1,0 +1,12 @@
+p=3 penalty=act: 512 nodes
+  lambda=0: LP <= 0.500105 (47s)
+  lambda=-0.02500: LP <= 0.500109 (<= 1/2) (100s)
+  lambda=-0.03750: LP <= 0.500106 (<= 1/2) (178s)
+  lambda=-0.04375: LP <= 0.501108  (264s)
+  lambda=-0.04063: LP <= 0.500234  (351s)
+  lambda=-0.03906: LP <= 0.500127 (<= 1/2) (415s)
+  lambda=-0.03984: LP <= 0.500135 (<= 1/2) (494s)
+  lambda=-0.04023: LP <= 0.500172  (578s)
+  lambda=-0.04004: LP <= 0.500146 (<= 1/2) (660s)
+  lambda=-0.04014: LP <= 0.500164  (741s)
+p=3 act: smallest lambda with density <= 1/2 + lambda*act: about -0.0400 (bracket [-0.0401, -0.0400])

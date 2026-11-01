@@ -1,0 +1,4 @@
+lower 4x4 / upper 3x3: |W|=25 patterns=1490432 vars=524801 (12s)
+IPM c = 0.511227165272 (4660s)
+max lhs = 5112274/10000000 = 0.511227400; certified c = 51123/100000 = 0.511230 (4660s)
+saved logs/st44_round.pkl

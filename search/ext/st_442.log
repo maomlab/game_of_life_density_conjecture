@@ -1,0 +1,8 @@
+window 4x4x2: 142592288 patterns, vars 5335008 (92s)
+  beta 30: F=1.593040 upper=0.596572 E_pi f=0.436563 (5642s)
+  beta 100: F=0.650891 upper=0.537039 E_pi f=0.469979 (6700s)
+  beta 300: F=0.545494 upper=0.514988 E_pi f=0.502365 (10021s)
+  beta 1000: F=0.518709 upper=0.510873 E_pi f=0.510041 (10351s)
+  beta 3000: F=0.512441 upper=0.510475 E_pi f=0.510534 (10374s)
+  beta 10000: F=0.510976 upper=0.510392 E_pi f=0.510489 (10391s)
+RESULT st 4x4x2: upper bound 0.510392

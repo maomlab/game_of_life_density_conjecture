@@ -1,0 +1,1091 @@
+# N=1: 1 lattices up to symmetry
+lattice a=1 b=1 s=0 N=1 cycles=1 cyclestates=1 max_density=0.000000 (p=1, state=0) half_cycles=0 half_oscillating=0 max_phase=0/1 (p=1, state=0) max_phase_p2=-1/1 (state=0) phase_by_p=1:0,
+# N=2: 2 lattices up to symmetry
+lattice a=1 b=2 s=0 N=2 cycles=3 cyclestates=3 max_density=0.500000 (p=1, state=1) half_cycles=2 half_oscillating=0 max_phase=1/2 (p=1, state=1) max_phase_p2=-1/2 (state=0) phase_by_p=1:1,
+lattice a=2 b=1 s=1 N=2 cycles=1 cyclestates=1 max_density=0.000000 (p=1, state=0) half_cycles=0 half_oscillating=0 max_phase=0/2 (p=1, state=0) max_phase_p2=-1/2 (state=0) phase_by_p=1:0,
+# N=3: 2 lattices up to symmetry
+lattice a=1 b=3 s=0 N=3 cycles=1 cyclestates=1 max_density=0.000000 (p=1, state=0) half_cycles=0 half_oscillating=0 max_phase=0/3 (p=1, state=0) max_phase_p2=-1/3 (state=0) phase_by_p=1:0,
+lattice a=3 b=1 s=1 N=3 cycles=1 cyclestates=1 max_density=0.000000 (p=1, state=0) half_cycles=0 half_oscillating=0 max_phase=0/3 (p=1, state=0) max_phase_p2=-1/3 (state=0) phase_by_p=1:0,
+# N=4: 4 lattices up to symmetry
+lattice a=1 b=4 s=0 N=4 cycles=5 cyclestates=7 max_density=0.500000 (p=2, state=3) half_cycles=4 half_oscillating=2 max_phase=2/4 (p=2, state=3) max_phase_p2=2/4 (state=3) phase_by_p=1:2,2:2,
+lattice a=4 b=1 s=1 N=4 cycles=5 cyclestates=5 max_density=0.250000 (p=1, state=1) half_cycles=0 half_oscillating=0 max_phase=1/4 (p=1, state=1) max_phase_p2=-1/4 (state=0) phase_by_p=1:1,
+lattice a=2 b=2 s=1 N=4 cycles=7 cyclestates=7 max_density=0.500000 (p=1, state=12) half_cycles=6 half_oscillating=0 max_phase=2/4 (p=1, state=12) max_phase_p2=-1/4 (state=0) phase_by_p=1:2,
+lattice a=2 b=2 s=0 N=4 cycles=5 cyclestates=5 max_density=0.500000 (p=1, state=3) half_cycles=4 half_oscillating=0 max_phase=2/4 (p=1, state=3) max_phase_p2=-1/4 (state=0) phase_by_p=1:2,
+# N=5: 3 lattices up to symmetry
+lattice a=1 b=5 s=0 N=5 cycles=1 cyclestates=1 max_density=0.000000 (p=1, state=0) half_cycles=0 half_oscillating=0 max_phase=0/5 (p=1, state=0) max_phase_p2=-1/5 (state=0) phase_by_p=1:0,
+lattice a=5 b=1 s=1 N=5 cycles=6 cyclestates=6 max_density=0.200000 (p=1, state=1) half_cycles=0 half_oscillating=0 max_phase=1/5 (p=1, state=1) max_phase_p2=-1/5 (state=0) phase_by_p=1:1,
+lattice a=5 b=1 s=2 N=5 cycles=11 cyclestates=11 max_density=0.400000 (p=1, state=3) half_cycles=0 half_oscillating=0 max_phase=2/5 (p=1, state=3) max_phase_p2=-1/5 (state=0) phase_by_p=1:2,
+# N=6: 5 lattices up to symmetry
+lattice a=1 b=6 s=0 N=6 cycles=3 cyclestates=3 max_density=0.500000 (p=1, state=21) half_cycles=2 half_oscillating=0 max_phase=3/6 (p=1, state=21) max_phase_p2=-1/6 (state=0) phase_by_p=1:3,
+lattice a=6 b=1 s=1 N=6 cycles=13 cyclestates=13 max_density=0.333333 (p=1, state=5) half_cycles=0 half_oscillating=0 max_phase=2/6 (p=1, state=5) max_phase_p2=-1/6 (state=0) phase_by_p=1:2,
+lattice a=3 b=2 s=1 N=6 cycles=3 cyclestates=3 max_density=0.500000 (p=1, state=7) half_cycles=2 half_oscillating=0 max_phase=3/6 (p=1, state=7) max_phase_p2=-1/6 (state=0) phase_by_p=1:3,
+lattice a=2 b=3 s=1 N=6 cycles=7 cyclestates=7 max_density=0.500000 (p=1, state=21) half_cycles=6 half_oscillating=0 max_phase=3/6 (p=1, state=21) max_phase_p2=-1/6 (state=0) phase_by_p=1:3,
+lattice a=2 b=3 s=0 N=6 cycles=3 cyclestates=3 max_density=0.500000 (p=1, state=21) half_cycles=2 half_oscillating=0 max_phase=3/6 (p=1, state=21) max_phase_p2=-1/6 (state=0) phase_by_p=1:3,
+# N=7: 3 lattices up to symmetry
+BEST a=1 b=7 s=0 N=7 p=7 avgpop=21 avgph=3 avgstate=11 phpop=21 maxph=3 phstate=11
+lattice a=1 b=7 s=0 N=7 cycles=3 cyclestates=15 max_density=0.428571 (p=7, state=11) half_cycles=0 half_oscillating=0 max_phase=3/7 (p=7, state=11) max_phase_p2=-1/7 (state=0) phase_by_p=1:0,7:3,
+lattice a=7 b=1 s=1 N=7 cycles=15 cyclestates=15 max_density=0.285714 (p=1, state=40) half_cycles=0 half_oscillating=0 max_phase=2/7 (p=1, state=40) max_phase_p2=-1/7 (state=0) phase_by_p=1:2,
+BEST a=7 b=1 s=2 N=7 p=3 avgpop=8 avgph=4 avgstate=53 phpop=8 maxph=4 phstate=53
+lattice a=7 b=1 s=2 N=7 cycles=22 cyclestates=36 max_density=0.428571 (p=1, state=19) half_cycles=0 half_oscillating=0 max_phase=4/7 (p=3, state=53) max_phase_p2=-1/7 (state=0) phase_by_p=1:3,3:4,
+# N=8: 7 lattices up to symmetry
+BEST a=1 b=8 s=0 N=8 p=4 avgpop=12 avgph=4 avgstate=141 phpop=12 maxph=4 phstate=141
+BEST a=1 b=8 s=0 N=8 p=6 avgpop=20 avgph=6 avgstate=207 phpop=20 maxph=6 phstate=207
+lattice a=1 b=8 s=0 N=8 cycles=13 cyclestates=47 max_density=0.500000 (p=2, state=51) half_cycles=4 half_oscillating=2 max_phase=6/8 (p=6, state=207) max_phase_p2=4/8 (state=51) phase_by_p=1:4,2:4,4:4,6:6,
+BEST a=8 b=1 s=1 N=8 p=4 avgpop=12 avgph=4 avgstate=135 phpop=12 maxph=4 phstate=135
+BEST a=8 b=1 s=1 N=8 p=8 avgpop=24 avgph=3 avgstate=19 phpop=24 maxph=3 phstate=19
+lattice a=8 b=1 s=1 N=8 cycles=27 cyclestates=53 max_density=0.375000 (p=4, state=132) half_cycles=0 half_oscillating=0 max_phase=4/8 (p=4, state=135) max_phase_p2=-1/8 (state=0) phase_by_p=1:2,4:4,8:3,
+BEST a=4 b=2 s=1 N=8 p=4 avgpop=12 avgph=4 avgstate=57 phpop=12 maxph=4 phstate=57
+lattice a=4 b=2 s=1 N=8 cycles=11 cyclestates=23 max_density=0.500000 (p=1, state=15) half_cycles=6 half_oscillating=0 max_phase=4/8 (p=1, state=15) max_phase_p2=-1/8 (state=0) phase_by_p=1:4,4:4,
+lattice a=8 b=1 s=3 N=8 cycles=33 cyclestates=45 max_density=0.500000 (p=1, state=15) half_cycles=16 half_oscillating=0 max_phase=4/8 (p=1, state=15) max_phase_p2=2/8 (state=3) phase_by_p=1:4,2:2,
+lattice a=2 b=4 s=1 N=8 cycles=13 cyclestates=15 max_density=0.500000 (p=2, state=15) half_cycles=12 half_oscillating=2 max_phase=4/8 (p=2, state=15) max_phase_p2=4/8 (state=15) phase_by_p=1:4,2:4,
+lattice a=2 b=4 s=0 N=8 cycles=15 cyclestates=21 max_density=0.500000 (p=2, state=15) half_cycles=14 half_oscillating=6 max_phase=4/8 (p=2, state=15) max_phase_p2=4/8 (state=15) phase_by_p=1:4,2:4,
+lattice a=4 b=2 s=2 N=8 cycles=13 cyclestates=13 max_density=0.500000 (p=1, state=240) half_cycles=4 half_oscillating=0 max_phase=4/8 (p=1, state=240) max_phase_p2=-1/8 (state=0) phase_by_p=1:4,
+# N=9: 5 lattices up to symmetry
+BEST a=1 b=9 s=0 N=9 p=4 avgpop=14 avgph=6 avgstate=252 phpop=14 maxph=6 phstate=252
+lattice a=1 b=9 s=0 N=9 cycles=10 cyclestates=37 max_density=0.388889 (p=4, state=72) half_cycles=0 half_oscillating=0 max_phase=6/9 (p=4, state=252) max_phase_p2=-1/9 (state=0) phase_by_p=1:0,4:6,
+lattice a=9 b=1 s=1 N=9 cycles=28 cyclestates=28 max_density=0.222222 (p=1, state=136) half_cycles=0 half_oscillating=0 max_phase=2/9 (p=1, state=136) max_phase_p2=-1/9 (state=0) phase_by_p=1:2,
+lattice a=9 b=1 s=2 N=9 cycles=37 cyclestates=46 max_density=0.444444 (p=1, state=51) half_cycles=0 half_oscillating=0 max_phase=4/9 (p=1, state=51) max_phase_p2=2/9 (state=5) phase_by_p=1:4,2:2,
+lattice a=3 b=3 s=1 N=9 cycles=127 cyclestates=127 max_density=0.444444 (p=1, state=15) half_cycles=0 half_oscillating=0 max_phase=4/9 (p=1, state=15) max_phase_p2=-1/9 (state=0) phase_by_p=1:4,
+lattice a=3 b=3 s=0 N=9 cycles=127 cyclestates=127 max_density=0.444444 (p=1, state=15) half_cycles=0 half_oscillating=0 max_phase=4/9 (p=1, state=15) max_phase_p2=-1/9 (state=0) phase_by_p=1:4,
+# N=10: 7 lattices up to symmetry
+BEST a=1 b=10 s=0 N=10 p=4 avgpop=16 avgph=6 avgstate=783 phpop=16 maxph=6 phstate=783
+BEST a=1 b=10 s=0 N=10 p=6 avgpop=26 avgph=5 avgstate=572 phpop=26 maxph=5 phstate=572
+lattice a=1 b=10 s=0 N=10 cycles=28 cyclestates=123 max_density=0.500000 (p=1, state=341) half_cycles=2 half_oscillating=0 max_phase=6/10 (p=4, state=910) max_phase_p2=-1/10 (state=0) phase_by_p=1:5,4:6,6:5,
+lattice a=10 b=1 s=1 N=10 cycles=46 cyclestates=46 max_density=0.300000 (p=1, state=69) half_cycles=0 half_oscillating=0 max_phase=3/10 (p=1, state=69) max_phase_p2=-1/10 (state=0) phase_by_p=1:3,
+BEST a=5 b=2 s=1 N=10 p=30 avgpop=130 avgph=5 avgstate=179 phpop=130 maxph=5 phstate=179
+lattice a=5 b=2 s=1 N=10 cycles=35 cyclestates=113 max_density=0.500000 (p=1, state=31) half_cycles=2 half_oscillating=0 max_phase=5/10 (p=1, state=31) max_phase_p2=3/10 (state=38) phase_by_p=1:5,2:3,30:5,
+lattice a=10 b=1 s=3 N=10 cycles=11 cyclestates=11 max_density=0.400000 (p=1, state=99) half_cycles=0 half_oscillating=0 max_phase=4/10 (p=1, state=99) max_phase_p2=-1/10 (state=0) phase_by_p=1:4,
+lattice a=5 b=2 s=2 N=10 cycles=43 cyclestates=58 max_density=0.500000 (p=1, state=31) half_cycles=12 half_oscillating=0 max_phase=5/10 (p=1, state=31) max_phase_p2=2/10 (state=3) phase_by_p=1:5,2:2,
+BEST a=2 b=5 s=1 N=10 p=10 avgpop=35 avgph=4 avgstate=773 phpop=35 maxph=4 phstate=773
+lattice a=2 b=5 s=1 N=10 cycles=15 cyclestates=51 max_density=0.500000 (p=1, state=341) half_cycles=10 half_oscillating=0 max_phase=5/10 (p=1, state=341) max_phase_p2=-1/10 (state=0) phase_by_p=1:5,10:4,
+BEST a=2 b=5 s=0 N=10 p=10 avgpop=35 avgph=4 avgstate=773 phpop=35 maxph=4 phstate=773
+lattice a=2 b=5 s=0 N=10 cycles=17 cyclestates=53 max_density=0.500000 (p=1, state=341) half_cycles=12 half_oscillating=0 max_phase=5/10 (p=1, state=341) max_phase_p2=-1/10 (state=0) phase_by_p=1:5,10:4,
+# N=11: 4 lattices up to symmetry
+BEST a=1 b=11 s=0 N=11 p=4 avgpop=16 avgph=6 avgstate=1806 phpop=16 maxph=6 phstate=1806
+BEST a=1 b=11 s=0 N=11 p=5 avgpop=22 avgph=6 avgstate=1848 phpop=22 maxph=6 phstate=1848
+BEST a=1 b=11 s=0 N=11 p=11 avgpop=55 avgph=5 avgstate=1159 phpop=55 maxph=5 phstate=1159
+lattice a=1 b=11 s=0 N=11 cycles=25 cyclestates=122 max_density=0.454545 (p=11, state=1159) half_cycles=0 half_oscillating=0 max_phase=6/11 (p=4, state=1806) max_phase_p2=-1/11 (state=0) phase_by_p=1:0,4:6,5:6,11:5,
+lattice a=11 b=1 s=1 N=11 cycles=67 cyclestates=67 max_density=0.272727 (p=1, state=69) half_cycles=0 half_oscillating=0 max_phase=3/11 (p=1, state=69) max_phase_p2=-1/11 (state=0) phase_by_p=1:3,
+lattice a=11 b=1 s=2 N=11 cycles=78 cyclestates=100 max_density=0.454545 (p=1, state=203) half_cycles=0 half_oscillating=0 max_phase=5/11 (p=1, state=203) max_phase_p2=3/11 (state=37) phase_by_p=1:5,2:3,
+lattice a=11 b=1 s=3 N=11 cycles=45 cyclestates=45 max_density=0.454545 (p=1, state=796) half_cycles=0 half_oscillating=0 max_phase=5/11 (p=1, state=796) max_phase_p2=-1/11 (state=0) phase_by_p=1:5,
+# N=12: 11 lattices up to symmetry
+BEST a=1 b=12 s=0 N=12 p=4 avgpop=16 avgph=6 avgstate=3598 phpop=16 maxph=6 phstate=3598
+BEST a=1 b=12 s=0 N=12 p=5 avgpop=24 avgph=8 avgstate=3375 phpop=24 maxph=8 phstate=3375
+lattice a=1 b=12 s=0 N=12 cycles=23 cyclestates=91 max_density=0.500000 (p=2, state=819) half_cycles=4 half_oscillating=2 max_phase=8/12 (p=5, state=3375) max_phase_p2=6/12 (state=819) phase_by_p=1:6,2:6,4:6,5:8,
+BEST a=12 b=1 s=1 N=12 p=6 avgpop=24 avgph=5 avgstate=2168 phpop=24 maxph=5 phstate=2168
+lattice a=12 b=1 s=1 N=12 cycles=109 cyclestates=149 max_density=0.333333 (p=6, state=2120) half_cycles=0 half_oscillating=0 max_phase=5/12 (p=6, state=2168) max_phase_p2=-1/12 (state=0) phase_by_p=1:4,6:5,
+lattice a=6 b=2 s=1 N=12 cycles=79 cyclestates=115 max_density=0.500000 (p=1, state=63) half_cycles=18 half_oscillating=0 max_phase=6/12 (p=1, state=63) max_phase_p2=4/12 (state=78) phase_by_p=1:6,2:4,
+lattice a=4 b=3 s=1 N=12 cycles=35 cyclestates=35 max_density=0.500000 (p=1, state=1450) half_cycles=6 half_oscillating=0 max_phase=6/12 (p=1, state=1450) max_phase_p2=-1/12 (state=0) phase_by_p=1:6,
+lattice a=3 b=4 s=1 N=12 cycles=41 cyclestates=43 max_density=0.500000 (p=2, state=63) half_cycles=4 half_oscillating=2 max_phase=6/12 (p=2, state=63) max_phase_p2=6/12 (state=63) phase_by_p=1:6,2:6,
+lattice a=12 b=1 s=5 N=12 cycles=131 cyclestates=185 max_density=0.500000 (p=1, state=63) half_cycles=48 half_oscillating=12 max_phase=6/12 (p=1, state=63) max_phase_p2=6/12 (state=175) phase_by_p=1:6,2:6,
+BEST a=2 b=6 s=1 N=12 p=12 avgpop=42 avgph=4 avgstate=3077 phpop=42 maxph=4 phstate=3077
+lattice a=2 b=6 s=1 N=12 cycles=23 cyclestates=67 max_density=0.500000 (p=1, state=3276) half_cycles=18 half_oscillating=0 max_phase=6/12 (p=1, state=3276) max_phase_p2=-1/12 (state=0) phase_by_p=1:6,12:4,
+BEST a=2 b=6 s=0 N=12 p=6 avgpop=21 avgph=4 avgstate=3077 phpop=21 maxph=4 phstate=3077
+lattice a=2 b=6 s=0 N=12 cycles=31 cyclestates=71 max_density=0.500000 (p=1, state=819) half_cycles=22 half_oscillating=0 max_phase=6/12 (p=1, state=819) max_phase_p2=-1/12 (state=0) phase_by_p=1:6,6:4,
+lattice a=6 b=2 s=2 N=12 cycles=35 cyclestates=53 max_density=0.500000 (p=1, state=63) half_cycles=4 half_oscillating=0 max_phase=6/12 (p=1, state=63) max_phase_p2=2/12 (state=3) phase_by_p=1:6,2:2,
+lattice a=4 b=3 s=2 N=12 cycles=31 cyclestates=43 max_density=0.500000 (p=1, state=1365) half_cycles=6 half_oscillating=0 max_phase=6/12 (p=1, state=1365) max_phase_p2=5/12 (state=355) phase_by_p=1:6,2:5,
+lattice a=3 b=4 s=0 N=12 cycles=41 cyclestates=43 max_density=0.500000 (p=2, state=63) half_cycles=4 half_oscillating=2 max_phase=6/12 (p=2, state=63) max_phase_p2=6/12 (state=63) phase_by_p=1:6,2:6,
+# N=13: 5 lattices up to symmetry
+BEST a=1 b=13 s=0 N=13 p=5 avgpop=24 avgph=8 avgstate=7470 phpop=24 maxph=8 phstate=7470
+lattice a=1 b=13 s=0 N=13 cycles=14 cyclestates=66 max_density=0.369231 (p=5, state=528) half_cycles=0 half_oscillating=0 max_phase=8/13 (p=5, state=7470) max_phase_p2=-1/13 (state=0) phase_by_p=1:0,5:8,
+lattice a=13 b=1 s=1 N=13 cycles=144 cyclestates=144 max_density=0.307692 (p=1, state=325) half_cycles=0 half_oscillating=0 max_phase=4/13 (p=1, state=325) max_phase_p2=-1/13 (state=0) phase_by_p=1:4,
+lattice a=13 b=1 s=2 N=13 cycles=144 cyclestates=196 max_density=0.461538 (p=1, state=811) half_cycles=0 half_oscillating=0 max_phase=6/13 (p=1, state=811) max_phase_p2=4/13 (state=85) phase_by_p=1:6,2:4,
+lattice a=13 b=1 s=3 N=13 cycles=66 cyclestates=66 max_density=0.461538 (p=1, state=1806) half_cycles=0 half_oscillating=0 max_phase=6/13 (p=1, state=1806) max_phase_p2=-1/13 (state=0) phase_by_p=1:6,
+BEST a=13 b=1 s=5 N=13 p=52 avgpop=247 avgph=7 avgstate=5096 phpop=247 maxph=7 phstate=5096
+lattice a=13 b=1 s=5 N=13 cycles=161 cyclestates=391 max_density=0.461538 (p=1, state=63) half_cycles=0 half_oscillating=0 max_phase=7/13 (p=52, state=5096) max_phase_p2=6/13 (state=315) phase_by_p=1:6,2:6,52:7,
+# N=14: 8 lattices up to symmetry
+BEST a=1 b=14 s=0 N=14 p=7 avgpop=42 avgph=6 avgstate=1419 phpop=42 maxph=6 phstate=1419
+BEST a=1 b=14 s=0 N=14 p=12 avgpop=72 avgph=7 avgstate=7730 phpop=72 maxph=7 phstate=7730
+lattice a=1 b=14 s=0 N=14 cycles=19 cyclestates=185 max_density=0.500000 (p=1, state=5461) half_cycles=2 half_oscillating=0 max_phase=7/14 (p=12, state=7730) max_phase_p2=-1/14 (state=0) phase_by_p=1:7,7:6,12:7,
+lattice a=14 b=1 s=1 N=14 cycles=211 cyclestates=211 max_density=0.285714 (p=1, state=5160) half_cycles=0 half_oscillating=0 max_phase=4/14 (p=1, state=5160) max_phase_p2=-1/14 (state=0) phase_by_p=1:4,
+BEST a=7 b=2 s=1 N=14 p=3 avgpop=16 avgph=8 avgstate=14479 phpop=16 maxph=8 phstate=14479
+BEST a=7 b=2 s=1 N=14 p=4 avgpop=18 avgph=5 avgstate=2243 phpop=18 maxph=5 phstate=2243
+lattice a=7 b=2 s=1 N=14 cycles=199 cyclestates=332 max_density=0.500000 (p=1, state=127) half_cycles=16 half_oscillating=0 max_phase=8/14 (p=3, state=14479) max_phase_p2=6/14 (state=1434) phase_by_p=1:7,2:6,3:8,4:5,
+BEST a=14 b=1 s=3 N=14 p=3 avgpop=16 avgph=8 avgstate=14457 phpop=16 maxph=8 phstate=14457
+lattice a=14 b=1 s=3 N=14 cycles=134 cyclestates=190 max_density=0.428571 (p=1, state=1806) half_cycles=0 half_oscillating=0 max_phase=8/14 (p=3, state=14457) max_phase_p2=3/14 (state=131) phase_by_p=1:6,2:3,3:8,
+BEST a=7 b=2 s=3 N=14 p=3 avgpop=16 avgph=8 avgstate=11098 phpop=16 maxph=8 phstate=11098
+BEST a=7 b=2 s=3 N=14 p=4 avgpop=24 avgph=6 avgstate=5173 phpop=24 maxph=6 phstate=5173
+BEST a=7 b=2 s=3 N=14 p=6 avgpop=32 avgph=6 avgstate=12678 phpop=32 maxph=6 phstate=12678
+lattice a=7 b=2 s=3 N=14 cycles=115 cyclestates=304 max_density=0.500000 (p=1, state=127) half_cycles=2 half_oscillating=0 max_phase=8/14 (p=3, state=11098) max_phase_p2=6/14 (state=2505) phase_by_p=1:7,2:6,3:8,4:6,6:6,
+BEST a=7 b=2 s=2 N=14 p=4 avgpop=22 avgph=8 avgstate=12771 phpop=22 maxph=8 phstate=12771
+BEST a=7 b=2 s=2 N=14 p=14 avgpop=56 avgph=4 avgstate=135 phpop=56 maxph=4 phstate=135
+BEST a=7 b=2 s=2 N=14 p=28 avgpop=112 avgph=4 avgstate=163 phpop=112 maxph=4 phstate=163
+lattice a=7 b=2 s=2 N=14 cycles=170 cyclestates=381 max_density=0.500000 (p=1, state=127) half_cycles=30 half_oscillating=0 max_phase=8/14 (p=4, state=12771) max_phase_p2=6/14 (state=686) phase_by_p=1:7,2:6,4:8,14:4,28:4,
+BEST a=2 b=7 s=1 N=14 p=7 avgpop=42 avgph=6 avgstate=207 phpop=42 maxph=6 phstate=207
+BEST a=2 b=7 s=1 N=14 p=14 avgpop=49 avgph=4 avgstate=12293 phpop=49 maxph=4 phstate=12293
+lattice a=2 b=7 s=1 N=14 cycles=35 cyclestates=99 max_density=0.500000 (p=1, state=5461) half_cycles=28 half_oscillating=0 max_phase=7/14 (p=1, state=5461) max_phase_p2=-1/14 (state=0) phase_by_p=1:7,7:6,14:4,
+BEST a=2 b=7 s=0 N=14 p=7 avgpop=42 avgph=6 avgstate=207 phpop=42 maxph=6 phstate=207
+BEST a=2 b=7 s=0 N=14 p=14 avgpop=49 avgph=4 avgstate=12293 phpop=49 maxph=4 phstate=12293
+lattice a=2 b=7 s=0 N=14 cycles=37 cyclestates=101 max_density=0.500000 (p=1, state=5461) half_cycles=30 half_oscillating=0 max_phase=7/14 (p=1, state=5461) max_phase_p2=-1/14 (state=0) phase_by_p=1:7,7:6,14:4,
+# N=15: 8 lattices up to symmetry
+BEST a=1 b=15 s=0 N=15 p=20 avgpop=110 avgph=8 avgstate=8098 phpop=110 maxph=8 phstate=8098
+lattice a=1 b=15 s=0 N=15 cycles=7 cyclestates=121 max_density=0.366667 (p=20, state=1544) half_cycles=0 half_oscillating=0 max_phase=8/15 (p=20, state=8098) max_phase_p2=-1/15 (state=0) phase_by_p=1:0,20:8,
+BEST a=15 b=1 s=1 N=15 p=45 avgpop=240 avgph=6 avgstate=17348 phpop=240 maxph=6 phstate=17348
+lattice a=15 b=1 s=1 N=15 cycles=308 cyclestates=396 max_density=0.355556 (p=45, state=579) half_cycles=0 half_oscillating=0 max_phase=6/15 (p=45, state=17348) max_phase_p2=-1/15 (state=0) phase_by_p=1:4,45:6,
+lattice a=15 b=1 s=2 N=15 cycles=251 cyclestates=341 max_density=0.466667 (p=1, state=3243) half_cycles=0 half_oscillating=0 max_phase=7/15 (p=1, state=3243) max_phase_p2=5/15 (state=341) phase_by_p=1:7,2:5,
+P2PHASE a=5 b=3 s=1 pop=8 state=23130
+P2PHASE a=5 b=3 s=1 pop=8 state=10605
+P2PHASE a=5 b=3 s=1 pop=8 state=13493
+P2PHASE a=5 b=3 s=1 pop=8 state=21210
+P2PHASE a=5 b=3 s=1 pop=8 state=5814
+P2PHASE a=5 b=3 s=1 pop=8 state=22226
+P2PHASE a=5 b=3 s=1 pop=8 state=19275
+P2PHASE a=5 b=3 s=1 pop=8 state=9653
+P2PHASE a=5 b=3 s=1 pop=8 state=26955
+P2PHASE a=5 b=3 s=1 pop=8 state=11565
+P2PHASE a=5 b=3 s=1 pop=8 state=11685
+P2PHASE a=5 b=3 s=1 pop=8 state=23370
+P2PHASE a=5 b=3 s=1 pop=8 state=22166
+P2PHASE a=5 b=3 s=1 pop=8 state=14004
+P2PHASE a=5 b=3 s=1 pop=8 state=26985
+lattice a=5 b=3 s=1 N=15 cycles=281 cyclestates=296 max_density=0.466667 (p=2, state=21066) half_cycles=0 half_oscillating=0 max_phase=8/15 (p=2, state=23130) max_phase_p2=8/15 (state=23130) phase_by_p=1:7,2:8,
+BEST a=15 b=1 s=4 N=15 p=6 avgpop=36 avgph=7 avgstate=26771 phpop=36 maxph=7 phstate=26771
+BEST a=15 b=1 s=4 N=15 p=10 avgpop=56 avgph=8 avgstate=3191 phpop=56 maxph=8 phstate=3191
+lattice a=15 b=1 s=4 N=15 cycles=226 cyclestates=471 max_density=0.466667 (p=1, state=7228) half_cycles=0 half_oscillating=0 max_phase=8/15 (p=10, state=3191) max_phase_p2=3/15 (state=7) phase_by_p=1:7,2:3,6:7,10:8,
+lattice a=3 b=5 s=1 N=15 cycles=121 cyclestates=121 max_density=0.466667 (p=1, state=967) half_cycles=0 half_oscillating=0 max_phase=7/15 (p=1, state=967) max_phase_p2=-1/15 (state=0) phase_by_p=1:7,
+BEST a=5 b=3 s=2 N=15 p=4 avgpop=26 avgph=7 avgstate=1335 phpop=26 maxph=7 phstate=1335
+BEST a=5 b=3 s=2 N=15 p=5 avgpop=30 avgph=8 avgstate=21197 phpop=30 maxph=8 phstate=21197
+lattice a=5 b=3 s=2 N=15 cycles=231 cyclestates=366 max_density=0.466667 (p=1, state=21157) half_cycles=0 half_oscillating=0 max_phase=8/15 (p=5, state=21197) max_phase_p2=3/15 (state=38) phase_by_p=1:7,2:3,4:7,5:8,
+lattice a=3 b=5 s=0 N=15 cycles=121 cyclestates=121 max_density=0.466667 (p=1, state=967) half_cycles=0 half_oscillating=0 max_phase=7/15 (p=1, state=967) max_phase_p2=-1/15 (state=0) phase_by_p=1:7,
+# N=16: 12 lattices up to symmetry
+BEST a=1 b=16 s=0 N=16 p=4 avgpop=24 avgph=8 avgstate=36237 phpop=24 maxph=8 phstate=36237
+BEST a=1 b=16 s=0 N=16 p=6 avgpop=40 avgph=12 avgstate=59367 phpop=40 maxph=12 phstate=59367
+BEST a=1 b=16 s=0 N=16 p=12 avgpop=76 avgph=10 avgstate=50751 phpop=76 maxph=10 phstate=50751
+BEST a=1 b=16 s=0 N=16 p=14 avgpop=68 avgph=12 avgstate=56559 phpop=68 maxph=12 phstate=56559
+lattice a=1 b=16 s=0 N=16 cycles=45 cyclestates=447 max_density=0.500000 (p=2, state=13107) half_cycles=4 half_oscillating=2 max_phase=12/16 (p=14, state=56559) max_phase_p2=8/16 (state=13107) phase_by_p=1:8,2:8,4:8,6:12,12:10,14:12,
+BEST a=16 b=1 s=1 N=16 p=4 avgpop=24 avgph=8 avgstate=34695 phpop=24 maxph=8 phstate=34695
+BEST a=16 b=1 s=1 N=16 p=8 avgpop=48 avgph=6 avgstate=4883 phpop=48 maxph=6 phstate=4883
+lattice a=16 b=1 s=1 N=16 cycles=467 cyclestates=549 max_density=0.375000 (p=4, state=33924) half_cycles=0 half_oscillating=0 max_phase=8/16 (p=4, state=34695) max_phase_p2=-1/16 (state=0) phase_by_p=1:5,4:8,8:6,
+BEST a=8 b=2 s=1 N=16 p=4 avgpop=24 avgph=8 avgstate=26214 phpop=24 maxph=8 phstate=26214
+lattice a=8 b=2 s=1 N=16 cycles=339 cyclestates=471 max_density=0.500000 (p=1, state=255) half_cycles=22 half_oscillating=0 max_phase=8/16 (p=1, state=255) max_phase_p2=6/16 (state=318) phase_by_p=1:8,2:6,4:8,
+lattice a=16 b=1 s=3 N=16 cycles=393 cyclestates=413 max_density=0.500000 (p=1, state=50115) half_cycles=32 half_oscillating=0 max_phase=8/16 (p=1, state=50115) max_phase_p2=6/16 (state=819) phase_by_p=1:8,2:6,
+BEST a=4 b=4 s=1 N=16 p=16 avgpop=96 avgph=6 avgstate=63 phpop=96 maxph=6 phstate=63
+lattice a=4 b=4 s=1 N=16 cycles=159 cyclestates=255 max_density=0.500000 (p=2, state=255) half_cycles=12 half_oscillating=2 max_phase=8/16 (p=2, state=255) max_phase_p2=8/16 (state=255) phase_by_p=1:8,2:8,16:6,
+BEST a=8 b=2 s=3 N=16 p=4 avgpop=24 avgph=8 avgstate=13107 phpop=24 maxph=8 phstate=13107
+BEST a=8 b=2 s=3 N=16 p=8 avgpop=36 avgph=5 avgstate=55 phpop=36 maxph=5 phstate=55
+BEST a=8 b=2 s=3 N=16 p=32 avgpop=208 avgph=7 avgstate=43362 phpop=208 maxph=7 phstate=43362
+lattice a=8 b=2 s=3 N=16 cycles=133 cyclestates=279 max_density=0.500000 (p=1, state=255) half_cycles=6 half_oscillating=0 max_phase=8/16 (p=1, state=255) max_phase_p2=3/16 (state=19) phase_by_p=1:8,2:3,4:8,8:5,32:7,
+BEST a=16 b=1 s=7 N=16 p=3 avgpop=23 avgph=9 avgstate=17149 phpop=23 maxph=9 phstate=17149
+BEST a=16 b=1 s=7 N=16 p=4 avgpop=24 avgph=8 avgstate=34695 phpop=24 maxph=8 phstate=34695
+BEST a=16 b=1 s=7 N=16 p=8 avgpop=48 avgph=6 avgstate=4883 phpop=48 maxph=6 phstate=4883
+BEST a=16 b=1 s=7 N=16 p=32 avgpop=128 avgph=4 avgstate=3600 phpop=128 maxph=4 phstate=3600
+lattice a=16 b=1 s=7 N=16 cycles=279 cyclestates=581 max_density=0.500000 (p=1, state=255) half_cycles=64 half_oscillating=0 max_phase=9/16 (p=3, state=17149) max_phase_p2=7/16 (state=699) phase_by_p=1:8,2:7,3:9,4:8,8:6,32:4,
+BEST a=2 b=8 s=1 N=16 p=4 avgpop=24 avgph=8 avgstate=49395 phpop=24 maxph=8 phstate=49395
+BEST a=2 b=8 s=1 N=16 p=6 avgpop=40 avgph=12 avgstate=61695 phpop=40 maxph=12 phstate=61695
+BEST a=2 b=8 s=1 N=16 p=16 avgpop=56 avgph=4 avgstate=49157 phpop=56 maxph=4 phstate=49157
+lattice a=2 b=8 s=1 N=16 cycles=65 cyclestates=159 max_density=0.500000 (p=2, state=3855) half_cycles=52 half_oscillating=2 max_phase=12/16 (p=6, state=61695) max_phase_p2=8/16 (state=3855) phase_by_p=1:8,2:8,4:8,6:12,16:4,
+BEST a=2 b=8 s=0 N=16 p=4 avgpop=24 avgph=8 avgstate=49395 phpop=24 maxph=8 phstate=49395
+BEST a=2 b=8 s=0 N=16 p=6 avgpop=40 avgph=12 avgstate=61695 phpop=40 maxph=12 phstate=61695
+BEST a=2 b=8 s=0 N=16 p=8 avgpop=28 avgph=4 avgstate=49157 phpop=28 maxph=4 phstate=49157
+lattice a=2 b=8 s=0 N=16 cycles=71 cyclestates=165 max_density=0.500000 (p=2, state=3855) half_cycles=54 half_oscillating=6 max_phase=12/16 (p=6, state=61695) max_phase_p2=8/16 (state=3855) phase_by_p=1:8,2:8,4:8,6:12,8:4,
+BEST a=8 b=2 s=2 N=16 p=3 avgpop=22 avgph=8 avgstate=17711 phpop=22 maxph=8 phstate=17711
+BEST a=8 b=2 s=2 N=16 p=4 avgpop=24 avgph=8 avgstate=34755 phpop=24 maxph=8 phstate=34755
+BEST a=8 b=2 s=2 N=16 p=8 avgpop=48 avgph=6 avgstate=5001 phpop=48 maxph=6 phstate=5001
+BEST a=8 b=2 s=2 N=16 p=16 avgpop=64 avgph=4 avgstate=263 phpop=64 maxph=4 phstate=263
+lattice a=8 b=2 s=2 N=16 cycles=271 cyclestates=549 max_density=0.500000 (p=1, state=65280) half_cycles=36 half_oscillating=0 max_phase=8/16 (p=1, state=65280) max_phase_p2=4/16 (state=49158) phase_by_p=1:8,2:4,3:8,4:8,8:6,16:4,
+BEST a=4 b=4 s=2 N=16 p=4 avgpop=24 avgph=8 avgstate=39219 phpop=24 maxph=8 phstate=39219
+BEST a=4 b=4 s=2 N=16 p=8 avgpop=48 avgph=6 avgstate=63 phpop=48 maxph=6 phstate=63
+lattice a=4 b=4 s=2 N=16 cycles=107 cyclestates=213 max_density=0.500000 (p=2, state=255) half_cycles=14 half_oscillating=6 max_phase=8/16 (p=2, state=255) max_phase_p2=8/16 (state=255) phase_by_p=1:8,2:8,4:8,8:6,
+BEST a=4 b=4 s=0 N=16 p=4 avgpop=24 avgph=6 avgstate=63 phpop=24 maxph=6 phstate=63
+BEST a=4 b=4 s=0 N=16 p=8 avgpop=50 avgph=7 avgstate=36958 phpop=50 maxph=7 phstate=36958
+lattice a=4 b=4 s=0 N=16 cycles=345 cyclestates=1245 max_density=0.500000 (p=2, state=255) half_cycles=40 half_oscillating=28 max_phase=8/16 (p=2, state=255) max_phase_p2=8/16 (state=255) phase_by_p=1:8,2:8,4:6,8:7,
+# N=17: 6 lattices up to symmetry
+BEST a=1 b=17 s=0 N=17 p=4 avgpop=26 avgph=10 avgstate=129240 phpop=26 maxph=10 phstate=129240
+BEST a=1 b=17 s=0 N=17 p=12 avgpop=60 avgph=12 avgstate=61404 phpop=60 maxph=12 phstate=61404
+BEST a=1 b=17 s=0 N=17 p=26 avgpop=172 avgph=11 avgstate=130512 phpop=172 maxph=11 phstate=130512
+lattice a=1 b=17 s=0 N=17 cycles=52 cyclestates=715 max_density=0.389140 (p=26, state=271) half_cycles=0 half_oscillating=0 max_phase=12/17 (p=12, state=61404) max_phase_p2=-1/17 (state=0) phase_by_p=1:0,4:10,12:12,26:11,
+lattice a=17 b=1 s=1 N=17 cycles=664 cyclestates=664 max_density=0.294118 (p=1, state=4421) half_cycles=0 half_oscillating=0 max_phase=5/17 (p=1, state=4421) max_phase_p2=-1/17 (state=0) phase_by_p=1:5,
+lattice a=17 b=1 s=2 N=17 cycles=443 cyclestates=613 max_density=0.470588 (p=1, state=43669) half_cycles=0 half_oscillating=0 max_phase=8/17 (p=1, state=43669) max_phase_p2=6/17 (state=1365) phase_by_p=1:8,2:6,
+BEST a=17 b=1 s=3 N=17 p=3 avgpop=23 avgph=9 avgstate=14791 phpop=23 maxph=9 phstate=14791
+lattice a=17 b=1 s=3 N=17 cycles=392 cyclestates=426 max_density=0.470588 (p=1, state=99267) half_cycles=0 half_oscillating=0 max_phase=9/17 (p=3, state=14791) max_phase_p2=-1/17 (state=0) phase_by_p=1:8,3:9,
+BEST a=17 b=1 s=4 N=17 p=32 avgpop=192 avgph=9 avgstate=59173 phpop=192 maxph=9 phstate=59173
+lattice a=17 b=1 s=4 N=17 cycles=256 cyclestates=851 max_density=0.470588 (p=1, state=123360) half_cycles=0 half_oscillating=0 max_phase=9/17 (p=32, state=59173) max_phase_p2=8/17 (state=66475) phase_by_p=1:8,2:8,32:9,
+P2PHASE a=17 b=1 s=5 pop=9 state=7951
+P2PHASE a=17 b=1 s=5 pop=9 state=69511
+P2PHASE a=17 b=1 s=5 pop=9 state=69391
+P2PHASE a=17 b=1 s=5 pop=9 state=7711
+P2PHASE a=17 b=1 s=5 pop=9 state=15902
+P2PHASE a=17 b=1 s=5 pop=9 state=15422
+P2PHASE a=17 b=1 s=5 pop=9 state=31804
+P2PHASE a=17 b=1 s=5 pop=9 state=30844
+P2PHASE a=17 b=1 s=5 pop=9 state=63608
+P2PHASE a=17 b=1 s=5 pop=9 state=61688
+P2PHASE a=17 b=1 s=5 pop=9 state=100231
+P2PHASE a=17 b=1 s=5 pop=9 state=115651
+P2PHASE a=17 b=1 s=5 pop=9 state=127216
+P2PHASE a=17 b=1 s=5 pop=9 state=115681
+P2PHASE a=17 b=1 s=5 pop=9 state=123376
+P2PHASE a=17 b=1 s=5 pop=9 state=123361
+P2PHASE a=17 b=1 s=5 pop=9 state=100291
+BEST a=17 b=1 s=5 N=17 p=5 avgpop=34 avgph=10 avgstate=64620 phpop=34 maxph=10 phstate=64620
+lattice a=17 b=1 s=5 N=17 cycles=222 cyclestates=307 max_density=0.470588 (p=1, state=108874) half_cycles=0 half_oscillating=0 max_phase=10/17 (p=5, state=64620) max_phase_p2=9/17 (state=7951) phase_by_p=1:8,2:9,5:10,
+# N=18: 13 lattices up to symmetry
+BEST a=1 b=18 s=0 N=18 p=4 avgpop=28 avgph=12 avgstate=147231 phpop=28 maxph=12 phstate=147231
+BEST a=1 b=18 s=0 N=18 p=12 avgpop=64 avgph=12 avgstate=225519 phpop=64 maxph=12 phstate=225519
+BEST a=1 b=18 s=0 N=18 p=18 avgpop=136 avgph=10 avgstate=25341 phpop=136 maxph=10 phstate=25341
+lattice a=1 b=18 s=0 N=18 cycles=84 cyclestates=669 max_density=0.500000 (p=1, state=87381) half_cycles=2 half_oscillating=0 max_phase=12/18 (p=12, state=243950) max_phase_p2=-1/18 (state=0) phase_by_p=1:9,4:12,12:12,18:10,
+lattice a=18 b=1 s=1 N=18 cycles=976 cyclestates=976 max_density=0.333333 (p=1, state=20805) half_cycles=0 half_oscillating=0 max_phase=6/18 (p=1, state=20805) max_phase_p2=-1/18 (state=0) phase_by_p=1:6,
+lattice a=9 b=2 s=1 N=18 cycles=678 cyclestates=912 max_density=0.500000 (p=1, state=511) half_cycles=20 half_oscillating=0 max_phase=9/18 (p=1, state=511) max_phase_p2=7/18 (state=638) phase_by_p=1:9,2:7,
+BEST a=6 b=3 s=1 N=18 p=3 avgpop=24 avgph=8 avgstate=59946 phpop=24 maxph=8 phstate=59946
+BEST a=6 b=3 s=1 N=18 p=6 avgpop=48 avgph=9 avgstate=22126 phpop=48 maxph=9 phstate=22126
+lattice a=6 b=3 s=1 N=18 cycles=523 cyclestates=655 max_density=0.500000 (p=1, state=88746) half_cycles=6 half_oscillating=0 max_phase=9/18 (p=1, state=88746) max_phase_p2=8/18 (state=91786) phase_by_p=1:9,2:8,3:8,6:9,
+BEST a=9 b=2 s=4 N=18 p=4 avgpop=28 avgph=8 avgstate=83416 phpop=28 maxph=8 phstate=83416
+BEST a=9 b=2 s=4 N=18 p=8 avgpop=56 avgph=10 avgstate=246768 phpop=56 maxph=10 phstate=246768
+BEST a=9 b=2 s=4 N=18 p=54 avgpop=234 avgph=5 avgstate=181760 phpop=234 maxph=5 phstate=181760
+lattice a=9 b=2 s=4 N=18 cycles=212 cyclestates=552 max_density=0.500000 (p=1, state=511) half_cycles=2 half_oscillating=0 max_phase=10/18 (p=8, state=246768) max_phase_p2=8/18 (state=26316) phase_by_p=1:9,2:8,4:8,8:10,54:5,
+lattice a=18 b=1 s=5 N=18 cycles=454 cyclestates=580 max_density=0.444444 (p=1, state=173416) half_cycles=0 half_oscillating=0 max_phase=8/18 (p=1, state=173416) max_phase_p2=8/18 (state=141028) phase_by_p=1:8,2:8,
+lattice a=3 b=6 s=1 N=18 cycles=2595 cyclestates=2595 max_density=0.500000 (p=1, state=233016) half_cycles=2 half_oscillating=0 max_phase=9/18 (p=1, state=233016) max_phase_p2=-1/18 (state=0) phase_by_p=1:9,
+BEST a=9 b=2 s=2 N=18 p=3 avgpop=26 avgph=10 avgstate=43509 phpop=26 maxph=10 phstate=43509
+BEST a=9 b=2 s=2 N=18 p=18 avgpop=72 avgph=4 avgstate=519 phpop=72 maxph=4 phstate=519
+BEST a=9 b=2 s=2 N=18 p=36 avgpop=144 avgph=4 avgstate=22536 phpop=144 maxph=4 phstate=22536
+lattice a=9 b=2 s=2 N=18 cycles=441 cyclestates=858 max_density=0.500000 (p=1, state=511) half_cycles=74 half_oscillating=0 max_phase=10/18 (p=3, state=43509) max_phase_p2=8/18 (state=120130) phase_by_p=1:9,2:8,3:10,18:4,36:4,
+BEST a=2 b=9 s=1 N=18 p=4 avgpop=28 avgph=12 avgstate=65520 phpop=28 maxph=12 phstate=65520
+BEST a=2 b=9 s=1 N=18 p=18 avgpop=63 avgph=4 avgstate=196613 phpop=63 maxph=4 phstate=196613
+lattice a=2 b=9 s=1 N=18 cycles=92 cyclestates=187 max_density=0.500000 (p=1, state=87381) half_cycles=78 half_oscillating=0 max_phase=12/18 (p=4, state=65520) max_phase_p2=-1/18 (state=0) phase_by_p=1:9,4:12,18:4,
+BEST a=2 b=9 s=0 N=18 p=4 avgpop=28 avgph=12 avgstate=65520 phpop=28 maxph=12 phstate=65520
+BEST a=2 b=9 s=0 N=18 p=18 avgpop=63 avgph=4 avgstate=196613 phpop=63 maxph=4 phstate=196613
+lattice a=2 b=9 s=0 N=18 cycles=88 cyclestates=183 max_density=0.500000 (p=1, state=87381) half_cycles=74 half_oscillating=0 max_phase=12/18 (p=4, state=65520) max_phase_p2=-1/18 (state=0) phase_by_p=1:9,4:12,18:4,
+BEST a=6 b=3 s=2 N=18 p=6 avgpop=32 avgph=8 avgstate=142449 phpop=32 maxph=8 phstate=142449
+lattice a=6 b=3 s=2 N=18 cycles=246 cyclestates=309 max_density=0.500000 (p=1, state=174762) half_cycles=2 half_oscillating=0 max_phase=9/18 (p=1, state=174762) max_phase_p2=8/18 (state=13095) phase_by_p=1:9,2:8,6:8,
+lattice a=3 b=6 s=0 N=18 cycles=2595 cyclestates=2595 max_density=0.500000 (p=1, state=233016) half_cycles=2 half_oscillating=0 max_phase=9/18 (p=1, state=233016) max_phase_p2=-1/18 (state=0) phase_by_p=1:9,
+BEST a=6 b=3 s=3 N=18 p=6 avgpop=42 avgph=9 avgstate=39703 phpop=42 maxph=9 phstate=39703
+BEST a=6 b=3 s=3 N=18 p=8 avgpop=48 avgph=8 avgstate=202851 phpop=48 maxph=8 phstate=202851
+lattice a=6 b=3 s=3 N=18 cycles=1126 cyclestates=1693 max_density=0.500000 (p=1, state=88746) half_cycles=12 half_oscillating=0 max_phase=9/18 (p=1, state=88746) max_phase_p2=8/18 (state=145571) phase_by_p=1:9,2:8,6:9,8:8,
+# N=19: 6 lattices up to symmetry
+BEST a=1 b=19 s=0 N=19 p=4 avgpop=30 avgph=12 avgstate=493539 phpop=30 maxph=12 phstate=493539
+BEST a=1 b=19 s=0 N=19 p=12 avgpop=64 avgph=12 avgstate=487662 phpop=64 maxph=12 phstate=487662
+BEST a=1 b=19 s=0 N=19 p=28 avgpop=208 avgph=11 avgstate=466191 phpop=208 maxph=11 phstate=466191
+lattice a=1 b=19 s=0 N=19 cycles=115 cyclestates=1065 max_density=0.394737 (p=4, state=66113) half_cycles=0 half_oscillating=0 max_phase=12/19 (p=12, state=487662) max_phase_p2=-1/19 (state=0) phase_by_p=1:0,4:12,12:12,28:11,
+lattice a=19 b=1 s=1 N=19 cycles=1426 cyclestates=1426 max_density=0.315789 (p=1, state=20805) half_cycles=0 half_oscillating=0 max_phase=6/19 (p=1, state=20805) max_phase_p2=-1/19 (state=0) phase_by_p=1:6,
+lattice a=19 b=1 s=2 N=19 cycles=856 cyclestates=1217 max_density=0.473684 (p=1, state=174677) half_cycles=0 half_oscillating=0 max_phase=9/19 (p=1, state=174677) max_phase_p2=7/19 (state=5461) phase_by_p=1:9,2:7,
+lattice a=19 b=1 s=3 N=19 cycles=400 cyclestates=400 max_density=0.473684 (p=1, state=57799) half_cycles=0 half_oscillating=0 max_phase=9/19 (p=1, state=57799) max_phase_p2=-1/19 (state=0) phase_by_p=1:9,
+P2PHASE a=19 b=1 s=4 pop=10 state=492513
+P2PHASE a=19 b=1 s=4 pop=10 state=401159
+P2PHASE a=19 b=1 s=4 pop=10 state=460739
+P2PHASE a=19 b=1 s=4 pop=10 state=31806
+P2PHASE a=19 b=1 s=4 pop=10 state=63612
+P2PHASE a=19 b=1 s=4 pop=10 state=508400
+P2PHASE a=19 b=1 s=4 pop=10 state=15903
+P2PHASE a=19 b=1 s=4 pop=10 state=278031
+P2PHASE a=19 b=1 s=4 pop=10 state=397191
+P2PHASE a=19 b=1 s=4 pop=10 state=127224
+P2PHASE a=19 b=1 s=4 pop=10 state=270095
+P2PHASE a=19 b=1 s=4 pop=10 state=31775
+P2PHASE a=19 b=1 s=4 pop=10 state=254448
+P2PHASE a=19 b=1 s=4 pop=10 state=493505
+P2PHASE a=19 b=1 s=4 pop=10 state=63550
+P2PHASE a=19 b=1 s=4 pop=10 state=508896
+P2PHASE a=19 b=1 s=4 pop=10 state=254200
+P2PHASE a=19 b=1 s=4 pop=10 state=462723
+P2PHASE a=19 b=1 s=4 pop=10 state=127100
+BEST a=19 b=1 s=4 N=19 p=4 avgpop=30 avgph=10 avgstate=458975 phpop=30 maxph=10 phstate=458975
+BEST a=19 b=1 s=4 N=19 p=38 avgpop=209 avgph=6 avgstate=73751 phpop=209 maxph=6 phstate=73751
+lattice a=19 b=1 s=4 N=19 cycles=288 cyclestates=495 max_density=0.473684 (p=1, state=460675) half_cycles=0 half_oscillating=0 max_phase=10/19 (p=4, state=458975) max_phase_p2=10/19 (state=492513) phase_by_p=1:9,2:10,4:10,38:6,
+BEST a=19 b=1 s=7 N=19 p=5 avgpop=38 avgph=10 avgstate=88757 phpop=38 maxph=10 phstate=88757
+lattice a=19 b=1 s=7 N=19 cycles=419 cyclestates=495 max_density=0.473684 (p=1, state=88725) half_cycles=0 half_oscillating=0 max_phase=10/19 (p=5, state=88757) max_phase_p2=-1/19 (state=0) phase_by_p=1:9,5:10,
+# N=20: 15 lattices up to symmetry
+BEST a=1 b=20 s=0 N=20 p=4 avgpop=32 avgph=12 avgstate=258300 phpop=32 maxph=12 phstate=258300
+BEST a=1 b=20 s=0 N=20 p=6 avgpop=52 avgph=10 avgstate=494050 phpop=52 maxph=10 phstate=494050
+BEST a=1 b=20 s=0 N=20 p=8 avgpop=44 avgph=10 avgstate=753901 phpop=44 maxph=10 phstate=753901
+BEST a=1 b=20 s=0 N=20 p=12 avgpop=64 avgph=12 avgstate=975086 phpop=64 maxph=12 phstate=975086
+BEST a=1 b=20 s=0 N=20 p=24 avgpop=176 avgph=12 avgstate=901359 phpop=176 maxph=12 phstate=901359
+lattice a=1 b=20 s=0 N=20 cycles=170 cyclestates=1247 max_density=0.500000 (p=2, state=209715) half_cycles=4 half_oscillating=2 max_phase=12/20 (p=12, state=975086) max_phase_p2=10/20 (state=209715) phase_by_p=1:10,2:10,4:12,6:10,8:10,12:12,24:12,
+BEST a=20 b=1 s=1 N=20 p=5 avgpop=35 avgph=7 avgstate=558215 phpop=35 maxph=7 phstate=558215
+BEST a=20 b=1 s=1 N=20 p=10 avgpop=70 avgph=9 avgstate=292984 phpop=70 maxph=9 phstate=292984
+lattice a=20 b=1 s=1 N=20 cycles=2114 cyclestates=2290 max_density=0.350000 (p=10, state=280648) half_cycles=0 half_oscillating=0 max_phase=9/20 (p=10, state=292984) max_phase_p2=-1/20 (state=0) phase_by_p=1:6,5:7,10:9,
+BEST a=10 b=2 s=1 N=20 p=30 avgpop=260 avgph=10 avgstate=169587 phpop=260 maxph=10 phstate=169587
+lattice a=10 b=2 s=1 N=20 cycles=1429 cyclestates=2037 max_density=0.500000 (p=1, state=1023) half_cycles=26 half_oscillating=0 max_phase=10/20 (p=1, state=1023) max_phase_p2=8/20 (state=1278) phase_by_p=1:10,2:8,30:10,
+BEST a=20 b=1 s=3 N=20 p=6 avgpop=48 avgph=10 avgstate=566215 phpop=48 maxph=10 phstate=566215
+lattice a=20 b=1 s=3 N=20 cycles=885 cyclestates=935 max_density=0.450000 (p=1, state=58247) half_cycles=0 half_oscillating=0 max_phase=10/20 (p=6, state=566215) max_phase_p2=-1/20 (state=0) phase_by_p=1:9,6:10,
+BEST a=5 b=4 s=1 N=20 p=4 avgpop=32 avgph=9 avgstate=563042 phpop=32 maxph=9 phstate=563042
+BEST a=5 b=4 s=1 N=20 p=40 avgpop=220 avgph=6 avgstate=589937 phpop=220 maxph=6 phstate=589937
+lattice a=5 b=4 s=1 N=20 cycles=407 cyclestates=602 max_density=0.500000 (p=2, state=1023) half_cycles=34 half_oscillating=2 max_phase=10/20 (p=2, state=1023) max_phase_p2=10/20 (state=1023) phase_by_p=1:10,2:10,4:9,40:6,
+BEST a=4 b=5 s=1 N=20 p=8 avgpop=38 avgph=5 avgstate=899 phpop=38 maxph=5 phstate=899
+BEST a=4 b=5 s=1 N=20 p=10 avgpop=70 avgph=8 avgstate=983125 phpop=70 maxph=8 phstate=983125
+BEST a=4 b=5 s=1 N=20 p=20 avgpop=120 avgph=6 avgstate=63 phpop=120 maxph=6 phstate=63
+lattice a=4 b=5 s=1 N=20 cycles=411 cyclestates=735 max_density=0.500000 (p=1, state=167695) half_cycles=40 half_oscillating=10 max_phase=10/20 (p=1, state=167695) max_phase_p2=10/20 (state=63631) phase_by_p=1:10,2:10,8:5,10:8,20:6,
+lattice a=10 b=2 s=3 N=20 cycles=547 cyclestates=562 max_density=0.500000 (p=1, state=1047552) half_cycles=16 half_oscillating=0 max_phase=10/20 (p=1, state=1047552) max_phase_p2=4/20 (state=99) phase_by_p=1:10,2:4,
+BEST a=5 b=4 s=2 N=20 p=4 avgpop=30 avgph=9 avgstate=992020 phpop=30 maxph=9 phstate=992020
+BEST a=5 b=4 s=2 N=20 p=30 avgpop=260 avgph=10 avgstate=183897 phpop=260 maxph=10 phstate=183897
+lattice a=5 b=4 s=2 N=20 cycles=557 cyclestates=837 max_density=0.500000 (p=1, state=1016800) half_cycles=24 half_oscillating=22 max_phase=10/20 (p=1, state=1016800) max_phase_p2=10/20 (state=1023) phase_by_p=1:10,2:10,4:9,30:10,
+BEST a=20 b=1 s=9 N=20 p=3 avgpop=29 avgph=11 avgstate=999599 phpop=28 maxph=12 phstate=273405
+BEST a=20 b=1 s=9 N=20 p=40 avgpop=160 avgph=4 avgstate=57348 phpop=160 maxph=4 phstate=57348
+lattice a=20 b=1 s=9 N=20 cycles=714 cyclestates=1430 max_density=0.500000 (p=1, state=1023) half_cycles=100 half_oscillating=0 max_phase=12/20 (p=3, state=273405) max_phase_p2=9/20 (state=469077) phase_by_p=1:10,2:9,3:12,40:4,
+BEST a=2 b=10 s=1 N=20 p=4 avgpop=32 avgph=12 avgstate=983295 phpop=32 maxph=12 phstate=983295
+BEST a=2 b=10 s=1 N=20 p=6 avgpop=52 avgph=10 avgstate=197628 phpop=52 maxph=10 phstate=197628
+BEST a=2 b=10 s=1 N=20 p=20 avgpop=140 avgph=8 avgstate=460226 phpop=140 maxph=8 phstate=460226
+lattice a=2 b=10 s=1 N=20 cycles=164 cyclestates=487 max_density=0.500000 (p=1, state=838860) half_cycles=126 half_oscillating=0 max_phase=12/20 (p=4, state=1032444) max_phase_p2=-1/20 (state=0) phase_by_p=1:10,4:12,6:10,20:8,
+BEST a=2 b=10 s=0 N=20 p=4 avgpop=32 avgph=12 avgstate=983295 phpop=32 maxph=12 phstate=983295
+BEST a=2 b=10 s=0 N=20 p=5 avgpop=35 avgph=7 avgstate=788229 phpop=35 maxph=7 phstate=788229
+BEST a=2 b=10 s=0 N=20 p=6 avgpop=52 avgph=10 avgstate=197628 phpop=52 maxph=10 phstate=197628
+BEST a=2 b=10 s=0 N=20 p=10 avgpop=70 avgph=8 avgstate=722370 phpop=70 maxph=8 phstate=722370
+lattice a=2 b=10 s=0 N=20 cycles=178 cyclestates=485 max_density=0.500000 (p=1, state=209715) half_cycles=124 half_oscillating=0 max_phase=12/20 (p=4, state=1032444) max_phase_p2=-1/20 (state=0) phase_by_p=1:10,4:12,5:7,6:10,10:8,
+BEST a=10 b=2 s=2 N=20 p=3 avgpop=29 avgph=11 avgstate=267773 phpop=29 maxph=11 phstate=267773
+BEST a=10 b=2 s=2 N=20 p=12 avgpop=88 avgph=8 avgstate=584976 phpop=88 maxph=8 phstate=584976
+BEST a=10 b=2 s=2 N=20 p=20 avgpop=80 avgph=4 avgstate=114692 phpop=80 maxph=4 phstate=114692
+lattice a=10 b=2 s=2 N=20 cycles=988 cyclestates=1890 max_density=0.500000 (p=1, state=1023) half_cycles=144 half_oscillating=0 max_phase=11/20 (p=3, state=267773) max_phase_p2=9/20 (state=165277) phase_by_p=1:10,2:9,3:11,12:8,20:4,
+BEST a=10 b=2 s=4 N=20 p=6 avgpop=56 avgph=10 avgstate=663009 phpop=56 maxph=10 phstate=663009
+BEST a=10 b=2 s=4 N=20 p=8 avgpop=60 avgph=9 avgstate=479433 phpop=60 maxph=9 phstate=479433
+BEST a=10 b=2 s=4 N=20 p=10 avgpop=76 avgph=10 avgstate=374090 phpop=76 maxph=10 phstate=374090
+BEST a=10 b=2 s=4 N=20 p=30 avgpop=260 avgph=10 avgstate=169191 phpop=260 maxph=10 phstate=169191
+lattice a=10 b=2 s=4 N=20 cycles=489 cyclestates=1195 max_density=0.500000 (p=1, state=699050) half_cycles=4 half_oscillating=0 max_phase=10/20 (p=10, state=374090) max_phase_p2=6/20 (state=1434) phase_by_p=1:10,2:6,6:10,8:9,10:10,30:10,
+BEST a=4 b=5 s=2 N=20 p=5 avgpop=30 avgph=6 avgstate=63 phpop=30 maxph=6 phstate=63
+BEST a=4 b=5 s=2 N=20 p=6 avgpop=38 avgph=7 avgstate=698881 phpop=38 maxph=7 phstate=698881
+BEST a=4 b=5 s=2 N=20 p=8 avgpop=38 avgph=5 avgstate=899 phpop=38 maxph=5 phstate=899
+BEST a=4 b=5 s=2 N=20 p=10 avgpop=80 avgph=8 avgstate=132445 phpop=80 maxph=8 phstate=132445
+lattice a=4 b=5 s=2 N=20 cycles=523 cyclestates=977 max_density=0.500000 (p=1, state=270095) half_cycles=46 half_oscillating=10 max_phase=10/20 (p=1, state=270095) max_phase_p2=10/20 (state=73487) phase_by_p=1:10,2:10,5:6,6:7,8:5,10:8,
+BEST a=4 b=5 s=0 N=20 p=4 avgpop=30 avgph=8 avgstate=70483 phpop=30 maxph=8 phstate=70483
+BEST a=4 b=5 s=0 N=20 p=5 avgpop=40 avgph=8 avgstate=7082 phpop=40 maxph=8 phstate=7082
+BEST a=4 b=5 s=0 N=20 p=6 avgpop=50 avgph=10 avgstate=902534 phpop=50 maxph=10 phstate=902534
+BEST a=4 b=5 s=0 N=20 p=8 avgpop=38 avgph=5 avgstate=899 phpop=38 maxph=5 phstate=899
+BEST a=4 b=5 s=0 N=20 p=10 avgpop=70 avgph=8 avgstate=983125 phpop=70 maxph=8 phstate=983125
+lattice a=4 b=5 s=0 N=20 cycles=461 cyclestates=1097 max_density=0.500000 (p=1, state=1016560) half_cycles=44 half_oscillating=12 max_phase=10/20 (p=1, state=1016560) max_phase_p2=10/20 (state=73487) phase_by_p=1:10,2:10,4:8,5:8,6:10,8:5,10:8,
+# N=21: 10 lattices up to symmetry
+BEST a=1 b=21 s=0 N=21 p=4 avgpop=32 avgph=12 avgstate=1843079 phpop=32 maxph=12 phstate=1843079
+BEST a=1 b=21 s=0 N=21 p=7 avgpop=63 avgph=9 avgstate=181643 phpop=63 maxph=9 phstate=181643
+BEST a=1 b=21 s=0 N=21 p=8 avgpop=46 avgph=12 avgstate=245616 phpop=46 maxph=12 phstate=245616
+lattice a=1 b=21 s=0 N=21 cycles=114 cyclestates=981 max_density=0.428571 (p=7, state=181643) half_cycles=0 half_oscillating=0 max_phase=12/21 (p=8, state=245616) max_phase_p2=-1/21 (state=0) phase_by_p=1:0,4:12,7:9,8:12,64+:12,
+lattice a=21 b=1 s=1 N=21 cycles=3060 cyclestates=3060 max_density=0.285714 (p=1, state=20805) half_cycles=0 half_oscillating=0 max_phase=6/21 (p=1, state=20805) max_phase_p2=-1/21 (state=0) phase_by_p=1:6,
+BEST a=21 b=1 s=2 N=21 p=3 avgpop=24 avgph=12 avgstate=1486170 phpop=24 maxph=12 phstate=1486170
+lattice a=21 b=1 s=2 N=21 cycles=1807 cyclestates=2682 max_density=0.476190 (p=1, state=698709) half_cycles=0 half_oscillating=0 max_phase=12/21 (p=3, state=1486170) max_phase_p2=8/21 (state=543402) phase_by_p=1:10,2:8,3:12,
+BEST a=7 b=3 s=1 N=21 p=3 avgpop=24 avgph=12 avgstate=1488171 phpop=24 maxph=12 phstate=1488171
+lattice a=7 b=3 s=1 N=21 cycles=1051 cyclestates=1065 max_density=0.476190 (p=1, state=726504) half_cycles=0 half_oscillating=0 max_phase=12/21 (p=3, state=1488171) max_phase_p2=-1/21 (state=0) phase_by_p=1:10,3:12,
+BEST a=21 b=1 s=4 N=21 p=3 avgpop=24 avgph=12 avgstate=1981560 phpop=24 maxph=12 phstate=1981560
+BEST a=21 b=1 s=4 N=21 p=4 avgpop=36 avgph=10 avgstate=222150 phpop=36 maxph=10 phstate=222150
+BEST a=21 b=1 s=4 N=21 p=14 avgpop=77 avgph=6 avgstate=1310867 phpop=77 maxph=6 phstate=1310867
+BEST a=21 b=1 s=4 N=21 p=21 avgpop=189 avgph=9 avgstate=11499 phpop=189 maxph=9 phstate=11499
+lattice a=21 b=1 s=4 N=21 cycles=471 cyclestates=729 max_density=0.476190 (p=1, state=2032608) half_cycles=0 half_oscillating=0 max_phase=12/21 (p=3, state=1981560) max_phase_p2=10/21 (state=2001856) phase_by_p=1:10,2:10,3:12,4:10,14:6,21:9,
+P2PHASE a=7 b=3 s=3 pop=11 state=613077
+P2PHASE a=7 b=3 s=3 pop=11 state=355030
+P2PHASE a=7 b=3 s=3 pop=11 state=677557
+P2PHASE a=7 b=3 s=3 pop=11 state=871125
+P2PHASE a=7 b=3 s=3 pop=11 state=742069
+P2PHASE a=7 b=3 s=3 pop=11 state=710309
+P2PHASE a=7 b=3 s=3 pop=11 state=1488170
+P2PHASE a=7 b=3 s=3 pop=11 state=1742249
+P2PHASE a=7 b=3 s=3 pop=11 state=1403478
+P2PHASE a=7 b=3 s=3 pop=11 state=1226027
+P2PHASE a=7 b=3 s=3 pop=11 state=693677
+P2PHASE a=7 b=3 s=3 pop=11 state=1419610
+P2PHASE a=7 b=3 s=3 pop=11 state=879316
+P2PHASE a=7 b=3 s=3 pop=11 state=744085
+P2PHASE a=7 b=3 s=3 pop=11 state=1484138
+P2PHASE a=7 b=3 s=3 pop=11 state=1403730
+P2PHASE a=7 b=3 s=3 pop=11 state=1355114
+P2PHASE a=7 b=3 s=3 pop=11 state=1742123
+P2PHASE a=7 b=3 s=3 pop=11 state=709805
+P2PHASE a=7 b=3 s=3 pop=11 state=1420618
+P2PHASE a=7 b=3 s=3 pop=11 state=1387354
+BEST a=7 b=3 s=3 N=21 p=6 avgpop=30 avgph=7 avgstate=395014 phpop=30 maxph=7 phstate=395014
+BEST a=7 b=3 s=3 N=21 p=10 avgpop=58 avgph=8 avgstate=127073 phpop=58 maxph=8 phstate=127073
+lattice a=7 b=3 s=3 N=21 cycles=857 cyclestates=1401 max_density=0.476190 (p=1, state=96791) half_cycles=0 half_oscillating=0 max_phase=11/21 (p=2, state=613077) max_phase_p2=11/21 (state=613077) phase_by_p=1:10,2:11,6:7,10:8,64+:9,
+BEST a=3 b=7 s=1 N=21 p=4 avgpop=34 avgph=10 avgstate=1836743 phpop=34 maxph=10 phstate=1836743
+BEST a=3 b=7 s=1 N=21 p=7 avgpop=63 avgph=9 avgstate=1835463 phpop=63 maxph=9 phstate=1835463
+lattice a=3 b=7 s=1 N=21 cycles=1242 cyclestates=1443 max_density=0.476190 (p=1, state=61895) half_cycles=0 half_oscillating=0 max_phase=10/21 (p=4, state=1836743) max_phase_p2=-1/21 (state=0) phase_by_p=1:10,4:10,7:9,
+BEST a=21 b=1 s=8 N=21 p=3 avgpop=29 avgph=11 avgstate=742741 phpop=29 maxph=11 phstate=742741
+BEST a=21 b=1 s=8 N=21 p=6 avgpop=30 avgph=7 avgstate=1597633 phpop=30 maxph=7 phstate=1597633
+lattice a=21 b=1 s=8 N=21 cycles=1869 cyclestates=2787 max_density=0.476190 (p=1, state=2559) half_cycles=0 half_oscillating=0 max_phase=11/21 (p=3, state=742741) max_phase_p2=10/21 (state=6647) phase_by_p=1:10,2:10,3:11,6:7,64+:10,
+BEST a=7 b=3 s=2 N=21 p=3 avgpop=24 avgph=12 avgstate=1178639 phpop=24 maxph=12 phstate=1178639
+BEST a=7 b=3 s=2 N=21 p=5 avgpop=43 avgph=11 avgstate=1387221 phpop=43 maxph=11 phstate=1387221
+lattice a=7 b=3 s=2 N=21 cycles=442 cyclestates=540 max_density=0.476190 (p=1, state=346805) half_cycles=0 half_oscillating=0 max_phase=12/21 (p=3, state=1178639) max_phase_p2=-1/21 (state=0) phase_by_p=1:10,3:12,5:11,
+BEST a=3 b=7 s=0 N=21 p=4 avgpop=34 avgph=10 avgstate=1836743 phpop=34 maxph=10 phstate=1836743
+BEST a=3 b=7 s=0 N=21 p=7 avgpop=63 avgph=9 avgstate=1835463 phpop=63 maxph=9 phstate=1835463
+lattice a=3 b=7 s=0 N=21 cycles=1242 cyclestates=1443 max_density=0.476190 (p=1, state=61895) half_cycles=0 half_oscillating=0 max_phase=10/21 (p=4, state=1836743) max_phase_p2=-1/21 (state=0) phase_by_p=1:10,4:10,7:9,
+# N=22: 11 lattices up to symmetry
+BEST a=1 b=22 s=0 N=22 p=4 avgpop=32 avgph=12 avgstate=3022275 phpop=32 maxph=12 phstate=3022275
+BEST a=1 b=22 s=0 N=22 p=5 avgpop=44 avgph=12 avgstate=932295 phpop=44 maxph=12 phstate=932295
+BEST a=1 b=22 s=0 N=22 p=8 avgpop=48 avgph=12 avgstate=3604719 phpop=48 maxph=12 phstate=3604719
+BEST a=1 b=22 s=0 N=22 p=11 avgpop=110 avgph=10 avgstate=2374791 phpop=110 maxph=10 phstate=2374791
+BEST a=1 b=22 s=0 N=22 p=22 avgpop=154 avgph=10 avgstate=1836764 phpop=154 maxph=10 phstate=1836764
+lattice a=1 b=22 s=0 N=22 cycles=108 cyclestates=652 max_density=0.500000 (p=1, state=1398101) half_cycles=2 half_oscillating=0 max_phase=12/22 (p=8, state=3899630) max_phase_p2=-1/22 (state=0) phase_by_p=1:11,4:12,5:12,8:12,11:10,22:10,
+lattice a=22 b=1 s=1 N=22 cycles=4489 cyclestates=4489 max_density=0.318182 (p=1, state=282949) half_cycles=0 half_oscillating=0 max_phase=7/22 (p=1, state=282949) max_phase_p2=-1/22 (state=0) phase_by_p=1:7,
+lattice a=11 b=2 s=1 N=22 cycles=2940 cyclestates=4238 max_density=0.500000 (p=1, state=2047) half_cycles=24 half_oscillating=0 max_phase=11/22 (p=1, state=2047) max_phase_p2=9/22 (state=2558) phase_by_p=1:11,2:9,
+lattice a=22 b=1 s=3 N=22 cycles=2047 cyclestates=2069 max_density=0.500000 (p=1, state=2331875) half_cycles=22 half_oscillating=0 max_phase=11/22 (p=2, state=2343815) max_phase_p2=11/22 (state=2343815) phase_by_p=1:11,2:11,
+BEST a=11 b=2 s=5 N=22 p=7 avgpop=58 avgph=14 avgstate=2833894 phpop=58 maxph=14 phstate=2833894
+BEST a=11 b=2 s=5 N=22 p=44 avgpop=242 avgph=6 avgstate=796678 phpop=242 maxph=6 phstate=796678
+lattice a=11 b=2 s=5 N=22 cycles=555 cyclestates=817 max_density=0.500000 (p=1, state=2047) half_cycles=24 half_oscillating=0 max_phase=14/22 (p=7, state=2833894) max_phase_p2=10/22 (state=96783) phase_by_p=1:11,2:10,7:14,44:6,
+BEST a=22 b=1 s=5 N=22 p=4 avgpop=36 avgph=10 avgstate=1894497 phpop=36 maxph=10 phstate=1894497
+BEST a=22 b=1 s=5 N=22 p=6 avgpop=46 avgph=12 avgstate=3520176 phpop=46 maxph=12 phstate=3520176
+BEST a=22 b=1 s=5 N=22 p=14 avgpop=86 avgph=11 avgstate=2006210 phpop=86 maxph=11 phstate=2006210
+BEST a=22 b=1 s=5 N=22 p=22 avgpop=187 avgph=10 avgstate=2557109 phpop=187 maxph=10 phstate=2557109
+BEST a=22 b=1 s=5 N=22 p=44 avgpop=374 avgph=9 avgstate=1165705 phpop=374 maxph=9 phstate=1165705
+lattice a=22 b=1 s=5 N=22 cycles=854 cyclestates=1596 max_density=0.454545 (p=1, state=369965) half_cycles=0 half_oscillating=0 max_phase=12/22 (p=6, state=3520176) max_phase_p2=10/22 (state=280283) phase_by_p=1:10,2:10,4:10,6:12,14:11,22:10,44:9,
+BEST a=11 b=2 s=4 N=22 p=3 avgpop=28 avgph=10 avgstate=2642109 phpop=28 maxph=10 phstate=2642109
+BEST a=11 b=2 s=4 N=22 p=10 avgpop=68 avgph=10 avgstate=930246 phpop=68 maxph=10 phstate=930246
+lattice a=11 b=2 s=4 N=22 cycles=751 cyclestates=1070 max_density=0.500000 (p=1, state=2047) half_cycles=2 half_oscillating=0 max_phase=11/22 (p=1, state=2047) max_phase_p2=10/22 (state=3246478) phase_by_p=1:11,2:10,3:10,10:10,
+BEST a=11 b=2 s=3 N=22 p=4 avgpop=28 avgph=7 avgstate=10301 phpop=28 maxph=7 phstate=10301
+lattice a=11 b=2 s=3 N=22 cycles=1037 cyclestates=1103 max_density=0.500000 (p=1, state=2047) half_cycles=2 half_oscillating=0 max_phase=11/22 (p=1, state=2047) max_phase_p2=-1/22 (state=0) phase_by_p=1:11,4:7,
+BEST a=11 b=2 s=2 N=22 p=3 avgpop=32 avgph=12 avgstate=1092597 phpop=31 maxph=13 phstate=1092605
+BEST a=11 b=2 s=2 N=22 p=4 avgpop=30 avgph=8 avgstate=2147878 phpop=30 maxph=8 phstate=2147878
+BEST a=11 b=2 s=2 N=22 p=22 avgpop=88 avgph=4 avgstate=229380 phpop=88 maxph=4 phstate=229380
+BEST a=11 b=2 s=2 N=22 p=44 avgpop=176 avgph=4 avgstate=16410 phpop=176 maxph=4 phstate=16410
+lattice a=11 b=2 s=2 N=22 cycles=1681 cyclestates=3061 max_density=0.500000 (p=1, state=2047) half_cycles=200 half_oscillating=0 max_phase=13/22 (p=3, state=1092605) max_phase_p2=10/22 (state=703824) phase_by_p=1:11,2:10,3:13,4:8,22:4,44:4,
+BEST a=2 b=11 s=1 N=22 p=4 avgpop=32 avgph=12 avgstate=4129020 phpop=32 maxph=12 phstate=4129020
+BEST a=2 b=11 s=1 N=22 p=5 avgpop=44 avgph=12 avgstate=4132800 phpop=44 maxph=12 phstate=4132800
+BEST a=2 b=11 s=1 N=22 p=11 avgpop=110 avgph=10 avgstate=3194943 phpop=110 maxph=10 phstate=3194943
+BEST a=2 b=11 s=1 N=22 p=22 avgpop=154 avgph=8 avgstate=1836482 phpop=154 maxph=8 phstate=1836482
+lattice a=2 b=11 s=1 N=22 cycles=243 cyclestates=760 max_density=0.500000 (p=1, state=1398101) half_cycles=198 half_oscillating=0 max_phase=12/22 (p=4, state=4129020) max_phase_p2=-1/22 (state=0) phase_by_p=1:11,4:12,5:12,11:10,22:8,
+BEST a=2 b=11 s=0 N=22 p=4 avgpop=32 avgph=12 avgstate=4129020 phpop=32 maxph=12 phstate=4129020
+BEST a=2 b=11 s=0 N=22 p=5 avgpop=44 avgph=12 avgstate=4132800 phpop=44 maxph=12 phstate=4132800
+BEST a=2 b=11 s=0 N=22 p=11 avgpop=110 avgph=10 avgstate=3194943 phpop=110 maxph=10 phstate=3194943
+BEST a=2 b=11 s=0 N=22 p=22 avgpop=154 avgph=8 avgstate=2885058 phpop=154 maxph=8 phstate=2885058
+lattice a=2 b=11 s=0 N=22 cycles=245 cyclestates=762 max_density=0.500000 (p=1, state=1398101) half_cycles=200 half_oscillating=0 max_phase=12/22 (p=4, state=4129020) max_phase_p2=-1/22 (state=0) phase_by_p=1:11,4:12,5:12,11:10,22:8,
+# N=23: 7 lattices up to symmetry
+BEST a=1 b=23 s=0 N=23 p=4 avgpop=32 avgph=12 avgstate=7802592 phpop=32 maxph=12 phstate=7802592
+BEST a=1 b=23 s=0 N=23 p=5 avgpop=46 avgph=14 avgstate=3134170 phpop=46 maxph=14 phstate=3134170
+BEST a=1 b=23 s=0 N=23 p=8 avgpop=48 avgph=12 avgstate=7799022 phpop=48 maxph=12 phstate=7799022
+BEST a=1 b=23 s=0 N=23 p=10 avgpop=94 avgph=12 avgstate=7462082 phpop=94 maxph=12 phstate=7462082
+lattice a=1 b=23 s=0 N=23 cycles=95 cyclestates=898 max_density=0.408696 (p=10, state=2033544) half_cycles=0 half_oscillating=0 max_phase=14/23 (p=5, state=3134170) max_phase_p2=-1/23 (state=0) phase_by_p=1:0,4:12,5:14,8:12,10:12,64+:12,
+lattice a=23 b=1 s=1 N=23 cycles=6579 cyclestates=6579 max_density=0.304348 (p=1, state=282949) half_cycles=0 half_oscillating=0 max_phase=7/23 (p=1, state=282949) max_phase_p2=-1/23 (state=0) phase_by_p=1:7,
+lattice a=23 b=1 s=2 N=23 cycles=3911 cyclestates=5866 max_density=0.478261 (p=1, state=2794837) half_cycles=0 half_oscillating=0 max_phase=11/23 (p=1, state=2794837) max_phase_p2=9/23 (state=87381) phase_by_p=1:11,2:9,
+P2PHASE a=23 b=1 s=3 pop=12 state=6538179
+P2PHASE a=23 b=1 s=3 pop=12 state=7401713
+P2PHASE a=23 b=1 s=3 pop=12 state=1981500
+P2PHASE a=23 b=1 s=3 pop=12 state=7401953
+P2PHASE a=23 b=1 s=3 pop=12 state=4441991
+P2PHASE a=23 b=1 s=3 pop=12 state=4687751
+P2PHASE a=23 b=1 s=3 pop=12 state=4441031
+P2PHASE a=23 b=1 s=3 pop=12 state=986910
+P2PHASE a=23 b=1 s=3 pop=12 state=990750
+P2PHASE a=23 b=1 s=3 pop=12 state=7895160
+P2PHASE a=23 b=1 s=3 pop=12 state=7463393
+P2PHASE a=23 b=1 s=3 pop=12 state=6414819
+P2PHASE a=23 b=1 s=3 pop=12 state=493455
+P2PHASE a=23 b=1 s=3 pop=12 state=3963000
+P2PHASE a=23 b=1 s=3 pop=12 state=6415299
+P2PHASE a=23 b=1 s=3 pop=12 state=1973790
+P2PHASE a=23 b=1 s=3 pop=12 state=495375
+P2PHASE a=23 b=1 s=3 pop=12 state=986895
+P2PHASE a=23 b=1 s=3 pop=12 state=1973820
+P2PHASE a=23 b=1 s=3 pop=12 state=7926000
+P2PHASE a=23 b=1 s=3 pop=12 state=3947580
+P2PHASE a=23 b=1 s=3 pop=12 state=3947640
+P2PHASE a=23 b=1 s=3 pop=12 state=7895280
+BEST a=23 b=1 s=3 N=23 p=3 avgpop=32 avgph=12 avgstate=7456568 phpop=32 maxph=12 phstate=7456568
+lattice a=23 b=1 s=3 N=23 cycles=2232 cyclestates=2301 max_density=0.478261 (p=1, state=6414817) half_cycles=0 half_oscillating=0 max_phase=12/23 (p=3, state=7456568) max_phase_p2=12/23 (state=6538179) phase_by_p=1:11,2:12,3:12,
+BEST a=23 b=1 s=4 N=23 p=4 avgpop=40 avgph=11 avgstate=4764955 phpop=40 maxph=11 phstate=4764955
+BEST a=23 b=1 s=4 N=23 p=46 avgpop=253 avgph=6 avgstate=5243027 phpop=253 maxph=6 phstate=5243027
+lattice a=23 b=1 s=4 N=23 cycles=647 cyclestates=898 max_density=0.478261 (p=1, state=986654) half_cycles=0 half_oscillating=0 max_phase=11/23 (p=1, state=986654) max_phase_p2=3/23 (state=7) phase_by_p=1:11,2:3,4:11,46:6,
+P2PHASE a=23 b=1 s=5 pop=12 state=8130497
+P2PHASE a=23 b=1 s=5 pop=12 state=7872387
+P2PHASE a=23 b=1 s=5 pop=12 state=7356167
+P2PHASE a=23 b=1 s=5 pop=12 state=4323359
+P2PHASE a=23 b=1 s=5 pop=12 state=6323727
+P2PHASE a=23 b=1 s=5 pop=12 state=4130784
+P2PHASE a=23 b=1 s=5 pop=12 state=258111
+P2PHASE a=23 b=1 s=5 pop=12 state=4258847
+P2PHASE a=23 b=1 s=5 pop=12 state=8261568
+P2PHASE a=23 b=1 s=5 pop=12 state=516222
+P2PHASE a=23 b=1 s=5 pop=12 state=516348
+P2PHASE a=23 b=1 s=5 pop=12 state=129087
+P2PHASE a=23 b=1 s=5 pop=12 state=4129776
+P2PHASE a=23 b=1 s=5 pop=12 state=8134529
+P2PHASE a=23 b=1 s=5 pop=12 state=1032444
+P2PHASE a=23 b=1 s=5 pop=12 state=2064888
+P2PHASE a=23 b=1 s=5 pop=12 state=1032696
+P2PHASE a=23 b=1 s=5 pop=12 state=2065392
+P2PHASE a=23 b=1 s=5 pop=12 state=258174
+P2PHASE a=23 b=1 s=5 pop=12 state=8259552
+P2PHASE a=23 b=1 s=5 pop=12 state=7880451
+P2PHASE a=23 b=1 s=5 pop=12 state=7372295
+P2PHASE a=23 b=1 s=5 pop=12 state=6355983
+BEST a=23 b=1 s=5 N=23 p=4 avgpop=42 avgph=11 avgstate=2796874 phpop=42 maxph=11 phstate=2796874
+lattice a=23 b=1 s=5 N=23 cycles=1431 cyclestates=2048 max_density=0.478261 (p=2, state=8130432) half_cycles=0 half_oscillating=0 max_phase=12/23 (p=2, state=8130497) max_phase_p2=12/23 (state=8130497) phase_by_p=1:11,2:12,4:11,64+:5,
+BEST a=23 b=1 s=7 N=23 p=4 avgpop=28 avgph=7 avgstate=181259 phpop=28 maxph=7 phstate=181259
+BEST a=23 b=1 s=7 N=23 p=5 avgpop=48 avgph=12 avgstate=6985066 phpop=48 maxph=12 phstate=6985066
+lattice a=23 b=1 s=7 N=23 cycles=785 cyclestates=1082 max_density=0.478261 (p=1, state=5417306) half_cycles=0 half_oscillating=0 max_phase=12/23 (p=5, state=6985066) max_phase_p2=-1/23 (state=0) phase_by_p=1:11,4:7,5:12,64+:10,
+# N=24: 21 lattices up to symmetry
+BEST a=1 b=24 s=0 N=24 p=4 avgpop=36 avgph=12 avgstate=14211288 phpop=36 maxph=12 phstate=14211288
+BEST a=1 b=24 s=0 N=24 p=5 avgpop=48 avgph=16 avgstate=15302295 phpop=48 maxph=16 phstate=15302295
+BEST a=1 b=24 s=0 N=24 p=6 avgpop=60 avgph=18 avgstate=10461087 phpop=60 maxph=18 phstate=10461087
+BEST a=1 b=24 s=0 N=24 p=8 avgpop=48 avgph=12 avgstate=15597806 phpop=48 maxph=12 phstate=15597806
+BEST a=1 b=24 s=0 N=24 p=24 avgpop=192 avgph=13 avgstate=1124335 phpop=192 maxph=13 phstate=1124335
+BEST a=1 b=24 s=0 N=24 p=28 avgpop=176 avgph=16 avgstate=12291821 phpop=176 maxph=16 phstate=12291821
+BEST a=1 b=24 s=0 N=24 p=32 avgpop=264 avgph=16 avgstate=13236543 phpop=264 maxph=16 phstate=13236543
+BEST a=1 b=24 s=0 N=24 p=50 avgpop=444 avgph=14 avgstate=9419836 phpop=444 maxph=14 phstate=9419836
+BEST a=1 b=24 s=0 N=24 p=54 avgpop=474 avgph=14 avgstate=12827833 phpop=474 maxph=14 phstate=12827833
+lattice a=1 b=24 s=0 N=24 cycles=163 cyclestates=6155 max_density=0.500000 (p=2, state=3355443) half_cycles=4 half_oscillating=2 max_phase=18/24 (p=80, state=13107087) max_phase_p2=12/24 (state=3355443) phase_by_p=1:12,2:12,4:12,5:16,6:18,8:12,24:13,28:16,32:16,50:14,54:14,64+:18,
+BEST a=24 b=1 s=1 N=24 p=4 avgpop=36 avgph=12 avgstate=12829635 phpop=36 maxph=12 phstate=12829635
+BEST a=24 b=1 s=1 N=24 p=6 avgpop=48 avgph=10 avgstate=8882296 phpop=48 maxph=10 phstate=8882296
+BEST a=24 b=1 s=1 N=24 p=8 avgpop=72 avgph=9 avgstate=1250067 phpop=72 maxph=9 phstate=1250067
+BEST a=24 b=1 s=1 N=24 p=12 avgpop=96 avgph=10 avgstate=4471868 phpop=96 maxph=10 phstate=4471868
+lattice a=24 b=1 s=1 N=24 cycles=9683 cyclestates=10013 max_density=0.375000 (p=4, state=4342338) half_cycles=0 half_oscillating=0 max_phase=12/24 (p=4, state=12829635) max_phase_p2=-1/24 (state=0) phase_by_p=1:8,4:12,6:10,8:9,12:10,
+BEST a=12 b=2 s=1 N=24 p=4 avgpop=36 avgph=12 avgstate=10067148 phpop=36 maxph=12 phstate=10067148
+BEST a=12 b=2 s=1 N=24 p=6 avgpop=52 avgph=10 avgstate=1296272 phpop=52 maxph=10 phstate=1296272
+lattice a=12 b=2 s=1 N=24 cycles=5915 cyclestates=8843 max_density=0.500000 (p=1, state=4095) half_cycles=42 half_oscillating=0 max_phase=12/24 (p=1, state=4095) max_phase_p2=10/24 (state=5118) phase_by_p=1:12,2:10,4:12,6:10,
+BEST a=8 b=3 s=1 N=24 p=3 avgpop=32 avgph=12 avgstate=11168085 phpop=32 maxph=12 phstate=11168085
+BEST a=8 b=3 s=1 N=24 p=6 avgpop=66 avgph=12 avgstate=5332390 phpop=66 maxph=12 phstate=5332390
+lattice a=8 b=3 s=1 N=24 cycles=4431 cyclestates=4731 max_density=0.500000 (p=1, state=10859670) half_cycles=22 half_oscillating=0 max_phase=12/24 (p=2, state=5266283) max_phase_p2=12/24 (state=5266283) phase_by_p=1:12,2:12,3:12,6:12,
+BEST a=6 b=4 s=1 N=24 p=4 avgpop=40 avgph=11 avgstate=3806161 phpop=40 maxph=11 phstate=3806161
+BEST a=6 b=4 s=1 N=24 p=16 avgpop=88 avgph=6 avgstate=8913121 phpop=88 maxph=6 phstate=8913121
+BEST a=6 b=4 s=1 N=24 p=48 avgpop=432 avgph=10 avgstate=4722255 phpop=432 maxph=10 phstate=4722255
+lattice a=6 b=4 s=1 N=24 cycles=1197 cyclestates=1683 max_density=0.500000 (p=2, state=4095) half_cycles=36 half_oscillating=2 max_phase=12/24 (p=2, state=4095) max_phase_p2=12/24 (state=4095) phase_by_p=1:12,2:12,4:11,16:6,48:10,
+BEST a=24 b=1 s=5 N=24 p=3 avgpop=33 avgph=12 avgstate=8607375 phpop=33 maxph=12 phstate=8607375
+BEST a=24 b=1 s=5 N=24 p=4 avgpop=44 avgph=12 avgstate=14775461 phpop=44 maxph=12 phstate=14775461
+BEST a=24 b=1 s=5 N=24 p=16 avgpop=80 avgph=5 avgstate=8389201 phpop=80 maxph=5 phstate=8389201
+BEST a=24 b=1 s=5 N=24 p=24 avgpop=120 avgph=5 avgstate=3122 phpop=120 maxph=5 phstate=3122
+lattice a=24 b=1 s=5 N=24 cycles=2903 cyclestates=4377 max_density=0.500000 (p=1, state=11873106) half_cycles=112 half_oscillating=12 max_phase=12/24 (p=3, state=8607375) max_phase_p2=12/24 (state=10676555) phase_by_p=1:12,2:12,3:12,4:12,16:5,24:5,
+BEST a=4 b=6 s=1 N=24 p=4 avgpop=36 avgph=12 avgstate=9647724 phpop=36 maxph=12 phstate=9647724
+BEST a=4 b=6 s=1 N=24 p=8 avgpop=38 avgph=5 avgstate=899 phpop=38 maxph=5 phstate=899
+BEST a=4 b=6 s=1 N=24 p=12 avgpop=84 avgph=8 avgstate=15728725 phpop=84 maxph=8 phstate=15728725
+BEST a=4 b=6 s=1 N=24 p=24 avgpop=192 avgph=8 avgstate=15730956 phpop=192 maxph=8 phstate=15730956
+lattice a=4 b=6 s=1 N=24 cycles=617 cyclestates=1331 max_density=0.500000 (p=1, state=11183445) half_cycles=18 half_oscillating=0 max_phase=12/24 (p=1, state=11183445) max_phase_p2=12/24 (state=13026243) phase_by_p=1:12,2:12,4:12,8:5,12:8,24:8,
+BEST a=24 b=1 s=7 N=24 p=4 avgpop=36 avgph=12 avgstate=8882055 phpop=36 maxph=12 phstate=8882055
+BEST a=24 b=1 s=7 N=24 p=6 avgpop=54 avgph=11 avgstate=408049 phpop=54 maxph=11 phstate=408049
+BEST a=24 b=1 s=7 N=24 p=8 avgpop=72 avgph=9 avgstate=1250067 phpop=72 maxph=9 phstate=1250067
+BEST a=24 b=1 s=7 N=24 p=9 avgpop=78 avgph=11 avgstate=4699186 phpop=78 maxph=11 phstate=4699186
+lattice a=24 b=1 s=7 N=24 cycles=2145 cyclestates=2969 max_density=0.500000 (p=1, state=10006353) half_cycles=144 half_oscillating=12 max_phase=12/24 (p=4, state=8882055) max_phase_p2=12/24 (state=10611230) phase_by_p=1:12,2:12,4:12,6:11,8:9,9:11,
+BEST a=3 b=8 s=1 N=24 p=4 avgpop=37 avgph=13 avgstate=16746176 phpop=37 maxph=13 phstate=16746176
+BEST a=3 b=8 s=1 N=24 p=6 avgpop=60 avgph=18 avgstate=16519167 phpop=60 maxph=18 phstate=16519167
+lattice a=3 b=8 s=1 N=24 cycles=3073 cyclestates=3539 max_density=0.500000 (p=2, state=14712327) half_cycles=4 half_oscillating=2 max_phase=18/24 (p=6, state=16519167) max_phase_p2=12/24 (state=14712327) phase_by_p=1:12,2:12,4:13,6:18,
+BEST a=8 b=3 s=3 N=24 p=4 avgpop=36 avgph=12 avgstate=3939855 phpop=36 maxph=12 phstate=3939855
+BEST a=8 b=3 s=3 N=24 p=6 avgpop=30 avgph=7 avgstate=7346188 phpop=30 maxph=7 phstate=7346188
+BEST a=8 b=3 s=3 N=24 p=8 avgpop=72 avgph=9 avgstate=1280452 phpop=72 maxph=9 phstate=1280452
+BEST a=8 b=3 s=3 N=24 p=16 avgpop=142 avgph=11 avgstate=16549004 phpop=142 maxph=11 phstate=16549004
+BEST a=8 b=3 s=3 N=24 p=28 avgpop=242 avgph=12 avgstate=8179820 phpop=242 maxph=12 phstate=8179820
+lattice a=8 b=3 s=3 N=24 cycles=2085 cyclestates=3347 max_density=0.500000 (p=1, state=5614250) half_cycles=6 half_oscillating=0 max_phase=12/24 (p=28, state=8179820) max_phase_p2=10/24 (state=6459733) phase_by_p=1:12,2:10,4:12,6:7,8:9,16:11,28:12,
+BEST a=12 b=2 s=5 N=24 p=4 avgpop=36 avgph=12 avgstate=3357081 phpop=36 maxph=12 phstate=3357081
+BEST a=12 b=2 s=5 N=24 p=6 avgpop=52 avgph=12 avgstate=14882506 phpop=52 maxph=12 phstate=14882506
+lattice a=12 b=2 s=5 N=24 cycles=1177 cyclestates=2291 max_density=0.500000 (p=1, state=4095) half_cycles=30 half_oscillating=12 max_phase=13/24 (p=384, state=3463893) max_phase_p2=12/24 (state=6404995) phase_by_p=1:12,2:12,4:12,6:12,64+:13,
+BEST a=24 b=1 s=11 N=24 p=3 avgpop=35 avgph=13 avgstate=15991487 phpop=34 maxph=14 phstate=16765962
+BEST a=24 b=1 s=11 N=24 p=4 avgpop=40 avgph=10 avgstate=101287 phpop=40 maxph=10 phstate=101287
+BEST a=24 b=1 s=11 N=24 p=6 avgpop=48 avgph=10 avgstate=1171742 phpop=48 maxph=10 phstate=1171742
+BEST a=24 b=1 s=11 N=24 p=48 avgpop=192 avgph=4 avgstate=229380 phpop=192 maxph=4 phstate=229380
+lattice a=24 b=1 s=11 N=24 cycles=2961 cyclestates=5349 max_density=0.500000 (p=1, state=6269445) half_cycles=256 half_oscillating=0 max_phase=14/24 (p=3, state=16765962) max_phase_p2=11/24 (state=11259) phase_by_p=1:12,2:11,3:14,4:10,6:10,48:4,
+BEST a=2 b=12 s=1 N=24 p=4 avgpop=32 avgph=12 avgstate=16515324 phpop=32 maxph=12 phstate=16515324
+BEST a=2 b=12 s=1 N=24 p=5 avgpop=48 avgph=16 avgstate=15928575 phpop=48 maxph=16 phstate=15928575
+BEST a=2 b=12 s=1 N=24 p=24 avgpop=168 avgph=8 avgstate=7341506 phpop=168 maxph=8 phstate=7341506
+lattice a=2 b=12 s=1 N=24 cycles=371 cyclestates=1083 max_density=0.500000 (p=2, state=12829635) half_cycles=324 half_oscillating=2 max_phase=16/24 (p=5, state=15928575) max_phase_p2=12/24 (state=12829635) phase_by_p=1:12,2:12,4:12,5:16,24:8,
+BEST a=2 b=12 s=0 N=24 p=4 avgpop=32 avgph=12 avgstate=16515324 phpop=32 maxph=12 phstate=16515324
+BEST a=2 b=12 s=0 N=24 p=5 avgpop=48 avgph=16 avgstate=15928575 phpop=48 maxph=16 phstate=15928575
+BEST a=2 b=12 s=0 N=24 p=6 avgpop=42 avgph=8 avgstate=7345921 phpop=42 maxph=8 phstate=7345921
+BEST a=2 b=12 s=0 N=24 p=12 avgpop=84 avgph=8 avgstate=11535810 phpop=84 maxph=8 phstate=11535810
+lattice a=2 b=12 s=0 N=24 cycles=411 cyclestates=1095 max_density=0.500000 (p=2, state=12829635) half_cycles=332 half_oscillating=6 max_phase=16/24 (p=5, state=15928575) max_phase_p2=12/24 (state=12829635) phase_by_p=1:12,2:12,4:12,5:16,6:8,12:8,
+BEST a=12 b=2 s=2 N=24 p=3 avgpop=35 avgph=13 avgstate=16733189 phpop=34 maxph=14 phstate=4282365
+BEST a=12 b=2 s=2 N=24 p=4 avgpop=30 avgph=8 avgstate=4245011 phpop=30 maxph=8 phstate=4245011
+BEST a=12 b=2 s=2 N=24 p=6 avgpop=48 avgph=10 avgstate=14753544 phpop=48 maxph=10 phstate=14753544
+BEST a=12 b=2 s=2 N=24 p=10 avgpop=76 avgph=8 avgstate=8590357 phpop=76 maxph=8 phstate=8590357
+BEST a=12 b=2 s=2 N=24 p=24 avgpop=96 avgph=4 avgstate=458756 phpop=96 maxph=4 phstate=458756
+lattice a=12 b=2 s=2 N=24 cycles=3449 cyclestates=6241 max_density=0.500000 (p=1, state=16773120) half_cycles=412 half_oscillating=12 max_phase=14/24 (p=3, state=4282365) max_phase_p2=12/24 (state=718305) phase_by_p=1:12,2:12,3:14,4:8,6:10,10:8,24:4,
+BEST a=8 b=3 s=2 N=24 p=4 avgpop=38 avgph=10 avgstate=3238728 phpop=36 maxph=12 phstate=8855160
+BEST a=8 b=3 s=2 N=24 p=64 avgpop=528 avgph=12 avgstate=12101818 phpop=528 maxph=12 phstate=12101818
+lattice a=8 b=3 s=2 N=24 cycles=1721 cyclestates=2387 max_density=0.500000 (p=1, state=5592405) half_cycles=6 half_oscillating=0 max_phase=12/24 (p=1, state=5592405) max_phase_p2=12/24 (state=8908815) phase_by_p=1:12,2:12,4:12,64+:12,
+BEST a=6 b=4 s=2 N=24 p=4 avgpop=38 avgph=11 avgstate=8610637 phpop=38 maxph=11 phstate=8610637
+BEST a=6 b=4 s=2 N=24 p=10 avgpop=96 avgph=11 avgstate=7561330 phpop=96 maxph=11 phstate=7561330
+BEST a=6 b=4 s=2 N=24 p=24 avgpop=216 avgph=10 avgstate=9440847 phpop=216 maxph=10 phstate=9440847
+lattice a=6 b=4 s=2 N=24 cycles=1489 cyclestates=2277 max_density=0.500000 (p=2, state=4095) half_cycles=26 half_oscillating=6 max_phase=12/24 (p=2, state=4095) max_phase_p2=12/24 (state=4095) phase_by_p=1:12,2:12,4:11,10:11,24:10,
+BEST a=4 b=6 s=2 N=24 p=4 avgpop=24 avgph=6 avgstate=198154 phpop=24 maxph=6 phstate=198154
+BEST a=4 b=6 s=2 N=24 p=6 avgpop=42 avgph=8 avgstate=15728725 phpop=42 maxph=8 phstate=15728725
+BEST a=4 b=6 s=2 N=24 p=8 avgpop=72 avgph=10 avgstate=2273563 phpop=72 maxph=10 phstate=2273563
+BEST a=4 b=6 s=2 N=24 p=10 avgpop=96 avgph=12 avgstate=9646902 phpop=96 maxph=12 phstate=9646902
+BEST a=4 b=6 s=2 N=24 p=12 avgpop=120 avgph=10 avgstate=113322 phpop=112 maxph=12 phstate=10905194
+lattice a=4 b=6 s=2 N=24 cycles=819 cyclestates=2047 max_density=0.500000 (p=1, state=11184810) half_cycles=22 half_oscillating=0 max_phase=12/24 (p=1, state=11184810) max_phase_p2=10/24 (state=1137191) phase_by_p=1:12,2:10,4:6,6:8,8:10,10:12,12:12,
+BEST a=3 b=8 s=0 N=24 p=4 avgpop=37 avgph=13 avgstate=16746176 phpop=37 maxph=13 phstate=16746176
+BEST a=3 b=8 s=0 N=24 p=6 avgpop=60 avgph=18 avgstate=16519167 phpop=60 maxph=18 phstate=16519167
+lattice a=3 b=8 s=0 N=24 cycles=3073 cyclestates=3539 max_density=0.500000 (p=2, state=14712327) half_cycles=4 half_oscillating=2 max_phase=18/24 (p=6, state=16519167) max_phase_p2=12/24 (state=14712327) phase_by_p=1:12,2:12,4:13,6:18,
+BEST a=6 b=4 s=3 N=24 p=3 avgpop=33 avgph=11 avgstate=1388891 phpop=33 maxph=11 phstate=1388891
+BEST a=6 b=4 s=3 N=24 p=4 avgpop=40 avgph=10 avgstate=2355298 phpop=40 maxph=10 phstate=2355298
+BEST a=6 b=4 s=3 N=24 p=6 avgpop=60 avgph=12 avgstate=12906054 phpop=60 maxph=12 phstate=12906054
+BEST a=6 b=4 s=3 N=24 p=16 avgpop=160 avgph=11 avgstate=10671429 phpop=160 maxph=11 phstate=10671429
+lattice a=6 b=4 s=3 N=24 cycles=1453 cyclestates=2787 max_density=0.500000 (p=2, state=4095) half_cycles=12 half_oscillating=2 max_phase=12/24 (p=2, state=4095) max_phase_p2=12/24 (state=4095) phase_by_p=1:12,2:12,3:11,4:10,6:12,16:11,64+:5,
+BEST a=4 b=6 s=0 N=24 p=4 avgpop=32 avgph=8 avgstate=79204 phpop=32 maxph=8 phstate=79204
+BEST a=4 b=6 s=0 N=24 p=6 avgpop=60 avgph=10 avgstate=113322 phpop=60 maxph=10 phstate=113322
+BEST a=4 b=6 s=0 N=24 p=8 avgpop=72 avgph=10 avgstate=2273563 phpop=72 maxph=10 phstate=2273563
+BEST a=4 b=6 s=0 N=24 p=12 avgpop=60 avgph=5 avgstate=264710 phpop=60 maxph=5 phstate=264710
+lattice a=4 b=6 s=0 N=24 cycles=1053 cyclestates=2247 max_density=0.500000 (p=1, state=5592405) half_cycles=32 half_oscillating=6 max_phase=12/24 (p=1, state=5592405) max_phase_p2=12/24 (state=6710886) phase_by_p=1:12,2:12,4:8,6:10,8:10,12:5,
+# N=25: 10 lattices up to symmetry
+BEST a=1 b=25 s=0 N=25 p=4 avgpop=38 avgph=14 avgstate=33085656 phpop=38 maxph=14 phstate=33085656
+BEST a=1 b=25 s=0 N=25 p=5 avgpop=48 avgph=16 avgstate=12297722 phpop=48 maxph=16 phstate=12297722
+BEST a=1 b=25 s=0 N=25 p=26 avgpop=250 avgph=16 avgstate=522750 phpop=250 maxph=16 phstate=522750
+BEST a=1 b=25 s=0 N=25 p=28 avgpop=184 avgph=18 avgstate=29069039 phpop=184 maxph=18 phstate=29069039
+BEST a=1 b=25 s=0 N=25 p=50 avgpop=400 avgph=12 avgstate=24174623 phpop=400 maxph=12 phstate=24174623
+BEST a=1 b=25 s=0 N=25 p=55 avgpop=484 avgph=18 avgstate=29884302 phpop=484 maxph=18 phstate=29884302
+lattice a=1 b=25 s=0 N=25 cycles=132 cyclestates=3651 max_density=0.384615 (p=26, state=61680) half_cycles=0 half_oscillating=0 max_phase=18/25 (p=55, state=29884302) max_phase_p2=-1/25 (state=0) phase_by_p=1:0,4:14,5:16,26:16,28:18,50:12,55:18,64+:12,
+BEST a=25 b=1 s=1 N=25 p=25 avgpop=225 avgph=9 avgstate=647747 phpop=225 maxph=9 phstate=647747
+lattice a=25 b=1 s=1 N=25 cycles=14133 cyclestates=14181 max_density=0.360000 (p=25, state=647747) half_cycles=0 half_oscillating=0 max_phase=9/25 (p=25, state=647747) max_phase_p2=-1/25 (state=0) phase_by_p=1:8,25:9,
+lattice a=25 b=1 s=2 N=25 cycles=8236 cyclestates=12461 max_density=0.480000 (p=1, state=11184789) half_cycles=0 half_oscillating=0 max_phase=12/25 (p=1, state=11184789) max_phase_p2=10/25 (state=4893348) phase_by_p=1:12,2:10,
+BEST a=25 b=1 s=3 N=25 p=6 avgpop=66 avgph=12 avgstate=28078306 phpop=66 maxph=12 phstate=28078306
+lattice a=25 b=1 s=3 N=25 cycles=5761 cyclestates=5936 max_density=0.480000 (p=2, state=6194104) half_cycles=0 half_oscillating=0 max_phase=12/25 (p=2, state=6194104) max_phase_p2=12/25 (state=6194104) phase_by_p=1:12,2:12,6:12,
+BEST a=25 b=1 s=4 N=25 p=10 avgpop=72 avgph=11 avgstate=3539198 phpop=72 maxph=11 phstate=3539198
+BEST a=25 b=1 s=4 N=25 p=50 avgpop=275 avgph=6 avgstate=20971667 phpop=275 maxph=6 phstate=20971667
+lattice a=25 b=1 s=4 N=25 cycles=887 cyclestates=2181 max_density=0.480000 (p=1, state=22369610) half_cycles=0 half_oscillating=0 max_phase=13/25 (p=325, state=14195324) max_phase_p2=3/25 (state=7) phase_by_p=1:12,2:3,10:11,50:6,64+:13,
+P2PHASE a=5 b=5 s=1 pop=13 state=19616429
+P2PHASE a=5 b=5 s=1 pop=13 state=19616941
+P2PHASE a=5 b=5 s=1 pop=13 state=21665195
+P2PHASE a=5 b=5 s=1 pop=13 state=21673259
+P2PHASE a=5 b=5 s=1 pop=13 state=5678458
+P2PHASE a=5 b=5 s=1 pop=13 state=5680474
+P2PHASE a=5 b=5 s=1 pop=13 state=9808726
+P2PHASE a=5 b=5 s=1 pop=13 state=9824854
+P2PHASE a=5 b=5 s=1 pop=13 state=11356885
+P2PHASE a=5 b=5 s=1 pop=13 state=11360917
+P2PHASE a=5 b=5 s=1 pop=13 state=13938514
+P2PHASE a=5 b=5 s=1 pop=13 state=22197547
+P2PHASE a=5 b=5 s=1 pop=13 state=22197610
+P2PHASE a=5 b=5 s=1 pop=13 state=23762345
+P2PHASE a=5 b=5 s=1 pop=13 state=23745961
+P2PHASE a=5 b=5 s=1 pop=13 state=11889364
+P2PHASE a=5 b=5 s=1 pop=13 state=14003026
+P2PHASE a=5 b=5 s=1 pop=13 state=27875989
+P2PHASE a=5 b=5 s=1 pop=13 state=27876005
+P2PHASE a=5 b=5 s=1 pop=13 state=12405460
+P2PHASE a=5 b=5 s=1 pop=13 state=13938010
+P2PHASE a=5 b=5 s=1 pop=13 state=11889238
+P2PHASE a=5 b=5 s=1 pop=13 state=28005029
+P2PHASE a=5 b=5 s=1 pop=13 state=22455658
+P2PHASE a=5 b=5 s=1 pop=13 state=23745709
+BEST a=5 b=5 s=1 N=25 p=3 avgpop=36 avgph=13 avgstate=5944382 phpop=36 maxph=13 phstate=5944382
+BEST a=5 b=5 s=1 N=25 p=4 avgpop=44 avgph=11 avgstate=24149016 phpop=36 maxph=12 phstate=25166847
+BEST a=5 b=5 s=1 N=25 p=10 avgpop=110 avgph=12 avgstate=10322868 phpop=110 maxph=12 phstate=10322868
+BEST a=5 b=5 s=1 N=25 p=25 avgpop=275 avgph=11 avgstate=3758245 phpop=275 maxph=11 phstate=3758245
+BEST a=5 b=5 s=1 N=25 p=50 avgpop=425 avgph=9 avgstate=1471 phpop=425 maxph=9 phstate=1471
+lattice a=5 b=5 s=1 N=25 cycles=3846 cyclestates=5826 max_density=0.480000 (p=2, state=13220200) half_cycles=0 half_oscillating=0 max_phase=13/25 (p=3, state=5944382) max_phase_p2=13/25 (state=19616429) phase_by_p=1:12,2:13,3:13,4:12,10:12,25:11,50:9,64+:12,
+P2PHASE a=25 b=1 s=7 pop=13 state=29424655
+P2PHASE a=25 b=1 s=7 pop=13 state=11228331
+P2PHASE a=25 b=1 s=7 pop=13 state=520255
+P2PHASE a=25 b=1 s=7 pop=13 state=27972906
+P2PHASE a=25 b=1 s=7 pop=13 state=25294879
+P2PHASE a=25 b=1 s=7 pop=13 state=10836653
+P2PHASE a=25 b=1 s=7 pop=13 state=22326101
+P2PHASE a=25 b=1 s=7 pop=13 state=22456662
+P2PHASE a=25 b=1 s=7 pop=13 state=9792181
+P2PHASE a=25 b=1 s=7 pop=13 state=1032446
+P2PHASE a=25 b=1 s=7 pop=13 state=5614293
+P2PHASE a=25 b=1 s=7 pop=13 state=29425159
+P2PHASE a=25 b=1 s=7 pop=13 state=21673306
+P2PHASE a=25 b=1 s=7 pop=13 state=11228586
+P2PHASE a=25 b=1 s=7 pop=13 state=11097771
+P2PHASE a=25 b=1 s=7 pop=13 state=1040510
+P2PHASE a=25 b=1 s=7 pop=13 state=22391381
+P2PHASE a=25 b=1 s=7 pop=13 state=8259568
+P2PHASE a=25 b=1 s=7 pop=13 state=17035327
+P2PHASE a=25 b=1 s=7 pop=13 state=11358893
+P2PHASE a=25 b=1 s=7 pop=13 state=31489543
+P2PHASE a=25 b=1 s=7 pop=13 state=19584362
+P2PHASE a=25 b=1 s=7 pop=13 state=2064892
+P2PHASE a=25 b=1 s=7 pop=13 state=17037343
+P2PHASE a=25 b=1 s=7 pop=13 state=25295887
+P2PHASE a=25 b=1 s=7 pop=13 state=4129784
+P2PHASE a=25 b=1 s=7 pop=13 state=22457172
+P2PHASE a=25 b=1 s=7 pop=13 state=22195542
+P2PHASE a=25 b=1 s=7 pop=13 state=4162040
+P2PHASE a=25 b=1 s=7 pop=13 state=516223
+P2PHASE a=25 b=1 s=7 pop=13 state=31489795
+P2PHASE a=25 b=1 s=7 pop=13 state=2081020
+P2PHASE a=25 b=1 s=7 pop=13 state=33038272
+P2PHASE a=25 b=1 s=7 pop=13 state=16519136
+P2PHASE a=25 b=1 s=7 pop=13 state=32522113
+P2PHASE a=25 b=1 s=7 pop=13 state=22717786
+P2PHASE a=25 b=1 s=7 pop=13 state=16648160
+P2PHASE a=25 b=1 s=7 pop=13 state=33038209
+P2PHASE a=25 b=1 s=7 pop=13 state=13986453
+P2PHASE a=25 b=1 s=7 pop=13 state=33296320
+P2PHASE a=25 b=1 s=7 pop=13 state=11359913
+P2PHASE a=25 b=1 s=7 pop=13 state=8324080
+P2PHASE a=25 b=1 s=7 pop=13 state=32521987
+P2PHASE a=25 b=1 s=7 pop=13 state=11881141
+P2PHASE a=25 b=1 s=7 pop=13 state=23770442
+P2PHASE a=25 b=1 s=7 pop=13 state=22719826
+P2PHASE a=25 b=1 s=7 pop=13 state=13970133
+P2PHASE a=25 b=1 s=7 pop=13 state=23762282
+P2PHASE a=25 b=1 s=7 pop=13 state=27940266
+P2PHASE a=25 b=1 s=7 pop=13 state=11885221
+BEST a=25 b=1 s=7 N=25 p=4 avgpop=42 avgph=12 avgstate=1450995 phpop=42 maxph=12 phstate=1450995
+BEST a=25 b=1 s=7 N=25 p=32 avgpop=256 avgph=14 avgstate=18395583 phpop=256 maxph=14 phstate=18395583
+lattice a=25 b=1 s=7 N=25 cycles=1340 cyclestates=2911 max_density=0.480000 (p=2, state=25230343) half_cycles=0 half_oscillating=0 max_phase=14/25 (p=32, state=18395583) max_phase_p2=13/25 (state=29424655) phase_by_p=1:12,2:13,4:12,32:14,64+:5,
+BEST a=25 b=1 s=9 N=25 p=4 avgpop=28 avgph=7 avgstate=6816794 phpop=28 maxph=7 phstate=6816794
+BEST a=25 b=1 s=9 N=25 p=5 avgpop=53 avgph=13 avgstate=21673306 phpop=53 maxph=13 phstate=21673306
+lattice a=25 b=1 s=9 N=25 cycles=1406 cyclestates=1581 max_density=0.480000 (p=1, state=19567978) half_cycles=0 half_oscillating=0 max_phase=13/25 (p=5, state=21673306) max_phase_p2=-1/25 (state=0) phase_by_p=1:12,4:7,5:13,
+P2PHASE a=5 b=5 s=2 pop=13 state=26125373
+P2PHASE a=5 b=5 s=2 pop=13 state=13353559
+P2PHASE a=5 b=5 s=2 pop=13 state=18811230
+P2PHASE a=5 b=5 s=2 pop=13 state=18729051
+P2PHASE a=5 b=5 s=2 pop=13 state=25658543
+P2PHASE a=5 b=5 s=2 pop=13 state=13586974
+P2PHASE a=5 b=5 s=2 pop=13 state=7184699
+P2PHASE a=5 b=5 s=2 pop=13 state=6793487
+P2PHASE a=5 b=5 s=2 pop=13 state=4100765
+P2PHASE a=5 b=5 s=2 pop=13 state=3904663
+P2PHASE a=5 b=5 s=2 pop=13 state=1227995
+P2PHASE a=5 b=5 s=2 pop=13 state=5398301
+P2PHASE a=5 b=5 s=2 pop=13 state=2005482
+P2PHASE a=5 b=5 s=2 pop=13 state=8898418
+P2PHASE a=5 b=5 s=2 pop=13 state=10340290
+P2PHASE a=5 b=5 s=2 pop=13 state=4880143
+P2PHASE a=5 b=5 s=2 pop=13 state=19632036
+P2PHASE a=5 b=5 s=2 pop=13 state=8711742
+P2PHASE a=5 b=5 s=2 pop=13 state=2455959
+P2PHASE a=5 b=5 s=2 pop=13 state=2995156
+P2PHASE a=5 b=5 s=2 pop=13 state=10763835
+P2PHASE a=5 b=5 s=2 pop=13 state=17764069
+P2PHASE a=5 b=5 s=2 pop=13 state=24285944
+P2PHASE a=5 b=5 s=2 pop=13 state=16313922
+P2PHASE a=5 b=5 s=2 pop=13 state=24245396
+P2PHASE a=5 b=5 s=2 pop=13 state=28583793
+P2PHASE a=5 b=5 s=2 pop=13 state=5741416
+P2PHASE a=5 b=5 s=2 pop=13 state=17390717
+P2PHASE a=5 b=5 s=2 pop=13 state=4973481
+P2PHASE a=5 b=5 s=2 pop=13 state=21526647
+P2PHASE a=5 b=5 s=2 pop=13 state=16065009
+P2PHASE a=5 b=5 s=2 pop=13 state=31579300
+P2PHASE a=5 b=5 s=2 pop=13 state=15953161
+P2PHASE a=5 b=5 s=2 pop=13 state=24660707
+P2PHASE a=5 b=5 s=2 pop=13 state=31210533
+P2PHASE a=5 b=5 s=2 pop=13 state=30705574
+P2PHASE a=5 b=5 s=2 pop=13 state=11481840
+P2PHASE a=5 b=5 s=2 pop=13 state=9499855
+P2PHASE a=5 b=5 s=2 pop=13 state=24933665
+P2PHASE a=5 b=5 s=2 pop=13 state=15767014
+P2PHASE a=5 b=5 s=2 pop=13 state=28736144
+P2PHASE a=5 b=5 s=2 pop=13 state=28899402
+P2PHASE a=5 b=5 s=2 pop=13 state=28904300
+P2PHASE a=5 b=5 s=2 pop=13 state=31874578
+P2PHASE a=5 b=5 s=2 pop=13 state=32129987
+P2PHASE a=5 b=5 s=2 pop=13 state=30621000
+P2PHASE a=5 b=5 s=2 pop=13 state=30561208
+P2PHASE a=5 b=5 s=2 pop=13 state=31534028
+P2PHASE a=5 b=5 s=2 pop=13 state=18967966
+P2PHASE a=5 b=5 s=2 pop=13 state=21946849
+BEST a=5 b=5 s=2 N=25 p=3 avgpop=36 avgph=13 avgstate=10796574 phpop=36 maxph=13 phstate=10796574
+BEST a=5 b=5 s=2 N=25 p=4 avgpop=44 avgph=11 avgstate=6585365 phpop=36 maxph=12 phstate=17826815
+BEST a=5 b=5 s=2 N=25 p=10 avgpop=110 avgph=12 avgstate=30424394 phpop=110 maxph=12 phstate=30424394
+BEST a=5 b=5 s=2 N=25 p=50 avgpop=425 avgph=9 avgstate=1471 phpop=425 maxph=9 phstate=1471
+lattice a=5 b=5 s=2 N=25 cycles=3492 cyclestates=4976 max_density=0.500000 (p=2, state=242877) half_cycles=50 half_oscillating=50 max_phase=13/25 (p=3, state=10796574) max_phase_p2=13/25 (state=26125373) phase_by_p=1:12,2:13,3:13,4:12,10:12,50:9,64+:5,
+P2PHASE a=5 b=5 s=0 pop=13 state=18971195
+P2PHASE a=5 b=5 s=0 pop=13 state=6000548
+P2PHASE a=5 b=5 s=0 pop=13 state=19632080
+P2PHASE a=5 b=5 s=0 pop=13 state=5305551
+P2PHASE a=5 b=5 s=0 pop=13 state=10579358
+P2PHASE a=5 b=5 s=0 pop=13 state=5403767
+P2PHASE a=5 b=5 s=0 pop=13 state=5741473
+P2PHASE a=5 b=5 s=0 pop=13 state=10984296
+P2PHASE a=5 b=5 s=0 pop=13 state=26125359
+P2PHASE a=5 b=5 s=0 pop=13 state=26136727
+P2PHASE a=5 b=5 s=0 pop=13 state=25924253
+P2PHASE a=5 b=5 s=0 pop=13 state=8898409
+P2PHASE a=5 b=5 s=0 pop=13 state=9279978
+P2PHASE a=5 b=5 s=0 pop=13 state=13353630
+P2PHASE a=5 b=5 s=0 pop=13 state=1373967
+P2PHASE a=5 b=5 s=0 pop=13 state=2455963
+P2PHASE a=5 b=5 s=0 pop=13 state=21126941
+P2PHASE a=5 b=5 s=0 pop=13 state=11481954
+P2PHASE a=5 b=5 s=0 pop=13 state=21967600
+P2PHASE a=5 b=5 s=0 pop=13 state=10775759
+P2PHASE a=5 b=5 s=0 pop=13 state=2005477
+P2PHASE a=5 b=5 s=0 pop=13 state=1565609
+P2PHASE a=5 b=5 s=0 pop=13 state=18811483
+P2PHASE a=5 b=5 s=0 pop=13 state=4145751
+P2PHASE a=5 b=5 s=0 pop=13 state=4381821
+P2PHASE a=5 b=5 s=0 pop=13 state=8711727
+P2PHASE a=5 b=5 s=0 pop=13 state=18720015
+P2PHASE a=5 b=5 s=0 pop=13 state=18729054
+P2PHASE a=5 b=5 s=0 pop=13 state=18325819
+P2PHASE a=5 b=5 s=0 pop=13 state=25658685
+P2PHASE a=5 b=5 s=0 pop=13 state=9486109
+P2PHASE a=5 b=5 s=0 pop=13 state=19429495
+P2PHASE a=5 b=5 s=0 pop=13 state=19777474
+P2PHASE a=5 b=5 s=0 pop=13 state=10339816
+P2PHASE a=5 b=5 s=0 pop=13 state=13586967
+P2PHASE a=5 b=5 s=0 pop=13 state=13576283
+P2PHASE a=5 b=5 s=0 pop=13 state=5148389
+P2PHASE a=5 b=5 s=0 pop=13 state=7184719
+P2PHASE a=5 b=5 s=0 pop=13 state=1227997
+P2PHASE a=5 b=5 s=0 pop=13 state=13470046
+P2PHASE a=5 b=5 s=0 pop=13 state=4973492
+P2PHASE a=5 b=5 s=0 pop=13 state=17463703
+P2PHASE a=5 b=5 s=0 pop=13 state=2715198
+P2PHASE a=5 b=5 s=0 pop=13 state=4880151
+P2PHASE a=5 b=5 s=0 pop=13 state=17764082
+P2PHASE a=5 b=5 s=0 pop=13 state=17544148
+P2PHASE a=5 b=5 s=0 pop=13 state=21519774
+P2PHASE a=5 b=5 s=0 pop=13 state=9715259
+P2PHASE a=5 b=5 s=0 pop=13 state=21947108
+P2PHASE a=5 b=5 s=0 pop=13 state=10412513
+P2PHASE a=5 b=5 s=0 pop=13 state=6793499
+P2PHASE a=5 b=5 s=0 pop=13 state=6788157
+P2PHASE a=5 b=5 s=0 pop=13 state=7242927
+P2PHASE a=5 b=5 s=0 pop=13 state=2995146
+P2PHASE a=5 b=5 s=0 pop=13 state=8731867
+P2PHASE a=5 b=5 s=0 pop=13 state=3098482
+P2PHASE a=5 b=5 s=0 pop=13 state=4100279
+P2PHASE a=5 b=5 s=0 pop=13 state=17390718
+P2PHASE a=5 b=5 s=0 pop=13 state=3904669
+P2PHASE a=5 b=5 s=0 pop=13 state=3918366
+P2PHASE a=5 b=5 s=0 pop=13 state=31218836
+P2PHASE a=5 b=5 s=0 pop=13 state=28388300
+P2PHASE a=5 b=5 s=0 pop=13 state=30447078
+P2PHASE a=5 b=5 s=0 pop=13 state=15953162
+P2PHASE a=5 b=5 s=0 pop=13 state=30530724
+P2PHASE a=5 b=5 s=0 pop=13 state=28735810
+P2PHASE a=5 b=5 s=0 pop=13 state=24541840
+P2PHASE a=5 b=5 s=0 pop=13 state=16545057
+P2PHASE a=5 b=5 s=0 pop=13 state=16313640
+P2PHASE a=5 b=5 s=0 pop=13 state=31068920
+P2PHASE a=5 b=5 s=0 pop=13 state=30545635
+P2PHASE a=5 b=5 s=0 pop=13 state=24662988
+P2PHASE a=5 b=5 s=0 pop=13 state=15771576
+P2PHASE a=5 b=5 s=0 pop=13 state=16000881
+P2PHASE a=5 b=5 s=0 pop=13 state=16065382
+P2PHASE a=5 b=5 s=0 pop=13 state=30620833
+P2PHASE a=5 b=5 s=0 pop=13 state=28884233
+P2PHASE a=5 b=5 s=0 pop=13 state=31579728
+P2PHASE a=5 b=5 s=0 pop=13 state=24269752
+P2PHASE a=5 b=5 s=0 pop=13 state=28615153
+P2PHASE a=5 b=5 s=0 pop=13 state=28584422
+P2PHASE a=5 b=5 s=0 pop=13 state=31874580
+P2PHASE a=5 b=5 s=0 pop=13 state=31542129
+P2PHASE a=5 b=5 s=0 pop=13 state=28523848
+P2PHASE a=5 b=5 s=0 pop=13 state=32000739
+P2PHASE a=5 b=5 s=0 pop=13 state=32129772
+P2PHASE a=5 b=5 s=0 pop=13 state=24934020
+P2PHASE a=5 b=5 s=0 pop=13 state=32042562
+P2PHASE a=5 b=5 s=0 pop=13 state=24286115
+P2PHASE a=5 b=5 s=0 pop=13 state=24724419
+P2PHASE a=5 b=5 s=0 pop=13 state=30705144
+P2PHASE a=5 b=5 s=0 pop=13 state=24245381
+P2PHASE a=5 b=5 s=0 pop=13 state=24246802
+P2PHASE a=5 b=5 s=0 pop=13 state=31878218
+P2PHASE a=5 b=5 s=0 pop=13 state=31787884
+P2PHASE a=5 b=5 s=0 pop=13 state=31210537
+P2PHASE a=5 b=5 s=0 pop=13 state=28904401
+P2PHASE a=5 b=5 s=0 pop=13 state=28899410
+P2PHASE a=5 b=5 s=0 pop=13 state=15894438
+P2PHASE a=5 b=5 s=0 pop=13 state=15954981
+BEST a=5 b=5 s=0 N=25 p=3 avgpop=33 avgph=12 avgstate=19217942 phpop=33 maxph=12 phstate=19217942
+BEST a=5 b=5 s=0 N=25 p=4 avgpop=44 avgph=11 avgstate=24149009 phpop=36 maxph=12 phstate=12583935
+BEST a=5 b=5 s=0 N=25 p=5 avgpop=40 avgph=8 avgstate=102036 phpop=40 maxph=8 phstate=102036
+BEST a=5 b=5 s=0 N=25 p=10 avgpop=110 avgph=12 avgstate=5422095 phpop=105 maxph=13 phstate=28950823
+BEST a=5 b=5 s=0 N=25 p=20 avgpop=100 avgph=5 avgstate=1107 phpop=100 maxph=5 phstate=1107
+lattice a=5 b=5 s=0 N=25 cycles=5181 cyclestates=8406 max_density=0.500000 (p=2, state=27883534) half_cycles=100 half_oscillating=100 max_phase=13/25 (p=10, state=28950823) max_phase_p2=13/25 (state=18971195) phase_by_p=1:12,2:13,3:12,4:12,5:8,10:13,20:5,
+# N=26: 13 lattices up to symmetry
+BEST a=1 b=26 s=0 N=26 p=4 avgpop=40 avgph=16 avgstate=66171384 phpop=40 maxph=16 phstate=66171384
+BEST a=1 b=26 s=0 N=26 p=5 avgpop=48 avgph=16 avgstate=62545362 phpop=48 maxph=16 phstate=62545362
+BEST a=1 b=26 s=0 N=26 p=14 avgpop=132 avgph=14 avgstate=17791938 phpop=132 maxph=14 phstate=17791938
+BEST a=1 b=26 s=0 N=26 p=28 avgpop=244 avgph=18 avgstate=50085747 phpop=244 maxph=18 phstate=50085747
+lattice a=1 b=26 s=0 N=26 cycles=208 cyclestates=6126 max_density=0.500000 (p=1, state=22369621) half_cycles=2 half_oscillating=0 max_phase=18/26 (p=28, state=62623470) max_phase_p2=-1/26 (state=0) phase_by_p=1:13,4:16,5:16,14:14,28:18,64+:18,
+lattice a=26 b=1 s=1 N=26 cycles=20710 cyclestates=20710 max_density=0.307692 (p=1, state=1331525) half_cycles=0 half_oscillating=0 max_phase=8/26 (p=1, state=1331525) max_phase_p2=-1/26 (state=0) phase_by_p=1:8,
+lattice a=13 b=2 s=1 N=26 cycles=11820 cyclestates=17982 max_density=0.500000 (p=1, state=8191) half_cycles=54 half_oscillating=0 max_phase=13/26 (p=1, state=8191) max_phase_p2=11/26 (state=10238) phase_by_p=1:13,2:11,
+BEST a=26 b=1 s=3 N=26 p=3 avgpop=35 avgph=13 avgstate=15146126 phpop=35 maxph=13 phstate=15146126
+BEST a=26 b=1 s=3 N=26 p=5 avgpop=52 avgph=12 avgstate=33798203 phpop=52 maxph=12 phstate=33798203
+lattice a=26 b=1 s=3 N=26 cycles=6800 cyclestates=7320 max_density=0.461538 (p=1, state=50824899) half_cycles=0 half_oscillating=0 max_phase=13/26 (p=3, state=15146126) max_phase_p2=-1/26 (state=0) phase_by_p=1:12,3:13,5:12,
+BEST a=13 b=2 s=6 N=26 p=4 avgpop=46 avgph=12 avgstate=53489045 phpop=46 maxph=12 phstate=53489045
+BEST a=13 b=2 s=6 N=26 p=8 avgpop=88 avgph=12 avgstate=43167049 phpop=88 maxph=12 phstate=43167049
+BEST a=13 b=2 s=6 N=26 p=9 avgpop=86 avgph=12 avgstate=7167 phpop=86 maxph=12 phstate=7167
+BEST a=13 b=2 s=6 N=26 p=26 avgpop=286 avgph=11 avgstate=5795372 phpop=286 maxph=11 phstate=5795372
+BEST a=13 b=2 s=6 N=26 p=52 avgpop=286 avgph=6 avgstate=24902 phpop=286 maxph=6 phstate=24902
+lattice a=13 b=2 s=6 N=26 cycles=1320 cyclestates=1914 max_density=0.500000 (p=1, state=8191) half_cycles=28 half_oscillating=0 max_phase=13/26 (p=1, state=8191) max_phase_p2=12/26 (state=21711690) phase_by_p=1:13,2:12,4:12,8:12,9:12,26:11,52:6,
+BEST a=26 b=1 s=5 N=26 p=3 avgpop=36 avgph=13 avgstate=50769671 phpop=36 maxph=13 phstate=50769671
+BEST a=26 b=1 s=5 N=26 p=5 avgpop=54 avgph=14 avgstate=59538951 phpop=54 maxph=14 phstate=59538951
+BEST a=26 b=1 s=5 N=26 p=6 avgpop=56 avgph=11 avgstate=6316531 phpop=56 maxph=11 phstate=6316531
+BEST a=26 b=1 s=5 N=26 p=36 avgpop=312 avgph=13 avgstate=13022630 phpop=312 maxph=13 phstate=13022630
+BEST a=26 b=1 s=5 N=26 p=52 avgpop=494 avgph=14 avgstate=28003674 phpop=494 maxph=14 phstate=28003674
+lattice a=26 b=1 s=5 N=26 cycles=4394 cyclestates=7515 max_density=0.500000 (p=1, state=2972191) half_cycles=52 half_oscillating=0 max_phase=14/26 (p=5, state=59538951) max_phase_p2=13/26 (state=28001745) phase_by_p=1:13,2:13,3:13,5:14,6:11,36:13,52:14,
+BEST a=13 b=2 s=4 N=26 p=3 avgpop=36 avgph=13 avgstate=26514235 phpop=36 maxph=13 phstate=26514235
+BEST a=13 b=2 s=4 N=26 p=4 avgpop=44 avgph=12 avgstate=45731937 phpop=44 maxph=12 phstate=45731937
+lattice a=13 b=2 s=4 N=26 cycles=1706 cyclestates=2122 max_density=0.500000 (p=1, state=8191) half_cycles=2 half_oscillating=0 max_phase=13/26 (p=1, state=8191) max_phase_p2=12/26 (state=39003932) phase_by_p=1:13,2:12,3:13,4:12,
+BEST a=26 b=1 s=7 N=26 p=3 avgpop=36 avgph=13 avgstate=5679733 phpop=36 maxph=13 phstate=5679733
+lattice a=26 b=1 s=7 N=26 cycles=1626 cyclestates=2016 max_density=0.461538 (p=1, state=4129272) half_cycles=0 half_oscillating=0 max_phase=13/26 (p=3, state=5679733) max_phase_p2=12/26 (state=12285) phase_by_p=1:12,2:12,3:13,
+BEST a=13 b=2 s=3 N=26 p=4 avgpop=42 avgph=11 avgstate=8515832 phpop=42 maxph=11 phstate=8515832
+BEST a=13 b=2 s=3 N=26 p=52 avgpop=494 avgph=14 avgstate=41753875 phpop=494 maxph=14 phstate=41753875
+lattice a=13 b=2 s=3 N=26 cycles=2919 cyclestates=3409 max_density=0.500000 (p=1, state=8191) half_cycles=2 half_oscillating=0 max_phase=14/26 (p=52, state=41753875) max_phase_p2=13/26 (state=45426861) phase_by_p=1:13,2:13,4:11,52:14,
+BEST a=13 b=2 s=5 N=26 p=3 avgpop=36 avgph=13 avgstate=10779884 phpop=36 maxph=13 phstate=10779884
+BEST a=13 b=2 s=5 N=26 p=4 avgpop=40 avgph=11 avgstate=10906017 phpop=40 maxph=11 phstate=10906017
+BEST a=13 b=2 s=5 N=26 p=6 avgpop=44 avgph=10 avgstate=58746816 phpop=44 maxph=10 phstate=58746816
+BEST a=13 b=2 s=5 N=26 p=13 avgpop=143 avgph=11 avgstate=28286 phpop=143 maxph=11 phstate=28286
+BEST a=13 b=2 s=5 N=26 p=52 avgpop=546 avgph=11 avgstate=3213751 phpop=546 maxph=11 phstate=3213751
+lattice a=13 b=2 s=5 N=26 cycles=2901 cyclestates=4280 max_density=0.500000 (p=1, state=8191) half_cycles=28 half_oscillating=0 max_phase=13/26 (p=1, state=8191) max_phase_p2=12/26 (state=42589322) phase_by_p=1:13,2:12,3:13,4:11,6:10,13:11,52:11,64+:5,
+BEST a=13 b=2 s=2 N=26 p=3 avgpop=38 avgph=14 avgstate=33531909 phpop=37 maxph=15 phstate=16953341
+BEST a=13 b=2 s=2 N=26 p=4 avgpop=44 avgph=11 avgstate=25520552 phpop=44 maxph=11 phstate=25520552
+BEST a=13 b=2 s=2 N=26 p=13 avgpop=104 avgph=8 avgstate=37251088 phpop=104 maxph=8 phstate=37251088
+BEST a=13 b=2 s=2 N=26 p=26 avgpop=208 avgph=8 avgstate=29624348 phpop=208 maxph=8 phstate=29624348
+BEST a=13 b=2 s=2 N=26 p=52 avgpop=416 avgph=8 avgstate=18623496 phpop=416 maxph=8 phstate=18623496
+lattice a=13 b=2 s=2 N=26 cycles=5689 cyclestates=10390 max_density=0.500000 (p=1, state=8191) half_cycles=522 half_oscillating=0 max_phase=15/26 (p=3, state=16953341) max_phase_p2=12/26 (state=18853248) phase_by_p=1:13,2:12,3:15,4:11,13:8,26:8,52:8,
+BEST a=2 b=13 s=1 N=26 p=5 avgpop=48 avgph=16 avgstate=66260220 phpop=48 maxph=16 phstate=66260220
+BEST a=2 b=13 s=1 N=26 p=26 avgpop=182 avgph=8 avgstate=29361602 phpop=182 maxph=8 phstate=29361602
+lattice a=2 b=13 s=1 N=26 cycles=570 cyclestates=1522 max_density=0.500000 (p=1, state=22369621) half_cycles=520 half_oscillating=0 max_phase=16/26 (p=5, state=66260220) max_phase_p2=-1/26 (state=0) phase_by_p=1:13,5:16,26:8,
+BEST a=2 b=13 s=0 N=26 p=5 avgpop=48 avgph=16 avgstate=66260220 phpop=48 maxph=16 phstate=66260220
+BEST a=2 b=13 s=0 N=26 p=26 avgpop=182 avgph=8 avgstate=46138818 phpop=182 maxph=8 phstate=46138818
+lattice a=2 b=13 s=0 N=26 cycles=572 cyclestates=1524 max_density=0.500000 (p=1, state=22369621) half_cycles=522 half_oscillating=0 max_phase=16/26 (p=5, state=66260220) max_phase_p2=-1/26 (state=0) phase_by_p=1:13,5:16,26:8,
+# N=27: 12 lattices up to symmetry
+BEST a=1 b=27 s=0 N=27 p=4 avgpop=42 avgph=18 avgstate=16547391 phpop=42 maxph=18 phstate=16547391
+BEST a=1 b=27 s=0 N=27 p=26 avgpop=268 avgph=16 avgstate=133430273 phpop=268 maxph=16 phstate=133430273
+BEST a=1 b=27 s=0 N=27 p=28 avgpop=192 avgph=18 avgstate=125243118 phpop=192 maxph=18 phstate=125243118
+BEST a=1 b=27 s=0 N=27 p=30 avgpop=234 avgph=20 avgstate=131856120 phpop=234 maxph=20 phstate=131856120
+lattice a=1 b=27 s=0 N=27 cycles=317 cyclestates=11701 max_density=0.396514 (p=459, state=118489294) half_cycles=0 half_oscillating=0 max_phase=20/27 (p=30, state=131856120) max_phase_p2=-1/27 (state=0) phase_by_p=1:0,4:18,26:16,28:18,30:20,64+:18,
+lattice a=27 b=1 s=1 N=27 cycles=30349 cyclestates=30349 max_density=0.296296 (p=1, state=1331525) half_cycles=0 half_oscillating=0 max_phase=8/27 (p=1, state=1331525) max_phase_p2=-1/27 (state=0) phase_by_p=1:8,
+lattice a=27 b=1 s=2 N=27 cycles=17074 cyclestates=26047 max_density=0.481481 (p=1, state=44739157) half_cycles=0 half_oscillating=0 max_phase=13/27 (p=1, state=44739157) max_phase_p2=11/27 (state=67807914) phase_by_p=1:13,2:11,
+BEST a=9 b=3 s=1 N=27 p=3 avgpop=38 avgph=14 avgstate=47273898 phpop=38 maxph=14 phstate=47273898
+BEST a=9 b=3 s=1 N=27 p=6 avgpop=72 avgph=13 avgstate=10851190 phpop=72 maxph=13 phstate=10851190
+lattice a=9 b=3 s=1 N=27 cycles=8767 cyclestates=9145 max_density=0.481481 (p=1, state=45176744) half_cycles=0 half_oscillating=0 max_phase=14/27 (p=3, state=47273898) max_phase_p2=-1/27 (state=0) phase_by_p=1:13,3:14,6:13,
+BEST a=27 b=1 s=4 N=27 p=18 avgpop=99 avgph=6 avgstate=83886227 phpop=99 maxph=6 phstate=83886227
+lattice a=27 b=1 s=4 N=27 cycles=1420 cyclestates=1585 max_density=0.481481 (p=1, state=44389717) half_cycles=0 half_oscillating=0 max_phase=13/27 (p=1, state=44389717) max_phase_p2=13/27 (state=29591326) phase_by_p=1:13,2:13,18:6,
+BEST a=27 b=1 s=5 N=27 p=36 avgpop=180 avgph=5 avgstate=73531394 phpop=180 maxph=5 phstate=73531394
+lattice a=27 b=1 s=5 N=27 cycles=3690 cyclestates=4366 max_density=0.481481 (p=1, state=4067087) half_cycles=0 half_oscillating=0 max_phase=13/27 (p=1, state=4067087) max_phase_p2=13/27 (state=38463581) phase_by_p=1:13,2:13,36:5,64+:5,
+P2PHASE a=9 b=3 s=4 pop=14 state=86685014
+P2PHASE a=9 b=3 s=4 pop=14 state=39152301
+P2PHASE a=9 b=3 s=4 pop=14 state=43342507
+P2PHASE a=9 b=3 s=4 pop=14 state=78304602
+P2PHASE a=9 b=3 s=4 pop=14 state=44782954
+P2PHASE a=9 b=3 s=4 pop=14 state=22391477
+P2PHASE a=9 b=3 s=4 pop=14 state=89303765
+P2PHASE a=9 b=3 s=4 pop=14 state=89827669
+P2PHASE a=9 b=3 s=4 pop=14 state=45438634
+P2PHASE a=9 b=3 s=4 pop=14 state=44390314
+P2PHASE a=9 b=3 s=4 pop=14 state=88780117
+P2PHASE a=9 b=3 s=4 pop=14 state=45437611
+P2PHASE a=9 b=3 s=4 pop=14 state=89434837
+P2PHASE a=9 b=3 s=4 pop=14 state=44914090
+P2PHASE a=9 b=3 s=4 pop=14 state=90877268
+P2PHASE a=9 b=3 s=4 pop=14 state=45045034
+P2PHASE a=9 b=3 s=4 pop=14 state=47536809
+P2PHASE a=9 b=3 s=4 pop=14 state=90875222
+P2PHASE a=9 b=3 s=4 pop=14 state=89827925
+P2PHASE a=9 b=3 s=4 pop=14 state=111859018
+P2PHASE a=9 b=3 s=4 pop=14 state=95073618
+P2PHASE a=9 b=3 s=4 pop=14 state=47532717
+P2PHASE a=9 b=3 s=4 pop=14 state=55913141
+P2PHASE a=9 b=3 s=4 pop=14 state=95065434
+P2PHASE a=9 b=3 s=4 pop=14 state=55929509
+P2PHASE a=9 b=3 s=4 pop=14 state=111826282
+P2PHASE a=9 b=3 s=4 pop=14 state=89500309
+BEST a=9 b=3 s=4 N=27 p=4 avgpop=30 avgph=8 avgstate=83927100 phpop=30 maxph=8 phstate=83927100
+lattice a=9 b=3 s=4 N=27 cycles=2345 cyclestates=3016 max_density=0.481481 (p=2, state=86680914) half_cycles=0 half_oscillating=0 max_phase=14/27 (p=2, state=86685014) max_phase_p2=14/27 (state=86685014) phase_by_p=1:13,2:14,4:8,64+:5,
+BEST a=27 b=1 s=8 N=27 p=3 avgpop=38 avgph=14 avgstate=15146211 phpop=38 maxph=14 phstate=15146211
+BEST a=27 b=1 s=8 N=27 p=4 avgpop=40 avgph=12 avgstate=52535548 phpop=40 maxph=12 phstate=52535548
+BEST a=27 b=1 s=8 N=27 p=6 avgpop=30 avgph=7 avgstate=6305816 phpop=30 maxph=7 phstate=6305816
+BEST a=27 b=1 s=8 N=27 p=28 avgpop=242 avgph=13 avgstate=117510093 phpop=242 maxph=13 phstate=117510093
+lattice a=27 b=1 s=8 N=27 cycles=4672 cyclestates=5941 max_density=0.481481 (p=1, state=89434794) half_cycles=0 half_oscillating=0 max_phase=14/27 (p=3, state=15146211) max_phase_p2=13/27 (state=117567519) phase_by_p=1:13,2:13,3:14,4:12,6:7,28:13,
+BEST a=3 b=9 s=1 N=27 p=4 avgpop=42 avgph=18 avgstate=16777152 phpop=42 maxph=18 phstate=16777152
+lattice a=3 b=9 s=1 N=27 cycles=66241 cyclestates=66511 max_density=0.481481 (p=1, state=117935672) half_cycles=0 half_oscillating=0 max_phase=18/27 (p=4, state=16777152) max_phase_p2=-1/27 (state=0) phase_by_p=1:13,4:18,
+P2PHASE a=9 b=3 s=2 pop=14 state=101576975
+P2PHASE a=9 b=3 s=2 pop=14 state=118288655
+P2PHASE a=9 b=3 s=2 pop=14 state=71295006
+P2PHASE a=9 b=3 s=2 pop=14 state=69197855
+P2PHASE a=9 b=3 s=2 pop=14 state=8372796
+P2PHASE a=9 b=3 s=2 pop=14 state=4178494
+P2PHASE a=9 b=3 s=2 pop=14 state=102621215
+P2PHASE a=9 b=3 s=2 pop=14 state=16483960
+P2PHASE a=9 b=3 s=2 pop=14 state=8095356
+P2PHASE a=9 b=3 s=2 pop=14 state=71286846
+P2PHASE a=9 b=3 s=2 pop=14 state=32706288
+P2PHASE a=9 b=3 s=2 pop=14 state=15929080
+P2PHASE a=9 b=3 s=2 pop=14 state=8356476
+P2PHASE a=9 b=3 s=2 pop=14 state=65150944
+P2PHASE a=9 b=3 s=2 pop=14 state=31596528
+P2PHASE a=9 b=3 s=2 pop=14 state=16451320
+P2PHASE a=9 b=3 s=2 pop=14 state=102625295
+P2PHASE a=9 b=3 s=2 pop=14 state=32641008
+P2PHASE a=9 b=3 s=2 pop=14 state=62930913
+P2PHASE a=9 b=3 s=2 pop=14 state=130039745
+P2PHASE a=9 b=3 s=2 pop=14 state=117766535
+P2PHASE a=9 b=3 s=2 pop=14 state=126122375
+P2PHASE a=9 b=3 s=2 pop=14 state=126123395
+P2PHASE a=9 b=3 s=2 pop=14 state=125861315
+P2PHASE a=9 b=3 s=2 pop=14 state=65019873
+P2PHASE a=9 b=3 s=2 pop=14 state=118290695
+P2PHASE a=9 b=3 s=2 pop=14 state=130039235
+BEST a=9 b=3 s=2 N=27 p=4 avgpop=28 avgph=7 avgstate=6816794 phpop=28 maxph=7 phstate=6816794
+BEST a=9 b=3 s=2 N=27 p=5 avgpop=58 avgph=14 avgstate=89434837 phpop=58 maxph=14 phstate=89434837
+BEST a=9 b=3 s=2 N=27 p=16 avgpop=174 avgph=13 avgstate=120406318 phpop=174 maxph=13 phstate=120406318
+lattice a=9 b=3 s=2 N=27 cycles=2395 cyclestates=3097 max_density=0.481481 (p=1, state=78288218) half_cycles=0 half_oscillating=0 max_phase=14/27 (p=5, state=89434837) max_phase_p2=14/27 (state=101576975) phase_by_p=1:13,2:14,4:7,5:14,16:13,
+BEST a=3 b=9 s=0 N=27 p=4 avgpop=42 avgph=18 avgstate=16777152 phpop=42 maxph=18 phstate=16777152
+lattice a=3 b=9 s=0 N=27 cycles=66241 cyclestates=66511 max_density=0.481481 (p=1, state=117935672) half_cycles=0 half_oscillating=0 max_phase=18/27 (p=4, state=16777152) max_phase_p2=-1/27 (state=0) phase_by_p=1:13,4:18,
+BEST a=9 b=3 s=3 N=27 p=4 avgpop=40 avgph=12 avgstate=50643953 phpop=40 maxph=12 phstate=50643953
+BEST a=9 b=3 s=3 N=27 p=6 avgpop=70 avgph=12 avgstate=18115029 phpop=70 maxph=12 phstate=18115029
+BEST a=9 b=3 s=3 N=27 p=8 avgpop=72 avgph=13 avgstate=69615371 phpop=72 maxph=13 phstate=69615371
+lattice a=9 b=3 s=3 N=27 cycles=5176 cyclestates=6643 max_density=0.481481 (p=1, state=75848107) half_cycles=0 half_oscillating=0 max_phase=13/27 (p=8, state=69615371) max_phase_p2=12/27 (state=7121588) phase_by_p=1:13,2:12,4:12,6:12,8:13,
+# N=28: 18 lattices up to symmetry
+BEST a=1 b=28 s=0 N=28 p=4 avgpop=44 avgph=18 avgstate=66189564 phpop=44 maxph=18 phstate=66189564
+BEST a=1 b=28 s=0 N=28 p=7 avgpop=84 avgph=12 avgstate=23250315 phpop=84 maxph=12 phstate=23250315
+BEST a=1 b=28 s=0 N=28 p=12 avgpop=144 avgph=14 avgstate=150102985 phpop=144 maxph=14 phstate=150102985
+BEST a=1 b=28 s=0 N=28 p=25 avgpop=264 avgph=16 avgstate=66844929 phpop=264 maxph=16 phstate=66844929
+BEST a=1 b=28 s=0 N=28 p=28 avgpop=310 avgph=18 avgstate=121583868 phpop=310 maxph=18 phstate=121583868
+BEST a=1 b=28 s=0 N=28 p=30 avgpop=242 avgph=20 avgstate=232599279 phpop=242 maxph=20 phstate=232599279
+lattice a=1 b=28 s=0 N=28 cycles=543 cyclestates=4697 max_density=0.500000 (p=2, state=53687091) half_cycles=4 half_oscillating=2 max_phase=20/28 (p=30, state=232599279) max_phase_p2=14/28 (state=53687091) phase_by_p=1:14,2:14,4:18,7:12,12:14,25:16,28:18,30:20,
+BEST a=28 b=1 s=1 N=28 p=7 avgpop=63 avgph=9 avgstate=138971016 phpop=63 maxph=9 phstate=138971016
+BEST a=28 b=1 s=1 N=28 p=14 avgpop=140 avgph=13 avgstate=71056444 phpop=140 maxph=13 phstate=71056444
+lattice a=28 b=1 s=1 N=28 cycles=44539 cyclestates=45211 max_density=0.357143 (p=14, state=69477412) half_cycles=0 half_oscillating=0 max_phase=13/28 (p=14, state=71056444) max_phase_p2=-1/28 (state=0) phase_by_p=1:9,7:9,14:13,
+BEST a=14 b=2 s=1 N=28 p=3 avgpop=32 avgph=16 avgstate=238831503 phpop=32 maxph=16 phstate=238831503
+BEST a=14 b=2 s=1 N=28 p=4 avgpop=36 avgph=10 avgstate=35938755 phpop=36 maxph=10 phstate=35938755
+lattice a=14 b=2 s=1 N=28 cycles=23891 cyclestates=37044 max_density=0.500000 (p=1, state=16383) half_cycles=76 half_oscillating=0 max_phase=16/28 (p=3, state=238831503) max_phase_p2=12/28 (state=20478) phase_by_p=1:14,2:12,3:16,4:10,
+BEST a=28 b=1 s=3 N=28 p=3 avgpop=38 avgph=14 avgstate=60584334 phpop=32 maxph=16 phstate=63164175
+BEST a=28 b=1 s=3 N=28 p=6 avgpop=78 avgph=14 avgstate=224629986 phpop=78 maxph=14 phstate=224629986
+BEST a=28 b=1 s=3 N=28 p=10 avgpop=88 avgph=12 avgstate=218152203 phpop=88 maxph=12 phstate=218152203
+lattice a=28 b=1 s=3 N=28 cycles=11604 cyclestates=12178 max_density=0.500000 (p=1, state=149240035) half_cycles=28 half_oscillating=0 max_phase=16/28 (p=3, state=63164175) max_phase_p2=14/28 (state=209220035) phase_by_p=1:14,2:14,3:16,6:14,10:12,
+BEST a=7 b=4 s=1 N=28 p=3 avgpop=32 avgph=16 avgstate=95090010 phpop=32 maxph=16 phstate=95090010
+BEST a=7 b=4 s=1 N=28 p=4 avgpop=48 avgph=12 avgstate=177296044 phpop=48 maxph=12 phstate=177296044
+BEST a=7 b=4 s=1 N=28 p=5 avgpop=48 avgph=12 avgstate=5253113 phpop=48 maxph=12 phstate=5253113
+BEST a=7 b=4 s=1 N=28 p=6 avgpop=64 avgph=12 avgstate=132136320 phpop=64 maxph=12 phstate=132136320
+BEST a=7 b=4 s=1 N=28 p=8 avgpop=96 avgph=12 avgstate=138783412 phpop=96 maxph=12 phstate=138783412
+BEST a=7 b=4 s=1 N=28 p=14 avgpop=140 avgph=10 avgstate=240667 phpop=140 maxph=10 phstate=240667
+BEST a=7 b=4 s=1 N=28 p=28 avgpop=308 avgph=11 avgstate=14861465 phpop=308 maxph=11 phstate=14861465
+BEST a=7 b=4 s=1 N=28 p=56 avgpop=308 avgph=6 avgstate=164611 phpop=308 maxph=6 phstate=164611
+lattice a=7 b=4 s=1 N=28 cycles=2089 cyclestates=3080 max_density=0.500000 (p=1, state=2080895) half_cycles=32 half_oscillating=2 max_phase=16/28 (p=3, state=95090010) max_phase_p2=14/28 (state=223007909) phase_by_p=1:14,2:14,3:16,4:12,5:12,6:12,8:12,14:10,28:11,56:6,
+BEST a=28 b=1 s=5 N=28 p=3 avgpop=39 avgph=14 avgstate=112020385 phpop=32 maxph=16 phstate=90887595
+BEST a=28 b=1 s=5 N=28 p=20 avgpop=194 avgph=14 avgstate=98900212 phpop=194 maxph=14 phstate=98900212
+BEST a=28 b=1 s=5 N=28 p=28 avgpop=224 avgph=8 avgstate=134267277 phpop=224 maxph=8 phstate=134267277
+BEST a=28 b=1 s=5 N=28 p=56 avgpop=280 avgph=5 avgstate=205520936 phpop=280 maxph=5 phstate=205520936
+lattice a=28 b=1 s=5 N=28 cycles=4346 cyclestates=6802 max_density=0.500000 (p=1, state=189483858) half_cycles=28 half_oscillating=0 max_phase=16/28 (p=3, state=90887595) max_phase_p2=14/28 (state=156939562) phase_by_p=1:14,2:14,3:16,20:14,28:8,56:5,64+:14,
+BEST a=14 b=2 s=5 N=28 p=3 avgpop=39 avgph=14 avgstate=88427243 phpop=39 maxph=14 phstate=88427243
+BEST a=14 b=2 s=5 N=28 p=4 avgpop=44 avgph=16 avgstate=126819900 phpop=44 maxph=16 phstate=126819900
+BEST a=14 b=2 s=5 N=28 p=14 avgpop=168 avgph=12 avgstate=56574 phpop=168 maxph=12 phstate=56574
+BEST a=14 b=2 s=5 N=28 p=16 avgpop=80 avgph=5 avgstate=52228 phpop=80 maxph=5 phstate=52228
+BEST a=14 b=2 s=5 N=28 p=28 avgpop=262 avgph=15 avgstate=121099334 phpop=262 maxph=15 phstate=121099334
+lattice a=14 b=2 s=5 N=28 cycles=4394 cyclestates=6349 max_density=0.500000 (p=1, state=268419072) half_cycles=90 half_oscillating=0 max_phase=16/28 (p=4, state=126819900) max_phase_p2=13/28 (state=5307516) phase_by_p=1:14,2:13,3:14,4:16,14:12,16:5,28:15,64+:5,
+BEST a=4 b=7 s=1 N=28 p=4 avgpop=40 avgph=12 avgstate=251671311 phpop=40 maxph=12 phstate=251671311
+BEST a=4 b=7 s=1 N=28 p=7 avgpop=84 avgph=12 avgstate=251662095 phpop=84 maxph=12 phstate=251662095
+BEST a=4 b=7 s=1 N=28 p=8 avgpop=38 avgph=5 avgstate=899 phpop=38 maxph=5 phstate=899
+BEST a=4 b=7 s=1 N=28 p=10 avgpop=100 avgph=14 avgstate=218585498 phpop=100 maxph=14 phstate=218585498
+BEST a=4 b=7 s=1 N=28 p=14 avgpop=98 avgph=8 avgstate=251658325 phpop=98 maxph=8 phstate=251658325
+BEST a=4 b=7 s=1 N=28 p=28 avgpop=294 avgph=11 avgstate=151065949 phpop=294 maxph=11 phstate=151065949
+lattice a=4 b=7 s=1 N=28 cycles=1281 cyclestates=3071 max_density=0.500000 (p=1, state=89478485) half_cycles=70 half_oscillating=14 max_phase=14/28 (p=1, state=89478485) max_phase_p2=14/28 (state=150008052) phase_by_p=1:14,2:14,4:12,7:12,8:5,10:14,14:8,28:11,64+:12,
+BEST a=7 b=4 s=3 N=28 p=4 avgpop=48 avgph=12 avgstate=6840225 phpop=44 maxph=16 phstate=238838727
+BEST a=7 b=4 s=3 N=28 p=6 avgpop=74 avgph=13 avgstate=176540211 phpop=74 maxph=13 phstate=176540211
+BEST a=7 b=4 s=3 N=28 p=7 avgpop=84 avgph=12 avgstate=136822899 phpop=84 maxph=12 phstate=136822899
+BEST a=7 b=4 s=3 N=28 p=14 avgpop=112 avgph=8 avgstate=203948929 phpop=112 maxph=8 phstate=203948929
+BEST a=7 b=4 s=3 N=28 p=16 avgpop=80 avgph=5 avgstate=58786816 phpop=80 maxph=5 phstate=58786816
+BEST a=7 b=4 s=3 N=28 p=28 avgpop=336 avgph=12 avgstate=252121650 phpop=336 maxph=12 phstate=252121650
+lattice a=7 b=4 s=3 N=28 cycles=3742 cyclestates=5341 max_density=0.500000 (p=2, state=16383) half_cycles=88 half_oscillating=2 max_phase=16/28 (p=4, state=238838727) max_phase_p2=14/28 (state=16383) phase_by_p=1:14,2:14,4:16,6:13,7:12,14:8,16:5,28:12,64+:5,
+BEST a=14 b=2 s=3 N=28 p=3 avgpop=32 avgph=16 avgstate=181775706 phpop=32 maxph=16 phstate=181775706
+BEST a=14 b=2 s=3 N=28 p=4 avgpop=48 avgph=12 avgstate=84548277 phpop=48 maxph=12 phstate=84548277
+BEST a=14 b=2 s=3 N=28 p=5 avgpop=58 avgph=14 avgstate=260096127 phpop=58 maxph=14 phstate=260096127
+BEST a=14 b=2 s=3 N=28 p=6 avgpop=64 avgph=12 avgstate=209240838 phpop=64 maxph=12 phstate=209240838
+lattice a=14 b=2 s=3 N=28 cycles=5033 cyclestates=5656 max_density=0.500000 (p=1, state=268419072) half_cycles=6 half_oscillating=0 max_phase=16/28 (p=3, state=181775706) max_phase_p2=14/28 (state=223515819) phase_by_p=1:14,2:14,3:16,4:12,5:14,6:12,
+BEST a=7 b=4 s=2 N=28 p=3 avgpop=32 avgph=16 avgstate=127455089 phpop=32 maxph=16 phstate=127455089
+BEST a=7 b=4 s=2 N=28 p=4 avgpop=36 avgph=10 avgstate=72222876 phpop=36 maxph=10 phstate=72222876
+BEST a=7 b=4 s=2 N=28 p=6 avgpop=76 avgph=14 avgstate=128936002 phpop=76 maxph=14 phstate=128936002
+BEST a=7 b=4 s=2 N=28 p=56 avgpop=490 avgph=11 avgstate=119540798 phpop=490 maxph=11 phstate=119540798
+lattice a=7 b=4 s=2 N=28 cycles=2151 cyclestates=2828 max_density=0.500000 (p=2, state=16383) half_cycles=18 half_oscillating=2 max_phase=16/28 (p=3, state=127455089) max_phase_p2=14/28 (state=16383) phase_by_p=1:14,2:14,3:16,4:10,6:14,56:11,
+BEST a=28 b=1 s=13 N=28 p=3 avgpop=41 avgph=15 avgstate=255855359 phpop=40 maxph=16 phstate=168124410
+BEST a=28 b=1 s=13 N=28 p=4 avgpop=48 avgph=12 avgstate=405415 phpop=48 maxph=12 phstate=405415
+BEST a=28 b=1 s=13 N=28 p=7 avgpop=84 avgph=12 avgstate=6448839 phpop=84 maxph=12 phstate=6448839
+BEST a=28 b=1 s=13 N=28 p=10 avgpop=104 avgph=16 avgstate=63413820 phpop=104 maxph=16 phstate=63413820
+BEST a=28 b=1 s=13 N=28 p=56 avgpop=448 avgph=8 avgstate=137941248 phpop=448 maxph=8 phstate=137941248
+lattice a=28 b=1 s=13 N=28 cycles=10261 cyclestates=19311 max_density=0.500000 (p=1, state=16383) half_cycles=784 half_oscillating=0 max_phase=16/28 (p=3, state=168124410) max_phase_p2=13/28 (state=45051) phase_by_p=1:14,2:13,3:16,4:12,7:12,10:16,56:8,
+BEST a=2 b=14 s=1 N=28 p=7 avgpop=84 avgph=12 avgstate=202174515 phpop=84 maxph=12 phstate=202174515
+BEST a=2 b=14 s=1 N=28 p=12 avgpop=144 avgph=14 avgstate=16712643 phpop=144 maxph=14 phstate=16712643
+BEST a=2 b=14 s=1 N=28 p=28 avgpop=196 avgph=8 avgstate=117441986 phpop=196 maxph=8 phstate=117441986
+lattice a=2 b=14 s=1 N=28 cycles=907 cyclestates=2261 max_density=0.500000 (p=1, state=214748364) half_cycles=846 half_oscillating=0 max_phase=14/28 (p=12, state=16712643) max_phase_p2=-1/28 (state=0) phase_by_p=1:14,7:12,12:14,28:8,
+BEST a=2 b=14 s=0 N=28 p=7 avgpop=84 avgph=12 avgstate=202174515 phpop=84 maxph=12 phstate=202174515
+BEST a=2 b=14 s=0 N=28 p=12 avgpop=144 avgph=14 avgstate=16712643 phpop=144 maxph=14 phstate=16712643
+BEST a=2 b=14 s=0 N=28 p=14 avgpop=98 avgph=8 avgstate=184550850 phpop=98 maxph=8 phstate=184550850
+lattice a=2 b=14 s=0 N=28 cycles=953 cyclestates=2259 max_density=0.500000 (p=1, state=53687091) half_cycles=844 half_oscillating=0 max_phase=14/28 (p=12, state=16712643) max_phase_p2=-1/28 (state=0) phase_by_p=1:14,7:12,12:14,14:8,
+BEST a=14 b=2 s=2 N=28 p=3 avgpop=41 avgph=15 avgstate=704506 phpop=40 maxph=16 phstate=67461117
+BEST a=14 b=2 s=2 N=28 p=4 avgpop=44 avgph=16 avgstate=63901455 phpop=44 maxph=16 phstate=63901455
+BEST a=14 b=2 s=2 N=28 p=14 avgpop=112 avgph=8 avgstate=135269916 phpop=112 maxph=8 phstate=135269916
+BEST a=14 b=2 s=2 N=28 p=28 avgpop=224 avgph=8 avgstate=84937756 phpop=224 maxph=8 phstate=84937756
+lattice a=14 b=2 s=2 N=28 cycles=10369 cyclestates=20067 max_density=0.500000 (p=1, state=16383) half_cycles=900 half_oscillating=0 max_phase=16/28 (p=4, state=63901455) max_phase_p2=13/28 (state=266502198) phase_by_p=1:14,2:13,3:16,4:16,14:8,28:8,
+BEST a=14 b=2 s=4 N=28 p=3 avgpop=32 avgph=16 avgstate=190229334 phpop=32 maxph=16 phstate=190229334
+BEST a=14 b=2 s=4 N=28 p=4 avgpop=48 avgph=12 avgstate=95114280 phpop=48 maxph=12 phstate=95114280
+BEST a=14 b=2 s=4 N=28 p=6 avgpop=76 avgph=14 avgstate=60401265 phpop=76 maxph=14 phstate=60401265
+lattice a=14 b=2 s=4 N=28 cycles=2830 cyclestates=4114 max_density=0.500000 (p=1, state=16383) half_cycles=32 half_oscillating=14 max_phase=16/28 (p=3, state=190229334) max_phase_p2=14/28 (state=148164182) phase_by_p=1:14,2:14,3:16,4:12,6:14,64+:14,
+BEST a=4 b=7 s=2 N=28 p=4 avgpop=40 avgph=12 avgstate=251671311 phpop=40 maxph=12 phstate=251671311
+BEST a=4 b=7 s=2 N=28 p=7 avgpop=84 avgph=12 avgstate=267387120 phpop=84 maxph=12 phstate=267387120
+BEST a=4 b=7 s=2 N=28 p=8 avgpop=38 avgph=5 avgstate=899 phpop=38 maxph=5 phstate=899
+BEST a=4 b=7 s=2 N=28 p=14 avgpop=168 avgph=12 avgstate=5155498 phpop=168 maxph=12 phstate=5155498
+lattice a=4 b=7 s=2 N=28 cycles=1467 cyclestates=2933 max_density=0.500000 (p=1, state=89478485) half_cycles=76 half_oscillating=14 max_phase=14/28 (p=1, state=89478485) max_phase_p2=14/28 (state=36638479) phase_by_p=1:14,2:14,4:12,7:12,8:5,14:12,
+BEST a=4 b=7 s=0 N=28 p=4 avgpop=40 avgph=12 avgstate=251671311 phpop=40 maxph=12 phstate=251671311
+BEST a=4 b=7 s=0 N=28 p=7 avgpop=84 avgph=12 avgstate=267387120 phpop=84 maxph=12 phstate=267387120
+BEST a=4 b=7 s=0 N=28 p=8 avgpop=38 avgph=5 avgstate=899 phpop=38 maxph=5 phstate=899
+BEST a=4 b=7 s=0 N=28 p=14 avgpop=112 avgph=8 avgstate=251660556 phpop=112 maxph=8 phstate=251660556
+lattice a=4 b=7 s=0 N=28 cycles=1153 cyclestates=1981 max_density=0.500000 (p=1, state=89478485) half_cycles=74 half_oscillating=16 max_phase=14/28 (p=1, state=89478485) max_phase_p2=14/28 (state=252676336) phase_by_p=1:14,2:14,4:12,7:12,8:5,14:8,

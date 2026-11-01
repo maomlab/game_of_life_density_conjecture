@@ -1,0 +1,8 @@
+p2 avg window 5x4: 166060079 patterns, vars 19202813 (342s)
+  beta 30: F=1.594504 upper=0.594842 E_pi f=0.450609 (596s)
+  beta 100: F=0.650399 upper=0.523279 E_pi f=0.476880 (1132s)
+  beta 300: F=0.538950 upper=0.511063 E_pi f=0.500069 (1446s)
+  beta 1000: F=0.515092 upper=0.508514 E_pi f=0.506732 (1619s)
+  beta 3000: F=0.509449 upper=0.507769 E_pi f=0.507872 (1659s)
+  beta 10000: F=0.507975 upper=0.507397 E_pi f=0.507173 (1709s)
+RESULT p2avg 5x4: upper bound 0.507397

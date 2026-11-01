@@ -1,0 +1,15 @@
+|W|=21 patterns=176503 vars=49153 (1s)
+IPM c = 0.533333333333 (89s)
+slack quantiles ['-2.22e-15', '7.48e-04', '4.65e-03', '2.19e-02', '4.90e-02', '3.18e-01']
+  rows with slack < 1e-09: 64
+  rows with slack < 1e-08: 64
+  rows with slack < 1e-07: 64
+  rows with slack < 1e-06: 64
+  rows with slack < 1e-05: 64
+  rows with slack < 0.0001: 64
+used columns 22059 of 49153
+tight rows 64, columns in them 117
+rank 58 (89s)
+common denominator 15000000 (89s)
+exact check: max (val + A h) = 8/15 vs c* = 8/15: OK (89s)
+saved logs/m5_exact.pkl

@@ -1,0 +1,328 @@
+lower 4x3 / upper 3x3: |W|=21 patterns=354468 vars=25042 (0s)
+RESULT lower 4x3 / upper 3x3: upper bound 0.514703 (51s)
+lower 4x4 / upper 3x3: |W|=25 patterns=1490432 vars=101040 (9s)
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x7022a3cda0>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70096bbf40>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70221b7700>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70096be240>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70080f00c0>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70246042f0>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+RESULT lower 4x4 / upper 3x3: upper bound 0.511561 (203s)
+lower 5x3 / upper 3x3: |W|=24 patterns=1333597 vars=89595 (4s)
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70221b2710>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70ac011fd0>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x702447bad0>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70ac011e40>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x702447bad0>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70ac011fd0>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70221b1d50>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70221b1d50>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70221b1d50>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70221b1d50>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70ac011040>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70221b1d50>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70221b1d50>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70221b1d50>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70221b2710>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70221b2710>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+Error: command buffer exited with error status.
+	The Metal Performance Shaders operations encoded on it may not have completed.
+	Error: 
+	(null)
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+	<AGXG14XFamilyCommandBuffer: 0x70221b2710>
+    label = <none> 
+    device = <AGXG14CDevice: 0x140114e00>
+        name = Apple M2 Max 
+    commandQueue = <AGXG14XFamilyCommandQueue: 0x14118d200>
+        label = <none> 
+        device = <AGXG14CDevice: 0x140114e00>
+            name = Apple M2 Max 
+    retainedReferences = 1
+RESULT lower 5x3 / upper 3x3: upper bound 0.512610 (173s)
