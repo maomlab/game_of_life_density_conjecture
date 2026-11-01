@@ -9,7 +9,8 @@ Pipeline: the entropy-smoothed dual from ext/st_shape_gpu.py (logs/st_shape_{h0}
 the compressed layout of p2big.index_terms_W) is polished by an interior-point solve on the
 near-tight rows in a trust region of radius DELTA (as in p2cert.py), rounded to the grid 1/DEN, and
 checked exactly in integers on every admissible pattern; the certified value is the exact maximum,
-or CVAL/DEN if that is larger.  Table entries no pattern uses are don't-cares in the trees.
+or CVAL/DEN if that is larger.  Table entries no pattern uses are don't-cares, and the trees are
+compressed with the slack C - (each row) as in p2cert.py.
 usage: [DELTA=0.002] [CVAL=c] python3 stthin_cert.py h0 h1 DEN OUTDIR R FILES   (run from search/)"""
 import os
 import pickle
@@ -22,6 +23,7 @@ from st_shapes import window
 from m5_shapes import rect
 from incenum import enumerate_admissible
 from st_export import lp_solve
+from p2cert import compress
 
 
 def centred(w, h):
@@ -89,9 +91,14 @@ Cmax = int(tot.max())
 C = max(Cmax, int(os.environ.get("CVAL", "0")))
 print(f"  rounded to 1/{DEN}: exact max {Cmax} = {Cmax / DEN:.7f}; certified value {C}/{DEN} "
       f"({time.time() - t0:.0f}s)", flush=True)
+before = [leaves(build_tree([int(tb[k]) if uu[k] else None for k in range(len(tb))]))
+          for tb, uu in zip(tabs, used)]
+slack = C - tot
+compress(tabs, K1, K0, used, slack)            # slack-aware tree compression (p2cert.py)
 trees = [build_tree([int(tb[k]) if uu[k] else None for k in range(len(tb))])
          for tb, uu in zip(tabs, used)]
-print(f"  tree leaves {[leaves(t) for t in trees]}", flush=True)
+print(f"  compression: tree leaves {before} -> {[leaves(t) for t in trees]} "
+      f"({time.time() - t0:.0f}s)", flush=True)
 # final exact check with the tables as the trees evaluate them
 tot = DEN * live
 for (d, pts), tr, k1, k0 in zip(terms, trees, K1, K0):

@@ -37,6 +37,10 @@ is **not** proved here (the oscillator density conjecture is open).  What is pro
 * `period2_no_activity_bound` — no such bound for period 2: for every `κ > 0`,
   density + `κ`·activity ≤ `1/2` fails for the double stripes, a period-2 oscillator of density
   `1/2` whose next generation is its complement (`GolDensity/Period2Sharp.lean`);
+* `Thin.tendsto_c2thin` — thin windows are exact for period 2: the LP values on pair windows
+  `3` columns wide converge to `c*₂`, the largest density of a shift-invariant probability measure
+  on period-2 orbits (`GolDensity/ThinWindow.lean`, measure theory via Mathlib's compactness of
+  the space of probability measures);
 * `oscillator_density_le_8_13` — the classical bound `8/13` for every period (M3);
 * `oscillator_density_le_16_31` — the bound `16/31 ≈ 0.5161` for every period, from a
   certificate on the 3×3×2 space-time window;

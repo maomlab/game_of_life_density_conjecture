@@ -58,3 +58,6 @@ import GolDensity
 #print axioms period2_no_activity_bound
 #print axioms oscillator_density_period2_le
 #print axioms oscillator_density_le_of_period_dvd_2
+#print axioms Thin.c2thin_antitone
+#print axioms Thin.cstar2_le_c2thin
+#print axioms Thin.tendsto_c2thin

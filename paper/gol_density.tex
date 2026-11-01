@@ -105,8 +105,8 @@ density exactly $8/15$, and an oscillator of period $72$ has a phase of density 
 We also verify Elkies' theorem.
 Numerically, linear programs with up to $3.5\times10^8$ constraints give $0.5080$ for all periods
 and $0.5059$ for period $2$, and the excess over $1/2$ shrinks by about $7\%$ per window cell.
-For period 2, windows only three cells wide suffice: their values converge to the true maximum
-as the height grows, and they are the most efficient windows we found.
+For period 2, windows only three cells wide suffice: we prove in Lean that their values converge
+to the true maximum as the height grows, and they are the most efficient windows we found.
 These values converge to the largest density $c^\ast$ of any infinite Life history, periodic or
 not, and period-2 behaviour keeps them above $1/2$. The still lifes of density $1/2$ have
 positive entropy, which makes Fourier bounds of Delsarte type slack at the optimum. An
@@ -345,7 +345,9 @@ weighting can give exactly $1/2$, even for still lifes.
   \textbf{$51123/100000=0.51123$ for every period}, from a $25$-cell window made of a $4\times4$
   block and its central $3\times3$ block. The $88/171$ certificate also shows that the LP value
   of the $4\times3\times2$ box is exactly $88/171$. For period $2$, $2033/4000=0.50825$, from a
-  window only three cells wide (\cref{thm:p2thin}).
+  window only three cells wide (\cref{thm:p2thin}). We also prove in Lean, with Mathlib's
+  measure theory, that windows three cells wide are exact for period $2$: their LP values converge
+  to the largest density of an invariant measure on period-2 orbits (\cref{prop:thin}).
 \item \emph{A proof of the conjecture for period $3$} (\cref{sec:period3}). We prove in Lean that
   every oscillator whose period divides $3$ has density at most $1/2$. Period-2 pseudo-orbits
   are what keeps the general certificates above $1/2$, and imposing the period $3$ removes them.
@@ -1084,6 +1086,7 @@ Lean name & statement & file \\
 \lean{oscillator\_density\_add\_activity\_period3} & $p=3$: density $+\frac1{400}$ activity $\le 1/2$ & \lean{Period3Act} \\
 \lean{period2\_no\_activity\_bound} & $p=2$: no bound density $+\kappa$ activity $\le 1/2$, $\kappa>0$ & \lean{Period2Sharp} \\
 \lean{oscillator\_density\_period2\_le} & $p=2$: density $\le 2033/4000=0.50825$ & \lean{Period2Thin} \\
+\lean{Thin.tendsto\_c2thin} & $p=2$: the LP values of $3\times k$ pair windows converge to $c^\ast_2$ (\cref{prop:thin}) & \lean{ThinWindow} \\
 \lean{oscillator\_density\_le\_8\_13} & every period: phase-averaged density $\le 8/13$ & \lean{Bound813} \\
 \lean{oscillator\_density\_le\_16\_31} & every period: phase-averaged density $\le 16/31$ & \lean{Bound332} \\
 \lean{oscillator\_density\_le\_88\_171} & every period: phase-averaged density $\le 88/171$ & \lean{BoundG} \\
@@ -1716,7 +1719,7 @@ strip the same law (H), and the lowest and the highest $k-1$ rows the same law (
 is $\frac12(P_0(0)+P_1(0))$. Let $c^\ast_2$ be the largest density of a shift-invariant measure on
 bi-infinite orbits of period $2$ (\cref{thm:limit} and the remark after it).
 
-\begin{proposition}\label{prop:thin}
+\begin{proposition}[\lean{Thin.tendsto\_c2thin}]\label{prop:thin}
 For $k\ge3$, $c_2(3\times(k+1))\le c_2(3\times k)$, and $c_2(3\times k)\to c^\ast_2$ as
 $k\to\infty$.
 \end{proposition}
@@ -1777,6 +1780,19 @@ The average density of $\Lambda$ at a cell is $c$. Averaging $\Lambda$ with its 
 $(A,B)\mapsto(B,A)$, which is the time shift, gives a shift-invariant measure on bi-infinite
 orbits of period $2$ with density $c$. Hence $c\le c^\ast_2$.
 \end{proof}
+
+The proposition is verified in Lean (\lean{GolDensity/ThinWindow.lean}, standard axioms) for the
+LP without the partial-neighbourhood constraints and with the objective at the bottom cell of the
+middle column. Partial constraints only lower the values, which stay above $c^\ast_2$, so these
+values converge to $c^\ast_2$ too. The formal proof takes a shorter route that needs neither
+Kolmogorov's extension theorem nor conditional distributions on infinite strips. It glues a
+near-optimal pseudo-measure side by side at finite height, by the same chain of columns, into a box
+of $(L+2)\times(L+2)$ cells; it averages the box over its $L^2$ interior translations; and it takes
+a cluster point in the space of probability measures, which is compact because the configuration
+space is (Prokhorov's theorem for compact spaces, in Mathlib). Translating the average by a unit
+vector changes it by $O(1/L)$, so the cluster point is invariant. Every interior window of the box
+obeys the rule, so the cluster point lives on period-2 orbits, and its density is the limit of the
+LP values.
 
 Three remarks. First, width three is what the rule needs. The rule at a cell reads only the two
 neighbouring columns, so the columns of a period-2 orbit form a Markov chain of order two, with
