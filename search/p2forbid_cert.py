@@ -75,10 +75,10 @@ C, D = L, 2 * L
 isf = np.isin(pats, np.array(forb, dtype=np.int64))
 assert max(tot[~isf]) <= C, "certificate fails on an allowed pattern"
 Mneed = int(max(tot[isf]) - C)
-M = 10 * D                                   # a round penalty: density <= 1/2 + 10 * frequency
-assert M >= Mneed
+KPEN = -(-Mneed // D)                         # smallest integer K with K * den >= the largest excess
+M = KPEN * D                                  # density <= 1/2 + KPEN * (frequency of forbidden windows)
 print(f"c/den = {C}/{D} = 1/2; largest excess of a forbidden pattern {Mneed} = {Mneed / D:.4f} * den; "
-      f"penalty M = 10 * den", flush=True)
+      f"penalty M = {KPEN} * den", flush=True)
 
 
 def build_nz(codes, bit):
