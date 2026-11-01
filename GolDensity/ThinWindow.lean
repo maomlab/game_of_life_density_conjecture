@@ -25,6 +25,7 @@ shift-invariant, supported on period-2 orbits and has the limiting density.
 -/
 
 open MeasureTheory Filter Topology
+open scoped BoundedContinuousFunction
 
 noncomputable section
 
@@ -704,6 +705,208 @@ theorem chain_supp : ∀ m (c : Fin (m + 2) → C), chain p m c ≠ 0 →
       intro hp0; apply h2; simp [kern, hp0]
 
 end chain
+
+/-! ## The rule, read through windows -/
+
+/-- The rule holds at `v`, from each phase to the other. -/
+def RuleAt (ω : Ω2) (v : ℤ × ℤ) : Prop := ω.2 v = life ω.1 v ∧ ω.1 v = life ω.2 v
+
+theorem liveNeighbors_shift (x : Config) (u w : ℤ × ℤ) :
+    liveNeighbors (fun v => x (v + u)) w = liveNeighbors x (w + u) := by
+  simp only [liveNeighbors, add_right_comm]
+
+theorem life_shift (x : Config) (u w : ℤ × ℤ) : life (fun v => x (v + u)) w = life x (w + u) := by
+  simp only [life, liveNeighbors_shift]
+
+theorem ruleAt_shift (ω : Ω2) (u v : ℤ × ℤ) : RuleAt (shift u ω) v ↔ RuleAt ω (v + u) := by
+  simp only [RuleAt, shift, life_shift]
+
+theorem mem_X2_iff (ω : Ω2) : ω ∈ X2 ↔ ∀ v, RuleAt ω v := by
+  constructor
+  · rintro ⟨h1, h2⟩ v; exact ⟨by rw [h1], by rw [h2]⟩
+  · intro h; exact ⟨funext fun v => (h v).1.symm, funext fun v => (h v).2.symm⟩
+
+/-- A window is admissible exactly when the rule holds at its middle cells. -/
+theorem adm_win_iff (k : ℕ) (ω : Ω2) :
+    Adm (win k ω) ↔ ∀ r, r + 2 < k → RuleAt ω (0, (r : ℤ) + 1) := by
+  have e1 : ∀ r : ℕ, ((r + 1 : ℕ) : ℤ) = (r : ℤ) + 1 := fun r => by push_cast; ring
+  constructor
+  · intro h r hr
+    obtain ⟨h1, h2⟩ := h r hr
+    simp only [win, colOf, e1] at h1 h2
+    exact ⟨by rw [life_apply, liveNeighbors_win_fst k ω r hr]; exact h1,
+      by rw [life_apply, liveNeighbors_win_snd k ω r hr]; exact h2⟩
+  · intro h r hr
+    obtain ⟨h1, h2⟩ := h r hr
+    rw [life_apply, liveNeighbors_win_fst k ω r hr] at h1
+    rw [life_apply, liveNeighbors_win_snd k ω r hr] at h2
+    simp only [win, colOf, e1]
+    exact ⟨h1, h2⟩
+
+/-- The rule at the origin, read through the `3 × 3` window around it. -/
+theorem ruleAt_zero_iff (ω : Ω2) : RuleAt ω 0 ↔ Adm (win 3 (shift (0, -1) ω)) := by
+  rw [adm_win_iff]
+  have e : ((0 : ℤ), ((0 : ℕ) : ℤ) + 1) + ((0 : ℤ), (-1 : ℤ)) = (0 : ℤ × ℤ) := by ext <;> simp
+  constructor
+  · intro h r hr
+    obtain rfl : r = 0 := by omega
+    rw [ruleAt_shift, e]; exact h
+  · intro h
+    have := h 0 (by norm_num)
+    rw [ruleAt_shift, e] at this; exact this
+
+/-! ## The glued box -/
+
+/-- A box pattern: `L + 2` columns of height `L + 2`. -/
+abbrev BoxPat (L : ℕ) := Fin (L + 2) → Col (L + 2)
+
+/-- The cell of a box pattern at `v` (dead outside the box). -/
+def cellAt {L : ℕ} (c : BoxPat L) (v : ℤ × ℤ) : Bool × Bool :=
+  if h : 0 ≤ v.1 ∧ v.1 < L + 2 ∧ 0 ≤ v.2 ∧ v.2 < L + 2 then
+    c ⟨v.1.toNat, by omega⟩ ⟨v.2.toNat, by omega⟩ else (false, false)
+
+/-- The pair of configurations of a box pattern. -/
+def ext {L : ℕ} (c : BoxPat L) : Ω2 := (fun v => (cellAt c v).1, fun v => (cellAt c v).2)
+
+theorem cellAt_nat {L : ℕ} (c : BoxPat L) (j r : ℕ) (hj : j < L + 2) (hr : r < L + 2) :
+    cellAt c ((j : ℤ), (r : ℤ)) = c ⟨j, hj⟩ ⟨r, hr⟩ := by
+  unfold cellAt
+  rw [dif_pos (by omega)]
+  simp
+
+theorem win_shift_ext {L : ℕ} (c : BoxPat L) (j : ℕ) (hj : j + 2 ≤ L + 1) :
+    win (L + 2) (shift ((j : ℤ) + 1, 0) (ext c)) =
+      (c ⟨j, by omega⟩, c ⟨j + 1, by omega⟩, c ⟨j + 2, by omega⟩) := by
+  simp only [win, Prod.mk.injEq]
+  refine ⟨?_, ?_, ?_⟩ <;> funext r <;> simp only [colOf, shift, ext, Prod.mk_add_mk, add_zero]
+  · rw [show (-1 : ℤ) + ((j : ℤ) + 1) = (j : ℤ) by ring, cellAt_nat c j r (by omega) r.isLt]
+  · rw [show (0 : ℤ) + ((j : ℤ) + 1) = ((j + 1 : ℕ) : ℤ) by push_cast; ring,
+      cellAt_nat c (j + 1) r (by omega) r.isLt]
+  · rw [show (1 : ℤ) + ((j : ℤ) + 1) = ((j + 2 : ℕ) : ℤ) by push_cast; ring,
+      cellAt_nat c (j + 2) r (by omega) r.isLt]
+
+/-- The interior of the box: the translations we average over. -/
+def V (L : ℕ) : Finset (ℤ × ℤ) := Finset.Icc (1 : ℤ) L ×ˢ Finset.Icc (1 : ℤ) L
+
+theorem card_V (L : ℕ) : (V L).card = L ^ 2 := by
+  simp [V, Finset.card_product, sq]
+
+theorem V_bound1 {L : ℕ} {v : ℤ × ℤ} (hv : v ∈ V L) : v.1.toNat < L + 2 := by
+  simp only [V, Finset.mem_product, Finset.mem_Icc] at hv; omega
+
+theorem V_bound2 {L : ℕ} {v : ℤ × ℤ} (hv : v ∈ V L) : v.2.toNat < L + 2 := by
+  simp only [V, Finset.mem_product, Finset.mem_Icc] at hv; omega
+
+/-- In a box pattern of positive weight the rule holds at every interior cell. -/
+theorem ruleAt_ext {L : ℕ} {p : Pat (L + 2) → ℝ} (hp : Feasible (L + 1) p) (c : BoxPat L)
+    (hc : chain p L c ≠ 0) (v : ℤ × ℤ) (hv : v ∈ V L) : RuleAt (ext c) v := by
+  simp only [V, Finset.mem_product, Finset.mem_Icc] at hv
+  obtain ⟨j, hj⟩ : ∃ j : ℕ, v.1 = (j : ℤ) + 1 := ⟨(v.1 - 1).toNat, by omega⟩
+  obtain ⟨r, hr⟩ : ∃ r : ℕ, v.2 = (r : ℤ) + 1 := ⟨(v.2 - 1).toNat, by omega⟩
+  have hadm := hp.adm _ (chain_supp L c hc j (by omega))
+  rw [← win_shift_ext c j (by omega)] at hadm
+  have := (adm_win_iff _ _).1 hadm r (by omega)
+  rw [ruleAt_shift] at this
+  convert this using 1
+  ext <;> simp [hj, hr]
+
+/-! ### Densities in the box -/
+
+theorem mid_law {n : ℕ} {p : Pat (n + 1) → ℝ} (hp : Feasible n p) (f : Col (n + 1) → ℝ) :
+    ∑ P, p P * f P.2.1 = ∑ x, rho p x * f x := by
+  simp only [Fintype.sum_prod_type]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  rw [← sum_q2_left hp.hcons b, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  simp only [q2, Finset.sum_mul]
+
+theorem row_step {n : ℕ} {p : Pat (n + 1) → ℝ} (hp : Feasible n p) (i : Fin n) :
+    ∑ P, p P * cellVal (P.2.1 i.castSucc) = ∑ P, p P * cellVal (P.2.1 i.succ) := by
+  have h1 := sum_mul_fiber lowerP p (fun Q : Pat n => cellVal (Q.2.1 i))
+  have h2 := sum_mul_fiber upperP p (fun Q : Pat n => cellVal (Q.2.1 i))
+  calc ∑ P, p P * cellVal (P.2.1 i.castSucc) = ∑ P, p P * cellVal ((lowerP P).2.1 i) := rfl
+    _ = ∑ Q, cellVal (Q.2.1 i) * ∑ P, (if lowerP P = Q then p P else 0) := h1.symm
+    _ = ∑ Q, cellVal (Q.2.1 i) * ∑ P, (if upperP P = Q then p P else 0) :=
+        Finset.sum_congr rfl fun Q _ => by rw [hp.vcons Q]
+    _ = ∑ P, p P * cellVal ((upperP P).2.1 i) := h2
+    _ = ∑ P, p P * cellVal (P.2.1 i.succ) := rfl
+
+/-- Every row of the middle column has the density `obj p`. -/
+theorem row_obj {n : ℕ} {p : Pat (n + 1) → ℝ} (hp : Feasible n p) (r : Fin (n + 1)) :
+    ∑ P, p P * cellVal (P.2.1 r) = obj p := by
+  induction r using Fin.induction with
+  | zero => rfl
+  | succ i ih => rw [← row_step hp i, ih]
+
+/-- Every cell of the glued box has the density `obj p`. -/
+theorem chain_cell {L : ℕ} {p : Pat (L + 2) → ℝ} (hp : Feasible (L + 1) p) (i r : Fin (L + 2)) :
+    ∑ c : BoxPat L, chain p L c * cellVal (c i r) = obj p := by
+  rw [chain_col hp.nonneg hp.hcons L i (fun x => cellVal (x r)), ← mid_law hp, row_obj hp]
+
+/-! ### The averaged measures -/
+
+/-- The glued box, averaged over its `L²` interior translations. -/
+def μbox (L : ℕ) (p : Pat (L + 2) → ℝ) : Measure Ω2 :=
+  ∑ v ∈ V L, ∑ c : BoxPat L, ENNReal.ofReal (chain p L c / (L : ℝ) ^ 2) •
+    Measure.dirac (shift v (ext c))
+
+theorem integral_μbox {L : ℕ} {p : Pat (L + 2) → ℝ} (hnn : ∀ x, 0 ≤ p x) (f : Ω2 →ᵇ ℝ) :
+    ∫ ω, f ω ∂(μbox L p) =
+      ∑ v ∈ V L, ∑ c : BoxPat L, chain p L c / (L : ℝ) ^ 2 * f (shift v (ext c)) := by
+  have hint : ∀ (v : ℤ × ℤ) (c : BoxPat L), Integrable f
+      (ENNReal.ofReal (chain p L c / (L : ℝ) ^ 2) • Measure.dirac (shift v (ext c))) :=
+    fun v c => (f.integrable _).smul_measure ENNReal.ofReal_ne_top
+  unfold μbox
+  rw [integral_finsetSum_measure fun v _ => integrable_finsetSum_measure.2 fun c _ => hint v c]
+  refine Finset.sum_congr rfl fun v _ => ?_
+  rw [integral_finsetSum_measure fun c _ => hint v c]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  rw [integral_smul_measure, integral_dirac,
+    ENNReal.toReal_ofReal (div_nonneg (chain_nonneg hnn _ _) (sq_nonneg _)), smul_eq_mul]
+
+theorem μbox_univ {L : ℕ} (hL : 1 ≤ L) {p : Pat (L + 2) → ℝ} (hp : Feasible (L + 1) p) :
+    μbox L p Set.univ = 1 := by
+  have hpos : (0 : ℝ) < (L : ℝ) ^ 2 := by positivity
+  simp only [μbox, Measure.coe_finsetSum, Finset.sum_apply, Measure.smul_apply,
+    Measure.dirac_apply_of_mem (Set.mem_univ _), smul_eq_mul, mul_one]
+  rw [← ENNReal.ofReal_one]
+  rw [Finset.sum_congr rfl fun v _ => (ENNReal.ofReal_sum_of_nonneg fun c _ =>
+    div_nonneg (chain_nonneg hp.nonneg _ _) hpos.le).symm]
+  rw [← ENNReal.ofReal_sum_of_nonneg fun v _ => Finset.sum_nonneg fun c _ =>
+    div_nonneg (chain_nonneg hp.nonneg _ _) hpos.le]
+  congr 1
+  simp_rw [← Finset.sum_div, chain_total hp.nonneg hp.hcons hp.total]
+  rw [Finset.sum_const, card_V, nsmul_eq_mul]
+  push_cast
+  field_simp
+
+theorem μbox_prob {L : ℕ} (hL : 1 ≤ L) {p : Pat (L + 2) → ℝ} (hp : Feasible (L + 1) p) :
+    IsProbabilityMeasure (μbox L p) := ⟨μbox_univ hL hp⟩
+
+/-- The averaged box has density `obj p`. -/
+theorem integral_dens_μbox {L : ℕ} (hL : 1 ≤ L) {p : Pat (L + 2) → ℝ} (hp : Feasible (L + 1) p) :
+    ∫ ω, dens ω ∂(μbox L p) = obj p := by
+  have hd := integral_μbox hp.nonneg
+    (BoundedContinuousFunction.mkOfBound ⟨dens, continuous_dens⟩ 1 fun x y => by
+      simp only [ContinuousMap.coe_mk, Real.dist_eq]
+      rw [abs_le]; constructor <;> linarith [dens_nonneg x, dens_le_one x, dens_nonneg y,
+        dens_le_one y])
+  simp only [BoundedContinuousFunction.mkOfBound_coe, ContinuousMap.coe_mk] at hd
+  rw [hd]
+  have hcell : ∀ v (hv : v ∈ V L) (c : BoxPat L),
+      dens (shift v (ext c)) = cellVal (c ⟨v.1.toNat, V_bound1 hv⟩ ⟨v.2.toNat, V_bound2 hv⟩) := by
+    intro v hv c
+    simp only [V, Finset.mem_product, Finset.mem_Icc] at hv
+    simp only [dens, shift, ext, zero_add, cellAt]
+    rw [dif_pos (by omega)]
+  have hpos : (0 : ℝ) < (L : ℝ) ^ 2 := by positivity
+  calc ∑ v ∈ V L, ∑ c : BoxPat L, chain p L c / (L : ℝ) ^ 2 * dens (shift v (ext c))
+      = ∑ v ∈ V L, obj p / (L : ℝ) ^ 2 := by
+        refine Finset.sum_congr rfl fun v hv => ?_
+        simp_rw [hcell v hv, div_mul_eq_mul_div, ← Finset.sum_div, chain_cell hp]
+    _ = obj p := by
+        rw [Finset.sum_const, card_V, nsmul_eq_mul]; push_cast; field_simp
 
 end Thin
 
