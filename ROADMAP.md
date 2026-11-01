@@ -778,7 +778,9 @@ small), then E3 (a structural reduction), then E4.
   - caveat: the known genuine set covers only 0.02% of 3×5 patterns. But `search/p2_extend_sat.py`
     finds none of the 60 heaviest glue patterns (16% of the mass, mostly with a live centre in both
     phases) in any period-2 orbit of density exactly 1/2 on a twisted torus with N ≤ 48 cells (no
-    timeouts; the same encoding finds genuine patterns at N = 24–32), so the glue is real.
+    timeouts; the same encoding finds genuine patterns at N = 24–32), so the glue is real. The 24
+    heaviest (8.6% of the mass) also occur in none on tori with 49 ≤ N ≤ 64 (no timeouts; about
+    5 minutes per pattern; `NMIN=49 NMAX=64 TOPN=24`, `search/logs/p2_extend_35_64.log`).
 * 3×6 (softmax, less reliable: E_π density 0.506866 exceeds max v 0.506704, so π is only roughly
   consistent; the known genuine set covers 3 122 of 1.5·10⁸ patterns): genuine 7%, glue 93% at
   0.507, no static windows. The genuine share falls with the height: 82% → 77% → 49% → 7%.

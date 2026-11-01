@@ -1,0 +1,18 @@
+4x3: all patterns 0.514620
+  forbid mixed patterns of <(5,0),(2,5)>, <(5,0),(2,4)>, <(12,0),(5,2)>, <(14,0),(4,2)>, <(16,0),(7,2)> (634 patterns): 0.500000
+|W|=24 patterns=679208 vars=327681 (0s)
+IPM c = 1.000000000073 (983s)
+slack quantiles ['-1.88e-11', '2.07e-04', '7.56e-03', '4.52e-02', '1.03e-01', '9.33e-01']
+  rows with slack < 1e-09: 664
+  rows with slack < 1e-08: 664
+  rows with slack < 1e-07: 664
+  rows with slack < 1e-06: 664
+  rows with slack < 1e-05: 664
+  rows with slack < 0.0001: 664
+used columns 82707 of 327681
+tight rows 664, columns in them 824
+rank 509 (984s)
+common denominator 30000000 (985s)
+exact check: max (val + A h) = 1 vs c* = 1: OK (985s)
+saved logs/p2_forbid_43_212_92_164_384_436_exact.pkl
+  exact certificate of value 1/2: True

@@ -1,0 +1,3 @@
+4x3: all patterns 0.514620
+  forbid mixed patterns of <(5,0),(2,5)>, <(5,0),(2,4)> (450 patterns): 0.500832
+  forbid mixed patterns of <(5,0),(2,5)>, <(5,0),(2,4)>, <(12,0),(5,2)>, <(14,0),(4,2)>, <(16,0),(7,2)> (634 patterns): 0.500000
