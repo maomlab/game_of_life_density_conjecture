@@ -1,0 +1,8 @@
+p2 avg window 3x6: 153996705 patterns, vars 15910628 (2541s)
+  beta 30: F=1.570617 upper=0.597144 E_pi f=0.450135 (455s)
+  beta 100: F=0.646751 upper=0.526743 E_pi f=0.478164 (820s)
+  beta 300: F=0.539603 upper=0.511216 E_pi f=0.500003 (1057s)
+  beta 1000: F=0.515183 upper=0.507600 E_pi f=0.506248 (1218s)
+  beta 3000: F=0.509021 upper=0.506905 E_pi f=0.506498 (1248s)
+  beta 10000: F=0.507347 upper=0.506704 E_pi f=0.506866 (1275s)
+RESULT p2avg 3x6: upper bound 0.506704

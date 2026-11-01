@@ -1,0 +1,8 @@
+p2 shape 3x6 / 3x3: |W|=27 5477408 patterns, vars 504200 (6s)
+RESULT p2shape 3x6/3x3: upper bound 0.508396
+p2 shape 3x7 / 3x3: |W|=30 43819264 patterns, vars 3381027 (49s)
+RESULT p2shape 3x7/3x3: upper bound 0.506780
+p2 shape 3x7 / 3x4: |W|=33 82750464 patterns, vars 7343153 (280s)
+RESULT p2shape 3x7/3x4: upper bound 0.506246
+p2 shape 3x8 / 3x3: |W|=33 350554112 patterns, vars 24623896 (474s)
+RESULT p2shape 3x8/3x3: upper bound 0.505939

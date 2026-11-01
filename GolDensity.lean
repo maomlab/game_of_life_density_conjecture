@@ -32,3 +32,4 @@ import GolDensity.SpaceTimeR
 import GolDensity.SpaceTimeEven
 import GolDensity.Main
 import GolDensity.Period2Sharp
+import GolDensity.Period2Thin

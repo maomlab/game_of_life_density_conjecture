@@ -1,0 +1,189 @@
+3x5 rows 0..4 exact, feature full: 10177690 patterns, horizontal entries 476496, vertical 679754 (49s)
+RESULT p2thin 3x5 rows 0..4 full: upper bound 0.509262
+3x5 rows 1..3 exact, feature none: 10177690 patterns, horizontal entries 2977, vertical 679754 (48s)
+RESULT p2thin 3x5 rows 1..3 none: upper bound 0.516277
+3x5 rows 1..3 exact, feature rotor: 10177690 patterns, horizontal entries 45234, vertical 679754 (49s)
+RESULT p2thin 3x5 rows 1..3 rotor: upper bound 0.514502
+3x5 rows 1..3 exact, feature stator: 10177690 patterns, horizontal entries 32152, vertical 679754 (49s)
+RESULT p2thin 3x5 rows 1..3 stator: upper bound 0.514246
+3x5 rows 1..3 exact, feature live0: 10177690 patterns, horizontal entries 37744, vertical 679754 (50s)
+RESULT p2thin 3x5 rows 1..3 live0: upper bound 0.512434
+3x5 rows 1..3 exact, feature any: 10177690 patterns, horizontal entries 11564, vertical 679754 (49s)
+RESULT p2thin 3x5 rows 1..3 any: upper bound 0.515770
+3x5 rows 1..4 exact, feature none: 10177690 patterns, horizontal entries 37737, vertical 679754 (49s)
+RESULT p2thin 3x5 rows 1..4 none: upper bound 0.514726
+3x5 rows 2..2 exact, feature none: 10177690 patterns, horizontal entries 16, vertical 679754 (49s)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)
+Error: command buffer exited with error status.
+	Error: 
+	Impacting Interactivity (0000000e:kIOGPUCommandBufferCallbackErrorImpactingInteractivity)

@@ -55,6 +55,10 @@ linear algebra), python-sat (SAT searches), torch with MPS (GPU solver in `ext/`
 | `pk_export_struct.py k`, `pk_act_export.py` | period-k certificate with time-split 12-cell tables and generation-major window order (feasible kernel check); the density-plus-activity variant |
 | `torus/moving_defect_sat.py` | SAT search for moving defects (shift w every q generations) in density-1/2 backgrounds |
 | `torus/p2dump.c` | every period-2 orbit on a torus `<(a,0),(s,b)>` (`P2` lines), for the tests below |
+| `ext/p2big.py 3 k`, `ext/p2thin.py`, `ext/p2shape_gpu.py w0 h0 w1 h1`, `ext/st_shape_gpu.py h0 h1` | thin period-2 windows (3 columns), coarse outer rows, phases of different shapes; all-period thin shapes |
+| `strip_lp.py`, `strip_smooth.py` | period-2 LP on 3-column strips with the vertical direction exact and transfers read by a finite automaton (validated: 16/31, 88/171); smoothed spectral-radius solver (experimental) |
+| `p2cert.py gpu\|export w0 h0 w1 h1 ...` | period-2 certificates on shaped thin windows: GPU solve, trust-region polish, rounding, slack-aware tree compression, Lean export (`CertP2C*`); `make_p2t_lean.py` writes `GolDensity/Period2Thin.lean` |
+| `p2_export.py` | first version for equal 3 x h blocks (superseded by `p2cert.py`; its 36 MB tables were too large for Lean) |
 | `p2_split.py split\|half FILE\|--reps` | stator/rotor test for period 2: can the rotor be split into two parts that each give, with the stator, a set of maximal degree 3 (then Elkies' theorem would give 1/2)? Five of the nine types of density-1/2 period-2 cycles split, four do not |
 
 Regeneration (from this directory):

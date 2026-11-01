@@ -1,9 +1,9 @@
 # Roadmap: future directions
 
-Status as of 2026-10-31 (see the log and the re-evaluation below). Proved in Lean, standard
+Status as of 2026-11-01 (see the log and the re-evaluation below). Proved in Lean, standard
 axioms only: Elkies (still lifes), 8/13, 16/31, 88/171 and **51123/100000 = 0.51123 for all
 periods**; **the conjecture for period 3** (and density + activity/400 ≤ 1/2 for period 3, while
-no such activity bound holds for period 2);
+no such activity bound holds for period 2; **period 2 ≤ 0.50825**);
 **exactly 8/15** for single phases of period 2 (Elkies' Q2) and a phase of density 22/29 > 3/4
 (Elkies' Q3); density ≤ 1/2 + activity/20 for all periods; the conjecture for every oscillator with
 a period vector of length ≤ 4 and for every oscillator that reappears translated after one or two
@@ -50,7 +50,7 @@ reach of incremental work.
 | Option | Gain | Cost |
 |---|---|---|
 | Period-3 activity constant 1/400 → ≈ 1/25 | stronger constant for a niche theorem | new exact solve + ≈ 25 CPU-h kernel |
-| Period-2-only bound 0.5104 (4×4 pair window) | period 2 only, −0.0008 | ≈ 1.7·10⁷ patterns, ≈ 30 CPU-h |
+| Period-2-only bound 0.5104 (4×4 pair window) | period 2 only, −0.0008 | ≈ 1.0·10⁷ patterns, ≈ 30 CPU-h (superseded: 0.50825 verified with a thin window) |
 | All-period bound ≈ 0.5108 (lower 5×4, upper 3×3, 29 cells) | headline −0.0004 | ≈ 8·10⁶ patterns, LP + ≈ 20 CPU-h |
 | Period vectors of length ≤ 5 ((4,1), (3,3), (4,2), (5,0), (4,3)) | family | windows of 26–36 cells, up to ≈ 100 CPU-h each |
 | k = 3 space-time vectors | family | 27-cell windows, ≈ 21 CPU-h each, 9 classes up to symmetry |
@@ -100,6 +100,37 @@ tight everywhere).
 * Structured tables on big windows (E4): 3×3-support transfers at any offsets or with large
   context stay at 16/31, so factorized tables do not help; large non-factorized tables are the
   enumeration problem again.
+
+**Thin windows (2026-11-01).** lim_k c₂(3×k) = c*₂ (extend each pseudo-measure vertically to a
+strip process, take a weak limit, glue strips by a Markov chain in x; paper `prop:thin`, now with
+a complete proof, checked by an independent referee pass: the sketch lacked monotonicity and the
+vertical invariance of the glued measure, both now proved. The same proof gives c_p(3×k) → c*_p for
+every period p, but not c* (time unwrapped is a second unbounded direction). Limit points of the
+optimal thin pseudo-measures are 3-column marginals of maximizing period-2 measures).
+GPU values (`ext/p2big.py 3 k`): 3×3 16/31, 3×4 88/171, **3×5 ≤ 0.509263 (1.0·10⁷ patterns)**,
+**3×6 ≤ 0.506704 (1.5·10⁸)**, versus 4×4 0.510391 (1.0·10⁷) and 5×4 0.5074 (1.7·10⁸): the best
+period-2 values per pattern. The excess drops by ×0.72 from 3×5 to 3×6; whether it tends to 0
+cannot be read off (GPU bounds are loose by up to ~4·10⁻⁴: 24-cell all-periods window GPU 0.512620
+vs exact 0.512261). Coarse
+outer rows (`ext/p2thin.py`, 3×5, horizontal transfer exact on rows 1–3): none 0.5163, rotor bits
+0.5145, stator bits 0.5142, phase-0 bits 0.5124, "anything live" 0.5158; so the transfer needs the
+exact distant rows, and automaton transfers with few states (`strip_lp.py`, validated: trivial
+automaton 16/31, two-row memory 88/171) recover little. General (all-period) 3×5×2 window:
+7.4·10⁷ patterns; the GPU run stalled (memory), value unknown.
+Phases of different shapes (`ext/p2shape_gpu.py`, phase 0 on 3×h0, phase 1 on 3×h1): 6/3 0.508396
+(5.5·10⁶ patterns), 6/4 0.508054 (1.0·10⁷), 7/3 0.506780 (4.4·10⁷), 7/4 0.506246, 7/5 0.506152
+(1.6·10⁸), **8/3 0.505939 (3.5·10⁸, best period-2 value)**; with h1 = 3 fixed the excess factors are
+0.81, 0.88 (such windows need not converge to c*₂). **All-period thin shapes** (`ext/st_shape_gpu.py`,
+lower 3×h0 / upper 3×h1): 5/3 0.512620 (GPU; exact 0.512261 = 5×3/3×3 transposed), **6/3 ≤ 0.509147
+(1.07·10⁷ patterns, 27 cells)**, **6/4 ≤ 0.507951 (3.7·10⁷)**, both below 4×4×2 (0.510392, 1.4·10⁸).
+So 6/3 is a candidate for an all-periods Lean bound ≈ 0.5092 (vs 0.51123), about twice the
+period-2 certificate (est. 8–10 CPU-h, data maybe ~10 MB: borderline). Not started.
+**VERIFIED (2026-11-01):** `oscillator_density_period2_le` (`GolDensity/Period2Thin.lean`, standard
+axioms): every period-2 oscillator has density ≤ 2033/4000 = 0.50825 (6/3 window, 27 cells,
+5 477 408 patterns; `p2cert.py`: GPU, trust region, rounding to 10⁻⁶, slack-aware tree compression
+547K → 235K leaves, data 5.6 MB; 64 modules, ≈ 4 CPU-h, ≈ 7 GB each). The first attempt (equal 3×5
+blocks, uncompressed 36 MB data) was too large for Lean. Next candidate: 7/3 (0.5068), but its tables
+have ≈ 3.4·10⁶ used entries (≈ 35 MB of data), so it needs smaller supports or better compression.
 
 **Assessment.** The evidence (geometric decay of the LP excess, extremal structures that grow with
 the window, a fat extremal set) is consistent with c*₂ = 1/2 and *no* finite certificate for period 2
@@ -640,3 +671,11 @@ small), then E3 (a structural reduction), then E4.
   `period2_no_activity_bound` (`GolDensity/Period2Sharp.lean`, standard axioms; integrated in
   GolDensity.lean, print_axioms, Main, README, paper `sec:period2`, abstract, Lean table). Rotor
   split for Elkies' degree theorem refuted by SAT (`search/p2_split.py`, `search/torus/p2dump.c`).
+* **Thin-window proof completed (2026-11-01).** `prop:thin` now has a full proof in the paper
+  (monotonicity, vertical Markov extension, weak limit, gluing, vertical invariance of the glued
+  measure, time symmetrization), refereed independently. Remarks: the proof works for every
+  period p; it does not give c*; limit points of optimal thin pseudo-measures are marginals of
+  maximizing measures. New GPU values: period 2, 3×8/3×3 ≤ 0.505939 and 3×7/3×4 ≤ 0.506246; all
+  periods, thin 3×6/3×3 ≤ 0.509147 and 3×6/3×4 ≤ 0.507951 (this corrects the earlier note that
+  all-period thin shapes are weaker). The paper's "×0.73 per row" claim is replaced by the data and
+  a caveat on GPU looseness. The Lean theorem table is now an `xltabular` (it overflowed its page).

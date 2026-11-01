@@ -56,3 +56,5 @@ import GolDensity
 #print axioms oscillator_density_le_half_of_translate
 #print axioms st_translate_density_sup
 #print axioms period2_no_activity_bound
+#print axioms oscillator_density_period2_le
+#print axioms oscillator_density_le_of_period_dvd_2

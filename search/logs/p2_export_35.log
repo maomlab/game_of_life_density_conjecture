@@ -1,0 +1,6 @@
+certP2T35: |W|=30 cons=22 patterns=10177690 (0s)
+  GPU start: max 0.509267 (2s)
+  trust region 0.002: rows 45180 LP 0.5091575, full max 0.5091575 (8s)
+  rounded to 1/1000000: exact max 509159/1000000 = 0.5091590 (65s)
+  certified value 509200/1000000; tight patterns 0, within 1e-4: 617
+wrote CertP2T35: 35944987 bytes, R=15, files=128, c/den=509200/1000000

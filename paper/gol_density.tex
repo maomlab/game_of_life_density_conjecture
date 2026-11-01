@@ -5,7 +5,7 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage[margin=1.1in]{geometry}
 \usepackage{microtype}
-\usepackage{booktabs,array,multirow,tabularx}
+\usepackage{booktabs,array,multirow,tabularx,xltabular}
 \usepackage{graphicx}
 \usepackage{tikz}
 \usetikzlibrary{calc,decorations.pathreplacing}
@@ -86,7 +86,8 @@ whether every phase of a period-2 oscillator has density at most $1/2$.
 We prove the following in the Lean~4 proof assistant with Mathlib, using only Lean's standard
 axioms.
 (i) Every oscillator has density at most $51123/100000=0.51123$; its excess over $1/2$ is less
-than a fifth of that of the previous bound.
+than a fifth of that of the previous bound. Every period-2 oscillator has density at most
+$0.50825$.
 (ii) \textbf{The conjecture holds for period $3$}: every oscillator whose period divides $3$ has
 density at most $1/2$.
 (iii) The conjecture holds, for every period, for oscillators that are invariant under a nonzero
@@ -102,8 +103,10 @@ oscillators of density exactly $1/2$ change every cell at every step.
 (v) Both questions of Elkies have negative answers: the densest phase of a period-2 oscillator has
 density exactly $8/15$, and an oscillator of period $72$ has a phase of density $22/29>3/4$.
 We also verify Elkies' theorem.
-Numerically, linear programs with up to $1.7\times10^8$ constraints give $0.5104$ for all periods
-and $0.5074$ for period $2$, and the excess over $1/2$ shrinks by about $7\%$ per window cell.
+Numerically, linear programs with up to $3.5\times10^8$ constraints give $0.5080$ for all periods
+and $0.5059$ for period $2$, and the excess over $1/2$ shrinks by about $7\%$ per window cell.
+For period 2, windows only three cells wide suffice: their values converge to the true maximum
+as the height grows, and they are the most efficient windows we found.
 These values converge to the largest density $c^\ast$ of any infinite Life history, periodic or
 not, and period-2 behaviour keeps them above $1/2$. The still lifes of density $1/2$ have
 positive entropy, which makes Fourier bounds of Delsarte type slack at the optimum. An
@@ -341,7 +344,8 @@ weighting can give exactly $1/2$, even for still lifes.
   $4\times3$ block and, one generation later, its central $3\times3$ block; and
   \textbf{$51123/100000=0.51123$ for every period}, from a $25$-cell window made of a $4\times4$
   block and its central $3\times3$ block. The $88/171$ certificate also shows that the LP value
-  of the $4\times3\times2$ box is exactly $88/171$.
+  of the $4\times3\times2$ box is exactly $88/171$. For period $2$, $2033/4000=0.50825$, from a
+  window only three cells wide (\cref{thm:p2thin}).
 \item \emph{A proof of the conjecture for period $3$} (\cref{sec:period3}). We prove in Lean that
   every oscillator whose period divides $3$ has density at most $1/2$. Period-2 pseudo-orbits
   are what keeps the general certificates above $1/2$, and imposing the period $3$ removes them.
@@ -373,7 +377,7 @@ weighting can give exactly $1/2$, even for still lifes.
   (\cref{sec:structure,sec:lp,sec:search,sec:discussion}). Finding the best certificate on a
   given window is a \emph{linear program} (LP): the optimization of a linear function subject to
   linear inequalities, here one inequality for each pattern of the window. We solved such LPs
-  with up to $1.7\times10^8$ inequalities. Their values exceed $1/2$ by an amount that shrinks
+  with up to $3.5\times10^8$ inequalities. Their values exceed $1/2$ by an amount that shrinks
   slowly, roughly geometrically, as the window grows. They decrease to a number $c^\ast$, the
   largest density that any infinite Life history, periodic or not, can have in a statistical
   sense (\cref{thm:limit}), so local certificates can prove the conjecture only if $c^\ast=1/2$.
@@ -975,7 +979,7 @@ slice is an oscillator of period $p$ whose phase-averaged upper Banach density i
 $c^\ast_p$. So for each fixed $p$, \cref{conj:main} holds for period $p$ exactly when the
 period-$p$ LP values converge to $1/2$; the caveat above, that a certificate bounds all
 bi-infinite orbits and not only periodic ones, does not arise. For period $2$
-the values $16/31$, $88/171$, $0.5104$ and $0.5074$ (\cref{sec:lp}) must therefore tend to $1/2$
+the values $16/31$, $88/171$, $0.5104$, $0.5074$, $0.5062$ and $0.5059$ (\cref{sec:lp}) must therefore tend to $1/2$
 if the conjecture is true. What remains open is whether some finite window attains $1/2$, as the
 $3\times3$ window does for period $1$ and the $3\times3\times3$ window for period $3$.
 
@@ -1041,28 +1045,35 @@ and are checked by the verified checkers.
 \lean{\#print axioms} reports \lean{[propext, Classical.choice, Quot.sound]} for every theorem in
 \cref{tab:lean}. Without the branch-and-bound certificates, a clean build takes about $7$ minutes
 wall time (about $32$ CPU-minutes) on a 12-core Apple M2 Max. Those certificates add about
-$55$ CPU-hours of kernel checking: about $21$ CPU-hours for period~$3$, $25$ for its activity
-version, $2.8$ for $0.51123$, $2.5$ for the space-time certificates, $1.5$ for the
+$59$ CPU-hours of kernel checking: about $21$ CPU-hours for period~$3$, $25$ for its activity
+version, $4$ for the period-2 bound $0.50825$, $2.8$ for $0.51123$, $2.5$ for the space-time
+certificates, $1.5$ for the
 $(4,0)$ and $(0,4)$ cylinders, and less than an hour for all the others. A Lean process needs
 $7$--$13$\,GB of memory, so the wall time depends on how many fit in memory. With
 \lean{LEAN\_NUM\_THREADS=3}, lake runs at most three Lean processes at a time, and a clean build
-takes about $19$ hours.
+takes about $20$ hours.
 
 %======================================================================
 \section{Verified results}\label{sec:results}
 %======================================================================
 
-\begin{table}[t]
-\centering
+{\small\renewcommand{\_}{\textunderscore\allowbreak}
+\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}X l@{}}
 \caption{Theorems proved in Lean. Each has the hypotheses of \lean{oscillator\_density} (or the
 stated variant) and the conclusion $\forall\varepsilon>0\,\exists N\,\forall n\ge N\,\forall v$,
-density $\le$ bound $+\,\varepsilon$.}
-\label{tab:lean}
-\small
-\begin{tabularx}{\linewidth}{@{}lXl@{}}
+density $\le$ bound $+\,\varepsilon$.}\label{tab:lean}\\
 \toprule
 Lean name & statement & file \\
 \midrule
+\endfirsthead
+\toprule
+Lean name & statement & file \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
 \lean{life\_stripes} & $F(\text{stripes})=\text{stripes}$ & \lean{Sanity} \\
 \lean{phaseAvgDensity\_stripes} & stripes have density exactly $1/2$ on the boxes $B(0,2m)$, $m\ge1$ & \lean{Sanity} \\
 \lean{blinker\_period\_two} & the blinker has period exactly 2 & \lean{Sanity} \\
@@ -1072,6 +1083,7 @@ Lean name & statement & file \\
 \lean{oscillator\_density\_le\_half\_of\_period\_dvd\_3} & $F^3(x)=x$, any $p$: density $\le 1/2$ & \lean{Period3} \\
 \lean{oscillator\_density\_add\_activity\_period3} & $p=3$: density $+\frac1{400}$ activity $\le 1/2$ & \lean{Period3Act} \\
 \lean{period2\_no\_activity\_bound} & $p=2$: no bound density $+\kappa$ activity $\le 1/2$, $\kappa>0$ & \lean{Period2Sharp} \\
+\lean{oscillator\_density\_period2\_le} & $p=2$: density $\le 2033/4000=0.50825$ & \lean{Period2Thin} \\
 \lean{oscillator\_density\_le\_8\_13} & every period: phase-averaged density $\le 8/13$ & \lean{Bound813} \\
 \lean{oscillator\_density\_le\_16\_31} & every period: phase-averaged density $\le 16/31$ & \lean{Bound332} \\
 \lean{oscillator\_density\_le\_88\_171} & every period: phase-averaged density $\le 88/171$ & \lean{BoundG} \\
@@ -1092,9 +1104,7 @@ Lean name & statement & file \\
 \lean{st\_translate\_density\_sup} & for these $(a,b,k)$ with $(a,b)\ne(\pm1,\pm1)$: $1/2$ is attained & \lean{SpaceTimeEven} \\
 \lean{diagonal\_light\_speed\_density\_sup} & $F(x)$ is $x$ moved by $(\pm1,\pm1)$: maximal density exactly $1/3$ & \lean{DiagonalSpeed} \\
 \lean{diagonal\_oscillator\_density\_sup} & \textbf{period vector $(1,1)$: maximal density exactly $3/8$} & \lean{Twisted} \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\end{xltabular}}
 
 \begin{table}[t]
 \centering
@@ -1229,7 +1239,10 @@ Widening the lower layer further helps again. With a $4\times4$ block at time $t
 central $3\times3$ block at $t=0$ ($25$ cells, $9$ \texttt{life} constraints, transfers along
 $e_1,e_2,e_3$), the LP has $1\,490\,432$ admissible patterns and value $0.5112272\ldots$. A
 lower layer of $5\times3$ gives $0.512261$, and a cross-shaped lower layer gives no gain over
-$16/31$. The value is not a recognisable rational with a small denominator, and the optimal face
+$16/31$. A taller lower layer is better still, as for period~$2$ (\cref{sec:period2}): $3\times6$
+then $3\times3$ ($27$ cells) gives at most $0.509147$, and $3\times6$ then $3\times4$ at most
+$0.507951$, both below the $4\times4\times2$ value with far fewer patterns
+(\cref{tab:lp}, \lean{search/ext/st\_shape\_gpu.py}). We have not certified them. The value is not a recognisable rational with a small denominator, and the optimal face
 has $12\,651$ tight rows, so we do not reconstruct an exact optimum. Instead we round the
 interior-point tables to the grid $10^{-7}$ and compute the largest left-hand side
 of~\eqref{eq:cert} exactly in integers: it is $0.5112274$. We certify the constant
@@ -1695,16 +1708,150 @@ works either (\lean{search/p2\_split.py}). An argument of this kind needs a hypo
 maximal degree three for the two parts.
 
 \paragraph{Thin windows are exact.}
-The obstruction is two-dimensional. Take windows that are $3$ columns wide and infinitely tall, and
-require only that the two-column strips on the left and on the right of a window have the same
-distribution (as processes in the vertical direction). Gluing such strips side by side, each new
-strip chosen conditionally on the previous two columns, builds an invariant measure on genuine
-orbits. So this relaxation is exact: its value is $c^\ast_2$. The finite windows of the LP replace
-equality of the column processes by equality of their marginals on a few rows, and the excess of
-the LP comes from distributions whose columns agree on short stretches but not on long ones.
-Certificates whose transfers read a whole column through a finite automaton, rather than a
-bounded window, would be checked by a max-plus computation on a finite graph and are a possible
-way past this limit; we have not tested them.
+The obstruction is two-dimensional, but width does not help. Let $c_2(3\times k)$ be the value
+of the period-2 average problem (\cref{sec:lp}) on the pair window of $3$ columns and $k$ rows: a
+pattern is a pair $(P_0,P_1)$ of $3\times k$ blocks satisfying the rule from each phase to the
+other, with partial neighbourhoods; a pseudo-measure must give the left and the right two-column
+strip the same law (H), and the lowest and the highest $k-1$ rows the same law (V); the objective
+is $\frac12(P_0(0)+P_1(0))$. Let $c^\ast_2$ be the largest density of a shift-invariant measure on
+bi-infinite orbits of period $2$ (\cref{thm:limit} and the remark after it).
+
+\begin{proposition}\label{prop:thin}
+For $k\ge3$, $c_2(3\times(k+1))\le c_2(3\times k)$, and $c_2(3\times k)\to c^\ast_2$ as
+$k\to\infty$.
+\end{proposition}
+
+\begin{proof}
+Conditions (H) and (V) give every cell of the window the same one-cell law, so the objective is
+the average density at any cell. Let $\mu_k$ be an optimal pseudo-measure.
+
+\emph{Monotonicity and the lower bound.} The lowest $k$ rows of an admissible pattern on
+$3\times(k+1)$ form an admissible pattern on $3\times k$: a constraint with a partial
+neighbourhood asks for some completion of the missing neighbours, and the dropped row supplies
+one. Restriction maps a feasible pseudo-measure to a feasible one with the same objective; (V)
+for $k$ rows is (V) for $k+1$ rows restricted to its lowest $k-1$ rows. Hence
+$c_2(3\times(k+1))\le c_2(3\times k)$. Conversely, an invariant measure on period-2 orbits induces
+a feasible pseudo-measure of the same density, so $c_2(3\times k)\ge c^\ast_2$. Let
+$c=\lim_kc_2(3\times k)$. It remains to show $c\le c^\ast_2$.
+
+\emph{Step 1: vertical extension.} By (V) the lowest and the highest $k-1$ rows have the same law
+$\nu_k$. Draw rows $1,\dots,k-1$ from $\nu_k$, and each further row from the conditional law under
+$\mu_k$ of the top row given the $k-1$ rows below it (chosen arbitrarily on $\nu_k$-null
+patterns). By induction every $k$ consecutive rows have law $\mu_k$, so the process is
+stationary, and by Kolmogorov's extension theorem it extends to all rows $j\in\Z$. Its law $P_k$
+is a measure on the strip space $\Omega_3=\{0,1\}^{\{-1,0,1\}\times\Z\times\{0,1\}}$, invariant
+under the vertical shift $\sigma$, with three properties:
+\begin{enumerate}
+\item[(a)] almost surely the rule holds, in both directions, at every cell of the middle column,
+  since for $k\ge3$ its neighbourhood lies in $k$ consecutive rows;
+\item[(b)] for every $m\le k$, the left and the right two-column strips have the same law on $m$
+  consecutive rows, by (H);
+\item[(c)] the average density of a middle cell is $c_2(3\times k)$.
+\end{enumerate}
+On more than $k$ rows the two side strips need not agree: the two-column projection of a Markov
+chain of order $k-1$ is in general not Markov.
+
+\emph{Step 2: a limit.} $\Omega_3$ is compact, so a subsequence $P_{k_i}$ converges weakly to a
+$\sigma$-invariant measure $P$. Each event in (a) is a cylinder event of probability $1$ once
+$k_i\ge3$, so it has probability $1$ under $P$. Property (b) holds for all $k_i\ge m$, so it
+passes to the limit for every $m$: under $P$ the left and the right two-column strips have the
+same law $Q$, a measure on $\Omega_2=\{0,1\}^{\{0,1\}\times\Z\times\{0,1\}}$. The average density
+of a middle cell is $c$.
+
+\emph{Step 3: gluing.} $\Omega_2$ is compact and metrizable, so there is a regular conditional
+distribution $K(s,\cdot)$ of the right column given the left two columns under $P$. Let $Y_0Y_1$
+have law $Q$, and draw each further column $Y_{j+1}$ from $K(Y_{j-1}Y_j,\cdot)$. If $Y_{j-1}Y_j$
+has law $Q$, then $Y_{j-1}Y_jY_{j+1}$ has law $P$, and so $Y_jY_{j+1}$ has law $Q$, the law of the
+right two columns of $P$. This Markov chain of order two is therefore stationary, and it extends
+to all columns $j\in\Z$. Its law $\Lambda$ is a measure on pairs $(A,B)$ of configurations of
+$\Z^2$, invariant under horizontal shifts. Every three consecutive columns have law $P$, so by (a)
+$\Lambda$-almost surely $B=F(A)$ and $A=F(B)$ at every cell.
+
+$\Lambda$ is also invariant under the vertical shift. Indeed, $\sigma_\ast\Lambda$ is again a
+stationary Markov chain of order two in the columns, because $\sigma$ acts on each column by a
+bimeasurable bijection, and its three-column law is $\sigma_\ast P=P$. A stationary chain of order
+two is determined by its three-column law: that law fixes the transition kernel $Q$-almost
+everywhere, and every pair of consecutive columns has law $Q$. So $\sigma_\ast\Lambda=\Lambda$.
+
+The average density of $\Lambda$ at a cell is $c$. Averaging $\Lambda$ with its image under
+$(A,B)\mapsto(B,A)$, which is the time shift, gives a shift-invariant measure on bi-infinite
+orbits of period $2$ with density $c$. Hence $c\le c^\ast_2$.
+\end{proof}
+
+Three remarks. First, width three is what the rule needs. The rule at a cell reads only the two
+neighbouring columns, so the columns of a period-2 orbit form a Markov chain of order two, with
+two-column strips as interfaces. The proof lets the height grow before it glues. At finite
+height one would have to glue in two directions at once, and that fails in general: a locally
+consistent pseudo-measure on a box need not come from any measure on the plane.
+
+Second, the same proof gives $c_p(3\times k)\to c^\ast_p$ for every period $p$, on windows of
+$3$ columns, $k$ rows and $p$ layers wrapped around in time. It does not give $c^\ast$. Without
+the wrap-around, time is a second unbounded direction, and the consistency in time of the glued
+measure is then known only on three-column strips.
+
+Third, the proof locates the densest period-2 behaviour. Every weak limit point $P$ of the strip
+processes $P_k$ is the three-column marginal of an invariant measure on period-2 orbits of density
+$c^\ast_2$. The optimal pseudo-measures of thin windows therefore approximate, as $k$ grows, the
+densest invariant measures for period $2$, whatever their density turns out to be.
+
+Thin windows are also the most efficient ones we found. On the GPU (\cref{sec:lp}) the values are
+\begin{center}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+window (columns $\times$ rows) & $3\times3$ & $3\times4$ & $3\times5$ & $3\times6$ \\
+\midrule
+admissible patterns & $4.5\cdot10^4$ & $6.8\cdot10^5$ & $1.0\cdot10^7$ & $1.5\cdot10^8$ \\
+$c_2$ & $16/31$ & $88/171$ & $\le0.509263$ & $\le0.506704$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+against $0.510391$ for $4\times4$ ($1.0\cdot10^7$ patterns, as many as $3\times5$) and $0.5074$ for $5\times4$
+($1.7\cdot10^8$). The two phases need not have the same shape, as in the window of the bound
+$0.51123$. With the first phase on a $3\times h_0$ block and the second on a $3\times h_1$ block
+(both centred) we found
+\begin{center}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+$h_0/h_1$ & $6/3$ & $6/4$ & $7/3$ & $7/4$ & $7/5$ & $8/3$ \\
+\midrule
+admissible patterns & $5.5\cdot10^6$ & $1.0\cdot10^7$ & $4.4\cdot10^7$ & $8.3\cdot10^7$ & $1.6\cdot10^8$ & $3.5\cdot10^8$ \\
+$c_2$ (upper bound) & $0.508396$ & $0.508054$ & $0.506780$ & $0.506246$ & $0.506152$ & $0.505939$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The first of these is small enough for Lean: \cref{thm:p2thin} below. None of these windows
+reaches $1/2$. From $3\times5$ to $3\times6$ the excess over $1/2$ drops by a factor of $0.72$;
+adding rows to the first phase alone ($h_1=3$) gives the factors $0.81$ and $0.88$, but those
+windows need not converge to $c^\ast_2$. The GPU values are upper bounds that can be loose by a
+few $10^{-4}$ (on the $24$-cell all-periods window of \cref{tab:lp} the GPU gives $0.512620$, the
+exact value is $0.512261$), so these numbers cannot tell whether the excess tends to $0$.
+
+\begin{theorem}[\lean{oscillator\_density\_period2\_le}]\label{thm:p2thin}
+Every oscillator whose period divides $2$ has density at most $2033/4000=0.50825$: for every
+$\varepsilon>0$ there is $N$ with $\dens_2(x;v,n)\le0.50825+\varepsilon$ for all $n\ge N$ and all
+$v$.
+\end{theorem}
+
+The certificate lives on the window of the first column of the table: $27$ cells, the first phase
+on $3\times6$ and the second on $3\times3$, with the Life constraints of the second phase wrapping
+around to the first (the space-time period vector $(0,0,2)$ of \cref{sec:spacetime}). Its tables
+are the GPU solution, polished by an interior-point solve in a trust region, rounded to multiples
+of $10^{-6}$ and then compressed: a decision tree collapses wherever the entries below a node can be
+made equal without pushing any pattern over the bound, which halves the trees. The exact maximum of
+the certificate inequality over all $5\,477\,408$ admissible patterns is $0.508244$, and the
+certified value is $0.50825$ (\lean{search/p2cert.py}, \lean{GolDensity/Period2Thin.lean}, $64$
+modules, about $4$ CPU-hours). For period-2 oscillators this improves the bound $0.51123$ of
+\cref{thm:51123}: their excess over $1/2$ drops by a quarter.
+
+Information from distant rows cannot be
+compressed much. If the horizontal transfer of the $3\times5$ window sees the two outer rows only
+through a two-bit summary (which cells change state, which are live in both phases, or which are
+live in the first phase), the value rises to $0.5145$, $0.5142$ and $0.5124$; without the outer
+rows it is $0.5163$, the $3\times3$ value (\lean{search/ext/p2thin.py}). So transfers that read a
+whole column through a finite automaton with few states, which would still be checkable on a
+finite graph (\lean{search/strip\_lp.py}), recover little of what a taller window gives.
 
 %======================================================================
 \section{Larger relaxations}\label{sec:lp}
@@ -1819,6 +1966,8 @@ space-time & $2\times3\times2$ & & & $2/3$ & exact\\
  & $4\times3$ then $3\times3$ & $354\,468$ & $49\,664$ & $88/171=0.514620$ & exact (Lean) \\
  & $5\times3$ then $3\times3$ & $1\,333\,597$ & $328\,192$ & $0.512261$ & \\
  & $4\times4$ then $3\times3$ & $1\,490\,432$ & $524\,800$ & $0.511227$ & Lean: $0.51123$ \\
+ & $3\times6$ then $3\times3$ & $10\,668\,776$ & $546\,436$ & $\le 0.509147$ & \\
+ & $3\times6$ then $3\times4$ & $37\,359\,036$ & $1\,911\,748$ & $\le 0.507951$ & \\
  & $4\times3\times2$ & $2\,646\,816$ & $146\,140$ & $88/171=0.514620$ & exact, see text \\
  & $4\times4\times2$ & $142\,592\,288$ & $5\,335\,008$ & $\le 0.510392$ & \\
 \addlinespace
@@ -1826,6 +1975,13 @@ period 2, avg. & $3\times3$ & & & $16/31=0.516129$ & exact \\
  & $4\times3$ & & & $88/171=0.514620$ & exact \\
  & $4\times4$ & $10\,159\,773$ & $1\,332\,824$ & $\le 0.510391$ & \\
  & $5\times4$ & $166\,060\,079$ & $19\,202\,813$ & $\le 0.507397$ & \\
+ & $3\times5$ & $10\,177\,690$ & $1\,156\,250$ & $\le 0.509263$ & \\
+ & $3\times6$ & $153\,996\,705$ & $15\,910\,628$ & $\le 0.506704$ & \\
+ & $x$: $3\times6$, $F(x)$: $3\times3$ & $5\,477\,408$ & $504\,200$ & $\le 0.508396$ & Lean: $0.50825$ \\
+ & $x$: $3\times7$, $F(x)$: $3\times3$ & $43\,819\,264$ & $3\,381\,027$ & $\le 0.506780$ & \\
+ & $x$: $3\times7$, $F(x)$: $3\times4$ & $82\,750\,464$ & $7\,343\,153$ & $\le 0.506246$ & \\
+ & $x$: $3\times7$, $F(x)$: $3\times5$ & $156\,226\,891$ & $16\,027\,757$ & $\le 0.506152$ & \\
+ & $x$: $3\times8$, $F(x)$: $3\times3$ & $350\,554\,112$ & $24\,623\,896$ & $\le 0.505939$ & \\
 \addlinespace
 period 2, one phase & $3\times3$ & $44919$ & & $0.535800$ & Lean: $2679/5000$ \\
  & $4\times3$ & $679\,842$ & $327\,680$ & $8/15=0.533333$ & exact \\
@@ -1843,7 +1999,8 @@ period 2, one phase & $3\times3$ & $44919$ & & $0.535800$ & Lean: $2679/5000$ \\
   The $4\times3\times2$ box contains the $21$-cell window of \cref{thm:88171}, whose value is
   $88/171$, so the box's value is at most that. (The GPU solver had given $\le0.514705$.) On
   $4\times4\times2$ the general upper bound $0.510392$ agrees with the period-2 upper bound
-  $0.510391$ to within $10^{-6}$, the accuracy of the solver. The extremal
+  $0.510391$ to within $10^{-6}$. On the thin window $3\times6$ then $3\times3$ the two upper
+  bounds are $0.509147$ and $0.508396$; both may be loose by a few $10^{-4}$. The extremal
   pseudo-measures we inspected are dominated by period-2 and still-life fragments of density
   close to $1/2$.
 \item The excess over $1/2$ decreases slowly. For the period-2 problem it is $0.0161$, $0.0146$,

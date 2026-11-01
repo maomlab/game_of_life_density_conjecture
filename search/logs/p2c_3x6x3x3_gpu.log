@@ -1,0 +1,8 @@
+shape (3, 6, 3, 3): |W|=27 cons=14 patterns=5477408 vars=2359296 (1s)
+  beta 30: F=1.451562 upper=0.596087 E_pi f=0.458658 (23s)
+  beta 100: F=0.632460 upper=0.527408 E_pi f=0.488924 (44s)
+  beta 300: F=0.540723 upper=0.514309 E_pi f=0.504724 (63s)
+  beta 1000: F=0.518009 upper=0.509687 E_pi f=0.507927 (91s)
+  beta 3000: F=0.511104 upper=0.508777 E_pi f=0.508873 (105s)
+  beta 10000: F=0.509122 upper=0.508399 E_pi f=0.509354 (118s)
+RESULT p2c (3, 6, 3, 3): upper bound 0.508399
