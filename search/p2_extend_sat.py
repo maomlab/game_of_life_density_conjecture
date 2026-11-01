@@ -3,7 +3,7 @@ pair-window pattern that occurs in no known density-1/2 orbit), ask a SAT solver
 of time period dividing 2 on a twisted torus Z^2/<(a,0),(s,b)> with at most NMAX cells has average
 density exactly 1/2 and contains the pattern.  A hit means the pattern is a genuine extremal piece
 that the enumeration (tori with at most 32 cells, cylinders of vertical period <= 6) missed.
-usage: [NMAX=48] [TL=20] [TOPN=60] python3 p2_extend_sat.py COLS ROWS      (run from search/)"""
+usage: [NMIN=1] [NMAX=48] [TL=20] [TOPN=60] python3 p2_extend_sat.py COLS ROWS      (run from search/)"""
 import itertools
 import os
 import sys
@@ -17,6 +17,7 @@ from pysat.formula import IDPool
 
 k, l = int(sys.argv[1]), int(sys.argv[2])
 NMAX = int(os.environ.get('NMAX', '48'))
+NMIN = int(os.environ.get('NMIN', '1'))
 TL = float(os.environ.get('TL', '20'))
 TOPN = int(os.environ.get('TOPN', '60'))
 
@@ -25,7 +26,7 @@ def lattices():
     out = []
     for a in range(1, NMAX + 1):
         for b in range(1, NMAX // a + 1):
-            if a * b >= 2 * k * l // 3:          # small tori cannot hold most patterns
+            if a * b >= max(2 * k * l // 3, NMIN):   # small tori cannot hold most patterns
                 for s in range(a):
                     out.append((a, b, s))
     out.sort(key=lambda t: (t[0] * t[1], t))
@@ -102,5 +103,5 @@ if __name__ == '__main__':
         if msg.startswith('SAT'):
             hit += m
         print(f"pattern {n}: mass {m:.5f}, density {top[n, 2] / 2:.2f}: {msg} ({dt:.0f}s)", flush=True)
-    print(f"RESULT {k}x{l}: {sum(m.startswith('SAT') for _, m, _ in res)} of {len(res)} glue patterns "
+    print(f"RESULT {k}x{l} (N in [{NMIN}, {NMAX}]): {sum(m.startswith('SAT') for _, m, _ in res)} of {len(res)} glue patterns "
           f"extend to density-1/2 orbits (mass {hit:.4f} of {tot:.4f})", flush=True)
