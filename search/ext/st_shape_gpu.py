@@ -1,7 +1,8 @@
 """All-periods LP (no wrap-around) on two-generation windows with thin shapes: lower generation on
 a 3 x h0 block, upper generation on a 3 x h1 block (st_shapes.window), GPU smoothed dual.
 Objective: the upper origin (as st_round.py); transfers e1, e2, e3.
-usage: python3 st_shape_gpu.py h0 h1        (run from search/ext)"""
+usage: [DEVICE=cpu] python3 st_shape_gpu.py h0 h1        (run from search/ext)"""
+import os
 import sys
 import time
 sys.path.insert(0, '..')
@@ -27,5 +28,6 @@ if __name__ == '__main__':
     print(f"all periods, lower 3x{h0} / upper 3x{h1}: |W|={len(W)} {len(pats)} patterns, "
           f"vars {sum(t[2] for t in T)} ({time.time() - t0:.0f}s)", flush=True)
     del pats
-    ub, x = SmoothGPU(val, T).solve()
+    ub, x = SmoothGPU(val, T, device=os.environ.get('DEVICE', 'mps')).solve()
+    np.save(f"../logs/st_shape_{h0}{h1}_gpu.npy", x)
     print(f"RESULT st_shape lower 3x{h0}/upper 3x{h1}: upper bound {ub:.6f}", flush=True)
