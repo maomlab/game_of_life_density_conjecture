@@ -101,7 +101,8 @@ print(f"exact check with the extra factor: max {max(tot2)} <= {C}", flush=True)
 # Lean data: the GCert and the forbidden list
 src = emit_dcert(NAME, W, cons, terms, trees, C, D,
                  f"Period-2 certificate on the {k}×{l} pair window with the forbidden mixed windows of "
-                 f"{len(IDS)} oscillators penalised by an extra factor; c / den = {C}/{D} = 1/2.")
+                 f"{ {2: 'two', 3: 'three', 4: 'four', 5: 'five'}.get(len(IDS), len(IDS)) } oscillators "
+                 f"penalised by an extra factor; c / den = {C}/{D} = 1/2.")
 i = src.index(f"def {NAME} : DCert where")
 j = src.index("  pen := [", i)
 src = (src[:i] + f"def {NAME} : GCert where\n  base := {NAME}Base\n  s := (0, 0)\n"
