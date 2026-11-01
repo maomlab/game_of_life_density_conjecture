@@ -80,29 +80,26 @@ Elkies proved that a set of cells in which every cell has at most three neighbou
 has density at most $1/2$. Every live cell of a still life ($p=1$) has at most three live
 neighbours, so this settles the case $p=1$. For general $p$ the best bound we found in the
 literature is $1176/2087\approx0.5635$ (Amling, 2024). Elkies also asked two questions about
-single phases: how dense a single phase of an oscillator can be (his example reaches $3/4$), and
-whether every phase of a period-2 oscillator has density at most $1/2$.
+single phases: is the density $3/4$ of a phase of his period-6 oscillator the largest possible,
+and does every phase of a period-2 oscillator have density at most $1/2$?
 
 We prove the following in the Lean~4 proof assistant with Mathlib, using only Lean's standard
 axioms.
-(i) Every oscillator has density at most $5089/10000=0.5089$
+(i) Every oscillator has density at most $5089/10000=0.5089$.
 (ii) Every period-2 oscillator has density at most $0.50825$, and every period-2 oscillator where
 none of its $3\times3$ windows with a changing cell occurs in two particular period-2 oscillators
-has density at most $1/2$
-(ii) Every period-3 oscillator has density at most $1/2$.
-(iii) The conjecture holds, for every period, for oscillators that are invariant under a nonzero
-translation of length at most $4$, and for oscillators that reappear translated by a nonzero
-vector after one or two generations, at most at the speed of light. The bound $1/2$ is attained
-in these families, except under the diagonal translation $(1,1)$, where the maximal density is
-exactly $3/8$.
-(iv) Excess density costs activity: every oscillator satisfies
-$\text{density}\le\frac12+\frac1{20}\,\text{activity}$, where the activity is the fraction of
-cell-steps at which a cell changes state. For period $3$, density plus $\frac1{400}$ of the
-activity is at most $1/2$; for period $2$ no bound of this form holds, because some period-2
-oscillators of density exactly $1/2$ change every cell at every step.
-(v) Both questions of Elkies have negative answers: the densest phase of a period-2 oscillator has
-density exactly $8/15$, and an oscillator of period $72$ has a phase of density $22/29>3/4$.
-We also verify Elkies' theorem.
+has density at most $1/2$.
+(iii) Every period-3 oscillator has density at most $1/2$.
+(iv) Every oscillator that is invariant under a nonzero translation of length at most $4$, or that
+reappears translated by a nonzero vector after one or two generations without moving faster than
+light, has density at most $1/2$. This is best possible except for the diagonal translations
+$(\pm1,\pm1)$; for instance, an oscillator invariant under $(1,1)$ has density at most $3/8$, and
+$3/8$ is attained.
+(v) Every oscillator satisfies $\text{density}\le\frac12+\frac1{20}\,\text{activity}$, where the
+activity is the fraction of cell-steps at which a cell changes state.
+(vi) The answer to both questions of Elkies is no: an oscillator of period $72$ has a phase of
+density $22/29>3/4$, and the densest phase of a period-2 oscillator has density exactly $8/15$.
+(vii) Elkies' theorem.
 Numerically, linear programs with up to $3.5\times10^8$ constraints give $0.5080$ for all periods
 and $0.5059$ for period $2$, and the excess over $1/2$ shrinks by about $7\%$ per window cell.
 For period 2, windows only three cells wide suffice: we prove in Lean that their values converge
@@ -126,7 +123,7 @@ certificate inside Lean's trusted kernel, with checkers proved correct in Lean (
 branch-and-bound search) and without \texttt{native\_decide}. Optimal certificates are solutions
 of linear programs, which we solve exactly in rational arithmetic, or approximately with an
 entropy-smoothed dual on a GPU. Wrap-around windows, space-time period vectors and extra
-objective terms extend the method to the results (ii)--(iv).
+objective terms extend the method to the results (ii)--(v).
 \end{abstract}
 
 
