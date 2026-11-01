@@ -350,11 +350,13 @@ theorem integral_obs (μ : Measure Ω2) [IsFiniteMeasure μ] (φ : Ω2 → β)
     simp [Measure.real, mul_comm]
   · intro y _; exact (integrable_const _).indicator (hφ y)
 
+omit [DecidableEq β] in
 theorem sum_law (μ : Measure Ω2) [IsProbabilityMeasure μ] (φ : Ω2 → β)
     (hφ : ∀ y, MeasurableSet (φ ⁻¹' {y})) : ∑ y, (μ (φ ⁻¹' {y})).toReal = 1 := by
   have := integral_obs μ φ hφ (fun _ => 1)
   simpa using this.symm
 
+omit [DecidableEq β] in
 theorem law_comp {γ : Type*} [Fintype γ] [DecidableEq γ] (μ : Measure Ω2) [IsFiniteMeasure μ]
     (φ : Ω2 → β) (hφ : ∀ y, MeasurableSet (φ ⁻¹' {y})) (g : β → γ) (z : γ) :
     (μ ((g ∘ φ) ⁻¹' {z})).toReal = ∑ y, if g y = z then (μ (φ ⁻¹' {y})).toReal else 0 := by
@@ -502,6 +504,206 @@ theorem cstar2_le_c2thin (n : ℕ) : cstar2 ≤ c2thin n := by
   rintro _ ⟨μ, hμ, hinv, hX, rfl⟩
   rw [← obj_of_invariant n μ]
   exact obj_le_c2thin (feasible_of_invariant n μ hinv hX)
+
+/-! ## Gluing three-column laws side by side: the column chain -/
+
+section chain
+variable {C : Type*} [Fintype C] (p : C × C × C → ℝ)
+
+/-- The law of the left two columns. -/
+def q2 (a b : C) : ℝ := ∑ c, p (a, b, c)
+
+/-- The law of one column. -/
+def rho (x : C) : ℝ := ∑ b, q2 p x b
+
+/-- Transition probabilities of the column chain (`0` where `q2 = 0`). -/
+def kern (a b c : C) : ℝ := p (a, b, c) / q2 p a b
+
+/-- The weight of a sequence of `m + 2` columns under the column chain: start with the law of two
+columns and add each further column with the conditional law of the third column of `p` given
+the first two. -/
+def chain : (m : ℕ) → (Fin (m + 2) → C) → ℝ
+  | 0, c => q2 p (c ⟨0, by omega⟩) (c ⟨1, by omega⟩)
+  | m + 1, c => chain m (Fin.init c) *
+      kern p (c ⟨m, by omega⟩) (c ⟨m + 1, by omega⟩) (c ⟨m + 2, by omega⟩)
+
+variable {p}
+
+theorem sum_snoc {m : ℕ} (F : (Fin (m + 3) → C) → ℝ) :
+    ∑ c, F c = ∑ c' : Fin (m + 2) → C, ∑ x, F (Fin.snoc c' x) := by
+  rw [← (Fin.snocEquiv (fun _ => C)).sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
+  rfl
+
+omit [Fintype C] in
+theorem snoc_eval_lo {m : ℕ} (c' : Fin (m + 2) → C) (x : C) (i : ℕ) (hi : i < m + 2) :
+    (Fin.snoc c' x : Fin (m + 3) → C) ⟨i, by omega⟩ = c' ⟨i, hi⟩ := by
+  have : (⟨i, by omega⟩ : Fin (m + 3)) = Fin.castSucc ⟨i, hi⟩ := rfl
+  rw [this, Fin.snoc_castSucc]
+
+omit [Fintype C] in
+theorem snoc_eval_last {m : ℕ} (c' : Fin (m + 2) → C) (x : C) :
+    (Fin.snoc c' x : Fin (m + 3) → C) ⟨m + 2, by omega⟩ = x := by
+  have : (⟨m + 2, by omega⟩ : Fin (m + 3)) = Fin.last (m + 2) := rfl
+  rw [this, Fin.snoc_last]
+
+theorem chain_snoc {m : ℕ} (c' : Fin (m + 2) → C) (x : C) :
+    chain p (m + 1) (Fin.snoc c' x) =
+      chain p m c' * kern p (c' ⟨m, by omega⟩) (c' ⟨m + 1, by omega⟩) x := by
+  simp only [chain, Fin.init_snoc]
+  rw [snoc_eval_lo c' x m (by omega), snoc_eval_lo c' x (m + 1) (by omega), snoc_eval_last]
+
+theorem q2_nonneg (hnn : ∀ x, 0 ≤ p x) (a b : C) : 0 ≤ q2 p a b :=
+  Finset.sum_nonneg fun _ _ => hnn _
+
+theorem p_le_q2 (hnn : ∀ x, 0 ≤ p x) (a b c : C) : p (a, b, c) ≤ q2 p a b :=
+  Finset.single_le_sum (f := fun c => p (a, b, c)) (fun _ _ => hnn _) (Finset.mem_univ c)
+
+theorem p_le_q2' (hnn : ∀ x, 0 ≤ p x) (hc : ∀ a b, ∑ c, p (a, b, c) = ∑ c, p (c, a, b))
+    (a b c : C) : p (a, b, c) ≤ q2 p b c := by
+  rw [q2, hc]
+  exact Finset.single_le_sum (f := fun x => p (x, b, c)) (fun _ _ => hnn _) (Finset.mem_univ a)
+
+theorem kern_nonneg (hnn : ∀ x, 0 ≤ p x) (a b c : C) : 0 ≤ kern p a b c :=
+  div_nonneg (hnn _) (q2_nonneg hnn a b)
+
+theorem chain_nonneg (hnn : ∀ x, 0 ≤ p x) : ∀ m (c : Fin (m + 2) → C), 0 ≤ chain p m c
+  | 0, _ => q2_nonneg hnn _ _
+  | m + 1, _ => mul_nonneg (chain_nonneg hnn m _) (kern_nonneg hnn _ _ _)
+
+theorem sum_kern (a b : C) : ∑ c, kern p a b c = if q2 p a b = 0 then 0 else 1 := by
+  unfold kern
+  rw [← Finset.sum_div]
+  split_ifs with h
+  · simp [h]
+  · exact div_self h
+
+theorem q2_mul_kern (hnn : ∀ x, 0 ≤ p x) (a b c : C) : q2 p a b * kern p a b c = p (a, b, c) := by
+  unfold kern
+  by_cases h : q2 p a b = 0
+  · have : p (a, b, c) = 0 := le_antisymm (h ▸ p_le_q2 hnn a b c) (hnn _)
+    simp [h, this]
+  · field_simp
+
+theorem chain_q2_ne_zero (hnn : ∀ x, 0 ≤ p x) (hc : ∀ a b, ∑ c, p (a, b, c) = ∑ c, p (c, a, b)) :
+    ∀ m (c : Fin (m + 2) → C), chain p m c ≠ 0 → q2 p (c ⟨m, by omega⟩) (c ⟨m + 1, by omega⟩) ≠ 0
+  | 0, _, h => h
+  | m + 1, c, h => by
+    have hk : kern p (c ⟨m, by omega⟩) (c ⟨m + 1, by omega⟩) (c ⟨m + 2, by omega⟩) ≠ 0 :=
+      right_ne_zero_of_mul h
+    have hp : p (c ⟨m, by omega⟩, c ⟨m + 1, by omega⟩, c ⟨m + 2, by omega⟩) ≠ 0 := by
+      intro h0; apply hk; simp [kern, h0]
+    exact (lt_of_lt_of_le ((hnn _).lt_of_ne (Ne.symm hp)) (p_le_q2' hnn hc _ _ _)).ne'
+
+theorem sum_chain_snoc (hnn : ∀ x, 0 ≤ p x) (hc : ∀ a b, ∑ c, p (a, b, c) = ∑ c, p (c, a, b))
+    {m : ℕ} (c' : Fin (m + 2) → C) : ∑ x, chain p (m + 1) (Fin.snoc c' x) = chain p m c' := by
+  simp_rw [chain_snoc]
+  rw [← Finset.mul_sum, sum_kern]
+  split_ifs with h
+  · rw [mul_zero]
+    by_contra hne
+    exact chain_q2_ne_zero hnn hc m c' (Ne.symm hne) h
+  · rw [mul_one]
+
+/-- The law of the last two columns is `q2`. -/
+theorem chain_pair (hnn : ∀ x, 0 ≤ p x) (hc : ∀ a b, ∑ c, p (a, b, c) = ∑ c, p (c, a, b)) :
+    ∀ m (g : C → C → ℝ),
+      ∑ c : Fin (m + 2) → C, chain p m c * g (c ⟨m, by omega⟩) (c ⟨m + 1, by omega⟩) =
+        ∑ a, ∑ b, q2 p a b * g a b
+  | 0, g => by
+    rw [← (piFinTwoEquiv fun _ => C).symm.sum_comp, Fintype.sum_prod_type]
+    rfl
+  | m + 1, g => by
+    rw [sum_snoc]
+    simp_rw [chain_snoc, snoc_eval_lo _ _ (m + 1) (by omega : m + 1 < m + 2), snoc_eval_last,
+      mul_assoc, ← Finset.mul_sum]
+    rw [chain_pair hnn hc m (fun a b => ∑ x, kern p a b x * g b x)]
+    simp_rw [Finset.mul_sum, ← mul_assoc, q2_mul_kern hnn]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [← Finset.sum_mul, ← hc b x]
+    rfl
+
+/-- The law of the last three columns is `p`. -/
+theorem chain_triple (hnn : ∀ x, 0 ≤ p x) (hc : ∀ a b, ∑ c, p (a, b, c) = ∑ c, p (c, a, b))
+    (m : ℕ) (g : C → C → C → ℝ) :
+    ∑ c : Fin (m + 3) → C, chain p (m + 1) c *
+        g (c ⟨m, by omega⟩) (c ⟨m + 1, by omega⟩) (c ⟨m + 2, by omega⟩) =
+      ∑ a, ∑ b, ∑ x, p (a, b, x) * g a b x := by
+  rw [sum_snoc]
+  simp_rw [chain_snoc, snoc_eval_lo _ _ m (by omega : m < m + 2),
+    snoc_eval_lo _ _ (m + 1) (by omega : m + 1 < m + 2), snoc_eval_last, mul_assoc,
+    ← Finset.mul_sum]
+  rw [chain_pair hnn hc m (fun a b => ∑ x, kern p a b x * g a b x)]
+  simp_rw [Finset.mul_sum, ← mul_assoc, q2_mul_kern hnn]
+
+theorem chain_total (hnn : ∀ x, 0 ≤ p x) (hc : ∀ a b, ∑ c, p (a, b, c) = ∑ c, p (c, a, b))
+    (hsum : ∑ x, p x = 1) (m : ℕ) : ∑ c : Fin (m + 2) → C, chain p m c = 1 := by
+  have := chain_pair hnn hc m (fun _ _ => 1)
+  simp only [mul_one] at this
+  rw [this, ← hsum]
+  simp only [q2, Fintype.sum_prod_type]
+
+theorem chain_trunc (hnn : ∀ x, 0 ≤ p x) (hc : ∀ a b, ∑ c, p (a, b, c) = ∑ c, p (c, a, b))
+    (j m : ℕ) (hjm : j ≤ m) (G : (Fin (j + 2) → C) → ℝ) :
+    ∑ c : Fin (m + 2) → C, chain p m c * G (fun i => c (Fin.castLE (by omega) i)) =
+      ∑ c : Fin (j + 2) → C, chain p j c * G c := by
+  induction m, hjm using Nat.le_induction with
+  | base => simp
+  | succ m hjm ih =>
+    rw [sum_snoc]
+    have hev : ∀ (c' : Fin (m + 2) → C) (x : C) (i : Fin (j + 2)),
+        (Fin.snoc c' x : Fin (m + 3) → C) (Fin.castLE (by omega) i) =
+          c' (Fin.castLE (by omega) i) := by
+      intro c' x i
+      have : (Fin.castLE (by omega) i : Fin (m + 3)) = Fin.castSucc (Fin.castLE (by omega) i) :=
+        Fin.ext rfl
+      rw [this, Fin.snoc_castSucc]
+    simp_rw [hev, ← Finset.sum_mul, sum_chain_snoc hnn hc]
+    exact ih
+
+theorem sum_q2_left (hc : ∀ a b, ∑ c, p (a, b, c) = ∑ c, p (c, a, b)) (b : C) :
+    ∑ a, q2 p a b = rho p b := by
+  unfold q2 rho
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  rw [← hc b c]
+  rfl
+
+/-- Every column of the chain has the law `rho`. -/
+theorem chain_col (hnn : ∀ x, 0 ≤ p x) (hc : ∀ a b, ∑ c, p (a, b, c) = ∑ c, p (c, a, b))
+    (m : ℕ) (i : Fin (m + 2)) (f : C → ℝ) :
+    ∑ c : Fin (m + 2) → C, chain p m c * f (c i) = ∑ x, rho p x * f x := by
+  rcases Nat.lt_or_ge i.val (m + 1) with hi | hi
+  · have h := chain_trunc hnn hc i.val m (by omega) (fun c'' => f (c'' ⟨i.val, by omega⟩))
+    simp only [Fin.castLE_mk] at h
+    rw [show (fun c : Fin (m + 2) → C => chain p m c * f (c i)) =
+        fun c => chain p m c * f (c ⟨i.val, by omega⟩) from rfl, h]
+    have h2 := chain_pair hnn hc i.val (fun a _ => f a)
+    rw [h2]
+    simp_rw [← Finset.sum_mul]
+    rfl
+  · have hi' : i = (⟨m + 1, Nat.lt_succ_self _⟩ : Fin (m + 2)) :=
+      Fin.ext (by simp only; have := i.isLt; omega)
+    rw [hi']
+    have h2 := chain_pair hnn hc m (fun _ b => f b)
+    rw [h2, Finset.sum_comm]
+    simp_rw [← Finset.sum_mul, sum_q2_left hc]
+
+/-- Sequences of positive weight consist of triples in the support of `p`. -/
+theorem chain_supp : ∀ m (c : Fin (m + 2) → C), chain p m c ≠ 0 →
+    ∀ j (h : j + 2 ≤ m + 1), p (c ⟨j, by omega⟩, c ⟨j + 1, by omega⟩, c ⟨j + 2, by omega⟩) ≠ 0
+  | 0, _, _, _, h => absurd h (by omega)
+  | m + 1, c, h0, j, h => by
+    have h1 : chain p m (Fin.init c) ≠ 0 := left_ne_zero_of_mul h0
+    have h2 := right_ne_zero_of_mul h0
+    rcases Nat.lt_or_ge j m with hj | hj
+    · exact chain_supp m (Fin.init c) h1 j (by omega)
+    · obtain rfl : j = m := by omega
+      intro hp0; apply h2; simp [kern, hp0]
+
+end chain
 
 end Thin
 
