@@ -900,3 +900,23 @@ small), then E3 (a structural reduction), then E4.
   300, 43% of the glue) 29% / 21% / 21% / 29% at depths 1–4. Seams between two genuine slabs
   (depth l−1) carry only a quarter of the glue; the rest is non-genuine already on thinner slices,
   at every height and evenly spread over the vertical positions.
+* **G3 cost: glue is a localized defect of small, bounded cost.**
+  - Boxes (`search/p2_glue_cost.py 3 3 4`, stopped at r = 3): with a free boundary the box optimum
+    has density 0.64–0.67, so every fixed centre pattern costs cells. The mean cost (cells, both
+    phases) of genuine vs glue patterns was 2.68 / 2.82 (r = 1), 4.26 / 4.94 (r = 2) and
+    3.26 / 5.53 (r = 3); glue never below 4 cells at r ≥ 2, some genuine patterns at 0. The
+    boundary confounds this measure.
+  - Tori, the clean measure (`search/p2_glue_torus.py 3 3 36`): deficit = N − (largest number of
+    live cells, both phases, of a period-2 orbit on a torus with N cells containing the pattern).
+    Genuine patterns reach 0. Of the 68 glue patterns of the 3×3 optimum, 32 reach deficit 1
+    (N = 25, 33, 35: density 0.48–0.49) and 20 reach 2; 16 have no orbit within deficit 6 on tori
+    up to 36 cells. The deficit does not grow with N. So a single glue window costs about one live
+    cell: glue is a localized defect, not a propagating one, and the dangerous-configurations
+    problem is how glue windows cluster (the fake solutions use them at 18% of all windows).
+  - Next (G4): is glue *locally improvable*? If, for every boundary, the best filling of a ball
+    around a glue window is strictly denser without it, then a density-maximizing invariant
+    measure (one exists by compactness) gives glue frequency 0, and the glue-free certificate
+    (value exactly 1/2) bounds it: a non-LP route to the period-2 conjecture, because
+    "every boundary has a better filling" is a ∀∃ statement that window LPs cannot express.
+    First test: in the densest torus orbits containing each glue pattern, unfolded to the plane,
+    can one occurrence's ball be refilled with more live cells, everything else fixed?

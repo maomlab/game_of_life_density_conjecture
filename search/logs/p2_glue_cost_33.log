@@ -1,0 +1,6 @@
+|W|=18 patterns=44919 vars=8193 LP c=0.516129032 (4.0s)
+3x3: support 185 patterns (117 genuine, mass 0.818) (41s)
+  r=1 (core 18 cells, free optimum 12 = 0.6667): genuine: mean 2.68, min 0, max 4, histogram {0: 6, 1: 15, 2: 48, 3: 8, 4: 40}; glue: mean 2.82, min 2, max 4, histogram {2: 40, 4: 28} (43s)
+  r=2 (core 50 cells, free optimum 32 = 0.6400): genuine: mean 4.26, min 2, max 6, histogram {2: 16, 3: 16, 4: 30, 5: 15, 6: 40}; glue: mean 4.94, min 4, max 6, histogram {4: 28, 5: 16, 6: 24} (45s)
+
+[killed]
