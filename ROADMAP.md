@@ -811,3 +811,8 @@ small), then E3 (a structural reduction), then E4.
     and nonnegative extra terms bounds period-2 densities.
   - `VTree.mem_nzPaths`: a nonzero tree value means the window is a listed path.
   - Kernel cost: 2 prefix modules, about 5 CPU-min.
+* **4×3 obstruction: five oscillators** (`p2_forbid.py 4 3`). Forbidding the mixed 4×3 windows of
+  orbits 212 + 92 (450 patterns) gives 0.500832 (from 88/171). Adding 164, 384 and 436 (634 of
+  679 842 patterns) gives 0.500000 (IPM). So at each window size a short list of small oscillators
+  carries the whole excess, and the list grows with the window. 3×5 is being tested with the
+  smoothed solver (`p2_forbid_gpu.py`).

@@ -2033,8 +2033,11 @@ $\langle(14,0),(4,2)\rangle$ (the one whose rotor cannot be split) and $\langle(
 On $3\times3$ these two oscillators account for the whole excess. If their $328$ mixed $3\times3$ pair
 windows are forbidden, the LP value drops from $16/31$ to exactly $1/2$, with an exact rational
 certificate; forbidding either set alone gives $0.5025$ or $0.5017$ (\lean{search/p2\_forbid.py}).
-Forbidding windows of genuine orbits is not a relaxation of the problem, but it yields a theorem of
-a new kind.
+The same holds one size larger. On $4\times3$ (value $88/171$), forbidding the windows of the same two
+oscillators leaves $0.500832$, and forbidding also those of the oscillators on
+$\langle(12,0),(5,2)\rangle$, $\langle(14,0),(4,2)\rangle$ and $\langle(16,0),(7,2)\rangle$, $634$ of the
+$679\,842$ admissible patterns, gives $1/2$ to six decimals. Forbidding windows of genuine orbits is
+not a relaxation of the problem, but it yields a theorem of a new kind.
 
 \begin{theorem}[\lean{period2\_density\_le\_half\_of\_avoid}]\label{thm:p2forbid}
 Let $x$ be an oscillator whose period divides $2$, and suppose that no $3\times3$ window of the pair
