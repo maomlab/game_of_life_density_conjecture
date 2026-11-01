@@ -45,6 +45,10 @@ is **not** proved here (the oscillator density conjecture is open).  What is pro
   its `3 × 3` pair windows that are among the `328` mixed windows of the oscillators on the tori
   `⟨(5,0),(2,5)⟩` and `⟨(5,0),(2,4)⟩`; `period2_density_le_half_of_avoid` is the case of an
   oscillator that avoids them (`GolDensity/Period2Forbid.lean`);
+* `period2_density_le_half_add_forbidden43` — the same on the `4 × 3` window with five
+  oscillators: density at most `1/2` plus `19` times the fraction of `4 × 3` pair windows among the
+  `634` mixed windows of the oscillators on `⟨(5,0),(2,5)⟩`, `⟨(5,0),(2,4)⟩`, `⟨(12,0),(5,2)⟩`,
+  `⟨(14,0),(4,2)⟩` and `⟨(16,0),(7,2)⟩` (`GolDensity/Period2Forbid43.lean`, 16 prefix modules);
 * `Thin.tendsto_c2thin` — thin windows are exact for period 2: the LP values on pair windows
   `3` columns wide converge to `c*₂`, the largest density of a shift-invariant probability measure
   on period-2 orbits (`GolDensity/ThinWindow.lean`, measure theory via Mathlib's compactness of

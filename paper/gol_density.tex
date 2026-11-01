@@ -1037,13 +1037,14 @@ and are checked by the verified checkers.
 \lean{\#print axioms} reports \lean{[propext, Classical.choice, Quot.sound]} for every theorem in
 \cref{tab:lean}. Without the branch-and-bound certificates, a clean build takes about $7$ minutes
 wall time (about $32$ CPU-minutes) on a 12-core Apple M2 Max. Those certificates add about
-$76$ CPU-hours of kernel checking: about $21$ CPU-hours for period~$3$, $25$ for its activity
-version, $17$ for $0.5089$, $4$ for the period-2 bound $0.50825$, $2.8$ for $0.51123$, $2.5$ for the space-time
+$80$ CPU-hours of kernel checking: about $21$ CPU-hours for period~$3$, $25$ for its activity
+version, $17$ for $0.5089$, $4$ for the period-2 bound $0.50825$, $3.6$ for the $4\times3$
+forbidden-window theorem, $2.8$ for $0.51123$, $2.5$ for the space-time
 certificates, $1.5$ for the
 $(4,0)$ and $(0,4)$ cylinders, and less than an hour for all the others. A Lean process needs
-$7$--$13$\,GB of memory, so the wall time depends on how many fit in memory. With
+$7$--$16$\,GB of memory, so the wall time depends on how many fit in memory. With
 \lean{LEAN\_NUM\_THREADS=3}, lake runs at most three Lean processes at a time, and a clean build
-takes about $26$ hours.
+takes about $27$ hours.
 
 %======================================================================
 \section{Verified results}\label{sec:results}
@@ -1078,6 +1079,7 @@ Lean name & statement & file \\
 \lean{oscillator\_density\_period2\_le} & $p=2$: density $\le 2033/4000=0.50825$ & \lean{Period2Thin} \\
 \lean{Thin.tendsto\_c2thin} & $p=2$: the LP values of $3\times k$ pair windows converge to $c^\ast_2$ (\cref{prop:thin}) & \lean{ThinWindow} \\
 \lean{period2\_density\_le\_half\_add\_forbidden} & $p=2$: density $\le\frac12+10\,\phi$, $\phi$ the fraction of $3\times3$ windows among $328$ windows of two oscillators & \lean{Period2Forbid} \\
+\lean{period2\_density\_le\_half\_add\_forbidden43} & $p=2$: density $\le\frac12+19\,\phi$, $\phi$ the fraction of $4\times3$ windows among $634$ windows of five oscillators & \lean{Period2Forbid43} \\
 \lean{oscillator\_density\_le\_8\_13} & every period: phase-averaged density $\le 8/13$ & \lean{Bound813} \\
 \lean{oscillator\_density\_le\_16\_31} & every period: phase-averaged density $\le 16/31$ & \lean{Bound332} \\
 \lean{oscillator\_density\_le\_88\_171} & every period: phase-averaged density $\le 88/171$ & \lean{BoundG} \\
@@ -2042,8 +2044,8 @@ certificate; forbidding either set alone gives $0.5025$ or $0.5017$ (\lean{searc
 On $4\times3$ (value $88/171$), forbidding the windows of the same two oscillators leaves
 $0.500832$, and forbidding also those of the oscillators on $\langle(12,0),(5,2)\rangle$,
 $\langle(14,0),(4,2)\rangle$ and $\langle(16,0),(7,2)\rangle$, $634$ of the $679\,842$ admissible
-patterns, gives $1/2$ to six decimals. Forbidding windows of genuine orbits is not a relaxation of
-the problem, but on $3\times3$ it yields a theorem of a new kind.
+patterns, gives exactly $1/2$. Forbidding windows of genuine orbits is not a relaxation of the
+problem, but on $3\times3$ and $4\times3$ it yields theorems of a new kind.
 
 \begin{theorem}[\lean{period2\_density\_le\_half\_add\_forbidden},
 \lean{period2\_density\_le\_half\_of\_avoid}]\label{thm:p2forbid}
@@ -2055,7 +2057,9 @@ satisfies
   \dens_2(x;v,n)\le\tfrac12+10\,\phi(x;v,n)+\varepsilon\qquad\text{for all large }n\text{ and all }v,
 \]
 where $\phi(x;v,n)$ is the fraction of forbidden windows among the $2n^2$ windows of the box. In
-particular an oscillator without forbidden windows has density at most $1/2$.
+particular an oscillator without forbidden windows has density at most $1/2$. The same holds with
+$4\times3$ windows, the mixed windows of the five oscillators above, and $19$ in place of $10$
+(\lean{period2\_density\_le\_half\_add\_forbidden43}).
 \end{theorem}
 
 The proof in Lean (\lean{GolDensity/Period2Forbid.lean}) uses the exact certificate of the

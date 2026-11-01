@@ -99,6 +99,30 @@ assert max(tot2) <= C
 print(f"exact check with the extra factor: max {max(tot2)} <= {C}", flush=True)
 
 # Lean data: the GCert and the forbidden list
+# Large trees exceed Lean's elaboration limits as single literals: for windows beyond 3x3, subtrees
+# with more than SPLIT leaves become separate definitions (as in stthin_cert.py).
+SPLIT = 256
+tree_defs = []
+
+
+def leaves(t):
+    return 1 if t[0] == 'leaf' else leaves(t[1]) + leaves(t[2])
+
+
+def tree_lean_split(t):
+    if t[0] == 'leaf':
+        v = t[1]
+        return f".leaf {v}" if v >= 0 else f".leaf ({v})"
+    body = f".node ({tree_lean_split(t[1])}) ({tree_lean_split(t[2])})"
+    if leaves(t) > SPLIT:
+        nm = f"{NAME}_t{len(tree_defs)}"
+        tree_defs.append(f"def {nm} : VTree := {body}")
+        return nm
+    return body
+
+
+if tag:
+    certlib.tree_lean = tree_lean_split
 src = emit_dcert(NAME, W, cons, terms, trees, C, D,
                  f"Period-2 certificate on the {k}×{l} pair window with the forbidden mixed windows of "
                  f"{ {2: 'two', 3: 'three', 4: 'four', 5: 'five'}.get(len(IDS), len(IDS)) } oscillators "
@@ -108,6 +132,8 @@ j = src.index("  pen := [", i)
 src = (src[:i] + f"def {NAME} : GCert where\n  base := {NAME}Base\n  s := (0, 0)\n"
        f"  extra := [⟨[{', '.join(map(str, range(n)))}], {NAME}_xtree⟩]\n" + src[j:])
 xt = f"def {NAME}_xtree : VTree := {certlib.tree_lean(xtree)}\n"
+if tag:
+    xt = "\n".join(tree_defs) + "\n\n" + xt
 
 
 def blist(code):
