@@ -881,3 +881,16 @@ small), then E3 (a structural reduction), then E4.
   with all 575 orbits' mixed windows removed). A Lean version would be a stability theorem
   "density ≤ 1/2 + K·(fraction of windows outside an explicit list)", with the allowed list
   (951 patterns on 3×3) in the extra tree instead of the forbidden one.
+* **G2 extendability: no effect on 3×3** (`search/p2_extend_prune.py 3 3 5`). Of the 44 919 admissible
+  3×3 pair patterns, 39 457 extend to radius 1 (5×5 box), 37 473 to radius 2, and 37 393 to radius
+  4 and 5 (13×13 box). The LP value stays exactly 16/31 at every radius: every pattern the fake
+  solutions use, glue included, occurs in real period-2 histories on 13×13 boxes. So the glue is
+  not "impossible"; it is real local structure that occurs in no density-1/2 orbit.
+* **Glue seeds do not carry the excess** (`search/p2_seed_lp.py 3 3 3x1,2x2,3x2`). The known
+  density-1/2 orbits use only 52 of the 64 admissible 3×1 pair patterns, 146 of 256 2×2 ones and
+  474 of 2 993 3×2 ones. Removing every 3×3 pattern that contains a non-genuine 3×1 or 2×2
+  sub-pattern leaves the LP at exactly 16/31; removing those with a non-genuine 3×2 (or 2×3) one
+  leaves 0.512821. So fake solutions can look genuine on every smaller sub-rectangle and fail only
+  at the full window: the optimal face is large (the maximal-support optimum has 82% of its glue
+  mass on depth-1 patterns, but other optima avoid them), and the dangerous configurations are not
+  tiny seeds.

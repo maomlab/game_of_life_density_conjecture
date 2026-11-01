@@ -1,0 +1,6 @@
+3x3: 44919 admissible patterns, LP 0.516129 (4s)
+  radius 1 (box 5x5): 39457 patterns extend, LP 0.516129 (8s)
+  radius 2 (box 7x7): 37473 patterns extend, LP 0.516129 (10s)
+  radius 3 (box 9x9): 37425 patterns extend, LP 0.516129 (16s)
+  radius 4 (box 11x11): 37393 patterns extend, LP 0.516129 (33s)
+  radius 5 (box 13x13): 37393 patterns extend, LP 0.516129 (81s)

@@ -1,0 +1,7 @@
+3x3: 44919 admissible, LP 0.516129
+  3x1 all seeds  : 22916 patterns removed, LP 0.516129
+  3x1 mixed seeds: 21010 patterns removed, LP 0.516129
+  2x2 all seeds  : 31218 patterns removed, LP 0.516129
+  2x2 mixed seeds: 30730 patterns removed, LP 0.516129
+  3x2 all seeds  : 43794 patterns removed, LP 0.512821
+  3x2 mixed seeds: 43692 patterns removed, LP 0.512821
