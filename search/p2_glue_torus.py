@@ -29,8 +29,10 @@ RULE = [[int(c == 3 or (a and c == 2)) for c in range(9)] for a in (0, 1)]
 DMAX = 6                                   # deficits above DMAX are reported as > DMAX
 
 
-def torus(arg):
-    """Smallest deficit of each pattern on the torus <(a,0),(s,b)> (DMAX + 1 if none <= DMAX)."""
+def torus(arg, models=False):
+    """Smallest deficit of each pattern on the torus <(a,0),(s,b)> (DMAX + 1 if none <= DMAX); with
+    models=True also the orbit attaining it, as a (2, b, a) array of the cells (i, j) of a fundamental
+    domain in both phases (None if none)."""
     (a, b, s), pats = arg
 
     def cell(i, j):
@@ -71,7 +73,7 @@ def torus(arg):
     tot = ITotalizer(lits=[-v for v in lits], ubound=a * b + DMAX + 1, top_id=len(var))
     for cl in tot.cnf.clauses:
         S.add_clause(cl)
-    out = []
+    out, mods = [], []
     for p in pats:
         fix, ok = {}, True
         for n, (i, j, t) in enumerate(W):
@@ -81,16 +83,22 @@ def torus(arg):
                 break
         if not ok:                         # the window does not fit consistently on this torus
             out.append(DMAX + 1)
+            mods.append(None)
             continue
         asm = [v if bit else -v for v, bit in fix.items()]
-        d = DMAX + 1
+        d, mod = DMAX + 1, None
         for dd in range(DMAX + 1):         # at most N + dd dead cells over the 2N cell-phases
             if S.solve(assumptions=asm + [-tot.rhs[a * b + dd]]):
                 d = dd
+                if models:
+                    m = S.get_model()
+                    mod = np.array([[[int(m[var[(t, i, j)] - 1] > 0) for i in range(a)] for j in range(b)]
+                                    for t in (0, 1)], dtype=np.uint8)
                 break
         out.append(d)
+        mods.append(mod)
     S.delete()
-    return a * b, np.array(out)
+    return (a * b, np.array(out), mods) if models else (a * b, np.array(out))
 
 
 if __name__ == '__main__':

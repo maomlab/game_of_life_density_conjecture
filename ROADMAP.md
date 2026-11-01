@@ -920,3 +920,13 @@ small), then E3 (a structural reduction), then E4.
     "every boundary has a better filling" is a ∀∃ statement that window LPs cannot express.
     First test: in the densest torus orbits containing each glue pattern, unfolded to the plane,
     can one occurrence's ball be refilled with more live cells, everything else fixed?
+* **G4 local improvement: the simple surgery lemma fails** (`search/p2_glue_improve.py 3 3 30 3`).
+  For the 52 glue patterns with an orbit of deficit ≤ 6 on tori with ≤ 30 cells, take the densest
+  such orbit, unfold it, and refill the ball around the glue occurrence (interior 5×5, 7×7, 9×9;
+  two rings fixed, so every refill is a valid surgery). Strictly improvable: 8, 12, 12 of 52; in
+  the other 40 the occurrence is locally optimal even in the 9×9 ball (e.g. the deficit-1 orbits on
+  the 5×5 torus ⟨(5,0),(0,5)⟩, density 0.48), and every best refill keeps a glue window at the
+  origin. So "glue is strictly suboptimal for every boundary" is false up to radius 3: in a
+  slightly sparse environment glue is locally optimal. A surgery argument would have to use the
+  density of the environment (only boundaries of dense configurations matter for a counterexample),
+  and local optimality alone does not exclude glue from maximizing measures.
