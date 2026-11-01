@@ -196,6 +196,32 @@ fractional transports, so it gives no new leverage.
   always contain rotor cells. Complementary pieces never appear (and are rigid). A proof has to
   control how dense pieces sit next to rotor activity.
 
+**Priorities (user, 2026-11-01, after v0.4.0).** First: understand and control the glue itself, toward
+a "dangerous configurations" strategy (discharge away from a finite list of configurations, then
+show that each listed configuration is compensated nearby). Kept on the roadmap, not now:
+refining and proving stability theorems (glue-frequency version: density ≤ 1/2 + K·(fraction of
+windows outside an explicit allowed list; 951 patterns on 3×3, 6 914 candidates on 3×5) and
+two-parameter bounds 1/2 + a·φ_osc + b·φ_glue).
+
+*Constraint on the strategy.* If the compensation step is checked within a fixed radius R, it is a
+discharging rule on a window enlarged by R, and by LP duality it is no stronger than the LP on that
+window, whose values seem never to reach 1/2. So controlling the glue must use information the
+window LPs do not have:
+  (a) extendability: whether a glue pattern occurs in any period-2 history on a box much larger
+      than LP windows (SAT). Patterns that do not extend can be removed from the LP for free, a
+      valid strengthening (a cheap approximation of an LP on the large box);
+  (b) propagation: whether a glue pattern forces a defect that continues indefinitely (cost
+      growing with the box), which a non-local argument (charge transported along the defect)
+      could exploit, or a localized defect of finite cost (then the problem is how glue
+      occurrences cluster).
+Experiments, in order:
+  G1. Seams: do glue windows split into genuine pieces stacked vertically (an interface between
+      genuine slabs)? Cheap, uses the saved primals.
+  G2. Extendability: for the patterns of the 3×3 (and 3×4) optimal pseudo-measures, the largest
+      box to which they extend; re-solve the LP with non-extendable patterns removed and iterate.
+  G3. Cost: the largest density with a glue pattern fixed at the centre of a growing box, minus
+      the largest density with it free: bounded (localized defect) or growing (propagating)?
+
 **Next ideas, in order of value per effort.**
 1. *Glue across heights:* the glue grew from 18% (3×3) to 23% (3×4). Repeat on 3×5 or 3×6 from the GPU
    softmax primal. Does the glue fraction shrink, and do the dense mixed pieces stay the same? A
