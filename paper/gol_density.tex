@@ -87,7 +87,9 @@ We prove the following in the Lean~4 proof assistant with Mathlib, using only Le
 axioms.
 (i) Every oscillator has density at most $51123/100000=0.51123$; its excess over $1/2$ is less
 than a fifth of that of the previous bound. Every period-2 oscillator has density at most
-$0.50825$.
+$0.50825$, and at most $1/2$ if none of its $3\times3$ windows with a changing cell occurs in two
+particular period-2 oscillators of density $1/2$, which carry the whole excess of the smallest
+relaxation.
 (ii) \textbf{The conjecture holds for period $3$}: every oscillator whose period divides $3$ has
 density at most $1/2$.
 (iii) The conjecture holds, for every period, for oscillators that are invariant under a nonzero
@@ -345,7 +347,9 @@ weighting can give exactly $1/2$, even for still lifes.
   \textbf{$51123/100000=0.51123$ for every period}, from a $25$-cell window made of a $4\times4$
   block and its central $3\times3$ block. The $88/171$ certificate also shows that the LP value
   of the $4\times3\times2$ box is exactly $88/171$. For period $2$, $2033/4000=0.50825$, from a
-  window only three cells wide (\cref{thm:p2thin}). We also prove in Lean, with Mathlib's
+  window only three cells wide (\cref{thm:p2thin}); and density at most $1/2$ for period-2
+  oscillators that avoid the windows of two small oscillators, which carry the whole excess of the
+  $3\times3$ relaxation (\cref{thm:p2forbid}). We also prove in Lean, with Mathlib's
   measure theory, that windows three cells wide are exact for period $2$: their LP values converge
   to the largest density of an invariant measure on period-2 orbits (\cref{prop:thin}).
 \item \emph{A proof of the conjecture for period $3$} (\cref{sec:period3}). We prove in Lean that
