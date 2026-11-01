@@ -2036,8 +2036,14 @@ certificate; forbidding either set alone gives $0.5025$ or $0.5017$ (\lean{searc
 The same holds one size larger. On $4\times3$ (value $88/171$), forbidding the windows of the same two
 oscillators leaves $0.500832$, and forbidding also those of the oscillators on
 $\langle(12,0),(5,2)\rangle$, $\langle(14,0),(4,2)\rangle$ and $\langle(16,0),(7,2)\rangle$, $634$ of the
-$679\,842$ admissible patterns, gives $1/2$ to six decimals. Forbidding windows of genuine orbits is
-not a relaxation of the problem, but it yields a theorem of a new kind.
+$679\,842$ admissible patterns, gives $1/2$ to six decimals. On $3\times5$ this stops. Forbidding the
+windows of the seven oscillators that supply most of its genuine pieces lowers the smoothed bound
+only from $0.5093$ to $0.5045$, and forbidding the mixed windows of all $575$ period-2 cycles on tori
+with at most $32$ cells still leaves $0.5043$ (\lean{search/p2\_forbid\_gpu.py}). These are upper
+bounds, but they lie far above the solver's error on the windows where we can check it, so the
+$3\times5$ excess can apparently be assembled from still-life pieces and glue alone. Forbidding
+windows of genuine orbits is not a relaxation of the problem, but on $3\times3$ it yields a theorem
+of a new kind.
 
 \begin{theorem}[\lean{period2\_density\_le\_half\_of\_avoid}]\label{thm:p2forbid}
 Let $x$ be an oscillator whose period divides $2$, and suppose that no $3\times3$ window of the pair

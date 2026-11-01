@@ -816,3 +816,13 @@ small), then E3 (a structural reduction), then E4.
   679 842 patterns) gives 0.500000 (IPM). So at each window size a short list of small oscillators
   carries the whole excess, and the list grows with the window. 3×5 is being tested with the
   smoothed solver (`p2_forbid_gpu.py`).
+* **3×5: the oscillator list no longer suffices** (`p2_forbid_gpu.py`, smoothed dual on the CPU,
+  upper bounds; unrestricted 0.509263):
+  - forbidding orbits 212, 92, 164, 384, 436 (740 patterns) gives 0.505436;
+  - adding 366 and 80 gives 0.504527;
+  - forbidding the mixed windows of all 575 period-2 cycles on tori ≤ 32 cells still gives 0.504341.
+
+  So from 3×5 on, the excess can apparently be built from still-life pieces and glue alone
+  (consistent with the dense glue). The finite-list picture holds at 3×3 (proved) and 4×3, not
+  beyond. Next: what is the 3×5 glue made of (rotor-rich, live centre)? Do glue patterns cluster into
+  a few "fake oscillators", i.e. cycles of the 3×5 de Bruijn graph that are not genuine strips?
