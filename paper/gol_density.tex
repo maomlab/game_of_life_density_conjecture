@@ -183,10 +183,6 @@ $x$ is at most $1/2$ (\cref{def:density}). Informally: in every sufficiently lar
 wherever it is placed, at most about half of the cells are live, on average over the $p$ phases.
 \end{conjecture}
 
-Since the phases of an oscillator of period $p$ simply repeat when it is regarded as an
-oscillator of period $2p$, the phase-averaged density does not depend on which period is used,
-and the conjecture for a period $p$ contains the conjecture for every divisor of $p$.
-
 \paragraph{Why this question?}
 Because Life can compute, most questions about the long-term fate of a pattern are undecidable.
 Statements that constrain \emph{every} configuration of a given kind are therefore rare and
@@ -231,24 +227,17 @@ The question also has counterparts in other fields.
   unique, but not in dimension $3$, where the densest packings include all stackings of hexagonal
   layers. In each case a dual object certifies a density bound, and the central question is when
   such bounds are sharp.
-\item \emph{Error-correcting codes.} A set of configurations defined by a local rule that must
-  hold at every site is a code with local checks. Cellular automata already supply such codes:
-  the ground states of the Newman--Moore spin model are the space-time histories of a linear
-  cellular automaton that draws Sierpiński triangles~\cite{newman1999}, and fractal
-  constructions of the same kind give quantum stabilizer codes~\cite{haah2011,yoshida2013}. For
-  quantum codes whose checks are local on a two-dimensional lattice of $n$ qubits, the number $k$
-  of encoded qubits and the distance $d$ obey the density-type bound $kd^2=O(n)$~\cite{bravyi2010},
-  and Delsarte's linear-programming bound has a quantum version through weight
-  enumerators~\cite{shor1997,rains1998}. Conversely, local update rules of cellular-automaton type
-  serve as decoders that remove errors from topological quantum memories~\cite{harrington2004,
-  kubica2019}; the configurations that such a rule never removes are errors it cannot correct.
-  Life is a nonlinear example: its space-time histories form a code defined by a single local
-  check, and the density question asks for the largest weight per site of a codeword that is
-  periodic in time.
-\item \emph{Computability.} The best bound obtainable from finite windows converges to the true
-  answer from above (\cref{thm:limit}). Whether the limit is computable parallels the
-  characterization of entropies of multidimensional shifts of finite type as exactly the numbers
-  computable from above~\cite{hochman2010}.
+\item \emph{Error-correcting codes.} Quantum computers are fragile: to protect a computation from
+  noise, its state is encoded redundantly in many physical qubits, most prominently in
+  topological codes whose checks act locally on a two-dimensional lattice, much like the rule of a
+  cellular automaton. Near-term devices have few qubits, so a central goal is to find compact
+  codes, and how densely information can be packed under local checks is limited by density-type
+  bounds: a local code on $n$ qubits in the plane that encodes $k$ qubits with distance $d$ has
+  $kd^2=O(n)$~\cite{bravyi2010}. Cellular automata supply such codes and their
+  decoders~\cite{newman1999,haah2011,yoshida2013,harrington2004,kubica2019}, and Delsarte's
+  linear-programming bound has a quantum version~\cite{shor1997,rains1998}. Life is a nonlinear
+  example: its space-time histories form a classical code defined by a single local check, and
+  our question asks for the largest weight per site of a codeword that is periodic in time.
 \end{itemize}
 
 \paragraph{Why is it hard?}
