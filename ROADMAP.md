@@ -2,7 +2,8 @@
 
 Status as of 2026-10-31 (see the log and the re-evaluation below). Proved in Lean, standard
 axioms only: Elkies (still lifes), 8/13, 16/31, 88/171 and **51123/100000 = 0.51123 for all
-periods**; **the conjecture for period 3** (and density + activity/400 ≤ 1/2 for period 3);
+periods**; **the conjecture for period 3** (and density + activity/400 ≤ 1/2 for period 3, while
+no such activity bound holds for period 2);
 **exactly 8/15** for single phases of period 2 (Elkies' Q2) and a phase of density 22/29 > 3/4
 (Elkies' Q3); density ≤ 1/2 + activity/20 for all periods; the conjecture for every oscillator with
 a period vector of length ≤ 4 and for every oscillator that reappears translated after one or two
@@ -55,6 +56,56 @@ reach of incremental work.
 | k = 3 space-time vectors | family | 27-cell windows, ≈ 21 CPU-h each, 9 classes up to symmetry |
 | Period 5 on 4×3 blocks (LP only) | tests whether odd periods escape period 2 at the next scale | new 4096-state log-space solver, many GPU-hours; no Lean proof possible |
 | Clean-checkout build test | acceptance criterion | ≈ 19 h wall (`LEAN_NUM_THREADS=3 lake build`) |
+
+## Period 2: new ideas (2026-10-31, night; repository tagged v0.1.0 before this work)
+
+**What makes period 2 different (facts).**
+* Reformulation: for period 2, density ≤ 1/2 ⟺ |S| ≤ |D| (S = live in both phases, D = dead in
+  both); the rotor drops out.
+* The extremal set is *fat*. The double stripes (rows 1100, period 4) are a period-2 oscillator
+  whose next generation is its complement; every configuration with F(A) = ¬A has density exactly
+  1/2 (live cells have 5 live and 3 dead neighbours, dead cells 3 live: count live–dead pairs).
+  The 576 density-1/2 period-2 cycles on tori ≤ 32 cells have rotor fractions 0, 1/7, 1/5, 7/25,
+  1/3, 3/8, 2/5, 3/7, 1/2, 1. A period-2 certificate of value 1/2 must be tight on all of them;
+  the period-3 certificate is tight only on still-life pieces.
+* **Verified:** `period2_no_activity_bound` (`GolDensity/Period2Sharp.lean`, standard axioms): no
+  bound density + κ·activity ≤ 1/2 with κ > 0 holds for period 2. Contrast with
+  `oscillator_density_add_activity_period3`.
+* Thin infinite windows are exact: windows 3 columns wide and infinitely tall, with equal
+  left/right two-column processes, glue (Markov in the horizontal direction) to genuine invariant
+  measures, so that relaxation has value c*₂. The finite-window excess comes from column processes
+  that agree on short stretches only.
+
+**Idea tested and refuted: split the rotor for Elkies' degree theorem.** If R = X₁ ⊔ X₂ with
+max degree(S ∪ Xᵢ) ≤ 3, then `elkies_density` twice gives density ≤ 1/2. Any local rule for the
+split would be a period-2 certificate on a (3+2ρ)² window (so not for ρ ≤ 1); a global split was
+tested by SAT (`search/p2_split.py`): five of the nine types of density-1/2 period-2 cycles split
+(double stripes → two families of single stripes), four do not, also on doubled tori; for
+⟨(14,0),(4,2)⟩ the largest X ⊆ R with deg(S ∪ X) ≤ 3 and the torus period has 0.881·|R|/2 cells.
+Variants not yet tested: replace "max degree ≤ 3" by membership in the window class of a chosen
+1/2-certificate (larger than degree 3; for density-1/2 oscillators both parts would have to be
+tight everywhere).
+
+**Ideas considered, not pursued (with reasons).**
+* Reflection positivity / chessboard estimates: would reduce c* to reflection-periodic
+  configurations, but Life's constraints span three columns, and reflecting through a column or a
+  pair of columns does not preserve validity.
+* Transfers computed by finite automata along a whole column (the dual of the exact thin-window
+  relaxation): sound and cheap to check (max-mean cycle on a product graph), but the excess
+  structures grow with the window (walls with longer horizontal periods), so a fixed automaton
+  is unlikely to catch them. Untested; the natural next experiment if this line is reopened.
+* Auxiliary witnesses whose existence is global (height functions from closed local 1-forms,
+  matchings via Hall's theorem): the general shape of a non-local proof (local certificate on
+  (oscillator, witness) windows); no candidate closed form or matching condition found.
+* Structured tables on big windows (E4): 3×3-support transfers at any offsets or with large
+  context stay at 16/31, so factorized tables do not help; large non-factorized tables are the
+  enumeration problem again.
+
+**Assessment.** The evidence (geometric decay of the LP excess, extremal structures that grow with
+the window, a fat extremal set) is consistent with c*₂ = 1/2 and *no* finite certificate for period 2
+(in lattice-gas language, no m-potential). A proof would then need a genuinely non-local argument;
+none of the candidates above survives. Next cheapest probes: the certificate-class variant of the
+rotor split; automaton transfers on 3-column strips.
 
 ## Status and priorities (re-evaluated 2026-10-30, evening)
 
@@ -582,3 +633,10 @@ small), then E3 (a structural reduction), then E4.
 * **Fixed periods have no gap (paper remark).** The period-p LP values converge to the maximal
   density of period-p oscillators itself, by the ergodic decomposition and the pointwise ergodic
   theorem; the period-p case is certifiable iff some finite window attains 1/2.
+* **Repository (2026-10-31).** `git init`, initial commit, annotated tag `v0.1.0` (state before the
+  period-2 work below). `.gitignore` excludes `.lake/`, `scratch/`, `background/` (third-party
+  PDF), compiled search binaries, large `.npy` LP solutions and LaTeX build products.
+* **Period 2, new ideas (2026-10-31).** See the section "Period 2: new ideas". Verified
+  `period2_no_activity_bound` (`GolDensity/Period2Sharp.lean`, standard axioms; integrated in
+  GolDensity.lean, print_axioms, Main, README, paper `sec:period2`, abstract, Lean table). Rotor
+  split for Elkies' degree theorem refuted by SAT (`search/p2_split.py`, `search/torus/p2dump.c`).

@@ -55,3 +55,4 @@ import GolDensity
 #print axioms SCert.soundR
 #print axioms oscillator_density_le_half_of_translate
 #print axioms st_translate_density_sup
+#print axioms period2_no_activity_bound

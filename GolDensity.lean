@@ -31,3 +31,4 @@ import GolDensity.Period3Act
 import GolDensity.SpaceTimeR
 import GolDensity.SpaceTimeEven
 import GolDensity.Main
+import GolDensity.Period2Sharp

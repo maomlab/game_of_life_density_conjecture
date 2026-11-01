@@ -24,3 +24,4 @@ paper/*.pdf
 paper/*.blg
 paper/*.aux
 paper/*.log
+search/torus/p2dump

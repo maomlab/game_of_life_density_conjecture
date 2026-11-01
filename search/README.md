@@ -54,6 +54,8 @@ linear algebra), python-sat (SAT searches), torch with MPS (GPU solver in `ext/`
 | `tight_tiling.py nmax [w h c]` | exact period-2 certificate, its tight patterns, and SAT tests of which boxes / strips / tori they can tile |
 | `pk_export_struct.py k`, `pk_act_export.py` | period-k certificate with time-split 12-cell tables and generation-major window order (feasible kernel check); the density-plus-activity variant |
 | `torus/moving_defect_sat.py` | SAT search for moving defects (shift w every q generations) in density-1/2 backgrounds |
+| `torus/p2dump.c` | every period-2 orbit on a torus `<(a,0),(s,b)>` (`P2` lines), for the tests below |
+| `p2_split.py split\|half FILE\|--reps` | stator/rotor test for period 2: can the rotor be split into two parts that each give, with the stator, a set of maximal degree 3 (then Elkies' theorem would give 1/2)? Five of the nine types of density-1/2 period-2 cycles split, four do not |
 
 Regeneration (from this directory):
 ```
