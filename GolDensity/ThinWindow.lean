@@ -771,8 +771,9 @@ def ext {L : ℕ} (c : BoxPat L) : Ω2 := (fun v => (cellAt c v).1, fun v => (ce
 theorem cellAt_nat {L : ℕ} (c : BoxPat L) (j r : ℕ) (hj : j < L + 2) (hr : r < L + 2) :
     cellAt c ((j : ℤ), (r : ℤ)) = c ⟨j, hj⟩ ⟨r, hr⟩ := by
   unfold cellAt
-  rw [dif_pos (by omega)]
-  simp
+  split_ifs with h
+  · simp
+  · exact (h ⟨by omega, by omega, by omega, by omega⟩).elim
 
 theorem win_shift_ext {L : ℕ} (c : BoxPat L) (j : ℕ) (hj : j + 2 ≤ L + 1) :
     win (L + 2) (shift ((j : ℤ) + 1, 0) (ext c)) =
@@ -899,7 +900,9 @@ theorem integral_dens_μbox {L : ℕ} (hL : 1 ≤ L) {p : Pat (L + 2) → ℝ} (
     intro v hv c
     simp only [V, Finset.mem_product, Finset.mem_Icc] at hv
     simp only [dens, shift, ext, zero_add, cellAt]
-    rw [dif_pos (by omega)]
+    split_ifs with h
+    · rfl
+    · exact (h ⟨by omega, by omega, by omega, by omega⟩).elim
   have hpos : (0 : ℝ) < (L : ℝ) ^ 2 := by positivity
   calc ∑ v ∈ V L, ∑ c : BoxPat L, chain p L c / (L : ℝ) ^ 2 * dens (shift v (ext c))
       = ∑ v ∈ V L, obj p / (L : ℝ) ^ 2 := by
@@ -1006,7 +1009,7 @@ def badF : Ω2 →ᵇ ℝ :=
 theorem badF_eq (ω : Ω2) : badF ω = badSet.indicator 1 ω := by
   classical
   simp only [badF, BoundedContinuousFunction.mkOfBound_coe, ContinuousMap.coe_mk, badSet,
-    Set.indicator, Set.mem_setOf_eq, ← ruleAt_zero_iff, Pi.one_apply]
+    Set.indicator, Set.mem_ofPred_eq, ← ruleAt_zero_iff, Pi.one_apply]
   split_ifs <;> simp_all
 
 theorem measurableSet_badSet : MeasurableSet badSet := by
