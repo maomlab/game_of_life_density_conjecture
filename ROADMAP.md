@@ -788,3 +788,13 @@ small), then E3 (a structural reduction), then E4.
   - So the obstruction is organised around a handful of small oscillators that mix rotor and
     stator. A structural argument could start from the N = 25 oscillator: what must surround its
     dense windows?
+* **The 3×3 obstruction is exactly two oscillators** (`search/p2_forbid.py`). Forbid the 328 mixed
+  3×3 window patterns of the oscillators on ⟨(5,0),(2,5)⟩ (N = 25) and ⟨(5,0),(2,4)⟩ (N = 20), out
+  of 44 919 admissible: the 3×3 period-2 LP value drops from 16/31 to exactly 1/2 (exact rational
+  certificate, `EXACT=1`, `logs/p2_forbid_33_exact.pkl`, exact integer check). Forbidding one of
+  them alone gives 0.5025 or 0.5017. This is not a relaxation (these are genuine density-1/2
+  orbits), but it proves a theorem of a new kind: every period-2 oscillator whose 3×3 windows avoid
+  these 328 patterns has density ≤ 1/2. A Lean version would need a "forbidden pattern" constraint
+  kind in the checker. Proof strategy suggested: discharging plus "dangerous configurations"
+  (as in the four-colour theorem) — certify 1/2 away from windows of a finite list of small
+  oscillators, and analyse the neighbourhoods of those windows separately on larger windows.
