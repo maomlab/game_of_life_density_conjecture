@@ -826,3 +826,7 @@ small), then E3 (a structural reduction), then E4.
   (consistent with the dense glue). The finite-list picture holds at 3×3 (proved) and 4×3, not
   beyond. Next: what is the 3×5 glue made of (rotor-rich, live centre)? Do glue patterns cluster into
   a few "fake oscillators", i.e. cycles of the 3×5 de Bruijn graph that are not genuine strips?
+* 3×5 glue structure: the heaviest glue pattern is a full-height window of the height-5 wall of the
+  16/31 tight patterns (paper fig:wall; phase 2 = phase 1 reflected, middle row constant). But the
+  300 heaviest glue patterns fall into 45 classes up to symmetry, and windows of that wall carry
+  only 3.5% of the mass, so the glue is varied.
