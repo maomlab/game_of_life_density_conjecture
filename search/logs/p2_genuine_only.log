@@ -1,0 +1,38 @@
+3x3: 44919 admissible, 259 static, 24 complementary, 812 genuine (668 mixed)
+  all           (   44919 patterns): 0.516129  [HighsModelStatus.kOptimal]
+  static        (     259 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  static+compl  (     283 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  +genuine      (     951 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  rows with slack < 1e-09: 820
+  rows with slack < 1e-08: 820
+  rows with slack < 1e-07: 820
+  rows with slack < 1e-06: 820
+  rows with slack < 1e-05: 820
+  rows with slack < 0.0001: 820
+  exact certificate of value 1/2: True
+  genuine       (     812 patterns): 0.500000  [HighsModelStatus.kOptimal]
+3x4: 679842 admissible, 1236 static, 20 complementary, 1186 genuine (882 mixed)
+  all           (  679842 patterns): 0.514620  [HighsModelStatus.kOptimal]
+  static        (    1236 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  static+compl  (    1256 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  +genuine      (    2138 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  rows with slack < 1e-09: 1246
+  rows with slack < 1e-08: 1246
+  rows with slack < 1e-07: 1246
+  rows with slack < 1e-06: 1246
+  rows with slack < 1e-05: 1246
+  rows with slack < 0.0001: 1246
+  exact certificate of value 1/2: True
+  genuine       (    1186 patterns): 0.500000  [HighsModelStatus.kOptimal]
+3x5: 6914 admissible candidates, 5846 static, 16 complementary, 1669 genuine (1052 mixed)
+  static        (    5846 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  static+compl  (    5862 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  +genuine      (    6914 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  rows with slack < 1e-09: 1866
+  rows with slack < 1e-08: 1866
+  rows with slack < 1e-07: 1866
+  rows with slack < 1e-06: 1866
+  rows with slack < 1e-05: 1866
+  rows with slack < 0.0001: 1866
+  exact certificate of value 1/2: True
+  genuine       (    1669 patterns): 0.500000  [HighsModelStatus.kOptimal]

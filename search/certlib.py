@@ -36,11 +36,13 @@ def full_constraints(W, kind='life', partial=True):
         cons.append((kind, b, vis))
     return cons
 
-def admissible_patterns(W, cons):
-    """Vectorised enumeration: returns int64 array of admissible bitmasks over W."""
+def admissible_patterns(W, cons, P=None):
+    """Vectorised enumeration: returns int64 array of admissible bitmasks over W (among the
+    candidates P if given, else among all 2^|W| bitmasks)."""
     n = len(W)
     idx = {q: k for k, q in enumerate(W)}
-    P = np.arange(1 << n, dtype=np.int64)
+    if P is None:
+        P = np.arange(1 << n, dtype=np.int64)
     ok = np.ones(len(P), dtype=bool)
     bit = lambda k: ((P >> k) & 1).astype(np.int64)
     for kind, b, vis in cons:
