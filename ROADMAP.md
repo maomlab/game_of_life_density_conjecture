@@ -779,6 +779,9 @@ small), then E3 (a structural reduction), then E4.
     finds none of the 60 heaviest glue patterns (16% of the mass, mostly with a live centre in both
     phases) in any period-2 orbit of density exactly 1/2 on a twisted torus with N ≤ 48 cells (no
     timeouts; the same encoding finds genuine patterns at N = 24–32), so the glue is real.
+* 3×6 (softmax, less reliable: E_π density 0.506866 exceeds max v 0.506704, so π is only roughly
+  consistent; the known genuine set covers 3 122 of 1.5·10⁸ patterns): genuine 7%, glue 93% at
+  0.507, no static windows. The genuine share falls with the height: 82% → 77% → 49% → 7%.
 * **Which oscillators supply the fake solutions** (`search/p2_pieces.py`, `p2_pieces_gpu.py`).
   - 3×3: 32% from the oscillator on ⟨(5,0),(2,4)⟩ (N = 20, rotor 2/5) and 30% from the one on
     ⟨(5,0),(2,5)⟩ (N = 25, rotor 7/25).
