@@ -908,6 +908,272 @@ theorem integral_dens_μbox {L : ℕ} (hL : 1 ≤ L) {p : Pat (L + 2) → ℝ} (
     _ = obj p := by
         rw [Finset.sum_const, card_V, nsmul_eq_mul]; push_cast; field_simp
 
+/-! ### Near-invariance of the averaged boxes -/
+
+theorem mem_image_add {L : ℕ} {u w : ℤ × ℤ} : w ∈ (V L).image (· + u) ↔ w - u ∈ V L := by
+  constructor
+  · intro hw
+    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hw
+    simpa using ha
+  · intro h
+    exact Finset.mem_image.2 ⟨w - u, h, by simp⟩
+
+theorem card_sdiff_shift (L : ℕ) (u : ℤ × ℤ) (hu : u = (1, 0) ∨ u = (0, 1)) :
+    ((V L).image (· + u) \ V L).card ≤ L ∧ (V L \ (V L).image (· + u)).card ≤ L := by
+  have hcard1 : ∀ a : ℤ, ({a} ×ˢ Finset.Icc (1 : ℤ) L).card = L := fun a => by simp
+  have hcard2 : ∀ a : ℤ, (Finset.Icc (1 : ℤ) L ×ˢ {a}).card = L := fun a => by simp
+  rcases hu with rfl | rfl
+  · refine ⟨(Finset.card_le_card fun w hw => ?_).trans (hcard1 ((L : ℤ) + 1)).le,
+      (Finset.card_le_card fun w hw => ?_).trans (hcard1 1).le⟩
+    · rw [Finset.mem_sdiff, mem_image_add] at hw
+      simp only [V, Finset.mem_product, Finset.mem_Icc, Finset.mem_singleton, Prod.fst_sub,
+        Prod.snd_sub] at hw ⊢
+      omega
+    · rw [Finset.mem_sdiff, mem_image_add] at hw
+      simp only [V, Finset.mem_product, Finset.mem_Icc, Finset.mem_singleton, Prod.fst_sub,
+        Prod.snd_sub] at hw ⊢
+      omega
+  · refine ⟨(Finset.card_le_card fun w hw => ?_).trans (hcard2 ((L : ℤ) + 1)).le,
+      (Finset.card_le_card fun w hw => ?_).trans (hcard2 1).le⟩
+    · rw [Finset.mem_sdiff, mem_image_add] at hw
+      simp only [V, Finset.mem_product, Finset.mem_Icc, Finset.mem_singleton, Prod.fst_sub,
+        Prod.snd_sub] at hw ⊢
+      omega
+    · rw [Finset.mem_sdiff, mem_image_add] at hw
+      simp only [V, Finset.mem_product, Finset.mem_Icc, Finset.mem_singleton, Prod.fst_sub,
+        Prod.snd_sub] at hw ⊢
+      omega
+
+/-- Translating by a unit vector moves the averaged box by at most `2 ‖f‖ / L`. -/
+theorem near_invariant {L : ℕ} (hL : 1 ≤ L) {p : Pat (L + 2) → ℝ} (hp : Feasible (L + 1) p)
+    (f : Ω2 →ᵇ ℝ) (u : ℤ × ℤ) (hu : u = (1, 0) ∨ u = (0, 1)) :
+    |∫ ω, f (shift u ω) ∂(μbox L p) - ∫ ω, f ω ∂(μbox L p)| ≤ 2 * ‖f‖ / L := by
+  have hpos : (0 : ℝ) < (L : ℝ) ^ 2 := by positivity
+  set G : ℤ × ℤ → ℝ := fun w => ∑ c : BoxPat L, chain p L c / (L : ℝ) ^ 2 * f (shift w (ext c))
+  have h1 : ∫ ω, f (shift u ω) ∂(μbox L p) = ∑ v ∈ V L, G (v + u) := by
+    have := integral_μbox hp.nonneg (f.compContinuous ⟨shift u, continuous_shift u⟩)
+    simp only [BoundedContinuousFunction.compContinuous_apply, ContinuousMap.coe_mk,
+      shift_shift] at this
+    exact this
+  have h2 : ∫ ω, f ω ∂(μbox L p) = ∑ v ∈ V L, G v := integral_μbox hp.nonneg f
+  have h3 : ∑ v ∈ V L, G (v + u) = ∑ w ∈ (V L).image (· + u), G w :=
+    (Finset.sum_image fun a _ b _ h => add_right_cancel h).symm
+  have hG : ∀ w, |G w| ≤ ‖f‖ / (L : ℝ) ^ 2 := by
+    intro w
+    calc |G w| ≤ ∑ c : BoxPat L, |chain p L c / (L : ℝ) ^ 2 * f (shift w (ext c))| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ c : BoxPat L, chain p L c / (L : ℝ) ^ 2 * ‖f‖ := by
+          refine Finset.sum_le_sum fun c _ => ?_
+          rw [abs_mul, abs_of_nonneg (div_nonneg (chain_nonneg hp.nonneg _ _) hpos.le)]
+          exact mul_le_mul_of_nonneg_left (f.norm_coe_le_norm _ |>.trans' (le_of_eq
+            (Real.norm_eq_abs _).symm)) (div_nonneg (chain_nonneg hp.nonneg _ _) hpos.le)
+      _ = ‖f‖ / (L : ℝ) ^ 2 := by
+          rw [← Finset.sum_mul, ← Finset.sum_div, chain_total hp.nonneg hp.hcons hp.total]
+          ring
+  have hS : ∀ s : Finset (ℤ × ℤ), s.card ≤ L → |∑ w ∈ s, G w| ≤ ‖f‖ / L := by
+    intro s hs
+    calc |∑ w ∈ s, G w| ≤ ∑ w ∈ s, |G w| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ s.card • (‖f‖ / (L : ℝ) ^ 2) := Finset.sum_le_card_nsmul _ _ _ fun w _ => hG w
+      _ ≤ L • (‖f‖ / (L : ℝ) ^ 2) := by
+          rw [nsmul_eq_mul, nsmul_eq_mul]
+          exact mul_le_mul_of_nonneg_right (by exact_mod_cast hs)
+            (div_nonneg (norm_nonneg _) hpos.le)
+      _ = ‖f‖ / L := by rw [nsmul_eq_mul]; field_simp
+  rw [h1, h2, h3, ← Finset.sum_sdiff_sub_sum_sdiff]
+  obtain ⟨hA, hB⟩ := card_sdiff_shift L u hu
+  calc _ ≤ |∑ w ∈ (V L).image (· + u) \ V L, G w| + |∑ w ∈ V L \ (V L).image (· + u), G w| :=
+        abs_sub _ _
+    _ ≤ ‖f‖ / L + ‖f‖ / L := add_le_add (hS _ hA) (hS _ hB)
+    _ = 2 * ‖f‖ / L := by ring
+
+/-! ### Rule violations -/
+
+/-- Pairs that violate the rule at the origin. -/
+def badSet : Set Ω2 := {ω | ¬ RuleAt ω 0}
+
+open Classical in
+/-- The indicator of `badSet`, as a bounded continuous function (it only reads the `3 × 3`
+window around the origin). -/
+def badF : Ω2 →ᵇ ℝ :=
+  BoundedContinuousFunction.mkOfBound
+    ⟨fun ω => if Adm (win 3 (shift (0, -1) ω)) then 0 else 1,
+      (continuous_of_discreteTopology (f := fun P : Pat 3 => if Adm P then (0 : ℝ) else 1)).comp
+        ((continuous_win 3).comp (continuous_shift (0, -1)))⟩ 1
+    fun x y => by
+      simp only [ContinuousMap.coe_mk, Real.dist_eq]
+      split_ifs <;> norm_num
+
+theorem badF_eq (ω : Ω2) : badF ω = badSet.indicator 1 ω := by
+  classical
+  simp only [badF, BoundedContinuousFunction.mkOfBound_coe, ContinuousMap.coe_mk, badSet,
+    Set.indicator, Set.mem_setOf_eq, ← ruleAt_zero_iff, Pi.one_apply]
+  split_ifs <;> simp_all
+
+theorem measurableSet_badSet : MeasurableSet badSet := by
+  have : badSet = (fun ω => win 3 (shift (0, -1) ω)) ⁻¹' {P | ¬ Adm P} := by
+    ext ω; simp [badSet, ruleAt_zero_iff]
+  rw [this]
+  exact (IsClosed.preimage ((continuous_win 3).comp (continuous_shift _))
+    (isClosed_discrete _)).measurableSet
+
+theorem integral_badF (μ : Measure Ω2) [IsFiniteMeasure μ] :
+    ∫ ω, badF ω ∂μ = μ.real badSet := by
+  simp_rw [badF_eq]
+  exact integral_indicator_one measurableSet_badSet
+
+theorem integral_badF_μbox {L : ℕ} {p : Pat (L + 2) → ℝ} (hp : Feasible (L + 1) p) :
+    ∫ ω, badF ω ∂(μbox L p) = 0 := by
+  rw [integral_μbox hp.nonneg badF]
+  refine Finset.sum_eq_zero fun v hv => Finset.sum_eq_zero fun c _ => ?_
+  by_cases hc : chain p L c = 0
+  · simp [hc]
+  · have hr : RuleAt (shift v (ext c)) 0 := by
+      rw [ruleAt_shift, zero_add]; exact ruleAt_ext hp c hc v hv
+    rw [badF_eq, Set.indicator_of_notMem (by simpa [badSet] using hr), mul_zero]
+
+/-! ### Invariance from the two unit translations -/
+
+theorem shift_zero : shift 0 = id := by
+  funext ω; simp [shift]
+
+theorem map_shift_add (μ : Measure Ω2) (u v : ℤ × ℤ) :
+    μ.map (shift (v + u)) = (μ.map (shift v)).map (shift u) := by
+  rw [Measure.map_map (measurable_shift u) (measurable_shift v)]
+  congr 1
+  funext ω; exact (shift_shift u v ω).symm
+
+theorem invariant_of_gen (μ : Measure Ω2) (h1 : μ.map (shift (1, 0)) = μ)
+    (h2 : μ.map (shift (0, 1)) = μ) : Invariant μ := by
+  have hadd : ∀ u v, μ.map (shift u) = μ → μ.map (shift v) = μ → μ.map (shift (v + u)) = μ :=
+    fun u v hu hv => by rw [map_shift_add, hv, hu]
+  have hneg : ∀ u, μ.map (shift u) = μ → μ.map (shift (-u)) = μ := fun u hu => by
+    conv_lhs => rw [← hu]
+    rw [← map_shift_add, add_neg_cancel, shift_zero, Measure.map_id]
+  have h0 : μ.map (shift 0) = μ := by rw [shift_zero, Measure.map_id]
+  have hx : ∀ a : ℤ, μ.map (shift (a, 0)) = μ := by
+    intro a
+    induction a using Int.induction_on with
+    | zero => exact h0
+    | succ a ih =>
+      have := hadd (1, 0) (a, 0) h1 ih
+      simpa using this
+    | pred a ih =>
+      have := hadd (-(1, 0)) (-a, 0) (hneg _ h1) ih
+      simpa [sub_eq_add_neg] using this
+  have hy : ∀ b : ℤ, μ.map (shift (0, b)) = μ := by
+    intro b
+    induction b using Int.induction_on with
+    | zero => exact h0
+    | succ b ih =>
+      have := hadd (0, 1) (0, b) h2 ih
+      simpa using this
+    | pred b ih =>
+      have := hadd (-(0, 1)) (0, -b) (hneg _ h2) ih
+      simpa [sub_eq_add_neg] using this
+  intro u
+  have := hadd (0, u.2) (u.1, 0) (hy u.2) (hx u.1)
+  simpa using this
+
+/-! ## The upper bound and the main theorem -/
+
+theorem exists_near_opt (n : ℕ) :
+    ∃ p, Feasible n p ∧ c2thin n - 1 / ((n : ℝ) + 1) < obj p := by
+  obtain ⟨_, ⟨p, hp, rfl⟩, h⟩ :=
+    exists_lt_of_lt_csSup (feasible_nonempty n)
+      (sub_lt_self (c2thin n) (show (0 : ℝ) < 1 / ((n : ℝ) + 1) by positivity))
+  exact ⟨p, hp, h⟩
+
+/-- Near-optimal feasible points. -/
+def pbest (n : ℕ) : Pat (n + 1) → ℝ := (exists_near_opt n).choose
+
+theorem pbest_spec (n : ℕ) :
+    Feasible n (pbest n) ∧ c2thin n - 1 / ((n : ℝ) + 1) < obj (pbest n) :=
+  (exists_near_opt n).choose_spec
+
+/-- The averaged glued boxes: box parameter `L + 1`, window height `L + 3`. -/
+def μseq (L : ℕ) : ProbabilityMeasure Ω2 :=
+  ⟨μbox (L + 1) (pbest (L + 2)), μbox_prob (by omega) (pbest_spec (L + 2)).1⟩
+
+theorem eq_of_mapClusterPt {μs : ℕ → ProbabilityMeasure Ω2} {μ : ProbabilityMeasure Ω2}
+    (hμ : MapClusterPt μ atTop μs) {F : ProbabilityMeasure Ω2 → ℝ} (hF : Continuous F) {c : ℝ}
+    (hc : Tendsto (F ∘ μs) atTop (𝓝 c)) : F μ = c := by
+  have h : ClusterPt (F μ) (map (F ∘ μs) atTop) := hμ.tendsto_comp (hF.tendsto μ)
+  exact eq_of_nhds_neBot (h.mono hc)
+
+/-- **Thin windows are exact for period 2**: the LP values of the `3 × (n + 1)` pair windows
+converge to the largest density of an invariant measure on period-2 orbits. -/
+theorem tendsto_c2thin : Tendsto c2thin atTop (𝓝 cstar2) := by
+  have hanti : Antitone c2thin := antitone_nat_of_succ_le c2thin_antitone
+  have hbdd : BddBelow (Set.range c2thin) := ⟨cstar2, by rintro _ ⟨n, rfl⟩; exact cstar2_le_c2thin n⟩
+  have hlim := tendsto_atTop_ciInf hanti hbdd
+  set Lst := ⨅ n, c2thin n with hLst
+  have hge : cstar2 ≤ Lst := le_ciInf cstar2_le_c2thin
+  -- the objectives of the near-optimal points converge to `Lst`
+  have hobj : Tendsto (fun n => obj (pbest n)) atTop (𝓝 Lst) := by
+    have hlow : Tendsto (fun n : ℕ => c2thin n - 1 / ((n : ℝ) + 1)) atTop (𝓝 Lst) := by
+      simpa using hlim.sub tendsto_one_div_add_atTop_nhds_zero_nat
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le hlow hlim (fun n => (pbest_spec n).2.le)
+      (fun n => obj_le_c2thin (pbest_spec n).1)
+  -- a cluster point of the averaged boxes
+  obtain ⟨μ, hμ⟩ := exists_clusterPt_of_compactSpace (map μseq atTop)
+  have hμ' : MapClusterPt μ atTop μseq := hμ
+  -- its density
+  set densF : Ω2 →ᵇ ℝ := BoundedContinuousFunction.mkOfBound ⟨dens, continuous_dens⟩ 1
+    fun x y => by
+      simp only [ContinuousMap.coe_mk, Real.dist_eq]
+      rw [abs_le]; constructor <;> linarith [dens_nonneg x, dens_le_one x, dens_nonneg y,
+        dens_le_one y]
+  have hdens : ∫ ω, dens ω ∂(μ : Measure Ω2) = Lst := by
+    have := eq_of_mapClusterPt hμ'
+      (ProbabilityMeasure.continuous_integral_boundedContinuousFunction densF) (c := Lst) ?_
+    · simpa [densF] using this
+    · refine (hobj.comp (tendsto_add_atTop_nat 2)).congr' (Eventually.of_forall fun L => ?_)
+      simp only [Function.comp_apply, μseq, densF, BoundedContinuousFunction.mkOfBound_coe,
+        ContinuousMap.coe_mk]
+      exact (integral_dens_μbox (by omega) (pbest_spec (L + 2)).1).symm
+  -- invariance under the unit translations
+  have hgen : ∀ u : ℤ × ℤ, (u = (1, 0) ∨ u = (0, 1)) → (μ : Measure Ω2).map (shift u) = μ := by
+    intro u hu
+    refine ext_of_forall_integral_eq_of_IsFiniteMeasure fun f => ?_
+    rw [integral_map (measurable_shift u).aemeasurable f.continuous.aestronglyMeasurable]
+    have hcont : Continuous fun ν : ProbabilityMeasure Ω2 =>
+        ∫ ω, (f.compContinuous ⟨shift u, continuous_shift u⟩) ω ∂(ν : Measure Ω2) -
+          ∫ ω, f ω ∂(ν : Measure Ω2) :=
+      (ProbabilityMeasure.continuous_integral_boundedContinuousFunction _).sub
+        (ProbabilityMeasure.continuous_integral_boundedContinuousFunction _)
+    have := eq_of_mapClusterPt hμ' hcont (c := 0) ?_
+    · simp only [BoundedContinuousFunction.compContinuous_apply, ContinuousMap.coe_mk] at this
+      linarith
+    · rw [tendsto_zero_iff_abs_tendsto_zero]
+      refine squeeze_zero (fun _ => abs_nonneg _) (fun L => ?_)
+        ((tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop).comp
+          (tendsto_add_atTop_nat 1) : Tendsto (fun L : ℕ => 2 * ‖f‖ / ((L + 1 : ℕ) : ℝ)) atTop (𝓝 0))
+      simp only [Function.comp_apply, μseq, BoundedContinuousFunction.compContinuous_apply,
+        ContinuousMap.coe_mk]
+      exact near_invariant (by omega) (pbest_spec (L + 2)).1 f u hu
+  have hinv : Invariant (μ : Measure Ω2) :=
+    invariant_of_gen _ (hgen _ (Or.inl rfl)) (hgen _ (Or.inr rfl))
+  -- no rule violations
+  have hbad : (μ : Measure Ω2) badSet = 0 := by
+    have := eq_of_mapClusterPt hμ'
+      (ProbabilityMeasure.continuous_integral_boundedContinuousFunction badF) (c := 0)
+      (tendsto_const_nhds.congr' (Eventually.of_forall fun L =>
+        (integral_badF_μbox (pbest_spec (L + 2)).1).symm))
+    rw [integral_badF] at this
+    exact (measureReal_eq_zero_iff).1 this
+  have hX : (μ : Measure Ω2) X2ᶜ = 0 := by
+    have hsub : X2ᶜ ⊆ ⋃ v : ℤ × ℤ, shift v ⁻¹' badSet := by
+      intro ω hω
+      rw [Set.mem_compl_iff, mem_X2_iff, not_forall] at hω
+      obtain ⟨v, hv⟩ := hω
+      exact Set.mem_iUnion.2 ⟨v, by simpa [badSet, ruleAt_shift] using hv⟩
+    refine measure_mono_null hsub (measure_iUnion_null fun v => ?_)
+    rw [← Measure.map_apply (measurable_shift v) measurableSet_badSet, hinv v, hbad]
+  have hle : Lst ≤ cstar2 :=
+    le_csSup cstar2_set_bddAbove ⟨μ, inferInstance, hinv, hX, hdens⟩
+  rw [← le_antisymm hle hge]
+  exact hlim
+
 end Thin
 
 end
