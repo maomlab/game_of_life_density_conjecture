@@ -82,6 +82,10 @@ is **not** proved here (the oscillator density conjecture is open).  What is pro
   vectors `(±4, ±1)`, `(±1, ±4)`: one certificate and the grid symmetries of
   `GolDensity/Symmetry.lean`); `short_period_density_sup17` — for these `s`, other than
   `(±1, ±1)`, the bound `1/2` is attained;
+* `period2_density_sup_sq26` — every period-2 oscillator invariant under `(±5, ±1)` or `(±1, ±5)`
+  has density at most `1/2`, attained by a still life (`GolDensity/TwistedP2.lean`,
+  `GolDensity/TwistedP2Sharp.lean`; the certificate is the heaviest-walk potential of a de Bruijn
+  graph, found without linear programming);
 * `oscillator_density_le_half_of_st_period` — the conjecture holds for every oscillator whose
   `k`-th generation is its own translate by `(a, b)`, for `k ∈ {1, 2}`, `|a|, |b| ≤ k` and
   `gcd(a, b, k) = 1` (`GolDensity/SpaceTimeCerts.lean`, checker `GolDensity/SpaceTime.lean`);

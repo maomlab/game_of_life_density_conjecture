@@ -1010,7 +1010,14 @@ small), then E3 (a structural reduction), then E4.
   pausing all but one (`kill -STOP`, resume when the previous exits) finished each in minutes.
   **Build such modules one at a time.** `DensBound.flipY`, `.swapXY` (all periods) carry the bound
   to the other seven vectors. The period-2 (4, 1) certificate above is now implied.
-* **(5, ±1) and (±1, 5), period 2: exact certificate, Lean build in progress.**
+* **VERIFIED: `period2_density_le_half_of_period_sq26`, `period2_density_sup_sq26`**
+  (`GolDensity/TwistedP2.lean`, `GolDensity/TwistedP2Sharp.lean`; 69 audited theorems, standard
+  axioms). Every period-2 oscillator invariant under (±5, ±1) or (±1, ±5) has density ≤ 1/2, attained
+  by the still life `w51` (the word 10000111 along i − 5j, the shortest cycle of tight edges).
+  Kernel: 256 prefix lemmas in 16 modules, 2.6 CPU-h user time, ≤ 22 GB per module (3 in parallel;
+  each prefix lemma ≈ 30 s regardless of its pattern count). The period-2 (4, 1) certificate was
+  removed: `oscillator_density_le_half_of_short_period17` covers (4, 1) for every period.
+  How the certificate was found:
   `search/p2_vector_potential.py 5`: with weights wt − 1 the heaviest-walk potential of the de
   Bruijn graph reaches a fixed point after 42 iterations (8 s), so wt − 1 + h(u) − h(v) ≤ 0 on all
   16 977 920 edges: an exact integer certificate, max density ≤ 1/2. The D = 6 twisted window with

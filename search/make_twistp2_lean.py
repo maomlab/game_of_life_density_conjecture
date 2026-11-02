@@ -1,9 +1,9 @@
 """Write GolDensity/TwistedP2.lean from the exported period-2 twisted certificates
 (gcert_export.py twist2 ...): every period-2 oscillator invariant under one of the given translations
-has density at most 1/2.  For a certificate of (p, q) with p > q > 0 it also writes the collecting
+has density at most 1/2.  The (4, 1) family is covered for every period by ShortPeriod17.lean.  For a certificate of (p, q) with p > q > 0 it also writes the collecting
 theorem for |s|^2 = p^2 + q^2: the other vectors (p, -q), (q, p), (q, -p) and the negatives follow by
 the grid symmetries of GolDensity/Symmetry.lean.
-usage: python3 search/make_twistp2_lean.py 4x1 [5x1]   (run from the repository root)"""
+usage: python3 search/make_twistp2_lean.py 5x1 [...]   (run from the repository root)"""
 import os
 import re
 import sys
@@ -84,12 +84,15 @@ src = "\n".join(imports) + f"""
 /-!
 # Period-2 oscillators invariant under the twisted translations {fam_doc}
 
-The first translations beyond `oscillator_density_le_half_of_short_period` (`|s|² ≤ 16`).  For
-period 2 the twisted window of `search/twist.py` (two generations of the representatives with
-`|d| ≤ D`) also carries `lifeBack` constraints (`period2=True`), and the certificate LP has value
-exactly `1/2` (`search/gcert_export.py twist2`).  The bound is the exact maximal cycle mean of the
-one-dimensional rule that Life induces on configurations invariant under `(s, 1)`
-(`search/p2_vector_maxmean.py`), and it is attained for `(4, 1)` by vertical stripes.
+Beyond `oscillator_density_le_half_of_short_period17` (`|s|² ≤ 17`, every period).  For period 2
+the twisted window of `search/twist.py` (two generations of the representatives with `|d| ≤ D`)
+also carries `lifeBack` constraints (`period2=True`).  A configuration invariant under `(S, 1)` is
+determined by one row, on which Life acts as a one-dimensional rule of radius `S + 1`; with
+`D = S + 1` the transfer along `e` is a table on the de Bruijn states of that rule, and the
+heaviest-walk potential of the window's transfer graph (weights: live cells at the centre over both
+generations minus `1`) is an exact certificate with value `1/2`, found without linear programming
+(`search/gcert_export.py twist2 S 1 1/2 ... S+1 pot`).  The grid symmetries of
+`GolDensity/Symmetry.lean` carry it to the other vectors of the same length.
 -/
 
 open Finset

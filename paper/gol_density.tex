@@ -1098,6 +1098,7 @@ Lean name & statement & file \\
 \lean{short\_period\_density\_sup} & for these $s$ other than $(\pm1,\pm1)$: $1/2$ is attained & \lean{ShortPeriodSharp} \\
 \lean{oscillator\_density\_le\_half\_of\_short\_period17} & \textbf{any period vector $s\ne0$ with $|s|^2\le17$: density $\le 1/2$} & \lean{ShortPeriod17} \\
 \lean{short\_period\_density\_sup17} & for these $s$ other than $(\pm1,\pm1)$: $1/2$ is attained & \lean{ShortPeriod17} \\
+\lean{period2\_density\_sup\_sq26} & $F^2(x)=x$, period vector $(\pm5,\pm1)$ or $(\pm1,\pm5)$: maximal density exactly $1/2$ & \lean{TwistedP2Sharp} \\
 \lean{diagonal\_period\_density\_sup} & $s=(\pm1,\pm1)$: maximal density exactly $3/8$ & \lean{ShortPeriodSharp} \\
 \lean{oscillator\_density\_le\_half\_of\_translate} & \textbf{$F^k(x)$ a translate of $x$ by $(a,b)$, $k\le2$, $|a|,|b|\le k$, $(a,b,k)\ne(0,0,2)$: density $\le 1/2$} & \lean{SpaceTimeEven} \\
 \lean{st\_translate\_density\_sup} & for these $(a,b,k)$ with $(a,b)\ne(\pm1,\pm1)$: $1/2$ is attained & \lean{SpaceTimeEven} \\
@@ -1124,6 +1125,7 @@ $2679/5000$ & $3\times3$ pair window; 9 \texttt{life}, 9 \texttt{lifeBack}; $e_1
 $1/2$ (period $3$) & $3\times3\times3$, references modulo $(0,0,3)$; $e_1,e_2$ split by generation, two-cell $e_3$; $\mathrm{den}=3\cdot10^6$ & branch and bound, 4096 prefixes & $2^{27}$ ($8488123$ admissible) & $\approx21$ CPU-h \\
 $8/15$ (one phase, period 2) & $x$ on $4\times3$, $F(x)$ on $3\times3$ (21 cells); 9 \texttt{life}, 9 \texttt{lifeBack}; $e_1,e_2$; $\mathrm{den}=1.5\cdot10^7$ & branch and bound, 256 prefixes & $2^{21}$ ($176503$ admissible) & \PtwoKernel \\
 $1/2$ (period vector $(4,1)$) & representatives $|d|\le5$ in two generations (22 cells); 11 \texttt{life} modulo $(4,1)$; $e$ split into five tables on $6\times2$ cells, $e_3$; $\mathrm{den}=10^6$ & branch and bound, 64 prefixes & $2^{22}$ ($659729$ admissible) & $\approx1.6$ CPU-h \\
+$1/2$ (period 2, period vector $(5,1)$) & representatives $|d|\le6$ in two generations (26 cells); 13 \texttt{life}, 13 \texttt{lifeBack} modulo $(5,1)$; $e$ on $12\times2$ cells (heaviest-walk potential, no LP), $e_3$ on the centre; $\mathrm{den}=2$ & branch and bound, 256 prefixes & $2^{26}$ ($2225380$ admissible) & $\approx2.6$ CPU-h \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1489,7 +1491,34 @@ In particular every cycle of Life on a torus $\Z^2/\Lambda$ whose lattice $\Lamb
 nonzero vector of length at most $\sqrt{17}$ has density at most $1/2$, however large the torus. The
 cylinder certificate for $(0,4)$ is the transpose of the one for $(4,0)$, by the symmetry
 $(i,j)\mapsto(j,i)$ of Life, checked again exactly. The first vectors not covered are
-$(\pm3,\pm3)$, for which the windows we could solve give only $2/3$. The diagonal translations behave differently.
+$(\pm3,\pm3)$, for which the windows we could solve give only $2/3$.
+
+For period 2 we also settle the translations $(\pm5,\pm1)$ and $(\pm1,\pm5)$, with a certificate
+found without linear programming. (The vectors $(\pm4,\pm2)$, $(\pm2,\pm4)$ of length $\sqrt{20}$
+remain open.)
+
+\begin{theorem}[\lean{period2\_density\_sup\_sq26}]\label{thm:sq26}
+Every oscillator $x$ with $F^2(x)=x$ that is invariant under one of the translations $(\pm5,\pm1)$,
+$(\pm1,\pm5)$ has density at most $1/2$, and no smaller constant holds.
+\end{theorem}
+
+A configuration invariant under $(5,1)$ is determined by one row, and Life acts on that row as a
+one-dimensional rule whose neighbours sit at the offsets $\pm1,\pm4,\pm5,\pm6$. A period-2 history
+is then a bi-infinite walk in a de Bruijn graph. Its states are $12$ consecutive cells in both
+phases, its edges are the windows of $13$ cells that obey the rule at their centre in both phases,
+and the density of the history is the mean number of live centre cells per edge, divided by $2$.
+Give each edge the weight $\mathrm{wt}(e)-1$, where $\mathrm{wt}(e)$ counts its live centre cells, and
+let $h(v)$ be the heaviest walk ending at the state $v$. Computing $h$ by repeated relaxation stops
+after $42$ rounds, so no cycle has positive weight, and $\mathrm{wt}(e)-1+h(u)-h(v)\le0$ on every
+edge $u\to v$. This potential is an exact certificate. As a
+certificate in the sense of \cref{sec:certs} it is the twisted window with $|d|\le6$ ($26$ cells)
+with the transfer along $e$ left unsplit; the partial constraints at the other representatives
+leave $2\,225\,380$ admissible patterns, and the potential of this smaller transfer graph has
+$340\,646$ leaves. The bound is attained by a still life: the shortest cycle of edges with
+equality is the word $10000111$ along the diagonals $i-5j$, of density exactly $1/2$. For other
+periods the question is open: the potential method needs the de Bruijn structure of period 2.
+
+The diagonal translations behave differently.
 
 \begin{theorem}[\lean{diagonal\_oscillator\_density\_sup}]\label{thm:diagonal}
 Every oscillator invariant under the translation by $(1,1)$ has density at most $3/8$, and no

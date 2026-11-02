@@ -1,0 +1,4 @@
+certTwP25x1: |W|=26 patterns=2225380
+potential: fixed point after 41 iterations, 1812790 states, values [1427395, 312766, 60886, 10413, 1232, 97, 1]
+exact check: max 1 <= C 1 True
+wrote CertTwP25x1: 6673000 bytes, R=8, files=16, c/den=1/2, K=0
