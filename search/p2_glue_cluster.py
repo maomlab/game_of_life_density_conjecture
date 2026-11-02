@@ -11,7 +11,8 @@ allows only about d glue windows, glue costs add up; if it allows many, dense cl
 cheap and they are the configurations to understand.
 With FAKE=1 the windows counted are those equal to a glue pattern of the cheapest fake solution
 (logs/p2_vertex_KL.npy) instead of all glue windows; NS=48,50 restricts the tori to those sizes.
-usage: [JOBS=10] [NMIN=9] [DMAX=6] [FAKE=1] [NS=..] python3 p2_glue_cluster.py COLS ROWS NMAX
+Each torus gets TLIM seconds; a count found when the time runs out is a lower bound (printed m+).
+usage: [JOBS=10] [NMIN=9] [DMAX=6] [FAKE=1] [NS=..] [TLIM=..] python3 p2_glue_cluster.py COLS ROWS NMAX
        (run from search/)"""
 import os
 import sys
@@ -19,6 +20,7 @@ import time
 from multiprocessing import Pool
 import numpy as np
 from pysat.card import ITotalizer
+from pysat.solvers import Cadical195
 from p2avg_lp import setup
 from certlib import admissible_patterns
 from p2_coboundary import patterns
@@ -27,6 +29,7 @@ from p2_glue_torus import torus_solver
 k, l, NMAX = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
 NMIN = int(os.environ.get('NMIN', '9'))
 DMAX = int(os.environ.get('DMAX', '6'))
+TLIM = float(os.environ.get('TLIM', '1e9'))       # seconds per torus
 W, cons, terms = setup(k, l)
 half = k * l
 mask = (1 << half) - 1
@@ -42,29 +45,35 @@ if FAKE:
 
 
 def cluster(lat):
-    """Largest number of glue windows for each deficit d = 0..DMAX (-1: no orbit with that deficit)."""
+    """Per deficit d = 0..DMAX: the largest number of counted windows of an orbit with deficit <= d
+    (0 if no such orbit has one) and whether it is exact."""
     a, b, s = lat
     N = a * b
-    S, var, X = torus_solver(a, b, s)
+    S, var, X = torus_solver(a, b, s, Cadical195)
     top = len(var)
     g = []
     for j in range(b):
         for i in range(a):
             for tau in (0, 1):
                 wv = [X(t + tau, i + wi, j + wj) for (wi, wj, t) in W]
-                if FAKE:                  # one indicator per fake glue pattern: it forces the window
+                if FAKE:                  # window indicator -> one of the fake patterns (one indicator each)
+                    top += 1
+                    y = top
+                    g.append(y)
+                    alts = []
                     for p in FAKEPATS:
                         req, ok = {}, True
                         for n, v in enumerate(wv):
                             if req.setdefault(v, (p >> n) & 1) != (p >> n) & 1:
                                 ok = False
                                 break
-                        top += 1
-                        g.append(top)
                         if not ok:
-                            S.add_clause([-top])
+                            continue
+                        top += 1
+                        alts.append(top)
                         for v, bit in req.items():
                             S.add_clause([-top, v if bit else -v])
+                    S.add_clause([-y] + alts)
                     continue
                 top += 1
                 g.append(top)
@@ -83,19 +92,31 @@ def cluster(lat):
     nong = ITotalizer(lits=[-v for v in g], ubound=len(g), top_id=dead.top_id)
     for cl in nong.cnf.clauses:
         S.add_clause(cl)
-    out = []
+    deadline = time.time() + TLIM
+
+    def solve(asm):                       # True / False, or None when the time budget runs out
+        while time.time() < deadline:     # CaDiCaL cannot be interrupted: chunks of conflicts
+            S.conf_budget(50000)
+            r = S.solve_limited(assumptions=asm)
+            if r is not None:
+                return r
+        return None
+
+    count = lambda model: sum(1 for v in g if model[v - 1] > 0)
+    # translations and the time shift act transitively on the 2N windows and keep the deficit, so an
+    # orbit with a counted window may be assumed to have one at window 0; this anchors every query
+    # (plain existence at deficit <= d, i.e. the largest density on the torus, is much harder)
+    out = []                              # per d: (m, exact); m = 0: no orbit with a counted window
     m = 0
     for d in range(DMAX + 1):
-        asm = [-dead.rhs[N + d]]
-        if not S.solve(assumptions=asm):
-            out.append(-1)
-            continue
-        while True:
-            model = S.get_model()
-            m = max(m, sum(1 for v in g if model[v - 1] > 0))
-            if m >= len(g) or not S.solve(assumptions=asm + [-nong.rhs[len(g) - m - 1]]):
+        asm = [-dead.rhs[N + d], g[0]]
+        r = False
+        while m < len(g):
+            r = solve(asm + [-nong.rhs[len(g) - m - 1]])
+            if r is not True:
                 break
-        out.append(m)
+            m = max(m, count(S.get_model()))
+        out.append((m, r is False))
     S.delete()
     return N, lat, out
 
@@ -108,14 +129,19 @@ if __name__ == '__main__':
     best, left = {}, {}
     for L in lat:
         left[L[0] * L[1]] = left.get(L[0] * L[1], 0) + 1
-    print("largest number of glue windows (of 2N) for each deficit d (-: no orbit with deficit <= d);"
-          " each N is printed when all its tori are done", flush=True)
+    print("largest number of counted windows (of 2N) in an orbit with deficit <= d (m+: lower bound,"
+          " time out); each torus is printed as it finishes, each N when all its tori are", flush=True)
+    fmt = lambda m, ex: f"{m}{'' if ex else '+'}"
     with Pool(int(os.environ.get('JOBS', '10'))) as pool:
         for N, L, out in pool.imap_unordered(cluster, lat):
-            cur = best.setdefault(N, [(-1, None)] * (DMAX + 1))
-            best[N] = [max(c, (o, L)) if o >= 0 else c for c, o in zip(cur, out)]
+            print(f"    N={N} <({L[0]},0),({L[2]},{L[1]})>: " + " ".join(fmt(m, ex) for m, ex in out)
+                  + f" ({time.time() - t0:.0f}s)", flush=True)
+            # per d: largest m, whether it is exact (every torus decided), and a torus attaining it
+            cur = best.setdefault(N, [(0, True, None)] * (DMAX + 1))
+            best[N] = [(max(c[0], m), c[1] and ex, L if m > c[0] else c[2]) for c, (m, ex) in zip(cur, out)]
             left[N] -= 1
             if left[N] == 0:
-                row = " ".join(f"d={d}:{'-' if m < 0 else f'{m}/{2 * N}'}" for d, (m, L) in enumerate(best[N]))
-                print(f"  N={N}: {row} ({time.time() - t0:.0f}s)", flush=True)
-    np.save(f"logs/p2_glue_cluster_{k}{l}{'_fake' if FAKE else ''}.npy", np.array([[N] + [m for m, L in best[N]] for N in sorted(best)]))
+                row = " ".join(f"d={d}:{fmt(m, ex)}" for d, (m, ex, L) in enumerate(best[N]))
+                print(f"  N={N} (of {2 * N} windows): {row} ({time.time() - t0:.0f}s)", flush=True)
+    np.save(f"logs/p2_glue_cluster_{k}{l}{'_fake' if FAKE else ''}.npy",
+            np.array([[N] + [m for m, ex, L in best[N]] + [ex for m, ex, L in best[N]] for N in sorted(best)]))

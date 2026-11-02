@@ -1,0 +1,23 @@
+3x4: 679842 admissible, 677704 glue
+  lam 0.000000: value 0.514619883, glue frequency 0.2316, density 0.514620
+  lam 0.063125: value 0.502101827, glue frequency 0.1770, density 0.513274
+  lam 0.075000: value 0.500000011, glue frequency 0.0330, density 0.502477
+  threshold lam* = 0.075000 ~ 3/40
+     4018.15 real      3827.04 user        27.62 sys
+          3473080320  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              222306  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+             1974729  involuntary context switches
+      33110626899399  instructions retired
+      12009148032242  cycles elapsed
+           692685656  peak memory footprint

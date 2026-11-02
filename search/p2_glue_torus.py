@@ -30,7 +30,7 @@ DMAX = 6                                   # deficits above DMAX are reported as
 VERTEX = bool(int(os.environ.get('VERTEX', '0')))   # patterns: glue of logs/p2_vertex_KL.npy
 
 
-def torus_solver(a, b, s):
+def torus_solver(a, b, s, solver=Cadical153):
     """Solver with the clauses of F^2(x) = x on the torus <(a,0),(s,b)>; returns the solver, the
     variable of each cell (t, i, j) of the fundamental domain, and X(t, i, j), the variable of any
     cell of the plane."""
@@ -43,7 +43,7 @@ def torus_solver(a, b, s):
             for i in range(a):
                 var[(t, i, j)] = len(var) + 1
     X = lambda t, i, j: var[(t % 2,) + cell(i, j)]
-    S = Cadical153()
+    S = solver()
     for t in (0, 1):
         for j in range(b):
             for i in range(a):

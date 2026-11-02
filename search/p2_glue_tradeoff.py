@@ -5,8 +5,9 @@ cells).  The LP is solved with objective density - lam * [glue] for a range of l
 optimum of maximal support (IPM row duals) gives a point (phi, density) on the upper concave
 envelope.  lam = 0 is the plain LP; large positive lam forbids glue (value 1/2); large negative lam
 asks for glue only.
-usage: python3 p2_glue_tradeoff.py COLS ROWS      (run from search/)"""
+usage: python3 p2_glue_tradeoff.py COLS ROWS [thresh]      (run from search/; thresh: lam* by Newton)"""
 import sys
+from fractions import Fraction
 import numpy as np
 import highspy
 import scipy.sparse as sp
@@ -48,6 +49,20 @@ def solve(v):
 
 
 print(f"{k}x{l}: {N} admissible, {int(glue.sum())} glue", flush=True)
+if len(sys.argv) > 3 and sys.argv[3] == "thresh":
+    # lam* = smallest lam with LP value 1/2 (no glue): density <= 1/2 + lam* phi on this window.
+    # f(lam) = max (density - lam glue) is convex and piecewise linear, so Newton from lam = 0 (each
+    # optimum mu gives the subgradient -glue(mu)) increases to lam* and stops after finitely many solves
+    lam = 0.0
+    while True:
+        c, mu = solve(dens - lam * glue)
+        d, phi = np.dot(mu, dens), mu[glue].sum()
+        print(f"  lam {lam:.6f}: value {c:.9f}, glue frequency {phi:.4f}, density {d:.6f}", flush=True)
+        if c <= 0.5 + 1e-7 or phi < 1e-9:
+            break
+        lam += (c - 0.5) / phi
+    print(f"  threshold lam* = {lam:.6f} ~ {Fraction(lam).limit_denominator(1000)}", flush=True)
+    sys.exit()
 for lam in (2.0, 0.5, 0.2, 0.1, 0.05, 0.02, 0.0, -0.02, -0.05, -0.1, -0.2, -0.5, -2.0):
     c, mu = solve(dens - lam * glue)
     print(f"  lam {lam:+.2f}: glue frequency {mu[glue].sum():.4f}, density {np.dot(mu, dens):.6f}", flush=True)
