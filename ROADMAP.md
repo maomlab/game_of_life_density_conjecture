@@ -229,16 +229,20 @@ Experiments, in order:
    glue version.
 2. *Compensation side, evidence only.* Real configurations pay for glue: exactly in five
    translation families (density ≤ 1/2 − κφ, κ = 1/56 … 1/14, and density-1/2 histories have no
-   glue); on tori a glue window costs 1–2 cells (G3), and the glue of the 20/39 fake vertex costs
-   ≥ 1 cell per occurrence without clustering (N ≤ 52, deficit ≤ 6). Against: glue can be locally
-   optimal in a sparse environment (G4), so the cost is not always paid inside a small ball.
+   glue); on tori a glue window costs 1–2 cells (G3); the glue of the 20/39 fake vertex costs
+   ≥ 1 cell per occurrence without clustering (N ≤ 52, deficit ≤ 6); the glue of the 3×4 fake
+   solutions costs ≥ 1/8 cell per window and lines oscillating domain walls in the stripe still
+   life (1/4 cell per window along a wall). Against: glue can be locally optimal in a sparse
+   environment (G4), so the cost is not always paid inside a small ball.
 3. *How fake solutions are made.* Genuine pieces (87% from (5,1)-family windows for the 20/39
    vertex) joined by glue that the relaxation spreads thinly at no cost; reality charges per
    occurrence.
 4. *Missing.* A valid inequality for real configurations that charges each glue occurrence. By
    the constraint above it cannot be checked inside a fixed window; candidates are global
    arguments within a symmetry class (de Bruijn potentials, which settle the families) or deficit
-   transported along a defect.
+   transported along a defect. The 3×4 walls make the second concrete: the cost of a wall is
+   proportional to its length, so a charge sent along the wall (cylinder transfer across it) is
+   the natural target.
 
 **Next ideas, in order of value per effort.**
 1. *Glue across heights:* the glue grew from 18% (3×3) to 23% (3×4). Repeat on 3×5 or 3×6 from the GPU
@@ -1005,6 +1009,33 @@ small), then E3 (a structural reduction), then E4.
   costs a cell. Solver note: anchor one counted window at the origin (translations and the time
   shift act transitively on the 2N windows); plain existence at deficit ≤ d is the max-density
   problem on the torus and much harder for SAT.
+* **3×4: the cheapest fake solutions glue the five 4×3 oscillators; their glue is real and lines
+  domain walls** (`p2_glue_vertex.py 3 4 0.07`, `p2_glue_torus.py 3 4 52` with `VERTEX=1`,
+  `p2_glue_cluster.py 3 4 52` with `FAKE=1 NMIN=30`; logs `p2_glue_vertex_34.log`,
+  `p2_glue_torus_34_vertex.log`, `p2_glue_cluster_34_fake.log`).
+  - Fake solutions: on the last linear piece below λ* = 3/40 (IPM at λ = 0.07, maximal support)
+    every optimum has density 58/113 and glue frequency 20/113 (210 patterns). Mass: genuine mixed
+    windows 65%, all from the five oscillators of `period2_density_le_half_add_forbidden43` (212:
+    32%, 164: 12%, 92: 11%, 384: 7%, 436: 4%); static 17%; glue 18% on 40 windows of weight 1/226
+    each (5 classes of 8 under the phase swap and the two mirrors).
+  - All 40 glue windows are real and cheaper than the 3×3 ones: first on N = 30; smallest deficit
+    1 (16 windows, N = 33, 37), 2, 3 and 4 (8 each).
+  - They cluster (all tori 30 ≤ N ≤ 52, deficit ≤ 6, exact): deficit 1 allows 8 fake windows
+    (N = 33, 37) and deficit 2 allows 16 on ⟨(6,0),(3,7)⟩ (N = 42). The smallest cost found is
+    1/8 cell per fake window.
+  - The mechanism is a domain wall (`logs/p2_glue_cluster_34_fake_walls.log`, `AS=6`). On
+    ⟨(6,0),(s,b)⟩ with b = 7, …, 14 (N ≤ 84) deficit 2 allows 8 fake windows for every s (exact for
+    b ≤ 13, a lower bound on four lattices with b = 14; 16 on ⟨(6,0),(3,7)⟩), and deficit 4 allows
+    16 (two walls) on ⟨(6,0),(1,12)⟩ and ⟨(6,0),(5,12)⟩. The orbit is
+    the vertical-stripe still life with one horizontal wall, two rows thick, that oscillates with
+    period 2 (phase 1 = phase 0 mirrored); per 6 columns the wall costs 2 cells and carries 8 fake
+    windows. Walls b rows apart give density 1/2 − φ_fake/4 for every b.
+  So glue still costs density in every orbit found, but less per occurrence as the window grows
+  (3×3: at least a cell; 3×4: 1/4 cell along a wall, 1/8 on special small tori), and occurrences
+  share the cost along 1-D defects. The dangerous configurations on 3×4 are walls between stripe
+  domains, line defects whose cost is proportional to their length. A charging argument has to
+  transport the deficit along the wall (non-local in one direction only). Walls invariant under
+  (6, 0) live on the width-6 cylinder, where the transfer method of `p2_critical.py` applies.
 * **Side result: period vectors (s, ±1) for s = 4, 5 are settled computationally**
   (`search/p2_vector_maxmean.py S`). A configuration invariant under (s, 1) is determined by one
   row, and Life acts on it as a 1-D rule of radius s + 1; period-2 histories are walks in a de

@@ -1,0 +1,20 @@
+3x4, lam 0.07: value 0.500884956; support 210 patterns (40 glue); density 0.513274; glue frequency 0.176991 (1075s)
+  glue weights: largest [0.00442, 0.00442, 0.00442, 0.00442, 0.00442, 0.00442, 0.00442, 0.00442, 0.00442, 0.00442]; patterns carrying 50/90/99% of the glue mass: [20, 36, 40]
+     1126.97 real      1112.06 user        12.29 sys
+          2822930432  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              179752  page reclaims
+                 163  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  41  voluntary context switches
+              257556  involuntary context switches
+      12371732715382  instructions retired
+       3792968309631  cycles elapsed
+           665093656  peak memory footprint

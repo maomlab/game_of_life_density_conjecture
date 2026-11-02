@@ -10,9 +10,10 @@ indicator excludes every allowed pattern; cardinalities by incremental totalizer
 allows only about d glue windows, glue costs add up; if it allows many, dense clusters of glue are
 cheap and they are the configurations to understand.
 With FAKE=1 the windows counted are those equal to a glue pattern of the cheapest fake solution
-(logs/p2_vertex_KL.npy) instead of all glue windows; NS=48,50 restricts the tori to those sizes.
+(logs/p2_vertex_KL.npy) instead of all glue windows; NS=48,50 restricts the tori to those sizes,
+AS=6 to the tori <(6,0),(s,b)>.
 Each torus gets TLIM seconds; a count found when the time runs out is a lower bound (printed m+).
-usage: [JOBS=10] [NMIN=9] [DMAX=6] [FAKE=1] [NS=..] [TLIM=..] python3 p2_glue_cluster.py COLS ROWS NMAX
+usage: [JOBS=10] [NMIN=9] [DMAX=6] [FAKE=1] [NS=..] [AS=..] [TLIM=..] python3 p2_glue_cluster.py COLS ROWS NMAX
        (run from search/)"""
 import os
 import sys
@@ -125,7 +126,9 @@ if __name__ == '__main__':
     t0 = time.time()
     print(f"{k}x{l}: {len(ALLOWED)} allowed of {len(pats)} admissible patterns", flush=True)
     sizes = [int(v) for v in os.environ['NS'].split(',')] if 'NS' in os.environ else range(NMIN, NMAX + 1)
-    lat = [(a, n // a, s) for n in sizes for a in range(1, n + 1) if n % a == 0 for s in range(a)]
+    AS = [int(v) for v in os.environ['AS'].split(',')] if 'AS' in os.environ else None
+    lat = [(a, n // a, s) for n in sizes for a in range(1, n + 1) if n % a == 0 and (AS is None or a in AS)
+           for s in range(a)]
     best, left = {}, {}
     for L in lat:
         left[L[0] * L[1]] = left.get(L[0] * L[1], 0) + 1

@@ -2156,7 +2156,12 @@ background. Occurrences do not share this cost: on every torus with $40$ to $52$
 that lacks $d\le6$ live cells contains at most $2d$ of these windows (\lean{search/p2\_glue\_cluster.py}),
 so its density is at most $\frac12-\varphi/2$. The relaxation credits glue less as the window grows:
 the smallest $\lambda$ with density at most $\frac12+\lambda\varphi$ is $1/4$ on $3\times3$ and $3/40$
-on $3\times4$ (\lean{search/p2\_glue\_tradeoff.py}).
+on $3\times4$ (\lean{search/p2\_glue\_tradeoff.py}). The cheapest fake solutions on $3\times4$
+(density $58/113$) join windows of the five oscillators of the $4\times3$ theorem with $40$ glue
+windows, and in real orbits these do share their cost: they line an oscillating domain wall in the
+vertical-stripe still life, which lacks two live cells and carries eight of them per six columns,
+so walls spaced apart give density $\frac12-\varphi/4$. The configurations to control are line
+defects whose cost is proportional to their length.
 
 \paragraph{The extremal orbits do not conflict.} A certificate of value exactly $1/2$ is tight at
 every window position of every period-2 orbit of density $1/2$, since summed over one period its
