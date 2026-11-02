@@ -38,6 +38,7 @@ import GolDensity
 #print axioms oscillator_density_le_of_period_2x3
 #print axioms oscillator_density_le_of_period_3xm2
 #print axioms oscillator_density_le_half_of_short_period
+#print axioms oscillator_density_le_half_of_short_period17
 #print axioms SCert.sound
 #print axioms SCert.oscillator_density_le
 #print axioms oscillator_density_le_of_st_period_1x0x1
@@ -46,6 +47,7 @@ import GolDensity
 #print axioms oscillator_density_le_half_of_period_h4
 #print axioms oscillator_density_le_half_of_period_v4
 #print axioms short_period_density_sup
+#print axioms short_period_density_sup17
 #print axioms diagonal_period_density_sup
 #print axioms st_period_density_sup
 #print axioms diagonal_light_speed_density_sup

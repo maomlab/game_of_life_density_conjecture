@@ -1,0 +1,18 @@
+certTw4x1: |W|=22 patterns=659729
+|W|=22 patterns=659729 vars=22529 (0s)
+IPM c = 0.500000000000 (1429s)
+slack quantiles ['-3.55e-15', '1.30e-03', '9.71e-03', '3.53e-02', '5.57e-02', '1.73e-01']
+  rows with slack < 1e-09: 70
+  rows with slack < 1e-08: 70
+  rows with slack < 1e-07: 70
+  rows with slack < 1e-06: 70
+  rows with slack < 1e-05: 70
+  rows with slack < 0.0001: 74
+used columns 19963 of 22529
+tight rows 70, columns in them 169
+rank 52 (1429s)
+common denominator 1000000 (1429s)
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (1432s)
+saved logs/certTw4x1.pkl
+exact check: max 500000 <= C 500000 True
+wrote CertTw4x1: 570961 bytes, R=6, files=4, c/den=1/2, K=0

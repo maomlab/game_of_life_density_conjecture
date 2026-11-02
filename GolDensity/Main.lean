@@ -76,10 +76,12 @@ is **not** proved here (the oscillator density conjecture is open).  What is pro
   `(1, 1)` have maximal density exactly `3/8`; `oscillator_density_le_of_period_1x2` and analogues —
   the twisted period vectors `(1, ±2)`, `(2, ±1)`, `(1, ±3)`, `(3, ±1)`, `(2, ±2)`, `(2, ±3)`,
   `(3, ±2)` give `1/2` (`GolDensity/Twisted.lean`);
-* `oscillator_density_le_half_of_short_period` — the conjecture itself holds, for every time
-  period, for every oscillator invariant under a nonzero translation `s` of length at most `4`
-  (`GolDensity/ShortPeriod.lean`); `short_period_density_sup` — for these `s`, other than `(±1, ±1)`,
-  the bound `1/2` is attained (`GolDensity/ShortPeriodSharp.lean`);
+* `oscillator_density_le_half_of_short_period17` — the conjecture itself holds, for every time
+  period, for every oscillator invariant under a nonzero translation `s` of length at most `√17`
+  (`GolDensity/ShortPeriod.lean` for `|s|² ≤ 16`, `GolDensity/ShortPeriod17.lean` for the
+  vectors `(±4, ±1)`, `(±1, ±4)`: one certificate and the grid symmetries of
+  `GolDensity/Symmetry.lean`); `short_period_density_sup17` — for these `s`, other than
+  `(±1, ±1)`, the bound `1/2` is attained;
 * `oscillator_density_le_half_of_st_period` — the conjecture holds for every oscillator whose
   `k`-th generation is its own translate by `(a, b)`, for `k ∈ {1, 2}`, `|a|, |b| ≤ k` and
   `gcd(a, b, k) = 1` (`GolDensity/SpaceTimeCerts.lean`, checker `GolDensity/SpaceTime.lean`);

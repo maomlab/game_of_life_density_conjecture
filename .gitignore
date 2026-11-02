@@ -28,3 +28,4 @@ search/torus/p2dump
 search/logs/certP2T35.pkl
 search/logs/p2_noglue_*_exact.pkl
 search/logs/*.pid
+search/logs/p2_vector_pot_*.npz

@@ -90,7 +90,7 @@ axioms.
 none of its $3\times3$ windows with a changing cell occurs in two particular period-2 oscillators
 has density at most $1/2$.
 (iii) Every period-3 oscillator has density at most $1/2$.
-(iv) Every oscillator that is invariant under a nonzero translation of length at most $4$, or that
+(iv) Every oscillator that is invariant under a nonzero translation of length at most $\sqrt{17}$, or that
 reappears translated by a nonzero vector after one or two generations without moving faster than
 light, has density at most $1/2$. This is best possible except for the diagonal translations
 $(\pm1,\pm1)$; for instance, an oscillator invariant under $(1,1)$ has density at most $3/8$, and
@@ -358,7 +358,7 @@ weighting can give exactly $1/2$, even for still lifes.
   changes state at every step (\cref{sec:period2}). The certificates carry the activity as an
   extra term in their objective.
 \item \emph{Bounds for infinite families} (\cref{sec:new}). The conjecture holds, for every time
-  period, for every oscillator with a nonzero period vector of length at most $4$, and for every
+  period, for every oscillator with a nonzero period vector of length at most $\sqrt{17}$, and for every
   oscillator whose first or second generation is a translate of itself (with the restrictions of
   \cref{thm:spacetime}). The certificates for these families use windows that wrap around a
   cylinder, or around a vector of space-time. The bound $1/2$ is attained in all of these
@@ -1094,8 +1094,10 @@ Lean name & statement & file \\
 \lean{oscillator\_density\_le\_half\_add\_activity} & \textbf{every period: density $\le\frac12+\frac1{20}$ activity} & \lean{Activity} \\
 \lean{oscillator\_density\_le\_half\_of\_period\_h}$a$, \lean{\_v}$a$ & \textbf{period vector $(a,0)$ or $(0,a)$, $a\le\CylMax$: density $\le 1/2$} & \lean{Cylinder} \\
 \lean{oscillator\_density\_le\_of\_period\_1x2}, \dots & period vector \TwistList: density $\le 1/2$ & \lean{Twisted} \\
-\lean{oscillator\_density\_le\_half\_of\_short\_period} & \textbf{any period vector $s\ne0$ with $|s|^2\le16$: density $\le 1/2$} & \lean{ShortPeriod} \\
+\lean{oscillator\_density\_le\_half\_of\_short\_period} & any period vector $s\ne0$ with $|s|^2\le16$: density $\le 1/2$ & \lean{ShortPeriod} \\
 \lean{short\_period\_density\_sup} & for these $s$ other than $(\pm1,\pm1)$: $1/2$ is attained & \lean{ShortPeriodSharp} \\
+\lean{oscillator\_density\_le\_half\_of\_short\_period17} & \textbf{any period vector $s\ne0$ with $|s|^2\le17$: density $\le 1/2$} & \lean{ShortPeriod17} \\
+\lean{short\_period\_density\_sup17} & for these $s$ other than $(\pm1,\pm1)$: $1/2$ is attained & \lean{ShortPeriod17} \\
 \lean{diagonal\_period\_density\_sup} & $s=(\pm1,\pm1)$: maximal density exactly $3/8$ & \lean{ShortPeriodSharp} \\
 \lean{oscillator\_density\_le\_half\_of\_translate} & \textbf{$F^k(x)$ a translate of $x$ by $(a,b)$, $k\le2$, $|a|,|b|\le k$, $(a,b,k)\ne(0,0,2)$: density $\le 1/2$} & \lean{SpaceTimeEven} \\
 \lean{st\_translate\_density\_sup} & for these $(a,b,k)$ with $(a,b)\ne(\pm1,\pm1)$: $1/2$ is attained & \lean{SpaceTimeEven} \\
@@ -1121,6 +1123,7 @@ $5089/10^4$ & $3\times6$ at $t=-1$, $3\times3$ at $t=0$ (27 cells); 9 \texttt{li
 $2679/5000$ & $3\times3$ pair window; 9 \texttt{life}, 9 \texttt{lifeBack}; $e_1,e_2$; $\mathrm{den}=5\cdot10^7$ & DFS, 64 prefixes & $2^{18}$ ($44919$ admissible) & $\approx22$ CPU-min \\
 $1/2$ (period $3$) & $3\times3\times3$, references modulo $(0,0,3)$; $e_1,e_2$ split by generation, two-cell $e_3$; $\mathrm{den}=3\cdot10^6$ & branch and bound, 4096 prefixes & $2^{27}$ ($8488123$ admissible) & $\approx21$ CPU-h \\
 $8/15$ (one phase, period 2) & $x$ on $4\times3$, $F(x)$ on $3\times3$ (21 cells); 9 \texttt{life}, 9 \texttt{lifeBack}; $e_1,e_2$; $\mathrm{den}=1.5\cdot10^7$ & branch and bound, 256 prefixes & $2^{21}$ ($176503$ admissible) & \PtwoKernel \\
+$1/2$ (period vector $(4,1)$) & representatives $|d|\le5$ in two generations (22 cells); 11 \texttt{life} modulo $(4,1)$; $e$ split into five tables on $6\times2$ cells, $e_3$; $\mathrm{den}=10^6$ & branch and bound, 64 prefixes & $2^{22}$ ($659729$ admissible) & $\approx1.6$ CPU-h \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1458,27 +1461,35 @@ representatives with $|d|\le D$ in two generations: $14$--$22$ cells.
 The certificate LP gives exactly $1/2$ for \TwistList, so the conjecture holds for oscillators
 invariant under these translations (\lean{oscillator\_density\_le\_of\_period\_1x2} and
 analogues). Since invariance under $s$ and under $-s$ are the same condition, these certificates
-and the cylinder certificates together cover every short period vector.
+and the cylinder certificates together cover every period vector with $|s|^2\le16$
+(\lean{oscillator\_density\_le\_half\_of\_short\_period}).
 
-\begin{theorem}[\lean{oscillator\_density\_le\_half\_of\_short\_period}]\label{thm:shortperiod}
-Let $s\in\Z^2$, $s\ne0$, with $s_1^2+s_2^2\le16$, and let $x$ satisfy $F^p(x)=x$ for some
+The next vectors are $(\pm4,\pm1)$ and $(\pm1,\pm4)$. For $(4,1)$ the window $|d|\le5$ (22 cells,
+$659\,729$ admissible patterns) gives exactly $1/2$. We split the transfer along $e$ into five
+tables, each on six consecutive representatives in both generations; the LP value stays $1/2$
+and the certificate shrinks to $22\,003$ leaves. The reflection $(i,j)\mapsto(i,-j)$ and the
+transposition $(i,j)\mapsto(j,i)$ commute with $F$ and map boxes to boxes, so they carry the
+bound to the other seven vectors (\lean{DensBound.flipY}, \lean{DensBound.swapXY}).
+
+\begin{theorem}[\lean{oscillator\_density\_le\_half\_of\_short\_period17}]\label{thm:shortperiod}
+Let $s\in\Z^2$, $s\ne0$, with $s_1^2+s_2^2\le17$, and let $x$ satisfy $F^p(x)=x$ for some
 $p\ge1$ and $x(w+s)=x(w)$ for all $w$. Then for every $\varepsilon>0$ there is $N$ with
 $\dens_p(x;v,n)\le\frac12+\varepsilon$ for all $n\ge N$ and all $v$.
 \end{theorem}
 
 The bound is sharp. For every such $s$ other than $(\pm1,\pm1)$ some still life of density
 exactly $1/2$ is invariant under $s$: vertical stripes if $s_1$ is even, horizontal stripes if
-$s_2$ is even, and for $(\pm1,\pm3)$, $(\pm3,\pm1)$ the stripes of the torus
-$\Z^2/\langle(2,0),(1,3)\rangle$, which shift by one column every three rows, and their
-reflections (\lean{short\_period\_density\_sup}). So the maximal density of oscillators
-invariant under a translation of length at most $4$ is exactly $1/2$, except for the diagonal
+$s_2$ is even (this covers $(\pm4,\pm1)$ and $(\pm1,\pm4)$), and for $(\pm1,\pm3)$, $(\pm3,\pm1)$
+the stripes of the torus $\Z^2/\langle(2,0),(1,3)\rangle$, which shift by one column every three
+rows, and their reflections (\lean{short\_period\_density\_sup17}). So the maximal density of
+oscillators invariant under a translation of length at most $\sqrt{17}$ is exactly $1/2$, except for the diagonal
 translations $(\pm1,\pm1)$, where it is exactly $3/8$ (\cref{thm:diagonal}).
 
 In particular every cycle of Life on a torus $\Z^2/\Lambda$ whose lattice $\Lambda$ contains a
-nonzero vector of length at most $4$ has density at most $1/2$, however large the torus. The
+nonzero vector of length at most $\sqrt{17}$ has density at most $1/2$, however large the torus. The
 cylinder certificate for $(0,4)$ is the transpose of the one for $(4,0)$, by the symmetry
-$(i,j)\mapsto(j,i)$ of Life, checked again exactly. The first vectors not covered are $(4,\pm1)$,
-$(1,\pm4)$ and $(3,\pm3)$; for $(3,3)$ the windows we could solve give only $2/3$. The diagonal translations behave differently.
+$(i,j)\mapsto(j,i)$ of Life, checked again exactly. The first vectors not covered are
+$(\pm3,\pm3)$, for which the windows we could solve give only $2/3$. The diagonal translations behave differently.
 
 \begin{theorem}[\lean{diagonal\_oscillator\_density\_sup}]\label{thm:diagonal}
 Every oscillator invariant under the translation by $(1,1)$ has density at most $3/8$, and no
@@ -2351,7 +2362,7 @@ excess over $1/2$ by a factor of more than seven ($0.0089$ instead of $0.0635$).
 single phases: the largest density of a phase of a period-2 oscillator is exactly $8/15$, and a
 phase of an oscillator can be denser than $3/4$. We also have a stability theorem (density at
 most $\frac12+\frac1{20}$ activity) and the conjecture itself for all oscillators with a period
-vector of length at most $4$, and for those that reappear translated after one or two
+vector of length at most $\sqrt{17}$, and for those that reappear translated after one or two
 generations (\cref{thm:spacetime}). To our knowledge all of these are new, but we could not
 check every recent discussion in the Life community. The certificate framework, its soundness
 proof and the checkers are generic and reusable for other density questions about local

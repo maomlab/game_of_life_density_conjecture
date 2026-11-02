@@ -962,7 +962,25 @@ small), then E3 (a structural reduction), then E4.
   - `GolDensity/Symmetry.lean`: Life commutes with (i, j) ↦ (i, −j) and (i, j) ↦ (j, i), which
     map boxes to boxes, so one certificate covers all eight vectors (`DensBound2.flipY`,
     `.swapXY`, `.neg`).
-  (5, 1): the 22-cell window gives 13/22; the 26-cell window (D = 6) is being solved.
-  **All periods:** the plain twisted window (life constraints only) for (4, 1) with D = 5 also
-  gives exactly 1/2 (659 729 admissible patterns), so `thm:shortperiod` should extend to
-  |s|² ≤ 17 for every period; certificate being exported.
+* **VERIFIED: `oscillator_density_le_half_of_short_period17`** and **`short_period_density_sup17`**
+  (`GolDensity/ShortPeriod17.lean`, standard axioms; `thm:shortperiod` now states |s|² ≤ 17). For
+  every time period, every oscillator invariant under a nonzero s with |s|² ≤ 17 has density
+  ≤ 1/2, attained except for (±1, ±1). The plain twisted window (life constraints only) for (4, 1)
+  with D = 5 (22 cells, 659 729 admissible patterns) gives exactly 1/2; with the transfer along e
+  split into five tables on 6 consecutive representatives (`gcert_export.py twist 4 1 1/2 ... 5 6`)
+  the certificate has 22 003 leaves (571 KB). Kernel: about 1.6 CPU-h of user time, but **31 GB per
+  prefix module** (split tables weaken the branch-and-bound bound, so the DFS is wide). Lake built
+  the four modules in parallel (about 90 GB) and the machine thrashed for nine hours at 10-17% CPU;
+  pausing all but one (`kill -STOP`, resume when the previous exits) finished each in minutes.
+  **Build such modules one at a time.** `DensBound.flipY`, `.swapXY` (all periods) carry the bound
+  to the other seven vectors. The period-2 (4, 1) certificate above is now implied.
+* **(5, ±1) and (±1, 5), period 2: exact certificate, Lean build in progress.**
+  `search/p2_vector_potential.py 5`: with weights wt − 1 the heaviest-walk potential of the de
+  Bruijn graph reaches a fixed point after 42 iterations (8 s), so wt − 1 + h(u) − h(v) ≤ 0 on all
+  16 977 920 edges: an exact integer certificate, max density ≤ 1/2. The D = 6 twisted window with
+  the *unsplit* transfer along e is exactly this structure (the transfer table is the de Bruijn state
+  on d ∈ [−6, 5]), and the off-centre partial constraints cut it to 2 225 380 admissible patterns.
+  `gcert_export.py twist2 S 1 1/2 ... S+1 pot` takes the transfer from the heaviest-walk potential
+  of the window's own transfer graph (no LP): 340 646 leaves, 6.7 MB, 73 MB olean (for (4, 1): 31 843
+  leaves against 146 694 for the LP certificate). Split LPs at D = 6 stay above 1/2 (k = 6:
+  0.5213). Tables on a single shorter run of cells fail (quotient graphs have positive cycles).

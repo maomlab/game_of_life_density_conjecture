@@ -8,7 +8,9 @@
   twist2 A B CST OUTDIR D   period-2 oscillators invariant under the translation (A, B): the twisted
               window of twist.py with lifeBack constraints (period2=True); value CST.
               (twist and twist2 take an optional last argument K: the transfer along e split into
-              tables on K consecutive representatives, twist.py split=K.)
+              tables on K consecutive representatives, twist.py split=K.  For twist2 with value
+              1/2, K = pot takes the transfer from the heaviest-walk potential of the transfer
+              graph instead of the LP (pot_trees); environment R, FILES set the prefix split.)
 
 Admissible patterns are enumerated with the wrapped constraints, the LP optimum is reconstructed
 exactly (exact_lp.py), checked exactly, and written as Lean data plus branch-and-bound prefix
@@ -25,6 +27,26 @@ from certlib import keys, build_tree, factor_table, tree_lean, pt_lean, PEN, lif
 from exact_lp import exact_cert
 
 OFFS = [(-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)]   # = offsetList
+
+
+def build_tree_np(vals, none):
+    """build_tree for an int64 array with don't-care entries equal to none."""
+    known = vals[vals != none]
+    if len(known) == 0:
+        return ('leaf', 0)
+    if known.min() == known.max():
+        return ('leaf', int(known[0]))
+    return ('node', build_tree_np(vals[0::2], none), build_tree_np(vals[1::2], none))
+
+
+def dense_table(tree, n):
+    """factor_table as an int64 array: entry m is the tree at the bits of m (bit 0 decided first)."""
+    if tree[0] == 'leaf':
+        return np.full(1 << n, tree[1], dtype=np.int64)
+    out = np.empty(1 << n, dtype=np.int64)
+    out[0::2] = dense_table(tree[1], n - 1)
+    out[1::2] = dense_table(tree[2], n - 1)
+    return out
 
 
 def window(kind, A=None, direction=None):
@@ -171,7 +193,8 @@ def main():
         from twist import twist_window
         A, B, cst, outdir = int(sys.argv[2]), int(sys.argv[3]), F(sys.argv[4]), sys.argv[5]
         Dw = int(sys.argv[6]) if len(sys.argv) > 6 else None
-        Ks = int(sys.argv[7]) if len(sys.argv) > 7 else None
+        pot = len(sys.argv) > 7 and sys.argv[7] == "pot"
+        Ks = int(sys.argv[7]) if len(sys.argv) > 7 and not pot else None
         W, cons, terms, _ = twist_window(A, B, Dw, period2=(kind == "twist2"), split=Ks)
         tag = f"{A}_{B}".replace("-", "m").replace('_', 'x')
         pre = "Tw" if kind == "twist" else "TwP2"
@@ -181,8 +204,10 @@ def main():
         A, direction, outdir = int(sys.argv[2]), sys.argv[3], sys.argv[4]
         W, cons, terms = window("cyl", A, direction)
         name, mod = f"certCyl{direction.upper()}{A}", f"CertCyl{direction.upper()}{A}"
+        pot = False
         s = (A, 0) if direction == "h" else (0, A)
     else:
+        pot = False
         outdir = sys.argv[2]
         W, cons, terms = window("act")
         name, mod, s = "certAct", "CertAct", (0, 0)
@@ -197,6 +222,66 @@ def main():
         below = ((pats >> idx[(0, 0, -1)]) & 1).astype(np.int64)
         val, cstar = 20 * live - np.abs(live - below), F(10)
     print(f"{name}: |W|={len(W)} patterns={len(pats)}", flush=True)
+    if pot:
+        trees, D, C, K, extra = pot_trees(W, terms, pats, idx, cstar)
+    else:
+        trees, D, C, K, extra = lp_trees(kind, W, cons, terms, pats, val, cstar, idx, name)
+    # independent exact check with the trees
+    if kind in ("cyl", "twist"):
+        tot = D * live.astype(object)
+    else:
+        tot = (D * live - K * np.abs(live - ((pats >> idx[(0, 0, -1)]) & 1))).astype(object)
+    for (dd, pts), tr in zip(terms, trees):
+        dense = dense_table(tr, len(pts)).astype(object)
+        tot = tot + dense[keys(pats, W, pts, dd)] - dense[keys(pats, W, pts, (0, 0, 0))]
+    print("exact check: max", max(tot), "<= C", C, max(tot) <= C, flush=True)
+    assert max(tot) <= C
+    doc = (f"Cylinder certificate: period vector {s}, value {F(C, D)}." if kind in ("cyl", "twist") else
+           f"Activity certificate on the 3×3×2 window: c/den = {F(C, D)}, K/den = {F(K, D)}.")
+    src = emit(name, W, cons, terms, trees, C, D, s, extra, doc)
+    n = len(W)
+    R = int(os.environ.get("R", min(6, n - 4)))
+    FILES = int(os.environ.get("FILES", 4 if n >= 18 else 1))
+    comb = write_modules(outdir, name, mod, n, src, R, FILES)
+    open(os.path.join(outdir, f"{mod}Combine.txt"), "w").write(comb)
+    print(f"wrote {mod}: {len(src)} bytes, R={R}, files={FILES}, c/den={F(C, D)}, K={K}")
+
+
+def pot_trees(W, terms, pats, idx, cstar):
+    """Period-2 twisted window, value 1/2, without LP: the transfer along e is minus the heaviest-walk
+    potential p of the transfer graph (states: the cells of a pattern on the support, edges: admissible
+    patterns from the support to its shift by e, weight: live cells at the centre over both generations
+    minus 1), so that wt - 1 + p(src) - p(dst) <= 0 on every edge; the table in time is minus the centre
+    cell of generation -1, which turns the objective 2 x(0, 0, 0) (den = 2) into the sum over both
+    generations.  p exists iff no cycle has positive weight; for (S, 1) with D = S + 1 the transfer graph
+    is the de Bruijn graph of p2_vector_maxmean.py with the off-centre partial constraints."""
+    assert cstar == F(1, 2) and [dd for dd, _ in terms] == [terms[0][0], (0, 0, 1)]
+    dd, pts = terms[0]
+    src, dst = keys(pats, W, pts, (0, 0, 0)), keys(pats, W, pts, dd)
+    wt = ((pats >> idx[(0, 0, 0)]) & 1) + ((pats >> idx[(0, 0, -1)]) & 1) - 1
+    o = np.argsort(dst, kind='stable')
+    src, dst, wt = src[o], dst[o], wt[o]
+    st = np.flatnonzero(np.r_[True, dst[1:] != dst[:-1]])
+    tg = dst[st]
+    h = np.zeros(1 << len(pts), dtype=np.int64)
+    for it in range(1 << 16):
+        best = np.maximum.reduceat(h[src] + wt, st)
+        g = best > h[tg]
+        if not g.any():
+            break
+        h[tg[g]] = best[g]
+        assert h.max() <= 1000, "positive cycle: no potential, the value exceeds 1/2"
+    used = np.unique(np.r_[src, dst])
+    print(f"potential: fixed point after {it} iterations, {len(used)} states, values "
+          f"{np.bincount(h[used]).tolist()}", flush=True)
+    full = np.full(1 << len(pts), 1, dtype=np.int64)          # 1: unused state
+    full[used] = -h[used]
+    ctr = terms[1][1].index((0, 0, -1))
+    tt = build_tree([-((m >> ctr) & 1) for m in range(1 << len(terms[1][1]))])
+    return [build_tree_np(full, 1), tt], 2, 1, 0, ""
+
+
+def lp_trees(kind, W, cons, terms, pats, val, cstar, idx, name):
     pkl = f"logs/{name}.pkl"
     ok = exact_cert(W, cons, terms, cstar, tol=1e-6, DEN=10 ** 6, out=pkl, pats=pats, val=val)
     assert ok, "exact reconstruction failed"
@@ -221,27 +306,7 @@ def main():
             assert v.denominator == 1
             full[kk] = int(v)
         trees.append(build_tree(full))
-    # independent exact check with the trees
-    if kind in ("cyl", "twist"):
-        tot = D * live.astype(object)
-    else:
-        tot = (D * live - K * np.abs(live - ((pats >> idx[(0, 0, -1)]) & 1))).astype(object)
-    for (dd, pts), tr in zip(terms, trees):
-        dense = factor_table(pts, tr)
-        k1, k0 = keys(pats, W, pts, dd), keys(pats, W, pts, (0, 0, 0))
-        tot = tot + np.array([dense[a] - dense[b] for a, b in zip(k1, k0)], dtype=object)
-    print("exact check: max", max(tot), "<= C", C, max(tot) <= C)
-    assert max(tot) <= C
-    doc = (f"Cylinder certificate: period vector {s}, value {F(C, D)}." if kind in ("cyl", "twist") else
-           f"Activity certificate on the 3×3×2 window: c/den = {F(C, D)}, K/den = {F(K, D)}.")
-    src = emit(name, W, cons, terms, trees, C, D, s, extra, doc)
-    n = len(W)
-    R = min(6, n - 4)
-    FILES = 4 if n >= 18 else 1
-    comb = write_modules(outdir, name, mod, n, src, R, FILES)
-    open(os.path.join(outdir, f"{mod}Combine.txt"), "w").write(comb)
-    print(f"wrote {mod}: {len(src)} bytes, R={R}, files={FILES}, c/den={F(C, D)}, K={K}")
-
+    return trees, D, C, K, extra
 
 if __name__ == "__main__":
     main()

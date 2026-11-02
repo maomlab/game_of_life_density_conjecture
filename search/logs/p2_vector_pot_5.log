@@ -1,0 +1,3 @@
+s=5: 16977920 edges (0s)
+fixed point after 42 iterations (8s): exact certificate, density <= 1/2
+  h on 11771040 used states: range 0..6, 7 distinct values; tight edges 7768968 of 16977920
