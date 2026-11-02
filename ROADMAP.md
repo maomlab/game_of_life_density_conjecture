@@ -949,3 +949,18 @@ small), then E3 (a structural reduction), then E4.
   threshold of the Lagrangian is exactly λ* = 1/4: **density ≤ 1/2 + φ_glue/4 on 3×3** (excess δ
   needs glue in ≥ 4δ of the windows), set by the vertex (2/39, 20/39); far stronger than the
   oscillator-window coefficient 10. Candidate stability theorem for Lean (later).
+* **VERIFIED: `period2_density_le_half_of_period_sq17`** (`GolDensity/TwistedP2.lean`, standard
+  axioms). Every period-2 oscillator invariant under a translation s with s₁² + s₂² = 17, i.e.
+  (±4, ±1) or (±1, ±4), has density ≤ 1/2 (sharp: vertical stripes). Ingredients:
+  - `GCert.period2_density_le_periodic` (`GolDensity/TwistedP2Core.lean`): life + lifeBack
+    constraints with neighbours taken modulo the period vector;
+  - the period-2 twisted window (`search/twist.py a b D p2`): two generations of the
+    representatives with |d| ≤ D, lifeBack constraints at every representative of generation 0.
+    LP values for (4,1): 2/3 (D = 3), 4/7 (D = 4), exactly 1/2 (D = 5, 22 cells, 170 507
+    admissible patterns); certificate by `gcert_export.py twist2 4 1 1/2 ... 5`, about 1 CPU-h of
+    kernel checking (18 GB per prefix module, so at most 3 in parallel);
+  - `GolDensity/Symmetry.lean`: Life commutes with (i, j) ↦ (i, −j) and (i, j) ↦ (j, i), which
+    map boxes to boxes, so one certificate covers all eight vectors (`DensBound2.flipY`,
+    `.swapXY`, `.neg`).
+  (5, 1): the 22-cell window gives 13/22; the 26-cell window (D = 6) is being solved. This is
+  period 2 only; for all periods the twisted windows we tried stay above 1/2 beyond |s|² = 16.
