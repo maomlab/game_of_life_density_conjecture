@@ -29,12 +29,10 @@ RULE = [[int(c == 3 or (a and c == 2)) for c in range(9)] for a in (0, 1)]
 DMAX = 6                                   # deficits above DMAX are reported as > DMAX
 
 
-def torus(arg, models=False):
-    """Smallest deficit of each pattern on the torus <(a,0),(s,b)> (DMAX + 1 if none <= DMAX); with
-    models=True also the orbit attaining it, as a (2, b, a) array of the cells (i, j) of a fundamental
-    domain in both phases (None if none)."""
-    (a, b, s), pats = arg
-
+def torus_solver(a, b, s):
+    """Solver with the clauses of F^2(x) = x on the torus <(a,0),(s,b)>; returns the solver, the
+    variable of each cell (t, i, j) of the fundamental domain, and X(t, i, j), the variable of any
+    cell of the plane."""
     def cell(i, j):
         q, r = divmod(j, b)
         return (i - q * s) % a, r
@@ -69,6 +67,15 @@ def torus(arg, models=False):
                         seen.add(cl + ((out if o else -out),))
                 for cl in seen:
                     S.add_clause(list(cl))
+    return S, var, X
+
+
+def torus(arg, models=False):
+    """Smallest deficit of each pattern on the torus <(a,0),(s,b)> (DMAX + 1 if none <= DMAX); with
+    models=True also the orbit attaining it, as a (2, b, a) array of the cells (i, j) of a fundamental
+    domain in both phases (None if none)."""
+    (a, b, s), pats = arg
+    S, var, X = torus_solver(a, b, s)
     lits = list(var.values())
     tot = ITotalizer(lits=[-v for v in lits], ubound=a * b + DMAX + 1, top_id=len(var))
     for cl in tot.cnf.clauses:

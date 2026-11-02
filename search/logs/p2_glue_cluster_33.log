@@ -1,0 +1,2 @@
+3x3: 951 allowed of 44919 admissible patterns
+/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/multiprocessing/resource_tracker.py:224: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown

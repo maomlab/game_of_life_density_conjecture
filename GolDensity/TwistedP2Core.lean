@@ -1,4 +1,5 @@
 import GolDensity.Period2Forbid
+import GolDensity.Symmetry
 
 /-!
 # Period-2 oscillators invariant under a translation
@@ -89,3 +90,23 @@ theorem DensBound2.neg {s : ℤ × ℤ} {c : ℝ} (h : DensBound2 s c) : DensBou
   have := hsx (w + s)
   rw [add_neg_cancel_right] at this
   exact this.symm
+
+/-- A bound for the translation `s` gives the same bound for the reflected translation. -/
+theorem DensBound2.flipY {s : ℤ × ℤ} {c : ℝ} (h : DensBound2 s c) : DensBound2 (_root_.flipY s) c := by
+  intro x hx hsx ε hε
+  have hx' : life^[2] (x ∘ _root_.flipY) = x ∘ _root_.flipY := by
+    rw [iterate_life_comp _ flipY_add offsetList_flipY, hx]
+  obtain ⟨N, hN⟩ := h _ hx' (comp_flipY_shift x s hsx) ε hε
+  refine ⟨N, fun n hn v => ?_⟩
+  have hv := hN n hn (v.1, -v.2 - n + 1)
+  rwa [phaseAvgDensity_comp_flipY] at hv
+
+/-- A bound for the translation `s` gives the same bound for the transposed translation. -/
+theorem DensBound2.swapXY {s : ℤ × ℤ} {c : ℝ} (h : DensBound2 s c) : DensBound2 (_root_.swapXY s) c := by
+  intro x hx hsx ε hε
+  have hx' : life^[2] (x ∘ _root_.swapXY) = x ∘ _root_.swapXY := by
+    rw [iterate_life_comp _ swapXY_add offsetList_swapXY, hx]
+  obtain ⟨N, hN⟩ := h _ hx' (comp_swapXY_shift x s hsx) ε hε
+  refine ⟨N, fun n hn v => ?_⟩
+  have hv := hN n hn (v.2, v.1)
+  rwa [phaseAvgDensity_comp_swapXY] at hv

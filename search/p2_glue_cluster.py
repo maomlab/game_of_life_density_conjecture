@@ -83,14 +83,17 @@ if __name__ == '__main__':
     t0 = time.time()
     print(f"{k}x{l}: {len(ALLOWED)} allowed of {len(pats)} admissible patterns", flush=True)
     lat = [(a, n // a, s) for n in range(NMIN, NMAX + 1) for a in range(1, n + 1) if n % a == 0 for s in range(a)]
-    best = {}
+    best, left = {}, {}
+    for L in lat:
+        left[L[0] * L[1]] = left.get(L[0] * L[1], 0) + 1
+    print("largest number of glue windows (of 2N) for each deficit d (-: no orbit with deficit <= d);"
+          " each N is printed when all its tori are done", flush=True)
     with Pool(int(os.environ.get('JOBS', '10'))) as pool:
         for N, L, out in pool.imap_unordered(cluster, lat):
             cur = best.setdefault(N, [(-1, None)] * (DMAX + 1))
             best[N] = [max(c, (o, L)) if o >= 0 else c for c, o in zip(cur, out)]
-    print("largest number of glue windows (of 2N) for each deficit d (-: no orbit with deficit <= d)", flush=True)
-    for N in sorted(best):
-        row = " ".join(f"d={d}:{'-' if m < 0 else f'{m}/{2 * N}'}" for d, (m, L) in enumerate(best[N]))
-        print(f"  N={N}: {row}", flush=True)
-    print(f"({time.time() - t0:.0f}s)", flush=True)
+            left[N] -= 1
+            if left[N] == 0:
+                row = " ".join(f"d={d}:{'-' if m < 0 else f'{m}/{2 * N}'}" for d, (m, L) in enumerate(best[N]))
+                print(f"  N={N}: {row} ({time.time() - t0:.0f}s)", flush=True)
     np.save(f"logs/p2_glue_cluster_{k}{l}.npy", np.array([[N] + [m for m, L in best[N]] for N in sorted(best)]))

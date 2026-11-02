@@ -1,13 +1,15 @@
-import GolDensity.TwistedP2Core
+import GolDensity.Basic
 
 /-!
 # Symmetries of the grid
 
 Life commutes with the reflection `(i, j) ↦ (i, -j)` and the transposition `(i, j) ↦ (j, i)`, and
-these maps send boxes to boxes.  So a density bound for the oscillators invariant under a
-translation `s` transfers to the oscillators invariant under the image of `s`
-(`DensBound2.flipY`, `DensBound2.swapXY`), and one certificate covers a translation together with
-its reflections and transpositions.
+these maps send boxes to boxes, so the phase-averaged density of a reflected or transposed
+configuration on a box is that of the original on another box (`phaseAvgDensity_comp_flipY`,
+`phaseAvgDensity_comp_swapXY`).  Density bounds for the oscillators invariant under a translation
+`s` therefore transfer to the image of `s` (`DensBound2.flipY` in `GolDensity/TwistedP2Core.lean`,
+`DensBound.flipY` in `GolDensity/ShortPeriod17.lean`), and one certificate covers a translation
+together with its reflections and transpositions.
 -/
 
 open Finset
@@ -65,44 +67,30 @@ theorem liveCount_swapXY (y : Config) (v : ℤ × ℤ) (n : ℕ) :
   rw [liveCount_box, liveCount_box, sum_comm]
   rfl
 
-/-- A bound for the translation `s` gives the same bound for the reflected translation. -/
-theorem DensBound2.flipY {s : ℤ × ℤ} {c : ℝ} (h : DensBound2 s c) : DensBound2 (_root_.flipY s) c := by
-  intro x hx hsx ε hε
-  have hx' : life^[2] (x ∘ _root_.flipY) = x ∘ _root_.flipY := by
-    rw [iterate_life_comp _ flipY_add offsetList_flipY, hx]
-  have hsx' : ∀ w, (x ∘ _root_.flipY) (w + s) = (x ∘ _root_.flipY) w := by
-    intro w
-    simp only [Function.comp_apply, flipY_add]
-    exact hsx _
-  obtain ⟨N, hN⟩ := h _ hx' hsx' ε hε
-  refine ⟨N, fun n hn v => ?_⟩
-  have hv := hN n hn (v.1, -v.2 - n + 1)
-  have heq : ∀ t, (liveCount (life^[t] (x ∘ _root_.flipY)) (box (v.1, -v.2 - n + 1) n) : ℝ) =
-      liveCount (life^[t] x) (box v n) := by
-    intro t
-    rw [iterate_life_comp _ flipY_add offsetList_flipY, liveCount_flipY]
-    rw [show ((v.1, -(v.1, -v.2 - (n : ℤ) + 1).2 - n + 1) : ℤ × ℤ) = v from
-      Prod.ext rfl (by simp only; ring)]
-  unfold phaseAvgDensity at hv ⊢
-  simp only [heq] at hv
-  exact hv
+theorem phaseAvgDensity_comp_flipY (x : Config) (p : ℕ) (v : ℤ × ℤ) (n : ℕ) :
+    phaseAvgDensity (x ∘ flipY) p (v.1, -v.2 - n + 1) n = phaseAvgDensity x p v n := by
+  unfold phaseAvgDensity
+  congr 1
+  refine sum_congr rfl fun t _ => ?_
+  rw [iterate_life_comp _ flipY_add offsetList_flipY, liveCount_flipY]
+  rw [show ((v.1, -(v.1, -v.2 - (n : ℤ) + 1).2 - n + 1) : ℤ × ℤ) = v from
+    Prod.ext rfl (by simp only; ring)]
 
-/-- A bound for the translation `s` gives the same bound for the transposed translation. -/
-theorem DensBound2.swapXY {s : ℤ × ℤ} {c : ℝ} (h : DensBound2 s c) : DensBound2 (_root_.swapXY s) c := by
-  intro x hx hsx ε hε
-  have hx' : life^[2] (x ∘ _root_.swapXY) = x ∘ _root_.swapXY := by
-    rw [iterate_life_comp _ swapXY_add offsetList_swapXY, hx]
-  have hsx' : ∀ w, (x ∘ _root_.swapXY) (w + s) = (x ∘ _root_.swapXY) w := by
-    intro w
-    simp only [Function.comp_apply, swapXY_add]
-    exact hsx _
-  obtain ⟨N, hN⟩ := h _ hx' hsx' ε hε
-  refine ⟨N, fun n hn v => ?_⟩
-  have hv := hN n hn (v.2, v.1)
-  have heq : ∀ t, (liveCount (life^[t] (x ∘ _root_.swapXY)) (box (v.2, v.1) n) : ℝ) =
-      liveCount (life^[t] x) (box v n) := by
-    intro t
-    rw [iterate_life_comp _ swapXY_add offsetList_swapXY, liveCount_swapXY]
-  unfold phaseAvgDensity at hv ⊢
-  simp only [heq] at hv
-  exact hv
+theorem phaseAvgDensity_comp_swapXY (x : Config) (p : ℕ) (v : ℤ × ℤ) (n : ℕ) :
+    phaseAvgDensity (x ∘ swapXY) p (v.2, v.1) n = phaseAvgDensity x p v n := by
+  unfold phaseAvgDensity
+  congr 1
+  refine sum_congr rfl fun t _ => ?_
+  rw [iterate_life_comp _ swapXY_add offsetList_swapXY, liveCount_swapXY]
+
+theorem comp_flipY_shift (x : Config) (s : ℤ × ℤ) (hsx : ∀ w, x (w + flipY s) = x w) :
+    ∀ w, (x ∘ flipY) (w + s) = (x ∘ flipY) w := by
+  intro w
+  simp only [Function.comp_apply, flipY_add]
+  exact hsx _
+
+theorem comp_swapXY_shift (x : Config) (s : ℤ × ℤ) (hsx : ∀ w, x (w + swapXY s) = x w) :
+    ∀ w, (x ∘ swapXY) (w + s) = (x ∘ swapXY) w := by
+  intro w
+  simp only [Function.comp_apply, swapXY_add]
+  exact hsx _

@@ -1,0 +1,6 @@
+certG363: |W|=27 cons=9 patterns=10668776 (6s)
+  GPU start: max 0.5091331 (8s)
+  trust region 0.002: rows 348115 LP 0.5088827, full max 0.5088827 (177s)
+  rounded to 1/1000000: exact max 508885 = 0.5088850; certified value 508900/1000000 (177s)
+  compression: tree leaves [175516, 635100, 512] -> [135614, 370172, 512] (186s)
+  exact check passed: max 508900 <= 508900 (191s)

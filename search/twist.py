@@ -7,7 +7,10 @@ neighbour of a representative differs from the representative of its class by k 
 which GolDensity/General.lean accepts (perEq).  The window is 2 generations of the representatives
 with |d| <= D.  With period2=True (oscillators of period dividing 2) every representative of
 generation 0 also carries a lifeBack constraint, whose target is the representative below it in
-generation -1 (= generation 1).  usage: python3 twist.py a b [D] [p2]"""
+generation -1 (= generation 1).  With split=k the transfer along e is a sum of tables, each on
+the representatives d, ..., d+k-1 of both generations (exactly 1/2 for (4, 1) with D = 5 and k = 6,
+with far smaller tables than a single transfer on all cells).
+usage: python3 twist.py a b [D] [p2]"""
 import math
 import sys
 import numpy as np
@@ -27,7 +30,7 @@ def bezout(a1, b1):
     raise ValueError("no Bezout vector")
 
 
-def twist_window(a, b, D=None, period2=False):
+def twist_window(a, b, D=None, period2=False, split=None):
     g = math.gcd(a, b)
     a1, b1 = a // g, b // g
     e = bezout(a1, b1)
@@ -64,7 +67,13 @@ def twist_window(a, b, D=None, period2=False):
     terms = []
     for d in [(e[0], e[1], 0)] + ([(a1, b1, 0)] if g > 1 else []) + [(0, 0, 1)]:
         sup = [q for q in W if (q[0] + d[0], q[1] + d[1], q[2] + d[2]) in Wi]
-        if sup:
+        if not sup:
+            continue
+        if split and d == (e[0], e[1], 0) and g == 1:
+            for m in range(-D, D - split + 1):         # cells d in [m, m + split - 1], both generations
+                part = [q for q in sup if m <= b1 * q[0] - a1 * q[1] < m + split]
+                terms.append((d, part))
+        else:
             terms.append((d, sup))
     return W, cons, terms, e
 

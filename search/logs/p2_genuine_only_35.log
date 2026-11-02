@@ -1,0 +1,24 @@
+3x5: 6914 admissible, 5846 static, 16 complementary, 1669 genuine (1052 mixed)
+  all           (    6914 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  static        (    5846 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  static+compl  (    5862 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  +genuine      (    6914 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  genuine       (    1669 patterns): 0.500000  [HighsModelStatus.kOptimal]
+       65.81 real        63.48 user         4.50 sys
+          7913144320  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              767522  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               45053  involuntary context switches
+       1135316092599  instructions retired
+        224945428107  cycles elapsed
+          5839771480  peak memory footprint

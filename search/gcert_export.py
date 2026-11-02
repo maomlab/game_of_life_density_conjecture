@@ -7,6 +7,8 @@
               certified value 10, i.e. density <= 1/2 + activity / 20.
   twist2 A B CST OUTDIR D   period-2 oscillators invariant under the translation (A, B): the twisted
               window of twist.py with lifeBack constraints (period2=True); value CST.
+              (twist and twist2 take an optional last argument K: the transfer along e split into
+              tables on K consecutive representatives, twist.py split=K.)
 
 Admissible patterns are enumerated with the wrapped constraints, the LP optimum is reconstructed
 exactly (exact_lp.py), checked exactly, and written as Lean data plus branch-and-bound prefix
@@ -169,7 +171,8 @@ def main():
         from twist import twist_window
         A, B, cst, outdir = int(sys.argv[2]), int(sys.argv[3]), F(sys.argv[4]), sys.argv[5]
         Dw = int(sys.argv[6]) if len(sys.argv) > 6 else None
-        W, cons, terms, _ = twist_window(A, B, Dw, period2=(kind == "twist2"))
+        Ks = int(sys.argv[7]) if len(sys.argv) > 7 else None
+        W, cons, terms, _ = twist_window(A, B, Dw, period2=(kind == "twist2"), split=Ks)
         tag = f"{A}_{B}".replace("-", "m").replace('_', 'x')
         pre = "Tw" if kind == "twist" else "TwP2"
         name, mod, s = f"cert{pre}{tag}", f"Cert{pre}{tag}", (A, B)

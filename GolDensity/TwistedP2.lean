@@ -1,4 +1,4 @@
-import GolDensity.Symmetry
+import GolDensity.TwistedP2Core
 import GolDensity.Certs.CertTwP24x1Data
 import GolDensity.Certs.CertTwP24x1Bnb0
 import GolDensity.Certs.CertTwP24x1Bnb1

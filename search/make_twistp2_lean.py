@@ -10,7 +10,7 @@ import sys
 from fractions import Fraction as F
 
 tags = sys.argv[1:]
-imports = ["import GolDensity.Symmetry"]
+imports = ["import GolDensity.TwistedP2Core"]
 body, vecs = [], {}
 for tag in tags:
     mod, name = f"CertTwP2{tag}", f"certTwP2{tag}"
