@@ -1,0 +1,7 @@
+vertex: 150 patterns, glue 8 (mass 0.0513), density mass check 1.0000
+(2,1): 151 of 2639 edges on cycles, 151 distinct windows (43 allowed); vertex patterns occurring: 1 (genuine 1, glue 0 of 8), mass 0.0128
+(3,1): 490 of 44919 edges on cycles, 490 distinct windows (228 allowed); vertex patterns occurring: 7 (genuine 7, glue 0 of 8), mass 0.0641
+(4,1): 2876 of 718704 edges on cycles, 2220 distinct windows (402 allowed); vertex patterns occurring: 40 (genuine 40, glue 0 of 8), mass 0.2821
+(3,2): 1735 of 718704 edges on cycles, 1229 distinct windows (323 allowed); vertex patterns occurring: 24 (genuine 24, glue 0 of 8), mass 0.1795
+(5,1): 26853 of 11499264 edges on cycles, 10165 distinct windows (831 allowed); vertex patterns occurring: 130 (genuine 130, glue 0 of 8), mass 0.8718
+union over families: 130 of 150 vertex patterns (glue 0), mass 0.8718; glue never seen: 8

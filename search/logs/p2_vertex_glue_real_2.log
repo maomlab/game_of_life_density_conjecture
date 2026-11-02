@@ -1,0 +1,6 @@
+extendable to the centre of a 13x13 pair window: [True, True, True, True, True, True, True, True]
+extendable to the centre of a 15x15 pair window: [True, True, True, True, True, True, True, True]
+extendable to the centre of a 17x17 pair window: [True, True, True, True, True, True, True, True]
+extendable to the centre of a 19x19 pair window: [True, True, True, True, True, True, True, True]
+extendable to the centre of a 23x23 pair window: [True, True, True, True, True, True, True, True]
+smallest torus (N <= 52) with a period-2 orbit containing the window, any density: {57321: 40, 106407: 40, 155628: 40, 216783: 40, 235494: 40, 249291: 40, 250479: 40, 252207: 40}

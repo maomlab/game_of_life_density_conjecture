@@ -1,0 +1,37 @@
+3x3 pair windows: 951 allowed of 44919 admissible (35s)
+s=5: 11499264 edges; glue windows on 0.979 of the edges (36s)
+  largest density (x2): 1 = 1.000000 (cycle of length 12: density 1/2, glue 0; words 110000101011 / 010100001111)
+  largest glue frequency (x2) at density 1/2: 0 = 0.000000 (cycle of length 12: density 1/2, glue 0; words 000000111111 / 000000111111)
+  largest density (x2), no glue: 1 = 1.000000 (cycle of length 12: density 1/2, glue 0; words 001111110000 / 001111110000)
+  largest density (x2), glue in some window: 10/11 = 0.909091 (cycle of length 22: density 5/11, glue 1; words 1011011011000100010001 / 0010001000110110110110)
+  largest density (x2), glue in both windows: 10/11 = 0.909091 (cycle of length 22: density 5/11, glue 1; words 1011011011000100010001 / 0010001000110110110110)
+  largest glue frequency (x2): 2 = 2.000000 (cycle of length 19: density 3/19, glue 1; words 0000000000111000000 / 0000001000010000100)
+  kappa* = 1/44 = 0.022727: density <= 1/2 - kappa* x glue frequency, equality on a cycle of length 112 (density 27/56, glue 11/14)
+  envelope: mu, max of density + mu * glue, at (glue, density)
+    mu=   -1: 0.500000 at glue 0 (0.0000), density 1/2 (0.5000), cycle length 12
+    mu= -1/4: 0.500000 at glue 0 (0.0000), density 1/2 (0.5000), cycle length 12
+    mu=  1/8: 0.585526 at glue 17/19 (0.8947), density 9/19 (0.4737), cycle length 19
+    mu=  1/4: 0.704545 at glue 1 (1.0000), density 5/11 (0.4545), cycle length 22
+    mu=  1/2: 0.954545 at glue 1 (1.0000), density 5/11 (0.4545), cycle length 22
+    mu=    1: 1.454545 at glue 1 (1.0000), density 5/11 (0.4545), cycle length 22
+    mu=    2: 2.454545 at glue 1 (1.0000), density 5/11 (0.4545), cycle length 22
+    mu=    8: 8.454545 at glue 1 (1.0000), density 5/11 (0.4545), cycle length 22
+  (46s)
+       46.60 real        44.97 user         3.41 sys
+          2132672512  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              190555  page reclaims
+                1640  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 992  voluntary context switches
+               14881  involuntary context switches
+        664270557673  instructions retired
+        159505890064  cycles elapsed
+           851232952  peak memory footprint

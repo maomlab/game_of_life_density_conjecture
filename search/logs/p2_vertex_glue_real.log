@@ -1,0 +1,5 @@
+extendable to the centre of a 5x5 pair window: [True, True, True, True, True, True, True, True]
+extendable to the centre of a 7x7 pair window: [True, True, True, True, True, True, True, True]
+extendable to the centre of a 9x9 pair window: [True, True, True, True, True, True, True, True]
+extendable to the centre of a 11x11 pair window: [True, True, True, True, True, True, True, True]
+smallest torus (N <= 36) with a period-2 orbit containing the window, any density: {57321: None, 106407: None, 155628: None, 216783: None, 235494: None, 249291: None, 250479: None, 252207: None}

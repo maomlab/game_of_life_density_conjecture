@@ -1,0 +1,18 @@
+3x3: 8 patterns (0 genuine, 8 glue) (35s)
+  N=37: genuine ; glue >6:8
+  N=38: genuine ; glue >6:8
+  N=39: genuine ; glue >6:8
+  N=40: genuine ; glue 4:8
+  N=41: genuine ; glue >6:8
+  N=42: genuine ; glue >6:8
+  N=43: genuine ; glue >6:8
+  N=44: genuine ; glue >6:8
+  N=45: genuine ; glue 3:8
+  N=46: genuine ; glue 4:8
+  N=47: genuine ; glue 3:8
+  N=48: genuine ; glue 2:8
+  N=49: genuine ; glue 3:8
+  N=50: genuine ; glue 2:8
+  N=51: genuine ; glue 3:8
+  N=52: genuine ; glue 2:8
+  smallest deficit over all N <= 52, glue: {2: 8} (80s)

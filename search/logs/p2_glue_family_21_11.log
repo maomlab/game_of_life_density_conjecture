@@ -1,0 +1,35 @@
+3x3 pair windows: 951 allowed of 44919 admissible (33s)
+(2,1): 2639 edges; glue windows on 0.963 of the edges (33s)
+  largest density (x2): 1 = 1.000000 (cycle of length 12: density 1/2, glue 0; words 110001101010 / 110001101010)
+  largest glue frequency (x2) at density 1/2: 0 = 0.000000 (cycle of length 12: density 1/2, glue 0; words 000110101011 / 000110101011)
+  largest density (x2), no glue: 1 = 1.000000 (cycle of length 2: density 1/2, glue 0; words 10 / 10)
+  largest density (x2), glue in some window: 6/7 = 0.857143 (cycle of length 14: density 3/7, glue 1; words 00110100001011 / 00010110011010)
+  largest density (x2), glue in both windows: 6/7 = 0.857143 (cycle of length 14: density 3/7, glue 1; words 00110100001011 / 00010110011010)
+  largest glue frequency (x2): 2 = 2.000000 (cycle of length 11: density 2/11, glue 1; words 00001010000 / 00010001000)
+  kappa* = 1/14 = 0.071429: density <= 1/2 - kappa* x glue frequency, equality on a cycle of length 14 (density 3/7, glue 1; words 00110100001011 / 00010110011010)
+  envelope: mu, max of density + mu * glue, at (glue, density)
+    mu=   -1: 0.500000 at glue 0 (0.0000), density 1/2 (0.5000), cycle length 12
+    mu= -1/4: 0.500000 at glue 0 (0.0000), density 1/2 (0.5000), cycle length 12
+    mu=  1/8: 0.553571 at glue 1 (1.0000), density 3/7 (0.4286), cycle length 14
+    mu=  1/4: 0.678571 at glue 1 (1.0000), density 3/7 (0.4286), cycle length 14
+    mu=  1/2: 0.928571 at glue 1 (1.0000), density 3/7 (0.4286), cycle length 14
+    mu=    1: 1.428571 at glue 1 (1.0000), density 3/7 (0.4286), cycle length 14
+    mu=    2: 2.428571 at glue 1 (1.0000), density 3/7 (0.4286), cycle length 14
+    mu=    8: 8.428571 at glue 1 (1.0000), density 3/7 (0.4286), cycle length 14
+  (33s)
+(1,1): 193 edges; glue windows on 0.881 of the edges (33s)
+  largest density (x2): 2/3 = 0.666667 (cycle of length 6: density 1/3, glue 0; words 010100 / 010100)
+  largest density (x2), no glue: 2/3 = 0.666667 (cycle of length 6: density 1/3, glue 0; words 010100 / 010100)
+  largest density (x2), glue in some window: no cycle
+  largest density (x2), glue in both windows: no cycle
+  largest glue frequency (x2): 0 = 0.000000 (cycle of length 6: density 1/3, glue 0; words 010100 / 010100)
+  envelope: mu, max of density + mu * glue, at (glue, density)
+    mu=   -1: 0.333333 at glue 0 (0.0000), density 1/3 (0.3333), cycle length 6
+    mu= -1/4: 0.333333 at glue 0 (0.0000), density 1/3 (0.3333), cycle length 6
+    mu=  1/8: 0.333333 at glue 0 (0.0000), density 1/3 (0.3333), cycle length 6
+    mu=  1/4: 0.333333 at glue 0 (0.0000), density 1/3 (0.3333), cycle length 6
+    mu=  1/2: 0.333333 at glue 0 (0.0000), density 1/3 (0.3333), cycle length 6
+    mu=    1: 0.333333 at glue 0 (0.0000), density 1/3 (0.3333), cycle length 6
+    mu=    2: 0.333333 at glue 0 (0.0000), density 1/3 (0.3333), cycle length 6
+    mu=    8: 0.333333 at glue 0 (0.0000), density 1/3 (0.3333), cycle length 6
+  (33s)

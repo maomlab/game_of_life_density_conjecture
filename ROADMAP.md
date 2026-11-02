@@ -930,6 +930,42 @@ small), then E3 (a structural reduction), then E4.
   slightly sparse environment glue is locally optimal. A surgery argument would have to use the
   density of the environment (only boundaries of dense configurations matter for a counterexample),
   and local optimality alone does not exclude glue from maximizing measures.
+* **G6: glue in the translation families is exact, and it always costs density**
+  (`search/p2_glue_family.py A,B`, logs `p2_glue_family_*.log`). For a primitive (a, b) a
+  configuration invariant under (a, b) is a word along d = b i − a j, Life acts on it as a 1-D rule
+  with neighbours at b di − a dj (with multiplicity: for (2, 1) two neighbours coincide), and every
+  3×3 pair window, in either phase order, is a function of one de Bruijn edge. So density and glue
+  frequency of periodic histories are cycle means, and the real-side trade-off is an exact
+  max-mean / min-ratio cycle problem (Bellman–Ford positive cycles + Dinkelbach; no LP, no torus
+  bound). Edges whose window breaks a partial constraint lie on no cycle and are dropped.
+
+  | family | max density | glue at density 1/2 | densest all-glue history | κ* (density ≤ 1/2 − κ* φ_glue) |
+  |---|---|---|---|---|
+  | (2, 1) | 1/2 | none | 3/7 (period 14) | 1/14 |
+  | (3, 1) | 1/2 | none | 12/25 (period 25) | 1/50 |
+  | (4, 1) | 1/2 | none | 6/13 (period 39) | 1/56 (cycle of length 58, glue 28/29) |
+  | (3, 2) | 1/2 | none | 11/24 (period 24) | 1/26 |
+  | (5, 1) | 1/2 | none | 5/11 (period 22) | 1/44 (cycle of length 112, glue 11/14) |
+  | (1, 1) | 1/3 (period 2) | no glue on any cycle | — | — |
+
+  In every family the density-1/2 histories (of any period) use only allowed windows, so the
+  genuine set from tori ≤ 32 is complete there, and glue costs density *linearly*: the upper
+  envelope of (glue frequency, density) runs straight from (0, 1/2) to a nearly pure glue phase,
+  so mixing glue into genuine structure never pays. This is the opposite of the 3×3 relaxation,
+  where glue gains up to φ/4 through the glue/genuine interface. The (3, 1) all-glue history of
+  period 25 (one live cell short over 50 windows) is the deficit-1 glue orbit on N = 25 of G3.
+* **The cheapest fake solution's glue: absent from families and small tori, costs 2 cells later**
+  (`p2_vertex_in_families.log`, `p2_glue_torus_33_vertex*.log`, `p2_vertex_glue_real*.log`). Of the
+  150 patterns of the 20/39 vertex, 130 of the 142 non-glue patterns (87% of the mass) occur in
+  (5, 1)-family histories; none of its 8 glue windows (mass 2/39) occurs in any family history
+  (which use about 9 300 other glue windows), and none occurs in any period-2 orbit on a torus with
+  ≤ 36 cells at any density, although each extends to the centre of a 23×23 pair window obeying
+  Life in both phases. All 8 first occur at N = 40 (deficit 4); the smallest deficit is 3 at
+  N = 45, 47, 49, 51 and 2 at N = 48, 50, 52 (`p2_glue_torus.py 3 3 52` with `VERTEX=1`). So they
+  are real but need tori of ≥ 40 cells, and cost about 2 live cells per occurrence (ordinary glue:
+  1–2 cells from N ≈ 25). The fake structure = real (5, 1)-type genuine pieces + glue windows that
+  are locally consistent but cost bounded density in every completion found. Next: look at the
+  N = 48 deficit-2 orbits that contain them.
 * **Side result: period vectors (s, ±1) for s = 4, 5 are settled computationally**
   (`search/p2_vector_maxmean.py S`). A configuration invariant under (s, 1) is determined by one
   row, and Life acts on it as a 1-D rule of radius s + 1; period-2 histories are walks in a de
