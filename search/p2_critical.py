@@ -96,7 +96,7 @@ def cyl_patterns(cols, rows, wlist, cap=3_000_000):
     for w in wlist:
         crit = critical(w)
         p, nb = 2, 2 * w
-        for along, across in ((cols, rows), (rows, cols)):
+        for turned, (along, across) in enumerate(((cols, rows), (rows, cols))):
             X = columns_of_walks(crit, max(along, 2), cap)[:, :along]
             for r0 in range(w):
                 for t0 in (0, 1):
@@ -114,7 +114,8 @@ def cyl_patterns(cols, rows, wlist, cap=3_000_000):
                                 A0, A1 = A0[:, :, ::-1], A1[:, :, ::-1]
                             if fy:
                                 A0, A1 = A0[:, ::-1, :], A1[:, ::-1, :]
-                            if (along, across) == (cols, rows):        # rows = across, cols = along
+                            # (a shape test would never turn square windows: transposes lost)
+                            if not turned:                             # rows = across, cols = along
                                 B0, B1 = A0, A1
                             else:                                      # transpose into rows x cols
                                 B0, B1 = A0.transpose(0, 2, 1), A1.transpose(0, 2, 1)

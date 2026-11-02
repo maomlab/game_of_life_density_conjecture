@@ -175,7 +175,9 @@ fractional transports, so it gives no new leverage.
 * `search/p2_coboundary.py COLS ROWS` (with `CYL=2,3,4,5`): the tightness system for all 24 684
   density-1/2 cycles of period 1 or 2 on tori ≤ 32 cells plus the cylinder orbits is **consistent**
   on every pair window up to 5×5 and 3×8. Caveat: unknowns outnumber equations, so the test is weak.
-  So the known extremal orbits do not conflict.
+  So the known extremal orbits do not conflict. (Rerun 2026-11-02 after a fix to
+  `p2_critical.cyl_patterns`, which had dropped the transposed orientations of square windows:
+  still consistent on 3×3, 4×4 and 5×5, `logs/p2_coboundary_*_cyl5.log`.)
 * Extremal patterns are rare: 884 of 44 919 admissible 3×3 pair patterns occur in a known
   density-1/2 orbit.
 * `search/p2_genuine_mass.py 3 3`: the optimal pseudo-measure of maximal support (16/31, 185
@@ -183,7 +185,8 @@ fractional transports, so it gives no new leverage.
   - Genuine extremal patterns carry 82% of the mass: 19% still-life pieces at density exactly 1/2,
     0% complementary pieces, and 62% mixed rotor/stator pieces at density 0.569.
   - Glue carries 18%: mixed patterns of density 0.352 that occur in no known extremal orbit,
-    including the cylinders of w = 6.
+    including the cylinders of w = 6 (unchanged after the `cyl_patterns` fix: 956 genuine 3×3
+    patterns with cylinders w ≤ 6, `logs/p2_genuine_mass_33_cyl6.log`).
   - The glue is near-genuine: of the 68 glue patterns, 16 are 1 flip from a genuine pattern (always
     an edge cell), 8 are 2 flips away and 44 are 3. It is rotor-rich: rotor fraction 0.44 against
     0.30 in the genuine part.
@@ -232,8 +235,9 @@ Experiments, in order:
    glue); on tori a glue window costs 1–2 cells (G3); the glue of the 20/39 fake vertex costs
    ≥ 1 cell per occurrence without clustering (N ≤ 52, deficit ≤ 6); the glue of the 3×4 fake
    solutions costs ≥ 1/8 cell per window and lines oscillating domain walls in the stripe still
-   life (1/4 cell per window along a wall). Against: glue can be locally optimal in a sparse
-   environment (G4), so the cost is not always paid inside a small ball.
+   life (1/4 cell per window along a wall); on cylinders of width ≤ 6 the costs are exact
+   (3×4 fake glue: κ* = 1/8; 3×3 glue: κ* ≥ 1/58). Against: glue can be locally optimal in a
+   sparse environment (G4), so the cost is not always paid inside a small ball.
 3. *How fake solutions are made.* Genuine pieces (87% from (5,1)-family windows for the 20/39
    vertex) joined by glue that the relaxation spreads thinly at no cost; reality charges per
    occurrence.
@@ -898,7 +902,9 @@ small), then E3 (a structural reduction), then E4.
   (951 patterns), 3×4 (2 138) and 3×5 (6 914; only the candidates are enumerated, since 2^30
   patterns do not fit in memory), each with an exact rational certificate
   (`logs/p2_noglue_{33,34,35}_exact.pkl`; the 3×5 one is 214 MB and not committed). Genuine pieces
-  alone never beat 1/2. With the forbidden-window results: on 3×3 and 4×3 the excess needs both
+  alone never beat 1/2. On 3×3 this survives adding the windows of every density-1/2 orbit on the
+  cylinders of width ≤ 6 (1 095 allowed patterns, value 1/2 by IPM; `CYL=2,3,4,5,6`,
+  `logs/p2_genuine_only_33_cyl6.log`). With the forbidden-window results: on 3×3 and 4×3 the excess needs both
   glue and the mixed windows of a few oscillators; on 3×5 static pieces plus glue suffice (0.5043
   with all 575 orbits' mixed windows removed). A Lean version would be a stability theorem
   "density ≤ 1/2 + K·(fraction of windows outside an explicit list)", with the allowed list
@@ -1036,6 +1042,25 @@ small), then E3 (a structural reduction), then E4.
   domains, line defects whose cost is proportional to their length. A charging argument has to
   transport the deficit along the wall (non-local in one direction only). Walls invariant under
   (6, 0) live on the width-6 cylinder, where the transfer method of `p2_critical.py` applies.
+* **Cylinders: the exact cost of glue for vertical period w ≤ 6** (`search/p2_glue_cylinder.py`,
+  logs `p2_glue_cylinder_*.log`). A period-2 history of vertical period w is a walk in the
+  column-pair graph of `strip/strip2.py` (24 million edges for w = 6); each step adds one column, so
+  density and glue frequency are cycle means and, as in G6, the trade-off is exact (Bellman–Ford +
+  Dinkelbach, integer arithmetic; edges outside strongly connected components dropped).
+  - 3×4 fake glue (the 40 windows above), wall orientation (4-cell side along the walk, steps =
+    pairs of edges): none on w = 4; **κ* = 1/8 for w = 5 and w = 6**, attained by cycles of length
+    14 (w = 6: the N = 42 orbit ⟨(6,0),(3,7)⟩, density 10/21, glue 4/21). Other orientation: 3/4
+    (w = 5), 1/4 (w = 6). So every history on a cylinder of width ≤ 6 has density
+    ≤ 1/2 − φ_fake/8, exactly, and no fake glue at density 1/2.
+  - 3×3 glue: with the torus-only allowed set, w = 5 has density-1/2 histories with glue frequency
+    2/5 (κ* = 0): the w = 5 critical graph has positive entropy, and some of its edges lie only on
+    cycles too long for tori ≤ 32. With the windows of all density-1/2 cylinder orbits w ≤ 6 added
+    (1 095 allowed): **κ* = 1/24, 1/58, 1/42 for w = 4, 5, 6**, attained by nearly pure glue
+    histories (glue frequency 1, 29/35, 1), as in the families.
+  - Bug found on the way: `p2_critical.cyl_patterns` decided whether to transpose by comparing
+    window shapes, so square windows got only 4 of their 8 orientations (closure 764 against 532
+    codes for w = 5). Fixed; every earlier conclusion that used it was rerun and stands
+    (coboundary consistency on 3×3, 4×4, 5×5; the 3×3 glue mass split).
 * **Side result: period vectors (s, ±1) for s = 4, 5 are settled computationally**
   (`search/p2_vector_maxmean.py S`). A configuration invariant under (s, 1) is determined by one
   row, and Life acts on it as a 1-D rule of radius s + 1; period-2 histories are walks in a de

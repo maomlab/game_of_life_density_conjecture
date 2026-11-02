@@ -27,13 +27,17 @@ from certlib import admissible_patterns
 from p2_coboundary import patterns
 
 
-def allowed_table():
-    """Boolean table over the 2^18 patterns of the 3x3 pair window: static, complementary, genuine."""
+def allowed_table(cyl=()):
+    """Boolean table over the 2^18 patterns of the 3x3 pair window: static, complementary, genuine
+    (density-1/2 orbits on tori with at most 32 cells, and on the cylinders of the widths in cyl)."""
     W, cons, _ = setup(3, 3)
     half = 9
     mask = (1 << half) - 1
     pats = admissible_patterns(W, cons)
     G, _ = patterns(3, 3, 32)
+    if cyl:
+        from p2_critical import cyl_patterns
+        G = np.unique(np.concatenate([G, cyl_patterns(3, 3, list(cyl))]), axis=0)
     gen = np.unique((G.astype(np.int64) << np.arange(2 * half, dtype=np.int64)).sum(axis=1))
     lo, hi = pats & mask, pats >> half
     ok = np.zeros(1 << (2 * half), dtype=bool)

@@ -2132,8 +2132,10 @@ from over-weighted genuine pieces into dense patterns that occur in no extremal 
 \paragraph{The excess needs glue.} The opposite restriction keeps the oscillators and removes the
 glue: allow only static windows, complementary windows, and mixed windows that occur in a known
 density-$1/2$ orbit (tori with at most $32$ cells). On $3\times3$, $3\times4$ and $3\times5$ the LP
-value is then exactly $1/2$, with exact rational certificates (\lean{search/p2\_genuine\_only.py}).
-So pieces of genuine orbits never combine into a pseudo-measure denser than $1/2$ on their own:
+value is then exactly $1/2$, with exact rational certificates (\lean{search/p2\_genuine\_only.py}),
+and on $3\times3$ it stays $1/2$ when the windows of all density-$1/2$ orbits on cylinders of width
+at most $6$ are added. So pieces of genuine orbits never combine into a pseudo-measure denser than
+$1/2$ on their own:
 every fake solution contains mixed windows that occur in no known extremal orbit. On $3\times3$ and
 $4\times3$ the excess needs both the glue and the windows of a few oscillators; on $3\times5$
 still-life pieces and glue suffice.
@@ -2160,8 +2162,10 @@ on $3\times4$ (\lean{search/p2\_glue\_tradeoff.py}). The cheapest fake solutions
 (density $58/113$) join windows of the five oscillators of the $4\times3$ theorem with $40$ glue
 windows, and in real orbits these do share their cost: they line an oscillating domain wall in the
 vertical-stripe still life, which lacks two live cells and carries eight of them per six columns,
-so walls spaced apart give density $\frac12-\varphi/4$. The configurations to control are line
-defects whose cost is proportional to their length.
+so walls spaced apart give density $\frac12-\varphi/4$. On cylinders the trade-off is again an
+exact cycle problem: every period-2 history of vertical period at most $6$ has density at most
+$\frac12-\varphi/8$, with equality on a cycle of length $14$ (\lean{search/p2\_glue\_cylinder.py}).
+The configurations to control are line defects whose cost is proportional to their length.
 
 \paragraph{The extremal orbits do not conflict.} A certificate of value exactly $1/2$ is tight at
 every window position of every period-2 orbit of density $1/2$, since summed over one period its

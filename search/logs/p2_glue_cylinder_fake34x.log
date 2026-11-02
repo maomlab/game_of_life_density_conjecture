@@ -1,0 +1,35 @@
+w=4, fake34x: 2181 steps on cycles, counted windows on 0.000 of them (1s)
+  largest density 1/2: cycle of length 5, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency at density 1/2: 0: cycle of length 5, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency 0: cycle of length 5, density 1/2 (0.500000), glue 0 (0.0000)
+  (1s)
+w=5, fake34x: 27347 steps on cycles, counted windows on 0.003 of them (12s)
+  largest density 1/2: cycle of length 2, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency at density 1/2: 0: cycle of length 16, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency 1/25: cycle of length 20, density 23/50 (0.460000), glue 1/25 (0.0400)
+  kappa* = 3/4 = 0.750000, attained: cycle of length 19, density 46/95 (0.484211), glue 2/95 (0.0211)
+  (12s)
+w=6, fake34x: 65596 steps on cycles, counted windows on 0.007 of them (230s)
+  largest density 1/2: cycle of length 5, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency at density 1/2: 0: cycle of length 2, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency 2/13: cycle of length 26, density 6/13 (0.461538), glue 2/13 (0.1538)
+  kappa* = 1/4 = 0.250000, attained: cycle of length 26, density 6/13 (0.461538), glue 2/13 (0.1538)
+  (230s)
+      230.23 real       172.74 user        58.34 sys
+          9393258496  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              844458  page reclaims
+                   4  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 438  voluntary context switches
+               38151  involuntary context switches
+       1815936214762  instructions retired
+        777990085439  cycles elapsed
+          2796887504  peak memory footprint

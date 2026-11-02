@@ -1,0 +1,12 @@
+|W|=18 patterns=44919 vars=8193 LP c=0.516129032 (4.0s)
+w=2: critical graph 18 states, 20 edges, 5 components; largest (states, edges, growth rate): (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,6,1.6180), (2,2,1.0000) (0s)
+w=3: critical graph 6 states, 6 edges, 2 components; largest (states, edges, growth rate): (4,4,1.0000), (2,2,1.0000) (0s)
+w=4: critical graph 90 states, 100 edges, 23 components; largest (states, edges, growth rate): (26,34,1.6590), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000) (1s)
+w=5: critical graph 616 states, 776 edges, 18 components; largest (states, edges, growth rate): (140,160,1.1225), (100,140,1.4631), (55,70,1.3195), (55,70,1.3195), (55,70,1.3195), (55,70,1.3195) (16s)
+w=6: critical graph 120 states, 146 edges, 21 components; largest (states, edges, growth rate): (36,60,1.5538), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000) (250s)
+3x3: LP 0.516129; support 185 patterns, 117 genuine; mass on genuine 0.8177 (density 0.5527), on the rest 0.1823 (density 0.3522); 956 genuine patterns known, 956 of 44919 admissible are genuine
+  genuine: static 0.1935 (density 0.5000), complementary 0.0000, mixed 0.6242 (density 0.5690)
+  glue: static 0.0000, complementary 0.0000, mixed 0.1823 (density 0.3522)
+  glue: 68 patterns; distance to the nearest genuine pattern: 1: 16, 2: 32, 3: 20
+  genuine support: stator 0.370, rotor 0.295, dead 0.335
+  glue: stator 0.288, rotor 0.444, dead 0.268

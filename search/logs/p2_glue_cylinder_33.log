@@ -1,0 +1,36 @@
+w=4, 33: 2181 steps on cycles, counted windows on 0.814 of them (33s)
+  largest density 1/2: cycle of length 5, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency at density 1/2: 0: cycle of length 5, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency 1: cycle of length 6, density 1/4 (0.250000), glue 1 (1.0000)
+  kappa* = 1/24 = 0.041667, attained: cycle of length 12, density 11/24 (0.458333), glue 1 (1.0000)
+  (33s)
+w=5, 33: 27347 steps on cycles, counted windows on 0.904 of them (43s)
+  largest density 1/2: cycle of length 2, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency at density 1/2: 2/5: cycle of length 60, density 1/2 (0.500000), glue 2/5 (0.4000)
+  largest glue frequency 1: cycle of length 6, density 7/30 (0.233333), glue 1 (1.0000)
+  kappa* = 0 = 0.000000, attained: cycle of length 60, density 1/2 (0.500000), glue 2/5 (0.4000)
+  (43s)
+w=6, 33: 65596 steps on cycles, counted windows on 0.830 of them (283s)
+  largest density 1/2: cycle of length 5, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency at density 1/2: 0: cycle of length 2, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency 1: cycle of length 5, density 4/15 (0.266667), glue 1 (1.0000)
+  kappa* = 1/42 = 0.023810, attained: cycle of length 14, density 10/21 (0.476190), glue 1 (1.0000)
+  (283s)
+      283.22 real       219.21 user        64.27 sys
+          9400926208  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              847492  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   0  voluntary context switches
+               68498  involuntary context switches
+       2386145511939  instructions retired
+        947320852064  cycles elapsed
+          2794593744  peak memory footprint
