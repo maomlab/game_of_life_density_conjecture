@@ -9,7 +9,7 @@ It re-solves the period-2 average LP on a cols x rows pair window restricted to
   genuine       only windows that occur in such an orbit.
 A value above 1/2 for +genuine means the fake solutions need no glue: genuine pieces, each of
 which sits in a density-1/2 orbit, combine locally into a pseudo-measure of density above 1/2.
-usage: [CYL=2,3,4,5] python3 p2_genuine_only.py COLS ROWS      (run from search/)"""
+usage: [CYL=2,3,4,5] [EXTRA=codes.npy] python3 p2_genuine_only.py COLS ROWS      (run from search/)"""
 import os
 import sys
 import numpy as np
@@ -28,6 +28,8 @@ if os.environ.get('CYL'):
     from p2_critical import cyl_patterns
     G = np.unique(np.concatenate([G, cyl_patterns(k, l, [int(v) for v in os.environ['CYL'].split(',')])]), axis=0)
 gcodes = np.unique((G.astype(np.int64) << np.arange(nb, dtype=np.int64)).sum(axis=1))
+if os.environ.get('EXTRA'):              # more genuine codes, e.g. from p2_genuine_closure.py
+    gcodes = np.union1d(gcodes, np.load(os.environ['EXTRA']))
 full = nb <= 24
 if full:
     pats = admissible_patterns(W, cons)

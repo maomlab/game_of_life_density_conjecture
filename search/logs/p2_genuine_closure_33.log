@@ -1,0 +1,29 @@
+w=2: critical graph 18 states, 20 edges, 5 components; largest (states, edges, growth rate): (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,6,1.6180), (2,2,1.0000) (0s)
+w=3: critical graph 6 states, 6 edges, 2 components; largest (states, edges, growth rate): (4,4,1.0000), (2,2,1.0000) (0s)
+w=4: critical graph 90 states, 100 edges, 23 components; largest (states, edges, growth rate): (26,34,1.6590), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000) (0s)
+w=5: critical graph 616 states, 776 edges, 18 components; largest (states, edges, growth rate): (140,160,1.1225), (100,140,1.4631), (55,70,1.3195), (55,70,1.3195), (55,70,1.3195), (55,70,1.3195) (9s)
+w=6: critical graph 120 states, 146 edges, 21 components; largest (states, edges, growth rate): (36,60,1.5538), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000) (199s)
+iteration 1: 1095 allowed windows (1095 + 0) (240s)
+family (2,1): kappa* = 1/14, cycle of length 14, density 3/7, 28 glue windows, 14 distinct
+family (3,1): kappa* = 1/50, cycle of length 25, density 12/25, 50 glue windows, 50 distinct
+family (3,2): kappa* = 1/26, cycle of length 34, density 8/17, 52 glue windows, 52 distinct
+family (4,1): kappa* = 1/56, cycle of length 58, density 14/29, 112 glue windows, 56 distinct
+family (5,1): kappa* = 1/44, cycle of length 112, density 27/56, 176 glue windows, 88 distinct
+cylinder w=4: kappa* = 1/24, cycle of length 12, density 11/24, 96 glue windows, 96 distinct
+cylinder w=5: kappa* = 1/58, cycle of length 70, density 17/35, 580 glue windows, 58 distinct
+cylinder w=6: kappa* = 1/42, cycle of length 14, density 10/21, 168 glue windows, 42 distinct
+  440 distinct glue windows in the minimizers
+    N=36: 28 of them in density-1/2 orbits; extra allowed windows 96 (526s)
+  genuine after all: 28; extra allowed windows now 96 (5097s)
+iteration 2: 1191 allowed windows (1095 + 96) (5097s)
+family (2,1): kappa* = 1/14, cycle of length 14, density 3/7, 28 glue windows, 14 distinct
+family (3,1): kappa* = 1/50, cycle of length 25, density 12/25, 50 glue windows, 50 distinct
+family (3,2): kappa* = 1/26, cycle of length 34, density 8/17, 52 glue windows, 52 distinct
+family (4,1): kappa* = 1/48, cycle of length 58, density 14/29, 96 glue windows, 48 distinct
+family (5,1): kappa* = 1/42, cycle of length 112, density 27/56, 168 glue windows, 84 distinct
+cylinder w=4: kappa* = 1/24, cycle of length 12, density 11/24, 96 glue windows, 96 distinct
+cylinder w=5: kappa* = 1/44, cycle of length 14, density 17/35, 88 glue windows, 80 distinct
+cylinder w=6: kappa* = 1/42, cycle of length 14, density 10/21, 168 glue windows, 42 distinct
+  446 distinct glue windows in the minimizers
+  genuine after all: 0; extra allowed windows now 96 (7500s)
+fixed point: no minimizer glue window occurs in a density-1/2 orbit on tori with 33..52 cells

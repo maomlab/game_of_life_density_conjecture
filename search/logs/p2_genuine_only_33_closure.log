@@ -1,0 +1,6 @@
+3x3: 44919 admissible, 259 static, 24 complementary, 1052 genuine (908 mixed)
+  all           (   44919 patterns): 0.516129  [HighsModelStatus.kOptimal]
+  static        (     259 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  static+compl  (     283 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  +genuine      (    1191 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  genuine       (    1052 patterns): 0.500000  [HighsModelStatus.kOptimal]

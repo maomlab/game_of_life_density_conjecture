@@ -236,8 +236,12 @@ Experiments, in order:
    ≥ 1 cell per occurrence without clustering (N ≤ 52, deficit ≤ 6); the glue of the 3×4 fake
    solutions costs ≥ 1/8 cell per window and lines oscillating domain walls in the stripe still
    life (1/4 cell per window along a wall); on cylinders of width ≤ 6 the costs are exact
-   (3×4 fake glue: κ* = 1/8; 3×3 glue: κ* ≥ 1/58). Against: glue can be locally optimal in a
-   sparse environment (G4), so the cost is not always paid inside a small ball.
+   (3×4 fake glue: κ* = 1/8; 3×3 glue: κ* ≥ 1/50 once the allowed set is closed under the κ*
+   minimizers, whose cheapest glue is in periodic glue crystals one cell short per period). Walls
+   between ground states cost O(1), not per length, so glue windows are the right currency.
+   Against: glue can be locally optimal in a sparse environment (G4), so the cost is not always
+   paid inside a small ball; and every κ* depends on knowing all density-1/2 windows (a missing
+   one gives κ* = 0), which so far needed tori beyond the exhaustive enumeration (36 cells).
 3. *How fake solutions are made.* Genuine pieces (87% from (5,1)-family windows for the 20/39
    vertex) joined by glue that the relaxation spreads thinly at no cost; reality charges per
    occurrence.
@@ -1083,9 +1087,25 @@ small), then E3 (a structural reduction), then E4.
   per period: (2,1) period 14, density 3/7, all glue; (3,1) period 25, 12/25 (the deficit-1 glue
   orbit on 25 cells of G3); (3,2) period 34, 8/17; (4,1) period 58, 14/29, glue on 28/29;
   (5,1) period 112, 27/56; cylinder w = 5 period 70, 17/35, glue 29/35. 440 distinct glue windows
-  in all (`logs/p2_kappa_glue_33.npy`); whether any of them occurs in a density-1/2 orbit (which
-  would make the κ* value an artefact of an incomplete allowed set, as on w = 5 before the
-  cylinder windows were added) is tested with `p2_glue_torus.py 3 3 52` and `PATS=`.
+  in all (`logs/p2_kappa_glue_33.npy`). Smallest deficit of a period-2 orbit containing each, on
+  all tori with N ≤ 52 (`p2_glue_torus.py 3 3 52` with `PATS=`, `logs/p2_kappa_glue_33_torus.log`,
+  1 h on 10 cores): 0 for 28 windows (all on 36-cell tori, just beyond the exhaustive enumeration),
+  1 for 196, 2 for 200, 4 for 4, more than 6 for 12. So 28 of them were genuine after all, and the
+  allowed set has to be closed (next entry).
+* **Closing the allowed set under the κ* minimizers** (`search/p2_genuine_closure.py 52`,
+  `logs/p2_genuine_closure_33.log`, 2 h on 11 cores). Iterate: κ* minimizers of the five families
+  and the cylinders w ≤ 6 → look for density-1/2 orbits containing their glue windows on the tori
+  with 33 ≤ N ≤ 52 (smallest first) → add every window of every orbit found, closed under the 16
+  symmetries. Iteration 1: the 28 windows above, from orbits on 36-cell tori, bring 96 new allowed
+  windows (1 095 → 1 191; `logs/p2_extra_allowed_33.npy`). Iteration 2: κ* rises for (4,1)
+  1/56 → 1/48, (5,1) 1/44 → 1/42 and w = 5 1/58 → 1/44, and none of the 446 glue windows of the
+  new minimizers occurs in a density-1/2 orbit on those tori: **fixed point**. Final κ*:
+  (2,1) 1/14, (3,1) 1/50, (3,2) 1/26, (4,1) 1/48, (5,1) 1/42; cylinders w = 4, 5, 6: 1/24, 1/44,
+  1/42. The smallest is the (3,1) glue crystal (the deficit-1 orbit on 25 cells). The glue-free 3×3
+  LP with the 1 191 allowed windows is still 1/2 (IPM, `EXTRA=`,
+  `logs/p2_genuine_only_33_closure.log`). So, relative to tori ≤ 52, real glue costs at least 1/50
+  of a cell per window in every family and cylinder computed, and the genuine set closed so far
+  never combines into a fake solution on 3×3.
 * **The glue-free 3×4 LP stays at 1/2 with the cylinder windows** (`CYL=2,3,4,5,6`,
   `logs/p2_genuine_only_34_cyl6.log`): genuine 3×4 windows 1 186 → 1 436, allowed 2 138 → 2 372,
   value 0.500000. With the 3×3 result, the necessary condition of the glue strategy (the LP

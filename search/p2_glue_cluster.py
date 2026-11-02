@@ -12,8 +12,10 @@ cheap and they are the configurations to understand.
 With FAKE=1 the windows counted are those equal to a glue pattern of the cheapest fake solution
 (logs/p2_vertex_KL.npy) instead of all glue windows; NS=48,50 restricts the tori to those sizes,
 AS=6 to the tori <(6,0),(s,b)>.
+CYL=2,...,6 adds the windows of the density-1/2 cylinder orbits of those widths to the allowed set
+(then a glue window at deficit 0 is a genuine window missing from the allowed set).
 Each torus gets TLIM seconds; a count found when the time runs out is a lower bound (printed m+).
-usage: [JOBS=10] [NMIN=9] [DMAX=6] [FAKE=1] [NS=..] [AS=..] [TLIM=..] python3 p2_glue_cluster.py COLS ROWS NMAX
+usage: [JOBS=10] [NMIN=9] [DMAX=6] [FAKE=1] [CYL=..] [NS=..] [AS=..] [TLIM=..] python3 p2_glue_cluster.py COLS ROWS NMAX
        (run from search/)"""
 import os
 import sys
@@ -36,6 +38,9 @@ half = k * l
 mask = (1 << half) - 1
 pats = admissible_patterns(W, cons)
 G, _ = patterns(k, l, 32)
+if os.environ.get('CYL'):                 # also the windows of the density-1/2 cylinder orbits
+    from p2_critical import cyl_patterns
+    G = np.unique(np.concatenate([G, cyl_patterns(k, l, [int(v) for v in os.environ['CYL'].split(',')])]), axis=0)
 gen = np.unique((G.astype(np.int64) << np.arange(2 * half, dtype=np.int64)).sum(axis=1))
 lo, hi = pats & mask, pats >> half
 ALLOWED = pats[(lo == hi) | ((lo ^ hi) == mask) | np.isin(pats, gen)].tolist()

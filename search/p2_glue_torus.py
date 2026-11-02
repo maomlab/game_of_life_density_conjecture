@@ -26,7 +26,7 @@ k, l, NMAX = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
 NMIN = int(os.environ.get('NMIN', '9'))
 W, cons, terms = setup(k, l)
 RULE = [[int(c == 3 or (a and c == 2)) for c in range(9)] for a in (0, 1)]
-DMAX = 6                                   # deficits above DMAX are reported as > DMAX
+DMAX = int(os.environ.get('DMAX', '6'))     # deficits above DMAX are reported as > DMAX
 VERTEX = bool(int(os.environ.get('VERTEX', '0')))   # patterns: glue of logs/p2_vertex_KL.npy
 PATS = os.environ.get('PATS')            # or the rows (code, weight, glue flag) of this .npy file
 
