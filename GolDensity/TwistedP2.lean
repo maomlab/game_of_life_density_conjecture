@@ -1,4 +1,4 @@
-import GolDensity.TwistedP2Core
+import GolDensity.Symmetry
 import GolDensity.Certs.CertTwP24x1Data
 import GolDensity.Certs.CertTwP24x1Bnb0
 import GolDensity.Certs.CertTwP24x1Bnb1
@@ -6,7 +6,7 @@ import GolDensity.Certs.CertTwP24x1Bnb2
 import GolDensity.Certs.CertTwP24x1Bnb3
 
 /-!
-# Period-2 oscillators invariant under the twisted translations the given vectors
+# Period-2 oscillators invariant under the twisted translations `(±4, ±1)`, `(±1, ±4)`
 
 The first translations beyond `oscillator_density_le_half_of_short_period` (`|s|² ≤ 16`).  For
 period 2 the twisted window of `search/twist.py` (two generations of the representatives with
@@ -48,3 +48,27 @@ theorem period2_density_le_half_of_period_4x1 : DensBound2 (4, 1) (1 / 2) := by
   have hc : (certTwP24x1.base.c : ℝ) / certTwP24x1.base.den = 1 / 2 := by
     norm_num [certTwP24x1, certTwP24x1Base]
   simpa only [hc] using h
+
+/-- **Period-2 oscillators with a period vector of squared length `17`.**  Every period-2
+oscillator invariant under a translation `s` with `s.1² + s.2² = 17` (the vectors `(±4, ±1)`
+and `(±1, ±4)`) has density at most `1/2`: the certificate for `(4, 1)` and the grid
+symmetries. -/
+theorem period2_density_le_half_of_period_sq17 (s : ℤ × ℤ) (hs : s.1 ^ 2 + s.2 ^ 2 = 17) :
+    DensBound2 s (1 / 2) := by
+  obtain ⟨a, b⟩ := s
+  simp only at hs
+  have ha : -4 ≤ a ∧ a ≤ 4 := by
+    constructor <;> nlinarith [sq_nonneg b, sq_nonneg (a + 5), sq_nonneg (a - 5)]
+  have hb : -4 ≤ b ∧ b ≤ 4 := by
+    constructor <;> nlinarith [sq_nonneg a, sq_nonneg (b + 5), sq_nonneg (b - 5)]
+  obtain ⟨ha1, ha2⟩ := ha
+  obtain ⟨hb1, hb2⟩ := hb
+  have h1 : DensBound2 (4, 1) (1 / 2) := period2_density_le_half_of_period_4x1
+  have h2 : DensBound2 (4, -1) (1 / 2) := by simpa [flipY] using h1.flipY
+  have h3 : DensBound2 (1, 4) (1 / 2) := by simpa [swapXY] using h1.swapXY
+  have h4 : DensBound2 (1, -4) (1 / 2) := by simpa [flipY, swapXY] using h1.flipY.swapXY.neg
+  interval_cases a <;> interval_cases b <;>
+    first
+    | (norm_num at hs; done)
+    | exact h1 | exact h2 | exact h3 | exact h4
+    | exact h1.neg | exact h2.neg | exact h3.neg | exact h4.neg

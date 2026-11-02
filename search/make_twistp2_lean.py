@@ -1,15 +1,16 @@
 """Write GolDensity/TwistedP2.lean from the exported period-2 twisted certificates
 (gcert_export.py twist2 ...): every period-2 oscillator invariant under one of the given translations
-has density at most 1/2, plus collecting theorems for the families |s|^2 = 17 and |s|^2 = 26 when
-all four of their vectors up to sign are given.
-usage: python3 search/make_twistp2_lean.py 4x1 4xm1 1x4 1xm4 [5x1 5xm1 1x5 1xm5]   (from the repository root)"""
+has density at most 1/2.  For a certificate of (p, q) with p > q > 0 it also writes the collecting
+theorem for |s|^2 = p^2 + q^2: the other vectors (p, -q), (q, p), (q, -p) and the negatives follow by
+the grid symmetries of GolDensity/Symmetry.lean.
+usage: python3 search/make_twistp2_lean.py 4x1 [5x1]   (run from the repository root)"""
 import os
 import re
 import sys
 from fractions import Fraction as F
 
 tags = sys.argv[1:]
-imports = ["import GolDensity.TwistedP2Core"]
+imports = ["import GolDensity.Symmetry"]
 body, vecs = [], {}
 for tag in tags:
     mod, name = f"CertTwP2{tag}", f"certTwP2{tag}"
@@ -48,29 +49,28 @@ theorem period2_density_le_half_of_period_{tag} : DensBound2 ({a}, {b}) (1 / 2) 
   simpa only [hc] using h
 """)
 
-families = []
-for n2, (p, q) in ((17, (4, 1)), (26, (5, 1))):
-    fam = [(p, q), (p, -q), (q, p), (q, -p)]
-    if all(v in vecs for v in fam):
-        families.append((n2, p, q, fam))
-for n2, p, q, fam in families:
-    t = [vecs[v] for v in fam]
+families = [(a * a + b * b, a, b) for (a, b) in vecs if a > b > 0]
+for n2, p, q in families:
+    t = vecs[(p, q)]
     body.append(f"""
 /-- **Period-2 oscillators with a period vector of squared length `{n2}`.**  Every period-2
 oscillator invariant under a translation `s` with `s.1² + s.2² = {n2}` (the vectors `(±{p}, ±{q})`
-and `(±{q}, ±{p})`) has density at most `1/2`. -/
+and `(±{q}, ±{p})`) has density at most `1/2`: the certificate for `({p}, {q})` and the grid
+symmetries. -/
 theorem period2_density_le_half_of_period_sq{n2} (s : ℤ × ℤ) (hs : s.1 ^ 2 + s.2 ^ 2 = {n2}) :
     DensBound2 s (1 / 2) := by
   obtain ⟨a, b⟩ := s
   simp only at hs
-  have ha : -{p} ≤ a ∧ a ≤ {p} := by constructor <;> nlinarith [sq_nonneg b, sq_nonneg (a + {p + 1}), sq_nonneg (a - {p + 1})]
-  have hb : -{p} ≤ b ∧ b ≤ {p} := by constructor <;> nlinarith [sq_nonneg a, sq_nonneg (b + {p + 1}), sq_nonneg (b - {p + 1})]
+  have ha : -{p} ≤ a ∧ a ≤ {p} := by
+    constructor <;> nlinarith [sq_nonneg b, sq_nonneg (a + {p + 1}), sq_nonneg (a - {p + 1})]
+  have hb : -{p} ≤ b ∧ b ≤ {p} := by
+    constructor <;> nlinarith [sq_nonneg a, sq_nonneg (b + {p + 1}), sq_nonneg (b - {p + 1})]
   obtain ⟨ha1, ha2⟩ := ha
   obtain ⟨hb1, hb2⟩ := hb
-  have h1 := period2_density_le_half_of_period_{t[0]}
-  have h2 := period2_density_le_half_of_period_{t[1]}
-  have h3 := period2_density_le_half_of_period_{t[2]}
-  have h4 := period2_density_le_half_of_period_{t[3]}
+  have h1 : DensBound2 ({p}, {q}) (1 / 2) := period2_density_le_half_of_period_{t}
+  have h2 : DensBound2 ({p}, -{q}) (1 / 2) := by simpa [flipY] using h1.flipY
+  have h3 : DensBound2 ({q}, {p}) (1 / 2) := by simpa [swapXY] using h1.swapXY
+  have h4 : DensBound2 ({q}, -{p}) (1 / 2) := by simpa [flipY, swapXY] using h1.flipY.swapXY.neg
   interval_cases a <;> interval_cases b <;>
     first
     | (norm_num at hs; done)
@@ -78,7 +78,7 @@ theorem period2_density_le_half_of_period_sq{n2} (s : ℤ × ℤ) (hs : s.1 ^ 2 
     | exact h1.neg | exact h2.neg | exact h3.neg | exact h4.neg
 """)
 
-fam_doc = " and ".join(f"`(±{p}, ±{q})`, `(±{q}, ±{p})`" for _, p, q, _ in families) or "the given vectors"
+fam_doc = " and ".join(f"`(±{p}, ±{q})`, `(±{q}, ±{p})`" for _, p, q in families) or "the given vectors"
 src = "\n".join(imports) + f"""
 
 /-!

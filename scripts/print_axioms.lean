@@ -64,4 +64,5 @@ import GolDensity
 #print axioms period2_density_le_half_of_avoid
 #print axioms period2_density_le_half_add_forbidden
 #print axioms period2_density_le_half_add_forbidden43
+#print axioms period2_density_le_half_of_period_sq17
 #print axioms oscillator_density_le_5089
