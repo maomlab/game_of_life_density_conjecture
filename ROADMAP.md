@@ -962,5 +962,7 @@ small), then E3 (a structural reduction), then E4.
   - `GolDensity/Symmetry.lean`: Life commutes with (i, j) ↦ (i, −j) and (i, j) ↦ (j, i), which
     map boxes to boxes, so one certificate covers all eight vectors (`DensBound2.flipY`,
     `.swapXY`, `.neg`).
-  (5, 1): the 22-cell window gives 13/22; the 26-cell window (D = 6) is being solved. This is
-  period 2 only; for all periods the twisted windows we tried stay above 1/2 beyond |s|² = 16.
+  (5, 1): the 22-cell window gives 13/22; the 26-cell window (D = 6) is being solved.
+  **All periods:** the plain twisted window (life constraints only) for (4, 1) with D = 5 also
+  gives exactly 1/2 (659 729 admissible patterns), so `thm:shortperiod` should extend to
+  |s|² ≤ 17 for every period; certificate being exported.
