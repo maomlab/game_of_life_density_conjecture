@@ -5,11 +5,14 @@
               taken modulo the period vector.  Expected value 1/2.
   act         density versus activity on the 3x3x2 window: objective 20 P(0) - [P(0) != P(0 - e3)],
               certified value 10, i.e. density <= 1/2 + activity / 20.
+  twist2 A B CST OUTDIR D   period-2 oscillators invariant under the translation (A, B): the twisted
+              window of twist.py with lifeBack constraints (period2=True); value CST.
 
 Admissible patterns are enumerated with the wrapped constraints, the LP optimum is reconstructed
 exactly (exact_lp.py), checked exactly, and written as Lean data plus branch-and-bound prefix
 lemmas.  usage: python3 gcert_export.py cyl 3 h ../GolDensity/Certs
-                python3 gcert_export.py act ../GolDensity/Certs"""
+                python3 gcert_export.py act ../GolDensity/Certs
+                python3 gcert_export.py twist2 4 1 1/2 ../GolDensity/Certs 5"""
 import math
 import os
 import sys
@@ -97,8 +100,9 @@ def emit(name, W, cons, terms, trees, C, D, s, extra, doc):
     for k, (b, vis, ivp, tgt) in enumerate(cons):
         ib, inext = idx[b], idx[tgt]
         ivis = [idx[q] for q in ivp]
-        lines.append("def %s_con%d : LCon := { kind := .life, base := %s, vis := [%s], ib := %d, "
-                     "inext := %d, ivis := [%s] }" % (name, k, pt_lean(b),
+        kd = ".lifeBack" if tgt[2] < b[2] else ".life"        # lifeBack: the target is one generation down
+        lines.append("def %s_con%d : LCon := { kind := %s, base := %s, vis := [%s], ib := %d, "
+                     "inext := %d, ivis := [%s] }" % (name, k, kd, pt_lean(b),
                                                       ", ".join("(%d, %d)" % o for o in vis), ib,
                                                       inext, ", ".join(map(str, ivis))))
         scope = sorted(set([ib, inext] + ivis))
@@ -161,13 +165,15 @@ def write_modules(outdir, name, mod, n, src, R, FILES):
 
 def main():
     kind = sys.argv[1]
-    if kind == "twist":
+    if kind in ("twist", "twist2"):
         from twist import twist_window
         A, B, cst, outdir = int(sys.argv[2]), int(sys.argv[3]), F(sys.argv[4]), sys.argv[5]
         Dw = int(sys.argv[6]) if len(sys.argv) > 6 else None
-        W, cons, terms, _ = twist_window(A, B, Dw)
-        tag = f"{A}_{B}".replace("-", "m")
-        name, mod, s = f"certTw{tag.replace('_', 'x')}", f"CertTw{tag.replace('_', 'x')}", (A, B)
+        W, cons, terms, _ = twist_window(A, B, Dw, period2=(kind == "twist2"))
+        tag = f"{A}_{B}".replace("-", "m").replace('_', 'x')
+        pre = "Tw" if kind == "twist" else "TwP2"
+        name, mod, s = f"cert{pre}{tag}", f"Cert{pre}{tag}", (A, B)
+        kind = "twist"
     elif kind == "cyl":
         A, direction, outdir = int(sys.argv[2]), sys.argv[3], sys.argv[4]
         W, cons, terms = window("cyl", A, direction)

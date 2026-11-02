@@ -1,0 +1,9 @@
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (286s)
+exact check: max 500000 <= C 500000 True
+wrote CertTwP24xm1: 3615182 bytes, R=6, files=4, c/den=1/2, K=0
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (525s)
+exact check: max 500000 <= C 500000 True
+wrote CertTwP21x4: 3613421 bytes, R=6, files=4, c/den=1/2, K=0
+exact check: max (val + A h) = 1/2 vs c* = 1/2: OK (311s)
+exact check: max 500000 <= C 500000 True
+wrote CertTwP21xm4: 3615182 bytes, R=6, files=4, c/den=1/2, K=0

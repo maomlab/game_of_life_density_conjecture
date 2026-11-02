@@ -5,7 +5,9 @@ d = b' i - a' j and m in Z_g.  The class (d, m) is represented by the cell d e +
 Bezout vector (b' e1 - a' e2 = 1); translations by e and s' move between representatives, and every
 neighbour of a representative differs from the representative of its class by k s with |k| <= 8,
 which GolDensity/General.lean accepts (perEq).  The window is 2 generations of the representatives
-with |d| <= D.  usage: python3 twist.py a b [D]"""
+with |d| <= D.  With period2=True (oscillators of period dividing 2) every representative of
+generation 0 also carries a lifeBack constraint, whose target is the representative below it in
+generation -1 (= generation 1).  usage: python3 twist.py a b [D] [p2]"""
 import math
 import sys
 import numpy as np
@@ -25,7 +27,7 @@ def bezout(a1, b1):
     raise ValueError("no Bezout vector")
 
 
-def twist_window(a, b, D=None):
+def twist_window(a, b, D=None, period2=False):
     g = math.gcd(a, b)
     a1, b1 = a // g, b // g
     e = bezout(a1, b1)
@@ -57,6 +59,8 @@ def twist_window(a, b, D=None):
                 vis.append((dx, dy))
                 ivp.append((wi, wj, -1))
         cons.append(((bi, bj, -1), vis, ivp, (bi, bj, 0)))
+        if period2:                                           # F(generation 0) = generation -1
+            cons.append(((bi, bj, 0), vis, [(wi, wj, 0) for (wi, wj, _) in ivp], (bi, bj, -1)))
     terms = []
     for d in [(e[0], e[1], 0)] + ([(a1, b1, 0)] if g > 1 else []) + [(0, 0, 1)]:
         sup = [q for q in W if (q[0] + d[0], q[1] + d[1], q[2] + d[2]) in Wi]
@@ -101,6 +105,7 @@ def lp_value(W, cons, terms):
 if __name__ == "__main__":
     a, b = int(sys.argv[1]), int(sys.argv[2])
     D = int(sys.argv[3]) if len(sys.argv) > 3 else None
-    W, cons, terms, e = twist_window(a, b, D)
+    p2 = len(sys.argv) > 4 and sys.argv[4] == 'p2'
+    W, cons, terms, e = twist_window(a, b, D, period2=p2)
     v, N = lp_value(W, cons, terms)
-    print(f"s=({a},{b}) e={e} |W|={len(W)} patterns={N} LP={v:.9f}", flush=True)
+    print(f"s=({a},{b}){' period 2' if p2 else ''} e={e} |W|={len(W)} patterns={N} LP={v:.9f}", flush=True)
