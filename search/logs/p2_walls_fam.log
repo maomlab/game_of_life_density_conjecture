@@ -1,0 +1,78 @@
+family (2,1): 2639 edges (35s)
+  2 ground-state components (critical graph); reduced costs on 106 states
+  C0: 4 states, 4 edges, growth 1.0000; a cycle of length 4: 1100 / 1100
+  C1: 12 states, 13 edges, growth 1.1337; a cycle of length 2: 01 / 01
+  wall costs D(Ci, Cj) (cell-phases; -1: none), rows from, columns to (0s):
+     1   1
+     0   1
+  cheapest wall per unit length: self 0.4472, pair (two walls) 0.2236 (35s)
+family (3,1): 44919 edges (35s)
+  3 ground-state components (critical graph); reduced costs on 432 states
+  C0: 8 states, 8 edges, growth 1.0000; a cycle of length 8: 10100101 / 10100101
+  C1: 16 states, 17 edges, growth 1.0706; a cycle of length 6: 110001 / 110001
+  C2: 8 states, 8 edges, growth 1.0000; a cycle of length 8: 10000111 / 10000111
+  wall costs D(Ci, Cj) (cell-phases; -1: none), rows from, columns to (0s):
+     1   1   2
+     0   1   1
+     0   0   1
+  cheapest wall per unit length: self 0.3162, pair (two walls) 0.1581 (35s)
+family (3,2): 718704 edges (35s)
+  3 ground-state components (critical graph); reduced costs on 1517 states
+  C0: 4 states, 4 edges, growth 1.0000; a cycle of length 4: 0011 / 0011
+  C1: 10 states, 10 edges, growth 1.0000; a cycle of length 10: 1001001101 / 1001001101
+  C2: 2 states, 2 edges, growth 1.0000; a cycle of length 2: 10 / 10
+  wall costs D(Ci, Cj) (cell-phases; -1: none), rows from, columns to (0s):
+     1   1   2
+     0   1   1
+     1   1   1
+  cheapest wall per unit length: self 0.2774, pair (two walls) 0.1387 (35s)
+family (4,1): 718704 edges (35s)
+  4 ground-state components (critical graph); reduced costs on 2528 states
+  C0: 20 states, 21 edges, growth 1.0943; a cycle of length 2: 01 / 01
+  C1: 8 states, 8 edges, growth 1.0000; a cycle of length 8: 11000011 / 11000011
+  C2: 10 states, 10 edges, growth 1.0000; a cycle of length 10: 1000001111 / 1000001111
+  C3: 4 states, 4 edges, growth 1.0000; a cycle of length 4: 1100 / 0011
+  wall costs D(Ci, Cj) (cell-phases; -1: none), rows from, columns to (0s):
+     1   1   2  -1
+     0   1   1  -1
+     0   0   1  -1
+    -1  -1  -1  -1
+  cheapest wall per unit length: self 0.2425, pair (two walls) 0.1213 (35s)
+family (5,1): 11499264 edges (36s)
+  8 ground-state components (critical graph); reduced costs on 23210 states
+  C0: 20 states, 20 edges, growth 1.0000; a cycle of length 20: 11101001010010100101 / 00101001011110100101
+  C1: 12 states, 12 edges, growth 1.0000; a cycle of length 12: 101000010111 / 101000010111
+  C2: 8 states, 8 edges, growth 1.0000; a cycle of length 8: 11100001 / 11100001
+  C3: 26 states, 28 edges, growth 1.0728; a cycle of length 8: 10010110 / 10010110
+  C4: 78 states, 83 edges, growth 1.0802; a cycle of length 24: 110000011110100101001011 / 110000011110100101001011
+  C5: 12 states, 12 edges, growth 1.0000; a cycle of length 12: 100000011111 / 100000011111
+  C6: 12 states, 12 edges, growth 1.0000; a cycle of length 12: 100001010111 / 101000011110
+  C7: 12 states, 12 edges, growth 1.0000; a cycle of length 12: 101010000111 / 111000010101
+  wall costs D(Ci, Cj) (cell-phases; -1: none), rows from, columns to (0s):
+     1   3   3   2   3   4   3   3
+     1   1   1   1   1   2   1   1
+     1   1   1   1   1   2   2   2
+     0   1   1   1   1   2   2   2
+     0   0   0   0   1   1   1   1
+     0   0   0   0   0   1   1   1
+     1   1   2   2   2   3   1   2
+     1   1   2   2   2   3   2   1
+  cheapest wall per unit length: self 0.1961, pair (two walls) 0.0981 (39s)
+       39.81 real        38.97 user         3.23 sys
+          2518908928  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              160513  page reclaims
+                  10  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 459  voluntary context switches
+               14195  involuntary context switches
+        632233995885  instructions retired
+        140783622012  cycles elapsed
+           820266952  peak memory footprint

@@ -1061,6 +1061,35 @@ small), then E3 (a structural reduction), then E4.
     window shapes, so square windows got only 4 of their 8 orientations (closure 764 against 532
     codes for w = 5). Fixed; every earlier conclusion that used it was rerun and stands
     (coboundary consistency on 3×3, 4×4, 5×5; the 3×3 glue mass split).
+* **Walls between ground states have no surface tension; the currency is the glue window**
+  (`search/p2_walls.py cyl 4 5 6`, `fam 2,1 3,1 3,2 4,1 5,1`; `logs/p2_walls_{cyl,fam}.log`). With
+  the heaviest-walk potential h, reduced costs r = m − wt − h(u) + h(v) ≥ 0 (m = w on the cylinder,
+  1 in a family) vanish exactly on tight edges; the components of the critical graph are the
+  ground states (density-1/2 histories), and a wall from C to C′ costs at least the shortest path
+  in r (reverse Dijkstra from each component; the potential terms cancel on every cycle).
+  - Many transitions are free one way (D(C, C′) = 0): a history can pass from a positive-entropy
+    component into a periodic one at no cost and pays only on the way back.
+  - The cheapest pair of walls costs **1 cell-phase in every family** ((2,1), (3,1), (3,2), (4,1),
+    (5,1)) and 2, 1, 2 on the cylinders w = 4, 5, 6, whatever the wall length: per unit length
+    1/(2|(a, b)|) and 1/(2w)–1/w, falling with the period. So walls are not costly in proportion to
+    their length; a free interface carries only windows of density-1/2 histories, and the cost
+    sits at a few points. The 3×4 fake walls are costly per unit length only because their fake
+    windows repeat along them. A Peierls-type argument has to charge glue windows, not wall length,
+    i.e. it is the stability bound density ≤ 1/2 − κ φ_glue itself.
+* **The κ* minimizers are glue crystals** (`search/p2_kappa_glue.py`, `logs/p2_kappa_glue_33.log`).
+  With the allowed set extended by all density-1/2 cylinder windows (w ≤ 6) the family values are
+  unchanged and the cylinder values are 1/24, 1/58, 1/42. Every minimizer is a periodic ordered
+  phase made almost entirely of glue windows and short of density 1/2 by one or two cell-phases
+  per period: (2,1) period 14, density 3/7, all glue; (3,1) period 25, 12/25 (the deficit-1 glue
+  orbit on 25 cells of G3); (3,2) period 34, 8/17; (4,1) period 58, 14/29, glue on 28/29;
+  (5,1) period 112, 27/56; cylinder w = 5 period 70, 17/35, glue 29/35. 440 distinct glue windows
+  in all (`logs/p2_kappa_glue_33.npy`); whether any of them occurs in a density-1/2 orbit (which
+  would make the κ* value an artefact of an incomplete allowed set, as on w = 5 before the
+  cylinder windows were added) is tested with `p2_glue_torus.py 3 3 52` and `PATS=`.
+* **The glue-free 3×4 LP stays at 1/2 with the cylinder windows** (`CYL=2,3,4,5,6`,
+  `logs/p2_genuine_only_34_cyl6.log`): genuine 3×4 windows 1 186 → 1 436, allowed 2 138 → 2 372,
+  value 0.500000. With the 3×3 result, the necessary condition of the glue strategy (the LP
+  restricted to all windows of density-1/2 orbits is 1/2) survives every enlargement so far.
 * **Side result: period vectors (s, ±1) for s = 4, 5 are settled computationally**
   (`search/p2_vector_maxmean.py S`). A configuration invariant under (s, 1) is determined by one
   row, and Life acts on it as a 1-D rule of radius s + 1; period-2 histories are walks in a de

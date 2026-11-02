@@ -1,0 +1,10 @@
+3x3: 1095 allowed windows (tori <= 32, cylinders w <= 6)
+family (2,1): kappa* = 1/14, cycle of length 14, density 3/7, 28 glue windows, 14 distinct
+family (3,1): kappa* = 1/50, cycle of length 25, density 12/25, 50 glue windows, 50 distinct
+family (3,2): kappa* = 1/26, cycle of length 34, density 8/17, 52 glue windows, 52 distinct
+family (4,1): kappa* = 1/56, cycle of length 58, density 14/29, 112 glue windows, 56 distinct
+family (5,1): kappa* = 1/44, cycle of length 112, density 27/56, 176 glue windows, 88 distinct
+cylinder w=4: kappa* = 1/24, cycle of length 12, density 11/24, 96 glue windows, 96 distinct
+cylinder w=5: kappa* = 1/58, cycle of length 70, density 17/35, 580 glue windows, 58 distinct
+cylinder w=6: kappa* = 1/42, cycle of length 14, density 10/21, 168 glue windows, 42 distinct
+440 distinct glue windows saved to logs/p2_kappa_glue_33.npy

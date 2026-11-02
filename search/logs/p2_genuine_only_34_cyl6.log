@@ -1,0 +1,29 @@
+w=2: critical graph 18 states, 20 edges, 5 components; largest (states, edges, growth rate): (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,6,1.6180), (2,2,1.0000) (0s)
+w=3: critical graph 6 states, 6 edges, 2 components; largest (states, edges, growth rate): (4,4,1.0000), (2,2,1.0000) (0s)
+w=4: critical graph 90 states, 100 edges, 23 components; largest (states, edges, growth rate): (26,34,1.6590), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000) (0s)
+w=5: critical graph 616 states, 776 edges, 18 components; largest (states, edges, growth rate): (140,160,1.1225), (100,140,1.4631), (55,70,1.3195), (55,70,1.3195), (55,70,1.3195), (55,70,1.3195) (10s)
+w=6: critical graph 120 states, 146 edges, 21 components; largest (states, edges, growth rate): (36,60,1.5538), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000) (219s)
+3x4: 679842 admissible, 1236 static, 20 complementary, 1436 genuine (1116 mixed)
+  all           (  679842 patterns): 0.514620  [HighsModelStatus.kOptimal]
+  static        (    1236 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  static+compl  (    1256 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  +genuine      (    2372 patterns): 0.500000  [HighsModelStatus.kOptimal]
+  genuine       (    1436 patterns): 0.500000  [HighsModelStatus.kOptimal]
+     1391.11 real      1284.43 user        79.80 sys
+          9289613312  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              949129  page reclaims
+                   8  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 431  voluntary context switches
+              440820  involuntary context switches
+      12930133836638  instructions retired
+       4492765725997  cycles elapsed
+          2793184696  peak memory footprint

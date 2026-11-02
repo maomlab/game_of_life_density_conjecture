@@ -9,7 +9,7 @@ solver per torus (P and the bound as assumptions, cardinality by an incremental 
 script prints, for each pattern class and each N, the smallest deficit over all tori with N cells.
 A deficit that stays bounded as N grows means that a glue pattern is a localized defect of finite
 cost; a deficit that grows with N means that it forces a defect across the torus.
-usage: [JOBS=10] [NMIN=9] [VERTEX=1] python3 p2_glue_torus.py COLS ROWS NMAX      (run from search/)"""
+usage: [JOBS=10] [NMIN=9] [VERTEX=1 | PATS=file.npy] python3 p2_glue_torus.py COLS ROWS NMAX      (run from search/)"""
 import itertools
 import os
 import sys
@@ -28,6 +28,7 @@ W, cons, terms = setup(k, l)
 RULE = [[int(c == 3 or (a and c == 2)) for c in range(9)] for a in (0, 1)]
 DMAX = 6                                   # deficits above DMAX are reported as > DMAX
 VERTEX = bool(int(os.environ.get('VERTEX', '0')))   # patterns: glue of logs/p2_vertex_KL.npy
+PATS = os.environ.get('PATS')            # or the rows (code, weight, glue flag) of this .npy file
 
 
 def torus_solver(a, b, s, solver=Cadical153):
@@ -113,8 +114,8 @@ if __name__ == '__main__':
     t0 = time.time()
     G, _ = patterns(k, l, 32)
     gen = set((G.astype(np.int64) << np.arange(len(W), dtype=np.int64)).sum(axis=1).tolist())
-    if VERTEX:                             # the glue patterns of the cheapest fake solution
-        Vx = np.load(f"logs/p2_vertex_{k}{l}.npy")
+    if VERTEX or PATS:                     # the glue patterns of the cheapest fake solution, or a file
+        Vx = np.load(PATS or f"logs/p2_vertex_{k}{l}.npy")
         P, mu = Vx[Vx[:, 2] == 1, 0], Vx[Vx[:, 2] == 1, 1] / 1e6 / 156
         sup = np.arange(len(P))
     else:
@@ -140,5 +141,5 @@ if __name__ == '__main__':
         run = np.minimum(run, best[n])
     print(f"  smallest deficit over all N <= {NMAX}, glue: "
           f"{dict(zip(*np.unique(run[~genuine], return_counts=True)))} ({time.time() - t0:.0f}s)", flush=True)
-    np.save(f"logs/p2_glue_torus_{k}{l}{'_vertex' if VERTEX else ''}.npy", np.stack([P, (mu[sup] * 1e12).astype(np.int64), genuine.astype(np.int64)] +
+    np.save(PATS.replace('.npy', '_torus.npy') if PATS else f"logs/p2_glue_torus_{k}{l}{'_vertex' if VERTEX else ''}.npy", np.stack([P, (mu[sup] * 1e12).astype(np.int64), genuine.astype(np.int64)] +
                                                       [best[n] for n in sorted(best)], axis=1))
