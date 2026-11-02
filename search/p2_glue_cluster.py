@@ -9,7 +9,10 @@ cells (as in p2_genuine_only.py); the glue-free LP has value exactly 1/2.  Each 
 indicator excludes every allowed pattern; cardinalities by incremental totalizers.  If a deficit d
 allows only about d glue windows, glue costs add up; if it allows many, dense clusters of glue are
 cheap and they are the configurations to understand.
-usage: [JOBS=10] [NMIN=9] [DMAX=6] python3 p2_glue_cluster.py COLS ROWS NMAX      (run from search/)"""
+With FAKE=1 the windows counted are those equal to a glue pattern of the cheapest fake solution
+(logs/p2_vertex_KL.npy) instead of all glue windows; NS=48,50 restricts the tori to those sizes.
+usage: [JOBS=10] [NMIN=9] [DMAX=6] [FAKE=1] [NS=..] python3 p2_glue_cluster.py COLS ROWS NMAX
+       (run from search/)"""
 import os
 import sys
 import time
@@ -32,6 +35,10 @@ G, _ = patterns(k, l, 32)
 gen = np.unique((G.astype(np.int64) << np.arange(2 * half, dtype=np.int64)).sum(axis=1))
 lo, hi = pats & mask, pats >> half
 ALLOWED = pats[(lo == hi) | ((lo ^ hi) == mask) | np.isin(pats, gen)].tolist()
+FAKE = bool(int(os.environ.get('FAKE', '0')))
+if FAKE:
+    _v = np.load(f"logs/p2_vertex_{k}{l}.npy")
+    FAKEPATS = _v[_v[:, 2] == 1, 0].tolist()
 
 
 def cluster(lat):
@@ -45,6 +52,20 @@ def cluster(lat):
         for i in range(a):
             for tau in (0, 1):
                 wv = [X(t + tau, i + wi, j + wj) for (wi, wj, t) in W]
+                if FAKE:                  # one indicator per fake glue pattern: it forces the window
+                    for p in FAKEPATS:
+                        req, ok = {}, True
+                        for n, v in enumerate(wv):
+                            if req.setdefault(v, (p >> n) & 1) != (p >> n) & 1:
+                                ok = False
+                                break
+                        top += 1
+                        g.append(top)
+                        if not ok:
+                            S.add_clause([-top])
+                        for v, bit in req.items():
+                            S.add_clause([-top, v if bit else -v])
+                    continue
                 top += 1
                 g.append(top)
                 for p in ALLOWED:         # glue indicator -> the window is no allowed pattern
@@ -59,7 +80,7 @@ def cluster(lat):
     dead = ITotalizer(lits=[-v for v in cells], ubound=N + DMAX + 1, top_id=top)
     for cl in dead.cnf.clauses:
         S.add_clause(cl)
-    nong = ITotalizer(lits=[-v for v in g], ubound=2 * N, top_id=dead.top_id)
+    nong = ITotalizer(lits=[-v for v in g], ubound=len(g), top_id=dead.top_id)
     for cl in nong.cnf.clauses:
         S.add_clause(cl)
     out = []
@@ -72,7 +93,7 @@ def cluster(lat):
         while True:
             model = S.get_model()
             m = max(m, sum(1 for v in g if model[v - 1] > 0))
-            if m >= 2 * N or not S.solve(assumptions=asm + [-nong.rhs[2 * N - m - 1]]):
+            if m >= len(g) or not S.solve(assumptions=asm + [-nong.rhs[len(g) - m - 1]]):
                 break
         out.append(m)
     S.delete()
@@ -82,7 +103,8 @@ def cluster(lat):
 if __name__ == '__main__':
     t0 = time.time()
     print(f"{k}x{l}: {len(ALLOWED)} allowed of {len(pats)} admissible patterns", flush=True)
-    lat = [(a, n // a, s) for n in range(NMIN, NMAX + 1) for a in range(1, n + 1) if n % a == 0 for s in range(a)]
+    sizes = [int(v) for v in os.environ['NS'].split(',')] if 'NS' in os.environ else range(NMIN, NMAX + 1)
+    lat = [(a, n // a, s) for n in sizes for a in range(1, n + 1) if n % a == 0 for s in range(a)]
     best, left = {}, {}
     for L in lat:
         left[L[0] * L[1]] = left.get(L[0] * L[1], 0) + 1
@@ -96,4 +118,4 @@ if __name__ == '__main__':
             if left[N] == 0:
                 row = " ".join(f"d={d}:{'-' if m < 0 else f'{m}/{2 * N}'}" for d, (m, L) in enumerate(best[N]))
                 print(f"  N={N}: {row} ({time.time() - t0:.0f}s)", flush=True)
-    np.save(f"logs/p2_glue_cluster_{k}{l}.npy", np.array([[N] + [m for m, L in best[N]] for N in sorted(best)]))
+    np.save(f"logs/p2_glue_cluster_{k}{l}{'_fake' if FAKE else ''}.npy", np.array([[N] + [m for m, L in best[N]] for N in sorted(best)]))

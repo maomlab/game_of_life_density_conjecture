@@ -2138,6 +2138,22 @@ every fake solution contains mixed windows that occur in no known extremal orbit
 $4\times3$ the excess needs both the glue and the windows of a few oscillators; on $3\times5$
 still-life pieces and glue suffice.
 
+\paragraph{In real configurations glue costs density.} Within a translation family the trade-off
+between density and glue can be computed exactly. A configuration invariant under a primitive
+vector $(a,b)$ is a word along $d=b\,i-a\,j$, and every $3\times3$ pair window, in either phase
+order, is a function of one edge of the de Bruijn graph described after \cref{thm:sq26}. So the
+density and the glue frequency $\varphi$ of a periodic history are cycle means, and their
+trade-off is an exact cycle problem (\lean{search/p2\_glue\_family.py}). For $(2,1)$, $(3,1)$,
+$(4,1)$, $(3,2)$ and $(5,1)$ the histories of density $1/2$ contain no glue, and every history
+has density at most $\frac12-\kappa\varphi$, with $\kappa=1/14$, $1/50$, $1/56$, $1/26$ and $1/44$.
+The cheapest glue is an almost pure glue phase, never glue mixed into genuine structure, whereas
+on $3\times3$ the relaxation gains up to $\varphi/4$ from glue next to genuine pieces. Its
+cheapest fake solution (density $20/39$, glue frequency $2/39$) takes $87\%$ of its mass from
+windows of $(5,1)$-invariant histories, but its eight glue windows occur in no family. On tori
+they first appear at $40$ cells, and the densest orbits containing them lack two live cells (on
+$48$, $50$ and $52$ cells); on $48$ cells such an orbit is a four-cell rotor in a still-life
+background.
+
 \paragraph{The extremal orbits do not conflict.} A certificate of value exactly $1/2$ is tight at
 every window position of every period-2 orbit of density $1/2$, since summed over one period its
 inequality becomes an equality. For a given window this is a system of linear equations in the
