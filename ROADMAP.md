@@ -222,6 +222,24 @@ Experiments, in order:
   G3. Cost: the largest density with a glue pattern fixed at the centre of a growing box, minus
       the largest density with it free: bounded (localized defect) or growing (propagating)?
 
+**Status of the glue line (2026-11-02; details in the G entries of the log below).**
+1. *Discharging side, done on windows.* Without glue the LP value is exactly 1/2 (3×3, 3×4, 3×5,
+   exact certificates). With glue the relaxation gives density ≤ 1/2 + λ*·φ_glue, λ* = 1/4 (3×3),
+   3/40 (3×4). Lean has the oscillator-window analogues (+10φ on 3×3, +19φ on 4×3), not yet the
+   glue version.
+2. *Compensation side, evidence only.* Real configurations pay for glue: exactly in five
+   translation families (density ≤ 1/2 − κφ, κ = 1/56 … 1/14, and density-1/2 histories have no
+   glue); on tori a glue window costs 1–2 cells (G3), and the glue of the 20/39 fake vertex costs
+   ≥ 1 cell per occurrence without clustering (N ≤ 52, deficit ≤ 6). Against: glue can be locally
+   optimal in a sparse environment (G4), so the cost is not always paid inside a small ball.
+3. *How fake solutions are made.* Genuine pieces (87% from (5,1)-family windows for the 20/39
+   vertex) joined by glue that the relaxation spreads thinly at no cost; reality charges per
+   occurrence.
+4. *Missing.* A valid inequality for real configurations that charges each glue occurrence. By
+   the constraint above it cannot be checked inside a fixed window; candidates are global
+   arguments within a symmetry class (de Bruijn potentials, which settle the families) or deficit
+   transported along a defect.
+
 **Next ideas, in order of value per effort.**
 1. *Glue across heights:* the glue grew from 18% (3×3) to 23% (3×4). Repeat on 3×5 or 3×6 from the GPU
    softmax primal. Does the glue fraction shrink, and do the dense mixed pieces stay the same? A
@@ -964,8 +982,29 @@ small), then E3 (a structural reduction), then E4.
   N = 45, 47, 49, 51 and 2 at N = 48, 50, 52 (`p2_glue_torus.py 3 3 52` with `VERTEX=1`). So they
   are real but need tori of ≥ 40 cells, and cost about 2 live cells per occurrence (ordinary glue:
   1–2 cells from N ≈ 25). The fake structure = real (5, 1)-type genuine pieces + glue windows that
-  are locally consistent but cost bounded density in every completion found. Next: look at the
-  N = 48 deficit-2 orbits that contain them.
+  are locally consistent but cost bounded density in every completion found. The densest N = 48
+  orbits containing one (on ⟨(8,0),(4,6)⟩ and ⟨(12,0),(6,4)⟩) are a 4-cell rotor in a still-life
+  background.
+* **Fake glue does not cluster: each occurrence costs at least one live cell**
+  (`p2_glue_cluster.py 3 3 52` with `FAKE=1 NS=40,...,52 DMAX=6`, `logs/p2_glue_cluster_33_fake.log`;
+  all 998 tori with 40 ≤ N ≤ 52, every count exact). For each deficit d ≤ 6, the largest number of
+  windows equal to one of the 8 glue patterns of the 20/39 vertex in a period-2 orbit. The 8
+  patterns are closed under the phase swap, so fake windows come in pairs (one occurrence = one
+  position, both phase orders).
+  - One occurrence: smallest deficit 2 (N = 48, 50, 52), 3 (N = 45, 47, 49, 51), 4 (N = 40, 46);
+    none within deficit 6 for N = 41–44.
+  - Two occurrences: deficit 4 (N = 40, ⟨(5,0),(0,8)⟩), 6 (N = 48, 50 on several lattices), and 2
+    on the 5×10 torus (N = 50). That orbit is invariant under the glide reflection
+    (i, j) ↦ (3 − i, j + 5), which exchanges the two occurrences: on the quotient Klein bottle
+    (25 cells, not among the tori searched) it is one occurrence at deficit 1. Its two phases are
+    mirror images, x_t(i, −j) = x_{t+1}(i, j).
+  - Never more than two occurrences up to deficit 6, and always m ≤ 2d fake windows at deficit d.
+  So the costs add up (superadditively on most lattices): every orbit found has density
+  ≤ 1/2 − φ_fake/2, while the 3×3 relaxation credits the same windows with +φ/4. The vertex is
+  fake because it spreads its glue at frequency 2/39 for free; in real orbits every occurrence
+  costs a cell. Solver note: anchor one counted window at the origin (translations and the time
+  shift act transitively on the 2N windows); plain existence at deficit ≤ d is the max-density
+  problem on the torus and much harder for SAT.
 * **Side result: period vectors (s, ±1) for s = 4, 5 are settled computationally**
   (`search/p2_vector_maxmean.py S`). A configuration invariant under (s, 1) is determined by one
   row, and Life acts on it as a 1-D rule of radius s + 1; period-2 histories are walks in a de
@@ -985,6 +1024,11 @@ small), then E3 (a structural reduction), then E4.
   threshold of the Lagrangian is exactly λ* = 1/4: **density ≤ 1/2 + φ_glue/4 on 3×3** (excess δ
   needs glue in ≥ 4δ of the windows), set by the vertex (2/39, 20/39); far stronger than the
   oscillator-window coefficient 10. Candidate stability theorem for Lean (later).
+  On 3×4 the threshold is **λ* = 3/40** (`p2_glue_tradeoff.py 3 4 thresh`,
+  `logs/p2_glue_threshold_34.log`: Newton on the convex piecewise-linear max(density − λφ), 3 LP
+  solves, about 1 CPU-h; the value at λ = 0.075 is 1/2 to 1e-8; 4×3 is the transpose). So one more
+  row cuts the relaxation's credit for glue by a factor 10/3, but λ* > 0 as long as the LP value
+  exceeds 1/2, whereas in the families the real coefficient is negative (−1/56 … −1/14, G6).
 * **VERIFIED: `period2_density_le_half_of_period_sq17`** (`GolDensity/TwistedP2.lean`, standard
   axioms). Every period-2 oscillator invariant under a translation s with s₁² + s₂² = 17, i.e.
   (±4, ±1) or (±1, ±4), has density ≤ 1/2 (sharp: vertical stripes). Ingredients:

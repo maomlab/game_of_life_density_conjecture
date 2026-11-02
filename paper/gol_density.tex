@@ -2152,7 +2152,11 @@ cheapest fake solution (density $20/39$, glue frequency $2/39$) takes $87\%$ of 
 windows of $(5,1)$-invariant histories, but its eight glue windows occur in no family. On tori
 they first appear at $40$ cells, and the densest orbits containing them lack two live cells (on
 $48$, $50$ and $52$ cells); on $48$ cells such an orbit is a four-cell rotor in a still-life
-background.
+background. Occurrences do not share this cost: on every torus with $40$ to $52$ cells, an orbit
+that lacks $d\le6$ live cells contains at most $2d$ of these windows (\lean{search/p2\_glue\_cluster.py}),
+so its density is at most $\frac12-\varphi/2$. The relaxation credits glue less as the window grows:
+the smallest $\lambda$ with density at most $\frac12+\lambda\varphi$ is $1/4$ on $3\times3$ and $3/40$
+on $3\times4$ (\lean{search/p2\_glue\_tradeoff.py}).
 
 \paragraph{The extremal orbits do not conflict.} A certificate of value exactly $1/2$ is tight at
 every window position of every period-2 orbit of density $1/2$, since summed over one period its
