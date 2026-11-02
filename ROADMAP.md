@@ -930,3 +930,22 @@ small), then E3 (a structural reduction), then E4.
   slightly sparse environment glue is locally optimal. A surgery argument would have to use the
   density of the environment (only boundaries of dense configurations matter for a counterexample),
   and local optimality alone does not exclude glue from maximizing measures.
+* **Side result: period vectors (s, ±1) for s = 4, 5 are settled computationally**
+  (`search/p2_vector_maxmean.py S`). A configuration invariant under (s, 1) is determined by one
+  row, and Life acts on it as a 1-D rule of radius s + 1; period-2 histories are walks in a de
+  Bruijn graph (2^20 states for s = 4, 2^24 for s = 5), and the largest density is the maximal
+  cycle mean. The max-plus Collatz–Wielandt bound max_i (v_{n+K} − v_n)/K (rigorous, integer
+  arithmetic) gives **exactly ≤ 1/2** for s = 4 and s = 5 (n = 1200, K = 120), attained (stripes
+  for s = 4; the estimate 1/2 + 2/n for s = 5). By symmetry this covers (±4, ±1), (±1, ±4),
+  (±5, ±1), (±1, ±5), beyond `thm:shortperiod` (|s|² ≤ 16), for period 2 (not yet Lean; a Lean
+  version would be a potential function on the de Bruijn states, i.e. a twisted-cylinder
+  certificate). Found because the glue-saturated orbit on ⟨(19,0),(4,1)⟩ lies in this family.
+* **Glue trade-off on the relaxation** (`search/p2_glue_tradeoff.py 3 3`). Largest density of a 3×3
+  pseudo-measure with glue frequency φ (upper concave envelope, Lagrangian sweep): φ = 0: 1/2;
+  φ = 2/39: 20/39; φ ∈ [0.13, 0.18]: 16/31 (the optimal face); φ = 0.77: 0.5084; 0.92: 0.5014;
+  φ = 1 (glue only): 0.4906. So a pure glue phase is rigorously below 1/2 (≤ 0.4906, valid for real
+  configurations too), genuine structure alone is ≤ 1/2, and the excess needs a *mixture* — an
+  interface effect between glue and genuine regions that the relaxation over-credits. The
+  threshold of the Lagrangian is exactly λ* = 1/4: **density ≤ 1/2 + φ_glue/4 on 3×3** (excess δ
+  needs glue in ≥ 4δ of the windows), set by the vertex (2/39, 20/39); far stronger than the
+  oscillator-window coefficient 10. Candidate stability theorem for Lean (later).

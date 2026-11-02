@@ -1,0 +1,14 @@
+3x3: 44919 admissible, 43968 glue
+  lam +2.00: glue frequency 0.0000, density 0.500000
+  lam +0.50: glue frequency 0.0000, density 0.500000
+  lam +0.20: glue frequency 0.0513, density 0.512821
+  lam +0.10: glue frequency 0.0513, density 0.512821
+  lam +0.05: glue frequency 0.0513, density 0.512821
+  lam +0.02: glue frequency 0.1290, density 0.516129
+  lam +0.00: glue frequency 0.1823, density 0.516129
+  lam -0.02: glue frequency 0.7717, density 0.508436
+  lam -0.05: glue frequency 0.8640, density 0.504841
+  lam -0.10: glue frequency 0.9177, density 0.501391
+  lam -0.20: glue frequency 1.0000, density 0.490558
+  lam -0.50: glue frequency 1.0000, density 0.490558
+  lam -2.00: glue frequency 1.0000, density 0.490558
