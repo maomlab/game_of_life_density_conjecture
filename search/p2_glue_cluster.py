@@ -17,7 +17,9 @@ CYL=2,...,6 adds the windows of the density-1/2 cylinder orbits of those widths 
 Each torus gets TLIM seconds; a count found when the time runs out is a lower bound (printed m+).
 With KAPPA=50 test the bound deficit >= (glue windows)/50 instead: for each d with 50 d < 2N, is
 there an orbit with deficit <= d and more than 50 d glue windows (yes / no / ?, TLIM seconds each)?
-usage: [JOBS=10] [NMIN=9] [DMAX=6] [FAKE=1] [CYL=..] [EXTRA=..] [NS=..] [AS=..] [TORI=..] [TLIM=..] [KAPPA=..] python3 p2_glue_cluster.py COLS ROWS NMAX
+With CUBE=1 each KAPPA question is split by the glue pattern of window 0 (one solve per admissible
+pattern outside the allowed set, incremental): far faster than one solve on large tori.
+usage: [JOBS=10] [NMIN=9] [DMAX=6] [FAKE=1] [CYL=..] [EXTRA=..] [NS=..] [AS=..] [TORI=..] [TLIM=..] [KAPPA=.. [CUBE=1]] python3 p2_glue_cluster.py COLS ROWS NMAX
        (run from search/)"""
 import os
 import sys
@@ -36,6 +38,7 @@ NMIN = int(os.environ.get('NMIN', '9'))
 DMAX = int(os.environ.get('DMAX', '6'))
 TLIM = float(os.environ.get('TLIM', '1e9'))       # seconds per torus
 KAPPA = int(os.environ.get('KAPPA', '0'))
+CUBE = bool(int(os.environ.get('CUBE', '0')))
 W, cons, terms = setup(k, l)
 half = k * l
 mask = (1 << half) - 1
@@ -49,6 +52,7 @@ if os.environ.get('EXTRA'):              # more genuine codes (p2_genuine_closur
     gen = np.union1d(gen, np.load(os.environ['EXTRA']))
 lo, hi = pats & mask, pats >> half
 ALLOWED = pats[(lo == hi) | ((lo ^ hi) == mask) | np.isin(pats, gen)].tolist()
+GLUE = pats[~((lo == hi) | ((lo ^ hi) == mask) | np.isin(pats, gen))].tolist()
 FAKE = bool(int(os.environ.get('FAKE', '0')))
 if FAKE:
     _v = np.load(f"logs/p2_vertex_{k}{l}.npy")
@@ -62,11 +66,12 @@ def cluster(lat):
     N = a * b
     S, var, X = torus_solver(a, b, s, Cadical195)
     top = len(var)
-    g = []
+    g, wins = [], []
     for j in range(b):
         for i in range(a):
             for tau in (0, 1):
                 wv = [X(t + tau, i + wi, j + wj) for (wi, wj, t) in W]
+                wins.append(wv)
                 if FAKE:                  # window indicator -> one of the fake patterns (one indicator each)
                     top += 1
                     y = top
@@ -118,12 +123,28 @@ def cluster(lat):
     # orbit with a counted window may be assumed to have one at window 0; this anchors every query
     # (plain existence at deficit <= d, i.e. the largest density on the torus, is much harder)
     if KAPPA:                             # per d with KAPPA d < 2N: an orbit with > KAPPA d glue windows?
+        cubes = [[]]
+        if CUBE:                          # window 0 is glue iff it is one of the glue patterns
+            cubes = []
+            for p in GLUE:
+                req, ok = {}, True
+                for n, v in enumerate(wins[0]):
+                    if req.setdefault(v, (p >> n) & 1) != (p >> n) & 1:
+                        ok = False
+                        break
+                if ok:
+                    cubes.append([v if bit else -v for v, bit in req.items()])
         out = []
         for d in range(DMAX + 1):
             if KAPPA * d >= len(g):
                 break
             deadline = time.time() + TLIM
-            out.append(solve([-dead.rhs[N + d], g[0], -nong.rhs[len(g) - KAPPA * d - 1]]))
+            r = False
+            for c in cubes:
+                r = solve([-dead.rhs[N + d], g[0], -nong.rhs[len(g) - KAPPA * d - 1]] + c)
+                if r is not False:
+                    break
+            out.append(r)
         S.delete()
         return N, lat, out
     out = []                              # per d: (m, exact); m = 0: no orbit with a counted window
