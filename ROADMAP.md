@@ -1159,7 +1159,10 @@ small), then E3 (a structural reduction), then E4.
   Junctions (shortest reduced-cost paths, a crystal domain in a density-1/2 history and back):
   6/26 of a cell-phase in (3,2) (in for free, out for 6/26), about 2 cell-phases in (4,1) and
   (5,1), 7 in (2,1); in (3,1) the crystal is not connected to any density-1/2 history at all.
-  So the extremal glue is a phase of its own, not a defect inside a density-1/2 phase. For |a| + |b| = 8 the
+  So the extremal glue is a phase of its own, not a defect inside a density-1/2 phase. The closure
+  with all eight families and the cylinders (`FAMILIES=... SEED=`, `logs/p2_genuine_closure_33_r7.log`,
+  1 h): none of the 560 minimizer glue windows occurs in a density-1/2 orbit on tori with 33 to 52
+  cells, so the 1 191-window set is still closed and the values above stand. For |a| + |b| = 8 the
   brute-force pairing is too large; a builder that extends constrained word pairs one symbol at a
   time would be needed.
 * **3×4 glue: closure and cylinder κ*** (`p2_genuine_closure.py 3 4 44`,
