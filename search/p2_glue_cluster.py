@@ -11,11 +11,13 @@ allows only about d glue windows, glue costs add up; if it allows many, dense cl
 cheap and they are the configurations to understand.
 With FAKE=1 the windows counted are those equal to a glue pattern of the cheapest fake solution
 (logs/p2_vertex_KL.npy) instead of all glue windows; NS=48,50 restricts the tori to those sizes,
-AS=6 to the tori <(6,0),(s,b)>.
+AS=6 to the tori <(6,0),(s,b)>, TORI=a,b,s;... to the listed tori <(a,0),(s,b)>.
 CYL=2,...,6 adds the windows of the density-1/2 cylinder orbits of those widths to the allowed set
 (then a glue window at deficit 0 is a genuine window missing from the allowed set).
 Each torus gets TLIM seconds; a count found when the time runs out is a lower bound (printed m+).
-usage: [JOBS=10] [NMIN=9] [DMAX=6] [FAKE=1] [CYL=..] [NS=..] [AS=..] [TLIM=..] python3 p2_glue_cluster.py COLS ROWS NMAX
+With KAPPA=50 test the bound deficit >= (glue windows)/50 instead: for each d with 50 d < 2N, is
+there an orbit with deficit <= d and more than 50 d glue windows (yes / no / ?, TLIM seconds each)?
+usage: [JOBS=10] [NMIN=9] [DMAX=6] [FAKE=1] [CYL=..] [EXTRA=..] [NS=..] [AS=..] [TORI=..] [TLIM=..] [KAPPA=..] python3 p2_glue_cluster.py COLS ROWS NMAX
        (run from search/)"""
 import os
 import sys
@@ -33,6 +35,7 @@ k, l, NMAX = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
 NMIN = int(os.environ.get('NMIN', '9'))
 DMAX = int(os.environ.get('DMAX', '6'))
 TLIM = float(os.environ.get('TLIM', '1e9'))       # seconds per torus
+KAPPA = int(os.environ.get('KAPPA', '0'))
 W, cons, terms = setup(k, l)
 half = k * l
 mask = (1 << half) - 1
@@ -42,6 +45,8 @@ if os.environ.get('CYL'):                 # also the windows of the density-1/2 
     from p2_critical import cyl_patterns
     G = np.unique(np.concatenate([G, cyl_patterns(k, l, [int(v) for v in os.environ['CYL'].split(',')])]), axis=0)
 gen = np.unique((G.astype(np.int64) << np.arange(2 * half, dtype=np.int64)).sum(axis=1))
+if os.environ.get('EXTRA'):              # more genuine codes (p2_genuine_closure.py)
+    gen = np.union1d(gen, np.load(os.environ['EXTRA']))
 lo, hi = pats & mask, pats >> half
 ALLOWED = pats[(lo == hi) | ((lo ^ hi) == mask) | np.isin(pats, gen)].tolist()
 FAKE = bool(int(os.environ.get('FAKE', '0')))
@@ -112,6 +117,15 @@ def cluster(lat):
     # translations and the time shift act transitively on the 2N windows and keep the deficit, so an
     # orbit with a counted window may be assumed to have one at window 0; this anchors every query
     # (plain existence at deficit <= d, i.e. the largest density on the torus, is much harder)
+    if KAPPA:                             # per d with KAPPA d < 2N: an orbit with > KAPPA d glue windows?
+        out = []
+        for d in range(DMAX + 1):
+            if KAPPA * d >= len(g):
+                break
+            deadline = time.time() + TLIM
+            out.append(solve([-dead.rhs[N + d], g[0], -nong.rhs[len(g) - KAPPA * d - 1]]))
+        S.delete()
+        return N, lat, out
     out = []                              # per d: (m, exact); m = 0: no orbit with a counted window
     m = 0
     for d in range(DMAX + 1):
@@ -134,12 +148,22 @@ if __name__ == '__main__':
     AS = [int(v) for v in os.environ['AS'].split(',')] if 'AS' in os.environ else None
     lat = [(a, n // a, s) for n in sizes for a in range(1, n + 1) if n % a == 0 and (AS is None or a in AS)
            for s in range(a)]
+    if 'TORI' in os.environ:
+        lat = [tuple(int(v) for v in t.split(',')) for t in os.environ['TORI'].split(';')]
     best, left = {}, {}
     for L in lat:
         left[L[0] * L[1]] = left.get(L[0] * L[1], 0) + 1
     print("largest number of counted windows (of 2N) in an orbit with deficit <= d (m+: lower bound,"
           " time out); each torus is printed as it finishes, each N when all its tori are", flush=True)
     fmt = lambda m, ex: f"{m}{'' if ex else '+'}"
+    if KAPPA:
+        print(f"an orbit with deficit <= d and more than {KAPPA} d glue windows? (yes / no / ?: time out)", flush=True)
+        word = {True: 'yes', False: 'no', None: '?'}
+        with Pool(int(os.environ.get('JOBS', '10'))) as pool:
+            for N, L, out in pool.imap_unordered(cluster, lat):
+                print(f"    N={N} <({L[0]},0),({L[2]},{L[1]})>: " + " ".join(f"d={d}:{word[r]}" for d, r in enumerate(out))
+                      + f" ({time.time() - t0:.0f}s)", flush=True)
+        sys.exit()
     with Pool(int(os.environ.get('JOBS', '10'))) as pool:
         for N, L, out in pool.imap_unordered(cluster, lat):
             print(f"    N={N} <({L[0]},0),({L[2]},{L[1]})>: " + " ".join(fmt(m, ex) for m, ex in out)
