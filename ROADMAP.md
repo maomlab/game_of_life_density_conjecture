@@ -239,12 +239,12 @@ Experiments, in order:
    (3×4 fake glue: κ* = 1/8; 3×3 glue: κ* ≥ 1/50 once the allowed set is closed under the κ*
    minimizers, whose cheapest glue is in periodic glue crystals one cell short per period). Walls
    between ground states cost O(1), not per length, so glue windows are the right currency. On
-   every torus with at most 36 cells every period-2 orbit has density ≤ 1/2 − φ_glue/50, with
+   every torus with at most 38 cells every period-2 orbit has density ≤ 1/2 − φ_glue/50, with
    equality only for the (3,1) crystal on 25 cells; glue clusters, but never more cheaply.
    Against: glue can be locally optimal in a sparse environment (G4), so the cost is not always
    paid inside a small ball; and every κ* depends on knowing all density-1/2 windows (a missing
    one gives κ* = 0), which needed tori beyond the exhaustive enumeration (36 cells; complete
-   through 36 cells now).
+   through 38 cells now).
 3. *How fake solutions are made.* Genuine pieces (87% from (5,1)-family windows for the 20/39
    vertex) joined by glue that the relaxation spreads thinly at no cost; reality charges per
    occurrence.
@@ -1113,7 +1113,7 @@ small), then E3 (a structural reduction), then E4.
   `logs/p2_genuine_only_34_cyl6.log`): genuine 3×4 windows 1 186 → 1 436, allowed 2 138 → 2 372,
   value 0.500000. With the 3×3 result, the necessary condition of the glue strategy (the LP
   restricted to all windows of density-1/2 orbits is 1/2) survives every enlargement so far.
-* **κ ≥ 1/50 on every torus with at most 36 cells, not only in families**
+* **κ ≥ 1/50 on every torus with at most 38 cells, not only in families**
   (`search/p2_kappa_tori.py`, `logs/p2_kappa_tori.log`; 3×3, closed allowed set of 1 191 windows).
   Three sources, per class of tori up to the grid symmetries. (i) An orbit on a torus whose lattice
   contains v is a history of the v-invariant system, so the exact family/cylinder κ* bounds it:
@@ -1128,12 +1128,14 @@ small), then E3 (a structural reduction), then E4.
   on 22, 24, 26, 30, 34 cells). Since m ≤ 2N, d ≥ m/50 is automatic for d ≥ 2 when N ≤ 50, so the
   bound needs only d = 0 ⇒ m = 0 and d = 1 ⇒ m ≤ 50. (iii) `KAPPA=50` asks exactly these two
   questions on the 55 classes still open (`TORI=`, `TLIM=600`, `logs/p2_glue_cluster_33_kappa50.log`,
-  1.3 h): no counterexample, all decided through N = 36; 13 classes on 37–40 cells time out (rerun
-  with `TLIM=2400`, `logs/p2_glue_cluster_33_kappa50_long.log`). So **every period-2 orbit on a
-  torus with N ≤ 36 has density ≤ 1/2 − φ_glue/50**, with equality only for the crystal: the
+  1.3 h): no counterexample, all decided through N = 36; the 13 classes on 37–40 cells that time
+  out are decided with `TLIM=2400` (`logs/p2_glue_cluster_33_kappa50_long.log`, 1.4 h) except
+  the d = 0 question on ⟨(39,0),(7,1)⟩ and ⟨(8,0),(4,5)⟩ (4 h run, `logs/p2_glue_cluster_33_kappa50_d0.log`).
+  So **every period-2 orbit on a torus with N ≤ 38 has density ≤ 1/2 − φ_glue/50**, and on 39 and
+  40 cells every orbit of density below 1/2 does too, with equality only for the crystal: the
   family κ* is the torus κ. Glue does cluster (one missing cell can carry 50 glue windows), but no
   cluster is cheaper than the crystal. By-product: the closed allowed set contains every window of
-  every density-1/2 orbit on tori with N ≤ 36 (the exhaustive enumeration stopped at 32).
+  every density-1/2 orbit on tori with N ≤ 38 (the exhaustive enumeration stopped at 32).
 * **Side result: period vectors (s, ±1) for s = 4, 5 are settled computationally**
   (`search/p2_vector_maxmean.py S`). A configuration invariant under (s, 1) is determined by one
   row, and Life acts on it as a 1-D rule of radius s + 1; period-2 histories are walks in a de

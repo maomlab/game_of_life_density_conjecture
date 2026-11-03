@@ -9,8 +9,9 @@ Three sources, per class of tori up to the 8 grid symmetries:
 - logs/p2_glue_cluster_33_closed.log (largest glue count m at deficit <= d): decided if m = 0 at
   d = 0 and m <= 50 at d = 1, both exact (for N <= 50, d >= 2 forces d >= m/50 since m <= 2N).
 - logs/p2_glue_cluster_33_kappa50.log (KAPPA=50 on the remaining classes, TLIM=600) and
-  logs/p2_glue_cluster_33_kappa50_long.log (on those still open, TLIM=2400): decided if both answers
-  are no; a yes is a counterexample.
+  logs/p2_glue_cluster_33_kappa50_long.log (on those still open, TLIM=2400) and
+  logs/p2_glue_cluster_33_kappa50_d0.log (d = 0 only, TLIM=14400): decided if every answer is no
+  (a later d = 0 answer completes an earlier d = 1 one); a yes is a counterexample.
 Prints the classes still open per N, and writes them as TORI= for p2_glue_cluster.py to
 logs/p2_kappa_tori_open.txt.
 usage: python3 p2_kappa_tori.py      (run from search/)"""
@@ -63,7 +64,9 @@ def read(path):
 def main():
     clus = read('logs/p2_glue_cluster_33_closed.log')
     kap = read('logs/p2_glue_cluster_33_kappa50.log')
-    kap.update(read('logs/p2_glue_cluster_33_kappa50_long.log'))
+    for f in ('logs/p2_glue_cluster_33_kappa50_long.log', 'logs/p2_glue_cluster_33_kappa50_d0.log'):
+        for L, v in read(f).items():
+            kap[L] = [x for x in kap.get(L, []) if x.split(':')[0] not in {y.split(':')[0] for y in v}] + v
     classes = defaultdict(lambda: defaultdict(list))
     for L, v in clus.items():
         classes[L[0] * L[1]][canon(*L)].append(v)
