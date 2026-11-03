@@ -12,10 +12,12 @@ minimal-ratio-cycle problem (Bellman-Ford with Dinkelbach updates, integer arith
     (logs/p2_vertex_34.npy), oriented with the 4-cell side along the walk (pairs of consecutive
     edges per step).  This is the orientation of the domain walls of p2_glue_cluster.py, which run
     along the period: a configuration of horizontal period w is transposed to vertical period w;
-  - mode fake34x: the same windows with the 4-cell side across the walk (one edge per step).
+  - mode fake34x: the same windows with the 4-cell side across the walk (one edge per step);
+  - modes 34, 34x: all glue 3x4 windows (3x4 allowed set as for 33, CYL= likewise; EXTRA=file.npy
+    adds genuine codes), oriented as fake34 (horizontal period w) and fake34x (vertical period w).
 Prints the largest density, the largest glue frequency at density 1/2, the largest glue frequency,
 and kappa* = largest kappa with density <= 1/2 - kappa * glue frequency on every history.
-usage: [CYL=..] python3 p2_glue_cylinder.py 33|fake34|fake34x W [W ...]      (run from search/)"""
+usage: [CYL=..] [EXTRA=..] python3 p2_glue_cylinder.py 33|fake34|fake34x|34|34x W [W ...]      (run from search/)"""
 import os
 import sys
 import time
@@ -69,6 +71,37 @@ def window_counts(cols, offs, W, w, table, chunk=1 << 22):
     return g
 
 
+def window_codes(cols, offs, W, w):
+    """Per step, the codes of the windows centred in column offset 0: one array per row and phase
+    order (2w arrays, one code per step); cols[k] is the column at offset offs[k]."""
+    at = {o: k for k, o in enumerate(offs)}
+    out = []
+    for r in range(w):
+        for order in (0, 1):
+            p = np.zeros(len(cols[0]), dtype=np.int64)
+            for b, (wi, wj, t) in enumerate(W):         # wi across the walk (rows), wj along it
+                p |= ((cols[at[wj]] >> (((t + order) % 2) * w + (r + wi) % w)) & 1) << b
+            out.append(p)
+    return out
+
+
+def step_graph(w, along4):
+    """The steps of a period-2 history on the width-w cylinder: (ns, nd, wt, cols, offs).  One edge
+    per step (columns -1, 0, 1), or with along4 a pair of consecutive edges (columns -2 .. 1), for
+    windows 4 cells long along the walk; wt = live cell-phases of the centre column."""
+    nb = 2 * w
+    mask = (1 << nb) - 1
+    src, dst = gen_edges(w, 2)
+    keep = on_cycles(src, dst)
+    src, dst = src[keep], dst[keep]
+    A, B, C = src >> nb, src & mask, dst & mask
+    pop = np.array([bin(x).count('1') for x in range(1 << nb)], dtype=np.int64)
+    if not along4:
+        return src, dst, pop[B], [A, B, C], [-1, 0, 1]
+    E1, E2 = edge_pairs(src, dst)
+    return E1, E2, pop[C[E1]], [A[E1], B[E1], C[E1], C[E2]], [-2, -1, 0, 1]
+
+
 def report(name, lam, cyc, G, wt, g, w):
     d = F(int(wt[G.e[cyc]].sum()), 2 * w * len(cyc))
     phi = F(int(g[G.e[cyc]].sum()), 2 * w * len(cyc))
@@ -84,28 +117,23 @@ def main():
         W, ok, adm = pf.allowed_table(cyl)
         print(f"3x3: {int(ok.sum())} allowed windows{f' (cylinders {cyl} added)' if cyl else ''}", flush=True)
         table = ~ok
+    elif mode in ('34', '34x'):
+        cyl = [int(v) for v in os.environ['CYL'].split(',')] if os.environ.get('CYL') else ()
+        W, ok, adm = pf.allowed_table(cyl, 3, 4)
+        if os.environ.get('EXTRA'):
+            ok[np.load(os.environ['EXTRA'])] = True
+        print(f"3x4: {int(ok.sum())} allowed windows{f' (cylinders {cyl} added)' if cyl else ''}", flush=True)
+        table = ~ok
     else:
         W, _, _ = setup(3, 4)
         v = np.load('logs/p2_vertex_34.npy')
         table = np.zeros(1 << len(W), dtype=bool)
         table[v[v[:, 2] == 1, 0]] = True
     for w in (int(a) for a in sys.argv[2:]):
-        nb = 2 * w
-        mask = (1 << nb) - 1
-        src, dst = gen_edges(w, 2)
-        keep = on_cycles(src, dst)
-        src, dst = src[keep], dst[keep]
-        A, B, C = src >> nb, src & mask, dst & mask
-        if mode in ('33', 'fake34x'):
-            ns, nd = src, dst                         # steps = edges, centre column B
-            wt = np.array([bin(x).count('1') for x in range(1 << nb)], dtype=np.int64)[B]
-            Wa = W if mode == '33' else [(wj, wi, t) for (wi, wj, t) in W]
-            g = window_counts([A, B, C], [-1, 0, 1], Wa, w, table)
-        else:
-            E1, E2 = edge_pairs(src, dst)             # steps = edge pairs A B C D, centre column C
-            ns, nd = E1, E2
-            wt = np.array([bin(x).count('1') for x in range(1 << nb)], dtype=np.int64)[C[E1]]
-            g = window_counts([A[E1], B[E1], C[E1], C[E2]], [-2, -1, 0, 1], W, w, table)
+        along4 = mode in ('fake34', '34')            # steps = edge pairs, else edges
+        ns, nd, wt, cols, offs = step_graph(w, along4)
+        Wa = W if mode == '33' or along4 else [(wj, wi, t) for (wi, wj, t) in W]
+        g = window_counts(cols, offs, Wa, w, table)
         print(f"w={w}, {mode}: {len(ns)} steps on cycles, counted windows on {np.mean(g > 0):.3f} of them "
               f"({time.time() - t0:.0f}s)", flush=True)
         G = pf.Graph(ns, nd)

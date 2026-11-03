@@ -6,17 +6,19 @@ Three sources, per class of tori up to the 8 grid symmetries:
   vectors (2,1), (3,1), (3,2), (4,1), (5,1) (p2_genuine_closure.py) and the cylinders w = 4, 5, 6
   (p2_kappa_glue.py); (1,0), (1,1) and w = 2, 3 carry no glue on any cycle.  So every lattice that
   contains a primitive vector with |a| + |b| <= 6 or a vector (w, 0), (0, w) with w <= 6 is covered.
-- logs/p2_glue_cluster_33_closed.log (largest glue count m at deficit <= d): decided if m = 0 at
-  d = 0 and m <= 50 at d = 1, both exact (for N <= 50, d >= 2 forces d >= m/50 since m <= 2N).
-- logs/p2_glue_cluster_33_kappa50.log (KAPPA=50 on the remaining classes, TLIM=600) and
-  logs/p2_glue_cluster_33_kappa50_long.log (on those still open, TLIM=2400) and
-  logs/p2_glue_cluster_33_kappa50_d0.log (d = 0 only, TLIM=14400): decided if every answer is no
-  (a later d = 0 answer completes an earlier d = 1 one); a yes is a counterexample.
-Prints the classes still open per N, and writes them as TORI= for p2_glue_cluster.py to
-logs/p2_kappa_tori_open.txt.
-usage: python3 p2_kappa_tori.py      (run from search/)"""
+- logs/p2_glue_cluster_33_closed.log (largest glue count m at deficit <= d): decided if, exactly,
+  m = 0 at d = 0 and m <= 50 d for every d with 50 d < 2N (beyond, d >= m/50 holds since m <= 2N;
+  for N <= 50 only d = 0, 1 matter).
+- logs/p2_glue_cluster_33_kappa50*.log (KAPPA=50 runs on the remaining classes, TORI=; later runs
+  with longer TLIM or d = 0 alone): decided if every needed d is answered no (a decided answer in
+  any run counts); a yes is a counterexample.
+Every lattice <(a,0),(s,b)> with N = ab <= NMAX cells is classified.  Prints the classes still
+open per N, and writes them as TORI= for p2_glue_cluster.py to logs/p2_kappa_tori_open.txt.
+usage: python3 p2_kappa_tori.py [NMAX]      (default 40; run from search/)"""
+import glob
 import os
 import re
+import sys
 from collections import defaultdict
 
 COVER = [(1, 0), (1, 1), (2, 1), (3, 1), (3, 2), (4, 1), (5, 1)] + [(w, 0) for w in range(2, 7)]
@@ -62,28 +64,38 @@ def read(path):
 
 
 def main():
+    NMAX = int(sys.argv[1]) if len(sys.argv) > 1 else 40
     clus = read('logs/p2_glue_cluster_33_closed.log')
-    kap = read('logs/p2_glue_cluster_33_kappa50.log')
-    for f in ('logs/p2_glue_cluster_33_kappa50_long.log', 'logs/p2_glue_cluster_33_kappa50_d0.log'):
+    kap = defaultdict(dict)               # per torus, per d: a decided answer wins over '?'
+    for f in sorted(glob.glob('logs/p2_glue_cluster_33_kappa50*.log')):
         for L, v in read(f).items():
-            kap[L] = [x for x in kap.get(L, []) if x.split(':')[0] not in {y.split(':')[0] for y in v}] + v
+            for x in v:
+                d, r = x.split(':')
+                if kap[L].get(d, '?') == '?':
+                    kap[L][d] = r
     classes = defaultdict(lambda: defaultdict(list))
-    for L, v in clus.items():
-        classes[L[0] * L[1]][canon(*L)].append(v)
-    ok_clus = lambda v: v[0] == '0' and not v[1].endswith('+') and int(v[1]) <= 50
-    ok_kap = lambda v: all(x.endswith(':no') for x in v)
+    for N in range(1, NMAX + 1):
+        for a in range(1, N + 1):
+            if N % a == 0:
+                for s in range(a):
+                    classes[N][canon(a, N // a, s)].append((a, N // a, s))
     still, bad = [], []
     for N in sorted(classes):
+        need = [d for d in range(N) if 50 * d < 2 * N]        # d >= m/50 is automatic beyond (m <= 2N)
+        def ok_clus(v):
+            return (len(v) > need[-1] and v[0] == '0'
+                    and all(not v[d].endswith('+') and int(v[d]) <= 50 * d for d in need[1:]))
+        ok_kap = lambda r: all(r.get(f"d={d}") == 'no' for d in need)
         n_cov = n_sat = n_kap = 0
         op = []
-        for c, vals in sorted(classes[N].items()):
-            if any('yes' in x for L, v in kap.items() if canon(*L) == c for x in v):
+        for c, lats in sorted(classes[N].items()):
+            if any(kap[L].get(f"d={d}") == 'yes' for L in lats if L in kap for d in need):
                 bad.append(c)
             if covered(*c):
                 n_cov += 1
-            elif any(ok_clus(v) for v in vals):
+            elif any(ok_clus(clus[L]) for L in lats if L in clus):
                 n_sat += 1
-            elif any(ok_kap(v) for L, v in kap.items() if canon(*L) == c):
+            elif any(ok_kap(kap[L]) for L in lats if L in kap):
                 n_kap += 1
             else:
                 op.append(c)

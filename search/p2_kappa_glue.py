@@ -5,8 +5,11 @@ extended by the windows of all density-1/2 cylinder orbits w <= 6, find the cycl
 logs/p2_kappa_glue_33.npy (code, occurrences * 156e6, glue flag 1) for p2_glue_torus.py (PATS=):
 if such a window occurs in a density-1/2 orbit, it is not glue and kappa* was an artefact of an
 incomplete allowed set; if not, the nearly pure glue phases that set kappa* are made of real glue.
-As a module: minimizer_glue(W, ok, adm) (used by p2_genuine_closure.py).
-usage: python3 p2_kappa_glue.py      (run from search/)"""
+As a module: minimizer_glue(W, ok, adm) and, for the 3x4 window (cylinders only, both orientations),
+cylinder_minimizer_glue(W, ok) (used by p2_genuine_closure.py).
+FAMILIES=2,1;3,1;... replaces the list of families (also in p2_genuine_closure.py).
+usage: [FAMILIES=..] python3 p2_kappa_glue.py      (run from search/)"""
+import os
 import sys
 from collections import Counter
 from fractions import Fraction as F
@@ -16,7 +19,8 @@ from strip2 import gen_edges
 import p2_glue_family as pf
 import p2_glue_cylinder as pc
 
-FAMILIES = [(2, 1), (3, 1), (3, 2), (4, 1), (5, 1)]
+FAMILIES = [tuple(int(v) for v in f.split(',')) for f in os.environ['FAMILIES'].split(';')] \
+    if os.environ.get('FAMILIES') else [(2, 1), (3, 1), (3, 2), (4, 1), (5, 1)]
 WIDTHS = (4, 5, 6)
 
 
@@ -71,6 +75,39 @@ def minimizer_glue(W, ok, adm, verbose=True):
                     p |= ((col >> (((t + order) % 2) * w + (rr + wi) % w)) & 1) << n
                 got.update(p[~ok[p]].tolist())
         out[f"cylinder w={w}"] = (kap, len(E), F(int(wt[E].sum()), 2 * w * len(E)), got)
+    if verbose:
+        for name, (kap, L, d, got) in out.items():
+            print(f"{name}: kappa* = {kap}, cycle of length {L}, density {d}, {sum(got.values())} glue "
+                  f"windows, {len(got)} distinct", flush=True)
+    return out
+
+
+_steps = {}
+
+
+def cylinder_minimizer_glue(W, ok, widths=WIDTHS, verbose=True):
+    """For a window that is not square (3x4): on the cylinders of the given widths, with the 4-cell
+    side along the walk (horizontal period w) and across it (vertical period w), {system: (kappa*,
+    cycle length, density, Counter of the glue windows of the minimizer)}."""
+    out = {}
+    for w in widths:
+        for along4 in (True, False):
+            if (w, along4) not in _steps:        # the step graph and window codes do not depend on ok
+                ns, nd, wt, cols, offs = pc.step_graph(w, along4)
+                Wa = W if along4 else [(wj, wi, t) for (wi, wj, t) in W]
+                _steps[(w, along4)] = (ns, nd, wt, pc.window_codes(cols, offs, Wa, w))
+            ns, nd, wt, codes = _steps[(w, along4)]
+            g = sum((~ok[p]).astype(np.int64) for p in codes)
+            G = pf.Graph(ns, nd)
+            if not g[G.e].any():
+                continue
+            kap, cyc = kappa_cycle(G, wt[G.e], g[G.e], w)
+            E = G.e[cyc]
+            got = Counter()
+            for p in codes:
+                got.update(p[E][~ok[p[E]]].tolist())
+            out[f"cylinder w={w} {'horizontal' if along4 else 'vertical'}"] = (
+                kap, len(E), F(int(wt[E].sum()), 2 * w * len(E)), got)
     if verbose:
         for name, (kap, L, d, got) in out.items():
             print(f"{name}: kappa* = {kap}, cycle of length {L}, density {d}, {sum(got.values())} glue "

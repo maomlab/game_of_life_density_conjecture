@@ -1,0 +1,57 @@
+w=2: critical graph 18 states, 20 edges, 5 components; largest (states, edges, growth rate): (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,6,1.6180), (2,2,1.0000) (0s)
+w=3: critical graph 6 states, 6 edges, 2 components; largest (states, edges, growth rate): (4,4,1.0000), (2,2,1.0000) (0s)
+w=4: critical graph 90 states, 100 edges, 23 components; largest (states, edges, growth rate): (26,34,1.6590), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000) (0s)
+w=5: critical graph 616 states, 776 edges, 18 components; largest (states, edges, growth rate): (140,160,1.1225), (100,140,1.4631), (55,70,1.3195), (55,70,1.3195), (55,70,1.3195), (55,70,1.3195) (13s)
+w=6: critical graph 120 states, 146 edges, 21 components; largest (states, edges, growth rate): (36,60,1.5538), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000) (370s)
+3x4: 2372 allowed windows (cylinders [2, 3, 4, 5, 6] added)
+w=1, 34x: 7 steps on cycles, counted windows on 0.000 of them (437s)
+  largest density 1/2: cycle of length 2, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency at density 1/2: 0: cycle of length 2, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency 0: cycle of length 1, density 0 (0.000000), glue 0 (0.0000)
+  (437s)
+w=2, 34x: 21 steps on cycles, counted windows on 0.000 of them (437s)
+  largest density 1/2: cycle of length 2, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency at density 1/2: 0: cycle of length 2, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency 0: cycle of length 1, density 0 (0.000000), glue 0 (0.0000)
+  (437s)
+w=3, 34x: 160 steps on cycles, counted windows on 0.000 of them (437s)
+  largest density 1/2: cycle of length 2, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency at density 1/2: 0: cycle of length 2, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency 0: cycle of length 3, density 4/9 (0.444444), glue 0 (0.0000)
+  (437s)
+w=4, 34x: 2181 steps on cycles, counted windows on 0.825 of them (438s)
+  largest density 1/2: cycle of length 5, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency at density 1/2: 0: cycle of length 5, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency 1: cycle of length 5, density 3/20 (0.150000), glue 1 (1.0000)
+  kappa* = 1/24 = 0.041667, attained: cycle of length 12, density 11/24 (0.458333), glue 1 (1.0000)
+  (438s)
+w=5, 34x: 27347 steps on cycles, counted windows on 0.898 of them (462s)
+  largest density 1/2: cycle of length 2, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency at density 1/2: 0: cycle of length 16, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency 1: cycle of length 6, density 1/5 (0.200000), glue 1 (1.0000)
+  kappa* = 1/70 = 0.014286, attained: cycle of length 14, density 17/35 (0.485714), glue 1 (1.0000)
+  (462s)
+w=6, 34x: 65596 steps on cycles, counted windows on 0.832 of them (954s)
+  largest density 1/2: cycle of length 5, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency at density 1/2: 0: cycle of length 2, density 1/2 (0.500000), glue 0 (0.0000)
+  largest glue frequency 1: cycle of length 5, density 4/15 (0.266667), glue 1 (1.0000)
+  kappa* = 1/48 = 0.020833, attained: cycle of length 8, density 23/48 (0.479167), glue 1 (1.0000)
+  (954s)
+      954.59 real       594.30 user       222.40 sys
+          7517126656  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             9808077  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   2  voluntary context switches
+             1160238  involuntary context switches
+       4510143833880  instructions retired
+       2524050026734  cycles elapsed
+          2870746360  peak memory footprint

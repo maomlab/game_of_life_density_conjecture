@@ -27,17 +27,18 @@ from certlib import admissible_patterns
 from p2_coboundary import patterns
 
 
-def allowed_table(cyl=()):
-    """Boolean table over the 2^18 patterns of the 3x3 pair window: static, complementary, genuine
-    (density-1/2 orbits on tori with at most 32 cells, and on the cylinders of the widths in cyl)."""
-    W, cons, _ = setup(3, 3)
-    half = 9
+def allowed_table(cyl=(), cols=3, rows=3):
+    """Boolean table over the 2^(2 cols rows) patterns of the pair window (2^18 for 3x3): static,
+    complementary, genuine (density-1/2 orbits on tori with at most 32 cells, and on the cylinders
+    of the widths in cyl)."""
+    W, cons, _ = setup(cols, rows)
+    half = cols * rows
     mask = (1 << half) - 1
     pats = admissible_patterns(W, cons)
-    G, _ = patterns(3, 3, 32)
+    G, _ = patterns(cols, rows, 32)
     if cyl:
         from p2_critical import cyl_patterns
-        G = np.unique(np.concatenate([G, cyl_patterns(3, 3, list(cyl))]), axis=0)
+        G = np.unique(np.concatenate([G, cyl_patterns(cols, rows, list(cyl))]), axis=0)
     gen = np.unique((G.astype(np.int64) << np.arange(2 * half, dtype=np.int64)).sum(axis=1))
     lo, hi = pats & mask, pats >> half
     ok = np.zeros(1 << (2 * half), dtype=bool)
@@ -57,25 +58,29 @@ def debruijn(a, b, W, ok, adm):
     cnt = sum((w >> (r + o)) & 1 for o in offs)
     ctr = (w >> r) & 1
     nxt = np.where(ctr == 1, (cnt == 2) | (cnt == 3), cnt == 3).astype(np.int64)
-    U, V = [], []
+    # pairs (U, V) of words with V = F(U) and U = F(V) at the centre, in chunks of about 2^24 pairs
+    out = []
     for c0 in (0, 1):
         for c1 in (0, 1):
             us = w[(ctr == c0) & (nxt == c1)]
             vs = w[(ctr == c1) & (nxt == c0)]
-            U.append(np.repeat(us, len(vs))); V.append(np.tile(vs, len(us)))
-    U = np.concatenate(U); V = np.concatenate(V)
+            step = max(1, (1 << 24) // max(1, len(vs)))
+            for k in range(0, len(us), step):
+                U = np.repeat(us[k:k + step], len(vs)); V = np.tile(vs, len(us[k:k + step]))
+                g = np.zeros(len(U), dtype=np.int64)
+                real = np.ones(len(U), dtype=bool)
+                for A, B in ((U, V), (V, U)):        # phase orders (x, F x) and (F x, x)
+                    p = np.zeros(len(U), dtype=np.int64)
+                    for n, (wi, wj, t) in enumerate(W):
+                        p |= (((A if t == 0 else B) >> (r + b * wi - a * wj)) & 1) << n
+                    real &= adm[p]
+                    g += ~ok[p]
+                # an edge enforces the rule only at its centre; one whose window breaks a partial
+                # constraint elsewhere lies on no cycle (cycles are real configurations): dropped
+                out.append((U[real], V[real], g[real]))
+    U = np.concatenate([o[0] for o in out]); V = np.concatenate([o[1] for o in out])
+    g = np.concatenate([o[2] for o in out])
     wt = ((U >> r) & 1) + ((V >> r) & 1)
-    g = np.zeros(len(U), dtype=np.int64)
-    real = np.ones(len(U), dtype=bool)
-    for A, B in ((U, V), (V, U)):                    # phase orders (x, F x) and (F x, x)
-        p = np.zeros(len(U), dtype=np.int64)
-        for n, (wi, wj, t) in enumerate(W):
-            p |= (((A if t == 0 else B) >> (r + b * wi - a * wj)) & 1) << n
-        real &= adm[p]
-        g += ~ok[p]
-    # an edge enforces the rule only at its centre; one whose window breaks a partial constraint
-    # elsewhere lies on no cycle (cycles are real configurations), so it can be dropped
-    U, V, wt, g = U[real], V[real], wt[real], g[real]
     mask = (1 << (L - 1)) - 1
     src = (U & mask) | ((V & mask) << (L - 1))
     dst = (U >> 1) | ((V >> 1) << (L - 1))

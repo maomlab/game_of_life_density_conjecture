@@ -240,7 +240,10 @@ Experiments, in order:
    minimizers, whose cheapest glue is in periodic glue crystals one cell short per period). Walls
    between ground states cost O(1), not per length, so glue windows are the right currency. On
    every torus with at most 40 cells every period-2 orbit has density ≤ 1/2 − φ_glue/50, with
-   equality only for the (3,1) crystal on 25 cells; glue clusters, but never more cheaply.
+   equality only for the (3,1) crystal on 25 cells; glue clusters, but never more cheaply. On 41
+   cells it fails (1/56, the (5,2) family); over the families with |a| + |b| ≤ 7 the exact κ*
+   ranges from 1/14 to 1/56 with no trend to 0 yet, so κ is a constant of order 1/60 at best.
+   3×4 glue behaves alike (cylinders, closed set: κ* ≥ 1/70).
    Against: glue can be locally optimal in a sparse environment (G4), so the cost is not always
    paid inside a small ball; and every κ* depends on knowing all density-1/2 windows (a missing
    one gives κ* = 0), which needed tori beyond the exhaustive enumeration (36 cells; complete
@@ -1136,6 +1139,40 @@ small), then E3 (a structural reduction), then E4.
   family κ* is the torus κ. Glue does cluster (one missing cell can carry 50 glue windows), but no
   cluster is cheaper than the crystal. By-product: the closed allowed set contains every window of
   every density-1/2 orbit on tori with N ≤ 40 (the exhaustive enumeration stopped at 32).
+  **It fails on 41 cells.** `KAPPA=50` on the 109 uncovered classes with 41 ≤ N ≤ 50
+  (`logs/p2_glue_cluster_33_kappa50_n50.log`, stopped after 20): ⟨(41,0),(16,1)⟩ has an orbit
+  with deficit 1 and 56 glue windows of 82 (the maximum, exact), so d/m = 1/56. Its shortest
+  period vector is (−2,5): it is a history of the (5,2) family, whose exact κ* is 1/56 (next
+  entry). None of its 56 glue windows occurs in a density-1/2 orbit on a torus with 41 to 52
+  cells (`p2_glue_torus.py 3 3 52`, `NMIN=41 DMAX=0 PATS=`), so this glue is real relative to
+  those tori. The torus κ is therefore at most 1/56, and the 1/50 above is the value for N ≤ 40.
+* **Family certificates and equality cases** (`search/p2_kappa_family_cert.py A,B ...`,
+  `logs/p2_kappa_family_cert.log`, `logs/p2_kappa_family_cert_r7.log`; the de Bruijn builder of
+  `p2_glue_family.py` now works in chunks, so |a| + |b| = 7 fits, at about 25 GB). With the closed
+  3×3 set: κ* = 1/14 (2,1), 1/50 (3,1), 1/26 (3,2), 1/48 (4,1), 1/42 (5,1), **1/56 (5,2)**, 1/42
+  (4,3), 1/26 (6,1). Each comes with an integer potential h on the de Bruijn states with
+  q(1 − wt) − p g + h(u) − h(v) ≥ 0 on every edge (κ* = p/q; checked edge by edge; (3,1): 432
+  states, 490 edges, h ∈ [0, 200]). Every minimizer is a glue crystal: (3,1) period 25, all 50
+  windows glue; (5,2) period 58, deficit 2, 112 of 116 glue; (6,1) period 26, all glue; (4,3)
+  period 37, 42 of 74. Equality (the tight edges' strongly connected components) holds only on
+  the crystal (and its mirror image) and on glue-free density-1/2 histories, never on a mixture.
+  Junctions (shortest reduced-cost paths, a crystal domain in a density-1/2 history and back):
+  6/26 of a cell-phase in (3,2) (in for free, out for 6/26), about 2 cell-phases in (4,1) and
+  (5,1), 7 in (2,1); in (3,1) the crystal is not connected to any density-1/2 history at all.
+  So the extremal glue is a phase of its own, not a defect inside a density-1/2 phase. For |a| + |b| = 8 the
+  brute-force pairing is too large; a builder that extends constrained word pairs one symbol at a
+  time would be needed.
+* **3×4 glue: closure and cylinder κ*** (`p2_genuine_closure.py 3 4 44`,
+  `logs/p2_genuine_closure_34.log`, 1 h on 3 cores; `p2_glue_cylinder.py 34|34x`). The 3×4
+  allowed set (tori ≤ 32, cylinders w ≤ 6: 2 372 windows) closed under the κ* minimizers of the
+  cylinders w = 4, 5, 6 in both orientations (the family graphs are too short for a 4-cell
+  window): iteration 1 finds 38 minimizer windows in density-1/2 orbits on 36-cell tori (+120
+  windows), iteration 2 another 8 (+8), iteration 3 none: fixed point at 2 500 windows
+  (`logs/p2_extra_allowed_34.npy`). κ*: w = 4: 1/28 (4-cell side along the period), 1/24
+  (across); w = 5: 1/60, 1/70; w = 6: 1/44, 1/48. The smallest is again an all-glue crystal
+  (w = 5, density 17/35, all 140 windows glue). The glue-free 3×4 LP with the 2 500 windows is
+  still 1/2 (`logs/p2_genuine_only_34_closure.log`). Before the closure the 3×4 cylinder values
+  were w = 5: 1/70, 1/70 (`logs/p2_glue_cylinder_34_cyl6.log`, `_34x_cyl6.log`).
 * **Side result: period vectors (s, ±1) for s = 4, 5 are settled computationally**
   (`search/p2_vector_maxmean.py S`). A configuration invariant under (s, 1) is determined by one
   row, and Life acts on it as a 1-D rule of radius s + 1; period-2 histories are walks in a de
