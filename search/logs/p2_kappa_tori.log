@@ -28,6 +28,6 @@ N=35: 14 classes; covered by a family or cylinder 10, decided by the cluster run
 N=36: 29 classes; covered by a family or cylinder 18, decided by the cluster run 6, by KAPPA=50 5; open 0 
 N=37: 11 classes; covered by a family or cylinder 7, decided by the cluster run 0, by KAPPA=50 4; open 0 
 N=38: 17 classes; covered by a family or cylinder 9, decided by the cluster run 1, by KAPPA=50 7; open 0 
-N=39: 16 classes; covered by a family or cylinder 9, decided by the cluster run 0, by KAPPA=50 6; open 1 [(39, 1, 7)]
-N=40: 29 classes; covered by a family or cylinder 15, decided by the cluster run 2, by KAPPA=50 11; open 1 [(8, 5, 4)]
-open classes: 2; counterexamples: none
+N=39: 16 classes; covered by a family or cylinder 9, decided by the cluster run 0, by KAPPA=50 7; open 0 
+N=40: 29 classes; covered by a family or cylinder 15, decided by the cluster run 2, by KAPPA=50 12; open 0 
+open classes: 0; counterexamples: none
