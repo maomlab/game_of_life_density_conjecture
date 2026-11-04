@@ -90,6 +90,21 @@ Scripts: `p2_crystal_structure.py` (lattice, symmetry group, Fourier), `p2_cryst
    the κ_LP = 0 lineages (`ROWS=4`, `logs/p2_motif_lp34.log`, running), and the smallest motif
    sets whose union gives value > 1/2 (the cross-lineage interactions).
 
+8. *3×4 motif LPs and the core dangerous motifs.* At 3×4 (`ROWS=4`, `logs/p2_motif_lp34.log`)
+   the restricted LP proves the family value exactly for (2,1) 1/14, (3,2) 1/26, (4,1) 1/48,
+   (7,1) 1/38, and 1/108 for the (5,2)/(7,3) lineage (κ* 1/56): **the record lineage cannot
+   make glue free**. (5,3) and (5,4) still give 0; the (7,2) motifs give a fake 19/37, and so
+   does the union of all 124 classes. Without the (7,2) classes the union has value 1/2 (κ_LP 0
+   because of (5,3), (5,4); `logs/p2_motif_lp34_union.log`). `p2_motif_core.py` (drop classes
+   while the value stays > 1/2): **three glue classes, 0x056e8, 0x05eec, 0x0ad13 (all in the
+   (7,2) crystal, two also in (4,3)), with the allowed windows alone reach the full 3×3 optimum
+   16/31**, and 19/37 at 3×4 (`logs/p2_motif_core_33.log`, `_34.log`). So the whole 3×3 excess
+   is made of three motifs of a real crystal. `p2_motif_thin.py`: with few motifs the 3 × k
+   patterns are words of rows whose consecutive triples are allowed or in M (on 3 columns this
+   is exactly admissibility), so k can go far beyond the full LP; for the three core motifs the
+   value is 16/31, 19/37, 0.508065 for k = 3, 4, 5 (`logs/p2_motif_thin_core3.log`, larger k
+   running).
+
 **Program.**
 - A. *2-D slips.* Extend the exact glue-free 3×3 certificate to glue windows by the λ = 1/4
   trade-off LP, and map the slack of every window of each crystal: is the positive slack

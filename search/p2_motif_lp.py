@@ -9,7 +9,8 @@ kappa_LP > 0 would be a local proof (a window certificate) that glue made of M c
 value(0) > 1/2 means the relaxation builds fake solutions out of M alone.
 ROWS=4: the 3x4 pair window instead, keeping the patterns whose two 3x3 sub-windows are allowed
 or glue of M (phi is still the frequency of glue among the 3x3 windows).
-usage: [ROWS=4] python3 p2_motif_lp.py [FAMILY ...]   (motifs of these families; default: all)
+usage: [ROWS=4] python3 p2_motif_lp.py [FAMILY ...] [-FAMILY ...]   (motifs of these families, minus
+       those of the -FAMILY ones; default: all)
        (run from search/)"""
 import os
 import json
@@ -76,10 +77,16 @@ def main():
     ok[np.load(CACHE)] = True
     canon = canon_table()
     per = json.load(open('logs/p2_glue_vocab.json'))
-    fams = sys.argv[1:] or list(per)
+    fams = [f for f in sys.argv[1:] if not f.startswith('-')] or list(per)
+    fams += [f for f in sys.argv[1:] if f.startswith('-')]
     M = set()
     for f in fams:
+        if f.startswith('-'):
+            continue
         M |= set(per[f])
+    for f in fams:                   # -FAMILY: drop that family's classes
+        if f.startswith('-'):
+            M -= set(per[f[1:]])
     Marr = np.array(sorted(M))
     idx = {tuple(q): k for k, q in enumerate(W)}
     centres = [0] if rows == 3 else [-1, 0]
