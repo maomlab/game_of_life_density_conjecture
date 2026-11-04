@@ -34,7 +34,7 @@
 
 \providecommand{\LeanTimeThreeTwo}{$23$ CPU-minutes}
 \providecommand{\LeanTimeFourOne}{$32$ CPU-minutes}
-\providecommand{\LeanTimeFiveOne}{(running)}
+\providecommand{\LeanTimeFiveOne}{$6$ CPU-hours}
 
 \title{Glue costs density: evidence for a dangerous-configurations proof of the period-2
 oscillator density conjecture in Conway's Game of Life}
@@ -66,7 +66,8 @@ and $3\times5$ windows; with glue, the relaxation allows density $\frac12+\lambd
 $\varphi$ is the fraction of glue windows and $\lambda=1/4$ ($3\times3$) or $3/40$ ($3\times4$).
 Real configurations behave in the opposite way. In every translation family with
 $|a|+|b|\le10$, every period-2 history has density at most $\frac12-\kappa\varphi$, with exact
-constants $\kappa$ between $1/14$ and $1/68$, each certified by an integer potential. The cheapest
+constants $\kappa$ between $1/14$ and $1/68$, each certified by an integer potential; for
+$|a|+|b|\le6$ these bounds are theorems of Lean~4. The cheapest
 glue comes in periodic glue crystals, which pay one missing cell at each of a few isolated
 slips and carry their glue in between. The smallest constant
 keeps falling ($1/50$, $1/56$, $1/58$, $1/68$ at $|a|+|b|=4,7,9,10$). The new record, $(9,1)$, is
@@ -134,7 +135,8 @@ $3\times4$; \cref{sec:glue}).
 without glue on three windows, and the exact trade-off $\lambda$ with glue (\cref{sec:discharge}).
 \item \emph{An exact computation of the cost of glue in translation families.} Certified constants
 $\kappa$ for all families with $|a|+|b|\le10$, the extremal configurations (glue crystals) and the
-cost of joining them to density-$1/2$ regions (\cref{sec:families}).
+cost of joining them to density-$1/2$ regions (\cref{sec:families}); for $|a|+|b|\le6$ the bounds
+are verified in Lean (\cref{sec:lean}).
 \item \emph{An exhaustive computer search showing that glue costs density on every small torus.}
 All twisted tori up to $50$ cells ($3\times3$) and $40$ cells ($3\times4$), with a SAT method that
 splits each question by the glue pattern of one window (\cref{sec:tori}).

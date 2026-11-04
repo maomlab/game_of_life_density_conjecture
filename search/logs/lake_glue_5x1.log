@@ -1,0 +1,24 @@
+real 5.95 
+✔ [9057/9057] Built GolDensity.Certs.CertGlue5x1Bnb1 (1404s) real 1408.19 
+✔ [9057/9057] Built GolDensity.Certs.CertGlue5x1Bnb2 (1406s) real 1411.42 
+✔ [9057/9057] Built GolDensity.Certs.CertGlue5x1Bnb3 (1105s) real 1110.89 
+✔ [9057/9057] Built GolDensity.Certs.CertGlue5x1Bnb4 (1581s) real 1586.43 
+✔ [9057/9057] Built GolDensity.Certs.CertGlue5x1Bnb5 (1338s) real 1343.33 
+✔ [9057/9057] Built GolDensity.Certs.CertGlue5x1Bnb6 (1603s) real 1611.16 
+✔ [9057/9057] Built GolDensity.Certs.CertGlue5x1Bnb7 (1124s) real 1131.69 
+✔ [9057/9057] Built GolDensity.Certs.CertGlue5x1Bnb8 (1775s) real 1783.42 
+✔ [9057/9057] Built GolDensity.Certs.CertGlue5x1Bnb9 (1526s) real 1534.89 
+✔ [9057/9057] Built GolDensity.Certs.CertGlue5x1Bnb10 (1480s) real 1490.87 
+✔ [9057/9057] Built GolDensity.Certs.CertGlue5x1Bnb11 (929s) real 936.39 
+✔ [9057/9057] Built GolDensity.Certs.CertGlue5x1Bnb12 (1311s) real 1316.31 
+✔ [9057/9057] Built GolDensity.Certs.CertGlue5x1Bnb13 (876s) real 882.19 
+✔ [9057/9057] Built GolDensity.Certs.CertGlue5x1Bnb14 (1001s) real 1007.00 
+✔ [9057/9057] Built GolDensity.Certs.CertGlue5x1Bnb15 (567s) real 573.80 
+⚠ [9098/9104] Built GolDensity.GlueFamily (10s)
+✔ [9099/9104] Built GolDensity.GlueFamily2x1 (13s)
+✔ [9100/9104] Built GolDensity.GlueFamily3x1 (29s)
+✔ [9101/9104] Built GolDensity.GlueFamily4x1 (30s)
+✔ [9102/9104] Built GolDensity.GlueFamily5x1 (31s)
+✔ [9103/9104] Built GolDensity.GlueFamily3x2 (33s)
+✔ [9104/9104] Built GolDensity.GlueFamilies (6.3s)
+Build completed successfully (9104 jobs).

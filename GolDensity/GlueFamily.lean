@@ -93,7 +93,7 @@ theorem glueQA_map (x : Config) (a b : ℤ) (t : ℕ) (ht : t < 2) :
   obtain ⟨q1, q2, q3⟩ := q
   simp only [Function.comp, Prod.mk_add_mk, add_zero]
   apply lift_two_congr
-  interval_cases t <;> simp <;> omega
+  interval_cases t <;> (simp; try omega)
 
 theorem glueQB_map (x : Config) (a b : ℤ) (t : ℕ) :
     glueQB.map (fun q => lift x 2 (q + (a, b, (t : ℤ)))) = pairWin x (a, b) t := by

@@ -30,8 +30,9 @@ Claims in `paper/dangerous/dangerous_configurations.tex` or below that still nee
   that the article's "equality never on a mixture" was false for (5,2) and (4,3); corrected.
 - [x] *|a| + |b| = 10*: (9,1) 1/68, (7,3) 1/56 (`logs/p2_family_core_r10.log`). Article
   (Table 1, figures, text) being updated.
-- [ ] *(5,1) Lean*: finish the build (`GlueFamily5x1`, `GlueFamilies`), `#print axioms`, import
-  in `GolDensity.lean`, `\LeanTimeFiveOne` in the article, commit.
+- [x] *(5,1) Lean*: built (16 branch-and-bound modules one at a time, 6 CPU-h, up to 39 GB each);
+  `glueBound2_families` depends on propext, Classical.choice, Quot.sound; imported in
+  `GolDensity.lean`, listed in `scripts/print_axioms.lean` and the README.
 
 ## Bold directions: what the glue crystals are (2026-11-04)
 
@@ -1430,7 +1431,8 @@ small), then E3 (a structural reduction), then E4.
   window patterns with weights q(wt − 1) + p g (dead ends included: the checker sees every
   pattern), time table −q P(0,0,−1), den = 2q, c = q. Verified: (2,1) 1/14, (3,1) 1/50, (3,2)
   1/26, (4,1) 1/48 (4, 23 and 32 CPU-min); (5,1) 1/42 (2.2M patterns, 17 MB data, 21 GB to
-  elaborate the data, 27 GB per branch-and-bound module, so one at a time: in progress). Axioms:
+  elaborate the data, 27–39 GB per branch-and-bound module, so one at a time; 6 CPU-h).
+  **`glueBound2_families`** (`GolDensity/GlueFamilies.lean`) collects the five; in `GolDensity.lean`. Axioms:
   propext, Classical.choice, Quot.sound. **|a| + |b| = 7 does not fit**: (5,2) has 1.25·10⁷
   patterns and 77 MB of data (exact check passes in Python, `logs/p2_glue_cert.log`), but only
   48 397 patterns lie on bi-infinite walks; the rest die within 82 trimming rounds. Next: a

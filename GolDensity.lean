@@ -40,3 +40,4 @@ import GolDensity.TwistedP2
 import GolDensity.TwistedP2Sharp
 import GolDensity.BoundG3
 import GolDensity.ShortPeriod17
+import GolDensity.GlueFamilies
