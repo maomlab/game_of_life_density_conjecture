@@ -15,6 +15,24 @@ See `paper/gol_density.pdf`.
 The directions below are ordered by expected value per unit of effort. Each one has a concrete
 first step and a stopping rule, so that effort goes where it pays.
 
+## TODO: unverified claims (2026-11-04)
+
+Claims in `paper/dangerous/dangerous_configurations.tex` or below that still need a check:
+- [ ] *Closure under the r = 8, 9 (and 10) crystals.* The 1 191-window allowed set was tested
+  only against the glue windows of the minimizers with |a| + |b| ≤ 7 (none occurs in a
+  density-1/2 orbit on tori with 33–52 cells). Run the same test on the new minimizers' glue
+  windows (`p2_glue_torus.py 3 3 52` with `NMIN=33 DMAX=0 PATS=`, or `p2_genuine_closure.py`
+  with `FAMILIES=` and `SEED=logs/p2_extra_allowed_33.npy`; the families need `CORE=1`). If one
+  occurs, the allowed set grows and every κ* has to be recomputed. The article says these are
+  not yet tested.
+- [ ] *(7,2) mirror image.* The article says the second tight glue component of (7,2) is the
+  mirror image of the first (same size, 90 states); not yet checked (a check comparing reversed
+  cycle words was started; rerun with the CPU free).
+- [ ] *|a| + |b| = 10* ((9,1), (7,3); `fam_core_dfs`, K = 16, running): add to Table 1, the
+  ROADMAP log and the figures when done.
+- [ ] *(5,1) Lean*: finish the build (`GlueFamily5x1`, `GlueFamilies`), `#print axioms`, import
+  in `GolDensity.lean`, `\LeanTimeFiveOne` in the article, commit.
+
 ## Re-evaluation (2026-11-04): can the enumerations finish the proof?
 
 Question (user, before Lean for the families with |a| + |b| = 7, 8): is there a fixed point that
