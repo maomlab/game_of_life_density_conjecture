@@ -11,7 +11,9 @@ with sum(1 - wt) >= kappa sum(g) on every cycle (p2_kappa_glue.py).  Printed:
   - the equality cases: the strongly connected components of the tight edges (reduced cost 0),
     with their density and glue, and the cheapest junction between them (shortest reduced-cost
     path, in units of 1/q cell-phase; None: no path in the family graph).
-usage: python3 p2_kappa_family_cert.py A,B [A,B ...]      (default 3,1; run from search/)"""
+usage: python3 p2_kappa_family_cert.py A,B [A,B ...]      (default 3,1; run from search/)
+CORE=1: build only the states on bi-infinite walks (p2_family_core.py; needed for |a| + |b| >= 8)."""
+import os
 import sys
 import numpy as np
 from scipy.sparse import csr_matrix
@@ -21,12 +23,17 @@ from p2_kappa_glue import kappa_cycle
 
 
 def main():
-    W, ok, adm = pf.allowed_table((2, 3, 4, 5, 6))
-    ok[np.load('logs/p2_extra_allowed_33.npy')] = True
+    core = bool(int(os.environ.get('CORE', '0')))
+    if core:
+        import p2_family_core as fc
+        W, ok, adm = fc.tables()
+    else:
+        W, ok, adm = pf.allowed_table((2, 3, 4, 5, 6))
+        ok[np.load('logs/p2_extra_allowed_33.npy')] = True
     print(f"3x3: {int(ok.sum())} allowed windows (closed set)", flush=True)
     for arg in sys.argv[1:] or ['3,1']:
         a, b = (int(v) for v in arg.split(','))
-        src, dst, wt, g, U, V, r = pf.debruijn(a, b, W, ok, adm)
+        src, dst, wt, g, U, V, r = (fc.debruijn_core if core else pf.debruijn)(a, b, W, ok, adm)
         G = pf.Graph(src, dst)
         n, lw, lg = len(G.nodes), wt[G.e], g[G.e]
         kap, cyc = kappa_cycle(G, lw, lg, 1)

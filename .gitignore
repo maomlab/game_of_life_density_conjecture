@@ -29,3 +29,9 @@ search/logs/certP2T35.pkl
 search/logs/p2_noglue_*_exact.pkl
 search/logs/*.pid
 search/logs/p2_vector_pot_*.npz
+
+# Family de Bruijn cores (regenerable with search/p2_family_core.py, fam_core_dfs)
+search/fam_core
+search/fam_core_dfs
+search/logs/fam_core_*.u64
+search/logs/fam_core_tables_33.bin

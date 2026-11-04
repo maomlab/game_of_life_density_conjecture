@@ -56,18 +56,33 @@ makes the glue enumeration comprehensive, or can ever larger patterns appear as 
    line. The class contains the window certificates (no memory) and the family potentials, and
    can move charge an unbounded distance (along a wall). If the true transfer is regular there is
    a fixed point (the automaton's states stop growing). The ×0.93 decay is consistent with this
-   but does not distinguish it from a transfer that needs infinitely many states. Pilot: thin
-   windows (3 columns × unbounded height).
+   but does not distinguish it from a transfer that needs infinitely many states. A basic pilot
+   exists: `strip_lp.py` (3-column strips, vertical direction exact, automata on two-column rows:
+   last-m-rows features, last-seen features) recovered little over the plain window (log entry
+   "Thin windows" below). A useful test would need an automaton learned from the optimal thin
+   pseudo-measures, not a hand-picked feature.
 2. *A structural (Peierls-type) theorem*: every glue cluster is bounded, or a line defect whose
    cost per length is the family value of its direction, and junctions cost ≥ 0; then κ is a
    minimum over directions, plus a lemma bounding steep directions by shallow ones (human
-   mathematics; the families supply the numbers).
+   mathematics; the families supply the numbers). The naive lemma "κ*(a, b) ≥ the smallest κ* of
+   the shorter families" is false: κ*(5,2) = 1/56 < 1/50, κ*(8,1) = 1/58 < 1/56.
 
 **Decision.** Lean for r = 7, 8 is deferred: it would certify κ values already exact in Python,
 and each family proof adds only its own period vector (r ≤ 6 was already covered by
 `oscillator_density_le_half_of_short_period17` and `period2_density_le_half_of_period_sq26`).
 Next: (i) exact κ* for r = 8, 9 with a builder that keeps only the states on bi-infinite walks
 ((5,2): 41 604 of 2^28 states), to test whether κ keeps falling; (ii) the automaton-transfer pilot.
+
+**Result of (i) (same day; log entry "Families up to |a| + |b| = 9").** κ keeps falling, slowly.
+Exact κ*: r = 8: (7,1) 1/38, (5,3) 1/42; r = 9: **(8,1) 1/58**, (7,2) 1/40, (5,4) 1/38. The
+record goes 1/50 (r = 4), 1/56 (r = 7), 1/58 (r = 9); each record holder is one cell short per
+25, 29 and 57 cells, with 50, 56 and 58 glue windows ((5,2) and (8,1): phase 1 is phase 0
+translated by half the period, as in 9 of the 13 minimizers; the deficit is 1 per half). The minimizers' glue windows do not reach a fixed point either: 123
+classes up to symmetry after r = 9, and each new family brings 2–12 new ones. So the "weak
+evidence for a uniform κ" above is weaker: the cheapest glue is not a bounded motif, and whether
+the record tends to 0 or to about 1/60 cannot be read off. The 3×3 relaxation's own bound for
+pure glue (density ≤ 0.4906 when every window is glue, i.e. κ ≥ 1/106 at φ = 1) is the only
+rigorous floor, and it does not cover partial glue.
 
 ## Re-evaluation (2026-10-31): where the method stands
 
@@ -1237,6 +1252,24 @@ small), then E3 (a structural reduction), then E4.
   P = 25 and (5,2) at P = 41, but for (7,1) with P = 51 … 53 it finds at most 15 glue windows at
   deficit 1 in 10 min each (`logs/p2_family_crystals_71.log`): no substitute beyond 50 cells.
   Periods P ≤ 50 of every family are covered by the torus test above.
+* **Families up to |a| + |b| = 9** (`fam_core.c`, `fam_core_dfs.c`, `p2_family_core.py`,
+  `p2_kappa_family_cert.py` with `CORE=1`, `p2_glue_vocab.py`; logs `p2_family_core_r8.log`,
+  `_r9.log`, `p2_kappa_family_cert_r89.log`, `p2_glue_vocab.log`). Periodic histories only use
+  states with a live predecessor and successor, so `fam_core` keeps one bit per de Bruijn state
+  (2^(4r) bits: 512 MB for r = 8, 8 GB for r = 9) and removes states without both, in place on
+  10 threads, until nothing changes; the edges among the survivors go to the old κ* code.
+  Reproduces all eight families r ≤ 7 exactly (states, edges, κ*) in seconds instead of ≈ 25 GB.
+  `fam_core_dfs` needs no table (for r = 10, 2^40 states): it builds states position by position,
+  pruning by projections of the admissible pair windows, keeps those with K = 16 valid steps both
+  ways, then trims the sorted survivors (identical cores for (5,2), (6,1), (7,1), (8,1)). Cores
+  (states on bi-infinite walks): (7,1) 239 671, (5,3) 102 153, (8,1) 2 743 299, (7,2) 645 828,
+  (5,4) 299 849; 20 s per family for r = 8, 5–6 min for r = 9. Exact κ* with checked integer
+  potentials: **(7,1) 1/38, (5,3) 1/42, (8,1) 1/58, (7,2) 1/40, (5,4) 1/38**. The (8,1) minimizer:
+  period 114, phase 1 = phase 0 shifted by 57, deficit 2, 116 glue windows of 228, in bands; it
+  lies on 114-cell tori, far beyond the torus searches (≤ 50 cells). Glue vocabulary of the
+  minimizers (tight strongly connected components with glue, windows up to the 16 symmetries;
+  the closed set is invariant under them): 4, 17, 29, 41, 57, 69, 78, 84, 91, 99, 109, 121, 123
+  classes after the families in order of r, 2–16 new per family: no fixed point.
 * **3×4 glue: closure and cylinder κ*** (`p2_genuine_closure.py 3 4 44`,
   `logs/p2_genuine_closure_34.log`, 1 h on 3 cores; `p2_glue_cylinder.py 34|34x`). The 3×4
   allowed set (tori ≤ 32, cylinders w ≤ 6: 2 372 windows) closed under the κ* minimizers of the

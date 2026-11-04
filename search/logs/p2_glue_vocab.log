@@ -1,0 +1,13 @@
+(2,1) r=3: kappa* = 1/14; 1 glue minimizer component(s), 4 glue classes, 4 new; vocabulary 4
+(3,1) r=4: kappa* = 1/50; 2 glue minimizer component(s), 13 glue classes, 13 new; vocabulary 17
+(3,2) r=5: kappa* = 1/26; 2 glue minimizer component(s), 13 glue classes, 12 new; vocabulary 29
+(4,1) r=5: kappa* = 1/48; 1 glue minimizer component(s), 12 glue classes, 12 new; vocabulary 41
+(5,1) r=6: kappa* = 1/42; 1 glue minimizer component(s), 20 glue classes, 16 new; vocabulary 57
+(5,2) r=7: kappa* = 1/56; 1 glue minimizer component(s), 14 glue classes, 12 new; vocabulary 69
+(4,3) r=7: kappa* = 1/42; 2 glue minimizer component(s), 11 glue classes, 9 new; vocabulary 78
+(6,1) r=7: kappa* = 1/26; 1 glue minimizer component(s), 7 glue classes, 6 new; vocabulary 84
+(7,1) r=8: kappa* = 1/38; 2 glue minimizer component(s), 8 glue classes, 7 new; vocabulary 91
+(5,3) r=8: kappa* = 1/42; 1 glue minimizer component(s), 11 glue classes, 8 new; vocabulary 99
+(8,1) r=9: kappa* = 1/58; 1 glue minimizer component(s), 14 glue classes, 10 new; vocabulary 109
+(7,2) r=9: kappa* = 1/40; 2 glue minimizer component(s), 16 glue classes, 12 new; vocabulary 121
+(5,4) r=9: kappa* = 1/38; 1 glue minimizer component(s), 10 glue classes, 2 new; vocabulary 123
