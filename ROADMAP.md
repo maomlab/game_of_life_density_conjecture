@@ -156,6 +156,21 @@ Scripts: `p2_crystal_structure.py` (lattice, symmetry group, Fourier), `p2_cryst
    for every k would contain a period-2 configuration of density > 1/2 (`prop:thin` applied to
    the restricted rule): the 8-class set at 3×8, 3×9 is a counterexample search in a tiny
    subshift (running). Also running: the exact full 3×6 LP (symmetric, ~1.9·10⁷ rows).
+   **The 15-class value plateaus: 45/89 = 0.505618 at both 3×7 and 3×8.** Anatomy of the fake
+   solution (`p2_thin_vertex.py`: interior point + crossover gives a vertex; `p2_thin_seams.py`):
+   354 words of mass 1/356, a circulation that splits into 24 vertically periodic 3-column
+   strips (16 of period 8, then 22, 22, 22, 22, 28, 28, 42, 42). 16 pairs fit side by side
+   exactly (right two columns of one = left two of the next, as periodic sequences), forming
+   two genuine patches 10 columns wide: a **dense stripe** of vertical period 8, mirror
+   symmetric, phase 1 = phase 0 shifted by 4 rows (a time glide again), density **17/32** on
+   its 8 inner columns, all of it glue. Its two edges are sewn to the sparse strips of
+   periods 22, 28, 42 by **fake seams**: the weighted left and right 2-column windows agree up
+   to 8 rows and first differ at 9, so this measure is feasible exactly for k ≤ 8. So the
+   relaxation's dangerous configuration at this scale is a dense real stripe with a boundary
+   that only short windows cannot tell from a real one (periodic sequences of different
+   periods agree on short windows, as in Fine–Wilf). A real configuration must close the stripe
+   at a cost; a family with vertical period 8 ((0,8), not among the computed families) would
+   test whether it can do so cheaply. 3×9 for the 15 classes running.
    The (7,2) vocabulary still has κ_LP = 0 at 3×8 (value 1/2): it is the one lineage not
    certified, and since every family with |a| + |b| ≤ 10 has κ* > 0, a zero-cost use of its
    glue would have to be non-periodic or in a longer family (or the allowed set incomplete:
