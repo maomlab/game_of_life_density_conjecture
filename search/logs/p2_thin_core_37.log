@@ -1,0 +1,25 @@
+3x7: 15 classes, value 0.505618
+  keep 0x28fcf (without it 0.500000)
+  drop 0x0dfe9: 0.503650
+  keep 0x0cfe9 (without it 0.500000)
+  keep 0x0ad13 (without it 0.500000)
+  drop 0x09f69: 0.501650
+  keep 0x08dd3 (without it 0.500000)
+  keep 0x05eec (without it 0.500000)
+  keep 0x056e8 (without it 0.500000)
+  keep 0x0527c (without it 0.500000)
+  drop 0x03d38: 0.501650
+  keep 0x026b0 (without it 0.500000)
+  drop 0x01bb9: 0.501650
+  drop 0x017b2: 0.501650
+  drop 0x00ede: 0.501650
+  drop 0x00ed9: 0.501650
+irreducible dangerous set at 3x7: 8 classes, value 0.501650
+  0x026b0: no crystal
+  0x0527c: no crystal
+  0x056e8: 7,2
+  0x05eec: 4,3, 7,2
+  0x08dd3: no crystal
+  0x0ad13: 4,3, 7,2
+  0x0cfe9: no crystal
+  0x28fcf: 7,1
