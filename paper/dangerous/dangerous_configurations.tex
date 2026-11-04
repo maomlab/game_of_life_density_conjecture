@@ -65,17 +65,19 @@ Without glue, the window linear programs have value exactly $1/2$ on the $3\time
 and $3\times5$ windows; with glue, the relaxation allows density $\frac12+\lambda\varphi$, where
 $\varphi$ is the fraction of glue windows and $\lambda=1/4$ ($3\times3$) or $3/40$ ($3\times4$).
 Real configurations behave in the opposite way. In every translation family with
-$|a|+|b|\le7$, every period-2 history has density at most $\frac12-\kappa\varphi$, with exact
-constants $\kappa$ between $1/14$ and $1/56$, each certified by an integer potential. The cheapest
-glue is a periodic glue crystal, never glue mixed into genuine structure. Every period-2 orbit on
+$|a|+|b|\le9$, every period-2 history has density at most $\frac12-\kappa\varphi$, with exact
+constants $\kappa$ between $1/14$ and $1/58$, each certified by an integer potential. The cheapest
+glue is a periodic glue crystal, never glue mixed into genuine structure. The smallest constant
+keeps falling slowly ($1/50$, $1/56$, $1/58$ at $|a|+|b|=4,7,9$), and almost every family's
+crystal uses glue windows that no smaller family uses, so enumerating families has no fixed point. Every period-2 orbit on
 every twisted torus with at most $50$ cells has density at most $\frac12-\varphi/56$ (with at
 most $40$ cells, $\frac12-\varphi/50$), and the bound is attained on $41$ cells; for $3\times4$
 windows, every orbit on a torus with at most $40$ cells has density at most $\frac12-\varphi/70$.
 What remains is to show that $\kappa$ stays bounded away from $0$ and to find an inequality that
 charges glue beyond a fixed radius, which no window linear program can do.
 
-The family bounds are min-ratio cycle problems on de Bruijn graphs, solved with Bellman--Ford and
-Dinkelbach iterations in integer arithmetic. The torus bounds combine these with satisfiability
+The family bounds are min-ratio cycle problems on de Bruijn graphs, restricted to the states on
+bi-infinite walks and solved with Bellman--Ford and Dinkelbach iterations in integer arithmetic. The torus bounds combine these with satisfiability
 (SAT) queries, split by the glue pattern of one anchor window.
 \end{abstract}
 
@@ -122,19 +124,21 @@ not have.
 \paragraph{Contributions.}
 \begin{enumerate}
 \item \emph{A closed list of dangerous windows.} The allowed set of $1\,191$ $3\times3$ windows
-($2\,500$ for $3\times4$), closed under the extremal configurations found below, and complete for
+($2\,500$ for $3\times4$), closed under the extremal configurations of the cylinders and of the
+families with $|a|+|b|\le7$, and complete for
 the period-2 orbits of density $1/2$ on all twisted tori with at most $50$ cells ($40$ for
 $3\times4$; \cref{sec:glue}).
 \item \emph{Exact certificates that discharging works away from glue.} Exact LP certificates of value $1/2$
 without glue on three windows, and the exact trade-off $\lambda$ with glue (\cref{sec:discharge}).
 \item \emph{An exact computation of the cost of glue in translation families.} Certified constants
-$\kappa$ for all families with $|a|+|b|\le7$, the extremal configurations (glue crystals) and the
+$\kappa$ for all families with $|a|+|b|\le9$, the extremal configurations (glue crystals) and the
 cost of joining them to density-$1/2$ regions (\cref{sec:families}).
 \item \emph{An exhaustive computer search showing that glue costs density on every small torus.}
 All twisted tori up to $50$ cells ($3\times3$) and $40$ cells ($3\times4$), with a SAT method that
 splits each question by the glue pattern of one window (\cref{sec:tori}).
-\item \emph{An account of what is missing}: whether $\kappa$ is universal, the completeness of the
-allowed set, and the non-local inequality a proof needs (\cref{sec:open}).
+\item \emph{An account of what is missing}: whether $\kappa$ is universal, why enumerating families
+or tori cannot settle it, the completeness of the allowed set, and the non-local inequality a
+proof needs (\cref{sec:open}).
 \end{enumerate}
 \Cref{fig:tradeoff} summarizes the picture: the relaxation gains density from glue, real
 configurations lose it.
@@ -144,10 +148,11 @@ configurations lose it.
 \includegraphics[width=\textwidth]{tradeoff.pdf}
 \caption{Density against glue frequency $\varphi$. (\textbf{a}) The largest density of the
 $3\times3$ relaxation at sampled values of $\varphi$ (allowed set of the tori with at most $32$
-cells), the glue crystals of the eight translation families with $|a|+|b|\le7$ joined to
+cells), the glue crystals of the $13$ translation families with $|a|+|b|\le9$ joined to
 $(0,\frac12)$ by the line $\frac12-\kappa^\ast\varphi$ that bounds every history of their family,
 and the bound $\frac12-\varphi/56$ that
-holds for every period-2 orbit on every torus with at most $50$ cells. (\textbf{b}) The same near
+holds for every period-2 orbit on every torus with at most $50$ cells (the $(8,1)$ crystal lies
+above it; it needs $114$ cells). (\textbf{b}) The same near
 $\varphi=0$, with the slopes: the relaxations ($3\times3$ up to the fake solution $20/39$,
 $3\times4$ up to $58/113$) and the torus bounds for both windows.}
 \label{fig:tradeoff}
@@ -247,6 +252,14 @@ q\,(1-\mathrm{wt})-p\,g+h(u)-h(v)\;\ge\;0\qquad\text{on every edge }u\to v,
 \]
 checked edge by edge. Summed along a cycle the potential terms cancel, which gives the bound.
 
+\paragraph{Only bi-infinite walks matter.} Listing every edge needs about $25$\,GB for
+$|a|+|b|=7$ and is out of reach beyond. But a cycle only visits states with a predecessor and a
+successor that again lie on such walks, and these are few: $41\,604$ of the $2^{28}$ states for
+$(5,2)$. We keep one bit per state ($2^{4r}$ bits, $8$\,GB for $r=9$) and remove, in place and in
+parallel, every state without a live predecessor or successor, until none is removed; only then
+are the edges listed. This reproduces every family with $|a|+|b|\le7$ exactly and takes $20$
+seconds per family for $|a|+|b|=8$ and $6$ minutes for $|a|+|b|=9$.
+
 \begin{table}[t]
 \centering
 \caption{The cost of glue in the translation families: graph size (states and edges on cycles),
@@ -267,15 +280,21 @@ $(5,1)$ & $23\,210$ & $26\,853$ & $1/42$ & $[0,252]$ & $112$ & $27/56$, $168/224
 $(5,2)$ & $41\,604$ & $48\,397$ & $1/56$ & $[0,336]$ & $58$ & $14/29$, $112/116$ \\
 $(4,3)$ & $25\,161$ & $29\,080$ & $1/42$ & $[0,210]$ & $37$ & $18/37$, $42/74$ \\
 $(6,1)$ & $59\,365$ & $67\,353$ & $1/26$ & $[0,182]$ & $26$ & $6/13$, all \\
+$(7,1)$ & $239\,671$ & $271\,153$ & $1/38$ & $[0,308]$ & $102$ & $25/51$, $76/204$ \\
+$(5,3)$ & $102\,153$ & $118\,326$ & $1/42$ & $[0,252]$ & $70$ & $17/35$, $84/140$ \\
+$(8,1)$ & $2\,743\,299$ & $3\,107\,035$ & $1/58$ & $[0,526]$ & $114$ & $28/57$, $116/228$ \\
+$(7,2)$ & $645\,828$ & $738\,229$ & $1/40$ & $[0,360]$ & $90$ & $22/45$, $80/180$ \\
+$(5,4)$ & $299\,849$ & $347\,142$ & $1/38$ & $[0,230]$ & $66$ & $16/33$, $76/132$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Results.} \Cref{tab:families} lists all primitive families with $|a|+|b|\le7$ up to the
+\paragraph{Results.} \Cref{tab:families} lists all primitive families with $|a|+|b|\le9$ up to the
 grid symmetries; $(1,0)$ and $(1,1)$ carry no glue on any cycle. In every family the density-$1/2$
 histories contain no glue, and every history satisfies density $\le\frac12-\kappa^\ast\varphi$ with
-$\kappa^\ast$ between $1/14$ and $1/56$. The values show no trend towards $0$ as the family
-grows. On cylinders of width $w\le6$ (configurations invariant under $(w,0)$, transfer graphs on
+$\kappa^\ast$ between $1/14$ and $1/58$. The values jump around from family to family, but the
+smallest so far keeps falling: $1/50$ at $|a|+|b|=4$, $1/56$ at $7$, $1/58$ at $9$. Whether it
+levels off or tends to $0$ cannot be read off these values (\cref{sec:open}). On cylinders of width $w\le6$ (configurations invariant under $(w,0)$, transfer graphs on
 columns) the same computation gives $\kappa^\ast=1/24$, $1/44$, $1/42$ for $w=4,5,6$, and none for
 $w\le3$ (\cref{fig:kappa}).
 
@@ -283,7 +302,8 @@ $w\le3$ (\cref{fig:kappa}).
 \centering
 \includegraphics[width=\textwidth]{kappa.pdf}
 \caption{The number $1/\kappa^\ast$ of glue windows that one missing live cell-phase can carry, in
-each translation family $(a,b)$ with $|a|+|b|\le7$ and on the cylinders of width $w=4,5,6$
+each translation family $(a,b)$ with $|a|+|b|\le9$ (grouped by $|a|+|b|$) and on the cylinders of
+width $w=4,5,6$
 (hatched; for $3\times4$, two bars per width: the $4$-cell side of the window along and across the
 period). Dashed: the values that hold on every twisted torus with at most $40$ or $50$ cells.}
 \label{fig:kappa}
@@ -293,11 +313,22 @@ period). Dashed: the values that hold on every twisted torus with at most $40$ o
 almost entirely of glue windows and one or two live cell-phases short of density $1/2$ per period
 (\cref{fig:crystals}). The $(3,1)$ crystal has period $25$, density $12/25$ and only glue windows;
 the $(5,2)$ crystal has period $58$, lacks two cell-phases and has $112$ glue windows of $116$.
+The $(8,1)$ crystal has period $114$ and lacks two cell-phases, one per half period: its phase
+$F(x)$ is $x$ translated by half the period, as in $9$ of the $13$ crystals. Just over half of its
+windows ($116$ of $228$) are glue, in bands. It fits only on tori with at least $114$ cells, far beyond the torus
+searches of \cref{sec:tori}.
+
+\paragraph{No fixed point in the motifs.} If the cheapest glue were assembled from a bounded set of
+local pieces, a finite enumeration could find them all. It is not: up to the $16$ symmetries of the
+pair window (those of the square and the exchange of the phases, under which the allowed set is
+invariant) the crystals use $4$, $17$, $29$, $41$, $57$, $69$, $78$, $84$, $91$, $99$, $109$, $121$
+and $123$ distinct glue windows after the families in the order of \cref{tab:families}; each
+new family brings between $2$ and $16$ windows that no earlier crystal uses.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{crystals.pdf}
-\caption{The glue crystals of the eight families: a $16\times16$ patch of phase $x$ (live cells
+\caption{The glue crystals of the $13$ families: a $16\times16$ patch of phase $x$ (live cells
 dark), with the centres of its glue windows $(x,F(x))$ shaded. Below each: the period along the
 word, the live cell-phases and the glue windows per period.}
 \label{fig:crystals}
@@ -305,7 +336,8 @@ word, the live cell-phases and the glue windows per period.}
 
 \paragraph{Equality and junctions.} The edges with reduced cost
 $q(1-\mathrm{wt})-p\,g+h(u)-h(v)=0$ form a few strongly connected components: the crystal (with its
-mirror image in $(3,1)$, $(3,2)$ and $(4,3)$), and the glue-free density-$1/2$ histories. Equality
+mirror image in $(3,1)$, $(3,2)$, $(4,3)$ and $(7,2)$, and with a second crystal of period $94$ in
+$(7,1)$), and the glue-free density-$1/2$ histories. Equality
 holds only on these, never on a mixture of the two. Joining a crystal domain to a density-$1/2$
 region and back costs the shortest reduced-cost paths between components: $6/26$ of a
 cell-phase in $(3,2)$ (in for free, out for $6/26$), about $2$ in $(4,1)$ and $(5,1)$, and $7$ in
@@ -490,16 +522,31 @@ or a checker that trims the graph itself, would shrink the certificate by orders
 \section{What is missing}\label{sec:open}
 
 \paragraph{Is $\kappa$ universal?} The torus constant fell from $1/50$ to $1/56$ at $41$ cells,
-because a larger family fit. Over the families with $|a|+|b|\le7$ the exact constants range from
-$1/14$ to $1/56$ with no trend, but $|a|+|b|=8$ is out of reach for the current builder: each
-edge fixes only $9$ of the $17$ word positions per phase, about $10^9$ candidate edges before the
-graph trims to some $10^4$ states. A SAT search for periodic histories does not reach beyond about
-$50$ cells. If $\kappa$ tends to $0$ along larger families, no linear trade-off exists, and the
-strategy needs a non-linear one.
+because a larger family fit, and the family constant fell again to $1/58$ at $(8,1)$, whose
+crystal needs $114$ cells. The record holders lack one cell-phase per $25$, $29$ and $57$ cells and
+carry $50$, $56$ and $58$ glue windows there. On a torus of $N$ cells with glue the deficit is a
+whole number of cell-phases, so $\kappa\ge1/(2N)$ there (given a complete allowed set); the danger
+is a sequence of configurations missing one cell-phase each with glue proportional to their size.
+If $\kappa$ tends to $0$, no linear trade-off exists and the strategy needs a non-linear one. This
+would not disprove the conjecture: density $\le\frac12$ is the case $\kappa=0$.
+
+\paragraph{Why enumeration cannot settle it.} Inside one family there is a fixed point: a family is
+a one-dimensional problem on a finite graph, and its exact answer and certificate come out of a
+converging Bellman--Ford iteration. Across families there is none. $\kappa$ is an infimum over
+infinitely many graphs, each of which can have a new cheapest cycle, and the motifs of these
+cycles do not repeat (\cref{sec:families}). The new crystals also grow beyond any torus search.
+Even all families together would cover only the periodic configurations, and in two dimensions the
+densest configurations of a local rule can all be aperiodic; nothing is known for Life that would
+reduce the problem to periodic ones. Finally, a check within a fixed radius is a window LP, whose
+value stays above $1/2$ on every window we could solve. So a proof needs an argument that carries
+information an unbounded distance, in two dimensions; the family potentials do this, but only
+along one direction and with a window that grows with the family.
 
 \paragraph{Completeness of the allowed set.} Every constant depends on the allowed set containing
 all windows of density-$1/2$ configurations: a single missing window gives $\kappa=0$. The set was
-closed under every extremal configuration found and is complete on all tori with at most $50$
+closed under the crystals of the families with $|a|+|b|\le7$ and the cylinders (their glue windows
+occur in no density-$1/2$ orbit on tori with $33$ to $52$ cells; the crystals of $|a|+|b|=8,9$
+are not yet tested this way) and is complete on all tori with at most $50$
 cells, but completeness for infinite configurations is not known.
 
 \paragraph{Sparse environments.} Glue can be locally optimal: for $40$ of $52$ glue windows of the
@@ -509,18 +556,28 @@ surgery argument would have to use the density of the surroundings.
 
 \paragraph{A non-local inequality.} The evidence says what a proof must show, not how. The family
 certificates are global objects (potentials on de Bruijn states of one symmetry class), and the
-$3\times4$ walls ask for charge transported along a line. Natural next steps are a family builder
-that extends constrained word pairs one symbol at a time ($|a|+|b|\ge8$), and a transport argument
-along the $3\times4$ walls, the first compensation step that is not a family computation.
+$3\times4$ walls ask for charge transported along a line. Two shapes seem possible. A finite but
+non-local certificate, such as transfers computed by a finite automaton reading along a line,
+contains both the window certificates and the family potentials; small hand-picked automata on
+$3$-column strips gained little~\cite{omeara2026local}, so the automaton would have to be learned
+from the optimal solutions. Or a structural theorem: every glue cluster is bounded or a line
+defect whose cost per length is the family constant of its direction. Then $\kappa$ is a minimum
+over directions, which needs a bound on steep directions by shallow ones. The plain version, that
+no family is cheaper than the shorter ones, is false: $(5,2)$ undercuts every family with
+$|a|+|b|\le6$ and $(8,1)$ undercuts $(5,2)$.
 
 \paragraph{Data and code.} The scripts and logs are in the repository of the companion paper:
+{\raggedright
 \begin{itemize}
 \item families: \lean{search/p2\_glue\_family.py}, \lean{search/p2\_kappa\_family\_cert.py};
+\item bi-infinite walks: \lean{search/fam\_core.c}, \lean{search/fam\_core\_dfs.c},
+\lean{search/p2\_family\_core.py};
+\item motifs: \lean{search/p2\_glue\_vocab.py};
 \item cylinders: \lean{search/p2\_glue\_cylinder.py}; closure: \lean{search/p2\_genuine\_closure.py};
 \item tori: \lean{search/p2\_glue\_cluster.py}, \lean{search/p2\_kappa\_tori.py};
 \item relaxation: \lean{search/p2\_glue\_tradeoff.py};
 \item figures: \lean{paper/dangerous/figures}.
-\end{itemize}
+\end{itemize}}
 
 \bibliographystyle{plainnat}
 \bibliography{../refs,local}

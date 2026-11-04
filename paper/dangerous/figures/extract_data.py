@@ -2,7 +2,7 @@
 figure scripts run without the search environment.
   - allowed33.json: the closed 3x3 allowed set (1191 pair-window codes; bit n = cell W[n] of
     p2avg_lp.setup(3, 3): (dx, dy, t) for t in (0, 1), dy, dx in (-1, 0, 1));
-  - crystals.json: the kappa* minimizers of the eight families (search/logs/p2_kappa_family_cert*.log),
+  - crystals.json: the kappa* minimizers of the families (search/logs/p2_kappa_family_cert*.log),
     with the glue count per word position recomputed from the allowed set (checked against the log);
   - orbit41.json: the deficit-1 orbit on <(41,0),(16,1)> with 56 glue windows of 82;
   - halforbit.json: a density-1/2 orbit (the 25-cell torus <(5,0),(0,5)> example of the main paper,
@@ -43,7 +43,8 @@ def glue_map(x):
 
 # --- family crystals from the certificate logs
 crys = {}
-for f in ("logs/p2_kappa_family_cert.log", "logs/p2_kappa_family_cert_r7.log"):
+for f in ("logs/p2_kappa_family_cert.log", "logs/p2_kappa_family_cert_r7.log",
+          "logs/p2_kappa_family_cert_r89.log"):
     lines = open(f).read().splitlines()
     for k, ln in enumerate(lines):
         m = re.match(r'family \((\d+),(\d+)\): (\d+) states, (\d+) edges on cycles; kappa\* = (\d+)/(\d+)', ln)
