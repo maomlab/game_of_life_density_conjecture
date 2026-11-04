@@ -1,0 +1,11 @@
+motifs ['0x56e8', '0x5eec', '0xad13']: 1223 3x3 windows
+3x3: 1223 patterns
+  value(0) = 0.516129
+3x4: 3892 patterns
+  value(0) = 0.513514
+3x5: 15802 patterns
+  value(0) = 0.508065
+3x6: 64863 patterns
+  value(0) = 0.506494
+3x7: 287412 patterns
+  value(0) = 0.500000

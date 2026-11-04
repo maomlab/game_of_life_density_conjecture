@@ -103,8 +103,11 @@ Scripts: `p2_crystal_structure.py` (lattice, symmetry group, Fourier), `p2_cryst
    is made of three motifs of a real crystal. `p2_motif_thin.py`: with few motifs the 3 × k
    patterns are words of rows whose consecutive triples are allowed or in M (on 3 columns this
    is exactly admissibility), so k can go far beyond the full LP; for the three core motifs the
-   value is 16/31, 19/37, 0.508065 for k = 3, 4, 5 (`logs/p2_motif_thin_core3.log`, larger k
-   running).
+   value is 16/31, 19/37, 0.508065, 0.506494 for k = 3 … 6 (the full 3×6 LP: 0.506704, so the
+   three motifs carry nearly all of it) and **exactly 1/2 at k = 7** (287 412 patterns;
+   `logs/p2_motif_thin_core3.log`; κ_LP at 3×7 running). And the 88 crystal classes outside
+   the (7,2), (5,3), (5,4) crystals have, together, a 3×4 certificate with **κ_LP = 1/74**:
+   glue made only of those motifs costs at least φ/74 in every configuration.
 
 **Program.**
 - A. *2-D slips.* Extend the exact glue-free 3×3 certificate to glue windows by the λ = 1/4

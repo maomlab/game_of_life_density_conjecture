@@ -3,3 +3,4 @@
   kappa_LP = 0.000000 (1/2565691.34): density + kappa phi <= 1/2 on every pseudo-measure
 3x4, motifs of 2,1, 3,1, 3,2, 4,1, 5,1, 5,2, 4,3, 6,1, 7,1, 5,3, 8,1, 7,2, 5,4, 9,1, 7,3, -7,2, -5,3, -5,4: 88 classes, 5004 glue windows; 8800 windows with the allowed ones
   value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.013514 (1/74.00): density + kappa phi <= 1/2 on every pseudo-measure
