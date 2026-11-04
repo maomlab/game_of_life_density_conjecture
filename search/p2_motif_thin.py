@@ -6,7 +6,8 @@ window this is exactly admissibility: every partial constraint lies inside a 3x3
 With few motifs these words are few, so k can go far beyond the full LP (3 x 8).  For each k:
 the LP value (largest density of a pseudo-measure on these windows, transfers of p2avg_lp.setup),
 and when it is 1/2 the largest kappa with density + kappa * phi <= 1/2.
-usage: CLASS=0x..,0x.. | MOTIFS=a,b:c,d | MOTIFS=all  python3 p2_motif_thin.py KMAX   (run from search/)"""
+usage: [KMIN=k] CLASS=0x..,0x.. | MOTIFS=a,b:c,d | MOTIFS=all  python3 p2_motif_thin.py KMAX
+       (run from search/)"""
 import json
 import os
 import sys
@@ -59,6 +60,8 @@ def main():
         assert W[1] == (0, -oj, 0) and W[3 * k] == (-1, -oj, 1)
         # glue of the 3x3 window centred at the origin (rows oj-1, oj, oj+1)
         g0 = glue3[words[:, oj - 1], words[:, oj], words[:, min(oj + 1, k - 1)]].astype(float)
+        if k < int(os.environ.get('KMIN', '3')):
+            continue
         print(f"3x{k}: {len(P)} patterns", flush=True)
         lp(W, terms, P, g0)
 

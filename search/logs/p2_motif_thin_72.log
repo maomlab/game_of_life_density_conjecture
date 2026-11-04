@@ -8,3 +8,5 @@ motifs ['0x15aa', '0x15ae', '0x1cae7', '0x2ad1', '0x391c', '0x3b1c', '0x52b9', '
 3x6: 82783 patterns
   value(0) = 0.506494
 3x7: 368572 patterns
+  value(0) = 0.500000
+  kappa_LP = -0.000000 (1/inf)

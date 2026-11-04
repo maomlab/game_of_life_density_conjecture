@@ -3,10 +3,12 @@
 The full 3 x k LP (p2_motif_thin.py without the motif restriction) has 2.3e9 patterns at k = 7.
 Start from a motif set M (glue classes up to the 16 symmetries), solve the LP restricted to the
 words whose 3x3 windows are allowed or in M, and price every admissible 3 x k word against its
-certificate (thin_price.c; keys never seen get h = 0).  If no word violates it, the certificate is
-valid for the full LP: its value (or kappa) is then that of the full 3 x k window.  Otherwise add
-the NADD glue classes with the largest violation to M and repeat.  The classes added on the way
-are the motifs the full LP needs at this window.
+certificate (thin_price.c), closed words only (all four keys occur in the restricted LP: such a
+word with positive reduced cost improves the LP if added).  Add the NADD glue classes with the
+largest violation to M and repeat until no closed word violates.  The final value is a lower bound
+for the full 3 x k LP that no single new word can raise; the classes added on the way are the
+motifs the relaxation reaches for at this window.  (Pricing with h = 0 on new keys is useless:
+violations of order |h|.)
 Mode 'value': the largest density c.  Mode 'kappa' (needs value 1/2): the largest kappa with
 density + kappa * phi <= 1/2, phi the glue frequency of the 3x3 window at the centre.
 usage: K=7 START=all|core3|none|0x..,0x.. NADD=20 python3 p2_thin_colgen.py   (run from search/)"""
@@ -94,7 +96,7 @@ def solve(words, glue3, mode):
     Lp = highspy.HighsLp()
     Lp.num_col_, Lp.num_row_ = nv, N
     c = np.zeros(nv); c[0] = 1
-    lo, hi = np.full(nv, -30.0), np.full(nv, 30.0)
+    lo, hi = np.full(nv, -highspy.kHighsInf), np.full(nv, highspy.kHighsInf)
     if mode == 'value':
         lo[0], hi[0] = -inf, inf
         Lp.sense_ = highspy.ObjSense.kMinimize
@@ -170,15 +172,12 @@ def main():
         mx = np.fromfile(os.path.join(work, 'price.bin'), dtype=np.float64, count=1 << 18)
         cnt = np.fromfile(os.path.join(work, 'price.bin'), dtype=np.uint64, offset=8 << 18)
         viol = np.flatnonzero(cnt)
-        worst = float(out.split('worst ')[1])
-        bound = (v + worst) if mode == 'value' else None
         print(f"iter {it}: |M| = {len(M)} ({len(M - crystal)} outside crystals), {len(words)} words, "
               f"{mode} = {obj:.6f}{'' if mode == 'value' else f' (1/{1 / obj:.2f})' if obj > 1e-9 else ''} "
-              f"(LP {t1 - t0:.0f}s); pricing: {out}; {len(viol)} classes violate ({time.time() - t1:.0f}s)"
-              f"{f'; full 3x{k} value <= {bound:.6f}' if bound is not None else ''}",
+              f"(LP {t1 - t0:.0f}s); pricing: {out}; {len(viol)} classes violate ({time.time() - t1:.0f}s)",
               flush=True)
         if len(viol) == 0:
-            print(f"certificate valid for the full 3x{k} LP: {mode} = {obj:.6f}", flush=True)
+            print(f"no closed word violates: {mode} = {obj:.6f} is closed-word optimal at 3x{k}", flush=True)
             break
         top = viol[np.argsort(-mx[viol])][:nadd]
         print("  add " + ", ".join(f"{c:#07x}{'*' if c in crystal else ''} ({mx[c]:.2e}, {cnt[c]})" for c in top),

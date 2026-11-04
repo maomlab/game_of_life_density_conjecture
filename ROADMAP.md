@@ -121,8 +121,34 @@ Scripts: `p2_crystal_structure.py` (lattice, symmetry group, Fourier), `p2_cryst
    motifs can never go below 1/68, nor one of the (5,2)/(7,3) motifs below 1/56; the record can
    only fall through new motifs; (ii) the per-family fixed point asked about in the
    re-evaluation exists one level up, per vocabulary rather than per family. The three core
-   (7,2) motifs at 3×7 hit the cap κ_LP = 10 (they cannot carry glue alone). Running: the
-   (7,2) vocabulary and the union of all 124 classes at 3×7.
+   (7,2) motifs at 3×7 hit the cap κ_LP = 10 (they cannot carry glue alone). The (7,2)
+   vocabulary at 3×7 and 3×8, and the union of all 124 classes at 3×7, have value exactly 1/2
+   but κ_LP = 0 (the (7,2) vocabulary; κ at 3×8 running): the one crystal not yet certified.
+
+10. *The fake solutions are made of orphan motifs.* `p2_thin_support.py K` solves the full
+   (unrestricted) 3 × K thin LP and lists the glue classes carrying mass in its optimal
+   pseudo-measure (interior point: relative interior of the optimal face). At 3×4 (679 842
+   words, value 88/171): **exactly 8 classes**, the three core motifs (75% of the glue mass),
+   0x0dfe9, 0x08df6, 0x0cfe1, 0x03636 (in no crystal) and 0x0d929 (crystal); every other class
+   has mass ~10⁻¹⁷. Restricted to these 8 the thin LP gives 88/171, 0.508065, 0.506494 and
+   **1/2 at 3×7, where the largest glue frequency is exactly 0** (simplex, `p2_thin_maxphi.py`; also
+   for the three core motifs alone, 0.104 at 3×6): the relaxation's optimum is built from
+   patterns consistent on 4 rows that cannot occur at all, without other glue, on 7. In
+   symbolic-dynamics terms the excess comes from locally admissible patterns outside the
+   language of the shift. `p2_thin_enter.py` (add one class X to a base set, all 2 973 X):
+   **no single class raises the value of the 8-class set at 3×5 or 3×6.** The old GPU bounds
+   (3×5 ≤ 0.509263, 3×6 ≤ 0.506704, loose by up to ~4·10⁻⁴) are therefore either loose or
+   due to classes that enter only in combination; at 3×6 the gap is 2.1·10⁻⁴. If the full
+   3×6 value is 0.506494, its whole excess dies at 3×7, and the full 3×7 thin LP may be
+   exactly 1/2: a finite proof of the period-2 bound. Running: the exact full 3×5 LP (10⁷
+   words) and the 3×7 screen on the 8 classes plus the (7,2) vocabulary (21 classes, value
+   1/2). Column generation over the full 3×7 LP (`p2_thin_colgen.py`, `thin_price.c`) does not
+   work as is: words outside the restricted set almost all contain a key the restricted LP
+   never saw (675 950 of 679 842 at 3×4), and their reduced cost is undefined (h = 0 there gives
+   violations of size |h|; pricing only closed words finds nothing although the value is
+   short of 88/171). Pricing would need new cycles of keys, i.e. a potential over the whole
+   key graph. The decisive test is the full 3×6 LP solved exactly (GPU, 1.5·10⁸ words) and then
+   3×7 (2.3·10⁹ words, by symmetry ~3·10⁸).
 
 **Program.**
 - A. *2-D slips.* Extend the exact glue-free 3×3 certificate to glue windows by the λ = 1/4

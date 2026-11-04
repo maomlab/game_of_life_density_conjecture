@@ -57,7 +57,7 @@ def lp(W, terms, P, glue0):
         L = highspy.HighsLp()
         L.num_col_, L.num_row_ = nv, N
         c = np.zeros(nv); c[0] = c0
-        lo, hi = np.full(nv, -30.0), np.full(nv, 30.0)
+        lo, hi = np.full(nv, -highspy.kHighsInf), np.full(nv, highspy.kHighsInf)
         lo[0], hi[0] = x0bounds
         L.col_cost_, L.col_lower_, L.col_upper_ = c, lo, hi
         L.sense_ = sense

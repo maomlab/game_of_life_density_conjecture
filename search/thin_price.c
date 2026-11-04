@@ -3,8 +3,10 @@
 A 3 x k pattern is a word of k rows (6 bits: column i, phase t at bit i + 3t) whose consecutive
 row triples are admissible 3x3 pair windows.  A certificate (c, h_H, h_V) is valid on a word P iff
     val(P) + kappa g(P) + h_H[R(P)] - h_H[L(P)] + h_V[T(P)] - h_V[B(P)] <= c,
-with L, R the left / right two columns (4 bits per row) and B, T the bottom / top k - 1 rows;
-keys missing from the tables have h = 0.  This program enumerates every word and reports, for
+with L, R the left / right two columns (4 bits per row) and B, T the bottom / top k - 1 rows.
+Only closed words are priced: words whose four keys all occur in the restricted LP (a word with a
+new key cannot carry mass alone, and its h there is free).  This program enumerates every word and
+reports, for
 every glue class (canonical 18-bit code) outside the motif set M, how many violating words contain
 it and the largest violation; also the number of violating words made of allowed + M windows only.
 usage: thin_price DIR THREADS   (DIR holds params.txt, tables.bin, hH.bin, hV.bin; writes price.bin) */
@@ -13,6 +15,7 @@ usage: thin_price DIR THREADS   (DIR holds params.txt, tables.bin, hH.bin, hV.bi
 #include <stdlib.h>
 #include <string.h>
 #include <pthread.h>
+#include <math.h>
 
 #define NC (1 << 18)
 static int K, OJ;
@@ -33,7 +36,7 @@ static uint64_t mix(uint64_t x) {
 static double get(const table *t, uint64_t key) {
     uint64_t i = mix(key) & t->mask;
     for (;;) {
-        if (t->k[i] == UINT64_MAX) return 0.0;
+        if (t->k[i] == UINT64_MAX) return NAN;
         if (t->k[i] == key) return t->v[i];
         i = (i + 1) & t->mask;
     }
@@ -74,7 +77,7 @@ static inline uint64_t two(int r, int o) {
 typedef struct {
     int id, nth;
     double *mx; uint64_t *cnt;
-    uint64_t words, viol, viol_inM;
+    uint64_t words, open, viol, viol_inM;
     double worst;
 } job;
 
@@ -90,6 +93,7 @@ static void leaf(job *J, const int *w) {
     int g = gl[w[OJ - 1] | w[OJ] << 6 | w[OJ + 1] << 12];
     double rc = val + KAP * g + get(&HH, R) - get(&HH, L) + get(&HV, T) - get(&HV, B) - C0;
     J->words++;
+    if (isnan(rc)) { J->open++; return; }
     if (rc <= TOL) return;
     J->viol++;
     if (rc > J->worst) J->worst = rc;
@@ -157,18 +161,18 @@ int main(int argc, char **argv) {
         pthread_create(&th[i], NULL, run, &J[i]);
     }
     double *mx = calloc(NC, 8); uint64_t *cnt = calloc(NC, 8);
-    uint64_t words = 0, viol = 0, vin = 0; double worst = 0;
+    uint64_t words = 0, open = 0, viol = 0, vin = 0; double worst = 0;
     for (int i = 0; i < nth; i++) {
         pthread_join(th[i], NULL);
-        words += J[i].words; viol += J[i].viol; vin += J[i].viol_inM;
+        words += J[i].words; open += J[i].open; viol += J[i].viol; vin += J[i].viol_inM;
         if (J[i].worst > worst) worst = J[i].worst;
         for (int c = 0; c < NC; c++) {
             cnt[c] += J[i].cnt[c];
             if (J[i].mx[c] > mx[c]) mx[c] = J[i].mx[c];
         }
     }
-    printf("words %llu violating %llu (inside M: %llu) worst %.3e\n", (unsigned long long)words,
-           (unsigned long long)viol, (unsigned long long)vin, worst);
+    printf("words %llu open %llu violating %llu (inside M: %llu) worst %.3e\n", (unsigned long long)words,
+           (unsigned long long)open, (unsigned long long)viol, (unsigned long long)vin, worst);
     snprintf(path, sizeof path, "%s/price.bin", argv[1]);
     f = fopen(path, "wb");
     fwrite(mx, 8, NC, f); fwrite(cnt, 8, NC, f);

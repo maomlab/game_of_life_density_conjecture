@@ -1,0 +1,12 @@
+motifs ['0x3636', '0x56e8', '0x5eec', '0x8df6', '0xad13', '0xcfe1', '0xd929', '0xdfe9']: 1267 3x3 windows
+3x3: 1267 patterns
+  value(0) = 0.516129
+3x4: 4006 patterns
+  value(0) = 0.514620
+3x5: 16222 patterns
+  value(0) = 0.508065
+3x6: 66417 patterns
+  value(0) = 0.506494
+3x7: 294022 patterns
+  value(0) = 0.500000
+  kappa_LP = 10.000000 (1/0.10) (cap: glue cannot occur)
