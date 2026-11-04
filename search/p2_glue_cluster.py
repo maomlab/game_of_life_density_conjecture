@@ -19,7 +19,7 @@ With KAPPA=50 test the bound deficit >= (glue windows)/50 instead: for each d wi
 there an orbit with deficit <= d and more than 50 d glue windows (yes / no / ?, TLIM seconds each)?
 With CUBE=1 each KAPPA question is split by the glue pattern of window 0 (one solve per admissible
 pattern outside the allowed set, incremental): far faster than one solve on large tori.
-usage: [JOBS=10] [NMIN=9] [DMAX=6] [FAKE=1] [CYL=..] [EXTRA=..] [NS=..] [AS=..] [TORI=..] [TLIM=..] [KAPPA=.. [CUBE=1]] python3 p2_glue_cluster.py COLS ROWS NMAX
+usage: [JOBS=10] [NMIN=9] [DMIN=0] [DMAX=6] [FAKE=1] [CYL=..] [EXTRA=..] [NS=..] [AS=..] [TORI=..] [TLIM=..] [KAPPA=.. [CUBE=1]] python3 p2_glue_cluster.py COLS ROWS NMAX
        (run from search/)"""
 import os
 import sys
@@ -36,6 +36,7 @@ from p2_glue_torus import torus_solver
 k, l, NMAX = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
 NMIN = int(os.environ.get('NMIN', '9'))
 DMAX = int(os.environ.get('DMAX', '6'))
+DMIN = int(os.environ.get('DMIN', '0'))           # KAPPA: skip the questions d < DMIN
 TLIM = float(os.environ.get('TLIM', '1e9'))       # seconds per torus
 KAPPA = int(os.environ.get('KAPPA', '0'))
 CUBE = bool(int(os.environ.get('CUBE', '0')))
@@ -135,7 +136,7 @@ def cluster(lat):
                 if ok:
                     cubes.append([v if bit else -v for v, bit in req.items()])
         out = []
-        for d in range(DMAX + 1):
+        for d in range(DMIN, DMAX + 1):
             if KAPPA * d >= len(g):
                 break
             deadline = time.time() + TLIM
@@ -144,7 +145,7 @@ def cluster(lat):
                 r = solve([-dead.rhs[N + d], g[0], -nong.rhs[len(g) - KAPPA * d - 1]] + c)
                 if r is not False:
                     break
-            out.append(r)
+            out.append((d, r))
         S.delete()
         return N, lat, out
     out = []                              # per d: (m, exact); m = 0: no orbit with a counted window
@@ -182,7 +183,7 @@ if __name__ == '__main__':
         word = {True: 'yes', False: 'no', None: '?'}
         with Pool(int(os.environ.get('JOBS', '10'))) as pool:
             for N, L, out in pool.imap_unordered(cluster, lat):
-                print(f"    N={N} <({L[0]},0),({L[2]},{L[1]})>: " + " ".join(f"d={d}:{word[r]}" for d, r in enumerate(out))
+                print(f"    N={N} <({L[0]},0),({L[2]},{L[1]})>: " + " ".join(f"d={d}:{word[r]}" for d, r in out)
                       + f" ({time.time() - t0:.0f}s)", flush=True)
         sys.exit()
     with Pool(int(os.environ.get('JOBS', '10'))) as pool:
