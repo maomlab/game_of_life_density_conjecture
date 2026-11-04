@@ -230,9 +230,9 @@ Experiments, in order:
    exact certificates). With glue the relaxation gives density ≤ 1/2 + λ*·φ_glue, λ* = 1/4 (3×3),
    3/40 (3×4). Lean has the oscillator-window analogues (+10φ on 3×3, +19φ on 4×3), not yet the
    glue version.
-2. *Compensation side, evidence only.* Real configurations pay for glue: exactly in five
-   translation families (density ≤ 1/2 − κφ, κ = 1/56 … 1/14, and density-1/2 histories have no
-   glue); on tori a glue window costs 1–2 cells (G3); the glue of the 20/39 fake vertex costs
+2. *Compensation side, evidence only (Lean for small families).* Real configurations pay for
+   glue: exactly in the eight translation families with |a| + |b| ≤ 7 (density ≤ 1/2 − κφ,
+   κ = 1/56 … 1/14, and density-1/2 histories have no glue; a Lean theorem for |a| + |b| ≤ 6); on tori a glue window costs 1–2 cells (G3); the glue of the 20/39 fake vertex costs
    ≥ 1 cell per occurrence without clustering (N ≤ 52, deficit ≤ 6); the glue of the 3×4 fake
    solutions costs ≥ 1/8 cell per window and lines oscillating domain walls in the stripe still
    life (1/4 cell per window along a wall); on cylinders of width ≤ 6 the costs are exact
@@ -1200,6 +1200,28 @@ small), then E3 (a structural reduction), then E4.
   33 ≤ N ≤ 40, and `KAPPA=70` decides the other 195 (`logs/p2_glue_cluster_34_kappa70*.log`:
   plain, `TLIM=600`, 138 in 4.7 h; `CUBE=1`, `TLIM=3600`, 52 more in 6.7 h on 5 cores; the last 5
   with `TLIM=10800`): no counterexample.
+* **Lean: glue costs density in the families with |a| + |b| ≤ 6** (`GolDensity/GlueFamily.lean`,
+  `GlueFamily{2x1,3x1,3x2,4x1,5x1}.lean`, `GlueFamilies.lean`; `search/p2_glue_cert.py A B P/Q`).
+  `GlueBound2 s κ`: every period-2 oscillator invariant under s has density ≤ 1/2 − κ·glueFreq + ε
+  in large boxes, glueFreq = fraction of the 3×3 pair windows (`pairWin`, both phase orders)
+  outside `glueAllowed` (the 1 191 codes, explicit; `glueAllowedT.nzPaths = glueAllowed` by
+  kernel evaluation). `GCert.glueBound2` turns a GCert of value 1/2 valid modulo s with extra
+  factors [2P, Y] into `GlueBound2 s (2P/den)`, given kernel-checked links: `idxOKS` for the
+  representatives of the 18 window cells (codes A: generations −1, 0; B: 0, −1), and on each
+  nonzero path of Y (≤ 2 382) that 2P + Y ≥ P·(glue count). The certificate is the family one on
+  the twisted window (D = |a| + |b|): transfer table = heaviest-walk potential of ALL admissible
+  window patterns with weights q(wt − 1) + p g (dead ends included: the checker sees every
+  pattern), time table −q P(0,0,−1), den = 2q, c = q. Verified: (2,1) 1/14, (3,1) 1/50, (3,2)
+  1/26, (4,1) 1/48 (4, 23 and 32 CPU-min); (5,1) 1/42 (2.2M patterns, 17 MB data, 21 GB to
+  elaborate the data, 27 GB per branch-and-bound module, so one at a time: in progress). Axioms:
+  propext, Classical.choice, Quot.sound. **|a| + |b| = 7 does not fit**: (5,2) has 1.25·10⁷
+  patterns and 77 MB of data (exact check passes in Python, `logs/p2_glue_cert.log`), but only
+  48 397 patterns lie on bi-infinite walks; the rest die within 82 trimming rounds. Next: a
+  window that sees k more positions per side (k = 4 leaves ~6·10⁵ center edges), with an
+  interleaved cell order for the branch and bound, or a checker that trims the graph itself.
+* **Article: "Glue costs density"** (`paper/dangerous/dangerous_configurations.tex`, 12 pages,
+  figures and Blender renders in `paper/dangerous/figures/`, `make`): the dangerous-configurations
+  strategy, the evidence above and the Lean theorem for the small families.
 * **Side result: period vectors (s, ±1) for s = 4, 5 are settled computationally**
   (`search/p2_vector_maxmean.py S`). A configuration invariant under (s, 1) is determined by one
   row, and Life acts on it as a 1-D rule of radius s + 1; period-2 histories are walks in a de

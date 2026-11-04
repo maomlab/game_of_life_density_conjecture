@@ -1,0 +1,528 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmonofont{DejaVuSansMono.ttf}[Scale=0.84]
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs,array,multirow,tabularx}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,shapes.geometric,arrows.meta}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[font=small,labelfont=bf,margin=1.5em]{caption}
+\captionsetup[table]{position=top}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{authblk}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\panel}[1]{\textbf{#1}}
+\definecolor{inkblue}{HTML}{2a78d6}
+\definecolor{inkorange}{HTML}{eb6834}
+\definecolor{inkgray}{HTML}{52514e}
+
+\graphicspath{{figures/}}
+
+\providecommand{\LeanTimeThreeTwo}{$23$ CPU-minutes}
+\providecommand{\LeanTimeFourOne}{$32$ CPU-minutes}
+\providecommand{\LeanTimeFiveOne}{(running)}
+
+\title{Glue costs density: evidence for a dangerous-configurations proof of the period-2
+oscillator density conjecture in Conway's Game of Life}
+
+\author{Matthew J. O'Meara}
+\affil{Gilbert S. Omenn Department of Computational Medicine and Bioinformatics, University of Michigan, Ann Arbor, MI, USA}
+\affil{Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA\\
+\texttt{maom@umich.edu}}
+\date{November 4, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Conway's Game of Life, an oscillator is a configuration of the infinite square grid that returns
+to itself after a fixed number of generations. The oscillator density conjecture asserts that at
+most half of its cells are live, on average over its generations and over large squares. For
+period $2$ the best proven bound is $0.50825$, from local certificates checked in Lean; but every
+linear program on a finite window that we solved stays above $1/2$ ($16/31$ on the $3\times3$
+pair window). Its optimal solutions are assembled from pieces of real oscillators joined by
+windows that occur in no oscillator of density $1/2$. We call these windows glue.
+
+We ask whether a proof can discharge away from the glue and then show that real configurations
+pay for every glue window: a dangerous-configurations strategy with the glue windows as the
+dangerous list.
+
+Without glue, the window linear programs have value exactly $1/2$ on the $3\times3$, $3\times4$
+and $3\times5$ windows; with glue, the relaxation allows density $\frac12+\lambda\varphi$, where
+$\varphi$ is the fraction of glue windows and $\lambda=1/4$ ($3\times3$) or $3/40$ ($3\times4$).
+Real configurations behave in the opposite way. In every translation family with
+$|a|+|b|\le7$, every period-2 history has density at most $\frac12-\kappa\varphi$, with exact
+constants $\kappa$ between $1/14$ and $1/56$, each certified by an integer potential. The cheapest
+glue is a periodic glue crystal, never glue mixed into genuine structure. Every period-2 orbit on
+every twisted torus with at most $50$ cells has density at most $\frac12-\varphi/56$ (with at
+most $40$ cells, $\frac12-\varphi/50$), and the bound is attained on $41$ cells; for $3\times4$
+windows, every orbit on a torus with at most $40$ cells has density at most $\frac12-\varphi/70$.
+What remains is to show that $\kappa$ stays bounded away from $0$ and to find an inequality that
+charges glue beyond a fixed radius, which no window linear program can do.
+
+The family bounds are min-ratio cycle problems on de Bruijn graphs, solved with Bellman--Ford and
+Dinkelbach iterations in integer arithmetic. The torus bounds combine these with satisfiability
+(SAT) queries, split by the glue pattern of one anchor window.
+\end{abstract}
+
+\section{Introduction}
+
+\paragraph{The problem.} Conway's Game of Life~\cite{gardner1970,winningways} acts on
+configurations $x\colon\Z^2\to\{0,1\}$ (live or dead cells): a live cell survives with two or three
+live neighbours among its eight, a dead cell becomes live with exactly three. Write $F$ for one
+generation. An oscillator of period $p$ satisfies $F^p(x)=x$, and its density is the fraction of
+live cells averaged over its $p$ phases and over large squares. Elkies proved that still lifes
+($p=1$) have density at most $1/2$~\cite{elkies1999}; the oscillator density conjecture asserts
+the same for every period. It is open for every $p\ge2$ except $p=3$; the best general bound in
+the literature is $1176/2087\approx0.5635$~\cite{forum2024}. A companion paper proves in Lean
+$0.5089$ for every period and $0.50825$ for period $2$, by local certificates~\cite{omeara2026local}.
+This paper is about period $2$.
+
+\paragraph{Why local certificates stall.} A local certificate is a discharging argument, as in the
+proof of the four-colour theorem~\cite{appel1977}: charge is moved between nearby cells so that
+every window of the configuration ends with charge at most $c$, and $c$ bounds the density. The
+best $c$ for a window is the value of a linear program (LP) over pseudo-measures on the window's
+patterns. On the $3\times3$ pair window (a $3\times3$ block of $x$ together with the same block of
+$F(x)$) the period-2 LP has value $16/31$, and larger windows lower the value slowly without
+reaching $1/2$~\cite{omeara2026local}. The optimal pseudo-measures are fake: they are made of
+windows of real oscillators of density $1/2$, held together by a few windows that occur in no such
+oscillator, spread thinly where no real configuration could put them.
+
+\paragraph{Glue and the strategy.} We call a pair window \emph{allowed} if it is static ($F$ fixes
+its $3\times3$ block), complementary ($F$ flips every cell of the block), or occurs in a period-2
+orbit of density $1/2$ that we know, and \emph{glue} otherwise (\cref{sec:glue}). Write $\varphi$
+for the fraction of glue windows of a configuration. A dangerous-configurations proof would have
+two steps.
+\begin{enumerate}
+\item \emph{Discharging.} A window certificate shows density $\le\frac12$ for configurations
+without glue, and density $\le\frac12+\lambda\varphi$ in general.
+\item \emph{Compensation.} Every glue window forces a deficit nearby: real configurations satisfy
+density $\le\frac12-\kappa\varphi$ with some $\kappa>0$.
+\end{enumerate}
+The second step alone implies the conjecture for period $2$, so it carries all the difficulty, and
+it cannot be local. If the compensation is checked within a fixed radius $R$, it is a discharging
+rule on the window enlarged by $R$, and by LP duality it is no stronger than the LP on that window,
+whose values stay above $1/2$. A compensation argument has to use information that window LPs do
+not have.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item \emph{A closed list of dangerous windows.} The allowed set of $1\,191$ $3\times3$ windows
+($2\,500$ for $3\times4$), closed under the extremal configurations found below, and complete for
+the period-2 orbits of density $1/2$ on all twisted tori with at most $50$ cells ($40$ for
+$3\times4$; \cref{sec:glue}).
+\item \emph{Exact certificates that discharging works away from glue.} Exact LP certificates of value $1/2$
+without glue on three windows, and the exact trade-off $\lambda$ with glue (\cref{sec:discharge}).
+\item \emph{An exact computation of the cost of glue in translation families.} Certified constants
+$\kappa$ for all families with $|a|+|b|\le7$, the extremal configurations (glue crystals) and the
+cost of joining them to density-$1/2$ regions (\cref{sec:families}).
+\item \emph{An exhaustive computer search showing that glue costs density on every small torus.}
+All twisted tori up to $50$ cells ($3\times3$) and $40$ cells ($3\times4$), with a SAT method that
+splits each question by the glue pattern of one window (\cref{sec:tori}).
+\item \emph{An account of what is missing}: whether $\kappa$ is universal, the completeness of the
+allowed set, and the non-local inequality a proof needs (\cref{sec:open}).
+\end{enumerate}
+\Cref{fig:tradeoff} summarizes the picture: the relaxation gains density from glue, real
+configurations lose it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{tradeoff.pdf}
+\caption{Density against glue frequency $\varphi$. (\textbf{a}) The largest density of the
+$3\times3$ relaxation at sampled values of $\varphi$ (allowed set of the tori with at most $32$
+cells), the glue crystals of the eight translation families with $|a|+|b|\le7$ joined to
+$(0,\frac12)$ by the line $\frac12-\kappa^\ast\varphi$ that bounds every history of their family,
+and the bound $\frac12-\varphi/56$ that
+holds for every period-2 orbit on every torus with at most $50$ cells. (\textbf{b}) The same near
+$\varphi=0$, with the slopes: the relaxations ($3\times3$ up to the fake solution $20/39$,
+$3\times4$ up to $58/113$) and the torus bounds for both windows.}
+\label{fig:tradeoff}
+\end{figure}
+
+\section{Windows, glue and the allowed set}\label{sec:glue}
+
+A period-2 orbit has a pair window at every cell in each phase order, $(x,F(x))$ and
+$(F(x),x)$, so a torus with $N$ cells has $2N$ windows. On the $3\times3$ pair window $44\,919$ of
+the $2^{18}$ patterns are admissible (Life's rule holds wherever it can be checked inside the
+window). The allowed set consists of
+\begin{itemize}
+\item the static and complementary windows;
+\item the windows of every period-2 orbit of density $1/2$ on every twisted torus
+$\langle(a,0),(s,b)\rangle$ with at most $32$ cells (an exhaustive enumeration of all Life cycles on
+these tori~\cite{omeara2026local});
+\item the windows of every density-$1/2$ history on cylinders of width at most $6$ (exact
+transfer-graph computations);
+\item a closure: the extremal glue windows of \cref{sec:families} were searched for in density-$1/2$
+orbits on tori with $33$ to $52$ cells, and the windows of the orbits found ($36$-cell tori) were
+added with their $16$ symmetric images. One round added $96$ windows; the next found none.
+\end{itemize}
+The result is $1\,191$ allowed $3\times3$ windows; everything else that is admissible is glue
+(\cref{fig:windows}). The same construction on the $3\times4$ window, closed in three rounds, gives
+$2\,500$. The torus computations of \cref{sec:tori} show that no density-$1/2$ orbit on a torus with
+at most $50$ cells ($3\times3$) or $40$ cells ($3\times4$) contains a glue window.
+
+Glue is not impossible structure. Every glue window of the $3\times3$ fake solutions extends to the
+centre of a $13\times13$ box obeying Life in both phases, and glue windows occur in real orbits
+from $25$ cells on. A single glue window costs about one live cell on small tori, and the cost does
+not grow with the torus: glue is a localized defect, not a propagating one. So the question is how
+glue windows cluster.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{windows.pdf}
+\caption{Pair windows: the $3\times3$ block of a phase $x$ and the same block of $F(x)$; the
+centre cell is outlined. From the left: a static window and a window of a density-$1/2$ orbit
+(both allowed, dashed frames), and glue windows (solid frames) of the $(3,1)$ glue crystal and of
+the $41$-cell orbit of \cref{sec:tori}.}
+\label{fig:windows}
+\end{figure}
+
+\section{Discharging away from glue}\label{sec:discharge}
+
+Restrict the period-2 LP on a window to the allowed patterns. With the windows of the tori with
+at most $32$ cells, its value on the $3\times3$, $3\times4$ and $3\times5$ windows is exactly
+$1/2$, with exact rational certificates (the $3\times5$ LP over the $6\,914$ candidate patterns;
+$2^{30}$ patterns do not fit in memory). With the cylinder and closure windows added it is still
+$1/2$ to solver precision on $3\times3$ and $3\times4$. So genuine pieces never combine into a fake solution: the excess of every
+window LP needs glue. The Lean development of the companion paper proves the analogous theorem
+for a different finite list, the mixed windows of two small oscillators: density at most
+$\frac12+10\varphi$ on $3\times3$~\cite{omeara2026local}.
+
+With glue, the largest density of the $3\times3$ relaxation at glue frequency $\varphi$ (for the
+allowed set of the tori with at most $32$ cells) is a concave function of $\varphi$
+(\cref{fig:tradeoff}\panel{a}). It is $1/2$ at $\varphi=0$, reaches
+the fake solution $20/39$ at $\varphi=2/39$ and the LP optimum $16/31$ for
+$\varphi\in[0.13,0.18]$, and falls to $0.4906$ for a pure glue phase. The smallest $\lambda$ with
+density $\le\frac12+\lambda\varphi$ is exactly $\lambda=1/4$ on $3\times3$, set by the vertex
+$20/39$, and $3/40$ on $3\times4$, set by $58/113$. The excess therefore needs a mixture of glue
+and genuine structure, and the relaxation credits the interface. The cheapest fake solution on
+$3\times3$ takes $87\%$ of its mass from windows of $(5,1)$-invariant histories; its eight glue
+windows occur in no translation family and in no orbit on a torus with fewer than $40$ cells.
+
+\section{Glue costs density in translation families}\label{sec:families}
+
+\paragraph{Families are words.} A configuration invariant under a primitive vector $(a,b)$ is
+determined by a word $w$ on the integers, $x(i,j)=w(b\,i-a\,j)$; Life acts on $w$ as a
+one-dimensional rule whose neighbours sit at the offsets $b\,d_i-a\,d_j$. Every $3\times3$ pair window
+of a period-2 history, in either phase order, is a function of $2r+1$ consecutive symbols of the
+two phase words, $r=|a|+|b|$, that is, of one edge of a de Bruijn graph on pairs of words of length
+$2r$~\cite{debruijn1953,lindmarcus1995} (\cref{fig:family}). A periodic history is a cycle of this
+graph; its density and glue frequency are cycle means.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{family.pdf}
+\caption{A configuration invariant under $(3,1)$ is a word. (\textbf{a}) Phase $x$ of the $(3,1)$
+glue crystal in the plane, with one $3\times3$ window and the offsets of its cells along the word.
+(\textbf{b}) The two phase words of the crystal over one period, the number of glue windows at
+each position (both phase orders), and the nine positions read by the window in (\textbf{a}).
+(\textbf{c}) An edge of the de Bruijn graph and the certificate inequality on it.}
+\label{fig:family}
+\end{figure}
+
+\paragraph{The exact trade-off.} Let $\mathrm{wt}\in\{0,1,2\}$ be the number of live cells at the
+centre of an edge over both phases and $g\in\{0,1,2\}$ its number of glue windows. Along a cycle,
+the deficit $\sum(1-\mathrm{wt})$ counts the missing live cell-phases (density $\frac12$ minus
+deficit over twice the length), and $\sum g$ counts the glue windows. The largest $\kappa=p/q$ with
+deficit $\ge\kappa\cdot\text{glue}$ on every cycle is a min-ratio cycle problem. We solve it exactly
+by Dinkelbach iterations, each a positive-cycle test (Bellman--Ford) in integer arithmetic, on the
+part of the graph that lies on cycles. At the optimum Bellman--Ford returns an integer potential
+$h$ on the states with
+\[
+q\,(1-\mathrm{wt})-p\,g+h(u)-h(v)\;\ge\;0\qquad\text{on every edge }u\to v,
+\]
+checked edge by edge. Summed along a cycle the potential terms cancel, which gives the bound.
+
+\begin{table}[t]
+\centering
+\caption{The cost of glue in the translation families: graph size (states and edges on cycles),
+the exact $\kappa^\ast$ (every period-2 history has density $\le\frac12-\kappa^\ast\varphi$),
+the range of the certificate potential, and the glue crystal that attains it (period along the
+word, density, glue windows).}
+\label{tab:families}
+\small
+\begin{tabular}{@{}lrrcccc@{}}
+\toprule
+family & states & edges & $\kappa^\ast$ & $h$ & crystal period & density, glue \\
+\midrule
+$(2,1)$ & $106$ & $151$ & $1/14$ & $[0,42]$ & $14$ & $3/7$, all \\
+$(3,1)$ & $432$ & $490$ & $1/50$ & $[0,200]$ & $25$ & $12/25$, all \\
+$(3,2)$ & $1\,517$ & $1\,735$ & $1/26$ & $[0,104]$ & $34$ & $8/17$, $52/68$ \\
+$(4,1)$ & $2\,528$ & $2\,876$ & $1/48$ & $[0,240]$ & $58$ & $14/29$, $96/116$ \\
+$(5,1)$ & $23\,210$ & $26\,853$ & $1/42$ & $[0,252]$ & $112$ & $27/56$, $168/224$ \\
+$(5,2)$ & $41\,604$ & $48\,397$ & $1/56$ & $[0,336]$ & $58$ & $14/29$, $112/116$ \\
+$(4,3)$ & $25\,161$ & $29\,080$ & $1/42$ & $[0,210]$ & $37$ & $18/37$, $42/74$ \\
+$(6,1)$ & $59\,365$ & $67\,353$ & $1/26$ & $[0,182]$ & $26$ & $6/13$, all \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results.} \Cref{tab:families} lists all primitive families with $|a|+|b|\le7$ up to the
+grid symmetries; $(1,0)$ and $(1,1)$ carry no glue on any cycle. In every family the density-$1/2$
+histories contain no glue, and every history satisfies density $\le\frac12-\kappa^\ast\varphi$ with
+$\kappa^\ast$ between $1/14$ and $1/56$. The values show no trend towards $0$ as the family
+grows. On cylinders of width $w\le6$ (configurations invariant under $(w,0)$, transfer graphs on
+columns) the same computation gives $\kappa^\ast=1/24$, $1/44$, $1/42$ for $w=4,5,6$, and none for
+$w\le3$ (\cref{fig:kappa}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{kappa.pdf}
+\caption{The number $1/\kappa^\ast$ of glue windows that one missing live cell-phase can carry, in
+each translation family $(a,b)$ with $|a|+|b|\le7$ and on the cylinders of width $w=4,5,6$
+(hatched; for $3\times4$, two bars per width: the $4$-cell side of the window along and across the
+period). Dashed: the values that hold on every twisted torus with at most $40$ or $50$ cells.}
+\label{fig:kappa}
+\end{figure}
+
+\paragraph{The cheapest glue is a crystal.} Every minimizer is a glue crystal: a periodic phase made
+almost entirely of glue windows and one or two live cell-phases short of density $1/2$ per period
+(\cref{fig:crystals}). The $(3,1)$ crystal has period $25$, density $12/25$ and only glue windows;
+the $(5,2)$ crystal has period $58$, lacks two cell-phases and has $112$ glue windows of $116$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{crystals.pdf}
+\caption{The glue crystals of the eight families: a $16\times16$ patch of phase $x$ (live cells
+dark), with the centres of its glue windows $(x,F(x))$ shaded. Below each: the period along the
+word, the live cell-phases and the glue windows per period.}
+\label{fig:crystals}
+\end{figure}
+
+\paragraph{Equality and junctions.} The edges with reduced cost
+$q(1-\mathrm{wt})-p\,g+h(u)-h(v)=0$ form a few strongly connected components: the crystal (with its
+mirror image in $(3,1)$, $(3,2)$ and $(4,3)$), and the glue-free density-$1/2$ histories. Equality
+holds only on these, never on a mixture of the two. Joining a crystal domain to a density-$1/2$
+region and back costs the shortest reduced-cost paths between components: $6/26$ of a
+cell-phase in $(3,2)$ (in for free, out for $6/26$), about $2$ in $(4,1)$ and $(5,1)$, and $7$ in
+$(2,1)$; in $(3,1)$ no path joins the crystal to a density-$1/2$ history at all
+(\cref{fig:junction}). So the extremal glue is a phase of its own, not a defect inside a
+density-$1/2$ phase, and the relaxation's gain at glue--genuine interfaces does not survive in real
+configurations. Walls between two density-$1/2$ phases cost even less: one cell-phase per pair of
+walls in every family, whatever the wall length. The currency is the glue window, not the wall.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{stack_junction.png}
+\caption{A band of the $(3,2)$ glue crystal inside a density-$1/2$ history of the same family:
+phase $x$ of a $24\times24$ patch, live cells raised, the centres of its glue windows $(x,F(x))$
+shaded. Along the word the history enters one period of the crystal at no cost and leaves it at
+the cheapest cost, $6/26$ of a cell-phase; over its period of $121$ it lacks $3$ live
+cell-phases and has $72$ glue windows ($26\cdot3-72=6$).}
+\label{fig:junction}
+\end{figure}
+
+\section{Glue costs density on every small torus}\label{sec:tori}
+
+Translation families contain the periodic configurations with a short period vector. To test
+configurations without one, we ask the same question on twisted tori $\langle(a,0),(s,b)\rangle$,
+i.e.\ for periodic orbits with arbitrary period lattices.
+
+\paragraph{The questions.} On a torus with $N$ cells let $d$ be the deficit of an orbit (live
+cell-phases missing from $N$) and $m$ its number of glue windows (of $2N$). The bound
+density $\le\frac12-\kappa\varphi$ reads $d\ge\kappa m$. Since $m\le2N$, it holds automatically
+when $d\ge2N\kappa$, so with $\kappa=1/K$ only the deficits $d<2N/K$ need checking: for $N\le50$
+and $K=56$, only $d=0$ (no orbit of density $1/2$ contains glue) and $d=1$ (no orbit missing one
+cell-phase has more than $K$ glue windows).
+
+\paragraph{Method.} Tori are taken up to the symmetries of the window. A torus whose lattice
+contains a vector of a family or cylinder with $\kappa^\ast\ge1/K$ is settled by
+\cref{sec:families}: its orbits are histories of that family. The remaining tori get two SAT
+queries with the CaDiCaL solver~\cite{cadical2020,pysat2018} (\cref{fig:method}): Life in both
+phases, a cardinality constraint on the live cells, one on the glue indicators, and the window at
+the origin forced to be glue, which is no loss since translations and the phase shift act
+transitively on the $2N$ windows. On tori with more than $40$ cells most of these queries did not
+finish within $20$ minutes. Splitting each one by the glue pattern of the anchor window ($43\,728$
+patterns on $3\times3$, $677\,342$ on $3\times4$), with one incremental solve per pattern of a few
+milliseconds, decided them: the $41$-cell torus $\langle(41,0),(9,1)\rangle$, open after
+$20$ minutes as a single query, took $7$ minutes. A ``no'' from the solver is a refutation by
+CaDiCaL, not a checked proof certificate.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small, node distance=5mm and 7mm,
+  box/.style={draw=inkgray, rounded corners=2pt, align=center, inner sep=4pt, text width=34mm},
+  dec/.style={draw=inkblue, rounded corners=2pt, align=center, inner sep=4pt, text width=34mm, fill=inkblue!6},
+  arr/.style={-{Stealth[length=2mm]}, inkgray, thick}]
+\node[box] (t) {torus $\langle(a,0),(s,b)\rangle$ with $N$ cells, one per symmetry class};
+\node[box, right=of t] (v) {does its lattice contain a family or cylinder vector with $\kappa^\ast\ge1/K$?};
+\node[dec, right=of v] (f) {bounded by the family certificate};
+\node[box, below=of v] (q) {SAT: $d=0$ and glue? \\ $d=1$ and $>K$ glue? \\ (only $d<2N/K$)};
+\node[box, left=17mm of q, text width=28mm] (c) {split by the glue pattern of the anchor window};
+\node[dec, right=of q] (n) {both ``no'': $d\ge m/K$ for every orbit};
+\draw[arr] (t) -- (v);
+\draw[arr] (v) -- node[above]{yes} (f);
+\draw[arr] (v) -- node[right]{no} (q);
+\draw[arr] (q) -- (n);
+\draw[arr, dashed] ([yshift=4pt]q.west) -- node[above]{time out} ([yshift=4pt]c.east);
+\draw[arr, dashed] ([yshift=-4pt]c.east) -- node[below]{per pattern} ([yshift=-4pt]q.west);
+\end{tikzpicture}
+\caption{How a torus is decided for the bound $d\ge m/K$ (deficit $d$, glue windows $m$).}
+\label{fig:method}
+\end{figure}
+
+\paragraph{Results.} With the closed allowed sets every class was decided, with no counterexample
+(\cref{fig:tori}).
+\begin{itemize}
+\item $3\times3$, $N\le40$ ($409$ classes from $9$ cells on; $300$ covered by families and
+cylinders): every period-2 orbit has density $\le\frac12-\varphi/50$, with equality only for the
+$(3,1)$ glue crystal on $\langle(25,0),(3,1)\rangle$.
+\item $3\times3$, $41\le N\le50$ ($215$ classes, $136$ covered): every period-2 orbit has density
+$\le\frac12-\varphi/56$. The constant $1/50$ fails here: on $\langle(41,0),(16,1)\rangle$ an orbit
+missing one cell-phase has $56$ glue windows of $82$, the exact maximum. It is invariant under
+$(-2,5)$, so it is a history of the $(5,2)$ family, whose $\kappa^\ast$ is $1/56$, and its glue
+windows occur in no density-$1/2$ orbit on tori with $41$ to $52$ cells (\cref{fig:stacks}).
+\item $3\times4$, $N\le40$ ($270$ classes with $33\le N\le40$, $75$ covered; for $N\le35$ only
+$d=0$ is needed, and it holds by construction for $N\le32$): every period-2 orbit has deficit at
+least its number of $3\times4$ glue windows divided by $70$.
+\end{itemize}
+Glue does cluster on tori: one missing cell-phase can carry $56$ glue windows. But no cluster is
+cheaper than the cheapest family crystal that fits on the torus, so on small tori the torus
+constant is the family constant. As a by-product, the allowed sets are complete for the
+density-$1/2$ orbits on these tori, far beyond the exhaustive enumeration ($32$ cells).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{tori.pdf}
+\caption{Classes of twisted tori per number of cells $N$ (up to the symmetries of the window),
+settled by a translation family or cylinder, or by the SAT questions ($N\le32$: $d=0$ holds by
+construction). No class is open and no counterexample was found.}
+\label{fig:tori}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\begin{tabular}{@{}ccc@{}}
+\includegraphics[width=0.31\textwidth]{stack_half.png} &
+\includegraphics[width=0.31\textwidth]{stack_crystal31.png} &
+\includegraphics[width=0.31\textwidth]{stack_orbit41.png} \\[-1mm]
+\small(\textbf{a}) & \small(\textbf{b}) & \small(\textbf{c})
+\end{tabular}
+\caption{Period-2 orbits as two layers (phase $x$ below, $F(x)$ above, live cells raised), with
+the centres of glue windows shaded ($(x,F(x))$ below, $(F(x),x)$ above); $12\times12$ patches.
+(\textbf{a}) An orbit of density $1/2$ on a $25$-cell torus, without glue. (\textbf{b}) The $(3,1)$
+glue crystal: density $12/25$, every window glue. (\textbf{c}) The orbit on
+$\langle(41,0),(16,1)\rangle$: density $20/41$, $56$ of its $82$ windows glue.}
+\label{fig:stacks}
+\end{figure}
+
+\section{Line defects and the cost per occurrence}\label{sec:lines}
+
+The glue of the fake solutions is a test case for clustering. On $3\times3$, the eight glue
+windows of the cheapest fake solution (glue frequency $2/39$) first occur on $40$-cell tori, and on
+all $998$ tori with $40\le N\le52$ an orbit with deficit $d\le6$ contains at most $2d$ of them:
+every occurrence costs at least one live cell, while the relaxation gains $\varphi/4$ from
+them. On $3\times4$, the glue of the fake solutions (density $58/113$, glue frequency
+$20/113$) does cluster, along domain walls: in the vertical-stripe still life a horizontal wall two
+rows thick that oscillates with period $2$ costs two cells per six columns and carries eight glue
+windows, so walls spaced apart give density $\frac12-\varphi/4$. On cylinders of width at most
+$6$ the exact constant for this glue is $1/8$. The dangerous configurations of $3\times4$ are
+therefore line defects, whose cost grows with their length: a charging argument must transport
+the deficit along the wall.
+
+\section{Lean verification of the family certificates}\label{sec:lean}
+
+For the five families with $|a|+|b|\le6$ the bound is a theorem of Lean~4 with
+Mathlib~\cite{lean4,mathlib2020} (\lean{glueBound2\_families}, \lean{GolDensity/GlueFamilies.lean}).
+\begin{theorem}\label{thm:lean}
+Let $(a,b)$ and $\kappa$ be $(2,1)$ and $1/14$, $(3,1)$ and $1/50$, $(3,2)$ and $1/26$, $(4,1)$ and
+$1/48$, or $(5,1)$ and $1/42$. Every period-2 oscillator invariant under the translation by $(a,b)$
+satisfies, for every $\varepsilon>0$ and all large squares,
+$\text{density}\le\frac12-\kappa\varphi+\varepsilon$, where $\varphi$ is the fraction of its
+$3\times3$ pair windows, over both phase orders, that are not among the $1\,191$ allowed windows.
+\end{theorem}
+The statement uses only Life, the phase-averaged density of the companion
+paper~\cite{omeara2026local}, the list of allowed windows (as $18$-bit codes) and the pair window
+at a cell. The proof reuses that paper's generalized certificates on the twisted window of the
+family: two generations of one representative per class modulo $(a,b)$, with the class index
+$d=b\,i-a\,j$ in $[-r,r]$, so that a window pattern is an edge of the family's de Bruijn graph. The
+potential $h$ becomes the transfer table along a B\'ezout vector, and the glue enters through two
+extra objective terms, a constant $2p$ and a table that subtracts $p$ for each allowed phase order
+of the centre window. Two changes from \cref{sec:families} are needed. The potential is recomputed
+on the transfer graph of all admissible window patterns, not only on the edges that lie on
+cycles, because the checker sees every pattern. And a generic theorem (\lean{GCert.glueBound2})
+reduces the bound to facts the kernel checks by evaluation: the certificate inequality on every
+admissible pattern (branch and bound), the representatives of the $18$ window cells modulo
+$(a,b)$, and, on each nonzero path of the extra table (at most $2\,382$), that the table counts
+the allowed windows of the explicit list. No axioms beyond Lean's standard three are used.
+
+\begin{table}[t]
+\centering
+\caption{The Lean certificates of \cref{thm:lean} (\lean{search/p2\_glue\_cert.py}): window cells,
+admissible window patterns, certificate data, and kernel checking time.}
+\label{tab:lean}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+family & cells & patterns & data & checking \\
+\midrule
+$(2,1)$ & $14$ & $652$ & $50$\,kB & $1$ CPU-minute \\
+$(3,1)$ & $18$ & $13\,110$ & $0.4$\,MB & $4$ CPU-minutes \\
+$(3,2)$ & $22$ & $74\,879$ & $1.0$\,MB & \LeanTimeThreeTwo \\
+$(4,1)$ & $22$ & $170\,507$ & $1.6$\,MB & \LeanTimeFourOne \\
+$(5,1)$ & $26$ & $2\,225\,380$ & $17$\,MB & \LeanTimeFiveOne \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The three families with $|a|+|b|=7$ have exact certificates of the same form, checked in integer
+arithmetic in Python, but they are too large for this encoding: for $(5,2)$ the window has $30$
+cells and $1.25\cdot10^7$ admissible patterns, the potential table is $77$\,MB, and the
+$(5,1)$ data already needs $21$\,GB to elaborate. Most of the size is in dead ends: only
+$48\,397$ of the patterns lie on bi-infinite walks, the rest die within $82$ steps, and the
+checker must still bound every one of them. A window that sees a few more positions on each side,
+or a checker that trims the graph itself, would shrink the certificate by orders of magnitude.
+
+\section{What is missing}\label{sec:open}
+
+\paragraph{Is $\kappa$ universal?} The torus constant fell from $1/50$ to $1/56$ at $41$ cells,
+because a larger family fit. Over the families with $|a|+|b|\le7$ the exact constants range from
+$1/14$ to $1/56$ with no trend, but $|a|+|b|=8$ is out of reach for the current builder: each
+edge fixes only $9$ of the $17$ word positions per phase, about $10^9$ candidate edges before the
+graph trims to some $10^4$ states. A SAT search for periodic histories does not reach beyond about
+$50$ cells. If $\kappa$ tends to $0$ along larger families, no linear trade-off exists, and the
+strategy needs a non-linear one.
+
+\paragraph{Completeness of the allowed set.} Every constant depends on the allowed set containing
+all windows of density-$1/2$ configurations: a single missing window gives $\kappa=0$. The set was
+closed under every extremal configuration found and is complete on all tori with at most $50$
+cells, but completeness for infinite configurations is not known.
+
+\paragraph{Sparse environments.} Glue can be locally optimal: for $40$ of $52$ glue windows of the
+$3\times3$ relaxation, the densest small orbits containing them cannot be improved by refilling a
+$9\times9$ ball around the occurrence. The cost is paid, but not always within a small ball, and a
+surgery argument would have to use the density of the surroundings.
+
+\paragraph{A non-local inequality.} The evidence says what a proof must show, not how. The family
+certificates are global objects (potentials on de Bruijn states of one symmetry class), and the
+$3\times4$ walls ask for charge transported along a line. Natural next steps are a family builder
+that extends constrained word pairs one symbol at a time ($|a|+|b|\ge8$), and a transport argument
+along the $3\times4$ walls, the first compensation step that is not a family computation.
+
+\paragraph{Data and code.} The scripts and logs are in the repository of the companion paper:
+\begin{itemize}
+\item families: \lean{search/p2\_glue\_family.py}, \lean{search/p2\_kappa\_family\_cert.py};
+\item cylinders: \lean{search/p2\_glue\_cylinder.py}; closure: \lean{search/p2\_genuine\_closure.py};
+\item tori: \lean{search/p2\_glue\_cluster.py}, \lean{search/p2\_kappa\_tori.py};
+\item relaxation: \lean{search/p2\_glue\_tradeoff.py};
+\item figures: \lean{paper/dangerous/figures}.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{../refs,local}
+
+\end{document}
