@@ -28,8 +28,8 @@ Claims in `paper/dangerous/dangerous_configurations.tex` or below that still nee
 - [x] *(7,2) mirror image.* Checked (`logs/p2_crystals_r9.json`): the second component is the
   mirror image of the first and also the crystal with its phases exchanged. The check also found
   that the article's "equality never on a mixture" was false for (5,2) and (4,3); corrected.
-- [ ] *|a| + |b| = 10* ((9,1), (7,3); `fam_core_dfs`, K = 16, running): add to Table 1, the
-  ROADMAP log and the figures when done.
+- [x] *|a| + |b| = 10*: (9,1) 1/68, (7,3) 1/56 (`logs/p2_family_core_r10.log`). Article
+  (Table 1, figures, text) being updated.
 - [ ] *(5,1) Lean*: finish the build (`GlueFamily5x1`, `GlueFamilies`), `#print axioms`, import
   in `GolDensity.lean`, `\LeanTimeFiveOne` in the article, commit.
 
@@ -158,6 +158,10 @@ and each family proof adds only its own period vector (r ≤ 6 was already cover
 `oscillator_density_le_half_of_short_period17` and `period2_density_le_half_of_period_sq26`).
 Next: (i) exact κ* for r = 8, 9 with a builder that keeps only the states on bi-infinite walks
 ((5,2): 41 604 of 2^28 states), to test whether κ keeps falling; (ii) the automaton-transfer pilot.
+
+**Update (r = 10):** (9,1) 1/68, (7,3) 1/56. The record now goes 1/50, 1/56, 1/58, **1/68**
+(r = 4, 7, 9, 10); the (9,1) minimizer has period 126 (glide, one missing cell-phase per 63
+cells, 136 glue windows). The fall is not slowing down.
 
 **Result of (i) (same day; log entry "Families up to |a| + |b| = 9").** κ keeps falling, slowly.
 Exact κ*: r = 8: (7,1) 1/38, (5,3) 1/42; r = 9: **(8,1) 1/58**, (7,2) 1/40, (5,4) 1/38. The
@@ -1362,6 +1366,11 @@ small), then E3 (a structural reduction), then E4.
   minimizers (tight strongly connected components with glue, windows up to the 16 symmetries;
   the closed set is invariant under them): 4, 17, 29, 41, 57, 69, 78, 84, 91, 99, 109, 121, 123
   classes after the families in order of r, 2–16 new per family: no fixed point.
+  **r = 10** (`fam_core_dfs` K = 16, 10 threads: (9,1) 97 min, 1.6·10⁸ states after pass 1,
+  core 16 472 414 states / 18 546 441 edges; (7,3) 29 min, core 2 041 144 / 2 343 707;
+  `logs/p2_family_core_r10.log`, `p2_kappa_family_cert_r10.log`): **(9,1) κ* = 1/68** (period 126,
+  deficit 2, glue 136 of 252), (7,3) κ* = 1/56 (the 41-cell orbit of the torus search, which is
+  invariant under (7,3) too).
 * **3×4 glue: closure and cylinder κ*** (`p2_genuine_closure.py 3 4 44`,
   `logs/p2_genuine_closure_34.log`, 1 h on 3 cores; `p2_glue_cylinder.py 34|34x`). The 3×4
   allowed set (tori ≤ 32, cylinders w ≤ 6: 2 372 windows) closed under the κ* minimizers of the

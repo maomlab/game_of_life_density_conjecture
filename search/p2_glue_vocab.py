@@ -5,7 +5,9 @@ the tight edges (reduced cost 0 under the certificate potential) that carry glue
 windows (3x3 pair windows outside the closed allowed set, both phase orders) are listed up to the
 16 symmetries (the square's 8 and the phase swap; the allowed set is closed under them).  A family
 whose minimizer glue is already in the vocabulary of smaller families adds no new local motif.
+Writes the classes of each family to logs/p2_glue_vocab.json.
 usage: python3 p2_glue_vocab.py A,B [A,B ...]   (run from search/)"""
+import json
 import sys
 import numpy as np
 import p2_glue_family as pf
@@ -35,6 +37,7 @@ def main():
     W, ok, adm = tables()
     canon = canon_table()
     vocab = {}
+    per = {}
     for arg in sys.argv[1:]:
         a, b = (int(v) for v in arg.split(','))
         src, dst, wt, g, U, V, r = debruijn_core(a, b, W, ok, adm)
@@ -55,6 +58,8 @@ def main():
         e = G.e[crit]
         codes = np.r_[window_codes(U[e], V[e], a, b, r), window_codes(V[e], U[e], a, b, r)]
         glue = np.unique(canon[codes[~ok[codes]]])
+        per[f"{a},{b}"] = [int(x) for x in glue]
+        json.dump(per, open('logs/p2_glue_vocab.json', 'w'))
         new = [int(x) for x in glue if int(x) not in vocab]
         for x in new:
             vocab[x] = (a, b)

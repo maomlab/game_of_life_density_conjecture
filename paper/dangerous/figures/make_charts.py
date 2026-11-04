@@ -54,7 +54,7 @@ for name, c in crys.items():
 off = {"2,1": (-6, 0, "right"), "3,1": (6, -3, "left"), "6,1": (6, 0, "left"), "3,2": (-4, -8, "right"),
        "4,1": (2, -9, "center"), "5,1": (-4, -7, "right"), "5,2": (3, 8, "center")}
 # the crowded middle: labels placed in data coordinates with leader lines
-far = {"7,1": (0.25, 0.4842), "7,2": (0.37, 0.4790), "8,1": (0.45, 0.4985), "4,3": (0.60, 0.4960),
+far = {"9,1": (0.55, 0.5022), "7,3": (0.76, 0.4930), "7,1": (0.25, 0.4842), "7,2": (0.37, 0.4790), "8,1": (0.45, 0.4985), "4,3": (0.60, 0.4960),
        "5,4": (0.55, 0.4770), "5,3": (0.68, 0.4915)}
 for name, c in crys.items():
     phi, rho = crystal_point(c)
@@ -69,7 +69,7 @@ ax.plot([0, 1], [0.5, 0.5 - 1 / 56], color=BLUE, lw=1.1, ls=(0, (4, 2)), zorder=
 ax.annotate(r"all tori $\leq 50$ cells", (0.16, 0.5 - 0.16 / 56), xytext=(0.03, 0.4720),
             fontsize=7.2, color=INK, arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.6))
 ax.text(0.30, 0.5175, r"$3\times3$ relaxation", fontsize=7.5, color=INK, ha="left")
-ax.text(0.30, 0.4430, "glue crystals of the translation\n" r"families with $|a|+|b|\leq9$", fontsize=7.2,
+ax.text(0.30, 0.4430, "glue crystals of the translation\n" r"families with $|a|+|b|\leq10$", fontsize=7.2,
         color=INK, ha="left", va="center")
 ax.set_xlim(-0.02, 1.08)
 ax.set_ylim(0.422, 0.523)
@@ -112,10 +112,10 @@ print("wrote tradeoff.pdf")
 # ------------------------------------------------------------------ kappa*
 fams = [(3, [("2,1", 14)]), (4, [("3,1", 50)]), (5, [("3,2", 26), ("4,1", 48)]), (6, [("5,1", 42)]),
         (7, [("5,2", 56), ("4,3", 42), ("6,1", 26)]), (8, [("7,1", 38), ("5,3", 42)]),
-        (9, [("8,1", 58), ("7,2", 40), ("5,4", 38)])]
+        (9, [("8,1", 58), ("7,2", 40), ("5,4", 38)]), (10, [("9,1", 68), ("7,3", 56)])]
 cyl33 = [(4, 24), (5, 44), (6, 42)]
 cyl34 = [("4", 28, 24), ("5", 60, 70), ("6", 44, 48)]
-fig, ax = plt.subplots(figsize=(6.6, 2.7))
+fig, ax = plt.subplots(figsize=(6.6, 2.95))
 xs, labels, groups = [], [], []
 k = 0
 for r, fs in fams:
@@ -154,23 +154,23 @@ for y, dy, lab, col in ((50, -2, r"$3\times3$ tori $\leq40$ cells", BLUE),
     ax.plot([-0.6, k - 0.45], [y, y], color=col, lw=0.9, ls=(0, (4, 2)), zorder=2)
     ax.text(k - 0.3, y + dy, lab, fontsize=6.6, color=INK2, ha="left", va="center")
 ax.set_xticks(xs)
-ax.set_xticklabels(labels, fontsize=6.2)
+ax.set_xticklabels(labels, fontsize=6.4, rotation=90)
 ax.set_xlim(-0.6, k + 2.6)
-ax.set_ylim(0, 78)
+ax.set_ylim(0, 80)
 ax.set_ylabel(r"$1/\kappa^\ast$")
 gi = 0
 for r, fs in fams:
     x0, x1 = xs[gi], xs[gi + len(fs) - 1]
     gi += len(fs)
-    ax.plot([x0 - 0.35, x1 + 0.35], [-11.5, -11.5], color=MUTED, lw=0.7, clip_on=False)
-    ax.text((x0 + x1) / 2, -15.5, f"{r}", ha="center", va="center", fontsize=6.8, color=INK2)
-ax.text(fam_mid, -23, r"$3\times3$, families $(a,b)$ by $|a|+|b|$", ha="center", fontsize=7.4, color=INK)
-ax.text(c33_mid, -23, r"$3\times3$, cylinders", ha="center", fontsize=7.4, color=INK)
-ax.text(c34_mid, -23, r"$3\times4$, cylinders", ha="center", fontsize=7.4, color=INK)
+    ax.plot([x0 - 0.35, x1 + 0.35], [-17.5, -17.5], color=MUTED, lw=0.7, clip_on=False)
+    ax.text((x0 + x1) / 2, -21.5, f"{r}", ha="center", va="center", fontsize=6.8, color=INK2)
+ax.text(fam_mid, -30, r"$3\times3$, families $(a,b)$ by $|a|+|b|$", ha="center", fontsize=7.4, color=INK)
+ax.text(c33_mid, -30, "$3\\times3$\ncylinders", ha="center", fontsize=7.4, color=INK, linespacing=1.0)
+ax.text(c34_mid, -30, "$3\\times4$\ncylinders", ha="center", fontsize=7.4, color=INK, linespacing=1.0)
 clean(ax)
 ax.grid(False, axis="x")
 fig.tight_layout(pad=0.3)
-fig.subplots_adjust(bottom=0.27)
+fig.subplots_adjust(bottom=0.36)
 fig.savefig("kappa.pdf")
 plt.close(fig)
 print("wrote kappa.pdf")

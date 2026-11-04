@@ -1,0 +1,9 @@
+  pass 1 (K = 16): 158349862 states (5770s)
+  sweep 0: 119453763 states kept, 38896099 removed (5775s)
+(9,1): 16472414 states on bi-infinite walks (5852s)
+  pass 1 (K = 16): 23826331 states (1746s)
+  sweep 0: 17414710 states kept, 6411621 removed (1746s)
+(7,3): 2041144 states on bi-infinite walks (1755s)
+3x3: 1191 allowed of 44919 admissible windows
+(9,1): 16472414 states, 18546441 edges on cycles; kappa* = 1/68 (minimizer period 126, glue 136, deficit 2) (285s)
+(7,3): 2041144 states, 2343707 edges on cycles; kappa* = 1/56 (minimizer period 41, glue 56, deficit 1) (309s)

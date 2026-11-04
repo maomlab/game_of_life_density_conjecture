@@ -11,3 +11,5 @@
 (7,2): kappa* = 1/40 (1/kappa* = 40.0); minimizer: period 90, deficit 2, slips 2 (red0 [1, 1]), glue on slips 2, glue on the tight runs [16, 62]; Gmax = 114 (139 rounds): kappa* >= 1/116
 (5,4): kappa* = 1/38 (1/kappa* = 38.0); minimizer: period 66, deficit 2, slips 2 (red0 [1, 1]), glue on slips 0, glue on the tight runs [38, 38]; Gmax = 70 (84 rounds): kappa* >= 1/72
 (8,1): kappa* = 1/58 (1/kappa* = 58.0); minimizer: period 114, deficit 2, slips 2 (red0 [1, 1]), glue on slips 0, glue on the tight runs [58, 58]; Gmax = 130 (140 rounds): kappa* >= 1/132
+(9,1): kappa* = 1/68 (1/kappa* = 68.0); minimizer: period 126, deficit 2, slips 2 (red0 [1, 1]), glue on slips 0, glue on the tight runs [68, 68]; Gmax = 150 (202 rounds): kappa* >= 1/152
+(7,3): kappa* = 1/56 (1/kappa* = 56.0); minimizer: period 41, deficit 1, slips 1 (red0 [1]), glue on slips 0, glue on the tight runs [56]; Gmax = 120 (192 rounds): kappa* >= 1/122

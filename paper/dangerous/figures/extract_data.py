@@ -44,7 +44,7 @@ def glue_map(x):
 # --- family crystals from the certificate logs
 crys = {}
 for f in ("logs/p2_kappa_family_cert.log", "logs/p2_kappa_family_cert_r7.log",
-          "logs/p2_kappa_family_cert_r89.log"):
+          "logs/p2_kappa_family_cert_r89.log", "logs/p2_kappa_family_cert_r10.log"):
     lines = open(f).read().splitlines()
     for k, ln in enumerate(lines):
         m = re.match(r'family \((\d+),(\d+)\): (\d+) states, (\d+) edges on cycles; kappa\* = (\d+)/(\d+)', ln)

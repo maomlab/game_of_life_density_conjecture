@@ -2,7 +2,7 @@
   windows.pdf   the 3x3 pair window and examples of allowed and glue windows;
   family.pdf    a configuration invariant under (a, b) is a word along d = b i - a j: the (3,1) glue
                 crystal in the plane with one window, and its two phase words with the glue per position;
-  crystals.pdf  the glue crystals (kappa* minimizers) of the families with |a| + |b| <= 9, phase x with the centres of
+  crystals.pdf  the glue crystals (kappa* minimizers) of the families with |a| + |b| <= 10, phase x with the centres of
                 its glue windows (x, F x) tinted.
 usage: python3 make_diagrams.py"""
 import json
@@ -145,7 +145,8 @@ print("wrote family.pdf")
 
 # ------------------------------------------------------------------ crystal gallery
 crys = json.load(open("crystals.json"))
-order = ["2,1", "3,1", "3,2", "4,1", "5,1", "5,2", "4,3", "6,1", "7,1", "5,3", "8,1", "7,2", "5,4"]
+order = ["2,1", "3,1", "3,2", "4,1", "5,1", "5,2", "4,3", "6,1", "7,1", "5,3", "8,1", "7,2", "5,4", "9,1",
+         "7,3"]
 fig, axs = plt.subplots(3, 5, figsize=(6.6, 5.2))
 for ax in axs.ravel()[len(order):]:
     ax.axis("off")
