@@ -225,7 +225,7 @@ Experiments, in order:
   G3. Cost: the largest density with a glue pattern fixed at the centre of a growing box, minus
       the largest density with it free: bounded (localized defect) or growing (propagating)?
 
-**Status of the glue line (2026-11-02; details in the G entries of the log below).**
+**Status of the glue line (2026-11-04; details in the G entries of the log below).**
 1. *Discharging side, done on windows.* Without glue the LP value is exactly 1/2 (3×3, 3×4, 3×5,
    exact certificates). With glue the relaxation gives density ≤ 1/2 + λ*·φ_glue, λ* = 1/4 (3×3),
    3/40 (3×4). Lean has the oscillator-window analogues (+10φ on 3×3, +19φ on 4×3), not yet the
@@ -240,14 +240,15 @@ Experiments, in order:
    minimizers, whose cheapest glue is in periodic glue crystals one cell short per period). Walls
    between ground states cost O(1), not per length, so glue windows are the right currency. On
    every torus with at most 40 cells every period-2 orbit has density ≤ 1/2 − φ_glue/50, with
-   equality only for the (3,1) crystal on 25 cells; glue clusters, but never more cheaply. On 41
-   cells it fails (1/56, the (5,2) family); over the families with |a| + |b| ≤ 7 the exact κ*
+   equality only for the (3,1) crystal on 25 cells, and on every torus with at most 50 cells
+   ≤ 1/2 − φ_glue/56, with equality for a (5,2) orbit on 41 cells; glue clusters, but never more
+   cheaply than the cheapest family crystal. Over the families with |a| + |b| ≤ 7 the exact κ*
    ranges from 1/14 to 1/56 with no trend to 0 yet, so κ is a constant of order 1/60 at best.
-   3×4 glue behaves alike (cylinders, closed set: κ* ≥ 1/70).
+   3×4 glue behaves alike (closed set: κ ≥ 1/70 on cylinders w ≤ 6 and on tori ≤ 40 cells).
    Against: glue can be locally optimal in a sparse environment (G4), so the cost is not always
    paid inside a small ball; and every κ* depends on knowing all density-1/2 windows (a missing
    one gives κ* = 0), which needed tori beyond the exhaustive enumeration (36 cells; complete
-   through 40 cells now).
+   through 50 cells now).
 3. *How fake solutions are made.* Genuine pieces (87% from (5,1)-family windows for the 20/39
    vertex) joined by glue that the relaxation spreads thinly at no cost; reality charges per
    occurrence.
@@ -1146,6 +1147,18 @@ small), then E3 (a structural reduction), then E4.
   entry). None of its 56 glue windows occurs in a density-1/2 orbit on a torus with 41 to 52
   cells (`p2_glue_torus.py 3 3 52`, `NMIN=41 DMAX=0 PATS=`), so this glue is real relative to
   those tori. The torus κ is therefore at most 1/56, and the 1/50 above is the value for N ≤ 40.
+  **κ ≥ 1/56 on every torus with at most 50 cells** (`p2_kappa_tori.py 3 3 56 50`,
+  `logs/p2_kappa_tori_33_56.log`). With (5,2) among the covering families, 136 of the 215 classes
+  with 41 ≤ N ≤ 50 are covered; `KAPPA=56` decides the other 79. Run plainly (`TLIM=1200`,
+  `logs/p2_glue_cluster_33_kappa56.log`, 8.4 h on 5 cores) it decides only 15; the rest time out,
+  mostly on d = 0. **`CUBE=1`** splits each question by the glue pattern at the anchor window
+  (43 728 patterns for 3×3, 677 342 for 3×4; one incremental solve each, a few ms):
+  ⟨(41,0),(9,1)⟩, open after 20 min, takes 7 min; validated on ⟨(41,0),(16,1)⟩ (yes at K = 50,
+  no at K = 56). With `TLIM=3600` (`_cube.log`, 13 h on 6 cores), then `TLIM=10800` and `DMIN=` for
+  the questions left (`_cube_d0*.log`, `_cube_d1*.log`, 3.5 h): all decided, no counterexample.
+  So **every period-2 orbit on a torus with N ≤ 50 has density ≤ 1/2 − φ_glue/56**, with equality
+  for the (5,2) orbit on 41 cells: no cluster is cheaper than the cheapest family crystal that
+  fits. By-product: the closed allowed set is complete for density-1/2 orbits on tori with N ≤ 50.
 * **Family certificates and equality cases** (`search/p2_kappa_family_cert.py A,B ...`,
   `logs/p2_kappa_family_cert.log`, `logs/p2_kappa_family_cert_r7.log`; the de Bruijn builder of
   `p2_glue_family.py` now works in chunks, so |a| + |b| = 7 fits, at about 25 GB). With the closed
@@ -1163,8 +1176,13 @@ small), then E3 (a structural reduction), then E4.
   with all eight families and the cylinders (`FAMILIES=... SEED=`, `logs/p2_genuine_closure_33_r7.log`,
   1 h): none of the 560 minimizer glue windows occurs in a density-1/2 orbit on tori with 33 to 52
   cells, so the 1 191-window set is still closed and the values above stand. For |a| + |b| = 8 the
-  brute-force pairing is too large; a builder that extends constrained word pairs one symbol at a
-  time would be needed.
+  brute-force pairing is too large (an edge fixes only 9 of the 17 word positions per phase: about
+  10^9 candidate edges, trimmed to some 10^4 states); a builder that extends constrained word pairs
+  one symbol at a time would be needed. SAT on periodic histories instead (`p2_family_crystals.py`:
+  period P along the word = the P-cell torus {u : b u_x − a u_y ≡ 0 mod P}) reproduces (3,1) at
+  P = 25 and (5,2) at P = 41, but for (7,1) with P = 51 … 53 it finds at most 15 glue windows at
+  deficit 1 in 10 min each (`logs/p2_family_crystals_71.log`): no substitute beyond 50 cells.
+  Periods P ≤ 50 of every family are covered by the torus test above.
 * **3×4 glue: closure and cylinder κ*** (`p2_genuine_closure.py 3 4 44`,
   `logs/p2_genuine_closure_34.log`, 1 h on 3 cores; `p2_glue_cylinder.py 34|34x`). The 3×4
   allowed set (tori ≤ 32, cylinders w ≤ 6: 2 372 windows) closed under the κ* minimizers of the
@@ -1176,6 +1194,12 @@ small), then E3 (a structural reduction), then E4.
   (w = 5, density 17/35, all 140 windows glue). The glue-free 3×4 LP with the 2 500 windows is
   still 1/2 (`logs/p2_genuine_only_34_closure.log`). Before the closure the 3×4 cylinder values
   were w = 5: 1/70, 1/70 (`logs/p2_glue_cylinder_34_cyl6.log`, `_34x_cyl6.log`).
+  **On every torus with at most 40 cells, deficit ≥ (3×4 glue windows)/70** (`p2_kappa_tori.py 3 4
+  70 40`, `logs/p2_kappa_tori_34_70.log`; classes up to the two reflections). N ≤ 35 needs only
+  d = 0, which holds by construction for N ≤ 32; cylinders w ≤ 6 cover 75 of the 270 classes with
+  33 ≤ N ≤ 40, and `KAPPA=70` decides the other 195 (`logs/p2_glue_cluster_34_kappa70*.log`:
+  plain, `TLIM=600`, 138 in 4.7 h; `CUBE=1`, `TLIM=3600`, 52 more in 6.7 h on 5 cores; the last 5
+  with `TLIM=10800`): no counterexample.
 * **Side result: period vectors (s, ±1) for s = 4, 5 are settled computationally**
   (`search/p2_vector_maxmean.py S`). A configuration invariant under (s, 1) is determined by one
   row, and Life acts on it as a 1-D rule of radius s + 1; period-2 histories are walks in a de

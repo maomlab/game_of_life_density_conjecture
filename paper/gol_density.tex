@@ -2153,9 +2153,11 @@ orbits on cylinders of width at most $6$ and on $36$-cell tori, every period-2 o
 with at most $40$ cells has density at most $\frac12-\varphi/50$, with equality for an all-glue
 orbit on $25$ cells, the cheapest glue of $(3,1)$ (\lean{search/p2\_kappa\_tori.py}).
 The constant is not universal: on $41$ cells an orbit lacking one live cell carries $56$ glue
-windows. It is invariant under $(5,2)$, a family with $\kappa=1/56$ for this allowed set, and over
-the families with $|a|+|b|\le7$ the cheapest glue is always a periodic phase made mostly of glue,
-with $\kappa$ between $1/14$ and $1/56$ (\lean{search/p2\_kappa\_family\_cert.py}).
+windows. It is invariant under $(5,2)$, a family with $\kappa=1/56$ for this allowed set, and
+$\frac12-\varphi/56$ holds on every torus with at most $50$ cells. Over the families with
+$|a|+|b|\le7$ the cheapest glue is always a periodic phase made mostly of glue, with $\kappa$
+between $1/14$ and $1/56$, each value certified by an integer potential on the states of the
+family's de Bruijn graph (\lean{search/p2\_kappa\_family\_cert.py}).
 The cheapest glue is an almost pure glue phase, never glue mixed into genuine structure, whereas
 on $3\times3$ the relaxation gains up to $\varphi/4$ from glue next to genuine pieces. Its
 cheapest fake solution (density $20/39$, glue frequency $2/39$) takes $87\%$ of its mass from

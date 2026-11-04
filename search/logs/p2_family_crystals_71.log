@@ -1,0 +1,48 @@
+w=2: critical graph 18 states, 20 edges, 5 components; largest (states, edges, growth rate): (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,6,1.6180), (2,2,1.0000) (0s)
+w=3: critical graph 6 states, 6 edges, 2 components; largest (states, edges, growth rate): (4,4,1.0000), (2,2,1.0000) (0s)
+w=4: critical graph 90 states, 100 edges, 23 components; largest (states, edges, growth rate): (26,34,1.6590), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000) (1s)
+w=5: critical graph 616 states, 776 edges, 18 components; largest (states, edges, growth rate): (140,160,1.1225), (100,140,1.4631), (55,70,1.3195), (55,70,1.3195), (55,70,1.3195), (55,70,1.3195) (15s)
+w=6: critical graph 120 states, 146 edges, 21 components; largest (states, edges, growth rate): (36,60,1.5538), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000) (311s)
+3x3: 1191 allowed patterns; largest glue count m (of 2P) at deficit <= d = 1..1 (m+: lower bound), and d/m
+w=2: critical graph 18 states, 20 edges, 5 components; largest (states, edges, growth rate): (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,6,1.6180), (2,2,1.0000) (0s)
+w=3: critical graph 6 states, 6 edges, 2 components; largest (states, edges, growth rate): (4,4,1.0000), (2,2,1.0000) (0s)
+w=4: critical graph 90 states, 100 edges, 23 components; largest (states, edges, growth rate): (26,34,1.6590), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000), (4,4,1.0000) (1s)
+w=5: critical graph 616 states, 776 edges, 18 components; largest (states, edges, growth rate): (140,160,1.1225), (100,140,1.4631), (55,70,1.3195), (55,70,1.3195), (55,70,1.3195), (55,70,1.3195) (23s)
+w=6: critical graph 120 states, 146 edges, 21 components; largest (states, edges, growth rate): (36,60,1.5538), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000), (5,5,1.0000) (431s)
+  (7,1) P=51 <(51,0),(7,1)>: d=1:15+  d/m = 1/15.0 (1097s)
+  (7,1) P=52 <(52,0),(7,1)>: d=1:0+ (1705s)
+  (7,1) P=53 <(53,0),(7,1)>: d=1:0+ (2311s)
+Process SpawnPoolWorker-1:
+Traceback (most recent call last):
+  File "/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/multiprocessing/pool.py", line 131, in worker
+    put((job, i, result))
+  File "/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/multiprocessing/pool.py", line 136, in worker
+    put((job, i, (False, wrapped)))
+  File "/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/multiprocessing/queues.py", line 377, in put
+    self._writer.send_bytes(obj)
+  File "/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/multiprocessing/connection.py", line 200, in send_bytes
+    self._send_bytes(m[offset:offset + size])
+  File "/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/multiprocessing/connection.py", line 411, in _send_bytes
+    self._send(header + buf)
+  File "/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/multiprocessing/connection.py", line 368, in _send
+    n = write(self._handle, buf)
+BrokenPipeError: [Errno 32] Broken pipe
+/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/multiprocessing/resource_tracker.py:224: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
