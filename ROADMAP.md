@@ -25,13 +25,69 @@ Claims in `paper/dangerous/dangerous_configurations.tex` or below that still nee
   with `FAMILIES=` and `SEED=logs/p2_extra_allowed_33.npy`; the families need `CORE=1`). If one
   occurs, the allowed set grows and every κ* has to be recomputed. The article says these are
   not yet tested.
-- [ ] *(7,2) mirror image.* The article says the second tight glue component of (7,2) is the
-  mirror image of the first (same size, 90 states); not yet checked (a check comparing reversed
-  cycle words was started; rerun with the CPU free).
+- [x] *(7,2) mirror image.* Checked (`logs/p2_crystals_r9.json`): the second component is the
+  mirror image of the first and also the crystal with its phases exchanged. The check also found
+  that the article's "equality never on a mixture" was false for (5,2) and (4,3); corrected.
 - [ ] *|a| + |b| = 10* ((9,1), (7,3); `fam_core_dfs`, K = 16, running): add to Table 1, the
   ROADMAP log and the figures when done.
 - [ ] *(5,1) Lean*: finish the build (`GlueFamily5x1`, `GlueFamilies`), `#print axioms`, import
   in `GolDensity.lean`, `\LeanTimeFiveOne` in the article, commit.
+
+## Bold directions: what the glue crystals are (2026-11-04)
+
+User request: instead of more enumeration, look for representations of the glue crystals that
+could support a theory (automata, group theory, representation theory, knot theory, ...).
+Scripts: `p2_crystal_structure.py` (lattice, symmetry group, Fourier), `p2_crystal_dump.py`
+(every equality component as words, mixture test; `logs/p2_crystals_r9.json`),
+`p2_glue_capacity.py` (slips, glue capacity; `logs/p2_glue_capacity.log`).
+
+**Findings.**
+1. *Rotors are neutral.* With D dead cells and S stators (live in both phases),
+   density − 1/2 = (S − D)/(2N) exactly: the period-2 conjecture is freq(S) ≤ freq(D), and a
+   crystal's deficit is D − S. The crystals come in two kinds: rotor-dominated, close to
+   complementary ((3,1): 16 rotors of 25 cells; (2,1), (5,2), (6,1)), and still-life domains cut
+   by walls of rotor cells ((7,1), (5,4), (8,1)).
+2. *Group theory.* The torus of a crystal is Z²/Λ ≅ Z_P, and a space-time symmetry (g, τ, ε)
+   acts as k ↦ mk + s with a time shift ε, so the symmetry group is a subgroup of
+   Aff(Z_P) × Z_2. All 13 crystals have only the translations and the point reflection (in
+   (7,2) only combined with a time shift); 9 of 13 have a glide, F(x) = x translated by an
+   element of order 2 of Z²/Λ: the cheapest glue is usually self-similar in time. The groups are
+   too small to single out a class; a glide at most halves a search.
+3. *Representation theory.* The Fourier spectra on Z_P (wavevector ξ(b, −a)/P) have no common
+   dominant wavevector, and the motifs change from family to family, so the crystals are not
+   rational approximants of one modulated phase (a commensurate–incommensurate picture with
+   one incommensurate glue phase is not supported).
+4. *Integrality: slips and glue capacity (main finding).* With an integer potential h0 of the
+   density bound, a cycle missing d cell-phases pays on at most d edges. Every minimizer has
+   exactly d unit slips and carries all but ≤ 8 of its glue windows on the tight runs between
+   them. Tight cycles carry no glue, so the glue on a tight path is at most some G_max, and
+   **κ* ≥ 1/(G_max + 2)**, certified by q h0 − p c, where c is the most glue a tight path brings
+   into the state (a counter between 0 and G_max). G_max = 12, 48, 32, 56, 78, 88, 66, 70, 86,
+   96, 114, 70, 130 in the order of Table 1 (1/κ* = 14 … 58). Readings: glue is locally free
+   (it sits on locally perfect stretches) and costs only through closure, a whole cell-phase per
+   slip; the window LP fails because it is the fractional relaxation, which spreads one slip
+   over many windows; and inside a family the automaton certificate is concrete, a counter of
+   glue since the last slip. κ > 0 for all families at once would follow from a uniform bound
+   on the glue of locally perfect stretches. G_max grows with the family, so the bound alone
+   does not give it.
+5. *Mixtures.* In (5,2) and (4,3) a crystal domain sits inside a density-1/2 history at zero
+   junction cost (correction in the family log entry and in the article).
+6. *Knot theory.* Period-2 histories have no motion, so there are no worldline braids; the only
+   topological feature seen is the glide, which makes the space-time lattice a twisted 3-torus
+   rather than (spatial torus) × (time circle). Set aside.
+
+**Program.**
+- A. *2-D slips.* Extend the exact glue-free 3×3 certificate to glue windows by the λ = 1/4
+  trade-off LP, and map the slack of every window of each crystal: is the positive slack
+  concentrated at a few points per period, and how much glue debt lies between them? This is
+  the 2-D version of finding 4, and decides whether a certificate that moves debt from glue to
+  slips is plausible.
+- B. *2-D capacity.* The most glue in a region where every window is tight (SAT on boxes or
+  tori). Bounded: candidate theorem κ ≥ 1/(G + 2). Unbounded: build the region and test whether
+  it can close cheaply (κ → 0).
+- C. *Glide-restricted searches.* Crystals with F(x) = σ_v x are single-configuration problems
+  (half the variables), so tori with 100–200 cells come into SAT range; target: deficit-1 orbits
+  with more than 58 glue windows per missing cell-phase.
 
 ## Re-evaluation (2026-11-04): can the enumerations finish the proof?
 
@@ -1256,6 +1312,12 @@ small), then E3 (a structural reduction), then E4.
   windows glue; (5,2) period 58, deficit 2, 112 of 116 glue; (6,1) period 26, all glue; (4,3)
   period 37, 42 of 74. Equality (the tight edges' strongly connected components) holds only on
   the crystal (and its mirror image) and on glue-free density-1/2 histories, never on a mixture.
+  **Correction (2026-11-04, `p2_crystal_dump.py`):** false for (5,2) and (4,3), where the
+  crystal's tight component also contains a glue-free density-1/2 cycle, so alternating walks
+  (crystal domains inside a density-1/2 history at zero junction cost) attain κ* too; the
+  "mirror image" components of (3,1), (3,2), (4,3) are the crystal with its phases exchanged
+  (only the four crystals without a glide have such a second component; in (7,2) it is also the
+  mirror image). The article is corrected.
   Junctions (shortest reduced-cost paths, a crystal domain in a density-1/2 history and back):
   6/26 of a cell-phase in (3,2) (in for free, out for 6/26), about 2 cell-phases in (4,1) and
   (5,1), 7 in (2,1); in (3,1) the crystal is not connected to any density-1/2 history at all.

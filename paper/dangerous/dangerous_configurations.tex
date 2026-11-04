@@ -67,7 +67,8 @@ $\varphi$ is the fraction of glue windows and $\lambda=1/4$ ($3\times3$) or $3/4
 Real configurations behave in the opposite way. In every translation family with
 $|a|+|b|\le9$, every period-2 history has density at most $\frac12-\kappa\varphi$, with exact
 constants $\kappa$ between $1/14$ and $1/58$, each certified by an integer potential. The cheapest
-glue is a periodic glue crystal, never glue mixed into genuine structure. The smallest constant
+glue comes in periodic glue crystals, which pay one missing cell at each of a few isolated
+slips and carry their glue in between. The smallest constant
 keeps falling slowly ($1/50$, $1/56$, $1/58$ at $|a|+|b|=4,7,9$), and almost every family's
 crystal uses glue windows that no smaller family uses, so enumerating families has no fixed point. Every period-2 orbit on
 every twisted torus with at most $50$ cells has density at most $\frac12-\varphi/56$ (with at
@@ -309,8 +310,10 @@ period). Dashed: the values that hold on every twisted torus with at most $40$ o
 \label{fig:kappa}
 \end{figure}
 
-\paragraph{The cheapest glue is a crystal.} Every minimizer is a glue crystal: a periodic phase made
-almost entirely of glue windows and one or two live cell-phases short of density $1/2$ per period
+\paragraph{The cheapest glue is a crystal.} Every family has a glue crystal among its minimizers: a
+periodic phase made
+largely of glue windows (from $37\%$ in $(7,1)$ to all of them) and one or two live cell-phases
+short of density $1/2$ per period
 (\cref{fig:crystals}). The $(3,1)$ crystal has period $25$, density $12/25$ and only glue windows;
 the $(5,2)$ crystal has period $58$, lacks two cell-phases and has $112$ glue windows of $116$.
 The $(8,1)$ crystal has period $114$ and lacks two cell-phases, one per half period: its phase
@@ -325,6 +328,20 @@ invariant) the crystals use $4$, $17$, $29$, $41$, $57$, $69$, $78$, $84$, $91$,
 and $123$ distinct glue windows after the families in the order of \cref{tab:families}; each
 new family brings between $2$ and $16$ windows that no earlier crystal uses.
 
+\paragraph{Where the crystals pay.} Let $h_0$ be an integer potential of the plain density bound,
+$(1-\mathrm{wt})+h_0(u)-h_0(v)\ge0$ on every edge. Along a cycle these reduced costs are integers
+that sum to the deficit, so a crystal missing $d$ cell-phases pays on at most $d$ edges (slips)
+and runs along tight edges, which locally look like density $1/2$, everywhere else. In every
+minimizer the slips are exactly $d$ single edges, and all but at most $8$ of its glue windows lie
+on the tight runs between them. Tight cycles carry no glue, so the glue on a tight path is
+bounded, by $G_{\max}$ say, and a cycle with deficit $d$ carries at most $d(G_{\max}+2)$ glue
+windows: $\kappa^\ast\ge1/(G_{\max}+2)$. The certificate behind this bound is $q\,h_0-p\,c$,
+where $c$ is the most glue that a tight path can bring into the state, a counter between $0$ and
+$G_{\max}$. So glue is cheap because a locally perfect stretch can carry much of it before the
+history has to close up, and its cost is an integrality effect: one whole cell-phase per slip,
+which a linear relaxation can spread thinly. $G_{\max}$ grows with the family ($12$ for $(2,1)$,
+$48$ for $(3,1)$, $88$ for $(5,2)$, $130$ for $(8,1)$), faster than $1/\kappa^\ast$.
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{crystals.pdf}
@@ -335,16 +352,20 @@ word, the live cell-phases and the glue windows per period.}
 \end{figure}
 
 \paragraph{Equality and junctions.} The edges with reduced cost
-$q(1-\mathrm{wt})-p\,g+h(u)-h(v)=0$ form a few strongly connected components: the crystal (with its
-mirror image in $(3,1)$, $(3,2)$, $(4,3)$ and $(7,2)$, and with a second crystal of period $94$ in
-$(7,1)$), and the glue-free density-$1/2$ histories. Equality
-holds only on these, never on a mixture of the two. Joining a crystal domain to a density-$1/2$
+$q(1-\mathrm{wt})-p\,g+h(u)-h(v)=0$ form a few strongly connected components: the crystal (for
+the four crystals without a glide also its copy with the phases exchanged, which in $(7,2)$ is
+also its mirror image; in $(7,1)$ also a second crystal, of period $94$), and the glue-free
+density-$1/2$ histories. In eleven families equality holds only on these, never on a mixture. In
+$(5,2)$ and $(4,3)$, however, the crystal and a density-$1/2$ history lie in the same component,
+so walks that alternate between them attain the bound too: there a crystal domain sits inside a
+density-$1/2$ region at no extra cost. Elsewhere, joining a crystal domain to a density-$1/2$
 region and back costs the shortest reduced-cost paths between components: $6/26$ of a
 cell-phase in $(3,2)$ (in for free, out for $6/26$), about $2$ in $(4,1)$ and $(5,1)$, and $7$ in
 $(2,1)$; in $(3,1)$ no path joins the crystal to a density-$1/2$ history at all
-(\cref{fig:junction}). So the extremal glue is a phase of its own, not a defect inside a
-density-$1/2$ phase, and the relaxation's gain at glue--genuine interfaces does not survive in real
-configurations. Walls between two density-$1/2$ phases cost even less: one cell-phase per pair of
+(\cref{fig:junction}). So the extremal glue is usually a phase of its own rather than a defect
+inside a density-$1/2$ phase, and the relaxation's gain at glue--genuine interfaces does not
+survive in real configurations: even where the interface is free, the crystal pays its own
+deficit. Walls between two density-$1/2$ phases cost even less: one cell-phase per pair of
 walls in every family, whatever the wall length. The currency is the glue window, not the wall.
 
 \begin{figure}[t]
@@ -559,8 +580,10 @@ certificates are global objects (potentials on de Bruijn states of one symmetry 
 $3\times4$ walls ask for charge transported along a line. Two shapes seem possible. A finite but
 non-local certificate, such as transfers computed by a finite automaton reading along a line,
 contains both the window certificates and the family potentials; small hand-picked automata on
-$3$-column strips gained little~\cite{omeara2026local}, so the automaton would have to be learned
-from the optimal solutions. Or a structural theorem: every glue cluster is bounded or a line
+$3$-column strips gained little~\cite{omeara2026local}. Inside a family the right automaton is
+known: the glue counter of \cref{sec:families}. In the plane it would have to carry the debt of
+the glue to the slips along two-dimensional paths, and it is finite only if locally perfect
+regions hold a bounded amount of glue. Or a structural theorem: every glue cluster is bounded or a line
 defect whose cost per length is the family constant of its direction. Then $\kappa$ is a minimum
 over directions, which needs a bound on steep directions by shallow ones. The plain version, that
 no family is cheaper than the shorter ones, is false: $(5,2)$ undercuts every family with
