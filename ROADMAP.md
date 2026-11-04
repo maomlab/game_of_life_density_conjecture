@@ -82,6 +82,18 @@ Scripts: `p2_crystal_structure.py` (lattice, symmetry group, Fourier), `p2_cryst
   concentrated at a few points per period, and how much glue debt lies between them? This is
   the 2-D version of finding 4, and decides whether a certificate that moves debt from glue to
   slips is plausible.
+  **Result** (`p2_slack_map.py`, `logs/p2_slack_map.log`, `.json`): the 3×3 trade-off certificate
+  has λ = 1/2 in cell-phase units (φ/4 in density). On every crystal the slack of the windows
+  (x, F x) sums to the deficit, as it must; the allowed windows are all tight (any window of a
+  density-1/2 orbit is tight in every valid certificate), so **the whole deficit sits on the glue
+  windows**. They split into gainers (slack down to −0.45, 24–82 per period, the local gain the
+  relaxation exploits) and payers (positive slack); gainers and payers nearly cancel, leaving the
+  deficit (for (8,1): −13.1 + 17.1 = 2 per phase order). The balance is not local: summed over
+  (2R + 1)² blocks, the slack still drops to −0.1 … −4.8 for R ≤ 3 in most crystals, and
+  for (5,1), (5,3), (7,2) at R = 4. So in real crystals every gaining glue window is paid for
+  by other glue windows, but 5–10 cells away; the fake LP solutions are gainers without payers.
+  The dangerous list could be refined to the gainers, with the payers as the compensation, but
+  the radius is again not small.
 - B. *2-D capacity.* The most glue in a region where every window is tight (SAT on boxes or
   tori). Bounded: candidate theorem κ ≥ 1/(G + 2). Unbounded: build the region and test whether
   it can close cheaply (κ → 0).
