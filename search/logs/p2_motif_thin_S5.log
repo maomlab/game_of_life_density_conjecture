@@ -1,0 +1,7 @@
+motifs ['0x17b2', '0x1bb9', '0x26b0', '0x28fcf', '0x3d38', '0x527c', '0x56e8', '0x5eec', '0x8dd3', '0x9f69', '0xad13', '0xcfe9', '0xdfe9', '0xed9', '0xede']: 1407 3x3 windows
+3x5: 18040 patterns
+  value(0) = 0.509158
+3x6: 72867 patterns
+  value(0) = 0.506623
+3x7: 317464 patterns
+  value(0) = 0.505618

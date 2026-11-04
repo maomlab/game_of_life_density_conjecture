@@ -136,19 +136,26 @@ Scripts: `p2_crystal_structure.py` (lattice, symmetry group, Fourier), `p2_cryst
    patterns consistent on 4 rows that cannot occur at all, without other glue, on 7. In
    symbolic-dynamics terms the excess comes from locally admissible patterns outside the
    language of the shift. `p2_thin_enter.py` (add one class X to a base set, all 2 973 X):
-   **no single class raises the value of the 8-class set at 3×5 or 3×6.** The old GPU bounds
-   (3×5 ≤ 0.509263, 3×6 ≤ 0.506704, loose by up to ~4·10⁻⁴) are therefore either loose or
-   due to classes that enter only in combination; at 3×6 the gap is 2.1·10⁻⁴. If the full
-   3×6 value is 0.506494, its whole excess dies at 3×7, and the full 3×7 thin LP may be
-   exactly 1/2: a finite proof of the period-2 bound. Running: the exact full 3×5 LP (10⁷
-   words) and the 3×7 screen on the 8 classes plus the (7,2) vocabulary (21 classes, value
-   1/2). Column generation over the full 3×7 LP (`p2_thin_colgen.py`, `thin_price.c`) does not
+   no single class raises the value of the 8-class set at 3×5 or 3×6.
+   **But the 3×7 thin LP is not 1/2.** With the symmetry reduction of `p2_thin_support.py`
+   (one row per orbit of mirror × phase swap × up-down flip, potentials odd or even
+   accordingly; ×8 fewer rows, 3×4 in 6 s) the full 3×5 LP is exact: **0.509158** (GPU
+   bound 0.509263), 1 277 797 orbit rows, 634 s. Its optimum uses **15 classes**: the core
+   three (44% of the glue mass), five of the (5,2)/(5,4)/(7,3) vocabulary and 0x01bb9 (also
+   (5,1), (9,1)), 0x28fcf ((7,1)), and six in no crystal (0x026b0, 0x09f69, 0x08dd3, 0x0cfe9,
+   0x0527c, 0x0dfe9). So motifs enter in combination where single ones do not. Restricted to
+   these 15: 0.509158, 0.506623 (3×6; GPU full ≤ 0.506704) and **0.505618 at 3×7**, a lower
+   bound for the full 3×7 LP: **the 3×7 thin window cannot prove the period-2 bound** (excess
+   ×0.85 from 3×6). The support moves with the window (the four non-core classes at 3×4 are
+   gone at 3×5) and the 3×3 motifs that die are replaced by combinations of crystal and
+   non-crystal motifs that do not. Running: the irreducible dangerous subset at 3×7
+   (`p2_thin_core.py`) and the exact full 3×6 LP (symmetric, ~1.9·10⁷ rows).
+   Column generation over the full 3×7 LP (`p2_thin_colgen.py`, `thin_price.c`) does not
    work as is: words outside the restricted set almost all contain a key the restricted LP
    never saw (675 950 of 679 842 at 3×4), and their reduced cost is undefined (h = 0 there gives
    violations of size |h|; pricing only closed words finds nothing although the value is
    short of 88/171). Pricing would need new cycles of keys, i.e. a potential over the whole
-   key graph. The decisive test is the full 3×6 LP solved exactly (GPU, 1.5·10⁸ words) and then
-   3×7 (2.3·10⁹ words, by symmetry ~3·10⁸).
+   key graph.
 
 **Program.**
 - A. *2-D slips.* Extend the exact glue-free 3×3 certificate to glue windows by the λ = 1/4

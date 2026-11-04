@@ -1,0 +1,7 @@
+3x5: 10177690 words, 1277797 rows (orbits), 146206 variables; value 0.509158, sum mu 1.0000 (setup 5s, LP 634s)
+  classes with mass > 0.001: 15 (6 outside crystals)
+  classes with mass > 0.0001: 15 (6 outside crystals)
+  classes with mass > 1e-05: 15 (6 outside crystals)
+  classes with mass > 1e-06: 15 (6 outside crystals)
+  classes with mass > 1e-08: 15 (6 outside crystals)
+  top: 0x05eec* 0.222, 0x056e8* 0.111, 0x0ad13* 0.111, 0x026b0 0.089, 0x09f69 0.044, 0x01bb9* 0.044, 0x00ede* 0.044, 0x00ed9* 0.044, 0x017b2* 0.044, 0x03d38* 0.044, 0x08dd3 0.044, 0x0cfe9 0.044, 0x28fcf* 0.044, 0x0527c 0.044, 0x0dfe9 0.022, 0x01abc 0.000, 0x0db6d 0.000, 0x0391c* 0.000, 0x01b1d* 0.000, 0x0389c* 0.000, 0x027b0* 0.000, 0x03a9c* 0.000, 0x01b9c* 0.000, 0x01a9d 0.000, 0x057e8* 0.000
