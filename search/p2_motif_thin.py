@@ -6,7 +6,7 @@ window this is exactly admissibility: every partial constraint lies inside a 3x3
 With few motifs these words are few, so k can go far beyond the full LP (3 x 8).  For each k:
 the LP value (largest density of a pseudo-measure on these windows, transfers of p2avg_lp.setup),
 and when it is 1/2 the largest kappa with density + kappa * phi <= 1/2.
-usage: CLASS=0x..,0x.. | FAMILIES=a,b:c,d  python3 p2_motif_thin.py KMAX   (run from search/)"""
+usage: CLASS=0x..,0x.. | MOTIFS=a,b:c,d | MOTIFS=all  python3 p2_motif_thin.py KMAX   (run from search/)"""
 import json
 import os
 import sys
@@ -26,7 +26,8 @@ def main():
     else:
         per = json.load(open('logs/p2_glue_vocab.json'))
         M = set()
-        for f in os.environ['FAMILIES'].split(':'):
+        fams = per if os.environ['MOTIFS'] == 'all' else os.environ['MOTIFS'].split(':')
+        for f in fams:
             M |= set(per[f])
     Marr = np.array(sorted(M))
     r = np.arange(64)

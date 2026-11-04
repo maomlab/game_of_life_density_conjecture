@@ -9,3 +9,5 @@ motifs ['0x56e8', '0x5eec', '0xad13']: 1223 3x3 windows
   value(0) = 0.506494
 3x7: 287412 patterns
   value(0) = 0.500000
+  kappa_LP = 0.500000 (1/2.00)
+3x8: 1326919 patterns

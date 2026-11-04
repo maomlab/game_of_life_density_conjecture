@@ -47,7 +47,7 @@ def lp(W, terms, P, glue0):
     A = sp.csc_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(N, nv))
     A.sum_duplicates()
 
-    def solve(rhs):
+    def solve(A, rhs, c0, x0bounds, sense):
         h = highspy.Highs()
         h.setOptionValue("output_flag", False)
         h.setOptionValue("solver", "ipm")
@@ -56,11 +56,12 @@ def lp(W, terms, P, glue0):
         inf = highspy.kHighsInf
         L = highspy.HighsLp()
         L.num_col_, L.num_row_ = nv, N
-        c = np.zeros(nv); c[0] = 1
+        c = np.zeros(nv); c[0] = c0
         lo, hi = np.full(nv, -30.0), np.full(nv, 30.0)
-        lo[0], hi[0] = -inf, inf
+        lo[0], hi[0] = x0bounds
         L.col_cost_, L.col_lower_, L.col_upper_ = c, lo, hi
-        L.row_lower_, L.row_upper_ = np.full(N, -inf), -rhs
+        L.sense_ = sense
+        L.row_lower_, L.row_upper_ = np.full(N, -inf), rhs
         L.a_matrix_.format_ = highspy.MatrixFormat.kColwise
         L.a_matrix_.start_, L.a_matrix_.index_ = A.indptr.astype(np.int32), A.indices.astype(np.int32)
         L.a_matrix_.value_ = A.data
@@ -68,18 +69,21 @@ def lp(W, terms, P, glue0):
         h.run()
         return h.getSolution().col_value[0]
 
-    v0 = solve(val)
+    # value(0) = min c with val + A h <= c (column 0 of A is -1)
+    v0 = solve(A, -val, 1, (-highspy.kHighsInf, highspy.kHighsInf), highspy.ObjSense.kMinimize)
     print(f"  value(0) = {v0:.6f}", flush=True)
     if v0 > 0.5 + 1e-7:
         return
-    lo_, hi_ = 0.0, 0.5
-    for _ in range(25):
-        mu = (lo_ + hi_) / 2
-        if solve(val + mu * glue0) <= 0.5 + 1e-8:
-            lo_ = mu
-        else:
-            hi_ = mu
-    print(f"  kappa_LP = {lo_:.6f} (1/{1 / lo_ if lo_ > 0 else float('inf'):.2f})", flush=True)
+    # kappa_LP = max mu with val + mu glue0 + A h <= 1/2: one LP, column 0 now carries glue0
+    Ak = A.tolil(copy=True)
+    Ak[:, 0] = glue0.reshape(-1, 1)
+    Ak = Ak.tocsc()
+    Ak.eliminate_zeros()
+    A_, A = A, Ak
+    kap = solve(Ak, 0.5 - val, 1, (0.0, 10.0), highspy.ObjSense.kMaximize)
+    A = A_
+    print(f"  kappa_LP = {kap:.6f} (1/{1 / kap if kap > 1e-9 else float('inf'):.2f})"
+          f"{' (cap: glue cannot occur)' if kap > 9.99 else ''}", flush=True)
 
 
 def main():

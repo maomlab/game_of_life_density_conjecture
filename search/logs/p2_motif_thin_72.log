@@ -1,0 +1,10 @@
+motifs ['0x15aa', '0x15ae', '0x1cae7', '0x2ad1', '0x391c', '0x3b1c', '0x52b9', '0x56e8', '0x57e8', '0x5aad', '0x5eec', '0x8af5', '0x8b75', '0x8b7d', '0xad13', '0xd769']: 1407 3x3 windows
+3x3: 1407 patterns
+  value(0) = 0.516129
+3x4: 4804 patterns
+  value(0) = 0.513514
+3x5: 19902 patterns
+  value(0) = 0.508065
+3x6: 82783 patterns
+  value(0) = 0.506494
+3x7: 368572 patterns

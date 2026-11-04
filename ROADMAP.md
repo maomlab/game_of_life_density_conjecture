@@ -109,6 +109,21 @@ Scripts: `p2_crystal_structure.py` (lattice, symmetry group, Fourier), `p2_cryst
    the (7,2), (5,3), (5,4) crystals have, together, a 3×4 certificate with **κ_LP = 1/74**:
    glue made only of those motifs costs at least φ/74 in every configuration.
 
+9. *Every crystal is the ground state of its own motifs (thin motif LPs).* `p2_motif_thin.py`
+   (κ now from one LP: max μ with val + μ φ + A h ≤ 1/2) on 3 × k strips restricted to the
+   allowed windows plus one lineage's glue classes (`logs/p2_motif_thin_*.log`) gives
+   **κ_LP = κ* exactly** for every lineage, at a small window: 3×3 (3,1), (4,3), (6,1);
+   3×4 (2,1), (3,2), (4,1), (7,1), (5,1) 1/42 and **(5,1)+(9,1) 1/68**; 3×5 **(5,2)+(7,3)
+   1/56**, (8,1) 1/58; 3×6 (5,3) 1/42, (5,4) 1/38 (both 0 up to 3×5). So among *all*
+   configurations, periodic or not, whose glue windows come from one crystal's vocabulary, that
+   crystal is the cheapest, and a window of ≤ 3×6 cells proves it. Consequences: (i) each
+   lineage has a floor equal to its present record: a longer arrangement of the (5,1)/(9,1)
+   motifs can never go below 1/68, nor one of the (5,2)/(7,3) motifs below 1/56; the record can
+   only fall through new motifs; (ii) the per-family fixed point asked about in the
+   re-evaluation exists one level up, per vocabulary rather than per family. The three core
+   (7,2) motifs at 3×7 hit the cap κ_LP = 10 (they cannot carry glue alone). Running: the
+   (7,2) vocabulary and the union of all 124 classes at 3×7.
+
 **Program.**
 - A. *2-D slips.* Extend the exact glue-free 3×3 certificate to glue windows by the λ = 1/4
   trade-off LP, and map the slack of every window of each crystal: is the positive slack

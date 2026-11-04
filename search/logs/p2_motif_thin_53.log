@@ -1,0 +1,17 @@
+motifs ['0x27b0', '0x2ed1', '0x52f8', '0x57a8', '0x5e69', '0x7331', '0xc27f', '0xc47a', '0xcbe1', '0xce69', '0xcfe3']: 1359 3x3 windows
+3x3: 1359 patterns
+  value(0) = 0.500000
+  kappa_LP = 0.000000 (1/inf)
+3x4: 4228 patterns
+  value(0) = 0.500000
+  kappa_LP = 0.000000 (1/inf)
+3x5: 16620 patterns
+  value(0) = 0.500000
+  kappa_LP = 0.000000 (1/inf)
+3x6: 67607 patterns
+  value(0) = 0.500000
+  kappa_LP = 0.023810 (1/42.00)
+3x7: 296574 patterns
+  value(0) = 0.500000
+  kappa_LP = 0.023810 (1/42.00)
+3x8: 1361031 patterns
