@@ -1,0 +1,52 @@
+motifs of 5,1, 9,1: 25 classes, 384 glue windows; 1575 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.011905 (1/84.00): density + kappa phi <= 1/2 on every pseudo-measure
+motifs of 3,1: 13 classes, 200 glue windows; 1391 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.020000 (1/50.00): density + kappa phi <= 1/2 on every pseudo-measure
+motifs of 5,2, 7,3: 14 classes, 216 glue windows; 1407 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.000000 (1/65075262.06): density + kappa phi <= 1/2 on every pseudo-measure
+motifs of 2,1, 3,1, 3,2, 4,1, 5,1, 5,2, 4,3, 6,1, 7,1, 5,3, 8,1, 7,2, 5,4, 9,1, 7,3: 124 classes, 1822 glue windows; 3013 windows with the allowed ones
+  value(0) = 0.516129 (largest density of a pseudo-measure on these windows)
+motifs of 2,1: 4 classes, 56 glue windows; 1247 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.000000 (1/7430739.27): density + kappa phi <= 1/2 on every pseudo-measure
+motifs of 3,2: 13 classes, 200 glue windows; 1391 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.000000 (1/9099506.98): density + kappa phi <= 1/2 on every pseudo-measure
+motifs of 4,1: 12 classes, 192 glue windows; 1383 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.000000 (1/55063683.28): density + kappa phi <= 1/2 on every pseudo-measure
+motifs of 5,1: 20 classes, 304 glue windows; 1495 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.022727 (1/44.00): density + kappa phi <= 1/2 on every pseudo-measure
+motifs of 5,2: 14 classes, 216 glue windows; 1407 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.000000 (1/65075262.06): density + kappa phi <= 1/2 on every pseudo-measure
+motifs of 4,3: 11 classes, 148 glue windows; 1339 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.023810 (1/42.00): density + kappa phi <= 1/2 on every pseudo-measure
+motifs of 6,1: 7 classes, 100 glue windows; 1291 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.038462 (1/26.00): density + kappa phi <= 1/2 on every pseudo-measure
+motifs of 7,1: 8 classes, 108 glue windows; 1299 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.000000 (1/16146493.59): density + kappa phi <= 1/2 on every pseudo-measure
+motifs of 5,3: 11 classes, 168 glue windows; 1359 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.000000 (1/3392549.21): density + kappa phi <= 1/2 on every pseudo-measure
+motifs of 8,1: 14 classes, 210 glue windows; 1401 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.013514 (1/74.00): density + kappa phi <= 1/2 on every pseudo-measure
+motifs of 7,2: 16 classes, 216 glue windows; 1407 windows with the allowed ones
+  value(0) = 0.516129 (largest density of a pseudo-measure on these windows)
+motifs of 5,4: 10 classes, 152 glue windows; 1343 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.000000 (1/7508684.08): density + kappa phi <= 1/2 on every pseudo-measure
+motifs of 9,1: 16 classes, 240 glue windows; 1431 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.013889 (1/72.00): density + kappa phi <= 1/2 on every pseudo-measure
+motifs of 7,3: 14 classes, 216 glue windows; 1407 windows with the allowed ones
+  value(0) = 0.500000 (largest density of a pseudo-measure on these windows)
+  kappa_LP = 0.000000 (1/65075262.06): density + kappa phi <= 1/2 on every pseudo-measure

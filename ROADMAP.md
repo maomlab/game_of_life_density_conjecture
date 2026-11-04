@@ -76,6 +76,20 @@ Scripts: `p2_crystal_structure.py` (lattice, symmetry group, Fourier), `p2_cryst
    topological feature seen is the glide, which makes the space-time lattice a twisted 3-torus
    rather than (spatial torus) × (time circle). Set aside.
 
+7. *Lineages and motif-restricted LPs (r = 10).* (9,1) shares 11 of its 16 glue classes with
+   (5,1) and brings 1 new; (7,3) is the 41-cell orbit, all (5,2) motifs; the vocabulary goes
+   123 → 124 → 124. So crystals come in lineages, and a longer arrangement of the same motifs
+   lowers κ* ((5,1) 1/42 → (9,1) 1/68): a fixed point in motifs is not one in κ.
+   `p2_motif_lp.py FAMILIES` restricts the 3×3 LP to the allowed windows plus the glue of those
+   families' minimizers (`logs/p2_motif_lp.log`). Local certificates exist for some lineages:
+   κ_LP = κ* exactly for (3,1) 1/50, (4,3) 1/42, (6,1) 1/26; (5,1) 1/44, (8,1) 1/74, (9,1)
+   1/72, (5,1)+(9,1) 1/84 (so that lineage can never go below 1/84, periodic or not). κ_LP = 0
+   for (2,1), (3,2), (4,1), (5,2), (7,1), (5,3), (5,4), (7,3); the (7,2) motifs alone give the
+   fake 16/31, as do all 124 classes together. The dangerous configurations narrow to the
+   motifs whose cost is not local plus cross-lineage combinations. Next: 3×4 restricted LPs for
+   the κ_LP = 0 lineages (`ROWS=4`, `logs/p2_motif_lp34.log`, running), and the smallest motif
+   sets whose union gives value > 1/2 (the cross-lineage interactions).
+
 **Program.**
 - A. *2-D slips.* Extend the exact glue-free 3×3 certificate to glue windows by the λ = 1/4
   trade-off LP, and map the slack of every window of each crystal: is the positive slack

@@ -7,8 +7,11 @@ glue windows of a motif set M and ask
   - kappa_LP: the largest mu with density + mu * phi <= 1/2 for all such pseudo-measures.
 kappa_LP > 0 would be a local proof (a window certificate) that glue made of M costs density;
 value(0) > 1/2 means the relaxation builds fake solutions out of M alone.
-usage: python3 p2_motif_lp.py [FAMILY ...]   (motifs of these families; default: all)
+ROWS=4: the 3x4 pair window instead, keeping the patterns whose two 3x3 sub-windows are allowed
+or glue of M (phi is still the frequency of glue among the 3x3 windows).
+usage: [ROWS=4] python3 p2_motif_lp.py [FAMILY ...]   (motifs of these families; default: all)
        (run from search/)"""
+import os
 import json
 import sys
 from fractions import Fraction as F
@@ -66,8 +69,8 @@ def solve(A, rhs_val, nv):
 
 
 def main():
-    W, cons, terms = setup(3, 3)
-    assert [tuple(q) for q in W] == PAIR
+    rows = int(os.environ.get('ROWS', '3'))
+    W, cons, terms = setup(3, rows)
     pats = admissible_patterns(W, cons)
     ok = np.zeros(1 << 18, dtype=bool)
     ok[np.load(CACHE)] = True
@@ -77,12 +80,25 @@ def main():
     M = set()
     for f in fams:
         M |= set(per[f])
-    glue = ~ok[pats]
-    inM = np.isin(canon[pats], np.array(sorted(M)))
+    Marr = np.array(sorted(M))
+    idx = {tuple(q): k for k, q in enumerate(W)}
+    centres = [0] if rows == 3 else [-1, 0]
+    glue = np.zeros(len(pats), dtype=bool)
+    bad = np.zeros(len(pats), dtype=bool)
+    for c in centres:            # the 3x3 sub-windows, as codes in PAIR order
+        sub = np.zeros(len(pats), dtype=np.int64)
+        for n, (i, j, t) in enumerate(PAIR):
+            sub |= ((pats >> idx[(i, j + c, t)]) & 1) << n
+        gl = ~ok[sub]
+        if c == 0:
+            g0 = gl                  # phi: glue frequency of the 3x3 window at the origin
+        glue |= gl
+        bad |= gl & ~np.isin(canon[sub], Marr)
+    inM = ~bad
     keep = ~glue | (glue & inM)
     P = pats[keep]
-    g = glue[keep].astype(float)
-    print(f"motifs of {', '.join(fams)}: {len(M)} classes, {int((glue & inM).sum())} glue windows; "
+    g = g0[keep].astype(float)
+    print(f"3x{rows}, motifs of {', '.join(fams)}: {len(M)} classes, {int((glue & inM).sum())} glue windows; "
           f"{len(P)} windows with the allowed ones", flush=True)
     A, val, nv = build(W, cons, terms, P)
     v0 = solve(A, val, nv)
