@@ -15,6 +15,60 @@ See `paper/gol_density.pdf`.
 The directions below are ordered by expected value per unit of effort. Each one has a concrete
 first step and a stopping rule, so that effort goes where it pays.
 
+## Re-evaluation (2026-11-04): can the enumerations finish the proof?
+
+Question (user, before Lean for the families with |a| + |b| = 7, 8): is there a fixed point that
+makes the glue enumeration comprehensive, or can ever larger patterns appear as the families grow?
+
+**Answer: no fixed point; the enumerations cannot finish the proof on their own.**
+- *Inside one family there is a fixed point.* A configuration invariant under (a, b) is a word,
+  its period-2 histories are walks in a finite de Bruijn graph, and a 1-D problem always has an
+  exact finite certificate (the heaviest-walk potential, a Bellman–Ford fixed point: 24 iterations
+  for (3,1), 118 for (5,1)). That is why every family closes exactly. The graph grows like
+  2^(4r), r = |a| + |b|, and nothing acts across families.
+- *Across families κ is an infimum over infinitely many graphs*, each of which can have a new
+  cheapest cycle (glue crystal). It has happened: φ/50 held on every torus up to 40 cells and
+  failed at 41 ((5,2), 1/56); the glue of the 20/39 vertex first appears on 40-cell tori. Values by
+  r = 3 … 7: 1/14 | 1/50 | 1/26, 1/48 | 1/42 | 1/56, 1/42, 1/26: no trend, no bound. The glue
+  *patterns* are a fixed finite list (43 728); what grows is the arrangement that places them most
+  cheaply.
+- *Families and tori cover only periodic configurations.* In 2-D the densest configurations of a
+  local rule can all be aperiodic (an aperiodic tile set counted as density 1, next to the all-0
+  configuration), so even all families at once would need a theorem that periodic oscillators
+  approximate the others; none is known for Life.
+- *The allowed set is finite and its closure stopped (1 191 windows)*, but "nothing new in anything
+  searched" is not completeness: a window that occurs only in larger density-1/2 orbits gives
+  κ = 0 there, and completeness is a statement about all configurations.
+- *Locality.* Compensation checked within a fixed radius is a window LP (constraint in "Period 2:
+  new ideas" below), and the LP stays above 1/2 on every solved window (excess ×0.93 per cell). If
+  it does on every window, no local proof of any size exists: a proof must carry information an
+  unbounded distance. The family certificates do, but only along the cylinder and with a window
+  that grows with r (D = r), which is also why r = 7, 8 are expensive in Lean.
+- *Weak evidence for a uniform κ.* On a torus of N cells with glue the deficit is a whole number of
+  cells (given completeness), so κ ≥ 1/(2N) there; the danger is deficit 1 with glue proportional
+  to N. Worst ratios found: 50 glue windows per missing cell (N = 25, the maximum 2N), 56 (N = 41),
+  nothing worse for N ≤ 50. κ → 0 would not disprove the conjecture, only this form of the strategy.
+- *All of this is period 2*; the conjecture covers every period (3 proved; 5, 7 not certifiable
+  on 3×3).
+
+**What could finish it** (new ideas, not more enumeration):
+1. *A finite but non-local certificate*: transfers computed by a finite automaton reading along a
+   line. The class contains the window certificates (no memory) and the family potentials, and
+   can move charge an unbounded distance (along a wall). If the true transfer is regular there is
+   a fixed point (the automaton's states stop growing). The ×0.93 decay is consistent with this
+   but does not distinguish it from a transfer that needs infinitely many states. Pilot: thin
+   windows (3 columns × unbounded height).
+2. *A structural (Peierls-type) theorem*: every glue cluster is bounded, or a line defect whose
+   cost per length is the family value of its direction, and junctions cost ≥ 0; then κ is a
+   minimum over directions, plus a lemma bounding steep directions by shallow ones (human
+   mathematics; the families supply the numbers).
+
+**Decision.** Lean for r = 7, 8 is deferred: it would certify κ values already exact in Python,
+and each family proof adds only its own period vector (r ≤ 6 was already covered by
+`oscillator_density_le_half_of_short_period17` and `period2_density_le_half_of_period_sq26`).
+Next: (i) exact κ* for r = 8, 9 with a builder that keeps only the states on bi-infinite walks
+((5,2): 41 604 of 2^28 states), to test whether κ keeps falling; (ii) the automaton-transfer pilot.
+
 ## Re-evaluation (2026-10-31): where the method stands
 
 **Done.** M0–M3 and M5 of OBJECTIVES.md; M4 (the full conjecture) is open. Every direction on
