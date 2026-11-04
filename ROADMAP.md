@@ -148,8 +148,18 @@ Scripts: `p2_crystal_structure.py` (lattice, symmetry group, Fourier), `p2_cryst
    bound for the full 3×7 LP: **the 3×7 thin window cannot prove the period-2 bound** (excess
    ×0.85 from 3×6). The support moves with the window (the four non-core classes at 3×4 are
    gone at 3×5) and the 3×3 motifs that die are replaced by combinations of crystal and
-   non-crystal motifs that do not. Running: the irreducible dangerous subset at 3×7
-   (`p2_thin_core.py`) and the exact full 3×6 LP (symmetric, ~1.9·10⁷ rows).
+   non-crystal motifs that do not. `p2_thin_core.py` (drop classes while the value stays
+   > 1/2): **the irreducible dangerous set at 3×7 has 8 classes**, the core three, 0x28fcf
+   ((7,1)) and four in no crystal (0x026b0, 0x0527c, 0x08dd3, 0x0cfe9): value 0.501650, and
+   exactly 1/2 without any one of them. So the core motifs survive at 3×7 only with companions
+   from another lineage and from no lineage. A motif set whose restricted thin LP stayed > 1/2
+   for every k would contain a period-2 configuration of density > 1/2 (`prop:thin` applied to
+   the restricted rule): the 8-class set at 3×8, 3×9 is a counterexample search in a tiny
+   subshift (running). Also running: the exact full 3×6 LP (symmetric, ~1.9·10⁷ rows).
+   The (7,2) vocabulary still has κ_LP = 0 at 3×8 (value 1/2): it is the one lineage not
+   certified, and since every family with |a| + |b| ≤ 10 has κ* > 0, a zero-cost use of its
+   glue would have to be non-periodic or in a longer family (or the allowed set incomplete:
+   see the closure TODO).
    Column generation over the full 3×7 LP (`p2_thin_colgen.py`, `thin_price.c`) does not
    work as is: words outside the restricted set almost all contain a key the restricted LP
    never saw (675 950 of 679 842 at 3×4), and their reduced cost is undefined (h = 0 there gives
