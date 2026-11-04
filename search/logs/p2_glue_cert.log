@@ -1,0 +1,16 @@
+(2,1) kappa 1/14: |W|=14, 652 patterns, scope 14 cells, 582 with glue (0s)
+potential: fixed point after 11 iterations, 563 states, values 0..42 (0s)
+exact check: max 14 <= C = 14: True; extra = p g on every pattern: True
+wrote CertGlue2x1: 50289 bytes, R=8, files=1, den=28, c=14, P=1 (0s)
+(3,2) kappa 1/26: |W|=22, 74879 patterns, scope 18 cells, 70692 with glue (1s)
+potential: fixed point after 60 iterations, 68967 states, values 0..104 (1s)
+exact check: max 26 <= C = 26: True; extra = p g on every pattern: True
+wrote CertGlue3x2: 1047621 bytes, R=8, files=4, den=52, c=26, P=1 (2s)
+(4,1) kappa 1/48: |W|=22, 170507 patterns, scope 18 cells, 164552 with glue (1s)
+potential: fixed point after 47 iterations, 141870 states, values 0..240 (2s)
+exact check: max 48 <= C = 48: True; extra = p g on every pattern: True
+wrote CertGlue4x1: 1648853 bytes, R=8, files=4, den=96, c=48, P=1 (2s)
+(5,1) kappa 1/42: |W|=26, 2225380 patterns, scope 18 cells, 2143830 with glue (48s)
+potential: fixed point after 118 iterations, 1812790 states, values 0..252 (51s)
+exact check: max 42 <= C = 42: True; extra = p g on every pattern: True
+wrote CertGlue5x1: 16882647 bytes, R=8, files=4, den=84, c=42, P=1 (61s)
