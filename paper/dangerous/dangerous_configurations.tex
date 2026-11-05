@@ -55,7 +55,7 @@ most half of its cells are live, on average over its generations and over large 
 period $2$ the best proven bound is $0.50825$, from local certificates checked in Lean; but every
 linear program on a finite window that we solved stays above $1/2$ ($16/31$ on the $3\times3$
 pair window). Its optimal solutions are assembled from pieces of real oscillators joined by
-windows that occur in no oscillator of density $1/2$. We call these windows glue.
+windows that occur in no small oscillator of density $1/2$. We call these windows glue.
 
 We ask whether a proof can discharge away from the glue and then show that real configurations
 pay for every glue window: a dangerous-configurations strategy with the glue windows as the
@@ -75,12 +75,16 @@ built almost entirely from the glue windows of the $(5,1)$ crystal: cheaper glue
 arrangements of known motifs, so a fixed point in the motifs is not one in $\kappa$. Yet each
 lineage's constant is local: restricted to its glue, the window linear program on a strip three
 cells wide proves it exactly, so a lineage's record is also its floor. The relaxation's fake
-solutions use glue that cannot stand alone, and still exceed $1/2$ on $3\times7$ strips. Every period-2 orbit on
+solutions use motifs that cannot stand alone, and still exceed $1/2$ on $3\times7$ strips. Every period-2 orbit on
 every twisted torus with at most $50$ cells has density at most $\frac12-\varphi/56$ (with at
 most $40$ cells, $\frac12-\varphi/50$), and the bound is attained on $41$ cells; for $3\times4$
 windows, every orbit on a torus with at most $40$ cells has density at most $\frac12-\varphi/70$.
 What remains is to show that $\kappa$ stays bounded away from $0$ and to find an inequality that
-charges glue beyond a fixed radius, which no window linear program can do.
+charges glue beyond a fixed radius, which no window linear program can do. But the list of glue is
+incomplete: an exact computation for vertical period $8$ finds $31$ glue classes, the three that
+carry the $3\times3$ excess among them, in oscillators of density exactly $1/2$ (one on an
+$8\times14$ torus, so $\kappa=0$ for the family $(7,4)$), and with them allowed the allowed windows
+alone reproduce the $3\times3$ and $3\times4$ fake solutions.
 
 The family bounds are min-ratio cycle problems on de Bruijn graphs, restricted to the states on
 bi-infinite walks and solved with Bellman--Ford and Dinkelbach iterations in integer arithmetic. The torus bounds combine these with satisfiability
@@ -186,6 +190,17 @@ The result is $1\,191$ allowed $3\times3$ windows; everything else that is admis
 (\cref{fig:windows}). The same construction on the $3\times4$ window, closed in three rounds, gives
 $2\,500$. The torus computations of \cref{sec:tori} show that no density-$1/2$ orbit on a torus with
 at most $50$ cells ($3\times3$) or $40$ cells ($3\times4$) contains a glue window.
+
+\paragraph{Correction: the list is incomplete.} Cylinders of width $7$ and $8$, computed exactly in
+the same way (all density-$1/2$ cycles of the transfer graph, $2.7\cdot10^9$ edges for width $8$),
+show that width $7$ adds nothing but width $8$ has density-$1/2$ histories through $31$ glue
+classes, among them the three $(7,2)$ motifs that carry the $3\times3$ excess
+(\cref{sec:open}). One of them is an oscillator on an $8\times14$ torus, invariant under
+$(7,4)$ ($56$ cells), with $64$ glue windows among its $112$. With these classes allowed, the
+allowed windows alone give the full values $16/31$ ($3\times3$) and $88/171$ ($3\times4$). So
+glue here means glue relative to tori with at most $52$ cells and cylinders of width at most $7$;
+the fake solutions of small windows are made of windows that real density-$1/2$ oscillators
+contain. The family constants below are exact for this definition, but $\kappa^\ast(7,4)=0$.
 
 Glue is not impossible structure. Every glue window of the $3\times3$ fake solutions extends to the
 centre of a $13\times13$ box obeying Life in both phases, and glue windows occur in real orbits
@@ -600,7 +615,7 @@ and $(8,1)$ on $3\times5$; $(5,3)$, $(5,4)$ on $3\times6$. So no configuration, 
 whose glue comes from one lineage is cheaper than that lineage's crystal: the record can fall
 further only through new glue.
 
-\paragraph{The fake solutions are made of glue that cannot stand alone.} The optimum of the full
+\paragraph{The fake solutions are made of motifs that cannot stand alone.} The optimum of the full
 $3\times4$ strip LP ($88/171$) uses only $8$ glue classes, three of them, all from the $(7,2)$
 crystal, carrying most of the mass. With only these $8$, glue cannot occur at all on a $3\times7$
 strip: the relaxation is built from patterns consistent over four rows that cannot be continued.
@@ -608,7 +623,9 @@ The full $3\times5$ strip LP, solved exactly with its symmetries ($0.509158$), a
 $15$ classes, and these still give $0.5056$ on $3\times7$. Eight of them suffice: the three
 $(7,2)$ motifs, one of $(7,1)$ and four that occur in no crystal. So the strip LP does not reach
 $\frac12$ at $3\times7$, and the glue it uses changes with the window: motifs that die are
-replaced by combinations from several lineages and from no lineage at all.
+replaced by combinations from several lineages and from no lineage at all. The three $(7,2)$
+motifs do occur, with other glue, in density-$1/2$ oscillators of vertical period $8$
+(\cref{sec:glue}): they are not orphans in the plane, only in these restricted rules.
 
 \paragraph{A non-local inequality.} The evidence says what a proof must show, not how. The family
 certificates are global objects (potentials on de Bruijn states of one symmetry class), and the
