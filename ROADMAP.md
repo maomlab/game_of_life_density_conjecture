@@ -60,11 +60,16 @@ Potentials of the exact vertical-period certificates: max π = p for p = 4 … 8
 fully live column, so no block of columns has more excess than one column (bounded discrepancy,
 linear in the height); not a closed-form rule (π varies by up to p − 1 at fixed column counts).
 `vper_sym.c`: potentials on classes of keys (rotations × phase swap × flip, order 4p) in a hash
-table, quotient tight graph; reproduces p = 5, 6, 7 exactly; p = 8 check and p = 9 running.
+table, quotient tight graph; reproduces p = 5, 6, 7, 8 exactly (now with dynamic scheduling).
+**p = 9 (4.0·10¹⁰ words, 9·10⁷ key classes, 1.9 h on 11 threads; `logs/vper_sym_9.log`): density
+≤ 1/2 for every period-2 oscillator with vertical period 9, and no glue window at all on its
+density-1/2 cycles** (not even the 31 classes). So the exact closure over vertical periods ≤ 9 is
+A1, and A1 is also closed for every family with |a| + |b| ≤ 10 (κ* > 0 relative to A1) and,
+in the 143-class probe, for vertical periods ≤ 11. Vertical period 10 (~6·10¹¹ words, ~10⁹ key
+classes) is out of reach with this code.
 
-**Next.** (i) Does the closure keep growing with the period? Vertical period 9 (needs potentials
-on 2^36 keys: symmetry-reduced hashing) and the allowed-only thin LP for the enlarged set at
-3×7, 3×8 (if it reaches 1/2, a corrected strategy with a larger allowed set is still possible).
+**Next.** (i) Does the closure keep growing with the period? Done for vertical periods ≤ 9 and
+families r ≤ 10: it is A1 (period 8 only). The allowed-only thin LP for A1 reaches 1/2 at 3×7.
 (ii) What are the density-1/2 period-8 oscillators that carry the 31 classes (the tight
 cycles of `vper_tight`): one structure or many? **Answer** (`p2_vper_cycles.py 8 logs/vper8`,
 `vper_tight` now also writes the cycle words): the 2 076 words on density-1/2 cycles form 49

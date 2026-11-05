@@ -1,0 +1,9 @@
+pass 1: 40382681232 words (1182s)
+  key classes: 90087432 (table 268435456)
+pass 2: 40382681232 words (2314s)
+pass 3: 40382681232 words (3321s)
+pass 4: 40382681232 words (4177s)
+vertical period 9: 40382681232 words; Bellman-Ford converged after 4 passes (max potential 9): density <= 1/2
+tight words: 1371574995
+quotient tight graph: 12856718 classes, 38549025 edges stored, 127 classes on cycles
+words on density-1/2 cycles: 2922; window codes on them: 216 (0 not allowed) (6766s)

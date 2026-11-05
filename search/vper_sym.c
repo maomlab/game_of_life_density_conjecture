@@ -125,19 +125,26 @@ static void dfs(job *J, int *w, int d) {
     }
 }
 
+static uint64_t next_item;           /* work items: (start pair, third row), taken dynamically */
+
 static void *run(void *arg) {
     job *J = arg;
     int w[32];
-    for (int s = J->id; s < 4096; s += NTH) {
+    for (;;) {
+        uint64_t it = __atomic_fetch_add(&next_item, 1, __ATOMIC_RELAXED);
+        if (it >= 4096 * 64) break;
+        int s = (int)(it >> 6), r = (int)(it & 63);
         w[0] = s >> 6; w[1] = s & 63;
         if (!reach_bit(P, s, s)) continue;
-        dfs(J, w, 2);
+        if (!good[w[0] | w[1] << 6 | r << 12] || !reach_bit(P - 1, w[1] * 64 + r, s)) continue;
+        w[2] = r;
+        dfs(J, w, 3);
     }
     return NULL;
 }
 
 static uint64_t pass(job *J, int ph) {
-    phase = ph; changed = 0;
+    phase = ph; changed = 0; next_item = 0;
     pthread_t th[64];
     for (int i = 0; i < NTH; i++) { J[i].words = 0; J[i].cnt = 0; pthread_create(&th[i], NULL, run, &J[i]); }
     uint64_t words = 0;
