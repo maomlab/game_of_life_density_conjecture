@@ -1,0 +1,22 @@
+⚠ [9047/9051] Replayed GolDensity.Defs
+warning: GolDensity/Defs.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [9051/9051] Built GolDensity.Certs.VBits6Chk22 (662s)
+Build completed successfully (9051 jobs).
+      674.80 real       424.83 user        37.75 sys
+          9066250240  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1391874  page reclaims
+                1569  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               97773  voluntary context switches
+              545929  involuntary context switches
+         71433898004  instructions retired
+         31848153315  cycles elapsed
+           302573688  peak memory footprint

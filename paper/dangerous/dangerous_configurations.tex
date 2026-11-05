@@ -134,8 +134,8 @@ oscillator with vertical period at most $9$, and the cost of glue for periods up
 (\cref{sec:cylinders}).
 \item \emph{Glue costs density on every small torus}, by an exhaustive search with a SAT method
 that splits each question by the glue pattern of one window (\cref{sec:tori}).
-\item \emph{Lean theorems} for the families with $|a|+|b|\le6$ and for vertical periods $4$ and
-$5$ (\cref{sec:lean}), and an account of what is missing (\cref{sec:open}).
+\item \emph{Lean theorems} for the families with $|a|+|b|\le6$ and for vertical periods $4$, $5$
+and $6$ (\cref{sec:lean}), and an account of what is missing (\cref{sec:open}).
 \end{enumerate}
 \Cref{fig:tradeoff} summarizes the picture: the relaxation gains density, real configurations with
 glue lose it.
@@ -375,7 +375,7 @@ pairs under the symmetries, agree on every count up to $p=8$.
 \begin{proposition}\label{prop:vper}
 Every period-2 oscillator with vertical period $p\le9$ has density at most $1/2$.
 \end{proposition}
-For $p\le5$ this was known (\cref{sec:lean}); for $p=6,\dots,9$ it is new and computational. The
+For $p\le6$ it is a theorem of Lean (\cref{sec:lean}); for $p=7,8,9$ it is new and computational. The
 cost of glue relative to A1 is $\kappa^\ast=1/24$, $1/40$, $1/42$, $1/32$ for $p=4,\dots,7$; for
 $p\le3$ no glue occurs on any cycle (LP over circulations of columns, solved per class of columns
 under the symmetries).
@@ -498,14 +498,20 @@ standard three are used.
 \lean{VPeriod5.lean}); the case $(0,5)$ is new in Lean for period $2$. The window is three columns of the cylinder, all $p$ rows and both generations, with Life
 checked forward and backward in time modulo $(0,p)$; the horizontal transfer is minus the
 Bellman--Ford potential of \cref{sec:cylinders}, and a vertical and a time transfer spread the
-density over the middle column and both generations. For $p=6$ the certificate checks exactly in
-integer arithmetic ($1.2\cdot10^7$ patterns), but the kernel's branch and bound visits
-$3.7\cdot10^7$ nodes and keeps every intermediate term of a lemma in memory (over $50$\,GB for one
-of $4\,096$ lemmas); $p\ge7$ is out of reach with this encoding.
+density over the middle column and both generations. For $p=6$ this branch and bound needs over
+$50$\,GB for a single lemma, so the case $p=6$ (file \lean{VPeriod6Bits.lean}) is bitsliced
+instead (\lean{Bitslice.lean}, \lean{VPeriodBits.lean}): for a fixed middle column, one natural
+number has a bit for each of the $2^{24}$ pairs of side columns, the Life rule is a gate circuit
+on such numbers, and the kernel's big-number arithmetic checks the potential inequality on all pairs
+at once. A proved lemma says what each bit means, and telescoping along the columns gives the bound
+for any potential that passes the $4\,096$ checks, so the Bellman--Ford potential (six threshold
+planes of $2^{24}$ bits) is data and needs no proof. The same route checks $p=4$ in $30$ seconds;
+$p=7$ has $16$ times as many pairs per check and $4$ times as many checks.
 
 \begin{table}[t]
 \centering
-\caption{The Lean certificates (\lean{search/p2\_glue\_cert.py}, \lean{search/vper\_cert.py}): window
+\caption{The Lean certificates (\lean{search/p2\_glue\_cert.py}, \lean{search/vper\_cert.py},
+\lean{search/vper\_bits\_lean.py}): window
 cells, admissible window patterns, certificate data, and kernel checking time.}
 \label{tab:lean}
 \small
@@ -520,6 +526,7 @@ family $(4,1)$ & $22$ & $170\,507$ & $1.6$\,MB & \LeanTimeFourOne \\
 family $(5,1)$ & $26$ & $2\,225\,380$ & $17$\,MB & \LeanTimeFiveOne \\
 vertical period $4$ & $24$ & $50\,523$ & $0.5$\,MB & $15$ CPU-minutes \\
 vertical period $5$ & $30$ & $803\,109$ & $1.4$\,MB & \LeanTimeVFive \\
+vertical period $6$ & $36$ & $11\,736\,534$ & $7.3$\,MB & $3.6$ CPU-hours \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -582,7 +589,8 @@ glue.
 \item strip LPs: \lean{search/p2\_motif\_thin.py}, \lean{search/p2\_thin\_support.py},
 \lean{search/p2\_thin\_vertex.py}, \lean{search/p2\_thin\_seams.py};
 \item tori: \lean{search/p2\_glue\_cluster.py}, \lean{search/p2\_kappa\_tori.py};
-\item Lean certificates: \lean{search/p2\_glue\_cert.py}, \lean{search/vper\_cert.py};
+\item Lean certificates: \lean{search/p2\_glue\_cert.py}, \lean{search/vper\_cert.py},
+\lean{search/vper\_bits\_lean.py};
 \item figures: \lean{paper/dangerous/figures}.
 \end{itemize}}
 

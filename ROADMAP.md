@@ -139,12 +139,27 @@ edge, not just the core, and as a table over 2⁴ʳ states it is 2³² entries a
 potential (decision tree over the admissible states E, or a sum of local tables found by LP), or a
 Lean-checkable trimming argument reducing to the core.
 
-**To make these theorems (one-time work).** Gate lists evaluated by an interpreter, with
-testBit (eval c) s = evalBool c (bits of s) by induction (`Nat.testBit_and/or/xor`); lemmas for the
-masks var i, the repetition (a · rep) and the spread; then the identity already checked in
-`vper_cert.py` (certificate total = live(M) − p + h(L, M) − h(M, R)) connects the bitsliced check to
-the GCert statement used by `VPeriod4/5.lean`, or a direct telescoping proof over columns replaces
-GCert. After that each p is generated data: p = 6 and p = 7 become Lean theorems.
+**Done: the soundness layer and vertical period 6 (2026-11-05).** `GolDensity/Bitslice.lean`
+(masks over 2ⁿ slots; Life as a gate circuit, `lifeB_spec` by `decide` on 512 cases; `testBit_bad`:
+bit (L, R) of the bad mask of M is `!edgeOK p L M R`; the potential as nested threshold planes with
+row and column views; `vchk_sound`: a passing check gives live(M) + h(L, M) ≤ p + h(M, R) on every
+valid triple) and `GolDensity/VPeriodBits.lean` (columns of an oscillator are valid triples;
+telescoping; `vperiod_density_le_half : nestedOK T → (∀ M, vchk p T M) → DensBound2 (0, p) (1/2)`).
+GCert is bypassed, and the potential is data: chunk assembly needs no lemma. Generator
+`search/vper_bits_lean.py`, build `search/vper_bits_build.sh P FILES JOBS`.
+- p = 4: `period2_density_le_half_of_vperiod4_bits`, 31 s (against 15 CPU-min).
+- **p = 6: `period2_density_le_half_of_vperiod6`, `…hperiod6` (new, |s|² = 36)**, standard axioms;
+  potential 0..6 on 2 309 999 pairs (11 736 534 edges), 6 planes, 7.3 MB; 4 096 checks in 32 modules,
+  3.6 CPU-h user (5.7 h of module wall time, 3 in parallel on a loaded machine), ≤ 9.4 GB per module.
+- Negative test (PERTURB=1): the kernel rejects exactly the perturbed column.
+- **p = 7 next:** per check 16× the slots (2²⁸), 4× the columns (16 384): ≈ 230 CPU-h as is.
+  Symmetry: the least Bellman–Ford potential is invariant under the row rotations, the vertical
+  flip and the phase exchange (28 for p = 7; the left–right flip reverses edges and is not used),
+  so check one M per orbit (≈ 600) and prove invariance of the planes in the kernel: a symmetry
+  permutes the bits of the slot index, i.e. O(p) delta swaps (masked shifts) per plane, plus a
+  lemma that `edgeOK` and `liveBits` commute with it. Estimate ≈ 8–10 CPU-h; memory per check at
+  2²⁸ slots (masks of 32 MB, hundreds of gates) still to measure, possibly splitting slots by R.
+  p = 8 (≈ 2³² slots, 65 536 columns) needs the hybrid (enumerate rows, bitslice the rest).
 
 ## A1 is not closed: family (7,4) (2026-11-05)
 
@@ -280,12 +295,13 @@ in Python through the emitted trees; penalty steps merged per row and generation
   2.8·10⁶ branch-and-bound nodes, 1.4 MB data; the prefix lemmas must be small because kernel memory
   grows with the nodes of one lemma (R = 8: 36 GB and climbing; R = 11, 2 048 lemmas, at most
   14 569 nodes each: ~5 GB per module), 32 modules, ~7 CPU-h on 4 parallel builds.
-- **p = 6: not feasible on this machine.** The certificate checks exactly in Python (1.17·10⁷
+- **p = 6: not feasible on this machine with this encoding** (proved instead by bitsliced checks,
+  see "Lean at scale" above). The certificate checks exactly in Python (1.17·10⁷
   patterns, 4.9 MB data, 3.7·10⁷ branch-and-bound nodes in column-major order, 2.6× fewer than
   row-major), but one prefix lemma of 4 096 grew to a **53 GB** footprint in the kernel (memory is
   not released within a declaration; the kernel annotates the 2·10⁵-leaf transfer tree and keeps
   every intermediate term), and at the measured ~190 nodes/s the whole check is ≥ 50 CPU-h.
-- **p = 7, 8, 9: out of reach** (nodes ×17 per period: ~8·10⁸, 10¹⁰, 2·10¹¹).
+- **p = 7, 8, 9: out of reach with this encoding** (nodes ×17 per period: ~8·10⁸, 10¹⁰, 2·10¹¹).
 - What would make p = 6, 7 feasible: a specialized cylinder checker (pre-annotated trees checked
   once, words enumerated row by row from the 2^18 admissibility table, compact potentials) and
   symmetry reduction (rotations × phase × flip, ×4p) with its own soundness theorem; adaptive

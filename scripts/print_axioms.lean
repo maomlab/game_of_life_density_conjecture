@@ -75,4 +75,6 @@ import GolDensity
 #print axioms Bitslice.vchk_sound
 #print axioms VBits.vperiod_density_le_half
 #print axioms period2_density_le_half_of_vperiod4_bits
+#print axioms period2_density_le_half_of_vperiod6
+#print axioms period2_density_le_half_of_hperiod6
 #print axioms period2_density_le_half_of_hperiod5
