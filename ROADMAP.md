@@ -15,6 +15,137 @@ See `paper/gol_density.pdf`.
 The directions below are ordered by expected value per unit of effort. Each one has a concrete
 first step and a stopping rule, so that effort goes where it pays.
 
+## The structural note: evaluation and new approaches (2026-11-05)
+
+`background/period2_life_structural_note/` (memo from another model, 5 Nov 2026). Scripts:
+`search/p2_note_checks.py`, `search/torus/hall_tori.py`, `search/hall_violator_sat.py`.
+
+**Already in the project.** The central reduction (density ≤ 1/2 ⟺ |S| ≤ |D|, S = live in both
+phases, D = dead in both, the rotor drops out) is in the main paper ("Why period 2 is different"),
+in the 2026-10-31 ideas below and in E9. It is not a new constraint: per cell, a + b − 1 = 1_S − 1_D,
+which is the weight every LP, κ computation and Bellman–Ford potential here already uses. Elkies for
+S (n_S ≤ 3 on S) and the split of the rotor were tested and refuted (paper, "The rotor cannot be
+split"); positive-definite / Fourier cuts (E5) add nothing on 3×3; width-w transfer graphs with
+zero-slack components are the vertical-period computation (p ≤ 9); the defect-flow certificate is the
+discharging LP; the stability statement is the κ*·glue trade-off.
+
+**New in the note, checked.**
+1. *Complementary oscillators are double stripes* (S = D = ∅, F(A) = ¬A). The note's equation
+   Kσ = 2σ (σ = ±1 on the rotor) plus rationality closes the classification: on a torus σ is a sum of
+   characters with (1 + 2cos k₁)(1 + 2cos k₂) = 3; u = 1 + 2cos k₁ and v = 1 + 2cos k₂ are algebraic
+   integers with all conjugates in [−1, 3] and uv = 3, so all conjugates lie in [1, 3], i.e.
+   cos(j k₁) ≥ 0 for every unit j mod the denominator m, which forces m ∈ {1, 4, 6} (a unit always
+   lies in (m/4, 3m/4) otherwise; checked m ≤ 5000); hence {u, v} = {1, 3}, k ∈ {(0, ±π/2), (±π/2, 0)},
+   and a ±1 function with that spectrum is a row or column pattern 1100. With Herva–Kari (complementary
+   ⟹ doubly periodic) this classifies them in the plane. Cylinders of width ≤ 8 agree. Probably known
+   in the perfect-colouring literature (perfect 2-colourings of the king grid); worth a remark.
+2. *Local rigidity.* An all-rotor 5×5 patch forces a double-stripe 3×3 interior; the all-rotor 7×7
+   patches are exactly the 8 double-stripe patches.
+3. *Glue lives on interfaces.* Every glue window of the 19 atlas patterns (crystals, witnesses) mixes
+   S/D cells with rotor cells. (Partly by construction: static and complementary windows are allowed.)
+4. *Radius-1 matching.* Every one of the 69 825 period-2 orbits on tori with 3 to 28 cells, the
+   26 100 still lifes on tori ≤ 20 cells and the 19 atlas patterns (P176, the witness, the 41-cell
+   orbit, all 15 κ* minimizers) has an injection of S into D that matches each stator to an
+   adjacent cell (`logs/hall_tori_*.log`, `logs/hall_still_3_20.log`).
+
+**Approaches to try.**
+* **H1: radius-1 stator → dead injection.** Conjecture: every period-2 configuration has an injection
+  S → D with each stator matched to a neighbour. Strictly stronger than the period-2 bound (Hall plus
+  compactness gives |S ∩ Q| ≤ |D ∩ Q⁺|; Mathlib has Hall's theorem for infinite families). Why it
+  could succeed where windows stall: a window certificate is a *local rule* for the transport, and the
+  LP values say no such rule exists on small windows; Hall needs only *existence*, which alternating
+  paths can coordinate globally. H1 fails iff some finite U ⊆ S has |N(U) ∩ D| < |U| (a Hall
+  violator), a finite object that SAT can look for.
+  - Local search (`hall_violator_sat.py`, Life at U and all its neighbours, outside free): no violator
+    fits in a 4×4 box (a proof for those sizes); a 5×5 box admits a locally consistent one,
+    `logs/hall_violator_box.log`: three stator rows of 3–4 cells (stripes) with dead rows between,
+    capped by rotor rows of pattern X Y D. Mechanism: a stator row needs ≥ 3 dead cells among its 6
+    vertical neighbours, but stacked stripes share each inner dead row between two stator rows, and a
+    rotor row X Y D can cap the band with dead density 1/3 (a single row cannot be capped on both
+    sides: its stators would see two X), so a capped band of k ≥ 2 rows and length L > 6(k − 1) + 4
+    would violate H1. Decisive question: does such a cap occur in a genuine oscillator?
+    **No** (`hall_cap_sat.py`, `logs/hall_cap_sat.log`): with Life everywhere on W × H tori
+    (W ∈ {6, 9, 12}, H ∈ {8, 10, 12}) the two caps of a full two-row band need ≥ W dead cells in total;
+    the best cap is X D Y D (period 4, dead density 1/2), so a capped band has Hall surplus exactly 0:
+    tight, not violating. The box violator lives on the unconstrained outside. A general whole-torus
+    search (`TORUS=AxB hall_violator_sat.py`) finds no violator on the 6×6 torus but takes 23 min per
+    torus in this encoding.
+  - Next: (i) grow the local search (Life on a wider margin around U, m = 5, 6, ...) and keep the
+    smallest violators that survive; each must fail to close, as the band does, and the reason is a
+    candidate lemma; (ii) a faster whole-torus search (fix U's shape from the box violators, or a
+    column transfer matrix with the Hall deficit as weight); (iii) structure of the tight cases
+    (surplus 0: perfect matchings, Dulmage–Mendelsohn decomposition of the S–D graph, alternating
+    cycles as the freedom), which is where a proof has to be exact; (iv) if H1 fails somewhere, the
+    least radius R for which it holds and the same census.
+* **Interface accounting.** Pure-stator windows are still-life windows (Elkies' local discharging
+  bounds them), pure-rotor windows are double stripes (rigid, density exactly 1/2), so every excess and
+  every glue window sits on mixed windows. Reorganize the κ/glue accounting by interface type
+  (still-life | double stripes | other density-1/2 orbit) and measure the deficit per unit interface
+  length on the crystals. This is the glue program in coordinates that show the interfaces.
+* **One-hop transport LP on 5×5 windows** (local version of H1): each stator sends weight to
+  adjacent dead cells as a function of its 3×3 pair window; check that every dead cell receives ≤ 1
+  on every locally consistent 5×5 pattern (cutting planes with a SAT/MaxSAT oracle). Feasible would
+  mean a 5×5×2 certificate for the period-2 bound; expected infeasible (4×4 LP 0.5104, excess ≈ ×0.93
+  per window cell), but it is far smaller than the general 5×5 LP and its dual locates the obstruction.
+  Lower priority.
+
+**Not adopted.** Bounded-radius matching as a local certificate (it is the LP; the 2026-10-31 note
+stands); the summed spectral identity σᵀ(K − 2I)σ = E(S, R) − E(D, R) and the identity
+3(|X| − |Y|) = E(S, X) − E(S, Y) (linear consequences of the 3×3 rule, already implied by every
+window LP).
+
+## Lean at scale: bitsliced kernel checks, and why not SNARKs (2026-11-05)
+
+**Question.** Can succinct proofs, Merkle trees, zero knowledge or zk-SNARKs give Lean proofs for
+the large families and vertical periods at acceptable cost?
+
+**Cryptographic routes: no.** A SNARK/STARK proves "this computation accepted" with soundness that
+is computational (knowledge assumptions, pairings) or holds in the random-oracle model (Fiat–Shamir):
+accepting proofs of false statements exist and are only hard to find. Turning a verified proof into
+a Lean theorem needs an axiom about the hash or the group (forbidden here, and not a true mathematical
+statement for a fixed hash). Zero knowledge hides a witness we want to publish. Provers (zkVMs) cost
+10⁴–10⁶× native execution, so even the p = 6 search (53 s natively) becomes weeks. Sum-check / GKR
+interactive proofs are unconditional but probabilistic, and derandomizing them removes the savings.
+Merkle trees: inside the kernel hashing only adds work, since every leaf must still be checked; the
+useful part (independently checkable, content-addressed chunks combined by a small top theorem, built
+in parallel or on other machines, cached by hash) is what Lake modules and `.olean` caching already
+provide, and what the prefix-lemma split uses.
+
+**Deterministic analogue that works: bitslicing.** The kernel evaluates `Nat` `land`, `lor`, `xor`,
+shifts, `mul`, `div`, `pow`, `beq` on literals with GMP (checked: 2²⁸-bit numbers in seconds; false
+statements rejected). A check over 2ᵏ patterns becomes a few hundred big-number operations on
+2ᵏ-bit masks (bit s of the mask of cell i is bit i of s), like SIMD with 2ᵏ lanes.
+`search/bitslice_vper.py` (benchmark, not in the build): vertical period p, Bellman–Ford potential h
+on column pairs, for each middle column M one theorem `valid M &&& violation M = 0` over all (L, R):
+Life (both directions, partial Life at the side cells, exactly the admissible words) as a gate
+circuit (407–647 gates), h(L, M) as threshold tables repeated over R (one multiplication), h(M, R)
+spread over L (2p masked-shift steps). Measured, core check only:
+
+| p | slots per M | middle columns | time | memory | current Lean proof |
+|---|---|---|---|---|---|
+| 4 | 2¹⁶ | 256 | 1.65 s | 0.6 GB | 15 CPU-min |
+| 5 | 2²⁰ | 1 024 | 18.5 s | 2.5 GB | ≈ 7 CPU-h |
+| 6 | 2²⁴ | 4 096 | ≈ 2.3 CPU-h (8 parts × ≈ 1 000 s, loaded machine) | 3.9 GB per part | infeasible (53 GB lemma) |
+
+A certificate with one potential lowered on a tight edge is rejected (exactly the theorem holding
+that column fails).
+
+**Scaling.** Cost ∝ raw slots 2⁶ᵖ × gates, not valid edges (≈ 17ᵖ), so the waste grows 3.8× per p.
+With the symmetry of the column graph (4p) and splitting each M into slot blocks to bound memory:
+p = 7 ≈ 3–7 CPU-h, p = 8 ≈ 150 CPU-h (cluster), p = 9 out of reach without enumerating rows
+explicitly (hybrid: DFS over the first rows with pruning, bitslice the rest).
+**Families:** evaluation is no longer the problem, the potential is: it must hold on every admissible
+edge, not just the core, and as a table over 2⁴ʳ states it is 2³² entries at r = 8. Needed: a compact
+potential (decision tree over the admissible states E, or a sum of local tables found by LP), or a
+Lean-checkable trimming argument reducing to the core.
+
+**To make these theorems (one-time work).** Gate lists evaluated by an interpreter, with
+testBit (eval c) s = evalBool c (bits of s) by induction (`Nat.testBit_and/or/xor`); lemmas for the
+masks var i, the repetition (a · rep) and the spread; then the identity already checked in
+`vper_cert.py` (certificate total = live(M) − p + h(L, M) − h(M, R)) connects the bitsliced check to
+the GCert statement used by `VPeriod4/5.lean`, or a direct telescoping proof over columns replaces
+GCert. After that each p is generated data: p = 6 and p = 7 become Lean theorems.
+
 ## A1 is not closed: family (7,4) (2026-11-05)
 
 **Finding.** The closure test for |a| + |b| = 11 (`fam_core_sym` core, 7 649 034 states, then
@@ -35,8 +166,10 @@ every family r ≤ 10 (`logs/fam_tight_A2_r10.log`). Some κ* minimizers lose gl
 
 **Consequence to check first.** The corrected strategy needs the allowed-only 3×7 LP to be 1/2; with
 A1 it is, but the full LP's ≥ 45/89 uses these 5 classes. Running: allowed-only 3×7, 3×8 LP with
-A2 (`CLASS=<36 classes> KMIN=7 p2_motif_thin.py 8`, `logs/p2_motif_thin_A2_k78.log`). If it exceeds
-1/2, 3×7 strips cannot carry the glue-free step and the strip height must grow.
+A2 (`CLASS=<36 classes> KMIN=7 p2_motif_thin.py 8`, `logs/p2_motif_thin_A2_k78.log`): **45/89 on 3×7
+and on 3×8**, above 1/2. The (7,4) oscillator's windows suffice to build the fake solution without
+glue, so 3×7 and 3×8 strips cannot carry the glue-free step with A2; the strip height must grow, or
+the step must change.
 
 **Still running.** Cores of (10,1), (9,2), (8,3), (6,5) (chain relative to A1; re-run `fam_tight`
 with the A2 tables), vector 2·(3,1) (`vper_shear 3 2`). Engineering: `fam_core_fast.c` (per-test

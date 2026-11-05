@@ -1,5 +1,6 @@
 /* Every period-2 orbit of Life on the twisted torus Z^2 / <(a,0),(s,b)> (N = a*b <= 32): one line
-   "P2 a b s x y" per pair {x, y = step x} with x < y.  usage: p2dump a b s
+   "P2 a b s x y" per pair {x, y = step x} with x < y.  usage: [STILL=1] p2dump a b s
+   (STILL=1: every still life instead, as lines "P2 a b s x x")
    (step function and table copied from cycles.c, whose header follows)
    All cycles of Life on the twisted torus
    Prints the maximum average density over cycles, and every cycle with average density > 1/2.
@@ -77,7 +78,7 @@ int main(int argc, char **argv) {
     uint64_t cnt = 0;
     for (uint64_t x = 0; x < NS; x++) {
         uint32_t y = step((uint32_t)x);
-        if (y > x && step(y) == x) { printf("P2 %d %d %d %u %u\n", a, b, s, (uint32_t)x, y); cnt++; }
+        if (getenv("STILL") ? (y == x) : (y > x && step(y) == x)) { printf("P2 %d %d %d %u %u\n", a, b, s, (uint32_t)x, y); cnt++; }
     }
     fprintf(stderr, "a=%d b=%d s=%d: %llu period-2 pairs\n", a, b, s, (unsigned long long)cnt);
     return 0;

@@ -1,0 +1,19 @@
+W=6 H=8: no violating cap (0.0s)
+W=9 H=8: no violating cap (0.0s)
+W=12 H=8: no violating cap (0.1s)
+W=6 H=10: no violating cap (0.0s)
+W=9 H=10: no violating cap (0.1s)
+W=12 H=10: no violating cap (0.1s)
+W=12 H=12: no violating cap (0.1s)
+W=12 H=10: caps with <= 12 dead cells exist (not a violation) (0.1s)
+    XDYDXDYDXDYD
+    SSSSSSSSSSSS
+    DDDDDDDDDDDD
+    SSSSSSSSSSSS
+    YDXDYDXDYDXD
+    YDXDYDXDYDXD
+    SSSSSSSSSSSS
+    DDDDDDDDDDDD
+    SSSSSSSSSSSS
+    XDYDXDYDXDYD
+W=12 H=10: no violating cap (0.0s)
