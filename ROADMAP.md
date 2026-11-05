@@ -80,6 +80,25 @@ old list occurs in a positive-entropy family of density-1/2 oscillators of verti
 phase of its own made of glue, not a rare exception; the shortest glue cycle besides the witness
 is 19 columns (80 glue windows of 152), checked by simulation.
 
+## Article rewritten around A1 (2026-11-05)
+
+`paper/dangerous/dangerous_configurations.tex` now uses A1 throughout (13 pages): A1 defined as the
+list of 1 191 plus the closure over vertical periods ≤ 9; the incompleteness story with a new figure
+of the 8 × 14 witness (`figures/witness.pdf`); discharging away from glue needs 3×7 strips (glue-free
+strip LP 16/31, 88/171, 0.508251, 0.506494, 1/2, 1/2 for k = 3 … 8); the full strip LP (3×5 =
+0.509158, ≥ 45/89 on 3×7, 3×8) and the anatomy of its fake solution; families relative to A1
+(table, crystals, κ chart, G_max), vertical periods (new section; κ relative to A1 = 1/24, 1/40,
+1/42, 1/32 for p = 4 … 7); tori (bounds proved for the list, valid for A1 a fortiori); Lean (families;
+vertical periods 4, 5). Dropped as resting on the old list: the lineage ground-state paragraph,
+the 3×4 line-defect section (one sentence left), the junction figure. Recomputed relative to A1
+(`EXTRA_ALLOWED=logs/p2_allowed_A1_extra.npy`, now read by `p2_family_core.tables()`):
+`logs/p2_kappa_family_cert_A1_full*.log`, `logs/p2_glue_capacity_A1.log` (G_max 12 … 138; every
+minimizer has exactly d single-edge slips with ≤ 4 glue windows on them), `logs/p2_glue_tradeoff_A1.log`
+(3×3 relaxation: 16/31 for φ ≤ 0.29, 0.4888 at φ = 1), `logs/p2_vperiod_A1.log`. Corrections found on
+the way: the 41-cell torus orbit has 24 glue windows relative to A1 (not 38: the (5,2) minimizer
+relative to A1 is another 41-cell orbit); the witness has 128 of 224 windows outside the list.
+Figures: `extract_data.py` (`A1=1`), `make_charts.py`, `make_diagrams.py`, stacks re-rendered.
+
 ## Lean for vertical periods (2026-11-05)
 
 User: "develop the proposed Lean for vertical periods 6–9". Pipeline: `search/vper_cert.py P OUTDIR R
