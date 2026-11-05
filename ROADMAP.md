@@ -15,6 +15,131 @@ See `paper/gol_density.pdf`.
 The directions below are ordered by expected value per unit of effort. Each one has a concrete
 first step and a stopping rule, so that effort goes where it pays.
 
+## Undecidability and period-2 gadgets: interpretation and milestones (2026-11-05, planned)
+
+Source: `background/life_period2_gadgets_and_undecidibility/Gadgets_and_Undecidability.md` (memo;
+the .tex/.pdf have the same content). Idea (user): test whether the period-2 bound 1/2 is
+"undecidable" by encoding Wang tiles into local period-2 interactions (gadgets). Not started.
+
+**What can be undecidable.** Δ₂ (the maximal density of invariant measures on
+X₂ = {(A, B) : F(A) = B, F(B) = A}) is one number, and Δ₂ ≤ 1/2 is one sentence: true or false.
+Computability needs a variable input; independence from ZFC is a different question that gadgets
+cannot test. Readings, most relevant to this project first:
+- **R1, a finite proof.** The hope behind the idea is that the slow convergence of local bounds
+  (0.51123, 0.5089, 0.50825; strip LP 45/89 on 3×7 and 3×8 even with A2) reflects universality.
+  The two are logically separate:
+  - With a gap (Δ < q) a finite certificate always exists, because U_n → Δ (compactness; memo §6,
+    and `Thin.tendsto_c2thin` here). Only a tight bound, Δ = q attained (our case), can lack one.
+  - Universal maximizers do not block a finite proof. In the memo's benchmark (§3), Δ(T) ≤ 1 is
+    trivial while the maximizers are all the T-tilings. Elkies' 3×3 certificate is exact although
+    density-1/2 still lifes have positive entropy.
+  - In rich families of SFTs, "Δ ≤ q" is plausibly Π₂-complete (as entropy is for 2D SFTs,
+    Hochman–Meyerovitch), so tight bounds without finite certificates exist in families. No
+    family-level theorem says whether Life's bound is one of them.
+  What gadgets can show: whether X₂, or its density-1/2 sector, is rich enough that a proof must
+  use Life-specific structure. Our fake LP solutions so far are geometric, not computational (a
+  dense period-8 stripe of density 17/32 plus seams that agree on ≤ 8 rows).
+- **R2, pinned extension (memo Q1).** EXT₂(P): does the finite paired pattern P extend to a
+  configuration of X₂? Non-extension has a finite witness, so EXT₂ is co-r.e. Undecidability needs
+  a finite pin to *force* unbounded structure.
+- **R3, the zero-deficit sector.** Can density-1/2 configurations (no glue; windows in A2) carry
+  wires and gates? This version bears directly on our method:
+  - Universal maximizers would explain why the allowed set keeps growing (1191 → A1 → A2, with
+    witnesses of covolume 56 and period 176), and why no search alone can certify closure.
+  - Rigid maximizers would support the closure route.
+- **R4, an aperiodic counterexample.** In a 2D SFT the maximal density need not be approached by
+  periodic points. A tiling-driven configuration above 1/2 would be invisible to the torus,
+  cylinder and family searches, though still capped by the LP bound (≤ 0.50825). If Δ₂ ≤ 1/2, no
+  such construction exists (the memo's compatibility warning).
+- **A trivial variant, not informative.** With a variable forbidden list F, emptiness of X₂^F is
+  undecidable for a cheap reason. X₂ contains a free full shift on a grid (blocks at spacing 4
+  can be placed independently: checked on 200 random 48×48 tori; spacing 3 fails). So F can carve
+  out a framed macrotile encoding of any Wang SFT inside the still lifes. That says nothing about
+  Life: the rules must stay fixed and only finite pins may vary (memo §3, "Limitation").
+
+**Already in place (memo milestone A, mostly).**
+- Exact model: `Defs.lean`.
+- Period-2 SAT encodings: `p2_extend_sat.py`, `p2_glue_cluster.py`, `hall_violator_sat.py`,
+  `moving_defect_sat.py`.
+- Independent checks of witnesses in both time directions: `fam_cycles_check.py`.
+- Torus enumerators: `torus/cycles.c`, `p2dump.c`.
+- Transfer graphs with tight-subgraph SCCs: `vper_tight.c`, `vper_sym.c`, `fam_core*`,
+  `vper_shear.c`.
+- Kernel checks of finite universal statements: `Bitslice.lean`.
+
+Missing: UNSAT certificates (pysat 1.9 CaDiCaL logs DRAT; drat-trim still to be built) and a
+gadget format (interior, collar, ports, relation).
+
+**Milestones.** Negative results record their exact search domain.
+- **U0. Literature (short).**
+  - Salo–Törmä's predecessor gadgets: what survives the second equation F(B) = A.
+  - Undecidable extension for fixed 2D SFTs (computation seeded in a cone).
+  - Known still-life and oscillator "wires" in the Life community, and whether they can end.
+- **U1. Gadget verifier.** A gadget is a region Q with pinned cells, a collar of width c, and
+  ports.
+  - Soundness is UNSAT of "valid on Q plus the collar, and a port value outside R_G". This covers
+    every infinite completion, because each one restricts to Q plus the collar.
+  - Completeness is a SAT witness for each tuple of R_G, plus an explicit eventually periodic
+    infinite extension, checked in both time directions.
+  - UNSAT claims carry DRAT proofs; small ones can be kernel-checked with Bitslice.
+  - Calibration objects: the blinker, the block grid, stripes, the (7,4) period-176 oscillator.
+- **U2. Forcing (decides R2 at small scale; cheap).**
+  - The closing radius of a pin P is the least R such that P extends on Q_R with an outer collar
+    equal to a fixed background: dead, stripes, or a density-1/2 still life.
+  - Measure it for every small pin, modulo symmetry: all 3×3 pair windows (A2 and the
+    non-allowed ones) and 4×4 patches.
+  - A pin that extends on every tested Q_R but closes on none is a candidate unterminable line
+    defect. That is the only way a finite pin can force unbounded structure.
+  - If an extendable pin always closes within a computable radius, EXT₂ is decidable.
+  - Zero-deficit variant: closing into a density-1/2 background at O(1) deficit (walls cost O(1),
+    `p2_walls.py`).
+- **U3. Wires (can information travel?).**
+  - A straight wire is a strip of width w between two half-planes of a fixed periodic background.
+  - Its transfer graph along the strip has two consecutive cross-sections (both phases, 4w bits,
+    plus the background phase) as states, and valid triples with the sides fixed as edges. This
+    is `vper_tight.c` with the cyclic boundary replaced by the background; w ≤ 6 means ≤ 2²⁴
+    states, the size of the vertical-period-6 graph.
+  - A k-state wire is k recurrent SCCs with no path between them, so the state at one end fixes
+    the other. A one-way path is a diode; one recurrent SCC transmits nothing over long distances.
+  - Run it on the full graph and on the tight (zero-deficit) subgraph.
+  - Backgrounds: dead; vertical and horizontal stripes; the (3,1) and (5,2) crystals; density-1/2
+    still lifes. Diagonal wires through sheared strips.
+  - First candidates: the zero-cost walls between ground states (`p2_walls.py`), and whether the
+    tight SCCs on cylinders p = 7–11 are mutually unreachable (p = 8 has a positive-entropy
+    component).
+  - **Stop** if every strip graph with w ≤ 6 and background period ≤ 4 has a single recurrent
+    SCC: there are no straight wires at that scale. Then go to U7.
+- **U4. Junctions and gates (only with a U3 wire).**
+  - Turns, fanout, and one nonlinear relation (NAND, or XOR for a planar crossover), each verified
+    by U1 against all collar completions.
+  - Wire ends are pinned SCC segments.
+  - A truth table read off a few witnesses does not count.
+- **U5. Tiling reduction (research-level; only with U4).**
+  - A macrotile with ports for the edge colors, and a computable map from T to finite pins P_T.
+  - Both directions must hold for every infinite extension, with an adversarial search for
+    bypasses and unintended backgrounds.
+  - A finite pin cannot force a plane-filling scaffold except through unterminable U2 structures.
+    A computation seeded in a cone (the standard route for fixed SFTs) needs forced propagation
+    only in a sector.
+- **U6. Density (memo E).**
+  - The four-class ledger (S, D, X, Y) for gadgets and seams.
+  - Whether gadgets fit in the zero-deficit sector. If they do (R3), pinned density-1/2 extension
+    is undecidable.
+  - No gap above 1/2 is possible if Δ₂ ≤ 1/2.
+- **U7. Structural alternative (memo F; the likely outcome).** If U2 and U3 find no forcing and no
+  wires in the zero-deficit sector, turn that into rigidity statements: strip graphs of the tight
+  sector have one recurrent SCC, with explicit components. That is what the closure route needs
+  ("A2 is closed" for strips of every width), and it is a Lean target for the bitsliced checks.
+
+**Order and cost.**
+1. U1: about a day of tooling.
+2. U2 and U3 in parallel: hours to a day of compute each, on existing code.
+3. U4 and beyond only after a positive U3.
+
+**Lean.** Only the finite gadget relations, via Bitslice. A formal undecidability theorem would
+need the domino problem in Lean (Mathlib has Turing machines, not Berger's theorem), so it is out
+of scope unless U5 succeeds.
+
 ## The structural note: evaluation and new approaches (2026-11-05)
 
 `background/period2_life_structural_note/` (memo from another model, 5 Nov 2026). Scripts:
