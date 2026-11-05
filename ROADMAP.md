@@ -111,8 +111,11 @@ in Python through the emitted trees; penalty steps merged per row and generation
 `search/vper_lean_build.sh` (prefix modules a few at a time).
 - **p = 4: verified** (standard axioms; 8 modules, ~15 CPU-min; redundant with Cylinder.lean but
   validates the pipeline).
-- **p = 5: in progress** ((0, 5) for period 2 is not covered by the existing theorems: |s|² = 25).
-  2.8·10⁶ branch-and-bound nodes, 1.4 MB data.
+- **p = 5: verified** (`period2_density_le_half_of_vperiod5`, `…hperiod5`; standard axioms; in
+  `GolDensity.lean`, full `lake build` passes). New: (0, 5) for period 2 was not covered (|s|² = 25).
+  2.8·10⁶ branch-and-bound nodes, 1.4 MB data; the prefix lemmas must be small because kernel memory
+  grows with the nodes of one lemma (R = 8: 36 GB and climbing; R = 11, 2 048 lemmas, at most
+  14 569 nodes each: ~5 GB per module), 32 modules, ~7 CPU-h on 4 parallel builds.
 - **p = 6: not feasible on this machine.** The certificate checks exactly in Python (1.17·10⁷
   patterns, 4.9 MB data, 3.7·10⁷ branch-and-bound nodes in column-major order, 2.6× fewer than
   row-major), but one prefix lemma of 4 096 grew to a **53 GB** footprint in the kernel (memory is
