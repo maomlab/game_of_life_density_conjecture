@@ -1,0 +1,1 @@
+family (7,4): 7649034 core states; Bellman-Ford converged after 75 passes (max potential 9): density <= 1/2; 7128059 tight edges, 2225 states on density-1/2 cycles, 2304 edges on them; 467 window codes (24 not allowed) (14s)

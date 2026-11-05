@@ -15,6 +15,37 @@ See `paper/gol_density.pdf`.
 The directions below are ordered by expected value per unit of effort. Each one has a concrete
 first step and a stopping rule, so that effort goes where it pays.
 
+## A1 is not closed: family (7,4) (2026-11-05)
+
+**Finding.** The closure test for |a| + |b| = 11 (`fam_core_sym` core, 7 649 034 states, then
+`fam_tight` relative to A1) finds a density-1/2 cycle in family (7,4) with 24 window codes outside
+A1. `fam_cycles_check.py` rebuilds every cycle (362) as a torus pattern and checks Life in both
+directions, density exactly 1/2 and admissibility directly: one genuine period-2 oscillator of
+period 176 (lattice ⟨(7,4), (9,−20)⟩, 88 + 88 live) has 48 of its 352 windows outside A1, in 5
+classes: **0x026b0, 0x0527c, 0x08dd3, 0x0cfe9, 0x28fcf**. These are exactly the five classes of the
+full 3×7 strip LP's irreducible set that lie outside A1 (see below): part of what looked like the
+LP's fake solution is the window set of a real oscillator.
+Positive control: against the old list, (7,4) shows 23 classes = 18 of the vertical-period-8 set +
+these 5, nothing else.
+
+**A2 = A1 + the 5 classes** (80 windows): 1 681 windows, 158 of 3 103 admissible classes
+(`logs/p2_allowed_A2_extra.npy`, `logs/fam_tight_tables_A2.bin`). Closed for (7,4) and, re-run, for
+every family r ≤ 10 (`logs/fam_tight_A2_r10.log`). Some κ* minimizers lose glue relative to A2
+((5,2) 38 → 26, (7,1) 76 → 68, (5,4) 68 → 60), so the A1 constants are not A2 constants.
+
+**Consequence to check first.** The corrected strategy needs the allowed-only 3×7 LP to be 1/2; with
+A1 it is, but the full LP's ≥ 45/89 uses these 5 classes. Running: allowed-only 3×7, 3×8 LP with
+A2 (`CLASS=<36 classes> KMIN=7 p2_motif_thin.py 8`, `logs/p2_motif_thin_A2_k78.log`). If it exceeds
+1/2, 3×7 strips cannot carry the glue-free step and the strip height must grow.
+
+**Still running.** Cores of (10,1), (9,2), (8,3), (6,5) (chain relative to A1; re-run `fam_tight`
+with the A2 tables), vector 2·(3,1) (`vper_shear 3 2`). Engineering: `fam_core_fast.c` (per-test
+bit tables instead of the 128 MB projection table; identical output on (5,4), 1.5× less CPU so far).
+Pass 1 of the core build is mostly the partial-window enumeration, not the K-step searches.
+
+**Overview page.** Interactive atlas of these constructions (pattern explorer with glue by allowed
+set, family and column strips, κ*, closure table): https://claude.ai/artifact/QP987f1TUtacDKH4g4EA3e
+
 ## Assessment after the closure failure (2026-11-04, evening)
 
 **What broke.** The 1 191-window allowed set is incomplete (details in the TODO below): a

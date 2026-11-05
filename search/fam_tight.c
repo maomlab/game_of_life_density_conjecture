@@ -9,8 +9,9 @@
    zero-weight cycle is tight (pi(v) = pi(u) + w), so the density-1/2 cycles are the cycles of the
    tight subgraph; the program marks every window code on them (OUT, 2^18 bytes) and reports how
    many are not allowed (TABLES bit 1).  No kappa, no LP: this is all the closure needs.
-   usage: fam_tight A B CORE TABLES OUT [THREADS]
-     CORE: sorted uint64 states; TABLES: 2^18 bytes, bit 0 admissible, bit 1 allowed. */
+   usage: fam_tight A B CORE TABLES OUT [THREADS [CYCLES]]
+     CORE: sorted uint64 states; TABLES: 2^18 bytes, bit 0 admissible, bit 1 allowed;
+     CYCLES: optional output, the tight edges inside cyclic components as uint64 state pairs. */
 #include <pthread.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -181,5 +182,13 @@ int main(int argc, char **argv) {
            (unsigned long long)ne, (unsigned long long)nc, (unsigned long long)ce, (unsigned long long)nw,
            (unsigned long long)ng, (long)(time(NULL) - t0));
     f = fopen(argv[5], "wb"); fwrite(all, 1, 1 << 18, f); fclose(f);
+    if (argc > 7) {
+        f = fopen(argv[7], "wb");
+        for (uint64_t v = 0; v < nS; v++)
+            if (scc[v] >= 0)
+                for (uint64_t e = off_[v]; e < off_[v + 1]; e++)
+                    if (scc[adj[e]] == scc[v]) { uint64_t pr[2] = {S[v], S[adj[e]]}; fwrite(pr, 8, 2, f); }
+        fclose(f);
+    }
     return 0;
 }
