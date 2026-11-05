@@ -44,7 +44,14 @@ and continue".
 on 2^36 keys: symmetry-reduced hashing) and the allowed-only thin LP for the enlarged set at
 3×7, 3×8 (if it reaches 1/2, a corrected strategy with a larger allowed set is still possible).
 (ii) What are the density-1/2 period-8 oscillators that carry the 31 classes (the tight
-cycles of `vper_tight`): one structure or many?
+cycles of `vper_tight`): one structure or many? **Answer** (`p2_vper_cycles.py 8 logs/vper8`,
+`vper_tight` now also writes the cycle words): the 2 076 words on density-1/2 cycles form 49
+components, and all 31 classes lie in **one component** of 544 nodes and 720 edges (688 with
+glue), **growth rate 1.388 per column (entropy 0.328)**, with closed walks of lengths 14 (the
+8 × 14 witness), 19, 20, 24, 28, …, and **no glue-free cycle** inside it. So the "glue" of the
+old list occurs in a positive-entropy family of density-1/2 oscillators of vertical period 8, a
+phase of its own made of glue, not a rare exception; the shortest glue cycle besides the witness
+is 19 columns (80 glue windows of 152), checked by simulation.
 
 ## TODO: unverified claims (2026-11-04)
 

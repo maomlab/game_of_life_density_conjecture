@@ -9,7 +9,8 @@
    either converges, giving pi(R) >= pi(L) + w on every edge, or keeps growing (a positive cycle).
    Every edge of a zero-weight cycle is tight (pi(R) = pi(L) + w), so the density-1/2 cycles are
    the cycles of the tight subgraph: its strongly connected components.  The program writes, for
-   every 18-bit window code, whether it occurs on such a cycle (DIR/cyc_windows.bin, 2^18 bytes).
+   every 18-bit window code, whether it occurs on such a cycle (DIR/cyc_windows.bin, 2^18 bytes),
+   and the words on those cycles (DIR/cyc_words.bin, P bytes each: the row codes).
    usage: vper_tight P TABLES DIR [THREADS]
      TABLES: 2^18 bytes by pair-window code (PAIR order of p2_family_core.py), bit 0 admissible. */
 #include <pthread.h>
@@ -44,7 +45,8 @@ static int64_t find_node(uint32_t k) {
     return (lo < nnodes && nodes[lo] == k) ? (int64_t)lo : -1;
 }
 
-typedef struct { int id; uint64_t words, cnt; uint32_t *bufL, *bufR; uint64_t nb, cap; uint8_t win[1 << 18]; } job;
+typedef struct { int id; uint64_t words, cnt; uint32_t *bufL, *bufR; uint64_t nb, cap; uint8_t win[1 << 18];
+                 uint8_t *cw; uint64_t ncw, capw; } job;
 
 static void leaf(job *J, const int *w) {
     uint32_t L = 0, R = 0; int live = 0;
@@ -83,6 +85,9 @@ static void leaf(job *J, const int *w) {
         int s = w[(j + P - 1) % P] | w[j] << 6 | w[(j + 1) % P] << 12;
         J->win[code3[s] & 0x3ffff] = 1;
     }
+    if (J->ncw == J->capw) { J->capw = J->capw ? 2 * J->capw : 1024; J->cw = realloc(J->cw, J->capw * P); }
+    for (int j = 0; j < P; j++) J->cw[J->ncw * P + j] = (uint8_t)w[j];
+    J->ncw++;
 }
 
 static void dfs(job *J, int *w, int d) {
@@ -249,5 +254,9 @@ int main(int argc, char **argv) {
     char path[4096];
     snprintf(path, sizeof path, "%s/cyc_windows.bin", argv[3]);
     f = fopen(path, "wb"); fwrite(cyc_win, 1, 1 << 18, f); fclose(f);
+    snprintf(path, sizeof path, "%s/cyc_words.bin", argv[3]);
+    f = fopen(path, "wb");
+    for (int i = 0; i < NTH; i++) fwrite(J[i].cw, P, J[i].ncw, f);
+    fclose(f);
     return 0;
 }
