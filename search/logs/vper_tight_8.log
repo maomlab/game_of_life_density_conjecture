@@ -1,0 +1,6 @@
+pass 1: 2687281779 words (22s)
+pass 10: 2687281779 words (211s)
+vertical period 8: 2687281779 words; Bellman-Ford converged after 10 passes (max potential 8): density <= 1/2
+tight edges: 121714224
+tight graph: 51424074 nodes, 1602 on cycles
+words on density-1/2 cycles: 2076; window codes on them: 652 (226 not allowed) (338s)

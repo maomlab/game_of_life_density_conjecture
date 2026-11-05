@@ -35,9 +35,26 @@ Claims in `paper/dangerous/dangerous_configurations.tex` or below that still nee
   1/2 on 3×3, 3×4, 3×5" holds only for the incomplete set; (iii) the Lean theorems remain
   true as stated (they are about the explicit 1 191-code set) but no longer mean "glue that
   occurs in no density-1/2 oscillator". Vertical periods ≤ 6 with all glue: no glue at density
-  1/2 (κ = 10, 10, 10, 1/24, 1/44, 1/42 for p = 1 … 6). To do: the true closure (windows on
-  density-1/2 cycles of vertical period 7, 8, … and of families with |a| + |b| ≥ 11), then
-  redo the allowed-only LPs and the family constants; and correct the article.
+  1/2 (κ = 10, 10, 10, 1/24, 1/44, 1/42, 1/32 for p = 1 … 7).
+  **Exact closure for vertical period ≤ 8** (`vper_tight.c`: Bellman–Ford with integer
+  potentials over the cyclic 3 × p words, regenerated each pass; the density-1/2 cycles are the
+  cycles of the tight subgraph; reproduces the old cylinder counts 90/100, 616/776, 120/146 for
+  p = 4, 5, 6 of `p2_glue_36.log`): p = 7 (1.8·10⁸ words, 20 s): no glue on density-1/2
+  cycles; **p = 8 (2.7·10⁹ words, 6 min): density ≤ 1/2 for every period-2 oscillator with
+  vertical period 8, and 31 glue classes on density-1/2 cycles** (`logs/vper_tight_8.log`,
+  `logs/vper_closure_8_classes.json`): the 9 of the witness and 22 more, among them **the three
+  core motifs** 0x056e8, 0x05eec, 0x0ad13 and classes of the (2,1), (3,2), (4,1), (5,1),
+  (9,1), (4,3), (7,2) crystals. With these 31 classes allowed, the allowed-only thin LP is
+  **16/31 at 3×3 and 88/171 at 3×4, the full values**, 0.508251 at 3×5 (full 0.509158),
+  0.506494 at 3×6 (`logs/p2_motif_thin_A1.log`). **So the fake solutions of the small windows
+  are made entirely of windows that do occur in density-1/2 oscillators** (vertical period 8):
+  the premise of the dangerous-configurations strategy ("the excess is glue, and real
+  configurations pay for glue") fails, and with it the reading of findings 7–10 above (the
+  "orphan" core motifs are orphans only without the other 28 classes). What survives: the
+  thin-LP values and anatomy (they do not depend on the glue definition), the exact
+  vertical-period results (density ≤ 1/2 for vertical period ≤ 8), and the Lean theorems (about
+  the explicit 1 191-code set). Vertical period 9 needs 2^36 potentials (128 GB as int16): not
+  feasible as is; the closure may keep growing with the period.
 - [x] *(7,2) mirror image.* Checked (`logs/p2_crystals_r9.json`): the second component is the
   mirror image of the first and also the crystal with its phases exchanged. The check also found
   that the article's "equality never on a mixture" was false for (5,2) and (4,3); corrected.

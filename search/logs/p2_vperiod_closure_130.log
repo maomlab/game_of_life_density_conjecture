@@ -1,0 +1,12 @@
+p = 1: 7 words, max density 0.500000, 2 on optimal cycles; new allowed classes [] (1s)
+p = 2: 31 words, max density 0.500000, 1 on optimal cycles; new allowed classes [] (1s)
+p = 3: 208 words, max density 0.500000, 6 on optimal cycles; new allowed classes [] (2s)
+p = 4: 831 words, max density 0.500000, 31 on optimal cycles; new allowed classes [] (2s)
+p = 5: 5027 words, max density 0.500000, 676 on optimal cycles; new allowed classes [] (3s)
+p = 6: 16600 words, max density 0.500000, 133 on optimal cycles; new allowed classes [] (4s)
+p = 7: 82271 words, max density 0.500000, 818 on optimal cycles; new allowed classes [] (5s)
+p = 8: 398263 words, max density 0.500000, 1271 on optimal cycles; new allowed classes ['0x17b2', '0x1bb9', '0x3d38', '0x57a8', '0x5aed', '0x9f69', '0xdfe9', '0xed9', '0xede'] (13s)
+p = 8: 398263 words, max density 0.500000, 1271 on optimal cycles; new allowed classes [] (13s)
+p = 9: 2023876 words, max density 0.500000, 2814 on optimal cycles; new allowed classes [] (99s)
+p = 10: 9770091 words, max density 0.500000, 8077 on optimal cycles; new allowed classes [] (358s)
+closure: 9 classes added: ['0xed9', '0xede', '0x17b2', '0x1bb9', '0x3d38', '0x57a8', '0x5aed', '0x9f69', '0xdfe9']
