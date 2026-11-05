@@ -18,13 +18,26 @@ first step and a stopping rule, so that effort goes where it pays.
 ## TODO: unverified claims (2026-11-04)
 
 Claims in `paper/dangerous/dangerous_configurations.tex` or below that still need a check:
-- [ ] *Closure under the r = 8, 9 (and 10) crystals.* The 1 191-window allowed set was tested
-  only against the glue windows of the minimizers with |a| + |b| ≤ 7 (none occurs in a
-  density-1/2 orbit on tori with 33–52 cells). Run the same test on the new minimizers' glue
-  windows (`p2_glue_torus.py 3 3 52` with `NMIN=33 DMAX=0 PATS=`, or `p2_genuine_closure.py`
-  with `FAMILIES=` and `SEED=logs/p2_extra_allowed_33.npy`; the families need `CORE=1`). If one
-  occurs, the allowed set grows and every κ* has to be recomputed. The article says these are
-  not yet tested.
+- [x] **Closure: FALSE. The 1 191-window allowed set is incomplete (2026-11-04).** A period-2
+  oscillator of density exactly 1/2 on an 8 × 14 torus (112 cells) contains 64 "glue" windows
+  of 9 classes: 0x00ed9, 0x00ede, 0x017b2, 0x03d38 ((5,2), (5,4), (7,3)), 0x01bb9 (also (5,1),
+  (9,1)), 0x057a8 ((5,3), (5,4)), 0x05aed ((5,4)), 0x09f69, 0x0dfe9 (no crystal). Found by
+  `p2_vperiod.py` (vertical period 8, the 130 crystal + 3×5-support classes: κ = 0) and
+  checked by direct simulation in `p2_vperiod_witness.py` (Life(X) = Y, Life(Y) = X,
+  112/224 live; `logs/vperiod_witness_8.json`). It is invariant under (7,4): **κ*(7,4) = 0**
+  for the present definition of glue, the first family past |a| + |b| = 10. The tori searched
+  for the allowed set had ≤ 32 cells and the closure test 33–52, so it could not be seen.
+  Consequences: (i) "glue = windows that occur in no density-1/2 oscillator" is false for these
+  classes, and the record sequence 1/50, 1/56, 1/58, 1/68 was partly a sequence of crystals
+  whose "glue" includes such windows (the (5,4) vocabulary contains 7 of the 9); (ii) with the
+  9 classes added to the allowed set, the allowed-only window LP is **not** 1/2: 3×3 20/39,
+  3×4 0.506198, 3×5 0.503759, 3×6 (thin) 1/2; so the article's "without glue, value exactly
+  1/2 on 3×3, 3×4, 3×5" holds only for the incomplete set; (iii) the Lean theorems remain
+  true as stated (they are about the explicit 1 191-code set) but no longer mean "glue that
+  occurs in no density-1/2 oscillator". Vertical periods ≤ 6 with all glue: no glue at density
+  1/2 (κ = 10, 10, 10, 1/24, 1/44, 1/42 for p = 1 … 6). To do: the true closure (windows on
+  density-1/2 cycles of vertical period 7, 8, … and of families with |a| + |b| ≥ 11), then
+  redo the allowed-only LPs and the family constants; and correct the article.
 - [x] *(7,2) mirror image.* Checked (`logs/p2_crystals_r9.json`): the second component is the
   mirror image of the first and also the crystal with its phases exchanged. The check also found
   that the article's "equality never on a mixture" was false for (5,2) and (4,3); corrected.

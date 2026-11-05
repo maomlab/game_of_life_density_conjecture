@@ -1,0 +1,5 @@
+vertical period 1 (all glue): 9 cyclic 3x1 words; max density 0.500000, kappa 10.000000 (1/0.10) (1s)
+vertical period 2 (all glue): 171 cyclic 3x2 words; max density 0.500000, kappa 10.000000 (1/0.10) (1s)
+vertical period 3 (all glue): 3720 cyclic 3x3 words; max density 0.500000, kappa 10.000000 (1/0.10) (1s)
+vertical period 4 (all glue): 50523 cyclic 3x4 words; max density 0.500000, kappa 0.041667 (1/24.00) (2s)
+vertical period 5 (all glue): 803109 cyclic 3x5 words; max density 0.500000, kappa 0.022727 (1/44.00) (9s)
