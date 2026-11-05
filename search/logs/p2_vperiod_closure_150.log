@@ -1,3 +1,5 @@
 p = 9: 2526412 words, max density 0.500000, 2814 on optimal cycles; new allowed classes [] (99s)
 p = 10: 12421511 words, max density 0.500000, 8177 on optimal cycles; new allowed classes ['0x56e8', '0xa911'] (403s)
 p = 10: 12421511 words, max density 0.500000, 8177 on optimal cycles; new allowed classes [] (385s)
+p = 11: 61759078 words, max density 0.500000, 12898 on optimal cycles; new allowed classes [] (3871s)
+closure: 2 classes added: ['0x56e8', '0xa911']
