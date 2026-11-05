@@ -15,6 +15,37 @@ See `paper/gol_density.pdf`.
 The directions below are ordered by expected value per unit of effort. Each one has a concrete
 first step and a stopping rule, so that effort goes where it pays.
 
+## Assessment after the closure failure (2026-11-04, evening)
+
+**What broke.** The 1 191-window allowed set is incomplete (details in the TODO below): a
+period-2 oscillator of density exactly 1/2 on an 8 × 14 torus ((7,4), 56 cells) has 64 "glue"
+windows, and the exact closure for vertical period 8 finds 31 glue classes on density-1/2
+cycles, the three core motifs among them. With them allowed, the allowed windows alone give the
+full 3×3 and 3×4 values (16/31, 88/171). So the fake solutions of the small windows are made of
+windows that real density-1/2 oscillators contain, and the dangerous-configurations premise
+("the excess is glue; real configurations pay for glue") fails as stated. κ*(7,4) = 0 for the
+present definition; the falling record was partly an artefact of the incomplete list.
+
+**What survives.**
+- New exact results: every period-2 oscillator with vertical period ≤ 8 has density ≤ 1/2
+  (`vper_tight.c`; 6, 7, 8 are new, ≤ 5 is in Lean); κ = 1/24, 1/44, 1/42, 1/32 for vertical
+  periods 4–7 (old glue).
+- The full 3 × k thin LP: 3×5 = 0.509158 exactly (symmetry reduction); 3×7 and 3×8 ≥ 45/89
+  (the 15-class support), so no 3×7 or 3×8 thin-window proof; anatomy of the fake solution
+  (dense period-8 stripe of density 17/32 with seams that agree on ≤ 8 rows).
+- The Lean theorems (about the explicit 1 191-code set), the family computations as stated
+  for that set, and the lineage ground-state results relative to it.
+
+**Decision pending (user).** The article: keep with glue defined relative to small tori and the
+correction stated (done for now), rewrite around what survives, or set aside. User: "record this
+and continue".
+
+**Next.** (i) Does the closure keep growing with the period? Vertical period 9 (needs potentials
+on 2^36 keys: symmetry-reduced hashing) and the allowed-only thin LP for the enlarged set at
+3×7, 3×8 (if it reaches 1/2, a corrected strategy with a larger allowed set is still possible).
+(ii) What are the density-1/2 period-8 oscillators that carry the 31 classes (the tight
+cycles of `vper_tight`): one structure or many?
+
 ## TODO: unverified claims (2026-11-04)
 
 Claims in `paper/dangerous/dangerous_configurations.tex` or below that still need a check:
