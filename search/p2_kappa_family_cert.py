@@ -12,7 +12,8 @@ with sum(1 - wt) >= kappa sum(g) on every cycle (p2_kappa_glue.py).  Printed:
     with their density and glue, and the cheapest junction between them (shortest reduced-cost
     path, in units of 1/q cell-phase; None: no path in the family graph).
 usage: python3 p2_kappa_family_cert.py A,B [A,B ...]      (default 3,1; run from search/)
-CORE=1: build only the states on bi-infinite walks (p2_family_core.py; needed for |a| + |b| >= 8)."""
+CORE=1: build only the states on bi-infinite walks (p2_family_core.py; needed for |a| + |b| >= 8).
+EXTRA_ALLOWED=file.npy: also allow these window codes (e.g. the vertical-period-8 closure)."""
 import os
 import sys
 import numpy as np
@@ -30,6 +31,9 @@ def main():
     else:
         W, ok, adm = pf.allowed_table((2, 3, 4, 5, 6))
         ok[np.load('logs/p2_extra_allowed_33.npy')] = True
+    if os.environ.get('EXTRA_ALLOWED'):
+        ok = ok.copy()
+        ok[np.load(os.environ['EXTRA_ALLOWED'])] = True
     print(f"3x3: {int(ok.sum())} allowed windows (closed set)", flush=True)
     for arg in sys.argv[1:] or ['3,1']:
         a, b = (int(v) for v in arg.split(','))

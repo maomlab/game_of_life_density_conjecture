@@ -1,0 +1,69 @@
+3x3: 1601 allowed windows (closed set)
+family (2,1): 106 states, 151 edges on cycles; kappa* = 1/10
+  minimizer: period 14 along d = 1i - 2j, live 6 + 6 of 28, glue 20 of 28 windows
+  equality component C0: 14 states, 14 edges, glue
+  equality component C1: 4 states, 4 edges, no glue
+  equality component C2: 12 states, 13 edges, no glue
+family (3,1): 432 states, 490 edges on cycles; kappa* = 1/50
+  minimizer: period 25 along d = 1i - 3j, live 12 + 12 of 50, glue 50 of 50 windows
+  equality component C0: 25 states, 25 edges, glue
+  equality component C1: 25 states, 25 edges, glue
+  equality component C2: 8 states, 8 edges, no glue
+  equality component C3: 16 states, 17 edges, no glue
+  equality component C4: 8 states, 8 edges, no glue
+family (3,2): 1517 states, 1735 edges on cycles; kappa* = 1/22
+  minimizer: period 34 along d = 2i - 3j, live 16 + 16 of 68, glue 44 of 68 windows
+  equality component C0: 34 states, 34 edges, glue
+  equality component C1: 34 states, 34 edges, glue
+  equality component C2: 4 states, 4 edges, no glue
+  equality component C3: 10 states, 10 edges, no glue
+  equality component C4: 2 states, 2 edges, no glue
+family (4,1): 2528 states, 2876 edges on cycles; kappa* = 1/44
+  minimizer: period 58 along d = 1i - 4j, live 28 + 28 of 116, glue 88 of 116 windows
+  equality component C0: 58 states, 58 edges, glue
+  equality component C1: 10 states, 10 edges, no glue
+  equality component C2: 8 states, 8 edges, no glue
+  equality component C3: 20 states, 21 edges, no glue
+  equality component C4: 4 states, 4 edges, no glue
+family (5,1): 23210 states, 26853 edges on cycles; kappa* = 1/36
+  minimizer: period 70 along d = 1i - 5j, live 34 + 34 of 140, glue 72 of 140 windows
+  equality component C0: 148 states, 150 edges, glue
+  equality component C1: 20 states, 20 edges, no glue
+  equality component C2: 12 states, 12 edges, no glue
+  equality component C3: 8 states, 8 edges, no glue
+  equality component C4: 26 states, 28 edges, no glue
+  equality component C5: 78 states, 83 edges, no glue
+  equality component C6: 12 states, 12 edges, no glue
+  equality component C7: 12 states, 12 edges, no glue
+  equality component C8: 12 states, 12 edges, no glue
+family (5,2): 41604 states, 48397 edges on cycles; kappa* = 1/38
+  minimizer: period 41 along d = 2i - 5j, live 20 + 20 of 82, glue 38 of 82 windows
+  equality component C0: 24 states, 24 edges, no glue
+  equality component C1: 20 states, 20 edges, no glue
+  equality component C2: 2 states, 2 edges, no glue
+  equality component C3: 28 states, 28 edges, no glue
+  equality component C4: 25 states, 25 edges, no glue
+  equality component C5: 41 states, 41 edges, glue
+  equality component C6: 25 states, 25 edges, no glue
+  equality component C7: 25 states, 25 edges, no glue
+  equality component C8: 41 states, 41 edges, glue
+  equality component C9: 25 states, 25 edges, no glue
+  equality component C10: 79 states, 82 edges, no glue
+  equality component C11: 130 states, 142 edges, no glue
+family (4,3): 25161 states, 29080 edges on cycles; kappa* = 1/34
+  minimizer: period 37 along d = 3i - 4j, live 18 + 18 of 74, glue 34 of 74 windows
+  equality component C0: 50 states, 51 edges, glue
+  equality component C1: 50 states, 51 edges, glue
+  equality component C2: 33 states, 34 edges, no glue
+  equality component C3: 36 states, 38 edges, no glue
+  equality component C4: 14 states, 14 edges, no glue
+  equality component C5: 4 states, 4 edges, no glue
+family (6,1): 59365 states, 67353 edges on cycles; kappa* = 1/26
+  minimizer: period 26 along d = 1i - 6j, live 12 + 12 of 52, glue 52 of 52 windows
+  equality component C0: 14 states, 14 edges, no glue
+  equality component C1: 28 states, 29 edges, no glue
+  equality component C2: 4 states, 4 edges, no glue
+  equality component C3: 10 states, 10 edges, no glue
+  equality component C4: 58 states, 60 edges, no glue
+  equality component C5: 14 states, 14 edges, no glue
+  equality component C6: 26 states, 26 edges, glue

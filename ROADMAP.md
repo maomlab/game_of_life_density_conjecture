@@ -46,6 +46,12 @@ A1 as the allowed set and 3×7 strips is still possible on its first step; the f
 (≥ 45/89) must then use windows outside A1: five classes of the 3×7 irreducible set are outside
 it (0x026b0, 0x0527c, 0x08dd3, 0x0cfe9, 0x28fcf). Restricted closure probe (`p2_vperiod_closure.py`
 on 143 classes = the 130 + the 31): p = 9, 10 add nothing beyond A1 (p = 11 running).
+Family constants relative to A1 (1 601 windows; `EXTRA_ALLOWED=logs/p2_allowed_A1_extra.npy
+p2_kappa_family_cert.py`, `logs/p2_kappa_family_cert_A1.log`): (2,1) 1/10 (was 1/14), (3,1) 1/50
+(1/50), (3,2) 1/22 (1/26), (4,1) 1/44 (1/48), (5,1) 1/36 (1/42), **(5,2) 1/38 (1/56)**, (4,3) 1/34
+(1/42), (6,1) 1/26 (1/26). The (5,2) record was mostly glue that occurs at density 1/2; relative
+to A1 the smallest constant up to |a| + |b| = 7 is (3,1)'s 1/50, whose crystal uses none of the
+31 classes. (r = 8–10 relative to A1: not yet recomputed.)
 Potentials of the exact vertical-period certificates: max π = p for p = 4 … 8, attained by a single
 fully live column, so no block of columns has more excess than one column (bounded discrepancy,
 linear in the height); not a closed-form rule (π varies by up to p − 1 at fixed column counts).
