@@ -80,6 +80,33 @@ old list occurs in a positive-entropy family of density-1/2 oscillators of verti
 phase of its own made of glue, not a rare exception; the shortest glue cycle besides the witness
 is 19 columns (80 glue windows of 152), checked by simulation.
 
+## Lean for vertical periods (2026-11-05)
+
+User: "develop the proposed Lean for vertical periods 6–9". Pipeline: `search/vper_cert.py P OUTDIR R
+FILES` (window = three columns of the cylinder × p rows × 2 generations, column-major, life +
+lifeBack constraints modulo (0, p); transfers: horizontal = minus the Bellman–Ford potential of the
+column graph, vertical = Σ (p−1−j)·middle cell, time = −p·centre; den = 2p, c = p; checked exactly
+in Python through the emitted trees; penalty steps merged per row and generation),
+`search/vper_lean.py P FILES` (theorem module `GolDensity/VPeriod<P>.lean`:
+`period2_density_le_half_of_vperiod<P> : DensBound2 (0, P) (1/2)` and the transposed one),
+`search/vper_lean_build.sh` (prefix modules a few at a time).
+- **p = 4: verified** (standard axioms; 8 modules, ~15 CPU-min; redundant with Cylinder.lean but
+  validates the pipeline).
+- **p = 5: in progress** ((0, 5) for period 2 is not covered by the existing theorems: |s|² = 25).
+  2.8·10⁶ branch-and-bound nodes, 1.4 MB data.
+- **p = 6: not feasible on this machine.** The certificate checks exactly in Python (1.17·10⁷
+  patterns, 4.9 MB data, 3.7·10⁷ branch-and-bound nodes in column-major order, 2.6× fewer than
+  row-major), but one prefix lemma of 4 096 grew to a **53 GB** footprint in the kernel (memory is
+  not released within a declaration; the kernel annotates the 2·10⁵-leaf transfer tree and keeps
+  every intermediate term), and at the measured ~190 nodes/s the whole check is ≥ 50 CPU-h.
+- **p = 7, 8, 9: out of reach** (nodes ×17 per period: ~8·10⁸, 10¹⁰, 2·10¹¹).
+- What would make p = 6, 7 feasible: a specialized cylinder checker (pre-annotated trees checked
+  once, words enumerated row by row from the 2^18 admissibility table, compact potentials) and
+  symmetry reduction (rotations × phase × flip, ×4p) with its own soundness theorem; adaptive
+  prefix splitting for the unbalanced first column. Days of Lean work for p ≤ 7; p ≥ 8 would
+  still be out of reach. Vertical periods 6–9 remain exact computational results
+  (`vper_tight.c`, `vper_sym.c`, two implementations that agree).
+
 ## TODO: unverified claims (2026-11-04)
 
 Claims in `paper/dangerous/dangerous_configurations.tex` or below that still need a check:
