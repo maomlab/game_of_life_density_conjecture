@@ -1,0 +1,117 @@
+=== dvstripes:0,0 dvstripes:0,0
+w = 2, bottom dvstripes:0,0, top dvstripes:0,0 (x-period 4): 4 states and 4 edges on bi-infinite walks (0.0s)
+  1 SCCs with cycles, sizes (largest) [4]; pairs: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+  heaviest cycle mean <= 0 (no positive line defect); zero-deficit (tight) SCCs: 1, sizes [4]; pairs in the tight subgraph: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+w = 3, bottom dvstripes:0,0, top dvstripes:0,0 (x-period 4): 4 states and 4 edges on bi-infinite walks (0.0s)
+  1 SCCs with cycles, sizes (largest) [4]; pairs: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+  heaviest cycle mean <= 0 (no positive line defect); zero-deficit (tight) SCCs: 1, sizes [4]; pairs in the tight subgraph: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+w = 4, bottom dvstripes:0,0, top dvstripes:0,0 (x-period 4): 40 states and 40 edges on bi-infinite walks (0.0s)
+  4 SCCs with cycles, sizes (largest) [12, 12, 12, 4]; pairs: {'incomparable': 6, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+  heaviest cycle mean <= 0 (no positive line defect); zero-deficit (tight) SCCs: 1, sizes [4]; pairs in the tight subgraph: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+w = 5, bottom dvstripes:0,0, top dvstripes:0,0 (x-period 4): 112 states and 112 edges on bi-infinite walks (0.2s)
+  10 SCCs with cycles, sizes (largest) [12, 12, 12, 12, 12, 12, 12, 12, 12, 4]; pairs: {'incomparable': 45, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+  heaviest cycle mean <= 0 (no positive line defect); zero-deficit (tight) SCCs: 1, sizes [4]; pairs in the tight subgraph: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+w = 6, bottom dvstripes:0,0, top dvstripes:0,0 (x-period 4): 220 states and 220 edges on bi-infinite walks (3.8s)
+  19 SCCs with cycles, sizes (largest) [12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12]; pairs: {'incomparable': 171, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+  heaviest cycle mean <= 0 (no positive line defect); zero-deficit (tight) SCCs: 1, sizes [4]; pairs in the tight subgraph: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+=== dvstripes:0,0 dvstripes:1,0
+w = 2, bottom dvstripes:0,0, top dvstripes:1,0 (x-period 4): 0 states and 0 edges on bi-infinite walks (0.0s)
+w = 3, bottom dvstripes:0,0, top dvstripes:1,0 (x-period 4): 0 states and 0 edges on bi-infinite walks (0.0s)
+w = 4, bottom dvstripes:0,0, top dvstripes:1,0 (x-period 4): 0 states and 0 edges on bi-infinite walks (0.0s)
+w = 5, bottom dvstripes:0,0, top dvstripes:1,0 (x-period 4): 0 states and 0 edges on bi-infinite walks (0.2s)
+w = 6, bottom dvstripes:0,0, top dvstripes:1,0 (x-period 4): 0 states and 0 edges on bi-infinite walks (3.9s)
+=== dvstripes:0,0 dvstripes:2,0
+w = 2, bottom dvstripes:0,0, top dvstripes:2,0 (x-period 4): 24 states and 24 edges on bi-infinite walks (0.0s)
+  2 SCCs with cycles, sizes (largest) [12, 12]; pairs: {'incomparable': 1, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+  heaviest cycle mean <= 0 (no positive line defect); zero-deficit (tight) SCCs: 0, sizes []; pairs in the tight subgraph: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+w = 3, bottom dvstripes:0,0, top dvstripes:2,0 (x-period 4): 36 states and 36 edges on bi-infinite walks (0.0s)
+  3 SCCs with cycles, sizes (largest) [12, 12, 12]; pairs: {'incomparable': 3, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+  heaviest cycle mean <= 0 (no positive line defect); zero-deficit (tight) SCCs: 0, sizes []; pairs in the tight subgraph: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+w = 4, bottom dvstripes:0,0, top dvstripes:2,0 (x-period 4): 48 states and 48 edges on bi-infinite walks (0.0s)
+  4 SCCs with cycles, sizes (largest) [12, 12, 12, 12]; pairs: {'incomparable': 6, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+  heaviest cycle mean <= 0 (no positive line defect); zero-deficit (tight) SCCs: 0, sizes []; pairs in the tight subgraph: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+w = 5, bottom dvstripes:0,0, top dvstripes:2,0 (x-period 4): 60 states and 60 edges on bi-infinite walks (0.3s)
+  5 SCCs with cycles, sizes (largest) [12, 12, 12, 12, 12]; pairs: {'incomparable': 10, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+  heaviest cycle mean <= 0 (no positive line defect); zero-deficit (tight) SCCs: 0, sizes []; pairs in the tight subgraph: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+w = 6, bottom dvstripes:0,0, top dvstripes:2,0 (x-period 4): 72 states and 72 edges on bi-infinite walks (4.2s)
+  6 SCCs with cycles, sizes (largest) [12, 12, 12, 12, 12, 12]; pairs: {'incomparable': 15, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+  heaviest cycle mean <= 0 (no positive line defect); zero-deficit (tight) SCCs: 0, sizes []; pairs in the tight subgraph: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+=== dhstripes width 2 shift 0
+w = 2, bottom dhstripes:0,0, top dhstripes:0,2 (x-period 1): 1 states and 1 edges on bi-infinite walks (0.0s)
+  1 SCCs with cycles, sizes (largest) [1]; pairs: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+  heaviest cycle mean <= 0 (no positive line defect); zero-deficit (tight) SCCs: 1, sizes [1]; pairs in the tight subgraph: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+=== dhstripes width 2 shift 1
+Traceback (most recent call last):
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/gadget/strip_wire.py", line 262, in <module>
+    main()
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/gadget/strip_wire.py", line 258, in main
+    analyse(w, bot, top, good)
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/gadget/strip_wire.py", line 209, in analyse
+    src, dst, wt, q = build(good, w, bot, top)
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/gadget/strip_wire.py", line 109, in build
+    return np.concatenate(src), np.concatenate(dst), np.concatenate(wt), q
+ValueError: need at least one array to concatenate
+=== dhstripes width 2 shift 2
+Traceback (most recent call last):
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/gadget/strip_wire.py", line 262, in <module>
+    main()
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/gadget/strip_wire.py", line 258, in main
+    analyse(w, bot, top, good)
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/gadget/strip_wire.py", line 209, in analyse
+    src, dst, wt, q = build(good, w, bot, top)
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/gadget/strip_wire.py", line 109, in build
+    return np.concatenate(src), np.concatenate(dst), np.concatenate(wt), q
+ValueError: need at least one array to concatenate
+=== dhstripes width 2 shift 3
+w = 2, bottom dhstripes:0,0, top dhstripes:0,1 (x-period 1): 0 states and 0 edges on bi-infinite walks (0.0s)
+=== dhstripes width 3 shift 0
+w = 3, bottom dhstripes:0,0, top dhstripes:0,3 (x-period 1): 1 states and 1 edges on bi-infinite walks (0.0s)
+  1 SCCs with cycles, sizes (largest) [1]; pairs: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+  heaviest cycle mean <= 0 (no positive line defect); zero-deficit (tight) SCCs: 1, sizes [1]; pairs in the tight subgraph: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+=== dhstripes width 3 shift 1
+w = 3, bottom dhstripes:0,0, top dhstripes:0,0 (x-period 1): 0 states and 0 edges on bi-infinite walks (0.0s)
+=== dhstripes width 3 shift 2
+w = 3, bottom dhstripes:0,0, top dhstripes:0,1 (x-period 1): 0 states and 0 edges on bi-infinite walks (0.0s)
+=== dhstripes width 3 shift 3
+w = 3, bottom dhstripes:0,0, top dhstripes:0,2 (x-period 1): 0 states and 0 edges on bi-infinite walks (0.0s)
+=== dhstripes width 4 shift 0
+w = 4, bottom dhstripes:0,0, top dhstripes:0,0 (x-period 1): 1 states and 1 edges on bi-infinite walks (0.0s)
+  1 SCCs with cycles, sizes (largest) [1]; pairs: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+  heaviest cycle mean <= 0 (no positive line defect); zero-deficit (tight) SCCs: 1, sizes [1]; pairs in the tight subgraph: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+=== dhstripes width 4 shift 1
+w = 4, bottom dhstripes:0,0, top dhstripes:0,1 (x-period 1): 0 states and 0 edges on bi-infinite walks (0.0s)
+=== dhstripes width 4 shift 2
+w = 4, bottom dhstripes:0,0, top dhstripes:0,2 (x-period 1): 0 states and 0 edges on bi-infinite walks (0.0s)
+=== dhstripes width 4 shift 3
+w = 4, bottom dhstripes:0,0, top dhstripes:0,3 (x-period 1): 0 states and 0 edges on bi-infinite walks (0.0s)
+=== dhstripes width 5 shift 0
+w = 5, bottom dhstripes:0,0, top dhstripes:0,1 (x-period 1): 1 states and 1 edges on bi-infinite walks (0.0s)
+  1 SCCs with cycles, sizes (largest) [1]; pairs: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+  heaviest cycle mean <= 0 (no positive line defect); zero-deficit (tight) SCCs: 1, sizes [1]; pairs in the tight subgraph: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+=== dhstripes width 5 shift 1
+w = 5, bottom dhstripes:0,0, top dhstripes:0,2 (x-period 1): 0 states and 0 edges on bi-infinite walks (0.0s)
+=== dhstripes width 5 shift 2
+w = 5, bottom dhstripes:0,0, top dhstripes:0,3 (x-period 1): 0 states and 0 edges on bi-infinite walks (0.0s)
+=== dhstripes width 5 shift 3
+w = 5, bottom dhstripes:0,0, top dhstripes:0,0 (x-period 1): 0 states and 0 edges on bi-infinite walks (0.0s)
+=== dhstripes width 6 shift 0
+w = 6, bottom dhstripes:0,0, top dhstripes:0,2 (x-period 1): 1 states and 1 edges on bi-infinite walks (0.0s)
+  1 SCCs with cycles, sizes (largest) [1]; pairs: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+  heaviest cycle mean <= 0 (no positive line defect); zero-deficit (tight) SCCs: 1, sizes [1]; pairs in the tight subgraph: {'incomparable': 0, 'fork': 0, 'join': 0, 'diamond': 0, 'oneway': 0}
+=== dhstripes width 6 shift 1
+w = 6, bottom dhstripes:0,0, top dhstripes:0,3 (x-period 1): 0 states and 0 edges on bi-infinite walks (0.0s)
+=== dhstripes width 6 shift 2
+w = 6, bottom dhstripes:0,0, top dhstripes:0,0 (x-period 1): 0 states and 0 edges on bi-infinite walks (0.0s)
+=== dhstripes width 6 shift 3
+w = 6, bottom dhstripes:0,0, top dhstripes:0,1 (x-period 1): 0 states and 0 edges on bi-infinite walks (0.0s)
+w = 4, dvstripes:0,0 | dvstripes:0,0: 4 cyclic SCCs; base = largest (12 states)
+  SCC 1 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 2 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 3 (4 states, period 4): ends (A -> base) at margin, length None; starts (base -> A) at None
+  -> 3 non-base SCCs, not connected to the base up to margin 6: [1, 2, 3] (120s)
+Traceback (most recent call last):
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/gadget/u3_terminate.py", line 40, in <module>
+    res = sw.terminate(w, sw.parse_bg(b), sw.parse_bg(t), good)
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/gadget/strip_wire.py", line 437, in terminate
+    base = (S[0][1], S[0][2], S[0][3])
+IndexError: list index out of range

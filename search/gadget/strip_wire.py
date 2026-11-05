@@ -434,9 +434,24 @@ def terminate(w, bot, top, good, M=6, Ls=(8, 12, 16, 20)):
     """For every cyclic SCC other than the largest: the least margin m (and box length) at which it
     switches to the largest SCC's structure, in each direction (None: not up to m = M)."""
     S = structures(w, bot, top, good)
+    if not S:
+        print(f"w = {w}, {bot[0]}:{bot[2]},{bot[3]} | {top[0]}:{top[2]},{top[3]}: no states", flush=True)
+        return []
+    # base: the SCC of the background continued through the strip, if that is a state; else the largest
+    _, Gb, oxb, oyb = bot
+    q = S[0][3]
+    bgcol = lambda x: sum(int(Gb[t, (y + oyb) % Gb.shape[1], (x + oxb) % Gb.shape[2]]) << (2 * y + t)
+                          for y in range(w) for t in (0, 1))
+    ib = 0
+    for k, (size, cols, pos, _) in enumerate(S):
+        if any(cols[i] == bgcol(pos + i) and cols[(i + 1) % len(cols)] == bgcol(pos + i + 1)
+               for i in range(len(cols))):
+            ib = k
+            break
+    S = [S[ib]] + S[:ib] + S[ib + 1:]
     base = (S[0][1], S[0][2], S[0][3])
     print(f"w = {w}, {bot[0]}:{bot[2]},{bot[3]} | {top[0]}:{top[2]},{top[3]}: {len(S)} cyclic SCCs; "
-          f"base = largest ({S[0][0]} states)", flush=True)
+          f"base = {'the background' if ib or S[0][0] else ''} SCC ({S[0][0]} states)", flush=True)
     res = []
     for k, (size, cols, pos, q) in enumerate(S[1:], 1):
         A = (cols, pos, q)

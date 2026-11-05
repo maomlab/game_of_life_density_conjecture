@@ -243,4 +243,6 @@ BACKGROUNDS = {
     'dead': bg(['.']),
     'vstripes': bg(['#.']),                 # live columns at even x: density 1/2 still life
     'hstripes': bg(['#', '.']),             # live rows at even y
+    'dvstripes': bg(['##..'], ['..##']),    # double stripes: complementary period-2 oscillator
+    'dhstripes': bg(['#', '#', '.', '.'], ['.', '.', '#', '#']),
 }

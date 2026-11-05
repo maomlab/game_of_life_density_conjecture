@@ -1,0 +1,84 @@
+w = 4, dvstripes:0,0 | dvstripes:0,0: 4 cyclic SCCs; base = the background SCC (4 states)
+  SCC 1 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 2 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 3 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  -> 3 non-base SCCs, not connected to the base up to margin 6: [1, 2, 3] (114s)
+w = 4, dvstripes:0,0 | dvstripes:1,0: no states
+  -> 0 non-base SCCs, not connected to the base up to margin 6: [] (0s)
+w = 4, dvstripes:0,0 | dvstripes:2,0: 4 cyclic SCCs; base = the background SCC (12 states)
+  SCC 1 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 2 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 3 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  -> 3 non-base SCCs, not connected to the base up to margin 6: [1, 2, 3] (105s)
+w = 4, dhstripes:0,0 | dhstripes:0,0: 1 cyclic SCCs; base = the background SCC (1 states)
+  -> 0 non-base SCCs, not connected to the base up to margin 6: [] (0s)
+w = 4, dhstripes:0,0 | dhstripes:0,1: no states
+  -> 0 non-base SCCs, not connected to the base up to margin 6: [] (0s)
+w = 4, dhstripes:0,0 | dhstripes:0,2: no states
+  -> 0 non-base SCCs, not connected to the base up to margin 6: [] (0s)
+w = 4, dhstripes:0,0 | dhstripes:0,3: no states
+  -> 0 non-base SCCs, not connected to the base up to margin 6: [] (0s)
+w = 5, dvstripes:0,0 | dvstripes:0,0: 10 cyclic SCCs; base = the background SCC (4 states)
+  SCC 1 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 2 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 3 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 4 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 5 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 6 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 7 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 8 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 9 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  -> 9 non-base SCCs, not connected to the base up to margin 6: [1, 2, 3, 4, 5, 6, 7, 8, 9] (337s)
+w = 5, dvstripes:0,0 | dvstripes:1,0: no states
+  -> 0 non-base SCCs, not connected to the base up to margin 6: [] (0s)
+w = 5, dvstripes:0,0 | dvstripes:2,0: 5 cyclic SCCs; base = the background SCC (12 states)
+  SCC 1 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 2 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 3 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 4 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  -> 4 non-base SCCs, not connected to the base up to margin 6: [1, 2, 3, 4] (141s)
+w = 5, dhstripes:0,0 | dhstripes:0,1: 1 cyclic SCCs; base = the background SCC (1 states)
+  -> 0 non-base SCCs, not connected to the base up to margin 6: [] (0s)
+w = 5, dhstripes:0,0 | dhstripes:0,2: no states
+  -> 0 non-base SCCs, not connected to the base up to margin 6: [] (0s)
+w = 5, dhstripes:0,0 | dhstripes:0,3: no states
+  -> 0 non-base SCCs, not connected to the base up to margin 6: [] (0s)
+w = 5, dhstripes:0,0 | dhstripes:0,0: no states
+  -> 0 non-base SCCs, not connected to the base up to margin 6: [] (0s)
+w = 6, dvstripes:0,0 | dvstripes:0,0: 19 cyclic SCCs; base = the background SCC (4 states)
+  SCC 1 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 2 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 3 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 4 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 5 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 6 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 7 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 8 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 9 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 10 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 11 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 12 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 13 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 14 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 15 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 16 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 17 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 18 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  -> 18 non-base SCCs, not connected to the base up to margin 6: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] (1752s)
+w = 6, dvstripes:0,0 | dvstripes:1,0: no states
+  -> 0 non-base SCCs, not connected to the base up to margin 6: [] (3s)
+w = 6, dvstripes:0,0 | dvstripes:2,0: 6 cyclic SCCs; base = the background SCC (12 states)
+  SCC 1 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 2 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 3 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 4 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  SCC 5 (12 states, period 12): ends (A -> base) at margin, length None; starts (base -> A) at None
+  -> 5 non-base SCCs, not connected to the base up to margin 6: [1, 2, 3, 4, 5] (183s)
+w = 6, dhstripes:0,0 | dhstripes:0,2: 1 cyclic SCCs; base = the background SCC (1 states)
+  -> 0 non-base SCCs, not connected to the base up to margin 6: [] (0s)
+w = 6, dhstripes:0,0 | dhstripes:0,3: no states
+  -> 0 non-base SCCs, not connected to the base up to margin 6: [] (0s)
+w = 6, dhstripes:0,0 | dhstripes:0,0: no states
+  -> 0 non-base SCCs, not connected to the base up to margin 6: [] (0s)
+w = 6, dhstripes:0,0 | dhstripes:0,1: no states
+  -> 0 non-base SCCs, not connected to the base up to margin 6: [] (0s)
