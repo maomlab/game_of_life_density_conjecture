@@ -43,3 +43,6 @@ import GolDensity.ShortPeriod17
 import GolDensity.GlueFamilies
 import GolDensity.VPeriod4
 import GolDensity.VPeriod5
+import GolDensity.Bitslice
+import GolDensity.VPeriodBits
+import GolDensity.VPeriod4Bits

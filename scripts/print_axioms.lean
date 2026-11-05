@@ -72,4 +72,7 @@ import GolDensity
 #print axioms glueBound2_families
 #print axioms period2_density_le_half_of_vperiod4
 #print axioms period2_density_le_half_of_vperiod5
+#print axioms Bitslice.vchk_sound
+#print axioms VBits.vperiod_density_le_half
+#print axioms period2_density_le_half_of_vperiod4_bits
 #print axioms period2_density_le_half_of_hperiod5
