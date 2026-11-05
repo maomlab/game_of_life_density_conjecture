@@ -35,6 +35,7 @@
 \providecommand{\LeanTimeThreeTwo}{$23$ CPU-minutes}
 \providecommand{\LeanTimeFourOne}{$32$ CPU-minutes}
 \providecommand{\LeanTimeFiveOne}{$6$ CPU-hours}
+\providecommand{\LeanTimeVFive}{$\approx7$ CPU-hours}
 
 \title{Glue costs density: evidence for a dangerous-configurations proof of the period-2
 oscillator density conjecture in Conway's Game of Life}
@@ -43,7 +44,7 @@ oscillator density conjecture in Conway's Game of Life}
 \affil{Gilbert S. Omenn Department of Computational Medicine and Bioinformatics, University of Michigan, Ann Arbor, MI, USA}
 \affil{Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA\\
 \texttt{maom@umich.edu}}
-\date{November 4, 2026}
+\date{November 5, 2026}
 
 \begin{document}
 \maketitle
@@ -52,43 +53,30 @@ oscillator density conjecture in Conway's Game of Life}
 In Conway's Game of Life, an oscillator is a configuration of the infinite square grid that returns
 to itself after a fixed number of generations. The oscillator density conjecture asserts that at
 most half of its cells are live, on average over its generations and over large squares. For
-period $2$ the best proven bound is $0.50825$, from local certificates checked in Lean; but every
-linear program on a finite window that we solved stays above $1/2$ ($16/31$ on the $3\times3$
-pair window). Its optimal solutions are assembled from pieces of real oscillators joined by
-windows that occur in no small oscillator of density $1/2$. We call these windows glue.
+period $2$ the best proven bound is $0.50825$, from local certificates checked in Lean, and every
+linear program on a finite window that we solved stays above $1/2$.
 
-We ask whether a proof can discharge away from the glue and then show that real configurations
-pay for every glue window: a dangerous-configurations strategy with the glue windows as the
-dangerous list.
+We ask whether a proof can discharge locally away from a finite list of dangerous windows and then
+show that real configurations pay for each of them. The dangerous windows (glue) are the $3\times3$
+pair windows that occur in no period-2 oscillator of density $1/2$.
 
-Without glue, the window linear programs have value exactly $1/2$ on the $3\times3$, $3\times4$
-and $3\times5$ windows; with glue, the relaxation allows density $\frac12+\lambda\varphi$, where
-$\varphi$ is the fraction of glue windows and $\lambda=1/4$ ($3\times3$) or $3/40$ ($3\times4$).
-Real configurations behave in the opposite way. In every translation family with
-$|a|+|b|\le10$, every period-2 history has density at most $\frac12-\kappa\varphi$, with exact
-constants $\kappa$ between $1/14$ and $1/68$, each certified by an integer potential; for
-$|a|+|b|\le6$ these bounds are theorems of Lean~4. The cheapest
-glue comes in periodic glue crystals, which pay one missing cell at each of a few isolated
-slips and carry their glue in between. The smallest constant
-keeps falling ($1/50$, $1/56$, $1/58$, $1/68$ at $|a|+|b|=4,7,9,10$). The new record, $(9,1)$, is
-built almost entirely from the glue windows of the $(5,1)$ crystal: cheaper glue comes from longer
-arrangements of known motifs, so a fixed point in the motifs is not one in $\kappa$. Yet each
-lineage's constant is local: restricted to its glue, the window linear program on a strip three
-cells wide proves it exactly, so a lineage's record is also its floor. The relaxation's fake
-solutions use motifs that cannot stand alone, and still exceed $1/2$ on $3\times7$ strips. Every period-2 orbit on
-every twisted torus with at most $50$ cells has density at most $\frac12-\varphi/56$ (with at
-most $40$ cells, $\frac12-\varphi/50$), and the bound is attained on $41$ cells; for $3\times4$
-windows, every orbit on a torus with at most $40$ cells has density at most $\frac12-\varphi/70$.
-What remains is to show that $\kappa$ stays bounded away from $0$ and to find an inequality that
-charges glue beyond a fixed radius, which no window linear program can do. But the list of glue is
-incomplete: an exact computation for vertical period $8$ finds $31$ glue classes, the three that
-carry the $3\times3$ excess among them, in oscillators of density exactly $1/2$ (one on an
-$8\times14$ torus, so $\kappa=0$ for the family $(7,4)$), and with them allowed the allowed windows
-alone reproduce the $3\times3$ and $3\times4$ fake solutions.
+A list of $1\,191$ allowed windows, complete on every torus with at most $52$ cells, is incomplete:
+oscillators with vertical period $8$ form a family of density-$1/2$ oscillators with positive entropy
+made of $31$ further classes of windows, among them the three that carry the whole excess of the
+$3\times3$ linear program. The closure over vertical periods up to $9$ is a set A1 of $1\,601$
+windows, closed also for all translation families with $|a|+|b|\le10$. Relative to A1, the window
+linear program without glue exceeds $1/2$ up to $3\times6$ strips and is exactly $1/2$ on
+$3\times7$ strips; with glue it stays at least $45/89$ up to $3\times8$, where its optimum is a dense
+stripe joined to sparse strips by seams that only short windows accept. Real configurations behave
+in the opposite way: in every translation family with $|a|+|b|\le10$ every period-2 history has
+density at most $\frac12-\kappa\varphi$, $\varphi$ the glue frequency, with exact constants
+$\kappa$ from $1/10$ to $1/58$ attained by periodic glue crystals; the same holds with
+$\kappa=1/56$ on every twisted torus with at most $50$ cells; and every period-2 oscillator with
+vertical period at most $9$ has density at most $1/2$. Parts of this are theorems of Lean~4.
 
-The family bounds are min-ratio cycle problems on de Bruijn graphs, restricted to the states on
-bi-infinite walks and solved with Bellman--Ford and Dinkelbach iterations in integer arithmetic. The torus bounds combine these with satisfiability
-(SAT) queries, split by the glue pattern of one anchor window.
+Families are min-ratio cycle problems on de~Bruijn graphs, solved exactly by Dinkelbach
+iterations of Bellman--Ford; vertical periods are transfer graphs on columns, whose tight cycles
+give the closure; tori combine both with queries to a satisfiability (SAT) solver.
 \end{abstract}
 
 \section{Introduction}
@@ -110,62 +98,57 @@ every window of the configuration ends with charge at most $c$, and $c$ bounds t
 best $c$ for a window is the value of a linear program (LP) over pseudo-measures on the window's
 patterns. On the $3\times3$ pair window (a $3\times3$ block of $x$ together with the same block of
 $F(x)$) the period-2 LP has value $16/31$, and larger windows lower the value slowly without
-reaching $1/2$~\cite{omeara2026local}. The optimal pseudo-measures are fake: they are made of
-windows of real oscillators of density $1/2$, held together by a few windows that occur in no such
-oscillator, spread thinly where no real configuration could put them.
+reaching $1/2$~\cite{omeara2026local}. The optimal pseudo-measures are fake: pieces that occur in
+real oscillators, arranged in a way no real configuration can follow.
 
-\paragraph{Glue and the strategy.} We call a pair window \emph{allowed} if it is static ($F$ fixes
-its $3\times3$ block), complementary ($F$ flips every cell of the block), or occurs in a period-2
-orbit of density $1/2$ that we know, and \emph{glue} otherwise (\cref{sec:glue}). Write $\varphi$
-for the fraction of glue windows of a configuration. A dangerous-configurations proof would have
-two steps.
+\paragraph{Glue and the strategy.} Call a pair window \emph{allowed} if it occurs in a period-2
+oscillator of density $1/2$, and \emph{glue} otherwise; write $\varphi$ for the fraction of glue
+windows of a configuration. A dangerous-configurations proof would have two steps.
 \begin{enumerate}
 \item \emph{Discharging.} A window certificate shows density $\le\frac12$ for configurations
-without glue, and density $\le\frac12+\lambda\varphi$ in general.
-\item \emph{Compensation.} Every glue window forces a deficit nearby: real configurations satisfy
+without glue.
+\item \emph{Compensation.} Every glue window forces a deficit: real configurations satisfy
 density $\le\frac12-\kappa\varphi$ with some $\kappa>0$.
 \end{enumerate}
 The second step alone implies the conjecture for period $2$, so it carries all the difficulty, and
-it cannot be local. If the compensation is checked within a fixed radius $R$, it is a discharging
-rule on the window enlarged by $R$, and by LP duality it is no stronger than the LP on that window,
-whose values stay above $1/2$. A compensation argument has to use information that window LPs do
-not have.
+it cannot be local: a compensation checked within a fixed radius is a discharging rule on a larger
+window, no stronger than that window's LP, whose value stays above $1/2$. Both steps need the
+allowed set itself, which is defined by the very oscillators the conjecture is about; we can only
+compute closures of it.
 
 \paragraph{Contributions.}
 \begin{enumerate}
-\item \emph{A closed list of dangerous windows.} The allowed set of $1\,191$ $3\times3$ windows
-($2\,500$ for $3\times4$), closed under the extremal configurations of the cylinders and of the
-families with $|a|+|b|\le7$, and complete for
-the period-2 orbits of density $1/2$ on all twisted tori with at most $50$ cells ($40$ for
-$3\times4$; \cref{sec:glue}).
-\item \emph{Exact certificates that discharging works away from glue.} Exact LP certificates of value $1/2$
-without glue on three windows, and the exact trade-off $\lambda$ with glue (\cref{sec:discharge}).
+\item \emph{The allowed set A1 and why the earlier list failed.} An exact computation of the
+density-$1/2$ oscillators with vertical period at most $9$ shows that a list of $1\,191$ windows,
+complete on all tori with at most $52$ cells, misses a whole family of density-$1/2$ oscillators of
+vertical period $8$; the closure is A1, $1\,601$ windows (\cref{sec:glue}).
+\item \emph{Discharging away from glue needs seven rows.} Relative to A1 the glue-free strip LP is
+exactly $1/2$ from $3\times7$ on, while the full strip LP stays above $45/89$ up to $3\times8$; its
+optimum is a dense stripe with seams that short windows cannot tell from real ones
+(\cref{sec:discharge}).
 \item \emph{An exact computation of the cost of glue in translation families.} Certified constants
-$\kappa$ for all families with $|a|+|b|\le10$, the extremal configurations (glue crystals) and the
-cost of joining them to density-$1/2$ regions (\cref{sec:families}); for $|a|+|b|\le6$ the bounds
-are verified in Lean (\cref{sec:lean}).
-\item \emph{An exhaustive computer search showing that glue costs density on every small torus.}
-All twisted tori up to $50$ cells ($3\times3$) and $40$ cells ($3\times4$), with a SAT method that
-splits each question by the glue pattern of one window (\cref{sec:tori}).
-\item \emph{An account of what is missing}: whether $\kappa$ is universal, why enumerating families
-or tori cannot settle it, the completeness of the allowed set, and the non-local inequality a
-proof needs (\cref{sec:open}).
+$\kappa$ for all families with $|a|+|b|\le10$ relative to A1, and the glue crystals that attain them
+(\cref{sec:families}).
+\item \emph{Oscillators with a short vertical period.} Density at most $1/2$ for every period-2
+oscillator with vertical period at most $9$, and the cost of glue for periods up to $7$
+(\cref{sec:cylinders}).
+\item \emph{Glue costs density on every small torus}, by an exhaustive search with a SAT method
+that splits each question by the glue pattern of one window (\cref{sec:tori}).
+\item \emph{Lean theorems} for the families with $|a|+|b|\le6$ and for vertical periods $4$ and
+$5$ (\cref{sec:lean}), and an account of what is missing (\cref{sec:open}).
 \end{enumerate}
-\Cref{fig:tradeoff} summarizes the picture: the relaxation gains density from glue, real
-configurations lose it.
+\Cref{fig:tradeoff} summarizes the picture: the relaxation gains density, real configurations with
+glue lose it.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{tradeoff.pdf}
-\caption{Density against glue frequency $\varphi$. (\textbf{a}) The largest density of the
-$3\times3$ relaxation at sampled values of $\varphi$ (allowed set of the tori with at most $32$
-cells), the glue crystals of the $15$ translation families with $|a|+|b|\le10$ joined to
-$(0,\frac12)$ by the line $\frac12-\kappa^\ast\varphi$ that bounds every history of their family,
-and the bound $\frac12-\varphi/56$ that
-holds for every period-2 orbit on every torus with at most $50$ cells (the $(8,1)$ and $(9,1)$
-crystals lie above it; they need $114$ and $126$ cells). (\textbf{b}) The same near
-$\varphi=0$, with the slopes: the relaxations ($3\times3$ up to the fake solution $20/39$,
-$3\times4$ up to $58/113$) and the torus bounds for both windows.}
+\caption{(\textbf{a}) Density against the frequency $\varphi$ of glue windows (relative to A1):
+the largest density of the $3\times3$ relaxation, the glue crystals of the $15$ translation
+families with $|a|+|b|\le10$ joined to $(0,\frac12)$ by the line $\frac12-\kappa^\ast\varphi$ that
+bounds every history of their family, and the bound $\frac12-\varphi/56$ for every period-2 orbit
+on every torus with at most $50$ cells. (\textbf{b}) The value of the period-2 LP on $3\times k$
+strips, without glue and in full (bars: proven range).}
 \label{fig:tradeoff}
 \end{figure}
 
@@ -174,77 +157,89 @@ $3\times4$ up to $58/113$) and the torus bounds for both windows.}
 A period-2 orbit has a pair window at every cell in each phase order, $(x,F(x))$ and
 $(F(x),x)$, so a torus with $N$ cells has $2N$ windows. On the $3\times3$ pair window $44\,919$ of
 the $2^{18}$ patterns are admissible (Life's rule holds wherever it can be checked inside the
-window). The allowed set consists of
-\begin{itemize}
-\item the static and complementary windows;
-\item the windows of every period-2 orbit of density $1/2$ on every twisted torus
-$\langle(a,0),(s,b)\rangle$ with at most $32$ cells (an exhaustive enumeration of all Life cycles on
-these tori~\cite{omeara2026local});
-\item the windows of every density-$1/2$ history on cylinders of width at most $6$ (exact
-transfer-graph computations);
-\item a closure: the extremal glue windows of \cref{sec:families} were searched for in density-$1/2$
-orbits on tori with $33$ to $52$ cells, and the windows of the orbits found ($36$-cell tori) were
-added with their $16$ symmetric images. One round added $96$ windows; the next found none.
-\end{itemize}
-The result is $1\,191$ allowed $3\times3$ windows; everything else that is admissible is glue
-(\cref{fig:windows}). The same construction on the $3\times4$ window, closed in three rounds, gives
-$2\,500$. The torus computations of \cref{sec:tori} show that no density-$1/2$ orbit on a torus with
-at most $50$ cells ($3\times3$) or $40$ cells ($3\times4$) contains a glue window.
+window). The allowed set should contain every window of every density-$1/2$ oscillator. We compute
+it in two stages.
 
-\paragraph{Correction: the list is incomplete.} Cylinders of width $7$ and $8$, computed exactly in
-the same way (all density-$1/2$ cycles of the transfer graph, $2.7\cdot10^9$ edges for width $8$),
-show that width $7$ adds nothing but width $8$ has density-$1/2$ histories through $31$ glue
-classes, among them the three $(7,2)$ motifs that carry the $3\times3$ excess
-(\cref{sec:open}). One of them is an oscillator on an $8\times14$ torus, invariant under
-$(7,4)$ ($56$ cells), with $64$ glue windows among its $112$. With these classes allowed, the
-allowed windows alone give the full values $16/31$ ($3\times3$) and $88/171$ ($3\times4$). So
-glue here means glue relative to tori with at most $52$ cells and cylinders of width at most $7$;
-the fake solutions of small windows are made of windows that real density-$1/2$ oscillators
-contain. The family constants below are exact for this definition, but $\kappa^\ast(7,4)=0$.
-Width $9$ ($4\cdot10^{10}$ edges) adds nothing, so the closure over cylinders of width at most
-$9$ is the enlarged set A1 of $1\,601$ windows. Relative to A1 the allowed-only strip LP is $\frac12$
-from $3\times7$ on, and the family constants for $|a|+|b|\le10$ change (for example $(5,2)$ from
-$1/56$ to $1/38$, $(9,1)$ from $1/68$ to $1/56$); the smallest are $1/50$ for $(3,1)$ and $1/58$
-for $(8,1)$, whose crystals use none of the new classes. Every period-2 oscillator with vertical
-period at most $9$ has density at most $\frac12$.
+\paragraph{The list of $1\,191$ windows.} The static and complementary windows ($F$ fixes or flips
+the block), the windows of every density-$1/2$ orbit on every twisted torus
+$\langle(a,0),(s,b)\rangle$ with at most $32$ cells (all Life cycles on these
+tori~\cite{omeara2026local}), and those of every density-$1/2$ history on cylinders of width at most
+$6$, closed under the extremal glue of the families with $|a|+|b|\le7$ by a search on tori with $33$
+to $52$ cells. No density-$1/2$ orbit on a torus with at most $50$ cells contains any other window
+(\cref{sec:tori}).
 
-Glue is not impossible structure. Every glue window of the $3\times3$ fake solutions extends to the
-centre of a $13\times13$ box obeying Life in both phases, and glue windows occur in real orbits
-from $25$ cells on. A single glue window costs about one live cell on small tori, and the cost does
-not grow with the torus: glue is a localized defect, not a propagating one. So the question is how
-glue windows cluster.
+\paragraph{Vertical periods.} A period-2 oscillator invariant under the translation by $(0,p)$ is a
+sequence of columns of $p$ cells over two generations. Three consecutive columns that obey Life at
+the middle one form an edge from the left pair of columns to the right pair, of weight the live
+cells of the middle column minus $p$; the density-$1/2$ histories are the zero-weight cycles of this
+graph. Bellman--Ford from the zero potential either converges (density $\le\frac12$ for the
+period) or finds a positive cycle, and every edge of a zero-weight cycle is then tight, so the
+density-$1/2$ histories are the cycles of the tight subgraph, found as its strongly connected
+components. The edges are regenerated on every pass from the $2^{18}$-entry admissibility table;
+for $p=9$ there are $4.0\cdot10^{10}$ of them, and the potentials are stored once per class of
+columns up to vertical rotation, the phase exchange and reflection (\cref{sec:cylinders}). The same
+computation for $p\le6$ is the cylinder part of the list above.
+
+\paragraph{The list was incomplete.} Vertical period $7$ adds nothing, but vertical period $8$ has
+density-$1/2$ histories through $31$ classes of windows outside the list (up to the $16$ symmetries
+of the pair window: the square's eight and the phase exchange). They all lie in one strongly
+connected component of $544$ states and $720$ edges, every cycle of which carries glue of the list;
+its growth rate is $1.388$ per column, so there are exponentially many such oscillators. The
+shortest has $14$ columns: an oscillator on an $8\times14$ torus, invariant under $(7,4)$, with $128$
+of its $224$ windows outside the list (\cref{fig:witness}). Its period lattice has covolume
+$56$, just beyond the torus searches, and no shorter vector than $(0,8)$; it is a history of the
+family $(7,4)$, just beyond those of \cref{sec:families}. Vertical period $9$ adds nothing.
+
+\paragraph{The allowed set A1.} The list with the $31$ classes added ($410$ windows) is A1, $1\,601$
+windows. It is closed for all vertical periods up to $9$ (by construction) and for all translation
+families with $|a|+|b|\le10$ (each has $\kappa^\ast>0$ relative to A1, \cref{sec:families}, so no
+density-$1/2$ history of these families contains glue). It is not known to be complete:
+oscillators whose shortest periods are all longer may contain further windows. From now on glue
+means an admissible window outside A1, and $\varphi$ is its frequency.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{windows.pdf}
-\caption{Pair windows: the $3\times3$ block of a phase $x$ and the same block of $F(x)$; the
-centre cell is outlined. From the left: a static window and a window of a density-$1/2$ orbit
-(both allowed, dashed frames), and glue windows (solid frames) of the $(3,1)$ glue crystal and of
-the $41$-cell orbit of \cref{sec:tori}.}
-\label{fig:windows}
+\includegraphics[width=\textwidth]{witness.pdf}
+\caption{The density-$1/2$ oscillator on the $8\times14$ torus: phases $x$ and $F(x)$ (live cells
+dark), each repeated twice in both directions, with the centres of its windows outside the list of
+$1\,191$ shaded ($(x,F(x))$ left, $(F(x),x)$ right). $112$ live cell-phases of $224$; $128$ of its
+$224$ windows lie outside the list, all inside A1. It is invariant under $(7,4)$ and $(0,8)$.}
+\label{fig:witness}
 \end{figure}
 
 \section{Discharging away from glue}\label{sec:discharge}
 
-Restrict the period-2 LP on a window to the allowed patterns. With the windows of the tori with
-at most $32$ cells, its value on the $3\times3$, $3\times4$ and $3\times5$ windows is exactly
-$1/2$, with exact rational certificates (the $3\times5$ LP over the $6\,914$ candidate patterns;
-$2^{30}$ patterns do not fit in memory). With the cylinder and closure windows added it is still
-$1/2$ to solver precision on $3\times3$ and $3\times4$. So genuine pieces never combine into a fake solution: the excess of every
-window LP needs glue. The Lean development of the companion paper proves the analogous theorem
-for a different finite list, the mixed windows of two small oscillators: density at most
-$\frac12+10\varphi$ on $3\times3$~\cite{omeara2026local}.
+\paragraph{Glue-free windows.} Restrict the period-2 LP to patterns whose $3\times3$ pair windows lie
+in A1. On strips three columns wide with any number $k$ of rows, words of rows whose consecutive
+triples are allowed, the value is $16/31$, $88/171$, $0.508251$, $0.506494$ for $k=3,\dots,6$ and
+exactly $1/2$ for $k=7$ and $k=8$ (to solver precision; $4.6\cdot10^5$ patterns on $3\times7$).
+On $3\times3$ and $3\times4$ these are the values of the full LP: the fake solutions of the small
+windows need no glue (\cref{fig:tradeoff}\panel{a}: the largest density of the $3\times3$
+relaxation is $16/31$ for every $\varphi\le0.29$). For the list of $1\,191$ windows the glue-free
+value is $1/2$ already on $3\times3$; the difference is the family of \cref{fig:witness}, whose
+windows assemble the $3\times3$ and $3\times4$ fake solutions. So the first step of the strategy holds
+for A1, but on $3\times7$ strips, not on $3\times3$.
 
-With glue, the largest density of the $3\times3$ relaxation at glue frequency $\varphi$ (for the
-allowed set of the tori with at most $32$ cells) is a concave function of $\varphi$
-(\cref{fig:tradeoff}\panel{a}). It is $1/2$ at $\varphi=0$, reaches
-the fake solution $20/39$ at $\varphi=2/39$ and the LP optimum $16/31$ for
-$\varphi\in[0.13,0.18]$, and falls to $0.4906$ for a pure glue phase. The smallest $\lambda$ with
-density $\le\frac12+\lambda\varphi$ is exactly $\lambda=1/4$ on $3\times3$, set by the vertex
-$20/39$, and $3/40$ on $3\times4$, set by $58/113$. The excess therefore needs a mixture of glue
-and genuine structure, and the relaxation credits the interface. The cheapest fake solution on
-$3\times3$ takes $87\%$ of its mass from windows of $(5,1)$-invariant histories; its eight glue
-windows occur in no translation family and in no orbit on a torus with fewer than $40$ cells.
+\paragraph{The full strip LP.} With glue, the value on $3\times k$ strips is $16/31$, $88/171$ and,
+solved exactly with its symmetries (left--right, up--down, phase exchange; $1.3\cdot10^6$ rows),
+$0.509158$ for $k=5$. Its optimum uses $15$ classes of windows outside the list, $10$ of them in
+A1; with these $15$ added to the list, the strip LP has value $0.506623$ on $3\times6$ and $45/89$ on
+both $3\times7$ and $3\times8$, a lower bound for the full LP there (\cref{fig:tradeoff}\panel{b}).
+Eight of the $15$ classes already exceed $1/2$ on $3\times7$, and none of the eight can be dropped:
+three $(7,2)$ motifs (in A1) and five glue classes, one from the $(7,1)$ crystal and four from no
+crystal.
+
+\paragraph{Anatomy of the fake solution.} An extreme optimal pseudo-measure on $3\times7$ is a
+circulation of $354$ words of mass $1/356$; it splits into $24$ vertically periodic $3$-column strips
+($16$ of period $8$, the others of periods $22$, $28$ and $42$). Sixteen pairs of strips fit side by
+side exactly, the right two columns of one being the left two of the next as periodic sequences, and
+form two genuine patches $10$ columns wide: a dense stripe of vertical period $8$, density $17/32$
+on its inner $8$ columns, whose phase $F(x)$ is $x$ shifted by half its period. Its two edges are
+sewn to the sparse strips by seams that are not real: the left and right two-column windows of all
+strips agree in frequency up to height $8$ and first differ at height $9$, so the measure is
+feasible exactly for $k\le8$. Periodic sequences of different periods look alike on short windows
+(as in the Fine--Wilf theorem~\cite{finewilf1965}), and the relaxation uses this to close a dense
+stripe that a real configuration would have to pay for.
 
 \section{Glue costs density in translation families}\label{sec:families}
 
@@ -280,44 +275,41 @@ q\,(1-\mathrm{wt})-p\,g+h(u)-h(v)\;\ge\;0\qquad\text{on every edge }u\to v,
 \]
 checked edge by edge. Summed along a cycle the potential terms cancel, which gives the bound.
 
-\paragraph{Only bi-infinite walks matter.} Listing every edge needs about $25$\,GB for
-$|a|+|b|=7$ and is out of reach beyond. But a cycle only visits states with a predecessor and a
+\paragraph{Only bi-infinite walks matter.} A cycle only visits states with a predecessor and a
 successor that again lie on such walks, and these are few: $41\,604$ of the $2^{28}$ states for
-$(5,2)$. We keep one bit per state ($2^{4r}$ bits, $8$\,GB for $r=9$) and remove, in place and in
-parallel, every state without a live predecessor or successor, until none is removed; only then
-are the edges listed. This reproduces every family with $|a|+|b|\le7$ exactly and takes $20$
-seconds per family for $|a|+|b|=8$ and $6$ minutes for $|a|+|b|=9$. For $|a|+|b|=10$ the table
-would need $128$\,GB; there the states are built position by position, pruned by the admissible
-pair windows, and kept if $16$ valid steps lead out of them and into them, before the same
-trimming ($97$ minutes for $(9,1)$ on $10$ threads).
+$(5,2)$. We keep one bit per state and remove, in place and in parallel, every state without a live
+predecessor or successor, until none is removed; for $|a|+|b|=10$ ($2^{40}$ states) the states are
+built position by position, pruned by the admissible pair windows, and kept if $16$ valid steps lead
+out of them and into them, before the same trimming ($97$ minutes for $(9,1)$ on $10$ threads).
 
 \begin{table}[t]
 \centering
-\caption{The cost of glue in the translation families: graph size (states and edges on cycles),
-the exact $\kappa^\ast$ (every period-2 history has density $\le\frac12-\kappa^\ast\varphi$),
-the range of the certificate potential, and the glue crystal that attains it (period along the
-word, density, glue windows).}
+\caption{The cost of glue (relative to A1) in the translation families: graph size (states and
+edges on cycles), the exact $\kappa^\ast$ (every period-2 history has density
+$\le\frac12-\kappa^\ast\varphi$), the range of the certificate potential, and the glue crystal that
+attains it (period along the word, density, glue windows). In parentheses: $\kappa^\ast$ relative to
+the list of $1\,191$ windows.}
 \label{tab:families}
 \small
-\begin{tabular}{@{}lrrcccc@{}}
+\begin{tabular}{@{}lrrccccc@{}}
 \toprule
-family & states & edges & $\kappa^\ast$ & $h$ & crystal period & density, glue \\
+family & states & edges & $\kappa^\ast$ & (list) & $h$ & crystal period & density, glue \\
 \midrule
-$(2,1)$ & $106$ & $151$ & $1/14$ & $[0,42]$ & $14$ & $3/7$, all \\
-$(3,1)$ & $432$ & $490$ & $1/50$ & $[0,200]$ & $25$ & $12/25$, all \\
-$(3,2)$ & $1\,517$ & $1\,735$ & $1/26$ & $[0,104]$ & $34$ & $8/17$, $52/68$ \\
-$(4,1)$ & $2\,528$ & $2\,876$ & $1/48$ & $[0,240]$ & $58$ & $14/29$, $96/116$ \\
-$(5,1)$ & $23\,210$ & $26\,853$ & $1/42$ & $[0,252]$ & $112$ & $27/56$, $168/224$ \\
-$(5,2)$ & $41\,604$ & $48\,397$ & $1/56$ & $[0,336]$ & $58$ & $14/29$, $112/116$ \\
-$(4,3)$ & $25\,161$ & $29\,080$ & $1/42$ & $[0,210]$ & $37$ & $18/37$, $42/74$ \\
-$(6,1)$ & $59\,365$ & $67\,353$ & $1/26$ & $[0,182]$ & $26$ & $6/13$, all \\
-$(7,1)$ & $239\,671$ & $271\,153$ & $1/38$ & $[0,308]$ & $102$ & $25/51$, $76/204$ \\
-$(5,3)$ & $102\,153$ & $118\,326$ & $1/42$ & $[0,252]$ & $70$ & $17/35$, $84/140$ \\
-$(8,1)$ & $2\,743\,299$ & $3\,107\,035$ & $1/58$ & $[0,526]$ & $114$ & $28/57$, $116/228$ \\
-$(7,2)$ & $645\,828$ & $738\,229$ & $1/40$ & $[0,360]$ & $90$ & $22/45$, $80/180$ \\
-$(5,4)$ & $299\,849$ & $347\,142$ & $1/38$ & $[0,230]$ & $66$ & $16/33$, $76/132$ \\
-$(9,1)$ & $16\,472\,414$ & $18\,546\,441$ & $1/68$ & $[0,684]$ & $126$ & $31/63$, $136/252$ \\
-$(7,3)$ & $2\,041\,144$ & $2\,343\,707$ & $1/56$ & $[0,508]$ & $41$ & $20/41$, $56/82$ \\
+$(2,1)$ & $106$ & $151$ & $1/10$ & $(1/14)$ & $[0,30]$ & $14$ & $3/7$, $20/28$ \\
+$(3,1)$ & $432$ & $490$ & $1/50$ & $(1/50)$ & $[0,200]$ & $25$ & $12/25$, all \\
+$(3,2)$ & $1\,517$ & $1\,735$ & $1/22$ & $(1/26)$ & $[0,88]$ & $34$ & $8/17$, $44/68$ \\
+$(4,1)$ & $2\,528$ & $2\,876$ & $1/44$ & $(1/48)$ & $[0,220]$ & $58$ & $14/29$, $88/116$ \\
+$(5,1)$ & $23\,210$ & $26\,853$ & $1/36$ & $(1/42)$ & $[0,216]$ & $70$ & $17/35$, $72/140$ \\
+$(5,2)$ & $41\,604$ & $48\,397$ & $1/38$ & $(1/56)$ & $[0,228]$ & $41$ & $20/41$, $38/82$ \\
+$(4,3)$ & $25\,161$ & $29\,080$ & $1/34$ & $(1/42)$ & $[0,170]$ & $37$ & $18/37$, $34/74$ \\
+$(6,1)$ & $59\,365$ & $67\,353$ & $1/26$ & $(1/26)$ & $[0,182]$ & $26$ & $6/13$, all \\
+$(7,1)$ & $239\,671$ & $271\,153$ & $1/38$ & $(1/38)$ & $[0,304]$ & $102$ & $25/51$, $76/204$ \\
+$(5,3)$ & $102\,153$ & $118\,326$ & $1/36$ & $(1/42)$ & $[0,216]$ & $70$ & $17/35$, $72/140$ \\
+$(8,1)$ & $2\,743\,299$ & $3\,107\,035$ & $1/58$ & $(1/58)$ & $[0,524]$ & $114$ & $28/57$, $116/228$ \\
+$(7,2)$ & $645\,828$ & $738\,229$ & $1/32$ & $(1/40)$ & $[0,288]$ & $90$ & $22/45$, $64/180$ \\
+$(5,4)$ & $299\,849$ & $347\,142$ & $1/34$ & $(1/38)$ & $[0,206]$ & $86$ & $21/43$, $68/172$ \\
+$(9,1)$ & $16\,472\,414$ & $18\,546\,441$ & $1/56$ & $(1/68)$ & $[0,562]$ & $126$ & $31/63$, $112/252$ \\
+$(7,3)$ & $2\,041\,144$ & $2\,343\,707$ & $1/42$ & $(1/56)$ & $[0,382]$ & $42$ & $10/21$, all \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -325,101 +317,76 @@ $(7,3)$ & $2\,041\,144$ & $2\,343\,707$ & $1/56$ & $[0,508]$ & $41$ & $20/41$, $
 \paragraph{Results.} \Cref{tab:families} lists all primitive families with $|a|+|b|\le10$ up to the
 grid symmetries; $(1,0)$ and $(1,1)$ carry no glue on any cycle. In every family the density-$1/2$
 histories contain no glue, and every history satisfies density $\le\frac12-\kappa^\ast\varphi$ with
-$\kappa^\ast$ between $1/14$ and $1/68$. The values jump around from family to family, but the
-smallest so far keeps falling: $1/50$ at $|a|+|b|=4$, $1/56$ at $7$, $1/58$ at $9$, $1/68$ at $10$. Whether it
-levels off or tends to $0$ cannot be read off these values (\cref{sec:open}). On cylinders of width $w\le6$ (configurations invariant under $(w,0)$, transfer graphs on
-columns) the same computation gives $\kappa^\ast=1/24$, $1/44$, $1/42$ for $w=4,5,6$, and none for
-$w\le3$ (\cref{fig:kappa}).
+$\kappa^\ast$ between $1/10$ and $1/58$. The smallest are $1/50$ for $(3,1)$ and $1/58$ for $(8,1)$,
+whose crystals use none of the windows added in A1; at $|a|+|b|=10$ nothing is smaller. Relative to
+the list of $1\,191$ windows the record seemed to keep falling ($1/50$, $1/56$, $1/58$, $1/68$ at
+$|a|+|b|=4,7,9,10$); the $(5,2)$ and $(9,1)$ records were made of windows that occur in
+density-$1/2$ oscillators of vertical period $8$, and with A1 their constants are $1/38$ and $1/56$.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{kappa.pdf}
-\caption{The number $1/\kappa^\ast$ of glue windows that one missing live cell-phase can carry, in
-each translation family $(a,b)$ with $|a|+|b|\le10$ (grouped by $|a|+|b|$) and on the cylinders of
-width $w=4,5,6$
-(hatched; for $3\times4$, two bars per width: the $4$-cell side of the window along and across the
-period). Dashed: the values that hold on every twisted torus with at most $40$ or $50$ cells.}
+\caption{The number $1/\kappa^\ast$ of glue windows (relative to A1) that one missing live
+cell-phase can carry, in each translation family $(a,b)$ with $|a|+|b|\le10$ (grouped by
+$|a|+|b|$) and for the vertical periods $p=4,\dots,7$ (hatched). Grey: the same relative to the list
+of $1\,191$ windows. Dashed: the values that hold on every twisted torus with at most $40$ or $50$
+cells.}
 \label{fig:kappa}
 \end{figure}
 
 \paragraph{The cheapest glue is a crystal.} Every family has a glue crystal among its minimizers: a
-periodic phase made
-largely of glue windows (from $37\%$ in $(7,1)$ to all of them) and one or two live cell-phases
-short of density $1/2$ per period
-(\cref{fig:crystals}). The $(3,1)$ crystal has period $25$, density $12/25$ and only glue windows;
-the $(5,2)$ crystal has period $58$, lacks two cell-phases and has $112$ glue windows of $116$.
-The $(8,1)$ crystal has period $114$ and lacks two cell-phases, one per half period: its phase
-$F(x)$ is $x$ translated by half the period, as in $10$ of the $15$ crystals. Just over half of its
-windows ($116$ of $228$) are glue, in bands. It fits only on tori with at least $114$ cells, far beyond the torus
-searches of \cref{sec:tori}.
-
-\paragraph{Motifs and lineages.} Up to the $16$ symmetries of the pair window (those of the square
-and the exchange of the phases, under which the allowed set is invariant) the crystals use $4$,
-$17$, $29$, $41$, $57$, $69$, $78$, $84$, $91$, $99$, $109$, $121$, $123$, $124$ and $124$ distinct
-glue windows after the families in the order of \cref{tab:families}. Up to $|a|+|b|=9$ each new
-family brings between $2$ and $16$ windows that no earlier crystal uses; at $|a|+|b|=10$ the
-motifs repeat. The $(9,1)$ crystal shares $11$ of its $16$ glue windows with the $(5,1)$ crystal
-and brings one new one, and the $(7,3)$ crystal is the $41$-cell orbit of \cref{sec:tori}, made of
-$(5,2)$ glue. So crystals come in lineages, and within the $(5,1)$ lineage a longer arrangement of
-the same motifs lowers $\kappa^\ast$ from $1/42$ to $1/68$. A fixed point in the motifs is
-therefore not a fixed point in $\kappa$.
-
-\paragraph{Where the crystals pay.} Let $h_0$ be an integer potential of the plain density bound,
-$(1-\mathrm{wt})+h_0(u)-h_0(v)\ge0$ on every edge. Along a cycle these reduced costs are integers
-that sum to the deficit, so a crystal missing $d$ cell-phases pays on at most $d$ edges (slips)
-and runs along tight edges, which locally look like density $1/2$, everywhere else. In every
-minimizer the slips are exactly $d$ single edges, and all but at most $8$ of its glue windows lie
-on the tight runs between them. Tight cycles carry no glue, so the glue on a tight path is
-bounded, by $G_{\max}$ say, and a cycle with deficit $d$ carries at most $d(G_{\max}+2)$ glue
-windows: $\kappa^\ast\ge1/(G_{\max}+2)$. The certificate behind this bound is $q\,h_0-p\,c$,
-where $c$ is the most glue that a tight path can bring into the state, a counter between $0$ and
-$G_{\max}$. So glue is cheap because a locally perfect stretch can carry much of it before the
-history has to close up, and its cost is an integrality effect: one whole cell-phase per slip,
-which a linear relaxation can spread thinly. $G_{\max}$ grows with the family ($12$ for $(2,1)$,
-$48$ for $(3,1)$, $88$ for $(5,2)$, $130$ for $(8,1)$), faster than $1/\kappa^\ast$.
+periodic phase made largely of glue windows and one or two live cell-phases short of density $1/2$
+per period (\cref{fig:crystals}). The $(3,1)$ crystal has period $25$, density $12/25$ and only glue
+windows; the $(8,1)$ crystal has period $114$ and lacks two cell-phases, one per half period: its
+phase $F(x)$ is $x$ translated by half the period. Just over half of its windows ($116$ of $228$)
+are glue, in bands. It fits only on tori with at least $114$ cells.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{crystals.pdf}
-\caption{The glue crystals of the $15$ families: a $16\times16$ patch of phase $x$ (live cells
-dark), with the centres of its glue windows $(x,F(x))$ shaded. Below each: the period along the
-word, the live cell-phases and the glue windows per period.}
+\caption{The glue crystals (relative to A1) of the $15$ families: a $16\times16$ patch of phase
+$x$ (live cells dark), with the centres of its glue windows $(x,F(x))$ shaded. Below each: the
+period along the word, the live cell-phases and the glue windows per period.}
 \label{fig:crystals}
 \end{figure}
 
-\paragraph{Equality and junctions.} The edges with reduced cost
-$q(1-\mathrm{wt})-p\,g+h(u)-h(v)=0$ form a few strongly connected components: the crystal (for
-the five crystals without a glide also its copy with the phases exchanged, which in $(7,2)$ is
-also its mirror image; in $(7,1)$ also a second crystal, of period $94$), and the glue-free
-density-$1/2$ histories. In thirteen families equality holds only on these, never on a mixture. In
-$(5,2)$ and $(4,3)$, however, the crystal and a density-$1/2$ history lie in the same component,
-so walks that alternate between them attain the bound too: there a crystal domain sits inside a
-density-$1/2$ region at no extra cost. Elsewhere, joining a crystal domain to a density-$1/2$
-region and back costs the shortest reduced-cost paths between components: $6/26$ of a
-cell-phase in $(3,2)$ (in for free, out for $6/26$), about $2$ in $(4,1)$ and $(5,1)$, and $7$ in
-$(2,1)$; in $(3,1)$ no path joins the crystal to a density-$1/2$ history at all
-(\cref{fig:junction}). So the extremal glue is usually a phase of its own rather than a defect
-inside a density-$1/2$ phase, and the relaxation's gain at glue--genuine interfaces does not
-survive in real configurations: even where the interface is free, the crystal pays its own
-deficit. Walls between two density-$1/2$ phases cost even less: one cell-phase per pair of
-walls in every family, whatever the wall length. The currency is the glue window, not the wall.
+\paragraph{Where the crystals pay.} Let $h_0$ be an integer potential of the plain density bound,
+$(1-\mathrm{wt})+h_0(u)-h_0(v)\ge0$ on every edge. Along a cycle these reduced costs are integers
+that sum to the deficit, so a crystal missing $d$ cell-phases pays on at most $d$ edges (slips)
+and runs along tight edges, which locally look like density $1/2$, everywhere else. Tight cycles
+carry no glue, so the glue on a tight path is bounded, by $G_{\max}$ say, and a cycle with deficit
+$d$ carries at most $d(G_{\max}+2)$ glue windows: $\kappa^\ast\ge1/(G_{\max}+2)$, certified by
+$q\,h_0-p\,c$ with $c$ the most glue a tight path can bring into the state, a counter between $0$
+and $G_{\max}$. So glue is cheap because a locally perfect stretch can carry much of it before the
+history has to close up, and its cost is an integrality effect, one whole cell-phase per slip,
+which a linear relaxation can spread thinly. Relative to A1 every minimizer has exactly $d$ slips,
+single edges with at most $4$ glue windows on them, and $G_{\max}$ grows with the family ($12$ for
+$(2,1)$, $48$ for $(3,1)$, $84$ for $(5,2)$, $126$ for $(8,1)$, $138$ for $(9,1)$), faster than
+$1/\kappa^\ast$.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.8\textwidth]{stack_junction.png}
-\caption{A band of the $(3,2)$ glue crystal inside a density-$1/2$ history of the same family:
-phase $x$ of a $24\times24$ patch, live cells raised, the centres of its glue windows $(x,F(x))$
-shaded. Along the word the history enters one period of the crystal at no cost and leaves it at
-the cheapest cost, $6/26$ of a cell-phase; over its period of $121$ it lacks $3$ live
-cell-phases and has $72$ glue windows ($26\cdot3-72=6$).}
-\label{fig:junction}
-\end{figure}
+\section{Oscillators with a short vertical period}\label{sec:cylinders}
+
+The computation of \cref{sec:glue} decides each vertical period exactly. For $p=4,\dots,9$ there
+are $5.1\cdot10^4$, $8.0\cdot10^5$, $1.2\cdot10^7$, $1.8\cdot10^8$, $2.7\cdot10^9$ and
+$4.0\cdot10^{10}$ edges; Bellman--Ford converges in at most $10$ passes, with largest potential
+exactly $p$, attained by a single fully live column (no block of columns has more excess than one
+column). Two independent programs, one storing a potential per pair of columns and one per class of
+pairs under the symmetries, agree on every count up to $p=8$.
+\begin{proposition}\label{prop:vper}
+Every period-2 oscillator with vertical period $p\le9$ has density at most $1/2$.
+\end{proposition}
+For $p\le5$ this was known (\cref{sec:lean}); for $p=6,\dots,9$ it is new and computational. The
+cost of glue relative to A1 is $\kappa^\ast=1/24$, $1/40$, $1/42$, $1/32$ for $p=4,\dots,7$; for
+$p\le3$ no glue occurs on any cycle (LP over circulations of columns, solved per class of columns
+under the symmetries).
 
 \section{Glue costs density on every small torus}\label{sec:tori}
 
-Translation families contain the periodic configurations with a short period vector. To test
-configurations without one, we ask the same question on twisted tori $\langle(a,0),(s,b)\rangle$,
-i.e.\ for periodic orbits with arbitrary period lattices.
+Translation families and vertical periods contain the periodic configurations with a short period
+vector. To test configurations without one, we ask the same question on twisted tori
+$\langle(a,0),(s,b)\rangle$, for periodic orbits with arbitrary period lattices. These searches were
+run with the list of $1\,191$ windows; since glue relative to A1 is glue relative to the list, their
+bounds hold for A1 as well.
 
 \paragraph{The questions.} On a torus with $N$ cells let $d$ be the deficit of an orbit (live
 cell-phases missing from $N$) and $m$ its number of glue windows (of $2N$). The bound
@@ -436,10 +403,9 @@ phases, a cardinality constraint on the live cells, one on the glue indicators, 
 the origin forced to be glue, which is no loss since translations and the phase shift act
 transitively on the $2N$ windows. On tori with more than $40$ cells most of these queries did not
 finish within $20$ minutes. Splitting each one by the glue pattern of the anchor window ($43\,728$
-patterns on $3\times3$, $677\,342$ on $3\times4$), with one incremental solve per pattern of a few
-milliseconds, decided them: the $41$-cell torus $\langle(41,0),(9,1)\rangle$, open after
-$20$ minutes as a single query, took $7$ minutes. A ``no'' from the solver is a refutation by
-CaDiCaL, not a checked proof certificate.
+patterns), with one incremental solve per pattern of a few milliseconds, decided them: the $41$-cell
+torus $\langle(41,0),(9,1)\rangle$, open after $20$ minutes as a single query, took $7$ minutes. A
+``no'' from the solver is a refutation by CaDiCaL, not a checked proof certificate.
 
 \begin{figure}[t]
 \centering
@@ -464,25 +430,19 @@ CaDiCaL, not a checked proof certificate.
 \label{fig:method}
 \end{figure}
 
-\paragraph{Results.} With the closed allowed sets every class was decided, with no counterexample
-(\cref{fig:tori}).
+\paragraph{Results.} Every class was decided, with no counterexample (\cref{fig:tori}).
 \begin{itemize}
-\item $3\times3$, $N\le40$ ($409$ classes from $9$ cells on; $300$ covered by families and
-cylinders): every period-2 orbit has density $\le\frac12-\varphi/50$, with equality only for the
-$(3,1)$ glue crystal on $\langle(25,0),(3,1)\rangle$.
-\item $3\times3$, $41\le N\le50$ ($215$ classes, $136$ covered): every period-2 orbit has density
-$\le\frac12-\varphi/56$. The constant $1/50$ fails here: on $\langle(41,0),(16,1)\rangle$ an orbit
-missing one cell-phase has $56$ glue windows of $82$, the exact maximum. It is invariant under
-$(-2,5)$, so it is a history of the $(5,2)$ family, whose $\kappa^\ast$ is $1/56$, and its glue
-windows occur in no density-$1/2$ orbit on tori with $41$ to $52$ cells (\cref{fig:stacks}).
-\item $3\times4$, $N\le40$ ($270$ classes with $33\le N\le40$, $75$ covered; for $N\le35$ only
-$d=0$ is needed, and it holds by construction for $N\le32$): every period-2 orbit has deficit at
-least its number of $3\times4$ glue windows divided by $70$.
+\item $N\le40$ ($409$ classes from $9$ cells on; $300$ covered by families and cylinders): every
+period-2 orbit has density $\le\frac12-\varphi/50$.
+\item $41\le N\le50$ ($215$ classes, $136$ covered): every period-2 orbit has density
+$\le\frac12-\varphi/56$. Relative to the list the constant $1/56$ is attained: on
+$\langle(41,0),(16,1)\rangle$ an orbit missing one cell-phase has $56$ windows outside the list
+among its $82$; it is a history of the $(5,2)$ family. Relative to A1 only $24$ of them are glue
+(\cref{fig:stacks}), and the $(5,2)$ minimizer is another orbit of $41$ cells, with $38$.
 \end{itemize}
-Glue does cluster on tori: one missing cell-phase can carry $56$ glue windows. But no cluster is
-cheaper than the cheapest family crystal that fits on the torus, so on small tori the torus
-constant is the family constant. As a by-product, the allowed sets are complete for the
-density-$1/2$ orbits on these tori, far beyond the exhaustive enumeration ($32$ cells).
+Glue clusters on tori: one missing cell-phase can carry dozens of glue windows. But no cluster is
+cheaper than the cheapest family crystal that fits on the torus. As a by-product, A1 (and already
+the list) is complete for the density-$1/2$ orbits on all tori with at most $50$ cells.
 
 \begin{figure}[t]
 \centering
@@ -502,161 +462,127 @@ construction). No class is open and no counterexample was found.}
 \small(\textbf{a}) & \small(\textbf{b}) & \small(\textbf{c})
 \end{tabular}
 \caption{Period-2 orbits as two layers (phase $x$ below, $F(x)$ above, live cells raised), with
-the centres of glue windows shaded ($(x,F(x))$ below, $(F(x),x)$ above); $12\times12$ patches.
-(\textbf{a}) An orbit of density $1/2$ on a $25$-cell torus, without glue. (\textbf{b}) The $(3,1)$
-glue crystal: density $12/25$, every window glue. (\textbf{c}) The orbit on
-$\langle(41,0),(16,1)\rangle$: density $20/41$, $56$ of its $82$ windows glue.}
+the centres of glue windows (relative to A1) shaded ($(x,F(x))$ below, $(F(x),x)$ above);
+$12\times12$ patches. (\textbf{a}) An orbit of density $1/2$ on a $25$-cell torus, without glue.
+(\textbf{b}) The $(3,1)$ glue crystal: density $12/25$, every window glue. (\textbf{c}) The orbit
+on $\langle(41,0),(16,1)\rangle$: density $20/41$, $24$ of its $82$ windows glue.}
 \label{fig:stacks}
 \end{figure}
 
-\section{Line defects and the cost per occurrence}\label{sec:lines}
+\section{Lean verification}\label{sec:lean}
 
-The glue of the fake solutions is a test case for clustering. On $3\times3$, the eight glue
-windows of the cheapest fake solution (glue frequency $2/39$) first occur on $40$-cell tori, and on
-all $998$ tori with $40\le N\le52$ an orbit with deficit $d\le6$ contains at most $2d$ of them:
-every occurrence costs at least one live cell, while the relaxation gains $\varphi/4$ from
-them. On $3\times4$, the glue of the fake solutions (density $58/113$, glue frequency
-$20/113$) does cluster, along domain walls: in the vertical-stripe still life a horizontal wall two
-rows thick that oscillates with period $2$ costs two cells per six columns and carries eight glue
-windows, so walls spaced apart give density $\frac12-\varphi/4$. On cylinders of width at most
-$6$ the exact constant for this glue is $1/8$. The dangerous configurations of $3\times4$ are
-therefore line defects, whose cost grows with their length: a charging argument must transport
-the deficit along the wall.
-
-\section{Lean verification of the family certificates}\label{sec:lean}
-
-For the five families with $|a|+|b|\le6$ the bound is a theorem of Lean~4 with
+\paragraph{Families.} For the five families with $|a|+|b|\le6$ the bound is a theorem of Lean~4 with
 Mathlib~\cite{lean4,mathlib2020} (\lean{glueBound2\_families}, \lean{GolDensity/GlueFamilies.lean}).
 \begin{theorem}\label{thm:lean}
 Let $(a,b)$ and $\kappa$ be $(2,1)$ and $1/14$, $(3,1)$ and $1/50$, $(3,2)$ and $1/26$, $(4,1)$ and
 $1/48$, or $(5,1)$ and $1/42$. Every period-2 oscillator invariant under the translation by $(a,b)$
 satisfies, for every $\varepsilon>0$ and all large squares,
 $\text{density}\le\frac12-\kappa\varphi+\varepsilon$, where $\varphi$ is the fraction of its
-$3\times3$ pair windows, over both phase orders, that are not among the $1\,191$ allowed windows.
+$3\times3$ pair windows, over both phase orders, that are not among the $1\,191$ windows of the list.
 \end{theorem}
-The statement uses only Life, the phase-averaged density of the companion
+The theorem uses the list, not A1; since a window outside A1 is outside the list, the same bounds hold
+with $\varphi$ relative to A1 (the constants of \cref{tab:families} relative to A1 are larger and are
+not verified). The statement uses only Life, the phase-averaged density of the companion
 paper~\cite{omeara2026local}, the list of allowed windows (as $18$-bit codes) and the pair window
 at a cell. The proof reuses that paper's generalized certificates on the twisted window of the
 family: two generations of one representative per class modulo $(a,b)$, with the class index
 $d=b\,i-a\,j$ in $[-r,r]$, so that a window pattern is an edge of the family's de Bruijn graph. The
 potential $h$ becomes the transfer table along a B\'ezout vector, and the glue enters through two
-extra objective terms, a constant $2p$ and a table that subtracts $p$ for each allowed phase order
-of the centre window. Two changes from \cref{sec:families} are needed. The potential is recomputed
-on the transfer graph of all admissible window patterns, not only on the edges that lie on
-cycles, because the checker sees every pattern. And a generic theorem (\lean{GCert.glueBound2})
-reduces the bound to facts the kernel checks by evaluation: the certificate inequality on every
-admissible pattern (branch and bound), the representatives of the $18$ window cells modulo
-$(a,b)$, and, on each nonzero path of the extra table (at most $2\,382$), that the table counts
-the allowed windows of the explicit list. No axioms beyond Lean's standard three are used.
+extra objective terms. The kernel checks, by evaluation, the certificate inequality on every
+admissible pattern (branch and bound), the representatives of the $18$ window cells modulo $(a,b)$,
+and that the extra table counts the allowed windows of the explicit list. No axioms beyond Lean's
+standard three are used.
+
+\paragraph{Vertical periods.} For vertical periods $4$ and $5$ the density bound of
+\cref{prop:vper} is a theorem of Lean (files \lean{GolDensity/VPeriod4.lean} and
+\lean{VPeriod5.lean}); the case $(0,5)$ is new in Lean for period $2$. The window is three columns of the cylinder, all $p$ rows and both generations, with Life
+checked forward and backward in time modulo $(0,p)$; the horizontal transfer is minus the
+Bellman--Ford potential of \cref{sec:cylinders}, and a vertical and a time transfer spread the
+density over the middle column and both generations. For $p=6$ the certificate checks exactly in
+integer arithmetic ($1.2\cdot10^7$ patterns), but the kernel's branch and bound visits
+$3.7\cdot10^7$ nodes and keeps every intermediate term of a lemma in memory (over $50$\,GB for one
+of $4\,096$ lemmas); $p\ge7$ is out of reach with this encoding.
 
 \begin{table}[t]
 \centering
-\caption{The Lean certificates of \cref{thm:lean} (\lean{search/p2\_glue\_cert.py}): window cells,
-admissible window patterns, certificate data, and kernel checking time.}
+\caption{The Lean certificates (\lean{search/p2\_glue\_cert.py}, \lean{search/vper\_cert.py}): window
+cells, admissible window patterns, certificate data, and kernel checking time.}
 \label{tab:lean}
 \small
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-family & cells & patterns & data & checking \\
+theorem & cells & patterns & data & checking \\
 \midrule
-$(2,1)$ & $14$ & $652$ & $50$\,kB & $1$ CPU-minute \\
-$(3,1)$ & $18$ & $13\,110$ & $0.4$\,MB & $4$ CPU-minutes \\
-$(3,2)$ & $22$ & $74\,879$ & $1.0$\,MB & \LeanTimeThreeTwo \\
-$(4,1)$ & $22$ & $170\,507$ & $1.6$\,MB & \LeanTimeFourOne \\
-$(5,1)$ & $26$ & $2\,225\,380$ & $17$\,MB & \LeanTimeFiveOne \\
+family $(2,1)$ & $14$ & $652$ & $50$\,kB & $1$ CPU-minute \\
+family $(3,1)$ & $18$ & $13\,110$ & $0.4$\,MB & $4$ CPU-minutes \\
+family $(3,2)$ & $22$ & $74\,879$ & $1.0$\,MB & \LeanTimeThreeTwo \\
+family $(4,1)$ & $22$ & $170\,507$ & $1.6$\,MB & \LeanTimeFourOne \\
+family $(5,1)$ & $26$ & $2\,225\,380$ & $17$\,MB & \LeanTimeFiveOne \\
+vertical period $4$ & $24$ & $50\,523$ & $0.5$\,MB & $15$ CPU-minutes \\
+vertical period $5$ & $30$ & $803\,109$ & $1.4$\,MB & \LeanTimeVFive \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The three families with $|a|+|b|=7$ have exact certificates of the same form, checked in integer
-arithmetic in Python, but they are too large for this encoding: for $(5,2)$ the window has $30$
-cells and $1.25\cdot10^7$ admissible patterns, the potential table is $77$\,MB, and the
-$(5,1)$ data already needs $21$\,GB to elaborate. Most of the size is in dead ends: only
-$48\,397$ of the patterns lie on bi-infinite walks, the rest die within $82$ steps, and the
-checker must still bound every one of them. A window that sees a few more positions on each side,
-or a checker that trims the graph itself, would shrink the certificate by orders of magnitude.
-
 \section{What is missing}\label{sec:open}
 
-\paragraph{Is $\kappa$ universal?} The torus constant fell from $1/50$ to $1/56$ at $41$ cells,
-because a larger family fit, and the family constant fell again, to $1/58$ at $(8,1)$ and $1/68$
-at $(9,1)$, whose crystals need $114$ and $126$ cells. The record holders lack one cell-phase per
-$25$, $29$, $57$ and $63$ cells and carry $50$, $56$, $58$ and $68$ glue windows there. On a torus of $N$ cells with glue the deficit is a
-whole number of cell-phases, so $\kappa\ge1/(2N)$ there (given a complete allowed set); the danger
-is a sequence of configurations missing one cell-phase each with glue proportional to their size.
-If $\kappa$ tends to $0$, no linear trade-off exists and the strategy needs a non-linear one. This
-would not disprove the conjecture: density $\le\frac12$ is the case $\kappa=0$.
+\paragraph{Completeness of A1.} Every constant depends on the allowed set containing all windows of
+density-$1/2$ configurations: a single missing window gives $\kappa=0$ wherever it occurs. The list
+of $1\,191$ windows was complete on every torus with at most $52$ cells and still missed a family of
+oscillators whose lattice has covolume $56$. A1 is closed for vertical periods up to $9$ and families
+up to $|a|+|b|=10$; the next tests are the families with $|a|+|b|=11$ (the family of
+\cref{fig:witness} is one of them), vertical period $10$, and periods along other non-primitive
+vectors such as $(2,2)$ and $(4,2)$. Completeness for infinite configurations is not known, and there
+is no reason for the closure to stop.
+
+\paragraph{Is $\kappa$ universal?} Relative to A1 the smallest family constant is $1/50$ at
+$|a|+|b|=4$ and $1/58$ at $9$, with nothing smaller at $10$; on tori up to $50$ cells it is $1/56$. On a
+torus of $N$ cells with glue the deficit is a whole number of cell-phases, so $\kappa\ge1/(2N)$ there
+(given a complete allowed set); the danger is a sequence of configurations missing one cell-phase
+each with glue proportional to their size. If $\kappa$ tends to $0$, no linear trade-off exists and
+the strategy needs a non-linear one. This would not disprove the conjecture: density $\le\frac12$ is
+the case $\kappa=0$.
 
 \paragraph{Why enumeration cannot settle it.} Inside one family there is a fixed point: a family is
 a one-dimensional problem on a finite graph, and its exact answer and certificate come out of a
-converging Bellman--Ford iteration. Across families there is none. $\kappa$ is an infimum over
-infinitely many graphs, each of which can have a new cheapest cycle, and even when the motifs
-repeat, longer arrangements of them are cheaper (\cref{sec:families}). The new crystals also grow beyond any torus search.
-Even all families together would cover only the periodic configurations, and in two dimensions the
-densest configurations of a local rule can all be aperiodic; nothing is known for Life that would
-reduce the problem to periodic ones. Finally, a check within a fixed radius is a window LP, whose
-value stays above $1/2$ on every window we could solve. So a proof needs an argument that carries
-information an unbounded distance, in two dimensions; the family potentials do this, but only
-along one direction and with a window that grows with the family.
-
-\paragraph{Completeness of the allowed set.} Every constant depends on the allowed set containing
-all windows of density-$1/2$ configurations: a single missing window gives $\kappa=0$. The set was
-closed under the crystals of the families with $|a|+|b|\le7$ and the cylinders (their glue windows
-occur in no density-$1/2$ orbit on tori with $33$ to $52$ cells; the crystals of $|a|+|b|=8,9$
-are not yet tested this way) and is complete on all tori with at most $50$
-cells, but completeness for infinite configurations is not known.
+converging Bellman--Ford iteration. Across families there is none: $\kappa$ is an infimum over
+infinitely many graphs, each of which can have a new cheapest cycle, and the crystals grow beyond
+any torus search. Even all families together would cover only the periodic configurations, and in
+two dimensions the densest configurations of a local rule can all be aperiodic. Finally, a check
+within a fixed radius is a window LP, whose value stays above $1/2$ on every window we could solve
+(at least $45/89$ on $3\times8$).
 
 \paragraph{Sparse environments.} Glue can be locally optimal: for $40$ of $52$ glue windows of the
-$3\times3$ relaxation, the densest small orbits containing them cannot be improved by refilling a
-$9\times9$ ball around the occurrence. The cost is paid, but not always within a small ball, and a
-surgery argument would have to use the density of the surroundings.
-
-\paragraph{Each crystal is the cheapest use of its own glue.} Restrict the window LP to the
-allowed windows and the glue windows of one lineage. On strips three cells wide, where few motifs
-leave few patterns, the window can be taken tall. For every lineage but $(7,2)$ the restricted LP
-then proves density $\le\frac12-\kappa^\ast\varphi$ with the family's own constant, on a window of
-at most $3\times6$ cells: $(3,1)$, $(4,3)$, $(6,1)$ on $3\times3$; $(2,1)$, $(3,2)$, $(4,1)$,
-$(7,1)$, $(5,1)$ and $(5,1)$ with $(9,1)$ ($1/68$) on $3\times4$; $(5,2)$ with $(7,3)$ ($1/56$)
-and $(8,1)$ on $3\times5$; $(5,3)$, $(5,4)$ on $3\times6$. So no configuration, periodic or not,
-whose glue comes from one lineage is cheaper than that lineage's crystal: the record can fall
-further only through new glue.
-
-\paragraph{The fake solutions are made of motifs that cannot stand alone.} The optimum of the full
-$3\times4$ strip LP ($88/171$) uses only $8$ glue classes, three of them, all from the $(7,2)$
-crystal, carrying most of the mass. With only these $8$, glue cannot occur at all on a $3\times7$
-strip: the relaxation is built from patterns consistent over four rows that cannot be continued.
-The full $3\times5$ strip LP, solved exactly with its symmetries ($0.509158$), already uses
-$15$ classes, and these still give $0.5056$ on $3\times7$. Eight of them suffice: the three
-$(7,2)$ motifs, one of $(7,1)$ and four that occur in no crystal. So the strip LP does not reach
-$\frac12$ at $3\times7$, and the glue it uses changes with the window: motifs that die are
-replaced by combinations from several lineages and from no lineage at all. The three $(7,2)$
-motifs do occur, with other glue, in density-$1/2$ oscillators of vertical period $8$
-(\cref{sec:glue}): they are not orphans in the plane, only in these restricted rules.
+$3\times3$ relaxation (relative to the tori with at most $32$ cells), the densest small orbits
+containing them cannot be improved by refilling a $9\times9$ ball around the occurrence. The cost is
+paid, but not always within a small ball. On the $3\times4$ window, with its own list of $2\,500$
+windows (not closed beyond the tori), the glue of the fake solutions clusters along domain walls,
+line defects whose cost grows with their length.
 
 \paragraph{A non-local inequality.} The evidence says what a proof must show, not how. The family
-certificates are global objects (potentials on de Bruijn states of one symmetry class), and the
-$3\times4$ walls ask for charge transported along a line. Two shapes seem possible. A finite but
-non-local certificate, such as transfers computed by a finite automaton reading along a line,
-contains both the window certificates and the family potentials; small hand-picked automata on
-$3$-column strips gained little~\cite{omeara2026local}. Inside a family the right automaton is
-known: the glue counter of \cref{sec:families}. In the plane it would have to carry the debt of
-the glue to the slips along two-dimensional paths, and it is finite only if locally perfect
-regions hold a bounded amount of glue. Or a structural theorem: every glue cluster is bounded or a line
-defect whose cost per length is the family constant of its direction. Then $\kappa$ is a minimum
-over directions, which needs a bound on steep directions by shallow ones. The plain version, that
-no family is cheaper than the shorter ones, is false: $(5,2)$ undercuts every family with
-$|a|+|b|\le6$, $(8,1)$ undercuts $(5,2)$, and $(9,1)$ undercuts $(8,1)$.
+certificates are global objects (potentials on de Bruijn states of one symmetry class), the vertical
+periods are decided by potentials on whole columns, and the fake solutions of the strip LPs are
+seams between periodic strips that agree on short windows. A finite but non-local certificate, such
+as transfers computed by a finite automaton reading along a line, contains both the window
+certificates and the family potentials; small hand-picked automata on $3$-column strips gained
+little~\cite{omeara2026local}. Inside a family the right automaton is known: the glue counter of
+\cref{sec:families}. In the plane it would have to carry the debt of the glue to the slips along
+two-dimensional paths, and it is finite only if locally perfect regions hold a bounded amount of
+glue.
 
 \paragraph{Data and code.} The scripts and logs are in the repository of the companion paper:
 {\raggedright
 \begin{itemize}
-\item families: \lean{search/p2\_glue\_family.py}, \lean{search/p2\_kappa\_family\_cert.py};
+\item families: \lean{search/p2\_glue\_family.py}, \lean{search/p2\_kappa\_family\_cert.py}
+(\lean{EXTRA\_ALLOWED} for A1);
 \item bi-infinite walks: \lean{search/fam\_core.c}, \lean{search/fam\_core\_dfs.c},
-\lean{search/p2\_family\_core.py};
-\item motifs: \lean{search/p2\_glue\_vocab.py};
-\item cylinders: \lean{search/p2\_glue\_cylinder.py}; closure: \lean{search/p2\_genuine\_closure.py};
+\lean{search/p2\_family\_core.py}; closure test: \lean{search/fam\_tight.c};
+\item vertical periods: \lean{search/vper\_tight.c}, \lean{search/vper\_sym.c},
+\lean{search/p2\_vperiod.py}, \lean{search/p2\_vper\_cycles.py};
+\item strip LPs: \lean{search/p2\_motif\_thin.py}, \lean{search/p2\_thin\_support.py},
+\lean{search/p2\_thin\_vertex.py}, \lean{search/p2\_thin\_seams.py};
 \item tori: \lean{search/p2\_glue\_cluster.py}, \lean{search/p2\_kappa\_tori.py};
-\item relaxation: \lean{search/p2\_glue\_tradeoff.py};
+\item Lean certificates: \lean{search/p2\_glue\_cert.py}, \lean{search/vper\_cert.py};
 \item figures: \lean{paper/dangerous/figures}.
 \end{itemize}}
 

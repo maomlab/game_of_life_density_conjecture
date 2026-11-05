@@ -41,3 +41,5 @@ import GolDensity.TwistedP2Sharp
 import GolDensity.BoundG3
 import GolDensity.ShortPeriod17
 import GolDensity.GlueFamilies
+import GolDensity.VPeriod4
+import GolDensity.VPeriod5

@@ -20,13 +20,16 @@ TABLES = 'logs/fam_core_tables_33.bin'
 
 
 def tables():
-    """W (= PAIR), ok and adm over the 2^18 pair-window codes; writes TABLES for fam_core."""
+    """W (= PAIR), ok and adm over the 2^18 pair-window codes; writes TABLES for fam_core.
+    EXTRA_ALLOWED=file.npy adds window codes to the allowed set (A1)."""
     W, cons, _ = setup(3, 3)
     assert [tuple(q) for q in W] == PAIR
     adm = np.zeros(1 << 18, dtype=bool)
     adm[admissible_patterns(W, cons)] = True
     ok = np.zeros(1 << 18, dtype=bool)
     ok[np.load(CACHE)] = True
+    if os.environ.get('EXTRA_ALLOWED'):      # e.g. logs/p2_allowed_A1_extra.npy: the A1 allowed set
+        ok[np.load(os.environ['EXTRA_ALLOWED'])] = True
     assert (ok <= adm).all()
     if not os.path.exists(TABLES):
         adm.astype(np.uint8).tofile(TABLES)

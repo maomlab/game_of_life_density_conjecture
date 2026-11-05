@@ -5,7 +5,8 @@ cells).  The LP is solved with objective density - lam * [glue] for a range of l
 optimum of maximal support (IPM row duals) gives a point (phi, density) on the upper concave
 envelope.  lam = 0 is the plain LP; large positive lam forbids glue (value 1/2); large negative lam
 asks for glue only.
-usage: python3 p2_glue_tradeoff.py COLS ROWS [thresh]      (run from search/; thresh: lam* by Newton)"""
+usage: [TABLES=1 [EXTRA_ALLOWED=file.npy]] python3 p2_glue_tradeoff.py COLS ROWS [thresh]
+       (run from search/; thresh: lam* by Newton; TABLES=1: glue outside the closed allowed set / A1)"""
 import sys
 from fractions import Fraction
 import numpy as np
@@ -22,10 +23,15 @@ idx = {q: i for i, q in enumerate(W)}
 dens = 0.5 * (((pats >> idx[(0, 0, 0)]) & 1) + ((pats >> idx[(0, 0, 1)]) & 1)).astype(float)
 half = k * l
 mask = (1 << half) - 1
-G, _ = patterns(k, l, 32)
-gen = np.unique((G.astype(np.int64) << np.arange(2 * half, dtype=np.int64)).sum(axis=1))
-lo, hi = pats & mask, pats >> half
-glue = ~((lo == hi) | ((lo ^ hi) == mask) | np.isin(pats, gen))
+import os
+if os.environ.get('TABLES') and (k, l) == (3, 3):   # glue = outside the allowed set of p2_family_core.tables()
+    from p2_family_core import tables                # (the closed 1191 set; with EXTRA_ALLOWED, A1)
+    glue = ~tables()[1][pats]
+else:
+    G, _ = patterns(k, l, 32)
+    gen = np.unique((G.astype(np.int64) << np.arange(2 * half, dtype=np.int64)).sum(axis=1))
+    lo, hi = pats & mask, pats >> half
+    glue = ~((lo == hi) | ((lo ^ hi) == mask) | np.isin(pats, gen))
 N = len(pats)
 offs, nv = [], 1
 for d, pts in terms: offs.append(nv); nv += 1 << len(pts)
@@ -63,6 +69,6 @@ if len(sys.argv) > 3 and sys.argv[3] == "thresh":
         lam += (c - 0.5) / phi
     print(f"  threshold lam* = {lam:.6f} ~ {Fraction(lam).limit_denominator(1000)}", flush=True)
     sys.exit()
-for lam in (2.0, 0.5, 0.2, 0.1, 0.05, 0.02, 0.0, -0.02, -0.05, -0.1, -0.2, -0.5, -2.0):
+for lam in (2.0, 0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.0, -0.01, -0.02, -0.05, -0.1, -0.2, -0.5, -2.0):
     c, mu = solve(dens - lam * glue)
     print(f"  lam {lam:+.2f}: glue frequency {mu[glue].sum():.4f}, density {np.dot(mu, dens):.6f}", flush=True)

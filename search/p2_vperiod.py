@@ -13,7 +13,8 @@ relaxation): value > 1/2 would be a counterexample.
 Symmetry (SYM=1, default): vertical rotation by any number of rows, the left-right mirror, the
 phase swap and the up-down flip act on the words (order 8p); one row per orbit, potentials
 invariant except odd under the mirror (it exchanges the two sides), as in p2_thin_support.py.
-usage: [SYM=0] [CLASS=0x..,..] python3 p2_vperiod.py PMIN PMAX   (run from search/)"""
+usage: [SYM=0] [CLASS=0x..,..] [EXTRA_ALLOWED=file.npy] python3 p2_vperiod.py PMIN PMAX
+       (run from search/)"""
 import os
 import sys
 import time
@@ -143,6 +144,9 @@ def solve(Lk, Rk, val, g, mode, p=None):
 def main():
     pmin, pmax = int(sys.argv[1]), int(sys.argv[2])
     W3, ok, adm = tables()
+    if os.environ.get('EXTRA_ALLOWED'):                # e.g. logs/p2_allowed_A1_extra.npy
+        ok = ok.copy()
+        ok[np.load(os.environ['EXTRA_ALLOWED'])] = True
     canon = canon_table()
     code = row_codes()
     if os.environ.get('CLASS'):

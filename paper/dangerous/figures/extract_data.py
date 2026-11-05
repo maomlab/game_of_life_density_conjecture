@@ -9,7 +9,9 @@ figure scripts run without the search environment.
     paper/figures/stack_p2.json), with its glue count (0);
   - tori.json: classes of tori per N and how each was decided (search/logs/p2_kappa_tori_*.log).
 usage (from search/, about 4 min for the allowed set):
-  CYL=2,3,4,5,6 EXTRA=logs/p2_extra_allowed_33.npy python3 ../paper/dangerous/figures/extract_data.py"""
+  CYL=2,3,4,5,6 EXTRA=logs/p2_extra_allowed_33.npy python3 ../paper/dangerous/figures/extract_data.py
+With A1=1: the allowed set A1 (logs/p2_allowed_A1_extra.npy added) and the family certificates relative
+to it (logs/p2_kappa_family_cert_A1_full*.log)."""
 import json
 import os
 import re
@@ -22,7 +24,9 @@ sys.argv = ['p2_glue_cluster.py', '3', '3', '9']
 sys.path.insert(0, os.getcwd())
 import p2_glue_cluster as C           # noqa: E402  (module setup builds the allowed set)
 
-ALLOWED = sorted(int(p) for p in C.ALLOWED)
+A1 = bool(os.environ.get('A1'))        # the allowed set A1: the closure over cylinders of width <= 9
+ALLOWED = sorted(set(int(p) for p in C.ALLOWED) |
+                 (set(np.load('logs/p2_allowed_A1_extra.npy').tolist()) if A1 else set()))
 AL = set(ALLOWED)
 W = [tuple(q) for q in C.W]
 assert W[0] == (-1, -1, 0) and len(W) == 18
@@ -43,8 +47,11 @@ def glue_map(x):
 
 # --- family crystals from the certificate logs
 crys = {}
-for f in ("logs/p2_kappa_family_cert.log", "logs/p2_kappa_family_cert_r7.log",
-          "logs/p2_kappa_family_cert_r89.log", "logs/p2_kappa_family_cert_r10.log"):
+LOGS = (("logs/p2_kappa_family_cert_A1_full.log", "logs/p2_kappa_family_cert_A1_full_r8.log",
+         "logs/p2_kappa_family_cert_A1_full_r9.log", "logs/p2_kappa_family_cert_A1_full_r10.log") if A1 else
+        ("logs/p2_kappa_family_cert.log", "logs/p2_kappa_family_cert_r7.log",
+         "logs/p2_kappa_family_cert_r89.log", "logs/p2_kappa_family_cert_r10.log"))
+for f in LOGS:
     lines = open(f).read().splitlines()
     for k, ln in enumerate(lines):
         m = re.match(r'family \((\d+),(\d+)\): (\d+) states, (\d+) edges on cycles; kappa\* = (\d+)/(\d+)', ln)
@@ -83,8 +90,19 @@ g = glue_map(x)
 n_glue = sum(g[tau][0][i] for tau in (0, 1) for i in range(a))
 live = sum(row[0]) + sum(row[1])
 print("41-cell orbit: live", live, "of 82, glue windows", n_glue)
-assert n_glue == 56 and live == 40
+assert n_glue == (24 if A1 else 56) and live == 40
 json.dump({"a": 41, "s": 16, "row": row, "glue_row": [g[0][0], g[1][0]]}, open(f"{OUT}/orbit41.json", "w"))
+
+# --- the density-1/2 oscillator on the 8 x 14 torus that carries glue of the 1191-window list
+wt = json.load(open("logs/vperiod_witness_8.json"))
+X, Y = wt["X"], wt["Y"]                             # p = 8 rows x P = 14 columns, phase 0 and 1
+xw = [X, Y]
+AL_OLD = set(int(p) for p in C.ALLOWED)
+gw_old = [[[int(code(xw, i, j, tau) not in AL_OLD) for i in range(14)] for j in range(8)] for tau in (0, 1)]
+gw = glue_map(xw)
+print("8x14 witness: live", sum(map(sum, X)) + sum(map(sum, Y)), "of 224; old glue",
+      sum(sum(map(sum, g)) for g in gw_old), "A1 glue", sum(sum(map(sum, g)) for g in gw))
+json.dump({"x": xw, "glue_old": gw_old, "glue": gw}, open(f"{OUT}/witness.json", "w"))
 
 # --- a density-1/2 orbit, glue-free
 st = json.load(open(os.path.join(OUT, "..", "..", "figures", "stack_p2.json")))

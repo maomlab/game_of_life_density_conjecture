@@ -173,3 +173,27 @@ fig.tight_layout(pad=0.2, w_pad=0.6, h_pad=0.4)
 fig.savefig("crystals.pdf")
 plt.close(fig)
 print("wrote crystals.pdf")
+
+# ------------------------------------------------------------------ the 8 x 14 witness
+# a density-1/2 oscillator of vertical period 8 (search/logs/vperiod_witness_8.json, extract_data.py):
+# phases x and F(x), repeated twice in both directions, with the centres of its windows outside the
+# list of 1191 tinted ((x, F x) on x, (F x, x) on F(x)); all of them lie in A1
+wt = json.load(open("witness.json"))
+X, Y = wt["x"]
+G0, G1 = wt["glue_old"]
+fig, axs = plt.subplots(1, 2, figsize=(6.6, 2.5))
+for ax, ph, gl, lab in ((axs[0], X, G0, "$x$"), (axs[1], Y, G1, "$F(x)$")):
+    H, Lw = len(ph), len(ph[0])
+    pt = [[ph[(2 * H - 1 - j) % H][i % Lw] for i in range(2 * Lw)] for j in range(2 * H)]
+    tt = [[gl[(2 * H - 1 - j) % H][i % Lw] for i in range(2 * Lw)] for j in range(2 * H)]
+    grid(ax, pt, 0, 0, tint=tt, lw=0.25)
+    ax.add_patch(Rectangle((0, H), Lw, H, fc="none", ec=INK, lw=0.9))
+    ax.set_title(lab, fontsize=8.5, color=INK, pad=3)
+    ax.set_xlim(-0.3, 2 * Lw + 0.3)
+    ax.set_ylim(-0.3, 2 * H + 0.3)
+    ax.set_aspect("equal")
+    ax.axis("off")
+fig.tight_layout(pad=0.2, w_pad=1.0)
+fig.savefig("witness.pdf")
+plt.close(fig)
+print("wrote witness.pdf")

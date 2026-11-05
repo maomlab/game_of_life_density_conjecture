@@ -70,3 +70,6 @@ import GolDensity
 #print axioms period2_density_sup_sq26
 #print axioms oscillator_density_le_5089
 #print axioms glueBound2_families
+#print axioms period2_density_le_half_of_vperiod4
+#print axioms period2_density_le_half_of_vperiod5
+#print axioms period2_density_le_half_of_hperiod5
