@@ -40,6 +40,18 @@ present definition; the falling record was partly an artefact of the incomplete 
 correction stated (done for now), rewrite around what survives, or set aside. User: "record this
 and continue".
 
+**Enlarged allowed set A1 = 1 191 windows + the 31 classes.** Allowed-only thin LP: 16/31, 88/171,
+0.508251, 0.506494, **1/2 at 3×7** (`logs/p2_motif_thin_A1*.log`). So a corrected strategy with
+A1 as the allowed set and 3×7 strips is still possible on its first step; the full 3×7 LP
+(≥ 45/89) must then use windows outside A1: five classes of the 3×7 irreducible set are outside
+it (0x026b0, 0x0527c, 0x08dd3, 0x0cfe9, 0x28fcf). Restricted closure probe (`p2_vperiod_closure.py`
+on 143 classes = the 130 + the 31): p = 9, 10 add nothing beyond A1 (p = 11 running).
+Potentials of the exact vertical-period certificates: max π = p for p = 4 … 8, attained by a single
+fully live column, so no block of columns has more excess than one column (bounded discrepancy,
+linear in the height); not a closed-form rule (π varies by up to p − 1 at fixed column counts).
+`vper_sym.c`: potentials on classes of keys (rotations × phase swap × flip, order 4p) in a hash
+table, quotient tight graph; reproduces p = 5, 6, 7 exactly; p = 8 check and p = 9 running.
+
 **Next.** (i) Does the closure keep growing with the period? Vertical period 9 (needs potentials
 on 2^36 keys: symmetry-reduced hashing) and the allowed-only thin LP for the enlarged set at
 3×7, 3×8 (if it reaches 1/2, a corrected strategy with a larger allowed set is still possible).
