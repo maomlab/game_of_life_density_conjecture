@@ -25,6 +25,7 @@ paper/*.blg
 paper/*.aux
 paper/*.log
 search/torus/p2dump
+search/gadget/drup_check
 search/logs/certP2T35.pkl
 search/logs/p2_noglue_*_exact.pkl
 search/logs/*.pid
