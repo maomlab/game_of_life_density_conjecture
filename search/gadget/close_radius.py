@@ -14,7 +14,7 @@ Q(1) = [-1, 1]^2):
 A pin that extends far but closes into no background is a candidate unterminable structure; if
 every extendable pin closed within a computable radius, pinned extension would be decidable.
 Output: logs/gadget/close_radius.json (per class) and a summary.
-usage (from search/gadget): [REXT=6] [RMAX=6] [JOBS=6] python3 close_radius.py"""
+usage (from search/gadget): [REXT=6] [RMAX=6] [JOBS=6] [DEFICIT=1] [OUT=...] python3 close_radius.py"""
 import json
 import os
 import sys
@@ -27,7 +27,8 @@ import p2sat as ps
 
 REXT = int(os.environ.get('REXT', '6'))
 RMAX = int(os.environ.get('RMAX', '6'))
-OUT = '../logs/gadget/close_radius.json'
+DEFICIT = int(os.environ.get('DEFICIT', '1'))
+OUT = os.environ.get('OUT', '../logs/gadget/close_radius.json')
 
 
 def pin(code):
@@ -135,7 +136,7 @@ def main():
         for oy in range(G.shape[1]):
             for ox in range(G.shape[2]):
                 tasks.append(('close', (name, ox, oy, reps)))
-                if name != 'dead':
+                if name != 'dead' and DEFICIT:
                     tasks.append(('deficit', (name, ox, oy, reps)))
     fn = {'ext': ext_task, 'close': close_task, 'deficit': deficit_task}
     with Pool(int(os.environ.get('JOBS', '6'))) as P:

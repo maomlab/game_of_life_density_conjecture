@@ -1,0 +1,24 @@
+3103 classes of admissible 3x3 pair windows (158 in A2); REXT = 6, RMAX = 6
+  task ext  done (16s)
+  task close ('hstripes', 0, 1) done (578s)
+  task close ('vstripes', 1, 0) done (610s)
+  task close ('hstripes', 0, 0) done (778s)
+  task close ('vstripes', 0, 0) done (863s)
+  task close ('dead', 0, 0) done (1450s)
+A2: 158 classes; orphans by largest extension radius {1: 2}; 156 extend to Q(6)
+  close into dead: radius histogram {1: 5, 2: 29, 3: 17, 4: 21, 5: 63, 6: 20, None: 1}
+  close into vstripes: radius histogram {1: 1, 2: 2, 3: 39, 4: 16, 5: 52, 6: 44, None: 2}
+  close into hstripes: radius histogram {1: 1, 2: 2, 3: 40, 4: 24, 5: 44, 6: 45}
+  close into some background: 156 of 156; none (candidates): 0
+  least deficit in vstripes at radius 6: {}
+  least deficit in hstripes at radius 6: {}
+  least deficit in either stripe background: {}
+not A2: 2945 classes; orphans by largest extension radius {1: 395, 2: 134, 3: 4, 4: 2}; 2410 extend to Q(6)
+  close into dead: radius histogram {1: 1, 2: 9, 3: 37, 4: 120, 5: 527, 6: 1061, None: 655}
+  close into vstripes: radius histogram {4: 31, 5: 322, 6: 1051, None: 1006}
+  close into hstripes: radius histogram {4: 34, 5: 333, 6: 1057, None: 986}
+  close into some background: 1802 of 2410; none (candidates): 608
+  least deficit in vstripes at radius 6: {}
+  least deficit in hstripes at radius 6: {}
+  least deficit in either stripe background: {}
+total 1451s

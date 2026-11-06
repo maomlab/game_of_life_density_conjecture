@@ -312,7 +312,9 @@ glue, so 3×7 and 3×8 strips cannot carry the glue-free step with A2; the strip
 the step must change.
 
 **Still running.** Cores of (10,1), (9,2), (8,3), (6,5) (chain relative to A1; re-run `fam_tight`
-with the A2 tables), vector 2·(3,1) (`vper_shear 3 2`). Engineering: `fam_core_fast.c` (per-test
+with the A2 tables). **Done: vector 2·(3,1)** (`vper_shear 3 2`, `logs/vper_shear.log`): density ≤ 1/2
+(2 017 716 561 words, Bellman–Ford converged after 24 passes, 85 782 s); its density-1/2 cycles use
+131 window codes, all allowed. Engineering: `fam_core_fast.c` (per-test
 bit tables instead of the 128 MB projection table; identical output on (5,4), 1.5× less CPU so far).
 Pass 1 of the core build is mostly the partial-window enumeration, not the K-step searches.
 

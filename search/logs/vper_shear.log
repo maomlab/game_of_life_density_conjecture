@@ -1,0 +1,11 @@
+vector 2(1,1): 52325 words; Bellman-Ford converged after 3 passes (max potential 2): density <= 1/2
+tight edges 24344; tight graph 10492 nodes, 40 on cycles; words on density-1/2 cycles 48; window codes 48 (0 not allowed) (0s)
+vector 3(1,1): 8998990 words; Bellman-Ford converged after 8 passes (max potential 4): density <= 1/2
+tight edges 2026360; tight graph 841258 nodes, 210 on cycles; words on density-1/2 cycles 228; window codes 162 (0 not allowed) (5s)
+vector 2(2,1): 8332713 words; Bellman-Ford converged after 16 passes (max potential 6): density <= 1/2
+tight edges 2903170; tight graph 2076989 nodes, 102 on cycles; words on density-1/2 cycles 109; window codes 109 (0 not allowed) (250s)
+vector 4(1,1): 1948922777 words; Bellman-Ford converged after 9 passes (max potential 4): density <= 1/2
+tight edges 425874300; tight graph 78303508 nodes, 312 on cycles; words on density-1/2 cycles 416; window codes 232 (0 not allowed) (1308s)
+vector 2(3,1): 2017716561 words; Bellman-Ford converged after 24 passes (max potential 8): density <= 1/2
+tight edges 615884754; tight graph 417632864 nodes, 272 on cycles; words on density-1/2 cycles 301; window codes 131 (0 not allowed) (85782s)
+shear done
