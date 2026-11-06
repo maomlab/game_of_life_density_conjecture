@@ -84,7 +84,8 @@ started.
   - Statement: a width-2 collar of double stripes forces the interior.
   - Proof idea, to be checked: peel one ring at a time. Along a side, the equations at the
     collar's inner row should fix the sum of every 3 consecutive unknown cells, so the row
-    propagates from the corners. (Unit propagation alone closes R ≤ 10 instantly.)
+    propagates from the corners. (Measured: one interior for R = 2, 4, 6, and the solver
+    rejects every candidate pin in about a second per radius up to R = 10.)
   - Lean: a finite propagation lemma per residue mod 4, plus induction on R and the side length.
 - **I4. Line κ** (to be computed in V2). In strips of width ≤ 6 over stripes, dead and mixtures,
   density ≤ 1/2 − κ_line·φ_glue (A2 glue), certified by Bellman–Ford with weight live + κ·glue.
