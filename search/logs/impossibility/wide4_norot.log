@@ -1,0 +1,4 @@
+4x4 A2: 29793 words, 4834 orbit rows, 1979 variables (0 rotation); value 0.510345 (Optimal; setup 0s, LP 0s)
+4x5 A2: 177261 words, 28776 orbit rows, 8933 variables (0 rotation); value 0.507246 (Optimal; setup 0s, LP 1s)
+4x6 A2: 905189 words, 151971 orbit rows, 44556 variables (0 rotation); value 0.506623 (Optimal; setup 1s, LP 11s)
+4x7 A2: 5314328 words, 904686 orbit rows, 223095 variables (0 rotation); value 0.504717 (Optimal; setup 4s, LP 386s)
