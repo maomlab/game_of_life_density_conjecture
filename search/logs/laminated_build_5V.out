@@ -1,0 +1,11 @@
+data module: Build completed successfully (9066 jobs).
+module 0 done: 0 errors
+module 1 done: 0 errors
+module 2 done: 0 errors
+module 3 done: 0 errors
+module 4 done: 0 errors
+module 5 done: 0 errors
+module 6 done: 0 errors
+module 7 done: 0 errors
+theorem module: Build completed successfully (9075 jobs).
+search/laminated_build.sh 5 V 8 2  351.30s user 205.68s system 214% cpu 4:19.94 total
