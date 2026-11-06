@@ -15,11 +15,103 @@ See `paper/gol_density.pdf`.
 The directions below are ordered by expected value per unit of effort. Each one has a concrete
 first step and a stopping rule, so that effort goes where it pays.
 
+## Impossibility theorems and experiments: results (2026-11-06)
+
+The plan (theorems I1–I5, experiments V1–V4) is in the next section. Logs are in
+`search/logs/impossibility/` and `search/logs/gadget/`.
+
+**Short version.**
+- Two new Lean theorem types: double stripes are rigid, and laminated configurations have
+  density ≤ 1/2.
+- Every glue line of width ≤ 6 costs density (at least 1/28 per glue window).
+- Coupling the thin LP with the 90° rotation breaks the 45/89 plateau: the A2-allowed values fall
+  from 0.505618 to 0.502332 at 3×9.
+
+**Proved in Lean (standard axioms).**
+- **I3, rigidity** (`GolDensity/Rigidity.lean`, 11 s).
+  - `Rigidity.dstripes_rigid`: for every R, if (A, B) agrees with the double stripes on
+    Q(R+2) ∖ Q(R) and both Life equations hold on Q(R+1), then (A, B) is the double stripes on
+    Q(R+2).
+  - `double_stripes_no_finite_defect`: a period-2 configuration that agrees with the double
+    stripes outside a finite set agrees with them everywhere (any position, orientation and
+    phase).
+  - Proof: peel rows from the top, not rings. A row is a walk in a graph on pairs of 4-bit
+    columns, forced by the two stripe rows above, the collar cells at both ends and the equations
+    on two rows. Five kernel checks; no corner or small-R cases. Only a U-shaped collar is used.
+- **I1, laminated configurations** (`GolDensity/Laminated*.lean`, `search/laminated_lean.py`).
+  - `Lam.laminated_density_le_half` turns kernel checks of a strip potential (bitsliced, as for
+    vertical periods) into density ≤ 1/2 for period-2 configurations whose two generations agree
+    with a slab on the rows 0, 1 mod (w + 2).
+  - Instances: vertical stripes for w ≤ 5 (w = 6 building: 64 check modules, about 500 CPU-s and
+    10 GB each); horizontal stripes and dead slabs for w ≤ 4. The w = 5 build takes 4 min.
+
+**Computed.**
+- **I2, finite defects.** No closure inside vertical stripes on Q(R) has more live cell-phases than
+  the stripes, for R ≤ 5 and both alignments (`gadget/deficit_sign.py`; R = 5 takes 18–23 min;
+  R = 6 running).
+- **I4, the line κ (V2, `gadget/line_kappa.py`).**
+  - 30 strip cases (width 1–6, the same density-1/2 background on both sides) carry glue on a
+    cycle, and every one has κ_line > 0. No glue line costs zero.
+  - Smallest κ_line:
+    - vertical stripes: **1/28** (w = 5, 6; a 6-column cycle with deficit 2 and 56 glue windows);
+    - horizontal stripes: 1/20 to 2/15;
+    - double stripes, including the shift-2 phase wall: 1/18.
+  - So every lamination by these strips has density ≤ 1/2 − φ_glue/28: the "charge sent along the
+    wall" of the glue-line status exists for widths ≤ 6.
+  - Dead | dead strips: the heaviest mean of live − w is at most 2/3 for w ≤ 6, below the 2
+    cell-phases of slack per column of a dead slab.
+- **V3, the 3×4 fake walls (`gadget/fake_wall.py`).**
+  - The plan's premise was wrong: the 210-pattern support of the fake face contains no window of
+    dead, stripes or double stripes. Its walls run between pieces of small oscillators.
+  - Inside the support subshift (3 wide × 4 tall windows): every band lies on a cycle at height 4,
+    12 do at height 5 (glue runs ≤ 2 columns), and none at height ≥ 6. With 4 wide × 3 tall
+    windows nothing survives at height 5.
+  - So the face is excluded by windows that are taller across the wall, not longer along it.
+- **V4, the closing layer (`gadget/closing_layer.py`).** Layer = the closing radius into dead
+  minus (n − 1)/2.
+  - Vertical stripes, n = 4–40: 1.5–2.5.
+  - (7,4) density-1/2 cycles, n = 4–40: 1.5–3.5.
+  - Double stripes: 7.5 at n = 4 (radius 9). n = 6 is still open (longer run going): the rigid
+    medium is the slow case.
+
+**V1, orientation coupling** (`p2_thin_rot.py`; the 3×3 marginal invariant under the 90°
+rotation).
+
+| window | full LP | full + rotation | A2-allowed | A2 + rotation |
+|---|---|---|---|---|
+| 3×4 | 88/171 = 0.514620 | 0.512195 | 0.514620 | 0.512195 |
+| 3×5 | 0.509158 | **0.507538** | 0.509158 | 0.507538 |
+| 3×6 | ≤ 0.506704 (GPU) | – | 0.506623 | 0.506494 |
+| 3×7 | ≥ 45/89 | – | 0.505618 | 0.503667 |
+| 3×8 | ≥ 45/89 | – | 0.505618 | 0.503185 |
+| 3×9 | | – | (running) | **0.502332** |
+
+- **The 45/89 plateau is an orientation artefact.** The dense vertical stripe with fake vertical
+  seams must reappear rotated, where the thin windows check it along its length. At 3×8 the
+  coupled optimum uses 54 classes (34 without coupling), less of the five A2 classes (mass 0.076
+  against 0.135) and more of the A1 core motifs.
+- **Glue credit.** At 3×4, with glue = outside the 1 191 set, λ* falls from 1/4 to 1/8.
+- **Full 3×5.** 0.507538 is below the Lean bound 0.50825. A Lean version needs a rotation
+  transfer, sound by averaging over the four rotations of a configuration. It is not done: the
+  gain over 0.50825 is small, and the user asked earlier not to push certificates.
+- Whether the A2 + rotation values reach exactly 1/2 at a finite height decides whether the
+  glue-free step of the dangerous-configurations strategy can work with coupled thin windows.
+
+**What this says about the plan.**
+- The line route works where it applies: lines of width ≤ 6 pay for glue (κ_line ≥ 1/28, against
+  ≈ 1/56 for families), and laminations are proved in Lean.
+- But the LP's fakes are not lines in a background: V3 shows the 3×4 fake walls die at height 6.
+  The 3×7/3×8 fake was a vertical structure that coupling largely removes.
+- So the obstruction to a finite certificate is two-dimensional consistency, and the cheapest
+  lever found is orientation coupling.
+- Next: the A2 + rotation series at k = 10 (about 4·10⁷ words); and whether coupling also lowers
+  λ* at 3×5–3×6. The Peierls-type decomposition (plan, point 5) stays open.
+
 ## Impossibility of extended high-density structure, and the period-2 bound (2026-11-06, planned)
 
 Question (user): can the U1–U3 results motivate theorems that rule out extended high-density
-structures, and would such theorems help prove Δ₂ ≤ 1/2? This section is the plan; nothing is
-started.
+structures, and would such theorems help prove Δ₂ ≤ 1/2? This section is the plan; results are
+in the previous section.
 
 **The logic.**
 1. **What a partial theorem buys.** A counterexample is itself an extended high-density
