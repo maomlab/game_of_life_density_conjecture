@@ -81,3 +81,17 @@ import GolDensity
 #print axioms Rigidity.dstripes_rigid
 #print axioms Rigidity.dstripes_no_finite_defect
 #print axioms Rigidity.double_stripes_no_finite_defect
+#print axioms Lam.laminated_density_le_half
+#print axioms laminated_vstripes_1_density_le_half
+#print axioms laminated_vstripes_2_density_le_half
+#print axioms laminated_vstripes_3_density_le_half
+#print axioms laminated_vstripes_4_density_le_half
+#print axioms laminated_vstripes_5_density_le_half
+#print axioms laminated_hstripes_1_density_le_half
+#print axioms laminated_hstripes_2_density_le_half
+#print axioms laminated_hstripes_3_density_le_half
+#print axioms laminated_hstripes_4_density_le_half
+#print axioms laminated_dead_1_density_le_half
+#print axioms laminated_dead_2_density_le_half
+#print axioms laminated_dead_3_density_le_half
+#print axioms laminated_dead_4_density_le_half

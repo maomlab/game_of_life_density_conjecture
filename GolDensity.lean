@@ -48,3 +48,16 @@ import GolDensity.VPeriodBits
 import GolDensity.VPeriod4Bits
 import GolDensity.VPeriod6Bits
 import GolDensity.Rigidity
+import GolDensity.Laminated1V
+import GolDensity.Laminated2V
+import GolDensity.Laminated3V
+import GolDensity.Laminated4V
+import GolDensity.Laminated5V
+import GolDensity.Laminated1H
+import GolDensity.Laminated2H
+import GolDensity.Laminated3H
+import GolDensity.Laminated4H
+import GolDensity.Laminated1D
+import GolDensity.Laminated2D
+import GolDensity.Laminated3D
+import GolDensity.Laminated4D
