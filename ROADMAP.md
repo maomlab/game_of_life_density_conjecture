@@ -74,8 +74,8 @@ The plan (theorems I1–I5, experiments V1–V4) is in the next section. Logs ar
   - Double stripes: 7.5, 8.5 and 9.5 at n = 4, 6, 8 (radius n + 5). The layer grows linearly.
     Presumably (not checked) a pinned patch forces a larger double-stripe region around itself, as
     a row of the rigidity proof is forced by the rows above it. So the rigid medium shows no
-    uniform closing layer (into dead, n ≤ 8). The periodic-approximation argument of V4 would have to close double
-    stripes into another background or handle them separately.
+    uniform closing layer (into dead, n ≤ 8). The periodic-approximation argument of V4 would have
+    to close double stripes into another background or handle them separately.
 
 **V1, orientation coupling** (`p2_thin_rot.py`; the 3×3 marginal invariant under the 90°
 rotation).
