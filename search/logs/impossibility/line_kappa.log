@@ -1,0 +1,471 @@
+=== dead | dead, w = 1
+w = 1, dead | dead: 1 states; heaviest cycle mean of live - w = -1 (cycle length 1) (0s)
+=== dead | dead, w = 2
+w = 2, dead | dead: 10 states; heaviest cycle mean of live - w = 2/3 (cycle length 3) (0s)
+=== dead | dead, w = 3
+w = 3, dead | dead: 60 states; heaviest cycle mean of live - w = 0 (cycle length 8) (0s)
+=== dead | dead, w = 4
+w = 4, dead | dead: 379 states; heaviest cycle mean of live - w = 0 (cycle length 7) (0s)
+=== dead | dead, w = 5
+w = 5, dead | dead: 1321 states; heaviest cycle mean of live - w = 1/2 (cycle length 8) (0s)
+=== dead | dead, w = 6
+w = 6, dead | dead: 4856 states; heaviest cycle mean of live - w = 2/13 (cycle length 13) (4s)
+=== vstripes:0,0 | vstripes:0,0
+w = 1, vstripes:0,0 | vstripes:0,0: 2 states; no cycle carries glue (0s)
+w = 2, vstripes:0,0 | vstripes:0,0: 16 states; no cycle carries glue (0s)
+w = 3, vstripes:0,0 | vstripes:0,0: 54 states; no cycle carries glue (0s)
+w = 4, vstripes:0,0 | vstripes:0,0: 164 states; largest glue frequency on a cycle 1/6 (per 6-row period); kappa_line = 3/10 = 0.300000, cycle of length 10 (deficit 6, glue 20) (0s)
+   phase 0:
+    .#.##.#.##.#.##.#.##.#.##.#.##
+    .#.....#...#.....#...#.....#..
+    .#....##...#....##...#....##..
+    .#.##.#.##.#.##.#.##.#.##.#.##
+   phase 1:
+    .#.##.#.##.#.##.#.##.#.##.#.##
+    .#...#.....#...#.....#...#....
+    .#...##....#...##....#...##...
+    .#.##.#.##.#.##.#.##.#.##.#.##
+w = 5, vstripes:0,0 | vstripes:0,0: 934 states; largest glue frequency on a cycle 19/28 (per 7-row period); kappa_line = 1/28 = 0.035714, cycle of length 6 (deficit 2, glue 56) (0s)
+   phase 0:
+    #.#..##.#..##.#..#
+    ##....##....##....
+    ##.##.##.##.##.##.
+    ...##....##....##.
+    ..#.##..#.##..#.##
+   phase 1:
+    ..#.##..#.##..#.##
+    ...##....##....##.
+    ##.##.##.##.##.##.
+    ##....##....##....
+    #.#..##.#..##.#..#
+w = 6, vstripes:0,0 | vstripes:0,0: 4274 states; largest glue frequency on a cycle 19/32 (per 8-row period); kappa_line = 1/28 = 0.035714, cycle of length 6 (deficit 2, glue 56) (8s)
+   phase 0:
+    #.#..##.#..##.#..#
+    ##....##....##....
+    ##.##.##.##.##.##.
+    ...##....##....##.
+    ..#.##..#.##..#.##
+    .#.#.#.#.#.#.#.#.#
+   phase 1:
+    ..#.##..#.##..#.##
+    ...##....##....##.
+    ##.##.##.##.##.##.
+    ##....##....##....
+    #.#..##.#..##.#..#
+    .#.#.#.#.#.#.#.#.#
+=== vstripes:0,0 | vstripes:1,0
+w = 1, vstripes:0,0 | vstripes:1,0: 6 states; no cycle carries glue (0s)
+w = 2, vstripes:0,0 | vstripes:1,0: 10 states; no cycle carries glue (0s)
+w = 3, vstripes:0,0 | vstripes:1,0: 34 states; no cycle carries glue (0s)
+w = 4, vstripes:0,0 | vstripes:1,0: 218 states; largest glue frequency on a cycle 1/5 (per 6-row period); kappa_line = 1/8 = 0.125000, cycle of length 14 (deficit 4, glue 32) (0s)
+   phase 0:
+    .#.#..#..#.#.#.#.#..#..#.#.#.#.#..#..#.#.#
+    .#.##.#.##.#.#.#.##.#.##.#.#.#.##.#.##.#.#
+    .##.#.#.#.##.#.##.#.#.#.##.#.##.#.#.#.##.#
+    ..#.#.#.#.#..#..#.#.#.#.#..#..#.#.#.#.#..#
+   phase 1:
+    .#.#..#..#.#.#.#.#..#..#.#.#.#.#..#..#.#.#
+    .#..#.#.#..#.#.#..#.#.#..#.#.#..#.#.#..#.#
+    .#..#.#.#..#.#.#..#.#.#..#.#.#..#.#.#..#.#
+    ..#.#.#.#.#..#..#.#.#.#.#..#..#.#.#.#.#..#
+w = 5, vstripes:0,0 | vstripes:1,0: 892 states; largest glue frequency on a cycle 2/3 (per 7-row period); kappa_line = 1/28 = 0.035714, cycle of length 6 (deficit 2, glue 56) (0s)
+   phase 0:
+    .##..#.##..#.##..#
+    ##....##....##....
+    ##.##.##.##.##.##.
+    ...##....##....##.
+    ..#.##..#.##..#.##
+   phase 1:
+    ..##.#..##.#..##.#
+    ...##....##....##.
+    ##.##.##.##.##.##.
+    ##....##....##....
+    #.#..##.#..##.#..#
+w = 6, vstripes:0,0 | vstripes:1,0: 3930 states; largest glue frequency on a cycle 7/12 (per 8-row period); kappa_line = 1/28 = 0.035714, cycle of length 6 (deficit 2, glue 56) (7s)
+   phase 0:
+    .##..#.##..#.##..#
+    ##....##....##....
+    ##.##.##.##.##.##.
+    ...##....##....##.
+    ..#.##..#.##..#.##
+    .#.#.#.#.#.#.#.#.#
+   phase 1:
+    ..##.#..##.#..##.#
+    ...##....##....##.
+    ##.##.##.##.##.##.
+    ##....##....##....
+    #.#..##.#..##.#..#
+    .#.#.#.#.#.#.#.#.#
+=== hstripes:0,0 | hstripes:0,0
+w = 1, hstripes:0,0 | hstripes:0,0: 3 states; no cycle carries glue (0s)
+w = 2, hstripes:0,0 | hstripes:0,0: 1 states; no cycle carries glue (0s)
+w = 3, hstripes:0,0 | hstripes:0,0: 34 states; largest glue frequency on a cycle 2/5 (per 5-row period); kappa_line = 1/12 = 0.083333, cycle of length 12 (deficit 4, glue 48) (0s)
+   phase 0:
+    #.#######.###.#######.###.#######.##
+    ..##...##..#..##...##..#..##...##..#
+    ...........#...........#...........#
+   phase 1:
+    ###.###.#######.###.#######.###.####
+    .##..#..##...##..#..##...##..#..##..
+    .....#...........#...........#......
+w = 4, hstripes:0,0 | hstripes:0,0: 53 states; largest glue frequency on a cycle 5/6 (per 6-row period); kappa_line = 2/15 = 0.133333, cycle of length 6 (deficit 8, glue 60) (0s)
+   phase 0:
+    .#.#.#.#.#.#.#.#.#
+    .#..#..#..#..#..#.
+    #.#.#.#.#.#.#.#.#.
+    ..................
+   phase 1:
+    #.#.#.#.#.#.#.#.#.
+    .#..#..#..#..#..#.
+    .#.#.#.#.#.#.#.#.#
+    ..................
+w = 5, hstripes:0,0 | hstripes:0,0: 313 states; largest glue frequency on a cycle 4/7 (per 7-row period); kappa_line = 1/16 = 0.062500, cycle of length 16 (deficit 4, glue 64) (0s)
+   phase 0:
+    #####.#######.#######.#######.#######.#######.##
+    ....##.......##.....##.......##.....##.......##.
+    ####....###....#####....###....#####....###....#
+    ...#####.#.#####...#####.#.#####...#####.#.#####
+    .........#...............#...............#......
+   phase 1:
+    #####.#######.#######.#######.#######.#######.##
+    .....##.....##.......##.....##.......##.....##..
+    ###....#####....###....#####....###....#####....
+    .#.#####...#####.#.#####...#####.#.#####...#####
+    .#...............#...............#..............
+w = 6, hstripes:0,0 | hstripes:0,0: 1342 states; largest glue frequency on a cycle 5/8 (per 8-row period); kappa_line = 4/45 = 0.088889, cycle of length 11 (deficit 8, glue 90) (2s)
+   phase 0:
+    ##.#####.####.#####.####.#####.##
+    .#.#...##...#.#...##...#.#...##..
+    #....#....##....#....##....#....#
+    .##..####.#.##..####.#.##..####.#
+    ##.##..#...##.##..#...##.##..#...
+    ......#..........#..........#....
+   phase 1:
+    ##.#####.####.#####.####.#####.##
+    .#.#...##...#.#...##...#.#...##..
+    ....##....#....##....#....##....#
+    ..##.#.####..##.#.####..##.#.####
+    ##.##...#..##.##...#..##.##...#..
+    .........#..........#..........#.
+=== hstripes:0,0 | hstripes:0,1
+w = 1, hstripes:0,0 | hstripes:0,1: 1 states; no cycle carries glue (0s)
+w = 2, hstripes:0,0 | hstripes:0,1: 12 states; no cycle carries glue (0s)
+w = 3, hstripes:0,0 | hstripes:0,1: 25 states; largest glue frequency on a cycle 1 (per 5-row period); kappa_line = 2/15 = 0.133333, cycle of length 6 (deficit 8, glue 60) (0s)
+   phase 0:
+    .#.#.#.#.#.#.#.#.#
+    .#..#..#..#..#..#.
+    #.#.#.#.#.#.#.#.#.
+   phase 1:
+    #.#.#.#.#.#.#.#.#.
+    .#..#..#..#..#..#.
+    .#.#.#.#.#.#.#.#.#
+w = 4, hstripes:0,0 | hstripes:0,1: 146 states; largest glue frequency on a cycle 2/3 (per 6-row period); kappa_line = 1/12 = 0.083333, cycle of length 12 (deficit 4, glue 48) (0s)
+   phase 0:
+    #.#######.###.#######.###.#######.##
+    ..##...##..#..##...##..#..##...##..#
+    ...........#...........#...........#
+    ####################################
+   phase 1:
+    ###.###.#######.###.#######.###.####
+    .##..#..##...##..#..##...##..#..##..
+    .....#...........#...........#......
+    ####################################
+w = 5, hstripes:0,0 | hstripes:0,1: 396 states; largest glue frequency on a cycle 5/7 (per 7-row period); kappa_line = 2/15 = 0.133333, cycle of length 6 (deficit 8, glue 60) (0s)
+   phase 0:
+    ##################
+    ..................
+    .#.#.#.#.#.#.#.#.#
+    .#..#..#..#..#..#.
+    #.#.#.#.#.#.#.#.#.
+   phase 1:
+    ##################
+    ..................
+    #.#.#.#.#.#.#.#.#.
+    .#..#..#..#..#..#.
+    .#.#.#.#.#.#.#.#.#
+w = 6, hstripes:0,0 | hstripes:0,1: 2282 states; largest glue frequency on a cycle 17/24 (per 8-row period); kappa_line = 1/16 = 0.062500, cycle of length 16 (deficit 4, glue 64) (3s)
+   phase 0:
+    #####.#######.#######.#######.#######.#######.##
+    ....##.......##.....##.......##.....##.......##.
+    ####....###....#####....###....#####....###....#
+    ...#####.#.#####...#####.#.#####...#####.#.#####
+    .........#...............#...............#......
+    ################################################
+   phase 1:
+    #####.#######.#######.#######.#######.#######.##
+    .....##.....##.......##.....##.......##.....##..
+    ###....#####....###....#####....###....#####....
+    .#.#####...#####.#.#####...#####.#.#####...#####
+    .#...............#...............#..............
+    ################################################
+=== hstripes:0,1 | hstripes:0,0
+w = 1, hstripes:0,1 | hstripes:0,0: 1 states; no cycle carries glue (0s)
+w = 2, hstripes:0,1 | hstripes:0,0: 9 states; no cycle carries glue (0s)
+w = 3, hstripes:0,1 | hstripes:0,0: 10 states; no cycle carries glue (0s)
+w = 4, hstripes:0,1 | hstripes:0,0: 64 states; largest glue frequency on a cycle 1/3 (per 6-row period); kappa_line = 1/12 = 0.083333, cycle of length 12 (deficit 4, glue 48) (0s)
+   phase 0:
+    ..#...........#...........#.........
+    ..#..##...##..#..##...##..#..##...##
+    .###.#######.###.#######.###.#######
+    ....................................
+   phase 1:
+    ........#...........#...........#...
+    #...##..#..##...##..#..##...##..#..#
+    ######.###.#######.###.#######.###.#
+    ....................................
+w = 5, hstripes:0,1 | hstripes:0,0: 127 states; largest glue frequency on a cycle 5/7 (per 7-row period); kappa_line = 2/15 = 0.133333, cycle of length 6 (deficit 8, glue 60) (0s)
+   phase 0:
+    ..................
+    .#.#.#.#.#.#.#.#.#
+    .#..#..#..#..#..#.
+    #.#.#.#.#.#.#.#.#.
+    ..................
+   phase 1:
+    ..................
+    #.#.#.#.#.#.#.#.#.
+    .#..#..#..#..#..#.
+    .#.#.#.#.#.#.#.#.#
+    ..................
+w = 6, hstripes:0,1 | hstripes:0,0: 602 states; largest glue frequency on a cycle 7/12 (per 8-row period); kappa_line = 1/20 = 0.050000, cycle of length 10 (deficit 2, glue 40) (1s)
+   phase 0:
+    ..............................
+    ...#######...#######...#######
+    ####.....#####.....#####.....#
+    ....#####.....#####.....#####.
+    #####...#######...#######...##
+    ..............................
+   phase 1:
+    .#.........#.........#........
+    .#.#######.#.#######.#.#######
+    ###.......###.......###.......
+    .....###.......###.......###..
+    #####.#.#######.#.#######.#.##
+    ......#.........#.........#...
+=== hstripes:0,1 | hstripes:0,1
+w = 1, hstripes:0,1 | hstripes:0,1: 3 states; no cycle carries glue (0s)
+w = 2, hstripes:0,1 | hstripes:0,1: 1 states; no cycle carries glue (0s)
+w = 3, hstripes:0,1 | hstripes:0,1: 34 states; largest glue frequency on a cycle 2/5 (per 5-row period); kappa_line = 1/12 = 0.083333, cycle of length 12 (deficit 4, glue 48) (0s)
+   phase 0:
+    ........#...........#...........#...
+    #...##..#..##...##..#..##...##..#..#
+    ######.###.#######.###.#######.###.#
+   phase 1:
+    ..#...........#...........#.........
+    ..#..##...##..#..##...##..#..##...##
+    .###.#######.###.#######.###.#######
+w = 4, hstripes:0,1 | hstripes:0,1: 53 states; largest glue frequency on a cycle 5/6 (per 6-row period); kappa_line = 2/15 = 0.133333, cycle of length 6 (deficit 8, glue 60) (0s)
+   phase 0:
+    ..................
+    .#.#.#.#.#.#.#.#.#
+    .#..#..#..#..#..#.
+    #.#.#.#.#.#.#.#.#.
+   phase 1:
+    ..................
+    #.#.#.#.#.#.#.#.#.
+    .#..#..#..#..#..#.
+    .#.#.#.#.#.#.#.#.#
+w = 5, hstripes:0,1 | hstripes:0,1: 313 states; largest glue frequency on a cycle 4/7 (per 7-row period); kappa_line = 1/16 = 0.062500, cycle of length 16 (deficit 4, glue 64) (0s)
+   phase 0:
+    .........#...............#...............#......
+    ...#####.#.#####...#####.#.#####...#####.#.#####
+    ####....###....#####....###....#####....###....#
+    ....##.......##.....##.......##.....##.......##.
+    #####.#######.#######.#######.#######.#######.##
+   phase 1:
+    .#...............#...............#..............
+    .#.#####...#####.#.#####...#####.#.#####...#####
+    ###....#####....###....#####....###....#####....
+    .....##.....##.......##.....##.......##.....##..
+    #####.#######.#######.#######.#######.#######.##
+w = 6, hstripes:0,1 | hstripes:0,1: 1342 states; largest glue frequency on a cycle 5/8 (per 8-row period); kappa_line = 4/45 = 0.088889, cycle of length 11 (deficit 8, glue 90) (2s)
+   phase 0:
+    ......#..........#..........#....
+    ##.##..#...##.##..#...##.##..#...
+    .##..####.#.##..####.#.##..####.#
+    #....#....##....#....##....#....#
+    .#.#...##...#.#...##...#.#...##..
+    ##.#####.####.#####.####.#####.##
+   phase 1:
+    .........#..........#..........#.
+    ##.##...#..##.##...#..##.##...#..
+    ..##.#.####..##.#.####..##.#.####
+    ....##....#....##....#....##....#
+    .#.#...##...#.#...##...#.#...##..
+    ##.#####.####.#####.####.#####.##
+=== dvstripes:0,0 | dvstripes:0,0
+w = 1, dvstripes:0,0 | dvstripes:0,0: 4 states; no cycle carries glue (0s)
+w = 2, dvstripes:0,0 | dvstripes:0,0: 4 states; no cycle carries glue (0s)
+w = 3, dvstripes:0,0 | dvstripes:0,0: 4 states; no cycle carries glue (0s)
+w = 4, dvstripes:0,0 | dvstripes:0,0: 40 states; largest glue frequency on a cycle 1 (per 6-row period); kappa_line = 1/18 = 0.055556, cycle of length 12 (deficit 8, glue 144) (0s)
+   phase 0:
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+    .##..##..##..##..##..##..##..##..##.
+    .##..##..##..##..##..##..##..##..##.
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+   phase 1:
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+    #..##..##..##..##..##..##..##..##..#
+    #..##..##..##..##..##..##..##..##..#
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+w = 5, dvstripes:0,0 | dvstripes:0,0: 112 states; largest glue frequency on a cycle 6/7 (per 7-row period); kappa_line = 1/18 = 0.055556, cycle of length 12 (deficit 8, glue 144) (0s)
+   phase 0:
+    #..##..##..##..##..##..##..##..##..#
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+    .##..##..##..##..##..##..##..##..##.
+    .##..##..##..##..##..##..##..##..##.
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+   phase 1:
+    .##..##..##..##..##..##..##..##..##.
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+    #..##..##..##..##..##..##..##..##..#
+    #..##..##..##..##..##..##..##..##..#
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+w = 6, dvstripes:0,0 | dvstripes:0,0: 220 states; largest glue frequency on a cycle 3/4 (per 8-row period); kappa_line = 1/18 = 0.055556, cycle of length 12 (deficit 8, glue 144) (2s)
+   phase 0:
+    #..##..##..##..##..##..##..##..##..#
+    #..##..##..##..##..##..##..##..##..#
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+    .##..##..##..##..##..##..##..##..##.
+    .##..##..##..##..##..##..##..##..##.
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+   phase 1:
+    .##..##..##..##..##..##..##..##..##.
+    .##..##..##..##..##..##..##..##..##.
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+    #..##..##..##..##..##..##..##..##..#
+    #..##..##..##..##..##..##..##..##..#
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+=== dvstripes:0,0 | dvstripes:1,0
+w = 1, dvstripes:0,0 | dvstripes:1,0: no bi-infinite walks
+w = 2, dvstripes:0,0 | dvstripes:1,0: no bi-infinite walks
+w = 3, dvstripes:0,0 | dvstripes:1,0: no bi-infinite walks
+w = 4, dvstripes:0,0 | dvstripes:1,0: no bi-infinite walks
+w = 5, dvstripes:0,0 | dvstripes:1,0: no bi-infinite walks
+w = 6, dvstripes:0,0 | dvstripes:1,0: no bi-infinite walks
+=== dvstripes:0,0 | dvstripes:2,0
+w = 1, dvstripes:0,0 | dvstripes:2,0: 12 states; largest glue frequency on a cycle 1 (per 3-row period); kappa_line = 1/18 = 0.055556, cycle of length 12 (deficit 4, glue 72) (0s)
+   phase 0:
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+   phase 1:
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+w = 2, dvstripes:0,0 | dvstripes:2,0: 24 states; largest glue frequency on a cycle 3/4 (per 4-row period); kappa_line = 1/18 = 0.055556, cycle of length 12 (deficit 4, glue 72) (0s)
+   phase 0:
+    #..##..##..##..##..##..##..##..##..#
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+   phase 1:
+    .##..##..##..##..##..##..##..##..##.
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+w = 3, dvstripes:0,0 | dvstripes:2,0: 36 states; largest glue frequency on a cycle 3/5 (per 5-row period); kappa_line = 1/18 = 0.055556, cycle of length 12 (deficit 4, glue 72) (0s)
+   phase 0:
+    #..##..##..##..##..##..##..##..##..#
+    #..##..##..##..##..##..##..##..##..#
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+   phase 1:
+    .##..##..##..##..##..##..##..##..##.
+    .##..##..##..##..##..##..##..##..##.
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+w = 4, dvstripes:0,0 | dvstripes:2,0: 48 states; largest glue frequency on a cycle 1/2 (per 6-row period); kappa_line = 1/18 = 0.055556, cycle of length 12 (deficit 4, glue 72) (0s)
+   phase 0:
+    #..##..##..##..##..##..##..##..##..#
+    #..##..##..##..##..##..##..##..##..#
+    #..##..##..##..##..##..##..##..##..#
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+   phase 1:
+    .##..##..##..##..##..##..##..##..##.
+    .##..##..##..##..##..##..##..##..##.
+    .##..##..##..##..##..##..##..##..##.
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+w = 5, dvstripes:0,0 | dvstripes:2,0: 60 states; largest glue frequency on a cycle 3/7 (per 7-row period); kappa_line = 1/18 = 0.055556, cycle of length 12 (deficit 4, glue 72) (0s)
+   phase 0:
+    #..##..##..##..##..##..##..##..##..#
+    #..##..##..##..##..##..##..##..##..#
+    #..##..##..##..##..##..##..##..##..#
+    #..##..##..##..##..##..##..##..##..#
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+   phase 1:
+    .##..##..##..##..##..##..##..##..##.
+    .##..##..##..##..##..##..##..##..##.
+    .##..##..##..##..##..##..##..##..##.
+    .##..##..##..##..##..##..##..##..##.
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+w = 6, dvstripes:0,0 | dvstripes:2,0: 72 states; largest glue frequency on a cycle 3/8 (per 8-row period); kappa_line = 1/18 = 0.055556, cycle of length 12 (deficit 4, glue 72) (3s)
+   phase 0:
+    #..##..##..##..##..##..##..##..##..#
+    #..##..##..##..##..##..##..##..##..#
+    #..##..##..##..##..##..##..##..##..#
+    #..##..##..##..##..##..##..##..##..#
+    #..##..##..##..##..##..##..##..##..#
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+   phase 1:
+    .##..##..##..##..##..##..##..##..##.
+    .##..##..##..##..##..##..##..##..##.
+    .##..##..##..##..##..##..##..##..##.
+    .##..##..##..##..##..##..##..##..##.
+    .##..##..##..##..##..##..##..##..##.
+    .#..#..#..#..#..#..#..#..#..#..#..#.
+=== dvstripes:0,0 | dvstripes:3,0
+w = 1, dvstripes:0,0 | dvstripes:3,0: no bi-infinite walks
+w = 2, dvstripes:0,0 | dvstripes:3,0: no bi-infinite walks
+w = 3, dvstripes:0,0 | dvstripes:3,0: no bi-infinite walks
+w = 4, dvstripes:0,0 | dvstripes:3,0: no bi-infinite walks
+w = 5, dvstripes:0,0 | dvstripes:3,0: no bi-infinite walks
+w = 6, dvstripes:0,0 | dvstripes:3,0: no bi-infinite walks
+=== dhstripes:0,0 | dhstripes:0,0
+w = 1, dhstripes:0,0 | dhstripes:0,0: no states
+w = 2, dhstripes:0,0 | dhstripes:0,0: no states
+w = 3, dhstripes:0,0 | dhstripes:0,0: no bi-infinite walks
+w = 4, dhstripes:0,0 | dhstripes:0,0: 1 states; no cycle carries glue (0s)
+w = 5, dhstripes:0,0 | dhstripes:0,0: no bi-infinite walks
+w = 6, dhstripes:0,0 | dhstripes:0,0: no bi-infinite walks
+=== dhstripes:0,0 | dhstripes:0,1
+w = 1, dhstripes:0,0 | dhstripes:0,1: 1 states; no cycle carries glue (0s)
+w = 2, dhstripes:0,0 | dhstripes:0,1: no bi-infinite walks
+w = 3, dhstripes:0,0 | dhstripes:0,1: no bi-infinite walks
+w = 4, dhstripes:0,0 | dhstripes:0,1: no bi-infinite walks
+w = 5, dhstripes:0,0 | dhstripes:0,1: 1 states; no cycle carries glue (0s)
+w = 6, dhstripes:0,0 | dhstripes:0,1: no bi-infinite walks
+=== dhstripes:0,0 | dhstripes:0,2
+w = 1, dhstripes:0,0 | dhstripes:0,2: no states
+w = 2, dhstripes:0,0 | dhstripes:0,2: 1 states; no cycle carries glue (0s)
+w = 3, dhstripes:0,0 | dhstripes:0,2: no bi-infinite walks
+w = 4, dhstripes:0,0 | dhstripes:0,2: no bi-infinite walks
+w = 5, dhstripes:0,0 | dhstripes:0,2: no bi-infinite walks
+w = 6, dhstripes:0,0 | dhstripes:0,2: 1 states; no cycle carries glue (0s)
+=== dhstripes:0,0 | dhstripes:0,3
+w = 1, dhstripes:0,0 | dhstripes:0,3: no states
+w = 2, dhstripes:0,0 | dhstripes:0,3: no states
+w = 3, dhstripes:0,0 | dhstripes:0,3: 1 states; no cycle carries glue (0s)
+w = 4, dhstripes:0,0 | dhstripes:0,3: no bi-infinite walks
+w = 5, dhstripes:0,0 | dhstripes:0,3: no bi-infinite walks
+w = 6, dhstripes:0,0 | dhstripes:0,3: no bi-infinite walks
+summary: 30 strips with glue cycles; smallest kappa_line 1/28; zero-cost glue lines: 0
+  vstripes:0,0 | vstripes:0,0 w = 4: 3/10
+  vstripes:0,0 | vstripes:0,0 w = 5: 1/28
+  vstripes:0,0 | vstripes:0,0 w = 6: 1/28
+  vstripes:0,0 | vstripes:1,0 w = 4: 1/8
+  vstripes:0,0 | vstripes:1,0 w = 5: 1/28
+  vstripes:0,0 | vstripes:1,0 w = 6: 1/28
+  hstripes:0,0 | hstripes:0,0 w = 3: 1/12
+  hstripes:0,0 | hstripes:0,0 w = 4: 2/15
+  hstripes:0,0 | hstripes:0,0 w = 5: 1/16
+  hstripes:0,0 | hstripes:0,0 w = 6: 4/45
+  hstripes:0,0 | hstripes:0,1 w = 3: 2/15
+  hstripes:0,0 | hstripes:0,1 w = 4: 1/12
+  hstripes:0,0 | hstripes:0,1 w = 5: 2/15
+  hstripes:0,0 | hstripes:0,1 w = 6: 1/16
+  hstripes:0,1 | hstripes:0,0 w = 4: 1/12
+  hstripes:0,1 | hstripes:0,0 w = 5: 2/15
+  hstripes:0,1 | hstripes:0,0 w = 6: 1/20
+  hstripes:0,1 | hstripes:0,1 w = 3: 1/12
+  hstripes:0,1 | hstripes:0,1 w = 4: 2/15
+  hstripes:0,1 | hstripes:0,1 w = 5: 1/16
+  hstripes:0,1 | hstripes:0,1 w = 6: 4/45
+  dvstripes:0,0 | dvstripes:0,0 w = 4: 1/18
+  dvstripes:0,0 | dvstripes:0,0 w = 5: 1/18
+  dvstripes:0,0 | dvstripes:0,0 w = 6: 1/18
+  dvstripes:0,0 | dvstripes:2,0 w = 1: 1/18
+  dvstripes:0,0 | dvstripes:2,0 w = 2: 1/18
+  dvstripes:0,0 | dvstripes:2,0 w = 3: 1/18
+  dvstripes:0,0 | dvstripes:2,0 w = 4: 1/18
+  dvstripes:0,0 | dvstripes:2,0 w = 5: 1/18
+  dvstripes:0,0 | dvstripes:2,0 w = 6: 1/18
