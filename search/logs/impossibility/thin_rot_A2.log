@@ -1,0 +1,5 @@
+3x4 A2-allowed + rotation: 6152 words, 1008 orbit rows, 837 variables (128 rotation); value 0.512195 (Optimal; setup 0s, LP 0s)
+3x5 A2-allowed + rotation: 26920 words, 4340 orbit rows, 2723 variables (128 rotation); value 0.507538 (Optimal; setup 0s, LP 0s)
+3x6 A2-allowed + rotation: 111335 words, 17778 orbit rows, 10248 variables (128 rotation); value 0.506494 (Optimal; setup 0s, LP 1s)
+3x7 A2-allowed + rotation: 486562 words, 78369 orbit rows, 39338 variables (128 rotation); value 0.503667 (Optimal; setup 1s, LP 10s)
+3x8 A2-allowed + rotation: 2230475 words, 358368 orbit rows, 158919 variables (128 rotation); value 0.503185 (Optimal; setup 2s, LP 142s)

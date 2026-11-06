@@ -78,3 +78,6 @@ import GolDensity
 #print axioms period2_density_le_half_of_vperiod6
 #print axioms period2_density_le_half_of_hperiod6
 #print axioms period2_density_le_half_of_hperiod5
+#print axioms Rigidity.dstripes_rigid
+#print axioms Rigidity.dstripes_no_finite_defect
+#print axioms Rigidity.double_stripes_no_finite_defect

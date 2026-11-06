@@ -47,3 +47,4 @@ import GolDensity.Bitslice
 import GolDensity.VPeriodBits
 import GolDensity.VPeriod4Bits
 import GolDensity.VPeriod6Bits
+import GolDensity.Rigidity
