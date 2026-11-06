@@ -1,0 +1,45 @@
+<(4,0),(0,4)> stator cells 8 of 16
+  ###.
+  ##.#
+  .#..
+  #...
+
+  ..#.
+  ...#
+  .###
+  #.##
+
+<(4,0),(0,4)> stator cells 8 of 16
+  .#..
+  ##.#
+  ###.
+  #...
+
+  .###
+  ...#
+  ..#.
+  #.##
+
+<(4,0),(0,4)> stator cells 8 of 16
+  #.##
+  ##.#
+  ...#
+  #...
+
+  ..#.
+  .#..
+  .###
+  ###.
+
+<(4,0),(0,4)> stator cells 8 of 16
+  ...#
+  ##.#
+  #.##
+  #...
+
+  .###
+  .#..
+  ..#.
+  ###.
+
+(complementary, horizontal cut capped above and below, vertical cut capped both sides) within 5 rows: {(False, True, True): 15, (True, False, False): 30, (False, False, True): 16, (False, False, False): 16, (False, True, False): 4}
