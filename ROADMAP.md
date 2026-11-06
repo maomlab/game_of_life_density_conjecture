@@ -93,6 +93,48 @@ The goal is a proof of density ≤ 1/2 for period 2, not better numbers.
 - Seams and lifetimes are exact combinatorics (multisets of periodic windows), with no LP needed
   once a vertex is known.
 
+**Results of A (2026-11-06; `p2_wide_thin.py`, `p2_rot_vertex.py`, `p2_word_extend.py`, logs in
+`search/logs/impossibility/`).**
+- **Values, coupled LP, A2 sector** (excess over 1/2 ×10⁴):
+
+  | width \ height | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+  |---|---|---|---|---|---|---|---|
+  | 3 | 122 | 75 | 65 | 37 | 32 | 23 | 20 |
+  | 4 | 103 | 69 | 65 | 28 | 16 | | |
+  | 5 | | 51 | 28 | (running) | | | |
+  | 6 | | | 28 | | | | |
+
+  No window up to 36 cells reaches 1/2. The excess falls roughly geometrically in the window area
+  (about ×0.93 per cell, as for the full LPs since October): about 10⁻³ near 40 cells and never
+  exactly 0 if the trend holds.
+- **Glue plays no part.** With coupling the full LP equals the A2 LP (3×5: 0.507538; 4×4: 0.510344
+  against the uncoupled full 0.510391), so the coupled fakes need no glue. The glue-charging step
+  of option B is moot; the obstruction lies entirely inside the density-1/2 sector.
+- **The fakes are splices of real strips.**
+  - The extreme coupled optima at 3×6 and 3×7 decompose into vertically periodic 3-column strips
+    (47 and 144 strips, periods up to 86 and 167). Each is feasible exactly up to its own height
+    (`p2_thin_seams.py`: left and right edges first differ one row higher).
+  - Fakes are replaced at the next height by others with longer periods: restricted to its 54
+    classes, the 3×8 optimum gives exactly 1/2 at 3×9; the 66 classes of the 3×9 optimum still
+    give 0.502007 at 3×10 and admit no pseudo-measure at 3×11.
+  - At height 6, widths 3 and 4 give the same value; the value ≈ 0.502793 occurs at 4×7, 5×6 and
+    6×6. Beyond about 4–5 columns, height is what limits a fake.
+- **No cheap cut removes them.** Every one of the 2 330 words of the 3×7 fake extends to a valid
+  9×13 patch (`p2_word_extend.py`; known orphans fail at once). The fake is made of real local
+  patterns and is wrong only in how they are joined over long vertical distances: the 2D
+  marginal problem, in its Fine–Wilf form.
+- **Decision (A5).** No finite certificate is within reach, and the mechanism (splicing periodic
+  strips whose edges agree on k rows) is available at every height. A certificate, if one exists,
+  is far beyond explicit LPs and beyond Lean. Option C is indicated. B survives only in a changed
+  form: its real-patch idea does not help at the word level, since the fake words are real.
+- **Optimizations used.**
+  - PDLP is about 20× faster than the interior-point method at 3×9 (281 s against 5 782 s; same
+    value to 10⁻⁶).
+  - Sparse row triples built by joining (no dense tables) and 128-bit codes, so windows up to 6
+    wide and rows up to 6×6 (7·10⁷ words, 1.3·10⁷ orbit rows, about 1 h) work.
+  - Rows stored as uint8 or uint16.
+  - Class-restricted LPs give lower bounds in seconds.
+
 ## Impossibility theorems and experiments: results (2026-11-06)
 
 The plan (theorems I1–I5, experiments V1–V4) is in the next section. Logs are in
