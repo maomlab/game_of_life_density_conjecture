@@ -1,0 +1,6 @@
+  support: 34 classes; mass on the 31 A1 classes 0.191, on the 5 A2 classes 0.135
+  top: 0x01bbd 0.112, 0x07278 0.079, 0x0dbe9 0.067, 0x03d98 0.067, 0x026b0^ 0.045, 0x01bbc 0.045, 0x0527c^ 0.022, 0x28fc7 0.022, 0x03532 0.022, 0x0523d 0.022, 0x08dd3^ 0.022, 0x0daed 0.022, 0x01b9d 0.022, 0x28fcf^ 0.022, 0x01abd 0.022, 0x0cfe9^ 0.022, 0x01fac 0.022, 0x03998 0.022, 0x0723c 0.022, 0x2db6d 0.022
+3x8 A2-allowed: 2230475 words, 358368 orbit rows, 158791 variables (0 rotation); value 0.505618 (Optimal; setup 1s, LP 42s)
+  support: 54 classes; mass on the 31 A1 classes 0.223, on the 5 A2 classes 0.076
+  top: 0x01bbd 0.115, 0x07278 0.076, 0x03d98 0.061, 0x0dbe9 0.057, 0x08bf5 0.027, 0x026b0^ 0.025, 0x01bbc 0.025, 0x05eec+ 0.025, 0x03532 0.025, 0x00ed9+ 0.025, 0x017b2+ 0.025, 0x00ede+ 0.025, 0x03d38+ 0.025, 0x0dbed 0.025, 0x07038 0.025, 0x0523d 0.022, 0x28fc7 0.022, 0x09f69+ 0.019, 0x01bb9+ 0.019, 0x0723c 0.019
+3x8 A2-allowed + rotation: 2230475 words, 358368 orbit rows, 158919 variables (128 rotation); value 0.503185 (Optimal; setup 2s, LP 151s)

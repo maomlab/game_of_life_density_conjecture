@@ -10,7 +10,9 @@ k - 2 sub-windows s of a word, where F is constant on the orbits of the shape gr
 zero over every orbit of the full group: one free variable z per full orbit that splits into two
 shape orbits (F = z on the orbit with the smaller code, -z on the other).
 Words: every admissible 3x3 window (ALLOWED=0) or only the A2-allowed ones (ALLOWED=1).
-usage: [ROT=1] [ALLOWED=0] python3 p2_thin_rot.py K [K ...]   (run from search/)"""
+LAMBDA=x subtracts x * (glue frequency of the word's 3x3 sub-windows, glue = outside A2) from the
+density (GLUE=1191: outside the 1 191 genuine windows instead); LAMBDA=thresh bisects for the smallest x with value <= 1/2 (the glue credit lambda*).
+usage: [ROT=1] [ALLOWED=0] [LAMBDA=x|thresh] python3 p2_thin_rot.py K [K ...]   (run from search/)"""
 import os
 import sys
 import time
@@ -67,12 +69,12 @@ def rotation_split():
     return var, sign
 
 
-def solve(k, rot, allowed):
+def solve(k, rot, allowed, lam=0.0, quiet=False):
     W3, ok, adm = tables()
     good3 = adm.copy()
+    ok2 = ok.copy()
+    ok2[np.load('logs/p2_allowed_A2_extra.npy')] = True
     if allowed:
-        ok2 = ok.copy()
-        ok2[np.load('logs/p2_allowed_A2_extra.npy')] = True
         good3 &= ok2
     code = row_codes()
     t0 = time.time()
@@ -82,6 +84,12 @@ def solve(k, rot, allowed):
     val = 0.5 * (((words[:, oj] >> 1) & 1) + ((words[:, oj] >> 4) & 1)).astype(float)
     if k % 2 == 0:
         val = 0.5 * val + 0.25 * (((words[:, oj - 1] >> 1) & 1) + ((words[:, oj - 1] >> 4) & 1))
+    if lam:
+        gl = np.zeros(N)
+        ref = ok if os.environ.get('GLUE') == '1191' else ok2
+        for j in range(k - 2):
+            gl += ~ref[code[words[:, j], words[:, j + 1], words[:, j + 2]]]
+        val = val - lam * gl / (k - 2)
     L, R, T, B = lp_keys(words)
     uH, invH = np.unique(np.r_[L, R], return_inverse=True)
     uV, invV = np.unique(np.r_[T, B], return_inverse=True)
@@ -135,7 +143,27 @@ def solve(k, rot, allowed):
     h.passModel(Lp)
     h.run()
     x = np.array(h.getSolution().col_value)
-    print(f"3x{k}{' A2-allowed' if allowed else ''}{' + rotation' if rot else ''}: {nall} words, {N} orbit rows, "
+    if os.environ.get('SUPPORT') and not quiet:
+        mu = -np.array(h.getSolution().row_dual)
+        canon = canon_table()
+        a1 = set(canon[np.load('logs/p2_allowed_A1_extra.npy')].tolist())
+        a2 = set(canon[np.load('logs/p2_allowed_A2_extra.npy')].tolist()) - a1
+        mass = {}
+        for j in range(k - 2):
+            cl = canon[code[words[:, j], words[:, j + 1], words[:, j + 2]]]
+            for c, m in zip(cl, mu):
+                if m > 1e-9:
+                    mass[c] = mass.get(c, 0) + m / (k - 2)
+        tot = sum(mass.values())
+        top = sorted(mass.items(), key=lambda t: -t[1])
+        ex1 = sum(m for c, m in mass.items() if c in a1) / tot
+        ex2 = sum(m for c, m in mass.items() if c in a2) / tot
+        print(f"  support: {len(top)} classes; mass on the 31 A1 classes {ex1:.3f}, on the 5 A2 classes {ex2:.3f}")
+        print("  top:", ", ".join(f"{c:#07x}{'+' if c in a1 else '^' if c in a2 else ''} {m / tot:.3f}" for c, m in top[:20]))
+    if quiet:
+        return x[0]
+    print(f"3x{k}{' A2-allowed' if allowed else ''}{' + rotation' if rot else ''}"
+          f"{f' - {lam:g} glue' if lam else ''}: {nall} words, {N} orbit rows, "
           f"{nv} variables ({nZ} rotation); value {x[0]:.6f} "
           f"({h.modelStatusToString(h.getModelStatus())}; setup {t1 - t0:.0f}s, LP {time.time() - t1:.0f}s)",
           flush=True)
@@ -145,8 +173,20 @@ def solve(k, rot, allowed):
 def main():
     rot = os.environ.get('ROT', '1') == '1'
     allowed = os.environ.get('ALLOWED', '0') == '1'
+    lam = os.environ.get('LAMBDA', '0')
     for k in map(int, sys.argv[1:]):
-        solve(k, rot, allowed)
+        if lam != 'thresh':
+            solve(k, rot, allowed, float(lam))
+            continue
+        lo, hi = 0.0, 1.0
+        while hi - lo > 1e-5:
+            mid = (lo + hi) / 2
+            if solve(k, rot, allowed, mid, quiet=True) <= 0.5 + 1e-9:
+                hi = mid
+            else:
+                lo = mid
+        print(f"3x{k}{' + rotation' if rot else ''}: glue credit lambda* = {hi:.5f} "
+              f"(density <= 1/2 + lambda* x glue frequency, glue = outside {'the 1191 set' if os.environ.get('GLUE') == '1191' else 'A2'})", flush=True)
 
 
 if __name__ == '__main__':
