@@ -1,1 +1,2 @@
 3x5 + rotation: 10177690 words, 1277797 orbit rows, 149028 variables (2822 rotation); value 0.507538 (Optimal; setup 5s, LP 1624s)
+3x5: 10177690 words, 1277797 orbit rows, 146206 variables (0 rotation); value 0.509158 (Optimal; setup 5s, LP 574s)
