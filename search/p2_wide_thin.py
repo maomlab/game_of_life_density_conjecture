@@ -1,6 +1,6 @@
 """Option A4 (ROADMAP "Toward a full proof"): thin LPs W columns wide, with the rotation coupled in.
 
-Pair windows of W columns and k rows (W = 3 or 4, k >= W), every 3x3 sub-window admissible and,
+Pair windows of W columns and k rows (W = 3 to 6, k >= W), every 3x3 sub-window admissible and,
 with SECTOR=A2 (default), in the A2 allowed set.  LP as in p2_thin_support.py: horizontal transfer
 on the (W-1)-column keys, vertical transfer on the (k-1)-row keys, symmetry reduction under the
 shape group (left-right mirror, up-down flip, phase exchange).  The density is read as the mean of
@@ -11,7 +11,7 @@ ROT=1 couples in the rotation by 90 degrees: a maximizing measure can be taken i
 In the certificate: F(w) = sum over the W x W sub-windows s of w of z[orbit(s)] - z[orbit(rot^-1 s)],
 orbits under the shape group; F is invariant under the shape group (the rotation normalizes it).
 For W = 3 this is p2_thin_rot.py's coupling; for W = 4 it also couples 3x4 with 4x3 sub-windows.
-Rows are stored as uint8 (2W <= 8 bits), words up to 64 bits packed.
+Rows are stored as uint8 (uint16 for W >= 5); codes are packed in one or two 64-bit words.
 usage: [W=4] [SECTOR=A2|full] [ROT=1] python3 p2_wide_thin.py K [K ...]   (run from search/)"""
 import os
 import sys
@@ -22,26 +22,50 @@ import highspy
 from p2_family_core import tables
 
 
+def cols(x, w, a, b):
+    """Columns a .. b-1 of w-wide rows (bit i + w t), as (b-a)-wide rows."""
+    n = b - a
+    return ((x >> a) & ((1 << n) - 1)) | (((x >> (w + a)) & ((1 << n) - 1)) << n)
+
+
 def setup(Wd, sector):
+    """Valid triples of W-wide rows (bit i + W t), lexsorted int64 array (n, 3): every 3x3 sub-window
+    admissible (and in A2 for SECTOR=A2).  Built from 3-wide triples by adding one column at a time
+    (join on the last two columns), so W = 5, 6 need no dense table."""
     _, ok, adm = tables()
     good3 = adm.copy()
     if sector == 'A2':
         ok2 = ok.copy()
         ok2[np.load('logs/p2_allowed_A2_extra.npy')] = True
         good3 &= ok2
-    nr = 1 << (2 * Wd)
-    r = np.arange(nr)
-    sub = lambda rr, o: ((rr >> o) & 7) | (((rr >> (Wd + o)) & 7) << 3)
+    r = np.arange(64)
     A, B, C = np.meshgrid(r, r, r, indexing='ij')
-    valid = np.ones(A.shape, dtype=bool)
-    for o in range(Wd - 2):
-        code = np.zeros(A.shape, dtype=np.int64)
-        for jj, R in enumerate((A, B, C)):
-            s = sub(R, o)
-            code |= (s & 7) << (3 * jj)
-            code |= ((s >> 3) & 7) << (9 + 3 * jj)
-        valid &= good3[code]
-    return valid
+    code = np.zeros(A.shape, dtype=np.int64)
+    for jj, R in enumerate((A, B, C)):
+        code |= (R & 7) << (3 * jj)
+        code |= ((R >> 3) & 7) << (9 + 3 * jj)
+    T3 = np.argwhere(good3[code]).astype(np.int64)            # 3-wide rows: bit i + 3 t
+    k3 = cols(T3, 3, 0, 2)
+    keyL = (k3[:, 0] << 8) | (k3[:, 1] << 4) | k3[:, 2]
+    o = np.argsort(keyL, kind='stable')
+    keyL, T3s = keyL[o], T3[o]
+    T, m = T3, 3
+    while m < Wd:
+        kr = cols(T, m, m - 2, m)
+        keyR = (kr[:, 0] << 8) | (kr[:, 1] << 4) | kr[:, 2]
+        lo = np.searchsorted(keyL, keyR, 'left')
+        cnt = np.searchsorted(keyL, keyR, 'right') - lo
+        idx = np.repeat(lo - np.r_[0, np.cumsum(cnt)[:-1]], cnt) + np.arange(cnt.sum())
+        base = np.repeat(T, cnt, axis=0)
+        newc = cols(T3s[idx], 3, 2, 3)                          # 1-wide rows: bit t
+        nm = m + 1
+        out = np.zeros_like(base)
+        for t in (0, 1):
+            out |= ((base >> (m * t)) & ((1 << m) - 1)) << (nm * t)
+            out |= ((newc >> t) & 1) << (m + nm * t)
+        T, m = out, nm
+    o = np.lexsort((T[:, 2], T[:, 1], T[:, 0]))
+    return T[o]
 
 
 def row_maps(m):
@@ -56,10 +80,28 @@ def row_maps(m):
 
 
 def pack(rows, bits):
-    out = np.zeros(len(rows), dtype=np.uint64)
+    """Pack rows (n, k) of `bits` bits into codes (n, L) of uint64 words, L = 1 or 2 (rows never
+    straddle a word); compare codes with lexmin / equal, deduplicate with np.unique(axis=0)."""
+    per = 64 // bits
+    L = -(-rows.shape[1] // per)
+    out = np.zeros((len(rows), L), dtype=np.uint64)
     for j in range(rows.shape[1]):
-        out |= rows[:, j].astype(np.uint64) << np.uint64(bits * j)
+        out[:, j // per] |= rows[:, j].astype(np.uint64) << np.uint64(bits * (j % per))
     return out
+
+
+def lexmin(a, b):
+    """Row-wise lexicographic minimum (most significant word last)."""
+    less = np.zeros(len(a), dtype=bool)
+    decided = np.zeros(len(a), dtype=bool)
+    for c in range(a.shape[1] - 1, -1, -1):
+        less |= ~decided & (a[:, c] < b[:, c])
+        decided |= a[:, c] != b[:, c]
+    return np.where(less[:, None], a, b)
+
+
+def equal(a, b):
+    return (a == b).all(axis=1)
 
 
 def group_images(rows, m):
@@ -86,73 +128,69 @@ def canon_keys(rows, m, odd):
     for g, x in group_images(rows, m):
         p = pack(x, 2 * m)
         imgs.append((p, -1 if g[odd] else 1))
-        best = p if best is None else np.minimum(best, p)
+        best = p if best is None else lexmin(best, p)
     sign = np.zeros(len(best), dtype=np.int64)
     conflict = np.zeros(len(best), dtype=bool)
     for p, s in imgs:
-        hit = p == best
+        hit = equal(p, best)
         conflict |= hit & (sign == -s)
         sign = np.where(hit & (sign == 0), s, sign)
     sign[conflict] = 0
     return best, sign
 
 
-def words(valid, Wd, k, chunk=1 << 21):
-    """Orbit representatives (uint8 rows) of the k-row words, extending (k-1)-row words in chunks."""
-    nr = valid.shape[0]
-    nxt = [np.flatnonzero(valid[a // nr, a % nr]).astype(np.uint8) for a in range(nr * nr)]
-    w = np.argwhere(valid).astype(np.uint8)
+def words(T, Wd, k, chunk=1 << 21):
+    """Orbit representatives of the k-row words (rows as uint16), extending (k-1)-row words in chunks."""
+    R = 1 << (2 * Wd)
+    key = T[:, 0] * R + T[:, 1]                    # sorted (T is lexsorted)
+    dt = np.uint8 if Wd <= 4 else np.uint16
+
+    def extend(x):
+        kk = x[:, -2].astype(np.int64) * R + x[:, -1]
+        lo = np.searchsorted(key, kk, 'left')
+        hi = np.searchsorted(key, kk, 'right')
+        cnt = hi - lo
+        idx = np.repeat(lo - np.r_[0, np.cumsum(cnt)[:-1]], cnt) + np.arange(cnt.sum())
+        return np.column_stack([np.repeat(x, cnt, axis=0), T[idx, 2].astype(dt)])
+    w = T.astype(dt)
     for kk in range(4, k):
-        last = w[:, -2].astype(np.int64) * nr + w[:, -1]
-        cnt = np.array([len(nxt[a]) for a in last])
-        w = np.column_stack([np.repeat(w, cnt, axis=0), np.concatenate([nxt[a] for a in last])])
+        w = extend(w)
     reps, nall = [], 0
     for s0 in range(0, len(w), chunk):
         x = w[s0:s0 + chunk]
-        last = x[:, -2].astype(np.int64) * nr + x[:, -1]
-        cnt = np.array([len(nxt[a]) for a in last])
-        x = np.column_stack([np.repeat(x, cnt, axis=0), np.concatenate([nxt[a] for a in last])]) if k > 3 else x
+        if k > 3:
+            x = extend(x)
         nall += len(x)
         code = pack(x, 2 * Wd)
         best = code.copy()
         for g, y in group_images(x, Wd)[1:]:
-            best = np.minimum(best, pack(y, 2 * Wd))
-        reps.append(x[code == best])
-        if k == 3:
-            break
+            best = lexmin(best, pack(y, 2 * Wd))
+        reps.append(x[equal(code, best)])
     return np.concatenate(reps), nall
 
 
-def square_codes(x, Wd, j):
-    """Packed W x W sub-window at rows j .. j+W-1 (rows of W cells)."""
-    return pack(x[:, j:j + Wd], 2 * Wd)
-
-
-def square_rot_inv(codes, Wd):
-    """rot^-1 of packed W x W codes (cell (i, r, t) at bit i + W t + 2W r); (i, r) -> (r, W-1-i)."""
-    out = np.zeros_like(codes)
+def square_rot_inv(rows, Wd):
+    """rot^-1 of W x W squares given as rows (n, W) (cell (i, r, t) = bit i + W t of row r):
+    cell (i, r) goes to (r, W-1-i)."""
+    out = np.zeros_like(rows)
     for r in range(Wd):
         for i in range(Wd):
             for t in (0, 1):
-                src = np.uint64(i + Wd * t + 2 * Wd * r)
-                dst = np.uint64(r + Wd * t + 2 * Wd * (Wd - 1 - i))
-                out |= ((codes >> src) & np.uint64(1)) << dst
+                out[:, Wd - 1 - i] |= ((rows[:, r] >> (i + Wd * t)) & 1) << (r + Wd * t)
     return out
 
 
-def square_orbit(codes, Wd):
-    rows = np.stack([((codes >> np.uint64(2 * Wd * r)) & np.uint64((1 << (2 * Wd)) - 1)).astype(np.int64)
-                     for r in range(Wd)], axis=1)
+def square_orbit(rows, Wd):
     best = None
     for g, y in group_images(rows, Wd):
         p = pack(y, 2 * Wd)
-        best = p if best is None else np.minimum(best, p)
+        best = p if best is None else lexmin(best, p)
     return best
 
 
-def solve(Wd, k, sector, rot, valid):
+def solve(Wd, k, sector, rot, T):
     t0 = time.time()
-    x, nall = words(valid, Wd, k)
+    x, nall = words(T, Wd, k)
     N = len(x)
     pc = np.array([bin(v).count('1') for v in range(1 << (2 * Wd))])
     if k % 2:
@@ -166,8 +204,9 @@ def solve(Wd, k, sector, rot, valid):
     cR, sR = canon_keys(right.astype(np.int64), Wd - 1, 0)
     cT, sT = canon_keys(x[:, 1:].astype(np.int64), Wd, 2)
     cB, sB = canon_keys(x[:, :-1].astype(np.int64), Wd, 2)
-    oH, colH = np.unique(np.r_[cL, cR], return_inverse=True)
-    oV, colV = np.unique(np.r_[cT, cB], return_inverse=True)
+    oH, colH = np.unique(np.concatenate([cL, cR]), axis=0, return_inverse=True)
+    oV, colV = np.unique(np.concatenate([cT, cB]), axis=0, return_inverse=True)
+    colH, colV = colH.ravel(), colV.ravel()
     nH, nV = len(oH), len(oV)
     r = np.arange(N)
     rows = [r] * 5
@@ -175,14 +214,20 @@ def solve(Wd, k, sector, rot, valid):
     vals = [-np.ones(N), -sL.astype(float), sR.astype(float), sT.astype(float), -sB.astype(float)]
     nZ = 0
     if rot:
-        sq = [square_codes(x, Wd, j) for j in range(k - Wd + 1)]
-        u, inv = np.unique(np.concatenate(sq), return_inverse=True)
-        o1 = square_orbit(u, Wd)
-        o2 = square_orbit(square_rot_inv(u, Wd), Wd)
-        orbs, oi = np.unique(np.r_[o1, o2], return_inverse=True)
+        nsq = k - Wd + 1
+        sqrows = np.concatenate([x[:, j:j + Wd] for j in range(nsq)]).astype(np.int64)
+        u, inv = np.unique(pack(sqrows, 2 * Wd), axis=0, return_inverse=True)
+        inv = inv.ravel()
+        first = np.zeros(len(u), dtype=np.int64)
+        first[inv] = np.arange(len(inv))
+        ur = sqrows[first]                                   # one row-array per distinct square
+        o1 = square_orbit(ur, Wd)
+        o2 = square_orbit(square_rot_inv(ur, Wd), Wd)
+        orbs, oi = np.unique(np.concatenate([o1, o2]), axis=0, return_inverse=True)
+        oi = oi.ravel()
         z1, z2 = oi[:len(u)], oi[len(u):]
         nZ = len(orbs)
-        for j in range(len(sq)):
+        for j in range(nsq):
             ii = inv[j * N:(j + 1) * N]
             rows += [r, r]
             cols += [1 + nH + nV + z1[ii], 1 + nH + nV + z2[ii]]
@@ -219,9 +264,9 @@ def main():
     Wd = int(os.environ.get('W', '4'))
     sector = os.environ.get('SECTOR', 'A2')
     rot = os.environ.get('ROT', '1') == '1'
-    valid = setup(Wd, sector)
+    T = setup(Wd, sector)
     for k in map(int, sys.argv[1:]):
-        solve(Wd, k, sector, rot, valid)
+        solve(Wd, k, sector, rot, T)
 
 
 if __name__ == '__main__':
