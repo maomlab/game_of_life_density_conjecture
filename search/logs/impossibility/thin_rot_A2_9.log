@@ -1,1 +1,2 @@
 3x9 A2-allowed + rotation: 10361204 words, 1667453 orbit rows, 663687 variables (128 rotation); value 0.502332 (Optimal; setup 10s, LP 5782s)
+3x9 A2-allowed: 10361204 words, 1667453 orbit rows, 663559 variables (0 rotation); value 0.504065 (Optimal; setup 8s, LP 1442s)

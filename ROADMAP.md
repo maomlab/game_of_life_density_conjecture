@@ -71,8 +71,11 @@ The plan (theorems I1–I5, experiments V1–V4) is in the next section. Logs ar
   minus (n − 1)/2.
   - Vertical stripes, n = 4–40: 1.5–2.5.
   - (7,4) density-1/2 cycles, n = 4–40: 1.5–3.5.
-  - Double stripes: 7.5 at n = 4 (radius 9). n = 6 is still open (longer run going): the rigid
-    medium is the slow case.
+  - Double stripes: 7.5, 8.5 and 9.5 at n = 4, 6, 8 (radius n + 5). The layer grows linearly.
+    This fits the rigidity proof, which forces rows from both ends inward: a pinned patch forces a
+    larger double-stripe region around itself. So no uniform closing layer exists in the rigid
+    medium (into dead, n ≤ 8). The periodic-approximation argument of V4 would have to close double
+    stripes into another background or handle them separately.
 
 **V1, orientation coupling** (`p2_thin_rot.py`; the 3×3 marginal invariant under the 90°
 rotation).
@@ -84,13 +87,15 @@ rotation).
 | 3×6 | ≤ 0.506704 (GPU) | – | 0.506623 | 0.506494 |
 | 3×7 | ≥ 45/89 | – | 0.505618 | 0.503667 |
 | 3×8 | ≥ 45/89 | – | 0.505618 | 0.503185 |
-| 3×9 | | – | (running) | **0.502332** |
+| 3×9 | | – | 0.504065 | **0.502332** |
 
 - **The 45/89 plateau is an orientation artefact.** The dense vertical stripe with fake vertical
-  seams must reappear rotated, where the thin windows check it along its length. At 3×8 the
+  seams must reappear rotated, where the thin windows check it along its length. (Without coupling
+  the plateau ends at 3×9 too, at 0.504065; coupling gains 0.0017 there.) At 3×8 the
   coupled optimum uses 54 classes (34 without coupling), less of the five A2 classes (mass 0.076
   against 0.135) and more of the A1 core motifs.
-- **Glue credit.** At 3×4, with glue = outside the 1 191 set, λ* falls from 1/4 to 1/8.
+- **Glue credit.** With glue = outside the 1 191 set, λ* falls from 1/4 to 1/8 at 3×4 and at 3×5
+  (Dinkelbach steps, `LAMBDA=newton`).
 - **Full 3×5.** 0.507538 is below the Lean bound 0.50825. A Lean version needs a rotation
   transfer, sound by averaging over the four rotations of a configuration. It is not done: the
   gain over 0.50825 is small, and the user asked earlier not to push certificates.

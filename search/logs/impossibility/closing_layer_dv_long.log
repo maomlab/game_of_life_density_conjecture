@@ -1,0 +1,3 @@
+dvstripes n = 4: closing radius 9, layer 7.5 (2959s)
+dvstripes n = 6: closing radius 11, layer 8.5 (4624s)
+dvstripes n = 8: closing radius 13, layer 9.5 (1777s)

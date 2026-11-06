@@ -1,0 +1,9 @@
+  lambda = 0.000000: value 0.507538, optimum density 0.507538, glue 0.185930
+  lambda = 0.040541: value 0.504505, optimum density 0.506667, glue 0.053333
+  lambda = 0.125000: value 0.500000, optimum density 0.500788, glue 0.006303
+3x5 + rotation: glue credit lambda* = 0.125000 (Dinkelbach)
+  lambda = 0.000000: value 0.509158, optimum density 0.509158, glue 0.164835
+  lambda = 0.055556: value 0.505051, optimum density 0.508021, glue 0.053476
+  lambda = 0.150000: value 0.501504, optimum density 0.503759, glue 0.015038
+  lambda = 0.250000: value 0.500000, optimum density 0.500142, glue 0.000569
+3x5: glue credit lambda* = 0.250000 (Dinkelbach)
