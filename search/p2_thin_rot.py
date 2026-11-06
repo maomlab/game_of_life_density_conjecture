@@ -11,7 +11,8 @@ zero over every orbit of the full group: one free variable z per full orbit that
 shape orbits (F = z on the orbit with the smaller code, -z on the other).
 Words: every admissible 3x3 window (ALLOWED=0) or only the A2-allowed ones (ALLOWED=1).
 LAMBDA=x subtracts x * (glue frequency of the word's 3x3 sub-windows, glue = outside A2) from the
-density (GLUE=1191: outside the 1 191 genuine windows instead); LAMBDA=thresh bisects for the smallest x with value <= 1/2 (the glue credit lambda*).
+density (GLUE=1191: outside the 1 191 genuine windows instead); LAMBDA=thresh bisects for the smallest x with value <= 1/2 (the glue credit lambda*);
+LAMBDA=newton finds it by Dinkelbach steps x = (density - 1/2) / glue of the optimal pseudo-measure.
 usage: [ROT=1] [ALLOWED=0] [LAMBDA=x|thresh] python3 p2_thin_rot.py K [K ...]   (run from search/)"""
 import os
 import sys
@@ -84,11 +85,13 @@ def solve(k, rot, allowed, lam=0.0, quiet=False):
     val = 0.5 * (((words[:, oj] >> 1) & 1) + ((words[:, oj] >> 4) & 1)).astype(float)
     if k % 2 == 0:
         val = 0.5 * val + 0.25 * (((words[:, oj - 1] >> 1) & 1) + ((words[:, oj - 1] >> 4) & 1))
+    gl = None
     if lam:
         gl = np.zeros(N)
         ref = ok if os.environ.get('GLUE') == '1191' else ok2
         for j in range(k - 2):
             gl += ~ref[code[words[:, j], words[:, j + 1], words[:, j + 2]]]
+        val0 = val.copy()
         val = val - lam * gl / (k - 2)
     L, R, T, B = lp_keys(words)
     uH, invH = np.unique(np.r_[L, R], return_inverse=True)
@@ -160,6 +163,10 @@ def solve(k, rot, allowed, lam=0.0, quiet=False):
         ex2 = sum(m for c, m in mass.items() if c in a2) / tot
         print(f"  support: {len(top)} classes; mass on the 31 A1 classes {ex1:.3f}, on the 5 A2 classes {ex2:.3f}")
         print("  top:", ", ".join(f"{c:#07x}{'+' if c in a1 else '^' if c in a2 else ''} {m / tot:.3f}" for c, m in top[:20]))
+    if quiet == 'stats':
+        mu = -np.array(h.getSolution().row_dual)
+        mu = mu / mu.sum()
+        return x[0], float(mu @ val0), float(mu @ gl) / (k - 2)
     if quiet:
         return x[0]
     print(f"3x{k}{' A2-allowed' if allowed else ''}{' + rotation' if rot else ''}"
@@ -175,6 +182,16 @@ def main():
     allowed = os.environ.get('ALLOWED', '0') == '1'
     lam = os.environ.get('LAMBDA', '0')
     for k in map(int, sys.argv[1:]):
+        if lam == 'newton':
+            x = 1e-9
+            for it in range(12):
+                v, d, g = solve(k, rot, allowed, x, quiet='stats')
+                print(f"  lambda = {x:.6f}: value {v:.6f}, optimum density {d:.6f}, glue {g:.6f}", flush=True)
+                if v <= 0.5 + 1e-8 or g <= 0:
+                    break
+                x = max(x, (d - 0.5) / g)
+            print(f"3x{k}{' + rotation' if rot else ''}: glue credit lambda* = {x:.6f} (Dinkelbach)", flush=True)
+            continue
         if lam != 'thresh':
             solve(k, rot, allowed, float(lam))
             continue
