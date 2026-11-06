@@ -1,0 +1,3 @@
+  support: 66 classes; mass on the 31 A1 classes 0.207, on the 5 A2 classes 0.060
+  top: 0x01bbd 0.104, 0x07278 0.079, 0x0dbe9 0.066, 0x03d98 0.047, 0x03532 0.041, 0x0523d 0.029, 0x28fc7 0.029, 0x08bf5 0.028, 0x017b2+ 0.026, 0x00ed9+ 0.026, 0x03d38+ 0.026, 0x00ede+ 0.026, 0x0dbed 0.025, 0x07038 0.025, 0x09f69+ 0.021, 0x01bb9+ 0.021, 0x026b0^ 0.020, 0x01bbc 0.020, 0x02e99 0.019, 0x05eec+ 0.019
+3x9 A2-allowed + rotation: 10361204 words, 1667453 orbit rows, 663687 variables (128 rotation); value 0.502332 (Optimal; setup 12s, LP 4073s)
