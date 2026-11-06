@@ -13,7 +13,9 @@ Words: every admissible 3x3 window (ALLOWED=0) or only the A2-allowed ones (ALLO
 LAMBDA=x subtracts x * (glue frequency of the word's 3x3 sub-windows, glue = outside A2) from the
 density (GLUE=1191: outside the 1 191 genuine windows instead); LAMBDA=thresh bisects for the smallest x with value <= 1/2 (the glue credit lambda*);
 LAMBDA=newton finds it by Dinkelbach steps x = (density - 1/2) / glue of the optimal pseudo-measure.
-usage: [ROT=1] [ALLOWED=0] [LAMBDA=x|thresh] python3 p2_thin_rot.py K [K ...]   (run from search/)"""
+CLASSES=file.json restricts the 3x3 windows to the listed classes (a restricted LP: a lower bound on
+the unrestricted value); SUPPORT=1 prints the optimum's support classes, SUPPORT_OUT=file.json saves them.
+usage: [ROT=1] [ALLOWED=0] [LAMBDA=x|thresh|newton] python3 p2_thin_rot.py K [K ...]   (run from search/)"""
 import os
 import sys
 import time
@@ -77,6 +79,10 @@ def solve(k, rot, allowed, lam=0.0, quiet=False):
     ok2[np.load('logs/p2_allowed_A2_extra.npy')] = True
     if allowed:
         good3 &= ok2
+    if os.environ.get('CLASSES'):
+        import json
+        keep = np.array(json.load(open(os.environ['CLASSES'])))
+        good3 &= np.isin(canon_table(), keep)
     code = row_codes()
     t0 = time.time()
     words, nall = orbit_reps(good3[code], k)
@@ -163,6 +169,9 @@ def solve(k, rot, allowed, lam=0.0, quiet=False):
         ex2 = sum(m for c, m in mass.items() if c in a2) / tot
         print(f"  support: {len(top)} classes; mass on the 31 A1 classes {ex1:.3f}, on the 5 A2 classes {ex2:.3f}")
         print("  top:", ", ".join(f"{c:#07x}{'+' if c in a1 else '^' if c in a2 else ''} {m / tot:.3f}" for c, m in top[:20]))
+        if os.environ.get('SUPPORT_OUT'):
+            import json
+            json.dump(sorted(int(c) for c in mass), open(os.environ['SUPPORT_OUT'], 'w'))
     if quiet == 'stats':
         mu = -np.array(h.getSolution().row_dual)
         mu = mu / mu.sum()
