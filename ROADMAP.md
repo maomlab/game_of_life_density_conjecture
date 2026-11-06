@@ -15,11 +15,122 @@ See `paper/gol_density.pdf`.
 The directions below are ordered by expected value per unit of effort. Each one has a concrete
 first step and a stopping rule, so that effort goes where it pays.
 
+## Undecidability: U1–U3 results (2026-11-06)
+
+The plan and the readings R1–R4 are in the next section. Code is in `search/gadget/`, logs in
+`search/logs/gadget/`.
+
+**Short version: no forcing and no wire at these scales.**
+- Every admissible 3×3 pair window is either an orphan or closes into dead or stripes within
+  radius 11.
+- Every extra structure in strips of width ≤ 6 over dead and stripes ends within 4 extra rows.
+- The one rigid medium, double stripes, carries bands that cannot end. They are 1D (no turns, no
+  junctions), and the medium itself closes.
+- U4 is not triggered. Next is U7.
+
+**U1. Gadget verifier** (`p2sat.py`, `drup_check.c`, `calibrate.py`, `calibrate_{4,5}.log`).
+- The model:
+  - one step of Life as a 190-clause CNF per cell-phase (agrees with the rule on all 1024
+    assignments);
+  - cells are free, fixed, or taken from a periodic background;
+  - pins are passed as assumptions to one incremental CaDiCaL instance;
+  - projected relation enumeration.
+- UNSAT claims carry DRUP proofs, checked by a forward RUP checker (`drup_check`; it ignores
+  deletions, which is sound).
+- Calibration:
+  - Period-2 configurations in a K×K box surrounded by dead cells, SAT versus brute force: K = 4
+    gives 107 = 107 (83 still lifes); K = 5 gives 503 = 503 (417 still lifes).
+  - The blinker, the block and a stripe window close into dead at radius 1, 1 and 2 (re-checked by
+    numpy on a torus).
+  - 5 462 of 44 919 admissible codes have no extension to Q(2); the first one's DRUP proof checks.
+  - The five backgrounds (dead, vertical and horizontal stripes, and the double stripes `##..` /
+    `..##` in both directions) are checked at import.
+- The gadget format (interior, collar, ports, relation) is the `Model` API. There is no gadget to
+  verify yet.
+
+**U2. Forcing** (`close_radius.py`, `close_candidates.py`, `close_patches.py`, `deficit_sign.py`).
+- Definitions:
+  - The closing radius of a pin P is the least R such that P extends on Q(R) inside a fixed
+    background on Q(R+2) ∖ Q(R), with both Life equations imposed on Q(R+1).
+  - Free extension imposes the equations on Q(R−1) only.
+- All 3 103 classes of admissible 3×3 pair windows (modulo symmetry and phase exchange):
+  - Orphans (no free extension):
+    - A2: 2 of 158 (0x17f4 and 0x8bba, radius 1). Neither occurs on any torus up to 8×8, so the
+      A2 tables contain two harmless unrealizable classes; the allowed set includes every static
+      and complementary window by design.
+    - Not in A2: 535 of 2 945 (largest extension radius 1: 395; 2: 134; 3: 4; 4: 2).
+  - The other 2 566 classes extend to Q(10), with no late orphan between radius 6 and 10, and
+    **all of them close** into dead or stripes:
+    - all 156 A2 classes within R ≤ 6;
+    - not in A2: 1 802 by R = 6 and 607 more by R = 10; the last one, 0xd947, closes into dead
+      at R = 11.
+  - Nothing closes into double stripes, because a width-2 collar of double stripes forces the
+    interior. There is one completion at R = 2, 4 and 6, against ≥ 50 for vertical stripes. Double
+    stripes are rigid.
+- Real density-1/2 pieces: all 586 distinct 5×5 patches of the 169 density-1/2 cycles of family
+  (7,4) (the family of the period-176 oscillator) close into dead within R ≤ 10, and into
+  stripes within R ≤ 10 (one patch only into the horizontal orientation).
+- Deficit:
+  - No closure in vertical stripes has more live cell-phases than the stripes themselves, for
+    R ≤ 4 and both alignments (horizontal stripes follow by rotation). R = 5–7 are running.
+  - The per-class least deficit (cardinality bisection, 10–90 s per class) was dropped:
+    3 103 classes × 4 alignments takes days, and only the sign matters.
+- Conclusion: at this scale a pin never forces unbounded structure.
+
+**U3. Straight wires** (`strip_wire.py`, `u3_*.{sh,py}`, `strip_*.log`, `band_close*.log`).
+- The strip graphs:
+  - widths w ≤ 6 between two background half-planes, over all alignments of dead, vertical and
+    horizontal stripes, and their mixtures;
+  - trimmed to bi-infinite walks, then split into SCCs and pair classes;
+  - the tight subgraph comes from a Bellman–Ford potential.
+- Tight subgraph: the heaviest cycle mean is ≤ 0 everywhere, after a slab correction for
+  horizontal stripes, so there is no positive line defect.
+- Full graphs:
+  - several recurrent SCCs (up to 24 at w = 6), mostly incomparable;
+  - one-way pairs from w = 4; forks, joins and a few diamonds only at w = 6 (dead | hstripes has
+    5 diamonds, gone at w = 7).
+  - In the tight subgraphs of stripes, the diamonds are horizontal slip lines: blocks of ≥ 2 rows
+    shifted by one column cost nothing, and they switch at finite cost.
+- Termination test:
+  - Setup: a SAT box with m extra free rows on each side and length L; structure A is pinned at
+    the left, and structure B is given by a disjunction over its phases at the right.
+  - Result: **all 226 non-base SCCs** of the 30 cases (w = 4–6, dead and stripes) end in the base
+    structure and start from it within m ≤ 4 (most within m ≤ 1). The apparent wires are
+    artifacts of the strip width.
+  - The stopping rule "one recurrent SCC" is not met literally, but every extra SCC terminates
+    once it has room.
+- Double stripes:
+  - Along the stripes there are only rigid phase walls (shift 2); a shift of 1 is impossible.
+  - Across the stripes there are bands of period 12: 2 rows of flipped phase, with Z/3-like
+    labels. There are 3, 9 and 18 band SCCs at w = 4, 5 and 6, and none connects to the
+    background within m = 6.
+  - So bands cannot end inside double stripes. They cannot turn either, since there is no
+    structure in the perpendicular direction, so there are no junctions.
+  - A 12×8 band segment closes into dead, vertical stripes and horizontal stripes at R = 13, 13
+    and 12 (plain double stripes: 15). What a pin cannot remove locally is the medium, not the
+    band, and the medium itself closes.
+
+**Interpretation.**
+- R2 shows nothing undecidable for 3×3–5×5 pins, closing radius ≤ 11, and strips ≤ 6.
+- Density is blind to finite-cost events. Labels that switch at finite cost (slip lines, every
+  terminating structure) cannot carry a density gap, so they are no material for R3 or R4.
+- The only unterminable lines, the double-stripe bands, are 1D and parallel: a 1D system of
+  labels, which is decidable.
+
+**Next.**
+- U7: rigidity statements for the tight sector.
+- At most three further probes:
+  - a C strip enumerator for w = 7–8 (the Python version used 11 GB at w = 7);
+  - diagonal strips, in the `vper_shear` frame;
+  - band–wall crossings in double stripes, the one possible junction.
+- Stop the U line unless one of them finds a junction.
+
 ## Undecidability and period-2 gadgets: interpretation and milestones (2026-11-05, planned)
 
 Source: `background/life_period2_gadgets_and_undecidibility/Gadgets_and_Undecidability.md` (memo;
 the .tex/.pdf have the same content). Idea (user): test whether the period-2 bound 1/2 is
-"undecidable" by encoding Wang tiles into local period-2 interactions (gadgets). Not started.
+"undecidable" by encoding Wang tiles into local period-2 interactions (gadgets). U1–U3 done
+(previous section).
 
 **What can be undecidable.** Δ₂ (the maximal density of invariant measures on
 X₂ = {(A, B) : F(A) = B, F(B) = A}) is one number, and Δ₂ ≤ 1/2 is one sentence: true or false.

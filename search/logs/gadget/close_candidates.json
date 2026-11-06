@@ -1,0 +1,6082 @@
+{
+"0x3": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2d": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x65": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 8,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x6c": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 10,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xad": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x20a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x222": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x224": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x22d": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x22f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x260": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x265": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x266": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x26c": {
+"ext": null,
+"close": {
+"dead": 10,
+"vstripes": 10,
+"hstripes": 10,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x26d": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x26f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2a6": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2ac": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2ae": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2af": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2e6": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2ee": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2ef": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x320": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x329": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x32a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x345": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x346": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x361": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x362": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x368": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x36b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x40f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x447": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x44f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x467": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x487": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 9,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x48d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x48f": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x4a9": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x4c0": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x4c3": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x4c6": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x4c7": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x4c9": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x4cb": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x4cf": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x4e1": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x4e4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x4e5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x4e9": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x4eb": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x4ec": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x547": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x54c": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x54f": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5eb": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x644": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x660": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x66c": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x684": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x688": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x6a0": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x6a9": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x6ac": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x6c3": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x6c5": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x6c6": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 9,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x6c7": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x6cc": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x6cf": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x6e4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x6e5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x6e9": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x6ec": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x740": {
+"ext": null,
+"close": {
+"dead": 10,
+"vstripes": 10,
+"hstripes": 10,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x74a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x74c": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x74e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x74f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x761": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x764": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x768": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x780": {
+"ext": null,
+"close": {
+"dead": 10,
+"vstripes": 10,
+"hstripes": 10,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x783": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x785": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x786": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x787": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x78c": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 9,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x78d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x78e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x78f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7a4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7a6": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7a7": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7a8": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7ac": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7ae": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7e8": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7e9": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7ee": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xa6c": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xa88": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xa8b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xac3": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xac5": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xac6": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xac7": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xacb": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xae1": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xae2": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xae4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xae6": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xae8": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xae9": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xaeb": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xb4b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xb4c": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xb68": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xbe8": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xbef": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xe18": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xe90": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xf78": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xfd1": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xfd5": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xfd8": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xfda": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xfdc": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1421": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1444": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x14a0": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x14a5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x14a7": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x14e5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x14e6": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1501": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x150f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1527": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1529": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1545": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1561": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 9,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1564": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1566": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1567": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x156e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x15a1": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x15a4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x15a5": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x15a7": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x15ac": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x15e4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x15e5": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x15e6": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x15ee": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1774": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x17b4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1847": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x184b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x184f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1863": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1869": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x186a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x186b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x186d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x186f": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x188b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x18a6": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x18a7": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x18ab": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x18c9": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x18cd": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x18e2": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x18e6": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x18e9": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 10,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x18ed": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1901": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1925": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1926": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1947": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1949": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x194b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x194f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1961": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1962": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1964": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1965": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1966": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1967": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1968": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1969": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x196b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x196d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x196f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1983": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1985": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1987": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x19a7": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x19aa": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x19ab": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x19af": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x19c9": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x19ca": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x19cd": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x19e1": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x19e2": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x19e5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x19e6": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x19e9": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x19ea": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x19ed": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1a30": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1a5e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1a76": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1a7e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1a9e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1ab6": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1b33": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1b36": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1b56": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1b5e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1b76": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1b7e": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1b96": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1bb6": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1bf0": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1c30": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1d71": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1d95": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1df8": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1e82": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1ea3": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1eca": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1ee2": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1ee4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1ee6": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f23": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f43": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f45": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f4a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f4b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f61": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f62": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 9,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f63": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f64": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f65": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f66": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f67": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f68": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f69": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f6a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f6b": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f85": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1f8a": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1fa1": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1fc4": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1fc8": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1fca": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 9,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1fcd": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1fe0": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1fe2": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1fe4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1fe6": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1fea": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2541": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2671": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2695": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2715": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2a38": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2a56": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2a93": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2e52": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2eb8": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2ed2": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2ef0": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2f52": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x2f58": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3454": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3474": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x34b4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3570": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3654": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3655": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3671": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3754": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3856": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x385a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3871": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3896": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x389a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x38f0": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x391a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3931": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3970": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3a71": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3ab1": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3b31": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3b51": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3b70": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3c74": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3c92": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3cf0": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3d52": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3ea1": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3f21": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x3f28": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5047": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x504d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x504f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5063": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5067": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5069": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x506b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x506f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x508f": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x50af": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x50cd": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x50ce": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x50e5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x50ed": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x50ee": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x514f": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x516d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x516f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x525e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5276": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x527a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x527e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x52f4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5335": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x533a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x533c": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x533d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5372": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5374": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5375": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x537a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x537c": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x537d": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x55f8": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5644": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5667": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x56a5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x56c5": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x56e1": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x56e2": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x56e4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x56e6": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5701": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5745": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5746": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5747": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x574a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x574f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5764": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5766": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5785": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x578a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x578b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x578c": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x578d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x57a3": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x57a5": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x57c1": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x57ca": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x57cc": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x57cd": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x57e1": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x57e2": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x57e4": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x57ea": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5a44": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5b49": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5bc1": {
+"ext": null,
+"close": {
+"dead": 10,
+"vstripes": 10,
+"hstripes": 10,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5bc9": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5bcc": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5bcd": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5e44": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5ec5": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5ecd": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5ee1": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5ee4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5fc1": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5fc9": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x5fcc": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7055": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7072": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7095": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x709a": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7255": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7295": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x72d4": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7315": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7351": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7354": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x749a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7781": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7ac4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7ec4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x7f41": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x88a5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x88a7": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x88ab": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x88af": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x890b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x890d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8927": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8929": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x892b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x892d": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x892f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x896b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x89ab": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8a79": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8abb": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8abf": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8aff": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8b39": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8b3b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8b7b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8b7f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8bbb": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8bbf": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8bf4": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8bfe": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8bff": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8d97": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8d99": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8db1": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8db3": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8dd9": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8e6a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8e6c": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8e8d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8e8e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8ea3": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8ea5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8ee2": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8eec": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8f0b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8f0d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8f2a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8f2b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8f2c": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8f4a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8f4c": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8f6a": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8f6c": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8f6e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8f83": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8f85": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8fa1": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8fa5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8faa": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8fae": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8fc2": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8fca": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8fcc": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 9,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8fe1": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8fe2": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x8fec": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9c63": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9ca3": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9d0d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9d29": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9d62": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9d63": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 9,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9da3": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9da7": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9ea3": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9eac": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9f29": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9f2c": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9f61": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9f62": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9f63": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9fa1": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9fa3": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9fa5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9fa7": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x9fab": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xa8b1": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xa913": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xaa56": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xaab1": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xab13": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xac95": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xad19": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xad1c": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xaf42": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xbca1": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc2fc": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc33c": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc35d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc375": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc4b3": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc4d5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc4dc": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc51b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc555": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc55b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc66c": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 10,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc6a5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc6cd": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc6ce": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc6cf": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc6e5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc6ec": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc70d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc70f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc72c": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc746": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc74c": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc74e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc766": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc76c": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc78b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc78c": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc7a5": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xc7e5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcaa3": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcac6": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcacd": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcaea": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcb0f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcb2a": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcb2b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcb2f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcb43": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcb46": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcb47": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcb4b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcb6b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcb83": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcba3": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcbab": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcbc5": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcbcb": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcbcd": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcbeb": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcbec": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcc8e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcccf": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcd0f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcd69": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcd8b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xce6c": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xce8e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xce8f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcecd": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcece": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcecf": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xceec": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcf0f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcf2b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcf2c": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcf4d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcf4e": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcf4f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcf6c": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcf6e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcf8b": {
+"ext": null,
+"close": {
+"dead": 10,
+"vstripes": 10,
+"hstripes": 10,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcfaa": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcfab": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcfc2": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 9,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcfc3": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcfc5": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcfca": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcfcb": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xcfe2": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd287": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd2ac": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd2ce": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd2e6": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd32c": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd32d": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd32e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd32f": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd347": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd34e": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd365": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd367": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd4ac": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd547": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd5a3": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd5ca": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd745": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd747": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd7a3": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd7ab": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd8ab": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd8af": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd947": {
+"ext": null,
+"close": {
+"dead": null,
+"vstripes": null,
+"hstripes": null,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd963": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 10,
+"hstripes": 9,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xd967": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xdb8d": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xdbc5": {
+"ext": null,
+"close": {
+"dead": 9,
+"vstripes": 9,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xdbcd": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xdcce": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xdd47": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xdd8b": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xdde5": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0xdfc5": {
+"ext": null,
+"close": {
+"dead": 8,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x15763": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x15765": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x15fc5": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1cb67": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 7,
+"hstripes": 7,
+"dvstripes": null,
+"dhstripes": null
+}
+},
+"0x1df65": {
+"ext": null,
+"close": {
+"dead": 7,
+"vstripes": 8,
+"hstripes": 8,
+"dvstripes": null,
+"dhstripes": null
+}
+}
+}

@@ -1,0 +1,13 @@
+1. template: checked exhaustively in p2sat tests (190 clauses)
+   1024 assignments: 0 mismatches
+2. period-2 configurations inside a 4x4 box: SAT 107 (0.1s), brute force 107 (0.1s), equal: True
+   of which still lifes 83 (empty box included), period exactly 2: 24
+3. closing pins into the dead background
+   blinker: closes at radius 1; torus check True; live 3/3
+   block: closes at radius 1; torus check True; live 4/4
+   stripes: closes at radius 2; torus check True; live 12/12
+4. admissible windows that extend to no patch of radius 2 (orphans for period 2)
+   5462 of 44919 admissible codes have no extension to Q(2)
+   code 0xf: UNSAT on Q(2); drup_check: VERIFIED: 3438 clauses, 9 lemmas (3 deletions ignored)
+5. backgrounds: dead, vstripes, hstripes, dvstripes, dhstripes (period-2 configurations, checked at import)
+timeout 900 python3 calibrate.py 4  2.27s user 1.16s system 160% cpu 2.133 total

@@ -1,0 +1,9 @@
+3103 classes of admissible 3x3 pair windows (158 in A2); REXT = 6, RMAX = 6
+  task ext  done (19s)
+  task close ('vstripes', 1, 0) done (785s)
+  task close ('hstripes', 0, 1) done (810s)
+  task close ('hstripes', 0, 0) done (1106s)
+  task close ('vstripes', 0, 0) done (1126s)
+  task close ('dead', 0, 0) done (2597s)
+/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/multiprocessing/resource_tracker.py:224: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
