@@ -15,6 +15,124 @@ See `paper/gol_density.pdf`.
 The directions below are ordered by expected value per unit of effort. Each one has a concrete
 first step and a stopping rule, so that effort goes where it pays.
 
+## Impossibility of extended high-density structure, and the period-2 bound (2026-11-06, planned)
+
+Question (user): can the U1–U3 results motivate theorems that rule out extended high-density
+structures, and would such theorems help prove Δ₂ ≤ 1/2? This section is the plan; nothing is
+started.
+
+**The logic.**
+1. **What a partial theorem buys.** A counterexample is itself an extended high-density
+   structure, so a theorem "no structure of type T has density > 1/2" is the conjecture
+   restricted to T. It helps the full bound only together with a reduction: every configuration
+   of density > 1/2 contains type-T structure with positive density. The theorems we have are of
+   this kind: vertical period ≤ 6 (Lean; ≤ 9 exact), families with r ≤ 10, tori ≤ 50 cells.
+2. **Information findings do not enter a density proof.** Density cannot see finite-cost events,
+   so no forcing, no wires, termination and the rigidity of double stripes cannot be used
+   directly. Their role is reading R1:
+   - A fake LP solution is consistent on every window of its size yet globally impossible.
+   - A system that carries no information over long distances should expose that
+     inconsistency at a bounded window size. That argues that a finite certificate exists.
+   - No general theorem says so: the 2D marginal problem is undecidable.
+3. **Three findings concern density.**
+   - No positive finite defect in stripes (R ≤ 4; more is running).
+   - No positive line defect of width ≤ 6 (stripes, dead and mixtures).
+   - Every extendable 3×3 window occurs in a periodic configuration. This one adds nothing to the
+     LPs: extension pruning (G2) already left 16/31 unchanged, so the fake solutions use real
+     windows.
+4. **Thin windows see horizontal walls only.**
+   - A 3×k window contains the whole cross-section of a horizontal wall of width ≤ k − 4, with
+     two background rows on each side. The thin LP's horizontal consistency is the strip
+     transfer along the wall. So thin LPs check horizontal walls as U3 does, and U3 says these
+     walls gain nothing.
+   - A vertical structure they see only 3 columns at a time. A maximizing measure can be taken
+     D4-invariant, but the thin LP couples nothing across the 90° rotation, so it can put its
+     fake gain on vertical structures.
+   - The 3×7/3×8 fake (45/89) is such a structure: a dense vertical stripe (vertical period 8,
+     10 columns, density 17/32, all glue), sewn to sparse strips by vertical seams that agree
+     on ≤ 8 rows.
+   - The glue of the 3×4 fake face clusters into oscillating domain walls in vertical stripes.
+5. **The excess sits on glue windows.**
+   - With the exact genuine-only certificate g (3×3, 3×4, 3×5), the local excess
+     e = density − 1/2 + ∇g is ≤ 0 on every genuine window. All excess sits on glue windows,
+     at most λ* per window (1/4 on 3×3, 3/40 on 3×4).
+   - Exact computations give the true cost of glue in each geometry:
+     - area: families, vertical periods and tori, κ ≈ 1/56;
+     - line: strips, not yet measured;
+     - compact: boxes (`deficit_sign.py`).
+   - Glue costing density in every geometry, plus a decomposition of glue clusters into these
+     geometries, would give the conjecture: a Peierls argument with glue windows as contours.
+   - The decomposition, including the corners and junctions where clusters meet, is the missing
+     rigorous step, and it is as hard as the conjecture. U3 (no junctions, everything
+     terminates) is evidence that junctions are benign, not a proof.
+   - This is item 4 of the glue-line status ("a charge sent along the wall"), now with an exact
+     tool for the line case.
+
+**Theorems the data suggest.**
+- **I1. Laminated configurations** (a partial result for the bound).
+  - Statement: if a configuration agrees with vertical stripes on two consecutive rows out of
+    every w + 2, with w ≤ 6, its density is ≤ 1/2. The same holds for dead and mixed slabs.
+  - Proof: two background rows decouple the strips, and each strip has a Bellman–Ford potential
+    (U3: the heaviest cycle mean is ≤ 0).
+  - Lean: the VPeriodBits layer with fixed boundary rows in place of the cyclic wrap. A state
+    has 4w = 24 bits at w = 6, the scale of vertical period 6 (3.6 CPU-h).
+- **I2. Finite defects in stripes.** No closure on Q(R) inside vertical stripes has more live
+  cell-phases than the stripes. Shown by SAT for R ≤ 4; R = 5–7 are running. Lean would need a
+  fixed-boundary discharging certificate or kernel LRAT; not planned.
+- **I3. Rigidity of double stripes, every R** (structural; of value for a paper, not for the
+  bound).
+  - Statement: a width-2 collar of double stripes forces the interior.
+  - Proof idea, to be checked: peel one ring at a time. Along a side, the equations at the
+    collar's inner row should fix the sum of every 3 consecutive unknown cells, so the row
+    propagates from the corners. (Unit propagation alone closes R ≤ 10 instantly.)
+  - Lean: a finite propagation lemma per residue mod 4, plus induction on R and the side length.
+- **I4. Line κ** (to be computed in V2). In strips of width ≤ 6 over stripes, dead and mixtures,
+  density ≤ 1/2 − κ_line·φ_glue (A2 glue), certified by Bellman–Ford with weight live + κ·glue.
+  This is the line analogue of the family κ.
+- **I5. The 3×3 language.** L₃(X₂) consists of 2 566 classes, each realized on a torus by an
+  explicit closure, and the 537 orphans are UNSAT (DRUP proofs can be produced). This is a
+  reference result, of no use to the LPs (point 3).
+
+**Experiments that could move the bound** (cheapest first, each with a decision).
+- **V1. Orientation coupling (about a day).**
+  - Change: add to the thin LP the constraint that its 3×3 marginal is invariant under the 90°
+    rotation. Equivalently, couple 3×k and k×3 windows on their common 3×3 marginal. This is
+    valid because symmetrizing an invariant measure over D4 keeps its density.
+  - Runs: 3×4, 3×5 (0.509158) and 3×6 on the full LP; 3×7 and 3×8 with A2 (45/89). At k = 7–8
+    the rotated dense stripe (10 wide) is not yet contained in a window, so the effect may need
+    k ≥ 10.
+  - Decision: if the values drop, the fake was a vertical structure that horizontal checking
+    removes; then couple more (3×j ↔ j×3 sub-windows through a second thin family). If nothing
+    moves, the fake is two-dimensional and point 4 is not the obstruction.
+  - Lean: a rotation transfer q(w) − q(rot w) is sound by averaging the inequality over the four
+    rotations of a configuration, since density is rotation-invariant. This needs an extension
+    of the certificate checker.
+- **V2. Line κ (hours).** Parametric Bellman–Ford on the U3 strip graphs (glue = admissible
+  windows outside A2):
+  - strips w ≤ 6 over stripes, dead and mixtures;
+  - strips between a stripe half-plane and a glue-crystal half-plane ((3,1) and (5,2); these
+    need non-rectangular backgrounds).
+  - Decision: κ_line > 0 everywhere means the wall charge exists for walls of width ≤ 6. Compare
+    it with the 3×4 fake walls, which gain 1/4 cell per glue window.
+- **V3. Lifetime of the fake walls (hours).** For the support of the 3×4 fake face (210
+  patterns), find the longest path in the strip graph (w ≤ 6, stripes on both sides, rotated so
+  the walls run along the strip) that uses only support windows.
+  - A finite length L means that windows of about (w + 2) × L, long along the wall, exclude this
+    face. That picks the next window shape instead of ever-larger squares.
+  - Cycles would mean the fake wall is real. Its value is then the strip value (≤ 1/2), and the
+    gain must come from combinations across the wall instead.
+- **V4. Closing layer (hours; logic only).** Measure the closing radius of n×n patches of
+  density-1/2 configurations, n = 4–16. A bounded layer would make Δ₂ the limit of torus maxima,
+  so a counterexample would be periodic (this bears on R4). It does not prove the bound.
+
+**Order, cost, stopping.**
+- V1 first: it is the cheapest and acts on the bound directly.
+- V2 and V3 together: the wall charge.
+- I1 and I3 go to Lean only if a paper section needs them; I2 and I5 stay computational.
+- Stop if V1–V3 all come back flat. Then the fake solutions are two-dimensional, and the line
+  view has nothing more to give.
+- Not planned: general "no wires" theorems (density-blind) and U4–U6.
+
 ## Undecidability: U1–U3 results (2026-11-06)
 
 The plan and the readings R1–R4 are in the next section. Code is in `search/gadget/`, logs in
