@@ -1,0 +1,6 @@
+logs/impossibility/support_rot_A2_9.json
+3x9 A2-allowed + rotation: 436564 words, 55449 orbit rows, 50419 variables (57 rotation); value 0.502332 (Optimal; setup 1s, LP 0s)
+3x10 A2-allowed + rotation: 1221455 words, 154081 orbit rows, 137960 variables (57 rotation); value 0.502007 (Optimal; setup 1s, LP 1s)
+3x11 A2-allowed + rotation: 3438359 words, 349034 orbit rows, 322240 variables (57 rotation); value -9748.079685 (Solve error; setup 4s, LP 1529s)
+
+[exited with code 0]

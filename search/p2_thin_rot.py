@@ -15,7 +15,7 @@ density (GLUE=1191: outside the 1 191 genuine windows instead); LAMBDA=thresh bi
 LAMBDA=newton finds it by Dinkelbach steps x = (density - 1/2) / glue of the optimal pseudo-measure.
 CLASSES=file.json restricts the 3x3 windows to the listed classes (a restricted LP: a lower bound on
 the unrestricted value); SUPPORT=1 prints the optimum's support classes, SUPPORT_OUT=file.json saves them.
-usage: [ROT=1] [ALLOWED=0] [LAMBDA=x|thresh|newton] python3 p2_thin_rot.py K [K ...]   (run from search/)"""
+usage: [ROT=1] [ALLOWED=0] [SOLVER=ipm|pdlp] [LAMBDA=x|thresh|newton] python3 p2_thin_rot.py K [K ...]   (run from search/)"""
 import os
 import sys
 import time
@@ -136,7 +136,7 @@ def solve(k, rot, allowed, lam=0.0, quiet=False):
     A.eliminate_zeros()
     h = highspy.Highs()
     h.setOptionValue("output_flag", False)
-    h.setOptionValue("solver", "ipm")
+    h.setOptionValue("solver", os.environ.get('SOLVER', 'ipm'))
     h.setOptionValue("run_crossover", "off")
     h.setOptionValue("ipm_optimality_tolerance", 1e-10)
     inf = highspy.kHighsInf
