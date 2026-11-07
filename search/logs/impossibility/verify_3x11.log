@@ -1,0 +1,2 @@
+  verified bound of this certificate over all 37198134 orbit rows: 0.500003488 (max violation 3.49e-06, 4472594 rows within 1e-7 of tight)
+3x11 A2 + rotation: 231830550 words, 37198134 orbit rows, 12361532 variables (284 rotation); value 0.500000 (Optimal; setup 862s, LP 8751s)

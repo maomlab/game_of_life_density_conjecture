@@ -87,6 +87,7 @@ import GolDensity
 #print axioms laminated_vstripes_3_density_le_half
 #print axioms laminated_vstripes_4_density_le_half
 #print axioms laminated_vstripes_5_density_le_half
+#print axioms laminated_vstripes_6_density_le_half
 #print axioms laminated_hstripes_1_density_le_half
 #print axioms laminated_hstripes_2_density_le_half
 #print axioms laminated_hstripes_3_density_le_half

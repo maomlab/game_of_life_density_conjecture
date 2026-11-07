@@ -1,0 +1,79 @@
+w=5 V: theorem module: Build completed successfully (9075 jobs).
+search/laminated_build.sh 5 V 8 2  351.30s user 205.68s system 214% cpu 4:19.94 total
+1H: Build completed successfully (9068 jobs).
+2H: Build completed successfully (9068 jobs).
+3H: Build completed successfully (9068 jobs).
+4H: Build completed successfully (9068 jobs).
+1D: Build completed successfully (9068 jobs).
+2D: Build completed successfully (9068 jobs).
+3D: Build completed successfully (9068 jobs).
+4D: Build completed successfully (9068 jobs).
+Fri Nov  6 07:43:56 EST 2026
+data module: Build completed successfully (9068 jobs).
+module 0 done: 0 errors
+module 1 done: 0 errors
+module 2 done: 0 errors
+module 3 done: 0 errors
+module 4 done: 0 errors
+module 5 done: 0 errors
+module 6 done: 0 errors
+module 8 done: 0 errors
+module 7 done: 0 errors
+module 9 done: 0 errors
+module 10 done: 0 errors
+module 11 done: 0 errors
+module 12 done: 0 errors
+module 13 done: 0 errors
+module 14 done: 0 errors
+module 16 done: 0 errors
+module 15 done: 0 errors
+module 17 done: 0 errors
+module 18 done: 0 errors
+module 19 done: 0 errors
+module 20 done: 0 errors
+module 21 done: 0 errors
+module 22 done: 0 errors
+module 24 done: 0 errors
+module 23 done: 0 errors
+module 25 done: 0 errors
+module 26 done: 0 errors
+module 27 done: 0 errors
+module 28 done: 0 errors
+module 29 done: 0 errors
+module 30 done: 0 errors
+module 32 done: 0 errors
+module 31 done: 0 errors
+module 33 done: 0 errors
+module 34 done: 0 errors
+module 35 done: 0 errors
+module 36 done: 0 errors
+module 37 done: 0 errors
+module 38 done: 0 errors
+module 39 done: 0 errors
+module 40 done: 0 errors
+module 41 done: 0 errors
+module 42 done: 0 errors
+module 44 done: 0 errors
+module 43 done: 0 errors
+module 45 done: 0 errors
+module 46 done: 0 errors
+module 48 done: 0 errors
+module 47 done: 0 errors
+module 49 done: 0 errors
+module 50 done: 0 errors
+module 51 done: 0 errors
+module 52 done: 0 errors
+module 53 done: 0 errors
+module 54 done: 0 errors
+module 55 done: 0 errors
+module 56 done: 0 errors
+module 57 done: 0 errors
+module 58 done: 0 errors
+module 59 done: 0 errors
+module 60 done: 0 errors
+module 61 done: 0 errors
+module 62 done: 0 errors
+module 63 done: 0 errors
+theorem module: Build completed successfully (9133 jobs).
+Sat Nov  7 15:19:22 EST 2026
+QUEUE DONE

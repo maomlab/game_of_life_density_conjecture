@@ -53,6 +53,7 @@ import GolDensity.Laminated2V
 import GolDensity.Laminated3V
 import GolDensity.Laminated4V
 import GolDensity.Laminated5V
+import GolDensity.Laminated6V
 import GolDensity.Laminated1H
 import GolDensity.Laminated2H
 import GolDensity.Laminated3H
