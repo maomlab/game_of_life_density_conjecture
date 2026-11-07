@@ -213,7 +213,7 @@ int main(int argc, char **argv) {
         if (it > 20000) { fprintf(stderr, "no convergence: positive cycle?\n"); return 2; }
     }
     int16_t mx = 0; for (uint64_t k = 0; k < NKEY; k++) if (pi[k] > mx) mx = pi[k];
-    if (P <= 6) {                                     /* small p: write the potentials */
+    if (P <= 7) {                                     /* small p: write the potentials */
         char pp[4096]; snprintf(pp, sizeof pp, "%s/pi_%d.bin", argv[3], P);
         FILE *g = fopen(pp, "wb"); fwrite(pi, 2, NKEY, g); fclose(g);
     }
