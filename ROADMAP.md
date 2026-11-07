@@ -52,6 +52,28 @@ This corrects the decision recorded for option A in the next section.
   - `laminated_vstripes_6_density_le_half` (w = 6: 64 modules of about 500 CPU-s).
   - With the rigidity theorem, the rigid medium is characterized in Lean.
 
+**Options 1 and 2 in parallel (2026-11-07, running).**
+- **Glue under coupling (option 1).** The equality full = A2 fails from 3×7.
+  - Words with at most one glue window (`SECTOR=A2g1`, a lower bound on the full LP) give 0.503693
+    at 3×7 and 0.503219 at 3×8, against A2's 0.503667 and 0.503185.
+  - The optimum at 3×8 uses a single glue class, **0x09d4e** (one rotor cell, the rest stator;
+    closes into dead at R = 4; in no known density-1/2 configuration), at frequency 0.0021.
+  - A2 + 0x09d4e (`EXTRA=`): 0.503693 (3×7), 0.503289 (3×8), 0.502355 (3×9, gain 2.3·10⁻⁵).
+  - The decisive question is whether the gain vanishes at 3×11, where A2 alone gives 1/2 (3×10 and
+    3×11 running).
+- **Exactness (option 2).**
+  - `thin_exact.py` fixes h_V and z on the grid 1/Q, computes h_H exactly by Bellman–Ford on the
+    horizontal key graph (warm start: the solver's h_H), and returns an exact rational
+    certificate of value c, or a positive cycle.
+  - At 3×6 it certifies 0.5065 in one pass. At the optimum, rounding leaves 3-word cycles of excess
+    about 10⁻⁷, so exactly 1/2 at 3×11 needs the cutting-plane repair on (h_V, z).
+  - Smaller keys do not work. At 3×8, horizontal keys of 6 rows give the 3×6 value (0.506494) and
+    vertical keys of 5 rows give 0.504958: the horizontal key height is the effective window height.
+    A 3×11 certificate has about 1.2·10⁷ potentials over 2.3·10⁸ words.
+  - Lean at that scale (vertical period 6 was 2.3·10⁶ potentials over 1.2·10⁷ edges, 7 MB, 3.6
+    CPU-h) needs a new compression idea; an exact certificate checked by an independent
+    exact-arithmetic program is the realistic first proof.
+
 ## Toward a full proof for period 2: evaluation and options (2026-11-06)
 
 The goal is a proof of density ≤ 1/2 for period 2, not better numbers.
