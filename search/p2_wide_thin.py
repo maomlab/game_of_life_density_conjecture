@@ -12,7 +12,9 @@ In the certificate: F(w) = sum over the W x W sub-windows s of w of z[orbit(s)] 
 orbits under the shape group; F is invariant under the shape group (the rotation normalizes it).
 For W = 3 this is p2_thin_rot.py's coupling; for W = 4 it also couples 3x4 with 4x3 sub-windows.
 Rows are stored as uint8 (uint16 for W >= 5); codes are packed in one or two 64-bit words.
-usage: [W=4] [SECTOR=A2|full] [ROT=1] python3 p2_wide_thin.py K [K ...]   (run from search/)"""
+VERIFY=1 evaluates the solver's certificate on every row (bound = value + largest violation),
+SAVE=file.npy keeps it; SOLVER=pdlp with PDLP_TOL sets the duality-gap tolerance.
+usage: [W=4] [SECTOR=A2|full] [ROT=1] [SOLVER=ipm|pdlp] [VERIFY=1] python3 p2_wide_thin.py K [K ...]   (run from search/)"""
 import os
 import sys
 import time
@@ -250,10 +252,23 @@ def solve(Wd, k, sector, rot, T):
     Lp.a_matrix_.format_ = highspy.MatrixFormat.kColwise
     Lp.a_matrix_.start_, Lp.a_matrix_.index_ = A.indptr.astype(np.int32), A.indices.astype(np.int32)
     Lp.a_matrix_.value_ = A.data
+    if os.environ.get('PDLP_TOL'):
+        h.setOptionValue("pdlp_d_gap_tol", float(os.environ['PDLP_TOL']))
     t1 = time.time()
     h.passModel(Lp)
     h.run()
-    v = h.getSolution().col_value[0]
+    xs = np.array(h.getSolution().col_value)
+    v = xs[0]
+    if os.environ.get('VERIFY') == '1':
+        # every row reads -c + (transfers) <= -val; the certificate (xs[1:]) gives the bound
+        # c + max(0, max violation), valid for every word up to rounding
+        viol = A @ xs + val
+        ub = v + max(0.0, float(viol.max()))
+        tight = int((np.abs(viol) < 1e-7).sum())
+        print(f"  verified bound of this certificate over all {N} orbit rows: {ub:.9f} "
+              f"(max violation {viol.max():.2e}, {tight} rows within 1e-7 of tight)", flush=True)
+    if os.environ.get('SAVE'):
+        np.save(os.environ['SAVE'], xs)
     print(f"{Wd}x{k} {sector}{' + rotation' if rot else ''}: {nall} words, {N} orbit rows, {nv} variables "
           f"({nZ} rotation); value {v:.6f} ({h.modelStatusToString(h.getModelStatus())}; setup {t1 - t0:.0f}s, "
           f"LP {time.time() - t1:.0f}s)", flush=True)

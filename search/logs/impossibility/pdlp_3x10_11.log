@@ -1,1 +1,2 @@
 3x10 A2 + rotation: 48824265 words, 7845927 orbit rows, 2836955 variables (284 rotation); value 0.502022 (Optimal; setup 64s, LP 5346s)
+3x11 A2 + rotation: 231830550 words, 37198134 orbit rows, 12361532 variables (284 rotation); value 0.500000 (Optimal; setup 379s, LP 8792s)
