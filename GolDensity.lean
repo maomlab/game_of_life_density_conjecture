@@ -61,3 +61,4 @@ import GolDensity.Laminated1D
 import GolDensity.Laminated2D
 import GolDensity.Laminated3D
 import GolDensity.Laminated4D
+import GolDensity.Complementary
