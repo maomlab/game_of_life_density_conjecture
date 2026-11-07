@@ -14,6 +14,9 @@ For W = 3 this is p2_thin_rot.py's coupling; for W = 4 it also couples 3x4 with 
 Rows are stored as uint8 (uint16 for W >= 5); codes are packed in one or two 64-bit words.
 VERIFY=1 evaluates the solver's certificate on every row (bound = value + largest violation),
 SAVE=file.npy keeps it; SOLVER=pdlp with PDLP_TOL sets the duality-gap tolerance.
+HKEY=h, VKEY=v: transfers on the centred h rows (horizontal) and v rows (vertical) only (fewer
+variables; value >= the full LP).
+EXTRA=0x..,0x.. adds classes to A2 (any number of occurrences).
 SECTOR=A2g1: every 3x3 window admissible, at most one outside A2 (a restriction of the full LP: a
 lower bound on it).
 usage: [W=4] [SECTOR=A2|A2g1|full] [ROT=1] [SOLVER=ipm|pdlp] [VERIFY=1] python3 p2_wide_thin.py K [K ...]   (run from search/)"""
@@ -40,6 +43,10 @@ def setup(Wd, sector):
     good3 = adm.copy()
     ok2 = ok.copy()
     ok2[np.load('logs/p2_allowed_A2_extra.npy')] = True
+    if os.environ.get('EXTRA'):                    # extra classes allowed with A2 (e.g. a glue class)
+        from p2_glue_vocab import canon_table
+        extra = [int(c, 16) for c in os.environ['EXTRA'].split(',')]
+        ok2 |= np.isin(canon_table(), extra) & adm
     if sector == 'A2':
         good3 &= ok2
     r = np.arange(64)
@@ -231,10 +238,14 @@ def build_lp(Wd, k, rot, T, matrix=True):
     lmask = (1 << (Wd - 1)) - 1
     left = (x & lmask) | ((x >> Wd) & lmask) << (Wd - 1)
     right = ((x >> 1) & lmask) | ((x >> (Wd + 1)) & lmask) << (Wd - 1)
-    cL, sL = canon_keys(left.astype(np.int64), Wd - 1, 0)
-    cR, sR = canon_keys(right.astype(np.int64), Wd - 1, 0)
-    cT, sT = canon_keys(x[:, 1:].astype(np.int64), Wd, 2)
-    cB, sB = canon_keys(x[:, :-1].astype(np.int64), Wd, 2)
+    hk = int(os.environ.get('HKEY', k))            # horizontal keys: the centred HKEY rows
+    vk = int(os.environ.get('VKEY', k - 1))        # vertical keys: the centred VKEY of the k - 1 rows
+    assert (k - hk) % 2 == 0 and (k - 1 - vk) % 2 == 0, "centred sub-keys need matching parity"
+    b0, a0 = (k - hk) // 2, (k - 1 - vk) // 2
+    cL, sL = canon_keys(left[:, b0:b0 + hk].astype(np.int64), Wd - 1, 0)
+    cR, sR = canon_keys(right[:, b0:b0 + hk].astype(np.int64), Wd - 1, 0)
+    cT, sT = canon_keys(x[:, 1 + a0:1 + a0 + vk].astype(np.int64), Wd, 2)
+    cB, sB = canon_keys(x[:, a0:a0 + vk].astype(np.int64), Wd, 2)
     oH, colH = np.unique(np.concatenate([cL, cR]), axis=0, return_inverse=True)
     oV, colV = np.unique(np.concatenate([cT, cB]), axis=0, return_inverse=True)
     colH, colV = colH.ravel(), colV.ravel()
@@ -307,6 +318,31 @@ def solve(Wd, k, sector, rot, T):
         tight = int((np.abs(viol) < 1e-7).sum())
         print(f"  verified bound of this certificate over all {N} orbit rows: {ub:.9f} "
               f"(max violation {viol.max():.2e}, {tight} rows within 1e-7 of tight)", flush=True)
+    if os.environ.get('SUPPORT') and Wd == 3:
+        # mass of the optimal pseudo-measure (row duals) on the 3x3 classes outside A2
+        from p2_glue_vocab import canon_table
+        canon = canon_table()
+        _, ok, adm = tables()
+        ok2 = ok.copy()
+        ok2[np.load('logs/p2_allowed_A2_extra.npy')] = True
+        mu = np.maximum(-np.array(h.getSolution().row_dual), 0)
+        mu /= mu.sum()
+        mass, glue_mass = {}, 0.0
+        for j in range(k - 2):
+            c3 = np.zeros(N, dtype=np.int64)
+            for jj in range(3):
+                rr = x[:, j + jj].astype(np.int64)
+                c3 |= (rr & 7) << (3 * jj)
+                c3 |= ((rr >> 3) & 7) << (9 + 3 * jj)
+            g = ~ok2[c3] & (mu > 1e-12)
+            for cl, m in zip(canon[c3[g]], mu[g]):
+                mass[int(cl)] = mass.get(int(cl), 0.0) + m / (k - 2)
+        top = sorted(mass.items(), key=lambda t: -t[1])
+        print(f"  glue windows (outside A2) in the optimum: frequency {sum(mass.values()):.6f}, "
+              f"{len(top)} classes: " + ", ".join(f"{c:#07x} {m:.2e}" for c, m in top[:20]), flush=True)
+        if os.environ.get('SUPPORT_OUT'):
+            import json
+            json.dump([[c, m] for c, m in top], open(os.environ['SUPPORT_OUT'], 'w'))
     if os.environ.get('SAVE'):
         np.save(os.environ['SAVE'], xs)
         np.savez(os.environ['SAVE'].replace('.npy', '_index.npz'), oH=lp['oH'], oV=lp['oV'], orbs=lp['orbs'])
