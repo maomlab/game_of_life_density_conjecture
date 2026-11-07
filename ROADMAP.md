@@ -15,6 +15,43 @@ See `paper/gol_density.pdf`.
 The directions below are ordered by expected value per unit of effort. Each one has a concrete
 first step and a stopping rule, so that effort goes where it pays.
 
+## The glue-free sector certifies at 3×11 (2026-11-07)
+
+This corrects the decision recorded for option A in the next section.
+
+**Findings.**
+- **Coupled A2 thin LP at 3×11: value 1/2.** PDLP returns 0.500000, and its certificate, evaluated
+  on all 37 198 134 orbit rows (2.3·10⁸ words), gives the bound **≤ 0.5000035** (largest violation
+  3.5·10⁻⁶; `VERIFY=1`). The value is ≥ 1/2 because density-1/2 A2 configurations exist.
+  - The series 0.5023 (3×9), 0.5020 (3×10), 1/2 (3×11): the glue-free fakes end at height 11, as
+    the 66-class restricted LP had suggested (no pseudo-measure at all at 3×11).
+  - So the extrapolation "fakes at every height" was wrong for this sector.
+  - Consequence, once the certificate is exact: every period-2 configuration whose 3×3 pair
+    windows all lie in A2 has density ≤ 1/2.
+- **Glue does not help coupled fakes.** Full sector = A2 sector under coupling at 3×5 (0.507538),
+  4×4 (0.510344) and **3×6** (0.5064935 in both, the full LP over 1.5·10⁸ words, verified). If this
+  persists at 3×11, the whole period-2 conjecture has a finite certificate on coupled 3×11 thin
+  windows.
+- **Obstacles to a proof along this line:**
+  - (O1) the certificate is approximate (12.4·10⁶ variables) and must be made exact;
+  - (O2) the full sector at 3×11 has 8·10¹² words, so glue words must be certified without
+    enumerating them;
+  - (O3) a Lean check at this scale needs a compact certificate.
+- **C1, capping (`gadget/cap_test.py`, `cap_exact.py`, `cap_classify.py`).** Uniform capping is
+  false.
+  - The exact strip-graph test (no restriction on the cap's period) leaves 122 of the 157
+    density-1/2 configurations on tori ≤ 16 cells with no horizontal cut capped within 5 rows.
+  - By direction: 15 cap both ways, 16 only by vertical cuts, 4 only by horizontal cuts, 16
+    neither; all 30 complementary ones cap neither way (the rigid medium).
+  - The reduction "all vertical periods + capping" therefore needs cut directions chosen per region,
+    and a separate argument for the rigid medium.
+- **New Lean theorems:**
+  - `Complementary.complementary_double_stripes` / `all_rotor_double_stripes`: complementary
+    (all-rotor) period-2 configurations are double stripes, by a local proof without
+    Herva–Kari;
+  - `laminated_vstripes_6_density_le_half` (w = 6: 64 modules of about 500 CPU-s).
+  - With the rigidity theorem, the rigid medium is characterized in Lean.
+
 ## Toward a full proof for period 2: evaluation and options (2026-11-06)
 
 The goal is a proof of density ≤ 1/2 for period 2, not better numbers.
@@ -123,7 +160,7 @@ The goal is a proof of density ≤ 1/2 for period 2, not better numbers.
   9×13 patch (`p2_word_extend.py`; known orphans fail at once). The fake is made of real local
   patterns and is wrong only in how they are joined over long vertical distances: the 2D
   marginal problem, in its Fine–Wilf form.
-- **Decision (A5).** No finite certificate is within reach, and the mechanism (splicing periodic
+- **Decision (A5), corrected on 2026-11-07 (previous section): the A2 sector reaches 1/2 at 3×11.** Recorded first: no finite certificate is within reach, and the mechanism (splicing periodic
   strips whose edges agree on k rows) is available at every height. A certificate, if one exists,
   is far beyond explicit LPs and beyond Lean. Option C is indicated. B survives only in a changed
   form: its real-patch idea does not help at the word level, since the fake words are real.

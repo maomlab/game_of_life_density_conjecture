@@ -36,3 +36,4 @@ search/fam_core
 search/fam_core_dfs
 search/logs/fam_core_*.u64
 search/logs/fam_core_tables_33.bin
+search/logs/impossibility/*.npy
