@@ -14,7 +14,9 @@ For W = 3 this is p2_thin_rot.py's coupling; for W = 4 it also couples 3x4 with 
 Rows are stored as uint8 (uint16 for W >= 5); codes are packed in one or two 64-bit words.
 VERIFY=1 evaluates the solver's certificate on every row (bound = value + largest violation),
 SAVE=file.npy keeps it; SOLVER=pdlp with PDLP_TOL sets the duality-gap tolerance.
-usage: [W=4] [SECTOR=A2|full] [ROT=1] [SOLVER=ipm|pdlp] [VERIFY=1] python3 p2_wide_thin.py K [K ...]   (run from search/)"""
+SECTOR=A2g1: every 3x3 window admissible, at most one outside A2 (a restriction of the full LP: a
+lower bound on it).
+usage: [W=4] [SECTOR=A2|A2g1|full] [ROT=1] [SOLVER=ipm|pdlp] [VERIFY=1] python3 p2_wide_thin.py K [K ...]   (run from search/)"""
 import os
 import sys
 import time
@@ -36,9 +38,9 @@ def setup(Wd, sector):
     (join on the last two columns), so W = 5, 6 need no dense table."""
     _, ok, adm = tables()
     good3 = adm.copy()
+    ok2 = ok.copy()
+    ok2[np.load('logs/p2_allowed_A2_extra.npy')] = True
     if sector == 'A2':
-        ok2 = ok.copy()
-        ok2[np.load('logs/p2_allowed_A2_extra.npy')] = True
         good3 &= ok2
     r = np.arange(64)
     A, B, C = np.meshgrid(r, r, r, indexing='ij')
@@ -67,7 +69,18 @@ def setup(Wd, sector):
             out |= ((newc >> t) & 1) << (m + nm * t)
         T, m = out, nm
     o = np.lexsort((T[:, 2], T[:, 1], T[:, 0]))
-    return T[o]
+    T = T[o]
+    if sector == 'A2g1':              # fourth column: number of 3x3 windows of the triple outside A2
+        glue = np.zeros(len(T), dtype=np.int64)
+        for off in range(Wd - 2):
+            c3 = np.zeros(len(T), dtype=np.int64)
+            for jj in range(3):
+                rr = cols(T[:, jj], Wd, off, off + 3)
+                c3 |= (rr & 7) << (3 * jj)
+                c3 |= ((rr >> 3) & 7) << (9 + 3 * jj)
+            glue += ~ok2[c3]
+        T = np.column_stack([T, glue])
+    return T
 
 
 def row_maps(m):
@@ -141,28 +154,42 @@ def canon_keys(rows, m, odd):
     return best, sign
 
 
-def words(T, Wd, k, chunk=1 << 21):
-    """Orbit representatives of the k-row words (rows as uint16), extending (k-1)-row words in chunks."""
+def words(T, Wd, k, chunk=1 << 21, reps_only=True):
+    """Orbit representatives (all words if not reps_only) of the k-row words, extending (k-1)-row
+    words in chunks."""
     R = 1 << (2 * Wd)
     key = T[:, 0] * R + T[:, 1]                    # sorted (T is lexsorted)
     dt = np.uint8 if Wd <= 4 else np.uint16
+    gmax = 1 if T.shape[1] > 3 else None           # at most one window outside A2 (SECTOR=A2g1)
+    state = {}
 
-    def extend(x):
+    def extend(x, g=None):
         kk = x[:, -2].astype(np.int64) * R + x[:, -1]
         lo = np.searchsorted(key, kk, 'left')
         hi = np.searchsorted(key, kk, 'right')
         cnt = hi - lo
         idx = np.repeat(lo - np.r_[0, np.cumsum(cnt)[:-1]], cnt) + np.arange(cnt.sum())
-        return np.column_stack([np.repeat(x, cnt, axis=0), T[idx, 2].astype(dt)])
-    w = T.astype(dt)
+        y = np.column_stack([np.repeat(x, cnt, axis=0), T[idx, 2].astype(dt)])
+        if gmax is None:
+            return y, None
+        gy = np.repeat(g, cnt) + T[idx, 3]
+        keep = gy <= gmax
+        return y[keep], gy[keep]
+    w = T[:, :3].astype(dt)
+    gw = T[:, 3] if gmax is not None else None
+    if gmax is not None:
+        w, gw = w[gw <= gmax], gw[gw <= gmax]
     for kk in range(4, k):
-        w = extend(w)
+        w, gw = extend(w, gw)
     reps, nall = [], 0
     for s0 in range(0, len(w), chunk):
         x = w[s0:s0 + chunk]
         if k > 3:
-            x = extend(x)
+            x, _ = extend(x, gw[s0:s0 + chunk] if gw is not None else None)
         nall += len(x)
+        if not reps_only:
+            reps.append(x)
+            continue
         code = pack(x, 2 * Wd)
         best = code.copy()
         for g, y in group_images(x, Wd)[1:]:
@@ -190,8 +217,10 @@ def square_orbit(rows, Wd):
     return best
 
 
-def solve(Wd, k, sector, rot, T):
-    t0 = time.time()
+def build_lp(Wd, k, rot, T, matrix=True):
+    """The LP of solve(): words (orbit representatives), objective, constraint matrix and the
+    sorted orbit codes of the horizontal keys, vertical keys and rotation orbits (variable order:
+    c, h_H[oH], h_V[oV], z[orbs])."""
     x, nall = words(T, Wd, k)
     N = len(x)
     pc = np.array([bin(v).count('1') for v in range(1 << (2 * Wd))])
@@ -234,10 +263,21 @@ def solve(Wd, k, sector, rot, T):
             rows += [r, r]
             cols += [1 + nH + nV + z1[ii], 1 + nH + nV + z2[ii]]
             vals += [np.ones(N), -np.ones(N)]
+    if not rot:
+        orbs = np.zeros((0, 1), dtype=np.uint64)
     nv = 1 + nH + nV + nZ
+    if not matrix:
+        return dict(x=x, nall=nall, val=val, oH=oH, oV=oV, orbs=orbs, N=N, nv=nv, nZ=nZ)
     A = sp.csc_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(N, nv))
     A.sum_duplicates()
     A.eliminate_zeros()
+    return dict(x=x, nall=nall, val=val, A=A, oH=oH, oV=oV, orbs=orbs, N=N, nv=nv, nZ=nZ)
+
+
+def solve(Wd, k, sector, rot, T):
+    t0 = time.time()
+    lp = build_lp(Wd, k, rot, T)
+    x, nall, val, A, N, nv, nZ = lp['x'], lp['nall'], lp['val'], lp['A'], lp['N'], lp['nv'], lp['nZ']
     h = highspy.Highs()
     h.setOptionValue("output_flag", False)
     h.setOptionValue("solver", os.environ.get('SOLVER', 'ipm'))
@@ -269,6 +309,7 @@ def solve(Wd, k, sector, rot, T):
               f"(max violation {viol.max():.2e}, {tight} rows within 1e-7 of tight)", flush=True)
     if os.environ.get('SAVE'):
         np.save(os.environ['SAVE'], xs)
+        np.savez(os.environ['SAVE'].replace('.npy', '_index.npz'), oH=lp['oH'], oV=lp['oV'], orbs=lp['orbs'])
     print(f"{Wd}x{k} {sector}{' + rotation' if rot else ''}: {nall} words, {N} orbit rows, {nv} variables "
           f"({nZ} rotation); value {v:.6f} ({h.modelStatusToString(h.getModelStatus())}; setup {t1 - t0:.0f}s, "
           f"LP {time.time() - t1:.0f}s)", flush=True)
