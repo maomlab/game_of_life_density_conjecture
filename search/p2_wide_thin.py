@@ -17,7 +17,7 @@ SAVE=file.npy keeps it; SOLVER=pdlp with PDLP_TOL sets the duality-gap tolerance
 HKEY=h, VKEY=v: transfers on the centred h rows (horizontal) and v rows (vertical) only (fewer
 variables; value >= the full LP).
 EXTRA=0x..,0x.. adds classes to A2 (any number of occurrences).
-SECTOR=A2g1: every 3x3 window admissible, at most one outside A2 (a restriction of the full LP: a
+SECTOR=A2g1 (GMAX=g): every 3x3 window admissible, at most one (g) outside A2 (a restriction of the full LP: a
 lower bound on it).
 usage: [W=4] [SECTOR=A2|A2g1|full] [ROT=1] [SOLVER=ipm|pdlp] [VERIFY=1] python3 p2_wide_thin.py K [K ...]   (run from search/)"""
 import os
@@ -77,7 +77,7 @@ def setup(Wd, sector):
         T, m = out, nm
     o = np.lexsort((T[:, 2], T[:, 1], T[:, 0]))
     T = T[o]
-    if sector == 'A2g1':              # fourth column: number of 3x3 windows of the triple outside A2
+    if sector.startswith('A2g'):      # fourth column: number of 3x3 windows of the triple outside A2
         glue = np.zeros(len(T), dtype=np.int64)
         for off in range(Wd - 2):
             c3 = np.zeros(len(T), dtype=np.int64)
@@ -167,7 +167,7 @@ def words(T, Wd, k, chunk=1 << 21, reps_only=True):
     R = 1 << (2 * Wd)
     key = T[:, 0] * R + T[:, 1]                    # sorted (T is lexsorted)
     dt = np.uint8 if Wd <= 4 else np.uint16
-    gmax = 1 if T.shape[1] > 3 else None           # at most one window outside A2 (SECTOR=A2g1)
+    gmax = int(os.environ.get('GMAX', '1')) if T.shape[1] > 3 else None   # SECTOR=A2g: at most GMAX glue windows
     state = {}
 
     def extend(x, g=None):
