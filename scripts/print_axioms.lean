@@ -101,3 +101,5 @@ import GolDensity
 #print axioms VSym.SymData.density
 #print axioms period2_density_le_half_of_vperiod7
 #print axioms period2_density_le_half_of_hperiod7
+#print axioms ThinCoupled.thinCoupled_sound
+#print axioms ThinCoupled.winCode_rotC

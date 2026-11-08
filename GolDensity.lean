@@ -64,3 +64,5 @@ import GolDensity.Laminated3D
 import GolDensity.Laminated4D
 import GolDensity.Complementary
 import GolDensity.VPeriod7Sym
+import GolDensity.ThinCoupled.Defs
+import GolDensity.ThinCoupled.Sound
