@@ -93,7 +93,8 @@ def rowAt (x : Config) (i j : ℤ) : ℕ :=
     8 * bit (life x (i, j)) + 16 * bit (life x (i + 1, j)) + 32 * bit (life x (i + 2, j))
 
 /-- The word of height `k` of `x` with lower-left cell `(i, j)`. -/
-def wordAt (x : Config) (k : ℕ) (i j : ℤ) : List ℕ := (List.range k).map fun r => rowAt x i (j + r)
+def wordAt (x : Config) (k : ℕ) (i j : ℤ) : List ℕ :=
+  (List.range k).map fun r : ℕ => rowAt x i (j + (r : ℤ))
 
 /-- The 3×3 pair-window code of `x` with lower-left cell `(i, j)`. -/
 def winCode (x : Config) (i j : ℤ) : ℕ := code3 (rowAt x i j) (rowAt x i (j + 1)) (rowAt x i (j + 2))
