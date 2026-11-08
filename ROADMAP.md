@@ -46,6 +46,8 @@ This corrects the decision recorded for option A in the next section.
   - The reduction "all vertical periods + capping" therefore needs cut directions chosen per region,
     and a separate argument for the rigid medium.
 - **New Lean theorems:**
+  - `period2_density_le_half_of_vperiod7` / `…hperiod7` (vertical period 7, by symmetry-reduced
+    checks: 687 representatives, 687² paired checks, 16.4 CPU-h; generic `VSym.SymData.density`);
   - `Complementary.complementary_double_stripes` / `all_rotor_double_stripes`: complementary
     (all-rotor) period-2 configurations are double stripes, by a local proof without
     Herva–Kari;

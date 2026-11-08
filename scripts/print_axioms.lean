@@ -98,3 +98,6 @@ import GolDensity
 #print axioms laminated_dead_4_density_le_half
 #print axioms Complementary.complementary_double_stripes
 #print axioms Complementary.all_rotor_double_stripes
+#print axioms VSym.SymData.density
+#print axioms period2_density_le_half_of_vperiod7
+#print axioms period2_density_le_half_of_hperiod7
