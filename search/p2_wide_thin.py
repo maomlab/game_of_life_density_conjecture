@@ -13,7 +13,8 @@ orbits under the shape group; F is invariant under the shape group (the rotation
 For W = 3 this is p2_thin_rot.py's coupling; for W = 4 it also couples 3x4 with 4x3 sub-windows.
 Rows are stored as uint8 (uint16 for W >= 5); codes are packed in one or two 64-bit words.
 VERIFY=1 evaluates the solver's certificate on every row (bound = value + largest violation),
-SAVE=file.npy keeps it; SOLVER=pdlp with PDLP_TOL sets the duality-gap tolerance.
+SAVE=file.npy keeps it; SOLVER=pdlp with PDLP_TOL sets the duality-gap tolerance; LOGFILE=f logs
+the solver's progress.
 HKEY=h, VKEY=v: transfers on the centred h rows (horizontal) and v rows (vertical) only (fewer
 variables; value >= the full LP).
 EXTRA=0x..,0x.. adds classes to A2 (any number of occurrences).
@@ -305,6 +306,10 @@ def solve(Wd, k, sector, rot, T):
     Lp.a_matrix_.value_ = A.data
     if os.environ.get('PDLP_TOL'):
         h.setOptionValue("pdlp_d_gap_tol", float(os.environ['PDLP_TOL']))
+    if os.environ.get('LOGFILE'):                  # solver progress (iterations, gaps) in a file
+        h.setOptionValue("output_flag", True)
+        h.setOptionValue("log_to_console", False)
+        h.setOptionValue("log_file", os.environ['LOGFILE'])
     t1 = time.time()
     h.passModel(Lp)
     h.run()
