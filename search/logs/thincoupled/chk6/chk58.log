@@ -1,0 +1,22 @@
+⚠ [9084/9090] Replayed GolDensity.Defs
+warning: GolDensity/Defs.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [9090/9090] Built GolDensity.ThinCoupled.Proto6.Chk58 (12s)
+Build completed successfully (9090 jobs).
+       18.68 real        14.28 user        13.90 sys
+          6063472640  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              543877  page reclaims
+                1566  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               82893  voluntary context switches
+              236652  involuntary context switches
+         71900955488  instructions retired
+         36666324368  cycles elapsed
+           303753264  peak memory footprint
