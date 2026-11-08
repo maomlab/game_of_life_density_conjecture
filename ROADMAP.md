@@ -59,8 +59,19 @@ This corrects the decision recorded for option A in the next section.
   - The optimum at 3×8 uses a single glue class, **0x09d4e** (one rotor cell, the rest stator;
     closes into dead at R = 4; in no known density-1/2 configuration), at frequency 0.0021.
   - A2 + 0x09d4e (`EXTRA=`): 0.503693 (3×7), 0.503289 (3×8), 0.502355 (3×9, gain 2.3·10⁻⁵).
-  - The decisive question is whether the gain vanishes at 3×11, where A2 alone gives 1/2 (3×10 and
-    3×11 running).
+  - The gain vanishes at 3×11: A2 + 0x09d4e gives 0.502100 at 3×10 but **1/2 at 3×11** (bound
+    0.5000003; mass on the class about 3·10⁻⁷). One-glue words at 3×9 give 0.502356, again with
+    0x09d4e alone.
+  - **Glue clusters help more.** Words with ≤ 2 glue windows give 0.503806 at 3×7, with 8 classes
+    (0x0391c, 0x0389c, 0x0d56a, 0x015aa, 0x08af5, 0x09d4e, 0x09d6e, 0x03b1c). A2 + these 8 gives
+    0.503818 (3×7) and 0.503587 (3×8, against A2's 0.503185).
+  - So the dangerous set grows with the cluster size. Class generation (A2 ∪ D plus g further glue
+    windows, add the classes with mass, repeat until closed) is running at 3×8; the closed D then
+    gets the 3×11 test.
+- **Exact rational certificate (integer Bellman–Ford):** the coupled A2 LP at 3×11 is
+  ≤ 50332051/100663296 ≈ 0.500004 (h_V, z on 1/2²⁴, h_H by Bellman–Ford in one pass). At 0.500001
+  and at 1/2 positive cycles remain (excess 5.5·10⁻⁶ and 1.6·10⁻⁵): the repair needs a more
+  accurate starting certificate (high-precision 3×11 run going), then `thin_repair.py`.
 - **Exactness (option 2).**
   - `thin_exact.py` fixes h_V and z on the grid 1/Q, computes h_H exactly by Bellman–Ford on the
     horizontal key graph (warm start: the solver's h_H), and returns an exact rational
