@@ -87,6 +87,25 @@ This corrects the decision recorded for option A in the next section.
     CPU-h) needs a new compression idea; an exact certificate checked by an independent
     exact-arithmetic program is the realistic first proof.
 
+**Bottlenecks if the 3×11 runs come back positive, and the Lean plan (2026-11-08).**
+1. Glue completeness (the mathematical gap): A2 ∪ D = 1/2 at 3×11 is evidence, not proof. The full
+   3×11 LP has 8·10¹² words; it needs a structural lemma (glue words have slack under an extended
+   certificate) or a separation method that never lists the words.
+2. Exactness: the repair loop from the high-accuracy certificate (run going, solver progress in
+   `hp_3x11.highs.log`); the exact bound 0.500004 is already in hand.
+3. Lean, the largest engineering task.
+   - About 1.2·10⁷ potentials over 2.3·10⁸ A2 words, against vertical period 6 (7 MB, 3.6 CPU-h)
+     and vertical period 7 (0.75 MB by symmetry, 16 CPU-h); data modules above about 10 MB have
+     proved impractical.
+   - Plan:
+     - (i) the soundness layer: coupled thin certificate ⇒ density bound for oscillators with all
+       windows allowed, rotation term included (running);
+     - (ii) certificate compression: a secondary LP choosing a structured optimal dual (few
+       values, local tables plus sparse corrections, the 8 symmetries);
+     - (iii) a prototype at 3×8 (Lean theorem "glue-free density ≤ 0.5032") to measure the cost
+       per word and the data size (running).
+   - The glue part can enter Lean only as a proved lemma, so 1 and 3 are linked.
+
 ## Toward a full proof for period 2: evaluation and options (2026-11-06)
 
 The goal is a proof of density ≤ 1/2 for period 2, not better numbers.
