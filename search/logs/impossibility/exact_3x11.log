@@ -1,0 +1,6 @@
+3x11: certificate value 0.500000000; h_V, z rounded to 1/16777216 (546s)
+  231830550 words, 33980593 horizontal keys; edge weights built (2666s)
+  c = 1/2 = 0.500000000: no convergence in 3000 passes; a cycle of 16 words with excess 1644/100663296 = 1.633e-05 (mean 1.021e-06) (4302s)
+  c = 50331749/100663296 = 0.500001003: no convergence in 3000 passes; a cycle of 10 words with excess 556/100663296 = 5.523e-06 (mean 5.523e-07) (3951s)
+  c = 50332051/100663296 = 0.500004003: Bellman-Ford converged in 1 passes: EXACT CERTIFICATE (h_V, z in 1/16777216, h_H in 1/100663296) (1s)
+  c = 50332655/100663296 = 0.500010004: Bellman-Ford converged in 1 passes: EXACT CERTIFICATE (h_V, z in 1/16777216, h_H in 1/100663296) (1s)
