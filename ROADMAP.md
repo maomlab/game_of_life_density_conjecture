@@ -102,6 +102,26 @@ This corrects the decision recorded for option A in the next section.
   ⇒ density bound for configurations with all windows in a rotation-closed allowed set; standard
   axioms; `GolDensity/ThinCoupled/`).
 
+**Lean prototype measurements (stage 3, 2026-11-08; `search/thin_cert_*.py`, `thin_chk_gen.py`,
+`GolDensity/ThinCoupled/Proto6*`).**
+- **3×6:** `Proto6.proto6_ok : ThinCoupledOK 6 …` at c ≈ 0.506495 is proved (64 modules, 2 429 CPU-s,
+  ≤ 9.5 GB each, standard axioms). The end-to-end density theorem needs the rotation closure of the
+  allowed set (in progress: a loop over the 4 096 successor masks).
+- **3×8:** an exact certificate at c = 6331561/12582912 ≈ 0.503187 (6·10⁵ horizontal, 4.9·10⁵
+  vertical potentials, about 38 bits each), verified in Python on all 2 230 475 words.
+  - Lean as built: 524 MB of `.olean` (about 400 bytes per entry, binary search trees), 12.4 ms per
+    word, 19.8 GB peak in one module, so modules must be split finer. About 8 CPU-h in total.
+- **3×11 as built:** about 1 000 CPU-h and 32 GB of `.olean`, infeasible.
+- **Needed, in order:**
+  1. packed tables (about 32 entries per Nat literal, about 40× smaller), with each check module
+     importing only its slices;
+  2. a faster kernel check (keys built incrementally down the rows, precomputed window terms,
+     testBit; target about 1 ms per word);
+  3. a smaller certificate (a secondary LP that shrinks h_V; 58% of the vertical values are already
+     zero);
+  4. the full 3×8 at under 1 CPU-h and under 10 GB before committing to 3×11 (then perhaps
+     100 CPU-h and 1–3 GB).
+
 **Bottlenecks if the 3×11 runs come back positive, and the Lean plan (2026-11-08).**
 1. Glue completeness (the mathematical gap): A2 ∪ D = 1/2 at 3×11 is evidence, not proof. The full
    3×11 LP has 8·10¹² words; it needs a structural lemma (glue words have slack under an extended
