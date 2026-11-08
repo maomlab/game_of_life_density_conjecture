@@ -1,0 +1,23 @@
+  verified bound of this certificate over all 37198134 orbit rows: 0.500003488 (max violation 3.49e-06, 4472594 rows within 1e-7 of tight)
+3x11 A2 + rotation: 231830550 words, 37198134 orbit rows, 12361532 variables (284 rotation); value 0.500000 (Optimal; setup 718s, LP 8597s)
+Solving with cuPDLP-C
+Using cost norm =         1 and RHS norm =  1.95e+03
+--------------------------------------------------
+running scaling
+- use Ruiz scaling
+- use PC scaling
+--------------------------------------------------
+||x0||_2 = 4.169281e+03
+     Iter       Primal.Obj         Dual.Obj        Gap  Primal.Inf  Dual.Inf    Time
+        0  +5.00000000e-01  +5.00000000e-01  +0.00e+00    2.80e-01  0.00e+00   1.00s [L]
+     4000  +5.00000000e-01  +4.99993013e-01  +3.49e-06    8.39e-05  7.80e-05   3243s [A]
+     7440  +5.00000000e-01  +5.00000000e-01  +8.84e-12    2.27e-08  8.18e-08   6019s [A]
+
+Solving information:        Optimal average solution.
+          Primal objective: +5.00000000e-01
+            Dual objective: +5.00000000e-01
+   Primal infeas (abs/rel): 4.42e-05 / 2.27e-08
+     Dual infeas (abs/rel): 1.64e-07 / 8.18e-08
+     Duality gap (abs/rel): 1.77e-11 / 8.84e-12
+      Number of iterations: 7440
+
