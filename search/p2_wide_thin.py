@@ -325,6 +325,10 @@ def solve(Wd, k, sector, rot, T):
         _, ok, adm = tables()
         ok2 = ok.copy()
         ok2[np.load('logs/p2_allowed_A2_extra.npy')] = True
+        if os.environ.get('EXTRA'):                # report the classes outside A2 + EXTRA separately
+            extra_set = {int(c, 16) for c in os.environ['EXTRA'].split(',')}
+        else:
+            extra_set = set()
         mu = np.maximum(-np.array(h.getSolution().row_dual), 0)
         mu /= mu.sum()
         mass, glue_mass = {}, 0.0
@@ -338,6 +342,10 @@ def solve(Wd, k, sector, rot, T):
             for cl, m in zip(canon[c3[g]], mu[g]):
                 mass[int(cl)] = mass.get(int(cl), 0.0) + m / (k - 2)
         top = sorted(mass.items(), key=lambda t: -t[1])
+        newc = {c: m for c, m in mass.items() if c not in extra_set}
+        if extra_set:
+            print(f"  outside A2 + EXTRA: {len(newc)} classes, frequency {sum(newc.values()):.2e}: "
+                  + ", ".join(f"{c:#07x} {m:.2e}" for c, m in sorted(newc.items(), key=lambda t: -t[1])[:10]), flush=True)
         print(f"  glue windows (outside A2) in the optimum: frequency {sum(mass.values()):.6f}, "
               f"{len(top)} classes: " + ", ".join(f"{c:#07x} {m:.2e}" for c, m in top[:20]), flush=True)
         if os.environ.get('SUPPORT_OUT'):

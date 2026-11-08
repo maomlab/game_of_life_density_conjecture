@@ -1,0 +1,13 @@
+iteration 1, |D| = 8: value 0.503587 (Optimal; setup 44s, LP 66s)
+    glue windows (outside A2) in the optimum: frequency 0.011478, 4 classes: 0x0391c 5.74e-03, 0x015aa 2.87e-03, 0x08af5 2.87e-03, 0x09d6e 6.10e-13
+iteration 2, |D| = 11: value 0.503587 (Optimal; setup 42s, LP 67s)
+    glue windows (outside A2) in the optimum: frequency 0.011478, 4 classes: 0x0391c 5.74e-03, 0x015aa 2.87e-03, 0x08af5 2.87e-03, 0x09d6e 6.10e-13
+iteration 3, |D| = 14: value 0.503587 (Optimal; setup 42s, LP 66s)
+    glue windows (outside A2) in the optimum: frequency 0.011478, 4 classes: 0x0391c 5.74e-03, 0x015aa 2.87e-03, 0x08af5 2.87e-03, 0x09d6e 6.10e-13
+iteration 4, |D| = 17: value 0.503587 (Optimal; setup 41s, LP 66s)
+    glue windows (outside A2) in the optimum: frequency 0.011478, 4 classes: 0x0391c 5.74e-03, 0x015aa 2.87e-03, 0x08af5 2.87e-03, 0x09d6e 6.10e-13
+iteration 5, |D| = 20: value 0.503587 (Optimal; setup 41s, LP 66s)
+    glue windows (outside A2) in the optimum: frequency 0.011478, 4 classes: 0x0391c 5.74e-03, 0x015aa 2.87e-03, 0x08af5 2.87e-03, 0x09d6e 6.10e-13
+iteration 6, |D| = 23: value 0.503587 (Optimal; setup 41s, LP 65s)
+    glue windows (outside A2) in the optimum: frequency 0.011478, 4 classes: 0x0391c 5.74e-03, 0x015aa 2.87e-03, 0x08af5 2.87e-03, 0x09d6e 6.10e-13
+FINAL D = 0x0391c,0x0389c,0x0d56a,0x015aa,0x08af5,0x09d4e,0x09d6e,0x03b1c,0x0391c,0x015aa,0x08af5,0x0391c,0x015aa,0x08af5,0x0391c,0x015aa,0x08af5,0x0391c,0x015aa,0x08af5,0x0391c,0x015aa,0x08af5,0x0391c,0x015aa,0x08af5
