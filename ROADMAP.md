@@ -87,6 +87,21 @@ This corrects the decision recorded for option A in the next section.
     CPU-h) needs a new compression idea; an exact certificate checked by an independent
     exact-arithmetic program is the realistic first proof.
 
+**Exactness at 1/2, status (2026-11-08).**
+- The high-accuracy PDLP run (gap 9·10⁻¹²) still leaves row violations of 3.5·10⁻⁶: the solver's
+  relative stopping test scales with ‖rhs‖ ≈ 2·10³.
+- The repair loop with a rounding margin fails at c = 1/2 in round 0. The cycles of genuine
+  density-1/2 configurations must hold with equality, so they leave no margin.
+- The potentials are not near any small grid (m ≤ 120), and they are only half sparse: 3.8·10⁶
+  of 4.5·10⁶ h_H and 3.6·10⁶ of 7.8·10⁶ h_V are nonzero.
+- Exactly 1/2 therefore needs exact rational arithmetic: an exact solve of the repair subproblem
+  without margin, or the active-set reconstruction of `exact_lp.py` adapted to this scale.
+- The exact bound 0.500004 stands. The vertical-period proofs avoided the issue because they have
+  no vertical transfer (h_H by integer Bellman–Ford alone).
+- **Lean soundness layer done:** `ThinCoupled.thinCoupled_sound` (any coupled thin certificate
+  ⇒ density bound for configurations with all windows in a rotation-closed allowed set; standard
+  axioms; `GolDensity/ThinCoupled/`).
+
 **Bottlenecks if the 3×11 runs come back positive, and the Lean plan (2026-11-08).**
 1. Glue completeness (the mathematical gap): A2 ∪ D = 1/2 at 3×11 is evidence, not proof. The full
    3×11 LP has 8·10¹² words; it needs a structural lemma (glue words have slack under an extended
