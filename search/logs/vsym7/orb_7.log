@@ -1,0 +1,174 @@
+⚠ [9047/9072] Replayed GolDensity.Defs
+warning: GolDensity/Defs.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [9050/9072] Replayed GolDensity.VSym
+warning: GolDensity/VSym.lean:72:41: This simp argument is unused:
+  List.getElem?_map
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: GolDensity/VSym.lean:72:60: This simp argument is unused:
+  List.getElem?_eq_getElem h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [h, List.getD_eq_getElem?_getD, List.getElem?_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: GolDensity/VSym.lean:87:47: This simp argument is unused:
+  List.getElem?_map
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hi, hlt, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: GolDensity/VSym.lean:87:66: This simp argument is unused:
+  List.getElem?_eq_getElem hi
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hi, hlt, List.getD_eq_getElem?_getD, List.getElem?_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: GolDensity/VSym.lean:96:42: This simp argument is unused:
+  List.getElem?_range hi
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hi, List.getD_eq_getElem?_getD]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: GolDensity/VSym.lean:173:10: `ite_cond_eq_true` has been deprecated: Use `ite_eq_left_of_eq_true` instead
+
+Hint: Replace the deprecated name:
+  i̵t̵e̵_̵c̵o̵n̵d̵_̵e̵q̵_̵t̵r̵u̵e̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲_̲o̲f̲_̲e̲q̲_̲t̲r̲u̲e̲
+warning: GolDensity/VSym.lean:179:10: `ite_cond_eq_false` has been deprecated: Use `ite_eq_right_of_eq_false` instead
+
+Hint: Replace the deprecated name:
+  i̵t̵e̵_̵c̵o̵n̵d̵_̵e̵q̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲_̲o̲f̲_̲e̲q̲_̲f̲a̲l̲s̲e̲
+warning: GolDensity/VSym.lean:146:12: This simp argument is unused:
+  this
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [show q ≠ 0 by omega]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: GolDensity/VSym.lean:348:47: This simp argument is unused:
+  List.getElem?_map
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hg, himgs, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hgl]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: GolDensity/VSym.lean:348:66: This simp argument is unused:
+  List.getElem?_eq_getElem hgl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hg, himgs, List.getD_eq_getElem?_getD, List.getElem?_map]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [9055/9072] Replayed GolDensity.BnB
+warning: GolDensity/BnB.lean:241:15: This simp argument is unused:
+  Bool.and_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.all_eq_true, decide_eq_true_eq] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: GolDensity/BnB.lean:241:33: This simp argument is unused:
+  List.all_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.and_eq_true, decide_eq_true_eq] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [9056/9072] Replayed GolDensity.Assembly
+warning: GolDensity/Assembly.lean:166:17: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: GolDensity/Assembly.lean:166:17: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [9057/9072] Replayed GolDensity.General
+warning: GolDensity/General.lean:182:15: This simp argument is unused:
+  Bool.and_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.all_eq_true, decide_eq_true_eq] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: GolDensity/General.lean:182:33: This simp argument is unused:
+  List.all_eq_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Bool.and_eq_true, decide_eq_true_eq] at this
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: GolDensity/General.lean:294:4: Unused tactic linter: `push_cast` does nothing.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: GolDensity/General.lean:482:15: This simp argument is unused:
+  List.map_cons
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.map_nil, h1, h2, flipTree_eval]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: GolDensity/General.lean:482:30: This simp argument is unused:
+  List.map_nil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [List.map_cons, h1, h2, flipTree_eval]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [9058/9072] Replayed GolDensity.PerPhase
+info: GolDensity/PerPhase.lean:39:59: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+warning: GolDensity/PerPhase.lean:37:60: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: GolDensity/PerPhase.lean:37:60: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: GolDensity/PerPhase.lean:111:53: This simp argument is unused:
+  Prod.mk_add_mk
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [flat, Prod.fst_add, Prod.snd_add]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [9066/9072] Replayed GolDensity.VSymRow
+warning: GolDensity/VSymRow.lean:63:0: automatically included section variable(s) unused in theorem `VSym.cellOK_perm`:
+  hρ
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hρ in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: GolDensity/VSymRow.lean:78:0: automatically included section variable(s) unused in theorem `VSym.edgeOK_perm`:
+  hρiρ
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hρiρ in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+✔ [9072/9072] Built GolDensity.Certs.VSym7Orb7 (831s)
+Build completed successfully (9072 jobs).
+      837.60 real       799.82 user        41.32 sys
+         10423320576  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             2007095  page reclaims
+                 207  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 101  voluntary context switches
+              384522  involuntary context switches
+         66822499788  instructions retired
+         35591024525  cycles elapsed
+           297216072  peak memory footprint
