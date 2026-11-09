@@ -103,3 +103,5 @@ import GolDensity
 #print axioms period2_density_le_half_of_hperiod7
 #print axioms ThinCoupled.thinCoupled_sound
 #print axioms ThinCoupled.winCode_rotC
+#print axioms ThinCoupled.Proto6.allowed_rho
+#print axioms ThinCoupled.Proto6.glue_free_density_le
