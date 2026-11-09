@@ -1,0 +1,4 @@
+  outside A2 + EXTRA: 0 classes, frequency 0.00e+00: 
+  glue windows (outside A2) in the optimum: frequency 0.003231, 4 classes: 0x0391c 1.29e-03, 0x08af5 6.46e-04, 0x015aa 6.46e-04, 0x09d4e 6.46e-04
+  support: 69 classes saved
+3x10 A2 + rotation: 69286433 words, 10404278 orbit rows, 3885231 variables (297 rotation); value 0.502100 (Optimal; setup 126s, LP 5333s)

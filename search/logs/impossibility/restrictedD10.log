@@ -1,0 +1,12 @@
+  verified bound of this certificate over all 176378 orbit rows: 0.502100776 (max violation 6.14e-07, 84908 rows within 1e-7 of tight)
+  outside A2 + EXTRA: 0 classes, frequency 0.00e+00: 
+  glue windows (outside A2) in the optimum: frequency 0.003231, 4 classes: 0x0391c 1.29e-03, 0x08af5 6.46e-04, 0x015aa 6.46e-04, 0x09d4e 6.46e-04
+3x10 A2 + rotation: 1399625 words, 176378 orbit rows, 152060 variables (125 rotation); value 0.502100 (Optimal; setup 2s, LP 1s)
+  verified bound of this certificate over all 496771 orbit rows: 0.501292576 (max violation 6.32e-07, 228179 rows within 1e-7 of tight)
+  outside A2 + EXTRA: 0 classes, frequency 0.00e+00: 
+  glue windows (outside A2) in the optimum: frequency 0.020672, 3 classes: 0x0391c 1.03e-02, 0x015aa 5.17e-03, 0x08af5 5.17e-03
+3x11 A2 + rotation: 3948753 words, 496771 orbit rows, 421027 variables (125 rotation); value 0.501292 (Optimal; setup 6s, LP 4s)
+  verified bound of this certificate over all 1416878 orbit rows: 0.501294071 (max violation 2.20e-06, 625591 rows within 1e-7 of tight)
+  outside A2 + EXTRA: 0 classes, frequency 0.00e+00: 
+  glue windows (outside A2) in the optimum: frequency 0.020672, 3 classes: 0x0391c 1.03e-02, 0x08af5 5.17e-03, 0x015aa 5.17e-03
+3x12 A2 + rotation: 11288346 words, 1416878 orbit rows, 1166018 variables (125 rotation); value 0.501292 (Optimal; setup 20s, LP 13s)
