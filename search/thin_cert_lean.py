@@ -122,6 +122,7 @@ def main():
         f.write(f"import GolDensity.ThinCoupled.KT\n\nset_option maxRecDepth 100000\n\nnamespace ThinCoupled.Proto{k}\n\n/-- zq: {len(zk)} window codes. -/\n"
                 f"noncomputable def Zt : KT :=\n{tree(zk, zv, lean_int)}\n\nend ThinCoupled.Proto{k}\n")
     # successor masks of the allowed set: key a * 64 + b -> 64-bit mask of allowed c
+    # (kept as Python ints: numpy would turn masks >= 2^63 into floats and drop low bits)
     mk, mv = [], []
     for a in range(64):
         for b in range(64):
@@ -130,7 +131,7 @@ def main():
                 mk.append(a * 64 + b); mv.append(m)
     with open(f'{ROOT}/Proto{k}/Mask.lean', 'w') as f:
         f.write(f"import GolDensity.ThinCoupled.KT\n\nset_option maxRecDepth 100000\n\nnamespace ThinCoupled.Proto{k}\n\n/-- successor masks: {len(mk)} pairs. -/\n"
-                f"noncomputable def Mt : KT :=\n{tree(np.array(mk), np.array(mv), lean_int)}\n\nend ThinCoupled.Proto{k}\n")
+                f"noncomputable def Mt : KT :=\n{tree(np.array(mk), mv, lean_int)}\n\nend ThinCoupled.Proto{k}\n")
     imports = "\n".join(f"import GolDensity.ThinCoupled.Proto{k}.{m}" for m in mods + ['Z', 'Mask'])
     ht = lambda name, nmod: tree(np.arange(nmod), [f'{name}{g}' for g in range(nmod)], lambda s: s)
     with open(f'{ROOT}/Proto{k}/Tables.lean', 'w') as f:
