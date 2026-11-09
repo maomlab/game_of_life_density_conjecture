@@ -15,6 +15,59 @@ See `paper/gol_density.pdf`.
 The directions below are ordered by expected value per unit of effort. Each one has a concrete
 first step and a stopping rule, so that effort goes where it pays.
 
+## Status and priorities for a period-2 proof (2026-11-08)
+
+**Where we stand.**
+- **Lean, new since 2026-11-06** (standard axioms):
+  - vertical periods ≤ 7;
+  - laminations by stripes or dead slabs (w ≤ 6);
+  - double stripes rigid; complementary configurations = double stripes;
+  - the soundness layer for coupled thin certificates;
+  - the first end-to-end use of it: glue-free (all windows in A2) density ≤ 0.506495 (3×6).
+- **Computation:**
+  - the coupled A2 thin LP is 1/2 at 3×11 (certificate verified ≤ 0.5000035; exact rational
+    certificate ≤ 0.500004);
+  - glue gives no advantage up to height 6;
+  - from height 7 it helps a little (0x09d4e for single windows, 8 classes D for clusters), with
+    gains halving per row and gone at 3×11 in every test so far (A2 + 0x09d4e full; A2 + D
+    restricted to the 3×9 support).
+- **Path to a full proof if the evidence holds:**
+  - (O2) the full coupled 3×11 LP is exactly 1/2 (glue completeness);
+  - (O1) an exact certificate at 1/2;
+  - (O3) a Lean check at scale (3×11 as built: about 1 000 CPU-h, 32 GB) plus the soundness layer
+    (done).
+- **On hold:** option C (vertical periods + capping, which is not uniform; matching).
+
+**Can begin now (independent of the running jobs).**
+1. **Exactness (O1), SoPlex-style iterative refinement.** Re-solve the residual LP with scaled
+   residuals a few times (each round gains about 6 digits), then reconstruct rationals on the
+   active set, or snap h_V and z once the residuals are about 10⁻¹⁵ and finish h_H by integer
+   Bellman–Ford. Needed for any proof, the glue-free theorem included.
+2. **Lean at scale (O3) on 3×8.**
+   - Packed tables (about 40× smaller), modules importing only their table slices, a faster
+     kernel check (incremental keys, precomputed window terms, testBit).
+   - A secondary LP for a compact optimal certificate.
+   - Regenerate the 3×8 data (mask bug).
+   - Target: the full 3×8 check under 1 CPU-h and 10 GB, giving a Lean theorem "glue-free density
+     ≤ 0.503187". It is the long pole and is useful whatever happens at 3×11.
+3. **Glue structure (O2), analysis.**
+   - What do the dangerous classes D have in common, and why do their fakes die with the glue-free
+     ones at height 11?
+   - Aim at a lemma: words with glue have slack under an extended certificate (a local glue cost
+     combined with coupling, using the κ machinery).
+   - Cheap, mostly thinking plus small LPs.
+
+**Waits for the running jobs.**
+- **Restricted A2 ∪ D on the 3×10 support at 3×11–3×12** (about 1.5 h):
+  - above 1/2 → glue helps at 3×11, so move to taller or wider windows (3×12, 4×9–4×10 with D) and
+    find where the glue-assisted fakes die;
+  - = 1/2 → class generation at heights 10–11 for further dangerous classes, then O2.
+- **The full A2 ∪ D run at 3×11** (22 CPU-h, no progress visible): decisive for D if it finishes.
+- **The size of the Lean effort at 3×11** depends on both: invest after O2 looks settled at a fixed
+  window.
+- The joint-LP extension for a rigorous A2 ∪ D upper bound: only if the restricted bounds stay at
+  1/2.
+
 ## The glue-free sector certifies at 3×11 (2026-11-07)
 
 This corrects the decision recorded for option A in the next section.
