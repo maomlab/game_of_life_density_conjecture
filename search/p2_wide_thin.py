@@ -17,7 +17,8 @@ SAVE=file.npy keeps it; SOLVER=pdlp with PDLP_TOL sets the duality-gap tolerance
 the solver's progress.
 HKEY=h, VKEY=v: transfers on the centred h rows (horizontal) and v rows (vertical) only (fewer
 variables; value >= the full LP).
-EXTRA=0x..,0x.. adds classes to A2 (any number of occurrences).
+EXTRA=0x..,0x.. adds classes to A2 (any number of occurrences); CLASSES=file.json restricts to
+listed classes (lower bound); SUPPORT_ALL_OUT=file.json saves every class of the optimum.
 SECTOR=A2g1 (GMAX=g): every 3x3 window admissible, at most one (g) outside A2 (a restriction of the full LP: a
 lower bound on it).
 usage: [W=4] [SECTOR=A2|A2g1|full] [ROT=1] [SOLVER=ipm|pdlp] [VERIFY=1] python3 p2_wide_thin.py K [K ...]   (run from search/)"""
@@ -50,6 +51,10 @@ def setup(Wd, sector):
         ok2 |= np.isin(canon_table(), extra) & adm
     if sector == 'A2':
         good3 &= ok2
+    if os.environ.get('CLASSES'):                  # restrict to the listed classes (a lower bound)
+        import json
+        from p2_glue_vocab import canon_table
+        good3 &= np.isin(canon_table(), np.array(json.load(open(os.environ['CLASSES']))))
     r = np.arange(64)
     A, B, C = np.meshgrid(r, r, r, indexing='ij')
     code = np.zeros(A.shape, dtype=np.int64)
@@ -356,6 +361,18 @@ def solve(Wd, k, sector, rot, T):
         if os.environ.get('SUPPORT_OUT'):
             import json
             json.dump([[c, m] for c, m in top], open(os.environ['SUPPORT_OUT'], 'w'))
+        if os.environ.get('SUPPORT_ALL_OUT'):      # every class with mass, for CLASSES= runs
+            import json
+            allc = set()
+            for j in range(k - 2):
+                c3 = np.zeros(N, dtype=np.int64)
+                for jj in range(3):
+                    rr = x[:, j + jj].astype(np.int64)
+                    c3 |= (rr & 7) << (3 * jj)
+                    c3 |= ((rr >> 3) & 7) << (9 + 3 * jj)
+                allc |= set(canon[c3[mu > 1e-9]].tolist())
+            json.dump(sorted(int(c) for c in allc), open(os.environ['SUPPORT_ALL_OUT'], 'w'))
+            print(f"  support: {len(allc)} classes saved", flush=True)
     if os.environ.get('SAVE'):
         np.save(os.environ['SAVE'], xs)
         np.savez(os.environ['SAVE'].replace('.npy', '_index.npz'), oH=lp['oH'], oV=lp['oV'], orbs=lp['orbs'])
