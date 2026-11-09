@@ -104,9 +104,15 @@ This corrects the decision recorded for option A in the next section.
 
 **Lean prototype measurements (stage 3, 2026-11-08; `search/thin_cert_*.py`, `thin_chk_gen.py`,
 `GolDensity/ThinCoupled/Proto6*`).**
-- **3×6:** `Proto6.proto6_ok : ThinCoupledOK 6 …` at c ≈ 0.506495 is proved (64 modules, 2 429 CPU-s,
-  ≤ 9.5 GB each, standard axioms). The end-to-end density theorem needs the rotation closure of the
-  allowed set (in progress: a loop over the 4 096 successor masks).
+- **3×6, end to end:** `ThinCoupled.Proto6.glue_free_density_le` proves that every configuration whose
+  3×3 pair windows all lie in A2 has density ≤ 6373180/12582912 ≈ 0.506495 (integrated, standard
+  axioms; 64 check modules, about 40 CPU-min, ≤ 9.4 GB each).
+  - `allowed_rho` (A2 is rotation-closed) is a check over the set bits of the 4 096 successor masks
+    (0.2 s), using ρ⁴ = id.
+  - **Bug found and fixed:** NumPy had turned 64-bit masks ≥ 2⁶³ into floats, so the first
+    `allowed` was A2 minus 33 codes, the all-dead window among them, and nearly vacuous. The
+    regenerated masks agree with A2 on all 2¹⁸ codes, independently re-checked. The untracked
+    3×8 data must be regenerated.
 - **3×8:** an exact certificate at c = 6331561/12582912 ≈ 0.503187 (6·10⁵ horizontal, 4.9·10⁵
   vertical potentials, about 38 bits each), verified in Python on all 2 230 475 words.
   - Lean as built: 524 MB of `.olean` (about 400 bytes per entry, binary search trees), 12.4 ms per
