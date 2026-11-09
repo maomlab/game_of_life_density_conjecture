@@ -63,8 +63,12 @@ value), **0.501292 at 3×11 and 0.501292 at 3×12**.
 - Glue frequency 0.021 in classes 0x0391c, 0x015aa and 0x08af5.
 - So the full coupled LP at 3×11 is ≥ 0.501292: the full period-2 conjecture has no certificate on
   coupled 3×11 windows. The glue-free sector (A2 alone = 1/2 at 3×11) is unaffected.
-- The plateau must end (else a configuration of density > 1/2 would exist on these classes); where
-  it ends is the smallest height a full certificate could have (3×13, 3×14 running).
+- The plateau must end (else a configuration of density > 1/2 would exist on these classes).
+  **It ends at 3×14:** 0.501002 at 3×13 (glue 0.016), 0.500000 at 3×14 (bound 0.5000043, glue about
+  4·10⁻⁶).
+- So far a staircase: glue-free fakes end at height 11, fakes with the dangerous glue classes at
+  14. The question is whether more glue classes push it higher. Base set (69 classes) plus one
+  window of any class at 3×12, 3×13 is running.
 
 **Waits for the running jobs (as planned before the result above).**
 - **Restricted A2 ∪ D on the 3×10 support at 3×11–3×12** (about 1.5 h):

@@ -49,12 +49,16 @@ def setup(Wd, sector):
         from p2_glue_vocab import canon_table
         extra = [int(c, 16) for c in os.environ['EXTRA'].split(',')]
         ok2 |= np.isin(canon_table(), extra) & adm
+    if os.environ.get('CLASSES'):                  # restrict to the listed classes (a lower bound);
+        import json                                # with SECTOR=A2g they are the base set instead
+        from p2_glue_vocab import canon_table
+        incl = np.isin(canon_table(), np.array(json.load(open(os.environ['CLASSES']))))
+        if sector.startswith('A2g'):
+            ok2 = adm & incl
+        else:
+            good3 &= incl
     if sector == 'A2':
         good3 &= ok2
-    if os.environ.get('CLASSES'):                  # restrict to the listed classes (a lower bound)
-        import json
-        from p2_glue_vocab import canon_table
-        good3 &= np.isin(canon_table(), np.array(json.load(open(os.environ['CLASSES']))))
     r = np.arange(64)
     A, B, C = np.meshgrid(r, r, r, indexing='ij')
     code = np.zeros(A.shape, dtype=np.int64)
