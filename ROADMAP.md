@@ -57,7 +57,16 @@ first step and a stopping rule, so that effort goes where it pays.
      combined with coupling, using the κ machinery).
    - Cheap, mostly thinking plus small LPs.
 
-**Waits for the running jobs.**
+**Result (2026-11-09): glue helps at 3×11.** Restricted to the 69 classes of the A2 ∪ D optimum at
+3×10 (a lower bound for the full LP), the coupled LP gives 0.502100 (3×10, equal to the full A2 ∪ D
+value), **0.501292 at 3×11 and 0.501292 at 3×12**.
+- Glue frequency 0.021 in classes 0x0391c, 0x015aa and 0x08af5.
+- So the full coupled LP at 3×11 is ≥ 0.501292: the full period-2 conjecture has no certificate on
+  coupled 3×11 windows. The glue-free sector (A2 alone = 1/2 at 3×11) is unaffected.
+- The plateau must end (else a configuration of density > 1/2 would exist on these classes); where
+  it ends is the smallest height a full certificate could have (3×13, 3×14 running).
+
+**Waits for the running jobs (as planned before the result above).**
 - **Restricted A2 ∪ D on the 3×10 support at 3×11–3×12** (about 1.5 h):
   - above 1/2 → glue helps at 3×11, so move to taller or wider windows (3×12, 4×9–4×10 with D) and
     find where the glue-assisted fakes die;
