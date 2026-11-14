@@ -221,9 +221,17 @@ cells that sends each stator to one of its 8 neighbours.
   (5,3), no Hall violator exists among all configurations and all stator sets invariant under the
   family vector (`gol_density.hall.family_hall_test`: a longest-path computation on a labelled
   de Bruijn graph, up to 1.3·10⁷ states).
-- **Exact, new:** the same for every configuration of vertical period 3, 4, 5, 6 and every
-  stator set of that vertical period (`vperiod_hall_test`; period 6: 11 736 534 cyclic words, the
-  count of the C closure tool, 6.7·10⁶ labelled edges, 25 s).
+- **Exact, new:** the same for every configuration of vertical period 3 to 7 and every stator
+  set of that vertical period (`vperiod_hall_test`; period 7: 177 847 707 cyclic words, the count
+  of the C closure tool, 8.2·10⁷ labelled edges, 7 min).
+- **Exact, new: H1 holds for still lifes, by a local rule.** If every live cell has at most 3
+  live neighbours (Elkies' hypothesis; every still life), each live cell can split one unit among
+  its dead neighbours, as a function of its own 3×3 neighbourhood, in quarters, so that no dead
+  cell receives more than one unit. The rule (72 numbers in {0, 1/4, 1/2} up to the square's
+  symmetries) is verified in integer arithmetic on all 4 364 936 patches of 5×5 cells
+  (`hall.verify_degree3_rule`). By Hall's theorem the live cells inject into adjacent dead cells.
+  This is a 5×5 certificate for Elkies' theorem of a new kind (a matching, not a potential), and
+  the template for a decorated certificate in period 2.
 - Controls: matching to edge neighbours only, or to corner neighbours only, fails in (3,1), (3,2),
   (4,1) and for vertical periods 3 and 4, and the test finds the violators. So H1 has no slack in
   the choice of neighbourhood.
@@ -245,17 +253,18 @@ cells that sends each stator to one of its 8 neighbours.
 **Plan, falsification first.**
 1. *Exact tests at scale* (days; cluster for the largest).
    - Families with |a| + |b| = 9–11 (needs the labelled graph in C: (10,1) has 10⁸ core states).
-   - Vertical periods 7 and 8 (period 7 is running locally; beyond that the labelled column
-     graph has to be built in C).
+   - Vertical period 8 and beyond (the labelled column graph has to be built in C).
    - Stator sets invariant only under a multiple of the family vector.
    - Decision: one violator kills H1. Then find the least radius R for which the radius-R
      version survives, and continue with it; bounded radius is all the argument needs.
 2. *The tight sets* (thinking plus small computations). In a density-1/2 oscillator the matching
    is perfect and the sets with |N_D(U)| = |U| form a lattice (Dulmage–Mendelsohn). Describe it
    for the witnesses and the stripe phases. A proof has to be exact there.
-3. *Warm-up theorem: H1 for still lifes.* Elkies' proof is a local discharging. Is there a local
-   rule for the radius-1 matching in still lifes (an LP over transport rules on 5×5 patterns)? If
-   yes, it is a new formal statement with a small certificate and the machinery for step 4.
+3. *H1 for still lifes: found (above); to be put in Lean.* The kernel check is one bitsliced
+   computation over 2²⁵ patches; Hall's theorem for infinite families is in Mathlib. For period 2
+   the same LP with 3×3 pair-window context cannot succeed on locally valid patches (it would be
+   a 5×5 window certificate); on real data, each of the three witnesses alone has a perfect rule
+   with 3×3 context, the three together need 5×5 context (least load 1.056 with 3×3).
 4. *Proof attempts for period 2.* Candidates, all open:
    - an inductive construction of the matching row by row, with an invariant on the frontier
      found by counterexample-guided search (the invariant is a local constraint on configurations
@@ -302,10 +311,10 @@ Lean check arrays for a sector theorem if Q1 and Q3 come back favourable.
 
 | # | idea | first step | stop when | state |
 |---|---|---|---|---|
-| 1 | H1 exact tests at scale (track B.1) | labelled graph in C; families to \|a\|+\|b\| = 11; vertical periods 7, 8 | a violator, or the sizes are exhausted | families r ≤ 8 and vertical periods ≤ 6 done in Python |
+| 1 | H1 exact tests at scale (track B.1) | labelled graph in C; families to \|a\|+\|b\| = 11; vertical period 8 | a violator, or the sizes are exhausted | families r ≤ 8 and vertical periods ≤ 7 done in Python |
 | 2 | Closure at the next scale (Q3) | cluster units 30–33 | new classes found or not | units written |
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×10 done locally |
-| 4 | H1 for still lifes by a local rule (track B.3) | LP over one-hop transport rules on 5×5 still-life patterns | feasible (then Lean), or infeasible at 7×7 | not started |
+| 4 | H1 for still lifes by a local rule (track B.3) | Lean: bitsliced check of the stored rule, then Hall | a verified theorem | rule found and verified exactly in Python |
 | 5 | Tight sets of the matching (track B.2) | Dulmage–Mendelsohn decomposition on the witnesses | a description, or no pattern | not started |
 | 6 | Exact vertex by a modular solve (track A) | Dixon lifting on the 3×8 basis | 3×8 exact, then 3×11 | float-LU version works to 2.7·10⁵ variables |
 | 7 | Lean packed tables at 3×8 (track A) | regenerate the 3×8 data, time all modules | under 1 CPU-hour and 10 GB, or not | one module measured |

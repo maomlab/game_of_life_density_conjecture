@@ -79,6 +79,28 @@ Coupled thin LP, glue-free A3 sector (`results/local/a3_series_3x7_10.log`):
 - The three witness oscillators have perfect radius-1 matchings (#S = #D = 32, 10 560 and 6 912
   on their tori).
 
+### H1 for still lifes by a local rule (new)
+
+- **Statement.** Let L be a set of cells of ℤ² in which every cell has at most 3 of its 8
+  neighbours in L (Elkies' hypothesis; every still life). There is a rule that tells each cell of
+  L how to split one unit among its neighbours outside L, depending only on its 3×3
+  neighbourhood, such that no cell outside L receives more than one unit.
+- **The rule.** Found by LP (minimize the largest load over all admissible 5×5 patches; optimum
+  exactly 1). Invariant under the 8 symmetries of the square; 72 free numbers, all in
+  {0, 1/4, 1/2}. Stored in `src/gol_density/data/matching_rule_deg3.json`.
+- **Verification** (`hall.verify_degree3_rule`, integer arithmetic): largest load 4/4 on all
+  4 364 936 patches in which only the 8 neighbours of the centre are constrained; also on the
+  4 006 830 patches with every visible cell constrained and the 245 567 still-life patches.
+- **Consequences.** Hall's condition for every finite set of live cells, hence an injection from
+  live cells to adjacent dead cells; #(L ∩ Q) ≤ #(cells outside L in Q or next to Q) for every
+  finite Q; density ≤ 1/2 (Elkies' theorem) from a 5×5 certificate of a new kind.
+- **A fully decoupled check does not exist**: if each neighbour's outer cells are maximized
+  independently, the least possible load is 10/9, so the 5×5 consistency is needed.
+- **Period 2 on real data.** The same LP with pair-window contexts, on the three witnesses: each
+  alone has a perfect rule with 3×3 context (5, 8 and 7 stator contexts up to symmetry); the
+  three together need 5×5 context (least largest load 1.0556 with 3×3). The witnesses have only
+  6, 15 and 12 kinds of stators up to symmetry at 5×5 and 7×7.
+
 ### H1 on vertical periods; local rules; the shape of the witnesses
 
 - **H1 holds for vertical periods 3–6** (`hall.vperiod_hall_test`): every configuration of
@@ -90,9 +112,10 @@ Coupled thin LP, glue-free A3 sector (`results/local/a3_series_3x7_10.log`):
   | 4 | 50 523 | 2 181 | 27 273 | 2 |
   | 5 | 803 109 | 27 347 | 943 071 | 2 |
   | 6 | 11 736 534 | 65 806 | 6 732 029 | 2 |
+  | 7 | 177 847 707 | 318 045 | 82 133 965 | 2 |
 
-  The word counts for p = 5, 6 are those of `csrc/vper_tight`. Edge-only and corner-only matchings
-  fail for p = 3, 4 (controls). Period 7 is running (`results/local/hall_vperiod_7.log`).
+  The word counts for p = 5, 6, 7 are those of `csrc/vper_tight`. Edge-only and corner-only
+  matchings fail for p = 3, 4 (controls). (`results/local/hall_vperiod_{6,7}.log`)
 - **Simple local rules fail on the witnesses.** Each stator splits one unit among its dead
   neighbours; the load of a dead cell must stay ≤ 1. Weights 1/(number of stators around the dead
   cell): largest load exactly 1 over all 7 309 period-2 orbits of tori with 3–18 cells (every

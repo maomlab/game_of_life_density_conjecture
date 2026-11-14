@@ -387,3 +387,107 @@ def vperiod_hall_test(p: int, maxpass: int = 2000, adjacency: str = "king") -> V
     max_def = int(g[empty].max())
     return VPeriodHallResult(p, n_words, len(x), len(nodes), E, (not diverged) and max_def <= 0, max_def,
                              int(g.max()), int(passes), diverged)
+
+
+# ---------------------------------------------------------------------------------------------
+# a local matching rule for sets of maximum degree 3 (still lifes)
+# ---------------------------------------------------------------------------------------------
+
+#: neighbour offsets (row, column) in the bit order of the rule's 8-bit neighbourhood patterns
+RULE_OFFSETS = [(dr, dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if (dr, dc) != (0, 0)]
+
+
+def degree3_rule() -> tuple[np.ndarray, int]:
+    """The stored local matching rule for sets of maximum degree 3.
+
+    Let L be a set of cells in which every cell has at most 3 of its 8 neighbours in L (every still
+    life is one; this is the hypothesis of Elkies' theorem).  The rule tells each cell of L how to
+    split one unit among its neighbours outside L, as a function of its own 3x3 neighbourhood
+    only.  Returns ``(F, den)``: ``F[pattern * 8 + k]`` is the amount, in units of 1/den, that a
+    cell with neighbourhood ``pattern`` (bit i = neighbour ``RULE_OFFSETS[i]`` is in L) sends to its
+    neighbour in direction k.  den = 4: the amounts are 0, 1/4 and 1/2.
+
+    :func:`verify_degree3_rule` checks that no cell outside L ever receives more than one unit.
+    Consequences (Hall's theorem): the cells of L inject into adjacent cells outside L; for every
+    finite region Q, #(L in Q) is at most the number of cells outside L in Q or next to Q; the
+    density of L is at most 1/2.  The rule was found by linear programming (2026-11-14) and is one
+    vertex of a polytope of valid rules; it is invariant under the 8 symmetries of the square.
+    """
+    import json
+    from importlib import resources
+
+    d = json.loads(resources.files("gol_density").joinpath("data", "matching_rule_deg3.json").read_text())
+    assert [tuple(o) for o in d["offsets"]] == RULE_OFFSETS
+    den = int(d["denominator"])
+    F = np.zeros(256 * 8, dtype=np.int64)
+    for key, (num, q) in d["rule"].items():
+        pat, k = key.split(":")
+        F[int(pat, 16) * 8 + int(k)] = num * den // q
+    return F, den
+
+
+def verify_degree3_rule(F: np.ndarray | None = None, den: int | None = None, hypothesis: str = "inner"):
+    """Exact check of a local matching rule on every admissible 5x5 patch with a centre outside L.
+
+    ``hypothesis`` says which patches are admissible:
+
+    * ``"inner"`` (the weakest, so the strongest statement): each of the 8 neighbours of the centre
+      that is in L has at most 3 neighbours in L (their neighbourhoods lie inside the patch);
+      nothing is assumed about the outer ring.  4 364 936 patches.
+    * ``"visible"``: every cell of L in the patch has at most 3 visible neighbours in L.
+      4 006 830 patches.
+    * ``"still"``: the patch is not refuted as part of a still life.  245 567 patches.
+
+    Checked in integer arithmetic: every neighbourhood pattern with at most 3 neighbours in L sends
+    exactly one unit, and only to neighbours outside L; in every admissible patch the centre
+    receives at most one unit.  Returns ``(valid, patches, largest_load, den)``.
+    """
+    if F is None:
+        F, den = degree3_rule()
+    bit = lambda r, c: 5 * r + c  # noqa: E731
+    codes = np.arange(1 << 25, dtype=np.int64)
+    codes = codes[((codes >> bit(2, 2)) & 1) == 0]
+    cells = [(2 + dr, 2 + dc) for dr, dc in RULE_OFFSETS] if hypothesis == "inner" else \
+        [(r, c) for r in range(5) for c in range(5)]
+    for r, c in cells:
+        nbs = [(r + dr, c + dc) for dr, dc in RULE_OFFSETS if 0 <= r + dr < 5 and 0 <= c + dc < 5]
+        hid = 8 - len(nbs)
+        cnt = sum((codes >> bit(a, b)) & 1 for a, b in nbs)
+        live = ((codes >> bit(r, c)) & 1) == 1
+        if hypothesis == "still":
+            good = np.where(live, (cnt <= 3) & (cnt + hid >= 2), ~((cnt == 3) & (hid == 0)))
+        else:
+            good = ~live | (cnt <= 3)
+        codes = codes[good]
+    ok = True
+    for pat in range(256):
+        if bin(pat).count("1") <= 3:
+            sent = [int(F[pat * 8 + k]) for k in range(8)]
+            ok &= sum(sent) == den and all(s >= 0 for s in sent)
+            ok &= all(sent[k] == 0 for k in range(8) if (pat >> k) & 1)        # nothing is sent into L
+    load = np.zeros(len(codes), dtype=np.int64)
+    for dr, dc in RULE_OFFSETS:
+        r, c = 2 + dr, 2 + dc
+        live = ((codes >> bit(r, c)) & 1) == 1
+        pat = np.zeros(len(codes), dtype=np.int64)
+        for i, (er, ec) in enumerate(RULE_OFFSETS):
+            pat |= ((codes >> bit(r + er, c + ec)) & 1) << i
+        back = RULE_OFFSETS.index((-dr, -dc))                                   # direction towards the centre
+        load += np.where(live, F[pat * 8 + back], 0)
+    largest = int(load.max())
+    return bool(ok and largest <= den), len(codes), largest, den
+
+
+def apply_degree3_rule(live: np.ndarray) -> np.ndarray:
+    """Load received by every cell of a torus configuration under the stored rule, in units of 1/4
+    (the cells of L receive 0)."""
+    F, _ = degree3_rule()
+    L = np.asarray(live, dtype=np.int64)
+    pat = np.zeros(L.shape, dtype=np.int64)
+    for i, (dr, dc) in enumerate(RULE_OFFSETS):
+        pat |= np.roll(L, (-dr, -dc), axis=(0, 1)) << i
+    load = np.zeros(L.shape, dtype=np.int64)
+    for k, (dr, dc) in enumerate(RULE_OFFSETS):
+        sent = np.where(L == 1, F[pat * 8 + k], 0)        # what each cell sends in direction k
+        load += np.roll(sent, (dr, dc), axis=(0, 1))      # arrives at the neighbour in that direction
+    return load

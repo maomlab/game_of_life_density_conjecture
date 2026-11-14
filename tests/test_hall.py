@@ -84,3 +84,45 @@ def test_h1_holds_for_vertical_period_5():
     res = hall.vperiod_hall_test(5)
     assert res.words == 803109            # the count of csrc/vper_tight
     assert res.holds and res.max_lead == 2
+
+
+def test_degree3_matching_rule_for_still_lifes():
+    """The stored local rule is a fractional matching on every still-life patch (exact check)."""
+    valid, patches, largest, den = hall.verify_degree3_rule(hypothesis="still")
+    assert valid and patches == 245567 and largest == den == 4
+
+
+@pytest.mark.slow
+def test_degree3_matching_rule_under_elkies_hypothesis():
+    """... and on every patch in which live cells have at most 3 live neighbours; even when only the
+    8 neighbours of the centre are constrained."""
+    valid, patches, largest, den = hall.verify_degree3_rule(hypothesis="visible")
+    assert valid and patches == 4006830 and largest == den == 4
+    valid, patches, largest, den = hall.verify_degree3_rule(hypothesis="inner")
+    assert valid and patches == 4364936 and largest == den == 4
+
+
+def test_a_broken_rule_is_rejected():
+    F, den = hall.degree3_rule()
+    bad = F.copy()
+    pat = 0b00000010                      # one live neighbour (above); move a quarter onto another dead neighbour
+    ks = [k for k in range(8) if F[pat * 8 + k] > 0]
+    bad[pat * 8 + ks[0]] += 1
+    bad[pat * 8 + ks[1]] -= 1
+    valid, _, largest, _ = hall.verify_degree3_rule(bad, den, hypothesis="still")
+    assert largest >= den                 # still a unit in total; the check decides
+    worse = F.copy()
+    worse[pat * 8 + ks[0]] += 1           # sends more than one unit
+    assert not hall.verify_degree3_rule(worse, den, hypothesis="still")[0]
+
+
+def test_rule_applied_to_still_lifes():
+    """On actual still lifes every dead cell receives at most 4 quarters and the total is #live."""
+    stripes = np.zeros((8, 8), dtype=int)
+    stripes[::2, :] = 1
+    blocks = np.zeros((8, 8), dtype=int)
+    blocks[0:2, 0:2] = blocks[0:2, 4:6] = blocks[4:6, 0:2] = blocks[4:6, 4:6] = 1
+    for x in (stripes, blocks):
+        assert np.array_equal(life.step(x), x)
+        load = hall.apply_degree3_rule(x)
+        assert load.max() <= 4 and load[x == 1].max() == 0 and load.sum() == 4 * x.sum()
