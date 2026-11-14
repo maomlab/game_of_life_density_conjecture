@@ -79,6 +79,37 @@ Coupled thin LP, glue-free A3 sector (`results/local/a3_series_3x7_10.log`):
 - The three witness oscillators have perfect radius-1 matchings (#S = #D = 32, 10 560 and 6 912
   on their tori).
 
+### H1 on vertical periods; local rules; the shape of the witnesses
+
+- **H1 holds for vertical periods 3–6** (`hall.vperiod_hall_test`): every configuration of
+  vertical period p, every stator set of vertical period p, finite or periodic horizontally.
+
+  | p | cyclic words | words on bi-infinite walks | labelled edges | largest lead |
+  |---|---|---|---|---|
+  | 3 | 3 720 | 160 | 2 357 | 1 |
+  | 4 | 50 523 | 2 181 | 27 273 | 2 |
+  | 5 | 803 109 | 27 347 | 943 071 | 2 |
+  | 6 | 11 736 534 | 65 806 | 6 732 029 | 2 |
+
+  The word counts for p = 5, 6 are those of `csrc/vper_tight`. Edge-only and corner-only matchings
+  fail for p = 3, 4 (controls). Period 7 is running (`results/local/hall_vperiod_7.log`).
+- **Simple local rules fail on the witnesses.** Each stator splits one unit among its dead
+  neighbours; the load of a dead cell must stay ≤ 1. Weights 1/(number of stators around the dead
+  cell): largest load exactly 1 over all 7 309 period-2 orbits of tori with 3–18 cells (every
+  lattice a·b = N, every shear), but 1.16, 1.12 and 1.22 on the (10,1), (7,4) and 8×14 witnesses.
+  Uniform weights: 1.33 on small tori. So small tori do not show the difficulty; the large
+  oscillators do.
+- **Matchings in the witnesses are not rigid.** In all three, every stator has at least 3 dead
+  neighbours; in the (10,1) and (7,4) oscillators every one of the 25 920 and 44 352 stator–dead
+  edges of the supercell lies in some perfect matching (one strongly connected component of the
+  alternating graph), and no stator has a forced partner.
+- **Both family witnesses are glide oscillators**: generation 1 is generation 0 shifted by half
+  the word period (72 of 144; 88 of 176), and the second half of each word is the first half with
+  the two rotor types exchanged. Stators, dead cells and rotors each fill one third of the (10,1)
+  oscillator. Nine of the thirteen glue crystals of the archive had a glide too.
+- H1 on all period-2 orbits of tori with 29 and 30 cells: running
+  (`results/local/hall_tori_29_30.log`).
+
 ### Restructuring
 
 - Roadmap and log archived; new `ROADMAP.md`.

@@ -221,8 +221,18 @@ cells that sends each stator to one of its 8 neighbours.
   (5,3), no Hall violator exists among all configurations and all stator sets invariant under the
   family vector (`gol_density.hall.family_hall_test`: a longest-path computation on a labelled
   de Bruijn graph, up to 1.3·10⁷ states).
-- Controls: matching to edge neighbours only, or to corner neighbours only, fails in (3,1), (3,2)
-  and (4,1), and the test finds the violators. So H1 has no slack in the choice of neighbourhood.
+- **Exact, new:** the same for every configuration of vertical period 3, 4, 5, 6 and every
+  stator set of that vertical period (`vperiod_hall_test`; period 6: 11 736 534 cyclic words, the
+  count of the C closure tool, 6.7·10⁶ labelled edges, 25 s).
+- Controls: matching to edge neighbours only, or to corner neighbours only, fails in (3,1), (3,2),
+  (4,1) and for vertical periods 3 and 4, and the test finds the violators. So H1 has no slack in
+  the choice of neighbourhood.
+- Simple local rules for a fractional matching (each stator splits its unit among its dead
+  neighbours, uniformly or in proportion to 1/(number of stators around the dead cell)) overload
+  no dead cell on any of the 7 309 period-2 orbits of tori ≤ 18 cells for the second rule, but
+  overload by 12–22% on the three witness oscillators. In the witnesses every stator–dead edge
+  lies in some perfect matching and no stator has a forced partner: matchings are plentiful, yet
+  not given by these rules.
 - The largest lead (stators of U minus their dead neighbours, counted over a prefix of the word)
   is ≤ 2 in every family tested, while the density potentials grow with the family (up to 8).
 - The slab excess: for vertical periods p = 4…8 the largest excess #S − #D of any block of
@@ -235,8 +245,8 @@ cells that sends each stator to one of its 8 neighbours.
 **Plan, falsification first.**
 1. *Exact tests at scale* (days; cluster for the largest).
    - Families with |a| + |b| = 9–11 (needs the labelled graph in C: (10,1) has 10⁸ core states).
-   - Vertical periods p ≤ 6 or 7 (the labelled column graph; covers stator sets of vertical
-     period p in all configurations of vertical period p).
+   - Vertical periods 7 and 8 (period 7 is running locally; beyond that the labelled column
+     graph has to be built in C).
    - Stator sets invariant only under a multiple of the family vector.
    - Decision: one violator kills H1. Then find the least radius R for which the radius-R
      version survives, and continue with it; bounded radius is all the argument needs.
@@ -292,7 +302,7 @@ Lean check arrays for a sector theorem if Q1 and Q3 come back favourable.
 
 | # | idea | first step | stop when | state |
 |---|---|---|---|---|
-| 1 | H1 exact tests at scale (track B.1) | labelled graph in C; families to \|a\|+\|b\| = 11; vertical periods ≤ 6 | a violator, or the sizes are exhausted | r ≤ 8 done in Python |
+| 1 | H1 exact tests at scale (track B.1) | labelled graph in C; families to \|a\|+\|b\| = 11; vertical periods 7, 8 | a violator, or the sizes are exhausted | families r ≤ 8 and vertical periods ≤ 6 done in Python |
 | 2 | Closure at the next scale (Q3) | cluster units 30–33 | new classes found or not | units written |
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×10 done locally |
 | 4 | H1 for still lifes by a local rule (track B.3) | LP over one-hop transport rules on 5×5 still-life patterns | feasible (then Lean), or infeasible at 7×7 | not started |

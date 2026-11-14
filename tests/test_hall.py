@@ -64,3 +64,23 @@ def test_core_from_c_tool_matches_brute_force(tmp_path):
     U0, V0, _ = hall.family_core(4, 1)
     e0 = set(zip(U0.tolist(), V0.tolist()))
     assert e0 == set(zip(U1.tolist(), V1.tolist()))
+
+
+@pytest.mark.parametrize("p,words,core", [(3, 3720, 160), (4, 50523, 2181)])
+def test_h1_holds_for_small_vertical_periods(p, words, core):
+    res = hall.vperiod_hall_test(p)
+    assert (res.words, res.core_words) == (words, core)
+    assert res.holds and res.max_deficiency == 0 and res.max_lead <= 2
+
+
+def test_restricted_matchings_fail_on_cylinders():
+    for adjacency in ("orth", "diag"):
+        res = hall.vperiod_hall_test(3, adjacency=adjacency, maxpass=100)
+        assert not res.holds and res.diverged
+
+
+@pytest.mark.slow
+def test_h1_holds_for_vertical_period_5():
+    res = hall.vperiod_hall_test(5)
+    assert res.words == 803109            # the count of csrc/vper_tight
+    assert res.holds and res.max_lead == 2

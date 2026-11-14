@@ -267,3 +267,123 @@ def family_hall_test(a: int, b: int, core=None, maxpass: int = 2000, adjacency: 
     max_def = int(g[empty].max())
     return FamilyHallResult(a, b, len(np.unique(cs)), len(nodes), E, (not diverged) and max_def <= 0,
                             max_def, int(g.max()), int(passes), diverged)
+
+
+# ---------------------------------------------------------------------------------------------
+# vertical periods
+# ---------------------------------------------------------------------------------------------
+
+def cyclic_words(p: int, chunk: int = 1 << 21) -> np.ndarray:
+    """All cyclic 3 x p words: p rows of 6 bits (column i of generation t at bit i + 3 t) whose
+    cyclic triples of consecutive rows are admissible pair windows.  Array (n, p) of uint8.
+
+    The open words of p - 1 rows are extended by the last row in chunks and filtered at once, so
+    the 2.3e9 open words of 3 x 7 are never held together.
+    """
+    from .thin import words as W
+
+    T = W.row_triples(3, W.make_sector("full"))
+    adm = pairwin.admissible_table()
+    if p == 3:
+        x = T[:, :3].astype(np.uint8)
+        xi = x.astype(np.int64)
+        ok = adm[W.window_code_of_rows(xi[:, 1], xi[:, 2], xi[:, 0])] & adm[W.window_code_of_rows(xi[:, 2], xi[:, 0], xi[:, 1])]
+        return x[ok]
+    key = T[:, 0] * 64 + T[:, 1]
+    w, _ = W.enumerate_words(T, 3, p - 1, reps_only=False) if p > 4 else (T[:, :3].astype(np.uint8), None)
+    out = []
+    for a in range(0, len(w), chunk):
+        y, _ = W._extend(w[a:a + chunk], None, T, key, 64, np.uint8, None)
+        r = [y[:, j].astype(np.int64) for j in (p - 2, p - 1, 0, 1)]
+        ok = adm[W.window_code_of_rows(r[0], r[1], r[2])] & adm[W.window_code_of_rows(r[1], r[2], r[3])]
+        out.append(y[ok])
+    return np.concatenate(out)
+
+
+@dataclass
+class VPeriodHallResult:
+    p: int
+    words: int
+    core_words: int
+    labelled_states: int
+    labelled_edges: int
+    holds: bool
+    max_deficiency: int
+    max_lead: int
+    passes: int
+    diverged: bool
+
+
+def vperiod_hall_test(p: int, maxpass: int = 2000, adjacency: str = "king") -> VPeriodHallResult:
+    """Exact test of H1 over every period-2 configuration of vertical period p and every stator set
+    U of vertical period p (finite in the horizontal direction, or periodic).
+
+    A configuration is a walk on two-column strips (p rows); an edge is a cyclic 3 x p word and
+    carries its middle column.  With U as labels on the stators, the weight of an edge is
+    #(U in the middle column) - #(D cells of the middle column with a neighbour in U); all the
+    neighbours of the middle column are in the word.  H1 holds iff no walk from an unlabelled strip
+    to an unlabelled strip has positive weight.  Memory grows like 30^p: p <= 5 here.
+    """
+    x = cyclic_words(p)                                    # uint8 rows; widened only after the trim
+    n_words = len(x)
+
+    def col_key(lo):                                       # two columns starting at column lo: 4 bits per row
+        k = np.zeros(len(x), dtype=np.int64)
+        for j in range(p):
+            r = x[:, j].astype(np.int64)
+            k |= (((r >> lo) & 3) | (((r >> (3 + lo)) & 3) << 2)) << (4 * j)
+        return k
+    while True:                                            # trim to words on bi-infinite walks
+        kl, kr = col_key(0), col_key(1)
+        ul, ur = np.unique(kl), np.unique(kr)
+        both = np.intersect1d(ul, ur, assume_unique=True)
+        keep = np.isin(kl, both) & np.isin(kr, both)
+        if keep.all():
+            break
+        x = x[keep]
+    x = x.astype(np.int64)
+    kl, kr = col_key(0), col_key(1)
+    # cell (column c, row j) has label bit 3 j + c
+    a = np.zeros((len(x), 3 * p), dtype=np.int64)
+    b = np.zeros_like(a)
+    for j in range(p):
+        for c in range(3):
+            a[:, 3 * j + c] = (x[:, j] >> c) & 1
+            b[:, 3 * j + c] = (x[:, j] >> (3 + c)) & 1
+    stat = (a & b)
+    dead_mid = np.stack([(1 - a[:, 3 * j + 1]) & (1 - b[:, 3 * j + 1]) for j in range(p)], axis=1)
+    offs = MATCH_OFFSETS[adjacency]
+    nb = [[3 * ((j + dj) % p) + 1 + di for di, dj in offs] for j in range(p)]     # neighbours of (1, j)
+    nstat = stat.sum(axis=1)
+    src_k, dst_k, src_l, dst_l, wts = [], [], [], [], []
+    left_bits = np.array([3 * j + c for j in range(p) for c in (0, 1)])
+    right_bits = np.array([3 * j + c for j in range(p) for c in (1, 2)])
+    for n in np.unique(nstat):
+        idx = np.flatnonzero(nstat == n)
+        pos = np.argsort(-stat[idx], axis=1, kind="stable")[:, :max(n, 1)]
+        for sub in range(1 << n):
+            lab = np.zeros((len(idx), 3 * p), dtype=np.int64)
+            for q in range(n):
+                if (sub >> q) & 1:
+                    lab[np.arange(len(idx)), pos[:, q]] = 1
+            w = lab[:, 1::3].sum(axis=1)                   # U cells in the middle column
+            for j in range(p):
+                w -= dead_mid[idx, j] & (lab[:, nb[j]].max(axis=1))
+            wts.append(w)
+            src_k.append(kl[idx])
+            dst_k.append(kr[idx])
+            src_l.append((lab[:, left_bits] << np.arange(2 * p)).sum(axis=1))
+            dst_l.append((lab[:, right_bits] << np.arange(2 * p)).sum(axis=1))
+    src_k, dst_k, src_l, dst_l, wts = (np.concatenate(v) for v in (src_k, dst_k, src_l, dst_l, wts))
+    nodes, inv = np.unique(np.concatenate([np.stack([src_k, src_l], axis=1), np.stack([dst_k, dst_l], axis=1)]),
+                           axis=0, return_inverse=True)
+    inv = inv.ravel()
+    E = len(wts)
+    si, di = inv[:E].astype(np.int64), inv[E:].astype(np.int64)
+    empty = nodes[:, 1] == 0
+    g = np.where(empty, 0, -(1 << 50)).astype(np.int64)
+    passes = _longest_paths(si, di, wts.astype(np.int64), g, maxpass)
+    diverged = passes > maxpass
+    max_def = int(g[empty].max())
+    return VPeriodHallResult(p, n_words, len(x), len(nodes), E, (not diverged) and max_def <= 0, max_def,
+                             int(g.max()), int(passes), diverged)
