@@ -1,0 +1,90 @@
+# Research log
+
+Dated entries, newest first. Each entry says what was done, what came out, and where the evidence
+is. The strategy is in [`ROADMAP.md`](../ROADMAP.md); the log of 2026-10-30 to 2026-11-09 is in
+[`archive/`](archive/ROADMAP_2026-10-30_to_2026-11-09.md).
+
+Conventions: LP values are *verified bounds* (certificate evaluated on every row) unless marked
+otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
+with standard axioms.
+
+## 2026-11-14
+
+### A2 is not closed: family (10,1), and the allowed set A3
+
+- **Finding.** The closure run for family (10,1) (finished 2026-11-05, `fam_tight` on a core of
+  100 378 987 states) reports 16 window codes on density-1/2 cycles that are outside A1. They are
+  also outside A2, in three classes: **0x015aa, 0x0391c, 0x08af5**.
+- **Check.** Re-run against the A2 tables with the cycles saved (5 min on 10 threads). One of the
+  20 cyclic components, 144 states, is a period-2 oscillator with 144 cells per period, 72 + 72
+  live cells, 32 of its 288 pair windows outside A2. Verified twice from the cycle: by
+  `search/fam_cycles_check.py` (641 cycles of the family, Life in both directions, density,
+  admissibility) and by the new package on a 144×144 torus (`gol_density.witnesses`).
+- **Why it matters.** These three classes carry the fake found on 2026-11-09 at 3×11–3×13
+  (0.501292, 0.501292, 0.501002), which was recorded as "glue-assisted". It is built from windows
+  of a real density-1/2 oscillator. The other families with |a| + |b| = 11, (9,2), (8,3), (6,5),
+  add nothing; (7,4) gave A2.
+- **A3 = A2 + the three classes**: 1 713 windows, 161 classes. Data:
+  `src/gol_density/data/allowed_A3_extra.txt`; witness: `witnesses.json`,
+  `family_10_1_period_144`. The oscillator has vertical period 72 and horizontal period 144,
+  out of reach of the torus and vertical-period searches.
+- Evidence: `search/logs/fam_tight_A2_r11_101.log`, `search/logs/fam_cycles_check_101.log`,
+  `tests/test_allowed.py`.
+
+### The A3 staircase, locally
+
+Coupled thin LP, glue-free A3 sector (`results/local/a3_series_3x7_10.log`):
+
+| height | words | value | classes outside A2 in the optimum |
+|---|---|---|---|
+| 7 | 541 230 | 0.503676 | the three, frequency 0.0019 |
+| 8 | 2 514 455 | 0.503587 | the three, 0.0115 |
+| 9 | 11 801 724 | 0.502501 (bound 0.502503) | the three, 0.0036 |
+| 10 | 56 027 321 | 0.502022 | none: the A2 value |
+
+- At 3×8 and 3×9 these are the values recorded on 2026-11-07 for A2 plus the eight "dangerous"
+  classes: the three genuine classes carried all of that gain.
+- 3×11 and beyond: lower bounds 0.501292 (11, 12) and 0.501002 (13) from the restricted runs of
+  2026-11-09, whose optima at those heights use only A3 classes. The 69-class set reaches 1/2 at
+  3×14.
+- **One extra window** of any class (`A3+g`, max 1): 0.503717 at 3×7 through 0x09d4e alone;
+  **no gain at 3×8** (0.503587). Relative to A2 a single window helped up to 3×10.
+  (`results/local/A3g1_3x7_8/`)
+- **Two extra windows** at 3×7: 0.503807, through 0x0389c, 0x0d56a, 0x09d4e, 0x09d6e, 0x03b1c
+  (the rest of the old set D) and 0x02732, 0x05e6c, 0x0cae5. (`results/local/A3g2_3x7/`)
+
+### Results of 2026-11-08/09 found in the logs, not recorded before
+
+- **Exact rational certificates from a vertex** (`search/thin_vertex_exact.py`): the coupled A2
+  LP at 3×6 is exactly 39/77; the LP restricted to the 64 classes of the 3×9 A2 ∪ D optimum (all
+  in A3) is **exactly 1/2 at 3×11**, with a certificate whose common denominator has 7 digits,
+  verified on all 2 124 639 words. The same route failed on the A2 basis at 3×8: the float LU did
+  not reduce the residual. (`search/logs/impossibility/exact/`)
+- **One more window of any class** added to the 69-class base gives nothing at 3×12 (0.501292)
+  and 3×13 (0.501002). (`search/logs/impossibility/restrictedD10_g1_12_13.log`)
+- **Packed tables for the Lean check**: one 3×8 module went from 266 s and 19.8 GB to 42 s and
+  8.1 GB; another takes 232 s and 12.2 GB. (`search/logs/thincoupled/p8_chk*.log`)
+
+### The matching conjecture H1: exact tests on families
+
+- New module `gol_density.hall`. For a translation family, stator sets invariant under the family
+  vector are labellings of the word; the largest Hall deficiency |U| − |N_D(U)| is a longest-path
+  problem on the labelled de Bruijn graph.
+- **H1 holds** in (2,1), (3,1), (3,2), (4,1), (5,1), (6,1), (5,2), (4,3), (7,1), (5,3): no violator,
+  finite or periodic. Largest graph: (7,1), 1.3·10⁷ labelled states, 45 s. The core sizes agree
+  with the C tools (106, 432, 1 517, 2 528, 23 210, 59 365, 41 604, 25 161, 239 671, 102 153).
+- **Controls**: with matching restricted to the 4 edge neighbours, or to the 4 corner neighbours,
+  the test finds violators (positive cycles) in (3,1), (3,2), (4,1).
+- The largest lead over a prefix of the word is 1, 0, 0, 1, 2, 2, 2, 2, 2, 2 in the order above.
+- The three witness oscillators have perfect radius-1 matchings (#S = #D = 32, 10 560 and 6 912
+  on their tori).
+
+### Restructuring
+
+- Roadmap and log archived; new `ROADMAP.md`.
+- Python package `gol_density` (`src/`), C tools in `csrc/`, tests in `tests/` (75; the recorded
+  values 16/31, 88/171, 21/41, 101/199, 39/77, 45/89 and the 31 classes of A1 are reproduced by
+  the new code).
+- The allowed sets were only in untracked `.npy` files; they are now tracked text data with their
+  provenance.
+- HPC work units in `hpc/` (not yet run on a cluster).
