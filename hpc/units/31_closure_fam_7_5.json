@@ -1,0 +1,22 @@
+{
+ "id": "closure-fam-7-5",
+ "kind": "family-closure",
+ "why": "Q3. Family (7,5), the other primitive family with |a| + |b| = 12.",
+ "params": {
+  "families": [
+   [
+    7,
+    5
+   ]
+  ],
+  "allowed": "A3",
+  "threads": 96,
+  "keep_core": true
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 96,
+  "mem_gb": 180,
+  "hours": 72
+ }
+}

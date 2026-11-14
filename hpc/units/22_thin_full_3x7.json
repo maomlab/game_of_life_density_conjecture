@@ -1,0 +1,22 @@
+{
+ "id": "thin-full-3x7",
+ "kind": "thin-lp",
+ "why": "Q2. The full coupled LP (every admissible window) at 3x7, about 2.3e9 words. Its support lists every class the unrestricted relaxation uses at this height: the direct test of whether A3 plus a few classes is all that matters.",
+ "params": {
+  "heights": [
+   7
+  ],
+  "sector": "full",
+  "solver": "pdhg",
+  "tol": 1e-08,
+  "report_allowed": "A3",
+  "lp_cache": "$GOL_DENSITY_CACHE"
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 400,
+  "hours": 24
+ }
+}

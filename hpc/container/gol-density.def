@@ -1,0 +1,39 @@
+# Apptainer definition, equivalent to hpc/container/Dockerfile, for clusters without Docker.
+#
+#   apptainer build --fakeroot gol-density_0.5.0.sif hpc/container/gol-density.def    (from the repository root)
+#
+# The login node needs network access to pull the base image.  If --fakeroot is not allowed, build
+# with Docker elsewhere and convert (see the Dockerfile header).
+Bootstrap: docker
+From: pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime
+
+%files
+    pyproject.toml /opt/gol-density/pyproject.toml
+    README.md /opt/gol-density/README.md
+    src /opt/gol-density/src
+    csrc /opt/gol-density/csrc
+    tests /opt/gol-density/tests
+    hpc/units /opt/gol-density/hpc/units
+    hpc/container/COMMIT /opt/gol-density/COMMIT
+
+%post
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update && apt-get install -y --no-install-recommends build-essential git make ca-certificates
+    rm -rf /var/lib/apt/lists/*
+    cd /opt/gol-density
+    pip install --no-cache-dir numba python-sat pytest
+    pip install --no-cache-dir .
+    make -C csrc && cp csrc/bin/* /usr/local/bin/
+    python -m pytest -q -m "not slow" -p no:cacheprovider tests
+
+%environment
+    export GOL_DENSITY_IMAGE=gol-density:0.5.0
+    export GOL_DENSITY_BIN=/usr/local/bin
+    export PYTHONUNBUFFERED=1
+
+%runscript
+    exec gol-density "$@"
+
+%help
+    gol-density work units.  Run `apptainer run --nv IMAGE info` to list versions and GPUs,
+    `apptainer run --nv IMAGE unit run UNIT.json --out RUNDIR` to execute a unit.

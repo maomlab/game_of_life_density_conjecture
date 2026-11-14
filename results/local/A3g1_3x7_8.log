@@ -1,0 +1,10 @@
+[       0s] unit local-A3g1-3x7-8 (thin-lp) started
+[       1s] sector A3+g(max 1): 44919 row triples; windows allowed 1713, limited 43206 (max 1 per word)
+[       6s] 3x7: 5321482 words, 684561 orbit rows, 297491 variables (3898 rotation); built in 5s
+[      23s] 3x7: value 0.503716745, verified bound 0.503716745 (max violation 4.26e-13); Optimal; solve 17s
+[      23s] 3x7: outside A3: frequency 0.001435, 0x09d4e 1.43e-03
+[      53s] 3x8: 24856283 words, 3191036 orbit rows, 1263422 variables (3898 rotation); built in 29s
+[     253s] 3x8: value 0.503586801, verified bound 0.503586801 (max violation 1.61e-12); Optimal; solve 201s
+[     254s] 3x8: outside A3: frequency 0.000000, 0x09d4e 7.26e-12
+[     254s] unit finished: ok = True (254s)
+A3+g(max 1) +rot: 3x7: 0.503717 (bound 0.503717); 3x8: 0.503587 (bound 0.503587)

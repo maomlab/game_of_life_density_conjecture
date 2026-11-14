@@ -118,6 +118,25 @@ class ThinLP:
             out = out + z[self.zpos].sum(axis=1) - z[self.zneg].sum(axis=1)
         return out
 
+    _ARRAYS = ("x", "val", "colL", "colR", "sL", "sR", "colT", "colB", "sT", "sB", "oH", "oV", "orbs")
+
+    def save(self, path) -> None:
+        """Write the LP to an uncompressed .npz (word enumeration is the slow, CPU-only step; a GPU
+        job can then start from the file)."""
+        arrays = {name: getattr(self, name) for name in self._ARRAYS}
+        if self.rot:
+            arrays["zpos"], arrays["zneg"] = self.zpos, self.zneg
+        meta = np.array([self.width, self.k, int(self.rot), self.n_all, self.hkey, self.vkey], dtype=np.int64)
+        np.savez(path, meta=meta, **arrays)
+
+    @classmethod
+    def load(cls, path) -> "ThinLP":
+        with np.load(path) as f:
+            width, k, rot, n_all, hkey, vkey = (int(v) for v in f["meta"])
+            kw = {name: f[name] for name in cls._ARRAYS}
+            zpos, zneg = (f["zpos"], f["zneg"]) if rot else (None, None)
+        return cls(width=width, k=k, rot=bool(rot), n_all=n_all, hkey=hkey, vkey=vkey, zpos=zpos, zneg=zneg, **kw)
+
     def certificate_bound(self, y: np.ndarray) -> tuple[float, float]:
         """(bound, max violation): c + max(0, largest violation) is a valid density bound for the
         sector, up to floating-point rounding, whatever the quality of y."""

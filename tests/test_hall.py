@@ -1,0 +1,66 @@
+"""The matching conjecture H1: exact tests and controls."""
+import numpy as np
+import pytest
+
+from gol_density import hall, life, witnesses
+
+
+def test_stripes_have_a_perfect_matching():
+    x = np.zeros((8, 8), dtype=int)
+    x[::2, :] = 1
+    s, d, m = hall.matching_on_torus(x, x)
+    assert s == d == m == 32
+
+
+def test_matching_fails_without_enough_dead_cells():
+    """Not a Life configuration: a full torus of 'stators' with one dead cell cannot be matched."""
+    a = np.ones((4, 4), dtype=int)
+    a[0, 0] = 0
+    s, d, m = hall.matching_on_torus(a, a)
+    assert (s, d, m) == (15, 1, 1)
+
+
+@pytest.mark.parametrize("name", ["torus_8x14", "family_10_1_period_144"])
+def test_witnesses_have_perfect_radius_1_matchings(name):
+    A, B, _ = witnesses.arrays(witnesses.load()[name])
+    s, d, m = hall.matching_on_torus(A, B)
+    assert s == d == m                       # density 1/2: S and D are matched perfectly
+    assert life.stator_dead_excess(A, B) == 0
+
+
+@pytest.mark.parametrize("ab,core", [((2, 1), 106), ((3, 1), 432), ((3, 2), 1517), ((4, 1), 2528)])
+def test_h1_holds_in_small_families(ab, core):
+    res = hall.family_hall_test(*ab)
+    assert res.core_states == core           # the same core as csrc/fam_core*
+    assert res.holds and res.max_deficiency == 0 and not res.diverged
+    assert res.max_lead <= 2
+
+
+@pytest.mark.parametrize("adjacency", ["orth", "diag"])
+def test_restricted_matchings_fail(adjacency):
+    """Control: matching stators to edge neighbours only, or to corner neighbours only, is violated
+    in family (3,1); the test finds the violators."""
+    res = hall.family_hall_test(3, 1, adjacency=adjacency, maxpass=200)
+    assert not res.holds and res.diverged
+
+
+@pytest.mark.slow
+def test_h1_holds_in_family_5_1():
+    res = hall.family_hall_test(5, 1)
+    assert res.core_states == 23210 and res.holds and res.max_lead == 2
+
+
+@pytest.mark.ctools
+def test_core_from_c_tool_matches_brute_force(tmp_path):
+    import subprocess
+
+    from gol_density import allowed, ctools
+
+    ctools.write_tables(tmp_path / "t.bin", allowed.allowed_table("A3"))
+    core = tmp_path / "core.u64"
+    subprocess.run([ctools.find_tool("fam_core_fast"), "4", "1", str(tmp_path / "t.bin"), str(core), "16", "2"],
+                   capture_output=True, check=True)
+    U1, V1, r = hall.core_from_states(4, 1, np.fromfile(core, dtype=np.int64))
+    U0, V0, _ = hall.family_core(4, 1)
+    e0 = set(zip(U0.tolist(), V0.tolist()))
+    assert e0 == set(zip(U1.tolist(), V1.tolist()))

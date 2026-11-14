@@ -1,0 +1,24 @@
+{
+ "id": "thin-A3g1-3x9-11",
+ "kind": "thin-lp",
+ "why": "Q2. A3 plus at most one window of any other class, heights 9 to 11. Locally: 3x7 gains 4e-5 through 0x09d4e, 3x8 gains nothing. Classes that keep mass at tall heights are candidates for genuine classes.",
+ "params": {
+  "heights": [
+   9,
+   10,
+   11
+  ],
+  "sector": "A3+g",
+  "max_glue": 1,
+  "solver": "pdhg",
+  "tol": 1e-08,
+  "lp_cache": "$GOL_DENSITY_CACHE"
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 2,
+  "cpus": 16,
+  "mem_gb": 500,
+  "hours": 36
+ }
+}

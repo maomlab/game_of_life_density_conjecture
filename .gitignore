@@ -70,3 +70,8 @@ dist/
 .ruff_cache/
 runs/
 csrc/bin/
+hpc/cluster.env
+hpc/jobs/
+hpc/container/COMMIT
+*.sif
+gol-density_*.tar

@@ -45,14 +45,24 @@ def provenance() -> dict:
             "platform": platform.platform(), "numpy": np.__version__,
             "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "slurm_job": os.environ.get("SLURM_JOB_ID"), "container": os.environ.get("GOL_DENSITY_IMAGE")}
-    try:
-        root = Path(__file__).resolve().parents[2]
-        info["git_commit"] = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True,
-                                            text=True).stdout.strip() or os.environ.get("GOL_DENSITY_COMMIT")
-        info["git_dirty"] = bool(subprocess.run(["git", "-C", str(root), "status", "--porcelain", "-uno"],
-                                                capture_output=True, text=True).stdout.strip())
-    except Exception:
-        info["git_commit"] = os.environ.get("GOL_DENSITY_COMMIT")
+    # Which code ran: an installed copy inside a container image, or a source checkout.
+    root = Path(__file__).resolve().parents[2]
+    info["code_source"] = "checkout" if (root / "pyproject.toml").exists() else "installed"
+    image_commit = Path("/opt/gol-density/COMMIT")
+    if image_commit.exists():
+        info["image_commit"] = image_commit.read_text().strip()
+    info["git_commit"] = os.environ.get("GOL_DENSITY_COMMIT")
+    info["git_dirty"] = os.environ.get("GOL_DENSITY_DIRTY")
+    if info["code_source"] == "checkout" and not info["git_commit"]:
+        try:
+            def git(*a):
+                return subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True).stdout.strip()
+            info["git_commit"] = git("rev-parse", "HEAD") or None
+            info["git_dirty"] = bool(git("status", "--porcelain", "-uno"))
+        except Exception:
+            pass
+    if info["code_source"] == "installed" and not info["git_commit"]:
+        info["git_commit"] = info.get("image_commit")
     try:
         import highspy
         info["highs"] = ".".join(str(v) for v in (highspy.HIGHS_VERSION_MAJOR, highspy.HIGHS_VERSION_MINOR,
@@ -82,9 +92,13 @@ def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
     """Coupled thin LP for one sector and a list of heights.
 
     params: width (3), heights [..], sector ("A3"), extra_classes [hex], restrict_classes [hex] or a
-    file, max_glue, rot (true), solver ("ipm" | "pdlp" | "pdhg"), tol, devices, max_iter,
+    file, max_glue, rot (true), solver ("ipm" | "pdlp" | "pdhg" | "none"), tol, devices, max_iter,
     time_limit, exact ("none" | "vertex" | "bf"), target ("1/2"), report_allowed ("A3"),
-    save_certificate (false), save_support (true).
+    save_certificate (false), save_support (true), lp_cache (directory).
+
+    ``lp_cache``: the enumerated LP of each height is stored there and reused, keyed by the sector
+    and options.  With ``solver: "none"`` the unit only enumerates (a CPU job that prepares a GPU
+    job).
     """
     from . import allowed as allowed_mod
     from .thin import exact as E
@@ -96,9 +110,13 @@ def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
     spec = params.get("sector", "A3")
     extra = allowed_mod.parse_classes(params.get("extra_classes"))
     restrict = params.get("restrict_classes")
-    if isinstance(restrict, str) and os.path.exists(restrict):
-        restrict = json.load(open(restrict))
-        restrict = [int(c, 16) if isinstance(c, str) else int(c) for c in restrict]
+    if isinstance(restrict, str) and restrict.endswith(".json"):
+        # a class list in a file, looked up as given, then next to the unit file
+        cands = [Path(restrict), Path(params.get("_unit_dir", ".")) / restrict]
+        found = next((c for c in cands if c.exists()), None)
+        if found is None:
+            raise FileNotFoundError(f"class list {restrict} not found (tried {[str(c) for c in cands]})")
+        restrict = [int(c, 16) if isinstance(c, str) else int(c) for c in json.load(open(found))]
     elif restrict is not None:
         restrict = allowed_mod.parse_classes(restrict)
     max_glue = int(params.get("max_glue", 1))
@@ -111,13 +129,29 @@ def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
     log(f"sector {sector.name}: {len(T)} row triples; windows allowed {int(sector.allowed.sum())}"
         + (f", limited {int(sector.limited.sum())} (max {ml} per word)" if ml is not None else ""))
     rows = []
+    cache = os.path.expandvars(params.get("lp_cache") or "")
+    cache = Path(cache) if cache and not cache.startswith("$") else None      # unset variable: no cache
+    key = hashlib.sha1(sector.allowed.tobytes() + (sector.limited.tobytes() if ml is not None else b"")
+                       + repr((ml, rot, params.get("hkey"), params.get("vkey"))).encode()).hexdigest()[:12]
     for k in params["heights"]:
         t0 = time.time()
-        lp = L.build_lp(width, int(k), T, rot=rot, max_limited=ml,
-                        hkey=params.get("hkey"), vkey=params.get("vkey"))
+        cfile = cache / f"lp_{width}x{k}_{key}.npz" if cache else None
+        if cfile is not None and cfile.exists():
+            lp = L.ThinLP.load(cfile)
+            log(f"{width}x{k}: LP loaded from {cfile}")
+        else:
+            lp = L.build_lp(width, int(k), T, rot=rot, max_limited=ml,
+                            hkey=params.get("hkey"), vkey=params.get("vkey"))
+            if cfile is not None:
+                cache.mkdir(parents=True, exist_ok=True)
+                lp.save(cfile)
         t_build = time.time() - t0
         log(f"{width}x{k}: {lp.n_all} words, {lp.N} orbit rows, {lp.nv} variables ({lp.nZ} rotation); "
-            f"built in {t_build:.0f}s")
+            f"ready in {t_build:.0f}s")
+        if solver == "none":
+            rows.append({"width": width, "height": int(k), "words": int(lp.n_all), "orbit_rows": int(lp.N),
+                         "variables": int(lp.nv), "seconds_build": t_build, "lp_file": str(cfile)})
+            continue
         kw = {}
         if solver == "pdhg":
             kw = dict(tol=float(params.get("tol", 1e-8)), devices=params.get("devices"),
@@ -210,7 +244,11 @@ def unit_vperiod_closure(params: dict, outdir: Path, log) -> dict:
 def unit_lean_build(params: dict, outdir: Path, log) -> dict:
     """Build Lean targets with lake and record the outcome.  params: targets [..], threads (3),
     audit (true: run scripts/print_axioms.lean afterwards), root (repository root)."""
-    root = Path(params.get("root", Path(__file__).resolve().parents[2]))
+    here = Path.cwd()
+    root = Path(params.get("root") or (here if (here / "lakefile.toml").exists()
+                                       else Path(__file__).resolve().parents[2]))
+    if not (root / "lakefile.toml").exists():
+        raise FileNotFoundError(f"no lakefile.toml in {root}: run from the repository root or set params.root")
     env = dict(os.environ, LEAN_NUM_THREADS=str(params.get("threads", 3)))
     lake = shutil.which("lake") or str(Path.home() / ".elan" / "bin" / "lake")
     out = {"targets": []}
@@ -235,7 +273,63 @@ def unit_lean_build(params: dict, outdir: Path, log) -> dict:
     return out
 
 
+def unit_selftest(params: dict, outdir: Path, log) -> dict:
+    """Check the installation on the machine that will run the big units.
+
+    Solves a small coupled LP (A2, 3x6; value 39/77) with HiGHS and with the PDHG solver on the CPU,
+    on every visible GPU separately, and with the rows split over all GPUs; runs one C closure
+    test.  params: height (6), tol (1e-7).  Run this first on a new cluster or a new image.
+    """
+    from .thin import lp as L
+    from .thin import solve as S
+    from .thin import words as W
+
+    k = int(params.get("height", 6))
+    tol = float(params.get("tol", 1e-7))
+    T = W.row_triples(3, W.make_sector("A2"))
+    lp = L.build_lp(3, k, T, rot=True)
+    ref = S.solve_highs(lp)
+    log(f"HiGHS: 3x{k} A2 value {ref.value:.9f} ({ref.seconds:.1f}s)")
+    out = {"reference": ref.value, "expected": 39 / 77 if k == 6 else None, "devices": {}}
+    ok = abs(ref.value - 39 / 77) < 1e-8 if k == 6 else True
+    try:
+        import torch
+
+        from . import pdhg
+        devs = ["cpu"] + ([f"cuda:{i}" for i in range(torch.cuda.device_count())] if torch.cuda.is_available() else [])
+        runs = [[d] for d in devs] + ([devs[1:]] if len(devs) > 2 else [])
+        for dl in runs:
+            name = ",".join(dl)
+            sol = pdhg.solve_thin(lp, tol=tol, devices=dl)
+            good = sol.status == "Converged" and abs(sol.value - ref.value) < 1e-5 and sol.bound >= ref.value - 1e-9
+            ok &= good
+            out["devices"][name] = {"value": sol.value, "bound": sol.bound, "iterations": sol.info["iterations"],
+                                    "seconds": sol.seconds, "ok": good,
+                                    "gpu": [torch.cuda.get_device_name(int(d.split(":")[1])) for d in dl
+                                            if d.startswith("cuda")]}
+            log(f"pdhg on {name}: value {sol.value:.9f}, bound {sol.bound:.9f}, {sol.info['iterations']} iterations, "
+                f"{sol.seconds:.1f}s: {'ok' if good else 'MISMATCH'}")
+    except ImportError:
+        out["devices"] = "torch not installed"
+        log("torch not installed: PDHG not tested")
+    try:
+        from . import ctools
+        r = ctools.family_closure(5, 2, "A3", outdir, threads=2)
+        out["ctools"] = {"ok": r.density_le_half and r.core_states == 41604 and not r.new_classes}
+        ok &= out["ctools"]["ok"]
+        log(f"C tools: family (5,2) closure {'ok' if out['ctools']['ok'] else 'MISMATCH'}")
+    except FileNotFoundError as e:
+        out["ctools"] = {"ok": False, "error": str(e)}
+        ok = False
+        log(f"C tools: {e}")
+    out["all_ok"] = bool(ok)
+    if not ok:
+        raise RuntimeError(f"self-test failed: {json.dumps(out, default=str)}")
+    return out
+
+
 KINDS = {
+    "selftest": unit_selftest,
     "thin-lp": unit_thin_lp,
     "family-closure": unit_family_closure,
     "vperiod-closure": unit_vperiod_closure,
@@ -258,7 +352,9 @@ def _sha256(path: Path) -> str:
 def run_unit(unit: dict | str | Path, outdir: str | Path | None = None, echo: bool = True) -> dict:
     """Run a unit (dict or path to its JSON) into ``outdir`` (default ``runs/<id>``)."""
     if not isinstance(unit, dict):
+        unit_dir = str(Path(unit).resolve().parent)
         unit = json.load(open(unit))
+        unit.setdefault("params", {})["_unit_dir"] = unit_dir
     if unit["kind"] not in KINDS:
         raise KeyError(f"unknown unit kind {unit['kind']!r}; known: {', '.join(KINDS)}")
     out = Path(outdir or Path("runs") / unit["id"])
@@ -355,6 +451,9 @@ def summarize(result: dict) -> str:
     if kind == "thin-lp":
         parts = []
         for r in o["rows"]:
+            if "value" not in r:
+                parts.append(f"{r['width']}x{r['height']}: {r['words']} words enumerated")
+                continue
             s = f"{r['width']}x{r['height']}: {r['value']:.6f} (bound {r['bound']:.6f})"
             ex = r.get("exact")
             if ex and ex.get("method") == "vertex" and ex.get("ok"):
@@ -367,6 +466,9 @@ def summarize(result: dict) -> str:
         new = sorted({c for r in o["closures"] for c in r["new_classes"]})
         return (f"{len(o['closures'])} closure tests; density <= 1/2 in all: {o['all_density_le_half']}; "
                 f"new classes: {new or 'none'}")
+    if kind == "selftest":
+        devs = o["devices"] if isinstance(o["devices"], dict) else {}
+        return "self-test ok; pdhg on " + ", ".join(f"{d} ({v['seconds']:.1f}s)" for d, v in devs.items())
     if kind == "lean-build":
         return f"{sum(t['ok'] for t in o['targets'])}/{len(o['targets'])} targets built; audit {o.get('audit')}"
     return "ok"

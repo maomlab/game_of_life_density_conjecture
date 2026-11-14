@@ -1,0 +1,22 @@
+{
+ "id": "closure-fam-11-1",
+ "kind": "family-closure",
+ "why": "Q3. Family (11,1): density <= 1/2, and the window classes on its density-1/2 cycles. (10,1) gave three new classes; does (11,1) give more? About 16 times the work of (10,1) (15 h on 10 threads).",
+ "params": {
+  "families": [
+   [
+    11,
+    1
+   ]
+  ],
+  "allowed": "A3",
+  "threads": 96,
+  "keep_core": true
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 96,
+  "mem_gb": 180,
+  "hours": 72
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "id": "closure-vper-10",
+ "kind": "vperiod-closure",
+ "why": "Q3. Vertical period 10 (about 6e11 words, 1e9 key classes): density <= 1/2 and new classes. Vertical period 9 took 1.9 h on 11 threads; this is about 15 times larger.",
+ "params": {
+  "periods": [
+   10
+  ],
+  "allowed": "A3",
+  "threads": 96,
+  "hashbits": 31
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 96,
+  "mem_gb": 120,
+  "hours": 24
+ }
+}

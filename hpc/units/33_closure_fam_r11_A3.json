@@ -1,0 +1,38 @@
+{
+ "id": "closure-fam-r11-A3",
+ "kind": "family-closure",
+ "why": "Q3, control: re-run the five families with |a| + |b| = 11 against A3 from scratch on the cluster (expected: no new classes). Validates the C pipeline there; (10,1) took 15 h locally.",
+ "params": {
+  "families": [
+   [
+    6,
+    5
+   ],
+   [
+    8,
+    3
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    9,
+    2
+   ],
+   [
+    10,
+    1
+   ]
+  ],
+  "allowed": "A3",
+  "threads": 96,
+  "keep_core": false
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 96,
+  "mem_gb": 120,
+  "hours": 24
+ }
+}

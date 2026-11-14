@@ -1,0 +1,19 @@
+{
+ "id": "lean-clean-build",
+ "kind": "lean-build",
+ "why": "Reproducibility: build the whole Lean library from scratch and audit the axioms of every listed theorem (about 84 CPU-hours; up to 40 GB per Lean process).",
+ "params": {
+  "targets": [
+   "GolDensity"
+  ],
+  "threads": 24,
+  "audit": true
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 48,
+  "mem_gb": 700,
+  "hours": 24,
+  "image": "lean"
+ }
+}

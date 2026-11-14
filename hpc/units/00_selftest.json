@@ -1,0 +1,13 @@
+{
+ "id": "selftest",
+ "kind": "selftest",
+ "why": "Check the image on the cluster: HiGHS, the PDHG solver on the CPU, on each GPU and across all GPUs, and one C closure test. Run first.",
+ "params": {},
+ "resources": {
+  "partition": "gpu",
+  "gpus": 4,
+  "cpus": 8,
+  "mem_gb": 32,
+  "hours": 0.25
+ }
+}

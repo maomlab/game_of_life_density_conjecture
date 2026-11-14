@@ -68,11 +68,13 @@ class ThinOperator:
         if shard_rows is None:
             shard_rows = -(-lp.N // nd)
         bounds = list(range(0, lp.N, max(1, shard_rows))) + [lp.N]
+        self.zoff = 1 + lp.nH + lp.nV
         self.shards = []
+        it = torch.int64 if lp.nv >= 2 ** 31 else torch.int32
+        zt = torch.int16 if lp.nZ < 2 ** 15 else torch.int32     # rotation orbits are few: 2 bytes each
         for si, (a, b) in enumerate(zip(bounds[:-1], bounds[1:])):
             dev = self.devices[si % nd]
             sh = {"dev": dev, "a": a, "b": b}
-            it = torch.int64 if lp.nv >= 2 ** 31 else torch.int32
             for name, off in (("colL", 1), ("colR", 1), ("colT", 1 + lp.nH), ("colB", 1 + lp.nH)):
                 sh[name] = torch.as_tensor(np.asarray(getattr(lp, name)[a:b]) + off, dtype=it, device=dev)
             # signed coefficients of the four key entries: -sL, +sR, +sT, -sB
@@ -80,9 +82,10 @@ class ThinOperator:
                 sh[name] = torch.as_tensor(sgn * np.asarray(getattr(lp, name)[a:b]), dtype=torch.int8,
                                            device=dev)
             if lp.rot:
-                zoff = 1 + lp.nH + lp.nV
-                sh["zpos"] = torch.as_tensor(np.asarray(lp.zpos[a:b]) + zoff, dtype=it, device=dev)
-                sh["zneg"] = torch.as_tensor(np.asarray(lp.zneg[a:b]) + zoff, dtype=it, device=dev)
+                # stored (sub-square, row) so that each sub-square is one contiguous index vector
+                for name in ("zpos", "zneg"):
+                    z = np.ascontiguousarray(np.asarray(getattr(lp, name)[a:b]).T)
+                    sh[name] = torch.as_tensor(z, dtype=zt, device=dev)
             self.shards.append(sh)
         self.dev0 = self.shards[0]["dev"]
         self.b = [torch.as_tensor(-np.asarray(lp.val[sh["a"]:sh["b"]]), dtype=self.dtype, device=sh["dev"])
@@ -93,22 +96,26 @@ class ThinOperator:
         self.dc = torch.ones(lp.nv, dtype=self.dtype, device=self.dev0)
 
     # ---- unscaled operator -------------------------------------------------------------------
-    def _entries(self, sh):
-        """(column index, coefficient or None for +1 / -1 handled by sign) triples of a shard."""
-        out = [(None, -1.0)]                                   # the c column: -1 on every row
-        for cn, sn in (("colL", "sL"), ("colR", "sR"), ("colT", "sT"), ("colB", "sB")):
-            out.append((sh[cn].long(), sh[sn]))
-        return out
+    # Index tensors are int32 (int16 for the rotation orbits) and go straight into index_select and
+    # index_add_, one sub-square of the rotation term at a time.  No 8-byte index copies and no
+    # (rows x sub-squares) temporaries are made: the peak is a few row-sized vectors.
+    def _z(self, sh, name, j):
+        return sh[name][j].to(self.torch.int32) + self.zoff
 
     def A(self, y):
         """A y as a list of per-shard tensors (y on the first device)."""
         res = []
         for sh in self.shards:
             yd = y.to(sh["dev"])
-            r = -yd[0] + sh["sL"] * yd[sh["colL"].long()] + sh["sR"] * yd[sh["colR"].long()] \
-                + sh["sT"] * yd[sh["colT"].long()] + sh["sB"] * yd[sh["colB"].long()]
+            r = sh["sL"] * yd.index_select(0, sh["colL"])
+            r += sh["sR"] * yd.index_select(0, sh["colR"])
+            r += sh["sT"] * yd.index_select(0, sh["colT"])
+            r += sh["sB"] * yd.index_select(0, sh["colB"])
+            r -= yd[0]
             if self.rot:
-                r = r + yd[sh["zpos"].long()].sum(dim=1) - yd[sh["zneg"].long()].sum(dim=1)
+                for j in range(sh["zpos"].shape[0]):
+                    r += yd.index_select(0, self._z(sh, "zpos", j))
+                    r -= yd.index_select(0, self._z(sh, "zneg", j))
             res.append(r)
         return res
 
@@ -120,12 +127,11 @@ class ThinOperator:
             o = torch.zeros(self.nv, dtype=self.dtype, device=sh["dev"])
             o[0] = -m.sum()
             for cn, sn in (("colL", "sL"), ("colR", "sR"), ("colT", "sT"), ("colB", "sB")):
-                o.index_add_(0, sh[cn].long(), sh[sn] * m)
+                o.index_add_(0, sh[cn], sh[sn] * m)
             if self.rot:
-                nsq = sh["zpos"].shape[1]
-                mm = m[:, None].expand(-1, nsq).reshape(-1)
-                o.index_add_(0, sh["zpos"].long().reshape(-1), mm)
-                o.index_add_(0, sh["zneg"].long().reshape(-1), -mm)
+                for j in range(sh["zpos"].shape[0]):
+                    o.index_add_(0, self._z(sh, "zpos", j), m)
+                    o.index_add_(0, self._z(sh, "zneg", j), m, alpha=-1)
             out += o.to(self.dev0)
         return out
 
@@ -158,8 +164,8 @@ class ThinOperator:
             for cn, sn in (("colL", "sL"), ("colR", "sR"), ("colT", "sT"), ("colB", "sB")):
                 acc(sh[cn].long(), sh[sn].abs().to(self.dtype))
             if self.rot:
-                for j in range(sh["zpos"].shape[1]):
-                    zp, zn = sh["zpos"][:, j].long(), sh["zneg"][:, j].long()
+                for j in range(sh["zpos"].shape[0]):
+                    zp, zn = self._z(sh, "zpos", j).long(), self._z(sh, "zneg", j).long()
                     live = (zp != zn).to(self.dtype)             # equal indices cancel exactly
                     acc(zp, live)
                     acc(zn, live)

@@ -1,0 +1,22 @@
+{
+ "id": "thin-A3-3x12",
+ "kind": "thin-lp",
+ "why": "Q1. Glue-free A3 sector at 3x12 (about 1.2e9 words). Expected >= 0.501292.",
+ "params": {
+  "heights": [
+   12
+  ],
+  "sector": "A3",
+  "solver": "pdhg",
+  "tol": 1e-08,
+  "save_certificate": true,
+  "lp_cache": "$GOL_DENSITY_CACHE"
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 2,
+  "cpus": 16,
+  "mem_gb": 400,
+  "hours": 24
+ }
+}

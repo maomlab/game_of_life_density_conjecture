@@ -1,0 +1,25 @@
+{
+ "id": "thin-A3support-3x13-15",
+ "kind": "thin-lp",
+ "why": "Q1, cheap lower bounds: the LP restricted to the 69 classes of the 3x10 optimum, heights 13 to 15 (recorded: 0.501002 at 13, 1/2 at 14). Confirms the death height of this fake and gives certificates near 1/2.",
+ "params": {
+  "heights": [
+   13,
+   14,
+   15
+  ],
+  "sector": "full",
+  "restrict_classes": "data/support_A2D_3x10.json",
+  "solver": "pdhg",
+  "tol": 1e-09,
+  "save_certificate": true,
+  "lp_cache": "$GOL_DENSITY_CACHE"
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 200,
+  "hours": 12
+ }
+}

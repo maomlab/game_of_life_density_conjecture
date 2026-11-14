@@ -45,3 +45,20 @@ def test_a_failing_unit_is_recorded_not_raised(tmp_path):
 def test_unknown_kind():
     with pytest.raises(KeyError):
         units.run_unit({"id": "x", "kind": "nope"})
+
+
+def test_lp_cache_and_build_only(tmp_path):
+    """A build-only unit stores the LP; a second unit solves from the stored file."""
+    base = {"heights": [5], "sector": "A2", "lp_cache": str(tmp_path / "cache")}
+    r1 = units.run_unit({"id": "b", "kind": "thin-lp", "params": dict(base, solver="none")}, tmp_path / "b", echo=False)
+    assert r1["ok"] and r1["outcome"]["rows"][0]["words"] == 26920
+    assert "enumerated" in units.summarize(r1)
+    r2 = units.run_unit({"id": "s", "kind": "thin-lp", "params": dict(base, solver="ipm")}, tmp_path / "s", echo=False)
+    assert abs(r2["outcome"]["rows"][0]["value"] - 101 / 199) < 1e-8
+    assert "loaded" in (tmp_path / "s" / "log.txt").read_text()
+
+
+def test_selftest_unit(tmp_path):
+    res = units.run_unit({"id": "st", "kind": "selftest", "params": {}}, tmp_path / "st", echo=False)
+    assert res["ok"], res.get("error")
+    assert abs(res["outcome"]["reference"] - 39 / 77) < 1e-8

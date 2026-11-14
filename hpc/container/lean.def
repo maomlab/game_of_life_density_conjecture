@@ -1,0 +1,42 @@
+# Apptainer image with the Lean toolchain and the prebuilt Mathlib of this project.
+#
+#   apptainer build --fakeroot gol-lean_4.35.0.sif hpc/container/lean.def     (from the repository root)
+#
+# The image holds elan, Lean v4.35.0 and /opt/gol-lean-deps/.lake/packages (Mathlib and its
+# dependencies at the revisions of lake-manifest.json, with the downloaded build cache).  A job
+# binds a checkout of the repository, links the packages into it and runs `lake build <targets>`:
+# see hpc/slurm/lean_build.sbatch.  Kernel checks need 8-40 GB per Lean process; LEAN_NUM_THREADS
+# caps the number of concurrent processes.
+Bootstrap: docker
+From: ubuntu:24.04
+
+%files
+    pyproject.toml /opt/gol-density/pyproject.toml
+    README.md /opt/gol-density/README.md
+    src /opt/gol-density/src
+    hpc/container/COMMIT /opt/gol-density/COMMIT
+    lean-toolchain /opt/gol-lean-deps/lean-toolchain
+    lakefile.toml /opt/gol-lean-deps/lakefile.toml
+    lake-manifest.json /opt/gol-lean-deps/lake-manifest.json
+
+%post
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update && apt-get install -y --no-install-recommends curl git ca-certificates build-essential \
+        python3 python3-pip rsync zstd
+    rm -rf /var/lib/apt/lists/*
+    pip3 install --no-cache-dir --break-system-packages /opt/gol-density      # for `gol-density unit run`
+    export ELAN_HOME=/opt/elan
+    curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --no-modify-path \
+        --default-toolchain "$(cat /opt/gol-lean-deps/lean-toolchain)"
+    export PATH=/opt/elan/bin:$PATH
+    cd /opt/gol-lean-deps
+    mkdir -p GolDensity && echo "" > GolDensity.lean      # a stub library, so that lake resolves the packages
+    lake exe cache get
+    chmod -R a+rX /opt/elan /opt/gol-lean-deps
+
+%environment
+    export ELAN_HOME=/opt/elan
+    export PATH=/opt/elan/bin:$PATH
+
+%runscript
+    exec "$@"

@@ -1,0 +1,22 @@
+{
+ "id": "thin-A3-3x13",
+ "kind": "thin-lp",
+ "why": "Q1. Glue-free A3 sector at 3x13 (about 5.7e9 words, 7e8 orbit rows; needs all four GPUs). Expected >= 0.501002. Run only after 11 has succeeded: it calibrates memory and time.",
+ "params": {
+  "heights": [
+   13
+  ],
+  "sector": "A3",
+  "solver": "pdhg",
+  "tol": 1e-07,
+  "save_certificate": false,
+  "lp_cache": "$GOL_DENSITY_CACHE"
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 4,
+  "cpus": 32,
+  "mem_gb": 900,
+  "hours": 72
+ }
+}

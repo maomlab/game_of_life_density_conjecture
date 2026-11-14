@@ -1,0 +1,23 @@
+{
+ "id": "thin-A3g2-3x8-9",
+ "kind": "thin-lp",
+ "why": "Q2. A3 plus at most two windows of other classes (glue clusters), heights 8 and 9.",
+ "params": {
+  "heights": [
+   8,
+   9
+  ],
+  "sector": "A3+g",
+  "max_glue": 2,
+  "solver": "pdhg",
+  "tol": 1e-08,
+  "lp_cache": "$GOL_DENSITY_CACHE"
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 2,
+  "cpus": 16,
+  "mem_gb": 500,
+  "hours": 36
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "id": "exact-A3-3x7-8",
+ "kind": "thin-lp",
+ "why": "Exact rational values of the A3 glue-free LP at 3x7 and 3x8 from an optimal basis (the float LU of the A2 basis at 3x8 was too inaccurate locally; this tests the same route on A3).",
+ "params": {
+  "heights": [
+   7,
+   8
+  ],
+  "sector": "A3",
+  "solver": "ipm",
+  "exact": "vertex",
+  "save_certificate": true,
+  "lp_cache": "$GOL_DENSITY_CACHE"
+ },
+ "resources": {
+  "partition": "cpu",
+  "cpus": 16,
+  "mem_gb": 64,
+  "hours": 4
+ }
+}

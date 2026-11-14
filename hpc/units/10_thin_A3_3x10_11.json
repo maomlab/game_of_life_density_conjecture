@@ -1,0 +1,23 @@
+{
+ "id": "thin-A3-3x10-11",
+ "kind": "thin-lp",
+ "why": "Q1. Coupled LP of the glue-free A3 sector at 3x10 and 3x11 (values and supports). Lower bounds from restricted runs: 3x11 >= 0.501292.",
+ "params": {
+  "heights": [
+   10,
+   11
+  ],
+  "sector": "A3",
+  "solver": "pdhg",
+  "tol": 1e-08,
+  "save_certificate": true,
+  "lp_cache": "$GOL_DENSITY_CACHE"
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 160,
+  "hours": 8
+ }
+}

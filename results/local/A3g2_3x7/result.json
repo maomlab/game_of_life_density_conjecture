@@ -1,0 +1,208 @@
+{
+ "unit": {
+  "id": "local-A3g2-3x7",
+  "kind": "thin-lp",
+  "params": {
+   "width": 3,
+   "heights": [
+    7
+   ],
+   "sector": "A3+g",
+   "max_glue": 2,
+   "rot": true,
+   "solver": "ipm",
+   "exact": "none",
+   "save_certificate": false,
+   "verbose": false
+  },
+  "why": "which classes outside A3 help with two extra windows"
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.10.15",
+  "host": "ltfpa140.local",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "numpy": "1.26.4",
+  "time_utc": "2026-11-14T17:45:16Z",
+  "slurm_job": null,
+  "container": null,
+  "git_commit": "02b7f3ae59e6b45bfb822266ad4e684ede1fdc77",
+  "git_dirty": true,
+  "highs": "1.15.1",
+  "torch": "2.4.0.dev20240524"
+ },
+ "ok": true,
+ "outcome": {
+  "sector": "A3+g(max 2)",
+  "rot": true,
+  "solver": "ipm",
+  "rows": [
+   {
+    "width": 3,
+    "height": 7,
+    "words": 31164496,
+    "orbit_rows": 3921027,
+    "variables": 1299995,
+    "rotation_variables": 5891,
+    "value": 0.5038067377664193,
+    "value_fraction_guess": null,
+    "bound": 0.503806737810075,
+    "max_violation": 4.3655745685100555e-11,
+    "status": "Optimal",
+    "seconds_build": 33.75000786781311,
+    "seconds_solve": 101.40517902374268,
+    "solver_info": {},
+    "outside_A3": {
+     "frequency": 0.0053152472829230725,
+     "classes": [
+      [
+       "0x0389c",
+       0.001296266782128143
+      ],
+      [
+       "0x0d56a",
+       0.0012962667785906647
+      ],
+      [
+       "0x09d4e",
+       0.0006530224566711074
+      ],
+      [
+       "0x09d6e",
+       0.0006071942569744146
+      ],
+      [
+       "0x03b1c",
+       0.0006071942244394495
+      ],
+      [
+       "0x02732",
+       0.0001710605504416472
+      ],
+      [
+       "0x05e6c",
+       0.0001710605503805696
+      ],
+      [
+       "0x0cae5",
+       0.00017106055034767315
+      ],
+      [
+       "0x08d56",
+       0.00017106055032248914
+      ],
+      [
+       "0x014aa",
+       0.0001710605503152337
+      ],
+      [
+       "0x0381d",
+       3.2311680707873894e-11
+      ]
+     ]
+    },
+    "support_classes": [
+     "0x00e97",
+     "0x00ed9",
+     "0x00ede",
+     "0x014aa",
+     "0x015aa",
+     "0x0165e",
+     "0x0167a",
+     "0x017b2",
+     "0x017ba",
+     "0x01a3d",
+     "0x01abd",
+     "0x01afc",
+     "0x01b1d",
+     "0x01b3d",
+     "0x01b9d",
+     "0x01bb9",
+     "0x01bbc",
+     "0x01bbd",
+     "0x01d9c",
+     "0x01fac",
+     "0x026b0",
+     "0x02732",
+     "0x02e59",
+     "0x02e99",
+     "0x0341a",
+     "0x03432",
+     "0x0351a",
+     "0x03532",
+     "0x037b0",
+     "0x0381d",
+     "0x0389c",
+     "0x03918",
+     "0x0391c",
+     "0x03938",
+     "0x03998",
+     "0x03a1d",
+     "0x03b1c",
+     "0x03c1e",
+     "0x03d38",
+     "0x03d98",
+     "0x0523d",
+     "0x0527c",
+     "0x056e8",
+     "0x057a8",
+     "0x05ae4",
+     "0x05aec",
+     "0x05aed",
+     "0x05e6c",
+     "0x05eec",
+     "0x07038",
+     "0x07039",
+     "0x0703a",
+     "0x07239",
+     "0x0723c",
+     "0x07278",
+     "0x07338",
+     "0x08af5",
+     "0x08bb5",
+     "0x08bf5",
+     "0x08d56",
+     "0x08dd3",
+     "0x08ddb",
+     "0x08ecf",
+     "0x08ee7",
+     "0x08fc7",
+     "0x08fcf",
+     "0x08fe3",
+     "0x09d4e",
+     "0x09d6e",
+     "0x09e4f",
+     "0x09f27",
+     "0x09f4f",
+     "0x09f69",
+     "0x0aa55",
+     "0x0ad13",
+     "0x0c663",
+     "0x0cae5",
+     "0x0ce67",
+     "0x0cfe9",
+     "0x0d26f",
+     "0x0d46a",
+     "0x0d56a",
+     "0x0da6d",
+     "0x0daed",
+     "0x0db69",
+     "0x0dbe9",
+     "0x0dbed",
+     "0x0dfe9",
+     "0x0e271",
+     "0x0e472",
+     "0x154aa",
+     "0x15aad",
+     "0x1cae5",
+     "0x1cee7",
+     "0x28fc7",
+     "0x28fcf",
+     "0x29f4f",
+     "0x2db6d"
+    ]
+   }
+  ]
+ },
+ "seconds": 137.29205894470215
+}
