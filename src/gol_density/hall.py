@@ -287,7 +287,8 @@ def cyclic_words(p: int, chunk: int = 1 << 21) -> np.ndarray:
     if p == 3:
         x = T[:, :3].astype(np.uint8)
         xi = x.astype(np.int64)
-        ok = adm[W.window_code_of_rows(xi[:, 1], xi[:, 2], xi[:, 0])] & adm[W.window_code_of_rows(xi[:, 2], xi[:, 0], xi[:, 1])]
+        ok = adm[W.window_code_of_rows(xi[:, 1], xi[:, 2], xi[:, 0])]
+        ok &= adm[W.window_code_of_rows(xi[:, 2], xi[:, 0], xi[:, 1])]
         return x[ok]
     key = T[:, 0] * 64 + T[:, 1]
     w, _ = W.enumerate_words(T, 3, p - 1, reps_only=False) if p > 4 else (T[:, :3].astype(np.uint8), None)

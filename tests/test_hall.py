@@ -126,3 +126,20 @@ def test_rule_applied_to_still_lifes():
         assert np.array_equal(life.step(x), x)
         load = hall.apply_degree3_rule(x)
         assert load.max() <= 4 and load[x == 1].max() == 0 and load.sum() == 4 * x.sum()
+
+
+def test_lean_tables_match_the_stored_rule():
+    """GolDensity/Matching.lean checks, in the kernel, the same rule that the package verifies."""
+    import re
+    from pathlib import Path
+
+    src = Path(__file__).resolve().parents[1] / "GolDensity" / "Matching.lean"
+    if not src.exists():
+        pytest.skip("Lean sources not present")
+    text = src.read_text()
+    F, den = hall.degree3_rule()
+    for name, val in (("loT", 1), ("hiT", 2)):
+        body = re.search(rf"def {name} : List ℕ := \[(.*?)\]", text, re.S).group(1)
+        tabs = [int(t, 16) for t in body.replace("\n", "").split(",")]
+        want = [sum(1 << p for p in range(256) if F[p * 8 + k] == val) for k in range(8)]
+        assert tabs == want

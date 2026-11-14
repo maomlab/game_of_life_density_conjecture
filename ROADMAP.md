@@ -47,6 +47,7 @@ Everything marked **Lean** is checked by the Lean 4 kernel with the standard axi
 | thin windows are exact: the period-2 LP values on 3×k windows converge to the true maximum | measure theory (Krylov–Bogolyubov) |
 | a coupled thin certificate bounds the density of every configuration whose 3×3 windows lie in a rotation-closed set (`thinCoupled_sound`); first use: windows in A2 ⇒ density ≤ 0.506495 | the checker behind track A below |
 | double stripes are rigid; complementary configurations are double stripes; laminated configurations (slabs of width ≤ 6) have density ≤ 1/2; glue costs density in five translation families | structure theorems |
+| **the live cells of a still life inject into adjacent dead cells** (`stillLife_matching`; more generally whenever live cells have at most 3 live neighbours) | the matching conjecture H1 for still lifes; new 2026-11-14 |
 
 **Exact computations** (integer or rational arithmetic on complete enumerations; not in Lean).
 
@@ -230,8 +231,10 @@ cells that sends each stator to one of its 8 neighbours.
   cell receives more than one unit. The rule (72 numbers in {0, 1/4, 1/2} up to the square's
   symmetries) is verified in integer arithmetic on all 4 364 936 patches of 5×5 cells
   (`hall.verify_degree3_rule`). By Hall's theorem the live cells inject into adjacent dead cells.
-  This is a 5×5 certificate for Elkies' theorem of a new kind (a matching, not a potential), and
-  the template for a decorated certificate in period 2.
+  **In Lean** (`degree3_matching`, `stillLife_matching`, `GolDensity/Matching.lean`, standard
+  axioms; the kernel check takes 24 CPU-seconds). This is a 5×5 certificate for Elkies' theorem
+  of a new kind (a matching, not a potential), and the template for a decorated certificate in
+  period 2.
 - Controls: matching to edge neighbours only, or to corner neighbours only, fails in (3,1), (3,2),
   (4,1) and for vertical periods 3 and 4, and the test finds the violators. So H1 has no slack in
   the choice of neighbourhood.
@@ -260,8 +263,8 @@ cells that sends each stator to one of its 8 neighbours.
 2. *The tight sets* (thinking plus small computations). In a density-1/2 oscillator the matching
    is perfect and the sets with |N_D(U)| = |U| form a lattice (Dulmage–Mendelsohn). Describe it
    for the witnesses and the stripe phases. A proof has to be exact there.
-3. *H1 for still lifes: found (above); to be put in Lean.* The kernel check is one bitsliced
-   computation over 2²⁵ patches; Hall's theorem for infinite families is in Mathlib. For period 2
+3. *H1 for still lifes: done, in Lean.* The machinery (bitsliced check of a local rule, Hall's
+   theorem for infinite families from Mathlib) is reusable for any decorated certificate. For period 2
    the same LP with 3×3 pair-window context cannot succeed on locally valid patches (it would be
    a 5×5 window certificate); on real data, each of the three witnesses alone has a perfect rule
    with 3×3 context, the three together need 5×5 context (least load 1.056 with 3×3).
@@ -314,7 +317,7 @@ Lean check arrays for a sector theorem if Q1 and Q3 come back favourable.
 | 1 | H1 exact tests at scale (track B.1) | labelled graph in C; families to \|a\|+\|b\| = 11; vertical period 8 | a violator, or the sizes are exhausted | families r ≤ 8 and vertical periods ≤ 7 done in Python |
 | 2 | Closure at the next scale (Q3) | cluster units 30–33 | new classes found or not | units written |
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×10 done locally |
-| 4 | H1 for still lifes by a local rule (track B.3) | Lean: bitsliced check of the stored rule, then Hall | a verified theorem | rule found and verified exactly in Python |
+| 4 | H1 for still lifes by a local rule (track B.3) | – | – | **done**: `stillLife_matching` in Lean |
 | 5 | Tight sets of the matching (track B.2) | Dulmage–Mendelsohn decomposition on the witnesses | a description, or no pattern | not started |
 | 6 | Exact vertex by a modular solve (track A) | Dixon lifting on the 3×8 basis | 3×8 exact, then 3×11 | float-LU version works to 2.7·10⁵ variables |
 | 7 | Lean packed tables at 3×8 (track A) | regenerate the 3×8 data, time all modules | under 1 CPU-hour and 10 GB, or not | one module measured |
@@ -360,9 +363,9 @@ Each line: the idea, the outcome, where the details are (sections of the archive
 
 | part | where | state |
 |---|---|---|
-| Python package `gol_density` | `src/`, `tests/` | pair windows, allowed sets and witnesses as tracked data, coupled thin LP, HiGHS and GPU-capable PDHG solvers, exact certificates, closure-tool wrappers, H1 tests, work units, CLI. 75 tests (69 fast, 22 s). `docs/package.md` |
+| Python package `gol_density` | `src/`, `tests/` | pair windows, allowed sets and witnesses as tracked data, coupled thin LP, HiGHS and GPU-capable PDHG solvers, exact certificates, closure-tool wrappers, H1 tests, work units, CLI. 91 tests (83 fast, 35 s). `docs/package.md` |
 | C tools | `csrc/` | 13 programs with a Makefile; closure tests for families and vertical periods, torus enumeration, a DRUP checker. Wrapped and tested through the package |
-| Lean library | `GolDensity/` | about 80 audited theorems; clean build ≈ 84 CPU-hours. Module names upstream of the certificate checks must not change (a rename rebuilds everything). `docs/lean.md` |
+| Lean library | `GolDensity/` | 108 audited theorems; clean build ≈ 84 CPU-hours. Module names upstream of the certificate checks must not change (a rename rebuilds everything). `docs/lean.md` |
 | HPC | `hpc/` | container definitions, job generator, 14 units. Untested on a cluster |
 | Legacy scripts | `search/` | the 160 experiment scripts of October–November, kept runnable in place; each is named in the archived roadmap next to the result it produced. New work goes into the package |
 | Papers | `paper/` | main article and the "dangerous configurations" note. Both predate A3 and need a correction paragraph (section 3) |

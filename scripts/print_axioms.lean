@@ -105,3 +105,6 @@ import GolDensity
 #print axioms ThinCoupled.winCode_rotC
 #print axioms ThinCoupled.Proto6.allowed_rho
 #print axioms ThinCoupled.Proto6.glue_free_density_le
+#print axioms Matching.hall_core
+#print axioms degree3_matching
+#print axioms stillLife_matching

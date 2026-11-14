@@ -94,6 +94,12 @@ Coupled thin LP, glue-free A3 sector (`results/local/a3_series_3x7_10.log`):
 - **Consequences.** Hall's condition for every finite set of live cells, hence an injection from
   live cells to adjacent dead cells; #(L ∩ Q) ≤ #(cells outside L in Q or next to Q) for every
   finite Q; density ≤ 1/2 (Elkies' theorem) from a 5×5 certificate of a new kind.
+- **In Lean** (`GolDensity/Matching.lean`, standard axioms): `degree3_matching` and
+  `stillLife_matching`. The inner ring of the patch is fixed (256 cases) and the 16 outer cells
+  are bitsliced; table lookups skip constant inputs; 16 kernel checks, 24 CPU-seconds in all.
+  `Matching.hall_core` is Hall's condition; Mathlib's Hall theorem for arbitrary index types
+  gives the injection. The file compiled at the first attempt apart from one tactic.
+  `tests/test_hall.py` checks that the tables in the Lean file are the stored rule.
 - **A fully decoupled check does not exist**: if each neighbour's outer cells are maximized
   independently, the least possible load is 10/9, so the 5×5 consistency is needed.
 - **Period 2 on real data.** The same LP with pair-window contexts, on the three witnesses: each

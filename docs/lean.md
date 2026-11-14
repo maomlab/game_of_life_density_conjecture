@@ -28,6 +28,7 @@ Generated modules live in `GolDensity/Certs/`, `GolDensity/ThinCoupled/Proto6/` 
 | certificate checkers | `Telescope`, `Checker`, `Elim`, `DFS`, `BnB`, `Assembly`, `PerPhase`, `General`, `SpaceTime`, `SpaceTimeR`, `TwistedP2Core` | window certificates with decision-tree tables: brute force, elimination, depth-first, branch and bound; variants modulo a period vector or a space-time vector |
 | bitsliced checkers | `Bitslice`, `VPeriodBits`, `VSym*`, `VPeriodPot`, `VPeriodSym*`, `Laminated` | one big-number computation covers 2^k patterns; used for vertical periods and laminated strips |
 | coupled thin certificates | `ThinCoupled/Defs`, `Sound`, `Fast`, `KT`, `Packed` | the checker behind track A of the roadmap; `Packed` is the compact table format (prototype) |
+| matching | `Matching` | a local rule gives a fractional matching of live cells into adjacent dead cells (still lifes); bitsliced check of the rule, Hall's theorem; no generated modules (tables from `scripts/gen_matching_tables.py`) |
 | symmetry | `Symmetry` | Life commutes with the reflections |
 | theorems | everything else at the top level | one file per result; imports its generated checks |
 | measure theory | `ThinWindow` | thin windows are exact (no generated data) |
