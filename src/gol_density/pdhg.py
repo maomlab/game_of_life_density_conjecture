@@ -1,0 +1,379 @@
+"""Restarted primal-dual hybrid gradient (PDLP-style) for the thin LPs, on CPU or GPU.
+
+The LP is
+
+    minimize c0 . y   subject to   A y <= b,   y free,
+
+with dual  maximize -b . mu  subject to  A^T mu + c0 = 0,  mu >= 0.  For the thin LP, y is the
+certificate (c, h_H, h_V, z), b = -val and mu is the pseudo-measure on words.
+
+The matrix is never formed.  A row has at most 5 + 2 (k - width + 1) entries, all +-1, addressed by
+index arrays, so A y is a handful of gathers and A^T mu a handful of scatter-adds; the rows can be
+split into *shards* living on different devices (several GPUs), with y replicated.
+
+Algorithm (Applegate et al., "Practical large-scale linear programming using primal-dual hybrid
+gradient", 2021; restart rule on the KKT error as in cuPDLP):
+
+* diagonal preconditioning: Ruiz equilibration, then Pock-Chambolle scaling;
+* adaptive step size with a primal weight;
+* averaging, with restarts to the average (or the current iterate) when the KKT error has fallen
+  enough, and a primal-weight update at each restart.
+
+The result is approximate.  Claims must be made through ``ThinLP.certificate_bound`` (value +
+largest violation over all rows) or the exact routines in :mod:`gol_density.thin.exact`.
+"""
+from __future__ import annotations
+
+import math
+import time
+from dataclasses import dataclass, field
+
+import numpy as np
+
+
+def _torch():
+    try:
+        import torch
+    except ImportError as e:  # pragma: no cover
+        raise ImportError("the pdhg solver needs PyTorch (pip install 'gol-density[gpu]')") from e
+    return torch
+
+
+def pick_devices(spec: str | None = None) -> list[str]:
+    """Devices from a spec: None/'auto' (all CUDA devices, else cpu), 'cpu', 'cuda', 'cuda:0,cuda:1'."""
+    torch = _torch()
+    if spec in (None, "", "auto"):
+        n = torch.cuda.device_count() if torch.cuda.is_available() else 0
+        return [f"cuda:{i}" for i in range(n)] or ["cpu"]
+    if spec == "cuda":
+        return [f"cuda:{i}" for i in range(torch.cuda.device_count())]
+    return [s.strip() for s in spec.split(",")]
+
+
+class ThinOperator:
+    """Matrix-free A and A^T for a :class:`gol_density.thin.lp.ThinLP`, with diagonal scaling.
+
+    Shards hold contiguous row ranges on their own device.  Vectors over rows (mu, residuals) are
+    lists of per-shard tensors; vectors over columns (y) live on the first device.
+    """
+
+    def __init__(self, lp, devices=None, dtype=None, shard_rows: int | None = None):
+        torch = _torch()
+        self.torch = torch
+        self.devices = devices or pick_devices()
+        self.dtype = dtype or torch.float64
+        self.N, self.nv, self.nH, self.nV, self.nZ = lp.N, lp.nv, lp.nH, lp.nV, lp.nZ
+        self.rot = lp.rot
+        nd = len(self.devices)
+        if shard_rows is None:
+            shard_rows = -(-lp.N // nd)
+        bounds = list(range(0, lp.N, max(1, shard_rows))) + [lp.N]
+        self.shards = []
+        for si, (a, b) in enumerate(zip(bounds[:-1], bounds[1:])):
+            dev = self.devices[si % nd]
+            sh = {"dev": dev, "a": a, "b": b}
+            it = torch.int64 if lp.nv >= 2 ** 31 else torch.int32
+            for name, off in (("colL", 1), ("colR", 1), ("colT", 1 + lp.nH), ("colB", 1 + lp.nH)):
+                sh[name] = torch.as_tensor(np.asarray(getattr(lp, name)[a:b]) + off, dtype=it, device=dev)
+            # signed coefficients of the four key entries: -sL, +sR, +sT, -sB
+            for name, sgn in (("sL", -1), ("sR", 1), ("sT", 1), ("sB", -1)):
+                sh[name] = torch.as_tensor(sgn * np.asarray(getattr(lp, name)[a:b]), dtype=torch.int8,
+                                           device=dev)
+            if lp.rot:
+                zoff = 1 + lp.nH + lp.nV
+                sh["zpos"] = torch.as_tensor(np.asarray(lp.zpos[a:b]) + zoff, dtype=it, device=dev)
+                sh["zneg"] = torch.as_tensor(np.asarray(lp.zneg[a:b]) + zoff, dtype=it, device=dev)
+            self.shards.append(sh)
+        self.dev0 = self.shards[0]["dev"]
+        self.b = [torch.as_tensor(-np.asarray(lp.val[sh["a"]:sh["b"]]), dtype=self.dtype, device=sh["dev"])
+                  for sh in self.shards]
+        self.c0 = torch.zeros(lp.nv, dtype=self.dtype, device=self.dev0)
+        self.c0[0] = 1.0
+        self.dr = [torch.ones(sh["b"] - sh["a"], dtype=self.dtype, device=sh["dev"]) for sh in self.shards]
+        self.dc = torch.ones(lp.nv, dtype=self.dtype, device=self.dev0)
+
+    # ---- unscaled operator -------------------------------------------------------------------
+    def _entries(self, sh):
+        """(column index, coefficient or None for +1 / -1 handled by sign) triples of a shard."""
+        out = [(None, -1.0)]                                   # the c column: -1 on every row
+        for cn, sn in (("colL", "sL"), ("colR", "sR"), ("colT", "sT"), ("colB", "sB")):
+            out.append((sh[cn].long(), sh[sn]))
+        return out
+
+    def A(self, y):
+        """A y as a list of per-shard tensors (y on the first device)."""
+        res = []
+        for sh in self.shards:
+            yd = y.to(sh["dev"])
+            r = -yd[0] + sh["sL"] * yd[sh["colL"].long()] + sh["sR"] * yd[sh["colR"].long()] \
+                + sh["sT"] * yd[sh["colT"].long()] + sh["sB"] * yd[sh["colB"].long()]
+            if self.rot:
+                r = r + yd[sh["zpos"].long()].sum(dim=1) - yd[sh["zneg"].long()].sum(dim=1)
+            res.append(r)
+        return res
+
+    def AT(self, mu):
+        """A^T mu on the first device (mu: list of per-shard tensors)."""
+        torch = self.torch
+        out = torch.zeros(self.nv, dtype=self.dtype, device=self.dev0)
+        for sh, m in zip(self.shards, mu):
+            o = torch.zeros(self.nv, dtype=self.dtype, device=sh["dev"])
+            o[0] = -m.sum()
+            for cn, sn in (("colL", "sL"), ("colR", "sR"), ("colT", "sT"), ("colB", "sB")):
+                o.index_add_(0, sh[cn].long(), sh[sn] * m)
+            if self.rot:
+                nsq = sh["zpos"].shape[1]
+                mm = m[:, None].expand(-1, nsq).reshape(-1)
+                o.index_add_(0, sh["zpos"].long().reshape(-1), mm)
+                o.index_add_(0, sh["zneg"].long().reshape(-1), -mm)
+            out += o.to(self.dev0)
+        return out
+
+    def _abs_stats(self, power: float):
+        """Row and column sums of |D_r A D_c|^power over the stored entries (power = inf: maxima).
+
+        Entries that cancel after merging duplicates are counted separately; this only affects the
+        preconditioner, not the operator.
+        """
+        torch = self.torch
+        inf = math.isinf(power)
+        col = torch.zeros(self.nv, dtype=self.dtype, device=self.dev0)
+        rows = []
+        for sh, dr in zip(self.shards, self.dr):
+            dc = self.dc.to(sh["dev"])
+            c = torch.zeros(self.nv, dtype=self.dtype, device=sh["dev"])
+            r = torch.zeros_like(dr)
+
+            def acc(idx, coef, r=r, c=c, dr=dr, dc=dc):
+                v = dr * dc[idx] * coef
+                if inf:
+                    torch.maximum(r, v, out=r)
+                    c.scatter_reduce_(0, idx, v, reduce="amax", include_self=True)
+                else:
+                    vp = v ** power
+                    r.add_(vp)
+                    c.index_add_(0, idx, vp)
+            zero = torch.zeros(len(dr), dtype=torch.long, device=sh["dev"])
+            acc(zero, torch.ones_like(dr))
+            for cn, sn in (("colL", "sL"), ("colR", "sR"), ("colT", "sT"), ("colB", "sB")):
+                acc(sh[cn].long(), sh[sn].abs().to(self.dtype))
+            if self.rot:
+                for j in range(sh["zpos"].shape[1]):
+                    zp, zn = sh["zpos"][:, j].long(), sh["zneg"][:, j].long()
+                    live = (zp != zn).to(self.dtype)             # equal indices cancel exactly
+                    acc(zp, live)
+                    acc(zn, live)
+            rows.append(r)
+            if inf:
+                col = torch.maximum(col, c.to(self.dev0))
+            else:
+                col += c.to(self.dev0)
+        return rows, col
+
+    def precondition(self, ruiz_iters: int = 10, pock_chambolle: bool = True):
+        """Choose the diagonal scalings D_r, D_c (Ruiz, then Pock-Chambolle with alpha = 1)."""
+        torch = self.torch
+
+        def inv_sqrt(v):
+            # rows / columns without entries (forced-zero potentials, cancelling z terms) keep scale 1
+            return torch.where(v > 0, 1.0 / torch.sqrt(torch.clamp(v, min=1e-300)), torch.ones_like(v))
+
+        for _ in range(ruiz_iters):
+            rows, col = self._abs_stats(math.inf)
+            self.dr = [dr * inv_sqrt(r) for dr, r in zip(self.dr, rows)]
+            self.dc = self.dc * inv_sqrt(col)
+        if pock_chambolle:
+            rows, col = self._abs_stats(1.0)
+            self.dr = [dr * inv_sqrt(r) for dr, r in zip(self.dr, rows)]
+            self.dc = self.dc * inv_sqrt(col)
+
+    # ---- scaled operator: Abar = D_r A D_c, bbar = D_r b, cbar = D_c c0 ----------------------
+    def As(self, y):
+        return [dr * r for dr, r in zip(self.dr, self.A(self.dc * y))]
+
+    def ATs(self, mu):
+        return self.dc * self.AT([dr * m for dr, m in zip(self.dr, mu)])
+
+    def bs(self):
+        return [dr * b for dr, b in zip(self.dr, self.b)]
+
+    def cs(self):
+        return self.dc * self.c0
+
+
+def _dot(a, b):
+    return sum(float((x * y).sum()) for x, y in zip(a, b))
+
+
+def _norm2(a):
+    return sum(float((x * x).sum()) for x in a)
+
+
+@dataclass
+class PDHGResult:
+    y: np.ndarray
+    mu: np.ndarray
+    primal_obj: float
+    dual_obj: float
+    kkt: float
+    iterations: int
+    restarts: int
+    seconds: float
+    converged: bool
+    history: list = field(default_factory=list)
+
+
+def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, check_every: int = 64,
+                   y0=None, mu0=None, verbose: bool = False, log=None, time_limit: float | None = None,
+                   ruiz_iters: int = 10) -> PDHGResult:
+    """Run restarted PDHG on a preconditioned operator.
+
+    Stops when the relative KKT error (primal residual, dual residual and gap, each relative to the
+    data norms, measured in the original scaling) is below ``tol``.
+    """
+    torch = op.torch
+    t0 = time.time()
+    op.precondition(ruiz_iters)
+    b, c = op.bs(), op.cs()
+    dev0, dt = op.dev0, op.dtype
+    # scaled iterates: original y = D_c ys, original mu = D_r mus
+    ys = torch.zeros(op.nv, dtype=dt, device=dev0) if y0 is None else \
+        torch.as_tensor(y0, dtype=dt, device=dev0) / op.dc
+    if mu0 is None:
+        mus = [torch.zeros_like(x) for x in b]
+    else:
+        mus = [torch.as_tensor(mu0[sh["a"]:sh["b"]], dtype=dt, device=sh["dev"]) / dr
+               for sh, dr in zip(op.shards, op.dr)]
+    nb = math.sqrt(sum(float((x * x).sum()) for x in op.b))
+    nc = float(torch.linalg.norm(op.c0))
+
+    def kkt(ysc, musc):
+        """Relative KKT error of a scaled iterate, in the original scaling."""
+        y = op.dc * ysc
+        mu = [dr * m for dr, m in zip(op.dr, musc)]
+        ay = op.A(y)
+        pres = math.sqrt(sum(float(torch.clamp(r - bb, min=0).pow(2).sum()) for r, bb in zip(ay, op.b)))
+        dres = float(torch.linalg.norm(op.c0 + op.AT(mu)))
+        pobj = float(y[0])
+        dobj = -_dot(op.b, mu)
+        gap = abs(pobj - dobj)
+        rel = max(pres / (1 + nb), dres / (1 + nc), gap / (1 + abs(pobj) + abs(dobj)))
+        return rel, pobj, dobj, pres, dres
+
+    # step size and primal weight
+    eta = 1.0          # the scaled matrix has entries of modulus at most 1
+    nbs = math.sqrt(_norm2(b))
+    ncs = float(torch.linalg.norm(c))
+    omega = ncs / nbs if nbs > 0 and ncs > 0 else 1.0
+    ATmu = op.ATs(mus)
+    y_avg = torch.zeros_like(ys)
+    mu_avg = [torch.zeros_like(m) for m in mus]
+    wsum = 0.0
+    y_last, mu_last = ys.clone(), [m.clone() for m in mus]
+    kkt_last = kkt(ys, mus)[0]
+    kkt_prev_cand = float("inf")
+    it = it_restart = restarts = 0
+    hist = []
+    converged = False
+    while it < max_iter:
+        # one adaptive step
+        while True:
+            tau, sigma = eta / omega, eta * omega
+            y_new = ys - tau * (c + ATmu)
+            ay = op.As(2 * y_new - ys)
+            mu_new = [torch.clamp(m + sigma * (r - bb), min=0) for m, r, bb in zip(mus, ay, b)]
+            dy = y_new - ys
+            dmu = [mn - m for mn, m in zip(mu_new, mus)]
+            ATdmu = op.ATs(dmu)
+            inter = abs(float((dy * ATdmu).sum()))
+            nz = omega * float((dy * dy).sum()) + _norm2(dmu) / omega
+            eta_max = nz / (2 * inter) if inter > 0 else float("inf")
+            it += 1
+            eta_new = min((1 - (it + 1) ** -0.3) * eta_max, (1 + (it + 1) ** -0.6) * eta)
+            ok = eta <= eta_max
+            eta_used = eta
+            eta = eta_new if math.isfinite(eta_new) else eta
+            if ok:
+                break
+        ys, mus = y_new, mu_new
+        ATmu = ATmu + ATdmu
+        y_avg += eta_used * ys
+        for ma, m in zip(mu_avg, mus):
+            ma += eta_used * m
+        wsum += eta_used
+        if it % check_every and it < max_iter:
+            continue
+        ya = y_avg / wsum
+        ma = [m / wsum for m in mu_avg]
+        k_cur = kkt(ys, mus)
+        k_avg = kkt(ya, ma)
+        use_avg = k_avg[0] < k_cur[0]
+        k_c = k_avg if use_avg else k_cur
+        hist.append((it, k_c[0], k_c[1], k_c[2], time.time() - t0))
+        if verbose or log:
+            msg = (f"  pdhg it {it:7d}  kkt {k_c[0]:.2e}  primal {k_c[1]:.9f}  dual {k_c[2]:.9f}  "
+                   f"pres {k_c[3]:.1e} dres {k_c[4]:.1e}  eta {eta:.2e} omega {omega:.2e}  "
+                   f"{time.time() - t0:.0f}s")
+            if verbose:
+                print(msg, flush=True)
+            if log:
+                log(msg)
+        if k_c[0] <= tol:
+            if use_avg:
+                ys, mus = ya, ma
+            converged = True
+            break
+        if time_limit and time.time() - t0 > time_limit:
+            if use_avg:
+                ys, mus = ya, ma
+            break
+        do_restart = (k_c[0] <= 0.2 * kkt_last
+                      or (k_c[0] <= 0.8 * kkt_last and k_c[0] > kkt_prev_cand)
+                      or (it - it_restart) >= 0.36 * it)
+        kkt_prev_cand = k_c[0]
+        if do_restart:
+            if use_avg:
+                ys, mus = ya, [m.clone() for m in ma]
+                ATmu = op.ATs(mus)
+            dyn = float(torch.linalg.norm(ys - y_last))
+            dmn = math.sqrt(sum(float((m - ml).pow(2).sum()) for m, ml in zip(mus, mu_last)))
+            if dyn > 1e-12 and dmn > 1e-12:
+                omega = math.exp(0.5 * math.log(dmn / dyn) + 0.5 * math.log(omega))
+            y_last, mu_last = ys.clone(), [m.clone() for m in mus]
+            kkt_last = k_c[0]
+            kkt_prev_cand = float("inf")
+            y_avg.zero_()
+            for m in mu_avg:
+                m.zero_()
+            wsum = 0.0
+            it_restart = it
+            restarts += 1
+    y = (op.dc * ys).detach().cpu().numpy()
+    mu = np.concatenate([(dr * m).detach().cpu().numpy() for dr, m in zip(op.dr, mus)])
+    k_fin = kkt(ys, mus)
+    return PDHGResult(y, mu, k_fin[1], k_fin[2], k_fin[0], it, restarts, time.time() - t0, converged, hist)
+
+
+def solve_thin(lp, tol: float = 1e-8, max_iter: int = 200000, devices=None, dtype=None,
+               shard_rows: int | None = None, verbose: bool = False, time_limit: float | None = None,
+               y0=None, mu0=None, check_every: int = 64, log=None):
+    """Solve a ThinLP with PDHG and wrap the result as a :class:`gol_density.thin.solve.Solution`."""
+    from .thin.solve import Solution
+
+    torch = _torch()
+    if isinstance(devices, str) or devices is None:
+        devices = pick_devices(devices)
+    if dtype is None:
+        dtype = torch.float32 if any(d.startswith("mps") for d in devices) else torch.float64
+    op = ThinOperator(lp, devices, dtype, shard_rows)
+    res = solve_operator(op, tol=tol, max_iter=max_iter, verbose=verbose, time_limit=time_limit,
+                         y0=y0, mu0=mu0, check_every=check_every, log=log)
+    mu = np.maximum(res.mu, 0)
+    if mu.sum() > 0:
+        mu = mu / mu.sum()
+    y = res.y.astype(np.float64)
+    sol = Solution(float(y[0]), y, mu, "Converged" if res.converged else "IterationLimit", res.seconds,
+                   info={"iterations": res.iterations, "restarts": res.restarts, "kkt": res.kkt,
+                         "dual_obj": res.dual_obj, "devices": devices})
+    sol.bound, sol.max_violation = lp.certificate_bound(y)
+    return sol

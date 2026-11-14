@@ -61,3 +61,12 @@ GolDensity/ThinCoupled/Proto8/
 search/logs/vper/*.bin
 search/logs/vper7/*.bin
 search/logs/thin_colgen/**/*.bin
+
+# Python package build products, run directories, C binaries
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+runs/
+csrc/bin/

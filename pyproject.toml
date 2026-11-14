@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gol-density"
+version = "0.5.0"
+description = "Computational tools for the oscillator density conjecture in Conway's Game of Life"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Matthew J. O'Meara", email = "maom@umich.edu" }]
+dependencies = ["numpy>=1.24", "scipy>=1.10", "highspy>=1.7"]
+
+[project.optional-dependencies]
+gpu = ["torch>=2.2"]
+sat = ["python-sat>=1.8"]
+exact = ["python-flint>=0.6"]
+test = ["pytest>=7"]
+all = ["torch>=2.2", "python-sat>=1.8", "python-flint>=0.6", "pytest>=7"]
+
+[project.scripts]
+gol-density = "gol_density.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gol_density = ["data/*.txt", "data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: takes more than about 20 seconds (deselect with -m 'not slow')",
+    "gpu: needs torch",
+    "ctools: needs the compiled C tools (make -C csrc)",
+]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+extend-exclude = ["search", "scratch", "paper", "GolDensity", ".lake"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "NPY"]
+ignore = ["E741", "B905"]

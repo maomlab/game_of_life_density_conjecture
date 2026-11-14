@@ -1,0 +1,2 @@
+family (10,1): 100378987 core states; Bellman-Ford converged after 130 passes (max potential 11): density <= 1/2; 92741208 tight edges, 6767 states on density-1/2 cycles, 7040 edges on them; 360 window codes (16 not allowed) (299s)
+./fam_tight 10 1 logs/fam_core_101.u64 logs/fam_tight_tables_A2.bin  10   2747.09s user 14.42s system 921% cpu 4:59.58 total

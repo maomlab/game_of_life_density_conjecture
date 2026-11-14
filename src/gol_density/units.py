@@ -1,0 +1,372 @@
+"""Work units: self-describing computations that can run anywhere and be brought back.
+
+A *unit* is a JSON file::
+
+    {"id": "thin-A3-3x11", "kind": "thin-lp", "params": {...},
+     "resources": {"partition": "gpu", "gpus": 1, "cpus": 8, "mem_gb": 120, "hours": 6},
+     "why": "one sentence: which question of ROADMAP.md this answers"}
+
+``run_unit`` executes it into an output directory and writes
+
+* ``result.json``: the unit, the outcome (numbers a human would quote), timings and provenance
+  (git commit, package version, host, library versions, devices);
+* ``log.txt``: progress lines;
+* artifacts named in the result (certificates as ``.npz``, class lists, witnesses);
+* ``MANIFEST.sha256``: checksums of every file, written last.  A directory without it is an
+  unfinished run.
+
+``ingest`` checks the manifest and files the result under ``results/<id>/`` (artifacts above
+``max_artifact_mb`` stay where they are and are referenced by path and checksum).
+
+Unit kinds are registered in ``KINDS``; each is a function ``(params, outdir, log) -> dict``.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import platform
+import shutil
+import socket
+import subprocess
+import sys
+import time
+import traceback
+from fractions import Fraction
+from pathlib import Path
+
+import numpy as np
+
+from . import __version__
+
+
+def provenance() -> dict:
+    info = {"package": __version__, "python": sys.version.split()[0], "host": socket.gethostname(),
+            "platform": platform.platform(), "numpy": np.__version__,
+            "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "slurm_job": os.environ.get("SLURM_JOB_ID"), "container": os.environ.get("GOL_DENSITY_IMAGE")}
+    try:
+        root = Path(__file__).resolve().parents[2]
+        info["git_commit"] = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True,
+                                            text=True).stdout.strip() or os.environ.get("GOL_DENSITY_COMMIT")
+        info["git_dirty"] = bool(subprocess.run(["git", "-C", str(root), "status", "--porcelain", "-uno"],
+                                                capture_output=True, text=True).stdout.strip())
+    except Exception:
+        info["git_commit"] = os.environ.get("GOL_DENSITY_COMMIT")
+    try:
+        import highspy
+        info["highs"] = ".".join(str(v) for v in (highspy.HIGHS_VERSION_MAJOR, highspy.HIGHS_VERSION_MINOR,
+                                                  highspy.HIGHS_VERSION_PATCH))
+    except Exception:
+        pass
+    try:
+        import torch
+        info["torch"] = torch.__version__
+        if torch.cuda.is_available():
+            info["gpus"] = [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]
+    except Exception:
+        pass
+    return info
+
+
+# ---------------------------------------------------------------------------------------------
+# unit kinds
+# ---------------------------------------------------------------------------------------------
+
+def _frac(v, limit=5000):
+    f = Fraction(float(v)).limit_denominator(limit)
+    return str(f) if abs(float(f) - float(v)) < 1e-8 else None
+
+
+def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
+    """Coupled thin LP for one sector and a list of heights.
+
+    params: width (3), heights [..], sector ("A3"), extra_classes [hex], restrict_classes [hex] or a
+    file, max_glue, rot (true), solver ("ipm" | "pdlp" | "pdhg"), tol, devices, max_iter,
+    time_limit, exact ("none" | "vertex" | "bf"), target ("1/2"), report_allowed ("A3"),
+    save_certificate (false), save_support (true).
+    """
+    from . import allowed as allowed_mod
+    from .thin import exact as E
+    from .thin import lp as L
+    from .thin import solve as S
+    from .thin import words as W
+
+    width = int(params.get("width", 3))
+    spec = params.get("sector", "A3")
+    extra = allowed_mod.parse_classes(params.get("extra_classes"))
+    restrict = params.get("restrict_classes")
+    if isinstance(restrict, str) and os.path.exists(restrict):
+        restrict = json.load(open(restrict))
+        restrict = [int(c, 16) if isinstance(c, str) else int(c) for c in restrict]
+    elif restrict is not None:
+        restrict = allowed_mod.parse_classes(restrict)
+    max_glue = int(params.get("max_glue", 1))
+    rot = bool(params.get("rot", True))
+    solver = params.get("solver", "ipm")
+    report_allowed = params.get("report_allowed", spec.replace("+g", "") if spec != "full" else "A3")
+    sector = W.make_sector(spec, extra, restrict, max_glue)
+    T = W.row_triples(width, sector)
+    ml = sector.max_limited if sector.limited is not None else None
+    log(f"sector {sector.name}: {len(T)} row triples; windows allowed {int(sector.allowed.sum())}"
+        + (f", limited {int(sector.limited.sum())} (max {ml} per word)" if ml is not None else ""))
+    rows = []
+    for k in params["heights"]:
+        t0 = time.time()
+        lp = L.build_lp(width, int(k), T, rot=rot, max_limited=ml,
+                        hkey=params.get("hkey"), vkey=params.get("vkey"))
+        t_build = time.time() - t0
+        log(f"{width}x{k}: {lp.n_all} words, {lp.N} orbit rows, {lp.nv} variables ({lp.nZ} rotation); "
+            f"built in {t_build:.0f}s")
+        kw = {}
+        if solver == "pdhg":
+            kw = dict(tol=float(params.get("tol", 1e-8)), devices=params.get("devices"),
+                      max_iter=int(params.get("max_iter", 500000)), time_limit=params.get("time_limit"),
+                      log=log if params.get("verbose") else None)
+        else:
+            kw = dict(tol=params.get("tol"), threads=params.get("threads"), time_limit=params.get("time_limit"),
+                      crossover=params.get("exact") == "vertex",
+                      log_file=str(outdir / f"highs_{width}x{k}.log") if params.get("solver_log") else None)
+        sol = S.solve(lp, solver, **kw)
+        row = {"width": width, "height": int(k), "words": int(lp.n_all), "orbit_rows": int(lp.N),
+               "variables": int(lp.nv), "rotation_variables": int(lp.nZ), "value": sol.value,
+               "value_fraction_guess": _frac(sol.value), "bound": sol.bound, "max_violation": sol.max_violation,
+               "status": sol.status, "seconds_build": t_build, "seconds_solve": sol.seconds,
+               "solver_info": {a: b for a, b in sol.info.items() if not isinstance(b, np.ndarray)}}
+        log(f"{width}x{k}: value {sol.value:.9f}, verified bound {sol.bound:.9f} "
+            f"(max violation {sol.max_violation:.2e}); {sol.status}; solve {sol.seconds:.0f}s")
+        if width == 3 and sol.mu is not None and params.get("save_support", True):
+            rep = S.glue_report(lp, sol.mu, report_allowed)
+            row["outside_" + report_allowed] = {"frequency": rep["frequency"], "classes": rep["classes"][:40]}
+            row["support_classes"] = rep["support_classes"]
+            log(f"{width}x{k}: outside {report_allowed}: frequency {rep['frequency']:.6f}, "
+                + ", ".join(f"{c} {m:.2e}" for c, m in rep["classes"][:8]))
+        exact = params.get("exact", "none")
+        if exact == "vertex":
+            vr = E.vertex_certificate(lp, sol.info["col_status"], sol.info["row_status"], log=log)
+            row["exact"] = {"method": "vertex", "ok": vr.ok, "message": vr.message}
+            if vr.ok:
+                cert = E.to_integer_certificate(vr.yq)
+                worst, n = E.verify_exact(lp, T, cert, ml)
+                row["exact"].update(value=str(vr.value), verified_on_all_words=bool(worst <= 0), words_checked=n,
+                                    max_denominator_digits=len(str(vr.max_denominator)),
+                                    common_denominator_digits=len(str(cert.den)))
+                log(f"{width}x{k}: exact vertex value {vr.value}; verified on all {n} words: {worst <= 0}")
+                if worst <= 0 and params.get("save_certificate"):
+                    f = outdir / f"exact_cert_{width}x{k}.npz"
+                    np.savez_compressed(f, y=np.array([str(int(v)) for v in cert.y]), den=str(cert.den),
+                                        oH=lp.oH, oV=lp.oV, orbs=lp.orbs)
+                    row["exact"]["certificate"] = f.name
+        elif exact == "bf":
+            target = Fraction(params.get("target", "1/2"))
+            bf = E.bellman_ford_certificate(lp, T, sol.y, target, Q=int(params.get("Q", 1 << 24)), max_limited=ml)
+            row["exact"] = {"method": "bellman-ford", "target": str(bf.c), "valid": bf.valid, "passes": bf.passes,
+                            "cycle_len": bf.cycle_len, "cycle_excess": float(bf.cycle_excess)}
+            log(f"{width}x{k}: Bellman-Ford at c = {bf.c} ({float(bf.c):.9f}): "
+                + ("EXACT CERTIFICATE" if bf.valid else f"positive cycle of {bf.cycle_len} words"))
+        if params.get("save_certificate") and exact != "vertex":
+            f = outdir / f"cert_{width}x{k}.npz"
+            np.savez_compressed(f, y=sol.y, oH=lp.oH, oV=lp.oV, orbs=lp.orbs)
+            row["certificate"] = f.name
+        rows.append(row)
+    return {"sector": sector.name, "rot": rot, "solver": solver, "rows": rows}
+
+
+def unit_family_closure(params: dict, outdir: Path, log) -> dict:
+    """Closure tests for translation families.  params: families [[a, b], ...], allowed ("A3"),
+    threads, depth (16), core_tool ("fam_core_fast"), keep_core (false)."""
+    from . import ctools
+
+    out = []
+    for a, b in params["families"]:
+        r = ctools.family_closure(int(a), int(b), params.get("allowed", "A3"), outdir,
+                                  threads=int(params.get("threads", os.cpu_count() or 4)),
+                                  depth=int(params.get("depth", 16)),
+                                  core_tool=params.get("core_tool", "fam_core_fast"),
+                                  keep_core=bool(params.get("keep_core", False)))
+        log(f"family ({a},{b}): density <= 1/2: {r.density_le_half}; core {r.core_states}; "
+            f"{r.codes_on_cycles} codes on density-1/2 cycles; new classes {r.new_classes} ({r.seconds:.0f}s)")
+        out.append(r.to_json())
+    return {"closures": out, "any_new_classes": any(r["new_classes"] for r in out),
+            "all_density_le_half": all(r["density_le_half"] for r in out)}
+
+
+def unit_vperiod_closure(params: dict, outdir: Path, log) -> dict:
+    """Closure tests for vertical periods.  params: periods [..], allowed, threads, hashbits."""
+    from . import ctools
+
+    out = []
+    for p in params["periods"]:
+        r = ctools.vperiod_closure(int(p), params.get("allowed", "A3"), outdir,
+                                   threads=int(params.get("threads", os.cpu_count() or 4)),
+                                   hashbits=params.get("hashbits"))
+        log(f"vertical period {p}: density <= 1/2: {r.density_le_half}; max potential {r.max_potential}; "
+            f"{r.codes_on_cycles} codes on density-1/2 cycles; new classes {r.new_classes} ({r.seconds:.0f}s)")
+        out.append(r.to_json())
+    return {"closures": out, "any_new_classes": any(r["new_classes"] for r in out),
+            "all_density_le_half": all(r["density_le_half"] for r in out)}
+
+
+def unit_lean_build(params: dict, outdir: Path, log) -> dict:
+    """Build Lean targets with lake and record the outcome.  params: targets [..], threads (3),
+    audit (true: run scripts/print_axioms.lean afterwards), root (repository root)."""
+    root = Path(params.get("root", Path(__file__).resolve().parents[2]))
+    env = dict(os.environ, LEAN_NUM_THREADS=str(params.get("threads", 3)))
+    lake = shutil.which("lake") or str(Path.home() / ".elan" / "bin" / "lake")
+    out = {"targets": []}
+    for tgt in params["targets"]:
+        t0 = time.time()
+        r = subprocess.run([lake, "build", tgt], cwd=root, env=env, capture_output=True, text=True)
+        (outdir / f"lake_{tgt.replace('.', '_')}.log").write_text(r.stdout + r.stderr)
+        ok = r.returncode == 0
+        log(f"lake build {tgt}: {'ok' if ok else 'FAILED'} ({time.time() - t0:.0f}s)")
+        out["targets"].append({"target": tgt, "ok": ok, "seconds": time.time() - t0})
+    out["all_ok"] = all(t["ok"] for t in out["targets"])
+    if params.get("audit", True) and out["all_ok"]:
+        r = subprocess.run([lake, "env", "lean", "scripts/print_axioms.lean"], cwd=root, env=env,
+                           capture_output=True, text=True)
+        (outdir / "print_axioms.log").write_text(r.stdout + r.stderr)
+        std = {"propext", "Classical.choice", "Quot.sound"}
+        bad = [ln for ln in r.stdout.splitlines() if "depends on axioms" in ln
+               and not set(ln.split("[")[-1].rstrip("]").replace(" ", "").split(",")) <= std]
+        out["audit"] = {"ok": r.returncode == 0 and not bad, "nonstandard": bad,
+                        "theorems": sum("depends on axioms" in ln for ln in r.stdout.splitlines())}
+        log(f"axiom audit: {out['audit']}")
+    return out
+
+
+KINDS = {
+    "thin-lp": unit_thin_lp,
+    "family-closure": unit_family_closure,
+    "vperiod-closure": unit_vperiod_closure,
+    "lean-build": unit_lean_build,
+}
+
+
+# ---------------------------------------------------------------------------------------------
+# running and ingesting
+# ---------------------------------------------------------------------------------------------
+
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for blk in iter(lambda: f.read(1 << 20), b""):
+            h.update(blk)
+    return h.hexdigest()
+
+
+def run_unit(unit: dict | str | Path, outdir: str | Path | None = None, echo: bool = True) -> dict:
+    """Run a unit (dict or path to its JSON) into ``outdir`` (default ``runs/<id>``)."""
+    if not isinstance(unit, dict):
+        unit = json.load(open(unit))
+    if unit["kind"] not in KINDS:
+        raise KeyError(f"unknown unit kind {unit['kind']!r}; known: {', '.join(KINDS)}")
+    out = Path(outdir or Path("runs") / unit["id"])
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "MANIFEST.sha256").unlink(missing_ok=True)
+    logf = open(out / "log.txt", "a")
+    t0 = time.time()
+
+    def log(msg):
+        line = f"[{time.time() - t0:8.0f}s] {msg}"
+        logf.write(line + "\n")
+        logf.flush()
+        if echo:
+            print(line, flush=True)
+
+    log(f"unit {unit['id']} ({unit['kind']}) started")
+    result = {"unit": unit, "provenance": provenance(), "ok": False}
+    try:
+        result["outcome"] = KINDS[unit["kind"]](unit.get("params", {}), out, log)
+        result["ok"] = True
+    except Exception as e:  # the failure is part of the record
+        result["error"] = f"{type(e).__name__}: {e}"
+        result["traceback"] = traceback.format_exc()
+        log(f"FAILED: {result['error']}")
+    result["seconds"] = time.time() - t0
+    log(f"unit finished: ok = {result['ok']} ({result['seconds']:.0f}s)")
+    logf.close()
+    with open(out / "result.json", "w") as f:
+        json.dump(result, f, indent=1, default=str)
+    files = sorted(p for p in out.rglob("*") if p.is_file() and p.name != "MANIFEST.sha256")
+    with open(out / "MANIFEST.sha256", "w") as f:
+        for p in files:
+            f.write(f"{_sha256(p)}  {p.relative_to(out)}\n")
+    return result
+
+
+def check_manifest(rundir: str | Path) -> list[str]:
+    """Problems with a run directory (empty list: complete and intact)."""
+    rd = Path(rundir)
+    man = rd / "MANIFEST.sha256"
+    if not man.exists():
+        return ["no MANIFEST.sha256: the run did not finish"]
+    bad = []
+    for line in man.read_text().splitlines():
+        digest, name = line.split("  ", 1)
+        p = rd / name
+        if not p.exists():
+            bad.append(f"missing file {name}")
+        elif _sha256(p) != digest:
+            bad.append(f"checksum mismatch for {name}")
+    return bad
+
+
+def ingest(rundir: str | Path, results_dir: str | Path = "results", max_artifact_mb: float = 5.0) -> dict:
+    """Validate a finished run and file it under ``results/<id>/``.  Returns the result."""
+    rd = Path(rundir)
+    problems = check_manifest(rd)
+    if problems:
+        raise RuntimeError(f"{rd}: " + "; ".join(problems))
+    result = json.load(open(rd / "result.json"))
+    dest = Path(results_dir) / result["unit"]["id"]
+    dest.mkdir(parents=True, exist_ok=True)
+    kept, left = [], []
+    for p in sorted(rd.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(rd)
+        if p.stat().st_size <= max_artifact_mb * 2 ** 20:
+            (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, dest / rel)
+            kept.append(str(rel))
+        else:
+            left.append({"file": str(rel), "bytes": p.stat().st_size, "sha256": _sha256(p),
+                         "location": str(p.resolve())})
+    if left:
+        with open(dest / "LARGE_ARTIFACTS.json", "w") as f:
+            json.dump(left, f, indent=1)
+    index = Path(results_dir) / "index.jsonl"
+    line = {"id": result["unit"]["id"], "kind": result["unit"]["kind"], "ok": result["ok"],
+            "why": result["unit"].get("why"), "commit": result["provenance"].get("git_commit"),
+            "host": result["provenance"].get("host"), "time_utc": result["provenance"].get("time_utc"),
+            "seconds": result.get("seconds"), "summary": summarize(result)}
+    old = [json.loads(ln) for ln in index.read_text().splitlines()] if index.exists() else []
+    old = [o for o in old if o["id"] != line["id"]] + [line]
+    index.write_text("".join(json.dumps(o) + "\n" for o in old))
+    return result
+
+
+def summarize(result: dict) -> str:
+    """One-line human summary of a result."""
+    if not result.get("ok"):
+        return "FAILED: " + str(result.get("error"))
+    o, kind = result["outcome"], result["unit"]["kind"]
+    if kind == "thin-lp":
+        parts = []
+        for r in o["rows"]:
+            s = f"{r['width']}x{r['height']}: {r['value']:.6f} (bound {r['bound']:.6f})"
+            ex = r.get("exact")
+            if ex and ex.get("method") == "vertex" and ex.get("ok"):
+                s += f" exact {ex['value']}" + ("" if ex.get("verified_on_all_words") else " NOT VERIFIED")
+            if ex and ex.get("method") == "bellman-ford":
+                s += f" BF {ex['target']}: {'exact' if ex['valid'] else 'cycle'}"
+            parts.append(s)
+        return f"{o['sector']}{' +rot' if o['rot'] else ''}: " + "; ".join(parts)
+    if kind in ("family-closure", "vperiod-closure"):
+        new = sorted({c for r in o["closures"] for c in r["new_classes"]})
+        return (f"{len(o['closures'])} closure tests; density <= 1/2 in all: {o['all_density_le_half']}; "
+                f"new classes: {new or 'none'}")
+    if kind == "lean-build":
+        return f"{sum(t['ok'] for t in o['targets'])}/{len(o['targets'])} targets built; audit {o.get('audit')}"
+    return "ok"
