@@ -1,0 +1,1300 @@
+import GolDensity.ThinCoupled.P6.Tables
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
+namespace ThinCoupled.P6
+open ThinCoupled
+
+noncomputable def cB56_0 : Bool :=
+  (succ 56 0).all fun r2 =>
+      (succ 0 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 0 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 0 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (0 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (0 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 0 r2 + zrS 0 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_0 :
+    ∀ r2 ∈ succ 56 0,
+    ∀ r3 ∈ succ 0 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 0 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 0 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (0 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (0 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 0 r2 + zrS 0 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_0 = true := by decide +kernel
+  simp only [cB56_0, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_1 : Bool :=
+  (succ 56 1).all fun r2 =>
+      (succ 1 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 1 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 1 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (1 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (1 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 1 r2 + zrS 1 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_1 :
+    ∀ r2 ∈ succ 56 1,
+    ∀ r3 ∈ succ 1 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 1 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 1 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (1 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (1 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 1 r2 + zrS 1 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_1 = true := by decide +kernel
+  simp only [cB56_1, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_2 : Bool :=
+  (succ 56 2).all fun r2 =>
+      (succ 2 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 2 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 2 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (2 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (2 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 2 r2 + zrS 2 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_2 :
+    ∀ r2 ∈ succ 56 2,
+    ∀ r3 ∈ succ 2 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 2 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 2 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (2 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (2 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 2 r2 + zrS 2 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_2 = true := by decide +kernel
+  simp only [cB56_2, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_3 : Bool :=
+  (succ 56 3).all fun r2 =>
+      (succ 3 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 3 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 3 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (3 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (3 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 3 r2 + zrS 3 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_3 :
+    ∀ r2 ∈ succ 56 3,
+    ∀ r3 ∈ succ 3 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 3 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 3 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (3 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (3 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 3 r2 + zrS 3 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_3 = true := by decide +kernel
+  simp only [cB56_3, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_4 : Bool :=
+  (succ 56 4).all fun r2 =>
+      (succ 4 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 4 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 4 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (4 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (4 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 4 r2 + zrS 4 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_4 :
+    ∀ r2 ∈ succ 56 4,
+    ∀ r3 ∈ succ 4 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 4 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 4 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (4 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (4 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 4 r2 + zrS 4 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_4 = true := by decide +kernel
+  simp only [cB56_4, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_5 : Bool :=
+  (succ 56 5).all fun r2 =>
+      (succ 5 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 5 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 5 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (5 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (5 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 5 r2 + zrS 5 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_5 :
+    ∀ r2 ∈ succ 56 5,
+    ∀ r3 ∈ succ 5 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 5 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 5 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (5 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (5 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 5 r2 + zrS 5 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_5 = true := by decide +kernel
+  simp only [cB56_5, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_6 : Bool :=
+  (succ 56 6).all fun r2 =>
+      (succ 6 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 6 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 6 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (6 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (6 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 6 r2 + zrS 6 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_6 :
+    ∀ r2 ∈ succ 56 6,
+    ∀ r3 ∈ succ 6 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 6 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 6 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (6 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (6 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 6 r2 + zrS 6 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_6 = true := by decide +kernel
+  simp only [cB56_6, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_7 : Bool :=
+  (succ 56 7).all fun r2 =>
+      (succ 7 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 7 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 7 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (7 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (7 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 7 r2 + zrS 7 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_7 :
+    ∀ r2 ∈ succ 56 7,
+    ∀ r3 ∈ succ 7 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 7 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 7 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (7 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (7 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 7 r2 + zrS 7 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_7 = true := by decide +kernel
+  simp only [cB56_7, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_8 : Bool :=
+  (succ 56 8).all fun r2 =>
+      (succ 8 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 8 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 8 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (8 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (8 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 8 r2 + zrS 8 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_8 :
+    ∀ r2 ∈ succ 56 8,
+    ∀ r3 ∈ succ 8 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 8 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 8 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (8 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (8 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 8 r2 + zrS 8 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_8 = true := by decide +kernel
+  simp only [cB56_8, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_9 : Bool :=
+  (succ 56 9).all fun r2 =>
+      (succ 9 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 9 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 9 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (9 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (9 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 9 r2 + zrS 9 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_9 :
+    ∀ r2 ∈ succ 56 9,
+    ∀ r3 ∈ succ 9 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 9 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 9 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (9 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (9 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 9 r2 + zrS 9 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_9 = true := by decide +kernel
+  simp only [cB56_9, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_10 : Bool :=
+  (succ 56 10).all fun r2 =>
+      (succ 10 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 10 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 10 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (10 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (10 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 10 r2 + zrS 10 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_10 :
+    ∀ r2 ∈ succ 56 10,
+    ∀ r3 ∈ succ 10 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 10 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 10 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (10 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (10 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 10 r2 + zrS 10 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_10 = true := by decide +kernel
+  simp only [cB56_10, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_11 : Bool :=
+  (succ 56 11).all fun r2 =>
+      (succ 11 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 11 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 11 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (11 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (11 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 11 r2 + zrS 11 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_11 :
+    ∀ r2 ∈ succ 56 11,
+    ∀ r3 ∈ succ 11 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 11 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 11 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (11 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (11 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 11 r2 + zrS 11 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_11 = true := by decide +kernel
+  simp only [cB56_11, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_12 : Bool :=
+  (succ 56 12).all fun r2 =>
+      (succ 12 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 12 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 12 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (12 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (12 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 12 r2 + zrS 12 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_12 :
+    ∀ r2 ∈ succ 56 12,
+    ∀ r3 ∈ succ 12 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 12 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 12 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (12 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (12 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 12 r2 + zrS 12 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_12 = true := by decide +kernel
+  simp only [cB56_12, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_13 : Bool :=
+  (succ 56 13).all fun r2 =>
+      (succ 13 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 13 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 13 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (13 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (13 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 13 r2 + zrS 13 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_13 :
+    ∀ r2 ∈ succ 56 13,
+    ∀ r3 ∈ succ 13 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 13 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 13 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (13 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (13 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 13 r2 + zrS 13 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_13 = true := by decide +kernel
+  simp only [cB56_13, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_14 : Bool :=
+  (succ 56 14).all fun r2 =>
+      (succ 14 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 14 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 14 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (14 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (14 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 14 r2 + zrS 14 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_14 :
+    ∀ r2 ∈ succ 56 14,
+    ∀ r3 ∈ succ 14 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 14 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 14 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (14 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (14 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 14 r2 + zrS 14 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_14 = true := by decide +kernel
+  simp only [cB56_14, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_15 : Bool :=
+  (succ 56 15).all fun r2 =>
+      (succ 15 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 15 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 15 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (15 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (15 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 15 r2 + zrS 15 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_15 :
+    ∀ r2 ∈ succ 56 15,
+    ∀ r3 ∈ succ 15 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 15 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 15 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (15 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (15 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 15 r2 + zrS 15 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_15 = true := by decide +kernel
+  simp only [cB56_15, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_16 : Bool :=
+  (succ 56 16).all fun r2 =>
+      (succ 16 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 16 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 16 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (16 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (16 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 16 r2 + zrS 16 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_16 :
+    ∀ r2 ∈ succ 56 16,
+    ∀ r3 ∈ succ 16 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 16 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 16 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (16 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (16 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 16 r2 + zrS 16 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_16 = true := by decide +kernel
+  simp only [cB56_16, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_17 : Bool :=
+  (succ 56 17).all fun r2 =>
+      (succ 17 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 17 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 17 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (17 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (17 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 17 r2 + zrS 17 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_17 :
+    ∀ r2 ∈ succ 56 17,
+    ∀ r3 ∈ succ 17 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 17 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 17 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (17 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (17 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 17 r2 + zrS 17 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_17 = true := by decide +kernel
+  simp only [cB56_17, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_18 : Bool :=
+  (succ 56 18).all fun r2 =>
+      (succ 18 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 18 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 18 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (18 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (18 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 18 r2 + zrS 18 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_18 :
+    ∀ r2 ∈ succ 56 18,
+    ∀ r3 ∈ succ 18 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 18 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 18 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (18 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (18 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 18 r2 + zrS 18 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_18 = true := by decide +kernel
+  simp only [cB56_18, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_19 : Bool :=
+  (succ 56 19).all fun r2 =>
+      (succ 19 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 19 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 19 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (19 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (19 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 19 r2 + zrS 19 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_19 :
+    ∀ r2 ∈ succ 56 19,
+    ∀ r3 ∈ succ 19 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 19 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 19 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (19 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (19 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 19 r2 + zrS 19 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_19 = true := by decide +kernel
+  simp only [cB56_19, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_20 : Bool :=
+  (succ 56 20).all fun r2 =>
+      (succ 20 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 20 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 20 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (20 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (20 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 20 r2 + zrS 20 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_20 :
+    ∀ r2 ∈ succ 56 20,
+    ∀ r3 ∈ succ 20 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 20 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 20 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (20 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (20 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 20 r2 + zrS 20 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_20 = true := by decide +kernel
+  simp only [cB56_20, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_21 : Bool :=
+  (succ 56 21).all fun r2 =>
+      (succ 21 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 21 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 21 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (21 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (21 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 21 r2 + zrS 21 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_21 :
+    ∀ r2 ∈ succ 56 21,
+    ∀ r3 ∈ succ 21 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 21 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 21 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (21 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (21 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 21 r2 + zrS 21 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_21 = true := by decide +kernel
+  simp only [cB56_21, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_22 : Bool :=
+  (succ 56 22).all fun r2 =>
+      (succ 22 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 22 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 22 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (22 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (22 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 22 r2 + zrS 22 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_22 :
+    ∀ r2 ∈ succ 56 22,
+    ∀ r3 ∈ succ 22 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 22 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 22 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (22 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (22 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 22 r2 + zrS 22 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_22 = true := by decide +kernel
+  simp only [cB56_22, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_23 : Bool :=
+  (succ 56 23).all fun r2 =>
+      (succ 23 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 23 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 23 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (23 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (23 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 23 r2 + zrS 23 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_23 :
+    ∀ r2 ∈ succ 56 23,
+    ∀ r3 ∈ succ 23 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 23 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 23 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (23 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (23 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 23 r2 + zrS 23 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_23 = true := by decide +kernel
+  simp only [cB56_23, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_24 : Bool :=
+  (succ 56 24).all fun r2 =>
+      (succ 24 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 24 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 24 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (24 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (24 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 24 r2 + zrS 24 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_24 :
+    ∀ r2 ∈ succ 56 24,
+    ∀ r3 ∈ succ 24 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 24 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 24 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (24 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (24 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 24 r2 + zrS 24 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_24 = true := by decide +kernel
+  simp only [cB56_24, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_25 : Bool :=
+  (succ 56 25).all fun r2 =>
+      (succ 25 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 25 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 25 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (25 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (25 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 25 r2 + zrS 25 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_25 :
+    ∀ r2 ∈ succ 56 25,
+    ∀ r3 ∈ succ 25 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 25 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 25 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (25 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (25 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 25 r2 + zrS 25 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_25 = true := by decide +kernel
+  simp only [cB56_25, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_26 : Bool :=
+  (succ 56 26).all fun r2 =>
+      (succ 26 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 26 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 26 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (26 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (26 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 26 r2 + zrS 26 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_26 :
+    ∀ r2 ∈ succ 56 26,
+    ∀ r3 ∈ succ 26 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 26 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 26 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (26 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (26 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 26 r2 + zrS 26 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_26 = true := by decide +kernel
+  simp only [cB56_26, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_27 : Bool :=
+  (succ 56 27).all fun r2 =>
+      (succ 27 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 27 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 27 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (27 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (27 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 27 r2 + zrS 27 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_27 :
+    ∀ r2 ∈ succ 56 27,
+    ∀ r3 ∈ succ 27 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 27 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 27 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (27 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (27 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 27 r2 + zrS 27 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_27 = true := by decide +kernel
+  simp only [cB56_27, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_28 : Bool :=
+  (succ 56 28).all fun r2 =>
+      (succ 28 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 28 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 28 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (28 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (28 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 28 r2 + zrS 28 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_28 :
+    ∀ r2 ∈ succ 56 28,
+    ∀ r3 ∈ succ 28 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 28 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 28 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (28 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (28 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 28 r2 + zrS 28 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_28 = true := by decide +kernel
+  simp only [cB56_28, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_29 : Bool :=
+  (succ 56 29).all fun r2 =>
+      (succ 29 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 29 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 29 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (29 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (29 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 29 r2 + zrS 29 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_29 :
+    ∀ r2 ∈ succ 56 29,
+    ∀ r3 ∈ succ 29 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 29 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 29 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (29 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (29 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 29 r2 + zrS 29 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_29 = true := by decide +kernel
+  simp only [cB56_29, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_30 : Bool :=
+  (succ 56 30).all fun r2 =>
+      (succ 30 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 30 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 30 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (30 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (30 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 30 r2 + zrS 30 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_30 :
+    ∀ r2 ∈ succ 56 30,
+    ∀ r3 ∈ succ 30 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 30 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 30 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (30 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (30 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 30 r2 + zrS 30 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_30 = true := by decide +kernel
+  simp only [cB56_30, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_31 : Bool :=
+  (succ 56 31).all fun r2 =>
+      (succ 31 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 31 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 31 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (31 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (31 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 31 r2 + zrS 31 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_31 :
+    ∀ r2 ∈ succ 56 31,
+    ∀ r3 ∈ succ 31 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 31 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 31 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (31 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (31 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 31 r2 + zrS 31 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_31 = true := by decide +kernel
+  simp only [cB56_31, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_32 : Bool :=
+  (succ 56 32).all fun r2 =>
+      (succ 32 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 32 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 32 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (32 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (32 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 32 r2 + zrS 32 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_32 :
+    ∀ r2 ∈ succ 56 32,
+    ∀ r3 ∈ succ 32 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 32 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 32 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (32 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (32 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 32 r2 + zrS 32 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_32 = true := by decide +kernel
+  simp only [cB56_32, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_33 : Bool :=
+  (succ 56 33).all fun r2 =>
+      (succ 33 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 33 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 33 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (33 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (33 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 33 r2 + zrS 33 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_33 :
+    ∀ r2 ∈ succ 56 33,
+    ∀ r3 ∈ succ 33 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 33 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 33 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (33 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (33 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 33 r2 + zrS 33 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_33 = true := by decide +kernel
+  simp only [cB56_33, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_34 : Bool :=
+  (succ 56 34).all fun r2 =>
+      (succ 34 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 34 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 34 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (34 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (34 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 34 r2 + zrS 34 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_34 :
+    ∀ r2 ∈ succ 56 34,
+    ∀ r3 ∈ succ 34 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 34 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 34 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (34 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (34 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 34 r2 + zrS 34 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_34 = true := by decide +kernel
+  simp only [cB56_34, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_35 : Bool :=
+  (succ 56 35).all fun r2 =>
+      (succ 35 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 35 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 35 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (35 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (35 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 35 r2 + zrS 35 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_35 :
+    ∀ r2 ∈ succ 56 35,
+    ∀ r3 ∈ succ 35 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 35 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 35 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (35 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (35 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 35 r2 + zrS 35 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_35 = true := by decide +kernel
+  simp only [cB56_35, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_36 : Bool :=
+  (succ 56 36).all fun r2 =>
+      (succ 36 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 36 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 36 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (36 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (36 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 36 r2 + zrS 36 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_36 :
+    ∀ r2 ∈ succ 56 36,
+    ∀ r3 ∈ succ 36 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 36 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 36 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (36 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (36 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 36 r2 + zrS 36 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_36 = true := by decide +kernel
+  simp only [cB56_36, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_37 : Bool :=
+  (succ 56 37).all fun r2 =>
+      (succ 37 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 37 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 37 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (37 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (37 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 37 r2 + zrS 37 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_37 :
+    ∀ r2 ∈ succ 56 37,
+    ∀ r3 ∈ succ 37 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 37 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 37 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (37 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (37 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 37 r2 + zrS 37 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_37 = true := by decide +kernel
+  simp only [cB56_37, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_38 : Bool :=
+  (succ 56 38).all fun r2 =>
+      (succ 38 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 38 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 38 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (38 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (38 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 38 r2 + zrS 38 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_38 :
+    ∀ r2 ∈ succ 56 38,
+    ∀ r3 ∈ succ 38 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 38 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 38 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (38 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (38 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 38 r2 + zrS 38 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_38 = true := by decide +kernel
+  simp only [cB56_38, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_39 : Bool :=
+  (succ 56 39).all fun r2 =>
+      (succ 39 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 39 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 39 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (39 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (39 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 39 r2 + zrS 39 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_39 :
+    ∀ r2 ∈ succ 56 39,
+    ∀ r3 ∈ succ 39 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 39 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 39 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (39 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (39 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 39 r2 + zrS 39 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_39 = true := by decide +kernel
+  simp only [cB56_39, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_40 : Bool :=
+  (succ 56 40).all fun r2 =>
+      (succ 40 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 40 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 40 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (40 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (40 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 40 r2 + zrS 40 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_40 :
+    ∀ r2 ∈ succ 56 40,
+    ∀ r3 ∈ succ 40 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 40 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 40 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (40 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (40 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 40 r2 + zrS 40 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_40 = true := by decide +kernel
+  simp only [cB56_40, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_41 : Bool :=
+  (succ 56 41).all fun r2 =>
+      (succ 41 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 41 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 41 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (41 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (41 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 41 r2 + zrS 41 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_41 :
+    ∀ r2 ∈ succ 56 41,
+    ∀ r3 ∈ succ 41 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 41 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 41 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (41 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (41 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 41 r2 + zrS 41 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_41 = true := by decide +kernel
+  simp only [cB56_41, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_42 : Bool :=
+  (succ 56 42).all fun r2 =>
+      (succ 42 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 42 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 42 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (42 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (42 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 42 r2 + zrS 42 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_42 :
+    ∀ r2 ∈ succ 56 42,
+    ∀ r3 ∈ succ 42 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 42 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 42 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (42 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (42 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 42 r2 + zrS 42 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_42 = true := by decide +kernel
+  simp only [cB56_42, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_43 : Bool :=
+  (succ 56 43).all fun r2 =>
+      (succ 43 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 43 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 43 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (43 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (43 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 43 r2 + zrS 43 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_43 :
+    ∀ r2 ∈ succ 56 43,
+    ∀ r3 ∈ succ 43 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 43 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 43 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (43 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (43 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 43 r2 + zrS 43 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_43 = true := by decide +kernel
+  simp only [cB56_43, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_44 : Bool :=
+  (succ 56 44).all fun r2 =>
+      (succ 44 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 44 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 44 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (44 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (44 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 44 r2 + zrS 44 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_44 :
+    ∀ r2 ∈ succ 56 44,
+    ∀ r3 ∈ succ 44 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 44 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 44 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (44 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (44 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 44 r2 + zrS 44 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_44 = true := by decide +kernel
+  simp only [cB56_44, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_45 : Bool :=
+  (succ 56 45).all fun r2 =>
+      (succ 45 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 45 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 45 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (45 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (45 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 45 r2 + zrS 45 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_45 :
+    ∀ r2 ∈ succ 56 45,
+    ∀ r3 ∈ succ 45 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 45 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 45 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (45 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (45 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 45 r2 + zrS 45 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_45 = true := by decide +kernel
+  simp only [cB56_45, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_46 : Bool :=
+  (succ 56 46).all fun r2 =>
+      (succ 46 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 46 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 46 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (46 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (46 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 46 r2 + zrS 46 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_46 :
+    ∀ r2 ∈ succ 56 46,
+    ∀ r3 ∈ succ 46 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 46 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 46 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (46 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (46 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 46 r2 + zrS 46 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_46 = true := by decide +kernel
+  simp only [cB56_46, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_47 : Bool :=
+  (succ 56 47).all fun r2 =>
+      (succ 47 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 47 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 47 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (47 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (47 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 47 r2 + zrS 47 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_47 :
+    ∀ r2 ∈ succ 56 47,
+    ∀ r3 ∈ succ 47 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 47 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 47 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (47 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (47 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 47 r2 + zrS 47 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_47 = true := by decide +kernel
+  simp only [cB56_47, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_48 : Bool :=
+  (succ 56 48).all fun r2 =>
+      (succ 48 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 48 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 48 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (48 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (48 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 48 r2 + zrS 48 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_48 :
+    ∀ r2 ∈ succ 56 48,
+    ∀ r3 ∈ succ 48 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 48 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 48 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (48 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (48 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 48 r2 + zrS 48 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_48 = true := by decide +kernel
+  simp only [cB56_48, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_49 : Bool :=
+  (succ 56 49).all fun r2 =>
+      (succ 49 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 49 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 49 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (49 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (49 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 49 r2 + zrS 49 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_49 :
+    ∀ r2 ∈ succ 56 49,
+    ∀ r3 ∈ succ 49 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 49 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 49 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (49 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (49 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 49 r2 + zrS 49 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_49 = true := by decide +kernel
+  simp only [cB56_49, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_50 : Bool :=
+  (succ 56 50).all fun r2 =>
+      (succ 50 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 50 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 50 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (50 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (50 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 50 r2 + zrS 50 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_50 :
+    ∀ r2 ∈ succ 56 50,
+    ∀ r3 ∈ succ 50 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 50 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 50 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (50 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (50 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 50 r2 + zrS 50 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_50 = true := by decide +kernel
+  simp only [cB56_50, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_51 : Bool :=
+  (succ 56 51).all fun r2 =>
+      (succ 51 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 51 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 51 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (51 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (51 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 51 r2 + zrS 51 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_51 :
+    ∀ r2 ∈ succ 56 51,
+    ∀ r3 ∈ succ 51 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 51 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 51 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (51 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (51 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 51 r2 + zrS 51 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_51 = true := by decide +kernel
+  simp only [cB56_51, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_52 : Bool :=
+  (succ 56 52).all fun r2 =>
+      (succ 52 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 52 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 52 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (52 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (52 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 52 r2 + zrS 52 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_52 :
+    ∀ r2 ∈ succ 56 52,
+    ∀ r3 ∈ succ 52 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 52 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 52 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (52 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (52 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 52 r2 + zrS 52 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_52 = true := by decide +kernel
+  simp only [cB56_52, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_53 : Bool :=
+  (succ 56 53).all fun r2 =>
+      (succ 53 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 53 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 53 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (53 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (53 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 53 r2 + zrS 53 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_53 :
+    ∀ r2 ∈ succ 56 53,
+    ∀ r3 ∈ succ 53 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 53 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 53 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (53 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (53 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 53 r2 + zrS 53 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_53 = true := by decide +kernel
+  simp only [cB56_53, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_54 : Bool :=
+  (succ 56 54).all fun r2 =>
+      (succ 54 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 54 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 54 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (54 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (54 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 54 r2 + zrS 54 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_54 :
+    ∀ r2 ∈ succ 56 54,
+    ∀ r3 ∈ succ 54 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 54 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 54 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (54 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (54 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 54 r2 + zrS 54 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_54 = true := by decide +kernel
+  simp only [cB56_54, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_55 : Bool :=
+  (succ 56 55).all fun r2 =>
+      (succ 55 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 55 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 55 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (55 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (55 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 55 r2 + zrS 55 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_55 :
+    ∀ r2 ∈ succ 56 55,
+    ∀ r3 ∈ succ 55 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 55 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 55 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (55 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (55 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 55 r2 + zrS 55 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_55 = true := by decide +kernel
+  simp only [cB56_55, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_56 : Bool :=
+  (succ 56 56).all fun r2 =>
+      (succ 56 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 56 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 56 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (56 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (56 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 56 r2 + zrS 56 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_56 :
+    ∀ r2 ∈ succ 56 56,
+    ∀ r3 ∈ succ 56 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 56 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 56 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (56 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (56 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 56 r2 + zrS 56 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_56 = true := by decide +kernel
+  simp only [cB56_56, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_57 : Bool :=
+  (succ 56 57).all fun r2 =>
+      (succ 57 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 57 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 57 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (57 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (57 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 57 r2 + zrS 57 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_57 :
+    ∀ r2 ∈ succ 56 57,
+    ∀ r3 ∈ succ 57 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 57 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 57 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (57 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (57 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 57 r2 + zrS 57 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_57 = true := by decide +kernel
+  simp only [cB56_57, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_58 : Bool :=
+  (succ 56 58).all fun r2 =>
+      (succ 58 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 58 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 58 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (58 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (58 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 58 r2 + zrS 58 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_58 :
+    ∀ r2 ∈ succ 56 58,
+    ∀ r3 ∈ succ 58 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 58 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 58 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (58 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (58 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 58 r2 + zrS 58 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_58 = true := by decide +kernel
+  simp only [cB56_58, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_59 : Bool :=
+  (succ 56 59).all fun r2 =>
+      (succ 59 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 59 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 59 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (59 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (59 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 59 r2 + zrS 59 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_59 :
+    ∀ r2 ∈ succ 56 59,
+    ∀ r3 ∈ succ 59 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 59 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 59 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (59 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (59 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 59 r2 + zrS 59 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_59 = true := by decide +kernel
+  simp only [cB56_59, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_60 : Bool :=
+  (succ 56 60).all fun r2 =>
+      (succ 60 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 60 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 60 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (60 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (60 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 60 r2 + zrS 60 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_60 :
+    ∀ r2 ∈ succ 56 60,
+    ∀ r3 ∈ succ 60 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 60 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 60 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (60 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (60 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 60 r2 + zrS 60 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_60 = true := by decide +kernel
+  simp only [cB56_60, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_61 : Bool :=
+  (succ 56 61).all fun r2 =>
+      (succ 61 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 61 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 61 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (61 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (61 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 61 r2 + zrS 61 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_61 :
+    ∀ r2 ∈ succ 56 61,
+    ∀ r3 ∈ succ 61 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 61 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 61 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (61 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (61 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 61 r2 + zrS 61 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_61 = true := by decide +kernel
+  simp only [cB56_61, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_62 : Bool :=
+  (succ 56 62).all fun r2 =>
+      (succ 62 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 62 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 62 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (62 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (62 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 62 r2 + zrS 62 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_62 :
+    ∀ r2 ∈ succ 56 62,
+    ∀ r3 ∈ succ 62 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 62 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 62 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (62 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (62 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 62 r2 + zrS 62 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_62 = true := by decide +kernel
+  simp only [cB56_62, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+noncomputable def cB56_63 : Bool :=
+  (succ 56 63).all fun r2 =>
+      (succ 63 r2).all fun r3 =>
+      (succ r2 r3).all fun r4 =>
+      (succ r3 r4).all fun r5 =>
+      decide (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 63 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 63 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (63 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (63 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 63 r2 + zrS 63 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ))
+
+theorem c56_63 :
+    ∀ r2 ∈ succ 56 63,
+    ∀ r3 ∈ succ 63 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR 63 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL 63 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (63 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (63 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 63 r2 + zrS 63 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  have h : cB56_63 = true := by decide +kernel
+  simp only [cB56_63, List.all_eq_true, decide_eq_true_eq] at h
+  exact h
+
+theorem c56 :
+    ∀ r1, r1 < 64 →
+    ∀ r2 ∈ succ 56 r1,
+    ∀ r3 ∈ succ r1 r2,
+    ∀ r4 ∈ succ r2 r3,
+    ∀ r5 ∈ succ r3 r4,
+    (((pcF r2 + pcF r3 : ℕ) : ℤ) * Q + (slotZ (HPf (tR 56 + 16 * (tR r1 + 16 * (tR r2 + 16 * (tR r3 + 16 * tR r4))))) (tR r5) - slotZ (HPf (tL 56 + 16 * (tL r1 + 16 * (tL r2 + 16 * (tL r3 + 16 * tL r4))))) (tL r5) +
+      slotZ (VPf (r1 + 64 * (r2 + 64 * (r3 + 64 * r4)))) r5 - slotZ (VPf (56 + 64 * (r1 + 64 * (r2 + 64 * r3)))) r4 + (zrS 56 r1 r2 + zrS r1 r2 r3 + zrS r2 r3 r4 + zrS r3 r4 r5)) ≤ (cn : ℤ)) := by
+  intro r1 h1
+  interval_cases r1
+  · exact c56_0
+  · exact c56_1
+  · exact c56_2
+  · exact c56_3
+  · exact c56_4
+  · exact c56_5
+  · exact c56_6
+  · exact c56_7
+  · exact c56_8
+  · exact c56_9
+  · exact c56_10
+  · exact c56_11
+  · exact c56_12
+  · exact c56_13
+  · exact c56_14
+  · exact c56_15
+  · exact c56_16
+  · exact c56_17
+  · exact c56_18
+  · exact c56_19
+  · exact c56_20
+  · exact c56_21
+  · exact c56_22
+  · exact c56_23
+  · exact c56_24
+  · exact c56_25
+  · exact c56_26
+  · exact c56_27
+  · exact c56_28
+  · exact c56_29
+  · exact c56_30
+  · exact c56_31
+  · exact c56_32
+  · exact c56_33
+  · exact c56_34
+  · exact c56_35
+  · exact c56_36
+  · exact c56_37
+  · exact c56_38
+  · exact c56_39
+  · exact c56_40
+  · exact c56_41
+  · exact c56_42
+  · exact c56_43
+  · exact c56_44
+  · exact c56_45
+  · exact c56_46
+  · exact c56_47
+  · exact c56_48
+  · exact c56_49
+  · exact c56_50
+  · exact c56_51
+  · exact c56_52
+  · exact c56_53
+  · exact c56_54
+  · exact c56_55
+  · exact c56_56
+  · exact c56_57
+  · exact c56_58
+  · exact c56_59
+  · exact c56_60
+  · exact c56_61
+  · exact c56_62
+  · exact c56_63
+
+end ThinCoupled.P6

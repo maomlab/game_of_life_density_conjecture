@@ -1,0 +1,4 @@
+error: GolDensity/ThinCoupled/Proto8/Chk52.lean:20:2: failed to synthesize
+error: build failed
+       38.71 real         8.52 user        19.14 sys
+          5791875072  maximum resident set size

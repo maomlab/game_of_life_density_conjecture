@@ -1,0 +1,7 @@
+3x6: 17778 orbit rows, 10406 variables; vertex value 0.506493506494 (Optimal, 1s)
+Traceback (most recent call last):
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/thin_exact_face.py", line 111, in <module>
+    main()
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/thin_exact_face.py", line 98, in main
+    print(f"  DMAX = {dmax:.0e}: c = {c} = {float(c):.12f}; common denominator {den}, largest denominators "
+ValueError: Exceeds the limit (4300) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit

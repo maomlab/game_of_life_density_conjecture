@@ -1,0 +1,8 @@
+R = 2, alignment 0: 50 cell-phases, stripes 30 live; closure with more live: none (0s)
+R = 2, alignment 1: 50 cell-phases, stripes 20 live; closure with more live: none (0s)
+R = 3, alignment 0: 98 cell-phases, stripes 42 live; closure with more live: none (0s)
+R = 3, alignment 1: 98 cell-phases, stripes 56 live; closure with more live: none (0s)
+R = 4, alignment 0: 162 cell-phases, stripes 90 live; closure with more live: none (30s)
+R = 4, alignment 1: 162 cell-phases, stripes 72 live; closure with more live: none (14s)
+R = 5, alignment 0: 242 cell-phases, stripes 110 live; closure with more live: none (1082s)
+R = 5, alignment 1: 242 cell-phases, stripes 132 live; closure with more live: none (1380s)

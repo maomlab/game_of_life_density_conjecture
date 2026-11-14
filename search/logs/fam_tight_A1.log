@@ -1,1 +1,5 @@
 family (7,4): 7649034 core states; Bellman-Ford converged after 75 passes (max potential 9): density <= 1/2; 7128059 tight edges, 2225 states on density-1/2 cycles, 2304 edges on them; 467 window codes (24 not allowed) (14s)
+family (10,1): 100378987 core states; Bellman-Ford converged after 131 passes (max potential 11): density <= 1/2; 92741208 tight edges, 6767 states on density-1/2 cycles, 7040 edges on them; 360 window codes (16 not allowed) (593s)
+family (9,2): 33780192 core states; Bellman-Ford converged after 103 passes (max potential 11): density <= 1/2; 31258276 tight edges, 2894 states on density-1/2 cycles, 3013 edges on them; 276 window codes (0 not allowed) (80s)
+family (8,3): 15148588 core states; Bellman-Ford converged after 81 passes (max potential 10): density <= 1/2; 14143880 tight edges, 2143 states on density-1/2 cycles, 2231 edges on them; 136 window codes (0 not allowed) (27s)
+family (6,5): 5869469 core states; Bellman-Ford converged after 60 passes (max potential 7): density <= 1/2; 5541174 tight edges, 1299 states on density-1/2 cycles, 1350 edges on them; 157 window codes (0 not allowed) (9s)

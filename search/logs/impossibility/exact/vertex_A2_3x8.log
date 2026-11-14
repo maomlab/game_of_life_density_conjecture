@@ -1,0 +1,18 @@
+3x8: 358368 orbit rows, 159075 variables; vertex value 0.503184713376; basic columns 108015, tight rows 108015 (298s)
+  round 0: residual 2^4 at scale 2^40
+  round 1: residual 2^5 at scale 2^80
+  round 2: residual 2^10 at scale 2^120
+  round 3: residual 2^14 at scale 2^160
+  round 4: residual 2^19 at scale 2^200
+  round 5: residual 2^24 at scale 2^240
+  round 6: residual 2^29 at scale 2^280
+  round 7: residual 2^34 at scale 2^320
+  round 8: residual 2^40 at scale 2^360
+  round 9: residual 2^45 at scale 2^400
+  round 10: residual 2^49 at scale 2^440
+  round 11: residual 2^54 at scale 2^480
+  round 12: residual 2^59 at scale 2^520
+  round 13: residual 2^64 at scale 2^560
+  round 14: residual 2^69 at scale 2^600
+  round 15: residual 2^74 at scale 2^640
+  reconstruction: B x = b exactly: False; largest denominators [2085913814849239169897748509418790575726788456605890934690446378078871031522787321655174202242, 2085920462457955242429321191445007044483749475782607292265012329931707945110770606635707649851, 2085920519580705688131101089781854399856688118933544570928932643821293560125498684154472975987] (363s)

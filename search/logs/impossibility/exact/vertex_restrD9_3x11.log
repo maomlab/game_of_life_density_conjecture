@@ -1,0 +1,20 @@
+3x11: 267217 orbit rows, 266850 variables; vertex value 0.500000000000; basic columns 130479, tight rows 130479 (13s)
+  round 0: residual 2^4 at scale 2^40
+  round 1: residual 2^2 at scale 2^80
+  round 2: residual 2^2 at scale 2^120
+  round 3: residual 2^2 at scale 2^160
+  round 4: residual 2^2 at scale 2^200
+  round 5: residual 2^2 at scale 2^240
+  round 6: residual 2^2 at scale 2^280
+  round 7: residual 2^2 at scale 2^320
+  round 8: residual 2^2 at scale 2^360
+  round 9: residual 2^2 at scale 2^400
+  round 10: residual 2^2 at scale 2^440
+  round 11: residual 2^2 at scale 2^480
+  round 12: residual 2^2 at scale 2^520
+  round 13: residual 2^2 at scale 2^560
+  round 14: residual 2^2 at scale 2^600
+  round 15: residual 2^2 at scale 2^640
+  reconstruction: B x = b exactly: True; largest denominators [619632, 929448, 1858896] (28s)
+  c = 1/2 = 0.500000000000; worst row over all 2124639 words: 0 (common denominator has 7 digits) (45s)
+  EXACT CERTIFICATE at c = 1/2, verified on every word
