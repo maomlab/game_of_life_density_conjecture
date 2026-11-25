@@ -216,8 +216,9 @@ cells that sends each stator to one of its 8 neighbours.
   distances by alternating paths.
 
 **Evidence.**
-- All 69 825 period-2 orbits on tori ≤ 28 cells, 26 100 still lifes on tori ≤ 20 cells, the 19
-  atlas patterns, and the three witness oscillators (perfect matchings: these have #S = #D).
+- All 136 807 period-2 orbits on tori ≤ 30 cells (29 and 30 cells: new), 26 100 still lifes on
+  tori ≤ 20 cells, the 19 atlas patterns, and the three witness oscillators (perfect matchings:
+  these have #S = #D).
 - **Exact, new:** in each family (2,1), (3,1), (3,2), (4,1), (5,1), (6,1), (5,2), (4,3), (7,1),
   (5,3), no Hall violator exists among all configurations and all stator sets invariant under the
   family vector (`gol_density.hall.family_hall_test`: a longest-path computation on a labelled
@@ -363,7 +364,7 @@ Each line: the idea, the outcome, where the details are (sections of the archive
 
 | part | where | state |
 |---|---|---|
-| Python package `gol_density` | `src/`, `tests/` | pair windows, allowed sets and witnesses as tracked data, coupled thin LP, HiGHS and GPU-capable PDHG solvers, exact certificates, closure-tool wrappers, H1 tests, work units, CLI. 91 tests (83 fast, 35 s). `docs/package.md` |
+| Python package `gol_density` | `src/`, `tests/` | pair windows, allowed sets and witnesses as tracked data, coupled thin LP, HiGHS and GPU-capable PDHG solvers, exact certificates, closure-tool wrappers, H1 tests, work units, CLI. 84 tests (76 fast, 30 s). `docs/package.md` |
 | C tools | `csrc/` | 13 programs with a Makefile; closure tests for families and vertical periods, torus enumeration, a DRUP checker. Wrapped and tested through the package |
 | Lean library | `GolDensity/` | 108 audited theorems; clean build ≈ 84 CPU-hours. Module names upstream of the certificate checks must not change (a rename rebuilds everything). `docs/lean.md` |
 | HPC | `hpc/` | container definitions, job generator, 14 units. Untested on a cluster |

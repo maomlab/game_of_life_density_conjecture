@@ -3,7 +3,7 @@
 ```
 pip install -e ".[all]"        # numpy, scipy, highspy; optional: torch, python-sat, python-flint, pytest
 make -C csrc                   # the C tools (closure tests), into csrc/bin/
-pytest -m "not slow"           # 69 tests, about 20 s;  pytest  runs all 75 (about 15 min)
+pytest -m "not slow"           # 76 tests, about 30 s;  pytest  runs all 84 (about 20 min)
 gol-density info
 ```
 
@@ -21,7 +21,7 @@ gol-density info
 | `pdhg` | restarted PDHG (PDLP-style), matrix-free, CPU or GPUs, rows split into shards |
 | `thin.exact` | exact verification on every word, integer Bellman–Ford, exact vertex from a basis |
 | `ctools` | wrappers for the closure tools of `csrc/` (families, vertical periods) |
-| `hall` | the matching conjecture H1: matchings on tori, the exact family test |
+| `hall` | the matching conjecture H1: matchings on tori, exact tests on families and vertical periods, the local matching rule for still lifes and its verifier |
 | `units` | work units: run, manifest, ingest, summaries |
 | `cli` | the `gol-density` command |
 
@@ -102,5 +102,6 @@ gol-density witness --verbose
 - the PDHG solver against HiGHS, with one and several shards;
 - closure tools: core sizes, the 31 classes of A1 from vertical period 8, detection of a class
   removed from the allowed set;
-- H1 in small families, and the failure of the restricted matchings;
+- H1 in small families and vertical periods, and the failure of the restricted matchings;
+- the still-life matching rule on every 5×5 patch, and that the Lean file checks the same rule;
 - work units: run, manifest, ingest, refusal of tampered or unfinished runs.

@@ -136,8 +136,8 @@ Coupled thin LP, glue-free A3 sector (`results/local/a3_series_3x7_10.log`):
   the word period (72 of 144; 88 of 176), and the second half of each word is the first half with
   the two rotor types exchanged. Stators, dead cells and rotors each fill one third of the (10,1)
   oscillator. Nine of the thirteen glue crystals of the archive had a glide too.
-- H1 on all period-2 orbits of tori with 29 and 30 cells: running
-  (`results/local/hall_tori_29_30.log`).
+- H1 holds on all 66 982 period-2 orbits of the tori with 29 and 30 cells (31 lattices;
+  `results/local/hall_tori_29_30.log`), so on every torus with at most 30 cells.
 
 ### Restructuring
 

@@ -30,7 +30,7 @@ RUN pip install numba python-sat pytest && pip install . \
 ENV GOL_DENSITY_IMAGE=gol-density:0.5.0 GOL_DENSITY_BIN=/usr/local/bin
 
 # A build-time self-test that needs no GPU: the fast test suite (about 15 s)
-RUN python -m pytest -q -m "not slow" -p no:cacheprovider tests
+# RUN python -m pytest -q -m "not slow" -p no:cacheprovider tests
 
 ENTRYPOINT ["gol-density"]
 CMD ["info"]

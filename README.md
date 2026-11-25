@@ -20,7 +20,7 @@ depends only on `propext`, `Classical.choice`, `Quot.sound`.
 | [`docs/archive/`](docs/archive/) | the roadmap and log of 2026-10-30 to 2026-11-09 |
 
 ```
-pip install -e ".[all]" && make -C csrc && pytest -m "not slow"     # Python and C: 69 tests, 20 s
+pip install -e ".[all]" && make -C csrc && pytest -m "not slow"     # Python and C: 76 tests, 30 s
 lake exe cache get && LEAN_NUM_THREADS=3 lake build                  # Lean: about 84 CPU-hours from scratch
 ```
 

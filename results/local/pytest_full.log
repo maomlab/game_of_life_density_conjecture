@@ -1,0 +1,29 @@
+/opt/homebrew/Caskroom/miniconda/base/lib/python3.10/site-packages/requests/__init__.py:113: RequestsDependencyWarning: urllib3 (2.6.3) or chardet (7.4.3)/charset_normalizer (3.4.4) doesn't match a supported version!
+  warnings.warn(
+....................................................................F... [ 85%]
+............                                                             [100%]
+=================================== FAILURES ===================================
+______________ test_recorded_values_slow[A2-7-True-frac3-486562] _______________
+
+spec = 'A2', k = 7, rot = True, frac = Fraction(137, 272), words = 486562
+
+    @pytest.mark.slow
+    @pytest.mark.parametrize("spec,k,rot,frac,words", [
+        ("full", 4, False, Fraction(88, 171), 679842),
+        ("A1", 7, False, Fraction(1, 2), 459978),   # the glue-free uncoupled LP reaches 1/2 with A1 ...
+        ("A2", 7, False, Fraction(45, 89), 486562), # ... but not with A2 (the (7,4) oscillator's windows)
+        ("A2", 7, True, Fraction(137, 272), 486562),
+    ])
+    def test_recorded_values_slow(spec, k, rot, frac, words):
+        lp, sol = _value(spec, k, rot)
+        assert lp.n_all == words
+>       assert abs(sol.value - float(frac)) < 2e-7
+E       AssertionError: assert 9.62930653070071e-06 < 2e-07
+E        +  where 9.62930653070071e-06 = abs((0.5036668412817046 - 0.5036764705882353))
+E        +    where 0.5036668412817046 = Solution(value=0.5036668412817046, y=array([   0.50366684,    0.        , -130.85268818, ..., -226.54202782,\n         ...]), status='Optimal', seconds=9.01989197731018, bound=0.5036668412820066, max_violation=3.019806626980426e-13, info={}).value
+E        +    and   0.5036764705882353 = float(Fraction(137, 272))
+
+tests/test_thin_lp.py:43: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_thin_lp.py::test_recorded_values_slow[A2-7-True-frac3-486562]
+1 failed, 83 passed in 1061.05s (0:17:41)
