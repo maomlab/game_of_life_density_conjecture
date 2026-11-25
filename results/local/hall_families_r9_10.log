@@ -1,0 +1,10 @@
+# H1 family tests, 2026-11-25 (scratch script: C core via ctools.family_closure, then hall.core_from_states + hall.family_hall_test; macOS, 64 GB)
+(7,2) core 645828 states (61s)
+FamilyHallResult(a=7, b=2, core_states=645828, labelled_states=61660663, labelled_edges=97528679, holds=True, max_deficiency=0, max_lead=2, passes=62, diverged=False) 238s, peak 22.7 GiB
+(7,3) core 2041144 states (385s)
+FamilyHallResult(a=7, b=3, core_states=2041144, labelled_states=340864555, labelled_edges=545084677, holds=True, max_deficiency=0, max_lead=3, passes=77, diverged=False) 1673s, peak 32.4 GiB
+(8,1) core 2743299 states (138s)
+FamilyHallResult(a=8, b=1, core_states=2743299, labelled_states=224381475, labelled_edges=345413495, holds=True, max_deficiency=0, max_lead=3, passes=74, diverged=False) 933s, peak 20.8 GiB
+(5,4) core 299849 states (48s)
+FamilyHallResult(a=5, b=4, core_states=299849, labelled_states=28873931, labelled_edges=46195507, holds=True, max_deficiency=0, max_lead=2, passes=56, diverged=False) 129s, peak 9.8 GiB
+(7,1) for scale: core 239671, labelled_states=13243567, labelled_edges=20515801, holds=True, max_lead=2, 43s, peak 5.1 GiB

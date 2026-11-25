@@ -8,6 +8,79 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-11-25
+
+### First cluster round (ARC, H200 nodes; jobs of 2026-11-15 to 11-19)
+
+Results are under `results/<unit id>/` (`gol-density unit list`); certificates above 5 MB stay in
+`runs/` and are listed in each `LARGE_ARTIFACTS.json`.
+
+| unit | outcome |
+|---|---|
+| `selftest` | ok: HiGHS, PDHG on the CPU, on each of 4 H200s and split over all 4, C tools |
+| `thin-A3-3x10-11` | 3×10: 0.502022372 (bound 0.502022545); **3×11: 0.501291993 (bound 0.501291994)**; 1 GPU, 27 min and 2.7 h |
+| `thin-A3support-3x13-15` | the 69 classes of the known fake: 3×13 0.501002004; **3×14 1/2 (bound 0.500000033)**; 3×15 1/2 (bound 0.500000091) |
+| `exact-A3-3x7-8` | float values 0.5036764706, 0.5035868006; the exact vertex failed (see below) |
+| `thin-A3-3x12` | time limit (24 h, 2 GPUs) after 1.4 h of enumeration (1.29·10⁹ words, 2.0·10⁸ orbit rows); no output |
+| `thin-A3-3x13` | time limit (72 h, 4 GPUs) after 7.9 h of enumeration (6.21·10⁹ words, 9.6·10⁸ orbit rows); no output |
+| `closure-fam-11-1`, `closure-fam-7-5` | crashed after 5 s (thread bug) |
+| `closure-vper-10` | crashed after 3 Bellman–Ford passes, 2.2 h (thread bug); 6.09·10¹¹ words, 8.9·10⁸ key classes |
+
+**Q1, what the numbers say.**
+- The A3 value at 3×11 is 0.501292 to nine digits: the lower bound from the class-restricted run
+  of 2026-11-09 was the optimum. The support at 3×10 (65 classes) and at 3×11 (51 classes) lies
+  inside the 69-class set of that fake, so up to 3×11 the full A3 sector has no other fake.
+- **3×12 is settled without the failed run**: LP values do not increase with the height, so the
+  verified 3×11 bound 0.5012920 bounds 3×12, and the restricted run gives ≥ 0.501292 at 3×12.
+- 3×13 lies in [0.501002, 0.501292]. The known fake dies at 3×14; whether the A3 sector also
+  reaches 1/2 there is the open question (unit `12`).
+
+**Exact values, A3 sector.** The vertex refinement multiplied the residual by 2^9 per round on
+the cluster: a fixed 40-bit step needs cond(B) < 2^12, and the A3 bases have about 2^21. With an
+adaptive step (set from the measured gain, larger when the residual sits at the rounding floor)
+the same route works locally:
+- **3×7: exactly 137/272**, rational certificate verified on all 541 230 words (25 s);
+- **3×8: exactly 351/697**, verified on all 2 514 455 words (7.5 min; 2 000 bits of refinement,
+  205-digit common denominator; `results/exact-A3-3x8-local/`).
+
+**What went wrong, and the fixes** (commit 66436dc).
+- The C closure tools kept per-thread arrays of size 64 and the units asked for 96 threads. Now
+  256, clamped; same results at 2, 96 and 1 000 threads (test), and vertical period 8 with 96
+  threads reproduces the 31 classes of A1.
+- `gol-density unit ingest` refused every run: the manifest checksummed `slurm-<job>.out`, which
+  the job script appends to after the unit finishes. SLURM logs are no longer checksummed.
+- The PDHG solver logged nothing, saved nothing and ignored the job's end. Measured on one H200:
+  4.2–4.7 ns per orbit row per iteration and 45 000–50 000 iterations at tol 1e-8, so one GPU
+  should have finished 3×12 in about 14 h; 2 GPUs did not in 22.6 h, and 4 GPUs did not finish
+  3×13 in 64 h. The row-sharded operator copies the whole column vector between devices twice
+  per iteration (2.2 GB at 3×13) and runs the shards one after another, which probably explains
+  it. Now: progress lines, hourly checkpoints, a stop 30 min before the deadline with the
+  verified bound of the current iterate, resume on resubmission, and a benchmark unit
+  (`01_pdhg_bench_3x12`) to measure the multi-GPU scaling before rerunning 3×13.
+- A slow test had the A3 value 137/272 recorded as the A2 value at 3×7 (A2: 0.5036668).
+
+**Q3 not answered yet**: all three closure units have to be rerun. Vertical period 10 needs
+about 2 000 s per pass over the words on 96 threads; vertical period 9 needed 7 passes, so
+expect 4–5 h.
+
+### H1 in every family with |a| + |b| ≤ 9, and in (7,3)
+
+Locally (C core, then the labelled graph of `hall.family_hall_test`;
+`results/local/hall_families_r9_10.log`):
+
+| family | core states | labelled states | labelled edges | largest lead | time, peak memory |
+|---|---|---|---|---|---|
+| (5,4) | 299 849 | 28 873 931 | 46 195 507 | 2 | 2 min, 9.8 GB |
+| (7,2) | 645 828 | 61 660 663 | 97 528 679 | 2 | 4 min, 22.7 GB |
+| (8,1) | 2 743 299 | 224 381 475 | 345 413 495 | 3 | 16 min, 20.8 GB |
+| (7,3) | 2 041 144 | 340 864 555 | 545 084 677 | 3 | 28 min, 32.4 GB |
+
+No Hall violator in any of them, so H1 holds in every family with |a| + |b| ≤ 9 and in (7,3).
+The largest lead (stators of U minus their dead neighbours over a prefix of the word) reaches 3
+for the first time; it was ≤ 2 up to |a| + |b| = 8. Memory is 8–16 KB per core state, so (9,1)
+and the families with |a| + |b| = 11 need a bigmem node (unit `60`, new kind `hall-family`) and
+(10,1) about 2 TB (unit `61`).
+
 ## 2026-11-14
 
 ### A2 is not closed: family (10,1), and the allowed set A3

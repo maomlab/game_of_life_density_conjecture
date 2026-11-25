@@ -97,12 +97,12 @@ Questions Q1–Q3 refer to `ROADMAP.md` ("What the cluster is asked"). Resources
 | `33_closure_fam_r11_A3` | bigmem | – | 96 | 120 GB | 24 h | control: the five families with \|a\| + \|b\| = 11 against A3 |
 | `40_exact_A3_3x7_8` | cpu | – | 16 | 64 GB | 4 h | exact rational LP values at 3×7, 3×8 — ran, refinement diverged; redone locally with the fixed code |
 | `50_lean_clean_build` | bigmem | – | 48 | 700 GB | 24 h | the whole Lean library builds from scratch; axioms audited |
-| `60_hall_fam_r10_11` | bigmem | – | 48 | 400 GB | 48 h | track B: H1 in (9,1), (6,5), (7,4), (8,3), (9,2) (every family with \|a\|+\|b\| ≤ 9 holds, locally) |
-| `61_hall_fam_10_1` | bigmem | – | 96 | 1.4 TB | 72 h | track B: H1 in (10,1), the A3 witness family; only with a 1.5 TB node |
+| `60_hall_fam_r10_11` | bigmem | – | 48 | 800 GB | 72 h | track B: H1 in (9,1), (6,5), (7,4), (8,3), (9,2) (every family with \|a\|+\|b\| ≤ 9, and (7,3), hold locally) |
+| `61_hall_fam_10_1` | bigmem | – | 96 | 1.9 TB | 72 h | track B: H1 in (10,1), the A3 witness family; only with a 2 TB node |
 
 Second round (from 2026-11-25): `git pull` on the cluster (the C tools are rebuilt by every job),
 then `30`, `31`, `32`, `33`, `60` (CPU, independent of the GPUs); `01`, then `12` with the GPU
-count `01` recommends; `20`–`22`; `61` if a 1.5 TB node exists. `11` only if there is GPU time to spare. `50` is independent of
+count `01` recommends; `20`–`22`; `61` if a 2 TB node exists. `11` only if there is GPU time to spare. `50` is independent of
 everything. The 3×12 and 3×13 LPs should already be in `$RUNS/lp_cache`
 (`lp_3x12_00ec9fb254b8.npz`, `lp_3x13_00ec9fb254b8.npz`); if they are missing, the units
 enumerate again (1.4 h and 7.9 h).

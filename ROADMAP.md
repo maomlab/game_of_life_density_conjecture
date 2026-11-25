@@ -56,6 +56,8 @@ Everything marked **Lean** is checked by the Lean 4 kernel with the standard axi
   period above 1/2 on tori with ≤ 32 cells.
 - The window classes on density-1/2 cycles in all those cases (the *closure tests*, section 3).
 - Coupled thin LP of the A2 sector: exactly 39/77 at 3×6; ≤ 50332051/100663296 ≈ 0.500004 at 3×11.
+- Coupled thin LP of the A3 sector: exactly 137/272 at 3×7 and 351/697 at 3×8 (rational
+  certificates verified on all 541 230 and 2 514 455 words).
 - Coupled thin LP restricted to the 64 classes of the 3×9 optimum (all in A3) at 3×11: exactly
   1/2, rational certificate verified on all 2 124 639 words.
 - The matching conjecture H1 (section 4, track B) holds in the ten families with |a| + |b| ≤ 8.
@@ -126,17 +128,20 @@ verified bounds unless marked ≥ (lower bounds from class-restricted LPs).
 | height k | A2 | A3 |
 |---|---|---|
 | 6 | 39/77 = 0.506494 (exact) | 39/77 |
-| 7 | 0.503667 | 0.503676 |
-| 8 | 0.503185 | 0.503587 |
+| 7 | 0.503667 | **137/272** = 0.503676 (exact) |
+| 8 | 0.503185 | **351/697** = 0.503587 (exact) |
 | 9 | 0.502332 | 0.502501 |
 | 10 | 0.502022 | 0.502022 |
-| 11 | **1/2** (≤ 0.500004 exact) | ≥ 0.501292 |
-| 12 | – | ≥ 0.501292 |
-| 13 | – | ≥ 0.501002 |
-| 14 | – | 1/2 on the 69 classes of the known fake (68 in A3, plus 0x09d4e; bound 0.500004); full A3 sector open |
+| 11 | **1/2** (≤ 0.500004 exact) | **0.501292** (cluster; lower and upper bound agree to 10⁻⁹) |
+| 12 | – | 0.501292 (by monotonicity from 11 and the restricted run) |
+| 13 | – | between 0.501002 and 0.501292 |
+| 14 | – | 1/2 on the 69 classes of the known fake (68 in A3, plus 0x09d4e; bound 0.500000033, cluster); full A3 sector open |
 
 - **The death height moves up with every enlargement of the allowed set**: 7 for A1 (without
   coupling), 11 for A2, at least 14 for A3.
+- Up to 3×11 the optimum of the full A3 sector lies inside the 69 classes of the known fake (support
+  65 classes at 3×10, 51 at 3×11): no second fake has appeared. That fake dies at 3×14; the A3
+  sector at 3×13 and 3×14 decides whether another one takes over.
 - With A3, one extra window of any other class adds nothing at 3×8 (it did relative to A2 up to
   3×10). Two extra windows add 1.3·10⁻⁴ at 3×7, through the five remaining classes of the old
   "dangerous" set (0x0389c, 0x0d56a, 0x09d4e, 0x09d6e, 0x03b1c) and three weaker ones.
@@ -220,9 +225,12 @@ cells that sends each stator to one of its 8 neighbours.
   tori ≤ 20 cells, the 19 atlas patterns, and the three witness oscillators (perfect matchings:
   these have #S = #D).
 - **Exact, new:** in each family (2,1), (3,1), (3,2), (4,1), (5,1), (6,1), (5,2), (4,3), (7,1),
-  (5,3), no Hall violator exists among all configurations and all stator sets invariant under the
-  family vector (`gol_density.hall.family_hall_test`: a longest-path computation on a labelled
-  de Bruijn graph, up to 1.3·10⁷ states).
+  (5,3), and (2026-11-25) (8,1), (7,2), (5,4), (7,3) — **every family with |a| + |b| ≤ 9, and one
+  with 10** — no Hall violator exists among all configurations and all stator sets invariant under
+  the family vector (`gol_density.hall.family_hall_test`: a longest-path computation on a labelled
+  de Bruijn graph, up to 3.4·10⁸ states and 5.5·10⁸ edges; `results/local/hall_families_r9_10.log`).
+  The largest lead reaches 3 in (8,1) and (7,3) (2 before). Families with |a| + |b| = 10, 11 go to
+  the cluster (units `60`, `61`).
 - **Exact, new:** the same for every configuration of vertical period 3 to 7 and every stator
   set of that vertical period (`vperiod_hall_test`; period 7: 177 847 707 cyclic words, the count
   of the C closure tool, 8.2·10⁷ labelled edges, 7 min).
@@ -299,7 +307,11 @@ finite sets) that is closer to pencil-and-paper combinatorics than a 10¹⁶-wor
 ## 5. What the cluster is asked
 
 Work units are in `hpc/units/`; how to run them and bring results back is in `hpc/README.md`.
-None has run yet. The CUDA path and the containers are untested (unit `00_selftest` checks both).
+First round 2026-11-15 to 11-19 (research log, 2026-11-25): image and CUDA path work; Q1
+answered up to 3×12 (3×11 = 0.501292, the known fake); 3×12/3×13 solves and all closure units
+failed (time limits; a thread bug in the C tools), all causes fixed. Second round: closures `30`–`33`
+again, `01` (multi-GPU benchmark) then `12` (3×13), `20`–`22`, `60`–`61` (H1 in families with
+|a| + |b| = 10, 11).
 
 | question | units | what the answer changes |
 |---|---|---|
@@ -315,12 +327,12 @@ Lean check arrays for a sector theorem if Q1 and Q3 come back favourable.
 
 | # | idea | first step | stop when | state |
 |---|---|---|---|---|
-| 1 | H1 exact tests at scale (track B.1) | labelled graph in C; families to \|a\|+\|b\| = 11; vertical period 8 | a violator, or the sizes are exhausted | families r ≤ 8 and vertical periods ≤ 7 done in Python |
+| 1 | H1 exact tests at scale (track B.1) | families \|a\|+\|b\| = 10, 11 on the cluster (units 60, 61, Python, ≤ 2 TB); labelled graph in C for vertical period 8 and beyond | a violator, or the sizes are exhausted | families r ≤ 9 and (7,3), vertical periods ≤ 7 done |
 | 2 | Closure at the next scale (Q3) | cluster units 30–33 | new classes found or not | units written |
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×10 done locally |
 | 4 | H1 for still lifes by a local rule (track B.3) | – | – | **done**: `stillLife_matching` in Lean |
 | 5 | Tight sets of the matching (track B.2) | Dulmage–Mendelsohn decomposition on the witnesses | a description, or no pattern | not started |
-| 6 | Exact vertex by a modular solve (track A) | Dixon lifting on the 3×8 basis | 3×8 exact, then 3×11 | float-LU version works to 2.7·10⁵ variables |
+| 6 | Exact vertex at scale (track A) | adaptive iterative refinement (done: A3 3×7 = 137/272, 3×8 = 351/697) | 3×9, then 3×11 | 3×8 (1.75·10⁵ variables) in 7.5 min; 3×9 next |
 | 7 | Lean packed tables at 3×8 (track A) | regenerate the 3×8 data, time all modules | under 1 CPU-hour and 10 GB, or not | one module measured |
 | 8 | Full coupled LP at 3×7, 3×8 on GPUs (Q2) | unit 22 | support listed | unit written |
 | 9 | Automaton potentials learned from fakes (track C) | features that separate the strips of the 3×9 fake | the fake's death height drops, or not | pilot negative (hand-picked features) |
@@ -367,7 +379,7 @@ Each line: the idea, the outcome, where the details are (sections of the archive
 | Python package `gol_density` | `src/`, `tests/` | pair windows, allowed sets and witnesses as tracked data, coupled thin LP, HiGHS and GPU-capable PDHG solvers, exact certificates, closure-tool wrappers, H1 tests, work units, CLI. 84 tests (76 fast, 30 s). `docs/package.md` |
 | C tools | `csrc/` | 13 programs with a Makefile; closure tests for families and vertical periods, torus enumeration, a DRUP checker. Wrapped and tested through the package |
 | Lean library | `GolDensity/` | 108 audited theorems; clean build ≈ 84 CPU-hours. Module names upstream of the certificate checks must not change (a rename rebuilds everything). `docs/lean.md` |
-| HPC | `hpc/` | container definitions, job generator, 14 units. Untested on a cluster |
+| HPC | `hpc/` | container definitions, job generator, 16 units. First round run on the ARC H200 nodes (2026-11-15); fixes for thread counts, manifests and solver deadlines in place |
 | Legacy scripts | `search/` | the 160 experiment scripts of October–November, kept runnable in place; each is named in the archived roadmap next to the result it produced. New work goes into the package |
 | Papers | `paper/` | main article and the "dangerous configurations" note. Both predate A3 and need a correction paragraph (section 3) |
 
