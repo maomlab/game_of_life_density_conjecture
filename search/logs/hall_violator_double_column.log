@@ -1,0 +1,16 @@
+# hall_violator_sat.py, U fixed to the 6-stator double column of the margin-5 box violator (rows 0,2,4 x columns 0,2), Life on the whole torus, 2026-11-25
+## SLACK=0: a violator (|N_D(U)| <= 5)
+torus 12 x 12: no violator (0.3s)
+torus 14 x 14: no violator (0.8s)
+torus 16 x 16: no violator (1.8s)
+torus 18 x 18: no violator (19.7s)
+torus 20 x 20: VIOLATOR (H1 fails) (21.7s)
+torus 12 x 18: no violator (0.4s)
+torus 14 x 20: no violator (1.5s)
+## smallest |N_D(U)| on 12x12: first SAT slack s gives 5 + s
+SLACK=1: torus 12 x 12: no violator (0.5s)
+SLACK=2: torus 12 x 12: no violator (3.1s)
+SLACK=3: torus 12 x 12: no violator (11.6s)
+SLACK=4: torus 12 x 12: VIOLATOR (H1 fails) (33.6s)
+SLACK=5: torus 12 x 12: VIOLATOR (H1 fails) (29.2s)
+SLACK=6: torus 12 x 12: VIOLATOR (H1 fails) (31.3s)

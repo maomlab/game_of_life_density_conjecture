@@ -1,0 +1,76 @@
+{
+ "h1_violator_torus_20x20": {
+  "found": "2026-11-25, search/hall_violator_sat.py with TORUS=20x20 and U fixed to the double column of the margin-5 box violator (search/logs/hall_violator_torus20.log)",
+  "statement": "A period-2 configuration on the 20x20 torus (rows below: S stator, D always dead, X live in generation 0 only, Y live in generation 1 only) in which the six stators U have only five always-dead king neighbours. U and its neighbourhood do not wrap, so the periodic configuration of the plane contains a finite Hall violator: the radius-1 matching conjecture H1 is false. Density 337/800. Radius 2: 19 dead cells within distance 2 of U, perfect radius-2 matching on the torus.",
+  "rows": [
+   "SDSXDDSDDSDSDDDDSDDX",
+   "XDXXDSSDDSDSDSSDSSDX",
+   "SDSSDDDSSDYSXDSDDDDS",
+   "YDYYDSSDDYYDXDSDSSDY",
+   "SDSYDDSDSSDSSDSDSDDY",
+   "XXXXYDSDDXXDYDSDSDYX",
+   "DYDXXDSSSDXSYDSDSDXX",
+   "DDDSSDDDDSDSDSXDSDSS",
+   "DDDDYDSSDSDDDXDSDYYD",
+   "DSSSDYDSDSSSSSDSDSYD",
+   "SSDDSDSDDDDDDYYDXXDS",
+   "DDDDSDSDSSSSSDYSXDSD",
+   "SSSSDYSDDSDDDSDSDSDD",
+   "DDDDYDDSDDDDSDDSDDSS",
+   "DSSSDSDSSDDDDSSDSDSD",
+   "SSDDXSYDDDDDDDYDSDDS",
+   "DDDDXDYDDDDSSSDYSXXD",
+   "DDDSSDSSDDSDDDSDDDSS",
+   "DXDYYDSDDSDSSDDSSDYY",
+   "YYYYXDSDSSDSDDDDSDXY"
+  ],
+  "U": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    2
+   ],
+   [
+    2,
+    0
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    4,
+    0
+   ],
+   [
+    4,
+    2
+   ]
+  ],
+  "dead_neighbours_of_U": [
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    3,
+    1
+   ],
+   [
+    4,
+    1
+   ]
+  ]
+ }
+}

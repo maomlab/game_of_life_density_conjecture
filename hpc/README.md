@@ -141,12 +141,12 @@ Questions Q1–Q3 refer to `ROADMAP.md` ("What the cluster is asked"). Resources
 | `40_exact_A3_3x7_8` | cpu | – | 16 | 64 GB | 4 h | exact rational LP values at 3×7, 3×8 — ran, refinement diverged; redone locally with the fixed code |
 | `41_exact_A3_3x9` | cpu | – | 32 | 180 GB | 24 h | exact rational A3 value at 3×9 (float 0.502501); denominators above 4 000 bits, so thousands of refinement rounds; also running locally |
 | `50_lean_clean_build` | bigmem | – | 48 | 700 GB | 24 h | the whole Lean library builds from scratch; axioms audited |
-| `60_hall_fam_r12` | bigmem | – | 48 | 400 GB | 24 h | track B: H1 in (11,1) and (7,5), the families with \|a\|+\|b\| = 12 (all with ≤ 10 hold, locally; (10,1) running); uses the cores of `30`, `31` |
+| `60_hall_fam_r12` | bigmem | – | 48 | 400 GB | 24 h | optional: H1 is false in general (20×20 torus, 2026-11-25); this only maps whether families with \|a\|+\|b\| = 12 are still too symmetric for a violator; uses the cores of `30`, `31` |
 
 Second round (from 2026-11-25): `git pull` on the cluster (the C tools are rebuilt by every job),
 add `MAX_HOURS=4` and `NICE=100` to `hpc/cluster.env`, then submit each unit with
 `python3 hpc/submit.py <unit> --submit` (it queues the whole chain): `30`, `31`, `32`, `33` (CPU,
-independent of the GPUs), `60` after `30` and `31` have finished their cores; `01`, then `12` with
+independent of the GPUs; `60` is optional, after `30` and `31`); `01`, then `12` with
 the GPU count `01` recommends; `20`–`22`; `41`. `11` only if there is GPU time to spare. `50` is
 independent of everything. The 3×12 and 3×13 LPs should already be in `$RUNS/lp_cache`
 (`lp_3x12_00ec9fb254b8.npz`, `lp_3x13_00ec9fb254b8.npz`); if they are missing, the units

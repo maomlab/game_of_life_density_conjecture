@@ -60,7 +60,9 @@ Everything marked **Lean** is checked by the Lean 4 kernel with the standard axi
   certificates verified on all 541 230 and 2 514 455 words).
 - Coupled thin LP restricted to the 64 classes of the 3×9 optimum (all in A3) at 3×11: exactly
   1/2, rational certificate verified on all 2 124 639 words.
-- The matching conjecture H1 (section 4, track B) holds in the ten families with |a| + |b| ≤ 8.
+- The matching conjecture H1 (section 4, track B) holds in every family with |a| + |b| ≤ 10 and
+  in four with 11, but **is false in general**: a 20×20 torus has six stators with five
+  adjacent always-dead cells (2026-11-25).
 
 **Negative results worth remembering** (details in section 7).
 
@@ -164,7 +166,7 @@ verified bounds unless marked ≥ (lower bounds from class-restricted LPs).
    density ≤ 1/2 + Λ·(glue frequency) with Λ > 0, never a cost.
 
 So track A can deliver sector theorems and decide whether the staircase ends. A proof of the
-period-2 conjecture needs an argument that is not a window certificate. Track B is our candidate.
+period-2 conjecture needs an argument that is not a window certificate. Track B is our candidate (its first form, H1, is false; the radius-2 form H1₂ is open).
 
 ## 4. Strategy
 
@@ -206,7 +208,7 @@ needs thinking plus small exact computations. C holds ideas in reserve.
   module from 266 s and 19.8 GB to 42 s and 8 GB. The 3×8 data must be regenerated (a mask bug,
   fixed in the generator), then the whole 3×8 check timed.
 
-### Track B: the matching conjecture H1
+### Track B: matching conjectures (H1 is false; H1₂ is open)
 
 **H1.** In every period-2 configuration there is an injection from the stators to the always-dead
 cells that sends each stator to one of its 8 neighbours.
@@ -220,17 +222,36 @@ cells that sends each stator to one of its 8 neighbours.
   rule*. H1 only asks that a matching *exists*. Existence can be coordinated over unbounded
   distances by alternating paths.
 
+**H1 is false (2026-11-25).** A period-2 configuration on the 20×20 torus (density 337/800)
+contains six stators, in two columns three rows tall with a column of five dead cells between
+them, whose king neighbours are those five dead cells and rotors. U and its neighbourhood do not
+wrap, so the periodic configuration of the plane has a finite Hall violator (|U| = 6,
+|N_D(U)| = 5); on the torus the largest stator→dead matching misses one stator. Found by the
+margin search below and checked independently (Life in both directions, cell types, the count);
+stored in `src/gol_density/data/h1_counterexamples.json` and re-checked by `tests/test_hall.py`.
+It does not touch the density conjecture (the configuration is far below 1/2) and is consistent
+with every earlier exact result (tori ≤ 30 cells, families with |a| + |b| ≤ 10, vertical
+periods ≤ 7: the violator needs a larger, less symmetric configuration). The double column has
+no violating completion on the 8×8 … 18×18, 12×18 and 14×20 tori, and needs at least 9 dead
+neighbours on the 12×12 torus.
+
+**The working conjecture is now H1₂**, as the plan below decided in advance: every stator can be
+matched injectively to an always-dead cell within Chebyshev distance 2. H1₂ still implies the
+period-2 density conjecture by the same count (boundary of width 2). On the counterexample torus
+the radius-2 matching is perfect, and the six stators of U have 19 dead cells within distance 2.
+
 **Evidence.**
 - All 136 807 period-2 orbits on tori ≤ 30 cells (29 and 30 cells: new), 26 100 still lifes on
   tori ≤ 20 cells, the 19 atlas patterns, and the three witness oscillators (perfect matchings:
   these have #S = #D).
-- **Exact, new:** in each family (2,1), (3,1), (3,2), (4,1), (5,1), (6,1), (5,2), (4,3), (7,1),
-  (5,3), and (2026-11-25) (8,1), (7,2), (5,4), (7,3) — **every family with |a| + |b| ≤ 9, and one
-  with 10** — no Hall violator exists among all configurations and all stator sets invariant under
-  the family vector (`gol_density.hall.family_hall_test`: a longest-path computation on a labelled
-  de Bruijn graph, up to 3.4·10⁸ states and 5.5·10⁸ edges; `results/local/hall_families_r9_10.log`).
-  The largest lead reaches 3 in (8,1) and (7,3) (2 before). Families with |a| + |b| = 10, 11 go to
-  the cluster (units `60`, `61`).
+- **Exact:** in every family with |a| + |b| ≤ 10, and in (6,5), (7,4), (8,3), (9,2) with 11, no
+  Hall violator exists among all configurations and all stator sets invariant under the family
+  vector (`hall.family_hall_test` up to |a| + |b| = 9; then `csrc/hall_fam`, the same longest-path
+  computation on the implicit labelled graph with one byte per labelled state, up to 7.6·10⁹
+  labelled states and 1.2·10¹⁰ edges; `results/local/hall_families_r9_10.log`,
+  `results/local/hall_families_r10_11_c.log`). The largest lead grows slowly: 2 up to
+  |a| + |b| = 8, 3 at 9, 4 at 10–11. These statements stay true; the counterexample above shows
+  that families of this size are too symmetric to contain a violator.
 - **Exact, new:** the same for every configuration of vertical period 3 to 7 and every stator
   set of that vertical period (`vperiod_hall_test`; period 7: 177 847 707 cyclic words, the count
   of the C closure tool, 8.2·10⁷ labelled edges, 7 min).
@@ -276,22 +297,26 @@ each piece:
 | Discharging with weights 1/d(x), or other local weights | already refuted: uniform weights overload a dead cell by 1.33 on small tori, weights 1/(stators around the dead cell) by 1.12–1.22 on the witnesses; and any rule of fixed radius is a window certificate, so it inherits the fakes of track A. A discharging proof needs unbounded information (alternating paths, or potentials like the Hall leads, which stay ≤ 4) |
 | Generic-rank (Edmonds matrix) and C₂-representation reformulations | equivalent restatements; no new constraint seen |
 | Submodular Hall surplus, uncrossing | the lattice of tight sets: idea 5 |
-| Minimal violators by SAT on connected stator clusters, then exclude them using the rotor rules | the October box search, now continued (idea 12; `search/logs/hall_violator_margin.log`): with Life imposed on k cells of margin around a 5×5 box, violators exist for **every k ≤ 6** (Life on a 17×17 region). The k = 5 one is tiny: 6 stators in two columns three rows tall, sharing 5 dead cells between and beside them, surrounded by rotors (k = 1: stator rows capped by rotor rows). **So no lemma that looks within 6 cells of a violator can exclude it**; the obstruction is as non-local as the fakes of track A |
+| Minimal violators by SAT on connected stator clusters, then exclude them using the rotor rules | **this is what refuted H1.** The October box search, continued (idea 12; `search/logs/hall_violator_margin.log`): with Life imposed on k cells of margin around a 5×5 box, violators exist for every k ≤ 6 (Life on a 17×17 region). The k = 5 one is 6 stators in two columns sharing 5 dead cells. With U fixed to that shape and Life on a whole torus, the 20×20 torus has a completion: a genuine counterexample (`search/logs/hall_violator_torus20.log`) |
 
-Net effect: nothing here closes H1, and the private-neighbour induction is ruled out. The
-programme "minimal violator, local SAT, then a lemma from the reason it fails to close" is plan
-item 4 below. The margin search says the reason lies more than 6 cells away. The next step is to
-fix the shape of a small violator (the 6-stator double column) and ask whether it extends to a
-whole torus or to a family; there it must fail (H1 holds in every family with |a| + |b| ≤ 10),
-and the way it fails is the candidate lemma.
+Net effect: the private-neighbour induction is ruled out, and the minimal-violator programme,
+pushed one step further than proposed, refutes H1 itself. Every suggestion above transfers to
+H1₂ (radius 2), with weaker local inequalities (a stator has at least s + 2 dead neighbours
+within distance 1, and many more within distance 2).
 
 **Plan, falsification first.**
-1. *Exact tests at scale* (days; cluster for the largest).
-   - Families with |a| + |b| = 9–11 (needs the labelled graph in C: (10,1) has 10⁸ core states).
-   - Vertical period 8 and beyond (the labelled column graph has to be built in C).
-   - Stator sets invariant only under a multiple of the family vector.
-   - Decision: one violator kills H1. Then find the least radius R for which the radius-R
-     version survives, and continue with it; bounded radius is all the argument needs.
+1. *H1₂ under the same tests that H1 passed, and the one it failed* (days, local first).
+   - Radius-2 violator search by SAT: boxes, growing margins, then the shapes that survive on
+     whole tori (`search/hall_violator_sat.py` needs a radius parameter). This search found the
+     H1 counterexample in minutes, so it is the first test for H1₂.
+   - The smallest torus and the smallest family containing an H1 violator (the double column
+     needs more than 18×18; other shapes may need less); how violators look in general (all
+     ≤ 6 stators?). This measures how far H1 is from true: if violators are rare and isolated,
+     a weighted or radius-2 statement has room.
+   - Families and vertical periods for H1₂ (`hall_fam` with a window of 4r + 1 cells: the
+     distance-2 neighbours lie two family periods away).
+   - Decision: a radius-2 violator kills H1₂; then R = 3, and so on. If the needed radius grows
+     with the scale, matching at bounded radius is dead and track B must change form.
 2. *The tight sets* (thinking plus small computations). In a density-1/2 oscillator the matching
    is perfect and the sets with |N_D(U)| = |U| form a lattice (Dulmage–Mendelsohn). Describe it
    for the witnesses and the stripe phases. A proof has to be exact there.
@@ -306,11 +331,12 @@ and the way it fails is the candidate lemma.
      decorated with matching arrows; the search is SAT on patches);
    - a structure lemma for minimal Hall violators (connected, bounded by rotor caps) and an
      impossibility lemma for the caps, as the torus computation suggests;
-   - family-by-family certificates in Lean: the Hall potentials are tiny (≤ 2), so "H1 holds in
-     family (a,b)" may be far cheaper to verify than the density bound was.
+   - family-by-family certificates in Lean: the Hall potentials are tiny (≤ 4), so "H1 holds in
+     family (a,b)" may be far cheaper to verify than the density bound was (less interesting now
+     that H1 is false in general).
 
 **Risk.** H1 is stronger than the conjecture and could be false while the conjecture is true.
-Step 1 is designed to find that out cheaply. Proving H1 in general is at least as hard as the
+This happened on 2026-11-25 (above), and step 1 found it cheaply. The same risk applies to H1₂. Proving H1 in general is at least as hard as the
 conjecture; what it offers is a different kind of statement (an isoperimetric inequality for
 finite sets) that is closer to pencil-and-paper combinatorics than a 10¹⁶-word LP.
 
@@ -350,7 +376,7 @@ Lean check arrays for a sector theorem if Q1 and Q3 come back favourable.
 
 | # | idea | first step | stop when | state |
 |---|---|---|---|---|
-| 1 | H1 exact tests at scale (track B.1) | families \|a\|+\|b\| = 10, 11 on the cluster (units 60, 61, Python, ≤ 2 TB); labelled graph in C for vertical period 8 and beyond | a violator, or the sizes are exhausted | families r ≤ 9 and (7,3), vertical periods ≤ 7 done |
+| 1 | **H1₂ (radius-2 matching)**, falsification first (track B.1) | radius-2 violator SAT: boxes, margins, tori | a radius-2 violator (then R = 3), or none at the sizes where H1 failed | H1 itself is **false** (20×20 torus, 2026-11-25) after holding in all families with \|a\|+\|b\| ≤ 10 (`hall_fam`, C) |
 | 2 | Closure at the next scale (Q3) | cluster units 30–33 | new classes found or not | units written |
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×10 done locally |
 | 4 | H1 for still lifes by a local rule (track B.3) | – | – | **done**: `stillLife_matching` in Lean |
@@ -359,9 +385,9 @@ Lean check arrays for a sector theorem if Q1 and Q3 come back favourable.
 | 7 | Lean packed tables at 3×8 (track A) | regenerate the 3×8 data, time all modules | under 1 CPU-hour and 10 GB, or not | one module measured |
 | 8 | Full coupled LP at 3×7, 3×8 on GPUs (Q2) | unit 22 | support listed | unit written |
 | 9 | Automaton potentials learned from fakes (track C) | features that separate the strips of the 3×9 fake | the fake's death height drops, or not | pilot negative (hand-picked features) |
-| 10 | H1 certificates in Lean per family | export the labelled potential for (3,1) | a verified family, cost known | not started |
+| 10 | H1 certificates in Lean per family | export the labelled potential for (3,1) | a verified family, cost known | not started; low priority now that H1 is false |
 | 11 | What the (10,1) and (7,4) oscillators are | pictures, strip decomposition, symmetry | a description that predicts the next one | not started |
-| 12 | Hall violators under growing margins (track B.4) | `search/hall_violator_sat.py`, `MARGIN=k`, box 5×5 then 6×6 | an UNSAT margin (a theorem for that box), or violators that survive every margin tried | k = 1–6 SAT (2026-11-25): a 6-stator violator is consistent with Life on a 15×15 region (k = 5); next: fix its shape, extend to tori and families |
+| 12 | Hall violators under growing margins (track B.4) | `search/hall_violator_sat.py`, `MARGIN=k`, box 5×5 then 6×6 | an UNSAT margin (a theorem for that box), or violators that survive every margin tried | done for H1: k = 1–6 SAT; the k = 5 shape extends to the 20×20 torus, **a counterexample to H1**. Repeat for radius 2 (idea 1) |
 
 Number 11 is cheap and may matter most for track A: if the density-1/2 oscillators of (a,1) form
 a recognizable series, the staircase question becomes a question about that series.

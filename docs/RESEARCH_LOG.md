@@ -108,6 +108,33 @@ holds in every family with |a| + |b| ≤ 10. The largest lead keeps growing slow
 |a| + |b| = 8, 3 at 9, 4 at 10–11). The next families, (11,1) and (7,5), need the cores of the
 closure units `30`, `31`; unit `60` now tests them (the old units `60`, `61` are replaced).
 
+### H1 is false: a Hall violator on the 20×20 torus
+
+Fixing U to the 6-stator double column that survived every margin (next entry) and asking for a
+completion with Life on the whole torus (`FIXU`, `TORUS=20x20`): satisfiable in 25 s
+(`search/logs/hall_violator_torus20.log`). Checked independently of the SAT encoding: F(A) = B and
+F(B) = A by a separate NumPy step, the six cells of U are stators, their always-dead king
+neighbours are exactly the five cells between the columns, and U with its neighbourhood does not
+wrap. On the torus the largest stator→dead matching has 133 of 134 stators. Density 337/800.
+
+```
+S D S X D        U = (0,0), (0,2), (2,0), (2,2), (4,0), (4,2): the S cells of columns 0 and 2
+X D X X D        in rows 0, 2, 4 (top-left of the torus; rows -1 and 5 are rotors)
+S D S S D
+Y D Y Y D
+S D S Y D
+```
+
+So **the radius-1 matching conjecture H1 is false** (also as stated in the outside discussion).
+It held on every torus up to 30 cells, in every family with |a| + |b| ≤ 10 and every vertical
+period ≤ 7: the counterexample needs a large, unsymmetric configuration. The double column has
+no violating completion on the 8×8 … 18×18, 12×18 and 14×20 tori, and needs ≥ 9 dead neighbours on
+12×12 (`search/logs/hall_violator_double_column.log`). With radius 2 the same six stators have 19
+dead cells and the torus has a perfect radius-2 matching. Following the decision recorded in the
+roadmap in advance, the working conjecture becomes H1₂ (radius 2), to be put through the same
+SAT search first. Data and test: `src/gol_density/data/h1_counterexamples.json`,
+`tests/test_hall.py::test_h1_is_false_a_verified_violator`.
+
 ### Outside proof suggestions for H1, checked
 
 A proof programme for H1 from a separate chat (local counting, minimal violators, discharging,

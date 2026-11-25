@@ -165,3 +165,26 @@ def test_the_private_neighbour_strengthening_fails_in_a_real_oscillator():
     blk[1:3, 1:3] = 1
     t = life.cell_types(blk, blk)
     assert not hall.private_neighbour_core(t, t == 3).any()
+
+
+def test_h1_is_false_a_verified_violator():
+    """The radius-1 matching conjecture fails: six stators with five always-dead neighbours."""
+    import json
+    from importlib import resources
+
+    w = json.loads(resources.files("gol_density").joinpath("data", "h1_counterexamples.json").read_text())
+    w = w["h1_violator_torus_20x20"]
+    A = np.array([[int(ch in "SX") for ch in r] for r in w["rows"]])
+    B = np.array([[int(ch in "SY") for ch in r] for r in w["rows"]])
+    assert life.is_period2(A, B) and (A != B).any()
+    ty = life.cell_types(A, B)
+    H, W = ty.shape
+    U = [tuple(u) for u in w["U"]]
+    assert all(ty[u] == 3 for u in U)
+    nd = {((r + a) % H, (c + b) % W) for r, c in U for a in (-1, 0, 1) for b in (-1, 0, 1)
+          if (a or b) and ty[(r + a) % H, (c + b) % W] == 0}
+    assert sorted(nd) == sorted(tuple(d) for d in w["dead_neighbours_of_U"]) and len(nd) == len(U) - 1
+    # U spans rows 0..4 and columns 0..2: with its neighbourhood it does not wrap around the torus
+    assert max(r for r, _ in U) + 2 < H and max(c for _, c in U) + 2 < W
+    assert hall.matching_on_torus(A, B)[2] == (ty == 3).sum() - 1        # radius 1: one stator short
+    assert hall.matching_on_torus(A, B, radius=2)[2] == (ty == 3).sum()  # radius 2: perfect
