@@ -293,6 +293,44 @@ def unit_vperiod_closure(params: dict, outdir: Path, log) -> dict:
             "all_density_le_half": all(r["density_le_half"] for r in out)}
 
 
+def unit_hall_family(params: dict, outdir: Path, log) -> dict:
+    """The matching conjecture H1 in translation families (track B): no Hall violator among all
+    configurations and stator sets invariant under (a, b).  params: families [[a, b], ...],
+    threads (for the C core), adjacency ("king"), keep_core (false).
+
+    The core (states on bi-infinite walks; independent of any allowed set) comes from
+    ``csrc/fam_core_fast``, the labelled graph and its longest paths from :mod:`gol_density.hall`.
+    Memory grows about 6x per unit of |a| + |b| (5 GB at (7,1)).
+    """
+    import resource
+
+    from . import ctools, hall
+
+    out = []
+    for a, b in params["families"]:
+        a, b = int(a), int(b)
+        t0 = time.time()
+        core_file = outdir / f"fam_core_{a}_{b}.u64"
+        if not core_file.exists():
+            ctools.family_closure(a, b, "A3", outdir, threads=int(params.get("threads", os.cpu_count() or 4)),
+                                  keep_core=True, save_cycles=False)
+        st = np.fromfile(core_file, dtype=np.uint64).astype(np.int64)
+        log(f"family ({a},{b}): core {len(st)} states ({time.time() - t0:.0f}s)")
+        res = hall.family_hall_test(a, b, core=hall.core_from_states(a, b, st),
+                                    adjacency=params.get("adjacency", "king"))
+        rec = {k: (bool(v) if isinstance(v, (bool, np.bool_)) else int(v) if isinstance(v, (int, np.integer)) else v)
+               for k, v in res.__dict__.items()}
+        rec.update(seconds=time.time() - t0,
+                   peak_rss_gib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (2 ** 30 if sys.platform == "darwin" else 2 ** 20))
+        log(f"family ({a},{b}): H1 holds: {res.holds}; labelled states {res.labelled_states}, edges "
+            f"{res.labelled_edges}; max lead {res.max_lead}; passes {res.passes} ({rec['seconds']:.0f}s, "
+            f"peak {rec['peak_rss_gib']:.1f} GiB)")
+        out.append(rec)
+        if not params.get("keep_core", False):
+            core_file.unlink(missing_ok=True)
+    return {"families": out, "all_hold": all(r["holds"] for r in out)}
+
+
 def unit_lean_build(params: dict, outdir: Path, log) -> dict:
     """Build Lean targets with lake and record the outcome.  params: targets [..], threads (3),
     audit (true: run scripts/print_axioms.lean afterwards), root (repository root)."""
@@ -445,6 +483,7 @@ KINDS = {
     "thin-lp": unit_thin_lp,
     "family-closure": unit_family_closure,
     "vperiod-closure": unit_vperiod_closure,
+    "hall-family": unit_hall_family,
     "lean-build": unit_lean_build,
 }
 
@@ -609,6 +648,9 @@ def summarize(result: dict) -> str:
         new = sorted({c for r in o["closures"] for c in r["new_classes"]})
         return (f"{len(o['closures'])} closure tests; density <= 1/2 in all: {o['all_density_le_half']}; "
                 f"new classes: {new or 'none'}")
+    if kind == "hall-family":
+        return "H1 " + ("holds" if o["all_hold"] else "FAILS") + " in " + ", ".join(
+            f"({r['a']},{r['b']})" + ("" if r["holds"] else " VIOLATED") for r in o["families"])
     if kind == "pdhg-bench":
         return f"{o['orbit_rows']} rows: " + "; ".join(
             f"{len(r['devices'])} dev " + (f"{r['seconds_per_iteration']:.3f} s/it" if "error" not in r else r["error"])

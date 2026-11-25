@@ -101,3 +101,12 @@ def test_a_deadline_stops_the_solver_and_a_resubmission_resumes(tmp_path, monkey
     assert "resuming from ckpt_3x5.npz" in (tmp_path / "run" / "log.txt").read_text()
     assert not (tmp_path / "run" / "ckpt_3x5.npz").exists()
     assert units.check_manifest(tmp_path / "run") == []
+
+
+@pytest.mark.ctools
+def test_hall_family_unit(tmp_path):
+    res = units.run_unit({"id": "h", "kind": "hall-family", "params": {"families": [[3, 1], [5, 2]], "threads": 2}},
+                         tmp_path / "h", echo=False)
+    assert res["ok"] and res["outcome"]["all_hold"]
+    assert [r["core_states"] for r in res["outcome"]["families"]] == [432, 41604]
+    assert units.summarize(res) == "H1 holds in (3,1), (5,2)"
