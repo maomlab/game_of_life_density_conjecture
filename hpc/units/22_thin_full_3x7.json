@@ -10,7 +10,9 @@
   "solver": "pdhg",
   "tol": 1e-08,
   "report_allowed": "A3",
-  "lp_cache": "$GOL_DENSITY_CACHE"
+  "lp_cache": "$GOL_DENSITY_CACHE",
+  "checkpoint_every": 3600,
+  "log_every": 1800
  },
  "resources": {
   "partition": "gpu",

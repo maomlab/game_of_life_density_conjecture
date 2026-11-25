@@ -12,6 +12,8 @@
 #include <string.h>
 #include <time.h>
 
+#define MAXTH 256                        /* most threads (per-thread arrays are static) */
+
 static int R, NB, K;
 static int off[8], wpos[9];
 static uint8_t *tab;
@@ -57,10 +59,10 @@ static int bwd(uint64_t s, int d) {
 }
 
 typedef struct { uint64_t *v; uint64_t n, cap; } vec;
-static vec found[64];
+static vec found[MAXTH];
 static uint64_t *S, nS;
 static uint8_t *alive;
-static uint64_t removed[64];
+static uint64_t removed[MAXTH];
 
 static void push(vec *x, uint64_t s) {
     if (x->n == x->cap) {
@@ -177,7 +179,7 @@ int main(int argc, char **argv) {
     }
     int a = atoi(argv[1]), b = atoi(argv[2]);
     K = atoi(argv[5]);
-    nthreads = argc > 6 ? atoi(argv[6]) : 8;
+    nthreads = argc > 6 ? atoi(argv[6]) : 8; if (nthreads < 1) nthreads = 1; if (nthreads > MAXTH) nthreads = MAXTH;
     R = abs(a) + abs(b);
     NB = 2 * R;
     mask = (1ULL << NB) - 1;
@@ -209,7 +211,7 @@ int main(int argc, char **argv) {
     T = NB < 8 ? NB : 8;
     ntasks = 1ULL << (2 * T);
     time_t t0 = time(NULL);
-    pthread_t th[64];
+    pthread_t th[MAXTH];
     for (int t = 0; t < nthreads; t++) pthread_create(&th[t], NULL, pass1, (void *)(intptr_t)t);
     nS = 0;
     for (int t = 0; t < nthreads; t++) {

@@ -227,15 +227,24 @@ class PDHGResult:
     seconds: float
     converged: bool
     history: list = field(default_factory=list)
+    omega: float = 1.0                  #: primal weight at the end (to resume with ``omega0``)
+    timed_out: bool = False
 
 
 def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, check_every: int = 64,
                    y0=None, mu0=None, verbose: bool = False, log=None, time_limit: float | None = None,
-                   ruiz_iters: int = 10) -> PDHGResult:
+                   ruiz_iters: int = 10, log_every: float = 900.0, checkpoint=None,
+                   checkpoint_every: float = 3600.0, omega0: float | None = None) -> PDHGResult:
     """Run restarted PDHG on a preconditioned operator.
 
     Stops when the relative KKT error (primal residual, dual residual and gap, each relative to the
-    data norms, measured in the original scaling) is below ``tol``.
+    data norms, measured in the original scaling) is below ``tol``, or after ``time_limit`` seconds
+    (counted from the call) with the best iterate seen at the last check.
+
+    ``verbose`` prints every check; ``log`` (a callable) receives a progress line at most every
+    ``log_every`` seconds.  ``checkpoint(y, mu, info)``, if given, is called with the iterate in the
+    original scaling at most every ``checkpoint_every`` seconds; passing that ``y``, ``mu`` and
+    ``info["omega"]`` back as ``y0``, ``mu0``, ``omega0`` resumes from it.
     """
     torch = op.torch
     t0 = time.time()
@@ -271,6 +280,10 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
     nbs = math.sqrt(_norm2(b))
     ncs = float(torch.linalg.norm(c))
     omega = ncs / nbs if nbs > 0 and ncs > 0 else 1.0
+    if omega0:
+        omega = float(omega0)
+    t_log = t_ckpt = time.time()
+    it_log = 0
     ATmu = op.ATs(mus)
     y_avg = torch.zeros_like(ys)
     mu_avg = [torch.zeros_like(m) for m in mus]
@@ -280,7 +293,7 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
     kkt_prev_cand = float("inf")
     it = it_restart = restarts = 0
     hist = []
-    converged = False
+    converged = timed_out = False
     while it < max_iter:
         # one adaptive step
         while True:
@@ -316,14 +329,24 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
         use_avg = k_avg[0] < k_cur[0]
         k_c = k_avg if use_avg else k_cur
         hist.append((it, k_c[0], k_c[1], k_c[2], time.time() - t0))
-        if verbose or log:
+        now = time.time()
+        if verbose or (log and (now - t_log >= log_every or k_c[0] <= tol)):
+            rate = (now - t_log) / max(1, it - it_log)
             msg = (f"  pdhg it {it:7d}  kkt {k_c[0]:.2e}  primal {k_c[1]:.9f}  dual {k_c[2]:.9f}  "
                    f"pres {k_c[3]:.1e} dres {k_c[4]:.1e}  eta {eta:.2e} omega {omega:.2e}  "
-                   f"{time.time() - t0:.0f}s")
+                   f"restarts {restarts}  {rate:.3f}s/it  {now - t0:.0f}s")
             if verbose:
                 print(msg, flush=True)
             if log:
                 log(msg)
+            t_log, it_log = now, it
+        if checkpoint is not None and k_c[0] > tol and now - t_ckpt >= checkpoint_every:
+            yc, mc = (ya, ma) if use_avg else (ys, mus)
+            checkpoint((op.dc * yc).detach().cpu().numpy(),
+                       np.concatenate([(dr * m).detach().cpu().numpy() for dr, m in zip(op.dr, mc)]),
+                       {"iterations": it, "kkt": k_c[0], "primal": k_c[1], "dual": k_c[2], "omega": omega,
+                        "seconds": now - t0})
+            t_ckpt = time.time()
         if k_c[0] <= tol:
             if use_avg:
                 ys, mus = ya, ma
@@ -332,6 +355,7 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
         if time_limit and time.time() - t0 > time_limit:
             if use_avg:
                 ys, mus = ya, ma
+            timed_out = True
             break
         do_restart = (k_c[0] <= 0.2 * kkt_last
                       or (k_c[0] <= 0.8 * kkt_last and k_c[0] > kkt_prev_cand)
@@ -357,12 +381,14 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
     y = (op.dc * ys).detach().cpu().numpy()
     mu = np.concatenate([(dr * m).detach().cpu().numpy() for dr, m in zip(op.dr, mus)])
     k_fin = kkt(ys, mus)
-    return PDHGResult(y, mu, k_fin[1], k_fin[2], k_fin[0], it, restarts, time.time() - t0, converged, hist)
+    return PDHGResult(y, mu, k_fin[1], k_fin[2], k_fin[0], it, restarts, time.time() - t0, converged, hist,
+                      omega, timed_out)
 
 
 def solve_thin(lp, tol: float = 1e-8, max_iter: int = 200000, devices=None, dtype=None,
                shard_rows: int | None = None, verbose: bool = False, time_limit: float | None = None,
-               y0=None, mu0=None, check_every: int = 64, log=None):
+               y0=None, mu0=None, check_every: int = 64, log=None, log_every: float = 900.0,
+               checkpoint=None, checkpoint_every: float = 3600.0, omega0: float | None = None):
     """Solve a ThinLP with PDHG and wrap the result as a :class:`gol_density.thin.solve.Solution`."""
     from .thin.solve import Solution
 
@@ -373,13 +399,15 @@ def solve_thin(lp, tol: float = 1e-8, max_iter: int = 200000, devices=None, dtyp
         dtype = torch.float32 if any(d.startswith("mps") for d in devices) else torch.float64
     op = ThinOperator(lp, devices, dtype, shard_rows)
     res = solve_operator(op, tol=tol, max_iter=max_iter, verbose=verbose, time_limit=time_limit,
-                         y0=y0, mu0=mu0, check_every=check_every, log=log)
+                         y0=y0, mu0=mu0, check_every=check_every, log=log, log_every=log_every,
+                         checkpoint=checkpoint, checkpoint_every=checkpoint_every, omega0=omega0)
     mu = np.maximum(res.mu, 0)
     if mu.sum() > 0:
         mu = mu / mu.sum()
     y = res.y.astype(np.float64)
-    sol = Solution(float(y[0]), y, mu, "Converged" if res.converged else "IterationLimit", res.seconds,
+    status = "Converged" if res.converged else ("TimeLimit" if res.timed_out else "IterationLimit")
+    sol = Solution(float(y[0]), y, mu, status, res.seconds,
                    info={"iterations": res.iterations, "restarts": res.restarts, "kkt": res.kkt,
-                         "dual_obj": res.dual_obj, "devices": devices})
+                         "dual_obj": res.dual_obj, "devices": devices, "omega": res.omega})
     sol.bound, sol.max_violation = lp.certificate_bound(y)
     return sol

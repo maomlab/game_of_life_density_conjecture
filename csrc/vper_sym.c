@@ -19,6 +19,8 @@
 #include <string.h>
 #include <time.h>
 
+#define MAXTH 256                        /* most threads (per-thread arrays are static) */
+
 static int P, NTH;
 static uint8_t good[1 << 18];
 static uint32_t code3[1 << 18];
@@ -145,7 +147,7 @@ static void *run(void *arg) {
 
 static uint64_t pass(job *J, int ph) {
     phase = ph; changed = 0; next_item = 0;
-    pthread_t th[64];
+    pthread_t th[MAXTH];
     for (int i = 0; i < NTH; i++) { J[i].words = 0; J[i].cnt = 0; pthread_create(&th[i], NULL, run, &J[i]); }
     uint64_t words = 0;
     for (int i = 0; i < NTH; i++) { pthread_join(th[i], NULL); words += J[i].words; }
@@ -189,7 +191,7 @@ static void tarjan(uint64_t n, uint64_t *off, uint32_t *adj) {
 
 int main(int argc, char **argv) {
     if (argc < 4) { fprintf(stderr, "usage: vper_sym P TABLES DIR [THREADS] [HASHBITS]\n"); return 1; }
-    P = atoi(argv[1]); NTH = argc > 4 ? atoi(argv[4]) : 10;
+    P = atoi(argv[1]); NTH = argc > 4 ? atoi(argv[4]) : 10; if (NTH < 1) NTH = 1; if (NTH > MAXTH) NTH = MAXTH;
     int HB = argc > 5 ? atoi(argv[5]) : 28;
     if (P < 3 || P > 10) { fprintf(stderr, "P must be 3..10\n"); return 1; }
     KMASK = (4 * P == 64) ? UINT64_MAX : ((1ULL << (4 * P)) - 1);

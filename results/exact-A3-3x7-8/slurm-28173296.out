@@ -1,0 +1,46 @@
+host lh2500.arc-ts.umich.edu; job 28173296; commit 17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc; started 2026-11-15T19:25:17Z
+[       0s] unit exact-A3-3x7-8 (thin-lp) started
+[       5s] sector A3: 1713 row triples; windows allowed 1713
+[       6s] 3x7: 541230 words, 85231 orbit rows, 42844 variables (288 rotation); ready in 1s
+Running HiGHS 1.16.0 (git hash: f3f113d): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+[      78s] 3x7: value 0.503676471, verified bound 0.503676471 (max violation 9.17e-11); Optimal; solve 72s
+[      78s] 3x7: outside A3: frequency 0.000000, 
+[      82s]   refinement round 0: residual 2^4 at scale 2^0
+[      82s]   refinement round 1: residual 2^11 at scale 2^40
+[      82s]   refinement round 2: residual 2^20 at scale 2^80
+[      82s]   refinement round 3: residual 2^29 at scale 2^120
+[      82s]   refinement round 4: residual 2^38 at scale 2^160
+[      82s]   refinement round 5: residual 2^47 at scale 2^200
+[      82s]   refinement round 6: residual 2^57 at scale 2^240
+[      82s]   refinement round 7: residual 2^66 at scale 2^280
+[      82s]   refinement round 8: residual 2^75 at scale 2^320
+[      82s]   refinement round 9: residual 2^85 at scale 2^360
+[      82s]   refinement round 10: residual 2^94 at scale 2^400
+[      83s]   refinement round 11: residual 2^104 at scale 2^440
+[      83s]   refinement round 12: residual 2^113 at scale 2^480
+[      83s]   refinement round 13: residual 2^122 at scale 2^520
+[      83s]   refinement round 14: residual 2^132 at scale 2^560
+[      83s]   refinement round 15: residual 2^141 at scale 2^600
+[      88s] 3x8: 2514455 words, 393906 orbit rows, 175368 variables (288 rotation); ready in 3s
+[    3840s] 3x8: value 0.503586801, verified bound 0.503586819 (max violation 1.80e-08); Optimal; solve 3752s
+[    3840s] 3x8: outside A3: frequency 0.000000, 
+[    4191s]   refinement round 0: residual 2^4 at scale 2^0
+[    4192s]   refinement round 1: residual 2^15 at scale 2^40
+[    4193s]   refinement round 2: residual 2^31 at scale 2^80
+[    4193s]   refinement round 3: residual 2^47 at scale 2^120
+[    4194s]   refinement round 4: residual 2^63 at scale 2^160
+[    4194s]   refinement round 5: residual 2^78 at scale 2^200
+[    4195s]   refinement round 6: residual 2^94 at scale 2^240
+[    4195s]   refinement round 7: residual 2^110 at scale 2^280
+[    4196s]   refinement round 8: residual 2^126 at scale 2^320
+[    4196s]   refinement round 9: residual 2^141 at scale 2^360
+[    4197s]   refinement round 10: residual 2^157 at scale 2^400
+[    4198s]   refinement round 11: residual 2^173 at scale 2^440
+[    4198s]   refinement round 12: residual 2^189 at scale 2^480
+[    4199s]   refinement round 13: residual 2^205 at scale 2^520
+[    4199s]   refinement round 14: residual 2^220 at scale 2^560
+[    4200s]   refinement round 15: residual 2^236 at scale 2^600
+[    4209s] unit finished: ok = True (4209s)
+A3 +rot: 3x7: 0.503676 (bound 0.503676); 3x8: 0.503587 (bound 0.503587)
+finished 2026-11-15T20:35:27Z

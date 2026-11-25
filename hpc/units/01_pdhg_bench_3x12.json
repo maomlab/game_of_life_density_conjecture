@@ -1,0 +1,16 @@
+{
+ "id": "pdhg-bench-3x12",
+ "kind": "pdhg-bench",
+ "why": "Calibration before rerunning 3x13: seconds per PDHG iteration and peak memory on 1, 2 and 4 GPUs for the cached A3 3x12 LP (2.0e8 rows). The 3x12 and 3x13 solves of 2026-11-15 ran out of time on 2 and 4 GPUs although one GPU would have been expected to finish 3x12 in about 14 h; this decides how many GPUs the 3x13 unit should use.",
+ "params": {
+  "lp_file": "$GOL_DENSITY_CACHE/lp_3x12_00ec9fb254b8.npz",
+  "iterations": 640
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 4,
+  "cpus": 16,
+  "mem_gb": 400,
+  "hours": 3
+ }
+}

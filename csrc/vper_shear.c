@@ -17,6 +17,8 @@
 #include <string.h>
 #include <time.h>
 
+#define MAXTH 256                        /* most threads (per-thread arrays are static) */
+
 static int A, G, R, NC, NTH;            /* R = a + 1, NC = 2R + 1 cells per row */
 static uint8_t *tab;
 static int16_t *pi;
@@ -125,7 +127,7 @@ static void *run(void *arg) {
 }
 static uint64_t pass(job *J, int ph) {
     phase = ph; changed = 0; next_item = 0;
-    pthread_t th[64];
+    pthread_t th[MAXTH];
     for (int i = 0; i < NTH; i++) { J[i].words = 0; J[i].cnt = 0; pthread_create(&th[i], NULL, run, &J[i]); }
     uint64_t words = 0;
     for (int i = 0; i < NTH; i++) { pthread_join(th[i], NULL); words += J[i].words; }
@@ -168,7 +170,7 @@ static void tarjan(uint64_t n, uint64_t *off, uint32_t *adj) {
 
 int main(int argc, char **argv) {
     if (argc < 5) { fprintf(stderr, "usage: vper_shear A G TABLES DIR [THREADS]\n"); return 1; }
-    A = atoi(argv[1]); G = atoi(argv[2]); NTH = argc > 5 ? atoi(argv[5]) : 10;
+    A = atoi(argv[1]); G = atoi(argv[2]); NTH = argc > 5 ? atoi(argv[5]) : 10; if (NTH < 1) NTH = 1; if (NTH > MAXTH) NTH = MAXTH;
     R = A + 1; NC = 2 * R + 1;
     if (G < 2 || 4 * R * G > 32) { fprintf(stderr, "need G >= 2 and 4 (a+1) g <= 32\n"); return 1; }
     tab = malloc(1 << 18);

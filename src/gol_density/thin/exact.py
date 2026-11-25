@@ -287,16 +287,20 @@ class VertexResult:
     message: str = ""
 
 
-def vertex_certificate(lp: ThinLP, col_status: np.ndarray, row_status: np.ndarray, rounds: int = 16,
-                       A=None, log=None) -> VertexResult:
+def vertex_certificate(lp: ThinLP, col_status: np.ndarray, row_status: np.ndarray, rounds: int = 400,
+                       A=None, log=None, max_bits: int = 1 << 16) -> VertexResult:
     """Exact rational vertex of the LP from a simplex basis (HiGHS statuses, e.g. from
     ``solve_highs(lp, crossover=True)``).
 
     All columns are free and nonbasic columns sit at 0, so the basic variables solve the square
-    integer system B x_B = b on the nonbasic (tight) rows.  x is kept as integers over 12 * 2^E; each
-    round computes the residual exactly, solves for the correction with a float LU of B and gains
-    about 40 bits; then every component is rebuilt by continued fractions and B x = b is checked
-    exactly.  Fails (ok = False) when the float LU is too inaccurate for the residual to shrink.
+    integer system B x_B = b on the nonbasic (tight) rows.  x is kept as integers over 12 * 2^E.
+    Each round computes the residual exactly and solves for a correction with a float LU of B.
+    The step (bits added to E per round) adapts to what the LU delivers: a round with step s
+    multiplies the residual by about 2^s * eps * cond(B), so the next step is set from the
+    measured factor, a few bits below the break-even point (a fixed 40-bit step diverged on the A3
+    bases, whose condition number is about 2^21).  When E passes 256, 512, 1024, ... bits, every
+    component is rebuilt by continued fractions and B x = b is checked exactly.  Fails (ok = False)
+    when the residual does not shrink or no reconstruction verifies within ``max_bits``.
     """
     import highspy
 
@@ -312,36 +316,56 @@ def vertex_certificate(lp: ThinLP, col_status: np.ndarray, row_status: np.ndarra
     den_b = 4 * lp.width                                  # val is a multiple of 1/(4 width)
     bint = np.array([int(round(-v * den_b)) for v in lp.val[trows]], dtype=object)
     lu = spla.splu(B.astype(float).tocsc())
-    E = 0
-    X = np.zeros(len(bcols), dtype=object)                # x = X / (den_b 2^E)
     Bcsr = B.tocsr()
-    bits = []
+    rows_B = [(Bcsr.indptr[i], Bcsr.indptr[i + 1]) for i in range(len(trows))]
+
+    def reconstruct(X, E):
+        bound = 1 << max(E // 2 - 10, 20)
+        xq = [Fraction(int(v), den_b << E).limit_denominator(bound) for v in X]
+        for i, (a0, a1) in enumerate(rows_B):
+            tot = sum((int(v) * xq[j] for v, j in zip(Bcsr.data[a0:a1], Bcsr.indices[a0:a1])), Fraction(0))
+            if tot != Fraction(int(bint[i]), den_b):
+                return None
+        return xq
+
+    E, step, next_try = 0, 20, 256
+    X = np.zeros(len(bcols), dtype=object)                # x = X / (den_b 2^E)
+    bits, xq, prev = [], None, None
     for r in range(rounds):
         res = bint * (1 << E) - _int_matvec(Bcsr, X)
         rmax = max(abs(int(v)) for v in res)
         bits.append(rmax.bit_length())
         if log:
-            log(f"  refinement round {r}: residual 2^{rmax.bit_length()} at scale 2^{E}")
+            log(f"  refinement round {r}: residual 2^{rmax.bit_length()} at scale 2^{E} (step {step})")
         if rmax == 0:
+            xq = [Fraction(int(v), den_b << E) for v in X]
             break
+        if prev is not None:
+            # factor achieved by the last step: residual_new ~ residual_old * 2^(step_old) * delta
+            gain = prev[1] - (rmax.bit_length() - prev[0])     # bits of accuracy the LU delivered
+            if rmax.bit_length() <= 8:                         # at the rounding floor: the LU is better
+                step = min(50, step + 8)                       # than the step, so take larger steps
+            elif gain < 2 and step <= 2:
+                return VertexResult(False, None, None, len(bits), bits,
+                                    message="the refinement does not converge (LU too inaccurate)")
+            else:
+                step = int(min(50, max(1, gain - 3)))
+        if E >= next_try:
+            xq = reconstruct(X, E)
+            if xq is not None:
+                break
+            next_try *= 2
+            if next_try > max_bits:
+                break
         scale = max(rmax.bit_length() - 50, 0)
         rf = np.array([float(int(v) >> scale) if scale else float(v) for v in res])
         d = lu.solve(rf)
-        X = X * (1 << 40) + np.array([int(round(v * (1 << 40))) for v in d], dtype=object) * (1 << scale)
-        E += 40
-    bound = 1 << max(E // 2 - 10, 20)
-    xq = [Fraction(int(v), den_b << E).limit_denominator(bound) for v in X]
-    Xq = np.array(xq, dtype=object)
-    ok = True
-    for i in range(len(trows)):
-        a, b = Bcsr.indptr[i], Bcsr.indptr[i + 1]
-        tot = sum((Fraction(int(v)) * Xq[j] for v, j in zip(Bcsr.data[a:b], Bcsr.indices[a:b])), Fraction(0))
-        if tot != Fraction(int(bint[i]), den_b):
-            ok = False
-            break
-    if not ok:
+        X = X * (1 << step) + np.array([int(round(v * (1 << step))) for v in d], dtype=object) * (1 << scale)
+        prev = (rmax.bit_length(), step)
+        E += step
+    if xq is None:
         return VertexResult(False, None, None, len(bits), bits,
-                            message="the refinement did not converge to an exact solution of B x = b")
+                            message=f"no exact solution of B x = b reconstructed (precision 2^{E})")
     full = [Fraction(0)] * lp.nv
     for j, q in zip(bcols, xq):
         full[j] = q

@@ -1,0 +1,45 @@
+{
+ "unit": {
+  "id": "closure-fam-11-1",
+  "kind": "family-closure",
+  "why": "Q3. Family (11,1): density <= 1/2, and the window classes on its density-1/2 cycles. (10,1) gave three new classes; does (11,1) give more? About 16 times the work of (10,1) (15 h on 10 threads).",
+  "params": {
+   "families": [
+    [
+     11,
+     1
+    ]
+   ],
+   "allowed": "A3",
+   "threads": 96,
+   "keep_core": true,
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units"
+  },
+  "resources": {
+   "partition": "bigmem",
+   "cpus": 96,
+   "mem_gb": 180,
+   "hours": 72
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-11-15T13:50:27Z",
+  "slurm_job": "28171411",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124"
+ },
+ "ok": false,
+ "error": "RuntimeError: /home/maom/turbo/opt/game_of_life_density_conjecture/csrc/bin/fam_core_fast failed with exit code -11:\n",
+ "traceback": "Traceback (most recent call last):\n  File \"/home/maom/turbo/opt/game_of_life_density_conjecture/src/gol_density/units.py\", line 376, in run_unit\n    result[\"outcome\"] = KINDS[unit[\"kind\"]](unit.get(\"params\", {}), out, log)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/maom/turbo/opt/game_of_life_density_conjecture/src/gol_density/units.py\", line 216, in unit_family_closure\n    r = ctools.family_closure(int(a), int(b), params.get(\"allowed\", \"A3\"), outdir,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/maom/turbo/opt/game_of_life_density_conjecture/src/gol_density/ctools.py\", line 108, in family_closure\n    r = _run([find_tool(core_tool), str(a), str(b), str(tab), str(core), str(depth), str(threads)])\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/maom/turbo/opt/game_of_life_density_conjecture/src/gol_density/ctools.py\", line 79, in _run\n    raise RuntimeError(f\"{cmd[0]} failed with exit code {r.returncode}:\\n{r.stderr[-2000:]}\")\nRuntimeError: /home/maom/turbo/opt/game_of_life_density_conjecture/csrc/bin/fam_core_fast failed with exit code -11:\n\n",
+ "seconds": 4.587689638137817
+}

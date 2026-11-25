@@ -1,0 +1,7 @@
+host lh2500.arc-ts.umich.edu; job 28171411; commit 17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc; started 2026-11-15T13:50:25Z
+[       0s] unit closure-fam-11-1 (family-closure) started
+[       5s] FAILED: RuntimeError: /home/maom/turbo/opt/game_of_life_density_conjecture/csrc/bin/fam_core_fast failed with exit code -11:
+
+[       5s] unit finished: ok = False (5s)
+FAILED: RuntimeError: /home/maom/turbo/opt/game_of_life_density_conjecture/csrc/bin/fam_core_fast failed with exit code -11:
+

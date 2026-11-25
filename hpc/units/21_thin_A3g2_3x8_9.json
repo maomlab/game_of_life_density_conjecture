@@ -11,11 +11,13 @@
   "max_glue": 2,
   "solver": "pdhg",
   "tol": 1e-08,
-  "lp_cache": "$GOL_DENSITY_CACHE"
+  "lp_cache": "$GOL_DENSITY_CACHE",
+  "checkpoint_every": 3600,
+  "log_every": 1800
  },
  "resources": {
   "partition": "gpu",
-  "gpus": 2,
+  "gpus": 1,
   "cpus": 16,
   "mem_gb": 500,
   "hours": 36

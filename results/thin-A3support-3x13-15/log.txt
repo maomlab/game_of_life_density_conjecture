@@ -1,0 +1,12 @@
+[       0s] unit thin-A3support-3x13-15 (thin-lp) started
+[       4s] sector full: 835 row triples; windows allowed 835
+[      91s] 3x13: 32156224 words, 4031924 orbit rows, 3247521 variables (125 rotation); ready in 87s
+[    1992s] 3x13: value 0.501002004, verified bound 0.501002004 (max violation 2.34e-10); Converged; solve 1899s
+[    1993s] 3x13: outside A3: frequency 0.000000, 
+[    2272s] 3x14: 91125838 words, 11413724 orbit rows, 9009585 variables (125 rotation); ready in 276s
+[    7765s] 3x14: value 0.500000000, verified bound 0.500000033 (max violation 3.28e-08); Converged; solve 5490s
+[    7773s] 3x14: outside A3: frequency 0.000000, 
+[    8643s] 3x15: 259240685 words, 32453862 orbit rows, 24939810 variables (125 rotation); ready in 865s
+[   35300s] 3x15: value 0.499999999, verified bound 0.500000091 (max violation 9.14e-08); Converged; solve 26646s
+[   35324s] 3x15: outside A3: frequency 0.000000, 
+[   35340s] unit finished: ok = True (35340s)

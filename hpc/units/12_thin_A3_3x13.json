@@ -1,7 +1,7 @@
 {
  "id": "thin-A3-3x13",
  "kind": "thin-lp",
- "why": "Q1. Glue-free A3 sector at 3x13 (about 5.7e9 words, 7e8 orbit rows; needs all four GPUs). Expected >= 0.501002. Run only after 11 has succeeded: it calibrates memory and time.",
+ "why": "Q1. Glue-free A3 sector at 3x13 (6.2e9 words, 9.6e8 orbit rows; the enumeration of 2026-11-16 is in the LP cache, so the rerun starts solving at once). Known: 0.501002 <= value <= 0.501292 (restricted LP at 3x13; verified A3 bound at 3x11). Stops 30 min before the job ends with a verified bound and a checkpoint; resubmitting the same unit resumes. Set the GPU count from unit 01.",
  "params": {
   "heights": [
    13
@@ -10,7 +10,9 @@
   "solver": "pdhg",
   "tol": 1e-07,
   "save_certificate": false,
-  "lp_cache": "$GOL_DENSITY_CACHE"
+  "lp_cache": "$GOL_DENSITY_CACHE",
+  "checkpoint_every": 3600,
+  "log_every": 1800
  },
  "resources": {
   "partition": "gpu",

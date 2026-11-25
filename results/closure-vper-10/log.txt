@@ -1,0 +1,9 @@
+[       0s] unit closure-vper-10 (vperiod-closure) started
+[    7949s] FAILED: RuntimeError: /home/maom/turbo/opt/game_of_life_density_conjecture/csrc/bin/vper_sym failed with exit code -6:
+pass 1: 608900898631 words (2055s)
+  key classes: 888700065 (table 2147483648)
+pass 2: 608900898631 words (4027s)
+pass 3: 608900898631 words (5990s)
+*** stack smashing detected ***: terminated
+
+[    7949s] unit finished: ok = False (7949s)

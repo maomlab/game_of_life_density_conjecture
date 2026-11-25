@@ -18,12 +18,14 @@
 #include <stdlib.h>
 #include <time.h>
 
+#define MAXTH 256                        /* most threads (per-thread arrays are static) */
+
 static int R, NB;            /* NB = 2r bits per phase */
 static int off[8], wpos[9];  /* neighbour offsets; word offsets of the 3x3 window cells */
 static uint8_t *tab;
 static uint64_t *alive, nwords, mask;
 static int nthreads;
-static uint64_t removed[64], kept[64];
+static uint64_t removed[MAXTH], kept[MAXTH];
 
 static inline int nextc(uint64_t W, int c) {
     int cnt = 0;
@@ -90,7 +92,7 @@ int main(int argc, char **argv) {
         return 1;
     }
     int a = atoi(argv[1]), b = atoi(argv[2]);
-    nthreads = argc > 5 ? atoi(argv[5]) : 8;
+    nthreads = argc > 5 ? atoi(argv[5]) : 8; if (nthreads < 1) nthreads = 1; if (nthreads > MAXTH) nthreads = MAXTH;
     R = abs(a) + abs(b);
     NB = 2 * R;
     mask = (1ULL << NB) - 1;
@@ -116,7 +118,7 @@ int main(int argc, char **argv) {
     for (uint64_t w = 0; w < nwords; w++) alive[w] = ~0ULL;
     time_t t0 = time(NULL);
     for (int round = 0;; round++) {
-        pthread_t th[64];
+        pthread_t th[MAXTH];
         for (int t = 0; t < nthreads; t++) pthread_create(&th[t], NULL, sweep, (void *)(intptr_t)t);
         uint64_t rm = 0, kp = 0;
         for (int t = 0; t < nthreads; t++) {

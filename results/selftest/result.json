@@ -1,0 +1,112 @@
+{
+ "unit": {
+  "id": "selftest",
+  "kind": "selftest",
+  "why": "Check the image on the cluster: HiGHS, the PDHG solver on the CPU, on each GPU and across all GPUs, and one C closure test. Run first.",
+  "params": {
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units"
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 4,
+   "cpus": 8,
+   "mem_gb": 32,
+   "hours": 0.25
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-11-15T03:47:33Z",
+  "slurm_job": "28168830",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL",
+   "NVIDIA H200 NVL",
+   "NVIDIA H200 NVL",
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "outcome": {
+  "reference": 0.5064935064935068,
+  "expected": 0.5064935064935064,
+  "devices": {
+   "cpu": {
+    "value": 0.5064935075090459,
+    "bound": 0.5064935110697604,
+    "iterations": 3392,
+    "seconds": 3.8211824893951416,
+    "ok": true,
+    "gpu": []
+   },
+   "cuda:0": {
+    "value": 0.5064935069718289,
+    "bound": 0.5064935098779229,
+    "iterations": 3648,
+    "seconds": 3.0790674686431885,
+    "ok": true,
+    "gpu": [
+     "NVIDIA H200 NVL"
+    ]
+   },
+   "cuda:1": {
+    "value": 0.5064935067652846,
+    "bound": 0.5064935104935799,
+    "iterations": 4288,
+    "seconds": 2.9337754249572754,
+    "ok": true,
+    "gpu": [
+     "NVIDIA H200 NVL"
+    ]
+   },
+   "cuda:2": {
+    "value": 0.5064935014132659,
+    "bound": 0.5064935114464657,
+    "iterations": 4608,
+    "seconds": 2.857351779937744,
+    "ok": true,
+    "gpu": [
+     "NVIDIA H200 NVL"
+    ]
+   },
+   "cuda:3": {
+    "value": 0.5064935066441627,
+    "bound": 0.5064935093003173,
+    "iterations": 4288,
+    "seconds": 2.6702346801757812,
+    "ok": true,
+    "gpu": [
+     "NVIDIA H200 NVL"
+    ]
+   },
+   "cuda:0,cuda:1,cuda:2,cuda:3": {
+    "value": 0.5064933808943681,
+    "bound": 0.5064936114850709,
+    "iterations": 4224,
+    "seconds": 9.71618390083313,
+    "ok": true,
+    "gpu": [
+     "NVIDIA H200 NVL",
+     "NVIDIA H200 NVL",
+     "NVIDIA H200 NVL",
+     "NVIDIA H200 NVL"
+    ]
+   }
+  },
+  "ctools": {
+   "ok": true
+  },
+  "all_ok": true
+ },
+ "seconds": 37.279536962509155
+}

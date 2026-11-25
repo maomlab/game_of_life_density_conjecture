@@ -1,0 +1,9 @@
+[       0s] unit thin-A3-3x10-11 (thin-lp) started
+[       6s] sector A3: 1713 row triples; windows allowed 1713
+[     141s] 3x10: 56027321 words, 8746546 orbit rows, 3200313 variables (288 rotation); ready in 136s
+[    1784s] 3x10: value 0.502022372, verified bound 0.502022545 (max violation 1.73e-07); Converged; solve 1640s
+[    1787s] 3x10: outside A3: frequency 0.000000, 
+[    2587s] 3x11: 267850774 words, 41701567 orbit rows, 14044126 variables (288 rotation); ready in 797s
+[   12426s] 3x11: value 0.501291993, verified bound 0.501291994 (max violation 5.07e-10); Converged; solve 9830s
+[   12446s] 3x11: outside A3: frequency 0.000000, 
+[   12454s] unit finished: ok = True (12454s)

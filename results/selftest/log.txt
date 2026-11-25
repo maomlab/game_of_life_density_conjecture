@@ -1,0 +1,10 @@
+[       0s] unit selftest (selftest) started
+[       9s] HiGHS: 3x6 A2 value 0.506493506 (2.7s)
+[      13s] pdhg on cpu: value 0.506493508, bound 0.506493511, 3392 iterations, 3.8s: ok
+[      16s] pdhg on cuda:0: value 0.506493507, bound 0.506493510, 3648 iterations, 3.1s: ok
+[      20s] pdhg on cuda:1: value 0.506493507, bound 0.506493510, 4288 iterations, 2.9s: ok
+[      23s] pdhg on cuda:2: value 0.506493501, bound 0.506493511, 4608 iterations, 2.9s: ok
+[      25s] pdhg on cuda:3: value 0.506493507, bound 0.506493509, 4288 iterations, 2.7s: ok
+[      35s] pdhg on cuda:0,cuda:1,cuda:2,cuda:3: value 0.506493381, bound 0.506493611, 4224 iterations, 9.7s: ok
+[      37s] C tools: family (5,2) closure ok
+[      37s] unit finished: ok = True (37s)

@@ -1,7 +1,7 @@
 {
  "id": "thin-A3-3x12",
  "kind": "thin-lp",
- "why": "Q1. Glue-free A3 sector at 3x12 (about 1.2e9 words). Expected >= 0.501292.",
+ "why": "Optional (not needed for the value). The A3 value at 3x12 is fixed by monotonicity: the verified 3x11 bound 0.5012920 is an upper bound and the class-restricted 3x12 LP gives >= 0.501292. Run only to see the support at 3x12. The run of 2026-11-15 ran out of time on 2 GPUs (24 h).",
  "params": {
   "heights": [
    12
@@ -10,13 +10,15 @@
   "solver": "pdhg",
   "tol": 1e-08,
   "save_certificate": true,
-  "lp_cache": "$GOL_DENSITY_CACHE"
+  "lp_cache": "$GOL_DENSITY_CACHE",
+  "checkpoint_every": 3600,
+  "log_every": 1800
  },
  "resources": {
   "partition": "gpu",
-  "gpus": 2,
+  "gpus": 1,
   "cpus": 16,
   "mem_gb": 400,
-  "hours": 24
+  "hours": 48
  }
 }

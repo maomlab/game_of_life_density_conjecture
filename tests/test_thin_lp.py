@@ -35,7 +35,8 @@ def test_recorded_values(spec, k, rot, frac):
     ("full", 4, False, Fraction(88, 171), 679842),
     ("A1", 7, False, Fraction(1, 2), 459978),   # the glue-free uncoupled LP reaches 1/2 with A1 ...
     ("A2", 7, False, Fraction(45, 89), 486562), # ... but not with A2 (the (7,4) oscillator's windows)
-    ("A2", 7, True, Fraction(137, 272), 486562),
+    ("A2", 7, True, 0.5036668413, 486562),     # (rational value not reconstructed)
+    ("A3", 7, True, Fraction(137, 272), 541230), # A3: also the cluster value (exact-A3-3x7-8)
 ])
 def test_recorded_values_slow(spec, k, rot, frac, words):
     lp, sol = _value(spec, k, rot)

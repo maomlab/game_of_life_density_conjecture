@@ -24,6 +24,19 @@ def test_run_and_ingest(tmp_path):
     assert "exact 21/41" in units.summarize(out)
 
 
+def test_slurm_log_may_grow_after_the_manifest(tmp_path):
+    # the job script appends to slurm-<job>.out after the unit has written its manifest
+    (tmp_path / "run").mkdir()
+    (tmp_path / "run" / "slurm-1.out").write_text("host x\n")
+    units.run_unit(UNIT, tmp_path / "run", echo=False)
+    assert "slurm-1.out" not in (tmp_path / "run" / "MANIFEST.sha256").read_text()
+    with open(tmp_path / "run" / "slurm-1.out", "a") as f:
+        f.write("finished\n")
+    assert units.check_manifest(tmp_path / "run") == []
+    units.ingest(tmp_path / "run", tmp_path / "results")
+    assert (tmp_path / "results" / "t-thin" / "slurm-1.out").read_text().endswith("finished\n")
+
+
 def test_tampered_or_unfinished_runs_are_refused(tmp_path):
     units.run_unit(UNIT, tmp_path / "run", echo=False)
     (tmp_path / "run" / "result.json").write_text("{}")
@@ -62,3 +75,29 @@ def test_selftest_unit(tmp_path):
     res = units.run_unit({"id": "st", "kind": "selftest", "params": {}}, tmp_path / "st", echo=False)
     assert res["ok"], res.get("error")
     assert abs(res["outcome"]["reference"] - 39 / 77) < 1e-8
+
+
+def test_a_deadline_stops_the_solver_and_a_resubmission_resumes(tmp_path, monkeypatch):
+    pytest.importorskip("torch")
+    import time
+    unit = {"id": "t-pdhg", "kind": "thin-lp", "resources": {"hours": 1},
+            "params": {"heights": [5], "sector": "A2", "solver": "pdhg", "devices": "cpu", "tol": -1,
+                       "deadline_reserve": 0, "min_solve_seconds": 0, "checkpoint_every": 0, "log_every": 0}}
+    # a job that ends 10 s from now, with a tolerance that is never met: the solver stops at the deadline,
+    # with a valid bound and a checkpoint
+    monkeypatch.setenv("GOL_DENSITY_DEADLINE", str(int(time.time()) + 10))
+    res = units.run_unit(unit, tmp_path / "run", echo=False)
+    row = res["outcome"]["rows"][0]
+    assert res["ok"] and row["status"] == "TimeLimit"
+    assert row["bound"] >= 101 / 199 - 1e-9                       # an upper bound whatever the iterate
+    assert (tmp_path / "run" / "ckpt_3x5.npz").exists()
+    assert "TimeLimit" in units.summarize(res)
+    # resubmitted without a deadline: resumes from the checkpoint, converges, removes it
+    monkeypatch.delenv("GOL_DENSITY_DEADLINE")
+    unit["params"]["tol"] = 1e-9
+    res = units.run_unit(unit, tmp_path / "run", echo=False)
+    row = res["outcome"]["rows"][0]
+    assert row["status"] == "Converged" and abs(row["value"] - 101 / 199) < 1e-7
+    assert "resuming from ckpt_3x5.npz" in (tmp_path / "run" / "log.txt").read_text()
+    assert not (tmp_path / "run" / "ckpt_3x5.npz").exists()
+    assert units.check_manifest(tmp_path / "run") == []

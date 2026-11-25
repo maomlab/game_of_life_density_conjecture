@@ -1,0 +1,4 @@
+[       0s] unit closure-fam-7-5 (family-closure) started
+[       5s] FAILED: RuntimeError: /home/maom/turbo/opt/game_of_life_density_conjecture/csrc/bin/fam_core_fast failed with exit code -11:
+
+[       5s] unit finished: ok = False (5s)

@@ -88,6 +88,42 @@ def _frac(v, limit=5000):
     return str(f) if abs(float(f) - float(v)) < 1e-8 else None
 
 
+def _time_left(params: dict, log=None) -> float | None:
+    """Seconds a solver may still use: the unit's ``time_limit`` and the job's deadline (minus
+    ``deadline_reserve``, default 30 min, for the certificate bound and the files), whichever is less."""
+    tl = params.get("time_limit")
+    dl = params.get("_deadline")
+    if dl:
+        left = float(dl) - time.time() - float(params.get("deadline_reserve", 1800))
+        tl = left if tl is None else min(float(tl), left)
+    return None if tl is None else float(tl)
+
+
+def _checkpointer(path: Path, lp, log):
+    """A PDHG checkpoint callback writing ``path`` atomically (y in float64, mu in float32)."""
+    def save(y, mu, info):
+        tmp = path.with_name(path.name + ".tmp")
+        with open(tmp, "wb") as f:
+            np.savez(f, y=np.asarray(y, dtype=np.float64), mu=np.asarray(mu, dtype=np.float32),
+                     N=lp.N, nv=lp.nv, **{k: v for k, v in info.items() if np.isscalar(v)})
+        os.replace(tmp, path)
+        log(f"  checkpoint {path.name}: iteration {info.get('iterations')}"
+            + (f", kkt {info['kkt']:.2e}" if "kkt" in info else ""))
+    return save
+
+
+def _resume(path: Path, lp, log) -> dict:
+    """Warm-start arguments from a checkpoint of the same LP, if there is one."""
+    if not path.exists():
+        return {}
+    z = np.load(path)
+    if int(z["N"]) != lp.N or int(z["nv"]) != lp.nv:
+        log(f"  {path.name} is for another LP; ignored")
+        return {}
+    log(f"  resuming from {path.name} (iteration {int(z['iterations']) if 'iterations' in z else '?'})")
+    return {"y0": z["y"], "mu0": z["mu"].astype(np.float64), "omega0": float(z["omega"]) if "omega" in z else None}
+
+
 def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
     """Coupled thin LP for one sector and a list of heights.
 
@@ -152,16 +188,32 @@ def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
             rows.append({"width": width, "height": int(k), "words": int(lp.n_all), "orbit_rows": int(lp.N),
                          "variables": int(lp.nv), "seconds_build": t_build, "lp_file": str(cfile)})
             continue
+        time_limit = _time_left(params, log)
+        if time_limit is not None and time_limit < float(params.get("min_solve_seconds", 60)):
+            log(f"{width}x{k}: not solved, the job's time is used up")
+            rows.append({"width": width, "height": int(k), "words": int(lp.n_all), "orbit_rows": int(lp.N),
+                         "variables": int(lp.nv), "seconds_build": t_build, "status": "NotStarted"})
+            continue
         kw = {}
+        ckpt = outdir / f"ckpt_{width}x{k}.npz"
         if solver == "pdhg":
             kw = dict(tol=float(params.get("tol", 1e-8)), devices=params.get("devices"),
-                      max_iter=int(params.get("max_iter", 500000)), time_limit=params.get("time_limit"),
-                      log=log if params.get("verbose") else None)
+                      max_iter=int(params.get("max_iter", 500000)), time_limit=time_limit, log=log,
+                      log_every=0.0 if params.get("verbose") else float(params.get("log_every", 900)),
+                      checkpoint=_checkpointer(ckpt, lp, log),
+                      checkpoint_every=float(params.get("checkpoint_every", 3600)))
+            kw.update(_resume(ckpt, lp, log))
         else:
-            kw = dict(tol=params.get("tol"), threads=params.get("threads"), time_limit=params.get("time_limit"),
+            kw = dict(tol=params.get("tol"), threads=params.get("threads"), time_limit=time_limit,
                       crossover=params.get("exact") == "vertex",
                       log_file=str(outdir / f"highs_{width}x{k}.log") if params.get("solver_log") else None)
         sol = S.solve(lp, solver, **kw)
+        if solver == "pdhg":
+            if sol.status == "Converged":
+                ckpt.unlink(missing_ok=True)
+            else:                         # resubmitting the unit continues from here
+                _checkpointer(ckpt, lp, log)(sol.y, sol.mu, {"omega": sol.info.get("omega", 1.0),
+                                                            "iterations": sol.info.get("iterations", 0)})
         row = {"width": width, "height": int(k), "words": int(lp.n_all), "orbit_rows": int(lp.N),
                "variables": int(lp.nv), "rotation_variables": int(lp.nZ), "value": sol.value,
                "value_fraction_guess": _frac(sol.value), "bound": sol.bound, "max_violation": sol.max_violation,
@@ -328,8 +380,68 @@ def unit_selftest(params: dict, outdir: Path, log) -> dict:
     return out
 
 
+def unit_pdhg_bench(params: dict, outdir: Path, log) -> dict:
+    """Seconds per PDHG iteration and peak GPU memory on several device layouts, for one LP.
+
+    params: lp_file (an LP saved by a thin-lp unit's ``lp_cache``; ``$VAR`` expanded) or sector +
+    height; iterations (640); layouts (list of device lists; default: 1, 2 and all GPUs).  The rate
+    is measured between the first and the last KKT check, so preconditioning is excluded.  Answers:
+    does splitting the rows over several GPUs pay, and how many rows fit on one GPU.
+    """
+    import torch
+
+    from . import pdhg
+    from .thin import lp as L
+    from .thin import words as W
+
+    lf = params.get("lp_file")
+    if lf:
+        lf = Path(os.path.expandvars(lf))
+        lp = L.ThinLP.load(lf)
+        log(f"LP loaded from {lf}: {lp.N} orbit rows, {lp.nv} variables")
+    else:
+        T = W.row_triples(3, W.make_sector(params.get("sector", "A3")))
+        lp = L.build_lp(3, int(params.get("height", 9)), T, rot=True)
+        log(f"LP built: {lp.N} orbit rows, {lp.nv} variables")
+    n = torch.cuda.device_count() if torch.cuda.is_available() else 0
+    gpus = [f"cuda:{i}" for i in range(n)]
+    layouts = params.get("layouts") or ([gpus[:1], gpus[:2], gpus] if n >= 4 else [gpus[:m] for m in range(1, n + 1)]
+                                        if n else [["cpu"]])
+    seen, out = set(), []
+    for dl in layouts:
+        if not dl or tuple(dl) in seen:
+            continue
+        seen.add(tuple(dl))
+        for d in dl:
+            if d.startswith("cuda"):
+                torch.cuda.reset_peak_memory_stats(d)
+        t0 = time.time()
+        try:
+            op = pdhg.ThinOperator(lp, dl, torch.float64)
+            t_setup = time.time() - t0
+            res = pdhg.solve_operator(op, tol=-1.0, max_iter=int(params.get("iterations", 640)))
+        except torch.cuda.OutOfMemoryError as e:
+            log(f"{','.join(dl)}: out of memory ({str(e).splitlines()[0]})")
+            out.append({"devices": dl, "error": "out of memory"})
+            continue
+        h = res.history
+        rate = (h[-1][4] - h[0][4]) / (h[-1][0] - h[0][0]) if len(h) > 1 else res.seconds / max(1, res.iterations)
+        peak = {d: torch.cuda.max_memory_allocated(d) / 2 ** 30 for d in dl if d.startswith("cuda")}
+        rec = {"devices": dl, "seconds_per_iteration": rate, "ns_per_row_iteration": 1e9 * rate / lp.N,
+               "setup_seconds": t_setup, "iterations": res.iterations, "kkt": res.kkt, "peak_gib": peak,
+               "gib_per_million_rows": max(peak.values()) * len(dl) / (lp.N / 1e6) if peak else None}
+        out.append(rec)
+        log(f"{','.join(dl)}: {rate:.4f} s/iteration ({rec['ns_per_row_iteration']:.2f} ns per row), "
+            f"peak {', '.join(f'{v:.1f}' for v in peak.values())} GiB, setup {t_setup:.0f}s")
+        del op
+        if n:
+            torch.cuda.empty_cache()
+    return {"orbit_rows": int(lp.N), "variables": int(lp.nv), "layouts": out}
+
+
 KINDS = {
     "selftest": unit_selftest,
+    "pdhg-bench": unit_pdhg_bench,
     "thin-lp": unit_thin_lp,
     "family-closure": unit_family_closure,
     "vperiod-closure": unit_vperiod_closure,
@@ -349,12 +461,27 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def _job_deadline(unit: dict, t0: float) -> float | None:
+    """When the batch system will stop the job (epoch seconds), if known: ``GOL_DENSITY_DEADLINE``,
+    then ``SLURM_JOB_END_TIME``, then (inside a SLURM job) the start plus the unit's hours."""
+    for var in ("GOL_DENSITY_DEADLINE", "SLURM_JOB_END_TIME"):
+        v = os.environ.get(var, "")
+        if v.isdigit():
+            return float(v)
+    hours = unit.get("resources", {}).get("hours")
+    if os.environ.get("SLURM_JOB_ID") and hours:
+        return t0 + 3600 * float(hours)
+    return None
+
+
 def run_unit(unit: dict | str | Path, outdir: str | Path | None = None, echo: bool = True) -> dict:
     """Run a unit (dict or path to its JSON) into ``outdir`` (default ``runs/<id>``)."""
     if not isinstance(unit, dict):
         unit_dir = str(Path(unit).resolve().parent)
         unit = json.load(open(unit))
         unit.setdefault("params", {})["_unit_dir"] = unit_dir
+    else:
+        unit = json.loads(json.dumps(unit))           # the caller's dict is not modified
     if unit["kind"] not in KINDS:
         raise KeyError(f"unknown unit kind {unit['kind']!r}; known: {', '.join(KINDS)}")
     out = Path(outdir or Path("runs") / unit["id"])
@@ -371,6 +498,10 @@ def run_unit(unit: dict | str | Path, outdir: str | Path | None = None, echo: bo
             print(line, flush=True)
 
     log(f"unit {unit['id']} ({unit['kind']}) started")
+    deadline = _job_deadline(unit, t0)
+    if deadline:
+        unit.setdefault("params", {})["_deadline"] = deadline
+        log(f"job deadline in {(deadline - t0) / 3600:.1f} h")
     result = {"unit": unit, "provenance": provenance(), "ok": False}
     try:
         result["outcome"] = KINDS[unit["kind"]](unit.get("params", {}), out, log)
@@ -384,11 +515,18 @@ def run_unit(unit: dict | str | Path, outdir: str | Path | None = None, echo: bo
     logf.close()
     with open(out / "result.json", "w") as f:
         json.dump(result, f, indent=1, default=str)
-    files = sorted(p for p in out.rglob("*") if p.is_file() and p.name != "MANIFEST.sha256")
+    files = sorted(p for p in out.rglob("*") if p.is_file() and p.name != "MANIFEST.sha256"
+                   and not _external_log(p.name))
     with open(out / "MANIFEST.sha256", "w") as f:
         for p in files:
             f.write(f"{_sha256(p)}  {p.relative_to(out)}\n")
     return result
+
+
+def _external_log(name: str) -> bool:
+    """Files written by the batch system, which keeps appending to them after the unit has finished
+    (the job script echoes a summary and a finishing time).  They are copied but not checksummed."""
+    return name.startswith("slurm-") and name.endswith(".out")
 
 
 def check_manifest(rundir: str | Path) -> list[str]:
@@ -400,6 +538,8 @@ def check_manifest(rundir: str | Path) -> list[str]:
     bad = []
     for line in man.read_text().splitlines():
         digest, name = line.split("  ", 1)
+        if _external_log(Path(name).name):          # manifests written before 2026-11-25 list it
+            continue
         p = rd / name
         if not p.exists():
             bad.append(f"missing file {name}")
@@ -452,9 +592,12 @@ def summarize(result: dict) -> str:
         parts = []
         for r in o["rows"]:
             if "value" not in r:
-                parts.append(f"{r['width']}x{r['height']}: {r['words']} words enumerated")
+                parts.append(f"{r['width']}x{r['height']}: {r['words']} words enumerated"
+                             + (" (not solved: no time left)" if r.get("status") == "NotStarted" else ""))
                 continue
             s = f"{r['width']}x{r['height']}: {r['value']:.6f} (bound {r['bound']:.6f})"
+            if r.get("status") not in (None, "Optimal", "Converged"):
+                s += f" [{r['status']}: the bound is valid, the value is not optimal]"
             ex = r.get("exact")
             if ex and ex.get("method") == "vertex" and ex.get("ok"):
                 s += f" exact {ex['value']}" + ("" if ex.get("verified_on_all_words") else " NOT VERIFIED")
@@ -466,6 +609,10 @@ def summarize(result: dict) -> str:
         new = sorted({c for r in o["closures"] for c in r["new_classes"]})
         return (f"{len(o['closures'])} closure tests; density <= 1/2 in all: {o['all_density_le_half']}; "
                 f"new classes: {new or 'none'}")
+    if kind == "pdhg-bench":
+        return f"{o['orbit_rows']} rows: " + "; ".join(
+            f"{len(r['devices'])} dev " + (f"{r['seconds_per_iteration']:.3f} s/it" if "error" not in r else r["error"])
+            for r in o["layouts"])
     if kind == "selftest":
         devs = o["devices"] if isinstance(o["devices"], dict) else {}
         return "self-test ok; pdhg on " + ", ".join(f"{d} ({v['seconds']:.1f}s)" for d, v in devs.items())

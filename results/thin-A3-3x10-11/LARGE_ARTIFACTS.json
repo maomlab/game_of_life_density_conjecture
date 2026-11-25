@@ -1,0 +1,14 @@
+[
+ {
+  "file": "cert_3x10.npz",
+  "bytes": 29189643,
+  "sha256": "fe85d5c587e564b281ef832bdee69ad190dff03e94a82460e5990808ead81b5a",
+  "location": "/Users/maom/opt/game_of_life_density_conjecture/runs/thin-A3-3x10-11/cert_3x10.npz"
+ },
+ {
+  "file": "cert_3x11.npz",
+  "bytes": 127147148,
+  "sha256": "4a787fc081eeeb620f91001e4e15418f2af60668d97bfffbaf240ea470c4620b",
+  "location": "/Users/maom/opt/game_of_life_density_conjecture/runs/thin-A3-3x10-11/cert_3x11.npz"
+ }
+]

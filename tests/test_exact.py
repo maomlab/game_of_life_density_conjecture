@@ -72,3 +72,17 @@ def test_code_index_multiword():
     assert (tab[E.code_index(tab, q)] == q).all()
     with pytest.raises(KeyError):
         E.code_index(tab, np.array([[99, 99]], dtype=np.uint64))
+
+
+@pytest.mark.slow
+def test_exact_vertex_of_an_ill_conditioned_basis():
+    # A3 at 3x7: a fixed 40-bit refinement step diverged on the cluster (2026-11-15); the adaptive
+    # step reaches the exact vertex 137/272, verified on every word
+    from gol_density.thin import words as W
+    T = W.row_triples(3, W.make_sector("A3"))
+    lp = L.build_lp(3, 7, T, rot=True)
+    sol = S.solve_highs(lp, crossover=True)
+    vr = E.vertex_certificate(lp, sol.info["col_status"], sol.info["row_status"])
+    assert vr.ok and vr.value == Fraction(137, 272)
+    worst, n = E.verify_exact(lp, T, E.to_integer_certificate(vr.yq))
+    assert worst == 0 and n == 541230

@@ -19,6 +19,8 @@
 #include <string.h>
 #include <time.h>
 
+#define MAXTH 256                        /* most threads (per-thread arrays are static) */
+
 static int R, NB, NTH;
 static int off[8], wpos[9];
 static uint8_t *tab;
@@ -27,9 +29,9 @@ static int16_t *pi;
 static volatile int changed;
 static int phase;
 static int32_t *scc;
-static uint8_t win[64][1 << 18];
-static uint64_t *TU[64], *TV[64], nT[64], capT[64];   /* tight edges (state indices) */
-static uint64_t oncyc[64];
+static uint8_t win[MAXTH][1 << 18];
+static uint64_t *TU[MAXTH], *TV[MAXTH], nT[MAXTH], capT[MAXTH];   /* tight edges (state indices) */
+static uint64_t oncyc[MAXTH];
 
 static inline int nextc(uint64_t W, int c) {
     int cnt = 0;
@@ -92,7 +94,7 @@ static void *work(void *arg) {
 
 static void run(int ph) {
     phase = ph; changed = 0;
-    pthread_t th[64];
+    pthread_t th[MAXTH];
     for (int t = 0; t < NTH; t++) pthread_create(&th[t], NULL, work, (void *)(intptr_t)t);
     for (int t = 0; t < NTH; t++) pthread_join(th[t], NULL);
 }
@@ -132,7 +134,7 @@ static void tarjan(uint64_t n, uint64_t *off_, uint64_t *adj) {
 int main(int argc, char **argv) {
     if (argc < 6) { fprintf(stderr, "usage: fam_tight A B CORE TABLES OUT [THREADS]\n"); return 1; }
     int a = atoi(argv[1]), b = atoi(argv[2]);
-    NTH = argc > 6 ? atoi(argv[6]) : 8;
+    NTH = argc > 6 ? atoi(argv[6]) : 8; if (NTH < 1) NTH = 1; if (NTH > MAXTH) NTH = MAXTH;
     R = abs(a) + abs(b); NB = 2 * R; mask = (1ULL << NB) - 1;
     int k = 0;
     for (int di = -1; di <= 1; di++)
