@@ -135,6 +135,10 @@ roadmap in advance, the working conjecture becomes H1₂ (radius 2), to be put t
 SAT search first. Data and test: `src/gol_density/data/h1_counterexamples.json`,
 `tests/test_hall.py::test_h1_is_false_a_verified_violator`.
 
+First test of H1₂ (`RADIUS=2`, Life on 2 cells of margin): no radius-2 violator fits in a 4×4 box
+(8.5 s) or a 5×5 box (291 s), both UNSAT, so these are proofs for those box sizes. (Radius 1: the
+5×5 box is SAT in 6 s.)
+
 ### Outside proof suggestions for H1, checked
 
 A proof programme for H1 from a separate chat (local counting, minimal violators, discharging,

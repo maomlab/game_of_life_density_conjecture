@@ -239,6 +239,9 @@ neighbours on the 12×12 torus.
 matched injectively to an always-dead cell within Chebyshev distance 2. H1₂ still implies the
 period-2 density conjecture by the same count (boundary of width 2). On the counterexample torus
 the radius-2 matching is perfect, and the six stators of U have 19 dead cells within distance 2.
+First test: **no radius-2 violator fits in a 4×4 or a 5×5 box** (SAT with Life on 2 cells of
+margin, `RADIUS=2 MARGIN=2`; UNSAT is a proof for those boxes, since every real configuration
+satisfies the clauses). The 5×5 box is where radius-1 violators first appear. 6×6 and 7×7 running.
 
 **Evidence.**
 - All 136 807 period-2 orbits on tori ≤ 30 cells (29 and 30 cells: new), 26 100 still lifes on

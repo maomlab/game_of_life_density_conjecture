@@ -11,6 +11,8 @@ violator that fits in the box satisfies these clauses, so UNSAT proves that no p
 configuration has a violator fitting in an m x m box.
 MARGIN=k (default 1): Life is imposed on the (m + 2k) x (m + 2k) box around the m x m box (k = 1 is
 the setting above); a larger k excludes violators that cannot be continued k cells outward.
+RADIUS=R (default 1): the matching may use dead cells within Chebyshev distance R (H1_R); use
+MARGIN >= R so that Life holds on every cell that can be matched.
 FIXU="r,c;r,c;..." (with TORUS): U is exactly that set of cells.  SLACK=s: allow |N_D(U)| up to
 |U| - 1 + s (a sanity check: large s asks only for a configuration with U in the stator).
 TORUS=AxB: the same on the whole A x B torus (Life everywhere, U anywhere): SAT there is a genuine
@@ -22,6 +24,8 @@ import time
 from pysat.solvers import Cadical153
 from pysat.card import CardEnc, EncType
 from pysat.formula import IDPool
+
+RADIUS = int(os.environ.get('RADIUS', 1))     # match stators to dead cells within this Chebyshev distance
 
 
 def life(c, n):
@@ -71,7 +75,8 @@ def search(m, torus=None):
     wrap = (lambda a, b: (a % torus[0], b % torus[1])) if torus else (lambda a, b: (a, b))
     for a, b in cells:                         # nd[c] <-> c dead in both phases and adjacent to U
         if True:
-            adj = sorted({U[wrap(a + di, b + dj)] for di in (-1, 0, 1) for dj in (-1, 0, 1)
+            rr = range(-RADIUS, RADIUS + 1)
+            adj = sorted({U[wrap(a + di, b + dj)] for di in rr for dj in rr
                           if (di or dj) and wrap(a + di, b + dj) in U})
             if not adj:
                 continue
