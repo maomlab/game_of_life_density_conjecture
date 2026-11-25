@@ -110,3 +110,46 @@ def test_hall_family_unit(tmp_path):
     assert res["ok"] and res["outcome"]["all_hold"]
     assert [r["core_states"] for r in res["outcome"]["families"]] == [432, 41604]
     assert units.summarize(res) == "H1 holds in (3,1), (5,2)"
+
+
+def _scripted_time_left(monkeypatch, answers):
+    """Make units._time_left return the given answers in turn (then None: no limit)."""
+    it = iter(answers)
+    monkeypatch.setattr(units, "_time_left", lambda params, log=None: next(it, None))
+
+
+def test_a_chained_resubmission_keeps_finished_rows(tmp_path, monkeypatch):
+    unit = {"id": "t-chain", "kind": "thin-lp", "params": {"heights": [4, 5], "sector": "A2"}}
+    _scripted_time_left(monkeypatch, [None, 0])        # 3x4 solves, then the job's time is used up
+    res = units.run_unit(unit, tmp_path / "run", echo=False)
+    assert res["ok"] and not res["complete"]
+    assert [r.get("status") for r in res["outcome"]["rows"]] == ["Optimal", "NotStarted"]
+    assert units.summarize(res).startswith("INCOMPLETE")
+    monkeypatch.undo()
+    res = units.run_unit(unit, tmp_path / "run", echo=False)      # the next job of the chain
+    assert res["complete"] and res["earlier_runs"] == 1
+    assert abs(res["outcome"]["rows"][1]["value"] - 101 / 199) < 1e-8
+    assert "3x4: finished in an earlier run of this unit; kept" in (tmp_path / "run" / "log.txt").read_text()
+    assert units.check_manifest(tmp_path / "run") == []
+    log_before = (tmp_path / "run" / "log.txt").read_text()
+    again = units.run_unit(unit, tmp_path / "run", echo=False)    # a leftover job: nothing to do
+    assert again == json.loads((tmp_path / "run" / "result.json").read_text())
+    assert (tmp_path / "run" / "log.txt").read_text() == log_before
+    assert units.check_manifest(tmp_path / "run") == []
+
+
+def test_exact_refinement_is_resumed_after_a_deadline(tmp_path, monkeypatch):
+    unit = {"id": "t-exact", "kind": "thin-lp",
+            "params": {"heights": [5], "sector": "A2", "exact": "vertex", "save_certificate": True}}
+    _scripted_time_left(monkeypatch, [None, 1, 1, 1, 0])     # the solve, three rounds, then the deadline
+    res = units.run_unit(unit, tmp_path / "run", echo=False)
+    row = res["outcome"]["rows"][0]
+    assert not res["complete"] and row["exact"]["interrupted"] and row["exact"]["rounds"] == 3
+    assert (tmp_path / "run" / "basis_3x5.npz").exists() and (tmp_path / "run" / "refine_3x5.pkl").exists()
+    monkeypatch.undo()
+    res = units.run_unit(unit, tmp_path / "run", echo=False)
+    row = res["outcome"]["rows"][0]
+    assert res["complete"] and row["exact"]["value"] == "101/199" and row["exact"]["verified_on_all_words"]
+    log = (tmp_path / "run" / "log.txt").read_text()
+    assert "optimal basis loaded from basis_3x5.npz" in log and "refinement resumed" in log
+    assert not (tmp_path / "run" / "refine_3x5.pkl").exists()

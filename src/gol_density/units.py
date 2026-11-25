@@ -90,11 +90,15 @@ def _frac(v, limit=5000):
 
 def _time_left(params: dict, log=None) -> float | None:
     """Seconds a solver may still use: the unit's ``time_limit`` and the job's deadline (minus
-    ``deadline_reserve``, default 30 min, for the certificate bound and the files), whichever is less."""
+    ``deadline_reserve`` for the certificate bound and the files: 30 min, or 8% of a job shorter than
+    6 h but at least 10 min), whichever is less."""
     tl = params.get("time_limit")
     dl = params.get("_deadline")
     if dl:
-        left = float(dl) - time.time() - float(params.get("deadline_reserve", 1800))
+        reserve = params.get("deadline_reserve")
+        if reserve is None:               # 30 min, or 8% of a short job (but at least 10 min)
+            reserve = min(1800.0, max(600.0, 0.08 * float(params.get("_job_seconds", 1e9))))
+        left = float(dl) - time.time() - float(reserve)
         tl = left if tl is None else min(float(tl), left)
     return None if tl is None else float(tl)
 
@@ -122,6 +126,42 @@ def _resume(path: Path, lp, log) -> dict:
         return {}
     log(f"  resuming from {path.name} (iteration {int(z['iterations']) if 'iterations' in z else '?'})")
     return {"y0": z["y"], "mu0": z["mu"].astype(np.float64), "omega0": float(z["omega"]) if "omega" in z else None}
+
+
+_FINAL = ("Optimal", "Converged")
+
+
+def _thin_row_complete(row: dict, params: dict) -> bool:
+    """A row that a resubmission of the unit does not have to redo."""
+    if "value" not in row:
+        return params.get("solver") == "none" and row.get("status") != "NotStarted" and "words" in row
+    if row.get("status") not in _FINAL:
+        return False
+    return not (params.get("exact") == "vertex" and (row.get("exact") or {}).get("interrupted"))
+
+
+def _save_basis(path: Path, lp, sol):
+    """The optimal basis and the float solution, so that a resubmission skips the solve."""
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "wb") as f:
+        np.savez(f, col_status=sol.info["col_status"], row_status=sol.info["row_status"], y=sol.y,
+                 mu=sol.mu if sol.mu is not None else np.zeros(0), N=lp.N, nv=lp.nv, value=sol.value,
+                 bound=sol.bound, max_violation=sol.max_violation, seconds=sol.seconds, status=sol.status)
+    os.replace(tmp, path)
+
+
+def _load_basis(path: Path, lp, log):
+    from .thin.solve import Solution
+
+    z = np.load(path)
+    if int(z["N"]) != lp.N or int(z["nv"]) != lp.nv:
+        log(f"  {path.name} is for another LP; ignored")
+        return None
+    log(f"  optimal basis loaded from {path.name} (the solve is not repeated)")
+    mu = z["mu"] if len(z["mu"]) else None
+    return Solution(value=float(z["value"]), y=z["y"], mu=mu, status=str(z["status"]),
+                    seconds=float(z["seconds"]), bound=float(z["bound"]), max_violation=float(z["max_violation"]),
+                    info={"col_status": z["col_status"], "row_status": z["row_status"], "from_basis_file": True})
 
 
 def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
@@ -169,7 +209,13 @@ def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
     cache = Path(cache) if cache and not cache.startswith("$") else None      # unset variable: no cache
     key = hashlib.sha1(sector.allowed.tobytes() + (sector.limited.tobytes() if ml is not None else b"")
                        + repr((ml, rot, params.get("hkey"), params.get("vkey"))).encode()).hexdigest()[:12]
+    done = {(r.get("width"), r.get("height")): r for r in (params.get("_previous") or {}).get("rows", [])
+            if _thin_row_complete(r, params)}
     for k in params["heights"]:
+        if (width, int(k)) in done:
+            log(f"{width}x{k}: finished in an earlier run of this unit; kept")
+            rows.append(done[(width, int(k))])
+            continue
         t0 = time.time()
         cfile = cache / f"lp_{width}x{k}_{key}.npz" if cache else None
         if cfile is not None and cfile.exists():
@@ -207,7 +253,14 @@ def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
             kw = dict(tol=params.get("tol"), threads=params.get("threads"), time_limit=time_limit,
                       crossover=params.get("exact") == "vertex",
                       log_file=str(outdir / f"highs_{width}x{k}.log") if params.get("solver_log") else None)
-        sol = S.solve(lp, solver, **kw)
+        bfile = outdir / f"basis_{width}x{k}.npz"
+        if params.get("exact") == "vertex" and solver != "pdhg" and bfile.exists() \
+                and (sol := _load_basis(bfile, lp, log)) is not None:
+            pass                          # the optimal basis of an earlier run of this unit
+        else:
+            sol = S.solve(lp, solver, **kw)
+            if params.get("exact") == "vertex" and sol.status == "Optimal" and "col_status" in sol.info:
+                _save_basis(bfile, lp, sol)
         if solver == "pdhg":
             if sol.status == "Converged":
                 ckpt.unlink(missing_ok=True)
@@ -229,8 +282,16 @@ def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
                 + ", ".join(f"{c} {m:.2e}" for c, m in rep["classes"][:8]))
         exact = params.get("exact", "none")
         if exact == "vertex":
-            vr = E.vertex_certificate(lp, sol.info["col_status"], sol.info["row_status"], log=log)
-            row["exact"] = {"method": "vertex", "ok": vr.ok, "message": vr.message}
+            vr = E.vertex_certificate(lp, sol.info["col_status"], sol.info["row_status"], log=log,
+                                      rounds=int(params.get("refine_rounds", 4000)),
+                                      max_bits=int(params.get("refine_max_bits", 1 << 18)),
+                                      state_file=outdir / f"refine_{width}x{k}.pkl",
+                                      time_left=lambda: _time_left(params),
+                                      checkpoint_every=float(params.get("checkpoint_every", 1800)))
+            row["exact"] = {"method": "vertex", "ok": vr.ok, "message": vr.message, "rounds": vr.rounds}
+            if vr.interrupted:
+                row["exact"]["interrupted"] = True
+                log(f"{width}x{k}: {vr.message}")
             if vr.ok:
                 cert = E.to_integer_certificate(vr.yq)
                 worst, n = E.verify_exact(lp, T, cert, ml)
@@ -238,6 +299,7 @@ def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
                                     max_denominator_digits=len(str(vr.max_denominator)),
                                     common_denominator_digits=len(str(cert.den)))
                 log(f"{width}x{k}: exact vertex value {vr.value}; verified on all {n} words: {worst <= 0}")
+                (outdir / f"refine_{width}x{k}.pkl").unlink(missing_ok=True)
                 if worst <= 0 and params.get("save_certificate"):
                     f = outdir / f"exact_cert_{width}x{k}.npz"
                     np.savez_compressed(f, y=np.array([str(int(v)) for v in cert.y]), den=str(cert.den),
@@ -264,17 +326,30 @@ def unit_family_closure(params: dict, outdir: Path, log) -> dict:
     from . import ctools
 
     out = []
+    done = {(r["params"]["a"], r["params"]["b"]): r for r in (params.get("_previous") or {}).get("closures", [])
+            if not r.get("interrupted")}
     for a, b in params["families"]:
-        r = ctools.family_closure(int(a), int(b), params.get("allowed", "A3"), outdir,
-                                  threads=int(params.get("threads", os.cpu_count() or 4)),
-                                  depth=int(params.get("depth", 16)),
-                                  core_tool=params.get("core_tool", "fam_core_fast"),
-                                  keep_core=bool(params.get("keep_core", False)))
+        if (int(a), int(b)) in done:
+            log(f"family ({a},{b}): finished in an earlier run of this unit; kept")
+            out.append(done[(int(a), int(b))])
+            continue
+        try:
+            r = ctools.family_closure(int(a), int(b), params.get("allowed", "A3"), outdir,
+                                      threads=int(params.get("threads", os.cpu_count() or 4)),
+                                      depth=int(params.get("depth", 16)),
+                                      core_tool=params.get("core_tool", "fam_core_fast"),
+                                      keep_core=bool(params.get("keep_core", False)),
+                                      deadline=params.get("_deadline"), reserve=params.get("tool_reserve"))
+        except ctools.ToolInterrupted as e:
+            log(f"family ({a},{b}): {e}; resubmit to continue")
+            out.append({"params": {"a": int(a), "b": int(b)}, "interrupted": True})
+            break
         log(f"family ({a},{b}): density <= 1/2: {r.density_le_half}; core {r.core_states}; "
             f"{r.codes_on_cycles} codes on density-1/2 cycles; new classes {r.new_classes} ({r.seconds:.0f}s)")
         out.append(r.to_json())
-    return {"closures": out, "any_new_classes": any(r["new_classes"] for r in out),
-            "all_density_le_half": all(r["density_le_half"] for r in out)}
+    fin = [r for r in out if not r.get("interrupted")]
+    return {"closures": out, "any_new_classes": any(r["new_classes"] for r in fin),
+            "all_density_le_half": all(r["density_le_half"] for r in fin)}
 
 
 def unit_vperiod_closure(params: dict, outdir: Path, log) -> dict:
@@ -282,53 +357,100 @@ def unit_vperiod_closure(params: dict, outdir: Path, log) -> dict:
     from . import ctools
 
     out = []
+    done = {r["params"]["p"]: r for r in (params.get("_previous") or {}).get("closures", [])
+            if not r.get("interrupted")}
     for p in params["periods"]:
-        r = ctools.vperiod_closure(int(p), params.get("allowed", "A3"), outdir,
-                                   threads=int(params.get("threads", os.cpu_count() or 4)),
-                                   hashbits=params.get("hashbits"))
+        if int(p) in done:
+            log(f"vertical period {p}: finished in an earlier run of this unit; kept")
+            out.append(done[int(p)])
+            continue
+        try:
+            r = ctools.vperiod_closure(int(p), params.get("allowed", "A3"), outdir,
+                                       threads=int(params.get("threads", os.cpu_count() or 4)),
+                                       hashbits=params.get("hashbits"),
+                                       deadline=params.get("_deadline"), reserve=params.get("tool_reserve"))
+        except ctools.ToolInterrupted as e:
+            log(f"vertical period {p}: {e}; resubmit to continue")
+            out.append({"params": {"p": int(p)}, "interrupted": True})
+            break
         log(f"vertical period {p}: density <= 1/2: {r.density_le_half}; max potential {r.max_potential}; "
             f"{r.codes_on_cycles} codes on density-1/2 cycles; new classes {r.new_classes} ({r.seconds:.0f}s)")
         out.append(r.to_json())
-    return {"closures": out, "any_new_classes": any(r["new_classes"] for r in out),
-            "all_density_le_half": all(r["density_le_half"] for r in out)}
+    fin = [r for r in out if not r.get("interrupted")]
+    return {"closures": out, "any_new_classes": any(r["new_classes"] for r in fin),
+            "all_density_le_half": all(r["density_le_half"] for r in fin)}
 
 
 def unit_hall_family(params: dict, outdir: Path, log) -> dict:
     """The matching conjecture H1 in translation families (track B): no Hall violator among all
     configurations and stator sets invariant under (a, b).  params: families [[a, b], ...],
-    threads (for the C core), adjacency ("king"), keep_core (false).
+    threads, adjacency ("king"), keep_core (false), engine ("c" | "python"), core_dir (directories
+    with finished fam_core_<a>_<b>.u64 files, e.g. the run directories of closure units, used when
+    present; ``$GOL_DENSITY_RUNS`` is the runs directory in a cluster job).
 
     The core (states on bi-infinite walks; independent of any allowed set) comes from
-    ``csrc/fam_core_fast``, the labelled graph and its longest paths from :mod:`gol_density.hall`.
-    Memory grows about 6x per unit of |a| + |b| (5 GB at (7,1)).
+    ``csrc/fam_core_fast``.  The labelled graph and its longest paths: ``csrc/hall_fam`` (default;
+    one byte per labelled state: 22 GB for (10,1), checkpointed for deadlines) or
+    :func:`gol_density.hall.family_hall_test` (NumPy edge lists, about 100 bytes per labelled edge).
     """
     import resource
 
     from . import ctools, hall
 
     out = []
+    done = {(r["a"], r["b"]): r for r in (params.get("_previous") or {}).get("families", [])
+            if not r.get("interrupted")}
     for a, b in params["families"]:
         a, b = int(a), int(b)
+        if (a, b) in done:
+            log(f"family ({a},{b}): finished in an earlier run of this unit; kept")
+            out.append(done[(a, b)])
+            continue
         t0 = time.time()
         core_file = outdir / f"fam_core_{a}_{b}.u64"
+        dirs = params.get("core_dir") or []
+        for d in [dirs] if isinstance(dirs, str) else dirs:
+            given = Path(os.path.expandvars(d)) / f"fam_core_{a}_{b}.u64"
+            if given.exists() and not (given.parent / (given.name + ".ckpt")).exists():
+                core_file = given
+                break
         if not core_file.exists():
-            ctools.family_closure(a, b, "A3", outdir, threads=int(params.get("threads", os.cpu_count() or 4)),
-                                  keep_core=True, save_cycles=False)
-        st = np.fromfile(core_file, dtype=np.uint64).astype(np.int64)
-        log(f"family ({a},{b}): core {len(st)} states ({time.time() - t0:.0f}s)")
-        res = hall.family_hall_test(a, b, core=hall.core_from_states(a, b, st),
-                                    adjacency=params.get("adjacency", "king"))
-        rec = {k: (bool(v) if isinstance(v, (bool, np.bool_)) else int(v) if isinstance(v, (int, np.integer)) else v)
-               for k, v in res.__dict__.items()}
+            try:
+                ctools.family_closure(a, b, "A3", outdir, threads=int(params.get("threads", os.cpu_count() or 4)),
+                                      keep_core=True, save_cycles=False,
+                                      deadline=params.get("_deadline"), reserve=params.get("tool_reserve"))
+            except ctools.ToolInterrupted as e:
+                log(f"family ({a},{b}): {e}; resubmit to continue")
+                out.append({"a": a, "b": b, "holds": None, "interrupted": True})
+                break
+        log(f"family ({a},{b}): core {core_file.stat().st_size // 8} states ({time.time() - t0:.0f}s)")
+        if params.get("engine", "c") == "c":
+            try:
+                rec = ctools.hall_family(a, b, core_file, outdir, threads=int(params.get("threads", os.cpu_count() or 4)),
+                                         adjacency=params.get("adjacency", "king"),
+                                         deadline=params.get("_deadline"), reserve=params.get("tool_reserve"))
+            except ctools.ToolInterrupted as e:
+                log(f"family ({a},{b}): {e}; resubmit to continue")
+                out.append({"a": a, "b": b, "holds": None, "interrupted": True})
+                break
+            rusage = resource.RUSAGE_CHILDREN
+        else:
+            st = np.fromfile(core_file, dtype=np.uint64).astype(np.int64)
+            res = hall.family_hall_test(a, b, core=hall.core_from_states(a, b, st),
+                                        adjacency=params.get("adjacency", "king"))
+            rec = {k: (bool(v) if isinstance(v, (bool, np.bool_)) else int(v) if isinstance(v, (int, np.integer)) else v)
+                   for k, v in res.__dict__.items()}
+            rec["engine"] = "python"
+            rusage = resource.RUSAGE_SELF
         rec.update(seconds=time.time() - t0,
-                   peak_rss_gib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (2 ** 30 if sys.platform == "darwin" else 2 ** 20))
-        log(f"family ({a},{b}): H1 holds: {res.holds}; labelled states {res.labelled_states}, edges "
-            f"{res.labelled_edges}; max lead {res.max_lead}; passes {res.passes} ({rec['seconds']:.0f}s, "
+                   peak_rss_gib=resource.getrusage(rusage).ru_maxrss / (2 ** 30 if sys.platform == "darwin" else 2 ** 20))
+        log(f"family ({a},{b}): H1 holds: {rec['holds']}; labelled states {rec['labelled_states']}, edges "
+            f"{rec['labelled_edges']}; max lead {rec['max_lead']}; passes {rec['passes']} ({rec['seconds']:.0f}s, "
             f"peak {rec['peak_rss_gib']:.1f} GiB)")
         out.append(rec)
-        if not params.get("keep_core", False):
+        if not params.get("keep_core", False) and core_file.parent == outdir:
             core_file.unlink(missing_ok=True)
-    return {"families": out, "all_hold": all(r["holds"] for r in out)}
+    return {"families": out, "all_hold": all(r["holds"] for r in out if not r.get("interrupted"))}
 
 
 def unit_lean_build(params: dict, outdir: Path, log) -> dict:
@@ -521,10 +643,16 @@ def run_unit(unit: dict | str | Path, outdir: str | Path | None = None, echo: bo
         unit.setdefault("params", {})["_unit_dir"] = unit_dir
     else:
         unit = json.loads(json.dumps(unit))           # the caller's dict is not modified
+    unit.setdefault("params", {})
     if unit["kind"] not in KINDS:
         raise KeyError(f"unknown unit kind {unit['kind']!r}; known: {', '.join(KINDS)}")
     out = Path(outdir or Path("runs") / unit["id"])
     out.mkdir(parents=True, exist_ok=True)
+    prev = _previous_result(unit, out)
+    if prev is not None and prev.get("complete") and not check_manifest(out):
+        if echo:
+            print(f"unit {unit['id']} is already complete in {out}; nothing to do", flush=True)
+        return prev
     (out / "MANIFEST.sha256").unlink(missing_ok=True)
     logf = open(out / "log.txt", "a")
     t0 = time.time()
@@ -539,18 +667,27 @@ def run_unit(unit: dict | str | Path, outdir: str | Path | None = None, echo: bo
     log(f"unit {unit['id']} ({unit['kind']}) started")
     deadline = _job_deadline(unit, t0)
     if deadline:
-        unit.setdefault("params", {})["_deadline"] = deadline
+        unit["params"]["_deadline"] = deadline
+        unit["params"]["_job_seconds"] = deadline - t0
         log(f"job deadline in {(deadline - t0) / 3600:.1f} h")
-    result = {"unit": unit, "provenance": provenance(), "ok": False}
+    if prev is not None and prev.get("ok"):
+        unit["params"]["_previous"] = prev["outcome"]
+        log("an earlier run of this unit is in the directory; its finished parts are kept")
+    result = {"unit": unit, "provenance": provenance(), "ok": False, "complete": False}
     try:
         result["outcome"] = KINDS[unit["kind"]](unit.get("params", {}), out, log)
         result["ok"] = True
+        result["complete"] = _complete(unit, result["outcome"])
     except Exception as e:  # the failure is part of the record
         result["error"] = f"{type(e).__name__}: {e}"
         result["traceback"] = traceback.format_exc()
         log(f"FAILED: {result['error']}")
+    unit["params"].pop("_previous", None)
+    if prev is not None:
+        result["earlier_runs"] = prev.get("earlier_runs", 0) + 1
+        result["seconds_all_runs"] = prev.get("seconds_all_runs", prev.get("seconds", 0)) + time.time() - t0
     result["seconds"] = time.time() - t0
-    log(f"unit finished: ok = {result['ok']} ({result['seconds']:.0f}s)")
+    log(f"unit finished: ok = {result['ok']}, complete = {result['complete']} ({result['seconds']:.0f}s)")
     logf.close()
     with open(out / "result.json", "w") as f:
         json.dump(result, f, indent=1, default=str)
@@ -560,6 +697,42 @@ def run_unit(unit: dict | str | Path, outdir: str | Path | None = None, echo: bo
         for p in files:
             f.write(f"{_sha256(p)}  {p.relative_to(out)}\n")
     return result
+
+
+def _public(unit: dict) -> dict:
+    """The unit without the bookkeeping keys that run_unit adds (``_deadline``, ``_unit_dir``, ...)."""
+    u = json.loads(json.dumps(unit, default=str))
+    u["params"] = {k: v for k, v in u.get("params", {}).items() if not k.startswith("_")}
+    return u
+
+
+def _previous_result(unit: dict, out: Path) -> dict | None:
+    """The result of an earlier run of the same unit (same kind and parameters) in ``out``."""
+    rf = out / "result.json"
+    if not rf.exists():
+        return None
+    try:
+        prev = json.load(open(rf))
+    except (OSError, ValueError):
+        return None
+    if _public(prev.get("unit", {})).get("params") != _public(unit)["params"] or prev["unit"].get("kind") != unit["kind"]:
+        return None
+    if prev.get("ok") and "complete" not in prev:          # results written before 2026-11-25
+        prev["complete"] = _complete(unit, prev.get("outcome", {}))
+    return prev
+
+
+def _complete(unit: dict, outcome: dict) -> bool:
+    """Whether a resubmission would have anything left to do."""
+    params = unit.get("params", {})
+    if unit["kind"] == "thin-lp":
+        return all(_thin_row_complete(r, params) for r in outcome.get("rows", []))
+    if unit["kind"] in ("family-closure", "vperiod-closure"):
+        return len([r for r in outcome.get("closures", []) if not r.get("interrupted")]) == \
+            len(params.get("families", params.get("periods", [])))
+    if unit["kind"] == "hall-family":
+        return len([r for r in outcome.get("families", []) if not r.get("interrupted")]) == len(params.get("families", []))
+    return True
 
 
 def _external_log(name: str) -> bool:
@@ -627,6 +800,8 @@ def summarize(result: dict) -> str:
     if not result.get("ok"):
         return "FAILED: " + str(result.get("error"))
     o, kind = result["outcome"], result["unit"]["kind"]
+    if result.get("complete") is False:
+        return "INCOMPLETE (resubmit to continue): " + summarize(dict(result, complete=None))
     if kind == "thin-lp":
         parts = []
         for r in o["rows"]:
@@ -638,6 +813,8 @@ def summarize(result: dict) -> str:
             if r.get("status") not in (None, "Optimal", "Converged"):
                 s += f" [{r['status']}: the bound is valid, the value is not optimal]"
             ex = r.get("exact")
+            if ex and ex.get("interrupted"):
+                s += " exact: refinement interrupted (resubmit)"
             if ex and ex.get("method") == "vertex" and ex.get("ok"):
                 s += f" exact {ex['value']}" + ("" if ex.get("verified_on_all_words") else " NOT VERIFIED")
             if ex and ex.get("method") == "bellman-ford":
@@ -645,12 +822,13 @@ def summarize(result: dict) -> str:
             parts.append(s)
         return f"{o['sector']}{' +rot' if o['rot'] else ''}: " + "; ".join(parts)
     if kind in ("family-closure", "vperiod-closure"):
-        new = sorted({c for r in o["closures"] for c in r["new_classes"]})
-        return (f"{len(o['closures'])} closure tests; density <= 1/2 in all: {o['all_density_le_half']}; "
+        new = sorted({c for r in o["closures"] for c in r.get("new_classes", [])})
+        return (f"{sum(not r.get('interrupted') for r in o['closures'])} closure tests; density <= 1/2 in all: {o['all_density_le_half']}; "
                 f"new classes: {new or 'none'}")
     if kind == "hall-family":
         return "H1 " + ("holds" if o["all_hold"] else "FAILS") + " in " + ", ".join(
-            f"({r['a']},{r['b']})" + ("" if r["holds"] else " VIOLATED") for r in o["families"])
+            f"({r['a']},{r['b']})" + (" (interrupted)" if r.get("interrupted") else "" if r["holds"] else " VIOLATED")
+            for r in o["families"])
     if kind == "pdhg-bench":
         return f"{o['orbit_rows']} rows: " + "; ".join(
             f"{len(r['devices'])} dev " + (f"{r['seconds_per_iteration']:.3f} s/it" if "error" not in r else r["error"])

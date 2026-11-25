@@ -22,6 +22,13 @@ Three problems surfaced and are fixed:
 The exact vertex of `40` diverged (a fixed 40-bit refinement step; the A3 bases are worse
 conditioned); the step is now adaptive, and 3×7 gives exactly 137/272 locally.
 
+Since the second edit of 2026-11-25, every unit runs as a **chain of jobs of at most 4 hours with
+`nice` 100** if `cluster.env` says so (section "Chains of short jobs"): all long steps (PDHG, the
+exact refinement, the family cores, the vertical-period Bellman–Ford, H1) stop before the job's
+end with a checkpoint and resume in the next job. H1 in families now runs in C (`csrc/hall_fam`,
+one byte per labelled state); the families with |a| + |b| ≤ 11 were run locally with it, so the
+old units `60`/`61` are replaced by `60_hall_fam_r12`.
+
 ## One-time setup on the cluster
 
 ```bash
@@ -47,6 +54,42 @@ python3 hpc/submit.py hpc/units/00_selftest.json      # writes hpc/jobs/selftest
 less hpc/jobs/selftest.sbatch                         # read it
 sbatch hpc/jobs/selftest.sbatch                       # submit (or: hpc/submit.py ... --submit)
 ```
+
+### Chains of short jobs (fair use)
+
+With `MAX_HOURS=4` and `NICE=100` in `cluster.env` (or `--max-hours 4 --nice 100`), every job is
+at most 4 hours with `#SBATCH --nice=100`, and a unit that asks for more becomes a chain of
+dependent jobs:
+
+```bash
+python3 hpc/submit.py hpc/units/32_closure_vper_10.json --submit     # 24 h asked: 6 jobs of 4 h
+#   job 1/6: 2817001
+#   job 2/6: 2817002      (each with --dependency=afterany on the previous one)
+```
+
+Each job exports `GOL_DENSITY_DEADLINE` (its own end). The unit stops before it, saves its
+state in the run directory, and records `"complete": false`; the next job of the chain continues.
+When a job finds the unit complete, or failed, it cancels the jobs of the chain that are still
+pending. `--chain N` sets the number of jobs; resubmitting the same script by hand later also
+resumes.
+
+| step | what carries over between jobs | what must fit in one job |
+|---|---|---|
+| thin LP, PDHG | iterate checkpoint `ckpt_<w>x<k>.npz` (hourly and at the stop); finished heights | loading the cached LP (minutes) |
+| thin LP, exact vertex | optimal basis `basis_<w>x<k>.npz`; refinement state `refine_<w>x<k>.pkl` | one HiGHS solve (3×9: 1.8 h on 10 threads) |
+| enumerating a height | nothing (the LP is cached once enumerated) | 3×12 A3: 1.4 h; **3×13 A3: 7.9 h** (cached on ARC) |
+| family closure | core pass 1 (finished tasks) and the sweeps: `fam_core_<a>_<b>.u64.ckpt`; finished families | `fam_tight` (5 min at (10,1)) |
+| vertical-period closure | Bellman–Ford potentials and hash table: `vper_<p>/vper_sym.ckpt` (20 GB at p = 10) | one pass (33 min at p = 10) |
+| H1 in a family | core as above; potentials `fam_core_<a>_<b>.u64.hall_king.ckpt`; finished families | one pass (seconds) |
+| Lean build | lake's own build cache | one module |
+
+Each job pays a start-up cost (container, loading the LP or the checkpoint: minutes) and stops
+early by `deadline_reserve` (default: 8% of the job, at least 10 min) so that the record is
+written. With 4-hour jobs the 3×13 PDHG solve (about 160 GPU-hours on one GPU) is a chain of about
+45 jobs; check that the allocation allows that many pending jobs (`sacctmgr show qos`), or set
+`--chain` lower and resubmit when it ends. The enumerations of units `20`–`22` have not been
+timed; if one does not fit in 4 h, submit that unit once with `--max-hours 12 --chain 1` and the
+rest as a chain (the enumeration is cached).
 
 The run directory is `$RUNS/<unit id>/`:
 
@@ -96,22 +139,24 @@ Questions Q1–Q3 refer to `ROADMAP.md` ("What the cluster is asked"). Resources
 | `32_closure_vper_10` | bigmem | – | 96 | 120 GB | 24 h | Q3: vertical period 10 — rerun (thread bug); ≈ 2 000 s per pass, ≈ 8 passes |
 | `33_closure_fam_r11_A3` | bigmem | – | 96 | 120 GB | 24 h | control: the five families with \|a\| + \|b\| = 11 against A3 |
 | `40_exact_A3_3x7_8` | cpu | – | 16 | 64 GB | 4 h | exact rational LP values at 3×7, 3×8 — ran, refinement diverged; redone locally with the fixed code |
+| `41_exact_A3_3x9` | cpu | – | 32 | 180 GB | 24 h | exact rational A3 value at 3×9 (float 0.502501); denominators above 4 000 bits, so thousands of refinement rounds; also running locally |
 | `50_lean_clean_build` | bigmem | – | 48 | 700 GB | 24 h | the whole Lean library builds from scratch; axioms audited |
-| `60_hall_fam_r10_11` | bigmem | – | 48 | 800 GB | 72 h | track B: H1 in (9,1), (6,5), (7,4), (8,3), (9,2) (every family with \|a\|+\|b\| ≤ 9, and (7,3), hold locally) |
-| `61_hall_fam_10_1` | bigmem | – | 96 | 1.9 TB | 72 h | track B: H1 in (10,1), the A3 witness family; only with a 2 TB node |
+| `60_hall_fam_r12` | bigmem | – | 48 | 400 GB | 24 h | track B: H1 in (11,1) and (7,5), the families with \|a\|+\|b\| = 12 (all with ≤ 10 hold, locally; (10,1) running); uses the cores of `30`, `31` |
 
 Second round (from 2026-11-25): `git pull` on the cluster (the C tools are rebuilt by every job),
-then `30`, `31`, `32`, `33`, `60` (CPU, independent of the GPUs); `01`, then `12` with the GPU
-count `01` recommends; `20`–`22`; `61` if a 2 TB node exists. `11` only if there is GPU time to spare. `50` is independent of
-everything. The 3×12 and 3×13 LPs should already be in `$RUNS/lp_cache`
+add `MAX_HOURS=4` and `NICE=100` to `hpc/cluster.env`, then submit each unit with
+`python3 hpc/submit.py <unit> --submit` (it queues the whole chain): `30`, `31`, `32`, `33` (CPU,
+independent of the GPUs), `60` after `30` and `31` have finished their cores; `01`, then `12` with
+the GPU count `01` recommends; `20`–`22`; `41`. `11` only if there is GPU time to spare. `50` is
+independent of everything. The 3×12 and 3×13 LPs should already be in `$RUNS/lp_cache`
 (`lp_3x12_00ec9fb254b8.npz`, `lp_3x13_00ec9fb254b8.npz`); if they are missing, the units
 enumerate again (1.4 h and 7.9 h).
 
-**After a time-out.** A unit that reaches its deadline still writes `result.json` (status
-`TimeLimit`: the bound is valid, the value is not optimal) and keeps `ckpt_<w>x<k>.npz` in its run
-directory. Submit the same job script again: the solver resumes from the checkpoint. A job killed
-without warning (node failure) resumes from the last hourly checkpoint. Long solves can be queued as
-a chain: `jid=$(sbatch --parsable hpc/jobs/thin-A3-3x13.sbatch); sbatch --dependency=afterany:$jid hpc/jobs/thin-A3-3x13.sbatch`.
+**After a time-out.** A unit that reaches its deadline still writes `result.json`
+(`"complete": false`; for a PDHG row the status `TimeLimit`: the bound is valid, the value is
+not optimal) and keeps its checkpoints. Submit the same job script again, or let the chain do it.
+A job killed without warning (node failure) resumes from the last checkpoint. `gol-density unit
+ingest` accepts an incomplete run (its summary starts with `INCOMPLETE`); ingest the final one.
 
 **Measured PDHG cost** (one H200, float64): 4.2 ns per orbit row per iteration at 3×10, 4.7 at
 3×11, 9–11 at heights 13–15 (more rotation terms per row); 45 000–76 000 iterations for a relative

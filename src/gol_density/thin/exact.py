@@ -20,7 +20,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
+import os
 from math import lcm
+from pathlib import Path
 
 import numpy as np
 import scipy.sparse as sp
@@ -285,10 +287,42 @@ class VertexResult:
     residual_bits: list
     max_denominator: int = 0
     message: str = ""
+    interrupted: bool = False        #: stopped for the job's deadline; the state file resumes it
 
 
-def vertex_certificate(lp: ThinLP, col_status: np.ndarray, row_status: np.ndarray, rounds: int = 400,
-                       A=None, log=None, max_bits: int = 1 << 16) -> VertexResult:
+def _common_denominator_solution(X, E, den_b, bound):
+    """Rational x with x_i ~ X_i / (den_b 2^E), all over one denominator D <= bound, or None.
+
+    The components of a vertex share a denominator (a divisor of det B), so after the first
+    continued-fraction reconstruction most components are already integers times 1/D; only the
+    others need their own reconstruction, which multiplies D by a new factor.  Returns the
+    numerators n (object array) and D with x = n / D."""
+    S = den_b << E
+    half = S >> 1
+    tol = 1 << max(E // 2, 1)                  # |D X_i - n_i S| far below S: an exact multiple of 1/D
+    D = 1
+    n = np.empty(len(X), dtype=object)
+    for i, v in enumerate(X):
+        v = int(v)
+        t = v * D
+        q, r = divmod(t + half, S)
+        r -= half
+        if abs(r) > tol * D:
+            f = Fraction(t, S).limit_denominator(max(bound // D, 1))
+            if f.denominator > 1:
+                D *= f.denominator
+                if D > bound:
+                    return None
+                n[:i] *= f.denominator
+                t = v * D
+                q, r = divmod(t + half, S)
+        n[i] = q
+    return n, D
+
+
+def vertex_certificate(lp: ThinLP, col_status: np.ndarray, row_status: np.ndarray, rounds: int = 4000,
+                       A=None, log=None, max_bits: int = 1 << 18, state_file=None, time_left=None,
+                       checkpoint_every: float = 1800.0) -> VertexResult:
     """Exact rational vertex of the LP from a simplex basis (HiGHS statuses, e.g. from
     ``solve_highs(lp, crossover=True)``).
 
@@ -298,10 +332,21 @@ def vertex_certificate(lp: ThinLP, col_status: np.ndarray, row_status: np.ndarra
     The step (bits added to E per round) adapts to what the LU delivers: a round with step s
     multiplies the residual by about 2^s * eps * cond(B), so the next step is set from the
     measured factor, a few bits below the break-even point (a fixed 40-bit step diverged on the A3
-    bases, whose condition number is about 2^21).  When E passes 256, 512, 1024, ... bits, every
-    component is rebuilt by continued fractions and B x = b is checked exactly.  Fails (ok = False)
-    when the residual does not shrink or no reconstruction verifies within ``max_bits``.
+    bases, whose condition number is about 2^21).
+
+    Reconstruction is tried when E passes 256, 512, ..., 4096 bits and then every 2048 bits: the
+    components are rebuilt over one common denominator (continued fractions only where a new
+    factor appears) and B x = b is checked in integers.  The denominators grow fast with the height
+    (205 digits at A3 3x8, more than 1200 at 3x9), so tall bases need many thousand bits.
+
+    ``state_file``: the refinement state is saved there every ``checkpoint_every`` seconds and when
+    ``time_left()`` (seconds, or None) drops to zero; a later call with the same basis resumes from
+    it (``interrupted`` is then set on the result).  Fails (ok = False) when the residual does not
+    shrink or no reconstruction verifies within ``max_bits``.
     """
+    import pickle
+    import time
+
     import highspy
 
     BASIC = int(highspy.HighsBasisStatus.kBasic)
@@ -317,21 +362,49 @@ def vertex_certificate(lp: ThinLP, col_status: np.ndarray, row_status: np.ndarra
     bint = np.array([int(round(-v * den_b)) for v in lp.val[trows]], dtype=object)
     lu = spla.splu(B.astype(float).tocsc())
     Bcsr = B.tocsr()
-    rows_B = [(Bcsr.indptr[i], Bcsr.indptr[i + 1]) for i in range(len(trows))]
 
     def reconstruct(X, E):
-        bound = 1 << max(E // 2 - 10, 20)
-        xq = [Fraction(int(v), den_b << E).limit_denominator(bound) for v in X]
-        for i, (a0, a1) in enumerate(rows_B):
-            tot = sum((int(v) * xq[j] for v, j in zip(Bcsr.data[a0:a1], Bcsr.indices[a0:a1])), Fraction(0))
-            if tot != Fraction(int(bint[i]), den_b):
-                return None
-        return xq
+        sol = _common_denominator_solution(X, E, den_b, 1 << max(E // 2 - 10, 20))
+        if sol is None:
+            return None
+        n, D = sol
+        if any(int(v) != 0 for v in _int_matvec(Bcsr, n) * den_b - bint * D):
+            return None
+        return [Fraction(int(v), D) for v in n]
 
+    fingerprint = (len(bcols), int(bcols[:64].sum()), int(trows[:64].sum()), int(bint[:64].sum()))
     E, step, next_try = 0, 20, 256
     X = np.zeros(len(bcols), dtype=object)                # x = X / (den_b 2^E)
     bits, xq, prev = [], None, None
-    for r in range(rounds):
+    if state_file is not None and Path(state_file).exists():
+        st = pickle.load(open(state_file, "rb"))
+        if st.get("fingerprint") == fingerprint:
+            E, step, next_try, X, bits, prev = st["E"], st["step"], st["next_try"], st["X"], st["bits"], st["prev"]
+            if log:
+                log(f"  refinement resumed from {Path(state_file).name} at scale 2^{E} (round {len(bits)})")
+        elif log:
+            log(f"  {Path(state_file).name} is for another basis; ignored")
+
+    def save_state():
+        if state_file is None:
+            return
+        tmp = Path(str(state_file) + ".tmp")
+        with open(tmp, "wb") as f:
+            pickle.dump({"fingerprint": fingerprint, "E": E, "step": step, "next_try": next_try, "X": X,
+                         "bits": bits, "prev": prev}, f, protocol=pickle.HIGHEST_PROTOCOL)
+        os.replace(tmp, state_file)
+        if log:
+            log(f"  refinement state saved at scale 2^{E}")
+
+    last_save = time.time()
+    for r in range(len(bits), rounds):
+        if time_left is not None and (tl := time_left()) is not None and tl <= 0:
+            save_state()
+            return VertexResult(False, None, None, len(bits), bits, interrupted=True,
+                                message=f"stopped for the job's deadline at scale 2^{E}; resubmit to continue")
+        if state_file is not None and time.time() - last_save > checkpoint_every:
+            save_state()
+            last_save = time.time()
         res = bint * (1 << E) - _int_matvec(Bcsr, X)
         rmax = max(abs(int(v)) for v in res)
         bits.append(rmax.bit_length())
@@ -351,10 +424,14 @@ def vertex_certificate(lp: ThinLP, col_status: np.ndarray, row_status: np.ndarra
             else:
                 step = int(min(50, max(1, gain - 3)))
         if E >= next_try:
+            t0 = time.time()
             xq = reconstruct(X, E)
+            if log:
+                log(f"  reconstruction at 2^{E}: {'verified' if xq is not None else 'not yet'} "
+                    f"({time.time() - t0:.0f}s)")
             if xq is not None:
                 break
-            next_try *= 2
+            next_try = next_try * 2 if next_try < 4096 else next_try + 2048
             if next_try > max_bits:
                 break
         scale = max(rmax.bit_length() - 50, 0)

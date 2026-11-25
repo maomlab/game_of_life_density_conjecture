@@ -1,0 +1,30 @@
+{
+ "id": "hall-fam-r12",
+ "kind": "hall-family",
+ "why": "Track B, step 1: the matching conjecture H1 (stators inject into adjacent always-dead cells) in the two families with |a| + |b| = 12, (11,1) and (7,5). Every family with |a| + |b| <= 10 and four of the five with 11 hold (done locally with csrc/hall_fam, results/local/hall_families_r10_11_c.log; (10,1) was still running). The cores come from the closure units 30 and 31 (run them first; keep_core is set there); without them this unit computes them itself (fam_core_fast, resumable). hall_fam keeps one byte per labelled state: (10,1) has 1.0e8 core states, 2.1e10 labelled states, 23 GB; (11,1) is expected to be 5-10x larger (100-250 GB). Checkpointed between passes, so it runs as a chain of 4-hour jobs. One Hall violator would refute H1.",
+ "params": {
+  "families": [
+   [
+    7,
+    5
+   ],
+   [
+    11,
+    1
+   ]
+  ],
+  "threads": 48,
+  "engine": "c",
+  "core_dir": [
+   "$GOL_DENSITY_RUNS/closure-fam-7-5",
+   "$GOL_DENSITY_RUNS/closure-fam-11-1"
+  ],
+  "keep_core": true
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 48,
+  "mem_gb": 400,
+  "hours": 24
+ }
+}

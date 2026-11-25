@@ -377,9 +377,9 @@ Each line: the idea, the outcome, where the details are (sections of the archive
 | part | where | state |
 |---|---|---|
 | Python package `gol_density` | `src/`, `tests/` | pair windows, allowed sets and witnesses as tracked data, coupled thin LP, HiGHS and GPU-capable PDHG solvers, exact certificates, closure-tool wrappers, H1 tests, work units, CLI. 84 tests (76 fast, 30 s). `docs/package.md` |
-| C tools | `csrc/` | 13 programs with a Makefile; closure tests for families and vertical periods, torus enumeration, a DRUP checker. Wrapped and tested through the package |
+| C tools | `csrc/` | 14 programs with a Makefile; closure tests for families and vertical periods, H1 in families (`hall_fam`), torus enumeration, a DRUP checker. The long ones checkpoint before a job's deadline and resume (`deadline.h`). Wrapped and tested through the package |
 | Lean library | `GolDensity/` | 108 audited theorems; clean build ≈ 84 CPU-hours. Module names upstream of the certificate checks must not change (a rename rebuilds everything). `docs/lean.md` |
-| HPC | `hpc/` | container definitions, job generator, 16 units. First round run on the ARC H200 nodes (2026-11-15); fixes for thread counts, manifests and solver deadlines in place |
+| HPC | `hpc/` | container definitions, job generator, 17 units. First round run on the ARC H200 nodes (2026-11-15); fixes for thread counts, manifests and solver deadlines in place. Every unit can run as a chain of short jobs (`MAX_HOURS=4`, `NICE=100`) that resume from checkpoints |
 | Legacy scripts | `search/` | the 160 experiment scripts of October–November, kept runnable in place; each is named in the archived roadmap next to the result it produced. New work goes into the package |
 | Papers | `paper/` | main article and the "dangerous configurations" note. Both predate A3 and need a correction paragraph (section 3) |
 

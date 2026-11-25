@@ -1,0 +1,13 @@
+# H1 family tests with csrc/hall_fam (C, implicit labelled graph, 1-byte potentials), 2026-11-25; cores from search/logs/fam_core_*.u64 (fam_core_fast output); king adjacency; 6 threads; macOS, 64 GB
+hall_fam (7,3) king: core 2041144, labelled states 340864555, labelled edges 545084677, passes 72, max deficiency 0, max lead 3, diverged 0, holds 1 (10s)
+  peak RSS 0.4 GiB
+hall_fam (9,1) king: core 16472414, labelled states 2065604083, labelled edges 3158968621, passes 117, max deficiency 0, max lead 4, diverged 0, holds 1 (89s)
+  peak RSS 2.4 GiB
+hall_fam (6,5) king: core 5869469, labelled states 1543062349, labelled edges 2449429059, passes 61, max deficiency 0, max lead 2, diverged 0, holds 1 (40s)
+  peak RSS 1.6 GiB
+hall_fam (7,4) king: core 7649034, labelled states 2068323471, labelled edges 3271796329, passes 95, max deficiency 0, max lead 3, diverged 0, holds 1 (67s)
+  peak RSS 2.2 GiB
+hall_fam (8,3) king: core 15148588, labelled states 3846788171, labelled edges 6103882259, passes 94, max deficiency 0, max lead 4, diverged 0, holds 1 (124s)
+  peak RSS 4.0 GiB
+hall_fam (9,2) king: core 33780192, labelled states 7617277301, labelled edges 11829213907, passes 101, max deficiency 0, max lead 4, diverged 0, holds 1 (303s)
+  peak RSS 8.1 GiB

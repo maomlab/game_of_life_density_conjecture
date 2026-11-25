@@ -57,3 +57,85 @@ def test_more_threads_than_the_old_static_limit(tmp_path):
     v = ctools.vperiod_closure(6, "A3", tmp_path / "v", threads=96, symmetric=True, hashbits=22)
     w = ctools.vperiod_closure(6, "A3", tmp_path / "w", threads=96, symmetric=False)
     assert v.density_le_half and w.density_le_half and v.codes_on_cycles == w.codes_on_cycles
+
+
+@pytest.mark.parametrize("stop", ["tasks:20000", "sweep:3"])
+def test_the_core_tool_resumes_after_a_deadline(tmp_path, monkeypatch, stop):
+    ref = ctools.family_closure(7, 1, "A3", tmp_path / "ref", threads=2)
+    monkeypatch.setenv("GOL_DENSITY_TEST_STOP", stop)            # stop as if the job's time were up
+    with pytest.raises(ctools.ToolInterrupted):
+        ctools.family_closure(7, 1, "A3", tmp_path / "run", threads=2)
+    assert (tmp_path / "run" / "fam_core_7_1.u64.ckpt").exists()
+    assert not (tmp_path / "run" / "fam_core_7_1.u64").exists()
+    monkeypatch.delenv("GOL_DENSITY_TEST_STOP")
+    r = ctools.family_closure(7, 1, "A3", tmp_path / "run", threads=2)
+    assert (tmp_path / "run" / "fam_core_7_1.u64").read_bytes() == (tmp_path / "ref" / "fam_core_7_1.u64").read_bytes()
+    assert (r.core_states, r.codes_on_cycles, r.new_classes) == (ref.core_states, ref.codes_on_cycles, ref.new_classes)
+    assert not (tmp_path / "run" / "fam_core_7_1.u64.ckpt").exists()
+
+
+@pytest.mark.parametrize("stop", ["pass:2", "converged:1"])
+def test_vper_sym_resumes_after_a_deadline(tmp_path, monkeypatch, stop):
+    ref = ctools.vperiod_closure(6, "A3", tmp_path / "ref", threads=2, symmetric=True)
+    monkeypatch.setenv("GOL_DENSITY_TEST_STOP", stop)
+    with pytest.raises(ctools.ToolInterrupted):
+        ctools.vperiod_closure(6, "A3", tmp_path / "run", threads=2, symmetric=True)
+    monkeypatch.delenv("GOL_DENSITY_TEST_STOP")
+    r = ctools.vperiod_closure(6, "A3", tmp_path / "run", threads=2, symmetric=True)
+    assert (r.density_le_half, r.codes_on_cycles, r.max_potential) == (ref.density_le_half, ref.codes_on_cycles,
+                                                                       ref.max_potential)
+    assert (tmp_path / "run" / "vper_6" / "cyc_windows.bin").read_bytes() == \
+        (tmp_path / "ref" / "vper_6" / "cyc_windows.bin").read_bytes()
+    assert not (tmp_path / "run" / "vper_6" / "vper_sym.ckpt").exists()
+
+
+def test_an_interrupted_closure_unit_is_incomplete_and_resumes(tmp_path, monkeypatch):
+    from gol_density import units
+
+    unit = {"id": "t-fam", "kind": "family-closure", "params": {"families": [[5, 2], [7, 1]], "threads": 2}}
+    monkeypatch.setenv("GOL_DENSITY_TEST_STOP", "sweep:50")      # (5,2) needs 37 sweeps, (7,1) 67
+    res = units.run_unit(unit, tmp_path / "run", echo=False)
+    assert res["ok"] and not res["complete"]
+    assert [c.get("interrupted", False) for c in res["outcome"]["closures"]] == [False, True]
+    assert units.summarize(res).startswith("INCOMPLETE")
+    monkeypatch.delenv("GOL_DENSITY_TEST_STOP")
+    res = units.run_unit(unit, tmp_path / "run", echo=False)
+    assert res["complete"] and res["outcome"]["all_density_le_half"]
+    assert [c["core_states"] for c in res["outcome"]["closures"]] == [41604, 239671]
+    assert "family (5,2): finished in an earlier run of this unit; kept" in (tmp_path / "run" / "log.txt").read_text()
+
+
+@pytest.mark.parametrize("ab", [(3, 1), (4, 1), (5, 2), (6, 1)])
+@pytest.mark.parametrize("adjacency", ["king", "orth"])
+def test_hall_fam_agrees_with_the_python_test(tmp_path, ab, adjacency):
+    import numpy as np
+
+    from gol_density import hall
+
+    a, b = ab
+    ctools.family_closure(a, b, "A3", tmp_path, threads=2, keep_core=True, save_cycles=False)
+    core = tmp_path / f"fam_core_{a}_{b}.u64"
+    c = ctools.hall_family(a, b, core, tmp_path, threads=2, adjacency=adjacency)
+    p = hall.family_hall_test(a, b, core=hall.core_from_states(a, b, np.fromfile(core, dtype=np.uint64).astype(np.int64)),
+                              adjacency=adjacency)
+    assert (c["labelled_states"], c["labelled_edges"], c["holds"], c["diverged"]) == \
+        (p.labelled_states, p.labelled_edges, p.holds, p.diverged)
+    if p.holds:                       # after a divergence the potentials only say "large"
+        assert (c["max_deficiency"], c["max_lead"]) == (p.max_deficiency, p.max_lead)
+    assert c["holds"] == (adjacency == "king")      # edge neighbours alone fail in these families
+
+
+def test_hall_fam_resumes_after_a_deadline(tmp_path, monkeypatch):
+    ctools.family_closure(7, 1, "A3", tmp_path, threads=2, keep_core=True, save_cycles=False)
+    core = tmp_path / "fam_core_7_1.u64"
+    ref = ctools.hall_family(7, 1, core, tmp_path, threads=2)
+    monkeypatch.setenv("GOL_DENSITY_TEST_STOP", "pass:7")
+    with pytest.raises(ctools.ToolInterrupted):
+        ctools.hall_family(7, 1, core, tmp_path, threads=2)
+    assert (tmp_path / "fam_core_7_1.u64.hall_king.ckpt").exists()
+    monkeypatch.delenv("GOL_DENSITY_TEST_STOP")
+    r = ctools.hall_family(7, 1, core, tmp_path, threads=2)
+    assert {k: r[k] for k in ("labelled_states", "labelled_edges", "holds", "max_deficiency", "max_lead")} == \
+        {k: ref[k] for k in ("labelled_states", "labelled_edges", "holds", "max_deficiency", "max_lead")}
+    assert r["holds"] and r["max_lead"] == 2
+    assert not (tmp_path / "fam_core_7_1.u64.hall_king.ckpt").exists()

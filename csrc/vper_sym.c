@@ -11,6 +11,9 @@
    graph (repeat it until the group element closes up), so the words on density-1/2 cycles are the
    tight words whose two classes lie in one strongly connected component of the quotient.
    Output as vper_tight.c: DIR/cyc_windows.bin, DIR/cyc_words.bin.
+   With GOL_DENSITY_DEADLINE set (deadline.h) the tool stops before a pass that would not finish in
+   time, writes DIR/vper_sym.ckpt (hash table, potentials, passes done) and exits with code 3; the
+   same command resumes from it.
    usage: vper_sym P TABLES DIR [THREADS] [HASHBITS]   (P <= 10) */
 #include <pthread.h>
 #include <stdint.h>
@@ -18,6 +21,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
+#include "deadline.h"
 
 #define MAXTH 256                        /* most threads (per-thread arrays are static) */
 
@@ -221,15 +226,54 @@ int main(int argc, char **argv) {
     job *J = calloc(NTH, sizeof(job));
     for (int i = 0; i < NTH; i++) J[i].id = i;
     time_t t0 = time(NULL);
-    uint64_t words = 0; int it;
-    for (it = 1; ; it++) {
-        words = pass(J, 0);
-        uint64_t used = 0; if (it == 1) for (uint64_t i = 0; i <= HMASK; i++) used += hk[i] != UINT64_MAX;
-        fprintf(stderr, "pass %d: %llu words%s (%lds)\n", it, (unsigned long long)words, "", (long)(time(NULL) - t0));
-        if (it == 1) { fprintf(stderr, "  key classes: %llu (table %llu)\n", (unsigned long long)used, (unsigned long long)(HMASK + 1));
-            if (used > (HMASK + 1) * 7 / 10) { fprintf(stderr, "hash too full\n"); return 1; } }
-        if (!changed) break;
-        if (it > 20000) { fprintf(stderr, "no convergence\n"); return 2; }
+    uint64_t words = 0; int it = 1;
+    /* checkpoint: magic, P, HB, passes done, converged, last pass seconds, words, hk, hv */
+    char ck[4096], cktmp[4200];
+    snprintf(ck, sizeof ck, "%s/vper_sym.ckpt", argv[3]);
+    snprintf(cktmp, sizeof cktmp, "%s.tmp", ck);
+    time_t stop_at = stop_at_from_env();
+    int64_t hdr[6] = {0x31304d5953525056LL, P, HB, 0, 0, 0}, last = 0;
+    int converged = 0;
+    FILE *cf = fopen(ck, "rb");
+    if (cf) {
+        int64_t h[6];
+        read_all(cf, h, 8, 6, ck);
+        if (h[0] != hdr[0] || h[1] != P || h[2] != HB) { fprintf(stderr, "%s is for another run\n", ck); return 1; }
+        read_all(cf, &words, 8, 1, ck);
+        read_all(cf, hk, 8, HMASK + 1, ck);
+        read_all(cf, hv, 2, HMASK + 1, ck);
+        fclose(cf);
+        it = (int)h[3] + 1; converged = (int)h[4]; last = h[5];
+        fprintf(stderr, "resumed from %s: %d passes done%s (%lds)\n", ck, (int)h[3],
+                converged ? ", converged" : "", (long)(time(NULL) - t0));
+    }
+#define SAVE_AND_STOP(done, conv) do { \
+        hdr[3] = (done); hdr[4] = (conv); hdr[5] = last; \
+        FILE *o = fopen(cktmp, "wb"); if (!o) { fprintf(stderr, "cannot write %s\n", cktmp); return 1; } \
+        write_all(o, hdr, 8, 6, cktmp); write_all(o, &words, 8, 1, cktmp); \
+        write_all(o, hk, 8, HMASK + 1, cktmp); write_all(o, hv, 2, HMASK + 1, cktmp); \
+        if (fclose(o) || rename(cktmp, ck)) { fprintf(stderr, "cannot write %s\n", ck); return 1; } \
+        printf("interrupted for the job's deadline after %d passes; checkpoint %s (%lds)\n", (int)(done), ck, \
+               (long)(time(NULL) - t0)); \
+        return EXIT_INTERRUPTED; } while (0)
+    if (!converged) {
+        for (;; it++) {
+            if ((stop_at && last && time(NULL) + last * 11 / 10 > stop_at) || it == test_stop("pass"))
+                SAVE_AND_STOP(it - 1, 0);
+            time_t ts = time(NULL);
+            words = pass(J, 0);
+            last = time(NULL) - ts;
+            uint64_t used = 0; if (it == 1) for (uint64_t i = 0; i <= HMASK; i++) used += hk[i] != UINT64_MAX;
+            fprintf(stderr, "pass %d: %llu words%s (%lds)\n", it, (unsigned long long)words, "", (long)(time(NULL) - t0));
+            if (it == 1) { fprintf(stderr, "  key classes: %llu (table %llu)\n", (unsigned long long)used, (unsigned long long)(HMASK + 1));
+                if (used > (HMASK + 1) * 7 / 10) { fprintf(stderr, "hash too full\n"); return 1; } }
+            if (!changed) break;
+            if (it > 20000) { fprintf(stderr, "no convergence\n"); return 2; }
+        }
+        /* three more passes follow (tight count, tight edges, words on cycles) */
+        if ((stop_at && time(NULL) + last * 33 / 10 > stop_at) || test_stop("converged") >= 0) SAVE_AND_STOP(it, 1);
+    } else {
+        it--;
     }
     int16_t mx = 0; for (uint64_t i = 0; i <= HMASK; i++) if (hk[i] != UINT64_MAX && hv[i] > mx) mx = hv[i];
     printf("vertical period %d: %llu words; Bellman-Ford converged after %d passes (max potential %d): density <= 1/2\n",
@@ -269,5 +313,6 @@ int main(int argc, char **argv) {
     f = fopen(path, "wb"); fwrite(cyc_win, 1, 1 << 18, f); fclose(f);
     snprintf(path, sizeof path, "%s/cyc_words.bin", argv[3]);
     f = fopen(path, "wb"); for (int i = 0; i < NTH; i++) fwrite(J[i].cw, P, J[i].ncw, f); fclose(f);
+    remove(ck);
     return 0;
 }

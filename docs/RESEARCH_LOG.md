@@ -81,6 +81,50 @@ for the first time; it was ≤ 2 up to |a| + |b| = 8. Memory is 8–16 KB per co
 and the families with |a| + |b| = 11 need a bigmem node (unit `60`, new kind `hall-family`) and
 (10,1) about 2 TB (unit `61`).
 
+### H1 in C, and every family with |a| + |b| = 10, 11 (later the same day)
+
+`csrc/hall_fam` runs the test of `hall.family_hall_test` on the implicit labelled graph: the
+labels of a core state are numbered by its stator mask, so a labelled state is an offset plus an
+index, the potentials are one byte each, and the labelled edges of a core edge are enumerated by a
+counter (source index: its low bits; target index: the counter without its lowest bit when cell 0
+is a stator). Identical to the Python test on every family up to (7,1) for the king adjacency,
+and on the orth/diag controls up to the size of the potentials after divergence (tests); at
+(8,1) and (7,3) it reproduces the counts above in 8 s and 10 s instead of 16 and 28 min, with
+0.3–0.4 GB instead of 21–32 GB. The cores of all families with |a| + |b| ≤ 11 were already in
+`search/logs/` from the closure runs of November. Results (6 threads,
+`results/local/hall_families_r10_11_c.log`):
+
+| family | core states | labelled states | labelled edges | passes | largest lead | time, memory |
+|---|---|---|---|---|---|---|
+| (9,1) | 16 472 414 | 2 065 604 083 | 3 158 968 621 | 117 | **4** | 89 s, 2.4 GB |
+| (6,5) | 5 869 469 | 1 543 062 349 | 2 449 429 059 | 61 | 2 | 40 s, 1.6 GB |
+| (7,4) | 7 649 034 | 2 068 323 471 | 3 271 796 329 | 95 | 3 | 67 s, 2.3 GB |
+| (8,3) | 15 148 588 | 3 846 788 171 | 6 103 882 259 | 94 | **4** | 124 s, 4.0 GB |
+| (9,2) | 33 780 192 | 7 617 277 301 | 11 829 213 907 | 101 | **4** | 303 s, 8.1 GB |
+| (10,1) | 100 378 987 | 20 766 030 381 | | still running (pass 280 after 37 min) | | 23 GB |
+
+No Hall violator in (9,1) and in the four families with |a| + |b| = 11 that have finished, so H1
+holds in every family with |a| + |b| ≤ 10. The largest lead keeps growing slowly (2 up to
+|a| + |b| = 8, 3 at 9, 4 at 10–11). The next families, (11,1) and (7,5), need the cores of the
+closure units `30`, `31`; unit `60` now tests them (the old units `60`, `61` are replaced).
+
+### Chains of 4-hour jobs; exact refinement at 3×9
+
+- Every unit can now run as a chain of dependent SLURM jobs of at most 4 hours with `nice` 100
+  (`MAX_HOURS`, `NICE` in `cluster.env`; `hpc/submit.py` queues the chain). Each job exports its
+  deadline; the units stop before it and resume in the next job: PDHG checkpoints, the optimal
+  basis and the refinement state of the exact vertex, finished heights/families/periods, and new
+  checkpoints in the C tools (`csrc/deadline.h`): the pass-1 tasks and sweeps of `fam_core_fast`,
+  the Bellman–Ford state of `vper_sym`, the potentials of `hall_fam`. Interrupted and resumed runs
+  give byte-identical cores and window sets (tests, with a hook that stops a tool at a given
+  step). A job that finds its unit complete or failed cancels the rest of its chain.
+- The local exact run at A3 3×9 (HiGHS 1.8 h, then the refinement) found no reconstruction up to
+  8 192 bits at round 268 and would have stopped at round 400 (3×8 needed 205 digits). The
+  reconstruction now rebuilds all components over one common denominator (continued fractions
+  only where a new factor appears) and checks B x = b in integers, is tried every 2 048 bits
+  above 4 096, and the refinement may go to 2^18 bits. Restarted locally; unit `41` does the same
+  as a chain.
+
 ## 2026-11-14
 
 ### A2 is not closed: family (10,1), and the allowed set A3

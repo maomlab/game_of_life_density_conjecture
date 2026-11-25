@@ -16,6 +16,9 @@
    (depth-first search, nothing stored); every state on a bi-infinite walk passes.  Pass 2 trims
    the sorted survivors as fam_core.c does (in place, binary search for membership).  States of
    the core only have core neighbours, so the result is exactly fam_core's.
+   With GOL_DENSITY_DEADLINE set (deadline.h) the tool stops taking pass-1 tasks, or stops between
+   sweeps, in time for the job's deadline, writes OUT.ckpt and exits with code 3; the same command
+   resumes from it.
    usage: fam_core_fast A B TABLES OUT K [THREADS] */
 #include <pthread.h>
 #include <stdint.h>
@@ -23,6 +26,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
+#include "deadline.h"
 
 #define MAXTH 256                        /* most threads (per-thread arrays are static) */
 
@@ -85,6 +90,9 @@ static void push(vec *x, uint64_t s) {
    orders): chk[p] lists the windows that gain position p, with a bit table over their known cells.  A state on a bi-infinite walk has all its windows admissible, so it passes. */
 static int T;                            /* positions fixed by the task number */
 static uint64_t next_task, ntasks;
+static uint8_t *task_done;               /* tasks finished (kept in the checkpoint) */
+static time_t stop_at;
+static long test_tasks = -1, tasks_taken;
 typedef struct { int k, q[9]; uint64_t *bits; } chk_t;
 static chk_t chk[64][9];                 /* position p: windows that gain a cell, minus trivial ones */
 static int nchk[64];
@@ -129,8 +137,11 @@ static void enumerate(int t, int p, uint64_t U, uint64_t V) {
 static void *pass1(void *arg) {
     int t = (int)(intptr_t)arg;
     for (;;) {
+        if (stop_at && time(NULL) >= stop_at) break;
+        if (test_tasks >= 0 && __atomic_fetch_add(&tasks_taken, 1, __ATOMIC_RELAXED) >= test_tasks) break;
         uint64_t task = __atomic_fetch_add(&next_task, 1, __ATOMIC_RELAXED);
         if (task >= ntasks) break;
+        if (task_done[task]) continue;
         uint64_t U = 0, V = 0;
         int p, good = 1;
         for (p = 0; p < T && good; p++) {
@@ -139,6 +150,7 @@ static void *pass1(void *arg) {
             good = place_ok(p, U, V);
         }
         if (good) enumerate(t, T, U, V);
+        task_done[task] = 1;
     }
     return NULL;
 }
@@ -248,28 +260,81 @@ int main(int argc, char **argv) {
     printf("  partial tests: %d of %d kept\n", nkept, ntest);
     T = NB < 8 ? NB : 8;
     ntasks = 1ULL << (2 * T);
+    task_done = calloc(ntasks, 1);
     time_t t0 = time(NULL);
+    stop_at = stop_at_from_env();
+    test_tasks = test_stop("tasks");
+    long test_sweep = test_stop("sweep");
+    /* checkpoint: magic, a, b, K, phase (1: pass 1 partial, 2: sweeps), round, nS, then
+       phase 1: task_done[ntasks], states[nS] (unsorted);  phase 2: S[nS] (sorted), alive[nS] */
+    char ck[4096], cktmp[4200];
+    snprintf(ck, sizeof ck, "%s.ckpt", argv[4]);
+    snprintf(cktmp, sizeof cktmp, "%s.tmp", ck);
+    int64_t hdr[7] = {0x31305453414643LL, a, b, K, 0, 0, 0};
+    int phase0 = 1, round0 = 0;
+    FILE *cf = fopen(ck, "rb");
+    if (cf) {
+        int64_t h[7];
+        read_all(cf, h, 8, 7, ck);
+        if (h[0] != hdr[0] || h[1] != a || h[2] != b || h[3] != K) { fprintf(stderr, "%s is for another run\n", ck); return 1; }
+        phase0 = (int)h[4]; round0 = (int)h[5]; nS = (uint64_t)h[6];
+        if (phase0 == 1) {
+            read_all(cf, task_done, 1, ntasks, ck);
+            found[0].cap = nS > (1 << 20) ? nS : (1 << 20);
+            found[0].v = malloc(found[0].cap * 8); found[0].n = nS;
+            read_all(cf, found[0].v, 8, nS, ck);
+            uint64_t nd = 0; for (uint64_t i = 0; i < ntasks; i++) nd += task_done[i];
+            printf("  resumed pass 1 from %s: %llu of %llu tasks done, %llu states\n", ck, (unsigned long long)nd,
+                   (unsigned long long)ntasks, (unsigned long long)nS);
+        } else {
+            S = malloc(nS * 8); alive = malloc(nS);
+            read_all(cf, S, 8, nS, ck); read_all(cf, alive, 1, nS, ck);
+            printf("  resumed sweeps from %s at sweep %d\n", ck, round0);
+        }
+        fclose(cf);
+        fflush(stdout);
+    }
+#define WRITE_CKPT(ph, rnd, body) do { \
+        hdr[4] = (ph); hdr[5] = (rnd); hdr[6] = (int64_t)nS; \
+        FILE *o = fopen(cktmp, "wb"); if (!o) { fprintf(stderr, "cannot write %s\n", cktmp); return 1; } \
+        write_all(o, hdr, 8, 7, cktmp); body; \
+        if (fclose(o) || rename(cktmp, ck)) { fprintf(stderr, "cannot write %s\n", ck); return 1; } \
+        printf("interrupted for the job's deadline (%s); checkpoint %s (%lds)\n", (ph) == 1 ? "pass 1" : "sweeps", \
+               ck, (long)(time(NULL) - t0)); \
+        return EXIT_INTERRUPTED; } while (0)
     pthread_t th[MAXTH];
-    for (int t = 0; t < nthreads; t++) pthread_create(&th[t], NULL, pass1, (void *)(intptr_t)t);
-    nS = 0;
-    for (int t = 0; t < nthreads; t++) {
-        pthread_join(th[t], NULL);
-        nS += found[t].n;
+    if (phase0 == 1) {
+        for (int t = 0; t < nthreads; t++) pthread_create(&th[t], NULL, pass1, (void *)(intptr_t)t);
+        nS = 0;
+        for (int t = 0; t < nthreads; t++) {
+            pthread_join(th[t], NULL);
+            nS += found[t].n;
+        }
+        int all = 1;
+        for (uint64_t i = 0; i < ntasks && all; i++) all = task_done[i];
+        if (!all)
+            WRITE_CKPT(1, 0, { write_all(o, task_done, 1, ntasks, cktmp);
+                               for (int t = 0; t < nthreads; t++) write_all(o, found[t].v, 8, found[t].n, cktmp); });
+        S = malloc(nS * 8);
+        uint64_t p = 0;
+        for (int t = 0; t < nthreads; t++) {
+            memcpy(S + p, found[t].v, found[t].n * 8);
+            p += found[t].n;
+            free(found[t].v);
+        }
+        qsort(S, nS, 8, cmp);
+        printf("  pass 1 (K = %d): %llu states (%lds)\n", K, (unsigned long long)nS, (long)(time(NULL) - t0));
+        fflush(stdout);
+        alive = malloc(nS);
+        memset(alive, 1, nS);
     }
-    S = malloc(nS * 8);
-    uint64_t p = 0;
-    for (int t = 0; t < nthreads; t++) {
-        memcpy(S + p, found[t].v, found[t].n * 8);
-        p += found[t].n;
-        free(found[t].v);
-    }
-    qsort(S, nS, 8, cmp);
-    printf("  pass 1 (K = %d): %llu states (%lds)\n", K, (unsigned long long)nS, (long)(time(NULL) - t0));
-    fflush(stdout);
-    alive = malloc(nS);
-    memset(alive, 1, nS);
-    uint64_t left = nS;
-    for (int round = 0;; round++) {
+    uint64_t left = 0;
+    for (uint64_t i = 0; i < nS; i++) left += alive[i];
+    time_t last = 0;
+    for (int round = round0;; round++) {
+        if ((stop_at && time(NULL) + last * 11 / 10 > stop_at) || round == test_sweep)
+            WRITE_CKPT(2, round, { write_all(o, S, 8, nS, cktmp); write_all(o, alive, 1, nS, cktmp); });
+        time_t ts = time(NULL);
         for (int t = 0; t < nthreads; t++) pthread_create(&th[t], NULL, pass2, (void *)(intptr_t)t);
         uint64_t rm = 0;
         for (int t = 0; t < nthreads; t++) {
@@ -277,15 +342,19 @@ int main(int argc, char **argv) {
             rm += removed[t];
         }
         left -= rm;
+        last = time(NULL) - ts;
         printf("  sweep %d: %llu states kept, %llu removed (%lds)\n", round, (unsigned long long)left,
                (unsigned long long)rm, (long)(time(NULL) - t0));
         fflush(stdout);
         if (!rm) break;
     }
-    f = fopen(argv[4], "wb");
+    char tmp[4200];
+    snprintf(tmp, sizeof tmp, "%s.tmp", argv[4]);
+    f = fopen(tmp, "wb");
     for (uint64_t i = 0; i < nS; i++)
-        if (alive[i]) fwrite(&S[i], 8, 1, f);
-    fclose(f);
+        if (alive[i]) write_all(f, &S[i], 8, 1, tmp);
+    if (fclose(f) || rename(tmp, argv[4])) { fprintf(stderr, "cannot write %s\n", argv[4]); return 1; }
+    remove(ck);
     printf("(%d,%d): %llu states on bi-infinite walks (%lds)\n", a, b, (unsigned long long)left,
            (long)(time(NULL) - t0));
     return 0;
