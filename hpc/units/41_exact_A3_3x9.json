@@ -1,0 +1,22 @@
+{
+ "id": "exact-A3-3x9",
+ "kind": "thin-lp",
+ "why": "Exact rational value of the coupled A3 LP at 3x9 (1.18e7 words, about 7e5 variables) by the adaptive vertex refinement, which gave 137/272 at 3x7 and 351/697 at 3x8 (7.5 min locally). Float value 0.502501.",
+ "params": {
+  "heights": [
+   9
+  ],
+  "sector": "A3",
+  "solver": "ipm",
+  "exact": "vertex",
+  "save_certificate": true,
+  "threads": 32,
+  "lp_cache": "$GOL_DENSITY_CACHE"
+ },
+ "resources": {
+  "partition": "cpu",
+  "cpus": 32,
+  "mem_gb": 180,
+  "hours": 24
+ }
+}

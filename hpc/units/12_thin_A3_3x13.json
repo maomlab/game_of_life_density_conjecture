@@ -1,7 +1,7 @@
 {
  "id": "thin-A3-3x13",
  "kind": "thin-lp",
- "why": "Q1. Glue-free A3 sector at 3x13 (6.2e9 words, 9.6e8 orbit rows; the enumeration of 2026-11-16 is in the LP cache, so the rerun starts solving at once). Known: 0.501002 <= value <= 0.501292 (restricted LP at 3x13; verified A3 bound at 3x11). Stops 30 min before the job ends with a verified bound and a checkpoint; resubmitting the same unit resumes. Set the GPU count from unit 01.",
+ "why": "Q1. Glue-free A3 sector at 3x13 (6.2e9 words, 9.6e8 orbit rows; the enumeration of 2026-11-16 is in the LP cache, so the rerun starts solving at once). Known: 0.501002 <= value <= 0.501292 (restricted LP at 3x13; verified A3 bound at 3x11). Stops 30 min before the job ends with a verified bound and a checkpoint; resubmitting the same unit resumes. Set the GPU count from unit 01. Cost: about 9 ns per row per iteration on one H200 at this height (the support runs at 3x13-15) and 55 000-75 000 iterations, i.e. 2-4 jobs of 72 h on 4 GPUs: submit the same script again after each time-out (or chain with --dependency=afterany).",
  "params": {
   "heights": [
    13

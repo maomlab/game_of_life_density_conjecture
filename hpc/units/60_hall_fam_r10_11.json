@@ -1,0 +1,37 @@
+{
+ "id": "hall-fam-r10-11",
+ "kind": "hall-family",
+ "why": "Track B, step 1: the matching conjecture H1 (stators inject into adjacent always-dead cells) in the families (9,1) (|a|+|b| = 10) and (6,5), (7,4), (8,3), (9,2) (|a|+|b| = 11); cores of 1.6e7, 5.9e6, 7.6e6, 1.5e7, 3.4e7 states. Done locally for every family with |a| + |b| <= 9 and for (7,3). Measured at (8,1): 7.6 KB per core state, 15 min for 2.7e6 core states; (9,2) needs about 260 GB. One Hall violator would refute H1.",
+ "params": {
+  "families": [
+   [
+    6,
+    5
+   ],
+   [
+    7,
+    4
+   ],
+   [
+    8,
+    3
+   ],
+   [
+    9,
+    1
+   ],
+   [
+    9,
+    2
+   ]
+  ],
+  "threads": 48,
+  "keep_core": false
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 48,
+  "mem_gb": 400,
+  "hours": 48
+ }
+}

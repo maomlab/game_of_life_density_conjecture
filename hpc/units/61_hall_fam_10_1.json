@@ -1,0 +1,21 @@
+{
+ "id": "hall-fam-10-1",
+ "kind": "hall-family",
+ "why": "Track B, step 1, largest case: H1 in family (10,1), the family of the A3 witness oscillator (core 1.0e8 states; about 800 GB by the (8,1) scaling, and the core itself took 15 h on 10 threads). Only if a node with 1.5 TB is available; run 60 first.",
+ "params": {
+  "families": [
+   [
+    10,
+    1
+   ]
+  ],
+  "threads": 96,
+  "keep_core": true
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 96,
+  "mem_gb": 1400,
+  "hours": 72
+ }
+}
