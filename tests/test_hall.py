@@ -143,3 +143,25 @@ def test_lean_tables_match_the_stored_rule():
         tabs = [int(t, 16) for t in body.replace("\n", "").split(",")]
         want = [sum(1 << p for p in range(256) if F[p * 8 + k] == val) for k in range(8)]
         assert tabs == want
+
+
+def test_the_private_neighbour_strengthening_fails_in_a_real_oscillator():
+    # every dead neighbour of a stator of the 8x14 witness touches >= 2 stators, and already two
+    # adjacent stators share all four of their dead neighbours (yet have 4 >= 2 of them: Hall holds)
+    A, B, _ = witnesses.arrays(witnesses.load()["torus_8x14"])
+    ty = life.cell_types(A, B)
+    assert (hall.private_neighbour_core(ty, ty == 3, periodic=True) == (ty == 3)).all()
+    big = np.tile(ty, (2, 2))
+    pairs = 0
+    for r in range(1, big.shape[0] - 1):
+        for c in range(1, big.shape[1] - 2):
+            if big[r, c] == 3 and big[r, c + 1] == 3:
+                T = np.zeros(big.shape, dtype=bool)
+                T[r, c] = T[r, c + 1] = True
+                pairs += hall.private_neighbour_core(big, T).sum() == 2
+    assert pairs > 0
+    # a block (still life) peels completely: its corner cells have private dead neighbours
+    blk = np.zeros((4, 4), dtype=np.int64)
+    blk[1:3, 1:3] = 1
+    t = life.cell_types(blk, blk)
+    assert not hall.private_neighbour_core(t, t == 3).any()

@@ -262,6 +262,29 @@ cells that sends each stator to one of its 8 neighbours.
   by rotor rows). With Life imposed on a whole torus the caps need as many dead cells as the
   matching requires: tight, not violated.
 
+**Proof strategies proposed in an outside discussion (2026-11-25), checked.** A separate chat
+proposed a proof programme for H1: local counting, minimal Hall violators, discharging,
+matrix-rank and C₂-representation reformulations, and a "private neighbour" induction. Status of
+each piece:
+
+| suggestion | verdict |
+|---|---|
+| Every stator has d ≥ s + 2 dead neighbours (survival in both phases: s + a ≤ 3, s + b ≤ 3); with p = a + b, q = a − b per cell, the A- and B-rotor neighbours of a stator differ by at most 1 | true and elementary; implied by every window LP; useful as lemmas in a written proof |
+| Hall's condition for \|T\| ≤ 3, by hand | true; already superseded by SAT: no violator fits in a 4×4 box (October, archive "H1") |
+| A minimal violator has \|N_D(T)\| = \|T\| − 1, every dead neighbour shared by ≥ 2 members, and is connected through shared dead neighbours | standard (Hall, König); the box violators have this shape. The "shared by ≥ 2" condition alone gives no leverage (next row) |
+| **"Every finite stator set has a stator with a private dead neighbour"** (would give H1 by induction) | **false in real oscillators**: two adjacent stators of the 8×14 witness share all four of their dead neighbours (Hall still holds, 4 ≥ 2); in all three witnesses every dead neighbour of a stator touches ≥ 2 stators, and peeling a block of 3×3 periods leaves 98% of its stators (`hall.private_neighbour_core`, test). No order-based induction of this kind can work |
+| Discharging with weights 1/d(x), or other local weights | already refuted: uniform weights overload a dead cell by 1.33 on small tori, weights 1/(stators around the dead cell) by 1.12–1.22 on the witnesses; and any rule of fixed radius is a window certificate, so it inherits the fakes of track A. A discharging proof needs unbounded information (alternating paths, or potentials like the Hall leads, which stay ≤ 4) |
+| Generic-rank (Edmonds matrix) and C₂-representation reformulations | equivalent restatements; no new constraint seen |
+| Submodular Hall surplus, uncrossing | the lattice of tight sets: idea 5 |
+| Minimal violators by SAT on connected stator clusters, then exclude them using the rotor rules | the October box search, now continued (idea 12; `search/logs/hall_violator_margin.log`): with Life imposed on k cells of margin around a 5×5 box, violators exist for **every k ≤ 6** (Life on a 17×17 region). The k = 5 one is tiny: 6 stators in two columns three rows tall, sharing 5 dead cells between and beside them, surrounded by rotors (k = 1: stator rows capped by rotor rows). **So no lemma that looks within 6 cells of a violator can exclude it**; the obstruction is as non-local as the fakes of track A |
+
+Net effect: nothing here closes H1, and the private-neighbour induction is ruled out. The
+programme "minimal violator, local SAT, then a lemma from the reason it fails to close" is plan
+item 4 below. The margin search says the reason lies more than 6 cells away. The next step is to
+fix the shape of a small violator (the 6-stator double column) and ask whether it extends to a
+whole torus or to a family; there it must fail (H1 holds in every family with |a| + |b| ≤ 10),
+and the way it fails is the candidate lemma.
+
 **Plan, falsification first.**
 1. *Exact tests at scale* (days; cluster for the largest).
    - Families with |a| + |b| = 9–11 (needs the labelled graph in C: (10,1) has 10⁸ core states).
@@ -338,6 +361,7 @@ Lean check arrays for a sector theorem if Q1 and Q3 come back favourable.
 | 9 | Automaton potentials learned from fakes (track C) | features that separate the strips of the 3×9 fake | the fake's death height drops, or not | pilot negative (hand-picked features) |
 | 10 | H1 certificates in Lean per family | export the labelled potential for (3,1) | a verified family, cost known | not started |
 | 11 | What the (10,1) and (7,4) oscillators are | pictures, strip decomposition, symmetry | a description that predicts the next one | not started |
+| 12 | Hall violators under growing margins (track B.4) | `search/hall_violator_sat.py`, `MARGIN=k`, box 5×5 then 6×6 | an UNSAT margin (a theorem for that box), or violators that survive every margin tried | k = 1–6 SAT (2026-11-25): a 6-stator violator is consistent with Life on a 15×15 region (k = 5); next: fix its shape, extend to tori and families |
 
 Number 11 is cheap and may matter most for track A: if the density-1/2 oscillators of (a,1) form
 a recognizable series, the staircase question becomes a question about that series.

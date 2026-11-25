@@ -69,6 +69,45 @@ def matching_on_torus(A: np.ndarray, B: np.ndarray, radius: int = 1) -> tuple[in
     return len(S), len(D), int((match >= 0).sum())
 
 
+def private_neighbour_core(ty: np.ndarray, T: np.ndarray, periodic: bool = False) -> np.ndarray:
+    """The largest subset of the stator set ``T`` in which no stator has a *private* dead neighbour
+    (a dead cell adjacent to it and to no other member).
+
+    A stator with a private dead neighbour belongs to no such subset, so removing all of them
+    repeatedly leaves the largest one, whatever the order.  The result is empty iff every subset of
+    ``T`` has a stator with a private dead neighbour.  That is the "private neighbour" strengthening
+    of H1: if it held for every finite stator set, H1 would follow by induction (match the stator to
+    its private dead neighbour, which no other member needs, and remove it).
+
+    ``ty``: cell types (:func:`life.cell_types`; 0 = dead, 3 = stator).  ``periodic``: the array is
+    a torus (``T`` may then be the whole periodic stator set); otherwise cells outside the array
+    count as not dead, so ``ty`` should extend one cell beyond ``T``.
+    """
+    dead = ty == 0
+    T = T.copy()
+    shifts = [(dr, dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1) if dr or dc]
+
+    def shift(x, dr, dc):
+        if periodic:
+            return np.roll(x, (dr, dc), axis=(0, 1))
+        out = np.zeros_like(x)
+        H, W = x.shape
+        out[max(dr, 0):H + min(dr, 0), max(dc, 0):W + min(dc, 0)] = x[max(-dr, 0):H - max(dr, 0),
+                                                                       max(-dc, 0):W - max(dc, 0)]
+        return out
+
+    while True:
+        cnt = sum(shift(T.astype(np.int8), dr, dc) for dr, dc in shifts)
+        priv = dead & (cnt == 1)
+        has = np.zeros_like(T)
+        for dr, dc in shifts:
+            has |= shift(priv, dr, dc)
+        rm = T & has
+        if not rm.any():
+            return T
+        T &= ~rm
+
+
 # ---------------------------------------------------------------------------------------------
 # families
 # ---------------------------------------------------------------------------------------------

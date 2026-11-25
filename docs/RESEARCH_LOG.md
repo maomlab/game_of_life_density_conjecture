@@ -108,6 +108,28 @@ holds in every family with |a| + |b| ≤ 10. The largest lead keeps growing slow
 |a| + |b| = 8, 3 at 9, 4 at 10–11). The next families, (11,1) and (7,5), need the cores of the
 closure units `30`, `31`; unit `60` now tests them (the old units `60`, `61` are replaced).
 
+### Outside proof suggestions for H1, checked
+
+A proof programme for H1 from a separate chat (local counting, minimal violators, discharging,
+rank and C₂ reformulations, a "private neighbour" induction) was checked against the project's
+data; verdicts are in the roadmap (track B). New computations:
+
+- **The private-neighbour strengthening is false.** "Every finite stator set contains a stator
+  with a dead neighbour adjacent to no other member" would give H1 by induction. In the 8×14
+  witness two adjacent stators share all four of their dead neighbours (Hall still holds, 4 ≥ 2).
+  In all three witnesses every dead neighbour of a stator touches at least two stators, and
+  peeling (removing stators with a private dead neighbour until none is left) keeps 60 936 of
+  the 62 208 stators of a block of 3×3 periods of the (10,1) oscillator.
+  `hall.private_neighbour_core`; test.
+- **Violators survive wide margins.** `search/hall_violator_sat.py` now takes `MARGIN=k` (Life on
+  k cells around the m×m box). For m = 5 a violator exists for every k ≤ 6 (17×17 region with
+  Life everywhere; `search/logs/hall_violator_margin.log`). At k = 5 it is 6 stators in two columns
+  (rows 0, 2, 4; columns 0, 2) with 5 dead neighbours, the rest of their neighbours rotors. So a
+  lemma excluding violators must look more than 6 cells away.
+- **The 6-stator double column does not close on small tori.** With U fixed to that shape and Life
+  on the whole torus (`FIXU`, `SLACK`): no configuration on the 8×8 and 10×10 tori has it with
+  ≤ 5 dead neighbours, or even ≤ 6 (tight). Larger tori: `search/logs/hall_violator_double_column.log`.
+
 ### Chains of 4-hour jobs; exact refinement at 3×9
 
 - Every unit can now run as a chain of dependent SLURM jobs of at most 4 hours with `nice` 100
