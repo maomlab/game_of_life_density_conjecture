@@ -11,3 +11,4 @@ hall_fam (8,3) king: core 15148588, labelled states 3846788171, labelled edges 6
   peak RSS 4.0 GiB
 hall_fam (9,2) king: core 33780192, labelled states 7617277301, labelled edges 11829213907, passes 101, max deficiency 0, max lead 4, diverged 0, holds 1 (303s)
   peak RSS 8.1 GiB
+hall_fam (10,1) king: stopped 2026-11-25 after about 560 passes (7.7 s per pass, 23 GB) without converging; withdrawn because H1 is false in general (the other families of this log converged in 94-101 passes, so (10,1) may contain a violator; not pursued)

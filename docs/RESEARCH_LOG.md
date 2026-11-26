@@ -101,12 +101,14 @@ and on the orth/diag controls up to the size of the potentials after divergence 
 | (7,4) | 7 649 034 | 2 068 323 471 | 3 271 796 329 | 95 | 3 | 67 s, 2.3 GB |
 | (8,3) | 15 148 588 | 3 846 788 171 | 6 103 882 259 | 94 | **4** | 124 s, 4.0 GB |
 | (9,2) | 33 780 192 | 7 617 277 301 | 11 829 213 907 | 101 | **4** | 303 s, 8.1 GB |
-| (10,1) | 100 378 987 | 20 766 030 381 | | still running (pass 280 after 37 min) | | 23 GB |
+| (10,1) | 100 378 987 | 20 766 030 381 | | stopped after about 560 passes without converging (see below) | | 23 GB |
 
 No Hall violator in (9,1) and in the four families with |a| + |b| = 11 that have finished, so H1
 holds in every family with |a| + |b| ≤ 10. The largest lead keeps growing slowly (2 up to
-|a| + |b| = 8, 3 at 9, 4 at 10–11). The next families, (11,1) and (7,5), need the cores of the
-closure units `30`, `31`; unit `60` now tests them (the old units `60`, `61` are replaced).
+|a| + |b| = 8, 3 at 9, 4 at 10–11). (10,1) was stopped after about 560 passes (72 min) once H1 had fallen
+(next entry): a family test can then only say that one family is too symmetric for a violator.
+It had not converged where the others needed 61–117 passes, so (10,1) may well contain one. The
+H1 units `60`, `61` are withdrawn.
 
 ### H1 is false: a Hall violator on the 20×20 torus
 
@@ -177,6 +179,45 @@ data; verdicts are in the roadmap (track B). New computations:
   only where a new factor appears) and checks B x = b in integers, is tried every 2 048 bits
   above 4 096, and the refinement may go to 2^18 bits. Restarted locally; unit `41` does the same
   as a chain.
+
+### Re-evaluation after H1; excess profiles; rotors die of overcrowding
+
+The strategy changes are in the roadmap (section 4, "Re-evaluation after the fall of H1"). The
+measurements behind them:
+
+- **Excess profile of boxes** (`search/excess_sat.py`; logs `search/logs/excess_*.log`). M(n) is
+  the largest #S − #D of an n×n box over all patches with Life (both directions) on the box plus a
+  margin, by incremental SAT (CaDiCaL, a totalizer on the excess). It bounds every n×n box of
+  every real configuration.
+
+  | n | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | still lifes, margin 1 | 1 | 4 | 3 | 8 | 7 | 12 | 11 | 16 | 15 | 20 |
+  | period 2, margin 1 | 1 | 4 | 3 | 8 | 7 | 12 | 11 | | | |
+  | period 2, margin 2 | 1 | 4 | 3 | 8 | 7 | 12 | | | | |
+  | period 2 with a radius-1 Hall violator, margin 2 | | | | | 5 | | | | | |
+
+  So M = 2n for even n and 2n − 3 for odd n. The optimal patches are concentric square rings of
+  stators (Elkies' example), so at these sizes period 2 adds nothing to the excess of a box. A
+  violator costs 2 at n = 5. Period 2 at margin 1 took 3.7 s, 8.6 s and 604 s for n = 5, 6, 7;
+  larger n are running.
+- **Always-dead cells are not dense.** The double stripes have no stators and no dead cells, so
+  boxes free of dead cells exist at every size (SAT finds them at once). This is why BD does not
+  imply any H1_R.
+- **Every rotor cell of every known density-1/2 configuration dies of overcrowding.** On the nine
+  kinds of density-1/2 period-2 cycles of tori with ≤ 32 cells (`search/p2_split.py`, `REPS`)
+  and the three witnesses, every rotor cell has 4–6 live neighbours in the generation where it is
+  alive; none dies of isolation. No window of the base set, A1, A2 or A3 has a rotor dying of
+  isolation at its centre, while 72 of the 3 103 admissible classes (1 008 of 44 919 codes) do.
+  This explains the old failure of "Elkies on each phase", which needs live cells with ≤ 3 live
+  neighbours: the stators always qualify (s + a ≤ 3, s + b ≤ 3), and the rotors never do.
+- **The (10,1) H1 run was stopped** after about 560 passes; H1 is false in general, so a family
+  test only shows that one family is too symmetric. Units `60`, `61` withdrawn.
+- **The 6×6 and 7×7 radius-2 boxes** had not been started, although the previous entry's roadmap
+  text said so; they are running now.
+- **SAT closure on tori** (`search/torus_sat.py`): density ≥ 1/2 and a window outside a given
+  allowed set, or density > 1/2, on tori with any shear. Validation against the 8×14 witness
+  (allowed set "base") has run for more than 20 minutes: the density constraint makes SAT slow.
 
 ## 2026-11-14
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-Written 2026-11-14. This replaces the roadmap and log of 2026-10-30 to 2026-11-09, which is kept
+Written 2026-11-14; section 4 re-evaluated on 2026-11-25 after H1 was refuted. This replaces the roadmap and log of 2026-10-30 to 2026-11-09, which is kept
 unchanged in [`docs/archive/`](docs/archive/ROADMAP_2026-10-30_to_2026-11-09.md). Dated entries
 from now on go to [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md); this file states the current
 strategy and is rewritten when the strategy changes.
@@ -166,12 +166,70 @@ verified bounds unless marked ≥ (lower bounds from class-restricted LPs).
    density ≤ 1/2 + Λ·(glue frequency) with Λ > 0, never a cost.
 
 So track A can deliver sector theorems and decide whether the staircase ends. A proof of the
-period-2 conjecture needs an argument that is not a window certificate. Track B is our candidate (its first form, H1, is false; the radius-2 form H1₂ is open).
+period-2 conjecture needs an argument that is not a window certificate. Tracks B and S are our
+candidates (the first form of B, the matching conjecture H1, is false; section 4 says what
+replaces it).
 
 ## 4. Strategy
 
-Three tracks. A is computation-driven and mostly waits for the cluster. B is the new idea and
-needs thinking plus small exact computations. C holds ideas in reserve.
+Four tracks. A is computation-driven and mostly waits for the cluster. B (isoperimetric
+statements) and S (structure of the density-1/2 configurations) need thinking plus small exact
+computations, and run locally while the cluster works. C holds ideas in reserve.
+
+### Re-evaluation after the fall of H1 (2026-11-25)
+
+**What the counterexample teaches.**
+
+1. **Tests on symmetric configurations are weak evidence for statements about finite sets.** H1
+   held in every family with |a| + |b| ≤ 11 (up to 2·10¹⁰ labelled states), every vertical period
+   ≤ 7 and every torus with ≤ 30 cells, and failed on a 20×20 torus. A Hall violator is a small,
+   asymmetric object, and a family forces it to repeat along the family vector. From now on, a
+   statement about finite sets is tested first by local SAT (boxes with growing margins, then
+   tori). Families and vertical periods stay the tool for statements about densities and window
+   classes. The (10,1) H1 run was stopped and the H1 units `60`, `61` are withdrawn.
+2. **Matching at a fixed radius is not the natural scale-free statement.** The double stripes
+   (B = complement of A) contain no stators and no dead cells, so dead cells are not dense
+   (SAT: boxes without a dead cell exist at every size). Suppose stators line a long interface with
+   such a rotor-only region and the interface carries positive excess per unit of length. Then
+   every H1_R is false, while the density conjecture can still hold. The weakest isoperimetric
+   statement that still implies the conjecture is BD below, and it is immune to this.
+3. **The window barrier stands. The way around it is existence, not local rules.** A discharging
+   rule, a local matching rule or any other rule of fixed radius is a window certificate and
+   inherits the fakes. "A matching exists" and "a flow exists" escape this; so do bounded
+   potentials that are not continuous (B.3). Fakes do not refute BD: a fake lives in 3-column
+   strips whose boundary is as long as their area, and its excess per row (≈ 0.008 at 3×11) is far
+   below a boundary term.
+
+**The ladder of statements.** Each one implies the next, and the last is the conjecture:
+
+    H1 (false)  ⇒  H1₂  ⇒  H1_R  ⇒  BD  ⇒  density ≤ 1/2 for period 2,      and   PD ⇒ density ≤ 1/2.
+
+- **BD (bounded discrepancy):** there is a constant C such that #S(Q) − #D(Q) ≤ C·|∂Q| for every
+  finite region Q of every period-2 configuration (∂Q: the cells adjacent to Q). By max-flow
+  min-cut (and compactness for the plane), **BD is equivalent to a transport statement:** one unit
+  can be sent from every stator along king edges to the dead cells, with at most C units on any
+  edge and at most one unit absorbed by any dead cell. Matching at radius R is transport at
+  distance ≤ R, so H1_R ⇒ BD; BD allows transport over any distance, through rotor regions.
+- **PD (patch dominance):** M_P2(n) = M_SL(n), where M(n) is the largest excess #S − #D of an n×n
+  box over all patches with Life imposed on the box and a margin (SAT, `search/excess_sat.py`),
+  for period-2 patches and for still lifes. Every box of a real configuration is such a patch.
+  PD together with a linear bound on M_SL (measured below; for genuine still lifes the Lean
+  matching theorem gives at most the 4n + 4 cells around the box) bounds #S − #D on every n×n box
+  by O(n), hence density ≤ 1/2 + O(1/n) for every n: the conjecture.
+  Measured (2026-11-25): **M_SL(n) = 2n for even n and 2n − 3 for odd n, n ≤ 10, attained by
+  concentric square rings (Elkies' example); M_P2(n) is the same for n ≤ 7 with a margin of 1, and
+  n ≤ 6 with a margin of 2** (larger n running). At these sizes period 2 adds nothing to the
+  excess a box can carry.
+
+**What changes in the plan.**
+
+- Track B is now about BD and PD; H1₂ stays as the strongest open rung and is tested only by
+  local SAT. Family and vertical-period tests of matching conjectures are dropped.
+- A new track S collects structural conjectures about density-1/2 configurations. They are cheap
+  to test and give lemmas that a proof of BD or PD would use.
+- Track A is unchanged. Its question Q3 (is A3 complete?) gets a local complement: SAT on tori of
+  100–200 cells, far beyond the exhaustive limit of 50 (`search/torus_sat.py`).
+
 
 ### Track A: the closure loop, and sector theorems
 
@@ -208,7 +266,7 @@ needs thinking plus small exact computations. C holds ideas in reserve.
   module from 266 s and 19.8 GB to 42 s and 8 GB. The 3×8 data must be regenerated (a mask bug,
   fixed in the generator), then the whole 3×8 check timed.
 
-### Track B: matching conjectures (H1 is false; H1₂ is open)
+### Track B: isoperimetric statements (H1 is false; H1₂, BD and PD are open)
 
 **H1.** In every period-2 configuration there is an injection from the stators to the always-dead
 cells that sends each stator to one of its 8 neighbours.
@@ -235,15 +293,18 @@ periods ≤ 7: the violator needs a larger, less symmetric configuration). The d
 no violating completion on the 8×8 … 18×18, 12×18 and 14×20 tori, and needs at least 9 dead
 neighbours on the 12×12 torus.
 
-**The working conjecture is now H1₂**, as the plan below decided in advance: every stator can be
+**H1₂ is the strongest open rung**, as the plan decided in advance: every stator can be
 matched injectively to an always-dead cell within Chebyshev distance 2. H1₂ still implies the
 period-2 density conjecture by the same count (boundary of width 2). On the counterexample torus
 the radius-2 matching is perfect, and the six stators of U have 19 dead cells within distance 2.
 First test: **no radius-2 violator fits in a 4×4 or a 5×5 box** (SAT with Life on 2 cells of
 margin, `RADIUS=2 MARGIN=2`; UNSAT is a proof for those boxes, since every real configuration
-satisfies the clauses). The 5×5 box is where radius-1 violators first appear. 6×6 and 7×7 next (`search/logs/hall2_violator_box.log`).
+satisfies the clauses). The 5×5 box is where radius-1 violators first appear. 6×6 and 7×7 are
+running (`search/logs/hall2_violator_box.log`).
 
-**Evidence.**
+**Evidence for H1, kept for the record.** The family and vertical-period results remain true, but
+the re-evaluation above explains why they were weak evidence. The slab excess and the still-life
+theorem are evidence for BD and PD.
 - All 136 807 period-2 orbits on tori ≤ 30 cells (29 and 30 cells: new), 26 100 still lifes on
   tori ≤ 20 cells, the 19 atlas patterns, and the three witness oscillators (perfect matchings:
   these have #S = #D).
@@ -277,14 +338,9 @@ satisfies the clauses). The 5×5 box is where radius-1 violators first appear. 6
   overload by 12–22% on the three witness oscillators. In the witnesses every stator–dead edge
   lies in some perfect matching and no stator has a forced partner: matchings are plentiful, yet
   not given by these rules.
-- The largest lead (stators of U minus their dead neighbours, counted over a prefix of the word)
-  is ≤ 2 in every family tested, while the density potentials grow with the family (up to 8).
 - The slab excess: for vertical periods p = 4…8 the largest excess #S − #D of any block of
   consecutive columns is exactly p, one cell per row, attained by a single column of stators.
-  H1 predicts at most 2p.
-- Local violators exist when Life is imposed only near U (a 5×5 box; bands of stator rows capped
-  by rotor rows). With Life imposed on a whole torus the caps need as many dead cells as the
-  matching requires: tight, not violated.
+  H1 predicts at most 2p; this is BD on slabs with C = 1/2.
 
 **Proof strategies proposed in an outside discussion (2026-11-25), checked.** A separate chat
 proposed a proof programme for H1: local counting, minimal Hall violators, discharging,
@@ -307,41 +363,66 @@ pushed one step further than proposed, refutes H1 itself. Every suggestion above
 H1₂ (radius 2), with weaker local inequalities (a stator has at least s + 2 dead neighbours
 within distance 1, and many more within distance 2).
 
-**Plan, falsification first.**
-1. *H1₂ under the same tests that H1 passed, and the one it failed* (days, local first).
-   - Radius-2 violator search by SAT: boxes, growing margins, then the shapes that survive on
-     whole tori (`search/hall_violator_sat.py` needs a radius parameter). This search found the
-     H1 counterexample in minutes, so it is the first test for H1₂.
-   - The smallest torus and the smallest family containing an H1 violator (the double column
-     needs more than 18×18; other shapes may need less); how violators look in general (all
-     ≤ 6 stators?). This measures how far H1 is from true: if violators are rare and isolated,
-     a weighted or radius-2 statement has room.
-   - Families and vertical periods for H1₂ (`hall_fam` with a window of 4r + 1 cells: the
-     distance-2 neighbours lie two family periods away).
-   - Decision: a radius-2 violator kills H1₂; then R = 3, and so on. If the needed radius grows
-     with the scale, matching at bounded radius is dead and track B must change form.
-2. *The tight sets* (thinking plus small computations). In a density-1/2 oscillator the matching
-   is perfect and the sets with |N_D(U)| = |U| form a lattice (Dulmage–Mendelsohn). Describe it
-   for the witnesses and the stripe phases. A proof has to be exact there.
-3. *H1 for still lifes: done, in Lean.* The machinery (bitsliced check of a local rule, Hall's
-   theorem for infinite families from Mathlib) is reusable for any decorated certificate. For period 2
-   the same LP with 3×3 pair-window context cannot succeed on locally valid patches (it would be
-   a 5×5 window certificate); on real data, each of the three witnesses alone has a perfect rule
-   with 3×3 context, the three together need 5×5 context (least load 1.056 with 3×3).
-4. *Proof attempts for period 2.* Candidates, all open:
-   - an inductive construction of the matching row by row, with an invariant on the frontier
-     found by counterexample-guided search (the invariant is a local constraint on configurations
-     decorated with matching arrows; the search is SAT on patches);
-   - a structure lemma for minimal Hall violators (connected, bounded by rotor caps) and an
-     impossibility lemma for the caps, as the torus computation suggests;
-   - family-by-family certificates in Lean: the Hall potentials are tiny (≤ 4), so "H1 holds in
-     family (a,b)" may be far cheaper to verify than the density bound was (less interesting now
-     that H1 is false in general).
+**Plan (re-evaluated 2026-11-25).**
 
-**Risk.** H1 is stronger than the conjecture and could be false while the conjecture is true.
-This happened on 2026-11-25 (above), and step 1 found it cheaply. The same risk applies to H1₂. Proving H1 in general is at least as hard as the
-conjecture; what it offers is a different kind of statement (an isoperimetric inequality for
-finite sets) that is closer to pencil-and-paper combinatorics than a 10¹⁶-word LP.
+1. *H1₂ by local SAT only* (running). Boxes with a margin of 2: no radius-2 violator in 4×4 or
+   5×5; 6×6 and 7×7 running (`search/logs/hall2_violator_box.log`). Then growing margins and
+   tori, as for H1. A radius-2 violator moves the matching rung to R = 3 but leaves BD intact.
+2. *The excess profile M(n)* (running; PD and BD). Period 2 against still lifes, margins 1 and 2,
+   as far as SAT reaches (n = 7 with a margin of 1 took 10 min, so n = 8–9 takes hours). Each query
+   "M(n) ≥ t?" is an independent SAT job, so larger n can go to the cluster as a batch of
+   single-core jobs, one per t (they fit 4-hour jobs only if each solve does). Decision:
+   M_P2(n) > M_SL(n) at some n refutes PD; look at the patch, which shows how period 2 beats
+   still lifes at a boundary. M_P2(n) − 2n growing without bound refutes BD for boxes, which
+   would be the first sign of a counterexample.
+3. *What a violator costs.* M(n) with a radius-1 violator in the box: 5 against 7 at n = 5
+   (running for n = 6–8). If a violator always costs excess, then H1 holds wherever the excess
+   is maximal (track S, S2).
+4. *Interfaces with the double stripes.* The excess per unit of length that a stator-lined
+   interface with a rotor-only region can carry, by SAT on strips of vertical period p with a
+   band of forced double stripes. Positive: every H1_R is false; BD is unaffected. Zero or
+   negative: the matching ladder survives this obstruction.
+5. *Proof attempts for BD* (thinking):
+   - **B.1 Strips of bounded width.** λ(w) = lim_L max(#S − #D)/L over w×L strips, with Life imposed
+     on the strip, is a max-plus spectral radius over the row states of the strip: an exact
+     finite computation for each w (the vertical-period machinery, with free side columns). BD for
+     strips is "λ(w) bounded"; the conjecture is "λ(w)/w → 0". The sequence itself is a new
+     measurement; if λ(w) is constant from some w on, that is a theorem for all strips and the
+     shape of an induction on width.
+   - **B.2 Flows with local consistency.** Decorate a configuration with a current φ on king
+     edges (|φ| ≤ C, divergence 1 at stators, at most −1 at dead cells, 0 at rotors). This is
+     a local constraint on a decorated configuration, but the current can carry excess over any
+     distance, so it is not a window certificate. By compactness BD holds iff every patch has a
+     decoration, a statement about a decorated subshift of finite type that SAT can test on
+     patches and that may be provable by a finite set of local repair moves (the Lean pattern of
+     `stillLife_matching`, with currents in place of arrows).
+   - **B.3 Bounded potentials that are not continuous.** If g is bounded and measurable and
+     1_S − 1_D ≤ Σ_i (g∘σ_i − g) pointwise, then every invariant measure has μ(S) ≤ μ(D). The window
+     LPs search continuous g only, and the fakes show that no continuous g reaches 1/2 on
+     enumerable windows. A bounded but discontinuous g is not blocked by them. The family Hall
+     leads (≤ 4, defined by suprema over paths) are the one-dimensional example; in the plane the
+     candidates are suprema of excess minus boundary over finite regions in a half-plane, which
+     are bounded when BD holds. The lemma itself is short and belongs in Lean.
+
+**Risk.** BD is stronger than the conjecture (it bounds fluctuations, not only densities) and could
+fail while the conjecture holds, if excess can accumulate like n^(1+ε) on n×n boxes without reaching
+a positive density. Step 2 measures exactly this. PD is sharper still and may fail by a boundary
+constant; then BD is the fallback. H1 showed that cheap local SAT finds such failures early,
+so steps 1–4 come before any proof attempt.
+
+### Track S: structure of the density-1/2 configurations
+
+The measures of density 1/2 (the "ground states") are where a proof must be exact. Every
+conjecture here is tested on the known kinds: the nine density-1/2 cycles on tori with ≤ 32
+cells, the three witnesses (`src/gol_density/data/witnesses.json`) and the allowed sets.
+
+| | conjecture | evidence (2026-11-25) | use |
+|---|---|---|---|
+| S1 | **Rotors die of overcrowding**: in a density-1/2 configuration every rotor cell has ≥ 4 live neighbours in the generation where it is alive, so it never dies of isolation. Quantitative form: density ≤ 1/2 − c·(frequency of isolation deaths) | all 12 known kinds (every rotor cell, 4–6 live neighbours); no window of base, A1, A2, A3 has a rotor dying of isolation at its centre, while 72 of the 3 103 admissible classes do | an A-rotor then has more A-rotor than B-rotor neighbours (s + a ≥ 4 > 3 = s + b), so rotors clump by phase. The quantitative form is one LP (coupled thin LP with the objective shifted by λ·(isolation windows)); if it holds, the sector that matters shrinks by 72 classes |
+| S2 | **Violators cost excess**: a Hall violator forces a deficit nearby, so H1 holds wherever the excess is maximal (in every density-1/2 configuration) | the 20×20 counterexample has density 0.42; M(5) = 7, but 5 with a violator; all density-1/2 tori ≤ 30 cells and the witnesses have perfect matchings | the matching form of track B survives on the ground states, which is where a proof is tight |
+| S3 | **Patch dominance** (PD above) | M_P2 = M_SL up to n = 7 | reduces period 2 to Elkies on boxes |
+| S4 | **Ground states are stripe backgrounds with defects**: the witnesses look like a background of alternating stator and dead lines carrying 2×2 rotor blocks and stator bars in a periodic arrangement | pictures of the three witnesses | if it holds, A∞ is generated by a finite list of defects and the staircase question becomes a question about how defects can be spaced (idea 11) |
+| S5 | **Rotor-only regions do not feed stators**: an interface between a double-stripe region and anything else carries excess ≤ 0 per unit of length | none yet (track B, step 4) | decides whether some H1_R can be true |
 
 ### Track C: in reserve
 
@@ -362,8 +443,8 @@ Work units are in `hpc/units/`; how to run them and bring results back is in `hp
 First round 2026-11-15 to 11-19 (research log, 2026-11-25): image and CUDA path work; Q1
 answered up to 3×12 (3×11 = 0.501292, the known fake); 3×12/3×13 solves and all closure units
 failed (time limits; a thread bug in the C tools), all causes fixed. Second round: closures `30`–`33`
-again, `01` (multi-GPU benchmark) then `12` (3×13), `20`–`22`, `60`–`61` (H1 in families with
-|a| + |b| = 10, 11).
+again, `01` (multi-GPU benchmark) then `12` (3×13), `20`–`22`, `41` (exact A3 at 3×9). The H1
+units `60`, `61` are withdrawn (H1 is false).
 
 | question | units | what the answer changes |
 |---|---|---|
@@ -372,28 +453,34 @@ again, `01` (multi-GPU benchmark) then `12` (3×13), `20`–`22`, `60`–`61` (H
 | **Q3.** Is A3 closed at the next scale? | `30`, `31`, `32`, `33` | the main decision of track A (grow again, or stable) |
 | Exactness and reproducibility | `40`, `50` | exact LP values; a clean Lean build with the axiom audit |
 
-To add after the first results: H1 at scale (track B, step 1) once the labelled graph is in C;
-Lean check arrays for a sector theorem if Q1 and Q3 come back favourable.
+To add after the first results: the excess profile M(n) for n ≥ 9 as a batch of single-core
+SAT jobs (track B, step 2); Lean check arrays for a sector theorem if Q1 and Q3 come back
+favourable.
 
 ## 6. Open ideas, ranked
 
 | # | idea | first step | stop when | state |
 |---|---|---|---|---|
-| 1 | **H1₂ (radius-2 matching)**, falsification first (track B.1) | radius-2 violator SAT: boxes, margins, tori | a radius-2 violator (then R = 3), or none at the sizes where H1 failed | H1 itself is **false** (20×20 torus, 2026-11-25) after holding in all families with \|a\|+\|b\| ≤ 10 (`hall_fam`, C) |
-| 2 | Closure at the next scale (Q3) | cluster units 30–33 | new classes found or not | units written |
-| 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×10 done locally |
-| 4 | H1 for still lifes by a local rule (track B.3) | – | – | **done**: `stillLife_matching` in Lean |
-| 5 | Tight sets of the matching (track B.2) | Dulmage–Mendelsohn decomposition on the witnesses | a description, or no pattern | not started |
-| 6 | Exact vertex at scale (track A) | adaptive iterative refinement (done: A3 3×7 = 137/272, 3×8 = 351/697) | 3×9, then 3×11 | 3×8 (1.75·10⁵ variables) in 7.5 min; 3×9 next |
-| 7 | Lean packed tables at 3×8 (track A) | regenerate the 3×8 data, time all modules | under 1 CPU-hour and 10 GB, or not | one module measured |
-| 8 | Full coupled LP at 3×7, 3×8 on GPUs (Q2) | unit 22 | support listed | unit written |
-| 9 | Automaton potentials learned from fakes (track C) | features that separate the strips of the 3×9 fake | the fake's death height drops, or not | pilot negative (hand-picked features) |
-| 10 | H1 certificates in Lean per family | export the labelled potential for (3,1) | a verified family, cost known | not started; low priority now that H1 is false |
-| 11 | What the (10,1) and (7,4) oscillators are | pictures, strip decomposition, symmetry | a description that predicts the next one | not started |
-| 12 | Hall violators under growing margins (track B.4) | `search/hall_violator_sat.py`, `MARGIN=k`, box 5×5 then 6×6 | an UNSAT margin (a theorem for that box), or violators that survive every margin tried | done for H1: k = 1–6 SAT; the k = 5 shape extends to the 20×20 torus, **a counterexample to H1**. Repeat for radius 2 (idea 1) |
+| 1 | **Excess profile M(n): PD and BD** (track B, step 2) | `search/excess_sat.py`, period 2 against still lifes, margins 1–2 | M_P2 > M_SL at some n (PD false), or growth beyond linear (BD in doubt), or SAT out of reach | M_SL = 2n / 2n − 3 to n = 10; M_P2 equal to n = 7 (margin 1), n = 6 (margin 2); running |
+| 2 | Closure at the next scale (Q3) | cluster units 30–33; locally, SAT on tori of 100–200 cells (`search/torus_sat.py`) | new classes found or not | units written; torus SAT being validated (density-1/2 SAT is slow: the 8×14 control has run > 20 min) |
+| 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×11 done |
+| 4 | **S1: rotors die of overcrowding** (track S) | quantitative form: coupled thin LP at 3×6–3×8 with the objective shifted by λ·(isolation-death windows) | the value stays at the unshifted one for some λ > 0 (a theorem for that window), or not | true on all 12 known kinds and in every allowed set |
+| 5 | H1₂ by local SAT (track B, step 1) | radius-2 violators: boxes, margins, tori | a radius-2 violator (then R = 3), or none at the sizes where H1 failed | none in 4×4, 5×5; 6×6, 7×7 running |
+| 6 | Exact vertex at scale (track A) | adaptive iterative refinement (done: A3 3×7 = 137/272, 3×8 = 351/697) | 3×9, then 3×11 | 3×9 running locally (HiGHS done in 2.1 h; refinement running) and as unit `41` |
+| 7 | Strips of bounded width: λ(w) (track B, B.1) | max-plus spectral radius over the row states of a w-wide strip with free sides, w = 1, 2, 3 | λ(w) constant from some w on, or growing | not started |
+| 8 | What a violator costs; interfaces with double stripes (track B, steps 3–4; S2, S5) | `VIOL=1` in `excess_sat.py`; SAT on strips with a forced double-stripe band | a pattern, or a positive interface | violator costs 2 at n = 5; running to n = 8 |
+| 9 | What the (10,1) and (7,4) oscillators are (S4) | pictures, strip decomposition, symmetry | a description that predicts the next one | pictures made: stripe background with 2×2 rotor blocks and stator bars |
+| 10 | Tight sets of the matching (Dulmage–Mendelsohn on the witnesses) | decomposition | a description, or no pattern | not started; lower now that matching is one rung of several |
+| 11 | Lemma B.3 in Lean (bounded measurable sub-actions bound every invariant measure) | statement over the configuration space | proved | not started; short |
+| 12 | Lean packed tables at 3×8; full coupled LP at 3×7, 3×8 (Q2); automaton potentials (track C) | as before | as before | unchanged |
 
-Number 11 is cheap and may matter most for track A: if the density-1/2 oscillators of (a,1) form
-a recognizable series, the staircase question becomes a question about that series.
+Done or closed on 2026-11-25: H1 for still lifes (Lean); H1 in families (stopped: H1 is false); the
+margin search for H1 (it produced the counterexample); H1 certificates per family in Lean (no
+longer useful); Elkies applied to each phase separately, now settled (S1: in every known
+density-1/2 configuration every rotor cell dies of overcrowding, which is exactly where the
+per-phase argument fails).
+
+Ideas 1, 4 and 5 run locally while the cluster works on ideas 2, 3 and 6.
 
 ## 7. Ideas tried and closed
 
@@ -406,7 +493,8 @@ Each line: the idea, the outcome, where the details are (sections of the archive
   the "glue" of the fakes kept turning out to be genuine. ("Status of the glue line";
   "Assessment after the closure failure"; this file, section 3.)
 - *Split the rotor into two halves of degree ≤ 3 and use Elkies twice.* Four of nine types of
-  density-1/2 cycles do not split. ("Period 2: new ideas".)
+  density-1/2 cycles do not split. ("Period 2: new ideas".) The reason, found 2026-11-25: in
+  every known density-1/2 configuration every rotor cell dies of overcrowding (S1).
 - *Positive-definite / Delsarte cuts; temporal Delsarte bounds.* Nothing on 3×3 and 4×3; the
   optimum is too degenerate. ("E5" entries in the log.)
 - *Extendability pruning.* The fakes use real windows and real words. ("G2"; "Results of A".)
@@ -433,7 +521,7 @@ Each line: the idea, the outcome, where the details are (sections of the archive
 | C tools | `csrc/` | 14 programs with a Makefile; closure tests for families and vertical periods, H1 in families (`hall_fam`), torus enumeration, a DRUP checker. The long ones checkpoint before a job's deadline and resume (`deadline.h`). Wrapped and tested through the package |
 | Lean library | `GolDensity/` | 108 audited theorems; clean build ≈ 84 CPU-hours. Module names upstream of the certificate checks must not change (a rename rebuilds everything). `docs/lean.md` |
 | HPC | `hpc/` | container definitions, job generator, 17 units. First round run on the ARC H200 nodes (2026-11-15); fixes for thread counts, manifests and solver deadlines in place. Every unit can run as a chain of short jobs (`MAX_HOURS=4`, `NICE=100`) that resume from checkpoints |
-| Legacy scripts | `search/` | the 160 experiment scripts of October–November, kept runnable in place; each is named in the archived roadmap next to the result it produced. New work goes into the package |
+| Legacy scripts | `search/` | the 160 experiment scripts of October–November, kept runnable in place; each is named in the archived roadmap next to the result it produced. New work goes into the package, except the small SAT experiments of track B and S (`hall_violator_sat.py`, `excess_sat.py`, `torus_sat.py`) |
 | Papers | `paper/` | main article and the "dangerous configurations" note. Both predate A3 and need a correction paragraph (section 3) |
 
 **Known debts.**
