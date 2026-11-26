@@ -216,8 +216,11 @@ measurements behind them:
 - **The 6×6 and 7×7 radius-2 boxes** had not been started, although the previous entry's roadmap
   text said so; they are running now.
 - **SAT closure on tori** (`search/torus_sat.py`): density ≥ 1/2 and a window outside a given
-  allowed set, or density > 1/2, on tori with any shear. Validation against the 8×14 witness
-  (allowed set "base") has run for more than 20 minutes: the density constraint makes SAT slow.
+  allowed set, or density > 1/2, on tori with any shear. **It failed its controls**: no answer in
+  15 min for the 8×14 witness (allowed set "base"), none in 10 min for density > 1/2 on the 7×7
+  torus, which the exhaustive search settles in seconds. A global cardinality constraint on #S − #D
+  is too weak for CDCL here (the box version in `excess_sat.py` works only because the boxes are
+  small). Set aside; Q3 stays with the closure units.
 
 ## 2026-11-14
 

@@ -6,7 +6,8 @@ On the torus with rows 0..R-1, columns 0..C-1 and the identifications (r, c) ~ (
                 A3) at cell (0, 0): a new genuine class, or a counterexample;
   POSITIVE=1:   #S > #D (density > 1/2): a counterexample to the period-2 conjecture.
 UNSAT is exact for that torus.  The exhaustive closure tests stop at 50 cells; SAT reaches a few
-hundred.  usage (from search/): [ALLOWED=A3] [POSITIVE=1] [SHEAR=s] python3 torus_sat.py RxC [RxC ...]"""
+hundred.  Status 2026-11-25: too slow (the controls do not finish; see the research log).
+  usage (from search/): [ALLOWED=A3] [POSITIVE=1] [SHEAR=s] python3 torus_sat.py RxC [RxC ...]"""
 import os
 import sys
 import time

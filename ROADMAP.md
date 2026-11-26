@@ -227,8 +227,9 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   local SAT. Family and vertical-period tests of matching conjectures are dropped.
 - A new track S collects structural conjectures about density-1/2 configurations. They are cheap
   to test and give lemmas that a proof of BD or PD would use.
-- Track A is unchanged. Its question Q3 (is A3 complete?) gets a local complement: SAT on tori of
-  100–200 cells, far beyond the exhaustive limit of 50 (`search/torus_sat.py`).
+- Track A is unchanged. A local complement for its question Q3 (is A3 complete?), SAT on tori of
+  100–200 cells (`search/torus_sat.py`), failed its controls: the global density count makes
+  SAT too slow. Q3 stays with the closure units.
 
 
 ### Track A: the closure loop, and sector theorems
@@ -462,7 +463,7 @@ favourable.
 | # | idea | first step | stop when | state |
 |---|---|---|---|---|
 | 1 | **Excess profile M(n): PD and BD** (track B, step 2) | `search/excess_sat.py`, period 2 against still lifes, margins 1–2 | M_P2 > M_SL at some n (PD false), or growth beyond linear (BD in doubt), or SAT out of reach | M_SL = 2n / 2n − 3 to n = 10; M_P2 equal to n = 7 (margin 1), n = 6 (margin 2); running |
-| 2 | Closure at the next scale (Q3) | cluster units 30–33; locally, SAT on tori of 100–200 cells (`search/torus_sat.py`) | new classes found or not | units written; torus SAT being validated (density-1/2 SAT is slow: the 8×14 control has run > 20 min) |
+| 2 | Closure at the next scale (Q3) | cluster units 30–33; locally, SAT on tori of 100–200 cells (`search/torus_sat.py`) | new classes found or not | units written; torus SAT **failed its controls** (no answer in 15 min for the known 8×14 witness, nor in 10 min for density > 1/2 on 7×7, which the exhaustive search settles): a global count is too weak for SAT in this form; set aside |
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×11 done |
 | 4 | **S1: rotors die of overcrowding** (track S) | quantitative form: coupled thin LP at 3×6–3×8 with the objective shifted by λ·(isolation-death windows) | the value stays at the unshifted one for some λ > 0 (a theorem for that window), or not | true on all 12 known kinds and in every allowed set |
 | 5 | H1₂ by local SAT (track B, step 1) | radius-2 violators: boxes, margins, tori | a radius-2 violator (then R = 3), or none at the sizes where H1 failed | none in 4×4, 5×5; 6×6, 7×7 running |
