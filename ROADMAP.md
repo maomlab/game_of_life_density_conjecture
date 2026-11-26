@@ -56,8 +56,8 @@ Everything marked **Lean** is checked by the Lean 4 kernel with the standard axi
   period above 1/2 on tori with ≤ 32 cells.
 - The window classes on density-1/2 cycles in all those cases (the *closure tests*, section 3).
 - Coupled thin LP of the A2 sector: exactly 39/77 at 3×6; ≤ 50332051/100663296 ≈ 0.500004 at 3×11.
-- Coupled thin LP of the A3 sector: exactly 137/272 at 3×7 and 351/697 at 3×8 (rational
-  certificates verified on all 541 230 and 2 514 455 words).
+- Coupled thin LP of the A3 sector: exactly 137/272 at 3×7, 351/697 at 3×8 and **1105/2199** at 3×9 (rational
+  certificates verified on all 541 230, 2 514 455 and 11 801 724 words).
 - Coupled thin LP restricted to the 64 classes of the 3×9 optimum (all in A3) at 3×11: exactly
   1/2, rational certificate verified on all 2 124 639 words.
 - The matching conjecture H1 (section 4, track B) holds in every family with |a| + |b| ≤ 10 and
@@ -132,7 +132,7 @@ verified bounds unless marked ≥ (lower bounds from class-restricted LPs).
 | 6 | 39/77 = 0.506494 (exact) | 39/77 |
 | 7 | 0.503667 | **137/272** = 0.503676 (exact) |
 | 8 | 0.503185 | **351/697** = 0.503587 (exact) |
-| 9 | 0.502332 | 0.502501 |
+| 9 | 0.502332 | **1105/2199** = 0.502501 (exact) |
 | 10 | 0.502022 | 0.502022 |
 | 11 | **1/2** (≤ 0.500004 exact) | **0.501292** (cluster; lower and upper bound agree to 10⁻⁹) |
 | 12 | – | 0.501292 (by monotonicity from 11 and the restricted run) |
@@ -444,8 +444,9 @@ Work units are in `hpc/units/`; how to run them and bring results back is in `hp
 First round 2026-11-15 to 11-19 (research log, 2026-11-25): image and CUDA path work; Q1
 answered up to 3×12 (3×11 = 0.501292, the known fake); 3×12/3×13 solves and all closure units
 failed (time limits; a thread bug in the C tools), all causes fixed. Second round: closures `30`–`33`
-again, `01` (multi-GPU benchmark) then `12` (3×13), `20`–`22`, `41` (exact A3 at 3×9). The H1
-units `60`, `61` are withdrawn (H1 is false).
+again, `01` (multi-GPU benchmark) then `12` (3×13), `20`–`22`. Unit `41` (exact A3 at 3×9) is
+withdrawn because the local run finished (1105/2199), and the H1 units `60`, `61` are withdrawn
+because H1 is false.
 
 | question | units | what the answer changes |
 |---|---|---|
@@ -467,7 +468,7 @@ favourable.
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×11 done |
 | 4 | **S1: rotors die of overcrowding** (track S) | quantitative form: coupled thin LP at 3×6–3×8 with the objective shifted by λ·(isolation-death windows) | the value stays at the unshifted one for some λ > 0 (a theorem for that window), or not | true on all 12 known kinds and in every allowed set |
 | 5 | H1₂ by local SAT (track B, step 1) | radius-2 violators: boxes, margins, tori | a radius-2 violator (then R = 3), or none at the sizes where H1 failed | none in 4×4, 5×5; 6×6, 7×7 running |
-| 6 | Exact vertex at scale (track A) | adaptive iterative refinement (done: A3 3×7 = 137/272, 3×8 = 351/697) | 3×9, then 3×11 | 3×9 running locally (HiGHS done in 2.1 h; refinement running) and as unit `41` |
+| 6 | Exact vertex at scale (track A) | adaptive iterative refinement (done: A3 3×7 = 137/272, 3×8 = 351/697, 3×9 = 1105/2199) | 3×11 | 3×9 locally in 4.5 h (7.4·10⁵ variables; refinement to 6 164 bits); 3×11 needs the cluster |
 | 7 | Strips of bounded width: λ(w) (track B, B.1) | max-plus spectral radius over the row states of a w-wide strip with free sides, w = 1, 2, 3 | λ(w) constant from some w on, or growing | not started |
 | 8 | What a violator costs; interfaces with double stripes (track B, steps 3–4; S2, S5) | `VIOL=1` in `excess_sat.py`; SAT on strips with a forced double-stripe band | a pattern, or a positive interface | violator costs 2 at n = 5; running to n = 8 |
 | 9 | What the (10,1) and (7,4) oscillators are (S4) | pictures, strip decomposition, symmetry | a description that predicts the next one | pictures made: stripe background with 2×2 rotor blocks and stator bars |

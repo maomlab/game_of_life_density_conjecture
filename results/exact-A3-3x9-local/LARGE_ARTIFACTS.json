@@ -1,0 +1,14 @@
+[
+ {
+  "file": "basis_3x9.npz",
+  "bytes": 41431686,
+  "sha256": "00955e5391c9f476fb9b5cd68863aab27bd7fa645785b73e458833aed1a835a2",
+  "location": "/Users/maom/opt/game_of_life_density_conjecture/runs/exact-A3-3x9-local/basis_3x9.npz"
+ },
+ {
+  "file": "exact_cert_3x9.npz",
+  "bytes": 219007818,
+  "sha256": "9bdd1975355b2ea0b8105ee031b405ac55208ef268641e2d0a04b18a1a423060",
+  "location": "/Users/maom/opt/game_of_life_density_conjecture/runs/exact-A3-3x9-local/exact_cert_3x9.npz"
+ }
+]
