@@ -1,0 +1,77 @@
+# M(n), period 2, margin 1, 2026-11-26
+n = 1, margin 1: M = 1  (M/n = 1.000, 4n + 4 = 8) (0.0s)
+    SS...
+    b..SS
+    aSS.S
+    a...S
+    SSSSS
+n = 2, margin 1: M = 4  (M/n = 2.000, 4n + 4 = 12) (0.0s)
+    SSSSSS
+    S....S
+    S.SS.S
+    S.SS.S
+    a....S
+    SSSSSS
+n = 3, margin 1: M = 3  (M/n = 1.000, 4n + 4 = 16) (0.0s)
+    baS.S.a
+    S.a.Saa
+    .aSbba.
+    a.bbb.a
+    S.SbSaS
+    baa..a.
+    aaab.Sa
+n = 4, margin 1: M = 8  (M/n = 2.000, 4n + 4 = 20) (0.1s)
+    b.SSbbbb
+    .S....bS
+    a.SSSS.S
+    S.S..S.S
+    S.S..S.S
+    S.SSSS.S
+    b.....SS
+    SaaaS...
+n = 5, margin 1: M = 7  (M/n = 1.400, 4n + 4 = 24) (3.7s)
+    ab.abSS..
+    aS.....bS
+    b.SSSSS.b
+    S.S...aaS
+    S..SSS..a
+    abb...S..
+    b.SSSSS.a
+    aa.....aa
+    Sa..SSabS
+n = 6, margin 1: M = 12  (M/n = 2.000, 4n + 4 = 28) (8.6s)
+    bSSSSSSSSS
+    S........S
+    S.SSSSSS.b
+    S.S....S.S
+    S.S.SS.S.S
+    S.S.SS.S.S
+    S.S....S.S
+    S.SSSSSS.S
+    SS......SS
+    ...SSSS...
+n = 7, margin 1: M = 11  (M/n = 1.571, 4n + 4 = 32) (670.4s)
+    baaab.Sa.a.
+    aa........S
+    b.SSSSSSS.a
+    b.S.....S.b
+    a.S..SS.S.S
+    a.S.S.S.S..
+    S.S.S.S.S.b
+    b.S.S.S.S.S
+    ..SS.S.SS..
+    b....S...ab
+    SSabSba.aaS
+n = 8, margin 1: M = 16  (M/n = 2.000, 4n + 4 = 36) (239.1s)
+    b.b.ab..abab
+    Sb....b...bS
+    a.SSSSSSSS.b
+    a.S......S.S
+    b.S.SSSS.S..
+    ..S.S..S.SS.
+    a.S.S..S.S..
+    b.S.SSSS.S.b
+    a.S......S.S
+    ..SSSSSSSS..
+    a....b....SS
+    a.aab.bSbS..

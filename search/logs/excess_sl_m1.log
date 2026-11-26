@@ -1,0 +1,139 @@
+# M(n), still lifes, margin 1, 2026-11-26
+n = 1, margin 1, still lifes: M = 1  (M/n = 1.000, 4n + 4 = 8) (0.0s)
+    SSSSS
+    S....
+    .SSSS
+    ....S
+    SSSSS
+n = 2, margin 1, still lifes: M = 4  (M/n = 2.000, 4n + 4 = 12) (0.0s)
+    SSSSSS
+    S....S
+    S.SS.S
+    S.SS.S
+    S....S
+    SSSSSS
+n = 3, margin 1, still lifes: M = 3  (M/n = 1.000, 4n + 4 = 16) (0.0s)
+    SS.S...
+    ...S.SS
+    SSS.S.S
+    S...S.S
+    SSSSS..
+    .....S.
+    SSSS.SS
+n = 4, margin 1, still lifes: M = 8  (M/n = 2.000, 4n + 4 = 20) (0.0s)
+    SSSSS...
+    S.....SS
+    ..SSSS.S
+    S.S..S.S
+    ..S..S.S
+    S.SSSS..
+    S......S
+    SSSSSSSS
+n = 5, margin 1, still lifes: M = 7  (M/n = 1.400, 4n + 4 = 24) (0.2s)
+    SSS.SS.SS
+    S.......S
+    ..SS.SS.S
+    S.SS.SS..
+    S.......S
+    S.SS.SS.S
+    ..SS.SS.S
+    S........
+    .........
+n = 6, margin 1, still lifes: M = 12  (M/n = 2.000, 4n + 4 = 28) (0.2s)
+    SS.S..SSSS
+    S........S
+    ..SSSSSS..
+    S.S....S.S
+    ..S.SS.S.S
+    S.S.SS.S.S
+    ..S....S.S
+    S.SSSSSS..
+    S........S
+    SSSSSS.SSS
+n = 7, margin 1, still lifes: M = 11  (M/n = 1.571, 4n + 4 = 32) (2.1s)
+    S...S..SS..
+    .....S...SS
+    ..SSSS.SS..
+    ..S...S.S..
+    S.S.SS..S.S
+    S.SS.S.SS.S
+    S....S..S.S
+    ..SS.S..S.S
+    S.SS.SSSS.S
+    S.........S
+    S.SSSSSSSSS
+n = 8, margin 1, still lifes: M = 16  (M/n = 2.000, 4n + 4 = 36) (2.3s)
+    ....S..S....
+    ............
+    ..SSSSSSSS..
+    ..S......S..
+    S.S.SSSS.S.S
+    ..S.S..S.S..
+    ..S.S..S.S..
+    S.S.SSSS.S.S
+    ..S......S..
+    ..SSSSSSSS..
+    ............
+    ....S..S....
+n = 9, margin 1, still lifes: M = 15  (M/n = 1.667, 4n + 4 = 40) (32.6s)
+    SSSS.SSS...SS
+    S........SS.S
+    S.SS.SSSS.S.S
+    S.SS.S..S.S.S
+    S....S.S..S.S
+    ..SSSS.S.SS..
+    S.S...SS..S.S
+    ..S.S...S.S..
+    ..S.SSSSS.S.S
+    S.S.......S.S
+    ..SSSSSSSSS.S
+    S...........S
+    SSS..SSS.SSS.
+n = 10, margin 1, still lifes: M = 20  (M/n = 2.000, 4n + 4 = 44) (66.9s)
+    SS.S....S..SSS
+    S.....S.......
+    ..SSSSSSSSSS..
+    S.S........S..
+    ..S.SSSSSS.S.S
+    S.S.S....S.S..
+    S.S.S.SS.S.S.S
+    ..S.S.SS.S.S.S
+    S.S.S....S.S..
+    ..S.SSSSSS.S..
+    ..S........S.S
+    S.SSSSSSSSSS.S
+    S............S
+    .S.SS.S.S.S.S.
+n = 11, margin 1, still lifes: M = 21  (M/n = 1.909, 4n + 4 = 48) (487.8s)
+    SS.SS.......SS.
+    S.....S..S.....
+    S.SSSSSSSSSSS.S
+    ..S.........S.S
+    S.S.SSSSSSS.S..
+    ..S.S.....S.S..
+    ..S..SSSS.S.SS.
+    S.SS.S..S.S.S..
+    ..S..S..S.S.S..
+    ..S.S.SSS.S.S.S
+    S.S.SS...SS.S..
+    S.S....S....S.S
+    ..SSSSSSSSSSS..
+    S.............S
+    ....S..SSS..SSS
+n = 12, margin 1, still lifes: M = 24  (M/n = 2.000, 4n + 4 = 52) (420.2s)
+    SSSS..S..S.SSSSS
+    S..............S
+    ..SSSSSSSSSSSS..
+    S.S..........S.S
+    S.S.SSSSSSSS.S.S
+    ..S.S......S.S.S
+    S.S.S.SSSS.S.S.S
+    S.S.S.S..S.S.S..
+    S.S.S.S..S.S.S.S
+    S.S.S.SSSS.S.S.S
+    ..S.S......S.S.S
+    ..S.SSSSSSSS.S.S
+    S.S..........S..
+    S.SSSSSSSSSSSS..
+    ................
+    SS.S..SS..SSSSSS

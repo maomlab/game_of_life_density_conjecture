@@ -193,14 +193,16 @@ measurements behind them:
   | n | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
   |---|---|---|---|---|---|---|---|---|---|---|
   | still lifes, margin 1 | 1 | 4 | 3 | 8 | 7 | 12 | 11 | 16 | 15 | 20 |
-  | period 2, margin 1 | 1 | 4 | 3 | 8 | 7 | 12 | 11 | | | |
-  | period 2, margin 2 | 1 | 4 | 3 | 8 | 7 | 12 | | | | |
+  | period 2, margin 1 | 1 | 4 | 3 | 8 | 7 | 12 | 11 | 16 | | |
+  | period 2, margin 2 | 1 | 4 | 3 | 8 | 7 | 12 | 11 | 16 | | |
+
+  Still lifes continue with M(11) = 21, M(12) = 24 (8 and 7 min).
   | period 2 with a radius-1 Hall violator, margin 2 | | | | | 5 | | | | | |
 
-  So M = 2n for even n and 2n − 3 for odd n. The optimal patches are concentric square rings of
+  So M = 2n for even n, and 2n − 3 for odd n up to 9 (but 2n − 1 at n = 11). The optimal patches are concentric square rings of
   stators (Elkies' example), so at these sizes period 2 adds nothing to the excess of a box. A
-  violator costs 2 at n = 5. Period 2 at margin 1 took 3.7 s, 8.6 s and 604 s for n = 5, 6, 7;
-  larger n are running.
+  violator costs 2 at n = 5. Period 2 at margin 1 took 3.7 s, 8.6 s, 670 s and 239 s for
+  n = 5 … 8 (n = 8 is faster than 7); n = 9 is running.
 - **Always-dead cells are not dense.** The double stripes have no stators and no dead cells, so
   boxes free of dead cells exist at every size (SAT finds them at once). This is why BD does not
   imply any H1_R.
@@ -214,7 +216,16 @@ measurements behind them:
 - **The (10,1) H1 run was stopped** after about 560 passes; H1 is false in general, so a family
   test only shows that one family is too symmetric. Units `60`, `61` withdrawn.
 - **The 6×6 and 7×7 radius-2 boxes** had not been started, although the previous entry's roadmap
-  text said so; they are running now.
+  text said so. Started: **no radius-2 violator fits in a 6×6 box** (margin 2, 48 min); 7×7
+  running.
+- **Interfaces with the double stripes** (`search/interface_sat.py`, `search/dstripe_block_sat.py`;
+  `search/logs/interface_dstripes.log`). Rows periodic with period P = 4, 5, 6, 8, a band of 4
+  columns forced complementary, Life on everything else but the last column: the next 1–4
+  columns carry excess ≤ 0, and in every optimum the stripes simply continue. So the
+  hypothetical obstruction to H1_R (stators lining a rotor-only region) does not occur along
+  periodic interfaces. Without periodicity it is open: next to a finite complementary block
+  (4×4 … 8×8, Life 3 cells around it) a stator or dead cell 1–2 cells from a side is possible
+  locally.
 - **SAT closure on tori** (`search/torus_sat.py`): density ≥ 1/2 and a window outside a given
   allowed set, or density > 1/2, on tori with any shear. **It failed its controls**: no answer in
   15 min for the 8×14 witness (allowed set "base"), none in 10 min for density > 1/2 on the 7×7

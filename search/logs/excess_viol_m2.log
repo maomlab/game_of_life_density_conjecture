@@ -1,0 +1,13 @@
+# M(n), period 2 with a radius-1 Hall violator in the box, margin 2, 2026-11-26
+n = 5, margin 2, with a radius-1 violator: M = 5  (M/n = 1.000, 4n + 4 = 24) (38.5s)
+    aaSSSSSSSbb
+    bS.bb.aa...
+    .b.bb.aa.S.
+    bSaaSSSbbSa
+    .aaa...bb.a
+    .S.SSSSS.S.
+    babb...aab.
+    ...bSSSaa..
+    S.baa.bb.Sa
+    .a.aa.b.bS.
+    b..SSSSSb.a

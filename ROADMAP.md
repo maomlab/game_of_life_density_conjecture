@@ -192,7 +192,9 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
    (SAT: boxes without a dead cell exist at every size). Suppose stators line a long interface with
    such a rotor-only region and the interface carries positive excess per unit of length. Then
    every H1_R is false, while the density conjecture can still hold. The weakest isoperimetric
-   statement that still implies the conjecture is BD below, and it is immune to this.
+   statement that still implies the conjecture is BD below, and it is immune to this. (First
+   check, S5: along vertically periodic interfaces this does not happen; the double stripes just
+   continue.)
 3. **The window barrier stands. The way around it is existence, not local rules.** A discharging
    rule, a local matching rule or any other rule of fixed radius is a window certificate and
    inherits the fakes. "A matching exists" and "a flow exists" escape this; so do bounded
@@ -216,10 +218,10 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   PD together with a linear bound on M_SL (measured below; for genuine still lifes the Lean
   matching theorem gives at most the 4n + 4 cells around the box) bounds #S − #D on every n×n box
   by O(n), hence density ≤ 1/2 + O(1/n) for every n: the conjecture.
-  Measured (2026-11-25): **M_SL(n) = 2n for even n and 2n − 3 for odd n, n ≤ 10, attained by
-  concentric square rings (Elkies' example); M_P2(n) is the same for n ≤ 7 with a margin of 1, and
-  n ≤ 6 with a margin of 2** (larger n running). At these sizes period 2 adds nothing to the
-  excess a box can carry.
+  Measured (2026-11-25/26): **M_SL(n) = 1, 4, 3, 8, 7, 12, 11, 16, 15, 20, 21, 24 for
+  n = 1 … 12 (2n for even n; ≤ 2n always), attained by concentric square rings (Elkies' example);
+  M_P2(n) is the same for n ≤ 8, with a margin of 1 and with a margin of 2** (n = 9 running). At
+  these sizes period 2 adds nothing to the excess a box can carry.
 
 **What changes in the plan.**
 
@@ -298,10 +300,10 @@ neighbours on the 12×12 torus.
 matched injectively to an always-dead cell within Chebyshev distance 2. H1₂ still implies the
 period-2 density conjecture by the same count (boundary of width 2). On the counterexample torus
 the radius-2 matching is perfect, and the six stators of U have 19 dead cells within distance 2.
-First test: **no radius-2 violator fits in a 4×4 or a 5×5 box** (SAT with Life on 2 cells of
+First test: **no radius-2 violator fits in a 4×4, 5×5 or 6×6 box** (SAT with Life on 2 cells of
 margin, `RADIUS=2 MARGIN=2`; UNSAT is a proof for those boxes, since every real configuration
-satisfies the clauses). The 5×5 box is where radius-1 violators first appear. 6×6 and 7×7 are
-running (`search/logs/hall2_violator_box.log`).
+satisfies the clauses; 6×6 took 48 min). The 5×5 box is where radius-1 violators first appear.
+7×7 is running (`search/logs/hall2_violator_box.log`).
 
 **Evidence for H1, kept for the record.** The family and vertical-period results remain true, but
 the re-evaluation above explains why they were weak evidence. The slab excess and the still-life
@@ -366,11 +368,11 @@ within distance 1, and many more within distance 2).
 
 **Plan (re-evaluated 2026-11-25).**
 
-1. *H1₂ by local SAT only* (running). Boxes with a margin of 2: no radius-2 violator in 4×4 or
-   5×5; 6×6 and 7×7 running (`search/logs/hall2_violator_box.log`). Then growing margins and
+1. *H1₂ by local SAT only* (running). Boxes with a margin of 2: no radius-2 violator in 4×4,
+   5×5 or 6×6; 7×7 running (`search/logs/hall2_violator_box.log`). Then growing margins and
    tori, as for H1. A radius-2 violator moves the matching rung to R = 3 but leaves BD intact.
 2. *The excess profile M(n)* (running; PD and BD). Period 2 against still lifes, margins 1 and 2,
-   as far as SAT reaches (n = 7 with a margin of 1 took 10 min, so n = 8–9 takes hours). Each query
+   as far as SAT reaches (period 2, margin 1: n = 7 in 11 min, n = 8 in 4 min; n = 9 running). Each query
    "M(n) ≥ t?" is an independent SAT job, so larger n can go to the cluster as a batch of
    single-core jobs, one per t (they fit 4-hour jobs only if each solve does). Decision:
    M_P2(n) > M_SL(n) at some n refutes PD; look at the patch, which shows how period 2 beats
@@ -379,10 +381,10 @@ within distance 1, and many more within distance 2).
 3. *What a violator costs.* M(n) with a radius-1 violator in the box: 5 against 7 at n = 5
    (running for n = 6–8). If a violator always costs excess, then H1 holds wherever the excess
    is maximal (track S, S2).
-4. *Interfaces with the double stripes.* The excess per unit of length that a stator-lined
-   interface with a rotor-only region can carry, by SAT on strips of vertical period p with a
-   band of forced double stripes. Positive: every H1_R is false; BD is unaffected. Zero or
-   negative: the matching ladder survives this obstruction.
+4. *Interfaces with the double stripes* (first answer: no obstruction along periodic interfaces).
+   With vertical period 4–8, a band of forced double stripes leaves excess ≤ 0 in the next 1–4
+   columns, and the stripes continue in every optimum (S5). Remaining: interfaces without
+   periodicity (finite blocks can have stators or dead cells next to them locally).
 5. *Proof attempts for BD* (thinking):
    - **B.1 Strips of bounded width.** λ(w) = lim_L max(#S − #D)/L over w×L strips, with Life imposed
      on the strip, is a max-plus spectral radius over the row states of the strip: an exact
@@ -421,9 +423,9 @@ cells, the three witnesses (`src/gol_density/data/witnesses.json`) and the allow
 |---|---|---|---|
 | S1 | **Rotors die of overcrowding**: in a density-1/2 configuration every rotor cell has ≥ 4 live neighbours in the generation where it is alive, so it never dies of isolation. Quantitative form: density ≤ 1/2 − c·(frequency of isolation deaths) | all 12 known kinds (every rotor cell, 4–6 live neighbours); no window of base, A1, A2, A3 has a rotor dying of isolation at its centre, while 72 of the 3 103 admissible classes do | an A-rotor then has more A-rotor than B-rotor neighbours (s + a ≥ 4 > 3 = s + b), so rotors clump by phase. The quantitative form is one LP (coupled thin LP with the objective shifted by λ·(isolation windows)); if it holds, the sector that matters shrinks by 72 classes |
 | S2 | **Violators cost excess**: a Hall violator forces a deficit nearby, so H1 holds wherever the excess is maximal (in every density-1/2 configuration) | the 20×20 counterexample has density 0.42; M(5) = 7, but 5 with a violator; all density-1/2 tori ≤ 30 cells and the witnesses have perfect matchings | the matching form of track B survives on the ground states, which is where a proof is tight |
-| S3 | **Patch dominance** (PD above) | M_P2 = M_SL up to n = 7 | reduces period 2 to Elkies on boxes |
+| S3 | **Patch dominance** (PD above) | M_P2 = M_SL up to n = 8 (margins 1 and 2) | reduces period 2 to Elkies on boxes |
 | S4 | **Ground states are stripe backgrounds with defects**: the witnesses look like a background of alternating stator and dead lines carrying 2×2 rotor blocks and stator bars in a periodic arrangement | pictures of the three witnesses | if it holds, A∞ is generated by a finite list of defects and the staircase question becomes a question about how defects can be spaced (idea 11) |
-| S5 | **Rotor-only regions do not feed stators**: an interface between a double-stripe region and anything else carries excess ≤ 0 per unit of length | none yet (track B, step 4) | decides whether some H1_R can be true |
+| S5 | **Rotor-only regions do not feed stators**: an interface between a double-stripe region and anything else carries excess ≤ 0 per unit of length | with vertical period 4, 5, 6 or 8, a band of 4 columns of double stripes leaves excess ≤ 0 in the next 1–4 columns; in every optimum the stripes simply continue (`search/interface_sat.py`). Without periodicity, a stator or dead cell can sit 1–2 cells from the side of a finite double-stripe block when Life is imposed 3 cells around it (`search/dstripe_block_sat.py`); whether that extends is open | the obstruction to H1_R in the re-evaluation (point 2) does not occur along periodic interfaces |
 
 ### Track C: in reserve
 
@@ -463,14 +465,14 @@ favourable.
 
 | # | idea | first step | stop when | state |
 |---|---|---|---|---|
-| 1 | **Excess profile M(n): PD and BD** (track B, step 2) | `search/excess_sat.py`, period 2 against still lifes, margins 1–2 | M_P2 > M_SL at some n (PD false), or growth beyond linear (BD in doubt), or SAT out of reach | M_SL = 2n / 2n − 3 to n = 10; M_P2 equal to n = 7 (margin 1), n = 6 (margin 2); running |
+| 1 | **Excess profile M(n): PD and BD** (track B, step 2) | `search/excess_sat.py`, period 2 against still lifes, margins 1–2 | M_P2 > M_SL at some n (PD false), or growth beyond linear (BD in doubt), or SAT out of reach | M_SL known to n = 12 (≤ 2n); M_P2 equal to n = 8 at margins 1 and 2; n = 9 running |
 | 2 | Closure at the next scale (Q3) | cluster units 30–33; locally, SAT on tori of 100–200 cells (`search/torus_sat.py`) | new classes found or not | units written; torus SAT **failed its controls** (no answer in 15 min for the known 8×14 witness, nor in 10 min for density > 1/2 on 7×7, which the exhaustive search settles): a global count is too weak for SAT in this form; set aside |
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×11 done |
 | 4 | **S1: rotors die of overcrowding** (track S) | quantitative form: coupled thin LP at 3×6–3×8 with the objective shifted by λ·(isolation-death windows) | the value stays at the unshifted one for some λ > 0 (a theorem for that window), or not | true on all 12 known kinds and in every allowed set |
-| 5 | H1₂ by local SAT (track B, step 1) | radius-2 violators: boxes, margins, tori | a radius-2 violator (then R = 3), or none at the sizes where H1 failed | none in 4×4, 5×5; 6×6, 7×7 running |
+| 5 | H1₂ by local SAT (track B, step 1) | radius-2 violators: boxes, margins, tori | a radius-2 violator (then R = 3), or none at the sizes where H1 failed | none in 4×4, 5×5, 6×6; 7×7 running |
 | 6 | Exact vertex at scale (track A) | adaptive iterative refinement (done: A3 3×7 = 137/272, 3×8 = 351/697, 3×9 = 1105/2199) | 3×11 | 3×9 locally in 4.5 h (7.4·10⁵ variables; refinement to 6 164 bits); 3×11 needs the cluster |
 | 7 | Strips of bounded width: λ(w) (track B, B.1) | max-plus spectral radius over the row states of a w-wide strip with free sides, w = 1, 2, 3 | λ(w) constant from some w on, or growing | not started |
-| 8 | What a violator costs; interfaces with double stripes (track B, steps 3–4; S2, S5) | `VIOL=1` in `excess_sat.py`; SAT on strips with a forced double-stripe band | a pattern, or a positive interface | violator costs 2 at n = 5; running to n = 8 |
+| 8 | What a violator costs; interfaces with double stripes (track B, steps 3–4; S2, S5) | `VIOL=1` in `excess_sat.py`; SAT on strips with a forced double-stripe band | a pattern, or a positive interface | violator costs 2 at n = 5 (n = 6 running); periodic interfaces carry excess ≤ 0 (P = 4–8) |
 | 9 | What the (10,1) and (7,4) oscillators are (S4) | pictures, strip decomposition, symmetry | a description that predicts the next one | pictures made: stripe background with 2×2 rotor blocks and stator bars |
 | 10 | Tight sets of the matching (Dulmage–Mendelsohn on the witnesses) | decomposition | a description, or no pattern | not started; lower now that matching is one rung of several |
 | 11 | Lemma B.3 in Lean (bounded measurable sub-actions bound every invariant measure) | statement over the configuration space | proved | not started; short |
