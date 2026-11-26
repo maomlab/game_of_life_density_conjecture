@@ -241,6 +241,15 @@ measurements behind them:
   coordinates need thousands of bits, but the value has denominator 2199 = 3·733 (3×7: 272, 3×8:
   697). Unit `41` is withdrawn.
 
+### The price of isolation deaths in the thin LP (2026-11-26)
+
+- `search/iso_price.py`: coupled thin LP of the full sector (every admissible window), objective
+  density + λ · (frequency of windows whose centre is a rotor dying of isolation). At 3×4 the value
+  21/41 = 0.512195 does not move for λ ≤ 0.332 and rises at λ = 0.333: isolation deaths cost at
+  least 1/3 at this window, and the optimum gives them zero mass. At 3×5 the value is 0.507538
+  with zero isolation mass; the bisection was cut by its 2-hour limit and is rerunning
+  (`search/logs/iso_price*.log`).
+
 ### The half-boundary conjecture HB (2026-11-26)
 
 - **Strips.** The largest excess per row of a w-wide strip with Life imposed on it and free side

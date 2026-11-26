@@ -33,7 +33,7 @@ def centre_iso(x, k, iso):
     return (iso[wc[:, k // 2 - 2]].astype(float) + iso[wc[:, k // 2 - 1]]) / 2
 
 
-def run(k, tol=1e-3):
+def run(k, tol=float(os.environ.get("TOL", 1e-3))):
     """Value of the full-sector LP, then the largest lam (to tol) at which it does not move."""
     iso = iso_table()
     t0 = time.time()
