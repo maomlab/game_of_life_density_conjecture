@@ -261,6 +261,15 @@ measurements behind them:
 - **No HB violator in a box up to 5×5** (`search/hb_violator_sat.py`, Life on 2 cells of margin;
   5×5 in 40 s). The tight block of four stators appears with `GAP=0`. 6×6 and 7×7 and margin 1
   are running.
+- **HB is a theorem for still lifes.** Routing the Lean matching rule (king neighbours, quarters)
+  along orthogonal edges loads some edges with ¾ on small still lifes, so a new rule is needed.
+  LP over flow rules depending on the 3×4 block around each edge (vertical edges: transposed),
+  minimizing the largest |flow|: exactly ½, both on the 6 709 cell constraints of the still lifes
+  of tori ≤ 20 cells and on all 98 434 21-cell plus patches consistent with a still life
+  (`search/hb_still_rule.py`, 10 s). Rounded to quarters the rule uses only −½, 0, ½ (596 nonzero
+  of 1 236 contexts) and satisfies every patch in integers. Stored as
+  `src/gol_density/data/half_boundary_rule_still.json`; `hall.verify_half_boundary_still_rule`
+  and two tests (the check, and the block that makes ½ sharp).
 
 ## 2026-11-14
 

@@ -531,3 +531,60 @@ def apply_degree3_rule(live: np.ndarray) -> np.ndarray:
         sent = np.where(L == 1, F[pat * 8 + k], 0)        # what each cell sends in direction k
         load += np.roll(sent, (dr, dc), axis=(0, 1))      # arrives at the neighbour in that direction
     return load
+
+
+# --- the half-boundary inequality for still lifes (2026-11-26) -----------------------------------
+
+_PLUS = [(r, c) for r in (-1, 0, 1) for c in range(-2, 3)] + [(r, c) for r in (-2, 2) for c in (-1, 0, 1)]
+_EDGE_CTX = [(dr, dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1, 2)]
+
+
+def half_boundary_still_rule() -> tuple[dict[int, int], int]:
+    """The stored flow rule for still lifes: ({context: numerator}, denominator); see the data file."""
+    import json
+    from importlib import resources
+
+    d = json.loads(resources.files("gol_density").joinpath("data", "half_boundary_rule_still.json").read_text())
+    return {int(k): int(v) for k, v in d["flows"].items()}, int(d["den"])
+
+
+def verify_half_boundary_still_rule():
+    """Exact check of the half-boundary flow rule: in every still life, every finite Q has
+    #live(Q) - #dead(Q) <= 1/2 * (orthogonal edges leaving Q).
+
+    Each orthogonal edge carries a flow that depends on the 3 x 4 block around it (vertical edges:
+    the transposed block), with |flow| <= 1/2.  The four edges at a cell see the 21-cell plus around
+    it.  Checked in integer arithmetic on every plus that is consistent with a still life (each
+    cell: live with at most 3 visible live neighbours and at least 2 possible; dead and not exactly 3
+    when all its neighbours are visible), which includes every plus of every still life: the net
+    outflow is >= 1 at a live centre and in [-1, 0] at a dead one.  Summing the net outflow over Q
+    gives the inequality.  Returns ``(valid, patches, largest |flow| as a fraction of 1)``.
+    """
+    flows, den = half_boundary_still_rule()
+    pi = {p: i for i, p in enumerate(_PLUS)}
+    codes = np.arange(1 << len(_PLUS), dtype=np.int64)
+    bit = lambda p: (codes >> pi[p]) & 1  # noqa: E731
+    good = np.ones(len(codes), dtype=bool)
+    for p in _PLUS:
+        nbs = [(p[0] + a, p[1] + b) for a, b in RULE_OFFSETS if (p[0] + a, p[1] + b) in pi]
+        hid = 8 - len(nbs)
+        cnt = sum(bit(q) for q in nbs)
+        live = bit(p) == 1
+        good &= np.where(live, (cnt <= 3) & (cnt + hid >= 2), ~((cnt == 3) & (hid == 0)))
+    codes = codes[good]
+    bit = lambda p: (codes >> pi[p]) & 1  # noqa: E731
+    table = np.zeros(1 << len(_EDGE_CTX), dtype=np.int64)
+    for k, v in flows.items():
+        table[k] = v
+
+    def flow(r, c, transpose):
+        ctx = np.zeros(len(codes), dtype=np.int64)
+        for i, (dr, dc) in enumerate(_EDGE_CTX):
+            ctx |= bit((r + dc, c + dr) if transpose else (r + dr, c + dc)) << i
+        return table[ctx]
+
+    net = flow(0, 0, False) + flow(0, 0, True) - flow(0, -1, False) - flow(-1, 0, True)
+    live = bit((0, 0)) == 1
+    ok = np.where(live, net >= den, (net >= -den) & (net <= 0))
+    largest = max(abs(v) for v in flows.values())
+    return bool(ok.all() and 2 * largest <= den), len(codes), largest / den

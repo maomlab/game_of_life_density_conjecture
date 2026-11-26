@@ -188,3 +188,23 @@ def test_h1_is_false_a_verified_violator():
     assert max(r for r, _ in U) + 2 < H and max(c for _, c in U) + 2 < W
     assert hall.matching_on_torus(A, B)[2] == (ty == 3).sum() - 1        # radius 1: one stator short
     assert hall.matching_on_torus(A, B, radius=2)[2] == (ty == 3).sum()  # radius 2: perfect
+
+
+def test_half_boundary_inequality_for_still_lifes():
+    """#live(Q) - #dead(Q) <= 1/2 * (orthogonal edges leaving Q) in every still life: the stored
+    flow rule is checked on every 21-cell plus consistent with a still life (exact)."""
+    ok, patches, largest = hall.verify_half_boundary_still_rule()
+    assert ok and patches == 98434 and largest == 0.5
+
+
+def test_half_boundary_rule_on_a_block_is_tight():
+    """A block of four live cells: excess 4, eight boundary edges, so the constant 1/2 is sharp; and
+    the rule saturates every edge leaving the block."""
+    flows, den = hall.half_boundary_still_rule()
+    g = np.zeros((8, 8), dtype=np.int64)
+    g[3:5, 3:5] = 1
+    ctx = lambda r, c, tr: sum(int(g[(r + (dc if tr else dr)) % 8, (c + (dr if tr else dc)) % 8]) << i  # noqa: E731
+                               for i, (dr, dc) in enumerate(hall._EDGE_CTX))
+    out = sum(flows.get(ctx(r, 4, False), 0) for r in (3, 4)) - sum(flows.get(ctx(r, 2, False), 0) for r in (3, 4)) \
+        + sum(flows.get(ctx(4, c, True), 0) for c in (3, 4)) - sum(flows.get(ctx(2, c, True), 0) for c in (3, 4))
+    assert out == 8 * den // 2

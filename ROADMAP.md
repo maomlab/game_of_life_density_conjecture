@@ -60,6 +60,12 @@ Everything marked **Lean** is checked by the Lean 4 kernel with the standard axi
   certificates verified on all 541 230, 2 514 455 and 11 801 724 words).
 - Coupled thin LP restricted to the 64 classes of the 3×9 optimum (all in A3) at 3×11: exactly
   1/2, rational certificate verified on all 2 124 639 words.
+- **The half-boundary inequality for still lifes** (2026-11-26): in every still life, every
+  finite set Q has #live(Q) − #dead(Q) ≤ ½ · (orthogonal edges between Q and its complement);
+  ½ is sharp (a block). Proof: an explicit flow rule on orthogonal edges, |flow| ≤ ½, depending
+  on the 3×4 block around each edge, checked in integer arithmetic on all 98 434 patches of 21
+  cells consistent with a still life (`hall.verify_half_boundary_still_rule`, data
+  `half_boundary_rule_still.json`). A sharp isoperimetric form of Elkies' theorem; Lean next.
 - The matching conjecture H1 (section 4, track B) holds in every family with |a| + |b| ≤ 10 and
   in four with 11, but **is false in general**: a 20×20 torus has six stators with five
   adjacent always-dead cells (2026-11-25).
@@ -231,9 +237,11 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
     `search/hb_violator_sat.py`; 6×6, 7×7 and margin 1 running). H1 already failed at 5×5 with a
     margin of 1.
 
-  HB with a path system chosen by a local rule would be a window certificate, which the fakes
-  forbid, so the paths must reach over unbounded distances. HB is the statement track B now tries
-  to prove.
+  **HB is proved for still lifes** (section 2): a local flow rule with |flow| ≤ ½ on the 3×4
+  block around each edge, checked exactly on every consistent 21-cell patch. For period 2, a
+  path system chosen by a local rule would be a window certificate of value 1/2, which the fakes
+  forbid on every window we can solve, so the paths must reach over unbounded distances. HB for
+  period 2 is the statement track B now tries to prove.
 - **PD (patch dominance):** M_P2(n) = M_SL(n), where M(n) is the largest excess #S − #D of an n×n
   box over all patches with Life imposed on the box and a margin (SAT, `search/excess_sat.py`),
   for period-2 patches and for still lifes. Every box of a real configuration is such a patch.
@@ -393,11 +401,11 @@ within distance 1, and many more within distance 2).
 0. *HB, falsification first, then proof* (running).
    - HB violators by SAT: boxes 6×6, 7×7 at margins 1 and 2, then growing margins and the
      surviving shapes on whole tori, the route that refuted H1. All tori with 23–26 cells.
-   - **HB for still lifes as a theorem.** Still lifes have local certificates (Elkies), so HB
-     there may follow from a local flow rule on 5×5 patches, found by LP and checked like
-     `stillLife_matching` (Lean). It would sharpen the Lean matching theorem from king
-     neighbours to the exact constant ½. 12 719 of the 26 100 small still lifes need exactly ½,
-     so the rule has no slack.
+   - **HB for still lifes: done (exact), Lean next.** The LP over all rules with 3×4 edge context
+     on every 21-cell patch consistent with a still life (`search/hb_still_rule.py`, 10 s) has
+     optimum exactly ½. Rounded to quarters (flows −½, 0, ½), the rule satisfies all 98 434
+     patches. The Lean proof follows `stillLife_matching`: one bitsliced kernel check over 2^21
+     patches, then a finite sum over Q.
    - **HB for period 2.** The path system cannot be local. Candidate argument: augmenting paths
      along rotor clumps (S1: rotors clump by phase), with the still-life rule away from rotors.
      First measurement: in the witnesses, how far the min-cost path systems reach.
@@ -499,7 +507,7 @@ favourable.
 
 | # | idea | first step | stop when | state |
 |---|---|---|---|---|
-| 0 | **HB: the half-boundary conjecture** (track B, step 0) | violator SAT in boxes and tori; a local flow rule for still lifes | an HB violator (then BD with a larger constant), or a proof for still lifes | holds on 8 312 period-2 orbits, 26 100 still lifes, all 12 density-1/2 kinds, boxes ≤ 5×5 |
+| 0 | **HB: the half-boundary conjecture** (track B, step 0) | violator SAT in boxes and tori; Lean for the still-life theorem | an HB violator (then BD with a larger constant) | **proved for still lifes** (exact local rule); for period 2 holds on 8 312 orbits, all 12 density-1/2 kinds, boxes ≤ 5×5 |
 | 1 | **Excess profile M(n): PD and BD** (track B, step 2) | `search/excess_sat.py`, period 2 against still lifes, margins 1–2 | M_P2 > M_SL at some n (PD false), or growth beyond linear (BD in doubt), or SAT out of reach | M_SL known to n = 12 (≤ 2n); M_P2 equal to n = 8 at margins 1 and 2; n = 9 running |
 | 2 | Closure at the next scale (Q3) | cluster units 30–33; locally, SAT on tori of 100–200 cells (`search/torus_sat.py`) | new classes found or not | units written; torus SAT **failed its controls** (no answer in 15 min for the known 8×14 witness, nor in 10 min for density > 1/2 on 7×7, which the exhaustive search settles): a global count is too weak for SAT in this form; set aside |
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×11 done |
