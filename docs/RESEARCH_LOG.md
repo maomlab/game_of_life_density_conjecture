@@ -245,7 +245,7 @@ measurements behind them:
 
 - **Strips.** The largest excess per row of a w-wide strip with Life imposed on it and free side
   columns (rows periodic, P ≤ 8; `interface_sat.py`, `CONTROL=1 BAND=1 MARGIN=0`): w = 1: 1;
-  w = 2: 2/3; w = 3, 4, 5: 1.
+  w = 2: 2/3; w = 3, 4, 5: 1; w = 6: ≤ 1 for P ≤ 6 (P = 7, 8 did not finish in 5 min).
 - **A common constant.** Boxes carry M(n) ≤ 2n (4n boundary edges), strips ≤ 1 per row (2 boundary
   edges per row): ½ per orthogonal boundary edge in both. Hence **HB**: #S(Q) − #D(Q) ≤ ½ ·
   (orthogonal edges leaving Q) for every finite Q; by max-flow min-cut, every stator sends one
@@ -256,10 +256,11 @@ measurements behind them:
   among the nine small density-1/2 cycles, (4,5,1) and (4,7,1) need exactly ½ (bisection to
   0.4997), (5,5,2) needs 7/16, the others 5/12 or less; the H1 counterexample needs 7/16.
 - **All small tori** (`search/torus/hb_tori.py`; capacities in eighths): every period-2 orbit on
-  tori with 3–22 cells (1 300 + 7 012 orbits) and every still life on tori with 3–20 cells
-  (26 100) satisfies HB with ½; 16 + 1 106 orbits and 12 719 still lifes need exactly ½.
-- **No HB violator in a box up to 5×5** (`search/hb_violator_sat.py`, Life on 2 cells of margin;
-  5×5 in 40 s). The tight block of four stators appears with `GAP=0`. 6×6 and 7×7 and margin 1
+  tori with 3–26 cells (1 300 + 7 012 + 26 512 orbits) and every still life on tori with 3–20
+  cells (26 100) satisfies HB with ½; 16 + 1 106 + 6 363 orbits and 12 719 still lifes need
+  exactly ½.
+- **No HB violator in a box up to 5×5** (`search/hb_violator_sat.py`, Life on 1 or 2 cells of
+  margin; 5×5 in 40 s). The tight block of four stators appears with `GAP=0`. 6×6 and 7×7 and margin 1
   are running.
 - **HB is a theorem for still lifes.** Routing the Lean matching rule (king neighbours, quarters)
   along orthogonal edges loads some edges with ¾ on small still lifes, so a new rule is needed.

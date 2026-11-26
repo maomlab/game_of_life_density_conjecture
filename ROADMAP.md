@@ -227,15 +227,15 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   lattice paths ending at dead cells, with at most two paths ending at each dead cell.** The
   constant ½ cannot be lowered: a block of four stators, a column of stators, concentric rings,
   and two of the nine small density-1/2 tori are exactly tight. Evidence:
-  - every period-2 orbit on tori with ≤ 22 cells (8 312 orbits) and every still life on tori
-    with ≤ 20 cells (26 100) satisfies HB; 1 122 and 12 719 of them need exactly ½
-    (`search/torus/hb_tori.py`, `search/logs/hb_tori_*.log`; 23–26 cells running);
+  - every period-2 orbit on tori with ≤ 26 cells (34 824 orbits) and every still life on tori
+    with ≤ 20 cells (26 100) satisfies HB; 7 485 and 12 719 of them need exactly ½
+    (`search/torus/hb_tori.py`, `search/logs/hb_tori_*.log`);
   - all 12 known kinds of density-1/2 configuration, and the H1 counterexample (which needs only
     7/16) (`search/half_flow.py`);
   - boxes: M(n) ≤ 2n = ½ · 4n (below); strips of width w ≤ 5: excess ≤ 1 per row = ½ · 2;
-  - no HB violator fits in an m×m box for m ≤ 5 (SAT with Life on 2 cells of margin,
-    `search/hb_violator_sat.py`; 6×6, 7×7 and margin 1 running). H1 already failed at 5×5 with a
-    margin of 1.
+  - no HB violator fits in an m×m box for m ≤ 5, with Life on 1 or on 2 cells of margin
+    (`search/hb_violator_sat.py`; 6×6 and 7×7 running). H1 already failed at 5×5 with a margin
+    of 1.
 
   **HB is proved for still lifes** (section 2): a local flow rule with |flow| ≤ ½ on the 3×4
   block around each edge, checked exactly on every consistent 21-cell patch. For period 2, a
@@ -432,7 +432,7 @@ within distance 1, and many more within distance 2).
      finite computation for each w (the vertical-period machinery, with free side columns). BD for
      strips is "λ(w) bounded"; the conjecture is "λ(w)/w → 0". First values, by SAT with rows of
      period P ≤ 8 (`interface_sat.py` with `CONTROL=1 BAND=1 MARGIN=0`): λ(1) = λ(3) = λ(4) =
-     λ(5) = 1, λ(2) = 2/3, exactly HB's ½ per boundary edge. If λ(w) is constant from some w
+     λ(5) = 1, λ(2) = 2/3, and ≤ 1 for w = 6 with P ≤ 6, exactly HB's ½ per boundary edge. If λ(w) is constant from some w
      on, that is a theorem for all strips and the shape of an induction on width.
    - **B.2 Flows with local consistency.** Decorate a configuration with a current φ on king
      edges (|φ| ≤ C, divergence 1 at stators, at most −1 at dead cells, 0 at rotors). This is
@@ -507,7 +507,7 @@ favourable.
 
 | # | idea | first step | stop when | state |
 |---|---|---|---|---|
-| 0 | **HB: the half-boundary conjecture** (track B, step 0) | violator SAT in boxes and tori; Lean for the still-life theorem | an HB violator (then BD with a larger constant) | **proved for still lifes** (exact local rule); for period 2 holds on 8 312 orbits, all 12 density-1/2 kinds, boxes ≤ 5×5 |
+| 0 | **HB: the half-boundary conjecture** (track B, step 0) | violator SAT in boxes and tori; Lean for the still-life theorem | an HB violator (then BD with a larger constant) | **proved for still lifes** (exact local rule); for period 2 holds on 34 824 orbits (tori ≤ 26 cells), all 12 density-1/2 kinds, boxes ≤ 5×5 |
 | 1 | **Excess profile M(n): PD and BD** (track B, step 2) | `search/excess_sat.py`, period 2 against still lifes, margins 1–2 | M_P2 > M_SL at some n (PD false), or growth beyond linear (BD in doubt), or SAT out of reach | M_SL known to n = 12 (≤ 2n); M_P2 equal to n = 8 at margins 1 and 2; n = 9 running |
 | 2 | Closure at the next scale (Q3) | cluster units 30–33; locally, SAT on tori of 100–200 cells (`search/torus_sat.py`) | new classes found or not | units written; torus SAT **failed its controls** (no answer in 15 min for the known 8×14 witness, nor in 10 min for density > 1/2 on 7×7, which the exhaustive search settles): a global count is too weak for SAT in this form; set aside |
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×11 done |
