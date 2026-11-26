@@ -204,7 +204,8 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
 
 **The ladder of statements.** Each one implies the next, and the last is the conjecture:
 
-    H1 (false)  ⇒  H1₂  ⇒  H1_R  ⇒  BD  ⇒  density ≤ 1/2 for period 2,      and   PD ⇒ density ≤ 1/2.
+    H1 (false)  ⇒  H1₂  ⇒  H1_R  ⇒  BD  ⇒  density ≤ 1/2 for period 2
+                                    HB  ⇒  BD,        PD ⇒ density ≤ 1/2.
 
 - **BD (bounded discrepancy):** there is a constant C such that #S(Q) − #D(Q) ≤ C·|∂Q| for every
   finite region Q of every period-2 configuration (∂Q: the cells adjacent to Q). By max-flow
@@ -212,6 +213,27 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   can be sent from every stator along king edges to the dead cells, with at most C units on any
   edge and at most one unit absorbed by any dead cell. Matching at radius R is transport at
   distance ≤ R, so H1_R ⇒ BD; BD allows transport over any distance, through rotor regions.
+- **HB (half boundary), the sharp form of BD (2026-11-26):** for every finite Q,
+
+      #S(Q) − #D(Q)  ≤  ½ · (number of orthogonal edges between Q and its complement).
+
+  Equivalently (max-flow min-cut, integrality): **every stator is the start of two edge-disjoint
+  lattice paths ending at dead cells, with at most two paths ending at each dead cell.** The
+  constant ½ cannot be lowered: a block of four stators, a column of stators, concentric rings,
+  and two of the nine small density-1/2 tori are exactly tight. Evidence:
+  - every period-2 orbit on tori with ≤ 22 cells (8 312 orbits) and every still life on tori
+    with ≤ 20 cells (26 100) satisfies HB; 1 122 and 12 719 of them need exactly ½
+    (`search/torus/hb_tori.py`, `search/logs/hb_tori_*.log`; 23–26 cells running);
+  - all 12 known kinds of density-1/2 configuration, and the H1 counterexample (which needs only
+    7/16) (`search/half_flow.py`);
+  - boxes: M(n) ≤ 2n = ½ · 4n (below); strips of width w ≤ 5: excess ≤ 1 per row = ½ · 2;
+  - no HB violator fits in an m×m box for m ≤ 5 (SAT with Life on 2 cells of margin,
+    `search/hb_violator_sat.py`; 6×6, 7×7 and margin 1 running). H1 already failed at 5×5 with a
+    margin of 1.
+
+  HB with a path system chosen by a local rule would be a window certificate, which the fakes
+  forbid, so the paths must reach over unbounded distances. HB is the statement track B now tries
+  to prove.
 - **PD (patch dominance):** M_P2(n) = M_SL(n), where M(n) is the largest excess #S − #D of an n×n
   box over all patches with Life imposed on the box and a margin (SAT, `search/excess_sat.py`),
   for period-2 patches and for still lifes. Every box of a real configuration is such a patch.
@@ -225,8 +247,8 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
 
 **What changes in the plan.**
 
-- Track B is now about BD and PD; H1₂ stays as the strongest open rung and is tested only by
-  local SAT. Family and vertical-period tests of matching conjectures are dropped.
+- Track B is now about HB (the sharp form of BD) and PD; H1₂ stays as the strongest open rung
+  and is tested only by local SAT. Family and vertical-period tests of matching conjectures are dropped.
 - A new track S collects structural conjectures about density-1/2 configurations. They are cheap
   to test and give lemmas that a proof of BD or PD would use.
 - Track A is unchanged. A local complement for its question Q3 (is A3 complete?), SAT on tori of
@@ -366,8 +388,19 @@ pushed one step further than proposed, refutes H1 itself. Every suggestion above
 H1₂ (radius 2), with weaker local inequalities (a stator has at least s + 2 dead neighbours
 within distance 1, and many more within distance 2).
 
-**Plan (re-evaluated 2026-11-25).**
+**Plan (re-evaluated 2026-11-25; HB added 2026-11-26).**
 
+0. *HB, falsification first, then proof* (running).
+   - HB violators by SAT: boxes 6×6, 7×7 at margins 1 and 2, then growing margins and the
+     surviving shapes on whole tori, the route that refuted H1. All tori with 23–26 cells.
+   - **HB for still lifes as a theorem.** Still lifes have local certificates (Elkies), so HB
+     there may follow from a local flow rule on 5×5 patches, found by LP and checked like
+     `stillLife_matching` (Lean). It would sharpen the Lean matching theorem from king
+     neighbours to the exact constant ½. 12 719 of the 26 100 small still lifes need exactly ½,
+     so the rule has no slack.
+   - **HB for period 2.** The path system cannot be local. Candidate argument: augmenting paths
+     along rotor clumps (S1: rotors clump by phase), with the still-life rule away from rotors.
+     First measurement: in the witnesses, how far the min-cost path systems reach.
 1. *H1₂ by local SAT only* (running). Boxes with a margin of 2: no radius-2 violator in 4×4,
    5×5 or 6×6; 7×7 running (`search/logs/hall2_violator_box.log`). Then growing margins and
    tori, as for H1. A radius-2 violator moves the matching rung to R = 3 but leaves BD intact.
@@ -389,9 +422,10 @@ within distance 1, and many more within distance 2).
    - **B.1 Strips of bounded width.** λ(w) = lim_L max(#S − #D)/L over w×L strips, with Life imposed
      on the strip, is a max-plus spectral radius over the row states of the strip: an exact
      finite computation for each w (the vertical-period machinery, with free side columns). BD for
-     strips is "λ(w) bounded"; the conjecture is "λ(w)/w → 0". The sequence itself is a new
-     measurement; if λ(w) is constant from some w on, that is a theorem for all strips and the
-     shape of an induction on width.
+     strips is "λ(w) bounded"; the conjecture is "λ(w)/w → 0". First values, by SAT with rows of
+     period P ≤ 8 (`interface_sat.py` with `CONTROL=1 BAND=1 MARGIN=0`): λ(1) = λ(3) = λ(4) =
+     λ(5) = 1, λ(2) = 2/3, exactly HB's ½ per boundary edge. If λ(w) is constant from some w
+     on, that is a theorem for all strips and the shape of an induction on width.
    - **B.2 Flows with local consistency.** Decorate a configuration with a current φ on king
      edges (|φ| ≤ C, divergence 1 at stators, at most −1 at dead cells, 0 at rotors). This is
      a local constraint on a decorated configuration, but the current can carry excess over any
@@ -465,6 +499,7 @@ favourable.
 
 | # | idea | first step | stop when | state |
 |---|---|---|---|---|
+| 0 | **HB: the half-boundary conjecture** (track B, step 0) | violator SAT in boxes and tori; a local flow rule for still lifes | an HB violator (then BD with a larger constant), or a proof for still lifes | holds on 8 312 period-2 orbits, 26 100 still lifes, all 12 density-1/2 kinds, boxes ≤ 5×5 |
 | 1 | **Excess profile M(n): PD and BD** (track B, step 2) | `search/excess_sat.py`, period 2 against still lifes, margins 1–2 | M_P2 > M_SL at some n (PD false), or growth beyond linear (BD in doubt), or SAT out of reach | M_SL known to n = 12 (≤ 2n); M_P2 equal to n = 8 at margins 1 and 2; n = 9 running |
 | 2 | Closure at the next scale (Q3) | cluster units 30–33; locally, SAT on tori of 100–200 cells (`search/torus_sat.py`) | new classes found or not | units written; torus SAT **failed its controls** (no answer in 15 min for the known 8×14 witness, nor in 10 min for density > 1/2 on 7×7, which the exhaustive search settles): a global count is too weak for SAT in this form; set aside |
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×11 done |
@@ -484,7 +519,7 @@ longer useful); Elkies applied to each phase separately, now settled (S1: in eve
 density-1/2 configuration every rotor cell dies of overcrowding, which is exactly where the
 per-phase argument fails).
 
-Ideas 1, 4 and 5 run locally while the cluster works on ideas 2, 3 and 6.
+Ideas 0, 1, 4 and 5 run locally while the cluster works on ideas 2, 3 and 6.
 
 ## 7. Ideas tried and closed
 

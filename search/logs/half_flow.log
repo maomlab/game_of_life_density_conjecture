@@ -1,0 +1,13 @@
+family_10_1_period_144: 144x144, #S = 6912, #D = 6912: least edge capacity for a perfect flow c = 2/4
+family_7_4_period_176: 176x176, #S = 10560, #D = 10560: least edge capacity for a perfect flow c = 2/4
+torus_8x14: 8x14, #S = 32, #D = 32: least edge capacity for a perfect flow c = 2/4
+torus cycle (1, 4, 0, 3): 4x4, #S = 0, #D = 0: least edge capacity for a perfect flow c = 0/4
+torus cycle (2, 4, 0, 30): 8x8, #S = 16, #D = 16: least edge capacity for a perfect flow c = 1/4
+torus cycle (14, 2, 4, 148164182): 28x28, #S = 224, #D = 224: least edge capacity for a perfect flow c = 2/4
+torus cycle (5, 4, 2, 444171): 20x20, #S = 120, #D = 120: least edge capacity for a perfect flow c = 2/4
+torus cycle (16, 2, 7, 59699446): 32x32, #S = 320, #D = 320: least edge capacity for a perfect flow c = 2/4
+torus cycle (12, 1, 5, 175): 12x12, #S = 48, #D = 48: least edge capacity for a perfect flow c = 2/4
+torus cycle (5, 5, 2, 242877): 25x25, #S = 225, #D = 225: least edge capacity for a perfect flow c = 2/4
+torus cycle (4, 5, 1, 63631): 20x20, #S = 160, #D = 160: least edge capacity for a perfect flow c = 2/4
+torus cycle (4, 7, 1, 150008052): 28x28, #S = 336, #D = 336: least edge capacity for a perfect flow c = 2/4
+h1_violator_torus_20x20: 20x20, #S = 134, #D = 197: least edge capacity for a perfect flow c = 2/4
