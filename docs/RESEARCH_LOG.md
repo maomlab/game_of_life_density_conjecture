@@ -271,6 +271,16 @@ measurements behind them:
   of 1 236 contexts) and satisfies every patch in integers. Stored as
   `src/gol_density/data/half_boundary_rule_still.json`; `hall.verify_half_boundary_still_rule`
   and two tests (the check, and the block that makes ½ sharp).
+- **In Lean** (`GolDensity/HalfBoundary.lean`, `stillLife_half_boundary`; standard axioms; all 110
+  audited theorems re-checked with `scripts/print_axioms.lean`). Data from
+  `scripts/gen_half_boundary_tables.py`: two 4096-bit truth tables (flow +½, −½) and the layout
+  of the 21-cell plus, every relation re-derived by `decide`. The kernel check fixes the centre
+  3×3 (512 cases in 8 lemmas) and bitslices the 12 outer cells (masks of 2^12 bits, lookups with
+  `Matching.lut`, counts with `Matching.thr`); consistency of a patch with a still life and the
+  sign of the centre's net outflow are both masks. The hand-written part: every plus of a still
+  life is consistent (`consP_rd`), the patch flows are the configuration's flows (`netP_rd`), and
+  the sum over Q telescopes, each boundary edge carrying at most one half-unit (`telescope`).
+  537 lines; the module builds in 58 s. No upstream module was edited.
 
 ## 2026-11-14
 

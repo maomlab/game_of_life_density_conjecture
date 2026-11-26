@@ -48,6 +48,7 @@ Everything marked **Lean** is checked by the Lean 4 kernel with the standard axi
 | a coupled thin certificate bounds the density of every configuration whose 3×3 windows lie in a rotation-closed set (`thinCoupled_sound`); first use: windows in A2 ⇒ density ≤ 0.506495 | the checker behind track A below |
 | double stripes are rigid; complementary configurations are double stripes; laminated configurations (slabs of width ≤ 6) have density ≤ 1/2; glue costs density in five translation families | structure theorems |
 | **the live cells of a still life inject into adjacent dead cells** (`stillLife_matching`; more generally whenever live cells have at most 3 live neighbours) | the matching conjecture H1 for still lifes; new 2026-11-14 |
+| **half-boundary inequality**: in every still life, 2·#live(Q) ≤ 2·#dead(Q) + (orthogonal edges leaving Q) for every finite Q; sharp (`stillLife_half_boundary`) | the conjecture HB for still lifes; an isoperimetric form of Elkies' theorem; new 2026-11-26 |
 
 **Exact computations** (integer or rational arithmetic on complete enumerations; not in Lean).
 
@@ -60,12 +61,9 @@ Everything marked **Lean** is checked by the Lean 4 kernel with the standard axi
   certificates verified on all 541 230, 2 514 455 and 11 801 724 words).
 - Coupled thin LP restricted to the 64 classes of the 3×9 optimum (all in A3) at 3×11: exactly
   1/2, rational certificate verified on all 2 124 639 words.
-- **The half-boundary inequality for still lifes** (2026-11-26): in every still life, every
-  finite set Q has #live(Q) − #dead(Q) ≤ ½ · (orthogonal edges between Q and its complement);
-  ½ is sharp (a block). Proof: an explicit flow rule on orthogonal edges, |flow| ≤ ½, depending
-  on the 3×4 block around each edge, checked in integer arithmetic on all 98 434 patches of 21
-  cells consistent with a still life (`hall.verify_half_boundary_still_rule`, data
-  `half_boundary_rule_still.json`). A sharp isoperimetric form of Elkies' theorem; Lean next.
+- The half-boundary inequality for still lifes is also checked in Python
+  (`hall.verify_half_boundary_still_rule`, on all 98 434 consistent 21-cell patches); the Lean
+  theorem is in the table above.
 - The matching conjecture H1 (section 4, track B) holds in every family with |a| + |b| ≤ 10 and
   in four with 11, but **is false in general**: a 20×20 torus has six stators with five
   adjacent always-dead cells (2026-11-25).
@@ -237,8 +235,9 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
     (`search/hb_violator_sat.py`; 6×6 and 7×7 running). H1 already failed at 5×5 with a margin
     of 1.
 
-  **HB is proved for still lifes** (section 2): a local flow rule with |flow| ≤ ½ on the 3×4
-  block around each edge, checked exactly on every consistent 21-cell patch. For period 2, a
+  **HB is proved for still lifes, in Lean** (`stillLife_half_boundary`, section 2): a local flow
+  rule with |flow| ≤ ½ on the 3×4 block around each edge, checked by the kernel on every
+  consistent 21-cell patch. For period 2, a
   path system chosen by a local rule would be a window certificate of value 1/2, which the fakes
   forbid on every window we can solve, so the paths must reach over unbounded distances. HB for
   period 2 is the statement track B now tries to prove.
@@ -401,11 +400,12 @@ within distance 1, and many more within distance 2).
 0. *HB, falsification first, then proof* (running).
    - HB violators by SAT: boxes 6×6, 7×7 at margins 1 and 2, then growing margins and the
      surviving shapes on whole tori, the route that refuted H1. All tori with 23–26 cells.
-   - **HB for still lifes: done (exact), Lean next.** The LP over all rules with 3×4 edge context
-     on every 21-cell patch consistent with a still life (`search/hb_still_rule.py`, 10 s) has
-     optimum exactly ½. Rounded to quarters (flows −½, 0, ½), the rule satisfies all 98 434
-     patches. The Lean proof follows `stillLife_matching`: one bitsliced kernel check over 2^21
-     patches, then a finite sum over Q.
+   - **HB for still lifes: done, in Lean** (`GolDensity/HalfBoundary.lean`,
+     `stillLife_half_boundary`, standard axioms). The LP over all rules with 3×4 edge context on
+     every 21-cell patch consistent with a still life (`search/hb_still_rule.py`, 10 s) has optimum
+     exactly ½; the rule uses only −½, 0, ½. The kernel checks it with the centre 3×3 fixed (512
+     cases) and the 12 outer cells bitsliced (numbers of 2^12 bits); the module builds in about a
+     minute. The rest is a telescoping sum over Q.
    - **HB for period 2.** The path system cannot be local. Candidate argument: augmenting paths
      along rotor clumps (S1: rotors clump by phase), with the still-life rule away from rotors.
      First measurement: in the witnesses, how far the min-cost path systems reach.
@@ -507,7 +507,7 @@ favourable.
 
 | # | idea | first step | stop when | state |
 |---|---|---|---|---|
-| 0 | **HB: the half-boundary conjecture** (track B, step 0) | violator SAT in boxes and tori; Lean for the still-life theorem | an HB violator (then BD with a larger constant) | **proved for still lifes** (exact local rule); for period 2 holds on 34 824 orbits (tori ≤ 26 cells), all 12 density-1/2 kinds, boxes ≤ 5×5 |
+| 0 | **HB: the half-boundary conjecture** (track B, step 0) | violator SAT in boxes and tori | an HB violator (then BD with a larger constant) | **proved for still lifes, in Lean** (`stillLife_half_boundary`); for period 2 holds on 34 824 orbits (tori ≤ 26 cells), all 12 density-1/2 kinds, boxes ≤ 5×5 |
 | 1 | **Excess profile M(n): PD and BD** (track B, step 2) | `search/excess_sat.py`, period 2 against still lifes, margins 1–2 | M_P2 > M_SL at some n (PD false), or growth beyond linear (BD in doubt), or SAT out of reach | M_SL known to n = 12 (≤ 2n); M_P2 equal to n = 8 at margins 1 and 2; n = 9 running |
 | 2 | Closure at the next scale (Q3) | cluster units 30–33; locally, SAT on tori of 100–200 cells (`search/torus_sat.py`) | new classes found or not | units written; torus SAT **failed its controls** (no answer in 15 min for the known 8×14 witness, nor in 10 min for density > 1/2 on 7×7, which the exhaustive search settles): a global count is too weak for SAT in this form; set aside |
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×11 done |
@@ -566,7 +566,7 @@ Each line: the idea, the outcome, where the details are (sections of the archive
 |---|---|---|
 | Python package `gol_density` | `src/`, `tests/` | pair windows, allowed sets and witnesses as tracked data, coupled thin LP, HiGHS and GPU-capable PDHG solvers, exact certificates, closure-tool wrappers, H1 tests, work units, CLI. 84 tests (76 fast, 30 s). `docs/package.md` |
 | C tools | `csrc/` | 14 programs with a Makefile; closure tests for families and vertical periods, H1 in families (`hall_fam`), torus enumeration, a DRUP checker. The long ones checkpoint before a job's deadline and resume (`deadline.h`). Wrapped and tested through the package |
-| Lean library | `GolDensity/` | 108 audited theorems; clean build ≈ 84 CPU-hours. Module names upstream of the certificate checks must not change (a rename rebuilds everything). `docs/lean.md` |
+| Lean library | `GolDensity/` | 110 audited theorems; clean build ≈ 84 CPU-hours. Module names upstream of the certificate checks must not change (a rename rebuilds everything). `docs/lean.md` |
 | HPC | `hpc/` | container definitions, job generator, 17 units. First round run on the ARC H200 nodes (2026-11-15); fixes for thread counts, manifests and solver deadlines in place. Every unit can run as a chain of short jobs (`MAX_HOURS=4`, `NICE=100`) that resume from checkpoints |
 | Legacy scripts | `search/` | the 160 experiment scripts of October–November, kept runnable in place; each is named in the archived roadmap next to the result it produced. New work goes into the package, except the small SAT experiments of track B and S (`hall_violator_sat.py`, `excess_sat.py`, `torus_sat.py`) |
 | Papers | `paper/` | main article and the "dangerous configurations" note. Both predate A3 and need a correction paragraph (section 3) |

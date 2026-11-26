@@ -108,3 +108,5 @@ import GolDensity
 #print axioms Matching.hall_core
 #print axioms degree3_matching
 #print axioms stillLife_matching
+#print axioms HalfBoundary.net_bounds
+#print axioms stillLife_half_boundary
