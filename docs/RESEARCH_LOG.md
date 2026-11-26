@@ -222,6 +222,14 @@ measurements behind them:
   is too weak for CDCL here (the box version in `excess_sat.py` works only because the boxes are
   small). Set aside; Q3 stays with the closure units.
 
+### Exact A3 value at 3×9: 1105/2199
+
+- **1105/2199** (≈ 0.5025011369), verified on all 11 801 724 words (`results/exact-A3-3x9-local`).
+  HiGHS 2.1 h, then 2.1 h to set up the refinement, and 15 min of refinement: 201 rounds to a scale
+  of 2^6164. Reconstruction failed at 2^279 … 2^4109 and succeeded at 2^6164. The vertex
+  coordinates need thousands of bits, but the value has denominator 2199 = 3·733 (3×7: 272, 3×8:
+  697). Unit `41` is withdrawn.
+
 ## 2026-11-14
 
 ### A2 is not closed: family (10,1), and the allowed set A3
