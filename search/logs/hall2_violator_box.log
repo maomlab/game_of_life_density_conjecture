@@ -1,2 +1,3 @@
 # H1_2 (RADIUS=2, MARGIN=2) violator boxes, 2026-11-25
 m = 6, margin 2: no violator fits in an 6 x 6 box (2881.5s)
+m = 7, margin 2: no violator fits in an 7 x 7 box (38286.3s)

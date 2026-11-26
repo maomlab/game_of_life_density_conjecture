@@ -329,10 +329,11 @@ neighbours on the 12×12 torus.
 matched injectively to an always-dead cell within Chebyshev distance 2. H1₂ still implies the
 period-2 density conjecture by the same count (boundary of width 2). On the counterexample torus
 the radius-2 matching is perfect, and the six stators of U have 19 dead cells within distance 2.
-First test: **no radius-2 violator fits in a 4×4, 5×5 or 6×6 box** (SAT with Life on 2 cells of
-margin, `RADIUS=2 MARGIN=2`; UNSAT is a proof for those boxes, since every real configuration
-satisfies the clauses; 6×6 took 48 min). The 5×5 box is where radius-1 violators first appear.
-7×7 is running (`search/logs/hall2_violator_box.log`).
+First test: **no radius-2 violator fits in a 4×4, 5×5, 6×6 or 7×7 box** (SAT with Life on 2
+cells of margin, `RADIUS=2 MARGIN=2`; UNSAT is a proof for those boxes, since every real
+configuration satisfies the clauses; 6×6 took 48 min, 7×7 10.6 h;
+`search/logs/hall2_violator_box.log`). The 5×5 box is where radius-1 violators first appear, so
+H1₂ survives the test that H1 failed by two box sizes.
 
 **Evidence for H1, kept for the record.** The family and vertical-period results remain true, but
 the re-evaluation above explains why they were weak evidence. The slab excess and the still-life
@@ -409,8 +410,8 @@ within distance 1, and many more within distance 2).
    - **HB for period 2.** The path system cannot be local. Candidate argument: augmenting paths
      along rotor clumps (S1: rotors clump by phase), with the still-life rule away from rotors.
      First measurement: in the witnesses, how far the min-cost path systems reach.
-1. *H1₂ by local SAT only* (running). Boxes with a margin of 2: no radius-2 violator in 4×4,
-   5×5 or 6×6; 7×7 running (`search/logs/hall2_violator_box.log`). Then growing margins and
+1. *H1₂ by local SAT only*. Boxes with a margin of 2: no radius-2 violator in 4×4 … 7×7 (7×7:
+   10.6 h; 8×8 is out of reach this way) (`search/logs/hall2_violator_box.log`). Then growing margins and
    tori, as for H1. A radius-2 violator moves the matching rung to R = 3 but leaves BD intact.
 2. *The excess profile M(n)* (running; PD and BD). Period 2 against still lifes, margins 1 and 2,
    as far as SAT reaches (period 2, margin 1: n = 7 in 11 min, n = 8 in 4 min; n = 9 running). Each query
@@ -512,7 +513,7 @@ favourable.
 | 2 | Closure at the next scale (Q3) | cluster units 30–33; locally, SAT on tori of 100–200 cells (`search/torus_sat.py`) | new classes found or not | units written; torus SAT **failed its controls** (no answer in 15 min for the known 8×14 witness, nor in 10 min for density > 1/2 on 7×7, which the exhaustive search settles): a global count is too weak for SAT in this form; set aside |
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×11 done |
 | 4 | **S1: rotors die of overcrowding** (track S) | quantitative form: coupled thin LP at 3×6–3×8 with the objective shifted by λ·(isolation-death windows) | the value stays at the unshifted one for some λ > 0 (a theorem for that window), or not | true on all 12 known kinds and in every allowed set; **price 1/3 at 3×4** (the full-sector value 21/41 stays for λ ≤ 0.332); 3×5 (value 0.507538, isolation mass 0 in the optimum) running |
-| 5 | H1₂ by local SAT (track B, step 1) | radius-2 violators: boxes, margins, tori | a radius-2 violator (then R = 3), or none at the sizes where H1 failed | none in 4×4, 5×5, 6×6; 7×7 running |
+| 5 | H1₂ by local SAT (track B, step 1) | radius-2 violators: boxes, margins, tori | a radius-2 violator (then R = 3), or none at the sizes where H1 failed | none in 4×4 … 7×7 (7×7: 10.6 h) |
 | 6 | Exact vertex at scale (track A) | adaptive iterative refinement (done: A3 3×7 = 137/272, 3×8 = 351/697, 3×9 = 1105/2199) | 3×11 | 3×9 locally in 4.5 h (7.4·10⁵ variables; refinement to 6 164 bits); 3×11 needs the cluster |
 | 7 | Strips of bounded width: λ(w) (track B, B.1) | max-plus spectral radius over the row states of a w-wide strip with free sides, w = 1, 2, 3 | λ(w) constant from some w on, or growing | not started |
 | 8 | What a violator costs; interfaces with double stripes (track B, steps 3–4; S2, S5) | `VIOL=1` in `excess_sat.py`; SAT on strips with a forced double-stripe band | a pattern, or a positive interface | violator costs 2 at n = 5 (n = 6 running); periodic interfaces carry excess ≤ 0 (P = 4–8) |

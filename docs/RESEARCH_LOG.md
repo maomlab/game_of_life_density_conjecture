@@ -216,8 +216,8 @@ measurements behind them:
 - **The (10,1) H1 run was stopped** after about 560 passes; H1 is false in general, so a family
   test only shows that one family is too symmetric. Units `60`, `61` withdrawn.
 - **The 6×6 and 7×7 radius-2 boxes** had not been started, although the previous entry's roadmap
-  text said so. Started: **no radius-2 violator fits in a 6×6 box** (margin 2, 48 min); 7×7
-  running.
+  text said so. Started: **no radius-2 violator fits in a 6×6 box** (margin 2, 48 min) **nor in a
+  7×7 box** (10.6 h).
 - **Interfaces with the double stripes** (`search/interface_sat.py`, `search/dstripe_block_sat.py`;
   `search/logs/interface_dstripes.log`). Rows periodic with period P = 4, 5, 6, 8, a band of 4
   columns forced complementary, Life on everything else but the last column: the next 1–4
