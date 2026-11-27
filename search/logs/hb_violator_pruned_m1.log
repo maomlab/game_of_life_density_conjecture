@@ -1,0 +1,3 @@
+# HB violators, pruned + totalizer, margin 1, 2026-11-27
+m = 6, margin 1, gap 1: no violator fits in an 6 x 6 box (49.6s)
+m = 7, margin 1, gap 1: no violator fits in an 7 x 7 box (3746.7s)

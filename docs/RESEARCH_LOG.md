@@ -274,7 +274,9 @@ measurements behind them:
   have fewer. These are valid clauses whenever a violator exists. **6×6: 47–50 s instead of
   6 073 s** (122×), same answer. The analogous minimal-violator clause for the Hall search
   brings nothing, nor do sub-box bounds M(k) for the excess search; the parallel cube run for M(9)
-  continues. The 7×7 HB cube run (1 of 246 cubes in an hour) was replaced by the pruned search.
+  continues. The 7×7 HB cube run (1 of 246 cubes in an hour) was replaced by the pruned search:
+  **no HB violator fits in a 7×7 box**, margin 1 (3 747 s) and margin 2 (3 017 s). 8×8 at margin 1
+  running (margin 2 stopped: a margin-1 UNSAT implies it).
 - **HB on tori with 27–30 cells:** all 35 001 + 66 982 period-2 orbits satisfy it (9 307 + 21 404
   need exactly ½). With the earlier runs: every period-2 orbit on tori with ≤ 30 cells (136 807).
 - **Local HB rules on real period-2 data** (`search/hb_p2_data_rule.py`): an edge-flow rule whose

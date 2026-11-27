@@ -231,9 +231,9 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   - all 12 known kinds of density-1/2 configuration, and the H1 counterexample (which needs only
     7/16) (`search/half_flow.py`);
   - boxes: M(n) ≤ 2n = ½ · 4n (below); strips of width w ≤ 5: excess ≤ 1 per row = ½ · 2;
-  - no HB violator fits in an m×m box for m ≤ 6, with Life on 1 or on 2 cells of margin
-    (`search/hb_violator_sat.py`; 6×6 in 1.7 h; 7×7 running as cube-and-conquer,
-    `search/cube_solve.py`). H1 already failed at 5×5 with a margin
+  - no HB violator fits in an m×m box for m ≤ 7, with Life on 1 or on 2 cells of margin
+    (`search/hb_violator_sat.py`, with minimality pruning: 6×6 in 50 s, 7×7 in 50–62 min; 8×8 at
+    margin 1 running). H1 already failed at 5×5 with a margin
     of 1.
 
   **HB is proved for still lifes, in Lean** (`stillLife_half_boundary`, section 2): a local flow
@@ -547,7 +547,7 @@ favourable.
 
 | # | idea | first step | stop when | state |
 |---|---|---|---|---|
-| 0 | **HB: the half-boundary conjecture** (track B, step 0) | violator SAT in boxes and tori | an HB violator (then BD with a larger constant) | **proved for still lifes, in Lean** (`stillLife_half_boundary`); for period 2 holds on all 136 807 orbits of tori ≤ 30 cells, all 12 density-1/2 kinds, boxes ≤ 6×6 |
+| 0 | **HB: the half-boundary conjecture** (track B, step 0) | violator SAT in boxes and tori | an HB violator (then BD with a larger constant) | **proved for still lifes, in Lean** (`stillLife_half_boundary`); for period 2 holds on all 136 807 orbits of tori ≤ 30 cells, all 12 density-1/2 kinds, boxes ≤ 7×7 |
 | 1 | **Excess profile M(n): PD and BD** (track B, step 2) | `search/excess_sat.py`, period 2 against still lifes, margins 1–2 | M_P2 > M_SL at some n (PD false), or growth beyond linear (BD in doubt), or SAT out of reach | M_SL known to n = 12 (≤ 2n); M_P2 equal to n = 8 at margins 1 and 2; n = 9 running |
 | 2 | Closure at the next scale (Q3) | cluster units 30–33; locally, SAT on tori of 100–200 cells (`search/torus_sat.py`) | new classes found or not | units written; torus SAT **failed its controls** (no answer in 15 min for the known 8×14 witness, nor in 10 min for density > 1/2 on 7×7, which the exhaustive search settles): a global count is too weak for SAT in this form; set aside |
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×11 done |
