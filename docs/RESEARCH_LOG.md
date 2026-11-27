@@ -263,7 +263,8 @@ measurements behind them:
   15 s with 6 workers (42 s serially); M(5) = 7; "M(7) ≥ 12" UNSAT in 54 s. M(9) is now asked as
   one question, "excess ≥ 16?" (the still-life value is 15), instead of climbing from below. The
   violator-cost run for n = 7 was stopped: n = 5, 6 already show the pattern.
-- **HB on tori with 27–28 cells:** all 35 001 period-2 orbits satisfy it; 9 307 need exactly ½.
+- **HB on tori with 27–30 cells:** all 35 001 + 66 982 period-2 orbits satisfy it (9 307 + 21 404
+  need exactly ½). With the earlier runs: every period-2 orbit on tori with ≤ 30 cells (136 807).
 - **Local HB rules on real period-2 data** (`search/hb_p2_data_rule.py`): an edge-flow rule whose
   value depends on a block around the edge in both generations, fitted by LP to every period-2
   orbit on tori ≤ 26 cells and the 12 density-1/2 kinds. Blocks 1×2, 3×2 and 1×4: infeasible at
