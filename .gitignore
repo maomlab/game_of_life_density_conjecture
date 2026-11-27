@@ -75,3 +75,4 @@ hpc/jobs/
 hpc/container/COMMIT
 *.sif
 gol-density_*.tar
+search/torus/p2cache/

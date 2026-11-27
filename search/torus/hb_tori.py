@@ -13,6 +13,7 @@ import numpy as np
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import maximum_flow
 sys.path.insert(0, "."); from bg_defects import torus_to_square, step
+sys.path.insert(0, ".."); from hb_p2_data_rule import p2dump_cached   # noqa: E402  (cached p2dump output)
 
 Q = 8
 nmin, nmax = int(sys.argv[1]), int(sys.argv[2])
@@ -52,7 +53,7 @@ def least_c(g0, g1):
 
 hist, worst, n_orb = Counter(), [], 0
 for a, b, s in lat:
-    out = subprocess.run(['./p2dump', str(a), str(b), str(s)], capture_output=True, text=True, env=os.environ).stdout
+    out = p2dump_cached(a, b, s, still=bool(os.environ.get('STILL')))
     for ln in out.splitlines():
         if not ln.startswith('P2'):
             continue

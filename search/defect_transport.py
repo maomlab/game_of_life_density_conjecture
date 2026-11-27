@@ -9,8 +9,9 @@ at stators, in [-2, 0] at dead cells and 0 at rotors.
    every cell of the period-2 orbits of the tori with <= NFIT cells.  Small contexts cannot
    memorize the data, so the violation that remains is forced: the defect charge.
 2. *Repair*: on each test configuration, the least-cost extra flow psi (cost |psi| per edge) such
-   that phi0 + psi satisfies HB exactly; it exists whenever HB holds there.  The repair flow is
-   split into paths; their lengths measure how far the defect charge must travel.  Bounded path
+   that phi0 + psi satisfies HB exactly; it exists whenever HB holds there.  Its mean path length is
+   cost / mass (exact for a least-cost flow) and its longest path is bounded by the longest path in
+   the acyclic graph of positive repair flow; they measure how far the defect charge must travel.  Bounded path
    lengths would make "local rule + bounded-radius correction" a plausible certificate.
 Test configurations: every density-1/2 period-2 orbit on tori with <= NTEST cells, the 12 kinds.
 usage (from search/): [CTX=1x4] python3 defect_transport.py NFIT NTEST"""
@@ -96,13 +97,31 @@ def fit(nfit):
     return rule
 
 
-def repair(A, B, rule):
-    """Least-cost correction psi on the torus; returns (status, defect mass, cost, path lengths)."""
+def lookup(rule, kind):
+    """Sorted context keys and flow values of one edge orientation (for vectorized lookups)."""
+    items = sorted((k, v) for (t, k), v in rule.items() if t == kind)
+    return np.array([k for k, _ in items], dtype=np.int64), np.array([v for _, v in items])
+
+
+def phi_of(keys, vals, ctx):
+    pos = np.searchsorted(keys, ctx)
+    pos = np.minimum(pos, len(keys) - 1)
+    return np.where(keys[pos] == ctx, vals[pos], 0.0)       # unseen contexts carry no flow
+
+
+def repair(A, B, rule, tables=None):
+    """Least-cost correction psi on the torus.  Returns (status, defect, cost, mass, longest), where
+    cost / mass is the mean path length of the repair (exact: a least-cost flow decomposes into
+    paths whose lengths sum to the cost) and `longest` is the longest path in the acyclic graph
+    of positive repair flow (an upper bound on every path of every decomposition)."""
+    if tables is None:
+        tables = (lookup(rule, 'H'), lookup(rule, 'V'))
+    (kH, vH), (kV, vV) = tables
     H, V = D.contexts(A, B)
     n = A.size
     R_, C_ = A.shape
-    phH = np.vectorize(lambda k: rule.get(('H', int(k)), 0.0))(H).ravel()   # edge (r,c)->(r,c+1)
-    phV = np.vectorize(lambda k: rule.get(('V', int(k)), 0.0))(V).ravel()   # edge (r,c)->(r+1,c)
+    phH = phi_of(kH, vH, H.ravel())                       # edge (r,c)->(r,c+1)
+    phV = phi_of(kV, vV, V.ravel())                       # edge (r,c)->(r+1,c)
     idx = np.arange(n).reshape(R_, C_)
     right, down = np.roll(idx, -1, axis=1).ravel(), np.roll(idx, -1, axis=0).ravel()
     src = np.concatenate([idx.ravel(), idx.ravel()])
@@ -113,54 +132,50 @@ def repair(A, B, rule):
     np.add.at(net0, src, ph); np.add.at(net0, dst, -ph)
     ty = cell_types(A, B).ravel()
     tlo = np.where(ty == 2, 2.0, np.where(ty == 1, -2.0, 0.0))
-    thi = np.where(ty == 2, INF, np.where(ty == 1, 0.0, 0.0))
+    thi = np.where(ty == 2, INF, 0.0)
     defect = float(np.sum(np.maximum(0, tlo - net0)) + np.sum(np.maximum(0, np.minimum(net0 - thi, 1e9))))
     # psi = p - q on each edge (p along the edge's orientation), p <= 1 - ph, q <= 1 + ph
-    inc = sp.csr_matrix((np.concatenate([np.ones(m), -np.ones(m)]), (np.concatenate([src, dst]), np.concatenate([np.arange(m), np.arange(m)]))), shape=(n, m))
+    inc = sp.csr_matrix((np.concatenate([np.ones(m), -np.ones(m)]),
+                         (np.concatenate([src, dst]), np.concatenate([np.arange(m), np.arange(m)]))), shape=(n, m))
     Amat = sp.hstack([inc, -inc])
     lo = tlo - net0
     up = np.where(thi >= INF, INF, thi - net0)
     st, x, obj = solve_lp(np.ones(2 * m), Amat, lo, up, np.zeros(2 * m), np.concatenate([1 - ph, 1 + ph]))
     if st != "Optimal":
-        return st, defect, None, []
+        return st, defect, None, 0.0, 0
     p, q = x[:m], x[m:]
-    # path decomposition of the repair flow
-    out = {}
-    for e in range(m):
-        if p[e] > 1e-9:
-            out.setdefault(src[e], []).append([dst[e], p[e]])
-        if q[e] > 1e-9:
-            out.setdefault(dst[e], []).append([src[e], q[e]])
+    fu = np.concatenate([src[p > 1e-9], dst[q > 1e-9]])   # positive repair flow u -> v
+    fv = np.concatenate([dst[p > 1e-9], src[q > 1e-9]])
     div = np.zeros(n)
-    for u, lst in out.items():
-        for v, f in lst:
-            div[u] += f; div[v] -= f
-    lengths = []
-    sources = [u for u in range(n) if div[u] > 1e-9]
-    for s0 in sources:
-        while div[s0] > 1e-9:
-            path, u, bott, seen = [s0], s0, div[s0], {s0}
-            while div[u] > -1e-9 or u == s0:
-                nxt = next((e for e in out.get(u, []) if e[1] > 1e-9), None)
-                if nxt is None:
-                    break
-                bott = min(bott, nxt[1]); u = nxt[0]; path.append(u)
-                if div[u] < -1e-9:
-                    break
-                if u in seen:          # a cycle (cannot happen at an optimum); stop
-                    break
-                seen.add(u)
-            if len(path) == 1 or div[u] >= -1e-9:
-                break
-            bott = min(bott, -div[u])
-            for a, b in zip(path, path[1:]):
-                for e in out[a]:
-                    if e[0] == b and e[1] > 1e-9:
-                        e[1] -= bott
-                        break
-            div[s0] -= bott; div[u] += bott
-            lengths += [len(path) - 1] * max(1, int(round(bott * 12)))
-    return st, defect, obj, lengths
+    np.add.at(div, src, p - q); np.add.at(div, dst, q - p)
+    mass = float(div[div > 0].sum())
+    longest = dag_longest(n, fu, fv)
+    return st, defect, obj, mass, longest
+
+
+def dag_longest(n, fu, fv):
+    """Longest path (in edges) of the graph u -> v given by the arrays; Kahn's order; a cycle (not
+    expected at an optimum) is reported as -1."""
+    if len(fu) == 0:
+        return 0
+    G = sp.csr_matrix((np.ones(len(fu)), (fu, fv)), shape=(n, n))
+    indeg = np.asarray((G > 0).sum(axis=0)).ravel()
+    dist = np.zeros(n, dtype=np.int64)
+    frontier = np.flatnonzero(indeg == 0)
+    seen = 0
+    indptr, indices = G.indptr, G.indices
+    while len(frontier):
+        seen += len(frontier)
+        nxt = []
+        for u in frontier:
+            for v in indices[indptr[u]:indptr[u + 1]]:
+                if dist[u] + 1 > dist[v]:
+                    dist[v] = dist[u] + 1
+                indeg[v] -= 1
+                if indeg[v] == 0:
+                    nxt.append(v)
+        frontier = np.array(nxt, dtype=np.int64)
+    return int(dist.max()) if seen == n else -1
 
 
 def main(nfit, ntest):
@@ -168,13 +183,14 @@ def main(nfit, ntest):
     from fractions import Fraction
     t0 = time.time()
     stats = []
-    for A, B in D.configs(ntest):
+    tables = (lookup(rule, 'H'), lookup(rule, 'V'))
+    for A, B in D.configs(ntest, half_only=True):
         dens = Fraction(int(A.sum() + B.sum()), 2 * A.size)
         if dens != Fraction(1, 2):
             continue
-        st, defect, cost, lengths = repair(A, B, rule)
-        stats.append((A.size, st, defect / A.size, (cost or 0) / A.size, max(lengths, default=0),
-                      float(np.mean(lengths)) if lengths else 0.0))
+        st, defect, cost, mass, longest = repair(A, B, rule, tables)
+        stats.append((A.size, st, defect / A.size, (cost or 0) / A.size, longest,
+                      (cost or 0) / mass if mass > 0 else 0.0))
     ok = [s for s in stats if s[1] == "Optimal"]
     print(f"[{os.environ['CTX']}] repaired {len(ok)} of {len(stats)} density-1/2 configurations "
           f"(tori <= {ntest} cells and the 12 kinds) ({time.time() - t0:.0f}s)")
@@ -182,7 +198,7 @@ def main(nfit, ntest):
         d = np.array([s[2] for s in ok]); c = np.array([s[3] for s in ok])
         mx = np.array([s[4] for s in ok]); mn = np.array([s[5] for s in ok])
         print(f"  defect per cell: mean {d.mean():.4f}, max {d.max():.4f}; repair cost per cell: mean {c.mean():.4f}, max {c.max():.4f}")
-        print(f"  repair path length: mean {mn.mean():.2f}; longest path, distribution: {sorted(Counter(mx.tolist()).items())}")
+        print(f"  repair path length: mean {mn.mean():.2f}; longest path (bound), distribution: {sorted(Counter(mx.tolist()).items())}")
         big = sorted(ok, key=lambda s: -s[0])[:3]
         for s in big:
             print(f"  largest configurations: {s[0]} cells, defect {s[2]:.4f}, longest path {s[4]}, mean path {s[5]:.2f}")

@@ -26,7 +26,29 @@ OFFH = [(dr, dc) for dr in range(-(_R // 2), _R // 2 + 1) for dc in range(1 - _C
 NB = len(OFFH)
 
 
-def configs(nmax):
+CACHE = os.path.join(HERE, 'torus', 'p2cache')
+
+
+def p2dump_cached(a, b, s, still=False):
+    """Output of torus/p2dump for the lattice <(a,0),(s,b)>, cached on disk: p2dump enumerates all
+    2^(a b) states, which dominates every run that reads the tori with 29-30 cells."""
+    os.makedirs(CACHE, exist_ok=True)
+    f = os.path.join(CACHE, f"{'still_' if still else ''}{a}_{b}_{s}.txt")
+    if os.path.exists(f):
+        return open(f).read()
+    env = dict(os.environ, STILL='1') if still else {k: v for k, v in os.environ.items() if k != 'STILL'}
+    out = subprocess.run(['./p2dump', str(a), str(b), str(s)], capture_output=True, text=True,
+                         cwd=os.path.join(HERE, 'torus'), env=env).stdout
+    with open(f + '.tmp', 'w') as fh:
+        fh.write(out)
+    os.replace(f + '.tmp', f)
+    return out
+
+
+def configs(nmax, half_only=False):
+    """Every period-2 orbit on the tori with <= nmax cells, then the 12 kinds; with half_only, only
+    those of density exactly 1/2 (decided from the popcount of the two stored phases, before any
+    array is built)."""
     from bg_defects import torus_to_square, step
     lat = []
     for ln in open(os.path.join(HERE, 'torus', 'cycles_1_30.log')):
@@ -35,11 +57,12 @@ def configs(nmax):
             if 3 <= int(v['N']) <= nmax:
                 lat.append((int(v['a']), int(v['b']), int(v['s'])))
     for a, b, s in lat:
-        out = subprocess.run(['./p2dump', str(a), str(b), str(s)], capture_output=True, text=True,
-                             cwd=os.path.join(HERE, 'torus')).stdout
+        out = p2dump_cached(a, b, s)
         for ln in out.splitlines():
             if ln.startswith('P2'):
                 _, _, _, _, x, y = ln.split()
+                if half_only and bin(int(x)).count('1') + bin(int(y)).count('1') != a * b:
+                    continue
                 yield torus_to_square(a, b, s, int(x)).astype(np.int64), torus_to_square(a, b, s, int(y)).astype(np.int64)
     import half_flow
     for name, A, B in half_flow.configurations():

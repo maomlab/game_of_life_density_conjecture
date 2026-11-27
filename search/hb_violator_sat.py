@@ -10,7 +10,8 @@ UNSAT proves that no period-2 configuration has a violator fitting in an m x m b
 PRUNE=1 (default): also the local conditions satisfied by a violator of largest value and fewest
 cells (see `build`); ENC: cardinality encoding (default totalizer, 3x faster than seqcounter).
 The tight examples (concentric rings, a column of stators) reach equality, so GAP=0 must be SAT.
-usage (from search/): [MARGIN=k] [GAP=g] python3 hb_violator_sat.py MMAX [MMIN]"""
+RECT=wxL,...: rectangular boxes (w rows, L columns) instead of squares, for long thin regions.
+usage (from search/): [MARGIN=k] [GAP=g] [RECT=wxL,...] python3 hb_violator_sat.py [MMAX [MMIN]]"""
 import os
 import sys
 import time
@@ -26,14 +27,15 @@ def life(c, n):
     return int(n == 3 or (c and n == 2))
 
 
-def build(m):
-    """The CNF for the m x m box: (clauses, x, q, W, inner)."""
+def build(m, ncols=None):
+    """The CNF for the m x ncols box (default square): (clauses, x, q, W, inner)."""
     pool = IDPool()
-    W = m + 2 * K + 2
-    x = {(i, j, t): pool.id(('x', i, j, t)) for i in range(W) for j in range(W) for t in (0, 1)}
+    ncols = m if ncols is None else ncols     # the box has m rows and ncols columns
+    W, Wc = m + 2 * K + 2, ncols + 2 * K + 2
+    x = {(i, j, t): pool.id(('x', i, j, t)) for i in range(W) for j in range(Wc) for t in (0, 1)}
     cl = []
     for i in range(1, W - 1):
-        for j in range(1, W - 1):
+        for j in range(1, Wc - 1):
             nb = [(i + di, j + dj) for di in (-1, 0, 1) for dj in (-1, 0, 1) if di or dj]
             for t in (0, 1):
                 for mask in range(1 << 9):
@@ -44,7 +46,7 @@ def build(m):
                             lits += [(-1 if (mask >> (k + 1)) & 1 else 1) * x[(a, b, t)] for k, (a, b) in enumerate(nb)]
                             lits.append((-1 if nxt else 1) * x[(i, j, 1 - t)])
                             cl.append(lits)
-    inner = [(i, j) for i in range(K + 1, K + 1 + m) for j in range(K + 1, K + 1 + m)]
+    inner = [(i, j) for i in range(K + 1, K + 1 + m) for j in range(K + 1, K + 1 + ncols)]
     q = {v: pool.id(('q',) + v) for v in inner}
     cl.append(list(q.values()))
     plus, minus = [], []                       # weight +2 for a stator in Q, -2 for a dead cell in Q
@@ -108,8 +110,9 @@ def build(m):
     return cl + card.clauses, x, q, W, inner
 
 
-def search(m):
-    clauses, x, q, W, inner = build(m)
+def search(m, ncols=None):
+    clauses, x, q, W, inner = build(m, ncols)
+    Wc = (m if ncols is None else ncols) + 2 * K + 2
     s = Cadical153(bootstrap_with=clauses)
     t0 = time.time()
     res = s.solve()
@@ -119,7 +122,7 @@ def search(m):
         pic = []
         for i in range(W):
             row = ''
-            for j in range(W):
+            for j in range(Wc):
                 ch = ('S' if x[(i, j, 0)] in mdl and x[(i, j, 1)] in mdl else
                       '.' if x[(i, j, 0)] not in mdl and x[(i, j, 1)] not in mdl else
                       'a' if x[(i, j, 0)] in mdl else 'b')
@@ -132,6 +135,15 @@ def search(m):
 
 
 if __name__ == '__main__':
+    if os.environ.get('RECT'):                 # RECT=wxL,wxL,...: boxes of w rows and L columns
+        for spec in os.environ['RECT'].split(','):
+            w, L = map(int, spec.split('x'))
+            res, dt, pic = search(w, L)
+            print(f"{w} x {L} box, margin {K}, gap {GAP}: {'VIOLATOR' if res else 'no violator'} ({dt:.1f}s)", flush=True)
+            if res:
+                for r in pic:
+                    print("   ", r)
+        sys.exit(0)
     mmax = int(sys.argv[1])
     mmin = int(sys.argv[2]) if len(sys.argv) > 2 else 1
     for m in range(mmin, mmax + 1):

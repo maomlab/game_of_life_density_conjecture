@@ -286,6 +286,27 @@ measurements behind them:
   exact on all consistent patches). Block 3×4: feasible with capacity ½, but with more unknowns
   (10 227 contexts) than distinct constraints (8 498), so this says little.
 
+### Speed-ups, stress tests, strips (2026-11-27, later)
+
+- **Where the time went, and fixes** (C would not help where the solver is already compiled; the
+  SAT solver is CaDiCaL, the LP solver HiGHS, max-flow scipy):
+  - `torus/p2dump` re-enumerated all 2^N states of every lattice in every run (2^30 on each of the
+    31 lattices of 30 cells). Its output (136 807 lines) is now cached in `search/torus/p2cache/`
+    (`hb_p2_data_rule.p2dump_cached`, used by `defect_transport.py` and `torus/hb_tori.py`), and
+    density-1/2 orbits are selected from the popcount of the stored phases before any array is built.
+  - The repair step: context lookups vectorized (sorted keys), the Python path decomposition
+    replaced by exact mean length = cost / mass and the longest path in the acyclic graph of
+    positive repair flow (an upper bound for every decomposition; same values on the small test).
+  - Random period-2 configurations: random decision phases made CaDiCaL run for over an hour at
+    24×24; a sparse random seed set (3% of cells fixed to stator or dead) generates one in 2–125 s.
+- **Stress test** (`search/defect_stress.py`, the 1×4 rule fitted on tori ≤ 22 cells): the H1
+  counterexample repairs with paths ≤ 3; random 24×24 configurations of density 0.16, 0.35, 0.42
+  repair with paths ≤ 2. Density-pushed configurations (#S ≥ #D − 1 in every 4×4 block): generating.
+- **HB in rectangles** (`RECT=wxL` in `hb_violator_sat.py`): no violator in a 3×12 strip (17 s, margin
+  2). Longer strips running. (A first version reused the name `n`, which the Life-clause loop
+  overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed
+  and re-checked against the known square results before any run was recorded.)
+
 ### Patch dominance at n = 9 (2026-11-27)
 
 No period-2 patch with Life on the 11×11 box around a 9×9 box has excess ≥ 16 in the box

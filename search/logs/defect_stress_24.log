@@ -1,0 +1,8 @@
+[1x4] fit on tori <= 22 cells: 1873 cell patterns, 252 edge contexts; Optimal; average defect 0.0226 half-units per cell (15s)
+H1 counterexample 20x20: Optimal, defect/cell 0.1525, longest repair path 3
+  generated in 2.4s
+random 24x24 #0: density 0.156, #S 90 #D 486; Optimal; defect/cell 0.0469; longest repair path 2, mean 1.04
+  generated in 22.8s
+random 24x24 #1: density 0.352, #S 175 #D 346; Optimal; defect/cell 0.0972; longest repair path 2, mean 1.16
+  generated in 125.0s
+random 24x24 #2: density 0.421, #S 203 #D 294; Optimal; defect/cell 0.1111; longest repair path 2, mean 1.11
