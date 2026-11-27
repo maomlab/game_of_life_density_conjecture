@@ -1,0 +1,12 @@
+(1, 4, 0, 3) (4, 4) W=6: 6/6 windows can change; W=8: 6/6 windows can change; W=10: 6/6 windows can change
+(2, 4, 0, 30) (8, 8) W=6: 0/6 windows can change; W=8: 6/6 windows can change; W=10: 6/6 windows can change
+(14, 2, 4, 148164182) (28, 28) W=6: 0/6 windows can change; W=8: 0/6 windows can change; W=10: 0/6 windows can change
+(5, 4, 2, 444171) (20, 20) W=6: 0/6 windows can change; W=8: 0/6 windows can change; W=10: 0/6 windows can change
+(16, 2, 7, 59699446) (32, 32) W=6: 6/6 windows can change; W=8: 6/6 windows can change; W=10: 6/6 windows can change
+(12, 1, 5, 175) (12, 12) W=6: 0/6 windows can change; W=8: 0/6 windows can change; W=10: 0/6 windows can change
+(5, 5, 2, 242877) (25, 25) W=6: 0/6 windows can change; W=8: 0/6 windows can change; W=10: 0/6 windows can change
+(4, 5, 1, 63631) (20, 20) W=6: 6/6 windows can change; W=8: 6/6 windows can change; W=10: 6/6 windows can change
+(4, 7, 1, 150008052) (28, 28) W=6: 4/6 windows can change; W=8: 6/6 windows can change; W=10: 6/6 windows can change
+family_10_1_period_144 (144, 144) W=6: 3/6 windows can change; W=8: 3/6 windows can change; W=10: 6/6 windows can change
+family_7_4_period_176 (176, 176) W=6: 5/6 windows can change; W=8: 6/6 windows can change; W=10: 6/6 windows can change
+torus_8x14 (8, 14) W=6: 6/6 windows can change; W=8: 6/6 windows can change; W=10: 6/6 windows can change

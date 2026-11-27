@@ -301,7 +301,19 @@ measurements behind them:
     24×24; a sparse random seed set (3% of cells fixed to stator or dead) generates one in 2–125 s.
 - **Stress test** (`search/defect_stress.py`, the 1×4 rule fitted on tori ≤ 22 cells): the H1
   counterexample repairs with paths ≤ 3; random 24×24 configurations of density 0.16, 0.35, 0.42
-  repair with paths ≤ 2. Density-pushed configurations (#S ≥ #D − 1 in every 4×4 block): generating.
+  repair with paths ≤ 2. Density-pushed configurations (#S ≥ #D − 1 in every 4×4 block): the SAT
+  generator did not produce one in 25 min, so near-density-1/2 stress configurations are now made by
+  local resampling (`search/defect_resample.py`): free a random 6×6 window of a known density-1/2
+  torus, re-solve it with everything outside fixed, Life on the window and its border, a different
+  window and the window's excess at least its old value minus 1 (control `NODIFF=1`: the old window
+  is a solution).
+- **Local rigidity of ground states** (`search/logs/ground_state_rigidity.log`): with everything
+  outside fixed, no window up to 10×10 of four of the nine small density-1/2 kinds can be refilled
+  differently, at any density: (14,2,4), (5,4,2), (12,1,5), (5,5,2) on 28×28, 20×20, 12×12, 25×25
+  tori (6 random windows per size). The other kinds with tori larger than the window, the 8×14
+  torus and both large witnesses have windows that can change (the 4×4 and 8×8 rows are artefacts:
+  the window covers the torus). The double stripes are rigid by a Lean theorem; these four are
+  rigid at least at this scale.
 - **HB in rectangles** (`RECT=wxL` in `hb_violator_sat.py`): no violator in a 3×12 strip (17 s, margin
   2). Longer strips running. (A first version reused the name `n`, which the Life-clause loop
   overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed
