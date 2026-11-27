@@ -263,6 +263,13 @@ measurements behind them:
   15 s with 6 workers (42 s serially); M(5) = 7; "M(7) ≥ 12" UNSAT in 54 s. M(9) is now asked as
   one question, "excess ≥ 16?" (the still-life value is 15), instead of climbing from below. The
   violator-cost run for n = 7 was stopped: n = 5, 6 already show the pattern.
+- **HB on tori with 27–28 cells:** all 35 001 period-2 orbits satisfy it; 9 307 need exactly ½.
+- **Local HB rules on real period-2 data** (`search/hb_p2_data_rule.py`): an edge-flow rule whose
+  value depends on a block around the edge in both generations, fitted by LP to every period-2
+  orbit on tori ≤ 26 cells and the 12 density-1/2 kinds. Blocks 1×2, 3×2 and 1×4: infeasible at
+  any capacity (no local rule of that size fits real configurations; for still lifes 3×4 is
+  exact on all consistent patches). Block 3×4: feasible with capacity ½, but with more unknowns
+  (10 227 contexts) than distinct constraints (8 498), so this says little.
 
 ### The half-boundary conjecture HB (2026-11-26)
 
