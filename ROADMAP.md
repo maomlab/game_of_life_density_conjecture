@@ -458,6 +458,43 @@ a positive density. Step 2 measures exactly this. PD is sharper still and may fa
 constant; then BD is the fallback. H1 showed that cheap local SAT finds such failures early,
 so steps 1–4 come before any proof attempt.
 
+### How the searches serve a proof, and where to focus (2026-11-27)
+
+**What the searches do.** No finite search proves the period-2 conjecture, and box searches do not
+compose (a 7×7 result says nothing about large Q). Their roles: (1) *choose the statement*: cheap
+falsification of candidate lemmas (H1 fell; H1₂, HB, PD survive; each UNSAT is a theorem for that
+box size); (2) *locate the tight cases* (block, column, rings, the 38 196 orbits that need exactly
+½), which fixed the constant and the form of the certificate (half-unit edge flows); (3) *produce
+certificates* (LP → local rule → Lean, as for still lifes); (4) *map the obstruction*: no window
+certificate of value 1/2 on pair windows up to 36 cells, and no edge-flow rule smaller than 3×4
+fits even the real period-2 data. So a proof for period 2 needs a certificate of a new type.
+
+**Main bet: local rule plus sparse defect transport.** (a) A local flow rule φ₀ with |φ₀| ≤ ½ found
+by LP on period-2 patches, as for still lifes; by the barrier it leaves a signed *defect charge*
+ρ (stator demand that φ₀ does not deliver, minus dead capacity it leaves unused). (b) HB follows if
+positive charge can always be cancelled by negative charge through the capacity φ₀ leaves free;
+within a bounded radius R this is a Hall-type existence statement, not a window certificate, so the
+barrier does not forbid it. Both halves exist in Lean already (`HalfBoundary.lean`: bitsliced check
+of a local flow; `Matching.lean`: Hall's theorem at bounded radius). The structural findings point
+to sparse, signed defects: every rotor of every known density-1/2 configuration dies of
+overcrowding and rotors clump by phase (S1); isolation deaths cost ≈ 1/3 in the thin LP; period-2
+boxes carry no more excess than still-life boxes (PD). Test: fit φ₀ on period-2 patches, then
+measure on all tori ≤ 30 cells and the witnesses the least R at which ρ⁺ can be cancelled.
+
+**Accelerating the searches.** Algorithmic: transfer matrices over strips for HB (every Q inside a
+w-wide strip, any length: exact infinite families, extending λ(w)); further valid restrictions of
+the HB box search (a minimal violator is orthogonally connected; WLOG it touches all four sides
+of its box); cluster job arrays for cube-and-conquer (independent cubes fit the 4-hour chains);
+Kissat and automatic symmetry breaking. Theoretical: a *localization lemma* ("if an HB violator
+exists, one of bounded diameter exists") would turn the box searches into a proof; naive cuts
+lose twice the crossing edges, and the strip bound (no deficit per unit length along straight
+boundaries) is the ingredient that could control long boundaries.
+
+**Focus, in order.** 1. Defect-charge LP and transport radius. 2. HB tight sets: the equality
+regions (min cuts) of the orbits that need exactly ½ (replaces idea 10). 3. HB on strips by
+transfer matrix. 4. The localization lemma. Deprioritized: box sizes beyond falsification (H1₂
+8×8, HB 9×9), M(n) beyond 9, family and vertical-period tests of finite-set statements.
+
 ### Track S: structure of the density-1/2 configurations
 
 The measures of density 1/2 (the "ground states") are where a proof must be exact. Every
