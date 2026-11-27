@@ -286,6 +286,12 @@ measurements behind them:
   exact on all consistent patches). Block 3×4: feasible with capacity ½, but with more unknowns
   (10 227 contexts) than distinct constraints (8 498), so this says little.
 
+### Patch dominance at n = 9 (2026-11-27)
+
+No period-2 patch with Life on the 11×11 box around a 9×9 box has excess ≥ 16 in the box
+(`search/cube_solve.py excess 9 16`, margin 1: UNSAT in all 123 symmetry-reduced cubes, 47 886 s
+on 5 workers). Still lifes reach 15, so M_P2(9) = M_SL(9) = 15.
+
 ### Defect transport: a crude local rule plus short repairs (2026-11-27)
 
 `search/defect_transport.py`. (1) Fit an edge-flow rule (|flow| ≤ 1 half-unit) whose value
