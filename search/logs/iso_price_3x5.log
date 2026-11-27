@@ -1,0 +1,2 @@
+3x5 full: 0.507537688, isolation frequency of the optimum 3.5e-13; 1277797 rows (1553s)
+3x5: the value stays 0.507537688 for lam <= 0.3359; at lam = 0.3438 it is 0.508620690 (isolation frequency 0.276) (15278s)

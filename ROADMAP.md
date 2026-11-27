@@ -231,8 +231,9 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   - all 12 known kinds of density-1/2 configuration, and the H1 counterexample (which needs only
     7/16) (`search/half_flow.py`);
   - boxes: M(n) ≤ 2n = ½ · 4n (below); strips of width w ≤ 5: excess ≤ 1 per row = ½ · 2;
-  - no HB violator fits in an m×m box for m ≤ 5, with Life on 1 or on 2 cells of margin
-    (`search/hb_violator_sat.py`; 6×6 and 7×7 running). H1 already failed at 5×5 with a margin
+  - no HB violator fits in an m×m box for m ≤ 6, with Life on 1 or on 2 cells of margin
+    (`search/hb_violator_sat.py`; 6×6 in 1.7 h; 7×7 running as cube-and-conquer,
+    `search/cube_solve.py`). H1 already failed at 5×5 with a margin
     of 1.
 
   **HB is proved for still lifes, in Lean** (`stillLife_half_boundary`, section 2): a local flow
@@ -249,7 +250,8 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   by O(n), hence density ≤ 1/2 + O(1/n) for every n: the conjecture.
   Measured (2026-11-25/26): **M_SL(n) = 1, 4, 3, 8, 7, 12, 11, 16, 15, 20, 21, 24 for
   n = 1 … 12 (2n for even n; ≤ 2n always), attained by concentric square rings (Elkies' example);
-  M_P2(n) is the same for n ≤ 8, with a margin of 1 and with a margin of 2** (n = 9 running). At
+  M_P2(n) is the same for n ≤ 8, with a margin of 1 and with a margin of 2** (n = 9: the single
+  question "excess ≥ 16?" running as cube-and-conquer). At
   these sizes period 2 adds nothing to the excess a box can carry.
 
 **What changes in the plan.**
@@ -420,8 +422,8 @@ within distance 1, and many more within distance 2).
    M_P2(n) > M_SL(n) at some n refutes PD; look at the patch, which shows how period 2 beats
    still lifes at a boundary. M_P2(n) − 2n growing without bound refutes BD for boxes, which
    would be the first sign of a counterexample.
-3. *What a violator costs.* M(n) with a radius-1 violator in the box: 5 against 7 at n = 5
-   (running for n = 6–8). If a violator always costs excess, then H1 holds wherever the excess
+3. *What a violator costs.* M(n) with a radius-1 violator in the box: 5 against 7 at n = 5, and
+   4 against 12 at n = 6 (4.2 h; n = 7 stopped). If a violator always costs excess, then H1 holds wherever the excess
    is maximal (track S, S2).
 4. *Interfaces with the double stripes* (first answer: no obstruction along periodic interfaces).
    With vertical period 4–8, a band of forced double stripes leaves excess ≤ 0 in the next 1–4
@@ -508,15 +510,15 @@ favourable.
 
 | # | idea | first step | stop when | state |
 |---|---|---|---|---|
-| 0 | **HB: the half-boundary conjecture** (track B, step 0) | violator SAT in boxes and tori | an HB violator (then BD with a larger constant) | **proved for still lifes, in Lean** (`stillLife_half_boundary`); for period 2 holds on 34 824 orbits (tori ≤ 26 cells), all 12 density-1/2 kinds, boxes ≤ 5×5 |
+| 0 | **HB: the half-boundary conjecture** (track B, step 0) | violator SAT in boxes and tori | an HB violator (then BD with a larger constant) | **proved for still lifes, in Lean** (`stillLife_half_boundary`); for period 2 holds on 34 824 orbits (tori ≤ 26 cells), all 12 density-1/2 kinds, boxes ≤ 6×6 |
 | 1 | **Excess profile M(n): PD and BD** (track B, step 2) | `search/excess_sat.py`, period 2 against still lifes, margins 1–2 | M_P2 > M_SL at some n (PD false), or growth beyond linear (BD in doubt), or SAT out of reach | M_SL known to n = 12 (≤ 2n); M_P2 equal to n = 8 at margins 1 and 2; n = 9 running |
 | 2 | Closure at the next scale (Q3) | cluster units 30–33; locally, SAT on tori of 100–200 cells (`search/torus_sat.py`) | new classes found or not | units written; torus SAT **failed its controls** (no answer in 15 min for the known 8×14 witness, nor in 10 min for density > 1/2 on 7×7, which the exhaustive search settles): a global count is too weak for SAT in this form; set aside |
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×11 done |
-| 4 | **S1: rotors die of overcrowding** (track S) | quantitative form: coupled thin LP at 3×6–3×8 with the objective shifted by λ·(isolation-death windows) | the value stays at the unshifted one for some λ > 0 (a theorem for that window), or not | true on all 12 known kinds and in every allowed set; **price 1/3 at 3×4** (the full-sector value 21/41 stays for λ ≤ 0.332); 3×5 (value 0.507538, isolation mass 0 in the optimum) running |
+| 4 | **S1: rotors die of overcrowding** (track S) | quantitative form: coupled thin LP at 3×6–3×8 with the objective shifted by λ·(isolation-death windows) | the value stays at the unshifted one for some λ > 0 (a theorem for that window), or not | true on all 12 known kinds and in every allowed set; **price ≈ 1/3 at 3×4 and at 3×5** (the full-sector values 21/41 and 0.507538 stay for λ ≤ 0.332 and λ ≤ 0.336) |
 | 5 | H1₂ by local SAT (track B, step 1) | radius-2 violators: boxes, margins, tori | a radius-2 violator (then R = 3), or none at the sizes where H1 failed | none in 4×4 … 7×7 (7×7: 10.6 h) |
 | 6 | Exact vertex at scale (track A) | adaptive iterative refinement (done: A3 3×7 = 137/272, 3×8 = 351/697, 3×9 = 1105/2199) | 3×11 | 3×9 locally in 4.5 h (7.4·10⁵ variables; refinement to 6 164 bits); 3×11 needs the cluster |
 | 7 | Strips of bounded width: λ(w) (track B, B.1) | max-plus spectral radius over the row states of a w-wide strip with free sides, w = 1, 2, 3 | λ(w) constant from some w on, or growing | not started |
-| 8 | What a violator costs; interfaces with double stripes (track B, steps 3–4; S2, S5) | `VIOL=1` in `excess_sat.py`; SAT on strips with a forced double-stripe band | a pattern, or a positive interface | violator costs 2 at n = 5 (n = 6 running); periodic interfaces carry excess ≤ 0 (P = 4–8) |
+| 8 | What a violator costs; interfaces with double stripes (track B, steps 3–4; S2, S5) | `VIOL=1` in `excess_sat.py`; SAT on strips with a forced double-stripe band | a pattern, or a positive interface | violator costs 2 at n = 5 and 8 at n = 6; periodic interfaces carry excess ≤ 0 (P = 4–8) |
 | 9 | What the (10,1) and (7,4) oscillators are (S4) | pictures, strip decomposition, symmetry | a description that predicts the next one | pictures made: stripe background with 2×2 rotor blocks and stator bars |
 | 10 | Tight sets of the matching (Dulmage–Mendelsohn on the witnesses) | decomposition | a description, or no pattern | not started; lower now that matching is one rung of several |
 | 11 | Lemma B.3 in Lean (bounded measurable sub-actions bound every invariant measure) | statement over the configuration space | proved | not started; short |

@@ -1,0 +1,7 @@
+# HB violators, margin 1, 2026-11-26
+m = 1, margin 1, gap 1: no violator fits in an 1 x 1 box (0.0s)
+m = 2, margin 1, gap 1: no violator fits in an 2 x 2 box (0.0s)
+m = 3, margin 1, gap 1: no violator fits in an 3 x 3 box (0.0s)
+m = 4, margin 1, gap 1: no violator fits in an 4 x 4 box (0.8s)
+m = 5, margin 1, gap 1: no violator fits in an 5 x 5 box (43.4s)
+m = 6, margin 1, gap 1: no violator fits in an 6 x 6 box (6190.9s)

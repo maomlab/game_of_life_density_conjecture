@@ -1,0 +1,128 @@
+"""Parallel cube-and-conquer for the box SAT searches (hb_violator_sat, excess_sat), 2026-11-27.
+
+The box problems are symmetric under the 8 symmetries of the square (about the box centre) and the
+exchange of the two generations.  The search is split on the states of the centre cell and its four
+orthogonal neighbours in both generations (and, for HB, on whether the centre is in Q): one cube per
+orbit under that group of 16, since any solution can be moved to one whose cube is the canonical
+one.  Each worker builds one incremental CaDiCaL solver and solves its cubes under assumptions.
+SAT in any cube: a solution (printed); UNSAT in all: UNSAT for the whole problem.
+
+usage (from search/):
+  [MARGIN=k] python3 cube_solve.py hb M [WORKERS]          HB violator in an M x M box (GAP=1)
+  [MARGIN=k] python3 cube_solve.py excess N T [WORKERS]    is there an N x N patch with excess >= T?"""
+import itertools
+import multiprocessing as mp
+import os
+import sys
+import time
+
+from pysat.solvers import Cadical153
+
+_S = None          # per-worker solver
+_EXTRA = []        # assumptions added to every cube
+
+
+def _init(clauses, extra):
+    global _S, _EXTRA
+    _S = Cadical153(bootstrap_with=clauses)
+    _EXTRA = extra
+
+
+def _solve(item):
+    idx, cube = item
+    t0 = time.time()
+    r = _S.solve(assumptions=list(cube) + _EXTRA)
+    model = _S.get_model() if r else None
+    return idx, r, time.time() - t0, model
+
+
+def symmetries(c):
+    """The 8 symmetries of the square about the cell (c, c), as maps on (i, j)."""
+    out = []
+    for rot in range(4):
+        for refl in (False, True):
+            def f(p, rot=rot, refl=refl):
+                i, j = p[0] - c, p[1] - c
+                if refl:
+                    j = -j
+                for _ in range(rot):
+                    i, j = j, -i
+                return (i + c, j + c)
+            out.append(f)
+    return out
+
+
+def canonical_cubes(x, centre, q=None):
+    """Cubes on the centre cell and its 4 orthogonal neighbours (both generations), plus the Q
+    variable of the centre; one per orbit under the square's symmetries and the phase exchange."""
+    c = centre
+    cells = [(c, c), (c - 1, c), (c + 1, c), (c, c - 1), (c, c + 1)]
+    syms = symmetries(c)
+    seen, cubes = set(), []
+    for bits in itertools.product((0, 1), repeat=2 * len(cells) + (1 if q is not None else 0)):
+        val = {(cells[k], t): bits[2 * k + t] for k in range(len(cells)) for t in (0, 1)}
+        qv = bits[-1] if q is not None else None
+        images = []
+        for f in syms:
+            for swap in (0, 1):
+                img = tuple(val[(f(p), t ^ swap)] for p in cells for t in (0, 1))
+                images.append(img + ((qv,) if q is not None else ()))
+        key = min(images)
+        if key in seen:
+            continue
+        seen.add(key)
+        cube = [x[cells[k] + (t,)] * (1 if key[2 * k + t] else -1) for k in range(len(cells)) for t in (0, 1)]
+        if q is not None:
+            cube.append(q[(c, c)] * (1 if key[-1] else -1))
+        cubes.append(cube)
+    return cubes
+
+
+def run(clauses, cubes, extra, workers, label):
+    t0 = time.time()
+    print(f"{label}: {len(clauses)} clauses, {len(cubes)} cubes, {workers} workers", flush=True)
+    ctx = mp.get_context("fork")
+    done = 0
+    with ctx.Pool(workers, initializer=_init, initargs=(clauses, extra)) as pool:
+        for idx, r, dt, model in pool.imap_unordered(_solve, list(enumerate(cubes))):
+            done += 1
+            if r:
+                print(f"{label}: SAT in cube {idx} ({dt:.0f}s; {time.time() - t0:.0f}s total)", flush=True)
+                pool.terminate()
+                return True, model
+            if done % max(1, len(cubes) // 20) == 0 or dt > 600:
+                print(f"  {done}/{len(cubes)} cubes UNSAT ({time.time() - t0:.0f}s; last cube {dt:.0f}s)", flush=True)
+    print(f"{label}: UNSAT in all {len(cubes)} cubes ({time.time() - t0:.0f}s)", flush=True)
+    return False, None
+
+
+if __name__ == '__main__':
+    kind = sys.argv[1]
+    if kind == "hb":
+        import hb_violator_sat as H
+        m = int(sys.argv[2])
+        workers = int(sys.argv[3]) if len(sys.argv) > 3 else 8
+        assert m % 2 == 1, "the centre cell needs an odd box"
+        clauses, x, q, W, inner = H.build(m)
+        centre = H.K + 1 + m // 2
+        cubes = canonical_cubes(x, centre, q)
+        res, model = run(clauses, cubes, [], workers, f"HB violator, {m} x {m} box, margin {H.K}")
+        if res:
+            mdl = set(l for l in model if l > 0)
+            for i in range(W):
+                print("   ", ''.join(('S' if x[(i, j, 0)] in mdl and x[(i, j, 1)] in mdl else
+                                     '.' if x[(i, j, 0)] not in mdl and x[(i, j, 1)] not in mdl else
+                                     'a' if x[(i, j, 0)] in mdl else 'b') if (i, j) not in q or q[(i, j)] not in mdl
+                                    else 'Q' for j in range(W)))
+    elif kind == "excess":
+        import excess_sat as E
+        n, T = int(sys.argv[2]), int(sys.argv[3])
+        workers = int(sys.argv[4]) if len(sys.argv) > 4 else 8
+        assert n % 2 == 1, "the centre cell needs an odd box"
+        clauses, x, W, inner, assume, tot = E.build_excess(n)
+        centre = E.K + 1 + n // 2
+        cubes = canonical_cubes(x, centre)
+        res, model = run(clauses, cubes, assume(T), workers, f"excess >= {T}, {n} x {n} box, margin {E.K}")
+        if res:
+            for r in E.picture(W, x, set(l for l in model if l > 0)):
+                print("   ", r)

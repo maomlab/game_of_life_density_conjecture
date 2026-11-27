@@ -24,7 +24,8 @@ def life(c, n):
     return int(n == 3 or (c and n == 2))
 
 
-def search(m):
+def build(m):
+    """The CNF for the m x m box: (clauses, x, q, W, inner)."""
     pool = IDPool()
     W = m + 2 * K + 2
     x = {(i, j, t): pool.id(('x', i, j, t)) for i in range(W) for j in range(W) for t in (0, 1)}
@@ -71,7 +72,12 @@ def search(m):
     # sum(plus) - sum(minus) - sum(cut) >= GAP  <=>  sum(not plus) + sum(minus) + sum(cut) <= |plus| - GAP
     card = CardEnc.atmost(lits=[-p for p in plus] + minus + cut, bound=len(plus) - GAP, vpool=pool,
                           encoding=EncType.seqcounter)
-    s = Cadical153(bootstrap_with=cl + card.clauses)
+    return cl + card.clauses, x, q, W, inner
+
+
+def search(m):
+    clauses, x, q, W, inner = build(m)
+    s = Cadical153(bootstrap_with=clauses)
     t0 = time.time()
     res = s.solve()
     out = None

@@ -247,8 +247,22 @@ measurements behind them:
   density + λ · (frequency of windows whose centre is a rotor dying of isolation). At 3×4 the value
   21/41 = 0.512195 does not move for λ ≤ 0.332 and rises at λ = 0.333: isolation deaths cost at
   least 1/3 at this window, and the optimum gives them zero mass. At 3×5 the value is 0.507538
-  with zero isolation mass; the bisection was cut by its 2-hour limit and is rerunning
-  (`search/logs/iso_price*.log`).
+  with zero isolation mass and the value does not move for λ ≤ 0.336 (it does at 0.344): the
+  price is about 1/3 at both heights (`search/logs/iso_price*.log`).
+
+### Overnight results; cube-and-conquer for the box searches (2026-11-27)
+
+- **No HB violator in a 6×6 box**, with Life on 1 or on 2 cells of margin (6 191 s and 6 073 s).
+- **A violator costs more in a larger box:** the largest excess of a 6×6 box containing a radius-1
+  Hall violator is 4, against 12 without (15 286 s). At 5×5: 5 against 7.
+- **Optimization.** The serial searches for 7×7 (HB, 22 h) and for M(9) (25 h) were stopped and
+  replaced by `search/cube_solve.py`. It splits on the centre cell and its four orthogonal
+  neighbours in both generations (and on whether the centre is in Q), keeping one cube per orbit
+  under the square's 8 symmetries and the phase exchange (246 cubes for HB, 123 for the excess).
+  Each worker keeps one incremental CaDiCaL solver. Checked against known answers: HB 5×5 UNSAT in
+  15 s with 6 workers (42 s serially); M(5) = 7; "M(7) ≥ 12" UNSAT in 54 s. M(9) is now asked as
+  one question, "excess ≥ 16?" (the still-life value is 15), instead of climbing from below. The
+  violator-cost run for n = 7 was stopped: n = 5, 6 already show the pattern.
 
 ### The half-boundary conjecture HB (2026-11-26)
 

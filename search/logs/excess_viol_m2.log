@@ -11,3 +11,16 @@ n = 5, margin 2, with a radius-1 violator: M = 5  (M/n = 1.000, 4n + 4 = 24) (38
     S.baa.bb.Sa
     .a.aa.b.bS.
     b..SSSSSb.a
+n = 6, margin 2, with a radius-1 violator: M = 4  (M/n = 0.667, 4n + 4 = 28) (15286.3s)
+    .b..b.aaa.b.
+    .SS..Saa.aS.
+    .aa...bbS.aS
+    .baa.bb.bb.a
+    ..bSSSaaS.bS
+    Sbb...aaabba
+    a.SSSSS.S..S
+    baa...bbbaaS
+    SaaSSSbbS.ab
+    a.bb.aa.a..S
+    bbbb.aaaSaaa
+    baaaSbbb.bS.

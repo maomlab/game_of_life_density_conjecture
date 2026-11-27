@@ -57,7 +57,8 @@ def picture(W, x, mdl):
                     'a' if x[(i, j, 0)] in mdl else 'b' for j in range(W)) for i in range(W)]
 
 
-def max_excess(n, viol=False):
+def build_excess(n, viol=False):
+    """(clauses, x, W, inner, assume) where assume(t) is the assumption list for excess >= t."""
     pool, W, x, cl, inner = encode(n)
     S = {v: pool.id(('s',) + v) for v in inner}
     D = {v: pool.id(('d',) + v) for v in inner}
@@ -85,7 +86,14 @@ def max_excess(n, viol=False):
     N = len(inner)
     lits = [-S[v] for v in inner] + [D[v] for v in inner]      # sum(lits) = N - excess
     tot = ITotalizer(lits=lits, ubound=2 * N, top_id=pool.top)
-    s = Cadical153(bootstrap_with=cl + tot.cnf.clauses)
+    assume = lambda t: [-tot.rhs[N - t]] if N - t >= 0 else None  # noqa: E731
+    return cl + tot.cnf.clauses, x, W, inner, assume, tot
+
+
+def max_excess(n, viol=False):
+    clauses, x, W, inner, assume, tot = build_excess(n, viol)
+    N = len(inner)
+    s = Cadical153(bootstrap_with=clauses)
     t0 = time.time()
     if not s.solve():
         return None, time.time() - t0, None
