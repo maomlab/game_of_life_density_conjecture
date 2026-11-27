@@ -480,6 +480,14 @@ to sparse, signed defects: every rotor of every known density-1/2 configuration 
 overcrowding and rotors clump by phase (S1); isolation deaths cost ≈ 1/3 in the thin LP; period-2
 boxes carry no more excess than still-life boxes (PD). Test: fit φ₀ on period-2 patches, then
 measure on all tori ≤ 30 cells and the witnesses the least R at which ρ⁺ can be cancelled.
+**First result (2026-11-27, `search/defect_transport.py`):** a rule with context 1×4 (pair
+blocks, 252 entries, fitted on tori ≤ 22 cells; too small to memorize) leaves defects of up to ½
+half-unit per cell, yet on all 440 density-1/2 configurations (tori ≤ 30 cells and the 12 kinds,
+the two large witnesses included) the least-cost repair splits into paths of length ≤ 3. A 3×2
+rule (1 358 entries, nearly memorizing its fit set) needs repair paths up to 6 on unseen
+configurations. Caveats: path lengths come from one least-cost repair, not a minimized radius;
+only ground states were tested; larger and less symmetric configurations are the real test
+(the lesson of H1).
 
 **Accelerating the searches.** Algorithmic: transfer matrices over strips for HB (every Q inside a
 w-wide strip, any length: exact infinite families, extending λ(w)); further valid restrictions of

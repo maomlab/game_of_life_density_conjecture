@@ -286,6 +286,24 @@ measurements behind them:
   exact on all consistent patches). Block 3×4: feasible with capacity ½, but with more unknowns
   (10 227 contexts) than distinct constraints (8 498), so this says little.
 
+### Defect transport: a crude local rule plus short repairs (2026-11-27)
+
+`search/defect_transport.py`. (1) Fit an edge-flow rule (|flow| ≤ 1 half-unit) whose value
+depends on a block around the edge in both generations, minimizing the average violation of the
+HB node conditions over every cell of the period-2 orbits of tori ≤ 22 cells. (2) On each
+density-1/2 configuration of tori ≤ 30 cells and the 12 kinds (440), the least-cost correction
+that makes the flow satisfy HB exactly (LP), split into paths.
+
+| rule | entries | fit defect | test defect per cell (mean, max) | longest repair path (count) |
+|---|---|---|---|---|
+| 1×4 | 252 | 0.023 | 0.19, 0.50 | 0: 89, 1: 25, 2: 311, 3: 15 |
+| 3×2 | 1 358 | 0 | 0.06, 0.28 | 0: 277, 2: 36, 3: 25, 4: 50, 5: 27, 6: 25 |
+
+The witnesses (176², 144² cells): longest repair path 3 with the 1×4 rule (mean 2.0, 1.7). So on
+every known ground state a crude local rule fails only by defects that can be repaired within
+distance 3. The memorizing 3×2 rule generalizes worse (paths up to 6). Caveats: one least-cost
+repair, not the least radius; ground states only.
+
 ### The half-boundary conjecture HB (2026-11-26)
 
 - **Strips.** The largest excess per row of a w-wide strip with Life imposed on it and free side

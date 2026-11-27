@@ -1,0 +1,7 @@
+[3x2] fit on tori <= 22 cells: 1551 cell patterns, 1358 edge contexts; Optimal; average defect 0.0000 half-units per cell (18s)
+[3x2] repaired 440 of 440 density-1/2 configurations (tori <= 30 cells and the 12 kinds) (2699s)
+  defect per cell: mean 0.0640, max 0.2806; repair cost per cell: mean 0.1026, max 0.3930
+  repair path length: mean 0.65; longest path, distribution: [(0, 277), (2, 36), (3, 25), (4, 50), (5, 27), (6, 25)]
+  largest configurations: 30976 cells, defect 0.0000, longest path 0, mean path 0.00
+  largest configurations: 20736 cells, defect 0.0180, longest path 5, mean path 2.94
+  largest configurations: 1024 cells, defect 0.0000, longest path 0, mean path 0.00
