@@ -263,6 +263,18 @@ measurements behind them:
   15 s with 6 workers (42 s serially); M(5) = 7; "M(7) ≥ 12" UNSAT in 54 s. M(9) is now asked as
   one question, "excess ≥ 16?" (the still-life value is 15), instead of climbing from below. The
   violator-cost run for n = 7 was stopped: n = 5, 6 already show the pattern.
+- **Faster box searches.** (1) Cardinality encoding: the totalizer is 3.2× faster than the
+  sequential counter on the 5×5 HB search (11.6 s against 37 s; also tried: kmtotalizer 24 s,
+  sorting and cardinality networks 15–16 s) and 3.6× on the radius-2 Hall search (80 s against
+  291 s). (2) **Pruning for HB** (`PRUNE=1`, default): take a violator Q of largest value
+  V = 2(#S − #D)(Q) − |cut| and, among those, the fewest cells. Moving one cell changes V by an
+  amount fixed by its type and by n, its number of orthogonal neighbours in Q (removal: dead
+  6 − 2n, rotor 4 − 2n, stator 2 − 2n; addition: the negatives; checked on 20 000 random moves).
+  So in Q every dead cell has n = 4, every rotor n ≥ 3, every stator n ≥ 2, and box cells outside Q
+  have fewer. These are valid clauses whenever a violator exists. **6×6: 47–50 s instead of
+  6 073 s** (122×), same answer. The analogous minimal-violator clause for the Hall search
+  brings nothing, nor do sub-box bounds M(k) for the excess search; the parallel cube run for M(9)
+  continues. The 7×7 HB cube run (1 of 246 cubes in an hour) was replaced by the pruned search.
 - **HB on tori with 27–30 cells:** all 35 001 + 66 982 period-2 orbits satisfy it (9 307 + 21 404
   need exactly ½). With the earlier runs: every period-2 orbit on tori with ≤ 30 cells (136 807).
 - **Local HB rules on real period-2 data** (`search/hb_p2_data_rule.py`): an edge-flow rule whose

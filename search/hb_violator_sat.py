@@ -7,6 +7,8 @@ at most two ending at each dead cell.)  This looks for a violator Q inside an m 
 directions) on the (m + 2k) x (m + 2k) box around it (MARGIN=k, default 2), the outer ring free,
 Q a nonempty subset of the m x m box with 2 (#S - #D)(Q) - |edges out of Q| >= 1 (GAP=g: >= g).
 UNSAT proves that no period-2 configuration has a violator fitting in an m x m box.
+PRUNE=1 (default): also the local conditions satisfied by a violator of largest value and fewest
+cells (see `build`); ENC: cardinality encoding (default totalizer, 3x faster than seqcounter).
 The tight examples (concentric rings, a column of stators) reach equality, so GAP=0 must be SAT.
 usage (from search/): [MARGIN=k] [GAP=g] python3 hb_violator_sat.py MMAX [MMIN]"""
 import os
@@ -70,8 +72,39 @@ def build(m):
                 cl.append([e, -q[(i, j)]])
             cut.append(e)
     # sum(plus) - sum(minus) - sum(cut) >= GAP  <=>  sum(not plus) + sum(minus) + sum(cut) <= |plus| - GAP
+    if os.environ.get('PRUNE', '1') == '1' and GAP >= 1:
+        # Take a violator Q with the largest value V = 2 (#S - #D)(Q) - |cut| and, among those, the
+        # fewest cells.  Moving one cell changes V by an amount fixed by its type and by n, the
+        # number of its 4 orthogonal neighbours in Q: removing a dead / rotor / stator cell changes
+        # V by 6 - 2n / 4 - 2n / 2 - 2n, adding one by 2n - 6 / 2n - 4 / 2n - 2.  So in such a Q a
+        # dead cell has n = 4, a rotor n >= 3, a stator n >= 2; and a box cell outside Q has n < 4,
+        # n < 3, n < 2 respectively.  (Cells outside the box are never in Q.)
+        from itertools import combinations
+        for (i, j) in inner:
+            nq = [q.get((i + di, j + dj)) for di, dj in ((0, 1), (1, 0), (0, -1), (-1, 0))]
+            a0, a1, qv = x[(i, j, 0)], x[(i, j, 1)], q[(i, j)]
+            dead = [a0, a1]                      # clause part meaning "not dead"
+            stat = [-a0, -a1]                    # "not stator"
+            rotA, rotB = [-a0, a1], [a0, -a1]    # "not rotor of either kind"
+            for k in range(4):                   # dead in Q: every neighbour in Q
+                cl.append([-qv] + dead + ([nq[k]] if nq[k] else []))
+            for c2 in combinations(range(4), 2):         # rotor in Q: >= 3 neighbours in Q
+                lits = [nq[k] for k in c2 if nq[k]]
+                cl += [[-qv] + rotA + lits, [-qv] + rotB + lits]
+            for c3 in combinations(range(4), 3):         # stator in Q: >= 2 neighbours in Q
+                cl.append([-qv] + stat + [nq[k] for k in c3 if nq[k]])
+            for c2 in combinations(range(4), 2):         # stator with >= 2 neighbours in Q is in Q
+                if all(nq[k] for k in c2):
+                    cl.append(stat + [-nq[k] for k in c2] + [qv])
+            for c3 in combinations(range(4), 3):         # rotor with >= 3 neighbours in Q is in Q
+                if all(nq[k] for k in c3):
+                    lits = [-nq[k] for k in c3]
+                    cl += [rotA + lits + [qv], rotB + lits + [qv]]
+            if all(nq):                                  # dead with 4 neighbours in Q is in Q
+                cl.append(dead + [-n for n in nq] + [qv])
+    enc = getattr(EncType, os.environ.get('ENC', 'totalizer'))
     card = CardEnc.atmost(lits=[-p for p in plus] + minus + cut, bound=len(plus) - GAP, vpool=pool,
-                          encoding=EncType.seqcounter)
+                          encoding=enc)
     return cl + card.clauses, x, q, W, inner
 
 

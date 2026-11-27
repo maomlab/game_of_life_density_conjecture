@@ -83,6 +83,18 @@ def build_excess(n, viol=False):
         card = CardEnc.atmost(lits=nd + [-u for u in U.values()], bound=len(inner) - 1, vpool=pool,
                               encoding=EncType.seqcounter)
         cl += card.clauses
+    for spec in filter(None, os.environ.get('SUB', '').split(',')):
+        # redundant bounds: every k x k sub-box is a patch with Life on it and a margin of at
+        # least K, so its excess is at most the known M(k) (SUB="k:M,k:M,...", margin-K values)
+        k, mk = map(int, spec.split(':'))
+        r0 = K + 1
+        for a in range(r0, r0 + n - k + 1):
+            for b in range(r0, r0 + n - k + 1):
+                sub = [(i, j) for i in range(a, a + k) for j in range(b, b + k)]
+                # excess(sub) <= mk  <=>  sum(S) - sum(D) <= mk  <=>  sum(S) + sum(not D) <= mk + k^2
+                c = CardEnc.atmost(lits=[S[v] for v in sub] + [-D[v] for v in sub], bound=mk + len(sub),
+                                   vpool=pool, encoding=EncType.totalizer)
+                cl += c.clauses
     N = len(inner)
     lits = [-S[v] for v in inner] + [D[v] for v in inner]      # sum(lits) = N - excess
     tot = ITotalizer(lits=lits, ubound=2 * N, top_id=pool.top)

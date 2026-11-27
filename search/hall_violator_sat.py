@@ -17,6 +17,8 @@ FIXU="r,c;r,c;..." (with TORUS): U is exactly that set of cells.  SLACK=s: allow
 |U| - 1 + s (a sanity check: large s asks only for a configuration with U in the stator).
 TORUS=AxB: the same on the whole A x B torus (Life everywhere, U anywhere): SAT there is a genuine
 period-2 configuration that violates H1.
+PRUNE=1 (off by default; no faster at 5 x 5; not with FIXU): every dead cell next to U is next to two members of U (true for a
+violator with the fewest stators); ENC: cardinality encoding (default totalizer).
 usage (from search/): [TORUS=AxB,...] [MARGIN=k] python3 hall_violator_sat.py MMAX [MMIN]"""
 import os
 import sys
@@ -84,8 +86,14 @@ def search(m, torus=None):
             nd[(a, b)] = y
             for u in adj:                      # y >= D & u (y may only be forced up)
                 cl.append([y, x[(a, b, 0)], x[(a, b, 1)], -u])
+            if os.environ.get('PRUNE', '0') == '1' and not os.environ.get('FIXU'):
+                # in a violator with the fewest stators, every dead cell next to U is next to at
+                # least two members (otherwise dropping its only neighbour leaves a violator)
+                for u in adj:
+                    cl.append([x[(a, b, 0)], x[(a, b, 1)], -u] + [w for w in adj if w != u])
     lits = list(nd.values()) + [-U[v] for v in inner]
-    card = CardEnc.atmost(lits=lits, bound=len(inner) - 1 + int(os.environ.get('SLACK', 0)), vpool=pool, encoding=EncType.seqcounter)
+    card = CardEnc.atmost(lits=lits, bound=len(inner) - 1 + int(os.environ.get('SLACK', 0)), vpool=pool,
+                          encoding=getattr(EncType, os.environ.get('ENC', 'totalizer')))
     s = Cadical153(bootstrap_with=cl + card.clauses)
     t0 = time.time()
     res = s.solve()
