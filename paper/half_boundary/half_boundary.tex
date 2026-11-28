@@ -196,6 +196,18 @@ The evidence so far:
 The constant $\tfrac12$ cannot be lowered for period~$2$ either: two of the period-2 oscillators of
 density $1/2$ on small tori need exactly $\tfrac12$.
 
+\paragraph{The rule away from rotors.} Call a cell a \emph{rotor} if it changes between the two
+generations. The local check behind \cref{thm:main} only uses the $21$ cells of the plus around a
+cell, and a plus without rotors satisfies exactly the consistency conditions of a still life,
+with stators in place of live cells. So the still-life rule, applied to a period-2 oscillator,
+already gives the required net outflow at every cell whose plus contains no rotor
+(\lean{period2_need_le_net_of_rotorFree}; more generally, at every cell whose plus is unchanged by
+one step of the rule, in any configuration, \lean{net_bounds_of_locally_still}). The only cells
+where the rule falls short lie within distance $2$ of a rotor; on the $440$ known oscillators of
+density $1/2$ they lie within distance $1$. \Cref{conj:hb} is therefore equivalent to the statement
+that this shortfall, which lives next to the rotors, can always be carried away along the grid
+within the capacity $\tfrac12$ per edge.
+
 A proof of \cref{conj:hb} cannot use a flow given by a local rule, as in the still-life case: such
 a rule would give a local certificate of density $1/2$ for period~$2$, and no such certificate
 exists on any window of up to $36$ cells, the largest we could compute. The flow has to carry the excess of the stators
@@ -207,7 +219,7 @@ repository:
 \begin{itemize}
   \item the rule and its check: \code{search/hb_still_rule.py}, \code{src/gol_density/hall.py};
   \item the Lean proofs: \code{GolDensity/HalfBoundary.lean}, \code{GolDensity/HalfBoundaryP2.lean},
-    \code{GolDensity/HalfBoundaryFlow.lean}.
+    \code{GolDensity/HalfBoundaryFlow.lean}, \code{GolDensity/HalfBoundaryRotor.lean}.
 \end{itemize}
 
 \bibliographystyle{plainnat}
