@@ -331,6 +331,18 @@ measurements behind them:
   overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed
   and re-checked against the known square results before any run was recorded.)
 
+### HB 8×8; long resampling walks (2026-11-28)
+
+- **No HB violator in an 8×8 box** (margin 1; `cube_solve.py hb 8`, 378 cubes, 10 474 s on 7
+  workers; the serial pruned run had not finished in 22 h).
+- **Resampling walks** (`FLOOR=-8`, 1 500 accepted moves each, repaired every 100): from (16,2,7)
+  on 32×32 (9 507 tries; density 0.496–0.497) every repair path ≤ 3; from (4,7,1) on 28×28 (15 957
+  tries; density 0.495–0.496) ≤ 2. With the earlier tests, every real configuration tried so far
+  repairs within distance 3 after the 1×4 rule.
+- **Strips** 3×24, 4×16, 5×16 stopped after 21 h (3×20, 4×12, 5×10 had taken 1.3–1.6 h): SAT does
+  not reach longer strips; an exact transfer matrix would (scoped: dynamic programming over pairs
+  of rows, about 2^28 row pairs for width 3 before pruning, comparable to `fam_core_fast`).
+
 ### Patch dominance at n = 9 (2026-11-27)
 
 No period-2 patch with Life on the 11×11 box around a 9×9 box has excess ≥ 16 in the box

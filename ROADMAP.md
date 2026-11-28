@@ -231,9 +231,9 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   - all 12 known kinds of density-1/2 configuration, and the H1 counterexample (which needs only
     7/16) (`search/half_flow.py`);
   - boxes: M(n) ≤ 2n = ½ · 4n (below); strips of width w ≤ 5: excess ≤ 1 per row = ½ · 2;
-  - no HB violator fits in an m×m box for m ≤ 7, with Life on 1 or on 2 cells of margin
-    (`search/hb_violator_sat.py`, with minimality pruning: 6×6 in 50 s, 7×7 in 50–62 min; 8×8 at
-    margin 1 running). H1 already failed at 5×5 with a margin
+  - no HB violator fits in an m×m box for m ≤ 8 (m ≤ 7 with Life on 1 or on 2 cells of margin,
+    m = 8 with 1; `search/hb_violator_sat.py` with minimality pruning, 8×8 by
+    `search/cube_solve.py` in 2.9 h on 7 workers), nor in 3×20, 4×12, 5×10 rectangles. H1 already failed at 5×5 with a margin
     of 1.
 
   **HB is proved for still lifes, in Lean** (`stillLife_half_boundary`, section 2): a local flow
@@ -485,9 +485,12 @@ blocks, 252 entries, fitted on tori ≤ 22 cells; too small to memorize) leaves 
 half-unit per cell, yet on all 440 density-1/2 configurations (tori ≤ 30 cells and the 12 kinds,
 the two large witnesses included) the least-cost repair splits into paths of length ≤ 3. A 3×2
 rule (1 358 entries, nearly memorizing its fit set) needs repair paths up to 6 on unseen
-configurations. Caveats: path lengths come from one least-cost repair, not a minimized radius;
-only ground states were tested; larger and less symmetric configurations are the real test
-(the lesson of H1).
+configurations. Stress tests with the same 1×4 rule: the H1 counterexample, random 24×24
+configurations (density 0.16–0.42) and two resampling walks of 1 500 moves each near density ½
+(0.495–0.497, on 32×32 and 28×28 tori, `search/defect_resample.py`) all repair with paths ≤ 3.
+Caveats: path lengths come from one least-cost repair (a bound on its paths), not a minimized
+radius; all tests are on real configurations, which is what the second layer needs, but a proof
+needs the second layer for every configuration.
 
 **Accelerating the searches.** Algorithmic: transfer matrices over strips for HB (every Q inside a
 w-wide strip, any length: exact infinite families, extending λ(w)); further valid restrictions of
@@ -555,7 +558,7 @@ favourable.
 
 | # | idea | first step | stop when | state |
 |---|---|---|---|---|
-| 0 | **HB: the half-boundary conjecture** (track B, step 0) | violator SAT in boxes and tori | an HB violator (then BD with a larger constant) | **proved for still lifes, in Lean** (`stillLife_half_boundary`); for period 2 holds on all 136 807 orbits of tori ≤ 30 cells, all 12 density-1/2 kinds, boxes ≤ 7×7 |
+| 0 | **HB: the half-boundary conjecture** (track B, step 0) | violator SAT in boxes and tori | an HB violator (then BD with a larger constant) | **proved for still lifes, in Lean** (`stillLife_half_boundary`); for period 2 holds on all 136 807 orbits of tori ≤ 30 cells, all 12 density-1/2 kinds, boxes ≤ 8×8 |
 | 1 | **Excess profile M(n): PD and BD** (track B, step 2) | `search/excess_sat.py`, period 2 against still lifes, margins 1–2 | M_P2 > M_SL at some n (PD false), or growth beyond linear (BD in doubt), or SAT out of reach | M_SL known to n = 12 (≤ 2n); M_P2 equal to n = 9 (margin 1) and n = 8 (margin 2) |
 | 2 | Closure at the next scale (Q3) | cluster units 30–33; locally, SAT on tori of 100–200 cells (`search/torus_sat.py`) | new classes found or not | units written; torus SAT **failed its controls** (no answer in 15 min for the known 8×14 witness, nor in 10 min for density > 1/2 on 7×7, which the exhaustive search settles): a global count is too weak for SAT in this form; set aside |
 | 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×11 done |
