@@ -15,6 +15,7 @@ absorb, -L units).  A repair whose paths have length <= R needs, for every set X
 violating it: X inside an M x M box, Life (both directions) on the box plus a margin of R + 3 (the
 rule's contexts reach 2 cells), distances in the max norm on the grid of cells.  UNSAT: no patch of
 that size defeats a radius-R repair this way.  Control: R = 0 must be SAT (the rule leaves defects).
+RULE=still: layer 1 is the proved still-life rule applied to the stator set (charge only near rotors).
 TORUS=N: the whole N x N torus (Life everywhere, distances wrap): solutions are real periodic
 configurations.  (Patch violators at R = 3 did not extend to any torus up to 40 x 40.)
 usage (from search/): [TORUS=N] python3 layer2_sat.py R M [M ...]"""
@@ -30,6 +31,14 @@ os.environ.setdefault('CTX', '1x4')
 import defect_transport as T     # noqa: E402
 
 LIFE = lambda c, n: int(n == 3 or (c and n == 2))     # noqa: E731
+STILL = None
+if os.environ.get('RULE') == 'still':     # layer 1 = the proved still-life rule on the stator set
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src'))
+    from gol_density import hall as _hall
+    _f, _den = _hall.half_boundary_still_rule()
+    STILL = [0] * (1 << 12)
+    for _k, _v in _f.items():
+        STILL[_k] = _v // 2
 
 
 def rule_tables(nfit=22):
@@ -73,13 +82,36 @@ def build(R, M, tab, torus=None):
     Lcells = [(i, j) for i in range(lo, hi) for j in range(lo, hi)]
     edges = {}
 
+    stv = {}
+
+    def stator(c):                             # literal: cell c is a stator (live in both phases)
+        if c not in stv:
+            v = pool.id(('st',) + c)
+            a0, a1 = x[c + (0,)], x[c + (1,)]
+            cl.extend([[-v, a0], [-v, a1], [v, -a0, -a1]])
+            stv[c] = v
+        return stv[c]
+
     def edge(kind, i, j):                      # flow literals (pos, neg) of an edge
         key = (kind, i, j)
         if key in edges:
             return edges[key]
         pos, neg = pool.id(('p',) + key), pool.id(('n',) + key)
-        cells = [(i, j + d) for d in (-1, 0, 1, 2)] if kind == 'H' else [(i + d, j) for d in (-1, 0, 1, 2)]
         cl.append([-pos, -neg])
+        if STILL is not None:                  # the still-life rule on the 3 x 4 block of stator bits
+            if kind == 'H':
+                cells = [(i + dr, j + dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1, 2)]
+            else:
+                cells = [(i + dc, j + dr) for dr in (-1, 0, 1) for dc in (-1, 0, 1, 2)]
+            lits = [stator(c) for c in cells]
+            for code in range(1 << 12):
+                val = STILL[code]
+                guard = [-lits[k] if (code >> k) & 1 else lits[k] for k in range(12)]
+                cl.append(guard + ([pos] if val == 1 else [-pos]))
+                cl.append(guard + ([neg] if val == -1 else [-neg]))
+            edges[key] = (pos, neg)
+            return pos, neg
+        cells = [(i, j + d) for d in (-1, 0, 1, 2)] if kind == 'H' else [(i + d, j) for d in (-1, 0, 1, 2)]
         for a in range(16):
             for b in range(16):
                 val = tab[(kind, a, b)]

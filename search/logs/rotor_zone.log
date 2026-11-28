@@ -1,0 +1,4 @@
+440 density-1/2 configurations (tori <= 30 cells and the 12 kinds)
+  charged cells farther than 2 from every rotor: 0 (the theorem says 0)
+  positive charge by distance to the nearest rotor: [(0, 3612), (1, 106746)]
+  longest repair path (bound), distribution: [(0, 65), (1, 49), (2, 300), (3, 26)]
