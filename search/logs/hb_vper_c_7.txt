@@ -1,0 +1,7 @@
+p = 7: 405488737 cyclic words, 318045 on bi-infinite walks, 129724 keys, 16384 labels per key (4.3 GB)
+  pass 1: 45351787 relaxations
+  pass 16: 141957116 relaxations
+  pass 17: 141957116 relaxations (stable)
+hb_vper p = 7: 405488737 cyclic words, 318045 on bi-infinite walks, 129724 keys; passes 17; best empty-to-empty weight 0; HB HOLDS for every configuration of vertical period 7
+
+[exited with code 0]

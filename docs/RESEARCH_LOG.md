@@ -385,8 +385,11 @@ enough room within distance 2 (a theorem for that set size; edge capacities asid
 the pruning; int16 potentials per column-pair key and label). It reproduces p = 3, 4, 5 exactly
 (same words on bi-infinite walks 160 / 2 181 / 27 347, same verdict and best weight 0; the
 constant-¼ control fails). **p = 6: HB holds for every period-2 configuration of vertical period 6**
-(2.4·10⁷ cyclic words, 65 806 on bi-infinite walks, 29 567 keys, 17 passes, about a minute). p = 7
-running.
+(2.4·10⁷ cyclic words, 65 806 on bi-infinite walks, 29 567 keys, 17 passes, about a minute).
+**p = 7: HB holds for every period-2 configuration of vertical period 7** (4.1·10⁸ cyclic words,
+318 045 on bi-infinite walks, the same count as the H1 test of `hall.vperiod_hall_test`; 129 724
+keys, 1.4·10⁸ relaxations per pass, 17 passes, 4.3 GB). p = 8 would need 65 536 labels per key
+(about 78 GB of potentials): out of reach in this form.
 
 ### HB holds for every configuration of vertical period 3, 4, 5 (2026-11-28)
 

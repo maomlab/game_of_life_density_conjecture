@@ -194,7 +194,7 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   carried away within capacity ½.**
 - **Evidence for period-2 HB**: all 136 807 orbits of tori ≤ 30 cells; no violator in boxes ≤ 8×8
   (margin 1); whole tori 6×6, 7×7, twisted 5×7+2 (all twisted tori with 31–40 cells running); exact
-  for every configuration of vertical period 3–6; strips 3×20, 4×12, 5×10. Equality only along
+  for every configuration of vertical period 3–7; strips 3×20, 4×12, 5×10. Equality only along
   infinite stator lines in ground states; no tight set contains a rotor (boxes ≤ 6×6).
 - **Second layer**: with the still-life rule as layer 1, the shortfall in any set of up to 3×3 cells
   has room within distance 2 in every real configuration (patch SAT, capacity-free); real tori show
@@ -255,7 +255,7 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
     of them need exactly ½ (`search/torus/hb_tori.py`, `search/logs/hb_tori_*.log`);
   - all 12 known kinds of density-1/2 configuration, and the H1 counterexample (which needs only
     7/16) (`search/half_flow.py`);
-  - **exactly, every configuration of vertical period 3, 4, 5, 6** (`search/hb_vperiod.py`, `csrc/hb_vper`: a
+  - **exactly, every configuration of vertical period 3–7** (`search/hb_vperiod.py`, `csrc/hb_vper`: a
     labelled longest-path computation over column sequences; equivalent to HB by averaging flows);
     no HB violator on the whole 6×6 torus (`cube_solve.py hbtorus`);
   - boxes: M(n) ≤ 2n = ½ · 4n (below); strips of width w ≤ 5: excess ≤ 1 per row = ½ · 2;
