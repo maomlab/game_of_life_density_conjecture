@@ -15,7 +15,9 @@ absorb, -L units).  A repair whose paths have length <= R needs, for every set X
 violating it: X inside an M x M box, Life (both directions) on the box plus a margin of R + 3 (the
 rule's contexts reach 2 cells), distances in the max norm on the grid of cells.  UNSAT: no patch of
 that size defeats a radius-R repair this way.  Control: R = 0 must be SAT (the rule leaves defects).
-usage (from search/): python3 layer2_sat.py R M [M ...]"""
+TORUS=N: the whole N x N torus (Life everywhere, distances wrap): solutions are real periodic
+configurations.  (Patch violators at R = 3 did not extend to any torus up to 40 x 40.)
+usage (from search/): [TORUS=N] python3 layer2_sat.py R M [M ...]"""
 import itertools
 import os
 import sys
@@ -41,14 +43,20 @@ def rule_tables(nfit=22):
     return tab
 
 
-def build(R, M, tab):
+def build(R, M, tab, torus=None):
+    """torus=N: the whole N x N torus instead of a patch (Life everywhere, distances wrap); every
+    solution is then a real periodic configuration."""
     pool = IDPool()
     K = R + 3
-    W = M + 2 * K + 2
+    W = torus if torus else M + 2 * K + 2
     x = {(i, j, t): pool.id(('x', i, j, t)) for i in range(W) for j in range(W) for t in (0, 1)}
+    if torus:
+        xw = x
+        x = _Wrap(xw, W)
     cl = []
-    for i in range(1, W - 1):                  # Life on everything but the outer ring
-        for j in range(1, W - 1):
+    rng_life = range(W) if torus else range(1, W - 1)
+    for i in rng_life:                         # Life on everything but the outer ring (patch)
+        for j in rng_life:
             nb = [(i + a, j + b) for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]
             for t in (0, 1):
                 for mask in range(512):
@@ -58,7 +66,10 @@ def build(R, M, tab):
                               [(-1 if (mask >> (k + 1)) & 1 else 1) * x[(a, b, t)] for k, (a, b) in enumerate(nb)] +
                               [(-1 if nx else 1) * x[(i, j, 1 - t)]])
     # cells where L is defined: the box plus R around it (their edges' contexts stay inside Life)
-    lo, hi = K + 1 - R, K + 1 + M + R
+    if torus:
+        lo, hi = 0, W
+    else:
+        lo, hi = K + 1 - R, K + 1 + M + R
     Lcells = [(i, j) for i in range(lo, hi) for j in range(lo, hi)]
     edges = {}
 
@@ -101,13 +112,17 @@ def build(R, M, tab):
                         cl.append(cond + [-plus[(i, j)][j_]])
                     if -L >= j_:                         # L- >= j_ is true here
                         cl.append(cond + [minus[(i, j)][j_]])
-    inner = [(i, j) for i in range(K + 1, K + 1 + M) for j in range(K + 1, K + 1 + M)]
+    if torus:
+        inner = [(i, j) for i in range(M) for j in range(M)]     # by translation, X near the origin
+    else:
+        inner = [(i, j) for i in range(K + 1, K + 1 + M) for j in range(K + 1, K + 1 + M)]
     X = {v: pool.id(('X',) + v) for v in inner}
     Y = {v: pool.id(('Y',) + v) for v in Lcells}       # within distance R of X (forced up)
+    wrap = (lambda p: (p[0] % W, p[1] % W)) if torus else (lambda p: p)
     for (i, j) in inner:
         for di in range(-R, R + 1):
             for dj in range(-R, R + 1):
-                cl.append([Y[(i + di, j + dj)], -X[(i, j)]])
+                cl.append([Y[wrap((i + di, j + dj))], -X[(i, j)]])
     cl.append(list(X.values()))
     a_terms, b_terms = [], []
     for v in inner:
@@ -123,17 +138,32 @@ def build(R, M, tab):
     # sum(a) - sum(b) >= 1  <=>  sum(not a) + sum(b) <= |a| - 1
     cl += CardEnc.atmost(lits=[-a for a in a_terms] + b_terms, bound=len(a_terms) - 1, vpool=pool,
                          encoding=EncType.totalizer).clauses
-    return cl, x, X, W
+    return cl, (x.d if torus else x), X, W
+
+
+class _Wrap(dict):
+    """Variables of the torus, indexed with wrap-around."""
+    def __init__(self, d, n):
+        super().__init__()
+        self.d, self.n = d, n
+
+    def __getitem__(self, k):
+        return self.d[(k[0] % self.n, k[1] % self.n, k[2])]
+
+    def __contains__(self, k):
+        return True
 
 
 def main(R, Ms):
     tab = rule_tables()
     for M in Ms:
         t0 = time.time()
-        cl, x, X, W = build(R, M, tab)
+        N = int(os.environ['TORUS']) if os.environ.get('TORUS') else None
+        cl, x, X, W = build(R, M, tab, N)
         s = Cadical153(bootstrap_with=cl)
         res = s.solve()
-        print(f"R = {R}, X in a {M} x {M} box (margin {R + 3}): "
+        where = f"on the {N} x {N} torus" if N else f"(margin {R + 3})"
+        print(f"R = {R}, X in a {M} x {M} box {where}: "
               f"{'VIOLATION (no radius-R repair)' if res else 'no violation'} ({len(cl)} clauses, {time.time() - t0:.1f}s)", flush=True)
         if res:
             mdl = set(l for l in s.get_model() if l > 0)

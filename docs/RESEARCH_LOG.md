@@ -353,6 +353,13 @@ ground states, piles charge where the room nearby is already used. So on locally
 patches the 1×4 rule needs radius ≥ 4, while every real configuration tested needed ≤ 3. Either
 these patches do not extend to real configurations, or real configurations exist that need 4.
 
+**The R = 3 patch violator is a fake.** Its core (all cells within distance R + 2 of X, everything the
+violation depends on) has no period-2 completion on the 20×20, 24×24, 32×32 or 40×40 torus, each
+refuted in seconds (`search/layer2_extend.py`). So the patch test with a margin admits fakes, like
+the window LPs. `layer2_sat.py` now has a torus mode (`TORUS=N`: Life everywhere, distances wrap,
+so every solution is a real periodic configuration). Control: R = 0 is SAT on the 12×12 torus. **No
+R = 3 violation on the 12×12 torus** (X in 2×2, 28 s); larger tori, larger X and R = 2 running.
+
 **Counterexample-guided refinement** (`search/layer2_cegar.py`): refit the rule with the cells of each
 violating patch as heavily weighted rows, and ask again. In 15 rounds at R = 3, X in 2×2, every
 round finds a new violator and the weighted defect grows by about 3 per round: a 1×4 rule cannot

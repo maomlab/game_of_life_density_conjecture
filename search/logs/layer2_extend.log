@@ -1,0 +1,4 @@
+[1x4] fit on tori <= 22 cells: 1873 cell patterns, 252 edge contexts; Optimal; average defect 0.0226 half-units per cell (3s)
+[1x4] fit on tori <= 22 cells: 1873 cell patterns, 252 edge contexts; Optimal; average defect 0.0226 half-units per cell (3s)
+R = 3, M = 2: core 12 x 12 on the 20 x 20 torus: no completion (2s)
+R = 3, M = 2: core 12 x 12 on the 24 x 24 torus: no completion (5s)
