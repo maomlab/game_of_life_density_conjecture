@@ -349,6 +349,10 @@ still-life value on rotor-free blocks and fitting a 1×4-context correction on b
 halves the training shortfall (0.0105 against 0.0226 half-units per cell) but needs repair paths
 up to 5 on the 440 test configurations (the plain still-life rule: ≤ 3). The proved, unfitted rule is
 the best layer 1 found.
+**Rotor-zone components are not self-balancing** (`search/rotor_components.py`): of 701 components
+(rotors and their neighbours, 8-connected) in the 441 configurations, 25 hold more charge than room
+(largest excess 1 152 half-units in a 20 160-cell component of the (10,1) witness), so charge must
+leave the rotor zone for dead cells outside it; the second layer does not split by component.
 
 ### Tight sets and rotors; flows through rotors (2026-11-28)
 
