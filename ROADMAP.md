@@ -496,16 +496,18 @@ configurations whose positive charge (from a 2×2 set) has too little absorbing 
 distance 3, even ignoring edge capacities; a 14×14 example (density 0.449) needs repair paths up to
 5. On locally consistent patches (which include every real configuration) **no violation at
 radius 4** for charged sets in boxes up to 4×4 (margin 7). The question is now whether a fixed
-radius suffices for all charged sets. *Two regimes.* For a large set X the charge is at most
-twice its boundary (2(#S − #D)(X) ≤ |∂X| by HB itself, plus the rule's outflow across ∂X, at most
-|∂X|), while the absorbing room within distance R grows like R · |∂X| wherever the room per cell
-near the boundary stays positive; so large sets need only a bounded radius, given a lemma on the
-density of room (the exception would be rotor-only regions such as the double stripes, which have
-no room but cannot border other phases along periodic interfaces, S5). Observed: in every known
-configuration that carries charge, every 7×7 window holds room (`search/room_density.py`). The danger is small sets
-with concentrated charge and exhausted room nearby, which is exactly what the box searches test;
-the patch test is sound for real configurations (patches include them), so "no violation for X up
-to m×m at radius R" is a theorem for that m.
+radius suffices for all charged sets. *Correction (2026-11-28): the large-set regime is not
+easier, it is the conjecture.* An earlier version argued that large sets need only a bounded
+radius because their charge is at most twice their boundary; that bound used HB itself, which is
+circular. Without it, the total charge of a region X is 2(#S − #D)(X) minus the rule's outflow
+across ∂X, so over large regions the average charge is twice the stator excess density: the
+second layer at large sets is the density question again. What the two-layer view gives is a
+reformulation of HB as an isoperimetric inequality for a sparse, integer, locally defined charge
+field (Σ_X L⁺ ≤ room within distance R of X, with capacities), and small-set tests of its local
+structure; it does not reduce the problem to a local one. The patch test is sound for real
+configurations (patches include them), so "no violation for X up to m×m at radius R" is a theorem
+for that m. Observed: in every known configuration that carries charge, every 7×7 window holds
+room (`search/room_density.py`).
 Caveats: path lengths come from one least-cost repair (a bound on its paths), not a minimized
 radius; all tests are on real configurations, which is what the second layer needs, but a proof
 needs the second layer for every configuration.
