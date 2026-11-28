@@ -331,6 +331,18 @@ measurements behind them:
   overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed
   and re-checked against the known square results before any run was recorded.)
 
+### HB tight sets in ground states (2026-11-28)
+
+`search/hb_tight_sets.py` (`search/logs/hb_tight_sets.log`). On a torus with #S = #D a perfect flow
+exists (HB with ½); Q is tight (2(#S − #D)(Q) = edges leaving Q) iff no residual edge leaves Q, so
+the tight sets are the closed sets of the residual graph and every tight set of positive excess
+contains a terminal strong component. Over all 440 density-1/2 configurations (tori ≤ 30 cells,
+the 12 kinds): 366 have no tight set but ∅ and the torus; in the other 74 the minimal tight sets
+of positive excess are full rows of stators wrapping around the torus (20 or 28 cells, excess = cell
+count, boundary twice that), with a dead row on one side and a row `.a.b.a.b` on the other. So no
+finite (non-wrapping) region of any of these ground states is tight: equality in HB happens only
+along infinite stator lines, and a finite segment of such a line has slack 2.
+
 ### HB 8×8; long resampling walks (2026-11-28)
 
 - **No HB violator in an 8×8 box** (margin 1; `cube_solve.py hb 8`, 378 cubes, 10 474 s on 7

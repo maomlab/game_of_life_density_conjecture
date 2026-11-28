@@ -1,0 +1,12 @@
+density-1/2 configurations with a perfect flow: 440; with a proper tight set of positive excess: 74
+smallest such tight set (cells, excess, boundary edges, bounding box rows x cols): count
+  28 cells, excess 28, boundary 56, box 1x28: 43
+  20 cells, excess 20, boundary 40, box 1x20: 31
+  example (28, 28, 56, 1, 28): (Q marked: Q stator, o dead, A/B rotors; s = stator outside Q)
+      ..............................
+      QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ
+      .a.b.a.b.a.b.a.b.a.b.a.b.a.b.a
+  example (20, 20, 40, 1, 20): (Q marked: Q stator, o dead, A/B rotors; s = stator outside Q)
+      ......................
+      QQQQQQQQQQQQQQQQQQQQQQ
+      .a.b.a.b.a.b.a.b.a.b.a
