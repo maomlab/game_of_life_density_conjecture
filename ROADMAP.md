@@ -534,8 +534,9 @@ shared edges gives s(Q₁ ∪ Q₂) = s(Q₁) + s(Q₂) − k, so HB is the stat
 always carry enough slack along their shared boundary. Two tight regions can never share a
 boundary (tight regions have stator rings on their boundary in the known examples, and adjacent
 stator lines are impossible), which is the qualitative form; a multi-scale proof needs the
-quantitative form (slack accumulated near any boundary segment ≥ its length), testable on boxes
-by SAT (pairs of adjacent boxes, total slack against the shared edge). (ii) *Defect transport*
+quantitative form: a lower bound for the slack by local boundary terms that adds up correctly under
+gluing (a test "s(Q₁) + s(Q₂) < k" is, by the identity, an HB violation for Q₁ ∪ Q₂, so the box
+searches already cover it; the content is in finding the boundary terms). (ii) *Defect transport*
 (above): a reformulation of HB for a sparse, integer, local charge field. (iii) *Exact families*
 as partial theorems: vertical periods (HB exact for p ≤ 5), strips (transfer matrix, C), tori.
 
