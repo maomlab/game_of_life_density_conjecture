@@ -1,0 +1,6 @@
+tori with 3..22 cells: 8312 period-2 orbits; least capacity on rotor edges (in eighths): [(0, 7099), (2, 1183), (4, 30)]
+  needs 2 / 8 at rotors: torus (12, 1, 5) x 175 y 1085
+  needs 2 / 8 at rotors: torus (12, 1, 5) x 245 y 700
+  needs 2 / 8 at rotors: torus (12, 1, 5) x 350 y 2170
+  needs 2 / 8 at rotors: torus (12, 1, 5) x 490 y 1400
+  needs 2 / 8 at rotors: torus (12, 1, 5) x 980 y 2800

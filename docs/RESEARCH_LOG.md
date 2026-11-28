@@ -331,6 +331,18 @@ measurements behind them:
   overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed
   and re-checked against the known square results before any run was recorded.)
 
+### Tight sets and rotors; flows through rotors (2026-11-28)
+
+- **No HB-tight set containing a rotor** (`GAP=0 ROTOR=1` in `hb_violator_sat.py`) in boxes up to 5×5
+  at margin 1, nor on the whole 6×6 torus (proper subsets; `cube_solve.py hbtorus`). Since ∂Q is
+  even, 2(#S − #D)(Q) − ∂Q is even, so strict means slack ≥ 1: so far every finite region
+  containing a rotor has HB slack at least 1, and equality happens only on rotor-free regions
+  (with S6: in ground states only stator lines are tight). Larger boxes running.
+- **Flows do need rotors sometimes** (`search/torus/hb_rotor_capacity.py`): with capacity ½ on edges
+  between stators and dead cells, the least capacity needed on edges touching a rotor is 0 for
+  7 099 of the 8 312 period-2 orbits on tori ≤ 22 cells, ¼ for 1 183 and ½ for 30 (e.g. on the
+  (12,1,5) lattice). So "stators reach dead cells avoiding rotors" is false; rotors must conduct.
+
 ### HB holds for every configuration of vertical period 3, 4, 5 (2026-11-28)
 
 `search/hb_vperiod.py` (`search/logs/hb_vperiod.log`). For a configuration of vertical period p, HB for

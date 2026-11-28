@@ -1,0 +1,5 @@
+# tight sets (GAP=0) containing a rotor, 2026-11-28
+m = 2, margin 1, gap 0: no violator fits in an 2 x 2 box (0.0s)
+m = 3, margin 1, gap 0: no violator fits in an 3 x 3 box (0.0s)
+m = 4, margin 1, gap 0: no violator fits in an 4 x 4 box (0.7s)
+m = 5, margin 1, gap 0: no violator fits in an 5 x 5 box (20.0s)
