@@ -135,17 +135,23 @@ def search(m, ncols=None):
     return res, time.time() - t0, out
 
 
-def build_torus(N):
-    """HB violator on the whole N x N torus (Life everywhere, Q any set containing the origin, cut
+def build_torus(N, C=None, shear=0):
+    """HB violator on the whole torus with rows 0..N-1, columns 0..C-1 (default C = N) and the
+    identifications (r, c) ~ (r, c + C) ~ (r + N, c + shear) (Life everywhere, Q any set containing the origin, cut
     edges with wrap-around); every solution is a genuine period-2 configuration violating HB (Q =
     the whole torus would be a counterexample to the density conjecture).  Same pruning as `build`."""
     from itertools import combinations
+    C = N if C is None else C
     pool = IDPool()
-    x = {(i, j, t): pool.id(('x', i, j, t)) for i in range(N) for j in range(N) for t in (0, 1)}
-    X = lambda i, j, t: x[(i % N, j % N, t)]     # noqa: E731
+
+    def cellw(i, j):                          # canonical representative on the twisted torus
+        k, i0 = divmod(i, N)
+        return i0, (j - k * shear) % C
+    x = {(i, j, t): pool.id(('x', i, j, t)) for i in range(N) for j in range(C) for t in (0, 1)}
+    X = lambda i, j, t: x[cellw(i, j) + (t,)]     # noqa: E731
     cl = []
     for i in range(N):
-        for j in range(N):
+        for j in range(C):
             nb = [(i + di, j + dj) for di in (-1, 0, 1) for dj in (-1, 0, 1) if di or dj]
             for t in (0, 1):
                 for mask in range(1 << 9):
@@ -154,7 +160,7 @@ def build_torus(N):
                     cl.append([(-1 if c else 1) * X(i, j, t)] +
                               [(-1 if (mask >> (k + 1)) & 1 else 1) * X(a, b, t) for k, (a, b) in enumerate(nb)] +
                               [(-1 if nxt else 1) * X(i, j, 1 - t)])
-    cells = [(i, j) for i in range(N) for j in range(N)]
+    cells = [(i, j) for i in range(N) for j in range(C)]
     q = {v: pool.id(('q',) + v) for v in cells}
     cl.append([q[(0, 0)]])
     plus, minus = [], []
@@ -167,13 +173,13 @@ def build_torus(N):
     cut = []
     for (i, j) in cells:
         for (di, dj) in ((0, 1), (1, 0)):
-            u = ((i + di) % N, (j + dj) % N)
+            u = cellw(i + di, j + dj)
             e = pool.id(('e', i, j, di))
             cl += [[e, -q[(i, j)], q[u]], [e, q[(i, j)], -q[u]]]
             cut.append(e)
     if os.environ.get('PRUNE', '1') == '1':
         for (i, j) in cells:
-            nq = [q[((i + di) % N, (j + dj) % N)] for di, dj in ((0, 1), (1, 0), (0, -1), (-1, 0))]
+            nq = [q[cellw(i + di, j + dj)] for di, dj in ((0, 1), (1, 0), (0, -1), (-1, 0))]
             a0, a1, qv = x[(i, j, 0)], x[(i, j, 1)], q[(i, j)]
             dead, stat, rotA, rotB = [a0, a1], [-a0, -a1], [-a0, a1], [a0, -a1]
             for k in range(4):

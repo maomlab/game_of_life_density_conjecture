@@ -10,7 +10,7 @@ SAT in any cube: a solution (printed); UNSAT in all: UNSAT for the whole problem
 usage (from search/):
   [MARGIN=k] python3 cube_solve.py hb M [WORKERS]          HB violator in an M x M box (GAP=1)
   [MARGIN=k] python3 cube_solve.py excess N T [WORKERS]    is there an N x N patch with excess >= T?
-  python3 cube_solve.py hbtorus N [WORKERS]               HB violator on the whole N x N torus (Q
+  python3 cube_solve.py hbtorus N|RxC|RxC+s [WORKERS]    HB violator on the whole (twisted) torus (Q
                                                           contains the origin; cubes around it)"""
 import itertools
 import multiprocessing as mp
@@ -90,6 +90,16 @@ def canonical_cubes(x, centre, q=None):
     return cubes
 
 
+def _plain_cubes(x, q):
+    """Cubes on the origin and its 4 orthogonal neighbours (both generations) and the origin's Q
+    variable, without symmetry reduction (for tori whose symmetry group is smaller)."""
+    cells = [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)]
+    out = []
+    for bits in itertools.product((0, 1), repeat=2 * len(cells)):
+        out.append([x[cells[k] + (t,)] * (1 if bits[2 * k + t] else -1) for k in range(len(cells)) for t in (0, 1)])
+    return out
+
+
 def run(clauses, cubes, extra, workers, label):
     t0 = time.time()
     print(f"{label}: {len(clauses)} clauses, {len(cubes)} cubes, {workers} workers", flush=True)
@@ -127,26 +137,35 @@ if __name__ == '__main__':
                                     else 'Q' for j in range(W)))
     elif kind == "hbtorus":
         import hb_violator_sat as H
-        N = int(sys.argv[2])
+        spec = sys.argv[2]                    # N, or RxC, or RxC+s (shear s)
         workers = int(sys.argv[3]) if len(sys.argv) > 3 else 8
+        shear = int(spec.split('+')[1]) if '+' in spec else 0
+        dims = spec.split('+')[0]
+        N, Cc = (map(int, dims.split('x')) if 'x' in dims else (int(dims), int(dims)))
 
-        class Wrap(dict):                     # cells around the origin, with wrap-around
+        def cellw(i, j):
+            k, i0 = divmod(i, N)
+            return i0, (j - k * shear) % Cc
+
+        class Wrap(dict):                     # cells around the origin, on the twisted torus
             def __init__(self, d):
                 super().__init__(); self.d = d
 
             def __getitem__(self, k):
-                return self.d[tuple(c % N for c in k[:2]) + tuple(k[2:])]
+                return self.d[cellw(k[0], k[1]) + tuple(k[2:])]
 
-        clauses, x, q = H.build_torus(N)
-        cubes = canonical_cubes(Wrap(x), 0, Wrap(q))
-        res, model = run(clauses, cubes, [], workers, f"HB violator, whole {N} x {N} torus")
+        clauses, x, q = H.build_torus(N, Cc, shear)
+        # the square's symmetries are symmetries of the problem only on square, unsheared tori
+        cubes = canonical_cubes(Wrap(x), 0, Wrap(q)) if (N == Cc and shear == 0) else \
+            [[c] for c in []] or _plain_cubes(Wrap(x), Wrap(q))
+        res, model = run(clauses, cubes, [], workers, f"HB violator, whole torus {spec}")
         if res:
             mdl = set(l for l in model if l > 0)
             for i in range(N):
                 print("   ", ''.join(('Q' if q[(i, j)] in mdl else '') or
                                      ('S' if x[(i, j, 0)] in mdl and x[(i, j, 1)] in mdl else
                                       '.' if x[(i, j, 0)] not in mdl and x[(i, j, 1)] not in mdl else
-                                      'a' if x[(i, j, 0)] in mdl else 'b') for j in range(N)))
+                                      'a' if x[(i, j, 0)] in mdl else 'b') for j in range(Cc)))
     elif kind == "excess":
         import excess_sat as E
         n, T = int(sys.argv[2]), int(sys.argv[3])
