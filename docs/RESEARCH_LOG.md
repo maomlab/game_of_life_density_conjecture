@@ -331,6 +331,18 @@ measurements behind them:
   overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed
   and re-checked against the known square results before any run was recorded.)
 
+### HB on whole tori beyond the exhaustive range (2026-11-28)
+
+`hb_violator_sat.py` `TORUS=N` and `cube_solve.py hbtorus N`: Life everywhere on the N×N torus, Q any
+set containing the origin (by translation), cut edges with wrap-around, the minimality pruning;
+every solution would be a genuine period-2 configuration violating HB (Q = the whole torus would
+violate the density conjecture). Control: GAP = 0 is SAT at once. **No HB violator on the 6×6
+torus** (36 cells, beyond the exhaustive 30): 536 s serially, 15 s as cube-and-conquer (246 cubes,
+symmetry about the origin and phase exchange, 8 workers). 7×7 to 12×12 running.
+
+*Correction to the second-layer notes:* the "large sets are easy" argument used HB itself; large
+sets are the density question again (ROADMAP, track B).
+
 ### Lean: a flow gives HB; only lower bounds are needed (2026-11-28)
 
 `GolDensity/HalfBoundaryFlow.lean`: `HBp2_of_flow` (an integer flow on the orthogonal edges, half-

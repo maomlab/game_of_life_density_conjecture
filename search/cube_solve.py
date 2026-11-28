@@ -9,7 +9,9 @@ SAT in any cube: a solution (printed); UNSAT in all: UNSAT for the whole problem
 
 usage (from search/):
   [MARGIN=k] python3 cube_solve.py hb M [WORKERS]          HB violator in an M x M box (GAP=1)
-  [MARGIN=k] python3 cube_solve.py excess N T [WORKERS]    is there an N x N patch with excess >= T?"""
+  [MARGIN=k] python3 cube_solve.py excess N T [WORKERS]    is there an N x N patch with excess >= T?
+  python3 cube_solve.py hbtorus N [WORKERS]               HB violator on the whole N x N torus (Q
+                                                          contains the origin; cubes around it)"""
 import itertools
 import multiprocessing as mp
 import os
@@ -123,6 +125,28 @@ if __name__ == '__main__':
                                      '.' if x[(i, j, 0)] not in mdl and x[(i, j, 1)] not in mdl else
                                      'a' if x[(i, j, 0)] in mdl else 'b') if (i, j) not in q or q[(i, j)] not in mdl
                                     else 'Q' for j in range(W)))
+    elif kind == "hbtorus":
+        import hb_violator_sat as H
+        N = int(sys.argv[2])
+        workers = int(sys.argv[3]) if len(sys.argv) > 3 else 8
+
+        class Wrap(dict):                     # cells around the origin, with wrap-around
+            def __init__(self, d):
+                super().__init__(); self.d = d
+
+            def __getitem__(self, k):
+                return self.d[tuple(c % N for c in k[:2]) + tuple(k[2:])]
+
+        clauses, x, q = H.build_torus(N)
+        cubes = canonical_cubes(Wrap(x), 0, Wrap(q))
+        res, model = run(clauses, cubes, [], workers, f"HB violator, whole {N} x {N} torus")
+        if res:
+            mdl = set(l for l in model if l > 0)
+            for i in range(N):
+                print("   ", ''.join(('Q' if q[(i, j)] in mdl else '') or
+                                     ('S' if x[(i, j, 0)] in mdl and x[(i, j, 1)] in mdl else
+                                      '.' if x[(i, j, 0)] not in mdl and x[(i, j, 1)] not in mdl else
+                                      'a' if x[(i, j, 0)] in mdl else 'b') for j in range(N)))
     elif kind == "excess":
         import excess_sat as E
         n, T = int(sys.argv[2]), int(sys.argv[3])

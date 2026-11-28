@@ -11,7 +11,8 @@ PRUNE=1 (default): also the local conditions satisfied by a violator of largest 
 cells (see `build`); ENC: cardinality encoding (default totalizer, 3x faster than seqcounter).
 The tight examples (concentric rings, a column of stators) reach equality, so GAP=0 must be SAT.
 RECT=wxL,...: rectangular boxes (w rows, L columns) instead of squares, for long thin regions.
-usage (from search/): [MARGIN=k] [GAP=g] [RECT=wxL,...] python3 hb_violator_sat.py [MMAX [MMIN]]"""
+TORUS=N,...: whole N x N tori (Life everywhere, Q anywhere, wrapping); every solution is real.
+usage (from search/): [MARGIN=k] [GAP=g] [RECT=wxL,... | TORUS=N,...] python3 hb_violator_sat.py [MMAX [MMIN]]"""
 import os
 import sys
 import time
@@ -134,7 +135,86 @@ def search(m, ncols=None):
     return res, time.time() - t0, out
 
 
+def build_torus(N):
+    """HB violator on the whole N x N torus (Life everywhere, Q any set containing the origin, cut
+    edges with wrap-around); every solution is a genuine period-2 configuration violating HB (Q =
+    the whole torus would be a counterexample to the density conjecture).  Same pruning as `build`."""
+    from itertools import combinations
+    pool = IDPool()
+    x = {(i, j, t): pool.id(('x', i, j, t)) for i in range(N) for j in range(N) for t in (0, 1)}
+    X = lambda i, j, t: x[(i % N, j % N, t)]     # noqa: E731
+    cl = []
+    for i in range(N):
+        for j in range(N):
+            nb = [(i + di, j + dj) for di in (-1, 0, 1) for dj in (-1, 0, 1) if di or dj]
+            for t in (0, 1):
+                for mask in range(1 << 9):
+                    c, n = mask & 1, bin(mask >> 1).count('1')
+                    nxt = 1 - life(c, n)
+                    cl.append([(-1 if c else 1) * X(i, j, t)] +
+                              [(-1 if (mask >> (k + 1)) & 1 else 1) * X(a, b, t) for k, (a, b) in enumerate(nb)] +
+                              [(-1 if nxt else 1) * X(i, j, 1 - t)])
+    cells = [(i, j) for i in range(N) for j in range(N)]
+    q = {v: pool.id(('q',) + v) for v in cells}
+    cl.append([q[(0, 0)]])
+    plus, minus = [], []
+    for v in cells:
+        a = pool.id(('a',) + v); b = pool.id(('b',) + v)
+        cl += [[-a, q[v]], [-a, x[v + (0,)]], [-a, x[v + (1,)]], [b, -q[v], x[v + (0,)], x[v + (1,)]]]
+        a2 = pool.id(('a2',) + v); b2 = pool.id(('b2',) + v)
+        cl += [[-a2, a], [a2, -a], [-b2, b], [b2, -b]]
+        plus += [a, a2]; minus += [b, b2]
+    cut = []
+    for (i, j) in cells:
+        for (di, dj) in ((0, 1), (1, 0)):
+            u = ((i + di) % N, (j + dj) % N)
+            e = pool.id(('e', i, j, di))
+            cl += [[e, -q[(i, j)], q[u]], [e, q[(i, j)], -q[u]]]
+            cut.append(e)
+    if os.environ.get('PRUNE', '1') == '1':
+        for (i, j) in cells:
+            nq = [q[((i + di) % N, (j + dj) % N)] for di, dj in ((0, 1), (1, 0), (0, -1), (-1, 0))]
+            a0, a1, qv = x[(i, j, 0)], x[(i, j, 1)], q[(i, j)]
+            dead, stat, rotA, rotB = [a0, a1], [-a0, -a1], [-a0, a1], [a0, -a1]
+            for k in range(4):
+                cl.append([-qv] + dead + [nq[k]])
+            for c2 in combinations(range(4), 2):
+                lits = [nq[k] for k in c2]
+                cl += [[-qv] + rotA + lits, [-qv] + rotB + lits]
+                cl.append(stat + [-nq[k] for k in c2] + [qv])
+            for c3 in combinations(range(4), 3):
+                cl.append([-qv] + stat + [nq[k] for k in c3])
+                lits = [-nq[k] for k in c3]
+                cl += [rotA + lits + [qv], rotB + lits + [qv]]
+            cl.append(dead + [-n for n in nq] + [qv])
+    enc = getattr(EncType, os.environ.get('ENC', 'totalizer'))
+    card = CardEnc.atmost(lits=[-p for p in plus] + minus + cut, bound=len(plus) - GAP, vpool=pool, encoding=enc)
+    return cl + card.clauses, x, q
+
+
+def search_torus(N):
+    clauses, x, q = build_torus(N)
+    s = Cadical153(bootstrap_with=clauses)
+    t0 = time.time()
+    res = s.solve()
+    pic = None
+    if res:
+        mdl = set(l for l in s.get_model() if l > 0)
+        pic = [''.join(({'S': 'Q', '.': 'o', 'a': 'A', 'b': 'B'} if q[(i, j)] in mdl else {'S': 'S', '.': '.', 'a': 'a', 'b': 'b'})[
+            'S' if x[(i, j, 0)] in mdl and x[(i, j, 1)] in mdl else '.' if x[(i, j, 0)] not in mdl and x[(i, j, 1)] not in mdl
+            else 'a' if x[(i, j, 0)] in mdl else 'b'] for j in range(N)) for i in range(N)]
+    return res, time.time() - t0, pic
+
+
 if __name__ == '__main__':
+    if os.environ.get('TORUS'):                # TORUS=N,N,...: whole tori, every solution is real
+        for N in map(int, os.environ['TORUS'].split(',')):
+            res, dt, pic = search_torus(N)
+            print(f"{N} x {N} torus, gap {GAP}: {'VIOLATOR' if res else 'no violator'} ({dt:.1f}s)", flush=True)
+            if res:
+                for r in pic:
+                    print("   ", r)
+        sys.exit(0)
     if os.environ.get('RECT'):                 # RECT=wxL,wxL,...: boxes of w rows and L columns
         for spec in os.environ['RECT'].split(','):
             w, L = map(int, spec.split('x'))
