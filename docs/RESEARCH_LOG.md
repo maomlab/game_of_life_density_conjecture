@@ -331,6 +331,34 @@ measurements behind them:
   overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed
   and re-checked against the known square results before any run was recorded.)
 
+### Second layer on all locally consistent patches (2026-11-28)
+
+The fitted 1×4 rule takes only the values −1, 0, 1 (half-units) and covers 252 of the at most 272
+contexts, so the charge a cell is left with, L(v) = (2, −2, 0 for stator, dead, rotor) − net0, is an
+integer local function of the configuration. `search/layer2_sat.py` asks SAT for a patch (Life on
+an M×M box plus a margin of R + 3) and a set X in the box whose positive charge exceeds all
+absorbing room within distance R: a violation of the capacity-free Hall condition, which rules out
+any repair with paths of length ≤ R.
+
+| R | X in 2×2 | 3×3 | 4×4 | 5×5 | 6×6 |
+|---|---|---|---|---|---|
+| 0 (control) | violation | | | | |
+| 1 | violation | violation | violation | | |
+| 2 | violation | violation | violation | violation | violation |
+| 3 | violation (3 s) | violation | violation | violation (64 s) | |
+| 4 | **none** (18 s) | **none** (102 s) | running | | |
+
+The R = 3 violator is an irregular, low-density patch and X is a single cell: the rule, fitted on
+ground states, piles charge where the room nearby is already used. So on locally consistent
+patches the 1×4 rule needs radius ≥ 4, while every real configuration tested needed ≤ 3. Either
+these patches do not extend to real configurations, or real configurations exist that need 4.
+
+**Counterexample-guided refinement** (`search/layer2_cegar.py`): refit the rule with the cells of each
+violating patch as heavily weighted rows, and ask again. In 15 rounds at R = 3, X in 2×2, every
+round finds a new violator and the weighted defect grows by about 3 per round: a 1×4 rule cannot
+remove these defects (the barrier), and minimizing total defect does not place the charge where
+it can be cancelled. The objective must be the Hall condition itself, or the context larger.
+
 ### Lean: HB implies the period-2 density bound (2026-11-28)
 
 `GolDensity/HalfBoundaryP2.lean`: `period2_density_of_half_boundary` (if a period-2 configuration
