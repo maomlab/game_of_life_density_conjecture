@@ -524,6 +524,21 @@ exists, one of bounded diameter exists") would turn the box searches into a proo
 lose twice the crossing edges, and the strip bound (no deficit per unit length along straight
 boundaries) is the ingredient that could control long boundaries.
 
+**Where every local route ends, and the non-local ones (2026-11-28).** A local flow rule, a local
+transformation of period-2 configurations into still lifes, or a local charging rule would each be
+a window certificate of value 1/2, which the fakes forbid; and HB implies the density bound, so any
+proof of HB contains the large-scale content of the conjecture (this is also why the "large sets"
+regime of the defect transport is not easier, see the correction above). Three non-local routes:
+(i) *Gluing slack.* With the HB slack s(Q) = ½∂Q − (#S − #D)(Q) ≥ 0, gluing two regions along k
+shared edges gives s(Q₁ ∪ Q₂) = s(Q₁) + s(Q₂) − k, so HB is the statement that adjacent regions
+always carry enough slack along their shared boundary. Two tight regions can never share a
+boundary (tight regions have stator rings on their boundary in the known examples, and adjacent
+stator lines are impossible), which is the qualitative form; a multi-scale proof needs the
+quantitative form (slack accumulated near any boundary segment ≥ its length), testable on boxes
+by SAT (pairs of adjacent boxes, total slack against the shared edge). (ii) *Defect transport*
+(above): a reformulation of HB for a sparse, integer, local charge field. (iii) *Exact families*
+as partial theorems: vertical periods (HB exact for p ≤ 5), strips (transfer matrix, C), tori.
+
 **Focus, in order.** 1. Defect-charge LP and transport radius. 2. HB tight sets: the equality
 regions (min cuts) of the orbits that need exactly ½ (replaces idea 10). 3. HB on strips by
 transfer matrix. 4. The localization lemma. Deprioritized: box sizes beyond falsification (H1₂
