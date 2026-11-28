@@ -331,6 +331,15 @@ measurements behind them:
   overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed
   and re-checked against the known square results before any run was recorded.)
 
+### Lean: HB implies the period-2 density bound (2026-11-28)
+
+`GolDensity/HalfBoundaryP2.lean`: `period2_density_of_half_boundary` (if a period-2 configuration
+satisfies HB, its phase-averaged density is ≤ 1/2 + ε on all large boxes) and `stillLife_HBp2`
+(still lifes satisfy HB, from `stillLife_half_boundary`). The proof: the two phases have
+n² + #S − #D live cells on an n×n box (`live_sum`), the box has ≤ 4n boundary edges
+(`edgeBoundary_box`), so the density is ≤ 1/2 + 1/n. Standard axioms; 112 audited theorems. This is
+the first piece of the skeleton of a period-2 proof through HB.
+
 ### HB tight sets in ground states (2026-11-28)
 
 `search/hb_tight_sets.py` (`search/logs/hb_tight_sets.log`). On a torus with #S = #D a perfect flow

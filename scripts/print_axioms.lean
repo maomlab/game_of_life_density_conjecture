@@ -110,3 +110,5 @@ import GolDensity
 #print axioms stillLife_matching
 #print axioms HalfBoundary.net_bounds
 #print axioms stillLife_half_boundary
+#print axioms period2_density_of_half_boundary
+#print axioms stillLife_HBp2
