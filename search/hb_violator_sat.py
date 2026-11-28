@@ -11,6 +11,7 @@ PRUNE=1 (default): also the local conditions satisfied by a violator of largest 
 cells (see `build`); ENC: cardinality encoding (default totalizer, 3x faster than seqcounter).
 The tight examples (concentric rings, a column of stators) reach equality, so GAP=0 must be SAT.
 RECT=wxL,...: rectangular boxes (w rows, L columns) instead of squares, for long thin regions.
+ROTOR=1: Q must contain a rotor (with GAP=0: can a tight set contain a rotor?).
 TORUS=N,...: whole N x N tori (Life everywhere, Q anywhere, wrapping); every solution is real.
 usage (from search/): [MARGIN=k] [GAP=g] [RECT=wxL,... | TORUS=N,...] python3 hb_violator_sat.py [MMAX [MMIN]]"""
 import os
@@ -105,6 +106,13 @@ def build(m, ncols=None):
                     cl += [rotA + lits + [qv], rotB + lits + [qv]]
             if all(nq):                                  # dead with 4 neighbours in Q is in Q
                 cl.append(dead + [-n for n in nq] + [qv])
+    if os.environ.get('ROTOR'):                # ROTOR=1: Q must contain a rotor cell
+        rq = []
+        for v in inner:
+            r = pool.id(('rq',) + v)
+            cl += [[-r, q[v]], [-r, x[v + (0,)], x[v + (1,)]], [-r, -x[v + (0,)], -x[v + (1,)]]]
+            rq.append(r)
+        cl.append(rq)
     enc = getattr(EncType, os.environ.get('ENC', 'totalizer'))
     card = CardEnc.atmost(lits=[-p for p in plus] + minus + cut, bound=len(plus) - GAP, vpool=pool,
                           encoding=enc)
@@ -193,6 +201,15 @@ def build_torus(N, C=None, shear=0):
                 lits = [-nq[k] for k in c3]
                 cl += [rotA + lits + [qv], rotB + lits + [qv]]
             cl.append(dead + [-n for n in nq] + [qv])
+    if os.environ.get('ROTOR'):                # ROTOR=1: Q must contain a rotor cell
+        rq = []
+        for v in cells:
+            r = pool.id(('rq',) + v)
+            cl += [[-r, q[v]], [-r, x[v + (0,)], x[v + (1,)]], [-r, -x[v + (0,)], -x[v + (1,)]]]
+            rq.append(r)
+        cl.append(rq)
+        # Q is a proper subset: the whole torus has cut 0 and must not count as tight
+        cl.append([-q[v] for v in cells])
     enc = getattr(EncType, os.environ.get('ENC', 'totalizer'))
     card = CardEnc.atmost(lits=[-p for p in plus] + minus + cut, bound=len(plus) - GAP, vpool=pool, encoding=enc)
     return cl + card.clauses, x, q

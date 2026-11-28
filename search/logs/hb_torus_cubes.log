@@ -1,0 +1,3 @@
+HB violator, whole 7 x 7 torus: 97980 clauses, 246 cubes, 8 workers
+HB violator, whole 7 x 7 torus: UNSAT in all 246 cubes (473s)
+HB violator, whole torus 8: 145410 clauses, 246 cubes, 8 workers

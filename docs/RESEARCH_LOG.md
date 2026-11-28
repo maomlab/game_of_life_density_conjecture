@@ -353,7 +353,11 @@ set containing the origin (by translation), cut edges with wrap-around, the mini
 every solution would be a genuine period-2 configuration violating HB (Q = the whole torus would
 violate the density conjecture). Control: GAP = 0 is SAT at once. **No HB violator on the 6×6
 torus** (36 cells, beyond the exhaustive 30): 536 s serially, 15 s as cube-and-conquer (246 cubes,
-symmetry about the origin and phase exchange, 8 workers). 7×7 to 12×12 running.
+symmetry about the origin and phase exchange, 8 workers). **No violator on the 7×7 torus** (473 s);
+8×8 to 12×12 running; twisted tori R×C+s with 31–40 cells queued (`cube_solve.py hbtorus RxC+s`;
+the twisted 5×7+2 torus is clean, 38 s). Resampling walks from the (10,1) and (7,4) witnesses (1 800
+and 1 600 accepted moves at density 0.499) and with 8×8 windows on (4,5,1) (1 000 moves): every
+repair path ≤ 3 (benign samples, see the second-layer section for adversarial ones).
 
 *Correction to the second-layer notes:* the "large sets are easy" argument used HB itself; large
 sets are the density question again (ROADMAP, track B).
