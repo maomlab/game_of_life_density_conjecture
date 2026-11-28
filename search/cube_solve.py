@@ -37,43 +37,53 @@ def _solve(item):
 
 
 def symmetries(c):
-    """The 8 symmetries of the square about the cell (c, c), as maps on (i, j)."""
+    """The 8 symmetries of the square about the point (c, c) (c may be a half-integer), as maps on
+    (i, j)."""
     out = []
     for rot in range(4):
         for refl in (False, True):
             def f(p, rot=rot, refl=refl):
-                i, j = p[0] - c, p[1] - c
+                i, j = 2 * p[0] - 2 * c, 2 * p[1] - 2 * c          # doubled coordinates
                 if refl:
                     j = -j
                 for _ in range(rot):
                     i, j = j, -i
-                return (i + c, j + c)
+                return (int(round((i + 2 * c) / 2)), int(round((j + 2 * c) / 2)))
             out.append(f)
     return out
 
 
 def canonical_cubes(x, centre, q=None):
-    """Cubes on the centre cell and its 4 orthogonal neighbours (both generations), plus the Q
-    variable of the centre; one per orbit under the square's symmetries and the phase exchange."""
+    """Odd box (integer centre): cubes on the centre cell and its 4 orthogonal neighbours (both
+    generations), plus the Q variable of the centre.  Even box (half-integer centre): the central
+    2 x 2 block (both generations), plus its 4 Q variables.  One cube per orbit under the square's
+    symmetries about the centre and the phase exchange."""
     c = centre
-    cells = [(c, c), (c - 1, c), (c + 1, c), (c, c - 1), (c, c + 1)]
+    if float(c).is_integer():
+        c = int(c)
+        cells = [(c, c), (c - 1, c), (c + 1, c), (c, c - 1), (c, c + 1)]
+        qcells = [(c, c)]
+    else:
+        c0 = int(c - 0.5)
+        cells = [(c0, c0), (c0, c0 + 1), (c0 + 1, c0), (c0 + 1, c0 + 1)]
+        qcells = cells
     syms = symmetries(c)
     seen, cubes = set(), []
-    for bits in itertools.product((0, 1), repeat=2 * len(cells) + (1 if q is not None else 0)):
+    nq = len(qcells) if q is not None else 0
+    for bits in itertools.product((0, 1), repeat=2 * len(cells) + nq):
         val = {(cells[k], t): bits[2 * k + t] for k in range(len(cells)) for t in (0, 1)}
-        qv = bits[-1] if q is not None else None
+        qv = {qcells[k]: bits[2 * len(cells) + k] for k in range(nq)}
         images = []
         for f in syms:
             for swap in (0, 1):
                 img = tuple(val[(f(p), t ^ swap)] for p in cells for t in (0, 1))
-                images.append(img + ((qv,) if q is not None else ()))
+                images.append(img + tuple(qv[f(p)] for p in qcells[:nq]))
         key = min(images)
         if key in seen:
             continue
         seen.add(key)
         cube = [x[cells[k] + (t,)] * (1 if key[2 * k + t] else -1) for k in range(len(cells)) for t in (0, 1)]
-        if q is not None:
-            cube.append(q[(c, c)] * (1 if key[-1] else -1))
+        cube += [q[qcells[k]] * (1 if key[2 * len(cells) + k] else -1) for k in range(nq)]
         cubes.append(cube)
     return cubes
 
@@ -102,9 +112,8 @@ if __name__ == '__main__':
         import hb_violator_sat as H
         m = int(sys.argv[2])
         workers = int(sys.argv[3]) if len(sys.argv) > 3 else 8
-        assert m % 2 == 1, "the centre cell needs an odd box"
         clauses, x, q, W, inner = H.build(m)
-        centre = H.K + 1 + m // 2
+        centre = (W - 1) / 2
         cubes = canonical_cubes(x, centre, q)
         res, model = run(clauses, cubes, [], workers, f"HB violator, {m} x {m} box, margin {H.K}")
         if res:
@@ -118,9 +127,8 @@ if __name__ == '__main__':
         import excess_sat as E
         n, T = int(sys.argv[2]), int(sys.argv[3])
         workers = int(sys.argv[4]) if len(sys.argv) > 4 else 8
-        assert n % 2 == 1, "the centre cell needs an odd box"
         clauses, x, W, inner, assume, tot = E.build_excess(n)
-        centre = E.K + 1 + n // 2
+        centre = (W - 1) / 2
         cubes = canonical_cubes(x, centre)
         res, model = run(clauses, cubes, assume(T), workers, f"excess >= {T}, {n} x {n} box, margin {E.K}")
         if res:

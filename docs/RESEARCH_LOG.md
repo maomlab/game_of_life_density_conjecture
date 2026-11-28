@@ -314,6 +314,18 @@ measurements behind them:
   torus and both large witnesses have windows that can change (the 4×4 and 8×8 rows are artefacts:
   the window covers the torus). The double stripes are rigid by a Lean theorem; these four are
   rigid at least at this scale.
+- **Resampling needs a global floor.** With "window excess ≥ old − 1" the walks from three flexible
+  density-1/2 tori accepted no move in 10 h. With a global floor instead (`FLOOR=-8`: the torus
+  keeps #S − #D ≥ −8, density ≥ 0.49 on 20×20) moves are accepted at once; first 10 moves from
+  (4,5,1): density 0.490–0.495, every repair path ≤ 2. Long walks from (16,2,7) and (4,7,1)
+  running.
+- **HB in strips:** no violator in 3×20 (4 525 s), 4×12 (5 373 s), 5×10 (5 905 s). SAT time grows
+  fast with length; strips are the case for an exact transfer matrix (C).
+- **Cube-and-conquer for even boxes** (split on the central 2×2 block and its Q variables, symmetry
+  about the half-integer centre): HB 6×6 in 5 s (6 workers; 47 s serial), GAP=0 control SAT; HB 7×7
+  margin 1 in 124 s (8 workers) against 3 747 s serial with pruning. The serial 8×8 run (22 h) was
+  replaced by the cube run (378 cubes, 7 workers). The radius-2 Hall 8×8 run was stopped (23 h;
+  box sizes beyond falsification are deprioritized).
 - **HB in rectangles** (`RECT=wxL` in `hb_violator_sat.py`): no violator in a 3×12 strip (17 s, margin
   2). Longer strips running. (A first version reused the name `n`, which the Life-clause loop
   overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed

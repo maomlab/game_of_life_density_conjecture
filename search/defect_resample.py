@@ -7,7 +7,10 @@ window different from before, and the window's excess #S - #D at least its old v
 (default 1).  The walk moves through dense configurations that no enumeration has produced.  After
 every STEP accepted moves the configuration is repaired with the 1x4 rule (defect_transport) and
 the longest repair path is reported.
-usage (from search/): [W=6] [SLACK=1] python3 defect_resample.py NFIT REP_INDEX MOVES STEP"""
+FLOOR=f: instead, keep the global excess #S - #D of the torus >= f (a window may lose whatever
+the torus has above the floor).  With SLACK=1 the walk from a density-1/2 torus almost never moved
+(no accepted move in 10 h on three tori).
+usage (from search/): [W=6] [SLACK=1 | FLOOR=f] python3 defect_resample.py NFIT REP_INDEX MOVES STEP"""
 import os
 import random
 import sys
@@ -23,13 +26,14 @@ import defect_transport as T     # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'torus'))
 W = int(os.environ.get('W', 6))
 SLACK = int(os.environ.get('SLACK', 1))
+FLOOR = os.environ.get('FLOOR')          # global floor on #S - #D (overrides SLACK when set)
 
 
 def life(c, n):
     return int(n == 3 or (c and n == 2))
 
 
-def resample(A, B, r0, c0, rng):
+def resample(A, B, r0, c0, rng, slack=None):
     R, C = A.shape
     pool = IDPool()
     win = {((r0 + i) % R, (c0 + j) % C) for i in range(W) for j in range(W)}
@@ -76,7 +80,8 @@ def resample(A, B, r0, c0, rng):
         cl += [[-S[p], a], [-S[p], b], [D[p], a, b]]
     ex_old = sum(int(A[p] and B[p]) - int(not A[p] and not B[p]) for p in win)
     # excess >= ex_old - SLACK  <=>  sum(not S) + sum(D) <= |win| - ex_old + SLACK
-    cl += CardEnc.atmost(lits=[-S[p] for p in win] + [D[p] for p in win], bound=len(win) - ex_old + SLACK,
+    sl = SLACK if slack is None else slack
+    cl += CardEnc.atmost(lits=[-S[p] for p in win] + [D[p] for p in win], bound=len(win) - ex_old + sl,
                          vpool=pool, encoding=EncType.totalizer).clauses
     s = Cadical153(bootstrap_with=cl)
     s.set_phases([v if rng.random() < 0.5 else -v for v in var.values()])
@@ -104,7 +109,13 @@ def main(nfit, rep, moves, step):
     acc, tried, t0 = 0, 0, time.time()
     while acc < moves:
         tried += 1
-        res = resample(A, B, rng.randrange(R), rng.randrange(C), rng)
+        slack = None
+        if FLOOR is not None:                 # the window may lose what the torus has above the floor
+            g = int((A & B).sum()) - int(((1 - A) & (1 - B)).sum())
+            slack = max(0, g - int(FLOOR))
+        res = resample(A, B, rng.randrange(R), rng.randrange(C), rng, slack)
+        if tried % 200 == 0:
+            print(f"  tried {tried}, accepted {acc} ({time.time() - t0:.0f}s)", flush=True)
         if res is None:
             continue
         A, B = res
