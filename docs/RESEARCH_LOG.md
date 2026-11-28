@@ -331,6 +331,19 @@ measurements behind them:
   overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed
   and re-checked against the known square results before any run was recorded.)
 
+### The still-life rule works away from rotors (2026-11-28)
+
+A 21-cell plus without rotors satisfies the still-life consistency conditions (a stator has at most
+3 visible stator neighbours and could have 2 live ones in each phase; a dead cell with all
+neighbours visible does not see exactly 3 stators), so the still-life flow rule meets the HB node
+conditions there. Lean: `GolDensity/HalfBoundaryRotor.lean`, `net_bounds_of_locally_still` (any
+configuration, at a cell whose plus is unchanged by one Life step) and
+`period2_need_le_net_of_rotorFree`; standard axioms, 116 audited theorems. Computation
+(`search/rotor_zone.py`): on all 440 density-1/2 configurations the rule (applied to the stator set)
+leaves no charge farther than distance 1 from a rotor (3 612 half-units on rotor cells, 106 746 on
+their neighbours) and the least-cost repairs have paths ≤ 3. Second layer with this rule
+(`RULE=still`): R = 0 control SAT; no R = 3 violation on the 12×12 torus (238 s).
+
 ### Tight sets and rotors; flows through rotors (2026-11-28)
 
 - **No HB-tight set containing a rotor** (`GAP=0 ROTOR=1` in `hb_violator_sat.py`) in boxes up to 5×5

@@ -51,6 +51,7 @@ Everything marked **Lean** is checked by the Lean 4 kernel with the standard axi
 | **half-boundary inequality**: in every still life, 2·#live(Q) ≤ 2·#dead(Q) + (orthogonal edges leaving Q) for every finite Q; sharp (`stillLife_half_boundary`) | the conjecture HB for still lifes; an isoperimetric form of Elkies' theorem; new 2026-11-26 |
 | **HB implies density ≤ 1/2 for period 2** (`period2_density_of_half_boundary`); still lifes satisfy HB (`stillLife_HBp2`) | HB is formally a sufficient target; new 2026-11-28 |
 | **a half-unit edge flow with net outflow ≥ 2 / ≥ −2 / ≥ 0 at stators / dead cells / rotors gives HB and density ≤ 1/2** (`HBp2_of_flow`, `period2_density_of_flow`) | the interface for a period-2 proof by constructing a flow; new 2026-11-28 |
+| **the still-life flow rule meets the HB node conditions at every cell whose 21-cell plus has no rotor** (`net_bounds_of_locally_still`, `period2_need_le_net_of_rotorFree`) | the difficulty of HB for period 2 is confined to the rotor zone; new 2026-11-28 |
 
 **Exact computations** (integer or rational arithmetic on complete enumerations; not in Lean).
 
@@ -524,6 +525,17 @@ exists, one of bounded diameter exists") would turn the box searches into a proo
 lose twice the crossing edges, and the strip bound (no deficit per unit length along straight
 boundaries) is the ingredient that could control long boundaries.
 
+**The rotor zone (2026-11-28).** A 21-cell plus without rotors satisfies exactly the still-life
+consistency conditions, so the proved still-life flow rule, applied to a period-2 configuration,
+already meets the HB node conditions at every cell whose plus has no rotor (Lean,
+`period2_need_le_net_of_rotorFree`). The charge it leaves lies within distance 2 of a rotor (on all
+440 known density-1/2 configurations, within distance 1: 3 612 half-units on rotor cells, 106 746
+on their neighbours; `search/rotor_zone.py`). So HB for period 2 is the statement that this
+rotor-zone charge can always be carried away within capacity ½: a principled layer 1, proved
+correct away from rotors, in place of the fitted 1×4 rule. Second-layer tests with it
+(`RULE=still` in `layer2_sat.py`): R = 0 control SAT; no R = 3 violation on the 12×12 torus;
+14×14 and 16×16 running.
+
 **Where every local route ends, and the non-local ones (2026-11-28).** A local flow rule, a local
 transformation of period-2 configurations into still lifes, or a local charging rule would each be
 a window certificate of value 1/2, which the fakes forbid; and HB implies the density bound, so any
@@ -657,7 +669,7 @@ Each line: the idea, the outcome, where the details are (sections of the archive
 |---|---|---|
 | Python package `gol_density` | `src/`, `tests/` | pair windows, allowed sets and witnesses as tracked data, coupled thin LP, HiGHS and GPU-capable PDHG solvers, exact certificates, closure-tool wrappers, H1 tests, work units, CLI. 84 tests (76 fast, 30 s). `docs/package.md` |
 | C tools | `csrc/` | 14 programs with a Makefile; closure tests for families and vertical periods, H1 in families (`hall_fam`), torus enumeration, a DRUP checker. The long ones checkpoint before a job's deadline and resume (`deadline.h`). Wrapped and tested through the package |
-| Lean library | `GolDensity/` | 114 audited theorems; clean build ≈ 84 CPU-hours. Module names upstream of the certificate checks must not change (a rename rebuilds everything). `docs/lean.md` |
+| Lean library | `GolDensity/` | 116 audited theorems; clean build ≈ 84 CPU-hours. Module names upstream of the certificate checks must not change (a rename rebuilds everything). `docs/lean.md` |
 | HPC | `hpc/` | container definitions, job generator, 17 units. First round run on the ARC H200 nodes (2026-11-15); fixes for thread counts, manifests and solver deadlines in place. Every unit can run as a chain of short jobs (`MAX_HOURS=4`, `NICE=100`) that resume from checkpoints |
 | Legacy scripts | `search/` | the 160 experiment scripts of October–November, kept runnable in place; each is named in the archived roadmap next to the result it produced. New work goes into the package, except the small SAT experiments of track B and S (`hall_violator_sat.py`, `excess_sat.py`, `torus_sat.py`) |
 | Papers | `paper/` | main article and the "dangerous configurations" note. Both predate A3 and need a correction paragraph (section 3) |
