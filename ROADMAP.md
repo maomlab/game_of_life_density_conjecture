@@ -501,7 +501,8 @@ twice its boundary (2(#S − #D)(X) ≤ |∂X| by HB itself, plus the rule's out
 |∂X|), while the absorbing room within distance R grows like R · |∂X| wherever the room per cell
 near the boundary stays positive; so large sets need only a bounded radius, given a lemma on the
 density of room (the exception would be rotor-only regions such as the double stripes, which have
-no room but cannot border other phases along periodic interfaces, S5). The danger is small sets
+no room but cannot border other phases along periodic interfaces, S5). Observed: in every known
+configuration that carries charge, every 7×7 window holds room (`search/room_density.py`). The danger is small sets
 with concentrated charge and exhausted room nearby, which is exactly what the box searches test;
 the patch test is sound for real configurations (patches include them), so "no violation for X up
 to m×m at radius R" is a theorem for that m.

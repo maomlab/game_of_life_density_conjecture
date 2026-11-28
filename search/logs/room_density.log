@@ -1,0 +1,5 @@
+441 configurations (density-1/2 tori <= 30 cells, the 12 kinds, the 14x14 violator)
+  windows 3x3: least room 0 half-units (torus 4); largest charge 6 (torus 8); configurations with a charged cell and a room-free window: 278
+  windows 5x5: least room 0 half-units (torus 8); largest charge 16 (torus 8); configurations with a charged cell and a room-free window: 44
+  windows 7x7: least room 0 half-units (torus 8); largest charge 28 (torus 8); configurations with a charged cell and a room-free window: 0
+  windows 9x9: least room 0 half-units (torus 12); largest charge 46 (torus 16); configurations with a charged cell and a room-free window: 0

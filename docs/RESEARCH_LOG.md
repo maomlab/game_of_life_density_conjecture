@@ -341,6 +341,16 @@ lower bounds matter: the repair LP of `defect_transport.py` had also imposed dea
 it now uses the lower bounds only (`STRICT=1` restores the old version). The second-layer SAT test
 already used only the lower bounds. On the 14×14 violator the longest repair path stays 5.
 
+### Room density for the large-set regime (2026-11-28)
+
+`search/room_density.py` (`search/logs/room_density.log`): with the 1×4 rule, the room of a cell is
+max(0, −L) and its charge max(0, L). Over 441 configurations (all density-1/2 tori ≤ 30 cells, the
+12 kinds, the 14×14 violator): 3×3 windows without room occur next to charge in 278
+configurations, 5×5 in 44, **7×7 and 9×9 in none**: in every configuration with any charge, every
+7×7 window holds absorbing room (room-free 7×7 windows occur only where the rule leaves no charge at
+all). The largest charge in a window: 6 (3×3), 16 (5×5), 28 (7×7), 46 (9×9) half-units. This is the
+"positive density of room" the large-set argument needs, observed at scale 7.
+
 ### Second layer on all locally consistent patches (2026-11-28)
 
 The fitted 1×4 rule takes only the values −1, 0, 1 (half-units) and covers 252 of the at most 272
