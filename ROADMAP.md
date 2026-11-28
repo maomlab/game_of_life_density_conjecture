@@ -495,7 +495,15 @@ configurations whose positive charge (from a 2×2 set) has too little absorbing 
 distance 3, even ignoring edge capacities; a 14×14 example (density 0.449) needs repair paths up to
 5. On locally consistent patches (which include every real configuration) **no violation at
 radius 4** for charged sets in boxes up to 4×4 (margin 7). The question is now whether a fixed
-radius suffices for all charged sets.
+radius suffices for all charged sets. *Two regimes.* For a large set X the charge is at most
+twice its boundary (2(#S − #D)(X) ≤ |∂X| by HB itself, plus the rule's outflow across ∂X, at most
+|∂X|), while the absorbing room within distance R grows like R · |∂X| wherever the room per cell
+near the boundary stays positive; so large sets need only a bounded radius, given a lemma on the
+density of room (the exception would be rotor-only regions such as the double stripes, which have
+no room but cannot border other phases along periodic interfaces, S5). The danger is small sets
+with concentrated charge and exhausted room nearby, which is exactly what the box searches test;
+the patch test is sound for real configurations (patches include them), so "no violation for X up
+to m×m at radius R" is a theorem for that m.
 Caveats: path lengths come from one least-cost repair (a bound on its paths), not a minimized
 radius; all tests are on real configurations, which is what the second layer needs, but a proof
 needs the second layer for every configuration.
