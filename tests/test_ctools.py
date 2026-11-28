@@ -139,3 +139,14 @@ def test_hall_fam_resumes_after_a_deadline(tmp_path, monkeypatch):
         {k: ref[k] for k in ("labelled_states", "labelled_edges", "holds", "max_deficiency", "max_lead")}
     assert r["holds"] and r["max_lead"] == 2
     assert not (tmp_path / "fam_core_7_1.u64.hall_king.ckpt").exists()
+
+
+def test_hb_vper_small_periods_and_control():
+    """csrc/hb_vper: HB holds for every configuration of vertical period 4 (as in
+    search/hb_vperiod.py); the false inequality with constant 1/4 is detected."""
+    import subprocess
+    exe = ctools.find_tool("hb_vper")
+    ok = subprocess.run([exe, "4"], capture_output=True, text=True)
+    assert ok.returncode == 0 and "2181 on bi-infinite walks" in ok.stdout and "HOLDS" in ok.stdout
+    bad = subprocess.run([exe, "3", "200", "4"], capture_output=True, text=True)
+    assert bad.returncode == 2 and "FAILS" in bad.stdout
