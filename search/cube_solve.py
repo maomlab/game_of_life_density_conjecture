@@ -10,6 +10,7 @@ SAT in any cube: a solution (printed); UNSAT in all: UNSAT for the whole problem
 usage (from search/):
   [MARGIN=k] python3 cube_solve.py hb M [WORKERS]          HB violator in an M x M box (GAP=1)
   [MARGIN=k] python3 cube_solve.py excess N T [WORKERS]    is there an N x N patch with excess >= T?
+  [RULE=still] python3 cube_solve.py layer2 R M [WORKERS]  second-layer Hall violation (patch, margin R+3)
   python3 cube_solve.py hbtorus N|RxC|RxC+s [WORKERS]    HB violator on the whole (twisted) torus (Q
                                                           contains the origin; cubes around it)"""
 import itertools
@@ -166,6 +167,17 @@ if __name__ == '__main__':
                                      ('S' if x[(i, j, 0)] in mdl and x[(i, j, 1)] in mdl else
                                       '.' if x[(i, j, 0)] not in mdl and x[(i, j, 1)] not in mdl else
                                       'a' if x[(i, j, 0)] in mdl else 'b') for j in range(Cc)))
+    elif kind == "layer2":                    # second-layer Hall test (RULE env as in layer2_sat)
+        import layer2_sat as L2
+        R, M = int(sys.argv[2]), int(sys.argv[3])
+        workers = int(sys.argv[4]) if len(sys.argv) > 4 else 8
+        tab = L2.rule_tables() if L2.STILL is None else None
+        clauses, x, X, W = L2.build(R, M, tab)
+        c0 = (W - 2) // 2                     # cubes on the central 2 x 2 cells, both generations
+        cells = [(c0, c0), (c0, c0 + 1), (c0 + 1, c0), (c0 + 1, c0 + 1)]
+        cubes = [[x[cells[k] + (t,)] * (1 if bits[2 * k + t] else -1) for k in range(4) for t in (0, 1)]
+                 for bits in itertools.product((0, 1), repeat=8)]
+        res, model = run(clauses, cubes, [], workers, f"layer 2, R = {R}, X in a {M} x {M} box")
     elif kind == "excess":
         import excess_sat as E
         n, T = int(sys.argv[2]), int(sys.argv[3])
