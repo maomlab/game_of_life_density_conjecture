@@ -10,6 +10,8 @@ the longest repair path is reported.
 FLOOR=f: instead, keep the global excess #S - #D of the torus >= f (a window may lose whatever
 the torus has above the floor).  With SLACK=1 the walk from a density-1/2 torus almost never moved
 (no accepted move in 10 h on three tori).
+REP_INDEX 0-8: the small density-1/2 cycles of p2_split.REPS; 9, 10, 11: the witnesses
+((10,1), (7,4), 8x14 torus).
 usage (from search/): [W=6] [SLACK=1 | FLOOR=f] python3 defect_resample.py NFIT REP_INDEX MOVES STEP"""
 import os
 import random
@@ -101,11 +103,19 @@ def main(nfit, rep, moves, step):
     sys.argv = sys.argv[:1]
     rule = T.fit(nfit)
     tables = (T.lookup(rule, 'H'), T.lookup(rule, 'V'))
-    g = torus_to_square(*REPS[rep]).astype(np.int64)
-    A, B = g, life_step(g).astype(np.int64)
+    if rep < len(REPS):
+        g = torus_to_square(*REPS[rep]).astype(np.int64)
+        A, B = g, life_step(g).astype(np.int64)
+        name = f"REPS[{rep}] = {REPS[rep]}"
+    else:                                     # REP_INDEX >= 9: the witnesses, in witnesses.json order
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src'))
+        from gol_density import witnesses
+        name, w = list(witnesses.load().items())[rep - len(REPS)]
+        A, B, _ = witnesses.arrays(w)
+        A, B = A.astype(np.int64), B.astype(np.int64)
     rng = random.Random(rep)
     R, C = A.shape
-    print(f"start: REPS[{rep}] = {REPS[rep]}, torus {R}x{C}, window {W}, slack {SLACK}", flush=True)
+    print(f"start: {name}, torus {R}x{C}, window {W}, slack {SLACK}, floor {FLOOR}", flush=True)
     acc, tried, t0 = 0, 0, time.time()
     while acc < moves:
         tried += 1
