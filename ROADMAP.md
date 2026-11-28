@@ -183,6 +183,28 @@ Four tracks. A is computation-driven and mostly waits for the cluster. B (isoper
 statements) and S (structure of the density-1/2 configurations) need thinking plus small exact
 computations, and run locally while the cluster works. C holds ideas in reserve.
 
+### Status in one page (2026-11-28)
+
+- **The target is HB**: 2(#S − #D)(Q) ≤ (orthogonal edges leaving Q) for every finite Q, equivalently
+  a flow of at most ½ per edge from the stators to the dead cells. Sharp (block, stator lines).
+- **Proved in Lean**: HB for still lifes (a local edge-flow rule, kernel check); HB ⇒ period-2
+  density ≤ 1/2; a flow ⇒ HB; the still-life rule meets the HB node conditions at every cell whose
+  21-cell plus has no rotor. So **period-2 HB is exactly the statement that the still-life rule's
+  shortfall, which lies within distance 2 of rotors (distance 1 in all known ground states), can be
+  carried away within capacity ½.**
+- **Evidence for period-2 HB**: all 136 807 orbits of tori ≤ 30 cells; no violator in boxes ≤ 8×8
+  (margin 1); whole tori 6×6, 7×7, twisted 5×7+2 (all twisted tori with 31–40 cells running); exact
+  for every configuration of vertical period 3–5; strips 3×20, 4×12, 5×10. Equality only along
+  infinite stator lines in ground states; no tight set contains a rotor (boxes ≤ 6×6).
+- **Second layer**: with the still-life rule as layer 1, the shortfall in any set of up to 3×3 cells
+  has room within distance 2 in every real configuration (patch SAT, capacity-free); real tori show
+  no radius-2 failure up to 14×14. Large sets are the density question itself (no free lunch).
+- **Barrier**: no local rule (window certificate) can prove period-2 HB; the flow must be chosen
+  non-locally. **Closed**: H1 (false), local rules for period 2, fitted layer-1 rules (worse than
+  the proved one), per-component balance of the rotor zone, rotor-avoiding flows.
+- **Open directions**: a non-local argument for the rotor-zone transport; exact families (vertical
+  periods ≥ 6, strips) in C; cluster SAT units `70`–`73`.
+
 ### Re-evaluation after the fall of H1 (2026-11-25)
 
 **What the counterexample teaches.**
