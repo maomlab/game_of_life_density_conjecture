@@ -1,1 +1,2 @@
 R = 2, X in a 2 x 2 box on the 12 x 12 torus: no violation (3387950 clauses, 257.9s)
+R = 2, X in a 2 x 2 box on the 14 x 14 torus: no violation (4756826 clauses, 238.3s)

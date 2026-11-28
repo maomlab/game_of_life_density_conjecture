@@ -533,8 +533,9 @@ already meets the HB node conditions at every cell whose plus has no rotor (Lean
 on their neighbours; `search/rotor_zone.py`). So HB for period 2 is the statement that this
 rotor-zone charge can always be carried away within capacity ½: a principled layer 1, proved
 correct away from rotors, in place of the fitted 1×4 rule. Second-layer tests with it
-(`RULE=still` in `layer2_sat.py`): R = 0 control SAT; no R = 3 violation on the 12×12 torus;
-14×14 and 16×16 running.
+(`RULE=still` in `layer2_sat.py`): R = 1 fails, but **R = 2 has no violation** on real tori
+12×12 and 14×14 and, on patches (sound for every real configuration), for charged sets in 2×2 and
+3×3 boxes; R = 3 has none on tori up to 16×16. The fitted 1×4 rule needed radius ≥ 4.
 
 **Where every local route ends, and the non-local ones (2026-11-28).** A local flow rule, a local
 transformation of period-2 configurations into still lifes, or a local charging rule would each be

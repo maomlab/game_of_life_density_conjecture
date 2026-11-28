@@ -354,6 +354,18 @@ the best layer 1 found.
 (largest excess 1 152 half-units in a 20 160-cell component of the (10,1) witness), so charge must
 leave the rotor zone for dead cells outside it; the second layer does not split by component.
 
+**With the still-life rule, radius 2 suffices so far** (`RULE=still`, capacity-free Hall condition):
+
+| test | R = 1 | R = 2 | R = 3 |
+|---|---|---|---|
+| real tori, X in 2×2 | violation (12×12) | none on 12×12, 14×14 | none on 12×12, 14×14, 16×16 |
+| real torus 14×14, X in 3×3 | | | none (1 791 s) |
+| patches (sound for every real configuration), margin 5 | | **none for X in 2×2, 3×3** (121 s, 1 048 s) | |
+
+So in every real period-2 configuration the charge the still-life rule leaves in any 3×3 set has
+enough room within distance 2 (a theorem for that set size; edge capacities aside); the fitted
+1×4 rule needed at least 4. Also: **no tight set containing a rotor in a 6×6 box** (margin 1, 2 756 s).
+
 ### Tight sets and rotors; flows through rotors (2026-11-28)
 
 - **No HB-tight set containing a rotor** (`GAP=0 ROTOR=1` in `hb_violator_sat.py`) in boxes up to 5×5
