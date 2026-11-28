@@ -362,6 +362,12 @@ leave the rotor zone for dead cells outside it; the second layer does not split 
 | real torus 14×14, X in 3×3 | | | none (1 791 s) |
 | patches (sound for every real configuration), margin 5 | | **none for X in 2×2, 3×3** (121 s, 1 048 s) | |
 
+**The charge comes from a short catalogue of motifs** (`search/logs/rotor_charge_classes.log`): over the
+440 density-1/2 configurations (284 727 cells), the positive charge of the still-life rule (110 358
+half-units, 1 or 2 per charged cell) sits at cells of only 23 pair-window classes; the 12 largest
+carry 89% (0x03532 18.6%, 0x026b2 13.7%, 0x02e99 12.6%, 0x0351a 6.8%, 0x0723c and 0x0703a 6.6%
+each, ...; 0x026b0 is one of the five classes that defined A2).
+
 So in every real period-2 configuration the charge the still-life rule leaves in any 3×3 set has
 enough room within distance 2 (a theorem for that set size; edge capacities aside); the fitted
 1×4 rule needed at least 4. Also: **no tight set containing a rotor in a 6×6 box** (margin 1, 2 756 s).
