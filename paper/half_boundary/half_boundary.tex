@@ -1,0 +1,216 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\setmonofont{DejaVuSansMono.ttf}[Scale=0.84]
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[font=small,labelfont=bf,margin=1.5em]{caption}
+\captionsetup[table]{position=top}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{authblk}
+\usepackage{url}
+\urlstyle{tt}
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\_\do\/\do\.}\makeatother
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+
+\title{A sharp isoperimetric inequality for still lifes in Conway's Game of Life}
+
+\author{Matthew J. O'Meara}
+\affil{Gilbert S. Omenn Department of Computational Medicine and Bioinformatics, University of Michigan, Ann Arbor, MI, USA}
+\affil{Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA\\
+\texttt{maom@umich.edu}}
+\date{November 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A still life of Conway's Game of Life is a configuration of live and dead cells on the square grid
+that does not change. Elkies proved that a still life has density at most $1/2$. We prove a sharp
+local form of this theorem: in every still life, every finite set $Q$ of cells satisfies
+\[
+  \#\text{live}(Q)-\#\text{dead}(Q)\;\le\;\tfrac12\,\partial Q,
+\]
+where $\partial Q$ is the number of edges of the square grid between $Q$ and its complement. A
+block of four live cells attains equality, so the constant $\tfrac12$ cannot be lowered. On an
+$n\times n$ square the inequality gives density at most $\tfrac12+\tfrac1n$; a satisfiability
+search shows that no better bound follows from a square and the ring around it for even
+$n\le12$. The proof is an explicit flow on the edges of
+the grid: each edge carries $-\tfrac12$, $0$ or $\tfrac12$ unit, as a function of the $3\times4$
+block of cells around it, every live cell sends out at least one unit and every dead cell takes
+in at most one. The rule was found by linear programming and is checked on all $98\,434$ patches of
+$21$ cells that are consistent with a still life. The theorem and its consequences are proved in
+the Lean~4 proof assistant with Mathlib, using only Lean's standard axioms. For oscillators of
+period~$2$ the same inequality, with stators (cells live in both generations) in place of live
+cells and cells dead in both generations in place of dead cells, would imply the period-2 case of
+the oscillator density conjecture; we prove this implication in Lean and verify the inequality on
+all $136\,807$ period-2 oscillators of tori with at most $30$ cells.
+\end{abstract}
+
+\section{Introduction}
+
+In Conway's Game of Life a cell with exactly three live neighbours among its eight neighbours
+becomes live, a live cell with two or three live neighbours stays live, and every other cell
+becomes or stays dead. A \emph{still life} is a configuration $x\colon\Z^2\to\{0,1\}$ that the rule
+leaves unchanged: every live cell has two or three live neighbours and no dead cell has exactly
+three. Elkies~\cite{elkies1999} proved that every still life has density at most $1/2$, and more
+generally that a set of cells in which every cell has at most three neighbours in the set has
+density at most $1/2$. The bound is attained, for instance by stripes of live and dead cells.
+
+A density bound is a statement about large squares. Isoperimetric inequalities say more: they
+bound the excess of \emph{every} finite region by its boundary. The natural excess here is
+$\#\text{live}(Q)-\#\text{dead}(Q)$, which is twice the excess of the live cells over half the
+region. For a still life, Elkies' theorem implies that this excess is $o(|Q|)$ on large squares,
+but it does not say how the excess of an arbitrary region compares with its boundary.
+
+\paragraph{Contribution: a proof of the sharp isoperimetric inequality.} We prove that in every
+still life the excess of every finite set of cells is at most half the number of grid edges that
+leave it (\cref{thm:main}), that the constant $\tfrac12$ is best possible, and that the proof is a
+local flow rule checked by computer and formalized in Lean. For period-2 oscillators we state the
+analogous inequality as a conjecture, prove in Lean that it implies the period-2 density bound,
+and report the evidence (\cref{sec:p2}).
+
+\section{Statement}
+
+For a finite set $Q\subset\Z^2$ let $\partial Q$ be the number of pairs $(w,d)$ with $w\in Q$,
+$d\in\{(0,\pm1),(\pm1,0)\}$ and $w+d\notin Q$: the number of edges of the square grid between $Q$
+and its complement.
+
+\begin{theorem}\label{thm:main}
+Let $x$ be a still life. For every finite $Q\subset\Z^2$,
+\[
+  2\,\#\{v\in Q: x(v)=1\}\;\le\;2\,\#\{v\in Q: x(v)=0\}+\partial Q .
+\]
+Equality holds for the block $Q=\{0,1\}^2$ in the still life consisting of a single block.
+\end{theorem}
+
+\begin{corollary}\label{cor:box}
+In a still life, every $n\times n$ square has at most $\tfrac{n^2}2+n$ live cells.
+\end{corollary}
+
+\begin{proof}
+The square has $\partial Q=4n$, so $\#\text{live}-\#\text{dead}\le 2n$ with
+$\#\text{live}+\#\text{dead}=n^2$.
+\end{proof}
+
+A satisfiability (SAT) search over all patches whose $n\times n$ square and the ring of cells
+around it obey the rule finds a maximum excess of exactly $2n$ for even $n\le12$ (attained by
+concentric square rings of live cells), and $2n-3$ or $2n-1$ for odd $n\le11$. So for even $n\le
+12$ no argument that looks only at a square and its ring can improve \cref{cor:box}; whether the
+bound is attained in an infinite still life is not settled here.
+
+\section{Proof}
+
+\paragraph{A flow.} Suppose that every edge $e$ of the grid carries a real number $f(e)$, read as
+a flow in a fixed direction (rightward on horizontal edges, downward on vertical ones), with
+$|f(e)|\le\tfrac12$, and that the net outflow of every live cell is at least $1$ and that of every
+dead cell at least $-1$. Summing the net outflows over a finite set $Q$, the flow on every edge
+inside $Q$ cancels and every edge leaving $Q$ contributes at most $\tfrac12$, so
+\[
+  \#\text{live}(Q)-\#\text{dead}(Q)\;\le\;\sum_{v\in Q}\operatorname{net}(v)\;\le\;\tfrac12\,\partial Q .
+\]
+\Cref{thm:main} therefore follows from the existence of such a flow in every still life. By the
+max-flow min-cut theorem and compactness, it is in fact equivalent to it.
+
+\paragraph{A local rule.} We take $f(e)$ to be a function of the $3\times4$ block of cells around
+$e$ (three rows and the two columns of the endpoints plus one column on each side; for vertical
+edges, the transposed block). The four edges at a cell then see the $21$ cells of the plus shape
+formed by the $3\times5$ and $5\times3$ blocks centred on it. A plus is \emph{consistent with a still
+life} if every live cell in it has at most three live neighbours inside the plus and could have at
+least two, and every dead cell whose eight neighbours all lie in the plus does not have exactly
+three live ones. Every plus of every still life is consistent. Exactly $98\,434$ of the $2^{21}$
+patterns are.
+
+A linear program over the values of $f$ on the $1\,236$ blocks that occur, with the net-outflow
+conditions at the centre of every consistent plus and the objective of minimizing $\max|f|$, has
+optimum exactly $\tfrac12$. An optimal rule takes only the values $-\tfrac12$, $0$ and $\tfrac12$
+($596$ blocks carry a nonzero value). Its correctness is a finite fact, checked in integer
+arithmetic on all consistent plus patterns: the centre sends out at least one unit if it is live
+and takes in at most one unit if it is dead. With the first paragraph this proves \cref{thm:main}.
+The rule is distributed with the code (\code{half_boundary_rule_still.json}).
+
+\paragraph{Remark.} The local matching of Elkies' theorem (each live cell sends one unit to its
+dead neighbours, within distance one) can be routed along edges, but then some edges carry
+$\tfrac34$. The flow above uses longer paths through live cells to stay within $\tfrac12$.
+
+\section{Formalization}
+
+The theorem is proved in Lean~4~\cite{lean4} with Mathlib~\cite{mathlib2020} as
+\lean{stillLife_half_boundary} (module \lean{GolDensity.HalfBoundary}), using only the axioms
+\lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The rule is stored as two
+$4096$-bit truth tables (flow $+\tfrac12$ and $-\tfrac12$). The finite check runs in Lean's
+kernel by bit-slicing: the centre $3\times3$ block of the plus is fixed ($512$ cases) and the $12$
+outer cells occupy the $2^{12}$ bit positions of large integers, on which the kernel computes with
+fast arithmetic; table lookups and neighbour counts are Boolean operations on these integers.
+Hand-written proofs show that every plus of a still life is consistent and that the sum over $Q$
+telescopes. The module builds in about one minute.
+
+\section{Period two}\label{sec:p2}
+
+An oscillator of period~$2$ is a pair of generations $(x,y)$ with $y$ the image of $x$ and $x$ the
+image of $y$. Call a cell a \emph{stator} if it is live in both generations and \emph{dead} if it
+is dead in both. The average density of the two generations exceeds $1/2$ exactly when stators are
+more frequent than dead cells, and the period-2 case of the oscillator density conjecture (every
+oscillator has average density at most $1/2$) is open.
+
+\begin{conjecture}[half-boundary inequality]\label{conj:hb}
+In every period-2 oscillator, every finite set $Q$ satisfies
+$2\,\#\text{stators}(Q)\le 2\,\#\text{dead}(Q)+\partial Q$.
+\end{conjecture}
+
+\Cref{conj:hb} contains \cref{thm:main}, since a still life is a period-2 oscillator whose stators
+are its live cells. We prove in Lean that it implies the period-2 density bound
+(\lean{period2_density_of_half_boundary}), and that it follows from the existence of an
+integer flow in half-units with at most one half-unit per edge and net outflow at least $2$ at
+stators, $-2$ at dead cells and $0$ at the remaining cells (\lean{period2_density_of_flow}).
+The evidence so far:
+\begin{itemize}
+  \item every one of the $136\,807$ period-2 oscillators on tori with at most $30$ cells satisfies
+    it, and $38\,196$ of them violate the weaker inequality with $\tfrac38$ in place of $\tfrac12$;
+    the same holds for all $26\,100$ still lifes on tori with at most $20$ cells ($12\,719$ of them
+    violate the version with $\tfrac38$);
+  \item no set violating it fits in an $m\times m$ square for $m\le 8$, in any configuration in
+    which the rule holds on the square and the ring around it (SAT, with a reduction to violators
+    of largest value and fewest cells);
+  \item in all $440$ known period-2 oscillators of density exactly $1/2$ (all those on tori with
+    at most $30$ cells and twelve larger ones), equality holds only for sets that contain a row
+    of stators wrapping around the torus: no set that fits inside the torus without wrapping
+    attains equality.
+\end{itemize}
+The constant $\tfrac12$ cannot be lowered for period~$2$ either: two of the period-2 oscillators of
+density $1/2$ on small tori need exactly $\tfrac12$.
+
+A proof of \cref{conj:hb} cannot use a flow given by a local rule, as in the still-life case: such
+a rule would give a local certificate of density $1/2$ for period~$2$, and no such certificate
+exists on any window of up to $36$ cells, the largest we could compute. The flow has to carry the excess of the stators
+over distances that are not bounded by the rule.
+
+\section*{Code and data availability}
+The rule, the scripts that find and check it, and the Lean library are in the project
+repository:
+\begin{itemize}
+  \item the rule and its check: \code{search/hb_still_rule.py}, \code{src/gol_density/hall.py};
+  \item the Lean proofs: \code{GolDensity/HalfBoundary.lean}, \code{GolDensity/HalfBoundaryP2.lean},
+    \code{GolDensity/HalfBoundaryFlow.lean}.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{../refs}
+
+\end{document}

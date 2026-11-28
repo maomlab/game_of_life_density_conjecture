@@ -8,7 +8,10 @@ row, weight ADV); (2) ask layer2_sat for a violating patch with X in an M x M bo
 repeat until none exists (UNSAT: the refined rule survives at this size) or ROUNDS is reached.
 The defect counted is: for stators and dead cells the shortfall below the lower bound of the net
 outflow, for dead cells and rotors the excess over the upper bound (as in defect_transport).
-usage (from search/): [ADV=1.0] python3 layer2_cegar.py NFIT R M ROUNDS"""
+TORUS=N: the adversary searches real configurations on the N x N torus (layer2_sat torus mode)
+instead of patches, whose violators can be fakes.  Patch mode diverged (15 rounds at R = 3, M = 2:
+a new violator every round, the weighted defect growing by about 3 per round).
+usage (from search/): [ADV=1.0] [TORUS=N] python3 layer2_cegar.py NFIT R M ROUNDS"""
 import os
 import sys
 import time
@@ -94,7 +97,8 @@ def main(nfit, R, M, rounds):
         rule, obj = fit_rows(rows)
         frac = max(abs(v - round(v)) for v in rule.values())
         tab = tables_of(rule)
-        cl, x, X, W = L2.build(R, M, tab)
+        N = int(os.environ['TORUS']) if os.environ.get('TORUS') else None
+        cl, x, X, W = L2.build(R, M, tab, N)
         s = Cadical153(bootstrap_with=cl)
         res = s.solve()
         print(f"round {rnd}: weighted defect {obj:.4f} (largest distance of a flow from an integer: {frac:.3f}); "
@@ -104,9 +108,12 @@ def main(nfit, R, M, rounds):
         mdl = set(l for l in s.get_model() if l > 0)
         A = np.array([[int(x[(i, j, 0)] in mdl) for j in range(W)] for i in range(W)], dtype=np.int64)
         B = np.array([[int(x[(i, j, 1)] in mdl) for j in range(W)] for i in range(W)], dtype=np.int64)
-        K = R + 3
-        lo_, hi_ = K + 1 - R, K + 1 + M + R
-        add_rows(rows, A, B, ADV, [(i, j) for i in range(lo_, hi_) for j in range(lo_, hi_)])
+        if N:                                  # a real torus configuration: every cell
+            add_rows(rows, A, B, ADV)
+        else:
+            K = R + 3
+            lo_, hi_ = K + 1 - R, K + 1 + M + R
+            add_rows(rows, A, B, ADV, [(i, j) for i in range(lo_, hi_) for j in range(lo_, hi_)])
 
 
 if __name__ == '__main__':
