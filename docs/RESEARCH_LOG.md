@@ -331,6 +331,21 @@ measurements behind them:
   overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed
   and re-checked against the known square results before any run was recorded.)
 
+### HB holds for every configuration of vertical period 3, 4, 5 (2026-11-28)
+
+`search/hb_vperiod.py` (`search/logs/hb_vperiod.log`). For a configuration of vertical period p, HB for
+all finite Q is equivalent to an HB flow (max-flow min-cut, compactness), which can be averaged
+over vertical translations, hence to the cut condition for vertically periodic Q. This is a
+longest-path problem on the cyclic 3×p words (`hall.cyclic_words`, as for H1) with Q labels on the
+cells: weight 2(#S − #D) in Q in the middle column minus the cut edges in the middle column and
+to the right. Labels pruned at the middle column by the minimality conditions (valid for p ≥ 3).
+**HB holds exactly for every period-2 configuration of vertical period 3, 4 and 5** (p = 5: 27 347
+words on bi-infinite walks, 2.6·10⁶ labelled states, 3.5·10⁷ edges, 55 s; the best empty-to-empty
+weight is 0, attained by stator columns). Controls: the false inequality with constant ¼
+(`SCALE=4`) is detected (a positive cycle); without pruning p = 3, 4 give the same answer. These
+are exact statements about infinite families, the HB analogue of the vertical-period density
+theorems (but symmetric families are weak evidence for statements about finite sets).
+
 ### HB on whole tori beyond the exhaustive range (2026-11-28)
 
 `hb_violator_sat.py` `TORUS=N` and `cube_solve.py hbtorus N`: Life everywhere on the N×N torus, Q any

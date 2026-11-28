@@ -1,0 +1,7 @@
+# HB for vertical periods (exact), 2026-11-28
+p = 3: 3720 cyclic words, 160 on bi-infinite walks; 1840 labelled states, 11889 edges; passes 6; best empty-to-empty weight 0; HB HOLDS for every configuration of vertical period 3 (1s)
+p = 4: 50523 cyclic words, 2181 on bi-infinite walks; 89370 labelled states, 658213 edges; passes 9; best empty-to-empty weight 0; HB HOLDS for every configuration of vertical period 4 (1s)
+p = 5: 803109 cyclic words, 27347 on bi-infinite walks; 2606378 labelled states, 35246195 edges; passes 11; best empty-to-empty weight 0; HB HOLDS for every configuration of vertical period 5 (52s)
+p = 3: 3720 cyclic words, 160 on bi-infinite walks; 3904 labelled states, 81920 edges; passes 5001 (diverged: a positive cycle); best empty-to-empty weight 74986; HB FAILS for some configuration of vertical period 3 (1s)
+p = 3: 3720 cyclic words, 160 on bi-infinite walks; 3904 labelled states, 81920 edges; passes 4; best empty-to-empty weight 0; HB HOLDS for every configuration of vertical period 3 (1s)
+p = 4: 50523 cyclic words, 2181 on bi-infinite walks; 325376 labelled states, 8933376 edges; passes 5; best empty-to-empty weight 0; HB HOLDS for every configuration of vertical period 4 (4s)

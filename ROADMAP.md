@@ -232,6 +232,9 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
     of them need exactly ½ (`search/torus/hb_tori.py`, `search/logs/hb_tori_*.log`);
   - all 12 known kinds of density-1/2 configuration, and the H1 counterexample (which needs only
     7/16) (`search/half_flow.py`);
+  - **exactly, every configuration of vertical period 3, 4, 5** (`search/hb_vperiod.py`: a
+    labelled longest-path computation over column sequences; equivalent to HB by averaging flows);
+    no HB violator on the whole 6×6 torus (`cube_solve.py hbtorus`);
   - boxes: M(n) ≤ 2n = ½ · 4n (below); strips of width w ≤ 5: excess ≤ 1 per row = ½ · 2;
   - no HB violator fits in an m×m box for m ≤ 8 (m ≤ 7 with Life on 1 or on 2 cells of margin,
     m = 8 with 1; `search/hb_violator_sat.py` with minimality pruning, 8×8 by
