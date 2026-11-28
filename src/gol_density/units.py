@@ -609,6 +609,28 @@ def unit_sat_cubes(params: dict, outdir: Path, log) -> dict:
     import multiprocessing as mp
     import sys as _sys
 
+    if "sizes" in params:                     # a list of problems, one after another (resumable)
+        prev = params.get("_previous") or {}
+        done_sizes = {str(r["size"]): r for r in prev.get("runs", []) if not r.get("interrupted") and
+                      (r.get("unsat") or r.get("sat_cube") is not None)}
+        runs = []
+        for size in params["sizes"]:
+            if str(size) in done_sizes:
+                runs.append(done_sizes[str(size)])
+                continue
+            sub = {k: v for k, v in params.items() if k != "sizes"}
+            sub["size"] = size
+            sub["_previous"] = next((r for r in prev.get("runs", []) if str(r["size"]) == str(size)), None)
+            r = unit_sat_cubes(sub, outdir, log)
+            runs.append(r)
+            if r.get("interrupted") or r.get("sat_cube") is not None:
+                break
+        unsat = len(runs) == len(params["sizes"]) and all(r.get("unsat") for r in runs)
+        sat = next((r for r in runs if r.get("sat_cube") is not None), None)
+        return {"problem": params["problem"], "sizes": params["sizes"], "runs": runs, "unsat": unsat,
+                "sat_cube": None if sat is None else sat["sat_cube"], "sat_size": None if sat is None else sat["size"],
+                "interrupted": any(r.get("interrupted") for r in runs)}
+
     search = Path(__file__).resolve().parents[2] / "search"
     _sys.path.insert(0, str(search))
     os.environ["MARGIN"] = str(params.get("margin", 1))
@@ -926,6 +948,11 @@ def summarize(result: dict) -> str:
     if kind == "selftest":
         devs = o["devices"] if isinstance(o["devices"], dict) else {}
         return "self-test ok; pdhg on " + ", ".join(f"{d} ({v['seconds']:.1f}s)" for d, v in devs.items())
+    if kind == "sat-cubes" and "runs" in o:
+        if o.get("sat_cube") is not None:
+            return f"{o['problem']}: SAT at size {o['sat_size']} (cube {o['sat_cube']})"
+        n = sum(1 for r in o["runs"] if r.get("unsat"))
+        return f"{o['problem']}: UNSAT for {n}/{len(o['sizes'])} sizes" + ("" if o.get("unsat") else " (resubmit to continue)")
     if kind == "sat-cubes":
         what = f"{o['problem']} {o['size']}" + (f" margin {o['margin']}" if o.get("margin") else "")
         if o.get("sat_cube") is not None:

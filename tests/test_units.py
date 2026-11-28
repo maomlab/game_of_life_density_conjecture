@@ -168,3 +168,11 @@ def test_sat_cubes_unit_box_and_resume(tmp_path):
              "params": {"problem": "excess", "size": 3, "margin": 1, "target": t, "workers": 2}}
         o = units.run_unit(u, tmp_path / f"e{t}", echo=False)["outcome"]
         assert (o["sat_cube"] is not None) == sat
+
+
+def test_sat_cubes_unit_list_of_tori(tmp_path):
+    """sat-cubes with a list of twisted tori: no HB violator on 4x4 and on 3x5 with shear 1."""
+    unit = {"id": "t-tori", "kind": "sat-cubes",
+            "params": {"problem": "hb-torus", "sizes": ["4x4+0", "3x5+1"], "workers": 2}}
+    r = units.run_unit(unit, tmp_path, echo=False)
+    assert r["ok"] and r["complete"] and r["outcome"]["unsat"] and len(r["outcome"]["runs"]) == 2
