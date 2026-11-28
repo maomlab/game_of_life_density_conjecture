@@ -1,0 +1,2 @@
+fit on tori <= 22: 1928 cell patterns, 252 rotor contexts; Optimal; average shortfall 0.0105 half-units per cell; correction values [(-1.0, 30), (-0.997, 1), (-0.98, 2), (-0.955, 1), (-0.948, 1), (-0.872, 1), (-0.822, 8), (-0.802, 2)] (22s)
+440 density-1/2 configurations: charge per cell mean 0.1164, max 0.2426; longest repair path (bound): [(0, 81), (1, 33), (2, 171), (3, 77), (4, 20), (5, 58)]

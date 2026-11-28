@@ -342,7 +342,13 @@ configuration, at a cell whose plus is unchanged by one Life step) and
 (`search/rotor_zone.py`): on all 440 density-1/2 configurations the rule (applied to the stator set)
 leaves no charge farther than distance 1 from a rotor (3 612 half-units on rotor cells, 106 746 on
 their neighbours) and the least-cost repairs have paths ≤ 3. Second layer with this rule
-(`RULE=still`): R = 0 control SAT; no R = 3 violation on the 12×12 torus (238 s).
+(`RULE=still`): R = 0 control SAT; no R = 3 violation on the 12×12 torus (238 s), and **no R = 2
+violation on the 12×12 torus** (258 s), where the fitted 1×4 rule already fails at R = 2.
+**Fitting corrections near rotors makes it worse** (`search/hybrid_rule.py`): keeping the
+still-life value on rotor-free blocks and fitting a 1×4-context correction on blocks with a rotor
+halves the training shortfall (0.0105 against 0.0226 half-units per cell) but needs repair paths
+up to 5 on the 440 test configurations (the plain still-life rule: ≤ 3). The proved, unfitted rule is
+the best layer 1 found.
 
 ### Tight sets and rotors; flows through rotors (2026-11-28)
 
