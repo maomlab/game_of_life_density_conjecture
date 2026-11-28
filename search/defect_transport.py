@@ -132,7 +132,13 @@ def repair(A, B, rule, tables=None):
     np.add.at(net0, src, ph); np.add.at(net0, dst, -ph)
     ty = cell_types(A, B).ravel()
     tlo = np.where(ty == 2, 2.0, np.where(ty == 1, -2.0, 0.0))
-    thi = np.where(ty == 2, INF, 0.0)
+    # Only the lower bounds are needed for HB (GolDensity/HalfBoundaryFlow.lean, HBp2_of_flow):
+    # stators >= 2, dead >= -2, rotors >= 0.  STRICT=1 restores the old upper bounds (dead <= 0,
+    # rotors = 0), which made the repair harder than necessary.
+    if os.environ.get('STRICT'):
+        thi = np.where(ty == 2, INF, 0.0)
+    else:
+        thi = np.full(n, INF)
     defect = float(np.sum(np.maximum(0, tlo - net0)) + np.sum(np.maximum(0, np.minimum(net0 - thi, 1e9))))
     # psi = p - q on each edge (p along the edge's orientation), p <= 1 - ph, q <= 1 + ph
     inc = sp.csr_matrix((np.concatenate([np.ones(m), -np.ones(m)]),

@@ -331,6 +331,16 @@ measurements behind them:
   overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed
   and re-checked against the known square results before any run was recorded.)
 
+### Lean: a flow gives HB; only lower bounds are needed (2026-11-28)
+
+`GolDensity/HalfBoundaryFlow.lean`: `HBp2_of_flow` (an integer flow on the orthogonal edges, half-
+units, |flow| ≤ 1, with net outflow ≥ 2 at stators, ≥ −2 at dead cells, ≥ 0 at rotors, gives HB)
+and `period2_density_of_flow` (hence density ≤ 1/2). Standard axioms; 114 audited theorems. A
+proof of the period-2 conjecture through HB is now exactly a construction of such a flow. Only
+lower bounds matter: the repair LP of `defect_transport.py` had also imposed dead ≤ 0 and rotor = 0;
+it now uses the lower bounds only (`STRICT=1` restores the old version). The second-layer SAT test
+already used only the lower bounds. On the 14×14 violator the longest repair path stays 5.
+
 ### Second layer on all locally consistent patches (2026-11-28)
 
 The fitted 1×4 rule takes only the values −1, 0, 1 (half-units) and covers 252 of the at most 272

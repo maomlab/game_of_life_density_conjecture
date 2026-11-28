@@ -70,3 +70,4 @@ import GolDensity.ThinCoupled.Proto6Density
 import GolDensity.Matching
 import GolDensity.HalfBoundary
 import GolDensity.HalfBoundaryP2
+import GolDensity.HalfBoundaryFlow

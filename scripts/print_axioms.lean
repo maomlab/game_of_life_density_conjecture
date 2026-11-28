@@ -112,3 +112,5 @@ import GolDensity
 #print axioms stillLife_half_boundary
 #print axioms period2_density_of_half_boundary
 #print axioms stillLife_HBp2
+#print axioms HalfBoundary.HBp2_of_flow
+#print axioms period2_density_of_flow
