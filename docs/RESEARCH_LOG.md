@@ -357,8 +357,14 @@ these patches do not extend to real configurations, or real configurations exist
 violation depends on) has no period-2 completion on the 20×20, 24×24, 32×32 or 40×40 torus, each
 refuted in seconds (`search/layer2_extend.py`). So the patch test with a margin admits fakes, like
 the window LPs. `layer2_sat.py` now has a torus mode (`TORUS=N`: Life everywhere, distances wrap,
-so every solution is a real periodic configuration). Control: R = 0 is SAT on the 12×12 torus. **No
-R = 3 violation on the 12×12 torus** (X in 2×2, 28 s); larger tori, larger X and R = 2 running.
+so every solution is a real periodic configuration). Control: R = 0 is SAT on the 12×12 torus. No
+R = 3 violation on the 12×12 torus (X in 2×2, 28 s), **but violations on the 14×14, 16×16, 20×20
+and 24×24 tori** (X in 2×2 and 3×3; 36 s to 19 min), and at R = 2 on 12×12 to 20×20. A 14×14
+violator (density 0.449, stored as `search/logs/layer2_violator_14.json`) is a genuine period-2
+configuration; its least-cost capacitated repair uses paths up to length 5. So the earlier
+"every real configuration repairs within 3" was an artefact of benign samples (the lesson of H1).
+On patches, **R = 4 has no violation for X in 2×2, 3×3, 4×4** (margin 7; 18 s, 102 s, 1 564 s);
+5×5 and 6×6 running. Since patches include every real configuration, this is sound for real ones.
 
 **Counterexample-guided refinement** (`search/layer2_cegar.py`): refit the rule with the cells of each
 violating patch as heavily weighted rows, and ask again. In 15 rounds at R = 3, X in 2×2, every

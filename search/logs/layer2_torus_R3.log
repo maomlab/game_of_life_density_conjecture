@@ -1,0 +1,8 @@
+R = 3, X in a 2 x 2 box on the 14 x 14 torus: VIOLATION (no radius-R repair) (1530362 clauses, 36.2s)
+R = 3, X in a 3 x 3 box on the 14 x 14 torus: VIOLATION (no radius-R repair) (1567462 clauses, 49.9s)
+R = 3, X in a 2 x 2 box on the 16 x 16 torus: VIOLATION (no radius-R repair) (2273354 clauses, 73.3s)
+R = 3, X in a 3 x 3 box on the 16 x 16 torus: VIOLATION (no radius-R repair) (2321254 clauses, 79.4s)
+R = 3, X in a 2 x 2 box on the 20 x 20 torus: VIOLATION (no radius-R repair) (4584858 clauses, 235.1s)
+R = 3, X in a 3 x 3 box on the 20 x 20 torus: VIOLATION (no radius-R repair) (4658708 clauses, 238.5s)
+R = 3, X in a 2 x 2 box on the 24 x 24 torus: VIOLATION (no radius-R repair) (8423474 clauses, 1144.6s)
+R = 3, X in a 3 x 3 box on the 24 x 24 torus: VIOLATION (no radius-R repair) (8529004 clauses, 317.2s)

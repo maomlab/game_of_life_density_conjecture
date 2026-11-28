@@ -1,0 +1,4 @@
+[1x4] fit on tori <= 22 cells: 1873 cell patterns, 252 edge contexts; Optimal; average defect 0.0226 half-units per cell (3s)
+R = 4, X in a 2 x 2 box (margin 7): no violation (770594 clauses, 18.3s)
+R = 4, X in a 3 x 3 box (margin 7): no violation (979523 clauses, 102.3s)
+R = 4, X in a 4 x 4 box (margin 7): no violation (1243978 clauses, 1564.2s)

@@ -1,0 +1,19 @@
+{
+"note": "Period-2 configuration on the 14x14 torus (density 0.449) whose layer-1 charge (1x4 rule of defect_transport.py, fitted on tori <= 22 cells) violates the capacity-free Hall condition at radius 3; least-cost repair paths up to 5. S stator, . dead, X live only in phase A, Y only in phase B. layer2_sat.py TORUS=14, 2026-11-28.",
+"rows": [
+"YYS.SY.SS.....",
+"S.S.S.S..SSSSS",
+"XXS.SX.SS.....",
+"XX.Y.X..S.SSSS",
+".SYYS.S..S...Y",
+"Y.S.S.SS.S.SY.",
+"SX..S..S.YXXSY",
+"XX.SS..S..X...",
+"S.S..SS.SSS...",
+"YY.SS..S..Y...",
+"SY..S..S.XYYSX",
+"X.S.S.SS.S.SX.",
+".SXXS.S..S...X",
+"YY.X.Y..S.SSSS"
+]
+}

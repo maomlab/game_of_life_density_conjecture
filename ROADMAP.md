@@ -489,6 +489,13 @@ rule (1 358 entries, nearly memorizing its fit set) needs repair paths up to 6 o
 configurations. Stress tests with the same 1×4 rule: the H1 counterexample, random 24×24
 configurations (density 0.16–0.42) and two resampling walks of 1 500 moves each near density ½
 (0.495–0.497, on 32×32 and 28×28 tori, `search/defect_resample.py`) all repair with paths ≤ 3.
+**But adversarial search finds real configurations that need more** (2026-11-28,
+`search/layer2_sat.py` with `TORUS=N`): on every torus from 14×14 to 24×24 there are period-2
+configurations whose positive charge (from a 2×2 set) has too little absorbing room within
+distance 3, even ignoring edge capacities; a 14×14 example (density 0.449) needs repair paths up to
+5. On locally consistent patches (which include every real configuration) **no violation at
+radius 4** for charged sets in boxes up to 4×4 (margin 7). The question is now whether a fixed
+radius suffices for all charged sets.
 Caveats: path lengths come from one least-cost repair (a bound on its paths), not a minimized
 radius; all tests are on real configurations, which is what the second layer needs, but a proof
 needs the second layer for every configuration.
