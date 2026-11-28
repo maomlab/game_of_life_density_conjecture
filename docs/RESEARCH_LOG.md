@@ -378,6 +378,16 @@ enough room within distance 2 (a theorem for that set size; edge capacities asid
   7 099 of the 8 312 period-2 orbits on tori ≤ 22 cells, ¼ for 1 183 and ½ for 30 (e.g. on the
   (12,1,5) lattice). So "stators reach dead cells avoiding rotors" is false; rotors must conduct.
 
+### HB holds for every configuration of vertical period 6 (C) (2026-11-28)
+
+`csrc/hb_vper.c`: the vertical-period test of `search/hb_vperiod.py` with an implicit labelled graph
+(every Bellman–Ford pass regenerates the edges from the words; labels enumerated row by row under
+the pruning; int16 potentials per column-pair key and label). It reproduces p = 3, 4, 5 exactly
+(same words on bi-infinite walks 160 / 2 181 / 27 347, same verdict and best weight 0; the
+constant-¼ control fails). **p = 6: HB holds for every period-2 configuration of vertical period 6**
+(2.4·10⁷ cyclic words, 65 806 on bi-infinite walks, 29 567 keys, 17 passes, about a minute). p = 7
+running.
+
 ### HB holds for every configuration of vertical period 3, 4, 5 (2026-11-28)
 
 `search/hb_vperiod.py` (`search/logs/hb_vperiod.log`). For a configuration of vertical period p, HB for

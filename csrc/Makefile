@@ -8,7 +8,7 @@ LDLIBS  := -lpthread -lm
 BIN     := bin
 
 THREADED := fam_core fam_core_dfs fam_core_sym fam_core_fast fam_tight vper_tight vper_sym vper_shear thin_price hall_fam
-PLAIN    := cycles p2dump r22 drup_check
+PLAIN    := cycles p2dump r22 drup_check hb_vper
 TOOLS    := $(THREADED) $(PLAIN)
 
 all: $(addprefix $(BIN)/,$(TOOLS))
