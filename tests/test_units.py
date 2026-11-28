@@ -153,3 +153,18 @@ def test_exact_refinement_is_resumed_after_a_deadline(tmp_path, monkeypatch):
     log = (tmp_path / "run" / "log.txt").read_text()
     assert "optimal basis loaded from basis_3x5.npz" in log and "refinement resumed" in log
     assert not (tmp_path / "run" / "refine_3x5.pkl").exists()
+
+
+def test_sat_cubes_unit_box_and_resume(tmp_path):
+    """The sat-cubes unit: an HB box search (no violator in a 4 x 4 box), complete; a rerun keeps
+    the finished cubes; and the excess question for a 3 x 3 box (excess 3 is reached, 4 is not)."""
+    unit = {"id": "t-sat", "kind": "sat-cubes",
+            "params": {"problem": "hb-box", "size": 4, "margin": 2, "workers": 2}}
+    r = units.run_unit(unit, tmp_path / "a", echo=False)
+    assert r["ok"] and r["complete"] and r["outcome"]["unsat"] and r["outcome"]["sat_cube"] is None
+    assert len(r["outcome"]["done"]) == r["outcome"]["cubes"]
+    for t, sat in ((3, True), (4, False)):
+        u = {"id": f"t-ex{t}", "kind": "sat-cubes",
+             "params": {"problem": "excess", "size": 3, "margin": 1, "target": t, "workers": 2}}
+        o = units.run_unit(u, tmp_path / f"e{t}", echo=False)["outcome"]
+        assert (o["sat_cube"] is not None) == sat

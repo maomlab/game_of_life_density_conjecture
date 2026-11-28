@@ -1,0 +1,17 @@
+{
+ "id": "excess-10",
+ "kind": "sat-cubes",
+ "why": "Track B/S, patch dominance: can a period-2 10x10 patch (Life on the box and one ring) carry excess 21, more than the still-life maximum 20? n = 9 took 13.3 h on 5 workers locally.",
+ "params": {
+  "problem": "excess",
+  "size": 10,
+  "margin": 1,
+  "target": 21
+ },
+ "resources": {
+  "partition": "cpu",
+  "cpus": 48,
+  "mem_gb": 96,
+  "hours": 48
+ }
+}

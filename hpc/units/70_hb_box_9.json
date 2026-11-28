@@ -1,0 +1,16 @@
+{
+ "id": "hb-box-9",
+ "kind": "sat-cubes",
+ "why": "Track B, HB falsification: no HB violator in a 9x9 box with Life on one cell of margin (8x8 took 2.9 h on 7 workers locally; 9x9 is expected to be about 10x harder). UNSAT is a theorem for that box size.",
+ "params": {
+  "problem": "hb-box",
+  "size": 9,
+  "margin": 1
+ },
+ "resources": {
+  "partition": "cpu",
+  "cpus": 48,
+  "mem_gb": 96,
+  "hours": 24
+ }
+}

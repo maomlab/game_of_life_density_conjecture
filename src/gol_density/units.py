@@ -599,6 +599,93 @@ def unit_pdhg_bench(params: dict, outdir: Path, log) -> dict:
     return {"orbit_rows": int(lp.N), "variables": int(lp.nv), "layouts": out}
 
 
+def unit_sat_cubes(params: dict, outdir: Path, log) -> dict:
+    """Cube-and-conquer SAT for the box and torus searches of track B (``search/cube_solve.py``),
+    resumable across a chain of short jobs.  params: problem ("hb-box": an HB violator in a box;
+    "hb-torus": on a whole torus, size N or "RxC+s"; "excess": a box patch with excess >= target),
+    size, margin (boxes), target (excess), workers (default: all CPUs), shard [i, k] (only the cubes
+    with index = i mod k, for job arrays).  The cubes found UNSAT are recorded; a resubmission
+    solves only the others.  SAT in any cube ends the unit with the solution's picture."""
+    import multiprocessing as mp
+    import sys as _sys
+
+    search = Path(__file__).resolve().parents[2] / "search"
+    _sys.path.insert(0, str(search))
+    os.environ["MARGIN"] = str(params.get("margin", 1))
+    import cube_solve as CS                                  # noqa: E402  (search/, not the package)
+    prob, size = params["problem"], params["size"]
+    if prob == "hb-box":
+        import hb_violator_sat as H
+        H.K = int(params.get("margin", 1))
+        clauses, x, q, W, inner = H.build(int(size))
+        cubes, extra = CS.canonical_cubes(x, (W - 1) / 2, q), []
+    elif prob == "hb-torus":
+        import hb_violator_sat as H
+        spec = str(size)
+        shear = int(spec.split("+")[1]) if "+" in spec else 0
+        dims = spec.split("+")[0]
+        N, C = (map(int, dims.split("x")) if "x" in dims else (int(dims), int(dims)))
+
+        def cellw(i, j):
+            k, i0 = divmod(i, N)
+            return i0, (j - k * shear) % C
+
+        class Wrap(dict):
+            def __init__(self, d):
+                super().__init__()
+                self.d = d
+
+            def __getitem__(self, k):
+                return self.d[cellw(k[0], k[1]) + tuple(k[2:])]
+        clauses, x, q = H.build_torus(N, C, shear)
+        cubes = CS.canonical_cubes(Wrap(x), 0, Wrap(q)) if (N == C and shear == 0) else CS._plain_cubes(Wrap(x), Wrap(q))
+        extra = []
+    elif prob == "excess":
+        import excess_sat as E
+        E.K = int(params.get("margin", 1))
+        clauses, x, W, inner, assume, tot = E.build_excess(int(size))
+        cubes, extra = CS.canonical_cubes(x, (W - 1) / 2), assume(int(params["target"]))
+    else:
+        raise ValueError(f"unknown problem {prob!r}")
+    shard = params.get("shard")
+    idx_all = [i for i in range(len(cubes)) if not shard or i % int(shard[1]) == int(shard[0])]
+    prev = params.get("_previous") or {}
+    done = set(prev.get("done", []))
+    todo = [i for i in idx_all if i not in done]
+    log(f"{prob} {size}: {len(clauses)} clauses, {len(cubes)} cubes ({len(idx_all)} in this shard), "
+        f"{len(done)} done earlier, {len(todo)} to solve")
+    workers = int(params.get("workers", os.cpu_count() or 4))
+    sat, picture, interrupted = None, None, False
+    if todo:
+        ctx = mp.get_context("fork")
+        with ctx.Pool(workers, initializer=CS._init, initargs=(clauses, extra)) as pool:
+            for i, r, dt, model in pool.imap_unordered(CS._solve, [(i, cubes[i]) for i in todo]):
+                if r:
+                    sat = i
+                    mdl = set(l for l in model if l > 0)
+                    rows = sorted({k[0] for k in x}) if isinstance(x, dict) else []
+                    cols = sorted({k[1] for k in x}) if isinstance(x, dict) else []
+                    picture = ["".join("S" if x[(a, b, 0)] in mdl and x[(a, b, 1)] in mdl else
+                                       "." if x[(a, b, 0)] not in mdl and x[(a, b, 1)] not in mdl else
+                                       "a" if x[(a, b, 0)] in mdl else "b" for b in cols) for a in rows]
+                    log(f"SAT in cube {i}")
+                    pool.terminate()
+                    break
+                done.add(i)
+                left = _time_left(params)
+                if left is not None and left <= 0:
+                    log(f"deadline: {len(done)} cubes done; resubmit to continue")
+                    interrupted = True
+                    pool.terminate()
+                    break
+    remaining = [i for i in idx_all if i not in done]
+    if sat is None and not remaining:
+        log(f"UNSAT in all {len(idx_all)} cubes")
+    return {"problem": prob, "size": size, "margin": params.get("margin"), "target": params.get("target"),
+            "cubes": len(cubes), "shard": shard, "done": sorted(done), "sat_cube": sat, "picture": picture,
+            "unsat": sat is None and not remaining, "interrupted": interrupted}
+
+
 KINDS = {
     "selftest": unit_selftest,
     "pdhg-bench": unit_pdhg_bench,
@@ -607,6 +694,7 @@ KINDS = {
     "vperiod-closure": unit_vperiod_closure,
     "hall-family": unit_hall_family,
     "lean-build": unit_lean_build,
+    "sat-cubes": unit_sat_cubes,
 }
 
 
@@ -732,6 +820,8 @@ def _complete(unit: dict, outcome: dict) -> bool:
             len(params.get("families", params.get("periods", [])))
     if unit["kind"] == "hall-family":
         return len([r for r in outcome.get("families", []) if not r.get("interrupted")]) == len(params.get("families", []))
+    if unit["kind"] == "sat-cubes":
+        return outcome.get("sat_cube") is not None or bool(outcome.get("unsat"))
     return True
 
 
@@ -836,6 +926,11 @@ def summarize(result: dict) -> str:
     if kind == "selftest":
         devs = o["devices"] if isinstance(o["devices"], dict) else {}
         return "self-test ok; pdhg on " + ", ".join(f"{d} ({v['seconds']:.1f}s)" for d, v in devs.items())
+    if kind == "sat-cubes":
+        what = f"{o['problem']} {o['size']}" + (f" margin {o['margin']}" if o.get("margin") else "")
+        if o.get("sat_cube") is not None:
+            return f"{what}: SAT (cube {o['sat_cube']})"
+        return f"{what}: " + ("UNSAT in all cubes" if o.get("unsat") else f"{len(o['done'])}/{o['cubes']} cubes done")
     if kind == "lean-build":
         return f"{sum(t['ok'] for t in o['targets'])}/{len(o['targets'])} targets built; audit {o.get('audit')}"
     return "ok"

@@ -141,12 +141,16 @@ Questions Q1–Q3 refer to `ROADMAP.md` ("What the cluster is asked"). Resources
 | `33_closure_fam_r11_A3` | bigmem | – | 96 | 120 GB | 24 h | control: the five families with \|a\| + \|b\| = 11 against A3 |
 | `40_exact_A3_3x7_8` | cpu | – | 16 | 64 GB | 4 h | exact rational LP values at 3×7, 3×8 — ran, refinement diverged; redone locally with the fixed code |
 | `50_lean_clean_build` | bigmem | – | 48 | 700 GB | 24 h | the whole Lean library builds from scratch; axioms audited |
+| `70_hb_box_9` | cpu | – | 48 | 96 GB | 24 h | track B: no HB violator in a 9×9 box (margin 1); cube-and-conquer (`sat-cubes`), resumable cube by cube |
+| `71_hb_torus_10` | cpu | – | 48 | 96 GB | 48 h | track B: no HB violator on the whole 10×10 torus (every solution would be a genuine period-2 configuration) |
+| `72_hb_torus_12` | cpu | – | 96 | 180 GB | 96 h | the same on the 12×12 torus, after `71` |
+| `73_excess_10` | cpu | – | 48 | 96 GB | 48 h | patch dominance at n = 10: can a period-2 10×10 patch carry excess 21 (still lifes: 20)? |
 
 Second round (from 2026-11-25): `git pull` on the cluster (the C tools are rebuilt by every job),
 add `MAX_HOURS=4` and `NICE=100` to `hpc/cluster.env`, then submit each unit with
 `python3 hpc/submit.py <unit> --submit` (it queues the whole chain): `30`, `31`, `32`, `33` (CPU,
 independent of the GPUs); `01`, then `12` with
-the GPU count `01` recommends; `20`–`22`. (`41` is withdrawn: the local run gave exactly 1105/2199.) `11` only if there is GPU time to spare. `50` is
+the GPU count `01` recommends; `20`–`22`. (`41` is withdrawn: the local run gave exactly 1105/2199.) Track B SAT units (2026-11-28): `70`, `71`, then `72`; `73`. They run the scripts of `search/` from the checkout (`CODE=checkout`, the default) and record finished cubes, so chains of 4-hour jobs resume where they stopped. `11` only if there is GPU time to spare. `50` is
 independent of everything. The 3×12 and 3×13 LPs should already be in `$RUNS/lp_cache`
 (`lp_3x12_00ec9fb254b8.npz`, `lp_3x13_00ec9fb254b8.npz`); if they are missing, the units
 enumerate again (1.4 h and 7.9 h).
