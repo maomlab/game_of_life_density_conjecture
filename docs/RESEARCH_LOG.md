@@ -331,6 +331,31 @@ measurements behind them:
   overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed
   and re-checked against the known square results before any run was recorded.)
 
+### HB is an orientation problem; HB with the rule only on Q (2026-11-28, night)
+
+- **Orientation form.** ∂Q = 4|Q| − 2E(Q) (E(Q): orthogonal edges inside Q), so HB for Q reads
+  **E(Q) ≤ #S + 2#R + 3#D**. By Hakimi's theorem (a graph has an orientation with in-degree ≤ c(v)
+  iff E(X) ≤ c(X) for every X) and compactness, HB for all finite Q in a configuration ⇔ **the
+  grid edges can be oriented with in-degree ≤ 1 at stators, ≤ 2 at rotors, ≤ 3 at dead cells**.
+  Such an orientation is an HB flow with every edge saturated (net outflow 4 − 2·indeg ≥ 2, 0, −2),
+  so it bounds the density: Lean `GolDensity/HalfBoundaryOrientation.lean`,
+  `period2_density_of_orientation` (standard axioms). The density bound is a one-line count
+  (in-degrees average 2). On a torus with #S = #D every orientation saturates every cell: rotors
+  obey the ice rule (2 in, 2 out), stators receive 1, dead cells 3. `search/hb_orientation.py`
+  (max-flow b-matching): orientations exist on all 8 324 period-2 orbits of tori ≤ 22 cells and the
+  12 kinds, and all 146 density-1/2 ones are saturated. Still-life corollary: the orthogonal graph
+  of the live cells of a still life is a pseudoforest (every live cell receives ≤ 1 edge).
+  In this language the minimality pruning says: a minimal violator has n_v > c(v) Q-neighbours at
+  every cell, and the second layer is an augmenting-path repair of an initial orientation.
+- **Q-local HB** (`QLIFE=1 MARGIN=0` in `hb_violator_sat.py`): impose the period-2 rule only at
+  the cells of Q, nothing outside. Still **no violator in any box up to 6×6** (62 s at 6×6; the GAP = 0
+  controls find tight sets). This is a stronger statement than HB, and for a box it is an exact
+  theorem with no margin assumption (cells outside Q are free). Only the removal half of the
+  pruning is valid here (adding a cell to Q would impose the rule there too), so a minimal
+  violator has dead cells interior, rotors with ≥ 3 and stators with ≥ 2 neighbours in Q.
+- **Strips with Life only on the strip** (k = 0: no margin): HB holds for every finite set in
+  strips of width 1, 2, 3, 4 (`search/logs/hb_strip_margin0.log`); also width 1 with margin 2.
+
 ### Twisted tori to 40 cells; radius 2 for X in 4×4; strips (2026-11-28, late)
 
 - **No HB violator on any twisted torus R×C+s with 31–40 cells** (R, C ≥ 3, every shear; 115
