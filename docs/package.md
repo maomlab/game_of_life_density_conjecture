@@ -25,6 +25,18 @@ gol-density info
 | `units` | work units: run, manifest, ingest, summaries |
 | `cli` | the `gol-density` command |
 
+## C tools for the half-boundary inequality (`csrc/`)
+
+| tool | what it decides |
+|---|---|
+| `hb_vper P` | HB exactly for every period-2 configuration of vertical period P (dense potentials; P ≤ 7) |
+| `hb_vper2 P` | the same with sparse potentials and source-driven relaxations (P ≤ 8; p = 7 in 4 min, 0.6 GB) |
+| `hb_strip w k` | HB exactly for every finite set in a vertical strip of width w, with Life on k more columns each side (w + 2k + 2 ≤ 7; streaming generation, threads) |
+| `hb_strip2 w k` | the same with sparse potentials (for width 5 without margin) |
+
+Each takes `[MAXPASS [SCALE]]`; `SCALE 4` tests the false inequality with constant ¼ (pruning
+off), which must fail. Generation threads: `HB_THREADS`.
+
 ## Examples
 
 **An LP value with its verified bound.**
