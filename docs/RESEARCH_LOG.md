@@ -349,7 +349,7 @@ measurements behind them:
   every cell, and the second layer is an augmenting-path repair of an initial orientation.
 - **Q-local HB** (`QLIFE=1 MARGIN=0` in `hb_violator_sat.py`): impose the period-2 rule only at
   the cells of Q, nothing outside. Still **no violator in any box up to 6×6** (62 s at 6×6; the GAP = 0
-  controls find tight sets) **and 7×7** (6 266 s; 8×8 running as cubes, about 30 min per cube). This is a stronger statement than HB, and for a box it is an exact
+  controls find tight sets) **and 7×7** (6 266 s; 8×8 cubes take 0.5–2.5 h each locally, moved to cluster unit `74`). This is a stronger statement than HB, and for a box it is an exact
   theorem with no margin assumption (cells outside Q are free). Only the removal half of the
   pruning is valid here (adding a cell to Q would impose the rule there too), so a minimal
   violator has dead cells interior, rotors with ≥ 3 and stators with ≥ 2 neighbours in Q.

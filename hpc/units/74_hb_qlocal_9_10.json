@@ -1,10 +1,10 @@
 {
  "id": "hb-qlocal-9-10",
  "kind": "sat-cubes",
- "why": "Track B: HB with the period-2 rule imposed only at the cells of Q (Q-local HB, stronger than HB and an exact theorem for each box, no margin assumption). Locally: no violator up to 6x6 (62 s at 6x6) and 8x8 running. UNSAT at 9x9 and 10x10 would be the strongest box evidence for HB.",
+ "why": "Track B: HB with the period-2 rule imposed only at the cells of Q (Q-local HB, stronger than HB and an exact theorem for each box, no margin assumption). Locally: no violator up to 7x7 (6 266 s serially); at 8x8 single cubes take 0.5-2.5 h (17 of 378 in 2.5 h on 3 workers). UNSAT at 8x8 to 10x10 would be the strongest box evidence for HB.",
  "params": {
   "problem": "hb-box",
-  "sizes": [9, 10],
+  "sizes": [8, 9, 10],
   "qlocal": true
  },
  "resources": {
