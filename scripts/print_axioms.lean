@@ -116,3 +116,4 @@ import GolDensity
 #print axioms period2_density_of_flow
 #print axioms HalfBoundary.net_bounds_of_locally_still
 #print axioms period2_need_le_net_of_rotorFree
+#print axioms period2_density_of_orientation

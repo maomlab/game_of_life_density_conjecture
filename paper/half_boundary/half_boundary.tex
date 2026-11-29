@@ -179,6 +179,24 @@ are its live cells. We prove in Lean that it implies the period-2 density bound
 (\lean{period2_density_of_half_boundary}), and that it follows from the existence of an
 integer flow in half-units with at most one half-unit per edge and net outflow at least $2$ at
 stators, $-2$ at dead cells and $0$ at the remaining cells (\lean{period2_density_of_flow}).
+
+\paragraph{An orientation form.} Write $E(Q)$ for the number of orthogonal edges with both ends in
+$Q$. Since $\partial Q=4|Q|-2E(Q)$, \cref{conj:hb} for $Q$ reads
+\[
+  E(Q)\;\le\;\#\text{stators}(Q)+2\,\#\text{rotors}(Q)+3\,\#\text{dead}(Q),
+\]
+where a rotor is a cell that changes between the two generations. By Hakimi's theorem on
+orientations with bounded in-degrees, and compactness, this holds for every finite $Q$ exactly
+when the orthogonal edges of the plane can be oriented so that every stator receives at most one
+edge, every rotor at most two and every dead cell at most three. The density bound is then a
+count: the in-degrees average $2$, so dead cells are at least as frequent as stators. Such an
+orientation is an HB flow with one half-unit on every edge, and we prove in Lean that it bounds the
+density (\lean{period2_density_of_orientation}). On a torus with as many dead cells as stators
+(density exactly $1/2$) the capacities add up to the number of edges, so every such orientation
+saturates every cell: stators receive one edge, dead cells three, and rotors obey the ice rule, two
+edges in and two out. For still lifes the orientation form of \cref{thm:main} reads: the edges can
+be oriented so that every live cell receives at most one edge and every dead cell at most three.
+
 The evidence so far:
 \begin{itemize}
   \item every one of the $136\,807$ period-2 oscillators on tori with at most $30$ cells satisfies

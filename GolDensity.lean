@@ -72,3 +72,4 @@ import GolDensity.HalfBoundary
 import GolDensity.HalfBoundaryP2
 import GolDensity.HalfBoundaryFlow
 import GolDensity.HalfBoundaryRotor
+import GolDensity.HalfBoundaryOrientation

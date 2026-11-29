@@ -1,0 +1,2 @@
+8324 period-2 orbits (tori <= 22 cells and the 12 kinds): orientation found for 8324, none for 0; density 1/2: 146, all cells saturated in 146
+  (type, in-degree) counts: [(('D', 0), 3112), (('D', 1), 90948), (('D', 2), 1165371), (('D', 3), 614199), (('R', 0), 1505), (('R', 1), 45289), (('R', 2), 893207), (('S', 0), 275), (('S', 1), 468178)]
