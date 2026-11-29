@@ -355,6 +355,12 @@ measurements behind them:
   violator has dead cells interior, rotors with ≥ 3 and stators with ≥ 2 neighbours in Q.
 - **Strips with Life only on the strip** (k = 0: no margin): HB holds for every finite set in
   strips of width 1, 2, 3, 4 (`search/logs/hb_strip_margin0.log`); also width 1 with margin 2.
+- **Tight sets of Q-local HB** (GAP = 0, 5×5 box, 72 sets enumerated by blocking clauses, 31
+  typed shapes): only 2×2 stator blocks, hollow rectangular rings of stators (an a×b ring has
+  E = S = 2(a + b) − 4), rings filled with dead cells (`SSSS/SDDS/SDDS/SSSS`: the 8 edge stators with a
+  third Q-neighbour, +1 each, are paid by the 4 dead cells, −2 each), and unions of these with gaps.
+  No rotor, and no tight set containing a rotor up to 5×5 (`ROTOR=1`). The free exterior adds the
+  rings (impossible in real configurations: births outside) but nothing beyond tightness.
 - **Closed: phase-wise HB.** If each generation satisfied the still-life inequality
   (E(Q) ≤ live_t(Q) + 3 dead_t(Q)), the average of the two orientations would be an HB flow (net
   ≥ 2, −2 and (2 − 2)/2 = 0 at stators, dead cells, rotors). It fails: on 357 of the 8 324 orbits of
