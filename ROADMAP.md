@@ -193,8 +193,9 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   shortfall, which lies within distance 2 of rotors (distance 1 in all known ground states), can be
   carried away within capacity ½.**
 - **Evidence for period-2 HB**: all 136 807 orbits of tori ≤ 30 cells; no violator in boxes ≤ 8×8
-  (margin 1); whole tori 6×6, 7×7, twisted 5×7+2 (all twisted tori with 31–40 cells running); exact
-  for every configuration of vertical period 3–7; strips 3×20, 4×12, 5×10. Equality only along
+  (margin 1); whole tori 6×6, 7×7 and every torus R×C+s (R, C ≥ 3) with 31–40 cells; exact
+  for every configuration of vertical period 3–7, and **exact for every finite set inside a strip
+  of width ≤ 3** (any configuration; `csrc/hb_strip`); rectangles 3×20, 4×12, 5×10. Equality only along
   infinite stator lines in ground states; no tight set contains a rotor (boxes ≤ 6×6).
 - **Second layer**: with the still-life rule as layer 1, the shortfall in any set of up to 3×3 cells
   has room within distance 2 in every real configuration (patch SAT, capacity-free); real tori show
@@ -202,8 +203,9 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
 - **Barrier**: no local rule (window certificate) can prove period-2 HB; the flow must be chosen
   non-locally. **Closed**: H1 (false), local rules for period 2, fitted layer-1 rules (worse than
   the proved one), per-component balance of the rotor zone, rotor-avoiding flows.
-- **Open directions**: a non-local argument for the rotor-zone transport; exact families (vertical
-  periods ≥ 6, strips) in C; cluster SAT units `70`–`73`.
+- **Open directions**: a non-local argument for the rotor-zone transport; vertical period 8
+  (`csrc/hb_vper2`, sparse); cluster SAT units `70`–`73`. Closed: charge clusters at radius 2
+  are bounded (they percolate in every ground state, `search/charge_clusters.py`).
 
 ### Re-evaluation after the fall of H1 (2026-11-25)
 
@@ -257,7 +259,11 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
     7/16) (`search/half_flow.py`);
   - **exactly, every configuration of vertical period 3–7** (`search/hb_vperiod.py`, `csrc/hb_vper`: a
     labelled longest-path computation over column sequences; equivalent to HB by averaging flows);
-    no HB violator on the whole 6×6 torus (`cube_solve.py hbtorus`);
+    no HB violator on the whole 6×6 and 7×7 tori, nor on any torus R×C+s (R, C ≥ 3) with 31–40
+    cells (`cube_solve.py hbtorus`);
+  - **exactly, every finite set inside a vertical strip of width 1, 2 or 3**, in every configuration
+    (`csrc/hb_strip`: rows as the walk, Life imposed on the strip and one more column each side;
+    width 3: 5.5·10⁹ windows, 5.2·10⁸ on bi-infinite walks, 11 passes);
   - boxes: M(n) ≤ 2n = ½ · 4n (below); strips of width w ≤ 5: excess ≤ 1 per row = ½ · 2;
   - no HB violator fits in an m×m box for m ≤ 8 (m ≤ 7 with Life on 1 or on 2 cells of margin,
     m = 8 with 1; `search/hb_violator_sat.py` with minimality pruning, 8×8 by
