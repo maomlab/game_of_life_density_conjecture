@@ -331,6 +331,21 @@ measurements behind them:
   overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed
   and re-checked against the known square results before any run was recorded.)
 
+### Twisted tori to 40 cells; radius 2 for X in 4×4; strips (2026-11-28, late)
+
+- **No HB violator on any twisted torus R×C+s with 31–40 cells** (R, C ≥ 3, every shear; 115
+  lattices, cube-and-conquer, all cubes UNSAT; `search/logs/hb_twisted_31_40.log`). With the
+  exhaustive tori ≤ 30 cells, HB holds on every period-2 configuration of every torus with at most
+  40 cells (all lattices).
+- **Second layer, still-life rule, R = 2: no violation for X in a 4×4 box** on locally consistent
+  patches (sound for every real configuration; 256 cubes, 6 workers, 6 881 s;
+  `search/logs/layer2_still_patch_cubes.log`). 5×5 running.
+- **Strips** (`csrc/hb_strip.c`, the transposed `hb_vper`: rows are the walk, Q inside w columns,
+  Life imposed on k more columns each side, the outer columns free): **HB holds for every finite
+  set inside a strip of width 1** (k = 1: 6.6·10⁶ windows on bi-infinite walks, 2 passes); the
+  constant-¼ control fails. Width 2 running.
+- Tight sets with rotors: none in the 6×6 box at margin 1 (2 756 s); 7×7 running.
+
 ### The still-life rule works away from rotors (2026-11-28)
 
 A 21-cell plus without rotors satisfies the still-life consistency conditions (a stator has at most

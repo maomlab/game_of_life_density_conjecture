@@ -150,3 +150,16 @@ def test_hb_vper_small_periods_and_control():
     assert ok.returncode == 0 and "2181 on bi-infinite walks" in ok.stdout and "HOLDS" in ok.stdout
     bad = subprocess.run([exe, "3", "200", "4"], capture_output=True, text=True)
     assert bad.returncode == 2 and "FAILS" in bad.stdout
+
+
+def test_hb_strip_width_one_and_control():
+    """csrc/hb_strip: HB holds for every finite set inside a strip of width 1 (Life on one more
+    column each side); with constant 1/4 an empty-to-empty walk of positive weight appears."""
+    import re
+    import subprocess
+    exe = ctools.find_tool("hb_strip")
+    ok = subprocess.run([exe, "1", "1", "50"], capture_output=True, text=True)
+    assert ok.returncode == 0 and "6596118 on bi-infinite walks" in ok.stdout and "HOLDS" in ok.stdout
+    bad = subprocess.run([exe, "1", "1", "10", "4"], capture_output=True, text=True)
+    best = int(re.search(r"best empty-to-empty weight (-?\d+)", bad.stdout).group(1))
+    assert bad.returncode == 2 and best > 0
