@@ -1,0 +1,2 @@
+m = 6, margin 0, gap 1: no violator fits in an 6 x 6 box (62.5s)
+m = 7, margin 0, gap 1: no violator fits in an 7 x 7 box (6266.3s)

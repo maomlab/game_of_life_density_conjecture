@@ -200,7 +200,7 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
 - **Orientation form** (2026-11-28): HB ⇔ E(Q) ≤ #S + 2#R + 3#D for all finite Q ⇔ (Hakimi) the
   grid edges can be oriented with in-degree ≤ 1 at stators, 2 at rotors, 3 at dead cells (Lean:
   orientation ⇒ density, `period2_density_of_orientation`). At density 1/2 rotors obey the ice rule.
-  **Q-local HB** (the rule only at the cells of Q) holds in all boxes ≤ 6×6 (8×8 running; unit `74`).
+  **Q-local HB** (the rule only at the cells of Q) holds in all boxes ≤ 7×7 (8×8 running; unit `74`).
   Closed: phase-wise HB (each generation still-life-like) is false.
 - **Second layer**: with the still-life rule as layer 1, the shortfall in any set of up to 3×3 cells
   has room within distance 2 in every real configuration (patch SAT, capacity-free); real tori show
