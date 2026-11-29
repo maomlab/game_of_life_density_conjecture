@@ -355,6 +355,14 @@ measurements behind them:
   violator has dead cells interior, rotors with ≥ 3 and stators with ≥ 2 neighbours in Q.
 - **Strips with Life only on the strip** (k = 0: no margin): HB holds for every finite set in
   strips of width 1, 2, 3, 4 (`search/logs/hb_strip_margin0.log`); also width 1 with margin 2.
+- **Closed: phase-wise HB.** If each generation satisfied the still-life inequality
+  (E(Q) ≤ live_t(Q) + 3 dead_t(Q)), the average of the two orientations would be an HB flow (net
+  ≥ 2, −2 and (2 − 2)/2 = 0 at stators, dead cells, rotors). It fails: on 357 of the 8 324 orbits of
+  tori ≤ 22 cells some phase has no still-life orientation, among them 96 of the 146 density-1/2
+  orbits (only one of which has unequal phase densities). The generations are not individually
+  still-life-like; the averaging must be done on the flow, not phase by phase.
+- **Orientations are flexible**: on the density-1/2 tori ≤ 22 cells (≤ 200 cells checked) no edge
+  has a forced direction among the saturated orientations (each edge can point either way).
 
 ### Twisted tori to 40 cells; radius 2 for X in 4×4; strips (2026-11-28, late)
 
