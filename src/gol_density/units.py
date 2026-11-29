@@ -603,7 +603,8 @@ def unit_sat_cubes(params: dict, outdir: Path, log) -> dict:
     """Cube-and-conquer SAT for the box and torus searches of track B (``search/cube_solve.py``),
     resumable across a chain of short jobs.  params: problem ("hb-box": an HB violator in a box;
     "hb-torus": on a whole torus, size N or "RxC+s"; "excess": a box patch with excess >= target),
-    size, margin (boxes), target (excess), workers (default: all CPUs), shard [i, k] (only the cubes
+    size, margin (boxes), qlocal (hb-box: impose the period-2 rule only at the cells of Q, margin 0),
+    target (excess), workers (default: all CPUs), shard [i, k] (only the cubes
     with index = i mod k, for job arrays).  The cubes found UNSAT are recorded; a resubmission
     solves only the others.  SAT in any cube ends the unit with the solution's picture."""
     import multiprocessing as mp
@@ -633,6 +634,11 @@ def unit_sat_cubes(params: dict, outdir: Path, log) -> dict:
 
     search = Path(__file__).resolve().parents[2] / "search"
     _sys.path.insert(0, str(search))
+    if params.get("qlocal"):
+        params = dict(params, margin=0)
+        os.environ["QLIFE"] = "1"
+    else:
+        os.environ.pop("QLIFE", None)
     os.environ["MARGIN"] = str(params.get("margin", 1))
     import cube_solve as CS                                  # noqa: E402  (search/, not the package)
     prob, size = params["problem"], params["size"]
@@ -703,8 +709,8 @@ def unit_sat_cubes(params: dict, outdir: Path, log) -> dict:
     remaining = [i for i in idx_all if i not in done]
     if sat is None and not remaining:
         log(f"UNSAT in all {len(idx_all)} cubes")
-    return {"problem": prob, "size": size, "margin": params.get("margin"), "target": params.get("target"),
-            "cubes": len(cubes), "shard": shard, "done": sorted(done), "sat_cube": sat, "picture": picture,
+    return {"problem": prob, "size": size, "margin": params.get("margin"), "qlocal": bool(params.get("qlocal")),
+            "target": params.get("target"), "cubes": len(cubes), "shard": shard, "done": sorted(done), "sat_cube": sat, "picture": picture,
             "unsat": sat is None and not remaining, "interrupted": interrupted}
 
 
@@ -954,7 +960,8 @@ def summarize(result: dict) -> str:
         n = sum(1 for r in o["runs"] if r.get("unsat"))
         return f"{o['problem']}: UNSAT for {n}/{len(o['sizes'])} sizes" + ("" if o.get("unsat") else " (resubmit to continue)")
     if kind == "sat-cubes":
-        what = f"{o['problem']} {o['size']}" + (f" margin {o['margin']}" if o.get("margin") else "")
+        what = f"{o['problem']} {o['size']}" + (f" margin {o['margin']}" if o.get("margin") else "") + \
+            (" (rule only on Q)" if o.get("qlocal") else "")
         if o.get("sat_cube") is not None:
             return f"{what}: SAT (cube {o['sat_cube']})"
         return f"{what}: " + ("UNSAT in all cubes" if o.get("unsat") else f"{len(o['done'])}/{o['cubes']} cubes done")

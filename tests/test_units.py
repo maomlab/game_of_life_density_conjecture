@@ -170,6 +170,18 @@ def test_sat_cubes_unit_box_and_resume(tmp_path):
         assert (o["sat_cube"] is not None) == sat
 
 
+def test_sat_cubes_unit_qlocal(tmp_path):
+    """sat-cubes with qlocal: no HB violator in a 4 x 4 box even with the rule only on Q; the
+    environment switch does not leak into a later ordinary run."""
+    import os
+    unit = {"id": "t-ql", "kind": "sat-cubes", "params": {"problem": "hb-box", "size": 4, "qlocal": True, "workers": 2}}
+    o = units.run_unit(unit, tmp_path / "q", echo=False)["outcome"]
+    assert o["unsat"] and o["qlocal"] and o["margin"] == 0
+    unit2 = {"id": "t-nq", "kind": "sat-cubes", "params": {"problem": "hb-box", "size": 3, "margin": 1, "workers": 2}}
+    o2 = units.run_unit(unit2, tmp_path / "n", echo=False)["outcome"]
+    assert o2["unsat"] and not o2["qlocal"] and "QLIFE" not in os.environ
+
+
 def test_sat_cubes_unit_list_of_tori(tmp_path):
     """sat-cubes with a list of twisted tori: no HB violator on 4x4 and on 3x5 with shear 1."""
     unit = {"id": "t-tori", "kind": "sat-cubes",

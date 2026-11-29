@@ -145,6 +145,7 @@ Questions Q1–Q3 refer to `ROADMAP.md` ("What the cluster is asked"). Resources
 | `71_hb_tori_41_48` | cpu | – | 48 | 96 GB | 96 h | track B: no HB violator on any twisted torus with 41–48 cells (126 lattices; every solution would be a genuine period-2 configuration) |
 | `72_hb_tori_49_56` | cpu | – | 96 | 96 GB | 192 h | the same for 49–56 cells (144 lattices), after `71`; whole-torus SAT blows up near 64 cells (7×7: 8 min, 8×8: > 8 h locally) |
 | `73_excess_10` | cpu | – | 48 | 96 GB | 48 h | patch dominance at n = 10: can a period-2 10×10 patch carry excess 21 (still lifes: 20)? |
+| `74_hb_qlocal_9_10` | cpu | – | 48 | 96 GB | 24 h | Q-local HB (the rule only at the cells of Q; stronger than HB, exact per box) in 9×9 and 10×10 boxes |
 
 Second round (from 2026-11-25): `git pull` on the cluster (the C tools are rebuilt by every job),
 add `MAX_HOURS=4` and `NICE=100` to `hpc/cluster.env`, then submit each unit with
