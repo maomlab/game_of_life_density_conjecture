@@ -1,2 +1,4 @@
 R = 2, X in a 2 x 2 box (margin 5): no violation (936890 clauses, 121.1s)
 R = 2, X in a 3 x 3 box (margin 5): no violation (1250254 clauses, 1048.0s)
+R = 3, X in a 2 x 2 box (margin 6): no violation (1592558 clauses, 108.0s)
+R = 3, X in a 3 x 3 box (margin 6): no violation (2014582 clauses, 1239.1s)

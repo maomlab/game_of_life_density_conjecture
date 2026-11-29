@@ -1,0 +1,18 @@
+p = 7: 405488737 cyclic words, 318045 on bi-infinite walks, 129724 keys, 16384 labels per key (4.3 GB)
+  pass 1: 45351787 relaxations
+  pass 2: 61425845 relaxations
+  pass 3: 88799600 relaxations
+  pass 4: 117912356 relaxations
+  pass 5: 133604874 relaxations
+  pass 6: 139324119 relaxations
+  pass 7: 141138044 relaxations
+  pass 8: 141726200 relaxations
+  pass 9: 141889983 relaxations
+  pass 10: 141938924 relaxations
+  pass 11: 141952875 relaxations
+  pass 12: 141955922 relaxations
+  pass 13: 141956749 relaxations
+  pass 14: 141957056 relaxations
+  pass 15: 141957108 relaxations
+  pass 16: 141957116 relaxations
+  pass 17: 141957116 relaxations (stable)

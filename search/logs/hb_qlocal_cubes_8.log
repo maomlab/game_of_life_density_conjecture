@@ -1,0 +1,4 @@
+HB violator, 8 x 8 box, margin 0: 150874 clauses, 378 cubes, 3 workers
+  5/378 cubes UNSAT (1755s; last cube 1755s)
+  16/378 cubes UNSAT (3188s; last cube 1434s)
+  17/378 cubes UNSAT (8971s; last cube 8971s)

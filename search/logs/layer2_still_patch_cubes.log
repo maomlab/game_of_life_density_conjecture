@@ -1,2 +1,3 @@
 layer 2, R = 2, X in a 4 x 4 box: 1625558 clauses, 256 cubes, 6 workers
 layer 2, R = 2, X in a 4 x 4 box: UNSAT in all 256 cubes (6881s)
+layer 2, R = 2, X in a 5 x 5 box: 2072414 clauses, 256 cubes, 6 workers
