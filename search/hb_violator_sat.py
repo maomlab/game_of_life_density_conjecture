@@ -13,6 +13,9 @@ The tight examples (concentric rings, a column of stators) reach equality, so GA
 RECT=wxL,...: rectangular boxes (w rows, L columns) instead of squares, for long thin regions.
 ROTOR=1: Q must contain a rotor (with GAP=0: can a tight set contain a rotor?).
 TORUS=N,...: whole N x N tori (Life everywhere, Q anywhere, wrapping); every solution is real.
+QLIFE=1: the period-2 rule is imposed only at the cells of Q (use MARGIN=0): is HB a statement
+about Q alone?  Only the removal half of the pruning stays valid (adding a cell to Q would also
+impose the rule there).
 usage (from search/): [MARGIN=k] [GAP=g] [RECT=wxL,... | TORUS=N,...] python3 hb_violator_sat.py [MMAX [MMIN]]"""
 import os
 import sys
@@ -32,12 +35,20 @@ def life(c, n):
 def build(m, ncols=None):
     """The CNF for the m x ncols box (default square): (clauses, x, q, W, inner)."""
     pool = IDPool()
+    qlife = os.environ.get('QLIFE') == '1'
+    if qlife:
+        for (i, j) in [(i, j) for i in range(K + 1, K + 1 + m) for j in range(K + 1, K + 1 + (m if ncols is None else ncols))]:
+            pool.id(('q', i, j))
     ncols = m if ncols is None else ncols     # the box has m rows and ncols columns
     W, Wc = m + 2 * K + 2, ncols + 2 * K + 2
     x = {(i, j, t): pool.id(('x', i, j, t)) for i in range(W) for j in range(Wc) for t in (0, 1)}
     cl = []
+    inner_set = {(i, j) for i in range(K + 1, K + 1 + m) for j in range(K + 1, K + 1 + ncols)}
     for i in range(1, W - 1):
         for j in range(1, Wc - 1):
+            if qlife and (i, j) not in inner_set:
+                continue
+            guard = [-pool.id(('q', i, j))] if qlife else []
             nb = [(i + di, j + dj) for di in (-1, 0, 1) for dj in (-1, 0, 1) if di or dj]
             for t in (0, 1):
                 for mask in range(1 << 9):
@@ -47,7 +58,7 @@ def build(m, ncols=None):
                             lits = [(-1 if c else 1) * x[(i, j, t)]]
                             lits += [(-1 if (mask >> (k + 1)) & 1 else 1) * x[(a, b, t)] for k, (a, b) in enumerate(nb)]
                             lits.append((-1 if nxt else 1) * x[(i, j, 1 - t)])
-                            cl.append(lits)
+                            cl.append(lits + guard)
     inner = [(i, j) for i in range(K + 1, K + 1 + m) for j in range(K + 1, K + 1 + ncols)]
     q = {v: pool.id(('q',) + v) for v in inner}
     cl.append(list(q.values()))
@@ -97,6 +108,8 @@ def build(m, ncols=None):
                 cl += [[-qv] + rotA + lits, [-qv] + rotB + lits]
             for c3 in combinations(range(4), 3):         # stator in Q: >= 2 neighbours in Q
                 cl.append([-qv] + stat + [nq[k] for k in c3 if nq[k]])
+            if qlife:
+                continue
             for c2 in combinations(range(4), 2):         # stator with >= 2 neighbours in Q is in Q
                 if all(nq[k] for k in c2):
                     cl.append(stat + [-nq[k] for k in c2] + [qv])

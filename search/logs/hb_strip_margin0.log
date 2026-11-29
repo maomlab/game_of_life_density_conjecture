@@ -1,0 +1,4 @@
+hb_strip w = 1, k = 0: 66320 windows, 53663 on bi-infinite walks, 2989 keys; passes 2; best empty-to-empty weight 0; HB HOLDS for every finite set in a strip of width 1 (Life on 0 more columns each side)
+hb_strip w = 2, k = 0: 1124513 windows, 639819 on bi-infinite walks, 32209 keys; passes 8; best empty-to-empty weight 0; HB HOLDS for every finite set in a strip of width 2 (Life on 0 more columns each side)
+hb_strip w = 3, k = 0: 19038810 windows, 6596118 on bi-infinite walks, 323636 keys; passes 9; best empty-to-empty weight 0; HB HOLDS for every finite set in a strip of width 3 (Life on 0 more columns each side)
+hb_strip w = 4, k = 0: 322870648 windows, 60086593 on bi-infinite walks, 2797132 keys; passes 11; best empty-to-empty weight 0; HB HOLDS for every finite set in a strip of width 4 (Life on 0 more columns each side)
