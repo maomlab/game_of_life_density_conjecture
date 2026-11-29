@@ -359,7 +359,7 @@ measurements behind them:
   typed shapes): only 2×2 stator blocks, hollow rectangular rings of stators (an a×b ring has
   E = S = 2(a + b) − 4), rings filled with dead cells (`SSSS/SDDS/SDDS/SSSS`: the 8 edge stators with a
   third Q-neighbour, +1 each, are paid by the 4 dead cells, −2 each), and unions of these with gaps.
-  No rotor, and no tight set containing a rotor up to 5×5 (`ROTOR=1`). The free exterior adds the
+  No rotor, and no tight set containing a rotor up to 6×6 (`ROTOR=1`; 6×6: 1 828 s). The free exterior adds the
   rings (impossible in real configurations: births outside) but nothing beyond tightness.
 - **Closed: phase-wise HB.** If each generation satisfied the still-life inequality
   (E(Q) ≤ live_t(Q) + 3 dead_t(Q)), the average of the two orientations would be an HB flow (net
