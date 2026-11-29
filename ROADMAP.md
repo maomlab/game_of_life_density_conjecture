@@ -195,7 +195,7 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
 - **Evidence for period-2 HB**: all 136 807 orbits of tori ≤ 30 cells; no violator in boxes ≤ 8×8
   (margin 1); whole tori 6×6, 7×7 and every torus R×C+s (R, C ≥ 3) with 31–40 cells; exact
   for every configuration of vertical period 3–8, and **exact for every finite set inside a strip
-  of width ≤ 3** (any configuration; `csrc/hb_strip`); rectangles 3×20, 4×12, 5×10. Equality only along
+  of width ≤ 3** (any configuration; `csrc/hb_strip`), and of width ≤ 5 with Life imposed only on the strip; rectangles 3×20, 4×12, 5×10. Equality only along
   infinite stator lines in ground states; no tight set contains a rotor (boxes ≤ 6×6).
 - **Orientation form** (2026-11-28): HB ⇔ E(Q) ≤ #S + 2#R + 3#D for all finite Q ⇔ (Hakimi) the
   grid edges can be oriented with in-degree ≤ 1 at stators, 2 at rotors, 3 at dead cells (Lean:

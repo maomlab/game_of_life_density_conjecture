@@ -354,7 +354,9 @@ measurements behind them:
   pruning is valid here (adding a cell to Q would impose the rule there too), so a minimal
   violator has dead cells interior, rotors with ≥ 3 and stators with ≥ 2 neighbours in Q.
 - **Strips with Life only on the strip** (k = 0: no margin): HB holds for every finite set in
-  strips of width 1, 2, 3, 4 (`search/logs/hb_strip_margin0.log`); also width 1 with margin 2.
+  strips of width 1, 2, 3, 4 (`search/logs/hb_strip_margin0.log`) **and 5** (`csrc/hb_strip2`, sparse: 5.2·10⁸
+  windows on bi-infinite walks, 2.3·10⁷ keys, 1.2·10⁹ reached (key, label) pairs of 2.3·10¹⁰, 15 passes,
+  2.7 h, 18 GB; `search/logs/hb_strip2_5_0.log`); also width 1 with margin 2.
 - **Tight sets of Q-local HB** (GAP = 0, 5×5 box, 72 sets enumerated by blocking clauses, 31
   typed shapes): only 2×2 stator blocks, hollow rectangular rings of stators (an a×b ring has
   E = S = 2(a + b) − 4), rings filled with dead cells (`SSSS/SDDS/SDDS/SSSS`: the 8 edge stators with a

@@ -1,0 +1,45 @@
+strip w = 5, k = 0 (7 columns): 5476885551 windows
+  trim round 1: 5476885551 windows kept, 32490551 keys alive
+  trim round 2: 908812594 windows kept, 24510623 keys alive
+  trim round 3: 561237218 windows kept, 23004575 keys alive
+  trim round 4: 528050038 windows kept, 22775923 keys alive
+  trim round 5: 523200108 windows kept, 22729615 keys alive
+  trim round 6: 522160536 windows kept, 22722791 keys alive
+  trim round 7: 522049524 windows kept, 22721315 keys alive
+  trim round 8: 522016076 windows kept, 22721267 keys alive
+  trim round 9: 522015948 windows kept, 22721267 keys alive
+strip w = 5, k = 0: 5476885551 windows, 522015948 on bi-infinite walks, 22721267 keys, 1024 labels per key
+  pass 1: 17611771283 relaxations, 819545422 reached (key, label) pairs
+  pass 2: 20211385503 relaxations, 1020458866 reached (key, label) pairs
+  pass 3: 22798755330 relaxations, 1148129651 reached (key, label) pairs
+  pass 4: 24076428081 relaxations, 1190259261 reached (key, label) pairs
+  pass 5: 24365376239 relaxations, 1198883823 reached (key, label) pairs
+  pass 6: 24413209841 relaxations, 1200193223 reached (key, label) pairs
+  pass 7: 24421049956 relaxations, 1200390040 reached (key, label) pairs
+  pass 8: 24421910562 relaxations, 1200411200 reached (key, label) pairs
+  pass 9: 24421997740 relaxations, 1200415511 reached (key, label) pairs
+  pass 10: 24422008847 relaxations, 1200415838 reached (key, label) pairs
+  pass 11: 24422009078 relaxations, 1200415862 reached (key, label) pairs
+  pass 12: 24422009086 relaxations, 1200415862 reached (key, label) pairs
+  pass 13: 24422009086 relaxations, 1200415862 reached (key, label) pairs
+  pass 14: 24422009086 relaxations, 1200415862 reached (key, label) pairs
+  pass 15: 24422009086 relaxations, 1200415862 reached (key, label) pairs (stable)
+hb_strip2 w = 5, k = 0: 5476885551 windows, 522015948 on bi-infinite walks, 22721267 keys; passes 15; best empty-to-empty weight 0; 1200415862 reached pairs; HB HOLDS for every finite set in a strip of width 5 (Life on 0 more columns each side)
+     9802.07 real     10953.88 user        19.71 sys
+         18134761472  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1190671  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   5  voluntary context switches
+             1592016  involuntary context switches
+     151490593930913  instructions retired
+      35331711607653  cycles elapsed
+         17633179112  peak memory footprint
