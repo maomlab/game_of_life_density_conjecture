@@ -1,0 +1,42 @@
+p = 8: 6874990995 cyclic words
+  after one trimming round: 95507727 words (0.76 GB)
+p = 8: 6874990995 cyclic words, 4612101 on bi-infinite walks, 1594607 keys
+  pass 1: 1340927107 relaxations, 473074454 reached (key, label) pairs
+  pass 2: 2005791828 relaxations, 715899542 reached (key, label) pairs
+  pass 3: 3219082407 relaxations, 1057569725 reached (key, label) pairs
+  pass 4: 4461604695 relaxations, 1332508323 reached (key, label) pairs
+  pass 5: 5127195527 relaxations, 1457475320 reached (key, label) pairs
+  pass 6: 5359998190 relaxations, 1497103485 reached (key, label) pairs
+  pass 7: 5424736840 relaxations, 1507556795 reached (key, label) pairs
+  pass 8: 5440202805 relaxations, 1510072549 reached (key, label) pairs
+  pass 9: 5443848440 relaxations, 1510718510 reached (key, label) pairs
+  pass 10: 5444797746 relaxations, 1510890108 reached (key, label) pairs
+  pass 11: 5445007509 relaxations, 1510933796 reached (key, label) pairs
+  pass 12: 5445059999 relaxations, 1510947509 reached (key, label) pairs
+  pass 13: 5445067104 relaxations, 1510949866 reached (key, label) pairs
+  pass 14: 5445068140 relaxations, 1510949914 reached (key, label) pairs
+  pass 15: 5445068156 relaxations, 1510949922 reached (key, label) pairs
+  pass 16: 5445068156 relaxations, 1510949922 reached (key, label) pairs
+  pass 17: 5445068156 relaxations, 1510949922 reached (key, label) pairs
+  pass 18: 5445068156 relaxations, 1510949922 reached (key, label) pairs
+  pass 19: 5445068156 relaxations, 1510949922 reached (key, label) pairs
+  pass 20: 5445068156 relaxations, 1510949922 reached (key, label) pairs (stable)
+hb_vper2 p = 8: 6874990995 cyclic words, 4612101 on bi-infinite walks, 1594607 keys; passes 20; best empty-to-empty weight 0; 1510949922 reached pairs; HB HOLDS for every configuration of vertical period 8
+     6583.85 real      8318.49 user        54.97 sys
+         14899658752  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1044841  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+             6924009  involuntary context switches
+      73369291075920  instructions retired
+      25718160353429  cycles elapsed
+         14458121472  peak memory footprint

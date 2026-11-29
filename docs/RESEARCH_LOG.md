@@ -391,7 +391,11 @@ measurements behind them:
   pairs: 11% at p = 4, 7.4% at 5, 3.8% at 6, 2.3% at 7) and relaxations driven by the reached
   source labels (a source label fixes the left and middle column of Q; only the right column
   varies). Same words, keys, passes and reached pairs as `hb_vper` for p = 3–7; p = 7 in 4 min and
-  0.6 GB (was 4.3 GB). p = 8 running.
+  0.6 GB (was 4.3 GB). **p = 8: HB holds for every period-2 configuration of vertical period 8**
+  (6.9·10⁹ cyclic words, 9.6·10⁷ after one trimming round, 4 612 101 on bi-infinite walks,
+  1 594 607 keys, 1.51·10⁹ reached (key, label) pairs of 1.0·10¹¹, 5.4·10⁹ relaxations per pass,
+  20 passes; 1.8 h, 14.9 GB; the dense version would have needed about 200 GB;
+  `search/logs/hb_vper2_8.log`).
 - **Charge clusters percolate** (`search/charge_clusters.py`): link charged cells of the still-life
   rule at L1 distance ≤ 2R (Hall at radius R splits over sets with disjoint R-balls). At R = 2 every
   real ground state (the 12 kinds, the witnesses) has a single cluster wrapping the torus; at R = 1

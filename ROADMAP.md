@@ -194,7 +194,7 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   carried away within capacity ½.**
 - **Evidence for period-2 HB**: all 136 807 orbits of tori ≤ 30 cells; no violator in boxes ≤ 8×8
   (margin 1); whole tori 6×6, 7×7 and every torus R×C+s (R, C ≥ 3) with 31–40 cells; exact
-  for every configuration of vertical period 3–7, and **exact for every finite set inside a strip
+  for every configuration of vertical period 3–8, and **exact for every finite set inside a strip
   of width ≤ 3** (any configuration; `csrc/hb_strip`); rectangles 3×20, 4×12, 5×10. Equality only along
   infinite stator lines in ground states; no tight set contains a rotor (boxes ≤ 6×6).
 - **Orientation form** (2026-11-28): HB ⇔ E(Q) ≤ #S + 2#R + 3#D for all finite Q ⇔ (Hakimi) the
@@ -208,8 +208,8 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
 - **Barrier**: no local rule (window certificate) can prove period-2 HB; the flow must be chosen
   non-locally. **Closed**: H1 (false), local rules for period 2, fitted layer-1 rules (worse than
   the proved one), per-component balance of the rotor zone, rotor-avoiding flows.
-- **Open directions**: a non-local argument for the rotor-zone transport; vertical period 8
-  (`csrc/hb_vper2`, sparse); cluster SAT units `70`–`73`. Closed: charge clusters at radius 2
+- **Open directions**: a non-local argument for the rotor-zone transport; vertical period 9
+  (`csrc/hb_vper2` would need about 16× the memory of p = 8); cluster SAT units `70`–`73`. Closed: charge clusters at radius 2
   are bounded (they percolate in every ground state, `search/charge_clusters.py`).
 
 ### Re-evaluation after the fall of H1 (2026-11-25)
@@ -262,7 +262,7 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
     of them need exactly ½ (`search/torus/hb_tori.py`, `search/logs/hb_tori_*.log`);
   - all 12 known kinds of density-1/2 configuration, and the H1 counterexample (which needs only
     7/16) (`search/half_flow.py`);
-  - **exactly, every configuration of vertical period 3–7** (`search/hb_vperiod.py`, `csrc/hb_vper`: a
+  - **exactly, every configuration of vertical period 3–8** (`search/hb_vperiod.py`, `csrc/hb_vper`, `csrc/hb_vper2`: a
     labelled longest-path computation over column sequences; equivalent to HB by averaging flows);
     no HB violator on the whole 6×6 and 7×7 tori, nor on any torus R×C+s (R, C ≥ 3) with 31–40
     cells (`cube_solve.py hbtorus`);
