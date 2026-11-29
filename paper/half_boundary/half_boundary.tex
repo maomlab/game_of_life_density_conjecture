@@ -220,6 +220,16 @@ The evidence so far:
     of stators wrapping around the torus: no set that fits inside the torus without wrapping
     attains equality.
 \end{itemize}
+\paragraph{A local form.} The inequality for $Q$ seems to need the Life rule only at the cells of
+$Q$: in every assignment of two generations to the plane in which each cell of $Q$ (but possibly no
+other cell) obeys the period-2 rule, $2\,\#\text{stators}(Q)\le 2\,\#\text{dead}(Q)+\partial Q$
+holds for every $Q$ inside a $6\times6$ square (SAT; nothing is assumed outside $Q$, so this is a
+theorem for those sets). This \emph{local} form is stronger than \cref{conj:hb}, but it is a
+statement about one finite set at a time. A violator with the largest value and the fewest cells
+then has every dead cell surrounded by $Q$, every rotor with at least three and every stator with
+at least two of its four orthogonal neighbours in $Q$; its boundary is a wall of stators and
+rotors.
+
 The constant $\tfrac12$ cannot be lowered for period~$2$ either: two of the period-2 oscillators of
 density $1/2$ on small tori need exactly $\tfrac12$.
 
