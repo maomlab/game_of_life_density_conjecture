@@ -1,0 +1,23 @@
+strip w = 3, k = 1 (7 columns): 5476885551 windows
+  trim round 1: 5476885551 windows kept, 32490551 keys alive
+  trim round 2: 908812594 windows kept, 24510623 keys alive
+  trim round 3: 561237218 windows kept, 23004575 keys alive
+  trim round 4: 528050038 windows kept, 22775923 keys alive
+  trim round 5: 523200108 windows kept, 22729615 keys alive
+  trim round 6: 522160536 windows kept, 22722791 keys alive
+  trim round 7: 522049524 windows kept, 22721315 keys alive
+  trim round 8: 522016076 windows kept, 22721267 keys alive
+  trim round 9: 522015948 windows kept, 22721267 keys alive
+strip w = 3, k = 1 (7 columns): 5476885551 windows, 522015948 on bi-infinite walks, 22721267 keys, 64 labels per key (2.9 GB), 6 threads
+  pass 1: 4254183227 relaxations
+  pass 2: 4458910173 relaxations
+  pass 3: 4591745507 relaxations
+  pass 4: 4618907095 relaxations
+  pass 5: 4622606851 relaxations
+  pass 6: 4622960231 relaxations
+  pass 7: 4623008657 relaxations
+  pass 8: 4623015045 relaxations
+  pass 9: 4623017163 relaxations
+  pass 10: 4623017276 relaxations
+  pass 11: 4623017278 relaxations (stable)
+hb_strip w = 3, k = 1: 5476885551 windows, 522015948 on bi-infinite walks, 22721267 keys; passes 11; best empty-to-empty weight 0; HB HOLDS for every finite set in a strip of width 3 (Life on 1 more columns each side)

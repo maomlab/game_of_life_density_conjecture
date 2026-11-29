@@ -152,6 +152,20 @@ def test_hb_vper_small_periods_and_control():
     assert bad.returncode == 2 and "FAILS" in bad.stdout
 
 
+def test_hb_vper2_matches_hb_vper():
+    """csrc/hb_vper2 (sparse, source-driven): same words, keys and reached pairs as hb_vper at
+    vertical period 5; HB holds; the constant-1/4 control finds a positive walk."""
+    import re
+    import subprocess
+    exe = ctools.find_tool("hb_vper2")
+    ok = subprocess.run([exe, "5"], capture_output=True, text=True)
+    assert ok.returncode == 0 and "27347 on bi-infinite walks, 12637 keys" in ok.stdout
+    assert "959141 reached pairs" in ok.stdout and "HOLDS" in ok.stdout
+    bad = subprocess.run([exe, "3", "20", "4"], capture_output=True, text=True)
+    best = int(re.search(r"best empty-to-empty weight (-?\d+)", bad.stdout).group(1))
+    assert bad.returncode == 2 and best > 0
+
+
 def test_hb_strip_width_one_and_control():
     """csrc/hb_strip: HB holds for every finite set inside a strip of width 1 (Life on one more
     column each side); with constant 1/4 an empty-to-empty walk of positive weight appears."""

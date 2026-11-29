@@ -1,0 +1,10 @@
+strip w = 2, k = 1 (6 columns): 322870648 windows, 60086593 on bi-infinite walks, 2797132 keys, 16 labels per key (0.1 GB)
+  pass 1: 241548811 relaxations
+  pass 2: 243094938 relaxations
+  pass 3: 243988863 relaxations
+  pass 4: 244402932 relaxations
+  pass 5: 244511929 relaxations
+  pass 6: 244521587 relaxations
+  pass 7: 244522019 relaxations
+  pass 8: 244522032 relaxations (stable)
+hb_strip w = 2, k = 1: 322870648 windows, 60086593 on bi-infinite walks, 2797132 keys; passes 8; best empty-to-empty weight 0; HB HOLDS for every finite set in a strip of width 2 (Life on 1 more columns each side)
