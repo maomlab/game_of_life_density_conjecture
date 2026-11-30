@@ -361,6 +361,13 @@ version is `height_functions_period2.tex`).
   that every edge value stays in {−1, 0, 1}; least K by a time-layered integer program. **All 437
   density-1/2 configurations with arrays ≤ 800 cells: K ≤ 2** (0: 65, 1: 49, 2: 323), with no
   growth in the torus size (25×25: all 2; 28×28: 0 or 2). (`search/logs/hb_repair_800.log`)
+- **Lean** (`GolDensity/HeightFunctions.lean`, standard axioms): the monotone flow form
+  (`MonotoneFlow` ⇔ `HBOrientation`; `period2_density_of_monotoneFlow`), and the integrality step
+  of the flux polygon: a circulation θ − ω₀ has a potential on the faces (`exists_potential`,
+  unique up to a constant), and rounding the potential down gives an orientation with the same
+  in-degrees and the same integer flux increments (`round_orientation`), periodic on a torus
+  (`round_orientation_periodic`); packaged as `flux_polygon_integral`. The paper's integrality
+  proof now uses this rounding instead of shortest paths.
 - **Entropy** (E3): `p2_critical.py` (sparse eigensolver for large components) reproduces the
   growth rates 1.659, 1.463, 1.554 at vertical periods 4, 5, 6.
 - Stopped: layer 2, R = 2, X in a 5×5 box (patch cubes): no cube finished in 22.4 h on 6 workers

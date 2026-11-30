@@ -157,8 +157,10 @@ height changes and implies HB (\cref{conj:repair}, \cref{prop:repairHB}).
 supports or refutes one of these statements.
 \end{enumerate}
 
-\paragraph{What is proved where.} Statements labelled Lemma, Proposition or Corollary are proved
-in this note; they are elementary, and their value lies in the dictionary they set up. Results
+\paragraph{What is proved where.} Statements labelled Lemma, Proposition, Theorem or Corollary are
+proved in this note; most are elementary, and their value lies in the dictionary they set up. The
+flow form of \cref{prop:monotone} and the integrality step of \cref{thm:polygon} are also checked in
+Lean 4 (module \texttt{GolDensity/HeightFunctions.lean}, standard axioms only). Results
 attributed to~\cite{GoLDC} are formalized in Lean~4 or computed exactly in that repository; we
 report them as stated there (commit \texttt{6b96647}, 29 November 2026) and have not re-verified
 them. Everything labelled Conjecture or Question is open.
@@ -582,6 +584,10 @@ rotors or dead cells, or that bring a second unit to a stator, keeps every const
 family as stated. Conversely, such a family defines $P$, and hence $\omega$.
 \end{proof}
 
+The flow form, for the whole plane, is formalized in Lean: a monotone flow and an HB orientation
+determine each other (\lean{MonotoneFlow.toOrientation}, \lean{HBOrientation.toMonotoneFlow}), and a
+monotone flow bounds the period-two density by $1/2$ (\lean{period2\_density\_of\_monotoneFlow}).
+
 Each stator must therefore be supplied by a dead cell in its upper-left quadrant, or from outside
 the box across its upper or left side, along paths that share no edge. Rotating the reference orientation gives the same statement for each of
 the four quadrants. In this form HB is a Hall-type condition in the ``past light cone'' of each
@@ -733,18 +739,23 @@ $\varphi_{\mathrm L},\varphi_{\mathrm R}$ the faces to the left and right of $a$
 $g$ with these periods and bounds is the potential of a circulation $f$ with $0\le f\le1$ and
 $f(W)=\langle\mathbf h,[W]\rangle$.
 
-\emph{Integrality.} Choose representatives $\rho$ of the faces modulo $L$ and write
-$g(\rho+\lambda)=G(\rho)+\langle\mathbf h,\lambda\rangle$. The bounds become a finite system of
-difference constraints $G(\rho')-G(\rho)\le b_{\rho\rho'}$ on the faces of $G_L^*$, with constants
-$b$ in $\{0,1\}+\langle\mathbf h,L\rangle$. Such a system has a real solution if and only if its
-constraint graph has no cycle of negative total weight, and then the shortest-path distances from
-an added source are a solution~\cite[Thm.~8.2]{SchrijverCO}. If $\mathbf h$ is integral these
-distances are integers. So if $\mathbf v\in P(\sigma)\cap(\mathbf F(\omega_0)+2\Z^2)$, a fractional
-$\theta$ with flux $\mathbf v$ yields an integer $G$, hence an integral circulation $f$ with the same
-$\mathbf h$, hence a saturated orientation with flux $\mathbf v$. This proves the second identity.
+\emph{Integrality.} Let $\mathbf v\in P(\sigma)\cap(\mathbf F(\omega_0)+2\Z^2)$, let $\theta$ be a
+fractional saturated orientation with flux $\mathbf v$, and let $g$ be the potential of its
+circulation $f$. Then $\mathbf h$ is integral, so the periods $\langle\mathbf h,\lambda\rangle$ are
+integers, and $\lfloor g\rfloor$ has the same periods as $g$. Rounding down preserves the bounds:
+$0\le a-b\le1$ implies $0\le\lfloor a\rfloor-\lfloor b\rfloor\le1$. So $\lfloor g\rfloor$ is the
+potential of an integral circulation with $0\le f\le1$ and the same $\mathbf h$, that is, of a
+saturated orientation with flux $\mathbf v$, and this orientation is $L$-periodic. This proves the
+second identity. The construction of $g$ and the rounding are formalized in Lean
+(\lean{exists\_potential}, \lean{round\_orientation}, \lean{round\_orientation\_periodic},
+\lean{flux\_polygon\_integral}; standard axioms only).
 
-\emph{The inequalities.} The cycles of the constraint graph are the closed dual walks $W$. Summing
-the bounds along $W$ shows that its weight is non-negative exactly when
+\emph{The inequalities.} Choose representatives $\rho$ of the faces modulo $L$ and write
+$g(\rho+\lambda)=G(\rho)+\langle\mathbf h,\lambda\rangle$. For a given $\mathbf h$, the bounds become a
+finite system of difference constraints $G(\rho')-G(\rho)\le b_{\rho\rho'}$ on the faces of $G_L^*$.
+Such a system has a real solution if and only if its constraint graph has no cycle of negative total
+weight~\cite[Thm.~8.2]{SchrijverCO}. The cycles of the constraint graph are the closed dual walks
+$W$. Summing the bounds along $W$ shows that its weight is non-negative exactly when
 $-\mathrm{rl}(W)\le\langle\mathbf h,[W]\rangle\le\mathrm{lr}(W)$, where $\mathrm{lr}(W)$ and
 $\mathrm{rl}(W)$ count the arcs of $\omega_0$ crossing $W$ from left to right and from right to
 left. Since $\Phi_W(\omega_0)=\mathrm{lr}(W)-\mathrm{rl}(W)$ and $|W|=\mathrm{lr}(W)+\mathrm{rl}(W)$,

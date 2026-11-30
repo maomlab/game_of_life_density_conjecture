@@ -117,3 +117,8 @@ import GolDensity
 #print axioms HalfBoundary.net_bounds_of_locally_still
 #print axioms period2_need_le_net_of_rotorFree
 #print axioms period2_density_of_orientation
+#print axioms HalfBoundary.period2_density_of_monotoneFlow
+#print axioms HalfBoundary.exists_potential
+#print axioms HalfBoundary.round_orientation
+#print axioms HalfBoundary.round_orientation_periodic
+#print axioms HalfBoundary.flux_polygon_integral
