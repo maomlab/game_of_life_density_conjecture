@@ -158,9 +158,15 @@ supports or refutes one of these statements.
 \end{enumerate}
 
 \paragraph{What is proved where.} Statements labelled Lemma, Proposition, Theorem or Corollary are
-proved in this note; most are elementary, and their value lies in the dictionary they set up. The
-flow form of \cref{prop:monotone} and the integrality step of \cref{thm:polygon} are also checked in
-Lean 4 (module \texttt{GolDensity/HeightFunctions.lean}, standard axioms only). Results
+proved in this note; most are elementary, and their value lies in the dictionary they set up. Most
+are also checked in Lean~4, with standard axioms only (modules \texttt{GolDensity/HeightFunctions*.lean}):
+the flow form of \cref{prop:monotone}; \cref{prop:slack} and \cref{cor:rigid}
+(\lean{gauss\_law}, \lean{slack\_identity}, \lean{tight\_rigid}); \cref{thm:polygon}, with the
+inequalities stated for all closed dual walks (\lean{polygon\_walks}, \lean{polygon\_flux},
+\lean{polygon\_integral}); and \cref{thm:frozen}(a) with closed walks whose classes are positive
+multiples of $\pm c$ in place of simple curves of class $\pm c$ (\lean{frozen\_zero\_walks},
+\lean{frozen\_rigid\_along}). Of \cref{thm:frozen}(b), Lean checks that a nonempty proper tight set
+exists (\lean{frozen\_tight}); the description of its components is proved here only. Results
 attributed to~\cite{GoLDC} are formalized in Lean~4 or computed exactly in that repository; we
 report them as stated there (commit \texttt{6b96647}, 29 November 2026) and have not re-verified
 them. Everything labelled Conjecture or Question is open.
@@ -925,6 +931,15 @@ either, so each component of $\pi(Z)$ is tight.
 When $W_+$ and $W_-$ can be chosen disjoint, $Z$ is the annulus between them. When they must cross,
 the regions between consecutive crossings alternate between lenses with no entering edge (tight)
 and lenses with no leaving edge, and \cref{thm:frozen} produces the former.
+
+\begin{remark}[a second proof of (b), formalized]
+The formal proof of the existence statement in (b) avoids curves. An edge crossed by $W_+$ keeps its
+direction in every periodic fractional saturated orientation, by (a). If the head of that edge
+could reach a translate of its tail by a directed path of $\omega_0$, then subtracting a small
+multiple of the periodic flow along that path from $\omega_0$ would give such an orientation that
+changes the edge. So the cells from which the orbit of the tail can be reached form an
+$L$-invariant set that contains the tail, misses the head, and has no entering edge.
+\end{remark}
 
 % =====================================================================
 \section{Conjectures and questions}\label{sec:conj}

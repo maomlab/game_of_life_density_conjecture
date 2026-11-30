@@ -368,6 +368,20 @@ version is `height_functions_period2.tex`).
   in-degrees and the same integer flux increments (`round_orientation`), periodic on a torus
   (`round_orientation_periodic`); packaged as `flux_polygon_integral`. The paper's integrality
   proof now uses this rounding instead of shortest paths.
+- **Lean, second round** (standard axioms; `GolDensity/HeightFunctionsSlack.lean`,
+  `HeightFunctionsPolygon.lean`, `HeightFunctionsFrozen.lean`):
+  - Gauss's law and the slack identity for every orientation and finite Q, and tight sets are
+    rigid (`gauss_law`, `slack_identity`, `tight_rigid`);
+  - the explicit description of the flux polygon (`polygon_walks`: a period map is realized iff
+    every closed dual walk crosses at least that many arcs of ω₀ from left to right, via a periodic
+    Bellman–Ford potential; flux form `polygon_flux`; integral version `polygon_integral`);
+  - short closed walks (length ≤ index of L) suffice (`walkCondition_of_short`);
+  - frozen directions: zero-weight closed walks of classes positive multiples of ±λ, along which
+    every realized orientation agrees with ω₀ (`frozen_zero_walks`, `frozen_rigid_along`), and a
+    nonempty proper tight set (`frozen_tight`). Not formalized: simplicity of the curves and the
+    annulus/disc description of the tight set's components.
+  - Numerical check of the monotone path form: it agrees with orientation feasibility on all 4 658
+    period-2 orbits of tori ≤ 20 cells.
 - **Entropy** (E3): `p2_critical.py` (sparse eigensolver for large components) reproduces the
   growth rates 1.659, 1.463, 1.554 at vertical periods 4, 5, 6.
 - Stopped: layer 2, R = 2, X in a 5×5 box (patch cubes): no cube finished in 22.4 h on 6 workers
