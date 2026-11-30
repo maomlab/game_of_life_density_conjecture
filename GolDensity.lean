@@ -76,3 +76,4 @@ import GolDensity.HalfBoundaryOrientation
 import GolDensity.HeightFunctions
 import GolDensity.HeightFunctionsSlack
 import GolDensity.HeightFunctionsPolygon
+import GolDensity.HeightFunctionsFrozen

@@ -128,3 +128,8 @@ import GolDensity
 #print axioms HalfBoundary.polygon_walks
 #print axioms HalfBoundary.polygon_flux
 #print axioms HalfBoundary.polygon_integral
+#print axioms HalfBoundary.walkCondition_of_short
+#print axioms HalfBoundary.frozen_zero_walks
+#print axioms HalfBoundary.frozen_rigid_along
+#print axioms HalfBoundary.frozen_rigid_edge
+#print axioms HalfBoundary.frozen_tight
