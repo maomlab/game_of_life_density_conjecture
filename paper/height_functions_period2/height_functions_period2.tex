@@ -1082,26 +1082,32 @@ conjecture, as the repository notes for large regions~\cite{GoLDC}.
 Each item states what is computed and what each outcome would mean.
 
 \begin{enumerate}[label=\textbf{E\arabic*.},leftmargin=*]
-\item \emph{Flux sets of ground states.} For each of the $440$ known density-$1/2$ configurations,
-compute $\Phi(\sigma)$: one small integer program per candidate flux vector, extending the
-$b$-matching search of the repository's orientation script. Also compute the fractional polygon
-$P(\sigma)$ by linear programming. Equality in every case supports \cref{conj:polygon}, and a hole
-refutes it. \Cref{rem:rowcycle} predicts a frozen coordinate in the $74$ configurations with tight
-stator rows.
-\item \emph{Frozen directions against tight annuli.} For each configuration and each primitive
-direction of small norm, test for frozenness by searching $\omega_0$ for directed cycles with
-nonzero intersection number (\cref{prop:frozen}(b)), and compare with the tight-set census. A frozen
-direction without a tight annulus refutes \cref{conj:frozen}.
-\item \emph{Entropy.} Extend the critical-graph computation to vertical periods $w=7,8$ from the
-existing closure data, and track $\frac1w\log\lambda_w$ (\cref{q:rough}(a)). Separately, count
-saturated orientations exactly on small ground-state tori, by transfer matrices over rows, to
-estimate their residual entropy (\cref{q:rough}(b)).
-\item \emph{Bounded repair.} For the known ground states and for adversarial tori, solve for the
-least $K$ in \cref{conj:repair} by integer programming, first with $g\equiv0$ and then with
-$|g|\le K$. On locally consistent patches the same question is a satisfiability problem whose
-negative answers are theorems for that patch size. A $K$ that stays small on adversarial
-configurations supports the conjecture. Growth of $K$ with system size shows that the second layer
-carries the whole difficulty.
+\item \emph{Flux sets of ground states.} For each known density-$1/2$ configuration on a torus with
+at most $800$ cells ($437$ configurations; the arrays are square covers of the original tori),
+compute $\Phi(\sigma)$ by one integer program per lattice point of the fractional polygon
+$P(\sigma)$ (\texttt{search/hb\_flux.py}). \emph{Result}: no hole in any configuration, as
+\cref{thm:polygon} requires; $363$ flux sets are two-dimensional, and $65$ fill the whole box
+$[-C,C]\times[-R,R]$ of conceivable fluxes, so the orientations are very flexible. The other $74$
+are segments. Each is frozen along one coordinate with $15$ to $17$ values in the other, exactly as
+\cref{rem:rowcycle} predicts for the configurations with tight stator rows.
+\item \emph{Frozen directions against tight annuli.} For each configuration and each axis
+direction, the set of cells reachable from one end of the cyclic cover is bounded exactly in the
+$74$ frozen cases (\cref{prop:frozen}(c)). In each of them the construction in the proof of
+\cref{thm:frozen}(b) produces a set that projects injectively: a tight wrapping annulus. In the
+remaining $363$ configurations the reachable sets are unbounded in both directions.
+\item \emph{Entropy.} The critical-graph computation reproduces the growth rates $1.659$,
+$1.463$ and $1.554$ at vertical periods $4$, $5$, $6$. Period $7$ needs more than $12$\,GB in the
+present implementation, and periods $7$ and $8$ remain to be done
+(\cref{q:rough}(a)). Counting saturated orientations on small ground-state tori (\cref{q:rough}(b))
+remains to be done.
+\item \emph{Bounded repair.} The least $K$ in \cref{conj:repair} with $g\equiv0$ and edge
+capacities, by a time-layered integer program (\texttt{search/hb\_repair.py}). \emph{Results}: $K\le2$
+on all $437$ ground states (none needs more than $2$ at any size up to $28\times28$), and $K\le2$ on
+all $4\,655$ period-two orbits of tori with at most $20$ cells, of any density. Configurations chosen
+adversarially need more. Real $10\times10$ tori found by satisfiability to have shortfall without
+capacity-free room within distance $1$ (\texttt{search/hb\_repair\_stress.py}) need $K=2$ in $77$ of
+$100$ samples and $K=3$ in $23$. So $K=2$ is not universal. Whether $K$ stays bounded is the
+question that decides the repair route.
 \item \emph{Lattice minimum against layer one.} On the same configurations, compute the minimal
 element of each flux class (\cref{rem:lattice}). Measure how far it lies from $\phi_1$, both in the
 set of differing edges and in the relative height of their difference away from the rotor zone.

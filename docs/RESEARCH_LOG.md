@@ -388,6 +388,12 @@ version is `height_functions_period2.tex`).
   no capacity-free room within distance 1, then the IP computes K): of 100 such tori, 77 need
   K = 2 and **23 need K = 3** (`search/logs/hb_repair_stress.log`, with an example). So K = 2 is not
   universal; the question is whether K stays bounded (12×12 and 14×14 running).
+- **E1/E2 on all 437 ground states ≤ 800 cells** (`search/logs/hb_flux_800.log`): no hole in any
+  flux set (the polygon theorem, checked by one MIP per lattice point); 363 two-dimensional (65 fill
+  the whole box), 74 segments, all frozen along the direction of their tight stator rows. Corrected
+  annulus test (`hb_flux.cover_annulus`: X = out-closure of the lower half of the cover, Y =
+  out-closure of its complement, X ∩ Y projects injectively): tight annulus found in exactly those
+  74; reach unbounded in the other 363.
 - **Entropy** (E3): `p2_critical.py` (sparse eigensolver for large components) reproduces the
   growth rates 1.659, 1.463, 1.554 at vertical periods 4, 5, 6.
 - Stopped: layer 2, R = 2, X in a 5×5 box (patch cubes): no cube finished in 22.4 h on 6 workers
