@@ -331,6 +331,41 @@ measurements behind them:
   overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed
   and re-checked against the known square results before any run was recorded.)
 
+### Height functions: two theorems, a path form of HB, and bounded repair with capacities (2026-11-29)
+
+Starting point: `paper/height_functions_period2/` (a note reading the HB orientation as a charged
+six-vertex model; the original is kept as `height_functions_period2_20261129.tex`, the revised
+version is `height_functions_period2.tex`).
+
+- **Flux polygon: proved** (`thm:polygon`). On a density-1/2 torus with a saturated orientation,
+  the realizable flux vectors are exactly the lattice points of the right parity in the fractional
+  polygon P, and P = {v : |flux across W| ≤ |W| for every non-contractible simple closed dual curve
+  W}. Proof: saturated orientations relative to a fixed one are 0/1 circulations; their potentials
+  on faces with integer periods form a periodic system of difference constraints, which has an
+  integer solution whenever it has a real one. Checked numerically by `search/hb_flux.py` (one MIP
+  per lattice point): no hole on the 80 configurations up to 300 cells; all flux sets 2-dimensional,
+  none frozen; 29 fill the whole box [−C, C] × [−R, R].
+- **Frozen directions** (`thm:frozen`). If P is a segment, there are two wrapping dual curves that
+  every saturated orientation crosses in opposite single directions, and hence either a tight
+  wrapping annulus or a nonempty tight set lying in a disc. With the tight-set census (no finite
+  tight set in the 440 ground states) this proves the note's frozen-directions conjecture for them.
+  Open: can a ground state contain a finite tight set (a stator block)? Can P be a point?
+- **Monotone path form of HB** (`prop:monotone`). Against the reference ice orientation (all
+  horizontal edges right, all vertical edges down): every subset of a box satisfies HB iff the
+  stators of the box can be fed by edge-disjoint right/down lattice paths, each starting at a distinct
+  dead cell or on a distinct edge entering the box from the left or from above. HB is a Hall
+  condition in the upper-left quadrant ("past cone") of each stator.
+- **Bounded repair with capacities** (`search/hb_repair.py`, new). The earlier second-layer tests
+  checked the capacity-free Hall condition, which is only necessary. Here the exact problem: add to
+  the still-life rule φ1 unit flows along paths of length ≤ K from the shortfall to the surplus so
+  that every edge value stays in {−1, 0, 1}; least K by a time-layered integer program. **All 437
+  density-1/2 configurations with arrays ≤ 800 cells: K ≤ 2** (0: 65, 1: 49, 2: 323), with no
+  growth in the torus size (25×25: all 2; 28×28: 0 or 2). (`search/logs/hb_repair_800.log`)
+- **Entropy** (E3): `p2_critical.py` (sparse eigensolver for large components) reproduces the
+  growth rates 1.659, 1.463, 1.554 at vertical periods 4, 5, 6.
+- Stopped: layer 2, R = 2, X in a 5×5 box (patch cubes): no cube finished in 22.4 h on 6 workers
+  (4×4 took 1.9 h in all).
+
 ### HB is an orientation problem; HB with the rule only on Q (2026-11-28, night)
 
 - **Orientation form.** ∂Q = 4|Q| − 2E(Q) (E(Q): orthogonal edges inside Q), so HB for Q reads

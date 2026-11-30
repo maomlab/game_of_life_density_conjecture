@@ -202,9 +202,17 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   orientation ⇒ density, `period2_density_of_orientation`). At density 1/2 rotors obey the ice rule.
   **Q-local HB** (the rule only at the cells of Q) holds in all boxes ≤ 7×7 (8×8–10×10: unit `74`).
   Closed: phase-wise HB (each generation still-life-like) is false.
-- **Second layer**: with the still-life rule as layer 1, the shortfall in any set of up to 3×3 cells
+- **Second layer**: with the still-life rule as layer 1, the shortfall in any set of up to 4×4 cells
   has room within distance 2 in every real configuration (patch SAT, capacity-free); real tori show
-  no radius-2 failure up to 14×14. Large sets are the density question itself (no free lunch).
+  no radius-2 failure up to 14×14. **With capacities** (exact repair by paths of length ≤ K, each
+  edge value in {−1, 0, 1}; `search/hb_repair.py`): K ≤ 2 on all 437 ground states up to 800
+  cells, no growth with size. Large sets are the density question itself (no free lunch).
+- **Height-function reading** (2026-11-29, `paper/height_functions_period2/`): the orientation is a
+  charged six-vertex model. Proved there: the flux polygon theorem (realizable fluxes on a ground
+  state = lattice points of a polygon cut out by "no wrapping curve carries more flux than its
+  length"), frozen directions ⇒ tight annulus or finite tight set, and the monotone path form of HB
+  (edge-disjoint right/down paths from dead cells to stators). The gluing/boundary-potential route
+  and the orientation route are the same problem (slack = inward flux + unused capacity).
 - **Barrier**: no local rule (window certificate) can prove period-2 HB; the flow must be chosen
   non-locally. **Closed**: H1 (false), local rules for period 2, fitted layer-1 rules (worse than
   the proved one), per-component balance of the rotor zone, rotor-avoiding flows.
