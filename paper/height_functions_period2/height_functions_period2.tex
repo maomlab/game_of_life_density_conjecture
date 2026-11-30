@@ -13,6 +13,7 @@
 \usepackage[capitalise,nameinlink]{cleveref}
 
 \linespread{1.04}
+\setlength{\emergencystretch}{2.5em}
 \setlist{itemsep=2pt,topsep=4pt}
 
 % ---------------------------------------------------------------- theorems
@@ -70,21 +71,31 @@ that cells alive in both phases (\emph{stators}) are never more frequent than ce
 phases. A stronger, isoperimetric target, the \emph{half-boundary inequality} (HB), is equivalent
 by Hakimi's theorem to the existence of an orientation of the square grid in which stators, rotors
 and dead cells receive at most one, two and three edges respectively. We observe that such an
-orientation is a height model. In a configuration of density exactly $1/2$ it is a six-vertex
-(ice) configuration carrying charge $+2$ on every stator and $-2$ on every dead cell, and rotating
-it by a quarter turn gives a Thurston-type height function whose curvature is that charge. In this
-language the slack of HB on a region equals the number of boundary edges pointing into the region
-plus the unused capacity inside it; tight regions have rigid boundaries; and on a torus the
-saturated orientations split into flux classes, each a distributive lattice under facial flips
-(Propp; Gon\c{c}alves--Knauer--L\'ev\^eque). We prove that the realizable fluxes are exactly the
-lattice points, of one parity, of a polygon cut out by the condition that no wrapping curve carries
-more flux than its length. If the flux is frozen in some direction, then there is a tight set that
-is a wrapping annulus or lies in a disc. The main statements are checked in Lean~4. On all $437$
-known ground states with at most $800$ cells, computations confirm the polygon theorem and show
-that the frozen ones are exactly those with a tight stator line. Every one has residual entropy at least
-$\log2/14$ per cell, certified by flippable cycles. We also state a bounded-repair form of HB that
-combines short transport paths with bounded height changes and implies HB; it holds with paths of
-length at most $3$ in every configuration tested.
+orientation is a height model. At density exactly $1/2$ it is a six-vertex (ice) configuration with
+charge $+2$ on stators and $-2$ on dead cells, and its quarter-turn is a height function whose
+curvature is the charge. The slack of HB on a region is its inward flux, tight regions are rigid, and
+on a torus the saturated orientations split into flux classes, each a distributive lattice. We prove
+that the realizable fluxes are exactly the lattice points of the right parity in a convex polygon,
+cut out by the condition that no wrapping curve carries more flux than its length, and that a frozen
+direction forces a tight set that is a wrapping annulus or lies in a disc. The main statements are
+checked in Lean~4.
+
+We then show that at density $1/2$ the saturated orientations, after a positive (free-fermion)
+reweighting, are exactly the perfect matchings of a planar bipartite graph assembled from three
+small gadgets, with stators and dead cells as colour defects of opposite sign. This brings Kasteleyn
+determinants and the Kenyon--Okounkov--Sheffield theory of spectral curves to bear on ground states.
+The Newton polygon of the characteristic polynomial is an affine image of the flux polygon, the
+spectral curve is a Harnack curve, and the entropy of orientations is controlled by a Mahler
+measure. We also cast HB as a discrete prescribed-mean-curvature ($G$-norm) problem, with a lattice
+of maximal violators, a first-variation principle, a random-field Ising form and a scalar potential
+form, and we explain in what sense HB asks more than the density conjecture and why a sub-area
+relaxation suffices for the latter.
+
+Computations on all $437$ known ground states with at most $800$ cells confirm the polygon theorem
+and show that the frozen ones are exactly those with a tight stator line. They also certify residual
+entropy of at least $\log2/14$ per cell for every one. A bounded-repair form of HB, which implies HB,
+holds with paths of length at most $3$ in every configuration tested. Each statement is marked as
+proved, cited, checked numerically, heuristic, or open.
 \end{abstract}
 
 \tableofcontents
@@ -147,17 +158,32 @@ divergence. HB is Gauss's law with a field bounded by one unit per edge.
 HB on $Q$ equals the number of boundary edges pointing into $Q$ plus the unused capacity inside $Q$.
 The gluing identity for slack becomes automatic, and tight regions have rigid boundaries.
 \item \emph{Tori} (\cref{sec:torus}). On a torus of density $1/2$ the saturated orientations are
-classified by a flux vector in $\Z^2$, the abelian holonomy of the height cochain. Each flux class
-is a distributive lattice under facial flips, by results of Propp~\cite{Propp} and
-Gon\c{c}alves, Knauer and L\'ev\^eque~\cite{GKL}. We characterize the directions in which the flux
-is frozen (\cref{prop:frozen}) and show that a tight wrapping annulus freezes it
-(\cref{prop:annulus}).
-\item \emph{Theorems, conjectures and questions} (\cref{sec:conj}). We prove that the realizable
-fluxes fill a polygon (\cref{thm:polygon}), and that frozen directions come from tight annuli or
-tight sets in a disc (\cref{thm:frozen}). We give a sufficient condition for positive residual
-entropy (\cref{prop:flip}). We ask about the entropy of ground states and of their orientations
-(\cref{q:rough}). We state a bounded-repair form of HB that combines short transport paths with
-bounded height changes and implies HB (\cref{conj:repair}, \cref{prop:repairHB}).
+classified by a flux vector in $\Z^2$. Each flux class is a distributive lattice under facial flips
+(Propp~\cite{Propp}; Gon\c{c}alves, Knauer and L\'ev\^eque~\cite{GKL}). The realizable fluxes are
+exactly the lattice points of the right parity in a convex polygon (\cref{thm:polygon}), and frozen
+directions come from tight annuli or finite tight sets (\cref{thm:frozen}).
+\item \emph{A dimer model} (\cref{sec:dimer}). At density $1/2$, saturated orientations are the
+perfect matchings, counted with free-fermion weights, of a planar bipartite graph assembled from
+three gadgets (\cref{thm:dimer}). Consequences: existence is a determinant (\cref{cor:det}); the
+Newton polygon of the characteristic polynomial is the flux polygon (\cref{prop:newton}); the
+spectral curve is Harnack and the orientation entropy is controlled by a Mahler measure
+(\cref{thm:KOS}, \cref{cor:entropy}); and stators and dead cells behave like a two-dimensional
+Coulomb gas (\cref{sec:coulomb}, heuristic). A parity argument shows that the encoding cannot extend
+to unsaturated configurations (\cref{prop:parity}).
+\item \emph{Prescribed curvature} (\cref{sec:pmc}). HB is a discrete prescribed-mean-curvature
+problem. Maximal violators form a lattice and satisfy first-variation conditions
+(\cref{prop:firstvar}); HB is the triviality of a random-field Ising ground state
+(\cref{prop:rfim}); on a torus it is a bound on Meyer's $G$-norm of the charge (\cref{prop:gnorm});
+and it has a scalar form with one logistic potential per cell (\cref{prop:logistic}).
+\item \emph{What HB adds} (\cref{sec:risk}). As a condition on charge fields, HB is strictly
+stronger than the density conjecture, whereas any sub-area discrepancy bound suffices for the latter
+(\cref{prop:weakHB}). We locate the gap precisely,
+correcting a common conflation: on compact tori bounded solutions of $\dvg Y=f$ always exist
+(Bourgain--Brezis), and on the plane the gap is discrepancy growth.
+\item \emph{Conjectures and questions} (\cref{sec:conj}). We give a sufficient condition for
+positive residual entropy (\cref{prop:flip}), ask about the entropy of ground states and of their
+orientations (\cref{q:rough}) and about their spectral curves (\cref{q:spectral}), and state a
+bounded-repair form of HB that implies HB (\cref{conj:repair}, \cref{prop:repairHB}).
 \item \emph{A computational programme} (\cref{sec:program}), with results. There are no holes in
 any flux polygon. Frozen ground states are exactly those with a tight stator line. Every known
 ground state has residual entropy at least $\log2/14$ per cell. Repairs need paths of length at
@@ -179,7 +205,43 @@ sets preserves every in-degree, and distinct unions give distinct orientations
 (\lean{flip\_indeg}, \lean{flippable\_family}); the lifting to covers is proved here only. Results
 attributed to~\cite{GoLDC} are formalized in Lean~4 or computed exactly in that repository; we
 report them as stated there (commit \texttt{6b96647}, 29 November 2026) and have not re-verified
-them. Everything labelled Conjecture or Question is open.
+them. Everything labelled Conjecture or Question is open. Statements quoted from the literature are
+labelled with their source and used as stated there. Passages described as heuristic (notably
+\cref{sec:coulomb} and the random-field remarks of \cref{sec:risk}) motivate questions and are not
+used in any proof. \Cref{tab:statusall} summarizes the status of every numbered statement.
+
+\begin{table}[p]
+\centering\small
+\begin{tabular}{@{}>{\raggedright}p{0.50\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}@{}}
+\toprule
+statement & status\\
+\midrule
+\cref{lem:density}, \cref{prop:HBdensity} (density identity; HB $\Rightarrow$ density) & proved; Lean~\cite{GoLDC}\\
+\cref{conj:HB}, \cref{conj:HBorient} (HB) & \textbf{open}; evidence in~\cite{GoLDC}\\
+\cref{prop:orient} (orientation form), \cref{prop:saturation} & proved (Hakimi, compactness); one direction in Lean\\
+\cref{prop:slack}, \cref{cor:gluing}, \cref{cor:rigid} & proved; Lean\\
+\cref{prop:monotone} (monotone path form) & proved; flow form in Lean\\
+\cref{thm:lattice} (distributive lattices) & cited~\cite{Propp,GKL,ZhangQian}\\
+\cref{thm:polygon} (flux polygon) & proved; Lean (walk form)\\
+\cref{prop:frozen}, \cref{prop:annulus}, \cref{thm:frozen} & proved; parts in Lean\\
+\cref{thm:dimer} (dimer encoding) & proved; checked numerically (E6)\\
+\cref{cor:det}, \cref{thm:KOS} & cited~\cite{Kasteleyn67,KOS,KenyonOkounkov}, applied via \cref{thm:dimer}\\
+\cref{prop:newton} (Newton polygon $=$ flux polygon), \cref{cor:entropy} & proved, using~\cite{KOS}\\
+\cref{sec:coulomb} (Coulomb gas) & \textbf{heuristic}\\
+\cref{prop:parity} (parity obstruction) & proved\\
+\cref{lem:supermod}, \cref{cor:viollattice}, \cref{prop:firstvar}, \cref{prop:rfim} & proved\\
+\cref{prop:gnorm} ($G$-norm form), \cref{prop:logistic} (logistic potentials) & proved\\
+\cref{rem:giusti} (Giusti, Born--Infeld) & cited, as analogy only\\
+\cref{prop:weakHB} (sub-area discrepancy suffices) & proved\\
+random-field and hyperuniformity remarks (\cref{sec:risk}) & \textbf{heuristic}\\
+\cref{conj:repair} (bounded repair) & \textbf{open}; \cref{prop:repairHB} proved\\
+\cref{q:finitetight,q:point,q:rough,q:spectral,q:logconcave,q:coulomb} & \textbf{open}\\
+\bottomrule
+\end{tabular}
+\caption{Status of the numbered statements. ``Lean'' refers to the modules of~\cite{GoLDC}
+(standard axioms only). ``Cited'' means a theorem from the literature, used as stated there.}
+\label{tab:statusall}
+\end{table}
 
 % =====================================================================
 \section{Setting and background}\label{sec:background}
@@ -952,10 +1014,627 @@ $L$-invariant set that contains the tail, misses the head, and has no entering e
 \end{remark}
 
 % =====================================================================
+\section{A dimer model at density one half}\label{sec:dimer}
+
+This section shows that, after a choice of positive weights, the saturated HB problem is a
+\emph{dimer model}: its solutions are the perfect matchings of a planar bipartite graph that is
+assembled cell by cell from $\sigma$. Rotors become the free-fermion six-vertex model, and stators
+and dead cells become colour defects of opposite sign. Through this encoding, ground states acquire
+the determinantal and algebro-geometric invariants of dimer theory. The encoding is exact, but it
+applies only to saturated orientations (\cref{prop:parity}).
+
+\subsection{Background: perfect matchings and Kasteleyn's theorem}
+
+A \emph{perfect matching} (or \emph{dimer cover}) of a graph is a set of edges covering every vertex
+exactly once. If the edges carry positive weights, the weight of a matching is the product of the
+weights of its edges, and the \emph{partition function} $Z$ is the sum of the weights of all perfect
+matchings. A graph is \emph{bipartite} if its vertices can be coloured black and white so that every
+edge joins two colours. A perfect matching then requires equally many vertices of each colour.
+
+Counting perfect matchings is hard for general graphs, but not for planar ones. Kasteleyn, and
+independently Temperley and Fisher, computed the number of domino tilings of a rectangle by a
+Pfaffian~\cite{Kasteleyn61,TemperleyFisher}. For bipartite planar graphs the result takes the
+following form~\cite{Kasteleyn67}; see also~\cite{Kuperberg98,KenyonLectures}.
+
+\begin{theorem}[Kasteleyn]\label{thm:kasteleyn}
+Let $\Gamma$ be a finite planar bipartite graph with positive edge weights $\nu$. There are signs
+$\epsilon(e)\in\{\pm1\}$ such that the matrix $K$ with rows indexed by white vertices, columns by
+black vertices, and entries $K_{wb}=\epsilon(wb)\,\nu(wb)$ (zero if $w,b$ are not adjacent)
+satisfies $|\det K|=Z(\Gamma)$.
+\end{theorem}
+
+For a bipartite graph $\Gamma$ on a torus that lifts to a doubly periodic planar graph, one
+multiplies the entries of edges crossing two fixed dual cycles by $z^{\pm1}$ and $w^{\pm1}$. The
+resulting Laurent polynomial $P(z,w)=\det K(z,w)$ is the \emph{characteristic polynomial}, and
+\[
+Z(\Gamma)=\tfrac12\big(-P(1,1)+P(1,-1)+P(-1,1)+P(-1,-1)\big)
+\]
+for a suitable choice of signs (\cite{Kasteleyn67,Tesler}; see~\cite[\S3.1.2--3.1.3]{KOS}). Here
+and below we cite~\cite{KOS} with the numbering of arXiv:math-ph/0311005v1.
+
+Vertex models are related to dimers by the \emph{free-fermion} condition. An eight-vertex model whose
+weights satisfy $\omega_1\omega_2+\omega_3\omega_4=\omega_5\omega_6+\omega_7\omega_8$ can be
+rewritten as a dimer model on a decorated lattice, in which each vertex is replaced by a small
+cluster (a ``city'') of vertices~\cite{FanWu}. The six-vertex model is the case
+$\omega_7=\omega_8=0$, and $\omega_5,\omega_6$ are the weights of the two configurations in which
+in- and out-arrows alternate around the vertex. A familiar instance is the relation between
+alternating-sign matrices and domino tilings of the Aztec diamond~\cite{EKLP}.
+
+\subsection{The gadget graph}
+
+We use the bits of the monotone path form (\cref{prop:monotone}). Fix the reference orientation
+$\omega_\searrow$, which directs horizontal edges east and vertical edges south. For an orientation
+$\omega$ let $b_e=1$ if $\omega$ reverses $e$ relative to $\omega_\searrow$, and $b_e=0$ otherwise.
+At a cell $x$, write $b_W,b_N,b_E,b_S$ for the bits of its four edges. Then
+$\indeg_\omega(x)=2-b_W-b_N+b_E+b_S$, and saturation, $\indeg_\omega=\cp$, reads
+\begin{equation}\label{eq:bits}
+b_E+b_S-b_W-b_N=\cp(x)-2\in\{-1,0,1\}\qquad(x\in\Sset,\Rset,\Dset).
+\end{equation}
+
+\begin{definition}[gadget graph]\label{def:gadget}
+Give every cell $x$ four \emph{ports} $W_x,N_x,E_x,S_x$, one on each side, and attach a
+\emph{gadget} according to the type of $x$:
+\begin{itemize}
+\item rotor: the $4$-cycle $W_x N_x E_x S_x W_x$;
+\item stator: the edges $W_xN_x$, $W_xS_x$, $W_xu_x$, $E_xu_x$, with one internal vertex $u_x$;
+\item dead cell: the edges $W_xN_x$, $N_xE_x$, $N_xu_x$, $S_xu_x$, with one internal vertex $u_x$.
+\end{itemize}
+For every grid edge add one \emph{connector} vertex joined to the two facing ports: $m_e$ joined to
+$E_x$ and $W_y$ if $y=x+(1,0)$, and to $S_x$ and $N_y$ if $y$ is the cell below $x$. The resulting
+graph is $\Gamma(\sigma)$; all edges have weight $1$.
+\end{definition}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.05,
+  bl/.style={circle,fill=black,inner sep=1.9pt},
+  wh/.style={circle,draw,fill=white,inner sep=1.9pt},
+  lab/.style={font=\scriptsize}]
+  \foreach \cx/\name in {0/rotor,3.6/stator,7.2/dead cell} {
+    \draw[dashed,gray] (\cx-1,-1) rectangle (\cx+1,1);
+    \node[font=\small] at (\cx,-1.95) {\name};
+  }
+  % rotor
+  \draw[thick] (-1,0)--(0,1)--(1,0)--(0,-1)--cycle;
+  % stator
+  \draw[thick] (2.6,0)--(3.6,1); \draw[thick] (2.6,0)--(3.6,-1); \draw[thick] (2.6,0)--(4.6,0);
+  % dead
+  \draw[thick] (6.2,0)--(7.2,1); \draw[thick] (7.2,1)--(8.2,0); \draw[thick] (7.2,1)--(7.2,-1);
+  % connectors (horizontal: white middle; vertical: black middle)
+  \draw[thick] (1,0)--(2.6,0); \draw[thick] (4.6,0)--(6.2,0);
+  \foreach \cx in {0,3.6,7.2} {
+    \draw[thick] (\cx,1)--(\cx,1.5); \draw[thick] (\cx,-1)--(\cx,-1.5);
+    \node[bl] at (\cx,1.5) {}; \node[bl] at (\cx,-1.5) {};
+    \node[bl] at (\cx-1,0) {}; \node[bl] at (\cx+1,0) {};
+    \node[wh] at (\cx,1) {}; \node[wh] at (\cx,-1) {};
+    \node[lab,anchor=east] at (\cx-1.02,0.22) {$W$};
+    \node[lab,anchor=west] at (\cx+1.02,0.22) {$E$};
+    \node[lab,anchor=west] at (\cx+0.08,1.22) {$N$};
+    \node[lab,anchor=west] at (\cx+0.08,-1.22) {$S$};
+  }
+  \node[wh] at (1.8,0) {}; \node[wh] at (5.4,0) {};
+  \node[wh] at (3.6,0) {}; \node[lab] at (3.6,0.28) {$u$};
+  \node[bl] at (7.2,0) {}; \node[lab] at (7.45,0.12) {$u$};
+\end{tikzpicture}
+\caption{The three gadgets of \cref{def:gadget}, joined by connector vertices (horizontal
+connectors white, vertical connectors black). Ports $W,E$ are black and $N,S$ white. The stator
+gadget has one extra white vertex and the dead-cell gadget one extra black vertex, so stators and
+dead cells are colour defects of opposite sign.}
+\label{fig:gadgets}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+cell type & allowed $(b_W,b_N,b_E,b_S)$ & weight\\
+\midrule
+rotor & $(0,0,0,0)$, $(1,0,1,0)$, $(0,1,0,1)$, $(0,1,1,0)$, $(1,1,1,1)$ & $1$\\
+      & $(1,0,0,1)$ & $2$\\
+stator & $(1,0,0,0)$, $(0,1,0,0)$, $(1,1,1,0)$, $(1,1,0,1)$ & $1$\\
+dead cell & $(0,0,1,0)$, $(0,0,0,1)$, $(1,0,1,1)$, $(0,1,1,1)$ & $1$\\
+\bottomrule
+\end{tabular}
+\caption{Local weights of the gadgets in \cref{thm:dimer}: the number of perfect matchings of a
+gadget whose ports $p$ with $b_p\oplus[p\in\{W,S\}]=1$ have been removed. The allowed patterns are
+exactly the solutions of \eqref{eq:bits}. The rotor weights satisfy the free-fermion condition: the
+two alternating configurations $(1,0,0,1)$ and $(0,1,1,0)$ have weights $2$ and $1$, and
+$1\cdot1+1\cdot1=2\cdot1$.}
+\label{tab:gadgets}
+\end{table}
+
+\begin{theorem}[dimer encoding]\label{thm:dimer}
+Let $\sigma$ be a period-two configuration, either on $\Z^2$ or $L$-periodic on a torus $T$ as in
+\cref{sec:torus}.
+\begin{enumerate}[label=(\alph*)]
+\item $\Gamma(\sigma)$ is bipartite. The black vertices are the ports $W_x,E_x$, the vertical
+connectors and the internal vertices of dead cells; the white vertices are the ports $N_x,S_x$, the
+horizontal connectors and the internal vertices of stators. On a torus,
+$\#\text{white}-\#\text{black}=\#\Sset(T)-\#\Dset(T)$.
+\item On $\Z^2$, $\Gamma(\sigma)$ is planar; on a torus it is the quotient of the $L$-periodic planar
+graph $\Gamma(\tilde\sigma)$, where $\tilde\sigma$ is the lift of $\sigma$.
+\item Every perfect matching $M$ of $\Gamma(\sigma)$ determines bits $b_e(M)$, namely $b_e=1$ if and only if
+the connector $m_e$ is matched to $E_x$ (horizontal $e$) or to $N_y$ (vertical $e$). The
+corresponding orientation $\omega(M)$ is saturated. Every saturated orientation arises, from
+exactly $\prod_x\nu_{t(x)}(\omega|_x)$ matchings, where $\nu$ is the weight in
+\cref{tab:gadgets}. Hence
+\[
+Z(\Gamma(\sigma))=\sum_{\omega\in\Om(\sigma)}2^{r(\omega)},
+\]
+where $r(\omega)$ is the number of rotors in configuration $(1,0,0,1)$. In particular
+$\Om(\sigma)\neq\emptyset$ if and only if $\Gamma(\sigma)$ has a perfect matching.
+\item For a finite box $B$ and prescribed bits on the edges of $\bd B$, delete the ports of $B$ that
+the prescribed bits make external. The perfect matchings of the resulting finite planar bipartite
+graph $\Gamma_B$ correspond in the same way to the orientations of the edges inside $B$ that, together
+with the prescribed boundary directions, give every cell of $B$ in-degree exactly $\cp$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Each gadget edge joins $W$ or $E$ (or a dead-cell $u$) to $N$ or $S$ (or a stator $u$). A
+horizontal connector is adjacent to two $W/E$ ports, and a vertical connector to two $N/S$ ports.
+Each cell contributes two black ports, two white ports, one horizontal connector (white) and one
+vertical connector (black), plus one white vertex if it is a stator and one black vertex if it is
+dead.
+
+(b) Place the ports at the midpoints of the sides of the cell and draw each gadget inside its cell,
+as in \cref{fig:gadgets}: the rotor as a diamond, the stator as the horizontal segment $W\!-\!u\!-\!E$
+with two segments from $W$, and the dead cell symmetrically about the vertical segment
+$N\!-\!u\!-\!S$. Connectors lie on the shared sides. No two edges cross.
+
+(c) A connector vertex is matched to exactly one of its two neighbours, so the bits are well
+defined. Say a port is \emph{external} if it is matched to its connector. With flip set $F=\{W,S\}$,
+$W_y$ is external exactly when $E_x$ is not, and $S_x$ exactly when $N_y$ is not. So for every cell,
+port $p$ is external if and only if $b_p\oplus[p\in F]=1$. The restriction of $M$ to a gadget is a
+perfect matching of the gadget with its external ports removed. Conversely, any choice of bits
+together with such matchings of all gadgets gives a perfect matching of $\Gamma(\sigma)$. It remains
+to compute, for each gadget and each external set, the number of perfect matchings of the rest. For
+the rotor, removing nothing leaves the $4$-cycle (two matchings); removing two adjacent ports leaves
+an edge (one); removing all four leaves nothing (one); every other removal leaves no perfect
+matching. For the stator, $u$ is covered by $Wu$ or $Eu$, and the remaining ports can only be paired by $WN$
+or $WS$. This leaves the external sets $\{N\},\{S\},\{W,N,S\},\{N,E,S\}$, each completed in exactly one
+way. For the dead cell, $u$ is covered by $Nu$ or $Su$, and the remaining ports can only be paired by
+$WN$ or $NE$, leaving $\{W\},\{E\},\{W,N,E\},\{W,E,S\}$. Translating these
+external sets into bits by $b_p=[p\text{ external}]\oplus[p\in F]$ gives exactly
+\cref{tab:gadgets}, and a direct check shows that the allowed patterns are the solutions
+of~\eqref{eq:bits}.
+
+(d) Deleting a port forces its connector and fixes the bit; the rest of the argument is unchanged.
+A subgraph of a planar bipartite graph is planar and bipartite.
+\end{proof}
+
+\begin{remark}[how the gadgets were found, and checks]\label{rem:gadgetsearch}
+An exhaustive search over planar graphs with four ports on the outer face in cyclic order $W,N,E,S$
+and at most two internal vertices found $14$ flip sets $F$ for which all three cell types have
+gadgets. For $F=\{W,S\}$ the rotor gadget is a $4$-cycle. Independently of the proof, a direct count
+on $137$ charge patterns on $3\times3$ to $4\times4$ tori (random, clustered, tight and
+HB-violating) found $Z(\Gamma(\sigma))=\sum_{\omega\in\Om(\sigma)}2^{r(\omega)}$ in every case,
+including $0=0$ for the violating ones. Planarity on boxes, bipartiteness on tori and the colour
+balance of (a) were confirmed on $200$ random grids. The scripts accompany this note (directory
+\texttt{dimer\_encoding/}).
+\end{remark}
+
+\begin{remark}[relation to the monotone path form]
+The bits $b$ are the edge set $P$ of the monotone path form (\cref{prop:monotone}). In that
+language, a rotor is a vertex through which edge-disjoint right/down paths pass straight or turn,
+and the weight $2$ goes to one of the two turning configurations. This is the free-fermion
+weighting of osculating paths, and it is what makes the path families countable by a determinant.
+\end{remark}
+
+\subsection{Consequences: determinants, Newton polygons and spectral curves}
+
+\begin{corollary}[existence is a determinant]\label{cor:det}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item For a finite box $B$ with prescribed boundary bits,
+$\sum_\omega2^{r(\omega)}=|\det K_{\sigma,B}|$, where $K_{\sigma,B}$ is a Kasteleyn matrix of
+$\Gamma_B$ and the sum is over the orientations of \cref{thm:dimer}(d).
+\item On a torus, $\sum_{\omega\in\Om(\sigma)}2^{r(\omega)}=\tfrac12\big(-P_\sigma(1,1)+P_\sigma(1,-1)+P_\sigma(-1,1)+P_\sigma(-1,-1)\big)$,
+where $P_\sigma(z,w)=\det K_\sigma(z,w)$ is the characteristic polynomial of $\Gamma(\tilde\sigma)$.
+\end{enumerate}
+In both cases the left side is positive if and only if a saturated orientation exists.
+\end{corollary}
+\begin{proof}
+\Cref{thm:dimer} and \cref{thm:kasteleyn}, together with the torus formula recalled above.
+\end{proof}
+
+\begin{proposition}[Newton polygon $=$ flux polygon]\label{prop:newton}
+Let $\sigma$ be $L$-periodic with $\#\Sset(T)=\#\Dset(T)$ and $\Om(\sigma)\neq\emptyset$, and fix
+$\omega_0\in\Om(\sigma)$. The Newton polygon $N(P_\sigma)$ is the image of the flux polygon
+$P(\sigma)$ of \cref{thm:polygon} under an affine map of the form
+$\mathbf v\mapsto\pm(\mathbf F(\omega_0)-\mathbf v)/2$, up to translation. The lattice points of
+$N(P_\sigma)$ are exactly the images of the realizable flux vectors $\Phi(\sigma)$. In particular
+$N(P_\sigma)$ is a segment exactly in the frozen cases of \cref{thm:frozen}, and then
+$P_\sigma(z,w)=z^aw^bf(z^pw^q)$ for a Laurent polynomial $f$ in one variable.
+\end{proposition}
+\begin{proof}
+Fix a matching $M_0$ over $\omega_0$. For a matching $M$ over $\omega$, the symmetric difference
+$M\triangle M_0$ is a union of cycles. A cycle passes through the connector $m_e$ exactly when
+$b_e(M)\neq b_e(M_0)$, that is, when $e$ lies in the set $D$ of edges on which $\omega$ and
+$\omega_0$ differ. Orient the cycles as in~\cite[\S2.1.2]{KOS}: along $M$ from white to black and along
+$M_0$ from black to white. For a horizontal $e=\{x,x+(1,0)\}$, the connector $m_e$ is white and its
+neighbours $E_x$ and $W_{x+(1,0)}$ are black. If $b_e(M)=1$ and $b_e(M_0)=0$, the cycle runs
+$W_{x+(1,0)}\to m_e\to E_x$, westwards, against the direction of $e$ in $\omega_0$ (east). If
+$b_e(M)=0$ and $b_e(M_0)=1$, it runs eastwards, again against the direction of $e$ in $\omega_0$
+(west). The vertical case is the same with north and south. Between connectors the cycles stay inside
+the gadgets, that is, inside cells. So the homology class of $M-M_0$ is minus that of $D$ directed as
+in $\omega_0$.
+
+By~\cite[\S2.1.2]{KOS} this class is the height change $\mathbf h(M)$. Combined with
+\cref{lem:flux}(c), this gives $\mathbf h(M)=\pm(\mathbf F(\omega_0)-\mathbf F(\omega))/2$, with a sign
+that depends only on the conventions for orienting the dual cycles. By~\cite[Prop.~3.1]{KOS},
+the coefficient of $z^{h_x}w^{h_y}$ in $P_\sigma$ is, up to a sign depending only on $\mathbf h$, the
+total weight of the matchings with height change $\mathbf h$. This is nonzero exactly when
+$\mathbf h=\mathbf h(\omega)$ for some $\omega\in\Om(\sigma)$, by \cref{thm:dimer}(c).
+
+So the monomials of $P_\sigma$ are the images of $\Phi(\sigma)$, and $N(P_\sigma)$ is the image of
+their convex hull. That convex hull is $P(\sigma)$, because the polytope of fractional saturated
+orientations is a circulation polytope of a network matrix, hence integral~\cite{SchrijverTLIP},
+and its vertices are orientations. The last assertion holds because a Laurent polynomial whose
+Newton polygon is a segment has this form.
+\end{proof}
+
+\begin{remark}
+\Cref{prop:newton} recovers the convexity part of \cref{thm:polygon} from dimer theory, and
+\cref{thm:polygon} adds what~\cite{KOS} does not state in general: every lattice point of the
+Newton polygon is realized. The first identity of \cref{thm:polygon}, which cuts the polygon out by
+inequalities over closed dual curves, is the counterpart for orientations of the max-flow/min-cut
+description of $N(P)$ by face paths in~\cite[\S4.2.1]{KOS}.
+\end{remark}
+
+The following facts about dimer models with nonnegative weights on periodic planar bipartite graphs
+are due to Kenyon, Okounkov and Sheffield. By \cref{thm:dimer} they apply to every ground state.
+
+\begin{theorem}[\cite{KOS,KenyonOkounkov}]\label{thm:KOS}
+Let $\sigma$ be an $L$-periodic configuration with $\#\Sset(T)=\#\Dset(T)$ and $\Om(\sigma)\neq\emptyset$, and let $Z_n$ be the
+weighted count of \cref{thm:dimer}(c) on the torus $\Z^2/nL$.
+\begin{enumerate}[label=(\alph*)]
+\item The spectral curve $\{P_\sigma=0\}$ is a simple Harnack curve~\cite[Thm.~5.1]{KOS}.
+\item $\lim_n n^{-2}\log Z_n=m(P_\sigma)$, the Mahler measure
+$m(P)=(2\pi)^{-2}\int_0^{2\pi}\!\!\int_0^{2\pi}\log|P(e^{i\theta},e^{i\phi})|\,d\theta\,d\phi$~\cite[Thm.~3.5]{KOS}.
+\item The ergodic Gibbs measures of the weighted model are classified by the amoeba of the spectral
+curve into frozen, liquid and gaseous phases~\cite[Thm.~4.1]{KOS}. Height fluctuations in a liquid
+phase grow like $\pi^{-1}\log$ of the distance~\cite[Thm.~4.5]{KOS}. The number of gaseous phases
+equals the genus of the curve~\cite[Thm.~5.3]{KOS}.
+\item Every simple Harnack curve arises as the spectral curve of some periodic dimer
+model~\cite{KenyonOkounkov}.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[orientation entropy]\label{cor:entropy}
+For $\sigma$ as in \cref{thm:KOS},
+\[
+m(P_\sigma)-\#\Rset(T)\log2\ \le\ \liminf_n n^{-2}\log|\Om(\sigma_n)|\ \le\ \limsup_n n^{-2}\log|\Om(\sigma_n)|\ \le\ m(P_\sigma),
+\]
+where $\sigma_n$ is $\sigma$ on $\Z^2/nL$. In particular, $m(P_\sigma)>\#\Rset(T)\log 2$ implies that
+the saturated orientations of $\sigma$ have positive entropy per cell (\cref{q:rough}(b)).
+\end{corollary}
+\begin{proof}
+Each orientation is weighted $2^{r(\omega)}$ with $0\le r(\omega)\le n^2\#\Rset(T)$, so
+$|\Om(\sigma_n)|\le Z_n\le2^{n^2\#\Rset(T)}|\Om(\sigma_n)|$. Apply \cref{thm:KOS}(b).
+\end{proof}
+
+\begin{remark}[a classification programme]\label{rem:spectral}
+\Cref{thm:dimer} attaches to every ground state an algebraic curve with real structure, the spectral
+curve $\{P_\sigma=0\}$, together with its Newton polygon, genus, amoeba and Mahler measure. The 74
+frozen ground states of \cref{sec:program} have degenerate (segment) Newton polygons
+(\cref{prop:newton}). For the others, the genus counts gaseous phases. Kenyon and Okounkov parametrize dimer models by spectral data, the curve together with a
+divisor~\cite{KenyonOkounkov}. Goncharov and Kenyon organize the dimer models with a given Newton
+polygon, modulo local moves, into cluster integrable systems~\cite{GoncharovKenyon}. Both give finer
+invariants than the flux polygon. Two further connections are speculative, and we
+record them only as directions. Mahler measures of two-variable polynomials are entropies of
+algebraic $\Z^2$-actions~\cite{LSW}, and for genus-one curves they are often related to special
+values of $L$-functions~\cite{Boyd98}. Our canonical weights are the ones in \cref{tab:gadgets};
+other positive weights change the curve but not its Newton polygon.
+\end{remark}
+
+\subsection{Charges as a Coulomb gas (heuristic)}\label{sec:coulomb}
+
+Let $\sigma_\Rset$ be the configuration consisting only of rotors. Its graph $\Gamma(\sigma_\Rset)$ is
+a $\Z^2$-periodic planar bipartite graph, the free-fermion six-vertex model. By~\cite[Thm.~4.3]{KOS},
+its inverse Kasteleyn matrix $G=K_\Rset^{-1}$ is an explicit Fourier integral. In a liquid phase it
+decays like the inverse distance~\cite[Lemma~4.4]{KOS}. It satisfies $K_\Rset G=I$, a discrete
+Cauchy--Riemann-type equation, and for dominoes the corresponding kernel is discrete-analytic in the
+usual sense~\cite{Kenyon97}.
+
+A configuration with finitely many stators and dead cells in a rotor background changes $K$ in a
+bounded number of rows and columns per defect. Schur's complement formula then expresses the ratio
+of determinants as a finite determinant,
+\[
+\det K_\sigma/\det K_{\sigma_\Rset}=\det\big(I+G\,\Delta_\sigma\big)\big|_{\text{defect sites}}\qquad\text{(schematically)},
+\]
+\emph{provided} the Kasteleyn signs of $K_\sigma$ agree with those of $K_{\sigma_\Rset}$ away from
+the defects. In general they do not. Inserting a colour defect changes the parity condition on the
+faces around it, and the signs must be corrected along paths (``strings'') joining the defects. This
+is the same issue Fisher and Stephenson met for monomers~\cite{FisherStephenson}.
+
+For widely separated defects one expects the determinant to behave like a Cauchy determinant of the
+discrete-analytic kernel, that is, like the Boltzmann weight of a two-dimensional Coulomb gas with
+charge $+1$ at stators and $-1$ at dead cells. For holes in lozenge tilings this has been proved:
+correlations of holes obey Coulomb's law and the superposition principle, with charge equal to the
+colour imbalance of the hole~\cite{CiucuMem,CiucuTAMS}. In this picture, existence of a saturated
+orientation can fail only through short-range clusters of like charges, and HB is the statement that
+no such cluster has more charge than half its perimeter.
+
+\begin{question}[determinantal criterion]\label{q:coulomb}
+Is there an explicit local sign correction for which, for every configuration with finitely many
+charges in a rotor background, a saturated orientation exists if and only if
+$\det(I+G\Delta_\sigma)\neq0$? If so, can the Coulomb asymptotics of~\cite{CiucuMem,CiucuTAMS} be
+made quantitative enough to show nonvanishing for configurations satisfying a local screening
+condition?
+\end{question}
+
+Such a criterion would be non-local, so the window barrier of \cref{sec:barrier} would not apply
+to it.
+
+\subsection{Limits of the encoding}
+
+\begin{proposition}[parity obstruction]\label{prop:parity}
+Let $H$ be a finite graph with a set of ports. If $H$ minus a set $X$ of ports has a perfect
+matching, then $|X|\equiv|V(H)|\pmod2$. Hence no perfect-matching gadget, with any flip set,
+realizes a cell constraint that allows in-degrees of both parities. In particular the unsaturated
+constraints $\indeg\le\cp$ have no such gadget.
+\end{proposition}
+\begin{proof}
+A perfect matching of $H-X$ needs $|V(H)|-|X|$ even. The in-degree of a cell is
+$2-b_W-b_N+b_E+b_S\equiv|b|\pmod 2$, and $|b|\equiv|X|+|F|\pmod2$ for external set $X$ and flip
+set $F$. So a gadget fixes the parity of the in-degree.
+\end{proof}
+
+So \cref{thm:dimer} covers exactly the saturated problem: tori with $\#\Sset=\#\Dset$, and boxes
+with prescribed boundary directions. For general configurations, HB is a perfect-matching problem
+with optional vertices (unused capacity). Counting monomer--dimer configurations in two dimensions
+is \#P-complete (under the hypotheses made precise in~\cite{Jerrum}), so no determinant formula
+should be expected for the general weighted count. Existence remains decidable by linear algebra.
+By Edmonds' theorem, a bipartite graph has a perfect matching if and only if the determinant of its
+biadjacency matrix with independent indeterminate entries is a nonzero polynomial~\cite{Edmonds67}.
+Matchings covering one colour class are characterized in the same way by the rank of the rectangular
+matrix. This is Hall's theorem in algebraic form and adds nothing to Hakimi's theorem by itself.
+
+% =====================================================================
+\section{HB as a discrete prescribed-curvature problem}\label{sec:pmc}
+
+HB compares a volume term (the charge in $Q$) with a surface term (the perimeter of $Q$). Problems
+of this shape are classical in the calculus of variations: prescribed mean curvature, capillarity
+and Cheeger constants in the continuum, and the random-field Ising model in statistical mechanics.
+This section records the exact discrete statements that connect HB to these theories. Write
+\[
+q=2(\mathbf 1_\Sset-\mathbf 1_\Dset),\qquad V(Q)=q(Q)-|\bd Q|,
+\]
+so that HB says $V(Q)\le0$ for every finite $Q$. A set with $V(Q)>0$ is a \emph{violator}.
+
+\subsection{The lattice of maximal violators and the first variation}
+
+\begin{lemma}[supermodularity]\label{lem:supermod}
+For finite $Q_1,Q_2$, $V(Q_1\cup Q_2)+V(Q_1\cap Q_2)\ge V(Q_1)+V(Q_2)$.
+\end{lemma}
+\begin{proof}
+$q$ is additive, and the cut function $Q\mapsto|\bd Q|$ of a graph is
+submodular~\cite[\S44.1]{SchrijverCO}.
+\end{proof}
+
+\begin{corollary}\label{cor:viollattice}
+For a finite box $B$, the maximizers of $V$ over subsets of $B$ are closed under union and
+intersection. In particular there are a unique inclusion-minimal and a unique inclusion-maximal
+maximizer. HB fails inside $B$ if and only if the maximum is positive.
+\end{corollary}
+
+\begin{proposition}[first variation]\label{prop:firstvar}
+Let $Q^*$ maximize $V$ over subsets of a box $B$, and for a cell $x$ let $k(x)$ be its number of
+neighbours in $Q^*$. Then
+\[
+q(x)+2k(x)\le4\quad(x\in B\setminus Q^*),\qquad q(x)\ge4-2k(x)\quad(x\in Q^*).
+\]
+Consequently:
+\begin{itemize}
+\item $Q^*$ has no isolated cell, and no cell of $B\setminus Q^*$ has all four neighbours in $Q^*$;
+\item a cell of $Q^*$ with exactly one neighbour in $Q^*$ is a stator, and one with exactly two
+neighbours in $Q^*$ is not dead;
+\item a cell of $B\setminus Q^*$ with three neighbours in $Q^*$ is dead, and one with two neighbours
+in $Q^*$ is not a stator.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+Adding a cell $x\notin Q^*$ with $k$ neighbours in $Q^*$ changes $V$ by $q(x)-(4-k)+k$. Removing
+$x\in Q^*$ with $k$ neighbours in $Q^*$ changes it by $-q(x)-(2k-4)$. Neither change can be
+positive at a maximizer. The consequences are the cases $k=0,\dots,4$ with $q\in\{2,0,-2\}$.
+\end{proof}
+
+\begin{remark}[pruning violator searches]
+By \cref{cor:viollattice} and \cref{prop:firstvar}, a box contains a violator if and only if it
+contains one satisfying the conditions of \cref{prop:firstvar}. Adding these conditions as clauses
+to the satisfiability searches for HB violators of~\cite{GoLDC} is therefore sound, and it removes
+most candidate sets, in particular all sets with holes of one cell, isolated cells, or dead convex
+corners. The effect on running time has not yet been measured (\cref{sec:program}, E8).
+\end{remark}
+
+\begin{proposition}[random-field Ising form]\label{prop:rfim}
+For $Q\subseteq B$ let $s=2\cdot\mathbf 1_Q-1$ be the spin configuration that is $+1$ on $Q$ and
+$-1$ elsewhere, and let
+\[
+H_B(s)=-\tfrac12\sum_{\{x,y\}}s_xs_y-\sum_{x\in B}\tfrac12q(x)\,s_x,
+\]
+the first sum over grid edges with at least one end in $B$. Then
+$H_B(s)=\mathrm{const}(B)-V(Q)$. So HB inside $B$ says that the zero-temperature random-field Ising
+model with coupling $J=\tfrac12$, field $h=q/2$ and minus boundary condition has the all-minus
+configuration among its ground states.
+\end{proposition}
+\begin{proof}
+An edge contributes $s_xs_y=-1$ exactly when it lies in $\bd Q$, so the first sum is
+$N_B-2|\bd Q|$, where $N_B$ is the number of edges counted. The second sum is
+$\sum_{x\in B}\tfrac12q(x)s_x=q(Q)-\tfrac12q(B)$. Hence $H_B(s)=-\tfrac12N_B+\tfrac12q(B)+|\bd Q|-q(Q)$.
+\end{proof}
+
+Ground states of the random-field Ising model are computed by minimum cuts~\cite{PicardRatliff}.
+This is, in other language, how HB is tested in~\cite{GoLDC}.
+
+\subsection{Total variation, the $G$-norm and prescribed mean curvature}
+
+On a torus $T$, write $\mathrm{TV}(u)=\sum_{\{x,y\}}|u(x)-u(y)|$ for the (anisotropic) total
+variation of a function on cells, and, for a charge field $q$ with $q(T)=0$,
+\[
+\|q\|_G=\min\big\{\|\phi\|_\infty:\ \phi\text{ an antisymmetric edge function with }\dvg\phi=q\big\}.
+\]
+In the continuum, Meyer introduced this norm (functions that are divergences of bounded fields,
+normed by the smallest bound) as the dual of the space of functions of bounded variation, to
+describe oscillating patterns~\cite{Meyer}.
+
+\begin{proposition}[$G$-norm form of HB]\label{prop:gnorm}
+Let $\sigma$ be $L$-periodic with $\#\Sset(T)=\#\Dset(T)$. Then
+\[
+\|q\|_G=\max_{u\ \text{nonconstant}}\frac{\langle q,u\rangle}{\mathrm{TV}(u)}=\max_{\emptyset\neq Q\subsetneq T}\frac{|q(Q)|}{|\bd Q|},
+\]
+and $\Om(\sigma)\neq\emptyset$ if and only if $\|q\|_G\le1$.
+\end{proposition}
+\begin{proof}
+The first equality is linear-programming duality: the dual of minimizing $\|\phi\|_\infty$ subject
+to $\dvg\phi=q$ is maximizing $\langle q,u\rangle$ subject to $\mathrm{TV}(u)\le1$. For the second,
+since $q(T)=0$ we may add a constant to $u$. The layer-cake (coarea) formulas
+$\langle q,u\rangle=\int_{\R}q(\{u>t\})\,dt$ and $\mathrm{TV}(u)=\int_{\R}|\bd\{u>t\}|\,dt$ then show
+that the ratio is at most the maximum over level sets, which are proper nonempty subsets of $T$. For
+the last statement, $\Om(\sigma)\neq\emptyset$ if and only if HB holds for every $Q\subseteq T$
+(\cref{thm:hakimi,lem:capform}). Since $q(T\setminus Q)=-q(Q)$ and $\bd(T\setminus Q)=\bd Q$, this
+is $|q(Q)|\le|\bd Q|$ for all $Q$.
+\end{proof}
+
+\begin{remark}[Giusti's theorem]\label{rem:giusti}
+In the continuum, the prescribed mean curvature equation
+\[
+\dvg\Big(\frac{\nabla u}{\sqrt{1+|\nabla u|^2}}\Big)=H\quad\text{in }\Omega
+\]
+says that the bounded field $\nabla u/\sqrt{1+|\nabla u|^2}$ has divergence $H$. For bounded Lipschitz domains, Giusti characterized when this equation has a solution with no
+boundary condition imposed, by strict inequalities $|\int_AH\,dx|<P(A)$ over Caccioppoli subsets
+$A\subseteq\Omega$, where $P$ is the perimeter. He treated separately the \emph{extremal} case
+$|\int_\Omega H|=P(\Omega)$, in which solutions are unique up to additive
+constants~\cite{Giusti78}; see also~\cite{Finn} for the
+capillarity setting. \Cref{prop:gnorm} is the lattice analogue of this condition, with the charge in
+the role of $H$. A density-$\tfrac12$ torus corresponds to the extremal case, since the inequality
+for the whole domain holds with equality. Tight sets play the part of the sets on which the
+continuum inequality becomes an equality and the solution's graph turns vertical. Their discrete
+counterpart is the rigidity of \cref{cor:rigid}. The field bound $|\phi|\le1$ is also the defining
+feature of Born--Infeld electrostatics~\cite{BornInfeld}, in which field strength is bounded. We
+use these continuum theories only as a guide; no result from them is needed here.
+\end{remark}
+
+\subsection{A scalar potential form}
+
+A valid orientation has two unknowns per cell. The next statement trades it for one unknown per cell,
+at the price of a fractional (logistic) orientation. Let $\varsigma(s)=1/(1+e^{-s})$.
+
+\begin{proposition}[logistic potentials]\label{prop:logistic}
+Let $B$ be a finite box and $t:B\to\R$.
+\begin{enumerate}[label=(\alph*)]
+\item If $A_x(t):=\sum_{y\in B,\ y\sim x}\varsigma(t_y-t_x)\le\cp(x)$ for every $x\in B$, then every
+$Q\subseteq B$ satisfies HB.
+\item Conversely, if $\cp(Q)-\eQ(Q)\ge1$ for every nonempty $Q\subseteq B$, then such a $t$ exists. It
+can be taken to be the vector of Lagrange multipliers of the maximum-entropy fractional
+orientation of $B$.
+\item If $t_1$ and $t_2$ satisfy the inequalities in (a), so does $\min(t_1,t_2)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Put $\theta(y\to x)=\varsigma(t_y-t_x)$, so $\theta(x\to y)+\theta(y\to x)=1$. For $Q\subseteq B$,
+each edge inside $Q$ contributes $1$ to $\sum_{x\in Q}A_x(t)$, so
+$\eQ(Q)\le\sum_{x\in Q}A_x(t)\le\cp(Q)$, which is HB for $Q$ by \cref{lem:capform}.
+
+(b) Under the hypothesis, each edge can be reversed in some valid orientation of $B$: fixing the
+direction of an edge lowers one capacity by one, and Hakimi's condition survives because every
+nonempty slack is at least $1$. Averaging valid orientations therefore gives a fractional
+orientation with all values in $(0,1)$. The concave function $\sum_e\mathrm{H}(\theta_e)$
+(binary entropy) then has a maximizer in the relative interior of the polytope
+$\{\theta:\ \indeg_\theta\le\cp\}$. The constraints are linear, so the Karush--Kuhn--Tucker conditions
+hold with multipliers $\lambda_x\ge0$. Stationarity in the variable $\theta(y\to x)$ gives
+$\log\frac{1-\theta}{\theta}=\lambda_x-\lambda_y$, that is $\theta(y\to x)=\varsigma(\lambda_y-\lambda_x)$,
+and feasibility is the inequality in (a) with $t=\lambda$.
+
+(c) At a cell $x$ where $\min(t_1,t_2)=t_1(x)$, every neighbour satisfies
+$\min(t_1,t_2)(y)\le t_1(y)$. Since $\varsigma$ is increasing,
+$A_x(\min(t_1,t_2))\le A_x(t_1)\le\cp(x)$.
+\end{proof}
+
+\begin{remark}
+\Cref{prop:logistic} recasts HB as a monotone, degenerate-elliptic system of inequalities with one
+unknown per cell, whose solution set is closed under minimum. That is the setting of Perron's method
+and of comparison principles. One caution concerns the window barrier. Gluing \emph{local}
+barriers by minima produces a rule of bounded radius, and the window barrier of \cref{sec:barrier}
+applies to it. Any proof along these lines has to construct or control $t$ globally, for example
+through the maximum-entropy solution of (b).
+\end{remark}
+
+% =====================================================================
+\section{What HB adds to the density conjecture}\label{sec:risk}
+
+HB implies the density conjecture (\cref{prop:HBdensity}) but asks much more. The conjecture
+concerns averages over large boxes. HB bounds the charge of \emph{every} finite region by half its
+perimeter, with a sharp constant. This section makes the difference precise and explains why it
+matters for strategy.
+
+\begin{proposition}[sub-area discrepancy suffices]\label{prop:weakHB}
+Suppose $2(\#\Sset-\#\Dset)(\Lambda_n(v))\le g(n)$ for all $n$ and $v$, where $g(n)/n^2\to0$. Then
+$\bar d(\sigma)\le1/2$. In particular a ``logarithmic HB'',
+$2(\#\Sset-\#\Dset)(Q)\le C\,|\bd Q|\log(2+|\bd Q|)$ for boxes, already implies the period-two
+density conjecture.
+\end{proposition}
+\begin{proof}
+By \cref{lem:density}, the phase-averaged density of $\Lambda_n(v)$ is at most $1/2+g(n)/(4n^2)$.
+\end{proof}
+
+\paragraph{Uniformly finite homology.} Block and Weinberger introduced uniformly finite homology to
+study large-scale geometry. They showed that a graph of bounded degree carries a \emph{Ponzi
+scheme}, a uniformly bounded $1$-chain with positive net inflow at every vertex, if and only if it is
+not amenable~\cite{BlockWeinberger}. On $\Z^2$ no such flow exists. An HB flow is a bounded flow
+whose divergence is at least $q$: a ``Ponzi scheme'' in which stators are paid for by dead cells. In
+this language, HB and its constant-$C$ relaxation BD say that the class of $q$ is nonpositive in an
+ordered version of $H_0^{\mathrm{uf}}(\Z^2)$. The density conjecture only says that every invariant
+mean of $q$ is nonpositive. The two statements differ by the classes that no invariant mean detects.
+
+\paragraph{Where the gap lies.} It is worth being precise about which phenomenon separates
+``bounded divergence'' from ``zero average'', since two different ones are often conflated:
+\begin{itemize}
+\item \emph{On a compact torus} there is no qualitative gap. Bourgain and Brezis proved that every
+mean-zero $f\in L^d(\mathbb T^d)$ is the divergence of a bounded vector field (even one in
+$W^{1,d}$), although no bounded \emph{linear} solution operator exists~\cite{BourgainBrezisCR,BourgainBrezis}.
+McMullen's examples of continuous $f$ for which $\dvg Y=f$ has no solution concern Lipschitz
+($W^{1,\infty}$) fields $Y$, not bounded ones~\cite{McMullen}. On our finite tori the question is
+therefore purely quantitative: the sharp constant in \cref{prop:gnorm}.
+\item \emph{On the plane}, the gap is discrepancy growth. By max-flow/min-cut and compactness,
+$q\le\dvg\phi$ has a solution with $\|\phi\|_\infty\le C$ if and only if $q(Q)\le C|\bd Q|$ for every
+finite $Q$. This is the one-sided, two-set analogue of Laczkovich's criterion for uniformly spread
+sets~\cite{Laczkovich}. A charge field whose discrepancy grows faster than perimeter but slower than
+area satisfies the density conjecture and violates HB and BD.
+\end{itemize}
+
+\paragraph{A heuristic from random fields.} \Cref{prop:rfim} identifies HB with the triviality of
+ground states of a random-field Ising model whose field is the charge. For \emph{independent} random
+fields, two-dimensional systems behave very differently from three-dimensional ones. Imry and Ma's
+argument~\cite{ImryMa}, made rigorous by Aizenman and Wehr~\cite{AizenmanWehr} and, at zero
+temperature with exponential decay, by Ding and Xia for i.i.d.\ Gaussian fields~\cite{DingXia},
+shows that in two dimensions arbitrarily weak disorder destroys the influence of boundary
+conditions. In our language, this suggests that a charge field with independent mean-zero
+fluctuations produces violators of HB, and of BD with any constant, at large scales. For i.i.d.\
+Gaussian fields one can deduce this from~\cite{DingXia} and the symmetry $h\mapsto-h$, but we do not
+use it. Nor do we claim that Life charges behave this way. On the contrary, the absence of violators on all tori of up to $40$ cells and in all
+boxes up to $8\times8$~\cite{GoLDC} indicates that they are strongly correlated. But the heuristic locates
+the risk. HB requires \emph{perfect screening} of charge at every scale, and the positive-entropy
+families of ground states (\cref{q:rough}) are where long-wavelength fluctuations could appear.
+
+\paragraph{Screening as hyperuniformity.} On a density-$\tfrac12$ torus, \cref{prop:gnorm} gives
+$|q(Q)|\le|\bd Q|$ for every $Q$: charge fluctuations are deterministically bounded by perimeter.
+This is a strong, deterministic form of what Torquato and Stillinger call
+\emph{hyperuniformity}, in which number variances grow like surface area rather than
+volume~\cite{TorquatoStillinger}. The diagnostic E9 of \cref{sec:program} measures how close large
+ground states come to this bound.
+
+\paragraph{Consequence for strategy.} If HB were to fail through slow discrepancy growth while the
+density conjecture holds, \cref{prop:weakHB} identifies the natural fallback: a perimeter bound
+with a logarithmic (or any sub-area) correction. That weaker target is robust to exactly the
+fluctuations that would defeat HB.
+
+% =====================================================================
 \section{Conjectures and questions}\label{sec:conj}
 
-We restate the main target in orientation form, then pose four further problems suggested by the
-dictionary.
+We restate the main target in orientation form, then collect the open problems suggested by the
+dictionary, including two that arise from the dimer encoding.
 
 \begin{conjecture}[HB, orientation form; \cite{GoLDC}]\label{conj:HBorient}
 Every period-two configuration admits a valid orientation: an orientation of the grid in which
@@ -1015,7 +1694,8 @@ suggest one-dimensional freedom: rigid backgrounds with sliding line defects.
 square ice~\cite{Lieb}? That is, is $\frac1{|T|}\log|\Om(\sigma)|$ bounded below along ground
 states on tori of growing size? The observation in~\cite{GoLDC} that, on density-$1/2$ tori with
 at most $22$ cells, no edge has a forced direction among the saturated orientations points this
-way.
+way. By \cref{cor:entropy}, a sufficient condition for a given ground state is
+$m(P_\sigma)>\#\Rset(T)\log2$, which is computable.
 \end{enumerate}
 \end{question}
 
@@ -1042,6 +1722,37 @@ commute, and distinct sets of reversed cycles give distinct orientations.
 The answers decide which picture a proof should use. Positive answers favour a height-model
 description of ground states, with slopes, frozen directions and fluctuations. Negative answers
 favour a finite calculus of defects on rigid backgrounds.
+
+\subsection{Spectral curves of ground states}
+
+\begin{question}[spectral classification]\label{q:spectral}
+Which Harnack curves arise as spectral curves $\{P_\sigma=0\}$ of density-$\tfrac12$ period-two
+configurations (\cref{thm:dimer,thm:KOS})? Is their genus bounded? Do ground states with the same
+Newton polygon but different spectral curves differ in a way visible in Life, for example in their
+tight sets or rotor patterns?
+\end{question}
+
+The flux polygon is a coarse invariant; the curve and its Mahler measure are finer
+(\cref{rem:spectral}). Experiment E7 computes them for the known ground states.
+
+\subsection{Counting orientations}
+
+The in-degree generating polynomial $\prod_{\{x,y\}}(z_x+z_y)$ of a finite graph is a product of
+linear forms with nonnegative coefficients, hence real stable~\cite{Wagner11}. Its support, the set
+of realizable in-degree vectors, is the set of lattice points of a polymatroid base polytope, a
+discrete convexity property that Br\"and\'en and Huh showed for the support of every Lorentzian
+polynomial~\cite{BrandenHuh}. Gurvits' capacity method gives lower bounds for coefficients of real
+stable polynomials with nonnegative coefficients in terms of a convex optimization
+problem~\cite{Gurvits08}, that is, quantitative lower bounds for numbers of orientations with
+prescribed in-degrees. \Cref{thm:polygon} is a ``no holes'' statement of the same type for a
+different grading, which suggests the following.
+
+\begin{question}[log-concavity]\label{q:logconcave}
+For a ground state $\sigma$, let $N_\sigma(\mathbf v)$ be the number of saturated orientations with
+flux vector $\mathbf v$. Is $N_\sigma$ log-concave along every line in $\Phi(\sigma)$? For the
+free-fermion weighting, the strict convexity of the surface tension~\cite[Cor.~3.7]{KOS} is the
+corresponding statement for large covers.
+\end{question}
 
 \subsection{Bounded repair with bounded height}
 
@@ -1176,6 +1887,26 @@ which $\phi_1$ is known to work, covers every cell in $12$ of the $14$ cap class
 of the cells in the classes of period $2\times7$ and $2\times14$. On ground states, layer one
 constrains nothing, and the whole orientation is the second layer's to choose. The comparison is
 meaningful only on configurations of lower density, which have no saturated lattice to compare with.
+\item \emph{Dimer encoding} (\cref{thm:dimer}). \emph{Result}: on $137$ charge patterns on tori of
+sizes $3\times3$ to $4\times4$ (random, clustered, tight and HB-violating), the number of perfect
+matchings of $\Gamma(\sigma)$ equals $\sum_{\omega\in\Om(\sigma)}2^{r(\omega)}$ in every case,
+including $0=0$ for violating patterns. On $200$ random grids, the box graph is planar, the torus
+graph bipartite, and the colour imbalance equals $\#\Sset-\#\Dset$
+(scripts in \texttt{dimer\_encoding/}).
+\item \emph{Spectral curves} (planned). For the $437$ known ground states, build the Kasteleyn matrix
+of $\Gamma(\tilde\sigma)$ with magnetic coordinates and compute $P_\sigma(z,w)$. Record the Newton
+polygon, which should reproduce the flux polygons of E1 (a cross-check of \cref{prop:newton}), the
+genus and real ovals (\cref{thm:KOS}(a)), and $m(P_\sigma)$, compared with $\#\Rset(T)\log2$
+(\cref{cor:entropy}). This addresses \cref{q:spectral} and \cref{q:rough}(b).
+\item \emph{Pruned violator searches} (planned). Add the first-variation clauses of
+\cref{prop:firstvar} to the satisfiability searches for HB violators in boxes, and measure the speed-up
+on the $8\times8$ to $10\times10$ runs of~\cite{GoLDC}.
+\item \emph{Charge discrepancy} (planned). On large ground states (covers of the known tori, and
+long samples from the positive-entropy critical graphs), compute $\max_Q|q(Q)|/|\bd Q|$ over boxes
+and over the violator-optimal sets, and the charge structure factor. Growth with scale would point to
+the risk described in \cref{sec:risk}; a uniform bound supports HB.
+\item \emph{Log-concavity} (planned). Extend \texttt{search/hb\_flux.py} from feasibility to counting
+per flux vector on small ground states, and test \cref{q:logconcave}.
 \end{enumerate}
 
 % =====================================================================
@@ -1191,7 +1922,8 @@ rests on Hall's theorem. Sodin and Tsirelson relate the same property to bounded
 prescribed divergence~\cite{SodinTsirelson}. HB is a one-sided comparison between two sets, $\Sset$
 and $\Dset$, with a sharp constant, so these results do not apply directly. Their techniques for
 passing between scales are the natural place to look for the localization lemma sought
-in~\cite{GoLDC}: if an HB violator exists, then one of bounded diameter exists.
+in~\cite{GoLDC}: if an HB violator exists, then one of bounded diameter exists. \Cref{sec:risk}
+discusses the relation between HB, bounded discrepancy and the density conjecture in more detail.
 
 \paragraph{Tiling groups.} Thurston derived domino height functions from the Conway--Lagarias
 tiling group~\cite{ConwayLagarias,Thurston}. Here the local constraint is an in-degree constraint,
@@ -1201,7 +1933,12 @@ closed curves, are possible. Their natural use would be to obstruct configuratio
 tori. Since all tori with up to $40$ cells (for HB) and $50$ cells (for density) have been examined
 exhaustively~\cite{GoLDC}, we do not pursue them.
 
-\paragraph{Limitations.} Nothing here evades the window barrier for \emph{local} choices. An
+\paragraph{Limitations.} The dimer encoding of \cref{sec:dimer} is exact but covers only saturated
+orientations, that is, density exactly $1/2$ on tori, or boxes with prescribed boundary directions.
+\Cref{prop:parity} shows that this restriction is unavoidable for perfect-matching gadgets. It is
+therefore a tool for the structure and classification of ground states, and for any argument that can
+be run at exact balance, rather than a direct route to HB in general. Nothing here evades the window
+barrier for \emph{local} choices. An
 orientation selected by a rule of bounded radius is a window certificate, and the fakes rule out
 such certificates on every window that can be enumerated. The dictionary is useful because it
 organizes \emph{non-local} existence statements: lattices of solutions, frozen directions and
@@ -1214,17 +1951,56 @@ configurations; passing to the plane requires compactness arguments of the kind 
 in Lean (\lean{period2\_density\_of\_orientation}). A proof of \cref{conj:HBorient} by any of the
 routes above would need, in addition, Hakimi's theorem or a Hall-type argument together with
 compactness in Lean. The repository already contains Hall's theorem at bounded radius and the
-corresponding compactness argument for still lifes (\lean{stillLife\_matching}).
+corresponding compactness argument for still lifes (\lean{stillLife\_matching}). The local part of
+\cref{thm:dimer}, the gadget weights of \cref{tab:gadgets}, is a finite check suitable for a decision
+procedure. Its consequences through \cref{thm:kasteleyn} and \cref{thm:KOS} would require
+formalizing Kasteleyn's theorem and parts of~\cite{KOS}.
 
 % =====================================================================
 \begin{thebibliography}{99}\small
 
+\bibitem{AizenmanWehr}
+M.~Aizenman and J.~Wehr, Rounding effects of quenched randomness on first-order phase transitions,
+\emph{Comm. Math. Phys.} \textbf{130} (1990), no.~3, 489--528.
+
 \bibitem{Baxter}
 R.~J. Baxter, \emph{Exactly Solved Models in Statistical Mechanics}, Academic Press, London, 1982.
+
+\bibitem{BlockWeinberger}
+J.~Block and S.~Weinberger, Aperiodic tilings, positive scalar curvature, and amenability of spaces,
+\emph{J. Amer. Math. Soc.} \textbf{5} (1992), no.~4, 907--918. \doi{10.1090/S0894-0347-1992-1145337-X}.
+
+\bibitem{BornInfeld}
+M.~Born and L.~Infeld, Foundations of the new field theory, \emph{Proc. R. Soc. Lond.~A}
+\textbf{144} (1934), 425--451.
+
+\bibitem{BourgainBrezisCR}
+J.~Bourgain and H.~Brezis, Sur l'\'equation $\operatorname{div}u=f$, \emph{C. R. Math. Acad. Sci.
+Paris} \textbf{334} (2002), no.~11, 973--976. \doi{10.1016/S1631-073X(02)02344-0}.
+
+\bibitem{BourgainBrezis}
+J.~Bourgain and H.~Brezis, On the equation $\operatorname{div}Y=f$ and application to control of
+phases, \emph{J. Amer. Math. Soc.} \textbf{16} (2003), no.~2, 393--426.
+
+\bibitem{Boyd98}
+D.~W. Boyd, Mahler's measure and special values of $L$-functions, \emph{Experiment. Math.}
+\textbf{7} (1998), 37--82.
+
+\bibitem{BrandenHuh}
+P.~Br\"and\'en and J.~Huh, Lorentzian polynomials, \emph{Ann. of Math.~(2)} \textbf{192} (2020),
+no.~3, 821--891.
 
 \bibitem{CMS}
 C.~Castelnovo, R.~Moessner and S.~L. Sondhi, Magnetic monopoles in spin ice, \emph{Nature}
 \textbf{451} (2008), no.~7174, 42--45. \doi{10.1038/nature06433}.
+
+\bibitem{CiucuMem}
+M.~Ciucu, A random tiling model for two dimensional electrostatics, \emph{Mem. Amer. Math. Soc.}
+\textbf{178} (2005), no.~839. \doi{10.1090/memo/0839}.
+
+\bibitem{CiucuTAMS}
+M.~Ciucu, The emergence of the electrostatic field as a Feynman sum in random tilings with holes,
+\emph{Trans. Amer. Math. Soc.} \textbf{362} (2010), 4921--4954. \doi{10.1090/S0002-9947-10-05087-7}.
 
 \bibitem{CKP}
 H.~Cohn, R.~Kenyon and J.~Propp, A variational principle for domino tilings, \emph{J. Amer. Math.
@@ -1235,10 +2011,31 @@ J.~H. Conway and J.~C. Lagarias, Tiling with polyominoes and combinatorial group
 \emph{J. Combin. Theory Ser.~A} \textbf{53} (1990), no.~2, 183--208.
 \doi{10.1016/0097-3165(90)90057-4}.
 
+\bibitem{Forum}
+ConwayLife.com forum, thread ``Unproven conjectures'', posts of December 2023 -- January 2024
+(including K.~Amling, 9 January 2024); LifeWiki pages ``Problem'' and ``Density''. As summarized
+in~\cite{GoLDC}.
+
+\bibitem{DingXia}
+J.~Ding and J.~Xia, Exponential decay of correlations in the two-dimensional random field Ising
+model, \emph{Invent. Math.} \textbf{224} (2021), no.~3, 999--1045; arXiv:1905.05651.
+
+\bibitem{Edmonds67}
+J.~Edmonds, Systems of distinct representatives and linear algebra, \emph{J. Res. Nat. Bur.
+Standards Sect.~B} \textbf{71B} (1967), 241--245.
+
 \bibitem{Elkies}
 N.~D. Elkies, The still-Life density problem and its generalizations, in \emph{Voronoi's Impact on
 Modern Science}, Book~I (P.~Engel and H.~Syta, eds.), Proc. Inst. Math. Nat. Acad. Sci. Ukraine
 \textbf{21}, Institute of Mathematics, Kyiv, 1998, 228--253; arXiv:math/9905194.
+
+\bibitem{EKLP}
+N.~Elkies, G.~Kuperberg, M.~Larsen and J.~Propp, Alternating-sign matrices and domino tilings.~I,
+II, \emph{J. Algebraic Combin.} \textbf{1} (1992), 111--132 and 219--234.
+
+\bibitem{FanWu}
+C.~Fan and F.~Y. Wu, General lattice model of phase transitions, \emph{Phys. Rev.~B} \textbf{2}
+(1970), no.~3, 723--733. \doi{10.1103/PhysRevB.2.723}.
 
 \bibitem{Felsner}
 S.~Felsner, Lattice structures from planar graphs, \emph{Electron. J. Combin.} \textbf{11} (2004),
@@ -1248,29 +2045,72 @@ no.~1, \#R15. \doi{10.37236/1768}.
 S.~Felsner and K.~B. Knauer, ULD-lattices and $\Delta$-bonds, \emph{Combin. Probab. Comput.}
 \textbf{18} (2009), no.~5, 707--724. \doi{10.1017/S0963548309010001}.
 
-\bibitem{Forum}
-ConwayLife.com forum, thread ``Unproven conjectures'', posts of December 2023 -- January 2024
-(including K.~Amling, 9 January 2024); LifeWiki pages ``Problem'' and ``Density''. As summarized
-in~\cite{GoLDC}.
+\bibitem{Finn}
+R.~Finn, \emph{Equilibrium Capillary Surfaces}, Grundlehren der mathematischen Wissenschaften
+\textbf{284}, Springer, New York, 1986.
 
-\bibitem{GoLDC}
-\texttt{maomlab/game\_of\_life\_density\_conjecture}, GitHub repository,
-\url{https://github.com/maomlab/game_of_life_density_conjecture}, commit \texttt{6b96647}
-(29 November 2026): \texttt{README.md}, \texttt{ROADMAP.md}, \texttt{docs/RESEARCH\_LOG.md},
-\texttt{paper/half\_boundary/half\_boundary.tex}, and the Lean library \texttt{GolDensity/}.
+\bibitem{FisherStephenson}
+M.~E. Fisher and J.~Stephenson, Statistical mechanics of dimers on a plane lattice.~II. Dimer
+correlations and monomers, \emph{Phys. Rev.~(2)} \textbf{132} (1963), 1411--1431.
+
+\bibitem{Giusti78}
+E.~Giusti, On the equation of surfaces of prescribed mean curvature. Existence and uniqueness
+without boundary conditions, \emph{Invent. Math.} \textbf{46} (1978), 111--137.
+\doi{10.1007/BF01393250}.
 
 \bibitem{GKL}
 D.~Gon\c{c}alves, K.~Knauer and B.~L\'ev\^eque, On the structure of Schnyder woods on orientable
 surfaces, \emph{J. Comput. Geom.} \textbf{10} (2019), no.~1, 127--164.
 \doi{10.20382/jocg.v10i1a5}; arXiv:1501.05475.
 
+\bibitem{GoncharovKenyon}
+A.~B. Goncharov and R.~Kenyon, Dimers and cluster integrable systems, \emph{Ann. Sci. \'Ec. Norm.
+Sup\'er.~(4)} \textbf{46} (2013), no.~5, 747--813; arXiv:1107.5588.
+
+\bibitem{Gurvits08}
+L.~Gurvits, Van der Waerden/Schrijver--Valiant like conjectures and stable (aka hyperbolic)
+homogeneous polynomials: one theorem for all, \emph{Electron. J. Combin.} \textbf{15} (2008),
+\#R66. \doi{10.37236/790}.
+
 \bibitem{Hakimi}
 S.~L. Hakimi, On the degrees of the vertices of a directed graph, \emph{J. Franklin Inst.}
 \textbf{279} (1965), no.~4, 290--308. \doi{10.1016/0016-0032(65)90340-6}.
 
+\bibitem{ImryMa}
+Y.~Imry and S.-k. Ma, Random-field instability of the ordered state of continuous symmetry,
+\emph{Phys. Rev. Lett.} \textbf{35} (1975), 1399--1401.
+
+\bibitem{Jerrum}
+M.~Jerrum, Two-dimensional monomer-dimer systems are computationally intractable, \emph{J. Stat.
+Phys.} \textbf{48} (1987), 121--134; erratum \textbf{59} (1990), 1087--1088. \doi{10.1007/BF01010403}.
+
+\bibitem{Kasteleyn61}
+P.~W. Kasteleyn, The statistics of dimers on a lattice.~I. The number of dimer arrangements on a
+quadratic lattice, \emph{Physica} \textbf{27} (1961), 1209--1225.
+
+\bibitem{Kasteleyn67}
+P.~W. Kasteleyn, Graph theory and crystal physics, in \emph{Graph Theory and Theoretical Physics}
+(F.~Harary, ed.), Academic Press, London, 1967, 43--110.
+
+\bibitem{Kenyon97}
+R.~Kenyon, Local statistics of lattice dimers, \emph{Ann. Inst. H. Poincar\'e Probab. Statist.}
+\textbf{33} (1997), no.~5, 591--618. \doi{10.1016/S0246-0203(97)80106-9}.
+
+\bibitem{KenyonLectures}
+R.~Kenyon, Lectures on dimers, in \emph{Statistical Mechanics}, IAS/Park City Math. Ser.
+\textbf{16}, Amer. Math. Soc., Providence, RI, 2009, 191--230; arXiv:0910.3129.
+
 \bibitem{KOS}
 R.~Kenyon, A.~Okounkov and S.~Sheffield, Dimers and amoebae, \emph{Ann. of Math.~(2)} \textbf{163}
-(2006), no.~3, 1019--1056. \doi{10.4007/annals.2006.163.1019}; arXiv:math-ph/0311005.
+(2006), no.~3, 1019--1056. \doi{10.4007/annals.2006.163.1019}; arXiv:math-ph/0311005. Theorem numbers cited here follow arXiv:math-ph/0311005v1.
+
+\bibitem{KenyonOkounkov}
+R.~Kenyon and A.~Okounkov, Planar dimers and Harnack curves, \emph{Duke Math. J.} \textbf{131}
+(2006), no.~3, 499--524. \doi{10.1215/S0012-7094-06-13134-4}.
+
+\bibitem{Kuperberg98}
+G.~Kuperberg, An exploration of the permanent-determinant method, \emph{Electron. J. Combin.}
+\textbf{5} (1998), \#R46. \doi{10.37236/1384}.
 
 \bibitem{Laczkovich}
 M.~Laczkovich, Uniformly spread discrete sets in $\R^d$, \emph{J. London Math. Soc.~(2)}
@@ -1279,6 +2119,28 @@ M.~Laczkovich, Uniformly spread discrete sets in $\R^d$, \emph{J. London Math. S
 \bibitem{Lieb}
 E.~H. Lieb, Residual entropy of square ice, \emph{Phys. Rev.} \textbf{162} (1967), no.~1, 162--172.
 \doi{10.1103/PhysRev.162.162}.
+
+\bibitem{LSW}
+D.~Lind, K.~Schmidt and T.~Ward, Mahler measure and entropy for commuting automorphisms of compact
+groups, \emph{Invent. Math.} \textbf{101} (1990), 593--629.
+
+\bibitem{GoLDC}
+\texttt{maomlab/game\_of\_life\_density\_conjecture}, GitHub repository,
+\url{https://github.com/maomlab/game_of_life_density_conjecture}, commit \texttt{6b96647}
+(29 November 2026): \texttt{README.md}, \texttt{ROADMAP.md}, \texttt{docs/RESEARCH\_LOG.md},
+\texttt{paper/half\_boundary/half\_boundary.tex}, and the Lean library \texttt{GolDensity/}.
+
+\bibitem{McMullen}
+C.~T. McMullen, Lipschitz maps and nets in Euclidean space, \emph{Geom. Funct. Anal.} \textbf{8}
+(1998), 304--314.
+
+\bibitem{Meyer}
+Y.~Meyer, \emph{Oscillating Patterns in Image Processing and Nonlinear Evolution Equations},
+University Lecture Series \textbf{22}, Amer. Math. Soc., Providence, RI, 2001.
+
+\bibitem{PicardRatliff}
+J.-C. Picard and H.~D. Ratliff, Minimum cuts and related problems, \emph{Networks} \textbf{5}
+(1975), 357--370.
 
 \bibitem{Propp}
 J.~Propp, Lattice structure for orientations of graphs, \emph{Electron. J. Combin.} \textbf{32}
@@ -1295,13 +2157,29 @@ M.~Sodin and B.~Tsirelson, Uniformly spread measures and vector fields, \emph{Za
 POMI} \textbf{366} (2009), 116--127; English transl.\ in \emph{J. Math. Sci. (N.Y.)} \textbf{165}
 (2010), no.~4, 491--497. \doi{10.1007/s10958-010-9817-0}; arXiv:0801.2505.
 
+\bibitem{TemperleyFisher}
+H.~N.~V. Temperley and M.~E. Fisher, Dimer problem in statistical mechanics---an exact result,
+\emph{Philos. Mag.} \textbf{6} (1961), 1061--1063.
+
+\bibitem{Tesler}
+G.~Tesler, Matchings in graphs on non-orientable surfaces, \emph{J. Combin. Theory Ser.~B}
+\textbf{78} (2000), no.~2, 198--231.
+
 \bibitem{Thurston}
 W.~P. Thurston, Conway's tiling groups, \emph{Amer. Math. Monthly} \textbf{97} (1990), no.~8,
 757--773. \doi{10.2307/2324578}.
 
+\bibitem{TorquatoStillinger}
+S.~Torquato and F.~H. Stillinger, Local density fluctuations, hyperuniformity, and order metrics,
+\emph{Phys. Rev.~E} \textbf{68} (2003), 041113.
+
 \bibitem{vBeijeren}
 H.~van Beijeren, Exactly solvable model for the roughening transition of a crystal surface,
 \emph{Phys. Rev. Lett.} \textbf{38} (1977), no.~18, 993--996. \doi{10.1103/PhysRevLett.38.993}.
+
+\bibitem{Wagner11}
+D.~G. Wagner, Multivariate stable polynomials: theory and applications, \emph{Bull. Amer. Math.
+Soc. (N.S.)} \textbf{48} (2011), no.~1, 53--84.
 
 \bibitem{ZhangQian}
 W.~Zhang and J.~Qian, Flips on homologous orientations of surface graphs with prescribed forbidden
