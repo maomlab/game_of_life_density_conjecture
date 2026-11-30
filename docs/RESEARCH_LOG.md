@@ -387,7 +387,9 @@ version is `height_functions_period2.tex`).
   (`search/hb_repair_stress.py`: SAT finds real 10×10 period-2 tori whose shortfall in a 2×2 set has
   no capacity-free room within distance 1, then the IP computes K): of 100 such tori, 77 need
   K = 2 and **23 need K = 3** (`search/logs/hb_repair_stress.log`, with an example). So K = 2 is not
-  universal; the question is whether K stays bounded (12×12 and 14×14 running).
+  universal. Larger tori: 12×12 with a 2×2 set, K = 3 in 15/100; 12×12 with a 3×3 set, 2/60;
+  14×14 with a 3×3 set, 3/40 (example in the log). **Never K ≥ 4**, and the K = 3 fraction does not
+  grow with the torus: evidence for bounded K (the search is adversarial only at distance 1).
 - **E1/E2 on all 437 ground states ≤ 800 cells** (`search/logs/hb_flux_800.log`): no hole in any
   flux set (the polygon theorem, checked by one MIP per lattice point); 363 two-dimensional (65 fill
   the whole box), 74 segments, all frozen along the direction of their tight stator rows. Corrected
@@ -395,7 +397,10 @@ version is `height_functions_period2.tex`).
   out-closure of its complement, X ∩ Y projects injectively): tight annulus found in exactly those
   74; reach unbounded in the other 363.
 - **Entropy** (E3): `p2_critical.py` (sparse eigensolver for large components) reproduces the
-  growth rates 1.659, 1.463, 1.554 at vertical periods 4, 5, 6.
+  growth rates 1.659, 1.463, 1.554 at vertical periods 4, 5, 6. **Period 7** (7 148 s,
+  `search/logs/p2_critical_7.log`): 580 states, 846 edges, 12 components; largest (378 states) grows at
+  1.667, fastest (70 states) at 1.732. log λ_w ∈ [0.38, 0.55] for w = 4…7, no linear growth: weakly
+  favours bounded log λ_w (one-dimensional freedom, sliding line defects) over η > 0.
 - Stopped: layer 2, R = 2, X in a 5×5 box (patch cubes): no cube finished in 22.4 h on 6 workers
   (4×4 took 1.9 h in all).
 

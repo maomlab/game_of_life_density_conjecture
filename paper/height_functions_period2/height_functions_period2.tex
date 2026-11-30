@@ -1096,9 +1096,12 @@ $74$ frozen cases (\cref{prop:frozen}(c)). In each of them the construction in t
 \cref{thm:frozen}(b) produces a set that projects injectively: a tight wrapping annulus. In the
 remaining $363$ configurations the reachable sets are unbounded in both directions.
 \item \emph{Entropy.} The critical-graph computation reproduces the growth rates $1.659$,
-$1.463$ and $1.554$ at vertical periods $4$, $5$, $6$. Period $7$ needs more than $12$\,GB in the
-present implementation, and periods $7$ and $8$ remain to be done
-(\cref{q:rough}(a)). Counting saturated orientations on small ground-state tori (\cref{q:rough}(b))
+$1.463$ and $1.554$ at vertical periods $4$, $5$, $6$. At period $7$ (a sparse eigensolver for the
+large components, about two hours) the critical graph has $580$ states in $12$ strongly connected
+components; the largest ($378$ states) grows at rate $1.667$, and the fastest ($70$ states) at
+$1.732$. So $\log\lambda_w$ lies between $0.38$ and $0.55$ for $w=4,\dots,7$ and shows no linear
+growth. With four widths this weakly favours the second alternative in \cref{q:rough}(a): bounded
+$\log\lambda_w$, hence one-dimensional freedom. Period $8$ remains to be done. Counting saturated orientations on small ground-state tori (\cref{q:rough}(b))
 remains to be done.
 \item \emph{Bounded repair.} The least $K$ in \cref{conj:repair} with $g\equiv0$ and edge
 capacities, by a time-layered integer program (\texttt{search/hb\_repair.py}). \emph{Results}: $K\le2$
@@ -1106,8 +1109,11 @@ on all $437$ ground states (none needs more than $2$ at any size up to $28\times
 all $4\,655$ period-two orbits of tori with at most $20$ cells, of any density. Configurations chosen
 adversarially need more. Real $10\times10$ tori found by satisfiability to have shortfall without
 capacity-free room within distance $1$ (\texttt{search/hb\_repair\_stress.py}) need $K=2$ in $77$ of
-$100$ samples and $K=3$ in $23$. So $K=2$ is not universal. Whether $K$ stays bounded is the
-question that decides the repair route.
+$100$ samples and $K=3$ in $23$. So $K=2$ is not universal. On larger tori the same search gives
+$K=3$ in $15$ of $100$ ($12\times12$, shortfall in a $2\times2$ set), $2$ of $60$ ($12\times12$,
+$3\times3$ set) and $3$ of $40$ ($14\times14$, $3\times3$ set), and never $K\ge4$. The fraction
+needing $K=3$ does not grow with the torus, which is evidence that $K$ stays bounded, but the
+search is adversarial only at distance $1$ and is not exhaustive.
 \item \emph{Lattice minimum against layer one.} On the same configurations, compute the minimal
 element of each flux class (\cref{rem:lattice}). Measure how far it lies from $\phi_1$, both in the
 set of differing edges and in the relative height of their difference away from the rotor zone.
