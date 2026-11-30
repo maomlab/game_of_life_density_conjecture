@@ -76,11 +76,15 @@ it by a quarter turn gives a Thurston-type height function whose curvature is th
 language the slack of HB on a region equals the number of boundary edges pointing into the region
 plus the unused capacity inside it; tight regions have rigid boundaries; and on a torus the
 saturated orientations split into flux classes, each a distributive lattice under facial flips
-(Propp; Gon\c{c}alves--Knauer--L\'ev\^eque). We characterize the directions in which the flux is
-frozen and show that tight wrapping annuli freeze it. We then state conjectures on the shape of the
-set of realizable fluxes, on frozen directions, on the entropy of ground states, and on a
-bounded-repair form of HB that combines short transport paths with bounded height changes, and we
-outline computations designed to test them.
+(Propp; Gon\c{c}alves--Knauer--L\'ev\^eque). We prove that the realizable fluxes are exactly the
+lattice points, of one parity, of a polygon cut out by the condition that no wrapping curve carries
+more flux than its length. If the flux is frozen in some direction, then there is a tight set that
+is a wrapping annulus or lies in a disc. The main statements are checked in Lean~4. On all $437$
+known ground states with at most $800$ cells, computations confirm the polygon theorem and show
+that the frozen ones are exactly those with a tight stator line. Every one has residual entropy at least
+$\log2/14$ per cell, certified by flippable cycles. We also state a bounded-repair form of HB that
+combines short transport paths with bounded height changes and implies HB; it holds with paths of
+length at most $3$ in every configuration tested.
 \end{abstract}
 
 \tableofcontents
@@ -148,13 +152,16 @@ is a distributive lattice under facial flips, by results of Propp~\cite{Propp} a
 Gon\c{c}alves, Knauer and L\'ev\^eque~\cite{GKL}. We characterize the directions in which the flux
 is frozen (\cref{prop:frozen}) and show that a tight wrapping annulus freezes it
 (\cref{prop:annulus}).
-\item \emph{Conjectures and questions} (\cref{sec:conj}): the realizable fluxes fill a convex
-polygon (\cref{thm:polygon}, proved here); frozen directions come from tight annuli or finite
-tight sets (\cref{thm:frozen}, proved here); the entropy of ground states and of their orientations
-(\cref{q:rough}); and a bounded-repair form of HB that combines short transport paths with bounded
-height changes and implies HB (\cref{conj:repair}, \cref{prop:repairHB}).
-\item \emph{A computational programme} (\cref{sec:program}) designed so that each experiment
-supports or refutes one of these statements.
+\item \emph{Theorems, conjectures and questions} (\cref{sec:conj}). We prove that the realizable
+fluxes fill a polygon (\cref{thm:polygon}), and that frozen directions come from tight annuli or
+tight sets in a disc (\cref{thm:frozen}). We give a sufficient condition for positive residual
+entropy (\cref{prop:flip}). We ask about the entropy of ground states and of their orientations
+(\cref{q:rough}). We state a bounded-repair form of HB that combines short transport paths with
+bounded height changes and implies HB (\cref{conj:repair}, \cref{prop:repairHB}).
+\item \emph{A computational programme} (\cref{sec:program}), with results. There are no holes in
+any flux polygon. Frozen ground states are exactly those with a tight stator line. Every known
+ground state has residual entropy at least $\log2/14$ per cell. Repairs need paths of length at
+most $3$ in every configuration tested.
 \end{enumerate}
 
 \paragraph{What is proved where.} Statements labelled Lemma, Proposition, Theorem or Corollary are
