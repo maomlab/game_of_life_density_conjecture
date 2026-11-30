@@ -407,8 +407,8 @@ version is `height_functions_period2.tex`).
   Prop. flippable cycles: k edge-disjoint directed null-homotopic cycles in one orientation of T ⇒
   entropy ≥ k log 2/|T| on all covers): an MIP finds k directed plaquettes, certificate re-checked;
   **every known ground state has residual entropy ≥ log 2/14 = 0.0495 per cell**. Cylinder transfer
-  matrix (circumference ≤ 14, checked against brute force; reproduces Lieb's 0.4315 for square
-  ice): 0.09–0.43. Structure: the 65 all-rotor configurations are square ice and are exactly the 65
+  matrix (circumference ≤ 18, `hb_ice_entropy_18.log`; checked against brute force; reproduces
+  Lieb's 0.4315 for square ice): 0.08–0.43. Structure: the 65 all-rotor configurations are square ice and are exactly the 65
   whose flux set fills the box (uniform rows/columns realize every flux; 65 = 65); the **74 frozen
   configurations are exactly the cap classes 2×5 and 2×7** (and doubles; checked one by one), and
   their cylinder entropies fit log 2/10 + 0.554/w and log 2/14 + 0.594/w, so the plaquette bound is
