@@ -1,0 +1,1217 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\linespread{1.04}
+\setlist{itemsep=2pt,topsep=4pt}
+
+% ---------------------------------------------------------------- theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{question}{Question}{Questions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Sset}{\mathsf{S}}
+\newcommand{\Rset}{\mathsf{R}}
+\newcommand{\Dset}{\mathsf{D}}
+\newcommand{\cp}{c}
+\newcommand{\eQ}{e}
+\newcommand{\bd}{\partial}
+\newcommand{\inw}{\mathrm{in}}
+\newcommand{\outw}{\mathrm{out}}
+\newcommand{\Om}{\Omega}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\DeclareMathOperator{\indeg}{indeg}
+\DeclareMathOperator{\dvg}{div}
+\DeclareMathOperator{\rot}{rot}
+
+\title{\textbf{Height functions for the period-two density conjecture\\ in Conway's Game of Life}\\[4pt]
+\large An ice-model reading of the half-boundary inequality}
+\author{Matthew J. O'Meara\\[2pt]
+{\small Gilbert S. Omenn Department of Computational Medicine and Bioinformatics,}\\
+{\small University of Michigan, Ann Arbor, MI, USA}\\
+{\small Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA}\\
+{\small \href{mailto:maom@umich.edu}{maom@umich.edu}}}
+\date{29 November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The oscillator density conjecture for Conway's Game of Life asserts that every oscillator has
+phase-averaged density at most $1/2$. It is known for still lifes (Elkies) and, in a Lean~4
+formalization, for period three; period two is the open core. For period two the conjecture says
+that cells alive in both phases (\emph{stators}) are never more frequent than cells dead in both
+phases. A stronger, isoperimetric target, the \emph{half-boundary inequality} (HB), is equivalent
+by Hakimi's theorem to the existence of an orientation of the square grid in which stators, rotors
+and dead cells receive at most one, two and three edges respectively. We observe that such an
+orientation is a height model. In a configuration of density exactly $1/2$ it is a six-vertex
+(ice) configuration carrying charge $+2$ on every stator and $-2$ on every dead cell, and rotating
+it by a quarter turn gives a Thurston-type height function whose curvature is that charge. In this
+language the slack of HB on a region equals the number of boundary edges pointing into the region
+plus the unused capacity inside it; tight regions have rigid boundaries; and on a torus the
+saturated orientations split into flux classes, each a distributive lattice under facial flips
+(Propp; Gon\c{c}alves--Knauer--L\'ev\^eque). We characterize the directions in which the flux is
+frozen and show that tight wrapping annuli freeze it. We then state conjectures on the shape of the
+set of realizable fluxes, on frozen directions, on the entropy of ground states, and on a
+bounded-repair form of HB that combines short transport paths with bounded height changes, and we
+outline computations designed to test them.
+\end{abstract}
+
+\tableofcontents
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+In Conway's Game of Life a configuration is a set of live cells in $\Z^2$, and one generation
+replaces it by the cells that have exactly three live neighbours, or that are live and have two.
+Elkies~\cite{Elkies} proved that every \emph{still life} (a configuration fixed by this map) has
+density at most $1/2$. He proved more: density $\le 1/2$ holds for every set in which each live
+cell has at most three live neighbours. He also asked whether every \emph{oscillator}, a
+configuration that returns to itself after $p$ generations, has density at most $1/2$ once the
+density is averaged over its $p$ phases. The average matters: single phases can be denser than
+$1/2$~\cite{Elkies}.
+
+\paragraph{Status.} The best upper bound for general oscillators recorded in the community
+literature before 2026 was $1176/2087\approx0.5634$, obtained by K.~Amling in January 2024 with a
+linear program over cell weights~\cite{Forum}. The repository~\cite{GoLDC} contains Lean~4 proofs,
+using only the standard axioms, of the following (\cref{tab:status}): the bound $0.5089$ for every
+oscillator; the conjecture for period three; the bound $2033/4000=0.50825$ for period two; and the
+conjecture for many structured families of period-two oscillators. Exhaustive searches there found
+no period-two configuration of density above $1/2$ in any of the families examined.
+
+\paragraph{Period two.} Write a period-two configuration as a pair $\sigma=(A,B)$ of generations
+with $F(A)=B$ and $F(B)=A$, where $F$ is the Life map. Cells live in both generations are
+\emph{stators}, cells dead in both are \emph{dead}, and the remaining cells are \emph{rotors}.
+\Cref{lem:density} shows that the phase-averaged density exceeds $1/2$ exactly by
+$(\#\text{stators}-\#\text{dead})/(2\,\#\text{cells})$. The period-two conjecture is therefore the
+statement that \emph{stators are never more frequent than dead cells}; rotors are neutral.
+
+\paragraph{The window barrier.} The bounds above come from \emph{local certificates}: potentials
+on finite space-time windows whose discrete derivatives, summed over a large box, telescope to
+boundary terms. Finding the best certificate on a window is a linear program. For period two these
+programs approach $1/2$ roughly geometrically in the window size but have not reached it on any
+window that can be enumerated (pair windows of up to $36$ cells). The near-optimal dual solutions,
+which the project calls \emph{fakes}, are built from genuine vertically periodic strips of real
+period-two configurations joined along seams that no finite window can tell apart from genuine
+continuations~\cite{GoLDC}. Every rule that decides transfers, matchings or flows by inspecting a
+bounded neighbourhood is such a certificate. A proof of the period-two case must therefore contain
+a non-local ingredient.
+
+\paragraph{The half-boundary inequality.} The project's current target is an isoperimetric
+statement, HB (\cref{conj:HB}): for every finite region $Q$, twice the stator excess
+$\#\text{stators}(Q)-\#\text{dead}(Q)$ is at most the number of grid edges leaving $Q$. HB is proved
+for still lifes, implies the period-two density bound, and is equivalent to the existence of an
+orientation of the grid in which every stator, rotor and dead cell receives at most one, two and
+three edges~\cite{GoLDC}. In a configuration of density exactly $1/2$ every such orientation is
+saturated, and the rotors obey the ice rule: two edges in, two out.
+
+\paragraph{This note.} The orientation is a height model, and the purpose of this note is to make
+that dictionary explicit and to extract from it statements that can be tested and, eventually,
+proved. Our contributions are as follows.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Charges and heights} (\cref{sec:orient,sec:height}). A valid orientation is a discrete
+vector field whose divergence is at least a charge $q$ equal to $+2$ on stators, $0$ on rotors and
+$-2$ on dead cells. Rotated by a quarter turn it becomes a height cochain whose curvature is the
+divergence. HB is Gauss's law with a field bounded by one unit per edge.
+\item \emph{Slack is inward flux} (\cref{prop:slack}). For every valid orientation, the slack of
+HB on $Q$ equals the number of boundary edges pointing into $Q$ plus the unused capacity inside $Q$.
+The gluing identity for slack becomes automatic, and tight regions have rigid boundaries.
+\item \emph{Tori} (\cref{sec:torus}). On a torus of density $1/2$ the saturated orientations are
+classified by a flux vector in $\Z^2$, the abelian holonomy of the height cochain. Each flux class
+is a distributive lattice under facial flips, by results of Propp~\cite{Propp} and
+Gon\c{c}alves, Knauer and L\'ev\^eque~\cite{GKL}. We characterize the directions in which the flux
+is frozen (\cref{prop:frozen}) and show that a tight wrapping annulus freezes it
+(\cref{prop:annulus}).
+\item \emph{Conjectures and questions} (\cref{sec:conj}): the realizable fluxes fill a convex
+polygon (\cref{thm:polygon}, proved here); frozen directions come from tight annuli or finite
+tight sets (\cref{thm:frozen}, proved here); the entropy of ground states and of their orientations
+(\cref{q:rough}); and a bounded-repair form of HB that combines short transport paths with bounded
+height changes and implies HB (\cref{conj:repair}, \cref{prop:repairHB}).
+\item \emph{A computational programme} (\cref{sec:program}) designed so that each experiment
+supports or refutes one of these statements.
+\end{enumerate}
+
+\paragraph{What is proved where.} Statements labelled Lemma, Proposition or Corollary are proved
+in this note; they are elementary, and their value lies in the dictionary they set up. Results
+attributed to~\cite{GoLDC} are formalized in Lean~4 or computed exactly in that repository; we
+report them as stated there (commit \texttt{6b96647}, 29 November 2026) and have not re-verified
+them. Everything labelled Conjecture or Question is open.
+
+% =====================================================================
+\section{Setting and background}\label{sec:background}
+
+\subsection{Period-two configurations}
+
+Cells are the points of $\Z^2$. The \emph{king neighbourhood} of $x$ is
+$N(x)=\{y\in\Z^2:0<\|y-x\|_\infty\le1\}$. For $A\subseteq\Z^2$ the Life map is
+\[
+F(A)=\{x:\ |A\cap N(x)|=3\}\ \cup\ \{x\in A:\ |A\cap N(x)|=2\}.
+\]
+A \emph{period-two configuration} is a pair $\sigma=(A,B)$ with $F(A)=B$ and $F(B)=A$; still lifes
+are the case $A=B$. Its cells split into
+\[
+\Sset=A\cap B\ \ (\text{stators}),\qquad
+\Dset=\Z^2\setminus(A\cup B)\ \ (\text{dead cells}),\qquad
+\Rset=A\,\triangle\,B\ \ (\text{rotors}).
+\]
+For a finite $Q\subseteq\Z^2$ write $\#\Sset(Q)=|\Sset\cap Q|$, and similarly for $\Dset$ and
+$\Rset$. Let $\Lambda_n(v)=v+\{0,\dots,n-1\}^2$. The (upper, phase-averaged) density of $\sigma$ is
+\[
+\bar d(\sigma)=\limsup_{n\to\infty}\ \sup_{v\in\Z^2}\ \frac{|A\cap\Lambda_n(v)|+|B\cap\Lambda_n(v)|}{2n^2}.
+\]
+The \emph{period-two density conjecture} is the statement $\bar d(\sigma)\le1/2$ for every
+period-two configuration. This is the case $p=2$ of the target theorem \lean{oscillator\_density}
+of~\cite{GoLDC}, whose density is uniform over the position of the box.
+
+\begin{lemma}\label{lem:density}
+For every finite $\Lambda\subseteq\Z^2$,
+\[
+\frac{|A\cap\Lambda|+|B\cap\Lambda|}{2|\Lambda|}-\frac12=\frac{\#\Sset(\Lambda)-\#\Dset(\Lambda)}{2|\Lambda|}.
+\]
+\end{lemma}
+\begin{proof}
+$|A\cap\Lambda|+|B\cap\Lambda|=2\#\Sset(\Lambda)+\#\Rset(\Lambda)$ and
+$|\Lambda|=\#\Sset(\Lambda)+\#\Rset(\Lambda)+\#\Dset(\Lambda)$.
+\end{proof}
+
+\subsection{What is known}
+
+\Cref{tab:status} lists the results of~\cite{GoLDC} that bear on this note. In addition, exact
+computations reported there find no period-two configuration of density above $1/2$ with vertical
+period at most $9$, in any translation family $(a,b)$ with $|a|+|b|\le11$, or on any torus with at
+most $50$ cells; for all periods, no cycle above $1/2$ exists on tori with at most $32$ cells.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}>{\raggedright}p{0.37\textwidth}>{\raggedright}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.37\textwidth}@{}}
+\toprule
+statement & scope & Lean name in~\cite{GoLDC}\\
+\midrule
+density $\le1/2$ & still lifes~\cite{Elkies} & \lean{elkies\_density}\\
+density $\le1/2$ & period $3$ & \lean{oscillator\_density\_period3}\\
+density $\le0.5089$ & every period & \lean{oscillator\_density\_le\_5089}\\
+density $\le2033/4000$ & period $2$ & \lean{oscillator\_density\_period2\_le}\\
+single phase $\le8/15$, sharp & period $2$ & \lean{period2\_phase\_density\_sup}\\
+HB (\cref{conj:HB}) & still lifes & \lean{stillLife\_half\_boundary}\\
+HB $\Rightarrow$ density $\le1/2$ & period $2$ & \lean{period2\_density\_of\_half\_boundary}\\
+valid orientation $\Rightarrow$ density $\le1/2$ & period $2$ & \lean{period2\_density\_of\_orientation}\\
+still-life flow rule meets the HB node conditions away from rotors & period $2$ & \lean{period2\_need\_le\_net\_of\_rotorFree}\\
+\bottomrule
+\end{tabular}
+\caption{Lean-verified results of~\cite{GoLDC} used in this note (standard axioms only).}
+\label{tab:status}
+\end{table}
+
+\subsection{Local certificates and their limit}\label{sec:barrier}
+
+A local certificate consists of a constant $c$, a finite window $W$ in space-time, and potentials
+$h_i$ on sub-windows, such that for every pattern $P$ on $W$ consistent with the Life rule,
+\[
+P(0)+\textstyle\sum_i\big(h_i(P\circ\tau_i)-h_i(P)\big)\le c,
+\]
+with $\tau_i$ unit translations in space and time. Summed over a box, the spatial terms telescope
+to boundary terms and the temporal ones cancel by periodicity, so the density is at most $c$.
+Optimizing $c$ is a linear program. Its dual variables form a \emph{pseudo-measure}: window
+statistics that are consistent on every overlap the window can see. For period two, the optimal
+values on three-column windows of growing height converge to $c^*_2$, the largest density of a
+shift-invariant measure on period-two orbits (Lean, \lean{Thin.tendsto\_c2thin}). However, no window
+small enough to enumerate reaches $1/2$, and the dual optima are assembled from real strips joined
+at undetectable seams~\cite{GoLDC}. Any fixed-radius discharging rule, matching rule or flow rule is
+a certificate of this kind and inherits the obstruction. The reformulations below therefore aim at
+\emph{existence} statements, which can coordinate information over unbounded distances.
+
+\subsection{The half-boundary inequality}
+
+The \emph{grid graph} has vertex set $\Z^2$ and an edge between $x$ and $y$ when $\|x-y\|_1=1$. For
+finite $Q\subseteq\Z^2$ let $\bd Q$ be the set of edges with exactly one end in $Q$, and $\eQ(Q)$
+the number of edges with both ends in $Q$. Counting edge ends gives $4|Q|=2\eQ(Q)+|\bd Q|$.
+
+\begin{conjecture}[HB; \cite{GoLDC}]\label{conj:HB}
+For every period-two configuration and every finite $Q\subseteq\Z^2$,
+\[
+2\big(\#\Sset(Q)-\#\Dset(Q)\big)\ \le\ |\bd Q|.
+\]
+\end{conjecture}
+
+\begin{proposition}[\cite{GoLDC}]\label{prop:HBdensity}
+If $\sigma$ satisfies \cref{conj:HB}, then $\bar d(\sigma)\le1/2$.
+\end{proposition}
+\begin{proof}
+For $Q=\Lambda_n(v)$ we have $|\bd Q|=4n$, so $\#\Sset(Q)-\#\Dset(Q)\le2n$. By \cref{lem:density}
+the phase-averaged density of the box is at most $1/2+2n/(2n^2)=1/2+1/n$.
+\end{proof}
+
+HB is sharp: a block of four stators has $|\bd Q|=8$. It holds for still lifes, where it is an
+isoperimetric strengthening of Elkies' theorem (\lean{stillLife\_half\_boundary}). For period two
+the repository reports the following evidence. HB holds on all $136\,807$ period-two orbits on tori
+with at most $30$ cells, and on every torus with $31$ to $40$ cells. It holds exactly for every
+configuration of vertical period $3$ to $8$, and for every finite set inside a vertical strip of
+width at most $5$. No violating set fits in an $m\times m$ box for $m\le8$~\cite{GoLDC}. The
+stronger matching statement (an injection from stators to adjacent dead cells) is false: a
+counterexample exists on a $20\times20$ torus. HB permits transport over arbitrary distances and is
+not affected by that counterexample.
+
+% =====================================================================
+\section{Orientations and charges}\label{sec:orient}
+
+\begin{definition}\label{def:cap}
+The \emph{capacity} of a cell is $\cp(x)=1,2,3$ for $x\in\Sset,\Rset,\Dset$, and its \emph{charge} is
+$q(x)=4-2\cp(x)$, which is $+2$, $0$ and $-2$ respectively. Write $\cp(Q)=\sum_{x\in Q}\cp(x)$, and
+define the \emph{slack} of a finite region $Q$ as
+\[
+s(Q)=\tfrac12|\bd Q|-\#\Sset(Q)+\#\Dset(Q).
+\]
+HB says that $s(Q)\ge0$ for every finite $Q$.
+\end{definition}
+
+\begin{lemma}\label{lem:capform}
+$s(Q)=\cp(Q)-\eQ(Q)$. Hence HB holds for $\sigma$ if and only if $\eQ(Q)\le\cp(Q)$ for every
+finite $Q$.
+\end{lemma}
+\begin{proof}
+$\tfrac12|\bd Q|=2|Q|-\eQ(Q)$, and
+$2|Q|-\#\Sset(Q)+\#\Dset(Q)=\#\Sset(Q)+2\#\Rset(Q)+3\#\Dset(Q)=\cp(Q)$.
+\end{proof}
+
+An \emph{orientation} $\omega$ of the grid graph directs every edge. Write $\omega(x\to y)=+1$ if
+the edge $\{x,y\}$ is directed from $x$ to $y$, and $-1$ otherwise. The in-degree $\indeg_\omega(x)$
+counts the edges directed into $x$, and the \emph{divergence} is
+\[
+\dvg\omega(x)=\sum_{y:\|y-x\|_1=1}\omega(x\to y)=4-2\indeg_\omega(x).
+\]
+
+\begin{definition}\label{def:valid}
+An orientation is \emph{valid} for $\sigma$ if $\indeg_\omega\le\cp$ everywhere, and
+\emph{saturated} if $\indeg_\omega=\cp$ everywhere. Equivalently, $\omega$ is valid if and only if
+$\dvg\omega\ge q$, and saturated if and only if $\dvg\omega=q$.
+\end{definition}
+
+\begin{theorem}[Hakimi~\cite{Hakimi}]\label{thm:hakimi}
+A finite graph $H=(V,E)$ with $\cp:V\to\Z_{\ge0}$ has an orientation with $\indeg(v)\le\cp(v)$ for
+every $v$ if and only if $\eQ_H(X)\le\cp(X)$ for every $X\subseteq V$.
+\end{theorem}
+
+\begin{proposition}[orientation form of HB; \cite{GoLDC}]\label{prop:orient}
+A period-two configuration satisfies HB if and only if it has a valid orientation.
+\end{proposition}
+\begin{proof}
+By \cref{lem:capform}, HB is the Hakimi condition for every finite set. If HB holds, then for each
+$n$ the subgraph induced on $\Lambda_n(0)$ has an orientation with in-degrees at most $\cp$
+(\cref{thm:hakimi}); extend it arbitrarily to an orientation $\omega_n$ of all edges. The space $\{\pm1\}^{E}$ is compact, so a subsequence of the $\omega_n$
+converges edgewise. The in-degree constraint at a cell $x$ involves four edges, all of which lie
+in $\Lambda_n(0)$ for large $n$, so it holds in the limit. Conversely, if $\omega$ is valid then
+$\eQ(Q)\le\sum_{x\in Q}\indeg_\omega(x)\le\cp(Q)$, because every edge inside $Q$ points into a cell
+of $Q$. (\Cref{prop:slack} below gives this direction with an exact error term.)
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2.6mm]},thick]
+  % stator
+  \node[circle,fill=black,inner sep=2.4pt] at (0,0) {};
+  \draw[->] (-1.1,0) -- (-0.14,0);
+  \draw[->] (0.14,0) -- (1.1,0);
+  \draw[->] (0,0.14) -- (0,1.1);
+  \draw[->] (0,-0.14) -- (0,-1.1);
+  \node[align=center] at (0,-1.75) {stator\\ in-degree $1$, charge $+2$};
+  % rotor
+  \node[circle,draw,fill=black!35,inner sep=2.4pt] at (4.2,0) {};
+  \draw[->] (3.1,0) -- (4.06,0);
+  \draw[->] (4.34,0) -- (5.3,0);
+  \draw[->] (4.2,-1.1) -- (4.2,-0.14);
+  \draw[->] (4.2,0.14) -- (4.2,1.1);
+  \node[align=center] at (4.2,-1.75) {rotor\\ in-degree $2$, charge $0$};
+  % dead
+  \node[circle,draw,fill=white,inner sep=2.4pt] at (8.4,0) {};
+  \draw[->] (7.3,0) -- (8.26,0);
+  \draw[->] (8.4,-1.1) -- (8.4,-0.14);
+  \draw[->] (8.4,1.1) -- (8.4,0.14);
+  \draw[->] (8.54,0) -- (9.5,0);
+  \node[align=center] at (8.4,-1.75) {dead cell\\ in-degree $3$, charge $-2$};
+\end{tikzpicture}
+\caption{The three vertex types of a saturated orientation. Rotors obey the ice rule; stators and
+dead cells carry charges $\pm2$, like the three-in/one-out ``monopoles'' of spin ice.}
+\label{fig:vertices}
+\end{figure}
+
+\paragraph{Tori.} Let $L\subseteq\Z^2$ be a sublattice of finite index and $T=\Z^2/L$. Throughout,
+we assume that $L$ contains no nonzero vector of $\ell^1$-norm at most $2$, so that the quotient
+grid graph $G_L$ is a simple $4$-regular graph embedded in the torus. An $L$-periodic configuration
+is a configuration on $T$, and $L$-periodic orientations are orientations of $G_L$. Its slack
+$s(Q)$ is defined for $Q\subseteq T$ by the same formula, with $\bd Q$ and $\eQ(Q)$ computed in $G_L$.
+
+\begin{proposition}[saturation at density $1/2$; \cite{GoLDC}]\label{prop:saturation}
+Let $\sigma$ be $L$-periodic. If $\#\Sset(T)>\#\Dset(T)$, then $\sigma$ has no valid $L$-periodic
+orientation. If $\#\Sset(T)=\#\Dset(T)$, then every valid $L$-periodic orientation is saturated: every
+stator has in-degree $1$, every rotor in-degree $2$ (the ice rule), and every dead cell in-degree $3$.
+\end{proposition}
+\begin{proof}
+$G_L$ has $2|T|$ edges, and $\cp(T)=2|T|+\#\Dset(T)-\#\Sset(T)$. Every edge contributes to exactly one
+in-degree, so $\sum_x\indeg_\omega(x)=2|T|$. If $\#\Sset(T)>\#\Dset(T)$ this exceeds $\cp(T)$. If
+$\#\Sset(T)=\#\Dset(T)$, the constraints $\indeg_\omega\le\cp$ add up to equality, so each holds
+with equality.
+\end{proof}
+
+\begin{remark}[ice with charges]\label{rem:ice}
+\Cref{prop:saturation} says that a density-$1/2$ configuration together with a valid orientation
+is a configuration of the six-vertex model, or square ice~\cite{Lieb,Baxter}, at the rotors, and
+of charged vertices at stators and dead cells (\cref{fig:vertices}). In spin ice the three-in/one-out
+vertices are the emergent magnetic monopoles~\cite{CMS}. Here the positions of the charges are not
+free: they are fixed by the Life configuration. The orientation is an auxiliary object that
+certifies the density. This separation between a constrained \emph{charge configuration} and a
+free \emph{field} carrying it is what makes height-function methods available.
+\end{remark}
+
+% =====================================================================
+\section{Height functions and Gauss's law}\label{sec:height}
+
+\subsection{The height cochain}
+
+The faces of the grid graph are the unit squares; we index them by their centres
+$\mathcal F=\Z^2+(\tfrac12,\tfrac12)$. Every edge $\{x,y\}$ is crossed by exactly one dual edge
+between the two faces on either side of it.
+
+\begin{definition}\label{def:height}
+Let $\omega$ be an orientation. For a dual edge traversed from face $f$ to face $f'$, crossing the
+primal edge $\{x,y\}$ with $x$ on the left and $y$ on the right of the direction of travel, set
+\[
+\alpha_\omega(f\to f')=\omega(x\to y)\in\{\pm1\}.
+\]
+Then $\alpha_\omega(f'\to f)=-\alpha_\omega(f\to f')$, so $\alpha_\omega$ is an integer $1$-cochain
+on the dual graph. We call it the \emph{height cochain} of $\omega$.
+\end{definition}
+
+\begin{lemma}[curvature is divergence]\label{lem:curv}
+Going once counterclockwise around a cell $x$ through its four surrounding faces,
+\[
+\oint_{\circlearrowleft x}\alpha_\omega=\dvg\omega(x).
+\]
+In particular, for a saturated orientation the curvature of $\alpha_\omega$ is the charge: $+2$ at
+stators, $0$ at rotors and $-2$ at dead cells.
+\end{lemma}
+\begin{proof}
+On a counterclockwise loop around $x$, the cell $x$ is on the left of each of the four dual edges,
+which cross the four edges at $x$. Each contributes $\omega(x\to y)$.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2.6mm]},scale=2.1]
+  \foreach \p in {(1,0),(-1,0),(0,1),(0,-1)} \node[circle,draw,fill=white,inner sep=1.8pt] at \p {};
+  \node[circle,fill=black,inner sep=2.3pt] at (0,0) {};
+  \node at (-0.17,-0.17) {$x$};
+  \draw[->,thick] (0.08,0) -- (0.92,0);
+  \draw[->,thick] (0,0.08) -- (0,0.92);
+  \draw[->,thick] (0,-0.08) -- (0,-0.92);
+  \draw[->,thick] (-0.92,0) -- (-0.08,0);
+  \foreach \p in {(0.5,0.5),(-0.5,0.5),(-0.5,-0.5),(0.5,-0.5)} \node[draw,rectangle,inner sep=2pt,fill=black!15] at \p {};
+  \draw[->,dashed,blue!60!black,thick] (0.5,-0.44) -- (0.5,0.44);
+  \draw[->,dashed,blue!60!black,thick] (0.44,0.5) -- (-0.44,0.5);
+  \draw[->,dashed,blue!60!black,thick] (-0.5,0.44) -- (-0.5,-0.44);
+  \draw[->,dashed,blue!60!black,thick] (-0.44,-0.5) -- (0.44,-0.5);
+  \node[blue!60!black,font=\small] at (0.64,0.24) {$+1$};
+  \node[blue!60!black,font=\small] at (0.24,0.63) {$+1$};
+  \node[blue!60!black,font=\small] at (-0.66,-0.24) {$-1$};
+  \node[blue!60!black,font=\small] at (-0.24,-0.63) {$+1$};
+  \node[align=left,anchor=west,font=\small] at (1.3,0) {counterclockwise loop\\ through the four faces:\\[2pt] $\oint\alpha_\omega=3-1=2=\dvg\omega(x)$};
+\end{tikzpicture}
+\caption{The height cochain around a stator $x$ with three outgoing edges and one incoming edge
+(\cref{lem:curv}). Faces are the shaded squares; the dashed loop crosses each edge at $x$ with $x$
+on its left.}
+\label{fig:loop}
+\end{figure}
+
+On any simply connected region of the dual containing no stator and no dead cell of $\sigma$, a
+saturated $\alpha_\omega$ is closed and hence equals $dh$ for an integer function $h$ on faces that
+changes by $\pm1$ across every edge. This is the height function of square ice~\cite{vBeijeren}.
+In general, $h$ winds by $\pm2$ around every charge. Two devices make this precise: relative
+heights (\cref{sec:relheight}) and fluxes on tori (\cref{sec:torus}).
+
+\subsection{Gauss's law and the slack identity}
+
+For a valid orientation $\omega$ and finite $Q$, let $\inw_\omega(Q)$ and $\outw_\omega(Q)$ be the
+numbers of edges of $\bd Q$ directed into and out of $Q$. Let
+$u_\omega(Q)=\sum_{x\in Q}(\cp(x)-\indeg_\omega(x))\ge0$ be the unused capacity in $Q$.
+
+\begin{proposition}[Gauss's law; slack is inward flux]\label{prop:slack}
+For every valid orientation $\omega$ and every finite $Q$,
+\[
+2\big(\#\Sset(Q)-\#\Dset(Q)\big)=\outw_\omega(Q)-\inw_\omega(Q)-2u_\omega(Q),
+\]
+or equivalently
+\[
+s(Q)=\inw_\omega(Q)+u_\omega(Q).
+\]
+The same holds for $Q\subseteq T$ and valid orientations of $G_L$.
+\end{proposition}
+\begin{proof}
+Every edge inside $Q$ contributes once to $\sum_{x\in Q}\indeg_\omega(x)$, and every edge of
+$\bd Q$ contributes once if and only if it points into $Q$. So
+$\sum_{x\in Q}\indeg_\omega(x)=\eQ(Q)+\inw_\omega(Q)$, and \cref{lem:capform} gives
+$s(Q)=\cp(Q)-\eQ(Q)=u_\omega(Q)+\inw_\omega(Q)$. The first form follows from
+$|\bd Q|=\inw_\omega(Q)+\outw_\omega(Q)$.
+\end{proof}
+
+The left-hand form is Gauss's law: the total charge $\sum_{x\in Q}q(x)=2(\#\Sset(Q)-\#\Dset(Q))$
+equals the net flux through $\bd Q$ minus twice the unused capacity. Since the field is bounded by
+one unit per edge, the flux is at most $|\bd Q|$, which is HB.
+
+\begin{corollary}[gluing]\label{cor:gluing}
+Let $Q_1,Q_2$ be disjoint finite regions joined by $k$ edges. Then
+\[
+s(Q_1\cup Q_2)=s(Q_1)+s(Q_2)-k.
+\]
+For every valid $\omega$, the terms split as $\inw_\omega(Q_1\cup Q_2)=\inw_\omega(Q_1)+\inw_\omega(Q_2)-k$
+and $u_\omega(Q_1\cup Q_2)=u_\omega(Q_1)+u_\omega(Q_2)$.
+\end{corollary}
+\begin{proof}
+The first identity follows from \cref{lem:capform}, since $\eQ(Q_1\cup Q_2)=\eQ(Q_1)+\eQ(Q_2)+k$
+and $\cp$ is additive. For the second, each of the $k$ shared edges points into exactly one of
+$Q_1,Q_2$, and it is not a boundary edge of $Q_1\cup Q_2$.
+\end{proof}
+
+\begin{remark}\label{rem:gluing}
+The project's roadmap lists, among its non-local strategies, a lower bound for the slack by local
+boundary terms that add up correctly under gluing~\cite{GoLDC}. \Cref{cor:gluing} shows that the
+inward-edge count of a valid orientation is exactly such a term, and \cref{prop:slack} shows that
+it bounds the slack. Conversely, a system of boundary terms with these properties would amount to a
+valid orientation. The gluing route and the orientation problem are therefore the same problem, and
+need not be pursued separately.
+\end{remark}
+
+\begin{corollary}[tight regions are rigid]\label{cor:rigid}
+Call $Q$ \emph{tight} if $s(Q)=0$. If $Q$ is tight, then in every valid orientation every edge of
+$\bd Q$ points out of $Q$ and every cell of $Q$ is saturated.
+\end{corollary}
+\begin{proof}
+$s(Q)=\inw_\omega(Q)+u_\omega(Q)$ with both terms non-negative.
+\end{proof}
+
+On a torus with $\#\Sset(T)=\#\Dset(T)$ the whole torus is tight: $\bd T=\emptyset$ and $s(T)=0$.
+\Cref{cor:rigid} then recovers \cref{prop:saturation}, and $s(Q)=\inw_\omega(Q)$ for every
+$Q\subseteq T$ and every valid $\omega$. In all $440$ density-$1/2$ configurations examined
+in~\cite{GoLDC} (all those on tori with at most $30$ cells and twelve larger ones), no finite
+non-wrapping region is tight. In $74$ of them the minimal tight sets of positive excess are full
+rows of stators that wrap around the torus, with a dead row on one side and an alternating row of
+dead cells and rotors on the other (\cref{fig:annulus}). By \cref{cor:rigid}, the boundary edges of
+these rows are rigid in every valid orientation.
+
+\subsection{Relative heights}\label{sec:relheight}
+
+\begin{lemma}\label{lem:relheight}
+Let $\omega,\omega'$ be orientations of the grid graph with the same in-degree at every cell, for
+example two saturated orientations for the same $\sigma$.
+\begin{enumerate}[label=(\alph*)]
+\item There is a function $h=h_{\omega,\omega'}:\mathcal F\to\Z$, unique up to an additive constant,
+with $\alpha_\omega-\alpha_{\omega'}=2\,dh$. It changes by at most $1$ across every dual edge, and
+it changes exactly across the edges on which $\omega$ and $\omega'$ differ.
+\item Reversing a directed facial $4$-cycle (the boundary of a face $f$) in $\omega$ preserves
+all in-degrees and changes $h_{\omega,\omega'}$ by $\pm1$ at $f$ and nowhere else.
+\item The edges on which $\omega$ and $\omega'$ differ, directed as in $\omega$, form an Eulerian
+subgraph of $\omega$: an edge-disjoint union of directed cycles.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) By \cref{lem:curv} the difference $\alpha_\omega-\alpha_{\omega'}$ has zero curvature around
+every cell, so it is closed. The dual of the grid graph is a planar square grid, on which closed
+cochains are exact. Its values lie in $\{0,\pm2\}$, which gives the bound and the description of
+the level lines. (b) The four dual edges at $f$ all change sign, and their values were equal, since
+the cycle is directed. (c) At every cell, the differing edges that point in under $\omega$ are the
+ones that point out under $\omega'$; equality of in-degrees balances them.
+\end{proof}
+
+Part~(b) is the analogue, for orientations, of the local move on Thurston's domino height
+functions~\cite{Thurston}. A facial flip raises or lowers the relative height at one face by one
+unit.
+
+Comparing a valid orientation with a fixed reference orientation gives a third form of HB. Let
+$\omega_{\searrow}$ direct every horizontal edge to the right and every vertical edge downwards.
+Every cell then has in-degree $2$, so $\omega_\searrow$ is a saturated orientation of the
+configuration made only of rotors. A \emph{monotone path} is a lattice path whose steps go right or
+down.
+
+\begin{proposition}[monotone path form of HB]\label{prop:monotone}
+Let $Q$ be a finite region. Every subset of $Q$ satisfies HB if and only if there is a family of
+monotone paths in $Q$, pairwise edge-disjoint, such that every stator of $Q$ is the end of exactly
+one path and every path starts either at a dead cell of $Q$ or on an edge entering $Q$ from the
+left or from above, with no two paths starting at the same dead cell or on the same edge.
+Consequently, a period-two configuration satisfies HB if and only if such a family exists for every
+$n\times n$ box; the box offers $2n$ entering edges.
+\end{proposition}
+\begin{proof}
+By \cref{thm:hakimi}, every subset of $Q$ satisfies HB if and only if the graph induced on $Q$ has
+an orientation $\omega$ with $\indeg_\omega\le c$. Let $b(x)$ be the number of edges entering $Q$
+at $x$ from the left or from above, so that $\omega_\searrow$ restricted to $Q$ gives $x$ in-degree
+$2-b(x)$. Orientations $\omega$ correspond to subsets $P$ of the edges inside $Q$, namely the edges on
+which $\omega$ differs from $\omega_\searrow$. Reversing an edge $x\to y$ of $\omega_\searrow$
+moves one unit of in-degree from $y$ to $x$, so
+$\indeg_\omega(x)=2-b(x)-\mathrm{in}_P(x)+\mathrm{out}_P(x)$, where $\mathrm{in}_P$ and
+$\mathrm{out}_P$ count the edges of $P$ that enter and leave $x$ in the direction of
+$\omega_\searrow$. Add the entering edges to $P$ and call the result $P'$. Then $\indeg_\omega\le c$
+says that $P'$, read as a $0/1$ flow along $\omega_\searrow$, has net inflow at least
+$2-c(x)$ at every cell: at least $1$ at stators, $0$ at rotors and $-1$ at dead cells. Since
+$\omega_\searrow$ is acyclic, $P'$ decomposes into monotone paths, which start where the net inflow
+is negative or on an entering edge, and end where it is positive. Deleting the paths that end at
+rotors or dead cells, or that bring a second unit to a stator, keeps every constraint and leaves a
+family as stated. Conversely, such a family defines $P$, and hence $\omega$.
+\end{proof}
+
+Each stator must therefore be supplied by a dead cell in its upper-left quadrant, or from outside
+the box across its upper or left side, along paths that share no edge. Rotating the reference orientation gives the same statement for each of
+the four quadrants. In this form HB is a Hall-type condition in the ``past light cone'' of each
+stator, with the anti-diagonal direction as time, and a path system can be built by a sweep along
+anti-diagonals. On a $2\times2$ block of stators the four edges entering it from the left and from
+above must all be used, which is the tightness of the block.
+
+% =====================================================================
+\section{Tori: flux, lattices and frozen directions}\label{sec:torus}
+
+Throughout this section, $\sigma$ is $L$-periodic with $\#\Sset(T)=\#\Dset(T)$ and $G_L$ is simple,
+as in \cref{sec:orient}. Let $\Om(\sigma)$ be its set of saturated orientations of $G_L$. By
+\cref{prop:saturation}, these are all its valid periodic orientations, and by \cref{thm:hakimi},
+$\Om(\sigma)\ne\emptyset$ if and only if $\sigma$ satisfies HB on $T$. The repository finds
+$\Om(\sigma)\neq\emptyset$ for all $440$ known density-$1/2$ configurations~\cite{GoLDC}.
+
+\subsection{Flux}
+
+\begin{definition}\label{def:flux}
+For a closed directed walk $\gamma$ in the dual graph $G_L^*$, the \emph{flux} of $\omega$ across
+$\gamma$ is $\Phi_\gamma(\omega)=\sum_{f\to f'\in\gamma}\alpha_\omega(f\to f')$. It is the number of
+edges of $\omega$ crossing $\gamma$ from left to right minus the number crossing from right to left.
+\end{definition}
+
+\begin{lemma}\label{lem:flux}
+Let $\gamma$ have length $\ell$.
+\begin{enumerate}[label=(\alph*)]
+\item $|\Phi_\gamma(\omega)|\le\ell$ and $\Phi_\gamma(\omega)\equiv\ell\pmod2$.
+\item If $\gamma-\gamma'$ is the boundary of the integer $2$-chain $\sum_x n_x\,x^*$, where $x^*$ is
+the dual cell around $x$, then $\Phi_\gamma(\omega)-\Phi_{\gamma'}(\omega)=\sum_x n_x\dvg\omega(x)$.
+For $\omega\in\Om(\sigma)$ this equals $\sum_x n_x\,q(x)$, which does not depend on $\omega$.
+\item For $\omega,\omega'\in\Om(\sigma)$ let $D$ be the set of edges where they differ, directed as
+in $\omega$. Then $\Phi_\gamma(\omega')-\Phi_\gamma(\omega)=-2\,I(D,\gamma)$, where $I(D,\gamma)$ is
+the algebraic number of crossings of $D$ with $\gamma$ (left to right counts $+1$).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) Each term is $\pm1$. (b) Linearity and \cref{lem:curv}. (c) Reversing an edge that crosses
+$\gamma$ negates its contribution.
+\end{proof}
+
+Fix simple closed dual curves $\gamma_1,\gamma_2$ whose classes form a basis of
+$H_1(T;\Z)\cong\Z^2$. The \emph{flux vector} of $\omega$ is
+$\mathbf F(\omega)=(\Phi_{\gamma_1}(\omega),\Phi_{\gamma_2}(\omega))\in\Z^2$, and the \emph{flux set}
+of $\sigma$ is
+\[
+\Phi(\sigma)=\{\mathbf F(\omega):\omega\in\Om(\sigma)\}.
+\]
+By \cref{lem:flux}(b), other choices of representative curves translate $\Phi(\sigma)$, and by
+\cref{lem:flux}(c), $\Phi(\sigma)$ lies in one coset of $2\Z^2$. Two saturated orientations have
+the same flux vector if and only if their difference $D$ has zero intersection with $\gamma_1$ and
+$\gamma_2$. On the torus that means $D$ is null-homologous, which is the notion of
+\emph{homologous orientations} in~\cite{GKL}. It also means that the closed cochain
+$\alpha_\omega-\alpha_{\omega'}$ is exact on $T$: a global relative height function, as in
+\cref{lem:relheight}(a), exists on the torus exactly within a flux class. The flux vector is the
+abelian holonomy of the height cochain. It plays the role here that the boundary-word invariant of
+the Conway--Lagarias tiling group plays for tilings~\cite{ConwayLagarias,Thurston}, and that the
+slope of the height function plays for dimer covers of a torus~\cite{CKP,KOS}.
+
+\subsection{Each flux class is a distributive lattice}
+
+\begin{theorem}[Propp; Gon\c{c}alves--Knauer--L\'ev\^eque; Zhang--Qian]\label{thm:lattice}
+Let $\mathbf v\in\Phi(\sigma)$ and let $\Om_{\mathbf v}(\sigma)$ be the set of saturated orientations
+with flux vector $\mathbf v$. Fix a face $f_0$.
+\begin{enumerate}[label=(\roman*)]
+\item $\Om_{\mathbf v}(\sigma)$, ordered relative to $f_0$, is a distributive
+lattice~\cite[Thm.~4.7]{GKL}, \cite{Propp}. Its covering relations reverse the directed boundary of
+a face of the map obtained from $G_L$ by deleting the edges that are rigid in
+$\Om_{\mathbf v}(\sigma)$ (such a face may be a union of faces of $G_L$), other than the face
+containing $f_0$~\cite[\S4.2]{GKL}.
+\item Two saturated orientations are connected by a finite sequence of reversals of directed
+facial cycles if and only if they have the same flux vector~\cite{ZhangQian}.
+\item An edge has the same direction in every element of $\Om_{\mathbf v}(\sigma)$ if and only if it
+lies in no null-homologous directed subgraph of one (equivalently, every) element~\cite[Lemma~4.8]{GKL}.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+By the discussion above, $\Om_{\mathbf v}(\sigma)$ is the set of orientations of the toroidal map
+$G_L$ that are homologous to any one of its members. Conversely, every orientation homologous to a
+member of $\Om_{\mathbf v}(\sigma)$ is saturated: a null-homologous directed subgraph is a $1$-cycle,
+hence balanced at every cell, so reversing it preserves in-degrees. The cited results apply to maps on orientable surfaces;
+Propp's theorem enters through the dual map, as explained in~\cite[\S4.2]{GKL}. In the plane,
+the corresponding statement for orientations with prescribed out-degrees is due to
+Felsner~\cite{Felsner}, and all these lattices are instances of the $\Delta$-bond lattices of
+Felsner and Knauer~\cite{FelsnerKnauer}.
+\end{proof}
+
+\begin{remark}[what the lattice offers]\label{rem:lattice}
+First, it gives a \emph{canonical witness}. The minimal element of $\Om_{\mathbf v}(\sigma)$ with
+respect to $f_0$ is determined by $\sigma$, $\mathbf v$ and $f_0$, but in general not by any bounded
+neighbourhood of a given edge. It is a canonical, non-local choice of HB orientation, which is the
+kind of object \cref{sec:barrier} says a proof requires. Second, it gives a \emph{complete set of
+moves}. Within a flux class, facial flips connect all saturated orientations, and each changes a
+relative height at one face by one unit (\cref{lem:relheight}(b)). Changing the flux class requires
+reversing a directed cycle with nonzero intersection with $\gamma_1$ or $\gamma_2$. A repair
+procedure that must move between valid orientations therefore needs only these two kinds of move.
+Third, Propp constructs the lattice through height functions~\cite{Propp}, so the
+lifts and heights asked for in this programme come with the lattice structure rather than having to
+be designed.
+\end{remark}
+
+\subsection{The flux polygon}\label{sec:polygon}
+
+A \emph{fractional saturated orientation} assigns to every directed edge $x\to y$ a number
+$\theta(x\to y)\in[0,1]$ with $\theta(x\to y)+\theta(y\to x)=1$ and $\sum_y\theta(y\to x)=\cp(x)$ at
+every cell. Fluxes are defined for $\theta$ as for orientations and are linear in $\theta$. Let
+$P(\sigma)\subset\R^2$ be the set of flux vectors of fractional saturated orientations. It is a
+convex polygon, possibly degenerate, being a linear image of a polytope, and it contains
+$\Phi(\sigma)$. For a closed walk $W$ in $G_L^*$ write $|W|$ for its length. By \cref{lem:flux}(b),
+the flux across $W$ is an affine function $\ell_W$ of the flux vector: $\Phi_W(\theta)=\ell_W(\mathbf F(\theta))$,
+where $\ell_W$ depends only on $\sigma$ and the homology class of $W$.
+
+\begin{theorem}[flux polygon]\label{thm:polygon}
+Let $\sigma$ be $L$-periodic with $\#\Sset(T)=\#\Dset(T)$ and $\Om(\sigma)\ne\emptyset$, and let
+$\omega_0\in\Om(\sigma)$. Then
+\[
+P(\sigma)=\big\{\mathbf v\in\R^2:\ |\ell_W(\mathbf v)|\le|W|\text{ for every non-contractible simple closed curve }W\text{ in }G_L^*\big\},
+\]
+and
+\[
+\Phi(\sigma)=P(\sigma)\cap\big(\mathbf F(\omega_0)+2\Z^2\big).
+\]
+In words: the realizable flux vectors are all lattice points of the correct parity in a convex
+polygon, and the polygon is cut out by the requirement that no closed curve carries more flux than
+its length.
+\end{theorem}
+\begin{proof}
+\emph{Circulations.} For a fractional saturated $\theta$ let $f(a)=\theta(\bar a)$ for each arc $a$
+of $\omega_0$, where $\bar a$ is the reversed arc: $f(a)$ is the amount by which $\theta$ reverses
+$a$. Both $\theta$ and $\omega_0$ give every cell $x$ in-degree $\cp(x)$, which says that $f$ is a
+circulation on the directed graph $\omega_0$ with $0\le f\le1$. Conversely, every such circulation
+defines a fractional saturated orientation, which is integral when $f$ is. For a closed dual walk
+$W$ let $f(W)$ be the sum of $f$ over the arcs of $\omega_0$ crossing $W$ from left to right minus
+the sum over those crossing from right to left. Then
+\begin{equation}\label{eq:fluxshift}
+\Phi_W(\theta)=\Phi_W(\omega_0)-2f(W).
+\end{equation}
+Since $f$ is a circulation, $f(W)$ depends only on the homology class of $W$, and linearly; write
+$f(W)=\langle\mathbf h,[W]\rangle$, where $\mathbf h=(f(\gamma_1),f(\gamma_2))$ determines the linear
+form. By \eqref{eq:fluxshift}, $\mathbf h=(\mathbf F(\omega_0)-\mathbf F(\theta))/2$, which is integral
+exactly when $\mathbf F(\theta)\in\mathbf F(\omega_0)+2\Z^2$.
+
+\emph{Potentials.} Lift $f$ to the periodic grid $\Z^2$ and define $g$ on the faces $\mathcal F$ by
+$g(\varphi)=f(\pi)$ for any dual path $\pi$ from a fixed face $\varphi_0$ to $\varphi$. This does not
+depend on $\pi$, because $f$ is a circulation and the plane is simply connected. Its periods are
+$g(\varphi+\lambda)-g(\varphi)=\langle\mathbf h,\lambda\rangle$ for $\lambda\in L$, and across every
+arc $a$ of $\omega_0$ it satisfies $0\le g(\varphi_{\mathrm R}(a))-g(\varphi_{\mathrm L}(a))\le1$, with
+$\varphi_{\mathrm L},\varphi_{\mathrm R}$ the faces to the left and right of $a$. Conversely, every
+$g$ with these periods and bounds is the potential of a circulation $f$ with $0\le f\le1$ and
+$f(W)=\langle\mathbf h,[W]\rangle$.
+
+\emph{Integrality.} Choose representatives $\rho$ of the faces modulo $L$ and write
+$g(\rho+\lambda)=G(\rho)+\langle\mathbf h,\lambda\rangle$. The bounds become a finite system of
+difference constraints $G(\rho')-G(\rho)\le b_{\rho\rho'}$ on the faces of $G_L^*$, with constants
+$b$ in $\{0,1\}+\langle\mathbf h,L\rangle$. Such a system has a real solution if and only if its
+constraint graph has no cycle of negative total weight, and then the shortest-path distances from
+an added source are a solution~\cite[Thm.~8.2]{SchrijverCO}. If $\mathbf h$ is integral these
+distances are integers. So if $\mathbf v\in P(\sigma)\cap(\mathbf F(\omega_0)+2\Z^2)$, a fractional
+$\theta$ with flux $\mathbf v$ yields an integer $G$, hence an integral circulation $f$ with the same
+$\mathbf h$, hence a saturated orientation with flux $\mathbf v$. This proves the second identity.
+
+\emph{The inequalities.} The cycles of the constraint graph are the closed dual walks $W$. Summing
+the bounds along $W$ shows that its weight is non-negative exactly when
+$-\mathrm{rl}(W)\le\langle\mathbf h,[W]\rangle\le\mathrm{lr}(W)$, where $\mathrm{lr}(W)$ and
+$\mathrm{rl}(W)$ count the arcs of $\omega_0$ crossing $W$ from left to right and from right to
+left. Since $\Phi_W(\omega_0)=\mathrm{lr}(W)-\mathrm{rl}(W)$ and $|W|=\mathrm{lr}(W)+\mathrm{rl}(W)$,
+\eqref{eq:fluxshift} turns this into $|\Phi_W(\theta)|\le|W|$. A negative cycle exists if and only
+if a negative simple cycle does, and simple closed dual walks are simple closed curves. For a
+contractible curve around a region $Q$, the inequality reads $2|\#\Sset(Q)-\#\Dset(Q)|\le|\bd Q|$. It
+holds because $\Om(\sigma)\neq\emptyset$ gives HB for $Q$ and for its complement, whose charge is the
+negative of that of $Q$. This proves the first identity.
+\end{proof}
+
+The theorem settles the question raised by the analogy with dimers~\cite{KOS}: the flux set has no
+holes. The polygon $P(\sigma)$ is a compact invariant of a ground state, computable by shortest paths
+on the dual graph. Its degenerations are the frozen directions.
+
+\subsection{Frozen directions}
+
+\begin{definition}
+Let $\gamma$ be a simple closed dual curve whose class is primitive. The flux of $\sigma$ is
+\emph{frozen in direction $\gamma$} if $\Phi_\gamma$ is constant on $\Om(\sigma)$.
+\end{definition}
+
+Let $\pi:\tilde T\to T$ be the infinite cyclic cover corresponding to the homomorphism
+$H_1(T;\Z)\to\Z$, $c\mapsto I(c,\gamma)$. Combinatorially, $\tilde T$ is a cylinder with two ends.
+The curve $\gamma$ has $I(\gamma,\gamma)=0$, so it lifts to closed curves $\tilde\gamma_k$,
+$k\in\Z$, around the cylinder. Let $\Delta_k$ be the band of cells between $\tilde\gamma_k$ and
+$\tilde\gamma_{k+1}$; each $\Delta_k$ is a fundamental domain, and every edge joins cells in the same
+band or in adjacent bands.
+
+\begin{proposition}[frozen directions]\label{prop:frozen}
+For $\omega_0\in\Om(\sigma)$ the following are equivalent.
+\begin{enumerate}[label=(\alph*)]
+\item The flux is frozen in direction $\gamma$.
+\item No directed cycle of $\omega_0$ has nonzero intersection number with $\gamma$.
+\item There is a finite set $B\subset\tilde T$ that separates the two ends of $\tilde T$ such that no
+edge of the lift $\tilde\omega_0$ leaves $B$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a)$\Leftrightarrow$(b). By \cref{lem:relheight}(c) and \cref{lem:flux}(c), every $\omega\in\Om(\sigma)$
+is obtained from $\omega_0$ by reversing an edge-disjoint union $D$ of directed cycles of
+$\omega_0$, and $\Phi_\gamma(\omega)=\Phi_\gamma(\omega_0)-2I(D,\gamma)$. Conversely, reversing any
+directed cycle of $\omega_0$ preserves in-degrees and so gives an element of $\Om(\sigma)$.
+
+(b)$\Rightarrow$(c). A simple directed path in $\tilde T$ cannot contain two lifts $\tilde v$ and
+$\tau^m\tilde v$ ($m\ne0$) of the same cell. Otherwise it would project to a directed closed walk
+with intersection number $m$, and that walk decomposes into directed cycles one of which has nonzero
+intersection number. Hence simple directed paths have at most $|T|$ cells, and a directed path
+moves at most $|T|$ bands. Let $W_\uparrow$ be the set of cells reachable by directed paths from
+$\bigcup_{k\ge0}\Delta_k$, and $W_\downarrow$ the set reachable from $\bigcup_{k\le0}\Delta_k$.
+Both sets are closed under out-edges. $W_\uparrow$ lies in the bands with $k\ge-|T|$ and
+$W_\downarrow$ in those with $k\le|T|$. Thus $B=W_\uparrow\cap W_\downarrow$ is finite, contains
+$\Delta_0$ (so it separates the ends), and is closed under out-edges.
+
+(c)$\Rightarrow$(b). Suppose a directed cycle $C$ of $\omega_0$ has $I(C,\gamma)=m\ne0$.
+Concatenating its lifts gives a bi-infinite directed walk in $\tilde T$ that tends to one end in
+the past and to the other in the future. It must meet the separating set $B$, and since $B$ is
+finite it must later leave $B$ along an edge of $\tilde\omega_0$, a contradiction.
+\end{proof}
+
+\begin{definition}
+A \emph{wrapping annulus} in direction $\gamma$ is a set $A\subseteq T$ of cells whose edge boundary
+$\bd A$ is exactly the set of edges crossed by two disjoint simple closed dual curves
+$\gamma_+,\gamma_-$, each homologous to $\pm\gamma$.
+\end{definition}
+
+\begin{proposition}[tight annuli freeze the flux]\label{prop:annulus}
+If $\sigma$ has a tight wrapping annulus $A$ in direction $\gamma$, then the flux is frozen in
+direction $\gamma$. Moreover, every $\omega\in\Om(\sigma)$ has flux $|\gamma_\pm|$ out of $A$ across
+each of $\gamma_+$ and $\gamma_-$.
+\end{proposition}
+\begin{proof}
+By \cref{cor:rigid}, every edge of $\bd A$ points out of $A$ in every saturated orientation, which
+gives the second statement. Let $C$ be a directed cycle with $I(C,\gamma)\ne0$. Homologous curves
+have equal intersection numbers, so $I(C,\gamma_+)\ne0$ and $C$ crosses $\gamma_+$, that is,
+traverses an edge of $\bd A$. That edge leaves $A$, so $C$ visits $A$ and its complement. Being
+closed, $C$ must also enter $A$ through an edge of $\bd A$, but no edge of $\bd A$ points into $A$.
+Conclude with \cref{prop:frozen}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>={Stealth[length=2.2mm]},xscale=0.95,yscale=0.95]
+  \foreach \i in {0,...,8} {
+    \node[circle,draw,fill=white,inner sep=1.7pt] at (\i,-1) {};
+    \node[circle,fill=black,inner sep=2.1pt] at (\i,0) {};
+    \draw[->,thick] (\i,0.12) -- (\i,0.86);
+    \draw[->,thick] (\i,-0.12) -- (\i,-0.86);
+  }
+  \foreach \i in {0,...,7} \draw[->,thick] (\i+0.12,0) -- (\i+0.88,0);
+  \foreach \i in {0,2,4,6,8} \node[circle,draw,fill=white,inner sep=1.7pt] at (\i,1) {};
+  \foreach \i/\l in {1/a,3/b,5/a,7/b} \node[circle,draw,fill=black!30,inner sep=1.8pt,label={[font=\small,inner sep=1pt]above:$\l$}] at (\i,1) {};
+  \draw[dashed,blue!60!black] (-0.6,0.5) -- (8.6,0.5) node[right] {$\gamma_+$};
+  \draw[dashed,blue!60!black] (-0.6,-0.5) -- (8.6,-0.5) node[right] {$\gamma_-$};
+  \node[left] at (-0.7,0) {$A$};
+  \node at (4,-1.6) {\small rows continue periodically to the left and right (the row wraps around the torus)};
+\end{tikzpicture}
+\caption{A tight wrapping row of stators (black) between a dead row (white) and an alternating row
+of dead cells and rotors ($a$, $b$: live in the first or second generation only), the shape of the
+minimal tight sets found in~\cite{GoLDC}. In every saturated orientation the vertical edges point
+out of the row (\cref{cor:rigid}). Each stator then has one incoming horizontal edge, so the row
+itself is a directed cycle.}
+\label{fig:annulus}
+\end{figure}
+
+\begin{remark}\label{rem:rowcycle}
+In the configuration of \cref{fig:annulus}, each stator of the row has in-degree $1$ and both
+vertical edges directed outward, so exactly one of its two horizontal edges points in. The
+horizontal edges of the row therefore form a directed cycle $C_{\mathrm{row}}$ homologous to
+$\gamma$. Reversing it gives another saturated orientation, and it changes the flux across any
+curve transverse to the row by $\pm2$. Hence in each of the $74$ configurations of~\cite{GoLDC}
+with a tight stator row, the flux set $\Phi(\sigma)$ has a frozen coordinate (along the row) and at
+least two values in the transverse coordinate. This is a concrete prediction for the computation
+E1 of \cref{sec:program}.
+\end{remark}
+
+\Cref{prop:annulus} has a converse up to one alternative.
+
+\begin{theorem}[frozen directions]\label{thm:frozen}
+Let $\sigma$ be as in \cref{thm:polygon}, and suppose that $P(\sigma)$ is a segment along which the
+flux in direction $\gamma$ is constant, $\gamma$ primitive of class $c$. Then:
+\begin{enumerate}[label=(\alph*)]
+\item there are simple closed dual curves $W_+$ and $W_-$ of class $c$ such that, in every saturated
+orientation, every edge crossing $W_+$ crosses it from left to right and every edge crossing $W_-$
+crosses it from right to left;
+\item $\sigma$ has a nonempty tight set $Z\subsetneq T$ each of whose connected components either is
+a wrapping annulus in direction $\gamma$ or lies in a disc.
+\end{enumerate}
+In particular, if no tight set of $\sigma$ has a component that lies in a disc, then $\sigma$ has a
+tight wrapping annulus in direction $\gamma$.
+\end{theorem}
+\begin{proof}
+(a) By the proof of \cref{thm:polygon}, $\mathbf h=(\mathbf F(\omega_0)-\mathbf v)/2$ ranges over the
+polygon $H=\{\mathbf h:\langle\mathbf h,[W]\rangle\le\mathrm{lr}(W)\}$, one inequality for each
+oriented non-contractible simple closed dual curve $W$ (the reversed curve gives the lower bound).
+$H$ is a segment. For a nonempty polyhedron, an inequality holds with equality throughout exactly when
+it carries positive weight in a non-negative combination $\sum_W\mu_W([W],\mathrm{lr}(W))=(0,0)$ of
+the inequalities~\cite[\S8.2]{SchrijverTLIP}. The normals of these implicit equalities span the
+line orthogonal to $H$, so their classes are $\pm c$, and both signs occur. Since
+$\mathrm{lr}\ge0$, every curve in the combination has $\mathrm{lr}(W)=0$: all arcs of $\omega_0$
+cross it from right to left. A curve of class $c$ with this property is $W_-$. The reversal of a
+curve of class $-c$ with this property is $W_+$. The flux across $W_\pm$ is the same for every
+saturated orientation, by \cref{lem:flux}(b) and the hypothesis, and it equals $\pm|W_\pm|$. So every
+saturated orientation crosses $W_\pm$ in the same way.
+
+(b) Work in the cyclic cover $\tilde T$ of \cref{prop:frozen}, a cylinder in which curves of class
+$c$ lift to closed curves separating the two ends; call one end ``up'' and let $\tau$ be the deck
+transformation moving up by one period. Fix lifts $\tilde W_\pm$ and an orientation $\omega$. Every
+edge crossing $\tilde W_+$ points to the side of $\tilde W_+$ facing one end, and every edge crossing
+$\tilde W_-$ points to the side facing the other end; choose ``up'' so that edges cross
+$\tilde W_+$ downwards. Let $X$ be the part of $\tilde T$ below $\tilde W_+$ and $Y$ the part above
+$\tilde W_-$. The edges between $X$ and its complement are exactly those crossing $\tilde W_+$, so no
+edge leaves $X$. Likewise no edge leaves $Y$. For $j\in\Z$ let
+$Z_j=\tilde T\setminus(X\cup\tau^jY)$, the cells above $\tilde W_+$ and below $\tau^j\tilde W_-$.
+It is finite, and no edge enters it, since such an edge would leave $X$ or $\tau^jY$. The sets
+$Z_j$ increase with $j$, are empty for $j\ll0$ and nonempty for $j\gg0$. Let $j_0$ be the least $j$ with
+$Z_j\ne\emptyset$ and $Z=Z_{j_0}$. For $k\ge1$,
+$\tau^{-k}Z\cap Z$ lies above $\tilde W_+$ and below $\tau^{j_0-k}\tilde W_-$, so it lies in
+$Z_{j_0-k}=\emptyset$. Hence the covering map is injective on $Z$, and its image $\pi(Z)$ has no
+entering edge in $T$. By \cref{prop:slack}, with all cells saturated, $s(\pi(Z))=0$. If
+$\pi(Z)=T$, the translates of $Z$ would tile $\tilde T$, and an edge between two of them would enter
+one of them; so $\pi(Z)\ne T$. Each component of $Z$ is a region between the separating curves
+$\tilde W_+$ and $\tau^{j_0}\tilde W_-$, so it either wraps around the cylinder or is bounded by
+arcs of the two curves and lies in a disc. Components of a set with no entering edges have none
+either, so each component of $\pi(Z)$ is tight.
+\end{proof}
+
+When $W_+$ and $W_-$ can be chosen disjoint, $Z$ is the annulus between them. When they must cross,
+the regions between consecutive crossings alternate between lenses with no entering edge (tight)
+and lenses with no leaving edge, and \cref{thm:frozen} produces the former.
+
+% =====================================================================
+\section{Conjectures and questions}\label{sec:conj}
+
+We restate the main target in orientation form, then pose four further problems suggested by the
+dictionary.
+
+\begin{conjecture}[HB, orientation form; \cite{GoLDC}]\label{conj:HBorient}
+Every period-two configuration admits a valid orientation: an orientation of the grid in which
+every stator, rotor and dead cell receives at most $1$, $2$ and $3$ edges respectively.
+\end{conjecture}
+
+By \cref{prop:orient,prop:HBdensity}, \cref{conj:HBorient} implies the period-two density
+conjecture.
+
+\subsection{Frozen directions}
+
+The question whether the realizable fluxes fill a polygon is settled by \cref{thm:polygon}, and
+\cref{thm:frozen} reduces frozen directions to tight sets. Two questions remain.
+
+\begin{question}[finite tight sets in ground states]\label{q:finitetight}
+Can a density-$1/2$ period-two configuration on a torus have a nonempty tight set lying in a disc?
+\end{question}
+
+A negative answer would make tight wrapping annuli the only source of frozen directions with
+one-dimensional flux polygon, by \cref{thm:frozen}. A $2\times2$ block of stators is tight, so the
+question asks whether such blocks, and other finite tight sets, are excluded from ground states. The
+census of~\cite{GoLDC} found none in its $440$ configurations.
+
+\begin{question}[rigid fluxes]\label{q:point}
+Can $P(\sigma)$ be a single point for a density-$1/2$ configuration?
+\end{question}
+
+By the proof of \cref{thm:frozen}(a), a point requires curves of at least two non-parallel classes
+that every saturated orientation crosses in one direction only.
+
+\subsection{Rough or rigid ground states?}
+
+Let $\lambda_w$ be the spectral radius of the \emph{critical graph} of the width-$w$ cylinder
+problem: the graph whose bi-infinite walks are the period-two configurations of vertical period $w$
+and density exactly $1/2$ (this description uses that $1/2$ is the largest density at vertical
+period $w$, which is verified for $w\le9$~\cite{GoLDC}). The archived roadmap of~\cite{GoLDC}
+reports growth rates $1.659$, $1.463$ and $1.554$ for the largest strongly connected component at
+$w=4,5,6$, so that
+\[
+\tfrac1w\log\lambda_w\ \ge\ 0.127,\ 0.076,\ 0.073\qquad(w=4,5,6).
+\]
+Distinct walks give distinct $w\times n$ patterns. The number of $n\times n$ patterns of
+density-$1/2$ period-two configurations is therefore at least $\lambda_n^n$, and
+$\eta:=\limsup_w\frac1w\log\lambda_w$ is a lower bound for the topological entropy of the subshift
+they generate.
+
+\begin{question}[rough or rigid?]\label{q:rough}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item Is $\eta>0$? If so, the density-$1/2$ configurations form a genuinely two-dimensional family
+of positive entropy, which could help explain why the set of window classes they use keeps growing
+with the scale examined~\cite{GoLDC}. If instead $\frac1w\log\lambda_w$ decays like $1/w$, that would
+suggest one-dimensional freedom: rigid backgrounds with sliding line defects.
+\item Do saturated orientations of ground states have positive residual entropy per cell, as in
+square ice~\cite{Lieb}? That is, is $\frac1{|T|}\log|\Om(\sigma)|$ bounded below along ground
+states on tori of growing size? The observation in~\cite{GoLDC} that, on density-$1/2$ tori with
+at most $22$ cells, no edge has a forced direction among the saturated orientations points this
+way.
+\end{enumerate}
+\end{question}
+
+The answers decide which picture a proof should use. Positive answers favour a height-model
+description of ground states, with slopes, frozen directions and fluctuations. Negative answers
+favour a finite calculus of defects on rigid backgrounds.
+
+\subsection{Bounded repair with bounded height}
+
+The repository's main strategy builds an HB flow in two layers~\cite{GoLDC}. An \emph{HB flow} is
+an integer function $\phi$ on directed edges with $\phi(x\to y)=-\phi(y\to x)\in\{-1,0,1\}$ (in
+half-units) and $\dvg\phi\ge q$. Valid orientations are the HB flows with no zero entries. HB flows
+imply HB by the argument of \cref{prop:slack} (\lean{period2\_density\_of\_flow}).
+
+\emph{Layer one} is the local edge-flow rule $\phi_1$ that proves HB for still lifes, applied to
+$\sigma$. It takes values in $\{-1,0,1\}$ and satisfies $\dvg\phi_1\ge q$ at every cell whose
+$21$-cell plus-shaped neighbourhood contains no rotor (Lean,
+\lean{period2\_need\_le\_net\_of\_rotorFree}). Its \emph{shortfall} and \emph{surplus} are
+\[
+\delta^+(x)=\max\big(0,\,q(x)-\dvg\phi_1(x)\big),\qquad
+\delta^-(x)=\max\big(0,\,\dvg\phi_1(x)-q(x)\big),
+\]
+so $\delta^+$ vanishes outside the radius-$2$ zone around the rotors.
+
+For $g:\mathcal F\to\Z$ define the divergence-free flow
+$\rot g(x\to y)=g(f_{\mathrm L})-g(f_{\mathrm R})$, where $f_{\mathrm L}$ and $f_{\mathrm R}$ are the
+faces to the left and right of $x\to y$. The flip of a directed facial cycle at $f$ is
+$\pm\rot\mathbf 1_f$.
+
+\begin{conjecture}[bounded repair]\label{conj:repair}
+There is a constant $K$ such that for every period-two configuration $\sigma$ there exist
+\begin{enumerate}[label=(\roman*)]
+\item a family $\mathcal P$ of directed lattice paths, each of length at most $K$, in which every
+cell $x$ is the start of exactly $\delta^+(x)$ paths and the end of at most $\delta^-(x)$ paths, and
+\item a function $g:\mathcal F\to\Z$ with $|g|\le K$,
+\end{enumerate}
+such that $\phi=\phi_1+\sum_{\pi\in\mathcal P}\mathbf 1_\pi+\rot g$ takes values in $\{-1,0,1\}$ on
+every edge. (Here $\mathbf 1_\pi$ is the unit flow along $\pi$.)
+\end{conjecture}
+
+\begin{proposition}\label{prop:repairHB}
+If $\sigma$ satisfies the conclusion of \cref{conj:repair} for some $K$, then $\phi$ is an HB flow
+for $\sigma$. Consequently $\sigma$ satisfies HB, and $\bar d(\sigma)\le1/2$.
+\end{proposition}
+\begin{proof}
+Since $\dvg\rot g=0$,
+\[
+\dvg\phi(x)=\dvg\phi_1(x)+\#\{\text{paths starting at }x\}-\#\{\text{paths ending at }x\}.
+\]
+If $\dvg\phi_1(x)<q(x)$, then $\delta^-(x)=0$, so no path ends at $x$, and $\delta^+(x)$ paths start
+there, giving $\dvg\phi(x)=q(x)$. Otherwise $\delta^+(x)=0$, no path starts at $x$, at most
+$\delta^-(x)$ paths end there, and $\dvg\phi(x)\ge q(x)$. The bound on the values is assumed.
+\end{proof}
+
+\begin{remark}
+The second-layer searches of~\cite{GoLDC} test a necessary condition for \cref{conj:repair} with
+$g\equiv0$: Hall's condition between shortfall and surplus at distance $K$, with edge capacities
+ignored. No violation was found at radius $2$ on real $12\times12$ and $14\times14$ tori, nor on
+locally consistent patches with charged sets in boxes up to $4\times4$ (a test that is sound for
+every real configuration). With capacities, \cref{conj:repair} is stronger; \cref{sec:program}
+reports its least $K$ on the known ground states. Without the bound on $K$, the case $g\equiv0$ is
+no restriction: if $\phi$ is any HB flow, removing the cycles of a decomposition of $\phi-\phi_1$
+moves every edge value towards $\phi_1$, keeps it in $\{-1,0,1\}$ and keeps the divergence, and
+leaves paths from shortfall to surplus. The height term $\rot g$ allows the layer-one flow to be rerouted, freeing capacity
+along the transport paths at a bounded cost per face. By \cref{thm:lattice}(ii) these are precisely
+the moves that connect orientations within a flux class. The conjecture is an existence statement,
+not a rule of bounded radius, so it is not excluded by the window barrier. By compactness it is
+equivalent to the same statement for all finite patches, which reduces each instance to a finite
+satisfiability problem. A proof would still have to contain the global content of the density
+conjecture, as the repository notes for large regions~\cite{GoLDC}.
+\end{remark}
+
+% =====================================================================
+\section{A computational programme}\label{sec:program}
+
+Each item states what is computed and what each outcome would mean.
+
+\begin{enumerate}[label=\textbf{E\arabic*.},leftmargin=*]
+\item \emph{Flux sets of ground states.} For each of the $440$ known density-$1/2$ configurations,
+compute $\Phi(\sigma)$: one small integer program per candidate flux vector, extending the
+$b$-matching search of the repository's orientation script. Also compute the fractional polygon
+$P(\sigma)$ by linear programming. Equality in every case supports \cref{conj:polygon}, and a hole
+refutes it. \Cref{rem:rowcycle} predicts a frozen coordinate in the $74$ configurations with tight
+stator rows.
+\item \emph{Frozen directions against tight annuli.} For each configuration and each primitive
+direction of small norm, test for frozenness by searching $\omega_0$ for directed cycles with
+nonzero intersection number (\cref{prop:frozen}(b)), and compare with the tight-set census. A frozen
+direction without a tight annulus refutes \cref{conj:frozen}.
+\item \emph{Entropy.} Extend the critical-graph computation to vertical periods $w=7,8$ from the
+existing closure data, and track $\frac1w\log\lambda_w$ (\cref{q:rough}(a)). Separately, count
+saturated orientations exactly on small ground-state tori, by transfer matrices over rows, to
+estimate their residual entropy (\cref{q:rough}(b)).
+\item \emph{Bounded repair.} For the known ground states and for adversarial tori, solve for the
+least $K$ in \cref{conj:repair} by integer programming, first with $g\equiv0$ and then with
+$|g|\le K$. On locally consistent patches the same question is a satisfiability problem whose
+negative answers are theorems for that patch size. A $K$ that stays small on adversarial
+configurations supports the conjecture. Growth of $K$ with system size shows that the second layer
+carries the whole difficulty.
+\item \emph{Lattice minimum against layer one.} On the same configurations, compute the minimal
+element of each flux class (\cref{rem:lattice}). Measure how far it lies from $\phi_1$, both in the
+set of differing edges and in the relative height of their difference away from the rotor zone.
+Agreement except near rotors would suggest a canonical global construction to analyse.
+\end{enumerate}
+
+% =====================================================================
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Bounded displacement.} Replacing $\tfrac12|\bd Q|$ by $C|\bd Q|$ for an unspecified
+constant $C$ turns HB into a \emph{bounded discrepancy} statement. By max-flow/min-cut and
+compactness, it is equivalent to transporting each stator to the dead cells with bounded load per
+edge~\cite{GoLDC}. This is the setting of Laczkovich's theory of uniformly spread sets: a discrete
+set is a bounded perturbation of a lattice if and only if its discrepancy over every finite union
+of unit squares is bounded by a constant times the boundary~\cite{Laczkovich}, with a proof that
+rests on Hall's theorem. Sodin and Tsirelson relate the same property to bounded vector fields of
+prescribed divergence~\cite{SodinTsirelson}. HB is a one-sided comparison between two sets, $\Sset$
+and $\Dset$, with a sharp constant, so these results do not apply directly. Their techniques for
+passing between scales are the natural place to look for the localization lemma sought
+in~\cite{GoLDC}: if an HB violator exists, then one of bounded diameter exists.
+
+\paragraph{Tiling groups.} Thurston derived domino height functions from the Conway--Lagarias
+tiling group~\cite{ConwayLagarias,Thurston}. Here the local constraint is an in-degree constraint,
+which is abelian, so the universal holonomy is the integer-valued height cochain and its flux
+vector on a torus. Nonabelian refinements, which would track the Life configuration itself along
+closed curves, are possible. Their natural use would be to obstruct configurations on particular
+tori. Since all tori with up to $40$ cells (for HB) and $50$ cells (for density) have been examined
+exhaustively~\cite{GoLDC}, we do not pursue them.
+
+\paragraph{Limitations.} Nothing here evades the window barrier for \emph{local} choices. An
+orientation selected by a rule of bounded radius is a window certificate, and the fakes rule out
+such certificates on every window that can be enumerated. The dictionary is useful because it
+organizes \emph{non-local} existence statements: lattices of solutions, frozen directions and
+bounded repairs. HB is stronger than the density conjecture, since it bounds fluctuations as well as
+averages, and it could fail while the conjecture holds. The statements about tori concern periodic
+configurations; passing to the plane requires compactness arguments of the kind used in
+\cref{prop:orient}.
+
+\paragraph{Formalization.} The implication from valid orientations to the density bound is already
+in Lean (\lean{period2\_density\_of\_orientation}). A proof of \cref{conj:HBorient} by any of the
+routes above would need, in addition, Hakimi's theorem or a Hall-type argument together with
+compactness in Lean. The repository already contains Hall's theorem at bounded radius and the
+corresponding compactness argument for still lifes (\lean{stillLife\_matching}).
+
+% =====================================================================
+\begin{thebibliography}{99}\small
+
+\bibitem{Baxter}
+R.~J. Baxter, \emph{Exactly Solved Models in Statistical Mechanics}, Academic Press, London, 1982.
+
+\bibitem{CMS}
+C.~Castelnovo, R.~Moessner and S.~L. Sondhi, Magnetic monopoles in spin ice, \emph{Nature}
+\textbf{451} (2008), no.~7174, 42--45. \doi{10.1038/nature06433}.
+
+\bibitem{CKP}
+H.~Cohn, R.~Kenyon and J.~Propp, A variational principle for domino tilings, \emph{J. Amer. Math.
+Soc.} \textbf{14} (2001), no.~2, 297--346. \doi{10.1090/S0894-0347-00-00355-6}.
+
+\bibitem{ConwayLagarias}
+J.~H. Conway and J.~C. Lagarias, Tiling with polyominoes and combinatorial group theory,
+\emph{J. Combin. Theory Ser.~A} \textbf{53} (1990), no.~2, 183--208.
+\doi{10.1016/0097-3165(90)90057-4}.
+
+\bibitem{Elkies}
+N.~D. Elkies, The still-Life density problem and its generalizations, in \emph{Voronoi's Impact on
+Modern Science}, Book~I (P.~Engel and H.~Syta, eds.), Proc. Inst. Math. Nat. Acad. Sci. Ukraine
+\textbf{21}, Institute of Mathematics, Kyiv, 1998, 228--253; arXiv:math/9905194.
+
+\bibitem{Felsner}
+S.~Felsner, Lattice structures from planar graphs, \emph{Electron. J. Combin.} \textbf{11} (2004),
+no.~1, \#R15. \doi{10.37236/1768}.
+
+\bibitem{FelsnerKnauer}
+S.~Felsner and K.~B. Knauer, ULD-lattices and $\Delta$-bonds, \emph{Combin. Probab. Comput.}
+\textbf{18} (2009), no.~5, 707--724. \doi{10.1017/S0963548309010001}.
+
+\bibitem{Forum}
+ConwayLife.com forum, thread ``Unproven conjectures'', posts of December 2023 -- January 2024
+(including K.~Amling, 9 January 2024); LifeWiki pages ``Problem'' and ``Density''. As summarized
+in~\cite{GoLDC}.
+
+\bibitem{GoLDC}
+\texttt{maomlab/game\_of\_life\_density\_conjecture}, GitHub repository,
+\url{https://github.com/maomlab/game_of_life_density_conjecture}, commit \texttt{6b96647}
+(29 November 2026): \texttt{README.md}, \texttt{ROADMAP.md}, \texttt{docs/RESEARCH\_LOG.md},
+\texttt{paper/half\_boundary/half\_boundary.tex}, and the Lean library \texttt{GolDensity/}.
+
+\bibitem{GKL}
+D.~Gon\c{c}alves, K.~Knauer and B.~L\'ev\^eque, On the structure of Schnyder woods on orientable
+surfaces, \emph{J. Comput. Geom.} \textbf{10} (2019), no.~1, 127--164.
+\doi{10.20382/jocg.v10i1a5}; arXiv:1501.05475.
+
+\bibitem{Hakimi}
+S.~L. Hakimi, On the degrees of the vertices of a directed graph, \emph{J. Franklin Inst.}
+\textbf{279} (1965), no.~4, 290--308. \doi{10.1016/0016-0032(65)90340-6}.
+
+\bibitem{KOS}
+R.~Kenyon, A.~Okounkov and S.~Sheffield, Dimers and amoebae, \emph{Ann. of Math.~(2)} \textbf{163}
+(2006), no.~3, 1019--1056. \doi{10.4007/annals.2006.163.1019}; arXiv:math-ph/0311005.
+
+\bibitem{Laczkovich}
+M.~Laczkovich, Uniformly spread discrete sets in $\R^d$, \emph{J. London Math. Soc.~(2)}
+\textbf{46} (1992), 39--57.
+
+\bibitem{Lieb}
+E.~H. Lieb, Residual entropy of square ice, \emph{Phys. Rev.} \textbf{162} (1967), no.~1, 162--172.
+\doi{10.1103/PhysRev.162.162}.
+
+\bibitem{Propp}
+J.~Propp, Lattice structure for orientations of graphs, \emph{Electron. J. Combin.} \textbf{32}
+(2025), no.~4, \#P4.26. \doi{10.37236/9474}; arXiv:math/0209005.
+
+\bibitem{SchrijverTLIP}
+A.~Schrijver, \emph{Theory of Linear and Integer Programming}, Wiley, Chichester, 1986.
+
+\bibitem{SchrijverCO}
+A.~Schrijver, \emph{Combinatorial Optimization: Polyhedra and Efficiency}, Springer, Berlin, 2003.
+
+\bibitem{SodinTsirelson}
+M.~Sodin and B.~Tsirelson, Uniformly spread measures and vector fields, \emph{Zap. Nauchn. Sem.
+POMI} \textbf{366} (2009), 116--127; English transl.\ in \emph{J. Math. Sci. (N.Y.)} \textbf{165}
+(2010), no.~4, 491--497. \doi{10.1007/s10958-010-9817-0}; arXiv:0801.2505.
+
+\bibitem{Thurston}
+W.~P. Thurston, Conway's tiling groups, \emph{Amer. Math. Monthly} \textbf{97} (1990), no.~8,
+757--773. \doi{10.2307/2324578}.
+
+\bibitem{vBeijeren}
+H.~van Beijeren, Exactly solvable model for the roughening transition of a crystal surface,
+\emph{Phys. Rev. Lett.} \textbf{38} (1977), no.~18, 993--996. \doi{10.1103/PhysRevLett.38.993}.
+
+\bibitem{ZhangQian}
+W.~Zhang and J.~Qian, Flips on homologous orientations of surface graphs with prescribed forbidden
+facial cycles, \emph{Appl. Math. Comput.} \textbf{444} (2023), 127780.
+\doi{10.1016/j.amc.2022.127780}; arXiv:2011.07481.
+
+\end{thebibliography}
+
+\end{document}

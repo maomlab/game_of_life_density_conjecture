@@ -51,10 +51,15 @@ def critical(w, p=2, verbose=True):
         m = lab[s] == k
         vs = np.unique(np.concatenate([s[m], d[m]]))
         loc = {v: i for i, v in enumerate(vs)}
-        A = np.zeros((len(vs), len(vs)))
-        for a_, b_ in zip(s[m], d[m]):
-            A[loc[a_], loc[b_]] += 1
-        rho = max(abs(np.linalg.eigvals(A))) if len(vs) <= 2000 else float('nan')
+        li = np.searchsorted(vs, s[m]); lj = np.searchsorted(vs, d[m])
+        if len(vs) <= 2000:
+            A = np.zeros((len(vs), len(vs)))
+            np.add.at(A, (li, lj), 1)
+            rho = max(abs(np.linalg.eigvals(A)))
+        else:
+            from scipy.sparse.linalg import eigs
+            A = sp.csr_matrix((np.ones(len(li)), (li, lj)), shape=(len(vs), len(vs)))
+            rho = float(max(abs(eigs(A, k=1, which='LM', return_eigenvectors=False, maxiter=100000))))
         comps[int(k)] = (len(vs), int(m.sum()), rho)
     if verbose:
         big = sorted(comps.values(), key=lambda t: -t[0])
