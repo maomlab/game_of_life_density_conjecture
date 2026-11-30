@@ -74,3 +74,5 @@ import GolDensity.HalfBoundaryFlow
 import GolDensity.HalfBoundaryRotor
 import GolDensity.HalfBoundaryOrientation
 import GolDensity.HeightFunctions
+import GolDensity.HeightFunctionsSlack
+import GolDensity.HeightFunctionsPolygon

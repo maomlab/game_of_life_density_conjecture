@@ -122,3 +122,9 @@ import GolDensity
 #print axioms HalfBoundary.round_orientation
 #print axioms HalfBoundary.round_orientation_periodic
 #print axioms HalfBoundary.flux_polygon_integral
+#print axioms HalfBoundary.gauss_law
+#print axioms HalfBoundary.slack_identity
+#print axioms HalfBoundary.tight_rigid
+#print axioms HalfBoundary.polygon_walks
+#print axioms HalfBoundary.polygon_flux
+#print axioms HalfBoundary.polygon_integral
