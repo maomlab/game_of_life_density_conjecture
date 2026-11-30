@@ -166,7 +166,10 @@ inequalities stated for all closed dual walks (\lean{polygon\_walks}, \lean{poly
 \lean{polygon\_integral}); and \cref{thm:frozen}(a) with closed walks whose classes are positive
 multiples of $\pm c$ in place of simple curves of class $\pm c$ (\lean{frozen\_zero\_walks},
 \lean{frozen\_rigid\_along}). Of \cref{thm:frozen}(b), Lean checks that a nonempty proper tight set
-exists (\lean{frozen\_tight}); the description of its components is proved here only. Results
+exists (\lean{frozen\_tight}); the description of its components is proved here only. Of
+\cref{prop:flip}, Lean checks the local part: reversing any union of pairwise disjoint balanced edge
+sets preserves every in-degree, and distinct unions give distinct orientations
+(\lean{flip\_indeg}, \lean{flippable\_family}); the lifting to covers is proved here only. Results
 attributed to~\cite{GoLDC} are formalized in Lean~4 or computed exactly in that repository; we
 report them as stated there (commit \texttt{6b96647}, 29 November 2026) and have not re-verified
 them. Everything labelled Conjecture or Question is open.

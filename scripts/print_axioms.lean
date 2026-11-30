@@ -133,3 +133,5 @@ import GolDensity
 #print axioms HalfBoundary.frozen_rigid_along
 #print axioms HalfBoundary.frozen_rigid_edge
 #print axioms HalfBoundary.frozen_tight
+#print axioms HalfBoundary.flip_indeg
+#print axioms HalfBoundary.flippable_family
