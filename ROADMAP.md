@@ -215,6 +215,10 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   length"), frozen directions ⇒ tight annulus or finite tight set, and the monotone path form of HB
   (edge-disjoint right/down paths from dead cells to stators). The gluing/boundary-potential route
   and the orientation route are the same problem (slack = inward flux + unused capacity).
+  Computed (E1–E4): no flux polygon has a hole; the 74 frozen ground states are exactly the cap
+  classes 2×5 and 2×7, the 65 all-rotor ones (square ice) exactly those filling the flux box; every
+  known ground state has residual entropy ≥ log 2/14 per cell (rigorous, flippable plaquettes);
+  cylinder entropy of the configurations themselves shows no linear growth of log λ_w for w ≤ 7.
 - **Barrier**: no local rule (window certificate) can prove period-2 HB; the flow must be chosen
   non-locally. **Closed**: H1 (false), local rules for period 2, fitted layer-1 rules (worse than
   the proved one), per-component balance of the rotor zone, rotor-avoiding flows.

@@ -987,6 +987,8 @@ $w=4,5,6$, so that
 \[
 \tfrac1w\log\lambda_w\ \ge\ 0.127,\ 0.076,\ 0.073\qquad(w=4,5,6).
 \]
+At $w=7$ a strongly connected component with $70$ states grows at rate $1.732$ (item~E3 of
+\cref{sec:program}), so $\frac17\log\lambda_7\ge0.078$.
 Distinct walks give distinct $w\times n$ patterns. The number of $n\times n$ patterns of
 density-$1/2$ period-two configurations is therefore at least $\lambda_n^n$, and
 $\eta:=\limsup_w\frac1w\log\lambda_w$ is a lower bound for the topological entropy of the subshift
@@ -1006,6 +1008,26 @@ at most $22$ cells, no edge has a forced direction among the saturated orientati
 way.
 \end{enumerate}
 \end{question}
+
+Part~(b) has a simple sufficient condition, which a computation can certify.
+
+\begin{proposition}[flippable cycles give residual entropy]\label{prop:flip}
+Let $\sigma$ be an $L$-periodic configuration of density $1/2$, $T=\Z^2/L$, and suppose that some
+$\omega\in\Om(\sigma)$ contains $k$ pairwise edge-disjoint directed cycles, each null-homotopic on
+$T$. Then the tori $T_m=\Z^2/mL$ satisfy $|\Om_m(\sigma)|\ge2^{km^2}$, where $\Om_m(\sigma)$ is the
+set of saturated orientations of $T_m$, so
+\[
+\frac{1}{|T_m|}\log|\Om_m(\sigma)|\ \ge\ \frac{k\log2}{|T|}\qquad(m\ge1).
+\]
+\end{proposition}
+
+\begin{proof}
+Lift $\omega$ to $T_m$. A null-homotopic cycle on $T$ lifts to $m^2$ closed cycles on $T_m$, one
+for each translation in $L/mL$, and these use pairwise distinct preimages of each edge. Lifts of
+edge-disjoint cycles are edge-disjoint. So the lift of $\omega$ contains $km^2$ edge-disjoint
+directed cycles. Reversing a directed cycle changes no in-degree. Reversals of edge-disjoint cycles
+commute, and distinct sets of reversed cycles give distinct orientations.
+\end{proof}
 
 The answers decide which picture a proof should use. Positive answers favour a height-model
 description of ground states, with slopes, frozen directions and fluctuations. Negative answers
@@ -1101,8 +1123,29 @@ large components, about two hours) the critical graph has $580$ states in $12$ s
 components; the largest ($378$ states) grows at rate $1.667$, and the fastest ($70$ states) at
 $1.732$. So $\log\lambda_w$ lies between $0.38$ and $0.55$ for $w=4,\dots,7$ and shows no linear
 growth. With four widths this weakly favours the second alternative in \cref{q:rough}(a): bounded
-$\log\lambda_w$, hence one-dimensional freedom. Period $8$ remains to be done. Counting saturated orientations on small ground-state tori (\cref{q:rough}(b))
-remains to be done.
+$\log\lambda_w$, hence one-dimensional freedom. Period $8$ remains to be done.
+
+\emph{Residual entropy} (\cref{q:rough}(b); \texttt{search/hb\_ice\_entropy.py}). Reduced to their
+minimal rectangular periods, the $437$ configurations have only $14$ distinct arrays of in-degree
+caps up to symmetry. For each, an integer program finds a saturated orientation of a small cover
+with $k$ edge-disjoint directed plaquettes; each certificate is checked independently. By
+\cref{prop:flip}, every known ground state therefore has residual entropy at least $\log2/14=0.0495$
+per cell, and the bounds range up to $\log2/2$. A column transfer matrix on cylinders of
+circumference up to $14$, checked against brute-force counts, gives entropies per cell between
+$0.09$ and $0.43$ at the largest circumference. Two classes stand out:
+\begin{itemize}
+\item The $65$ configurations in which every cell is a rotor are square ice, and their cylinder
+entropies approach Lieb's constant $\frac32\log\frac43=0.4315$. In square ice, orienting each row
+of horizontal edges and each column of vertical edges uniformly realizes every flux in the box, so
+these $65$ are exactly the $65$ whose flux set fills the box in E1.
+\item The $74$ frozen configurations of E1 are exactly those whose cap array has minimal period
+$2\times5$ or $2\times7$ (or a double of these); this was checked configuration by configuration. For
+them the cylinder entropies fit $\log2/10+0.554/w$ and $\log2/14+0.594/w$ to four digits for every
+computed circumference $w$. So the plaquette bound is sharp there: one free bit per $2\times5$ or
+$2\times7$ block.
+\end{itemize}
+Part~(b) of \cref{q:rough} thus has a positive answer for every known ground state, and the frozen
+ones are the least free.
 \item \emph{Bounded repair.} The least $K$ in \cref{conj:repair} with $g\equiv0$ and edge
 capacities, by a time-layered integer program (\texttt{search/hb\_repair.py}). \emph{Results}: $K\le2$
 on all $437$ ground states (none needs more than $2$ at any size up to $28\times28$), and $K\le2$ on

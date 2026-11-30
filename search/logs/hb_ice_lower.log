@@ -1,0 +1,16 @@
+14 distinct cap arrays: rigorous lower bounds k log 2 / |T| from k edge-disjoint directed plaquettes in one saturated orientation of a cover T
+  1x1 x65: k = 2 on 2x2 (status 0), entropy >= 0.3466
+  2x4 x33: k = 2 on 2x4 (status 0), entropy >= 0.1733
+  2x5 x20: k = 1 on 2x5 (status 0), entropy >= 0.0693
+  2x7 x28: k = 1 on 2x7 (status 0), entropy >= 0.0495
+  4x4 x16: k = 6 on 4x4 (status 0), entropy >= 0.2599
+  2x10 x11: k = 2 on 2x10 (status 0), entropy >= 0.0693
+  5x5 x100: k = 4 on 5x5 (status 0), entropy >= 0.1109
+  2x14 x15: k = 2 on 2x14 (status 0), entropy >= 0.0495
+  6x12 x12: k = 18 on 6x12 (status 0), entropy >= 0.1733
+  7x14 x15: k = 21 on 7x14 (status 0), entropy >= 0.1485
+  5x20 x21: k = 45 on 5x40 (status 0), entropy >= 0.1560
+  8x14 x1: k = 24 on 8x14 (status 0), entropy >= 0.1485
+  5x25 x51: k = 20 on 5x25 (status 0), entropy >= 0.1109
+  12x12 x49: k = 24 on 12x12 (status 0), entropy >= 0.1155
+  smallest lower bound: 0.0495 (360s)

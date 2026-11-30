@@ -401,6 +401,18 @@ version is `height_functions_period2.tex`).
   `search/logs/p2_critical_7.log`): 580 states, 846 edges, 12 components; largest (378 states) grows at
   1.667, fastest (70 states) at 1.732. log λ_w ∈ [0.38, 0.55] for w = 4…7, no linear growth: weakly
   favours bounded log λ_w (one-dimensional freedom, sliding line defects) over η > 0.
+- **Residual entropy of saturated orientations** (q:rough(b); `search/hb_ice_entropy.py`,
+  logs `hb_ice_entropy_14.log`, `hb_ice_lower.log`). At minimal rectangular periods the 437 ground
+  states have only **14 distinct cap arrays** up to symmetry. Rigorous lower bounds (paper
+  Prop. flippable cycles: k edge-disjoint directed null-homotopic cycles in one orientation of T ⇒
+  entropy ≥ k log 2/|T| on all covers): an MIP finds k directed plaquettes, certificate re-checked;
+  **every known ground state has residual entropy ≥ log 2/14 = 0.0495 per cell**. Cylinder transfer
+  matrix (circumference ≤ 14, checked against brute force; reproduces Lieb's 0.4315 for square
+  ice): 0.09–0.43. Structure: the 65 all-rotor configurations are square ice and are exactly the 65
+  whose flux set fills the box (uniform rows/columns realize every flux; 65 = 65); the **74 frozen
+  configurations are exactly the cap classes 2×5 and 2×7** (and doubles; checked one by one), and
+  their cylinder entropies fit log 2/10 + 0.554/w and log 2/14 + 0.594/w, so the plaquette bound is
+  sharp there (one bit per 2×C block).
 - Stopped: layer 2, R = 2, X in a 5×5 box (patch cubes): no cube finished in 22.4 h on 6 workers
   (4×4 took 1.9 h in all).
 
