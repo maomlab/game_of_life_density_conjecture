@@ -364,9 +364,9 @@ variation, G-norm duality, parity obstruction.
   the frozen ones: **every non-frozen known ground state has |q(Q)| ≤ (7/8)|∂Q|**. **Bands**: column
   charge = critical-graph edge weight, so band charges are potential differences, and HB for all
   bands of all density-1/2 configurations of vertical period w ⇔ max V − min V ≤ 2w per component;
-  **spread exactly 2w for w = 4, 5, 6** (a stator column has charge 2w): HB holds for bands, sharp.
-  w = 7 running (critical graph ~2 h). Random closed walks of length ~1000 (16 tori w × ~1000):
-  all satisfy HB, ||q||_G ∈ [0.875, 1].
+  **spread exactly 2w for w = 4, 5, 6, 7** (a stator column has charge 2w; w = 7: 5 169 s,
+  `hb_discrepancy_w7.log`): HB holds for bands, sharp. Random closed walks of length ~1000 (22 tori
+  w × ~1000, w = 4…7): all satisfy HB, ||q||_G ∈ [0.875, 1].
 - **E10, log-concavity**: unweighted counts per flux class are log-concave along (2,0), (0,2),
   (2,±2) on all 13 classes with circumference ≤ 8, supports without holes; the weighted counts fail
   once (8×14 class).

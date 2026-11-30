@@ -224,7 +224,7 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   states; HB = prescribed curvature (first-variation clauses = our existing PRUNE=1), G-norm form.
   Results: m(P) computed for 13 classes (checks 2G/π, log 2/10, log 2/14); G-norm of every non-frozen
   ground state ≤ 7/8; **HB holds for all bands of all density-1/2 configurations of vertical period
-  4–6, sharply** (potential spread = 2w); counts per flux log-concave. The encoding covers only exact
+  4–7, sharply** (potential spread = 2w); counts per flux log-concave. The encoding covers only exact
   balance (parity obstruction), so it is a structure tool for ground states, not a route to HB in general.
 - **Barrier**: no local rule (window certificate) can prove period-2 HB; the flow must be chosen
   non-locally. **Closed**: H1 (false), local rules for period 2, fitted layer-1 rules (worse than
@@ -681,7 +681,7 @@ favourable.
 | 13 | **Max-entropy orientation as the canonical non-local choice** (note: logistic potentials, prop:logistic(b)) | compute the multipliers t on boxes of ground states and of tori ≤ 30 cells; measure how t at a cell responds to changes at distance r | t quasi-local (exponential decay) away from tight sets, or long-range response near them | not started; the barrier says some long-range response must exist, so where it sits is informative |
 | 14 | Determinantal criterion for defects in a rotor background (note: q:coulomb) | Kasteleyn matrix of the all-rotor graph; insert one stator/dead pair; find the sign correction along the string; compare det ratio with existence | a local sign rule with det ≠ 0 ⇔ orientation exists, or a proof that none is local | not started; long shot (Fisher–Stephenson monomer issue) |
 | 15 | Spectral curves of ground states: genus, ovals (note: E7 rest, q:spectral) | P(z, w) with Kasteleyn signs for the 14 classes; singular points; genus | invariants tabulated | m(P) done (signs not needed); low relevance to HB |
-| 16 | Bands at w = 7, 8 (note: E9) | `search/hb_discrepancy.py 7` (running); w = 8 needs the 32-bit column-pair graph (cluster) | spread > 2w (an HB violator) or ≤ 2w | w = 4, 5, 6: spread exactly 2w |
+| 16 | Bands at w = 8 (note: E9) | w = 8 needs the 32-bit column-pair graph (cluster) | spread > 2w (an HB violator) or ≤ 2w | w = 4–7: spread exactly 2w |
 | 17 | Lean: local part of the dimer encoding (gadget table) | finite check by `decide` | proved | optional; Kasteleyn and KOS are out of reach |
 
 Fallback recorded (note: prop:weakHB): any sub-area discrepancy bound (e.g. a logarithmic HB) already
