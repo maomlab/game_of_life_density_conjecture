@@ -413,6 +413,9 @@ version is `height_functions_period2.tex`).
   configurations are exactly the cap classes 2×5 and 2×7** (and doubles; checked one by one), and
   their cylinder entropies fit log 2/10 + 0.554/w and log 2/14 + 0.594/w, so the plaquette bound is
   sharp there (one bit per 2×C block).
+- **E4 is vacuous on ground states**: the radius-2 rotor zone (outside which layer one is proved)
+  covers every cell in 12 of the 14 cap classes and 6/7 of the cells in the 2×7 and 2×14 classes. On ground states
+  layer one constrains nothing; the second layer chooses the whole orientation.
 - Stopped: layer 2, R = 2, X in a 5×5 box (patch cubes): no cube finished in 22.4 h on 6 workers
   (4×4 took 1.9 h in all).
 
