@@ -234,6 +234,7 @@ statement & status\\
 \cref{rem:giusti} (Giusti, Born--Infeld) & cited, as analogy only\\
 \cref{prop:weakHB} (sub-area discrepancy suffices) & proved\\
 random-field and hyperuniformity remarks (\cref{sec:risk}) & \textbf{heuristic}\\
+\cref{prop:flip} (flippable cycles) & proved; local part in Lean\\
 \cref{conj:repair} (bounded repair) & \textbf{open}; \cref{prop:repairHB} proved\\
 \cref{q:finitetight,q:point,q:rough,q:spectral,q:logconcave,q:coulomb} & \textbf{open}\\
 \bottomrule
@@ -1441,11 +1442,16 @@ positive at a maximizer. The consequences are the cases $k=0,\dots,4$ with $q\in
 \end{proof}
 
 \begin{remark}[pruning violator searches]
-By \cref{cor:viollattice} and \cref{prop:firstvar}, a box contains a violator if and only if it
-contains one satisfying the conditions of \cref{prop:firstvar}. Adding these conditions as clauses
-to the satisfiability searches for HB violators of~\cite{GoLDC} is therefore sound, and it removes
-most candidate sets, in particular all sets with holes of one cell, isolated cells, or dead convex
-corners. The effect on running time has not yet been measured (\cref{sec:program}, E8).
+By \cref{cor:viollattice}, if a box contains a violator, then the inclusion-minimal maximizer $Q^*$
+is one. For it the removal inequalities of \cref{prop:firstvar} are strict, since otherwise $Q^*$
+minus a cell would also be a maximizer. With $n$ the number of neighbours in $Q^*$, this means:
+inside $Q^*$, $n>\cp(x)$, so stators have $n\ge2$, rotors $n\ge3$ and dead cells $n=4$; outside
+$Q^*$ but in the box, $n\le\cp(x)$. These clauses are sound, and they remove all sets with holes of
+one cell, isolated cells or dead convex corners. They are the default pruning of the violator
+searches of~\cite{GoLDC} (\texttt{PRUNE=1} in \texttt{search/hb\_violator\_sat.py}), derived there
+by the same exchange argument. On $6\times6$ boxes they reduce the running time from $6\,073$\,s to
+about $50$\,s, a factor of $122$, and they made the $7\times7$ and $8\times8$ box searches
+feasible (\cref{sec:program}, E8).
 \end{remark}
 
 \begin{proposition}[random-field Ising form]\label{prop:rfim}
@@ -1875,8 +1881,8 @@ adversarially need more. Real $10\times10$ tori found by satisfiability to have 
 capacity-free room within distance $1$ (\texttt{search/hb\_repair\_stress.py}) need $K=2$ in $77$ of
 $100$ samples and $K=3$ in $23$. So $K=2$ is not universal. On larger tori the same search gives
 $K=3$ in $15$ of $100$ ($12\times12$, shortfall in a $2\times2$ set), $2$ of $60$ ($12\times12$,
-$3\times3$ set) and $3$ of $40$ ($14\times14$, $3\times3$ set), and never $K\ge4$. The fraction
-needing $K=3$ does not grow with the torus, which is evidence that $K$ stays bounded, but the
+$3\times3$ set), $3$ of $40$ ($14\times14$, $3\times3$ set) and $0$ of $60$ ($16\times16$,
+$2\times2$ set), and never $K\ge4$. The fraction needing $K=3$ decreases with the torus, which is evidence that $K$ stays bounded, but the
 search is adversarial only at distance $1$ and is not exhaustive.
 \item \emph{Lattice minimum against layer one.} On the same configurations, compute the minimal
 element of each flux class (\cref{rem:lattice}). Measure how far it lies from $\phi_1$, both in the
@@ -1892,21 +1898,57 @@ sizes $3\times3$ to $4\times4$ (random, clustered, tight and HB-violating), the 
 matchings of $\Gamma(\sigma)$ equals $\sum_{\omega\in\Om(\sigma)}2^{r(\omega)}$ in every case,
 including $0=0$ for violating patterns. On $200$ random grids, the box graph is planar, the torus
 graph bipartite, and the colour imbalance equals $\#\Sset-\#\Dset$
-(scripts in \texttt{dimer\_encoding/}).
-\item \emph{Spectral curves} (planned). For the $437$ known ground states, build the Kasteleyn matrix
-of $\Gamma(\tilde\sigma)$ with magnetic coordinates and compute $P_\sigma(z,w)$. Record the Newton
-polygon, which should reproduce the flux polygons of E1 (a cross-check of \cref{prop:newton}), the
-genus and real ovals (\cref{thm:KOS}(a)), and $m(P_\sigma)$, compared with $\#\Rset(T)\log2$
-(\cref{cor:entropy}). This addresses \cref{q:spectral} and \cref{q:rough}(b).
-\item \emph{Pruned violator searches} (planned). Add the first-variation clauses of
-\cref{prop:firstvar} to the satisfiability searches for HB violators in boxes, and measure the speed-up
-on the $8\times8$ to $10\times10$ runs of~\cite{GoLDC}.
-\item \emph{Charge discrepancy} (planned). On large ground states (covers of the known tori, and
-long samples from the positive-entropy critical graphs), compute $\max_Q|q(Q)|/|\bd Q|$ over boxes
-and over the violator-optimal sets, and the charge structure factor. Growth with scale would point to
-the risk described in \cref{sec:risk}; a uniform bound supports HB.
-\item \emph{Log-concavity} (planned). Extend \texttt{search/hb\_flux.py} from feasibility to counting
-per flux vector on small ground states, and test \cref{q:logconcave}.
+(scripts in \texttt{dimer\_encoding/}). An independent check on real ground states compares the
+matching count with the weighted count of saturated orientations computed by a column transfer
+matrix, using the weights of \cref{tab:gadgets} rather than the gadgets. The two agree on the minimal
+tori of all cap classes of E3 and their small covers ($11$ tori of up to $25$ cells;
+\texttt{search/hb\_dimer\_check.py}).
+\item \emph{Spectral curves} (in part). By~\cite[Prop.~3.1]{KOS} the coefficients of $P_\sigma$ are,
+up to sign, the weighted counts of saturated orientations in each flux class. The sign is
+$(-1)^{hk}$ up to the substitutions $z\mapsto-z$, $w\mapsto-w$ and a global sign, where $(h,k)$ are
+integer flux coordinates, and the Mahler measure is invariant under those substitutions. So
+$m(P_\sigma)$ can be computed from flux-graded transfer matrices without constructing Kasteleyn signs
+(\texttt{search/hb\_flux\_counts.py}). \emph{Results}, on the minimal tori of the $13$ cap classes of
+E3 with circumference at most $8$:
+\begin{itemize}
+\item Two checks pass. Square ice gives $m(P)=2G/\pi=0.5831$ per cell ($G$ is Catalan's constant):
+the free-fermion square ice is gauge equivalent to $a=b=1$, $c=\sqrt2$, whose entropy is that of
+domino tilings. The frozen classes give exactly $\log2/10$ and $\log2/14$ per cell, matching the
+residual entropies of E3.
+\item In every class $m(P_\sigma)$ lies below the weighted cylinder entropies, which decrease
+towards it.
+\item The sufficient condition $m(P_\sigma)>\#\Rset(T)\log2$ of \cref{cor:entropy} is much weaker
+than the plaquette certificates of E3. It fails for square ice ($0.583<\log2$), and for the class of
+period $2\times4$ it gives only $0.057$ per cell against the certified $0.173$.
+\end{itemize}
+The genus and the real ovals (\cref{q:spectral}) need the curve itself, not only $m(P)$, and remain
+to be computed.
+\item \emph{Pruned violator searches.} \emph{Result}: already in place. The first-variation clauses
+for the inclusion-minimal maximizer are exactly the default pruning of
+\texttt{search/hb\_violator\_sat.py}, with a measured speed-up of $122$ on $6\times6$ boxes. The
+$9\times9$ and $10\times10$ box searches are cluster units of~\cite{GoLDC}.
+\item \emph{Charge discrepancy} (\texttt{search/hb\_discrepancy.py}). \emph{Results}:
+\begin{itemize}
+\item \emph{Known ground states.} The $G$-norm of \cref{prop:gnorm} is invariant under covers (average
+an optimal field over the translations). On the $14$ cap classes it takes the values $0$ (square
+ice), $\frac12$, $\frac23$, $\frac34$, $\frac45$, $\frac78$, and $1$ exactly for the frozen
+classes. So every non-frozen known ground state satisfies $|q(Q)|\le\frac78|\bd Q|$ for every $Q$.
+\item \emph{Bands.} On the critical graph of the width-$w$ cylinder, the weight of an edge is
+$2(\#\Sset-\#\Dset)$ of the added column, so the charge of a band of consecutive columns is a
+difference of potentials $V$. Its boundary consists of the $2w$ edges of its two end cuts. Hence HB
+holds for all bands of all density-$\frac12$ configurations of vertical period $w$ if and only if
+$\max V-\min V\le2w$ on every strongly connected component. For $w=4,5,6$ (and $w=7$ pending)
+the largest spread is exactly $2w$. A single column of stators, which occurs in these critical
+graphs, already has charge $2w$. So HB holds for bands, with no room to spare.
+\item \emph{Random large ground states.} Random closed walks of length about $1000$ in the critical
+graphs give density-$\frac12$ configurations on $w\times n$ tori, $n\approx1000$. All $16$ samples
+($w=4,5,6$) satisfy HB, with $\|q\|_G$ between $0.875$ and $1$, and none exceeds $1$.
+\end{itemize}
+\item \emph{Log-concavity} (\texttt{search/hb\_flux\_counts.py}). \emph{Result}: on the minimal tori of
+the $13$ cap classes with circumference at most $8$ ($5$ to $53$ flux classes each), the unweighted
+counts $N_\sigma$ are log-concave along the directions $(2,0)$, $(0,2)$, $(2,\pm2)$, and their
+supports have no holes. The free-fermion weighted counts fail once, for the class of period
+$8\times14$. \Cref{q:logconcave} stands, with the weighted version excluded on minimal tori.
 \end{enumerate}
 
 % =====================================================================

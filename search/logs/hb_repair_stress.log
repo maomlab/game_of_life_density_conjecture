@@ -58,3 +58,22 @@ N = 14, R = 1, X in 3 x 3: 40 real configurations with no capacity-free repair w
     S....b.SSS..S.
     SSSSS.b...SSS.
     ...a.S.SSS...S
+[1x4] fit on tori <= 22 cells: 1873 cell patterns, 252 edge contexts; Optimal; average defect 0.0226 half-units per cell (3s)
+N = 16, R = 1, X in 2 x 2: 60 real configurations with no capacity-free repair within distance 1; least K with capacities: {2: 60} (3785s)
+  a configuration with K = 2 (S stator, . dead, a/b rotors):
+    aSb.S..SSS.SSS..
+    ...S.SS...S...SS
+    SSS..S..S..SSS..
+    .....S.SSSS....S
+    S.....S....S.SS.
+    S.......S..S.S..
+    SS....S.SSSS..S.
+    .S....SS....SSS.
+    S...SS...SS.....
+    ...S...SS.SSSSSS
+    .S..SSS.S......S
+    .SS.S....SSSS...
+    S...S.......S...
+    SSSS...SSS......
+    ...S.S..S.S...SS
+    aSb..SS...S..S..

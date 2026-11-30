@@ -331,6 +331,49 @@ measurements behind them:
   overwrites; it built a 5×8 box reaching into the free ring and reported a spurious violator. Fixed
   and re-checked against the known square results before any run was recorded.)
 
+### Height functions II: a dimer model, prescribed curvature, and what they give (2026-11-29, night)
+
+Input: a second LLM's revision of the height-function note
+(`paper/height_functions_period2/height_functions_period2_20261129_v2/`, kept as received), written
+from commit 03f3b64 and merged three-way into the current note (30dcb7e; conflicts only in the
+abstract, the contribution list and the programme list). New material: a **dimer encoding** of
+saturated orientations (three planar gadgets; rotors = free-fermion six-vertex, stators/dead =
+colour defects; Kasteleyn determinants, KOS spectral curves, Mahler measure), **HB as prescribed
+curvature** (supermodular violator lattice, first variation, random-field Ising form, G-norm,
+logistic potentials), **what HB adds** (sub-area discrepancy suffices for density; uniformly finite
+homology; Bourgain–Brezis), and programme items E6–E10. Checked by hand: gadget table, first
+variation, G-norm duality, parity obstruction.
+
+- **E6, dimer encoding, independent check** (`search/hb_dimer_check.py`, log `hb_dimer_check.log`):
+  perfect matchings of the gadget graph = free-fermion weighted orientation count (transfer matrix
+  with the paper's table weights, not the gadgets) on the minimal tori of all ground-state cap
+  classes and small covers, 11 tori ≤ 25 cells, 0 mismatches.
+- **E7, Mahler measures** (`search/hb_flux_counts.py`, log `hb_flux_counts.log`): KOS coefficients
+  are ± the weighted counts per flux class, sign (−1)^{hk} up to z → −z, w → −w, and m(P) is invariant
+  under those, so m(P) needs no Kasteleyn signs. Checks: square ice gives **2G/π = 0.5831** per cell
+  (free-fermion ice ≅ dominoes), frozen classes give exactly **log 2/10, log 2/14** (= residual
+  entropy). The bound m(P) > #R log 2 of the note's cor:entropy is much weaker than the plaquette
+  certificates (fails for square ice; 0.057 vs 0.173 for the 2×4 class). Numerical pitfalls met and
+  fixed: grid points on zeros of P; np.roots on (1+w)^12; float cancellation in expanded
+  (1+w)^12 (frozen classes now by exact sympy factorization). Genus/ovals not computed.
+- **E8, pruning**: the first-variation clauses for the inclusion-minimal maximizer are exactly the
+  existing `PRUNE=1` clauses of `hb_violator_sat.py` (122× on 6×6, 2026-11-26). Nothing new to run;
+  the note's remark corrected.
+- **E9, charge discrepancy** (`search/hb_discrepancy.py`, logs `hb_discrepancy_w{4,5,6}.log`):
+  the G-norm of the 14 cap classes (cover-invariant) is 0, 1/2, 2/3, 3/4, 4/5, 7/8, and 1 exactly for
+  the frozen ones: **every non-frozen known ground state has |q(Q)| ≤ (7/8)|∂Q|**. **Bands**: column
+  charge = critical-graph edge weight, so band charges are potential differences, and HB for all
+  bands of all density-1/2 configurations of vertical period w ⇔ max V − min V ≤ 2w per component;
+  **spread exactly 2w for w = 4, 5, 6** (a stator column has charge 2w): HB holds for bands, sharp.
+  w = 7 running (critical graph ~2 h). Random closed walks of length ~1000 (16 tori w × ~1000):
+  all satisfy HB, ||q||_G ∈ [0.875, 1].
+- **E10, log-concavity**: unweighted counts per flux class are log-concave along (2,0), (0,2),
+  (2,±2) on all 13 classes with circumference ≤ 8, supports without holes; the weighted counts fail
+  once (8×14 class).
+- **Repair stress, 16×16** (2×2 sets, 60 samples): K = 2 in all. K = 3 fraction 23% (10×10),
+  15% (12×12), 0% (16×16).
+- Assessment and roadmap: see ROADMAP §4 "Height-function reading" and §6 rows 13–17.
+
 ### Height functions: two theorems, a path form of HB, and bounded repair with capacities (2026-11-29)
 
 Starting point: `paper/height_functions_period2/` (a note reading the HB orientation as a charged

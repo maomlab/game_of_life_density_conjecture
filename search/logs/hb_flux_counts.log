@@ -1,0 +1,23 @@
+2x2 x65: 9 flux classes, total 18 (trace check 18); holes 0; log-concavity violations 0 (weighted 0); m(P)/cells 0.5831, weighted cylinder entropy 0.6931, 0.6140 (2s)
+    N: {(-2, -2): 1, (-2, 0): 2, (-2, 2): 1, (0, -2): 2, (0, 0): 6, (0, 2): 2, (2, -2): 1, (2, 0): 2, (2, 2): 1}
+2x4 x33: 11 flux classes, total 50 (trace check 50); holes 0; log-concavity violations 0 (weighted 0); m(P)/cells 0.4038, weighted cylinder entropy 0.5199, 0.4327 (2s)
+    N: {(-2, -2): 1, (-2, 0): 2, (-2, 2): 1, (0, -4): 1, (0, -2): 10, (0, 0): 20, (0, 2): 10, (0, 4): 1, (2, -2): 1, (2, 0): 2, (2, 2): 1}
+2x5 x20: 5 flux classes, total 32 (trace check 32); holes 0; log-concavity violations 0 (weighted 0); m(P)/cells 0.0693, weighted cylinder entropy 0.3466, 0.2079 (3s)
+    N: {(-2, -5): 2, (-2, -3): 8, (-2, -1): 12, (-2, 1): 8, (-2, 3): 2}
+2x7 x28: 7 flux classes, total 128 (trace check 128); holes 0; log-concavity violations 0 (weighted 0); m(P)/cells 0.0495, weighted cylinder entropy 0.3466, 0.1980 (3s)
+    N: {(-2, -7): 2, (-2, -5): 12, (-2, -3): 30, (-2, -1): 40, (-2, 1): 30, (-2, 3): 12, (-2, 5): 2}
+4x4 x16: 13 flux classes, total 602 (trace check 602); holes 0; log-concavity violations 0 (weighted 0); m(P)/cells 0.4263, weighted cylinder entropy 0.4580, 0.4342 (10s)
+    N: {(-4, 0): 1, (-2, -2): 20, (-2, 0): 68, (-2, 2): 20, (0, -4): 1, (0, -2): 68, (0, 0): 246, (0, 2): 68, (0, 4): 1, (2, -2): 20, (2, 0): 68, (2, 2): 20, (4, 0): 1}
+2x10 x11: 9 flux classes, total 1024 (trace check 1024); holes 0; log-concavity violations 0 (weighted 0); m(P)/cells 0.0693, weighted cylinder entropy 0.3466, 0.2079 (10s)
+    N: {(-2, -8): 4, (-2, -6): 32, (-2, -4): 112, (-2, -2): 224, (-2, 0): 280, (-2, 2): 224, (-2, 4): 112, (-2, 6): 32, (-2, 8): 4}
+5x5 x100: 8 flux classes, total 446 (trace check 446); holes 0; log-concavity violations 0 (weighted 0); m(P)/cells 0.2611, weighted cylinder entropy 0.2840, 0.2669 (28s)
+    N: {(-5, -5): 6, (-5, -3): 58, (-5, -1): 12, (-3, -5): 58, (-3, -3): 204, (-3, -1): 48, (-1, -5): 12, (-1, -3): 48}
+2x14 x15: 13 flux classes, total 16384 (trace check 16384); holes 0; log-concavity violations 0 (weighted 0); m(P)/cells 0.0495, weighted cylinder entropy 0.3466, 0.1980 (28s)
+    N: {(-2, -12): 4, (-2, -10): 48, (-2, -8): 264, (-2, -6): 880, (-2, -4): 1980, (-2, -2): 3168, (-2, 0): 3696, (-2, 2): 3168, (-2, 4): 1980, (-2, 6): 880, (-2, 8): 264, (-2, 10): 48, (-2, 12): 4}
+6x12 x12: 47 flux classes, total 23166664384 (trace check 23166664384); holes 0; log-concavity violations 0 (weighted 0); m(P)/cells 0.3840, weighted cylinder entropy 0.3980 (46s)
+7x14 x15: 53 flux classes, total 6866404646742; holes 0; log-concavity violations 0 (weighted 0); m(P)/cells 0.3447, weighted cylinder entropy 0.3560 (91s)
+5x20 x21: 36 flux classes, total 1341616129498 (trace check 1341616129498); holes 0; log-concavity violations 0 (weighted 0); m(P)/cells 0.3438, weighted cylinder entropy 0.3479, 0.3479 (151s)
+8x14 x1: 43 flux classes, total 20974121442880; holes 0; log-concavity violations 0 (weighted 1); m(P)/cells 0.3214, weighted cylinder entropy 0.3348 (232s)
+5x25 x51: 23 flux classes, total 3278732421512 (trace check 3278732421512); holes 0; log-concavity violations 0 (weighted 0); m(P)/cells 0.2635, weighted cylinder entropy 0.2851, 0.2700 (306s)
+    N: {(-5, -9): 17210368, (-5, -7): 122931200, (-5, -5): 351232000, (-5, -3): 501760000, (-5, -1): 358400000, (-5, 1): 102400000, (-3, -15): 1048576, (-3, -13): 55705600, (-3, -11): 1207336960, (-3, -9): 13814394880, (-3, -7): 90566088960, (-3, -5): 348089347360, (-3, -3): 781500438000, (-3, -1): 1010118896800, (-3, 1): 726042256640, (-3, 3): 266211658270, (-3, 5): 38511025273, (-1, -1): 380204032, (-1, 1): 475255040, (-1, 3): 237627520, (-1, 5): 59406880, (-1, 7): 7425860, (-1, 9): 371293}
+12x12 x49: skipped (circumference > 8)

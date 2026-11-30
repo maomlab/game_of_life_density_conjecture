@@ -1,0 +1,12 @@
+OK  2x2 (class 1x1): matchings 24, weighted orientations 24, orientations 18
+OK  2x4 (class 2x4): matchings 72, weighted orientations 72, orientations 50
+OK  4x4 (class 2x4): matchings 1552, weighted orientations 1552, orientations 602
+OK  2x8 (class 2x4): matchings 4128, weighted orientations 4128, orientations 1778
+OK  2x5 (class 2x5): matchings 32, weighted orientations 32, orientations 32
+OK  4x5 (class 2x5): matchings 64, weighted orientations 64, orientations 64
+OK  2x10 (class 2x5): matchings 1024, weighted orientations 1024, orientations 1024
+OK  2x7 (class 2x7): matchings 128, weighted orientations 128, orientations 128
+OK  4x4 (class 4x4): matchings 2180, weighted orientations 2180, orientations 602
+OK  2x10 (class 2x10): matchings 1024, weighted orientations 1024, orientations 1024
+OK  5x5 (class 5x5): matchings 1658, weighted orientations 1658, orientations 446
+11 agree, 0 disagree (2s)
