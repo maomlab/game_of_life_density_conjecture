@@ -382,6 +382,12 @@ version is `height_functions_period2.tex`).
     annulus/disc description of the tight set's components.
   - Numerical check of the monotone path form: it agrees with orientation feasibility on all 4 658
     period-2 orbits of tori ≤ 20 cells.
+- **Bounded repair beyond the ground states.** Every period-2 orbit on tori ≤ 20 cells (4 655,
+  any density): K ≤ 2 (0: 1 657, 1: 2 614, 2: 384; `search/logs/hb_repair_all20.log`). **Stress test**
+  (`search/hb_repair_stress.py`: SAT finds real 10×10 period-2 tori whose shortfall in a 2×2 set has
+  no capacity-free room within distance 1, then the IP computes K): of 100 such tori, 77 need
+  K = 2 and **23 need K = 3** (`search/logs/hb_repair_stress.log`, with an example). So K = 2 is not
+  universal; the question is whether K stays bounded (12×12 and 14×14 running).
 - **Entropy** (E3): `p2_critical.py` (sparse eigensolver for large components) reproduces the
   growth rates 1.659, 1.463, 1.554 at vertical periods 4, 5, 6.
 - Stopped: layer 2, R = 2, X in a 5×5 box (patch cubes): no cube finished in 22.4 h on 6 workers

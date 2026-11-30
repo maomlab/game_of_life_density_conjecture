@@ -206,7 +206,8 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   has room within distance 2 in every real configuration (patch SAT, capacity-free); real tori show
   no radius-2 failure up to 14×14. **With capacities** (exact repair by paths of length ≤ K, each
   edge value in {−1, 0, 1}; `search/hb_repair.py`): K ≤ 2 on all 437 ground states up to 800
-  cells, no growth with size. Large sets are the density question itself (no free lunch).
+  cells and on all 4 655 orbits of tori ≤ 20 cells, but **K = 3 on charge-dense real 10×10 tori**
+  found by SAT (`hb_repair_stress.py`); whether K is bounded is the open point. Large sets are the density question itself (no free lunch).
 - **Height-function reading** (2026-11-29, `paper/height_functions_period2/`): the orientation is a
   charged six-vertex model. Proved there: the flux polygon theorem (realizable fluxes on a ground
   state = lattice points of a polygon cut out by "no wrapping curve carries more flux than its

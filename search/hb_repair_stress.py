@@ -8,6 +8,8 @@ hb_repair computes the least K for which a repair with capacities exists.  Solut
 one by one to sample many.
 usage (from search/): python3 hb_repair_stress.py N R M SAMPLES [KMAX]"""
 import os
+import sys as _sys
+ARGV = list(_sys.argv)
 import sys
 import time
 from collections import Counter
@@ -60,5 +62,5 @@ def main(N, R, M, samples, kmax):
 
 
 if __name__ == '__main__':
-    a = [int(v) for v in sys.argv[1:]]
+    a = [int(v) for v in ARGV[1:]]
     main(a[0], a[1], a[2], a[3], a[4] if len(a) > 4 else 8)
