@@ -433,6 +433,8 @@ version is `height_functions_period2.tex`).
   universal. Larger tori: 12×12 with a 2×2 set, K = 3 in 15/100; 12×12 with a 3×3 set, 2/60;
   14×14 with a 3×3 set, 3/40 (example in the log). **Never K ≥ 4**, and the K = 3 fraction does not
   grow with the torus: evidence for bounded K (the search is adversarial only at distance 1).
+  The three density-1/2 orbits of the two largest kinds (tori > 800 cells, IP search up to K = 4):
+  all K = 2 (`search/logs/hb_repair_big.log`, 23 h, 2026-12-01).
 - **E1/E2 on all 437 ground states ≤ 800 cells** (`search/logs/hb_flux_800.log`): no hole in any
   flux set (the polygon theorem, checked by one MIP per lattice point); 363 two-dimensional (65 fill
   the whole box), 74 segments, all frozen along the direction of their tight stator rows. Corrected
