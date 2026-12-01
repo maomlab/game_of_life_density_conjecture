@@ -1,7 +1,7 @@
 {
  "id": "closure-fam-11-1",
  "kind": "family-closure",
- "why": "Q3. Family (11,1): density <= 1/2, and the window classes on its density-1/2 cycles. (10,1) gave three new classes; does (11,1) give more? About 16 times the work of (10,1) (15 h on 10 threads).",
+ "why": "Q3. Family (11,1): density <= 1/2, and the window classes on its density-1/2 cycles. (10,1) gave three new classes; does (11,1) give more? About 16 times the work of (10,1) (15 h on 10 threads). Pass 1 holds about 1e10 states at a third of its tasks (OOM at 180 GB in the third job, 2026-12-01); 600 GB.",
  "params": {
   "families": [
    [
@@ -16,7 +16,7 @@
  "resources": {
   "partition": "bigmem",
   "cpus": 96,
-  "mem_gb": 180,
+  "mem_gb": 600,
   "hours": 72
  }
 }

@@ -1,0 +1,7 @@
+host lh2500.arc-ts.umich.edu; job 28266997; commit 87b7aa4c8796c94690236a82ff331f91f613ffc4; started 2026-11-29T21:39:19Z
+[       0s] unit closure-fam-7-5 (family-closure) started
+[       0s] job deadline in 4.0 h
+[    3622s] family (7,5): density <= 1/2: True; core 29681783; 256 codes on density-1/2 cycles; new classes [] (3619s)
+[    3622s] unit finished: ok = True, complete = True (3622s)
+1 closure tests; density <= 1/2 in all: True; new classes: none
+unit state: complete (exit code 0); finished 2026-11-29T22:39:44Z

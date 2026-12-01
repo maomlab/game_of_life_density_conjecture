@@ -10,7 +10,9 @@
    "allowed": "A3",
    "threads": 96,
    "hashbits": 31,
-   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units"
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1796003060.0,
+   "_job_seconds": 14397.792795181274
   },
   "resources": {
    "partition": "bigmem",
@@ -25,18 +27,38 @@
   "host": "lh2500.arc-ts.umich.edu",
   "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.35",
   "numpy": "2.1.2",
-  "time_utc": "2026-11-15T13:55:39Z",
-  "slurm_job": "28171422",
+  "time_utc": "2026-11-29T21:44:22Z",
+  "slurm_job": "28267016",
   "container": "gol-density:0.5.0",
   "code_source": "checkout",
   "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
-  "git_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "87b7aa4c8796c94690236a82ff331f91f613ffc4",
   "git_dirty": "0",
   "highs": "1.16.0",
   "torch": "2.5.1+cu124"
  },
- "ok": false,
- "error": "RuntimeError: /home/maom/turbo/opt/game_of_life_density_conjecture/csrc/bin/vper_sym failed with exit code -6:\npass 1: 608900898631 words (2055s)\n  key classes: 888700065 (table 2147483648)\npass 2: 608900898631 words (4027s)\npass 3: 608900898631 words (5990s)\n*** stack smashing detected ***: terminated\n",
- "traceback": "Traceback (most recent call last):\n  File \"/home/maom/turbo/opt/game_of_life_density_conjecture/src/gol_density/units.py\", line 376, in run_unit\n    result[\"outcome\"] = KINDS[unit[\"kind\"]](unit.get(\"params\", {}), out, log)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/maom/turbo/opt/game_of_life_density_conjecture/src/gol_density/units.py\", line 234, in unit_vperiod_closure\n    r = ctools.vperiod_closure(int(p), params.get(\"allowed\", \"A3\"), outdir,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/maom/turbo/opt/game_of_life_density_conjecture/src/gol_density/ctools.py\", line 146, in vperiod_closure\n    r = _run(cmd)\n        ^^^^^^^^^\n  File \"/home/maom/turbo/opt/game_of_life_density_conjecture/src/gol_density/ctools.py\", line 79, in _run\n    raise RuntimeError(f\"{cmd[0]} failed with exit code {r.returncode}:\\n{r.stderr[-2000:]}\")\nRuntimeError: /home/maom/turbo/opt/game_of_life_density_conjecture/csrc/bin/vper_sym failed with exit code -6:\npass 1: 608900898631 words (2055s)\n  key classes: 888700065 (table 2147483648)\npass 2: 608900898631 words (4027s)\npass 3: 608900898631 words (5990s)\n*** stack smashing detected ***: terminated\n\n",
- "seconds": 7948.740428924561
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "closures": [
+   {
+    "kind": "vperiod",
+    "params": {
+     "p": 10,
+     "allowed": "A3"
+    },
+    "density_le_half": true,
+    "codes_on_cycles": 659,
+    "new_codes": [],
+    "new_classes": [],
+    "core_states": null,
+    "max_potential": 10,
+    "seconds": 12367.832502365112,
+    "log": "vertical period 10: 608900898631 words; Bellman-Ford converged after 3 passes (max potential 10): density <= 1/2\ntight words: 15455239216\nquotient tight graph: 104452898 classes, 389173405 edges stored, 342 classes on cycles\nwords on density-1/2 cycles: 8830; window codes on them: 659 (0 not allowed) (12362s)\n"
+   }
+  ],
+  "any_new_classes": false,
+  "all_density_le_half": true
+ },
+ "seconds": 12370.971319675446
 }

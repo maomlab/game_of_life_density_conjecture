@@ -1,0 +1,7 @@
+[       0s] unit pdhg-bench-3x12 (pdhg-bench) started
+[       0s] job deadline in 3.0 h
+[     155s] LP loaded from /scratch/maom_root/maom/maom/gol-density/runs/lp_cache/lp_3x12_00ec9fb254b8.npz: 199767156 orbit rows, 62504411 variables
+[     862s] cuda:0: 1.0408 s/iteration (5.21 ns per row), peak 36.1 GiB, setup 21s
+[    1293s] cuda:0,cuda:1: 0.6047 s/iteration (3.03 ns per row), peak 20.9, 15.7 GiB, setup 25s
+[    1550s] cuda:0,cuda:1,cuda:2,cuda:3: 0.3352 s/iteration (1.68 ns per row), peak 13.7, 8.1, 8.1, 8.1 GiB, setup 25s
+[    1551s] unit finished: ok = True, complete = True (1551s)

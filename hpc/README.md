@@ -11,7 +11,7 @@ up, run, and bring results back starts at "One-time setup".
 ## The units
 
 Questions Q1–Q3 refer to `ROADMAP.md` ("What the cluster is asked"). Resources are estimates.
-Status as of 2026-11-29.
+Status as of 2026-12-01.
 
 ### Completed
 
@@ -21,31 +21,31 @@ Status as of 2026-11-29.
 | `10_thin_A3_3x10_11` | gpu | 1 | 8 | 160 GB | 8 h | Q1: 3×10 = 0.502022, 3×11 = 0.501292 (verified bounds) |
 | `13_thin_A3support_3x13_15` | gpu | 1 | 8 | 200 GB | 12 h | Q1, restricted to the 69 classes of the 3×10 optimum: 0.501002, 1/2, 1/2 at heights 13–15 |
 | `40_exact_A3_3x7_8` | cpu | – | 16 | 64 GB | 4 h | floats ok, exact refinement diverged on the cluster; redone locally with the adaptive step: 3×7 = 137/272, 3×8 = 351/697 (and 3×9 = 1105/2199). Do not resubmit |
+| `01_pdhg_bench_3x12` | gpu | 4 | 16 | 400 GB | 3 h | 3×12: 1.04 s/iteration on 1 GPU (36 GiB), 0.60 on 2, 0.34 on 4 |
+| `21_thin_A3g2_3x8_9` | gpu | 1 | 16 | 500 GB | 36 h | Q2, two extra windows: 3×8 = 0.503587, 3×9 = 0.502501, the A3 values; nothing outside A3 is used |
+| `31_closure_fam_7_5` | bigmem | – | 96 | 180 GB | 72 h | Q3: family (7,5), density ≤ 1/2, no new classes (1 h) |
+| `32_closure_vper_10` | bigmem | – | 96 | 120 GB | 24 h | Q3: vertical period 10, density ≤ 1/2, no new classes (3.4 h) |
+| `33_closure_fam_r11_A3` | bigmem | – | 96 | 120 GB | 24 h | control: the five families with \|a\| + \|b\| = 11, no new classes (1.5 h); the C pipeline is sound on the cluster |
+| `71_hb_tori_41_48` | cpu | – | 48 | 96 GB | 96 h | track B: **no HB violator on any of the 126 twisted tori with 41–48 cells** (53 min) |
 
 ### High priority
 
 | unit | queue | GPUs | CPUs | memory | time | what it decides |
 |---|---|---|---|---|---|---|
-| `74_hb_qlocal_9_10` | cpu | – | 48 | 96 GB | 24 h | track B: **Q-local HB** (the rule only at the cells of Q; stronger than HB, exact per box) in 8×8, 9×9, 10×10 boxes. Locally: no violator up to 7×7 |
-| `70_hb_box_9` | cpu | – | 48 | 96 GB | 24 h | track B: no HB violator in a 9×9 box (margin 1); cube-and-conquer, resumable cube by cube |
-| `71_hb_tori_41_48` | cpu | – | 48 | 96 GB | 96 h | track B: no HB violator on any twisted torus with 41–48 cells (126 lattices; every solution would be a genuine period-2 configuration) |
-| `73_excess_10` | cpu | – | 48 | 96 GB | 48 h | patch dominance at n = 10: can a period-2 10×10 patch carry excess 21 (still lifes: 20)? |
-| `30_closure_fam_11_1` | bigmem | – | 96 | 180 GB | 72 h | Q3: new density-1/2 classes in family (11,1). Rerun (first round: thread bug) |
-| `31_closure_fam_7_5` | bigmem | – | 96 | 180 GB | 72 h | Q3: the same for (7,5). Rerun (thread bug) |
-| `32_closure_vper_10` | bigmem | – | 96 | 120 GB | 24 h | Q3: vertical period 10. Rerun (thread bug); about 2 000 s per pass, about 8 passes |
-| `33_closure_fam_r11_A3` | bigmem | – | 96 | 120 GB | 24 h | control for `30`–`32`: the five families with \|a\| + \|b\| = 11 against A3 (expected: no new classes) |
-| `01_pdhg_bench_3x12` | gpu | 4 | 16 | 400 GB | 3 h | seconds per iteration and memory on 1, 2, 4 GPUs (cached 3×12 LP); sets the GPU count of `12` |
-| `12_thin_A3_3x13` | gpu | 4 | 32 | 900 GB | 72 h | Q1 at 3×13 (6.2·10⁹ words, LP cached); known to lie between 0.501002 and 0.501292 |
+| `74_hb_qlocal_9_10` | cpu | – | 48 | 96 GB | 24 h | track B: **Q-local HB** (the rule only at the cells of Q; stronger than HB, exact per box) in 8×8, 9×9, 10×10 boxes. Locally: no violator up to 7×7. Four jobs, no cube finished: rerun with the splitting runner (below) |
+| `70_hb_box_9` | cpu | – | 48 | 96 GB | 24 h | track B: no HB violator in a 9×9 box (margin 1). 155/246 cubes after five jobs; the rest are hard (2–4 per job), so the splitting runner matters here |
+| `73_excess_10` | cpu | – | 48 | 96 GB | 48 h | patch dominance at n = 10: can a period-2 10×10 patch carry excess 21 (still lifes: 20)? Four jobs, no cube finished: rerun with the splitting runner |
+| `30_closure_fam_11_1` | bigmem | – | 96 | **600 GB** | 72 h | Q3: new density-1/2 classes in family (11,1). Pass 1 was a third done (9.7·10⁹ states) when the third job was OOM-killed at 180 GB; resubmit (it resumes from `fam_core_11_1.u64.ckpt`) |
+| `12_thin_A3_3x13` | gpu | 4 | 32 | 900 GB | 72 h | Q1 at 3×13 (6.2·10⁹ words, LP cached); known to lie between 0.501002 and 0.501292. 4 jobs so far (1.76 s/iteration), KKT about 3·10⁻³: far from converged |
 
 ### Optional
 
 | unit | queue | GPUs | CPUs | memory | time | what it decides |
 |---|---|---|---|---|---|---|
-| `72_hb_tori_49_56` | cpu | – | 96 | 96 GB | 192 h | as `71` for 49–56 cells (144 lattices); only after `71` comes back clean |
-| `20_thin_A3g1_3x9_11` | gpu | 1 | 16 | 500 GB | 36 h | Q2: which classes outside A3 enter with one extra window |
-| `21_thin_A3g2_3x8_9` | gpu | 1 | 16 | 500 GB | 36 h | Q2: the same with two extra windows (clusters) |
-| `22_thin_full_3x7` | gpu | 1 | 16 | 400 GB | 24 h | Q2: every class the unrestricted LP uses at 3×7 |
-| `11_thin_A3_3x12` | gpu | 1 | 16 | 400 GB | 48 h | the support at 3×12 only; the value follows from 3×11 by monotonicity |
+| `72_hb_tori_49_56` | cpu | – | 96 | 96 GB | 192 h | as `71` for 49–56 cells (144 lattices). Running: 60 of 144 lattices UNSAT after four jobs; the 3×18 tori are the slow ones (2 h each) |
+| `20_thin_A3g1_3x9_11` | gpu | 1 | 16 | 500 GB | 36 h | Q2: which classes outside A3 enter with one extra window. Running: 3×9 = 0.502501 (A3 value, nothing outside A3); 3×10 at KKT 7·10⁻⁴, one class outside A3 at frequency 6·10⁻⁴ (not converged) |
+| `22_thin_full_3x7` | gpu | 1 | 16 | 400 GB | 24 h | Q2: every class the unrestricted LP uses at 3×7. Running: primal 0.503927 at KKT 1.6·10⁻⁵ (A3: 137/272 = 0.503676) |
+| `11_thin_A3_3x12` | gpu | 1 | 16 | 400 GB | 48 h | the support at 3×12 only; the value follows from 3×11 by monotonicity. Running, slowly: PDHG sits at primal ≈ 0.5000 with a stuck primal residual, then moves (non-monotone KKT) |
 | `50_lean_clean_build` | bigmem | – | 48 | 700 GB | 24 h | the whole Lean library builds from scratch; axioms audited (reproducibility) |
 
 ### Withdrawn
@@ -58,6 +58,60 @@ Status as of 2026-11-29.
 Do not submit them.
 
 ## Roadmap
+
+### Status (2026-12-01)
+
+* **Second round, first results** (synced 2026-12-01): `01`, `21`, `31`, `32`, `33`, `71` complete
+  and ingested (table above). `11`, `12`, `20`, `22`, `70`, `72` are progressing. `73` and `74` made
+  no progress, and `30` was OOM-killed. Both are fixed; see "Second round: what stalled".
+* **Before the next jobs start: `git pull` on the cluster.** Queued jobs run the checkout
+  (`CODE=checkout`), so the pending links of the `70`, `72`, `73`, `74` chains pick up the splitting
+  runner and the `11`, `12`, `20`, `22` chains pick up the PDHG resume fix without resubmitting.
+  `30` must be resubmitted (its chain was cancelled when the job failed).
+
+### Second round: what stalled and how it was fixed (2026-12-01)
+
+* **`73`, `74`: no cube finished in 4 h, so nothing was recorded.** The sat-cubes runner checked
+  the deadline only when a cube finished, and a cube was the unit of progress. With cubes longer
+  than a job, every job started over. The runner (`cube_solve.conquer`) now:
+  * runs each cube in a worker process it can kill (CaDiCaL cannot be interrupted through pysat);
+  * replaces a cube that runs past `cube_budget` seconds (default 1800) by its 2^k children, which
+    branch on the two generations and the Q variable of the next cell in a spiral from the centre.
+    The children partition the cube, so UNSAT in all leaves is still a theorem;
+  * wakes at the deadline whether or not a cube finished;
+  * keeps the open leaves in `result.json` and in a side file `cubes_<problem>_<size>.json`
+    (written every 15 min), so progress is monotone even if SLURM kills the job early.
+
+  Tested locally: hb-box 7 under 25-second "jobs" with a 3 s budget finished UNSAT after 20 jobs
+  and 531 splits. The worker count is now the job's CPU allocation (`sched_getaffinity`) instead
+  of the node's CPU count.
+* **`70`: 2–4 cubes per job after the first.** It has the same cause (91 hard cubes left), and
+  the same fix applies.
+* **`30`: OOM at 180 GB.** Pass 1 of (11,1) held 9.7·10⁹ states after 23 421 of 65 536 tasks.
+  It now asks for 600 GB. The checkpoint on scratch is kept, so the resubmission resumes.
+* **PDHG resumes (`11`, `12`, `20`, `22`).** A resume restarted the iteration count and the step
+  size, and the final checkpoint stored the normalized μ in float32. Checkpoints now hold the raw
+  μ in float64, plus the iteration count and step size, and a resume continues as from a restart.
+  On the 3×8 LP a resumed run now tracks the uninterrupted one. The large KKT swings seen on 3×12
+  (job 3: dual objective up to 0.99) also occur without any resume. They are PDHG leaving a
+  plateau where the primal residual is stuck, not a bug. 3×12 and 3×13 will need many more jobs.
+  Old checkpoints are read as before.
+
+### Why only 1–4 units run at once
+
+Every job lands on `lh2500`, the allocation's one node. `12` (4 GPUs, 900 GB) is the
+highest-priority pending job, and SLURM keeps resources free for it (`Resources`). The jobs
+behind it (`Priority`) can only backfill if they would not delay its start, and with every job
+4 h long that rarely happens. Each chain then runs one link at a time (`Dependency`). Ways to get more
+through:
+
+* look at the node (`scontrol show node lh2500`: CPUTot, RealMemory, Gres, AllocTRES) and the
+  real peak memory of finished jobs (`sacct -j <id> --format=JobID,MaxRSS,Elapsed`). Lowering
+  `mem_gb` and `cpus` toward what the jobs use lets more fit beside each other;
+* hold `12` (`scontrol hold <jobid>`) while the CPU units run, and release it when the node
+  can give it 4 GPUs;
+* send the CPU-only units (`70`–`74`, `30`) to another partition if the account has one
+  (`CPU_PARTITION` in `cluster.env`; on Great Lakes, `standard`).
 
 ### Status (2026-11-29)
 

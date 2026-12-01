@@ -1,0 +1,43 @@
+host lh2500.arc-ts.umich.edu; job 28266657; commit 87b7aa4c8796c94690236a82ff331f91f613ffc4; started 2026-11-30T04:37:58Z
+[       0s] unit hb-tori-41-48 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       4s] hb-torus 6x8+3: 95106 clauses, 1024 cubes (1024 in this shard), 1000 done earlier, 24 to solve
+[     236s] UNSAT in all 1024 cubes
+[     236s] hb-torus 6x8+4: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[     949s] UNSAT in all 1024 cubes
+[     949s] hb-torus 6x8+5: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    1247s] UNSAT in all 1024 cubes
+[    1248s] hb-torus 6x8+6: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    1483s] UNSAT in all 1024 cubes
+[    1483s] hb-torus 6x8+7: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    1700s] UNSAT in all 1024 cubes
+[    1701s] hb-torus 8x6+0: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    1919s] UNSAT in all 1024 cubes
+[    1920s] hb-torus 8x6+1: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    2130s] UNSAT in all 1024 cubes
+[    2131s] hb-torus 8x6+2: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    2344s] UNSAT in all 1024 cubes
+[    2344s] hb-torus 8x6+3: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    2549s] UNSAT in all 1024 cubes
+[    2550s] hb-torus 8x6+4: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    2762s] UNSAT in all 1024 cubes
+[    2762s] hb-torus 8x6+5: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    2970s] UNSAT in all 1024 cubes
+[    2970s] hb-torus 12x4+0: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3007s] UNSAT in all 1024 cubes
+[    3008s] hb-torus 12x4+1: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3042s] UNSAT in all 1024 cubes
+[    3042s] hb-torus 12x4+2: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3077s] UNSAT in all 1024 cubes
+[    3077s] hb-torus 12x4+3: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3113s] UNSAT in all 1024 cubes
+[    3113s] hb-torus 16x3+0: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3138s] UNSAT in all 1024 cubes
+[    3138s] hb-torus 16x3+1: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3162s] UNSAT in all 1024 cubes
+[    3162s] hb-torus 16x3+2: 95106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3186s] UNSAT in all 1024 cubes
+[    3186s] unit finished: ok = True, complete = True (3186s)
+hb-torus: UNSAT for 126/126 sizes
+unit state: complete (exit code 0); finished 2026-11-30T05:31:08Z

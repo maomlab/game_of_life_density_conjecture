@@ -104,11 +104,11 @@ def _time_left(params: dict, log=None) -> float | None:
 
 
 def _checkpointer(path: Path, lp, log):
-    """A PDHG checkpoint callback writing ``path`` atomically (y in float64, mu in float32)."""
+    """A PDHG checkpoint callback writing ``path`` atomically (y and mu in float64)."""
     def save(y, mu, info):
         tmp = path.with_name(path.name + ".tmp")
         with open(tmp, "wb") as f:
-            np.savez(f, y=np.asarray(y, dtype=np.float64), mu=np.asarray(mu, dtype=np.float32),
+            np.savez(f, y=np.asarray(y, dtype=np.float64), mu=np.asarray(mu, dtype=np.float64),
                      N=lp.N, nv=lp.nv, **{k: v for k, v in info.items() if np.isscalar(v)})
         os.replace(tmp, path)
         log(f"  checkpoint {path.name}: iteration {info.get('iterations')}"
@@ -125,7 +125,10 @@ def _resume(path: Path, lp, log) -> dict:
         log(f"  {path.name} is for another LP; ignored")
         return {}
     log(f"  resuming from {path.name} (iteration {int(z['iterations']) if 'iterations' in z else '?'})")
-    return {"y0": z["y"], "mu0": z["mu"].astype(np.float64), "omega0": float(z["omega"]) if "omega" in z else None}
+    kw = {"y0": z["y"], "mu0": z["mu"].astype(np.float64), "omega0": float(z["omega"]) if "omega" in z else None}
+    if "eta" in z:                       # checkpoints from 2026-12-01 on: resume as from a restart
+        kw.update(it0=int(z["iterations"]), eta0=float(z["eta"]))
+    return kw
 
 
 _FINAL = ("Optimal", "Converged")
@@ -265,8 +268,10 @@ def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
             if sol.status == "Converged":
                 ckpt.unlink(missing_ok=True)
             else:                         # resubmitting the unit continues from here
-                _checkpointer(ckpt, lp, log)(sol.y, sol.mu, {"omega": sol.info.get("omega", 1.0),
-                                                            "iterations": sol.info.get("iterations", 0)})
+                # the raw dual iterate (sol.mu is normalized for the certificate)
+                _checkpointer(ckpt, lp, log)(sol.y, sol.info.get("mu_raw", sol.mu),
+                                             {"omega": sol.info.get("omega", 1.0), "eta": sol.info.get("eta", 1.0),
+                                              "iterations": sol.info.get("iterations", 0)})
         row = {"width": width, "height": int(k), "words": int(lp.n_all), "orbit_rows": int(lp.N),
                "variables": int(lp.nv), "rotation_variables": int(lp.nZ), "value": sol.value,
                "value_fraction_guess": _frac(sol.value), "bound": sol.bound, "max_violation": sol.max_violation,
@@ -607,7 +612,6 @@ def unit_sat_cubes(params: dict, outdir: Path, log) -> dict:
     target (excess), workers (default: all CPUs), shard [i, k] (only the cubes
     with index = i mod k, for job arrays).  The cubes found UNSAT are recorded; a resubmission
     solves only the others.  SAT in any cube ends the unit with the solution's picture."""
-    import multiprocessing as mp
     import sys as _sys
 
     if "sizes" in params:                     # a list of problems, one after another (resumable)
@@ -647,6 +651,8 @@ def unit_sat_cubes(params: dict, outdir: Path, log) -> dict:
         H.K = int(params.get("margin", 1))
         clauses, x, q, W, inner = H.build(int(size))
         cubes, extra = CS.canonical_cubes(x, (W - 1) / 2, q), []
+        cells = CS.spiral(((W - 1) / 2, (W - 1) / 2), cells=[k[:2] for k in x])
+        groups = CS.branch_groups(cells, x, q)
     elif prob == "hb-torus":
         import hb_violator_sat as H
         spec = str(size)
@@ -668,49 +674,81 @@ def unit_sat_cubes(params: dict, outdir: Path, log) -> dict:
         clauses, x, q = H.build_torus(N, C, shear)
         cubes = CS.canonical_cubes(Wrap(x), 0, Wrap(q)) if (N == C and shear == 0) else CS._plain_cubes(Wrap(x), Wrap(q))
         extra = []
+        groups = CS.branch_groups(CS.spiral((0, 0), radius=max(N, C)), Wrap(x), Wrap(q))
     elif prob == "excess":
         import excess_sat as E
         E.K = int(params.get("margin", 1))
         clauses, x, W, inner, assume, tot = E.build_excess(int(size))
         cubes, extra = CS.canonical_cubes(x, (W - 1) / 2), assume(int(params["target"]))
+        groups = CS.branch_groups(CS.spiral(((W - 1) / 2, (W - 1) / 2), cells=[k[:2] for k in x]), x)
     else:
         raise ValueError(f"unknown problem {prob!r}")
     shard = params.get("shard")
     idx_all = [i for i in range(len(cubes)) if not shard or i % int(shard[1]) == int(shard[0])]
+    # state: top-level cubes found UNSAT ("done") and the open leaves of split cubes ("open"); a job
+    # killed before it could write result.json leaves the state in the side file
+    side = outdir / f"cubes_{prob}_{str(size).replace('+', 'p')}.json"
     prev = params.get("_previous") or {}
+    if side.exists():
+        try:
+            prev = json.loads(side.read_text())
+        except ValueError:
+            pass
     done = set(prev.get("done", []))
-    todo = [i for i in idx_all if i not in done]
+    open_map = {str(i): [list(map(int, c)) for c in prev.get("open", {}).get(str(i), [cubes[i]])]
+                for i in idx_all if i not in done}
+    budget = float(params.get("cube_budget", 1800))
+    nleaves = sum(len(v) for v in open_map.values())
     log(f"{prob} {size}: {len(clauses)} clauses, {len(cubes)} cubes ({len(idx_all)} in this shard), "
-        f"{len(done)} done earlier, {len(todo)} to solve")
-    workers = int(params.get("workers", os.cpu_count() or 4))
+        f"{len(done)} done earlier, {len(open_map)} to solve ({nleaves} leaves; "
+        f"{prev.get('splits', 0)} splits earlier); budget {budget:.0f} s per leaf")
+    workers = int(params.get("workers") or CS.usable_cpus())
     sat, picture, interrupted = None, None, False
-    if todo:
-        ctx = mp.get_context("fork")
-        with ctx.Pool(workers, initializer=CS._init, initargs=(clauses, extra)) as pool:
-            for i, r, dt, model in pool.imap_unordered(CS._solve, [(i, cubes[i]) for i in todo]):
-                if r:
-                    sat = i
-                    mdl = set(l for l in model if l > 0)
-                    rows = sorted({k[0] for k in x}) if isinstance(x, dict) else []
-                    cols = sorted({k[1] for k in x}) if isinstance(x, dict) else []
-                    picture = ["".join("S" if x[(a, b, 0)] in mdl and x[(a, b, 1)] in mdl else
-                                       "." if x[(a, b, 0)] not in mdl and x[(a, b, 1)] not in mdl else
-                                       "a" if x[(a, b, 0)] in mdl else "b" for b in cols) for a in rows]
-                    log(f"SAT in cube {i}")
-                    pool.terminate()
-                    break
-                done.add(i)
-                left = _time_left(params)
-                if left is not None and left <= 0:
-                    log(f"deadline: {len(done)} cubes done; resubmit to continue")
-                    interrupted = True
-                    pool.terminate()
-                    break
+    splits = int(prev.get("splits", 0))
+
+    def state(om, st=None):
+        d = sorted(done | {int(k) for k, v in om.items() if not v})
+        return {"done": d, "open": {k: v for k, v in om.items() if v and v != [cubes[int(k)]]},
+                "splits": splits + (st or {}).get("splits", 0)}
+
+    def save(om, st):
+        tmp = side.with_name(side.name + ".tmp")
+        tmp.write_text(json.dumps(state(om, st)))
+        os.replace(tmp, side)
+
+    stats = {}
+    if open_map:
+        left = _time_left(params)
+        deadline = None if left is None else time.time() + left
+        status, hit, stats = CS.conquer(clauses, extra, open_map, workers, budget,
+                                        CS.splitter(groups), deadline=deadline, log=log, save=save)
+        if status == "sat":
+            key, cube, model = hit
+            sat = int(key)
+            mdl = set(l for l in model if l > 0)
+            rows = sorted({k[0] for k in x}) if isinstance(x, dict) else []
+            cols = sorted({k[1] for k in x}) if isinstance(x, dict) else []
+            picture = ["".join("S" if x[(a, b, 0)] in mdl and x[(a, b, 1)] in mdl else
+                               "." if x[(a, b, 0)] not in mdl and x[(a, b, 1)] not in mdl else
+                               "a" if x[(a, b, 0)] in mdl else "b" for b in cols) for a in rows]
+            log(f"SAT in cube {key} (leaf {cube})")
+        elif status == "deadline":
+            interrupted = True
+    st = state(open_map, stats)
+    done = set(st["done"])
     remaining = [i for i in idx_all if i not in done]
+    if interrupted:
+        save(open_map, stats)
+        log(f"deadline: {len(done)} cubes done, {sum(len(v) for v in open_map.values())} leaves open "
+            f"({st['splits']} splits); resubmit to continue")
+    else:
+        side.unlink(missing_ok=True)
     if sat is None and not remaining:
-        log(f"UNSAT in all {len(idx_all)} cubes")
+        log(f"UNSAT in all {len(idx_all)} cubes" + (f" ({st['splits']} splits, longest leaf "
+                                                    f"{stats.get('longest_leaf', 0):.0f} s)" if stats else ""))
     return {"problem": prob, "size": size, "margin": params.get("margin"), "qlocal": bool(params.get("qlocal")),
-            "target": params.get("target"), "cubes": len(cubes), "shard": shard, "done": sorted(done), "sat_cube": sat, "picture": picture,
+            "target": params.get("target"), "cubes": len(cubes), "shard": shard, "done": st["done"],
+            "open": st["open"], "splits": st["splits"], "sat_cube": sat, "picture": picture,
             "unsat": sat is None and not remaining, "interrupted": interrupted}
 
 

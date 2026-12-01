@@ -1,0 +1,102 @@
+{
+ "unit": {
+  "id": "pdhg-bench-3x12",
+  "kind": "pdhg-bench",
+  "why": "Calibration before rerunning 3x13: seconds per PDHG iteration and peak memory on 1, 2 and 4 GPUs for the cached A3 3x12 LP (2.0e8 rows). The 3x12 and 3x13 solves of 2026-11-15 ran out of time on 2 and 4 GPUs although one GPU would have been expected to finish 3x12 in about 14 h; this decides how many GPUs the 3x13 unit should use.",
+  "params": {
+   "lp_file": "$GOL_DENSITY_CACHE/lp_3x12_00ec9fb254b8.npz",
+   "iterations": 640,
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1796008293.0,
+   "_job_seconds": 10797.015276193619
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 4,
+   "cpus": 16,
+   "mem_gb": 400,
+   "hours": 3
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-11-30T00:11:35Z",
+  "slurm_job": "28267028",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "87b7aa4c8796c94690236a82ff331f91f613ffc4",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL",
+   "NVIDIA H200 NVL",
+   "NVIDIA H200 NVL",
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "orbit_rows": 199767156,
+  "variables": 62504411,
+  "layouts": [
+   {
+    "devices": [
+     "cuda:0"
+    ],
+    "seconds_per_iteration": 1.0407735254201624,
+    "ns_per_row_iteration": 5.209933135455772,
+    "setup_seconds": 20.95048975944519,
+    "iterations": 640,
+    "kkt": 0.009145586453987433,
+    "peak_gib": {
+     "cuda:0": 36.10015296936035
+    },
+    "gib_per_million_rows": 0.18071115238463098
+   },
+   {
+    "devices": [
+     "cuda:0",
+     "cuda:1"
+    ],
+    "seconds_per_iteration": 0.6047224518325593,
+    "ns_per_row_iteration": 3.0271365120328357,
+    "setup_seconds": 24.629685640335083,
+    "iterations": 640,
+    "kkt": 0.005130102258589839,
+    "peak_gib": {
+     "cuda:0": 20.85265588760376,
+     "cuda:1": 15.730017185211182
+    },
+    "gib_per_million_rows": 0.2087696126344589
+   },
+   {
+    "devices": [
+     "cuda:0",
+     "cuda:1",
+     "cuda:2",
+     "cuda:3"
+    ],
+    "seconds_per_iteration": 0.33523668845494586,
+    "ns_per_row_iteration": 1.6781371631227802,
+    "setup_seconds": 24.71795153617859,
+    "iterations": 640,
+    "kkt": 0.014370985550812027,
+    "peak_gib": {
+     "cuda:0": 13.695806503295898,
+     "cuda:1": 8.10652208328247,
+     "cuda:2": 8.10652208328247,
+     "cuda:3": 8.10652208328247
+    },
+    "gib_per_million_rows": 0.27423540040377603
+   }
+  ]
+ },
+ "seconds": 1551.1994705200195
+}

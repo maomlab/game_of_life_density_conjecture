@@ -1,4 +1,4 @@
 [       0s] unit closure-fam-7-5 (family-closure) started
-[       5s] FAILED: RuntimeError: /home/maom/turbo/opt/game_of_life_density_conjecture/csrc/bin/fam_core_fast failed with exit code -11:
-
-[       5s] unit finished: ok = False (5s)
+[       0s] job deadline in 4.0 h
+[    3622s] family (7,5): density <= 1/2: True; core 29681783; 256 codes on density-1/2 cycles; new classes [] (3619s)
+[    3622s] unit finished: ok = True, complete = True (3622s)

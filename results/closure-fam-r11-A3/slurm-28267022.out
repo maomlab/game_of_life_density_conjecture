@@ -1,0 +1,11 @@
+host lh2500.arc-ts.umich.edu; job 28267022; commit 87b7aa4c8796c94690236a82ff331f91f613ffc4; started 2026-11-29T22:39:58Z
+[       0s] unit closure-fam-r11-A3 (family-closure) started
+[       0s] job deadline in 4.0 h
+[     319s] family (6,5): density <= 1/2: True; core 5869469; 157 codes on density-1/2 cycles; new classes [] (316s)
+[    1031s] family (8,3): density <= 1/2: True; core 15148588; 136 codes on density-1/2 cycles; new classes [] (712s)
+[    1426s] family (7,4): density <= 1/2: True; core 7649034; 467 codes on density-1/2 cycles; new classes [] (395s)
+[    2837s] family (9,2): density <= 1/2: True; core 33780192; 276 codes on density-1/2 cycles; new classes [] (1411s)
+[    5476s] family (10,1): density <= 1/2: True; core 100378987; 360 codes on density-1/2 cycles; new classes [] (2640s)
+[    5476s] unit finished: ok = True, complete = True (5476s)
+5 closure tests; density <= 1/2 in all: True; new classes: none
+unit state: complete (exit code 0); finished 2026-11-30T00:11:17Z

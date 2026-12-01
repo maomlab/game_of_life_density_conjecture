@@ -119,6 +119,168 @@ def run(clauses, cubes, extra, workers, label):
     return False, None
 
 
+# ---------------------------------------------------------------------------------------------
+# Cube-and-conquer with a time budget per cube and splitting (2026-12-01).  CaDiCaL cannot be
+# interrupted through pysat, so each worker is a process that can be killed: a cube that runs past
+# its budget is abandoned, and replaced by its 2^k children on the next branching group (the
+# children partition the cube, so UNSAT in all leaves is UNSAT for the cube).  Progress is monotone
+# across jobs of any length: the open leaves are the state.
+# ---------------------------------------------------------------------------------------------
+
+def usable_cpus() -> int:
+    """CPUs this process may run on (the job's allocation, not the node's count)."""
+    try:
+        return len(os.sched_getaffinity(0))
+    except AttributeError:
+        v = os.environ.get("SLURM_CPUS_PER_TASK", "")
+        return int(v) if v.isdigit() else (os.cpu_count() or 4)
+
+
+def branch_groups(cells, x, q=None):
+    """Branching groups in the given cell order: the two generation variables of the cell and its Q
+    variable (if any); groups whose variables all occurred earlier (small tori) are dropped."""
+    seen, out = set(), []
+    for c in cells:
+        try:
+            g = [x[tuple(c) + (0,)], x[tuple(c) + (1,)]]
+        except KeyError:
+            continue
+        if q is not None:
+            try:
+                g.append(q[tuple(c)])
+            except KeyError:
+                pass
+        g = [v for v in g if v not in seen]
+        if g:
+            seen.update(g)
+            out.append(g)
+    return out
+
+
+def spiral(centre, cells=None, radius=None):
+    """Cells by distance from ``centre`` (cells given, or all offsets within ``radius``)."""
+    if cells is None:
+        cells = [(int(centre[0]) + a, int(centre[1]) + b) for a in range(-radius, radius + 1)
+                 for b in range(-radius, radius + 1)]
+    return sorted(set(map(tuple, cells)),
+                  key=lambda c: ((c[0] - centre[0]) ** 2 + (c[1] - centre[1]) ** 2, c))
+
+
+def splitter(groups):
+    """split(cube) -> its children on the first group with a variable not in the cube, or None."""
+    def split(cube):
+        used = {abs(l) for l in cube}
+        for g in groups:
+            free = [v for v in g if v not in used]
+            if free:
+                return [list(cube) + [v if b else -v for v, b in zip(free, bits)]
+                        for bits in itertools.product((0, 1), repeat=len(free))]
+        return None
+    return split
+
+
+def _cube_worker(conn, clauses, extra):
+    S = Cadical153(bootstrap_with=clauses)
+    while True:
+        msg = conn.recv()
+        if msg is None:
+            return
+        tag, cube = msg
+        t0 = time.time()
+        r = S.solve(assumptions=list(cube) + list(extra))
+        conn.send((tag, r, time.time() - t0, S.get_model() if r else None))
+
+
+def conquer(clauses, extra, open_map, workers, budget, split, deadline=None, log=print,
+            save=None, progress_every=900.0):
+    """Solve the leaves of ``open_map`` ({key: [cube, ...]}, modified in place: a leaf found UNSAT is
+    removed, a leaf past ``budget`` seconds is replaced by ``split(leaf)``) until all are UNSAT, one
+    is SAT, or ``deadline`` (epoch seconds).  ``save(open_map, stats)`` is called every
+    ``progress_every`` seconds.  Returns ("unsat" | "sat" | "deadline", sat, stats) with
+    sat = (key, cube, model)."""
+    from collections import deque
+    from multiprocessing.connection import wait
+
+    ctx = mp.get_context("fork")
+    queue = deque((k, list(c)) for k, cs in open_map.items() for c in cs)
+    slots = [None] * max(1, workers)
+    stats = {"unsat_leaves": 0, "splits": 0, "killed_seconds": 0.0, "longest_leaf": 0.0}
+    t_prog = time.time()
+
+    def spawn():
+        a, b = ctx.Pipe()
+        p = ctx.Process(target=_cube_worker, args=(b, clauses, extra), daemon=True)
+        p.start()
+        b.close()
+        return {"p": p, "conn": a, "task": None, "t0": 0.0, "budget": budget}
+
+    def kill(s):
+        s["p"].kill()
+        s["p"].join()
+        s["conn"].close()
+
+    def stop_all():
+        for i, s in enumerate(slots):
+            if s is not None:
+                kill(s)
+                slots[i] = None
+
+    try:
+        while True:
+            for i in range(len(slots)):
+                if queue and (slots[i] is None or slots[i]["task"] is None):
+                    if slots[i] is None:
+                        slots[i] = spawn()
+                    task = queue.popleft()
+                    slots[i].update(task=task, t0=time.time(), budget=budget)
+                    slots[i]["conn"].send(task)
+            busy = [s for s in slots if s is not None and s["task"] is not None]
+            if not busy:
+                return "unsat", None, stats
+            now = time.time()
+            if deadline is not None and now >= deadline:
+                return "deadline", None, stats
+            nxt = min([s["t0"] + s["budget"] for s in busy] + [t_prog + progress_every, now + 30.0]
+                      + ([deadline] if deadline is not None else []))
+            ready = wait([s["conn"] for s in busy], timeout=max(0.0, nxt - now))
+            for s in busy:
+                if s["conn"] in ready:
+                    tag, r, dt, model = s["conn"].recv()
+                    key, cube = s["task"]
+                    s["task"] = None
+                    stats["longest_leaf"] = max(stats["longest_leaf"], dt)
+                    if r:
+                        return "sat", (key, cube, model), stats
+                    open_map[key].remove(cube)
+                    stats["unsat_leaves"] += 1
+            now = time.time()
+            for i, s in enumerate(slots):
+                if s is None or s["task"] is None or now - s["t0"] < s["budget"]:
+                    continue
+                key, cube = s["task"]
+                kids = split(cube)
+                if kids is None:              # nothing left to branch on: let it run
+                    s["budget"] = float("inf")
+                    continue
+                kill(s)
+                slots[i] = None
+                stats["splits"] += 1
+                stats["killed_seconds"] += now - s["t0"]
+                lst = open_map[key]
+                lst[lst.index(cube):lst.index(cube) + 1] = kids
+                queue.extendleft((key, k) for k in reversed(kids))
+            if time.time() - t_prog >= progress_every:
+                t_prog = time.time()
+                nopen = sum(len(v) for v in open_map.values())
+                log(f"  {stats['unsat_leaves']} leaves UNSAT, {stats['splits']} splits, {nopen} leaves open "
+                    f"({sum(1 for v in open_map.values() if v)} top-level cubes), "
+                    f"{sum(1 for s in slots if s is not None and s['task'] is not None)} running")
+                if save is not None:
+                    save(open_map, stats)
+    finally:
+        stop_all()
+
+
 if __name__ == '__main__':
     kind = sys.argv[1]
     if kind == "hb":

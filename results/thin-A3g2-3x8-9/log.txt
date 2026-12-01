@@ -1,0 +1,32 @@
+[       0s] unit thin-A3g2-3x8-9 (thin-lp) started
+[       0s] job deadline in 4.0 h
+[       5s] sector A3+g(max 2): 44919 row triples; windows allowed 1713, limited 43206 (max 2 per word)
+[     299s] 3x8: 147888907 words, 18584376 orbit rows, 5915764 variables (5891 rotation); ready in 294s
+[     889s]   pdhg it   20096  kkt 5.18e-09  primal 0.503586801  dual 0.503586803  pres 6.3e-09 dres 1.0e-08  eta 7.15e+00 omega 2.06e-02  restarts 23  0.029s/it  588s
+[     891s] 3x8: value 0.503586801, verified bound 0.503586804 (max violation 3.08e-09); Converged; solve 588s
+[     897s] 3x8: outside A3: frequency 0.000000, 
+[    2657s] 3x9: 710131178 words, 89194068 orbit rows, 27112231 variables (5891 rotation); ready in 1760s
+[    4470s]   pdhg it   10752  kkt 8.77e-04  primal 0.500082927  dual 0.500836635  pres 4.6e-02 dres 1.8e-03  eta 3.97e+00 omega 3.12e-04  restarts 15  0.168s/it  1805s
+[    6276s]   pdhg it   21568  kkt 1.37e-03  primal 0.502733814  dual 0.503227489  pres 1.3e-02 dres 2.7e-03  eta 4.40e+00 omega 7.50e-04  restarts 16  0.167s/it  3611s
+[    6279s]   checkpoint ckpt_3x9.npz: iteration 21568, kkt 1.37e-03
+[    8086s]   pdhg it   32512  kkt 4.25e-03  primal 0.502354298  dual 0.506670568  pres 2.6e-03 dres 8.5e-03  eta 4.81e+00 omega 3.64e-03  restarts 17  0.165s/it  5421s
+[    9886s]   checkpoint ckpt_3x9.npz: iteration 43392, kkt 3.11e-04
+[    9897s]   pdhg it   43456  kkt 3.14e-04  primal 0.502496064  dual 0.502367025  pres 3.0e-04 dres 6.3e-04  eta 5.75e+00 omega 8.58e-03  restarts 23  0.165s/it  7232s
+[   11701s]   pdhg it   54464  kkt 9.58e-05  primal 0.502501539  dual 0.502417387  pres 1.4e-05 dres 1.9e-04  eta 7.12e+00 omega 2.19e-02  restarts 29  0.164s/it  9037s
+[   13278s]   checkpoint ckpt_3x9.npz: iteration 63936
+[   13278s] 3x9: value 0.502501150, verified bound 0.502501271 (max violation 1.21e-07); TimeLimit; solve 10599s
+[   13313s] 3x9: outside A3: frequency 0.000000, 
+[   13314s] unit finished: ok = True, complete = False (13314s)
+[       0s] unit thin-A3g2-3x8-9 (thin-lp) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       6s] sector A3+g(max 2): 44919 row triples; windows allowed 1713, limited 43206 (max 2 per word)
+[       6s] 3x8: finished in an earlier run of this unit; kept
+[      51s] 3x9: LP loaded from /scratch/maom_root/maom/maom/gol-density/runs/lp_cache/lp_3x9_0294796229d8.npz
+[      51s] 3x9: 710131178 words, 89194068 orbit rows, 27112231 variables (5891 rotation); ready in 46s
+[      51s]   resuming from ckpt_3x9.npz (iteration 63936)
+[    1869s]   pdhg it   10688  kkt 1.91e-07  primal 0.502501165  dual 0.502501214  pres 1.6e-06 dres 3.8e-07  eta 5.73e+00 omega 4.06e-04  restarts 12  0.169s/it  1810s
+[    2796s]   pdhg it   16192  kkt 9.83e-09  primal 0.502501140  dual 0.502501137  pres 1.2e-07 dres 2.0e-08  eta 6.80e+00 omega 4.74e-04  restarts 14  0.168s/it  2738s
+[    2808s] 3x9: value 0.502501140, verified bound 0.502501164 (max violation 2.41e-08); Converged; solve 2738s
+[    2844s] 3x9: outside A3: frequency 0.000000, 
+[    2844s] unit finished: ok = True, complete = True (2844s)

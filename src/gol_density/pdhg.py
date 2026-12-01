@@ -229,12 +229,14 @@ class PDHGResult:
     history: list = field(default_factory=list)
     omega: float = 1.0                  #: primal weight at the end (to resume with ``omega0``)
     timed_out: bool = False
+    eta: float = 1.0                    #: step size at the end (to resume with ``eta0``)
 
 
 def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, check_every: int = 64,
                    y0=None, mu0=None, verbose: bool = False, log=None, time_limit: float | None = None,
                    ruiz_iters: int = 10, log_every: float = 900.0, checkpoint=None,
-                   checkpoint_every: float = 3600.0, omega0: float | None = None) -> PDHGResult:
+                   checkpoint_every: float = 3600.0, omega0: float | None = None,
+                   it0: int = 0, eta0: float | None = None) -> PDHGResult:
     """Run restarted PDHG on a preconditioned operator.
 
     Stops when the relative KKT error (primal residual, dual residual and gap, each relative to the
@@ -244,7 +246,11 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
     ``verbose`` prints every check; ``log`` (a callable) receives a progress line at most every
     ``log_every`` seconds.  ``checkpoint(y, mu, info)``, if given, is called with the iterate in the
     original scaling at most every ``checkpoint_every`` seconds; passing that ``y``, ``mu`` and
-    ``info["omega"]`` back as ``y0``, ``mu0``, ``omega0`` resumes from it.
+    ``info["omega"]``, ``info["iterations"]``, ``info["eta"]`` back as ``y0``, ``mu0``, ``omega0``,
+    ``it0``, ``eta0`` resumes from it as from a restart (2026-12-01: before, the iteration count and
+    the step size started over, so the first thousands of iterations after each resume restarted
+    every 64 iterations and re-estimated the primal weight from those short windows; on the 3x12 LP
+    the KKT error grew after every resume).
     """
     torch = op.torch
     t0 = time.time()
@@ -276,7 +282,7 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
         return rel, pobj, dobj, pres, dres
 
     # step size and primal weight
-    eta = 1.0          # the scaled matrix has entries of modulus at most 1
+    eta = float(eta0) if eta0 else 1.0     # the scaled matrix has entries of modulus at most 1
     nbs = math.sqrt(_norm2(b))
     ncs = float(torch.linalg.norm(c))
     omega = ncs / nbs if nbs > 0 and ncs > 0 else 1.0
@@ -291,7 +297,8 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
     y_last, mu_last = ys.clone(), [m.clone() for m in mus]
     kkt_last = kkt(ys, mus)[0]
     kkt_prev_cand = float("inf")
-    it = it_restart = restarts = 0
+    it = it_restart = int(it0)
+    restarts = 0
     hist = []
     converged = timed_out = False
     while it < max_iter:
@@ -345,7 +352,7 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
             checkpoint((op.dc * yc).detach().cpu().numpy(),
                        np.concatenate([(dr * m).detach().cpu().numpy() for dr, m in zip(op.dr, mc)]),
                        {"iterations": it, "kkt": k_c[0], "primal": k_c[1], "dual": k_c[2], "omega": omega,
-                        "seconds": now - t0})
+                        "eta": eta, "seconds": now - t0})
             t_ckpt = time.time()
         if k_c[0] <= tol:
             if use_avg:
@@ -382,13 +389,14 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
     mu = np.concatenate([(dr * m).detach().cpu().numpy() for dr, m in zip(op.dr, mus)])
     k_fin = kkt(ys, mus)
     return PDHGResult(y, mu, k_fin[1], k_fin[2], k_fin[0], it, restarts, time.time() - t0, converged, hist,
-                      omega, timed_out)
+                      omega, timed_out, eta)
 
 
 def solve_thin(lp, tol: float = 1e-8, max_iter: int = 200000, devices=None, dtype=None,
                shard_rows: int | None = None, verbose: bool = False, time_limit: float | None = None,
                y0=None, mu0=None, check_every: int = 64, log=None, log_every: float = 900.0,
-               checkpoint=None, checkpoint_every: float = 3600.0, omega0: float | None = None):
+               checkpoint=None, checkpoint_every: float = 3600.0, omega0: float | None = None,
+               it0: int = 0, eta0: float | None = None):
     """Solve a ThinLP with PDHG and wrap the result as a :class:`gol_density.thin.solve.Solution`."""
     from .thin.solve import Solution
 
@@ -400,7 +408,8 @@ def solve_thin(lp, tol: float = 1e-8, max_iter: int = 200000, devices=None, dtyp
     op = ThinOperator(lp, devices, dtype, shard_rows)
     res = solve_operator(op, tol=tol, max_iter=max_iter, verbose=verbose, time_limit=time_limit,
                          y0=y0, mu0=mu0, check_every=check_every, log=log, log_every=log_every,
-                         checkpoint=checkpoint, checkpoint_every=checkpoint_every, omega0=omega0)
+                         checkpoint=checkpoint, checkpoint_every=checkpoint_every, omega0=omega0,
+                         it0=it0, eta0=eta0)
     mu = np.maximum(res.mu, 0)
     if mu.sum() > 0:
         mu = mu / mu.sum()
@@ -408,6 +417,7 @@ def solve_thin(lp, tol: float = 1e-8, max_iter: int = 200000, devices=None, dtyp
     status = "Converged" if res.converged else ("TimeLimit" if res.timed_out else "IterationLimit")
     sol = Solution(float(y[0]), y, mu, status, res.seconds,
                    info={"iterations": res.iterations, "restarts": res.restarts, "kkt": res.kkt,
-                         "dual_obj": res.dual_obj, "devices": devices, "omega": res.omega})
+                         "dual_obj": res.dual_obj, "devices": devices, "omega": res.omega, "eta": res.eta,
+                         "mu_raw": res.mu})
     sol.bound, sol.max_violation = lp.certificate_bound(y)
     return sol
