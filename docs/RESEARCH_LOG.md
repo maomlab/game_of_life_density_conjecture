@@ -8,6 +8,37 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-01
+
+### Second cluster round: first results, and two runner fixes
+
+Synced and ingested (`results/`; units in `hpc/units/`, details in `hpc/README.md`):
+- **No HB violator on any of the 126 twisted tori R×C+s (R, C ≥ 3) with 41–48 cells** (`71`,
+  53 min). With the local sweep, every lattice with 31–48 cells is clean. 49–56 is running (`72`:
+  60 of 144 so far).
+- **Closure at the next scale finds nothing new.** Family (7,5): density ≤ 1/2, 256 codes on
+  density-1/2 cycles, no new classes. Vertical period 10: density ≤ 1/2, 659 codes, no new
+  classes. The control (the five families with |a| + |b| = 11, rerun from scratch) reproduces the
+  local results. (11,1) is a third done; the third job was OOM-killed at 180 GB, and it is
+  resubmitted at 600 GB. This is half of the first decision point of the roadmap.
+- **Q2 with two extra windows** (A3g2): 3×8 = 0.503587 and 3×9 = 0.502501, the A3 values. The
+  extra windows carry no mass. With one extra window (A3g1, running), 3×9 is the A3 value too.
+  At 3×10 one class outside A3 (0x09d4e) carries 6·10⁻⁴ in an unconverged iterate.
+- **PDHG at 3×12** (benchmark): 1.04 s/iteration on one H200 (36 GiB), 0.34 on four.
+
+Fixes:
+- **Units `73` (excess 10) and `74` (Q-local 8–10) made no progress in four jobs each.** No cube
+  finished within 4 h, and the runner only checked the deadline between cubes. `cube_solve.conquer`
+  runs cubes in killable worker processes. It splits a cube that exceeds its budget into 2^k
+  children (next cell in a spiral from the centre: both generations and Q), and keeps the open
+  leaves across jobs. Tested on hb-box 7 under 25-second jobs: UNSAT after 20 jobs and 531 splits.
+- **PDHG resumes** restarted the iteration count and step size, and stored a normalized float32
+  dual. Fixed: a resumed 3×8 run tracks the uninterrupted one. The KKT swings on 3×12 occur
+  without resumes too. They are plateau escapes, not a resume bug.
+
+Local: bounded repair on the three orbits of the two largest ground-state kinds (> 800 cells):
+K = 2 (`search/logs/hb_repair_big.log`).
+
 ## 2026-11-25
 
 ### First cluster round (ARC, H200 nodes; jobs of 2026-11-15 to 11-19)

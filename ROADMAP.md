@@ -193,7 +193,8 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   shortfall, which lies within distance 2 of rotors (distance 1 in all known ground states), can be
   carried away within capacity ½.**
 - **Evidence for period-2 HB**: all 136 807 orbits of tori ≤ 30 cells; no violator in boxes ≤ 8×8
-  (margin 1); whole tori 6×6, 7×7 and every torus R×C+s (R, C ≥ 3) with 31–40 cells; exact
+  (margin 1); whole tori 6×6, 7×7 and every torus R×C+s (R, C ≥ 3) with 31–48 cells (41–48 on the
+  cluster, 2026-12-01; 49–56 running); exact
   for every configuration of vertical period 3–8, and **exact for every finite set inside a strip
   of width ≤ 3** (any configuration; `csrc/hb_strip`), and of width ≤ 5 with Life imposed only on the strip; rectangles 3×20, 4×12, 5×10. Equality only along
   infinite stator lines in ground states; no tight set contains a rotor (boxes ≤ 6×6).
@@ -285,8 +286,8 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
     7/16) (`search/half_flow.py`);
   - **exactly, every configuration of vertical period 3–8** (`search/hb_vperiod.py`, `csrc/hb_vper`, `csrc/hb_vper2`: a
     labelled longest-path computation over column sequences; equivalent to HB by averaging flows);
-    no HB violator on the whole 6×6 and 7×7 tori, nor on any torus R×C+s (R, C ≥ 3) with 31–40
-    cells (`cube_solve.py hbtorus`);
+    no HB violator on the whole 6×6 and 7×7 tori, nor on any torus R×C+s (R, C ≥ 3) with 31–48
+    cells (`cube_solve.py hbtorus`; 41–48: cluster unit `71`, `results/hb-tori-41-48`);
   - **exactly, every finite set inside a vertical strip of width 1, 2 or 3**, in every configuration
     (`csrc/hb_strip`: rows as the walk, Life imposed on the strip and one more column each side;
     width 3: 5.5·10⁹ windows, 5.2·10⁸ on bi-infinite walks, 11 passes);
@@ -336,6 +337,9 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
 3. Find the death height of the glue-free sector of the enlarged set.
 
 **Decision points** (for a human to confirm or overrule).
+- **Status 2026-12-01:** family (7,5) and vertical period 10 found **no new classes** (density ≤ 1/2
+  in both; `results/closure-fam-7-5`, `results/closure-vper-10`); (11,1) is a third done (rerun at
+  600 GB). If (11,1) is also clean, the second branch below applies to the closure half.
 - *The closure tests at |a| + |b| = 12 and vertical period 10 find new classes again* → the
   allowed set is still growing at 150–200-cell oscillators. Stop investing in a finite
   certificate for all of period 2; keep track A only as a source of witnesses and of sector
