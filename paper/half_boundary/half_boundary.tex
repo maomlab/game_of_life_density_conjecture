@@ -224,7 +224,10 @@ The evidence so far:
 $Q$: in every assignment of two generations to the plane in which each cell of $Q$ (but possibly no
 other cell) obeys the period-2 rule, $2\,\#\text{stators}(Q)\le 2\,\#\text{dead}(Q)+\partial Q$
 holds for every $Q$ inside a $7\times7$ square (SAT; nothing is assumed outside $Q$, so this is a
-theorem for those sets). This \emph{local} form is stronger than \cref{conj:hb}, but it is a
+theorem for those sets). It also holds for every finite $Q$ inside a vertical strip of width at most
+$3$, of any length. This is an exact computation over the rows, in which a state keeps the previous
+row only next to the cells of $Q$ in the current one. In such strips every $Q$ that contains a rotor
+satisfies the inequality with slack at least $2$. This \emph{local} form is stronger than \cref{conj:hb}, but it is a
 statement about one finite set at a time. A violator with the largest value and the fewest cells
 then has every dead cell surrounded by $Q$, every rotor with at least three and every stator with
 at least two of its four orthogonal neighbours in $Q$; its boundary is a wall of stators and
