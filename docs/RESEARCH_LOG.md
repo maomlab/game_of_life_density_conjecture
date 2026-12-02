@@ -38,6 +38,14 @@ with standard axioms.
 - **Long serial SAT runs replaced** by `cube_solve.py split` (killable workers, splitting).
   Affected runs: the tight-set-with-rotor 7×7 box (3.5 days serial without an answer) and the
   Q-local rectangles 3×24, 4×16, 5×12 (3 days on 3×24).
+- **Q-local HB holds in every strip of width ≤ 3, for every length** (`csrc/hb_qstrip.c`,
+  `logs/hb_qstrip.log`). This is exact, by transfer matrix; the Life rule is imposed only at the
+  cells of Q. A state is a pair of rows, and the earlier row is kept only on the columns next to Q
+  cells of the later one (cells outside Q are free). Bellman–Ford finds no walk from empty Q back to
+  empty Q with positive weight. w = 3 takes 7 s and 7 passes (2.8·10⁶ states reached), where the
+  3×24 split run was diverging after 3.5 h; it was stopped. Checks: the control with doubled charge
+  (a = 2) fails at once, and bounded-length values match brute force for w = 1, 2 and a = 1, 2, 3
+  (`search/hb_qstrip_check.py`). w = 4 (2.7·10⁸ state slots) is running.
 - **PDHG default**: averaging stays the default, since it is faster at 3×9 (entry of 2026-12-01). The Halpern
   solver is available as `pdhg_algorithm: "halpern"`.
 - **Rotor tiles**: the freely tiling pair with a rotor in each tile is UNSAT through 6×7 (area 42).
