@@ -38,14 +38,15 @@ with standard axioms.
 - **Long serial SAT runs replaced** by `cube_solve.py split` (killable workers, splitting).
   Affected runs: the tight-set-with-rotor 7×7 box (3.5 days serial without an answer) and the
   Q-local rectangles 3×24, 4×16, 5×12 (3 days on 3×24).
-- **Q-local HB holds in every strip of width ≤ 3, for every length** (`csrc/hb_qstrip.c`,
+- **Q-local HB holds in every strip of width ≤ 4, for every length** (`csrc/hb_qstrip.c`,
   `logs/hb_qstrip.log`). This is exact, by transfer matrix; the Life rule is imposed only at the
   cells of Q. A state is a pair of rows, and the earlier row is kept only on the columns next to Q
   cells of the later one (cells outside Q are free). Bellman–Ford finds no walk from empty Q back to
   empty Q with positive weight. w = 3 takes 7 s and 7 passes (2.8·10⁶ states reached), where the
   3×24 split run was diverging after 3.5 h; it was stopped. Checks: the control with doubled charge
   (a = 2) fails at once, and bounded-length values match brute force for w = 1, 2 and a = 1, 2, 3
-  (`search/hb_qstrip_check.py`). w = 4 (2.7·10⁸ state slots) is running.
+  (`search/hb_qstrip_check.py`). w = 4: 8.8·10⁷ states, 10 passes, 35 min; this supersedes the
+  4×16 rectangle too.
   With `ROTOR=1` a flag in the state records whether Q contains a rotor. In strips of width ≤ 3,
   **every Q containing a rotor has slack ≥ 2**, at every length (w = 3: 16 s; cross-checked against
   brute force). Since Q-local is the stronger statement, no tight set containing a rotor fits in a
