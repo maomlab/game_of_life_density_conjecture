@@ -6,3 +6,10 @@ hb_qstrip w = 3 (a = 1, b = 1): 8192 rows, 8388608 state slots, 8 threads
 hb_qstrip w = 3 (a = 1, b = 1): HOLDS for every finite Q in the strip (Life only on Q)
 hb_qstrip w = 1 (a = 2, b = 1): VIOLATED (a walk from empty Q to empty Q has positive weight)
 hb_qstrip w = 4 (a = 1, b = 1): 65536 rows, 268435456 state slots, 5 threads
+  pass 1: best on empty-Q states 0, largest value 0, 88084480 states reached
+ROTOR=1 w = 1:   pass 4: best over sets Q containing a rotor -4
+ROTOR=1 w = 1: hb_qstrip w = 1 (a = 1, b = 1): HOLDS for every finite Q in the strip (Life only on Q)
+ROTOR=1 w = 2:   pass 7: best over sets Q containing a rotor -2
+ROTOR=1 w = 2: hb_qstrip w = 2 (a = 1, b = 1): HOLDS for every finite Q in the strip (Life only on Q)
+ROTOR=1 w = 3:   pass 7: best over sets Q containing a rotor -2
+ROTOR=1 w = 3: hb_qstrip w = 3 (a = 1, b = 1): HOLDS for every finite Q in the strip (Life only on Q)

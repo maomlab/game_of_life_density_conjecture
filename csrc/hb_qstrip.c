@@ -15,7 +15,9 @@
    so after t passes V is the best weight of walks of at most t transitions (used by the
    brute-force cross-check, search/hb_qstrip_check.py).
 
-   usage: hb_qstrip w [MAXPASS [a b]]     (w <= 4; a = 2, b = 1 is a control that must fail)
+   ROTOR=1: a flag in the state records whether Q contains a rotor; the best value over such Q is
+   printed (0: a tight set containing a rotor exists; < 0 at the stable pass: none, at any length).
+   usage: [ROTOR=1] hb_qstrip w [MAXPASS [a b]]     (w <= 4; a = 2, b = 1 is a control that must fail)
    output: per pass the best value on empty-Q states and the largest value anywhere; "HOLDS" when a
    pass changes nothing and the empty-Q states stay at 0. */
 #include <stdio.h>
@@ -24,7 +26,7 @@
 #include <string.h>
 #include <pthread.h>
 
-static int w, W, R, NT = 8, CA = 1, CB = 1;
+static int w, W, R, NT = 8, CA = 1, CB = 1, ROT = 0;
 static uint32_t ABM;                     /* A and B bits of a row */
 static int32_t *V, *V2;
 static const int32_t NEG = INT32_MIN / 4;
@@ -36,6 +38,7 @@ static inline uint32_t dil(uint32_t qc) { return (qc | (qc << 1) | (qc >> 1)) & 
 static inline uint32_t abmask(uint32_t d) { return d | (d << W); }
 /* state index: r1 * 2^(2W) + canonical r0 (A, B bits) */
 static inline size_t sidx(uint32_t r0c, uint32_t r1) { return ((size_t)r1 << (2 * W)) | r0c; }
+static size_t NS1;                       /* states per rotor flag */
 
 static inline int valid(uint32_t r0, uint32_t r1, uint32_t r2, uint32_t qc) {
     for (int c = 1; c <= w; c++) {
@@ -72,12 +75,16 @@ static void *pass_thread(void *vp) {
     uint32_t *r0list = malloc(sizeof(uint32_t) << (2 * W));
     int32_t *r0val = malloc(sizeof(int32_t) << (2 * W));
     int loc_changed = 0;
-    for (uint32_t r1 = tid; r1 < nrows; r1 += NT) {
+    for (uint32_t rr = tid; rr < (nrows << ROT); rr += NT) {
+        uint32_t r1 = rr & (nrows - 1), fl = rr >> R;
+        int32_t *Vf = V + fl * NS1;
         uint32_t qc1 = qcols(r1), D = dil(qc1), DM = abmask(D);
+        uint32_t rotq = ((r1 ^ (r1 >> W)) & qc1) ? 1u : 0u;   /* a rotor among the Q cells of r1 */
+        size_t off2 = ROT ? (size_t)(fl | rotq) * NS1 : 0;
         int n0 = 0;
         uint32_t s = 0;
         do {                                     /* submasks of DM: canonical r0 */
-            int32_t v = V[sidx(s, r1)];
+            int32_t v = Vf[sidx(s, r1)];
             if (v > NEG) { r0list[n0] = s; r0val[n0] = v; n0++; }
             s = (s - DM) & DM;
         } while (s);
@@ -95,7 +102,7 @@ static void *pass_thread(void *vp) {
             if (m == NEG) continue;
             uint32_t qc2 = qcols(r2), D2 = abmask(dil(qc2));
             int32_t val = m + rowweight(r1, qc1, qc2);
-            size_t j = sidx(r1 & D2, r2);
+            size_t j = off2 + sidx(r1 & D2, r2);
             if (val > V2[j]) { amax(&V2[j], val); loc_changed = 1; }
         }
     }
@@ -110,7 +117,9 @@ int main(int argc, char **argv) {
     int maxpass = argc > 2 ? atoi(argv[2]) : 1000;
     if (argc > 4) { CA = atoi(argv[3]); CB = atoi(argv[4]); }
     if (getenv("HB_THREADS")) NT = atoi(getenv("HB_THREADS"));
-    size_t nst = (size_t)1 << (R + 2 * W);
+    ROT = getenv("ROTOR") && atoi(getenv("ROTOR"));
+    NS1 = (size_t)1 << (R + 2 * W);
+    size_t nst = NS1 << ROT;
     V = malloc(nst * sizeof(int32_t)); V2 = malloc(nst * sizeof(int32_t));
     if (!V || !V2) { fprintf(stderr, "out of memory (%zu states)\n", nst); return 1; }
     for (size_t i = 0; i < nst; i++) V[i] = NEG;
@@ -127,7 +136,13 @@ int main(int argc, char **argv) {
         int32_t *tmp = V; V = V2; V2 = tmp;
         int32_t bestend = NEG, bestany = NEG;
         size_t reached = 0;
-        for (uint32_t r1 = 0; r1 < (1u << R); r1++) if (!qcols(r1) && V[sidx(0, r1)] > bestend) bestend = V[sidx(0, r1)];
+        int32_t bestrot = NEG;
+        for (uint32_t r1 = 0; r1 < (1u << R); r1++) if (!qcols(r1)) {
+            if (V[sidx(0, r1)] > bestend) bestend = V[sidx(0, r1)];
+            if (ROT && V[NS1 + sidx(0, r1)] > bestend) bestend = V[NS1 + sidx(0, r1)];
+            if (ROT && V[NS1 + sidx(0, r1)] > bestrot) bestrot = V[NS1 + sidx(0, r1)];
+        }
+        if (ROT) printf("  pass %d: best over sets Q containing a rotor %d\n", pass, bestrot);
         for (size_t i = 0; i < nst; i++) if (V[i] > NEG) { reached++; if (V[i] > bestany) bestany = V[i]; }
         printf("  pass %d: best on empty-Q states %d, largest value %d, %zu states reached%s\n", pass, bestend,
                bestany, reached, changed ? "" : " (stable)");

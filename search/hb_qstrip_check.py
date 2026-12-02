@@ -4,8 +4,10 @@ For Q inside the w x L box (L rows, w columns) and every configuration of both g
 (L + 2) x (w + 2) box around it, with the period-2 rule imposed only at the cells of Q: the largest
 value of a * 2 (#S - #D)(Q) - b * |dQ|.  hb_qstrip prints the best value over walks of at most L + 1
 transitions after pass L + 1; the two must agree.
-usage (from search/): python3 hb_qstrip_check.py w L a b"""
+ROTOR=1: only sets Q containing a rotor (compare with ROTOR=1 hb_qstrip).
+usage (from search/): [ROTOR=1] python3 hb_qstrip_check.py w L a b"""
 import itertools
+import os
 import sys
 import numpy as np
 
@@ -30,6 +32,11 @@ def best(w, L, a, b):
             ok &= (la == B) & (lb == A)
             val += a * 2 * ((A & B) - ((1 - A) & (1 - B)))
         cut = sum(1 for (i, j) in Q for (di, dj) in ((0, 1), (0, -1), (1, 0), (-1, 0)) if (i + di, j + dj) not in Q)
+        if os.environ.get('ROTOR') == '1':
+            rot = np.zeros(len(bits), dtype=bool)
+            for (i, j) in Q:
+                rot |= cell(0, i, j) != cell(1, i, j)
+            ok &= rot
         if ok.any():
             out = max(out, int(val[ok].max()) - b * cut)
     return out

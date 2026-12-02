@@ -46,6 +46,10 @@ with standard axioms.
   3×24 split run was diverging after 3.5 h; it was stopped. Checks: the control with doubled charge
   (a = 2) fails at once, and bounded-length values match brute force for w = 1, 2 and a = 1, 2, 3
   (`search/hb_qstrip_check.py`). w = 4 (2.7·10⁸ state slots) is running.
+  With `ROTOR=1` a flag in the state records whether Q contains a rotor. In strips of width ≤ 3,
+  **every Q containing a rotor has slack ≥ 2**, at every length (w = 3: 16 s; cross-checked against
+  brute force). Since Q-local is the stronger statement, no tight set containing a rotor fits in a
+  strip of width 3 in any real configuration either.
 - **PDHG default**: averaging stays the default, since it is faster at 3×9 (entry of 2026-12-01). The Halpern
   solver is available as `pdhg_algorithm: "halpern"`.
 - **Rotor tiles**: the freely tiling pair with a rotor in each tile is UNSAT through 6×7 (area 42).
