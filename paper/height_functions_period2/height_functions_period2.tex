@@ -1567,6 +1567,25 @@ applies to it. Any proof along these lines has to construct or control $t$ globa
 through the maximum-entropy solution of (b).
 \end{remark}
 
+\begin{remark}[the multipliers respond at long range]\label{rem:maxentresponse}
+On a torus at density $1/2$ every constraint is an equality (\cref{prop:saturation}), so the
+multipliers of the maximum-entropy fractional orientation are unconstrained in sign and unique up to
+a constant. They minimize the convex dual
+$F(\lambda)=\sum_{\{x,y\}}\log(e^{-\lambda_x}+e^{-\lambda_y})+\sum_x\lambda_x\cp(x)$. Its Hessian is
+the weighted graph Laplacian $L_\kappa$ with conductances $\kappa_e=\theta_e(1-\theta_e)$. Hence a
+change $\delta\cp$ of the capacities with total $0$ moves the multipliers by
+$\delta\lambda=L_\kappa^{+}\,\delta\cp$, the Green's function of a periodic elliptic operator. If no
+edge is frozen, so that $\kappa>0$, it homogenizes to an effective conductivity $\sigma_{\mathrm{eff}}>0$
+and decays like the planar Green's function: a dipole produces a field of order $r^{-2}$, never an
+exponentially small one. We computed this for the $14$ cap classes (\texttt{search/hb\_maxent.py}).
+The four frozen classes have frozen edges and no interior maximizer. The other ten have
+$\sigma_{\mathrm{eff}}$ with eigenvalues between $0.106$ and $0.25$ (exactly $\tfrac14 I$ for square
+ice), and on large covers the dipole field falls by a factor of about $4$ per doubling of the distance.
+So at density $1/2$ the multipliers $t$ of \cref{prop:logistic}(b) are not quasi-local. Screening can
+come only from cells with slack, where $\lambda=0$ grounds the potential, or from frozen edges. Any
+long-range control needed in the remark above therefore sits exactly in the tight regions.
+\end{remark}
+
 % =====================================================================
 \section{What HB adds to the density conjecture}\label{sec:risk}
 
