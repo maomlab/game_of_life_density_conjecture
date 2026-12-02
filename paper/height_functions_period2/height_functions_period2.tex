@@ -1735,7 +1735,9 @@ all tori with at most $41$ cells asks for $\#\Sset=\#\Dset$ together with a tigh
 and a tight band of full rows (\texttt{search/hb\_flux\_point\_sat.py}). There are none. The control
 that drops the row band has solutions, for example on the $6\times8$ torus, with $F_h$ frozen. Two
 crossing tight bands would make their intersection a finite tight rectangle, since tight sets are
-closed under intersection (by uncrossing). They would also make the complementary rectangle
+closed under intersection. Given a valid orientation, a set is tight exactly when no edge enters it
+and all its cells are saturated, and both properties survive $\cup$ and $\cap$ (Lean:
+\lean{tight\_iff}, \lean{tight\_union}, \lean{tight\_inter}). They would also make the complementary rectangle
 \emph{anti-tight}, with $2(\#\Dset-\#\Sset)=|\bd|$. Finite tight sets do occur
 (\cref{q:finitetight}), so this does not exclude a point, but it shows that a point needs a rigid
 cross-shaped skeleton.
