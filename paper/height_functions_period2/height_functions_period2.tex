@@ -1725,6 +1725,21 @@ horizontal flux frozen, because it contains a tight column band (E9 of \cref{sec
 vertical flux is never frozen, since a random walk does not produce a tight annulus along the long
 direction. At $w=5,6$ every sample is two-dimensional.
 
+Two exact searches look for straight annuli, that is, bands of full rows or columns. A band of $h$
+full rows on the $w\times L$ torus is tight if and only if its charge is $L$, so the walk in the critical
+graph has mean weight $1$, where a column's weight is its charge in the band. HB makes $1$ the
+maximum, and Bellman--Ford decides whether it is attained (\texttt{search/hb\_flux\_point\_vper.py}). For
+$w=4,5,6$ it is attained only on a few cycles: one fixed column (horizontal stripes) for $w=4,6$, and
+two to five simple cycles for $w=5$. All of these have $F_v$ frozen and $F_h$ free. Second, SAT on
+all tori with at most $41$ cells asks for $\#\Sset=\#\Dset$ together with a tight band of full columns
+and a tight band of full rows (\texttt{search/hb\_flux\_point\_sat.py}). There are none. The control
+that drops the row band has solutions, for example on the $6\times8$ torus, with $F_h$ frozen. Two
+crossing tight bands would make their intersection a finite tight rectangle, since tight sets are
+closed under intersection (by uncrossing). They would also make the complementary rectangle
+\emph{anti-tight}, with $2(\#\Dset-\#\Sset)=|\bd|$. Finite tight sets do occur
+(\cref{q:finitetight}), so this does not exclude a point, but it shows that a point needs a rigid
+cross-shaped skeleton.
+
 \subsection{Rough or rigid ground states?}
 
 Let $\lambda_w$ be the spectral radius of the \emph{critical graph} of the width-$w$ cylinder
