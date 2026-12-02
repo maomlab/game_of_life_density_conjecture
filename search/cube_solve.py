@@ -9,6 +9,8 @@ SAT in any cube: a solution (printed); UNSAT in all: UNSAT for the whole problem
 
 usage (from search/):
   [MARGIN=k] python3 cube_solve.py hb M [WORKERS]          HB violator in an M x M box (GAP=1)
+  [env of hb_violator_sat] python3 cube_solve.py split M|wxL [WORKERS [BUDGET]]   the same with
+                                                          killable workers that split slow cubes
   [MARGIN=k] python3 cube_solve.py excess N T [WORKERS]    is there an N x N patch with excess >= T?
   [RULE=still] python3 cube_solve.py layer2 R M [WORKERS]  second-layer Hall violation (patch, margin R+3)
   python3 cube_solve.py hbtorus N|RxC|RxC+s [WORKERS]    HB violator on the whole (twisted) torus (Q
@@ -329,6 +331,35 @@ if __name__ == '__main__':
                                      ('S' if x[(i, j, 0)] in mdl and x[(i, j, 1)] in mdl else
                                       '.' if x[(i, j, 0)] not in mdl and x[(i, j, 1)] not in mdl else
                                       'a' if x[(i, j, 0)] in mdl else 'b') for j in range(Cc)))
+    elif kind == "split":                     # HB box or rectangle with killable, splitting workers
+        import hb_violator_sat as H
+        spec = sys.argv[2]
+        workers = int(sys.argv[3]) if len(sys.argv) > 3 else usable_cpus()
+        budget = float(sys.argv[4]) if len(sys.argv) > 4 else 600.0
+        if 'x' in spec:
+            w, L = map(int, spec.split('x'))
+            clauses, x, q, W, inner = H.build(w, L)
+        else:
+            clauses, x, q, W, inner = H.build(int(spec))
+        rows = sorted({k[0] for k in x}); cols = sorted({k[1] for k in x})
+        centre = ((rows[0] + rows[-1]) / 2, (cols[0] + cols[-1]) / 2)
+        if 'x' in spec:                       # a rectangle: no square symmetry, start from one cube
+            open_map = {"0": [[]]}
+        else:
+            open_map = {str(i): [c] for i, c in enumerate(canonical_cubes(x, centre[0], q))}
+        groups = branch_groups(spiral(centre, cells=[k[:2] for k in x]), x, q)
+        print(f"HB {spec} (margin {H.K}, gap {H.GAP}): {len(clauses)} clauses, "
+              f"{sum(len(v) for v in open_map.values())} cubes, {workers} workers, budget {budget:.0f} s",
+              flush=True)
+        status, hit, stats = conquer(clauses, [], open_map, workers, budget, splitter(groups))
+        print(f"HB {spec}: {status.upper()} ({stats})", flush=True)
+        if status == "sat":
+            mdl = set(l for l in hit[2] if l > 0)
+            for i in rows:
+                print("   ", ''.join('Q' if (i, j) in q and q[(i, j)] in mdl else
+                                     'S' if x[(i, j, 0)] in mdl and x[(i, j, 1)] in mdl else
+                                     '.' if x[(i, j, 0)] not in mdl and x[(i, j, 1)] not in mdl else
+                                     'a' if x[(i, j, 0)] in mdl else 'b' for j in cols))
     elif kind == "layer2":                    # second-layer Hall test (RULE env as in layer2_sat)
         import layer2_sat as L2
         R, M = int(sys.argv[2]), int(sys.argv[3])
