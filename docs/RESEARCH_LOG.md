@@ -37,7 +37,7 @@ with standard axioms.
 - **Long serial SAT runs replaced** by `cube_solve.py split` (killable workers, splitting).
   Affected runs: the tight-set-with-rotor 7×7 box (3.5 days serial without an answer) and the
   Q-local rectangles 3×24, 4×16, 5×12 (3 days on 3×24).
-- **PDHG default**: averaging stays the default, since it is faster at 3×9 (above). The Halpern
+- **PDHG default**: averaging stays the default, since it is faster at 3×9 (entry of 2026-12-01). The Halpern
   solver is available as `pdhg_algorithm: "halpern"`.
 - **Rotor tiles**: the freely tiling pair with a rotor in each tile is UNSAT through 6×7. The
   three-tile variant (`search/entropy_tiles_rotor.py`: X/Y free, a rotor tile Z on the sublattice

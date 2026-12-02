@@ -1,0 +1,2 @@
+# 2026-12-02: serial run (3 days on 3x24, no answer) replaced by cube_solve.py split
+HB 3x24 (margin 0, gap 1): 185223 clauses, 1 cubes, 3 workers, budget 900 s
