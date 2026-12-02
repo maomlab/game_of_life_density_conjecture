@@ -327,7 +327,7 @@ at undetectable seams~\cite{GoLDC}. Any fixed-radius discharging rule, matching 
 a certificate of this kind and inherits the obstruction. The reformulations below therefore aim at
 \emph{existence} statements, which can coordinate information over unbounded distances.
 
-\subsection{The half-boundary inequality}
+\subsection{The half-boundary inequality}\label{sec:HBintro}
 
 The \emph{grid graph} has vertex set $\Z^2$ and an edge between $x$ and $y$ when $\|x-y\|_1=1$. For
 finite $Q\subseteq\Z^2$ let $\bd Q$ be the set of edges with exactly one end in $Q$, and $\eQ(Q)$
@@ -351,7 +351,7 @@ the phase-averaged density of the box is at most $1/2+2n/(2n^2)=1/2+1/n$.
 HB is sharp: a block of four stators has $|\bd Q|=8$. It holds for still lifes, where it is an
 isoperimetric strengthening of Elkies' theorem (\lean{stillLife\_half\_boundary}). For period two
 the repository reports the following evidence. HB holds on all $136\,807$ period-two orbits on tori
-with at most $30$ cells, and on every torus with $31$ to $40$ cells. It holds exactly for every
+with at most $30$ cells, and on every torus with $31$ to $48$ cells. It holds exactly for every
 configuration of vertical period $3$ to $8$, and for every finite set inside a vertical strip of
 width at most $5$. No violating set fits in an $m\times m$ box for $m\le8$~\cite{GoLDC}. The
 stronger matching statement (an injection from stators to adjacent dead cells) is false: a
@@ -1959,7 +1959,13 @@ difference of potentials $V$. Its boundary consists of the $2w$ edges of its two
 holds for all bands of all density-$\frac12$ configurations of vertical period $w$ if and only if
 $\max V-\min V\le2w$ on every strongly connected component. For $w=4,5,6,7$
 the largest spread is exactly $2w$. A single column of stators, which occurs in these critical
-graphs, already has charge $2w$. So HB holds for bands, with no room to spare.
+graphs, already has charge $2w$. So HB holds for bands, with no room to spare. For $w=8,9,10$ the
+bound $\max V-\min V\le2w$ follows from the closure computations of the main paper: their
+Bellman--Ford potential is floored at $0$, uses half our edge weight, and has maximum exactly $w$ at
+vertical periods $7$ to $10$ (vertical period $10$ on the cluster). On every component, then,
+$\max V-\min V\le2w$. Up to vertical period $8$, HB itself, for every finite set, was already known
+exactly (\cref{sec:HBintro}). The new content of the band computation is the sharpness, together with
+the bound at vertical periods $9$ and $10$.
 \item \emph{Random large ground states.} Random closed walks of length about $1000$ in the critical
 graphs give density-$\frac12$ configurations on $w\times n$ tori, $n\approx1000$. All $22$ samples
 ($w=4,\dots,7$) satisfy HB, with $\|q\|_G$ between $0.875$ and $1$, and none exceeds $1$.
