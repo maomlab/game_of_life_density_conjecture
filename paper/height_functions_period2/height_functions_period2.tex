@@ -236,7 +236,8 @@ statement & status\\
 random-field and hyperuniformity remarks (\cref{sec:risk}) & \textbf{heuristic}\\
 \cref{prop:flip} (flippable cycles) & proved; local part in Lean\\
 \cref{conj:repair} (bounded repair) & \textbf{open}; \cref{prop:repairHB} proved\\
-\cref{q:finitetight,q:point,q:rough,q:spectral,q:logconcave,q:coulomb} & \textbf{open}\\
+\cref{q:finitetight} (finite tight sets) & \textbf{answered}: yes, a $2\times2$ stator block on a $5\times160$ torus\\
+\cref{q:point,q:rough,q:spectral,q:logconcave,q:coulomb} & \textbf{open}\\
 \bottomrule
 \end{tabular}
 \caption{Status of the numbered statements. ``Lean'' refers to the modules of~\cite{GoLDC}
@@ -1674,7 +1675,7 @@ conjecture.
 The question whether the realizable fluxes fill a polygon is settled by \cref{thm:polygon}, and
 \cref{thm:frozen} reduces frozen directions to tight sets. Two questions remain.
 
-\begin{question}[finite tight sets in ground states]\label{q:finitetight}
+\begin{question}[finite tight sets in ground states; answered below]\label{q:finitetight}
 Can a density-$1/2$ period-two configuration on a torus have a nonempty tight set lying in a disc?
 \end{question}
 
@@ -1682,6 +1683,20 @@ A negative answer would make tight wrapping annuli the only source of frozen dir
 one-dimensional flux polygon, by \cref{thm:frozen}. A $2\times2$ block of stators is tight, so the
 question asks whether such blocks, and other finite tight sets, are excluded from ground states. The
 census of~\cite{GoLDC} found none in its $440$ configurations.
+
+\emph{Answer: yes} (\texttt{search/hb\_finite\_tight.py}). At density $1/2$ every saturated
+orientation has $\indeg=\cp$, so $Q$ is tight if and only if no edge enters $Q$. The smallest tight
+set containing a cell $x$ is therefore the set of ancestors of $x$, and it is the same in every
+saturated orientation. A tight set in a disc is a finite ancestor set in the planar lift. None of the
+$437$ ground states at most $800$ cells has one (all ancestor sets reach the border of a $5\times5$ block
+of copies). A random closed walk in the critical graph of vertical period $5$, however, gives a
+density-$\frac12$ configuration on the $5\times160$ torus ($\#\Sset=\#\Dset=400$, the Life rule checked
+in both directions) that contains a $2\times2$ block of stators. Its four cells lie in two rows that
+are adjacent on the torus, and $q(Q)=8=|\bd Q|$. So finite tight sets occur at density $1/2$. They
+are absent from the minimal-period ground states, but not excluded by density. The first sentence of
+this paragraph therefore does not apply. Whether a finite tight set can contribute to a frozen
+direction remains open: it fixes the directions of its own boundary edges, and \cref{thm:frozen}
+needs curves that wrap around the torus.
 
 \begin{question}[rigid fluxes]\label{q:point}
 Can $P(\sigma)$ be a single point for a density-$1/2$ configuration?

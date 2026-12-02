@@ -1,0 +1,14 @@
+ground states <= 800 cells, lift 5 x 5: {'tori': 437} (12s)
+random 4 x ~150 tori, lift 3 x 3: {'none': 6} (1s)
+    w = 5, sample 2: 108 cells in finite tight sets, smallest 4
+random 5 x ~150 tori, lift 3 x 3: {'none': 5, 'finite tight set': 1} (16s)
+random 6 x ~150 tori, lift 3 x 3: {'none': 6} (310s)
+
+Example (w = 5, sample 2): 5 x 160 torus, logs/finite_tight_5x160.npz; Life holds both ways, #S = #D = 400;
+the 2x2 stator block at rows {4, 0} (adjacent on the torus), columns 23-24 is tight: q(Q) = 8 = |dQ|.
+Window, columns 20-27 (rows 0..4; Q = the block, S stator, . dead, a/b rotor phases):
+   .S.QQ.S.
+   SS....SS
+   ..SSSS..
+   SS....SS
+   .S.QQ.S.

@@ -39,6 +39,22 @@ Fixes:
 Local: bounded repair on the three orbits of the two largest ground-state kinds (> 800 cells):
 K = 2 (`search/logs/hb_repair_big.log`).
 
+### Height-function note: questions settled (2026-12-01, later)
+
+- **q:finitetight answered: yes.** At density 1/2, Q is tight iff no edge enters it, so the
+  smallest tight set containing x is the set of its ancestors in any saturated orientation. None
+  of the 437 ground states has a finite one. A random critical-graph torus (5×160, #S = #D = 400,
+  Life checked) contains a tight 2×2 stator block (`search/hb_finite_tight.py`,
+  `logs/finite_tight_5x160.npz`).
+- **Max-entropy multipliers respond at long range** (row 13): the response is the Green's function
+  of the θ(1−θ) Laplacian, σ_eff > 0 for the 10 unfrozen classes, dipole decay r⁻²
+  (`search/hb_maxent.py`).
+- **Bands to w = 10** (row 16): the closure potentials have max w, so band spread ≤ 2w.
+- **Strips**: λ(2) = 2/3 exactly, λ(1) = 1 (`search/strip_lambda.py`).
+- **Lean**: the gadget table of the dimer encoding (row 17) and Lemma B.3 (row 11).
+- **PDHG**: reflected Halpern PDHG added (`pdhg.solve_operator_halpern`). At 3×8 it reaches KKT
+  1e-8 in 7 232 iterations, against 8 832 for the averaging scheme (1.2×); 3×9 comparison running.
+
 ## 2026-11-25
 
 ### First cluster round (ARC, H200 nodes; jobs of 2026-11-15 to 11-19)
