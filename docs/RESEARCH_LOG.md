@@ -39,9 +39,21 @@ with standard axioms.
   Q-local rectangles 3×24, 4×16, 5×12 (3 days on 3×24).
 - **PDHG default**: averaging stays the default, since it is faster at 3×9 (entry of 2026-12-01). The Halpern
   solver is available as `pdhg_algorithm: "halpern"`.
-- **Rotor tiles**: the freely tiling pair with a rotor in each tile is UNSAT through 6×7. The
-  three-tile variant (`search/entropy_tiles_rotor.py`: X/Y free, a rotor tile Z on the sublattice
-  (2i, 2j)) is running.
+- **Rotor tiles**: the freely tiling pair with a rotor in each tile is UNSAT through 6×7 (area 42).
+  The three-tile variants (`search/entropy_tiles_rotor.py`) are UNSAT too: a rotor tile Z on the
+  sublattice (2i, 2j) with X/Y free elsewhere, through area 42
+  (`logs/entropy_tiles_rotor3.log`); rows of Z alternating with rows of free X/Y, through area 27
+  (`logs/entropy_tiles_rotor_band.log`). All three runs stopped at their time limits.
+- **Rotors are not rigid along one direction** (`search/p2_critical_rotors.py`,
+  `logs/p2_critical_rotors.log`). In the density-1/2 critical graph at vertical period 5, one
+  strongly connected component (140 states, 160 edges) has a rotor in every column and growth rate
+  1.1225. Four others (55 states, 70 edges, growth 1.3195) have rotors in 45 of their 55 columns,
+  and every cycle in them uses both kinds of column. So at vertical period 5, the density-1/2
+  configurations with rotors at positive density have positive entropy per column. Checked by
+  simulation: random sequences of two cycles through a common state are period-2 oscillators of
+  density exactly 1/2, with 28–47 % rotor cells. At w = 4 and 6, every rotor component is a single
+  cycle. This is one-dimensional freedom only: no pair of such words tiles freely in 2D (all 2 299
+  pairs at w = 5 fail), so the 2D question (η > 0 with rotors) is still open.
 
 ## 2026-12-01
 
