@@ -237,7 +237,8 @@ random-field and hyperuniformity remarks (\cref{sec:risk}) & \textbf{heuristic}\
 \cref{prop:flip} (flippable cycles) & proved; local part in Lean\\
 \cref{conj:repair} (bounded repair) & \textbf{open}; \cref{prop:repairHB} proved\\
 \cref{q:finitetight} (finite tight sets) & \textbf{answered}: yes, a $2\times2$ stator block on a $5\times160$ torus\\
-\cref{q:point,q:rough,q:spectral,q:logconcave,q:coulomb} & \textbf{open}\\
+\cref{q:rough}(a) (entropy) & \textbf{answered}: $\eta\ge\log2/28$, free tiling by two still-life patches\\
+\cref{q:point,q:spectral,q:logconcave,q:coulomb} & \textbf{open}\\
 \bottomrule
 \end{tabular}
 \caption{Status of the numbered statements. ``Lean'' refers to the modules of~\cite{GoLDC}
@@ -1731,7 +1732,7 @@ they generate.
 \begin{question}[rough or rigid?]\label{q:rough}
 \leavevmode
 \begin{enumerate}[label=(\alph*)]
-\item Is $\eta>0$? If so, the density-$1/2$ configurations form a genuinely two-dimensional family
+\item Is $\eta>0$? (Yes; see below.) If so, the density-$1/2$ configurations form a genuinely two-dimensional family
 of positive entropy, which could help explain why the set of window classes they use keeps growing
 with the scale examined~\cite{GoLDC}. If instead $\frac1w\log\lambda_w$ decays like $1/w$, that would
 suggest one-dimensional freedom: rigid backgrounds with sliding line defects.
@@ -1744,6 +1745,29 @@ $m(P_\sigma)>\#\Rset(T)\log2$, which is computable. \Cref{prop:flip} below gives
 and with it E3 answers (b) positively for every known ground state.
 \end{enumerate}
 \end{question}
+
+Part~(a) has a positive answer (\texttt{search/entropy\_tiles.py}). The two $4\times7$ still-life
+patches
+\[
+X=\begin{smallmatrix}\cdot&\mathrm S&\cdot&\mathrm S&\cdot&\cdot&\mathrm S\\
+\cdot&\mathrm S&\cdot&\mathrm S&\cdot&\mathrm S&\mathrm S\\
+\cdot&\mathrm S&\cdot&\mathrm S&\cdot&\cdot&\mathrm S\\
+\cdot&\mathrm S&\cdot&\mathrm S&\mathrm S&\cdot&\mathrm S\end{smallmatrix}
+\qquad
+Y=\begin{smallmatrix}\cdot&\mathrm S&\cdot&\cdot&\mathrm S&\cdot&\mathrm S\\
+\cdot&\mathrm S&\mathrm S&\cdot&\mathrm S&\cdot&\mathrm S\\
+\cdot&\mathrm S&\cdot&\cdot&\mathrm S&\cdot&\mathrm S\\
+\cdot&\mathrm S&\cdot&\mathrm S&\mathrm S&\cdot&\mathrm S\end{smallmatrix}
+\]
+($\mathrm S$ live, $\cdot$ dead) each have $14$ live cells, and every arrangement of copies of $X$ and
+$Y$ in the plane is a still life. The Life rule at a cell sees at most a $2\times2$ block of
+patches, so it suffices to check the $16$ arrangements on the $8\times14$ torus. SAT proves this, and a
+direct simulation of $300$ random arrangements on tori confirms it. Every arrangement has density
+exactly $\frac12$. Arranging the patches in a $\frac w4\times\frac n7$ grid gives
+$2^{wn/28}$ distinct density-$\frac12$ patterns of vertical period $w$. Hence $\lambda_w\ge2^{w/28}$
+whenever $4\mid w$, and $\eta\ge\frac{\log2}{28}\approx0.0248$. The density-$\frac12$ configurations
+form a family of positive entropy already among still lifes. The SAT search finds no such pair of
+area below $28$.
 
 Part~(b) has a simple sufficient condition, which a computation can certify.
 
