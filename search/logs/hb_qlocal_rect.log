@@ -1,2 +1,30 @@
 # 2026-12-02: serial run (3 days on 3x24, no answer) replaced by cube_solve.py split
 HB 3x24 (margin 0, gap 1): 185223 clauses, 1 cubes, 3 workers, budget 900 s
+  0 leaves UNSAT, 0 splits, 1 leaves open (1 top-level cubes), 1 running
+  0 leaves UNSAT, 1 splits, 8 leaves open (1 top-level cubes), 3 running
+  1 leaves UNSAT, 4 splits, 28 leaves open (1 top-level cubes), 3 running
+  5 leaves UNSAT, 7 splits, 45 leaves open (1 top-level cubes), 3 running
+  14 leaves UNSAT, 9 splits, 50 leaves open (1 top-level cubes), 3 running
+  14 leaves UNSAT, 12 splits, 71 leaves open (1 top-level cubes), 3 running
+  21 leaves UNSAT, 15 splits, 85 leaves open (1 top-level cubes), 3 running
+  21 leaves UNSAT, 18 splits, 106 leaves open (1 top-level cubes), 3 running
+  22 leaves UNSAT, 21 splits, 126 leaves open (1 top-level cubes), 3 running
+  22 leaves UNSAT, 24 splits, 147 leaves open (1 top-level cubes), 3 running
+  27 leaves UNSAT, 27 splits, 163 leaves open (1 top-level cubes), 3 running
+  27 leaves UNSAT, 30 splits, 184 leaves open (1 top-level cubes), 3 running
+  27 leaves UNSAT, 33 splits, 205 leaves open (1 top-level cubes), 3 running
+  27 leaves UNSAT, 36 splits, 214 leaves open (1 top-level cubes), 3 running
+  27 leaves UNSAT, 39 splits, 223 leaves open (1 top-level cubes), 3 running
+  27 leaves UNSAT, 42 splits, 232 leaves open (1 top-level cubes), 3 running
+  27 leaves UNSAT, 45 splits, 241 leaves open (1 top-level cubes), 3 running
+  27 leaves UNSAT, 48 splits, 250 leaves open (1 top-level cubes), 3 running
+  27 leaves UNSAT, 51 splits, 259 leaves open (1 top-level cubes), 3 running
+  27 leaves UNSAT, 54 splits, 280 leaves open (1 top-level cubes), 3 running
+  43 leaves UNSAT, 56 splits, 278 leaves open (1 top-level cubes), 3 running
+  54 leaves UNSAT, 56 splits, 267 leaves open (1 top-level cubes), 3 running
+  64 leaves UNSAT, 57 splits, 264 leaves open (1 top-level cubes), 3 running
+  76 leaves UNSAT, 58 splits, 259 leaves open (1 top-level cubes), 3 running
+  79 leaves UNSAT, 58 splits, 256 leaves open (1 top-level cubes), 3 running
+  86 leaves UNSAT, 61 splits, 270 leaves open (1 top-level cubes), 3 running
+  99 leaves UNSAT, 61 splits, 257 leaves open (1 top-level cubes), 3 running
+# 2026-12-02: stopped (split run diverging: 27 leaves UNSAT, 180+ open after 3.5 h). Superseded by csrc/hb_qstrip (exact transfer matrix): Q-local HB holds in every strip of width 3 (all lengths), see logs/hb_qstrip.log

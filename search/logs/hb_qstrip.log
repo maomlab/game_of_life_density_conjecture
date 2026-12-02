@@ -1,0 +1,8 @@
+hb_qstrip w = 1 (a = 1, b = 1): 128 rows, 8192 state slots, 8 threads
+hb_qstrip w = 1 (a = 1, b = 1): HOLDS for every finite Q in the strip (Life only on Q)
+hb_qstrip w = 2 (a = 1, b = 1): 1024 rows, 262144 state slots, 8 threads
+hb_qstrip w = 2 (a = 1, b = 1): HOLDS for every finite Q in the strip (Life only on Q)
+hb_qstrip w = 3 (a = 1, b = 1): 8192 rows, 8388608 state slots, 8 threads
+hb_qstrip w = 3 (a = 1, b = 1): HOLDS for every finite Q in the strip (Life only on Q)
+hb_qstrip w = 1 (a = 2, b = 1): VIOLATED (a walk from empty Q to empty Q has positive weight)
+hb_qstrip w = 4 (a = 1, b = 1): 65536 rows, 268435456 state slots, 5 threads
