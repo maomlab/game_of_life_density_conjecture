@@ -219,7 +219,10 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   Computed (E1–E4): no flux polygon has a hole; the 74 frozen ground states are exactly the cap
   classes 2×5 and 2×7, the 65 all-rotor ones (square ice) exactly those filling the flux box; every
   known ground state has residual entropy ≥ log 2/14 per cell (rigorous, flippable plaquettes);
-  cylinder entropy of the configurations themselves shows no linear growth of log λ_w for w ≤ 7.
+  cylinder entropy of the configurations themselves shows no linear growth of log λ_w for w ≤ 7,
+  but **the density-1/2 configurations have positive entropy** (2026-12-01, q:rough(a)): two 4×7
+  still-life patches tile freely, so η ≥ log 2/28 (`search/entropy_tiles.py`). No freely tiling
+  pair with a rotor in each tile up to area 40.
   **v2 of the note** (merged 2026-11-29): saturated orientations = perfect matchings of a planar
   bipartite gadget graph (free-fermion; verified independently), so Kasteleyn/KOS apply to ground
   states; HB = prescribed curvature (first-variation clauses = our existing PRUNE=1), G-norm form.
