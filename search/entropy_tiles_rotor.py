@@ -9,8 +9,11 @@ block of tiles then contains exactly one Z, in one of four positions, so it suff
 4 x 8 = 32 arrangements on the 2a x 2b torus (Z at one tile, X or Y at the other three) are valid.
 Every such tiling has density 1/2 and period exactly 2, and there are 2^(3/4 n^2/(ab)) of them on
 n x n: entropy >= (3/4) log 2 / (ab).
-usage (from search/): python3 entropy_tiles_rotor.py [MAXAREA [MINAREA]]"""
+MODE=band: Z fills every other row of tiles instead (Z next to Z horizontally), X or Y freely in the
+rows between: the 4 arrangements with tile row 0 = Z Z suffice, and entropy >= (1/2) log 2 / (ab).
+usage (from search/): [MODE=band] python3 entropy_tiles_rotor.py [MAXAREA [MINAREA]]"""
 import itertools
+import os
 import sys
 import time
 from pysat.solvers import Cadical153
@@ -19,14 +22,22 @@ from pysat.formula import IDPool
 
 from entropy_tiles import life
 
+BAND = os.environ.get('MODE') == 'band'
+
 
 def build(a, b):
     pool = IDPool()
     X = {(s, i, j, t): pool.id(('x', s, i, j, t)) for s in (0, 1, 2) for i in range(a) for j in range(b) for t in (0, 1)}
     cl = set()
-    for zpos in range(4):
-        for rest in itertools.product((0, 1), repeat=3):
-            arr = list(rest); arr.insert(zpos, 2)
+    if BAND:
+        arrs = [[2, 2] + list(rest) for rest in itertools.product((0, 1), repeat=2)]
+    else:
+        arrs = []
+        for zpos in range(4):
+            for rest in itertools.product((0, 1), repeat=3):
+                arr = list(rest); arr.insert(zpos, 2); arrs.append(arr)
+    for arr in arrs:
+        if True:
             R, C = 2 * a, 2 * b
 
             def var(i, j, t):
@@ -55,7 +66,8 @@ def build(a, b):
             r = pool.id(('r', i, j)); x0, x1 = X[(2, i, j, 0)], X[(2, i, j, 1)]
             cl += [[-r, x0, x1], [-r, -x0, -x1]]
             rot.append(r)
-    cl.append(rot)
+    if os.environ.get('NOROTOR') != '1':     # NOROTOR=1: control (still-life solutions must appear)
+        cl.append(rot)
     diff = []                                  # X != Y
     for i in range(a):
         for j in range(b):
@@ -76,7 +88,7 @@ def picture(model, X, s, a, b):
 
 def main(maxarea=48, minarea=0):
     t0 = time.time()
-    sizes = sorted({(a, b) for a in range(2, 9) for b in range(a, 9) if minarea <= a * b <= maxarea},
+    sizes = sorted({(a, b) for a in range(2, 9) for b in range(2 if BAND else a, 9) if minarea <= a * b <= maxarea},
                    key=lambda s: (s[0] * s[1], s))
     for a, b in sizes:
         cl, X = build(a, b)
@@ -85,12 +97,13 @@ def main(maxarea=48, minarea=0):
             print(f"{a} x {b}: {'SAT' if r else 'UNSAT'} ({len(cl)} clauses, {time.time() - t0:.0f}s)", flush=True)
             if r:
                 m = S.get_model()
+                fr = "(1/2)" if BAND else "(3/4)"
                 pics = [picture(m, X, s, a, b) for s in (0, 1, 2)]
                 print("    X" + " " * b + "Y" + " " * b + "Z")
                 for row in zip(*pics):
                     print("    " + "   ".join(row))
-                print(f"  => entropy of exact-period-2 density-1/2 configurations >= (3/4) log 2 / {a * b}"
-                      f" = {0.75 * 0.693147 / (a * b):.4f} per cell", flush=True)
+                print(f"  => entropy of exact-period-2 density-1/2 configurations >= {fr} log 2 / {a * b}"
+                      f" = {(0.5 if BAND else 0.75) * 0.693147 / (a * b):.4f} per cell", flush=True)
                 return a, b, m, X
 
 
