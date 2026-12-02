@@ -21,6 +21,22 @@ with standard axioms.
   A first version linearized with those cells grounded and showed spurious exponential decay; it
   is corrected. For the four frozen classes, the slack fills the box, max λ ~ log n, and
   min θ ~ n⁻². Note: rem:maxentresponse extended. Row 13 closed.
+- **q:point, exact searches for straight annuli** (`search/hb_flux_point_vper.py`,
+  `search/hb_flux_point_sat.py`).
+  - At vertical periods 4–6, a tight band of full rows is a cycle of mean weight 1 in the critical
+    graph, which is the HB maximum. That mean is attained only by horizontal stripes (w = 4, 6) and
+    by 2–5 simple cycles (w = 5). All have Fv frozen and Fh free.
+  - SAT for #S = #D with crossing tight bands of full columns and full rows: none on any torus up
+    to 41 cells; the run to 100 continues. The control (column band only) is SAT, e.g. 6×8 with Fh
+    frozen.
+  - A point would need a finite tight rectangle at the crossing (uncrossing) and an anti-tight
+    complementary rectangle (2(#D − #S) = |∂|).
+- **Lean: tight sets form a lattice** (`GolDensity/TightLattice.lean`). `tight_iff`: tight ⇔ no
+  inward edge and saturated, in any valid orientation. `tight_union` and `tight_inter` follow.
+  Standard axioms.
+- **Long serial SAT runs replaced** by `cube_solve.py split` (killable workers, splitting).
+  Affected runs: the tight-set-with-rotor 7×7 box (3.5 days serial without an answer) and the
+  Q-local rectangles 3×24, 4×16, 5×12 (3 days on 3×24).
 - **PDHG default**: averaging stays the default, since it is faster at 3×9 (above). The Halpern
   solver is available as `pdhg_algorithm: "halpern"`.
 - **Rotor tiles**: the freely tiling pair with a rotor in each tile is UNSAT through 6×7. The
