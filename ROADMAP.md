@@ -224,7 +224,7 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   still-life patches tile freely, so η ≥ log 2/28 (`search/entropy_tiles.py`). **Entropy carried by
   rotors is open** (2026-12-02): no freely tiling pair has a rotor in each tile up to area 42, nor
   do the weaker sublattice (≤ 42) and band (≤ 27) constructions (`search/entropy_tiles_rotor.py`),
-  nor isolated local flips (`search/entropy_flip.py`, running past 36). Along one direction
+  nor isolated local flips (`search/entropy_flip.py`, ≤ 47). Along one direction
   rotors are free: at vertical period 5 the critical graph has a component with a rotor in every
   column, growth 1.1225, and components of growth 1.3195 with rotors on every cycle
   (`search/p2_critical_rotors.py`); none of these pairs of words tiles in 2D.
