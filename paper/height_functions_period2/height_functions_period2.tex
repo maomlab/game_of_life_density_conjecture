@@ -239,7 +239,7 @@ random-field and hyperuniformity remarks (\cref{sec:risk}) & \textbf{heuristic}\
 \cref{prop:flip} (flippable cycles) & proved; local part in Lean\\
 \cref{conj:repair} (bounded repair) & \textbf{open}; \cref{prop:repairHB} proved\\
 \cref{q:finitetight} (finite tight sets) & \textbf{answered}: yes, a $2\times2$ stator block on a $5\times160$ torus\\
-\cref{q:rough}(a) (entropy) & \textbf{answered}: $\eta\ge\log2/28$, free tiling by two still-life patches\\
+\cref{q:rough}(a) (entropy) & \textbf{answered}: $\eta\ge\log2/28$, free tiling by two still-life patches; entropy carried by rotors open\\
 \cref{q:point,q:spectral,q:logconcave,q:coulomb} & \textbf{open}\\
 \bottomrule
 \end{tabular}
@@ -1801,6 +1801,19 @@ $2^{wn/28}$ distinct density-$\frac12$ patterns of vertical period $w$. Hence $\
 whenever $4\mid w$, and $\eta\ge\frac{\log2}{28}\approx0.0248$. The density-$\frac12$ configurations
 form a family of positive entropy already among still lifes. The SAT search finds no such pair of
 area below $28$.
+
+Whether genuine oscillators contribute entropy is open. No freely tiling pair has a rotor in every
+patch up to area $42$. Two weaker constructions also fail: a rotor patch on a sublattice of patch
+positions with free patches elsewhere (up to area $42$), and rows of a rotor patch alternating with
+rows of free patches (up to area $27$) (\texttt{search/entropy\_tiles\_rotor.py}). Along one
+direction, however, rotors are not rigid. The density-$\frac12$ orbits of vertical period $5$ are
+the bi-infinite walks in a finite critical graph, and in that graph one strongly connected component
+has a rotor in every column and growth rate $1.1225$. Four more components have growth rate
+$1.3195$, and every cycle in them passes through columns with rotors
+(\texttt{search/p2\_critical\_rotors.py}). Free sequences of two cycles through a common state are
+period-$2$ oscillators of density exactly $\frac12$ with rotors at positive density, as direct
+simulation confirms. Such freedom along one direction does not give $\eta>0$: none of the $2299$
+pairs of such cycles at vertical period $5$ tiles freely in the plane.
 
 Part~(b) has a simple sufficient condition, which a computation can certify.
 
