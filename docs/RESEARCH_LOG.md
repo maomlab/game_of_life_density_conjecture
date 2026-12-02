@@ -45,6 +45,9 @@ with standard axioms.
   sublattice (2i, 2j) with X/Y free elsewhere, through area 42
   (`logs/entropy_tiles_rotor3.log`); rows of Z alternating with rows of free X/Y, through area 27
   (`logs/entropy_tiles_rotor_band.log`). All three runs stopped at their time limits.
+  Isolated local flips (`search/entropy_flip.py`: a P×Q background, a (P−2)×(Q−2) window with two
+  fillings, rotors in both; a cheaper special case of the tile search) are UNSAT through area 47
+  (`logs/entropy_flip_rotor.log`); the encoding accepts the known still-life flip on 8×14.
 - **Rotors are not rigid along one direction** (`search/p2_critical_rotors.py`,
   `logs/p2_critical_rotors.log`). In the density-1/2 critical graph at vertical period 5, one
   strongly connected component (140 states, 160 edges) has a rotor in every column and growth rate
