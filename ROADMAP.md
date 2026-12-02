@@ -221,8 +221,13 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   known ground state has residual entropy ≥ log 2/14 per cell (rigorous, flippable plaquettes);
   cylinder entropy of the configurations themselves shows no linear growth of log λ_w for w ≤ 7,
   but **the density-1/2 configurations have positive entropy** (2026-12-01, q:rough(a)): two 4×7
-  still-life patches tile freely, so η ≥ log 2/28 (`search/entropy_tiles.py`). No freely tiling
-  pair with a rotor in each tile up to area 40.
+  still-life patches tile freely, so η ≥ log 2/28 (`search/entropy_tiles.py`). **Entropy carried by
+  rotors is open** (2026-12-02): no freely tiling pair has a rotor in each tile up to area 42, nor
+  do the weaker sublattice (≤ 42) and band (≤ 27) constructions (`search/entropy_tiles_rotor.py`),
+  nor isolated local flips (`search/entropy_flip.py`, running past 36). Along one direction
+  rotors are free: at vertical period 5 the critical graph has a component with a rotor in every
+  column, growth 1.1225, and components of growth 1.3195 with rotors on every cycle
+  (`search/p2_critical_rotors.py`); none of these pairs of words tiles in 2D.
   **v2 of the note** (merged 2026-11-29): saturated orientations = perfect matchings of a planar
   bipartite gadget graph (free-fermion; verified independently), so Kasteleyn/KOS apply to ground
   states; HB = prescribed curvature (first-variation clauses = our existing PRUNE=1), G-norm form.
