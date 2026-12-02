@@ -27,7 +27,7 @@ with standard axioms.
     graph, which is the HB maximum. That mean is attained only by horizontal stripes (w = 4, 6) and
     by 2–5 simple cycles (w = 5). All have Fv frozen and Fh free.
   - SAT for #S = #D with crossing tight bands of full columns and full rows: none on any torus up
-    to 41 cells; the run to 100 continues. The control (column band only) is SAT, e.g. 6×8 with Fh
+    to 54 cells (the run to 100 stopped at its 4 h limit during N = 55). The control (column band only) is SAT, e.g. 6×8 with Fh
     frozen.
   - A point would need a finite tight rectangle at the crossing (uncrossing) and an anti-tight
     complementary rectangle (2(#D − #S) = |∂|).
