@@ -194,6 +194,10 @@ through:
   H200 (141 GB) therefore holds about 10⁹ orbit rows; rows are split evenly over the GPUs given.
 * Locally (CPU), PDHG needed 3 600–8 500 iterations for a relative KKT error of 10⁻⁸ at heights
   4–7, and HiGHS' PDLP 7 440 at 3×11.
+* A second scheme, reflected restarted Halpern PDHG (as in cuPDLP+), is available with
+  `"pdhg_algorithm": "halpern"`. The default stays `"average"`: Halpern is 1.2× faster at 3×8
+  (7 232 against 8 832 iterations) but 1.5× slower at 3×9 (23 360 against 15 360). A Halpern checkpoint
+  records its scheme. Do not switch schemes on a running chain.
 * The enumeration of a height is cached in `$RUNS/lp_cache`, so a rerun with other solver
   settings skips it. With `"solver": "none"` a unit only enumerates, which lets a CPU job prepare
   a GPU job.
