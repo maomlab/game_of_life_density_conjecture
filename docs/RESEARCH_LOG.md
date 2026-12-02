@@ -74,7 +74,10 @@ with standard axioms.
   simulation: random sequences of two cycles through a common state are period-2 oscillators of
   density exactly 1/2, with 28–47 % rotor cells. At w = 4, 6 and 7, every rotor component is a single
   cycle (w = 7 from the cached critical graph, 580 states). This is one-dimensional freedom only: no pair of such words tiles freely in 2D (all 2 299
-  pairs at w = 5 fail), so the 2D question (η > 0 with rotors) is still open.
+  pairs at w = 5 fail), so the 2D question (η > 0 with rotors) is still open. Nor do the words
+  stack across buffer rows. Tiles of height 5 + h were tried: three core rows of the word fixed, the
+  band's edge rows and h extra rows free per tile. All 120 pairs with L ≤ 20 are UNSAT for h ≤ 3,
+  and so are fixed bands with a shared wall of 1–4 rows (`search/entropy_rotor_walls.py`).
 
 ## 2026-12-01
 
