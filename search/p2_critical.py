@@ -20,7 +20,21 @@ sys.path.insert(0, 'strip')
 from strip2 import gen_edges
 
 
-def critical(w, p=2, verbose=True):
+def critical(w, p=2, verbose=True, cache=True):
+    """(nodes, s, d, w, p): the critical graph restricted to its nontrivial SCCs.  Cached in
+    logs/p2_critical_w{w}_p{p}.npz (not tracked; w = 7 takes about 2 h)."""
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logs', f'p2_critical_w{w}_p{p}.npz')
+    if cache and os.path.exists(path):
+        z = np.load(path)
+        return z['nodes'], z['s'], z['d'], w, p
+    out = _critical(w, p, verbose)
+    if cache:
+        np.savez_compressed(path, nodes=out[0], s=out[1], d=out[2])
+    return out
+
+
+def _critical(w, p=2, verbose=True):
     t0 = time.time()
     nb = w * p; S = 1 << nb
     src, dst = gen_edges(w, p)
