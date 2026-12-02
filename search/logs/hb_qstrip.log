@@ -24,3 +24,5 @@ ROTOR=1 w = 3: hb_qstrip w = 3 (a = 1, b = 1): HOLDS for every finite Q in the s
   pass 10: best on empty-Q states 0, largest value 4, 88084480 states reached (stable)
 hb_qstrip w = 4 (a = 1, b = 1): HOLDS for every finite Q in the strip (Life only on Q)
 HB_THREADS=5 ./bin/hb_qstrip 4 500  4758.51s user 14.34s system 226% cpu 35:03.49 total
+ROTOR=1 w = 4:   pass 12: best over sets Q containing a rotor -2
+ROTOR=1 w = 4: hb_qstrip w = 4 (a = 1, b = 1): HOLDS for every finite Q in the strip (Life only on Q)
