@@ -11,3 +11,37 @@ m = 5, margin 2, gap 0: no violator fits in an 5 x 5 box (17.4s)
 by cube_solve.py split 7
 HB 7 (margin 1, gap 0): 133528 clauses, 246 cubes, 3 workers, budget 900 s
 # (2026-12-02) the serial margin-1 run gave no answer at m = 7 in 3.5 days; replaced by the split run above (cube_solve.py split 7, 3 workers, 900 s budget per leaf). The margin-2 lines are from the chained serial run, stopped at m = 6.
+  1 leaves UNSAT, 2 splits, 247 leaves open (245 top-level cubes), 1 running
+  4 leaves UNSAT, 2 splits, 244 leaves open (243 top-level cubes), 3 running
+  4 leaves UNSAT, 5 splits, 247 leaves open (243 top-level cubes), 3 running
+  5 leaves UNSAT, 7 splits, 248 leaves open (243 top-level cubes), 3 running
+  6 leaves UNSAT, 9 splits, 249 leaves open (243 top-level cubes), 3 running
+  9 leaves UNSAT, 11 splits, 254 leaves open (243 top-level cubes), 3 running
+  17 leaves UNSAT, 12 splits, 253 leaves open (243 top-level cubes), 3 running
+  22 leaves UNSAT, 12 splits, 248 leaves open (243 top-level cubes), 3 running
+  23 leaves UNSAT, 14 splits, 255 leaves open (243 top-level cubes), 3 running
+  26 leaves UNSAT, 16 splits, 260 leaves open (243 top-level cubes), 3 running
+  32 leaves UNSAT, 17 splits, 261 leaves open (243 top-level cubes), 3 running
+  39 leaves UNSAT, 17 splits, 254 leaves open (243 top-level cubes), 3 running
+  54 leaves UNSAT, 19 splits, 247 leaves open (243 top-level cubes), 3 running
+  57 leaves UNSAT, 19 splits, 244 leaves open (243 top-level cubes), 3 running
+  59 leaves UNSAT, 21 splits, 244 leaves open (243 top-level cubes), 3 running
+  62 leaves UNSAT, 22 splits, 242 leaves open (242 top-level cubes), 3 running
+  66 leaves UNSAT, 24 splits, 240 leaves open (239 top-level cubes), 3 running
+  69 leaves UNSAT, 25 splits, 238 leaves open (237 top-level cubes), 3 running
+  71 leaves UNSAT, 27 splits, 238 leaves open (237 top-level cubes), 3 running
+  74 leaves UNSAT, 28 splits, 236 leaves open (235 top-level cubes), 3 running
+  77 leaves UNSAT, 29 splits, 234 leaves open (233 top-level cubes), 3 running
+  77 leaves UNSAT, 32 splits, 237 leaves open (233 top-level cubes), 3 running
+  79 leaves UNSAT, 34 splits, 237 leaves open (233 top-level cubes), 3 running
+  81 leaves UNSAT, 36 splits, 237 leaves open (233 top-level cubes), 3 running
+  82 leaves UNSAT, 38 splits, 238 leaves open (233 top-level cubes), 3 running
+  87 leaves UNSAT, 41 splits, 248 leaves open (233 top-level cubes), 3 running
+  96 leaves UNSAT, 41 splits, 239 leaves open (233 top-level cubes), 3 running
+  101 leaves UNSAT, 41 splits, 234 leaves open (233 top-level cubes), 3 running
+  102 leaves UNSAT, 44 splits, 242 leaves open (233 top-level cubes), 2 running
+  102 leaves UNSAT, 49 splits, 265 leaves open (233 top-level cubes), 0 running
+  119 leaves UNSAT, 49 splits, 248 leaves open (233 top-level cubes), 3 running
+  132 leaves UNSAT, 49 splits, 235 leaves open (233 top-level cubes), 3 running
+  135 leaves UNSAT, 51 splits, 234 leaves open (233 top-level cubes), 3 running
+  142 leaves UNSAT, 53 splits, 235 leaves open (233 top-level cubes), 3 running
