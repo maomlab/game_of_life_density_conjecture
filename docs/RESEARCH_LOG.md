@@ -23,9 +23,10 @@ with standard axioms.
   min θ ~ n⁻². Note: rem:maxentresponse extended. Row 13 closed.
 - **q:point, exact searches for straight annuli** (`search/hb_flux_point_vper.py`,
   `search/hb_flux_point_sat.py`).
-  - At vertical periods 4–6, a tight band of full rows is a cycle of mean weight 1 in the critical
-    graph, which is the HB maximum. That mean is attained only by horizontal stripes (w = 4, 6) and
-    by 2–5 simple cycles (w = 5). All have Fv frozen and Fh free.
+  - At vertical periods 4–7, a tight band of full rows is a cycle of mean weight 1 in the critical
+    graph, which is the HB maximum. That mean is attained only by horizontal stripes (w = 4, 6), by
+    2–5 simple cycles (w = 5) and by 2–9 (w = 7; `logs/hb_flux_point_vper_w7.log`). All have Fv
+    frozen and Fh free.
   - SAT for #S = #D with crossing tight bands of full columns and full rows: none on any torus up
     to 54 cells (the run to 100 stopped at its 4 h limit during N = 55). The control (column band only) is SAT, e.g. 6×8 with Fh
     frozen.
@@ -51,8 +52,8 @@ with standard axioms.
   and every cycle in them uses both kinds of column. So at vertical period 5, the density-1/2
   configurations with rotors at positive density have positive entropy per column. Checked by
   simulation: random sequences of two cycles through a common state are period-2 oscillators of
-  density exactly 1/2, with 28–47 % rotor cells. At w = 4 and 6, every rotor component is a single
-  cycle. This is one-dimensional freedom only: no pair of such words tiles freely in 2D (all 2 299
+  density exactly 1/2, with 28–47 % rotor cells. At w = 4, 6 and 7, every rotor component is a single
+  cycle (w = 7 from the cached critical graph, 580 states). This is one-dimensional freedom only: no pair of such words tiles freely in 2D (all 2 299
   pairs at w = 5 fail), so the 2D question (η > 0 with rotors) is still open.
 
 ## 2026-12-01

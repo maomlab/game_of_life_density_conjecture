@@ -1731,8 +1731,9 @@ Two exact searches look for straight annuli, that is, bands of full rows or colu
 full rows on the $w\times L$ torus is tight if and only if its charge is $L$, so the walk in the critical
 graph has mean weight $1$, where a column's weight is its charge in the band. HB makes $1$ the
 maximum, and Bellman--Ford decides whether it is attained (\texttt{search/hb\_flux\_point\_vper.py}). For
-$w=4,5,6$ it is attained only on a few cycles: one fixed column (horizontal stripes) for $w=4,6$, and
-two to five simple cycles for $w=5$. All of these have $F_v$ frozen and $F_h$ free. Second, SAT on
+$w=4,\dots,7$ it is attained only on a few cycles: one fixed column (horizontal stripes) for $w=4,6$,
+two to five simple cycles for $w=5$, and two to nine for $w=7$. All of these have $F_v$ frozen and
+$F_h$ free. Second, SAT on
 all tori with at most $54$ cells asks for $\#\Sset=\#\Dset$ together with a tight band of full columns
 and a tight band of full rows (\texttt{search/hb\_flux\_point\_sat.py}). There are none. The control
 that drops the row band has solutions, for example on the $6\times8$ torus, with $F_h$ frozen. Two
@@ -1812,8 +1813,9 @@ has a rotor in every column and growth rate $1.1225$. Four more components have 
 $1.3195$, and every cycle in them passes through columns with rotors
 (\texttt{search/p2\_critical\_rotors.py}). Free sequences of two cycles through a common state are
 period-$2$ oscillators of density exactly $\frac12$ with rotors at positive density, as direct
-simulation confirms. Such freedom along one direction does not give $\eta>0$: none of the $2299$
-pairs of such cycles at vertical period $5$ tiles freely in the plane.
+simulation confirms. At vertical periods $4$, $6$ and $7$, by contrast, every component that contains
+a rotor is a single cycle. Freedom along one direction does not by itself give $\eta>0$, and
+none of the $2299$ pairs of such cycles at vertical period $5$ tiles freely in the plane.
 
 Part~(b) has a simple sufficient condition, which a computation can certify.
 
