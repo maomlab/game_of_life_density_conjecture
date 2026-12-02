@@ -1586,6 +1586,20 @@ ice), and on large covers the dipole field falls by a factor of about $4$ per do
 So at density $1/2$ the multipliers $t$ of \cref{prop:logistic}(b) are not quasi-local. Screening can
 come only from cells with slack, where $\lambda=0$ grounds the potential, or from frozen edges. Any
 long-range control needed in the remark above therefore sits exactly in the tight regions.
+
+Boxes give slack only near their border, and it stays there
+(\texttt{search/hb\_maxent\_box.py}; $n\times n$ boxes cut from the ground states, $n=32,64,96$,
+constraints $\indeg_\theta\le\cp$, $\lambda\ge0$). For the ten unfrozen classes the slack lies in a
+boundary layer of fixed width (the deepest slack cell is at depth $8$ to $39$ for every $n$, depending
+on the class). In the interior the multipliers are the torus multipliers plus a constant, to
+$10^{-3}$ or better at $n=96$, with the constant chosen so that their minimum is $0$. The interior
+cells with $\lambda=0$ are therefore tight, not slack, and they do not ground the potential. Re-solving
+with an interior dipole of capacity $\pm0.1$ gives a response that decays roughly like $r^{-1}$, with no
+exponential factor. At fixed $r$ the response grows with $n$. For the four frozen classes the slack
+spreads through the whole box, $\max\lambda$ grows like $\log n$, and $\min\theta$ falls like $n^{-2}$.
+The edges that are frozen on the torus become nearly frozen in the box. So the maximum-entropy
+multipliers of a box are quasi-local nowhere. Away from the border they are the periodic torus
+solution, and a local change moves them at every distance.
 \end{remark}
 
 % =====================================================================

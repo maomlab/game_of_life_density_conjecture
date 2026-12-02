@@ -8,6 +8,25 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-02
+
+- **Max-entropy multipliers in boxes** (roadmap row 13, the open part; `search/hb_maxent_box.py`,
+  `logs/hb_maxent_box.log`). n × n boxes (n = 32, 64, 96) of each ground-state cap class, with
+  constraints indeg ≤ cap and λ ≥ 0. For the ten unfrozen classes:
+  - the slack stays in a boundary layer of fixed width (deepest slack cell at depth 8–39);
+  - in the interior, the multipliers equal the torus multipliers plus a constant (to ≤ 10⁻³ at
+    n = 96), with their minimum at 0, so the interior cells with λ = 0 are tight;
+  - re-solving with a ±0.1 interior dipole gives a response decaying like r⁻¹, with no screening.
+
+  A first version linearized with those cells grounded and showed spurious exponential decay; it
+  is corrected. For the four frozen classes, the slack fills the box, max λ ~ log n, and
+  min θ ~ n⁻². Note: rem:maxentresponse extended. Row 13 closed.
+- **PDHG default**: averaging stays the default, since it is faster at 3×9 (above). The Halpern
+  solver is available as `pdhg_algorithm: "halpern"`.
+- **Rotor tiles**: the freely tiling pair with a rotor in each tile is UNSAT through 6×7. The
+  three-tile variant (`search/entropy_tiles_rotor.py`: X/Y free, a rotor tile Z on the sublattice
+  (2i, 2j)) is running.
+
 ## 2026-12-01
 
 ### Second cluster round: first results, and two runner fixes
