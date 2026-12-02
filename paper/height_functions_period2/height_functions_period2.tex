@@ -224,7 +224,7 @@ statement & status\\
 \cref{thm:lattice} (distributive lattices) & cited~\cite{Propp,GKL,ZhangQian}\\
 \cref{thm:polygon} (flux polygon) & proved; Lean (walk form)\\
 \cref{prop:frozen}, \cref{prop:annulus}, \cref{thm:frozen} & proved; parts in Lean\\
-\cref{thm:dimer} (dimer encoding) & proved; checked numerically (E6)\\
+\cref{thm:dimer} (dimer encoding) & proved; checked numerically (E6); gadget table in Lean\\
 \cref{cor:det}, \cref{thm:KOS} & cited~\cite{Kasteleyn67,KOS,KenyonOkounkov}, applied via \cref{thm:dimer}\\
 \cref{prop:newton} (Newton polygon $=$ flux polygon), \cref{cor:entropy} & proved, using~\cite{KOS}\\
 \cref{sec:coulomb} (Coulomb gas) & \textbf{heuristic}\\
@@ -1995,8 +1995,11 @@ in Lean (\lean{period2\_density\_of\_orientation}). A proof of \cref{conj:HBorie
 routes above would need, in addition, Hakimi's theorem or a Hall-type argument together with
 compactness in Lean. The repository already contains Hall's theorem at bounded radius and the
 corresponding compactness argument for still lifes (\lean{stillLife\_matching}). The local part of
-\cref{thm:dimer}, the gadget weights of \cref{tab:gadgets}, is a finite check suitable for a decision
-procedure. Its consequences through \cref{thm:kasteleyn} and \cref{thm:KOS} would require
+\cref{thm:dimer}, the gadget weights of \cref{tab:gadgets}, is a finite check. It is in Lean
+(\lean{Gadget.gadget\_table}): each gadget with its external ports removed has exactly the
+tabulated number of perfect matchings, which is positive if and only if the cell is saturated
+(\lean{Gadget.gadget\_pos\_iff}) and equals $2$ only for a rotor in the pattern $(1,0,0,1)$. The
+colouring of part~(a) and the free-fermion identity are checked too. Its consequences through \cref{thm:kasteleyn} and \cref{thm:KOS} would require
 formalizing Kasteleyn's theorem and parts of~\cite{KOS}.
 
 % =====================================================================

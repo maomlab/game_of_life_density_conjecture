@@ -135,3 +135,8 @@ import GolDensity
 #print axioms HalfBoundary.frozen_tight
 #print axioms HalfBoundary.flip_indeg
 #print axioms HalfBoundary.flippable_family
+#print axioms GolDensity.Gadget.gadget_table
+#print axioms GolDensity.Gadget.gadget_pos_iff
+#print axioms GolDensity.Gadget.gadget_two_iff
+#print axioms GolDensity.Gadget.rotor_free_fermion
+#print axioms GolDensity.Gadget.gadget_bipartite

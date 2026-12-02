@@ -686,7 +686,7 @@ favourable.
 | 14 | Determinantal criterion for defects in a rotor background (note: q:coulomb) | Kasteleyn matrix of the all-rotor graph; insert one stator/dead pair; find the sign correction along the string; compare det ratio with existence | a local sign rule with det ≠ 0 ⇔ orientation exists, or a proof that none is local | not started; long shot (Fisher–Stephenson monomer issue) |
 | 15 | Spectral curves of ground states: genus, ovals (note: E7 rest, q:spectral) | P(z, w) with Kasteleyn signs for the 14 classes; singular points; genus | invariants tabulated | m(P) done (signs not needed); low relevance to HB |
 | 16 | Bands at w = 8 (note: E9) | w = 8 needs the 32-bit column-pair graph (cluster) | spread > 2w (an HB violator) or ≤ 2w | w = 4–7: spread exactly 2w |
-| 17 | Lean: local part of the dimer encoding (gadget table) | finite check by `decide` | proved | optional; Kasteleyn and KOS are out of reach |
+| 17 | Lean: local part of the dimer encoding (gadget table) | finite check by `decide` | proved | **done 2026-12-01** (`GolDensity/HeightFunctionsGadget.lean`: `gadget_table`, `gadget_pos_iff`, `gadget_two_iff`, colouring, free fermion; standard axioms). Kasteleyn and KOS are out of reach |
 
 Fallback recorded (note: prop:weakHB): any sub-area discrepancy bound (e.g. a logarithmic HB) already
 implies the period-2 density conjecture. No action unless an HB violator appears.
