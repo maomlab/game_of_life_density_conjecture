@@ -194,7 +194,9 @@ most $3$ in every configuration tested.
 proved in this note; most are elementary, and their value lies in the dictionary they set up. Most
 are also checked in Lean~4, with standard axioms only (modules \texttt{GolDensity/HeightFunctions*.lean}):
 the flow form of \cref{prop:monotone}; \cref{prop:slack} and \cref{cor:rigid}
-(\lean{gauss\_law}, \lean{slack\_identity}, \lean{tight\_rigid}); \cref{thm:polygon}, with the
+(\lean{gauss\_law}, \lean{slack\_identity}, \lean{tight\_rigid}), and the lattice of tight sets
+(\lean{tight\_iff}, \lean{tight\_union}, \lean{tight\_inter}, in \texttt{GolDensity/TightLattice.lean});
+\cref{thm:polygon}, with the
 inequalities stated for all closed dual walks (\lean{polygon\_walks}, \lean{polygon\_flux},
 \lean{polygon\_integral}); and \cref{thm:frozen}(a) with closed walks whose classes are positive
 multiples of $\pm c$ in place of simple curves of class $\pm c$ (\lean{frozen\_zero\_walks},
