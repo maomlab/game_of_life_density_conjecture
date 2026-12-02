@@ -196,8 +196,10 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   (margin 1); whole tori 6×6, 7×7 and every torus R×C+s (R, C ≥ 3) with 31–48 cells (41–48 on the
   cluster, 2026-12-01; 49–56 running); exact
   for every configuration of vertical period 3–8, and **exact for every finite set inside a strip
-  of width ≤ 3** (any configuration; `csrc/hb_strip`), and of width ≤ 5 with Life imposed only on the strip; rectangles 3×20, 4×12, 5×10. Equality only along
-  infinite stator lines in ground states; no tight set contains a rotor (boxes ≤ 6×6).
+  of width ≤ 4** (any configuration: Q-local, `csrc/hb_qstrip`, 2026-12-02; width ≤ 3 before, by
+  `csrc/hb_strip`), and of width ≤ 5 with Life imposed only on the strip; rectangles 5×10. Equality only along
+  infinite stator lines in ground states; no tight set contains a rotor (boxes ≤ 6×6; strips of
+  width ≤ 4, where such sets have slack ≥ 2).
 - **Orientation form** (2026-11-28): HB ⇔ E(Q) ≤ #S + 2#R + 3#D for all finite Q ⇔ (Hakimi) the
   grid edges can be oriented with in-degree ≤ 1 at stators, 2 at rotors, 3 at dead cells (Lean:
   orientation ⇒ density, `period2_density_of_orientation`). At density 1/2 rotors obey the ice rule.
