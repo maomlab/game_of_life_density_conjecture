@@ -140,3 +140,5 @@ import GolDensity
 #print axioms GolDensity.Gadget.gadget_two_iff
 #print axioms GolDensity.Gadget.rotor_free_fermion
 #print axioms GolDensity.Gadget.gadget_bipartite
+#print axioms GolDensity.Subaction.integral_le_zero_of_subaction
+#print axioms GolDensity.Subaction.measure_le_of_subaction
