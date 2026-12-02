@@ -171,7 +171,7 @@ def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
     """Coupled thin LP for one sector and a list of heights.
 
     params: width (3), heights [..], sector ("A3"), extra_classes [hex], restrict_classes [hex] or a
-    file, max_glue, rot (true), solver ("ipm" | "pdlp" | "pdhg" | "none"), tol, devices, max_iter,
+    file, max_glue, rot (true), solver ("ipm" | "pdlp" | "pdhg" | "none"), pdhg_algorithm ("average" (default) | "halpern"), tol, devices, max_iter,
     time_limit, exact ("none" | "vertex" | "bf"), target ("1/2"), report_allowed ("A3"),
     save_certificate (false), save_support (true), lp_cache (directory).
 
@@ -250,7 +250,8 @@ def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
                       max_iter=int(params.get("max_iter", 500000)), time_limit=time_limit, log=log,
                       log_every=0.0 if params.get("verbose") else float(params.get("log_every", 900)),
                       checkpoint=_checkpointer(ckpt, lp, log),
-                      checkpoint_every=float(params.get("checkpoint_every", 3600)))
+                      checkpoint_every=float(params.get("checkpoint_every", 3600)),
+                      algorithm=params.get("pdhg_algorithm", "average"))
             kw.update(_resume(ckpt, lp, log))
         else:
             kw = dict(tol=params.get("tol"), threads=params.get("threads"), time_limit=time_limit,

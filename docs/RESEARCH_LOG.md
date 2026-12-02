@@ -53,7 +53,15 @@ K = 2 (`search/logs/hb_repair_big.log`).
 - **Strips**: λ(2) = 2/3 exactly, λ(1) = 1 (`search/strip_lambda.py`).
 - **Lean**: the gadget table of the dimer encoding (row 17) and Lemma B.3 (row 11).
 - **PDHG**: reflected Halpern PDHG added (`pdhg.solve_operator_halpern`). At 3×8 it reaches KKT
-  1e-8 in 7 232 iterations, against 8 832 for the averaging scheme (1.2×); 3×9 comparison running.
+  1e-8 in 7 232 iterations, against 8 832 for the averaging scheme (1.2×). At 3×9 (through the
+  unit path) it is slower: 23 360 iterations against 15 360, both converging to 0.5025011
+  (exact 1105/2199). Averaging stays the default; `pdhg_algorithm: "halpern"` selects the other.
+- **q:rough(a) answered: positive entropy.** Two 4×7 density-1/2 still-life patches tile freely
+  (SAT on the 16 arrangements of a 2×2 block of tiles; 300 random arrangements simulated), so the
+  density-1/2 period-2 configurations have entropy ≥ log 2/28 (`search/entropy_tiles.py`,
+  `search/verify_tiles.py`).
+- **Tiles with rotors**: no pair of freely tiling density-1/2 patches with a rotor in each tile
+  up to area 40 (`ROTORS=1 search/entropy_tiles.py`, through 5×8; still lifes tile at 4×7).
 
 ## 2026-11-25
 

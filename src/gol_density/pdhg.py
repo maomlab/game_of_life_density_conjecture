@@ -392,11 +392,150 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
                       omega, timed_out, eta)
 
 
+def spectral_norm(op: ThinOperator, iters: int = 40, seed: int = 0) -> float:
+    """||D_r A D_c||_2 by power iteration on the scaled operator (an overestimate by at most a few
+    per cent after 40 steps on these matrices; the caller keeps a margin)."""
+    torch = op.torch
+    g = torch.Generator(device="cpu").manual_seed(seed)
+    v = torch.randn(op.nv, generator=g, dtype=op.dtype).to(op.dev0)
+    v /= torch.linalg.norm(v)
+    s = 1.0
+    for _ in range(iters):
+        w = op.ATs(op.As(v))
+        s = float(torch.linalg.norm(w))
+        v = w / s
+    return math.sqrt(s)
+
+
+def solve_operator_halpern(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000,
+                           check_every: int = 64, y0=None, mu0=None, verbose: bool = False, log=None,
+                           time_limit: float | None = None, ruiz_iters: int = 10,
+                           log_every: float = 900.0, checkpoint=None, checkpoint_every: float = 3600.0,
+                           omega0: float | None = None, it0: int = 0, eta0: float | None = None,
+                           reflection: float = 1.0, step_margin: float = 0.95) -> PDHGResult:
+    """Reflected restarted Halpern PDHG (as in cuPDLP+, Lu and Yang 2025), same interface and result
+    as :func:`solve_operator`.
+
+    With T the PDHG map at constant step eta = step_margin / ||Abar||_2 (tau = eta / omega,
+    sigma = eta * omega) and anchor z0, the iteration is
+    z_{k+1} = (k+1)/(k+2) ((1 + r) T(z_k) - r z_k) + 1/(k+2) z0 with reflection r.
+    The restart is driven by the fixed-point residual ||z - T(z)||_omega: restart when it has fallen
+    to 0.2 of its value at the last restart, or to 0.8 and is rising, or after 36% of all iterations.
+    At a restart the anchor becomes T(z), and the primal weight is updated from the anchor movement.
+    The KKT error and checkpoints use T(z).  A checkpoint resumes as a restart (``it0``, ``omega0``;
+    ``eta0`` is ignored, the step is recomputed).  On the A3 3x8 LP: KKT 1e-9 in 7 744 iterations,
+    where the averaging scheme had not reached 1e-3 after 4 000 (2026-12-01).
+    """
+    torch = op.torch
+    t0 = time.time()
+    op.precondition(ruiz_iters)
+    b, c = op.bs(), op.cs()
+    dev0, dt = op.dev0, op.dtype
+    y = torch.zeros(op.nv, dtype=dt, device=dev0) if y0 is None else torch.as_tensor(y0, dtype=dt, device=dev0) / op.dc
+    if mu0 is None:
+        mu = [torch.zeros_like(x) for x in b]
+    else:
+        mu = [torch.as_tensor(mu0[sh["a"]:sh["b"]], dtype=dt, device=sh["dev"]) / dr
+              for sh, dr in zip(op.shards, op.dr)]
+    nb = math.sqrt(sum(float((x * x).sum()) for x in op.b))
+    nc = float(torch.linalg.norm(op.c0))
+
+    def kkt(ysc, musc):
+        yy = op.dc * ysc
+        mm = [dr * m for dr, m in zip(op.dr, musc)]
+        ay = op.A(yy)
+        pres = math.sqrt(sum(float(torch.clamp(r - bb, min=0).pow(2).sum()) for r, bb in zip(ay, op.b)))
+        dres = float(torch.linalg.norm(op.c0 + op.AT(mm)))
+        pobj = float(yy[0])
+        dobj = -_dot(op.b, mm)
+        gap = abs(pobj - dobj)
+        return max(pres / (1 + nb), dres / (1 + nc), gap / (1 + abs(pobj) + abs(dobj))), pobj, dobj, pres, dres
+
+    eta = step_margin / spectral_norm(op)
+    nbs = math.sqrt(_norm2(b))
+    ncs = float(torch.linalg.norm(c))
+    omega = float(omega0) if omega0 else (ncs / nbs if nbs > 0 and ncs > 0 else 1.0)
+    rho = float(reflection)
+    ATmu = op.ATs(mu)
+    ya, mua, ATmua = y.clone(), [m.clone() for m in mu], ATmu.clone()      # anchor
+    it = it_restart = int(it0)
+    k = restarts = 0
+    r0, r_prev = None, float("inf")
+    hist = []
+    converged = timed_out = False
+    t_log = t_ckpt = time.time()
+    it_log = it
+    yt, mut = y, mu
+    k_c = kkt(y, mu)
+    while it < max_iter:
+        tau, sigma = eta / omega, eta * omega
+        yt = y - tau * (c + ATmu)
+        ay = op.As(2 * yt - y)
+        mut = [torch.clamp(m + sigma * (r - bb), min=0) for m, r, bb in zip(mu, ay, b)]
+        del ay
+        ATmut = op.ATs(mut)
+        it += 1
+        if it % check_every == 0 or it >= max_iter:
+            dy = yt - y
+            rfp = math.sqrt(omega * float((dy * dy).sum())
+                            + sum(float((a - m).pow(2).sum()) for a, m in zip(mut, mu)) / omega)
+            del dy
+            k_c = kkt(yt, mut)
+            now = time.time()
+            hist.append((it, k_c[0], k_c[1], k_c[2], now - t0))
+            if verbose or (log and (now - t_log >= log_every or k_c[0] <= tol)):
+                rate = (now - t_log) / max(1, it - it_log)
+                msg = (f"  halpern it {it:7d}  kkt {k_c[0]:.2e}  primal {k_c[1]:.9f}  dual {k_c[2]:.9f}  "
+                       f"pres {k_c[3]:.1e} dres {k_c[4]:.1e}  eta {eta:.2e} omega {omega:.2e}  "
+                       f"restarts {restarts}  {rate:.3f}s/it  {now - t0:.0f}s")
+                if verbose:
+                    print(msg, flush=True)
+                if log:
+                    log(msg)
+                t_log, it_log = now, it
+            if checkpoint is not None and k_c[0] > tol and now - t_ckpt >= checkpoint_every:
+                checkpoint((op.dc * yt).detach().cpu().numpy(),
+                           np.concatenate([(dr * m).detach().cpu().numpy() for dr, m in zip(op.dr, mut)]),
+                           {"iterations": it, "kkt": k_c[0], "primal": k_c[1], "dual": k_c[2], "omega": omega,
+                            "eta": eta, "seconds": now - t0, "algorithm": "halpern"})
+                t_ckpt = time.time()
+            if k_c[0] <= tol:
+                converged = True
+                break
+            if time_limit and time.time() - t0 > time_limit:
+                timed_out = True
+                break
+            if r0 is None:
+                r0 = rfp
+            restart = (rfp <= 0.2 * r0 or (rfp <= 0.8 * r0 and rfp > r_prev)
+                       or (it - it_restart) >= 0.36 * it)
+            r_prev = rfp
+            if restart:
+                dyn = float(torch.linalg.norm(yt - ya))
+                dmn = math.sqrt(sum(float((a - m).pow(2).sum()) for a, m in zip(mut, mua)))
+                if dyn > 1e-12 and dmn > 1e-12:
+                    omega = math.exp(0.5 * math.log(dmn / dyn) + 0.5 * math.log(omega))
+                y, mu, ATmu = yt, mut, ATmut
+                ya, mua, ATmua = y.clone(), [m.clone() for m in mu], ATmu.clone()
+                k, it_restart, r0, r_prev = 0, it, None, float("inf")
+                restarts += 1
+                continue
+        a1, a0 = (k + 1) / (k + 2), 1.0 / (k + 2)
+        y = a1 * ((1 + rho) * yt - rho * y) + a0 * ya
+        mu = [a1 * ((1 + rho) * mt - rho * m) + a0 * m0 for mt, m, m0 in zip(mut, mu, mua)]
+        ATmu = a1 * ((1 + rho) * ATmut - rho * ATmu) + a0 * ATmua
+        k += 1
+    yo = (op.dc * yt).detach().cpu().numpy()
+    muo = np.concatenate([(dr * m).detach().cpu().numpy() for dr, m in zip(op.dr, mut)])
+    return PDHGResult(yo, muo, k_c[1], k_c[2], k_c[0], it, restarts, time.time() - t0, converged, hist,
+                      omega, timed_out, eta)
+
+
 def solve_thin(lp, tol: float = 1e-8, max_iter: int = 200000, devices=None, dtype=None,
                shard_rows: int | None = None, verbose: bool = False, time_limit: float | None = None,
                y0=None, mu0=None, check_every: int = 64, log=None, log_every: float = 900.0,
                checkpoint=None, checkpoint_every: float = 3600.0, omega0: float | None = None,
-               it0: int = 0, eta0: float | None = None):
+               it0: int = 0, eta0: float | None = None, algorithm: str = "average"):
     """Solve a ThinLP with PDHG and wrap the result as a :class:`gol_density.thin.solve.Solution`."""
     from .thin.solve import Solution
 
@@ -406,7 +545,8 @@ def solve_thin(lp, tol: float = 1e-8, max_iter: int = 200000, devices=None, dtyp
     if dtype is None:
         dtype = torch.float32 if any(d.startswith("mps") for d in devices) else torch.float64
     op = ThinOperator(lp, devices, dtype, shard_rows)
-    res = solve_operator(op, tol=tol, max_iter=max_iter, verbose=verbose, time_limit=time_limit,
+    fn = solve_operator_halpern if algorithm == "halpern" else solve_operator
+    res = fn(op, tol=tol, max_iter=max_iter, verbose=verbose, time_limit=time_limit,
                          y0=y0, mu0=mu0, check_every=check_every, log=log, log_every=log_every,
                          checkpoint=checkpoint, checkpoint_every=checkpoint_every, omega0=omega0,
                          it0=it0, eta0=eta0)
@@ -418,6 +558,7 @@ def solve_thin(lp, tol: float = 1e-8, max_iter: int = 200000, devices=None, dtyp
     sol = Solution(float(y[0]), y, mu, status, res.seconds,
                    info={"iterations": res.iterations, "restarts": res.restarts, "kkt": res.kkt,
                          "dual_obj": res.dual_obj, "devices": devices, "omega": res.omega, "eta": res.eta,
+                         "algorithm": algorithm,
                          "mu_raw": res.mu})
     sol.bound, sol.max_violation = lp.certificate_bound(y)
     return sol
