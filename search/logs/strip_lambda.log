@@ -1,0 +1,4 @@
+w = 1: 66320 Life windows, 53663 on bi-infinite walks
+w = 1: lambda = 1 (= 1.000000; component of 2989 states)
+w = 2: 1124513 Life windows, 639819 on bi-infinite walks
+w = 2: cycle of mean > 2/3: False; mean exactly 2/3 attained: True
