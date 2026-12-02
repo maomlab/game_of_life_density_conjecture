@@ -12,7 +12,7 @@ two P x Q fillings in which they agree on a border of width 2 (then the 16 arran
 are valid as soon as the two fillings are); so it adds nothing to the tile searches at the areas they reached
 (rotor in every tile: UNSAT through 42), but it is one torus instead of 16 and reaches larger areas.  Positive
 control: the 4 x 7 still-life patches X, Y of entropy_tiles.py, one copy of Y in the 8 x 14 torus of X's, are
-a solution at P x Q = 8 x 14 (checked with assumptions); no still-life solution exists below area 37.
+a solution at P x Q = 8 x 14 (checked with assumptions); no still-life solution exists below area 36 (NOROTOR=1, run stopped at 6 x 6).
 NOROTOR=1: control (the still-life solutions of entropy_tiles.py must appear).
 SHEAR=1: also the sheared tori Z^2 / <(P, 0), (s, Q)>, 0 <= s < P, all P, Q >= 3.
 usage (from search/): [NOROTOR=1] [SHEAR=1] python3 entropy_flip.py [MAXAREA [MINAREA]]"""
