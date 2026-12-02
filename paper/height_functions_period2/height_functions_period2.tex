@@ -1806,7 +1806,9 @@ area below $28$.
 Whether genuine oscillators contribute entropy is open. No freely tiling pair has a rotor in every
 patch up to area $42$. Two weaker constructions also fail: a rotor patch on a sublattice of patch
 positions with free patches elsewhere (up to area $42$), and rows of a rotor patch alternating with
-rows of free patches (up to area $27$) (\texttt{search/entropy\_tiles\_rotor.py}). Along one
+rows of free patches (up to area $27$) (\texttt{search/entropy\_tiles\_rotor.py}). Isolated local
+flips also fail: no $P\times Q$ period block of area at most $47$ contains a $(P-2)\times(Q-2)$
+window with two fillings, both with rotors (\texttt{search/entropy\_flip.py}). Along one
 direction, however, rotors are not rigid. The density-$\frac12$ orbits of vertical period $5$ are
 the bi-infinite walks in a finite critical graph, and in that graph one strongly connected component
 has a rotor in every column and growth rate $1.1225$. Four more components have growth rate
