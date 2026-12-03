@@ -1,0 +1,32 @@
+family (6,5): 1299 states, 1350 tight edges
+  component 503 states, 520 edges, growth 1.0537; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0537
+  component 418 states, 444 edges, growth 1.0835; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0835
+  component 160 states, 165 edges, growth 1.0372; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0372
+  component 74 states, 77 edges, growth 1.0703; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0703
+  component 32 states, 32 edges, growth 1.0000; rotor states 12; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 22 states, 22 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+  component 22 states, 22 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+  component 22 states, 22 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+  component 22 states, 22 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+  component 20 states, 20 edges, growth 1.0000; rotor states 4; growth on rotor states only 0.0000, without rotor states 0.0000
+    wrapping tight set with a rotor (32 cells), cycle length 20
+      ooQ.s..s.Qoo
+      BBQ.saas.QBB
+      ooQ.s..s.Qoo
+      AAQ.sbbs.QAA
+      ooQ.s..s.Qoo
+      BBQ.saas.QBB
+      ooQ.s..s.Qoo
+      AAQ.sbbs.QAA
+      ooQ.s..s.Qoo
+      BBQ.saas.QBB
+  component 4 states, 4 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+family (6,5): {'cycles': 76, 'life ok': 76, 'density 1/2': 76, 'with rotors': 2, 'with a proper tight set': 37, 'wrapping tight set with a rotor': 1}
+  smallest tight set: 4 cells, excess 4, boundary 8, box 2x2: 11
+  smallest tight set: 121 cells, excess 121, boundary 242, box 22x11: 7
+  smallest tight set: 12 cells, excess 12, boundary 24, box 4x4: 3
+  smallest tight set: 12 cells, excess 12, boundary 24, box 4x22: 2
+  smallest tight set: 88 cells, excess 88, boundary 176, box 44x22: 2
+  smallest tight set: 12 cells, excess 12, boundary 24, box 4x23: 2
+  smallest tight set: 8 cells, excess 8, boundary 16, box 8x1: 2
+  smallest tight set: 12 cells, excess 12, boundary 24, box 4x50: 1

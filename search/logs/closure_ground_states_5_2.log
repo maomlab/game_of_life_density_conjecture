@@ -1,0 +1,23 @@
+family (5,2): 383 states, 398 tight edges
+  component 130 states, 142 edges, growth 1.1051; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.1051
+  component 79 states, 82 edges, growth 1.0425; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0425
+  component 28 states, 28 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+  component 25 states, 25 edges, growth 1.0000; rotor states 7; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 25 states, 25 edges, growth 1.0000; rotor states 7; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 25 states, 25 edges, growth 1.0000; rotor states 7; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 25 states, 25 edges, growth 1.0000; rotor states 7; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 24 states, 24 edges, growth 1.0000; rotor states 12; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 20 states, 20 edges, growth 1.0000; rotor states 4; growth on rotor states only 0.0000, without rotor states 0.0000
+    wrapping tight set with a rotor (32 cells), cycle length 20
+      ..........
+      QQQQQQQQQQ
+      AoBoAoBoAo
+      AoBoAoBoAo
+      QQQQQQQQQQ
+      ..........
+  component 2 states, 2 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+family (5,2): {'cycles': 42, 'life ok': 42, 'density 1/2': 42, 'with rotors': 6, 'with a proper tight set': 4, 'wrapping tight set with a rotor': 1}
+  smallest tight set: 54 cells, excess 18, boundary 36, box 6x12: 1
+  smallest tight set: 208 cells, excess 130, boundary 260, box 13x26: 1
+  smallest tight set: 8 cells, excess 8, boundary 16, box 1x8: 1
+  smallest tight set: 6 cells, excess 6, boundary 12, box 6x1: 1

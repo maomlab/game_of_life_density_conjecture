@@ -1,0 +1,21 @@
+family (8,3): 2143 states, 2231 tight edges
+  component 1057 states, 1106 edges, growth 1.0681; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0681
+  component 338 states, 355 edges, growth 1.0691; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0691
+  component 318 states, 329 edges, growth 1.0372; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0372
+  component 146 states, 154 edges, growth 1.0690; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0690
+  component 136 states, 138 edges, growth 1.0154; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0154
+  component 46 states, 47 edges, growth 1.0255; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0255
+  component 44 states, 44 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+  component 22 states, 22 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+  component 22 states, 22 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+  component 10 states, 10 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+  component 4 states, 4 edges, growth 1.0000; rotor states 4; growth on rotor states only 1.0000, without rotor states 0.0000
+family (8,3): {'cycles': 102, 'life ok': 102, 'density 1/2': 102, 'with rotors': 1, 'with a proper tight set': 30}
+  smallest tight set: 121 cells, excess 121, boundary 242, box 22x11: 9
+  smallest tight set: 12 cells, excess 12, boundary 24, box 4x4: 7
+  smallest tight set: 1372 cells, excess 168, boundary 336, box 112x14: 2
+  smallest tight set: 9088 cells, excess 852, boundary 1704, box 142x71: 2
+  smallest tight set: 12 cells, excess 12, boundary 24, box 4x31: 1
+  smallest tight set: 12 cells, excess 12, boundary 24, box 4x35: 1
+  smallest tight set: 30 cells, excess 30, boundary 60, box 12x9: 1
+  smallest tight set: 77 cells, excess 21, boundary 42, box 14x7: 1

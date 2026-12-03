@@ -1,0 +1,29 @@
+family (9,2): 2894 states, 3013 tight edges
+  component 1432 states, 1494 edges, growth 1.0593; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0593
+  component 996 states, 1043 edges, growth 1.0568; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0568
+  component 144 states, 154 edges, growth 1.0659; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0659
+  component 124 states, 124 edges, growth 1.0000; rotor states 52; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 40 states, 40 edges, growth 1.0000; rotor states 12; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 36 states, 36 edges, growth 1.0000; rotor states 4; growth on rotor states only 0.0000, without rotor states 0.0000
+    wrapping tight set with a rotor (32 cells), cycle length 36
+      ..........
+      QQQQQQQQQQ
+      AoBoAoBoAo
+      AoBoAoBoAo
+      QQQQQQQQQQ
+      ..........
+  component 32 states, 32 edges, growth 1.0000; rotor states 12; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 22 states, 22 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+  component 22 states, 22 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+  component 22 states, 22 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+  component 22 states, 22 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+  component 2 states, 2 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+family (9,2): {'cycles': 82, 'life ok': 82, 'density 1/2': 82, 'with rotors': 4, 'with a proper tight set': 21, 'wrapping tight set with a rotor': 1}
+  smallest tight set: 121 cells, excess 121, boundary 242, box 11x22: 5
+  smallest tight set: 4 cells, excess 4, boundary 8, box 2x2: 3
+  smallest tight set: 12 cells, excess 12, boundary 24, box 60x4: 1
+  smallest tight set: 52 cells, excess 16, boundary 32, box 44x8: 1
+  smallest tight set: 12 cells, excess 12, boundary 24, box 42x4: 1
+  smallest tight set: 12 cells, excess 12, boundary 24, box 66x4: 1
+  smallest tight set: 510 cells, excess 90, boundary 180, box 30x20: 1
+  smallest tight set: 40 cells, excess 40, boundary 80, box 24x16: 1

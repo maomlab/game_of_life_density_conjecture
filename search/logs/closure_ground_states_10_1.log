@@ -1,0 +1,56 @@
+family (10,1): 6767 states, 7040 tight edges
+  component 2947 states, 3098 edges, growth 1.0681; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0681
+  component 2540 states, 2641 edges, growth 1.0661; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0661
+  component 576 states, 595 edges, growth 1.0459; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0459
+  component 144 states, 144 edges, growth 1.0000; rotor states 48; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 52 states, 53 edges, growth 1.0211; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0211
+  component 52 states, 53 edges, growth 1.0225; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0225
+  component 44 states, 44 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+  component 44 states, 44 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+  component 40 states, 40 edges, growth 1.0000; rotor states 8; growth on rotor states only 0.0000, without rotor states 0.0000
+    wrapping tight set with a rotor (32 cells), cycle length 40
+      QQQQQQQQQQ
+      BoAoBoAoBo
+      BoAoBoAoBo
+      QQQQQQQQQQ
+      ..........
+      ssssssssss
+      .b.a.b.a.b
+      .b.a.b.a.b
+      ssssssssss
+      ..........
+      ssssssssss
+      .b.a.b.a.b
+  component 40 states, 40 edges, growth 1.0000; rotor states 8; growth on rotor states only 0.0000, without rotor states 0.0000
+    wrapping tight set with a rotor (32 cells), cycle length 40
+      QQQQQQQQQQ
+      oBoAoBoAoB
+      oBoAoBoAoB
+      QQQQQQQQQQ
+      ..........
+      ssssssssss
+      b.a.b.a.b.
+      b.a.b.a.b.
+      ssssssssss
+      ..........
+      ssssssssss
+      a.b.a.b.a.
+  component 40 states, 40 edges, growth 1.0000; rotor states 4; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 40 states, 40 edges, growth 1.0000; rotor states 4; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 40 states, 40 edges, growth 1.0000; rotor states 4; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 40 states, 40 edges, growth 1.0000; rotor states 4; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 25 states, 25 edges, growth 1.0000; rotor states 7; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 25 states, 25 edges, growth 1.0000; rotor states 7; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 25 states, 25 edges, growth 1.0000; rotor states 7; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 25 states, 25 edges, growth 1.0000; rotor states 7; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 24 states, 24 edges, growth 1.0000; rotor states 12; growth on rotor states only 0.0000, without rotor states 0.0000
+  component 4 states, 4 edges, growth 1.0000; rotor states 0; growth on rotor states only 0.0000, without rotor states 1.0000
+family (10,1): {'cycles': 98, 'life ok': 98, 'density 1/2': 98, 'with rotors': 12, 'with a proper tight set': 27, 'wrapping tight set with a rotor': 6}
+  smallest tight set: 8 cells, excess 8, boundary 16, box 1x8: 6
+  smallest tight set: 12 cells, excess 12, boundary 24, box 4x4: 4
+  smallest tight set: 121 cells, excess 121, boundary 242, box 22x11: 4
+  smallest tight set: 88 cells, excess 20, boundary 40, box 108x10: 2
+  smallest tight set: 81 cells, excess 81, boundary 162, box 18x9: 2
+  smallest tight set: 108 cells, excess 24, boundary 48, box 132x12: 1
+  smallest tight set: 84 cells, excess 20, boundary 40, box 108x10: 1
+  smallest tight set: 510 cells, excess 450, boundary 900, box 100x10: 1
