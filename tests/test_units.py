@@ -192,6 +192,19 @@ def test_exact_refinement_is_resumed_after_a_deadline(tmp_path, monkeypatch):
     assert not (tmp_path / "run" / "refine_3x5.pkl").exists()
 
 
+def test_sat_cubes_unit_tight_sets_and_rotors(tmp_path):
+    """gap 0: a tight set fits in a 3 x 3 box (a block); with rotor, none that contains a rotor does."""
+    base = {"problem": "hb-box", "size": 3, "margin": 1, "workers": 2, "gap": 0}
+    r = units.run_unit({"id": "t-tight", "kind": "sat-cubes", "params": base}, tmp_path / "t", echo=False)
+    assert r["ok"] and r["outcome"]["sat_cube"] is not None
+    r = units.run_unit({"id": "t-rot", "kind": "sat-cubes", "params": dict(base, rotor=True)}, tmp_path / "r",
+                       echo=False)
+    assert r["ok"] and r["outcome"]["unsat"]
+    import os
+    import hb_violator_sat as H                    # search/ is on the path after the unit ran
+    assert "ROTOR" not in os.environ and H.GAP == int(os.environ.get("GAP", 1))   # nothing leaks
+
+
 def test_sat_cubes_unit_box_and_resume(tmp_path):
     """The sat-cubes unit: an HB box search (no violator in a 4 x 4 box), complete; a rerun keeps
     the finished cubes; and the excess question for a 3 x 3 box (excess 3 is reached, 4 is not)."""

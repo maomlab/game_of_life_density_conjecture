@@ -1,0 +1,19 @@
+{
+ "id": "hb-tight-rotor-8",
+ "kind": "sat-cubes",
+ "why": "Track B: can an HB-tight set contain a rotor? None fits in a 7x7 box (margin 1; 791 leaves, about 120 CPU-hours locally, 2026-12-03) or a strip of width <= 4 (Q-local). gap 0 turns the pruning off, so UNSAT is a theorem: every Q containing a rotor inside an 8x8 square has slack >= 2. Expect about ten times the 7x7 work.",
+ "params": {
+  "problem": "hb-box",
+  "size": 8,
+  "margin": 1,
+  "gap": 0,
+  "rotor": true,
+  "cube_budget": 900
+ },
+ "resources": {
+  "partition": "cpu",
+  "cpus": 48,
+  "mem_gb": 96,
+  "hours": 48
+ }
+}

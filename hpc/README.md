@@ -43,6 +43,7 @@ Status as of 2026-12-01.
 | unit | queue | GPUs | CPUs | memory | time | what it decides |
 |---|---|---|---|---|---|---|
 | `72_hb_tori_49_56` | cpu | – | 96 | 96 GB | 192 h | as `71` for 49–56 cells (144 lattices). Running: 60 of 144 lattices UNSAT after four jobs; the 3×18 tori are the slow ones (2 h each) |
+| `75_hb_tight_rotor_8` | cpu | – | 48 | 96 GB | 48 h | track B: can an HB-tight set contain a rotor? None fits in 7×7 (locally, about 120 CPU-hours, 2026-12-03); `gap: 0, rotor: true` asks the same of 8×8 (no pruning, so UNSAT is a theorem). Expect about ten times the work |
 | `20_thin_A3g1_3x9_11` | gpu | 1 | 16 | 500 GB | 36 h | Q2: which classes outside A3 enter with one extra window. 3×9 = 0.502501 (A3 value, nothing outside A3); **3×10 = 0.502100 converged** (A3: 0.502022), with class 0x09d4e at frequency 6.5·10⁻⁴. The rows were never saved (see the fixes below); 3×11 is not yet enumerated |
 | `22_thin_full_3x7` | gpu | 1 | 16 | 400 GB | 24 h | Q2: every class the unrestricted LP uses at 3×7. Running: primal 0.503927 at KKT 1.6·10⁻⁵ (A3: 137/272 = 0.503676) |
 | `11_thin_A3_3x12` | gpu | 1 | 16 | 400 GB | 48 h | the support at 3×12 only; the value follows from 3×11 by monotonicity. Since the resume fix each job continues the iteration count (12 736 → 25 472 → 38 208 → 50 944); KKT about 10⁻⁵, value 0.5012935, bound 0.5012986 |

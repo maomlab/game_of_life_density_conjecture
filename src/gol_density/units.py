@@ -665,7 +665,19 @@ def unit_sat_cubes(params: dict, outdir: Path, log) -> dict:
     if prob == "hb-box":
         import hb_violator_sat as H
         H.K = int(params.get("margin", 1))
-        clauses, x, q, W, inner = H.build(int(size))
+        # gap (default 1: a violator; 0: a tight set or worse, which turns the pruning off) and
+        # rotor (Q must contain a rotor): gap 0 with rotor asks whether a tight set can hold a rotor
+        gap0, rot0 = H.GAP, os.environ.pop("ROTOR", None)
+        H.GAP = int(params.get("gap", 1))
+        if params.get("rotor"):
+            os.environ["ROTOR"] = "1"
+        try:
+            clauses, x, q, W, inner = H.build(int(size))
+        finally:                              # build reads both; restore them for other units
+            H.GAP = gap0
+            os.environ.pop("ROTOR", None)
+            if rot0 is not None:
+                os.environ["ROTOR"] = rot0
         cubes, extra = CS.canonical_cubes(x, (W - 1) / 2, q), []
         cells = CS.spiral(((W - 1) / 2, (W - 1) / 2), cells=[k[:2] for k in x])
         groups = CS.branch_groups(cells, x, q)
