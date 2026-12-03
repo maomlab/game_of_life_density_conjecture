@@ -239,7 +239,7 @@ random-field and hyperuniformity remarks (\cref{sec:risk}) & \textbf{heuristic}\
 \cref{prop:flip} (flippable cycles) & proved; local part in Lean\\
 \cref{conj:repair} (bounded repair) & \textbf{open}; \cref{prop:repairHB} proved\\
 \cref{q:finitetight} (finite tight sets) & \textbf{answered}: yes, a $2\times2$ stator block on a $5\times160$ torus\\
-\cref{q:rough}(a) (entropy) & \textbf{answered}: $\eta\ge\log2/28$, free tiling by two still-life patches; entropy carried by rotors open\\
+\cref{q:rough}(a) (entropy) & \textbf{answered}: $\eta\ge\log2/28$, by two still-life patches, and again with rotors at positive density (independent slots in a $(7,4)$ block)\\
 \cref{q:point,q:spectral,q:logconcave,q:coulomb} & \textbf{open}\\
 \bottomrule
 \end{tabular}
@@ -1803,28 +1803,50 @@ whenever $4\mid w$, and $\eta\ge\frac{\log2}{28}\approx0.0248$. The density-$\fr
 form a family of positive entropy already among still lifes. The SAT search finds no such pair of
 area below $28$.
 
-Whether genuine oscillators contribute entropy is open. No freely tiling pair has a rotor in every
-patch up to area $42$. Two weaker constructions also fail: a rotor patch on a sublattice of patch
-positions with free patches elsewhere (up to area $42$), and rows of a rotor patch alternating with
-rows of free patches (up to area $27$) (\texttt{search/entropy\_tiles\_rotor.py}). Isolated local
-flips also fail: no $P\times Q$ period block of area at most $47$ contains a $(P-2)\times(Q-2)$
-window with two fillings, both with rotors (\texttt{search/entropy\_flip.py}). Along one
-direction, however, rotors are not rigid. The density-$\frac12$ orbits of vertical period $5$ are
-the bi-infinite walks in a finite critical graph, and in that graph one strongly connected component
-has a rotor in every column and growth rate $1.1225$. Four more components have growth rate
-$1.3195$, and every cycle in them passes through columns with rotors
-(\texttt{search/p2\_critical\_rotors.py}). Free sequences of two cycles through a common state are
-period-$2$ oscillators of density exactly $\frac12$ with rotors at positive density, as direct
-simulation confirms. At vertical periods $4$, $6$ and $7$, by contrast, every component that contains
-a rotor is a single cycle. The same holds in seven of the eight translation families whose critical
-graphs we stored ($(5,2)$, $(6,5)$, $(8,3)$, $(9,2)$, $(10,1)$, $(7,5)$, $(11,1)$): every component
-of growth rate above $1$ is free of rotors. In the eighth, $(7,4)$, two mirror-image components
-have growth rate $1.0251$ and a rotor on every cycle (\texttt{search/closure\_ground\_states.py}). Freedom along one direction does not by itself give $\eta>0$, and
-none of the $2299$ pairs of such cycles at vertical period $5$ tiles freely in the plane. Nor do
-bands of them stack freely with up to three free rows between consecutive bands
-(\texttt{search/entropy\_rotor\_walls.py}). Together these failures suggest that rotors at positive
-density make density-$\frac12$ configurations rigid in the second direction, so that the entropy in
-part~(a) is carried by still-life regions.
+Genuine oscillators carry entropy too, at the same rate (\texttt{search/entropy\_rotor\_slots.py}).
+The $14\times8$ block
+\[
+Z=\begin{smallmatrix}\mathrm a&\mathrm a&\cdot&\cdot&\cdot&\mathrm b&\mathrm b&\cdot\\
+\mathrm S&\cdot&\mathrm S&\mathrm S&\mathrm a&\mathrm S&\mathrm b&\mathrm S\\
+\cdot&\mathrm b&\mathrm b&\cdot&\mathrm a&\mathrm a&\cdot&\cdot\\
+\mathrm S&\mathrm b&\mathrm b&\mathrm S&\mathrm a&\mathrm a&\mathrm S&\mathrm S\\
+\mathrm a&\mathrm a&\cdot&\mathrm S&\cdot&\mathrm b&\mathrm b&\cdot\\
+\mathrm a&\mathrm a&\cdot&\mathrm S&\cdot&\mathrm b&\mathrm b&\cdot\\
+\mathrm S&\mathrm b&\mathrm b&\mathrm S&\mathrm a&\mathrm a&\mathrm S&\mathrm S\\
+\cdot&\mathrm b&\mathrm b&\cdot&\mathrm a&\mathrm a&\cdot&\cdot\\
+\mathrm a&\mathrm S&\mathrm b&\mathrm S&\mathrm S&\cdot&\mathrm S&\mathrm S\\
+\mathrm a&\mathrm a&\cdot&\cdot&\cdot&\mathrm b&\mathrm b&\cdot\\
+\mathrm a&\mathrm a&\mathrm S&\mathrm S&\mathrm S&\mathrm b&\mathrm b&\mathrm S\\
+\cdot&\mathrm b&\mathrm b&\cdot&\mathrm a&\mathrm a&\cdot&\mathrm S\\
+\cdot&\mathrm b&\mathrm b&\cdot&\mathrm a&\mathrm a&\cdot&\mathrm S\\
+\mathrm a&\mathrm a&\mathrm S&\mathrm S&\mathrm S&\mathrm b&\mathrm b&\mathrm S\end{smallmatrix}
+\]
+($\mathrm a$, $\mathrm b$ the rotors live in the first and in the second generation) comes from the
+translation family $(7,4)$. Its rows $1$ and $8$ (counting from $0$) consist of units of four cells, a
+three-cell \emph{slot} followed by a stator, and every slot reads $\mathrm a\,\mathrm S\,\mathrm b$
+or $\mathrm S\cdot\mathrm S$. Both fillings have one more stator than dead cells. In the doubly periodic
+tiling by $Z$, every slot can be filled either way, independently of all the others. The rule at a
+cell meets at most two adjacent slots of one row, so it suffices to check the four $14\times16$ tori
+whose two slot rows carry the patterns $1100$ or $0110$, which show every adjacent pair of slots in
+all four states; direct simulation confirms them. So there are $2^{n^2/28}$ such configurations on
+the $n\times n$ torus when $56\mid n$. All have density exactly $\frac12$ and between $\frac37$ and
+$\frac12$ of their cells are rotors, so even the configurations with rotors at positive density
+have entropy at least $\frac{\log2}{28}$.
+
+The earlier searches missed this construction for two reasons. The rotor tile searches stop at area
+$42$ (\texttt{search/entropy\_tiles\_rotor.py}), and $Z$ has area $112$. The flip search asks for
+both fillings of a window to contain rotors, which the slot $\mathrm S\cdot\mathrm S$ does not
+(\texttt{search/entropy\_flip.py}, up to area $47$). The block was found from the one-dimensional
+freedom of rotors. The density-$\frac12$ orbits of vertical period $5$ are the bi-infinite walks in a
+finite critical graph, and some of its components carry a rotor on every cycle and grow, at rates
+$1.1225$ and $1.3195$ (\texttt{search/p2\_critical\_rotors.py}). In the critical graphs of eight
+translation families stored by the closure runs, only $(7,4)$ has such components: two
+mirror-image ones of growth rate $1.0251$ (\texttt{search/closure\_ground\_states.py}). Their cycles
+unfold to blocks like $Z$, and every one of their $26$ pairs of cycles through a common state tiles
+freely (\texttt{search/entropy\_family\_rotor.py}). The vertical-period-$5$ pairs do not: none of
+$2299$ tiles freely, and bands of them do not stack across up to three free rows
+(\texttt{search/entropy\_rotor\_walls.py}). At vertical periods $4$, $6$ and $7$ and in the other seven
+families, every component that contains a rotor is a single cycle.
 
 Part~(b) has a simple sufficient condition, which a computation can certify.
 

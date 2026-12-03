@@ -1,0 +1,58 @@
+family (7,4): rotor component of 144 states, 6 simple cycles (lengths [56, 56, 56, 56, 112, 112])
+  FREE PAIR: cycle lengths 112, 56, torus 28 x 16
+  sites where the pair differs: [[(2, 8), (2, 9), (2, 10)], [(2, 12), (2, 13), (2, 14)], [(9, 0), (9, 1), (9, 2)], [(9, 12), (9, 13), (9, 14)], [(16, 0), (16, 1), (16, 2)], [(16, 4), (16, 5), (16, 6)], [(23, 4), (23, 5), (23, 6)], [(23, 8), (23, 9), (23, 10)]] on the 28 x 16 torus; least distance between sites 2
+     SbbSaaSSSbbSaaSS
+     .bb.aa...bb.aa..
+     aSbSS.SSS.SSaSbS
+     aa...bb.aa...bb.
+     aaSSSbbSaaSSSbbS
+     .bb.aa.S.bb.aa.S
+     .bb.aa.S.bb.aa.S
+     aaSSSbbSaaSSSbbS
+     aa...bb.aa...bb.
+     aSbSaSbSS.SSS.SS
+     .bb.aa...bb.aa..
+     SbbSaaSSSbbSaaSS
+     aa.S.bb.aa.S.bb.
+     aa.S.bb.aa.S.bb.
+     SbbSaaSSSbbSaaSS
+     .bb.aa...bb.aa..
+     S.SSaSbSaSbSS.SS
+     aa...bb.aa...bb.
+     aaSSSbbSaaSSSbbS
+     .bb.aa.S.bb.aa.S
+     .bb.aa.S.bb.aa.S
+     aaSSSbbSaaSSSbbS
+     aa...bb.aa...bb.
+     S.SSS.SSaSbSaSbS
+     .bb.aa...bb.aa..
+     SbbSaaSSSbbSaaSS
+     aa.S.bb.aa.S.bb.
+     aa.S.bb.aa.S.bb.
+  FREE PAIR: cycle lengths 112, 56, torus 28 x 16
+  FREE PAIR: cycle lengths 112, 112, torus 28 x 16
+  FREE PAIR: cycle lengths 112, 56, torus 28 x 16
+  FREE PAIR: cycle lengths 112, 56, torus 28 x 16
+  FREE PAIR: cycle lengths 56, 112, torus 28 x 16
+  FREE PAIR: cycle lengths 56, 56, torus 14 x 8
+  FREE PAIR: cycle lengths 56, 56, torus 14 x 8
+  FREE PAIR: cycle lengths 56, 112, torus 28 x 16
+  FREE PAIR: cycle lengths 56, 56, torus 14 x 8
+  FREE PAIR: cycle lengths 56, 56, torus 14 x 8
+  FREE PAIR: cycle lengths 112, 56, torus 28 x 16
+  FREE PAIR: cycle lengths 112, 56, torus 28 x 16
+family (7,4): rotor component of 144 states, 6 simple cycles (lengths [56, 56, 56, 56, 112, 112])
+  FREE PAIR: cycle lengths 56, 112, torus 28 x 16
+  FREE PAIR: cycle lengths 56, 56, torus 14 x 8
+  FREE PAIR: cycle lengths 56, 112, torus 28 x 16
+  FREE PAIR: cycle lengths 56, 56, torus 14 x 8
+  FREE PAIR: cycle lengths 112, 56, torus 28 x 16
+  FREE PAIR: cycle lengths 112, 112, torus 28 x 16
+  FREE PAIR: cycle lengths 112, 56, torus 28 x 16
+  FREE PAIR: cycle lengths 112, 56, torus 28 x 16
+  FREE PAIR: cycle lengths 56, 112, torus 28 x 16
+  FREE PAIR: cycle lengths 56, 56, torus 14 x 8
+  FREE PAIR: cycle lengths 112, 56, torus 28 x 16
+  FREE PAIR: cycle lengths 112, 56, torus 28 x 16
+  FREE PAIR: cycle lengths 56, 56, torus 14 x 8
+family (7,4): {'pairs': 26, 'free': 26, 'sites': None}
