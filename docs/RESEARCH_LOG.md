@@ -10,6 +10,38 @@ with standard axioms.
 
 ## 2026-12-03
 
+### Re-evaluation, and the structure of tight sets near rotors
+
+- **Roadmap re-evaluated** ("Re-evaluation 2026-12-03" in `ROADMAP.md`). Track A has met the
+  closure half of its decision point. Its other half (A3 at 3×14) needs a streaming certificate
+  tool, because the sector has about 3·10¹⁰ words and the Bellman–Ford extension of the 69-class
+  certificate lacks vertical potentials on unseen keys. The exact closure loop is at its scale
+  limit: the coprime families with |a| + |b| = 12 are (11,1) and (7,5), both done, and 13 or
+  vertical period 11 cost about 16× more. HB falsification is saturated at feasible sizes, so the
+  work moves to structure, write-up and proof.
+- **Ground states harvested from the closure runs** (`search/closure_ground_states.py`,
+  `logs/closure_ground_states_*.log`). The stored critical graphs of eight families ((5,2), the
+  five with |a| + |b| = 11, (7,5), (11,1)) give 657 periodic density-1/2 configurations. Every one
+  was checked by simulation, has density exactly 1/2 and a perfect HB flow. Two findings:
+  - **No finite tight set contains a rotor.** The finite tight sets are stator sets, such as
+    concentric rings. Rotors occur in tight sets only inside wrapping bands, two stator lines with
+    rotor rows between them (13 configurations).
+  - **Rotors carry no entropy along these directions, except in (7,4).** Every component of
+    growth rate > 1 is rotor-free, except two mirror components of (7,4) (144 states, growth
+    1.0251). Removing their rotor states leaves no cycle, so every walk there has rotors at bounded
+    gaps. Together with vertical period 5, this is the second direction with 1D rotor freedom.
+  ARPACK's `eigs` gave inconsistent spectral radii on the same 440-state graph. The growth rates
+  now come from power iteration on M + I with Collatz–Wielandt bounds (to 10⁻⁷).
+- **Tight sets can touch the rotor zone** (`NEARROT=d` in `hb_violator_sat.py`). With Q rotor-free
+  and a rotor within Chebyshev distance 1, GAP=0 is SAT already in a 4×4 box. The solution is the
+  4×4 stator ring (excess 12, boundary 24) with a rotor diagonally next to a corner, and it
+  persists with Life on 2 and 3 cells of margin. So only rotor cells carry slack (S8), not their
+  neighbourhood.
+- **Slack does not grow with rotor content.** A piece of length ℓ of a wrapping tight band with
+  rotors has slack 4 (its two ends) and about ℓ rotors. A rotor lemma can only say "slack ≥ 2".
+- Papers: the HB paper's evidence list now covers tori to 48 cells, PD for n ≤ 10 and the
+  harvested ground states. The companion note has the family rotor components.
+
 ### Cluster results, and a runner bug
 
 - **Patch dominance at n = 10** (`results/excess-10`). No period-2 10×10 patch with Life on the
