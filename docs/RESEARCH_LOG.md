@@ -50,6 +50,9 @@ with standard axioms.
   with rotors on 3/7 to 1/2 of its cells. **This refutes the rigidity suggestion (S7) made earlier
   today.** The negative searches were too small (tiles ≤ 42) or too strict (flips with rotors in
   both fillings) to find it.
+  As a stress test, 12 random slot configurations on 56×56 tori all have a perfect HB flow and
+  no proper tight set of positive excess. HB holds strictly on random members of a 2D family of
+  oscillators with rotors.
 - Papers: the HB paper's evidence list now covers tori to 48 cells, PD for n ≤ 10 and the
   harvested ground states. In the companion note, q:rough(a) now answers the rotor question
   positively, with the block Z displayed.
