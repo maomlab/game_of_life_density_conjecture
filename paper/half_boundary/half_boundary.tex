@@ -210,15 +210,23 @@ The evidence so far:
   \item it holds for every finite set inside a vertical strip of width at most $5$, in every
     assignment of two generations that obeys the period-2 rule on the strip (an exact computation
     of the same kind with the rows as the sequence; nothing is assumed outside the strip);
-  \item it holds on every torus with $31$ to $40$ cells whose fundamental domain has at least three
+  \item it holds on every torus with $31$ to $48$ cells whose fundamental domain has at least three
     rows and three columns (all shears), and on the $6\times6$ and $7\times7$ tori (SAT);
   \item no set violating it fits in an $m\times m$ square for $m\le 8$, in any configuration in
     which the rule holds on the square and the ring around it (SAT, with a reduction to violators
     of largest value and fewest cells);
+  \item period~$2$ adds nothing to the excess of a square: over all patches whose $n\times n$
+    square and the ring around it obey the period-2 rule, the largest value of
+    $\#\text{stators}-\#\text{dead}$ in the square is the still-life value of \cref{cor:box} and
+    the remark after it, for every $n\le10$ (SAT; $20$ at $n=10$);
   \item in all $440$ known period-2 oscillators of density exactly $1/2$ (all those on tori with
     at most $30$ cells and twelve larger ones), equality holds only for sets that contain a row
     of stators wrapping around the torus: no set that fits inside the torus without wrapping
-    attains equality.
+    attains equality;
+  \item in $657$ further oscillators of density exactly $1/2$, the periodic ones of eight
+    translation families, the finite sets that attain equality are rings and lines of stators and
+    contain no rotor. Rotors occur in equality sets only inside wrapping bands bounded by two rows
+    of stators.
 \end{itemize}
 \paragraph{A local form.} The inequality for $Q$ seems to need the Life rule only at the cells of
 $Q$: in every assignment of two generations to the plane in which each cell of $Q$ (but possibly no
