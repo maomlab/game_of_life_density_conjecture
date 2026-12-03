@@ -199,7 +199,7 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   of width ≤ 5** (Life imposed only on the strip, so any configuration; `csrc/hb_strip`,
   `csrc/hb_strip2`), and of width ≤ 4 with Life imposed only on Q (Q-local, `csrc/hb_qstrip`,
   2026-12-02); rectangles 5×10. Equality only along
-  infinite stator lines in ground states; no tight set contains a rotor (boxes ≤ 6×6; strips of
+  infinite stator lines in ground states; no tight set contains a rotor (boxes ≤ 7×7, 2026-12-03; strips of
   width ≤ 4, where such sets have slack ≥ 2).
 - **Orientation form** (2026-11-28): HB ⇔ E(Q) ≤ #S + 2#R + 3#D for all finite Q ⇔ (Hakimi) the
   grid edges can be oriented with in-degree ≤ 1 at stators, 2 at rotors, 3 at dead cells (Lean:

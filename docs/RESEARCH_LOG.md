@@ -31,10 +31,13 @@ with standard axioms.
   iteration count (12 736 → 50 944 over four jobs). KKT is about 10⁻⁵, value 0.5012935, bound
   0.5012986. The earlier logs restart the count at 0 every job; those were old-format checkpoints,
   warm-started without the step size.
-- **Tight-rotor 7×7 (local) resumed with more workers.** After 33 h on 3 workers (678 leaves
-  UNSAT, 52 open, all of them unsplit top-level cubes) the open leaves were read from the live
-  process with lldb, and the run continues from them on 10 workers. `cube_solve.py split` now
-  takes `RESUME=`/`SAVE=` files.
+- **No tight set containing a rotor fits in a 7×7 box** (`GAP=0 ROTOR=1 MARGIN=1`,
+  `logs/hb_tight_rotor.log`). In every period-2 configuration, every Q inside a 7×7 square that
+  contains a rotor has slack ≥ 2. GAP=0 disables the pruning, so this needs no assumption. The run
+  took 791 leaves and 227 splits: 33 h on 3 workers, then 2 h on 10. To change the worker count,
+  the open leaves (52 unsplit top-level cubes) were read from the live process with lldb and the
+  run resumed from them. `cube_solve.py split` now takes `RESUME=`/`SAVE=` files, so this is not
+  needed again.
 
 ## 2026-12-02
 
