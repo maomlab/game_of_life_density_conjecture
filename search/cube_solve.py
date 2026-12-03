@@ -347,11 +347,26 @@ if __name__ == '__main__':
             open_map = {"0": [[]]}
         else:
             open_map = {str(i): [c] for i, c in enumerate(canonical_cubes(x, centre[0], q))}
+        # RESUME=file.json: start from the open leaves saved by an earlier run of the same problem
+        # (same spec and env); SAVE=file.json: write the open leaves every 15 min (2026-12-03).
+        import json
+        if os.environ.get("RESUME"):
+            with open(os.environ["RESUME"]) as fh:
+                saved = json.load(fh)
+            assert set(saved["open_map"]) <= set(open_map), "RESUME file is for another problem"
+            print(f"resuming from {os.environ['RESUME']} ({saved.get('stats')})", flush=True)
+            open_map = {k: [list(c) for c in v] for k, v in saved["open_map"].items() if v}
+        save = None
+        if os.environ.get("SAVE"):
+            def save(om, st, path=os.environ["SAVE"]):
+                with open(path + ".tmp", "w") as fh:
+                    json.dump({"open_map": om, "stats": st}, fh)
+                os.replace(path + ".tmp", path)
         groups = branch_groups(spiral(centre, cells=[k[:2] for k in x]), x, q)
         print(f"HB {spec} (margin {H.K}, gap {H.GAP}): {len(clauses)} clauses, "
               f"{sum(len(v) for v in open_map.values())} cubes, {workers} workers, budget {budget:.0f} s",
               flush=True)
-        status, hit, stats = conquer(clauses, [], open_map, workers, budget, splitter(groups))
+        status, hit, stats = conquer(clauses, [], open_map, workers, budget, splitter(groups), save=save)
         print(f"HB {spec}: {status.upper()} ({stats})", flush=True)
         if status == "sat":
             mdl = set(l for l in hit[2] if l > 0)

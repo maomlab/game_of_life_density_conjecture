@@ -138,6 +138,43 @@ def test_a_chained_resubmission_keeps_finished_rows(tmp_path, monkeypatch):
     assert units.check_manifest(tmp_path / "run") == []
 
 
+def test_a_job_killed_in_a_later_height_keeps_the_finished_ones(tmp_path, monkeypatch):
+    """result.json is written after each height, so a kill (here SystemExit while building 3x5)
+    does not lose 3x4 (2026-12-03, the A3g1 unit)."""
+    from gol_density.thin import lp as L
+    unit = {"id": "t-kill", "kind": "thin-lp", "params": {"heights": [4, 5], "sector": "A2"}}
+    build = L.build_lp
+
+    def killed_at_5(width, k, *a, **kw):
+        if k == 5:
+            raise SystemExit("killed by the batch system")
+        return build(width, k, *a, **kw)
+    monkeypatch.setattr(L, "build_lp", killed_at_5)
+    with pytest.raises(SystemExit):
+        units.run_unit(unit, tmp_path / "run", echo=False)
+    rec = json.loads((tmp_path / "run" / "result.json").read_text())
+    assert rec["partial"] and not rec["complete"] and [r["height"] for r in rec["outcome"]["rows"]] == [4]
+    assert units.check_manifest(tmp_path / "run")                 # not ingestible
+    monkeypatch.undo()
+    res = units.run_unit(unit, tmp_path / "run", echo=False)
+    assert res["complete"] and "3x4: finished in an earlier run of this unit; kept" in \
+        (tmp_path / "run" / "log.txt").read_text()
+    assert abs(res["outcome"]["rows"][1]["value"] - 101 / 199) < 1e-8
+    assert units.check_manifest(tmp_path / "run") == []
+
+
+def test_an_uncached_lp_is_not_built_late_in_a_job(tmp_path, monkeypatch):
+    import time
+    unit = {"id": "t-late", "kind": "thin-lp", "params": {"heights": [4, 5], "sector": "A2"}}
+    monkeypatch.setenv("GOL_DENSITY_DEADLINE", str(int(time.time()) + 1000))
+    # 3x4: most of the job left, built and solved; 3x5: 100 s left, not built
+    _scripted_time_left(monkeypatch, [1000, None, 100])
+    res = units.run_unit(unit, tmp_path / "run", echo=False)
+    assert res["ok"] and not res["complete"]
+    assert [r.get("status") for r in res["outcome"]["rows"]] == ["Optimal", "NotStarted"]
+    assert "built at the start of the next job" in (tmp_path / "run" / "log.txt").read_text()
+
+
 def test_exact_refinement_is_resumed_after_a_deadline(tmp_path, monkeypatch):
     unit = {"id": "t-exact", "kind": "thin-lp",
             "params": {"heights": [5], "sector": "A2", "exact": "vertex", "save_certificate": True}}

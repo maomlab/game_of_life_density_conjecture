@@ -214,13 +214,26 @@ def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
                        + repr((ml, rot, params.get("hkey"), params.get("vkey"))).encode()).hexdigest()[:12]
     done = {(r.get("width"), r.get("height")): r for r in (params.get("_previous") or {}).get("rows", [])
             if _thin_row_complete(r, params)}
-    for k in params["heights"]:
-        if (width, int(k)) in done:
+    save_partial = params.get("_save_partial") or (lambda outcome: None)
+    heights = [int(k) for k in params["heights"]]
+    for n, k in enumerate(heights):
+        if (width, k) in done:
             log(f"{width}x{k}: finished in an earlier run of this unit; kept")
-            rows.append(done[(width, int(k))])
+            rows.append(done[(width, k)])
             continue
         t0 = time.time()
         cfile = cache / f"lp_{width}x{k}_{key}.npz" if cache else None
+        # An LP that is not cached is built only while at least ``build_min_fraction`` (0.5) of the
+        # job is left: the build has no checkpoints, and a job killed in it loses the build.  The
+        # next job of the chain starts with it (2026-12-03).
+        job = params.get("_job_seconds")
+        if job and not (cfile is not None and cfile.exists()) and (left := _time_left(params)) is not None \
+                and left < float(params.get("build_min_fraction", 0.5)) * float(job):
+            log(f"{width}x{k}: LP not cached and {left / 3600:.1f} h of the job left; "
+                f"it is built at the start of the next job")
+            rows += [done.get((width, h), {"width": width, "height": h, "status": "NotStarted"})
+                     for h in heights[n:]]
+            break
         if cfile is not None and cfile.exists():
             lp = L.ThinLP.load(cfile)
             log(f"{width}x{k}: LP loaded from {cfile}")
@@ -236,6 +249,7 @@ def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
         if solver == "none":
             rows.append({"width": width, "height": int(k), "words": int(lp.n_all), "orbit_rows": int(lp.N),
                          "variables": int(lp.nv), "seconds_build": t_build, "lp_file": str(cfile)})
+            save_partial({"sector": sector.name, "rot": rot, "solver": solver, "rows": list(rows)})
             continue
         time_limit = _time_left(params, log)
         if time_limit is not None and time_limit < float(params.get("min_solve_seconds", 60)):
@@ -323,6 +337,7 @@ def unit_thin_lp(params: dict, outdir: Path, log) -> dict:
             np.savez_compressed(f, y=sol.y, oH=lp.oH, oV=lp.oV, orbs=lp.orbs)
             row["certificate"] = f.name
         rows.append(row)
+        save_partial({"sector": sector.name, "rot": rot, "solver": solver, "rows": list(rows)})
     return {"sector": sector.name, "rot": rot, "solver": solver, "rows": rows}
 
 
@@ -825,10 +840,31 @@ def run_unit(unit: dict | str | Path, outdir: str | Path | None = None, echo: bo
         unit["params"]["_deadline"] = deadline
         unit["params"]["_job_seconds"] = deadline - t0
         log(f"job deadline in {(deadline - t0) / 3600:.1f} h")
-    if prev is not None and prev.get("ok"):
+    if prev is not None and (prev.get("ok") or prev.get("partial")) and prev.get("outcome"):
         unit["params"]["_previous"] = prev["outcome"]
         log("an earlier run of this unit is in the directory; its finished parts are kept")
     result = {"unit": unit, "provenance": provenance(), "ok": False, "complete": False}
+    partial = {}
+
+    def save_partial(outcome):
+        """Write the finished parts to result.json now (marked partial, with no manifest), so that a
+        job the batch system kills later in the unit keeps them (2026-12-03: the A3g1 unit lost its
+        converged 3x9 and 3x10 rows in every job, because each job was killed while building 3x11
+        and result.json is otherwise written only at the end)."""
+        partial["outcome"] = outcome
+        rec = {"unit": {**unit, "params": {k: v for k, v in unit["params"].items()
+                                           if k not in ("_previous", "_save_partial")}},
+               "provenance": result["provenance"], "ok": False, "partial": True, "complete": False,
+               "outcome": outcome, "seconds": time.time() - t0}
+        if prev is not None:
+            rec["earlier_runs"] = prev.get("earlier_runs", 0)
+            rec["seconds_all_runs"] = prev.get("seconds_all_runs", prev.get("seconds", 0))
+        tmp = out / "result.json.tmp"
+        with open(tmp, "w") as f:
+            json.dump(rec, f, indent=1, default=str)
+        os.replace(tmp, out / "result.json")
+
+    unit["params"]["_save_partial"] = save_partial
     try:
         result["outcome"] = KINDS[unit["kind"]](unit.get("params", {}), out, log)
         result["ok"] = True
@@ -837,7 +873,10 @@ def run_unit(unit: dict | str | Path, outdir: str | Path | None = None, echo: bo
         result["error"] = f"{type(e).__name__}: {e}"
         result["traceback"] = traceback.format_exc()
         log(f"FAILED: {result['error']}")
+        if "outcome" in partial:              # what finished before the failure is kept
+            result["outcome"], result["partial"] = partial["outcome"], True
     unit["params"].pop("_previous", None)
+    unit["params"].pop("_save_partial", None)
     if prev is not None:
         result["earlier_runs"] = prev.get("earlier_runs", 0) + 1
         result["seconds_all_runs"] = prev.get("seconds_all_runs", prev.get("seconds", 0)) + time.time() - t0
@@ -881,7 +920,8 @@ def _complete(unit: dict, outcome: dict) -> bool:
     """Whether a resubmission would have anything left to do."""
     params = unit.get("params", {})
     if unit["kind"] == "thin-lp":
-        return all(_thin_row_complete(r, params) for r in outcome.get("rows", []))
+        rows = outcome.get("rows", [])
+        return len(rows) == len(params.get("heights", [])) and all(_thin_row_complete(r, params) for r in rows)
     if unit["kind"] in ("family-closure", "vperiod-closure"):
         return len([r for r in outcome.get("closures", []) if not r.get("interrupted")]) == \
             len(params.get("families", params.get("periods", [])))
