@@ -12,6 +12,8 @@ cells (see `build`); ENC: cardinality encoding (default totalizer, 3x faster tha
 The tight examples (concentric rings, a column of stators) reach equality, so GAP=0 must be SAT.
 RECT=wxL,...: rectangular boxes (w rows, L columns) instead of squares, for long thin regions.
 ROTOR=1: Q must contain a rotor (with GAP=0: can a tight set contain a rotor?).
+NEARROT=d: Q is rotor-free but a rotor lies within Chebyshev distance d of Q (with GAP=0: can a
+tight set touch the rotor zone?  d <= MARGIN, so that the rotor is a cell where Life holds).
 TORUS=N,...: whole N x N tori (Life everywhere, Q anywhere, wrapping); every solution is real.
 QLIFE=1: the period-2 rule is imposed only at the cells of Q (use MARGIN=0): is HB a statement
 about Q alone?  Only the removal half of the pruning stays valid (adding a cell to Q would also
@@ -126,6 +128,23 @@ def build(m, ncols=None):
             cl += [[-r, q[v]], [-r, x[v + (0,)], x[v + (1,)]], [-r, -x[v + (0,)], -x[v + (1,)]]]
             rq.append(r)
         cl.append(rq)
+    if os.environ.get('NEARROT'):              # NEARROT=d: Q has no rotor, but some cell where Life
+        d = int(os.environ['NEARROT'])         # is imposed within Chebyshev distance d of Q is a rotor
+        for v in inner:
+            cl += [[-q[v], -x[v + (0,)], x[v + (1,)]], [-q[v], x[v + (0,)], -x[v + (1,)]]]
+        lc = [(i, j) for i in range(1, W - 1) for j in range(1, Wc - 1)]
+        rot = {}
+        for u in lc:
+            r = pool.id(('rot',) + u)
+            cl += [[-r, x[u + (0,)], x[u + (1,)]], [-r, -x[u + (0,)], -x[u + (1,)]]]
+            rot[u] = r
+        near = []
+        for v in inner:
+            nr = pool.id(('near',) + v)
+            cl.append([-nr, q[v]])
+            cl.append([-nr] + [rot[u] for u in lc if max(abs(u[0] - v[0]), abs(u[1] - v[1])) <= d])
+            near.append(nr)
+        cl.append(near)
     enc = getattr(EncType, os.environ.get('ENC', 'totalizer'))
     card = CardEnc.atmost(lits=[-p for p in plus] + minus + cut, bound=len(plus) - GAP, vpool=pool,
                           encoding=enc)

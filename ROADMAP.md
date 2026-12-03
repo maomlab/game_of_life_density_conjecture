@@ -284,18 +284,27 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
    certificate over all words of a sector (alternating Bellman–Ford on the horizontal and the
    vertical keys, in C, on the cluster). Build it only if unit `12` shows that the 69-class fake is
    still the A3 optimum at 3×13. Until then track A waits on `11`, `12` and `20`.
-2. *0x09d4e is the A4 candidate.* It enters with one extra window at 3×10 and is part of the
-   fake that survives to 3×13. The loop says to test it at a larger scale. Families with
-   |a| + |b| = 12 are the next closure units (about 16× the cost of (11,1): bigmem, checkpointed).
+2. *0x09d4e is the A4 candidate, and the exact closure loop is at its limit.* 0x09d4e enters
+   with one extra window at 3×10 and is part of the fake that survives to 3×13. The loop says to
+   test it at a larger scale, but there is none left. The coprime families with |a| + |b| = 12
+   are exactly (11,1) and (7,5), both done. |a| + |b| = 13 costs about 16× (11,1), whose pass 1
+   needed 600 GB. Vertical period 11 costs about 15× period 10. Q3 stops at "A3 is closed at every
+   scale we can enumerate". A larger test of 0x09d4e would need a different search, such as
+   SAT for a periodic density-1/2 configuration that contains it. The global density count
+   defeated torus SAT before, but a fixed window may help.
 3. *Track B moves from falsification to proof.* A proof has to handle what the structure shows.
    - Away from rotors, the still-life rule works (Lean).
    - Near rotors there is slack: Q containing a rotor has slack ≥ 2.
    - The only tight objects are one-dimensional (lines, bands) or rotor-free rings.
    A localization lemma would turn the exact strip theorems (width ≤ 5) into HB. It must
    therefore control long tight bands, and the strip results transverse to a band are the right
-   ingredient. The cheap next tests ask where the slack lives:
-   - can a finite tight set touch the rotor zone, i.e. come within distance 1 or 2 of a rotor?
-   - how does the least slack of Q grow with the number of rotor cells in Q?
+   ingredient. The cheap tests of where the slack lives were answered the same day:
+   - Finite tight sets can touch the rotor zone. A 4×4 stator ring (excess 12, boundary 24) with
+     a rotor diagonally next to a corner fits in a 5×5 box with Life on 3 cells of margin
+     (`NEARROT=1` in `hb_violator_sat.py`). Only rotor cells themselves carry slack.
+   - Slack does not grow with rotor content. A finite piece of length ℓ cut from a wrapping tight
+     band with rotors has slack 4 (two ends) and about ℓ rotors. A rotor lemma can only be
+     "slack ≥ 2", not "slack ≥ c · #rotors".
 4. *Write-up.* The finite theorems (strips, vertical periods, boxes, tori, Q-local, tight sets
    and rotors, PD ≤ 10) and the structure results belong in `paper/half_boundary` and the
    companion note now; they are stable.
@@ -304,10 +313,10 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
 
 | # | idea | cost | what it decides |
 |---|---|---|---|
-| 1 | Tight sets near rotors: GAP=0 with Q rotor-free but within distance 1 (2) of a rotor, boxes 4×4–6×6 | local SAT, hours | whether HB's equality cases avoid the rotor zone entirely (then the rotor zone always has slack to spend) |
-| 2 | Least slack against rotor count: largest value of 2(#S − #D) − ∂Q over Q with ≥ k rotor cells, boxes ≤ 6×6 | local SAT | whether slack grows with the rotor content (a quantitative rotor lemma) or stays at 2 |
+| 1 | ~~Tight sets near rotors~~ | done | they can touch the rotor zone (diagonal neighbour of a ring, margin 3) |
+| 2 | ~~Least slack against rotor count~~ | done | bounded: truncated tight bands keep slack 4 with any number of rotors |
 | 3 | Write the finite theorems and the structure results into the HB paper and the note | writing | the deliverable |
-| 4 | Family closures at \|a\| + \|b\| = 12, with cycles saved (Q3, the 0x09d4e test, more ground states for the harvest) | cluster, bigmem | A3 still closed at 12, or A4 |
+| 4 | 0x09d4e at larger scale: SAT for a periodic density-1/2 configuration containing it (tori 100–200 cells, window fixed at the centre) | local SAT | A4, or evidence that 0x09d4e is a fake class |
 | 5 | Streaming certificate extension at 3×14 | engineering, cluster | the A3 sector theorem, if `12` points that way |
 | 6 | (7,4) rotor bands in 2D: stack the free rotor words of (7,4) across buffer rows, as for vertical period 5 | local SAT | the one remaining 1D rotor freedom, in 2D or not |
 | 7 | Cluster SAT already queued: `74` (Q-local 8×8–10×10), `72` (tori 49–56), `75` (tight sets with a rotor, 8×8) | cluster | more finite theorems; `74` is the most informative |
