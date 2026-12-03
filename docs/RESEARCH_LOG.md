@@ -39,8 +39,20 @@ with standard axioms.
   neighbourhood.
 - **Slack does not grow with rotor content.** A piece of length ℓ of a wrapping tight band with
   rotors has slack 4 (its two ends) and about ℓ rotors. A rotor lemma can only say "slack ≥ 2".
+- **Oscillators with rotors carry entropy log 2/28** (`search/entropy_family_rotor.py`,
+  `search/entropy_rotor_slots.py`, logs alongside). All 26 pairs of cycles through a common state
+  in the (7,4) rotor components tile freely in 2D (all 16 arrangements, direct simulation). The
+  14×8 block of a 56-cycle has two slot rows, made of units "xyzS" whose slot reads aSb or S.S
+  (#S − #D = 1 either way). Every slot can be filled independently. The rule at a cell meets at
+  most two adjacent slots of one row, and the four 14×16 tori with patterns 1100 / 0110 in the two
+  slot rows show every adjacent pair in all four states. As a control, 40 random patterns on
+  126×88 also pass. So there are 2^(n²/28) density-1/2 oscillators on the n×n torus (56 | n), each
+  with rotors on 3/7 to 1/2 of its cells. **This refutes the rigidity suggestion (S7) made earlier
+  today.** The negative searches were too small (tiles ≤ 42) or too strict (flips with rotors in
+  both fillings) to find it.
 - Papers: the HB paper's evidence list now covers tori to 48 cells, PD for n ≤ 10 and the
-  harvested ground states. The companion note has the family rotor components.
+  harvested ground states. In the companion note, q:rough(a) now answers the rotor question
+  positively, with the block Z displayed.
 
 ### Cluster results, and a runner bug
 

@@ -230,8 +230,10 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   known ground state has residual entropy ≥ log 2/14 per cell (rigorous, flippable plaquettes);
   cylinder entropy of the configurations themselves shows no linear growth of log λ_w for w ≤ 7,
   but **the density-1/2 configurations have positive entropy** (2026-12-01, q:rough(a)): two 4×7
-  still-life patches tile freely, so η ≥ log 2/28 (`search/entropy_tiles.py`). **Entropy carried by
-  rotors is open** (2026-12-02): no freely tiling pair has a rotor in each tile up to area 42, nor
+  still-life patches tile freely, so η ≥ log 2/28 (`search/entropy_tiles.py`). **Oscillators with
+  rotors carry entropy log 2/28 too** (2026-12-03, `search/entropy_rotor_slots.py`): in a 14×8 block
+  of family (7,4) four slots per block can each be aSb or S.S independently, with rotors on 3/7–1/2
+  of the cells. Smaller constructions all fail: no freely tiling pair has a rotor in each tile up to area 42, nor
   do the weaker sublattice (≤ 42) and band (≤ 27) constructions (`search/entropy_tiles_rotor.py`),
   nor isolated local flips (`search/entropy_flip.py`, ≤ 47). Along one direction
   rotors are free: at vertical period 5 the critical graph has a component with a rotor in every
@@ -240,7 +242,8 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   not stack across ≤ 3 free rows (`search/entropy_rotor_walls.py`). In the eight translation
   families with stored critical graphs ((5,2), the five with |a| + |b| = 11, (7,5), (11,1)) every
   component of growth > 1 is rotor-free except two mirror components of (7,4) (growth 1.0251,
-  a rotor on every cycle) (`search/closure_ground_states.py`, 2026-12-03).
+  a rotor on every cycle) (`search/closure_ground_states.py`, 2026-12-03); their pairs of cycles
+  tile freely in 2D, which led to the slot construction above.
   **v2 of the note** (merged 2026-11-29): saturated orientations = perfect matchings of a planar
   bipartite gadget graph (free-fermion; verified independently), so Kasteleyn/KOS apply to ground
   states; HB = prescribed curvature (first-variation clauses = our existing PRUNE=1), G-norm form.
@@ -271,10 +274,12 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   every ground state checked. The only tight sets that contain rotors are wrapping bands: two
   stator lines with rotor rows between them. Any Q containing a rotor has slack ≥ 2 wherever
   this was computed.
-- *Rotor rigidity.* There is no construction of 2D entropy that carries rotors (tiles, sublattices,
-  bands, flips, walls). Rotor-carrying components have 1D freedom only at vertical period 5 and in
-  family (7,4). In seven other families and at vertical periods 4, 6, 7, every rotor-carrying
-  component is a single cycle. All the entropy we can see is in still-life regions.
+- *Rotors are not rigid (found later the same day).* Rotor-carrying components of the critical
+  graphs have 1D freedom only at vertical period 5 and in family (7,4). Every (7,4) pair of cycles
+  tiles freely in 2D, and the 14×8 block behind them has four independent slots (aSb or S.S). So
+  density-1/2 oscillators with rotors on 3/7–1/2 of their cells have entropy ≥ log 2/28, as much as
+  the still-life tiles give. The smaller searches (tiles ≤ 42, flips ≤ 47 with rotors in both
+  fillings) were too small or too strict to see it.
 
 **What this changes.**
 1. *Track A's decision point is half met, but the other half has no method yet.* The A3 sector at
@@ -318,7 +323,7 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
 | 3 | Write the finite theorems and the structure results into the HB paper and the note | writing | the deliverable |
 | 4 | 0x09d4e at larger scale: SAT for a periodic density-1/2 configuration containing it (tori 100–200 cells, window fixed at the centre) | local SAT | A4, or evidence that 0x09d4e is a fake class |
 | 5 | Streaming certificate extension at 3×14 | engineering, cluster | the A3 sector theorem, if `12` points that way |
-| 6 | (7,4) rotor bands in 2D: stack the free rotor words of (7,4) across buffer rows, as for vertical period 5 | local SAT | the one remaining 1D rotor freedom, in 2D or not |
+| 6 | ~~(7,4) rotor words in 2D~~ | done | **yes**: all 26 pairs tile freely; independent slots give entropy log 2/28 with rotors |
 | 7 | Cluster SAT already queued: `74` (Q-local 8×8–10×10), `72` (tori 49–56), `75` (tight sets with a rotor, 8×8) | cluster | more finite theorems; `74` is the most informative |
 
 ### Re-evaluation after the fall of H1 (2026-11-25)
@@ -722,7 +727,7 @@ cells, the three witnesses (`src/gol_density/data/witnesses.json`) and the allow
 | S4 | **Ground states are stripe backgrounds with defects**: the witnesses look like a background of alternating stator and dead lines carrying 2×2 rotor blocks and stator bars in a periodic arrangement | pictures of the three witnesses | if it holds, A∞ is generated by a finite list of defects and the staircase question becomes a question about how defects can be spaced (idea 11) |
 | S6 | **HB is strict on finite regions of ground states**: in a density-1/2 configuration, 2(#S − #D)(Q) < (edges leaving Q) for every finite nonempty Q; equality only along infinite lines of stators (a stator row between a dead row and a row `.a.b.a.b`) | all 440 density-1/2 configurations of tori ≤ 30 cells and the 12 kinds (`search/hb_tight_sets.py`): the tight sets are the closed sets of the residual graph of a perfect flow; 366 have none but ∅ and the torus, 74 have minimal tight sets that are full stator lines wrapping around the torus (20 or 28 cells) and no others | slack on every finite region is what a localization lemma needs; the only tight objects are one-dimensional (the strip case λ(1) = 1) |
 | S5 | **Rotor-only regions do not feed stators**: an interface between a double-stripe region and anything else carries excess ≤ 0 per unit of length | with vertical period 4, 5, 6 or 8, a band of 4 columns of double stripes leaves excess ≤ 0 in the next 1–4 columns; in every optimum the stripes simply continue (`search/interface_sat.py`). Without periodicity, a stator or dead cell can sit 1–2 cells from the side of a finite double-stripe block when Life is imposed 3 cells around it (`search/dstripe_block_sat.py`); whether that extends is open | the obstruction to H1_R in the re-evaluation (point 2) does not occur along periodic interfaces |
-| S7 | **Rotors are rigid in two dimensions**: the density-1/2 configurations with rotors at positive density have no 2D entropy; the entropy of q:rough(a) lives in still-life regions | no 2D construction with rotors (tile pairs ≤ 42, sublattice ≤ 42, bands ≤ 27, flips ≤ 47, period-5 rotor bands across ≤ 3 buffer rows); 1D rotor freedom only at vertical period 5 and in family (7,4) (growth 1.0251); every other rotor component in seven families and vertical periods 4, 6, 7 is a single cycle (2026-12-02/03) | ground states with rotors would be a finite calculus of defects on rigid backgrounds (the second picture of q:rough) |
+| S7 | ~~Rotors are rigid in two dimensions~~ **refuted 2026-12-03** | independent aSb / S.S slots in a 14×8 block of family (7,4) give entropy log 2/28 with rotors on 3/7–1/2 of the cells (`search/entropy_rotor_slots.py`); the earlier negative searches (tile pairs ≤ 42, flips ≤ 47 with rotors in both fillings, period-5 bands) were below this size or excluded it | ground states with rotors form a genuinely 2D family; the defect picture of q:rough is not forced |
 | S8 | **Finite tight sets are rotor-free**: every finite Q that contains a rotor has HB slack ≥ 2 | every Q in a 7×7 box (margin 1; GAP=0, no pruning: a theorem), in strips of width ≤ 4 (Q-local, exact), and every finite tight set of the 657 harvested ground states; rotors occur only in wrapping tight bands between two stator lines (2026-12-03) | the equality cases of HB are still-life-like, where the Lean rule is exact; slack is available wherever the rule falls short |
 
 ### Track C: in reserve
