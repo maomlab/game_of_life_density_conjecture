@@ -8,6 +8,34 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-03
+
+### Cluster results, and a runner bug
+
+- **Patch dominance at n = 10** (`results/excess-10`). No period-2 10×10 patch with Life on the
+  box and one ring carries excess #S − #D ≥ 21. Still lifes reach 20, so M_P2(10) = M_SL(10) = 20.
+  The run took 34 cubes and 353 splits over eight 4 h jobs on 48 CPUs. With this, PD holds for
+  every n ≤ 10 at margin 1, and for n ≤ 8 at margin 2.
+- **Family (11,1): no new classes** (`results/closure-fam-11-1`; 2 h at 600 GB, resumed from the
+  pass-1 checkpoint of the OOM-killed job). Density ≤ 1/2, core 651 283 181 states, 152 codes on
+  density-1/2 cycles, all in A3. Families (7,5) and (11,1) and vertical period 10 are now all
+  clean. That is the closure half of the roadmap's first decision point.
+- **One extra window at 3×10 (A3g1), converged:** 0.502100161 (bound 0.502100167), above the A3
+  value 0.502022. Class 0x09d4e carries frequency 6.5·10⁻⁴. 3×9 is again the A3 value 0.502501137
+  and uses nothing outside A3. These numbers are from the job logs only, because no result.json
+  was ever written. Every job was killed while enumerating the 3×11 LP, and result.json was written
+  only when a unit finished, so each job started over at 3×9. Fixed in `9c7fc06`: result.json is
+  written after each height, an uncached LP is built only while half the job is left, and a
+  thin-lp result is complete only with a row for every height (`hpc/README.md`).
+- **3×12 (A3) resumes correctly.** Since the resume fix of 2026-12-01 each job continues the
+  iteration count (12 736 → 50 944 over four jobs). KKT is about 10⁻⁵, value 0.5012935, bound
+  0.5012986. The earlier logs restart the count at 0 every job; those were old-format checkpoints,
+  warm-started without the step size.
+- **Tight-rotor 7×7 (local) resumed with more workers.** After 33 h on 3 workers (678 leaves
+  UNSAT, 52 open, all of them unsplit top-level cubes) the open leaves were read from the live
+  process with lldb, and the run continues from them on 10 workers. `cube_solve.py split` now
+  takes `RESUME=`/`SAVE=` files.
+
 ## 2026-12-02
 
 - **Max-entropy multipliers in boxes** (roadmap row 13, the open part; `search/hb_maxent_box.py`,

@@ -324,9 +324,11 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   by O(n), hence density ≤ 1/2 + O(1/n) for every n: the conjecture.
   Measured (2026-11-25/26): **M_SL(n) = 1, 4, 3, 8, 7, 12, 11, 16, 15, 20, 21, 24 for
   n = 1 … 12 (2n for even n; ≤ 2n always), attained by concentric square rings (Elkies' example);
-  M_P2(n) is the same for n ≤ 8, with a margin of 1 and with a margin of 2, and for n = 9 with a
-  margin of 1** (M_P2(9) = 15: "excess ≥ 16?" is UNSAT, 123 cubes, 13.3 h on 5 workers). At
-  these sizes period 2 adds nothing to the excess a box can carry.
+  M_P2(n) is the same for n ≤ 8, with a margin of 1 and with a margin of 2, and for n = 9 and
+  n = 10 with a margin of 1** (M_P2(9) = 15: "excess ≥ 16?" is UNSAT, 123 cubes, 13.3 h on 5
+  workers; M_P2(10) = 20: "excess ≥ 21?" is UNSAT, 34 cubes and 353 splits, eight cluster jobs,
+  `results/excess-10`, 2026-12-03). At these sizes period 2 adds nothing to the excess a box can
+  carry.
 
 **What changes in the plan.**
 
@@ -350,9 +352,12 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
 3. Find the death height of the glue-free sector of the enlarged set.
 
 **Decision points** (for a human to confirm or overrule).
-- **Status 2026-12-01:** family (7,5) and vertical period 10 found **no new classes** (density ≤ 1/2
-  in both; `results/closure-fam-7-5`, `results/closure-vper-10`); (11,1) is a third done (rerun at
-  600 GB). If (11,1) is also clean, the second branch below applies to the closure half.
+- **Status 2026-12-03:** family (7,5), family (11,1) and vertical period 10 found **no new
+  classes** (density ≤ 1/2 in all three; `results/closure-fam-7-5`, `results/closure-fam-11-1`,
+  `results/closure-vper-10`). (11,1): core 6.5·10⁸ states, 152 codes on density-1/2 cycles, all
+  in A3. The closure half of the second branch below holds. The other half (A3 reaches 1/2 at
+  3×14 or 3×15) is known only for the 69 classes of the 3×10 optimum (1/2 at 3×14); full A3 at
+  3×13 is still running.
 - *The closure tests at |a| + |b| = 12 and vertical period 10 find new classes again* → the
   allowed set is still growing at 150–200-cell oscillators. Stop investing in a finite
   certificate for all of period 2; keep track A only as a source of witnesses and of sector

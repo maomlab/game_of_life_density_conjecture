@@ -27,6 +27,8 @@ Status as of 2026-12-01.
 | `32_closure_vper_10` | bigmem | – | 96 | 120 GB | 24 h | Q3: vertical period 10, density ≤ 1/2, no new classes (3.4 h) |
 | `33_closure_fam_r11_A3` | bigmem | – | 96 | 120 GB | 24 h | control: the five families with \|a\| + \|b\| = 11, no new classes (1.5 h); the C pipeline is sound on the cluster |
 | `71_hb_tori_41_48` | cpu | – | 48 | 96 GB | 96 h | track B: **no HB violator on any of the 126 twisted tori with 41–48 cells** (53 min) |
+| `73_excess_10` | cpu | – | 48 | 96 GB | 48 h | patch dominance at n = 10: **no period-2 10×10 patch (margin 1) carries excess 21**, so M_P2(10) = 20 = M_SL(10) (34 cubes, 353 splits, eight jobs) |
+| `30_closure_fam_11_1` | bigmem | – | 96 | 600 GB | 72 h | Q3: family (11,1), density ≤ 1/2, core 6.5·10⁸ states, 152 codes on density-1/2 cycles, **no new classes** (2 h at 600 GB, resumed from the checkpoint) |
 
 ### High priority
 
@@ -34,8 +36,6 @@ Status as of 2026-12-01.
 |---|---|---|---|---|---|---|
 | `74_hb_qlocal_9_10` | cpu | – | 48 | 96 GB | 24 h | track B: **Q-local HB** (the rule only at the cells of Q; stronger than HB, exact per box) in 8×8, 9×9, 10×10 boxes. Locally: no violator up to 7×7. Four jobs, no cube finished: rerun with the splitting runner (below) |
 | `70_hb_box_9` | cpu | – | 48 | 96 GB | 24 h | track B: no HB violator in a 9×9 box (margin 1). 155/246 cubes after five jobs; the rest are hard (2–4 per job), so the splitting runner matters here |
-| `73_excess_10` | cpu | – | 48 | 96 GB | 48 h | patch dominance at n = 10: can a period-2 10×10 patch carry excess 21 (still lifes: 20)? Four jobs, no cube finished: rerun with the splitting runner |
-| `30_closure_fam_11_1` | bigmem | – | 96 | **600 GB** | 72 h | Q3: new density-1/2 classes in family (11,1). Pass 1 was a third done (9.7·10⁹ states) when the third job was OOM-killed at 180 GB; resubmit (it resumes from `fam_core_11_1.u64.ckpt`) |
 | `12_thin_A3_3x13` | gpu | 4 | 32 | 900 GB | 72 h | Q1 at 3×13 (6.2·10⁹ words, LP cached); known to lie between 0.501002 and 0.501292. 4 jobs so far (1.76 s/iteration), KKT about 3·10⁻³: far from converged |
 
 ### Optional
@@ -43,9 +43,9 @@ Status as of 2026-12-01.
 | unit | queue | GPUs | CPUs | memory | time | what it decides |
 |---|---|---|---|---|---|---|
 | `72_hb_tori_49_56` | cpu | – | 96 | 96 GB | 192 h | as `71` for 49–56 cells (144 lattices). Running: 60 of 144 lattices UNSAT after four jobs; the 3×18 tori are the slow ones (2 h each) |
-| `20_thin_A3g1_3x9_11` | gpu | 1 | 16 | 500 GB | 36 h | Q2: which classes outside A3 enter with one extra window. Running: 3×9 = 0.502501 (A3 value, nothing outside A3); 3×10 at KKT 7·10⁻⁴, one class outside A3 at frequency 6·10⁻⁴ (not converged) |
+| `20_thin_A3g1_3x9_11` | gpu | 1 | 16 | 500 GB | 36 h | Q2: which classes outside A3 enter with one extra window. 3×9 = 0.502501 (A3 value, nothing outside A3); **3×10 = 0.502100 converged** (A3: 0.502022), with class 0x09d4e at frequency 6.5·10⁻⁴. The rows were never saved (see the fixes below); 3×11 is not yet enumerated |
 | `22_thin_full_3x7` | gpu | 1 | 16 | 400 GB | 24 h | Q2: every class the unrestricted LP uses at 3×7. Running: primal 0.503927 at KKT 1.6·10⁻⁵ (A3: 137/272 = 0.503676) |
-| `11_thin_A3_3x12` | gpu | 1 | 16 | 400 GB | 48 h | the support at 3×12 only; the value follows from 3×11 by monotonicity. Running, slowly: PDHG sits at primal ≈ 0.5000 with a stuck primal residual, then moves (non-monotone KKT) |
+| `11_thin_A3_3x12` | gpu | 1 | 16 | 400 GB | 48 h | the support at 3×12 only; the value follows from 3×11 by monotonicity. Since the resume fix each job continues the iteration count (12 736 → 25 472 → 38 208 → 50 944); KKT about 10⁻⁵, value 0.5012935, bound 0.5012986 |
 | `50_lean_clean_build` | bigmem | – | 48 | 700 GB | 24 h | the whole Lean library builds from scratch; axioms audited (reproducibility) |
 
 ### Withdrawn
@@ -95,7 +95,23 @@ Do not submit them.
   On the 3×8 LP a resumed run now tracks the uninterrupted one. The large KKT swings seen on 3×12
   (job 3: dual objective up to 0.99) also occur without any resume. They are PDHG leaving a
   plateau where the primal residual is stuck, not a bug. 3×12 and 3×13 will need many more jobs.
-  Old checkpoints are read as before.
+  Old checkpoints are read as before. On `11` the fix took effect from job 28267077 on, and each
+  resume has continued the count since then. In the earlier logs every job counts from 0 and stops
+  at 12 736, but those resumes did warm-start from the checkpoint (the primal value carries over).
+* **`20`: finished heights were lost (fixed 2026-12-03, `9c7fc06`).** 3×9 and 3×10 converged in
+  four jobs, but every job was killed by SLURM while building the 3×11 LP, which is not cached.
+  result.json was written only at the end of a unit, so the next job started over at 3×9. When
+  3×10 had converged its checkpoint was gone too, so 3×10 restarted from zero. Now:
+  * result.json is written after each height (marked `partial`, no manifest, so it cannot be
+    ingested), and a resubmission keeps those heights;
+  * an LP that is not cached is built only while at least half the job is left
+    (`build_min_fraction`), so the build starts the next job instead of being killed;
+  * a thin-lp result counts as complete only with a row for every height.
+
+  For `20` the 3×11 LP (about 2.7·10⁹ words, extrapolated) has never been enumerated. Pull before
+  the next job of `20` starts. Better: replace the chain with one 12 h job
+  (`--max-hours 12 --chain 1`). It redoes 3×9 and 3×10 (about 3 h), enumerates and caches 3×11,
+  and starts the solve. Then resubmit as a chain.
 
 ### Why only 1–4 units run at once
 

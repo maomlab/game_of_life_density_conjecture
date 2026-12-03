@@ -2,7 +2,7 @@
  "unit": {
   "id": "closure-fam-11-1",
   "kind": "family-closure",
-  "why": "Q3. Family (11,1): density <= 1/2, and the window classes on its density-1/2 cycles. (10,1) gave three new classes; does (11,1) give more? About 16 times the work of (10,1) (15 h on 10 threads).",
+  "why": "Q3. Family (11,1): density <= 1/2, and the window classes on its density-1/2 cycles. (10,1) gave three new classes; does (11,1) give more? About 16 times the work of (10,1) (15 h on 10 threads). Pass 1 holds about 1e10 states at a third of its tasks (OOM at 180 GB in the third job, 2026-12-01); 600 GB.",
   "params": {
    "families": [
     [
@@ -13,12 +13,14 @@
    "allowed": "A3",
    "threads": 96,
    "keep_core": true,
-   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units"
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1796197778.0,
+   "_job_seconds": 14396.69728732109
   },
   "resources": {
    "partition": "bigmem",
    "cpus": 96,
-   "mem_gb": 180,
+   "mem_gb": 600,
    "hours": 72
   }
  },
@@ -28,18 +30,41 @@
   "host": "lh2500.arc-ts.umich.edu",
   "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.35",
   "numpy": "2.1.2",
-  "time_utc": "2026-11-15T13:50:27Z",
-  "slurm_job": "28171411",
+  "time_utc": "2026-12-02T03:49:41Z",
+  "slurm_job": "28284457",
   "container": "gol-density:0.5.0",
   "code_source": "checkout",
   "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
-  "git_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "c7929c97a02f3c47aedd2f924466267ecb15b08e",
   "git_dirty": "0",
   "highs": "1.16.0",
   "torch": "2.5.1+cu124"
  },
- "ok": false,
- "error": "RuntimeError: /home/maom/turbo/opt/game_of_life_density_conjecture/csrc/bin/fam_core_fast failed with exit code -11:\n",
- "traceback": "Traceback (most recent call last):\n  File \"/home/maom/turbo/opt/game_of_life_density_conjecture/src/gol_density/units.py\", line 376, in run_unit\n    result[\"outcome\"] = KINDS[unit[\"kind\"]](unit.get(\"params\", {}), out, log)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/maom/turbo/opt/game_of_life_density_conjecture/src/gol_density/units.py\", line 216, in unit_family_closure\n    r = ctools.family_closure(int(a), int(b), params.get(\"allowed\", \"A3\"), outdir,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/maom/turbo/opt/game_of_life_density_conjecture/src/gol_density/ctools.py\", line 108, in family_closure\n    r = _run([find_tool(core_tool), str(a), str(b), str(tab), str(core), str(depth), str(threads)])\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/maom/turbo/opt/game_of_life_density_conjecture/src/gol_density/ctools.py\", line 79, in _run\n    raise RuntimeError(f\"{cmd[0]} failed with exit code {r.returncode}:\\n{r.stderr[-2000:]}\")\nRuntimeError: /home/maom/turbo/opt/game_of_life_density_conjecture/csrc/bin/fam_core_fast failed with exit code -11:\n\n",
- "seconds": 4.587689638137817
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "closures": [
+   {
+    "kind": "family",
+    "params": {
+     "a": 11,
+     "b": 1,
+     "allowed": "A3"
+    },
+    "density_le_half": true,
+    "codes_on_cycles": 152,
+    "new_codes": [],
+    "new_classes": [],
+    "core_states": 651283181,
+    "max_potential": 12,
+    "seconds": 7267.665686845779,
+    "log": "  partial tests: 52 of 216 kept\n  resumed pass 1 from /scratch/maom_root/maom/maom/gol-density/runs/closure-fam-11-1/fam_core_11_1.u64.ckpt: 56286 of 65536 tasks done, 15694417898 states\n  pass 1 (K = 16): 17114308171 states (5008s)\n  sweep 0: 12210256796 states kept, 4904051375 removed (5053s)\n  sweep 1: 8612819117 states kept, 3597437679 removed (5083s)\n  sweep 2: 6226893585 states kept, 2385925532 removed (5106s)\n  sweep 3: 4690575405 states kept, 1536318180 removed (5124s)\n  sweep 4: 3698184534 states kept, 992390871 removed (5139s)\n  sweep 5: 3028335062 states kept, 669849472 removed (5152s)\n  sweep 6: 2550260619 states kept, 478074443 removed (5162s)\n  sweep 7: 2193220160 states kept, 357040459 removed (5172s)\n  sweep 8: 1918927967 states kept, 274292193 removed (5180s)\n  sweep 9: 1705693634 states kept, 213234333 removed (5188s)\n  sweep 10: 1538495751 states kept, 167197883 removed (5195s)\n  sweep 11: 1405226472 states kept, 133269279 removed (5202s)\n  sweep 12: 1297022468 states kept, 108204004 removed (5209s)\n  sweep 13: 1207356851 states kept, 89665617 removed (5215s)\n  sweep 14: 1132289280 states kept, 75067571 removed (5221s)\n  sweep 15: 1069145017 states kept, 63144263 removed (5227s)\n  sweep 16: 1015873754 states kept, 53271263 removed (5232s)\n  sweep 17: 970707428 states kept, 45166326 removed (5237s)\n  sweep 18: 932227488 states kept, 38479940 removed (5242s)\n  sweep 19: 899199452 states kept, 33028036 removed (5247s)\n  sweep 20: 870724547 states kept, 28474905 removed (5252s)\n  sweep 21: 846035057 states kept, 24689490 removed (5257s)\n  sweep 22: 824495850 states kept, 21539207 removed (5262s)\n  sweep 23: 805682535 states kept, 18813315 removed (5267s)\n  sweep 24: 789139039 states kept, 16543496 removed (5271s)\n  sweep 25: 774535024 states kept, 14604015 removed (5276s)\n  sweep 26: 761617462 states kept, 12917562 removed (5280s)\n  sweep 27: 750128978 states kept, 11488484 removed (5285s)\n  sweep 28: 739918130 states kept, 10210848 removed (5289s)\n  sweep 29: 730821085 states kept, 9097045 removed (5293s)\n  sweep 30: 722703667 states kept, 8117418 removed (5298s)\n  sweep 31: 715463748 states kept, 7239919 removed (5302s)\n  sweep 32: 708999882 states kept, 6463866 removed (5306s)\n  sweep 33: 703233311 states kept, 5766571 removed (5310s)\n  sweep 34: 698067726 states kept, 5165585 removed (5315s)\n  sweep 35: 693453455 states kept, 4614271 removed (5319s)\n  sweep 36: 689321417 states kept, 4132038 removed (5323s)\n  sweep 37: 685609583 states kept, 3711834 removed (5327s)\n  sweep 38: 682279645 states kept, 3329938 removed (5331s)\n  sweep 39: 679282634 states kept, 2997011 removed (5336s)\n  sweep 40: 676585064 states kept, 2697570 removed (5340s)\n  sweep 41: 674147911 states kept, 2437153 removed (5344s)\n  sweep 42: 671945352 states kept, 2202559 removed (5348s)\n  sweep 43: 669958685 states kept, 1986667 removed (5352s)\n  sweep 44: 668164481 states kept, 1794204 removed (5356s)\n  sweep 45: 666543800 states kept, 1620681 removed (5360s)\n  sweep 46: 665077738 states kept, 1466062 removed (5364s)\n  sweep 47: 663755925 states kept, 1321813 removed (5368s)\n  sweep 48: 662561270 states kept, 1194655 removed (5372s)\n  sweep 49: 661480839 states kept, 1080431 removed (5376s)\n  sweep 50: 660506911 states kept, 973928 removed (5381s)\n  sweep 51: 659628177 states kept, 878734 removed (5385s)\n  sweep 52: 658833874 states kept, 794303 removed (5389s)\n  sweep 53: 658114220 states kept, 719654 removed (5393s)\n  sweep 54: 657463920 states kept, 650300 removed (5397s)\n  sweep 55: 656876133 states kept, 587787 removed (5401s)\n  sweep 56: 656341636 states kept, 534497 removed (5405s)\n  sweep 57: 655862012 states kept, 479624 removed (5409s)\n  sweep 58: 655426731 states kept, 435281 removed (5413s)\n  sweep 59: 655031421 states kept, 395310 removed (5417s)\n  sweep 60: 654672513 states kept, 358908 removed (5421s)\n  sweep 61: 654348145 states kept, 324368 removed (5425s)\n  sweep 62: 654057457 states kept, 290688 removed (5429s)\n  sweep 63: 653794306 states kept, 263151 removed (5433s)\n  sweep 64: 653557905 states kept, 236401 removed (5437s)\n  sweep 65: 653343853 states kept, 214052 removed (5441s)\n  sweep 66: 653149068 states kept, 194785 removed (5445s)\n  sweep 67: 652972850 states kept, 176218 removed (5449s)\n  sweep 68: 652811610 states kept, 161240 removed (5453s)\n  sweep 69: 652665353 states kept, 146257 removed (5457s)\n  sweep 70: 652533987 states kept, 131366 removed (5461s)\n  sweep 71: 652414269 states kept, 119718 removed (5465s)\n  sweep 72: 652306242 states kept, 108027 removed (5469s)\n  sweep 73: 652207294 states kept, 98948 removed (5473s)\n  sweep 74: 652117489 states kept, 89805 removed (5477s)\n  sweep 75: 652035526 states kept, 81963 removed (5481s)\n  sweep 76: 651961480 states kept, 74046 removed (5485s)\n  sweep 77: 651893702 states kept, 67778 removed (5490s)\n  sweep 78: 651832740 states kept, 60962 removed (5494s)\n  sweep 79: 651778218 states kept, 54522 removed (5498s)\n  sweep 80: 651728848 states kept, 49370 removed (5502s)\n  sweep 81: 651684378 states kept, 44470 removed (5506s)\n  sweep 82: 651643758 states kept, 40620 removed (5510s)\n  sweep 83: 651606827 states kept, 36931 removed (5514s)\n  sweep 84: 651573382 states kept, 33445 removed (5518s)\n  sweep 85: 651543562 states kept, 29820 removed (5522s)\n  sweep 86: 651516909 states kept, 26653 removed (5526s)\n  sweep 87: 651493355 states kept, 23554 removed (5530s)\n  sweep 88: 651472871 states kept, 20484 removed (5534s)\n  sweep 89: 651454416 states kept, 18455 removed (5538s)\n  sweep 90: 651437479 states kept, 16937 removed (5542s)\n  sweep 91: 651422736 states kept, 14743 removed (5546s)\n  sweep 92: 651409771 states kept, 12965 removed (5550s)\n  sweep 93: 651397899 states kept, 11872 removed (5554s)\n  sweep 94: 651387377 states kept, 10522 removed (5558s)\n  sweep 95: 651377755 states kept, 9622 removed (5562s)\n  sweep 96: 651369294 states kept, 8461 removed (5566s)\n  sweep 97: 651361498 states kept, 7796 removed (5570s)\n  sweep 98: 651353817 states kept, 7681 removed (5574s)\n  sweep 99: 651347071 states kept, 6746 removed (5578s)\n  sweep 100: 651341119 states kept, 5952 removed (5582s)\n  sweep 101: 651335733 states kept, 5386 removed (5586s)\n  sweep 102: 651330928 states kept, 4805 removed (5590s)\n  sweep 103: 651326332 states kept, 4596 removed (5594s)\n  sweep 104: 651322447 states kept, 3885 removed (5598s)\n  sweep 105: 651318904 states kept, 3543 removed (5603s)\n  sweep 106: 651315786 states kept, 3118 removed (5607s)\n  sweep 107: 651312830 states kept, 2956 removed (5611s)\n  sweep 108: 651310068 states kept, 2762 removed (5615s)\n  sweep 109: 651307757 states kept, 2311 removed (5619s)\n  sweep 110: 651305649 states kept, 2108 removed (5623s)\n  sweep 111: 651303682 states kept, 1967 removed (5627s)\n  sweep 112: 651301674 states kept, 2008 removed (5631s)\n  sweep 113: 651299914 states kept, 1760 removed (5635s)\n  sweep 114: 651298279 states kept, 1635 removed (5639s)\n  sweep 115: 651296890 states kept, 1389 removed (5643s)\n  sweep 116: 651295657 states kept, 1233 removed (5647s)\n  sweep 117: 651294436 states kept, 1221 removed (5651s)\n  sweep 118: 651293405 states kept, 1031 removed (5655s)\n  sweep 119: 651292402 states kept, 1003 removed (5659s)\n  sweep 120: 651291539 states kept, 863 removed (5663s)\n  sweep 121: 651290645 states kept, 894 removed (5667s)\n  sweep 122: 651289906 states kept, 739 removed (5671s)\n  sweep 123: 651289215 states kept, 691 removed (5675s)\n  sweep 124: 651288632 states kept, 583 removed (5679s)\n  sweep 125: 651288032 states kept, 600 removed (5683s)\n  sweep 126: 651287501 states kept, 531 removed (5687s)\n  sweep 127: 651287056 states kept, 445 removed (5691s)\n  sweep 128: 651286579 states kept, 477 removed (5695s)\n  sweep 129: 651286042 states kept, 537 removed (5699s)\n  sweep 130: 651285691 states kept, 351 removed (5703s)\n  sweep 131: 651285363 states kept, 328 removed (5707s)\n  sweep 132: 651285096 states kept, 267 removed (5711s)\n  sweep 133: 651284885 states kept, 211 removed (5715s)\n  sweep 134: 651284716 states kept, 169 removed (5719s)\n  sweep 135: 651284608 states kept, 108 removed (5723s)\n  sweep 136: 651284521 states kept, 87 removed (5727s)\n  sweep 137: 651284432 states kept, 89 removed (5731s)\n  sweep 138: 651284345 states kept, 87 removed (5735s)\n  sweep 139: 651284265 states kept, 80 removed (5739s)\n  sweep 140: 651284173 states kept, 92 removed (5743s)\n  sweep 141: 651284083 states kept, 90 removed (5747s)\n  sweep 142: 651283985 states kept, 98 removed (5751s)\n  sweep 143: 651283885 states kept, 100 removed (5755s)\n  sweep 144: 651283802 states kept, 83 removed (5759s)\n  sweep 145: 651283722 states kept, 80 removed (5763s)\n  sweep 146: 651283601 states kept, 121 removed (5767s)\n  sweep 147: 651283518 states kept, 83 removed (5771s)\n  sweep 148: 651283425 states kept, 93 removed (5775s)\n  sweep 149: 651283352 states kept, 73 removed (5779s)\n  sweep 150: 651283305 states kept, 47 removed (5783s)\n  sweep 151: 651283266 states kept, 39 removed (5788s)\n  sweep 152: 651283240 states kept, 26 removed (5791s)\n  sweep 153: 651283219 states kept, 21 removed (5796s)\n  sweep 154: 651283199 states kept, 20 removed (5800s)\n  sweep 155: 651283187 states kept, 12 removed (5804s)\n  sweep 156: 651283181 states kept, 6 removed (5808s)\n  sweep 157: 651283181 states kept, 0 removed (5812s)\n(11,1): 651283181 states on bi-infinite walks (5858s)\nfamily (11,1): 651283181 core states; Bellman-Ford converged after 144 passes (max potential 12): density <= 1/2; 601141866 tight edges, 9600 states on density-1/2 cycles, 9987 edges on them; 152 window codes (0 not allowed) (1394s)\n"
+   }
+  ],
+  "any_new_classes": false,
+  "all_density_le_half": true
+ },
+ "earlier_runs": 3,
+ "seconds_all_runs": 37662.5351729393,
+ "seconds": 7271.049464941025
 }

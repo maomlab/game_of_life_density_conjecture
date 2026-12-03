@@ -1,0 +1,4 @@
+host lh2500.arc-ts.umich.edu; job 28288220; commit 5d46ee7d56fbe7b9436a0f2a29328be88c5a6309; started 2026-12-02T21:37:35Z
+unit closure-fam-11-1 is already complete in /scratch/maom_root/maom/maom/gol-density/runs/closure-fam-11-1; nothing to do
+1 closure tests; density <= 1/2 in all: True; new classes: none
+unit state: complete (exit code 0); finished 2026-12-02T21:37:41Z

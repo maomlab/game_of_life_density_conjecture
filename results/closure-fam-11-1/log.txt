@@ -1,4 +1,21 @@
 [       0s] unit closure-fam-11-1 (family-closure) started
-[       5s] FAILED: RuntimeError: /home/maom/turbo/opt/game_of_life_density_conjecture/csrc/bin/fam_core_fast failed with exit code -11:
+[       0s] job deadline in 4.0 h
+[   13651s] family (11,1): fam_core_fast stopped for the job's deadline: partial tests: 52 of 216 kept
+interrupted for the job's deadline (pass 1); checkpoint /scratch/maom_root/maom/maom/gol-density/runs/closure-fam-11-1/fam_core_11_1.u64.ckpt (13645s); resubmit to continue
+[   13651s] unit finished: ok = True, complete = False (13651s)
+[       0s] unit closure-fam-11-1 (family-closure) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[   13715s] family (11,1): fam_core_fast stopped for the job's deadline: sumed pass 1 from /scratch/maom_root/maom/maom/gol-density/runs/closure-fam-11-1/fam_core_11_1.u64.ckpt: 23421 of 65536 tasks done, 9732806679 states
+interrupted for the job's deadline (pass 1); checkpoint /scratch/maom_root/maom/maom/gol-density/runs/closure-fam-11-1/fam_core_11_1.u64.ckpt (13709s); resubmit to continue
+[   13715s] unit finished: ok = True, complete = False (13715s)
+[       0s] unit closure-fam-11-1 (family-closure) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[    3025s] FAILED: RuntimeError: /home/maom/turbo/opt/game_of_life_density_conjecture/csrc/bin/fam_core_fast failed with exit code -9:
 
-[       5s] unit finished: ok = False (5s)
+[    3025s] unit finished: ok = False, complete = False (3025s)
+[       0s] unit closure-fam-11-1 (family-closure) started
+[       0s] job deadline in 4.0 h
+[    7271s] family (11,1): density <= 1/2: True; core 651283181; 152 codes on density-1/2 cycles; new classes [] (7268s)
+[    7271s] unit finished: ok = True, complete = True (7271s)

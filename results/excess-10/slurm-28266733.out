@@ -1,0 +1,5 @@
+host lh2500.arc-ts.umich.edu; job 28266733; commit 87b7aa4c8796c94690236a82ff331f91f613ffc4; started 2026-12-01T18:12:18Z
+[       0s] unit excess-10 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       3s] excess 10: 169200 clauses, 34 cubes (34 in this shard), 0 done earlier, 34 to solve
+[2026-12-01T17:12:25.003] error: *** JOB 28266733 ON lh2500 CANCELLED AT 2026-12-01T17:12:25 DUE TO TIME LIMIT ***

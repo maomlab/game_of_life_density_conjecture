@@ -1,0 +1,14 @@
+host lh2500.arc-ts.umich.edu; job 28266736; commit c7929c97a02f3c47aedd2f924466267ecb15b08e; started 2026-12-02T13:52:21Z
+[       0s] unit excess-10 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] excess 10: 169200 clauses, 34 cubes (34 in this shard), 28 done earlier, 6 to solve (68 leaves; 326 splits earlier); budget 1800 s per leaf
+[     903s]   38 leaves UNSAT, 0 splits, 30 leaves open (4 top-level cubes), 30 running
+[    1803s]   48 leaves UNSAT, 0 splits, 20 leaves open (4 top-level cubes), 20 running
+[    2703s]   80 leaves UNSAT, 19 splits, 45 leaves open (4 top-level cubes), 45 running
+[    3603s]   113 leaves UNSAT, 19 splits, 12 leaves open (4 top-level cubes), 12 running
+[    4503s]   130 leaves UNSAT, 27 splits, 19 leaves open (4 top-level cubes), 19 running
+[    5343s] UNSAT in all 34 cubes (353 splits, longest leaf 1634 s)
+[    5343s] unit finished: ok = True, complete = True (5343s)
+excess 10 margin 1: UNSAT in all cubes
+unit state: complete (exit code 0); finished 2026-12-02T15:21:26Z

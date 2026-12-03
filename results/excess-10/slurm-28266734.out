@@ -1,0 +1,22 @@
+host lh2500.arc-ts.umich.edu; job 28266734; commit c7929c97a02f3c47aedd2f924466267ecb15b08e; started 2026-12-01T22:12:47Z
+[       0s] unit excess-10 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       3s] excess 10: 169200 clauses, 34 cubes (34 in this shard), 0 done earlier, 34 to solve (34 leaves; 0 splits earlier); budget 1800 s per leaf
+[     903s]   6 leaves UNSAT, 0 splits, 28 leaves open (28 top-level cubes), 28 running
+[    1803s]   8 leaves UNSAT, 10 splits, 56 leaves open (26 top-level cubes), 16 running
+[    2703s]   16 leaves UNSAT, 26 splits, 96 leaves open (26 top-level cubes), 48 running
+[    3603s]   28 leaves UNSAT, 29 splits, 93 leaves open (26 top-level cubes), 45 running
+[    4503s]   56 leaves UNSAT, 63 splits, 167 leaves open (26 top-level cubes), 48 running
+[    5403s]   82 leaves UNSAT, 72 splits, 168 leaves open (24 top-level cubes), 48 running
+[    6303s]   107 leaves UNSAT, 91 splits, 200 leaves open (23 top-level cubes), 48 running
+[    7203s]   137 leaves UNSAT, 109 splits, 224 leaves open (23 top-level cubes), 48 running
+[    8103s]   187 leaves UNSAT, 122 splits, 213 leaves open (23 top-level cubes), 48 running
+[    9003s]   230 leaves UNSAT, 130 splits, 194 leaves open (22 top-level cubes), 48 running
+[    9903s]   283 leaves UNSAT, 135 splits, 156 leaves open (21 top-level cubes), 48 running
+[   10803s]   321 leaves UNSAT, 144 splits, 145 leaves open (19 top-level cubes), 48 running
+[   11703s]   372 leaves UNSAT, 157 splits, 133 leaves open (19 top-level cubes), 48 running
+[   12603s]   405 leaves UNSAT, 163 splits, 118 leaves open (19 top-level cubes), 48 running
+[   13247s] deadline: 15 cubes done, 105 leaves open (167 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+INCOMPLETE (resubmit to continue): excess 10 margin 1: 15/34 cubes done
+unit state: incomplete (exit code 0); finished 2026-12-02T01:53:36Z

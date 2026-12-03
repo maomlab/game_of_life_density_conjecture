@@ -1,0 +1,23 @@
+host lh2500.arc-ts.umich.edu; job 28266735; commit c7929c97a02f3c47aedd2f924466267ecb15b08e; started 2026-12-02T09:15:55Z
+[       0s] unit excess-10 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       4s] excess 10: 169200 clauses, 34 cubes (34 in this shard), 15 done earlier, 19 to solve (105 leaves; 167 splits earlier); budget 1800 s per leaf
+[     904s]   22 leaves UNSAT, 0 splits, 83 leaves open (19 top-level cubes), 48 running
+[    1804s]   32 leaves UNSAT, 0 splits, 73 leaves open (18 top-level cubes), 48 running
+[    2704s]   59 leaves UNSAT, 39 splits, 163 leaves open (18 top-level cubes), 48 running
+[    3604s]   87 leaves UNSAT, 44 splits, 150 leaves open (17 top-level cubes), 48 running
+[    4504s]   126 leaves UNSAT, 67 splits, 180 leaves open (16 top-level cubes), 48 running
+[    5404s]   188 leaves UNSAT, 73 splits, 136 leaves open (14 top-level cubes), 48 running
+[    6304s]   238 leaves UNSAT, 78 splits, 101 leaves open (12 top-level cubes), 48 running
+[    7204s]   276 leaves UNSAT, 84 splits, 81 leaves open (10 top-level cubes), 48 running
+[    8104s]   308 leaves UNSAT, 94 splits, 79 leaves open (10 top-level cubes), 48 running
+[    9004s]   347 leaves UNSAT, 109 splits, 85 leaves open (10 top-level cubes), 48 running
+[    9904s]   403 leaves UNSAT, 115 splits, 47 leaves open (9 top-level cubes), 47 running
+[   10804s]   431 leaves UNSAT, 122 splits, 40 leaves open (7 top-level cubes), 40 running
+[   11704s]   464 leaves UNSAT, 141 splits, 64 leaves open (6 top-level cubes), 48 running
+[   12604s]   496 leaves UNSAT, 142 splits, 35 leaves open (6 top-level cubes), 35 running
+[   13246s] deadline: 28 cubes done, 68 leaves open (326 splits); resubmit to continue
+[   13246s] unit finished: ok = True, complete = False (13246s)
+INCOMPLETE (resubmit to continue): excess 10 margin 1: 28/34 cubes done
+unit state: incomplete (exit code 0); finished 2026-12-02T12:56:43Z
