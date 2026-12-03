@@ -1,6 +1,7 @@
 # Roadmap
 
-Written 2026-11-14; section 4 re-evaluated on 2026-11-25 after H1 was refuted. This replaces the roadmap and log of 2026-10-30 to 2026-11-09, which is kept
+Written 2026-11-14; section 4 re-evaluated on 2026-11-25 after H1 was refuted, and again on
+2026-12-03 after the second cluster round ("Re-evaluation 2026-12-03" below). This replaces the roadmap and log of 2026-10-30 to 2026-11-09, which is kept
 unchanged in [`docs/archive/`](docs/archive/ROADMAP_2026-10-30_to_2026-11-09.md). Dated entries
 from now on go to [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md); this file states the current
 strategy and is rewritten when the strategy changes.
@@ -183,7 +184,7 @@ Four tracks. A is computation-driven and mostly waits for the cluster. B (isoper
 statements) and S (structure of the density-1/2 configurations) need thinking plus small exact
 computations, and run locally while the cluster works. C holds ideas in reserve.
 
-### Status in one page (2026-11-28)
+### Status in one page (2026-11-28, updated 2026-12-03)
 
 - **The target is HB**: 2(#S − #D)(Q) ≤ (orthogonal edges leaving Q) for every finite Q, equivalently
   a flow of at most ½ per edge from the stators to the dead cells. Sharp (block, stator lines).
@@ -192,15 +193,18 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   21-cell plus has no rotor. So **period-2 HB is exactly the statement that the still-life rule's
   shortfall, which lies within distance 2 of rotors (distance 1 in all known ground states), can be
   carried away within capacity ½.**
-- **Evidence for period-2 HB**: all 136 807 orbits of tori ≤ 30 cells; no violator in boxes ≤ 8×8
+- **Evidence for period-2 HB**: all 136 807 orbits of tori ≤ 30 cells; the 657 density-1/2
+  configurations harvested from the family closures (2026-12-03); no violator in boxes ≤ 8×8
   (margin 1); whole tori 6×6, 7×7 and every torus R×C+s (R, C ≥ 3) with 31–48 cells (41–48 on the
   cluster, 2026-12-01; 49–56 running); exact
   for every configuration of vertical period 3–8, and **exact for every finite set inside a strip
   of width ≤ 5** (Life imposed only on the strip, so any configuration; `csrc/hb_strip`,
   `csrc/hb_strip2`), and of width ≤ 4 with Life imposed only on Q (Q-local, `csrc/hb_qstrip`,
   2026-12-02); rectangles 5×10. Equality only along
-  infinite stator lines in ground states; no tight set contains a rotor (boxes ≤ 7×7, 2026-12-03; strips of
-  width ≤ 4, where such sets have slack ≥ 2).
+  stator lines and stator rings; **no finite tight set contains a rotor** (every Q in a 7×7 box,
+  2026-12-03; every Q in a strip of width ≤ 4, where such sets have slack ≥ 2; and every finite
+  tight set of the 657 harvested ground states). Rotors do occur in wrapping tight bands (two
+  stator lines with rotor rows between), which are infinite.
 - **Orientation form** (2026-11-28): HB ⇔ E(Q) ≤ #S + 2#R + 3#D for all finite Q ⇔ (Hakimi) the
   grid edges can be oriented with in-degree ≤ 1 at stators, 2 at rotors, 3 at dead cells (Lean:
   orientation ⇒ density, `period2_density_of_orientation`). At density 1/2 rotors obey the ice rule.
@@ -232,7 +236,11 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
   nor isolated local flips (`search/entropy_flip.py`, ≤ 47). Along one direction
   rotors are free: at vertical period 5 the critical graph has a component with a rotor in every
   column, growth 1.1225, and components of growth 1.3195 with rotors on every cycle
-  (`search/p2_critical_rotors.py`); none of these pairs of words tiles in 2D.
+  (`search/p2_critical_rotors.py`); none of these pairs of words tiles in 2D, and bands of them do
+  not stack across ≤ 3 free rows (`search/entropy_rotor_walls.py`). In the eight translation
+  families with stored critical graphs ((5,2), the five with |a| + |b| = 11, (7,5), (11,1)) every
+  component of growth > 1 is rotor-free except two mirror components of (7,4) (growth 1.0251,
+  a rotor on every cycle) (`search/closure_ground_states.py`, 2026-12-03).
   **v2 of the note** (merged 2026-11-29): saturated orientations = perfect matchings of a planar
   bipartite gadget graph (free-fermion; verified independently), so Kasteleyn/KOS apply to ground
   states; HB = prescribed curvature (first-variation clauses = our existing PRUNE=1), G-norm form.
@@ -243,9 +251,66 @@ computations, and run locally while the cluster works. C holds ideas in reserve.
 - **Barrier**: no local rule (window certificate) can prove period-2 HB; the flow must be chosen
   non-locally. **Closed**: H1 (false), local rules for period 2, fitted layer-1 rules (worse than
   the proved one), per-component balance of the rotor zone, rotor-avoiding flows.
-- **Open directions**: a non-local argument for the rotor-zone transport; vertical period 9
-  (`csrc/hb_vper2` would need about 16× the memory of p = 8); cluster SAT units `70`–`73`. Closed: charge clusters at radius 2
+- **Open directions**: see "Re-evaluation 2026-12-03" below. Closed: charge clusters at radius 2
   are bounded (they percolate in every ground state, `search/charge_clusters.py`).
+
+### Re-evaluation 2026-12-03 (after the second cluster round)
+
+**What came in since 2026-11-28.**
+- *Track A.* Closure at the next scale is clean: families (7,5) and (11,1) and vertical period 10
+  have density ≤ 1/2 and no window class outside A3. A3g1 at 3×10 converged to 0.502100. That is
+  above the A3 value 0.502022, and the excess goes through class 0x09d4e (frequency 6.5·10⁻⁴).
+  0x09d4e is the one class of the 69-class fake that lies outside A3, and no closure test has
+  found it on a density-1/2 cycle. Full A3 at 3×12 and 3×13 is still converging (units `11`, `12`).
+- *Track B, falsification.* HB has survived every test at the sizes we can reach. Boxes ≤ 8×8;
+  tori of 31–48 cells; vertical periods 3–8 exactly; strips of width ≤ 5 exactly (and ≤ 4
+  Q-local). PD holds for n ≤ 10 (M_P2(10) = 20). Further box sizes buy little: each step costs
+  about 10× and box results do not compose.
+- *Track B/S, structure.* The equality cases are now well mapped. Finite tight sets are rotor-free:
+  stator lines and rings, proved for every Q in 7×7 boxes and in strips of width ≤ 4, and seen in
+  every ground state checked. The only tight sets that contain rotors are wrapping bands: two
+  stator lines with rotor rows between them. Any Q containing a rotor has slack ≥ 2 wherever
+  this was computed.
+- *Rotor rigidity.* There is no construction of 2D entropy that carries rotors (tiles, sublattices,
+  bands, flips, walls). Rotor-carrying components have 1D freedom only at vertical period 5 and in
+  family (7,4). In seven other families and at vertical periods 4, 6, 7, every rotor-carrying
+  component is a single cycle. All the entropy we can see is in still-life regions.
+
+**What this changes.**
+1. *Track A's decision point is half met, but the other half has no method yet.* The A3 sector at
+   3×14 has about 3·10¹⁰ words. It cannot be enumerated as an LP, and the Bellman–Ford extension
+   of the 69-class certificate fails because that certificate has no vertical potentials on unseen
+   keys. A sector theorem for A3 needs a new tool first: a streaming check that extends a
+   certificate over all words of a sector (alternating Bellman–Ford on the horizontal and the
+   vertical keys, in C, on the cluster). Build it only if unit `12` shows that the 69-class fake is
+   still the A3 optimum at 3×13. Until then track A waits on `11`, `12` and `20`.
+2. *0x09d4e is the A4 candidate.* It enters with one extra window at 3×10 and is part of the
+   fake that survives to 3×13. The loop says to test it at a larger scale. Families with
+   |a| + |b| = 12 are the next closure units (about 16× the cost of (11,1): bigmem, checkpointed).
+3. *Track B moves from falsification to proof.* A proof has to handle what the structure shows.
+   - Away from rotors, the still-life rule works (Lean).
+   - Near rotors there is slack: Q containing a rotor has slack ≥ 2.
+   - The only tight objects are one-dimensional (lines, bands) or rotor-free rings.
+   A localization lemma would turn the exact strip theorems (width ≤ 5) into HB. It must
+   therefore control long tight bands, and the strip results transverse to a band are the right
+   ingredient. The cheap next tests ask where the slack lives:
+   - can a finite tight set touch the rotor zone, i.e. come within distance 1 or 2 of a rotor?
+   - how does the least slack of Q grow with the number of rotor cells in Q?
+4. *Write-up.* The finite theorems (strips, vertical periods, boxes, tori, Q-local, tight sets
+   and rotors, PD ≤ 10) and the structure results belong in `paper/half_boundary` and the
+   companion note now; they are stable.
+
+**Next ideas, ranked (2026-12-03).**
+
+| # | idea | cost | what it decides |
+|---|---|---|---|
+| 1 | Tight sets near rotors: GAP=0 with Q rotor-free but within distance 1 (2) of a rotor, boxes 4×4–6×6 | local SAT, hours | whether HB's equality cases avoid the rotor zone entirely (then the rotor zone always has slack to spend) |
+| 2 | Least slack against rotor count: largest value of 2(#S − #D) − ∂Q over Q with ≥ k rotor cells, boxes ≤ 6×6 | local SAT | whether slack grows with the rotor content (a quantitative rotor lemma) or stays at 2 |
+| 3 | Write the finite theorems and the structure results into the HB paper and the note | writing | the deliverable |
+| 4 | Family closures at \|a\| + \|b\| = 12, with cycles saved (Q3, the 0x09d4e test, more ground states for the harvest) | cluster, bigmem | A3 still closed at 12, or A4 |
+| 5 | Streaming certificate extension at 3×14 | engineering, cluster | the A3 sector theorem, if `12` points that way |
+| 6 | (7,4) rotor bands in 2D: stack the free rotor words of (7,4) across buffer rows, as for vertical period 5 | local SAT | the one remaining 1D rotor freedom, in 2D or not |
+| 7 | Cluster SAT already queued: `74` (Q-local 8×8–10×10), `72` (tori 49–56), `75` (tight sets with a rotor, 8×8) | cluster | more finite theorems; `74` is the most informative |
 
 ### Re-evaluation after the fall of H1 (2026-11-25)
 
@@ -629,7 +694,7 @@ searches already cover it; the content is in finding the boundary terms). (ii) *
 (above): a reformulation of HB for a sparse, integer, local charge field. (iii) *Exact families*
 as partial theorems: vertical periods (HB exact for p ≤ 5), strips (transfer matrix, C), tori.
 
-**Focus, in order.** 1. Defect-charge LP and transport radius. 2. HB tight sets: the equality
+**Focus, in order** (superseded by the ranking in "Re-evaluation 2026-12-03"; items 1–3 are done). 1. Defect-charge LP and transport radius. 2. HB tight sets: the equality
 regions (min cuts) of the orbits that need exactly ½ (replaces idea 10). 3. HB on strips by
 transfer matrix. 4. The localization lemma. Deprioritized: box sizes beyond falsification (H1₂
 8×8, HB 9×9), M(n) beyond 9, family and vertical-period tests of finite-set statements.
@@ -644,10 +709,12 @@ cells, the three witnesses (`src/gol_density/data/witnesses.json`) and the allow
 |---|---|---|---|
 | S1 | **Rotors die of overcrowding**: in a density-1/2 configuration every rotor cell has ≥ 4 live neighbours in the generation where it is alive, so it never dies of isolation. Quantitative form: density ≤ 1/2 − c·(frequency of isolation deaths) | all 12 known kinds (every rotor cell, 4–6 live neighbours); no window of base, A1, A2, A3 has a rotor dying of isolation at its centre, while 72 of the 3 103 admissible classes do | an A-rotor then has more A-rotor than B-rotor neighbours (s + a ≥ 4 > 3 = s + b), so rotors clump by phase. The quantitative form is one LP (coupled thin LP with the objective shifted by λ·(isolation windows)); if it holds, the sector that matters shrinks by 72 classes |
 | S2 | **Violators cost excess**: a Hall violator forces a deficit nearby, so H1 holds wherever the excess is maximal (in every density-1/2 configuration) | the 20×20 counterexample has density 0.42; M(5) = 7, but 5 with a violator; all density-1/2 tori ≤ 30 cells and the witnesses have perfect matchings | the matching form of track B survives on the ground states, which is where a proof is tight |
-| S3 | **Patch dominance** (PD above) | M_P2 = M_SL up to n = 9 (margin 1; n ≤ 8 also margin 2) | reduces period 2 to Elkies on boxes |
+| S3 | **Patch dominance** (PD above) | M_P2 = M_SL up to n = 10 (margin 1; n ≤ 8 also margin 2) | reduces period 2 to Elkies on boxes |
 | S4 | **Ground states are stripe backgrounds with defects**: the witnesses look like a background of alternating stator and dead lines carrying 2×2 rotor blocks and stator bars in a periodic arrangement | pictures of the three witnesses | if it holds, A∞ is generated by a finite list of defects and the staircase question becomes a question about how defects can be spaced (idea 11) |
 | S6 | **HB is strict on finite regions of ground states**: in a density-1/2 configuration, 2(#S − #D)(Q) < (edges leaving Q) for every finite nonempty Q; equality only along infinite lines of stators (a stator row between a dead row and a row `.a.b.a.b`) | all 440 density-1/2 configurations of tori ≤ 30 cells and the 12 kinds (`search/hb_tight_sets.py`): the tight sets are the closed sets of the residual graph of a perfect flow; 366 have none but ∅ and the torus, 74 have minimal tight sets that are full stator lines wrapping around the torus (20 or 28 cells) and no others | slack on every finite region is what a localization lemma needs; the only tight objects are one-dimensional (the strip case λ(1) = 1) |
 | S5 | **Rotor-only regions do not feed stators**: an interface between a double-stripe region and anything else carries excess ≤ 0 per unit of length | with vertical period 4, 5, 6 or 8, a band of 4 columns of double stripes leaves excess ≤ 0 in the next 1–4 columns; in every optimum the stripes simply continue (`search/interface_sat.py`). Without periodicity, a stator or dead cell can sit 1–2 cells from the side of a finite double-stripe block when Life is imposed 3 cells around it (`search/dstripe_block_sat.py`); whether that extends is open | the obstruction to H1_R in the re-evaluation (point 2) does not occur along periodic interfaces |
+| S7 | **Rotors are rigid in two dimensions**: the density-1/2 configurations with rotors at positive density have no 2D entropy; the entropy of q:rough(a) lives in still-life regions | no 2D construction with rotors (tile pairs ≤ 42, sublattice ≤ 42, bands ≤ 27, flips ≤ 47, period-5 rotor bands across ≤ 3 buffer rows); 1D rotor freedom only at vertical period 5 and in family (7,4) (growth 1.0251); every other rotor component in seven families and vertical periods 4, 6, 7 is a single cycle (2026-12-02/03) | ground states with rotors would be a finite calculus of defects on rigid backgrounds (the second picture of q:rough) |
+| S8 | **Finite tight sets are rotor-free**: every finite Q that contains a rotor has HB slack ≥ 2 | every Q in a 7×7 box (margin 1; GAP=0, no pruning: a theorem), in strips of width ≤ 4 (Q-local, exact), and every finite tight set of the 657 harvested ground states; rotors occur only in wrapping tight bands between two stator lines (2026-12-03) | the equality cases of HB are still-life-like, where the Lean rule is exact; slack is available wherever the rule falls short |
 
 ### Track C: in reserve
 
@@ -676,7 +743,7 @@ because H1 is false.
 |---|---|---|
 | **Q1.** Where does the glue-free A3 sector reach 1/2? | `10`, `11`, `12`, `13` | the height of a sector theorem for A3; whether 14 is confirmed |
 | **Q2.** Which classes outside A3 does the LP use at tall heights? | `20`, `21`, `22` | candidates for A4; whether the full LP equals the A3 LP at 3×7 |
-| **Q3.** Is A3 closed at the next scale? | `30`, `31`, `32`, `33` | the main decision of track A (grow again, or stable) |
+| **Q3.** Is A3 closed at the next scale? | `30`, `31`, `32`, `33` | **answered 2026-12-03: yes** ((7,5), (11,1), vertical period 10, and the control); next: families with \|a\| + \|b\| = 12, cycles saved (re-evaluation, idea 4) |
 | Exactness and reproducibility | `40`, `50` | exact LP values; a clean Lean build with the axiom audit |
 
 To add after the first results: the excess profile M(n) for n ≥ 9 as a batch of single-core
@@ -687,10 +754,10 @@ favourable.
 
 | # | idea | first step | stop when | state |
 |---|---|---|---|---|
-| 0 | **HB: the half-boundary conjecture** (track B, step 0) | violator SAT in boxes and tori | an HB violator (then BD with a larger constant) | **proved for still lifes, in Lean** (`stillLife_half_boundary`); for period 2 holds on all 136 807 orbits of tori ≤ 30 cells, all 12 density-1/2 kinds, boxes ≤ 8×8 |
-| 1 | **Excess profile M(n): PD and BD** (track B, step 2) | `search/excess_sat.py`, period 2 against still lifes, margins 1–2 | M_P2 > M_SL at some n (PD false), or growth beyond linear (BD in doubt), or SAT out of reach | M_SL known to n = 12 (≤ 2n); M_P2 equal to n = 9 (margin 1) and n = 8 (margin 2) |
-| 2 | Closure at the next scale (Q3) | cluster units 30–33; locally, SAT on tori of 100–200 cells (`search/torus_sat.py`) | new classes found or not | units written; torus SAT **failed its controls** (no answer in 15 min for the known 8×14 witness, nor in 10 min for density > 1/2 on 7×7, which the exhaustive search settles): a global count is too weak for SAT in this form; set aside |
-| 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×11 done |
+| 0 | **HB: the half-boundary conjecture** (track B, step 0) | violator SAT in boxes and tori | an HB violator (then BD with a larger constant) | **proved for still lifes, in Lean** (`stillLife_half_boundary`); for period 2 holds on all 136 807 orbits of tori ≤ 30 cells, all 12 density-1/2 kinds and 657 harvested ground states, boxes ≤ 8×8, tori ≤ 48 cells, exactly in strips of width ≤ 5 and vertical periods ≤ 8. Falsification is saturated at feasible sizes (re-evaluation 2026-12-03) |
+| 1 | **Excess profile M(n): PD and BD** (track B, step 2) | `search/excess_sat.py`, period 2 against still lifes, margins 1–2 | M_P2 > M_SL at some n (PD false), or growth beyond linear (BD in doubt), or SAT out of reach | M_SL known to n = 12 (≤ 2n); M_P2 equal to n = 10 (margin 1; cluster, 2026-12-03) and n = 8 (margin 2). n = 11 would cost about 10× n = 10: not planned |
+| 2 | Closure at the next scale (Q3) | cluster units 30–33; locally, SAT on tori of 100–200 cells (`search/torus_sat.py`) | new classes found or not | **(7,5), (11,1), vertical period 10: no new classes (2026-12-03)**; next scale \|a\| + \|b\| = 12. Torus SAT **failed its controls** (no answer in 15 min for the known 8×14 witness, nor in 10 min for density > 1/2 on 7×7, which the exhaustive search settles): a global count is too weak for SAT in this form; set aside |
+| 3 | A3 staircase (Q1) | cluster units 10–13 | sector reaches 1/2 or 3×13 is exhausted | 3×7–3×11 done; 3×12, 3×13 converging; 3×14 needs a streaming certificate tool (re-evaluation 2026-12-03) |
 | 4 | **S1: rotors die of overcrowding** (track S) | quantitative form: coupled thin LP at 3×6–3×8 with the objective shifted by λ·(isolation-death windows) | the value stays at the unshifted one for some λ > 0 (a theorem for that window), or not | true on all 12 known kinds and in every allowed set; **price ≈ 1/3 at 3×4 and at 3×5** (the full-sector values 21/41 and 0.507538 stay for λ ≤ 0.332 and λ ≤ 0.336) |
 | 5 | H1₂ by local SAT (track B, step 1) | radius-2 violators: boxes, margins, tori | a radius-2 violator (then R = 3), or none at the sizes where H1 failed | none in 4×4 … 7×7 (7×7: 10.6 h) |
 | 6 | Exact vertex at scale (track A) | adaptive iterative refinement (done: A3 3×7 = 137/272, 3×8 = 351/697, 3×9 = 1105/2199) | 3×11 | 3×9 locally in 4.5 h (7.4·10⁵ variables; refinement to 6 164 bits); 3×11 needs the cluster |
