@@ -10,6 +10,34 @@ with standard axioms.
 
 ## 2026-12-03
 
+### Rotor-free HB (task 0.5) and the 69-class sector (later on 2026-12-03)
+
+- **Rotors as free sources** (`search/hb_rotor_source.py`). For a rotor-free Q it suffices to have a
+  flow meeting the HB node conditions at non-rotor cells only. Repairing the still-life rule's
+  shortfall with paths that may end at rotors or surplus cells:
+  - all 437 density-1/2 configurations need K ≤ 1;
+  - all 4 655 period-2 orbits on tori ≤ 20 cells need K ≤ 1 (1 657 need no repair, 2 998 need
+    K = 1). The earlier bound without rotor sources was K ≤ 2 on ground states and 3 on
+    adversarial tori.
+  - Pushing greedily to adjacent rotors alone fails in 87 715 of 109 592 orbits that have a
+    shortfall: edge capacity runs out, and surplus neighbours are needed.
+- **A 3×4 local correction ψ fits the data** (`search/hb_rotorfree_rule.py`). The LP is feasible on
+  all 136 819 orbits of tori ≤ 30 cells: 2 813 of 19 671 windows carry flow, with values ±½ and ±1.
+- **Universality fails at this window size so far** (`csrc/rotorfree_check.c`). The check
+  enumerates every locally consistent 21-cell plus: the rule holds at the five fully visible
+  cells, and the other cells are admissible.
+  - There are 3.63·10⁸ such pluses and 3.09·10⁸ non-rotor centres.
+  - With ψ = 0, 7.46·10⁷ violate the node condition; with the data-fitted ψ, still 6.85·10⁷.
+  - Small random samples of these constraints are LP-feasible (6 122 constraints), but the LP does
+    not finish at 61k or 612k constraints.
+  - Next: a refinement loop over the violations (cluster scale), or a larger consistency region,
+    since most of these pluses are probably not realizable.
+- **69-class sector** (the support of the 3×10 optimum, where the thin LP reaches 1/2 at height
+  14), coupled:
+  - local skeletons give 1/59 (m = 0, 2, 3) and 2/145 (m = 4);
+  - the refinement loop (L = 12) gives 1/59 → 1/59 → 1/71 → 1/77 = 0.506494 at 58k edges, slightly
+    better than local memory per edge. LP times now exceed 10 min per iteration on the laptop.
+
 ### Programme I started: strip certificates in code and in Lean
 
 - **Product-graph LP** (`src/gol_density/strips.py`, `search/strip_cert.py`, tests in

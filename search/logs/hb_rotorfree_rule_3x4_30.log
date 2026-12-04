@@ -1,3 +1,4 @@
-136819 configurations, 19671 edge windows, 25475 distinct node conditions (569s)
-  LP: Optimization terminated successfully. (HiGHS Status 7: Optimal) (1242s)
+136819 configurations, 19671 edge windows, 25475 distinct node conditions (347s)
+  LP: Optimization terminated successfully. (HiGHS Status 7: Optimal) (771s)
   a correction exists on the data: 2813 of 19671 windows carry flow; values [-1.0, -0.5, 0.5, 1.0]
+  psi saved to /private/tmp/claude-505/-Users-maom-opt-game-of-life-density-conjecture/3dc45405-75d7-458b-9b16-4522b67c8f07/scratchpad/psi30.txt
