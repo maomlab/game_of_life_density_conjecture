@@ -1,0 +1,8 @@
+iter 0: K=1 verts=5944 edges=95220 eta=0.032258 (~1/31) density<=0.516129 verified density<=0.5161291 bands=34 186s
+   band p=13 w=0.0081 chi=+0.077  .SSS.S.SSS... / S..aaSbb..SSS / S.Saa.bbS.S..
+   band p=13 w=0.0081 chi=+0.077  aa.bbS.S..S.S / aaSbb..SSSS.. / S.S.SSS....SS
+   band p=12 w=0.0081 chi=-0.167  S.Sbb.aaS.S. / S..bbSaa..S. / SSSS.S.SSSS.
+   band p=1 w=0.0162 chi=-1.000  S / . / S
+   band p=12 w=0.0081 chi=-0.167  .S.SSSS.SSSS / bSaa..S.S..b / b.aaS.S.S.Sb
+   band p=7 w=0.0035 chi=+0.143  bbSaa.. / S...SSS / aaSbb..
+   best new discrepancies: [0.3444, 0.3444, 0.3051, 0.3051, 0.296, 0.296, 0.289, 0.289] (build 1s, LP 185s, scoring 0s)
