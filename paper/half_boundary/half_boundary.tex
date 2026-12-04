@@ -255,7 +255,14 @@ one step of the rule, in any configuration, \lean{net_bounds_of_locally_still}).
 where the rule falls short lie within distance $2$ of a rotor; on the $440$ known oscillators of
 density $1/2$ they lie within distance $1$. \Cref{conj:hb} is therefore equivalent to the statement
 that this shortfall, which lives next to the rotors, can always be carried away along the grid
-within the capacity $\tfrac12$ per edge.
+within the capacity $\tfrac12$ per edge. For a set $Q$ without rotors the flow only has to meet
+the node condition at cells that are not rotors, so rotors may absorb flow. With that freedom the
+shortfall travels at most one edge: on every one of the $4\,655$ period-2 orbits of tori with at
+most $20$ cells, and on the $437$ known oscillators of density $1/2$ on tori, it can be routed
+along paths of length at most one, each ending at a rotor or at a cell with surplus ($1\,657$ of
+the orbits need no repair at all). On these configurations the inequality therefore holds for every
+$Q$ without rotors. Pushing the shortfall to adjacent rotors alone is not enough: edge capacity
+runs out in most orbits, and cells with surplus are needed as well.
 
 A proof of \cref{conj:hb} cannot use a flow given by a local rule, as in the still-life case: such
 a rule would give a local certificate of density $1/2$ for period~$2$, and no such certificate

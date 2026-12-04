@@ -229,7 +229,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 |---|---|---|
 | P.1 | Coulomb-gauge field on random X/Y tilings and rotor-slot ground states [OS heur:coulomb] | ☐ |
 | P.2 | Discrepancy ratio on large random ground states | ☑ no growth: random slot configurations ρ = 4/5 at every size to 56×56; random X/Y tilings only L/(L+1) from cut stator lines (`search/discrepancy_ratio.py`) |
-| P.3 | Stable finite theorems into `paper/half_boundary`; hyperuniformity correction in the companion note | ◐ correction done (§8 "Screening is not hyperuniformity") |
+| P.3 | Stable finite theorems into `paper/half_boundary`; hyperuniformity correction in the companion note | ◐ correction done (§8 "Screening is not hyperuniformity"); rotor-source repair (K ≤ 1, rotor-free sets) added to the HB paper |
 
 **Decision tree** [OS §9]. 1.1 succeeds → 1.3 with confidence. 1.1 fails while the thin sector LP
 reaches 1/2 at height 14 → local information suffices but finite memory does not compress it; try
