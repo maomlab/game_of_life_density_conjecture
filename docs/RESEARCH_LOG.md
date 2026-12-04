@@ -126,6 +126,13 @@ with standard axioms.
   doubles per width. The plain residual domains (the core language alone) grow more slowly
   (978 → 4 834), so most of the growth is in the weights. Read as [OS sec:certs] suggests: a
   warning against the canonical potential being finite-state, not against every certificate.
+- **Calibration on the 69 classes: the diagnostic does not discriminate.** The same counts on the
+  69-class sector: fixed cuts converge (cut 3: 409, 436, 438, 440, 440 for w = 5, 7, 9, 11, 12), the
+  middle count grows by ≈ 1.3 per width (767, 1 729, 3 215, 6 351, 8 398). But that sector *has* a
+  finite-state certificate of η = 0: its thin window reaches 1/2 at 3×14 (unit `13`), and an m-local
+  skeleton is the thin window of height m + 1 rotated, so a 13-local skeleton certifies it. Growth
+  of the canonical potential's Myhill–Nerode count is therefore no evidence against [OS conj:FS];
+  task 1.2 is closed with this negative calibration.
 - **Why: the exact potential is a queue of row excesses.** P ≥ max(0, χ(row i−1) − 1) on every
   core state, with equality up to 0–1 when the upper row is strongly positive; 62% of states have
   P = 0 (w = 8). A forward longest-path potential is P(u') = max over pasts of the Lindley
