@@ -34,6 +34,7 @@ with standard axioms.
   | 69 classes | up 1 | 1/59 | 1/59 |
   | 69 classes | up 1 + down 1 | 1/68 (0.507353) | 2/145 (0.506897) |
   | 69 classes | up 2 + down 2 | 1/77 (0.506494) | η = 0.010941 (0.505471) |
+  | 69 classes | up 3 + down 3 | η = 0.005587 ≈ 1/179 (0.502793) | running |
   | A3 | up 1 + down 1 | | η = 0.013424 (0.506712) |
 
   On the 69 classes the coupled value falls by about 0.003 per depth (1/59, 2/145, 0.01094):
