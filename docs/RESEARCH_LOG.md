@@ -10,6 +10,49 @@ with standard axioms.
 
 ## 2026-12-03
 
+### Programme I started: strip certificates in code and in Lean
+
+- **Product-graph LP** (`src/gol_density/strips.py`, `search/strip_cert.py`, tests in
+  `tests/test_strips.py`). Interior windows are drawn from a window set W: the admissible codes,
+  or A3 for the sector. Edges are window codes times pairs of skeleton states. The LP has a per-cell
+  slack η, so each skeleton certifies density ≤ 1/2 + η/2.
+  - m-local skeletons reproduce the window staircase. Uncoupled, A3 gives 1/11 (m = 0, 1), 16/31
+    (m = 2) and 88/171 (m = 3). Coupled, it gives 1/31, 1/31, 21/41 = 3×4 and 0.507538 = 3×5.
+  - So an m-local strip certificate is the thin window of height m + 1, rotated.
+  - Log: `search/logs/strip_cert_local_A3.log`.
+- **Coupling is sound for strip certificates.** Average a maximizing invariant measure over the 16
+  symmetries. Terms g(w) − g(Tw) then have zero expectation, and the strip bound needs only
+  expectations. This removes the caveat noted in the roadmap.
+- **Skeleton fakes** decode into horizontally periodic 3-row bands. Each band is genuine (all its
+  windows are in W). Their top and bottom row pairs balance only in aggregate.
+- **Refinement** (A3 sector, coupled, L = 8, four sequences per step). Each step adds the band row
+  sequences whose factor automaton best separates tops from bottoms.
+  - η by iteration: 1/31 → 0.0267 → 0.0199 → 0.01496 → 0.01432.
+  - Density bounds: 0.5161 → 0.5134 → 0.5100 → 0.50748 → 0.50716.
+  - At 54k product edges this is slightly better per edge than local memory (0.507538 at 46k), but
+    far from the thin 3×11 value. The newer bands have periods 14–19, beyond L = 8.
+  - Log: `search/logs/strip_cert_cegar_A3_L8.log`. All values are floating LP optima; exact
+    verification is not yet done.
+- **[OS prop:size] is vacuous for Life.** A stator line of length n has q = 2n and |∂Q| = 2n + 2.
+  So q(Q) ≤ ε|Q| + β|∂Q| forces 1 − β ≤ ε/2, and the size bound 16(1−β)²/ε² is at most 4 cells.
+  The bulk LP with the potentials capped at β gives exactly η = 1 − β (full problem, m = 2).
+  Task 0.6 is closed.
+- **Lean (L1)**, in `GolDensity/StripBound.lean` (standard axioms only):
+  - `period2_density_of_strip_potential`: strip potentials of level C at width w give density
+    ≤ 1/2 + C/(2w).
+  - `period2_density_of_uniform_strip_potentials`: a level independent of w gives density ≤ 1/2.
+- **Discrepancy ratio** (`search/discrepancy_ratio.py`, task P.2): ρ = max over finite Q of
+  q(Q)/|∂Q|, computed exactly by Dinkelbach iteration plus min-cut.
+  - Random aSb / S.S slot configurations: ρ = 4/5 at every size from 14×8 to 56×56. The maximizer is
+    a union of 8-cell sets.
+  - Random X/Y still-life tilings: ρ = L/(L+1), always from a cut-off stator column.
+  - No growth from random charge, so no warning against HB.
+- **0x09d4e by SAT with the local density-1/2 encoding** (`search/torus_sat_orient.py`). The
+  controls are not passing:
+  - the 8×14 witness with "a window outside base": over 40 min;
+  - the (7,4) witness with its exact window fixed: unsolved after 7 CPU-min on the 4×44 torus
+    (shear 7), and over 20 min on the equivalent 1×176 torus (shear 76).
+
 ### New roadmap: open strips and finite-state certificates
 
 The roadmap of 2026-11-14 to 2026-12-03 is archived (`docs/archive/`). The new `ROADMAP.md`

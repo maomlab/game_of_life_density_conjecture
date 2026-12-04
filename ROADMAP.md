@@ -143,9 +143,10 @@ Our additions:
 - **Size.** The product graph's edges are window codes times skeleton-state pairs: 1 713 windows for
   the A3 sector, 44 919 admissible codes for the full problem. Both are small LPs for skeletons
   of tens of states.
-- **Caveat: no rotation coupling.** The thin staircase needed the 90° coupling (A2 died at height 7
-  without it, at 11 with it). Coupling is a statement about invariant measures and has no obvious
-  strip form, so the uncoupled strip LP may be weaker per unit of memory. Measure this first.
+- **Coupling is sound for strips too** (2026-12-03). A maximizing invariant measure can be averaged
+  over the 16 symmetries; terms g(w) − g(Tw) then vanish in expectation, and the strip bound only
+  needs expectations. With coupling, m-local skeletons reproduce the coupled thin values exactly.
+  Coupled certificates bound densities but not individual sets Q (no size bounds from them).
 
 ### Programme II: the structure of HB
 
@@ -158,10 +159,9 @@ Our additions:
 - **Exchange lemma** [OS lem:exchange, cor:exchange]: a minimal maximizer Q* has every stator with
   ≥ 2, rotor ≥ 3, dead cell 4 neighbours in Q*; outside cells with ≥ 2 are not stators, ≥ 3 are dead;
   no interior R with 2(#D − #S)(R) ≥ |∂R|. Sound pruning clauses for any remaining violator search.
-- **Violators must be large** [OS prop:size]: if q(Q) ≤ ε|Q| + β|∂Q| everywhere with β < 1, every HB
-  violator has |Q| > 16(1−β)²/ε². A window certificate of value 1/2 + η with potentials of small
-  oscillation gives ε = 4η and β from the oscillation; with η = 0.00825 and β ≤ 1/2, violators have
-  more than ~3.6·10³ cells.
+- ~~Violators must be large~~ [OS prop:size] is vacuous for Life: a stator line of length n has
+  q = 2n and |∂Q| = 2n + 2, so q(Q) ≤ ε|Q| + β|∂Q| forces 1 − β ≤ ε/2, and the bound
+  16(1−β)²/ε² is then at most 4 cells (checked by LP, 2026-12-03).
 
 ### Programme III: ground states, entropy and finiteness
 
@@ -199,19 +199,19 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 
 | # | task | cost | decides / stop when | status |
 |---|---|---|---|---|
-| 0.0 | Check the proofs of [OS] (strip bound, exactness, one-LP, local skeletons, exchange, size, maxground) | reading | we rely on them | ☐ |
+| 0.0 | Check the proofs of [OS] (strip bound, exactness, one-LP, local skeletons, exchange, size, maxground) | reading | we rely on them | ☑ all correct; **prop:size is vacuous** for Life (stator lines force 1 − β ≤ ε/2, so its bound is ≤ 4 cells) |
 | 0.1 | Open-strip solver: λ(w) and longest-path potentials for w ≤ 8, with core trimming and reflection | days, cluster for w ≥ 6 | [conj:strip] for those w; training data for features | ◐ (w ≤ 5 known) |
-| 0.2 | Product-graph LP builder [prop:LP] with the slack η; reproduce the barrier with m-local skeletons | days | agrees with window LPs where they overlap | ☐ |
-| 0.3 | Lean: (L1) strip bound, (L2) generic soundness, in new files | days | formal interface ready before any certificate | ☐ |
+| 0.2 | Product-graph LP builder [prop:LP] with the slack η; reproduce the barrier with m-local skeletons | days | agrees with window LPs where they overlap | ☑ `gol_density.strips`: m-local = thin window of height m + 1 rotated (16/31, 88/171 uncoupled; 21/41, 0.507538 coupled). Symmetry coupling is sound for strips (via measures) |
+| 0.3 | Lean: (L1) strip bound, (L2) generic soundness, in new files | days | formal interface ready before any certificate | ◐ (L1) done: `GolDensity/StripBound.lean` (`period2_density_of_strip_potential`, `period2_density_of_uniform_strip_potentials`); (L2) open |
 | 0.4 | SAT for 0x09d4e on tori of 100–200 cells, window fixed. Our encoding: density 1/2 as a *local* constraint (a saturated orientation, in-degree exactly 1/2/3 at S/R/D, forces #S = #D on a torus) instead of the global count that failed | local SAT | A4 found, or stop at 200 cells | ☐ |
 | 0.5 | Local absorption [conj:RF]: LP for α on patches with Q bits; integer check | days | a rule (then Lean), or infeasible at radius 4 (record the failing patch) | ☐ |
-| 0.6 | Re-solve the window LP behind 0.50825 with the potentials' oscillation constrained (β) | hours | a violator size bound; stop box searches if β ≤ 1/2 | ☐ |
+| 0.6 | Re-solve the window LP behind 0.50825 with the potentials' oscillation constrained (β) | hours | a violator size bound; stop box searches if β ≤ 1/2 | ✗ impossible: a stator line has q = 2n, \|∂Q\| = 2n + 2, so ε ≥ 2(1 − β); the LP confirms η = 1 − β (`strips.solve_bulk`) |
 
 **Phase 1: the refinement loop**
 
 | # | task | cost | decides / stop when | status |
 |---|---|---|---|---|
-| 1.1 | CEGAR on the A3 sector with features (rotor clusters, dense-strip type and phase, stator lines, counters) | weeks | η = 0 (sector theorem for all widths), or ~10 refinements without progress | ☐ |
+| 1.1 | CEGAR on the A3 sector with features (rotor clusters, dense-strip type and phase, stator lines, counters) | weeks | η = 0 (sector theorem for all widths), or ~10 refinements without progress | ◐ factor automata of the fake's band rows, chosen by top/bottom discrepancy: 0.5161 → 0.5134 → 0.5100 → 0.50748 → 0.50716 (L = 8, coupled); slightly better per edge than local memory |
 | 1.2 | Myhill–Nerode growth of the exact strip potentials for w ≤ 8 | days | saturation (go on) or linear growth (warning) | ☐ |
 | 1.3 | CEGAR on the full problem, seeded with the sector skeleton | weeks | η = 0 (then 2.1), or refinements tied to new dense strips (then 2.3) | ☐ |
 
@@ -228,7 +228,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 | # | task | status |
 |---|---|---|
 | P.1 | Coulomb-gauge field on random X/Y tilings and rotor-slot ground states [OS heur:coulomb] | ☐ |
-| P.2 | Discrepancy ratio on large random ground states | ☐ |
+| P.2 | Discrepancy ratio on large random ground states | ☑ no growth: random slot configurations ρ = 4/5 at every size to 56×56; random X/Y tilings only L/(L+1) from cut stator lines (`search/discrepancy_ratio.py`) |
 | P.3 | Stable finite theorems into `paper/half_boundary`; hyperuniformity correction in the companion note | ◐ |
 
 **Decision tree** [OS §9]. 1.1 succeeds → 1.3 with confidence. 1.1 fails while the thin sector LP

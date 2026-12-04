@@ -1,0 +1,4 @@
+slots 14 x 8 box: rho = ['4/5', '4/5']  (max 0.8000; maximizing |Q|, |dQ| = [(8, 20), (8, 20)])
+slots 28 x 24 box: rho = ['4/5', '4/5']  (max 0.8000; maximizing |Q|, |dQ| = [(48, 120), (48, 120)])
+slots 42 x 40 box: rho = ['4/5', '4/5']  (max 0.8000; maximizing |Q|, |dQ| = [(120, 300), (120, 300)])
+slots 56 x 56 box: rho = ['4/5', '4/5']  (max 0.8000; maximizing |Q|, |dQ| = [(224, 560), (224, 560)])
