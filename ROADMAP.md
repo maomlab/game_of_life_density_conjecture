@@ -47,6 +47,7 @@ Everything marked Lean is checked with the standard axioms only (`docs/lean.md`,
 | tight sets form a lattice; on tight sets the flow is forced | equality cases |
 | a bounded measurable sub-action bounds every invariant measure (`measure_le_of_subaction`) | abstract |
 | the local gadget table of the dimer encoding at density 1/2 | height functions |
+| strip bound (L1) and generic soundness of regular strip certificates (L2), with rejecting skeleton states; period 2 ⇒ every window valid (2026-12-04) | the formal interface for strip certificates (`StripBound`, `StripRegular`, `StripValid`) |
 
 **Exact computations** (complete enumerations; not in Lean).
 
@@ -55,15 +56,17 @@ Everything marked Lean is checked with the standard axioms only (`docs/lean.md`,
   density-1/2 configurations) grew base → A1 → A2 → **A3** (161 classes) and is closed at every scale
   enumerated. Class `0x09d4e` is the one candidate for an A4.
 - Coupled thin LP, A3 sector: 137/272, 351/697, 1105/2199 at 3×7–3×9 (exact), 0.502022 and 0.501292
-  at 3×10–3×11; 1/2 at 3×14 on the 69 classes of the known fake. Full A3 at 3×12–3×13 is converging
-  (units `11`, `12`).
+  at 3×10–3×11, and 0.501292 again at 3×12 (unit `11`: flat); 1/2 at 3×14 on the 69 classes of the
+  known fake. 3×13 is converging (unit `12`).
 - **HB for period 2** holds on all 136 807 orbits of tori ≤ 30 cells, every torus with 31–48 cells,
   every box ≤ 8×8, 657 harvested density-1/2 ground states, exactly for vertical periods 3–8, and
   exactly for every finite set in a strip of width ≤ 5 with the rule on the strip only (width ≤ 4
   in the stronger Q-local form, which also holds in boxes ≤ 7×7). Patch dominance M_P2(n) = M_SL(n)
   for n ≤ 10.
-- **Open strips** ([OS def:strip]): λ(1) = 1, λ(2) = 2/3 exactly; λ(w) = 1 for w = 3, 4, 5 (upper
-  bound from HB in strips, lower bound by SAT).
+- **Open strips** ([OS def:strip]), exact by Bellman–Ford with a confirming cycle
+  (`csrc/open_strip_sparse.c`, 2026-12-04): λ(1) = 1, λ(2) = 2/3, λ(w) = 1 for w = 3–6 on all
+  windows; λ(w) = 1 for w = 3–12 on A3; on the 69 classes λ = 1 at odd w ≤ 11 and 2/5, 3/5, 12/19,
+  3/5, 1/2 at w = 2–10 even. The exact potential is a queue of row excesses, max(0, P + χ − 1).
 
 **Structure of the equality cases and ground states.**
 
@@ -77,6 +80,10 @@ Everything marked Lean is checked with the standard axioms only (`docs/lean.md`,
   maximum-entropy orientation responds like r⁻¹ (unscreened Coulomb phase).
 - Repair of the still-life rule's shortfall needs paths of length ≤ 2 on all ground states and ≤ 3
   on adversarial tori; whether this is bounded is open, and large regions are the density question.
+  With rotors as free sources (enough for rotor-free Q) length ≤ 1 suffices on all orbits ≤ 20 cells.
+- The Coulomb-gauge field ∇Δ⁻¹q stays bounded on random X/Y tilings and rotor-slot ground states
+  (the tile differences have no dipole or quadrupole); it exceeds capacity 1 already on periodic
+  ones (2026-12-04, P.1).
 
 **Negative results** (details in the archived roadmaps).
 
@@ -94,8 +101,9 @@ Everything marked Lean is checked with the standard axioms only (`docs/lean.md`,
    itself produce a proof. HB falsification is saturated: each box step costs ~10×, and box results
    do not compose.
 2. **Non-locality is forced, and so is non-linearity.** The barrier rules out bounded-window rules.
-   On random ground states even linear non-local constructions (the Coulomb-gauge field ∇Δ⁻¹q) are
-   expected to be unbounded [OS heur:coulomb], the discrete analogue of Bourgain–Brezis.
+   [OS heur:coulomb] expected linear non-local constructions (the Coulomb-gauge field ∇Δ⁻¹q) to be
+   unbounded on random ground states; on our ensembles they stay bounded but exceed capacity 1
+   already on periodic ground states, so linear constructions fail anyway (P.1).
 3. **The non-locality is needed only near rotors.** For a rotor-free Q, HB reduces exactly to an
    inequality on a boundary layer of width 2 [OS prop:absorb, cor:rflocal], which has no density
    content. All density content of HB lies in sets that contain rotors.
