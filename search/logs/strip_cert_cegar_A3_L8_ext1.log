@@ -38,3 +38,11 @@ iter 4: K=6289 verts=63856 edges=369992 eta=0.009596 (~33/3439) density<=0.50479
    band p=8 w=0.0008 chi=+0.500  ..aaSbb. / SSS.S.SS / ..bb.aa.
    band p=8 w=0.0008 chi=+0.500  ..aa.bb. / SSS.S.SS / ..bbSaa.
    best new discrepancies: [0.1101, 0.1085, 0.1083, 0.1076, 0.1075, 0.1074, 0.1071, 0.107] (build 1s, LP 4645s, scoring 6s)
+iter 5: K=6869 verts=65710 edges=376256 eta=0.008160 (~9/1103) density<=0.504080 verified density<=0.5040798 bands=200 3727s
+   band p=19 w=0.0003 chi=-0.053  S.S.S..S.S.S.SSSSS. / S.S.SaaS.S.Sbb...bb / .aSbbaabbSa.bbSaSbb
+   band p=15 w=0.0003 chi=-0.067  S.SSSSS.S.SbbS. / Sbb...bbSaabbaa / .bbSaSbb.aa..aa
+   band p=34 w=0.0002 chi=+0.000  Saa...aaS.S.SbbS.S.Saa...aaSbbaabb / .aaSbSaa.bSaabbaaSb.aaSbSaa.bb..bb / SS.b.S.Sbb.aa..aa.bbS.S.b.SS.SSSS.
+   band p=34 w=0.0003 chi=+0.000  ..aa.bbSaSbb.aSbbaabbSa.bbSaSbb.aa / SSS.SS.a.S.Saa.bb..bb.aaS.S.a.SS.S / ..bb.aaS.S.a.SS.SSSS.SS.a.S.Saa.bb
+   band p=8 w=0.0007 chi=+0.500  ..bbSaa. / SSS.S.SS / ..aa.bb.
+   band p=8 w=0.0006 chi=+0.500  ..aaSbb. / SSS.S.SS / ..bb.aa.
+   best new discrepancies: [0.1289, 0.1262, 0.1262, 0.1261, 0.126, 0.126, 0.1257, 0.1256] (build 1s, LP 3725s, scoring 5s)
