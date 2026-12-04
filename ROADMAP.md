@@ -211,7 +211,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 
 | # | task | cost | decides / stop when | status |
 |---|---|---|---|---|
-| 1.1 | CEGAR on the A3 sector with features (rotor clusters, dense-strip type and phase, stator lines, counters) | weeks | η = 0 (sector theorem for all widths), or ~10 refinements without progress | ◐ factor automata of the fake's band rows, chosen by top/bottom discrepancy: 0.5161 → 0.5134 → 0.5100 → 0.50748 → 0.50716 (L = 8, coupled); slightly better per edge than local memory |
+| 1.1 | CEGAR on the A3 sector with features (rotor clusters, dense-strip type and phase, stator lines, counters) | weeks | η = 0 (sector theorem for all widths), or ~10 refinements without progress | ◐ factor automata (L = 8, coupled) stall at 1/77 = 0.506494 on A3 and on the 69 classes alike. **Extension skeletons** (drop row pairs that do not extend by d rows; sound, nonlocal): A3 trivial potential 0.516129 → 0.506712 (d = 1), plus one refinement **0.5057531** (verified); 69 classes 1/59 → 2/145 → 0.505471 (d = 0, 1, 2). Units 80–84 for the cluster |
 | 1.2 | Myhill–Nerode growth of the exact strip potentials for w ≤ 8 | days | saturation (go on) or linear growth (warning) | ◐ A3 w ≤ 8: converges at fixed edge distance, middle count doubles per width (warning for the canonical potential); the potential is a queue max(0, P + χ − 1); reset certificates tested, no gain |
 | 1.3 | CEGAR on the full problem, seeded with the sector skeleton | weeks | η = 0 (then 2.1), or refinements tied to new dense strips (then 2.3) | ☐ |
 
