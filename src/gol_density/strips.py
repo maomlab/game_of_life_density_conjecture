@@ -909,9 +909,23 @@ def extension_skeleton_rec(W, depth: int = 1, direction: str = "up", _cache=None
     return minimize(Skeleton(fn, (0, -1, -1, b""), f"ext{depth}{direction}"), f"ext{depth}{direction}")
 
 
+_EXT_CACHE = {}
+
+
 def extension_skeleton(W, depth: int = 1, direction: str = "up") -> Skeleton:
     """Row pairs that extend by ``depth`` rows (see ``extension_skeleton_py`` for the definition and
-    the soundness argument); the numpy implementation ``extension_skeleton_np``, which gives the same
-    minimal automaton (checked at depths 1 and 2 on A3) and is much faster at depth >= 2."""
-    return extension_skeleton_np(W, depth, direction)
+    the soundness argument).  Depth <= 2: ``extension_skeleton_np``; deeper: the recursive
+    construction ``extension_skeleton_rec`` (same language, checked at depths 2 and 3).  The
+    downward automaton is the upward one read on vertically flipped letters (W is flip-symmetric),
+    and the upward one is cached per window set."""
+    key = (np.asarray(W).tobytes(), depth)
+    up = _EXT_CACHE.get(key)
+    if up is None:
+        up = extension_skeleton_np(W, depth, "up") if depth <= 2 else extension_skeleton_rec(W, depth, "up")
+        _EXT_CACHE[key] = up
+    if direction == "up":
+        return up
+    flip = lambda g: ((g & 1) << 1) | ((g >> 1) & 1) | ((g & 4) << 1) | ((g >> 1) & 4)  # noqa: E731
+    return Skeleton(lambda v, g: DEAD if v == DEAD else up.states[up.step(up.index[v], flip(g))],
+                    up.states[0], f"ext{depth}down")
 

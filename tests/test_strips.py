@@ -81,3 +81,19 @@ def test_extension_skeleton_versions_agree():
                 stack.append((na, nb))
     assert len(seen) == 1064
 
+
+def test_extension_down_is_flipped_up():
+    """The cached downward automaton (upward one on flipped letters) accepts the same row pairs as
+    the direct downward construction (A3, depth 1)."""
+    W = S.window_set("A3")
+    a, b = S.extension_skeleton(W, 1, "down"), S.extension_skeleton_np(W, 1, "down")
+    seen, stack = {(0, 0)}, [(0, 0)]
+    while stack:
+        ka, kb = stack.pop()
+        for g in range(16):
+            na, nb = a.step(ka, g), b.step(kb, g)
+            assert a.dead(na) == b.dead(nb)
+            if not a.dead(na) and (na, nb) not in seen:
+                seen.add((na, nb))
+                stack.append((na, nb))
+
