@@ -1,0 +1,4 @@
+classes:hpc/units/data/support_A2D_3x10.json up1 plain: K=483 edges=7252 status=optimal eta=0.016949 verified density<=0.508475 (build 0s, LP 2s)
+classes:hpc/units/data/support_A2D_3x10.json up1 coupled: K=483 edges=7252 status=optimal eta=0.016949 verified density<=0.508475 (build 0s, LP 5s)
+classes:hpc/units/data/support_A2D_3x10.json up1+down1 plain: K=916 edges=12528 status=optimal eta=0.014706 verified density<=0.507353 (build 0s, LP 5s)
+classes:hpc/units/data/support_A2D_3x10.json up1+down1 coupled: K=916 edges=12528 status=optimal eta=0.013793 verified density<=0.506897 (build 0s, LP 10s)

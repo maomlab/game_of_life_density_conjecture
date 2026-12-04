@@ -726,17 +726,21 @@ def verify_exact(cert: StripCert, couple=(), denom: int = 1 << 24):
 # ----------------------------------------------------------------------------------------------
 # refinement loop (OS prop:cegar)
 
-def cegar_loop(W, couple, L: int, iters: int, per: int, chosen=None, method: str = "highspy-ipm"):
+def cegar_loop(W, couple, L: int, iters: int, per: int, chosen=None, method: str = "highspy-ipm",
+               base=()):
     """Counterexample-guided refinement with factor automata: each iteration solves the LP on the
     current skeleton, decodes the skeleton fake into bands, and adds the ``per`` row-pair sequences
     (tops and bottoms of bands of period <= 3L) whose factor automaton (suffix match, length <= L)
     best separates tops from bottoms.  Yields one record per iteration (the certificate, its exactly
-    verified eta, the bands, the sequences chosen so far); ``chosen`` resumes an earlier run."""
+    verified eta, the bands, the sequences chosen so far); ``chosen`` resumes an earlier run.
+    ``base``: skeletons run alongside the factor automaton in every iteration (e.g. extension
+    skeletons, which prune row pairs that do not extend)."""
     import time as _time
     chosen = [list(map(int, sq)) for sq in (chosen or [])]
     for it in range(iters):
         t = _time.time()
-        sk = factor_skeleton(chosen, L) if chosen else trivial_skeleton()
+        parts = list(base) + ([factor_skeleton(chosen, L)] if chosen else [])
+        sk = product_skeleton(*parts) if parts else trivial_skeleton()
         P = build_product(W, sk)
         t1 = _time.time()
         c = solve(W, sk, product=P, couple=couple, method=method)

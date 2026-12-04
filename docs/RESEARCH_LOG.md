@@ -10,6 +10,35 @@ with standard axioms.
 
 ## 2026-12-04
 
+### Extension skeletons: pruning row pairs that do not extend (task 1.1)
+
+- **Idea.** The inequality of a strip certificate is only needed on transitions that occur in
+  plane configurations, whose row pairs always extend by further rows above and below. Whether a
+  row pair extends by d rows is a regular property of the row (a subset automaton over the
+  column letters) but not a local one. `strips.extension_skeleton(W, d, 'up' | 'down')` is that
+  automaton, minimized (`strips.minimize`); its reject state is `strips.DEAD`, and
+  `build_product` drops every transition whose top pair does not extend upward or whose bottom
+  pair does not extend downward. The skeleton fakes must then be valid bands of height 3 + 2d.
+  Even with the trivial potential the certificate is no longer a window certificate.
+- **Soundness check, independent of the LP.** Every row pair of the exact open-strip core extends
+  forever, so the certificate must hold on every core transition: on A3 at w = 4 and 5 no core
+  state is dead and the inequality holds on all 54 237 and 212 822 core transitions (least slack
+  0.027, 0.048).
+- **Values** (trivial potential, verified exactly):
+
+  | window set | extension | uncoupled | coupled |
+  |---|---|---|---|
+  | A3 | none | 1/11 | 1/31 = 0.516129 |
+  | A3 | up 1 | η = 0.019442 (0.509721) | 1/59 (0.508475) |
+  | 69 classes | none | | 1/59 (0.508475) |
+  | 69 classes | up 1 | 1/59 | 1/59 |
+  | 69 classes | up 1 + down 1 | 1/68 (0.507353) | 2/145 (0.506897) |
+
+  For comparison, the m-local skeletons reach 5/171 (uncoupled, m = 3) and 3/199 (coupled, m = 4)
+  on A3; one row of extension with the trivial potential beats the uncoupled 3-local value.
+  Minimal automata: A3 depth 1: 1 065 states, depth 2: 5 359; full depth 1: 112 526 (too large for
+  the product; a coarser over-approximation is needed there).
+
 ### Exact open strips (tasks 0.1, 1.2): λ(w) = 1 by direct computation; the potential is a queue
 
 - **Solver** (`csrc/open_strip_sparse.c`; dense reference `csrc/open_strip.c`). States are row

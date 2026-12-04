@@ -1,7 +1,7 @@
 """Regular strip certificates: experiments for ROADMAP Programme I (2026-12-03).
 
   local NAME SYMS M...      m-local skeletons (OS prop:local): reproduce the window staircase
-  cegar NAME SYMS L ITERS PER
+  cegar NAME SYMS L ITERS PER   (env EXT=d: run extension skeletons of depth d alongside)
                             refinement loop (OS prop:cegar): each iteration adds the PER row-pair
                             sequences (tops and bottoms of the skeleton fake's bands) whose factor
                             automaton (suffix match, length <= L) best separates tops from bottoms
@@ -38,7 +38,9 @@ def local(name, sy, ms):
 
 def cegar(name, sy, L, iters, per):
     W, T = S.window_set(name), syms(sy)
-    for r in S.cegar_loop(W, T, L, iters, per):
+    ext = int(os.environ.get('EXT', '0'))      # extension depth of the base skeleton (0: none)
+    base = [S.extension_skeleton(W, ext, 'up'), S.extension_skeleton(W, ext, 'down')] if ext else []
+    for r in S.cegar_loop(W, T, L, iters, per, base=base):
         bands = r["bands"]
         print(f'iter {r["iteration"]}: K={r["K"]} verts={r["vertices"]} edges={r["edges"]} eta={r["eta"]:.6f} '
               f'(~{Fraction(r["eta"]).limit_denominator(5000)}) density<={0.5 + r["eta"] / 2:.6f} '

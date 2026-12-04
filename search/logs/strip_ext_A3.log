@@ -1,0 +1,2 @@
+A3 up1 plain: K=1061 edges=38870 status=optimal eta=0.019442 verified density<=0.509721 (build 0s, LP 12s)
+A3 up1 coupled: K=1061 edges=38870 status=optimal eta=0.016949 verified density<=0.508475 (build 0s, LP 158s)
