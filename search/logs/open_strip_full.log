@@ -5,3 +5,8 @@ w=5 tight cycle: length 1, excess 1 => lambda>=1/1 (confirmed)
       431.68 real       427.63 user         2.13 sys
            362430464  maximum resident set size
 generated 212207967 states
+w=6 core=145059395
+w=6 lambda<=1/1 (converged after 8 sweeps; P in [0,6] /1)
+w=6 tight cycle: length 4, excess 4 => lambda>=1/1 (confirmed)
+    11342.89 real      9723.94 user        42.35 sys
+          2703130624  maximum resident set size
