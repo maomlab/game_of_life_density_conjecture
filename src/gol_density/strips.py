@@ -190,7 +190,62 @@ def minimize(skel: Skeleton, label: str | None = None) -> Skeleton:
     return Skeleton(fn, rep(start), label or f"min({skel.label})")
 
 
-def extension_skeleton(W, depth: int = 1, direction: str = "up") -> Skeleton:
+def extension_skeleton_np(W, depth: int = 1, direction: str = "up") -> Skeleton:
+    """``extension_skeleton`` vectorized with numpy (same language, same minimal automaton): the
+    state is (letters read, last two pair letters, set of possible (previous, current) added
+    columns), the added columns encoded as integers (2 bits per added row: gen 0, gen 1)."""
+    tab = np.zeros(1 << 18, dtype=bool)
+    for code in map(int, W):
+        l, m, r = window_letters(code)
+        tab[(l << 12) | (m << 6) | r] = True
+    flip = lambda g: ((g & 1) << 1) | ((g >> 1) & 1) | ((g & 4) << 1) | ((g >> 1) & 4)  # noqa: E731
+    na = 4 ** depth
+    X = np.arange(na, dtype=np.int64)
+
+    def rowval(a, g, row):          # 2-bit value (gen0 | gen1 << 1) of a row of the column
+        if row < depth:
+            return (a >> (2 * row)) & 3
+        if row == depth:            # upper row of the pair
+            return (g & 1) | (((g >> 2) & 1) << 1)
+        return ((g >> 1) & 1) | (((g >> 3) & 1) << 1)
+
+    def l3(a, g, r):                # 3-row column letter (rows r-1, r, r+1)
+        d = 0
+        for i, row in enumerate((r - 1, r, r + 1)):
+            v = rowval(a, g, row)
+            d = d | ((v & 1) << i) | (((v >> 1) & 1) << (i + 3))
+        return d
+
+    def fn(s, g):
+        if s == DEAD:
+            return DEAD
+        if direction == "down":
+            g = flip(g)
+        n, gp, gc, codes = s
+        if n == 0:
+            out = X.copy()                                   # (cur = none, new)
+        elif n == 1:
+            out = (np.frombuffer(codes, dtype=np.int64)[:, None] * na + X[None, :]).ravel()
+        else:
+            arr = np.frombuffer(codes, dtype=np.int64)
+            P, C = arr // na, arr % na
+            ok = np.ones((len(arr), na), dtype=bool)
+            for r in range(1, depth + 1):
+                lp = l3(P, gp, r)[:, None]
+                lc = l3(C, gc, r)[:, None]
+                lx = l3(X, g, r)[None, :]
+                ok &= tab[(lp << 12) | (lc << 6) | lx]
+            i, j = np.nonzero(ok)
+            out = C[i] * na + X[j]
+        out = np.unique(out)
+        if len(out) == 0:
+            return DEAD
+        return (min(n + 1, 2), gc, g, out.astype(np.int64).tobytes())
+
+    return minimize(Skeleton(fn, (0, -1, -1, b""), f"ext{depth}{direction}"), f"ext{depth}{direction}")
+
+
+def extension_skeleton_py(W, depth: int = 1, direction: str = "up") -> Skeleton:
     """Accepts a row pair iff it extends by ``depth`` rows above ("up") or below ("down") with the
     rule holding on the interior columns of every row strictly inside the extended band, i.e. on
     the upper row of the pair and the added rows except the outermost (dead otherwise).  States:
@@ -770,4 +825,11 @@ def cegar_loop(W, couple, L: int, iters: int, per: int, chosen=None, method: str
         chosen = chosen + [sq for _, sq in scored[:per]]
         rec["chosen_next"] = [list(sq) for sq in chosen]
         yield rec
+
+
+def extension_skeleton(W, depth: int = 1, direction: str = "up") -> Skeleton:
+    """Row pairs that extend by ``depth`` rows (see ``extension_skeleton_py`` for the definition and
+    the soundness argument); the numpy implementation ``extension_skeleton_np``, which gives the same
+    minimal automaton (checked at depths 1 and 2 on A3) and is much faster at depth >= 2."""
+    return extension_skeleton_np(W, depth, direction)
 

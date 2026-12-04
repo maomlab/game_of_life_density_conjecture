@@ -64,3 +64,20 @@ def test_exact_verification_matches_lp():
     c = S.solve(W, S.trivial_skeleton(), couple=T)
     ev = S.verify_exact(c, T)
     assert abs(float(ev) - c.eta) < 1e-5 and ev >= Fraction(1, 31) - Fraction(1, 10**6)
+
+
+def test_extension_skeleton_versions_agree():
+    """The numpy and the reference extension automata accept the same row pairs (A3, depth 1)."""
+    W = S.window_set("A3")
+    a, b = S.extension_skeleton_np(W, 1, "up"), S.extension_skeleton_py(W, 1, "up")
+    seen, stack = {(0, 0)}, [(0, 0)]
+    while stack:
+        ka, kb = stack.pop()
+        for g in range(16):
+            na, nb = a.step(ka, g), b.step(kb, g)
+            assert a.dead(na) == b.dead(nb)
+            if not a.dead(na) and (na, nb) not in seen:
+                seen.add((na, nb))
+                stack.append((na, nb))
+    assert len(seen) == 1064
+
