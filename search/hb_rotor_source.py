@@ -9,7 +9,7 @@ script asks how far that shortfall must travel when the repair paths may end at 
 absorption) as well as at a cell with surplus: the least K such that paths of length <= K repair it,
 with the capacities of hb_repair.py.  A small uniform K is evidence that a local rule exists (the
 rule could then be found by LP, as the still-life rule was).
-usage (from search/): python3 hb_rotor_source.py [MAXCELLS [KMAX [WORKERS]]]"""
+usage (from search/): [HALF=1] [NMAX=30] python3 hb_rotor_source.py [MAXCELLS [KMAX [WORKERS]]]"""
 import sys
 import time
 from collections import Counter
@@ -41,14 +41,16 @@ def least_k(args):
     return None, A.shape, tot
 
 
-def main(maxcells, kmax, workers=3, half_only=False):
+def main(maxcells, kmax, workers=3, half_only=False, nmax=30):
     from multiprocessing import Pool
     t0 = time.time()
     dist = Counter()
-    todo = [(A, B, kmax) for A, B in D.configs(30, half_only=half_only) if A.size <= maxcells]
+    todo = [(A, B, kmax) for A, B in D.configs(nmax, half_only=half_only) if A.size <= maxcells]
     with Pool(workers) as pool:
-        for K, shape, tot in pool.imap_unordered(least_k, todo, chunksize=16):
+        for i, (K, shape, tot) in enumerate(pool.imap_unordered(least_k, todo, chunksize=16)):
             dist[K] += 1
+            if (i + 1) % 2000 == 0:
+                print(f"  {i + 1}/{len(todo)}: {dict(sorted(dist.items(), key=str))} ({time.time() - t0:.0f}s)", flush=True)
     print(f"{len(todo)} period-2 configurations ({'density 1/2' if half_only else 'all'}; arrays <= {maxcells} "
           f"cells), {time.time() - t0:.0f}s")
     print(f"  least K with rotors as free sources (0: no shortfall at a non-rotor cell; None: > {kmax}): "
@@ -58,4 +60,4 @@ def main(maxcells, kmax, workers=3, half_only=False):
 if __name__ == '__main__':
     import os
     main(int(sys.argv[1]) if len(sys.argv) > 1 else 300, int(sys.argv[2]) if len(sys.argv) > 2 else 4,
-         int(sys.argv[3]) if len(sys.argv) > 3 else 3, half_only=os.environ.get('HALF') == '1')
+         int(sys.argv[3]) if len(sys.argv) > 3 else 3, half_only=os.environ.get('HALF') == '1', nmax=int(os.environ.get('NMAX', 30)))

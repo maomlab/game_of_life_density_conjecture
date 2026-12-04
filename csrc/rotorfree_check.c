@@ -8,7 +8,7 @@
  *     q(x) <= div phi1(x) + div psi(x),     q = +2 stator, -2 dead,
  * is checked, where phi1 (values -1, 0, 1 half-units) reads the stators of the 3 x 4 block of each
  * edge (table STILL, 2^12 entries) and psi reads the same block in both generations (a sorted list
- * of (code, value), code = sum_k s_k 4^k over the block cells in the order dr = -1..1, dc = -1..2;
+ * of (code, value) with real values, code = sum_k s_k 4^k over the block cells in the order dr = -1..1, dc = -1..2;
  * vertical edges use the transposed block, as in search/hb_repair.py).  psi = 0 on codes not listed.
  *
  * input (stdin):  4096 integers (STILL), then n, then n lines "code value"
@@ -26,7 +26,7 @@
 #include <stdint.h>
 
 static int STILL[4096];
-static uint64_t *pc; static int *pv; static long np_;
+static uint64_t *pc; static double *pv; static long np_;
 
 /* plus cells in a fixed order; index of (r, c) */
 static int IDX[5][6];   /* r+2, c+2 ; -1 if not in plus */
@@ -78,7 +78,7 @@ static int all_adm(void) {
     return 1;
 }
 
-static int psi_of(uint64_t code) {
+static double psi_of(uint64_t code) {
     long lo = 0, hi = np_ - 1;
     while (lo <= hi) {
         long m = (lo + hi) / 2;
@@ -90,7 +90,7 @@ static int psi_of(uint64_t code) {
 
 /* flow on the horizontal edge (r, c) -> (r, c+1), and on the vertical edge (r, c) -> (r+1, c) */
 static uint64_t lastcode;
-static void hflow(int r, int c, int *f1, int *f2) {
+static void hflow(int r, int c, int *f1, double *f2) {
     int k = 0, still = 0; uint64_t code = 0, p4 = 1;
     for (int dr = -1; dr <= 1; dr++)
         for (int dc = -1; dc <= 2; dc++, k++) {
@@ -101,7 +101,7 @@ static void hflow(int r, int c, int *f1, int *f2) {
     *f1 = STILL[still]; *f2 = psi_of(code); lastcode = code;
 }
 
-static void vflow(int r, int c, int *f1, int *f2) {
+static void vflow(int r, int c, int *f1, double *f2) {
     int k = 0, still = 0; uint64_t code = 0, p4 = 1;
     for (int dr = -1; dr <= 1; dr++)
         for (int dc = -1; dc <= 2; dc++, k++) {
@@ -118,10 +118,10 @@ int main(int argc, char **argv) {
     SAMPLE = argc > 3 ? atof(argv[3]) : 0.0;
     for (int i = 0; i < 4096; i++) if (scanf("%d", &STILL[i]) != 1) return 1;
     if (scanf("%ld", &np_) != 1) return 1;
-    pc = malloc(sizeof(uint64_t) * (np_ + 1)); pv = malloc(sizeof(int) * (np_ + 1));
+    pc = malloc(sizeof(uint64_t) * (np_ + 1)); pv = malloc(sizeof(double) * (np_ + 1));
     for (long i = 0; i < np_; i++) {
-        unsigned long long c; int v;
-        if (scanf("%llu %d", &c, &v) != 2) return 1;
+        unsigned long long c; double v;
+        if (scanf("%llu %lf", &c, &v) != 2) return 1;
         pc[i] = c; pv[i] = v;
     }
     for (long i = 1; i < np_; i++) if (pc[i] < pc[i - 1]) { fprintf(stderr, "psi codes not sorted\n"); return 1; }
@@ -162,7 +162,7 @@ int main(int argc, char **argv) {
                                 if (s0 == 1 || s0 == 2) continue;          /* rotor centre: no condition */
                                 nonrot++;
                                 int q = s0 == 3 ? 2 : -2;
-                                int e1, e2, w1, w2, so1, so2, n1, n2;
+                                int e1, w1, so1, n1; double e2, w2, so2, n2;
                                 uint64_t ce, cw, cs, cn;
                                 hflow(0, 0, &e1, &e2); ce = lastcode; hflow(0, -1, &w1, &w2); cw = lastcode;
                                 vflow(0, 0, &so1, &so2); cs = lastcode; vflow(-1, 0, &n1, &n2); cn = lastcode;
@@ -170,8 +170,8 @@ int main(int argc, char **argv) {
                                     printf("P %d %llu %d %llu %d %llu %d %llu %d\n", q - (e1 - w1 + so1 - n1),
                                            (unsigned long long)ce, e1, (unsigned long long)cw, w1,
                                            (unsigned long long)cs, so1, (unsigned long long)cn, n1);
-                                int div = (e1 + e2) - (w1 + w2) + (so1 + so2) - (n1 + n2);
-                                if (div < q) {
+                                double div = (e1 + e2) - (w1 + w2) + (so1 + so2) - (n1 + n2);
+                                if (div < q - 1e-9) {
                                     viol++;
                                     if (out < maxout) {
                                         out++;

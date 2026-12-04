@@ -1,0 +1,4 @@
+classes:hpc/units/data/support_A2D_3x10.json couple=rot,flip,swap local m=0: verts=938 edges=2606 eta=0.016949 (~1/59) density<=0.508475 C=1.898 7s
+classes:hpc/units/data/support_A2D_3x10.json couple=rot,flip,swap local m=2: verts=938 edges=2606 eta=0.016949 (~1/59) density<=0.508475 C=-0.000 12s
+classes:hpc/units/data/support_A2D_3x10.json couple=rot,flip,swap local m=3: verts=1329 edges=4645 eta=0.016949 (~1/59) density<=0.508475 C=-0.000 28s
+classes:hpc/units/data/support_A2D_3x10.json couple=rot,flip,swap local m=4: verts=3812 edges=14856 eta=0.013793 (~2/145) density<=0.506897 C=0.023 147s

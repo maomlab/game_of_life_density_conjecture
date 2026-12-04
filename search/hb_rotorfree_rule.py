@@ -7,7 +7,7 @@ every period-2 orbit on the tori with <= 30 cells (and the 12 density-1/2 kinds)
 the data is necessary; a rule found here must then be verified on all consistent patches.
 Windows (WIN): '3x4' = the 3 x 4 block of phi1 around the edge, both generations (24 bits);
 'plus2' = the union of the 21-cell pluses of the two endpoints (26 cells, 52 bits).
-usage (from search/): WIN=3x4 python3 hb_rotorfree_rule.py [NMAX]
+usage (from search/): WIN=3x4 [SAVE=psi.txt] python3 hb_rotorfree_rule.py [NMAX]
        python3 hb_rotorfree_rule.py sample FILE   (pluses sampled by csrc/rotorfree_check)"""
 import os
 import sys
@@ -100,6 +100,15 @@ def main(nmax=30):
         nz = np.abs(psi) > 1e-9
         print(f"  a correction exists on the data: {int(nz.sum())} of {nv} windows carry flow; "
               f"values {sorted(set(np.round(psi[nz], 4)))[:12]}", flush=True)
+        out = os.environ.get('SAVE')
+        if out and WIN == '3x4':                   # input for csrc/rotorfree_check
+            items = sorted((int(inv[j]), float(psi[j])) for j in range(nv) if nz[j])
+            with open(out, 'w') as fh:
+                fh.write(' '.join(str(int(x)) for x in HR.STILL) + '\n')
+                fh.write(f"{len(items)}\n")
+                for code, val in items:
+                    fh.write(f"{code} {val:.6f}\n")
+            print(f"  psi saved to {out}", flush=True)
 
 
 
@@ -134,7 +143,7 @@ def sample_lp(path):
     print(f"{r} sampled pluses, {nv} windows ({time.time() - t0:.0f}s)", flush=True)
     A = sp.csr_matrix((vals, (rows, cols)), shape=(r, nv))
     res = linprog(np.zeros(nv), A_ub=A, b_ub=np.array(rhs, float),
-                  bounds=[bnd[j] for j in range(nv)], method='highs')
+                  bounds=[bnd[j] for j in range(nv)], method=os.environ.get('METHOD', 'highs'))
     print(f"  LP feasibility: {res.message} ({time.time() - t0:.0f}s)", flush=True)
     return res.status
 
