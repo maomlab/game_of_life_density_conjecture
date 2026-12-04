@@ -66,6 +66,14 @@ with standard axioms.
   column letters, decidable) and `ruleValid_of_period2` (every window of a period-2 configuration
   satisfies it); `period2_density_of_regular_cert_p2` combines them, so a certificate whose
   validity predicate contains `ruleValid` bounds every period-2 oscillator.
+- **Bridge to (L3)** (`strips.lean_form`, `strips.check_lean_form`): an uncoupled LP certificate is
+  exported in exactly the form of `StripRegular.Cert`/`Edges`: integer φ, ψ (rounded to 2⁻²⁰), η
+  from `verify_exact` rounded up, and the vertex potentials h1, h2 recomputed as integer
+  shortest-path distances over the whole reachable product, with C read off the terminal edges.
+  `check_lean_form` re-enumerates the four conditions (start for all 64 first letters, first, next,
+  term on the invariant they generate, dead states exempt) directly from the window set and the
+  skeleton, not from the product graph. On A3: trivial η = 1/11 (C 2.18), 2-local 1/31 (C 1.16),
+  up+down 1 extension η = 0.014940 uncoupled (C 1.14, 36 069 vertices): all pass.
 - Remaining for a Lean certificate: (L3) the finite check of the edge inequalities for a concrete
   rounded certificate (with `ruleValid ⊆ valid` by `decide` over the 2¹⁸ windows), the lemma "rows
   extend" for extension skeletons, and coupling.

@@ -97,3 +97,14 @@ def test_extension_down_is_flipped_up():
                 seen.add((na, nb))
                 stack.append((na, nb))
 
+
+
+def test_lean_form_passes_edge_conditions():
+    """An uncoupled certificate exported in the form of StripRegular.Edges satisfies the four edge
+    conditions in integer arithmetic (A3, 2-local skeleton: eta 1/31 up to rounding)."""
+    W = S.window_set("A3")
+    sk = S.local_skeleton(2)
+    c = S.solve(W, sk)
+    F = S.lean_form(W, sk, c)
+    assert S.check_lean_form(W, sk, F)
+    assert abs(F["eta"] / F["denom"] - 1 / 31) < 1e-5

@@ -311,8 +311,9 @@ class Product:
     K: int
 
 
-def build_product(W: np.ndarray, skel: Skeleton) -> Product:
-    """Reachable and co-reachable part of the product graph for window set W and skeleton."""
+def build_product(W: np.ndarray, skel: Skeleton, trim: bool = True) -> Product:
+    """Reachable and co-reachable part of the product graph for window set W and skeleton
+    (``trim=False``: the whole reachable part, as the Lean form needs)."""
     by_pair = defaultdict(list)            # (left, mid) -> [(right, chi of mid)]
     left_pairs = defaultdict(set)          # left -> {mid}
     for code in map(int, W):
@@ -357,6 +358,8 @@ def build_product(W: np.ndarray, skel: Skeleton) -> Product:
                 edges.append((s, vid(n), "step", (k, kk, c, chi, code)))
             if v[0] == "2c":
                 edges.append((s, 1, "term", (k, kk)))
+    if not trim:
+        return Product(len(verts), verts, edges, skel.K)
     # co-reachability to the terminal
     rev = defaultdict(list)
     for e, (s, t, _, _) in enumerate(edges):
@@ -785,6 +788,112 @@ def verify_exact(cert: StripCert, couple=(), denom: int = 1 << 24):
             val += -gg.get((ti, code), 0) + gg.get((ti, int(T[code])), 0)
         best = val if best is None or val > best else best
     return Fraction(best, denom)
+
+
+# ----------------------------------------------------------------------------------------------
+# the Lean form (GolDensity/StripRegular.lean, structures Cert and Edges)
+
+def lean_form(W, skel: Skeleton, cert: StripCert, denom: int = 1 << 20):
+    """An exact certificate in the form of ``StripRegular.Edges`` from a floating (uncoupled) one.
+    phi and psi are rounded to multiples of 1/denom and eta is the exactly verified value
+    (``verify_exact``, rounded up to the same grid); the vertex potential is recomputed as the
+    integer shortest-path distance from the start over the whole reachable product (Bellman-Ford;
+    it exists because the rounded LP potential is feasible on every cycle), and C is read off the
+    terminal edges.  Returns a dict of integers (all values in units of 1/denom): phi[(k, g)],
+    psi[k], eta, C, and h1[(d0, k, kk)], h2[(flag, a, b, k, kk)] on the reachable vertices
+    (flag False after two columns, True once an interior window was read)."""
+    import math
+    assert not getattr(cert, "g", None), "the Lean form covers uncoupled certificates"
+    rnd = lambda x: int(round(float(x) * denom))          # noqa: E731
+    phi = {(k, g): rnd(cert.phi[k, g]) for k in range(cert.phi.shape[0]) for g in range(16)}
+    psi = {k: rnd(cert.psi[k]) for k in range(len(cert.psi))}
+    ev = verify_exact(cert, (), denom)
+    eta = math.ceil(ev * denom)
+    P = build_product(W, skel, trim=False)
+    dist = {0: 0}
+    for _ in range(P.nverts + 2):
+        changed = False
+        for (s_, t, kind, data) in P.edges:
+            if kind != "step" or s_ not in dist:
+                continue
+            k, kk, c, chi, code = data
+            wgt = phi[(kk, bot(c))] - phi[(k, top(c))] + ((eta - chi * denom) if chi is not None else 0)
+            if t not in dist or dist[s_] + wgt < dist[t]:
+                dist[t] = dist[s_] + wgt
+                changed = True
+        if not changed:
+            break
+    else:
+        raise ValueError("Bellman-Ford did not converge: eta too small for the rounded potentials")
+    h1, h2, C = {}, {}, None
+    for v, i in zip(P.verts, range(P.nverts)):
+        if i not in dist or v[0] in ("start", "terminal"):
+            continue
+        if v[0] == "1":
+            h1[(v[1], v[2], v[3])] = dist[i]
+        else:
+            flag = v[0] == "2c"
+            h2[(flag, v[1], v[2], v[3], v[4])] = dist[i]
+            if flag:
+                need = -(dist[i] + psi[v[4]] - psi[v[3]])
+                C = need if C is None else max(C, need)
+    for d0 in range(64):                     # first letters that begin no window: start weight only
+        k, kk = skel.step(0, top(d0)), skel.step(0, bot(d0))
+        if not (skel.dead(k) or skel.dead(kk)):
+            h1.setdefault((d0, k, kk), phi[(0, bot(d0))] - phi[(0, top(d0))])
+    return {"denom": denom, "phi": phi, "psi": psi, "eta": eta, "C": max(C, 0), "h1": h1, "h2": h2}
+
+
+def check_lean_form(W, skel: Skeleton, F) -> bool:
+    """Check the four conditions of ``StripRegular.Edges`` in integers, enumerating them from the
+    window set and the skeleton directly (not from the product graph): start (every first letter),
+    first (every valid window's first two letters), next (every valid window), term (every vertex
+    after an interior window), on the invariant R = the vertices reachable by these steps, with
+    transitions into dead skeleton states exempt.  Raises AssertionError on the first failure."""
+    D = F["denom"]
+    phi, psi, eta, C, h1, h2 = F["phi"], F["psi"], F["eta"], F["C"], F["h1"], F["h2"]
+    trip = defaultdict(list)                 # (l, m) -> [r]
+    firsts = defaultdict(set)                # l -> {m : some window (l, m, r)}
+    for code in map(int, W):
+        l, m, r = window_letters(code)
+        trip[(l, m)].append(r)
+        firsts[l].add(m)
+    st, dead = skel.step, skel.dead
+    R1, R2 = set(), set()
+    for d0 in range(64):                     # start
+        k, kk = st(0, top(d0)), st(0, bot(d0))
+        if dead(k) or dead(kk):
+            continue
+        key = (d0, k, kk)
+        assert key in h1 and h1[key] <= phi[(0, bot(d0))] - phi[(0, top(d0))], ("start", key)
+        R1.add(key)
+    todo = []
+    for (d0, k, kk) in R1:                   # first
+        for d1 in firsts.get(d0, ()):
+            k2, kk2 = st(k, top(d1)), st(kk, bot(d1))
+            if dead(k2) or dead(kk2):
+                continue
+            key = (False, d0, d1, k2, kk2)
+            assert key in h2 and h2[key] <= h1[(d0, k, kk)] + phi[(kk, bot(d1))] - phi[(k, top(d1))], ("first", key)
+            if key not in R2:
+                R2.add(key)
+                todo.append(key)
+    while todo:                              # next
+        f, a, b, k, kk = key = todo.pop()
+        for d in trip.get((a, b), ()):
+            k2, kk2 = st(k, top(d)), st(kk, bot(d))
+            if dead(k2) or dead(kk2):
+                continue
+            nk = (True, b, d, k2, kk2)
+            rhs = h2[key] + phi[(kk, bot(d))] - phi[(k, top(d))] + eta - chi_of_letter(b) * D
+            assert nk in h2 and h2[nk] <= rhs, ("next", key, nk)
+            if nk not in R2:
+                R2.add(nk)
+                todo.append(nk)
+    for key in R2:                           # term
+        if key[0]:
+            assert -C <= h2[key] + psi[key[4]] - psi[key[3]], ("term", key)
+    return True
 
 
 # ----------------------------------------------------------------------------------------------
