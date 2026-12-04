@@ -73,13 +73,15 @@ with standard axioms.
   | 3 | 289 782 | 1 | 4 652 | 1 |
   | 4 | 2 474 538 | 1 | 11 466 | 1 |
   | 5 | 19 598 265 | 1 | 31 251 | 1 |
-  | 6 | running | | 93 699 | 1 |
+  | 6 | 145 059 395 | **1** | 93 699 | 1 |
   | 7 | | | 302 423 | 1 |
   | 8 | | | 1 035 022 | 1 |
   | 9 | | | 3 660 951 | 1 |
   | 10 | | | 13 186 729 | 1 |
+  | 11 | | | 47 969 014 | 1 |
 
-  w = 1, 2 reproduce [OS tab:lambda]; w = 3–5 were known there only from HB in strips plus SAT.
+  w = 1, 2 reproduce [OS tab:lambda]; w = 3–5 were known there only from HB in strips plus SAT, and
+  w = 6 is new (full: 3.2 h, 2.7 GB, eight Bellman–Ford sweeps).
   The tight cycles are a stator row (length 1, odd w) or a period-4 row cycle (even w). The
   potentials have spread exactly w (even) or w − 1 (odd). (`search/logs/open_strip_{A3,full}.log`)
 - **The 69-class sector** (the known-answer test of task 1.1): λ = 1 at every odd w ≤ 11 (a
