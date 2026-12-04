@@ -79,6 +79,7 @@ with standard axioms.
   | 9 | | | 3 660 951 | 1 |
   | 10 | | | 13 186 729 | 1 |
   | 11 | | | 47 969 014 | 1 |
+  | 12 | | | 175 186 377 | 1 |
 
   w = 1, 2 reproduce [OS tab:lambda]; w = 3–5 were known there only from HB in strips plus SAT, and
   w = 6 is new (full: 3.2 h, 2.7 GB, eight Bellman–Ford sweeps).
