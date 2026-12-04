@@ -34,13 +34,13 @@ with standard axioms.
   | 69 classes | up 1 | 1/59 | 1/59 |
   | 69 classes | up 1 + down 1 | 1/68 (0.507353) | 2/145 (0.506897) |
   | 69 classes | up 2 + down 2 | 1/77 (0.506494) | η = 0.010941 (0.505471) |
-  | 69 classes | up 3 + down 3 | η = 0.005587 ≈ 1/179 (0.502793) | running |
+  | 69 classes | up 3 + down 3 | η = 0.005587 ≈ 1/179 (0.502793) | **η = 0.003796 (0.501898)** |
   | A3 | up 1 + down 1 | | η = 0.013424 (0.506712) |
 
-  On the 69 classes the coupled value falls by about 0.003 per depth (1/59, 2/145, 0.01094):
-  extension depth d plays the role of window height 3 + 2d, and the thin windows reach 1/2 there at
-  height 14, i.e. depth ≈ 5.5. The automata grow with depth (69 classes: 483, 916 (up+down 1),
-  3 057 (up+down 2) product states). A3 with up+down 1 and the trivial potential (0.506712) already
+  On the 69 classes the coupled value falls 1/59, 2/145, 0.01094, 0.00380 for d = 0..3, faster at
+  d = 3: extension depth d plays the role of window height 3 + 2d (the thin windows reach 1/2 there
+  at height 14). The automata grow with depth (69 classes: 483, 916, 3 057, 14 304 skeleton states
+  for up+down d = 0..3; depth 3: 2.6·10⁵ product edges, coupled LP 81 min). Unit `85` asks depth 4. A3 with up+down 1 and the trivial potential (0.506712) already
   beats the coupled 4-local skeleton (0.507538) and is close to the best refinement (1/77 = 0.506494).
 - **Refinement on top of extension** (A3, up+down 1, factor automata L = 8): iteration 1 gives
   η = 0.011506, verified density ≤ 0.5057531, iteration 2 ≤ 0.5053932, iteration 3 **≤ 0.5051921**, the best strip bound on A3 so far (plain refinement
