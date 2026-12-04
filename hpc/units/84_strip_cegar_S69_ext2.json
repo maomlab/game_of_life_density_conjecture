@@ -1,0 +1,19 @@
+{
+ "id": "strip-cegar-S69-ext2",
+ "kind": "strip-cegar",
+ "why": "ROADMAP 1.1 known-answer test with extension depth 2 (fakes must be 7-row bands): trivial potential 0.505471 locally (depth 0: 1/59, depth 1: 2/145). The true answer is eta = 0; does refinement on top reach it?",
+ "params": {
+  "window": "classes:data/support_A2D_3x10.json",
+  "couple": ["rot", "flip", "swap"],
+  "L": 12,
+  "per": 6,
+  "ext": 2,
+  "iterations": 30
+ },
+ "resources": {
+  "partition": "cpu",
+  "cpus": 32,
+  "mem_gb": 128,
+  "hours": 96
+ }
+}

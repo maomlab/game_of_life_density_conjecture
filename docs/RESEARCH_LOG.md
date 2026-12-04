@@ -41,6 +41,10 @@ with standard axioms.
   height 14, i.e. depth ≈ 5.5. The automata grow with depth (69 classes: 483, 916 (up+down 1),
   3 057 (up+down 2) product states). A3 with up+down 1 and the trivial potential (0.506712) already
   beats the coupled 4-local skeleton (0.507538) and is close to the best refinement (1/77 = 0.506494).
+- **Refinement on top of extension** (A3, up+down 1, factor automata L = 8): iteration 1 gives
+  η = 0.011506, **verified density ≤ 0.5057531**, the best strip bound on A3 so far (plain refinement
+  stalled at 1/77 = 0.506494). 44 min per iteration; units `83` (A3, depth 1) and `84` (69 classes,
+  depth 2) continue on the cluster.
 - **Solver.** Coupled LPs make HiGHS's interior point stall (status unknown) and the crossover from
   there takes more than 45 min; PDLP solves the same LP (A3, up+down 1, 2·10⁵ edges) in 345 s.
   `strips._linprog` falls back to PDLP. Since every value is verified exactly, a stalled solution is

@@ -784,7 +784,8 @@ def unit_strip_cegar(params: dict, outdir: Path, log) -> dict:
     """Regular strip certificates by refinement (ROADMAP 1.1; ``strips.cegar_loop``), resumable.
     params: window ("full", an allowed-set name such as "A3", or "classes:PATH" with PATH relative to
     the unit file), couple (list of "rot", "flip", "swap"; default all three), L (factor length),
-    iterations, per (sequences added per iteration), method (default "highspy-ipm": HiGHS interior
+    iterations, per (sequences added per iteration), ext (extension depth d: run
+    ``strips.extension_skeleton(W, d, "up"/"down")`` alongside, default 0), method (default "highspy-ipm": HiGHS interior
     point without crossover, ~9x faster than scipy's highs-ipm on these LPs).
     Each iteration's eta is verified exactly (``strips.verify_exact``: rounded potentials, integer
     maximum over the bulk edges); density <= 1/2 + verified_eta / 2 on the window set.  The chosen
@@ -807,10 +808,12 @@ def unit_strip_cegar(params: dict, outdir: Path, log) -> dict:
     todo = int(params.get("iterations", 10)) - len(rows)
     best = min((r["verified_eta"] for r in rows), default=None)
     log(f"window set {name}: {len(W)} codes; couple {params.get('couple', ['rot', 'flip', 'swap'])}; "
-        f"L={L} per={per}; {len(rows)} iterations done earlier")
+        f"L={L} per={per} ext={params.get('ext', 0)}; {len(rows)} iterations done earlier")
     outcome = {}
+    ext = int(params.get("ext", 0))
+    base = [S.extension_skeleton(W, ext, "up"), S.extension_skeleton(W, ext, "down")] if ext else []
     for r in S.cegar_loop(W, couple, L, max(0, todo), per, chosen=chosen,
-                          method=params.get("method", "highspy-ipm")):
+                          method=params.get("method", "highspy-ipm"), base=base):
         ev = r["verified_eta"]
         row = {"iteration": len(rows), "K": r["K"], "edges": r["edges"], "eta": r["eta"],
                "verified_eta": float(ev), "verified_eta_exact": str(ev),

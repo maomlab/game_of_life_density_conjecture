@@ -56,6 +56,8 @@ Status as of 2026-12-01.
 | `81_strip_cegar_S69` | cpu | – | 16 | 64 GB | 48 h | ROADMAP 1.1, known-answer test: refinement on the 69 classes whose true answer is η = 0. Locally 1/59 → 1/77 in four iterations. Submit first |
 | `80_strip_cegar_A3` | cpu | – | 16 | 64 GB | 48 h | ROADMAP 1.1 on the A3 sector: verified 0.51613 → 0.50649 in four local iterations; does η keep falling? |
 | `82_strip_cegar_full` | cpu | – | 32 | 256 GB | 96 h | the same on all admissible windows: verified η < 0.0165 is a new plane bound below 0.50825 |
+| `84_strip_cegar_S69_ext2` | cpu | – | 32 | 128 GB | 96 h | known-answer test with extension depth 2 (row pairs must extend by two rows each way): trivial potential already 0.505471. Submit with `81` |
+| `83_strip_cegar_A3_ext1` | cpu | – | 32 | 128 GB | 96 h | A3 with extension depth 1: 0.506712 → 0.505753 in one local iteration (plain refinement stalled at 0.506494) |
 
 Kind `strip-cegar` (`units.unit_strip_cegar`): one LP per iteration, each verified exactly; the chosen
 row-pair sequences are saved after every iteration, so chains of 4-hour jobs continue where they
