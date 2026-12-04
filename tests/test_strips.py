@@ -56,3 +56,11 @@ def test_bounded_potentials_cost_one_minus_beta():
     W = S.window_set("A3")
     eta, osc = S.solve_bulk(W, S.trivial_skeleton(), 0.5)
     assert eta >= 1 - 0.5 - 1e-9
+
+
+def test_exact_verification_matches_lp():
+    W = S.window_set("A3")
+    T = S.symmetry_tables(["rot"])
+    c = S.solve(W, S.trivial_skeleton(), couple=T)
+    ev = S.verify_exact(c, T)
+    assert abs(float(ev) - c.eta) < 1e-5 and ev >= Fraction(1, 31) - Fraction(1, 10**6)

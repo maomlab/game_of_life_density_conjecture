@@ -534,3 +534,28 @@ def lower_cell(g: int) -> int:
 def projected_local_skeleton(m: int, proj=upper_cell, name="upper") -> Skeleton:
     """Remembers the projections of the last m row-pair letters (e.g. one row of the pair)."""
     return Skeleton(lambda s, g: (s + (proj(g),))[-m:], (), f"{name}{m}")
+
+
+def verify_exact(cert: StripCert, couple=(), denom: int = 1 << 24):
+    """Exact bound from a floating certificate.  phi, g and h are rounded to multiples of 1/denom;
+    then eta_v = max over checked edges between interior vertices of
+        chi - phi(k', bot) + phi(k, top) - g(w) + g(Tw) + h(t) - h(s)
+    is computed in integers.  Every cycle of the product graph lies on such edges, so its mean excess
+    is at most eta_v: density <= 1/2 + eta_v / 2 (with couple: for the coupled argument).  Returns
+    eta_v as a Fraction."""
+    from fractions import Fraction
+    P = cert.product
+    rnd = lambda x: int(round(float(x) * denom))          # noqa: E731
+    phi = {(k, g): rnd(cert.phi[k, g]) for k in range(cert.phi.shape[0]) for g in range(16)}
+    h = [rnd(x) for x in cert.h]
+    gg = {key: rnd(v) for key, v in getattr(cert, "g", {}).items()}
+    best = None
+    for (s, t, kind, data) in P.edges:
+        if kind != "step" or data[3] is None or t < 2 or P.verts[s][0] != "2c":
+            continue
+        k, kk, c, chi, code = data
+        val = chi * denom - phi[(kk, bot(c))] + phi[(k, top(c))] + h[t] - h[s]
+        for ti, T in enumerate(couple):
+            val += -gg.get((ti, code), 0) + gg.get((ti, int(T[code])), 0)
+        best = val if best is None or val > best else best
+    return Fraction(best, denom)

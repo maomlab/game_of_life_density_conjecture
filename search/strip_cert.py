@@ -45,9 +45,10 @@ def cegar(name, sy, L, iters, per):
         P = S.build_product(W, sk)
         c = S.solve(W, sk, product=P, couple=T, method='highs-ipm')
         bands = S.fake_cycles(c)
+        ev = S.verify_exact(c, T)
         print(f'iter {it}: K={sk.K} verts={P.nverts} edges={len(P.edges)} eta={c.eta:.6f} '
               f'(~{Fraction(c.eta).limit_denominator(5000)}) density<={0.5 + c.eta / 2:.6f} '
-              f'bands={len(bands)} {time.time() - t:.0f}s', flush=True)
+              f'verified density<={float(Fraction(1, 2) + ev / 2):.7f} bands={len(bands)} {time.time() - t:.0f}s', flush=True)
         for w, letters, mc in bands[:6]:
             pic = S.band_picture(letters)
             print(f'   band p={len(letters)} w={w:.4f} chi={mc:+.3f}  {pic[0]} / {pic[1]} / {pic[2]}', flush=True)
