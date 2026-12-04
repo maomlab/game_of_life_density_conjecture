@@ -190,10 +190,13 @@ def minimize(skel: Skeleton, label: str | None = None) -> Skeleton:
     return Skeleton(fn, rep(start), label or f"min({skel.label})")
 
 
-def extension_skeleton_np(W, depth: int = 1, direction: str = "up") -> Skeleton:
+def extension_skeleton_np(W, depth: int = 1, direction: str = "up", widen: bool = False) -> Skeleton:
     """``extension_skeleton`` vectorized with numpy (same language, same minimal automaton): the
     state is (letters read, last two pair letters, set of possible (previous, current) added
-    columns), the added columns encoded as integers (2 bits per added row: gen 0, gen 1)."""
+    columns), the added columns encoded as integers (2 bits per added row: gen 0, gen 1).
+    ``widen``: replace that set by the product of its two projections after every step.  The
+    language only grows, so the pruning stays sound, and the automaton is smaller (for the full
+    window set, where the exact automaton is too large for the product graph)."""
     tab = np.zeros(1 << 18, dtype=bool)
     for code in map(int, W):
         l, m, r = window_letters(code)
@@ -240,6 +243,9 @@ def extension_skeleton_np(W, depth: int = 1, direction: str = "up") -> Skeleton:
         out = np.unique(out)
         if len(out) == 0:
             return DEAD
+        if widen and n >= 1:
+            a, b = np.unique(out // na), np.unique(out % na)
+            out = (a[:, None] * na + b[None, :]).ravel()
         return (min(n + 1, 2), gc, g, out.astype(np.int64).tobytes())
 
     return minimize(Skeleton(fn, (0, -1, -1, b""), f"ext{depth}{direction}"), f"ext{depth}{direction}")

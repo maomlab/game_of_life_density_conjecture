@@ -10,6 +10,23 @@ with standard axioms.
 
 ## 2026-12-04
 
+### (L2) in Lean: generic soundness of regular strip certificates (task 0.3)
+
+- `GolDensity/StripRegular.lean` (standard axioms). `StripRegular.word_bound`: if a potential on
+  the product-graph vertices satisfies the LP's edge inequalities on an inductive invariant `R`
+  (the reachable vertices, which is what a finite check can verify) and on transitions into
+  non-rejecting skeleton states, then every valid column word of every width satisfies
+  ∑(χ − η) ≤ P(u') − P(u) + C. `period2_density_of_regular_cert`: with column and row-pair letters
+  read off a configuration (`colL`, `pairL`), every configuration whose interior windows are valid
+  and whose rows keep the skeleton alive has phase-averaged density eventually
+  ≤ 1/2 + (C + η(w + 1))/(2(w + 1)) + ε for every w, via (L1).
+- Letter types are abstract (`Λ`, `Γ`, `σ`), so the same theorem serves the full window set
+  (validity = the period-2 rule), sectors, and extension skeletons (`alive` = not rejected; that
+  the rows of a configuration extend is a separate lemma, still to do).
+- Not covered: coupled certificates (the symmetry terms need a separate argument).
+- Remaining for a Lean certificate: (L3) the finite check of the edge inequalities for a concrete
+  rounded certificate, and the lemmas "period 2 ⇒ windows valid" and "rows extend".
+
 ### Extension skeletons: pruning row pairs that do not extend (task 1.1)
 
 - **Idea.** The inequality of a strip certificate is only needed on transitions that occur in
