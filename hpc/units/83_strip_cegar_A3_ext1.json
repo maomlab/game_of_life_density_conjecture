@@ -1,7 +1,7 @@
 {
  "id": "strip-cegar-A3-ext1",
  "kind": "strip-cegar",
- "why": "ROADMAP 1.1 with extension skeletons: transitions whose row pairs do not extend by one row above/below are dropped (sound; fakes must be 5-row bands). Locally: trivial potential 0.506712, one refinement 0.505753 (verified), 44 min per iteration and growing. Does refinement on top of extension keep falling where plain refinement stalled at 1/77?",
+ "why": "ROADMAP 1.1 with extension skeletons: transitions whose row pairs do not extend by one row above/below are dropped (sound; fakes must be 5-row bands). Locally: the extension automaton alone 0.506712, one refinement 0.505753 (verified), 44 min per iteration and growing. Does refinement on top of extension keep falling where plain refinement stalled at 1/77?",
  "params": {
   "window": "A3",
   "couple": ["rot", "flip", "swap"],

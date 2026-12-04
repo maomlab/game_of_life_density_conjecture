@@ -1,7 +1,7 @@
 {
  "id": "strip-ext-S69-depth",
  "kind": "strip-cegar",
- "why": "ROADMAP 1.1 known-answer test: the trivial potential with extension depth d on the 69 classes. Uncoupled locally: 1/59, 1/68, 1/77, 1/179 for d = 0..3 (depth 3: 14 304 product states, 2.6e5 edges, 25 min). Does depth 4 (and 5) reach eta = 0, i.e. a regular certificate of density 1/2 for the sector at all widths? One iteration = the trivial potential only.",
+ "why": "ROADMAP 1.1 known-answer test: the extension automaton of depth d as the only skeleton on the 69 classes. Uncoupled locally: 1/59, 1/68, 1/77, 1/179 for d = 0..3 (depth 3: 14 304 product states, 2.6e5 edges, 25 min). Does depth 4 (and 5) reach eta = 0, i.e. a regular certificate of density 1/2 for the sector at all widths? Iteration 0 = the extension automaton alone.",
  "params": {
   "window": "classes:data/support_A2D_3x10.json",
   "couple": ["rot", "flip", "swap"],

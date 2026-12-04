@@ -87,12 +87,14 @@ with standard axioms.
   automaton, minimized (`strips.minimize`); its reject state is `strips.DEAD`, and
   `build_product` drops every transition whose top pair does not extend upward or whose bottom
   pair does not extend downward. The skeleton fakes must then be valid bands of height 3 + 2d.
-  Even with the trivial potential the certificate is no longer a window certificate.
+  The potential lives on the states of this automaton (`solve` puts φ on skeleton states), and
+  the automaton is not local, so the certificate is not a window certificate. (Corrected
+  2026-12-04: earlier lines here said "trivial potential"; no letter-only potential was tested.)
 - **Soundness check, independent of the LP.** Every row pair of the exact open-strip core extends
   forever, so the certificate must hold on every core transition: on A3 at w = 4 and 5 no core
   state is dead and the inequality holds on all 54 237 and 212 822 core transitions (least slack
   0.027, 0.048).
-- **Values** (trivial potential, verified exactly):
+- **Values** (extension automaton as the only skeleton, verified exactly):
 
   | window set | extension | uncoupled | coupled |
   |---|---|---|---|
@@ -108,7 +110,7 @@ with standard axioms.
   On the 69 classes the coupled value falls 1/59, 2/145, 0.01094, 0.00380 for d = 0..3, faster at
   d = 3: extension depth d plays the role of window height 3 + 2d (the thin windows reach 1/2 there
   at height 14). The automata grow with depth (69 classes: 483, 916, 3 057, 14 304 skeleton states
-  for up+down d = 0..3; depth 3: 2.6·10⁵ product edges, coupled LP 81 min). Unit `85` asks depth 4. A3 with up+down 1 and the trivial potential (0.506712) already
+  for up+down d = 0..3; depth 3: 2.6·10⁵ product edges, coupled LP 81 min). Unit `85` asks depth 4. A3 with up+down 1 as the only skeleton (0.506712) already
   beats the coupled 4-local skeleton (0.507538) and is close to the best refinement (1/77 = 0.506494).
 - **Refinement on top of extension** (A3, up+down 1, factor automata L = 8): iteration 1 gives
   η = 0.011506, verified density ≤ 0.5057531, iteration 2 ≤ 0.5053932, iteration 3 ≤ 0.5051921, iteration 4 ≤ 0.5047980, iteration 5 ≤ 0.5040798, iteration 6 **≤ 0.5038139**, the best strip bound on A3 so far (plain refinement
@@ -126,7 +128,7 @@ with standard axioms.
   never unsound, only possibly weaker.
 
   For comparison, the m-local skeletons reach 5/171 (uncoupled, m = 3) and 3/199 (coupled, m = 4)
-  on A3; one row of extension with the trivial potential beats the uncoupled 3-local value.
+  on A3; the extension automaton of depth 1 alone beats the uncoupled 3-local value.
   Minimal automata: A3 depth 1: 1 065 states, depth 2: 5 359; full depth 1: 112 526 (too large for
   the product; a coarser over-approximation is needed there).
 
