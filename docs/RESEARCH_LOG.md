@@ -33,6 +33,18 @@ with standard axioms.
   | 69 classes | none | | 1/59 (0.508475) |
   | 69 classes | up 1 | 1/59 | 1/59 |
   | 69 classes | up 1 + down 1 | 1/68 (0.507353) | 2/145 (0.506897) |
+  | 69 classes | up 2 + down 2 | 1/77 (0.506494) | η = 0.010941 (0.505471) |
+  | A3 | up 1 + down 1 | | η = 0.013424 (0.506712) |
+
+  On the 69 classes the coupled value falls by about 0.003 per depth (1/59, 2/145, 0.01094):
+  extension depth d plays the role of window height 3 + 2d, and the thin windows reach 1/2 there at
+  height 14, i.e. depth ≈ 5.5. The automata grow with depth (69 classes: 483, 916 (up+down 1),
+  3 057 (up+down 2) product states). A3 with up+down 1 and the trivial potential (0.506712) already
+  beats the coupled 4-local skeleton (0.507538) and is close to the best refinement (1/77 = 0.506494).
+- **Solver.** Coupled LPs make HiGHS's interior point stall (status unknown) and the crossover from
+  there takes more than 45 min; PDLP solves the same LP (A3, up+down 1, 2·10⁵ edges) in 345 s.
+  `strips._linprog` falls back to PDLP. Since every value is verified exactly, a stalled solution is
+  never unsound, only possibly weaker.
 
   For comparison, the m-local skeletons reach 5/171 (uncoupled, m = 3) and 3/199 (coupled, m = 4)
   on A3; one row of extension with the trivial potential beats the uncoupled 3-local value.

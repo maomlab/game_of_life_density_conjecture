@@ -370,7 +370,10 @@ def _linprog(c, A, b, lo, hi, method):
     h.run()
     st = h.getModelStatus()
     if st != highspy.HighsModelStatus.kOptimal and method == "highspy-ipm":
-        h.setOptionValue("run_crossover", "on")     # IPM stalled short of tolerance: finish with crossover
+        # IPM stalled short of tolerance (typical for coupled LPs): PDLP is robust there (A3 with
+        # up/down extension, 2e5 edges: 345 s, while crossover from the stalled point took > 45 min)
+        h.clearSolver()
+        h.setOptionValue("solver", "pdlp")
         h.run()
         st = h.getModelStatus()
     ok = st == highspy.HighsModelStatus.kOptimal
