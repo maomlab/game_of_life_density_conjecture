@@ -109,6 +109,11 @@ with standard axioms.
   coupled, exactly the pruned values; depth 2 gives 1/11 and 1/59, the values without any
   skeleton. So at depth 1 the gain is memory alone, at depth 2 pruning is essential, and the
   combination (0.010941 coupled) beats either part (2/145 for pruning with a letter-only potential).
+- **Sector memory on the full window set: no gain.** Memory needs no pruning, so any automaton is a
+  sound skeleton for the full set. The A3 depth-1 upward extension automaton (1 065 states, reject
+  state absorbing) on all admissible windows: 9.2·10⁵ product edges, η = 1/11 uncoupled, the value
+  without a skeleton (`search/logs/strip_full_A3feat.log`). The binding fakes of the full set lie
+  outside A3, where this automaton has no information; the full set needs its own features.
 - **Soundness check, independent of the LP.** Every row pair of the exact open-strip core extends
   forever, so the certificate must hold on every core transition: on A3 at w = 4 and 5 no core
   state is dead and the inequality holds on all 54 237 and 212 822 core transitions (least slack
