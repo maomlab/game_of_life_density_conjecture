@@ -1,0 +1,7 @@
+generated 24256499 states
+w=5 core=19598265
+w=5 lambda<=1/1 (converged after 3 sweeps; P in [0,4] /1)
+w=5 tight cycle: length 1, excess 1 => lambda>=1/1 (confirmed)
+      431.68 real       427.63 user         2.13 sys
+           362430464  maximum resident set size
+generated 212207967 states

@@ -8,6 +8,59 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-04
+
+### Exact open strips (tasks 0.1, 1.2): λ(w) = 1 by direct computation; the potential is a queue
+
+- **Solver** (`csrc/open_strip_sparse.c`; dense reference `csrc/open_strip.c`). States are row
+  pairs on the columns 0..w+1, generated letter by letter while the column-letter automaton
+  still extends both below and above. Trimming to the core, then integer Bellman–Ford at a
+  rational guess a/b (convergence proves λ ≤ a/b), then a cycle of tight edges (proves λ ≥ a/b).
+  Window tables from `search/open_strip.py wl`. Sparse and dense versions give identical potentials
+  at w = 5, 6; the sparse one is ~360× faster on the sector.
+- **Values** (exact, integer arithmetic):
+
+  | w | full: core | full: λ | A3: core | A3: λ |
+  |---|---|---|---|---|
+  | 1 | 2 885 | 1 | | |
+  | 2 | 30 965 | 2/3 | | |
+  | 3 | 289 782 | 1 | 4 652 | 1 |
+  | 4 | 2 474 538 | 1 | 11 466 | 1 |
+  | 5 | 19 598 265 | 1 | 31 251 | 1 |
+  | 6 | running | | 93 699 | 1 |
+  | 7 | | | 302 423 | 1 |
+  | 8 | | | 1 035 022 | 1 |
+  | 9 | | | 3 660 951 | 1 |
+  | 10 | | | 13 186 729 | 1 |
+
+  w = 1, 2 reproduce [OS tab:lambda]; w = 3–5 were known there only from HB in strips plus SAT.
+  The tight cycles are a stator row (length 1, odd w) or a period-4 row cycle (even w). The
+  potentials have spread exactly w (even) or w − 1 (odd). (`search/logs/open_strip_{A3,full}.log`)
+- **Myhill–Nerode** (`search/open_strip.py mn`, A3): for each cut j, the number of classes of
+  prefixes u_0..u_{j−1} by residual function y ↦ P(xy) up to a constant.
+
+  | cut j | w = 4 | 5 | 6 | 7 | 8 |
+  |---|---|---|---|---|---|
+  | 3 | 704 | 741 | 751 | 751 | 753 |
+  | 4 | 1 034 | 1 403 | 1 596 | 1 666 | 1 701 |
+  | largest | 1 034 | 1 497 | 2 560 | 4 157 | 8 250 |
+
+  At a fixed distance from the edge the count converges as w grows; the middle count roughly
+  doubles per width. The plain residual domains (the core language alone) grow more slowly
+  (978 → 4 834), so most of the growth is in the weights. Read as [OS sec:certs] suggests: a
+  warning against the canonical potential being finite-state, not against every certificate.
+- **Why: the exact potential is a queue of row excesses.** P ≥ max(0, χ(row i−1) − 1) on every
+  core state, with equality up to 0–1 when the upper row is strongly positive; 62% of states have
+  P = 0 (w = 8). A forward longest-path potential is P(u') = max over pasts of the Lindley
+  recursion P' = max(0, P + χ − 1). A deterministic additive potential cannot express max(0, ·)
+  of a sum without a counter, which explains the growth above.
+- **A sound certificate class with resets, tested: no gain.** P = max(0, A) with A regular is a
+  certificate if (1 − μ)A(u') ≥ A(u) + E and (1 − ν)A(u') ≥ E on every transition
+  (E = Σ(χ − η) − C; proof by cases on the signs of A(u) and E, coupling terms included in E).
+  Both families are linear for fixed μ, ν (`strips.solve(..., lindley=(mu, nu))`). On A3, μ > 0
+  only hurts: uncoupled m = 2 goes 1/31 → 0.0601 (μ = 0.1) → 0.143 (μ = 0.5); coupled m = 0 stays
+  at 1/31. A single convex multiplier is too weak to express the reset.
+
 ## 2026-12-03
 
 ### Rotor-free HB (task 0.5) and the 69-class sector (later on 2026-12-03)

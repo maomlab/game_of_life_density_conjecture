@@ -200,7 +200,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 | # | task | cost | decides / stop when | status |
 |---|---|---|---|---|
 | 0.0 | Check the proofs of [OS] (strip bound, exactness, one-LP, local skeletons, exchange, size, maxground) | reading | we rely on them | ☑ all correct; **prop:size is vacuous** for Life (stator lines force 1 − β ≤ ε/2, so its bound is ≤ 4 cells) |
-| 0.1 | Open-strip solver: λ(w) and longest-path potentials for w ≤ 8, with core trimming and reflection | days, cluster for w ≥ 6 | [conj:strip] for those w; training data for features | ◐ (w ≤ 5 known) |
+| 0.1 | Open-strip solver: λ(w) and longest-path potentials for w ≤ 8, with core trimming and reflection | days, cluster for w ≥ 6 | [conj:strip] for those w; training data for features | ◐ exact (`csrc/open_strip_sparse.c`): λ = 1 for full w = 3–5, A3 w = 3–10; full w = 6 running |
 | 0.2 | Product-graph LP builder [prop:LP] with the slack η; reproduce the barrier with m-local skeletons | days | agrees with window LPs where they overlap | ☑ `gol_density.strips`: m-local = thin window of height m + 1 rotated (16/31, 88/171 uncoupled; 21/41, 0.507538 coupled). Symmetry coupling is sound for strips (via measures) |
 | 0.3 | Lean: (L1) strip bound, (L2) generic soundness, in new files | days | formal interface ready before any certificate | ◐ (L1) done: `GolDensity/StripBound.lean` (`period2_density_of_strip_potential`, `period2_density_of_uniform_strip_potentials`); (L2) open |
 | 0.4 | SAT for 0x09d4e on tori of 100–200 cells, window fixed. Our encoding: density 1/2 as a *local* constraint (a saturated orientation, in-degree exactly 1/2/3 at S/R/D, forces #S = #D on a torus) instead of the global count that failed | local SAT | A4 found, or stop at 200 cells | ✗ controls fail: the (7,4) witness with its window fixed is not found in 30 min on its 176-cell torus (`search/torus_sat_orient.py`); no cheap route |
@@ -212,7 +212,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 | # | task | cost | decides / stop when | status |
 |---|---|---|---|---|
 | 1.1 | CEGAR on the A3 sector with features (rotor clusters, dense-strip type and phase, stator lines, counters) | weeks | η = 0 (sector theorem for all widths), or ~10 refinements without progress | ◐ factor automata of the fake's band rows, chosen by top/bottom discrepancy: 0.5161 → 0.5134 → 0.5100 → 0.50748 → 0.50716 (L = 8, coupled); slightly better per edge than local memory |
-| 1.2 | Myhill–Nerode growth of the exact strip potentials for w ≤ 8 | days | saturation (go on) or linear growth (warning) | ☐ |
+| 1.2 | Myhill–Nerode growth of the exact strip potentials for w ≤ 8 | days | saturation (go on) or linear growth (warning) | ◐ A3 w ≤ 8: converges at fixed edge distance, middle count doubles per width (warning for the canonical potential); the potential is a queue max(0, P + χ − 1); reset certificates tested, no gain |
 | 1.3 | CEGAR on the full problem, seeded with the sector skeleton | weeks | η = 0 (then 2.1), or refinements tied to new dense strips (then 2.3) | ☐ |
 
 **Phase 2: depending on the outcome**

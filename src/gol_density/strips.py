@@ -238,13 +238,25 @@ def symmetry_tables(names=("rot", "flip", "swap")) -> list[np.ndarray]:
 
 
 def solve(W: np.ndarray, skel: Skeleton, eta: float | None = None, C_weight: float = 1e-4,
-          product: Product | None = None, bound: float = 1e3, couple=(), method: str = "highs") -> StripCert:
+          product: Product | None = None, bound: float = 1e3, couple=(), method: str = "highs",
+          lindley=None) -> StripCert:
     """Minimize eta (+ C_weight * C) over regular potentials on the skeleton; if eta is given,
     fix it and minimize C.  Variables: phi (used (k, g) pairs), psi, h (vertices), eta, C, and for
     each coupling table T a function g_T on the window codes, entering the bulk inequality as
     g_T(w) - g_T(T w).  Coupling is sound because a maximizing invariant measure can be averaged over
     the symmetries, which makes these terms vanish in expectation, and the strip bound only needs
-    expectations (ROADMAP, Programme I)."""
+    expectations (ROADMAP, Programme I).
+
+    ``lindley=(mu, nu)`` (0 <= mu, nu < 1) asks instead for a regular A with
+
+        (1 - mu) A(u') >= A(u) + E   and   (1 - nu) A(u') >= E,     E = sum (chi - eta) - C,
+
+    on every transition (two product LPs sharing phi, psi, eta, C).  Then P = max(0, A) satisfies
+    P(u') >= P(u) + E: if A(u) >= 0 and A(u) + E > 0 the first gives A(u') >= A(u) + E; if A(u) < 0
+    and E > 0 the second gives A(u') >= E; otherwise P(u') >= 0 is enough.  So the strip bound holds
+    with P; mu = 0 and the second family dropped is the plain certificate.  This is the shape of the
+    exact potentials of open strips (a queue of row excesses, P' = max(0, P + chi - 1);
+    search/open_strip.py, 2026-12-04), which a plain regular potential cannot represent."""
     P = product or build_product(W, skel)
     K = skel.K
     var = {}
@@ -257,14 +269,20 @@ def solve(W: np.ndarray, skel: Skeleton, eta: float | None = None, C_weight: flo
     v("eta"), v("C"), v(("h", 0)), v(("h", 1))
     Wset = set(map(int, W))
     rows, cols, vals, rhs = [], [], [], []
-    for r, (s, t, kind, data) in enumerate(P.edges):
+    fams = [("h", 1.0, 1.0)] if lindley is None else [("h", 1.0 - lindley[0], 1.0), ("h2", 1.0 - lindley[1], 0.0)]
+    nr = len(P.edges)
+    r = -1
+    for hname, sb, st_ in fams:
+      v((hname, 0)), v((hname, 1))
+      for (s, t, kind, data) in P.edges:
+        r += 1
         coef = defaultdict(float)
-        coef[v(("h", t))] += 1.0
-        coef[v(("h", s))] -= 1.0
+        coef[v((hname, t))] += 1.0
+        coef[v((hname, s))] -= 1.0
         if kind == "step":
             k, kk, c, chi, code = data
-            coef[v(("phi", kk, bot(c)))] -= 1.0
-            coef[v(("phi", k, top(c)))] += 1.0
+            coef[v(("phi", kk, bot(c)))] -= sb
+            coef[v(("phi", k, top(c)))] += st_
             if chi is not None:
                 coef[v("eta")] -= 1.0
                 for ti, T in enumerate(couple):
@@ -277,25 +295,27 @@ def solve(W: np.ndarray, skel: Skeleton, eta: float | None = None, C_weight: flo
                 rhs.append(0.0)
         else:
             k, kk = data
-            coef[v(("psi", kk))] -= 1.0
-            coef[v(("psi", k))] += 1.0
+            coef[v(("psi", kk))] -= sb
+            coef[v(("psi", k))] += st_
             rhs.append(0.0)
         for j, x in coef.items():
             if x != 0.0:
                 rows.append(r)
                 cols.append(j)
                 vals.append(x)
-    nr = len(P.edges)
-    rows += [nr, nr]
-    cols += [v(("h", 1)), v("C")]
-    vals += [-1.0, -1.0]
-    rhs.append(0.0)
+    for hname, _, _ in fams:
+        r += 1
+        rows += [r, r]
+        cols += [v((hname, 1)), v("C")]
+        vals += [-1.0, -1.0]
+        rhs.append(0.0)
     nvar = len(var)
-    A = sp.csr_matrix((vals, (rows, cols)), shape=(nr + 1, nvar))
+    A = sp.csr_matrix((vals, (rows, cols)), shape=(r + 1, nvar))
     cvec = np.zeros(nvar)
     lo = np.full(nvar, -bound)
     hi = np.full(nvar, bound)
-    lo[var[("h", 0)]] = hi[var[("h", 0)]] = 0.0
+    for hname, _, _ in fams:
+        lo[var[(hname, 0)]] = hi[var[(hname, 0)]] = 0.0
     lo[var["C"]], hi[var["C"]] = 0.0, np.inf
     if eta is None:
         cvec[var["eta"]] = 1.0
