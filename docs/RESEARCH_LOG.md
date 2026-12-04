@@ -10,6 +10,25 @@ with standard axioms.
 
 ## 2026-12-04
 
+### Coulomb-gauge field on random ground states (task P.1): bounded, against [OS heur:coulomb]
+
+- `search/coulomb_field.py`: on n × n tori (28 | n) tiled by independent fair choices of the 4×7
+  still-life patches X, Y, the charge q = 2(1_S − 1_D) and the Coulomb-gauge field φ_C = ∇u,
+  Δu = q (FFT). Eight samples per size, n = 28 … 672 (`search/logs/coulomb_field.log`).
+- **max|φ_C| does not grow**: 1.178 at n = 28, 1.182 from n = 168 to 672 (spread between samples
+  ≤ 0.001). The random part φ_C(q) − φ_C(q̄) (q̄ the tile average) has standard deviation 0.230 at
+  every size and maximum 1.172 → 1.176; its ratio to σ√(2 log n²) falls from 1.39 to 1.00 like
+  1/√log n, so it is bounded, not growing like √log n.
+- **Why.** The tile difference ρ = (q_X − q_Y)/2 has zero charge, zero dipole and zero quadrupole
+  moment, so ψ = ∇Δ⁻¹ρ decays at least like |x|⁻⁴ and is summable. A Rademacher sum
+  Σ ε_t ψ(e − t) is then bounded by Σ_t |ψ(e − t)|, and the maximum over edges converges to that
+  constant. The heuristic's sketch assumes only dipole decay (|x|⁻², not summable in 2D); the
+  √log n growth needs a non-vanishing dipole moment of ρ.
+- **What does obstruct linear constructions here is capacity, not growth**: the periodic X and Y
+  tilings alone give max|φ_C| = 1.172 > 1, so the Coulomb gauge is not an HB flow even on periodic
+  ground states, while the still-life rule (a non-linear local rule) is. The conclusion of
+  [OS heur:coulomb] (bounded HB flows must depend non-linearly on q) stands, for this simpler reason.
+
 ### (L2) in Lean: generic soundness of regular strip certificates (task 0.3)
 
 - `GolDensity/StripRegular.lean` (standard axioms). `StripRegular.word_bound`: if a potential on
