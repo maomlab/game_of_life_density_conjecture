@@ -63,6 +63,12 @@ with standard axioms.
   η = 0.011506, verified density ≤ 0.5057531, iteration 2 ≤ 0.5053932, iteration 3 ≤ 0.5051921, iteration 4 ≤ 0.5047980, iteration 5 **≤ 0.5040798**, the best strip bound on A3 so far (plain refinement
   stalled at 1/77 = 0.506494). 44 min per iteration; units `83` (A3, depth 1) and `84` (69 classes,
   depth 2) continue on the cluster.
+- **Widened extension automata (for the full window set): too coarse.** Replacing the set of
+  possible added columns by the product of its projections (`extension_skeleton_np(..., widen=True)`,
+  still sound) shrinks the full depth-1 automaton from 112 526 to 5 125 states, but on A3 it loses
+  most of the gain (up+down 1, coupled: 0.510000 against 0.506712 exact), and on the full set even
+  the upward automaton alone gives a product of 4.6·10⁶ edges. Extension on the full set needs a
+  better over-approximation or the cluster.
 - **Solver.** Coupled LPs make HiGHS's interior point stall (status unknown) and the crossover from
   there takes more than 45 min; PDLP solves the same LP (A3, up+down 1, 2·10⁵ edges) in 345 s.
   `strips._linprog` falls back to PDLP. Since every value is verified exactly, a stalled solution is
