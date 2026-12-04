@@ -146,6 +146,8 @@ with standard axioms.
   most of the gain (up+down 1, coupled: 0.510000 against 0.506712 exact), and on the full set even
   the upward automaton alone gives a product of 4.6·10⁶ edges. Extension on the full set needs a
   better over-approximation or the cluster.
+- **Refinement on top of depth-3 extension, 69 classes, uncoupled** (L = 12, 6 sequences per
+  iteration): 1/179 = 0.5027933 → 0.5023034 at iteration 1 (2.8·10⁵ edges, 42 min).
 - **Solver.** Coupled LPs make HiGHS's interior point stall (status unknown) and the crossover from
   there takes more than 45 min; PDLP solves the same LP (A3, up+down 1, 2·10⁵ edges) in 345 s.
   `strips._linprog` falls back to PDLP. Since every value is verified exactly, a stalled solution is
