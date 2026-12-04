@@ -182,7 +182,7 @@ tight sets; the axial gauge explains why strips are the right setting); ergodic 
 (bounded measurable or vector sub-actions); tropical tensor networks (regular potentials are
 tropical matrix-product states; truncated corner-transfer iterations can propose skeletons). These
 guide feature choice; none is a proof route by itself. Correction to note: HB is not a form of
-hyperuniformity in 2D [OS rem:hyperuniform]; fix the companion note.
+hyperuniformity in 2D [OS rem:hyperuniform]; companion note fixed (2026-12-04).
 
 ### Programme V: search less, search better
 
@@ -229,7 +229,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 |---|---|---|
 | P.1 | Coulomb-gauge field on random X/Y tilings and rotor-slot ground states [OS heur:coulomb] | ☐ |
 | P.2 | Discrepancy ratio on large random ground states | ☑ no growth: random slot configurations ρ = 4/5 at every size to 56×56; random X/Y tilings only L/(L+1) from cut stator lines (`search/discrepancy_ratio.py`) |
-| P.3 | Stable finite theorems into `paper/half_boundary`; hyperuniformity correction in the companion note | ◐ |
+| P.3 | Stable finite theorems into `paper/half_boundary`; hyperuniformity correction in the companion note | ◐ correction done (§8 "Screening is not hyperuniformity") |
 
 **Decision tree** [OS §9]. 1.1 succeeds → 1.3 with confidence. 1.1 fails while the thin sector LP
 reaches 1/2 at height 14 → local information suffices but finite memory does not compress it; try

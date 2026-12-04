@@ -235,7 +235,7 @@ statement & status\\
 \cref{prop:gnorm} ($G$-norm form), \cref{prop:logistic} (logistic potentials) & proved\\
 \cref{rem:giusti} (Giusti, Born--Infeld) & cited, as analogy only\\
 \cref{prop:weakHB} (sub-area discrepancy suffices) & proved\\
-random-field and hyperuniformity remarks (\cref{sec:risk}) & \textbf{heuristic}\\
+random-field and screening remarks (\cref{sec:risk}) & \textbf{heuristic}\\
 \cref{prop:flip} (flippable cycles) & proved; local part in Lean\\
 \cref{conj:repair} (bounded repair) & \textbf{open}; \cref{prop:repairHB} proved\\
 \cref{q:finitetight} (finite tight sets) & \textbf{answered}: yes, a $2\times2$ stator block on a $5\times160$ torus\\
@@ -1661,12 +1661,15 @@ boxes up to $8\times8$~\cite{GoLDC} indicates that they are strongly correlated.
 the risk. HB requires \emph{perfect screening} of charge at every scale, and the positive-entropy
 families of ground states (\cref{q:rough}) are where long-wavelength fluctuations could appear.
 
-\paragraph{Screening as hyperuniformity.} On a density-$\tfrac12$ torus, \cref{prop:gnorm} gives
-$|q(Q)|\le|\bd Q|$ for every $Q$: charge fluctuations are deterministically bounded by perimeter.
-This is a strong, deterministic form of what Torquato and Stillinger call
-\emph{hyperuniformity}, in which number variances grow like surface area rather than
-volume~\cite{TorquatoStillinger}. The diagnostic E9 of \cref{sec:program} measures how close large
-ground states come to this bound.
+\paragraph{Screening is not hyperuniformity.} On a density-$\tfrac12$ torus, \cref{prop:gnorm} gives
+$|q(Q)|\le|\bd Q|$ for every $Q$: the charge of every region is deterministically bounded by its
+perimeter. This resembles what Torquato and Stillinger call \emph{hyperuniformity}, in which number
+variances grow more slowly than volume~\cite{TorquatoStillinger}, but in two dimensions the two
+notions are independent. For an $n\times n$ box the bound allows $q(Q)^2$ up to $16n^2$, which is of
+the order of the area, so HB does not imply hyperuniformity. Conversely, a hyperuniform field can
+have rare regions whose charge exceeds their perimeter, so hyperuniformity does not imply HB. The
+diagnostic that matches HB is the discrepancy ratio $\max_Q|q(Q)|/|\bd Q|$. E9 of
+\cref{sec:program} measures it on large ground states.
 
 \paragraph{Consequence for strategy.} If HB were to fail through slow discrepancy growth while the
 density conjecture holds, \cref{prop:weakHB} identifies the natural fallback: a perimeter bound
