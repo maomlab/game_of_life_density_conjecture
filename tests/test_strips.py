@@ -1,0 +1,58 @@
+"""Open strips and regular certificates (gol_density.strips)."""
+from fractions import Fraction
+
+import numpy as np
+
+from gol_density import pairwin, strips as S
+
+
+def test_letters_round_trip():
+    W = S.window_set("A3")
+    for code in map(int, W[:200]):
+        l, m, r = S.window_letters(code)
+        back = 0
+        for i, d in zip((-1, 0, 1), (l, m, r)):
+            for row in (-1, 0, 1):
+                for t in (0, 1):
+                    if (d >> ((row + 1) + 3 * t)) & 1:
+                        back |= 1 << pairwin.bit_index(i, row, t)
+        assert back == code
+        # the two row pairs of the middle letter share the middle row
+        assert (S.top(m) >> 1) & 1 == S.bot(m) & 1 and (S.top(m) >> 3) & 1 == (S.bot(m) >> 2) & 1
+
+
+def test_trivial_skeleton_a3_value_and_brute_force():
+    W = S.window_set("A3")
+    sk = S.trivial_skeleton()
+    c = S.solve(W, sk)
+    assert Fraction(c.eta).limit_denominator(100) == Fraction(1, 11)
+    assert S.verify(W, sk, c, wmax=3) > -1e-7
+
+
+def test_coupling_helps_and_fake_decodes():
+    W = S.window_set("A3")
+    sk = S.trivial_skeleton()
+    c = S.solve(W, sk, couple=S.symmetry_tables(["rot"]))
+    assert Fraction(c.eta).limit_denominator(100) == Fraction(1, 31)
+    bands = S.fake_cycles(c)
+    assert bands and abs(sum(w * len(l) for w, l, _ in bands) - 1) < 0.15  # greedy decomposition leaves a small rest
+    # the bands are genuine 3-row strips: every column triple is an A3 window
+    Wset = set(map(int, W))
+    for w, letters, _ in bands[:5]:
+        p = len(letters)
+        for j in range(p):
+            l, m, r = letters[j - 1], letters[j], letters[(j + 1) % p]
+            code = 0
+            for i, d in zip((-1, 0, 1), (l, m, r)):
+                for row in (-1, 0, 1):
+                    for t in (0, 1):
+                        if (d >> ((row + 1) + 3 * t)) & 1:
+                            code |= 1 << pairwin.bit_index(i, row, t)
+            assert code in Wset
+
+
+def test_bounded_potentials_cost_one_minus_beta():
+    # stator lines (q = 2n, |dQ| = 2n + 2) force eta >= 1 - beta in q <= 2 eta |Q| + beta |dQ|
+    W = S.window_set("A3")
+    eta, osc = S.solve_bulk(W, S.trivial_skeleton(), 0.5)
+    assert eta >= 1 - 0.5 - 1e-9

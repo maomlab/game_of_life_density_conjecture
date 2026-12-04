@@ -1,0 +1,515 @@
+"""Open strips and regular (finite-state) certificates (ROADMAP Programme I; OS = paper/period2_open_strips).
+
+An *open strip of width w* is the column set {1..w} with the period-2 rule imposed there and the two
+side columns 0 and w+1 free.  A row transition is read column by column: a *column letter* is the
+3 x 1 block of rows (i-1, i, i+1) in both generations, 6 bits,
+
+    bit (r + 1) + 3 t      (row offset r in {-1, 0, 1}, generation t),
+
+and the transition is valid if the pair window (pairwin encoding) at every interior column lies in
+a given set W of codes (the admissible codes for the full problem, an allowed set for a sector).
+Restrictions of plane configurations are valid, so every bound below holds in the plane.
+
+A *skeleton* is a deterministic automaton over the 16 *row-pair letters* (the 2 x 1 block of two
+consecutive rows in both generations, bit (r) + 2 t for r in {0, 1}), started at the left side column.
+A *regular potential* is P(u) = sum_j phi(k_j, u_j) + psi(k_{w+2}) on the run k of the skeleton over
+the row pair u.  It is a certificate with slack eta and level C if, for every width w and every
+valid transition u -> u',
+
+    P(u') >= P(u) + sum_{interior j} (chi_j - eta) - C,         chi = +1 (stator), -1 (dead), 0,
+
+which gives lambda(w) <= eta w + C and hence density <= 1/2 + eta / 2 in the plane (OS thm:stripbound);
+eta = 0 proves the conjecture (on the sector).  For a fixed skeleton the best eta is one finite LP on
+the product of the window automaton with two copies of the skeleton (OS prop:LP): vertices are
+(last two column letters, k, k') and the LP asks for a potential h with h(t) - h(s) <= weight on every
+edge, h(start) = 0, h(terminal) >= -C.  Its dual is a *skeleton fake*: a circulation on product edges
+with mean excess eta, whose (skeleton state, row-pair letter) statistics agree on the top and the
+bottom row pair.
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+from dataclasses import dataclass, field
+
+import numpy as np
+import scipy.sparse as sp
+from scipy.optimize import linprog
+
+from . import allowed, pairwin
+
+
+# ----------------------------------------------------------------------------------------------
+# letters and windows
+
+def window_letters(code: int) -> tuple[int, int, int]:
+    """Split a pair-window code into its left, middle and right column letters."""
+    out = []
+    for i in (-1, 0, 1):
+        d = 0
+        for r in (-1, 0, 1):
+            for t in (0, 1):
+                if (code >> pairwin.bit_index(i, r, t)) & 1:
+                    d |= 1 << ((r + 1) + 3 * t)
+        out.append(d)
+    return tuple(out)
+
+
+def top(d: int) -> int:
+    """Row-pair letter of rows (i-1, i) of a column letter."""
+    return sum(((d >> ((r + 1) + 3 * t)) & 1) << ((r + 1) + 2 * t) for r in (-1, 0) for t in (0, 1))
+
+
+def bot(d: int) -> int:
+    """Row-pair letter of rows (i, i+1) of a column letter."""
+    return sum(((d >> ((r + 1) + 3 * t)) & 1) << (r + 2 * t) for r in (0, 1) for t in (0, 1))
+
+
+def chi_of_letter(d: int) -> int:
+    """Excess of the middle cell of a column letter: +1 stator, -1 dead, 0 rotor."""
+    a, b = (d >> 1) & 1, (d >> 4) & 1
+    return 1 if a and b else -1 if not a and not b else 0
+
+
+def window_set(name: str = "full", extra_classes=()) -> np.ndarray:
+    """Codes allowed at interior columns: 'full' = all admissible codes, or an allowed-set name."""
+    if name == "full":
+        tab = pairwin.admissible_table()
+    else:
+        tab = allowed.allowed_table(name, extra_classes=extra_classes)
+    return np.flatnonzero(tab)
+
+
+# ----------------------------------------------------------------------------------------------
+# skeletons
+
+class Skeleton:
+    """Deterministic automaton over the 16 row-pair letters, built lazily: ``fn(state, g)`` gives the
+    next state (any hashable), ``start`` the initial one.  States are numbered as they are reached;
+    0 is the start.  ``step(k, g)`` works on numbers."""
+
+    def __init__(self, fn, start, label=""):
+        self.fn, self.label = fn, label
+        self.states = [start]
+        self.index = {start: 0}
+        self.cache = {}
+
+    def step(self, k: int, g: int) -> int:
+        key = (k, g)
+        if key not in self.cache:
+            n = self.fn(self.states[k], g)
+            if n not in self.index:
+                self.index[n] = len(self.states)
+                self.states.append(n)
+            self.cache[key] = self.index[n]
+        return self.cache[key]
+
+    @property
+    def K(self) -> int:
+        return len(self.states)
+
+
+def trivial_skeleton() -> Skeleton:
+    return Skeleton(lambda s, g: s, (), "trivial")
+
+
+def local_skeleton(m: int) -> Skeleton:
+    """Remembers the last m row-pair letters."""
+    if m == 0:
+        return trivial_skeleton()
+    return Skeleton(lambda s, g: (s + (g,))[-m:], (), f"local{m}")
+
+
+def counter_skeleton(letters, p: int) -> Skeleton:
+    """Counts the row-pair letters in ``letters`` modulo p."""
+    T = frozenset(letters)
+    return Skeleton(lambda s, g: (s + (g in T)) % p, 0, f"count{p}[{sorted(T)}]")
+
+
+def marker_skeleton(classify) -> Skeleton:
+    """Remembers ``classify(g)`` of the last letter for which it is not None."""
+    return Skeleton(lambda s, g: s if classify(g) is None else classify(g), None, "marker")
+
+
+def product_skeleton(*parts: Skeleton) -> Skeleton:
+    """Run several automata side by side (states: tuples of their state numbers)."""
+    return Skeleton(lambda s, g: tuple(p.step(k, g) for p, k in zip(parts, s)), tuple(0 for _ in parts),
+                    " x ".join(p.label for p in parts))
+
+
+# ----------------------------------------------------------------------------------------------
+# the product graph
+
+@dataclass
+class Product:
+    nverts: int                           # vertex 0 = start, 1 = terminal
+    verts: list                           # descriptions
+    edges: list                           # (s, t, kind, data): kind 'step' (k, k', c, chi or None) or 'term' (k, k')
+    K: int
+
+
+def build_product(W: np.ndarray, skel: Skeleton) -> Product:
+    """Reachable and co-reachable part of the product graph for window set W and skeleton."""
+    by_pair = defaultdict(list)            # (left, mid) -> [(right, chi of mid)]
+    left_pairs = defaultdict(set)          # left -> {mid}
+    for code in map(int, W):
+        l, m, r = window_letters(code)
+        by_pair[(l, m)].append((r, chi_of_letter(m), code))
+        left_pairs[l].add(m)
+    st = skel.step
+    verts = [("start",), ("terminal",)]
+    index = {("start",): 0, ("terminal",): 1}
+
+    def vid(v):
+        if v not in index:
+            index[v] = len(verts)
+            verts.append(v)
+            todo.append(v)
+        return index[v]
+
+    edges = []
+    todo = []
+    for d0 in left_pairs:                  # start -> ('1', d0, k, k')
+        k, kk = st(0, top(d0)), st(0, bot(d0))
+        edges.append((0, vid(("1", d0, k, kk)), "step", (0, 0, d0, None, None)))
+    while todo:
+        v = todo.pop()
+        s = index[v]
+        if v[0] == "1":
+            _, d0, k, kk = v
+            for d1 in left_pairs[d0]:
+                n = ("2u", d0, d1, st(k, top(d1)), st(kk, bot(d1)))
+                edges.append((s, vid(n), "step", (k, kk, d1, None, None)))
+        else:
+            _, a, b, k, kk = v
+            for c, chi, code in by_pair.get((a, b), ()):
+                n = ("2c", b, c, st(k, top(c)), st(kk, bot(c)))
+                edges.append((s, vid(n), "step", (k, kk, c, chi, code)))
+            if v[0] == "2c":
+                edges.append((s, 1, "term", (k, kk)))
+    # co-reachability to the terminal
+    rev = defaultdict(list)
+    for e, (s, t, _, _) in enumerate(edges):
+        rev[t].append(s)
+    alive = {1}
+    stack = [1]
+    while stack:
+        t = stack.pop()
+        for s in rev[t]:
+            if s not in alive:
+                alive.add(s)
+                stack.append(s)
+    edges = [e for e in edges if e[0] in alive and e[1] in alive]
+    return Product(len(verts), verts, edges, skel.K)
+
+
+# ----------------------------------------------------------------------------------------------
+# the LP
+
+@dataclass
+class StripCert:
+    eta: float
+    C: float
+    phi: np.ndarray                       # (K, 16)
+    psi: np.ndarray                       # (K,)
+    h: np.ndarray
+    dual: np.ndarray                      # flow on product edges
+    product: Product
+    status: str
+
+
+def symmetry_tables(names=("rot", "flip", "swap")) -> list[np.ndarray]:
+    """Permutation tables of window codes for the coupling: 90-degree rotation, reflection
+    (i -> -i), exchange of the generations."""
+    out = []
+    for n in names:
+        if n == "rot":
+            out.append(pairwin.rot90_table())
+        elif n == "swap":
+            out.append(pairwin.phase_swap_table())
+        elif n == "flip":
+            out.append(pairwin._permute(np.arange(pairwin.NCODES, dtype=np.int64), lambda q: (-q[0], q[1], q[2])))
+    return out
+
+
+def solve(W: np.ndarray, skel: Skeleton, eta: float | None = None, C_weight: float = 1e-4,
+          product: Product | None = None, bound: float = 1e3, couple=(), method: str = "highs") -> StripCert:
+    """Minimize eta (+ C_weight * C) over regular potentials on the skeleton; if eta is given,
+    fix it and minimize C.  Variables: phi (used (k, g) pairs), psi, h (vertices), eta, C, and for
+    each coupling table T a function g_T on the window codes, entering the bulk inequality as
+    g_T(w) - g_T(T w).  Coupling is sound because a maximizing invariant measure can be averaged over
+    the symmetries, which makes these terms vanish in expectation, and the strip bound only needs
+    expectations (ROADMAP, Programme I)."""
+    P = product or build_product(W, skel)
+    K = skel.K
+    var = {}
+
+    def v(key):
+        if key not in var:
+            var[key] = len(var)
+        return var[key]
+
+    v("eta"), v("C"), v(("h", 0)), v(("h", 1))
+    Wset = set(map(int, W))
+    rows, cols, vals, rhs = [], [], [], []
+    for r, (s, t, kind, data) in enumerate(P.edges):
+        coef = defaultdict(float)
+        coef[v(("h", t))] += 1.0
+        coef[v(("h", s))] -= 1.0
+        if kind == "step":
+            k, kk, c, chi, code = data
+            coef[v(("phi", kk, bot(c)))] -= 1.0
+            coef[v(("phi", k, top(c)))] += 1.0
+            if chi is not None:
+                coef[v("eta")] -= 1.0
+                for ti, T in enumerate(couple):
+                    img = int(T[code])
+                    assert img in Wset, "window set not closed under the coupling"
+                    coef[v(("g", ti, code))] -= 1.0
+                    coef[v(("g", ti, img))] += 1.0
+                rhs.append(-float(chi))
+            else:
+                rhs.append(0.0)
+        else:
+            k, kk = data
+            coef[v(("psi", kk))] -= 1.0
+            coef[v(("psi", k))] += 1.0
+            rhs.append(0.0)
+        for j, x in coef.items():
+            if x != 0.0:
+                rows.append(r)
+                cols.append(j)
+                vals.append(x)
+    nr = len(P.edges)
+    rows += [nr, nr]
+    cols += [v(("h", 1)), v("C")]
+    vals += [-1.0, -1.0]
+    rhs.append(0.0)
+    nvar = len(var)
+    A = sp.csr_matrix((vals, (rows, cols)), shape=(nr + 1, nvar))
+    cvec = np.zeros(nvar)
+    lo = np.full(nvar, -bound)
+    hi = np.full(nvar, bound)
+    lo[var[("h", 0)]] = hi[var[("h", 0)]] = 0.0
+    lo[var["C"]], hi[var["C"]] = 0.0, np.inf
+    if eta is None:
+        cvec[var["eta"]] = 1.0
+        cvec[var["C"]] = C_weight
+        lo[var["eta"]], hi[var["eta"]] = 0.0, 1.0
+    else:
+        cvec[var["C"]] = 1.0
+        lo[var["eta"]] = hi[var["eta"]] = eta
+    res = linprog(cvec, A_ub=A, b_ub=np.array(rhs), bounds=list(zip(lo, hi)), method=method)
+    if res.status != 0:
+        return StripCert(np.nan, np.nan, None, None, None, None, P, res.message)
+    x = res.x
+    phi = np.zeros((K, 16))
+    psi = np.zeros(K)
+    h = np.zeros(P.nverts)
+    g = {}
+    for key, j in var.items():
+        if isinstance(key, tuple):
+            if key[0] == "phi":
+                phi[key[1], key[2]] = x[j]
+            elif key[0] == "psi":
+                psi[key[1]] = x[j]
+            elif key[0] == "h":
+                h[key[1]] = x[j]
+            elif key[0] == "g":
+                g[key[1:]] = x[j]
+    dual = -res.ineqlin.marginals[:nr]
+    cert = StripCert(float(x[var["eta"]]), float(x[var["C"]]), phi, psi, h, dual, P, "optimal")
+    cert.g = g
+    return cert
+
+
+def verify(W: np.ndarray, skel: Skeleton, cert: StripCert, wmax: int = 4) -> float:
+    """Brute-force check on small widths: the largest violation of
+    P(u') - P(u) - sum (chi - eta) + C >= 0 over all valid transitions of widths 1..wmax
+    (side columns any letter consistent with some window).  Returns the worst slack (>= -1e-7 ok)."""
+    by_pair = defaultdict(list)
+    left_pairs = defaultdict(set)
+    for code in map(int, W):
+        l, m, r = window_letters(code)
+        by_pair[(l, m)].append((r, chi_of_letter(m)))
+        left_pairs[l].add(m)
+    worst = np.inf
+    assert not getattr(cert, "g", None), "verify() checks uncoupled certificates only"
+    phi, psi, st = cert.phi, cert.psi, skel.step
+
+    def rec(word_last2, k, kk, acc, depth, checked):
+        nonlocal worst
+        if checked and depth >= 3:
+            worst = min(worst, acc + psi[kk] - psi[k] + cert.C)
+        if depth >= wmax + 2:
+            return
+        a, b = word_last2
+        for c, chi in by_pair.get((a, b), ()):
+            rec((b, c), st(k, top(c)), st(kk, bot(c)),
+                acc + phi[kk, bot(c)] - phi[k, top(c)] - (chi - cert.eta), depth + 1, True)
+
+    for d0 in left_pairs:
+        k0, kk0 = st(0, top(d0)), st(0, bot(d0))
+        a0 = phi[0, bot(d0)] - phi[0, top(d0)]
+        for d1 in left_pairs[d0]:
+            rec((d0, d1), st(k0, top(d1)), st(kk0, bot(d1)),
+                a0 + phi[kk0, bot(d1)] - phi[k0, top(d1)], 2, False)
+    return worst
+
+
+# ----------------------------------------------------------------------------------------------
+# skeleton fakes and refinement (OS prop:cegar)
+
+def fake_cycles(cert: StripCert, maxcycles: int = 200, tol: float = 1e-9):
+    """Decompose the dual circulation on checked edges into cycles (horizontally periodic 3-row
+    bands).  Returns [(weight, [column letters], mean chi)] in order of extraction."""
+    P = cert.product
+    rem = {}
+    out_edges = defaultdict(list)
+    for i, (s, t, kind, data) in enumerate(P.edges):
+        if kind == "step" and data[3] is not None and cert.dual[i] > tol and t > 1:
+            rem[i] = cert.dual[i]
+            out_edges[s].append(i)
+    cycles = []
+    while rem and len(cycles) < maxcycles:
+        i0 = max(rem, key=rem.get)
+        path, seen = [i0], {P.edges[i0][0]: 0}
+        cur = P.edges[i0][1]
+        ok = True
+        while cur not in seen:
+            seen[cur] = len(path)
+            cand = [i for i in out_edges[cur] if rem.get(i, 0) > tol]
+            if not cand:
+                ok = False
+                break
+            j = max(cand, key=rem.get)
+            path.append(j)
+            cur = P.edges[j][1]
+        if not ok:
+            del rem[i0]
+            continue
+        cyc = path[seen[cur]:]
+        w = min(rem[i] for i in cyc)
+        for i in cyc:
+            rem[i] -= w
+            if rem[i] <= tol:
+                del rem[i]
+        letters = [P.edges[i][3][2] for i in cyc]
+        chis = [P.edges[i][3][3] for i in cyc]
+        cycles.append((w, letters, float(np.mean(chis))))
+    return cycles
+
+
+def band_picture(letters) -> list[str]:
+    """The three rows of a band (S stator, . dead, a/b rotor live in generation 0/1)."""
+    ch = lambda a, b: "S" if a and b else "." if not a and not b else "a" if a else "b"
+    return ["".join(ch((d >> (r + 1)) & 1, (d >> (r + 4)) & 1) for d in letters) for r in (-1, 0, 1)]
+
+
+def factor_skeleton(sequences, L: int) -> Skeleton:
+    """Remembers the longest suffix (length <= L) of the row read so far that is a factor of one of
+    the given cyclic sequences of row-pair letters (a factor automaton; state () = no match)."""
+    facts = set()
+    for seq in sequences:
+        p = len(seq)
+        ext = list(seq) * (L // p + 2)
+        for i in range(p):
+            for l in range(1, L + 1):
+                facts.add(tuple(ext[i:i + l]))
+
+    def fn(s, g):
+        s = (s + (g,))[-L:]
+        while s and s not in facts:
+            s = s[1:]
+        return s
+
+    return Skeleton(fn, (), f"factor{L}[{len(sequences)}]")
+
+
+def run_stats(skel: Skeleton, seq) -> dict:
+    """(state, letter) frequencies of the eventually periodic run of ``skel`` over the cyclic
+    sequence ``seq`` (per column, averaged over the run's period)."""
+    p = len(seq)
+    k = 0
+    seen = {}
+    starts = []
+    while k not in seen:                   # state at period boundaries
+        seen[k] = len(starts)
+        starts.append(k)
+        for g in seq:
+            k = skel.step(k, g)
+    cyc = starts[seen[k]:]
+    out = defaultdict(float)
+    for k0 in cyc:
+        k = k0
+        for g in seq:
+            out[(k, g)] += 1.0 / len(cyc)
+            k = skel.step(k, g)
+    return out
+
+
+def discrepancy(skel: Skeleton, bands) -> float:
+    """How strongly an automaton separates the top from the bottom row pairs of a skeleton fake:
+    sum over (state, letter) of |top frequency - bottom frequency|, bands weighted by the dual."""
+    tot = defaultdict(float)
+    for w, letters, _ in bands:
+        for (key, f) in run_stats(skel, [top(d) for d in letters]).items():
+            tot[key] += w * f
+        for (key, f) in run_stats(skel, [bot(d) for d in letters]).items():
+            tot[key] -= w * f
+    return float(sum(abs(v) for v in tot.values()))
+
+
+def solve_bulk(W: np.ndarray, skel: Skeleton, beta: float | None, product: Product | None = None,
+               method: str = "highs-ipm"):
+    """Bulk certificate with bounded potentials, for the size of HB violators (OS prop:size).
+
+    Only the checked edges between interior vertices are used: for every interior column of a
+    strip (at least two columns from its sides)
+        chi - eta <= phi(k', bot) - phi(k, top) + h(s) - h(t),
+    with phi and h in [0, beta].  Summing over a finite Q inside a strip that contains it with that
+    margin, the potentials telescope along columns (phi) and rows (h), so
+        2 chi(Q) = q(Q) <= 2 eta |Q| + beta |dQ|,
+    for every configuration (no coupling here: coupled certificates bound measures only).  With
+    q(Q) > |dQ| for an HB violator and |dQ| >= 4 sqrt|Q|: |Q| > 4 (1 - beta)^2 / eta^2.
+    Returns (eta, used beta)."""
+    P = product or build_product(W, skel)
+    var = {}
+
+    def v(key):
+        if key not in var:
+            var[key] = len(var)
+        return var[key]
+
+    v("eta")
+    rows, cols, vals, rhs = [], [], [], []
+    r = 0
+    for (s, t, kind, data) in P.edges:
+        if kind != "step" or data[3] is None or P.verts[s][0] != "2c" or t < 2 or P.verts[t][0] != "2c":
+            continue
+        k, kk, c, chi, code = data
+        coef = defaultdict(float)
+        coef[v(("h", t))] += 1.0
+        coef[v(("h", s))] -= 1.0
+        coef[v(("phi", kk, bot(c)))] -= 1.0
+        coef[v(("phi", k, top(c)))] += 1.0
+        coef[v("eta")] -= 1.0
+        for j, x in coef.items():
+            if x != 0.0:
+                rows.append(r)
+                cols.append(j)
+                vals.append(x)
+        rhs.append(-float(chi))
+        r += 1
+    nvar = len(var)
+    A = sp.csr_matrix((vals, (rows, cols)), shape=(r, nvar))
+    cvec = np.zeros(nvar)
+    cvec[var["eta"]] = 1.0
+    hi = beta if beta is not None else 1e3
+    bounds = [(0.0, hi)] * nvar
+    bounds[var["eta"]] = (0.0, 1.0)
+    res = linprog(cvec, A_ub=A, b_ub=np.array(rhs), bounds=bounds, method=method)
+    if res.status != 0:
+        return np.nan, beta
+    x = res.x
+    osc = max(x[j] for key, j in var.items() if key != "eta") - min(x[j] for key, j in var.items() if key != "eta")
+    return float(x[var["eta"]]), float(osc)

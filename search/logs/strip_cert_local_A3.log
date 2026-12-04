@@ -1,0 +1,12 @@
+# strip_cert.py local (2026-12-03): m-local skeletons on the A3 sector; floating LP optima (HiGHS).
+# uncoupled:
+A3 couple=- local m=0: eta=0.090909 (~1/11) density<=0.545455
+A3 couple=- local m=1: eta=0.090909 (~1/11) (a 1-local state is already in the window automaton)
+A3 couple=- local m=2: eta=0.032258 (~1/31) density<=0.516129   [= the window bound 16/31]
+A3 couple=- local m=3: eta=0.029240 (~5/171) density<=0.514620   [= the window bound 88/171]
+full couple=- local m=0,1: eta=1/11 (95 220 product edges)
+# coupled (rot, flip, swap):
+A3 coupled local m=0: eta=1/31; m=2: eta=1/31
+A3 couple=['rot', 'flip', 'swap'] local m=3: verts=2540 edges=10747 eta=0.024390 (~1/41) density<=0.512195 C=0.035 79s
+A3 couple=['rot', 'flip', 'swap'] local m=4: verts=9036 edges=46171 eta=0.015075 (~3/199) density<=0.507538 C=0.044 657s
+# [= the coupled thin values 21/41 at 3x4 and 0.507538 at 3x5: m-local strip = thin window of height m + 1, rotated]
