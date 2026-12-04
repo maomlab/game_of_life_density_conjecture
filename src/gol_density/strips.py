@@ -71,7 +71,13 @@ def chi_of_letter(d: int) -> int:
 
 
 def window_set(name: str = "full", extra_classes=()) -> np.ndarray:
-    """Codes allowed at interior columns: 'full' = all admissible codes, or an allowed-set name."""
+    """Codes allowed at interior columns: 'full' = all admissible codes, an allowed-set name, or
+    'classes:PATH' = the admissible codes of the classes listed in a JSON file (representatives)."""
+    if name.startswith("classes:"):
+        import json
+        reps = json.load(open(name.split(":", 1)[1]))
+        mem = pairwin.class_members([int(r) for r in reps])
+        return np.intersect1d(mem, np.flatnonzero(pairwin.admissible_table()))
     if name == "full":
         tab = pairwin.admissible_table()
     else:
@@ -513,3 +519,18 @@ def solve_bulk(W: np.ndarray, skel: Skeleton, beta: float | None, product: Produ
     x = res.x
     osc = max(x[j] for key, j in var.items() if key != "eta") - min(x[j] for key, j in var.items() if key != "eta")
     return float(x[var["eta"]]), float(osc)
+
+
+def upper_cell(g: int) -> int:
+    """State (2 bits) of the upper cell of a row-pair letter."""
+    return (g & 1) | (((g >> 2) & 1) << 1)
+
+
+def lower_cell(g: int) -> int:
+    """State (2 bits) of the lower cell of a row-pair letter."""
+    return ((g >> 1) & 1) | (((g >> 3) & 1) << 1)
+
+
+def projected_local_skeleton(m: int, proj=upper_cell, name="upper") -> Skeleton:
+    """Remembers the projections of the last m row-pair letters (e.g. one row of the pair)."""
+    return Skeleton(lambda s, g: (s + (proj(g),))[-m:], (), f"{name}{m}")
