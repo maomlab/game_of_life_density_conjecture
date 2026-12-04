@@ -30,7 +30,7 @@ def local(name, sy, ms):
         t = time.time()
         sk = S.local_skeleton(m)
         P = S.build_product(W, sk)
-        c = S.solve(W, sk, product=P, couple=T, method='highs-ipm')
+        c = S.solve(W, sk, product=P, couple=T, method='highspy-ipm')
         print(f'{name} couple={sy} local m={m}: verts={P.nverts} edges={len(P.edges)} eta={c.eta:.6f} '
               f'(~{Fraction(c.eta).limit_denominator(3000)}) density<={0.5 + c.eta / 2:.6f} C={c.C:.3f} '
               f'{time.time() - t:.0f}s', flush=True)
@@ -38,34 +38,18 @@ def local(name, sy, ms):
 
 def cegar(name, sy, L, iters, per):
     W, T = S.window_set(name), syms(sy)
-    chosen = []
-    sk = S.trivial_skeleton()
-    for it in range(iters):
-        t = time.time()
-        P = S.build_product(W, sk)
-        c = S.solve(W, sk, product=P, couple=T, method='highs-ipm')
-        bands = S.fake_cycles(c)
-        ev = S.verify_exact(c, T)
-        print(f'iter {it}: K={sk.K} verts={P.nverts} edges={len(P.edges)} eta={c.eta:.6f} '
-              f'(~{Fraction(c.eta).limit_denominator(5000)}) density<={0.5 + c.eta / 2:.6f} '
-              f'verified density<={float(Fraction(1, 2) + ev / 2):.7f} bands={len(bands)} {time.time() - t:.0f}s', flush=True)
+    for r in S.cegar_loop(W, T, L, iters, per):
+        bands = r["bands"]
+        print(f'iter {r["iteration"]}: K={r["K"]} verts={r["vertices"]} edges={r["edges"]} eta={r["eta"]:.6f} '
+              f'(~{Fraction(r["eta"]).limit_denominator(5000)}) density<={0.5 + r["eta"] / 2:.6f} '
+              f'verified density<={float(Fraction(1, 2) + r["verified_eta"] / 2):.7f} bands={len(bands)} '
+              f'{r["seconds"]:.0f}s', flush=True)
         for w, letters, mc in bands[:6]:
             pic = S.band_picture(letters)
             print(f'   band p={len(letters)} w={w:.4f} chi={mc:+.3f}  {pic[0]} / {pic[1]} / {pic[2]}', flush=True)
-        if c.eta < 1e-9:
-            break
-        cands = []
-        for w, letters, mc in bands:
-            if len(letters) > 3 * L:
-                continue
-            for sq in ([S.top(d) for d in letters], [S.bot(d) for d in letters]):
-                if sq not in chosen and sq not in cands:
-                    cands.append(sq)
-        scored = sorted(((S.discrepancy(S.factor_skeleton(chosen + [sq], L), bands), sq) for sq in cands),
-                        key=lambda x: -x[0])
-        print(f'   best new discrepancies: {[round(s, 4) for s, _ in scored[:per]]}', flush=True)
-        chosen += [sq for s, sq in scored[:per]]
-        sk = S.factor_skeleton(chosen, L)
+        if "new_discrepancies" in r:
+            print(f'   best new discrepancies: {[round(s, 4) for s in r["new_discrepancies"]]} '
+                  f'(build {r["t_build"]:.0f}s, LP {r["t_solve"]:.0f}s, scoring {r["t_score"]:.0f}s)', flush=True)
 
 
 def size(name, m):

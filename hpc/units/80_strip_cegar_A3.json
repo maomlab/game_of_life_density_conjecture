@@ -1,0 +1,18 @@
+{
+ "id": "strip-cegar-A3",
+ "kind": "strip-cegar",
+ "why": "ROADMAP 1.1: refinement of regular strip certificates on the A3 sector (coupled, factor automata of length 8). Locally 0.51613 -> 0.50819 -> 0.50735 -> 0.50649 (verified) in four iterations, 9 min per iteration at the fourth; the question is whether eta keeps falling toward 0 (sector theorem for all widths) or stalls. Each iteration is resumable; the chosen sequences are saved.",
+ "params": {
+  "window": "A3",
+  "couple": ["rot", "flip", "swap"],
+  "L": 8,
+  "per": 8,
+  "iterations": 30
+ },
+ "resources": {
+  "partition": "cpu",
+  "cpus": 16,
+  "mem_gb": 64,
+  "hours": 48
+ }
+}

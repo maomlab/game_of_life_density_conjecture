@@ -1,0 +1,2 @@
+full couple=rot,flip,swap local m=0: verts=5944 edges=95220 eta=0.032258 (~1/31) density<=0.516129 C=1.871 194s
+full couple=rot,flip,swap local m=2: verts=5944 edges=95220 eta=0.032258 (~1/31) density<=0.516129 C=0.000 174s

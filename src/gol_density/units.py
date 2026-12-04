@@ -780,6 +780,60 @@ def unit_sat_cubes(params: dict, outdir: Path, log) -> dict:
             "unsat": sat is None and not remaining, "interrupted": interrupted}
 
 
+def unit_strip_cegar(params: dict, outdir: Path, log) -> dict:
+    """Regular strip certificates by refinement (ROADMAP 1.1; ``strips.cegar_loop``), resumable.
+    params: window ("full", an allowed-set name such as "A3", or "classes:PATH" with PATH relative to
+    the unit file), couple (list of "rot", "flip", "swap"; default all three), L (factor length),
+    iterations, per (sequences added per iteration), method (default "highspy-ipm": HiGHS interior
+    point without crossover, ~9x faster than scipy's highs-ipm on these LPs).
+    Each iteration's eta is verified exactly (``strips.verify_exact``: rounded potentials, integer
+    maximum over the bulk edges); density <= 1/2 + verified_eta / 2 on the window set.  The chosen
+    sequences are saved after every iteration, so a resubmission continues where the last job
+    stopped; the best certificate is saved as ``best_cert.npz``."""
+    from . import strips as S
+
+    save_partial = params.get("_save_partial") or (lambda outcome: None)
+    name = params.get("window", "A3")
+    if name.startswith("classes:") and params.get("_unit_dir"):
+        path = name.split(":", 1)[1]
+        if not os.path.isabs(path) and not os.path.exists(path):
+            name = "classes:" + os.path.join(params["_unit_dir"], path)
+    W = S.window_set(name)
+    couple = S.symmetry_tables(params.get("couple", ["rot", "flip", "swap"]))
+    L, per = int(params.get("L", 8)), int(params.get("per", 8))
+    prev = params.get("_previous") or {}
+    rows = list(prev.get("iterations", []))
+    chosen = prev.get("chosen_next")
+    todo = int(params.get("iterations", 10)) - len(rows)
+    best = min((r["verified_eta"] for r in rows), default=None)
+    log(f"window set {name}: {len(W)} codes; couple {params.get('couple', ['rot', 'flip', 'swap'])}; "
+        f"L={L} per={per}; {len(rows)} iterations done earlier")
+    outcome = {}
+    for r in S.cegar_loop(W, couple, L, max(0, todo), per, chosen=chosen,
+                          method=params.get("method", "highspy-ipm")):
+        ev = r["verified_eta"]
+        row = {"iteration": len(rows), "K": r["K"], "edges": r["edges"], "eta": r["eta"],
+               "verified_eta": float(ev), "verified_eta_exact": str(ev),
+               "verified_density": float(Fraction(1, 2) + ev / 2), "seconds": r["seconds"],
+               "top_bands": [(w, S.band_picture(letters), mc) for w, letters, mc in r["bands"][:6]]}
+        rows.append(row)
+        log(f"iteration {row['iteration']}: K={r['K']} edges={r['edges']} eta={r['eta']:.6f} "
+            f"verified density <= {row['verified_density']:.7f} ({r['seconds']:.0f}s)")
+        if best is None or ev < best:
+            best = ev
+            c = r["cert"]
+            np.savez_compressed(outdir / "best_cert.npz", phi=c.phi, psi=c.psi, eta=c.eta, C=c.C,
+                                chosen=json.dumps(r["chosen"]), L=L)
+        outcome = {"window": name, "L": L, "per": per, "iterations": rows,
+                   "chosen_next": r.get("chosen_next", r["chosen"]),
+                   "best_verified_density": float(Fraction(1, 2) + best / 2)}
+        save_partial(outcome)
+    if not outcome:
+        outcome = {"window": name, "L": L, "per": per, "iterations": rows, "chosen_next": chosen,
+                   "best_verified_density": float(Fraction(1, 2) + best / 2) if best is not None else None}
+    return outcome
+
+
 KINDS = {
     "selftest": unit_selftest,
     "pdhg-bench": unit_pdhg_bench,
@@ -789,6 +843,7 @@ KINDS = {
     "hall-family": unit_hall_family,
     "lean-build": unit_lean_build,
     "sat-cubes": unit_sat_cubes,
+    "strip-cegar": unit_strip_cegar,
 }
 
 

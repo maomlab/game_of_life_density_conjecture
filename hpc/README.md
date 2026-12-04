@@ -49,6 +49,18 @@ Status as of 2026-12-01.
 | `11_thin_A3_3x12` | gpu | 1 | 16 | 400 GB | 48 h | the support at 3×12 only; the value follows from 3×11 by monotonicity. Since the resume fix each job continues the iteration count (12 736 → 25 472 → 38 208 → 50 944); KKT about 10⁻⁵, value 0.5012935, bound 0.5012986 |
 | `50_lean_clean_build` | bigmem | – | 48 | 700 GB | 24 h | the whole Lean library builds from scratch; axioms audited (reproducibility) |
 
+### Strip certificates (new, 2026-12-04)
+
+| unit | queue | GPUs | CPUs | memory | time | what it decides |
+|---|---|---|---|---|---|---|
+| `81_strip_cegar_S69` | cpu | – | 16 | 64 GB | 48 h | ROADMAP 1.1, known-answer test: refinement on the 69 classes whose true answer is η = 0. Locally 1/59 → 1/77 in four iterations. Submit first |
+| `80_strip_cegar_A3` | cpu | – | 16 | 64 GB | 48 h | ROADMAP 1.1 on the A3 sector: verified 0.51613 → 0.50649 in four local iterations; does η keep falling? |
+| `82_strip_cegar_full` | cpu | – | 32 | 256 GB | 96 h | the same on all admissible windows: verified η < 0.0165 is a new plane bound below 0.50825 |
+
+Kind `strip-cegar` (`units.unit_strip_cegar`): one LP per iteration, each verified exactly; the chosen
+row-pair sequences are saved after every iteration, so chains of 4-hour jobs continue where they
+stopped (an iteration cut off by the job limit is redone). Iterations grow from minutes to hours.
+
 ### Withdrawn
 
 * `41` (exact A3 at 3×9): the local run finished, 1105/2199.

@@ -1,0 +1,18 @@
+{
+ "id": "strip-cegar-full",
+ "kind": "strip-cegar",
+ "why": "ROADMAP 1.1 on all admissible windows: a verified eta < 0.0165 here is a new plane bound below the 0.50825 of Lean (density <= 1/2 + eta/2 for every period-2 oscillator). The trivial skeleton uncoupled gives 1/11 in 22 s; with coupling the first LP takes more than 40 min locally (135k coupling variables), so this needs the cluster.",
+ "params": {
+  "window": "full",
+  "couple": ["rot", "flip", "swap"],
+  "L": 8,
+  "per": 8,
+  "iterations": 20
+ },
+ "resources": {
+  "partition": "cpu",
+  "cpus": 32,
+  "mem_gb": 256,
+  "hours": 96
+ }
+}

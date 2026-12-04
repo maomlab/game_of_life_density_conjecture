@@ -1,0 +1,18 @@
+{
+ "id": "strip-cegar-S69",
+ "kind": "strip-cegar",
+ "why": "ROADMAP 1.1, known-answer test: the 69 classes of the 3x10 optimum have density exactly 1/2 at heights 14-15 (unit 13), so eta = 0 is the right answer. Locally 1/59 -> 1/59 -> 1/71 -> 1/77 in four iterations. Convergence to 0 here is the test the refinement method must pass before its A3 and full numbers mean anything.",
+ "params": {
+  "window": "classes:data/support_A2D_3x10.json",
+  "couple": ["rot", "flip", "swap"],
+  "L": 12,
+  "per": 6,
+  "iterations": 30
+ },
+ "resources": {
+  "partition": "cpu",
+  "cpus": 16,
+  "mem_gb": 64,
+  "hours": 48
+ }
+}

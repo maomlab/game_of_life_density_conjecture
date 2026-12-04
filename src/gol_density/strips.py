@@ -88,6 +88,9 @@ def window_set(name: str = "full", extra_classes=()) -> np.ndarray:
 # ----------------------------------------------------------------------------------------------
 # skeletons
 
+DEAD = ("dead",)        # absorbing reject state of a skeleton: transitions into it are not constrained
+
+
 class Skeleton:
     """Deterministic automaton over the 16 row-pair letters, built lazily: ``fn(state, g)`` gives the
     next state (any hashable), ``start`` the initial one.  States are numbered as they are reached;
@@ -113,6 +116,9 @@ class Skeleton:
     def K(self) -> int:
         return len(self.states)
 
+    def dead(self, k: int) -> bool:
+        return self.states[k] == DEAD
+
 
 def trivial_skeleton() -> Skeleton:
     return Skeleton(lambda s, g: s, (), "trivial")
@@ -137,9 +143,100 @@ def marker_skeleton(classify) -> Skeleton:
 
 
 def product_skeleton(*parts: Skeleton) -> Skeleton:
-    """Run several automata side by side (states: tuples of their state numbers)."""
-    return Skeleton(lambda s, g: tuple(p.step(k, g) for p, k in zip(parts, s)), tuple(0 for _ in parts),
-                    " x ".join(p.label for p in parts))
+    """Run several automata side by side (states: tuples of their state numbers); dead as soon as
+    one part is dead."""
+    def fn(s, g):
+        if s == DEAD:
+            return DEAD
+        n = tuple(p.step(k, g) for p, k in zip(parts, s))
+        return DEAD if any(p.dead(k) for p, k in zip(parts, n)) else n
+    return Skeleton(fn, tuple(0 for _ in parts), " x ".join(p.label for p in parts))
+
+
+def minimize(skel: Skeleton, label: str | None = None) -> Skeleton:
+    """The minimal deterministic automaton equivalent to ``skel`` for the purposes of the product
+    graph: states are merged when they agree on death after every word (Moore refinement on the
+    reachable part; the potential then lives on the classes).  Explores the whole reachable state
+    space, so use it for automata of moderate size."""
+    seen, order = {0}, [0]
+    i = 0
+    while i < len(order):
+        k = order[i]
+        i += 1
+        for g in range(16):
+            n = skel.step(k, g)
+            if n not in seen:
+                seen.add(n)
+                order.append(n)
+    cls = {k: (1 if skel.dead(k) else 0) for k in order}
+    while True:
+        sig = {k: (cls[k],) + tuple(cls[skel.step(k, g)] for g in range(16)) for k in order}
+        ids = {}
+        new = {k: ids.setdefault(sig[k], len(ids)) for k in order}
+        if len(ids) == len(set(cls.values())):
+            break
+        cls = new
+    dead_cls = {cls[k] for k in order if skel.dead(k)}
+    table = {}
+    for k in order:
+        table[cls[k]] = tuple(cls[skel.step(k, g)] for g in range(16))
+    rep = lambda c: DEAD if c in dead_cls else c                    # noqa: E731
+    start = cls[0]
+
+    def fn(s, g):
+        if s == DEAD:
+            return DEAD
+        return rep(table[s][g])
+    return Skeleton(fn, rep(start), label or f"min({skel.label})")
+
+
+def extension_skeleton(W, depth: int = 1, direction: str = "up") -> Skeleton:
+    """Accepts a row pair iff it extends by ``depth`` rows above ("up") or below ("down") with the
+    rule holding on the interior columns of every row strictly inside the extended band, i.e. on
+    the upper row of the pair and the added rows except the outermost (dead otherwise).  States:
+    the set of possible last two columns of the added rows.  Restrictions of plane configurations
+    always extend, so transitions whose top pair does not extend upward or whose bottom pair does
+    not extend downward need no inequality: the certificate stays sound, and the fakes must now be
+    bands of height 3 + 2 depth (both directions used).  Extendability is regular but not local,
+    so even the trivial potential with this skeleton is not a window certificate."""
+    triples = set()
+    for code in map(int, W):
+        triples.add(window_letters(code))
+
+    def letter3(col, r):          # 3-row column letter (rows r-1, r, r+1) of a column tuple
+        d = 0
+        for i, rr in enumerate((r - 1, r, r + 1)):
+            a, b = col[rr]
+            d |= a << i | b << (i + 3)
+        return d
+
+    def pair_rows(g):             # row-pair letter -> ((row0 gen0, gen1), (row1 gen0, gen1))
+        return ((g & 1, (g >> 2) & 1), ((g >> 1) & 1, (g >> 3) & 1))
+
+    flip = lambda g: ((g & 1) << 1) | ((g >> 1) & 1) | ((g & 4) << 1) | ((g >> 1) & 4)  # noqa: E731
+    import itertools
+    auxes = list(itertools.product([(0, 0), (1, 0), (0, 1), (1, 1)], repeat=depth))
+
+    def fn(s, g):
+        if s == DEAD:
+            return DEAD
+        if direction == "down":   # mirror: the added rows go above the flipped pair
+            g = flip(g)
+        n, S = s
+        r0, r1 = pair_rows(g)
+        cols = [tuple(aux) + (r0, r1) for aux in auxes]     # rows 0..depth-1 added, then the pair
+        out = set()
+        for prev, cur in (S if n else [(None, None)]):
+            for new in cols:
+                if n >= 2 and not all((letter3(prev, r), letter3(cur, r), letter3(new, r)) in triples
+                                      for r in range(1, depth + 1)):
+                    continue
+                out.add((cur, new))
+        if not out:
+            return DEAD
+        return (min(n + 1, 2), frozenset(out))
+
+    return minimize(Skeleton(fn, (0, frozenset()), f"ext{depth}{direction}"), f"ext{depth}{direction}")
 
 
 # ----------------------------------------------------------------------------------------------
@@ -174,8 +271,11 @@ def build_product(W: np.ndarray, skel: Skeleton) -> Product:
 
     edges = []
     todo = []
+    dead = skel.dead
     for d0 in left_pairs:                  # start -> ('1', d0, k, k')
         k, kk = st(0, top(d0)), st(0, bot(d0))
+        if dead(k) or dead(kk):
+            continue
         edges.append((0, vid(("1", d0, k, kk)), "step", (0, 0, d0, None, None)))
     while todo:
         v = todo.pop()
@@ -184,11 +284,15 @@ def build_product(W: np.ndarray, skel: Skeleton) -> Product:
             _, d0, k, kk = v
             for d1 in left_pairs[d0]:
                 n = ("2u", d0, d1, st(k, top(d1)), st(kk, bot(d1)))
+                if dead(n[3]) or dead(n[4]):
+                    continue
                 edges.append((s, vid(n), "step", (k, kk, d1, None, None)))
         else:
             _, a, b, k, kk = v
             for c, chi, code in by_pair.get((a, b), ()):
                 n = ("2c", b, c, st(k, top(c)), st(kk, bot(c)))
+                if dead(n[3]) or dead(n[4]):
+                    continue
                 edges.append((s, vid(n), "step", (k, kk, c, chi, code)))
             if v[0] == "2c":
                 edges.append((s, 1, "term", (k, kk)))
@@ -235,6 +339,44 @@ def symmetry_tables(names=("rot", "flip", "swap")) -> list[np.ndarray]:
         elif n == "flip":
             out.append(pairwin._permute(np.arange(pairwin.NCODES, dtype=np.int64), lambda q: (-q[0], q[1], q[2])))
     return out
+
+
+def _linprog(c, A, b, lo, hi, method):
+    """min c x s.t. A x <= b, lo <= x <= hi.  ``method`` is a scipy HiGHS method, or
+    'highspy-ipm' (interior point without crossover) / 'highspy-pdlp' (first-order), which call
+    HiGHS directly and skip the crossover that dominates large strip LPs.  Returns an object with
+    status, message, x and ineqlin.marginals (scipy's sign convention)."""
+    if not method.startswith("highspy"):
+        return linprog(c, A_ub=A, b_ub=b, bounds=list(zip(lo, hi)), method=method)
+    import highspy
+    from types import SimpleNamespace
+    A = sp.csr_matrix(A)
+    h = highspy.Highs()
+    h.setOptionValue("output_flag", False)
+    h.setOptionValue("solver", method.split("-", 1)[1])
+    h.setOptionValue("run_crossover", "off")
+    lp = highspy.HighsLp()
+    lp.num_col_, lp.num_row_ = A.shape[1], A.shape[0]
+    lp.col_cost_ = np.asarray(c, float)
+    lp.col_lower_ = np.asarray(lo, float)
+    lp.col_upper_ = np.asarray(hi, float)
+    lp.row_lower_ = np.full(A.shape[0], -highspy.kHighsInf)
+    lp.row_upper_ = np.asarray(b, float)
+    lp.a_matrix_.format_ = highspy.MatrixFormat.kRowwise
+    lp.a_matrix_.start_ = A.indptr.astype(np.int32)
+    lp.a_matrix_.index_ = A.indices.astype(np.int32)
+    lp.a_matrix_.value_ = A.data.astype(float)
+    h.passModel(lp)
+    h.run()
+    st = h.getModelStatus()
+    if st != highspy.HighsModelStatus.kOptimal and method == "highspy-ipm":
+        h.setOptionValue("run_crossover", "on")     # IPM stalled short of tolerance: finish with crossover
+        h.run()
+        st = h.getModelStatus()
+    ok = st == highspy.HighsModelStatus.kOptimal
+    sol = h.getSolution()
+    return SimpleNamespace(status=0 if ok else 2, message=h.modelStatusToString(st),
+                           x=np.array(sol.col_value), ineqlin=SimpleNamespace(marginals=np.array(sol.row_dual)))
 
 
 def solve(W: np.ndarray, skel: Skeleton, eta: float | None = None, C_weight: float = 1e-4,
@@ -324,7 +466,7 @@ def solve(W: np.ndarray, skel: Skeleton, eta: float | None = None, C_weight: flo
     else:
         cvec[var["C"]] = 1.0
         lo[var["eta"]] = hi[var["eta"]] = eta
-    res = linprog(cvec, A_ub=A, b_ub=np.array(rhs), bounds=list(zip(lo, hi)), method=method)
+    res = _linprog(cvec, A, np.array(rhs), lo, hi, method)
     if res.status != 0:
         return StripCert(np.nan, np.nan, None, None, None, None, P, res.message)
     x = res.x
@@ -579,3 +721,46 @@ def verify_exact(cert: StripCert, couple=(), denom: int = 1 << 24):
             val += -gg.get((ti, code), 0) + gg.get((ti, int(T[code])), 0)
         best = val if best is None or val > best else best
     return Fraction(best, denom)
+
+
+# ----------------------------------------------------------------------------------------------
+# refinement loop (OS prop:cegar)
+
+def cegar_loop(W, couple, L: int, iters: int, per: int, chosen=None, method: str = "highspy-ipm"):
+    """Counterexample-guided refinement with factor automata: each iteration solves the LP on the
+    current skeleton, decodes the skeleton fake into bands, and adds the ``per`` row-pair sequences
+    (tops and bottoms of bands of period <= 3L) whose factor automaton (suffix match, length <= L)
+    best separates tops from bottoms.  Yields one record per iteration (the certificate, its exactly
+    verified eta, the bands, the sequences chosen so far); ``chosen`` resumes an earlier run."""
+    import time as _time
+    chosen = [list(map(int, sq)) for sq in (chosen or [])]
+    for it in range(iters):
+        t = _time.time()
+        sk = factor_skeleton(chosen, L) if chosen else trivial_skeleton()
+        P = build_product(W, sk)
+        t1 = _time.time()
+        c = solve(W, sk, product=P, couple=couple, method=method)
+        t2 = _time.time()
+        bands = fake_cycles(c)
+        ev = verify_exact(c, couple)
+        rec = {"iteration": it, "K": sk.K, "vertices": P.nverts, "edges": len(P.edges), "eta": c.eta,
+               "verified_eta": ev, "bands": bands, "chosen": [list(sq) for sq in chosen], "cert": c,
+               "seconds": _time.time() - t, "t_build": t1 - t, "t_solve": t2 - t1}
+        if c.eta < 1e-9:
+            yield rec
+            return
+        cands = []
+        for w, letters, mc in bands:
+            if len(letters) > 3 * L:
+                continue
+            for sq in ([top(d) for d in letters], [bot(d) for d in letters]):
+                if sq not in chosen and sq not in cands:
+                    cands.append(sq)
+        scored = sorted(((discrepancy(factor_skeleton(chosen + [sq], L), bands), sq) for sq in cands),
+                        key=lambda x: -x[0])
+        rec["new_discrepancies"] = [s for s, _ in scored[:per]]
+        rec["t_score"] = _time.time() - t - rec["seconds"]
+        chosen = chosen + [sq for _, sq in scored[:per]]
+        rec["chosen_next"] = [list(sq) for sq in chosen]
+        yield rec
+

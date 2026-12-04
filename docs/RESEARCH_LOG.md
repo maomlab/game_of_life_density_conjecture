@@ -36,6 +36,11 @@ with standard axioms.
   w = 1, 2 reproduce [OS tab:lambda]; w = 3–5 were known there only from HB in strips plus SAT.
   The tight cycles are a stator row (length 1, odd w) or a period-4 row cycle (even w). The
   potentials have spread exactly w (even) or w − 1 (odd). (`search/logs/open_strip_{A3,full}.log`)
+- **The 69-class sector** (the known-answer test of task 1.1): λ = 1 at every odd w ≤ 11 (a
+  stator row), and λ(2) = 2/5, λ(4) = 3/5, λ(6) = 12/19, λ(8) = 3/5, λ(10) = 1/2 (exact, by a
+  rational bisection of the Bellman–Ford guess with a confirming tight cycle). The core grows by a
+  factor ≈ 1.5 per width (200 272 row pairs at w = 12). So η = 0 with C = 1 is the right target
+  there.
 - **Myhill–Nerode** (`search/open_strip.py mn`, A3): for each cut j, the number of classes of
   prefixes u_0..u_{j−1} by residual function y ↦ P(xy) up to a constant.
 
