@@ -35,14 +35,14 @@ Status as of 2026-12-01.
 | unit | queue | GPUs | CPUs | memory | time | what it decides |
 |---|---|---|---|---|---|---|
 | `74_hb_qlocal_9_10` | cpu | – | 48 | 96 GB | 24 h | track B: **Q-local HB** (the rule only at the cells of Q; stronger than HB, exact per box) in 8×8, 9×9, 10×10 boxes. Locally: no violator up to 7×7. Four jobs, no cube finished: rerun with the splitting runner (below) |
-| `70_hb_box_9` | cpu | – | 48 | 96 GB | 24 h | track B: no HB violator in a 9×9 box (margin 1). 155/246 cubes after five jobs; the rest are hard (2–4 per job), so the splitting runner matters here |
+| `70_hb_box_9` | cpu | – | 48 | 96 GB | 24 h | track B: no HB violator in a 9×9 box (margin 1). 166/246 cubes UNSAT (2026-12-04 sync), 38 open, none SAT; the rest are hard, so the splitting runner matters here |
 | `12_thin_A3_3x13` | gpu | 4 | 32 | 900 GB | 72 h | Q1 at 3×13 (6.2·10⁹ words, LP cached); known to lie between 0.501002 and 0.501292. 4 jobs so far (1.76 s/iteration), KKT about 3·10⁻³: far from converged |
 
 ### Optional
 
 | unit | queue | GPUs | CPUs | memory | time | what it decides |
 |---|---|---|---|---|---|---|
-| `72_hb_tori_49_56` | cpu | – | 96 | 96 GB | 192 h | as `71` for 49–56 cells (144 lattices). Running: 60 of 144 lattices UNSAT after four jobs; the 3×18 tori are the slow ones (2 h each) |
+| `72_hb_tori_49_56` | cpu | – | 96 | 96 GB | 192 h | as `71` for 49–56 cells (144 lattices). Running: 110 of 144 lattices UNSAT (2026-12-04 sync), none SAT; the 3×18 tori are the slow ones (2 h each) |
 | `75_hb_tight_rotor_8` | cpu | – | 48 | 96 GB | 48 h | track B: can an HB-tight set contain a rotor? None fits in 7×7 (locally, about 120 CPU-hours, 2026-12-03); `gap: 0, rotor: true` asks the same of 8×8 (no pruning, so UNSAT is a theorem). Expect about ten times the work |
 | `20_thin_A3g1_3x9_11` | gpu | 1 | 16 | 500 GB | 36 h | Q2: which classes outside A3 enter with one extra window. 3×9 = 0.502501 (A3 value, nothing outside A3); **3×10 = 0.502100 converged** (A3: 0.502022), with class 0x09d4e at frequency 6.5·10⁻⁴. The rows were never saved (see the fixes below); 3×11 is not yet enumerated |
 | `22_thin_full_3x7` | gpu | 1 | 16 | 400 GB | 24 h | Q2: every class the unrestricted LP uses at 3×7. Running: primal 0.503927 at KKT 1.6·10⁻⁵ (A3: 137/272 = 0.503676) |
@@ -53,7 +53,7 @@ Status as of 2026-12-01.
 
 | unit | queue | GPUs | CPUs | memory | time | what it decides |
 |---|---|---|---|---|---|---|
-| `81_strip_cegar_S69` | cpu | – | 16 | 64 GB | 48 h | ROADMAP 1.1, known-answer test: refinement on the 69 classes whose true answer is η = 0. Locally 1/59 → 1/77 in four iterations. Submit first |
+| `81_strip_cegar_S69` | cpu | – | 16 | 64 GB | 48 h | ROADMAP 1.1, known-answer test: refinement on the 69 classes whose true answer is η = 0. Running: 1/59 → 1/77 → 0.5061196 → 0.5056986 → 0.5050423 → 0.5046428 (iterations 0, 3–7, verified; 2026-12-04 sync) |
 | `80_strip_cegar_A3` | cpu | – | 16 | 64 GB | 48 h | ROADMAP 1.1 on the A3 sector: verified 0.51613 → 0.50649 in four local iterations; does η keep falling? |
 | `82_strip_cegar_full` | cpu | – | 32 | 256 GB | 96 h | the same on all admissible windows: verified η < 0.0165 is a new plane bound below 0.50825 |
 | `84_strip_cegar_S69_ext2` | cpu | – | 32 | 128 GB | 96 h | known-answer test with extension depth 2 (row pairs must extend by two rows each way): trivial potential already 0.505471. Submit with `81` |

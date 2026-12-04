@@ -211,7 +211,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 
 | # | task | cost | decides / stop when | status |
 |---|---|---|---|---|
-| 1.1 | CEGAR on the A3 sector with features (rotor clusters, dense-strip type and phase, stator lines, counters) | weeks | η = 0 (sector theorem for all widths), or ~10 refinements without progress | ◐ factor automata (L = 8, coupled) stall at 1/77 = 0.506494 on A3 and on the 69 classes alike. **Extension skeletons** (drop row pairs that do not extend by d rows; sound, nonlocal): A3 trivial potential 0.516129 → 0.506712 (d = 1), plus refinement 0.5057531 → 0.5053932 → 0.5051921 → 0.5047980 → 0.5040798 → **0.5038139** (verified); 69 classes 1/59 → 2/145 → 0.505471 → **0.501898** (d = 0–3, coupled). Units 80–84 for the cluster |
+| 1.1 | CEGAR on the A3 sector with features (rotor clusters, dense-strip type and phase, stator lines, counters) | weeks | η = 0 (sector theorem for all widths), or ~10 refinements without progress | ◐ factor automata (L = 8, coupled) stall at 1/77 = 0.506494 on A3 and on the 69 classes alike. **Extension skeletons** (drop row pairs that do not extend by d rows; sound, nonlocal): A3 trivial potential 0.516129 → 0.506712 (d = 1), plus refinement 0.5057531 → 0.5053932 → 0.5051921 → 0.5047980 → 0.5040798 → **0.5038139** (verified); 69 classes 1/59 → 2/145 → 0.505471 → **0.501898** (d = 0–3, coupled). Units 80–85 for the cluster; unit 81 (plain refinement, 69 classes) continues past the local plateau: 0.5046428 at iteration 7 |
 | 1.2 | Myhill–Nerode growth of the exact strip potentials for w ≤ 8 | days | saturation (go on) or linear growth (warning) | ☑ uninformative: the middle count grows (A3 ×2, 69 classes ×1.3 per width) even on the 69 classes, which provably have a 13-local certificate (thin 3×14 = 1/2); the canonical potential is a queue max(0, P + χ − 1); reset certificates tested, no gain |
 | 1.3 | CEGAR on the full problem, seeded with the sector skeleton | weeks | η = 0 (then 2.1), or refinements tied to new dense strips (then 2.3) | ☐ |
 
@@ -243,7 +243,7 @@ Units are in `hpc/units/`; status in `hpc/README.md`.
 
 | unit | question | keep? |
 |---|---|---|
-| `11`, `12` | full A3 sector at 3×12 (support), 3×13 | keep: they tell 1.1 which fake the sector LP must beat |
+| `11`, `12` | full A3 sector at 3×12 (support), 3×13 | `11` done: 3×12 = 0.5012920 (verified), the 3×11 value, so the A3 thin staircase is flat from 3×11 to 3×12; `12` (3×13) still converging (KKT 10⁻³) |
 | `20` | one extra window outside A3 at 3×10–3×11 (0x09d4e) | keep: feeds 0.4 |
 | `22` | every class the unrestricted LP uses at 3×7 | keep (nearly converged) |
 | `70`, `74`, `75` | HB / Q-local HB / tight sets with a rotor in 8×8–10×10 boxes | let the running jobs finish; do not resubmit beyond that (section 7) |
