@@ -833,6 +833,82 @@ def cegar_loop(W, couple, L: int, iters: int, per: int, chosen=None, method: str
         yield rec
 
 
+def extension_skeleton_rec(W, depth: int = 1, direction: str = "up", _cache=None) -> Skeleton:
+    """``extension_skeleton`` built recursively: a pair (u, l) extends by d rows upward iff some row
+    a above makes the rule hold on the interior of u and the pair (a, u) extends by d - 1 rows.
+    State: (letters read, last two pair letters, set of (previous a, current a, state of the
+    minimized depth-(d - 1) automaton on the pairs (a, u))).  Same language as the direct
+    construction, but the sets stay small because the inner automaton is minimized."""
+    if _cache is None:
+        _cache = {}
+    if depth == 1:
+        return extension_skeleton_np(W, 1, direction)
+    key = (depth, id(W))
+    inner = _cache.get(key)
+    if inner is None:
+        inner = extension_skeleton_rec(W, depth - 1, "up", _cache)
+        _cache[key] = inner
+    tab = np.zeros(1 << 18, dtype=bool)
+    for code in map(int, W):
+        l, m, r = window_letters(code)
+        tab[(l << 12) | (m << 6) | r] = True
+    flip = lambda g: ((g & 1) << 1) | ((g >> 1) & 1) | ((g & 4) << 1) | ((g >> 1) & 4)  # noqa: E731
+    # transition table of the (minimized) inner automaton; dead = -1
+    order, idx = [0], {0: 0}
+    i = 0
+    while i < len(order):
+        k = order[i]
+        i += 1
+        for gg in range(16):
+            n2 = inner.step(k, gg)
+            if not inner.dead(n2) and n2 not in idx:
+                idx[n2] = len(order)
+                order.append(n2)
+    KI = len(order)
+    T = np.full((KI, 16), -1, dtype=np.int64)
+    for k in order:
+        for gg in range(16):
+            n2 = inner.step(k, gg)
+            if not inner.dead(n2):
+                T[idx[k], gg] = idx[n2]
+    X = np.arange(4, dtype=np.int64)
+
+    def l3(a, g):        # column letter (rows a, u, l) of added-row values a (gen0 | gen1 << 1)
+        u0, l0, u1, l1 = g & 1, (g >> 1) & 1, (g >> 2) & 1, (g >> 3) & 1
+        return (a & 1) | (u0 << 1) | (l0 << 2) | (((a >> 1) & 1) << 3) | (u1 << 4) | (l1 << 5)
+
+    def pair_au(a, g):   # row-pair letter of (a, u)
+        return (a & 1) | ((g & 1) << 1) | (((a >> 1) & 1) << 2) | (((g >> 2) & 1) << 3)
+
+    def fn(s, g):        # elements encoded as (ap * 4 + ac) * KI + k
+        if s == DEAD:
+            return DEAD
+        if direction == "down":
+            g = flip(g)
+        n, gp, gc, codes = s
+        if n == 0:
+            k2 = T[0, pair_au(X, g)]
+            ok = k2 >= 0
+            out = (X[ok] * KI + k2[ok])                     # ap = 0 placeholder
+        else:
+            arr = np.frombuffer(codes, dtype=np.int64)
+            k = arr % KI
+            ac = (arr // KI) % 4
+            ap = arr // (KI * 4)
+            k2 = T[k[:, None], pair_au(X[None, :], g)]
+            ok = k2 >= 0
+            if n >= 2:
+                ok &= tab[(l3(ap, gp)[:, None] << 12) | (l3(ac, gc)[:, None] << 6) | l3(X, g)[None, :]]
+            ii, jj = np.nonzero(ok)
+            out = (ac[ii] * 4 + X[jj]) * KI + k2[ii, jj]
+        out = np.unique(out)
+        if len(out) == 0:
+            return DEAD
+        return (min(n + 1, 2), gc, g, out.astype(np.int64).tobytes())
+
+    return minimize(Skeleton(fn, (0, -1, -1, b""), f"ext{depth}{direction}"), f"ext{depth}{direction}")
+
+
 def extension_skeleton(W, depth: int = 1, direction: str = "up") -> Skeleton:
     """Row pairs that extend by ``depth`` rows (see ``extension_skeleton_py`` for the definition and
     the soundness argument); the numpy implementation ``extension_skeleton_np``, which gives the same
