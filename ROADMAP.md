@@ -227,7 +227,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 
 | # | task | status |
 |---|---|---|
-| P.1 | Coulomb-gauge field on random X/Y tilings and rotor-slot ground states [OS heur:coulomb] | ☑ X/Y tilings: max\|φ_C\| bounded (1.182 for n = 168–672), against the heuristic's √log n: the tile difference has zero dipole and quadrupole, so the Rademacher sum is bounded. Linear flows fail by capacity instead (periodic tilings already 1.172 > 1) (`search/coulomb_field.py`) |
+| P.1 | Coulomb-gauge field on random X/Y tilings and rotor-slot ground states [OS heur:coulomb] | ☑ X/Y tilings: max\|φ_C\| bounded (1.182 for n = 168–672), against the heuristic's √log n: the tile difference has zero dipole and quadrupole, so the Rademacher sum is bounded; rotor-slot states bounded too (1.064). Linear flows fail by capacity instead (periodic tilings already 1.172 > 1) (`search/coulomb_field.py`) |
 | P.2 | Discrepancy ratio on large random ground states | ☑ no growth: random slot configurations ρ = 4/5 at every size to 56×56; random X/Y tilings only L/(L+1) from cut stator lines (`search/discrepancy_ratio.py`) |
 | P.3 | Stable finite theorems into `paper/half_boundary`; hyperuniformity correction in the companion note | ◐ correction done (§8 "Screening is not hyperuniformity"); rotor-source repair (K ≤ 1, rotor-free sets) added to the HB paper |
 

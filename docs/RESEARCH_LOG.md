@@ -24,6 +24,10 @@ with standard axioms.
   Σ ε_t ψ(e − t) is then bounded by Σ_t |ψ(e − t)|, and the maximum over edges converges to that
   constant. The heuristic's sketch assumes only dipole decay (|x|⁻², not summable in 2D); the
   √log n growth needs a non-vanishing dipole moment of ρ.
+- **Rotor-slot ground states** (14×8 blocks of family (7,4) with independent aSb / S.S slots):
+  max|φ_C| = 1.0635–1.0641 from 42×40 to 168×168, bounded too (`search/logs/coulomb_field_slots.log`).
+  The slot difference ρ = (−1, 2, −1) along a row has zero charge and dipole but a quadrupole, so
+  ψ decays like |x|⁻³, still summable in 2D.
 - **What does obstruct linear constructions here is capacity, not growth**: the periodic X and Y
   tilings alone give max|φ_C| = 1.172 > 1, so the Coulomb gauge is not an HB flow even on periodic
   ground states, while the still-life rule (a non-linear local rule) is. The conclusion of
