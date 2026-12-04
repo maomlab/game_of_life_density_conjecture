@@ -104,6 +104,11 @@ with standard axioms.
   1/11 → 1/15 (69 classes, uncoupled), 1/31 → 1/33 (A3, coupled), 1/59 → 2/145 (69 classes,
   coupled, depth 2); nothing on A3 uncoupled. Most of the gain comes from the potential using the
   extension automaton's states as memory.
+- **Memory without pruning** (the reject state made an ordinary absorbing state;
+  `search/logs/strip_ext_nopruning.log`), 69 classes: depth 1 gives 1/68 uncoupled and 2/145
+  coupled, exactly the pruned values; depth 2 gives 1/11 and 1/59, the values without any
+  skeleton. So at depth 1 the gain is memory alone, at depth 2 pruning is essential, and the
+  combination (0.010941 coupled) beats either part (2/145 for pruning with a letter-only potential).
 - **Soundness check, independent of the LP.** Every row pair of the exact open-strip core extends
   forever, so the certificate must hold on every core transition: on A3 at w = 4 and 5 no core
   state is dead and the inequality holds on all 54 237 and 212 822 core transitions (least slack

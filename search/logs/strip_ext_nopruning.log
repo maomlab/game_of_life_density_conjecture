@@ -1,0 +1,4 @@
+S69 depth 1 plain, memory without pruning: K=1703 edges=38941 eta 0.014706 verified density<=0.507353 (5s)
+S69 depth 1 coupled, memory without pruning: K=1703 edges=38941 eta 0.013793 verified density<=0.506897 (14s)
+S69 depth 2 plain, memory without pruning: K=4805 edges=309640 eta 0.090909 verified density<=0.545455 (152s)
+S69 depth 2 coupled, memory without pruning: K=4805 edges=309640 eta 0.016949 verified density<=0.508476 (1357s)
