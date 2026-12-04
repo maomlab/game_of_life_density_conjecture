@@ -81,3 +81,4 @@ import GolDensity.HeightFunctionsFlip
 import GolDensity.HeightFunctionsGadget
 import GolDensity.SubactionBound
 import GolDensity.TightLattice
+import GolDensity.StripBound

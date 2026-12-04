@@ -145,3 +145,5 @@ import GolDensity
 #print axioms HalfBoundary.tight_iff
 #print axioms HalfBoundary.tight_union
 #print axioms HalfBoundary.tight_inter
+#print axioms period2_density_of_strip_potential
+#print axioms period2_density_of_uniform_strip_potentials
