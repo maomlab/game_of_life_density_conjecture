@@ -149,3 +149,5 @@ import GolDensity
 #print axioms period2_density_of_uniform_strip_potentials
 #print axioms StripRegular.word_bound
 #print axioms period2_density_of_regular_cert
+#print axioms StripRegular.ruleValid_of_period2
+#print axioms period2_density_of_regular_cert_p2

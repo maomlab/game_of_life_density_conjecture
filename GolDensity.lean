@@ -83,3 +83,4 @@ import GolDensity.SubactionBound
 import GolDensity.TightLattice
 import GolDensity.StripBound
 import GolDensity.StripRegular
+import GolDensity.StripValid

@@ -24,8 +24,13 @@ with standard axioms.
   (validity = the period-2 rule), sectors, and extension skeletons (`alive` = not rejected; that
   the rows of a configuration extend is a separate lemma, still to do).
 - Not covered: coupled certificates (the symmetry terms need a separate argument).
+- `GolDensity/StripValid.lean`: `ruleValid` (the period-2 rule at the middle of a window of
+  column letters, decidable) and `ruleValid_of_period2` (every window of a period-2 configuration
+  satisfies it); `period2_density_of_regular_cert_p2` combines them, so a certificate whose
+  validity predicate contains `ruleValid` bounds every period-2 oscillator.
 - Remaining for a Lean certificate: (L3) the finite check of the edge inequalities for a concrete
-  rounded certificate, and the lemmas "period 2 ⇒ windows valid" and "rows extend".
+  rounded certificate (with `ruleValid ⊆ valid` by `decide` over the 2¹⁸ windows), the lemma "rows
+  extend" for extension skeletons, and coupling.
 
 ### Extension skeletons: pruning row pairs that do not extend (task 1.1)
 
