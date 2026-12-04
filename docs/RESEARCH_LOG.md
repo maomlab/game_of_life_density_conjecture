@@ -10,6 +10,21 @@ with standard axioms.
 
 ## 2026-12-04
 
+### Cluster sync (2026-12-04, evening)
+
+- **`81_strip_cegar_S69`** (plain refinement, 69 classes, L = 12, partial after 3 h): the local
+  plateau at 1/77 is passed. Verified densities by iteration: 0.5084746, 0.5084746, 0.5070423,
+  0.5064936, 0.5061196, 0.5056986, 0.5050423, 0.5046428 (iterations 0–7; 1.8·10⁵ edges, 1.5 h for
+  the last). Still falling, by 0.0004–0.0007 per iteration. (`runs/strip-cegar-S69/`)
+- **`11_thin_A3_3x12`** complete: 3×12 = 0.5012920 (verified bound 0.501292011, PDHG KKT 8·10⁻⁹),
+  equal to the 3×11 value; the A3 thin staircase is flat from 3×11 to 3×12. Support: 51 classes,
+  nothing outside A3. `12` (3×13): primal 0.49998 at KKT 10⁻³, not converged (verified bound
+  0.544 at that point is meaningless).
+- **`20_thin_A3g1_3x9_11`**: 3×9 = 0.502501 (A3 value, nothing outside A3), 3×10 = 0.502100 with
+  0x09d4e at frequency 6.5·10⁻⁴ (as before; the rows are now saved).
+- **`70_hb_box_9`**: 166 of 246 cubes UNSAT, 38 open, none SAT. **`72_hb_tori_49_56`**: 110 of 144
+  lattices UNSAT, none SAT (one interrupted).
+
 ### Coulomb-gauge field on random ground states (task P.1): bounded, against [OS heur:coulomb]
 
 - `search/coulomb_field.py`: on n × n tori (28 | n) tiled by independent fair choices of the 4×7
