@@ -10,6 +10,27 @@ with standard axioms.
 
 ## 2026-12-03
 
+### New roadmap: open strips and finite-state certificates
+
+The roadmap of 2026-11-14 to 2026-12-03 is archived (`docs/archive/`). The new `ROADMAP.md`
+follows the guidance note `paper/period2_open_strips/` (written against `f1955a4`). Its main
+points:
+- open strips are exact: density ≤ 1/2 + λ(w)/(2w) for every w, and the conjecture ⇔ λ(w) = o(w);
+- potentials computed by a finite automaton from the strip edge are certificates for all widths
+  at once, decided by one finite LP;
+- local automata are window certificates, so the automaton needs memory, and is found by
+  refinement from the LP duals.
+
+Supporting programmes: local absorption for rotor-free sets (no density content), the rotor core
+(S8), exchange and size lemmas for pruning, and the finiteness of A∞ (0x09d4e).
+
+Two additions of ours are in the roadmap:
+- **A per-cell slack η** makes every skeleton yield a rigorous bound of 1/2 + η/2.
+- **A local SAT encoding of density 1/2 on tori.** A saturated orientation, with in-degree exactly
+  1, 2, 3 at S, R, D, forces #S = #D. It replaces the global count that defeated torus SAT.
+
+One caveat: the strip LP has no 90° coupling.
+
 ### Re-evaluation, and the structure of tight sets near rotors
 
 - **Roadmap re-evaluated** ("Re-evaluation 2026-12-03" in `ROADMAP.md`). Track A has met the

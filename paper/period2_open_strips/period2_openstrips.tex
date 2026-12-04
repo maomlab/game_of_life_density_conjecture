@@ -1,0 +1,1695 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\linespread{1.04}
+\setlength{\emergencystretch}{2.5em}
+\setlist{itemsep=2pt,topsep=4pt}
+
+% ---------------------------------------------------------------- theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem{fact}[theorem]{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{heuristic}[theorem]{Heuristic}
+\newtheorem{proposal}[theorem]{Proposal}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{question}{Question}{Questions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\crefname{fact}{Fact}{Facts}
+\crefname{heuristic}{Heuristic}{Heuristics}
+\crefname{proposal}{Proposal}{Proposals}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Sset}{\mathsf{S}}
+\newcommand{\Rset}{\mathsf{R}}
+\newcommand{\Dset}{\mathsf{D}}
+\newcommand{\bd}{\partial}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\st}[1]{\textup{[\emph{#1}]}}
+\DeclareMathOperator{\dvg}{div}
+\DeclareMathOperator{\rot}{rot}
+\newcommand{\dens}{\bar d}
+
+\title{\textbf{Toward a proof of the period-two density conjecture\\ for Conway's Game of Life}\\[5pt]
+\large A research roadmap: strips and finite-state certificates, the structure of ground states,\\ and transfer principles}
+\author{Matthew J. O'Meara\\[2pt]
+{\small Gilbert S. Omenn Department of Computational Medicine and Bioinformatics,}\\
+{\small University of Michigan, Ann Arbor, MI, USA}\\
+{\small Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA}\\
+{\small \href{mailto:maom@umich.edu}{maom@umich.edu}}}
+\date{3 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The period-two case of the oscillator density conjecture for Conway's Game of Life asks whether, in
+every configuration that returns to itself after two generations, the cells alive in both generations
+(\emph{stators}) are no more frequent than the cells dead in both. The project
+repository~\cite{GoLDC} has proved the conjecture in Lean for still lifes and for period three. It has
+reduced period two to an isoperimetric \emph{half-boundary inequality} (HB) and tested HB as far as the
+available compute allows. It has also shown that no certificate given by a local rule on any window it
+could solve proves the period-two case. This note is a roadmap for the next phase.
+
+We first prove a transfer principle from the plane to open strips. For every width $w$, the period-two
+density is at most $\frac12+\lambda(w)/(2w)$, where $\lambda(w)$ is the largest average excess per row of
+a strip of width $w$ on which the Life rule holds; and the conjecture is \emph{equivalent} to
+$\lambda(w)=o(w)$. We then show that potentials computed by deterministic weighted automata, reading a
+row from the edge of the strip, give certificates that hold for all widths at once. Such a certificate
+is checked by a single finite linear program, and it is not a window certificate. The edge of the strip
+supplies the starting point that a deterministic non-local decoration of the plane lacks. We conjecture
+that a finite-state certificate exists, describe an abstraction-refinement procedure for finding one
+whose failures are themselves informative, and explain how the structure of the ground states decides
+whether the conjecture is plausible.
+
+Around this main line we state supporting conjectures: local absorption for sets without rotors, a
+slack bound for sets with rotors, and finiteness of the window set of ground states. We prove several
+lemmas that reduce the cases a search must consider. We relate the problem to gauge theory (Gauss's law,
+Bogomolny bounds and calibrations, axial gauge), to statistical mechanics (residual entropy,
+zero-temperature limits, tropical tensor networks) and to ergodic optimization. We close with a
+prioritized plan with stopping rules. Every statement is labelled as proved here, proved in the
+repository, cited from the literature, heuristic, or open.
+\end{abstract}
+
+\tableofcontents
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{The problem}
+
+A \emph{period-two configuration} of Conway's Game of Life is a pair $\sigma=(A,B)$ of subsets of $\Z^2$
+with $F(A)=B$ and $F(B)=A$, where $F$ is the Life map (a cell is live in the next generation if it has
+exactly three live neighbours, or if it is live and has two). Each cell is a \emph{stator} (live in both
+generations, set $\Sset$), \emph{dead} (dead in both, set $\Dset$) or a \emph{rotor} (live in exactly one,
+set $\Rset$). The phase-averaged density of a box exceeds $\frac12$ by exactly
+$(\#\Sset-\#\Dset)/(2\,\#\text{cells})$ (\cref{lem:density}). The \emph{period-two density conjecture},
+the case $p=2$ of the oscillator density conjecture of Elkies~\cite{Elkies}, therefore says:
+
+\begin{center}
+\emph{in every period-two configuration, stators are asymptotically no more frequent than dead cells.}
+\end{center}
+
+\Cref{tab:status} lists what the project repository~\cite{GoLDC} has proved in Lean~4 with the standard
+axioms only, as of commit \code{f1955a4} (3 December 2026). We report the repository's results as stated
+there and have not re-run its computations.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}>{\raggedright}p{0.52\textwidth}>{\raggedright\arraybackslash}p{0.40\textwidth}@{}}
+\toprule
+statement & scope\\
+\midrule
+density $\le\frac12$ & still lifes (Elkies~\cite{Elkies}); period $3$; several structured period-$2$ families\\
+density $\le0.5089$ / $\le0.50825$ & every oscillator / every period-$2$ oscillator\\
+half-boundary inequality HB (\cref{conj:HB}), sharp & still lifes\\
+HB $\Rightarrow$ density $\le\frac12$; a valid flow or orientation $\Rightarrow$ density $\le\frac12$ & period $2$\\
+the still-life flow rule meets the HB node conditions at every cell whose $21$-cell plus has no rotor & period $2$ (\cref{thm:rotorfree})\\
+tight sets form a lattice under $\cup,\cap$ & period $2$\\
+a bounded measurable sub-action bounds every invariant measure (Lemma B.3) & abstract\\
+the LP values of thin windows $3\times k$ converge to the true maximum & period $2$\\
+the local gadget table of the dimer encoding & period $2$, density $\frac12$\\
+\bottomrule
+\end{tabular}
+\caption{Results of~\cite{GoLDC} formalized in Lean (standard axioms only) that this roadmap uses.}
+\label{tab:status}
+\end{table}
+
+\subsection{What the evidence has established}\label{sec:evidence}
+
+The following findings of~\cite{GoLDC} and its companion note~\cite{HFnote} shape every recommendation
+below.
+
+\begin{enumerate}[label=(E\arabic*)]
+\item \emph{HB survives every test that can be run.} HB holds on all $136\,807$ period-two orbits of tori
+with at most $30$ cells, on every torus with $31$ to $48$ cells, and on $657$ density-$\frac12$
+configurations harvested from the closure runs. No violator fits in an $8\times8$ box. HB holds exactly
+for vertical periods $3$ to $8$, and for every finite set in a strip of width at most $5$ with the rule
+imposed only on the strip. It also holds in a stronger \emph{$Q$-local} form, with the rule imposed only on
+the cells of $Q$, in strips of width at most $4$ and in boxes up to $7\times7$. Each further step in box
+size costs about ten times more, and box results do not compose.
+\item \emph{The window barrier.} No certificate given by potentials on a finite window reaches the value
+$\frac12$ on any window the project could solve. The near-optimal duals (\emph{fakes}) are assembled from
+genuine vertically periodic strips joined at seams that the window cannot see. Three times, window
+classes that the linear programs leaned on turned out to occur in a larger genuine density-$\frac12$
+oscillator (the sets $A_1\subset A_2\subset A_3$). At the next scale the closure tests find no new classes
+(families with $|a|+|b|\le12$, vertical period $10$). One class, $\mathtt{0x09d4e}$, is a candidate for an
+$A_4$ that no test has yet confirmed or excluded.
+\item \emph{Equality cases.} Tight sets (equality in HB) form a lattice. In every configuration examined,
+finite tight sets are rotor-free: stator lines and stator rings. Every finite set containing a rotor has
+slack at least $2$ in $7\times7$ boxes and in strips of width at most $4$. Finite tight sets nevertheless
+occur at density $\frac12$, for example a $2\times2$ stator block on a $5\times160$ torus.
+\item \emph{Ground states are rich.} The density-$\frac12$ configurations have entropy at least
+$\frac{\log 2}{28}$ per cell, and this remains true for oscillators with rotors on $\frac37$ to $\frac12$ of
+their cells. Their HB orientations have residual entropy at least $\frac{\log2}{14}$ per cell. A canonical
+non-local choice of orientation, the maximum-entropy one, responds to perturbations like $r^{-1}$, as in an
+unscreened Coulomb phase.
+\item \emph{Repair is short but not local.} With the proved still-life rule as a first layer, the shortfall
+near rotors is repaired by paths of length at most $2$ on all known ground states and at most $3$ on
+adversarial tori. Large regions are the density question itself.
+\end{enumerate}
+
+\subsection{Diagnosis}\label{sec:diag}
+
+Three facts determine what can work.
+\begin{enumerate}[label=(D\arabic*)]
+\item \emph{No free lunch.} Every statement strong enough to imply the conjecture contains its large-scale
+content, so falsification at larger sizes cannot by itself produce a proof.
+\item \emph{Non-locality is forced, and so is non-linearity.} By (E2) a proof cannot rest on a rule that reads
+a bounded window. In ground states of positive entropy, even \emph{linear} non-local constructions fail
+(\cref{heur:coulomb}). This is the discrete counterpart of the Bourgain--Brezis
+phenomenon~\cite{BourgainBrezis}.
+\item \emph{The non-locality is needed only near rotors.} Away from rotors the proved still-life rule works
+(\cref{thm:rotorfree}). For a set without rotors, HB reduces to an inequality on a boundary layer of width
+$2$ (\cref{cor:rflocal}). The density content of HB therefore lies entirely in sets that contain rotors.
+\end{enumerate}
+
+\subsection{Recommendations at a glance}\label{sec:glance}
+
+\begin{enumerate}[label=\textbf{\Roman*.},leftmargin=*]
+\item \textbf{Strips and finite-state certificates (main line; \cref{sec:strips}).} Replace boxes and tori by
+open strips. The period-two density is at most $\frac12+\lambda(w)/(2w)$ for every $w$, and the conjecture
+is equivalent to $\lambda(w)=o(w)$ (\cref{thm:stripbound,thm:exact}). Search for a potential computed by a
+deterministic weighted automaton that reads a row from the strip edge. For a fixed automaton skeleton, one
+finite linear program decides whether it certifies $\sup_w\lambda(w)<\infty$, uniformly in $w$
+(\cref{prop:LP}). Small skeletons reproduce window certificates, so the skeleton needs genuine memory
+(\cref{prop:local}). Refine skeletons by abstraction refinement, using the linear program's duals as
+counterexamples. A near-term testbed is the $A_3$ sector, where success gives the sector theorem without
+the $3\times14$ enumeration (\cref{conj:sector}).
+\item \textbf{The structure of HB (\cref{sec:hb}).} Prove local absorption for sets without rotors
+(\cref{conj:RF}), which has no density content and so is not blocked by the barrier. Isolate the rotor core
+(\cref{conj:S8}). Use the proved exchange and size lemmas to prune searches
+(\cref{lem:exchange,prop:size}).
+\item \textbf{Ground states (\cref{sec:ground}).} Decide whether the window set of ground states is finite
+(\cref{conj:Ainf}). The answer decides whether Program~I is plausible: finitely many types of dense
+strips suggest finite memory.
+\item \textbf{Transfer principles (\cref{sec:transfer}).} Use the dictionaries to gauge theory, ergodic
+optimization and tropical statistical mechanics for diagnostics and for certificate classes. The axial
+gauge of lattice gauge theory explains why strips are the right setting (\cref{rem:axial}).
+\item \textbf{Cheaper searches (\cref{sec:search}).} Run only searches that feed a certificate or settle a
+decision, use the proved reductions, and stop the box and torus scaling.
+\end{enumerate}
+\Cref{sec:plan} turns these into a schedule with stopping rules.
+
+\subsection{Status conventions}
+
+Statements are labelled as follows. \st{proved here}: a complete proof appears in this note, often in
+\cref{app:proofs}. \st{repository}: formalized in Lean or computed exactly in~\cite{GoLDC}. \st{cited}: a
+theorem from the literature, used as stated there. \st{heuristic}: an argument that motivates a question
+and is not used in any proof. \st{open}: conjectures and questions. Proposals describe work to be done.
+
+% =====================================================================
+\section{Setting}\label{sec:setting}
+
+\subsection{Configurations, charge and the half-boundary inequality}
+
+Cells are the points of $\Z^2$. The Life rule at a cell reads its $3\times3$ block. For a period-two
+configuration we record both generations, so each cell carries a state in $\Omega=\{0,1\}^2$, namely
+$(\mathbf 1_A(x),\mathbf 1_B(x))$. The period-two rule \emph{holds at $x$} if $x\in B\iff x\in F(A)$ and
+$x\in A\iff x\in F(B)$, which depends only on the $3\times3$ block of $x$ in both generations. Write
+\[
+\chi=\mathbf 1_\Sset-\mathbf 1_\Dset,\qquad q=2\chi,\qquad V(Q)=q(Q)-|\bd Q|,\qquad s(Q)=\tfrac12\big(|\bd Q|-q(Q)\big),
+\]
+where $\bd Q$ is the set of grid edges with exactly one endpoint in the finite set $Q$. We call $\chi(Q)$ the
+\emph{excess} of $Q$, $q$ the \emph{charge}, and $s(Q)$ the \emph{slack}. For a box
+$\Lambda_n(v)=v+\{0,\dots,n-1\}^2$, define the phase-averaged density
+$d_n(v)=(|A\cap\Lambda_n(v)|+|B\cap\Lambda_n(v)|)/(2n^2)$, and
+$\dens(\sigma)=\limsup_{n}\sup_vd_n(v)$. This is the quantity in the target theorem of~\cite{GoLDC}.
+
+\begin{lemma}[\st{repository}]\label{lem:density}
+$d_n(v)=\frac12+\chi(\Lambda_n(v))/(2n^2)$.
+\end{lemma}
+
+\begin{conjecture}[HB; \cite{GoLDC}]\label{conj:HB}
+In every period-two configuration, $V(Q)\le0$ (equivalently $s(Q)\ge0$) for every finite $Q\subset\Z^2$.
+\end{conjecture}
+
+HB implies $\dens\le\frac12$, since a box has $|\bd\Lambda_n|=4n$, and this implication is formalized.
+HB is equivalent to the existence of an orientation of the grid in which every stator, rotor and dead cell
+has in-degree at most $1$, $2$ and $3$ respectively. It is also equivalent to the existence of a flow of at
+most half a unit per edge with net outflow at least $1$ at stators and at least $-1$ at dead
+cells~\cite{GoLDC,HFnote}. A set is \emph{tight} if $s(Q)=0$.
+
+\subsection{Window certificates and the barrier}
+
+\begin{definition}\label{def:window}
+A \emph{window certificate of value $c$} consists of a finite window $W$ of cells (both generations) and
+real potentials $h_1,\dots,h_m$ on patterns of sub-windows, each paired with a unit translation $\tau_i$,
+such that for every pattern $P$ on $W$ at whose centre the period-two rule holds,
+\[
+\tfrac12\big(\mathbf 1_A+\mathbf 1_B\big)(\text{centre of }P)+\sum_i\big(h_i(P\circ\tau_i)-h_i(P)\big)\le c .
+\]
+Summing over a box telescopes the potentials into boundary terms, so $\dens\le c$.
+\end{definition}
+
+\begin{fact}[window barrier; \st{repository}]\label{fact:barrier}
+No window certificate of value $\frac12$ exists on any window for which the linear program could be
+solved. The optimal dual solutions are \emph{fakes}: consistent assignments of window statistics,
+assembled from genuine vertically periodic strips that are joined at seams the window cannot detect. Every
+rule that decides transfers, matchings or flows by reading a bounded neighbourhood is a window
+certificate, and therefore inherits the barrier.
+\end{fact}
+
+\subsection{The reference flow and the absorption identity}
+
+Let $\phi_1$ be the still-life flow rule of~\cite{GoLDC}. It is an antisymmetric function on directed edges
+with values in $\{-1,0,1\}$, measured in half-units, and is computed from the $3\times4$ block of cells
+around each edge. Write $\dvg\phi_1(x)$ for its net outflow at $x$, and set
+\[
+\delta^+=(q-\dvg\phi_1)^+,\qquad\delta^-=(q-\dvg\phi_1)^- ,
+\]
+the \emph{shortfall} and \emph{surplus}.
+
+\begin{theorem}[\st{repository}; \lean{period2\_need\_le\_net\_of\_rotorFree}]\label{thm:rotorfree}
+If the $21$-cell plus around $x$ (the union of the $3\times5$ and $5\times3$ blocks centred at $x$) contains
+no rotor, then $\dvg\phi_1(x)\ge q(x)$, that is $\delta^+(x)=0$.
+\end{theorem}
+
+For a finite $Q$ and an edge $e\in\bd Q$, let $\phi_1^{\mathrm{out}}(e)\in\{-1,0,1\}$ be the flow of $\phi_1$
+across $e$ out of $Q$.
+
+\begin{proposition}[absorption identity; \st{proved here}]\label{prop:absorb}
+For every period-two configuration and every finite $Q$,
+\[
+V(Q)\;=\;\sum_{x\in Q}\delta^+(x)\;-\;\sum_{x\in Q}\delta^-(x)\;-\;\sum_{e\in\bd Q}\big(1-\phi_1^{\mathrm{out}}(e)\big).
+\]
+Hence HB holds for $Q$ if and only if the shortfall in $Q$ is at most the surplus in $Q$ plus the unused
+boundary capacity: $\sum_Q\delta^+\le\sum_Q\delta^-+\sum_{\bd Q}(1-\phi_1^{\mathrm{out}})$.
+\end{proposition}
+
+\begin{proof}
+$q(x)-\dvg\phi_1(x)=\delta^+(x)-\delta^-(x)$. Summing $\dvg\phi_1$ over $Q$ cancels every edge inside $Q$ and
+leaves $\sum_{e\in\bd Q}\phi_1^{\mathrm{out}}(e)$. Hence
+$q(Q)=\sum_Q\delta^+-\sum_Q\delta^-+\sum_{\bd Q}\phi_1^{\mathrm{out}}$, and subtracting $|\bd Q|$ gives the
+identity.
+\end{proof}
+
+\begin{corollary}[sets without rotors; \st{proved here}]\label{cor:rflocal}
+Let $Q$ be finite and contain no rotor, and let $L_2(Q)=\{x\in Q:\operatorname{dist}_\infty(x,\Z^2\setminus Q)\le2\}$.
+Then $\delta^+$ vanishes on $Q\setminus L_2(Q)$, and HB for $Q$ follows from
+\[
+\textstyle\sum_{L_2(Q)}\delta^+\;\le\;\sum_{L_2(Q)}\delta^-\;+\;\sum_{e\in\bd Q}\big(1-\phi_1^{\mathrm{out}}(e)\big),
+\]
+an inequality whose two sides depend only on the configuration within distance $5$ of $\bd Q$ and on
+$Q\cap\{x:\operatorname{dist}(x,\bd Q)\le 5\}$.
+\end{corollary}
+
+\begin{proof}
+If $\delta^+(x)>0$, the plus of $x$ contains a rotor (\cref{thm:rotorfree}), and the plus lies within
+Chebyshev distance $2$ of $x$. That rotor is not in $Q$, so $x\in L_2(Q)$. Dropping the nonnegative terms
+$\delta^-$ on $Q\setminus L_2(Q)$ and applying \cref{prop:absorb} gives the claim. The functions $\delta^\pm$
+at $x$ read the configuration within Chebyshev distance $2$ of $x$, and $\phi_1^{\mathrm{out}}(e)$ reads the
+$3\times4$ block around $e$.
+\end{proof}
+
+So for sets without rotors, HB is a statement about a boundary layer, whose size is proportional to
+$|\bd Q|$. It carries no density content. Every set that could witness a failure of the density conjecture
+contains rotors.
+
+% =====================================================================
+\section{Where the difficulty lies}\label{sec:diagnosis}
+
+\subsection{No free lunch, and where the content sits}
+
+Any statement that implies the period-two conjecture must, in particular, control the excess of large
+boxes in configurations that do not satisfy it, if such configurations exist. Strengthenings such as HB,
+$Q$-local HB, patch dominance, bounded repair or matching rungs therefore all carry the same large-scale
+content, and falsification at larger sizes cannot turn into a proof without a uniform argument. What
+changes from one statement to another is \emph{where} the content sits and \emph{what kind of argument}
+can reach it. \Cref{cor:rflocal} locates it: for sets without rotors, HB is a statement about a boundary
+layer, so all density content lies in sets that contain rotors. The remaining two diagnostics concern the
+kind of argument.
+
+\subsection{Non-locality is forced, and so is non-linearity}\label{sec:nonlinear}
+
+\Cref{fact:barrier} rules out arguments whose decisions read a bounded window. A natural non-local
+alternative is \emph{linear}. On a torus with $q(T)=0$, the \emph{Coulomb-gauge} field
+$\phi_C=\nabla\Delta^{-1}q$ is the unique curl-free field with $\dvg\phi_C=q$. It is defined by a linear
+operator with unbounded range. If $\|\phi_C\|_\infty$ were bounded by $\frac12$, or by any constant, HB
+or its constant-$C$ relaxation would follow. The next heuristic says this fails exactly in the setting that
+(E4) shows to be typical.
+
+\begin{heuristic}[linear constructions fail on random ground states; \st{heuristic}]\label{heur:coulomb}
+Let $X,Y$ be the two $4\times7$ still-life patches of~\cite[\S6]{HFnote} that tile freely. Let $\sigma_n$ be
+the random tiling of the $n\times n$ torus ($28\mid n$) by independent fair choices of $X$ or $Y$, and let
+$q_n$ be its charge. Then $\mathbb E\max_e|\phi_C(e)|\to\infty$, and the growth is expected to be of order
+$\sqrt{\log n}$.
+\end{heuristic}
+
+\emph{Sketch.} Write $q_n=\bar q+\sum_t\varepsilon_t\rho_t$, where $\bar q$ is the periodic average of the two
+tile charges, $\rho_t$ is half the difference $q_X-q_Y$ placed at tile $t$, and $\varepsilon_t=\pm1$ are
+independent. The periodic part gives a bounded field. The random part gives
+$\phi_C(e)=\sum_t\varepsilon_t\psi(e-t)$ with $\psi=\nabla\Delta^{-1}\rho$. Since $\rho\ne0$ has total charge
+$0$, $\psi$ is nonzero and decays at least like a dipole field, $O(|x|^{-2})$. So $\phi_C(e)$ has variance
+bounded above and below, and the correlation between edges at distance $r$ decays (at most like
+$r^{-2}\log r$). The maximum over $\asymp n^2$ such weakly dependent, sub-Gaussian variables grows like
+$\sqrt{2\log n^2}$ times the standard deviation, as for independent ones. A proof would need a
+comparison inequality for weakly dependent Rademacher sums. HB nevertheless holds on these
+configurations, which are still lifes~\cite{GoLDC}, and there it is even certified by a \emph{local} rule,
+the still-life rule $\phi_1$. So on random ground states a bounded HB flow must depend
+\emph{non-linearly} on $q$, but for still lifes a local non-linear rule suffices. \hfill$\diamond$
+
+This is the discrete counterpart of a theorem in analysis.
+
+\begin{theorem}[Bourgain--Brezis~\cite{BourgainBrezisCR,BourgainBrezis}; \st{cited}]\label{thm:BB}
+Every $f\in L^d(\mathbb T^d)$ with mean zero is the divergence of a bounded vector field (one can take it
+in $L^\infty\cap W^{1,d}$), but there is no bounded linear operator $K:L^d_\#\to L^\infty$ with
+$\dvg K f=f$ for all $f$.
+\end{theorem}
+
+Bounded solutions in this critical situation must be built non-linearly, for instance by Hahn--Banach (as
+in~\cite{BourgainBrezis}) or by a multiscale variational construction~\cite{Tadmor,CDT}. The discrete
+problem has two obstructions of this kind, of different strengths. \Cref{heur:coulomb} is the analogue of
+\cref{thm:BB}: linear constructions fail already for still lifes, where a local non-linear rule succeeds.
+For period two, the window barrier (\cref{fact:barrier}) rules out local non-linear rules as well. A
+certificate for period two must therefore be \emph{non-local and non-linear}, and yet finitely described if
+it is to be checked. \Cref{sec:strips} proposes such a class.
+
+\subsection{A dichotomy: regular or unboundedly complex ground states}\label{sec:dichotomy}
+
+Fakes are built from genuine dense strips with incompatible long-range order. Whether a finitely described
+certificate can rule them out depends on how many \emph{kinds} of dense strips exist.
+
+\begin{itemize}
+\item \emph{Regular case.} Suppose the window classes of ground states form a finite set $A_\infty$
+(\cref{conj:Ainf}), and dense strips come in finitely many families, each a component of a finite critical
+graph. Then the information needed to detect a seam (which family and which phase one is in) is finite,
+and a finite-state certificate is plausible (\cref{conj:FS}).
+\item \emph{Complex case.} Suppose genuine density-$\frac12$ oscillators with new window classes exist at
+every scale, for example in the translation families $(a,1)$ with growing $a$. Then the information needed
+may be unbounded, finite-state certificates may not exist, and a proof needs a genuinely infinitary
+mechanism: a hierarchical construction, or an existence argument of Hall or Laczkovich type at all scales.
+\end{itemize}
+
+The evidence of (E2) leans towards the regular case: three enlargements of the allowed set, then none at
+the next scale. Two experiments decide it most cheaply. One is a targeted search for a density-$\frac12$
+configuration containing $\mathtt{0x09d4e}$ (\cref{q:09d4e}). The other is the abstraction-refinement loop of
+\cref{sec:cegar}, whose refinements either stabilize or keep growing.
+
+% =====================================================================
+\section{Program I: open strips and finite-state certificates}\label{sec:strips}
+
+\subsection{Open strips and the width functional}
+
+\begin{definition}[open strips]\label{def:strip}
+Let $w\ge1$. A \emph{strip configuration of width $w$} is an assignment of states in $\Omega$ to the cells of
+$\{0,1,\dots,w+1\}\times\Z$ such that the period-two rule holds at every cell of the \emph{strip}
+$\Sigma_w=\{1,\dots,w\}\times\Z$. The \emph{side columns} $0$ and $w+1$ are unconstrained: the rule is not
+required there. The \emph{row excess} of row $i$ is $e_i=\sum_{j=1}^w\chi(j,i)$. Let $\Lambda_w(L)$ be the
+largest value of $\sum_{i=a+1}^{a+L}e_i$ over strip configurations of width $w$ and integers $a$. Define
+\[
+\lambda(w)=\lim_{L\to\infty}\frac{\Lambda_w(L)}{L}.
+\]
+The limit exists by subadditivity in $L$.
+\end{definition}
+
+The restriction of any period-two configuration of the plane to $\{0,\dots,w+1\}\times\Z$, or to any
+translate of it, is a strip configuration of width $w$. Strip configurations are a weaker notion: the
+side columns may ``cheat'' by supporting stators that no plane configuration would.
+
+\paragraph{Transfer graph.} A \emph{state} is a pair of consecutive rows $u=(r^{(i-1)},r^{(i)})$ of width $w+2$;
+its columns are letters of $\Gamma=\Omega^2$ ($16$ letters). A \emph{transition} $u\to u'$, from
+$(r^{(i-1)},r^{(i)})$ to $(r^{(i)},r^{(i+1)})$, is \emph{valid} if the rule holds at the cells
+$(1,i),\dots,(w,i)$. Its columns are letters of $\Delta=\Omega^3$ ($64$ letters), and its weight is
+$e(u\to u')=e_i$. Let $G_w$ be the finite graph of states and valid transitions, trimmed to the states that
+lie on bi-infinite paths. Strip configurations are exactly the bi-infinite paths in $G_w$.
+
+\begin{lemma}[\st{proved here}]\label{lem:basic}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item $\lambda(w)$ is the maximum cycle mean of $G_w$, and $\Lambda_w(L)\le\lambda(w)L+c_w$ for a constant
+$c_w$ depending only on $w$.
+\item $\lambda$ is subadditive: $\lambda(w_1+w_2)\le\lambda(w_1)+\lambda(w_2)$. Hence
+$\lambda_\infty:=\lim_w\lambda(w)/w=\inf_w\lambda(w)/w$ exists.
+\item $0\le\lambda(w)\le w$, and $\lambda(w)\ge1$ for odd $w$.
+\end{enumerate}
+\end{lemma}
+
+\begin{theorem}[strip bound; \st{proved here}]\label{thm:stripbound}
+For every period-two configuration $\sigma$ and every $w\ge1$,
+\[
+\dens(\sigma)\;\le\;\frac12+\frac{\lambda(w)}{2w}.
+\]
+More precisely, $d_n(v)\le\frac12+\frac{\lambda(w)}{2w}+\frac{c_w}{2wn}+\frac{w}{2n}$ for all $n\ge w$ and all $v$.
+\end{theorem}
+
+\begin{theorem}[open strips are exact; \st{proved here}]\label{thm:exact}
+Let $\delta^*=\sup_\sigma\big(\dens(\sigma)-\frac12\big)$ over period-two configurations $\sigma$. Then
+$\delta^*=\lambda_\infty/2$.
+\end{theorem}
+
+\begin{corollary}\label{cor:equiv}
+The period-two density conjecture holds if and only if $\lambda(w)=o(w)$. In particular it follows from any
+uniform bound $\sup_w\lambda(w)<\infty$.
+\end{corollary}
+
+The proofs are in \cref{app:proofs}. \Cref{thm:exact} is the strip analogue of the theorem of~\cite{GoLDC}
+that thin-window LP values converge to the true maximum. The two results are complementary. Thin windows
+are $3$ columns wide and become exact as their height grows, but each finite height is only a relaxation
+and admits fakes. Open strips are exact for every width, with no relaxation, because the full row is the
+state. What an open strip gives up is the factor $\lambda(w)/w$, which tends to $0$ only as $w$ grows.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}l >{\raggedright}p{0.16\textwidth} >{\raggedright}p{0.30\textwidth} >{\raggedright\arraybackslash}p{0.27\textwidth}@{}}
+\toprule
+$w$ & $\lambda(w)$ & source & bound of \cref{thm:stripbound}\\
+\midrule
+$1$ & $1$ & exact (Karp~\cite{Karp}) & $1$\\
+$2$ & $2/3$ & exact & $0.667$\\
+$3,4,5$ & $1$ & upper bound from HB in strips; lower bound by SAT & $0.667,\ 0.625,\ 0.600$\\
+$\ge61$ & $\le1$ if \cref{conj:strip} holds & open & $\le0.5082$, below the proved $0.50825$\\
+\bottomrule
+\end{tabular}
+\caption{Known values of $\lambda(w)$~\cite{GoLDC}. A direct computation reaches only small $w$. A bound better
+than the proved $0.50825$ would need $w\ge61$ even if $\lambda(w)\le1$, which is why uniformity in $w$ (the
+certificates of \cref{sec:certs}) is the point.}
+\label{tab:lambda}
+\end{table}
+
+\begin{remark}[variants]\label{rem:variants}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Margins.} Count excess only on the columns $m+1,\dots,w-m$, while imposing the rule on all of
+$\Sigma_w$. The resulting $\lambda_m(w)$ satisfies $\dens\le\frac12+\lambda_m(w)/(2(w-2m))$ by the same proof,
+and it is insensitive to cheating by the side columns.
+\item \emph{HB in strips.} If every finite $Q\subset\Sigma_w$ satisfies $V(Q)\le0$ in every strip configuration of
+width $w$ (computed exactly for $w\le5$~\cite{GoLDC}), then taking $Q$ to be a $w\times L$ rectangle gives
+$\chi(Q)\le L+w$, so $\lambda(w)\le1$. The $Q$-local form is stronger still.
+\item \emph{Why not cylinders or families.} Configurations of fixed vertical period, and translation families, are
+periodic sub-classes. Their maximum density need not converge to $\frac12+\delta^*$ as the period grows
+(there are two-dimensional shifts of finite type with no periodic points at all~\cite{Berger}). Open strips
+converge by \cref{thm:exact}. We therefore recommend aiming the max-plus and closure machinery
+of~\cite{GoLDC} at open strips.
+\end{enumerate}
+\end{remark}
+
+\subsection{The strip conjectures}
+
+\begin{conjecture}[strip conjecture; \st{open}]\label{conj:strip}
+$\lambda(w)\le1$ for every $w\ge1$, with equality for every odd $w$.
+\end{conjecture}
+
+\begin{conjecture}[bounded strip conjecture; \st{open}]\label{conj:bstrip}
+$\sup_w\lambda(w)<\infty$.
+\end{conjecture}
+
+\Cref{conj:bstrip} is weaker than \cref{conj:strip} and still implies the period-two conjecture
+(\cref{cor:equiv}). It is robust to cheating at the side columns and to small failures of HB. Asking for a
+bounded but unspecified constant is also what leaves room for finite-state certificates. \Cref{fig:map}
+places these statements among the others.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\small,inner sep=4pt,fill=white},
+  imp/.style={-{Stealth[length=2.4mm]},thick},
+  weak/.style={-{Stealth[length=2.4mm]},thick,dashed}]
+\node[box] (fs) at (0,4.2) {finite-state certificate\\(\cref{conj:FS})};
+\node[box] (qls) at (5.2,5.6) {$Q$-local HB in all strips};
+\node[box] (shb) at (5.2,4.2) {HB in all open strips};
+\node[box] (s1) at (5.2,2.8) {$\lambda(w)\le1$ for all $w$\\(\cref{conj:strip})};
+\node[box] (bs) at (0,1.4) {$\sup_w\lambda(w)<\infty$\\(\cref{conj:bstrip})};
+\node[box] (o) at (5.2,0) {$\lambda(w)=o(w)$};
+\node[box] (p2) at (10.4,0) {period-two\\density conjecture};
+\node[box] (hb) at (10.4,4.2) {HB in the plane\\(\cref{conj:HB})};
+\node[box] (rf) at (10.4,6.2) {local absorption without rotors\\(\cref{conj:RF}) $\wedge$ rotor sets};
+\node[box] (bd) at (10.4,2.1) {BD / sub-area discrepancy};
+\draw[imp] (qls) -- (shb);
+\draw[imp] (shb) -- (s1);
+\draw[imp] (s1) -- (bs);
+\draw[imp] (fs) -- node[left,font=\scriptsize]{\cref{prop:sound}} (bs);
+\draw[imp] (bs) -- (o);
+\draw[imp] ([yshift=2pt]o.east) -- node[above,font=\scriptsize]{\cref{cor:equiv}} ([yshift=2pt]p2.west);
+\draw[imp] ([yshift=-2pt]p2.west) -- ([yshift=-2pt]o.east);
+\draw[imp] (shb) -- (hb);
+\draw[imp] (rf) -- (hb);
+\draw[imp] (hb) -- (bd);
+\draw[imp] (bd) -- (p2);
+\end{tikzpicture}
+\caption{Implications among the statements of this note. Every arrow is proved here or
+in~\cite{GoLDC,HFnote}. The two-way arrow is \cref{cor:equiv}. The main recommendation is the left
+column: a finite-state certificate gives $\sup_w\lambda(w)<\infty$, and hence the conjecture, without passing
+through HB.}
+\label{fig:map}
+\end{figure}
+
+\subsection{Certificates on strips}\label{sec:certs}
+
+\begin{definition}[strip certificate]\label{def:stripcert}
+A \emph{certificate of level $C$ for width $w$} is a function $P$ on the states of $G_w$ such that
+$P(u')\ge P(u)+e(u\to u')-C$ for every valid transition $u\to u'$.
+\end{definition}
+
+\begin{lemma}[\st{proved here}]\label{lem:cert}
+$\lambda(w)\le C$ if and only if a certificate of level $C$ exists for width $w$. For a certificate with
+$\max P-\min P=M$, the excess of $L$ consecutive rows is at most $CL+M$.
+\end{lemma}
+
+Each width has its own exact certificate, the longest-path potential. What is needed is one finite
+description that works for all widths. A potential computed by a finite automaton reading the row from
+left to right provides one.
+
+\begin{definition}[regular potentials]\label{def:regular}
+A \emph{skeleton} is a deterministic finite automaton $\mathfrak D=(K,k_0,\delta)$ over $\Gamma$, with
+$\delta:K\times\Gamma\to K$. A \emph{regular potential} on the skeleton is given by weights
+$\varphi:K\times\Gamma\to\Q$ and $\psi:K\to\Q$. For a state $u=u_0u_1\cdots u_{w+1}\in\Gamma^{w+2}$ with run
+$k_{j+1}=\delta(k_j,u_j)$, it is
+\[
+P(u)=\sum_{j=0}^{w+1}\varphi(k_j,u_j)+\psi(k_{w+2}).
+\]
+The potential is a \emph{regular certificate of level $C$} if, for every $w\ge1$, its restriction to the
+states of $G_w$ is a certificate of level $C$.
+\end{definition}
+
+The automaton begins at the left side column. This is the point of using open strips: the decoration of a
+row by automaton states is a \emph{deterministic} function of the row, computed from a definite starting
+point. In the plane, a left-to-right scan of an infinite row has no start, and a non-local decoration must
+be shown to \emph{exist} (as with HB orientations). On a strip it is simply computed.
+
+\begin{proposition}[soundness for all widths; \st{proved here}]\label{prop:sound}
+A regular certificate of level $C$ gives $\lambda(w)\le C$ for every $w$. Hence $\dens\le\frac12+C/(2w)$ for
+every $w$, and the period-two conjecture follows.
+\end{proposition}
+
+\begin{proposition}[one finite linear program; \st{proved here}]\label{prop:LP}
+Let $\mathcal A$ be a deterministic automaton over $\Delta$ that accepts exactly the column words of valid
+transitions of all widths. One exists with at most $|\Delta|^2+O(1)$ states, because the rule at a cell reads
+three consecutive columns. Fix a skeleton $\mathfrak D$. On the \emph{product graph} $\Pi$, with vertices
+$(a,k,k')$ for $a$ a state of $\mathcal A$ and $k,k'\in K$, put on the edge labelled $d\in\Delta$ the weight
+\[
+\omega_d(k,k')=\varphi(k',d_{23})-\varphi(k,d_{12})-\chi(d_2)\,[\text{$d$ is an interior column}],
+\]
+where $d_{12}$ and $d_{23}$ are the first two and the last two rows of $d$, and $d_2$ is its middle cell. Add
+terminal edges for $\psi$, and handle the side columns (the first and the last letter) through the start
+vertex and the terminal edges. Then $P$ is a regular certificate of level $C$ if and only if there is a function
+$h$ on the trimmed vertices of $\Pi$ with
+\[
+h(\text{start})=0,\qquad h(t)-h(s)\le\omega\ \text{on every edge }s\to t,\qquad h(\text{terminal})\ge-C .
+\]
+For a fixed skeleton, the conditions are linear in $(\varphi,\psi,h,C)$. Minimizing $C$ is therefore one
+finite linear program, whose size does not depend on $w$.
+\end{proposition}
+
+Verifying a property of a family of systems of every size through automata that represent configurations
+of arbitrary length is the method of \emph{regular model checking}~\cite{RMC}. Here the parameter is the
+width $w$, and the property is a max-plus inequality instead of a reachability property.
+
+\begin{proposition}[local skeletons are window certificates; \st{proved here}]\label{prop:local}
+Suppose the state of $\mathfrak D$ after reading $u_0\cdots u_j$ depends only on the last $m$ letters. Then
+every regular certificate on $\mathfrak D$ yields a window certificate of value $\frac12$, on windows of at
+most $m+3$ columns and $3$ rows (both generations), valid on every window that occurs in a strip
+configuration. Consequently, $m$-local skeletons can succeed only on windows larger than those excluded by
+\cref{fact:barrier}.
+\end{proposition}
+
+So a successful skeleton must carry \emph{genuine memory}: information about arbitrarily distant parts of
+the row. Typical examples are ``the type of the most recent rotor cluster'', ``the phase of the dense strip
+we are in, counted since the last seam'', or ``whether a stator line has been opened and not closed''. This
+is what makes the class strictly larger than window certificates. By \cref{prop:LP}, it is also what makes
+the class checkable for all widths at once.
+
+\begin{remark}[more expressive certificates]\label{rem:expressive}
+Two extensions keep the verification finite.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Bimachines.} Use a left-to-right and a right-to-left automaton and put the weights on pairs of
+their states~\cite{Schutzenberger}. The product graph doubles, and \cref{prop:LP} goes through unchanged.
+\item \emph{Max-plus automata with intertwiners.} Let $P(u)$ be a maximum over the runs of a
+nondeterministic weighted automaton (a \emph{tropical matrix-product state}, \cref{sec:tropical}). Deciding
+$P(u')\ge P(u)+e-C$ for all $(u,u')$ is an inclusion problem for max-plus automata. Such problems are
+undecidable in general: Krob proved that equality of max-plus rational series is
+undecidable~\cite{Krob}. A \emph{sufficient} local condition restores finiteness: a letter-to-letter
+transducer maps every run on $u$ to a run on $u'$ whose weight is larger by the required amount, checked
+edge by edge with a potential $h$ as in \cref{prop:LP}. For a fixed transducer this is again a linear
+program.
+\end{enumerate}
+\end{remark}
+
+\begin{conjecture}[finite-state certificate; \st{open}]\label{conj:FS}
+There is a skeleton $\mathfrak D$, possibly a bimachine or a max-plus automaton with an intertwiner,
+carrying a regular certificate of some finite level $C$. In particular \cref{conj:bstrip}, and hence the
+period-two density conjecture, holds.
+\end{conjecture}
+
+\paragraph{Why it is plausible.} In one dimension, for a shift of finite type with a locally constant
+potential, the maximal ergodic average always has a locally constant sub-action. That is the
+max-plus spectral theory of the transfer graph~\cite{BCOQ,Butkovic}. A strip is a one-dimensional
+system with a large alphabet, and the conjecture says its sub-action is generated by a fixed finite
+automaton, uniformly in the size of the alphabet. In the regular case of \cref{sec:dichotomy}, fakes are
+caused by finitely many families of dense strips, and recognizing them requires finite memory. The
+repository's search for gadgets found no forcing, no wires and no junctions in period two (U1--U3
+in~\cite{GoLDC}). Such gadgets are how two-dimensional shifts of finite type encode computation, and
+encoding computation is the usual reason uniform finite descriptions fail~\cite{Berger,HochmanMeyerovitch}.
+
+\paragraph{Why it might fail.} In the complex case of \cref{sec:dichotomy}, the memory needed grows with the
+scale. In two-dimensional shifts of finite type, quantities such as the topological entropy can be
+arbitrary right-recursively-enumerable numbers~\cite{HochmanMeyerovitch}. Nothing in general rules out a
+ground-state energy that needs unbounded memory to certify. The refinement loop below is designed to
+detect this.
+
+\begin{conjecture}[sector version; \st{open}]\label{conj:sector}
+For the $A_3$ sector (strip configurations all of whose $3\times3$ pair windows lie in $A_3$), there is a
+regular certificate of finite level, on a skeleton of modest size.
+\end{conjecture}
+
+\Cref{conj:sector} is the recommended first target. The thin LP of the $A_3$ sector reaches $\frac12$ at
+height $14$ on the $69$ classes of the known fake~\cite{GoLDC}. A certificate for all widths would give the
+$A_3$ sector theorem (density $\le\frac12$ whenever all windows lie in $A_3$) through \cref{thm:stripbound}.
+It would replace the streaming certificate tool for the roughly $3\cdot10^{10}$ words at $3\times14$ that the
+roadmap of~\cite{GoLDC} would otherwise need. It also tests the method where the answer is believed known.
+
+\subsection{Finding a skeleton: abstraction refinement}\label{sec:cegar}
+
+\begin{proposal}[CEGAR for skeletons]\label{prop:cegar}
+Iterate the following counterexample-guided abstraction refinement~\cite{CEGAR}.
+\begin{enumerate}[label=\arabic*.]
+\item Choose a skeleton $\mathfrak D$. Start with the $1$-local one, which reproduces a window LP.
+\item Solve the linear program of \cref{prop:LP} and minimize $C$. If $C<\infty$, re-solve in exact rational
+arithmetic and verify by Bellman--Ford on $\Pi$. This proves \cref{conj:bstrip} for the sector in question.
+\item Otherwise take the dual solution. It is a nonnegative combination of product-graph cycles with
+positive excess in which the statistics of (skeleton state, letter) agree between source rows and target
+rows, while the rows themselves do not chain. Call it a \emph{skeleton fake}. Decode a representative
+explicitly, as a horizontally periodic family of row transitions.
+\item Find a property of rows that genuine chains preserve and the skeleton fake violates. Implement it as a
+small automaton $\mathfrak F$, replace $\mathfrak D$ by $\mathfrak D\times\mathfrak F$, minimize, and return to
+step~2.
+\end{enumerate}
+\end{proposal}
+
+The fakes of~\cite{GoLDC} are the case of $m$-local skeletons, transposed. Skeleton fakes for richer
+skeletons are new objects, and each one says exactly which piece of long-range information is missing.
+Promising sources of features:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{rotor structure}, since by \cref{cor:rflocal} memory is needed only near rotors: the phase and
+type of the last rotor cluster, and the slot types aSb and S.S of the family $(7,4)$;
+\item \emph{dense-strip types}: the components of the critical graphs of~\cite{GoLDC} and the phase within a
+component, which is exactly the information that distinguishes the seams of the thin-window fakes;
+\item \emph{tight structures}: stator lines and bands, open or closed (\cref{sec:hb});
+\item \emph{counters modulo small integers}, which are cheap and capture periodic phases.
+\end{enumerate}
+
+Two diagnostics help. \emph{Trimming and bisimulation}, as used by Jeandel and Rao to handle Wang-tile
+transducers~\cite{JeandelRao}, shrinks $G_w$ and $\Pi$ before any linear program is solved. \emph{Myhill--Nerode
+growth} gives an early warning. For each $w$ in the computable range, take the exact longest-path
+potential of $G_w$ and count the classes of row prefixes whose effect on all completions differs by more
+than a constant. Deterministic weighted transducers are characterized by a bounded-variation (twinning)
+condition~\cite{Choffrut,Mohri}. Saturation of the count as $w$ grows supports \cref{conj:FS}; linear
+growth warns against it.
+
+\subsection{Formalization}\label{sec:lean}
+
+The route to a Lean proof is short and uses only finite checks.
+\begin{enumerate}[label=(L\arabic*)]
+\item \emph{Strip bound.} If a function $P$ on width-$w$ states satisfies $P(u')\ge P(u)+e-C$ and
+$\max P-\min P\le M$, then the phase-averaged density of every $n\times n$ box is at most
+$\frac12+\frac C{2w}+\frac M{2wn}+\frac w{2n}$. This is elementary and needs no measure theory.
+\item \emph{Generic soundness.} If the inequalities of \cref{prop:LP} hold on $\Pi$, then for every $w$ the
+regular potential satisfies the hypothesis of (L1). Its spread is $O(w)$, which is harmless as $n\to\infty$.
+\item \emph{The finite check.} Verify the inequalities on $\Pi$ with integer weights after scaling, by kernel
+computation with packed tables as in the repository's bitsliced checks. No \lean{native\_decide} is needed.
+\end{enumerate}
+Together these prove \lean{oscillator\_density} for $p=2$ once a certificate exists. (L1) and (L2) can be
+written now, independently of the search.
+
+\subsection{Decision points}
+
+\begin{itemize}
+\item \emph{Success on the $A_3$ sector, then on the full problem:} exact certificate, Lean check, and the
+period-two conjecture.
+\item \emph{Success on the sector only:} a sector theorem uniform in width. The skeleton fakes of the full
+problem then identify the missing ground states, which feeds Program~III.
+\item \emph{Refinements that keep growing,} with each refinement tied to a new kind of dense strip: evidence
+for the complex case. Stop, record the obstruction, and move effort to the infinitary routes of
+\cref{sec:infinitary}.
+\end{itemize}
+
+% =====================================================================
+\section{Program II: the structure of HB}\label{sec:hb}
+
+HB remains the natural statement for a written proof, and for the isoperimetric paper of~\cite{GoLDC}.
+This program splits it into a part without density content, which should yield to a local argument, and a
+core that carries the density content. It also extracts proved case reductions for any searches that remain.
+
+\subsection{Sets without rotors: local absorption}
+
+\begin{conjecture}[local absorption; \st{open}]\label{conj:RF}
+There are a radius $r$ and a rule $\alpha$, which reads the configuration and the set $Q$ within distance $r$,
+with the following property. In every period-two configuration and for every finite rotor-free $Q$, the rule
+assigns nonnegative amounts $\alpha(x,e)$ for $x\in L_2(Q)$ and $e\in\bd Q$, and $\alpha(x,y)$ for
+$x,y\in L_2(Q)$, all within distance $r$, such that
+\[
+\sum_e\alpha(x,e)+\sum_y\alpha(x,y)\ge\delta^+(x),\qquad\sum_x\alpha(x,e)\le1-\phi_1^{\mathrm{out}}(e),\qquad
+\sum_x\alpha(x,y)\le\delta^-(y).
+\]
+By \cref{cor:rflocal}, this implies HB for every finite rotor-free set.
+\end{conjecture}
+
+\begin{remark}[why the barrier does not apply]\label{rem:RFbarrier}
+\Cref{conj:RF} concerns a quantity proportional to the boundary (\cref{cor:rflocal}), not to the area. A local
+rule that proves it says nothing about densities, so \cref{fact:barrier} does not obstruct it. Verification is
+a finite computation of the kind that proved HB for still lifes. Enumerate the patches of radius $O(r)$ around
+a boundary edge, including bits for membership in $Q$. Find $\alpha$ by linear programming, as the still-life
+rule was found. Check it in integer arithmetic, and formalize it as in \lean{HalfBoundary.lean}. The cases that
+must be exact are the tight rotor-free sets near rotors, such as the $4\times4$ stator ring with a rotor
+diagonally next to a corner~\cite{GoLDC}. The ring is tight, so the rule must absorb every unit there without
+slack.
+\end{remark}
+
+\subsection{The rotor core}
+
+\begin{conjecture}[rotor slack; \st{open}; S8 of~\cite{GoLDC}]\label{conj:S8}
+Every finite $Q$ that contains a rotor satisfies $s(Q)\ge2$, that is $q(Q)\le|\bd Q|-4$.
+\end{conjecture}
+
+The evidence: every $Q$ in a $7\times7$ box and every $Q$ in a strip of width at most $4$ ($Q$-local),
+and every finite tight set of the $657$ harvested ground states~\cite{GoLDC}. The bound cannot grow with the
+number of rotors. A long finite piece of a wrapping tight band with rotors has slack $4$, all of it at its two
+ends. By \cref{prop:absorb},
+\[
+\text{HB}\iff\big[\text{HB for rotor-free sets}\big]\wedge\big[\text{HB for sets containing a rotor}\big].
+\]
+\Cref{conj:RF} would settle the first conjunct by a local argument, and \cref{conj:S8} strengthens the second
+by two units. Everything that \cref{fact:barrier} obstructs lies in the second conjunct. This is why
+\cref{sec:cegar} recommends rotor structure as the first source of skeleton features.
+
+\subsection{Minimal maximizers and reducible configurations}
+
+Searches for violators of HB, or of its variants, can be restricted to extremal sets. Fix a configuration
+and a finite box $B$, and let $Q^*$ maximize $V$ over subsets of $B$ with $|Q^*|$ least among maximizers. For
+disjoint finite sets $X,Y$, write $e(X,Y)$ for the number of grid edges between them.
+
+\begin{lemma}[exchange; \st{proved here}]\label{lem:exchange}
+For every nonempty $R\subseteq Q^*$,
+\[
+q(R)\;>\;e(R,\Z^2\setminus Q^*)-e(R,Q^*\setminus R),
+\]
+and for every $R\subseteq B\setminus Q^*$,
+\[
+q(R)\;\le\;e\big(R,\Z^2\setminus(Q^*\cup R)\big)-e(R,Q^*).
+\]
+\end{lemma}
+
+\begin{corollary}[\st{proved here}]\label{cor:exchange}
+Let $k(x)$ be the number of orthogonal neighbours of $x$ in $Q^*$. Then:
+\begin{enumerate}[label=(\alph*)]
+\item every stator of $Q^*$ has $k\ge2$, every rotor of $Q^*$ has $k\ge3$, and every dead cell of $Q^*$ has
+$k=4$;
+\item every cell of $B\setminus Q^*$ with $k\ge2$ is not a stator, with $k\ge3$ is dead, and $k=4$ is impossible;
+\item no $R\subseteq Q^*$ with no edge to $\Z^2\setminus Q^*$ satisfies $2(\#\Dset-\#\Sset)(R)\ge|\bd R|$. In
+particular $Q^*$ contains no $2\times2$ block of dead cells all of whose neighbours lie in $Q^*$.
+\end{enumerate}
+\end{corollary}
+
+Part (a) is the reduction already used in~\cite{GoLDC}, where it gave a $122$-fold speed-up on $6\times6$ boxes.
+Parts (b) and (c) are new constraints of the same kind, and (c) applies to sets $R$ of any size. More
+generally:
+
+\begin{proposal}[a library of reducible configurations]\label{prop:reducible}
+Call a pattern (configuration together with membership in $Q$, on a small window) \emph{reducible} if some $R$
+inside the window violates \cref{lem:exchange}. No minimal maximizer contains a reducible pattern. Enumerate
+the reducible patterns on windows up to $4\times4$ once, and add their negations as clauses. This is the
+reducibility half of the method of the four colour theorem~\cite{AppelHaken,RSST}. The discharging half
+cannot be local here (\cref{fact:barrier}), so the library serves only to prune searches, not to prove the
+conjecture.
+\end{proposal}
+
+\subsection{Violators must be large}
+
+\begin{proposition}[size of violators; \st{proved here}]\label{prop:size}
+Suppose that for some $\varepsilon>0$ and $\beta<1$, every finite $Q$ in every period-two configuration
+satisfies $q(Q)\le\varepsilon|Q|+\beta|\bd Q|$. Then every finite $Q$ with $V(Q)>0$ has
+\[
+|Q|>\frac{16(1-\beta)^2}{\varepsilon^2}\qquad\text{and}\qquad|\bd Q|>\frac{16(1-\beta)}{\varepsilon}.
+\]
+\end{proposition}
+
+Window certificates of value $\frac12+\eta$ give inequalities of this form, with $\varepsilon=4\eta$ and $\beta$
+determined by the sup-norms of the potentials. The proved bound $\dens\le0.50825$ has $\eta=0.00825$. If
+its potentials can be chosen with $\beta\le\frac12$ (the linear program can be re-solved with $\beta$
+constrained), every HB violator has more than $3.6\cdot10^{3}$ cells, the area of a square of side about
+$60$. That is far beyond any box a search could reach, and it removes the motivation for further violator
+searches in boxes.
+
+\subsection{Bounded repair}
+
+The bounded-repair conjecture of~\cite{HFnote} says that the shortfall of $\phi_1$ can be carried by paths of
+bounded length $K$, with at most one half-unit per edge. Empirically $K\le3$. Large regions are the density
+question itself, so bounded repair is a reformulation and not a reduction. Its value is as a source of
+features for Program~I: a skeleton that tracks the repair state of the rotor zone along a row is a natural
+candidate.
+
+% =====================================================================
+\section{Program III: ground states, entropy and finiteness}\label{sec:ground}
+
+This program does not prove the conjecture by itself. It decides which branch of the dichotomy in
+\cref{sec:dichotomy} holds, and it supplies the features that Program~I needs.
+
+\subsection{Ground configurations and the window set}
+
+\begin{definition}\label{def:groundconf}
+A period-two configuration $\sigma$ is a \emph{ground configuration} if, for every finite $F\subset\Z^2$ and every
+period-two configuration $\sigma'$ that agrees with $\sigma$ outside $F$, $\chi_{\sigma'}(F)\le\chi_\sigma(F)$. An
+invariant probability measure on period-two configurations is \emph{maximizing} if it maximizes
+$\mu(\Sset)-\mu(\Dset)$.
+\end{definition}
+
+\begin{proposition}[\st{proved here}]\label{prop:maxground}
+Every maximizing measure is supported on ground configurations.
+\end{proposition}
+
+This is a form of the familiar link between maximizing measures and ground configurations (compare the
+treatment of ground states in~\cite{AizenmanLieb} and of maximizing measures in~\cite{Jenkinson}). We give a
+proof in \cref{app:proofs}.
+
+\begin{definition}\label{def:Ainf}
+Let $A_\infty$ be the set of classes of $3\times3$ pair windows (up to the symmetries of the square and exchange
+of generations) that occur in the support of some maximizing measure.
+\end{definition}
+
+If the conjecture holds, $A_\infty$ is the set of classes that occur in density-$\frac12$ ground configurations.
+The allowed sets $A_1\subset A_2\subset A_3$ of~\cite{GoLDC} are lower bounds for it.
+
+\begin{conjecture}[finite window set; \st{open}]\label{conj:Ainf}
+$A_\infty$ is finite. In its strong form, $A_\infty=A_3$.
+\end{conjecture}
+
+\begin{question}[the candidate class; \st{open}]\label{q:09d4e}
+Does the class $\mathtt{0x09d4e}$ occur in a period-two configuration of density $\frac12$?
+\end{question}
+
+The class enters the thin LP with a single extra window at $3\times10$ and belongs to the fake that survives
+to $3\times13$~\cite{GoLDC}. The exact closure loop has reached its scale limit. The cheapest test is a
+satisfiability search for a periodic density-$\frac12$ configuration containing a fixed copy of the window, on
+tori of $100$ to $200$ cells. Fixing the window is what may rescue torus SAT, which failed its controls when
+asked only for a global count. A positive answer gives $A_4$ and a new family of dense strips, which is a new
+feature for Program~I. A negative answer at sizes well beyond those where $A_1$, $A_2$, $A_3$ appeared is
+evidence for the strong form of \cref{conj:Ainf}.
+
+\paragraph{From finiteness to finite memory.} In the regular case the critical graphs of~\cite{GoLDC}
+(families, vertical periods) organize dense strips into finitely many strongly connected components. A
+skeleton that records ``which component and which phase'' along a row is then finite. We record this
+connection as a heuristic, not a theorem. Finite $A_\infty$ does not by itself bound the number of
+components, because large oscillators can recombine finitely many window classes in unboundedly many ways.
+The refinement loop of \cref{sec:cegar} tests this directly.
+
+\subsection{Entropy}
+
+The density-$\frac12$ configurations have topological entropy at least $\frac{\log2}{28}$ per cell, both among
+still lifes (free tilings by two $4\times7$ patches) and among oscillators with rotors on $\frac37$ to $\frac12$ of
+their cells (independent slots in a $14\times8$ block of the family $(7,4)$)~\cite{GoLDC,HFnote}. Their HB
+orientations have residual entropy at least $\frac{\log2}{14}$ per cell. These are instances of a degenerate
+ground state with positive residual entropy, the situation discussed for lattice systems by Aizenman and
+Lieb~\cite{AizenmanLieb} and, for ice, by Lieb~\cite{Lieb}. Three consequences guide strategy.
+\begin{enumerate}[label=(\roman*)]
+\item There is no finite ``defect calculus on rigid backgrounds''. Any certificate must hold uniformly over
+exponentially many ground configurations. Strip certificates do so automatically, because they are exact on
+every row.
+\item Random ground states make linear constructions fail (\cref{heur:coulomb}).
+\item The measure of maximal entropy among maximizing measures is a canonical object. A cheap diagnostic
+on samples from it, or from the random constructions above, is the \emph{discrepancy ratio}
+$\max_Q|q(Q)|/|\bd Q|$ over boxes of growing size. HB says the ratio is at most $1$, and the companion note
+found at most $\frac78$ on the known non-frozen ground states~\cite{HFnote}. Independent charge fluctuations would
+make it grow like $\sqrt{\log n}$, as in the random-field Ising model~\cite{ImryMa,AizenmanWehr,DingXia}.
+Growth with scale in some family would be the first quantitative warning against HB, though not against
+the density conjecture.
+\end{enumerate}
+
+\begin{question}[\st{open}]\label{q:maxent}
+Is the measure of maximal entropy among density-$\frac12$ invariant measures unique? Does it give positive mass
+to rotors? Is the discrepancy ratio of its typical configurations bounded away from $1$ at large scales?
+\end{question}
+
+\begin{remark}[a correction]\label{rem:hyperuniform}
+The companion note~\cite[\S8]{HFnote} describes the perimeter bound $|q(Q)|\le|\bd Q|$ at density $\frac12$ as a
+deterministic form of hyperuniformity~\cite{TorquatoStillinger}. In two dimensions this is inaccurate. The
+bound gives a number variance of order $|\bd Q|^2$, which for boxes is of the order of the area. So HB
+neither implies nor requires spectral hyperuniformity ($S(k)\to0$ as $k\to0$). The discrepancy ratio is the
+diagnostic that matches HB.
+\end{remark}
+
+\subsection{Why not a Peierls argument}
+
+Pirogov--Sinai theory~\cite{PirogovSinai} and its zero-temperature precursor, the $m$-potentials of
+Holsztynski and Slawny~\cite{HolsztynskiSlawny}, prove statements about ground states from a decomposition of
+the energy into local terms that every ground configuration minimizes simultaneously. An $m$-potential of
+finite range is a window certificate of value $\frac12$, so \cref{fact:barrier} excludes one on every window
+the project could solve. Pirogov--Sinai theory also assumes finitely many periodic ground states, which (E4)
+rules out. A contour argument would need contour costs that are certified non-locally. That brings us back
+to Program~I, now with ``contour present'' as a skeleton feature. We do not recommend a separate Peierls
+programme.
+
+\subsection{Spectral invariants}
+
+At density $\frac12$, saturated orientations are the perfect matchings of a planar bipartite gadget
+graph~\cite{HFnote}. Through the work of Kenyon, Okounkov and Sheffield~\cite{KOS,KenyonOkounkov}, each ground
+state then has a spectral curve, a Newton polygon (the flux polygon), and a Mahler measure. These
+invariants classify ground states finely, but they concern exact balance only. They are useful for Program~III
+(distinguishing families of ground states) and have low priority for the proof.
+
+% =====================================================================
+\section{Program IV: transfer principles}\label{sec:transfer}
+
+The request behind this section is to move the problem into another domain where new constraints are
+available, use them there, and bring the result back, as the Langlands programme does between Galois
+representations and automorphic forms. We do not claim an analogy of that depth. What the period-two
+problem does have is a chain of exact dictionaries, each with its own tools. \Cref{tab:dictionary} lists them
+together with the status of each direction of transfer. The rest of the section explains which ones give new
+constraints and which ones only reformulate.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}>{\raggedright}p{0.22\textwidth}>{\raggedright}p{0.24\textwidth}>{\raggedright}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}@{}}
+\toprule
+from & to & new tools / constraints & status\\
+\midrule
+HB for $\sigma$ & orientations with in-degree $\le1,2,3$ & Hakimi; lattices of orientations; Lean interface & proved~\cite{GoLDC}\\
+orientations & height functions (planar dual) & Lipschitz heights, flips, flux polygon & proved~\cite{HFnote}\\
+saturated orientations & perfect matchings of a gadget graph & Kasteleyn determinants; spectral curves (Harnack) & proved, density $\frac12$ only~\cite{HFnote}\\
+HB on a torus & $G$-norm $\le1$; total-variation duality & prescribed mean curvature, calibrations & proved~\cite{HFnote}\\
+density $\le\frac12$ & $\lambda(w)=o(w)$ on open strips & max-plus spectral theory; subadditivity & proved (\cref{thm:exact})\\
+strip certificates & weighted automata & decidability; one LP for all widths & proved (\cref{prop:LP})\\
+weighted automata & tropical matrix-product states & tensor-network contraction, corner transfer matrices & dictionary (\cref{sec:tropical})\\
+BD / HB flows & bounded vector sub-actions & ergodic optimization; uniformly finite homology & one direction in Lean~\cite{GoLDC}\\
+maximizing measures & ground configurations & local modification arguments & proved (\cref{prop:maxground})\\
+flow constructions & gauge fixing & Coulomb vs.\ axial vs.\ $L^\infty$ gauge & heuristic (\cref{sec:gauge})\\
+\bottomrule
+\end{tabular}
+\caption{Dictionaries available for the period-two problem.}
+\label{tab:dictionary}
+\end{table}
+
+\subsection{Gauge theory}\label{sec:gauge}
+
+\paragraph{The dictionary.} An HB flow $\phi$ is an electric field on the lattice. The charges $q$ are static
+sources fixed by the Life configuration. HB is \emph{Gauss's law with sinks}: $\dvg\phi\ge q$, with the
+unused capacity as slack, under the field bound $|\phi|\le\frac12$ per edge. That bound is the defining feature
+of Born--Infeld electrostatics~\cite{BornInfeld}. Adding a divergence-free field $\rot g$ is a gauge
+transformation; on a torus its holonomy is the flux vector, and the flux polygon of~\cite{HFnote} says that
+\emph{no Wilson loop carries more flux than its length}. The planar dual of the field is a height function
+(a magnetic potential). Its branch cuts must join stators to dead cells or to the boundary, like Dirac
+strings, and the monotone paths of the path form of HB~\cite{HFnote} are one choice of such cuts. At density $\frac12$ the ensemble of orientations is an
+emergent $U(1)$ gauge theory in the Coulomb phase~\cite{Henley,CMS}. The maximum-entropy orientation
+responds like $r^{-1}$ (E4), which is unscreened Coulomb behaviour.
+
+\paragraph{Bogomolny bounds and calibrations.} HB has the shape of a Bogomolny bound: the charge in a region
+is at most its boundary, with equality for special configurations~\cite{Bogomolny}. The tight sets are the
+``BPS states'' that saturate it, such as stator lines and stator rings. In geometry, an inequality of this
+kind is proved by a \emph{calibration}: a closed form of comass at most $1$ that equals $1$ on the minimizer.
+Integrating it gives the bound, with equality exactly on calibrated sets~\cite{HarveyLawson}. An HB flow is a
+calibration for the isoperimetric problem, and the tight sets are its calibrated sets. In the continuum
+these are the calibrable sets of the total variation flow~\cite{BCN}. The method suggested by this view is
+\emph{skeleton first}. On tight sets the flow is forced: every boundary edge points outward (Lean,
+\lean{tight\_rigid}). So build the flow on the tight skeleton first, then extend it into the regions of
+strictly positive slack. This does not escape \cref{fact:barrier}, because the bulk still carries the density
+content, but it shows where a certificate's memory must be exact (on tight bands) and where it may be coarse.
+
+\paragraph{Gauge fixing, and why strips.} Three ways of choosing a representative field correspond to three
+kinds of construction.
+\begin{enumerate}[label=(\roman*)]
+\item The \emph{Coulomb gauge} ($\rot\phi=0$) is linear in $q$, and it fails on random ground states
+(\cref{heur:coulomb}), as Bourgain and Brezis's theorem leads one to expect (\cref{thm:BB}).
+\item The \emph{$L^\infty$ gauge} (least $\|\phi\|_\infty$) is the $G$-norm problem: optimal, non-linear and
+non-constructive.
+\item The \emph{axial gauge} fixes the field by integrating along one direction from a boundary.
+\end{enumerate}
+
+\begin{remark}[axial gauge and open strips]\label{rem:axial}
+In lattice gauge theory, the axial or temporal gauge sets the link variables along one direction to the
+identity by integrating from a boundary. It needs an open boundary in that direction: on a torus a holonomy
+survives that cannot be gauged away~\cite{Creutz}. A regular potential (\cref{def:regular}) is the
+analogue for HB-type certificates. It is computed by integrating, through an automaton, from the edge of an
+open strip. On a torus the analogue of the surviving holonomy is the flux class, and in the plane there is
+no edge to integrate from. \Cref{thm:stripbound} is what turns the open boundary from a defect into a tool:
+it transfers strip bounds to the plane at the cost $\lambda(w)/(2w)$.
+\end{remark}
+
+\paragraph{A $\Z_2$ symmetry of time.} Exchanging the two generations is a global symmetry. When the rotor
+clusters of a configuration split into groups that do not interact (``pseudo-oscillators'' in Life
+terminology), each group can be shifted in time independently. Searches can quotient by this local $\Z_2$
+action, which is an exact gauge-type redundancy.
+
+\subsection{Ergodic optimization and coarse geometry}
+
+The density problem is an ergodic optimization problem: maximize $\mu(\Sset)-\mu(\Dset)$ over invariant
+measures supported on the period-two shift of finite type~\cite{Jenkinson}. In one dimension the maximum is
+attained by a periodic orbit and certified by a locally constant sub-action, the potential of max-plus
+spectral theory. In two dimensions the available certificates are:
+\begin{enumerate}[label=(\roman*)]
+\item \emph{continuous} sub-actions, that is window certificates, which \cref{fact:barrier} rules out at every
+size the project could compute;
+\item \emph{bounded measurable} sub-actions, which suffice by Lemma B.3 of~\cite{GoLDC} (in Lean as
+\lean{measure\_le\_of\_subaction}) and are not blocked by fakes;
+\item \emph{bounded vector} sub-actions, that is flows, which exist on every configuration exactly when the
+excess of every finite set is at most a constant times its boundary (BD), by max-flow/min-cut and
+compactness~\cite{GoLDC,HFnote}.
+\end{enumerate}
+Regular potentials on strips are a fourth, finitely describable class: bounded on each strip, discontinuous
+in the product topology, computed deterministically from the strip edge.
+
+Two characterizations elsewhere have the same shape and may supply proof techniques. Phuc and Torres proved
+that a signed Radon measure $\mu$ on $\R^n$ is the divergence of a bounded vector field if and only if
+$|\mu(U)|\le C\,\mathcal H^{n-1}(\bd U)$ for every bounded open set $U$ with smooth boundary~\cite{PhucTorres}.
+This is BD in the continuum. Laczkovich proved the corresponding statement for discrete sets and bounded
+displacement~\cite{Laczkovich}. In coarse geometry, Block and Weinberger showed that a graph of bounded degree
+carries a bounded flow with positive divergence everywhere (a Ponzi scheme) if and only if it is not
+amenable~\cite{BlockWeinberger}. HB is an ordered, two-set variant of that question on the amenable graph
+$\Z^2$, with a sharp constant.
+
+\subsection{Zero temperature and tropical tensor networks}\label{sec:tropical}
+
+Weight each strip transition by $e^{\beta e(u\to u')}$ and let $T_w(\beta)$ be the resulting transfer matrix.
+Then $\lambda(w)=\lim_{\beta\to\infty}\beta^{-1}\log\rho(T_w(\beta))$, by Maslov dequantization~\cite{Litvinov}.
+The certificates of \cref{sec:certs} are the zero-temperature (max-plus) shadows of positive eigenvector
+bounds: a Collatz--Wielandt test vector becomes a Bellman--Ford potential. A regular potential is a
+\emph{tropical matrix-product state} of bond dimension $|K|$, and the product-graph condition of \cref{prop:LP}
+says that the transfer matrix, written as a tropical matrix-product operator, maps this state below itself
+up to the shift $C$. This is the tropical form of a fixed-point equation for matrix-product states, the kind
+solved approximately by corner transfer matrices~\cite{Baxter,NishinoOkunishi} and by matrix-product methods
+for transfer matrices~\cite{HaegemanVerstraete}. Two practical consequences follow.
+\begin{itemize}
+\item Exact tropical tensor-network contraction computes ground-state energies of two-dimensional lattice
+models~\cite{LiuWangZhang}, and generic tensor networks with optimized contraction orders compute optima and
+counts for combinatorial problems~\cite{LiuGeneric}. They are efficient engines for the strip data ($\lambda(w)$
+and potentials for $w$ up to about $8$) that guides the choice of skeleton features.
+\item Truncated tropical corner-transfer-matrix iterations propose candidate skeletons. A bond space that
+stabilizes under refinement is a candidate for the $K$ of \cref{conj:FS}.
+\end{itemize}
+
+\subsection{Precedents}
+
+Several major results were proved by combining a structural reduction to finitely many cases, a computation,
+and a formal or independent check of that computation: the four colour theorem~\cite{AppelHaken,RSST,Gonthier};
+the Kepler conjecture~\cite{HalesFlyspeck}; the Boolean Pythagorean triples problem~\cite{HKM}; Keller's
+conjecture in dimension $7$~\cite{Keller}; and the empty hexagon theorem, whose encoding was verified in
+Lean~\cite{HeuleScheucher,EmptyHexagonLean}. Two precedents are especially close to our setting.
+\begin{itemize}
+\item \emph{Maximum-density still lifes in boxes.} Chu and Stuckey solved this problem: exact values for
+$n\le53$, and for $n\ge55$ bounds within $\pm1$ of $\frac{n^2}2+\frac{17n}{27}-2$~\cite{ChuStuckey,OEIS}. Their
+result is uniform in the size because the boundary contributes a fixed amount ($\frac{17}{27}$) per unit length
+of boundary. This is the still-life analogue of \cref{conj:strip}: a uniform boundary excess per unit length.
+\item \emph{Aperiodic Wang tiles.} Jeandel and Rao represented Wang tile sets as transducers acting on rows of
+arbitrary length. They trimmed and minimized these transducers by bisimulation, and settled all sets of at
+most $10$ tiles by computer~\cite{JeandelRao}. This is the automata-theoretic method of Program~I, applied to
+existence of tilings instead of densities.
+\end{itemize}
+
+\subsection{If the ground states are complex: infinitary routes}\label{sec:infinitary}
+
+If the refinement loop shows that no finite skeleton suffices, two directions remain.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Hierarchical certificates.} Certificates that are fixed points of a renormalization map on
+automata, for example substitutive (automatic) potentials, in the spirit of substitution tilings. This is
+natural if the dense strips that defeat each skeleton are themselves organized hierarchically.
+\item \emph{Multiscale non-linear flows.} Constructions of bounded solutions of $\dvg\phi=q$ by a hierarchical
+variational decomposition~\cite{Tadmor,CDT}. A dyadic construction typically loses a logarithm, which yields
+the logarithmic HB of~\cite{HFnote}; that weaker statement still implies the density conjecture.
+\end{enumerate}
+Both directions are speculative. We list them so that a negative outcome of Program~I has a next step.
+
+% =====================================================================
+\section{Program V: searching less, and searching better}\label{sec:search}
+
+\subsection{Principle}
+
+No finite search proves the conjecture, and box results do not compose~\cite{GoLDC}. A computation is
+worth its cost only if it does one of three things: it produces or checks a certificate in a class that is
+known to imply the conjecture (\cref{sec:certs}); it settles one of the decisions in \cref{sec:plan}; or it
+supplies features for Program~I. Falsifying HB at larger sizes does none of these now. The evidence of (E1)
+is already strong, and if task 0.6 of \cref{sec:plan} yields $\beta\le\frac12$, \cref{prop:size} shows that
+any violator would be far larger than any box a search can reach.
+
+\subsection{Proved reductions}
+
+\Cref{tab:reductions} collects the structural statements that reduce the number of cases.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}>{\raggedright}p{0.30\textwidth}>{\raggedright}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.44\textwidth}@{}}
+\toprule
+reduction & status & use\\
+\midrule
+strip bound, subadditivity (\cref{thm:stripbound}, \cref{lem:basic}) & proved here & replace boxes and tori by open-strip spectral radii; every exact $\lambda(w)$ is a theorem\\
+open strips are exact (\cref{thm:exact}) & proved here & prefer open strips to cylinders and families for convergence\\
+one LP for all widths (\cref{prop:LP}) & proved here & certificate search is independent of $w$\\
+local skeletons are window LPs (\cref{prop:local}) & proved here & do not search $m$-local skeletons in the barrier range\\
+absorption identity, rotor-free locality (\cref{prop:absorb}, \cref{cor:rflocal}) & proved here & violator searches need only sets that contain rotors, once \cref{conj:RF} is proved\\
+exchange lemma (\cref{lem:exchange}, \cref{cor:exchange}) & proved here & sound clauses for violator SAT, on sets of any size\\
+size of violators (\cref{prop:size}) & proved here, conditional on a certificate with $\beta<1$ & if $\beta\le\frac12$, rules out violators of fewer than about $3.6\cdot10^3$ cells\\
+heredity of $Q$-local HB & elementary & incremental enumeration: constraints only on $Q$\\
+symmetry $D_4\times\Z_2$; reflection of strips & standard & halve strip state spaces\\
+independent time shifts of non-interacting rotor groups (\cref{sec:gauge}) & standard & quotient search spaces\\
+trimming and bisimulation of transfer graphs & standard~\cite{JeandelRao} & shrink $G_w$ and $\Pi$ before any LP\\
+\bottomrule
+\end{tabular}
+\caption{Structural reductions and how to use them.}
+\label{tab:reductions}
+\end{table}
+
+\subsection{Engines}
+
+\begin{itemize}
+\item \emph{Open-strip spectral radii.} Adapt the closure machinery of~\cite{GoLDC} from cylinders to open
+strips. Use frontier-based (broken-profile) dynamic programming with compressed state
+sets~\cite{Kawahara} and keep only the core of states on bi-infinite paths. Store the longest-path potentials,
+which are the training data for skeleton features.
+\item \emph{Tropical tensor networks.} Exact max-plus contraction with optimized contraction
+order~\cite{LiuWangZhang,LiuGeneric}, as an independent check of $\lambda(w)$ and as a generator of candidate
+bond spaces.
+\item \emph{Linear programs.} The product-graph LP of \cref{prop:LP} has $|\mathcal A|\,|K|^2$ vertices and
+$|\Delta|$ times as many edges. With $|\mathcal A|\approx|\Delta|^2=4096$ before trimming, skeletons with
+$|K|\le30$ give programs of about $10^8$ edges, within reach of the repository's GPU solver (PDHG). Final
+certificates must be re-solved or verified in exact rational arithmetic.
+\item \emph{Satisfiability.} For the decision experiments that remain (\cref{q:09d4e}, sanity checks of
+\cref{conj:RF}), use cube-and-conquer with splitting~\cite{CubeConquer}, static symmetry
+breaking~\cite{BreakID} and proof logging in LRAT~\cite{LRAT}. Logged proofs are the route by which a
+negative SAT answer can enter Lean, as in~\cite{EmptyHexagonLean}.
+\end{itemize}
+
+\subsection{What to stop}
+
+The following lines no longer pay for themselves. Each should be resumed only if a decision in
+\cref{sec:plan} calls for it.
+\begin{itemize}
+\item HB violator searches in boxes beyond $8\times8$, and $Q$-local boxes beyond the running unit. Each step
+costs about ten times the previous one, and if task 0.6 gives $\beta\le\frac12$, \cref{prop:size} excludes
+violators of fewer than about $3.6\cdot10^3$ cells.
+\item Tori beyond $56$ cells; patch dominance beyond $n=10$; matching rungs ($H1_2$) in boxes.
+\item Closure tests of families with $|a|+|b|\ge13$ and vertical periods $\ge11$. They test periodic
+sub-classes that need not converge (\cref{rem:variants}), at sixteen times the previous cost.
+\item The $3\times14$ streaming tool for the full $A_3$ sector, unless \cref{conj:sector} fails. Program~I gives
+the same sector theorem uniformly in width, from a small linear program.
+\end{itemize}
+
+% =====================================================================
+\section{A prioritized plan}\label{sec:plan}
+
+\Cref{tab:plan} orders the work. The first phase consists of short tasks, each of which either builds the
+infrastructure of Program~I or settles a decision. The second phase is the refinement loop. Everything
+after it depends on the outcome.
+
+\begin{longtable}{@{}>{\raggedright}p{0.05\textwidth}>{\raggedright}p{0.38\textwidth}>{\raggedright}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}@{}}
+\caption{Plan, with costs and stopping rules.}\label{tab:plan}\\
+\toprule
+\# & task & cost & decides / stop when\\
+\midrule
+\endfirsthead
+\toprule
+\# & task & cost & decides / stop when\\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\emph{Phase 0: infrastructure and cheap decisions}}\\
+0.1 & Open-strip solver: $\lambda(w)$ and longest-path potentials for $w\le8$, with core trimming and reflection symmetry & days, cluster & \cref{conj:strip} for those $w$; training data for features; stop at $w=8$\\
+0.2 & Product-graph LP builder (\cref{prop:LP}); reproduce the barrier with $m$-local skeletons, as a test & days & the pipeline agrees with window LPs where they overlap\\
+0.3 & Lean: (L1) strip bound and (L2) generic soundness (\cref{sec:lean}) & days & formal interface ready before any certificate exists\\
+0.4 & Targeted SAT for \cref{q:09d4e}: a periodic density-$\frac12$ configuration containing a fixed copy of $\mathtt{0x09d4e}$, tori of $100$--$200$ cells & local SAT & $A_4$ found, or stop at $200$ cells\\
+0.5 & Local absorption (\cref{conj:RF}): LP for $\alpha$ on patches with $Q$ bits; integer check & days & a rule is found (then Lean), or the LP is infeasible at radius $4$ (then record the failing patch)\\
+0.6 & Re-solve the window LP behind the $0.50825$ bound with the boundary constant $\beta$ constrained (\cref{prop:size}) & hours & a size bound for violators; stop all box searches if $\beta\le\frac12$\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Phase 1: the refinement loop}}\\
+1.1 & CEGAR on the $A_3$ sector (\cref{conj:sector}) with features (a)--(d) of \cref{sec:cegar} & weeks & finite $C$ (sector theorem for all widths), or more than about $10$ refinements without progress\\
+1.2 & Myhill--Nerode growth of the exact potentials for $w\le8$ & days & saturation (go on) or linear growth (warning)\\
+1.3 & CEGAR on the full problem, seeded with the sector skeleton & weeks & finite $C$ (then 2.1), or refinements tied to new dense strips (then 2.3)\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Phase 2: depending on the outcome}}\\
+2.1 & Exact rational certificate; Lean (L3) kernel check & weeks & \lean{oscillator\_density} for $p=2$\\
+2.2 & HB in strips with $Q$ bits, by the same method (for the isoperimetric theorem) & weeks & HB proved\\
+2.3 & If refinements keep growing: feed each new dense strip back into Program~III and assess the infinitary routes of \cref{sec:infinitary} & open & re-plan\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{In parallel, cheap diagnostics}}\\
+P.1 & \Cref{heur:coulomb}: Coulomb-gauge field on random $X/Y$ tilings and on rotor-slot ground states & hours & confirms that linear constructions fail\\
+P.2 & Discrepancy ratio on large random ground states (\cref{sec:ground}) & hours & a warning if the ratio grows with scale\\
+P.3 & Write the stable finite theorems into the HB paper & writing & ---\\
+\bottomrule
+\end{longtable}
+
+\paragraph{Decision tree.}
+\begin{enumerate}[label=(\alph*)]
+\item If 1.1 succeeds, the method works where the answer is believed known. Proceed to 1.3 with
+confidence.
+\item If 1.1 fails while the sector LP reaches $\frac12$ at height $14$, then local information suffices for the
+sector and finite memory does not compress it. Consider max-plus automata with intertwiners
+(\cref{rem:expressive}) before giving up.
+\item If 1.3 succeeds, the conjecture is proved once 2.1 is complete.
+\item If 1.3 stalls and each skeleton fake decodes to a genuine dense strip not seen before, that is
+evidence for the complex case of \cref{sec:dichotomy}. This is a mathematical finding in its own right,
+and it redirects effort to \cref{sec:infinitary}.
+\end{enumerate}
+
+% =====================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+The repository has taken the half-boundary inequality as far as finite searches can. It is true wherever it
+can be checked, its equality cases are mapped, and the reasons it cannot be proved by a local rule are
+understood. The next step should change the kind of argument rather than the size of the search.
+
+The main proposal rests on three statements proved here. First, open strips are exact: the period-two
+density is at most $\frac12+\lambda(w)/(2w)$ for every width $w$, and the conjecture is equivalent to
+$\lambda(w)=o(w)$. Second, potentials computed by deterministic weighted automata from the edge of a strip
+are certificates for all widths at once, checked by one finite linear program. Third, such potentials need
+genuine memory, because local ones reduce to window certificates. Together these turn the question ``is
+there a proof?'' into a sequence of finite and informative computations. Each computation either produces a
+certificate or exhibits the long-range information a certificate is missing, which is in turn a statement
+about the ground states.
+
+The supporting programs make that loop efficient and keep its outcomes interpretable. Local absorption for
+rotor-free sets removes the part of HB without density content. The rotor core and the exchange and size
+lemmas focus whatever searching remains. The finiteness question for ground states decides which branch of
+the dichotomy holds. The gauge-theoretic and tropical dictionaries explain why strips are the right
+setting and supply candidate certificate classes. If the loop succeeds, the period-two case of Elkies'
+question follows by a Lean proof built from finite checks. If it fails, it will have shown, in a precise
+sense, that the ground states of period-two Life are not of finite type, which redirects the effort toward
+the infinitary routes of \cref{sec:infinitary}.
+
+% =====================================================================
+\appendix
+\section{Proofs}\label{app:proofs}
+
+\begin{proof}[Proof of \cref{lem:basic}]
+(a) Strip configurations of width $w$ are the bi-infinite paths in $G_w$, and the excess of $L$ consecutive
+rows is the weight of a path with $L$ edges. Every edge weight lies in $[-w,w]$. A path with $L$ edges
+decomposes into cycles and a simple path with fewer than $|V(G_w)|$ edges, so its weight is at most
+$\lambda(w)L+2w|V(G_w)|$, where $\lambda(w)$ here denotes the maximum cycle mean. Conversely, repeating a cycle
+of maximal mean gives a bi-infinite path, so $\Lambda_w(L)\ge\lambda(w)L-O(1)$. Hence
+$\Lambda_w(L)/L\to\lambda(w)$, and $c_w=2w|V(G_w)|$ works.
+
+(b) Restrict a strip configuration of width $w_1+w_2$ to the columns $0,\dots,w_1+1$, and, after translation, to
+the columns $w_1,\dots,w_1+w_2+1$. In each restriction the rule holds on the strip, and its side columns are
+unconstrained. So each restriction is a strip configuration of width $w_1$, respectively $w_2$. Row excesses
+add, so $\Lambda_{w_1+w_2}(L)\le\Lambda_{w_1}(L)+\Lambda_{w_2}(L)$. Divide by $L$ and let $L\to\infty$. Fekete's lemma~\cite{Fekete}
+gives the limit.
+
+(c) The excess of a row is at most $w$. Vertical stripes (columns alternately all live and all dead in both
+generations) form a still life of the plane. Restricted to a strip that starts with a live column, they give
+row excess $1$ when $w$ is odd and $0$ when $w$ is even.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:stripbound}]
+Fix $n\ge w$ and $v$, and write $n=mw+r$ with $0\le r<w$. Cut the box $\Lambda_n(v)$ into $m$ vertical rectangles
+of width $w$ and height $n$, and a remainder of width $r$. The restriction of $\sigma$ to the $w+2$ columns
+consisting of a rectangle's columns and the two columns beside it is, after translation, a strip
+configuration of width $w$. So each rectangle has excess at most $\Lambda_w(n)\le\lambda(w)n+c_w$. The
+remainder has excess at most $rn<wn$. Hence $\chi(\Lambda_n(v))\le\frac nw(\lambda(w)n+c_w)+wn$, using
+$\lambda(w)\ge0$. By \cref{lem:density},
+$d_n(v)\le\frac12+\frac{\lambda(w)}{2w}+\frac{c_w}{2wn}+\frac w{2n}$. Let $n\to\infty$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:exact}]
+By \cref{thm:stripbound}, $\delta^*\le\lambda(w)/(2w)$ for every $w$, so $\delta^*\le\lambda_\infty/2$.
+
+For the converse, fix $w$ and a cycle of mean $\lambda(w)$ in $G_w$. Repeating it gives a vertically periodic strip
+configuration $\tau_w$. Extend $\tau_w$ arbitrarily beyond the side columns to a point of
+$X=\Omega^{\Z^2}$. Let $B_w$ be the rectangle formed by the $w$ strip columns and $\ell_ww$ consecutive rows, where
+$\ell_w$ is a multiple of the period of the cycle. Then $\chi(B_w)=\lambda(w)\ell_ww$. Put
+$\mu_w=|B_w|^{-1}\sum_{x\in B_w}\delta_{T^x\tau_w}$, where $T$ is the shift. Let $E\subset X$ be the set of
+configurations at whose origin the period-two rule holds. It is clopen, and $\mu_w(E)=1$, because the rule
+holds at every cell of the strip. Moreover $\int\chi(0)\,d\mu_w=\chi(B_w)/|B_w|=\lambda(w)/w\ge\lambda_\infty$.
+
+The rectangles $B_w$ form a F{\o}lner sequence, so every weak-$*$ limit point $\mu$ of $(\mu_w)$ is shift-invariant.
+It satisfies $\mu(E)=1$, hence $\mu\big(\bigcap_vT^{-v}E\big)=1$: $\mu$ is supported on period-two configurations.
+It also satisfies $\int\chi(0)\,d\mu\ge\lambda_\infty$. By the pointwise ergodic theorem for $\Z^2$ along
+squares~\cite{Lindenstrauss}, the averages $n^{-2}\chi_\sigma(\Lambda_n(0))$ converge $\mu$-almost everywhere, to a
+limit whose integral is $\int\chi(0)\,d\mu$. So the limit is at least $\lambda_\infty$ on a set of positive measure.
+Every $\sigma$ in that set is a period-two configuration with
+$\dens(\sigma)\ge\frac12+\frac12\lambda_\infty$ by \cref{lem:density}. Hence $\delta^*\ge\lambda_\infty/2$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:equiv}]
+$\lambda_\infty=0$ if and only if $\lambda(w)=o(w)$. Apply \cref{thm:exact}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:cert}]
+If $P$ is a certificate of level $C$, sum the inequality around a cycle: the $P$ terms cancel, so the cycle
+mean is at most $C$. Conversely, if $\lambda(w)\le C$, every cycle has nonpositive weight for $e-C$. Let $P(u)$
+be the largest $(e-C)$-weight of a finite path ending at $u$. This is finite, since a maximizing path can be
+taken simple, and nonnegative, from the empty path. It satisfies $P(u')\ge P(u)+e(u\to u')-C$. For the last
+claim, sum $e\le P(u')-P(u)+C$ along $L$ consecutive transitions.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:sound}]
+By definition the restriction to each $G_w$ is a certificate of level $C$. Apply \cref{lem:cert} and
+\cref{thm:stripbound}, and let $w\to\infty$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:LP}]
+A valid transition of width $w$ is a word $d_0\cdots d_{w+1}\in\Delta^{w+2}$ accepted by $\mathcal A$, and every
+accepted word is one. Run $\mathfrak D$ on the two projections, $u_j=(d_j)_{12}$ and $u'_j=(d_j)_{23}$. Then
+$P(u')-P(u)-e(u\to u')$ is the weight of the corresponding path in $\Pi$ from the start vertex to the terminal
+vertex. So $P$ is a regular certificate of level $C$ if and only if every start--terminal path in $\Pi$ has weight
+at least $-C$.
+
+If a function $h$ as in the statement exists, every such path has weight at least
+$h(\text{terminal})-h(\text{start})\ge-C$. Conversely, suppose every path has weight at least $-C$. Then no
+negative cycle lies on a start--terminal path, since repeating it would make weights unbounded below. So the
+distance $h(x)$ from the start vertex to $x$, among vertices on such paths, is finite and satisfies the edge
+inequalities, and $h(\text{terminal})\ge-C$. The weights $\omega$ are linear in $\varphi$ and the terminal
+weights are linear in $\psi$, so the system is linear in $(\varphi,\psi,h,C)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:local}]
+Let $M=\max(m,2)$. At an interior column $j$, the vertex of $\Pi$ reached after $d_0\cdots d_{j-1}$ is determined by
+$d_{j-M}\cdots d_{j-1}$. Call it $v_j$. The edge inequality at column $j$ reads
+\[
+\chi\big((d_j)_2\big)\;\le\;\big[\varphi(k'_j,(d_j)_{23})-\varphi(k_j,(d_j)_{12})\big]\;+\;\big[h(v_j)-h(v_{j+1})\big].
+\]
+The first bracket is $g$ evaluated on rows $(i,i+1)$ minus the same function $g$ evaluated on rows $(i-1,i)$,
+where $g$ is a function of $m+1$ consecutive columns of a pair of rows. It is therefore a vertical
+coboundary. The second bracket is a horizontal coboundary of a function of $M$ consecutive columns of three
+rows. Since $\frac12(\mathbf 1_A+\mathbf 1_B)=\frac12+\frac12\chi$ at every cell, this is a window certificate of
+value $\frac12$ in the sense of \cref{def:window}, on windows of at most $m+3$ columns and $3$ rows. The
+inequality is guaranteed on every window that occurs in a strip configuration, because the linear program
+constrains every trimmed vertex.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:exchange}]
+For $R\subseteq Q^*$,
+$|\bd(Q^*\setminus R)|=|\bd Q^*|-e(R,\Z^2\setminus Q^*)+e(R,Q^*\setminus R)$, so
+\[
+V(Q^*\setminus R)-V(Q^*)=-q(R)+e(R,\Z^2\setminus Q^*)-e(R,Q^*\setminus R).
+\]
+Since $Q^*$ maximizes $V$, this is at most $0$. Equality would make $Q^*\setminus R$ a maximizer with fewer cells,
+so it is negative. For $R\subseteq B\setminus Q^*$,
+$|\bd(Q^*\cup R)|=|\bd Q^*|-e(R,Q^*)+e(R,\Z^2\setminus(Q^*\cup R))$, so
+$V(Q^*\cup R)-V(Q^*)=q(R)+e(R,Q^*)-e(R,\Z^2\setminus(Q^*\cup R))\le0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:exchange}]
+(a) Take $R=\{x\}$ with $x\in Q^*$: then $q(x)>(4-k)-k=4-2k$, which gives $k\ge2$, $k\ge3$ and $k=4$ for $q=2,0,-2$.
+(b) Take $R=\{x\}$ with $x\in B\setminus Q^*$: then $q(x)\le4-2k$, which gives $k\le1$, $k\le2$ and $k\le3$ for $q=2,0,-2$.
+(c) If $R\subseteq Q^*$ has no edge to $\Z^2\setminus Q^*$, then $e(R,Q^*\setminus R)=|\bd R|$, and the first inequality
+gives $q(R)>-|\bd R|$. A $2\times2$ block of dead cells has $q=-8$ and $|\bd R|=8$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:size}]
+If $V(Q)>0$, then $|\bd Q|<q(Q)\le\varepsilon|Q|+\beta|\bd Q|$, so $(1-\beta)|\bd Q|<\varepsilon|Q|$. The edge-isoperimetric
+inequality in $\Z^2$ gives $|\bd Q|\ge2\lceil2\sqrt{|Q|}\rceil\ge4\sqrt{|Q|}$~\cite{HararyHarborth}. Hence
+$4(1-\beta)\sqrt{|Q|}<\varepsilon|Q|$, which is the first bound. The same inequality gives
+$|Q|\le|\bd Q|^2/16$, so $(1-\beta)|\bd Q|<\varepsilon|\bd Q|^2/16$, which is the second.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:maxground}]
+Let $\mu$ be maximizing, and suppose that the set $N$ of configurations that are not ground configurations has
+positive measure. For $\sigma\in N$ there are a finite $F$ and a period-two $\sigma'$, equal to $\sigma$ off $F$, with
+$\chi_{\sigma'}(F)\ge\chi_\sigma(F)+1$. Whether the replacement is valid depends only on $\sigma$ within distance $2$ of
+$F$. There are countably many triples (a finite set $F$ containing the origin, a pattern on its
+$2$-neighbourhood, a replacement on $F$). So for one such triple the event $E$, ``the pattern occurs at the
+origin'', has $\mu(E)>0$, and for every $\sigma\in E$ the replacement yields a period-two configuration whose
+excess on $F$ is larger by at least $1$.
+
+Choose $N_0$ larger than the diameter of $F$ plus $5$. For $z\in\{0,\dots,N_0-1\}^2$, let $\Phi_z$ apply the
+replacement at every $x\in z+N_0\Z^2$ with $T^x\sigma\in E$. These replacements have disjoint $2$-neighbourhoods,
+so $\Phi_z(\sigma)$ is a period-two configuration, and $\Phi_z$ is continuous. The measure
+$\nu=N_0^{-2}\sum_z(\Phi_z)_*\mu$ is shift-invariant, because $T^v\circ\Phi_z=\Phi_{z-v}\circ T^v$ (indices modulo $N_0$) and
+$\mu$ is invariant. Averaging the excess over large squares gives
+$\nu(\Sset)-\nu(\Dset)\ge\mu(\Sset)-\mu(\Dset)+\mu(E)/N_0^2$. This contradicts the maximality of $\mu$.
+\end{proof}
+
+% =====================================================================
+\begin{thebibliography}{99}\small
+
+\bibitem{AizenmanLieb}
+M.~Aizenman and E.~H. Lieb, The third law of thermodynamics and the degeneracy of the ground state for
+lattice systems, \emph{J. Stat. Phys.} \textbf{24} (1981), 279--297.
+
+\bibitem{AizenmanWehr}
+M.~Aizenman and J.~Wehr, Rounding effects of quenched randomness on first-order phase transitions,
+\emph{Comm. Math. Phys.} \textbf{130} (1990), no.~3, 489--528.
+
+\bibitem{AppelHaken}
+K.~Appel and W.~Haken, Every planar map is four colorable. Part~I: Discharging, \emph{Illinois J. Math.}
+\textbf{21} (1977), 429--490; Part~II: Reducibility (with J.~Koch), \emph{ibid.}, 491--567.
+
+\bibitem{BCOQ}
+F.~Baccelli, G.~Cohen, G.~J. Olsder and J.-P. Quadrat, \emph{Synchronization and Linearity: An Algebra for
+Discrete Event Systems}, Wiley, Chichester, 1992.
+
+\bibitem{Baxter}
+R.~J. Baxter, \emph{Exactly Solved Models in Statistical Mechanics}, Academic Press, London, 1982.
+
+\bibitem{BCN}
+G.~Bellettini, V.~Caselles and M.~Novaga, The total variation flow in $\R^N$, \emph{J. Differential
+Equations} \textbf{184} (2002), 475--525.
+
+\bibitem{Berger}
+R.~Berger, The undecidability of the domino problem, \emph{Mem. Amer. Math. Soc.} \textbf{66} (1966).
+
+\bibitem{BlockWeinberger}
+J.~Block and S.~Weinberger, Aperiodic tilings, positive scalar curvature, and amenability of spaces,
+\emph{J. Amer. Math. Soc.} \textbf{5} (1992), no.~4, 907--918. \doi{10.1090/S0894-0347-1992-1145337-X}.
+
+\bibitem{Bogomolny}
+E.~B. Bogomolny, The stability of classical solutions, \emph{Sov. J. Nucl. Phys.} \textbf{24} (1976),
+449--454.
+
+\bibitem{BornInfeld}
+M.~Born and L.~Infeld, Foundations of the new field theory, \emph{Proc. R. Soc. Lond.~A} \textbf{144}
+(1934), 425--451.
+
+\bibitem{BourgainBrezisCR}
+J.~Bourgain and H.~Brezis, Sur l'\'equation $\operatorname{div}u=f$, \emph{C. R. Math. Acad. Sci. Paris}
+\textbf{334} (2002), no.~11, 973--976. \doi{10.1016/S1631-073X(02)02344-0}.
+
+\bibitem{BourgainBrezis}
+J.~Bourgain and H.~Brezis, On the equation $\operatorname{div}Y=f$ and application to control of phases,
+\emph{J. Amer. Math. Soc.} \textbf{16} (2003), no.~2, 393--426.
+
+\bibitem{Keller}
+J.~Brakensiek, M.~J.~H. Heule, J.~Mackey and D.~Narv\'aez, The resolution of Keller's conjecture,
+\emph{J. Automat. Reason.} \textbf{66} (2022), 277--300.
+
+\bibitem{RMC}
+A.~Bouajjani, B.~Jonsson, M.~Nilsson and T.~Touili, Regular model checking, in \emph{Computer Aided
+Verification (CAV 2000)}, Lecture Notes in Comput. Sci. \textbf{1855}, Springer, 2000, 403--418.
+
+\bibitem{Butkovic}
+P.~Butkovi\v{c}, \emph{Max-linear Systems: Theory and Algorithms}, Springer, London, 2010.
+
+\bibitem{CMS}
+C.~Castelnovo, R.~Moessner and S.~L. Sondhi, Magnetic monopoles in spin ice, \emph{Nature} \textbf{451}
+(2008), 42--45. \doi{10.1038/nature06433}.
+
+\bibitem{Choffrut}
+C.~Choffrut, Une caract\'erisation des fonctions s\'equentielles et des fonctions sous-s\'equentielles en
+tant que relations rationnelles, \emph{Theoret. Comput. Sci.} \textbf{5} (1977), 325--337.
+
+\bibitem{ChuStuckey}
+G.~Chu and P.~J. Stuckey, A complete solution to the Maximum Density Still Life Problem, \emph{Artificial
+Intelligence} \textbf{184--185} (2012), 1--16. \doi{10.1016/j.artint.2012.02.001}.
+
+\bibitem{CEGAR}
+E.~Clarke, O.~Grumberg, S.~Jha, Y.~Lu and H.~Veith, Counterexample-guided abstraction refinement for
+symbolic model checking, \emph{J. ACM} \textbf{50} (2003), no.~5, 752--794.
+
+\bibitem{CDT}
+A.~Cohen, R.~DeVore and E.~Tadmor, Construction of bounded solutions of $\operatorname{div}u=f$ in critical
+spaces, arXiv:2405.12703 (2024).
+
+\bibitem{Creutz}
+M.~Creutz, \emph{Quarks, Gluons and Lattices}, Cambridge University Press, Cambridge, 1983.
+
+\bibitem{LRAT}
+L.~Cruz-Filipe, M.~J.~H. Heule, W.~A. Hunt~Jr., M.~Kaufmann and P.~Schneider-Kamp, Efficient certified RAT
+verification, in \emph{Automated Deduction (CADE-26)}, Lecture Notes in Comput. Sci. \textbf{10395},
+Springer, 2017, 220--236.
+
+\bibitem{BreakID}
+J.~Devriendt, B.~Bogaerts, M.~Bruynooghe and M.~Denecker, Improved static symmetry breaking for SAT, in
+\emph{Theory and Applications of Satisfiability Testing (SAT 2016)}, Lecture Notes in Comput. Sci.
+\textbf{9710}, Springer, 2016, 104--122.
+
+\bibitem{DingXia}
+J.~Ding and J.~Xia, Exponential decay of correlations in the two-dimensional random field Ising model,
+\emph{Invent. Math.} \textbf{224} (2021), no.~3, 999--1045.
+
+\bibitem{Elkies}
+N.~D. Elkies, The still-Life density problem and its generalizations, in \emph{Voronoi's Impact on Modern
+Science}, Book~I (P.~Engel and H.~Syta, eds.), Proc. Inst. Math. Nat. Acad. Sci. Ukraine \textbf{21},
+Kyiv, 1998, 228--253; arXiv:math/9905194.
+
+\bibitem{Fekete}
+M.~Fekete, \"Uber die Verteilung der Wurzeln bei gewissen algebraischen Gleichungen mit ganzzahligen
+Koeffizienten, \emph{Math. Z.} \textbf{17} (1923), 228--249.
+
+\bibitem{GoLDC}
+\texttt{maomlab/game\_of\_life\_density\_conjecture}, GitHub repository,
+\url{https://github.com/maomlab/game_of_life_density_conjecture}, commit \texttt{f1955a4} (3 December 2026):
+\texttt{README.md}, \texttt{ROADMAP.md}, \texttt{docs/RESEARCH\_LOG.md}, \texttt{paper/half\_boundary/},
+and the Lean library \texttt{GolDensity/}.
+
+\bibitem{Gonthier}
+G.~Gonthier, Formal proof---the four-color theorem, \emph{Notices Amer. Math. Soc.} \textbf{55} (2008),
+1382--1393.
+
+\bibitem{HaegemanVerstraete}
+J.~Haegeman and F.~Verstraete, Diagonalizing transfer matrices and matrix product operators: a medley of
+exact and computational methods, \emph{Annu. Rev. Condens. Matter Phys.} \textbf{8} (2017), 355--406.
+
+\bibitem{HalesFlyspeck}
+T.~Hales et al., A formal proof of the Kepler conjecture, \emph{Forum Math. Pi} \textbf{5} (2017), e2.
+
+\bibitem{HararyHarborth}
+F.~Harary and H.~Harborth, Extremal animals, \emph{J. Combin. Inform. System Sci.} \textbf{1} (1976), 1--8.
+
+\bibitem{HarveyLawson}
+R.~Harvey and H.~B. Lawson~Jr., Calibrated geometries, \emph{Acta Math.} \textbf{148} (1982), 47--157.
+
+\bibitem{Henley}
+C.~L. Henley, The ``Coulomb phase'' in frustrated systems, \emph{Annu. Rev. Condens. Matter Phys.}
+\textbf{1} (2010), 179--210. \doi{10.1146/annurev-conmatphys-070909-104138}.
+
+\bibitem{HKM}
+M.~J.~H. Heule, O.~Kullmann and V.~W. Marek, Solving and verifying the Boolean Pythagorean triples problem
+via cube-and-conquer, in \emph{Theory and Applications of Satisfiability Testing (SAT 2016)}, Lecture Notes
+in Comput. Sci. \textbf{9710}, Springer, 2016, 228--245.
+
+\bibitem{CubeConquer}
+M.~J.~H. Heule, O.~Kullmann, S.~Wieringa and A.~Biere, Cube and conquer: guiding CDCL SAT solvers by
+lookaheads, in \emph{Hardware and Software: Verification and Testing (HVC 2011)}, Lecture Notes in Comput.
+Sci. \textbf{7261}, Springer, 2012, 50--65.
+
+\bibitem{HeuleScheucher}
+M.~J.~H. Heule and M.~Scheucher, Happy ending: an empty hexagon in every set of 30 points, in \emph{Tools and
+Algorithms for the Construction and Analysis of Systems (TACAS 2024)}, Lecture Notes in Comput. Sci.
+\textbf{14570}, Springer, 2024, 61--80.
+
+\bibitem{HochmanMeyerovitch}
+M.~Hochman and T.~Meyerovitch, A characterization of the entropies of multidimensional shifts of finite type,
+\emph{Ann. of Math.~(2)} \textbf{171} (2010), no.~3, 2011--2038. \doi{10.4007/annals.2010.171.2011}.
+
+\bibitem{HolsztynskiSlawny}
+W.~Holsztynski and J.~Slawny, Peierls condition and number of ground states, \emph{Comm. Math. Phys.}
+\textbf{61} (1978), no.~2, 177--190. \doi{10.1007/BF01609493}.
+
+\bibitem{ImryMa}
+Y.~Imry and S.-k. Ma, Random-field instability of the ordered state of continuous symmetry, \emph{Phys.
+Rev. Lett.} \textbf{35} (1975), 1399--1401.
+
+\bibitem{JeandelRao}
+E.~Jeandel and M.~Rao, An aperiodic set of 11 Wang tiles, \emph{Adv. Comb.} (2021), paper no.~1.
+\doi{10.19086/aic.18614}.
+
+\bibitem{Jenkinson}
+O.~Jenkinson, Ergodic optimization in dynamical systems, \emph{Ergodic Theory Dynam. Systems} \textbf{39}
+(2019), 2593--2618.
+
+\bibitem{Karp}
+R.~M. Karp, A characterization of the minimum cycle mean in a digraph, \emph{Discrete Math.} \textbf{23}
+(1978), 309--311.
+
+\bibitem{Kawahara}
+J.~Kawahara, T.~Inoue, H.~Iwashita and S.~Minato, Frontier-based search for enumerating all constrained
+subgraphs with compressed representation, \emph{IEICE Trans. Fundamentals} \textbf{E100-A} (2017), no.~9,
+1773--1784. \doi{10.1587/transfun.E100.A.1773}.
+
+\bibitem{KenyonOkounkov}
+R.~Kenyon and A.~Okounkov, Planar dimers and Harnack curves, \emph{Duke Math. J.} \textbf{131} (2006), no.~3,
+499--524. \doi{10.1215/S0012-7094-06-13134-4}.
+
+\bibitem{KOS}
+R.~Kenyon, A.~Okounkov and S.~Sheffield, Dimers and amoebae, \emph{Ann. of Math.~(2)} \textbf{163} (2006),
+no.~3, 1019--1056. \doi{10.4007/annals.2006.163.1019}.
+
+\bibitem{Krob}
+D.~Krob, The equality problem for rational series with multiplicities in the tropical semiring is
+undecidable, \emph{Internat. J. Algebra Comput.} \textbf{4} (1994), 405--425.
+
+\bibitem{Laczkovich}
+M.~Laczkovich, Uniformly spread discrete sets in $\R^d$, \emph{J. London Math. Soc.~(2)} \textbf{46} (1992),
+39--57.
+
+\bibitem{Lieb}
+E.~H. Lieb, Residual entropy of square ice, \emph{Phys. Rev.} \textbf{162} (1967), no.~1, 162--172.
+\doi{10.1103/PhysRev.162.162}.
+
+\bibitem{Lindenstrauss}
+E.~Lindenstrauss, Pointwise theorems for amenable groups, \emph{Invent. Math.} \textbf{146} (2001),
+259--295.
+
+\bibitem{Litvinov}
+G.~L. Litvinov, Maslov dequantization, idempotent and tropical mathematics: a brief introduction,
+\emph{J. Math. Sci. (N.Y.)} \textbf{140} (2007), 426--444.
+
+\bibitem{LiuGeneric}
+J.-G. Liu, X.~Gao, M.~Cain, M.~D. Lukin and S.-T. Wang, Computing solution space properties of combinatorial
+optimization problems via generic tensor networks, \emph{SIAM J. Sci. Comput.} \textbf{45} (2023), no.~3,
+A1239--A1270; arXiv:2205.03718.
+
+\bibitem{LiuWangZhang}
+J.-G. Liu, L.~Wang and P.~Zhang, Tropical tensor network for ground states of spin glasses, \emph{Phys. Rev.
+Lett.} \textbf{126} (2021), 090506. \doi{10.1103/PhysRevLett.126.090506}.
+
+\bibitem{Mohri}
+M.~Mohri, Finite-state transducers in language and speech processing, \emph{Comput. Linguist.} \textbf{23}
+(1997), 269--311.
+
+\bibitem{NishinoOkunishi}
+T.~Nishino and K.~Okunishi, Corner transfer matrix renormalization group method, \emph{J. Phys. Soc. Japan}
+\textbf{65} (1996), 891--894.
+
+\bibitem{HFnote}
+M.~J. O'Meara, Height functions for the period-two density conjecture in Conway's Game of Life: an
+ice-model reading of the half-boundary inequality, working note, in~\cite{GoLDC},
+\texttt{paper/height\_functions\_period2/} (version of 3 December 2026).
+
+\bibitem{OEIS}
+OEIS Foundation, \emph{The On-Line Encyclopedia of Integer Sequences}, sequence A055397 (maximal number of
+live cells in an $n\times n$ still life), \url{https://oeis.org/A055397}.
+
+\bibitem{PhucTorres}
+N.~C. Phuc and M.~Torres, Characterizations of the existence and removable singularities of
+divergence-measure vector fields, \emph{Indiana Univ. Math. J.} \textbf{57} (2008), no.~4, 1573--1597.
+
+\bibitem{PirogovSinai}
+S.~A. Pirogov and Ya.~G. Sinai, Phase diagrams of classical lattice systems, \emph{Theoret. and Math.
+Phys.} \textbf{25} (1975), 1185--1192.
+
+\bibitem{RSST}
+N.~Robertson, D.~Sanders, P.~Seymour and R.~Thomas, The four-colour theorem, \emph{J. Combin. Theory
+Ser.~B} \textbf{70} (1997), 2--44.
+
+\bibitem{Schutzenberger}
+M.-P. Sch\"utzenberger, A remark on finite transducers, \emph{Inform. and Control} \textbf{4} (1961),
+185--196.
+
+\bibitem{EmptyHexagonLean}
+B.~Subercaseaux, W.~Nawrocki, J.~Gallicchio, C.~Codel, M.~Carneiro and M.~J.~H. Heule, Formal verification of
+the empty hexagon number, in \emph{Interactive Theorem Proving (ITP 2024)}, LIPIcs \textbf{309}, 2024,
+paper 35. \doi{10.4230/LIPIcs.ITP.2024.35}.
+
+\bibitem{Tadmor}
+E.~Tadmor, Hierarchical construction of bounded solutions in critical regularity spaces, arXiv:1003.1525
+(2010; revised 2014).
+
+\bibitem{TorquatoStillinger}
+S.~Torquato and F.~H. Stillinger, Local density fluctuations, hyperuniformity, and order metrics,
+\emph{Phys. Rev.~E} \textbf{68} (2003), 041113.
+
+\end{thebibliography}
+
+\end{document}
