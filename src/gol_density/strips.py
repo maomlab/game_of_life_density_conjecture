@@ -448,7 +448,7 @@ def _linprog(c, A, b, lo, hi, method):
 
 def solve(W: np.ndarray, skel: Skeleton, eta: float | None = None, C_weight: float = 1e-4,
           product: Product | None = None, bound: float = 1e3, couple=(), method: str = "highs",
-          lindley=None) -> StripCert:
+          lindley=None, phi_proj=None) -> StripCert:
     """Minimize eta (+ C_weight * C) over regular potentials on the skeleton; if eta is given,
     fix it and minimize C.  Variables: phi (used (k, g) pairs), psi, h (vertices), eta, C, and for
     each coupling table T a function g_T on the window codes, entering the bulk inequality as
@@ -469,6 +469,7 @@ def solve(W: np.ndarray, skel: Skeleton, eta: float | None = None, C_weight: flo
     P = product or build_product(W, skel)
     K = skel.K
     var = {}
+    pj = phi_proj or (lambda k: k)          # phi_proj: tie phi, psi across skeleton states (e.g. k -> 0)
 
     def v(key):
         if key not in var:
@@ -490,8 +491,8 @@ def solve(W: np.ndarray, skel: Skeleton, eta: float | None = None, C_weight: flo
         coef[v((hname, s))] -= 1.0
         if kind == "step":
             k, kk, c, chi, code = data
-            coef[v(("phi", kk, bot(c)))] -= sb
-            coef[v(("phi", k, top(c)))] += st_
+            coef[v(("phi", pj(kk), bot(c)))] -= sb
+            coef[v(("phi", pj(k), top(c)))] += st_
             if chi is not None:
                 coef[v("eta")] -= 1.0
                 for ti, T in enumerate(couple):
@@ -504,8 +505,8 @@ def solve(W: np.ndarray, skel: Skeleton, eta: float | None = None, C_weight: flo
                 rhs.append(0.0)
         else:
             k, kk = data
-            coef[v(("psi", kk))] -= sb
-            coef[v(("psi", k))] += st_
+            coef[v(("psi", pj(kk)))] -= sb
+            coef[v(("psi", pj(k)))] += st_
             rhs.append(0.0)
         for j, x in coef.items():
             if x != 0.0:
@@ -551,6 +552,9 @@ def solve(W: np.ndarray, skel: Skeleton, eta: float | None = None, C_weight: flo
                 h[key[1]] = x[j]
             elif key[0] == "g":
                 g[key[1:]] = x[j]
+    if phi_proj is not None:                # spread tied values back to every state
+        phi = np.array([phi[pj(k)] for k in range(K)])
+        psi = np.array([psi[pj(k)] for k in range(K)])
     dual = -res.ineqlin.marginals[:nr]
     cert = StripCert(float(x[var["eta"]]), float(x[var["C"]]), phi, psi, h, dual, P, "optimal")
     cert.g = g

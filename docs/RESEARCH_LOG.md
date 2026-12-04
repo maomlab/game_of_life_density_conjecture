@@ -90,6 +90,18 @@ with standard axioms.
   The potential lives on the states of this automaton (`solve` puts φ on skeleton states), and
   the automaton is not local, so the certificate is not a window certificate. (Corrected
   2026-12-04: earlier lines here said "trivial potential"; no letter-only potential was tested.)
+- **Pruning alone vs. memory** (`solve(..., phi_proj=lambda k: 0)`: one potential per letter, tied
+  across the extension states; `search/logs/strip_ext_letteronly.log`):
+
+  | window set | extension | letter-only, uncoupled | letter-only, coupled | potential on states, coupled |
+  |---|---|---|---|---|
+  | 69 classes | up+down 1 | 1/15 | 1/59 | 2/145 |
+  | 69 classes | up+down 2 | 1/15 | 2/145 | 0.010941 |
+  | A3 | up+down 1 | 1/11 | 1/33 | 0.013424 |
+
+  Uncoupled, pruning alone gains nothing over no extension; coupled, it gains a little (1/31 → 1/33
+  on A3; 1/59 → 2/145 on the 69 classes at depth 2). Almost all of the gain comes from the potential
+  using the extension automaton's states as memory.
 - **Soundness check, independent of the LP.** Every row pair of the exact open-strip core extends
   forever, so the certificate must hold on every core transition: on A3 at w = 4 and 5 no core
   state is dead and the inequality holds on all 54 237 and 212 822 core transitions (least slack

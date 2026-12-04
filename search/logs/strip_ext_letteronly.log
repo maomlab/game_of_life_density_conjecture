@@ -1,0 +1,6 @@
+classes:hpc/ depth 1 plain, letter-only potential: eta 0.066667 verified density<=0.533333 (1s)
+classes:hpc/ depth 1 coupled, letter-only potential: eta 0.016949 verified density<=0.508475 (2s)
+classes:hpc/ depth 2 plain, letter-only potential: eta 0.066667 verified density<=0.533333 (5s)
+classes:hpc/ depth 2 coupled, letter-only potential: eta 0.013793 verified density<=0.506897 (14s)
+A3 depth 1 plain, letter-only potential: eta 0.090909 verified density<=0.545455 (20s)
+A3 depth 1 coupled, letter-only potential: eta 0.030303 verified density<=0.515152 (85s)
