@@ -10,6 +10,13 @@ with standard axioms.
 
 ## 2026-12-04
 
+### Cluster sync (2026-12-05, afternoon)
+
+- `81_strip_cegar_S69`: iteration 8 at 0.5042668 (plain refinement, still falling ~0.0004 per
+  iteration). `70_hb_box_9`: 173/246 cubes UNSAT, none SAT. `72_hb_tori_49_56`: 115 of 144 lattices
+  UNSAT, none SAT. `20_thin_A3g1` at 3×11: time limit, not converged (primal below the A3 value, so
+  not feasible). Unit `87` (A3 depth sweep) submitted as one 24-hour job; `12` stopped (G.0).
+
 ### Compute roadmap (2026-12-05): exact cycle-mean verifier, warm starts
 
 - New guidance `paper/period2_compute_roadmap` ([CR]) folded into ROADMAP.md as the compute plan
