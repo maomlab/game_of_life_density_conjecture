@@ -85,8 +85,17 @@ with standard axioms.
   < 10⁻⁶) on cycles of that subgraph: 51 075 edges, the same count as for the earlier, independent IPM
   solution, so a stable structure; rank 41 022 (5 857 letter pivots), all pivots ±1 (denominator stays
   2²⁰), exact solve in 32 s; but exact slack 11/24641536 ≈ 4.5·10⁻⁷, because back-substitution moves
-  letters by up to 9·10⁻⁵, more than the ~10⁻⁶ slack of the next edges. (c) Running: [CR]'s iteration
-  (add the binding cycle's edges to T̂, re-solve) with free variables on the 2⁻²⁴ grid.
+  letters by up to 9·10⁻⁵, more than the ~10⁻⁶ slack of the next edges. (c) [CR]'s iteration, free
+  variables on the 2⁻²⁴ grid: round 0 gives exact slack 3/788529152 ≈ 3.8·10⁻⁹, its binding cycles
+  have 47 edges of which 2 are outside T̂; with them added (|T̂| = 51 077), **round 1 gives exact
+  slack 0: an exact regular strip certificate with η = 0** on the 69 classes, with the extension
+  automata of depth 4 as the only skeleton, uncoupled, common denominator 2²⁴
+  (`results/local/S69_depth4_exact_certificate.npz`). It proves density ≤ 1/2 at every width for
+  every configuration whose windows lie in the 69 classes (soundness of the pruning: rows extend,
+  `StripExtend`/`StripWitness`). It was found and checked with the C builder and
+  `csrc/cycle_mean.c`; an independent check in Python (`search/strip_g3_independent_check.py`:
+  `build_product`, integer Bellman–Ford at η = 0, direct enumeration of the `StripRegular.Edges`
+  conditions) is running.
 - **G.3, the tight set of the 69-class depth-4 optimum.** From the integer potentials of the exact
   check, edges whose reduced cost is within τ of zero and lie on cycles of that subgraph: only the
   binding 80-cycle at τ ≤ 10⁻⁹; a stable set T̂ for τ = 10⁻⁶–10⁻⁵ (the IPM accuracy is ≈ 10⁻⁷):
