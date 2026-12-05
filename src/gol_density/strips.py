@@ -863,6 +863,163 @@ def verify_exact(cert: StripCert, couple=(), denom: int = 1 << 24):
 
 
 # ----------------------------------------------------------------------------------------------
+# compact product graphs in flat arrays (compute roadmap G.4)
+
+def skeleton_table(skel: Skeleton) -> np.ndarray:
+    """The reachable part of a skeleton as an int32 table (K, 16) of next-state indices, -1 for the
+    reject state; row 0 is the start.  Indices are those of ``skel`` (states are explored in order)."""
+    seen, order = {0}, [0]
+    i = 0
+    while i < len(order):
+        k = order[i]
+        i += 1
+        for g in range(16):
+            n = skel.step(k, g)
+            if not skel.dead(n) and n not in seen:
+                seen.add(n)
+                order.append(n)
+    K = skel.K
+    tab = np.full((K, 16), -1, dtype=np.int32)
+    for k in order:
+        for g in range(16):
+            n = skel.step(k, g)
+            tab[k, g] = -1 if skel.dead(n) else n
+    return tab
+
+
+@dataclass
+class ProductArrays:
+    """The product graph of ``build_product`` in flat arrays (csrc/product_build.c)."""
+    nverts: int
+    src: np.ndarray
+    dst: np.ndarray
+    kind: np.ndarray            # 0 step, 1 term
+    k: np.ndarray
+    kk: np.ndarray
+    c: np.ndarray               # column letter read (step edges)
+    chi: np.ndarray             # excess of the middle letter, 127 = none
+    vtype: np.ndarray           # 0 start, 1 terminal, 2 '1', 3 '2u', 4 '2c'
+    va: np.ndarray
+    vb: np.ndarray
+    vk: np.ndarray
+    vkk: np.ndarray
+    K: int
+
+    @property
+    def nedges(self):
+        return len(self.src)
+
+
+def _product_binary():
+    import os
+    import subprocess
+    root = os.path.join(os.path.dirname(__file__), "..", "..")
+    src = os.path.join(root, "csrc", "product_build.c")
+    exe = os.path.join(root, "bin", "product_build")
+    if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
+        os.makedirs(os.path.dirname(exe), exist_ok=True)
+        subprocess.run(["cc", "-O3", "-o", exe, src], check=True)
+    return exe
+
+
+def build_product_arrays(W, skel: Skeleton) -> ProductArrays:
+    """``build_product`` in C, returning flat arrays (memory ~ 20 bytes per edge instead of a Python
+    tuple per edge)."""
+    import os
+    import subprocess
+    import tempfile
+    tab = skeleton_table(skel)
+    wl = np.zeros(1 << 18, dtype=np.uint8)
+    for code in map(int, W):
+        l, m, r = window_letters(code)
+        wl[(l << 12) | (m << 6) | r] = 1
+    with tempfile.TemporaryDirectory() as td:
+        fw, ft, fo = (os.path.join(td, x) for x in ("wl.bin", "tab.bin", "prod.bin"))
+        wl.tofile(fw)
+        with open(ft, "wb") as fh:
+            np.array([tab.shape[0]], dtype=np.int32).tofile(fh)
+            tab.astype(np.int32).tofile(fh)
+        subprocess.run([_product_binary(), fw, ft, fo], check=True, capture_output=True)
+        with open(fo, "rb") as fh:
+            n, m = (int(x) for x in np.fromfile(fh, dtype=np.int64, count=2))
+            rd = lambda dt, cnt: np.fromfile(fh, dtype=dt, count=cnt)   # noqa: E731
+            src, dst = rd(np.int32, m), rd(np.int32, m)
+            kind, k, kk = rd(np.int8, m), rd(np.int32, m), rd(np.int32, m)
+            c, chi = rd(np.uint8, m), rd(np.int8, m)
+            vtype, va, vb, vk, vkk = rd(np.int8, n), rd(np.uint8, n), rd(np.uint8, n), rd(np.int32, n), rd(np.int32, n)
+    return ProductArrays(n, src, dst, kind, k, kk, c, chi, vtype, va, vb, vk, vkk, skel.K)
+
+
+_TOP = np.array([0] * 64)
+_BOT = np.array([0] * 64)
+
+
+def _topbot():
+    global _TOP, _BOT
+    if not _TOP.any():
+        _TOP = np.array([top(d) for d in range(64)])
+        _BOT = np.array([bot(d) for d in range(64)])
+    return _TOP, _BOT
+
+
+def solve_arrays(PA: ProductArrays, eta=None, C_weight: float = 1e-4, bound: float = 1e3,
+                 method: str = "pdhg") -> StripCert:
+    """The uncoupled strip LP of ``solve``, assembled with numpy from a ``ProductArrays`` (no Python
+    loop over edges), for products beyond 10^7 edges.  Same variables and rows as ``solve``."""
+    TOP, BOT = _topbot()
+    m, n, K = PA.nedges, PA.nverts, PA.K
+    step = PA.kind == 0
+    term = ~step
+    gtop = TOP[PA.c]
+    gbot = BOT[PA.c]
+    # columns: 0 eta, 1 C, 2.. h (n), then phi (used (k, g)), then psi (used k)
+    keys_phi = np.unique(np.concatenate([(PA.k[step].astype(np.int64) * 16 + gtop[step]),
+                                         (PA.kk[step].astype(np.int64) * 16 + gbot[step])]))
+    keys_psi = np.unique(np.concatenate([PA.k[term], PA.kk[term]]).astype(np.int64))
+    o_h, o_phi = 2, 2 + n
+    o_psi = o_phi + len(keys_phi)
+    nvar = o_psi + len(keys_psi)
+    col_phi = lambda kk_, g: o_phi + np.searchsorted(keys_phi, kk_.astype(np.int64) * 16 + g)  # noqa: E731
+    col_psi = lambda kk_: o_psi + np.searchsorted(keys_psi, kk_.astype(np.int64))              # noqa: E731
+    e = np.arange(m)
+    rows, cols, vals = [e, e], [o_h + PA.dst, o_h + PA.src], [np.ones(m), -np.ones(m)]
+    es = e[step]
+    rows += [es, es]
+    cols += [col_phi(PA.kk[step], gbot[step]), col_phi(PA.k[step], gtop[step])]
+    vals += [-np.ones(len(es)), np.ones(len(es))]
+    hasx = step & (PA.chi != 127)
+    rows.append(e[hasx]); cols.append(np.zeros(int(hasx.sum()), dtype=np.int64)); vals.append(-np.ones(int(hasx.sum())))
+    et = e[term]
+    rows += [et, et]
+    cols += [col_psi(PA.kk[term]), col_psi(PA.k[term])]
+    vals += [-np.ones(len(et)), np.ones(len(et))]
+    rhs = np.where(hasx, -PA.chi.astype(np.float64), 0.0)
+    rows.append(np.array([m, m])); cols.append(np.array([o_h + 1, 1])); vals.append(np.array([-1.0, -1.0]))
+    rhs = np.concatenate([rhs, [0.0]])
+    A = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(m + 1, nvar))
+    cvec = np.zeros(nvar)
+    lo, hi = np.full(nvar, -bound), np.full(nvar, bound)
+    lo[o_h] = hi[o_h] = 0.0
+    lo[1], hi[1] = 0.0, np.inf
+    if eta is None:
+        cvec[0], cvec[1] = 1.0, C_weight
+        lo[0], hi[0] = 0.0, 1.0
+    else:
+        cvec[1] = 1.0
+        lo[0] = hi[0] = eta
+    res = _linprog(cvec, A, rhs, lo, hi, method)
+    if res.status != 0:
+        return StripCert(np.nan, np.nan, None, None, None, None, PA, res.message)
+    x = res.x
+    phi = np.zeros((K, 16))
+    phi[keys_phi // 16, keys_phi % 16] = x[o_phi:o_psi]
+    psi = np.zeros(K)
+    psi[keys_psi] = x[o_psi:]
+    dual = -res.ineqlin.marginals[:m]
+    return StripCert(float(x[0]), float(x[1]), phi, psi, x[o_h:o_h + n], dual, PA, "optimal")
+
+
+# ----------------------------------------------------------------------------------------------
 # exact slack by maximum cycle mean (compute roadmap G.2)
 
 def _cycle_mean_binary():
@@ -890,14 +1047,21 @@ def exact_slack(product: Product, phi, denom: int, potentials: bool = False):
     from fractions import Fraction
     P = product
     ph = np.rint(np.asarray(phi, dtype=float) * denom).astype(np.int64)
-    s_, t_, w_ = [], [], []
-    for (s, t, kind, data) in P.edges:
-        if kind != "step":
-            continue
-        k, kk, c, chi, code = data
-        s_.append(s)
-        t_.append(t)
-        w_.append((chi * denom if chi is not None else 0) - ph[kk, bot(c)] + ph[k, top(c)])
+    if isinstance(P, ProductArrays):
+        TOP, BOT = _topbot()
+        st = P.kind == 0
+        s_, t_ = P.src[st], P.dst[st]
+        c, k, kk, chi = P.c[st], P.k[st], P.kk[st], P.chi[st]
+        w_ = np.where(chi != 127, chi.astype(np.int64) * denom, 0) - ph[kk, BOT[c]] + ph[k, TOP[c]]
+    else:
+        s_, t_, w_ = [], [], []
+        for (s, t, kind, data) in P.edges:
+            if kind != "step":
+                continue
+            k, kk, c, chi, code = data
+            s_.append(s)
+            t_.append(t)
+            w_.append((chi * denom if chi is not None else 0) - ph[kk, bot(c)] + ph[k, top(c)])
     with tempfile.TemporaryDirectory() as td:
         fin, fout = os.path.join(td, "g.bin"), os.path.join(td, "h.bin")
         with open(fin, "wb") as fh:

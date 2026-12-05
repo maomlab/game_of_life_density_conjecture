@@ -22,6 +22,17 @@ with standard axioms.
   vertices, 6.3·10⁵ edges) it certifies **η = 471/(80·2³⁰) ≈ 5.5·10⁻⁹** for the IPM φ on the 2⁻³⁰ grid
   (binding cycle of length 80). The first version took 38 min in Bellman–Ford; the queue-based
   (SPFA) confirmation does 2·10⁵ edges in 0.4 s.
+- **G.1, warm starts (primal only).** `cegar_loop` lifts φ, ψ, η, C of the previous certificate to
+  the refined skeleton (a new state maps to the old one by shortening the factor suffix to the
+  longest factor of the old sequences) and passes them to PDHG. On A3 (coupled, L = 8, three
+  iterations): 589 s warm against 717 s cold, but iteration 1 was slower warm (47 296 PDHG iterations
+  against 31 360) and iteration 2 faster (64 320 against 74 240), with the same verified values.
+  Inconclusive: the vertex potentials and the dual are not lifted yet, and PDHG on the CPU is
+  slower than HiGHS's interior point at these sizes anyway.
+- **G.4, compact product builder** (`csrc/product_build.c`, `strips.build_product_arrays`,
+  `strips.solve_arrays`): the product graph in flat arrays (about 20 bytes per edge) and the LP
+  assembled with numpy. Identical vertex and edge counts to `build_product` on A3 (trivial, 3-local,
+  up+down extension) and the same LP values.
 - **G.3, the tight set of the 69-class depth-4 optimum.** From the integer potentials of the exact
   check, edges whose reduced cost is within τ of zero and lie on cycles of that subgraph: only the
   binding 80-cycle at τ ≤ 10⁻⁹; a stable set T̂ for τ = 10⁻⁶–10⁻⁵ (the IPM accuracy is ≈ 10⁻⁷):
