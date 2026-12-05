@@ -58,7 +58,7 @@ Status as of 2026-12-01.
 | `82_strip_cegar_full` | cpu | – | 32 | 256 GB | 96 h | the same on all admissible windows: verified η < 0.0165 is a new plane bound below 0.50825 |
 | `84_strip_cegar_S69_ext2` | cpu | – | 32 | 128 GB | 96 h | known-answer test with extension depth 2 (row pairs must extend by two rows each way): the extension automaton alone already 0.505471. Running: 0.5020859 at iteration 3 (2026-12-05) |
 | `85_strip_ext_S69_depth` | cpu | – | 32 | 256 GB | 48 h | **cancel**: answered locally (depth 4 uncoupled: verified 1/2 + 4.7·10⁻⁸), and the cluster checkout's automaton builder is too slow at depth 4 (first job built for 4 h without finishing) |
-| `87_strip_ext_A3_depths` | gpu | 1 | 16 | 500 GB | 24 h | **compute roadmap M.1**: A3, extension depth d = 2, 3, 4 as the only skeleton (uncoupled), C product + GPU PDHG + exact cycle-mean slack; each depth saved. The likeliest route to the A3 sector theorem. Replaces `86` (do not submit `86`) |
+| `87_strip_ext_A3_depths` | gpu | 1 | 16 | 500 GB | 24 h | **compute roadmap M.1**: A3, extension depth d = 2, 3 as the only skeleton (uncoupled), C automaton + C product + GPU PDHG + exact cycle-mean slack; each depth saved. Depth 3: 1.68·10⁸ edges (~10⁹ LP nonzeros). The likeliest route to the A3 sector theorem. Replaces `86` (do not submit `86`) |
 | `83_strip_cegar_A3_ext1` | cpu | – | 32 | 128 GB | 96 h | A3 with extension depth 1: 0.506712 → 0.505753 in one local iteration (plain refinement stalled at 0.506494) |
 
 Kind `strip-cegar` (`units.unit_strip_cegar`): one LP per iteration, each verified exactly; the chosen

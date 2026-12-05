@@ -33,6 +33,15 @@ with standard axioms.
   `strips.solve_arrays`): the product graph in flat arrays (about 20 bytes per edge) and the LP
   assembled with numpy. Identical vertex and edge counts to `build_product` on A3 (trivial, 3-local,
   up+down extension) and the same LP values.
+- **C extension automaton** (`csrc/ext_automaton.c`, `strips.extension_skeleton_c`, now the default
+  for depth ≥ 2): subset construction over pairs of added columns, then Moore minimization; the same
+  minimal automaton as the numpy and recursive versions (pair-product check, no disagreement, at
+  depths 1–3 on A3 and the 69 classes). A3 depth 3 (upward): 49 857 states in 39 s, where Python
+  ran over 40 min without finishing.
+- **A3 sizes for the depth sweep (M.1)**: depth 2: 46 226 skeleton states (up × down), 1.56·10⁶
+  vertices, 9.8·10⁶ edges (4 s); depth 3: 549 884 skeleton states, 2.61·10⁷ vertices, 1.68·10⁸ edges
+  (100 s). About 10⁹ LP nonzeros at depth 3: one H200 for PDHG (unit `87`). Depth 4 needs a
+  matrix-free operator.
 - **G.3, the tight set of the 69-class depth-4 optimum.** From the integer potentials of the exact
   check, edges whose reduced cost is within τ of zero and lie on cycles of that subgraph: only the
   binding 80-cycle at τ ≤ 10⁻⁹; a stable set T̂ for τ = 10⁻⁶–10⁻⁵ (the IPM accuracy is ≈ 10⁻⁷):
