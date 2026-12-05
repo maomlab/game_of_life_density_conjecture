@@ -80,6 +80,10 @@ with standard axioms.
   alive on every word with a witness run. For Life the witness letters are the configuration's
   own rows and the steps are `ruleValid`, so the remaining piece is the finite closure check of
   the simulation (semantic sets of the minimized automaton).
+- `GolDensity/StripWitness.lean`: the concrete witness. Tall columns (`tallCol`: d added rows and
+  the pair), the check on three consecutive tall columns (`tallValid`: the rule at rows 1…d), and
+  `tallValid_of_period2` (a period-2 configuration's own tall columns always pass) with
+  `pair_of_tallCol` (their last two rows are the pair letters the skeleton reads).
 - Remaining for a Lean certificate: (L3) the finite check of the edge inequalities for a concrete
   rounded certificate (with `ruleValid ⊆ valid` by `decide` over the 2¹⁸ windows), the GoL witness
   automaton with its finite simulation check (for extension skeletons), and coupling.
