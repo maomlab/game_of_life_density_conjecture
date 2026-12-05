@@ -77,7 +77,8 @@ with standard axioms.
   variables at their LP values rounded to 2⁻²⁰; back-substitution; the exact cycle-mean check. On the
   69 classes at depth 1 (uncoupled): 475 tight edges, rank 456 of which only 71 pivots on letter
   potentials; result **an exact certificate with η = 1/68 exactly** (common denominator 17 825 792),
-  in under a second. [CR prop:round] works as stated; depth 4 (η* = 0) is next.
+  in under a second. Depth 2: rank 215 (9 letter pivots), **exact η = 1/77**. [CR prop:round] works
+  as stated; depth 4 (η* = 0) is next.
 - **G.3, the tight set of the 69-class depth-4 optimum.** From the integer potentials of the exact
   check, edges whose reduced cost is within τ of zero and lie on cycles of that subgraph: only the
   binding 80-cycle at τ ≤ 10⁻⁹; a stable set T̂ for τ = 10⁻⁶–10⁻⁵ (the IPM accuracy is ≈ 10⁻⁷):
