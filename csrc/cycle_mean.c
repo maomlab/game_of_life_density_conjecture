@@ -150,38 +150,49 @@ int main(int argc, char **argv) {
     /* integer Bellman-Ford confirmation on L w - S (longest paths from every vertex); if it does not
        converge, a positive cycle of the predecessor graph has a larger mean: take it and repeat */
     int64_t *h = malloc(8 * n), *pred = malloc(8 * n);
+    int64_t *q = malloc(8 * (n + 1)); char *inq = malloc(n);
     int certified = 0; int64_t sweeps = 0; int rounds;
     for (rounds = 0; rounds < 1000 && !certified; rounds++) {
-        for (int64_t v = 0; v < n; v++) { h[v] = 0; pred[v] = -1; }
-        int64_t lastch = -1;
-        int64_t cap = n + 2;
-        for (sweeps = 0; sweeps < cap; sweeps++) {
-            int64_t ch = 0;
-            for (int64_t e = 0; e < m; e++) {
-                __int128 cand = (__int128)h[S_[e]] + (__int128)bestL * Wt[e] - bestS;
-                if (cand > h[T_[e]]) {
+        /* queue-based longest-path relaxation (SPFA) of L w - S from every vertex */
+        int64_t qh = 0, qt = 0, relax = 0, nextcheck = 4 * m + n;
+        for (int64_t v = 0; v < n; v++) { h[v] = 0; pred[v] = -1; q[qt++] = v; inq[v] = 1; }
+        qt %= (n + 1);
+        int restart = 0;
+        while (qh != qt) {
+            int64_t v = q[qh]; qh = (qh + 1) % (n + 1); inq[v] = 0;
+            for (int64_t i = off[v]; i < off[v + 1]; i++) {
+                int64_t e = adj[i], u = T_[e];
+                __int128 cand = (__int128)h[v] + (__int128)bestL * Wt[e] - bestS;
+                if (cand > h[u]) {
                     if (cand > (__int128)INT64_MAX / 2) { fprintf(stderr, "overflow\n"); return 3; }
-                    h[T_[e]] = (int64_t)cand; pred[T_[e]] = e; ch++; lastch = T_[e];
+                    h[u] = (int64_t)cand; pred[u] = e; relax++;
+                    if (!inq[u]) { q[qt] = u; qt = (qt + 1) % (n + 1); inq[u] = 1; }
                 }
             }
-            if (!ch) { certified = 1; break; }
-            if (sweeps >= 64 && (sweeps & 63) == 0) {
-                /* look for a cycle in the predecessor graph (it then has positive weight) */
-                char *seen = calloc(n, 1); int64_t u = lastch, steps = 0;
-                while (u >= 0 && pred[u] >= 0 && !seen[u] && steps < n) { seen[u] = 1; u = S_[pred[u]]; steps++; }
+            if (relax >= nextcheck) {         /* a cycle in the predecessor graph has positive weight */
+                nextcheck = relax + 4 * m + n;
+                char *seen = calloc(n, 1); int64_t found = -1;
+                for (int64_t s0 = 0; s0 < n && found < 0; s0++) {
+                    if (seen[s0] || pred[s0] < 0) continue;
+                    int64_t u = s0, steps = 0;
+                    while (u >= 0 && pred[u] >= 0 && seen[u] == 0 && steps <= n) { seen[u] = 2; u = S_[pred[u]]; steps++; }
+                    if (u >= 0 && pred[u] >= 0 && seen[u] == 2) found = u;
+                    for (int64_t w2 = s0; w2 >= 0 && pred[w2] >= 0 && seen[w2] == 2; w2 = S_[pred[w2]]) seen[w2] = 1;
+                }
                 free(seen);
-                if (u >= 0 && pred[u] >= 0 && steps < n) {
-                    int64_t Ssum = 0, L = 0, v = u;
-                    do { Ssum += Wt[pred[v]]; L++; v = S_[pred[v]]; } while (v != u && L <= n);
-                    if (v == u && (__int128)Ssum * bestL > (__int128)bestS * L) {
+                if (found >= 0) {
+                    int64_t Ssum = 0, L = 0, v2 = found;
+                    do { Ssum += Wt[pred[v2]]; L++; v2 = S_[pred[v2]]; } while (v2 != found && L <= n);
+                    if (v2 == found && (__int128)Ssum * bestL > (__int128)bestS * L) {
                         fprintf(stderr, "correction %d: cycle mean %lld/%lld > %lld/%lld\n", rounds,
                                 (long long)Ssum, (long long)L, (long long)bestS, (long long)bestL);
-                        bestS = Ssum; bestL = L;
-                        break;                          /* restart Bellman-Ford with the new mean */
+                        bestS = Ssum; bestL = L; restart = 1; break;
                     }
                 }
             }
         }
+        sweeps = relax;
+        if (!restart) certified = 1;
     }
     printf("%lld %lld %s %lld\n", (long long)bestS, (long long)bestL, certified ? "certified" : "uncertified",
            (long long)sweeps);
