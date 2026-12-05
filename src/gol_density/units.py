@@ -843,7 +843,8 @@ def unit_strip_ext_depth(params: dict, outdir: Path, log) -> dict:
     in C (``strips.build_product_arrays``), the uncoupled strip LP from arrays (``strips.solve_arrays``,
     method default "pdhg:1e-6:400000", GPU when available), and the exact slack of the solution's
     letter potentials by maximum cycle mean (``strips.exact_slack``: Howard + integer Bellman-Ford),
-    on the 2^-30 grid.  params: window, depths, method.  Each finished depth is saved (resumable);
+    on the 2^-30 grid.  params: window, depths, method, directions (default ["up", "down"]).  Each
+    finished depth is saved (resumable);
     the potentials are written to phi_d<d>.npz."""
     from . import strips as S
 
@@ -862,7 +863,8 @@ def unit_strip_ext_depth(params: dict, outdir: Path, log) -> dict:
         if d in done:
             continue
         t0 = time.time()
-        sk = S.product_skeleton(S.extension_skeleton(W, d, "up"), S.extension_skeleton(W, d, "down"))
+        dirs = params.get("directions", ["up", "down"])
+        sk = S.product_skeleton(*[S.extension_skeleton(W, d, x) for x in dirs])
         t1 = time.time()
         PA = S.build_product_arrays(W, sk)
         log(f"depth {d}: {sk.K} skeleton states ({t1 - t0:.0f}s), product {PA.nverts} vertices, "

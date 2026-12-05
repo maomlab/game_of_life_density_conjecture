@@ -1,0 +1,18 @@
+{
+ "id": "strip-ext-full-up1",
+ "kind": "strip-ext-depth",
+ "why": "Compute roadmap L.1 / q:compress, first half: the exact depth-1 extension automaton (upward only, 112 526 states) as the only skeleton on all admissible windows, uncoupled. Product (local, C builder): 1.86e7 vertices, 2.87e8 edges, about 7 GB matrix-free on the GPU. Up x down has 4.7e6 skeleton states and does not fit. Without a skeleton the full set gives 1/11 uncoupled; the relaxed automata gave nothing. Does exact extension help on the full set at all? If yes, compressing it (L.1) is worth doing.",
+ "params": {
+  "window": "full",
+  "depths": [1],
+  "directions": ["up"],
+  "method": "mfpdhg:1e-6:400000"
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 200,
+  "hours": 24
+ }
+}
