@@ -1,0 +1,17 @@
+{
+ "id": "strip-ext-A3-depths",
+ "kind": "strip-ext-depth",
+ "why": "Compute roadmap M.1 (conj:depth): A3 with the extension automata of depth d as the only skeleton, uncoupled, d = 2, 3, 4. On the 69 classes depth 4 reached eta = 0 (exact slack 5.5e-9 locally); on A3 depth 1 gives 0.014940 and depth 2 approximately 0.012. Product built in C (depth 2: 9.8e6 edges in 4 s), LP by GPU PDHG from arrays, exact slack by maximum cycle mean. Each depth is saved; replaces unit 86.",
+ "params": {
+  "window": "A3",
+  "depths": [2, 3, 4],
+  "method": "pdhg:1e-6:400000"
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 500,
+  "hours": 24
+ }
+}
