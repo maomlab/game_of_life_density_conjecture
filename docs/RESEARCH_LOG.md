@@ -137,11 +137,17 @@ with standard axioms.
   | 69 classes | up 1 + down 1 | 1/68 (0.507353) | 2/145 (0.506897) |
   | 69 classes | up 2 + down 2 | 1/77 (0.506494) | η = 0.010941 (0.505471) |
   | 69 classes | up 3 + down 3 | η = 0.005587 ≈ 1/179 (0.502793) | **η = 0.003796 (0.501898)** |
+  | 69 classes | up 4 + down 4 | **LP optimum η = 0** (verified to 6 decimals; exact certificate pending) | (not run) |
   | A3 | up 1 + down 1 | | η = 0.013424 (0.506712) |
 
   On the 69 classes the coupled value falls 1/59, 2/145, 0.01094, 0.00380 for d = 0..3, faster at
   d = 3: extension depth d plays the role of window height 3 + 2d (the thin windows reach 1/2 there
-  at height 14). The automata grow with depth (69 classes: 483, 916, 3 057, 14 304 skeleton states
+  at height 14). **At depth 4 the LP optimum is η = 0** (uncoupled; 35 407 skeleton states,
+  6.3·10⁵ product edges, 2.8 h): the known-answer test is passed in floating point, with band height
+  3 + 2·4 = 11, below the thin-window height 14. An exact rational certificate is being computed
+  (`search/strip_exact_zero.py`: rationalized φ, ψ, integer Bellman–Ford at η = 0, the
+  `StripRegular.Edges` check); it would be the first regular certificate of density 1/2 for a sector
+  at every width. The automata grow with depth (69 classes: 483, 916, 3 057, 14 304 skeleton states
   for up+down d = 0..3; depth 3: 2.6·10⁵ product edges, coupled LP 81 min). Unit `85` asks depth 4. A3 with up+down 1 as the only skeleton (0.506712) already
   beats the coupled 4-local skeleton (0.507538) and is close to the best refinement (1/77 = 0.506494).
 - **Refinement on top of extension** (A3, up+down 1, factor automata L = 8): iteration 1 gives
