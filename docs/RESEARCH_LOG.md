@@ -20,8 +20,16 @@ with standard axioms.
   candidate by any positive cycle the predecessor graph exposes. Agrees with `verify_exact` on A3
   (and is tighter, being optimal for the given φ). On the 69-class depth-4 product (2.1·10⁵
   vertices, 6.3·10⁵ edges) it certifies **η = 471/(80·2³⁰) ≈ 5.5·10⁻⁹** for the IPM φ on the 2⁻³⁰ grid
-  (binding cycle of length 80), but takes 38 min, nearly all in Bellman–Ford: the sweep order needs
-  improving to reach the < 1 min target.
+  (binding cycle of length 80). The first version took 38 min in Bellman–Ford; the queue-based
+  (SPFA) confirmation does 2·10⁵ edges in 0.4 s.
+- **G.3, the tight set of the 69-class depth-4 optimum.** From the integer potentials of the exact
+  check, edges whose reduced cost is within τ of zero and lie on cycles of that subgraph: only the
+  binding 80-cycle at τ ≤ 10⁻⁹; a stable set T̂ for τ = 10⁻⁶–10⁻⁵ (the IPM accuracy is ≈ 10⁻⁷):
+  51 075 edges, 35 950 vertices, 785 strongly connected components, cycle rank 15 910. Rounding onto
+  A_T̂ [CR prop:round] is therefore an exact sparse system of 15 910 cycle equations in the letter
+  potentials (two per edge): the 1–2 week item of [CR]. Meanwhile a simplex vertex and an IPM +
+  crossover vertex at η = 0 are being computed (a true vertex has exact rational coordinates and
+  lies in A_T).
 
 ### Cluster sync (2026-12-05, morning)
 
