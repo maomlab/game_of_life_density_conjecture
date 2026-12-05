@@ -1,10 +1,14 @@
 {
  "id": "strip-ext-S69-depth",
  "kind": "strip-cegar",
- "why": "ROADMAP 1.1 known-answer test: the extension automaton of depth d as the only skeleton on the 69 classes. Uncoupled locally: 1/59, 1/68, 1/77, 1/179 for d = 0..3 (depth 3: 14 304 product states, 2.6e5 edges, 25 min). Does depth 4 (and 5) reach eta = 0, i.e. a regular certificate of density 1/2 for the sector at all widths? Iteration 0 = the extension automaton alone.",
+ "why": "ROADMAP 1.1 known-answer test, coupled: locally, the extension automaton of depth 4 alone reaches LP optimum eta = 0 uncoupled on the 69 classes (2026-12-04; exact certificate computed locally by search/strip_exact_zero.py). This unit repeats depth 4 with coupling and refinement; lower priority now.",
  "params": {
   "window": "classes:data/support_A2D_3x10.json",
-  "couple": ["rot", "flip", "swap"],
+  "couple": [
+   "rot",
+   "flip",
+   "swap"
+  ],
   "L": 12,
   "per": 6,
   "ext": 4,
