@@ -116,7 +116,8 @@ with standard axioms.
   139 states per generation on the full set (exact depth 1: 112 526), 357 on A3. On the 69
   classes, all four (up/down × gen 0/1): 1/62 uncoupled and coupled (exact depth 1: 1/68 and
   2/145; none: 1/11 and 1/59). Products multiply, though: A3 with all four has 3.1·10⁶ edges, and the
-  full set with one (up, gen 0) already 1.4·10⁶.
+  full set with one (up, gen 0) already 1.4·10⁶, where it gives η = 0.0909 uncoupled (PDLP, 82 min):
+  no gain over 1/11 (`search/logs/strip_ext_genrelaxed_full.log`).
 - **Sector memory on the full window set: no gain.** Memory needs no pruning, so any automaton is a
   sound skeleton for the full set. The A3 depth-1 upward extension automaton (1 065 states, reject
   state absorbing) on all admissible windows: 9.2·10⁵ product edges, η = 1/11 uncoupled, the value
