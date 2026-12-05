@@ -869,22 +869,30 @@ def lean_form(W, skel: Skeleton, cert: StripCert, denom: int = 1 << 20, eta_over
     else:                                    # a target eta (rational): Bellman-Ford decides it exactly
         eta = math.ceil(eta_override * denom)
     P = build_product(W, skel, trim=False)
-    dist = {0: 0}
+    # Bellman-Ford, vectorized (Jacobi sweeps with np.minimum.at; exact in int64)
+    S_, T_, Wt = [], [], []
+    for (s_, t, kind, data) in P.edges:
+        if kind != "step":
+            continue
+        k, kk, c, chi, code = data
+        S_.append(s_)
+        T_.append(t)
+        Wt.append(phi[(kk, bot(c))] - phi[(k, top(c))] + ((eta - chi * denom) if chi is not None else 0))
+    S_, T_, Wt = (np.asarray(a, dtype=np.int64) for a in (S_, T_, Wt))
+    INF = np.int64(1) << 62
+    d = np.full(P.nverts, INF, dtype=np.int64)
+    d[0] = 0
     for _ in range(max_sweeps or P.nverts + 2):
-        changed = False
-        for (s_, t, kind, data) in P.edges:
-            if kind != "step" or s_ not in dist:
-                continue
-            k, kk, c, chi, code = data
-            wgt = phi[(kk, bot(c))] - phi[(k, top(c))] + ((eta - chi * denom) if chi is not None else 0)
-            if t not in dist or dist[s_] + wgt < dist[t]:
-                dist[t] = dist[s_] + wgt
-                changed = True
-        if not changed:
+        ok = d[S_] < INF
+        cand = d[S_[ok]] + Wt[ok]
+        old = d.copy()
+        np.minimum.at(d, T_[ok], cand)
+        if np.array_equal(old, d):
             break
     else:
         raise ValueError("Bellman-Ford did not converge: eta too small for the rounded potentials"
                          + (f" (or more than {max_sweeps} sweeps needed)" if max_sweeps else ""))
+    dist = {i: int(d[i]) for i in range(P.nverts) if d[i] < INF}
     h1, h2, C = {}, {}, None
     for v, i in zip(P.verts, range(P.nverts)):
         if i not in dist or v[0] in ("start", "terminal"):
