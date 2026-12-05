@@ -109,6 +109,14 @@ with standard axioms.
   coupled, exactly the pruned values; depth 2 gives 1/11 and 1/59, the values without any
   skeleton. So at depth 1 the gain is memory alone, at depth 2 pruning is essential, and the
   combination (0.010941 coupled) beats either part (2/145 for pruning with a letter-only potential).
+- **Generation-relaxed extension automata** (`strips.extension_skeleton_gen`): the added row is
+  chosen separately for the gen-0 → gen-1 and the gen-1 → gen-0 rule (a window passes if its
+  projection to one generation plus the other generation's middle cell is the projection of a
+  window of W). Every extendable row pair passes, so pruning stays sound, and the automata are tiny:
+  139 states per generation on the full set (exact depth 1: 112 526), 357 on A3. On the 69
+  classes, all four (up/down × gen 0/1): 1/62 uncoupled and coupled (exact depth 1: 1/68 and
+  2/145; none: 1/11 and 1/59). Products multiply, though: A3 with all four has 3.1·10⁶ edges, and the
+  full set with one (up, gen 0) already 1.4·10⁶.
 - **Sector memory on the full window set: no gain.** Memory needs no pruning, so any automaton is a
   sound skeleton for the full set. The A3 depth-1 upward extension automaton (1 065 states, reject
   state absorbing) on all admissible windows: 9.2·10⁵ product edges, η = 1/11 uncoupled, the value

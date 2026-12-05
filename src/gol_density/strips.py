@@ -946,6 +946,51 @@ def cegar_loop(W, couple, L: int, iters: int, per: int, chosen=None, method: str
         yield rec
 
 
+def extension_skeleton_gen(W, gen: int, direction: str = "up") -> Skeleton:
+    """A relaxed depth-1 extension automaton that sees one generation of the added row.  A window
+    passes if its projection (generation ``gen`` of all nine cells, and the other generation of the
+    middle cell) is the projection of some window of W; the added row is chosen in generation
+    ``gen`` only.  Every row pair that extends passes, so pruning with it is sound; using both
+    generations (two automata) is weaker than ``extension_skeleton`` but much smaller, because the
+    added cells carry one bit instead of two."""
+    other = 1 - gen
+
+    def proj(d):                 # column letter bit (r+1) + 3t: keep generation gen, middle of other
+        keep = sum(1 << ((r + 1) + 3 * gen) for r in (-1, 0, 1)) | (1 << (1 + 3 * other))
+        return d & keep
+    ptab = set()
+    for code in map(int, W):
+        l, m, r = window_letters(code)
+        ptab.add((proj(l), proj(m), proj(r)))
+    flip = lambda g: ((g & 1) << 1) | ((g >> 1) & 1) | ((g & 4) << 1) | ((g >> 1) & 4)  # noqa: E731
+
+    def col(a, g):               # column letter with added-row bit a in generation gen (other gen 0)
+        u0, l0, u1, l1 = g & 1, (g >> 1) & 1, (g >> 2) & 1, (g >> 3) & 1
+        d = (u0 << 1) | (l0 << 2) | (u1 << 4) | (l1 << 5)
+        return d | (a << (3 * gen))
+
+    def fn(s, g):
+        if s == DEAD:
+            return DEAD
+        if direction == "down":
+            g = flip(g)
+        n, gp, gc, S_ = s
+        out = set()
+        if n == 0:
+            out = {(None, a) for a in (0, 1)}
+        else:
+            for (ap, ac) in S_:
+                for a in (0, 1):
+                    if n >= 2 and (proj(col(ap, gp)), proj(col(ac, gc)), proj(col(a, g))) not in ptab:
+                        continue
+                    out.add((ac, a))
+        if not out:
+            return DEAD
+        return (min(n + 1, 2), gc, g, frozenset(out))
+
+    return minimize(Skeleton(fn, (0, -1, -1, frozenset()), f"ext1g{gen}{direction}"), f"ext1g{gen}{direction}")
+
+
 def extension_skeleton_rec(W, depth: int = 1, direction: str = "up", _cache=None) -> Skeleton:
     """``extension_skeleton`` built recursively: a pair (u, l) extends by d rows upward iff some row
     a above makes the rule hold on the interior of u and the pair (a, u) extends by d - 1 rows.

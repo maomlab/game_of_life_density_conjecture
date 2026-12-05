@@ -1,0 +1,4 @@
+classes:hpc/ gen-relaxed up+down: K=1783 verts=5360 edges=18746 (0s)
+   plain: eta 0.016129 verified density<=0.508065 (9s)
+   coupled: eta 0.016129 verified density<=0.508065 (17s)
+A3 gen-relaxed up+down: K=21741 verts=503942 edges=3144673 (13s)
