@@ -42,6 +42,10 @@ with standard axioms.
   vertices, 9.8·10⁶ edges (4 s); depth 3: 549 884 skeleton states, 2.61·10⁷ vertices, 1.68·10⁸ edges
   (100 s). About 10⁹ LP nonzeros at depth 3 as an explicit matrix; the matrix-free operator below
   needs ~20 bytes per edge (≈ 4 GB of index arrays at depth 3; unit `87`).
+- **Full window set, exact depth-1 extension (L.1 / [CR q:compress])**: the upward automaton
+  (112 526 states, 3 s in C) gives a product of 1.86·10⁷ vertices and 2.87·10⁸ edges (196 s):
+  about 7 GB matrix-free, so unit `88` asks one GPU for its η. Up × down has 4.67·10⁶ skeleton states
+  (624 s in Python); its product does not fit locally.
 - **Matrix-free PDHG** (`pdhg.StripOperator`, `solve_arrays(method="mfpdhg")`): every edge row has
   the fixed shape h(dst) − h(src) + φ(k, top) − φ(kk, bot) − η, so A y and Aᵀμ are gathers and
   scatter-adds over the int32 edge arrays (h(start) pinned by masking). Same values as HiGHS on A3
