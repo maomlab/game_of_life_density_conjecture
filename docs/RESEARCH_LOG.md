@@ -10,6 +10,19 @@ with standard axioms.
 
 ## 2026-12-04
 
+### Compute roadmap (2026-12-05): exact cycle-mean verifier, warm starts
+
+- New guidance `paper/period2_compute_roadmap` ([CR]) folded into ROADMAP.md as the compute plan
+  (tasks G.0–G.4, M.1–M.3, L.1–L.6).
+- **G.2** `csrc/cycle_mean.c` + `strips.exact_slack`: the best slack of letter potentials φ is the
+  maximum cycle mean of the product graph [CR prop:elim]; Howard's policy iteration finds a candidate
+  cycle S/L, integer Bellman–Ford on L·w − S confirms it, and a correction loop replaces the
+  candidate by any positive cycle the predecessor graph exposes. Agrees with `verify_exact` on A3
+  (and is tighter, being optimal for the given φ). On the 69-class depth-4 product (2.1·10⁵
+  vertices, 6.3·10⁵ edges) it certifies **η = 471/(80·2³⁰) ≈ 5.5·10⁻⁹** for the IPM φ on the 2⁻³⁰ grid
+  (binding cycle of length 80), but takes 38 min, nearly all in Bellman–Ford: the sweep order needs
+  improving to reach the < 1 min target.
+
 ### Cluster sync (2026-12-05, morning)
 
 - **`74_hb_qlocal_9_10`: Q-local HB holds in every 8×8 box** (all 378 cubes UNSAT): with the
@@ -165,7 +178,7 @@ with standard axioms.
   | 69 classes | up 1 + down 1 | 1/68 (0.507353) | 2/145 (0.506897) |
   | 69 classes | up 2 + down 2 | 1/77 (0.506494) | η = 0.010941 (0.505471) |
   | 69 classes | up 3 + down 3 | η = 0.005587 ≈ 1/179 (0.502793) | **η = 0.003796 (0.501898)** |
-  | 69 classes | up 4 + down 4 | **LP optimum η = 0; verified η = 25/2²⁸ ≈ 9.3·10⁻⁸** (density ≤ 1/2 + 4.7·10⁻⁸); exact η = 0 pending | (not run) |
+  | 69 classes | up 4 + down 4 | **LP optimum η = 0; exact slack of the IPM φ on the 2⁻³⁰ grid η = 471/(80·2³⁰) ≈ 5.5·10⁻⁹** (density ≤ 1/2 + 2.7·10⁻⁹; maximum cycle mean, certified); exact η = 0 pending | (not run) |
   | A3 | up 1 + down 1 | η = 0.014940 (0.507470) | η = 0.013424 (0.506712) |
   | A3 | up 2 + down 2 | PDHG estimate η ≈ 0.012 (not converged; verified only 0.507493 from the loose solve) | |
 

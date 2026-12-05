@@ -405,7 +405,7 @@ def symmetry_tables(names=("rot", "flip", "swap")) -> list[np.ndarray]:
     return out
 
 
-def _pdhg(c, A, b, lo, hi, method):
+def _pdhg(c, A, b, lo, hi, method, x0=None):
     """The LP by restarted PDHG (:mod:`gol_density.pdhg`, CPU or GPU): fixed variables are
     substituted, finite bounds become rows, wide symmetric bounds (|bound| >= 1e3, the LP's
     regularization) are dropped.  ``method`` = "pdhg" or "pdhg:TOL:MAXITER[:v]" (v: progress lines).  The result is
@@ -442,7 +442,10 @@ def _pdhg(c, A, b, lo, hi, method):
     assert np.all(cf[~used] == 0)                 # the step-size rule; they do not matter
     op = pdhg.SparseOperator(M[:, used], np.concatenate(rhs), cf[used])
     verbose = len(parts) > 3 and parts[3] == "v"
-    res = pdhg.solve_operator(op, tol=tol, max_iter=maxit, eta_cap=10.0,
+    y0 = None
+    if x0 is not None:
+        y0 = np.asarray(x0, float)[free][used]
+    res = pdhg.solve_operator(op, tol=tol, max_iter=maxit, eta_cap=10.0, y0=y0,
                               log=(lambda m: print(m, flush=True)) if verbose else None, log_every=600.0)
     yfull = np.zeros(nf)
     yfull[used] = res.y
@@ -454,13 +457,13 @@ def _pdhg(c, A, b, lo, hi, method):
                            x=x, ineqlin=SimpleNamespace(marginals=-mu))
 
 
-def _linprog(c, A, b, lo, hi, method):
+def _linprog(c, A, b, lo, hi, method, x0=None):
     """min c x s.t. A x <= b, lo <= x <= hi.  ``method`` is a scipy HiGHS method, or
     'highspy-ipm' (interior point without crossover) / 'highspy-pdlp' (first-order), which call
     HiGHS directly and skip the crossover that dominates large strip LPs.  Returns an object with
     status, message, x and ineqlin.marginals (scipy's sign convention)."""
     if method.startswith("pdhg"):
-        return _pdhg(c, A, b, lo, hi, method)
+        return _pdhg(c, A, b, lo, hi, method, x0=x0)
     if not method.startswith("highspy"):
         return linprog(c, A_ub=A, b_ub=b, bounds=list(zip(lo, hi)), method=method)
     import highspy
@@ -503,7 +506,7 @@ def _linprog(c, A, b, lo, hi, method):
 
 def solve(W: np.ndarray, skel: Skeleton, eta: float | None = None, C_weight: float = 1e-4,
           product: Product | None = None, bound: float = 1e3, couple=(), method: str = "highs",
-          lindley=None, phi_proj=None) -> StripCert:
+          lindley=None, phi_proj=None, warm=None) -> StripCert:
     """Minimize eta (+ C_weight * C) over regular potentials on the skeleton; if eta is given,
     fix it and minimize C.  Variables: phi (used (k, g) pairs), psi, h (vertices), eta, C, and for
     each coupling table T a function g_T on the window codes, entering the bulk inequality as
@@ -589,7 +592,15 @@ def solve(W: np.ndarray, skel: Skeleton, eta: float | None = None, C_weight: flo
     else:
         cvec[var["C"]] = 1.0
         lo[var["eta"]] = hi[var["eta"]] = eta
-    res = _linprog(cvec, A, np.array(rhs), lo, hi, method)
+    x0 = None
+    if warm is not None:                    # warm(key) -> value for a variable key (lifted solution)
+        x0 = np.zeros(nvar)
+        for key, j in var.items():
+            val = warm(key)
+            if val is not None:
+                x0[j] = val
+        x0 = np.clip(x0, lo, hi)
+    res = _linprog(cvec, A, np.array(rhs), lo, hi, method, x0=x0)
     if res.status != 0:
         return StripCert(np.nan, np.nan, None, None, None, None, P, res.message)
     x = res.x
@@ -716,7 +727,9 @@ def factor_skeleton(sequences, L: int) -> Skeleton:
             s = s[1:]
         return s
 
-    return Skeleton(fn, (), f"factor{L}[{len(sequences)}]")
+    sk = Skeleton(fn, (), f"factor{L}[{len(sequences)}]")
+    sk.facts = facts
+    return sk
 
 
 def run_stats(skel: Skeleton, seq) -> dict:
@@ -1029,6 +1042,65 @@ def check_lean_form(W, skel: Skeleton, F) -> bool:
 # ----------------------------------------------------------------------------------------------
 # refinement loop (OS prop:cegar)
 
+def _lift(prev, sk, fac, nbase):
+    """Warm start for the refined LP (compute roadmap lem:lift): a state of the new skeleton maps to
+    the old one by keeping the base components and shortening the factor suffix to the longest
+    suffix that is a factor of the old sequences; phi, psi and the vertex potentials are read off the
+    old certificate at the image.  Returns a function from variable keys to values (None: unknown)."""
+    osk, ofac, oP, oc = prev
+    vidx = {v: i for i, v in enumerate(oP.verts)}
+    cache = {}
+
+    def proj(k):
+        if k in cache:
+            return cache[k]
+        val = sk.states[k]
+        if val == DEAD:
+            r = None
+        elif fac is None:                     # no factor component (should not happen after it 0)
+            r = osk.index.get(val)
+        else:
+            comps = list(val) if isinstance(val, tuple) and (nbase > 0) else [val]
+            if nbase == 0:                    # skeleton is the factor automaton itself (wrapped)
+                fstr = val if fac is sk else fac.states[val[-1]]
+            else:
+                fstr = fac.states[comps[-1]]
+            if ofac is None:
+                old_val = tuple(comps[:-1]) if nbase > 1 else (comps[0] if nbase == 1 else ())
+                r = osk.index.get(old_val) if nbase > 0 else 0
+            else:
+                fs = tuple(fstr)
+                while fs and fs not in ofac.facts:
+                    fs = fs[1:]
+                fo = ofac.index.get(fs)
+                if fo is None:
+                    r = None
+                elif nbase == 0:
+                    r = osk.index.get((fo,))
+                else:
+                    r = osk.index.get(tuple(comps[:-1]) + (fo,))
+        cache[k] = r
+        return r
+
+    def warm(key):
+        if key == "eta":
+            return oc.eta
+        if key == "C":
+            return oc.C
+        if not isinstance(key, tuple):
+            return None
+        if key[0] == "phi":
+            k = proj(key[1])
+            return None if k is None else float(oc.phi[k, key[2]])
+        if key[0] == "psi":
+            k = proj(key[1])
+            return None if k is None else float(oc.psi[k])
+        if key[0] == "g":
+            return getattr(oc, "g", {}).get(key[1:])
+        return None
+    return warm
+
+
 def cegar_loop(W, couple, L: int, iters: int, per: int, chosen=None, method: str = "highspy-ipm",
                base=()):
     """Counterexample-guided refinement with factor automata: each iteration solves the LP on the
@@ -1040,13 +1112,17 @@ def cegar_loop(W, couple, L: int, iters: int, per: int, chosen=None, method: str
     skeletons, which prune row pairs that do not extend)."""
     import time as _time
     chosen = [list(map(int, sq)) for sq in (chosen or [])]
+    prev = None                              # (skeleton, factor skeleton or None, product, cert)
     for it in range(iters):
         t = _time.time()
-        parts = list(base) + ([factor_skeleton(chosen, L)] if chosen else [])
+        fac = factor_skeleton(chosen, L) if chosen else None
+        parts = list(base) + ([fac] if fac is not None else [])
         sk = product_skeleton(*parts) if parts else trivial_skeleton()
         P = build_product(W, sk)
         t1 = _time.time()
-        c = solve(W, sk, product=P, couple=couple, method=method)
+        warm = _lift(prev, sk, fac, len(base)) if (prev is not None and method.startswith("pdhg")) else None
+        c = solve(W, sk, product=P, couple=couple, method=method, warm=warm)
+        prev = (sk, fac, P, c)
         t2 = _time.time()
         bands = fake_cycles(c)
         ev = verify_exact(c, couple)
