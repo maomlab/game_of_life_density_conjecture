@@ -863,6 +863,156 @@ def verify_exact(cert: StripCert, couple=(), denom: int = 1 << 24):
 
 
 # ----------------------------------------------------------------------------------------------
+# max-plus skeletons with an intertwiner (compute roadmap M.2, def:maxplus, prop:intertwiner)
+
+def solve_modes(W, skel: Skeleton, nmodes: int = 2, couple=(), method: str = "highspy-ipm",
+                bound: float = 1e3, C_weight: float = 1e-4, tau: str = "copy"):
+    """A max-plus skeleton N = skel x {modes}: a run may switch to any mode at every column, with
+    weights phi(k, m, g, m') on the transitions (k, m) -g-> (step(k, g), m') and psi(k, m) at the end;
+    P_N(u) = the maximum over mode sequences.  Intertwiner: the bottom run takes the top run's mode
+    sequence (a valid run, N being complete).  The LP asks, for every valid transition and every top
+    mode sequence, wt(bottom run) >= wt(top run) + sum (chi - eta) - C; then
+    P_N(u') >= P_N(u) + sum (chi - eta) - C, and the strip bound holds with P_N [CR prop:intertwiner].
+    With nmodes = 1 this is ``solve``.  ``tau="delay"``: the bottom run takes the top run's previous
+    mode instead (credit shifted by one column); vertices then carry both modes."""
+    delay = tau == "delay"
+    by_pair = defaultdict(list)
+    left_pairs = defaultdict(set)
+    for code in map(int, W):
+        l, m, r = window_letters(code)
+        by_pair[(l, m)].append((r, chi_of_letter(m), code))
+        left_pairs[l].add(m)
+    st, dead = skel.step, skel.dead
+    M = range(nmodes)
+    verts = [("start",), ("terminal",)]
+    index = {("start",): 0, ("terminal",): 1}
+    todo, edges = [], []
+
+    def vid(v):
+        if v not in index:
+            index[v] = len(verts)
+            verts.append(v)
+            todo.append(v)
+        return index[v]
+    for d0 in left_pairs:
+        k, kk = st(0, top(d0)), st(0, bot(d0))
+        if dead(k) or dead(kk):
+            continue
+        for m2 in M:                          # first transition: from the start state, mode 0 -> m2
+            mb2 = 0 if delay else m2
+            edges.append((0, vid(("1", d0, k, kk, m2, mb2)), (0, 0, 0, 0, d0, m2, mb2, None, None)))
+    while todo:
+        v = todo.pop()
+        s = index[v]
+        if v[0] == "1":
+            _, d0, k, kk, m, mb = v
+            for d1 in left_pairs[d0]:
+                k2, kk2 = st(k, top(d1)), st(kk, bot(d1))
+                if dead(k2) or dead(kk2):
+                    continue
+                for m2 in M:
+                    mb2 = m if delay else m2
+                    edges.append((s, vid(("2u", d0, d1, k2, kk2, m2, mb2)), (k, kk, m, mb, d1, m2, mb2, None, None)))
+        else:
+            _, a, b, k, kk, m, mb = v
+            for c, chi, code in by_pair.get((a, b), ()):
+                k2, kk2 = st(k, top(c)), st(kk, bot(c))
+                if dead(k2) or dead(kk2):
+                    continue
+                for m2 in M:
+                    mb2 = m if delay else m2
+                    edges.append((s, vid(("2c", b, c, k2, kk2, m2, mb2)), (k, kk, m, mb, c, m2, mb2, chi, code)))
+            if v[0] == "2c":
+                edges.append((s, 1, ("term", k, kk, m, mb)))
+    # co-reachability
+    rev = defaultdict(list)
+    for (s, t, _) in edges:
+        rev[t].append(s)
+    alive, stack = {1}, [1]
+    while stack:
+        t = stack.pop()
+        for s in rev[t]:
+            if s not in alive:
+                alive.add(s)
+                stack.append(s)
+    edges = [e for e in edges if e[0] in alive and e[1] in alive]
+    var = {}
+    v_ = lambda key: var.setdefault(key, len(var))    # noqa: E731
+    v_("eta"), v_("C"), v_(("h", 0)), v_(("h", 1))
+    rows, cols, vals, rhs = [], [], [], []
+    for r, (s, t, data) in enumerate(edges):
+        coef = defaultdict(float)
+        coef[v_(("h", t))] += 1.0
+        coef[v_(("h", s))] -= 1.0
+        if data[0] == "term":
+            _, k, kk, m, mb = data
+            coef[v_(("psi", kk, mb))] -= 1.0
+            coef[v_(("psi", k, m))] += 1.0
+            rhs.append(0.0)
+        else:
+            k, kk, m, mb, c, m2, mb2, chi, code = data
+            coef[v_(("phi", kk, mb, bot(c), mb2))] -= 1.0
+            coef[v_(("phi", k, m, top(c), m2))] += 1.0
+            if chi is not None:
+                coef[v_("eta")] -= 1.0
+                for ti, T in enumerate(couple):
+                    coef[v_(("g", ti, code))] -= 1.0
+                    coef[v_(("g", ti, int(T[code])))] += 1.0
+                rhs.append(-float(chi))
+            else:
+                rhs.append(0.0)
+        for j, x in coef.items():
+            if x:
+                rows.append(r); cols.append(j); vals.append(x)
+    nr = len(edges)
+    rows += [nr, nr]; cols += [v_(("h", 1)), v_("C")]; vals += [-1.0, -1.0]; rhs.append(0.0)
+    nvar = len(var)
+    A = sp.csr_matrix((vals, (rows, cols)), shape=(nr + 1, nvar))
+    cvec = np.zeros(nvar); cvec[var["eta"]] = 1.0; cvec[var["C"]] = C_weight
+    lo, hi = np.full(nvar, -bound), np.full(nvar, bound)
+    lo[var[("h", 0)]] = hi[var[("h", 0)]] = 0.0
+    lo[var["C"]], hi[var["C"]] = 0.0, np.inf
+    lo[var["eta"]], hi[var["eta"]] = 0.0, 1.0
+    res = _linprog(cvec, A, np.array(rhs), lo, hi, method)
+    if res.status != 0:
+        return None, len(edges), res.message
+    x = res.x
+    # exact check: the maximum cycle mean of the '2c' part with rounded weights
+    D = 1 << 24
+    rnd = lambda key: int(round(float(x[var[key]]) * D)) if key in var else 0    # noqa: E731
+    gv = {key: rnd(key) for key in var if isinstance(key, tuple) and key[0] == "g"}
+    s_, t_, w_ = [], [], []
+    for (s, t, data) in edges:
+        if data[0] == "term" or data[7] is None:
+            continue
+        k, kk, m, mb, c, m2, mb2, chi, code = data
+        w = chi * D - rnd(("phi", kk, mb, bot(c), mb2)) + rnd(("phi", k, m, top(c), m2))
+        for ti, T in enumerate(couple):
+            w += -gv.get(("g", ti, code), 0) + gv.get(("g", ti, int(T[code])), 0)
+        s_.append(s); t_.append(t); w_.append(w)
+    exact = _exact_cycle_mean(len(verts), s_, t_, w_, D)
+    return float(x[var["eta"]]), len(edges), exact
+
+
+def _exact_cycle_mean(n, s_, t_, w_, denom):
+    import os
+    import subprocess
+    import tempfile
+    from fractions import Fraction
+    with tempfile.TemporaryDirectory() as td:
+        fin = os.path.join(td, "g.bin")
+        with open(fin, "wb") as fh:
+            np.array([n, len(s_)], dtype=np.int64).tofile(fh)
+            np.asarray(s_, dtype=np.int32).tofile(fh)
+            np.asarray(t_, dtype=np.int32).tofile(fh)
+            np.asarray(w_, dtype=np.int64).tofile(fh)
+        out = subprocess.run([_cycle_mean_binary(), fin], capture_output=True, text=True).stdout.split()
+    if not out or out[0] == "acyclic":
+        return None
+    return (Fraction(int(out[0]), int(out[1]) * denom), out[2] == "certified")
+
+
+# ----------------------------------------------------------------------------------------------
 # compact product graphs in flat arrays (compute roadmap G.4)
 
 def skeleton_table(skel: Skeleton) -> np.ndarray:

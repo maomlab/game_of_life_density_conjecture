@@ -10,6 +10,19 @@ with standard axioms.
 
 ## 2026-12-04
 
+### M.2: max-plus skeletons with an intertwiner, no gain (2026-12-05)
+
+- `strips.solve_modes`: N = skeleton × {modes}, a run may switch mode at every column, weights
+  φ(k, m, g, m′) on transitions, P_N = maximum over mode sequences; intertwiner "copy" (the bottom
+  run takes the top run's mode sequence) or "delay" (the previous top mode). One LP per (N, τ)
+  [CR prop:intertwiner]; values certified by the exact cycle-mean check. One mode reproduces the
+  deterministic LP exactly.
+- 69 classes: trivial base 1/11 with 1, 2, 3 modes; 2-local 1/59 (uncoupled and coupled, 1–3
+  modes, copy and delay); depth-1 extension 1/68 uncoupled and 2/145 coupled, unchanged with 2
+  modes under both intertwiners. **No gain anywhere**, even at twice the skeleton size, as
+  [CR rem:obstruction] predicts (no finite intertwiner makes the queue's global choice). M.2 is
+  dropped by its stop rule.
+
 ### Cluster sync (2026-12-05, afternoon)
 
 - `81_strip_cegar_S69`: iteration 8 at 0.5042668 (plain refinement, still falling ~0.0004 per
