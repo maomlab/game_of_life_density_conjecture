@@ -1433,19 +1433,52 @@ def extension_skeleton_rec(W, depth: int = 1, direction: str = "up", _cache=None
     return minimize(Skeleton(fn, (0, -1, -1, b""), f"ext{depth}{direction}"), f"ext{depth}{direction}")
 
 
+def extension_skeleton_c(W, depth: int) -> Skeleton:
+    """``extension_skeleton_np(W, depth, "up")`` built by csrc/ext_automaton.c (subset construction
+    and Moore minimization in C); the same minimal automaton, much faster at depth >= 3."""
+    import os
+    import subprocess
+    import tempfile
+    root = os.path.join(os.path.dirname(__file__), "..", "..")
+    src = os.path.join(root, "csrc", "ext_automaton.c")
+    exe = os.path.join(root, "bin", "ext_automaton")
+    if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
+        os.makedirs(os.path.dirname(exe), exist_ok=True)
+        subprocess.run(["cc", "-O3", "-o", exe, src], check=True)
+    wl = np.zeros(1 << 18, dtype=np.uint8)
+    for code in map(int, W):
+        l, m, r = window_letters(code)
+        wl[(l << 12) | (m << 6) | r] = 1
+    with tempfile.TemporaryDirectory() as td:
+        fw, fo = os.path.join(td, "wl.bin"), os.path.join(td, "aut.bin")
+        wl.tofile(fw)
+        subprocess.run([exe, fw, str(depth), fo], check=True, capture_output=True)
+        raw = np.fromfile(fo, dtype=np.int32)
+    K, start = int(raw[0]), int(raw[1])
+    tab = raw[2:].reshape(K, 16)
+
+    def fn(s, g):
+        if s == DEAD:
+            return DEAD
+        t = int(tab[s, g])
+        return DEAD if t < 0 else t
+    return Skeleton(fn, start, f"ext{depth}up")
+
+
 _EXT_CACHE = {}
 
 
 def extension_skeleton(W, depth: int = 1, direction: str = "up") -> Skeleton:
     """Row pairs that extend by ``depth`` rows (see ``extension_skeleton_py`` for the definition and
-    the soundness argument).  Depth <= 2: ``extension_skeleton_np``; deeper: the recursive
-    construction ``extension_skeleton_rec`` (same language, checked at depths 2 and 3).  The
+    the soundness argument).  Depth 1: ``extension_skeleton_np``; deeper: the C construction
+    ``extension_skeleton_c`` (the same minimal automaton as the numpy and recursive versions, checked
+    at depths 2 and 3 on A3 and the 69 classes).  The
     downward automaton is the upward one read on vertically flipped letters (W is flip-symmetric),
     and the upward one is cached per window set."""
     key = (np.asarray(W).tobytes(), depth)
     up = _EXT_CACHE.get(key)
     if up is None:
-        up = extension_skeleton_np(W, depth, "up") if depth <= 2 else extension_skeleton_rec(W, depth, "up")
+        up = extension_skeleton_np(W, depth, "up") if depth <= 1 else extension_skeleton_c(W, depth)
         _EXT_CACHE[key] = up
     if direction == "up":
         return up
