@@ -405,11 +405,60 @@ def symmetry_tables(names=("rot", "flip", "swap")) -> list[np.ndarray]:
     return out
 
 
+def _pdhg(c, A, b, lo, hi, method):
+    """The LP by restarted PDHG (:mod:`gol_density.pdhg`, CPU or GPU): fixed variables are
+    substituted, finite bounds become rows, wide symmetric bounds (|bound| >= 1e3, the LP's
+    regularization) are dropped.  ``method`` = "pdhg" or "pdhg:TOL:MAXITER".  The result is
+    approximate; claims go through ``verify_exact`` as always."""
+    from types import SimpleNamespace
+    from . import pdhg
+    parts = method.split(":")
+    tol = float(parts[1]) if len(parts) > 1 else 1e-7
+    maxit = int(parts[2]) if len(parts) > 2 else 200000
+    A = sp.csr_matrix(A)
+    lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+    n = A.shape[1]
+    fixed = lo == hi
+    free = ~fixed
+    shift = A[:, fixed] @ lo[fixed]
+    Af = A[:, free]
+    rows, rhs = [Af], [np.asarray(b, float) - shift]
+    lof, hif = lo[free], hi[free]
+    keep_lo = np.isfinite(lof) & (lof > -1e3 + 1e-9)
+    keep_hi = np.isfinite(hif) & (hif < 1e3 - 1e-9)
+    nf = Af.shape[1]
+    if keep_lo.any():
+        k = np.flatnonzero(keep_lo)
+        rows.append(sp.csr_matrix((-np.ones(len(k)), (np.arange(len(k)), k)), shape=(len(k), nf)))
+        rhs.append(-lof[k])
+    if keep_hi.any():
+        k = np.flatnonzero(keep_hi)
+        rows.append(sp.csr_matrix((np.ones(len(k)), (np.arange(len(k)), k)), shape=(len(k), nf)))
+        rhs.append(hif[k])
+    M = sp.vstack(rows).tocsr()
+    M.eliminate_zeros()
+    cf = np.asarray(c, float)[free]
+    used = np.diff(M.tocsc().indptr) > 0          # empty columns (cancelling coupling terms) break
+    assert np.all(cf[~used] == 0)                 # the step-size rule; they do not matter
+    op = pdhg.SparseOperator(M[:, used], np.concatenate(rhs), cf[used])
+    res = pdhg.solve_operator(op, tol=tol, max_iter=maxit, eta_cap=10.0)
+    yfull = np.zeros(nf)
+    yfull[used] = res.y
+    x = lo.copy()
+    x[free] = yfull
+    m = A.shape[0]
+    mu = np.asarray(res.mu)[:m]
+    return SimpleNamespace(status=0, message=f"pdhg kkt {res.kkt:.2e} after {res.iterations} iterations",
+                           x=x, ineqlin=SimpleNamespace(marginals=-mu))
+
+
 def _linprog(c, A, b, lo, hi, method):
     """min c x s.t. A x <= b, lo <= x <= hi.  ``method`` is a scipy HiGHS method, or
     'highspy-ipm' (interior point without crossover) / 'highspy-pdlp' (first-order), which call
     HiGHS directly and skip the crossover that dominates large strip LPs.  Returns an object with
     status, message, x and ineqlin.marginals (scipy's sign convention)."""
+    if method.startswith("pdhg"):
+        return _pdhg(c, A, b, lo, hi, method)
     if not method.startswith("highspy"):
         return linprog(c, A_ub=A, b_ub=b, bounds=list(zip(lo, hi)), method=method)
     import highspy

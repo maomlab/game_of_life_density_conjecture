@@ -108,3 +108,15 @@ def test_lean_form_passes_edge_conditions():
     F = S.lean_form(W, sk, c)
     assert S.check_lean_form(W, sk, F)
     assert abs(F["eta"] / F["denom"] - 1 / 31) < 1e-5
+
+
+def test_pdhg_route_matches_highs():
+    """The strip LP by restarted PDHG (gol_density.pdhg.SparseOperator) gives the HiGHS value, coupled
+    (A3, 2-local skeleton: 1/31)."""
+    import pytest
+    pytest.importorskip("torch")
+    W = S.window_set("A3")
+    T = S.symmetry_tables(["rot", "flip", "swap"])
+    sk = S.local_skeleton(2)
+    c = S.solve(W, sk, couple=T, method="pdhg:1e-8:200000")
+    assert abs(float(S.verify_exact(c, T)) - 1 / 31) < 1e-5

@@ -58,7 +58,7 @@ Status as of 2026-12-01.
 | `82_strip_cegar_full` | cpu | – | 32 | 256 GB | 96 h | the same on all admissible windows: verified η < 0.0165 is a new plane bound below 0.50825 |
 | `84_strip_cegar_S69_ext2` | cpu | – | 32 | 128 GB | 96 h | known-answer test with extension depth 2 (row pairs must extend by two rows each way): the extension automaton alone already 0.505471. Submit with `81` |
 | `85_strip_ext_S69_depth` | cpu | – | 32 | 256 GB | 48 h | depth 4 on the 69 classes with coupling. Locally depth 4 uncoupled already reaches LP optimum η = 0 (2026-12-04), so this is a confirmation; low priority |
-| `86_strip_ext_A3_depth2` | bigmem | – | 32 | 400 GB | 48 h | A3 with extension depth 2 (uncoupled, one LP, 9.8·10⁶ product edges, PDLP): how far does depth go on A3? Expensive; after `85` |
+| `86_strip_ext_A3_depth2` | gpu | 1 | 16 | 300 GB | 24 h | A3 with extension depth 2 (uncoupled, one LP, 9.8·10⁶ product edges, GPU PDHG): how far does depth go on A3? On the 69 classes depth 4 reached η = 0 |
 | `83_strip_cegar_A3_ext1` | cpu | – | 32 | 128 GB | 96 h | A3 with extension depth 1: 0.506712 → 0.505753 in one local iteration (plain refinement stalled at 0.506494) |
 
 Kind `strip-cegar` (`units.unit_strip_cegar`): one LP per iteration, each verified exactly; the chosen

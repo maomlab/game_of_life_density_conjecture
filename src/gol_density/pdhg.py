@@ -207,6 +207,64 @@ class ThinOperator:
         return self.dc * self.c0
 
 
+class SparseOperator:
+    """A general sparse LP for :func:`solve_operator`: minimize c . y subject to A y <= b, y free,
+    with A a scipy sparse matrix (one device, torch sparse CSR products).  Used for the strip LPs of
+    :mod:`gol_density.strips` (method ``"pdhg"``), whose product graphs outgrow HiGHS."""
+
+    def __init__(self, A, b, c, device=None, dtype=None):
+        import scipy.sparse as sp
+        torch = _torch()
+        self.torch = torch
+        self.dtype = dtype or torch.float64
+        dev = device or pick_devices()[0]
+        self.devices = [dev]
+        self.dev0 = dev
+        A = sp.csr_matrix(A, dtype=np.float64)
+        A.sum_duplicates()
+        self.N, self.nv = A.shape
+        self.shards = [{"dev": dev, "a": 0, "b": self.N}]
+        coo = A.tocoo()                       # explicit gathers and scatter-adds (torch's sparse CSR
+        self._r = torch.as_tensor(coo.row, dtype=torch.int64, device=dev)   # products gave NaN here)
+        self._c = torch.as_tensor(coo.col, dtype=torch.int64, device=dev)
+        self._v = torch.as_tensor(coo.data, dtype=self.dtype, device=dev)
+        self._absA = abs(A)
+        self.b = [torch.as_tensor(np.asarray(b, dtype=np.float64), dtype=self.dtype, device=dev)]
+        self.c0 = torch.as_tensor(np.asarray(c, dtype=np.float64), dtype=self.dtype, device=dev)
+        self.dr = [torch.ones(self.N, dtype=self.dtype, device=dev)]
+        self.dc = torch.ones(self.nv, dtype=self.dtype, device=dev)
+
+    def A(self, y):
+        out = self.torch.zeros(self.N, dtype=self.dtype, device=self.dev0)
+        out.index_add_(0, self._r, self._v * y.index_select(0, self._c))
+        return [out]
+
+    def AT(self, mu):
+        out = self.torch.zeros(self.nv, dtype=self.dtype, device=self.dev0)
+        out.index_add_(0, self._c, self._v * mu[0].index_select(0, self._r))
+        return out
+
+    def _abs_stats(self, power: float):
+        dr = self.dr[0].cpu().numpy()
+        dc = self.dc.cpu().numpy()
+        M = self._absA.multiply(dr[:, None]).multiply(dc[None, :]).tocsr()
+        if math.isinf(power):
+            r = np.asarray(M.max(axis=1).todense()).ravel()
+            cc = np.asarray(M.max(axis=0).todense()).ravel()
+        else:
+            M = M.power(power)
+            r = np.asarray(M.sum(axis=1)).ravel()
+            cc = np.asarray(M.sum(axis=0)).ravel()
+        t = lambda v: self.torch.as_tensor(v, dtype=self.dtype, device=self.dev0)  # noqa: E731
+        return [t(r)], t(cc)
+
+    precondition = ThinOperator.precondition
+    As = ThinOperator.As
+    ATs = ThinOperator.ATs
+    bs = ThinOperator.bs
+    cs = ThinOperator.cs
+
+
 def _dot(a, b):
     return sum(float((x * y).sum()) for x, y in zip(a, b))
 
@@ -236,7 +294,7 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
                    y0=None, mu0=None, verbose: bool = False, log=None, time_limit: float | None = None,
                    ruiz_iters: int = 10, log_every: float = 900.0, checkpoint=None,
                    checkpoint_every: float = 3600.0, omega0: float | None = None,
-                   it0: int = 0, eta0: float | None = None) -> PDHGResult:
+                   it0: int = 0, eta0: float | None = None, eta_cap: float | None = None) -> PDHGResult:
     """Run restarted PDHG on a preconditioned operator.
 
     Stops when the relative KKT error (primal residual, dual residual and gap, each relative to the
@@ -250,7 +308,9 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
     ``it0``, ``eta0`` resumes from it as from a restart (2026-12-01: before, the iteration count and
     the step size started over, so the first thousands of iterations after each resume restarted
     every 64 iterations and re-estimated the primal weight from those short windows; on the 3x12 LP
-    the KKT error grew after every resume).
+    the KKT error grew after every resume).  ``eta_cap`` bounds the adaptive step: without it, steps
+    with a zero dual move (all constraints slack) let the step grow without bound, which overflowed on
+    the coupled strip LPs (2026-12-04); the default (None) keeps the old behaviour.
     """
     torch = op.torch
     t0 = time.time()
@@ -275,7 +335,7 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
         ay = op.A(y)
         pres = math.sqrt(sum(float(torch.clamp(r - bb, min=0).pow(2).sum()) for r, bb in zip(ay, op.b)))
         dres = float(torch.linalg.norm(op.c0 + op.AT(mu)))
-        pobj = float(y[0])
+        pobj = float((op.c0 * y).sum())      # = y[0] for the thin LPs (c0 = e_0)
         dobj = -_dot(op.b, mu)
         gap = abs(pobj - dobj)
         rel = max(pres / (1 + nb), dres / (1 + nc), gap / (1 + abs(pobj) + abs(dobj)))
@@ -316,6 +376,8 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
             eta_max = nz / (2 * inter) if inter > 0 else float("inf")
             it += 1
             eta_new = min((1 - (it + 1) ** -0.3) * eta_max, (1 + (it + 1) ** -0.6) * eta)
+            if eta_cap is not None:         # no curvature seen (zero dual step): keep the step finite
+                eta_new = min(eta_new, eta_cap)
             ok = eta <= eta_max
             eta_used = eta
             eta = eta_new if math.isfinite(eta_new) else eta
