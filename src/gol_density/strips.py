@@ -797,7 +797,8 @@ def verify_exact(cert: StripCert, couple=(), denom: int = 1 << 24):
 # ----------------------------------------------------------------------------------------------
 # the Lean form (GolDensity/StripRegular.lean, structures Cert and Edges)
 
-def lean_form(W, skel: Skeleton, cert: StripCert, denom: int = 1 << 20):
+def lean_form(W, skel: Skeleton, cert: StripCert, denom: int = 1 << 20, eta_override=None,
+              max_sweeps=None):
     """An exact certificate in the form of ``StripRegular.Edges`` from a floating (uncoupled) one.
     phi and psi are rounded to multiples of 1/denom and eta is the exactly verified value
     (``verify_exact``, rounded up to the same grid); the vertex potential is recomputed as the
@@ -811,11 +812,14 @@ def lean_form(W, skel: Skeleton, cert: StripCert, denom: int = 1 << 20):
     rnd = lambda x: int(round(float(x) * denom))          # noqa: E731
     phi = {(k, g): rnd(cert.phi[k, g]) for k in range(cert.phi.shape[0]) for g in range(16)}
     psi = {k: rnd(cert.psi[k]) for k in range(len(cert.psi))}
-    ev = verify_exact(cert, (), denom)
-    eta = math.ceil(ev * denom)
+    if eta_override is None:
+        ev = verify_exact(cert, (), denom)
+        eta = math.ceil(ev * denom)
+    else:                                    # a target eta (rational): Bellman-Ford decides it exactly
+        eta = math.ceil(eta_override * denom)
     P = build_product(W, skel, trim=False)
     dist = {0: 0}
-    for _ in range(P.nverts + 2):
+    for _ in range(max_sweeps or P.nverts + 2):
         changed = False
         for (s_, t, kind, data) in P.edges:
             if kind != "step" or s_ not in dist:
@@ -828,7 +832,8 @@ def lean_form(W, skel: Skeleton, cert: StripCert, denom: int = 1 << 20):
         if not changed:
             break
     else:
-        raise ValueError("Bellman-Ford did not converge: eta too small for the rounded potentials")
+        raise ValueError("Bellman-Ford did not converge: eta too small for the rounded potentials"
+                         + (f" (or more than {max_sweeps} sweeps needed)" if max_sweeps else ""))
     h1, h2, C = {}, {}, None
     for v, i in zip(P.verts, range(P.nverts)):
         if i not in dist or v[0] in ("start", "terminal"):
