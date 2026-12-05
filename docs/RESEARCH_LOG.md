@@ -95,7 +95,9 @@ with standard axioms.
   `StripExtend`/`StripWitness`). It was found and checked with the C builder and
   `csrc/cycle_mean.c`; an independent check in Python (`search/strip_g3_independent_check.py`:
   `build_product`, integer Bellman–Ford at η = 0, direct enumeration of the `StripRegular.Edges`
-  conditions) is running.
+  conditions) **passes**: Bellman–Ford at η = 0 converges on the Python-built product (no positive
+  cycle), giving C = 56322282/2²⁵ ≈ 1.68 and 214 621 vertex potentials, and all four edge conditions
+  hold (`search/logs/strip_g3_independent_check.log`). Remaining for a theorem: (L3) in Lean.
 - **G.3, the tight set of the 69-class depth-4 optimum.** From the integer potentials of the exact
   check, edges whose reduced cost is within τ of zero and lie on cycles of that subgraph: only the
   binding 80-cycle at τ ≤ 10⁻⁹; a stable set T̂ for τ = 10⁻⁶–10⁻⁵ (the IPM accuracy is ≈ 10⁻⁷):

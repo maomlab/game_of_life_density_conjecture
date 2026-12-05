@@ -1,0 +1,3 @@
+skeleton states 35473, denominator 33554432 (339s)
+Bellman-Ford at eta = 0 converged; C = 56322282/33554432; |h1| = 64, |h2| = 214621 (344s)
+StripRegular.Edges conditions, enumerated directly: True (347s)
