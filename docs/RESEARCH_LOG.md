@@ -10,6 +10,24 @@ with standard axioms.
 
 ## 2026-12-04
 
+### (L3) pilot: the strip pipeline end to end in Lean (2026-12-05)
+
+- `GolDensity/StripCheck.lean`: a *table certificate* (`TabCert`: transitions with reject, integer
+  φ, ψ, η, C over a denominator D, a window test, potentials h1, h2 on explicit vertex lists) and a
+  Boolean checker of the four `Edges` conditions in integers; `TabCert.edges_of_check` proves that a
+  successful check gives `Edges` for the associated real certificate, so `period2_density_of_code_cert`
+  applies.
+- `search/strip_lean_export.py` exports a certificate as a Lean data module, tables packed into large
+  natural numbers read by GMP-accelerated shifts. Pilot `GolDensity/StripPilot.lean`: the trivial
+  skeleton on the 69 classes, uncoupled (η = 95326/2²⁰ ≈ 0.0909, 888 product vertices): `pilot_check`
+  by `decide +kernel` in ~70 s (axioms propext, Quot.sound only), and **`pilot_density`**: every
+  period-2 configuration whose windows lie in the 69 classes has density eventually
+  ≤ 1/2 + (C + η(w + 1))/(2(w + 1)) + ε. A pipeline check, not a new bound: LP → exact form → Lean
+  data → kernel → density theorem, with standard axioms.
+- Scaling to the exact depth-4 certificate (2·10⁵ vertices, extension skeleton) needs balanced lookup
+  structures instead of packed arrays for h2 and R2, data split across modules, and the simulation
+  check for the reject states.
+
 ### M.3: the tight set of the exact 69-class certificate (2026-12-05)
 
 - Structure of T̂ (51 077 edges): one strongly connected component of 31 469 vertices, 716 of size 5

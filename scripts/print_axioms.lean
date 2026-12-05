@@ -157,3 +157,5 @@ import GolDensity
 #print axioms StripRegular.pair_of_tallCol
 #print axioms period2_density_of_code_cert
 #print axioms StripRegular.top64_colCode
+#print axioms StripRegular.TabCert.edges_of_check
+#print axioms pilot_density
