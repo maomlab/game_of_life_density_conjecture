@@ -1,0 +1,1846 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\linespread{1.04}
+\setlength{\emergencystretch}{2.5em}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\LTcapwidth}{\textwidth}
+
+% ---------------------------------------------------------------- theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{fact*}{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{algorithm}[theorem]{Procedure}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{question}{Question}{Questions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\crefname{observation}{Observation}{Observations}
+\crefname{algorithm}{Procedure}{Procedures}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\st}[1]{\textup{[\emph{#1}]}}
+\newcommand{\OS}[1]{\textup{[OS~#1]}}
+\newcommand{\Pp}{\Pi}
+\newcommand{\Pint}{\Pi^{\circ}}
+\newcommand{\Sk}{\mathcal{S}}
+\newcommand{\Fk}{\mathcal{F}}
+\newcommand{\ETA}{\eta^{*}}
+\newcommand{\toprow}{\operatorname{top}}
+\newcommand{\botrow}{\operatorname{bot}}
+\DeclareMathOperator{\argmax}{arg\,max}
+
+\title{\textbf{Search warm, verify cold}\\[5pt]
+\large Compute, learning and certificates for the period-two density conjecture\\ of Conway's Game of Life: an updated roadmap}
+\author{Matthew J. O'Meara\\[2pt]
+{\small Gilbert S. Omenn Department of Computational Medicine and Bioinformatics,}\\
+{\small University of Michigan, Ann Arbor, MI, USA}\\
+{\small Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA}\\
+{\small \href{mailto:maom@umich.edu}{maom@umich.edu}}}
+\date{5 December 2026\\[2pt] {\small Guidance note written against repository commit \code{c57d931}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The project repository~\cite{GoLDC} now attacks the period-two case of the oscillator density
+conjecture through \emph{regular strip certificates}. These are potentials computed by finite automata
+(\emph{skeletons}) that read a row of an open strip from its edge. For a fixed skeleton, one finite
+linear program decides whether a certificate exists for all widths at once. The approach works on a
+known-answer test: on a 69-class sector, an \emph{extension skeleton} of depth four reaches the
+optimum $\eta=0$ in floating point, and it certifies density at most $\tfrac12+4.7\cdot10^{-8}$ exactly.
+On the main targets progress is slow. On the 161-class sector A3 the best verified bound is $0.5038139$,
+and on all admissible windows it is $0.5112804$. Each refinement step costs one to two hours of
+interior-point time on a laptop, while the four H200 GPUs of the cluster node serve a thin-window
+linear program that decides nothing in the current plan.
+
+This note gives guidance on spending the available compute where it can produce theorems. Its organizing
+principle is a strict separation between \emph{untrusted search} and \emph{trusted checking}. Anything
+numerical, approximate or learned may propose a skeleton or a potential. Only exact integer checks and
+Lean decide.
+
+We first restate the certificate linear program as a max-plus problem. We prove that the vertex
+potentials can be eliminated: the optimal slack is $\min_\varphi\Lambda(\varphi)$, where
+$\Lambda(\varphi)$ is the maximum cycle mean of a weighted product graph. Exact verification therefore
+needs only the letter potentials $\varphi$ and a cycle-mean computation. Refinements of a skeleton lift
+every certificate and every fake, so solves can be warm-started across refinements. The dual admits
+column generation, in which the columns are exactly the bands the refinement loop decodes and the pricing
+step is a maximum-cycle-mean computation. We prove an exact-rounding criterion for degenerate optimal
+faces such as the depth-four $\eta=0$ optimum.
+
+Second, we smooth the problem by temperature. The topological pressure of the product graph is a convex,
+differentiable upper bound within $h_{\mathrm{top}}/\beta$ of the maximum cycle mean. Its gradient is the
+marginal discrepancy of a Gibbs measure, and its minimax dual is a maximum-entropy fake. This makes
+certificate search a GPU-native first-order problem with an exact certificate available at every
+iterate.
+
+Third, we identify the places where learning helps without endangering soundness. The dual says that a
+skeleton is a \emph{discriminator}: it must tell the top rows of a fake from its bottom rows, and it can
+never separate those of a genuine configuration. Every automaton is therefore a sound memory skeleton,
+and pruning automata need only an inclusion check, which is a finite simulation by the witness automaton
+already formalized in Lean. We propose minimal separating automata found by SAT, program search driven
+by the project's language model, neural discriminators with discrete bottlenecks, and tropical
+tensor-network compression of the exact strip potentials. We also say where deep learning is unlikely to
+pay. We close with conjectures, a hardware allocation for the laptop and the four-GPU node, and a staged
+plan with stopping rules. Each statement is marked as proved here, proved in the repository, cited, or
+open.
+\end{abstract}
+
+\tableofcontents
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{Where the project stands}
+
+Write a period-two configuration of Conway's Game of Life as a pair of generations $(A,B)$ with
+$F(A)=B$ and $F(B)=A$. A cell is a \emph{stator} if it is alive in both generations, \emph{dead} if it
+is dead in both, and a \emph{rotor} otherwise. The average density over the two phases satisfies
+$\text{density}-\tfrac12=(\#\mathrm{S}-\#\mathrm{D})/(2\,\#\text{cells})$. Elkies' conjecture for
+period two~\cite{Elkies} thus says that stators are asymptotically no more frequent than dead cells.
+
+The repository~\cite{GoLDC} has proved density $\le\frac12$ in Lean for still lifes and for period
+three. It has proved density $\le 0.50825$ for every period-two oscillator. Its main line now follows
+the previous guidance note~\cite{OS} (cited as \OS{\dots} below). For each width $w$ an \emph{open strip}
+imposes the period-two rule on columns $1,\dots,w$ and leaves the two side columns free. Its maximal mean
+row excess $\lambda(w)$ controls the plane: density $\le\frac12+\lambda(w)/(2w)$ for every $w$, and the
+conjecture is equivalent to $\lambda(w)=o(w)$ \OS{thm:exact}. A \emph{regular certificate} is a
+potential on row pairs computed by a deterministic automaton (the \emph{skeleton}) reading the row from
+the strip edge. For a fixed skeleton, one finite linear program (LP) on a product graph decides whether
+a certificate with slack $\eta$ exists for all widths at once; $\eta=0$ proves the conjecture on the
+window set considered. The interface is in Lean: the strip bound (L1), generic soundness (L2), validity
+of every window of a period-two configuration, and the abstract ``rows extend'' simulation lemma
+(\lean{StripBound}, \lean{StripRegular}, \lean{StripValid}, \lean{StripExtend},
+\lean{StripWitness}).
+
+Since 3 December the repository has added two kinds of skeleton:
+\begin{itemize}
+\item \emph{Extension skeletons.} These are the minimized automata of the regular, non-local property
+``this row pair extends by $d$ further rows'' upward and downward. Their reject states prune transitions
+that never occur in the plane, and their states carry long-range memory.
+\item \emph{Refinement by factor automata.} Each refinement step adds row-pair sequences decoded from
+the LP dual (the \emph{skeleton fake}). This is the counterexample-guided refinement of \OS{prop:cegar}, after~\cite{CEGAR}.
+\end{itemize}
+
+The headline numbers (all verified exactly, uncoupled unless stated) are:
+\begin{itemize}
+\item \emph{69-class sector} (the known-answer test, whose thin windows reach $\frac12$ at height
+$14$). The extension skeleton of depth $d$ gives slack $1/68$, $1/77$, $\approx1/179$ for $d=1,2,3$. At
+$d=4$ the LP optimum is $\eta=0$ (35\,407 skeleton states, $6.3\cdot10^5$ product edges), verified
+exactly as density $\le\frac12+4.7\cdot10^{-8}$. An exact $\eta=0$ certificate is pending because
+rounding the interior-point solution leaves the optimal face.
+\item \emph{A3 sector} (161 classes). Depth-one extension plus six refinements gives density
+$\le0.5038139$. Depth two (46\,028 states, $9.8\cdot10^6$ edges) needs the GPU; a CPU first-order solve
+suggests $\eta\approx0.012$.
+\item \emph{All admissible windows.} Refinement gives $0.5161291\to0.5112804$. Extension on the full set
+is blocked by automaton size (112\,526 states at depth one).
+\end{itemize}
+
+\subsection{The question this note answers}
+
+The user's request was to use the available compute more intelligently, to consider whether advances in
+deep learning can compress and solve these problems faster, and to adjust the roadmap where warranted.
+The compute is a laptop and one cluster node with four NVIDIA H200 NVL GPUs (141\,GB of HBM3e each, and
+$4.8$\,TB/s of memory bandwidth~\cite{H200}). That node is shared with CPU units. As in~\cite{OS}, we do
+not run experiments here. We state what to compute, why, and what each outcome would decide.
+
+\subsection{Summary of recommendations}
+
+\Cref{tab:summary} lists the recommendations in order of priority. The first block is engineering that
+the analysis of \cref{sec:anatomy} shows to be the binding constraint; it needs no new mathematics. The
+second block is mathematics that changes the algorithms (\cref{sec:maxplus,sec:temperature}). The third
+block is learning, used only on the proposing side of the trust boundary (\cref{sec:trust,sec:learning}).
+
+\begin{table}[t]
+\centering\small
+\caption{Recommendations, in order of priority. ``Effect'' is our estimate, not a measurement; the
+plan in \cref{sec:plan} gives stopping rules.}
+\label{tab:summary}
+\begin{tabular}{@{}p{0.47\textwidth}p{0.13\textwidth}p{0.33\textwidth}@{}}
+\toprule
+recommendation & cost & effect \\
+\midrule
+Free the GPUs for strip work: hold or cancel the thin 3$\times$13 unit (it is bracketed and decides
+nothing) & minutes & unblocks every item below \\
+Warm-start each refinement from the lifted previous solution (\cref{lem:lift}); first-order solves on
+GPU & days & 15--60$\times$ per LP iteration (estimate, \cref{sec:hardware}) \\
+Exact verifier in C or CUDA: integer maximum cycle mean by Howard's algorithm (\cref{sec:verify}) &
+days & 2.5\,h $\to$ seconds on $6\cdot10^5$ edges \\
+Exact $\eta=0$ certificate for the 69-class sector by rounding onto the tight subspace
+(\cref{prop:round}), then Lean (L3) & 1--2 weeks & first all-width regular certificate of density
+exactly $\frac12$ on a sector \\
+Compact product builder and matrix-free operators; extension-depth sweep on A3 & 2 weeks & depth 3--4
+on A3 becomes feasible; the likeliest route to the A3 sector theorem \\
+\midrule
+Column generation with cycle pricing; pool-based scoring of candidate features (\cref{prop:cg,prop:pool})
+& 1--2 weeks & refinement driven by whole families of fakes \\
+Temperature smoothing: pressure minimization with soft fakes (\cref{thm:pressure}) & 2 weeks &
+GPU-native solver; richer counterexamples \\
+\midrule
+Minimal separating automata for pruning, accepted by a witness simulation check (\cref{prop:dsound}) &
+2 weeks & compresses extension skeletons; unblocks the full window set \\
+Program search for skeleton features with the project LLM, GPU evaluator (\cref{sec:funsearch}) &
+ongoing & semantic features covering families of fakes \\
+Neural discriminators with discrete bottlenecks; tropical tensor-network fits (\cref{sec:neural,sec:tropical})
+& exploratory & go/no-go on the 69-class sector \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Corrections and calibrations of the previous note}\label{sec:corrections}
+
+The repository tested several claims of~\cite{OS}, and some failed. We record them here because they
+change what we recommend.
+\begin{enumerate}
+\item \OS{prop:size} (violators of the half-boundary inequality must be large) is \emph{vacuous for
+Life}. A stator line of length $n$ has $q=2n$ and $|\partial Q|=2n+2$, which forces $1-\beta\le\varepsilon/2$
+and makes the bound at most four cells (ROADMAP, task~0.6). The proposition is correct but useless here,
+and box searches should not be justified by it.
+\item \OS{heur:coulomb} predicted that the Coulomb-gauge field grows like $\sqrt{\log n}$ on random
+ground states. It stays bounded ($1.182$ up to $n=672$). The tile difference has vanishing charge,
+dipole and quadrupole moments, so the Rademacher sum converges. The heuristic assumed only dipole decay.
+Its conclusion survives for a simpler reason: the field already exceeds capacity $1$ on periodic ground
+states (task~P.1).
+\item The Myhill--Nerode growth diagnostic for the canonical strip potential (task~1.2) does not
+discriminate. It grows on the 69-class sector too, which has a 13-local certificate. The canonical
+potential is a queue of row excesses, $P'=\max(0,P+\chi-1)$, and we return to this in
+\cref{sec:tropical}.
+\item Encoding density $\frac12$ as a saturated orientation for SAT on tori (task~0.4) failed its
+control: the known (7,4) witness was not found in 30 minutes.
+\end{enumerate}
+
+\subsection{Status labels}
+
+Statements marked \emph{proved here} have proofs in this note (short ones inline, the others in
+\cref{app:proofs}). \emph{Proved in the repository} means checked there, in Lean when so stated.
+\emph{Cited} statements are standard results with references. \emph{Estimates} of running time are
+extrapolations from logged measurements and are labelled as such. Conjectures and questions are
+numbered and collected in \cref{sec:conjectures}.
+
+% =====================================================================
+\section{Setting and notation}\label{sec:setting}
+
+We follow the repository's conventions (\code{src/gol\_density/strips.py}) and~\cite{OS}.
+
+\begin{definition}[letters, windows, transitions]\label{def:letters}
+A \emph{column letter} $c\in\Gamma$ is the $3\times1$ block of rows $(i-1,i,i+1)$ in both generations,
+which is 6 bits. A \emph{row-pair letter} $g\in\Sigma$ is a $2\times1$ block in both generations, which
+is 4 bits, so $|\Sigma|=16$. The maps $\toprow,\botrow:\Gamma\to\Sigma$ extract rows $(i-1,i)$ and
+$(i,i+1)$. A \emph{window set} $W$ is a set of pair-window codes, i.e.\ triples of consecutive column
+letters: all admissible codes (the \emph{full} problem), or the codes of an allowed set such as A3. A
+\emph{transition of width $w$} is a column word $c_0c_1\cdots c_{w+1}$ such that every interior window
+$(c_{j-1},c_j,c_{j+1})$, $1\le j\le w$, lies in $W$. Its top and bottom row pairs are
+$u=\toprow(c_0)\cdots\toprow(c_{w+1})$ and $u'=\botrow(c_0)\cdots\botrow(c_{w+1})$. Its excess is
+$\chi(c)=\sum_{j=1}^w\chi(c_j)$, where $\chi=+1$ for a stator, $-1$ for a dead cell and $0$ for a rotor,
+evaluated at the middle cell.
+\end{definition}
+
+\begin{definition}[skeletons and regular certificates]\label{def:cert}
+A \emph{skeleton} $\Sk=(K,k_0,\sigma,\mathrm{dead})$ is a deterministic automaton over $\Sigma$ with
+state set $K$, start $k_0$, transition map $\sigma$ and an absorbing set of \emph{reject} states. The run
+on $u$ is $k_0,k_1,\dots$ with $k_{j+1}=\sigma(k_j,u_j)$. A \emph{regular potential} is
+$P(u)=\sum_j\varphi(k_j,u_j)+\psi(k_{\mathrm{end}})$. A quadruple $(\varphi,\psi,\eta,C)$ is a
+\emph{certificate} for $\Sk$ if, for every width and every transition whose two runs avoid reject states,
+\begin{equation}\label{eq:cert}
+P(u')\ \ge\ P(u)+\textstyle\sum_{j=1}^{w}(\chi(c_j)-\eta)-C .
+\end{equation}
+Let $\ETA(\Sk)$ be the infimum of $\eta$ over certificates.
+\end{definition}
+
+\begin{fact*}[\OS{thm:stripbound, prop:sound}; Lean (L1), (L2)]
+If $\Sk$ has a certificate with slack $\eta$ whose reject states are never entered by row pairs of
+period-two configurations, then every period-two configuration with windows in $W$ has density at most
+$\frac12+\eta/2$.
+\end{fact*}
+
+\begin{definition}[product graph]\label{def:product}
+The \emph{product graph} $\Pp_\Sk$ has vertices (last two column letters, $k$, $k'$), where $k$ and
+$k'$ are the states of the runs on the top and bottom row pairs. It has a source, a sink, and edges for
+reading one more column letter. It is trimmed to the part reachable from the source and co-reachable to
+the sink, and transitions into reject states are dropped. Its \emph{interior part} $\Pint_\Sk$ consists
+of the vertices and edges after the first two letters. An interior edge $e$ corresponds to a window
+$(a,b,c)\in W$ read from states $(k_e,k'_e)$. It carries the excess $\chi_e=\chi(b)$ and, for
+$\varphi\in\R^{K\times\Sigma}$, the weight
+\begin{equation}\label{eq:weight}
+w_\varphi(e)\ =\ \chi_e+\varphi(k_e,\toprow c)-\varphi(k'_e,\botrow c).
+\end{equation}
+\end{definition}
+
+The LP of \OS{prop:LP} asks for vertex potentials $h$ on $\Pp_\Sk$ with
+$h(t_e)\le h(s_e)+\eta-w_\varphi(e)$ on interior edges, analogous constraints on the boundary edges, and
+$h(\text{sink})\ge-C$. The repository solves it with HiGHS (interior point, optionally with crossover),
+with PDLP, or with its own restarted primal-dual hybrid gradient method (PDHG) on CPU or GPU
+(\code{pdhg.SparseOperator}). Every reported value is then re-verified exactly
+(\code{verify\_exact}, \code{lean\_form}).
+
+\begin{definition}[fakes]\label{def:fake}
+For $x\in\R^{E(\Pint)}$ let $Mx\in\R^{K\times\Sigma}$ be the \emph{marginal discrepancy}:
+\[
+(Mx)_{(k,g)}=\sum_{e:\,k_e=k,\ \toprow c_e=g}x_e\;-\;\sum_{e:\,k'_e=k,\ \botrow c_e=g}x_e .
+\]
+A \emph{skeleton fake} is a nonnegative circulation $x$ on $\Pint_\Sk$ with $\sum_ex_e=1$ and
+$Mx=0$. Its value is $\sum_e\chi_ex_e$. Decomposed into cycles, a fake is a weighted family of
+horizontally periodic three-row \emph{bands}.
+\end{definition}
+
+\begin{definition}[morphisms, refinements, extension skeletons]\label{def:morph}
+A \emph{morphism} $\pi:\Sk'\to\Sk$ is a map of states that sends $k'_0$ to $k_0$ and non-reject states
+to non-reject states, with $\pi(\sigma'(k,g))=\sigma(\pi(k),g)$ whenever $\sigma'(k,g)$ is not a reject
+state. ($\Sk'$ may reject more.) A product skeleton $\Sk\times\Fk$ comes with a morphism to $\Sk$ by projection; the refinement
+loop builds such products with factor automata~$\Fk$. The \emph{extension skeleton} $E^{\uparrow}_d$
+(resp.\ $E^{\downarrow}_d$) is the minimized automaton of the row pairs that extend upward (resp.\
+downward) by $d$ rows with all windows in $W$; its reject state is the non-extendable rows. The
+repository proves in Lean that the row pairs of period-two configurations keep extension skeletons
+alive, in the simulation form \lean{alive\_of\_simulation} with the witness automaton of tall columns
+(\lean{StripWitness}).
+\end{definition}
+
+% =====================================================================
+\section{Where the compute goes}\label{sec:anatomy}
+
+\Cref{tab:costs} collects measured costs from the repository logs at commit \code{c57d931}. ``Laptop''
+means the local runs reported in \code{docs/RESEARCH\_LOG.md}; ``node'' means the cluster node
+\code{lh2500}, whose four GPUs are H200 NVL (unit~\code{01}).
+
+\begin{table}[t]
+\centering\small
+\caption{Measured costs (from \code{search/logs/} and \code{results/}). $K$: skeleton states;
+$|E|$: product edges.}
+\label{tab:costs}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}@{}}
+\toprule
+computation & size & time, where \\
+\midrule
+A3, depth-1 extension + refinement, iteration 6: product build / LP (HiGHS interior point) / scoring &
+$K=7243$, $|E|=3.9\cdot10^5$ & 1\,s / 5274\,s / 6\,s, laptop \\
+69 classes, depth-4 extension: automaton build / LP & $K=35\,407$, $|E|=6.3\cdot10^5$ & 930\,s /
+10\,094\,s, laptop \\
+same, exact verification on the $2^{-30}$ grid (Python) & $6.3\cdot10^5$ edges & 9161\,s, laptop \\
+A3, depth-2 extension, CPU PDHG & $K=46\,028$, $|E|=9.8\cdot10^6$ & 0.6\,s/iteration; KKT
+$3\cdot10^{-4}$ after 3\,h, laptop \\
+thin A3 LP $3\times12$, GPU PDHG (unit \code{01}) & $2.0\cdot10^8$ rows & 1.04\,s/iteration on 1 GPU,
+0.34 on 4, node \\
+thin A3 LP $3\times13$ (unit \code{12}) & $9.6\cdot10^8$ orbit rows & $\approx9$\,ns/row/iteration;
+55--75 thousand iterations; 4 GPUs, 900\,GB, node \\
+exact open strip, full window set, $w=6$ (C) & $1.45\cdot10^8$ core states & 3.2\,h, 2.7\,GB \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{observation}[the LP is the bottleneck]\label{obs:lp}
+In the refinement loop the LP takes over $99\%$ of each iteration: 5274\,s against 7\,s for building
+and scoring. Each iteration solves from scratch, and the interior-point method cannot use the previous
+solution, although by \cref{lem:lift} it remains feasible with the previous slack.
+\end{observation}
+
+\begin{observation}[verification is unoptimized]\label{obs:verify}
+Exact verification of the depth-4 certificate took as long as the LP, about 2.5\,h, for an operation
+that is linear in the number of edges per sweep (\cref{sec:verify}). The C tool
+\code{open\_strip\_sparse.c} already performs integer Bellman--Ford on $10^8$ states.
+\end{observation}
+
+\begin{observation}[the GPUs serve the wrong question]\label{obs:gpu}
+Unit~\code{12} (thin $3\times13$) holds four GPUs and 900\,GB for jobs of 72\,h. Its value is already
+bracketed in $[0.501002,0.501292]$, and no branch of the plan depends on it. SLURM keeps resources free
+for it, which blocks backfilling (\code{hpc/README.md}). Meanwhile the strip LPs, the main line, run on
+a laptop CPU.
+\end{observation}
+
+\begin{observation}[the fakes are diffuse]\label{obs:diffuse}
+The decoded skeleton fakes contain hundreds of bands, each with weight below $10^{-3}$. The same band
+families recur across iterations; one example is the period-8 band
+\code{..bbSaa.\,/\,SSS.S.SS\,/\,..aa.bb.} in several phases. Factor automata of length $L\le12$ keyed
+to exact sequences remove a few bands per iteration, and the density bound falls by
+$3$--$7\cdot10^{-4}$ per step. Progress per step is limited by feature \emph{generality}, not by LP accuracy.
+\end{observation}
+
+\begin{observation}[depth is the strongest lever]\label{obs:depth}
+On the 69-class sector the extension depth took the slack from $1/77$ ($d=2$) to $\approx1/179$
+($d=3$) to $0$ ($d=4$) in single solves. Plain refinement had reached only $0.5046$ after seven
+iterations of one to two hours each. On A3, depth 2 already needs $10^7$ edges, and depth 3 or 4 will need $10^8$--$10^9$ if the
+growth factor per depth seen so far persists (an extrapolation). That is GPU-sized and beyond the
+current Python product builder.
+\end{observation}
+
+\begin{observation}[the exact certificate is blocked by degeneracy, not by size]\label{obs:degenerate}
+At the depth-4 optimum $\eta=0$ many cycles are tight. Rounding the interior-point solution to a
+dyadic grid violates some of them, which leaves the residual $25/2^{28}$. This is a problem of where
+to round (\cref{prop:round}), not of precision.
+\end{observation}
+
+Taken together: the next factor of $10$--$100$ comes from moving the existing LP to the existing GPUs,
+warm-starting it, and verifying in C. The factor after that comes from making refinements generalize
+across families of fakes (\cref{sec:learning}) and from deeper extension at GPU scale.
+
+% =====================================================================
+\section{The trust boundary: untrusted search, trusted checking}\label{sec:trust}
+
+Large computer-assisted proofs share one design. An untrusted, heavily optimized search produces a
+\emph{certificate}, and a small trusted checker verifies it. Examples are the Boolean Pythagorean
+triples problem (cube-and-conquer with DRAT proofs)~\cite{HKM16}, Keller's conjecture in dimension
+seven~\cite{BHMN22}, the empty-hexagon number with its Lean-verified encoding~\cite{HS24,SNGCCH24}, and
+the linear programs of the Kepler conjecture, whose bounds were re-checked formally~\cite{SolovyevHales11,Hales17}.
+Machine learning for control uses the same split under the name counterexample-guided inductive
+synthesis~\cite{SolarLezama}: a learner proposes neural Lyapunov or barrier certificates, and only an exact
+verifier accepts them~\cite{CRG19,DGF23}. The repository already works this way for strip certificates,
+with Lean~4~\cite{deMouraUllrich} as the final checker. We make the boundary explicit because
+it is what lets approximate GPU arithmetic and machine learning be used aggressively at no risk.
+
+\begin{definition}[certificate data]\label{def:certdata}
+A \emph{strip certificate package} for a window set $W$ consists of:
+(i) the window table, with a proof that it contains every window valid under the period-two rule;
+(ii) the skeleton's transition table and reject set;
+(iii) rational $\varphi,\psi,\eta,C$;
+(iv) if the skeleton has reject states, a finite relation witnessing that row pairs of period-two
+configurations never reach them (a simulation by the witness automaton, \cref{prop:dsound}).
+\end{definition}
+
+\begin{proposition}[soundness does not depend on how the package was found; proved in the repository
+modulo (L3)]\label{prop:trust}
+If a package passes the exact checks (inequality~\eqref{eq:cert} on every edge of the reachable product,
+verified in integer arithmetic, and the simulation check of item (iv)), then every period-two
+configuration with windows in $W$ has density at most $\frac12+\eta/2$. In particular, any procedure
+may produce items (ii)--(iv): interior-point or first-order LP solvers in floating point, smoothed
+surrogates, SAT solvers, neural networks, or a language model writing code.
+\end{proposition}
+
+\begin{proof}
+Items (i)--(iv) are exactly the hypotheses of \lean{period2\_density\_of\_regular\_cert\_p2} together
+with \lean{alive\_of\_simulation}. The checks are finite and exact. Nothing in the statement refers to
+how the data were obtained.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,minimum height=8mm,inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+\node[box,fill=orange!12,text width=40mm] (p1) {GPU first-order LP, warm-started\\ (\S\ref{sec:lift})};
+\node[box,fill=orange!12,text width=40mm,below=3mm of p1] (p2) {pressure minimization,\\ soft fakes (\S\ref{sec:temperature})};
+\node[box,fill=orange!12,text width=40mm,below=3mm of p2] (p3) {feature proposals:\\ SAT, LLM, neural (\S\ref{sec:learning})};
+\node[box,fill=blue!8,text width=38mm,right=14mm of p2] (c1) {exact checks:\\ integer cycle mean,\\ simulation (\S\ref{sec:verify}, \ref{sec:sepauto})};
+\node[box,fill=green!10,text width=28mm,right=12mm of c1] (t) {Lean (L3)\\ theorem};
+\node[draw,dashed,rounded corners,fit=(p1)(p3),inner sep=4pt,label={[font=\small]above:untrusted search (warm)}] (S) {};
+\node[draw,dashed,rounded corners,fit=(c1)(t),inner sep=4pt,label={[font=\small]above:trusted checking (cold)}] (C) {};
+\draw[arr] (p1.east) -- (c1.west);
+\draw[arr] (p2.east) -- (c1.west);
+\draw[arr] (p3.east) -- (c1.west);
+\draw[arr] (c1) -- (t);
+\draw[arr,dashed] (c1.south) |- ++(0,-1.9) -| node[pos=0.25,below,font=\footnotesize]{fakes, violated edges, counterexamples} (p3.south);
+\end{tikzpicture}
+\caption{Search warm, verify cold. Proposers on the left may be approximate or learned. Only exact
+integer checks and Lean decide. Failures return fakes and counterexamples that drive the next proposals.}
+\label{fig:pipeline}
+\end{figure}
+
+Two consequences shape the rest of this note.
+\begin{enumerate}
+\item \emph{Precision is a search parameter, not a correctness parameter.} First-order solvers in
+single precision on GPU are acceptable whenever their output, after exact evaluation, gives a better
+bound. The only cost of imprecision is a weaker bound or a rejected proposal.
+\item \emph{Learning cannot break soundness here.} Every deterministic automaton is a sound memory
+skeleton, and every rational $\varphi$ yields a valid bound $\Lambda(\varphi)$ after exact evaluation
+(\cref{prop:elim}). Pruning automata are sound exactly when a finite simulation check passes
+(\cref{prop:dsound}). A neural network or a language model that proposes nonsense wastes compute, but it
+cannot produce a false theorem.
+\end{enumerate}
+
+% =====================================================================
+\section{The certificate LP as a max-plus problem}\label{sec:maxplus}
+
+The certificate LP has one potential per product vertex ($10^5$ to $10^7$ of them) and one weight per
+used (state, letter) pair ($16K$ at most). The vertex potentials can be eliminated, which changes how
+the LP should be solved, verified and rounded. Throughout, $\Pint=\Pint_\Sk$ and
+$w_\varphi$ is the edge weight~\eqref{eq:weight}. We write vertex potentials in the longest-path
+convention, $h(t_e)\ge h(s_e)+w_\varphi(e)-\eta$; this is the repository's convention with $h$ replaced
+by $-h$.
+
+\begin{definition}[cycle-mean value]\label{def:Lambda}
+For $\varphi\in\R^{K\times\Sigma}$ let
+\[
+\Lambda_\Sk(\varphi)=\max_{\gamma}\ \frac1{|\gamma|}\sum_{e\in\gamma}w_\varphi(e),
+\]
+the maximum over directed cycles $\gamma$ of $\Pint$ ($-\infty$ if $\Pint$ is acyclic). This is the
+max-plus eigenvalue (maximum cycle mean) of the weighted graph $(\Pint,w_\varphi)$~\cite{BCOQ,Butkovic}.
+\end{definition}
+
+\subsection{Elimination of the vertex potentials}
+
+\begin{proposition}[proved here]\label{prop:elim}
+Let $\Sk$ be a skeleton and $\varphi\in\R^{K\times\Sigma}$.
+\begin{enumerate}
+\item[(a)] For $\eta\in\R$ there are $\psi$ and $C$ such that $(\varphi,\psi,\eta,C)$ is a
+certificate if and only if $\eta\ge\Lambda_\Sk(\varphi)$. One may take $\psi=0$.
+\item[(b)] $\ETA(\Sk)=\inf_\varphi\Lambda_\Sk(\varphi)$. The function $\Lambda_\Sk$ is convex and
+piecewise linear, and the infimum is attained whenever it is finite.
+\end{enumerate}
+\end{proposition}
+
+So a certificate is determined by $\varphi$ alone, and the best slack for a given $\varphi$ is a
+maximum cycle mean. That number can be computed exactly and quickly, without solving any LP
+(\cref{sec:verify}).
+
+\begin{proposition}[LP duality; proved here]\label{prop:dual}
+If $\Pint$ contains a cycle, then $\ETA(\Sk)=\max\{\sum_e\chi_ex_e : x\ \text{a skeleton fake}\}$,
+with $\ETA(\Sk)=-\infty$ when there is no fake.
+\end{proposition}
+
+A fake is a shift-invariant probability measure on bi-infinite paths of $\Pint$: horizontally
+infinite three-row bands decorated with the skeleton's runs on their top and bottom row pairs, whose
+(state, letter) statistics agree on top and bottom. Genuine configurations always provide such
+measures.
+
+\begin{proposition}[genuine configurations are fakes; proved here]\label{prop:genuine}
+Let $X$ be a doubly periodic period-two configuration with all windows in $W$, whose row pairs never
+drive $\Sk$ into a reject state. Let $e(X)=2(\mathrm{density}(X)-\frac12)$ be its mean excess per
+cell. Then $\Pint_\Sk$ carries a fake of value $e(X)$. Consequently $\ETA(\Sk)\ge\sup_Xe(X)$ for every
+skeleton, and refinement can only remove fakes that are not of this form.
+\end{proposition}
+
+\subsection{Lifting and warm starts}\label{sec:lift}
+
+\begin{lemma}[lifting; proved here]\label{lem:lift}
+Let $\pi:\Sk'\to\Sk$ be a morphism. Then:
+\begin{enumerate}
+\item[(i)] $\Lambda_{\Sk'}(\varphi\circ\pi)\le\Lambda_\Sk(\varphi)$ for every $\varphi$; hence
+$\ETA(\Sk')\le\ETA(\Sk)$;
+\item[(ii)] every certificate $(\varphi,\psi,\eta,C)$ of $\Sk$ lifts to the certificate
+$(\varphi\circ\pi,\psi\circ\pi,\eta,C)$ of $\Sk'$;
+\item[(iii)] the push-forward of a fake of $\Sk'$ along $\pi$ is a fake of $\Sk$ with the same value.
+\end{enumerate}
+\end{lemma}
+
+Every refinement $\Sk\times\Fk\to\Sk$ is a morphism. The previous primal solution is therefore feasible
+for the refined LP with the previous slack, and the previous bands lift to cycles of the refined
+product (a band's run under $\Sk\times\Fk$ is eventually periodic). First-order methods (PDHG~\cite{ChambollePock} with restarts~\cite{AHLL23}, PDLP, cuPDLP, cuPDLPx with
+its Halpern iteration, HPR-LP~\cite{ADHLLOS21,PDLP25,LY25,LY24,LPY25,CSYZZ}) and column generation can start from this point; interior-point
+methods cannot use it. The repository's \code{cegar\_loop} rebuilds and resolves from scratch at every
+iteration (\cref{obs:lp}). Passing the lifted $(\varphi,\psi,h)$ and the lifted dual to the GPU solver
+is the cheapest speed-up available.
+
+\subsection{Column generation with cycle pricing}
+
+The dual of \cref{prop:dual} is a convex combination of cycles subject to $16K$ marginal equations.
+This is the setting of Dantzig--Wolfe decomposition~\cite{DantzigWolfe,LubbeckeDesrosiers}. For a cycle
+$\gamma$ write $\bar\chi(\gamma)$ for its mean excess and $m(\gamma)\in\R^{K\times\Sigma}$ for its
+normalized marginal discrepancy, $m(\gamma)=M\mathbf 1_\gamma/|\gamma|$. Then the mean of $w_\varphi$
+over $\gamma$ is $\bar\chi(\gamma)+\langle\varphi,m(\gamma)\rangle$.
+
+\begin{proposition}[column generation; proved here]\label{prop:cg}
+For a finite set $\Gamma$ of simple cycles of $\Pint$ let
+\[
+\mathrm{RM}(\Gamma)=\max\Big\{\sum_{\gamma\in\Gamma}\alpha_\gamma\bar\chi(\gamma):\ \alpha\ge0,\
+\sum\alpha_\gamma=1,\ \sum\alpha_\gamma m(\gamma)=0\Big\},
+\]
+with LP dual $\min\{\eta:\eta\ge\bar\chi(\gamma)+\langle\varphi,m(\gamma)\rangle\ \forall\gamma\in\Gamma\}$
+and optimal dual $\varphi_\Gamma$.
+\begin{enumerate}
+\item[(i)] $\mathrm{RM}(\Gamma)\le\ETA(\Sk)\le\Lambda_\Sk(\varphi_\Gamma)$. Both bounds are rigorous: the
+lower one is a fake, and the upper one becomes a certificate after exact evaluation.
+\item[(ii)] If $\Lambda_\Sk(\varphi_\Gamma)>\mathrm{RM}(\Gamma)$, every simple cycle attaining
+$\Lambda_\Sk(\varphi_\Gamma)$ lies outside $\Gamma$.
+\item[(iii)] Adding such a cycle at each step terminates after finitely many steps with
+$\mathrm{RM}(\Gamma)=\ETA(\Sk)=\Lambda_\Sk(\varphi_\Gamma)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{algorithm}[column generation for strip certificates]\label{alg:cg}
+\leavevmode
+\begin{enumerate}
+\item \emph{Initialize} $\Gamma$ with the lifted bands of the previous fake (\cref{lem:lift}) and the
+cycles of known genuine density-$\frac12$ configurations (\cref{prop:genuine}). These keep the master
+feasible.
+\item \emph{Master.} Solve $\mathrm{RM}(\Gamma)$. It has $16K+1$ rows and $|\Gamma|$ columns; use
+simplex for small $K$ and GPU PDHG otherwise. Read off $\varphi_\Gamma$.
+\item \emph{Pricing.} Compute $\Lambda_\Sk(\varphi_\Gamma)$ and maximizing cycles by Howard's policy
+iteration~\cite{CCGMQ,Dasdan}. Each policy evaluation is linear in $|E|$ and parallel across vertices.
+\item \emph{Stop} when the gap $\Lambda_\Sk(\varphi_\Gamma)-\mathrm{RM}(\Gamma)$ falls below tolerance.
+Otherwise add the cycles with positive reduced cost (one per strongly connected component of the
+policy graph) and return to step 2. Use dual stabilization against tailing-off~\cite{duMerle,LubbeckeDesrosiers}.
+\end{enumerate}
+\end{algorithm}
+
+Column generation helps for three reasons. The columns \emph{are} the bands that the refinement loop
+decodes from the dual, so the loop works on a maintained pool instead of re-decoding a fresh vertex
+solution. Every iteration yields both a valid bound and a valid fake, so the gap is always known. And the
+pricing step is a graph algorithm that is exact, fast, and suited to GPUs. The master can be large when
+$K$ is large. We expect it to pay for refinement loops with $K\le10^4$, and suggest PDHG with
+warm starts for the larger extension skeletons.
+
+\subsection{Exact verification}\label{sec:verify}
+
+By \cref{prop:elim} the exact optimal slack of a rational $\varphi$ is $\Lambda_\Sk(\varphi)$. With a
+common denominator $D$ the weights $Dw_\varphi$ are integers. The maximum cycle mean is then a rational
+whose denominator divides $D$ times the length of a simple cycle, and it is computed exactly as follows:
+\begin{enumerate}
+\item run Howard's policy iteration in integer arithmetic (cycle means kept as exact fractions;
+128-bit integers suffice for $D\le2^{30}$ and $|V|\le10^8$);
+\item confirm with one integer Bellman--Ford pass at $\eta=\Lambda_\Sk(\varphi)$. It must converge,
+since there is no positive cycle, and it gives integer potentials $h$ and the constant $C$.
+\end{enumerate}
+Karp's $O(|V||E|)$ algorithm~\cite{Karp} is too slow at this scale. Howard's algorithm has no good
+worst-case bound but is the fastest method in practice~\cite{Dasdan,DIG}, and step 2 makes the result
+independent of its correctness. Each sweep is a pass over the edge list. In C this takes seconds for
+$10^6$ edges; on GPU, Bellman--Ford sweeps are standard~\cite{Davidson}. This replaces the 2.5-hour
+Python verification (\cref{obs:verify}). It also returns the \emph{exact} slack of $\varphi$, not a
+bisection on a guess. The output is already in the form \code{lean\_form} exports for (L3).
+
+\subsection{Exact certificates on a degenerate optimal face}
+
+When $\ETA(\Sk)=0$, the optimal face is typically degenerate: many cycles have mean exactly $0$ for
+every optimal $\varphi$. Rounding a floating-point solution to a grid perturbs those cycle means, and
+the result fails by a tiny positive amount (\cref{obs:degenerate}). The fix is to round within the
+right affine subspace.
+
+\begin{proposition}[exact rounding on the optimal face; proved here]\label{prop:round}
+Suppose $\ETA(\Sk)=0$. Let $\Omega$ be the polyhedron of pairs $(\varphi,h)$ with
+$h(s_e)-h(t_e)+w_\varphi(e)\le0$ for all $e\in E(\Pint)$. Let $T$ be the set of edges whose constraint
+is tight on all of $\Omega$, and let
+$A_T=\{(\varphi,h):h(s_e)-h(t_e)+w_\varphi(e)=0\ \forall e\in T\}$.
+\begin{enumerate}
+\item[(i)] $T$ is the union of the supports of all optimal fakes.
+\item[(ii)] There is $(\varphi^\circ,h^\circ)\in\Omega$ whose slack on every edge outside $T$ is at
+least some $s_{\min}>0$.
+\item[(iii)] Every $(\varphi,h)\in A_T$ with $\|(\varphi,h)-(\varphi^\circ,h^\circ)\|_\infty<s_{\min}/4$
+lies in $\Omega$, so it is an exact certificate with $\eta=0$. Such points with rational coordinates
+exist, because $A_T$ is defined over $\Q$.
+\end{enumerate}
+\end{proposition}
+
+This explains the failures of grid rounding and simplex-vertex rationalization: neither stays in $A_T$.
+It also gives a recipe. Interior-point iterates without crossover have strictly complementary limit points~\cite{GulerYe};
+for path-following methods the limit is the analytic center of the optimal face. Hence:
+\begin{enumerate}
+\item read $\hat T$ from the edges carrying dual mass above a threshold;
+\item fix $\varphi$ at rounded values on the coordinates not determined by cycles of $\hat T$, and solve
+the $\hat T$-cycle equations exactly for the remaining coordinates (a sparse rational system whose size
+is the cycle rank of $\hat T$);
+\item propagate $h$ exactly along a spanning forest of $\hat T$;
+\item check all other edges in integers (\cref{sec:verify}). If an edge fails, add it to $\hat T$ and
+repeat.
+\end{enumerate}
+An exact LP solver based on iterative refinement and precision boosting, such as SoPlex in exact
+mode~\cite{GSW,SCIP9,ACDE}, is a black-box fallback. \Cref{conj:genuine} predicts what $T$ is.
+
+This step should be done now. For the 69-class sector it gives the first regular certificate of density
+\emph{exactly} $\frac12$ valid for every width, and it exercises the whole (L3) pipeline on a
+certificate of realistic size before A3 needs it.
+
+% =====================================================================
+\section{Search at positive temperature}\label{sec:temperature}
+
+$\Lambda_\Sk$ is convex but nonsmooth: a maximum over exponentially many cycles. Replacing the
+maximum by a log-sum-exp gives a smooth convex surrogate. Its evaluation is a Perron eigenvalue problem,
+its gradient is a Gibbs measure, and it converges to $\Lambda_\Sk$ as the temperature goes to zero. In
+other words, the certificate problem is the zero-temperature (tropical) limit of a free-energy
+minimization~\cite{Litvinov,ABG}, and its value is an ergodic-optimization quantity~\cite{Jenkinson}. This is the formal sense in which deep-learning machinery (GPU
+first-order optimization of smooth objectives) applies without loss.
+
+\begin{definition}[pressure]\label{def:pressure}
+For $\beta>0$ and $\varphi\in\R^{K\times\Sigma}$ let $A_\beta(\varphi)$ be the nonnegative matrix on
+the vertices of $\Pint$ with entries $A_\beta(\varphi)_{uv}=\sum_{e:u\to v}\exp(\beta w_\varphi(e))$.
+Let $\rho$ denote spectral radius, and set
+\[
+P_\beta(\varphi)=\beta^{-1}\log\rho(A_\beta(\varphi)),\qquad h_{\mathrm{top}}=\log\rho(A_0),
+\]
+where $A_0$ counts edges, so that $h_{\mathrm{top}}$ is the topological entropy of the edge shift of
+$\Pint$ per column. $P_\beta$ is the topological pressure of the locally constant potential $\beta
+w_\varphi$, divided by $\beta$.
+\end{definition}
+
+\begin{theorem}[proved here, from cited results]\label{thm:pressure}
+\leavevmode
+\begin{enumerate}
+\item[(i)] $\Lambda_\Sk(\varphi)\le P_\beta(\varphi)\le\Lambda_\Sk(\varphi)+h_{\mathrm{top}}/\beta$,
+and $P_\beta(\varphi)$ is nonincreasing in $\beta$.
+\item[(ii)] $P_\beta$ is convex in $\varphi$.
+\item[(iii)] If $\Pint$ is strongly connected, $P_\beta$ is real-analytic and
+$\nabla P_\beta(\varphi)=M\mu_\beta$, where
+$\mu_\beta(e)=\ell_{s_e}e^{\beta w_\varphi(e)}r_{t_e}/(\rho\,\langle\ell,r\rangle)$ is the
+equilibrium (Parry--Gibbs) measure on edges and $\ell,r$ are the left and right Perron vectors of
+$A_\beta(\varphi)$.
+\item[(iv)] $\ETA(\Sk)\le\inf_\varphi P_\beta(\varphi)\le\ETA(\Sk)+h_{\mathrm{top}}/\beta$.
+\item[(v)] For fixed $\varphi$, $\mu_\beta$ converges weakly as $\beta\to\infty$ to an invariant measure
+supported on cycles of maximal mean~\cite{Bremont,CGU}.
+\end{enumerate}
+\end{theorem}
+
+Item (iii) says the gradient of the smoothed objective is the marginal discrepancy of a Gibbs measure:
+a \emph{soft fake}. Gradient descent on $\varphi$ pushes weight onto (state, letter) pairs that the
+Gibbs measure uses more often on the top row pair than on the bottom one. The minimax dual makes this
+precise.
+
+\begin{corollary}[maximum-entropy fakes; proved here]\label{cor:maxent}
+For every $\beta>0$,
+\[
+\inf_\varphi P_\beta(\varphi)\;=\;\max\Big\{\int\chi\,d\mu+\frac{h(\mu)}\beta:\ \mu\ \text{an invariant
+probability on the edge shift of}\ \Pint,\ M\mu=0\Big\},
+\]
+where $h(\mu)$ is the Kolmogorov--Sinai entropy. Every accumulation point of maximizers as
+$\beta\to\infty$ is an optimal fake.
+\end{corollary}
+
+At positive temperature the adversary is a \emph{maximum-entropy fake}. Instead of one LP vertex, it
+spreads its mass over all near-optimal band families, weighted by Boltzmann factors in their excess.
+For the refinement loop this is the better counterexample, because \cref{obs:diffuse} says the
+difficulty lies in families, not in single bands.
+
+\begin{algorithm}[annealed pressure minimization]\label{alg:anneal}
+\leavevmode
+\begin{enumerate}
+\item Fix a schedule $\beta_0<\beta_1<\cdots$, for example doubling from $\beta_0\approx1$.
+\item For each $\beta_j$, minimize $P_{\beta_j}$ over $\varphi$ by L-BFGS, warm-started from the previous
+$\varphi$ (or from the lifted certificate of a coarser skeleton, \cref{lem:lift}). Compute the gradient
+from $\ell$ and $r$ by power iteration in the log domain, i.e.\ log-sum-exp sparse matrix--vector
+products on the GPU, switching to a Krylov method when the spectral gap is small.
+\item Every few steps, evaluate $\Lambda_\Sk(\varphi)$ exactly (\cref{sec:verify}). This is an anytime
+rigorous bound.
+\item Stop when $\Lambda_\Sk(\varphi)-P_{\beta_j}(\varphi)$ is below tolerance or the bound stops
+improving. Hand $\varphi$ to column generation or to the exact-rounding step (\cref{prop:round}), and
+sample bands from $\mu_\beta$ for feature learning (\cref{sec:learning}).
+\end{enumerate}
+\end{algorithm}
+
+\begin{remark}[cost and caveats]
+The optimization runs in $\varphi$-space only, of dimension at most $16K$, instead of over all vertices
+and edges as PDHG does. Each gradient needs a Perron pair, and a power-iteration step costs one pass over
+the edges. The worst-case gap $h_{\mathrm{top}}/\beta$ is pessimistic. The actual gap is governed by the
+entropy of the near-critical part of the graph, which is small when few band families are nearly
+optimal. As $\beta$ grows, the spectral gap of $A_\beta$ closes and power iteration slows; this is why
+the schedule stops early and hands over to an exact method. When $\Pint$ is not strongly connected,
+$P_\beta$ is the maximum over strongly connected components, and the gradient is that of the dominant
+component. Whether this beats warm-started PDHG is an empirical question. We propose one benchmark on
+the A3 depth-2 LP (unit~\code{86}).
+\end{remark}
+
+\begin{remark}[dictionary to reinforcement learning]\label{rem:rl}
+The log-sum-exp recursion $h\mapsto\beta^{-1}\log A_\beta e^{\beta h}$ is the ``soft'' Bellman operator.
+$P_\beta(\varphi)$ is the optimal average reward of an entropy-regularized Markov decision problem on
+$\Pint$, and the exponentiated value function is the Perron vector, as in Todorov's linearly solvable
+MDPs~\cite{Todorov}. The vertex potentials $h$ are potential-based reward shaping, which leaves cycle
+means unchanged~\cite{NHR}. The letter potentials $\varphi$ are a different, ``vertical'' shaping (top
+minus bottom) that the certificate is free to choose. The strip certificate problem is therefore: choose
+a vertical shaping that minimizes the best achievable average reward. Mature GPU tooling for soft value
+iteration applies directly, provided the final answer is re-evaluated at zero temperature.
+\end{remark}
+
+% =====================================================================
+\section{Mapping the work onto the hardware}\label{sec:hardware}
+
+\subsection{Arithmetic}
+
+First-order LP methods, cycle-mean computations and Perron iterations are all dominated by sparse
+gathers and scatters over the edge list, so their speed is set by memory bandwidth. Two measurements
+from the repository calibrate what the H200 NVL achieves with the project's PyTorch kernels. The thin
+$3\times12$ LP ($2.0\cdot10^8$ rows of at most 25 nonzeros) runs at $1.04$\,s per PDHG iteration on one
+GPU. At $3\times13$ the cost is quoted as about 9\,ns per row per iteration. Both correspond to roughly
+$0.2$--$0.35$\,ns per nonzero per iteration.
+
+A strip-LP row has about five nonzeros uncoupled ($h(t)$, $h(s)$, two letter potentials, $\eta$) and
+about eleven with the three symmetry couplings. That suggests 1--4\,ns per edge per iteration, i.e.\
+10--40\,ms per iteration for the A3 depth-2 LP ($9.8\cdot10^6$ edges), against 0.6\,s measured on the
+laptop CPU. \emph{This is an estimate}: one to two orders of magnitude per iteration, before any gain
+from warm starts or from dedicated kernels of the cuPDLPx type~\cite{LPY25}.
+
+Memory is not the constraint. An edge needs two vertex indices, two letter-potential indices, an
+excess and, when coupled, a window code: about 20 bytes. Primal--dual iterates add one or two words per
+edge. A product of $10^9$ edges therefore fits in roughly 30--50\,GB, well inside one 141\,GB
+GPU~\cite{H200}. By contrast, unit~\code{86} requests 300\,GB of host memory for $10^7$ edges. The cost
+lies in the Python construction of the product (dictionaries of tuples), not in the problem.
+
+\subsection{A compact product builder, and matrix-free operators}
+
+We recommend porting \code{build\_product} to C or CUDA, in the style of \code{open\_strip\_sparse.c}:
+\begin{enumerate}
+\item precompute, for each left letter pair $(a,b)$, the list of $(c,\chi,\text{code})$ from $W$;
+\item tabulate the skeleton as a $K\times16$ array of int32;
+\item run a breadth-first search over product vertices $(a,b,k,k')$, using a hash map to assign vertex
+identifiers;
+\item emit a compressed sparse row (CSR) edge list with int32 indices;
+\item trim by a reverse search.
+\end{enumerate}
+The same tables support a \emph{matrix-free} mode. Only vertex arrays are stored, and the outgoing edges
+of a vertex are regenerated from the window list and the step table during each sweep. This trades
+$O(|E|)$ memory for cheap recomputation, and it is the right mode for the extension-depth sweep on A3,
+where products of $10^8$--$10^9$ edges are expected (\cref{obs:depth}). The exact verifier
+(\cref{sec:verify}) and Howard pricing (\cref{alg:cg}) share the code.
+
+\subsection{What runs where}
+
+\begin{table}[t]
+\centering\small
+\caption{Recommended placement. ``Node CPU'' should, where the allocation allows, be a CPU partition
+separate from the GPU node, so that CPU units do not hold it (\code{hpc/README.md}).}
+\label{tab:placement}
+\begin{tabular}{@{}p{0.2\textwidth}p{0.74\textwidth}@{}}
+\toprule
+resource & work \\
+\midrule
+laptop & development and tests; SAT for minimal separating automata (\cref{sec:sepauto}); small LPs
+($\le10^5$ edges) for the 69-class sector; Lean development; orchestration of program search; small
+neural prototypes \\
+GPU 0 & the A3 extension-depth sweep ($d=2,3,4$), matrix-free, warm-started across depths through
+products $E_{d}\times E_{d+1}$ (\cref{lem:lift}) \\
+GPU 1 & warm-started refinement loops (replacing units \code{83}, \code{84}) with column generation
+and pool scoring (\cref{alg:cg}, \cref{prop:pool}) \\
+GPU 2 & batched evaluation of candidate features: many small LPs and pool scores for program search
+(\cref{sec:funsearch}) \\
+GPU 3 & annealed pressure minimization (\cref{alg:anneal}); later, training of neural discriminators
+(\cref{sec:neural}) \\
+node CPU & exact verification and (L3) checks; the HB units that are allowed to finish; Lean builds \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Concurrency}
+
+Unit~\code{01} found sublinear multi-GPU scaling, $1.04\to0.34$\,s per iteration on four GPUs for a
+$2\cdot10^8$-row LP. Strip LPs are smaller, so sharding one of them across GPUs would be dominated by
+communication. Run one LP per GPU and four independent experiments at a time. For many small LPs, such
+as candidate features scored on the 69-class sector, stack them as one block-diagonal problem in a
+single PDHG run (the blocks converge independently). Alternatively, ask the administrators to enable
+Multi-Instance GPU partitioning, which divides each H200 into as many as seven isolated instances.
+
+\subsection{Reallocation now}
+
+\begin{enumerate}
+\item \emph{Hold or cancel unit \code{12}} (thin $3\times13$). Its value lies in $[0.501002,0.501292]$,
+the thin staircase is not the main line, and its reservation blocks the node (\cref{obs:gpu}). Cancel
+unit~\code{85}, as \code{hpc/README.md} already advises.
+\item \emph{Let the HB units \code{70}, \code{72}, \code{74}, \code{75} finish} on a CPU partition, and
+submit none beyond them (ROADMAP, section~7).
+\item \emph{Re-run unit \code{86} warm-started and on GPU}, then start the depth sweep.
+\end{enumerate}
+
+% =====================================================================
+\section{Learning the skeleton}\label{sec:learning}
+
+Refinement is limited by the generality of the features it adds (\cref{obs:diffuse}). Finding features
+is a learning problem with an unusually clean structure: the dual tells us what a useful feature must
+do, and the trust boundary (\cref{prop:trust}) means that a wrong feature costs time but never
+soundness.
+
+\subsection{Skeletons are discriminators}
+
+For an invariant measure $\mu$ on the edge shift of $\Pint_\Sk$ let $\mu^{\toprow}$ and $\mu^{\botrow}$
+be the distributions of the (state, letter) pairs read by the top and bottom copies of the skeleton.
+\Cref{prop:dual} says
+\begin{equation}\label{eq:twosample}
+\ETA(\Sk)=\max\Big\{\int\chi\,d\mu:\ \mu^{\toprow}=\mu^{\botrow}\Big\}.
+\end{equation}
+The adversary therefore maximizes excess over band measures whose top and bottom rows the skeleton
+\emph{cannot tell apart}. The test functions are the linear statistics $\sum\varphi(k,g)\mathbf
+1_{(k,g)}$, so the constraint is the vanishing of an integral probability metric~\cite{Muller}, and a
+refinement $\Sk\times\Fk$ enlarges the class of test functions. Every fake of $\Sk\times\Fk$ pushes forward to a fake of $\Sk$ of the same value
+(\cref{lem:lift}(iii)), so $\Fk$ lowers $\ETA$ if and only if no optimal fake of $\Sk$ is such a
+push-forward: $\Fk$ must separate the top and bottom rows of every optimal fake. By \cref{prop:genuine} it can
+never separate those of a genuine configuration, because vertical invariance makes them equal in
+distribution.
+
+This is the structure of a generative adversarial game~\cite{GAN,WGAN}, with roles fixed by the
+mathematics. The fake is the generator, solved exactly by the LP. The skeleton is the critic, and it
+must be a finite automaton. Feature learning is critic learning. The training data are the top and
+bottom row-pair sequences of fake bands, weighted by their dual mass or drawn from the maximum-entropy
+fake (\cref{cor:maxent}). The objective is the weighted $\ell^1$ distance between top and bottom
+(state, letter) frequency vectors, which is the repository's \code{discrepancy} and the dual norm of
+$\varphi\in[-1,1]^{K\times\Sigma}$.
+
+\subsection{Pool-based scoring of candidate features}
+
+Candidates should be scored by how much of the current fake mass they destroy, not one band at a
+time.
+
+\begin{proposition}[pool scoring; proved here]\label{prop:pool}
+Let $\Gamma$ be a set of cycles of $\Pint_\Sk$ and $\Fk$ a candidate automaton. For each $\gamma$ fix a
+path $p$ from the source to $\gamma$, and let $\gamma^\Fk$ be the periodic part of the lift of
+$p\gamma\gamma\gamma\cdots$ to $\Pint_{\Sk\times\Fk}$. Omit $\gamma$ if the lift enters a reject state,
+and let $\Gamma^\Fk$ be the resulting set. Then
+\[
+\mathrm{RM}_{\Sk\times\Fk}(\Gamma^\Fk)\ \le\ \min\{\mathrm{RM}_\Sk(\Gamma),\ \ETA(\Sk\times\Fk)\},
+\]
+and the score $s(\Fk)=\mathrm{RM}_\Sk(\Gamma)-\mathrm{RM}_{\Sk\times\Fk}(\Gamma^\Fk)\ge0$ is the part of
+the pool's best fake excess that $\Fk$ removes.
+\end{proposition}
+
+Computing $s(\Fk)$ is a small LP, with $|\Gamma|$ columns and $16K|\Fk|$ rows, so thousands of
+candidates can be scored per GPU-hour as block-diagonal batches (\cref{sec:hardware}). It refines the
+current single-band discrepancy score: a band that $\Fk$ separates may still recombine with others into
+an indistinguishable mixture, and only the master LP sees that. A high score is necessary for a large
+drop of $\ETA$, not sufficient: new fakes may appear, and the full LP decides.
+
+\subsection{Minimal separating automata for pruning}\label{sec:sepauto}
+
+Extension skeletons gave the largest single gains (\cref{obs:depth}). They are, however, large: 112\,526
+states for the full window set at depth one, and growing with depth on A3. The coarse
+over-approximations tried so far (widened: 5\,125 states; generation-relaxed: 139 states) lost most of
+the gain. What is needed is an automaton that is \emph{small}, \emph{sound} (it never rejects an
+extendable row pair), and \emph{targeted} (it rejects the row pairs that the binding fakes use).
+Automata learning solves exactly this problem.
+
+\begin{definition}[witness automaton; $d$-soundness]\label{def:dsound}
+A \emph{tall column} of depth $d$ consists of $d+2$ rows in both generations: $d$ added rows above a
+row pair. Its projection $\pi(\tau)\in\Sigma$ is the bottom two rows. The \emph{witness automaton}
+$T^{\uparrow}_d$ has as states pairs of consecutive tall columns. It reads a new tall column when the
+three consecutive tall columns satisfy the period-two rule, with windows in $W$, at the middle column
+in the $d$ rows that have both vertical neighbours inside the tall column. This is the repository's
+\lean{tallValid}. A DFA $A$ over $\Sigma$ with a reject sink is \emph{$d$-sound} (upward) if it never
+rejects the projection of a word accepted by $T^{\uparrow}_d$; downward soundness is defined
+symmetrically.
+\end{definition}
+
+\begin{proposition}[soundness of learned pruning is a finite check; proved here, interface in
+Lean]\label{prop:dsound}
+Let $A$ be a DFA over $\Sigma$ with reject sink, and let $\mathcal R$ be the set of triples
+$(\tau,\tau',a)$ reachable in the synchronized product of $T^{\uparrow}_d$ and $A$, where $A$ reads
+$\pi(\tau'')$ whenever $T^{\uparrow}_d$ reads $\tau''$.
+\begin{enumerate}
+\item[(i)] If no triple in $\mathcal R$ has $a$ rejecting, then $A$ is $d$-sound, and $\mathcal R$ is a
+simulation relation in the sense of \lean{alive\_of\_simulation}. Consequently the row pairs of every
+period-two configuration with windows in $W$ keep $A$ alive (by \lean{tallValid\_of\_period2}), and
+$A$ may be used as a pruning skeleton in \cref{prop:trust}.
+\item[(ii)] Otherwise a shortest path to a rejecting triple yields an extendable row pair that $A$
+rejects. This is a counterexample to feed back to the learner.
+\end{enumerate}
+The check is a breadth-first search over the reachable valid tall-column pairs times the states of
+$A$.
+\end{proposition}
+
+\begin{algorithm}[learning a separating pruning automaton]\label{alg:sep}
+Maintain a set $N$ of row-pair words that must be rejected and a set $P$ that must be accepted. $N$
+contains prefixes reaching the binding fake bands followed by several periods of the band's top or
+bottom row sequence, restricted to bands that do not extend by $d'$ rows for the target depth $d'$
+(checked exactly). $P$ starts empty.
+\begin{enumerate}
+\item Find a DFA with the fewest states consistent with $(P,N)$. Use the SAT encodings for exact DFA
+identification and minimal separating DFAs~\cite{HeuleVerwer,Neider,DLS24}, or state merging
+(RPNI~\cite{OncinaGarcia}) for large samples.
+\item Check $d'$-soundness by \cref{prop:dsound}. If it fails, add the counterexample to $P$ and repeat.
+\item Score the sound automaton by pool scoring, then by the full LP, in product with the current
+memory skeleton.
+\end{enumerate}
+This is Angluin-style learning~\cite{Angluin} with the soundness check as equivalence oracle, the same
+pattern as learning minimal separating assumptions in compositional verification~\cite{CGP,CFCTW}.
+\end{algorithm}
+
+Two targets justify the effort. The first is the full window set at depth one, where the exact automaton
+is too large for the product but the soundness check, a search over tall-column pairs times a small
+automaton, is cheap. The second is A3 at depths $d'\ge3$, where the exact minimized automata will be
+too large, but the bands to be rejected are few families. A pruning automaton found this way comes with
+its Lean simulation witness at no extra cost. One caveat from the log: at depth one most of the gain came
+from the states of the extension automaton used as \emph{memory}, not from pruning. A small separating
+automaton prunes but remembers less, so it should be combined with memory features
+(\cref{sec:funsearch,sec:neural}).
+
+\subsection{Program search for features}\label{sec:funsearch}
+
+The features that work are semantic: the extension property, the type and phase of the last rotor
+cluster, open or closed stator lines. The persistent band families of \cref{obs:diffuse} differ by
+phase, reflection and length, so exact-sequence factor automata do not cover them. A language model
+writing short programs can.
+
+The FunSearch and AlphaEvolve paradigm, in which an LLM proposes programs, an automatic evaluator scores
+them, and a database evolves, has produced verifiable results in combinatorics and
+analysis~\cite{RP24,Novikov25,GGSTW25}. It fits here because the evaluator is exact and cheap, and the
+project already has an LLM coding agent.
+\begin{itemize}
+\item \emph{Genome}: a Python function \code{step(state, letter) -> state} with a cap on reachable
+states, optionally with a \code{reject} predicate. Pruning candidates are then checked by
+\cref{prop:dsound}.
+\item \emph{Evaluator}: build $\Sk\times\Fk$ on a fixed base (A3 with depth-1 extension), compute the
+pool score (seconds), then for the top candidates a warm-started GPU LP and the exact verified slack
+(minutes).
+\item \emph{Prompt context}: band pictures of the binding fakes (\code{band\_picture}), the current
+feature library, and the best scores so far.
+\item \emph{Fitness}: verified decrease of $\eta$ per added state. Secondary: interpretability, since a
+named feature eases the Lean statement and teaches us about ground states.
+\end{itemize}
+The cost is dominated by evaluation, which is what the freed GPUs provide (\cref{tab:placement}).
+
+\subsection{Neural discriminators with discrete bottlenecks}\label{sec:neural}
+
+A recurrent network reading row-pair letters from the strip edge can be trained as the critic of
+\eqref{eq:twosample}. Its hidden state passes through a discrete bottleneck: a quantized bottleneck
+network~\cite{KGF19}, Gumbel-softmax~\cite{JGP17}, or vector quantization~\cite{vdOVK}. The objective is
+the weighted $\ell^1$ discrepancy between top and bottom frequency vectors of bands sampled from the
+current fake, with a penalty on the number of states used. After training, the quantized transition
+table on visited states is a Moore machine. Minimize it, optionally refine it by $L^*$ with the network
+as oracle~\cite{WGY18}, then pool-score it and solve the LP.
+
+Transformers and recurrent networks do learn automaton structure on sequences~\cite{LAGKZ23}, and
+finite-state extraction works when the needed memory is small~\cite{KGF19}. Whether the needed memory is
+small here is the open question (\OS{conj:FS}).
+
+We regard this as exploratory, with a sharp go/no-go test. On the 69-class sector, starting from the
+depth-1 extension skeleton, an extracted automaton must beat factor-automaton refinement at equal state
+count within ten training runs. Otherwise stop.
+
+\subsection{Max-plus skeletons and tropical tensor networks}\label{sec:tropical}
+
+The exact strip potential is a queue of row excesses, $P'=\max(0,P+\chi-1)$ (task 1.2). Deterministic
+additive potentials cannot express such a function at all.
+
+\begin{proposition}[proved here]\label{prop:queue}
+Let $\alpha$ be a weight on an alphabet containing letters $a,b$ with $\alpha(a)=1$, $\alpha(b)=-1$.
+Then $f(u)=\max\big(0,\sum_j\alpha(u_j)-1\big)$ is not of the form
+$\sum_j\varphi(k_j,u_j)+\psi(k_{\mathrm{end}})$ for any finite deterministic automaton. It is the
+maximum over the two runs of a two-state max-plus automaton.
+\end{proposition}
+
+This suggests nondeterministic, max-plus potentials.
+
+\begin{definition}[max-plus skeleton; intertwiner]\label{def:maxplus}
+A \emph{max-plus skeleton} is a complete nondeterministic automaton $N$ over $\Sigma$ with weights
+$\varphi$ on transitions and $\psi$ on final states. It defines $P_N(u)=\max$ over accepting runs of the
+total weight. An \emph{intertwiner} is a deterministic letter-to-letter transducer $\tau$ that reads,
+column by column, the column letter $c_j$ and the transition taken by a run of $N$ on $\toprow(c)$,
+and outputs a transition of $N$ on $\botrow(c_j)$. It is required, as a finite check on a product, to
+map runs on $u$ to accepting runs on $u'$.
+\end{definition}
+
+\begin{proposition}[proved here]\label{prop:intertwiner}
+For fixed $(N,\tau)$, the condition ``for every valid transition and every run $r$ of $N$ on $u$,
+$\mathrm{wt}(\tau(r))\ge\mathrm{wt}(r)+\sum_j(\chi(c_j)-\eta)-C$'' is one finite LP on the product of
+the window automaton, $N$ and $\tau$. Any feasible point satisfies
+$P_N(u')\ge P_N(u)+\sum_j(\chi(c_j)-\eta)-C$, so the strip bound holds with $P_N$. Deterministic
+skeletons are the case where $N$ is deterministic and $\tau$ is trivial.
+\end{proposition}
+
+\begin{remark}[a limit on max-plus certificates]\label{rem:obstruction}
+\Cref{prop:intertwiner} is no harder to solve than the deterministic LP, but it should not be expected
+to reproduce the queue. For the two-state automaton of \cref{prop:queue}, the run on $u'$ that
+dominates depends on whether the excess of the row above is at most $1$, which is a global comparison.
+No finite transducer, one-way or two-way (a bimachine), makes that choice. Max-plus certificates can
+therefore help only by spreading credit locally, for instance by recording that a stator-heavy run
+forces nearby dead cells, or at positive slack. Max-plus automata are also not always
+determinizable~\cite{Mohri97,AllauzenMohri}, and their equivalence is undecidable~\cite{Krob}. This is
+why we check fixed pairs $(N,\tau)$ by LP and never decide equivalence. Cost register automata~\cite{Alur13}
+compute such queues deterministically, but with unbounded register values, so they do not give a finite
+LP.
+\end{remark}
+
+\emph{Tropical tensor networks as a source of candidates.} A max-plus automaton with $K$ states read
+along a row is a translation-invariant max-plus matrix-product state of bond dimension
+$K$~\cite{LWZ21}. At positive temperature it becomes an ordinary positive weighted automaton, equivalently a
+linear second-order recurrent network~\cite{RLP19,BCLQ,Glasser19}, whose output is $e^{\beta P}$. Fitting the exact open-strip
+potentials (cores of up to $1.75\cdot10^8$ states on A3, $w\le12$) by such a model is a GPU regression
+problem, annealed in $\beta$. If the fit error stays bounded uniformly in $w$ at small $K$, the fitted
+$N$ is the first candidate for \cref{prop:intertwiner}. Otherwise the exact potentials are not
+compressible in this class, which is informative (\cref{q:mprank}).
+
+\subsection{What not to do with deep learning}
+
+\begin{itemize}
+\item \emph{Neural SAT guidance for HB boxes.} The line is stopped (ROADMAP, section~7). In general SAT
+benchmarks, learned guidance has given modest gains~\cite{SLBMDD,SB19}, while lookahead
+cube-and-conquer and symmetry breaking matter more~\cite{HKWB11}.
+\item \emph{Networks as certificates.} A network potential carries no guarantee for all widths unless
+it is discretized to a finite automaton and checked.
+\item \emph{Learning to optimize LPs from instance distributions}~\cite{Li24,CLWY23,Gasse19}. Our LPs
+arrive one at a time, each refining the last. Lifting (\cref{lem:lift}) provides, exactly and at no
+cost, the warm start that such a model would have to learn.
+\item \emph{Large models trained from scratch.} The alphabet has 16 letters and the relevant words have
+length $10^2$. Small models suffice; evaluation is the bottleneck, not capacity.
+\item \emph{Generative search for HB violators.} Falsification is saturated (ROADMAP, section~3).
+\end{itemize}
+
+% =====================================================================
+\section{Ground states: generative proposals with exact acceptance}\label{sec:ground}
+
+Programme~III asks whether the window set of density-$\frac12$ configurations is finite, in the strong
+form $A_\infty=A3$ \OS{conj:Ainf}. The one candidate for a new class is \code{0x09d4e}, which appears
+with frequency $6.5\cdot10^{-4}$ in the thin $3\times10$ fake once one extra class is admitted. Torus SAT
+with the window fixed failed its control (task~0.4). Two cheaper routes remain, and both keep the
+trust boundary: anything found is verified exactly, and nothing found proves nothing.
+
+\begin{enumerate}
+\item \emph{Fake realizability.} Take the bands of a fake that contain \code{0x09d4e} and ask SAT
+whether some vertically periodic period-two configuration of small period contains such a band as
+three consecutive rows. These instances are far smaller than tori with a single fixed window. A
+satisfiable instance is a genuine configuration, and a new class enters $A_\infty$ if its density is
+$\frac12$. A family of unsatisfiable instances is a reason for the next refinement.
+\item \emph{Grammar-based or learned generators.} The density-$\frac12$ ground states have positive
+entropy, at least $\log2/28$ per cell, coming from free choices of $4\times7$ still-life tiles and from
+independent rotor slots. A stochastic tiling grammar over these pieces, or a small generator trained on
+the 657 harvested ground states in the style of PatternBoost~\cite{CEWW,Wagner21}, can propose
+candidate configurations around a fixed \code{0x09d4e} window. Local SAT repair then completes them,
+and an exact Life check decides. The go/no-go control is the one task~0.4 failed: rediscover the known
+(7,4) witness with one of its windows fixed.
+\end{enumerate}
+
+We rank this below \cref{sec:maxplus,sec:temperature,sec:learning}. The strip programme decides the
+A3 sector without settling $A_\infty$, and the full problem would meet any new class as a binding fake
+anyway.
+
+% =====================================================================
+\section{Conjectures and questions}\label{sec:conjectures}
+
+Statements from~\cite{OS} that remain open (\OS{conj:strip, conj:bstrip, conj:FS, conj:sector,
+conj:Ainf}) are not repeated. The following are new, and each is testable with the tools above.
+
+\begin{conjecture}[extension depth suffices on A3]\label{conj:depth}
+There is $d\le5$ such that the skeleton $E^{\uparrow}_d\times E^{\downarrow}_d$, possibly refined by
+finitely many further features, has $\ETA=0$ on the A3 sector.
+\end{conjecture}
+
+\emph{Evidence.} On the 69-class sector the slack falls to $0$ at $d=4$. On A3 it is $0.01494$ at
+$d=1$ and approximately $0.012$ (unconverged) at $d=2$, close to the 69-class values at the same
+depths. \emph{Consequence.} Combined with \cref{prop:round} and (L3), the A3 sector theorem holds for
+all widths.
+
+\begin{conjecture}[the tight set is genuine]\label{conj:genuine}
+For the 69-class sector with the depth-4 extension skeleton, the tight set $T$ of \cref{prop:round}
+equals the union of the edge sets of the band cycles (\cref{prop:genuine}) of doubly periodic
+period-two configurations of density exactly $\frac12$ in the sector.
+\end{conjecture}
+
+The inclusion $\supseteq$ holds: such configurations give fakes of value $0$, which are optimal when
+$\ETA=0$, so their supports lie in $T$ by \cref{prop:round}(i). The conjecture is the reverse
+inclusion. It is decidable from the LP dual. If true, the exact certificate is tight exactly on known
+ground states and has slack elsewhere, which is the structure one would want to explain in a proof.
+
+\begin{question}[compressing extension on the full window set]\label{q:compress}
+What is $\ETA$ on the full window set for the exact depth-1 extension skeleton (112\,526 states; we
+expect its product to fit matrix-free on one GPU)? Is there a 1-sound automaton with at most 5\,000 states, combined
+with memory features of at most the same size, whose slack is within $10^{-3}$ of it?
+\end{question}
+
+\begin{question}[uniform max-plus rank of the exact potentials]\label{q:mprank}
+Let $P_w$ be the exact longest-path potential of the open strip of width $w$ on the A3 core. Is there a
+$K$ such that, for every $w$, some $K$-state max-plus automaton $N$ satisfies
+$\sup_{u}|P_w(u)-c_w-P_N(u)|\le C_0$ with $C_0$ independent of $w$? By \cref{prop:queue} and task~1.2,
+the analogous statement fails for deterministic additive potentials.
+\end{question}
+
+\begin{question}[zero-temperature entropy of fakes]\label{q:entropy}
+On the 69-class sector with the depth-4 skeleton, let $\mu^*_\beta$ be maximum-entropy fakes
+(\cref{cor:maxent}). Does $h(\mu^*_\beta)$ converge, as $\beta\to\infty$, to the largest entropy of a
+genuine density-$\frac12$ band measure? Under \cref{conj:genuine} this would connect the residual
+entropy of the ground states (Programme~III) to a quantity computed by the certificate solver.
+\end{question}
+
+\begin{question}[feature generality]\label{q:generality}
+Is there a set of at most ten semantic features, i.e.\ automata of at most $10^2$ states each that
+recognize band families up to phase and reflection, which together with depth-1 extension lowers the A3
+slack below that of 20 factor-automaton refinements? A positive answer would confirm that refinement
+is limited by feature generality (\cref{obs:diffuse}).
+\end{question}
+
+% =====================================================================
+\section{Plan}\label{sec:plan}
+
+The tasks extend the repository's ROADMAP, section~5. Costs are rough estimates of effort for the
+project's coding agent. Stopping rules say when to stop or re-plan.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}@{}}
+\caption{Tasks. G: compute and infrastructure; L: learning and compression; M: mathematics.}
+\label{tab:plan}\\
+\toprule
+\# & task & cost & decides / stop when \\
+\midrule
+\endfirsthead
+\toprule
+\# & task & cost & decides / stop when \\
+\midrule
+\endhead
+G.0 & Hold or cancel unit \code{12}; cancel \code{85}; move HB units to a CPU partition & minutes &
+GPUs free for strip work \\
+G.1 & Warm starts: pass the lifted $(\varphi,\psi,h)$ and dual into the GPU PDHG at each refinement
+(\cref{lem:lift}); default to GPU for LPs above $10^5$ edges & days & stop when a refinement step on the
+A3 depth-1 base takes $\le10\%$ of its current 1--1.5\,h \\
+G.2 & Exact verifier in C or CUDA: integer Howard plus a Bellman--Ford confirmation (\cref{sec:verify})
+& days & depth-4 69-class certificate verified in under a minute; agrees with \code{verify\_exact} \\
+G.3 & Exact $\eta=0$ certificate for the 69-class sector at depth 4 by rounding onto $A_{\hat T}$
+(\cref{prop:round}); SoPlex exact as fallback; then (L3) in Lean & 1--2 weeks & first all-width regular
+certificate of density exactly $\frac12$ on a sector; tests \cref{conj:genuine} \\
+G.4 & Compact C/CUDA product builder; matrix-free operators (\cref{sec:hardware}) & 2 weeks & products
+of $10^9$ edges on one GPU \\
+\midrule
+M.1 & A3 extension-depth sweep $d=2,3,4,5$ on GPU, warm-started through $E_d\times E_{d+1}$
+(\cref{conj:depth}) & weeks (GPU) & $\eta=0$ at some $d$ (go to G.3 on A3), or slack decreasing
+geometrically (continue), or a plateau with growing automata (combine with L.1 and L.4) \\
+M.2 & Max-plus skeletons with intertwiners on the 69-class sector (\cref{prop:intertwiner}) & 1 week &
+any gain over the deterministic skeleton of the same size; else drop \\
+M.3 & Analysis of the tight set at the depth-4 optimum (\cref{conj:genuine}) & days, after G.3 &
+decides \cref{conj:genuine} \\
+\midrule
+L.1 & Minimal separating pruning automata with the witness check (\cref{alg:sep,prop:dsound}); first
+the full set at depth 1, then A3 at depth $\ge3$ & 2 weeks & \cref{q:compress}; stop if no automaton
+with $\le5000$ states beats the full-set value without extension ($1/11$ uncoupled) \\
+L.2 & Column generation with Howard pricing and pool scoring (\cref{alg:cg,prop:pool}) in the
+refinement loop & 1--2 weeks & per-step gain at least that of factor refinement at equal skeleton size
+on the 69-class sector \\
+L.3 & Annealed pressure minimization and maximum-entropy fakes (\cref{alg:anneal}) & 2 weeks &
+time-to-slack against warm-started PDHG on the A3 depth-2 LP; keep the faster one \\
+L.4 & Program search for features with the project LLM (\cref{sec:funsearch}) & ongoing (GPU 2) &
+\cref{q:generality}; stop if 200 evaluated programs yield no feature with a positive pool score
+beyond the factor automata \\
+L.5 & Neural discriminators with discrete bottlenecks (\cref{sec:neural}) & exploratory & go/no-go on
+the 69-class sector within ten runs \\
+L.6 & Tropical tensor-network fits of the exact strip potentials (\cref{sec:tropical}) & exploratory &
+\cref{q:mprank} \\
+\midrule
+P.4 & Fake realizability and generative proposals for \code{0x09d4e} (\cref{sec:ground}) & low
+priority & control: rediscover the (7,4) witness \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Decision tree.}
+\begin{enumerate}
+\item \emph{G.0--G.2 first.} They are cheap and multiply the speed of everything else.
+\item \emph{G.3 succeeds:} the (L3) pipeline is validated on a realistic certificate, and the repository
+has its first all-width regular theorem of density exactly $\frac12$ on a sector. Its tight set decides
+\cref{conj:genuine}.
+\item \emph{M.1 reaches $\eta=0$ on A3:} apply G.3 and (L3) to A3. This is the A3 sector theorem for all
+widths, task~2.1 of the ROADMAP restricted to A3. Then move to the full set (task~1.3), where L.1 is
+the prerequisite.
+\item \emph{M.1 plateaus at $\eta>0$ with automata growing faster than the slack falls:} the extension
+property alone does not suffice on A3. Combine depth with the semantic features of L.4 and with L.1
+pruning at higher depth. If the plateau persists and the binding fakes decode to new genuine dense
+strips, that is evidence for the ``complex case'' of \OS{\S3.3}: record it and turn to the infinitary
+routes of \OS{\S7.5}.
+\item \emph{Full set:} the binding fakes lie outside A3 (log, 2026-12-04), so the full set needs its
+own features. If L.1 cannot compress depth-1 extension (\cref{q:compress} negative), classify the
+full-set fakes with Programme~III tools first.
+\end{enumerate}
+
+\paragraph{Additions to the stop list.}
+\begin{itemize}
+\item Thin-window staircase units beyond those running, unless a branch above calls for them.
+\item Refinement loops that re-solve from scratch, and Python-built products above $10^7$ edges.
+\item Neural SAT guidance; further HB box and torus units (already stopped).
+\end{itemize}
+
+% =====================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+The project has the right kind of argument, a finite-state certificate checked by one LP for all
+widths, and it has passed its known-answer test. What limits it now is not the size of the remaining
+search but how the search is run.
+\begin{itemize}
+\item The LP runs on the wrong processor, from scratch each time.
+\item Verification takes as long as the solve.
+\item The exact certificate is blocked by where rounding happens.
+\item Refinement adds features that do not generalize across the families of fakes they are meant to
+remove.
+\end{itemize}
+
+The max-plus view (\cref{sec:maxplus}) makes the certificate a function of the letter potentials alone.
+That gives exact verification by cycle means, warm starts by lifting, column generation whose columns
+are the fakes, and exact rounding onto the tight subspace. The thermodynamic view (\cref{sec:temperature})
+turns the search into smooth convex optimization on GPUs, with maximum-entropy fakes as richer
+counterexamples. The two-sample view (\cref{sec:learning}) says what a learned feature must do and why
+learning cannot compromise soundness. It makes automata learning (separating automata accepted by a
+witness simulation) and LLM program search the natural tools, with neural discriminators and tropical
+tensor networks as exploratory options.
+
+The most likely theorem in the near term is the exact all-width certificate on the 69-class sector. The
+most likely decisive computation is the A3 extension-depth sweep at GPU scale. Both are within reach of
+the hardware the project already has.
+
+% =====================================================================
+\appendix
+\section{Proofs}\label{app:proofs}
+
+Throughout, $\Pp=\Pp_\Sk$ is the trimmed product graph and $\Pint$ its interior part. Every cycle of
+$\Pp$ lies in $\Pint$: the first two letters are read once, and the sink has no outgoing edges. For a
+source--sink path $p$ write
+\[
+\mathcal W_\eta(p)=\sum_{e\in p\cap\Pint}\big(w_\varphi(e)-\eta\big)+\sum_{e\in p\setminus\Pint}b(e),
+\]
+where $b(e)$ collects the letter-potential terms of the first two letters and the terms
+$\psi(k)-\psi(k')$ at the sink edge. If $p$ is the path of a transition $c_0\cdots c_{w+1}$, the edge
+reading $c_j$ contributes $\varphi(k_j,\toprow c_j)-\varphi(k'_j,\botrow c_j)$, and the interior edges
+carry the excess of the $w$ interior windows. Hence
+\begin{equation}\label{eq:pathweight}
+\mathcal W_\eta(p)=P(u)-P(u')+\textstyle\sum_{j=1}^w(\chi(c_j)-\eta),
+\end{equation}
+and~\eqref{eq:cert} is equivalent to $\mathcal W_\eta(p)\le C$ for all source--sink paths. The source--sink
+paths are exactly the transitions whose runs avoid reject states, because edges are windows of $W$ and
+transitions into reject states are dropped.
+
+\begin{proof}[Proof of \cref{prop:elim}]
+(a) Let $\eta\ge\Lambda_\Sk(\varphi)$ and $\psi=0$. Every cycle has
+$\sum_{e\in\gamma}(w_\varphi(e)-\eta)\le0$. Removing cycles from a path therefore does not decrease
+$\mathcal W_\eta$, so $\sup_p\mathcal W_\eta(p)$ equals a maximum over the finitely many simple paths.
+Take $C$ to be this maximum.
+
+Conversely, let $(\varphi,\psi,\eta,C)$ be a certificate and suppose that a cycle $\gamma$ has mean
+$m>\eta$. Since $\Pp$ is trimmed, there are paths $p$ from the source to $\gamma$ and $q$ from $\gamma$
+to the sink. The paths $p\gamma^nq$ are transitions of growing width, and
+$\mathcal W_\eta(p\gamma^nq)=\mathcal W_\eta(p)+\mathcal W_\eta(q)+n|\gamma|(m-\eta)\to\infty$,
+contradicting $\mathcal W_\eta\le C$.
+
+(b) By (a), $\ETA(\Sk)=\inf_\varphi\Lambda_\Sk(\varphi)$. Every closed walk decomposes into simple
+cycles, and its mean is a weighted average of theirs, so the maximum in \cref{def:Lambda} is attained
+on one of the finitely many simple cycles. Each simple cycle contributes an affine function of
+$\varphi$. Hence $\Lambda_\Sk$ is convex and piecewise linear, and $\inf_\varphi\Lambda_\Sk$ is the
+value of the finite LP $\min\{\eta:\eta\ge L_\gamma(\varphi)\ \forall\gamma\ \text{simple}\}$, which is
+attained when finite.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:dual}]
+On a finite graph, potentials $h$ with $h(t_e)\ge h(s_e)+w_\varphi(e)-\eta$ for all edges exist if and
+only if no cycle has positive total weight $w_\varphi-\eta$ (take longest-path values from a virtual
+source joined to every vertex by weight-zero edges). By \cref{prop:elim},
+\[
+\ETA(\Sk)=\min\big\{\eta:\ \eta+h(t_e)-h(s_e)-\varphi(k_e,\toprow c_e)+\varphi(k'_e,\botrow c_e)\ge\chi_e
+\ \ \forall e\in E(\Pint)\big\},
+\]
+with $\eta,h,\varphi$ free. The LP dual has a variable $x_e\ge0$ per edge and maximizes
+$\sum_e\chi_ex_e$. The column of $\eta$ gives $\sum_ex_e=1$, the columns of $h$ give flow conservation,
+and the columns of $\varphi$ give $Mx=0$. So the dual feasible set is the set of fakes. The primal is
+feasible ($\varphi=0$, $h=0$, $\eta=\max\chi$). If a fake exists, strong duality gives equality.
+Otherwise the primal is unbounded.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:genuine}]
+Let $X$ have horizontal period $p$ and vertical period $q$. For a row index $i\in\Z/q$ let
+$c^{(i)}=(c^{(i)}_j)_{j\ge0}$ be the column letters of rows $(i-1,i,i+1)$. They are $p$-periodic, and
+all their windows lie in $W$. Reading $c^{(i)}$ from the source, the product vertex
+$(c_{j-1},c_j,k_j,k'_j)$ is a function of its predecessor and of the $p$-periodic input. So the pair
+$(j\bmod p,\text{vertex}_j)$ is eventually periodic, and the walk ends in a closed walk $\gamma_i$ of
+$\Pint$. This walk is reachable by construction and avoids reject states by hypothesis. It is
+co-reachable, because truncating a valid row at any column is again a valid transition. Let $x^{(i)}$
+be the normalized edge-occupation vector of $\gamma_i$. Its value is the mean excess of row $i$ over a
+period.
+
+Its top marginal is the (state, letter) frequency vector $s(R_{i-1,i})$ of the periodic part of the run
+of $\Sk$, started at $k_0$, on the row-pair sequence of rows $(i-1,i)$. Its bottom marginal is
+$s(R_{i,i+1})$. The two copies run the same deterministic automaton from the same start state, so the
+bottom marginal of band $i-1$ and the top marginal of band $i$ are the same vector. Put
+$x=\frac1q\sum_ix^{(i)}$. Then $Mx=\frac1q\sum_{i\in\Z/q}\big(s(R_{i-1,i})-s(R_{i,i+1})\big)=0$ by
+telescoping. Its value is the mean excess per cell, $e(X)$. The rest follows from \cref{prop:dual}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:lift}]
+Extend $\pi$ to vertices by $(a,b,k,k')\mapsto(a,b,\pi k,\pi k')$. Since $\pi$ commutes with
+transitions into non-reject states and maps non-reject states to non-reject states, an edge of
+$\Pp_{\Sk'}$ maps to an edge of $\Pp_\Sk$ with the same window and letter. Paths map to paths, so
+reachability and co-reachability are preserved, and $w_{\varphi\circ\pi}(e')=w_\varphi(\pi e')$.
+
+(i) A cycle of $\Pint_{\Sk'}$ maps to a closed walk of $\Pint_\Sk$ with the same mean, which is at most
+$\Lambda_\Sk(\varphi)$. Taking infima, $\ETA(\Sk')\le\ETA(\Sk)$.
+
+(ii) A source--sink path $p'$ of $\Pp_{\Sk'}$ maps to one of $\Pp_\Sk$ with the same weight, the
+boundary terms included, so $\mathcal W_\eta(p')=\mathcal W_\eta(\pi p')\le C$.
+
+(iii) The push-forward $(\pi_*x')_e=\sum_{\pi e'=e}x'_{e'}$ is a nonnegative circulation of mass $1$ with
+the same value. Its discrepancy is
+$(M\pi_*x')_{(k,g)}=\sum_{\pi k''=k}(M'x')_{(k'',g)}=0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:cg}]
+(i) An optimal $\alpha$ for the master gives $x=\sum_\gamma\alpha_\gamma\mathbf 1_\gamma/|\gamma|$, a
+normalized circulation with $Mx=\sum\alpha_\gamma m(\gamma)=0$. This is a fake, so
+$\mathrm{RM}(\Gamma)\le\ETA(\Sk)$ by \cref{prop:dual}. The upper bound is \cref{prop:elim}(b).
+(ii) By finite LP duality, $\eta_\Gamma=\mathrm{RM}(\Gamma)\ge L_\gamma(\varphi_\Gamma)$ for all
+$\gamma\in\Gamma$, where $L_\gamma(\varphi)=\bar\chi(\gamma)+\langle\varphi,m(\gamma)\rangle$. A simple
+cycle with $L_{\gamma^*}(\varphi_\Gamma)=\Lambda_\Sk(\varphi_\Gamma)>\mathrm{RM}(\Gamma)$ therefore lies
+outside $\Gamma$.
+(iii) Each step adds a new simple cycle, and there are finitely many. When no cycle is added,
+$\Lambda_\Sk(\varphi_\Gamma)=\mathrm{RM}(\Gamma)$, and (i) gives equality with $\ETA(\Sk)$. The master
+must be feasible at the start. The $q$ band cycles of one genuine doubly periodic configuration suffice
+(\cref{prop:genuine}).
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:round}]
+Write the constraints as
+$g_e(\eta,\varphi,h)=\eta+h(t_e)-h(s_e)-\varphi(k_e,\toprow c_e)+\varphi(k'_e,\botrow c_e)-\chi_e\ge0$
+and minimize $\eta$. When $\ETA=0$, the optimal primal set is $\{0\}\times\Omega$ and the optimal dual
+set is the set of optimal fakes.
+
+(i) By the Goldman--Tucker theorem~\cite{GoldmanTucker} there is a strictly complementary pair of optimal
+solutions: for every $e$, exactly one of $g_e>0$ and $x_e>0$ holds. If some optimal fake has $x_e>0$,
+complementary slackness forces $g_e=0$ on all of $\Omega$. If $g_e=0$ on all of $\Omega$, the strictly
+complementary dual has $x_e>0$. So $T$ is the union of the supports of the optimal fakes.
+
+(ii) The strictly complementary primal point $(\varphi^\circ,h^\circ)$ has $g_e>0$ for every
+$e\notin T$. Let $s_{\min}$ be the minimum of these values.
+
+(iii) On $A_T$ the constraints in $T$ hold with equality. For $e\notin T$, $g_e$ depends on at most
+four coordinates, each with coefficient $\pm1$. Hence
+$|g_e(\varphi,h)-g_e(\varphi^\circ,h^\circ)|\le4\|(\varphi,h)-(\varphi^\circ,h^\circ)\|_\infty<s_{\min}$,
+so $g_e>0$. $A_T$ contains $(\varphi^\circ,h^\circ)$ and is cut out by equations with rational
+coefficients, so its rational points are dense in it.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:pressure}]
+We use three standard facts about the edge shift of a finite graph $G$ with a function $f$ on edges.
+\begin{itemize}
+\item[(F1)] The variational principle: $\log\rho(A_f)=\sup_\mu\{h(\mu)+\int f\,d\mu\}$ over invariant
+probability measures, where $(A_f)_{uv}=\sum_{e:u\to v}e^{f(e)}$~\cite[\S8.3, \S9]{Walters}.
+\item[(F2)] The edge-occupation vectors of invariant measures are the normalized circulations, whose
+extreme points are the normalized simple cycles. Hence $\sup_\mu\int f\,d\mu$ is the maximum cycle mean.
+\item[(F3)] $0\le h(\mu)\le h_{\mathrm{top}}$ for every invariant $\mu$.
+\end{itemize}
+(i) By (F1), $P_\beta(\varphi)=\sup_\mu\{h(\mu)/\beta+\int w_\varphi\,d\mu\}$. The measure on a maximal
+cycle gives the lower bound by (F2), and (F3) gives the upper bound. Each term is nonincreasing in
+$\beta$, so the supremum is too.
+(ii) $\int w_\varphi\,d\mu$ is affine in $\varphi$, so $P_\beta$ is a supremum of affine functions.
+Kingman's theorem~\cite{Kingman} gives the same conclusion directly.
+(iii) If $\Pint$ is strongly connected, $A_\beta$ is irreducible and $\rho$ is a simple eigenvalue with
+positive Perron vectors. It is therefore analytic in the entries, with
+$d\rho=\ell^{\mathsf T}(dA)r/\ell^{\mathsf T}r$. Since
+$\partial w_e/\partial\varphi(k,g)=\mathbf 1[k_e=k,\toprow c_e=g]-\mathbf 1[k'_e=k,\botrow c_e=g]$,
+\[
+\frac{\partial P_\beta}{\partial\varphi(k,g)}=\frac1{\beta\rho}\sum_e\frac{\ell_{s_e}\,\beta
+e^{\beta w_e}\,r_{t_e}}{\ell^{\mathsf T}r}\,\frac{\partial w_e}{\partial\varphi(k,g)}=(M\mu_\beta)_{(k,g)}.
+\]
+Here $\mu_\beta$ is a probability on edges, since $\sum_e\ell_{s_e}e^{\beta w_e}r_{t_e}=\ell^{\mathsf
+T}A_\beta r=\rho\,\ell^{\mathsf T}r$. It is the edge marginal of the Parry measure, the unique
+equilibrium state~\cite{Walters,ParryPollicott}.
+(iv) Take infima over $\varphi$ in (i) and use \cref{prop:elim}(b).
+(v) For strongly connected $\Pint$ this is Brémont's theorem on the convergence of equilibrium measures
+of locally constant potentials at zero temperature~\cite{Bremont}; see also~\cite{CGU}. Every weak limit
+maximizes $\int w_\varphi$, because $\int w_\varphi\,d\mu_\beta\ge P_\beta(\varphi)-h_{\mathrm{top}}/\beta
+\ge\Lambda_\Sk(\varphi)-h_{\mathrm{top}}/\beta$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:maxent}]
+Let $\mathcal M$ be the compact convex set of invariant probability measures, and set
+$F(\varphi,\mu)=\int\chi\,d\mu+\langle\varphi,M\mu\rangle+h(\mu)/\beta$. Then
+$\int w_\varphi\,d\mu=\int\chi\,d\mu+\langle\varphi,M\mu\rangle$, so $P_\beta(\varphi)=\sup_\mu
+F(\varphi,\mu)$ by (F1). $F$ is affine in $\varphi$. It is concave and upper semicontinuous in $\mu$,
+since entropy is affine and upper semicontinuous on $\mathcal M$ for expansive maps~\cite[Thms.~8.1,
+8.2]{Walters}. Sion's theorem~\cite{Sion} gives
+$\inf_\varphi\sup_\mu F=\sup_\mu\inf_\varphi F$. Now $\inf_\varphi F(\varphi,\mu)=-\infty$ unless
+$M\mu=0$, in which case it equals $\int\chi\,d\mu+h(\mu)/\beta$. The set $\{M\mu=0\}$ is compact and $F$
+is upper semicontinuous, so the supremum is attained. For accumulation points, a maximizer $\mu_\beta$
+satisfies $\int\chi\,d\mu_\beta\ge\inf_\varphi P_\beta-h_{\mathrm{top}}/\beta\ge\ETA-h_{\mathrm{top}}/\beta$.
+A weak limit therefore satisfies $M\mu=0$ and $\int\chi\,d\mu\ge\ETA$, so its edge occupation is an
+optimal fake by \cref{prop:dual}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:dsound}]
+(i) Let $\tau_0\cdots\tau_{w+1}$ be accepted by $T^{\uparrow}_d$, and let $a_j$ be the state of $A$ after
+reading $\pi(\tau_0)\cdots\pi(\tau_j)$. By induction on $j$, $(\tau_{j-1},\tau_j,a_j)\in\mathcal R$. The
+first two tall columns are unconstrained, so $(\tau_0,\tau_1,a_1)$ is a start triple. Each step reads a
+valid triple. Since no triple of $\mathcal R$ rejects, $A$ never rejects the projection, so $A$ is
+$d$-sound. The set $\mathcal R$ contains the start relation and is closed under steps of the witness
+automaton, with $A$ alive. That is the hypothesis of a simulation lemma of the form of
+\lean{alive\_of\_simulation}. Every period-two configuration has tall columns passing \lean{tallValid}
+(\lean{tallValid\_of\_period2}), so its row pairs keep $A$ alive.
+(ii) A path to a rejecting triple is a valid tall word whose projection $A$ rejects.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:pool}]
+The projection of $\gamma^\Fk$ to $\Pp_\Sk$ traverses $\gamma$ a whole number of times. Its mean excess
+is therefore $\bar\chi(\gamma)$, and its discrepancy summed over $\Fk$-states is $m(\gamma)$. A feasible
+$\alpha$ for $\mathrm{RM}_{\Sk\times\Fk}(\Gamma^\Fk)$ is then feasible for $\mathrm{RM}_\Sk(\Gamma)$ with
+the same value. The lifted cycles lie in the trimmed product: they are reachable through the lift of
+$p$, and every interior vertex has a sink edge. So a feasible $\alpha$ is also a fake of $\Sk\times\Fk$,
+and \cref{prop:dual} applies.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:queue}]
+Suppose $f(u)=\sum_j\varphi(k_j,u_j)+\psi(k_{\mathrm{end}})$ for an automaton with $K$ states. Among
+$a^1,\dots,a^{K+1}$, two prefixes $a^n$ and $a^{n'}$ with $1\le n<n'$ reach the same state. Then for
+every $m\ge0$ the runs on $a^nb^m$ and $a^{n'}b^m$ agree after the prefix, so
+$f(a^nb^m)-f(a^{n'}b^m)$ does not depend on $m$. But it equals $(n-1)-(n'-1)\ne0$ for $m=0$, and $0$
+for $m\ge n'$, a contradiction. For the second statement, take two initial and final states $A,B$ with
+no transitions between them. $A$ has weight $0$ on every letter. $B$ has weight $\alpha(g)$ on $g$ and
+final weight $-1$. Then $P_N(u)=\max(0,\sum\alpha(u_j)-1)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:intertwiner}]
+The product has vertices (last two column letters, top state $q$, bottom state $\hat q$, transducer
+state $z$). For each window $(a,b,c)\in W$ and each transition $\delta$ of $N$ from $q$ on
+$\toprow(c)$, $\tau$ in state $z$ outputs a transition $\delta'$ from $\hat q$ on $\botrow(c)$ and moves to
+$z'$. Impose
+$h(\text{target})\ge h(\text{source})+\chi(b)-\eta+\varphi(\delta)-\varphi(\delta')$, the analogous
+boundary and final-weight constraints, and $h(\text{sink})\ge-C$. This is a finite LP. The structural
+requirement on $\tau$ (its output is always a transition of $N$ from $\hat q$, and ends in a final
+state) is a finite check on the same product.
+
+Given a valid transition $u\to u'$, completeness gives an accepting run $r$ on $u$ attaining $P_N(u)$.
+Reading $(c_j,r_j)$, $\tau$ produces an accepting run $r'$ on $u'$, and the constraints summed along
+the corresponding path give $\mathrm{wt}(r')\ge\mathrm{wt}(r)+\sum(\chi-\eta)-C$. Hence
+$P_N(u')\ge P_N(u)+\sum(\chi-\eta)-C$. The proof of the strip bound \OS{thm:stripbound} uses only this
+inequality and the bound $|P|=O(w)$ on rows of width $w$, which holds for $P_N$.
+\end{proof}
+
+% =====================================================================
+\begin{thebibliography}{99}\small
+
+\bibitem{ACDE}
+D.~L. Applegate, W.~Cook, S.~Dash and D.~G. Espinoza, Exact solutions to linear programming problems,
+\emph{Oper. Res. Lett.} \textbf{35} (2007), no.~6, 693--699.
+
+\bibitem{ADHLLOS21}
+D.~Applegate, M.~D\'iaz, O.~Hinder, H.~Lu, M.~Lubin, B.~O'Donoghue and W.~Schudy, Practical
+large-scale linear programming using primal-dual hybrid gradient, in \emph{Advances in Neural Information
+Processing Systems} \textbf{34} (2021), 20243--20257.
+
+\bibitem{AHLL23}
+D.~Applegate, O.~Hinder, H.~Lu and M.~Lubin, Faster first-order primal-dual methods for linear
+programming using restarts and sharpness, \emph{Math. Program.} \textbf{201} (2023), 133--184.
+
+\bibitem{PDLP25}
+D.~Applegate, M.~D\'iaz, O.~Hinder, H.~Lu, M.~Lubin, B.~O'Donoghue and W.~Schudy, PDLP: A practical
+first-order method for large-scale linear programming, preprint (2025), \arxiv{2501.07018}.
+
+\bibitem{ABG}
+M.~Akian, R.~Bapat and S.~Gaubert, Asymptotics of the Perron eigenvalue and eigenvector using
+max-algebra, \emph{C. R. Acad. Sci. Paris S\'er. I Math.} \textbf{327} (1998), no.~11, 927--932.
+
+\bibitem{AllauzenMohri}
+C.~Allauzen and M.~Mohri, Efficient algorithms for testing the twins property, \emph{J. Autom. Lang.
+Comb.} \textbf{8} (2003), no.~2, 117--144.
+
+\bibitem{Alur13}
+R.~Alur, L.~D'Antoni, J.~Deshmukh, M.~Raghothaman and Y.~Yuan, Regular functions and cost register
+automata, in \emph{Proc. 28th IEEE Symp. Logic in Computer Science (LICS)}, 2013, 13--22.
+
+\bibitem{Angluin}
+D.~Angluin, Learning regular sets from queries and counterexamples, \emph{Inform. and Comput.}
+\textbf{75} (1987), no.~2, 87--106.
+
+\bibitem{WGAN}
+M.~Arjovsky, S.~Chintala and L.~Bottou, Wasserstein generative adversarial networks, in \emph{Proc. 34th
+Int. Conf. Machine Learning (ICML)}, PMLR \textbf{70} (2017), 214--223.
+
+\bibitem{BCOQ}
+F.~Baccelli, G.~Cohen, G.~J. Olsder and J.-P. Quadrat, \emph{Synchronization and Linearity: An Algebra for
+Discrete Event Systems}, Wiley, Chichester, 1992.
+
+\bibitem{BCLQ}
+B.~Balle, X.~Carreras, F.~M. Luque and A.~Quattoni, Spectral learning of weighted automata,
+\emph{Mach. Learn.} \textbf{96} (2014), 33--63.
+
+\bibitem{SCIP9}
+S.~Bolusani et al., The SCIP Optimization Suite 9.0, preprint (2024), \arxiv{2402.17702}. (SoPlex exact
+mode: \url{https://soplex.zib.de/doc/html/EXACT.php}.)
+
+\bibitem{BHMN22}
+J.~Brakensiek, M.~Heule, J.~Mackey and D.~Narv\'aez, The resolution of Keller's conjecture, \emph{J.
+Automat. Reason.} \textbf{66} (2022), 277--300.
+
+\bibitem{Bremont}
+J.~Br\'emont, Gibbs measures at temperature zero, \emph{Nonlinearity} \textbf{16} (2003), no.~2,
+419--426. \doi{10.1088/0951-7715/16/2/303}.
+
+\bibitem{Butkovic}
+P.~Butkovi\v{c}, \emph{Max-linear Systems: Theory and Algorithms}, Springer, London, 2010.
+
+\bibitem{ChambollePock}
+A.~Chambolle and T.~Pock, A first-order primal-dual algorithm for convex problems with applications to
+imaging, \emph{J. Math. Imaging Vision} \textbf{40} (2011), 120--145.
+
+\bibitem{CEWW}
+F.~Charton, J.~S. Ellenberg, A.~Z. Wagner and G.~Williamson, PatternBoost: Constructions in mathematics
+with a little help from AI, preprint (2024), \arxiv{2411.00566}.
+
+\bibitem{CGU}
+J.-R. Chazottes, J.-M. Gambaudo and E.~Ugalde, Zero-temperature limit of one-dimensional Gibbs states via
+renormalization: the case of locally constant potentials, \emph{Ergodic Theory Dynam. Systems}
+\textbf{31} (2011), 1109--1161.
+
+\bibitem{CSYZZ}
+K.~Chen, D.~Sun, Y.~Yuan, G.~Zhang and X.~Zhao, HPR-LP: An implementation of an HPR method for solving
+linear programming, \emph{Math. Program. Comput.} (2025). \doi{10.1007/s12532-025-00292-0}.
+
+\bibitem{CFCTW}
+Y.-F. Chen, A.~Farzan, E.~M. Clarke, Y.-K. Tsay and B.-Y. Wang, Learning minimal separating DFA's for
+compositional verification, in \emph{TACAS 2009}, Lecture Notes in Comput. Sci. \textbf{5505},
+Springer, 2009, 31--45.
+
+\bibitem{CLWY23}
+Z.~Chen, J.~Liu, X.~Wang and W.~Yin, On representing linear programs by graph neural networks, in
+\emph{Int. Conf. Learning Representations (ICLR)}, 2023.
+
+\bibitem{CRG19}
+Y.-C. Chang, N.~Roohi and S.~Gao, Neural Lyapunov control, in \emph{Advances in Neural Information
+Processing Systems} \textbf{32} (2019).
+
+\bibitem{CEGAR}
+E.~Clarke, O.~Grumberg, S.~Jha, Y.~Lu and H.~Veith, Counterexample-guided abstraction refinement, in
+\emph{Computer Aided Verification (CAV 2000)}, Lecture Notes in Comput. Sci. \textbf{1855}, Springer,
+2000, 154--169.
+
+\bibitem{CGP}
+J.~M. Cobleigh, D.~Giannakopoulou and C.~S. P\u{a}s\u{a}reanu, Learning assumptions for compositional
+verification, in \emph{TACAS 2003}, Lecture Notes in Comput. Sci. \textbf{2619}, Springer, 2003,
+331--346.
+
+\bibitem{CCGMQ}
+J.~Cochet-Terrasson, G.~Cohen, S.~Gaubert, M.~McGettrick and J.-P. Quadrat, Numerical computation of
+spectral elements in max-plus algebra, in \emph{Proc. IFAC Conf. System Structure and Control (SSC'98)},
+Nantes, 1998.
+
+\bibitem{DantzigWolfe}
+G.~B. Dantzig and P.~Wolfe, Decomposition principle for linear programs, \emph{Oper. Res.} \textbf{8}
+(1960), 101--111.
+
+\bibitem{Dasdan}
+A.~Dasdan, Experimental analysis of the fastest optimum cycle ratio and mean algorithms, \emph{ACM Trans.
+Des. Autom. Electron. Syst.} \textbf{9} (2004), no.~4, 385--418. \doi{10.1145/1027084.1027085}.
+
+\bibitem{DIG}
+A.~Dasdan, S.~S. Irani and R.~K. Gupta, Efficient algorithms for optimum cycle mean and optimum cost to
+time ratio problems, in \emph{Proc. 36th Design Automation Conf. (DAC)}, 1999, 37--42.
+
+\bibitem{Davidson}
+A.~Davidson, S.~Baxter, M.~Garland and J.~D. Owens, Work-efficient parallel GPU methods for single-source
+shortest paths, in \emph{Proc. IEEE Int. Parallel and Distributed Processing Symp. (IPDPS)}, 2014,
+349--359.
+
+\bibitem{DGF23}
+C.~Dawson, S.~Gao and C.~Fan, Safe control with learned certificates: a survey of neural Lyapunov,
+barrier, and contraction methods for robotics and control, \emph{IEEE Trans. Robot.} \textbf{39} (2023),
+no.~3, 1749--1767.
+
+\bibitem{DLS24}
+D.~Dell'Erba, Y.~Li and S.~Schewe, DFAMiner: Mining minimal separating DFAs from labelled samples, in
+\emph{Formal Methods (FM 2024)}, Lecture Notes in Comput. Sci. \textbf{14934}, Springer, 2024, 48--66.
+
+\bibitem{deMouraUllrich}
+L.~de~Moura and S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated
+Deduction -- CADE 28}, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, 625--635.
+
+\bibitem{duMerle}
+O.~du~Merle, D.~Villeneuve, J.~Desrosiers and P.~Hansen, Stabilized column generation, \emph{Discrete
+Math.} \textbf{194} (1999), 229--237.
+
+\bibitem{Elkies}
+N.~D. Elkies, The still-life density problem and its generalizations, in \emph{Voronoi's Impact on Modern
+Science, Book~I}, Inst. Math., Kyiv, 1998, 228--253; \arxiv{math/9905194}.
+
+\bibitem{Gasse19}
+M.~Gasse, D.~Ch\'etelat, N.~Ferroni, L.~Charlin and A.~Lodi, Exact combinatorial optimization with graph
+convolutional neural networks, in \emph{Advances in Neural Information Processing Systems} \textbf{32}
+(2019).
+
+\bibitem{GGSTW25}
+B.~Georgiev, J.~G\'omez-Serrano, T.~Tao and A.~Z. Wagner, Mathematical exploration and discovery at
+scale, preprint (2025), \arxiv{2511.02864}.
+
+\bibitem{Glasser19}
+I.~Glasser, R.~Sweke, N.~Pancotti, J.~Eisert and J.~I. Cirac, Expressive power of tensor-network
+factorizations for probabilistic modeling, in \emph{Advances in Neural Information Processing Systems}
+\textbf{32} (2019).
+
+\bibitem{GSW}
+A.~M. Gleixner, D.~E. Steffy and K.~Wolter, Iterative refinement for linear programming, \emph{INFORMS
+J. Comput.} \textbf{28} (2016), no.~3, 449--464. \doi{10.1287/ijoc.2016.0692}.
+
+\bibitem{GoLDC}
+maomlab, \emph{game\_of\_life\_density\_conjecture}, GitHub repository, commit \code{c57d931}
+(5 December 2026), \url{https://github.com/maomlab/game_of_life_density_conjecture}.
+
+\bibitem{GoldmanTucker}
+A.~J. Goldman and A.~W. Tucker, Theory of linear programming, in \emph{Linear Inequalities and Related
+Systems}, Ann. of Math. Stud. \textbf{38}, Princeton Univ. Press, 1956, 53--97.
+
+\bibitem{GAN}
+I.~Goodfellow, J.~Pouget-Abadie, M.~Mirza, B.~Xu, D.~Warde-Farley, S.~Ozair, A.~Courville and Y.~Bengio,
+Generative adversarial nets, in \emph{Advances in Neural Information Processing Systems} \textbf{27}
+(2014).
+
+\bibitem{GulerYe}
+O.~G\"uler and Y.~Ye, Convergence behavior of interior-point algorithms, \emph{Math. Program.}
+\textbf{60} (1993), 215--228.
+
+\bibitem{Hales17}
+T.~Hales et al., A formal proof of the Kepler conjecture, \emph{Forum Math. Pi} \textbf{5} (2017), e2.
+
+\bibitem{HeuleVerwer}
+M.~J.~H. Heule and S.~Verwer, Exact DFA identification using SAT solvers, in \emph{Grammatical Inference:
+Theoretical Results and Applications (ICGI 2010)}, Lecture Notes in Comput. Sci. \textbf{6339},
+Springer, 2010, 66--79.
+
+\bibitem{HKWB11}
+M.~J.~H. Heule, O.~Kullmann, S.~Wieringa and A.~Biere, Cube and conquer: guiding CDCL SAT solvers by
+lookaheads, in \emph{Hardware and Software: Verification and Testing (HVC 2011)}, Lecture Notes in
+Comput. Sci. \textbf{7261}, Springer, 2012, 50--65.
+
+\bibitem{HKM16}
+M.~J.~H. Heule, O.~Kullmann and V.~W. Marek, Solving and verifying the Boolean Pythagorean triples problem
+via cube-and-conquer, in \emph{SAT 2016}, Lecture Notes in Comput. Sci. \textbf{9710}, Springer, 2016,
+228--245.
+
+\bibitem{HS24}
+M.~J.~H. Heule and M.~Scheucher, Happy ending: An empty hexagon in every set of 30 points, in \emph{TACAS
+2024}, Lecture Notes in Comput. Sci. \textbf{14570}, Springer, 2024, 61--80.
+
+\bibitem{JGP17}
+E.~Jang, S.~Gu and B.~Poole, Categorical reparameterization with Gumbel-softmax, in \emph{Int. Conf.
+Learning Representations (ICLR)}, 2017.
+
+\bibitem{Jenkinson}
+O.~Jenkinson, Ergodic optimization in dynamical systems, \emph{Ergodic Theory Dynam. Systems}
+\textbf{39} (2019), 2593--2618.
+
+\bibitem{Karp}
+R.~M. Karp, A characterization of the minimum cycle mean in a digraph, \emph{Discrete Math.} \textbf{23}
+(1978), 309--311.
+
+\bibitem{Kingman}
+J.~F.~C. Kingman, A convexity property of positive matrices, \emph{Quart. J. Math. Oxford Ser.~(2)}
+\textbf{12} (1961), 283--284.
+
+\bibitem{KGF19}
+A.~Koul, S.~Greydanus and A.~Fern, Learning finite state representations of recurrent policy networks,
+in \emph{Int. Conf. Learning Representations (ICLR)}, 2019; \arxiv{1811.12530}.
+
+\bibitem{Krob}
+D.~Krob, The equality problem for rational series with multiplicities in the tropical semiring is
+undecidable, \emph{Internat. J. Algebra Comput.} \textbf{4} (1994), no.~3, 405--425.
+
+\bibitem{Li24}
+B.~Li, L.~Yang, Y.~Chen, S.~Wang, H.~Mao, Q.~Chen, Y.~Ma, A.~Wang, T.~Ding, J.~Tang and R.~Sun,
+PDHG-unrolled learning-to-optimize method for large-scale linear programming, in \emph{Proc. 41st Int.
+Conf. Machine Learning (ICML)}, PMLR \textbf{235} (2024), 29164--29180.
+
+\bibitem{Litvinov}
+G.~L. Litvinov, The Maslov dequantization, idempotent and tropical mathematics: a brief introduction,
+\emph{J. Math. Sci.} \textbf{140} (2007), 426--444.
+
+\bibitem{LAGKZ23}
+B.~Liu, J.~T. Ash, S.~Goel, A.~Krishnamurthy and C.~Zhang, Transformers learn shortcuts to automata, in
+\emph{Int. Conf. Learning Representations (ICLR)}, 2023.
+
+\bibitem{LWZ21}
+J.-G. Liu, L.~Wang and P.~Zhang, Tropical tensor network for ground states of spin glasses, \emph{Phys.
+Rev. Lett.} \textbf{126} (2021), 090506.
+
+\bibitem{LY25}
+H.~Lu and J.~Yang, cuPDLP.jl: A GPU implementation of restarted primal-dual hybrid gradient for linear
+programming in Julia, \emph{Oper. Res.} \textbf{73} (2025), no.~6; \arxiv{2311.12180}.
+
+\bibitem{LY24}
+H.~Lu and J.~Yang, Restarted Halpern PDHG for linear programming, preprint (2024), \arxiv{2407.16144}.
+
+\bibitem{LPY25}
+H.~Lu, Z.~Peng and J.~Yang, cuPDLPx: A further enhanced GPU-based first-order solver for linear
+programming, preprint (2025), \arxiv{2507.14051}.
+
+\bibitem{LubbeckeDesrosiers}
+M.~E. L\"ubbecke and J.~Desrosiers, Selected topics in column generation, \emph{Oper. Res.} \textbf{53}
+(2005), no.~6, 1007--1023.
+
+\bibitem{Mohri97}
+M.~Mohri, Finite-state transducers in language and speech processing, \emph{Comput. Linguist.}
+\textbf{23} (1997), no.~2, 269--311.
+
+\bibitem{Muller}
+A.~M\"uller, Integral probability metrics and their generating classes of functions, \emph{Adv. in Appl.
+Probab.} \textbf{29} (1997), 429--443.
+
+\bibitem{Neider}
+D.~Neider, Computing minimal separating DFAs and regular invariants using SAT and SMT solvers, in
+\emph{Automated Technology for Verification and Analysis (ATVA 2012)}, Lecture Notes in Comput. Sci.
+\textbf{7561}, Springer, 2012, 354--369.
+
+\bibitem{NHR}
+A.~Y. Ng, D.~Harada and S.~Russell, Policy invariance under reward transformations: theory and
+application to reward shaping, in \emph{Proc. 16th Int. Conf. Machine Learning (ICML)}, 1999, 278--287.
+
+\bibitem{Novikov25}
+A.~Novikov et al., AlphaEvolve: A coding agent for scientific and algorithmic discovery, preprint (2025),
+\arxiv{2506.13131}.
+
+\bibitem{H200}
+NVIDIA Corporation, NVIDIA H200 GPU: specifications (H200 SXM and H200 NVL: 141\,GB HBM3e, 4.8\,TB/s),
+\url{https://www.nvidia.com/en-us/data-center/h200/}, accessed 5 December 2026.
+
+\bibitem{OS}
+M.~J. O'Meara, Toward a proof of the period-two density conjecture for Conway's Game of Life. A research
+roadmap: strips and finite-state certificates, the structure of ground states, and transfer principles,
+guidance note, 3 December 2026; in~\cite{GoLDC}, \code{paper/period2\_open\_strips/}.
+
+\bibitem{OncinaGarcia}
+J.~Oncina and P.~Garc\'ia, Inferring regular languages in polynomial update time, in \emph{Pattern
+Recognition and Image Analysis}, World Scientific, 1992, 49--61.
+
+\bibitem{ParryPollicott}
+W.~Parry and M.~Pollicott, Zeta functions and the periodic orbit structure of hyperbolic dynamics,
+\emph{Ast\'erisque} \textbf{187--188} (1990).
+
+\bibitem{RLP19}
+G.~Rabusseau, T.~Li and D.~Precup, Connecting weighted automata and recurrent neural networks through
+spectral learning, in \emph{Proc. 22nd Int. Conf. Artificial Intelligence and Statistics (AISTATS)},
+PMLR \textbf{89} (2019), 1630--1639.
+
+\bibitem{RP24}
+B.~Romera-Paredes et al., Mathematical discoveries from program search with large language models,
+\emph{Nature} \textbf{625} (2024), 468--475.
+
+\bibitem{SB19}
+D.~Selsam and N.~Bj{\o}rner, Guiding high-performance SAT solvers with unsat-core predictions, in
+\emph{SAT 2019}, Lecture Notes in Comput. Sci. \textbf{11628}, Springer, 2019, 336--353.
+
+\bibitem{SLBMDD}
+D.~Selsam, M.~Lamm, B.~B\"unz, P.~Liang, L.~de~Moura and D.~L. Dill, Learning a SAT solver from single-bit
+supervision, in \emph{Int. Conf. Learning Representations (ICLR)}, 2019.
+
+\bibitem{Sion}
+M.~Sion, On general minimax theorems, \emph{Pacific J. Math.} \textbf{8} (1958), 171--176.
+
+\bibitem{SolarLezama}
+A.~Solar-Lezama, L.~Tancau, R.~Bod\'ik, S.~Seshia and V.~Saraswat, Combinatorial sketching for finite
+programs, in \emph{Proc. 12th Int. Conf. Architectural Support for Programming Languages and Operating
+Systems (ASPLOS)}, 2006, 404--415.
+
+\bibitem{SolovyevHales11}
+A.~Solovyev and T.~C. Hales, Efficient formal verification of bounds of linear programs, in
+\emph{Intelligent Computer Mathematics (CICM 2011)}, Lecture Notes in Comput. Sci. \textbf{6824},
+Springer, 2011, 123--132.
+
+\bibitem{SNGCCH24}
+B.~Subercaseaux, W.~Nawrocki, J.~Gallicchio, C.~Codel, M.~Carneiro and M.~J.~H. Heule, Formal
+verification of the empty hexagon number, in \emph{15th Int. Conf. Interactive Theorem Proving (ITP
+2024)}, LIPIcs \textbf{309}, 2024, 35:1--35:19.
+
+\bibitem{Todorov}
+E.~Todorov, Efficient computation of optimal actions, \emph{Proc. Natl. Acad. Sci. USA} \textbf{106}
+(2009), no.~28, 11478--11483.
+
+\bibitem{vdOVK}
+A.~van~den~Oord, O.~Vinyals and K.~Kavukcuoglu, Neural discrete representation learning, in
+\emph{Advances in Neural Information Processing Systems} \textbf{30} (2017).
+
+\bibitem{Wagner21}
+A.~Z. Wagner, Constructions in combinatorics via neural networks, preprint (2021), \arxiv{2104.14516}.
+
+\bibitem{Walters}
+P.~Walters, \emph{An Introduction to Ergodic Theory}, Grad. Texts in Math. \textbf{79}, Springer, New
+York, 1982.
+
+\bibitem{WGY18}
+G.~Weiss, Y.~Goldberg and E.~Yahav, Extracting automata from recurrent neural networks using queries and
+counterexamples, in \emph{Proc. 35th Int. Conf. Machine Learning (ICML)}, PMLR \textbf{80} (2018),
+5247--5256.
+
+\end{thebibliography}
+
+\end{document}

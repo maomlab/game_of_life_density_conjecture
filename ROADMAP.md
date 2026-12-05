@@ -255,6 +255,32 @@ bimachines and max-plus automata with intertwiners [OS rem:expressive]. 1.3 succ
 the conjecture. 1.3 stalls with each skeleton fake decoding to a new genuine dense strip → evidence
 for the complex case; record it and move to the infinitary routes.
 
+**Compute plan** ([CR] = `paper/period2_compute_roadmap`, 2026-12-05: "search warm, verify cold").
+The certificate is a function of the letter potentials φ alone: its best slack is the maximum cycle
+mean Λ(φ) of the product graph [CR prop:elim]. So verification is a cycle-mean computation,
+refinements warm-start by lifting [CR lem:lift], fakes are the columns of a column generation
+[CR prop:cg], and an exact η = 0 certificate needs rounding onto the tight affine subspace A_T, not
+onto a grid [CR prop:round]. Learned features are discriminators of fakes and can never break
+soundness; learned pruning is sound when a finite witness simulation checks it [CR §8].
+
+| # | task | decides / stop when | status |
+|---|---|---|---|
+| G.0 | free the GPUs: stop unit `12`, cancel `85` | GPUs for strip work | ☑ (2026-12-05) |
+| G.1 | warm starts: lifted (φ, ψ, h) and dual into GPU PDHG at each refinement; GPU for LPs above 10⁵ edges | a refinement step on the A3 depth-1 base in ≤ 10% of its 1–1.5 h | ◐ GPU PDHG route exists (`pdhg.SparseOperator`, `method="pdhg"`); warm start not yet |
+| G.2 | exact verifier in C: integer Howard + Bellman–Ford confirmation | depth-4 69-class certificate verified in < 1 min; agrees with `verify_exact` | ☐ |
+| G.3 | exact η = 0 on the 69 classes at depth 4 by rounding onto A_T̂; then (L3) | first all-width regular certificate of density exactly 1/2 on a sector; tests [CR conj:genuine] | ◐ verified 1/2 + 4.7·10⁻⁸; grid rounding fails (as predicted); vertex solves running |
+| G.4 | compact C/CUDA product builder, matrix-free operators | products of 10⁹ edges on one GPU | ☐ |
+| M.1 | A3 extension-depth sweep d = 2–5 on GPU, warm-started ([CR conj:depth]: η = 0 at some d ≤ 5) | η = 0 (then G.3 on A3), geometric decrease (continue), or plateau (combine with L.1, L.4) | ◐ d = 1: 0.014940 uncoupled; d = 2: ≈ 0.012 (unit `86`) |
+| M.2 | max-plus skeletons with a fixed intertwiner on the 69 classes | any gain over a deterministic skeleton of the same size, else drop | ☐ |
+| M.3 | tight set at the depth-4 optimum ([CR conj:genuine]) | decides it | ☐ after G.3 |
+| L.1 | minimal separating pruning automata + witness check; full set at depth 1 first | [CR q:compress]; stop if none ≤ 5000 states beats 1/11 | ☐ |
+| L.2 | column generation with Howard pricing and pool scoring in the refinement loop | per-step gain ≥ factor refinement at equal size (69 classes) | ☐ |
+| L.3–L.6 | annealed pressure minimization; LLM program search for features; neural discriminators (go/no-go); tropical tensor fits | see [CR tab:plan] | ☐ |
+
+Stop list additions [CR]: thin-window staircase units beyond those running; refinement loops that
+re-solve from scratch; Python-built products above 10⁷ edges; neural SAT guidance; further HB box
+and torus units.
+
 ## 6. What the cluster is asked
 
 Units are in `hpc/units/`; status in `hpc/README.md`.
