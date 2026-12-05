@@ -155,6 +155,16 @@ Our additions:
   over the 16 symmetries; terms g(w) − g(Tw) then vanish in expectation, and the strip bound only
   needs expectations. With coupling, m-local skeletons reproduce the coupled thin values exactly.
   Coupled certificates bound densities but not individual sets Q (no size bounds from them).
+- **Extension skeletons** (2026-12-04). Rows of a plane configuration extend by any number of rows,
+  so a certificate may drop transitions whose row pairs do not extend by d rows. "Extends by d rows"
+  is regular but not local; its minimized automaton is a skeleton whose rejecting state prunes and
+  whose states carry memory. On the 69 classes depth 4 reaches the LP optimum η = 0 (verified
+  1/2 + 4.7·10⁻⁸): the known-answer test passes with band height 11 < 14. At depth 1 the gain is
+  memory alone; at depth 2 pruning is essential. It does not transfer cheaply to the full window set
+  (112 526 states at depth 1; relaxed and sector-feature variants give no gain). Lean: rejecting
+  states are allowed in (L2); the rows-extend lemma is proved in simulation form.
+- **Large strip LPs**: HiGHS without crossover (9× faster), PDLP when it stalls, and GPU PDHG
+  (`pdhg.SparseOperator`) beyond 10⁷ edges.
 
 ### Programme II: the structure of HB
 
