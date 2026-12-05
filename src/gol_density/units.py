@@ -837,6 +837,52 @@ def unit_strip_cegar(params: dict, outdir: Path, log) -> dict:
     return outcome
 
 
+def unit_strip_ext_depth(params: dict, outdir: Path, log) -> dict:
+    """Extension-depth sweep (compute roadmap M.1): for each depth d in params["depths"], the
+    extension automata (up and down) as the only skeleton on the window set, the product graph built
+    in C (``strips.build_product_arrays``), the uncoupled strip LP from arrays (``strips.solve_arrays``,
+    method default "pdhg:1e-6:400000", GPU when available), and the exact slack of the solution's
+    letter potentials by maximum cycle mean (``strips.exact_slack``: Howard + integer Bellman-Ford),
+    on the 2^-30 grid.  params: window, depths, method.  Each finished depth is saved (resumable);
+    the potentials are written to phi_d<d>.npz."""
+    from . import strips as S
+
+    save_partial = params.get("_save_partial") or (lambda outcome: None)
+    name = params.get("window", "A3")
+    if name.startswith("classes:") and params.get("_unit_dir"):
+        path = name.split(":", 1)[1]
+        if not os.path.isabs(path) and not os.path.exists(path):
+            name = "classes:" + os.path.join(params["_unit_dir"], path)
+    W = S.window_set(name)
+    method = params.get("method", "pdhg:1e-6:400000")
+    prev = params.get("_previous") or {}
+    rows = list(prev.get("depths", []))
+    done = {r["depth"] for r in rows}
+    for d in params.get("depths", [2]):
+        if d in done:
+            continue
+        t0 = time.time()
+        sk = S.product_skeleton(S.extension_skeleton(W, d, "up"), S.extension_skeleton(W, d, "down"))
+        t1 = time.time()
+        PA = S.build_product_arrays(W, sk)
+        log(f"depth {d}: {sk.K} skeleton states ({t1 - t0:.0f}s), product {PA.nverts} vertices, "
+            f"{PA.nedges} edges ({time.time() - t1:.0f}s)")
+        c = S.solve_arrays(PA, method=method)
+        t2 = time.time()
+        np.savez_compressed(outdir / f"phi_d{d}.npz", phi=c.phi, psi=c.psi, eta=c.eta)
+        ev, ok, _ = S.exact_slack(PA, c.phi, 1 << 30)
+        row = {"depth": d, "skeleton_states": int(sk.K), "vertices": int(PA.nverts), "edges": int(PA.nedges),
+               "lp_eta": c.eta, "exact_eta": str(ev), "exact_eta_float": float(ev) if ev is not None else None,
+               "certified": bool(ok),
+               "verified_density": float(Fraction(1, 2) + ev / 2) if ev is not None else None,
+               "seconds": time.time() - t0, "solve_seconds": t2 - t1}
+        rows.append(row)
+        log(f"depth {d}: LP eta {c.eta:.6g}; exact slack {ev} = {row['exact_eta_float']:.6g} "
+            f"(certified {ok}); density <= {row['verified_density']:.9f}")
+        save_partial({"window": name, "depths": rows})
+    return {"window": name, "depths": rows}
+
+
 KINDS = {
     "selftest": unit_selftest,
     "pdhg-bench": unit_pdhg_bench,
@@ -847,6 +893,7 @@ KINDS = {
     "lean-build": unit_lean_build,
     "sat-cubes": unit_sat_cubes,
     "strip-cegar": unit_strip_cegar,
+    "strip-ext-depth": unit_strip_ext_depth,
 }
 
 
