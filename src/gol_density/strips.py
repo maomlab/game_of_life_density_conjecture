@@ -468,8 +468,12 @@ def _linprog(c, A, b, lo, hi, method):
     A = sp.csr_matrix(A)
     h = highspy.Highs()
     h.setOptionValue("output_flag", False)
-    h.setOptionValue("solver", method.split("-", 1)[1])
-    h.setOptionValue("run_crossover", "off")
+    if method == "highspy-ipmx":             # interior point, then crossover to a vertex
+        h.setOptionValue("solver", "ipm")
+        h.setOptionValue("run_crossover", "on")
+    else:
+        h.setOptionValue("solver", method.split("-", 1)[1])
+        h.setOptionValue("run_crossover", "off")
     lp = highspy.HighsLp()
     lp.num_col_, lp.num_row_ = A.shape[1], A.shape[0]
     lp.col_cost_ = np.asarray(c, float)
