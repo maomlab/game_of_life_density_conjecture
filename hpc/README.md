@@ -56,8 +56,8 @@ Status as of 2026-12-01.
 | `81_strip_cegar_S69` | cpu | – | 16 | 64 GB | 48 h | ROADMAP 1.1, known-answer test: refinement on the 69 classes whose true answer is η = 0. Running: 1/59 → 1/77 → 0.5061196 → 0.5056986 → 0.5050423 → 0.5046428 (iterations 0, 3–7, verified; 2026-12-04 sync) |
 | `80_strip_cegar_A3` | cpu | – | 16 | 64 GB | 48 h | ROADMAP 1.1 on the A3 sector: verified 0.51613 → 0.50649 in four local iterations; does η keep falling? |
 | `82_strip_cegar_full` | cpu | – | 32 | 256 GB | 96 h | the same on all admissible windows: verified η < 0.0165 is a new plane bound below 0.50825 |
-| `84_strip_cegar_S69_ext2` | cpu | – | 32 | 128 GB | 96 h | known-answer test with extension depth 2 (row pairs must extend by two rows each way): the extension automaton alone already 0.505471. Submit with `81` |
-| `85_strip_ext_S69_depth` | cpu | – | 32 | 256 GB | 48 h | depth 4 on the 69 classes with coupling. Locally depth 4 uncoupled already reaches LP optimum η = 0 (2026-12-04), so this is a confirmation; low priority |
+| `84_strip_cegar_S69_ext2` | cpu | – | 32 | 128 GB | 96 h | known-answer test with extension depth 2 (row pairs must extend by two rows each way): the extension automaton alone already 0.505471. Running: 0.5020859 at iteration 3 (2026-12-05) |
+| `85_strip_ext_S69_depth` | cpu | – | 32 | 256 GB | 48 h | **cancel**: answered locally (depth 4 uncoupled: verified 1/2 + 4.7·10⁻⁸), and the cluster checkout's automaton builder is too slow at depth 4 (first job built for 4 h without finishing) |
 | `86_strip_ext_A3_depth2` | gpu | 1 | 16 | 300 GB | 24 h | A3 with extension depth 2 (uncoupled, one LP, 9.8·10⁶ product edges, GPU PDHG): how far does depth go on A3? On the 69 classes depth 4 reached η = 0 |
 | `83_strip_cegar_A3_ext1` | cpu | – | 32 | 128 GB | 96 h | A3 with extension depth 1: 0.506712 → 0.505753 in one local iteration (plain refinement stalled at 0.506494) |
 

@@ -10,6 +10,23 @@ with standard axioms.
 
 ## 2026-12-04
 
+### Cluster sync (2026-12-05, morning)
+
+- **`74_hb_qlocal_9_10`: Q-local HB holds in every 8×8 box** (all 378 cubes UNSAT): with the
+  period-2 rule imposed only at the cells of Q, 2(#S − #D)(Q) ≤ |∂Q| for every Q inside an 8×8
+  square (previously 7×7). 9×9: 0 of 246 cubes so far.
+- **`84_strip_cegar_S69_ext2`** (69 classes, extension depth 2, coupled, refinement L = 12):
+  0.5054705 → 0.5049074 → 0.5037816 → 0.5020859 (iterations 0–3, verified).
+- **`83_strip_cegar_A3_ext1`**: 0.5067121 → 0.5058365 → 0.5054053 (iterations 0–2).
+- **`82_strip_cegar_full`**: 0.5161291 → 0.5133691 → 0.5112804 (iterations 0–2).
+- **`81_strip_cegar_S69`**: 0.5046428 at iteration 7 (no new iteration).
+- **`85_strip_ext_S69_depth`**: the first job (4 h) did not finish building the depth-4 automaton:
+  the cluster checkout predates the vectorized and recursive constructions. The question is
+  answered locally (depth 4, uncoupled: verified 1/2 + 4.7·10⁻⁸).
+- **`12_thin_A3_3x13`**: primal 0.500002 at KKT 9·10⁻⁴ with primal residual 7·10⁻²: not feasible,
+  so not a bound (the 69-class value 0.501002 at 3×13 is a lower bound for the A3 value).
+  `70_hb_box_9` 166/246 and `72_hb_tori_49_56` 110/144 unchanged; `75_hb_tight_rotor_8` 0/378.
+
 ### Cluster sync (2026-12-04, evening)
 
 - **`81_strip_cegar_S69`** (plain refinement, 69 classes, L = 12, partial after 3 h): the local
