@@ -1,0 +1,7 @@
+418438 interior edges; dual > 1e-07: 3317; reduced cost on them: max 3.25e-05; edges with reduced cost < 1e-6: 56867
+system: 3317 equations, 3418 h unknowns, 3184 phi unknowns (0s)
+rank 3315 (h pivots 3210, phi pivots 105); max row length 315 (0s)
+exact forward elimination done (0s)
+back substitution done (0s)
+common denominator 1048576 (log2 20.0); max |change| on T^ letters 1.17e-05
+EXACT slack of the rounded certificate: 3/2097152 = 0.000001431 (target 0; certified True) (1s)

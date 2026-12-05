@@ -78,7 +78,15 @@ with standard axioms.
   69 classes at depth 1 (uncoupled): 475 tight edges, rank 456 of which only 71 pivots on letter
   potentials; result **an exact certificate with η = 1/68 exactly** (common denominator 17 825 792),
   in under a second. Depth 2: rank 215 (9 letter pivots), **exact η = 1/77**. [CR prop:round] works
-  as stated; depth 4 (η* = 0) is next.
+  as stated.
+- **G.3 at depth 4 (η* = 0)**, on a fresh IPM solution (C pipeline, 2.4 h; its plain grid rounding
+  gives η = 1.7·10⁻⁷). (a) T̂ from the dual support (3 317 edges, reduced costs up to 3·10⁻⁵): exact
+  slack 3/2²¹ ≈ 1.4·10⁻⁶ — the dual support misses tight edges. (b) T̂ = near-tight edges (reduced cost
+  < 10⁻⁶) on cycles of that subgraph: 51 075 edges, the same count as for the earlier, independent IPM
+  solution, so a stable structure; rank 41 022 (5 857 letter pivots), all pivots ±1 (denominator stays
+  2²⁰), exact solve in 32 s; but exact slack 11/24641536 ≈ 4.5·10⁻⁷, because back-substitution moves
+  letters by up to 9·10⁻⁵, more than the ~10⁻⁶ slack of the next edges. (c) Running: [CR]'s iteration
+  (add the binding cycle's edges to T̂, re-solve) with free variables on the 2⁻²⁴ grid.
 - **G.3, the tight set of the 69-class depth-4 optimum.** From the integer potentials of the exact
   check, edges whose reduced cost is within τ of zero and lie on cycles of that subgraph: only the
   binding 80-cycle at τ ≤ 10⁻⁹; a stable set T̂ for τ = 10⁻⁶–10⁻⁵ (the IPM accuracy is ≈ 10⁻⁷):

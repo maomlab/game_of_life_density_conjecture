@@ -1,0 +1,3 @@
+product: K=35473 vertices=214671 edges=633107 (356s)
+LP eta 0.000e+00 status optimal (8569s)
+exact slack (2^-30 grid) 3335/19327352832 = 1.726e-07 certified True (9485s)

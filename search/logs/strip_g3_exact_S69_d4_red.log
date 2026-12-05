@@ -1,0 +1,15 @@
+418438 interior edges; dual > 1e-06: 51075; reduced cost on them: max 8.71e-07; edges with reduced cost < 1e-6: 56867
+system: 51075 equations, 35950 h unknowns, 17314 phi unknowns (0s)
+  mod-p elimination: 5000 pivots, max row 190 (0s)
+  mod-p elimination: 10000 pivots, max row 304 (1s)
+  mod-p elimination: 15000 pivots, max row 364 (2s)
+  mod-p elimination: 20000 pivots, max row 381 (2s)
+  mod-p elimination: 25000 pivots, max row 439 (4s)
+  mod-p elimination: 30000 pivots, max row 439 (4s)
+  mod-p elimination: 35000 pivots, max row 439 (5s)
+  mod-p elimination: 40000 pivots, max row 439 (5s)
+rank 41022 (h pivots 35165, phi pivots 5857); max row length 439 (6s)
+exact forward elimination done (25s)
+back substitution done (32s)
+common denominator 1048576 (log2 20.0); max |change| on T^ letters 9.30e-05
+EXACT slack of the rounded certificate: 11/24641536 = 0.000000446 (target 0; certified True) (949s)

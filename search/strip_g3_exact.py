@@ -11,7 +11,9 @@ Input: the npz of search/strip_g3_resolve.py (phi, h, duals, product arrays).  S
      LP values rounded to 1/Q, back-substitution; every phi outside T^ keeps its rounded value.
   5. The exact slack of the resulting phi (strips.exact_slack, Howard + integer Bellman-Ford) must
      be <= 0: an exact certificate with eta = 0.
-usage: python3 search/strip_g3_exact.py IN.npz [mod|exact] [DUALTHRESH] [LOG2Q] [ETA (a fraction, default 0)]"""
+usage: python3 search/strip_g3_exact.py IN.npz [mod|exact] [THRESH] [LOG2Q] [ETA (a fraction, default 0)]
+THRESH > 0: T^ = edges with dual > THRESH; THRESH < 0: T^ = edges with reduced cost < |THRESH| lying on
+cycles of that subgraph (use when the dual support misses tight edges)."""
 import os
 import sys
 import time
@@ -31,7 +33,7 @@ def load(path):
     return {k: z[k] for k in z.files}
 
 
-def tight_edges(z, thresh):
+def tight_edges(z, thresh, by_reduced=False):
     TOP, BOT = S._topbot()
     st = (z['kind'] == 0) & (z['chi'] != 127)
     dual = z['dual']
@@ -40,6 +42,15 @@ def tight_edges(z, thresh):
     phi, h = z['phi'], z['h']
     s, t, k, kk, c, chi = z['src'], z['dst'], z['k'], z['kk'], z['c'], z['chi'].astype(float)
     red = -chi - (h[t] - h[s] + phi[k, TOP[c]] - phi[kk, BOT[c]] - float(z['eta']))
+    if by_reduced:                           # near-tight edges that lie on cycles of the near-tight graph
+        import scipy.sparse as sp
+        from scipy.sparse.csgraph import connected_components
+        sel = st & (red < thresh)
+        n = int(z['nverts'])
+        G = sp.csr_matrix((np.ones(int(sel.sum())), (s[sel], t[sel])), shape=(n, n))
+        nc, lab = connected_components(G, directed=True, connection='strong')
+        sz = np.bincount(lab, minlength=nc)
+        T = sel & (lab[s] == lab[t]) & (sz[lab[s]] > 1)
     return T, red, st
 
 
@@ -114,10 +125,49 @@ def eliminate_mod(rows, p=P_MOD):
 def main(path, mode='mod', thresh=1e-7, log2q=20, eta_t=Fraction(0)):
     t0 = time.time()
     z = load(path)
-    T, red, st = tight_edges(z, thresh)
+    by_red = thresh < 0                       # negative threshold: T^ by reduced cost < |thresh|
+    thresh = abs(thresh)
+    T, red, st = tight_edges(z, thresh, by_red)
     print(f'{int(st.sum())} interior edges; dual > {thresh:g}: {int(T.sum())}; '
           f'reduced cost on them: max {red[T].max():.2e}; edges with reduced cost < 1e-6: {int((st & (red < 1e-6)).sum())}',
           flush=True)
+    TOP, BOT = S._topbot()
+    PA = S.ProductArrays(int(z['nverts']), z['src'], z['dst'], z['kind'], z['k'], z['kk'], z['c'], z['chi'],
+                         None, None, None, None, None, z['phi'].shape[0])
+    stidx = np.flatnonzero(z['kind'] == 0)          # step edges, in exact_slack's order
+    for rnd in range(12):
+        res = solve_once(z, T, eta_t, mode, log2q, t0)
+        if res is None:
+            return
+        phiD, D = res
+        ev, ok, ex = S.exact_slack(PA, phiD.astype(float) / D, D, potentials=True)
+        print(f'round {rnd}: |T^| = {int(T.sum())}; EXACT slack {ev} = {float(ev):.3e} (target {eta_t}; '
+              f'certified {ok}) ({time.time() - t0:.0f}s)', flush=True)
+        if ev is not None and ev <= eta_t and ok:
+            np.savez_compressed(path.replace('.npz', '_exact.npz'), phiD=phiD, D=D, T=np.flatnonzero(T))
+            print(f'EXACT certificate with eta = {eta_t} found and saved', flush=True)
+            return
+        # edges on the binding cycle(s): tight at the final potentials and on cycles of the tight graph
+        import scipy.sparse as sp
+        from scipy.sparse.csgraph import connected_components
+        tight = ex['tight']
+        s_, t_ = ex['edges'][0], ex['edges'][1]
+        n = int(z['nverts'])
+        G = sp.csr_matrix((np.ones(int(tight.sum())), (s_[tight], t_[tight])), shape=(n, n))
+        nc, lab = connected_components(G, directed=True, connection='strong')
+        sz = np.bincount(lab, minlength=nc)
+        oncyc = tight & (lab[s_] == lab[t_]) & (sz[lab[s_]] > 1)
+        add = stidx[oncyc]
+        new = int((~T[add]).sum())
+        print(f'  binding cycles: {int(oncyc.sum())} edges, {new} not in T^; adding them', flush=True)
+        if new == 0:
+            print('  no new edges: the failure is not a missing tight edge (rounding error); stop', flush=True)
+            return
+        T = T.copy()
+        T[add] = True
+
+
+def solve_once(z, T, eta_t, mode, log2q, t0):
     rows = build_system(z, T, eta_t)
     nh = len({k for r, _ in rows for k in r if k[0] == 'h'})
     nphi = len({k for r, _ in rows for k in r if k[0] == 'p'})
@@ -127,14 +177,12 @@ def main(path, mode='mod', thresh=1e-7, log2q=20, eta_t=Fraction(0)):
     print(f'rank {rank} (h pivots {rank - nphi_piv}, phi pivots {nphi_piv}); max row length {maxlen} '
           f'({time.time() - t0:.0f}s)', flush=True)
     if mode != 'exact':
-        return
-    # exact elimination over Q with the same pivot order, then back substitution
+        return None
     Q = 1 << log2q
     R = [({k: Fraction(v) for k, v in r.items()}, Fraction(rhs)) for r, rhs in rows]
     piv_of = {}
     for i, pv in pivots:
         r, rhs = R[i]
-        # reduce row i by earlier pivots (forward substitution over Q)
         changed = True
         while changed:
             changed = False
@@ -155,8 +203,6 @@ def main(path, mode='mod', thresh=1e-7, log2q=20, eta_t=Fraction(0)):
             continue
         R[i] = (r, rhs)
         piv_of[pv] = i
-    print(f'exact forward elimination done ({time.time() - t0:.0f}s)', flush=True)
-    # free variables: their LP values rounded to 1/Q
     phi, h = z['phi'], z['h']
     val = {}
 
@@ -174,36 +220,21 @@ def main(path, mode='mod', thresh=1e-7, log2q=20, eta_t=Fraction(0)):
                 val[key] = lpval(key)
             acc -= v * val[key]
         val[pv] = acc / r[pv]
-    print(f'back substitution done ({time.time() - t0:.0f}s)', flush=True)
-    # assemble phi: T^ letters from the solution, the rest rounded to 1/Q
-    newphi = np.round(phi * Q) / Q
-    dens = set()
-    for key, v in val.items():
-        if key[0] == 'p':
-            newphi.ravel()[key[1]] = float(v)
-            dens.add(v.denominator)
-    D = 1
+    dens = {v.denominator for k, v in val.items() if k[0] == 'p'}
+    D = Q
     for dd in dens:
-        D = D * dd // np.gcd(D, dd)
-    D = D * Q // np.gcd(D, Q)
-    print(f'common denominator {D} (log2 {np.log2(float(D)):.1f}); max |change| on T^ letters '
-          f'{max(abs(float(v) - float(phi.ravel()[k[1]])) for k, v in val.items() if k[0] == "p"):.2e}', flush=True)
+        D = D * dd // int(np.gcd(D, dd))
+    chg = max((abs(float(v) - float(phi.ravel()[k[1]])) for k, v in val.items() if k[0] == 'p'), default=0.0)
+    print(f'exact solve done: common denominator 2^{np.log2(float(D)):.1f}; max |change| on T^ letters {chg:.2e} '
+          f'({time.time() - t0:.0f}s)', flush=True)
     if D > (1 << 40):
         print('denominator too large for the integer check', flush=True)
-        return
-    PA = S.ProductArrays(int(z['nverts']), z['src'], z['dst'], z['kind'], z['k'], z['kk'], z['c'], z['chi'],
-                         None, None, None, None, None, phi.shape[0])
-    # exact phi as integers over D: recompute from Fractions to avoid float rounding
+        return None
     phiD = np.rint(np.round(phi * Q) * (D // Q)).astype(np.int64)
     for key, v in val.items():
         if key[0] == 'p':
             phiD.ravel()[key[1]] = int(v * D)
-    ev, ok, _ = S.exact_slack(PA, phiD.astype(float) / D, D)
-    print(f'EXACT slack of the rounded certificate: {ev} = {float(ev):.9f} (target {eta_t}; certified {ok}) '
-          f'({time.time() - t0:.0f}s)', flush=True)
-    if ev is not None and ev <= eta_t and ok:
-        np.savez_compressed(path.replace('.npz', '_exact.npz'), phiD=phiD, D=D)
-        print(f'EXACT certificate with eta = {eta_t} found and saved', flush=True)
+    return phiD, D
 
 
 if __name__ == '__main__':
