@@ -11,7 +11,7 @@ Input: the npz of search/strip_g3_resolve.py (phi, h, duals, product arrays).  S
      LP values rounded to 1/Q, back-substitution; every phi outside T^ keeps its rounded value.
   5. The exact slack of the resulting phi (strips.exact_slack, Howard + integer Bellman-Ford) must
      be <= 0: an exact certificate with eta = 0.
-usage: python3 search/strip_g3_exact.py IN.npz [mod|exact] [DUALTHRESH] [LOG2Q]"""
+usage: python3 search/strip_g3_exact.py IN.npz [mod|exact] [DUALTHRESH] [LOG2Q] [ETA (a fraction, default 0)]"""
 import os
 import sys
 import time
@@ -43,7 +43,7 @@ def tight_edges(z, thresh):
     return T, red, st
 
 
-def build_system(z, T):
+def build_system(z, T, eta_t=Fraction(0)):
     TOP, BOT = S._topbot()
     idx = np.flatnonzero(T)
     rows = []
@@ -57,11 +57,12 @@ def build_system(z, T):
         r[('p', a)] += 1
         r[('p', b)] -= 1
         r = {key: v for key, v in r.items() if v}
-        rows.append((r, -int(z['chi'][e])))
+        rows.append((r, eta_t - int(z['chi'][e])))
     return rows
 
 
 def eliminate_mod(rows, p=P_MOD):
+    rows = [(r, 0) for r, _ in rows]          # the rank does not depend on the right-hand side
     """Row-echelon form mod p with pivots chosen greedily (h before phi, sparse columns first).
     Returns (rank, pivot list [(row index, pivot var)], fill statistics)."""
     t0 = time.time()
@@ -110,14 +111,14 @@ def eliminate_mod(rows, p=P_MOD):
     return len(pivots), pivots, maxlen
 
 
-def main(path, mode='mod', thresh=1e-7, log2q=20):
+def main(path, mode='mod', thresh=1e-7, log2q=20, eta_t=Fraction(0)):
     t0 = time.time()
     z = load(path)
     T, red, st = tight_edges(z, thresh)
     print(f'{int(st.sum())} interior edges; dual > {thresh:g}: {int(T.sum())}; '
           f'reduced cost on them: max {red[T].max():.2e}; edges with reduced cost < 1e-6: {int((st & (red < 1e-6)).sum())}',
           flush=True)
-    rows = build_system(z, T)
+    rows = build_system(z, T, eta_t)
     nh = len({k for r, _ in rows for k in r if k[0] == 'h'})
     nphi = len({k for r, _ in rows for k in r if k[0] == 'p'})
     print(f'system: {len(rows)} equations, {nh} h unknowns, {nphi} phi unknowns ({time.time() - t0:.0f}s)', flush=True)
@@ -138,7 +139,7 @@ def main(path, mode='mod', thresh=1e-7, log2q=20):
         while changed:
             changed = False
             for key in list(r):
-                if key in piv_of and key != pv:
+                if key in r and key in piv_of and key != pv:
                     j = piv_of[key]
                     rj, rhsj = R[j]
                     f = r[key] / rj[key]
@@ -198,12 +199,14 @@ def main(path, mode='mod', thresh=1e-7, log2q=20):
         if key[0] == 'p':
             phiD.ravel()[key[1]] = int(v * D)
     ev, ok, _ = S.exact_slack(PA, phiD.astype(float) / D, D)
-    print(f'EXACT slack of the rounded certificate: {ev} (certified {ok}) ({time.time() - t0:.0f}s)', flush=True)
-    if ev is not None and ev <= 0 and ok:
+    print(f'EXACT slack of the rounded certificate: {ev} = {float(ev):.9f} (target {eta_t}; certified {ok}) '
+          f'({time.time() - t0:.0f}s)', flush=True)
+    if ev is not None and ev <= eta_t and ok:
         np.savez_compressed(path.replace('.npz', '_exact.npz'), phiD=phiD, D=D)
-        print('EXACT eta = 0 certificate found and saved', flush=True)
+        print(f'EXACT certificate with eta = {eta_t} found and saved', flush=True)
 
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    main(a[0], *(a[1:2]), *(float(x) for x in a[2:3]), *(int(x) for x in a[3:4]))
+    main(a[0], *(a[1:2]), *(float(x) for x in a[2:3]), *(int(x) for x in a[3:4]),
+         *(Fraction(x) for x in a[4:5]))

@@ -14,7 +14,8 @@ out = sys.argv[1]
 method = sys.argv[2] if len(sys.argv) > 2 else 'highspy-ipm'
 t0 = time.time()
 W = S.window_set('classes:' + os.path.join(os.path.dirname(__file__), '..', 'hpc/units/data/support_A2D_3x10.json'))
-sk = S.product_skeleton(S.extension_skeleton(W, 4, 'up'), S.extension_skeleton(W, 4, 'down'))
+depth = int(os.environ.get('DEPTH', '4'))
+sk = S.product_skeleton(S.extension_skeleton(W, depth, 'up'), S.extension_skeleton(W, depth, 'down'))
 PA = S.build_product_arrays(W, sk)
 print(f'product: K={sk.K} vertices={PA.nverts} edges={PA.nedges} ({time.time() - t0:.0f}s)', flush=True)
 c = S.solve_arrays(PA, method=method)
