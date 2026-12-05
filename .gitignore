@@ -78,3 +78,4 @@ gol-density_*.tar
 search/torus/p2cache/
 search/logs/p2_critical_w*_p*.npz
 csrc/rotorfree_check
+bin/

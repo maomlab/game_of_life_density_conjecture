@@ -850,6 +850,64 @@ def verify_exact(cert: StripCert, couple=(), denom: int = 1 << 24):
 
 
 # ----------------------------------------------------------------------------------------------
+# exact slack by maximum cycle mean (compute roadmap G.2)
+
+def _cycle_mean_binary():
+    import os
+    import subprocess
+    root = os.path.join(os.path.dirname(__file__), "..", "..")
+    src = os.path.join(root, "csrc", "cycle_mean.c")
+    exe = os.path.join(root, "bin", "cycle_mean")
+    if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
+        os.makedirs(os.path.dirname(exe), exist_ok=True)
+        subprocess.run(["cc", "-O3", "-o", exe, src, "-lm"], check=True)
+    return exe
+
+
+def exact_slack(product: Product, phi, denom: int, potentials: bool = False):
+    """The exact best slack of the letter potentials ``phi`` (array (K, 16), rounded to multiples of
+    1/denom): the maximum cycle mean of the product graph with weights
+    w(e) = denom chi(e) - phi(k', bot) + phi(k, top) [compute roadmap prop:elim], computed by
+    csrc/cycle_mean.c (Howard, then an integer Bellman-Ford confirmation).  Returns
+    (Fraction eta, certified, extra) with eta in density-excess units; extra holds the vertex
+    potentials and tight-edge flags when ``potentials``."""
+    import os
+    import subprocess
+    import tempfile
+    from fractions import Fraction
+    P = product
+    ph = np.rint(np.asarray(phi, dtype=float) * denom).astype(np.int64)
+    s_, t_, w_ = [], [], []
+    for (s, t, kind, data) in P.edges:
+        if kind != "step":
+            continue
+        k, kk, c, chi, code = data
+        s_.append(s)
+        t_.append(t)
+        w_.append((chi * denom if chi is not None else 0) - ph[kk, bot(c)] + ph[k, top(c)])
+    with tempfile.TemporaryDirectory() as td:
+        fin, fout = os.path.join(td, "g.bin"), os.path.join(td, "h.bin")
+        with open(fin, "wb") as fh:
+            np.array([P.nverts, len(s_)], dtype=np.int64).tofile(fh)
+            np.asarray(s_, dtype=np.int32).tofile(fh)
+            np.asarray(t_, dtype=np.int32).tofile(fh)
+            np.asarray(w_, dtype=np.int64).tofile(fh)
+        r = subprocess.run([_cycle_mean_binary(), fin] + ([fout] if potentials else []),
+                           capture_output=True, text=True)
+        out = r.stdout.split()
+        if not out or out[0] == "acyclic":
+            return None, True, None
+        S, L, flag = int(out[0]), int(out[1]), out[2]
+        extra = None
+        if potentials:
+            raw = np.fromfile(fout, dtype=np.uint8)
+            h = raw[:8 * P.nverts].view(np.int64)
+            tight = raw[8 * P.nverts:].astype(bool)
+            extra = {"h": h, "tight": tight, "edges": (np.asarray(s_), np.asarray(t_), np.asarray(w_)), "S": S, "L": L}
+    return Fraction(S, L * denom), flag == "certified", extra
+
+
+# ----------------------------------------------------------------------------------------------
 # the Lean form (GolDensity/StripRegular.lean, structures Cert and Edges)
 
 def lean_form(W, skel: Skeleton, cert: StripCert, denom: int = 1 << 20, eta_override=None,
