@@ -10,6 +10,21 @@ with standard axioms.
 
 ## 2026-12-04
 
+### M.3: the tight set of the exact 69-class certificate (2026-12-05)
+
+- Structure of T̂ (51 077 edges): one strongly connected component of 31 469 vertices, 716 of size 5
+  (single period-5 bands), and a few dozen of sizes 8–43 (periods 5 and 10). Decoded bands are pieces
+  of stator/rotor stripe structures (e.g. `.bb.. / SS.SS / .a.S.`), with mean excess ±0.4 or +0.6
+  per band; only the fake's combination averages 0.
+- **Period-5 part of [CR conj:genuine]: confirmed.** `csrc/cyclic_strip.c` enumerates horizontally
+  period-p configurations on a window set (vertical transfer over cyclic row pairs, integer
+  Bellman–Ford at mean 0, tight edges inside strongly connected components). For the 69 classes at
+  p = 5: 222 core row pairs, no density above 1/2, 5 tight components, 282 tight row triples (the
+  period-5 density-1/2 configurations). All **56 distinct period-5 bands of T̂** (up to rotation) are
+  row triples of these genuine configurations; none is spurious.
+- Still open: the period-10 bands and the giant component (long cycles, e.g. the binding cycle of
+  length 80); needs a sparse cyclic transfer (16¹⁰ row pairs is too many densely).
+
 ### M.2: max-plus skeletons with an intertwiner, no gain (2026-12-05)
 
 - `strips.solve_modes`: N = skeleton × {modes}, a run may switch mode at every column, weights
