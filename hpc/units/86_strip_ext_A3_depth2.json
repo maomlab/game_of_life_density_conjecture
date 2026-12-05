@@ -1,0 +1,20 @@
+{
+ "id": "strip-ext-A3-depth2",
+ "kind": "strip-cegar",
+ "why": "ROADMAP 1.1: on the 69 classes the extension automaton of depth 4 alone reaches eta = 0 (LP optimum, 2026-12-04). Does depth 2 already help A3 beyond depth 1 (0.506712 coupled)? Product: 46 028 skeleton states, 1.56e6 vertices, 9.8e6 edges; one LP (iteration 0 = extension automaton alone), PDLP.",
+ "params": {
+  "window": "A3",
+  "couple": [],
+  "L": 8,
+  "per": 8,
+  "ext": 2,
+  "iterations": 1,
+  "method": "highspy-pdlp"
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 32,
+  "mem_gb": 400,
+  "hours": 48
+ }
+}
