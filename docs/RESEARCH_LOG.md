@@ -22,8 +22,15 @@ with standard axioms.
   p = 5: 222 core row pairs, no density above 1/2, 5 tight components, 282 tight row triples (the
   period-5 density-1/2 configurations). All **56 distinct period-5 bands of T̂** (up to rotation) are
   row triples of these genuine configurations; none is spurious.
-- Still open: the period-10 bands and the giant component (long cycles, e.g. the binding cycle of
-  length 80); needs a sparse cyclic transfer (16¹⁰ row pairs is too many densely).
+- **Period 10** (`csrc/band_genuine.c`: for a band u → v, explore the cyclic transfer from v and test
+  whether w(u) + longest(v → u) = 0, 128-bit states): of the 110 distinct period-10 bands of T̂ (not
+  doubled period-5 ones), **70 are genuine and 40 are not** within horizontal period 10 (best cycle
+  weight −2); doubled to period 20 they still are not (−4; 10⁵ reachable states). Since the exact
+  certificate forced all of T̂ tight, these 40 may be tight only for our certificate (T̂ ⊋ T) rather
+  than on the whole optimal face. Deciding that: an LP with η = 0 maximizing their slack
+  (`search/m3_slack_lp.py`, 2 197 edges on 2 420 cycles), running. Positive slack means they are not in
+  T (consistent with [CR conj:genuine]); zero means T contains non-genuine bands at these periods.
+- The giant component (long cycles, e.g. the binding cycle of length 80) is not yet tested.
 
 ### M.2: max-plus skeletons with an intertwiner, no gain (2026-12-05)
 

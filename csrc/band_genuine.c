@@ -1,0 +1,123 @@
+/* Is a horizontally periodic band part of a genuine density-1/2 configuration? (roadmap M.3)
+
+   Cyclic transfer of period p (p <= 31; states as 128-bit integers): states are row pairs of cyclic length p (4-bit letters),
+   u -> u' valid when every cyclic window of the 3-row band lies in WL, weight = excess of the middle
+   row.  For each queried edge u -> v (a band: rows a, b, c with u = (a, b), v = (b, c)) the program
+   explores the states reachable from v (hash set), runs integer Bellman-Ford longest paths from v
+   inside them, and reports whether w(u) + longest(v -> u) = 0: the band then lies on a doubly
+   periodic configuration of horizontal period p and density exactly 1/2.  It also reports a positive
+   cycle if one is met (density above 1/2: would contradict the sector bound).
+   input: WL file, p, query file with lines "u v" (hexadecimal codes, letter j at bits 4j..4j+3).
+   output per query: "u v reach=<states> genuine|not|positive|unreachable".
+   usage: band_genuine WL P QUERIES */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static uint8_t WL[1 << 18];
+static int P;
+static int COL[16][4], BOT[64], CHI[16];
+
+typedef unsigned __int128 u128;
+static int weight(u128 u) { int s = 0; for (int j = 0; j < P; j++) s += CHI[(u >> (4 * j)) & 15]; return s; }
+
+/* hash set of states with index */
+static u128 *HK; static int64_t *HV; static uint64_t HC; static int64_t NS;
+static u128 *ST;              /* states by index */
+static int64_t getidx(u128 k, int add) {
+    uint64_t lo = (uint64_t)k, hi = (uint64_t)(k >> 64);
+    uint64_t h = ((lo ^ (hi * 0xC2B2AE3D27D4EB4FULL)) * 0x9E3779B97F4A7C15ULL) & (HC - 1);
+    while (HV[h] >= 0) { if (HK[h] == k) return HV[h]; h = (h + 1) & (HC - 1); }
+    if (!add) return -1;
+    HK[h] = k; HV[h] = NS; ST[NS] = k; return NS++;
+}
+
+static int top_[32], d_[32];
+static u128 *outs; static int nouts;
+static void rec(int j, u128 v) {
+    if (j == P) {
+        if (!WL[(d_[P - 2] << 12) | (d_[P - 1] << 6) | d_[0]]) return;
+        if (!WL[(d_[P - 1] << 12) | (d_[0] << 6) | d_[1]]) return;
+        outs[nouts++] = v;
+        return;
+    }
+    for (int x = 0; x < 4; x++) {
+        int d = COL[top_[j]][x];
+        d_[j] = d;
+        if (j >= 2 && !WL[(d_[j - 2] << 12) | (d_[j - 1] << 6) | d]) continue;
+        rec(j + 1, v | ((u128)BOT[d] << (4 * j)));
+    }
+}
+static int succ(u128 u) { for (int j = 0; j < P; j++) top_[j] = (u >> (4 * j)) & 15; nouts = 0; rec(0, 0); return nouts; }
+
+int main(int argc, char **argv) {
+    if (argc < 4) { fprintf(stderr, "usage: band_genuine WL P QUERIES\n"); return 2; }
+    FILE *f = fopen(argv[1], "rb");
+    if (!f || fread(WL, 1, sizeof WL, f) != sizeof WL) { fprintf(stderr, "bad WL\n"); return 2; }
+    fclose(f);
+    P = atoi(argv[2]);
+    for (int p = 0; p < 16; p++) {
+        for (int x = 0; x < 4; x++)
+            COL[p][x] = (p & 1) | (p & 2) | ((x & 1) << 2) | (((p >> 2) & 1) << 3) | (((p >> 3) & 1) << 4) | (((x >> 1) & 1) << 5);
+        int a = (p >> 1) & 1, b = (p >> 3) & 1;
+        CHI[p] = (a && b) ? 1 : (!a && !b) ? -1 : 0;
+    }
+    for (int d = 0; d < 64; d++)
+        BOT[d] = ((d >> 1) & 1) | (((d >> 2) & 1) << 1) | (((d >> 4) & 1) << 2) | (((d >> 5) & 1) << 3);
+    outs = malloc(16 * (1 << 20));
+    HC = 1 << 24; HK = malloc(16 * HC); HV = malloc(8 * HC); ST = malloc(16 * HC);
+    FILE *q = fopen(argv[3], "r");
+    char su[64], sv[64];
+    while (fscanf(q, "%63s %63s", su, sv) == 2) {
+        u128 uu = 0, vv = 0;
+        for (char *c = su; *c; c++) uu = uu * 16 + (u128)(*c <= '9' ? *c - '0' : (*c | 32) - 'a' + 10);
+        for (char *c = sv; *c; c++) vv = vv * 16 + (u128)(*c <= '9' ? *c - '0' : (*c | 32) - 'a' + 10);
+        for (uint64_t i = 0; i < HC; i++) HV[i] = -1;
+        NS = 0;
+        getidx(vv, 1);
+        /* BFS reachable set, with adjacency stored as lists */
+        int64_t cap = 1 << 20, ne = 0;
+        int64_t *eoff = malloc(8 * (HC / 2 + 1)); int64_t *eto = malloc(8 * cap);
+        int64_t head = 0, overflow = 0;
+        while (head < NS) {
+            if (NS > (int64_t)(HC / 2) - 4096) { overflow = 1; break; }
+            u128 s = ST[head];
+            eoff[head] = ne;
+            int k = succ(s);
+            for (int i = 0; i < k; i++) {
+                int64_t t = getidx(outs[i], 1);
+                if (ne == cap) { cap *= 2; eto = realloc(eto, 8 * cap); }
+                eto[ne++] = t;
+            }
+            head++;
+        }
+        eoff[head] = ne;
+        int64_t ui = getidx(uu, 0);
+        if (overflow) { printf("%s %s reach>%lld overflow\n", su, sv, (long long)NS); free(eoff); free(eto); continue; }
+        if (ui < 0) { printf("%s %s reach=%lld unreachable\n", su, sv, (long long)NS); free(eoff); free(eto); continue; }
+        /* longest paths from v (index 0); positive cycle if no convergence within NS+1 sweeps */
+        int64_t *dist = malloc(8 * NS);
+        for (int64_t i = 0; i < NS; i++) dist[i] = INT64_MIN / 2;
+        dist[0] = 0;
+        int conv = 0;
+        for (int64_t sw = 0; sw <= NS; sw++) {
+            int64_t ch = 0;
+            for (int64_t s = 0; s < NS; s++) {
+                if (dist[s] == INT64_MIN / 2) continue;
+                int64_t c = dist[s] + weight(ST[s]);
+                for (int64_t e = eoff[s]; e < eoff[s + 1]; e++) if (c > dist[eto[e]]) { dist[eto[e]] = c; ch++; }
+            }
+            if (!ch) { conv = 1; break; }
+        }
+        if (!conv) printf("%s %s reach=%lld positive\n", su, sv, (long long)NS);
+        else {
+            int64_t back = dist[ui];
+            int64_t tot = back + weight(uu);
+            printf("%s %s reach=%lld %s (cycle weight %lld)\n", su, sv, (long long)NS, tot == 0 ? "genuine" : "not", (long long)tot);
+        }
+        fflush(stdout);
+        free(dist); free(eoff); free(eto);
+    }
+    return 0;
+}
