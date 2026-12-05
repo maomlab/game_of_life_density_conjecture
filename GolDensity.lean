@@ -86,3 +86,4 @@ import GolDensity.StripRegular
 import GolDensity.StripValid
 import GolDensity.StripExtend
 import GolDensity.StripWitness
+import GolDensity.StripCode

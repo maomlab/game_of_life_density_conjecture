@@ -155,3 +155,5 @@ import GolDensity
 #print axioms StripRegular.alive_of_simulation_le
 #print axioms StripRegular.tallValid_of_period2
 #print axioms StripRegular.pair_of_tallCol
+#print axioms period2_density_of_code_cert
+#print axioms StripRegular.top64_colCode

@@ -171,6 +171,10 @@ with standard axioms.
   the pair), the check on three consecutive tall columns (`tallValid`: the rule at rows 1…d), and
   `tallValid_of_period2` (a period-2 configuration's own tall columns always pass) with
   `pair_of_tallCol` (their last two rows are the pair letters the skeleton reads).
+- `GolDensity/StripCode.lean` ((L3) groundwork): integer letter codes with the bit layout of
+  `strips.py` (`colCode`, `pairCode` : Fin 64, Fin 16), code-level `top64`, `bot64`, `chi64` with
+  `top64_colCode`, `bot64_colCode`, `chi64_colCode`, and `period2_density_of_code_cert`, the strip
+  bound for a certificate over codes, whose edge conditions are statements about finite types.
 - Remaining for a Lean certificate: (L3) the finite check of the edge inequalities for a concrete
   rounded certificate (with `ruleValid ⊆ valid` by `decide` over the 2¹⁸ windows), the GoL witness
   automaton with its finite simulation check (for extension skeletons), and coupling.
