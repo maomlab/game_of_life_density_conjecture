@@ -962,6 +962,33 @@ def _topbot():
     return _TOP, _BOT
 
 
+def _finish_arrays(PA, method, m, n, K, o_h, o_phi, o_psi, nvar, gtop, gbot, step, term, hasx,
+                   col_phi, col_psi, rhs, cvec, eta, keys_phi, keys_psi):
+    """solve_arrays by matrix-free PDHG (pdhg.StripOperator); ``method`` = "mfpdhg[:TOL:MAXITER[:v]]".
+    eta is constrained to [0, 1] and C >= 0 by extra rows folded into the cost: here eta and C are
+    left free (the LP's optimum has eta in [0, 1] and C >= 0 in practice; the exact check does not
+    depend on them)."""
+    from . import pdhg
+    parts = method.split(":")
+    tol = float(parts[1]) if len(parts) > 1 else 1e-6
+    maxit = int(parts[2]) if len(parts) > 2 else 400000
+    verbose = len(parts) > 3 and parts[3] == "v"
+    cpos = np.where(step, col_phi(PA.k, gtop), col_psi(PA.k))
+    cneg = np.where(step, col_phi(PA.kk, gbot), col_psi(PA.kk))
+    # h(start) = 0 is enforced inside the operator (the start vertex's entries are masked)
+    op = pdhg.StripOperator(PA.src, PA.dst, cpos, cneg, hasx, rhs, cvec, nvar, o_h)
+    res = pdhg.solve_operator(op, tol=tol, max_iter=maxit, eta_cap=10.0,
+                              log=(lambda msg: print(msg, flush=True)) if verbose else None, log_every=600.0)
+    x = np.asarray(res.y).copy()
+    x[o_h] = 0.0
+    phi = np.zeros((K, 16))
+    phi[keys_phi // 16, keys_phi % 16] = x[o_phi:o_psi]
+    psi = np.zeros(K)
+    psi[keys_psi] = x[o_psi:]
+    return StripCert(float(x[0]), float(x[1]), phi, psi, x[o_h:o_h + n], np.asarray(res.mu)[:m], PA,
+                     f"mfpdhg kkt {res.kkt:.2e}")
+
+
 def solve_arrays(PA: ProductArrays, eta=None, C_weight: float = 1e-4, bound: float = 1e3,
                  method: str = "pdhg") -> StripCert:
     """The uncoupled strip LP of ``solve``, assembled with numpy from a ``ProductArrays`` (no Python
@@ -981,41 +1008,47 @@ def solve_arrays(PA: ProductArrays, eta=None, C_weight: float = 1e-4, bound: flo
     nvar = o_psi + len(keys_psi)
     col_phi = lambda kk_, g: o_phi + np.searchsorted(keys_phi, kk_.astype(np.int64) * 16 + g)  # noqa: E731
     col_psi = lambda kk_: o_psi + np.searchsorted(keys_psi, kk_.astype(np.int64))              # noqa: E731
+    hasx = step & (PA.chi != 127)
+    rhs = np.concatenate([np.where(hasx, -PA.chi.astype(np.float64), 0.0), [0.0]])
+    cvec = np.zeros(nvar)
+    if eta is None:
+        cvec[0], cvec[1] = 1.0, C_weight
+    else:
+        cvec[1] = 1.0
+    if method.startswith("mfpdhg"):
+        A = lo = hi = None
+        return _finish_arrays(PA, method, m, n, K, o_h, o_phi, o_psi, nvar, gtop, gbot, step, term, hasx,
+                              col_phi, col_psi, rhs, cvec, eta, keys_phi, keys_psi)
     e = np.arange(m)
     rows, cols, vals = [e, e], [o_h + PA.dst, o_h + PA.src], [np.ones(m), -np.ones(m)]
     es = e[step]
     rows += [es, es]
     cols += [col_phi(PA.kk[step], gbot[step]), col_phi(PA.k[step], gtop[step])]
     vals += [-np.ones(len(es)), np.ones(len(es))]
-    hasx = step & (PA.chi != 127)
     rows.append(e[hasx]); cols.append(np.zeros(int(hasx.sum()), dtype=np.int64)); vals.append(-np.ones(int(hasx.sum())))
     et = e[term]
     rows += [et, et]
     cols += [col_psi(PA.kk[term]), col_psi(PA.k[term])]
     vals += [-np.ones(len(et)), np.ones(len(et))]
-    rhs = np.where(hasx, -PA.chi.astype(np.float64), 0.0)
     rows.append(np.array([m, m])); cols.append(np.array([o_h + 1, 1])); vals.append(np.array([-1.0, -1.0]))
-    rhs = np.concatenate([rhs, [0.0]])
     A = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(m + 1, nvar))
-    cvec = np.zeros(nvar)
     lo, hi = np.full(nvar, -bound), np.full(nvar, bound)
     lo[o_h] = hi[o_h] = 0.0
     lo[1], hi[1] = 0.0, np.inf
     if eta is None:
-        cvec[0], cvec[1] = 1.0, C_weight
         lo[0], hi[0] = 0.0, 1.0
     else:
-        cvec[1] = 1.0
         lo[0] = hi[0] = eta
-    res = _linprog(cvec, A, rhs, lo, hi, method)
-    if res.status != 0:
-        return StripCert(np.nan, np.nan, None, None, None, None, PA, res.message)
-    x = res.x
+    if True:
+        res = _linprog(cvec, A, rhs, lo, hi, method)
+        if res.status != 0:
+            return StripCert(np.nan, np.nan, None, None, None, None, PA, res.message)
+        x = res.x
+        dual = -res.ineqlin.marginals[:m]
     phi = np.zeros((K, 16))
     phi[keys_phi // 16, keys_phi % 16] = x[o_phi:o_psi]
     psi = np.zeros(K)
     psi[keys_psi] = x[o_psi:]
-    dual = -res.ineqlin.marginals[:m]
     return StripCert(float(x[0]), float(x[1]), phi, psi, x[o_h:o_h + n], dual, PA, "optimal")
 
 

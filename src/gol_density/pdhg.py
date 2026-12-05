@@ -265,6 +265,109 @@ class SparseOperator:
     cs = ThinOperator.cs
 
 
+class StripOperator:
+    """Matrix-free operator for the uncoupled strip LP of :func:`gol_density.strips.solve_arrays`
+    (compute roadmap G.4): rows are product edges plus one final row; every edge row has the fixed
+    shape +h(dst) - h(src) [- phi(kk, bot c) + phi(k, top c) - eta]  (step edges; eta only where the
+    middle letter has an excess) or [- psi(kk) + psi(k)] (terminal edges), so A y and A^T mu are a
+    handful of gathers and scatter-adds over int32 index arrays: about 20 bytes per edge instead of
+    about 150 for an explicit sparse matrix.  Columns: 0 eta, 1 C, 2.. h, then phi, then psi.  h(start)
+    is pinned by dropping its column (its entries are zero), as in ``strips._pdhg``.
+
+    Arguments: index arrays (numpy) src, dst (vertex ids), cpos, cneg (column of the +1 and -1
+    potential entries: phi(k, top c) / phi(kk, bot c) or psi(k) / psi(kk)), heta (bool: row has -eta),
+    the right-hand side b, the cost c, and the number of columns."""
+
+    def __init__(self, src, dst, cpos, cneg, heta, b, c, nv, o_h, device=None, dtype=None):
+        torch = _torch()
+        self.torch = torch
+        self.dtype = dtype or torch.float64
+        dev = device or pick_devices()[0]
+        self.devices, self.dev0 = [dev], dev
+        m = len(src)
+        self.N, self.nv = m + 1, nv
+        self.m = m
+        self.shards = [{"dev": dev, "a": 0, "b": self.N}]
+        it = torch.int64 if nv >= 2 ** 31 else torch.int32
+        t = lambda a: torch.as_tensor(np.asarray(a), dtype=it, device=dev)   # noqa: E731
+        self.hs, self.hd = t(np.asarray(src) + o_h), t(np.asarray(dst) + o_h)
+        self.cp, self.cn = t(cpos), t(cneg)
+        self.he = torch.as_tensor(np.asarray(heta), dtype=torch.bool, device=dev)
+        # h(start) = 0: the -h(src) entry of edges leaving the start vertex is dropped
+        self.sm = torch.as_tensor(np.asarray(src) != 0, dtype=self.dtype, device=dev)
+        self.o_h = o_h
+        self.b = [torch.as_tensor(np.asarray(b, dtype=np.float64), dtype=self.dtype, device=dev)]
+        self.c0 = torch.as_tensor(np.asarray(c, dtype=np.float64), dtype=self.dtype, device=dev)
+        self.dr = [torch.ones(self.N, dtype=self.dtype, device=dev)]
+        self.dc = torch.ones(nv, dtype=self.dtype, device=dev)
+        self.hterm = o_h + 1                     # final row: -h(terminal) - C <= 0
+
+    def A(self, y):
+        g = lambda idx: y.index_select(0, idx.long() if idx.dtype != self.torch.int64 else idx)  # noqa: E731
+        r = g(self.hd) - self.sm * g(self.hs) + g(self.cp) - g(self.cn)
+        r = r - self.he.to(self.dtype) * y[0]
+        last = (-y[self.hterm] - y[1]).reshape(1)
+        return [self.torch.cat([r, last])]
+
+    def AT(self, mu):
+        torch = self.torch
+        mm, ml = mu[0][:self.m], mu[0][self.m]
+        out = torch.zeros(self.nv, dtype=self.dtype, device=self.dev0)
+        L = lambda idx: idx.long() if idx.dtype != torch.int64 else idx   # noqa: E731
+        out.index_add_(0, L(self.hd), mm)
+        out.index_add_(0, L(self.hs), -mm * self.sm)
+        out.index_add_(0, L(self.cp), mm)
+        out.index_add_(0, L(self.cn), -mm)
+        out[0] -= (mm * self.he.to(self.dtype)).sum()
+        out[self.hterm] -= ml
+        out[1] -= ml
+        return out
+
+    def _abs_stats(self, power: float):
+        torch = self.torch
+        inf = math.isinf(power)
+        dr, dc = self.dr[0], self.dc
+        drm = dr[:self.m]
+        L = lambda idx: idx.long() if idx.dtype != torch.int64 else idx   # noqa: E731
+        col = torch.zeros(self.nv, dtype=self.dtype, device=self.dev0)
+        row = torch.zeros(self.N, dtype=self.dtype, device=self.dev0)
+        entries = [(L(self.hd), None), (L(self.hs), self.sm), (L(self.cp), None), (L(self.cn), None)]
+        heidx = torch.nonzero(self.he).ravel()
+        for idx, mask in entries:
+            v = drm * dc[idx]
+            if mask is not None:
+                v = v * mask
+            if inf:
+                row[:self.m] = torch.maximum(row[:self.m], v)
+                col.scatter_reduce_(0, idx, v, reduce="amax", include_self=True)
+            else:
+                vp = v ** power
+                row[:self.m] += vp
+                col.index_add_(0, idx, vp)
+        v = drm[heidx] * dc[0]
+        if inf:
+            row[heidx] = torch.maximum(row[heidx], v)
+            col[0] = torch.maximum(col[0], v.max() if len(v) else col[0])
+        else:
+            row[heidx] += v ** power
+            col[0] += (v ** power).sum()
+        for j in (self.hterm, 1):
+            v = dr[self.m] * dc[j]
+            if inf:
+                row[self.m] = torch.maximum(row[self.m], v)
+                col[j] = torch.maximum(col[j], v)
+            else:
+                row[self.m] += v ** power
+                col[j] += v ** power
+        return [row], col
+
+    precondition = ThinOperator.precondition
+    As = ThinOperator.As
+    ATs = ThinOperator.ATs
+    bs = ThinOperator.bs
+    cs = ThinOperator.cs
+
+
 def _dot(a, b):
     return sum(float((x * y).sum()) for x, y in zip(a, b))
 

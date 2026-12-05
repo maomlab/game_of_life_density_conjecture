@@ -40,8 +40,12 @@ with standard axioms.
   ran over 40 min without finishing.
 - **A3 sizes for the depth sweep (M.1)**: depth 2: 46 226 skeleton states (up × down), 1.56·10⁶
   vertices, 9.8·10⁶ edges (4 s); depth 3: 549 884 skeleton states, 2.61·10⁷ vertices, 1.68·10⁸ edges
-  (100 s). About 10⁹ LP nonzeros at depth 3: one H200 for PDHG (unit `87`). Depth 4 needs a
-  matrix-free operator.
+  (100 s). About 10⁹ LP nonzeros at depth 3 as an explicit matrix; the matrix-free operator below
+  needs ~20 bytes per edge (≈ 4 GB of index arrays at depth 3; unit `87`).
+- **Matrix-free PDHG** (`pdhg.StripOperator`, `solve_arrays(method="mfpdhg")`): every edge row has
+  the fixed shape h(dst) − h(src) + φ(k, top) − φ(kk, bot) − η, so A y and Aᵀμ are gathers and
+  scatter-adds over the int32 edge arrays (h(start) pinned by masking). Same values as HiGHS on A3
+  (trivial, 3-local) and the 69 classes at depth 2, all certified by the exact slack.
 - **G.3, the tight set of the 69-class depth-4 optimum.** From the integer potentials of the exact
   check, edges whose reduced cost is within τ of zero and lie on cycles of that subgraph: only the
   binding 80-cycle at τ ≤ 10⁻⁹; a stable set T̂ for τ = 10⁻⁶–10⁻⁵ (the IPM accuracy is ≈ 10⁻⁷):

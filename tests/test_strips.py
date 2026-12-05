@@ -120,3 +120,21 @@ def test_pdhg_route_matches_highs():
     sk = S.local_skeleton(2)
     c = S.solve(W, sk, couple=T, method="pdhg:1e-8:200000")
     assert abs(float(S.verify_exact(c, T)) - 1 / 31) < 1e-5
+
+
+def test_arrays_route_matches_python():
+    """The C product builder gives the same graph as build_product, and the array LP (HiGHS and the
+    matrix-free PDHG) the same exact slack (A3, 3-local skeleton: 5/171)."""
+    import pytest
+    W = S.window_set("A3")
+    sk = S.local_skeleton(3)
+    P = S.build_product(W, sk)
+    PA = S.build_product_arrays(W, sk)
+    assert (PA.nverts, PA.nedges) == (P.nverts, len(P.edges))
+    a = S.solve_arrays(PA, method="highspy-ipm")
+    ea, ok, _ = S.exact_slack(PA, a.phi, 1 << 24)
+    assert ok and abs(float(ea) - 5 / 171) < 1e-6
+    pytest.importorskip("torch")
+    b = S.solve_arrays(PA, method="mfpdhg:1e-7:200000")
+    eb, okb, _ = S.exact_slack(PA, b.phi, 1 << 24)
+    assert okb and abs(float(eb) - 5 / 171) < 1e-5
