@@ -84,3 +84,4 @@ import GolDensity.TightLattice
 import GolDensity.StripBound
 import GolDensity.StripRegular
 import GolDensity.StripValid
+import GolDensity.StripExtend

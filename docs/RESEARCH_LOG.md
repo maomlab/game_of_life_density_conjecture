@@ -74,9 +74,15 @@ with standard axioms.
   term on the invariant they generate, dead states exempt) directly from the window set and the
   skeleton, not from the product graph. On A3: trivial η = 1/11 (C 2.18), 2-local 1/31 (C 1.16),
   up+down 1 extension η = 0.014940 uncoupled (C 1.14, 36 069 vertices): all pass.
+- `GolDensity/StripExtend.lean`: `alive_of_simulation(_le)`, the abstract "rows extend" lemma. A
+  witness automaton reads each row-pair letter with a letter of the added rows; a simulation
+  relation between skeleton and witness states, preserved by witness steps, keeps the skeleton
+  alive on every word with a witness run. For Life the witness letters are the configuration's
+  own rows and the steps are `ruleValid`, so the remaining piece is the finite closure check of
+  the simulation (semantic sets of the minimized automaton).
 - Remaining for a Lean certificate: (L3) the finite check of the edge inequalities for a concrete
-  rounded certificate (with `ruleValid ⊆ valid` by `decide` over the 2¹⁸ windows), the lemma "rows
-  extend" for extension skeletons, and coupling.
+  rounded certificate (with `ruleValid ⊆ valid` by `decide` over the 2¹⁸ windows), the GoL witness
+  automaton with its finite simulation check (for extension skeletons), and coupling.
 
 ### Extension skeletons: pruning row pairs that do not extend (task 1.1)
 
