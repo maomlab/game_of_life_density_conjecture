@@ -9,7 +9,7 @@
   "per": 8,
   "ext": 2,
   "iterations": 1,
-  "method": "pdhg:1e-7:400000"
+  "method": "pdhg:1e-5:200000"
  },
  "resources": {
   "partition": "gpu",

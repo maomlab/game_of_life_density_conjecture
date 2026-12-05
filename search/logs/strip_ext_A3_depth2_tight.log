@@ -1,0 +1,19 @@
+A3 depth 2: K 46028 edges 9849030 68s
+  pdhg it    1280  kkt 2.23e-02  primal -0.129411317  dual -0.102007531  pres 1.9e+01 dres 1.6e-04  eta 1.72e+00 omega 3.57e-07  restarts 6  0.492s/it  649s
+  pdhg it    2560  kkt 2.69e-02  primal -0.104980893  dual -0.073268950  pres 1.2e+01 dres 1.6e-04  eta 1.63e+00 omega 5.43e-07  restarts 7  0.475s/it  1256s
+  pdhg it    3712  kkt 2.87e-02  primal -0.068739492  dual -0.036974222  pres 7.2e+00 dres 2.5e-04  eta 1.53e+00 omega 1.08e-06  restarts 8  0.531s/it  1868s
+  pdhg it    4800  kkt 1.73e-02  primal -0.033724370  dual -0.015586408  pres 3.5e+00 dres 2.7e-04  eta 1.30e+00 omega 4.72e-06  restarts 9  0.585s/it  2504s
+  pdhg it    5824  kkt 5.42e-03  primal -0.005944017  dual -0.000490237  pres 1.1e+00 dres 1.3e-03  eta 1.45e+00 omega 1.88e-05  restarts 10  0.597s/it  3115s
+  pdhg it    6848  kkt 3.02e-03  primal 0.004253840  dual 0.007304143  pres 3.0e-01 dres 1.5e-03  eta 1.35e+00 omega 2.25e-04  restarts 13  0.595s/it  3725s
+  pdhg it    7872  kkt 3.62e-03  primal 0.006942470  dual 0.009057060  pres 1.8e-01 dres 7.2e-03  eta 1.51e+00 omega 2.25e-04  restarts 13  0.604s/it  4343s
+  pdhg it    8832  kkt 2.52e-03  primal 0.008851314  dual 0.009850213  pres 1.1e-01 dres 5.0e-03  eta 1.96e+00 omega 2.25e-04  restarts 13  0.635s/it  4953s
+  pdhg it    9984  kkt 1.53e-03  primal 0.012302536  dual 0.011071144  pres 2.6e-02 dres 3.1e-03  eta 1.67e+00 omega 2.25e-04  restarts 13  0.531s/it  5565s
+  pdhg it   11008  kkt 1.85e-04  primal 0.011030428  dual 0.011032836  pres 4.1e-02 dres 3.7e-04  eta 1.90e+00 omega 5.90e-04  restarts 14  0.623s/it  6203s
+  pdhg it   11968  kkt 4.12e-04  primal 0.011775659  dual 0.011610182  pres 2.7e-02 dres 8.2e-04  eta 1.82e+00 omega 1.18e-03  restarts 15  0.627s/it  6805s
+  pdhg it   12928  kkt 6.16e-04  primal 0.011478254  dual 0.011597215  pres 3.1e-02 dres 1.2e-03  eta 1.62e+00 omega 1.18e-03  restarts 15  0.627s/it  7407s
+  pdhg it   13888  kkt 6.56e-04  primal 0.011510500  dual 0.011832488  pres 3.1e-02 dres 1.3e-03  eta 2.09e+00 omega 1.18e-03  restarts 15  0.640s/it  8021s
+  pdhg it   14848  kkt 1.22e-03  primal 0.012022972  dual 0.012019921  pres 2.1e-02 dres 2.4e-03  eta 1.97e+00 omega 1.18e-03  restarts 15  0.642s/it  8638s
+  pdhg it   15936  kkt 1.58e-03  primal 0.012278192  dual 0.012142926  pres 1.7e-02 dres 3.2e-03  eta 1.78e+00 omega 1.18e-03  restarts 15  0.557s/it  9244s
+  pdhg it   16960  kkt 1.66e-03  primal 0.012392062  dual 0.012214097  pres 1.5e-02 dres 3.3e-03  eta 1.82e+00 omega 1.18e-03  restarts 15  0.622s/it  9881s
+  pdhg it   17984  kkt 2.37e-02  primal 0.012547323  dual 0.013080260  pres 1.2e-02 dres 4.7e-02  eta 1.66e+00 omega 3.84e-03  restarts 16  0.623s/it  10519s
+  pdhg it   18944  kkt 3.30e-04  primal 0.012840500  dual 0.012501936  pres 6.3e-03 dres 6.1e-04  eta 1.85e+00 omega 3.84e-03  restarts 16  0.628s/it  11122s
