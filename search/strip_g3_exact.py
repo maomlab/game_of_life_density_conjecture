@@ -1,0 +1,209 @@
+"""Exact eta = 0 by rounding onto the tight subspace (compute roadmap G.3, prop:round; 2026-12-05).
+
+Input: the npz of search/strip_g3_resolve.py (phi, h, duals, product arrays).  Steps:
+  1. T^ = interior edges with dual mass above a threshold (the support of the optimal fakes), checked
+     against near-zero reduced cost under (phi, h).
+  2. The T^ equations  h(t) - h(s) + phi(k, top c) - phi(kk, bot c) = -chi  (LP convention, eta = 0),
+     in the unknowns h (T^ vertices) and phi (letters used by T^).
+  3. Sparse elimination modulo a prime p: rank, pivots and fill, pivoting on h first (incidence
+     structure) and on entries +-1.
+  4. With the pivot order fixed: exact elimination over Q (Fractions), free variables set to their
+     LP values rounded to 1/Q, back-substitution; every phi outside T^ keeps its rounded value.
+  5. The exact slack of the resulting phi (strips.exact_slack, Howard + integer Bellman-Ford) must
+     be <= 0: an exact certificate with eta = 0.
+usage: python3 search/strip_g3_exact.py IN.npz [mod|exact] [DUALTHRESH] [LOG2Q]"""
+import os
+import sys
+import time
+from collections import defaultdict
+from fractions import Fraction
+
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+from gol_density import strips as S  # noqa: E402
+
+P_MOD = 2147483629          # a prime below 2^31
+
+
+def load(path):
+    z = np.load(path)
+    return {k: z[k] for k in z.files}
+
+
+def tight_edges(z, thresh):
+    TOP, BOT = S._topbot()
+    st = (z['kind'] == 0) & (z['chi'] != 127)
+    dual = z['dual']
+    T = st & (dual > thresh)
+    # reduced cost under (phi, h) in the LP convention: -chi - [h(t) - h(s) + phi(k,top) - phi(kk,bot) - eta] >= 0
+    phi, h = z['phi'], z['h']
+    s, t, k, kk, c, chi = z['src'], z['dst'], z['k'], z['kk'], z['c'], z['chi'].astype(float)
+    red = -chi - (h[t] - h[s] + phi[k, TOP[c]] - phi[kk, BOT[c]] - float(z['eta']))
+    return T, red, st
+
+
+def build_system(z, T):
+    TOP, BOT = S._topbot()
+    idx = np.flatnonzero(T)
+    rows = []
+    for e in idx:
+        s, t = int(z['src'][e]), int(z['dst'][e])
+        a = int(z['k'][e]) * 16 + int(TOP[z['c'][e]])
+        b = int(z['kk'][e]) * 16 + int(BOT[z['c'][e]])
+        r = defaultdict(int)
+        r[('h', t)] += 1
+        r[('h', s)] -= 1
+        r[('p', a)] += 1
+        r[('p', b)] -= 1
+        r = {key: v for key, v in r.items() if v}
+        rows.append((r, -int(z['chi'][e])))
+    return rows
+
+
+def eliminate_mod(rows, p=P_MOD):
+    """Row-echelon form mod p with pivots chosen greedily (h before phi, sparse columns first).
+    Returns (rank, pivot list [(row index, pivot var)], fill statistics)."""
+    t0 = time.time()
+    colrows = defaultdict(set)
+    R = []
+    for i, (r, rhs) in enumerate(rows):
+        R.append({k: v % p for k, v in r.items()})
+        for k in r:
+            colrows[k].add(i)
+    pivots, done = [], set()
+    order = sorted(range(len(R)), key=lambda i: len(R[i]))
+    maxlen = 0
+    for i in order:
+        r = R[i]
+        if not r:
+            continue
+        # pick pivot: prefer h variables, then the variable occurring in fewest live rows
+        cand = sorted(r, key=lambda key: (key[0] != 'h', len(colrows[key])))
+        pv = cand[0]
+        inv = pow(r[pv], p - 2, p)
+        for j in list(colrows[pv]):
+            if j == i or j in done:
+                continue
+            rj = R[j]
+            f = rj.get(pv)
+            if not f:
+                continue
+            f = f * inv % p
+            for key, v in r.items():
+                nv = (rj.get(key, 0) - f * v) % p
+                if nv:
+                    if key not in rj:
+                        colrows[key].add(j)
+                    rj[key] = nv
+                else:
+                    if key in rj:
+                        del rj[key]
+                        colrows[key].discard(j)
+            maxlen = max(maxlen, len(rj))
+        done.add(i)
+        pivots.append((i, pv))
+        for key in r:
+            colrows[key].discard(i)
+        if len(pivots) % 5000 == 0:
+            print(f'  mod-p elimination: {len(pivots)} pivots, max row {maxlen} ({time.time() - t0:.0f}s)', flush=True)
+    return len(pivots), pivots, maxlen
+
+
+def main(path, mode='mod', thresh=1e-7, log2q=20):
+    t0 = time.time()
+    z = load(path)
+    T, red, st = tight_edges(z, thresh)
+    print(f'{int(st.sum())} interior edges; dual > {thresh:g}: {int(T.sum())}; '
+          f'reduced cost on them: max {red[T].max():.2e}; edges with reduced cost < 1e-6: {int((st & (red < 1e-6)).sum())}',
+          flush=True)
+    rows = build_system(z, T)
+    nh = len({k for r, _ in rows for k in r if k[0] == 'h'})
+    nphi = len({k for r, _ in rows for k in r if k[0] == 'p'})
+    print(f'system: {len(rows)} equations, {nh} h unknowns, {nphi} phi unknowns ({time.time() - t0:.0f}s)', flush=True)
+    rank, pivots, maxlen = eliminate_mod(rows)
+    nphi_piv = sum(1 for _, pv in pivots if pv[0] == 'p')
+    print(f'rank {rank} (h pivots {rank - nphi_piv}, phi pivots {nphi_piv}); max row length {maxlen} '
+          f'({time.time() - t0:.0f}s)', flush=True)
+    if mode != 'exact':
+        return
+    # exact elimination over Q with the same pivot order, then back substitution
+    Q = 1 << log2q
+    R = [({k: Fraction(v) for k, v in r.items()}, Fraction(rhs)) for r, rhs in rows]
+    piv_of = {}
+    for i, pv in pivots:
+        r, rhs = R[i]
+        # reduce row i by earlier pivots (forward substitution over Q)
+        changed = True
+        while changed:
+            changed = False
+            for key in list(r):
+                if key in piv_of and key != pv:
+                    j = piv_of[key]
+                    rj, rhsj = R[j]
+                    f = r[key] / rj[key]
+                    for k2, v2 in rj.items():
+                        nv = r.get(k2, 0) - f * v2
+                        if nv:
+                            r[k2] = nv
+                        elif k2 in r:
+                            del r[k2]
+                    rhs -= f * rhsj
+                    changed = True
+        if pv not in r:
+            continue
+        R[i] = (r, rhs)
+        piv_of[pv] = i
+    print(f'exact forward elimination done ({time.time() - t0:.0f}s)', flush=True)
+    # free variables: their LP values rounded to 1/Q
+    phi, h = z['phi'], z['h']
+    val = {}
+
+    def lpval(key):
+        return Fraction(round(float(h[key[1]] if key[0] == 'h' else phi.ravel()[key[1]]) * Q), Q)
+    for i, pv in reversed(pivots):
+        if pv not in piv_of:
+            continue
+        r, rhs = R[piv_of[pv]]
+        acc = rhs
+        for key, v in r.items():
+            if key == pv:
+                continue
+            if key not in val:
+                val[key] = lpval(key)
+            acc -= v * val[key]
+        val[pv] = acc / r[pv]
+    print(f'back substitution done ({time.time() - t0:.0f}s)', flush=True)
+    # assemble phi: T^ letters from the solution, the rest rounded to 1/Q
+    newphi = np.round(phi * Q) / Q
+    dens = set()
+    for key, v in val.items():
+        if key[0] == 'p':
+            newphi.ravel()[key[1]] = float(v)
+            dens.add(v.denominator)
+    D = 1
+    for dd in dens:
+        D = D * dd // np.gcd(D, dd)
+    D = D * Q // np.gcd(D, Q)
+    print(f'common denominator {D} (log2 {np.log2(float(D)):.1f}); max |change| on T^ letters '
+          f'{max(abs(float(v) - float(phi.ravel()[k[1]])) for k, v in val.items() if k[0] == "p"):.2e}', flush=True)
+    if D > (1 << 40):
+        print('denominator too large for the integer check', flush=True)
+        return
+    PA = S.ProductArrays(int(z['nverts']), z['src'], z['dst'], z['kind'], z['k'], z['kk'], z['c'], z['chi'],
+                         None, None, None, None, None, phi.shape[0])
+    # exact phi as integers over D: recompute from Fractions to avoid float rounding
+    phiD = np.rint(np.round(phi * Q) * (D // Q)).astype(np.int64)
+    for key, v in val.items():
+        if key[0] == 'p':
+            phiD.ravel()[key[1]] = int(v * D)
+    ev, ok, _ = S.exact_slack(PA, phiD.astype(float) / D, D)
+    print(f'EXACT slack of the rounded certificate: {ev} (certified {ok}) ({time.time() - t0:.0f}s)', flush=True)
+    if ev is not None and ev <= 0 and ok:
+        np.savez_compressed(path.replace('.npz', '_exact.npz'), phiD=phiD, D=D)
+        print('EXACT eta = 0 certificate found and saved', flush=True)
+
+
+if __name__ == '__main__':
+    a = sys.argv[1:]
+    main(a[0], *(a[1:2]), *(float(x) for x in a[2:3]), *(int(x) for x in a[3:4]))
