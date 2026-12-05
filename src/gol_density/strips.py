@@ -408,7 +408,7 @@ def symmetry_tables(names=("rot", "flip", "swap")) -> list[np.ndarray]:
 def _pdhg(c, A, b, lo, hi, method):
     """The LP by restarted PDHG (:mod:`gol_density.pdhg`, CPU or GPU): fixed variables are
     substituted, finite bounds become rows, wide symmetric bounds (|bound| >= 1e3, the LP's
-    regularization) are dropped.  ``method`` = "pdhg" or "pdhg:TOL:MAXITER".  The result is
+    regularization) are dropped.  ``method`` = "pdhg" or "pdhg:TOL:MAXITER[:v]" (v: progress lines).  The result is
     approximate; claims go through ``verify_exact`` as always."""
     from types import SimpleNamespace
     from . import pdhg
@@ -441,7 +441,9 @@ def _pdhg(c, A, b, lo, hi, method):
     used = np.diff(M.tocsc().indptr) > 0          # empty columns (cancelling coupling terms) break
     assert np.all(cf[~used] == 0)                 # the step-size rule; they do not matter
     op = pdhg.SparseOperator(M[:, used], np.concatenate(rhs), cf[used])
-    res = pdhg.solve_operator(op, tol=tol, max_iter=maxit, eta_cap=10.0)
+    verbose = len(parts) > 3 and parts[3] == "v"
+    res = pdhg.solve_operator(op, tol=tol, max_iter=maxit, eta_cap=10.0,
+                              log=(lambda m: print(m, flush=True)) if verbose else None, log_every=600.0)
     yfull = np.zeros(nf)
     yfull[used] = res.y
     x = lo.copy()
