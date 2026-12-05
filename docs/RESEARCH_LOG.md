@@ -145,7 +145,8 @@ with standard axioms.
   | 69 classes | up 2 + down 2 | 1/77 (0.506494) | η = 0.010941 (0.505471) |
   | 69 classes | up 3 + down 3 | η = 0.005587 ≈ 1/179 (0.502793) | **η = 0.003796 (0.501898)** |
   | 69 classes | up 4 + down 4 | **LP optimum η = 0; verified η = 25/2²⁸ ≈ 9.3·10⁻⁸** (density ≤ 1/2 + 4.7·10⁻⁸); exact η = 0 pending | (not run) |
-  | A3 | up 1 + down 1 | | η = 0.013424 (0.506712) |
+  | A3 | up 1 + down 1 | η = 0.014940 (0.507470) | η = 0.013424 (0.506712) |
+  | A3 | up 2 + down 2 | PDHG estimate η ≈ 0.012 (not converged; verified only 0.507493 from the loose solve) | |
 
   On the 69 classes the coupled value falls 1/59, 2/145, 0.01094, 0.00380 for d = 0..3, faster at
   d = 3: extension depth d plays the role of window height 3 + 2d (the thin windows reach 1/2 there
@@ -172,6 +173,11 @@ with standard axioms.
   better over-approximation or the cluster.
 - **Refinement on top of depth-3 extension, 69 classes, uncoupled** (L = 12, 6 sequences per
   iteration): 1/179 = 0.5027933 → 0.5023034 → 0.5022322 (η = 1/224) at iterations 1–2 (3.3·10⁵ edges, 42 min each).
+- **A3 at depth 2** (46 028 skeleton states, 9.8·10⁶ edges): local CPU PDHG (`method="pdhg"`) reaches
+  KKT 3·10⁻⁴ in 3 h with primal ≈ dual ≈ 0.012–0.0128; a looser solve (tolerance 5·10⁻⁴) verifies only
+  to η = 0.01499, no better than depth 1, because the remaining violations are charged to η. The
+  depth-2 value (probably ≈ 0.012, uncoupled, close to the 69 classes' 1/77 at the same depth)
+  needs the tighter solve of unit `86` (GPU).
 - **Solver.** Coupled LPs make HiGHS's interior point stall (status unknown) and the crossover from
   there takes more than 45 min; PDLP solves the same LP (A3, up+down 1, 2·10⁵ edges) in 345 s.
   `strips._linprog` falls back to PDLP. Since every value is verified exactly, a stalled solution is

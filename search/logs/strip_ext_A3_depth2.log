@@ -1,0 +1,13 @@
+A3 depth 2: K 46028 edges 9849030 61s
+  pdhg it     960  kkt 1.58e-02  primal -0.139960240  dual -0.120101510  pres 2.2e+01 dres 1.1e-04  eta 1.80e+00 omega 2.91e-07  restarts 5  0.638s/it  632s
+  pdhg it    1984  kkt 2.58e-02  primal -0.112914667  dual -0.082091928  pres 1.5e+01 dres 1.2e-04  eta 1.77e+00 omega 5.43e-07  restarts 7  0.616s/it  1262s
+  pdhg it    3136  kkt 2.83e-02  primal -0.088178237  dual -0.055800948  pres 1.0e+01 dres 6.2e-04  eta 1.39e+00 omega 1.08e-06  restarts 8  0.539s/it  1883s
+  pdhg it    4160  kkt 2.38e-02  primal -0.053985400  dual -0.028229634  pres 5.5e+00 dres 2.0e-04  eta 1.68e+00 omega 1.08e-06  restarts 8  0.624s/it  2522s
+  pdhg it    5184  kkt 1.25e-02  primal -0.021054950  dual -0.008164109  pres 2.3e+00 dres 4.0e-04  eta 1.34e+00 omega 4.72e-06  restarts 9  0.623s/it  3159s
+  pdhg it    6144  kkt 2.07e-03  primal 0.002613165  dual 0.003314579  pres 4.6e-01 dres 4.1e-03  eta 1.44e+00 omega 4.85e-05  restarts 11  0.631s/it  3765s
+  pdhg it    7104  kkt 3.37e-03  primal 0.003729446  dual 0.007137261  pres 3.1e-01 dres 5.8e-03  eta 1.41e+00 omega 2.25e-04  restarts 13  0.657s/it  4396s
+  pdhg it    8000  kkt 4.13e-03  primal 0.007304523  dual 0.009228460  pres 1.7e-01 dres 8.3e-03  eta 1.56e+00 omega 2.25e-04  restarts 13  0.707s/it  5030s
+  pdhg it    9088  kkt 1.86e-03  primal 0.009048750  dual 0.009967406  pres 1.0e-01 dres 3.7e-03  eta 1.68e+00 omega 2.25e-04  restarts 13  0.577s/it  5658s
+  pdhg it   10240  kkt 1.11e-03  primal 0.010506695  dual 0.011099368  pres 5.2e-02 dres 2.2e-03  eta 1.69e+00 omega 2.25e-04  restarts 13  0.528s/it  6266s
+  pdhg it   11008  kkt 1.85e-04  primal 0.011030428  dual 0.011032836  pres 4.1e-02 dres 3.7e-04  eta 1.90e+00 omega 5.90e-04  restarts 14  0.498s/it  6648s
+A3 depth 2 uncoupled: eta 0.010346 verified density<=0.507493 (6780s)
