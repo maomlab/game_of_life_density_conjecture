@@ -22,3 +22,15 @@
 {"depth": 3, "class": "0x02613", "K": 14314, "verts": 85975, "edges": 263323, "eta": 0.005586592194642893, "status": "optimal", "seconds": 1261.7}
 {"depth": 3, "class": "0x026b2", "K": 14312, "verts": 85990, "edges": 263347, "eta": 0.005586591880240878, "status": "optimal", "seconds": 1269.8}
 {"depth": 3, "class": "0x026d0", "K": 14312, "verts": 85978, "edges": 263335, "eta": 0.00558659241489478, "status": "optimal", "seconds": 1351.9}
+{"depth": 3, "class": "0x026d2", "K": 14316, "verts": 85982, "edges": 263323, "eta": 0.005586592170327531, "status": "optimal", "seconds": 1353.6}
+{"depth": 3, "class": "0x02a15", "K": 14314, "verts": 85973, "edges": 263323, "eta": 0.005586592194642893, "status": "optimal", "seconds": 1273.9}
+{"depth": 3, "class": "0x02e17", "K": 14312, "verts": 85974, "edges": 263323, "eta": 0.005586592191565977, "status": "optimal", "seconds": 1323.1}
+{"depth": 3, "class": "0x02e74", "K": 14428, "verts": 86444, "edges": 264597, "eta": 0.005586592161154726, "status": "optimal", "seconds": 1382.2}
+{"depth": 3, "class": "0x02fd0", "K": 14312, "verts": 85976, "edges": 263331, "eta": 0.005586592161342702, "status": "optimal", "seconds": 1502.5}
+{"depth": 3, "class": "0x0341a", "K": 14314, "verts": 85972, "edges": 263323, "eta": 0.005586592194642893, "status": "optimal", "seconds": 1568.6}
+{"depth": 3, "class": "0x0361b", "K": 14312, "verts": 85974, "edges": 263323, "eta": 0.005586592191565977, "status": "optimal", "seconds": 1510.4}
+{"depth": 3, "class": "0x03731", "K": 14316, "verts": 85978, "edges": 263323, "eta": 0.005586592191565977, "status": "optimal", "seconds": 1643.8}
+{"depth": 3, "class": "0x03738", "K": 14720, "verts": 87554, "edges": 269013, "eta": 0.005586592176563994, "status": "optimal", "seconds": 1566.0}
+{"depth": 3, "class": "0x037b0", "K": 14312, "verts": 85974, "edges": 263323, "eta": 0.005586592191565977, "status": "optimal", "seconds": 1507.0}
+{"depth": 3, "class": "0x0381c", "K": 14314, "verts": 85974, "edges": 263323, "eta": 0.005586592194642893, "status": "optimal", "seconds": 1456.4}
+{"depth": 3, "class": "0x03a1d", "K": 14314, "verts": 85976, "edges": 263323, "eta": 0.005586592194642893, "status": "optimal", "seconds": 1532.7}

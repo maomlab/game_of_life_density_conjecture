@@ -54,6 +54,21 @@ with standard axioms.
   η = 0 with another φ, or a real fake.
 - The union of the first 26 passing classes (95 classes, 1 054 windows, 35 571 states) also
   certifies η = 0 exactly with the carried-over φ.
+- **The floating LP keeps η = 0 on 0527d and 0173a** (57 min each), so these transfer failures
+  need a different φ, not a new fake. LPs on the other 15 are running.
+- **Union of all 76 at once: too large.** The up-automaton construction took 54 min and its product
+  skeleton reached > 50 GB, held mostly in the memory compressor; I killed it. Unions now grow in
+  stages, with a guard that kills any automaton build above 16 GB.
+- **Union A: 111 classes with an exact η = 0 certificate** (`search/strip_group_cert.py`; the 69
+  classes plus 42: the 26 above and every class that leaves the skeleton unchanged; 1 149 windows,
+  35 725 states). Carrying φ over leaves 176 states without a single old partner, and Bellman–Ford
+  fails. The *restricted LP* fixes φ on the 35 549 states with one old partner, leaves the other 279
+  letter potentials and all vertex potentials free, and sets η = 0: optimal in 4 min. The
+  tight-subspace rounding of `search/strip_g3_exact.py` on it (dual > 10⁻⁶: 50 744 equations, rank
+  40 786; common denominator 2²⁵) gives **exact slack 0, certified**, in round 0 (22 min). The
+  certificate is in `search/logs/S_unionA_d4_exact.npz` and the class list in
+  `S_unionA_d4_classes.json`. So the sector theorem extends from 69 to 111 of the 162 A3 classes,
+  pending the Lean export.
 
 ### Class additions at depth 2 (all 93 classes)
 

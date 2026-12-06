@@ -1,0 +1,129 @@
+"""Exact eta = 0 certificate for the 69 classes plus a group of A3 classes, at depth 4.  (2026-12-06)
+
+1. Carry the exact 69-class letter potentials phi over to the skeleton of the enlarged window set
+   (as in search/strip_class_screen.py) and run the exact Bellman-Ford of `strips.lean_form`
+   (eta = 0).  If it converges: done.
+2. Otherwise the restricted LP: phi fixed on the new states paired with exactly one old state, free on
+   the others (paired only with the dead state, or with several old states), vertex potentials free,
+   eta = 0, minimize C.  Saved in the format of search/strip_g3_resolve.py (OUT.npz) and rounded exactly
+   on the tight subspace by search/strip_g3_exact.py (OUT_exact.npz: phiD, D).
+Writes OUT_classes.json (the 69 + group representatives, for STRIP_CLASSES of the Lean exporters) and,
+in case 1, OUT_exact.npz directly.
+usage: python3 search/strip_group_cert.py OUT.npz CLASS_HEX[+CLASS_HEX...] [THRESH]"""
+import collections
+import json
+import os
+import sys
+import time
+
+import numpy as np
+import scipy.sparse as sp
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+sys.path.insert(0, os.path.dirname(__file__))
+from gol_density import pairwin  # noqa: E402
+from gol_density import strips as S  # noqa: E402
+import strip_g3_exact  # noqa: E402
+
+ROOT = os.path.join(os.path.dirname(__file__), '..')
+out = sys.argv[1]
+group = [int(x, 16) for x in sys.argv[2].split('+')]
+thresh = float(sys.argv[3]) if len(sys.argv) > 3 else -1e-7
+t0 = time.time()
+base = [int(r) for r in json.load(open(os.path.join(ROOT, 'hpc/units/data/support_A2D_3x10.json')))]
+adm = np.flatnonzero(pairwin.admissible_table())
+z = np.load(os.path.join(ROOT, 'results/local/S69_depth4_exact_certificate.npz'))
+phiD, D = z['phiD'], int(z['D'])
+json.dump(base + group, open(out.replace('.npz', '_classes.json'), 'w'))
+
+
+def skel(classes):
+    W = np.intersect1d(pairwin.class_members(classes), adm)
+    sk = S.product_skeleton(S.extension_skeleton(W, 4, 'up'), S.extension_skeleton(W, 4, 'down'))
+    return W, sk, S.skeleton_table(sk)
+
+
+_, _, T0 = skel(base)
+W, sk, T = skel(base + group)
+K = sk.K
+rel = collections.defaultdict(set)
+seen, stack = {(0, 0)}, [(0, 0)]
+while stack:
+    a, b = stack.pop()
+    rel[a].add(b)
+    for g in range(16):
+        na = int(T[a, g])
+        if na < 0:
+            continue
+        nb = int(T0[b, g]) if b >= 0 else -1
+        if (na, nb) not in seen:
+            seen.add((na, nb))
+            stack.append((na, nb))
+phi1 = np.zeros((K, 16), dtype=np.int64)
+fixed = np.zeros(K, dtype=bool)
+for a, bs in rel.items():
+    live = sorted(b for b in bs if b >= 0)
+    if live:
+        phi1[a] = phiD[live[0]]
+    fixed[a] = len(live) == 1
+print(f'{len(group)} classes, {len(W)} windows, K {K}: {int(fixed.sum())} states with one old partner '
+      f'({time.time() - t0:.0f}s)', flush=True)
+cert = S.StripCert(0.0, 0.0, phi1.astype(np.float64) / D, np.zeros(K), None, None, None, 'exact')
+try:
+    F = S.lean_form(W, sk, cert, denom=D, eta_override=0, max_sweeps=50000)
+    ok = bool(S.check_lean_form(W, sk, F))
+except ValueError:
+    ok = False
+print(f'carried-over phi: exact eta = 0 {ok} ({time.time() - t0:.0f}s)', flush=True)
+if ok:
+    np.savez_compressed(out.replace('.npz', '_exact.npz'), phiD=phi1, D=D, T=np.zeros(0, dtype=np.int64))
+    sys.exit(0)
+
+PA = S.build_product_arrays(W, sk)
+TOP, BOT = S._topbot()
+m, n = PA.nedges, PA.nverts
+step = PA.kind == 0
+term = ~step
+gt, gb = TOP[PA.c], BOT[PA.c]
+keys_phi = np.unique(np.concatenate([PA.k[step].astype(np.int64) * 16 + gt[step], PA.kk[step].astype(np.int64) * 16 + gb[step]]))
+keys_psi = np.unique(np.concatenate([PA.k[term], PA.kk[term]]).astype(np.int64))
+o_h, o_phi = 2, 2 + n
+o_psi = o_phi + len(keys_phi)
+nvar = o_psi + len(keys_psi)
+colp = lambda a, g: o_phi + np.searchsorted(keys_phi, a.astype(np.int64) * 16 + g)   # noqa: E731
+colq = lambda a: o_psi + np.searchsorted(keys_psi, a.astype(np.int64))              # noqa: E731
+hasx = step & (PA.chi != 127)
+e = np.arange(m)
+rows, cols, vals = [e, e], [o_h + PA.dst, o_h + PA.src], [np.ones(m), -np.ones(m)]
+es = e[step]
+rows += [es, es]
+cols += [colp(PA.kk[step], gb[step]), colp(PA.k[step], gt[step])]
+vals += [-np.ones(len(es)), np.ones(len(es))]
+et = e[term]
+rows += [et, et]
+cols += [colq(PA.kk[term]), colq(PA.k[term])]
+vals += [-np.ones(len(et)), np.ones(len(et))]
+rows.append(np.array([m, m])); cols.append(np.array([o_h + 1, 1])); vals.append(np.array([-1.0, -1.0]))
+A = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(m + 1, nvar))
+rhs = np.concatenate([np.where(hasx, -PA.chi.astype(np.float64), 0.0), [0.0]])
+lo, hi = np.full(nvar, -1e3), np.full(nvar, 1e3)
+lo[o_h] = hi[o_h] = 0.0
+lo[0] = hi[0] = 0.0
+lo[1], hi[1] = 0.0, np.inf
+kk_, gg = keys_phi // 16, keys_phi % 16
+fx = np.flatnonzero(fixed[kk_])
+lo[o_phi + fx] = hi[o_phi + fx] = phi1[kk_[fx], gg[fx]] / D
+cvec = np.zeros(nvar)
+cvec[1] = 1.0
+res = S._linprog(cvec, A, rhs, lo, hi, 'highspy-ipm')
+print(f'restricted LP ({len(keys_phi) - len(fx)} free letter potentials): {res.message} ({time.time() - t0:.0f}s)', flush=True)
+if res.status != 0:
+    sys.exit(1)
+x = res.x
+phi = np.zeros((K, 16))
+phi[kk_, gg] = x[o_phi:o_psi]
+psi = np.zeros(K)
+psi[keys_psi] = x[o_psi:]
+np.savez_compressed(out, phi=phi, psi=psi, h=x[o_h:o_h + n], dual=-np.asarray(res.ineqlin.marginals)[:m], eta=0.0,
+                    C=x[1], src=PA.src, dst=PA.dst, kind=PA.kind, k=PA.k, kk=PA.kk, c=PA.c, chi=PA.chi, nverts=n)
+strip_g3_exact.main(out, 'exact', thresh, 25)
