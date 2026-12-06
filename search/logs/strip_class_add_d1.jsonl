@@ -86,3 +86,8 @@
 {"depth": 1, "class": "0x0df65", "K": 937, "verts": 3365, "edges": 12568, "eta": 0.014705882354700132, "status": "optimal", "exact_slack": "39475803/2684354560", "certified": true, "seconds": 18.0}
 {"depth": 1, "class": "0x0e472", "K": 921, "verts": 3354, "edges": 12562, "eta": 0.014705882353723406, "status": "optimal", "exact_slack": "39475803/2684354560", "certified": true, "seconds": 5.1}
 {"depth": 1, "class": "0x156ab", "K": 919, "verts": 3343, "edges": 12528, "eta": 0.0147058823530024, "status": "optimal", "exact_slack": "39475803/2684354560", "certified": true, "seconds": 5.2}
+{"depth": 1, "class": "0x15aad", "K": 925, "verts": 3383, "edges": 13391, "eta": 0.014705883871573235, "status": "optimal", "exact_slack": "7895161/536870912", "certified": true, "seconds": 3.0}
+{"depth": 1, "class": "0x1cee7", "K": 925, "verts": 3446, "edges": 13816, "eta": 0.014705882810424181, "status": "optimal", "exact_slack": "78951607/5368709120", "certified": true, "seconds": 3.3}
+{"depth": 1, "class": "0x1dcee", "K": 919, "verts": 3343, "edges": 12528, "eta": 0.0147058823530024, "status": "optimal", "exact_slack": "39475803/2684354560", "certified": true, "seconds": 4.8}
+{"depth": 1, "class": "0x28b45", "K": 917, "verts": 3342, "edges": 12528, "eta": 0.014705882352942031, "status": "optimal", "exact_slack": "86846767/5905580032", "certified": true, "seconds": 17.3}
+{"depth": 1, "class": "0x28f47", "K": 923, "verts": 3337, "edges": 12512, "eta": 0.014705882352940614, "status": "optimal", "exact_slack": "39475803/2684354560", "certified": true, "seconds": 17.0}

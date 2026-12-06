@@ -36,8 +36,8 @@ with standard axioms.
   modules only after every block has built.
 - Also kernel-checked earlier today: `S69d1_density` (depth-1 skeleton, η = 1/68, the same pipeline
   at small scale).
-- **Class additions at depth 1** (`search/strip_class_add.py`, DEPTH=1; `search/logs/strip_class_add_d1.jsonl`): adding any one of the 92 A3
-  classes outside the 69 leaves the depth-1 slack at exactly 1/68 (all 92 certified by the exact
+- **Class additions at depth 1** (`search/strip_class_add.py`, DEPTH=1; `search/logs/strip_class_add_d1.jsonl`): adding any one of the 93 A3
+  classes outside the 69 leaves the depth-1 slack at 1/68 (LP values within 2·10⁻⁹ of 1/68; all 93 certified by the exact
   cycle-mean check, 5–19 s each). So no single class creates a new fake at depth 1. Depth 4 is next.
 
 ## 2026-12-04
