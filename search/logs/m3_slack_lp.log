@@ -1,0 +1,2 @@
+40 bands; 2420 oriented 10-cycles of T^ carry them, 2197 distinct edges (2s)
+LP Optimal: total slack on the bands' T^ edges 0.0000 (max 0.0000); edges with slack > 1e-6: 0 of 2197 (9776s)

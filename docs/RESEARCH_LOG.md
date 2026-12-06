@@ -8,6 +8,31 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-06
+
+### M.3: the 40 non-genuine period-10 bands are tight on the whole optimal face
+
+- `search/m3_slack_lp.py` (log `search/logs/m3_slack_lp.log`, 2.7 h): with η = 0 fixed, maximize the
+  total slack (each edge capped at 1) on the 2 197 edges of T̂ that carry the 40 period-10 bands not
+  realized by density-1/2 configurations of horizontal period 10 or 20. **Optimum 0; no edge has slack
+  above 10⁻⁶** (floating, HiGHS). So these bands lie in the tight set T of the whole optimal face: they
+  are tight for every η = 0 certificate on this skeleton, not only for ours.
+- Consequence for [CR conj:genuine]: it survives only if each of these 40 bands is the row triple of a
+  doubly periodic density-1/2 configuration of horizontal period ≥ 30 (with a rows-above-and-below
+  pattern of period 30, 40, …). Otherwise T contains non-genuine bands and the conjecture is false
+  as stated. Next test: `csrc/band_genuine.c` at periods 30 and 40, or a search for any
+  density-1/2 sector configuration containing one of these bands.
+
+### Class additions at depth 2 (all 93 classes)
+
+- `search/strip_class_add.py`, DEPTH=2 (`search/logs/strip_class_add_d2.jsonl`; all 93 certified by
+  the exact cycle-mean check): 91 classes leave η at the 69-class value 1/77. Two **lower** it,
+  0x03d19 to 1/80 and 0x0d2ed to 1/92. The skeleton is built from the window set, so adding windows
+  changes the automaton: the bound is not monotone in the window set.
+- Depth 3 (running, ~22 min per class): the first 6 classes all give 0.005586592 = 1/179.
+- Depth 4: the first class back (0x00201, 2.7 h) gives η = 0 (floating), with the same skeleton size as the
+  69 classes (35 473 states, 214 674 vertices).
+
 ## 2026-12-05
 
 ### (L3) Sector theorem for the 69 classes, kernel-checked (2026-12-05, evening)

@@ -1,0 +1,6 @@
+{"depth": 3, "class": "0x00000", "K": 14313, "verts": 85972, "edges": 263327, "eta": 0.005586592213117821, "status": "optimal", "seconds": 1540.6}
+{"depth": 3, "class": "0x00201", "K": 14312, "verts": 85973, "edges": 263323, "eta": 0.005586592191565977, "status": "optimal", "seconds": 1605.2}
+{"depth": 3, "class": "0x00402", "K": 14312, "verts": 85974, "edges": 263323, "eta": 0.005586592191565977, "status": "optimal", "seconds": 1591.7}
+{"depth": 3, "class": "0x00603", "K": 14312, "verts": 85977, "edges": 263323, "eta": 0.005586592191565977, "status": "optimal", "seconds": 1463.5}
+{"depth": 3, "class": "0x006ab", "K": 14312, "verts": 85984, "edges": 263323, "eta": 0.005586592191565977, "status": "optimal", "seconds": 1344.8}
+{"depth": 3, "class": "0x00a05", "K": 14312, "verts": 85974, "edges": 263323, "eta": 0.005586592191565977, "status": "optimal", "seconds": 1340.5}
