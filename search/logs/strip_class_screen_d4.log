@@ -1,0 +1,5 @@
+4 candidates, 0 done; base table (35473, 16) (360s)
+{"class": "0x00201", "K": 35473, "nwin": 839, "same_skeleton": true, "exact_eta0": true, "h2": 214624, "seconds": 368.2}
+{"class": "0x00402", "K": 35473, "nwin": 839, "same_skeleton": true, "exact_eta0": true, "h2": 214625, "seconds": 368.5}
+{"class": "0x03d19", "K": 35516, "nwin": 851, "same_skeleton": false, "seconds": 360.8}
+{"class": "0x0d2ed", "K": 35949, "nwin": 851, "same_skeleton": false, "seconds": 361.9}

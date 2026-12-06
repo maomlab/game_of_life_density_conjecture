@@ -1,0 +1,30 @@
+29 candidates, 2 done; base table (35473, 16) (361s)
+{"class": "0x006ab", "K": 35473, "nwin": 851, "same_skeleton": true, "exact_eta0": true, "h2": 214635, "seconds": 369.9}
+{"class": "0x00edb", "K": 35477, "nwin": 851, "same_skeleton": false, "seconds": 360.5}
+{"class": "0x0140a", "K": 35473, "nwin": 839, "same_skeleton": true, "exact_eta0": true, "h2": 214625, "seconds": 370.0}
+{"class": "0x017f4", "K": 35473, "nwin": 843, "same_skeleton": true, "exact_eta0": true, "h2": 214629, "seconds": 369.1}
+{"class": "0x01b1d", "K": 35481, "nwin": 851, "same_skeleton": false, "seconds": 361.1}
+{"class": "0x01e0f", "K": 35474, "nwin": 843, "same_skeleton": false, "seconds": 358.8}
+{"class": "0x026b2", "K": 35473, "nwin": 851, "same_skeleton": false, "seconds": 356.6}
+{"class": "0x02a15", "K": 35475, "nwin": 839, "same_skeleton": false, "seconds": 356.6}
+{"class": "0x02fd0", "K": 35473, "nwin": 839, "same_skeleton": true, "exact_eta0": true, "h2": 214625, "seconds": 364.9}
+{"class": "0x03731", "K": 35477, "nwin": 851, "same_skeleton": false, "seconds": 356.8}
+{"class": "0x0381c", "K": 35475, "nwin": 843, "same_skeleton": false, "seconds": 357.0}
+{"class": "0x03b98", "K": 35477, "nwin": 851, "same_skeleton": false, "seconds": 358.3}
+{"class": "0x0527d", "K": 35525, "nwin": 851, "same_skeleton": false, "seconds": 356.6}
+{"class": "0x057a9", "K": 35591, "nwin": 851, "same_skeleton": false, "seconds": 356.6}
+{"class": "0x05fe9", "K": 35473, "nwin": 851, "same_skeleton": true, "exact_eta0": true, "h2": 214627, "seconds": 366.0}
+{"class": "0x07338", "K": 37231, "nwin": 843, "same_skeleton": false, "seconds": 358.5}
+{"class": "0x08bba", "K": 35473, "nwin": 843, "same_skeleton": true, "exact_eta0": true, "h2": 214627, "seconds": 364.9}
+{"class": "0x08d5e", "K": 35477, "nwin": 851, "same_skeleton": false, "seconds": 357.3}
+{"class": "0x08e47", "K": 35617, "nwin": 843, "same_skeleton": false, "seconds": 358.0}
+{"class": "0x08fe7", "K": 35845, "nwin": 851, "same_skeleton": false, "seconds": 358.2}
+{"class": "0x09f6c", "K": 35505, "nwin": 851, "same_skeleton": false, "seconds": 357.7}
+{"class": "0x0ac56", "K": 35475, "nwin": 843, "same_skeleton": false, "seconds": 357.7}
+{"class": "0x0ca65", "K": 35473, "nwin": 843, "same_skeleton": false, "seconds": 357.7}
+{"class": "0x0d269", "K": 35655, "nwin": 839, "same_skeleton": false, "seconds": 358.0}
+{"class": "0x0d7e2", "K": 35473, "nwin": 843, "same_skeleton": true, "exact_eta0": true, "h2": 214625, "seconds": 365.4}
+{"class": "0x0da6d", "K": 35733, "nwin": 843, "same_skeleton": false, "seconds": 360.1}
+{"class": "0x0dc6e", "K": 35543, "nwin": 843, "same_skeleton": false, "seconds": 359.1}
+{"class": "0x156ab", "K": 35473, "nwin": 839, "same_skeleton": true, "exact_eta0": true, "h2": 214623, "seconds": 367.4}
+{"class": "0x1dcee", "K": 35473, "nwin": 837, "same_skeleton": true, "exact_eta0": true, "h2": 214623, "seconds": 367.3}

@@ -1,0 +1,9 @@
+8 candidates, 0 done; base table (35473, 16) (357s)
+{"class": "0x00000", "K": 35474, "nwin": 836, "same_skeleton": false, "mapped": 35473, "free": 0, "ambiguous": 0, "exact_eta0": true, "h2": 214623, "seconds": 364.5}
+{"class": "0x00edb", "K": 35477, "nwin": 851, "same_skeleton": false, "mapped": 35476, "free": 0, "ambiguous": 0, "exact_eta0": true, "h2": 214633, "seconds": 364.6}
+{"class": "0x00ff8", "K": 35481, "nwin": 843, "same_skeleton": false, "mapped": 35476, "free": 4, "ambiguous": 0, "exact_eta0": true, "h2": 214637, "seconds": 364.7}
+{"class": "0x0173a", "K": 35993, "nwin": 851, "same_skeleton": false, "mapped": 35920, "free": 72, "ambiguous": 14660, "exact_eta0": false, "error": "ValueError('Bellman-Ford did not converge: eta too small for the rounded potentials (or more than 50000 sweeps needed)')", "seconds": 497.9}
+{"class": "0x01733", "K": 35475, "nwin": 851, "same_skeleton": false, "mapped": 35474, "free": 0, "ambiguous": 0, "exact_eta0": true, "h2": 214641, "seconds": 364.7}
+{"class": "0x0180c", "K": 35475, "nwin": 843, "same_skeleton": false, "mapped": 35474, "free": 0, "ambiguous": 0, "exact_eta0": true, "h2": 214628, "seconds": 364.4}
+{"class": "0x01afc", "K": 35481, "nwin": 851, "same_skeleton": false, "mapped": 35480, "free": 0, "ambiguous": 0, "exact_eta0": true, "h2": 214629, "seconds": 364.7}
+{"class": "0x01b1d", "K": 35481, "nwin": 851, "same_skeleton": false, "mapped": 35480, "free": 0, "ambiguous": 0, "exact_eta0": true, "h2": 214641, "seconds": 367.2}

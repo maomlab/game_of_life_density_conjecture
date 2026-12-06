@@ -34,6 +34,27 @@ with standard axioms.
   moves to depth 5: does the deeper skeleton charge the dislocation and leave only genuine bands
   tight?
 
+### Class additions at depth 4, exact: 76 of the 93 classes keep η = 0 with the same φ
+
+- `search/strip_class_screen.py` (logs `search/logs/strip_class_screen_d4*.jsonl`): instead of a new
+  LP per class (2.7 h, floating), carry the exact letter potentials φ of the 69-class depth-4
+  certificate over to the skeleton of W' = 69 classes + one class. The map goes along the joint run
+  of the new and old skeletons: a new state paired with one live old state takes its φ. Then the
+  exact Bellman–Ford of `strips.lean_form` (η = 0) and `check_lean_form` either certify η = 0
+  exactly or fail. About 6 min per class, all of it the skeleton build.
+- **35 classes leave the skeleton unchanged** (same table, 35 473 states) and certify η = 0 exactly
+  with φ unchanged. **41 change it slightly** (0–276 new states, at most 40 states paired only with
+  the dead state and 48 ambiguous) and certify exactly with the carried-over φ. Among them is 0x03d19,
+  which lowered η at depth 2. So **76 of the 93 A3 classes outside the 69 are individually
+  compatible with the exact certificate**.
+- **17 fail**: 0173a 03738 0527d 057a9 0703a 07338 0743a 08e47 08fe7 09c4e 0d269 0d2ed 0da6d 0db6d
+  15aad 1cee7 28f47. Each reorganizes the skeleton: about 15 000 new states pair with 2–14 old
+  states whose φ differ (median 0.17), so no transfer rule works. On 0x0527d the rules first, last,
+  elementwise min and max all fail Bellman–Ford. These need the LP (running on 0527d and 0173a):
+  η = 0 with another φ, or a real fake.
+- The union of the first 26 passing classes (95 classes, 1 054 windows, 35 571 states) also
+  certifies η = 0 exactly with the carried-over φ.
+
 ### Class additions at depth 2 (all 93 classes)
 
 - `search/strip_class_add.py`, DEPTH=2 (`search/logs/strip_class_add_d2.jsonl`; all 93 certified by
