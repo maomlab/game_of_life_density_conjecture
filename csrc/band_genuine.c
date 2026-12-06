@@ -9,7 +9,7 @@
    cycle if one is met (density above 1/2: would contradict the sector bound).
    input: WL file, p, query file with lines "u v" (hexadecimal codes, letter j at bits 4j..4j+3).
    output per query: "u v reach=<states> genuine|not|positive|unreachable".
-   usage: band_genuine WL P QUERIES */
+   usage: [BG_LOG2HC=24] band_genuine WL P QUERIES */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -66,7 +66,7 @@ int main(int argc, char **argv) {
     for (int d = 0; d < 64; d++)
         BOT[d] = ((d >> 1) & 1) | (((d >> 2) & 1) << 1) | (((d >> 4) & 1) << 2) | (((d >> 5) & 1) << 3);
     outs = malloc(16 * (1 << 20));
-    HC = 1 << 24; HK = malloc(16 * HC); HV = malloc(8 * HC); ST = malloc(16 * HC);
+    HC = 1ULL << (getenv("BG_LOG2HC") ? atoi(getenv("BG_LOG2HC")) : 24);   /* hash capacity (states <= HC/2) */ HK = malloc(16 * HC); HV = malloc(8 * HC); ST = malloc(16 * HC);
     FILE *q = fopen(argv[3], "r");
     char su[64], sv[64];
     while (fscanf(q, "%63s %63s", su, sv) == 2) {

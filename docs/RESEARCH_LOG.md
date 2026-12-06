@@ -20,8 +20,19 @@ with standard axioms.
 - Consequence for [CR conj:genuine]: it survives only if each of these 40 bands is the row triple of a
   doubly periodic density-1/2 configuration of horizontal period ≥ 30 (with a rows-above-and-below
   pattern of period 30, 40, …). Otherwise T contains non-genuine bands and the conjecture is false
-  as stated. Next test: `csrc/band_genuine.c` at periods 30 and 40, or a search for any
-  density-1/2 sector configuration containing one of these bands.
+  as stated.
+- **Period 30: none of the 40 is genuine** (`csrc/band_genuine.c` on the tripled bands,
+  `search/logs/m3_genuine_p30_tripled{,_big}.txt`; 2·10⁶–1.5·10⁷ reachable states, hash capacity now
+  set by `BG_LOG2HC`; 14 + 11 min, 5.6 GB). The best closing cycle has weight exactly −6 for all 40,
+  after −2 at period 10 and −4 at period 20: each 10-column copy of the band costs 2 in every
+  horizontally periodic configuration tested, with no amortization. Picture: 28 of the 40 contain a
+  period-4 stator stripe (`.SSS`) squeezed into period 10 (a dislocation); the other 12 are period-5
+  rotor/stator rows (`aSbSa`, `.S.bS`) with a defect. The depth-4 skeleton cannot see the cost of the
+  dislocation, so these are **fakes of value exactly 0**: η = 0 is attained, but T contains
+  non-genuine bands. Barring genuineness at periods ≥ 40 (p ≤ 31 in the 128-bit code), which the
+  linear cost makes implausible, [CR conj:genuine] is false for the depth-4 skeleton. The question
+  moves to depth 5: does the deeper skeleton charge the dislocation and leave only genuine bands
+  tight?
 
 ### Class additions at depth 2 (all 93 classes)
 
