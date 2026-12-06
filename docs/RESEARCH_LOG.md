@@ -8,6 +8,38 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-05
+
+### (L3) Sector theorem for the 69 classes, kernel-checked (2026-12-05, evening)
+
+- **`StripRegular.S69_sector_density_half`** (`GolDensity/StripS69Sector.lean`; axioms propext,
+  Classical.choice, Quot.sound): if every pair window of a configuration lies in one of the 69 window
+  classes of the 3×10 optimum, its period-2 phase-averaged density on every n × n square is at most
+  1/2 + ε for n ≥ N(ε), uniformly in position. This is the first regular strip certificate that gives
+  exactly 1/2 at all widths on a sector (ROADMAP G.3), now checked end to end in Lean.
+- Pieces: the exact η = 0 certificate (`results/local/S69_depth4_exact_certificate.npz`; denominator 2²⁵,
+  214 621 numbered product vertices, 418 438 edges) exported by `search/strip_lean_export2.py` as
+  `StripS69d4` (16.8 MB of data, 105 vertex blocks in 18 modules, `S69d4_edges`). The soundness of its
+  skeleton (product of the depth-4 up and down extension automata, 35 473 states) comes from the
+  layered simulation (`search/strip_lean_alive_export.py`, `StripS69a*`: depths 1–4 with 4 873,
+  7 113, 18 550 and 85 808 joint states; `S69a_sound`). `TabCert2.density_half_of_sound` combines
+  them into `S69_density_half` (hypothesis: `WinOK S69d4T.vlist`).
+- `GolDensity/StripS69Classes.lean` restates the hypothesis without the exported tables. `winCode`
+  is the pair-window code of `gol_density.pairwin`, `symW` the 16 symmetries, and `S69reps` the 69
+  class representatives (hex, as in `hpc/units/data/support_A2D_3x10.json`). `S69_winOK`: windows in
+  these classes ⇒ `WinOK`. Two kernel checks: all 69 × 16 images lie in the tables, and the
+  interleaving of three column letters is inverted correctly on all 2¹⁸ triples (~3 min).
+- Cost: 33 modules, ≈ 2.4 CPU-h (some timings taken under contention), at most 24 GB per vertex
+  block. **Run at most 2–3 blocks in parallel.** The first build attempt started every block at once
+  through `lake build` of a top module, and the machine rebooted. `search/strip_lean_build.sh JOBS
+  BLOCKS TOPS` now builds the blocks with xargs and logs peak memory per module. It builds the top
+  modules only after every block has built.
+- Also kernel-checked earlier today: `S69d1_density` (depth-1 skeleton, η = 1/68, the same pipeline
+  at small scale).
+- **Class additions at depth 1** (`search/strip_class_add.py`, DEPTH=1; `search/logs/strip_class_add_d1.jsonl`): adding any one of the 92 A3
+  classes outside the 69 leaves the depth-1 slack at exactly 1/68 (all 92 certified by the exact
+  cycle-mean check, 5–19 s each). So no single class creates a new fake at depth 1. Depth 4 is next.
+
 ## 2026-12-04
 
 ### (L3) pilot: the strip pipeline end to end in Lean (2026-12-05)

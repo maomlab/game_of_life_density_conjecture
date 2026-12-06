@@ -164,4 +164,7 @@ import GolDensity
 #print axioms StripRegular.ProdCert.sound
 #print axioms StripRegular.TabCert2.density_half_of_sound
 #print axioms StripRegular.S69d1_density
+#print axioms StripRegular.S69_density_half
+#print axioms StripRegular.S69_winOK
+#print axioms StripRegular.S69_sector_density_half
 #print axioms pilot_density

@@ -1,0 +1,3 @@
+classes:hpc/units/data/support_A2D_3x10.json depth 4: K=35407 verts=214671 edges=633107 (917s)
+exact slack of phi on the 2^-30 grid: 471/85899345920 = 5.483e-09, certified True (optimal cycle length 80) (2295s)
+tight edges 182808; on tight cycles (T^) 80 edges, 80 vertices, 1 nontrivial SCCs

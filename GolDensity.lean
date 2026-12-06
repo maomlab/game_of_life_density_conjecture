@@ -92,4 +92,5 @@ import GolDensity.StripCheck2
 import GolDensity.NatTable
 import GolDensity.StripAlive
 import GolDensity.StripS69d1Density
+import GolDensity.StripS69Sector
 import GolDensity.StripPilot
