@@ -10,9 +10,10 @@ this is the identity.  Then `strips.lean_form` with eta = 0 (Bellman-Ford on the
 D) and `strips.check_lean_form` either certify eta = 0 exactly for W' with the carried-over phi, or
 fail (no convergence: a positive cycle for this phi; the LP of search/strip_class_add.py may still
 find another phi).  ~6 min per class (the skeleton build) instead of the 2.7 h floating LP.
+With SAVE_PHI=PATH.npz the certified phi (with the class list) is saved.
 One JSON line per class to OUT (resumable; lines without 'mapped' are from the first version, which
 only handled equal tables, and are redone).
-usage: python3 search/strip_class_screen.py OUT.jsonl [CLASS_HEX ...]"""
+usage: python3 search/strip_class_screen.py OUT.jsonl [CLASS_HEX[+CLASS_HEX...] ...]  (a group: all its classes added at once)"""
 import collections
 import json
 import os
@@ -30,10 +31,11 @@ DEPTH = 4
 out = sys.argv[1]
 base = [int(r) for r in json.load(open(os.path.join(ROOT, 'hpc/units/data/support_A2D_3x10.json')))]
 A3 = pairwin.classes(allowed.allowed_table('A3'))
-cand = [int(x, 16) for x in sys.argv[2:]] or [int(c) for c in A3 if int(c) not in set(base)]
+cand = [tuple(int(y, 16) for y in x.split('+')) for x in sys.argv[2:]] or [(int(c),) for c in A3 if int(c) not in set(base)]
 done = set()
 if os.path.exists(out):
-    done = {int(r['class'], 16) for r in map(json.loads, open(out)) if r['same_skeleton'] or 'mapped' in r}
+    done = {tuple(int(y, 16) for y in r['class'].split('+')) for r in map(json.loads, open(out))
+            if r['same_skeleton'] or 'mapped' in r}
 adm = np.flatnonzero(pairwin.admissible_table())
 z = np.load(os.path.join(ROOT, 'results/local/S69_depth4_exact_certificate.npz'))
 phiD, D = z['phiD'], int(z['D'])
@@ -52,8 +54,8 @@ for cl in cand:
     if cl in done:
         continue
     t0 = time.time()
-    W, sk, T = skel(base + [cl])
-    rec = {'class': f'0x{cl:05x}', 'K': int(sk.K), 'nwin': int(len(W))}
+    W, sk, T = skel(base + list(cl))
+    rec = {'class': '+'.join(f'0x{c:05x}' for c in cl), 'K': int(sk.K), 'nwin': int(len(W))}
     same = T.shape == T0.shape and bool((T == T0).all())
     rec['same_skeleton'] = same
     rel = collections.defaultdict(set)
@@ -82,6 +84,9 @@ for cl in cand:
         F = S.lean_form(W, sk, cert, denom=D, eta_override=0, max_sweeps=50000)
         rec['exact_eta0'] = bool(S.check_lean_form(W, sk, F))
         rec['h2'] = len(F['h2'])
+        if rec['exact_eta0'] and os.environ.get('SAVE_PHI'):   # SAVE_PHI=PATH.npz: keep the certificate
+            np.savez_compressed(os.environ['SAVE_PHI'], phiD=phi1, D=D, T=np.zeros(0, dtype=np.int64),
+                                classes=np.array(base + list(cl), dtype=np.int64))
     except Exception as e:  # no convergence: a positive cycle for the carried-over phi
         rec['exact_eta0'] = False
         rec['error'] = repr(e)[:200]

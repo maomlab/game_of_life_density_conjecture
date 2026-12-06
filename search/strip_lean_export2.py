@@ -69,7 +69,7 @@ def main(name, cert_path, depth, eta, out, block=1024, per_file=8):
     t0 = time.time()
     z = np.load(cert_path)
     phiD, D = z['phiD'], int(z['D'])
-    W_ = S.window_set('classes:' + os.path.join(os.path.dirname(__file__), '..', 'hpc/units/data/support_A2D_3x10.json'))
+    W_ = S.window_set('classes:' + os.environ.get('STRIP_CLASSES', os.path.join(os.path.dirname(__file__), '..', 'hpc/units/data/support_A2D_3x10.json')))
     sk = S.product_skeleton(S.extension_skeleton(W_, depth, 'up'), S.extension_skeleton(W_, depth, 'down'))
     tab = S.skeleton_table(sk)
     K = sk.K

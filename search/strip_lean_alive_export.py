@@ -23,7 +23,7 @@ def jkey(k, n, p, c, kb):
 
 def main(name, certname, depth, outdir, block=2048, per_file=8):
     t0 = time.time()
-    W_ = S.window_set('classes:' + os.path.join(os.path.dirname(__file__), '..', 'hpc/units/data/support_A2D_3x10.json'))
+    W_ = S.window_set('classes:' + os.environ.get('STRIP_CLASSES', os.path.join(os.path.dirname(__file__), '..', 'hpc/units/data/support_A2D_3x10.json')))
     up_top = S.extension_skeleton(W_, depth, 'up')
     down = S.extension_skeleton(W_, depth, 'down')
     sk = S.product_skeleton(up_top, down)
