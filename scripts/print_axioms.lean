@@ -159,4 +159,9 @@ import GolDensity
 #print axioms StripRegular.top64_colCode
 #print axioms StripRegular.TabCert.edges_of_check
 #print axioms StripRegular.TabCert2.edges_of_check
+#print axioms StripRegular.TabCert2.edges_of_vert
+#print axioms StripRegular.SimCert.sound
+#print axioms StripRegular.ProdCert.sound
+#print axioms StripRegular.TabCert2.density_half_of_sound
+#print axioms StripRegular.S69d1_density
 #print axioms pilot_density

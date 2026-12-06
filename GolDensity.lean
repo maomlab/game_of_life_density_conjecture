@@ -89,4 +89,7 @@ import GolDensity.StripWitness
 import GolDensity.StripCode
 import GolDensity.StripCheck
 import GolDensity.StripCheck2
+import GolDensity.NatTable
+import GolDensity.StripAlive
+import GolDensity.StripS69d1Density
 import GolDensity.StripPilot
