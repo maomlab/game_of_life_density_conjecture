@@ -1,0 +1,22 @@
+host lh2500.arc-ts.umich.edu; job 28267072; commit 87b7aa4c8796c94690236a82ff331f91f613ffc4; started 2026-11-30T12:32:58Z
+[       0s] unit thin-A3-3x12 (thin-lp) started
+[       0s] job deadline in 4.0 h
+[       4s] sector A3: 1713 row triples; windows allowed 1713
+[      71s] 3x12: LP loaded from /scratch/maom_root/maom/maom/gol-density/runs/lp_cache/lp_3x12_00ec9fb254b8.npz
+[      71s] 3x12: 1287877033 words, 199767156 orbit rows, 62504411 variables (288 rotation); ready in 67s
+[    1966s]   pdhg it    1792  kkt 2.98e-03  primal 0.480413887  dual 0.486267652  pres 7.6e+00 dres 1.8e-03  eta 1.53e+00 omega 1.30e-06  restarts 6  1.036s/it  1873s
+[    3758s]   checkpoint ckpt_3x12.npz: iteration 3520, kkt 1.26e-03
+[    3824s]   pdhg it    3584  kkt 1.58e-03  primal 0.490910673  dual 0.494039454  pres 2.4e+00 dres 2.0e-03  eta 1.30e+00 omega 5.23e-06  restarts 8  1.037s/it  3731s
+[    5682s]   pdhg it    5376  kkt 2.29e-03  primal 0.493800894  dual 0.498229863  pres 1.5e+00 dres 4.6e-03  eta 1.24e+00 omega 9.93e-06  restarts 9  1.037s/it  5589s
+[    7410s]   checkpoint ckpt_3x12.npz: iteration 7040, kkt 1.22e-03
+[    7543s]   pdhg it    7168  kkt 1.35e-03  primal 0.496901049  dual 0.499356600  pres 7.3e-01 dres 2.7e-03  eta 1.06e+00 omega 1.55e-05  restarts 10  1.038s/it  7450s
+[    9398s]   pdhg it    8960  kkt 3.16e-03  primal 0.497599399  dual 0.495746632  pres 6.1e-01 dres 6.3e-03  eta 1.21e+00 omega 2.26e-05  restarts 11  1.035s/it  9305s
+[   11060s]   checkpoint ckpt_3x12.npz: iteration 10560, kkt 6.63e-03
+[   11259s]   pdhg it   10752  kkt 5.09e-03  primal 0.499208616  dual 0.504214295  pres 2.5e-01 dres 1.0e-02  eta 1.10e+00 omega 3.80e-05  restarts 12  1.038s/it  11166s
+[   13112s]   pdhg it   12544  kkt 2.52e-03  primal 0.499604239  dual 0.501564087  pres 1.4e-01 dres 5.0e-03  eta 1.01e+00 omega 3.80e-05  restarts 12  1.034s/it  13019s
+[   13348s]   checkpoint ckpt_3x12.npz: iteration 12736
+[   13348s] 3x12: value 0.499596276, verified bound 0.525582220 (max violation 2.60e-02); TimeLimit; solve 13219s
+[   13479s] 3x12: outside A3: frequency 0.000000, 
+[   13515s] unit finished: ok = True, complete = False (13515s)
+INCOMPLETE (resubmit to continue): A3 +rot: 3x12: 0.499596 (bound 0.525582) [TimeLimit: the bound is valid, the value is not optimal]
+unit state: incomplete (exit code 0); finished 2026-11-30T16:18:22Z

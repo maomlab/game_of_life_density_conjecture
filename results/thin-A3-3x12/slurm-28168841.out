@@ -1,0 +1,5 @@
+host lh2500.arc-ts.umich.edu; job 28168841; commit 17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc; started 2026-11-15T03:52:28Z
+[       0s] unit thin-A3-3x12 (thin-lp) started
+[       6s] sector A3: 1713 row triples; windows allowed 1713
+[    4928s] 3x12: 1287877033 words, 199767156 orbit rows, 62504411 variables (288 rotation); ready in 4922s
+[2026-11-15T22:52:42.008] error: *** JOB 28168841 ON lh2500 CANCELLED AT 2026-11-15T22:52:42 DUE TO TIME LIMIT ***

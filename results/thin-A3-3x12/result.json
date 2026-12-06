@@ -1,0 +1,145 @@
+{
+ "unit": {
+  "id": "thin-A3-3x12",
+  "kind": "thin-lp",
+  "why": "Optional (not needed for the value). The A3 value at 3x12 is fixed by monotonicity: the verified 3x11 bound 0.5012920 is an upper bound and the class-restricted 3x12 LP gives >= 0.501292. Run only to see the support at 3x12. The run of 2026-11-15 ran out of time on 2 GPUs (24 h).",
+  "params": {
+   "heights": [
+    12
+   ],
+   "sector": "A3",
+   "solver": "pdhg",
+   "tol": 1e-08,
+   "save_certificate": true,
+   "lp_cache": "$GOL_DENSITY_CACHE",
+   "checkpoint_every": 3600,
+   "log_every": 1800,
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1796379411.0,
+   "_job_seconds": 14395.669627189636
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 16,
+   "mem_gb": 400,
+   "hours": 48
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-04T06:16:55Z",
+  "slurm_job": "28291404",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "f1955a488eb9df624338ee7a54e44d63b03ecb38",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "sector": "A3",
+  "rot": true,
+  "solver": "pdhg",
+  "rows": [
+   {
+    "width": 3,
+    "height": 12,
+    "words": 1287877033,
+    "orbit_rows": 199767156,
+    "variables": 62504411,
+    "rotation_variables": 288,
+    "value": 0.5012919852377948,
+    "value_fraction_guess": "194/387",
+    "bound": 0.5012920110749783,
+    "max_violation": 2.5837183502928907e-08,
+    "status": "Converged",
+    "seconds_build": 32.753758907318115,
+    "seconds_solve": 8977.580008268356,
+    "solver_info": {
+     "iterations": 72320,
+     "restarts": 1,
+     "kkt": 8.169543908441742e-09,
+     "dual_obj": 0.5012919818542784,
+     "devices": [
+      "cuda:0"
+     ],
+     "omega": 0.0005540627758921444,
+     "eta": 4.119924652138834,
+     "algorithm": "average"
+    },
+    "outside_A3": {
+     "frequency": 0.0,
+     "classes": []
+    },
+    "support_classes": [
+     "0x00ed9",
+     "0x00ede",
+     "0x015aa",
+     "0x0167a",
+     "0x017b2",
+     "0x017ba",
+     "0x01a3d",
+     "0x01abd",
+     "0x01b3d",
+     "0x01b9d",
+     "0x01bb9",
+     "0x01bbc",
+     "0x01bbd",
+     "0x01d9c",
+     "0x01fac",
+     "0x026b0",
+     "0x02e59",
+     "0x02e99",
+     "0x03532",
+     "0x0391c",
+     "0x03938",
+     "0x03998",
+     "0x03d38",
+     "0x03d98",
+     "0x0523d",
+     "0x0527c",
+     "0x056e8",
+     "0x05eec",
+     "0x07038",
+     "0x07039",
+     "0x0723c",
+     "0x07278",
+     "0x08af5",
+     "0x08bf5",
+     "0x08dd3",
+     "0x08fc7",
+     "0x08fcf",
+     "0x08fe3",
+     "0x09f27",
+     "0x09f69",
+     "0x0a911",
+     "0x0ad13",
+     "0x0cfe9",
+     "0x0d26f",
+     "0x0daed",
+     "0x0dbe9",
+     "0x0dbed",
+     "0x1cae5",
+     "0x28fc7",
+     "0x28fcf",
+     "0x2db6d"
+    ],
+    "certificate": "cert_3x12.npz"
+   }
+  ]
+ },
+ "earlier_runs": 8,
+ "seconds_all_runs": 117223.88303399086,
+ "seconds": 9230.045233488083
+}

@@ -1,0 +1,24 @@
+host lh2500.arc-ts.umich.edu; job 28267076; commit c7929c97a02f3c47aedd2f924466267ecb15b08e; started 2026-12-02T09:51:39Z
+[       0s] unit thin-A3-3x12 (thin-lp) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       4s] sector A3: 1713 row triples; windows allowed 1713
+[      37s] 3x12: LP loaded from /scratch/maom_root/maom/maom/gol-density/runs/lp_cache/lp_3x12_00ec9fb254b8.npz
+[      37s] 3x12: 1287877033 words, 199767156 orbit rows, 62504411 variables (288 rotation); ready in 33s
+[      37s]   resuming from ckpt_3x12.npz (iteration 12736)
+[    1937s]   pdhg it   14528  kkt 2.36e-01  primal 0.500944613  dual 0.731778699  pres 1.2e-02 dres 4.7e-01  eta 1.25e+00 omega 1.49e-02  restarts 0  0.128s/it  1876s
+[    3734s]   checkpoint ckpt_3x12.npz: iteration 16256, kkt 1.28e-01
+[    3801s]   pdhg it   16320  kkt 1.22e-01  primal 0.501224620  dual 0.619313697  pres 8.1e-03 dres 2.4e-01  eta 1.26e+00 omega 1.49e-02  restarts 0  1.040s/it  3740s
+[    5657s]   pdhg it   18112  kkt 3.18e-02  primal 0.501298749  dual 0.473665994  pres 8.5e-04 dres 6.4e-02  eta 3.98e+00 omega 1.73e-02  restarts 2  1.036s/it  5596s
+[    7387s]   checkpoint ckpt_3x12.npz: iteration 19776, kkt 4.69e-02
+[    7520s]   pdhg it   19904  kkt 3.68e-02  primal 0.500983947  dual 0.464840152  pres 4.8e-03 dres 7.4e-02  eta 3.34e+00 omega 1.73e-02  restarts 2  1.039s/it  7459s
+[    9378s]   pdhg it   21696  kkt 5.71e-02  primal 0.501009763  dual 0.558469638  pres 3.7e-03 dres 1.1e-01  eta 4.27e+00 omega 2.09e-02  restarts 3  1.037s/it  9317s
+[   11044s]   checkpoint ckpt_3x12.npz: iteration 23296, kkt 9.45e-02
+[   11243s]   pdhg it   23488  kkt 9.53e-02  primal 0.501178045  dual 0.596873924  pres 1.5e-03 dres 1.9e-01  eta 3.99e+00 omega 2.09e-02  restarts 3  1.040s/it  11182s
+[   13103s]   pdhg it   25280  kkt 9.46e-03  primal 0.501600283  dual 0.491866200  pres 9.1e-05 dres 1.9e-02  eta 4.04e+00 omega 4.53e-03  restarts 4  1.038s/it  13042s
+[   13342s]   checkpoint ckpt_3x12.npz: iteration 25472
+[   13342s] 3x12: value 0.501589847, verified bound 0.501642878 (max violation 5.30e-05); TimeLimit; solve 13244s
+[   13464s] 3x12: outside A3: frequency 0.000000, 
+[   13500s] unit finished: ok = True, complete = False (13500s)
+INCOMPLETE (resubmit to continue): A3 +rot: 3x12: 0.501590 (bound 0.501643) [TimeLimit: the bound is valid, the value is not optimal]
+unit state: incomplete (exit code 0); finished 2026-12-02T13:36:49Z
