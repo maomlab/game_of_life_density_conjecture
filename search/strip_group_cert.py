@@ -5,7 +5,7 @@
    (eta = 0).  If it converges: done.
 2. Otherwise the restricted LP: phi fixed on the new states paired with exactly one old state, free on
    the others (paired only with the dead state, or with several old states), vertex potentials free,
-   eta = 0, minimize C.  Saved in the format of search/strip_g3_resolve.py (OUT.npz) and rounded exactly
+   eta = 0, minimize C; if that is infeasible, the full LP (all phi free) with eta = 0.  Saved in the format of search/strip_g3_resolve.py (OUT.npz) and rounded exactly
    on the tight subspace by search/strip_g3_exact.py (OUT_exact.npz: phiD, D).
 Writes OUT_classes.json (the 69 + group representatives, for STRIP_CLASSES of the Lean exporters) and,
 in case 1, OUT_exact.npz directly.
@@ -117,8 +117,12 @@ cvec = np.zeros(nvar)
 cvec[1] = 1.0
 res = S._linprog(cvec, A, rhs, lo, hi, 'highspy-ipm')
 print(f'restricted LP ({len(keys_phi) - len(fx)} free letter potentials): {res.message} ({time.time() - t0:.0f}s)', flush=True)
-if res.status != 0:
-    sys.exit(1)
+if res.status != 0:                  # the fixed part is too rigid: the full LP (all phi free), eta = 0
+    lo[o_phi + fx], hi[o_phi + fx] = -1e3, 1e3
+    res = S._linprog(cvec, A, rhs, lo, hi, 'highspy-ipm')
+    print(f'full LP (eta = 0): {res.message} ({time.time() - t0:.0f}s)', flush=True)
+    if res.status != 0:
+        sys.exit(1)
 x = res.x
 phi = np.zeros((K, 16))
 phi[kk_, gg] = x[o_phi:o_psi]
