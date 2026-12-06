@@ -167,4 +167,5 @@ import GolDensity
 #print axioms StripRegular.S69_density_half
 #print axioms StripRegular.S69_winOK
 #print axioms StripRegular.S69_sector_density_half
+#print axioms StripRegular.S69_sector_sharp
 #print axioms pilot_density

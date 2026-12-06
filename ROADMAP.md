@@ -48,7 +48,7 @@ Everything marked Lean is checked with the standard axioms only (`docs/lean.md`,
 | a bounded measurable sub-action bounds every invariant measure (`measure_le_of_subaction`) | abstract |
 | the local gadget table of the dimer encoding at density 1/2 | height functions |
 | strip bound (L1) and generic soundness of regular strip certificates (L2), with rejecting skeleton states; period 2 ⇒ every window valid (2026-12-04) | the formal interface for strip certificates (`StripBound`, `StripRegular`, `StripValid`) |
-| **sector theorem for the 69 classes** (`S69_sector_density_half`, 2026-12-05): every configuration whose pair windows lie in the 69 classes of the 3×10 optimum has density ≤ 1/2 | first all-width regular strip certificate of density exactly 1/2, exact depth-4 extension skeleton checked in the kernel (`StripS69Sector`) |
+| **sector theorem for the 69 classes** (`S69_sector_density_half`, 2026-12-05): every configuration whose pair windows lie in the 69 classes of the 3×10 optimum has density ≤ 1/2; sharp (`S69_sector_sharp`: the 8×14 torus witness, density 1/2, lies in the sector) | first all-width regular strip certificate of density exactly 1/2, exact depth-4 extension skeleton checked in the kernel (`StripS69Sector`) |
 
 **Exact computations** (complete enumerations; not in Lean).
 

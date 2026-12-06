@@ -34,6 +34,10 @@ with standard axioms.
   through `lake build` of a top module, and the machine rebooted. `search/strip_lean_build.sh JOBS
   BLOCKS TOPS` now builds the blocks with xargs and logs peak memory per module. It builds the top
   modules only after every block has built.
+- **Sharp** (`GolDensity/StripS69Sharp.lean`, `S69_sector_sharp`, standard axioms): the 8×14 torus
+  witness is a period-2 oscillator of density exactly 1/2 with every pair window in the 69 classes
+  (checked by the kernel on one tile, 17 s). The (10,1) and (7,4) family witnesses also lie entirely
+  in the 69 classes (Python check), so all three hard witnesses are inside the sector.
 - Also kernel-checked earlier today: `S69d1_density` (depth-1 skeleton, η = 1/68, the same pipeline
   at small scale).
 - **Class additions at depth 1** (`search/strip_class_add.py`, DEPTH=1; `search/logs/strip_class_add_d1.jsonl`): adding any one of the 93 A3
