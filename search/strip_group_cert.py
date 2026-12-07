@@ -120,7 +120,28 @@ cvec = np.zeros(nvar)
 cvec[1] = 1.0
 res = S._linprog(cvec, A, rhs, lo, hi, 'highspy-ipm')
 print(f'restricted LP ({len(keys_phi) - len(fx)} free letter potentials): {res.message} ({time.time() - t0:.0f}s)', flush=True)
-if res.status != 0:                  # the fixed part is too rigid: the full LP (all phi free), eta = 0
+if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'l1':
+    # the fixed part is too rigid: free it, but minimize the L1 distance to the carried-over phi
+    # (u >= |phi - phi1| on the formerly fixed letter potentials); most stay on the 1/D grid, and the
+    # nonzero objective gives informative duals for the tight set
+    lo[o_phi + fx], hi[o_phi + fx] = -1e3, 1e3
+    nf = len(fx)
+    o_u = nvar
+    r0 = m + 1
+    Au = sp.csr_matrix((np.concatenate([np.ones(nf), -np.ones(nf), -np.ones(nf), -np.ones(nf)]),
+                        (np.concatenate([np.arange(nf), np.arange(nf), nf + np.arange(nf), nf + np.arange(nf)]),
+                         np.concatenate([o_phi + fx, o_u + np.arange(nf), o_phi + fx, o_u + np.arange(nf)]))),
+                       shape=(2 * nf, nvar + nf))
+    A2 = sp.vstack([sp.hstack([A, sp.csr_matrix((A.shape[0], nf))]), Au]).tocsr()
+    v1 = phi1[kk_[fx], gg[fx]] / D
+    rhs2 = np.concatenate([rhs, v1, -v1])
+    c2 = np.concatenate([np.zeros(nvar), np.ones(nf)])
+    lo2, hi2 = np.concatenate([lo, np.zeros(nf)]), np.concatenate([hi, np.full(nf, 1e3)])
+    res = S._linprog(c2, A2, rhs2, lo2, hi2, 'highspy-ipm')
+    dev = res.x[o_u:] if res.x is not None else None
+    print(f'L1 LP (eta = 0, phi near the carried-over values): {res.message}; objective {float(dev.sum()) if dev is not None else None}; '
+          f'{int((dev > 1e-7).sum()) if dev is not None else -1} of {nf} letter potentials moved ({time.time() - t0:.0f}s)', flush=True)
+if res.status != 0:                  # the full LP (all phi free), eta = 0
     lo[o_phi + fx], hi[o_phi + fx] = -1e3, 1e3
     res = S._linprog(cvec, A, rhs, lo, hi, 'highspy-ipm')
     print(f'full LP (eta = 0): {res.message} ({time.time() - t0:.0f}s)', flush=True)
