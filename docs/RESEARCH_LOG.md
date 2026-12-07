@@ -77,8 +77,18 @@ with standard axioms.
   tight-subspace rounding of `search/strip_g3_exact.py` on it (dual > 10⁻⁶: 50 744 equations, rank
   40 786; common denominator 2²⁵) gives **exact slack 0, certified**, in round 0 (22 min). The
   certificate is in `search/logs/S_unionA_d4_exact.npz` and the class list in
-  `S_unionA_d4_classes.json`. So the sector theorem extends from 69 to 111 of the 162 A3 classes,
-  pending the Lean export.
+  `S_unionA_d4_classes.json`. So the sector theorem extends from 69 to 111 of the 162 A3 classes.
+- **Lean: sector theorem for the 111 classes of union A, kernel-checked** (2026-12-07;
+  `StripRegular.SUAd4_sector_density_half`, standard axioms). `search/strip_lean_export2.py` and
+  `search/strip_lean_alive_export.py` were run with `STRIP_CLASSES=search/logs/S_unionA_d4_classes.json`.
+  They produced `StripSUAd4` (Lean form η = 0, C = 171 573 511/2²⁵; 215 530 numbered vertices; 16.9 MB
+  of data in 106 vertex blocks, 18 modules) and `StripSUAa` (5.4 MB, 78 blocks, 10 modules).
+  `search/strip_lean_sector_gen.py` (new) writes the remaining modules: `StripSUAd4Density`,
+  `StripSUAd4Classes` (the 111 representatives, kernel check of all 111 × 16 images against the
+  tables; `winCode`, `symW`, `colOf` are reused from `StripS69Classes`) and `StripSUAd4Sector`.
+  `InSUAd4_of_InS69` shows the 69 classes are among the 111, so the new theorem contains the old one,
+  and sharpness carries over (the 8×14 witness lies in the 69). Build: 28 blocks one at a time
+  (`strip_lean_build.sh 1`), 2.0 CPU-h, peak 23.9 GB (one block), 8.7–24 GB per block.
 
 ### Class additions at depth 2 (all 93 classes)
 

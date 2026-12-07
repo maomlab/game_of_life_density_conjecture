@@ -94,4 +94,5 @@ import GolDensity.StripAlive
 import GolDensity.StripS69d1Density
 import GolDensity.StripS69Sector
 import GolDensity.StripS69Sharp
+import GolDensity.StripSUAd4Sector
 import GolDensity.StripPilot
