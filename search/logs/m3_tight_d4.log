@@ -1,0 +1,22 @@
+depth 4: K 35473, 214671 vertices, 633107 edges (364s)
+LP: Optimal (9618s)
+slack on checked step edges: min -9.44e-15; counts below 1e-9, 1e-7, 1e-5, 1e-3, 1e-1: [51341, 55203, 62134, 102218, 225492]; total 418438
+log10 slack histogram: {-16: 49214, -15: 1883, -14: 1, -13: 0, -12: 2, -11: 34, -10: 207, -9: 1028, -8: 2834, -7: 3081, -6: 3850, -5: 14029, -4: 26055, -3: 35062, -2: 88212, -1: 164683, 0: 2603, 1: 0, 2: 12388}
+     9620.01 real      9570.15 user        22.09 sys
+          2818670592  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              213655  page reclaims
+                  92  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 904  voluntary context switches
+             1598409  involuntary context switches
+      40691967194367  instructions retired
+      30584412084746  cycles elapsed
+           936856096  peak memory footprint
