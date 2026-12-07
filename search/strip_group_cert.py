@@ -9,6 +9,8 @@
    on the tight subspace by search/strip_g3_exact.py (OUT_exact.npz: phiD, D).
 Writes OUT_classes.json (the 69 + group representatives, for STRIP_CLASSES of the Lean exporters) and,
 in case 1, OUT_exact.npz directly.
+The base (default: the 69 classes and their exact certificate) can be any certified union:
+BASE_CLASSES=..._classes.json BASE_CERT=..._exact.npz.
 usage: python3 search/strip_group_cert.py OUT.npz CLASS_HEX[+CLASS_HEX...] [THRESH]"""
 import collections
 import json
@@ -30,9 +32,10 @@ out = sys.argv[1]
 group = [int(x, 16) for x in sys.argv[2].split('+')]
 thresh = float(sys.argv[3]) if len(sys.argv) > 3 else -1e-7
 t0 = time.time()
-base = [int(r) for r in json.load(open(os.path.join(ROOT, 'hpc/units/data/support_A2D_3x10.json')))]
+base = [int(r) for r in json.load(open(os.environ.get('BASE_CLASSES', os.path.join(ROOT, 'hpc/units/data/support_A2D_3x10.json'))))]
+group = [g for g in group if g not in base]
 adm = np.flatnonzero(pairwin.admissible_table())
-z = np.load(os.path.join(ROOT, 'results/local/S69_depth4_exact_certificate.npz'))
+z = np.load(os.environ.get('BASE_CERT', os.path.join(ROOT, 'results/local/S69_depth4_exact_certificate.npz')))
 phiD, D = z['phiD'], int(z['D'])
 json.dump(base + group, open(out.replace('.npz', '_classes.json'), 'w'))
 
@@ -123,6 +126,7 @@ if res.status != 0:                  # the fixed part is too rigid: the full LP 
     print(f'full LP (eta = 0): {res.message} ({time.time() - t0:.0f}s)', flush=True)
     if res.status != 0:
         sys.exit(1)
+    thresh = -1e-7                   # min C has (nearly) zero duals here: take T^ by reduced cost
 x = res.x
 phi = np.zeros((K, 16))
 phi[kk_, gg] = x[o_phi:o_psi]

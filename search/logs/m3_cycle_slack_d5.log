@@ -1,0 +1,21 @@
+depth 5: K 79340, 521198 vertices, 1542238 edges (2s)
+40 bands, 584 product cycles (6s)
+{'depth': 5, 'K': 79340, 'verts': 521198, 'edges': 1542238, 'bands': 40, 'cycles': 584, 'status': 'Optimal', 'total_slack': 461.9999999999382, 'cycles_slack': 470, 'bands_all_slack': 14, 'seconds': 45849}
+    45849.84 real     45619.13 user       127.42 sys
+         22065053696  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             4094151  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   7  voluntary context switches
+             3757504  involuntary context switches
+     303615541479849  instructions retired
+     151219540337544  cycles elapsed
+         22705965944  peak memory footprint

@@ -33,6 +33,16 @@ with standard axioms.
   linear cost makes implausible, [CR conj:genuine] is false for the depth-4 skeleton. The question
   moves to depth 5: does the deeper skeleton charge the dislocation and leave only genuine bands
   tight?
+- **Depth 5 charges some of the dislocations.** `search/m3_cycle_slack.py` with `DEPTH=5` (log
+  `search/logs/m3_cycle_slack_d5.log`, 12.7 h, 22 GB peak). The product of the minimal depth-5 up
+  automaton and its flip has 79 340 states, 521 198 vertices and 1.54·10⁶ edges, and carries 584 product
+  cycles of the 40 bands (332 at depth 4). Strip LP at η = 0, maximizing the total cycle slack (each
+  capped at 1): optimum 462. 470 cycles are slack, and **14 of the 40 bands have every cycle slack** at
+  this one certificate (10 at the cap, 4 at min ≈ 0.785). So at depth 5 those 14 bands are not in the
+  tight set. At depth 4 all 40 were tight on the whole face. The other 26 bands have a cycle at zero
+  slack here. A max-sum optimum need not have maximal support, so a max–min LP decides them (`MAXMIN=`
+  mode: t ≤ s_c on their 394 cycles, maximize t; positive duals mark the forced tight cycles). It is
+  running, with a depth-4 control on all 40 bands (expected t = 0).
 
 ### Class additions at depth 4, exact: 76 of the 93 classes keep η = 0 with the same φ
 

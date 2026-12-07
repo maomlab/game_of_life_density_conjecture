@@ -9,7 +9,11 @@ on a cycle), 0 <= s_c <= 1, maximize sum s_c.  A band is not in the tight set T 
 have s_c > 0 for one optimal certificate; the LP reports, per band, the smallest s_c at its optimum.
 DEPTH=4 builds the skeleton; DEPTH=5 reads results/local/S69_ext5_product_table.npy
 (the minimal depth-5 up automaton results/local/S69_ext5_up.bin, 25 945 states, times its flip).
-usage: DEPTH=5 python3 search/m3_cycle_slack.py OUT.json"""
+MAXMIN=PREV.json (2026-12-06): maximizing the sum of the s_c does not show that a band with zero slack
+at that optimum is forced tight.  This mode takes the bands with zero slack in PREV.json, fixes s_c = 0 on
+the other cycles and maximizes t subject to t <= s_c on the cycles of those bands; t > 0 makes them all
+slack at once, and if t = 0 the cycles with a positive dual multiplier are the forced tight ones.
+usage: DEPTH=5 [MAXMIN=PREV.json] python3 search/m3_cycle_slack.py OUT.json"""
 import json
 import os
 import sys
@@ -109,21 +113,47 @@ for ci, cyc in enumerate(cycles):
     cb.append(-float(np.where(chi != 127, chi, 0).sum()))
 rows += [np.concatenate(cr).astype(np.int64)]; cols += [np.concatenate(cc).astype(np.int64)]; vals += [np.concatenate(cv)]
 rhs.append(cb)
-A = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(m + 1 + nc, nvar))
+nrow = m + 1 + nc
+maxmin = os.environ.get('MAXMIN')
+if maxmin:
+    prev = json.load(open(maxmin))['per_band_min_slack']
+    tb = {bi for bi, (u, v) in enumerate(bands) if prev.get(f'{u:x}:{v:x}', 1.0) < 1e-6}
+    tcyc = [ci for ci in range(nc) if cband[ci] in tb]
+    o_t = nvar
+    nvar += 1
+    rows.append(np.repeat(np.arange(nrow, nrow + len(tcyc)), 2))
+    cols.append(np.array([[o_t, o_s + ci] for ci in tcyc], dtype=np.int64).ravel())
+    vals.append(np.tile([1.0, -1.0], len(tcyc)))
+    rhs.append(np.zeros(len(tcyc)))
+    nrow += len(tcyc)
+    print(f'MAXMIN: {len(tb)} bands, {len(tcyc)} cycles', flush=True)
+A = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(nrow, nvar))
 b = np.concatenate([np.asarray(x, dtype=np.float64) for x in rhs])
-cvec = np.zeros(nvar); cvec[o_s:] = -1.0
+cvec = np.zeros(nvar); cvec[o_s:o_s + nc] = -1.0
 lo, hi = np.full(nvar, -1e3), np.full(nvar, 1e3)
+if maxmin:
+    cvec[:] = 0.0
+    cvec[o_t] = -1.0
+    lo[o_t], hi[o_t] = 0.0, 1.0
 lo[o_h] = hi[o_h] = 0.0
 lo[0] = hi[0] = 0.0
 lo[1], hi[1] = 0.0, np.inf
-lo[o_s:], hi[o_s:] = 0.0, 1.0
+lo[o_s:o_s + nc], hi[o_s:o_s + nc] = 0.0, 1.0
+if maxmin:
+    other = np.array([ci for ci in range(nc) if cband[ci] not in tb], dtype=np.int64)
+    hi[o_s + other] = 0.0
 res = S._linprog(cvec, A, b, lo, hi, 'highspy-ipm')
-s = np.asarray(res.x[o_s:]) if res.x is not None else np.full(nc, np.nan)
+s = np.asarray(res.x[o_s:o_s + nc]) if res.x is not None else np.full(nc, np.nan)
 cband = np.array(cband)
 per = {f'{bands[bi][0]:x}:{bands[bi][1]:x}': float(s[cband == bi].min()) for bi in range(len(bands)) if (cband == bi).any()}
 out = dict(depth=depth, K=int(sk.K), verts=int(n), edges=int(m), bands=len(bands), cycles=nc, status=str(res.message),
            total_slack=float(np.nansum(s)), cycles_slack=int((s > 1e-6).sum()),
            bands_all_slack=int(sum(v > 1e-6 for v in per.values())), per_band_min_slack=per,
            seconds=round(time.time() - t0))
+if maxmin and res.x is not None:
+    dual = -np.asarray(res.ineqlin.marginals)[m + 1 + nc:]
+    out['t'] = float(res.x[o_t])
+    out['forced_cycles_dual'] = {f'{bands[cband[ci]][0]:x}:{bands[cband[ci]][1]:x}#{ci}': float(d)
+                                 for ci, d in zip(tcyc, dual) if d > 1e-9}
 json.dump(out, open(sys.argv[1], 'w'), indent=1)
 print({k: v for k, v in out.items() if k != 'per_band_min_slack'}, flush=True)
