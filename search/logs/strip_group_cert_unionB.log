@@ -1,0 +1,65 @@
+54 classes, 1293 windows, K 38001: 35867 states with one old partner (729s)
+carried-over phi: exact eta = 0 False (916s)
+restricted LP (4841 free letter potentials): Primal infeasible or unbounded (1230s)
+full LP (eta = 0): Optimal (5028s)
+454472 interior edges; dual > 1e-06: 1; reduced cost on them: max 0.00e+00; edges with reduced cost < 1e-6: 58568
+system: 1 equations, 2 h unknowns, 0 phi unknowns (0s)
+rank 1 (h pivots 1, phi pivots 0); max row length 0 (0s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 0.00e+00 (0s)
+round 0: |T^| = 1; EXACT slack 357/973078528 = 3.669e-07 (target 0; certified True) (1450s)
+  binding cycles: 29 edges, 29 not in T^; adding them
+system: 30 equations, 31 h unknowns, 58 phi unknowns (1451s)
+rank 30 (h pivots 29, phi pivots 1); max row length 58 (1451s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 1.06e-05 (1451s)
+round 1: |T^| = 30; EXACT slack 865/1778384896 = 4.864e-07 (target 0; certified True) (2930s)
+  binding cycles: 53 edges, 53 not in T^; adding them
+system: 83 equations, 84 h unknowns, 153 phi unknowns (2930s)
+rank 83 (h pivots 81, phi pivots 2); max row length 106 (2930s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 2.58e-05 (2930s)
+round 2: |T^| = 83; EXACT slack 223/201326592 = 1.108e-06 (target 0; certified True) (4267s)
+  binding cycles: 30 edges, 30 not in T^; adding them
+system: 113 equations, 114 h unknowns, 199 phi unknowns (4267s)
+rank 113 (h pivots 110, phi pivots 3); max row length 106 (4267s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 2.58e-05 (4267s)
+round 3: |T^| = 113; EXACT slack 229/83886080 = 2.730e-06 (target 0; certified True) (5759s)
+  binding cycles: 10 edges, 9 not in T^; adding them
+system: 122 equations, 122 h unknowns, 211 phi unknowns (5759s)
+rank 122 (h pivots 118, phi pivots 4); max row length 106 (5759s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 2.73e-05 (5759s)
+round 4: |T^| = 122; EXACT slack 185/100663296 = 1.838e-06 (target 0; certified True) (7322s)
+  binding cycles: 15 edges, 2 not in T^; adding them
+system: 124 equations, 123 h unknowns, 214 phi unknowns (7322s)
+rank 124 (h pivots 119, phi pivots 5); max row length 106 (7322s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 2.58e-05 (7322s)
+round 5: |T^| = 124; EXACT slack 429/419430400 = 1.023e-06 (target 0; certified True) (8907s)
+  binding cycles: 25 edges, 18 not in T^; adding them
+system: 142 equations, 140 h unknowns, 242 phi unknowns (8907s)
+rank 142 (h pivots 136, phi pivots 6); max row length 106 (8907s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 2.58e-05 (8907s)
+round 6: |T^| = 142; EXACT slack 851/671088640 = 1.268e-06 (target 0; certified True) (10436s)
+  binding cycles: 20 edges, 20 not in T^; adding them
+system: 162 equations, 160 h unknowns, 267 phi unknowns (10436s)
+rank 162 (h pivots 155, phi pivots 7); max row length 106 (10436s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 2.58e-05 (10436s)
+round 7: |T^| = 162; EXACT slack 551/419430400 = 1.314e-06 (target 0; certified True) (11926s)
+  binding cycles: 25 edges, 14 not in T^; adding them
+system: 176 equations, 172 h unknowns, 288 phi unknowns (11926s)
+rank 176 (h pivots 167, phi pivots 9); max row length 106 (11926s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 2.03e-05 (11926s)
+round 8: |T^| = 176; EXACT slack 693/838860800 = 8.261e-07 (target 0; certified True) (13435s)
+  binding cycles: 25 edges, 15 not in T^; adding them
+system: 191 equations, 186 h unknowns, 303 phi unknowns (13435s)
+rank 191 (h pivots 181, phi pivots 10); max row length 106 (13435s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 1.95e-05 (13435s)
+round 9: |T^| = 191; EXACT slack 123/134217728 = 9.164e-07 (target 0; certified True) (14865s)
+  binding cycles: 20 edges, 20 not in T^; adding them
+system: 211 equations, 205 h unknowns, 320 phi unknowns (14865s)
+rank 211 (h pivots 200, phi pivots 11); max row length 106 (14865s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 1.95e-05 (14865s)
+round 10: |T^| = 211; EXACT slack 151/167772160 = 9.000e-07 (target 0; certified True) (16270s)
+  binding cycles: 20 edges, 13 not in T^; adding them
+system: 224 equations, 217 h unknowns, 331 phi unknowns (16270s)
+rank 224 (h pivots 212, phi pivots 12); max row length 106 (16270s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 1.95e-05 (16270s)
+round 11: |T^| = 224; EXACT slack 115/150994944 = 7.616e-07 (target 0; certified True) (17684s)
+  binding cycles: 27 edges, 18 not in T^; adding them

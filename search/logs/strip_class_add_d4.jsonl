@@ -4,3 +4,10 @@
 {"depth": 4, "class": "0x0173a", "K": 35993, "verts": 217607, "edges": 641695, "eta": 0.0, "status": "optimal", "seconds": 9553.6}
 {"depth": 4, "class": "0x057a9", "K": 35591, "verts": 216167, "edges": 637999, "eta": 0.0, "status": "optimal", "seconds": 10386.1}
 {"depth": 4, "class": "0x03738", "K": 35953, "verts": 216771, "edges": 640587, "eta": 0.0, "status": "optimal", "seconds": 11063.8}
+{"depth": 4, "class": "0x07338", "K": 37231, "verts": 225067, "edges": 660945, "eta": 0.0, "status": "optimal", "seconds": 11646.8}
+{"depth": 4, "class": "0x0703a", "K": 36037, "verts": 220063, "edges": 651831, "eta": 0.0, "status": "optimal", "seconds": 11294.9}
+{"depth": 4, "class": "0x08e47", "K": 35617, "verts": 215131, "edges": 635991, "eta": 0.0, "status": "optimal", "seconds": 11054.5}
+{"depth": 4, "class": "0x0743a", "K": 35745, "verts": 217370, "edges": 642589, "eta": 0.0, "status": "optimal", "seconds": 11200.0}
+{"depth": 4, "class": "0x08fe7", "K": 35845, "verts": 220601, "edges": 658357, "eta": 0.0, "status": "optimal", "seconds": 3940.0}
+{"depth": 4, "class": "0x09c4e", "K": 37613, "verts": 235296, "edges": 701398, "eta": 0.0, "status": "optimal", "seconds": 4447.1}
+{"depth": 4, "class": "0x0d2ed", "K": 35949, "verts": 220193, "edges": 658309, "eta": 0.0, "status": "optimal", "seconds": 3078.6}
