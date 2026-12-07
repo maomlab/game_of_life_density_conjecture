@@ -1,2 +1,7 @@
 8 candidate classes, 3 done, depth 4
 {"depth": 4, "class": "0x03738", "K": 35953, "verts": 216771, "edges": 640587, "eta": 0.0, "status": "optimal", "seconds": 11063.8}
+{"depth": 4, "class": "0x0703a", "K": 36037, "verts": 220063, "edges": 651831, "eta": 0.0, "status": "optimal", "seconds": 11294.9}
+{"depth": 4, "class": "0x0743a", "K": 35745, "verts": 217370, "edges": 642589, "eta": 0.0, "status": "optimal", "seconds": 11200.0}
+{"depth": 4, "class": "0x08fe7", "K": 35845, "verts": 220601, "edges": 658357, "eta": 0.0, "status": "optimal", "seconds": 3940.0}
+{"depth": 4, "class": "0x0d269", "K": 35655, "verts": 215178, "edges": 636770, "eta": 0.0, "status": "optimal", "seconds": 11853.8}
+{"depth": 4, "class": "0x0da6d", "K": 35733, "verts": 213398, "edges": 633718, "eta": 0.0, "status": "optimal", "seconds": 12801.6}
