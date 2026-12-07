@@ -90,6 +90,24 @@ with standard axioms.
   and sharpness carries over (the 8×14 witness lies in the 69). Build: 28 blocks one at a time
   (`strip_lean_build.sh 1`), 2.0 CPU-h, peak 23.9 GB (one block), 8.7–24 GB per block.
 
+### Union B2: 123 classes, exact η = 0 at depth 4 (L1 fallback) (2026-12-07)
+
+- Union B (the 69 + 54) needed the full LP: the restricted LP (φ fixed on single-partner states) is
+  infeasible. Min C at η = 0 has (nearly) zero duals, so rounding by duals (|T̂| = 1) and by reduced
+  cost (|T̂| ≈ 32 600) both stalled at exact slack 10⁻⁶–10⁻⁵ over 3–12 rounds. Union C1 (A + 11) showed
+  the same behaviour.
+- **L1 fallback** (`strip_group_cert.py`): free the carried-over φ but minimize Σ |φ − φ₁| over them.
+  On B2 (union A + the 12 classes of B outside A, 1 293 windows, K = 38 001) it is optimal in 3.7 h
+  with **only 354 of 80 661 letter potentials moved**. Its duals give |T̂| = 51 972, and the rounding
+  certifies **exact slack 0 in round 0** (25 min). Certificate in `search/logs/S_unionB2_d4_exact.npz`,
+  classes in `S_unionB2_d4_classes.json` (123). The first run crashed after the LP on a slice of the
+  solution vector (fixed; the LP solution is now saved as `*_lpx.npy`).
+- Union C (A + the other 22 classes passing the screen) exceeded 26 GB in the skeleton build. Its
+  second half C2 gives K = 775 441, while A + any single one of the 9 C2 classes screened so far gives
+  K ≈ 35 700–35 830 (`search/strip_skel_size.py`, `search/logs/skel_size_A_C2.jsonl`). So the
+  blowup comes from class interactions, not from a single class.
+- Next: union D = B2 + the 11 classes of C1 (L1), then the rest in small groups.
+
 ### Class additions at depth 2 (all 93 classes)
 
 - `search/strip_class_add.py`, DEPTH=2 (`search/logs/strip_class_add_d2.jsonl`; all 93 certified by
