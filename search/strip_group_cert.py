@@ -118,7 +118,10 @@ fx = np.flatnonzero(fixed[kk_])
 lo[o_phi + fx] = hi[o_phi + fx] = phi1[kk_[fx], gg[fx]] / D
 cvec = np.zeros(nvar)
 cvec[1] = 1.0
-res = S._linprog(cvec, A, rhs, lo, hi, 'highspy-ipm')
+if os.environ.get('SKIP_RESTRICTED'):  # (it can stall into PDLP for hours; the L1 LP contains it)
+    res = type('R', (), dict(status=1, message='skipped', x=None))()
+else:
+    res = S._linprog(cvec, A, rhs, lo, hi, 'highspy-ipm')
 print(f'restricted LP ({len(keys_phi) - len(fx)} free letter potentials): {res.message} ({time.time() - t0:.0f}s)', flush=True)
 if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'l1':
     # the fixed part is too rigid: free it, but minimize the L1 distance to the carried-over phi

@@ -141,7 +141,7 @@ with standard axioms.
   the exact cycle-mean check): 91 classes leave η at the 69-class value 1/77. Two **lower** it,
   0x03d19 to 1/80 and 0x0d2ed to 1/92. The skeleton is built from the window set, so adding windows
   changes the automaton: the bound is not monotone in the window set.
-- Depth 3 (running, ~22 min per class): the first 6 classes all give 0.005586592 = 1/179.
+- Depth 3 (`search/logs/strip_class_add_d3.jsonl`, ~10–35 min per class, floating): **all 93 give the 69-class value η = 1/179 = 0.005586592** (to 10⁻⁹). Adding any one class changes nothing at depth 3.
 - Depth 4: the first class back (0x00201, 2.7 h) gives η = 0 (floating), with the same skeleton size as the
   69 classes (35 473 states, 214 674 vertices).
 
