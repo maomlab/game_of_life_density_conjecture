@@ -148,7 +148,8 @@ if res.status != 0:                  # the full LP (all phi free), eta = 0
     if res.status != 0:
         sys.exit(1)
     thresh = -1e-7                   # min C has (nearly) zero duals here: take T^ by reduced cost
-x = res.x
+x = res.x[:nvar]                     # (the L1 LP has extra deviation columns after these)
+np.save(out.replace('.npz', '_lpx.npy'), x)
 phi = np.zeros((K, 16))
 phi[kk_, gg] = x[o_phi:o_psi]
 psi = np.zeros(K)

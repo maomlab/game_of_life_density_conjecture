@@ -1,0 +1,8 @@
+12 classes, 1293 windows, K 38001: 36234 states with one old partner (825s)
+carried-over phi: exact eta = 0 False (1081s)
+restricted LP (3865 free letter potentials): Primal infeasible or unbounded (1933s)
+L1 LP (eta = 0, phi near the carried-over values): Optimal; objective 7.0099669396877236; 354 of 80661 letter potentials moved (15240s)
+Traceback (most recent call last):
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/strip_group_cert.py", line 155, in <module>
+    psi[keys_psi] = x[o_psi:]
+ValueError: shape mismatch: value array of shape (118313,) could not be broadcast to indexing result of shape (37652,)

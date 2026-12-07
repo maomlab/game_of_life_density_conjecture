@@ -11,3 +11,7 @@
 {"depth": 4, "class": "0x08fe7", "K": 35845, "verts": 220601, "edges": 658357, "eta": 0.0, "status": "optimal", "seconds": 3940.0}
 {"depth": 4, "class": "0x09c4e", "K": 37613, "verts": 235296, "edges": 701398, "eta": 0.0, "status": "optimal", "seconds": 4447.1}
 {"depth": 4, "class": "0x0d2ed", "K": 35949, "verts": 220193, "edges": 658309, "eta": 0.0, "status": "optimal", "seconds": 3078.6}
+{"depth": 4, "class": "0x0db6d", "K": 35037, "verts": 216288, "edges": 646180, "eta": 0.000502166744872567, "status": "optimal", "seconds": 4220.4}
+{"depth": 4, "class": "0x0d269", "K": 35655, "verts": 215178, "edges": 636770, "eta": 0.0, "status": "optimal", "seconds": 11853.8}
+{"depth": 4, "class": "0x1cee7", "K": 35807, "verts": 217910, "edges": 644249, "eta": 0.0, "status": "optimal", "seconds": 14258.1}
+{"depth": 4, "class": "0x0da6d", "K": 35733, "verts": 213398, "edges": 633718, "eta": 0.0, "status": "optimal", "seconds": 12801.6}
