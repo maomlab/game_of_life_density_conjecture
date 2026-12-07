@@ -120,6 +120,11 @@ with standard axioms.
   certifies **exact slack 0 in round 0** (25 min). Certificate in `search/logs/S_unionB2_d4_exact.npz`,
   classes in `S_unionB2_d4_classes.json` (123). The first run crashed after the LP on a slice of the
   solution vector (fixed; the LP solution is now saved as `*_lpx.npy`).
+- **Lean: sector theorem for the 123 classes, kernel-checked** (`StripRegular.SUBd4_sector_density_half`,
+  standard axioms). Built with the same pipeline as union A: `StripSUBd4` (Lean form C =
+  26 502 200 465/2²⁵, 228 662 vertices, 18.0 MB, 112 blocks in 19 modules), `StripSUBa` (5.8 MB, 83
+  blocks in 11 modules), and the generated Density, Classes and Sector modules. 30 blocks one at a
+  time, 2.2 CPU-h, peak 25.7 GB (one block).
 - Union C (A + the other 22 classes passing the screen) exceeded 26 GB in the skeleton build. Its
   second half C2 gives K = 775 441, while A + any single one of the 9 C2 classes screened so far gives
   K ≈ 35 700–35 880 (`search/strip_skel_size.py`, `search/logs/skel_size_A_C2.jsonl`). So the
