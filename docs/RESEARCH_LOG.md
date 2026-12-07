@@ -104,8 +104,12 @@ with standard axioms.
   solution vector (fixed; the LP solution is now saved as `*_lpx.npy`).
 - Union C (A + the other 22 classes passing the screen) exceeded 26 GB in the skeleton build. Its
   second half C2 gives K = 775 441, while A + any single one of the 9 C2 classes screened so far gives
-  K ≈ 35 700–35 830 (`search/strip_skel_size.py`, `search/logs/skel_size_A_C2.jsonl`). So the
-  blowup comes from class interactions, not from a single class.
+  K ≈ 35 700–35 880 (`search/strip_skel_size.py`, `search/logs/skel_size_A_C2.jsonl`). So the
+  blowup comes from class interactions, not from a single class. Bisection: each half (5 and
+  6 classes) and every half + one class stay at 35 950–36 360. 10 of the 11 without 0x0c663 give
+  37 689. **0x0c663 together with 0x09f6c, 0x0aa55, 0x0ac56 and the other six classes triggers it**:
+  the depth-4 up automaton jumps from ≈ 10 400 to 24 511 states and the product to 775 421. A
+  threshold effect in the minimal extension automaton. 0x0c663 is left out for now.
 - Next: union D = B2 + the 11 classes of C1 (L1), then the rest in small groups.
 
 ### Class additions at depth 2 (all 93 classes)
