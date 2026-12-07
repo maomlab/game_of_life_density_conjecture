@@ -65,7 +65,14 @@ with standard axioms.
 - The union of the first 26 passing classes (95 classes, 1 054 windows, 35 571 states) also
   certifies η = 0 exactly with the carried-over φ.
 - **The floating LP keeps η = 0 on 0527d and 0173a** (57 min each), so these transfer failures
-  need a different φ, not a new fake. LPs on the other 15 are running.
+  need a different φ, not a new fake. **All 17 done** (`search/logs/strip_class_add_d4.jsonl`, 1–4 h
+  each): 16 keep η = 0. **0x0db6d gives η = 5.02·10⁻⁴** (K = 35 037, fewer states than the 69
+  alone). Its dual circulation (`search/strip_fake_class.py`, `search/logs/fake_0db6d_d4.jsonl`,
+  200 cycles) mixes short bands. The positive-χ part is period-5 bands with a dense stator row
+  `.SSSS` or `SSS.S` between sparse rotor rows; it is balanced by period-5 and period-8 bands of
+  negative χ. HB is proved for vertical periods 3–6, so no configuration of small vertical period
+  realizes it: a depth-4 fake. So **92 of the 93 A3 classes outside the 69 keep η = 0 at depth 4 one
+  at a time**.
 - **Union of all 76 at once: too large.** The up-automaton construction took 54 min and its product
   skeleton reached > 50 GB, held mostly in the memory compressor; I killed it. Unions now grow in
   stages, with a guard that kills any automaton build above 16 GB.

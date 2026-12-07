@@ -16,3 +16,4 @@
 {"depth": 4, "class": "0x1cee7", "K": 35807, "verts": 217910, "edges": 644249, "eta": 0.0, "status": "optimal", "seconds": 14258.1}
 {"depth": 4, "class": "0x0da6d", "K": 35733, "verts": 213398, "edges": 633718, "eta": 0.0, "status": "optimal", "seconds": 12801.6}
 {"depth": 4, "class": "0x15aad", "K": 35703, "verts": 216307, "edges": 638272, "eta": 0.0, "status": "optimal", "seconds": 12033.7}
+{"depth": 4, "class": "0x28f47", "K": 35581, "verts": 215510, "edges": 637618, "eta": 0.0, "status": "optimal", "seconds": 13291.4}
