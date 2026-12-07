@@ -41,8 +41,19 @@ with standard axioms.
   this one certificate (10 at the cap, 4 at min ≈ 0.785). So at depth 5 those 14 bands are not in the
   tight set. At depth 4 all 40 were tight on the whole face. The other 26 bands have a cycle at zero
   slack here. A max-sum optimum need not have maximal support, so a max–min LP decides them (`MAXMIN=`
-  mode: t ≤ s_c on their 394 cycles, maximize t; positive duals mark the forced tight cycles). It is
-  running, with a depth-4 control on all 40 bands (expected t = 0).
+  mode: t ≤ s_c on their 394 cycles, maximize t; positive duals mark the forced tight cycles).
+- **Max–min results (2026-12-07).** Depth-4 control on all 40 bands (`search/logs/m3_cycle_maxmin_d4.json`,
+  3.8 h): **t = 0**, as expected. Forced-tight weight sits mainly on 8 bands (dual ≈ 0.109 each) and
+  4 more (≈ 0.031). **Depth 5 on the 26 remaining bands** (`search/logs/m3_cycle_maxmin_d5.json`,
+  13.9 h): **t = 0.4**, so every cycle of these 26 bands is slack, at least 0.4, in one η = 0
+  certificate. Averaging it with the max-sum certificate (where the other 14 bands are slack) gives
+  one η = 0 depth-5 certificate in which **all 584 cycles of all 40 non-genuine period-10 bands are
+  strictly slack**. So at depth 5 none of them is in the tight set T, while at depth 4 all 40 are
+  tight on the whole optimal face. The extra row of extension charges the dislocations, as
+  [CR conj:genuine] needs. (Floating HiGHS IPM; a margin of 0.4 against tolerances of 10⁻⁸.) The
+  LP is also feasible at η = 0 at depth 5, as expected since the 69 classes certify at depth 4. What
+  remains for M.3 at depth 5: the full tight set (all bands, all periods) and genuineness of every
+  band in it.
 
 ### Class additions at depth 4, exact: 76 of the 93 classes keep η = 0 with the same φ
 
