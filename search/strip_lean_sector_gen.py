@@ -77,10 +77,10 @@ theorem {name}reps_in_vlist : {name}reps.all (fun r => (List.range 16).all fun s
     ({name}T.vlist (colOf (symW s r) 0) (colOf (symW s r) 1)).contains (colOf (symW s r) 2)) = true := by
   decide +kernel
 
-theorem {name}reps_length : {name}reps.length = {n} := by decide
+theorem {name}reps_length : {name}reps.length = {n} := by decide +kernel
 
 /-- The 69 classes of the 3×10 optimum are among them. -/
-theorem S69reps_sub_{name} : S69reps.all (fun r => {name}reps.contains r) = true := by decide
+theorem S69reps_sub_{name} : S69reps.all (fun r => {name}reps.contains r) = true := by decide +kernel
 
 /-- A window in one of the {n} classes: some symmetry image of a representative. -/
 def In{name} (w : ℕ) : Prop := ∃ r ∈ {name}reps, ∃ s < 16, w = symW s r

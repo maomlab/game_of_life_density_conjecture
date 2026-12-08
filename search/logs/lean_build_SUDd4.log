@@ -1,0 +1,38 @@
+GolDensity.StripSUDd4Blk0 done: 0 errors, 16.0 GB peak, 06:53
+GolDensity.StripSUDd4Blk1 done: 0 errors, 13.8 GB peak, 06:56
+GolDensity.StripSUDd4Blk2 done: 0 errors, 12.7 GB peak, 06:59
+GolDensity.StripSUDd4Blk3 done: 0 errors, 11.5 GB peak, 07:02
+GolDensity.StripSUDd4Blk4 done: 0 errors, 11.0 GB peak, 07:04
+GolDensity.StripSUDd4Blk5 done: 0 errors, 22.4 GB peak, 07:09
+GolDensity.StripSUDd4Blk6 done: 0 errors, 22.2 GB peak, 07:22
+GolDensity.StripSUDd4Blk7 done: 0 errors, 11.3 GB peak, 07:23
+GolDensity.StripSUDd4Blk8 done: 0 errors, 11.9 GB peak, 07:26
+GolDensity.StripSUDd4Blk9 done: 0 errors, 13.0 GB peak, 07:29
+GolDensity.StripSUDd4Blk10 done: 0 errors, 11.9 GB peak, 07:32
+GolDensity.StripSUDd4Blk11 done: 0 errors, 15.7 GB peak, 07:35
+GolDensity.StripSUDd4Blk12 done: 0 errors, 10.6 GB peak, 08:20
+GolDensity.StripSUDd4Blk13 done: 0 errors, 11.0 GB peak, 08:23
+GolDensity.StripSUDd4Blk14 done: 0 errors, 11.9 GB peak, 08:26
+GolDensity.StripSUDd4Blk15 done: 0 errors, 15.7 GB peak, 08:31
+GolDensity.StripSUDd4Blk16 done: 0 errors, 12.5 GB peak, 08:34
+GolDensity.StripSUDd4Blk17 done: 0 errors, 14.9 GB peak, 08:37
+GolDensity.StripSUDd4Blk18 done: 0 errors, 11.6 GB peak, 08:40
+GolDensity.StripSUDd4Blk19 done: 0 errors, 15.7 GB peak, 08:46
+GolDensity.StripSUDd4Blk20 done: 0 errors, 15.2 GB peak, 08:49
+GolDensity.StripSUDaBlk0 done: 0 errors, 9.1 GB peak, 08:52
+GolDensity.StripSUDaBlk1 done: 0 errors, 9.8 GB peak, 08:54
+GolDensity.StripSUDaBlk2 done: 0 errors, 10.4 GB peak, 08:57
+GolDensity.StripSUDaBlk3 done: 0 errors, 10.1 GB peak, 09:00
+GolDensity.StripSUDaBlk4 done: 0 errors, 10.3 GB peak, 09:04
+GolDensity.StripSUDaBlk5 done: 0 errors, 10.8 GB peak, 09:08
+GolDensity.StripSUDaBlk6 done: 0 errors, 11.3 GB peak, 09:13
+GolDensity.StripSUDaBlk7 done: 0 errors, 11.5 GB peak, 09:17
+GolDensity.StripSUDaBlk8 done: 0 errors, 11.4 GB peak, 09:22
+GolDensity.StripSUDaBlk9 done: 0 errors, 11.1 GB peak, 09:26
+GolDensity.StripSUDaBlk10 done: 0 errors, 11.1 GB peak, 09:30
+GolDensity.StripSUDaBlk11 done: 0 errors, 11.2 GB peak, 09:34
+GolDensity.StripSUDd4Edges: Build completed successfully (9087 jobs).
+GolDensity.StripSUDaSound: Build completed successfully (9081 jobs).
+GolDensity.StripSUDd4Density: Build completed successfully (9104 jobs).
+GolDensity.StripSUDd4Classes: error: build failed
+GolDensity.StripSUDd4Sector: error: build failed

@@ -25,7 +25,11 @@ with standard axioms.
   far from the carried-over φ, and its duals gave a poor T̂.
 - D1 fell into PDLP like D; union D (all 11 classes, 134) was restarted with `FALLBACK=center`.
 - Lean export of D2: `StripSUDd4` (Lean form C = 81 725 684/2²⁵, 251 465 vertex potentials, 21 blocks)
-  and `StripSUDa` (12 blocks), plus the generated Density, Classes and Sector modules. Building.
+  and `StripSUDa` (12 blocks), plus the generated Density, Classes and Sector modules. **Lean: sector
+  theorem for the 128 classes, kernel-checked** (`StripRegular.SUDd4_sector_density_half`, standard
+  axioms). 33 blocks one at a time, about 2.0 CPU-h, peak 22.4 GB. With 128 representatives, plain
+  `decide` on the list length exceeded the recursion depth, so `strip_lean_sector_gen.py` now uses
+  `decide +kernel` for the length and subset lemmas.
 
 ## 2026-12-07
 
