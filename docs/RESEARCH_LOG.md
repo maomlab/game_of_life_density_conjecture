@@ -8,6 +8,25 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-08
+
+### Rounding at the analytic center: union D2 (128 classes) certified
+
+- `search/strip_center_cert.py` (and `FALLBACK=center` in `strip_group_cert.py`) solves the strip LP
+  at η = 0 with zero objective by IPM without crossover, sets T̂ = the edges with slack < 10⁻⁹, and
+  rounds with `strip_g3_exact`. **Union D2 = B2 + 5 classes (128 classes, 1 361 windows, K = 42 611)**:
+  - the center LP took 4.2 h;
+  - its slack split is less clean than at depth 5: 55 041 edges below 10⁻¹², 55 471 below 10⁻⁹,
+    60 225 below 10⁻⁷ and 68 763 below 10⁻⁵;
+  - the rounding nevertheless gives exact slack 3.7·10⁻⁹ in round 0 and **exact slack 0, certified,
+    in round 2** (`search/logs/S_unionD2_d4_exact.npz`).
+
+  The L1 route on D2 had stalled at exact slack 9·10⁻⁴ after 10 rounds. Its L1 objective was 67 693,
+  far from the carried-over φ, and its duals gave a poor T̂.
+- D1 fell into PDLP like D; union D (all 11 classes, 134) was restarted with `FALLBACK=center`.
+- Lean export of D2: `StripSUDd4` (Lean form C = 81 725 684/2²⁵, 251 465 vertex potentials, 21 blocks)
+  and `StripSUDa` (12 blocks), plus the generated Density, Classes and Sector modules. Building.
+
 ## 2026-12-07
 
 ### M.3 at depth 5: the tight set from an interior point, and genuineness of its bands
@@ -23,7 +42,7 @@ with standard axioms.
   the analytic-center certificate.
 - Structure: 2 364 nontrivial strongly connected components of T. There are 2 132 of size 5, a few
   hundred of sizes 8–1 680, and one giant component of 12 728 vertices (31 468 at depth 4).
-- **Every band tested is genuine** (`csrc/band_genuine.c`). The code now takes
+- **Genuineness of the simple cycles of T** (`csrc/band_genuine.c`). The code now takes
   `-DBG_WORDS=2` for horizontal periods up to 64 (`bin/band_genuine_w2`), and its output is identical
   to the 128-bit code on periods 8, 10 and 15.
   - **Small components (≤ 60 vertices):** all 463 distinct simple cycles as bands
@@ -53,12 +72,25 @@ with standard axioms.
   `search/m3_tight_target.py` covers the rest edge by edge. For each uncovered edge it tests the
   shortest cycle of T through it, then random-length shortest cycles, and adds genuine ones to the
   coverage. Edges that stay uncovered are the candidates for a counterexample.
-- **Rounding at the analytic center** (`search/strip_center_cert.py`, for unions whose L1 rounding
-  stalls): the same zero-objective IPM; T̂ = the edges with slack < 10⁻⁹; then the exact solve of
-  `strip_g3_exact`. Running on D2. D2's L1 LP was optimal after 3.3 h, but with objective 67 693
-  (1 462 potentials moved), and its rounding is at exact slack 1.1·10⁻³ in round 0.
-- So at depth 5 the tight set contains no non-genuine band among those tested, as
-  [CR conj:genuine] predicts. At depth 4 the 40 dislocation fakes were tight on the whole face.
+- **Targeted coverage** (`search/logs/m3_tight_target_d5.log`, `search/logs/m3_genuine_d5_target.txt`;
+  3.2 h). Round 0 tested 2 754 shortest-cycle bands (periods 10–64): 2 124 genuine, 68 not, 555
+  unreachable, 7 overflow. Coverage rose to **37 830 edges (90.8 %)**. Three rounds with random
+  lengths added only 8 edges. The rest (3 846 edges) form 241 small pieces in four symmetric copies:
+  - 128 *detours* leave the covered part of T at one vertex and rejoin it at another;
+  - 9 pieces have no covered vertex. Four of them are copies of one closed period-72 cycle, which
+    `band_genuine -DBG_WORDS=3` finds **genuine** (375 840 reachable states). It splices a 36-column
+    pattern with its mirror image, and the 36-column half alone is unreachable.
+
+  Coverage is now **38 126 (91.5 %)**. `search/m3_tight_pairs.py` closes walks through a piece and one
+  of its symmetric images (periods 46–96). Of the first 315 such walks tested, 5 (period 78) are
+  genuine (+62 edges); 305 are unreachable and 13 overflow. I stopped the run at period 80 to free
+  memory for a Lean build.
+- **State of [CR conj:genuine] at depth 5.**
+  - Shown so far: T ⊇ the edges of every genuine band found, and 91.7 % of T lies on genuine bands.
+  - Open: whether the remaining ~3 500 detour edges lie on genuine bands of larger period, or on more
+    complicated combinations of pieces. Otherwise they are fakes of a new kind, junctions that cost
+    nothing at depth 5.
+  - The 40 dislocation fakes of depth 4 are gone at depth 5.
 
 ### Unions: F certified, D split
 

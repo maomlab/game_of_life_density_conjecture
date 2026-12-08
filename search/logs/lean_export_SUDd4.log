@@ -1,0 +1,21 @@
+Lean form: eta 0/33554432, C 81725684/33554432, |h1| 64, |h2| 251465 (377s)
+nv 251465, edges 507291, tables 3338 chunks, widths phi 37 hv 42 (382s)
+StripSUDd4: 19.9 MB data, 123 blocks in 21 files (382s)
+      383.13 real       382.59 user         2.91 sys
+           638418944  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               78380  page reclaims
+                   2  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+                8199  involuntary context switches
+        252000989596  instructions retired
+         66003496235  cycles elapsed
+           455902480  peak memory footprint
