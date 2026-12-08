@@ -1,0 +1,6 @@
+product 61210 states; up automata d1: 983, d2: 2509, d3: 7017, d4: 20446 (378s)
+simulation depth 1: 5973 joint states, 11084 edges (378s)
+simulation depth 2: 12588 joint states, 32134 edges (378s)
+simulation depth 3: 36116 joint states, 108939 edges (379s)
+simulation depth 4: 135218 joint states, 460385 edges (381s)
+StripSUEaData: 9.2 MB; 125 blocks in 16 files (381s)
