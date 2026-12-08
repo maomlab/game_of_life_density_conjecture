@@ -1,0 +1,4 @@
+6 classes, 1373 windows, K 54193: 24160 states with one old partner (739s)
+carried-over phi: exact eta = 0 False (1231s)
+restricted LP (73360 free letter potentials): skipped (1233s)
+stopped by hand in the skeleton build: replaced by union D with FALLBACK=center (log strip_group_cert_unionDc.log)

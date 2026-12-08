@@ -1,0 +1,61 @@
+S_unionD2_d4.npz: K 42611, 251521 vertices, 758754 edges; zero-objective LP at eta = 0
+LP: Optimal (15144s)
+slack on checked step edges: min -1.55e-14; counts below 1e-12, 1e-9, 1e-7, 1e-5, 1e-3: [55041, 55471, 60225, 68763, 110880]; total 507291
+507291 interior edges; dual > 0.5: 55471; reduced cost on them: max 1.00e-09; edges with reduced cost < 1e-6: 63791
+system: 55471 equations, 39566 h unknowns, 19775 phi unknowns (0s)
+  mod-p elimination: 5000 pivots, max row 169 (0s)
+  mod-p elimination: 10000 pivots, max row 325 (1s)
+  mod-p elimination: 15000 pivots, max row 354 (2s)
+  mod-p elimination: 20000 pivots, max row 429 (3s)
+  mod-p elimination: 25000 pivots, max row 461 (4s)
+  mod-p elimination: 30000 pivots, max row 473 (5s)
+  mod-p elimination: 35000 pivots, max row 473 (5s)
+  mod-p elimination: 40000 pivots, max row 473 (6s)
+rank 44726 (h pivots 38406, phi pivots 6320); max row length 473 (7s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 5.10e-07 (39s)
+round 0: |T^| = 55471; EXACT slack 1/268435456 = 3.725e-09 (target 0; certified True) (1482s)
+  binding cycles: 24 edges, 2 not in T^; adding them
+system: 55473 equations, 39566 h unknowns, 19777 phi unknowns (1482s)
+  mod-p elimination: 5000 pivots, max row 169 (0s)
+  mod-p elimination: 10000 pivots, max row 325 (1s)
+  mod-p elimination: 15000 pivots, max row 354 (2s)
+  mod-p elimination: 20000 pivots, max row 429 (3s)
+  mod-p elimination: 25000 pivots, max row 461 (4s)
+  mod-p elimination: 30000 pivots, max row 473 (5s)
+  mod-p elimination: 35000 pivots, max row 473 (6s)
+  mod-p elimination: 40000 pivots, max row 473 (6s)
+rank 44728 (h pivots 38406, phi pivots 6322); max row length 473 (1490s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 5.10e-07 (1522s)
+round 1: |T^| = 55473; EXACT slack 1/402653184 = 2.484e-09 (target 0; certified True) (3064s)
+  binding cycles: 24 edges, 2 not in T^; adding them
+system: 55475 equations, 39566 h unknowns, 19779 phi unknowns (3064s)
+  mod-p elimination: 5000 pivots, max row 169 (0s)
+  mod-p elimination: 10000 pivots, max row 325 (1s)
+  mod-p elimination: 15000 pivots, max row 354 (2s)
+  mod-p elimination: 20000 pivots, max row 429 (3s)
+  mod-p elimination: 25000 pivots, max row 461 (4s)
+  mod-p elimination: 30000 pivots, max row 473 (5s)
+  mod-p elimination: 35000 pivots, max row 473 (5s)
+  mod-p elimination: 40000 pivots, max row 473 (6s)
+rank 44730 (h pivots 38406, phi pivots 6324); max row length 473 (3071s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 5.10e-07 (3103s)
+round 2: |T^| = 55475; EXACT slack 0 = 0.000e+00 (target 0; certified True) (4711s)
+EXACT certificate with eta = 0 found and saved
+    19857.24 real     19799.41 user        44.25 sys
+          2403188736  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1677861  page reclaims
+                  92  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 964  voluntary context switches
+              775605  involuntary context switches
+      66243237789327  instructions retired
+      50193329284594  cycles elapsed
+          1489586528  peak memory footprint
