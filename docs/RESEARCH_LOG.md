@@ -31,6 +31,21 @@ with standard axioms.
   `decide` on the list length exceeded the recursion depth, so `strip_lean_sector_gen.py` now uses
   `decide +kernel` for the length and subset lemmas.
 
+### Union D (134 classes) certified at the center in round 0
+
+- **Union D = B2 + 11 classes** (03a1d, 03b98, 03c1e, 072b8, 08bf7, 08d5e, 08ddb, 08dde, 08ee7, 08fa7,
+  09e4f): 134 classes, 1 441 windows, K = 61 210, 1.30·10⁶ checked step edges.
+  - Before: the L1 route stalled in PDLP for 14 h.
+  - With `FALLBACK=center` (log `search/logs/strip_group_cert_unionDc.log`):
+    - the center LP took 5.2 h;
+    - edges with slack < 10⁻¹², 10⁻⁹, 10⁻⁷ and 10⁻⁵: 57 879, 58 768, 65 012 and 75 882;
+    - the exact solve (denominator 2²⁶) on T̂ = 58 768 edges gave **exact slack 0, certified, in
+      round 0** (`search/logs/S_unionD_d4_exact.npz`).
+- Lean export: `StripSUEd4` (Lean form C = 160 059 769/2²⁶, 512 790 vertex potentials, 42 blocks) and
+  `StripSUEa` (depth-4 simulation with 135 218 joint states, 16 blocks). It is building one block at
+  a time: the first block took 13 min with a 20.1 GB peak, running next to E1c.
+- E1 (133 classes) was restarted with `FALLBACK=center` after 26 h in IPX; it is in its center LP.
+
 ## 2026-12-07
 
 ### M.3 at depth 5: the tight set from an interior point, and genuineness of its bands
