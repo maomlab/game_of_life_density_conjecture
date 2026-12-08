@@ -27,16 +27,17 @@ with standard axioms.
   `-DBG_WORDS=2` for horizontal periods up to 64 (`bin/band_genuine_w2`), and its output is identical
   to the 128-bit code on periods 8, 10 and 15.
   - **Small components (≤ 60 vertices):** all 463 distinct simple cycles as bands
-    (`search/logs/m3_tight_bands_d5.txt`). Every one with period ≤ 32 (439 bands) lies on
-    a doubly periodic density-1/2 configuration of its horizontal period
-    (`search/logs/m3_genuine_d5_tight.txt`; periods 1 and 2 were tested at period 10).
+    (`search/logs/m3_tight_bands_d5.txt`). **All 463 lie on a doubly periodic
+    density-1/2 configuration of their horizontal period** (`search/logs/m3_genuine_d5_tight.txt`;
+    periods 1 and 2 were tested at period 10). Periods 35 and 40 need 3.2·10⁷ and 2.7·10⁷ reachable
+    states (10.6 GB).
   - **Components of 61–1 680 vertices:** short cycles were sampled (length ≤ 40, at most 3 000 per
     component; `MINC`, `LBOUND`, `CAP` in `m3_tight_bands.py`), giving 4 410 bands. All bands of
     period ≤ 25 and 60 random bands each of periods 28, 30 and 32 were tested: **838 of 838 are
     genuine** (`search/logs/m3_genuine_d5_tight_mid.txt`).
   - **Giant component:** 4 959 bands were sampled, mostly of periods 30–40
-    (`search/logs/m3_tight_bands_d5_giant.txt`). Their tests are queued behind those of periods 35
-    and 40, which need large reachable sets.
+    (`search/logs/m3_tight_bands_d5_giant.txt`). Their tests are queued (40 random bands per period ≥ 28,
+    all bands of shorter periods).
 - So at depth 5 the tight set contains no non-genuine band among those tested, as
   [CR conj:genuine] predicts. At depth 4 the 40 dislocation fakes were tight on the whole face.
 
