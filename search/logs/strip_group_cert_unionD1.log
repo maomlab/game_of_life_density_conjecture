@@ -1,0 +1,4 @@
+6 classes, 1373 windows, K 54193: 24160 states with one old partner (733s)
+carried-over phi: exact eta = 0 False (1162s)
+restricted LP (73360 free letter potentials): Infeasible (1169s)
+stopped by hand after 8 h: the L1 LP's IPM failed and it fell into PDLP; rerun as D1c with FALLBACK=center

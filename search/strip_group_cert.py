@@ -123,7 +123,21 @@ if os.environ.get('SKIP_RESTRICTED'):  # (it can stall into PDLP for hours; the 
 else:
     res = S._linprog(cvec, A, rhs, lo, hi, 'highspy-ipm')
 print(f'restricted LP ({len(keys_phi) - len(fx)} free letter potentials): {res.message} ({time.time() - t0:.0f}s)', flush=True)
-if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'l1':
+if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
+    # zero objective, all phi free: IPM without crossover ends near the analytic center of the
+    # eta = 0 face; T^ = edges with slack < 1e-9 there (search/strip_center_cert.py)
+    lo[o_phi + fx], hi[o_phi + fx] = -1e3, 1e3
+    hi[1] = 1e3
+    res = S._linprog(np.zeros(nvar), A, rhs, lo, hi, 'highspy-ipm')
+    print(f'center LP (eta = 0, zero objective): {res.message} ({time.time() - t0:.0f}s)', flush=True)
+    if res.status == 0:
+        sl_ = rhs[:m] - A[:m] @ np.asarray(res.x)
+        res.ineqlin.marginals = -np.where(step & (PA.chi != 127) & (sl_ < 1e-9), 1.0, 0.0)
+        thresh = 0.5
+        ss_ = sl_[step & (PA.chi != 127)]
+        print('  slack on checked step edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: %s of %d'
+              % ([int((ss_ < t).sum()) for t in (1e-12, 1e-9, 1e-7, 1e-5)], len(ss_)), flush=True)
+elif res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'l1':
     # the fixed part is too rigid: free it, but minimize the L1 distance to the carried-over phi
     # (u >= |phi - phi1| on the formerly fixed letter potentials); most stay on the 1/D grid, and the
     # nonzero objective gives informative duals for the tight set
