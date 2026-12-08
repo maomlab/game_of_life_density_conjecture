@@ -1,0 +1,41 @@
+⚠ [9047/9066] Replayed GolDensity.Defs
+warning: GolDensity/Defs.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [9052/9066] Replayed GolDensity.Assembly
+warning: GolDensity/Assembly.lean:166:17: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: GolDensity/Assembly.lean:166:17: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [9054/9066] Replayed GolDensity.Elkies
+warning: GolDensity/Elkies.lean:34:23: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+⚠ [9063/9066] Replayed GolDensity.StripCheck2
+warning: GolDensity/StripCheck2.lean:187:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [9064/9066] Replayed GolDensity.NatTable
+warning: GolDensity/NatTable.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [9066/9066] Built GolDensity.StripSUEd4Blk1 (509s)
+Build completed successfully (9066 jobs).
+      515.49 real       495.35 user        23.05 sys
+         20126793728  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             1898752  page reclaims
+                4512  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+              102207  voluntary context switches
+              348099  involuntary context switches
+         75134917328  instructions retired
+         37347443279  cycles elapsed
+           303409200  peak memory footprint
