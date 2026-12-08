@@ -8,6 +8,51 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-07
+
+### M.3 at depth 5: the tight set from an interior point, and genuineness of its bands
+
+- `search/m3_tight.py` with `DEPTH=5` (log `search/logs/m3_tight_d5.log`, 7.9 h, 4.0 GB): the strip LP
+  at η = 0 with zero objective on the depth-5 product skeleton (K = 79 340, 521 198 vertices, 1.54·10⁶
+  edges), solved by HiGHS IPM without crossover, which ends near the analytic center of the optimal
+  face. The edge slacks split cleanly: **41 680 checked step edges below 10⁻¹³, the next above 10⁻⁵**
+  (none in between). T = the 41 684 step edges with slack < 10⁻¹² (51 102 at depth 4).
+- **Period 10 separates exactly** (`search/m3_tight_bands.py`, `search/logs/m3_tight_bands_d5.log`): all
+  70 genuine period-10 bands of the depth-4 analysis have a tight product cycle, and all 40
+  non-genuine ones have every cycle slack. This confirms the max-sum/max–min result of 2026-12-06 on
+  the analytic-center certificate.
+- Structure: 2 364 nontrivial strongly connected components of T. There are 2 132 of size 5, a few
+  hundred of sizes 8–1 680, and one giant component of 12 728 vertices (31 468 at depth 4).
+- **Every band tested is genuine** (`csrc/band_genuine.c`). The code now takes
+  `-DBG_WORDS=2` for horizontal periods up to 64 (`bin/band_genuine_w2`), and its output is identical
+  to the 128-bit code on periods 8, 10 and 15.
+  - **Small components (≤ 60 vertices):** all 463 distinct simple cycles as bands
+    (`search/logs/m3_tight_bands_d5.txt`). Every one with period ≤ 32 (439 bands) lies on
+    a doubly periodic density-1/2 configuration of its horizontal period
+    (`search/logs/m3_genuine_d5_tight.txt`; periods 1 and 2 were tested at period 10).
+  - **Components of 61–1 680 vertices:** short cycles were sampled (length ≤ 40, at most 3 000 per
+    component; `MINC`, `LBOUND`, `CAP` in `m3_tight_bands.py`), giving 4 410 bands. All bands of
+    period ≤ 25 and 60 random bands each of periods 28, 30 and 32 were tested: **838 of 838 are
+    genuine** (`search/logs/m3_genuine_d5_tight_mid.txt`).
+  - **Giant component:** 4 959 bands were sampled, mostly of periods 30–40
+    (`search/logs/m3_tight_bands_d5_giant.txt`). Their tests are queued behind those of periods 35
+    and 40, which need large reachable sets.
+- So at depth 5 the tight set contains no non-genuine band among those tested, as
+  [CR conj:genuine] predicts. At depth 4 the 40 dislocation fakes were tight on the whole face.
+
+### Unions: F certified, D split
+
+- **Union F = union A + 10 classes (121 classes, 1 249 windows, K = 37 689)**, with the restricted LP
+  skipped (`SKIP_RESTRICTED=1`). The L1 LP was optimal in 4 h with **0 of 46 001 letter potentials
+  moved** (objective 10⁻¹²): the carried-over φ was already feasible up to the floating tolerance.
+  Rounding gave exact slack 2·10⁻⁹ in round 0 and **exact slack 0, certified, in round 1**
+  (`search/logs/S_unionF_d4_exact.npz`). The 10 classes are the C2 classes without 0x0c663. F and B2
+  share the 111 classes of A; their union is E1 (133 classes, K = 147 804), whose L1 LP has been
+  running in IPX for 15 h.
+- **Union D** (B2 + 11 classes, K = 61 210): the IPM of its L1 LP failed, and the PDLP fallback of
+  `strips._linprog` ran for 14 h without finishing. I stopped it and split D into D1 (6 classes) and
+  D2 (5).
+
 ## 2026-12-06
 
 ### M.3: the 40 non-genuine period-10 bands are tight on the whole optimal face

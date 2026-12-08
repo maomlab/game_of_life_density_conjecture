@@ -5,7 +5,10 @@ search/logs/m3_genuine_p10.txt whether some product cycle of it lies in T, by ge
 strongly connected components of T and, for the components of at most MAXC vertices, their simple
 cycles as bands (top/bottom nibble words, up to rotation), written to OUT.txt in the format of
 search/logs/m3_genuine_p10.txt's first two columns, for csrc/band_genuine.c.
-usage: python3 search/m3_tight_bands.py TIGHT.npz OUT.txt [MAXC]"""
+Larger components: MINC (skip smaller ones), LBOUND (cycle length bound) and CAP (cycles kept per
+component) sample their short cycles.
+usage: [MINC=61 LBOUND=40 CAP=2000] python3 search/m3_tight_bands.py TIGHT.npz OUT.txt [MAXC]"""
+import itertools
 import collections
 import os
 import sys
@@ -19,6 +22,9 @@ from gol_density import strips as S  # noqa: E402
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 z = np.load(sys.argv[1])
 maxc = int(sys.argv[3]) if len(sys.argv) > 3 else 60
+minc = int(os.environ.get('MINC', '0'))
+lbound = int(os.environ['LBOUND']) if 'LBOUND' in os.environ else None
+cap = int(os.environ['CAP']) if 'CAP' in os.environ else None
 sl, src, dst, c, kind, chi = z['slack'], z['src'], z['dst'], z['c'], z['kind'], z['chi']
 T = sl < 1e-12
 step = kind == 0
@@ -67,10 +73,10 @@ print(f'{len(comps)} nontrivial SCCs; sizes: {sorted(sizes.items())[:40]} ... la
 seen = set()
 out = []
 for cc in comps:
-    if len(cc) > maxc:
+    if len(cc) > maxc or len(cc) < minc:
         continue
     H = G.subgraph(cc)
-    for cyc in nx.simple_cycles(H):
+    for cyc in itertools.islice(nx.simple_cycles(H, length_bound=lbound), cap):
         es_ = [H.edges[cyc[i], cyc[(i + 1) % len(cyc)]]['e'] for i in range(len(cyc))]
         L = [int(c[e]) for e in es_]
         p = len(L)
@@ -86,5 +92,5 @@ out.sort()
 with open(sys.argv[2], 'w') as f:
     for p, u, v, sc in out:
         f.write(f'{u} {v} {p} {sc}\n')
-print(f'{len(out)} distinct bands in components of <= {maxc} vertices; by period: '
+print(f'{len(out)} distinct bands in components of {minc}..{maxc} vertices; by period: '
       f'{sorted(collections.Counter(p for p, *_ in out).items())}', flush=True)

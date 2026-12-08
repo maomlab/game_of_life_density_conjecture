@@ -1,6 +1,6 @@
 /* Is a horizontally periodic band part of a genuine density-1/2 configuration? (roadmap M.3)
 
-   Cyclic transfer of period p (p <= 31; states as 128-bit integers): states are row pairs of cyclic length p (4-bit letters),
+   Cyclic transfer of period p (p <= 32, or 64 when compiled with -DBG_WORDS=2): states are row pairs of cyclic length p (4-bit letters),
    u -> u' valid when every cyclic window of the 3-row band lies in WL, weight = excess of the middle
    row.  For each queried edge u -> v (a band: rows a, b, c with u = (a, b), v = (b, c)) the program
    explores the states reachable from v (hash set), runs integer Bellman-Ford longest paths from v
@@ -20,22 +20,34 @@ static int P;
 static int COL[16][4], BOT[64], CHI[16];
 
 typedef unsigned __int128 u128;
-static int weight(u128 u) { int s = 0; for (int j = 0; j < P; j++) s += CHI[(u >> (4 * j)) & 15]; return s; }
+#ifndef BG_WORDS
+#define BG_WORDS 1          /* 128-bit words per state: p <= 32 * BG_WORDS (cc -DBG_WORDS=2 for p <= 64) */
+#endif
+#define PMAX (32 * BG_WORDS)
+typedef struct { u128 w[BG_WORDS]; } st_t;
+static inline int let(const st_t *u, int j) { return (int)((u->w[j >> 5] >> (4 * (j & 31))) & 15); }
+static inline void setlet(st_t *u, int j, int x) { u->w[j >> 5] |= (u128)x << (4 * (j & 31)); }
+static inline int steq(const st_t *a, const st_t *b) { for (int i = 0; i < BG_WORDS; i++) if (a->w[i] != b->w[i]) return 0; return 1; }
+static int weight(const st_t *u) { int s = 0; for (int j = 0; j < P; j++) s += CHI[let(u, j)]; return s; }
 
 /* hash set of states with index */
-static u128 *HK; static int64_t *HV; static uint64_t HC; static int64_t NS;
-static u128 *ST;              /* states by index */
-static int64_t getidx(u128 k, int add) {
-    uint64_t lo = (uint64_t)k, hi = (uint64_t)(k >> 64);
-    uint64_t h = ((lo ^ (hi * 0xC2B2AE3D27D4EB4FULL)) * 0x9E3779B97F4A7C15ULL) & (HC - 1);
-    while (HV[h] >= 0) { if (HK[h] == k) return HV[h]; h = (h + 1) & (HC - 1); }
+static st_t *HK; static int64_t *HV; static uint64_t HC; static int64_t NS;
+static st_t *ST;              /* states by index */
+static int64_t getidx(const st_t *k, int add) {
+    uint64_t h = 0;
+    for (int i = 0; i < BG_WORDS; i++) {
+        uint64_t lo = (uint64_t)k->w[i], hi = (uint64_t)(k->w[i] >> 64);
+        h = ((h ^ lo ^ (hi * 0xC2B2AE3D27D4EB4FULL)) * 0x9E3779B97F4A7C15ULL);
+    }
+    h &= HC - 1;
+    while (HV[h] >= 0) { if (steq(&HK[h], k)) return HV[h]; h = (h + 1) & (HC - 1); }
     if (!add) return -1;
-    HK[h] = k; HV[h] = NS; ST[NS] = k; return NS++;
+    HK[h] = *k; HV[h] = NS; ST[NS] = *k; return NS++;
 }
 
-static int top_[32], d_[32];
-static u128 *outs; static int nouts;
-static void rec(int j, u128 v) {
+static int top_[PMAX], d_[PMAX];
+static st_t *outs; static int nouts;
+static void rec(int j, st_t v) {
     if (j == P) {
         if (!WL[(d_[P - 2] << 12) | (d_[P - 1] << 6) | d_[0]]) return;
         if (!WL[(d_[P - 1] << 12) | (d_[0] << 6) | d_[1]]) return;
@@ -46,10 +58,17 @@ static void rec(int j, u128 v) {
         int d = COL[top_[j]][x];
         d_[j] = d;
         if (j >= 2 && !WL[(d_[j - 2] << 12) | (d_[j - 1] << 6) | d]) continue;
-        rec(j + 1, v | ((u128)BOT[d] << (4 * j)));
+        st_t w = v; setlet(&w, j, BOT[d]);
+        rec(j + 1, w);
     }
 }
-static int succ(u128 u) { for (int j = 0; j < P; j++) top_[j] = (u >> (4 * j)) & 15; nouts = 0; rec(0, 0); return nouts; }
+static int succ(const st_t *u) { for (int j = 0; j < P; j++) top_[j] = let(u, j); nouts = 0; st_t z; memset(&z, 0, sizeof z); rec(0, z); return nouts; }
+static st_t parse(const char *s) {
+    st_t u; memset(&u, 0, sizeof u);
+    int n = (int)strlen(s);
+    for (int i = 0; i < n; i++) { char c = s[n - 1 - i]; setlet(&u, i, c <= '9' ? c - '0' : (c | 32) - 'a' + 10); }
+    return u;
+}
 
 int main(int argc, char **argv) {
     if (argc < 4) { fprintf(stderr, "usage: band_genuine WL P QUERIES\n"); return 2; }
@@ -57,6 +76,7 @@ int main(int argc, char **argv) {
     if (!f || fread(WL, 1, sizeof WL, f) != sizeof WL) { fprintf(stderr, "bad WL\n"); return 2; }
     fclose(f);
     P = atoi(argv[2]);
+    if (P < 3 || P > PMAX) { fprintf(stderr, "need 3 <= P <= %d (BG_WORDS)\n", PMAX); return 2; }
     for (int p = 0; p < 16; p++) {
         for (int x = 0; x < 4; x++)
             COL[p][x] = (p & 1) | (p & 2) | ((x & 1) << 2) | (((p >> 2) & 1) << 3) | (((p >> 3) & 1) << 4) | (((x >> 1) & 1) << 5);
@@ -65,35 +85,33 @@ int main(int argc, char **argv) {
     }
     for (int d = 0; d < 64; d++)
         BOT[d] = ((d >> 1) & 1) | (((d >> 2) & 1) << 1) | (((d >> 4) & 1) << 2) | (((d >> 5) & 1) << 3);
-    outs = malloc(16 * (1 << 20));
-    HC = 1ULL << (getenv("BG_LOG2HC") ? atoi(getenv("BG_LOG2HC")) : 24);   /* hash capacity (states <= HC/2) */ HK = malloc(16 * HC); HV = malloc(8 * HC); ST = malloc(16 * HC);
+    outs = malloc(sizeof(st_t) * (1 << 20));
+    HC = 1ULL << (getenv("BG_LOG2HC") ? atoi(getenv("BG_LOG2HC")) : 24);   /* hash capacity (states <= HC/2) */ HK = malloc(sizeof(st_t) * HC); HV = malloc(8 * HC); ST = malloc(sizeof(st_t) * HC);
     FILE *q = fopen(argv[3], "r");
-    char su[64], sv[64];
-    while (fscanf(q, "%63s %63s", su, sv) == 2) {
-        u128 uu = 0, vv = 0;
-        for (char *c = su; *c; c++) uu = uu * 16 + (u128)(*c <= '9' ? *c - '0' : (*c | 32) - 'a' + 10);
-        for (char *c = sv; *c; c++) vv = vv * 16 + (u128)(*c <= '9' ? *c - '0' : (*c | 32) - 'a' + 10);
+    char su[160], sv[160];
+    while (fscanf(q, "%159s %159s", su, sv) == 2) {
+        st_t uu = parse(su), vv = parse(sv);
         for (uint64_t i = 0; i < HC; i++) HV[i] = -1;
         NS = 0;
-        getidx(vv, 1);
+        getidx(&vv, 1);
         /* BFS reachable set, with adjacency stored as lists */
         int64_t cap = 1 << 20, ne = 0;
         int64_t *eoff = malloc(8 * (HC / 2 + 1)); int64_t *eto = malloc(8 * cap);
         int64_t head = 0, overflow = 0;
         while (head < NS) {
             if (NS > (int64_t)(HC / 2) - 4096) { overflow = 1; break; }
-            u128 s = ST[head];
+            st_t s = ST[head];
             eoff[head] = ne;
-            int k = succ(s);
+            int k = succ(&s);
             for (int i = 0; i < k; i++) {
-                int64_t t = getidx(outs[i], 1);
+                int64_t t = getidx(&outs[i], 1);
                 if (ne == cap) { cap *= 2; eto = realloc(eto, 8 * cap); }
                 eto[ne++] = t;
             }
             head++;
         }
         eoff[head] = ne;
-        int64_t ui = getidx(uu, 0);
+        int64_t ui = getidx(&uu, 0);
         if (overflow) { printf("%s %s reach>%lld overflow\n", su, sv, (long long)NS); free(eoff); free(eto); continue; }
         if (ui < 0) { printf("%s %s reach=%lld unreachable\n", su, sv, (long long)NS); free(eoff); free(eto); continue; }
         /* longest paths from v (index 0); positive cycle if no convergence within NS+1 sweeps */
@@ -105,7 +123,7 @@ int main(int argc, char **argv) {
             int64_t ch = 0;
             for (int64_t s = 0; s < NS; s++) {
                 if (dist[s] == INT64_MIN / 2) continue;
-                int64_t c = dist[s] + weight(ST[s]);
+                int64_t c = dist[s] + weight(&ST[s]);
                 for (int64_t e = eoff[s]; e < eoff[s + 1]; e++) if (c > dist[eto[e]]) { dist[eto[e]] = c; ch++; }
             }
             if (!ch) { conv = 1; break; }
@@ -113,7 +131,7 @@ int main(int argc, char **argv) {
         if (!conv) printf("%s %s reach=%lld positive\n", su, sv, (long long)NS);
         else {
             int64_t back = dist[ui];
-            int64_t tot = back + weight(uu);
+            int64_t tot = back + weight(&uu);
             printf("%s %s reach=%lld %s (cycle weight %lld)\n", su, sv, (long long)NS, tot == 0 ? "genuine" : "not", (long long)tot);
         }
         fflush(stdout);

@@ -1,0 +1,4 @@
+11 classes, 1441 windows, K 61210: 26464 states with one old partner (792s)
+carried-over phi: exact eta = 0 False (1335s)
+restricted LP (82370 free letter potentials): Infeasible (1340s)
+stopped by hand after 15.8 h: the L1 LP's IPM failed and the PDLP fallback ran ~14 h; split into D1 (6 classes) and D2 (5)
