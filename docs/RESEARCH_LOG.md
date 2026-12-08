@@ -36,8 +36,27 @@ with standard axioms.
     period ≤ 25 and 60 random bands each of periods 28, 30 and 32 were tested: **838 of 838 are
     genuine** (`search/logs/m3_genuine_d5_tight_mid.txt`).
   - **Giant component:** 4 959 bands were sampled, mostly of periods 30–40
-    (`search/logs/m3_tight_bands_d5_giant.txt`). Their tests are queued (40 random bands per period ≥ 28,
-    all bands of shorter periods).
+    (`search/logs/m3_tight_bands_d5_giant.txt`); 349 were tested (`search/logs/m3_genuine_d5_tight_giant.txt`).
+    All 296 bands with period a multiple of 5, or 31, are genuine. **The 13 sampled bands of periods 34, 36
+    and 39 are not.** Within horizontal period p, the vertical transfer from (b, c) never returns to
+    (a, b), even horizontally shifted. `band_genuine` now also accepts a return to a shifted u, which
+    covers configurations on a slanted period lattice. They also fail at period 2p (`-DBG_WORDS=3`).
+    Neither upward nor downward does a zero-weight cycle of period p ever come up, so the band does not
+    even lie on a horizontal domain wall between two density-1/2 phases of that period. In pictures they
+    are splices of rotor-stripe pieces (`SaaSbb`) and stator blocks (`SSSS`).
+- **But [CR conj:genuine] is about edges**, not cycles: T should equal the union of the edge sets of
+  genuine band cycles. A simple cycle of T spliced from two genuine cycles at a shared vertex is in
+  T without being genuine. The right test is therefore edge coverage. `search/m3_tight_cover.py`
+  traces every band found genuine through T. **All 1 982 close into cycles of T**, as the ⊇
+  direction requires, and they cover **30 321 of the 41 684 tight edges (72.7 %)**. Each of the 13
+  bands has 3–30 uncovered edges.
+  `search/m3_tight_target.py` covers the rest edge by edge. For each uncovered edge it tests the
+  shortest cycle of T through it, then random-length shortest cycles, and adds genuine ones to the
+  coverage. Edges that stay uncovered are the candidates for a counterexample.
+- **Rounding at the analytic center** (`search/strip_center_cert.py`, for unions whose L1 rounding
+  stalls): the same zero-objective IPM; T̂ = the edges with slack < 10⁻⁹; then the exact solve of
+  `strip_g3_exact`. Running on D2. D2's L1 LP was optimal after 3.3 h, but with objective 67 693
+  (1 462 potentials moved), and its rounding is at exact slack 1.1·10⁻³ in round 0.
 - So at depth 5 the tight set contains no non-genuine band among those tested, as
   [CR conj:genuine] predicts. At depth 4 the 40 dislocation fakes were tight on the whole face.
 

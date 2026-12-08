@@ -8,7 +8,8 @@
    periodic configuration of horizontal period p and density exactly 1/2.  It also reports a positive
    cycle if one is met (density above 1/2: would contradict the sector bound).
    input: WL file, p, query file with lines "u v" (hexadecimal codes, letter j at bits 4j..4j+3).
-   output per query: "u v reach=<states> genuine|not|positive|unreachable".
+   output per query: "u v reach=<states> genuine|not|positive|unreachable"; the return to u may be
+   shifted by j columns (a slanted period lattice), reported as "shift j".
    usage: [BG_LOG2HC=24] band_genuine WL P QUERIES */
 #include <stdint.h>
 #include <stdio.h>
@@ -111,7 +112,15 @@ int main(int argc, char **argv) {
             head++;
         }
         eoff[head] = ne;
-        int64_t ui = getidx(&uu, 0);
+        /* the return may be to u shifted by j columns: the configuration's lattice is then spanned by
+           (p, 0) and a slanted vector (j, height), still doubly periodic (the transfer commutes with shifts) */
+        int64_t ui = -1, uidx[PMAX];
+        for (int j = 0; j < P; j++) {
+            st_t r; memset(&r, 0, sizeof r);
+            for (int i = 0; i < P; i++) setlet(&r, i, let(&uu, (i + j) % P));
+            uidx[j] = getidx(&r, 0);
+            if (uidx[j] >= 0 && ui < 0) ui = uidx[j];
+        }
         if (overflow) { printf("%s %s reach>%lld overflow\n", su, sv, (long long)NS); free(eoff); free(eto); continue; }
         if (ui < 0) { printf("%s %s reach=%lld unreachable\n", su, sv, (long long)NS); free(eoff); free(eto); continue; }
         /* longest paths from v (index 0); positive cycle if no convergence within NS+1 sweeps */
@@ -130,9 +139,12 @@ int main(int argc, char **argv) {
         }
         if (!conv) printf("%s %s reach=%lld positive\n", su, sv, (long long)NS);
         else {
-            int64_t back = dist[ui];
-            int64_t tot = back + weight(&uu);
-            printf("%s %s reach=%lld %s (cycle weight %lld)\n", su, sv, (long long)NS, tot == 0 ? "genuine" : "not", (long long)tot);
+            int64_t best = INT64_MIN; int bj = -1;
+            for (int j = 0; j < P; j++)
+                if (uidx[j] >= 0 && dist[uidx[j]] > INT64_MIN / 2 && dist[uidx[j]] + weight(&uu) > best) { best = dist[uidx[j]] + weight(&uu); bj = j; }
+            int64_t tot = best;
+            if (bj <= 0) printf("%s %s reach=%lld %s (cycle weight %lld)\n", su, sv, (long long)NS, tot == 0 ? "genuine" : "not", (long long)tot);
+            else printf("%s %s reach=%lld %s (cycle weight %lld) shift %d\n", su, sv, (long long)NS, tot == 0 ? "genuine" : "not", (long long)tot, bj);
         }
         fflush(stdout);
         free(dist); free(eoff); free(eto);
