@@ -1,0 +1,20 @@
+11 classes, 1441 windows, K 61210: 26464 states with one old partner (741s)
+carried-over phi: exact eta = 0 False (1209s)
+restricted LP (82370 free letter potentials): skipped (1211s)
+center LP (eta = 0, zero objective): Optimal (18626s)
+  slack on checked step edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: [57879, 58768, 65012, 75882] of 1299838
+1299838 interior edges; dual > 0.5: 58768; reduced cost on them: max 9.99e-10; edges with reduced cost < 1e-6: 69566
+system: 58768 equations, 41818 h unknowns, 20906 phi unknowns (1s)
+  mod-p elimination: 5000 pivots, max row 164 (0s)
+  mod-p elimination: 10000 pivots, max row 316 (1s)
+  mod-p elimination: 15000 pivots, max row 351 (2s)
+  mod-p elimination: 20000 pivots, max row 364 (2s)
+  mod-p elimination: 25000 pivots, max row 414 (3s)
+  mod-p elimination: 30000 pivots, max row 451 (4s)
+  mod-p elimination: 35000 pivots, max row 504 (5s)
+  mod-p elimination: 40000 pivots, max row 504 (6s)
+  mod-p elimination: 45000 pivots, max row 504 (6s)
+rank 47171 (h pivots 40555, phi pivots 6616); max row length 504 (7s)
+exact solve done: common denominator 2^26.0; max |change| on T^ letters 1.07e-06 (37s)
+round 0: |T^| = 58768; EXACT slack 0 = 0.000e+00 (target 0; certified True) (3229s)
+EXACT certificate with eta = 0 found and saved
