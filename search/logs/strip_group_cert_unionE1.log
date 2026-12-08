@@ -1,0 +1,4 @@
+10 classes, 1393 windows, K 147804: 32098 states with one old partner (785s)
+carried-over phi: exact eta = 0 False (2075s)
+restricted LP (290158 free letter potentials): Infeasible (2089s)
+stopped by hand after ~26 h in the L1 LP (IPX); restarted as E1c with FALLBACK=center
