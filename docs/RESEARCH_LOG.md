@@ -42,6 +42,16 @@ with standard axioms.
   | HiGHS HiPO | solver test | process exits silently (highspy 1.15.1) |
 
   For comparison, η = 0.0056 at (3, 3). Both directions need depth 4.
+- **F.1 pilot: 0x09d4e is zero-cost at depth 4 but charged at depth 5.**
+  - Relative to the other 68 core classes, the defect cost is κ(0x09d4e) = 0 at depth 4 (floating
+    LP, `search/logs/strip_defect_cost.jsonl`, 2.3 h).
+  - In the depth-5 centre LP on the 69 classes (`m3_tight_d5.npz`), none of the 1 744 checked edges
+    whose window is in 0x09d4e is tight: their minimum slack is 3.2·10⁻⁴, against a clean tight split
+    below 10⁻¹³. A zero-cost cycle through a 0x09d4e window would put its edges in T, so κ > 0 at
+    depth 5.
+
+  The one A4 candidate is thus a junction that depth 4 cannot charge, not a ground-state class. This
+  is floating evidence; an exact depth-5 κ LP would settle it.
 - **Scale of A3.** A3 without 0c663 and 0db6d has a depth-4 up automaton of 296 166 states (H:
   32 462). The union target is A3 ∪ {0x09d4e} = 162 classes, because the 69 contain the A4 candidate.
 

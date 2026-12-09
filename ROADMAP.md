@@ -200,7 +200,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 
 | # | task | decides / stop when | status |
 |---|---|---|---|
-| F.1 | defect spectrum κ_A(c): the largest bonus t on windows of class c that keeps η = 0 on A ∪ c [SR def:kappa]; pilot on the 69-class core, then all 2 941 non-A3 classes on the cluster | [SR q:spectrum]; A4 candidates (κ = 0) | ☐ pilot next |
+| F.1 | defect spectrum κ_A(c): the largest bonus t on windows of class c that keeps η = 0 on A ∪ c [SR def:kappa]; pilot on the 69-class core, then all 2 941 non-A3 classes on the cluster | [SR q:spectrum]; A4 candidates (κ = 0) | ◐ pilot: κ(0x09d4e) = 0 at depth 4 relative to the 68 core classes, but every 0x09d4e edge is slack (≥ 3.2·10⁻⁴) at depth 5 on the 69: the A4 candidate is a depth-4 junction, charged at depth 5 |
 | F.2 | two-tier (reset) skeleton on A3 plus the cheapest defect classes | whether a shallow defect tier suffices | ☐ |
 | F.3 | feature discovery for the full set (program search) if F.2 shows zero-cost junction families | — | ☐ |
 
