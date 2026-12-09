@@ -72,11 +72,14 @@ for a, bs in rel.items():
 print(f'{len(group)} classes, {len(W)} windows, K {K}: {int(fixed.sum())} states with one old partner '
       f'({time.time() - t0:.0f}s)', flush=True)
 cert = S.StripCert(0.0, 0.0, phi1.astype(np.float64) / D, np.zeros(K), None, None, None, 'exact')
-try:
-    F = S.lean_form(W, sk, cert, denom=D, eta_override=0, max_sweeps=50000)
-    ok = bool(S.check_lean_form(W, sk, F))
-except ValueError:
+if os.environ.get('SKIP_CARRY'):       # (the carry-over check takes about an hour at K > 10^5)
     ok = False
+else:
+    try:
+        F = S.lean_form(W, sk, cert, denom=D, eta_override=0, max_sweeps=50000)
+        ok = bool(S.check_lean_form(W, sk, F))
+    except ValueError:
+        ok = False
 print(f'carried-over phi: exact eta = 0 {ok} ({time.time() - t0:.0f}s)', flush=True)
 if ok:
     np.savez_compressed(out.replace('.npz', '_exact.npz'), phiD=phi1, D=D, T=np.zeros(0, dtype=np.int64))
@@ -149,7 +152,33 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
         lo[o_h + unused_h] = hi[o_h + unused_h] = 0.0
     else:
         keep, A_c, rhs_c = np.ones(m + 1, dtype=bool), A, rhs
-    res = S._linprog(np.zeros(nvar), A_c, rhs_c, lo, hi, 'highspy-ipm')
+    if os.environ.get('SYM'):
+        # (2026-12-10) solve on points symmetric under generation swap and vertical flip
+        # (search/strip_sym.py): about 4x fewer rows and columns, same tight set
+        import strip_sym
+        P_, rep_, info_ = strip_sym.reduce_lp(PA, S.skeleton_table(sk), keys_phi, keys_psi, o_h, o_phi, o_psi,
+                                              nvar, np.flatnonzero(keep))
+        info_.pop('erep')
+        print(f'  SYM: {info_}', flush=True)
+        A_r = (A[rep_] @ P_).tocsr()
+        nred = P_.shape[1]
+        lo_r, hi_r = np.full(nred, -1e3), np.full(nred, 1e3)
+        lo_r[0] = hi_r[0] = 0.0                       # eta
+        lo_r[1], hi_r[1] = 0.0, 1e3                   # C
+        st_ = P_[o_h].indices                         # h(start) = 0 (the start vertex is its own orbit)
+        lo_r[st_] = hi_r[st_] = 0.0
+        unused_r = np.ones(nred, dtype=bool)
+        unused_r[A_r.indices] = False
+        lo_r[unused_r] = hi_r[unused_r] = 0.0
+        res = S._linprog(np.zeros(nred), A_r, rhs[rep_], lo_r, hi_r, 'highspy-ipm')
+        if res.status == 0:
+            xf = P_ @ np.asarray(res.x)
+            used_full = np.zeros(nvar, dtype=bool)
+            used_full[A_c.indices] = True
+            xf[~used_full] = 0.5 * (lo + hi)[~used_full]   # the carried-over phi / 0, as without SYM
+            res.x = xf
+    else:
+        res = S._linprog(np.zeros(nvar), A_c, rhs_c, lo, hi, 'highspy-ipm')
     print(f'center LP (eta = 0, zero objective): {res.message} ({time.time() - t0:.0f}s)', flush=True)
     if res.status == 0:
         sl_ = rhs[:m] - A[:m] @ np.asarray(res.x)
