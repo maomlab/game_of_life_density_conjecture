@@ -137,7 +137,7 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
         G_ = sp.csr_matrix((np.ones(m), (PA.src, PA.dst)), shape=(n, n))
         _, lab_ = connected_components(G_, directed=True, connection='strong')
         sz_ = np.bincount(lab_)
-        keep = np.r_[(lab_[PA.src] == lab_[PA.dst]) & (sz_[lab_[PA.src]] > 1), True]
+        keep = np.r_[(lab_[PA.src] == lab_[PA.dst]) & ((sz_[lab_[PA.src]] > 1) | (PA.src == PA.dst)), True]   # self-loops are cycles too
         print(f'  SCC_ONLY: {int(keep.sum()) - 1} of {m} edges on cycles', flush=True)
         A_c, rhs_c = A[np.flatnonzero(keep)], rhs[keep]
         # columns no kept row reads: phi at the carried-over value, h at 0 (keeps the Lean constants small)

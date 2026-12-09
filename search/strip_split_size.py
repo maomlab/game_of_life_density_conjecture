@@ -3,7 +3,7 @@ W = BASE + EXTRA.  Compares the product E_d(W)up x E_d(W)down (the current skele
   - E_d'(W) for d' < d (sound, weaker pruning);
   - M x A: M = E_d(BASE) up x down with the reject state replaced by an absorbing non-rejecting
     'lost' state (memory only; never rejects, so soundness rests on A), A = E_d'(W) up x down.
-usage: python3 search/strip_split_size.py OUT.jsonl BASE_CLASSES.json EXTRA_HEX[+..] [D] [D']"""
+usage: [RESET=1] [ONLY_SPLIT=1] python3 search/strip_split_size.py OUT.jsonl BASE_CLASSES.json EXTRA_HEX[+..] [D] [D']"""
 import json
 import os
 import sys
@@ -28,6 +28,19 @@ def no_reject(sk):
     return S.Skeleton(fn, 0, f'noreject({sk.label})')
 
 
+def reset(sk):
+    """[SR def:reset] without the flag: where sk would reject, restart from the start state reading the
+    current letter (and stay at the start if even that rejects).  Never rejects."""
+    def fn(s, g):
+        n = sk.step(s, g)
+        if sk.dead(n):
+            n = sk.step(0, g)
+            if sk.dead(n):
+                n = 0
+        return n
+    return S.Skeleton(fn, 0, f'reset({sk.label})')
+
+
 def main(out, base_json, extra, d='4', d2='3'):
     d, d2 = int(d), int(d2)
     adm = np.flatnonzero(pairwin.admissible_table())
@@ -36,11 +49,15 @@ def main(out, base_json, extra, d='4', d2='3'):
     Wb = np.intersect1d(pairwin.class_members(base), adm)
     rec = {'base': os.path.basename(base_json), 'extra': extra, 'd': d, 'd2': d2}
     t0 = time.time()
+    mem = reset if os.environ.get('RESET') else no_reject
+    tag = 'o' if os.environ.get('RESET') else '*'
     for name, parts in (
             (f'E{d2}(W)', lambda: [S.extension_skeleton(W, d2, 'up'), S.extension_skeleton(W, d2, 'down')]),
-            (f'E{d}(base)* x E{d2}(W)', lambda: [no_reject(S.extension_skeleton(Wb, d, 'up')),
-                                                no_reject(S.extension_skeleton(Wb, d, 'down')),
+            (f'E{d}(base){tag} x E{d2}(W)', lambda: [mem(S.extension_skeleton(Wb, d, 'up')),
+                                                mem(S.extension_skeleton(Wb, d, 'down')),
                                                 S.extension_skeleton(W, d2, 'up'), S.extension_skeleton(W, d2, 'down')])):
+        if os.environ.get('ONLY_SPLIT') and 'x' not in name:
+            continue
         ps = parts()
         sk = S.product_skeleton(*ps)
         S.skeleton_table(sk)

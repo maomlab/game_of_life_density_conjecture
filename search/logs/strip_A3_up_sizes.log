@@ -1,0 +1,5 @@
+A3 161 H 144 H subset A3 False
+A3-0c663-0db6d 1689 windows, depth 3 up K 40362 26 s
+A3-0c663-0db6d 1689 windows, depth 4 up K 296166 4383 s
+A3 1713 windows, depth 3 up K 49858 42 s
+killed (enough: A3-0c663-0db6d depth-4 up K 296166; full A3 depth 3 up 49858)
