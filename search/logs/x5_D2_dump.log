@@ -1,0 +1,6 @@
+5 classes, 1361 windows, K 42611: 24874 states with one old partner (739s)
+carried-over phi: exact eta = 0 False (739s)
+restricted LP (40094 free letter potentials): Infeasible (742s)
+  SCC_ONLY: 255898 of 758754 edges on cycles
+  SYM: {'nvar': 389116, 'nred': 102711, 'rows': 255899, 'rows_red': 69997, 'phi_zero': 386, 'psi_zero': 231, 'fixed_s': 2205, 'fixed_v': 209}
+dumped the folded LP to /private/tmp/claude-505/s/061414693215/scratchpad/x5/D2_lp.npz (743s)

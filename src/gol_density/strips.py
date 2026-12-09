@@ -466,11 +466,20 @@ def _linprog(c, A, b, lo, hi, method, x0=None):
         return _pdhg(c, A, b, lo, hi, method, x0=x0)
     if not method.startswith("highspy"):
         return linprog(c, A_ub=A, b_ub=b, bounds=list(zip(lo, hi)), method=method)
+    import os
     import highspy
     from types import SimpleNamespace
     A = sp.csr_matrix(A)
     h = highspy.Highs()
-    h.setOptionValue("output_flag", False)
+    h.setOptionValue("output_flag", bool(os.environ.get("HIGHS_LOG")))
+    # X.5 (2026-12-11): HIGHS_OPTS="ipm_optimality_tolerance=1e-6,..." loosens the IPM stop; the
+    # centre-rounding pipeline only reads the tight set from the point, and the exact check decides
+    for kv in filter(None, os.environ.get("HIGHS_OPTS", "").split(",")):
+        key, val = kv.split("=")
+        try:
+            h.setOptionValue(key, float(val))
+        except (ValueError, TypeError):
+            h.setOptionValue(key, val)
     if method == "highspy-ipmx":             # interior point, then crossover to a vertex
         h.setOptionValue("solver", "ipm")
         h.setOptionValue("run_crossover", "on")

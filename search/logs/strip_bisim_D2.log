@@ -1,0 +1,7 @@
+K 42611, product 251521 vertices, 758754 edges (374s)
+cycle part: 139263 vertices, 255898 edges, 255898 distinct weight forms (374s)
+forward bisimulation: 139263 classes, 255898 rows (374s)
+backward bisimulation: 139263 classes, 255898 rows (375s)
+  alternate round 0: 139263 classes, 255898 rows
+  alternate round 1: 139263 classes, 255898 rows
+{'classes': 'search/logs/S_unionD2_d4_classes.json', 'extra': '', 'K': 42611, 'nv': 139263, 'm': 255898, 'indeg1': 97940, 'outdeg1': 74153, 'both1': 49089, 'fw_classes': 139263, 'fw_rows': 255898, 'bw_classes': 139263, 'bw_rows': 255898, 'alt_classes': 139263, 'alt_rows': 255898, 'secs': 376}

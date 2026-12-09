@@ -1,0 +1,9 @@
+folded LP: 69997 rows, 102711 columns, 277311 nonzeros
+  round 1: 27 row classes, 9744 column classes
+  round 2: 67393 row classes, 51439 column classes
+  round 3: 69764 row classes, 52123 column classes
+  round 4: 69918 row classes, 52197 column classes
+  round 5: 69947 row classes, 52210 column classes
+  round 6: 69949 row classes, 52211 column classes
+  round 7: 69949 row classes, 52211 column classes
+colour refinement: rows 69997 -> 69949 (1.001x), columns 52275 -> 52211 (1.001x) (0s)

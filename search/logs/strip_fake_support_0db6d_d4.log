@@ -1,0 +1,9 @@
+K 35037, 216288 vertices, 646180 edges; step dual mass 1
+  dual > 1e-12: 15989 edges, 13530 product vertices (6.3%), |U| = 7499 skeleton states (21.4%), mass 1.000000
+  dual > 1e-10: 15989 edges, 13530 product vertices (6.3%), |U| = 7499 skeleton states (21.4%), mass 1.000000
+  dual > 1e-08: 15977 edges, 13526 product vertices (6.3%), |U| = 7499 skeleton states (21.4%), mass 1.000000
+  dual > 1e-06: 15220 edges, 13093 product vertices (6.1%), |U| = 7387 skeleton states (21.1%), mass 0.999680
+  50.0% of the mass on 953 states
+  90.0% of the mass on 3638 states
+  99.0% of the mass on 6090 states
+  99.9% of the mass on 6992 states

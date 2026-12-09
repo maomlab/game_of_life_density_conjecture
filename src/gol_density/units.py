@@ -1016,7 +1016,35 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
             "classes": f"{name}_classes.json", "tail": lines[-8:]}
 
 
+def unit_strip_skel_size(params: dict, outdir: Path, log) -> dict:
+    """Sizes and strongly connected components of union skeletons E_d(up) x E_d(down) (roadmap S.6,
+    2026-12-11): runs search/strip_skel_scc.py for each job {classes (path relative to the repository),
+    extra ("hex+hex"), depth}.  The final A3 skeleton and the blowup unions (H + C2, H + 0c663) no
+    longer fit the laptop (H + C2 was killed above 10 GB while building the up automaton).
+    Output: skel_scc.jsonl, one line per job (K, states on cycles, largest components, seconds)."""
+    root = _repo_root(params)
+    out = outdir / "skel_scc.jsonl"
+    done = set()
+    if out.exists():
+        done = {(json.loads(ln)["classes"], json.loads(ln)["extra"], json.loads(ln)["depth"]) for ln in out.read_text().splitlines() if ln}
+    res = []
+    for job in params["jobs"]:
+        cl = str(root / job["classes"])
+        key = (os.path.basename(cl), job.get("extra", ""), int(job.get("depth", 4)))
+        if key in done:
+            log(f"{key} done")
+            continue
+        env = dict(os.environ, DEPTH=str(job.get("depth", 4)), PYTHONUNBUFFERED="1")
+        t0 = time.time()
+        p = subprocess.run([sys.executable, str(root / "search" / "strip_skel_scc.py"), str(out), cl, job.get("extra", "")],
+                           cwd=root, env=env, capture_output=True, text=True)
+        log(f"{key}: returncode {p.returncode} in {time.time() - t0:.0f}s; {p.stdout.strip()[-400:]} {p.stderr.strip()[-400:]}")
+        res.append({"job": list(key), "returncode": p.returncode})
+    return {"jobs": res, "out": out.name}
+
+
 KINDS = {
+    "strip-skel-size": unit_strip_skel_size,
     "lean-blocks": unit_lean_blocks,
     "strip-union": unit_strip_union,
     "selftest": unit_selftest,

@@ -170,7 +170,34 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
         unused_r = np.ones(nred, dtype=bool)
         unused_r[A_r.indices] = False
         lo_r[unused_r] = hi_r[unused_r] = 0.0
-        res = S._linprog(np.zeros(nred), A_r, rhs[rep_], lo_r, hi_r, 'highspy-ipm')
+        if os.environ.get('DUMP_LP'):   # (2026-12-11) the folded LP, for offline experiments X.1/X.3/X.5
+            sv = lambda M: dict(data=M.data, indices=M.indices, indptr=M.indptr, shape=np.array(M.shape))  # noqa: E731
+            Pc = P_.tocsr()
+            np.savez(os.environ['DUMP_LP'], **{f'Ar_{a}': b for a, b in sv(A_r).items()},
+                     **{f'A_{a}': b for a, b in sv(A).items()}, **{f'P_{a}': b for a, b in sv(Pc).items()},
+                     rhs=rhs, rep=rep_, lo_r=lo_r, hi_r=hi_r, lo=lo, hi=hi, keep=keep,
+                     checked=step & (PA.chi != 127) & keep[:m], o_h=o_h, o_phi=o_phi, o_psi=o_psi,
+                     src=PA.src, dst=PA.dst, kind=PA.kind, k=PA.k, kk=PA.kk, c=PA.c, chi=PA.chi,
+                     keys_phi=keys_phi, keys_psi=keys_psi, nverts=n)
+            if os.environ.get('DUMP_ONLY'):
+                print(f'dumped the folded LP to {os.environ["DUMP_LP"]} ({time.time() - t0:.0f}s)', flush=True)
+                sys.exit(0)
+        if os.environ.get('SERIES'):
+            # (2026-12-11, [ST] prop:series) Fourier-Motzkin elimination of h orbits with one in- or
+            # out-row (at most SERIES rows on the other side); the eliminated h are lifted to the
+            # midpoint of their interval, which keeps a relative-interior point relative-interior
+            import strip_lp_struct
+            Pc_ = P_.tocsc()
+            first_ = np.where(np.diff(Pc_.indptr) > 0, Pc_.indices[np.minimum(Pc_.indptr[:-1], len(Pc_.indices) - 1)], -1)
+            hcol_ = (first_ >= o_h) & (first_ < o_h + n) & ~unused_r
+            Rs_, bs_, kc_, el_, _, zr_ = strip_lp_struct.series_reduce(A_r, rhs[rep_], lo_r, hi_r, hcol_, int(os.environ['SERIES']))
+            print(f'  SERIES: rows {A_r.shape[0]} -> {Rs_.shape[0]}, h columns eliminated {len(el_)}, '
+                  f'{len(zr_)} closed cycles ({time.time() - t0:.0f}s)', flush=True)
+            res = S._linprog(np.zeros(Rs_.shape[1]), Rs_, bs_, lo_r[kc_], hi_r[kc_], 'highspy-ipm')
+            if res.status == 0:
+                res.x = strip_lp_struct.lift(np.asarray(res.x), kc_, el_, nred, lo_r, hi_r)
+        else:
+            res = S._linprog(np.zeros(nred), A_r, rhs[rep_], lo_r, hi_r, 'highspy-ipm')
         if res.status == 0:
             xf = P_ @ np.asarray(res.x)
             used_full = np.zeros(nvar, dtype=bool)
