@@ -1,0 +1,2 @@
+{"base": "S_unionH_d4_classes.json", "extra": "08e47", "d": 4, "d2": 3, "E3(W)": {"parts": [15691, 15691], "K": 103239, "seconds": 13}, "E4(base)* x E3(W)": {"parts": [24943, 24943, 15691, 15691], "K": 689573, "seconds": 447}}
+{"base": "S_unionH_d4_classes.json", "extra": "08e47", "d": 4, "d2": 2, "E2(W)": {"parts": [3803, 3803], "K": 17757, "seconds": 1}, "E4(base)* x E2(W)": {"parts": [25773, 25773, 3803, 3803], "K": 306316, "seconds": 411}}

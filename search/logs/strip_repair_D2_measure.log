@@ -1,0 +1,6 @@
+5 classes, 1361 windows, K 42611: 24874 states with one old partner, 2089 with none, 15648 with several (822s)
+product: 251521 vertices, 507993 step edges (823s)
+carried-over phi: exact max cycle mean 3.6834e+02 (certified True) (2133s)
+Bellman-Ford: 60 passes, converged False; 450 distinct positive cycles (2140s)
+  cycle lengths: min 1, median 5, max 84; 2761 distinct edges, 2722 vertices, 2497 skeleton states (866 with a unique old partner, 186 with none, 1445 with several) (2140s)
+  cycle weights (units 1/D): min 22146, median 7426258, max 939449758256; max mean 3.683e+02 (2140s)

@@ -8,6 +8,51 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-09
+
+### Union H (144 classes) certified; roadmap rewritten after [SR]; efficiency probes
+
+- **Union H = D + 10 classes (144 classes, K = 100 927)** certified exactly at η = 0 by centre
+  rounding (`search/logs/S_unionH_d4_exact.npz`). The centre LP took 11.8 h, and the slack split
+  was clean: 36 797 of 2.45·10⁶ step edges below 10⁻⁹, 39 608 below 10⁻⁷. Exact slack 0 in round 0,
+  denominator 3·2²⁶. Lean export `StripSUHd4` (944 086 vertex potentials, 77 blocks) and `StripSUHa`
+  (25 blocks).
+  - The first build failed: the 4 096-leaf tree `SUHd4E` exceeded the code generator's recursion
+    depth. `strip_lean_export2.py` now splits trees of more than 2 048 leaves into named 1 024-leaf
+    subtrees, and smaller tables are unchanged. The build is running (61 of 102 blocks by evening).
+- **Roadmap rewritten** after the guidance note [SR] (`paper/period2_05_sectors_roadmap`). The
+  evaluation is in ROADMAP section 4. HPC queue: unit `72` is at 130 of 144 lattices UNSAT, 0 SAT.
+  The `strip-cegar` chains (`82`–`84`) are recommended for cancellation (superseded). The M.3 pair
+  search finished: 38 258 of 41 684 tight edges (91.8 %) lie on genuine bands; 3 426 remain.
+- **H.1, cluster units.** New unit kinds:
+  - `lean-blocks` kernel-checks J blocks at a time, with an axiom audit (tested locally);
+  - `strip-union` runs the centre pipeline for one union (tested locally: 0x03d19 joined the 69
+    classes by carry-over in 14 min).
+
+  New units: `90` (union I = H + 09c4e + 1cee7), `91` (the 69 classes, as a test) and `92` (union H).
+  Lean jobs now import the checkout's units.
+- **S.1 (repair the carried-over φ): not local on the hard unions.** On D2, carried over from B2
+  (`search/strip_repair.py`, log `strip_repair_D2_measure.log`):
+  - 41 % of the skeleton states have no unique old partner: 2 089 have none and 15 648 have several;
+  - the exact maximum cycle mean of the carried-over φ is 368 (in units of excess per step), with
+    positive self-loops;
+  - 60 Bellman–Ford passes found 450 positive cycles on 2 497 skeleton states and had not converged.
+
+  So a cutting-plane repair would free about 40 % of all letter potentials. That is not the small
+  exact LP [SR prop:cutting] hoped for. The guidance's evidence (F: 0 moved; B2: 354 moved) comes
+  from unions where the carry-over was nearly exact.
+- **S.3 (Moore minimization of the product skeleton): it shrinks K but loses η = 0.**
+  - The up and down automata are already minimal; the product is not. K falls 35 473 → 23 647 (the
+    69 classes), 61 210 → 41 051 (D), 100 927 → 64 156 (H) and 411 983 → 310 693 (H + 08e47).
+  - The floating LP on the minimized 69-class skeleton gives **η = 4.8·10⁻⁴**, exact upper bound
+    4.80·10⁻⁴ (`search/strip_min_lp.py`). Merging states with equal futures keeps the pruning but
+    drops memory the certificate needs, so minimization is not an option.
+- **S.4 probe (pruning/memory split M × A): no size gain** (`search/strip_split_size.py`). For
+  H + 08e47 the skeleton E₄(W) has 411 983 states. E₄(H) with its reject state made absorbing
+  (memory only), times E₃(W), has 689 573; times E₂(W) it has 306 316. E₃(W) alone has 103 239.
+  The blowup sits in the depth-4 extension languages of these classes, not in how they are
+  combined.
+
 ## 2026-12-08
 
 ### Rounding at the analytic center: union D2 (128 classes) certified
