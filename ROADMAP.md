@@ -70,7 +70,7 @@ and kernel-checked. Each contains the smaller ones.
 | `SUBd4_sector_density_half` | 123 (B2) | 38 001 | L1 LP near the carried-over φ | 30 blocks, 2.2 CPU-h |
 | `SUDd4_sector_density_half` | 128 (D2) | 42 611 | rounding at the analytic centre | 33 blocks, 2.0 CPU-h |
 | `SUEd4_sector_density_half` | 134 (D) | 61 210 | centre, round 0 | 58 blocks, 14.9 h wall |
-| `SUHd4_sector_density_half` (building) | 144 (H) | 100 927 | centre, round 0 | 102 blocks, ~1 day wall |
+| `SUHd4_sector_density_half` | 144 (H) | 100 927 | centre, round 0 | 102 blocks, ~1.3 days wall (laptop); axiom audit 5.9 GB |
 
 **Exact computations** (complete enumerations; not in Lean).
 
@@ -175,7 +175,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 
 | # | task | decides / stop when | status |
 |---|---|---|---|
-| S.0 | unions by centre rounding: D (134) ☑ Lean, H (144) ☑ exact, Lean building; E1 (B2 + C2, 133) centre LP; next I = H + 09c4e + 1cee7 (146, K = 155 620) | each union exact, or a fake | ◐ |
+| S.0 | unions by centre rounding: D (134) ☑ Lean, H (144) ☑ Lean (2026-12-10); E1 (B2 + C2, 133) centre LP; next I = H + 09c4e + 1cee7 (146, K = 155 620) | each union exact, or a fake | ◐ |
 | S.1 | union repair by cutting planes around the carried-over φ, rounded exactly on the active cycles; first measure the positive-cycle region of the carried-over φ on D2 and D | LP rows and wall time against the centre route; stop at 10⁵ cycles without convergence | ☐ |
 | S.3 | Moore minimization of the up × down product for the intersection language | K reduction; then whether η = 0 survives (one LP) | ◐ measuring |
 | S.4 | pruning/memory split M × A for the blowup groups (08e47; 0c663 + C2) | blowup groups certified at sizes near H's | ☐ (after S.1, S.3) |
