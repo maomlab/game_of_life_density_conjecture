@@ -101,16 +101,20 @@ intertwiners give no gain (M.2).
 
 | group | classes | what we know | skeleton size |
 |---|---|---|---|
-| C2 | 10 classes (0ca65 0ce67 0d46a 0dbe5 0dc6e 0df65 09f6c 0aa55 0ac56 0c2f3) | certified with A (union F, 121 classes); E1 = B2 + C2 (133) in its centre LP since 2026-12-08 | E1: K = 147 804 |
+| C2 | 10 classes (0ca65 0ce67 0d46a 0dbe5 0dc6e 0df65 09f6c 0aa55 0ac56 0c2f3) | certified with A (union F, 121 classes); E1 = B2 + C2 (133): the first centre LP was stopped after 26 h under memory pressure (2026-12-10), to be rerun with `SCC_ONLY` | E1: K = 147 804 |
 | large | 08e47, 0da6d, 0743a, 09c4e, 15aad, 1cee7 | each has η = 0 at depth 4 alone; each enlarges the skeleton | over H: +09c4e 121k, +1cee7 123k, both 156k, +15aad 148k, +0743a 170k, +0da6d 208k, +08e47 412k |
 | 0c663 | 1 | η = 0 alone; together with the C2 classes the depth-4 up automaton jumps from ≈ 10 400 to 24 511 states | A + C2 + 0c663: K = 775 441 |
 | 0db6d | 1 | **the only class with a fake at depth 4**: η = 5.0·10⁻⁴ with the 69; short period-5/8 bands, non-genuine | — |
 
 **Costs** (laptop, 64 GB, no swap). Skeleton build 7–30 min. The centre LP (HiGHS IPM, zero
 objective) grows faster than K: 5.2 h at K = 61k (D), 11.8 h at 101k (H), more than 24 h at 148k
-(E1). Exact rounding 1–2 h. Lean ≈ 15 min per block, 20–25 GB peak, so blocks build one at a time:
+(E1). **Restricting it to the edges on cycles of the product (`SCC_ONLY`, 2026-12-10) gives the same
+exact certificate 4.4× faster** (D2: 57 min instead of 4.2 h; 34–51 % of the edges are on cycles; the
+others can always be made slack). Exact rounding 1–2 h. Lean ≈ 15 min per block, 20–25 GB peak, so blocks build one at a time:
 15–25 h of wall time per union. D + all 16 non-C2 classes gives K = 1.74·10⁶, so the final A3
-skeleton is 10⁶–10⁷ states uncompressed. **Both whole-product LPs and Lean at that size are out of
+skeleton is 10⁶–10⁷ states uncompressed. Measured 2026-12-09/10: A3 without 0c663 and 0db6d has a
+depth-4 *up* automaton of 296 166 states (H: 32 462), and A3 at depth 3 already has a 549 884-state
+skeleton with 1.7·10⁸ product edges (unit `87`). **Both whole-product LPs and Lean at that size are out of
 reach of the current pipeline on one machine.** This is the binding constraint, not mathematics: no
 fake has appeared in any union.
 
@@ -176,9 +180,10 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 | # | task | decides / stop when | status |
 |---|---|---|---|
 | S.0 | unions by centre rounding: D (134) ☑ Lean, H (144) ☑ Lean (2026-12-10); E1 (B2 + C2, 133) centre LP; next I = H + 09c4e + 1cee7 (146, K = 155 620) | each union exact, or a fake | ◐ |
-| S.1 | union repair by cutting planes around the carried-over φ, rounded exactly on the active cycles; first measure the positive-cycle region of the carried-over φ on D2 and D | LP rows and wall time against the centre route; stop at 10⁵ cycles without convergence | ☐ |
-| S.3 | Moore minimization of the up × down product for the intersection language | K reduction; then whether η = 0 survives (one LP) | ◐ measuring |
-| S.4 | pruning/memory split M × A for the blowup groups (08e47; 0c663 + C2) | blowup groups certified at sizes near H's | ☐ (after S.1, S.3) |
+| S.1 | union repair by cutting planes around the carried-over φ, rounded exactly on the active cycles; first measure the positive-cycle region of the carried-over φ on D2 and D | LP rows and wall time against the centre route; stop at 10⁵ cycles without convergence | ✗ as proposed: on D2, 41 % of skeleton states have no unique old partner and the carried-over φ has maximum cycle mean 368, so the repair is not local. Replaced by **S.1′ `SCC_ONLY`** ☑ (4.4×, default in `strip-union` units) |
+| S.3 | Moore minimization of the up × down product for the intersection language | K reduction; then whether η = 0 survives (one LP) | ✗ K −25 to −36 %, but η = 4.8·10⁻⁴ on the minimized 69-class skeleton: minimization loses memory the certificate needs |
+| S.4 | pruning/memory split M × A for the blowup groups (08e47; 0c663 + C2) | blowup groups certified at sizes near H's | ✗ no size gain: H + 08e47 E₄(H)* × E₃(W) 690k, × E₂(W) 306k, against E₄(W) 412k; the reset two-tier skeleton E₄(H)° × E₂(A3) has 1.25·10⁶ states |
+| S.7 | asymmetric depths (up 4 × down 3 or 2); up alone at depth 4 gives η = 0.0094 on the 69 classes | whether a shallower side keeps η = 0 (one LP each on the 69 classes) | ◐ running |
 | S.5 | 0db6d at depth 5 (floating LP with the 69 classes); if η = 0, exact; if not, decode the fake again | [SR conj:A3d5]; a growing obstruction height would be evidence for the complex case | ◐ running |
 | S.6 | the final A3 certificate (all 162 classes; depth 4, or 5 for 0db6d, possibly compressed), on the cluster; Lean | **the A3 sector theorem** | ☐ |
 
