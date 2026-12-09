@@ -885,7 +885,134 @@ def unit_strip_ext_depth(params: dict, outdir: Path, log) -> dict:
     return {"window": name, "depths": rows}
 
 
+def _repo_root(params: dict) -> Path:
+    here = Path.cwd()
+    root = Path(params.get("root") or (here if (here / "lakefile.toml").exists()
+                                       else Path(__file__).resolve().parents[2]))
+    if not (root / "lakefile.toml").exists():
+        raise FileNotFoundError(f"no lakefile.toml in {root}: run from the repository root or set params.root")
+    return root
+
+
+def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
+    """Kernel-check an exported strip certificate block by block, ``jobs`` blocks at a time (roadmap
+    H.1, 2026-12-09).  ``lake build`` of a top module would start every missing block at once (20-26 GB
+    each), so the blocks are built as separate targets by a pool of workers, after the shared data
+    modules (``pre``, built one at a time), and the top modules only when every block has built.
+    params: pre [..], blocks [..], tops [..], jobs (default 8), threads (LEAN_NUM_THREADS per process,
+    default 1), axioms [theorem names to audit after the tops].  Resumable: lake skips built modules,
+    and finished blocks are recorded; no new block starts in the last 40 minutes before the deadline."""
+    import concurrent.futures as cf
+    import resource  # noqa: F401  (os.wait4 returns a struct_rusage)
+
+    root = _repo_root(params)
+    env = dict(os.environ, LEAN_NUM_THREADS=str(params.get("threads", 1)))
+    lake = shutil.which("lake") or str(Path.home() / ".elan" / "bin" / "lake")
+    save_partial = params.get("_save_partial") or (lambda outcome: None)
+    deadline = params.get("_deadline")
+    prev = params.get("_previous") or {}
+    rec = {r["module"]: r for r in prev.get("modules", []) if r.get("ok")}
+    logs = outdir / "lake"
+    logs.mkdir(exist_ok=True)
+    mult = 1 if sys.platform == "darwin" else 1024          # ru_maxrss: bytes on macOS, KiB on Linux
+
+    def build(mod):
+        t0 = time.time()
+        with open(logs / f"{mod}.log", "w") as fh:
+            p = subprocess.Popen([lake, "build", mod], cwd=root, env=env, stdout=fh, stderr=subprocess.STDOUT)
+            _, status, ru = os.wait4(p.pid, 0)
+        p.returncode = os.waitstatus_to_exitcode(status)
+        return {"module": mod, "ok": p.returncode == 0, "seconds": round(time.time() - t0),
+                "peak_gb": round(ru.ru_maxrss * mult / 1e9, 1)}
+
+    def note(r):
+        rec[r["module"]] = r
+        log(f"{r['module']}: {'ok' if r['ok'] else 'FAILED'}, {r['seconds']} s, {r['peak_gb']} GB peak")
+        save_partial({"modules": list(rec.values())})
+
+    def time_left():
+        return deadline - time.time() if deadline else float("inf")
+
+    for mod in params.get("pre", []):
+        if mod not in rec:
+            note(build(mod))
+            if not rec[mod]["ok"]:
+                return {"modules": list(rec.values()), "all_ok": False, "failed": mod}
+    todo = [m for m in params["blocks"] if m not in rec]
+    log(f"{len(params['blocks']) - len(todo)} blocks built earlier, {len(todo)} to build, {params.get('jobs', 8)} at a time")
+    with cf.ThreadPoolExecutor(max_workers=int(params.get("jobs", 8))) as ex:
+        futs = set()
+        it = iter(todo)
+        while True:
+            while len(futs) < int(params.get("jobs", 8)) and time_left() > 2400:
+                m = next(it, None)
+                if m is None:
+                    break
+                futs.add(ex.submit(build, m))
+            if not futs:
+                break
+            done, futs = cf.wait(futs, return_when=cf.FIRST_COMPLETED)
+            for f in done:
+                note(f.result())
+    blocks_ok = all(rec.get(m, {}).get("ok") for m in params["blocks"])
+    out = {"modules": list(rec.values()), "blocks_ok": blocks_ok}
+    if not blocks_ok:
+        out["all_ok"] = False
+        return out
+    for mod in params.get("tops", []):
+        if mod not in rec:
+            note(build(mod))
+    out["all_ok"] = all(rec.get(m, {}).get("ok") for m in params.get("tops", []))
+    if out["all_ok"] and params.get("axioms"):
+        imports = "\n".join(f"import {m}" for m in params.get("tops", []))
+        src = imports + "\n" + "\n".join(f"#print axioms {t}" for t in params["axioms"]) + "\n"
+        (outdir / "axioms.lean").write_text(src)
+        r = subprocess.run([lake, "env", "lean", str(outdir / "axioms.lean")], cwd=root, env=env,
+                           capture_output=True, text=True)
+        (outdir / "axioms.log").write_text(r.stdout + r.stderr)
+        std = {"propext", "Classical.choice", "Quot.sound"}
+        lines = [ln for ln in r.stdout.splitlines() if "depends on axioms" in ln]
+        bad = [ln for ln in lines if not set(ln.split("[")[-1].rstrip("]").replace(" ", "").split(",")) <= std]
+        out["audit"] = {"ok": r.returncode == 0 and len(lines) == len(params["axioms"]) and not bad,
+                        "lines": lines, "nonstandard": bad}
+        log(f"axiom audit: {out['audit']}")
+    return out
+
+
+def unit_strip_union(params: dict, outdir: Path, log) -> dict:
+    """Exact eta = 0 certificate for a union of window classes by centre rounding (roadmap S.0 / H.1,
+    2026-12-09): runs search/strip_group_cert.py (carry-over of the base certificate's phi; if that
+    fails, the eta = 0 LP with zero objective by interior point and exact rounding on its tight edges).
+    params: base_classes, base_cert (paths relative to the repository), group ("hex+hex+..."),
+    name (output stem), fallback ("center"), skip_restricted (true).  The interior-point solve cannot
+    resume: submit as one long job.  A previous run with an exact certificate in the directory is final."""
+    root = _repo_root(params)
+    name = params.get("name", "union")
+    out = outdir / f"{name}.npz"
+    exact = outdir / f"{name}_exact.npz"
+    if exact.exists():
+        log(f"{exact.name} exists: done")
+        return {"exact": exact.name, "certified": True}
+    env = dict(os.environ, BASE_CLASSES=str(root / params["base_classes"]), BASE_CERT=str(root / params["base_cert"]),
+               FALLBACK=params.get("fallback", "center"), PYTHONUNBUFFERED="1")
+    if params.get("skip_restricted", True):
+        env["SKIP_RESTRICTED"] = "1"
+    cmd = [sys.executable, str(root / "search" / "strip_group_cert.py"), str(out), params["group"],
+           str(params.get("thresh", 1e-6))]
+    lines = []
+    with subprocess.Popen(cmd, cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as p:
+        for ln in p.stdout:
+            ln = ln.rstrip()
+            lines.append(ln)
+            log(ln)
+    ok = exact.exists()
+    return {"returncode": p.returncode, "certified": ok, "exact": exact.name if ok else None,
+            "classes": f"{name}_classes.json", "tail": lines[-8:]}
+
+
 KINDS = {
+    "lean-blocks": unit_lean_blocks,
+    "strip-union": unit_strip_union,
     "selftest": unit_selftest,
     "pdhg-bench": unit_pdhg_bench,
     "thin-lp": unit_thin_lp,

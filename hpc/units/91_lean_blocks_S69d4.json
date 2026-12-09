@@ -1,0 +1,60 @@
+{
+ "id": "lean-blocks-S69d4",
+ "kind": "lean-blocks",
+ "why": "Test of the lean-blocks kind (roadmap H.1) on the smallest exported certificate, the 69 classes (28 block modules, known to build locally in 2.4 CPU-h): if it builds and audits here, submit the large ones (92: union H).",
+ "params": {
+  "pre": [
+   "GolDensity.StripS69d4",
+   "GolDensity.StripS69aData"
+  ],
+  "blocks": [
+   "GolDensity.StripS69d4Blk0",
+   "GolDensity.StripS69d4Blk1",
+   "GolDensity.StripS69d4Blk2",
+   "GolDensity.StripS69d4Blk3",
+   "GolDensity.StripS69d4Blk4",
+   "GolDensity.StripS69d4Blk5",
+   "GolDensity.StripS69d4Blk6",
+   "GolDensity.StripS69d4Blk7",
+   "GolDensity.StripS69d4Blk8",
+   "GolDensity.StripS69d4Blk9",
+   "GolDensity.StripS69d4Blk10",
+   "GolDensity.StripS69d4Blk11",
+   "GolDensity.StripS69d4Blk12",
+   "GolDensity.StripS69d4Blk13",
+   "GolDensity.StripS69d4Blk14",
+   "GolDensity.StripS69d4Blk15",
+   "GolDensity.StripS69d4Blk16",
+   "GolDensity.StripS69d4Blk17",
+   "GolDensity.StripS69aBlk0",
+   "GolDensity.StripS69aBlk1",
+   "GolDensity.StripS69aBlk2",
+   "GolDensity.StripS69aBlk3",
+   "GolDensity.StripS69aBlk4",
+   "GolDensity.StripS69aBlk5",
+   "GolDensity.StripS69aBlk6",
+   "GolDensity.StripS69aBlk7",
+   "GolDensity.StripS69aBlk8",
+   "GolDensity.StripS69aBlk9"
+  ],
+  "tops": [
+   "GolDensity.StripS69d4Edges",
+   "GolDensity.StripS69aSound",
+   "GolDensity.StripS69d4Density",
+   "GolDensity.StripS69Classes",
+   "GolDensity.StripS69Sector"
+  ],
+  "jobs": 18,
+  "threads": 1,
+  "axioms": [
+   "StripRegular.S69_sector_density_half"
+  ]
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 22,
+  "mem_gb": 600,
+  "hours": 4,
+  "image": "lean"
+ }
+}

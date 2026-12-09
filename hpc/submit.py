@@ -89,17 +89,18 @@ COMPUTE_BODY = """export GOL_DENSITY_DIRTY=$(git -C {repo} status --porcelain -u
     {image} unit run {repo}/hpc/units/{unit_file} --out {runs}/{id}"""
 
 LEAN_BODY = """cd {repo}
-# Mathlib and the other packages come prebuilt from the image (copied once; about 5 GB)
+# Mathlib and the other packages come prebuilt from the image (copied once; about 5 GB).
+# PYTHONPATH: the unit kinds of the checkout (e.g. lean-blocks) are used, not the copy baked into the image.
 mkdir -p .lake
 if [ ! -d .lake/packages ]; then
     {container} exec --bind {repo}:{repo} --pwd {repo} {image} cp -r /opt/gol-lean-deps/.lake/packages .lake/packages
 fi
-{container} exec --env GOL_DENSITY_COMMIT=$GOL_DENSITY_COMMIT --env GOL_DENSITY_DEADLINE=$GOL_DENSITY_DEADLINE --env GOL_DENSITY_RUNS=$GOL_DENSITY_RUNS --bind {repo}:{repo} --bind {runs}:{runs} --pwd {repo} \\
+{container} exec --env PYTHONPATH={repo}/src --env GOL_DENSITY_COMMIT=$GOL_DENSITY_COMMIT --env GOL_DENSITY_DEADLINE=$GOL_DENSITY_DEADLINE --env GOL_DENSITY_RUNS=$GOL_DENSITY_RUNS --bind {repo}:{repo} --bind {runs}:{runs} --pwd {repo} \\
     {image} gol-density unit run {repo}/hpc/units/{unit_file} --out {runs}/{id}"""
 
 
-# kinds that cannot continue a previous job's work (they are short)
-NOT_RESUMABLE = {"selftest", "pdhg-bench"}
+# kinds that cannot continue a previous job's work
+NOT_RESUMABLE = {"selftest", "pdhg-bench", "strip-union"}   # strip-union: an interior-point solve; one long job
 
 
 def read_env(path):
