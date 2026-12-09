@@ -37,7 +37,7 @@ with standard axioms.
   | idea | test | result |
   |---|---|---|
   | asymmetric depths | 69 classes, (up, down) = (4, 3) and (4, 2) | η = 0.0036 and 0.0070 |
-  | up automaton only | 69 classes, depth 4 | η = 0.0094 |
+  | up automaton only | 69 classes, depths 4 and 5 | η = 0.0094 and 0.0075 (depth 5: 25 946 states, a 6.2 h build) |
   | reset two-tier skeleton E₄(H)° × E₂(A3) | skeleton size | 1.25·10⁶ states |
   | HiGHS HiPO | solver test | process exits silently (highspy 1.15.1) |
 

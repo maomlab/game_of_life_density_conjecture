@@ -1,3 +1,7 @@
 [       0s] unit S69-up-only (strip-ext-depth) started
 [     361s] depth 4: 12702 skeleton states (358s), product 93312 vertices, 360624 edges (1s)
 [    1585s] depth 4: LP eta 0.00935611; exact slack 12557559/1342177280 = 0.00935611 (certified True); density <= 0.504678055
+[   23960s] depth 5: 25946 skeleton states (22374s), product 205851 vertices, 767355 edges (1s)
+[   26922s] depth 5: LP eta 0.00746269; exact slack 112181983/15032385536 = 0.00746269 (certified True); density <= 0.503731343
+[   26922s] unit finished: ok = True, complete = True (26922s)
+ok
