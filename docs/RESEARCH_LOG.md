@@ -8,6 +8,43 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-10
+
+### Union H in Lean; the centre LP 90× faster (SCC_ONLY, SYM); four compression ideas closed
+
+- **`StripRegular.SUHd4_sector_density_half` (144 classes) is kernel-checked**: 102 blocks, about
+  1.3 days of wall time on the laptop; the axiom audit shows only `propext`, `Classical.choice` and
+  `Quot.sound` (5.9 GB). It is imported in `GolDensity.lean`.
+- **The centre LP only needs the edges on cycles (`SCC_ONLY`).** At η = 0, an edge that lies on no
+  cycle of the product can always be made slack, so it is never in T. Such edges are 49–66 % of the
+  total. D has one giant skeleton component (42 752 of 61 210 states). On D2 the LP falls from 4.2 h
+  to 41 min, with the same exact certificate in round 0.
+  - The first attempt dropped the 11 self-loops and rounded to slack 0.69. Self-loops are cycles too.
+- **Symmetric points (`SYM`, `search/strip_sym.py`).** The product graph has two symmetries:
+  - the generation swap, which maps each skeleton state to another and preserves χ;
+  - the vertical flip, which exchanges the top and bottom row pairs, so the certificate satisfies
+    φ(v k, flip g) = −φ(k, g).
+
+  The maps on skeleton states are found by running the skeleton on transformed letters; the run is
+  checked to be consistent. The analytic centre is invariant under them, so the LP can be solved on
+  symmetric points with one row per edge orbit, and the tight set does not change. On D2 this means
+  3.7× fewer rows, and the LP takes 2 min instead of 41 min (same 55 031 tight edges, exact in round
+  0). On union I the gain is 2.1× (5.18 M → 2.45 M rows): 82 642 of 155 620 states are fixed by the
+  swap. `strip-union` units now default to both options.
+- **The exact cycle-mean check also reads only the edges on cycles** (D2: 1 426 s → 762 s).
+- **Closed (no gain or η lost):**
+
+  | idea | test | result |
+  |---|---|---|
+  | asymmetric depths | 69 classes, (up, down) = (4, 3) and (4, 2) | η = 0.0036 and 0.0070 |
+  | up automaton only | 69 classes, depth 4 | η = 0.0094 |
+  | reset two-tier skeleton E₄(H)° × E₂(A3) | skeleton size | 1.25·10⁶ states |
+  | HiGHS HiPO | solver test | process exits silently (highspy 1.15.1) |
+
+  For comparison, η = 0.0056 at (3, 3). Both directions need depth 4.
+- **Scale of A3.** A3 without 0c663 and 0db6d has a depth-4 up automaton of 296 166 states (H:
+  32 462). The union target is A3 ∪ {0x09d4e} = 162 classes, because the 69 contain the A4 candidate.
+
 ## 2026-12-09
 
 ### Union H (144 classes) certified; roadmap rewritten after [SR]; efficiency probes
