@@ -132,9 +132,20 @@ def main(path, mode='mod', thresh=1e-7, log2q=20, eta_t=Fraction(0)):
           f'reduced cost on them: max {red[T].max():.2e}; edges with reduced cost < 1e-6: {int((st & (red < 1e-6)).sum())}',
           flush=True)
     TOP, BOT = S._topbot()
-    PA = S.ProductArrays(int(z['nverts']), z['src'], z['dst'], z['kind'], z['k'], z['kk'], z['c'], z['chi'],
-                         None, None, None, None, None, z['phi'].shape[0])
-    stidx = np.flatnonzero(z['kind'] == 0)          # step edges, in exact_slack's order
+    # (2026-12-10) the maximum cycle mean reads cycles only: pass the step edges inside nontrivial strongly
+    # connected components (and self-loops); start and terminal edges lie on no cycle
+    import scipy.sparse as sp
+    from scipy.sparse.csgraph import connected_components
+    nv_ = int(z['nverts'])
+    st_all = np.flatnonzero(z['kind'] == 0)
+    s0, d0 = z['src'][st_all], z['dst'][st_all]
+    _, lab0 = connected_components(sp.csr_matrix((np.ones(len(st_all)), (s0, d0)), shape=(nv_, nv_)),
+                                   directed=True, connection='strong')
+    sz0 = np.bincount(lab0)
+    stidx = st_all[(lab0[s0] == lab0[d0]) & ((sz0[lab0[s0]] > 1) | (s0 == d0))]   # in exact_slack's order
+    print(f'exact check on {len(stidx)} of {len(st_all)} step edges (those on cycles)', flush=True)
+    PA = S.ProductArrays(nv_, z['src'][stidx], z['dst'][stidx], z['kind'][stidx], z['k'][stidx], z['kk'][stidx],
+                         z['c'][stidx], z['chi'][stidx], None, None, None, None, None, z['phi'].shape[0])
     for rnd in range(12):
         res = solve_once(z, T, eta_t, mode, log2q, t0)
         if res is None:
