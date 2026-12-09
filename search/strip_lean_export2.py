@@ -52,11 +52,22 @@ class Table:
     def lean_defs(self):
         out = [f'def {self.name}_{c} : ℕ := 0x{x:x}' for c, x in enumerate(self.chunks)]
 
+        # Trees of more than 2048 leaves are split into named subtrees of 1024 leaves (same shape):
+        # one 4096-leaf term exceeded the recursion depth of the code generator (union H, 2026-12-09).
+        sub = 1024 if len(self.chunks) > 2048 else 0
+
         def tree(lo, hi):
             if hi - lo == 1:
                 return f'.leaf {self.name}_{lo}'
+            if sub and tree.top and hi - lo == sub:            # (len(chunks) is a power of 2)
+                return f'{self.name}_s{lo // sub}'
             mid = (lo + hi) // 2
             return f'.node ({tree(lo, mid)}) ({tree(mid, hi)})'
+        if sub:
+            tree.top = False
+            for k in range(len(self.chunks) // sub):
+                out.append(f'def {self.name}_s{k} : NTree := {tree(k * sub, (k + 1) * sub)}')
+        tree.top = True
         out.append(f'def {self.name} : NTree := {tree(0, len(self.chunks))}')
         return '\n'.join(out)
 
