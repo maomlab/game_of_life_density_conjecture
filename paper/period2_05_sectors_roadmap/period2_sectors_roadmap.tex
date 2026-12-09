@@ -1,0 +1,1791 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\linespread{1.04}
+\setlength{\emergencystretch}{2.5em}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\LTcapwidth}{\textwidth}
+
+% ---------------------------------------------------------------- theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{fact*}{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{algorithm}[theorem]{Procedure}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{question}{Question}{Questions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\crefname{observation}{Observation}{Observations}
+\crefname{algorithm}{Procedure}{Procedures}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\st}[1]{\textup{[\emph{#1}]}}
+\newcommand{\OS}[1]{\textup{[OS~#1]}}
+\newcommand{\CR}[1]{\textup{[CR~#1]}}
+\newcommand{\Pp}{\Pi}
+\newcommand{\Pint}{\Pi^{\circ}}
+\newcommand{\Sk}{\mathcal{S}}
+\newcommand{\Fk}{\mathcal{F}}
+\newcommand{\ETA}{\eta^{*}}
+\newcommand{\toprow}{\operatorname{top}}
+\newcommand{\botrow}{\operatorname{bot}}
+\DeclareMathOperator{\argmax}{arg\,max}
+
+
+\newcommand{\cls}[1]{\texttt{#1}}
+\definecolor{done}{RGB}{214,238,214}
+\definecolor{part}{RGB}{252,236,200}
+\definecolor{open}{RGB}{245,245,245}
+\definecolor{tight}{RGB}{200,40,40}
+
+\title{\textbf{From sectors to the plane}\\[5pt]
+\large An elementary guide to strip certificates and the tight set,\\ and an updated roadmap for the period-two density conjecture}
+\author{Matthew J. O'Meara\\[2pt]
+{\small Gilbert S. Omenn Department of Computational Medicine and Bioinformatics,}\\
+{\small University of Michigan, Ann Arbor, MI, USA}\\
+{\small Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA}\\
+{\small \href{mailto:maom@umich.edu}{maom@umich.edu}}}
+\date{8 December 2026\\[2pt] {\small Guidance note written against repository commit \code{8395b4a}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In three days the repository~\cite{GoLDC} went from one sector theorem to five, all checked in Lean.
+Period-two configurations whose $3\times3$ pair windows lie in 69, 111, 123, 128 or 134 of the 162
+window classes of the allowed set A3 have density at most~$\frac12$. Each theorem comes from an
+exact regular strip certificate whose skeleton is built from extension automata of depth four. The
+tight-set analysis (task~M.3) found a clean structure at depth five: the dislocation fakes of depth
+four become slack, and 91.7\% of the tight edges lie on genuine density-$\frac12$ bands.
+
+This note has three aims.
+\begin{enumerate}
+\item \emph{Check the 5 December recommendations}~\cite{CR}. The note says which were carried out,
+which were tried and dropped, and which were never started. Two of the unstarted ones now address
+the binding costs directly: constraint generation around the carried-over potentials, and separating
+automata for pruning.
+\item \emph{Explain the method from the beginning.} With small worked examples and figures, the note
+covers strip potentials and the telescoping argument, why a certificate is the same thing as a
+bound on cycle means, what a fake is, why memory kills fakes, why rounding must stay on the tight
+subspace, and what the tight set and its ``genuine bands'' are.
+\item \emph{Say precisely what remains, and whether the programme can be expected to converge.}
+\end{enumerate}
+
+The note proves the following.
+\begin{itemize}
+\item \emph{Completeness.} For every window set, finite skeletons give rigorous bounds converging to
+the true maximal density. Exact attainment of $\frac12$, which a proof needs, is equivalent to the
+finite-state conjecture.
+\item \emph{The tight set.} Every optimal fake lives on the tight set, and so does every genuine
+ground state. Hence the genuineness test can be confined to the tight set.
+\item \emph{Stability.} Every exact certificate yields a Peierls-type stability inequality: each use
+of a non-tight edge costs density.
+\item \emph{Constraint generation.} Cutting planes around the carried-over letter potentials, solved
+exactly over~$\mathbb Q$, give exact certificates with no rounding step.
+\end{itemize}
+
+The A3 sector is finite work: 28 classes remain, and the obstacles are compute, not mathematics. The
+full conjecture involves 3\,103 window classes. The full window set is out of reach of exact
+extension automata, so it needs a new organizing idea. We propose a two-tier certificate: a deep
+certificate on the ground-state sector, and a cost for every defect class (a Peierls condition),
+measured by a computable \emph{defect spectrum}. Precise conjectures, a staged plan and explicit
+signals of non-convergence close the note.
+\end{abstract}
+
+\tableofcontents
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{Where things stand}
+
+Write a period-two configuration of Conway's Game of Life as a pair of generations $(A,B)$ with
+$F(A)=B$ and $F(B)=A$. A cell is a \emph{stator} (S) if it is alive in both generations, \emph{dead}
+(D) if it is dead in both, and a \emph{rotor} otherwise. Averaged over the two phases,
+\begin{equation}\label{eq:density}
+\text{density}-\tfrac12=\frac{\#\mathrm{S}-\#\mathrm{D}}{2\,\#\text{cells}},
+\end{equation}
+so the period-two case of Elkies' conjecture~\cite{Elkies} says that stators are asymptotically no
+more frequent than dead cells. The project's Lean library proves the conjecture for still lifes and
+for period three, and density $\le0.50825$ for every period-two oscillator.
+
+Since 5 December the main line has produced five kernel-checked sector theorems
+(\cref{tab:ledger}). Each says: \emph{if every pair window of a period-two configuration lies in a
+given set of window classes, its density is at most $\frac12$.} The sets grow from the 69 classes of
+the $3\times10$ optimum to 134 of the 162 classes of the allowed set A3, the classes seen on
+density-$\frac12$ configurations. The 69-class theorem is sharp: a density-$\frac12$ torus witness lies
+in the sector.
+
+The tight-set analysis of~\CR{conj:genuine} (task M.3) gave a clear picture.
+\begin{itemize}
+\item At extension depth four, 40 non-genuine ``dislocation'' bands are tight on the whole optimal
+face. The conjecture is therefore false at that depth.
+\item At depth five every one of them becomes slack.
+\item At depth five, 38\,228 of the 41\,684 tight edges (91.7\%) lie on bands of genuine
+doubly periodic density-$\frac12$ configurations, some of horizontal period 72 and~78.
+\end{itemize}
+
+\subsection{What the user asked, and the short answers}
+
+\emph{(1) Were the recommendations of~\cite{CR} fully considered?} No.
+\begin{itemize}
+\item \emph{Done or decided:} the infrastructure items, the exact verifier, the exact certificate
+with tight-subspace rounding, Lean at scale, and the max-plus intertwiner test (no gain, dropped).
+\item \emph{Partly done:} warm starts and the depth sweep. Warm starts were realized as carried-over
+letter potentials, not as dual or GPU warm starts. The depth sweep was superseded by class addition
+at depth four.
+\item \emph{Never started:} column/constraint generation, separating pruning automata for sectors,
+pressure smoothing, program search, neural discriminators, tropical fits, and fake realizability.
+\end{itemize}
+Two of the unstarted items attack exactly the costs now binding: long LPs and stuck rounding, and
+skeleton blowup. \Cref{sec:audit} gives the full table.
+
+\emph{(2) Where are we, and will it converge?} \Cref{sec:map,sec:strips,sec:maxplus,sec:tight}
+explain the method from scratch, and \cref{sec:converge} answers the convergence question in three
+layers.
+\begin{itemize}
+\item \emph{Within A3} the work is finite, and every failure produces a checkable object (a fake).
+\item \emph{In general} the bounds provably converge to the truth, but a proof needs exact attainment.
+That is the finite-state conjecture~\OS{conj:FS}, and no theorem guarantees it.
+\item \emph{Beyond A3} the class-by-class route does not scale to the 3\,103 classes of the full
+problem. It needs a new organizing idea (\cref{sec:twotier}).
+\end{itemize}
+We list concrete signals that would show the programme is not converging.
+
+\emph{(3) New theory.}
+\begin{itemize}
+\item Optimal fakes and genuine ground states both live on the tight set (\cref{lem:onT}). This makes
+the M.3 searches much smaller.
+\item Each certificate implies a stability inequality (\cref{prop:stability}).
+\item Bounds converge in the limit, and exact attainment is the real question (\cref{thm:complete}).
+\item A depth--memory principle explains which defects need extension depth and which need memory.
+\item A two-tier strategy for the full problem rests on a Peierls condition for defect classes.
+\end{itemize}
+
+\subsection{Recommendations in brief}
+
+\Cref{tab:summary} lists the recommendations, ordered by expected return per unit of effort.
+
+\begin{table}[t]
+\centering\small
+\caption{Recommendations. ``Effect'' is our estimate; \cref{sec:plan} gives stopping rules.}
+\label{tab:summary}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.5\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.3\textwidth}@{}}
+\toprule
+recommendation & cost & effect \\
+\midrule
+Run skeleton builds, centre LPs and Lean blocks on the cluster's large-memory node, several Lean
+blocks at once; Lean-check only milestones & hours & removes the 16--50\,GB laptop ceiling; Lean
+wall time from 15\,h to about 1\,h per union \\
+Cutting planes around the carried-over $\varphi$, solved exactly over $\Q$ (\cref{prop:cutting}) &
+1 week & LPs of $10^4$--$10^5$ rows instead of $10^6$; no centre LP; no rounding stalls \\
+Seed the tight set from the previous union and the ground states of the new classes
+(\cref{sec:seeded}) & days & rounding without a fresh centre LP \\
+Minimize the up$\times$down product for the intersection language; separating pruning automata for
+the blowup groups and for \cls{0db6d} (\cref{sec:skeleton}) & 1--2 weeks & caps skeleton growth;
+targeted depth-5 pruning \\
+M.3: work inside the tight set; genuineness search restricted to it (\cref{cor:Tsearch}); constructive
+coverage from the entropy families & days & large periods become cheap; settles the remaining 8\% \\
+Defect spectrum of the 2\,941 classes outside A3 under the A3 certificate (\cref{sec:twotier}) &
+weeks (cluster) & the map for the full problem; flags A4 candidates \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Status labels and conventions}
+
+As in~\cite{OS,CR}, statements are marked \emph{proved here} (proof in \cref{app:proofs} or inline),
+\emph{proved in the repository} (in Lean when so stated), \emph{cited}, or \emph{conjectured}.
+Running times are taken from the repository logs, and extrapolations are labelled. ``Fake'' always
+means a dual solution of a certificate LP, i.e.\ a pseudo-configuration of excess above the
+target. Band pictures use \texttt{S} for a stator, \texttt{.} for a dead cell, and \texttt{a},
+\texttt{b} for a rotor alive in generation 0 or 1 only.
+
+% =====================================================================
+\section{Audit of the 5 December recommendations}\label{sec:audit}
+
+\Cref{tab:audit} compares each task of~\CR{tab:plan} with the repository at commit \code{8395b4a}
+(ROADMAP section~5, research log of 5--8 December, \code{search/}, \code{csrc/}, \code{hpc/}). The
+last column is our current view of whether the item is worth doing.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.05\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.43\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}@{}}
+\caption{Status of the recommendations of~\cite{CR}. Status: \colorbox{done}{done},
+\colorbox{part}{partial}, \colorbox{open}{not started}.}\label{tab:audit}\\
+\toprule
+\# & recommendation & what the repository did & still worth it? \\
+\midrule
+\endfirsthead
+\toprule
+\# & recommendation & what the repository did & still worth it? \\
+\midrule
+\endhead
+G.0 & free the GPUs & \colorbox{done}{done}: unit \code{12} stopped, \code{85} cancelled & -- \\
+G.1 & warm starts (lifted $\varphi,\psi,h$ and dual; GPU PDHG) & \colorbox{part}{partial}: the primal
+lift into PDHG was tested on CPU (inconclusive); vertex potentials and dual are not lifted; no GPU
+warm start. In the sector work, warm starting became \emph{carrying the exact $\varphi$ over} along the
+joint run of old and new skeletons (exact screen, restricted LP, L1 fallback), which succeeds for 76
+of 93 single classes with no LP & superseded by cutting planes (\cref{sec:cutting}) \\
+G.2 & exact verifier (Howard + Bellman--Ford) & \colorbox{done}{done}: \code{csrc/cycle\_mean.c},
+SPFA confirmation, $2\cdot10^5$ edges in 0.4\,s & -- \\
+G.3 & exact $\eta=0$ on 69 classes; Lean & \colorbox{done}{done}, then extended to 111, 123, 128 and 134
+classes, all kernel-checked. Rounding: tight-subspace rounding with cycle addition; then
+\emph{rounding at the analytic centre}, which rescued unions where L1 rounding stalled & -- \\
+G.4 & compact builder, matrix-free operators & \colorbox{done}{done}: C extension automaton, C product
+builder (A3 depth 3: $1.68\cdot10^8$ edges in 100\,s), \code{pdhg.StripOperator} & -- \\
+M.1 & A3 depth sweep on GPU & \colorbox{part}{partial}: sizes computed (A3 depth 3: $5.5\cdot10^5$
+skeleton states); unit \code{87} submitted, no result logged; superseded by class addition at depth
+4 & GPU screening of the final union (\cref{sec:hardware2}) \\
+M.2 & max-plus skeletons with intertwiners & \colorbox{done}{done}: no gain (2--3 modes, copy and
+delay intertwiners, several bases), dropped, as \CR{rem:obstruction} anticipated & -- \\
+M.3 & tight set; \CR{conj:genuine} & \colorbox{part}{well advanced}: false at depth 4 (40
+dislocation bands tight on the whole face); at depth 5 those bands are slack, all 463 small-component
+bands are genuine, and edge coverage is 91.7\% & finish cheaply inside $T$ (\cref{sec:m3fast}) \\
+L.1 & separating pruning automata & \colorbox{part}{step 1 only}: exact depth-1 automaton of the full
+set (unit \code{88}); no learned or SAT automata; not applied to sectors & \textbf{yes}: blowup groups,
+\cls{0db6d} (\cref{sec:skeleton}) \\
+L.2 & column generation, pool scoring & \colorbox{open}{not started} & \textbf{yes}, as
+cutting planes in $\varphi$-space (\cref{prop:cutting}) \\
+L.3 & pressure minimization & \colorbox{open}{not started} on the product graph (an older smoothed
+solver, \code{strip\_smooth.py}, predates~\cite{CR}) & low: the exact pipeline works \\
+L.4 & LLM program search for features & \colorbox{open}{not started} & later, for the full set \\
+L.5 & neural discriminators & \colorbox{open}{not started} & defer \\
+L.6 & tropical fits of exact potentials & \colorbox{open}{not started} & defer \\
+P.4 & fake realizability, generative proposals for \cls{0x09d4e} & \colorbox{open}{not started} (unit
+\code{20} still on the thin LP) & subsumed by the defect spectrum (\cref{sec:twotier}) \\
+\bottomrule
+\end{longtable}
+
+Three remarks qualify the table.
+\begin{enumerate}
+\item \emph{The work moved from depth to breadth.} The plan of~\cite{CR} expected the A3 theorem to
+come from one deep skeleton on all of A3. The repository instead fixed depth four and
+grew the window set class by class, carrying $\varphi$ along. That route has proved more productive
+than expected. It also has its own costs, which~\cite{CR} did not foresee: skeleton blowup from
+class interactions, LPs whose solvers stall, and rounding on very degenerate faces. The
+recommendations below target those costs.
+\item \emph{Most of the compute runs on the laptop.} The logs mention a 16\,GB guard on automaton
+builds, the macOS memory compressor, Lean blocks built one at a time because each peaks at 22--26\,GB,
+and an M.3 run stopped to free memory for a Lean build. The cluster node has hundreds of gigabytes
+and is mostly idle on this work. That is the cheapest thing to fix (\cref{sec:hardware2}).
+\item \emph{Items L.3--L.6 were reasonably deprioritized.} The exact pipeline (extension skeletons,
+cycle-mean verification, centre rounding) does what they were meant to help with, at this scale. They
+may matter again for the full window set (\cref{sec:twotier}).
+\end{enumerate}
+
+% =====================================================================
+\section{The proof in one picture}\label{sec:map}
+
+\Cref{fig:map} shows the logical structure. Read it from the bottom.
+\begin{itemize}
+\item The \emph{sector theorems} are proved. Each says that configurations using only a given set of
+window classes have density at most $\frac12$.
+\item The \emph{A3 sector theorem} is the natural milestone. A3 is the set of 162 classes that occur
+on density-$\frac12$ configurations at every scale enumerated, so it contains every known ground
+state.
+\item The \emph{period-two conjecture} needs the same kind of certificate for \emph{all} admissible
+windows: 44\,919 window codes in 3\,103 classes. Configurations of density below $\frac12$ use
+windows of every kind, and a proof must cover them too.
+\item The project's final objective (\code{OBJECTIVES.md}) is every period $p$. Period two is its open
+core. Still lifes and period three are proved. For periods four and above only the bound
+$0.5089$ is proved, and this note does not address them.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  b/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,text width=58mm,minimum height=9mm,inner sep=3pt},
+  s/.style={draw,rounded corners=2pt,align=center,font=\footnotesize,text width=40mm,minimum height=9mm,inner sep=3pt},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+\node[b,fill=open] (all) {Elkies' conjecture, every period $p$\\ (the project's objective)};
+\node[b,fill=open,below=6mm of all] (p2) {period 2: density $\le\frac12$};
+\node[b,fill=open,below=6mm of p2] (full) {regular certificate with $\eta=0$ on all\\ 3\,103 admissible classes};
+\node[b,fill=part,below=6mm of full] (a3) {A3 sector theorem (162 classes)};
+\node[b,fill=done,below=6mm of a3] (d) {sector theorems for 69, 111, 123, 128, 134 classes\\ (Lean, 5--8 December)};
+\node[s,fill=done,right=8mm of all] (p3) {still lifes, period 3: $\le\frac12$;\\ period 2: $\le0.50825$ (Lean)};
+\node[s,fill=done,right=8mm of full] (L12) {strip bound (L1), soundness (L2),\\ rows-extend lemma (Lean)};
+\node[s,fill=open,right=8mm of a3] (hb) {alternative: half-boundary\\ inequality (Programme II)};
+\draw[arr] (p2) -- node[right,font=\scriptsize]{with periods $\ge4$} (all);
+\draw[arr] (full) -- (p2);
+\draw[arr] (L12) -- (full);
+\draw[arr,dashed] (a3) -- node[right,font=\scriptsize,align=left]{seed, core tier\\ (\cref{sec:twotier})} (full);
+\draw[arr] (d) -- node[right,font=\scriptsize]{28 classes to add} (a3);
+\draw[arr,dashed] (hb.east) -- ++(4mm,0) |- (p2.east);
+\end{tikzpicture}
+\caption{The logical map. Green: proved in Lean. Amber: in progress. Grey: open. Solid arrows are
+implications; dashed arrows are strategic dependences, not implications. The A3 theorem does not
+imply the period-two conjecture. Its certificate is the core of the full-set certificate we propose.}
+\label{fig:map}
+\end{figure}
+
+\subsection{The ledger}
+
+\Cref{tab:ledger} records the sector theorems and the unions now running. ``$K$'' is the number of
+states of the skeleton, the product of the depth-4 up and down extension automata of the window set.
+
+\begin{table}[t]
+\centering\small
+\caption{Sector certificates at extension depth 4, from the research log. Product sizes are numbered
+vertices (and checked edges where reported) of the exact certificate.}
+\label{tab:ledger}
+\begin{tabular}{@{}lrrll@{}}
+\toprule
+union & classes & $K$ & product & status \\
+\midrule
+69 classes & 69 & 35\,473 & 214\,621 v., 418\,438 e. & Lean, 5 Dec \\
+A & 111 & 35\,725 & 215\,530 v. & Lean, 7 Dec \\
+B2 & 123 & 38\,001 & 228\,662 v. & Lean, 7 Dec \\
+F (other branch) & 121 & 37\,689 & -- & exact, 7 Dec \\
+D2 & 128 & 42\,611 & 251\,465 v. & Lean, 8 Dec \\
+\textbf{D} & \textbf{134} & 61\,210 & 512\,790 v., $1.30\cdot10^6$ e. & \textbf{Lean, 8 Dec} \\
+E1 $=$ F $\cup$ B2 & 133 & 147\,804 & -- & centre LP running \\
+H $=$ D $+$ 10 & 144 & 100\,927 & -- & centre LP running \\
+D $+$ all 16 & 150 & 1\,739\,675 & -- & stopped (size) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 28 classes not in D fall into five groups:
+\begin{itemize}
+\item the \emph{ten C2 classes}, certified with A in union F but not yet with D;
+\item ten \emph{small} classes (with D they make H) that leave $K$ nearly unchanged one at a time;
+\item six \emph{large} classes, \cls{08e47}, \cls{0da6d}, \cls{0743a}, \cls{09c4e}, \cls{15aad} and
+\cls{1cee7}, which raise $K$ to 71\,000--146\,000 one at a time over D, and to as much as 412\,000 over
+H;
+\item \cls{0c663}, which together with the C2 classes triggers a jump of the depth-4 up automaton from
+about 10\,400 to 24\,511 states (product 775\,441);
+\item \cls{0db6d}, the only class with a fake at depth 4: slack $\eta=5.0\cdot10^{-4}$ when added
+alone to the 69 classes. Its fake mixes short period-5 and period-8 bands and cannot be realized
+with small vertical period, since the half-boundary inequality is proved there.
+\end{itemize}
+
+\subsection{What remains to be shown}
+
+In order:
+\begin{enumerate}
+\item[(R1)] \emph{The A3 sector theorem.} Certify the 28 remaining classes together, probably at
+depth five because of \cls{0db6d}, and check the result in Lean. This is finite. No mathematical
+obstruction is known, only cost (\cref{sec:converge,sec:faster}).
+\item[(R2)] \emph{The full window set.} A certificate with $\eta=0$ for all 3\,103 classes. This is
+the period-two conjecture. Exact extension automata of the full set are out of reach: 112\,526 states
+at depth one upward, and an up$\times$down product of $4.67\cdot10^6$ states. A new organizing idea is
+needed (\cref{sec:twotier}).
+\item[(R3)] \emph{Lean for (R2).} The pipeline exists in Lean~4~\cite{deMouraUllrich}, but certificate
+size, and so the kernel-checking cost, will grow (\cref{sec:lean}).
+\item[(R4)] \emph{Other periods.} Outside this note.
+\end{enumerate}
+
+Two by-products are worth recording.
+\begin{itemize}
+\item Each $\eta=0$ certificate proves more than density $\le\frac12$ on its sector. It proves that
+\emph{every open strip of the sector has bounded row excess}, $\lambda_W(w)\le C$ for all~$w$
+(\cref{cor:bounded}). With the Lean-form constants this is about 1.68 for the 69 classes and about
+2.39 for union D. This is \OS{conj:bstrip} on the sector.
+\item A certificate for a larger sector certifies every smaller one (\cref{lem:monotone}). The
+intermediate unions are therefore computational stepping stones, valuable as warm starts and
+milestones, but not logical prerequisites of the A3 theorem.
+\end{itemize}
+
+% =====================================================================
+\section{Strip certificates from the beginning}\label{sec:strips}
+
+This section and the next two explain the method without assuming~\cite{OS,CR}. Readers who know it
+can skip to \cref{sec:converge}.
+
+\subsection{Excess}
+
+Give each cell of a period-two configuration the value
+\[
+\chi=+1\ \text{for a stator},\qquad \chi=-1\ \text{for a dead cell},\qquad \chi=0\ \text{for a rotor}.
+\]
+By~\eqref{eq:density}, the phase-averaged density exceeds $\frac12$ by exactly half the average of
+$\chi$. So the conjecture says that \emph{the average excess is at most zero}. For example, the still
+life of vertical stripes (every other column alive) has stators and dead cells in equal numbers:
+excess $0$, density $\frac12$. A single stator surrounded by dead cells has negative excess.
+
+\subsection{Open strips, row pairs and transitions}
+
+Fix a width $w$. An \emph{open strip} consists of columns $0,1,\dots,w+1$ and all rows. The
+period-two rule is imposed only on the \emph{interior} columns $1,\dots,w$; the two side columns are
+free (\cref{fig:strip}). Any configuration of the plane, cut down to $w+2$ consecutive columns, is a
+valid open-strip configuration, so bounds on strips transfer to the plane.
+
+Read the strip one row at a time. A \emph{row pair} $u$ is the content of two consecutive rows, in
+both generations, across all $w+2$ columns. A \emph{transition} $u\to u'$ is a band of three rows
+$(i-1,i,i+1)$. Its top row pair is $u$ (rows $i-1,i$), its bottom row pair is $u'$ (rows $i,i+1$),
+and the rule holds at the interior cells of the middle row~$i$. The \emph{excess of the transition}
+is $E(u\to u')=\sum_{j=1}^w\chi(\text{cell }(i,j))$, the excess of the middle row.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.55]
+\foreach \c in {0,...,9} \foreach \r in {0,...,4} \draw[gray!60] (\c,\r) rectangle ++(1,1);
+\fill[pattern=north east lines,pattern color=gray!50] (0,0) rectangle (1,5);
+\fill[pattern=north east lines,pattern color=gray!50] (9,0) rectangle (10,5);
+\draw[very thick,blue!70!black] (0,2) rectangle (10,4);
+\draw[very thick,red!70!black,dashed] (0,1) rectangle (10,3);
+\node[left,font=\footnotesize] at (0,3.5) {row $i-1$};
+\node[left,font=\footnotesize] at (0,2.5) {row $i$};
+\node[left,font=\footnotesize] at (0,1.5) {row $i+1$};
+\node[above,font=\footnotesize] at (0.5,5) {$0$};
+\node[above,font=\footnotesize] at (1.5,5) {$1$};
+\node[above,font=\footnotesize] at (8.5,5) {$w$};
+\node[above,font=\footnotesize] at (9.5,5) {$w{+}1$};
+\node[right,font=\footnotesize,blue!70!black,align=left] at (10.3,3.4) {top row pair $u$};
+\node[right,font=\footnotesize,red!70!black,align=left] at (10.3,1.6) {bottom row pair $u'$};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (1,-0.2) -- (9,-0.2) node[midway,below=4pt,font=\footnotesize] {interior: rule imposed, excess counted on row $i$};
+\node[font=\footnotesize] at (5,-2) {side columns $0$ and $w+1$ (hatched) are free};
+\end{tikzpicture}
+\caption{An open strip of width $w$. A transition $u\to u'$ is the band of rows $i-1,i,i+1$. Its
+excess is the sum of $\chi$ over the interior cells of row~$i$.}
+\label{fig:strip}
+\end{figure}
+
+\subsection{Potentials and the telescoping argument}
+
+\begin{definition}[strip certificate, plain form]\label{def:plain}
+A function $P$ on row pairs is a \emph{certificate with slack $\eta\ge0$ and constant $C$} if every
+transition $u\to u'$ of every width $w$ satisfies
+\begin{equation}\label{eq:certplain}
+P(u')\ \ge\ P(u)+E(u\to u')-\eta w-C,
+\end{equation}
+and $|P(u)|\le c\,w$ for a constant $c$.
+\end{definition}
+
+Think of $P(u)$ as a \emph{bank balance} carried down the strip. A row with large excess must pay it
+into the balance, up to an allowance of $\eta$ per cell and $C$ per row. Since the balance is bounded,
+the excess cannot keep exceeding the allowance.
+
+\begin{proposition}[the strip bound; elementary form of~\OS{thm:stripbound}, Lean (L1)]\label{prop:telescope}
+If a certificate as in \cref{def:plain} exists, every period-two configuration has density at most
+$\frac12+\eta/2$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Take $n+1$ consecutive row pairs $u_0,\dots,u_n$ of a strip of width $w$ and add
+\eqref{eq:certplain} over the $n$ transitions. The potentials telescope (\cref{fig:telescope}):
+\[
+\sum_{i=1}^nE(u_{i-1}\to u_i)\ \le\ P(u_n)-P(u_0)+n(\eta w+C)\ \le\ 2cw+n(\eta w+C).
+\]
+Dividing by the $nw$ cells gives an average excess of at most $\eta+C/w+2c/n$. Let $n\to\infty$,
+then cover a large square by strips of width $w$, then let $w\to\infty$. The average excess is at most
+$\eta$, so the density is at most $\frac12+\eta/2$ by~\eqref{eq:density}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=0.75cm,font=\footnotesize]
+\foreach \i/\lab in {0/u_0,1/u_1,2/u_2,4/u_n} {
+  \draw[fill=blue!6] (0,-\i) rectangle (5,-\i-0.6);
+  \node at (2.5,-\i-0.3) {$\lab$};
+  \node[right] at (5.2,-\i-0.3) {$P(\lab)$};
+}
+\node at (2.5,-3.2) {$\vdots$};
+\foreach \i in {0,1} { \draw[-{Stealth[length=1.5mm]}] (-0.3,-\i-0.4) to[bend right=50] node[left]{$E_{\the\numexpr\i+1\relax}$} (-0.3,-\i-1.2); }
+\node[align=left,right] at (7,-1.5) {$P(u_1)\ge P(u_0)+E_1-\eta w-C$\\[2pt]$P(u_2)\ge P(u_1)+E_2-\eta w-C$\\[2pt]$\qquad\vdots$\\[2pt] sum: $P(u_n)-P(u_0)\ \ge\ \sum_iE_i-n(\eta w+C)$};
+\end{tikzpicture}
+\caption{Telescoping. The intermediate balances cancel. Only the first and last remain, and they are
+bounded, so the total excess grows at most like $n(\eta w+C)$.}
+\label{fig:telescope}
+\end{figure}
+
+So a proof of the conjecture is \emph{one function $P$} satisfying~\eqref{eq:certplain} with
+$\eta=0$, for all widths. The difficulty is that row pairs of all widths form an infinite set.
+
+\subsection{Potentials computed by finite automata}
+
+A \emph{skeleton} is a deterministic finite automaton~\cite{HopcroftUllman} that reads a row pair letter
+by letter from the left edge of the strip (\cref{fig:skeleton}). A letter $g$ is one column of a row pair: 2 rows times 2
+generations, so 16 letters. The automaton starts in state $k_0$, and reading letter $u_j$ in state
+$k_j$ moves it to $k_{j+1}=\sigma(k_j,u_j)$. A \emph{regular potential} adds a weight for each letter,
+chosen according to the state in which it is read:
+\begin{equation}\label{eq:regular}
+P(u)=\sum_{j=0}^{w+1}\varphi(k_j,u_j)+\psi(k_{\mathrm{end}}).
+\end{equation}
+The table $\varphi$ (one number per state and letter) and the end weights $\psi$ are what the LP
+chooses. Some states may be \emph{reject} states. A row pair whose run enters one is declared
+impossible, and transitions involving it are not checked. This is sound only if no row pair of a real
+configuration is ever rejected (\cref{sec:extension}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+\foreach \j/\lab/\klab in {0/u_0/k_0,1/u_1/k_1,2/u_2/k_2,3/u_3/k_3,5/u_{w+1}/k_{w+1}} {
+  \draw[fill=blue!6] (1.6*\j,0) rectangle ++(1.1,0.7); \node at (1.6*\j+0.55,0.35) {$\lab$};
+  \node[below] at (1.6*\j+0.55,-0.05) {$\varphi(\klab,\lab)$};
+}
+\node at (1.6*4+0.55,0.35) {$\cdots$};
+\foreach \j in {0,1,2,3} {
+  \node[circle,draw,inner sep=1pt,minimum size=6mm] (k\j) at (1.6*\j+0.1,1.6) {$k_{\j}$};
+}
+\node[circle,draw,inner sep=1pt,minimum size=6mm] (k4) at (1.6*4+0.1,1.6) {$k_4$};
+\foreach \a/\b in {0/1,1/2,2/3,3/4} \draw[-{Stealth[length=1.5mm]}] (k\a) -- (k\b);
+\node at (1.6*5+0.4,1.6) {$\cdots\ k_{\mathrm{end}}$};
+\foreach \j in {0,1,2,3} \draw[dotted] (1.6*\j+0.3,1.35) -- (1.6*\j+0.55,0.75);
+\node[right,align=left] at (10.2,0.9) {$P(u)=\sum_j\varphi(k_j,u_j)$\\ $\qquad+\psi(k_{\mathrm{end}})$};
+\end{tikzpicture}
+\caption{A skeleton reads a row pair from the strip edge. Each letter contributes a weight that
+depends on the letter and on the current state, i.e.\ on what has been read so far.}
+\label{fig:skeleton}
+\end{figure}
+
+\begin{remark}[two small skeletons]
+With \emph{one state}, $P(u)=\sum_j\varphi(u_j)$ just counts letters with weights. It has no memory, and
+\cref{sec:maxplus} shows it cannot work. With an \emph{$m$-local} skeleton the state is the last $m$
+letters read. That gives exactly the thin-window certificates, which hit the window barrier
+\OS{prop:local}. The skeletons that work are \emph{extension skeletons} (\cref{sec:extension}). Their
+states record, roughly, ``what rows can still be placed above (or below) what has been read so far''.
+\end{remark}
+
+\subsection{One linear program for all widths}
+
+For a regular potential, inequality~\eqref{eq:certplain} can be checked for \emph{all widths at once},
+because both sides are sums of letter-by-letter contributions. Run two copies of the skeleton, one on
+the top row pair $u$ and one on the bottom row pair $u'$, while reading the transition column by
+column. The \emph{product graph} $\Pp$ records what must be remembered (\cref{fig:product}).
+\begin{itemize}
+\item \emph{Vertex}: the last two column letters read (to check the rule at the middle column) and
+the two skeleton states $(k,k')$.
+\item \emph{Edge}: reading the next column letter $c$. It carries the weight
+\[
+w_\varphi(e)=\chi(\text{middle cell})+\varphi(k,\toprow c)-\varphi(k',\botrow c).
+\]
+\end{itemize}
+A transition of width $w$ is then a path through $\Pp$ from a source (strip edge) to a sink, and
+\eqref{eq:certplain} says that \emph{every source--sink path has total weight at most $\eta w+C$}.
+With one unknown $h(v)$ per vertex this becomes the system of \emph{edge-local} inequalities
+\begin{equation}\label{eq:edge}
+h(t_e)\ \ge\ h(s_e)+w_\varphi(e)-\eta\qquad\text{for every edge }e,
+\end{equation}
+plus boundary conditions at source and sink. This is a finite linear program in $(\varphi,\psi,h,\eta)$,
+of size (number of windows)$\times$(number of reachable state pairs), whatever the width
+\OS{prop:LP}. Solving it with $\eta=0$ proves the sector theorem for that window set.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+\node[draw,rounded corners,align=center,fill=blue!5] (v) at (0,0) {$(a,\ b,\ k,\ k')$};
+\node[draw,rounded corners,align=center,fill=blue!5,right=56mm of v] (v2) {$(b,\ c,\ \sigma(k,\toprow c),\ \sigma(k',\botrow c))$};
+\draw[-{Stealth[length=2mm]},thick] (v) -- node[above,align=center]{read column letter $c$\\(window $(a,b,c)$ must be valid)} node[below,align=center]{weight $\chi(b)+\varphi(k,\toprow c)-\varphi(k',\botrow c)$} (v2);
+\end{tikzpicture}
+\caption{An edge of the product graph. The two skeleton copies run on the top and bottom row pairs.
+The weight is the excess of the middle cell plus the change in the two potentials' contributions.}
+\label{fig:product}
+\end{figure}
+
+% =====================================================================
+\section{The max-plus formulation, slowly}\label{sec:maxplus}
+
+\subsection{Warm-up: potentials on a weighted graph}
+
+Inequality~\eqref{eq:edge} has a classical meaning. Take any finite directed graph with edge weights
+$w(e)$ and a number $\eta$.
+
+\begin{lemma}[potentials and cycle means; classical~\cite{Karp,BCOQ}]\label{lem:potentials}
+There are numbers $h(v)$ with $h(t_e)\ge h(s_e)+w(e)-\eta$ on every edge if and only if every directed
+cycle $\gamma$ has mean weight $\frac1{|\gamma|}\sum_{e\in\gamma}w(e)\le\eta$.
+\end{lemma}
+
+\emph{Why.} Going once around a cycle and adding the inequalities, the $h$'s cancel and leave
+$0\ge\sum_{e\in\gamma}(w(e)-\eta)$. Conversely, if no cycle has positive total $w-\eta$, set $h(v)$ to
+the largest total $w-\eta$ of a path ending at $v$, which is finite. In max-plus algebra the largest
+cycle mean is the \emph{eigenvalue} of the weighted graph and $h$ is an eigenvector~\cite{BCOQ,Butkovic}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  v/.style={circle,draw,minimum size=8mm,fill=blue!5},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+\node[v] (x) at (0,0) {$x$};
+\node[v] (y) at (3,0) {$y$};
+\node[v] (z) at (6,0) {$z$};
+\draw[arr] (x) to[bend left=25] node[above]{$2$} (y);
+\draw[arr] (y) to[bend left=25] node[below]{$-2$} (x);
+\draw[arr,tight] (y) to[bend left=25] node[above]{$1$} (z);
+\draw[arr,tight] (z) to[bend left=25] node[below]{$0$} (y);
+\draw[arr] (z) edge[loop right] node[right]{$-1$} (z);
+\node[below=6mm of x,align=center] {$h=0$};
+\node[below=6mm of y,align=center] {$h=\frac32$};
+\node[below=6mm of z,align=center] {$h=2$};
+\node[align=left,right] at (8.3,0) {cycle means:\\ $x\!\leftrightarrow\!y$: $0$\\ \textcolor{tight}{$y\!\leftrightarrow\!z$: $\frac12$} (largest)\\ loop at $z$: $-1$\\[3pt] so $\lambda=\frac12$};
+\end{tikzpicture}
+\caption{A toy weighted graph. Its largest cycle mean is $\lambda=\frac12$, on the red cycle. With
+$\eta=\frac12$ the potentials shown satisfy $h(t)\ge h(s)+w-\eta$ on every edge, with equality on
+the red cycle (and on $x\to y$). No potentials exist for any $\eta<\frac12$: going around the red cycle
+would raise $h$.}
+\label{fig:toycycle}
+\end{figure}
+
+\subsection{The certificate is a table of letter weights}
+
+Apply \cref{lem:potentials} to the product graph with weights $w_\varphi$. For a fixed letter table
+$\varphi$, the best slack is the largest cycle mean
+\[
+\Lambda(\varphi)=\max_{\text{cycles }\gamma\text{ of }\Pi}\ \frac1{|\gamma|}\sum_{e\in\gamma}w_\varphi(e),
+\]
+and the best slack over all certificates is $\ETA=\min_\varphi\Lambda(\varphi)$ \CR{prop:elim}. Three
+practical consequences follow.
+\begin{itemize}
+\item The vertex potentials $h$ are bookkeeping; the certificate \emph{is} the table $\varphi$.
+\item Checking a proposed $\varphi$ exactly is a cycle-mean computation, Howard's algorithm plus a
+Bellman--Ford confirmation. The repository does this in \code{csrc/cycle\_mean.c}, $2\cdot10^5$ edges
+in 0.4\,s.
+\item Improving $\varphi$ means lowering the worst cycle, which is where all the difficulty lies.
+\end{itemize}
+
+\subsection{What letter weights can and cannot do}
+
+Look at the total weight of a cycle $\gamma$:
+\[
+\sum_{e\in\gamma}w_\varphi(e)=\underbrace{\sum_{e\in\gamma}\chi_e}_{\text{excess}}+\sum_{(k,g)}\varphi(k,g)\,
+\big(n^{\toprow}_\gamma(k,g)-n^{\botrow}_\gamma(k,g)\big),
+\]
+where $n^{\toprow}_\gamma(k,g)$ counts how often the top copy reads letter $g$ in state $k$ along
+$\gamma$, and $n^{\botrow}_\gamma$ is the same for the bottom copy. The letter weights can only move a
+cycle by the difference of these \emph{(state, letter) counts}. If some mixture of cycles has
+\emph{equal} counts on top and bottom, $\varphi$ cancels from it completely. No choice of $\varphi$
+can lower its average excess, and that mixture is a \emph{fake}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+\node[draw,rounded corners,fill=blue!5,align=center] (g1) at (0,0) {$\gamma_1$: top letter $a$, bottom letter $b$\\ excess $+1$};
+\node[draw,rounded corners,fill=blue!5,align=center] (g2) at (6.5,0) {$\gamma_2$: top letter $b$, bottom letter $a$\\ excess $-\frac12$};
+\node[align=left] at (3.25,-2.1) {one state ($t=\varphi(a)-\varphi(b)$):\\[2pt]
+mean on $\gamma_1$: $1+t$, \quad mean on $\gamma_2$: $-\frac12-t$\\
+best $t=-\frac34$ gives $\max=\frac14$; the mixture $\frac12\gamma_1+\frac12\gamma_2$ reads $a$ and $b$\\
+once each on top and on bottom, so it is a fake of value $\frac14$.};
+\node[align=left] at (3.25,-4.6) {two states, with $a$ read in state 1 on $\gamma_1$ and in state 2 on $\gamma_2$:\\[2pt]
+mean on $\gamma_1$: $1+\varphi(1,a)-\varphi(1,b)$, \quad mean on $\gamma_2$: $-\frac12+\varphi(2,b)-\varphi(2,a)$\\
+these are \emph{independent}; both can be made $\le0$; the fake is gone.};
+\end{tikzpicture}
+\caption{A toy fake. Two one-edge cycles swap letters $a$ and $b$ between top and bottom. Without
+memory the letter weights cancel on the half--half mixture, which stays at excess $\frac14$. A skeleton
+that reads the two occurrences of $a$ in different states separates them, and the fake disappears.}
+\label{fig:toyfake}
+\end{figure}
+
+The toy in \cref{fig:toyfake} is the whole mechanism in miniature.
+
+\begin{proposition}[duality; \CR{prop:dual}]\label{prop:dualrecall}
+$\ETA$ equals the largest average excess of a \emph{fake}: a nonnegative, normalized circulation on
+the product graph whose top and bottom (state, letter) counts agree.
+\end{proposition}
+
+A \emph{genuine} configuration always gives a fake of value $2(\text{density}-\frac12)$
+\CR{prop:genuine}. In a real configuration the bottom row pair of each band \emph{is} the top row pair
+of the band below, so averaging over rows makes the top and bottom statistics equal, for any
+skeleton. A fake has the statistics without the stacking. Every certificate must therefore leave the
+genuine density-$\frac12$ configurations at value $0$, and its job is to push all non-genuine mixtures
+down to $\le0$.
+
+\emph{Memory kills fakes.} Refining the skeleton (a product with another automaton) splits letters
+into finer (state, letter) pairs, as in the toy. This can only lower $\ETA$ \CR{lem:lift}. A useful
+feature is one that separates the top rows of the current fake from its bottom rows \CR{\S8.1}.
+
+\subsection{Extension skeletons: memory and pruning}\label{sec:extension}
+
+The skeletons that work read the row pair and track \emph{which rows could still be placed above it}
+(or below it) so as to satisfy the rule for $d$ further rows (\cref{fig:extension}). Formally they
+are the minimal automata of the regular language
+\[
+L^{\uparrow}_d(W)=\{u:\ u\ \text{extends upward by $d$ rows with all windows in }W\},
+\]
+and of its downward analogue. The skeleton is the product $E^{\uparrow}_d\times E^{\downarrow}_d$.
+Its states serve two purposes.
+\begin{itemize}
+\item \emph{Pruning.} A row pair that cannot be extended cannot occur in any configuration of the
+plane, so the automaton may reject it. Soundness is the Lean lemma that rows of period-two
+configurations extend, in simulation form (\lean{StripExtend}, \lean{StripWitness}).
+\item \emph{Memory.} The states carry long-range information about the row read so far.
+\end{itemize}
+On the 69 classes the uncoupled slack falls with depth from $1/68$ to $1/77$, $\approx1/179$ and
+finally $0$ at $d=4$. That is the known-answer test passing.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.5,font=\footnotesize]
+\foreach \c in {0,...,11} { \draw[gray!70] (\c,0) rectangle ++(1,1); \draw[gray!70] (\c,1) rectangle ++(1,1); }
+\foreach \r in {2,3,4} \foreach \c in {0,...,11} \draw[gray!40,dashed] (\c,\r) rectangle ++(1,1);
+\draw[very thick,blue!70!black] (0,0) rectangle (12,2);
+\node[right] at (12.3,1) {row pair $u$ (read by the skeleton)};
+\node[right] at (12.3,3.5) {$d$ rows that must exist above $u$};
+\draw[decorate,decoration={brace,amplitude=4pt}] (-0.3,2) -- (-0.3,5) node[midway,left=4pt]{$d$};
+\node[right,align=left] at (12.3,-1.2) {the automaton tracks the set of possible\\ added columns; it rejects $u$ when the set empties};
+\end{tikzpicture}
+\caption{Extension pruning. A row pair is kept only if $d$ more rows can be stacked on it consistently
+with the rule. The minimal automaton of this property is the skeleton.}
+\label{fig:extension}
+\end{figure}
+
+\subsection{Exact certificates: why rounding must stay on the tight subspace}\label{sec:rounding}
+
+A theorem needs exact rational $\varphi$. At $\ETA=0$ many cycles have weight \emph{exactly} $0$ for
+every optimal $\varphi$: every genuine density-$\frac12$ configuration, for a start, and also any
+fakes of value exactly~$0$. Call the edges that are tight for every optimal certificate the
+\emph{tight set} $T$. Rounding a floating-point $\varphi$ independently to a grid perturbs every tight
+cycle by a tiny amount, so some tight cycle almost always ends up slightly positive. The repository
+saw residuals such as $25/2^{28}$ and $11/24\,641\,536$.
+
+The cure \CR{prop:round} is to impose exact equality on the tight edges, solving the linear system
+$h(t_e)=h(s_e)+w_\varphi(e)$ for $e\in T$ exactly over $\Q$, and to round only the remaining free
+coordinates. This works when the starting point has \emph{room}: every edge outside $T$ must have
+some slack, so that the small correction does not push it over. The \emph{analytic centre} of the
+optimal face, which interior-point methods approach when run without crossover~\cite{GulerYe}, has the
+most room. A
+\emph{vertex}, which simplex or an L1 objective produces, has the least, because many non-tight
+constraints also pass through it (\cref{fig:centre}). This is why rounding at the centre succeeded
+(unions D2 and D) where L1 rounding stalled at $9\cdot10^{-4}$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0,font=\footnotesize]
+\fill[blue!6] (0,0) -- (5,0.3) -- (6,2.2) -- (3.2,3.4) -- (0.4,2.4) -- cycle;
+\draw[thick,blue!60!black] (0,0) -- (5,0.3) -- (6,2.2) -- (3.2,3.4) -- (0.4,2.4) -- cycle;
+\node[blue!60!black] at (3,1.0) {$\Omega$: all exact $\eta=0$ certificates};
+\fill (3.0,1.8) circle (1.6pt); \draw[dashed] (3.0,1.8) circle (0.55); \node[above right] at (3.2,2.1) {centre};
+\fill (5,0.3) circle (1.6pt); \draw[dashed,red] (5,0.3) circle (0.55); \node[below right,red] at (5.1,0.2) {vertex};
+\node[align=left,right] at (6.8,1.8) {drawn inside the affine space $A_T$\\ where all tight edges hold with equality.\\[3pt]
+Dashed: the effect of rounding.\\ From the centre it stays inside $\Omega$;\\ from a vertex it can leave $\Omega$.};
+\end{tikzpicture}
+\caption{Why rounding at the analytic centre works. All exact $\eta=0$ certificates form a polytope
+$\Omega$ inside the affine space $A_T$ fixed by the tight edges. Rounding moves the point a little
+within $A_T$. Near the centre every other constraint has room; at a vertex some have none.}
+\label{fig:centre}
+\end{figure}
+
+% =====================================================================
+\section{The tight set and task M.3, slowly}\label{sec:tight}
+
+\subsection{Three descriptions of the tight set}
+
+Fix a skeleton with $\ETA=0$ on its window set, and let $\Omega$ be the set of all exact $\eta=0$
+certificates (pairs $(\varphi,h)$ satisfying~\eqref{eq:edge} with $\eta=0$).
+
+\begin{definition}[tight set]\label{def:T}
+The \emph{tight set} $T$ is the set of product edges $e$ whose inequality~\eqref{eq:edge} holds with
+equality for \emph{every} certificate in $\Omega$.
+\end{definition}
+
+\begin{lemma}[proved here]\label{lem:onT}
+Suppose $\ETA=0$.
+\begin{enumerate}
+\item[(i)] $T$ is the union of the supports of the optimal fakes \CR{prop:round}.
+\item[(ii)] A normalized nonnegative circulation $x$ on the product graph is an optimal fake if and
+only if its support lies in $T$ and its top and bottom (state, letter) counts agree ($Mx=0$).
+\item[(iii)] Every doubly periodic period-two configuration of density exactly $\frac12$ in the
+sector, whose row pairs keep the skeleton alive, has all its band cycles in~$T$.
+\end{enumerate}
+\end{lemma}
+
+Item (ii) means that \emph{every question about zero-cost patterns is a question about the small
+graph $T$.} At depth five on the 69 classes, $T$ has 41\,684 edges, against $1.54\cdot10^6$ in the
+product. Item (iii) is one direction of the genuineness conjecture, verified in the repository on
+every genuine band found.
+
+\subsection{Bands, genuine bands, and the conjecture}
+
+A \emph{band} is a horizontally periodic three-row strip. In the product graph it is a cycle: the
+periodic regime of the two skeleton runs along its row pairs. A band is \emph{genuine} if it occurs as
+three consecutive rows of a doubly periodic density-$\frac12$ configuration of the sector. The
+repository's test (\code{csrc/band\_genuine.c}) fixes the horizontal period $p$. It explores the
+vertical transfer from the band's bottom row pair through all valid row pairs of period $p$, and asks
+whether it can return to the band's top row pair with total excess exactly~$0$ (\cref{fig:stack}).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.6cm,y=0.42cm,font=\footnotesize]
+\foreach \r/\col in {0/blue!12,1/blue!12,2/blue!12,3/green!12,4/green!12,5/blue!12} {
+  \fill[\col] (0,-\r) rectangle (12,-\r-1);
+  \draw[gray] (0,-\r) rectangle (12,-\r-1);
+}
+\draw[very thick] (0,0) rectangle (12,-3); \node[right] at (12.3,-1.5) {band $\beta$ (rows $1$--$3$)};
+\draw[very thick,dashed] (0,-1) rectangle (12,-4); \node[right] at (12.3,-3.0) {next band: shares two rows with $\beta$};
+\node[right] at (12.3,-5.5) {\dots\ until the rows repeat (vertical period)};
+\draw[-{Stealth},thick] (-0.5,-0.2) -- (-0.5,-5.8); \node[left,align=right] at (-0.7,-3) {vertical\\ transfer};
+\draw[decorate,decoration={brace,amplitude=4pt}] (0,0.2) -- (12,0.2) node[midway,above=4pt]{horizontal period $p$};
+\end{tikzpicture}
+\caption{Testing whether a band is genuine. Consecutive bands overlap in two rows. A genuine band
+returns to itself after a vertical period, with total excess zero. A fake has the right (state,
+letter) statistics but no such stacking.}
+\label{fig:stack}
+\end{figure}
+
+\begin{conjecture}[the tight set is genuine; \CR{conj:genuine}, edge form]\label{conj:genuineedge}
+At a sufficient depth, $T$ equals the union of the edge sets of the cycles of genuine bands.
+\end{conjecture}
+
+In words: \emph{every pattern the certificate cannot charge is part of a real ground state.}
+
+\begin{remark}[periodicity]
+``Genuine'' is tested with doubly periodic configurations. That is a restriction: two-dimensional
+subshifts of finite type can be nonempty without periodic points~\cite{Berger,Robinson}, and a
+maximizing measure need not be periodic. For the A3 sector all known ground states are periodic, and
+every band found so far was realized periodically. A tight edge on no periodic ground state is
+therefore not yet evidence of a fake, only of a large or absent period.
+\end{remark}
+
+\subsection{What M.3 found}
+
+\paragraph{Depth four: dislocations.} Of the 110 period-10 bands with a tight cycle, 70 are genuine
+and 40 are not. The 40 are tight for \emph{every} $\eta=0$ certificate on that skeleton (a slack LP
+with optimum $0$), and they are not genuine at periods 10, 20 or~30. Each 10-column copy costs
+exactly 2 in every horizontally periodic completion tested, with no amortization. Two real bands from
+the logs show how small the difference can be; they differ in a single cell:
+\begin{center}
+\begin{tabular}{cc}
+\begin{minipage}{0.3\textwidth}\centering genuine (period 10)\\[2pt]
+\begin{BVerbatim}
+bb..S..aa.
+.SSS.SSS.S
+aa..S..bb.
+\end{BVerbatim}
+\end{minipage}
+&
+\begin{minipage}{0.3\textwidth}\centering not genuine at 10, 20, 30\\[2pt]
+\begin{BVerbatim}
+bb..S..aaS
+.SSS.SSS.S
+aa..S..bb.
+\end{BVerbatim}
+\end{minipage}
+\end{tabular}
+\end{center}
+The middle row is a period-4 stator stripe \texttt{.SSS} squeezed into period~10, a dislocation. The
+depth-4 skeleton cannot see what the dislocation forces three rows away, so it cannot charge it. The
+conjecture is false at depth four.
+
+\paragraph{Depth five: the dislocations are charged.} At depth five all 40 bands become strictly
+slack, with margin at least 0.4 in one certificate. The slacks at an interior point split cleanly:
+41\,680 edges below $10^{-13}$, and the next above $10^{-5}$. Period~10 separates exactly: 70
+genuine bands tight, 40 fakes slack. All 463 bands of the small components (periods 1--40) are genuine,
+and so are all 838 sampled bands of mid-size components. Coverage of $T$ by genuine bands rose from
+72.7\% to 90.8\% (shortest cycles), to 91.5\% (a period-72 splice of a 36-column pattern with its
+mirror), and to 91.7\%: 38\,228 of 41\,684 edges, after two more genuine bands from the pair search at
+periods up to~90. The remainder is about 3\,500 edges in some 128 \emph{detours}. These are small
+pieces leaving the covered part of $T$ at one vertex and rejoining it at another, in four symmetric
+copies.
+
+\subsection{Why M.3 matters, and what it does not decide}
+
+\emph{It does not affect the validity of the sector theorems.} A fake of value exactly $0$ does not
+violate $\eta=0$. The theorems stand whether or not $T$ is genuine.
+
+\emph{It matters for four reasons.}
+\begin{enumerate}
+\item \emph{Where future failures come from.} A zero-cost non-genuine pattern is one perturbation away
+from a positive fake. When new windows are added, a fake of value $0$ can be tilted above $0$; this
+is the most plausible reading of \cls{0db6d}'s depth-4 fake. Knowing $T$ tells us where to look.
+\item \emph{Rounding.} The larger and more degenerate $T$ is, the harder exact rounding becomes. The
+clean split at depth five is consistent with fewer zero-cost fakes (\cref{sec:depthfive}).
+\item \emph{A quantitative statement.} Each certificate gives a stability inequality
+(\cref{prop:stability}). Under \cref{conj:genuineedge} it says that being locally unlike any ground
+state costs density in proportion.
+\item \emph{Explanation.} A tight set equal to the ground states is the structure one would want to
+describe in a written proof.
+\end{enumerate}
+
+\begin{proposition}[stability inequality; proved here]\label{prop:stability}
+Let $(\varphi,\psi,h,C)$ be an exact $\eta=0$ certificate, and write $s(e)=h(t_e)-h(s_e)-w_\varphi(e)\ge0$
+for the slack of a product edge. There is a constant $C^*$ (depending on the certificate, not on the
+width) such that for every strip of width $w$ and every $n+1$ consecutive row pairs $u_0,\dots,u_n$
+of a configuration of the sector,
+\[
+\sum_{i=1}^{n}E(u_{i-1}\to u_i)\;+\;\sum_{i=1}^{n}\ \sum_{e\in p_i}s(e)\ \le\ P(u_n)-P(u_0)+nC^*,
+\]
+where $p_i$ is the product path of the $i$-th transition. In particular, if a fraction $f$ of the
+$nw$ interior steps use edges outside $T$, and $s_{\min}$ is the least slack off $T$, the average
+excess per cell is at most $C^*/w+2\max|P|/(nw)-s_{\min}f$.
+\end{proposition}
+
+So once $T$ is known, any configuration that keeps leaving $T$ is strictly below density $\frac12$, by
+a definite amount per step. This is the form of a Peierls condition~\cite{HolsztynskiSlawny,Sinai}.
+It is what lets ground-state arguments survive perturbation, and \cref{sec:twotier} uses it.
+
+\subsection{Making M.3 cheap}\label{sec:m3fast}
+
+\Cref{lem:onT} makes the rest of M.3 a computation on $T$ (41\,684 edges), not on the product
+($1.54\cdot10^6$) or on all row pairs of period $p$ (up to $3\cdot10^7$ reachable states at $p=35$).
+
+\begin{corollary}[genuineness can be searched inside $T$; proved here]\label{cor:Tsearch}
+Suppose $\ETA=0$ and $\hat T\supseteq T$. A band of $T$ is genuine at horizontal period $p$ if and only
+if the vertical transfer \emph{restricted to bands whose product cycles lie in $\hat T$} returns to it
+with total excess $0$.
+\end{corollary}
+
+The restriction is strong. $T$ is a sparse graph: at depth four it had 51\,075 edges on 35\,950
+vertices, an average out-degree of $1.42$. The number of row pairs of period $p$ whose bands stay in
+$T$ grows like $\rho_T^{\,p}$, where $\rho_T$ is the spectral radius of $T$'s adjacency matrix. All
+valid row pairs grow much faster. Compute $\rho_T$ first: it predicts the cost of the restricted
+search before running it. Using a generous threshold for $\hat T$ (slack below $10^{-5}$, say) keeps it
+complete, because a superset of $T$ is safe. Four further steps finish M.3.
+\begin{enumerate}
+\item \emph{One small LP per uncovered piece.} Maximize the mass on an uncovered edge over balanced
+circulations on $T$ (\cref{lem:onT}(ii)). Decompose the optimum into cycles, and test those cycles
+with the restricted search. Each LP has about 40\,000 variables.
+\item \emph{Constructive coverage.} The ground states have entropy at least $\log2/28$ per cell, from
+free choices of $4\times7$ still-life tiles and from rotor slots. Sample large-period configurations
+from these families, map their bands into $T$, and mark the edges covered. Junctions between tile
+types are natural candidates for the detours.
+\item \emph{Symmetry.} Each piece comes in four symmetric copies; test one.
+\item \emph{A stopping rule.} A detour that stays uncovered up to period $P$ is not thereby proved
+non-genuine at all periods. Either it is charged at depth six (a cycle-slack LP, as for the
+dislocations), or it shows a linear cost per period, as the dislocations did. Without one of these,
+record it as open and move on.
+\end{enumerate}
+
+% =====================================================================
+\section{Will the programme converge?}\label{sec:converge}
+
+\subsection{Monotone truth, non-monotone certificates}
+
+\begin{lemma}[proved here]\label{lem:monotone}
+Let $W\subseteq W'$ be window sets and $\bar d(W)$ the supremum density of period-two configurations
+with all windows in $W$.
+\begin{enumerate}
+\item[(i)] $\bar d(W)\le\bar d(W')$.
+\item[(ii)] Let $\Sk'$ be a skeleton that never rejects a row pair of a $W'$-configuration. Every
+certificate for $(\Sk',W')$ is also a certificate for $(\Sk',W)$, with the same $\eta$ and $C$. In
+particular a $W'$-sector theorem implies the $W$-sector theorem.
+\item[(iii)] The extension skeleton $E_d(W)$ depends on $W$, and $\ETA(E_d(W),W)$ is \emph{not}
+monotone in $W$. At depth 2, adding \cls{0x03d19} or \cls{0x0d2ed} to the 69 classes lowered the slack
+from $1/77$ to $1/80$ and $1/92$.
+\end{enumerate}
+\end{lemma}
+
+So the final A3 certificate subsumes every intermediate union. The intermediate theorems are
+milestones and warm starts, not lemmas of the final proof.
+
+\subsection{Completeness in the limit, and the real question}
+
+Let $\lambda_W(w)$ be the largest mean row excess of an open strip of width $w$ with windows in $W$:
+the maximum cycle mean of the transfer graph on row pairs of width $w+2$. By
+\OS{thm:exact} (checked in the repository, task~0.0),
+\[
+\eta_{\mathrm{true}}(W):=\lim_{w\to\infty}\frac{\lambda_W(w)}w=2\big(\bar d(W)-\tfrac12\big).
+\]
+
+\begin{theorem}[completeness of regular certificates; proved here]\label{thm:complete}
+For every window set $W$:
+\begin{enumerate}
+\item[(i)] every skeleton satisfies $\ETA(\Sk)\ge\eta_{\mathrm{true}}(W)$;
+\item[(ii)] for every $m\ge1$ there is a finite skeleton (a \emph{block skeleton} of block width $m$)
+with a certificate of slack $\eta_m=(\lambda_W(m)+1)^+/(m+1)$;
+\item[(iii)] hence, if $\eta_{\mathrm{true}}(W)\ge0$ (true for every sector containing a
+density-$\frac12$ configuration), $\inf_\Sk\ETA(\Sk)=\eta_{\mathrm{true}}(W)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[proved here]\label{cor:bounded}
+If some skeleton has a certificate with $\eta=0$ and constant $C$, then $\lambda_W(w)\le C$ for every
+width $w$: the sector has \emph{bounded strip excess}.
+\end{corollary}
+
+\Cref{thm:complete} separates three statements that are easy to conflate.
+\begin{itemize}
+\item \emph{If the sector theorem is false} ($\bar d(W)>\frac12$), every skeleton fails by at least
+$2(\bar d-\frac12)$. Refinement cannot hide a counterexample: the slack plateaus at a positive level.
+\item \emph{If it is true}, finite skeletons give rigorous bounds $\frac12+\varepsilon$ for every
+$\varepsilon>0$. Block skeletons are hopelessly large, but they show that \emph{the bounds converge}.
+\item \emph{A proof needs $\eta=0$ exactly at a finite skeleton.} That is the finite-state conjecture
+\OS{conj:FS}. By \cref{cor:bounded} it requires bounded strip excess \OS{conj:bstrip}, which no
+theorem guarantees. The block skeletons never reach $0$: they pay $1$ per block boundary.
+\end{itemize}
+
+Every sector theorem proved so far is evidence for both conjectures on its sector. For A3 the exact
+values $\lambda(w)=1$ for $w=3,\dots,12$ support bounded strip excess.
+
+\subsection{Within A3: finite work with checkable failures}
+
+Adding a group $G$ of classes to a certified union $U$ has three possible outcomes, each decidable:
+\begin{enumerate}
+\item the carried-over $\varphi$ already certifies $U\cup G$ exactly (76 of 93 single classes);
+\item a new $\varphi$ exists with $\eta=0$, found by LP and then exact steps (16 of the other 17);
+\item $\ETA>0$: the dual fake is decoded into bands and each band is tested for genuineness.
+\begin{itemize}
+\item A genuine band of positive excess would refute the conjecture on the sector. It has never
+occurred.
+\item Non-genuine bands, such as \cls{0db6d}'s period-5 and period-8 bands, call for more depth or
+memory.
+\end{itemize}
+\end{enumerate}
+Only 28 classes remain, so the A3 programme ends. It ends either in the theorem or in a specific group
+whose fake survives every depth and memory we can afford. On the evidence (161 of 162 classes
+individually at $\eta=0$ at depth four; \cls{0db6d} a non-genuine depth-4 fake; dislocations charged at
+depth five), we expect the theorem at depth five, with compute the binding constraint.
+
+\subsection{How to tell that it is not converging}
+
+\Cref{tab:signals} lists observable signals and their meaning. The important distinction is between
+a computational wall (sizes grow) and a mathematical one (fakes grow).
+
+\begin{table}[t]
+\centering\small
+\caption{Signals of progress and of non-convergence.}
+\label{tab:signals}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.46\textwidth}>{\raggedright\arraybackslash}p{0.46\textwidth}@{}}
+\toprule
+observation & meaning \\
+\midrule
+fakes non-genuine and killed by one more level of depth or one feature & healthy; continue \\
+a fake with \emph{genuine} positive bands & a counterexample on the sector; verify exactly and
+publish \\
+the depth needed grows with each group, and fake bands need ever larger heights or periods to be
+seen as non-genuine & \emph{the complex case} \OS{\S3.3}: no finite memory may suffice; record the
+families \\
+slack decreasing geometrically under refinement but never reaching $0$ & finite-state certificates
+may not exist (\cref{thm:complete}); bounds still improve \\
+skeleton size super-exponential in the number of classes, with $\eta=0$ wherever it fits & a compute
+wall, not a mathematical one; compress (\cref{sec:skeleton}) \\
+the non-genuine part of $T$ shrinks with depth (as from 4 to 5) & rigidity; supports
+\cref{conj:genuineedge} \\
+the non-genuine part of $T$ grows with depth & warning: zero-cost junctions at all scales \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Beyond A3: why the full problem needs a new idea}
+
+The full problem has 3\,103 classes, of which A3 is 162. The classes outside A3 never occur in
+density-$\frac12$ configurations at any scale enumerated. They are \emph{defects}. Two facts show that
+class-by-class extension will not reach them unchanged.
+\begin{itemize}
+\item \emph{Size.} The exact depth-1 upward automaton of the full set already has 112\,526 states,
+against 1\,065 for A3. Its up$\times$down product has $4.67\cdot10^6$ states, whose product graph could
+not be built in 15\,GB.
+\item \emph{Purpose.} Depth exists to recognize ground states and charge near-misses inside the
+sector. A defect is not a near-miss of the same kind. It should be charged for being a defect, and
+that is a different mechanism (\cref{sec:twotier}).
+\end{itemize}
+
+\emph{Ordering candidate sectors.}
+\begin{itemize}
+\item \emph{Within A3,} order groups by (a) carry-over success, then (b) the pairwise interaction graph
+of skeleton growth, already measured for pairs and triples over D. Leave \cls{0c663} and
+\cls{0db6d} last.
+\item \emph{Beyond A3,} order classes by their \emph{defect cost} $\kappa(c)$ (\cref{def:kappa}).
+Expensive defects are easy to add. Zero-cost ones are A4 candidates or junction fakes, and need
+attention first.
+\end{itemize}
+
+% =====================================================================
+\section{Making the sector computation cheaper}\label{sec:faster}
+
+The current pipeline for a union is:
+\begin{enumerate}
+\item build the depth-4 up and down automata and their product;
+\item carry $\varphi$ over along the joint run;
+\item exact check;
+\item if the check fails, run a restricted LP, an L1 LP or a centre LP on the whole product;
+\item round on $\hat T$;
+\item export to Lean and kernel-check.
+\end{enumerate}
+The costs in the logs are 4--5\,h centre LPs on $10^6$-edge products, interior-point and PDLP stalls
+of 14--26\,h, skeleton builds killed at 16--50\,GB, and Lean builds of about 15\,h wall time. We take
+them in order of return.
+
+\subsection{Use the cluster for what the laptop cannot do}\label{sec:hardware2}
+
+Three of the four cost centres are memory-bound and run on the laptop.
+\begin{itemize}
+\item \emph{Skeleton builds.} The union of all 16 remaining classes over D was stopped at $K=1.74\cdot10^6$
+for memory, and a 76-class union was killed in the macOS memory compressor.
+\item \emph{Centre LPs.} HiGHS interior point; several run side by side.
+\item \emph{Lean.} Blocks peak at 22--26\,GB each, so they are built one at a time; 58 blocks took
+14.9\,h wall.
+\end{itemize}
+The cluster node has hundreds of gigabytes, and its CPU side is mostly idle on this work. Running
+skeleton builds, centre LPs and Lean blocks there is the cheapest improvement available. Lean blocks
+are independent, so 20--30 can build at once, bringing a union's check to around an hour (estimate).
+
+The GPUs fit one task in the new pipeline: \emph{floating screening} of large unions before exact work.
+A matrix-free PDHG solve (\code{pdhg.StripOperator}) of a $10^7$--$10^8$-edge product says within
+hours whether $\ETA\approx0$ or a fake exists, before days are spent on exact steps.
+
+\subsection{Repair, don't re-solve: cutting planes around the carried-over potentials}\label{sec:cutting}
+
+The logs show that the carried-over $\varphi$ is almost always nearly right.
+\begin{itemize}
+\item On union F the L1 LP moved 0 of 46\,001 letter potentials.
+\item On B2 it moved 354 of 80\,661.
+\item 76 of 93 single classes needed no change at all.
+\end{itemize}
+Yet each failure triggers an LP over the \emph{whole} product, $10^6$ edges or more. The repair is
+local, so the LP should be too. By \cref{lem:potentials} the constraints can be written cycle by cycle,
+and only violated cycles need to be written. This is Kelley's cutting-plane method~\cite{Kelley}, the
+dual of the column generation proposed in~\CR{prop:cg}~\cite{DantzigWolfe,LubbeckeDesrosiers}, with an
+exact oracle: Howard's policy iteration~\cite{CCGMQ,Dasdan} plus Bellman--Ford.
+
+\begin{proposition}[cutting planes in letter-potential space; proved here]\label{prop:cutting}
+Fix a skeleton, a base table $\varphi_0$, and a set $F$ of free (state, letter) coordinates. For a
+finite set $\Gamma$ of cycles let $\mathrm{CP}(\Gamma)$ be the linear program
+\[
+\min\sum_{(k,g)\in F}|\varphi(k,g)-\varphi_0(k,g)|\quad\text{s.t.}\quad\sum_{e\in\gamma}w_\varphi(e)\le0\ \
+(\gamma\in\Gamma),\qquad\varphi=\varphi_0\ \text{off }F.
+\]
+Iterate: solve $\mathrm{CP}(\Gamma)$ \emph{exactly over $\Q$}; compute $\Lambda(\varphi)$ exactly
+(\code{cycle\_mean.c}); if $\Lambda(\varphi)\le0$, stop; otherwise add a cycle of positive weight to
+$\Gamma$.
+\begin{enumerate}
+\item[(i)] On stopping, $\varphi$ is an exact $\eta=0$ certificate. No rounding step is needed.
+\item[(ii)] If $\mathrm{CP}(\Gamma)$ is infeasible, no $\eta=0$ certificate agrees with $\varphi_0$
+off $F$. Enlarge $F$, for example by the states on the cycles of $\Gamma$.
+\item[(iii)] The iteration ends after finitely many rounds.
+\end{enumerate}
+\end{proposition}
+
+\begin{algorithm}[union repair]\label{alg:repair}
+\leavevmode
+\begin{enumerate}
+\item Carry $\varphi_0$ over from the certified union, as now.
+\item $F$ = the letter potentials of new states and of states with ambiguous partners; $\Gamma$ =
+the positive cycles found by the exact check.
+\item Run \cref{prop:cutting}. Solve $\mathrm{CP}$ by an exact rational LP solver: SoPlex in exact mode,
+with iterative refinement and precision boosting~\cite{GSW,SCIP9}, or a rational simplex, given the
+size.
+\item If $\Gamma$ grows beyond some $10^4$ cycles, switch to the \emph{working-set} form: keep vertex
+potentials only on the vertices of $E'=\bigcup\Gamma\cup\hat T_{\mathrm{old}}$ and impose
+\eqref{eq:edge} on $E'$. This captures all cycles inside $E'$ at once.
+\end{enumerate}
+\end{algorithm}
+
+\emph{Expected effect (estimate).} LPs with $10^3$--$10^5$ rows instead of $10^6$. No centre LP. No
+rounding. The interior-point and PDLP stalls disappear because the problem is small and solved
+exactly. This is task L.2 of~\cite{CR} in its dual (cutting-plane) form, specialized to the repair
+setting that has turned out to dominate.
+
+\subsection{Seeding the tight set}\label{sec:seeded}
+
+When an LP is unavoidable, the expensive part is finding $\hat T$. A seed is available for free.
+\begin{itemize}
+\item The edges of the new product whose joint-run image lies in the old union's tight set.
+\item The band cycles of known density-$\frac12$ configurations that use the new classes. These are
+\emph{always} in $T$ (\cref{lem:onT}(iii)), and A3 classes are by definition the ones that occur on
+such configurations, so harvested ground states supply them.
+\end{itemize}
+Solve the exact system on the seed, check, and add violated cycles (the existing loop of
+\code{strip\_g3\_exact.py}). This often avoids the 4--5\,h centre LP. At depth four the seed misses
+zero-cost non-genuine edges, such as the dislocations, unless they are inherited from the old $T$.
+
+\subsection{Keeping the skeleton small}\label{sec:skeleton}
+
+The skeleton is the reachable product of the \emph{minimal} up and down automata of the union. Its
+size jumps with class interactions: \cls{0c663} with the C2 classes, and the six large classes. Four
+remedies, in increasing order of effort:
+\begin{enumerate}
+\item \emph{Minimize the product for the intersection language.} The product $E^{\uparrow}_4\times
+E^{\downarrow}_4$ is not itself minimized (\code{strips.product\_skeleton} runs the two side by side).
+Its Moore minimization~\cite{Moore,Hopcroft} for ``extends both ways'' has the same pruning and fewer
+states. By
+\CR{lem:lift} it can only raise $\ETA$, by losing memory, so test whether $\eta=0$ survives. The
+function \code{strips.minimize} exists.
+\item \emph{Split pruning from memory.} Use $\Sk=M\times A$, where $A$ is a small \emph{sound} pruning
+automaton for the union and $M$ is a fixed memory automaton that never rejects (for instance the old
+union's skeleton, with its reject state made an ordinary absorbing state). Soundness rests on $A$
+alone and is checked by the witness simulation \CR{prop:dsound}. Small sound automata can be found by
+SAT-based identification of minimal separating automata~\cite{HeuleVerwer,Neider,CFCTW}. The size is at most $|M|\cdot|A|$ and
+does not jump when classes are added. The LP decides whether the memory suffices.
+\item \emph{Targeted pruning for \cls{0db6d}.} Its fake is a handful of short bands. A separating
+automaton \CR{alg:sep} that rejects those row pairs not extending by five rows, checked for depth-5
+soundness by the witness simulation, can replace full depth five for this one class.
+\item \emph{Order by interaction.} The skeleton sizes for pairs and triples over D are already
+measured. Grow unions along the pairs that do not interact, and leave the interacting groups to the
+compressed skeletons above.
+\end{enumerate}
+
+\emph{The final size.} D plus all 16 remaining classes already gives $K=1.74\cdot10^6$ at depth 4,
+before \cls{0c663}, the C2 interaction and depth five for \cls{0db6d}. An honest extrapolation of the
+uncompressed final A3 skeleton is $10^6$--$10^7$ states and $10^7$--$10^8$ product edges. The C tools
+handle that size: the A3 depth-3 product of $1.68\cdot10^8$ edges was built in 100\,s. Whole-product
+LPs and Lean do not, which is why cutting planes and compression matter.
+
+\subsection{Rounding: centre by default, and depth five may be easier}\label{sec:depthfive}
+
+Rounding at the analytic centre should be the default (\cref{fig:centre}). The logs also contain a
+useful contrast.
+\begin{itemize}
+\item At depth five on the 69 classes the slack split is clean: 41\,680 edges below $10^{-13}$, none
+between $10^{-13}$ and $10^{-5}$.
+\item At depth four on D2 it is smeared: 55\,041 edges below $10^{-12}$ and 68\,763 below $10^{-5}$.
+\end{itemize}
+Fewer zero-cost fakes mean a less degenerate face and a larger $s_{\min}$, hence easier rounding. Since
+\cls{0db6d} probably needs depth five anyway, the final A3 certificate may be \emph{easier} to round
+at depth five despite being larger. This is worth a single comparison on one union. With
+\cref{prop:cutting} rounding disappears entirely.
+
+\subsection{Lean}\label{sec:lean}
+
+\begin{itemize}
+\item \emph{Check milestones only.} By \cref{lem:monotone} the A3 theorem subsumes every union. The
+earlier unions took 2.0--2.4 CPU-hours to check, and union D took 14.9\,h of wall time on the laptop. Kernel-check the
+A3 certificate, and a union only when it is a publishable milestone.
+\item \emph{Parallelize on the cluster}, as above.
+\item \emph{Plan for size.} Kernel time scales with the number of checked edges: $1.3\cdot10^6$ for D.
+The final certificate may be 10--100 times larger. Compression (\cref{sec:skeleton}) is also a
+Lean-cost reduction.
+\end{itemize}
+
+% =====================================================================
+\section{New theoretical guidance}\label{sec:theory}
+
+\subsection{The tight set as a contact locus}
+
+Ergodic optimization~\cite{Jenkinson} studies the largest average of a function over invariant
+measures. Its basic tool is a \emph{sub-action}: a function $u$ with $f+u-u\circ T\le\beta(f)$, where
+$\beta(f)$ is the maximal average. Our certificates are exactly this, for the relaxed problem on the
+product graph: $h$ is the sub-action, $\Lambda(\varphi)$ the maximal average, and the tight set of a
+certificate is its \emph{contact locus}. Two results of that theory translate directly.
+\begin{itemize}
+\item \emph{Separating sub-actions.} Among sub-actions, the \emph{separating} ones have the smallest
+contact locus, and they are generic~\cite{GLT}. In our finite setting the analytic-centre certificate
+is separating: its tight edges are exactly $T$ (\cref{lem:onT}). Rounding at the centre is therefore
+the natural choice, not merely a numerical convenience.
+\item \emph{Revelation.} When a sub-action's contact locus is exactly the support of the maximizing
+measures, it ``reveals'' them, and the optimization problem becomes transparent~\cite{Jenkinson}.
+\Cref{conj:genuineedge} says precisely that, at sufficient depth, the separating certificate reveals
+the genuine ground states. At depth four the relaxed problem has extra maximizing measures, the
+dislocation fakes. At depth five they disappear. Depth refines the relaxation until its maximizing set
+is the true one.
+\end{itemize}
+Read this way, M.3 measures how faithful the relaxation is, and \cref{prop:stability} is the
+corresponding quantitative statement: a positive gap off the contact locus.
+
+\subsection{Depth versus memory}\label{sec:depthmemory}
+
+Which non-genuine patterns need more extension depth, and which need more memory? A heuristic
+principle, consistent with everything observed, is illustrated in \cref{fig:depthmemory}.
+\begin{itemize}
+\item A defect \emph{transverse} to the rows (a vertical domain wall, a phase slip between columns)
+crosses each row at one place. The skeleton reads the whole row from the edge, so memory of the phase
+to the left lets the potential detect and charge the mismatch at the crossing. \emph{Memory} handles
+it.
+\item A defect \emph{along} the rows (a horizontal domain wall, or a dislocation squeezed into a row,
+as in the depth-4 bands of M.3) is locally consistent in every three-row band. Its inconsistency shows
+only some rows away. The skeleton sees other rows only through extension, so \emph{depth} handles it,
+once $3+2d$ exceeds the height at which the defect becomes visible.
+\end{itemize}
+This explains why extension depth was the strongest lever: in the A3 sector the zero-cost
+non-genuine patterns are horizontal, namely stripes, stator rows and dislocations. It also suggests a
+measurable quantity. For a non-genuine band, its \emph{obstruction height} is the least depth at which
+all its cycles become slack. On the evidence (dislocations at five, \cls{0db6d}'s bands presumably
+at five), the obstruction heights in A3 are small.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.42,font=\footnotesize]
+\begin{scope}
+\foreach \r in {0,...,7} \foreach \c in {0,...,11} \draw[gray!30] (\c,\r) rectangle ++(1,1);
+\fill[red!25] (6,0) rectangle (7,8);
+\draw[blue!70!black,very thick] (0,3) rectangle (12,5);
+\draw[-{Stealth},blue!70!black,thick] (0,5.6) -- (6,5.6);
+\node[above,blue!70!black] at (3,5.8) {memory};
+\node[below] at (6,-0.4) {transverse defect: memory sees it};
+\end{scope}
+\begin{scope}[xshift=15cm]
+\foreach \r in {0,...,7} \foreach \c in {0,...,11} \draw[gray!30] (\c,\r) rectangle ++(1,1);
+\fill[red!25] (0,3) rectangle (12,4);
+\draw[blue!70!black,very thick] (0,3) rectangle (12,5);
+\draw[blue!70!black,dashed] (0,5) rectangle (12,8);
+\node[right,blue!70!black,align=left] at (12.2,6.5) {depth $d$};
+\node[below] at (6,-0.4) {defect along the rows: depth sees it};
+\end{scope}
+\end{tikzpicture}
+\caption{Depth versus memory. Left: a defect crossing the rows meets each row pair once; reading
+from the edge, the skeleton's memory can compare the two sides. Right: a defect along a row is locally
+consistent within the band; only rows further away reveal it, and the skeleton sees them only through
+extension depth.}
+\label{fig:depthmemory}
+\end{figure}
+
+\subsection{Toward the full problem: two-tier certificates and the defect spectrum}\label{sec:twotier}
+
+Statistical mechanics has a standard way to handle a degenerate ground-state set: a \emph{Peierls
+condition}, meaning every excitation away from the ground states costs energy in proportion to its
+size. It underlies Pirogov--Sinai theory~\cite{PirogovSinai,Sinai}, and Holsztynski and Slawny related
+it to the number of ground states~\cite{HolsztynskiSlawny}. For us the ``ground states'' are the density-$\frac12$
+configurations, all in A3, and the ``excitations'' that matter most are windows outside A3. We
+propose a certificate in two tiers: a deep certificate for the ground-state sector, and a cost per
+defect.
+
+\begin{definition}[reset skeleton]\label{def:reset}
+Let $\Sk_A$ be a skeleton for a window set $A$, with reject states. Its \emph{reset} version
+$\Sk_A^{\circ}$ has the same states plus a flag. When $\Sk_A$ would reject, $\Sk_A^{\circ}$ instead
+restarts from the start state, reading the current letter as the first letter of a new strip, and
+raises the flag. $\Sk_A^{\circ}$ never rejects. For a window set $W\supseteq A$ and a sound pruning
+automaton $P_W$ for $W$ (any automaton accepting every row pair that extends in $W$; the trivial one
+included), the \emph{two-tier skeleton} is $\Sk_A^{\circ}\times P_W$.
+\end{definition}
+
+A reset is exactly what an open strip allows. A run of $A$-type row content that begins after a defect
+looks like a fresh strip whose side column is free. The two-tier skeleton is sound for $W$ (soundness
+rests on $P_W$ alone), and the certified $\varphi_A$ is a warm start on all un-flagged states.
+
+\begin{definition}[defect cost]\label{def:kappa}
+For a certified sector $A$ and a window class $c\notin A$, let $\kappa_A(c)$ be the largest $t\ge0$
+such that the window set $A\cup c$ has an $\eta=0$ certificate, on a fixed skeleton such as the two-tier
+one, for the \emph{modified excess} $\chi_e+t\cdot\mathbf 1[\text{the window of }e\text{ lies in }c]$.
+The \emph{defect spectrum} of $A$ is the list $\{\kappa_A(c)\}_{c\notin A}$.
+\end{definition}
+
+$\kappa_A(c)$ is one LP per class, linear in $(t,\varphi,h)$. If $\kappa_A(c)>0$, then on $A\cup c$
+every configuration in which a fraction $f_c$ of windows lies in $c$ has average excess at most
+$-\kappa_A(c)f_c$: the class is \emph{charged}. If $c$ occurs in a genuine density-$\frac12$
+configuration of $A\cup c$, then $\kappa_A(c)=0$ necessarily, since that configuration is a fake of
+value $0$ which the bonus would push positive. So:
+\begin{itemize}
+\item $\kappa_A(c)>0$ certifies that $c$ is a costly defect relative to $A$;
+\item $\kappa_A(c)=0$ flags either an A4 candidate (a genuinely new ground-state class) or a zero-cost
+junction that the skeleton cannot yet charge;
+\item $\kappa_A(c)=+\infty$ (an unbounded LP) means no configuration of $A\cup c$ uses $c$ at all. The
+base $A$ is then too small to say anything about $c$.
+\end{itemize}
+The second case is exactly what \cls{0x09d4e} was suspected of being.
+
+\begin{conjecture}[Peierls condition for period two]\label{conj:peierls}
+There is a skeleton and a constant $\kappa_0>0$ such that the full window set has an $\eta=0$
+certificate for the modified excess $\chi_e+\kappa_0\cdot\mathbf 1[\text{window}\notin\mathrm{A3}]$.
+By the strip bound this implies that every period-two configuration satisfies
+\[
+\text{density}\ \le\ \tfrac12-\tfrac{\kappa_0}2\,f_{\notin\mathrm{A3}},
+\]
+where $f_{\notin\mathrm{A3}}$ is the frequency of windows outside A3.
+\end{conjecture}
+
+The conjecture is stronger than the period-two conjecture, but it has a structure that can be
+attacked in pieces. The A3 sector is handled by the deep tier, defects by the cost. The defect
+spectrum is computable class by class, and in parallel. It is the right map before any attempt on the
+full set:
+\begin{enumerate}
+\item compute $\kappa(c)$ for all 2\,941 classes outside A3. Screen first relative to a small certified
+core such as the 69 classes (minutes per class, on the evidence of the class screens), then relative to
+A3 for the cheapest classes;
+\item for classes with $\kappa=0$, decode the zero-cost patterns: either genuine (a new class in
+$A_\infty$, refuting $A_\infty=\mathrm{A3}$) or a junction fake to be charged by depth or memory;
+\item compute pairwise costs for the cheapest classes. Two defects can cooperate.
+\end{enumerate}
+
+What success and failure would look like:
+\begin{itemize}
+\item \emph{Success:} all $\kappa(c)$ bounded below and few cooperative exceptions, suggesting a
+full-set certificate with a shallow defect tier.
+\item \emph{Failure:} many zero-cost classes, or cooperative defects forming zero-cost families of
+every size. Then the ground-state set is effectively larger than A3, and \OS{conj:Ainf} fails in the
+form that matters.
+\end{itemize}
+
+% =====================================================================
+\section{Conjectures and questions}\label{sec:conjectures}
+
+Open statements from~\cite{OS,CR} are not repeated unless they changed. \Cref{conj:genuineedge}
+(\cref{sec:tight}) and \cref{conj:peierls} (\cref{sec:twotier}) are stated above.
+
+\begin{conjecture}[A3 at depth five]\label{conj:A3d5}
+The A3 sector has an exact $\eta=0$ certificate on a skeleton of extension depth at most five,
+possibly compressed or refined by finitely many targeted features.
+\end{conjecture}
+
+\emph{Evidence.} 161 of 162 classes have $\eta=0$ at depth four one at a time, and unions up to 134
+classes are certified. \cls{0db6d}'s fake is short, non-genuine, and of the horizontal kind that depth
+charges (\cref{sec:depthmemory}). \emph{Consequence:} the A3 sector theorem, and with it
+$\sup_w\lambda_{\mathrm{A3}}(w)<\infty$ by \cref{cor:bounded}.
+
+\begin{conjecture}[depth-5 rigidity on the 69 classes]\label{conj:rigid5}
+\Cref{conj:genuineedge} holds at depth five on the 69 classes: every one of the 41\,684 tight edges
+lies on a genuine band.
+\end{conjecture}
+
+\begin{question}[obstruction heights]\label{q:height}
+Are the obstruction heights (\cref{sec:depthmemory}) of all non-genuine zero-cost bands in the A3
+sector at most five? Does any family need depth growing with its period? That would be the complex
+case.
+\end{question}
+
+\begin{question}[defect spectrum]\label{q:spectrum}
+Are all defect costs $\kappa_{\mathrm{A3}}(c)$, $c\notin\mathrm{A3}$, positive? Which classes attain
+the minimum? Is \cls{0x09d4e} among the zero-cost ones?
+\end{question}
+
+\begin{question}[compressibility of extension skeletons]\label{q:minimize}
+On union D, how many states does the Moore minimization of $E^{\uparrow}_4\times E^{\downarrow}_4$ for the
+intersection language remove, and does $\eta=0$ survive? Does a pruning/memory split $M\times A$
+(\cref{sec:skeleton}) certify the blowup groups at sizes near D's?
+\end{question}
+
+\begin{question}[entropy of the tight set]\label{q:entropyT}
+What is the spectral radius $\rho_T$ of the depth-5 tight set, and how does $\log\rho_T$ compare with
+the ground-state entropy $\log2/28$ per cell? Equality, suitably normalized, would mean that $T$
+carries no more freedom than the ground states.
+\end{question}
+
+% =====================================================================
+\section{Plan}\label{sec:plan}
+
+\Cref{tab:plan} extends ROADMAP section~5. Costs are rough effort estimates for the project's coding
+agent. ``Decides / stop'' states what each task settles and when to stop.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.06\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}@{}}
+\caption{Tasks. H: hardware; S: sector; T: tight set; F: full problem.}\label{tab:plan}\\
+\toprule
+\# & task & cost & decides / stop \\
+\midrule
+\endfirsthead
+\toprule
+\# & task & cost & decides / stop \\
+\midrule
+\endhead
+H.1 & Move skeleton builds, centre LPs and Lean blocks to the cluster's large-memory node; build
+20--30 Lean blocks at once; Lean only for milestones (\cref{sec:hardware2,sec:lean}) & hours & a union
+end to end in a day \\
+H.2 & GPU floating screen (matrix-free PDHG) of each large union before exact work & days & fakes
+found early; skip exact work on failing unions \\
+\midrule
+S.1 & Union repair by cutting planes, solved exactly over $\Q$ (\cref{prop:cutting,alg:repair}); test
+on D2 and D (known answer), then E1 and H & 1 week & LP rows and wall time against the centre route;
+stop if $|\Gamma|$ exceeds $10^5$ without converging \\
+S.2 & Seeded tight sets (\cref{sec:seeded}) where an LP is still used & days & centre LP avoided in
+most unions \\
+S.3 & Minimize up$\times$down for the intersection language on D (\cref{q:minimize}) & 1 day & $K$
+reduction; $\eta=0$ kept or not \\
+S.4 & Pruning/memory split $M\times A$ for the \cls{0c663}+C2 and six-large groups; separating automata
+with the witness check \CR{alg:sep} & 2 weeks & blowup groups certified at sizes near D's, or not \\
+S.5 & \cls{0db6d}: targeted depth-5 pruning, or depth 5 for the final union; compare rounding at depths 4
+and 5 (\cref{sec:depthfive}) & 1--2 weeks & \cref{conj:A3d5} \\
+S.6 & Final A3 certificate and Lean & weeks & the A3 sector theorem \\
+\midrule
+T.1 & Exact $T$ at depth 5 from the exact centre certificate; $\hat T$ with a generous threshold & days &
+the object of M.3 \\
+T.2 & Genuineness search inside $\hat T$ (\cref{cor:Tsearch}); compute $\rho_T$ first & 1 week & the
+remaining $\sim$3\,500 edges; \cref{conj:rigid5} \\
+T.3 & Constructive coverage from X/Y tilings and rotor-slot families & days & junction detours explained \\
+T.4 & Cycle-slack LP at depth 6 for any detour left uncovered & as needed & charged, or a new kind of
+fake \\
+\midrule
+F.1 & Defect spectrum: $\kappa(c)$ for all 2\,941 classes outside A3, screened on the 69-class core,
+then on A3 (\cref{def:kappa}) & weeks, cluster & \cref{q:spectrum}; A4 candidates \\
+F.2 & Two-tier skeleton (\cref{def:reset}) on A3 plus the cheapest defect classes & weeks & whether a
+shallow defect tier suffices \\
+F.3 & Feature discovery for the full set (program search~\cite{RP24,Novikov25}, \CR{\S8.5}) if F.2
+shows zero-cost junction families & later & -- \\
+\bottomrule
+\end{longtable}
+
+\paragraph{Decision tree.}
+\begin{enumerate}
+\item \emph{H.1 first.} It is cheap and removes the memory ceiling behind several stalls.
+\item \emph{S.1 succeeds} (exact repairs with small LPs): use it for every union and drop the centre
+LP. \emph{It fails} (cycle sets explode): fall back to centre rounding with seeded $\hat T$ (S.2).
+\item \emph{S.3/S.4 keep $K$ near $10^5$} for the blowup groups: proceed to S.6 at depth four or five.
+\emph{They do not:} the final A3 certificate is $10^7$-scale. Run it on the cluster with cutting planes,
+and plan Lean accordingly.
+\item \emph{\cls{0db6d} resists depth five and targeted pruning:} decode its fake again at depth five. If
+its bands are still non-genuine and their obstruction height grows, treat it as evidence for the
+complex case (\cref{tab:signals}).
+\item \emph{After A3:} the defect spectrum (F.1) decides the shape of the full-set attempt. All
+$\kappa>0$ leads to F.2. Zero-cost classes are first decoded (Programme~III).
+\end{enumerate}
+
+% =====================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+The strip programme has done what it was designed to do. A finite-state certificate, checked by one
+linear program for all widths and then by the Lean kernel, now proves density $\le\frac12$ on sectors
+of up to 134 window classes. The tight-set analysis shows that one more level of extension depth turns
+a false structural conjecture into an almost-verified one.
+
+What remains is of two kinds.
+\begin{itemize}
+\item \emph{The A3 sector} is finite and, on all evidence, a matter of computation. The computation
+can be made much cheaper by repairing certificates locally with exact cutting planes, by keeping
+skeletons small, and by moving memory-bound work off the laptop.
+\item \emph{The full problem} is a different scale: 3\,103 classes instead of 162. It needs a principle
+that treats the ground-state sector and the defects differently. The Peierls condition, measured by a
+defect spectrum, is the natural candidate, and it can be tested class by class before anything is
+committed to it.
+\end{itemize}
+
+Throughout, the method keeps its best property: every failure is a concrete fake that can be decoded
+and tested for genuineness. If the programme stalls, it will be visible, and it will say why.
+
+% =====================================================================
+\appendix
+\section{Proofs}\label{app:proofs}
+
+Conventions are those of~\cite{CR}. $\Pi$ is the trimmed product graph and $\Pint$ its interior part.
+Vertex potentials use the longest-path convention: an $\eta=0$ certificate satisfies
+$h(t_e)\ge h(s_e)+w_\varphi(e)$ on interior edges, and $s(e)=h(t_e)-h(s_e)-w_\varphi(e)\ge0$ is the slack
+of~$e$. For a source--sink path $p$ (a transition $u\to u'$) we use the identity
+\CR{eq:pathweight}
+\begin{equation}\label{eq:pw}
+P(u)-P(u')+E(u\to u')=\sum_{e\in p\cap\Pint}w_\varphi(e)+b(p),
+\end{equation}
+where $b(p)$ collects the letter potentials of the first two letters and the end weights $\psi$ at the
+sink edge. Since $\Pi$ is finite, $|b(p)|\le B$ for a constant $B$.
+
+\begin{proof}[Proof of \cref{lem:onT}]
+(i) is \CR{prop:round}(i), a consequence of the Goldman--Tucker theorem~\cite{GoldmanTucker}.
+
+(ii) If $x$ is an optimal fake, its support lies in $T$ by (i), and $Mx=0$ by definition. Conversely,
+choose $(\varphi^\circ,h^\circ)$ in the relative interior of the polyhedron $\Omega$. A relative-interior
+point satisfies with equality exactly the implicit equalities, so $s(e)=0$ precisely for $e\in T$. Let
+$x$ be a normalized nonnegative circulation supported on $T$ with $Mx=0$. Then
+\[
+\sum_ex_ew_{\varphi^\circ}(e)=\sum_ex_e\big(h^\circ(t_e)-h^\circ(s_e)\big)=0,
+\]
+because $x$ is a circulation. On the other hand
+$\sum_ex_ew_{\varphi^\circ}(e)=\sum_ex_e\chi_e+\langle\varphi^\circ,Mx\rangle=\sum_ex_e\chi_e$. So $x$ is a fake
+of value $0=\ETA$, hence optimal by \CR{prop:dual}.
+
+(iii) By \CR{prop:genuine} such a configuration $X$ yields a fake whose support is the union of the
+edge sets of its band cycles, and whose value is $2(\mathrm{density}(X)-\frac12)=0=\ETA$. It is
+optimal, so its support lies in $T$ by~(i).
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:Tsearch}]
+If the restricted search returns with total excess $0$, it has produced a doubly periodic
+configuration of density $\frac12$ containing the band (to be verified exactly in any case). So the
+band is genuine. Conversely, let $X$ be a doubly periodic density-$\frac12$ configuration of horizontal
+period $p$ containing the band. (A slanted period lattice generated by $(p,0)$ and $(s,q)$ also
+contains $(0,pq)$, so rectangular periods exist.) By \cref{lem:onT}(iii) every band cycle of $X$ lies
+in $T\subseteq\hat T$. Hence the sequence of row pairs of $X$ is a path of the restricted transfer, and
+it returns with total excess $0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:stability}]
+For a transition with path $p$, let $v_{\mathrm f}$ and $v_{\mathrm l}$ be its first and last interior
+vertices. Summing $w_\varphi(e)=h(t_e)-h(s_e)-s(e)$ over the interior edges of $p$ and
+using~\eqref{eq:pw},
+\[
+E(u\to u')+\sum_{e\in p\cap\Pint}s(e)=P(u')-P(u)+h(v_{\mathrm l})-h(v_{\mathrm f})+b(p)\le P(u')-P(u)+C^*,
+\]
+with $C^*=2\max|h|+B$. Summing over the $n$ transitions telescopes the potentials. For the second
+statement, each interior step off $T$ contributes at least $s_{\min}$, and there are $fnw$ of them.
+Divide by $nw$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:monotone}]
+(i) A $W$-configuration is a $W'$-configuration. (ii) Every transition with windows in $W$ is one with
+windows in $W'$, so the product graph of $(\Sk',W)$ is a subgraph of that of $(\Sk',W')$, and the edge
+inequalities restrict. $\Sk'$ never rejects a row pair of a $W'$-configuration, hence never one of a
+$W$-configuration, so the restricted certificate is sound. (iii) is the logged data
+(\code{search/logs/strip\_class\_add\_d2.jsonl}).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:complete}]
+(i) A certificate with slack $\eta$ and constant $C$ gives $\lambda_W(w)\le\eta w+C$. Sum the
+certificate inequality around a cycle of the transfer graph $G_w$; the potentials cancel, and the
+average excess per transition is at most $\eta w+C$ \OS{thm:stripbound}. Divide by $w$ and let
+$w\to\infty$.
+
+(ii) By \cref{lem:potentials}, applied to the finite graph $G_k$ with $\eta=\lambda_W(k)$, there is for
+each $k\ge0$ a bounded function $P_k$ on row pairs of width $k+2$ with
+$P_k(u')\ge P_k(u)+E(u\to u')-\lambda_W(k)$ for every valid transition of width~$k$.
+
+Fix $m$, and cut a strip of width $N$ into blocks. Separator columns sit at $s_t=t(m+1)$, block $t$
+occupies columns $s_t,\dots,s_{t+1}$ (interior $s_t+1,\dots,s_t+m$), and a final partial block runs from
+the last separator $s_T\le N$ to column $N+1$ with $m'<m+1$ interior columns. Restricted to a block, a
+valid transition of the strip is a valid transition of width $m$ (or $m'$), because the block's interior
+columns are interior to the strip and its side columns are free. The interior columns of the strip are
+the block interiors together with the $T\le N/(m+1)$ separators $s_1,\dots,s_T$, each of excess at most
+$1$. Put
+\[
+P(u)=\sum_{t<T}P_m(u|_{\text{block }t})+P_{m'}(u|_{\text{last}}).
+\]
+Then
+\[
+P(u')-P(u)\ \ge\ E(u\to u')-T\big(\lambda_W(m)+1\big)-\lambda_W(m')\ \ge\ E(u\to u')-\eta_mN-C_m,
+\]
+with $\eta_m=(\lambda_W(m)+1)^+/(m+1)$ and $C_m=\max_{k\le m}\lambda_W(k)^+$. Also $|P(u)|=O(N)$.
+
+$P$ is a regular potential. Take as states the position modulo $m+1$ together with the letters of the
+current block read so far. When the letter at a separator is read, the block just completed is known
+and contributes $\varphi=P_m(\text{block})$, and the letter starts the next block. The end weight $\psi$
+is $P_{m'}$ of the partial block held in the final state. There are finitely many states and no reject
+states.
+
+(iii) By (i) and (ii), $\eta_{\mathrm{true}}\le\inf_\Sk\ETA(\Sk)\le\inf_m\eta_m$. If
+$\eta_{\mathrm{true}}\ge0$, then $\eta_m\to\eta_{\mathrm{true}}$ because $\lambda_W(m)/m\to\eta_{\mathrm{true}}$,
+and equality follows.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:bounded}]
+With $\eta=0$, (i) of the previous proof gives $\lambda_W(w)\le C$ for every $w$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:cutting}]
+(i) $\Lambda(\varphi)\le0$, checked exactly, means by \CR{prop:elim} that $\varphi$ (with $\psi=0$ and a
+suitable $C$) is an exact $\eta=0$ certificate. (ii) Any $\eta=0$ certificate has $\Lambda\le0$, so
+every cycle has total weight at most $0$, in particular every cycle of $\Gamma$. If such a certificate
+agreed with $\varphi_0$ off $F$, it would be feasible for $\mathrm{CP}(\Gamma)$. (iii) If
+$\Lambda(\varphi)>0$, a maximizing simple cycle has positive total weight under $\varphi$. Every cycle
+of $\Gamma$ has weight at most $0$ under $\varphi$, so this cycle is new. There are finitely many simple
+cycles.
+\end{proof}
+
+% =====================================================================
+\begin{thebibliography}{99}\small
+
+\bibitem{BCOQ}
+F.~Baccelli, G.~Cohen, G.~J. Olsder and J.-P. Quadrat, \emph{Synchronization and Linearity: An Algebra for
+Discrete Event Systems}, Wiley, Chichester, 1992.
+
+\bibitem{Berger}
+R.~Berger, The undecidability of the domino problem, \emph{Mem. Amer. Math. Soc.} \textbf{66} (1966).
+
+\bibitem{SCIP9}
+S.~Bolusani et al., The SCIP Optimization Suite 9.0, preprint (2024), \arxiv{2402.17702}. (SoPlex exact
+mode: \url{https://soplex.zib.de/doc/html/EXACT.php}.)
+
+\bibitem{Butkovic}
+P.~Butkovi\v{c}, \emph{Max-linear Systems: Theory and Algorithms}, Springer, London, 2010.
+
+\bibitem{CFCTW}
+Y.-F. Chen, A.~Farzan, E.~M. Clarke, Y.-K. Tsay and B.-Y. Wang, Learning minimal separating DFA's for
+compositional verification, in \emph{TACAS 2009}, Lecture Notes in Comput. Sci. \textbf{5505},
+Springer, 2009, 31--45.
+
+\bibitem{CCGMQ}
+J.~Cochet-Terrasson, G.~Cohen, S.~Gaubert, M.~McGettrick and J.-P. Quadrat, Numerical computation of
+spectral elements in max-plus algebra, in \emph{Proc. IFAC Conf. System Structure and Control (SSC'98)},
+Nantes, 1998.
+
+\bibitem{Dasdan}
+A.~Dasdan, Experimental analysis of the fastest optimum cycle ratio and mean algorithms, \emph{ACM Trans.
+Des. Autom. Electron. Syst.} \textbf{9} (2004), no.~4, 385--418. \doi{10.1145/1027084.1027085}.
+
+\bibitem{LubbeckeDesrosiers}
+M.~E. L\"ubbecke and J.~Desrosiers, Selected topics in column generation, \emph{Oper. Res.} \textbf{53}
+(2005), no.~6, 1007--1023.
+
+\bibitem{Elkies}
+N.~D. Elkies, The still-life density problem and its generalizations, in \emph{Voronoi's Impact on Modern
+Science, Book~I}, Inst. Math., Kyiv, 1998, 228--253; \arxiv{math/9905194}.
+
+\bibitem{GLT}
+E.~Garibaldi, A.~O. Lopes and Ph.~Thieullen, On calibrated and separating sub-actions, \emph{Bull. Braz.
+Math. Soc. (N.S.)} \textbf{40} (2009), no.~4, 577--602; \arxiv{math/0612593}.
+
+\bibitem{GSW}
+A.~M. Gleixner, D.~E. Steffy and K.~Wolter, Iterative refinement for linear programming, \emph{INFORMS
+J. Comput.} \textbf{28} (2016), no.~3, 449--464. \doi{10.1287/ijoc.2016.0692}.
+
+\bibitem{Hopcroft}
+J.~Hopcroft, An $n\log n$ algorithm for minimizing states in a finite automaton, in \emph{Theory of
+Machines and Computations}, Academic Press, New York, 1971, 189--196.
+
+\bibitem{Jenkinson}
+O.~Jenkinson, Ergodic optimization in dynamical systems, \emph{Ergodic Theory Dynam. Systems}
+\textbf{39} (2019), 2593--2618.
+
+\bibitem{Karp}
+R.~M. Karp, A characterization of the minimum cycle mean in a digraph, \emph{Discrete Math.} \textbf{23}
+(1978), 309--311.
+
+\bibitem{Kelley}
+J.~E. Kelley, Jr., The cutting-plane method for solving convex programs, \emph{J. Soc. Indust. Appl.
+Math.} \textbf{8} (1960), no.~4, 703--712.
+
+\bibitem{GoLDC}
+maomlab, \emph{game\_of\_life\_density\_conjecture}, GitHub repository, commit \code{8395b4a}
+(8 December 2026), \url{https://github.com/maomlab/game_of_life_density_conjecture}.
+
+\bibitem{Moore}
+E.~F. Moore, Gedanken-experiments on sequential machines, in \emph{Automata Studies}, Ann. of Math.
+Stud. \textbf{34}, Princeton Univ. Press, 1956, 129--153.
+
+\bibitem{Neider}
+D.~Neider, Computing minimal separating DFAs and regular invariants using SAT and SMT solvers, in
+\emph{Automated Technology for Verification and Analysis (ATVA 2012)}, Lecture Notes in Comput. Sci.
+\textbf{7561}, Springer, 2012, 354--369.
+
+\bibitem{Novikov25}
+A.~Novikov et al., AlphaEvolve: A coding agent for scientific and algorithmic discovery, preprint (2025),
+\arxiv{2506.13131}.
+
+\bibitem{CR}
+M.~J. O'Meara, Search warm, verify cold: compute, learning and certificates for the period-two density
+conjecture of Conway's Game of Life. An updated roadmap, guidance note, 5 December 2026; in~\cite{GoLDC},
+\code{paper/period2\_compute\_roadmap/}.
+
+\bibitem{OS}
+M.~J. O'Meara, Toward a proof of the period-two density conjecture for Conway's Game of Life. A research
+roadmap: strips and finite-state certificates, the structure of ground states, and transfer principles,
+guidance note, 3 December 2026; in~\cite{GoLDC}, \code{paper/period2\_open\_strips/}.
+
+\bibitem{Robinson}
+R.~M. Robinson, Undecidability and nonperiodicity for tilings of the plane, \emph{Invent. Math.}
+\textbf{12} (1971), 177--209.
+
+\bibitem{RP24}
+B.~Romera-Paredes et al., Mathematical discoveries from program search with large language models,
+\emph{Nature} \textbf{625} (2024), 468--475.
+
+\bibitem{PirogovSinai}
+S.~A. Pirogov and Ya.~G. Sinai, Phase diagrams of classical lattice systems, \emph{Teoret. Mat. Fiz.}
+\textbf{25} (1975), 358--369; continuation, \textbf{26} (1976), 61--76.
+
+\bibitem{Sinai}
+Ya.~G. Sinai, \emph{Theory of Phase Transitions: Rigorous Results}, Pergamon Press, Oxford, 1982.
+
+\bibitem{HolsztynskiSlawny}
+W.~Holsztynski and J.~Slawny, Peierls condition and number of ground states, \emph{Comm. Math. Phys.}
+\textbf{61} (1978), 177--190. \doi{10.1007/BF01609493}.
+
+\bibitem{GoldmanTucker}
+A.~J. Goldman and A.~W. Tucker, Theory of linear programming, in \emph{Linear Inequalities and Related
+Systems}, Ann. of Math. Stud. \textbf{38}, Princeton Univ. Press, 1956, 53--97.
+
+\bibitem{HopcroftUllman}
+J.~E. Hopcroft and J.~D. Ullman, \emph{Introduction to Automata Theory, Languages, and Computation},
+Addison-Wesley, Reading, MA, 1979.
+
+\bibitem{deMouraUllrich}
+L.~de~Moura and S.~Ullrich, The Lean~4 theorem prover and programming language, in \emph{Automated
+Deduction -- CADE 28}, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, 625--635.
+
+\bibitem{HeuleVerwer}
+M.~J.~H. Heule and S.~Verwer, Exact DFA identification using SAT solvers, in \emph{Grammatical Inference:
+Theoretical Results and Applications (ICGI 2010)}, Lecture Notes in Comput. Sci. \textbf{6339},
+Springer, 2010, 66--79.
+
+\bibitem{DantzigWolfe}
+G.~B. Dantzig and P.~Wolfe, Decomposition principle for linear programs, \emph{Oper. Res.} \textbf{8}
+(1960), 101--111.
+
+\bibitem{GulerYe}
+O.~G\"uler and Y.~Ye, Convergence behavior of interior-point algorithms, \emph{Math. Program.}
+\textbf{60} (1993), 215--228.
+
+\end{thebibliography}
+
+\end{document}

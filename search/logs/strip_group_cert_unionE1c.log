@@ -1,3 +1,5 @@
-10 classes, 1393 windows, K 147804: 32098 states with one old partner (771s)
-carried-over phi: exact eta = 0 False (1910s)
-restricted LP (290158 free letter potentials): skipped (1916s)
+10 classes, 1393 windows, K 147804: 32098 states with one old partner (785s)
+carried-over phi: exact eta = 0 False (785s)
+restricted LP (290158 free letter potentials): skipped (791s)
+  SCC_ONLY: 2407517 of 4623838 edges on cycles
+  SYM: {'nvar': 1823483, 'nred': 826354, 'rows': 2407518, 'rows_red': 1147365, 'phi_zero': 461, 'psi_zero': 276, 'fixed_s': 111122, 'fixed_v': 310}

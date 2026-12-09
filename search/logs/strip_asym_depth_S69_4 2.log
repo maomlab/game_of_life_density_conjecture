@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/Users/maom/opt/game_of_life_density_conjecture/search/strip_asym_depth.py", line 37, in <module>
+    main(*sys.argv[1:])
+TypeError: main() missing 1 required positional argument: 'b'

@@ -1,0 +1,2 @@
+{"classes": "S_unionD_d4_classes.json", "extra": "", "depth": 4, "K": 61210, "scc_nontrivial": 242, "states_on_cycles": 44145, "largest": [42752, 20, 20, 20, 20, 20, 20, 20], "seconds": 376}
+{"classes": "support_A2D_3x10.json", "extra": "", "depth": 4, "K": 35473, "scc_nontrivial": 87, "states_on_cycles": 25314, "largest": [24836, 19, 19, 19, 19, 5, 5, 5], "seconds": 362}
