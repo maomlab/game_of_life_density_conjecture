@@ -1,0 +1,2 @@
+{'classes': 'support_A2D_3x10.json', 'extra': '', 'up': 4, 'down': 2, 'K': 17426, 'vertices': 99992, 'edges': 309333, 'seconds_build': 360}
+{'classes': 'support_A2D_3x10.json', 'extra': '', 'up': 4, 'down': 2, 'K': 17426, 'vertices': 99992, 'edges': 309333, 'seconds_build': 360, 'lp_eta': 0.006991263826524088, 'exact_eta': 0.006991266086697578, 'certified': True, 'seconds': 1914}
