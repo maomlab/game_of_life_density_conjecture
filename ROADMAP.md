@@ -262,8 +262,11 @@ Resume only if a decision in section 5 calls for it.
 ## Glossary
 
 - **Pair window**: the 3×3 block around a cell in both generations. **Class**: its orbit under the
-  square's symmetries and exchange of generations. **A3**: the 162 classes seen on density-1/2
-  configurations. **Sector**: configurations whose windows lie in a given set of classes.
+  square's symmetries and exchange of generations. **A3**: the 161 classes seen on density-1/2
+  configurations (`allowed.allowed_table("A3")`). The union target, called "A3" in [SR] and in
+  section 3, is **A3 ∪ {0x09d4e} = 162 classes**: the 69 classes of the 3×10 optimum contain the A4
+  candidate 0x09d4e, so every union does. A sector theorem for the 162 contains the one for A3.
+  **Sector**: configurations whose windows lie in a given set of classes.
 - **Open strip of width w**: rule on columns 1..w, side columns free. **λ(w)**: maximum mean row
   excess.
 - **Skeleton**: a DFA reading a row pair column by column from the strip edge; here the product of

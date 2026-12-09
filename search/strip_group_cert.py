@@ -128,13 +128,34 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
     # eta = 0 face; T^ = edges with slack < 1e-9 there (search/strip_center_cert.py)
     lo[o_phi + fx], hi[o_phi + fx] = -1e3, 1e3
     hi[1] = 1e3
-    res = S._linprog(np.zeros(nvar), A, rhs, lo, hi, 'highspy-ipm')
+    if os.environ.get('SCC_ONLY'):
+        # (2026-12-09) at eta = 0 only cycles constrain phi: keep the rows of edges inside nontrivial
+        # strongly connected components of the product (about half of them); the other edges can
+        # always be made slack (never in T), the exact check reads cycle means only, and lean_form
+        # recomputes h by longest paths
+        from scipy.sparse.csgraph import connected_components
+        G_ = sp.csr_matrix((np.ones(m), (PA.src, PA.dst)), shape=(n, n))
+        _, lab_ = connected_components(G_, directed=True, connection='strong')
+        sz_ = np.bincount(lab_)
+        keep = np.r_[(lab_[PA.src] == lab_[PA.dst]) & (sz_[lab_[PA.src]] > 1), True]
+        print(f'  SCC_ONLY: {int(keep.sum()) - 1} of {m} edges on cycles', flush=True)
+        A_c, rhs_c = A[np.flatnonzero(keep)], rhs[keep]
+        # columns no kept row reads: phi at the carried-over value, h at 0 (keeps the Lean constants small)
+        used = np.zeros(nvar, dtype=bool)
+        used[A_c.indices] = True
+        unused_phi = np.flatnonzero(~used[o_phi:o_psi])
+        lo[o_phi + unused_phi] = hi[o_phi + unused_phi] = phi1[kk_[unused_phi], gg[unused_phi]] / D
+        unused_h = np.flatnonzero(~used[o_h:o_h + n])
+        lo[o_h + unused_h] = hi[o_h + unused_h] = 0.0
+    else:
+        keep, A_c, rhs_c = np.ones(m + 1, dtype=bool), A, rhs
+    res = S._linprog(np.zeros(nvar), A_c, rhs_c, lo, hi, 'highspy-ipm')
     print(f'center LP (eta = 0, zero objective): {res.message} ({time.time() - t0:.0f}s)', flush=True)
     if res.status == 0:
         sl_ = rhs[:m] - A[:m] @ np.asarray(res.x)
-        res.ineqlin.marginals = -np.where(step & (PA.chi != 127) & (sl_ < 1e-9), 1.0, 0.0)
+        res.ineqlin.marginals = -np.where(step & (PA.chi != 127) & keep[:m] & (sl_ < 1e-9), 1.0, 0.0)
         thresh = 0.5
-        ss_ = sl_[step & (PA.chi != 127)]
+        ss_ = sl_[step & (PA.chi != 127) & keep[:m]]
         print('  slack on checked step edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: %s of %d'
               % ([int((ss_ < t).sum()) for t in (1e-12, 1e-9, 1e-7, 1e-5)], len(ss_)), flush=True)
 elif res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'l1':
