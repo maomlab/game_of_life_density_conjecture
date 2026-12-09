@@ -997,6 +997,8 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
                FALLBACK=params.get("fallback", "center"), PYTHONUNBUFFERED="1")
     if params.get("skip_restricted", True):
         env["SKIP_RESTRICTED"] = "1"
+    if params.get("scc_only", True):      # centre LP on edges of cycles only (D2: 4.2 h -> 57 min, same certificate)
+        env["SCC_ONLY"] = "1"
     cmd = [sys.executable, str(root / "search" / "strip_group_cert.py"), str(out), params["group"],
            str(params.get("thresh", 1e-6))]
     lines = []

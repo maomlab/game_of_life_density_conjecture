@@ -32,3 +32,10 @@
   p88: 11 bands; verdicts so far {'unreachable': 499, 'overflow': 83, 'not': 1, 'genuine': 2}; covered 38228 of 41684 (23363s)
   p89: 16 bands; verdicts so far {'unreachable': 513, 'overflow': 85, 'not': 1, 'genuine': 2}; covered 38228 of 41684 (24226s)
   p90: 14 bands; verdicts so far {'unreachable': 522, 'overflow': 90, 'not': 1, 'genuine': 2}; covered 38228 of 41684 (25036s)
+  p91: 87 bands; verdicts so far {'unreachable': 588, 'overflow': 111, 'not': 1, 'genuine': 2}; covered 38228 of 41684 (33685s)
+  p92: 4 bands; verdicts so far {'unreachable': 592, 'overflow': 111, 'not': 1, 'genuine': 2}; covered 38228 of 41684 (33720s)
+  p93: 8 bands; verdicts so far {'unreachable': 599, 'overflow': 111, 'not': 1, 'genuine': 3}; covered 38258 of 41684 (33803s)
+  p94: 15 bands; verdicts so far {'unreachable': 610, 'overflow': 115, 'not': 1, 'genuine': 3}; covered 38258 of 41684 (34758s)
+  p95: 27 bands; verdicts so far {'unreachable': 628, 'overflow': 124, 'not': 1, 'genuine': 3}; covered 38258 of 41684 (49462s)
+  p96: 94 bands; verdicts so far {'unreachable': 686, 'overflow': 160, 'not': 1, 'genuine': 3}; covered 38258 of 41684 (66908s)
+done: covered 38188 -> 38258 of 41684; 3426 tight edges on no genuine band found
