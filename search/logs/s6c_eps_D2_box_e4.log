@@ -1,0 +1,20 @@
+folded LP 69997 rows, 102711 columns; eps-interior LP (69997, 172708) eps 0.0001, box:1e-9:300000
+boxed eps operator: 69997 rows, 52275 y columns + 69997 s; finite y bounds 1
+  it    8192 min slack -3.1e-04  |T^| 6133  T^-T 0  T-T^ 48878  band 20510  max T slack 43 eps  |C| at 1/3/10/100 eps [25444, 64255, 81393, 105386]  (39s)
+  it   16384 min slack -4.8e-05  |T^| 22304  T^-T 0  T-T^ 32707  band 9534  max T slack 55 eps  |C| at 1/3/10/100 eps [37064, 65225, 81009, 105418]  (78s)
+  it   24576 min slack -1.3e-05  |T^| 32704  T^-T 0  T-T^ 22307  band 6284  max T slack 29 eps  |C| at 1/3/10/100 eps [46203, 69375, 82093, 105492]  (116s)
+  it   32768 min slack -6.9e-06  |T^| 37438  T^-T 0  T-T^ 17573  band 7346  max T slack 18 eps  |C| at 1/3/10/100 eps [49823, 71739, 82663, 105492]  (154s)
+  it   40960 min slack -4.0e-06  |T^| 41352  T^-T 0  T-T^ 13659  band 7310  max T slack 13 eps  |C| at 1/3/10/100 eps [48909, 72929, 82887, 105512]  (197s)
+  it   49152 min slack -3.0e-06  |T^| 43364  T^-T 0  T-T^ 11647  band 8649  max T slack 9.2 eps  |C| at 1/3/10/100 eps [49533, 73385, 82911, 105512]  (239s)
+  it   57344 min slack -1.6e-06  |T^| 46468  T^-T 0  T-T^ 8543  band 6497  max T slack 6.1 eps  |C| at 1/3/10/100 eps [54115, 73977, 82963, 105532]  (281s)
+  it   65536 min slack -1.2e-06  |T^| 47951  T^-T 0  T-T^ 7060  band 6399  max T slack 5.2 eps  |C| at 1/3/10/100 eps [53949, 74109, 83013, 105528]  (323s)
+  it   73728 min slack -4.8e-07  |T^| 51693  T^-T 0  T-T^ 3318  band 4921  max T slack 2.2 eps  |C| at 1/3/10/100 eps [56901, 74373, 83093, 105520]  (367s)
+  it   81920 min slack -3.2e-07  |T^| 52917  T^-T 0  T-T^ 2094  band 4657  max T slack 1.8 eps  |C| at 1/3/10/100 eps [58293, 74401, 83113, 105524]  (410s)
+  it   90112 min slack -2.2e-07  |T^| 53967  T^-T 0  T-T^ 1044  band 4225  max T slack 1.5 eps  |C| at 1/3/10/100 eps [56795, 74397, 83129, 105528]  (451s)
+  it   98304 min slack -1.7e-07  |T^| 54361  T^-T 0  T-T^ 650  band 3972  max T slack 1.1 eps  |C| at 1/3/10/100 eps [59847, 74417, 83129, 105528]  (497s)
+  it  106496 min slack -1.3e-08  |T^| 55011  T^-T 0  T-T^ 0  band 0  max T slack 0.00032 eps  |C| at 1/3/10/100 eps [55103, 74459, 83125, 105528]  (543s)
+  pdhg it  112512  kkt 8.19e-10  primal -5.611700000  dual -5.611700000  pres 6.7e-14 dres 2.2e-07  eta 1.37e+00 omega 1.25e+07  restarts 29  0.005s/it  573s
+solve: pdhg kkt 8.19e-10 after 112512 iterations (573s)
+slack on checked edges: min -9.10e-15; counts below 1e-12, 1e-9, eps/10, eps/2, eps*0.99: [55011, 55011, 55011, 55011, 55011] of 255898
+|T^| 55011; |T exact| 55011; T^ minus T 0; T minus T^ 0
+rows with slack strictly between eps/10 and eps: 0 (0 means a clean split)

@@ -368,6 +368,81 @@ class StripOperator:
     cs = ThinOperator.cs
 
 
+class EpsOperator:
+    """The eps-interior LP of S.6c over any single-shard operator ``base`` (min c.y, A y <= b):
+    variables (y, s), rows A y + s <= b, objective c.y - sum s, with the box 0 <= s <= eps handled by
+    projection in the PDHG step (attributes ``lo``, ``hi``) instead of as 2 N extra rows.  The s block
+    of the matrix is the identity, so A and A^T cost one extra vector add.  At an optimum every row
+    with slack >= eps at some feasible point has s = eps and the implicit equalities have s = 0
+    (2026-12-11)."""
+
+    def __init__(self, base, eps, ylo=None, yhi=None):
+        torch = base.torch
+        self.torch, self.base, self.eps = torch, base, float(eps)
+        self.dtype, self.devices, self.dev0 = base.dtype, base.devices, base.dev0
+        assert len(base.shards) == 1
+        self.N, self.n0 = base.N, base.nv
+        self.nv = self.n0 + self.N
+        self.shards = base.shards
+        dev, dt = self.dev0, self.dtype
+        self.b = base.b
+        self.c0 = torch.cat([base.c0, -torch.ones(self.N, dtype=dt, device=dev)])
+        inf = float("inf")
+        yl = torch.full((self.n0,), -inf, dtype=dt, device=dev) if ylo is None else torch.as_tensor(ylo, dtype=dt, device=dev)
+        yh = torch.full((self.n0,), inf, dtype=dt, device=dev) if yhi is None else torch.as_tensor(yhi, dtype=dt, device=dev)
+        self.lo = torch.cat([yl, torch.zeros(self.N, dtype=dt, device=dev)])
+        self.hi = torch.cat([yh, torch.full((self.N,), self.eps, dtype=dt, device=dev)])
+        self.dr = [torch.ones(self.N, dtype=dt, device=dev)]
+        self.dc = torch.ones(self.nv, dtype=dt, device=dev)
+
+    def A(self, x):
+        return [self.base.A(x[:self.n0])[0] + x[self.n0:]]
+
+    def AT(self, mu):
+        return self.torch.cat([self.base.AT(mu), mu[0]])
+
+    def _abs_stats(self, power: float):
+        torch = self.torch
+        self.base.dr, self.base.dc = self.dr, self.dc[:self.n0]
+        rows, col0 = self.base._abs_stats(power)
+        v = self.dr[0] * self.dc[self.n0:]
+        if math.isinf(power):
+            row = torch.maximum(rows[0], v)
+            cs = v
+        else:
+            row = rows[0] + v ** power
+            cs = v ** power
+        return [row], torch.cat([col0, cs])
+
+    precondition = ThinOperator.precondition
+    As = ThinOperator.As
+    ATs = ThinOperator.ATs
+    bs = ThinOperator.bs
+    cs = ThinOperator.cs
+
+
+def _box(op):
+    """(lo, hi) of the operator's primal box in the original scaling, or (None, None) if y is free."""
+    lo, hi = getattr(op, "lo", None), getattr(op, "hi", None)
+    return lo, hi
+
+
+def _dual_terms(op, g):
+    """With reduced cost g = c + A^T mu and the primal box, the dual residual (the part of g no bound
+    multiplier can absorb) and the bound contribution to the dual objective."""
+    lo, hi = _box(op)
+    if lo is None:
+        return g, 0.0
+    torch = op.torch
+    fl, fh = torch.isfinite(lo), torch.isfinite(hi)
+    lam_lo = torch.where(fl, torch.clamp(g, min=0), torch.zeros_like(g))
+    lam_hi = torch.where(fh, torch.clamp(-g, min=0), torch.zeros_like(g))
+    r = g - lam_lo + lam_hi
+    extra = float((torch.where(fl, lo, torch.zeros_like(lo)) * lam_lo).sum()
+                  - (torch.where(fh, hi, torch.zeros_like(hi)) * lam_hi).sum())
+    return r, extra
+
+
 def _dot(a, b):
     return sum(float((x * y).sum()) for x, y in zip(a, b))
 
@@ -397,7 +472,8 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
                    y0=None, mu0=None, verbose: bool = False, log=None, time_limit: float | None = None,
                    ruiz_iters: int = 10, log_every: float = 900.0, checkpoint=None,
                    checkpoint_every: float = 3600.0, omega0: float | None = None,
-                   it0: int = 0, eta0: float | None = None, eta_cap: float | None = None) -> PDHGResult:
+                   it0: int = 0, eta0: float | None = None, eta_cap: float | None = None,
+                   monitor=None, monitor_every: int = 4096) -> PDHGResult:
     """Run restarted PDHG on a preconditioned operator.
 
     Stops when the relative KKT error (primal residual, dual residual and gap, each relative to the
@@ -414,15 +490,25 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
     the KKT error grew after every resume).  ``eta_cap`` bounds the adaptive step: without it, steps
     with a zero dual move (all constraints slack) let the step grow without bound, which overflowed on
     the coupled strip LPs (2026-12-04); the default (None) keeps the old behaviour.
+
+    An operator with attributes ``lo``, ``hi`` (tensors, original scaling, +-inf allowed) has its
+    primal iterate projected onto that box (:class:`EpsOperator`).  ``monitor(y, it)`` is called with
+    the current candidate (original scaling) every ``monitor_every`` iterations.
     """
     torch = op.torch
     t0 = time.time()
     op.precondition(ruiz_iters)
     b, c = op.bs(), op.cs()
     dev0, dt = op.dev0, op.dtype
+    blo, bhi = _box(op)
+    if blo is not None:
+        slo, shi = blo / op.dc, bhi / op.dc
+        proj = lambda v: torch.minimum(torch.maximum(v, slo), shi)   # noqa: E731
+    else:
+        proj = lambda v: v   # noqa: E731
     # scaled iterates: original y = D_c ys, original mu = D_r mus
-    ys = torch.zeros(op.nv, dtype=dt, device=dev0) if y0 is None else \
-        torch.as_tensor(y0, dtype=dt, device=dev0) / op.dc
+    ys = proj(torch.zeros(op.nv, dtype=dt, device=dev0)) if y0 is None else \
+        proj(torch.as_tensor(y0, dtype=dt, device=dev0) / op.dc)
     if mu0 is None:
         mus = [torch.zeros_like(x) for x in b]
     else:
@@ -437,9 +523,10 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
         mu = [dr * m for dr, m in zip(op.dr, musc)]
         ay = op.A(y)
         pres = math.sqrt(sum(float(torch.clamp(r - bb, min=0).pow(2).sum()) for r, bb in zip(ay, op.b)))
-        dres = float(torch.linalg.norm(op.c0 + op.AT(mu)))
+        rd, extra = _dual_terms(op, op.c0 + op.AT(mu))
+        dres = float(torch.linalg.norm(rd))
         pobj = float((op.c0 * y).sum())      # = y[0] for the thin LPs (c0 = e_0)
-        dobj = -_dot(op.b, mu)
+        dobj = -_dot(op.b, mu) + extra
         gap = abs(pobj - dobj)
         rel = max(pres / (1 + nb), dres / (1 + nc), gap / (1 + abs(pobj) + abs(dobj)))
         return rel, pobj, dobj, pres, dres
@@ -468,7 +555,7 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
         # one adaptive step
         while True:
             tau, sigma = eta / omega, eta * omega
-            y_new = ys - tau * (c + ATmu)
+            y_new = proj(ys - tau * (c + ATmu))
             ay = op.As(2 * y_new - ys)
             mu_new = [torch.clamp(m + sigma * (r - bb), min=0) for m, r, bb in zip(mus, ay, b)]
             dy = y_new - ys
@@ -500,6 +587,8 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
         k_avg = kkt(ya, ma)
         use_avg = k_avg[0] < k_cur[0]
         k_c = k_avg if use_avg else k_cur
+        if monitor is not None and it // monitor_every != (it - check_every) // monitor_every:
+            monitor((op.dc * (ya if use_avg else ys)).detach().cpu().numpy(), it)
         hist.append((it, k_c[0], k_c[1], k_c[2], time.time() - t0))
         now = time.time()
         if verbose or (log and (now - t_log >= log_every or k_c[0] <= tol)):
@@ -577,7 +666,8 @@ def solve_operator_halpern(op: ThinOperator, tol: float = 1e-8, max_iter: int = 
                            time_limit: float | None = None, ruiz_iters: int = 10,
                            log_every: float = 900.0, checkpoint=None, checkpoint_every: float = 3600.0,
                            omega0: float | None = None, it0: int = 0, eta0: float | None = None,
-                           reflection: float = 1.0, step_margin: float = 0.95) -> PDHGResult:
+                           reflection: float = 1.0, step_margin: float = 0.95,
+                           monitor=None, monitor_every: int = 4096) -> PDHGResult:
     """Reflected restarted Halpern PDHG (as in cuPDLP+, Lu and Yang 2025), same interface and result
     as :func:`solve_operator`.
 
@@ -596,7 +686,13 @@ def solve_operator_halpern(op: ThinOperator, tol: float = 1e-8, max_iter: int = 
     op.precondition(ruiz_iters)
     b, c = op.bs(), op.cs()
     dev0, dt = op.dev0, op.dtype
-    y = torch.zeros(op.nv, dtype=dt, device=dev0) if y0 is None else torch.as_tensor(y0, dtype=dt, device=dev0) / op.dc
+    blo, bhi = _box(op)
+    if blo is not None:
+        slo, shi = blo / op.dc, bhi / op.dc
+        proj = lambda v: torch.minimum(torch.maximum(v, slo), shi)   # noqa: E731
+    else:
+        proj = lambda v: v   # noqa: E731
+    y = proj(torch.zeros(op.nv, dtype=dt, device=dev0) if y0 is None else torch.as_tensor(y0, dtype=dt, device=dev0) / op.dc)
     if mu0 is None:
         mu = [torch.zeros_like(x) for x in b]
     else:
@@ -610,9 +706,10 @@ def solve_operator_halpern(op: ThinOperator, tol: float = 1e-8, max_iter: int = 
         mm = [dr * m for dr, m in zip(op.dr, musc)]
         ay = op.A(yy)
         pres = math.sqrt(sum(float(torch.clamp(r - bb, min=0).pow(2).sum()) for r, bb in zip(ay, op.b)))
-        dres = float(torch.linalg.norm(op.c0 + op.AT(mm)))
-        pobj = float(yy[0])
-        dobj = -_dot(op.b, mm)
+        rd, extra = _dual_terms(op, op.c0 + op.AT(mm))
+        dres = float(torch.linalg.norm(rd))
+        pobj = float((op.c0 * yy).sum())
+        dobj = -_dot(op.b, mm) + extra
         gap = abs(pobj - dobj)
         return max(pres / (1 + nb), dres / (1 + nc), gap / (1 + abs(pobj) + abs(dobj))), pobj, dobj, pres, dres
 
@@ -634,7 +731,7 @@ def solve_operator_halpern(op: ThinOperator, tol: float = 1e-8, max_iter: int = 
     k_c = kkt(y, mu)
     while it < max_iter:
         tau, sigma = eta / omega, eta * omega
-        yt = y - tau * (c + ATmu)
+        yt = proj(y - tau * (c + ATmu))
         ay = op.As(2 * yt - y)
         mut = [torch.clamp(m + sigma * (r - bb), min=0) for m, r, bb in zip(mu, ay, b)]
         del ay
@@ -646,6 +743,8 @@ def solve_operator_halpern(op: ThinOperator, tol: float = 1e-8, max_iter: int = 
                             + sum(float((a - m).pow(2).sum()) for a, m in zip(mut, mu)) / omega)
             del dy
             k_c = kkt(yt, mut)
+            if monitor is not None and it // monitor_every != (it - check_every) // monitor_every:
+                monitor((op.dc * yt).detach().cpu().numpy(), it)
             now = time.time()
             hist.append((it, k_c[0], k_c[1], k_c[2], now - t0))
             if verbose or (log and (now - t_log >= log_every or k_c[0] <= tol)):

@@ -8,7 +8,8 @@ identify T.  This is what makes a first-order solver usable for the A3 LP (S.6c)
 centre (IPM) is out of reach.
 
 Reports T^ against the exact certificate's T (edges of the product, restricted to the checked rows).
-usage: python3 search/strip_eps_interior.py LP.npz EXACT.npz [EPS] [METHOD (highspy-ipm | pdhg:TOL:MAXIT:v | highspy-pdlp)]"""
+usage: python3 search/strip_eps_interior.py LP.npz EXACT.npz [EPS] [METHOD (highspy-ipm | pdhg:TOL:MAXIT:v | highspy-pdlp
+       | box:TOL:MAXIT | hbox:TOL:MAXIT: s boxed by projection, T^ reported every MONITOR_EVERY iterations)] [OUT.npz]"""
 import os
 import sys
 import time
@@ -36,22 +37,78 @@ c = np.concatenate([np.zeros(nred), -np.ones(mr)])
 lo = np.concatenate([lo_r, np.zeros(mr)])
 hi = np.concatenate([hi_r, np.full(mr, eps / sc)])
 print(f'folded LP {mr} rows, {nred} columns; eps-interior LP {A2.shape} eps {eps:g}, {method}', flush=True)
-res = S._linprog(c, A2, b, lo, hi, method)
-print(f'solve: {res.message} ({time.time() - t0:.0f}s)', flush=True)
-x = P @ np.asarray(res.x)[:nred]
 m = len(z['checked'])
-sl = rhs[:m] - A[:m] @ x
 chk = z['checked'].astype(bool)
 inT = np.zeros(m, dtype=bool)
 inT[T_exact] = True
-s_ = sl[chk]
-print('slack on checked edges: min %.2e; counts below 1e-12, 1e-9, eps/10, eps/2, eps*0.99: %s of %d'
-      % (s_.min(), [int((s_ < t).sum()) for t in (1e-12, 1e-9, eps / 10, eps / 2, eps * 0.99)], len(s_)), flush=True)
-That = chk & (sl < eps / 2)
-print(f'|T^| {int(That.sum())}; |T exact| {int((inT & chk).sum())}; T^ minus T {int((That & ~inT).sum())}; '
-      f'T minus T^ {int((inT & chk & ~That).sum())}', flush=True)
-mid = chk & (sl > eps / 10) & (sl < eps * 0.99)
-print(f'rows with slack strictly between eps/10 and eps: {int(mid.sum())} (0 means a clean split)', flush=True)
+
+
+def report(xr, full=True, tag=''):
+    """T^ = {slack < eps/2} on the checked rows of the unfolded LP against the exact T."""
+    x = P @ xr
+    sl = rhs[:m] - A[:m] @ x
+    s_ = sl[chk]
+    That = chk & (sl < eps / 2)
+    mid = chk & (sl > eps / 10) & (sl < eps * 0.99)
+    if full:
+        print('slack on checked edges: min %.2e; counts below 1e-12, 1e-9, eps/10, eps/2, eps*0.99: %s of %d'
+              % (s_.min(), [int((s_ < t).sum()) for t in (1e-12, 1e-9, eps / 10, eps / 2, eps * 0.99)], len(s_)), flush=True)
+        print(f'|T^| {int(That.sum())}; |T exact| {int((inT & chk).sum())}; T^ minus T {int((That & ~inT).sum())}; '
+              f'T minus T^ {int((inT & chk & ~That).sum())}', flush=True)
+        print(f'rows with slack strictly between eps/10 and eps: {int(mid.sum())} (0 means a clean split)', flush=True)
+    else:
+        # (two-phase test) the largest slack on a T row, in units of eps, and |C_theta| = #{slack < theta eps}:
+        # once C_theta contains T, the eps-LP on the rows C_theta alone has the same tight set T
+        tmax = float(sl[inT & chk].max()) / eps
+        cs = [int((s_ < th * eps).sum()) for th in (1, 3, 10, 100)]
+        print(f'  {tag} min slack {s_.min():.1e}  |T^| {int(That.sum())}  T^-T {int((That & ~inT).sum())}  '
+              f'T-T^ {int((inT & chk & ~That).sum())}  band {int(mid.sum())}  max T slack {tmax:.2g} eps  '
+              f'|C| at 1/3/10/100 eps {cs}  ({time.time() - t0:.0f}s)', flush=True)
+    return x, sl, That
+
+
+if method.split(':')[0] in ('box', 'hbox'):
+    # (2026-12-11) s in [0, eps] by projection (pdhg.EpsOperator) instead of 2 N bound rows; the h / phi
+    # columns keep their finite bounds as a box (the +-1e3 regularization box is dropped)
+    from gol_density import pdhg
+    parts = method.split(':')
+    tol = float(parts[1]) if len(parts) > 1 else 1e-9
+    maxit = int(parts[2]) if len(parts) > 2 else 200000
+    fixed = lo_r == hi_r
+    used = np.zeros(nred, dtype=bool)
+    used[Ar.indices] = True
+    fr = np.flatnonzero(~fixed & used)
+    xfix = np.where(fixed, lo_r, 0.0)
+    bf = b - Ar @ xfix
+    ylo, yhi = lo_r[fr].copy(), hi_r[fr].copy()
+    ylo[ylo <= -1e3 + 1e-9], yhi[yhi >= 1e3 - 1e-9] = -np.inf, np.inf
+    base = pdhg.SparseOperator(Ar[:, fr], bf, np.zeros(len(fr)))
+    op = pdhg.EpsOperator(base, eps, ylo, yhi)
+    print(f'boxed eps operator: {op.N} rows, {len(fr)} y columns + {op.N} s; finite y bounds '
+          f'{int(np.isfinite(ylo).sum() + np.isfinite(yhi).sum())}', flush=True)
+
+    def full_x(v):
+        xr = xfix.copy()
+        xr[fr] = v[:len(fr)]
+        return xr
+
+    snap = os.environ.get('SNAP')           # (SNAP=prefix) save the folded x at every monitor point
+
+    def mon(v, it):
+        xr = full_x(v)
+        report(xr, False, f'it {it:7d}')
+        if snap:
+            np.save(f'{snap}_{it}.npy', xr)
+    every = int(os.environ.get('MONITOR_EVERY', '4096'))
+    solver = pdhg.solve_operator_halpern if parts[0] == 'hbox' else pdhg.solve_operator
+    r = solver(op, tol=tol, max_iter=maxit, verbose=False, log=print, log_every=600.0,
+               monitor=mon, monitor_every=every)
+    print(f'solve: pdhg kkt {r.kkt:.2e} after {r.iterations} iterations ({r.seconds:.0f}s)', flush=True)
+    x, sl, That = report(full_x(r.y))
+else:
+    res = S._linprog(c, A2, b, lo, hi, method)
+    print(f'solve: {res.message} ({time.time() - t0:.0f}s)', flush=True)
+    x, sl, That = report(np.asarray(res.x)[:nred])
 if len(sys.argv) > 5:
     # (OUT.npz) round exactly on T^ as strip_group_cert.py does (search/strip_g3_exact.py), K from KSKEL
     out = sys.argv[5]

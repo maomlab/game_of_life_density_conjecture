@@ -1,0 +1,10 @@
+folded LP 2454366 rows, 1171550 columns; eps-interior LP (2454366, 3625916) eps 0.0001, pdhg:1e-9:400000:v
+  pdhg it    3520  kkt 2.51e-04  primal -245.182703317  dual -245.059342871  pres 1.7e-03 dres 6.4e-02  eta 1.08e+00 omega 8.24e+01  restarts 9  0.173s/it  616s
+  pdhg it    7168  kkt 3.70e-04  primal -245.077061125  dual -244.895282461  pres 9.6e-04 dres 6.4e-03  eta 1.21e+00 omega 2.42e+02  restarts 10  0.165s/it  1217s
+  pdhg it   10880  kkt 9.47e-04  primal -244.552053112  dual -245.016387285  pres 6.1e-05 dres 4.1e-01  eta 1.40e+00 omega 2.08e+04  restarts 13  0.164s/it  1827s
+  pdhg it   14592  kkt 3.98e-04  primal -244.485042555  dual -244.680044254  pres 2.2e-05 dres 3.2e-01  eta 1.39e+00 omega 5.32e+04  restarts 14  0.164s/it  2437s
+  pdhg it   18240  kkt 1.41e-04  primal -244.448096027  dual -244.489104623  pres 8.3e-06 dres 2.2e-01  eta 1.33e+00 omega 5.32e+04  restarts 14  0.166s/it  3044s
+  pdhg it   21952  kkt 2.82e-04  primal -244.441544392  dual -244.409387288  pres 5.8e-06 dres 4.4e-01  eta 1.09e+00 omega 1.44e+05  restarts 15  0.163s/it  3649s
+  pdhg it   25728  kkt 1.66e-04  primal -244.437422110  dual -244.498395510  pres 4.5e-06 dres 2.6e-01  eta 1.35e+00 omega 1.44e+05  restarts 15  0.160s/it  4255s
+  pdhg it   29504  kkt 1.23e-04  primal -244.433982116  dual -244.459423032  pres 3.9e-06 dres 1.9e-01  eta 1.12e+00 omega 1.44e+05  restarts 15  0.161s/it  4862s
+  pdhg it   33024  kkt 4.19e-03  primal -244.429211520  dual -246.492557922  pres 2.8e-06 dres 1.4e+00  eta 1.35e+00 omega 6.19e+05  restarts 16  0.171s/it  5465s
