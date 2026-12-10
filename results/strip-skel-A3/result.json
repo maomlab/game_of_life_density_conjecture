@@ -1,0 +1,96 @@
+{
+ "unit": {
+  "id": "strip-skel-A3",
+  "kind": "strip-skel-size",
+  "why": "Roadmap S.6: the size of the final A3 skeleton decides how the last certificate is computed. Depth-4 product skeletons E4(up) x E4(down), with the number of states on cycles (only those constrain the eta = 0 LP). Laptop data: H (144 classes) K = 101k; E1 = B2 + C2 K = 148k; H + C2 was killed above 10 GB while building the up automaton (2026-12-11); A + C2 + 0c663 K = 775k; A3 without 0c663 and 0db6d has a 296k-state up automaton. Jobs in increasing size; finished jobs are skipped on resubmission.",
+  "params": {
+   "jobs": [
+    {
+     "classes": "hpc/units/data/unionH_144.json",
+     "extra": "0ca65+0ce67+0d46a+0dbe5+0dc6e+0df65+09f6c+0aa55+0ac56+0c2f3",
+     "depth": 4
+    },
+    {
+     "classes": "hpc/units/data/unionH_144.json",
+     "extra": "0c663",
+     "depth": 4
+    },
+    {
+     "classes": "hpc/units/data/unionH_144.json",
+     "extra": "08e47",
+     "depth": 4
+    },
+    {
+     "classes": "hpc/units/data/A3_target_162.json",
+     "extra": "",
+     "depth": 4
+    }
+   ],
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797039245.0,
+   "_job_seconds": 172798.07663440704
+  },
+  "resources": {
+   "partition": "bigmem",
+   "cpus": 4,
+   "mem_gb": 600,
+   "hours": 48
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-10T01:34:06Z",
+  "slurm_job": "28313993",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "63c4c41944bf4ee6af9310134aeed4d4c68491bb",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124"
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "jobs": [
+   {
+    "job": [
+     "unionH_144.json",
+     "0ca65+0ce67+0d46a+0dbe5+0dc6e+0df65+09f6c+0aa55+0ac56+0c2f3",
+     4
+    ],
+    "returncode": 0
+   },
+   {
+    "job": [
+     "unionH_144.json",
+     "0c663",
+     4
+    ],
+    "returncode": 0
+   },
+   {
+    "job": [
+     "unionH_144.json",
+     "08e47",
+     4
+    ],
+    "returncode": 0
+   },
+   {
+    "job": [
+     "A3_target_162.json",
+     "",
+     4
+    ],
+    "returncode": 0
+   }
+  ],
+  "out": "skel_scc.jsonl"
+ },
+ "seconds": 28024.970161914825
+}

@@ -1,0 +1,937 @@
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       4s] hb-torus 7x7+0: 97980 clauses, 246 cubes (246 in this shard), 0 done earlier, 246 to solve
+[     238s] UNSAT in all 246 cubes
+[     238s] hb-torus 7x7+1: 97980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[     566s] UNSAT in all 1024 cubes
+[     567s] hb-torus 7x7+2: 97980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[     956s] UNSAT in all 1024 cubes
+[     957s] hb-torus 7x7+3: 97980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    1270s] UNSAT in all 1024 cubes
+[    1270s] hb-torus 7x7+4: 97980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    1558s] UNSAT in all 1024 cubes
+[    1558s] hb-torus 7x7+5: 97980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    1889s] UNSAT in all 1024 cubes
+[    1890s] hb-torus 7x7+6: 97980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    2145s] UNSAT in all 1024 cubes
+[    2145s] hb-torus 5x10+0: 100890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    2866s] UNSAT in all 1024 cubes
+[    2866s] hb-torus 5x10+1: 100890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3405s] UNSAT in all 1024 cubes
+[    3406s] hb-torus 5x10+2: 100890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3713s] UNSAT in all 1024 cubes
+[    3713s] hb-torus 5x10+3: 100890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3959s] UNSAT in all 1024 cubes
+[    3960s] hb-torus 5x10+4: 100890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    4254s] UNSAT in all 1024 cubes
+[    4255s] hb-torus 5x10+5: 100890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5080s] UNSAT in all 1024 cubes
+[    5081s] hb-torus 5x10+6: 100890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5374s] UNSAT in all 1024 cubes
+[    5374s] hb-torus 5x10+7: 100890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5618s] UNSAT in all 1024 cubes
+[    5619s] hb-torus 5x10+8: 100890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    6001s] UNSAT in all 1024 cubes
+[    6001s] hb-torus 5x10+9: 100890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    6552s] UNSAT in all 1024 cubes
+[    6552s] hb-torus 10x5+0: 100890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    7296s] UNSAT in all 1024 cubes
+[    7296s] hb-torus 10x5+1: 100890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    8022s] UNSAT in all 1024 cubes
+[    8023s] hb-torus 10x5+2: 100890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    8766s] UNSAT in all 1024 cubes
+[    8766s] hb-torus 10x5+3: 100890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    9503s] UNSAT in all 1024 cubes
+[    9504s] hb-torus 10x5+4: 100890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   10209s] UNSAT in all 1024 cubes
+[   10210s] hb-torus 3x17+0: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   10965s] UNSAT in all 1024 cubes
+[   10965s] hb-torus 3x17+1: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   13695s] deadline: 1024 cubes done; resubmit to continue
+[   13696s] UNSAT in all 1024 cubes
+[   13696s] unit finished: ok = True, complete = False (13696s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 3x17+1: 103836 clauses, 1024 cubes (1024 in this shard), 1024 done earlier, 0 to solve
+[       3s] UNSAT in all 1024 cubes
+[       3s] hb-torus 3x17+2: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[     209s] UNSAT in all 1024 cubes
+[     209s] hb-torus 3x17+3: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    1170s] UNSAT in all 1024 cubes
+[    1170s] hb-torus 3x17+4: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    1389s] UNSAT in all 1024 cubes
+[    1389s] hb-torus 3x17+5: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    1669s] UNSAT in all 1024 cubes
+[    1669s] hb-torus 3x17+6: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    2437s] UNSAT in all 1024 cubes
+[    2438s] hb-torus 3x17+7: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3212s] UNSAT in all 1024 cubes
+[    3212s] hb-torus 3x17+8: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3535s] UNSAT in all 1024 cubes
+[    3536s] hb-torus 3x17+9: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3840s] UNSAT in all 1024 cubes
+[    3840s] hb-torus 3x17+10: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    4621s] UNSAT in all 1024 cubes
+[    4621s] hb-torus 3x17+11: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5463s] UNSAT in all 1024 cubes
+[    5464s] hb-torus 3x17+12: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5735s] UNSAT in all 1024 cubes
+[    5735s] hb-torus 3x17+13: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5956s] UNSAT in all 1024 cubes
+[    5957s] hb-torus 3x17+14: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    6826s] UNSAT in all 1024 cubes
+[    6826s] hb-torus 3x17+15: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    7049s] UNSAT in all 1024 cubes
+[    7049s] hb-torus 3x17+16: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   10116s] UNSAT in all 1024 cubes
+[   10117s] hb-torus 17x3+0: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   10157s] UNSAT in all 1024 cubes
+[   10157s] hb-torus 17x3+1: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   10202s] UNSAT in all 1024 cubes
+[   10202s] hb-torus 17x3+2: 103836 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   10247s] UNSAT in all 1024 cubes
+[   10247s] hb-torus 4x13+0: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   10385s] UNSAT in all 1024 cubes
+[   10385s] hb-torus 4x13+1: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   10497s] UNSAT in all 1024 cubes
+[   10498s] hb-torus 4x13+2: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   11326s] UNSAT in all 1024 cubes
+[   11326s] hb-torus 4x13+3: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   11592s] UNSAT in all 1024 cubes
+[   11592s] hb-torus 4x13+4: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   12157s] UNSAT in all 1024 cubes
+[   12158s] hb-torus 4x13+5: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   13044s] UNSAT in all 1024 cubes
+[   13044s] hb-torus 4x13+6: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   13294s] deadline: 999 cubes done; resubmit to continue
+[   13294s] unit finished: ok = True, complete = False (13294s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 4x13+6: 106818 clauses, 1024 cubes (1024 in this shard), 999 done earlier, 25 to solve
+[    1346s] UNSAT in all 1024 cubes
+[    1346s] hb-torus 4x13+7: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    2896s] UNSAT in all 1024 cubes
+[    2897s] hb-torus 4x13+8: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3766s] UNSAT in all 1024 cubes
+[    3766s] hb-torus 4x13+9: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    4478s] UNSAT in all 1024 cubes
+[    4478s] hb-torus 4x13+10: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    4742s] UNSAT in all 1024 cubes
+[    4742s] hb-torus 4x13+11: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5442s] UNSAT in all 1024 cubes
+[    5442s] hb-torus 4x13+12: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5514s] UNSAT in all 1024 cubes
+[    5515s] hb-torus 13x4+0: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5605s] UNSAT in all 1024 cubes
+[    5605s] hb-torus 13x4+1: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5699s] UNSAT in all 1024 cubes
+[    5699s] hb-torus 13x4+2: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5827s] UNSAT in all 1024 cubes
+[    5827s] hb-torus 13x4+3: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5939s] UNSAT in all 1024 cubes
+[    5939s] hb-torus 3x18+0: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       4s] hb-torus 4x13+6: 106818 clauses, 1024 cubes (1024 in this shard), 999 done earlier, 25 to solve
+[    1170s] UNSAT in all 1024 cubes
+[    1170s] hb-torus 4x13+7: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    2403s] UNSAT in all 1024 cubes
+[    2404s] hb-torus 4x13+8: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3330s] UNSAT in all 1024 cubes
+[    3331s] hb-torus 4x13+9: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3929s] UNSAT in all 1024 cubes
+[    3929s] hb-torus 4x13+10: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    4192s] UNSAT in all 1024 cubes
+[    4193s] hb-torus 4x13+11: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    4691s] UNSAT in all 1024 cubes
+[    4691s] hb-torus 4x13+12: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    4755s] UNSAT in all 1024 cubes
+[    4756s] hb-torus 13x4+0: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    4820s] UNSAT in all 1024 cubes
+[    4820s] hb-torus 13x4+1: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    4894s] UNSAT in all 1024 cubes
+[    4894s] hb-torus 13x4+2: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    4964s] UNSAT in all 1024 cubes
+[    4965s] hb-torus 13x4+3: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5089s] UNSAT in all 1024 cubes
+[    5089s] hb-torus 3x18+0: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   11933s] UNSAT in all 1024 cubes
+[   11933s] hb-torus 3x18+1: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   13247s] deadline: 1010 cubes done; resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       4s] hb-torus 3x18+1: 112890 clauses, 1024 cubes (1024 in this shard), 1010 done earlier, 14 to solve
+[    5600s] UNSAT in all 1024 cubes
+[    5600s] hb-torus 3x18+2: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    6460s] UNSAT in all 1024 cubes
+[    6460s] hb-torus 3x18+3: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   11553s] UNSAT in all 1024 cubes
+[   11553s] hb-torus 3x18+4: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   12292s] UNSAT in all 1024 cubes
+[   12293s] hb-torus 3x18+5: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   13244s] UNSAT in all 1024 cubes
+[   13244s] hb-torus 3x18+6: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[   13246s] deadline: 5 cubes done; resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       4s] hb-torus 3x18+6: 112890 clauses, 1024 cubes (1024 in this shard), 5 done earlier, 1019 to solve (1019 leaves; 0 splits earlier); budget 1800 s per leaf
+[     904s]   1008 leaves UNSAT, 0 splits, 11 leaves open (11 top-level cubes), 11 running
+[    1334s] UNSAT in all 1024 cubes (0 splits, longest leaf 1295 s)
+[    1334s] hb-torus 3x18+7: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    2234s]   1008 leaves UNSAT, 0 splits, 16 leaves open (16 top-level cubes), 16 running
+[    3048s] UNSAT in all 1024 cubes (0 splits, longest leaf 1638 s)
+[    3049s] hb-torus 3x18+8: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    3949s]   1018 leaves UNSAT, 0 splits, 6 leaves open (6 top-level cubes), 6 running
+[    4158s] UNSAT in all 1024 cubes (0 splits, longest leaf 1082 s)
+[    4159s] hb-torus 3x18+9: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    5059s]   1018 leaves UNSAT, 0 splits, 6 leaves open (6 top-level cubes), 6 running
+[    5275s] UNSAT in all 1024 cubes (0 splits, longest leaf 1102 s)
+[    5276s] hb-torus 3x18+10: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    6176s]   1018 leaves UNSAT, 0 splits, 6 leaves open (6 top-level cubes), 6 running
+[    6375s] UNSAT in all 1024 cubes (0 splits, longest leaf 1079 s)
+[    6375s] hb-torus 3x18+11: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    7275s]   1006 leaves UNSAT, 0 splits, 18 leaves open (18 top-level cubes), 18 running
+[    8143s] UNSAT in all 1024 cubes (0 splits, longest leaf 1693 s)
+[    8143s] hb-torus 3x18+12: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    9043s]   1014 leaves UNSAT, 0 splits, 10 leaves open (10 top-level cubes), 10 running
+[    9486s] UNSAT in all 1024 cubes (0 splits, longest leaf 1305 s)
+[    9486s] hb-torus 3x18+13: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   10386s]   1021 leaves UNSAT, 0 splits, 3 leaves open (3 top-level cubes), 3 running
+[   10453s] UNSAT in all 1024 cubes (0 splits, longest leaf 966 s)
+[   10454s] hb-torus 3x18+14: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   11181s] UNSAT in all 1024 cubes (0 splits, longest leaf 718 s)
+[   11182s] hb-torus 3x18+15: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   12082s]   1007 leaves UNSAT, 0 splits, 17 leaves open (17 top-level cubes), 17 running
+[   12982s]   1017 leaves UNSAT, 0 splits, 7 leaves open (7 top-level cubes), 7 running
+[   13247s] deadline: 1017 cubes done, 7 leaves open (7 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 3x18+15: 112890 clauses, 1024 cubes (1024 in this shard), 1017 done earlier, 7 to solve (7 leaves; 7 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 7 leaves open (7 top-level cubes), 7 running
+[    1803s]   1 leaves UNSAT, 0 splits, 6 leaves open (6 top-level cubes), 6 running
+[    2703s]   7 leaves UNSAT, 6 splits, 6 leaves open (6 top-level cubes), 6 running
+[    3603s]   10 leaves UNSAT, 6 splits, 3 leaves open (3 top-level cubes), 3 running
+[    4503s]   13 leaves UNSAT, 9 splits, 3 leaves open (3 top-level cubes), 3 running
+[    5403s]   15 leaves UNSAT, 9 splits, 1 leaves open (1 top-level cubes), 1 running
+[    6303s]   16 leaves UNSAT, 10 splits, 1 leaves open (1 top-level cubes), 1 running
+[    6456s] UNSAT in all 1024 cubes (17 splits, longest leaf 1738 s)
+[    6456s] hb-torus 3x18+16: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    7312s] UNSAT in all 1024 cubes (0 splits, longest leaf 853 s)
+[    7312s] hb-torus 3x18+17: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    8212s]   1002 leaves UNSAT, 0 splits, 22 leaves open (22 top-level cubes), 22 running
+[    9112s]   1010 leaves UNSAT, 0 splits, 14 leaves open (14 top-level cubes), 14 running
+[   10012s]   1024 leaves UNSAT, 14 splits, 14 leaves open (14 top-level cubes), 14 running
+[   10912s]   1025 leaves UNSAT, 15 splits, 14 leaves open (13 top-level cubes), 12 running
+[   11812s]   1038 leaves UNSAT, 27 splits, 13 leaves open (13 top-level cubes), 13 running
+[   12713s]   1041 leaves UNSAT, 28 splits, 11 leaves open (10 top-level cubes), 9 running
+[   13247s] deadline: 1014 cubes done, 12 leaves open (37 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       4s] hb-torus 3x18+17: 112890 clauses, 1024 cubes (1024 in this shard), 1014 done earlier, 10 to solve (12 leaves; 37 splits earlier); budget 1800 s per leaf
+[     904s]   1 leaves UNSAT, 0 splits, 11 leaves open (10 top-level cubes), 11 running
+[    1804s]   2 leaves UNSAT, 0 splits, 10 leaves open (10 top-level cubes), 10 running
+[    2704s]   10 leaves UNSAT, 10 splits, 12 leaves open (10 top-level cubes), 12 running
+[    3604s]   13 leaves UNSAT, 11 splits, 10 leaves open (9 top-level cubes), 8 running
+[    4504s]   22 leaves UNSAT, 19 splits, 9 leaves open (9 top-level cubes), 9 running
+[    5404s]   24 leaves UNSAT, 20 splits, 14 leaves open (7 top-level cubes), 6 running
+[    6304s]   70 leaves UNSAT, 26 splits, 10 leaves open (7 top-level cubes), 10 running
+[    7204s]   76 leaves UNSAT, 26 splits, 4 leaves open (4 top-level cubes), 4 running
+[    8104s]   104 leaves UNSAT, 30 splits, 4 leaves open (4 top-level cubes), 4 running
+[    8808s] UNSAT in all 1024 cubes (67 splits, longest leaf 1667 s)
+[    8808s] hb-torus 6x9+0: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    9708s]   1019 leaves UNSAT, 0 splits, 5 leaves open (5 top-level cubes), 5 running
+[   10139s] UNSAT in all 1024 cubes (0 splits, longest leaf 1314 s)
+[   10139s] hb-torus 6x9+1: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   11039s]   1019 leaves UNSAT, 0 splits, 5 leaves open (5 top-level cubes), 5 running
+[   11226s] UNSAT in all 1024 cubes (0 splits, longest leaf 1080 s)
+[   11226s] hb-torus 6x9+2: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   12126s]   1019 leaves UNSAT, 0 splits, 5 leaves open (5 top-level cubes), 5 running
+[   12629s] UNSAT in all 1024 cubes (0 splits, longest leaf 1380 s)
+[   12629s] hb-torus 6x9+3: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   13248s] deadline: 1009 cubes done, 15 leaves open (0 splits); resubmit to continue
+[   13248s] unit finished: ok = True, complete = False (13248s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       4s] hb-torus 6x9+3: 112890 clauses, 1024 cubes (1024 in this shard), 1009 done earlier, 15 to solve (15 leaves; 0 splits earlier); budget 1800 s per leaf
+[     904s]   6 leaves UNSAT, 0 splits, 9 leaves open (9 top-level cubes), 9 running
+[    1194s] UNSAT in all 1024 cubes (0 splits, longest leaf 1190 s)
+[    1194s] hb-torus 6x9+4: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    2094s]   1008 leaves UNSAT, 0 splits, 16 leaves open (16 top-level cubes), 16 running
+[    2752s] UNSAT in all 1024 cubes (0 splits, longest leaf 1486 s)
+[    2752s] hb-torus 6x9+5: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    3652s]   1008 leaves UNSAT, 0 splits, 16 leaves open (16 top-level cubes), 16 running
+[    4358s] UNSAT in all 1024 cubes (0 splits, longest leaf 1517 s)
+[    4359s] hb-torus 6x9+6: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    5259s]   1013 leaves UNSAT, 0 splits, 11 leaves open (11 top-level cubes), 11 running
+[    5748s] UNSAT in all 1024 cubes (0 splits, longest leaf 1356 s)
+[    5749s] hb-torus 6x9+7: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    6649s]   1020 leaves UNSAT, 0 splits, 4 leaves open (4 top-level cubes), 4 running
+[    6816s] UNSAT in all 1024 cubes (0 splits, longest leaf 1046 s)
+[    6816s] hb-torus 6x9+8: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    7716s]   1023 leaves UNSAT, 0 splits, 1 leaves open (1 top-level cubes), 1 running
+[    7772s] UNSAT in all 1024 cubes (0 splits, longest leaf 941 s)
+[    7772s] hb-torus 9x6+0: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    8672s]   1019 leaves UNSAT, 0 splits, 5 leaves open (5 top-level cubes), 5 running
+[    8856s] UNSAT in all 1024 cubes (0 splits, longest leaf 1068 s)
+[    8856s] hb-torus 9x6+1: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    9756s]   1020 leaves UNSAT, 0 splits, 4 leaves open (4 top-level cubes), 4 running
+[    9868s] UNSAT in all 1024 cubes (0 splits, longest leaf 997 s)
+[    9868s] hb-torus 9x6+2: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   10768s]   1020 leaves UNSAT, 0 splits, 4 leaves open (4 top-level cubes), 4 running
+[   10927s] UNSAT in all 1024 cubes (0 splits, longest leaf 1043 s)
+[   10928s] hb-torus 9x6+3: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   11828s]   1019 leaves UNSAT, 0 splits, 5 leaves open (5 top-level cubes), 5 running
+[   11974s] UNSAT in all 1024 cubes (0 splits, longest leaf 1032 s)
+[   11974s] hb-torus 9x6+4: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   12874s]   1018 leaves UNSAT, 0 splits, 6 leaves open (6 top-level cubes), 6 running
+[   13142s] UNSAT in all 1024 cubes (0 splits, longest leaf 1149 s)
+[   13142s] hb-torus 9x6+5: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   13247s] deadline: 998 cubes done, 26 leaves open (0 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       4s] hb-torus 9x6+5: 112890 clauses, 1024 cubes (1024 in this shard), 998 done earlier, 26 to solve (26 leaves; 0 splits earlier); budget 1800 s per leaf
+[     904s]   24 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[    1004s] UNSAT in all 1024 cubes (0 splits, longest leaf 999 s)
+[    1004s] hb-torus 18x3+0: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    1122s] UNSAT in all 1024 cubes (0 splits, longest leaf 117 s)
+[    1123s] hb-torus 18x3+1: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    1197s] UNSAT in all 1024 cubes (0 splits, longest leaf 73 s)
+[    1198s] hb-torus 18x3+2: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    1314s] UNSAT in all 1024 cubes (0 splits, longest leaf 114 s)
+[    1314s] hb-torus 5x11+0: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    2214s]   1002 leaves UNSAT, 0 splits, 22 leaves open (22 top-level cubes), 22 running
+[    3114s]   1010 leaves UNSAT, 0 splits, 14 leaves open (14 top-level cubes), 14 running
+[    4014s]   1024 leaves UNSAT, 14 splits, 14 leaves open (14 top-level cubes), 14 running
+[    4914s]   1027 leaves UNSAT, 15 splits, 12 leaves open (11 top-level cubes), 10 running
+[    5814s]   1036 leaves UNSAT, 25 splits, 13 leaves open (11 top-level cubes), 13 running
+[    6714s]   1039 leaves UNSAT, 26 splits, 11 leaves open (10 top-level cubes), 9 running
+[    7614s]   1047 leaves UNSAT, 35 splits, 12 leaves open (10 top-level cubes), 12 running
+[    8514s]   1049 leaves UNSAT, 36 splits, 11 leaves open (9 top-level cubes), 9 running
+[    9414s]   1057 leaves UNSAT, 44 splits, 11 leaves open (9 top-level cubes), 11 running
+[   10314s]   1061 leaves UNSAT, 45 splits, 8 leaves open (7 top-level cubes), 6 running
+[   11214s]   1067 leaves UNSAT, 51 splits, 8 leaves open (7 top-level cubes), 8 running
+[   12114s]   1072 leaves UNSAT, 52 splits, 10 leaves open (3 top-level cubes), 2 running
+[   13014s]   1093 leaves UNSAT, 54 splits, 3 leaves open (3 top-level cubes), 3 running
+[   13247s] deadline: 1021 cubes done, 3 leaves open (54 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 5x11+0: 115980 clauses, 1024 cubes (1024 in this shard), 1021 done earlier, 3 to solve (3 leaves; 54 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 3 leaves open (3 top-level cubes), 3 running
+[    1804s]   2 leaves UNSAT, 1 splits, 8 leaves open (1 top-level cubes), 0 running
+[    2704s]   9 leaves UNSAT, 1 splits, 1 leaves open (1 top-level cubes), 1 running
+[    2979s] UNSAT in all 1024 cubes (55 splits, longest leaf 1351 s)
+[    2979s] hb-torus 5x11+1: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    3879s]   1012 leaves UNSAT, 0 splits, 12 leaves open (12 top-level cubes), 12 running
+[    4713s] UNSAT in all 1024 cubes (0 splits, longest leaf 1727 s)
+[    4713s] hb-torus 5x11+2: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    5613s]   1010 leaves UNSAT, 0 splits, 14 leaves open (14 top-level cubes), 14 running
+[    6513s]   1023 leaves UNSAT, 0 splits, 1 leaves open (1 top-level cubes), 1 running
+[    7413s]   1024 leaves UNSAT, 1 splits, 1 leaves open (1 top-level cubes), 1 running
+[    8313s]   1024 leaves UNSAT, 1 splits, 1 leaves open (1 top-level cubes), 1 running
+[    9213s]   1025 leaves UNSAT, 2 splits, 1 leaves open (1 top-level cubes), 1 running
+[    9650s] UNSAT in all 1024 cubes (2 splits, longest leaf 1676 s)
+[    9650s] hb-torus 5x11+3: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   10550s]   1016 leaves UNSAT, 0 splits, 8 leaves open (8 top-level cubes), 8 running
+[   10768s] UNSAT in all 1024 cubes (0 splits, longest leaf 1109 s)
+[   10769s] hb-torus 5x11+4: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   11669s]   1013 leaves UNSAT, 0 splits, 11 leaves open (11 top-level cubes), 11 running
+[   12280s] UNSAT in all 1024 cubes (0 splits, longest leaf 1476 s)
+[   12280s] hb-torus 5x11+5: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   13180s]   1004 leaves UNSAT, 0 splits, 20 leaves open (20 top-level cubes), 20 running
+[   13246s] deadline: 1007 cubes done, 17 leaves open (0 splits); resubmit to continue
+[   13246s] unit finished: ok = True, complete = False (13246s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 5x11+5: 115980 clauses, 1024 cubes (1024 in this shard), 1007 done earlier, 17 to solve (17 leaves; 0 splits earlier); budget 1800 s per leaf
+[     903s]   1 leaves UNSAT, 0 splits, 16 leaves open (16 top-level cubes), 16 running
+[    1706s] UNSAT in all 1024 cubes (0 splits, longest leaf 1703 s)
+[    1707s] hb-torus 5x11+6: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    2607s]   1007 leaves UNSAT, 0 splits, 17 leaves open (17 top-level cubes), 17 running
+[    3459s] UNSAT in all 1024 cubes (0 splits, longest leaf 1683 s)
+[    3460s] hb-torus 5x11+7: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    4360s]   1011 leaves UNSAT, 0 splits, 13 leaves open (13 top-level cubes), 13 running
+[    4893s] UNSAT in all 1024 cubes (0 splits, longest leaf 1392 s)
+[    4893s] hb-torus 5x11+8: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    5793s]   1016 leaves UNSAT, 0 splits, 8 leaves open (8 top-level cubes), 8 running
+[    6154s] UNSAT in all 1024 cubes (0 splits, longest leaf 1253 s)
+[    6154s] hb-torus 5x11+9: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    7054s]   1010 leaves UNSAT, 0 splits, 14 leaves open (14 top-level cubes), 14 running
+[    7954s]   1022 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[    8854s]   1024 leaves UNSAT, 2 splits, 2 leaves open (2 top-level cubes), 2 running
+[    9754s]   1024 leaves UNSAT, 2 splits, 2 leaves open (2 top-level cubes), 2 running
+[   10654s]   1025 leaves UNSAT, 4 splits, 3 leaves open (2 top-level cubes), 3 running
+[   11379s] UNSAT in all 1024 cubes (4 splits, longest leaf 1616 s)
+[   11379s] hb-torus 5x11+10: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   12279s]   1013 leaves UNSAT, 0 splits, 11 leaves open (11 top-level cubes), 11 running
+[   13179s]   1022 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[   13247s] deadline: 1022 cubes done, 2 leaves open (2 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 5x11+10: 115980 clauses, 1024 cubes (1024 in this shard), 1022 done earlier, 2 to solve (2 leaves; 2 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[    1803s]   0 leaves UNSAT, 2 splits, 4 leaves open (2 top-level cubes), 0 running
+[    2703s]   1 leaves UNSAT, 2 splits, 3 leaves open (2 top-level cubes), 3 running
+[    3574s] UNSAT in all 1024 cubes (4 splits, longest leaf 1770 s)
+[    3574s] hb-torus 11x5+0: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    4474s]   1004 leaves UNSAT, 0 splits, 20 leaves open (20 top-level cubes), 20 running
+[    5374s]   1017 leaves UNSAT, 0 splits, 7 leaves open (7 top-level cubes), 7 running
+[    6274s]   1024 leaves UNSAT, 7 splits, 7 leaves open (7 top-level cubes), 7 running
+[    7174s]   1024 leaves UNSAT, 8 splits, 8 leaves open (7 top-level cubes), 6 running
+[    8074s]   1027 leaves UNSAT, 14 splits, 11 leaves open (7 top-level cubes), 11 running
+[    8974s]   1032 leaves UNSAT, 15 splits, 7 leaves open (6 top-level cubes), 5 running
+[    9874s]   1036 leaves UNSAT, 20 splits, 8 leaves open (6 top-level cubes), 8 running
+[   10774s]   1040 leaves UNSAT, 20 splits, 4 leaves open (4 top-level cubes), 4 running
+[   11674s]   1044 leaves UNSAT, 24 splits, 4 leaves open (4 top-level cubes), 4 running
+[   12574s]   1046 leaves UNSAT, 24 splits, 2 leaves open (2 top-level cubes), 2 running
+[   13247s] deadline: 1022 cubes done, 2 leaves open (26 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 11x5+0: 115980 clauses, 1024 cubes (1024 in this shard), 1022 done earlier, 2 to solve (2 leaves; 26 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[    1803s]   1 leaves UNSAT, 1 splits, 8 leaves open (1 top-level cubes), 0 running
+[    2703s]   8 leaves UNSAT, 1 splits, 1 leaves open (1 top-level cubes), 1 running
+[    3206s] UNSAT in all 1024 cubes (27 splits, longest leaf 1402 s)
+[    3206s] hb-torus 11x5+1: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    4106s]   1004 leaves UNSAT, 0 splits, 20 leaves open (20 top-level cubes), 20 running
+[    5006s]   1017 leaves UNSAT, 0 splits, 7 leaves open (7 top-level cubes), 7 running
+[    5906s]   1024 leaves UNSAT, 7 splits, 7 leaves open (7 top-level cubes), 7 running
+[    6806s]   1024 leaves UNSAT, 7 splits, 7 leaves open (7 top-level cubes), 7 running
+[    7706s]   1027 leaves UNSAT, 14 splits, 11 leaves open (7 top-level cubes), 11 running
+[    8606s]   1032 leaves UNSAT, 14 splits, 6 leaves open (6 top-level cubes), 6 running
+[    9506s]   1037 leaves UNSAT, 20 splits, 7 leaves open (6 top-level cubes), 7 running
+[   10406s]   1039 leaves UNSAT, 20 splits, 5 leaves open (5 top-level cubes), 5 running
+[   11306s]   1044 leaves UNSAT, 25 splits, 5 leaves open (5 top-level cubes), 5 running
+[   12206s]   1047 leaves UNSAT, 25 splits, 2 leaves open (2 top-level cubes), 2 running
+[   13106s]   1049 leaves UNSAT, 27 splits, 2 leaves open (2 top-level cubes), 2 running
+[   13247s] deadline: 1022 cubes done, 2 leaves open (27 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 11x5+1: 115980 clauses, 1024 cubes (1024 in this shard), 1022 done earlier, 2 to solve (2 leaves; 27 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[    1803s]   1 leaves UNSAT, 1 splits, 8 leaves open (1 top-level cubes), 0 running
+[    2703s]   8 leaves UNSAT, 1 splits, 1 leaves open (1 top-level cubes), 1 running
+[    3214s] UNSAT in all 1024 cubes (28 splits, longest leaf 1411 s)
+[    3214s] hb-torus 11x5+2: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    4115s]   1004 leaves UNSAT, 0 splits, 20 leaves open (20 top-level cubes), 20 running
+[    5015s]   1017 leaves UNSAT, 0 splits, 7 leaves open (7 top-level cubes), 7 running
+[    5915s]   1024 leaves UNSAT, 7 splits, 7 leaves open (7 top-level cubes), 7 running
+[    6815s]   1024 leaves UNSAT, 7 splits, 7 leaves open (7 top-level cubes), 7 running
+[    7715s]   1028 leaves UNSAT, 14 splits, 10 leaves open (7 top-level cubes), 10 running
+[    8615s]   1032 leaves UNSAT, 15 splits, 7 leaves open (6 top-level cubes), 5 running
+[    9515s]   1037 leaves UNSAT, 19 splits, 6 leaves open (5 top-level cubes), 6 running
+[   10415s]   1038 leaves UNSAT, 20 splits, 6 leaves open (5 top-level cubes), 4 running
+[   11315s]   1042 leaves UNSAT, 24 splits, 6 leaves open (5 top-level cubes), 6 running
+[   12215s]   1046 leaves UNSAT, 25 splits, 3 leaves open (2 top-level cubes), 1 running
+[   13115s]   1048 leaves UNSAT, 26 splits, 2 leaves open (2 top-level cubes), 2 running
+[   13246s] deadline: 1022 cubes done, 2 leaves open (26 splits); resubmit to continue
+[   13246s] unit finished: ok = True, complete = False (13246s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       4s] hb-torus 11x5+2: 115980 clauses, 1024 cubes (1024 in this shard), 1022 done earlier, 2 to solve (2 leaves; 26 splits earlier); budget 1800 s per leaf
+[     904s]   0 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[    1804s]   1 leaves UNSAT, 1 splits, 8 leaves open (1 top-level cubes), 8 running
+[    2704s]   8 leaves UNSAT, 1 splits, 1 leaves open (1 top-level cubes), 1 running
+[    3116s] UNSAT in all 1024 cubes (27 splits, longest leaf 1312 s)
+[    3117s] hb-torus 11x5+3: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    4017s]   1006 leaves UNSAT, 0 splits, 18 leaves open (18 top-level cubes), 18 running
+[    4917s]   1017 leaves UNSAT, 1 splits, 8 leaves open (7 top-level cubes), 6 running
+[    5817s]   1024 leaves UNSAT, 7 splits, 7 leaves open (7 top-level cubes), 7 running
+[    6717s]   1024 leaves UNSAT, 8 splits, 8 leaves open (7 top-level cubes), 6 running
+[    7617s]   1027 leaves UNSAT, 14 splits, 11 leaves open (7 top-level cubes), 11 running
+[    8517s]   1032 leaves UNSAT, 15 splits, 7 leaves open (6 top-level cubes), 5 running
+[    9417s]   1036 leaves UNSAT, 20 splits, 8 leaves open (6 top-level cubes), 8 running
+[   10317s]   1039 leaves UNSAT, 20 splits, 5 leaves open (5 top-level cubes), 5 running
+[   11217s]   1044 leaves UNSAT, 25 splits, 5 leaves open (5 top-level cubes), 5 running
+[   12117s]   1047 leaves UNSAT, 25 splits, 2 leaves open (2 top-level cubes), 2 running
+[   13017s]   1049 leaves UNSAT, 27 splits, 2 leaves open (2 top-level cubes), 2 running
+[   13247s] deadline: 1022 cubes done, 2 leaves open (27 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 11x5+3: 115980 clauses, 1024 cubes (1024 in this shard), 1022 done earlier, 2 to solve (2 leaves; 27 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[    1803s]   1 leaves UNSAT, 1 splits, 8 leaves open (1 top-level cubes), 0 running
+[    2703s]   8 leaves UNSAT, 1 splits, 1 leaves open (1 top-level cubes), 1 running
+[    3293s] UNSAT in all 1024 cubes (28 splits, longest leaf 1490 s)
+[    3294s] hb-torus 11x5+4: 115980 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    4194s]   1005 leaves UNSAT, 0 splits, 19 leaves open (19 top-level cubes), 19 running
+[    5094s]   1017 leaves UNSAT, 0 splits, 7 leaves open (7 top-level cubes), 7 running
+[    5994s]   1024 leaves UNSAT, 7 splits, 7 leaves open (7 top-level cubes), 7 running
+[    6894s]   1024 leaves UNSAT, 8 splits, 8 leaves open (7 top-level cubes), 6 running
+[    7794s]   1027 leaves UNSAT, 14 splits, 11 leaves open (7 top-level cubes), 11 running
+[    8694s]   1032 leaves UNSAT, 15 splits, 7 leaves open (6 top-level cubes), 5 running
+[    9594s]   1036 leaves UNSAT, 20 splits, 8 leaves open (6 top-level cubes), 8 running
+[   10494s]   1038 leaves UNSAT, 21 splits, 7 leaves open (6 top-level cubes), 5 running
+[   11394s]   1043 leaves UNSAT, 25 splits, 6 leaves open (5 top-level cubes), 6 running
+[   12294s]   1046 leaves UNSAT, 25 splits, 3 leaves open (3 top-level cubes), 3 running
+[   13194s]   1049 leaves UNSAT, 27 splits, 2 leaves open (2 top-level cubes), 2 running
+[   13247s] deadline: 1022 cubes done, 2 leaves open (27 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 11x5+4: 115980 clauses, 1024 cubes (1024 in this shard), 1022 done earlier, 2 to solve (2 leaves; 27 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[    1803s]   1 leaves UNSAT, 1 splits, 8 leaves open (1 top-level cubes), 0 running
+[    2703s]   8 leaves UNSAT, 1 splits, 1 leaves open (1 top-level cubes), 1 running
+[    3200s] UNSAT in all 1024 cubes (28 splits, longest leaf 1396 s)
+[    3200s] hb-torus 4x14+0: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    3925s] UNSAT in all 1024 cubes (0 splits, longest leaf 720 s)
+[    3925s] hb-torus 4x14+1: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    4165s] UNSAT in all 1024 cubes (0 splits, longest leaf 235 s)
+[    4165s] hb-torus 4x14+2: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    5065s]   1021 leaves UNSAT, 0 splits, 3 leaves open (3 top-level cubes), 3 running
+[    5965s]   1022 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[    6865s]   1024 leaves UNSAT, 2 splits, 2 leaves open (2 top-level cubes), 2 running
+[    7765s]   1024 leaves UNSAT, 2 splits, 2 leaves open (2 top-level cubes), 2 running
+[    8665s]   1026 leaves UNSAT, 4 splits, 2 leaves open (2 top-level cubes), 2 running
+[    9565s]   1027 leaves UNSAT, 4 splits, 1 leaves open (1 top-level cubes), 1 running
+[   10465s]   1028 leaves UNSAT, 5 splits, 1 leaves open (1 top-level cubes), 1 running
+[   11361s] UNSAT in all 1024 cubes (5 splits, longest leaf 1771 s)
+[   11361s] hb-torus 4x14+3: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   12261s]   1015 leaves UNSAT, 0 splits, 9 leaves open (9 top-level cubes), 9 running
+[   12717s] UNSAT in all 1024 cubes (0 splits, longest leaf 1346 s)
+[   12717s] hb-torus 4x14+4: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   13241s] deadline: 1006 cubes done, 18 leaves open (0 splits); resubmit to continue
+[   13241s] unit finished: ok = True, complete = False (13241s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 4x14+4: 119106 clauses, 1024 cubes (1024 in this shard), 1006 done earlier, 18 to solve (18 leaves; 0 splits earlier); budget 1800 s per leaf
+[     903s]   5 leaves UNSAT, 0 splits, 13 leaves open (13 top-level cubes), 13 running
+[    1803s]   16 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[    2703s]   18 leaves UNSAT, 2 splits, 2 leaves open (2 top-level cubes), 2 running
+[    3603s]   18 leaves UNSAT, 3 splits, 3 leaves open (2 top-level cubes), 1 running
+[    4503s]   20 leaves UNSAT, 4 splits, 2 leaves open (2 top-level cubes), 2 running
+[    5403s]   21 leaves UNSAT, 4 splits, 1 leaves open (1 top-level cubes), 1 running
+[    6303s]   22 leaves UNSAT, 5 splits, 1 leaves open (1 top-level cubes), 1 running
+[    7203s]   22 leaves UNSAT, 6 splits, 2 leaves open (1 top-level cubes), 0 running
+[    8103s]   23 leaves UNSAT, 6 splits, 1 leaves open (1 top-level cubes), 1 running
+[    8477s] UNSAT in all 1024 cubes (6 splits, longest leaf 1696 s)
+[    8478s] hb-torus 4x14+5: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    9378s]   1010 leaves UNSAT, 0 splits, 14 leaves open (14 top-level cubes), 14 running
+[   10278s]   1021 leaves UNSAT, 0 splits, 3 leaves open (3 top-level cubes), 3 running
+[   11178s]   1024 leaves UNSAT, 2 splits, 2 leaves open (2 top-level cubes), 2 running
+[   11967s] UNSAT in all 1024 cubes (2 splits, longest leaf 1771 s)
+[   11967s] hb-torus 4x14+6: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   12867s]   1001 leaves UNSAT, 0 splits, 23 leaves open (23 top-level cubes), 23 running
+[   13248s] deadline: 1005 cubes done, 19 leaves open (0 splits); resubmit to continue
+[   13248s] unit finished: ok = True, complete = False (13248s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 4x14+6: 119106 clauses, 1024 cubes (1024 in this shard), 1005 done earlier, 19 to solve (19 leaves; 0 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 19 leaves open (19 top-level cubes), 19 running
+[    1803s]   11 leaves UNSAT, 2 splits, 10 leaves open (8 top-level cubes), 6 running
+[    2703s]   19 leaves UNSAT, 8 splits, 8 leaves open (8 top-level cubes), 8 running
+[    3603s]   19 leaves UNSAT, 10 splits, 10 leaves open (8 top-level cubes), 6 running
+[    4503s]   23 leaves UNSAT, 16 splits, 12 leaves open (8 top-level cubes), 12 running
+[    5403s]   25 leaves UNSAT, 18 splits, 12 leaves open (8 top-level cubes), 8 running
+[    6303s]   30 leaves UNSAT, 26 splits, 15 leaves open (8 top-level cubes), 15 running
+[    7203s]   34 leaves UNSAT, 28 splits, 13 leaves open (8 top-level cubes), 9 running
+[    8103s]   40 leaves UNSAT, 37 splits, 16 leaves open (8 top-level cubes), 16 running
+[    9003s]   46 leaves UNSAT, 39 splits, 12 leaves open (8 top-level cubes), 8 running
+[    9903s]   52 leaves UNSAT, 47 splits, 14 leaves open (8 top-level cubes), 14 running
+[   10803s]   55 leaves UNSAT, 49 splits, 25 leaves open (7 top-level cubes), 9 running
+[   11703s]   131 leaves UNSAT, 58 splits, 12 leaves open (7 top-level cubes), 12 running
+[   12603s]   142 leaves UNSAT, 58 splits, 1 leaves open (1 top-level cubes), 1 running
+[   13247s] deadline: 1023 cubes done, 1 leaves open (59 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 4x14+6: 119106 clauses, 1024 cubes (1024 in this shard), 1023 done earlier, 1 to solve (1 leaves; 59 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 1 leaves open (1 top-level cubes), 1 running
+[    1112s] UNSAT in all 1024 cubes (59 splits, longest leaf 1109 s)
+[    1112s] hb-torus 4x14+7: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    2012s]   998 leaves UNSAT, 0 splits, 26 leaves open (26 top-level cubes), 26 running
+[    2912s]   1000 leaves UNSAT, 2 splits, 26 leaves open (24 top-level cubes), 22 running
+[    3812s]   1024 leaves UNSAT, 22 splits, 22 leaves open (22 top-level cubes), 22 running
+[    4712s]   1025 leaves UNSAT, 24 splits, 23 leaves open (21 top-level cubes), 19 running
+[    5612s]   1041 leaves UNSAT, 43 splits, 26 leaves open (21 top-level cubes), 26 running
+[    6512s]   1042 leaves UNSAT, 45 splits, 27 leaves open (20 top-level cubes), 23 running
+[    7412s]   1059 leaves UNSAT, 68 splits, 33 leaves open (20 top-level cubes), 33 running
+[    8312s]   1062 leaves UNSAT, 70 splits, 32 leaves open (19 top-level cubes), 28 running
+[    9212s]   1082 leaves UNSAT, 97 splits, 39 leaves open (19 top-level cubes), 39 running
+[   10112s]   1085 leaves UNSAT, 99 splits, 38 leaves open (19 top-level cubes), 34 running
+[   11012s]   1107 leaves UNSAT, 133 splits, 50 leaves open (19 top-level cubes), 50 running
+[   11912s]   1117 leaves UNSAT, 135 splits, 54 leaves open (19 top-level cubes), 38 running
+[   12812s]   1384 leaves UNSAT, 173 splits, 53 leaves open (18 top-level cubes), 53 running
+[   13247s] deadline: 1007 cubes done, 44 leaves open (173 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 4x14+7: 119106 clauses, 1024 cubes (1024 in this shard), 1007 done earlier, 17 to solve (44 leaves; 173 splits earlier); budget 1800 s per leaf
+[     903s]   1 leaves UNSAT, 0 splits, 43 leaves open (17 top-level cubes), 43 running
+[    1803s]   11 leaves UNSAT, 4 splits, 61 leaves open (15 top-level cubes), 29 running
+[    2703s]   245 leaves UNSAT, 33 splits, 30 leaves open (12 top-level cubes), 30 running
+[    3603s]   264 leaves UNSAT, 33 splits, 11 leaves open (6 top-level cubes), 11 running
+[    4503s]   337 leaves UNSAT, 43 splits, 8 leaves open (3 top-level cubes), 8 running
+[    5291s] UNSAT in all 1024 cubes (216 splits, longest leaf 1780 s)
+[    5292s] hb-torus 4x14+8: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    6192s]   998 leaves UNSAT, 0 splits, 26 leaves open (26 top-level cubes), 26 running
+[    7092s]   1009 leaves UNSAT, 1 splits, 16 leaves open (15 top-level cubes), 14 running
+[    7992s]   1024 leaves UNSAT, 15 splits, 15 leaves open (15 top-level cubes), 15 running
+[    8892s]   1025 leaves UNSAT, 16 splits, 15 leaves open (14 top-level cubes), 13 running
+[    9792s]   1034 leaves UNSAT, 29 splits, 19 leaves open (14 top-level cubes), 19 running
+[   10692s]   1036 leaves UNSAT, 30 splits, 18 leaves open (13 top-level cubes), 16 running
+[   11592s]   1047 leaves UNSAT, 46 splits, 23 leaves open (13 top-level cubes), 23 running
+[   12492s]   1054 leaves UNSAT, 46 splits, 16 leaves open (12 top-level cubes), 16 running
+[   13248s] deadline: 1013 cubes done, 21 leaves open (61 splits); resubmit to continue
+[   13248s] unit finished: ok = True, complete = False (13248s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 4x14+8: 119106 clauses, 1024 cubes (1024 in this shard), 1013 done earlier, 11 to solve (21 leaves; 61 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 21 leaves open (11 top-level cubes), 21 running
+[    1803s]   8 leaves UNSAT, 4 splits, 17 leaves open (9 top-level cubes), 9 running
+[    2703s]   18 leaves UNSAT, 13 splits, 16 leaves open (9 top-level cubes), 16 running
+[    3603s]   21 leaves UNSAT, 13 splits, 13 leaves open (9 top-level cubes), 13 running
+[    4503s]   110 leaves UNSAT, 26 splits, 15 leaves open (8 top-level cubes), 15 running
+[    5403s]   121 leaves UNSAT, 26 splits, 4 leaves open (2 top-level cubes), 4 running
+[    6303s]   149 leaves UNSAT, 30 splits, 4 leaves open (2 top-level cubes), 4 running
+[    6989s] UNSAT in all 1024 cubes (91 splits, longest leaf 1793 s)
+[    6990s] hb-torus 4x14+9: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    7890s]   1006 leaves UNSAT, 0 splits, 18 leaves open (18 top-level cubes), 18 running
+[    8790s]   1018 leaves UNSAT, 0 splits, 6 leaves open (6 top-level cubes), 6 running
+[    9690s]   1024 leaves UNSAT, 5 splits, 5 leaves open (5 top-level cubes), 5 running
+[   10590s]   1024 leaves UNSAT, 5 splits, 5 leaves open (5 top-level cubes), 5 running
+[   11490s]   1026 leaves UNSAT, 10 splits, 8 leaves open (5 top-level cubes), 8 running
+[   12390s]   1031 leaves UNSAT, 10 splits, 3 leaves open (3 top-level cubes), 3 running
+[   13248s] deadline: 1021 cubes done, 4 leaves open (13 splits); resubmit to continue
+[   13248s] unit finished: ok = True, complete = False (13248s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 4x14+9: 119106 clauses, 1024 cubes (1024 in this shard), 1021 done earlier, 3 to solve (4 leaves; 13 splits earlier); budget 1800 s per leaf
+[     903s]   1 leaves UNSAT, 0 splits, 3 leaves open (2 top-level cubes), 3 running
+[    1508s] UNSAT in all 1024 cubes (13 splits, longest leaf 1504 s)
+[    1508s] hb-torus 4x14+10: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    2408s]   1010 leaves UNSAT, 0 splits, 14 leaves open (14 top-level cubes), 14 running
+[    3308s]   1020 leaves UNSAT, 0 splits, 4 leaves open (4 top-level cubes), 4 running
+[    4208s]   1024 leaves UNSAT, 3 splits, 3 leaves open (3 top-level cubes), 3 running
+[    5108s]   1025 leaves UNSAT, 3 splits, 2 leaves open (2 top-level cubes), 2 running
+[    6008s]   1027 leaves UNSAT, 5 splits, 2 leaves open (2 top-level cubes), 2 running
+[    6908s]   1028 leaves UNSAT, 5 splits, 1 leaves open (1 top-level cubes), 1 running
+[    7808s]   1029 leaves UNSAT, 6 splits, 1 leaves open (1 top-level cubes), 1 running
+[    8386s] UNSAT in all 1024 cubes (6 splits, longest leaf 1790 s)
+[    8386s] hb-torus 4x14+11: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    9286s]   1017 leaves UNSAT, 0 splits, 7 leaves open (7 top-level cubes), 7 running
+[    9567s] UNSAT in all 1024 cubes (0 splits, longest leaf 1170 s)
+[    9567s] hb-torus 4x14+12: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   10467s]   1020 leaves UNSAT, 0 splits, 4 leaves open (4 top-level cubes), 4 running
+[   11367s]   1022 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[   12267s]   1024 leaves UNSAT, 2 splits, 2 leaves open (2 top-level cubes), 2 running
+[   13167s]   1024 leaves UNSAT, 2 splits, 2 leaves open (2 top-level cubes), 2 running
+[   13247s] deadline: 1022 cubes done, 3 leaves open (4 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 4x14+12: 119106 clauses, 1024 cubes (1024 in this shard), 1022 done earlier, 2 to solve (3 leaves; 4 splits earlier); budget 1800 s per leaf
+[     903s]   1 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[    1803s]   2 leaves UNSAT, 0 splits, 1 leaves open (1 top-level cubes), 1 running
+[    2703s]   3 leaves UNSAT, 1 splits, 1 leaves open (1 top-level cubes), 1 running
+[    3603s]   3 leaves UNSAT, 2 splits, 2 leaves open (1 top-level cubes), 0 running
+[    4503s]   4 leaves UNSAT, 2 splits, 1 leaves open (1 top-level cubes), 1 running
+[    4780s] UNSAT in all 1024 cubes (6 splits, longest leaf 1469 s)
+[    4781s] hb-torus 4x14+13: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    5016s] UNSAT in all 1024 cubes (0 splits, longest leaf 231 s)
+[    5016s] hb-torus 7x8+0: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    5916s]   1005 leaves UNSAT, 0 splits, 19 leaves open (19 top-level cubes), 19 running
+[    6816s]   1019 leaves UNSAT, 0 splits, 5 leaves open (5 top-level cubes), 5 running
+[    7716s]   1024 leaves UNSAT, 4 splits, 4 leaves open (4 top-level cubes), 4 running
+[    8616s]   1026 leaves UNSAT, 4 splits, 2 leaves open (2 top-level cubes), 2 running
+[    9516s]   1027 leaves UNSAT, 5 splits, 2 leaves open (1 top-level cubes), 2 running
+[   10416s]   1028 leaves UNSAT, 5 splits, 1 leaves open (1 top-level cubes), 1 running
+[   11316s]   1029 leaves UNSAT, 6 splits, 1 leaves open (1 top-level cubes), 1 running
+[   12025s] UNSAT in all 1024 cubes (6 splits, longest leaf 1794 s)
+[   12026s] hb-torus 7x8+1: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   12926s]   1002 leaves UNSAT, 0 splits, 22 leaves open (22 top-level cubes), 22 running
+[   13247s] deadline: 1009 cubes done, 15 leaves open (0 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 7x8+1: 119106 clauses, 1024 cubes (1024 in this shard), 1009 done earlier, 15 to solve (15 leaves; 0 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 15 leaves open (15 top-level cubes), 15 running
+[    1803s]   7 leaves UNSAT, 1 splits, 9 leaves open (8 top-level cubes), 7 running
+[    2703s]   15 leaves UNSAT, 8 splits, 8 leaves open (8 top-level cubes), 8 running
+[    3603s]   18 leaves UNSAT, 9 splits, 6 leaves open (5 top-level cubes), 4 running
+[    4503s]   21 leaves UNSAT, 13 splits, 7 leaves open (5 top-level cubes), 7 running
+[    5403s]   24 leaves UNSAT, 14 splits, 5 leaves open (4 top-level cubes), 3 running
+[    6303s]   27 leaves UNSAT, 17 splits, 5 leaves open (4 top-level cubes), 5 running
+[    7203s]   28 leaves UNSAT, 18 splits, 5 leaves open (3 top-level cubes), 3 running
+[    8103s]   31 leaves UNSAT, 21 splits, 5 leaves open (3 top-level cubes), 5 running
+[    9003s]   34 leaves UNSAT, 21 splits, 2 leaves open (2 top-level cubes), 2 running
+[    9903s]   36 leaves UNSAT, 23 splits, 2 leaves open (2 top-level cubes), 2 running
+[   10803s]   36 leaves UNSAT, 23 splits, 2 leaves open (2 top-level cubes), 2 running
+[   11703s]   50 leaves UNSAT, 25 splits, 2 leaves open (2 top-level cubes), 2 running
+[   12045s] UNSAT in all 1024 cubes (25 splits, longest leaf 1768 s)
+[   12046s] hb-torus 7x8+2: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   12946s]   1002 leaves UNSAT, 0 splits, 22 leaves open (22 top-level cubes), 22 running
+[   13247s] deadline: 1006 cubes done, 18 leaves open (0 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 7x8+2: 119106 clauses, 1024 cubes (1024 in this shard), 1006 done earlier, 18 to solve (18 leaves; 0 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 18 leaves open (18 top-level cubes), 18 running
+[    1803s]   11 leaves UNSAT, 1 splits, 8 leaves open (7 top-level cubes), 6 running
+[    2703s]   18 leaves UNSAT, 7 splits, 7 leaves open (7 top-level cubes), 7 running
+[    3603s]   18 leaves UNSAT, 9 splits, 9 leaves open (7 top-level cubes), 5 running
+[    4503s]   21 leaves UNSAT, 14 splits, 11 leaves open (7 top-level cubes), 11 running
+[    5403s]   24 leaves UNSAT, 17 splits, 11 leaves open (7 top-level cubes), 5 running
+[    6303s]   30 leaves UNSAT, 22 splits, 10 leaves open (7 top-level cubes), 10 running
+[    7203s]   34 leaves UNSAT, 24 splits, 8 leaves open (5 top-level cubes), 4 running
+[    8103s]   37 leaves UNSAT, 28 splits, 9 leaves open (5 top-level cubes), 9 running
+[    9003s]   39 leaves UNSAT, 30 splits, 9 leaves open (4 top-level cubes), 5 running
+[    9903s]   45 leaves UNSAT, 35 splits, 8 leaves open (4 top-level cubes), 8 running
+[   10803s]   50 leaves UNSAT, 36 splits, 10 leaves open (3 top-level cubes), 2 running
+[   11703s]   72 leaves UNSAT, 38 splits, 2 leaves open (2 top-level cubes), 2 running
+[   12603s]   72 leaves UNSAT, 39 splits, 9 leaves open (2 top-level cubes), 1 running
+[   13247s] deadline: 1022 cubes done, 2 leaves open (40 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 7x8+2: 119106 clauses, 1024 cubes (1024 in this shard), 1022 done earlier, 2 to solve (2 leaves; 40 splits earlier); budget 1800 s per leaf
+[     903s]   1 leaves UNSAT, 0 splits, 1 leaves open (1 top-level cubes), 1 running
+[    1209s] UNSAT in all 1024 cubes (40 splits, longest leaf 1206 s)
+[    1210s] hb-torus 7x8+3: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    2110s]   998 leaves UNSAT, 0 splits, 26 leaves open (26 top-level cubes), 26 running
+[    3010s]   1009 leaves UNSAT, 1 splits, 16 leaves open (15 top-level cubes), 14 running
+[    3910s]   1024 leaves UNSAT, 15 splits, 15 leaves open (15 top-level cubes), 15 running
+[    4810s]   1025 leaves UNSAT, 16 splits, 15 leaves open (14 top-level cubes), 13 running
+[    5710s]   1034 leaves UNSAT, 29 splits, 19 leaves open (14 top-level cubes), 19 running
+[    6610s]   1036 leaves UNSAT, 30 splits, 18 leaves open (13 top-level cubes), 16 running
+[    7510s]   1047 leaves UNSAT, 46 splits, 23 leaves open (13 top-level cubes), 23 running
+[    8410s]   1049 leaves UNSAT, 47 splits, 22 leaves open (13 top-level cubes), 20 running
+[    9310s]   1063 leaves UNSAT, 65 splits, 26 leaves open (13 top-level cubes), 26 running
+[   10210s]   1067 leaves UNSAT, 65 splits, 22 leaves open (13 top-level cubes), 22 running
+[   11110s]   1083 leaves UNSAT, 85 splits, 26 leaves open (13 top-level cubes), 26 running
+[   12010s]   1087 leaves UNSAT, 86 splits, 29 leaves open (13 top-level cubes), 21 running
+[   12910s]   1212 leaves UNSAT, 103 splits, 23 leaves open (13 top-level cubes), 23 running
+[   13248s] deadline: 1011 cubes done, 18 leaves open (103 splits); resubmit to continue
+[   13248s] unit finished: ok = True, complete = False (13248s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 7x8+3: 119106 clauses, 1024 cubes (1024 in this shard), 1011 done earlier, 13 to solve (18 leaves; 103 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 18 leaves open (13 top-level cubes), 18 running
+[    1803s]   13 leaves UNSAT, 1 splits, 12 leaves open (3 top-level cubes), 4 running
+[    2703s]   48 leaves UNSAT, 5 splits, 5 leaves open (3 top-level cubes), 5 running
+[    3603s]   52 leaves UNSAT, 5 splits, 1 leaves open (1 top-level cubes), 1 running
+[    4503s]   59 leaves UNSAT, 6 splits, 1 leaves open (1 top-level cubes), 1 running
+[    4649s] UNSAT in all 1024 cubes (109 splits, longest leaf 1783 s)
+[    4650s] hb-torus 7x8+4: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    5550s]   998 leaves UNSAT, 0 splits, 26 leaves open (26 top-level cubes), 26 running
+[    6450s]   1000 leaves UNSAT, 2 splits, 26 leaves open (24 top-level cubes), 22 running
+[    7350s]   1024 leaves UNSAT, 21 splits, 21 leaves open (21 top-level cubes), 21 running
+[    8250s]   1025 leaves UNSAT, 22 splits, 21 leaves open (20 top-level cubes), 19 running
+[    9150s]   1040 leaves UNSAT, 39 splits, 23 leaves open (18 top-level cubes), 23 running
+[   10050s]   1040 leaves UNSAT, 40 splits, 24 leaves open (18 top-level cubes), 22 running
+[   10950s]   1055 leaves UNSAT, 62 splits, 31 leaves open (18 top-level cubes), 31 running
+[   11850s]   1056 leaves UNSAT, 63 splits, 31 leaves open (18 top-level cubes), 29 running
+[   12750s]   1076 leaves UNSAT, 91 splits, 39 leaves open (18 top-level cubes), 39 running
+[   13244s] deadline: 1006 cubes done, 38 leaves open (91 splits); resubmit to continue
+[   13244s] unit finished: ok = True, complete = False (13244s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 7x8+4: 119106 clauses, 1024 cubes (1024 in this shard), 1006 done earlier, 18 to solve (38 leaves; 91 splits earlier); budget 1800 s per leaf
+[     903s]   1 leaves UNSAT, 0 splits, 37 leaves open (18 top-level cubes), 37 running
+[    1803s]   6 leaves UNSAT, 0 splits, 32 leaves open (18 top-level cubes), 32 running
+[    2703s]   29 leaves UNSAT, 32 splits, 41 leaves open (18 top-level cubes), 41 running
+[    3603s]   32 leaves UNSAT, 32 splits, 38 leaves open (18 top-level cubes), 38 running
+[    4503s]   287 leaves UNSAT, 70 splits, 49 leaves open (18 top-level cubes), 49 running
+[    5403s]   305 leaves UNSAT, 70 splits, 31 leaves open (13 top-level cubes), 31 running
+[    6303s]   524 leaves UNSAT, 101 splits, 29 leaves open (11 top-level cubes), 29 running
+[    7203s]   545 leaves UNSAT, 101 splits, 8 leaves open (3 top-level cubes), 8 running
+[    8103s]   602 leaves UNSAT, 109 splits, 7 leaves open (3 top-level cubes), 7 running
+[    9003s]   608 leaves UNSAT, 109 splits, 1 leaves open (1 top-level cubes), 1 running
+[    9100s] UNSAT in all 1024 cubes (200 splits, longest leaf 1797 s)
+[    9101s] hb-torus 7x8+5: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   10001s]   999 leaves UNSAT, 0 splits, 25 leaves open (25 top-level cubes), 25 running
+[   10901s]   1010 leaves UNSAT, 1 splits, 15 leaves open (14 top-level cubes), 13 running
+[   11801s]   1024 leaves UNSAT, 14 splits, 14 leaves open (14 top-level cubes), 14 running
+[   12701s]   1025 leaves UNSAT, 15 splits, 14 leaves open (13 top-level cubes), 12 running
+[   13248s] deadline: 1011 cubes done, 18 leaves open (27 splits); resubmit to continue
+[   13248s] unit finished: ok = True, complete = False (13248s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 7x8+5: 119106 clauses, 1024 cubes (1024 in this shard), 1011 done earlier, 13 to solve (18 leaves; 27 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 18 leaves open (13 top-level cubes), 18 running
+[    1803s]   1 leaves UNSAT, 4 splits, 21 leaves open (13 top-level cubes), 13 running
+[    2703s]   11 leaves UNSAT, 17 splits, 24 leaves open (13 top-level cubes), 24 running
+[    3603s]   17 leaves UNSAT, 18 splits, 19 leaves open (12 top-level cubes), 17 running
+[    4503s]   29 leaves UNSAT, 35 splits, 24 leaves open (12 top-level cubes), 24 running
+[    5403s]   34 leaves UNSAT, 36 splits, 20 leaves open (12 top-level cubes), 18 running
+[    6303s]   48 leaves UNSAT, 54 splits, 24 leaves open (12 top-level cubes), 24 running
+[    7203s]   55 leaves UNSAT, 55 splits, 24 leaves open (12 top-level cubes), 16 running
+[    8103s]   169 leaves UNSAT, 71 splits, 22 leaves open (12 top-level cubes), 22 running
+[    9003s]   182 leaves UNSAT, 72 splits, 16 leaves open (6 top-level cubes), 8 running
+[    9903s]   246 leaves UNSAT, 80 splits, 8 leaves open (5 top-level cubes), 8 running
+[   10803s]   252 leaves UNSAT, 80 splits, 2 leaves open (2 top-level cubes), 2 running
+[   11703s]   266 leaves UNSAT, 82 splits, 2 leaves open (2 top-level cubes), 2 running
+[   12134s] UNSAT in all 1024 cubes (109 splits, longest leaf 1784 s)
+[   12134s] hb-torus 7x8+6: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[   13034s]   1001 leaves UNSAT, 0 splits, 23 leaves open (23 top-level cubes), 23 running
+[   13246s] deadline: 1004 cubes done, 20 leaves open (0 splits); resubmit to continue
+[   13246s] unit finished: ok = True, complete = False (13246s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 7x8+6: 119106 clauses, 1024 cubes (1024 in this shard), 1004 done earlier, 20 to solve (20 leaves; 0 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 20 leaves open (20 top-level cubes), 20 running
+[    1803s]   12 leaves UNSAT, 1 splits, 9 leaves open (8 top-level cubes), 7 running
+[    2703s]   20 leaves UNSAT, 8 splits, 8 leaves open (8 top-level cubes), 8 running
+[    3603s]   20 leaves UNSAT, 9 splits, 9 leaves open (8 top-level cubes), 7 running
+[    4503s]   24 leaves UNSAT, 16 splits, 12 leaves open (8 top-level cubes), 12 running
+[    5403s]   27 leaves UNSAT, 17 splits, 10 leaves open (8 top-level cubes), 8 running
+[    6303s]   32 leaves UNSAT, 25 splits, 13 leaves open (8 top-level cubes), 13 running
+[    7203s]   37 leaves UNSAT, 25 splits, 8 leaves open (6 top-level cubes), 8 running
+[    8103s]   42 leaves UNSAT, 33 splits, 11 leaves open (6 top-level cubes), 11 running
+[    9003s]   47 leaves UNSAT, 33 splits, 6 leaves open (4 top-level cubes), 6 running
+[    9903s]   53 leaves UNSAT, 39 splits, 6 leaves open (4 top-level cubes), 6 running
+[   10803s]   53 leaves UNSAT, 39 splits, 6 leaves open (4 top-level cubes), 6 running
+[   11703s]   95 leaves UNSAT, 45 splits, 6 leaves open (4 top-level cubes), 6 running
+[   12603s]   99 leaves UNSAT, 45 splits, 2 leaves open (2 top-level cubes), 2 running
+[   13247s] deadline: 1022 cubes done, 2 leaves open (47 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       4s] hb-torus 7x8+6: 119106 clauses, 1024 cubes (1024 in this shard), 1022 done earlier, 2 to solve (2 leaves; 47 splits earlier); budget 1800 s per leaf
+[     904s]   0 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[    1194s] UNSAT in all 1024 cubes (47 splits, longest leaf 1190 s)
+[    1194s] hb-torus 7x8+7: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    2094s]   1003 leaves UNSAT, 0 splits, 21 leaves open (21 top-level cubes), 21 running
+[    2994s]   1017 leaves UNSAT, 1 splits, 8 leaves open (7 top-level cubes), 6 running
+[    3894s]   1024 leaves UNSAT, 7 splits, 7 leaves open (7 top-level cubes), 7 running
+[    4794s]   1024 leaves UNSAT, 8 splits, 8 leaves open (7 top-level cubes), 6 running
+[    5694s]   1027 leaves UNSAT, 14 splits, 11 leaves open (7 top-level cubes), 11 running
+[    6594s]   1032 leaves UNSAT, 15 splits, 7 leaves open (5 top-level cubes), 5 running
+[    7494s]   1037 leaves UNSAT, 19 splits, 6 leaves open (4 top-level cubes), 6 running
+[    8394s]   1040 leaves UNSAT, 20 splits, 4 leaves open (3 top-level cubes), 2 running
+[    9294s]   1042 leaves UNSAT, 22 splits, 4 leaves open (3 top-level cubes), 4 running
+[   10195s]   1043 leaves UNSAT, 23 splits, 4 leaves open (3 top-level cubes), 2 running
+[   11095s]   1046 leaves UNSAT, 24 splits, 2 leaves open (2 top-level cubes), 2 running
+[   11995s]   1046 leaves UNSAT, 25 splits, 9 leaves open (2 top-level cubes), 1 running
+[   12895s]   1060 leaves UNSAT, 26 splits, 2 leaves open (2 top-level cubes), 2 running
+[   13248s] deadline: 1022 cubes done, 2 leaves open (26 splits); resubmit to continue
+[   13248s] unit finished: ok = True, complete = False (13248s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 7x8+7: 119106 clauses, 1024 cubes (1024 in this shard), 1022 done earlier, 2 to solve (2 leaves; 26 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[    1293s] UNSAT in all 1024 cubes (26 splits, longest leaf 1290 s)
+[    1293s] hb-torus 8x7+0: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    2193s]   1006 leaves UNSAT, 0 splits, 18 leaves open (18 top-level cubes), 18 running
+[    3093s]   1021 leaves UNSAT, 0 splits, 3 leaves open (3 top-level cubes), 3 running
+[    3993s]   1024 leaves UNSAT, 3 splits, 3 leaves open (3 top-level cubes), 3 running
+[    4893s]   1025 leaves UNSAT, 3 splits, 2 leaves open (2 top-level cubes), 2 running
+[    5793s]   1027 leaves UNSAT, 4 splits, 1 leaves open (1 top-level cubes), 1 running
+[    6693s]   1027 leaves UNSAT, 4 splits, 1 leaves open (1 top-level cubes), 1 running
+[    7593s]   1027 leaves UNSAT, 5 splits, 2 leaves open (1 top-level cubes), 2 running
+[    8344s] UNSAT in all 1024 cubes (5 splits, longest leaf 1776 s)
+[    8345s] hb-torus 8x7+1: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    9245s]   1007 leaves UNSAT, 0 splits, 17 leaves open (17 top-level cubes), 17 running
+[   10145s]   1019 leaves UNSAT, 0 splits, 5 leaves open (5 top-level cubes), 5 running
+[   11045s]   1024 leaves UNSAT, 4 splits, 4 leaves open (4 top-level cubes), 4 running
+[   11945s]   1026 leaves UNSAT, 4 splits, 2 leaves open (2 top-level cubes), 2 running
+[   12845s]   1027 leaves UNSAT, 5 splits, 2 leaves open (1 top-level cubes), 2 running
+[   13248s] deadline: 1023 cubes done, 2 leaves open (5 splits); resubmit to continue
+[   13248s] unit finished: ok = True, complete = False (13248s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 8x7+1: 119106 clauses, 1024 cubes (1024 in this shard), 1023 done earlier, 1 to solve (2 leaves; 5 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 2 leaves open (1 top-level cubes), 2 running
+[    1655s] UNSAT in all 1024 cubes (5 splits, longest leaf 1651 s)
+[    1655s] hb-torus 8x7+2: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    2555s]   1007 leaves UNSAT, 0 splits, 17 leaves open (17 top-level cubes), 17 running
+[    3455s]   1020 leaves UNSAT, 0 splits, 4 leaves open (4 top-level cubes), 4 running
+[    4355s]   1024 leaves UNSAT, 3 splits, 3 leaves open (3 top-level cubes), 3 running
+[    5255s]   1026 leaves UNSAT, 3 splits, 1 leaves open (1 top-level cubes), 1 running
+[    6155s]   1027 leaves UNSAT, 4 splits, 1 leaves open (1 top-level cubes), 1 running
+[    7055s]   1027 leaves UNSAT, 4 splits, 1 leaves open (1 top-level cubes), 1 running
+[    7955s]   1027 leaves UNSAT, 5 splits, 2 leaves open (1 top-level cubes), 2 running
+[    8626s] UNSAT in all 1024 cubes (5 splits, longest leaf 1795 s)
+[    8627s] hb-torus 8x7+3: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    9527s]   1006 leaves UNSAT, 0 splits, 18 leaves open (18 top-level cubes), 18 running
+[   10427s]   1018 leaves UNSAT, 0 splits, 6 leaves open (6 top-level cubes), 6 running
+[   11327s]   1024 leaves UNSAT, 3 splits, 3 leaves open (3 top-level cubes), 3 running
+[   12227s]   1025 leaves UNSAT, 3 splits, 2 leaves open (2 top-level cubes), 2 running
+[   13127s]   1026 leaves UNSAT, 5 splits, 3 leaves open (2 top-level cubes), 3 running
+[   13247s] deadline: 1022 cubes done, 3 leaves open (5 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 8x7+3: 119106 clauses, 1024 cubes (1024 in this shard), 1022 done earlier, 2 to solve (3 leaves; 5 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 3 leaves open (2 top-level cubes), 3 running
+[    1531s] UNSAT in all 1024 cubes (5 splits, longest leaf 1528 s)
+[    1532s] hb-torus 8x7+4: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    2432s]   1005 leaves UNSAT, 0 splits, 19 leaves open (19 top-level cubes), 19 running
+[    3332s]   1022 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[    4232s]   1024 leaves UNSAT, 1 splits, 1 leaves open (1 top-level cubes), 1 running
+[    4913s] UNSAT in all 1024 cubes (1 splits, longest leaf 1766 s)
+[    4913s] hb-torus 8x7+5: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    5813s]   1008 leaves UNSAT, 0 splits, 16 leaves open (16 top-level cubes), 16 running
+[    6713s]   1022 leaves UNSAT, 0 splits, 2 leaves open (2 top-level cubes), 2 running
+[    7613s]   1024 leaves UNSAT, 1 splits, 1 leaves open (1 top-level cubes), 1 running
+[    8469s] UNSAT in all 1024 cubes (1 splits, longest leaf 1760 s)
+[    8470s] hb-torus 8x7+6: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    9370s]   1005 leaves UNSAT, 0 splits, 19 leaves open (19 top-level cubes), 19 running
+[   10270s]   1020 leaves UNSAT, 0 splits, 4 leaves open (4 top-level cubes), 4 running
+[   11170s]   1024 leaves UNSAT, 4 splits, 4 leaves open (4 top-level cubes), 4 running
+[   12070s]   1027 leaves UNSAT, 4 splits, 1 leaves open (1 top-level cubes), 1 running
+[   12970s]   1028 leaves UNSAT, 5 splits, 1 leaves open (1 top-level cubes), 1 running
+[   13247s] deadline: 1023 cubes done, 1 leaves open (5 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       4s] hb-torus 8x7+6: 119106 clauses, 1024 cubes (1024 in this shard), 1023 done earlier, 1 to solve (1 leaves; 5 splits earlier); budget 1800 s per leaf
+[     904s]   0 leaves UNSAT, 0 splits, 1 leaves open (1 top-level cubes), 1 running
+[    1804s]   0 leaves UNSAT, 1 splits, 2 leaves open (1 top-level cubes), 0 running
+[    2704s]   0 leaves UNSAT, 1 splits, 2 leaves open (1 top-level cubes), 2 running
+[    3403s] UNSAT in all 1024 cubes (6 splits, longest leaf 1599 s)
+[    3403s] hb-torus 14x4+0: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    3622s] UNSAT in all 1024 cubes (0 splits, longest leaf 215 s)
+[    3622s] hb-torus 14x4+1: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    3832s] UNSAT in all 1024 cubes (0 splits, longest leaf 206 s)
+[    3832s] hb-torus 14x4+2: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    4025s] UNSAT in all 1024 cubes (0 splits, longest leaf 189 s)
+[    4026s] hb-torus 14x4+3: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    4288s] UNSAT in all 1024 cubes (0 splits, longest leaf 258 s)
+[    4288s] unit finished: ok = True, complete = True (4288s)

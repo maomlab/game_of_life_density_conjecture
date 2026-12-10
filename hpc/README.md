@@ -8,70 +8,86 @@ Nothing is submitted automatically: you generate a job script, read it, and subm
 What each unit is for and in what order to submit them is in the next sections. How to set
 up, run, and bring results back starts at "One-time setup".
 
-## Status and what to do next (2026-12-10, evening)
+## Status and what to do next (2026-12-10, night)
 
-The source is the `runs/` sync of 2026-12-09 and the local work since; `ROADMAP.md` has the
-mathematics. **The main line is the A3 sector theorem (ROADMAP S.6). Do not submit `93` or `94`:**
-the local work of 2026-12-10 made `93` unnecessary and showed that `94`, as written, cannot finish.
+The source is the `runs/` sync of 2026-12-10 (units `72`, `93` and `94` ingested) and the local work
+since; `ROADMAP.md` has the mathematics. **The main line is the A3 sector theorem (ROADMAP S.6).**
+Nothing needs submitting tonight: the next A3 unit is being written (see "Next").
+
+### What came back (2026-12-10)
+
+* **`94_strip_union_A3`: killed for memory (OOM at 900 GB, return code −9), no certificate.** The
+  unit reports `ok` because the runner finished; its `certified` is false. It measured the A3 LP
+  for the first time:
+
+  | quantity | A3 (162 classes, depth 4 × AC{5555, aaaa}) | union I, for scale |
+  |---|---|---|
+  | skeleton K | 3 659 951 | 155 620 |
+  | product edges | 1 488 343 381 | 8 802 778 |
+  | edges on cycles | 1 048 824 572 | 5 177 524 |
+  | folded LP | 498 071 507 rows × 116 147 011 columns | 2.45 M rows |
+  | wall time | 3.4 h skeleton, 4.5 h to the fold, then OOM | 8.3 h IPM in all |
+
+  This is 7× more edges than the estimate in the previous status (2·10⁸), and 200× union I's
+  folded LP. No interior-point method or scipy assembly of that LP will fit.
+* **`93_strip_skel_A3`: complete.** A3: K = 3 659 113 (the local figure), 3 276 251 states on
+  cycles, one SCC of 3 263 274. **H + C2: K = 50 163 396**, almost all of it one SCC. The C2 blowup
+  is real, and the full A3 is 14× smaller than H + C2. H + 0c663 159 281 and H + 08e47 411 983, as
+  locally.
+* **`72_hb_tori_49_56`: complete. No HB violator on any of the 144 twisted tori with 49–56 cells**
+  (track B). With `71`, HB holds on every twisted torus of at most 56 cells.
 
 ### What changed locally
 
-* **The skeleton is no longer the problem.** `csrc/ext_automaton2.c` builds the same extension
-  automaton as before (byte-identical output) with 30× less memory and 32× faster. Every size
-  `93` was to measure took seconds to minutes on the laptop:
+* **H + 0c663 (145 classes) is exact**, checked independently. With I (146) and H + 0db6d (145,
+  word factor), every hard A3 class except C2, 08e47, 0da6d, 0743a and 15aad is certified jointly
+  with H. No union has shown a fake.
+* **Local repair (S.6b) and row generation (X.4) do not work at scale.** Both keep finding
+  thousands of new violated cycles per round (ROADMAP S.6b, X.4).
+* **The ε-interior LP (S.6c) does work.** Replace the analytic centre by: maximize Σ min(slack, ε).
+  Then any optimal point gives the tight set exactly, so a first-order (GPU) solver can be used
+  instead of the IPM. On D2 the IPM and CPU PDHG give the same tight set, and both round to an exact
+  certificate in round 0. PDHG needs about 10⁵ iterations there.
 
-  | union | up automaton (minimal) | product skeleton K |
-  |---|---|---|
-  | I (146) | 43 607 | 155 620 |
-  | H + 0c663 | 45 933 | 159 281 |
-  | H + 08e47 | 84 499 | 411 983 |
-  | H + C2 (154) | 1 815 190 | not needed |
-  | **A3 (162)** | **384 569** | **3 659 113** (45 min) |
+### Next (being written, not yet a unit)
 
-* **The A3 LP is too large for one interior-point job.** Union I (K = 1.6·10⁵, 2.45 M folded
-  rows) took 8.3 h. A3 is 23× larger in K, so about 2·10⁸ product edges and 6·10⁷ folded rows.
-  That is weeks for the IPM even on bigmem. The next step is local, not the cluster: certify A3
-  by repairing carried sub-certificates locally (ROADMAP S.6b). A GPU first-order centre (the
-  `pdhg` code that ran the 3×12 thin LP, 2·10⁸ rows on 4 H200s) is the fallback (S.6c). A new unit
-  will be written for whichever route is chosen.
-* **More sub-unions are exact:** I = H + 09c4e + 1cee7 (146), and H + 0db6d with the word factor
-  (145).
-* `SERIES` is off by default: at union scale it slows the IPM.
+The A3 certificate needs a pipeline that never forms the LP in scipy:
+
+1. the product arrays from the C builder (about 20 bytes per edge, 30 GB);
+2. a **matrix-free ε-interior PDHG on the GPU** over the 1.05·10⁹ cycle edges. A row reads two h
+   values and two letter potentials. About 40 GB of edge data, so one H200 holds it; a few
+   hundredths of a second per iteration if bandwidth-bound;
+3. exact rounding on the tight set in C;
+4. the exact check by `csrc/cycle_sep2.c` (about 37 GB).
+
+Before A3, the same unit should run on union I or H + 0c663 (known answers) as a test at scale.
 
 ### Submit
 
 | unit | kind | queue | resources | submit as | what it decides |
 |---|---|---|---|---|---|
 | `91_lean_blocks_S69d4` | lean-blocks | bigmem | 22 CPUs, 600 GB, 4 h | `--max-hours 4 --chain 1` | a test of the `lean-blocks` kind on the smallest certificate (69 classes, 28 blocks). It is needed before the A3 certificate is kernel-checked on the cluster, so submit it whenever the node is free |
-| ~~`93_strip_skel_A3`~~ | | | | **do not submit** | answered locally (table above) |
-| ~~`94_strip_union_A3`~~ | | | | **do not submit** | one IPM on 6·10⁷ rows cannot finish; to be replaced |
+| ~~`94_strip_union_A3`~~ | | | | **do not resubmit** | OOM at 900 GB building the folded LP (above); replaced by the matrix-free route |
 
 ### Running units: keep, finish or cancel
 
-| unit | state at the 2026-12-09 sync | action |
+| unit | state | action |
 |---|---|---|
-| `72_hb_tori_49_56` | 130 of 144 lattices UNSAT, none SAT; 7×8+5 and the 3×18 tori remain | **keep** until done (track B) |
-| `70_hb_box_9` | 203 of 246 cubes UNSAT, 393 leaves open, none SAT | **keep / resubmit the chain** (track B; the splitting runner makes progress) |
-| `74_hb_qlocal_9_10` | **8×8 finished: Q-local HB holds (UNSAT in all 378 cubes)**; 9×9: 0 of 246 cubes, 3 200 leaves open | low priority: resubmit only when the node is idle |
-| `75_hb_tight_rotor_8` | 0 of 378 cubes, 3 086 leaves open after a chain | **stop** (much harder than 7×7; it does not feed the sector theorem) |
-| `82_strip_cegar_full` | 3 iterations, plane bound 0.51128 (worse than the proved 0.50825) | **cancel** (`scancel 28294054-28294063` as of 12-09; check `squeue -u $USER`): superseded by class addition |
-| `83_strip_cegar_A3_ext1` | 14 iterations, 0.503043, slowing | **cancel** (28294076–28294087): A3 is handled by `94` |
-| `84_strip_cegar_S69_ext2` | 9 iterations, 0.501255 | **cancel** (28294100–28294111): the 69-class theorem is proved exactly (Lean) |
-| `81_strip_cegar_S69` | 12 iterations, 0.502762 | **cancel** (same reason) |
-| `12_thin_A3_3x13` | no progress since 12-05 (KKT 8·10⁻⁴, 1.76 s/iteration) | **stop**: 3×13 is not needed for any open question |
-| `22_thin_full_3x7` | primal 0.503923, bound 0.504005; classes outside A3 used: 0x026f0, 0x09d4e, 0x0d56a, 0x0389c, … (total frequency 0.019) | optional: its class list feeds F.1 (the defect spectrum) later |
-| `90_strip_union_I` | not submitted | **do not submit**: union I is certified locally (2026-12-10) |
-| `92_lean_blocks_SUHd4` | not submitted | **do not submit**: union H is kernel-checked locally (2026-12-10) |
-| `85`, `86`, `87`, `88` | `87` depth 2 exact 0.0125; depth 3 timed out | do not resubmit: the class-addition route replaced the depth sweeps |
+| `70_hb_box_9` | 203 of 246 cubes UNSAT, 393 leaves open, none SAT (12-09) | **keep / resubmit the chain** (track B) |
+| `74_hb_qlocal_9_10` | 8×8 finished (Q-local HB holds); 9×9: 0 of 246 cubes | low priority: only when idle |
+| `75_hb_tight_rotor_8` | 0 of 378 cubes after a chain | **stop** |
+| `81`–`84` (strip CEGAR) | superseded | **cancel** if any job is still queued (`squeue -u $USER`) |
+| `12_thin_A3_3x13` | no progress since 12-05 | **stop** |
+| `22_thin_full_3x7` | primal 0.503923; its class list feeds F.1 | optional |
+| `90`, `92`, `85`–`88`, `93` | done or answered | do not resubmit |
 
-Finished since the last README update: `20_thin_A3g1_3x9_11` has all three heights. 3×11 =
-0.5012920, the A3 value, with nothing outside A3. `73_excess_10` and `71_hb_tori_41_48` are complete
-(table below).
+Finished since the last README update: `72_hb_tori_49_56` (all 144 UNSAT), `93_strip_skel_A3`
+(complete), `94_strip_union_A3` (OOM; data above).
 
 ### Bringing results back
 
-`rsync` the run directories of `93` and `94` into `runs/`, as before. For `94`, the files
-`union_A3_d4w_exact.npz` and `union_A3_d4w_classes.json` are what the Lean export needs. The
+`rsync` the run directories into `runs/` and ingest, as before. For an A3 certificate, the files
+`union_A3_d4w_exact.npz` and `union_A3_d4w_classes.json` are what the Lean export needs; the
 exporters support the word factor with `WORDS=5555,aaaa` (`search/strip_lean_export2.py`,
 `search/strip_lean_alive_export.py`).
 

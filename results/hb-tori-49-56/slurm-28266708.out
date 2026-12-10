@@ -1,0 +1,25 @@
+host lh2500.arc-ts.umich.edu; job 28266708; commit 984d2f1f96c99eb0e5283fe6c459e752b5562747; started 2026-12-08T20:46:05Z
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 7x8+2: 119106 clauses, 1024 cubes (1024 in this shard), 1022 done earlier, 2 to solve (2 leaves; 40 splits earlier); budget 1800 s per leaf
+[     903s]   1 leaves UNSAT, 0 splits, 1 leaves open (1 top-level cubes), 1 running
+[    1209s] UNSAT in all 1024 cubes (40 splits, longest leaf 1206 s)
+[    1210s] hb-torus 7x8+3: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    2110s]   998 leaves UNSAT, 0 splits, 26 leaves open (26 top-level cubes), 26 running
+[    3010s]   1009 leaves UNSAT, 1 splits, 16 leaves open (15 top-level cubes), 14 running
+[    3910s]   1024 leaves UNSAT, 15 splits, 15 leaves open (15 top-level cubes), 15 running
+[    4810s]   1025 leaves UNSAT, 16 splits, 15 leaves open (14 top-level cubes), 13 running
+[    5710s]   1034 leaves UNSAT, 29 splits, 19 leaves open (14 top-level cubes), 19 running
+[    6610s]   1036 leaves UNSAT, 30 splits, 18 leaves open (13 top-level cubes), 16 running
+[    7510s]   1047 leaves UNSAT, 46 splits, 23 leaves open (13 top-level cubes), 23 running
+[    8410s]   1049 leaves UNSAT, 47 splits, 22 leaves open (13 top-level cubes), 20 running
+[    9310s]   1063 leaves UNSAT, 65 splits, 26 leaves open (13 top-level cubes), 26 running
+[   10210s]   1067 leaves UNSAT, 65 splits, 22 leaves open (13 top-level cubes), 22 running
+[   11110s]   1083 leaves UNSAT, 85 splits, 26 leaves open (13 top-level cubes), 26 running
+[   12010s]   1087 leaves UNSAT, 86 splits, 29 leaves open (13 top-level cubes), 21 running
+[   12910s]   1212 leaves UNSAT, 103 splits, 23 leaves open (13 top-level cubes), 23 running
+[   13248s] deadline: 1011 cubes done, 18 leaves open (103 splits); resubmit to continue
+[   13248s] unit finished: ok = True, complete = False (13248s)
+INCOMPLETE (resubmit to continue): hb-torus: UNSAT for 128/144 sizes (resubmit to continue)
+unit state: incomplete (exit code 0); finished 2026-12-09T00:26:55Z

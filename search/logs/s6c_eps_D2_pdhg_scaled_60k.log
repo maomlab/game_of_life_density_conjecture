@@ -1,0 +1,17 @@
+folded LP 69997 rows, 102711 columns; eps-interior LP (69997, 172708) eps 1e-06, pdhg:1e-9:60000:v
+solve: pdhg kkt 1.69e-03 after 60000 iterations (282s)
+slack on checked edges: min -4.13e-06; counts below 1e-12, 1e-9, eps/10, eps/2, eps*0.99: [2648, 2648, 3249, 6952, 23786] of 255898
+|T^| 6952; |T exact| 55090; T^ minus T 0; T minus T^ 48138
+rows with slack strictly between eps/10 and eps: 20537 (0 means a clean split)
+507291 interior edges; dual > 0.5: 6952; reduced cost on them: max 4.99e-07; edges with reduced cost < 1e-6: 121392
+exact check on 255898 of 507993 step edges (those on cycles)
+system: 6952 equations, 6870 h unknowns, 6092 phi unknowns (0s)
+  mod-p elimination: 5000 pivots, max row 444 (0s)
+rank 6932 (h pivots 6557, phi pivots 375); max row length 543 (0s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 6.34e-05 (1s)
+round 0: |T^| = 6952; EXACT slack 427/100663296 = 4.242e-06 (target 0; certified True) (706s)
+  binding cycles: 48 edges, 16 not in T^; adding them
+system: 6968 equations, 6882 h unknowns, 6108 phi unknowns (706s)
+  mod-p elimination: 5000 pivots, max row 444 (0s)
+rank 6948 (h pivots 6569, phi pivots 379); max row length 546 (706s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 6.34e-05 (707s)

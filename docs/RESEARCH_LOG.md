@@ -8,6 +8,72 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-10 (night): S.6b and X.4 fail, the ε-interior LP works, H + 0c663 exact
+
+- **H + 0c663 is exact** (145 classes, K = 159 281, η = 0 in round 0, D = 2²⁶). The centre LP took
+  4.5 h on 2.08 M folded rows. Checked independently by `search/strip_bf_check.py`, a numpy integer
+  Bellman–Ford over all 5 751 799 step edges with no SCC restriction and no warm start: fixed point
+  after 287 sweeps.
+- **S.6b, φ-only cutting plane, union I from H: ✗.** The method (`search/strip_cutplane.py`):
+  - separate the positive cycles of the carried weights (`csrc/cycle_sep.c`);
+  - add each cycle as a row in φ;
+  - move φ by the least L1 change, with a margin;
+  - detect implicit equalities with a max-slack LP, solve them exactly over Q, and rescale D.
+
+  Over rounds 0–4 (57 min) it found 5 233, 2 820, 3 162, 3 091 and 2 861 new cycles. The letters
+  changed grew from 1 440 to 4 328: the repair spreads rather than settling.
+- **[ST] conj:inherit holds on H → I** (`search/strip_inherit.py`).
+  - An I edge maps to the H edges with the same (vertex type, a, b, column, kind) whose states are
+    joint-run partners of its states. Partner sets reach 218 states, giving 4.2·10⁸ lookups.
+  - 39 104 of the 39 404 tight edges of I (99.2 %) are images of T(H). Of the other 300, 252 have
+    no H counterpart and 48 map to slack H edges. None reads a new window.
+  - The image itself has 79 811 edges, about half of them slack in I.
+- **X.4 working-set centre rounding: ✗** (`search/strip_workingset.py`).
+  - Seeded with that image, the centre LP on I takes 86 s on 73 k rows, against 8.3 h for the full
+    LP, and gets T̂ = 39 092 at once.
+  - The extension test then finds 28 768 violating cycles (413 k new edges). The 485 k-row LP of
+    round 1 was still running after 1.5 h.
+  - On 69 + 0db6d, 18 rounds (1 140 s) still find 633 cycles per round. The full folded LP takes
+    13 s. The folded working-set variant (`SYM=1`) let T̂ drift above |T|; not pursued.
+  - The cause: the centre of a relaxation places the letters it frees in the middle of ranges that
+    the unseen rows cut down.
+- **`csrc/cycle_sep2.c`**: longest-path relaxation with Tarjan's subtree disassembly. A positive
+  cycle is reported when it closes, instead of being pumped until the next scan. On the round-1
+  instance of I it took 37 s against 525 s for `cycle_sep` (2.2·10⁸ against 6·10⁹ relaxations) and
+  found 34 220 cycles. Random tests (300 graphs) check cycle positivity, feasibility of the returned
+  potentials on enabled edges, and completeness when it reports none.
+- **S.6c, the ε-interior LP, works** (`search/strip_eps_interior.py`).
+  - Replace the analytic centre by: maximize Σ s_e subject to A y + s ≤ b, 0 ≤ s ≤ ε.
+  - If some point has slack ≥ ε on every row outside T, the optimal face has s = ε off T and 0 on T.
+    Then *any* optimal point identifies T.
+  - On D2 (folded LP 69 997 rows, ε = 10⁻⁶):
+    - the IPM (120 s) and CPU PDHG (300 k iterations, 25 min) give the same T̂ of 55 011 edges;
+    - no checked edge has slack between ε/10 and ε;
+    - PDHG's split is the cleaner: < 10⁻¹² on T̂;
+    - both round exactly in **round 0** (D = 2²⁵). The analytic centre's T̂ (55 031) needed round 2:
+      20 of its edges were not implicit equalities.
+  - So a first-order method on the full A3 LP can replace the IPM. That is the route to A3 now.
+
+- **Cluster results ingested (2026-12-10):**
+  - **Unit `94` (A3 by IPM) was OOM-killed at 900 GB** right after folding. It measured the A3 LP:
+    - K = 3 659 951 with the word factor;
+    - 1 488 343 381 product edges, 1 048 824 572 of them on cycles;
+    - folded LP 498 071 507 rows × 116 147 011 columns;
+    - 3.4 h for the skeleton, 4.5 h to the fold.
+
+    That is 7× the earlier estimate and 200× union I. The A3 route is now S.6c, matrix-free: a GPU
+    ε-interior PDHG over the edges, C rounding and the `cycle_sep2` check.
+  - Unit `93`: A3 K = 3 659 113 (as locally), with 3 276 251 states on cycles. **H + C2 has
+    K = 50 163 396**: the C2 blowup is real, and A3 is 14× smaller.
+  - Unit `72`: **no HB violator on any of the 144 twisted tori with 49–56 cells**, so HB holds on
+    all tori of at most 56 cells.
+- PDHG iteration counts on the ε-LP of D2:
+  - at 60 k iterations the split is not clean: ε = 10⁻⁶ gives KKT 0.64 and T̂ 43 256; ε = 10⁻⁴
+    gives T̂ 52 281 with 5 215 rows in the band;
+  - the scaled form (s = ε s′) and Halpern PDHG are no better at 60 k;
+  - with the IPM the split stays clean up to ε = 10⁻⁴, and at 10⁻³ it visibly breaks (2 408 rows in
+    the band). That band is the signature of an ε that is too large.
+
 ## 2026-12-10 (evening): skeleton builder, H + 0db6d, and the size of A3
 
 - **H + 0db6d with the word factor AC{5555, aaaa} is exact** (145 classes, K = 99 076, η = 0 in

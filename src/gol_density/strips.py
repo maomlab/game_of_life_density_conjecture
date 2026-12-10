@@ -445,8 +445,12 @@ def _pdhg(c, A, b, lo, hi, method, x0=None):
     y0 = None
     if x0 is not None:
         y0 = np.asarray(x0, float)[free][used]
-    res = pdhg.solve_operator(op, tol=tol, max_iter=maxit, eta_cap=10.0, y0=y0,
-                              log=(lambda m: print(m, flush=True)) if verbose else None, log_every=600.0)
+    if parts[0] == "hpdhg":       # (2026-12-10) reflected restarted Halpern PDHG (cuPDLP+)
+        res = pdhg.solve_operator_halpern(op, tol=tol, max_iter=maxit, y0=y0,
+                                          log=(lambda m: print(m, flush=True)) if verbose else None, log_every=600.0)
+    else:
+        res = pdhg.solve_operator(op, tol=tol, max_iter=maxit, eta_cap=10.0, y0=y0,
+                                  log=(lambda m: print(m, flush=True)) if verbose else None, log_every=600.0)
     yfull = np.zeros(nf)
     yfull[used] = res.y
     x = lo.copy()
@@ -462,7 +466,7 @@ def _linprog(c, A, b, lo, hi, method, x0=None):
     'highspy-ipm' (interior point without crossover) / 'highspy-pdlp' (first-order), which call
     HiGHS directly and skip the crossover that dominates large strip LPs.  Returns an object with
     status, message, x and ineqlin.marginals (scipy's sign convention)."""
-    if method.startswith("pdhg"):
+    if method.startswith("pdhg") or method.startswith("hpdhg"):
         return _pdhg(c, A, b, lo, hi, method, x0=x0)
     if not method.startswith("highspy"):
         return linprog(c, A_ub=A, b_ub=b, bounds=list(zip(lo, hi)), method=method)

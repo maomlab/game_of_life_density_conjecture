@@ -1,0 +1,62 @@
+{
+ "unit": {
+  "id": "strip-union-A3",
+  "kind": "strip-union",
+  "why": "Roadmap S.6: the A3 sector certificate, all 162 target classes (union H + the 18 remaining A3 classes), at depth 4 with the skeleton E4(up) x E4(down) x AC{5555, aaaa}. The 9-state Aho-Corasick automaton of the words 5555/aaaa (four still live cells in the upper / lower row of the pair) removes 0db6d's depth-4 fake: on the 69 classes + 0db6d it adds 18 states (K 35 037 -> 35 055) and gives an exact eta = 0 certificate in round 0 (2026-12-11, R.1/R.2), where the plain skeleton has eta = 5.0e-4. Pipeline (search/strip_group_cert.py): carry-over skipped; centre LP with SCC_ONLY (cycle edges), SYM (generation swap x vertical flip), SERIES = 8 (Fourier-Motzkin elimination of degree-one h orbits; D2 7x); T^ = slack < 1e-9; exact rounding; exact check warm-started from the LP potentials (E1: < 1 s where Howard ran > 2 h). The skeleton size is unknown (unit 93 measures it; A3 at depth 3 already has 550k states). The interior point does not resume: one job. Output union_A3_d4w_exact.npz and union_A3_d4w_classes.json.",
+  "params": {
+   "base_classes": "search/logs/S_unionH_d4_classes.json",
+   "base_cert": "search/logs/S_unionH_d4_exact.npz",
+   "group": "0743a+08e47+09c4e+09f6c+0aa55+0ac56+0c2f3+0c663+0ca65+0ce67+0d46a+0da6d+0db6d+0dbe5+0dc6e+0df65+15aad+1cee7",
+   "name": "union_A3_d4w",
+   "fallback": "center",
+   "skip_restricted": true,
+   "skip_carry": true,
+   "scc_only": true,
+   "sym": true,
+   "series": 8,
+   "words": "5555,aaaa",
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797499284.0,
+   "_job_seconds": 604797.551971674
+  },
+  "resources": {
+   "partition": "bigmem",
+   "cpus": 8,
+   "mem_gb": 900,
+   "hours": 168
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-10T09:21:26Z",
+  "slurm_job": "28313994",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "63c4c41944bf4ee6af9310134aeed4d4c68491bb",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124"
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "returncode": -9,
+  "certified": false,
+  "exact": null,
+  "classes": "union_A3_d4w_classes.json",
+  "tail": [
+   "WORDS 5555,aaaa: K 3659951",
+   "18 classes, 1721 windows, K 3659951: 47662 states with one old partner (12087s)",
+   "carried-over phi: exact eta = 0 False (12087s)",
+   "restricted LP (16336911 free letter potentials): skipped (13652s)",
+   "  SCC_ONLY: 1048824572 of 1488343381 edges on cycles",
+   "  SYM: {'nvar': 243315530, 'nred': 116147011, 'rows': 1048824573, 'rows_red': 498071507, 'phi_zero': 3983, 'psi_zero': 1731, 'fixed_s': 3389647, 'fixed_v': 1703}"
+  ]
+ },
+ "seconds": 19953.24224948883
+}

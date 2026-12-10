@@ -1,0 +1,9 @@
+[       0s] unit strip-union-A3 (strip-union) started
+[       0s] job deadline in 168.0 h
+[   12062s] WORDS 5555,aaaa: K 3659951
+[   12090s] 18 classes, 1721 windows, K 3659951: 47662 states with one old partner (12087s)
+[   12090s] carried-over phi: exact eta = 0 False (12087s)
+[   13655s] restricted LP (16336911 free letter potentials): skipped (13652s)
+[   13769s]   SCC_ONLY: 1048824572 of 1488343381 edges on cycles
+[   16228s]   SYM: {'nvar': 243315530, 'nred': 116147011, 'rows': 1048824573, 'rows_red': 498071507, 'phi_zero': 3983, 'psi_zero': 1731, 'fixed_s': 3389647, 'fixed_v': 1703}
+[   19953s] unit finished: ok = True, complete = True (19953s)

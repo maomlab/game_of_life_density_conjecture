@@ -1005,6 +1005,9 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
         env["SKIP_CARRY"] = "1"
     if params.get("words"):               # Aho-Corasick word automaton factor (R.2: {5555, aaaa} removes 0db6d's fake)
         env["WORDS"] = params["words"]
+    if params.get("eps_interior"):        # (2026-12-10, S.6c) eps-interior LP in place of the analytic centre: any
+        env["EPS_INTERIOR"] = str(params["eps_interior"])   # optimal point identifies T, so PDHG on the GPU can solve it
+        env["CENTER_METHOD"] = params.get("center_method", "highspy-ipm")   # e.g. "pdhg:1e-9:400000:v"
     if params.get("series", 0):           # Fourier-Motzkin series reduction of the folded LP (D2: IPM 139 s -> 20 s at 8,
         env["SERIES"] = str(int(params["series"]))   # exact in round 0; but the IPM stalled at union I scale: off by default)
     cmd = [sys.executable, str(root / "search" / "strip_group_cert.py"), str(out), params["group"],

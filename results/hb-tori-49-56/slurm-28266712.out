@@ -1,0 +1,23 @@
+host lh2500.arc-ts.umich.edu; job 28266712; commit 984d2f1f96c99eb0e5283fe6c459e752b5562747; started 2026-12-09T16:10:10Z
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 7x8+6: 119106 clauses, 1024 cubes (1024 in this shard), 1004 done earlier, 20 to solve (20 leaves; 0 splits earlier); budget 1800 s per leaf
+[     903s]   0 leaves UNSAT, 0 splits, 20 leaves open (20 top-level cubes), 20 running
+[    1803s]   12 leaves UNSAT, 1 splits, 9 leaves open (8 top-level cubes), 7 running
+[    2703s]   20 leaves UNSAT, 8 splits, 8 leaves open (8 top-level cubes), 8 running
+[    3603s]   20 leaves UNSAT, 9 splits, 9 leaves open (8 top-level cubes), 7 running
+[    4503s]   24 leaves UNSAT, 16 splits, 12 leaves open (8 top-level cubes), 12 running
+[    5403s]   27 leaves UNSAT, 17 splits, 10 leaves open (8 top-level cubes), 8 running
+[    6303s]   32 leaves UNSAT, 25 splits, 13 leaves open (8 top-level cubes), 13 running
+[    7203s]   37 leaves UNSAT, 25 splits, 8 leaves open (6 top-level cubes), 8 running
+[    8103s]   42 leaves UNSAT, 33 splits, 11 leaves open (6 top-level cubes), 11 running
+[    9003s]   47 leaves UNSAT, 33 splits, 6 leaves open (4 top-level cubes), 6 running
+[    9903s]   53 leaves UNSAT, 39 splits, 6 leaves open (4 top-level cubes), 6 running
+[   10803s]   53 leaves UNSAT, 39 splits, 6 leaves open (4 top-level cubes), 6 running
+[   11703s]   95 leaves UNSAT, 45 splits, 6 leaves open (4 top-level cubes), 6 running
+[   12603s]   99 leaves UNSAT, 45 splits, 2 leaves open (2 top-level cubes), 2 running
+[   13247s] deadline: 1022 cubes done, 2 leaves open (47 splits); resubmit to continue
+[   13247s] unit finished: ok = True, complete = False (13247s)
+INCOMPLETE (resubmit to continue): hb-torus: UNSAT for 131/144 sizes (resubmit to continue)
+unit state: incomplete (exit code 0); finished 2026-12-09T19:50:59Z

@@ -1,0 +1,20 @@
+host lh2500.arc-ts.umich.edu; job 28266717; commit 63c4c41944bf4ee6af9310134aeed4d4c68491bb; started 2026-12-10T10:35:07Z
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       4s] hb-torus 8x7+6: 119106 clauses, 1024 cubes (1024 in this shard), 1023 done earlier, 1 to solve (1 leaves; 5 splits earlier); budget 1800 s per leaf
+[     904s]   0 leaves UNSAT, 0 splits, 1 leaves open (1 top-level cubes), 1 running
+[    1804s]   0 leaves UNSAT, 1 splits, 2 leaves open (1 top-level cubes), 0 running
+[    2704s]   0 leaves UNSAT, 1 splits, 2 leaves open (1 top-level cubes), 2 running
+[    3403s] UNSAT in all 1024 cubes (6 splits, longest leaf 1599 s)
+[    3403s] hb-torus 14x4+0: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    3622s] UNSAT in all 1024 cubes (0 splits, longest leaf 215 s)
+[    3622s] hb-torus 14x4+1: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    3832s] UNSAT in all 1024 cubes (0 splits, longest leaf 206 s)
+[    3832s] hb-torus 14x4+2: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    4025s] UNSAT in all 1024 cubes (0 splits, longest leaf 189 s)
+[    4026s] hb-torus 14x4+3: 119106 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve (1024 leaves; 0 splits earlier); budget 1800 s per leaf
+[    4288s] UNSAT in all 1024 cubes (0 splits, longest leaf 258 s)
+[    4288s] unit finished: ok = True, complete = True (4288s)
+hb-torus: UNSAT for 144/144 sizes
+unit state: complete (exit code 0); finished 2026-12-10T11:46:38Z

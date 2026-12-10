@@ -1,0 +1,28 @@
+host lh2500.arc-ts.umich.edu; job 28266683; commit 87b7aa4c8796c94690236a82ff331f91f613ffc4; started 2026-11-30T22:19:41Z
+[       0s] unit hb-tori-49-56 (sat-cubes) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       3s] hb-torus 4x13+6: 106818 clauses, 1024 cubes (1024 in this shard), 999 done earlier, 25 to solve
+[    1346s] UNSAT in all 1024 cubes
+[    1346s] hb-torus 4x13+7: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    2896s] UNSAT in all 1024 cubes
+[    2897s] hb-torus 4x13+8: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    3766s] UNSAT in all 1024 cubes
+[    3766s] hb-torus 4x13+9: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    4478s] UNSAT in all 1024 cubes
+[    4478s] hb-torus 4x13+10: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    4742s] UNSAT in all 1024 cubes
+[    4742s] hb-torus 4x13+11: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5442s] UNSAT in all 1024 cubes
+[    5442s] hb-torus 4x13+12: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5514s] UNSAT in all 1024 cubes
+[    5515s] hb-torus 13x4+0: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5605s] UNSAT in all 1024 cubes
+[    5605s] hb-torus 13x4+1: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5699s] UNSAT in all 1024 cubes
+[    5699s] hb-torus 13x4+2: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5827s] UNSAT in all 1024 cubes
+[    5827s] hb-torus 13x4+3: 106818 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[    5939s] UNSAT in all 1024 cubes
+[    5939s] hb-torus 3x18+0: 112890 clauses, 1024 cubes (1024 in this shard), 0 done earlier, 1024 to solve
+[2026-11-30T21:19:42.007] error: *** JOB 28266683 ON lh2500 CANCELLED AT 2026-11-30T21:19:42 DUE TO TIME LIMIT ***

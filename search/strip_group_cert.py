@@ -200,6 +200,19 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
             res = S._linprog(np.zeros(Rs_.shape[1]), Rs_, bs_, lo_r[kc_], hi_r[kc_], 'highspy-ipm')
             if res.status == 0:
                 res.x = strip_lp_struct.lift(np.asarray(res.x), kc_, el_, nred, lo_r, hi_r)
+        elif os.environ.get('EPS_INTERIOR'):
+            # (2026-12-10, roadmap S.6c) the eps-interior LP: maximize sum s, A_r y + s <= b, 0 <= s <= EPS.
+            # Every optimal point has s = EPS off the tight set and 0 on it, so a first-order solver
+            # (CENTER_METHOD=pdhg:TOL:MAXIT:v, on the GPU when there is one) identifies T like the centre
+            eps_ = float(os.environ['EPS_INTERIOR'])
+            mr_ = A_r.shape[0]
+            A2_ = sp.hstack([A_r, sp.identity(mr_, format='csr')]).tocsr()
+            meth_ = os.environ.get('CENTER_METHOD', 'highspy-ipm')
+            print(f'  eps-interior LP: {mr_} rows, eps {eps_:g}, {meth_}', flush=True)
+            res = S._linprog(np.r_[np.zeros(nred), -np.ones(mr_)], A2_, rhs[rep_], np.r_[lo_r, np.zeros(mr_)],
+                             np.r_[hi_r, np.full(mr_, eps_)], meth_)
+            if res.status == 0:
+                res.x = np.asarray(res.x)[:nred]
         else:
             res = S._linprog(np.zeros(nred), A_r, rhs[rep_], lo_r, hi_r, 'highspy-ipm')
         if res.status == 0:
@@ -213,11 +226,12 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
     print(f'center LP (eta = 0, zero objective): {res.message} ({time.time() - t0:.0f}s)', flush=True)
     if res.status == 0:
         sl_ = rhs[:m] - A[:m] @ np.asarray(res.x)
-        res.ineqlin.marginals = -np.where(step & (PA.chi != 127) & keep[:m] & (sl_ < 1e-9), 1.0, 0.0)
+        tt_ = float(os.environ['EPS_INTERIOR']) / 2 if os.environ.get('EPS_INTERIOR') else 1e-9
+        res.ineqlin.marginals = -np.where(step & (PA.chi != 127) & keep[:m] & (sl_ < tt_), 1.0, 0.0)
         thresh = 0.5
         ss_ = sl_[step & (PA.chi != 127) & keep[:m]]
-        print('  slack on checked step edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: %s of %d'
-              % ([int((ss_ < t).sum()) for t in (1e-12, 1e-9, 1e-7, 1e-5)], len(ss_)), flush=True)
+        print('  slack on checked step edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: %s of %d; min %.2e'
+              % ([int((ss_ < t).sum()) for t in (1e-12, 1e-9, 1e-7, 1e-5)], len(ss_), ss_.min()), flush=True)
 elif res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'l1':
     # the fixed part is too rigid: free it, but minimize the L1 distance to the carried-over phi
     # (u >= |phi - phi1| on the formerly fixed letter potentials); most stay on the 1/D grid, and the

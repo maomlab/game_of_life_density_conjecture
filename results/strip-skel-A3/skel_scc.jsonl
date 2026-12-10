@@ -1,0 +1,4 @@
+{"classes": "unionH_144.json", "extra": "0ca65+0ce67+0d46a+0dbe5+0dc6e+0df65+09f6c+0aa55+0ac56+0c2f3", "depth": 4, "K": 50163396, "scc_nontrivial": 203, "states_on_cycles": 50049158, "largest": [50048014, 52, 22, 22, 22, 22, 14, 14], "seconds": 15326}
+{"classes": "unionH_144.json", "extra": "0c663", "depth": 4, "K": 159281, "scc_nontrivial": 263, "states_on_cycles": 118501, "largest": [116919, 95, 52, 30, 30, 24, 24, 22], "seconds": 532}
+{"classes": "unionH_144.json", "extra": "08e47", "depth": 4, "K": 411983, "scc_nontrivial": 176, "states_on_cycles": 359979, "largest": [359070, 52, 22, 22, 22, 22, 14, 14], "seconds": 697}
+{"classes": "A3_target_162.json", "extra": "", "depth": 4, "K": 3659113, "scc_nontrivial": 875, "states_on_cycles": 3276251, "largest": [3263274, 3624, 3624, 904, 904, 256, 256, 79], "seconds": 11404}
