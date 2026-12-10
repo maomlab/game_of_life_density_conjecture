@@ -1,56 +1,32 @@
-"""Roadmap S.1 (2026-12-09): repair the carried-over letter potentials of a union locally instead of
-solving the whole eta = 0 LP.
+"""S.6b (2026-12-10): certify a union A' = A + new classes by local repair of A's exact certificate.
 
-Step 1 (MEASURE=1, the default): how far from feasible is the carried-over phi?  The product graph
-with integer weights w(e) = D chi(e) - phi(k', bot) + phi(k, top) (exact_slack's convention: an
-eta = 0 certificate exists for phi iff no cycle has positive weight) is relaxed by vectorized
-Bellman-Ford (longest paths from a virtual source); every cycle of the predecessor graph is a
-positive cycle.  Reports the positive cycles found per pass and the skeleton states and letter
-potentials they touch, against the free set F (states without a unique old partner).
-
-Step 2 (working-set repair): the LP on a working set E' of edges (vertex potentials on its vertices,
-phi free on F and fixed elsewhere), started from the positive cycles, centre-solved (zero objective,
-IPM without crossover), checked globally by exact cycle mean; positive cycles found by the
-Bellman-Ford pass are added to E' until none remains; then exact rounding on the tight edges of the
-working-set centre (strip_g3_exact).
-usage: BASE_CLASSES=.. BASE_CERT=.. python3 search/strip_repair.py OUT.npz CLASS_HEX[+..] [MEASURE|REPAIR]"""
-import collections
+1. Skeleton of A' (depth DEPTH, times WORDS if set), product graph restricted to cycle edges.
+2. phi of A' carried from A's exact table (first live partner along the joint run; strip_kappa_triage.carry).
+3. csrc/repair_region.c: SPFA from 0 on the integer weights; on each positive cycle, free its uncertain
+   letters (states without a unique live partner; all its letters if none), disable the edges reading
+   them, go on.  Result: the freed letters Q and potentials h feasible on the other edges.
+4. (stage 2) the LP on Q and the vertices near the disabled edges, everything else fixed.
+usage: [DEPTH=4] python3 search/strip_repair.py OUT_PREFIX BASE_CLASSES.json BASE_CERT.npz NEW_CLASSES.json"""
 import json
 import os
+import subprocess
 import sys
 import time
 
 import numpy as np
 import scipy.sparse as sp
+from scipy.sparse.csgraph import connected_components
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 sys.path.insert(0, os.path.dirname(__file__))
 from gol_density import pairwin  # noqa: E402
 from gol_density import strips as S  # noqa: E402
-
-ROOT = os.path.join(os.path.dirname(__file__), '..')
-t0 = time.time()
+import strip_kappa_triage as KT  # noqa: E402
 
 
-def say(*a):
-    print(*a, f'({time.time() - t0:.0f}s)', flush=True)
-
-
-def skel(classes, adm):
-    W = np.intersect1d(pairwin.class_members(classes), adm)
-    sk = S.product_skeleton(S.extension_skeleton(W, 4, 'up'), S.extension_skeleton(W, 4, 'down'))
-    return W, sk, S.skeleton_table(sk)
-
-
-def carry_over(base, group):
-    """The carried-over phi (as in strip_group_cert.py): phi1 (K, 16) int64 on the 1/D grid, the mask
-    of states with exactly one live old partner, and the window set / skeleton / product."""
-    adm = np.flatnonzero(pairwin.admissible_table())
-    z = np.load(os.environ.get('BASE_CERT', os.path.join(ROOT, 'results/local/S69_depth4_exact_certificate.npz')))
-    phiD, D = z['phiD'], int(z['D'])
-    _, _, T0 = skel(base, adm)
-    W, sk, T = skel(base + group, adm)
-    K = sk.K
+def carry_full(T, T0, phiD0):
+    """carry() plus, per new state, the number of live partners."""
+    import collections
     rel = collections.defaultdict(set)
     seen, stack = {(0, 0)}, [(0, 0)]
     while stack:
@@ -64,109 +40,67 @@ def carry_over(base, group):
             if (na, nb) not in seen:
                 seen.add((na, nb))
                 stack.append((na, nb))
-    phi1 = np.zeros((K, 16), dtype=np.int64)
-    fixed = np.zeros(K, dtype=bool)
-    nlive = np.zeros(K, dtype=np.int64)
+    phi = np.zeros((T.shape[0], 16), dtype=np.int64)
+    nlive = np.zeros(T.shape[0], dtype=np.int64)
     for a, bs in rel.items():
         live = sorted(b for b in bs if b >= 0)
         if live:
-            phi1[a] = phiD[live[0]]
-        fixed[a] = len(live) == 1
+            phi[a] = phiD0[live[0]]
         nlive[a] = len(live)
-    return W, sk, phi1, D, fixed, nlive
+    return phi, nlive
 
 
-def weights(PA, phi, D):
-    """Step edges (the ones with a letter potential) and their integer weights at eta = 0."""
-    TOP, BOT = S._topbot()
-    st = np.flatnonzero(PA.kind == 0)
-    c, k, kk, chi = PA.c[st], PA.k[st], PA.kk[st], PA.chi[st]
-    w = np.where(chi != 127, chi.astype(np.int64) * D, 0) - phi[kk, BOT[c]] + phi[k, TOP[c]]
-    return st, PA.src[st].astype(np.int64), PA.dst[st].astype(np.int64), w
-
-
-def positive_cycles(n, s, t, w, passes=200, want=10 ** 9):
-    """Vectorized Bellman-Ford (longest paths from a virtual source at 0 on every vertex).  After each
-    pass the predecessor graph (a functional graph on the vertices) is searched for cycles; each one
-    is a positive cycle of the weights.  Returns the list of cycles (arrays of edge indices) and the
-    number of passes; stops early when the relaxation converges (no positive cycle) or `want` cycles
-    are found."""
-    dist = np.zeros(n, dtype=np.int64)
-    pred = np.full(n, -1, dtype=np.int64)
-    order = np.argsort(t, kind='stable')
-    ts = t[order]
-    starts = np.flatnonzero(np.r_[True, ts[1:] != ts[:-1]])
-    found, seen_cyc = [], set()
-    for p in range(passes):
-        cand = dist[s] + w
-        cs = cand[order]
-        best = np.maximum.reduceat(cs, starts)
-        tv = ts[starts]
-        imp = best > dist[tv]
-        if not imp.any():
-            return found, p, True
-        # the edge attaining the maximum for each improved target
-        rep = np.repeat(best, np.diff(np.r_[starts, len(ts)]))
-        hit = order[cs == rep]
-        hit = hit[imp[np.searchsorted(tv, t[hit])]]
-        # keep one edge per target (the first)
-        _, first = np.unique(t[hit], return_index=True)
-        hit = hit[first]
-        dist[t[hit]] = cand[hit]
-        pred[t[hit]] = hit
-        if p % 5 != 4 and p != passes - 1:
-            continue
-        # cycles of the predecessor graph: follow pred from every vertex with a predecessor
-        par = np.where(pred >= 0, s[np.maximum(pred, 0)], -1)
-        state = np.zeros(n, dtype=np.int8)          # 0 new, 1 on the current walk, 2 done
-        for v0 in np.flatnonzero(par >= 0):
-            if state[v0]:
-                continue
-            walk, v = [], v0
-            while v >= 0 and state[v] == 0:
-                state[v] = 1
-                walk.append(v)
-                v = par[v]
-            if v >= 0 and state[v] == 1:            # a cycle through v
-                i = walk.index(v)
-                cyc = tuple(sorted(int(pred[u]) for u in walk[i:]))
-                if cyc not in seen_cyc:
-                    seen_cyc.add(cyc)
-                    found.append(np.array(cyc))
-            for u in walk:
-                state[u] = 2
-        if len(found) >= want:
-            return found, p + 1, False
-    return found, passes, False
-
-
-def main(out, group_hex, mode='MEASURE'):
-    base = [int(r) for r in json.load(open(os.environ.get('BASE_CLASSES', os.path.join(ROOT, 'hpc/units/data/support_A2D_3x10.json'))))]
-    group = [g for g in (int(x, 16) for x in group_hex.split('+')) if g not in base]
-    W, sk, phi1, D, fixed, nlive = carry_over(base, group)
-    K = sk.K
-    say(f'{len(group)} classes, {len(W)} windows, K {K}: {int(fixed.sum())} states with one old partner, '
-        f'{int((nlive == 0).sum())} with none, {int((nlive > 1).sum())} with several')
+def main(prefix, base_json, base_cert, new_json):
+    t0 = time.time()
+    log = lambda *a: print(f'[{time.time() - t0:7.0f}s]', *a, flush=True)  # noqa: E731
+    depth = int(os.environ.get('DEPTH', '4'))
+    base = [int(r) for r in json.load(open(base_json))]
+    new = [int(r) for r in json.load(open(new_json))]
+    z = np.load(base_cert)
+    phiD0, D = z['phiD'].astype(np.int64), int(z['D'])
+    adm = np.flatnonzero(pairwin.admissible_table())
+    W0 = np.intersect1d(pairwin.class_members(base), adm)
+    T0 = S.skeleton_table(S.product_skeleton(S.extension_skeleton(W0, depth, 'up'), S.extension_skeleton(W0, depth, 'down')))
+    W = np.intersect1d(pairwin.class_members(sorted(set(base) | set(new))), adm)
+    sk, T = KT.skel(W, depth)
+    log(f'base K {T0.shape[0]}, new K {T.shape[0]}')
+    phi, nlive = carry_full(T, T0, phiD0)
+    log(f'carried: states with 0 / 1 / >1 live partners: {(nlive == 0).sum()} / {(nlive == 1).sum()} / {(nlive > 1).sum()}')
     PA = S.build_product_arrays(W, sk)
-    st, s, t, w = weights(PA, phi1, D)
-    say(f'product: {PA.nverts} vertices, {len(st)} step edges')
-    ev, ok, _ = S.exact_slack(PA, phi1.astype(float) / D, D)
-    say(f'carried-over phi: exact max cycle mean {float(ev):.4e} (certified {ok})')
-    cycles, npass, conv = positive_cycles(PA.nverts, s, t, w, passes=int(os.environ.get('PASSES', '60')))
-    say(f'Bellman-Ford: {npass} passes, converged {conv}; {len(cycles)} distinct positive cycles')
-    if cycles:
-        E = np.unique(np.concatenate(cycles))
-        ks = np.unique(np.concatenate([PA.k[st[E]], PA.kk[st[E]]]))
-        lens = np.array([len(c) for c in cycles])
-        say(f'  cycle lengths: min {lens.min()}, median {int(np.median(lens))}, max {lens.max()}; '
-            f'{len(E)} distinct edges, {len(np.unique(np.r_[s[E], t[E]]))} vertices, {len(ks)} skeleton states '
-            f'({int(fixed[ks].sum())} with a unique old partner, {int((nlive[ks] == 0).sum())} with none, '
-            f'{int((nlive[ks] > 1).sum())} with several)')
-        wc = np.array([int(w[c].sum()) for c in cycles])
-        say(f'  cycle weights (units 1/D): min {wc.min()}, median {int(np.median(wc))}, max {wc.max()}; '
-            f'max mean {float((wc / lens).max()) / D:.3e}')
-    np.savez_compressed(out, cycles=np.array([len(c) for c in cycles]), edges=np.concatenate(cycles) if cycles else np.zeros(0),
-                        fixed=fixed, nlive=nlive)
+    n = PA.nverts
+    st = np.flatnonzero(PA.kind == 0)
+    s0, d0 = PA.src[st], PA.dst[st]
+    _, lab = connected_components(sp.csr_matrix((np.ones(len(st)), (s0, d0)), shape=(n, n)), directed=True, connection='strong')
+    sz = np.bincount(lab)
+    st = st[(lab[s0] == lab[d0]) & ((sz[lab[s0]] > 1) | (s0 == d0))]
+    TOP, BOT = S._topbot()
+    src, dst, cc, k, kk, chi = PA.src[st], PA.dst[st], PA.c[st], PA.k[st], PA.kk[st], PA.chi[st]
+    w = np.where(chi != 127, chi.astype(np.int64) * D, 0) - phi[kk, BOT[cc]] + phi[k, TOP[cc]]
+    lt = (k.astype(np.int64) * 16 + TOP[cc]).astype(np.int32)
+    lb = (kk.astype(np.int64) * 16 + BOT[cc]).astype(np.int32)
+    nl = T.shape[0] * 16
+    unc = np.repeat(nlive != 1, 16).astype(np.uint8)
+    log(f'product: {n} vertices, {len(st)} cycle edges; uncertain letters {int(unc.sum())} of {nl}')
+    fin, fout = prefix + '_rr_in.bin', prefix + '_rr_out.bin'
+    with open(fin, 'wb') as fh:
+        np.array([n, len(st), nl], dtype=np.int64).tofile(fh)
+        src.astype(np.int32).tofile(fh); dst.astype(np.int32).tofile(fh); w.astype(np.int64).tofile(fh)
+        lt.tofile(fh); lb.tofile(fh); unc.tofile(fh); np.zeros(n, dtype=np.int64).tofile(fh)
+    exe = os.path.join(os.path.dirname(__file__), '..', 'bin', 'repair_region')
+    r = subprocess.run([exe, fin, fout], capture_output=True, text=True)
+    log('repair_region:', r.stdout.strip(), r.stderr.strip().splitlines()[-1:] if r.stderr else '')
+    raw = open(fout, 'rb').read()
+    nq = int(np.frombuffer(raw[:8], dtype=np.int64)[0])
+    Q = np.frombuffer(raw[8:8 + 4 * nq], dtype=np.int32)
+    hq = np.frombuffer(raw[8 + 4 * nq:], dtype=np.int64)
+    qs = np.zeros(nl, dtype=bool); qs[Q] = True
+    dis = qs[lt] | qs[lb]
+    vreg = np.unique(np.concatenate([src[dis], dst[dis]]))
+    near = np.isin(src, vreg) | np.isin(dst, vreg)
+    log(f'freed letters {nq} on {len(np.unique(Q // 16))} states; disabled edges {int(dis.sum())}; region vertices {len(vreg)}; '
+        f'LP rows (edges touching the region) {int(near.sum())} of {len(st)}')
+    os.remove(fin)
+    np.savez_compressed(prefix + '_repair.npz', Q=Q, h=hq, D=D, phi=phi, st=st, nlive=nlive)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,5 @@
+[     31s] base K 100927, new K 155620
+[     33s] carried: states with 0 / 1 / >1 live partners: 39331 / 59709 / 56580
+[     38s] product: 2149073 vertices, 5177524 cycle edges; uncertain letters 1534576 of 2489920
+[    481s] repair_region: cycles 623 freed 19298 disabled_edges 1348546 relaxations 7790067814 ['cycles 600, freed 19122 letters, 1338468 edges disabled']
+[    481s] freed letters 19298 on 17965 states; disabled edges 1348545; region vertices 919534; LP rows (edges touching the region) 4031366 of 5177524
