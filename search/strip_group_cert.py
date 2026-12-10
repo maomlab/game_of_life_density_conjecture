@@ -200,6 +200,17 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
             res = S._linprog(np.zeros(Rs_.shape[1]), Rs_, bs_, lo_r[kc_], hi_r[kc_], 'highspy-ipm')
             if res.status == 0:
                 res.x = strip_lp_struct.lift(np.asarray(res.x), kc_, el_, nred, lo_r, hi_r)
+        elif os.environ.get('EPS3'):
+            # (2026-12-11, roadmap S.6c) the three-phase first-order solve (search/strip_eps3.py): a
+            # point with T tight and slack >= EPS elsewhere, by PDHG only (no LP of this size in scipy)
+            import strip_eps3
+            os.environ.setdefault('EPS_INTERIOR', os.environ.get('EPS3_EPS', '1e-4'))
+            xr_, Tf_, info_e = strip_eps3.solve(A_r, rhs[rep_], lo_r, hi_r, eps=float(os.environ['EPS_INTERIOR']),
+                                                theta=float(os.environ.get('EPS3_THETA', '100')),
+                                                n1=int(os.environ.get('EPS3_N1', '8192')),
+                                                log=lambda m_: print(m_, flush=True))
+            print(f'  eps3: {info_e}', flush=True)
+            res = type('R', (), dict(status=0, message='eps3', x=xr_, ineqlin=type('I', (), {})()))()
         elif os.environ.get('EPS_INTERIOR'):
             # (2026-12-10, roadmap S.6c) the eps-interior LP: maximize sum s, A_r y + s <= b, 0 <= s <= EPS.
             # Every optimal point has s = EPS off the tight set and 0 on it, so a first-order solver

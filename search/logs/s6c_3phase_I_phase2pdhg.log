@@ -1,0 +1,6 @@
+  phase 2 it    8192: T^ 9390, band 1081, min slack -9.5e-07 (29s)
+  phase 2 it   16384: T^ 9955, band 357, min slack -2.4e-07 (56s)
+  phase 2 it   24576: T^ 10228, band 0, min slack -3.6e-15 (84s)
+  pdhg it   25280  kkt 9.92e-10  primal -0.623620000  dual -0.623620002  pres 8.7e-14 dres 2.3e-10  eta 1.10e+00 omega 2.86e+05  restarts 23  0.003s/it  85s
+phase 2: |C| 72590 of 2454366 folded rows (slack < 100 eps at x; min -1.8e-04); 120194 free columns; pdhg kkt 9.9e-10 after 25280 iterations; T^ 10228 folded rows, band 0 (86s)
+  against the exact T (folded): T^ minus T 0, T minus T^ 17

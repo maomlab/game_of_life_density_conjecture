@@ -1,0 +1,118 @@
+"""S.6c: the three-phase first-order solve of a folded centre LP (2026-12-11), for the A3 certificate.
+
+solve(Ar, b, lo, hi) returns a folded point at which the implicit equalities T of {Ar y <= b, lo <= y <= hi}
+are tight (|residual| ~ 1e-12) and every other row has slack >= EPS, ready for the exact rounding
+(strip_g3_exact), using restarted PDHG only (GPU when there is one; nothing of the LP's size goes
+through scipy's LP machinery):
+
+  phase 1  the eps-interior LP  min sum max(t - b, -EPS) over t = Ar y <= b  (pdhg row_eps: no slack
+           variables) for N1 iterations: a rough point x.
+  phase 2  C = {rows with slack < THETA * EPS at x}.  The eps-interior LP on the rows C alone (EPS2),
+           by PDHG to KKT TOL2, has exactly T as its tight set when C contains T (removing rows only
+           removes implicit equalities, and every implicit equality has a dual certificate supported
+           on T).  T^ = {rows of C with slack < EPS2 / 2}.
+  phase 3  A_T y = b_T, A_N y <= b_N - EPS (pdhg row_eq), from x, to KKT TOL3.  If C missed part of T
+           this is infeasible and PDHG does not converge in MAXIT3: phase 1 continues for N1 more
+           iterations (warm) and phases 2-3 are redone, up to N1_MAX.
+On D2 and union I (35x larger): N1 = 8 192, phase 2 ~25 k iterations on 3-40 % of the rows, phase 3
+~4.5 k iterations; exact in round 0 both times.
+
+usage (test on a dumped folded LP): python3 search/strip_eps3.py LP.npz OUT_x.npy"""
+import os
+import sys
+import time
+
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+from gol_density import pdhg  # noqa: E402
+
+
+def _box(lo, hi):
+    lo, hi = lo.copy(), hi.copy()
+    lo[lo <= -1e3 + 1e-9], hi[hi >= 1e3 - 1e-9] = -np.inf, np.inf
+    return lo, hi
+
+
+def solve(Ar, b, lo_r, hi_r, eps=1e-4, theta=100.0, eps2=1e-5, n1=8192, n1_max=65536, tol2=1e-9,
+          maxit2=500000, tol3=1e-12, maxit3=50000, log=print, device=None):
+    t0 = time.time()
+    lg = lambda msg: log(f'[eps3 {time.time() - t0:7.0f}s] {msg}')  # noqa: E731
+    Ar = Ar.tocsr()
+    mr, nred = Ar.shape
+    fixed = lo_r == hi_r
+    used = np.zeros(nred, dtype=bool)
+    used[Ar.indices] = True
+    fr = np.flatnonzero(~fixed & used)
+    xfix = np.where(fixed, lo_r, 0.0)
+    bf = np.asarray(b, dtype=np.float64) - Ar @ xfix
+    Afr = Ar[:, fr].tocsr()
+    ylo, yhi = _box(lo_r[fr], hi_r[fr])
+    op = pdhg.SparseOperator(Afr, bf, np.zeros(len(fr)), device=device)
+    torch = op.torch
+    b1 = op.b
+    lo_t = torch.as_tensor(ylo, dtype=op.dtype, device=op.dev0)
+    hi_t = torch.as_tensor(yhi, dtype=op.dtype, device=op.dev0)
+    lg(f'{mr} folded rows, {len(fr)} free columns, {Afr.nnz} nonzeros; storage {op._r.dtype} / {op._v.dtype}')
+    y1 = mu1 = None
+    om1 = eta1 = None
+    it1 = 0
+    while it1 < n1_max:
+        # ---- phase 1 (continued)
+        op.reset_scaling()
+        op.b, op.row_eps, op.row_eq, op.lo, op.hi = b1, float(eps), None, lo_t, hi_t
+        r1 = pdhg.solve_operator(op, tol=1e-14, max_iter=it1 + n1, y0=y1, mu0=mu1, omega0=om1, eta0=eta1,
+                                 it0=it1, log=lambda m_: lg('phase 1' + m_), log_every=900.0)
+        y1, mu1, om1, eta1, it1 = r1.y, r1.mu, r1.omega, r1.eta, r1.iterations
+        sr = bf - Afr @ y1
+        C = np.flatnonzero(sr < theta * eps)
+        lg(f'phase 1: {it1} iterations, KKT {r1.kkt:.2e}; |C| = {len(C)} rows with slack < {theta:g} eps '
+           f'(min slack {sr.min():.1e})')
+        # ---- phase 2
+        AC = Afr[C]
+        cc = np.zeros(len(fr), dtype=bool)
+        cc[AC.indices] = True
+        cols = np.flatnonzero(cc)
+        A2 = AC[:, cols].tocsr()
+        b2 = bf[C] - AC[:, np.flatnonzero(~cc)] @ y1[~cc]
+        op2 = pdhg.SparseOperator(A2, b2, np.zeros(len(cols)), device=device)
+        op2.row_eps = float(eps2)
+        op2.lo = torch.as_tensor(ylo[cols], dtype=op2.dtype, device=op2.dev0)
+        op2.hi = torch.as_tensor(yhi[cols], dtype=op2.dtype, device=op2.dev0)
+        r2 = pdhg.solve_operator(op2, tol=tol2, max_iter=maxit2, y0=y1[cols],
+                                 log=lambda m_: lg('phase 2' + m_), log_every=900.0)
+        s2 = b2 - A2 @ r2.y
+        del op2
+        Tf = np.zeros(mr, dtype=bool)
+        Tf[C[s2 < eps2 / 2]] = True
+        band = int(((s2 > eps2 / 10) & (s2 < 0.99 * eps2)).sum())
+        lg(f'phase 2: {r2.iterations} iterations, KKT {r2.kkt:.2e} on {len(C)} rows x {len(cols)} columns; '
+           f'T^ {int(Tf.sum())} rows, band {band}, min slack {s2.min():.1e}')
+        # ---- phase 3
+        op.reset_scaling()
+        op.b = [torch.as_tensor(np.where(Tf, bf, bf - eps), dtype=op.dtype, device=op.dev0)]
+        op.row_eps, op.row_eq = None, torch.as_tensor(Tf, device=op.dev0)
+        r3 = pdhg.solve_operator(op, tol=tol3, max_iter=maxit3, y0=y1, log=lambda m_: lg('phase 3' + m_),
+                                 log_every=900.0)
+        s3 = bf - Afr @ r3.y
+        rT = float(np.abs(s3[Tf]).max()) / eps if Tf.any() else 0.0
+        sN = float(s3[~Tf].min()) / eps
+        lg(f'phase 3: {r3.iterations} iterations, KKT {r3.kkt:.2e}; max |T^ residual| {rT:.2e} eps, '
+           f'min slack off T^ {sN:.3f} eps')
+        if r3.converged and rT < 1e-3 and sN > 0.9:
+            x = xfix.copy()
+            x[fr] = r3.y
+            return x, Tf, dict(it1=it1, it2=r2.iterations, it3=r3.iterations, C=len(C), T=int(Tf.sum()),
+                               seconds=time.time() - t0)
+        lg(f'phase 3 did not converge: C probably misses part of T; phase 1 continues ({it1} -> {it1 + n1})')
+    raise RuntimeError(f'eps3: no rounding-ready point after {it1} phase 1 iterations')
+
+
+if __name__ == '__main__':
+    sys.path.insert(0, os.path.dirname(__file__))
+    import strip_lp_struct as L
+    z, Ar, A, P = L.load(sys.argv[1])
+    x, Tf, info = solve(Ar, z['rhs'][z['rep']], z['lo_r'], z['hi_r'],
+                        n1=int(os.environ.get('N1', '8192')))
+    print(info, flush=True)
+    np.save(sys.argv[2], x)

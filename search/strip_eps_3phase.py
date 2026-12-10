@@ -52,9 +52,30 @@ def main(lp, xpath, eps, theta, eps2, maxit3, out, exact=None):
     Af = AC[:, free].tocsr()
     bC = b[C] - AC[:, fixed] @ x[fixed]
     mC = len(C)
-    A2 = sp.hstack([Af, sp.identity(mC, format='csr')]).tocsr()
-    res = S._linprog(np.r_[np.zeros(len(free)), -np.ones(mC)], A2, bC, np.r_[lo_r[free], np.zeros(mC)],
-                     np.r_[hi_r[free], np.full(mC, eps2)], os.environ.get('PHASE2', 'highspy-ipm'))
+    meth2 = os.environ.get('PHASE2', 'highspy-ipm')
+    if meth2.startswith('rbox'):
+        # phase 2 by PDHG too (A3: C is ~10^7 rows): the eps term as a row function, to KKT TOL
+        p2 = meth2.split(':')
+        y2lo, y2hi = lo_r[free].copy(), hi_r[free].copy()
+        y2lo[y2lo <= -1e3 + 1e-9], y2hi[y2hi >= 1e3 - 1e-9] = -np.inf, np.inf
+        op2 = pdhg.SparseOperator(Af, bC, np.zeros(len(free)))
+        op2.row_eps = op2.torch.full((mC,), eps2, dtype=op2.dtype)
+        op2.lo = op2.torch.as_tensor(y2lo, dtype=op2.dtype)
+        op2.hi = op2.torch.as_tensor(y2hi, dtype=op2.dtype)
+
+        def mon2(v, it):
+            s_ = bC - Af @ v
+            print(f'  phase 2 it {it:7d}: T^ {int((s_ < eps2 / 2).sum())}, band '
+                  f'{int(((s_ > eps2 / 10) & (s_ < 0.99 * eps2)).sum())}, min slack {s_.min():.1e} '
+                  f'({time.time() - t0:.0f}s)', flush=True)
+        r2 = pdhg.solve_operator(op2, tol=float(p2[1]) if len(p2) > 1 else 1e-9,
+                                 max_iter=int(p2[2]) if len(p2) > 2 else 500000, y0=x[free], log=print,
+                                 log_every=600.0, monitor=mon2, monitor_every=8192)
+        res = type('R', (), dict(message=f'pdhg kkt {r2.kkt:.1e} after {r2.iterations} iterations', x=r2.y))()
+    else:
+        A2 = sp.hstack([Af, sp.identity(mC, format='csr')]).tocsr()
+        res = S._linprog(np.r_[np.zeros(len(free)), -np.ones(mC)], A2, bC, np.r_[lo_r[free], np.zeros(mC)],
+                         np.r_[hi_r[free], np.full(mC, eps2)], meth2)
     s2 = bC - Af @ np.asarray(res.x)[:len(free)]
     Tf = np.zeros(mr, dtype=bool)
     Tf[C[s2 < eps2 / 2]] = True
@@ -66,6 +87,9 @@ def main(lp, xpath, eps, theta, eps2, maxit3, out, exact=None):
         Tu = inT_all[rep]
         print(f'  against the exact T (folded): T^ minus T {int((Tf & ~Tu).sum())}, T minus T^ {int((Tu & ~Tf).sum())}',
               flush=True)
+    if os.environ.get('PHASE2_ONLY'):
+        np.save(out.replace('.npz', '_T2.npy'), Tf)
+        return
     # ---- phase 3
     fixed_ = lo_r == hi_r
     used = np.zeros(nred, dtype=bool)

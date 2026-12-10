@@ -212,7 +212,7 @@ class SparseOperator:
     with A a scipy sparse matrix (one device, torch sparse CSR products).  Used for the strip LPs of
     :mod:`gol_density.strips` (method ``"pdhg"``), whose product graphs outgrow HiGHS."""
 
-    def __init__(self, A, b, c, device=None, dtype=None):
+    def __init__(self, A, b, c, device=None, dtype=None, lean: bool | None = None, chunk: int = 1 << 27):
         import scipy.sparse as sp
         torch = _torch()
         self.torch = torch
@@ -224,27 +224,52 @@ class SparseOperator:
         A.sum_duplicates()
         self.N, self.nv = A.shape
         self.shards = [{"dev": dev, "a": 0, "b": self.N}]
+        # (2026-12-11) lean storage for the A3 LP (~2e9 nonzeros on one H200): int32 indices, float32
+        # coefficients when they are exact in float32 (the folded strip LPs have small integers), and
+        # products in chunks of CHUNK nonzeros so the temporaries stay a few GB.  Default: lean above
+        # 2^26 nonzeros
+        lean = A.nnz > (1 << 26) if lean is None else lean
+        small = max(self.N, self.nv) < 2 ** 31
+        it = torch.int32 if (lean and small) else torch.int64
+        v32 = lean and bool(np.all(A.data.astype(np.float32).astype(np.float64) == A.data))
+        self._chunk = chunk if lean else max(1, A.nnz)
         coo = A.tocoo()                       # explicit gathers and scatter-adds (torch's sparse CSR
-        self._r = torch.as_tensor(coo.row, dtype=torch.int64, device=dev)   # products gave NaN here)
-        self._c = torch.as_tensor(coo.col, dtype=torch.int64, device=dev)
-        self._v = torch.as_tensor(coo.data, dtype=self.dtype, device=dev)
-        self._absA = abs(A)
+        self._r = torch.as_tensor(coo.row.astype(np.int32 if it == torch.int32 else np.int64), device=dev)
+        self._c = torch.as_tensor(coo.col.astype(np.int32 if it == torch.int32 else np.int64), device=dev)
+        del coo
+        self._v = torch.as_tensor(A.data.astype(np.float32) if v32 else A.data, device=dev)
+        self._absA = None if lean else abs(A)     # (lean: the statistics are computed on the device)
         self.b = [torch.as_tensor(np.asarray(b, dtype=np.float64), dtype=self.dtype, device=dev)]
         self.c0 = torch.as_tensor(np.asarray(c, dtype=np.float64), dtype=self.dtype, device=dev)
         self.dr = [torch.ones(self.N, dtype=self.dtype, device=dev)]
         self.dc = torch.ones(self.nv, dtype=self.dtype, device=dev)
 
+    def reset_scaling(self):
+        """Undo precondition() (solve_operator preconditions again on every call)."""
+        self.dr = [self.torch.ones(self.N, dtype=self.dtype, device=self.dev0)]
+        self.dc = self.torch.ones(self.nv, dtype=self.dtype, device=self.dev0)
+
+    def _spmv(self, out, oi, ii, x):
+        """out[oi] += v * x[ii] over the stored entries, in chunks."""
+        nnz, ch = self._v.shape[0], self._chunk
+        for a in range(0, nnz, ch):
+            v = self._v[a:a + ch]
+            if v.dtype != self.dtype:
+                v = v.to(self.dtype)
+            out.index_add_(0, oi[a:a + ch], v * x.index_select(0, ii[a:a + ch]))
+        return out
+
     def A(self, y):
         out = self.torch.zeros(self.N, dtype=self.dtype, device=self.dev0)
-        out.index_add_(0, self._r, self._v * y.index_select(0, self._c))
-        return [out]
+        return [self._spmv(out, self._r, self._c, y)]
 
     def AT(self, mu):
         out = self.torch.zeros(self.nv, dtype=self.dtype, device=self.dev0)
-        out.index_add_(0, self._c, self._v * mu[0].index_select(0, self._r))
-        return out
+        return self._spmv(out, self._c, self._r, mu[0])
 
     def _abs_stats(self, power: float):
+        if self._absA is None or self._v.dtype != self.dtype or self._chunk < self._v.shape[0]:
+            return self._abs_stats_dev(power)
         dr = self.dr[0].cpu().numpy()
         dc = self.dc.cpu().numpy()
         M = self._absA.multiply(dr[:, None]).multiply(dc[None, :]).tocsr()
@@ -257,6 +282,26 @@ class SparseOperator:
             cc = np.asarray(M.sum(axis=0)).ravel()
         t = lambda v: self.torch.as_tensor(v, dtype=self.dtype, device=self.dev0)  # noqa: E731
         return [t(r)], t(cc)
+
+    def _abs_stats_dev(self, power: float):
+        """As _abs_stats, on the device in chunks (lean storage; no host copies of |A|)."""
+        torch = self.torch
+        inf = math.isinf(power)
+        dr, dc = self.dr[0], self.dc
+        row = torch.zeros(self.N, dtype=self.dtype, device=self.dev0)
+        col = torch.zeros(self.nv, dtype=self.dtype, device=self.dev0)
+        nnz, ch = self._v.shape[0], self._chunk
+        for a in range(0, nnz, ch):
+            r, c = self._r[a:a + ch].long(), self._c[a:a + ch].long()
+            v = self._v[a:a + ch].to(self.dtype).abs() * dr[r] * dc[c]
+            if inf:
+                row.scatter_reduce_(0, r, v, reduce="amax", include_self=True)
+                col.scatter_reduce_(0, c, v, reduce="amax", include_self=True)
+            else:
+                vp = v ** power
+                row.index_add_(0, r, vp)
+                col.index_add_(0, c, vp)
+        return [row], col
 
     precondition = ThinOperator.precondition
     As = ThinOperator.As
@@ -461,6 +506,7 @@ def _make_dual_prox(op):
     dr = op.dr[0]
     eps_s = dr * re if re is not None else None
     cap = 1.0 / dr
+    re_on = (re > 0) if (re is not None and not isinstance(re, float)) else None
 
     def prox(mus, ay, b, sigma):
         v = mus[0] + sigma * ay[0]
@@ -468,7 +514,8 @@ def _make_dual_prox(op):
         out = torch.clamp(w2, min=0)
         if re is not None:
             w1 = w2 + sigma * eps_s
-            out = torch.where(re > 0, torch.maximum(torch.minimum(torch.clamp(w1, min=0), cap), w2), out)
+            pe = torch.maximum(torch.minimum(torch.clamp(w1, min=0), cap), w2)
+            out = pe if re_on is None else torch.where(re_on, pe, out)
         if eq is not None:
             out = torch.where(eq, w2, out)
         return [out]
@@ -488,7 +535,10 @@ def _row_kkt_terms(op, ay, mu):
         viol = torch.where(eq, (r - bb).abs(), viol)
     pres = float(torch.linalg.norm(viol))
     pt, dt = 0.0, -float((bb * m).sum())
-    if re is not None:
+    if isinstance(re, float):
+        pt = float(torch.clamp(r - bb, min=-re).sum())
+        dt -= re * float(torch.clamp(1 - m, min=0).sum())
+    elif re is not None:
         on = re > 0
         pt = float(torch.where(on, torch.maximum(r - bb, -re), torch.zeros_like(r)).sum())
         dt -= float(torch.where(on, re * torch.clamp(1 - m, min=0), torch.zeros_like(m)).sum())

@@ -8,6 +8,35 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-11: a three-phase first-order solve certifies union I exactly (S.6c)
+
+The A3 LP (5·10⁸ folded rows) is out of reach for the IPM, and a plain ε-interior PDHG needs
+~10⁵ iterations because it must discover the tight set T by itself. Splitting the work fixes that.
+
+- **The slack box by projection, then no slack variables** (`pdhg.EpsOperator`, then `row_eps`: the
+  ε term as the row function max(t − b, −ε) on t ≤ b, handled in the dual prox; dual in [0, ∞)).
+  D2's full ε-LP: KKT 8·10⁻¹⁰ in 112 k iterations, T̂ = T; with bound rows it had 3·10⁻⁶ after 300 k
+  (`search/logs/s6c_eps_D2_box_e4.log`, `_rbox_e4.log`).
+- **Given T, PDHG is fast**: A_T y = b_T, A_N y ≤ b_N − ε (equality rows with free duals, `row_eq`)
+  converges in 9 k iterations from zero and 4.5 k from a rough point (`s6c_knownT_D2.log`).
+- **Phase 2 finds T exactly from a rough point.** Dropping rows only drops implicit equalities, and
+  each implicit equality has a dual certificate supported on T, so the ε-LP on any C ⊇ T has tight
+  set exactly T. C = {slack < 100 ε} at 8 192 iterations: D2 26 623 of 69 997 folded rows, union I
+  72 590 of 2 454 366 (3 %). T̂ was exact both times, by IPM (26 s, 60 s) or by PDHG. On union I the
+  stored T has 68 more edges, which are tight only because the old rounding chose them.
+- **End to end** (`search/strip_eps_3phase.py`; `s6c_3phase_D2_8192*.log`, `s6c_3phase_I_8192.log`):
+  phase 1 8 192 iterations + phase 2 + phase 3 4.5–5.4 k iterations, then rounding round 0, exact,
+  on D2 and on union I. The IPM route took 8.3 h on union I. **The iteration counts did not grow
+  with the 35× larger LP.**
+- **Failed:** trust-box versions of phase 2, which tried to keep the rows outside C feasible
+  (`s6c_phase2*_D2_*.log`). They came out infeasible or with extra tight rows: the rough point is
+  not within 10⁻³ of a feasible one in φ, and h drifts by ~10³ along its gauge.
+- **Packaging:** `search/strip_eps3.py` (`solve`: phases 1–3 with a retry, where a non-converging
+  phase 3 means C missed T and phase 1 continues), `EPS3=1` in `strip_group_cert.py`, unit param
+  `eps3`. `SparseOperator` gets a lean mode for A3 (int32 indices, float32 coefficients, chunked
+  products, preconditioner statistics on the device). That is about 25 GB for 2·10⁹ nonzeros, so one
+  H200 is enough.
+
 ## 2026-12-10 (night): S.6b and X.4 fail, the ε-interior LP works, H + 0c663 exact
 
 - **H + 0c663 is exact** (145 classes, K = 159 281, η = 0 in round 0, D = 2²⁶). The centre LP took
