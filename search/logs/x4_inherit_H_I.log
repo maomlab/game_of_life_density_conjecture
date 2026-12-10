@@ -1,0 +1,7 @@
+[     17s] base: 1561 windows, K 100927, 3389736 edges
+[     43s] new: 1573 windows, K 155620, 8802778 edges
+[     45s] partners: 39331 new states with none, 59709 with one, max 218
+[     45s] partner pairs to look up: 422303539
+[    127s] edges of the new union: 8802778; mapped to a base edge 5449414; reading a new window 167346
+[    127s] |T(new)| 39404; |image of T(base)| 79811; T(new) in image 39104; image not in T(new) 40707
+[    127s] T(new) outside the image: 300: reading a new window 0, unmapped 252, mapped to a slack base edge 48

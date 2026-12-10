@@ -27,7 +27,7 @@ from gol_density import strips as S  # noqa: E402
 import strip_kappa_triage as KT  # noqa: E402
 from strip_repair import carry_full  # noqa: E402
 
-EXE = os.path.join(os.path.dirname(__file__), '..', 'bin', 'cycle_sep')
+EXE = os.path.join(os.path.dirname(__file__), '..', 'bin', os.environ.get('CYCLE_SEP', 'cycle_sep2'))   # (2026-12-10) BFCT
 
 
 def separate(prefix, n, src, dst, w, h0, maxc):
@@ -44,7 +44,11 @@ def separate(prefix, n, src, dst, w, h0, maxc):
         ln = int(raw[pos:pos + 8].view(np.int64)[0]); pos += 8
         cycles.append(raw[pos:pos + 4 * ln].view(np.int32).copy()); pos += 4 * ln
     h = raw[pos:pos + 8 * n].view(np.int64).copy()
-    os.remove(fin); os.remove(fout)
+    if os.environ.get('KEEP_SEP'):
+        os.replace(fin, f'{prefix}_cs_in_last.bin')
+    else:
+        os.remove(fin)
+    os.remove(fout)
     return cycles, h, r.stdout.strip()
 
 

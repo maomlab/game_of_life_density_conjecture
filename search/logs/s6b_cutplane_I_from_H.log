@@ -1,0 +1,14 @@
+[     35s] base K 100927, new K 155620; states with 0 / 1 / >1 live partners 39331 / 59709 / 56580
+[     41s] product: 2149073 vertices, 5177524 cycle edges
+[    485s] round 0: cycles 5233 relaxations 5179867842; rows so far 0
+[    488s]   LP over 90640 letters, 5233 rows: |change|_1 1147776.52 (phi units), 1440 letters changed; rows violated by the exact point 0; max |float - fraction| 0.0e+00
+[   1069s] round 1: cycles 2820 relaxations 6594515485; rows so far 5233
+[   1097s]   114 implicit equalities on 328 letters, solved exactly
+[   1097s]   LP over 121716 letters, 8053 rows: |change|_1 1517677.37 (phi units), 2473 letters changed; rows violated by the exact point 0; max |float - fraction| 0.0e+00
+[   1751s] round 2: cycles 3162 relaxations 6881205629; rows so far 8053
+[   1868s]   597 implicit equalities on 1508 letters, solved exactly
+[   1868s]   LP over 143040 letters, 11215 rows: |change|_1 1772839.53 (phi units), 3501 letters changed; rows violated by the exact point 0; max |float - fraction| 0.0e+00
+[   2482s] round 3: cycles 3091 relaxations 6697261416; rows so far 11215
+[   2807s]   1133 implicit equalities on 2452 letters, solved exactly
+[   2807s]   LP over 155056 letters, 14306 rows: |change|_1 1990554.04 (phi units), 4328 letters changed; rows violated by the exact point 0; max |float - fraction| 0.0e+00
+[   3396s] round 4: cycles 2861 relaxations 6474596459; rows so far 14306

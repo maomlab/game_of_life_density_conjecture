@@ -1,0 +1,9 @@
+[     16s] base: 1561 windows, K 100927, 3389736 edges
+[     41s] new: 1573 windows, K 155620, 8802778 edges
+[     43s] partner pairs to look up: 422303539
+[    164s] image of T(base): 79811 edges; 5449414 of 8802778 edges have a base counterpart
+[    165s] cycle edges 5177524; seed: 73079 image edges, 15 self-loops -> |E'| 73088
+[    253s] round 0: centre LP on |E'| = 73088 rows, 54179 h, 22654 letters (88s); |T^| 39092; slack counts < 1e-12, 1e-9, 1e-7: [39091, 39092, 39092]
+[    777s]   extension test: cycles 6192 relaxations 5995909977 (525s); 6192 violating cycles, 161170 new edges
+[   1138s] round 1: centre LP on |E'| = 234258 rows, 202504 h, 109354 letters (361s); |T^| 40073; slack counts < 1e-12, 1e-9, 1e-7: [40072, 40073, 40073]
+[   1568s]   extension test: cycles 10055 relaxations 4781230350 (430s); 10055 violating cycles, 181339 new edges
