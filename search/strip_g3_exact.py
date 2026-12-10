@@ -151,7 +151,12 @@ def main(path, mode='mod', thresh=1e-7, log2q=20, eta_t=Fraction(0)):
         if res is None:
             return
         phiD, D = res
-        ev, ok, ex = S.exact_slack(PA, phiD.astype(float) / D, D, potentials=True)
+        # (2026-12-11) warm start from the floating LP potentials (longest-path sign): when eta = 0
+        # holds, the integer relaxation only repairs the rounding (E1: Howard ran for hours)
+        h0 = None
+        if 'h' in z and eta_t == 0 and not os.environ.get('NO_WARM'):
+            h0 = -np.floor(np.asarray(z['h'], dtype=float) * D).astype(np.int64)
+        ev, ok, ex = S.exact_slack(PA, phiD.astype(float) / D, D, potentials=True, h0=h0)
         print(f'round {rnd}: |T^| = {int(T.sum())}; EXACT slack {ev} = {float(ev):.3e} (target {eta_t}; '
               f'certified {ok}) ({time.time() - t0:.0f}s)', flush=True)
         if ev is not None and ev <= eta_t and ok:

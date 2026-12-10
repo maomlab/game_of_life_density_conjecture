@@ -3,3 +3,19 @@ carried-over phi: exact eta = 0 False (785s)
 restricted LP (290158 free letter potentials): skipped (791s)
   SCC_ONLY: 2407517 of 4623838 edges on cycles
   SYM: {'nvar': 1823483, 'nred': 826354, 'rows': 2407518, 'rows_red': 1147365, 'phi_zero': 461, 'psi_zero': 276, 'fixed_s': 111122, 'fixed_v': 310}
+center LP (eta = 0, zero objective): Optimal (10534s)
+  slack on checked step edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: [50783, 51683, 51683, 51683] of 2407517
+3314786 interior edges; dual > 0.5: 51683; reduced cost on them: max 7.22e-12; edges with reduced cost < 1e-6: 438578
+exact check on 2407517 of 3315452 step edges (those on cycles)
+system: 51683 equations, 36516 h unknowns, 17600 phi unknowns (1s)
+  mod-p elimination: 5000 pivots, max row 194 (0s)
+  mod-p elimination: 10000 pivots, max row 316 (1s)
+  mod-p elimination: 15000 pivots, max row 329 (2s)
+  mod-p elimination: 20000 pivots, max row 410 (3s)
+  mod-p elimination: 25000 pivots, max row 444 (4s)
+  mod-p elimination: 30000 pivots, max row 451 (5s)
+  mod-p elimination: 35000 pivots, max row 451 (6s)
+  mod-p elimination: 40000 pivots, max row 451 (6s)
+rank 41587 (h pivots 35696, phi pivots 5891); max row length 451 (8s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 1.33e-06 (37s)
+(2026-12-11) stopped during the cold Howard check (2 h 10 min); the warm-started check (search/logs/strip_g3_exact_E1_warm.log) certified this centre point exactly in round 0 in under a second: search/logs/S_unionE1_d4_exact.npz

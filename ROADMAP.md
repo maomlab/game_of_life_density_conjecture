@@ -101,7 +101,7 @@ intertwiners give no gain (M.2).
 
 | group | classes | what we know | skeleton size |
 |---|---|---|---|
-| C2 | 10 classes (0ca65 0ce67 0d46a 0dbe5 0dc6e 0df65 09f6c 0aa55 0ac56 0c2f3) | certified with A (union F, 121 classes); E1 = B2 + C2 (133): the first centre LP was stopped after 26 h under memory pressure (2026-12-10), to be rerun with `SCC_ONLY` | E1: K = 147 804 |
+| C2 | 10 classes (0ca65 0ce67 0d46a 0dbe5 0dc6e 0df65 09f6c 0aa55 0ac56 0c2f3) | certified with A (union F, 121 classes) and **with B2: union E1 (133 classes) exact η = 0, round 0 (2026-12-11)**; the centre LP took 2.9 h with `SCC_ONLY` + `SYM`. With H, the depth-4 skeleton exceeds the laptop (killed above 10 GB in the up automaton); unit `93` measures it | E1: K = 147 804; H + C2: > laptop |
 | large | 08e47, 0da6d, 0743a, 09c4e, 15aad, 1cee7 | each has η = 0 at depth 4 alone; each enlarges the skeleton | over H: +09c4e 121k, +1cee7 123k, both 156k, +15aad 148k, +0743a 170k, +0da6d 208k, +08e47 412k |
 | 0c663 | 1 | η = 0 alone; together with the C2 classes the depth-4 up automaton jumps from ≈ 10 400 to 24 511 states | A + C2 + 0c663: K = 775 441 |
 | 0db6d | 1 | **the only class with a fake at depth 4**: η = 5.0·10⁻⁴ with the 69; short period-5/8 bands, non-genuine | — |
@@ -203,7 +203,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 
 | # | task | decides / stop when | status |
 |---|---|---|---|
-| S.0 | unions by centre rounding: D (134) ☑ Lean, H (144) ☑ Lean (2026-12-10); E1 (B2 + C2, 133) centre LP; next I = H + 09c4e + 1cee7 (146, K = 155 620) | each union exact, or a fake | ◐ |
+| S.0 | unions by centre rounding: D (134) ☑ Lean, H (144) ☑ Lean (2026-12-10); **E1 (B2 + C2, 133) ☑ exact** (2026-12-11); I = H + 09c4e + 1cee7 (146, K = 155 620) centre LP running (with and without `SERIES`) | each union exact, or a fake | ◐ |
 | S.1 | union repair by cutting planes around the carried-over φ, rounded exactly on the active cycles; first measure the positive-cycle region of the carried-over φ on D2 and D | LP rows and wall time against the centre route; stop at 10⁵ cycles without convergence | ✗ as proposed: on D2, 41 % of skeleton states have no unique old partner and the carried-over φ has maximum cycle mean 368, so the repair is not local. Replaced by **S.1′ `SCC_ONLY`** ☑ (4.4×, default in `strip-union` units) |
 | S.3 | Moore minimization of the up × down product for the intersection language | K reduction; then whether η = 0 survives (one LP) | ✗ K −25 to −36 %, but η = 4.8·10⁻⁴ on the minimized 69-class skeleton: minimization loses memory the certificate needs |
 | S.4 | pruning/memory split M × A for the blowup groups (08e47; 0c663 + C2) | blowup groups certified at sizes near H's | ✗ no size gain: H + 08e47 E₄(H)* × E₃(W) 690k, × E₂(W) 306k, against E₄(W) 412k; the reset two-tier skeleton E₄(H)° × E₂(A3) has 1.25·10⁶ states |
@@ -221,6 +221,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 | X.1 | colour refinement of the folded LP | adopt if ≥ 1.3× fewer classes than orbits | ✗ 1.001× on D2 (69 997 → 69 949 rows): no fractional symmetry beyond the two symmetries |
 | X.3 | gauge fixing | keep if not slower on D2 | ☐ |
 | R.1′ | support of 0db6d's depth-4 fake in the skeleton (|U|/K) | whether a localized refinement (R.2) can be small | ☑ the interior dual (all optimal fakes) lives on 15 989 edges, 6.3 % of product vertices and 7 499 of 35 037 skeleton states (21 %); half its mass on 953 states. U ⋉ A_w with a 10-state word automaton adds about 7·10⁴ states: local, though not tiny |
+| X.8 | warm-started exact check: integer longest-path relaxation from −D·h of the floating LP proves max cycle mean ≤ 0 directly (`csrc/cycle_mean.c`, third argument) | exact-check time at A3 scale | ☑ D2: check 120 s → < 1 s; **E1: Howard ran > 2 h; warm start certified in < 1 s** (independent numpy Bellman–Ford over all 3.3 M step edges agrees: 129 sweeps) |
 | X.6′ | another IPM: Clarabel (direct LDL, faer) on the folded D2 LP | faster than IPX | ✗ numerical error at iteration 37 (157 s) |
 | S.6a | sizes of the final skeletons on the cluster (unit `93`: H + C2, H + 0c663, H + 08e47, A3 = 162 classes) | how S.6 is computed | ☐ submit `93` (bigmem) |
 

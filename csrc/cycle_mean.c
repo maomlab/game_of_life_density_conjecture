@@ -14,7 +14,9 @@
    output (stdout): "S L certified|uncertified sweeps" and, with a second argument, the vertex
           potentials h (int64[n], longest-path values of L w - S, INT64_MIN where unreachable) and
           the tight-edge flags (uint8[m]: h(t) == h(s) + L w(e) - S on the final potentials).
-   usage: cycle_mean IN [OUT] */
+   With a third argument H0 (int64[n] initial potentials) it first tries to prove max cycle mean <= 0
+   by longest-path relaxation from H0 (warm start, 2026-12-11), and runs Howard only if that fails.
+   usage: cycle_mean IN [OUT [H0]] */
 #include <limits.h>
 #include <math.h>
 #include <stdint.h>
@@ -25,6 +27,49 @@
 static int64_t n, m;
 static int32_t *S_, *T_;
 static int64_t *Wt;
+
+/* queue-based longest-path relaxation (SPFA) of L w - S starting from h (modified in place).
+   Returns 0 when it converges (no cycle of mean above S/L), 1 when a cycle of larger mean was found
+   in the predecessor graph (its sum and length in *Sn, *Ln), 3 on overflow. */
+static int spfa(int64_t *off, int64_t *adj, int64_t *h, int64_t *pred, int64_t *q, char *inq,
+                int64_t S, int64_t L, int64_t *Sn, int64_t *Ln, int64_t *relax_out) {
+    int64_t qh = 0, qt = 0, relax = 0, nextcheck = 4 * m + n;
+    for (int64_t v = 0; v < n; v++) { pred[v] = -1; q[qt++] = v; inq[v] = 1; }
+    qt %= (n + 1);
+    while (qh != qt) {
+        int64_t v = q[qh]; qh = (qh + 1) % (n + 1); inq[v] = 0;
+        for (int64_t i = off[v]; i < off[v + 1]; i++) {
+            int64_t e = adj[i], u = T_[e];
+            __int128 cand = (__int128)h[v] + (__int128)L * Wt[e] - S;
+            if (cand > h[u]) {
+                if (cand > (__int128)INT64_MAX / 2) { fprintf(stderr, "overflow\n"); return 3; }
+                h[u] = (int64_t)cand; pred[u] = e; relax++;
+                if (!inq[u]) { q[qt] = u; qt = (qt + 1) % (n + 1); inq[u] = 1; }
+            }
+        }
+        if (relax >= nextcheck) {         /* a cycle in the predecessor graph has positive weight */
+            nextcheck = relax + 4 * m + n;
+            char *seen = calloc(n, 1); int64_t found = -1;
+            for (int64_t s0 = 0; s0 < n && found < 0; s0++) {
+                if (seen[s0] || pred[s0] < 0) continue;
+                int64_t u = s0, steps = 0;
+                while (u >= 0 && pred[u] >= 0 && seen[u] == 0 && steps <= n) { seen[u] = 2; u = S_[pred[u]]; steps++; }
+                if (u >= 0 && pred[u] >= 0 && seen[u] == 2) found = u;
+                for (int64_t w2 = s0; w2 >= 0 && pred[w2] >= 0 && seen[w2] == 2; w2 = S_[pred[w2]]) seen[w2] = 1;
+            }
+            free(seen);
+            if (found >= 0) {
+                int64_t Ssum = 0, Lc = 0, v2 = found;
+                do { Ssum += Wt[pred[v2]]; Lc++; v2 = S_[pred[v2]]; } while (v2 != found && Lc <= n);
+                if (v2 == found && (__int128)Ssum * L > (__int128)S * Lc) {
+                    *Sn = Ssum; *Ln = Lc; *relax_out = relax; return 1;
+                }
+            }
+        }
+    }
+    *relax_out = relax;
+    return 0;
+}
 
 int main(int argc, char **argv) {
     if (argc < 2) { fprintf(stderr, "usage: cycle_mean IN [OUT]\n"); return 2; }
@@ -61,6 +106,37 @@ int main(int argc, char **argv) {
     int64_t nalive = 0;
     for (int64_t v = 0; v < n; v++) nalive += alive[v];
     if (nalive == 0) { printf("acyclic\n"); return 0; }
+    int64_t *h = malloc(8 * n), *pred = malloc(8 * n);
+    int64_t *q = malloc(8 * (n + 1)); char *inq = malloc(n);
+    int64_t bestS = 0, bestL = 1;
+    if (argc > 3) {
+        /* (2026-12-11) warm start: prove max cycle mean <= 0 by integer longest-path relaxation from
+           the given potentials (int64[n], e.g. -D h of the floating LP); this is a complete proof when
+           it converges, and needs only the corrections the rounding introduced.  On a positive cycle,
+           fall back to Howard. */
+        FILE *g = fopen(argv[3], "rb");
+        if (!g || fread(h, 8, n, g) != (size_t)n) { fprintf(stderr, "bad warm start\n"); return 2; }
+        fclose(g);
+        int64_t Sn, Ln, rl;
+        int r = spfa(off, adj, h, pred, q, inq, 0, 1, &Sn, &Ln, &rl);
+        if (r == 3) return 3;
+        if (r == 0) {
+            fprintf(stderr, "warm start: max cycle mean <= 0 certified after %lld relaxations\n", (long long)rl);
+            int certified = 1; int64_t sweeps = rl;
+            printf("%lld %lld %s %lld\n", 0LL, 1LL, "certified", (long long)sweeps);
+            if (argc > 2) {
+                FILE *o = fopen(argv[2], "wb");
+                fwrite(h, 8, n, o);
+                uint8_t *tight = malloc(m);
+                for (int64_t e = 0; e < m; e++)
+                    tight[e] = (uint8_t)((__int128)h[T_[e]] == (__int128)h[S_[e]] + Wt[e]);
+                fwrite(tight, 1, m, o);
+                fclose(o);
+            }
+            return certified ? 0 : 1;
+        }
+        fprintf(stderr, "warm start: a positive cycle (%lld/%lld); Howard\n", (long long)Sn, (long long)Ln);
+    }
     /* Howard's policy iteration (maximum cycle mean) */
     int64_t *pol = malloc(8 * n);
     double *lam = malloc(8 * n), *x = malloc(8 * n);
@@ -74,7 +150,6 @@ int main(int argc, char **argv) {
             if (alive[T_[e]] && (double)Wt[e] > best) { best = (double)Wt[e]; pol[v] = e; }
         }
     }
-    int64_t bestS = 0, bestL = 1;
     int iter;
     for (iter = 0; iter < 100000; iter++) {
         /* value determination on the functional graph v -> T[pol[v]] */
@@ -149,50 +224,17 @@ int main(int argc, char **argv) {
             (double)bestS / bestL);
     /* integer Bellman-Ford confirmation on L w - S (longest paths from every vertex); if it does not
        converge, a positive cycle of the predecessor graph has a larger mean: take it and repeat */
-    int64_t *h = malloc(8 * n), *pred = malloc(8 * n);
-    int64_t *q = malloc(8 * (n + 1)); char *inq = malloc(n);
     int certified = 0; int64_t sweeps = 0; int rounds;
     for (rounds = 0; rounds < 1000 && !certified; rounds++) {
-        /* queue-based longest-path relaxation (SPFA) of L w - S from every vertex */
-        int64_t qh = 0, qt = 0, relax = 0, nextcheck = 4 * m + n;
-        for (int64_t v = 0; v < n; v++) { h[v] = 0; pred[v] = -1; q[qt++] = v; inq[v] = 1; }
-        qt %= (n + 1);
-        int restart = 0;
-        while (qh != qt) {
-            int64_t v = q[qh]; qh = (qh + 1) % (n + 1); inq[v] = 0;
-            for (int64_t i = off[v]; i < off[v + 1]; i++) {
-                int64_t e = adj[i], u = T_[e];
-                __int128 cand = (__int128)h[v] + (__int128)bestL * Wt[e] - bestS;
-                if (cand > h[u]) {
-                    if (cand > (__int128)INT64_MAX / 2) { fprintf(stderr, "overflow\n"); return 3; }
-                    h[u] = (int64_t)cand; pred[u] = e; relax++;
-                    if (!inq[u]) { q[qt] = u; qt = (qt + 1) % (n + 1); inq[u] = 1; }
-                }
-            }
-            if (relax >= nextcheck) {         /* a cycle in the predecessor graph has positive weight */
-                nextcheck = relax + 4 * m + n;
-                char *seen = calloc(n, 1); int64_t found = -1;
-                for (int64_t s0 = 0; s0 < n && found < 0; s0++) {
-                    if (seen[s0] || pred[s0] < 0) continue;
-                    int64_t u = s0, steps = 0;
-                    while (u >= 0 && pred[u] >= 0 && seen[u] == 0 && steps <= n) { seen[u] = 2; u = S_[pred[u]]; steps++; }
-                    if (u >= 0 && pred[u] >= 0 && seen[u] == 2) found = u;
-                    for (int64_t w2 = s0; w2 >= 0 && pred[w2] >= 0 && seen[w2] == 2; w2 = S_[pred[w2]]) seen[w2] = 1;
-                }
-                free(seen);
-                if (found >= 0) {
-                    int64_t Ssum = 0, L = 0, v2 = found;
-                    do { Ssum += Wt[pred[v2]]; L++; v2 = S_[pred[v2]]; } while (v2 != found && L <= n);
-                    if (v2 == found && (__int128)Ssum * bestL > (__int128)bestS * L) {
-                        fprintf(stderr, "correction %d: cycle mean %lld/%lld > %lld/%lld\n", rounds,
-                                (long long)Ssum, (long long)L, (long long)bestS, (long long)bestL);
-                        bestS = Ssum; bestL = L; restart = 1; break;
-                    }
-                }
-            }
-        }
-        sweeps = relax;
-        if (!restart) certified = 1;
+        for (int64_t v = 0; v < n; v++) h[v] = 0;
+        int64_t Sn, Ln;
+        int r = spfa(off, adj, h, pred, q, inq, bestS, bestL, &Sn, &Ln, &sweeps);
+        if (r == 3) return 3;
+        if (r == 1) {
+            fprintf(stderr, "correction %d: cycle mean %lld/%lld > %lld/%lld\n", rounds,
+                    (long long)Sn, (long long)Ln, (long long)bestS, (long long)bestL);
+            bestS = Sn; bestL = Ln;
+        } else certified = 1;
     }
     printf("%lld %lld %s %lld\n", (long long)bestS, (long long)bestL, certified ? "certified" : "uncertified",
            (long long)sweeps);

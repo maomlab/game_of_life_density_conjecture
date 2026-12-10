@@ -1,0 +1,15 @@
+3314786 interior edges; dual > 0.5: 51683; reduced cost on them: max 7.22e-12; edges with reduced cost < 1e-6: 438578
+exact check on 2407517 of 3315452 step edges (those on cycles)
+system: 51683 equations, 36516 h unknowns, 17600 phi unknowns (1s)
+  mod-p elimination: 5000 pivots, max row 194 (0s)
+  mod-p elimination: 10000 pivots, max row 316 (1s)
+  mod-p elimination: 15000 pivots, max row 329 (2s)
+  mod-p elimination: 20000 pivots, max row 410 (3s)
+  mod-p elimination: 25000 pivots, max row 444 (4s)
+  mod-p elimination: 30000 pivots, max row 451 (5s)
+  mod-p elimination: 35000 pivots, max row 451 (6s)
+  mod-p elimination: 40000 pivots, max row 451 (7s)
+rank 41587 (h pivots 35696, phi pivots 5891); max row length 451 (8s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 1.33e-06 (38s)
+round 0: |T^| = 51683; EXACT slack 0 = 0.000e+00 (target 0; certified True) (38s)
+EXACT certificate with eta = 0 found and saved

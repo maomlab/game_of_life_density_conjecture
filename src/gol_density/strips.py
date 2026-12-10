@@ -1226,13 +1226,15 @@ def _cycle_mean_binary():
     return exe
 
 
-def exact_slack(product: Product, phi, denom: int, potentials: bool = False):
+def exact_slack(product: Product, phi, denom: int, potentials: bool = False, h0=None):
     """The exact best slack of the letter potentials ``phi`` (array (K, 16), rounded to multiples of
     1/denom): the maximum cycle mean of the product graph with weights
     w(e) = denom chi(e) - phi(k', bot) + phi(k, top) [compute roadmap prop:elim], computed by
     csrc/cycle_mean.c (Howard, then an integer Bellman-Ford confirmation).  Returns
     (Fraction eta, certified, extra) with eta in density-excess units; extra holds the vertex
-    potentials and tight-edge flags when ``potentials``."""
+    potentials and tight-edge flags when ``potentials``.  ``h0`` (int64 per vertex, in the units of
+    the weights, longest-path sign): a warm start that proves eta <= 0 directly when it is (the
+    result is then reported as eta = 0)."""
     import os
     import subprocess
     import tempfile
@@ -1261,8 +1263,12 @@ def exact_slack(product: Product, phi, denom: int, potentials: bool = False):
             np.asarray(s_, dtype=np.int32).tofile(fh)
             np.asarray(t_, dtype=np.int32).tofile(fh)
             np.asarray(w_, dtype=np.int64).tofile(fh)
-        r = subprocess.run([_cycle_mean_binary(), fin] + ([fout] if potentials else []),
-                           capture_output=True, text=True)
+        args = [fout] if potentials or h0 is not None else []
+        if h0 is not None:
+            fh0 = os.path.join(td, "h0.bin")
+            np.asarray(h0, dtype=np.int64).tofile(fh0)
+            args.append(fh0)
+        r = subprocess.run([_cycle_mean_binary(), fin] + args, capture_output=True, text=True)
         out = r.stdout.split()
         if not out or out[0] == "acyclic":
             return None, True, None
