@@ -1,7 +1,7 @@
 {
  "id": "strip-union-I",
  "kind": "strip-union",
- "why": "Roadmap S.0/H.1: union I = H (144 classes, certified exactly at depth 4) + 0x09c4e + 0x1cee7 (146 classes, K = 155 620 skeleton states, about 3.8e6 product edges). The carried-over phi is expected to fail; then the eta = 0 LP restricted to the edges on cycles of the product (SCC_ONLY; about half the edges; on D2 4.4x faster, same exact certificate) with zero objective by HiGHS IPM (no crossover), T^ = edges of slack < 1e-9, exact rounding (search/strip_group_cert.py, FALLBACK=center). On the laptop the centre LP took 5.2 h at K = 61k and 11.8 h at 101k; E1 (148k) ran over 24 h at about 12 GB. Output: union_I_d4_exact.npz (phiD, D) and union_I_d4_classes.json, to be copied to search/logs/ for the Lean export. The interior-point solve does not resume: submit as one job (--max-hours 72). Since 2026-12-10 also SYM (LP on points symmetric under generation swap and vertical flip, about 3.7x fewer rows; D2: 41 min -> 2 min, same tight set and exact certificate).",
+ "why": "Roadmap S.0/H.1: union I = H (144 classes, certified exactly at depth 4) + 0x09c4e + 0x1cee7 (146 classes, K = 155 620 skeleton states, about 3.8e6 product edges). The carried-over phi is expected to fail; then the eta = 0 LP restricted to the edges on cycles of the product (SCC_ONLY; about half the edges; on D2 4.4x faster, same exact certificate) with zero objective by HiGHS IPM (no crossover), T^ = edges of slack < 1e-9, exact rounding (search/strip_group_cert.py, FALLBACK=center). On the laptop the centre LP took 5.2 h at K = 61k and 11.8 h at 101k; E1 (148k) ran over 24 h at about 12 GB. Output: union_I_d4_exact.npz (phiD, D) and union_I_d4_classes.json, to be copied to search/logs/ for the Lean export. The interior-point solve does not resume: submit as one job (--max-hours 72). Since 2026-12-10 also SYM (LP on points symmetric under generation swap and vertical flip, about 3.7x fewer rows; D2: 41 min -> 2 min, same tight set and exact certificate). Since 2026-12-11 also SERIES = 8 (Fourier-Motzkin elimination of h orbits with one row of one sign and at most 8 of the other; D2: folded rows 69 997 -> 40 299, IPM 139 s -> 20 s, exact certificate in round 0; union I: 2.45 M -> 1.97 M rows).",
  "params": {
   "base_classes": "search/logs/S_unionH_d4_classes.json",
   "base_cert": "search/logs/S_unionH_d4_exact.npz",
@@ -10,7 +10,8 @@
   "fallback": "center",
   "skip_restricted": true,
   "scc_only": true,
-  "sym": true
+  "sym": true,
+  "series": 8
  },
  "resources": {
   "partition": "cpu",
