@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 from gol_density import strips as S  # noqa: E402
 
 M1, M2 = np.uint64(0x9E3779B97F4A7C15), np.uint64(0xBF58476D1CE4E5B9)
+PQ = bool(os.environ.get('SERIES_PQ'))
 
 
 def load(path):
@@ -98,6 +99,34 @@ def series_reduce(Ar, rhs, lo, hi, hcol, kmax=2):
                 one, many = pos[0], neg
             elif len(neg) == 1 and 1 <= len(pos) <= kmax:
                 one, many = neg[0], pos
+            elif PQ and len(pos) == 2 and len(neg) == 2:
+                # row-neutral 2 x 2 elimination: done below as two one-sided steps is impossible, so
+                # combine every (pos, neg) pair; recorded with all four rows for lifting
+                newrows = []
+                for p_ in pos:
+                    for q_ in neg:
+                        f1, fq = abs(rows[q_][j]), abs(rows[p_][j])
+                        nr = {}
+                        for jj, v in rows[p_].items():
+                            nr[jj] = nr.get(jj, 0.0) + f1 * v
+                        for jj, v in rows[q_].items():
+                            nr[jj] = nr.get(jj, 0.0) + fq * v
+                        nr = {jj: v for jj, v in nr.items() if abs(v) > 1e-12}
+                        newrows.append((nr, f1 * b[p_] + fq * b[q_], prov[p_] + prov[q_]))
+                for nr, nb, pv in newrows:
+                    if not nr:
+                        zero_rows.append((pv, nb))
+                        continue
+                    rows.append(nr); b.append(nb); prov.append(pv); alive.append(True)
+                    for jj in nr:
+                        colrows[jj].add(len(rows) - 1)
+                        nxt.append(jj)
+                allr = pos + neg
+                elim.append((j, allr[0], tuple(allr[1:]), dict(rows[allr[0]]), b[allr[0]], [(dict(rows[q]), b[q]) for q in allr[1:]]))
+                for q in allr:
+                    alive[q] = False
+                done[j] = True
+                continue
             else:
                 continue
             a1 = rows[one][j]
@@ -163,6 +192,13 @@ def main(mode, path, out=None):
     z, Ar, A, P = load(path)
     rhs_r = z['rhs'][z['rep']]
     print(f'folded LP: {Ar.shape[0]} rows, {Ar.shape[1]} columns, {Ar.nnz} nonzeros', flush=True)
+    if os.environ.get('BOX'):           # rescale the box of the free columns (X.3 probe)
+        B = float(os.environ['BOX'])
+        fr = z['lo_r'] < z['hi_r']
+        lo_, hi_ = z['lo_r'].copy(), z['hi_r'].copy()
+        lo_[fr & (lo_ <= -1e3)], hi_[fr & (hi_ >= 1e3)] = -B, B
+        z = dict(z)
+        z['lo_r'], z['hi_r'] = lo_, hi_
     if mode == 'cr':
         used = np.zeros(Ar.shape[1], dtype=bool)
         used[Ar.indices] = True

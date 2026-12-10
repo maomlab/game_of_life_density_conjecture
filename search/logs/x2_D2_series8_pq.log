@@ -1,0 +1,3 @@
+series reduction (kmax 8): rows 69997 -> 41620, columns 52275 -> 21591, nonzeros 277311 -> 435215; 7 rows became 0 <= b (min b -0) (1s)
+reduced IPM: Optimal in 21s
+  thr 1e-09: |T^| 55089, missing 20, extra 78

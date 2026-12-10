@@ -8,6 +8,57 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-11
+
+### The structure note [ST]: series reduction is the one exact reduction that pays (7× on D2)
+
+The note `paper/period2_06_structure_roadmap` proposes exact reductions of the centre LP beyond
+`SCC_ONLY` and `SYM`. It is evaluated in ROADMAP §4b. Measurements on D2 (128 classes, folded LP
+69 997 rows; tight set and exact certificate known):
+
+- **Tooling.** `DUMP_LP=… DUMP_ONLY=1 strip_group_cert.py` saves the folded LP. Offline experiments
+  are in `search/strip_lp_struct.py`: colour refinement, series reduction, IPM options and Clarabel.
+- **Bisimulation of the product graph (X.2, `search/strip_bisim.py`): nothing merges.** Each of the
+  255 898 cycle edges has its own weight form (χ(b), k, top c, kk, bottom c). The depth-4 state pair
+  already determines the window history.
+- **Colour refinement (X.1): 1.001×** (69 997 → 69 949 rows). The folded LP has no fractional
+  symmetry beyond the two symmetries already used.
+- **Series reduction (X.2, [ST] prop:series): 7×.** 70 % of the cycle vertices have in-degree one
+  and 35 % have in- and out-degree one.
+  - The method is Fourier–Motzkin elimination of every h orbit with one row of one sign and at most
+    k of the other. It removes one row per elimination; the eliminated h are lifted to the midpoints
+    of their intervals.
+  - Results by k:
+
+    | k | rows | IPM time |
+    |---|---|---|
+    | unreduced | 69 997 | 139 s |
+    | 2 | 47 772 | 56 s |
+    | 4 | 42 224 | 22 s |
+    | 8 | 40 299 | 20 s |
+
+    The gain is larger than the row count suggests, so the chains probably cost IPX's CG iterations
+    (conditioning). Row-neutral 2 × 2 eliminations add nothing.
+  - **End to end on D2 (`SERIES=2`): exact certificate in round 0** (|T̂| = 55 089).
+  - `SERIES=8` is now the default of `strip-union` units. On union I it gives 2.45 M → 1.97 M rows
+    (a timing run is in progress).
+- **The box ±10³ binds at the reference centre.** 2 650 columns sit at the bound. The 20 edges tight
+  only because of the box become slack once the eliminated h are free, with slack growing linearly in
+  the box. Box size does not change the IPM time (10² to 10⁵: 20–23 s). HiGHS presolve marks 78
+  further edges tight (postsolve of singletons). This is harmless, since round 0 certifies; with
+  presolve off the lifted T̂ is the reference minus the 20 box edges, but the IPM takes 38 s.
+- **X.5 (stop the IPM early): ≤ 20 %.** The last 15 of 48 iterations (gap 2 → 3·10⁻⁹) take 22 % of
+  the time. HiGHS IPX solves the Newton systems by preconditioned CG, not Cholesky.
+- **Clarabel (direct LDL): numerical error** at iteration 37 (157 s).
+- **R.1′: the support of 0db6d's depth-4 fake.** The interior dual lives on 15 989 edges: 6.3 % of
+  product vertices and 7 499 of 35 037 skeleton states (21 %), with half its mass on 953 states.
+  The 200 decoded cycles carry only 1.4 % of the mass, so the fake is diffuse at the cycle level but
+  local in the skeleton. A localized refinement U ⋉ A_w is feasible in size (about 7·10⁴ extra
+  states for a 10-state word automaton).
+- **H + C2 at depth 4 does not fit the laptop.** It was killed above 10 GB while building the up
+  automaton. Unit `93` (bigmem) measures H + C2, H + 0c663, H + 08e47 and the full 162-class A3
+  skeleton; the target class list is `hpc/units/data/A3_target_162.json`.
+
 ## 2026-12-10
 
 ### Union H in Lean; the centre LP 90× faster (SCC_ONLY, SYM); four compression ideas closed
