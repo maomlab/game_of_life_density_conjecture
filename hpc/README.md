@@ -53,9 +53,9 @@ depth-sweep units were exploring has been settled locally.
 | `70_hb_box_9` | 203 of 246 cubes UNSAT, 393 leaves open, none SAT | **keep / resubmit the chain** (track B; the splitting runner makes progress) |
 | `74_hb_qlocal_9_10` | **8×8 finished: Q-local HB holds (UNSAT in all 378 cubes)**; 9×9: 0 of 246 cubes, 3 200 leaves open | low priority: resubmit only when the node is idle |
 | `75_hb_tight_rotor_8` | 0 of 378 cubes, 3 086 leaves open after a chain | **stop** (much harder than 7×7; it does not feed the sector theorem) |
-| `82_strip_cegar_full` | 3 iterations, plane bound 0.51128 (worse than the proved 0.50825) | **cancel**: superseded by class addition |
-| `83_strip_cegar_A3_ext1` | 14 iterations, 0.503043, slowing | **cancel**: A3 is handled by `94` |
-| `84_strip_cegar_S69_ext2` | 9 iterations, 0.501255 | **cancel**: the 69-class theorem is proved exactly (Lean) |
+| `82_strip_cegar_full` | 3 iterations, plane bound 0.51128 (worse than the proved 0.50825) | **cancel** (`scancel 28294054-28294063` as of 12-09; check `squeue -u $USER`): superseded by class addition |
+| `83_strip_cegar_A3_ext1` | 14 iterations, 0.503043, slowing | **cancel** (28294076–28294087): A3 is handled by `94` |
+| `84_strip_cegar_S69_ext2` | 9 iterations, 0.501255 | **cancel** (28294100–28294111): the 69-class theorem is proved exactly (Lean) |
 | `81_strip_cegar_S69` | 12 iterations, 0.502762 | **cancel** (same reason) |
 | `12_thin_A3_3x13` | no progress since 12-05 (KKT 8·10⁻⁴, 1.76 s/iteration) | **stop**: 3×13 is not needed for any open question |
 | `22_thin_full_3x7` | primal 0.503923, bound 0.504005; classes outside A3 used: 0x026f0, 0x09d4e, 0x0d56a, 0x0389c, … (total frequency 0.019) | optional: its class list feeds F.1 (the defect spectrum) later |
