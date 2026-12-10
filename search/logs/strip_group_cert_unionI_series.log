@@ -4,3 +4,5 @@ restricted LP (288089 free letter potentials): skipped (839s)
   SCC_ONLY: 5177524 of 8802778 edges on cycles
   SYM: {'nvar': 2745856, 'nred': 1171550, 'rows': 5177525, 'rows_red': 2454366, 'phi_zero': 1116, 'psi_zero': 541, 'fixed_s': 82642, 'fixed_v': 564}
   SERIES: rows 2454366 -> 1970526, h columns eliminated 483835, 5 closed cycles (888s)
+center LP (eta = 0, zero objective): Unknown (14401s)
+full LP (eta = 0): Infeasible (14412s)

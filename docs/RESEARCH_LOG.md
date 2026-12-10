@@ -8,6 +8,20 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-11 (continued)
+
+- **Union I = H + 09c4e + 1cee7 (146 classes, K = 155 620) is exact** (η = 0, round 0, 39 404
+  tight edges, D = 3·2²⁶).
+  - The centre LP took 8.3 h on 2.45 M folded rows (E1: 2.9 h on 1.15 M), and the cold Howard check
+    another 4.7 h.
+  - An independent numpy Bellman–Ford over all 6 654 509 step edges agrees.
+- **`SERIES=8` failed at scale.** The IPM ended "Unknown" on union I (3.75 h; the unreduced LP is
+  feasible) and on H + 0db6d with the word factor (24 min). On D2 it had been 7× faster with an
+  exact round 0. The cause is under investigation on the dumped H + 0db6d LP. `strip-union` units
+  should run without `SERIES` until this is resolved.
+- The Lean exporters accept the word factor: `WORDS=5555,aaaa` on 69 + 0db6d gives 212 certificate
+  blocks and 81 soundness blocks, with all consistency checks passing (not yet built).
+
 ## 2026-12-11
 
 ### The structure note [ST]: series reduction is the one exact reduction that pays (7× on D2)

@@ -1,0 +1,9 @@
+WORDS 5555,aaaa: K 99076
+1 classes, 1577 windows, K 99076: 53778 states with one old partner (803s)
+carried-over phi: exact eta = 0 False (803s)
+restricted LP (121166 free letter potentials): skipped (807s)
+  SCC_ONLY: 1657315 of 3401068 edges on cycles
+  SYM: {'nvar': 1283821, 'nred': 489475, 'rows': 1657316, 'rows_red': 746942, 'phi_zero': 536, 'psi_zero': 298, 'fixed_s': 37178, 'fixed_v': 322}
+  SERIES: rows 746942 -> 563350, h columns eliminated 183587, 5 closed cycles (821s)
+center LP (eta = 0, zero objective): Unknown (2279s)
+full LP (eta = 0): Infeasible (2284s)
