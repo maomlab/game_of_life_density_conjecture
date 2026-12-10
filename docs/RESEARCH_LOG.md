@@ -59,6 +59,33 @@ The note `paper/period2_06_structure_roadmap` proposes exact reductions of the c
   automaton. Unit `93` (bigmem) measures H + C2, H + 0c663, H + 08e47 and the full 162-class A3
   skeleton; the target class list is `hpc/units/data/A3_target_162.json`.
 
+### 0db6d's fake is removed by a 9-state word automaton; union E1 (B2 + C2) certified
+
+- **R.1, necklace statistics.** Under the Markov measure of 0db6d's interior dual
+  (`search/strip_fake_words.py`), the fake's top and bottom row-pair processes agree exactly on every
+  word of length ≤ 3, to 4·10⁻¹³, as the depth-4 skeleton forces. The first difference is at length 4:
+  - **5555 against aaaa** (1.78 vs 2.08·10⁻³): four still live cells in the upper row of the pair,
+    against the same in the lower row;
+  - the pair is closed under the generation swap and the vertical flip.
+- **R.2: the skeleton E₄↑ × E₄↓ × AC{5555, aaaa}.** This is the product with the Aho–Corasick
+  automaton of the two words (`strips.word_skeleton`, `WORDS=5555,aaaa`).
+  - **69 classes + 0db6d: exact η = 0 in round 0.** The plain skeleton has η = 5.0·10⁻⁴.
+  - The word factor adds only 18 skeleton states (35 037 → 35 055); the centre LP took 13 s.
+  - An independent integer Bellman–Ford over all 430 396 step edges agrees.
+  - So A3 does not need depth 5. The depth-5 run (S.5) was stopped after 11 h in its automaton build.
+  - The factor never rejects, so the product is sound whenever E₄ × E₄ is.
+- **Warm-started exact check (`csrc/cycle_mean.c`, third argument).**
+  - It relaxes integer longest paths from −D·h of the floating LP. When this converges, the
+    potentials prove max cycle mean ≤ 0; otherwise Howard runs as before.
+  - D2: 965 s → under 1 s. E1: the cold Howard ran over 2 h and was stopped; the warm start certified
+    in under 1 s.
+- **Union E1 = B2 + C2 (133 classes, K = 147 804) is exact** (η = 0, round 0; 51 683 tight edges,
+  centre LP 2.9 h). An independent numpy Bellman–Ford over all 3 315 452 step edges agrees.
+  **C2 joins.**
+- **Unit `94` is now the full A3 sector certificate:** 162 classes, depth 4 × AC{5555, aaaa}, with
+  `SCC_ONLY`, `SYM`, `SERIES` and the warm check, on bigmem. Unit `93` measures the skeleton sizes
+  first.
+
 ## 2026-12-10
 
 ### Union H in Lean; the centre LP 90× faster (SCC_ONLY, SYM); four compression ideas closed

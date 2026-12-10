@@ -1,1 +1,2 @@
 1 candidate classes, 0 done, depth 5
+(2026-12-11) stopped after 11 h in the depth-5 automaton build: superseded by R.2 (69 + 0db6d is exact at depth 4 with the word automaton {5555, aaaa}; search/logs/r2_0db6d_w5555.log)

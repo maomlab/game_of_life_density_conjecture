@@ -1,0 +1,26 @@
+WORDS 5555,aaaa: K 35055
+1 classes, 851 windows, K 35055: 19618 states with one old partner (710s)
+carried-over phi: exact eta = 0 False (710s)
+restricted LP (36134 free letter potentials): skipped (710s)
+  SCC_ONLY: 213489 of 646196 edges on cycles
+  SYM: {'nvar': 330087, 'nred': 83343, 'rows': 213490, 'rows_red': 54052, 'phi_zero': 124, 'psi_zero': 81, 'fixed_s': 123, 'fixed_v': 115}
+  SERIES: rows 54052 -> 29658, h columns eliminated 24393, 1 closed cycles (712s)
+center LP (eta = 0, zero objective): Optimal (725s)
+  slack on checked step edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: [62751, 68753, 68761, 68849] of 213489
+429900 interior edges; dual > 0.5: 68753; reduced cost on them: max 2.12e-11; edges with reduced cost < 1e-6: 160624
+exact check on 213489 of 430396 step edges (those on cycles)
+system: 68753 equations, 46256 h unknowns, 22110 phi unknowns (1s)
+  mod-p elimination: 5000 pivots, max row 151 (0s)
+  mod-p elimination: 10000 pivots, max row 278 (1s)
+  mod-p elimination: 15000 pivots, max row 312 (2s)
+  mod-p elimination: 20000 pivots, max row 367 (2s)
+  mod-p elimination: 25000 pivots, max row 432 (3s)
+  mod-p elimination: 30000 pivots, max row 432 (4s)
+  mod-p elimination: 35000 pivots, max row 432 (5s)
+  mod-p elimination: 40000 pivots, max row 432 (6s)
+  mod-p elimination: 45000 pivots, max row 432 (7s)
+  mod-p elimination: 50000 pivots, max row 432 (7s)
+rank 53580 (h pivots 45527, phi pivots 8053); max row length 432 (8s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 8.46e-07 (40s)
+round 0: |T^| = 68753; EXACT slack 0 = 0.000e+00 (target 0; certified True) (41s)
+EXACT certificate with eta = 0 found and saved

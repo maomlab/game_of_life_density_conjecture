@@ -104,7 +104,7 @@ intertwiners give no gain (M.2).
 | C2 | 10 classes (0ca65 0ce67 0d46a 0dbe5 0dc6e 0df65 09f6c 0aa55 0ac56 0c2f3) | certified with A (union F, 121 classes) and **with B2: union E1 (133 classes) exact η = 0, round 0 (2026-12-11)**; the centre LP took 2.9 h with `SCC_ONLY` + `SYM`. With H, the depth-4 skeleton exceeds the laptop (killed above 10 GB in the up automaton); unit `93` measures it | E1: K = 147 804; H + C2: > laptop |
 | large | 08e47, 0da6d, 0743a, 09c4e, 15aad, 1cee7 | each has η = 0 at depth 4 alone; each enlarges the skeleton | over H: +09c4e 121k, +1cee7 123k, both 156k, +15aad 148k, +0743a 170k, +0da6d 208k, +08e47 412k |
 | 0c663 | 1 | η = 0 alone; together with the C2 classes the depth-4 up automaton jumps from ≈ 10 400 to 24 511 states | A + C2 + 0c663: K = 775 441 |
-| 0db6d | 1 | **the only class with a fake at depth 4**: η = 5.0·10⁻⁴ with the 69; short period-5/8 bands, non-genuine | — |
+| 0db6d | 1 | the only class with a fake at depth 4 (η = 5.0·10⁻⁴ with the 69). **Removed by a 9-state word automaton (2026-12-11):** E₄↑ × E₄↓ × AC{5555, aaaa} on 69 + 0db6d gives exact η = 0 in round 0; the word factor adds 18 states | 35 055 (69 + 0db6d) |
 
 **Costs** (laptop, 64 GB, no swap). Skeleton build 7–30 min. The centre LP (HiGHS IPM, zero
 objective) grows faster than K: 5.2 h at K = 61k (D), 11.8 h at 101k (H), more than 24 h at 148k
@@ -208,8 +208,8 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 | S.3 | Moore minimization of the up × down product for the intersection language | K reduction; then whether η = 0 survives (one LP) | ✗ K −25 to −36 %, but η = 4.8·10⁻⁴ on the minimized 69-class skeleton: minimization loses memory the certificate needs |
 | S.4 | pruning/memory split M × A for the blowup groups (08e47; 0c663 + C2) | blowup groups certified at sizes near H's | ✗ no size gain: H + 08e47 E₄(H)* × E₃(W) 690k, × E₂(W) 306k, against E₄(W) 412k; the reset two-tier skeleton E₄(H)° × E₂(A3) has 1.25·10⁶ states |
 | S.7 | asymmetric depths (up 4 × down 3 or 2); up alone at depth 4 gives η = 0.0094 on the 69 classes | whether a shallower side keeps η = 0 (one LP each on the 69 classes) | ✗ (up, down) = (4,2): η = 0.0070 (K 17k); (4,3): 0.0036 (24k); (3,3): 0.0056; (4,4): 0 (35k). Both sides need depth 4 |
-| S.5 | 0db6d at depth 5 (floating LP with the 69 classes); if η = 0, exact; if not, decode the fake again | [SR conj:A3d5]; a growing obstruction height would be evidence for the complex case | ◐ running |
-| S.6 | the final A3 certificate (all 162 classes; depth 4, or 5 for 0db6d, possibly compressed), on the cluster; Lean | **the A3 sector theorem** | ☐ |
+| S.5 | 0db6d at depth 5 (floating LP with the 69 classes); if η = 0, exact; if not, decode the fake again | [SR conj:A3d5]; a growing obstruction height would be evidence for the complex case | ✗ superseded by R.2 (stopped after 11 h in the depth-5 automaton build): depth 4 plus a word automaton suffices |
+| S.6 | the final A3 certificate (all 162 classes; depth 4 × AC{5555, aaaa}), on the cluster (unit `94`); Lean (needs the word factor in the soundness export) | **the A3 sector theorem** | ☐ unit `94` written |
 
 **LP scaling ([ST], feeds S.0 and S.6)**
 
@@ -222,7 +222,8 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 | X.3 | gauge fixing | keep if not slower on D2 | ☐ |
 | R.1′ | support of 0db6d's depth-4 fake in the skeleton (|U|/K) | whether a localized refinement (R.2) can be small | ☑ the interior dual (all optimal fakes) lives on 15 989 edges, 6.3 % of product vertices and 7 499 of 35 037 skeleton states (21 %); half its mass on 953 states. U ⋉ A_w with a 10-state word automaton adds about 7·10⁴ states: local, though not tiny |
 | X.8 | warm-started exact check: integer longest-path relaxation from −D·h of the floating LP proves max cycle mean ≤ 0 directly (`csrc/cycle_mean.c`, third argument) | exact-check time at A3 scale | ☑ D2: check 965 s (cold Howard) → < 1 s (same certificate); **E1: Howard ran > 2 h; warm start certified in < 1 s** (independent numpy Bellman–Ford over all 3.3 M step edges agrees: 129 sweeps) |
-| R.1 | necklace statistics of 0db6d's fake: top and bottom word frequencies under the Markov measure of its interior dual (`search/strip_fake_words.py`) | the shortest distinguishing word | ☑ all words of length ≤ 3 agree exactly (to 4·10⁻¹³); the first difference is at length 4: **5555 vs aaaa** (four still live cells in the upper vs the lower row of the pair; 1.78 vs 2.08·10⁻³), a G-closed pair. R.2 test: the depth-4 skeleton × the 9-state Aho–Corasick automaton of {5555, aaaa} (`WORDS=5555,aaaa`) on 69 + 0db6d, running |
+| R.1 | necklace statistics of 0db6d's fake: top and bottom word frequencies under the Markov measure of its interior dual (`search/strip_fake_words.py`) | the shortest distinguishing word | ☑ all words of length ≤ 3 agree exactly (to 4·10⁻¹³); the first difference is at length 4: **5555 vs aaaa** (four still live cells in the upper vs the lower row of the pair; 1.78 vs 2.08·10⁻³), a G-closed pair |
+| R.2 | the depth-4 skeleton × the Aho–Corasick automaton of {5555, aaaa} (`WORDS=5555,aaaa`), globally (the factor is so small that localizing it is unnecessary) | η = 0 without depth 5 | ☑ **69 + 0db6d: exact η = 0 in round 0** (K 35 055, 18 states more than without the factor; centre LP 13 s; independent check over all 430 396 step edges). H + 0db6d running; unit `94` is now the full A3 (162 classes) with the factor |
 | X.6′ | another IPM: Clarabel (direct LDL, faer) on the folded D2 LP | faster than IPX | ✗ numerical error at iteration 37 (157 s) |
 | S.6a | sizes of the final skeletons on the cluster (unit `93`: H + C2, H + 0c663, H + 08e47, A3 = 162 classes) | how S.6 is computed | ☐ submit `93` (bigmem) |
 

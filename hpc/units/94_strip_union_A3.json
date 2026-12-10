@@ -1,0 +1,24 @@
+{
+ "id": "strip-union-A3",
+ "kind": "strip-union",
+ "why": "Roadmap S.6: the A3 sector certificate, all 162 target classes (union H + the 18 remaining A3 classes), at depth 4 with the skeleton E4(up) x E4(down) x AC{5555, aaaa}. The 9-state Aho-Corasick automaton of the words 5555/aaaa (four still live cells in the upper / lower row of the pair) removes 0db6d's depth-4 fake: on the 69 classes + 0db6d it adds 18 states (K 35 037 -> 35 055) and gives an exact eta = 0 certificate in round 0 (2026-12-11, R.1/R.2), where the plain skeleton has eta = 5.0e-4. Pipeline (search/strip_group_cert.py): carry-over skipped; centre LP with SCC_ONLY (cycle edges), SYM (generation swap x vertical flip), SERIES = 8 (Fourier-Motzkin elimination of degree-one h orbits; D2 7x); T^ = slack < 1e-9; exact rounding; exact check warm-started from the LP potentials (E1: < 1 s where Howard ran > 2 h). The skeleton size is unknown (unit 93 measures it; A3 at depth 3 already has 550k states). The interior point does not resume: one job. Output union_A3_d4w_exact.npz and union_A3_d4w_classes.json.",
+ "params": {
+  "base_classes": "search/logs/S_unionH_d4_classes.json",
+  "base_cert": "search/logs/S_unionH_d4_exact.npz",
+  "group": "0743a+08e47+09c4e+09f6c+0aa55+0ac56+0c2f3+0c663+0ca65+0ce67+0d46a+0da6d+0db6d+0dbe5+0dc6e+0df65+15aad+1cee7",
+  "name": "union_A3_d4w",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 8,
+  "words": "5555,aaaa"
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 8,
+  "mem_gb": 900,
+  "hours": 168
+ }
+}
