@@ -48,7 +48,10 @@ def solve(Ar, b, lo_r, hi_r, eps=1e-4, theta=100.0, eps2=1e-5, n1=8192, n1_max=6
     bf = np.asarray(b, dtype=np.float64) - Ar @ xfix
     Afr = Ar[:, fr].tocsr()
     ylo, yhi = _box(lo_r[fr], hi_r[fr])
-    op = pdhg.SparseOperator(Afr, bf, np.zeros(len(fr)), device=device)
+    # EPS3_LEAN=1[:CHUNK] forces the lean storage (automatic above 2^26 nonzeros), to test it on small LPs
+    lean_env = os.environ.get('EPS3_LEAN')
+    kw = {} if not lean_env else dict(lean=True, chunk=int(lean_env.split(':')[1]) if ':' in lean_env else 1 << 27)
+    op = pdhg.SparseOperator(Afr, bf, np.zeros(len(fr)), device=device, **kw)
     torch = op.torch
     b1 = op.b
     lo_t = torch.as_tensor(ylo, dtype=op.dtype, device=op.dev0)
@@ -75,7 +78,7 @@ def solve(Ar, b, lo_r, hi_r, eps=1e-4, theta=100.0, eps2=1e-5, n1=8192, n1_max=6
         cols = np.flatnonzero(cc)
         A2 = AC[:, cols].tocsr()
         b2 = bf[C] - AC[:, np.flatnonzero(~cc)] @ y1[~cc]
-        op2 = pdhg.SparseOperator(A2, b2, np.zeros(len(cols)), device=device)
+        op2 = pdhg.SparseOperator(A2, b2, np.zeros(len(cols)), device=device, **kw)
         op2.row_eps = float(eps2)
         op2.lo = torch.as_tensor(ylo[cols], dtype=op2.dtype, device=op2.dev0)
         op2.hi = torch.as_tensor(yhi[cols], dtype=op2.dtype, device=op2.dev0)
@@ -113,6 +116,6 @@ if __name__ == '__main__':
     import strip_lp_struct as L
     z, Ar, A, P = L.load(sys.argv[1])
     x, Tf, info = solve(Ar, z['rhs'][z['rep']], z['lo_r'], z['hi_r'],
-                        n1=int(os.environ.get('N1', '8192')))
+                        n1=int(os.environ.get('N1', '8192')), log=lambda m_: print(m_, flush=True))
     print(info, flush=True)
     np.save(sys.argv[2], x)

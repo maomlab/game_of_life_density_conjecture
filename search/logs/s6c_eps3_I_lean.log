@@ -1,0 +1,7 @@
+[eps3       1s] 2454366 folded rows, 935296 free columns, 9767686 nonzeros; storage torch.int32 / torch.float32
+[eps3     868s] phase 1: 8192 iterations, KKT 1.24e-01; |C| = 67760 rows with slack < 100 eps (min slack -1.6e-04)
+[eps3     977s] phase 2  pdhg it   27712  kkt 4.70e-10  primal -0.575320000  dual -0.575319999  pres 4.0e-14 dres 4.7e-10  eta 1.15e+00 omega 2.75e+05  restarts 20  0.004s/it  109s
+[eps3     977s] phase 2: 27712 iterations, KKT 4.70e-10 on 67760 rows x 111348 columns; T^ 10228 rows, band 0, min slack -8.0e-15
+[eps3    1303s] phase 3  pdhg it    3264  kkt 5.05e-13  primal 0.000000000  dual 0.000000000  pres 6.3e-12 dres 5.0e-13  eta 1.45e+00 omega 5.54e-02  restarts 13  0.100s/it  326s
+[eps3    1304s] phase 3: 3264 iterations, KKT 5.05e-13; max |T^ residual| 1.24e-08 eps, min slack off T^ 1.000 eps
+{'it1': 8192, 'it2': 27712, 'it3': 3264, 'C': 67760, 'T': 10228, 'seconds': 1303.5248260498047}

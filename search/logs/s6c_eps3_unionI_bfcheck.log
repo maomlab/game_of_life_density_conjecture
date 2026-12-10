@@ -1,0 +1,3 @@
+146 classes, 1573 windows, K 155620, 2149073 vertices, 6654509 step edges, D 67108864 (24s)
+  sweep 100: 86095 violated edges (26s)
+fixed point after 163 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (max |h| 939551112338) (28s)
