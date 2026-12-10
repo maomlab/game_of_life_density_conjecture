@@ -741,6 +741,23 @@ def factor_skeleton(sequences, L: int) -> Skeleton:
     return sk
 
 
+def word_skeleton(words) -> Skeleton:
+    """Aho-Corasick automaton of a set of words over the row-pair letters (2026-12-11, structure note
+    thm:necklace c): the state is the longest suffix of the input that is a prefix of one of the words.
+    It never rejects, so a product with it is a memory-only refinement (certificates pull back and eta
+    can only fall); it is definite (the state depends on the last max|w| letters only)."""
+    words = [tuple(w) for w in words]
+    prefixes = {w[:i] for w in words for i in range(len(w) + 1)}
+
+    def fn(s, g):
+        s = s + (g,)
+        while s not in prefixes:
+            s = s[1:]
+        return s
+
+    return Skeleton(fn, (), "words[" + ",".join("".join("%x" % g for g in w) for w in words) + "]")
+
+
 def run_stats(skel: Skeleton, seq) -> dict:
     """(state, letter) frequencies of the eventually periodic run of ``skel`` over the cyclic
     sequence ``seq`` (per column, averaged over the run's period)."""
