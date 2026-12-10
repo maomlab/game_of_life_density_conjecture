@@ -26,7 +26,8 @@ def main(name, certname, depth, outdir, block=2048, per_file=8):
     W_ = S.window_set('classes:' + os.environ.get('STRIP_CLASSES', os.path.join(os.path.dirname(__file__), '..', 'hpc/units/data/support_A2D_3x10.json')))
     up_top = S.extension_skeleton(W_, depth, 'up')
     down = S.extension_skeleton(W_, depth, 'down')
-    sk = S.product_skeleton(up_top, down)
+    sk_ud = S.product_skeleton(up_top, down)
+    sk = S.with_words_env(sk_ud)                    # (2026-12-11) a word factor never rejects: ProdCert maps it away
     tab = S.skeleton_table(sk)                      # numbering as in strip_lean_export2.py
     K = sk.K
     trip = {}
@@ -49,6 +50,8 @@ def main(name, certname, depth, outdir, block=2048, per_file=8):
             assert all(int(ups_tab_top[ud, g]) < 0 for g in range(16))
             u.append(ud); dn.append(ud)
             continue
+        if sk is not sk_ud:                          # (k_ud, word state): the up x down component
+            st = sk_ud.states[st[0]]
         ku, kd = st
         u.append(int(ku))
         dn.append(int(up_top.index[down.states[kd]]))

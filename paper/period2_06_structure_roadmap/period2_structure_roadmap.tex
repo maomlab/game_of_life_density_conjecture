@@ -1,0 +1,1724 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\linespread{1.04}
+\setlength{\emergencystretch}{2.5em}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\LTcapwidth}{\textwidth}
+
+% ---------------------------------------------------------------- theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{fact*}{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{algorithm}[theorem]{Procedure}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{question}{Question}{Questions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\crefname{observation}{Observation}{Observations}
+\crefname{algorithm}{Procedure}{Procedures}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\st}[1]{\textup{[\emph{#1}]}}
+\newcommand{\OS}[1]{\textup{[OS~#1]}}
+\newcommand{\CR}[1]{\textup{[CR~#1]}}
+\newcommand{\SR}[1]{\textup{[SR~#1]}}
+\newcommand{\Pp}{\Pi}
+\newcommand{\Pint}{\Pi^{\circ}}
+\newcommand{\Sk}{\mathcal{S}}
+\newcommand{\Fk}{\mathcal{F}}
+\newcommand{\ETA}{\eta^{*}}
+\newcommand{\toprow}{\operatorname{top}}
+\newcommand{\botrow}{\operatorname{bot}}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\relint}{relint}
+\DeclareMathOperator{\conv}{conv}
+
+
+\newcommand{\cls}[1]{\texttt{#1}}
+\definecolor{done}{RGB}{214,238,214}
+\definecolor{part}{RGB}{252,236,200}
+\definecolor{open}{RGB}{245,245,245}
+\definecolor{tight}{RGB}{200,40,40}
+
+\title{\textbf{Structure to exploit in strip-certificate linear programs}\\[5pt]
+\large Symmetry, polyhedral geometry and localized memory:\\ an optimization roadmap toward the A3 sector theorem}
+\author{Matthew J. O'Meara\\[2pt]
+{\small Gilbert S. Omenn Department of Computational Medicine and Bioinformatics,}\\
+{\small University of Michigan, Ann Arbor, MI, USA}\\
+{\small Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA}\\
+{\small \href{mailto:maom@umich.edu}{maom@umich.edu}}}
+\date{9 December 2026\\[2pt] {\small Guidance note written against repository commit \code{d0d72d7}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The repository~\cite{GoLDC} now has kernel-checked sector theorems for up to 144 of the 162 target window
+classes. Two structural observations made the interior-point ``centre'' LP about ninety times faster:
+\begin{itemize}
+\item only edges on cycles of the product graph matter;
+\item the LP is invariant under the generation swap and the vertical flip.
+\end{itemize}
+Several compression ideas were tested and closed: carry-over repair, product minimization, a split of
+pruning from memory, asymmetric depths and reset skeletons. The binding constraint is now scale. The final
+A3 skeleton is expected to have $10^6$--$10^7$ states. On one machine both the LP and the Lean check
+are out of reach at that size.
+
+This note asks what further mathematical structure can be exploited. It organizes the answer around five kinds of structure.
+\begin{enumerate}
+\item \emph{Fractional symmetry.} Colour refinement of the LP gives the coarsest equitable partition,
+which contains the symmetry orbits. The analytic centre is constant on its classes, so the
+reduction is lossless for the centre-rounding pipeline.
+\item \emph{Gauge freedom.} Coboundaries of the skeleton leave every certificate unchanged. Fixing them
+removes a lineality space of dimension about $K$.
+\item \emph{Graph structure.} Product vertices that differ only in their oldest column letter can
+have identical futures. Vertices of in-degree one can be eliminated. Both reductions are exact, and
+certificates lift.
+\item \emph{Polyhedral geometry.} The best slack $\ETA$ is the height, above the origin, of a
+\emph{mean-cycle polytope}. This picture explains why symmetry helps, why minimization lost
+$\eta=0$, and when merging states is safe. A row-generation version of the centre LP identifies the
+tight set exactly.
+\item \emph{Automata structure.} A fake whose top and bottom row-pair statistics agree is a mixture of
+genuine doubly periodic configurations. Every other fake, given as a mixture of bands, is detected by a single word, so it can be
+removed by a small refinement placed only on the states the fake visits. This is a targeted
+alternative to depth five for the class \cls{0db6d}.
+\end{enumerate}
+We also give bounds that avoid most of the LPs in the defect-spectrum survey, and two Lean lemmas that
+cut the kernel's rational arithmetic by about half and by up to a further factor of four. Each recommendation comes with a precise
+statement, a proof or a reference, a cost estimate and a stopping rule. Numerical exploration is left
+to the main coding effort.
+\end{abstract}
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{Where things stand}\label{sec:stand}
+
+Write a period-two configuration as a pair of generations $(A,B)$ with $F(A)=B$ and $F(B)=A$. A cell is a
+\emph{stator} (alive in both), \emph{dead} (dead in both) or a \emph{rotor}. Its excess $\chi$ is $+1$, $-1$
+or $0$, and
+\begin{equation}\label{eq:excess}
+\text{density}-\tfrac12=\frac{\#S-\#D}{2\,\#\text{cells}}.
+\end{equation}
+A \emph{regular strip certificate} with slack $\eta=0$ on a set of window classes proves that every
+configuration using only those classes has density at most $\frac12$: a \emph{sector theorem}
+\OS{thm:stripbound}, \SR{prop:telescope}. The current milestone is the sector of the 162 classes
+$\mathrm{A3}\cup\{\cls{0x09d4e}\}$. This set contains every density-$\frac12$ configuration found at any scale
+enumerated.
+
+The repository~\cite{GoLDC} (commit \code{d0d72d7}, 9 December) reports the following.
+\begin{itemize}
+\item \textbf{Six sector theorems in Lean}, for 69, 111, 123, 128, 134 and 144 classes. The newest, union
+H, has $K=100\,927$ skeleton states. It took 102 blocks and about 1.3 days of wall time on the laptop,
+and uses only the standard axioms.
+\item \textbf{Eighteen classes remain}:
+  \begin{itemize}
+  \item ten C2 classes;
+  \item six ``large'' classes, each certified alone but each enlarging the skeleton;
+  \item \cls{0c663}, which inflates the skeleton together with C2;
+  \item \cls{0db6d}, the only class with a fake at depth four ($\eta=5.0\cdot10^{-4}$). Task S.5 is testing it
+  at depth five.
+  \end{itemize}
+\item \textbf{The centre LP is about $90\times$ faster} through two exact reductions:
+  \begin{itemize}
+  \item \code{SCC\_ONLY}: only edges on cycles of the product, 34--51\% of all edges;
+  \item \code{SYM}: points invariant under the generation swap and the vertical flip.
+  \end{itemize}
+  On union D2 the LP fell from 4.2\,h to 41\,min, then to 2\,min, with the same 55\,031 tight edges and an
+  exact certificate in round~0. On union I the symmetry gain is only $2.1\times$, because 82\,642 of
+  155\,620 states are fixed by the swap.
+\item \textbf{Closed lines}, each with a measurement:
+  \begin{itemize}
+  \item carry-over repair is not local: 41\% of states are unpaired, and the carried-over $\varphi$ has
+  maximum cycle mean 368;
+  \item Moore minimization of the product loses $\eta=0$ ($4.8\cdot10^{-4}$ on the 69 classes);
+  \item pruning/memory splits and the reset skeleton are larger, not smaller;
+  \item asymmetric depths lose $\eta=0$, as does the up automaton alone;
+  \item HiGHS HiPO does not run.
+  \end{itemize}
+\item \textbf{The scale of A3}:
+  \begin{itemize}
+  \item A3 without \cls{0c663} and \cls{0db6d} has a depth-4 up automaton of 296\,166 states, against
+  32\,462 for H;
+  \item D plus the sixteen non-C2 classes gives $K=1.74\cdot10^6$;
+  \item the roadmap expects $10^6$--$10^7$ skeleton states for the final certificate.
+  \end{itemize}
+\end{itemize}
+
+The roadmap's verdict is that \emph{compute, not mathematics, is the binding constraint: no fake has
+appeared in any union}. This note accepts that verdict and asks the natural follow-up question.
+
+\subsection{The question, and short answers}\label{sec:short}
+
+\emph{Beyond the two symmetries already used, is there mathematical or geometric structure in the sector
+LPs that can be exploited?} Yes. \Cref{tab:summary} lists the recommendations, and the short answers are
+these.
+
+\begin{enumerate}
+\item \textbf{The time saved by lossless reductions compounds.} On D2 a $3.7\times$ reduction in rows
+gave a $20\times$ reduction in LP time, an empirical exponent of about $2.3$. Every further exact
+reduction is therefore worth roughly its square in time (\cref{sec:cost}). Three such reductions are
+available and unused:
+  \begin{itemize}
+  \item colour refinement, which generalizes \code{SYM} (\cref{sec:colour});
+  \item gauge fixing (\cref{sec:gauge});
+  \item exact merging and elimination of product vertices (\cref{sec:series}).
+  \end{itemize}
+\item \textbf{The centre LP does not need all rows.} A centre of a sub-LP on a working set of edges that is
+feasible, with strict slack, for all remaining edges has \emph{exactly} the tight set of the full LP
+(\cref{thm:workingset}). This makes row generation safe for centre rounding.
+\item \textbf{Geometry explains the closed lines and says what to do instead.} $\ETA$ is the height of a
+mean-cycle polytope above the origin (\cref{thm:height}). Minimization is a linear projection of that
+polytope. It can only create fakes, and it did. Merging is safe exactly where the certificate has
+margin (\cref{prop:margin}). This gives a compression of the \emph{final} certificate for Lean.
+\item \textbf{Depth five may be avoidable for \cls{0db6d}.} Suppose a fake's top and bottom row-pair statistics
+agree. Then it is a mixture of genuine doubly periodic configurations (\cref{thm:necklace}). Otherwise a
+single word distinguishes them, and a refinement running a small word automaton only on the states
+the fake visits removes it (\cref{prop:localized}).
+\item \textbf{Most of the defect-spectrum survey F.1 needs no LP.} A cheap ratio-cycle calculation with
+the carried-over potentials gives a lower bound on the defect cost $\kappa$ (\cref{prop:kappa}).
+\item \textbf{Lean can check less.} Two lemmas cut the number of rational inequalities the kernel must
+check:
+  \begin{itemize}
+  \item a level function on strongly connected components, so edges between components need only an
+  integer comparison;
+  \item a symmetry lemma, so only orbit representatives need checking.
+  \end{itemize}
+  They cut it by about $2\times$ and up to $4\times$ respectively (\cref{sec:lean}).
+\end{enumerate}
+
+\begin{table}[t]
+\centering\small
+\caption{Recommendations. ``Exact'' means certificates transfer in both directions with no loss.
+Effects are estimates to be measured; \cref{sec:plan} gives the stopping rules.}
+\label{tab:summary}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{8mm}>{\raggedright\arraybackslash}p{47mm}>{\raggedright\arraybackslash}p{27mm}>{\raggedright\arraybackslash}p{37mm}>{\raggedright\arraybackslash}p{18mm}@{}}
+\toprule
+ID & idea & structure & expected effect & cost\\
+\midrule
+X.1 & colour refinement of the \code{SYM} LP & fractional symmetry & $\ge$ the orbit reduction; unknown beyond & 1--2 days\\
+X.2 & merge window-equivalent vertices; series reduction & graph (exact) & fewer $h$ variables and rows & 1--2 days\\
+X.3 & gauge fixing on a spanning arborescence & lineality & $K$ fewer free directions; better IPM conditioning & hours\\
+X.4 & working-set centre LP (row generation) & polyhedral (exact $T$) & LP on a fraction of the cycle edges & 1 week\\
+X.5 & stop the IPM when the tight set is identified & central path & fewer late IPM iterations & 1 day\\
+X.6 & matrix-free IPM with Laplacian preconditioning & network structure & memory linear in edges & weeks, if needed\\
+X.7 & fake-guided partial minimization & polyhedral (projection) & part of the 25--36\% state reduction, without losing $\eta=0$ & 2--3 days\\
+\midrule
+R.1 & necklace test of \cls{0db6d}'s fake & words & decides whether the fake is local & hours\\
+R.2 & localized word refinement for \cls{0db6d} & automata & alternative to global depth 5 & days\\
+\midrule
+K.1 & ratio-cycle triage for F.1 & parametric LP & most of 2\,941 LPs avoided & days (cluster)\\
+\midrule
+L.a & Lean level lemma (SCC) & graph & about half the rational checks & 1 week\\
+L.b & Lean symmetry lemma & group & up to $4\times$ fewer rational checks & 1--2 weeks\\
+L.c & margin-safe compression of the final certificate & polyhedral & fewer states to check & days\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Conventions}\label{sec:conv}
+
+We follow~\cite{OS,CR,SR}; \cref{sec:setup} recalls what is needed.
+\begin{itemize}
+\item Citations such as \SR{lem:onT} refer to labelled results of the 8 December note.
+\item ``Proved here'' marks statements proved in \cref{sec:proofs}. Everything else is a definition, a
+cited result or a conjecture.
+\item Numbers attributed to the repository come from \code{ROADMAP.md} and \code{docs/RESEARCH\_LOG.md}
+at commit \code{d0d72d7}.
+\end{itemize}
+
+% =====================================================================
+\section{Setting and cost model}\label{sec:setup}
+
+\subsection{Skeletons, the product graph and the certificate LP}\label{sec:defs}
+
+Let $\Sigma$ be the 16 \emph{row-pair letters}: one column of two consecutive rows in both generations.
+Let $\Gamma$ be the 64 \emph{column letters} of a three-row band. A column letter $c$ has a top
+row-pair letter $\toprow c$ (rows $i-1,i$) and a bottom one $\botrow c$ (rows $i,i+1$). Let $W$ be a set of
+pair windows, closed under the symmetries of the square and the exchange of generations. Window
+classes are orbits, so every union of classes is closed in this sense.
+
+\begin{definition}[skeleton]\label{def:skeleton}
+A \emph{skeleton} is a deterministic automaton $\Sk=(K,k_0,\sigma)$ over $\Sigma$. Its transition map is
+$\sigma:K\times\Sigma\to K\cup\{\bot\}$, where $\bot$ is a reject state. It reads a row pair column by
+column from the left edge of a strip. It is \emph{sound} for $W$ if it never rejects a row pair that
+occurs in a period-two configuration with all windows in $W$. The extension skeletons
+$E_d^{\uparrow}(W)\times E_d^{\downarrow}(W)$ are sound by the rows-extend lemma, which is checked in Lean.
+\end{definition}
+
+\begin{definition}[product graph]\label{def:product}
+The \emph{product graph} $\Pp=\Pp_{\Sk}(W)$ has the following parts.
+\begin{itemize}
+\item \emph{Vertices}: $v=(a,b,k,k')$ with $a,b\in\Gamma$ and $k,k'\in K$, plus a source and a sink.
+\item \emph{Step edges}: one edge
+\[
+e:\ (a,b,k,k')\longrightarrow (b,c,\sigma(k,\toprow c),\sigma(k',\botrow c))
+\]
+for every column letter $c$ such that the window $(a,b,c)$ lies in $W$ and neither state is $\bot$.
+\item \emph{Weight form} of a step edge:
+\begin{equation}\label{eq:weight}
+w_\varphi(e)=\chi(b)+\varphi(k,\toprow c)-\varphi(k',\botrow c),
+\end{equation}
+where $\chi(b)$ is the excess of the middle cell of $b$ and $\varphi:K\times\Sigma\to\R$ is the
+\emph{letter table}.
+\end{itemize}
+Write $E$ for the step edges and $E_{\mathrm{cyc}}\subseteq E$ for those lying on a directed cycle.
+\end{definition}
+
+\begin{definition}[certificate LP]\label{def:lp}
+For $\eta\in\R$ let $F_\eta$ be the set of $(\varphi,\psi,h)$, with $h$ a vertex potential and $\psi$ the
+end weights, satisfying
+\begin{equation}\label{eq:edgeineq}
+h(t_e)\ \ge\ h(s_e)+w_\varphi(e)-\eta\qquad(e\in E),
+\end{equation}
+together with the boundary rows at source and sink and the box bounds of the implementation
+($|\cdot|\le 10^3$). Let $\ETA=\min\{\eta:F_\eta\ne\emptyset\}$. A point of $F_0$ is an
+\emph{$\eta=0$ certificate}. Its \emph{slack} on $e$ is
+\[
+s(e)=h(t_e)-h(s_e)-w_\varphi(e)\ \ge 0.
+\]
+\end{definition}
+
+If $\Sk$ is sound for $W$ and $F_0\neq\emptyset$, every period-two configuration with windows in $W$ has
+density at most $\frac12$. This is the strip bound, which is in Lean (\OS{thm:stripbound};
+\SR{prop:telescope}).
+
+\begin{definition}[tight set]\label{def:tight}
+Suppose $\ETA=0$. The \emph{tight set} is
+\[
+T=\{e\in E:\ s(e)=0\text{ for every point of }F_0\}.
+\]
+\end{definition}
+
+Two facts are used throughout.
+\begin{itemize}
+\item \textbf{The tight set is visible at any relative-interior point.} A point in the relative interior of
+the polyhedron $F_0$ has slack exactly zero on $T$ and positive slack elsewhere. The analytic centre is
+such a point, and interior-point iterates converge to it~\cite{GulerYe,MehrotraYe}. This is why
+\emph{centre rounding} works:
+  \begin{enumerate}
+  \item solve the LP with zero objective by interior point;
+  \item read $\widehat T=\{s<10^{-9}\}$;
+  \item solve exactly on $\widehat T$;
+  \item check exactly.
+  \end{enumerate}
+\item \textbf{Only cycle edges matter} (\code{SCC\_ONLY}; \cref{lem:levels}). Edges off cycles can always be
+made slack afterwards by adjusting $h$ along a topological order of the strongly connected
+components. So $T\subseteq E_{\mathrm{cyc}}$, and the LP may be solved on $E_{\mathrm{cyc}}$ alone.
+\end{itemize}
+
+The symmetry group used by \code{SYM} is $G=\langle s,v\rangle\cong\Z_2^2$.
+\begin{itemize}
+\item $s$ is the generation swap. It acts on letters and on skeleton states, and preserves $\chi$.
+\item $v$ is the vertical flip. It exchanges top and bottom, so it maps
+$(a,b,k,k')\mapsto(\bar a,\bar b,vk',vk)$. Invariance of the weight form forces
+$\varphi(vk,\bar g)=-\varphi(k,g)$.
+\end{itemize}
+The analytic centre is $G$-invariant, so the LP may be solved on $G$-invariant points, with one row per
+edge orbit~\cite{BHJ,GatermannParrilo}.
+
+\subsection{Where the time goes}\label{sec:cost}
+
+\Cref{fig:pipeline} shows the pipeline for one union and where each recommendation of this note acts.
+\Cref{tab:costs} lists the measured costs.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  st/.style={draw,rounded corners=2pt,fill=blue!5,align=center,font=\footnotesize,minimum height=11mm,text width=21mm,inner sep=2pt},
+  rec/.style={font=\scriptsize,align=center,text=red!60!black},
+  arr/.style={-{Stealth[length=2mm]},thick}]
+\node[st] (a) {build skeleton\\ $E_4^\uparrow\times E_4^\downarrow$};
+\node[st,right=4mm of a] (b) {product graph\\ $\Pp$, cycle edges};
+\node[st,right=4mm of b] (c) {centre LP\\ (IPM, $G$-folded)};
+\node[st,right=4mm of c] (d) {exact solve\\ on $\widehat T$};
+\node[st,right=4mm of d] (e) {exact check\\ (cycle mean)};
+\node[st,right=4mm of e] (f) {Lean\\ blocks};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} \draw[arr] (\x) -- (\y);
+\draw[arr,dashed] (e.north) to[bend right=25] node[above,font=\scriptsize]{binding cycles} (d.north);
+\node[rec,below=2mm of a] {R.2 (localized\\ refinement)};
+\node[rec,below=2mm of b] {X.2 (merge,\\ series reduction)};
+\node[rec,below=2mm of c] {X.1, X.3, X.4,\\ X.5, X.6};
+\node[rec,below=2mm of d] {X.1 (exact\\ lifting)};
+\node[rec,below=2mm of e] {R.1, K.1};
+\node[rec,below=2mm of f] {L.a, L.b, L.c};
+\end{tikzpicture}
+\caption{The centre-rounding pipeline for one union, with the recommendations of
+\cref{tab:summary} placed where they act.}
+\label{fig:pipeline}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Measured costs (laptop, 64\,GB), from the research log. ``Before'' and ``after'' refer to
+\code{SCC\_ONLY} and \code{SYM}.}
+\label{tab:costs}
+\begin{tabular}{@{}lll@{}}
+\toprule
+stage & measurement & scale\\
+\midrule
+skeleton build & 7--30 min; depth-5 up automaton on 69 classes: 6.2\,h & $K\approx10^5$\\
+centre LP, before & 5.2\,h (D, $K=61$k), 11.8\,h (H, 101k), $>24$\,h (E1, 148k) & 1--5\,M rows\\
+centre LP, after & D2: 4.2\,h $\to$ 41\,min ($\code{SCC\_ONLY}$) $\to$ 2\,min ($\code{SYM}$) & D2\\
+exact check & 1\,426\,s $\to$ 762\,s (cycle edges only) & D2\\
+exact rounding & 1--2\,h; round~0 since D & \\
+Lean & $\approx15$\,min and 20--25\,GB per block; H: 102 blocks, $\approx1.3$ days & $K=101$k\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{An empirical exponent.} On D2 the two reductions give rough data points:
+\begin{itemize}
+\item \code{SCC\_ONLY} kept roughly 40\% of the rows and divided the time by $6.1$. This is consistent
+with $t\propto m^{\alpha}$, $m$ the number of rows, for $\alpha\approx2.0$.
+\item \code{SYM} divided the rows by $3.7$ and the time by $20.5$, so $\alpha\approx2.3$.
+\end{itemize}
+Sparse Cholesky factorization of graph-like normal equations commonly behaves this way, because fill
+grows faster than size. Take $\alpha\approx2$ as a working rule (estimate, to be refined):
+\begin{itemize}
+\item \emph{every further exact reduction by a factor $r$ is worth roughly $r^2$ in LP time and
+more in memory};
+\item the same rule predicts the final A3 LP. Union I has 2.45\,M rows after both reductions. If the
+number of rows grows linearly in $K$, a final skeleton of $10^6$--$10^7$ states has $6$--$65$ times as
+many rows, so the LP would take $40$ to several thousand times as long as union I.
+\end{itemize}
+The upper part of that range is out of reach. Exact reductions that compound, and a working-set LP,
+are therefore the central recommendations of this note (\cref{sec:reductions,sec:scaling}).
+
+% =====================================================================
+\section{The geometry of the LP: a mean-cycle polytope}\label{sec:geometry}
+
+This section gives one picture that explains the two successful reductions and the failed minimization,
+and from which several of the later recommendations follow.
+
+\subsection{The height theorem}
+
+\begin{definition}[imbalance, mean-cycle polytope]\label{def:Q}
+For a directed cycle $\gamma$ of step edges of $\Pp_{\Sk}$, write:
+\begin{itemize}
+\item $|\gamma|$ for its number of edges;
+\item $\chi(\gamma)=\sum_{e\in\gamma}\chi(b_e)$ for its excess;
+\item $\delta_\gamma\in\R^{K\times\Sigma}$ for its \emph{imbalance},
+\[
+\delta_\gamma=\sum_{e\in\gamma}\bigl(\mathbf 1_{(k_e,\toprow c_e)}-\mathbf 1_{(k'_e,\botrow c_e)}\bigr),
+\]
+the (state, letter) counts read by the top copy of the skeleton minus those read by the bottom copy.
+\end{itemize}
+By \eqref{eq:weight}, $w_\varphi(\gamma)=\chi(\gamma)+\langle\varphi,\delta_\gamma\rangle$. The
+\emph{mean-cycle polytope} of $\Sk$ is
+\[
+Q_{\Sk}=\conv\Bigl\{\,q_\gamma=\Bigl(\frac{\delta_\gamma}{|\gamma|},\frac{\chi(\gamma)}{|\gamma|}\Bigr)
+:\ \gamma\text{ a simple cycle of }\Pp_{\Sk}\Bigr\}\ \subset\ \R^{K\times\Sigma}\times\R .
+\]
+\end{definition}
+
+The largest cycle mean for a given table is the support function of $Q_{\Sk}$:
+\[
+\Lambda(\varphi)=\max_\gamma\frac{w_\varphi(\gamma)}{|\gamma|}=\max_{(x,y)\in Q_{\Sk}}\bigl(y+\langle\varphi,x\rangle\bigr).
+\]
+By the potential lemma \SR{lem:potentials}, $F_\eta$ restricted to cycle edges is nonempty if and only if
+$\Lambda(\varphi)\le\eta$ for some $\varphi$.
+
+\begin{theorem}[height; proved here]\label{thm:height}
+$\ETA=\max\{\,y:\ (0,y)\in Q_{\Sk}\,\}$, and $\ETA=-\infty$ if the vertical axis $\{0\}\times\R$ misses
+$Q_{\Sk}$. The points $(0,\ETA)$ are exactly the optimal fakes of \SR{prop:dualrecall}: convex
+combinations of cycles whose top and bottom (state, letter) counts agree on average.
+\end{theorem}
+
+So the certificate problem has a picture (\cref{fig:polytope}a).
+\begin{itemize}
+\item Each cycle of the product graph is a point, placed by its imbalance (horizontal, in a space of
+dimension $16K$) and its mean excess (vertical).
+\item Fakes are the points of the convex hull on the vertical axis.
+\item $\ETA$ is how high the hull reaches on that axis.
+\item A certificate $\varphi$ is a supporting hyperplane $y=\eta-\langle\varphi,x\rangle$ through the
+highest axis point.
+\end{itemize}
+The \emph{tight set} consists of the edges of the cycles in the face of $Q_{\Sk}$ that all such
+hyperplanes touch, which is the ``contact locus'' of \SR{sec:theory} in polyhedral form.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.0,font=\footnotesize]
+% panel (a)
+\begin{scope}
+\draw[->] (-2.4,0) -- (2.6,0) node[right] {$x$};
+\draw[->] (0,-1.9) -- (0,1.7) node[above] {$y$};
+\filldraw[fill=blue!8,draw=blue!60!black] (-1.8,-0.4) -- (-0.9,0.9) -- (1.2,0.5) -- (2.0,-0.7) -- (0.3,-1.6) -- cycle;
+\draw[thick,red!60!black,dashed] (-2.2,1.148) -- (2.4,0.271);
+\fill[red!70!black] (0,0.7286) circle (1.6pt);
+\draw[red!70!black,-{Stealth[length=1.5mm]}] (-1.55,1.55) -- (-0.08,0.78);
+\node[red!70!black,anchor=east] at (-1.5,1.55) {fake $(0,\ETA)$};
+\node[red!60!black,anchor=west,align=left] at (2.45,0.75) {certificate $\varphi$:\\ supporting\\ hyperplane};
+\foreach \p in {(-1.8,-0.4),(-0.9,0.9),(1.2,0.5),(2.0,-0.7),(0.3,-1.6),(-0.6,-0.5),(0.9,-0.2),(-1.2,0.2)} \fill \p circle (1.1pt);
+\node at (0.2,-2.35) {(a) one point $q_\gamma$ per cycle};
+\end{scope}
+% panel (b)
+\begin{scope}[xshift=8.6cm]
+\draw[->] (-2.2,0) -- (2.3,0) node[right] {$x_1$};
+\draw[->] (0,-1.6) -- (0,1.7) node[above] {$x_2$};
+\fill (0,0) circle (1.2pt);
+\node[anchor=south east] at (0,0) {$0$};
+\fill[blue!60!black] (-1.4,0.9) circle (1.6pt) node[above left] {$q_1$};
+\fill[blue!60!black] (1.5,0.7) circle (1.6pt) node[above right] {$q_2$};
+\draw[blue!60!black,thick] (-1.4,0.9) -- (1.5,0.7);
+\draw[->,gray] (-1.4,0.8) -- (-1.4,0.1);
+\draw[->,gray] (1.5,0.6) -- (1.5,0.1);
+\draw[very thick,red!70!black] (-1.4,0) -- (1.5,0);
+\node[red!70!black,align=center,anchor=north] at (0.05,-0.3) {after merging $k_1\sim k_2$\\ the shadow contains $0$};
+\node at (0.05,-2.35) {(b) merging states is a projection};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) The height theorem, with $x$ the imbalance and $y$ the mean excess. Each cycle gives a
+point $q_\gamma$. $\ETA$ is the height of their convex hull on the vertical axis, and a certificate is a
+supporting hyperplane through that point.
+(b) Top view of the imbalance coordinates. Coordinate $x_2$ distinguishes two states that a minimization
+would merge. The mixture of $q_1$ and $q_2$ is not a fake before the merge, because it misses the
+origin. After the merge it is projected onto the $x_1$-axis and becomes a fake. This is what happened in task S.3.}
+\label{fig:polytope}
+\end{figure}
+
+\subsection{Refinement lifts, merging projects}
+
+\begin{definition}[homomorphism of skeletons]\label{def:hom}
+A surjective map $\pi:K'\to K$ is a \emph{homomorphism} $\Sk'\to\Sk$ if it satisfies:
+\begin{itemize}
+\item $\pi(k_0')=k_0$;
+\item $\sigma(\pi k,g)=\pi\,\sigma'(k,g)$ whenever $\sigma'(k,g)\ne\bot$;
+\item $\sigma'(k,g)=\bot$ implies $\sigma(\pi k,g)=\bot$ or $k$ is unreachable.
+\end{itemize}
+Then $\Sk'$ \emph{refines} $\Sk$. If moreover $\sigma'(k,g)=\bot\iff\sigma(\pi k,g)=\bot$, the
+refinement is \emph{memory only}. Write $\pi_*:\R^{K'\times\Sigma}\to\R^{K\times\Sigma}$ for the map
+that sums coordinates over the fibres of $\pi$.
+\end{definition}
+
+The product of $\Sk$ with any automaton, and any quotient of $\Sk'$ by a congruence that respects
+rejects, are the two standard examples. The latter includes the Moore partition used in S.3.
+
+\begin{proposition}[lifting and projection; proved here]\label{prop:liftproj}
+Let $\pi:\Sk'\to\Sk$ be a homomorphism.
+\begin{enumerate}[label=(\roman*)]
+\item $(\pi_*\times\mathrm{id})(Q_{\Sk'})\subseteq Q_{\Sk}$, with equality if the refinement is memory only.
+\item $\ETA(\Sk')\le\ETA(\Sk)$, and every certificate $\varphi$ of $\Sk$ pulls back to the
+certificate $\varphi\circ\pi$ of $\Sk'$ with the same $\eta$.
+\item If the refinement is memory only, $\ETA(\Sk)>\ETA(\Sk')$ holds exactly when $Q_{\Sk'}$ contains a
+point $(x',y)$ with $\pi_*x'=0$, $x'\ne0$ and $y>\ETA(\Sk')$. Such a point is a \emph{merge fake}: a
+mixture of cycles whose top and bottom counts differ in $\Sk'$ but agree once the fibres of $\pi$ are
+identified.
+\end{enumerate}
+\end{proposition}
+
+Part~(ii) is \CR{lem:lift}. Part~(iii) is the content of the S.3 measurement. Merging the
+Moore-equivalent product states of the 69-class skeleton created a merge fake of height
+$4.8\cdot10^{-4}$. The fake decoder (\code{search/strip\_fake\_class.py}) applied to that LP names the
+pairs of merged states its cycles use. This suggests a \emph{fake-guided partial minimization}:
+\begin{enumerate}
+\item keep exactly the distinctions the merge fake uses;
+\item merge every other Moore class;
+\item re-solve, and repeat while new merge fakes appear.
+\end{enumerate}
+This is counterexample-guided abstraction refinement~\cite{CEGAR} applied to minimization. It is
+worth measuring, because full minimization removed 25--36\% of the states, and by \cref{sec:cost} a
+reduction of that size is worth about $2\times$ in LP time (task X.7 in \cref{sec:plan}).
+
+\subsection{When merging is safe: margins}
+
+Merging fails because of fakes, which need slack zero somewhere. Where a certificate has room,
+merging is safe.
+
+\begin{proposition}[margin-safe merging; proved here]\label{prop:margin}
+Let $(\varphi,h)$ be an $\eta=0$ certificate for $\Sk'$ with slacks $s(e)$. Let ${\sim}$ be a congruence
+of $\Sk'$ that respects rejects, so that $\Sk=\Sk'/{\sim}$ with quotient map $\pi$. For $(k,g)$ let
+$m(k,g)$ be the least slack of a cycle edge that reads $g$ in state $k$ on either copy. Suppose that for
+every class $[k]$ and letter $g$ the intervals
+\[
+\bigl[\varphi(k',g)-\tfrac12m(k',g),\ \varphi(k',g)+\tfrac12m(k',g)\bigr],\qquad k'\in[k],
+\]
+have a common point $\bar\varphi([k],g)$. Then $\bar\varphi$ is an $\eta=0$ certificate for $\Sk$.
+\end{proposition}
+
+Since $m=0$ on the tight set, states that read the same letter on $T$ edges can merge only if their
+$\varphi$ values agree exactly. Away from $T$ the condition is slack. Starting from the Moore partition,
+split every class that violates the condition and close the result under the congruence property by
+partition refinement~\cite{PaigeTarjan,Hopcroft}. This gives the coarsest margin-safe congruence for a
+given certificate. Two uses follow.
+\begin{itemize}
+\item \textbf{Lean.} Check the compressed certificate, with fewer states and product vertices, rather
+than the original (task L.c).
+\item \textbf{Choosing the certificate.} Among the exact certificates of a union, the analytic centre
+maximizes margins in a logarithmic sense. So it is the natural certificate to compress.
+\end{itemize}
+How much compression results depends on how many states touch $T$ and on how far the congruence
+closure propagates. Both are cheap to measure.
+
+\begin{remark}[symmetry as a polytope property]\label{rem:symQ}
+If a signed permutation $g$ of $K\times\Sigma$ maps $Q_{\Sk}$ to itself and fixes $y$, then averaging any
+certificate over the group generated by $g$ gives a certificate. This is the content of \code{SYM}.
+\Cref{sec:colour} replaces ``a group of signed permutations'' by ``a doubly stochastic matrix that
+commutes with the constraint matrix'', which can only be more general.
+\end{remark}
+
+% =====================================================================
+\section{Exact reductions beyond the two symmetries}\label{sec:reductions}
+
+Each reduction in this section is \emph{exact}. The reduced LP has the same $\ETA$; an exact certificate
+of the reduced LP lifts to one of the original; and the tight set is either preserved or recovered by
+the lift. By \cref{sec:cost} these reductions compound.
+
+\subsection{Fractional symmetry: colour refinement}\label{sec:colour}
+
+\code{SYM} uses a group of LP automorphisms. A strictly larger class of exact reductions comes from
+\emph{equitable partitions}, the linear-algebraic shadow of symmetry. They were introduced for graph
+isomorphism~\cite{Tinhofer,RSU} and transferred to linear programming by Grohe, Kersting, Mladenov and
+Selman~\cite{GKMS}; see also~\cite{MAK}.
+
+\begin{definition}[equitable partition of an LP]\label{def:equitable}
+Write the LP as $\{z:\ Az\ge b\}$, with bounds included as rows. A pair $(\mathcal P,\mathcal Q)$ of
+partitions of the rows and the columns is \emph{equitable} if three conditions hold:
+\begin{enumerate}
+\item $b$ is constant on every row class;
+\item for every row class $P$ and column class $C$, the row sum $\sum_{q\in C}A_{pq}$ is the same for all
+$p\in P$;
+\item the column sum $\sum_{p\in P}A_{pq}$ is the same for all $q\in C$.
+\end{enumerate}
+\end{definition}
+
+The orbits of any group of LP automorphisms form an equitable partition. Colour refinement computes the
+\emph{coarsest} equitable partition in quasi-linear time, starting from the partition by $b$ and by
+column type~\cite{GKMS}. The reduced LP has one variable per column class and one row per row class,
+with block sums as coefficients. Its solutions lift by copying values within classes.
+
+\begin{theorem}[the centre survives colour refinement; proved here]\label{thm:colour}
+Let $F=\{z:Az\ge b\}$ be bounded and nonempty, let $(\mathcal P,\mathcal Q)$ be equitable, and let $z_c$
+be the analytic centre of $F$: the maximizer over the relative interior of the sum of the logarithms of
+the slacks of the rows that are not implicit equalities.
+\begin{enumerate}[label=(\roman*)]
+\item $z_c$ is constant on every column class.
+\item The set of implicit equalities, which for the $\eta=0$ LP is the tight set $T$, is a union of row
+classes.
+\item Every relative-interior point of the reduced LP lifts to a relative-interior point of $F$. Hence
+centre rounding on the reduced LP identifies $T$ exactly.
+\item Exact certificates of the reduced LP lift to exact certificates of $F$.
+\end{enumerate}
+\end{theorem}
+
+The proof uses the averaging operators $X$ (columns) and $Y$ (rows). Equitability is exactly the identity
+$AX=YA$~\cite{GKMS}. The matrix $Y$ is doubly stochastic, so $X$ maps $F$ into $F$ and does not decrease
+the log-barrier, by Jensen's inequality. Uniqueness of the centre then gives (i). Part (iii) is
+Rockafellar's theorem on relative interiors of intersections~\cite[Thm.~6.5]{Rockafellar}.
+
+\paragraph{Recommendation X.1.} Run colour refinement on the \code{SYM}-folded LP and report the number
+of row and column classes against the number of orbits. The partition starts from:
+\begin{itemize}
+\item rows coloured by right-hand side $\chi$;
+\item columns coloured by type ($h$, $\varphi$, $\psi$, $\eta$);
+\item signed coefficients.
+\end{itemize}
+Colour refinement can only be coarser than the orbit partition, never finer, and~\cite{GKMS} reports
+large reductions on benchmark LPs. Whether the product graphs here have ``fractional symmetry'' beyond
+$G$ is unknown and cheap to find out. \emph{Stop rule}: adopt if the class count is at least $1.3\times$
+smaller than the orbit count, which by the exponent rule is worth about $1.7\times$ in LP time.
+
+\subsection{Gauge freedom}\label{sec:gauge}
+
+\begin{lemma}[gauge; proved here]\label{lem:gauge}
+For $f:K\to\R$ with $f(k_0)=0$, put
+\[
+(\varphi+df)(k,g)=\varphi(k,g)+f(\sigma(k,g))-f(k)\quad\text{whenever }\sigma(k,g)\neq\bot,\qquad \psi'=\psi-f.
+\]
+Then the regular potential $P(u)=\sum_j\varphi(k_j,u_j)+\psi(k_{\mathrm{end}})$ is unchanged as a
+function of row pairs. On the product graph the vertex potential changes by
+$F(a,b,k,k')=f(k)-f(k')$, and every slack $s(e)$ is unchanged.
+\end{lemma}
+
+So $F_\eta$ contains a lineality of dimension $|K|-1$, which is invisible to the certificate. At present it
+is bounded only by the box $|\cdot|\le10^3$, so the computed centre is partly an artefact of the box in
+these directions. The tight set is not affected, but margins, denominators and IPM conditioning are.
+
+\paragraph{Recommendation X.3 (gauge fixing).} Choose a spanning arborescence of the skeleton's
+transition graph rooted at $k_0$: for each state $k\ne k_0$ one arc $(p(k),g(k))$ with
+$\sigma(p(k),g(k))=k$. Impose $\varphi(p(k),g(k))=0$. Every certificate is gauge-equivalent to exactly
+one satisfying these conditions, with the same potential $P$ and the same slacks. So $\ETA$ and $T$ are
+unchanged, with $|K|-1$ fewer free variables.
+
+In the folded LP the residual gauge consists of the $G$-equivariant $f$, those with $f\circ s=f$ and
+$f\circ v=-f$. Fix it on an arborescence of the orbit graph. A side benefit is a canonical letter
+table, which makes certificates of different unions, and decoded fakes, comparable.
+
+\subsection{The product graph: window-equivalent vertices and series reduction}\label{sec:series}
+
+\begin{proposition}[window-equivalent vertices; proved here]\label{prop:windowmerge}
+The out-edges of a product vertex $(a,b,k,k')$ depend on $a$ only through the set
+\[
+C(a,b)=\{c:\ (a,b,c)\in W\}.
+\]
+Call two vertices \emph{forward equivalent} if they have the same out-edge targets up to equivalence and
+the same weight forms. The coarsest such relation can be computed by partition refinement~\cite{PaigeTarjan},
+starting from $(C(a,b),b,k,k')$. Merging each class into one vertex has the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item $\ETA$ and the set of feasible $(\varphi,\psi)$ are unchanged.
+\item An exact certificate of the quotient lifts by copying $h$ within classes.
+\item An exact certificate of the original descends by taking the maximum of $h$ over each class.
+\end{enumerate}
+\end{proposition}
+
+This is the max-plus analogue of lumping for Markov chains~\cite{KemenySnell} and of bisimulation for
+weighted automata~\cite{BuchholzKemper}. Unlike the Moore minimization of S.3 it does not merge
+skeleton states. The letter table keeps all its entries. Only redundant copies of $h$ and of rows
+disappear, so no fake can be created.
+
+\begin{proposition}[series reduction; proved here]\label{prop:series}
+Let $v$ be a product vertex with exactly one in-edge $e_0=(u\to v)$, where $u\neq v$, and out-edges
+$e_1,\dots,e_r$ with $e_j=(v\to t_j)$. Delete $v$ and replace $e_0,e_1,\dots,e_r$ by $r$ composite edges
+$u\to t_j$ carrying the weight form $w(e_0)+w(e_j)$ and the length $2$, so that the row reads
+$h(t_j)\ge h(u)+w_\varphi(e_0)+w_\varphi(e_j)-2\eta$.
+\begin{enumerate}[label=(\roman*)]
+\item The projection of $F_\eta$ forgetting $h(v)$ equals the reduced feasible set, so $\ETA$ is unchanged.
+\item Tight sets correspond: $e_j\in T$ if and only if the composite $e_0e_j$ is tight in the reduced LP,
+and $e_0\in T$ if and only if some composite is.
+\item Exact certificates lift with $h(v)=h(u)+w_\varphi(e_0)-\eta$.
+\end{enumerate}
+The same holds, reversed, for a vertex with exactly one out-edge.
+\end{proposition}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  vx/.style={draw,rounded corners=2pt,fill=blue!5,inner sep=2pt},
+  arr/.style={-{Stealth[length=1.8mm]}}]
+\begin{scope}
+\node[vx] (v1) at (0,0.7) {$(a,b,k,k')$};
+\node[vx] (v2) at (0,-0.7) {$(\hat a,b,k,k')$};
+\node[vx] (t1) at (3.1,0.9) {$(b,c_1,\cdot,\cdot)$};
+\node[vx] (t2) at (3.1,-0.9) {$(b,c_2,\cdot,\cdot)$};
+\foreach \s in {v1,v2} \foreach \t in {t1,t2} \draw[arr] (\s) -- (\t);
+\node[align=center] at (1.5,-1.75) {$C(a,b)=C(\hat a,b)$: identical out-edges\\ $\Rightarrow$ one vertex, one $h$};
+\end{scope}
+\begin{scope}[xshift=7.4cm]
+\node[vx] (u) at (0,0) {$u$};
+\node[vx] (v) at (1.5,0) {$v$};
+\node[vx] (ta) at (3.0,0.7) {$t_1$};
+\node[vx] (tb) at (3.0,-0.7) {$t_2$};
+\draw[arr] (u) -- node[above]{$e_0$} (v);
+\draw[arr] (v) -- node[above]{$e_1$} (ta);
+\draw[arr] (v) -- node[below]{$e_2$} (tb);
+\draw[arr,red!60!black,dashed] (u) to[bend left=40] node[above,align=center]{$e_0e_1$, length 2} (ta);
+\draw[arr,red!60!black,dashed] (u) to[bend right=40] node[below]{$e_0e_2$} (tb);
+\node[align=center] at (1.5,-1.75) {in-degree one: eliminate $v$};
+\end{scope}
+\end{tikzpicture}
+\caption{The two exact graph reductions. Left: product vertices that differ only in the oldest
+column letter and allow the same next letters have identical futures. Right: a vertex with a single
+in-edge is eliminated by composing edges, at the cost of denser rows.}
+\label{fig:series}
+\end{figure}
+
+\paragraph{Recommendation X.2.} Measure two things on the cycle part of the product graphs of D2 and H.
+\begin{enumerate}
+\item The ratio of product vertices to classes $(C(a,b),b,k,k')$, and to forward-equivalence classes.
+\item The fraction of vertices with in-degree or out-degree one, and the chain-length distribution.
+\end{enumerate}
+At depth four the tight set had average out-degree 1.42 (51\,075 edges on 35\,950 vertices), so the
+graph near $T$ is chain-like. The whole product of H has about 2.6 step edges per vertex. Series
+reduction removes one row and one variable per eliminated vertex. It also makes the remaining rows
+denser, so the net effect on the Cholesky factor must be measured, not assumed. Both reductions are
+$G$-invariant and are applied after folding.
+
+% =====================================================================
+\section{Scaling the centre LP to the final union}\label{sec:scaling}
+
+At the A3 scale the projected LP is too large for one sparse factorization (\cref{sec:cost}). This
+section gives three ways to scale it that keep the property centre rounding needs: an exact tight set.
+
+\subsection{Row generation with exact identification of the tight set}\label{sec:workingset}
+
+Most rows of the centre LP have large slack. On H, 36\,797 of $2.45\cdot10^6$ step edges have slack
+below $10^{-9}$. A row with large slack still shapes the analytic centre, so dropping rows changes the
+centre. The following theorem shows that it does not change what the pipeline reads from the centre.
+
+\begin{theorem}[working-set centre; proved here]\label{thm:workingset}
+Let $E'\subseteq E_{\mathrm{cyc}}$, and let $F(E')$ be the LP with only the rows of $E'$, on the variables
+those rows involve and with the same bounds. Let $z'=(\varphi',\psi',h')$ be a relative-interior point of
+$F(E')$, for instance its analytic centre, and let $T(E')$ be its implicit equalities. Suppose $h'$
+extends to the remaining vertices so that every row of $E_{\mathrm{cyc}}\setminus E'$ holds
+\emph{strictly}. Then:
+\begin{enumerate}[label=(\roman*)]
+\item $T(E_{\mathrm{cyc}})=T(E')$;
+\item the extended point lies in the relative interior of $F(E_{\mathrm{cyc}})$.
+\end{enumerate}
+\end{theorem}
+
+The extension test is a system of strict difference constraints in the free $h$ values, with $\varphi'$
+and the values $h'$ on $E'$ fixed. Bellman--Ford decides it. When it fails it returns a violating path
+or cycle, whose edges are added to $E'$.
+
+\begin{algorithm}[working-set centre rounding]\label{alg:workingset}\leavevmode
+\begin{enumerate}
+\item \emph{Seed.} Start $E'$ with:
+  \begin{itemize}
+  \item all self-loops (their omission once cost a failed round, as the log records);
+  \item the cycle edges incident to skeleton states reached by the predecessor union's tight set
+  along the joint run;
+  \item the shortest cycles through each new class's windows;
+  \item the $G$-orbits of all of these.
+  \end{itemize}
+\item \emph{Centre.} Solve the centre LP on $E'$, with \code{SYM} and X.1--X.3 applied.
+\item \emph{Extend.} Fix $(\varphi',h')$ and test strict extension to $E_{\mathrm{cyc}}$ by Bellman--Ford
+in floating point, with a margin of $10^{-7}$. If it fails, add the returned edges and their orbits to
+$E'$ and return to step 2.
+\item \emph{Round.} Read $\widehat T$ from the slacks on $E'$ and round exactly, as now. The exact cycle-mean
+check on all of $E$ remains the arbiter.
+\end{enumerate}
+\end{algorithm}
+
+The procedure terminates, because $E'$ only grows and is bounded by $E_{\mathrm{cyc}}$. Its value
+depends on the final size of $E'$ and on the number of rounds. The interior point method cannot be warm-started
+cheaply, so each round is a fresh solve. A few rounds on a working set of a fifth of the rows would
+still be roughly ten times cheaper by the exponent rule. This is the column-generation idea of
+\SR{sec:cutting} moved to the setting where it is safe, with the rows generated around the
+\emph{centre} rather than around a carried-over vertex. Primal--dual column generation with
+well-centred iterates is known to behave better than generation around optimal vertices~\cite{GGM}.
+
+\paragraph{Recommendation X.4.} Implement \cref{alg:workingset} and run it on D2 and H, whose tight
+sets are known. Report the final $|E'|/|E_{\mathrm{cyc}}|$, the number of rounds and the total time.
+\emph{Stop rule}: adopt if the total time is below half that of the full folded LP on both. Otherwise
+record $|E'|$ and drop it.
+
+\subsection{Stop the interior point method when the tight set is identified}\label{sec:identify}
+
+Interior-point iterates converge to the analytic centre of the optimal face~\cite{GulerYe}. The
+partition into tight and slack rows can be identified well before high accuracy is reached. Mehrotra
+and Ye gave a termination procedure that returns an exact point in the relative interior of the optimal
+face~\cite{MehrotraYe}. El-Bakry, Tapia and Zhang compared \emph{indicators} for the zero variables and
+found the Tapia indicator, the ratio of successive iterates, the most reliable in primal--dual
+methods~\cite{EBTZ}. This applies here because the pipeline only needs $\widehat T$: the exact solve and
+the exact check do the rest, and a wrong $\widehat T$ costs a round, never a wrong theorem.
+
+\paragraph{Recommendation X.5.} On D2 and H, compare the $\widehat T$ read at duality gaps $10^{-5}$,
+$10^{-6}$ and $10^{-7}$ with the known tight set, and record the iterations saved. If the solver exposes
+iterates, use the Tapia indicator instead of a fixed slack threshold. \emph{Stop rule}: adopt the loosest
+gap at which $\widehat T$ is exact on both unions.
+
+\subsection{Matrix-free interior point with network preconditioning}\label{sec:matrixfree}
+
+If the final working set is still too large to factor, the remaining route is to solve the Newton
+systems iteratively. The constraint matrix has a structure such methods can use. Write the row of
+edge $e$ as $m_e^{\mathsf T}z\ge\chi(b_e)-\eta$ with
+\[
+m_e=\bigl(\mathbf 1_{t_e}-\mathbf 1_{s_e}\bigr)+\bigl(\mathbf 1_{(k'_e,\botrow c_e)}-\mathbf 1_{(k_e,\toprow c_e)}\bigr):
+\]
+the sum of an edge vector of the product graph and an edge vector of a graph on the (state, letter)
+pairs. The normal matrix is $N=\sum_e d_e\,m_em_e^{\mathsf T}$ with $d_e>0$. Since
+$(a+b)(a+b)^{\mathsf T}\preceq 2(aa^{\mathsf T}+bb^{\mathsf T})$,
+\[
+N\ \preceq\ 2\bigl(L_{\Pp}(d)\oplus L_{\Phi}(d)\bigr),
+\]
+a direct sum of two weighted graph Laplacians. Laplacian systems can be solved in nearly linear
+time~\cite{SpielmanTeng}, and Laplacian and spanning-tree preconditioners are the standard tools of
+network interior-point methods~\cite{ResendeVeiga,JPPRV,FrangioniGentile,DaitchSpielman}. A matrix-free
+interior point method needs only products with $M$ and $M^{\mathsf T}$, and runs on GPUs~\cite{Gondzio,SGH}.
+
+The inequality above bounds $N$ from one side only. The other side depends on the coupling between the
+two graphs and on the gauge, so the quality of the block preconditioner must be measured. This is
+weeks of engineering. Recommendation X.6 is to start it only if \cref{alg:workingset} with X.1--X.3
+still leaves a final A3 LP beyond 48 hours on the cluster.
+
+\begin{remark}[first-order methods]\label{rem:pdlp}
+PDLP and its GPU versions~\cite{ADHLLOS21,PDLP25,LY25} scale to billions of nonzeros. They converge to
+\emph{some} optimal point, not necessarily one in the relative interior. A $\widehat T$ read from such a
+point can contain non-tight edges, and an exact solve that forces them tight may be infeasible. Use them
+for screening (H.2: ``is $\ETA\approx0$, or is there a fake?'') and not for identifying the tight set.
+\end{remark}
+
+\subsection{Building the skeleton with its symmetry}\label{sec:build}
+
+The down automaton is the vertical mirror of the up automaton, so it is free once the up automaton exists. The
+generation swap acts on the up automaton's subset construction, so only orbit representatives of the
+frontier sets need to be expanded. On union I, 82\,642 of 155\,620 product states are fixed by the swap,
+so this saves about a quarter of the work. This is worthwhile only if skeleton builds become the
+bottleneck once the LP is reduced.
+
+% =====================================================================
+\section{Localized memory: an alternative to depth five}\label{sec:memory}
+
+\cls{0db6d} is the only class with a fake at depth four. Task S.5 tests it at depth five, but depth five
+is expensive. On the 69 classes the depth-5 up automaton alone has 25\,946 states and took 6.2\,h to
+build. At the A3 scale the depth-4 up automaton already has 296\,166 states. This section shows that a
+fake can always be removed by memory that is \emph{local in two senses}: a single word, and only on the
+states the fake visits. The one exception is a fake that is genuine, which would be a counterexample.
+
+\subsection{Fakes as mixtures of bands}
+
+A \emph{band} is a cycle $\beta$ of the product graph: a horizontally periodic three-row strip of period
+$|\beta|$. Reading it gives a cyclic top word $t(\beta)\in\Sigma^{|\beta|}$ and a cyclic bottom word
+$b(\beta)\in\Sigma^{|\beta|}$ of row-pair letters. A \emph{band mixture} is a finite combination
+$x=\sum_\beta\lambda_\beta\,\beta$ with $\lambda_\beta\ge0$ and $\sum_\beta\lambda_\beta=1$. Here
+$\lambda_\beta$ is the fraction of steps spent on $\beta$, and the \emph{value} is
+\[
+\operatorname{val}(x)=\sum_\beta\lambda_\beta\,\frac{\chi(\beta)}{|\beta|}.
+\]
+Decoded fakes are given in this form. For a cyclic word $u$ let $\nu_u$ be the shift-invariant measure
+on $\Sigma^{\Z}$ uniform on the rotations of $u^{\infty}$. Define
+\[
+\nu_{\mathrm{top}}(x)=\sum_\beta\lambda_\beta\,\nu_{t(\beta)},\qquad\nu_{\mathrm{bot}}(x)=\sum_\beta\lambda_\beta\,\nu_{b(\beta)}:
+\]
+the statistics of the row pairs that $x$ reads on top and on the bottom. Write $\nu[w]$ for the
+frequency of a word $w$.
+
+A fake must have equal top and bottom (state, letter) counts in its skeleton. Equal \emph{processes}
+$\nu_{\mathrm{top}}=\nu_{\mathrm{bot}}$ is the same condition with unlimited memory. The next
+theorem says that this condition characterizes genuine configurations.
+
+\begin{theorem}[necklace dichotomy; proved here]\label{thm:necklace}
+Let $x$ be a band mixture of $\Pp_{\Sk}(W)$ for a sound skeleton $\Sk$.
+\begin{enumerate}[label=(\alph*)]
+\item If $\nu_{\mathrm{top}}(x)=\nu_{\mathrm{bot}}(x)$, then $x$ is a convex combination of the row
+statistics of doubly periodic period-two configurations with all windows in $W$. In particular
+$\operatorname{val}(x)\le2(\bar d(W)-\tfrac12)$, and $\operatorname{val}(x)\le0$ if the $W$-sector
+theorem holds.
+\item If $\nu_{\mathrm{top}}(x)\ne\nu_{\mathrm{bot}}(x)$ and every band has period at most $L$, then some
+word $w$ of length at most $2L$ has $\nu_{\mathrm{top}}(x)[w]\ne\nu_{\mathrm{bot}}(x)[w]$.
+\item For such a word $w$, let $A_w$ be its Knuth--Morris--Pratt automaton~\cite{KMP}: $|w|+1$ states,
+tracking the longest suffix of the input that is a prefix of $w$. In $\Sk\times A_w$ the band-wise lift
+of $x$ has nonzero imbalance. So $x$ is not a fake for $\Sk\times A_w$.
+\end{enumerate}
+\end{theorem}
+
+Part~(a) stacks bands whose bottom necklace matches the next band's top necklace
+(\cref{fig:necklace}a). Part~(b) is the Fine--Wilf periodicity lemma~\cite{FineWilf}. Part~(c) counts the
+visits to the state ``$w$ just read'' on the two copies.
+
+\begin{corollary}\label{cor:local}
+If the $W$-sector theorem holds, then every band mixture of positive value is excluded by a refinement
+$\Sk\times A_w$ with $|w|\le 2L$, where $L$ is its largest band period.
+\end{corollary}
+
+This is a statement about one fake, not about $\ETA$. The refined LP may find another fake, and refining
+repeatedly need not terminate. That is the complex case of \OS{\S3.3}, and \SR{tab:signals} lists its
+signals. What the corollary rules out is a positive fake that \emph{no} word can see: such a fake would
+be a counterexample.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,arr/.style={-{Stealth[length=1.8mm]},thick}]
+\begin{scope}
+\node[draw,circle,fill=blue!6,inner sep=1.5pt] (n1) at (0,1.1) {$n_1$};
+\node[draw,circle,fill=blue!6,inner sep=1.5pt] (n2) at (2.2,1.1) {$n_2$};
+\node[draw,circle,fill=blue!6,inner sep=1.5pt] (n3) at (1.1,-0.6) {$n_3$};
+\draw[arr] (n1) -- node[above]{$\beta_1$} (n2);
+\draw[arr] (n2) -- node[right]{$\beta_2$} (n3);
+\draw[arr] (n3) -- node[left]{$\beta_3$} (n1);
+\node[align=center,text width=3.9cm] at (1.1,-2.0) {necklaces as vertices, bands as arcs (top $\to$ bottom); $\nu_{\mathrm{top}}=\nu_{\mathrm{bot}}$ makes the arcs a circulation};
+% stacked picture
+\foreach \i/\c in {0/blue!15,1/green!15,2/orange!20,3/blue!15} {
+  \fill[\c] (4.0,1.6-0.42*\i) rectangle (6.6,1.6-0.42*\i-0.84);
+}
+\foreach \y in {1.6,1.18,0.76,0.34,-0.08,-0.5} \draw[gray] (4.0,\y) -- (6.6,\y);
+\draw (4.0,1.6) rectangle (6.6,-0.5);
+\node[anchor=west] at (6.7,1.18) {$\beta_1$};
+\node[anchor=west] at (6.7,0.76) {$\beta_2$};
+\node[anchor=west] at (6.7,0.34) {$\beta_3$};
+\node[anchor=west] at (6.7,-0.08) {$\beta_1$ again};
+\node[align=center,text width=3.2cm] at (5.3,-1.6) {consecutive bands share two rows: a doubly periodic configuration};
+\node at (3.3,-3.2) {(a) part (a) of \cref{thm:necklace}};
+\end{scope}
+\begin{scope}[xshift=10.6cm,yshift=0.4cm]
+\draw[rounded corners=8pt,fill=gray!6] (-1.8,-1.4) rectangle (1.8,1.4);
+\draw[rounded corners=6pt,fill=red!8,draw=red!50!black] (-0.3,-1.0) rectangle (1.5,1.0);
+\node[red!50!black] at (0.6,1.2) {$U$};
+\foreach \p in {(-1.3,0.8),(-1.0,-0.6),(-1.4,0.0),(-0.7,0.5)} \fill \p circle (1.3pt);
+\foreach \x/\y in {0.2/0.5,1.0/0.6,1.1/-0.4,0.2/-0.5} {\fill (\x,\y) circle (1.3pt); \fill[red!60!black] (\x+0.12,\y+0.1) circle (1.0pt); \fill[red!60!black] (\x+0.24,\y+0.2) circle (1.0pt);}
+\draw[arr,blue!60!black] (0.25,0.55) to[bend left=20] (0.95,0.62);
+\draw[arr,blue!60!black] (1.0,0.55) to[bend left=20] (1.05,-0.35);
+\draw[arr,blue!60!black] (1.05,-0.45) to[bend left=20] (0.25,-0.5);
+\draw[arr,blue!60!black] (0.2,-0.45) to[bend left=20] (0.2,0.45);
+\node[align=center,text width=3.8cm] at (0,-2.35) {states in $U$ carry a word-automaton state (red); the fake's bands (blue) stay inside $U$};
+\node at (0,-3.6) {(b) localized refinement $\Sk\ltimes_U A_w$};
+\end{scope}
+\end{tikzpicture}
+\caption{(a) When the top and bottom necklace statistics of a band mixture agree, its bands can be
+stacked into doubly periodic configurations, so the mixture is genuine. (b) Otherwise a word
+distinguishes top from bottom, and it is enough to track it on the states the fake visits.}
+\label{fig:necklace}
+\end{figure}
+
+\subsection{Refinement only where the fake lives}
+
+The construction below is the strip analogue of lazy abstraction in model
+checking~\cite{HJMS}: precision is added only where a counterexample needs it.
+
+\begin{definition}[localized refinement]\label{def:localized}
+Let $\Sk=(K,k_0,\sigma)$ be a skeleton, $U\subseteq K$, and $A=(Q_A,q_0,\delta_A)$ a deterministic
+automaton over $\Sigma$ that never rejects. The skeleton $\Sk\ltimes_UA$ is defined as follows.
+\begin{itemize}
+\item \emph{States}: $(k,\ast)$ for $k\notin U$, and $(k,q)$ for $k\in U$ and $q\in Q_A$.
+\item \emph{Transitions}: on letter $g$, move to $k'=\sigma(k,g)$.
+  \begin{itemize}
+  \item If $k'=\bot$, reject.
+  \item If $k'\notin U$, go to $(k',\ast)$.
+  \item If $k'\in U$, go to $(k',\delta_A(\tilde q,g))$, where $\tilde q$ is the current $A$-state when
+  $k\in U$ and $q_0$ when $k\notin U$.
+  \end{itemize}
+\end{itemize}
+\end{definition}
+
+\begin{proposition}[localized refinement; proved here]\label{prop:localized}
+\begin{enumerate}[label=(\roman*)]
+\item $\Sk\ltimes_UA$ is deterministic and is a memory-only refinement of $\Sk$, with at most
+$|K\setminus U|+|U|\,|Q_A|$ states.
+\item Certificates of $\Sk$ pull back to it, and $\ETA(\Sk\ltimes_UA)\le\ETA(\Sk)$.
+\item Suppose $A$ is \emph{definite}: its state is a function of the last $m$ letters read, as for
+the Knuth--Morris--Pratt and Aho--Corasick automata. If both skeleton runs of a band $\beta$ stay in
+$U$, the lift of $\beta$ to $\Sk\ltimes_UA$ coincides with its lift to $\Sk\times A$. Hence
+\cref{thm:necklace}(c) applies with $\Sk\ltimes_UA_w$ when $U$ contains every state that the fake's
+bands visit.
+\end{enumerate}
+\end{proposition}
+
+Two remarks make this practical.
+\begin{itemize}
+\item \textbf{A decoded fake does not depend on the skeleton.} Its bands are row-pair words, so the
+set $U$ can be recomputed for any skeleton, in particular for the final A3 skeleton, by running it on
+the bands.
+\item \textbf{Symmetry is kept by closing everything under $G$.} Close $U$ under $G$, and replace $A_w$
+by the Aho--Corasick automaton~\cite{AhoCorasick} of the orbit of $w$ under the generation swap and the
+vertical flip. \code{SYM} then still applies.
+\end{itemize}
+
+The same construction gives \emph{localized depth}. Inside $U$, track the depth-$(d+1)$ extension frontier
+set. On entry to $U$, initialize it to the set of all frontiers, and reject when it becomes empty.
+Starting from all frontiers can only over-approximate the true set, so this pruning is sound.
+
+\subsection{What to do with \cls{0db6d}}
+
+\paragraph{R.1 (hours).} Take the decoded depth-4 fake of \cls{0db6d}
+(\code{search/logs/fake\_0db6d\_d4.jsonl}: short bands of periods 5 and 8). Compute $\nu_{\mathrm{top}}$
+and $\nu_{\mathrm{bot}}$ on words of length up to 16, and the shortest distinguishing word $w^\ast$.
+\Cref{thm:necklace}(a) guarantees that $w^\ast$ exists with $|w^\ast|\le16$. Otherwise the fake, of value
+$5.0\cdot10^{-4}>0$, would be a genuine counterexample, and its bands were found non-genuine. The length
+of $w^\ast$ is itself informative: a short word means a cheap refinement.
+
+\paragraph{R.2 (days).} On the 69 classes plus \cls{0db6d} at depth four, build
+$\Sk_4\ltimes_U A_{G w^\ast}$ with $U$ the $G$-closure of the states the fake visits. Solve the folded
+centre LP. There are three outcomes.
+\begin{itemize}
+\item $\ETA=0$: the class needs no global depth five. Carry $U$ and the word over to the final skeleton.
+\item A new fake appears: decode it and repeat. Stop after five rounds, or if $U$ grows beyond half
+of $K$.
+\item Compare with S.5 in either case. If S.5 certifies at depth five first, R.2 is still the cheaper
+way to carry the result to the A3 scale.
+\end{itemize}
+
+The F.1 pilot found that \cls{0x09d4e} is a zero-cost junction at depth four and is charged at depth five.
+It is a second test case for the same construction.
+
+% =====================================================================
+\section{The defect spectrum without most of its LPs}\label{sec:kappa}
+
+Task F.1 asks for the defect cost $\kappa_A(c)$ of each of the 2\,941 classes outside A3, relative to a
+certified core $A$ \SR{def:kappa}. The cost $\kappa_A(c)$ is the largest bonus $t\ge0$ on the windows of
+class $c$ for which $A\cup c$ still has an $\eta=0$ certificate, with the modified excess
+$\chi_e+t\,\mathbf 1[\text{window of }e\in c]$. The pilot took one floating LP of 2.3\,h for a single class.
+Done naively, the survey would cost several thousand CPU-hours. The problem is parametric in $t$, and
+both sides of it can be bounded cheaply.
+
+\begin{proposition}[bounds on the defect cost; proved here]\label{prop:kappa}
+Let $\Sk$ be a sound skeleton for $A\cup c$. For a cycle $\gamma$ of its product graph, let $n_c(\gamma)$
+be the number of edges whose window lies in $c$.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Lower bound.} If a table $\varphi$ satisfies $\Lambda(\varphi)\le0$ on $\Pp_{\Sk}(A\cup c)$,
+for example the carried-over table of $A$, then
+\[
+\kappa_A(c)\ \ge\ \tilde\kappa(\varphi)=\min_{\gamma:\,n_c(\gamma)>0}\ \frac{-w_\varphi(\gamma)}{n_c(\gamma)}.
+\]
+This is a minimum cost-to-time ratio cycle problem. It is solved by parametric cycle-mean
+methods~\cite{Megiddo,Dasdan}, for instance by bisection on $t$ with Howard's algorithm~\cite{CCGMQ}.
+\item \emph{Upper bound.} If $x$ is a normalized balanced circulation (a fake, or the statistics of a
+genuine configuration) whose fraction of $c$-windows is $f_c(x)>0$, then
+\[
+\kappa_A(c)\ \le\ -\operatorname{val}(x)/f_c(x).
+\]
+In particular $\kappa_A(c)=0$ if a doubly periodic density-$\frac12$ configuration of $A\cup c$ uses $c$.
+\item \emph{Monotonicity.} $\kappa_A(c)$ can only increase under a memory-only refinement of $\Sk$.
+\end{enumerate}
+\end{proposition}
+
+\paragraph{Recommendation K.1 (triage).} For each class $c$, run the following steps.
+\begin{enumerate}
+\item Build the skeleton of $A\cup c$ and carry the core's table over along the joint run.
+\item If the exact cycle-mean check passes, compute $\tilde\kappa$ by one ratio-cycle computation (minutes).
+\item If $\tilde\kappa\ge10^{-3}$, record $c$ as charged with this lower bound. This settles what F.1 needs
+to know, namely that $c$ is not an A4 candidate.
+\item Send to the LP only the classes where carry-over fails or $\tilde\kappa<10^{-3}$.
+\end{enumerate}
+For the single A3 classes added to the 69, carry-over succeeded exactly for 76 of 93. If a similar
+fraction holds outside A3, most of the 2\,941 LPs are avoided.
+
+Two cautions apply.
+\begin{itemize}
+\item Part~(iii) cuts both ways. The pilot found $\kappa(\cls{0x09d4e})=0$ at depth four, but the class is
+charged at depth five. A depth-four triage is a screen. Zero-cost classes at depth four must be retested
+with more memory before being called A4 candidates. The localized refinement of \cref{sec:memory} is the
+cheap way to do that.
+\item The skeleton builds, one per class, remain. They are independent and suit a job array.
+\end{itemize}
+
+% =====================================================================
+\section{Lean at the A3 scale}\label{sec:lean}
+
+Union H took 102 blocks, about 15 minutes and 20--25\,GB each. The final certificate is likely to be 10 to
+100 times larger, which means $10^3$--$10^4$ blocks. With 20--30 blocks at a time on the 700\,GB cluster
+node, that is roughly 10 to 100 hours (estimate). Three lemmas reduce the work. Each replaces some of the
+kernel's rational arithmetic by integer index checks or removes data.
+
+\begin{lemma}[levels; proved here]\label{lem:levels}
+Let $\ell:V(\Pp)\to\{0,\dots,L\}$ satisfy $\ell(t_e)\ge\ell(s_e)$ for every edge. Let
+$E_{=}=\{e:\ \ell(t_e)=\ell(s_e)\}$, and suppose \eqref{eq:edgeineq} with $\eta=0$ holds on $E_{=}$. Put
+\[
+M=\max_{e\notin E_=}\bigl(w_\varphi(e)+h(s_e)-h(t_e)\bigr)^{+}.
+\]
+Then every path $p$ of $\Pp$ satisfies $w_\varphi(p)\le h(\mathrm{end})-h(\mathrm{start})+LM$.
+So the strip bound holds with the constant $C+LM$.
+\end{lemma}
+
+With $\ell$ the index of each strongly connected component in a topological order~\cite{Tarjan}, $E_=$ is
+exactly the set of cycle edges. The lemma also proves the \code{SCC\_ONLY} principle: adding $B\ell$
+to $h$ for large $B$ makes every edge outside $E_=$ strictly slack without touching the others.
+
+\paragraph{L.a (one week).} Prove \cref{lem:levels} in Lean next to the strip bound (L1), and export
+the level function. The kernel then checks:
+\begin{itemize}
+\item rational inequalities on cycle edges only, which are 34--51\% of the edges;
+\item integer comparisons $\ell(t_e)>\ell(s_e)$ on the rest;
+\item the constant $M$, which needs one rational subtraction per inter-level edge, or none if the
+exported $h$ already makes those edges slack.
+\end{itemize}
+Expected effect: about half of the rational checks.
+
+\begin{lemma}[orbit representatives]\label{lem:orbitrep}
+Let a finite group $G$ act on the vertices and edges of $\Pp$, mapping edges to edges and preserving the
+weight forms, with $\varphi\circ g=\pm\varphi$ as in \code{SYM}. Suppose $(\varphi,h)$ is $G$-symmetric.
+Then the slack is constant on edge orbits. So \eqref{eq:edgeineq} holds everywhere once it holds on one
+representative per orbit.
+\end{lemma}
+
+\paragraph{L.b (one to two weeks).} Export the maps $s$ and $v$ on states and letters. Have Lean check
+three things:
+\begin{enumerate}
+\item that the maps send edges to edges, by index comparisons;
+\item the symmetry relations of $\varphi$ and $h$, by table lookups;
+\item the rational inequality on orbit representatives.
+\end{enumerate}
+The gain is in rational arithmetic only. It is at most $4\times$, and $2.1\times$ on union I, where
+many states are fixed by the swap. Test it on the 69-class certificate first, as was done for the
+block pipeline.
+
+\paragraph{L.c (days).} Apply margin-safe merging (\cref{prop:margin}) to the final exact certificate,
+and export the compressed skeleton and its certificate. The compressed skeleton must still be sound. A
+quotient of a sound skeleton by a congruence that respects rejects rejects exactly the same row pairs,
+since the quotient run is the image of the original run. Soundness therefore transfers along the
+quotient map. The existing soundness export (\code{StripSUHa}-style blocks) applies once the map is
+exported and checked to be a congruence.
+
+% =====================================================================
+\section{Conjectures and questions}\label{sec:conjectures}
+
+The statements below are stated so that a computation can refute them.
+
+\begin{conjecture}[local memory suffices for A3]\label{conj:local}
+Let $\Sk_4$ be the depth-4 extension skeleton of the 162 target classes. There are a $G$-closed set
+$U\subseteq K$ and a $G$-closed set $D$ of words of length at most 16 such that
+$\Sk_4\ltimes_U A_D$ carries an exact $\eta=0$ certificate. Here $A_D$ is the Aho--Corasick automaton
+of $D$.
+\end{conjecture}
+
+\emph{Evidence and test.}
+\begin{itemize}
+\item \cls{0db6d} is the only fake at depth four, and its bands have periods 5 and 8.
+\item The dislocations at depth four and \cls{0x09d4e} are charged by one more level of depth. That is
+consistent with a local defect.
+\item R.1 and R.2 test the conjecture on 69 classes plus \cls{0db6d}.
+\item If the refinement loop of R.2 produces fakes with growing periods, the conjecture is in doubt. That
+would also be the complex-case signal of \SR{tab:signals}.
+\end{itemize}
+
+\begin{conjecture}[the tight set is inherited]\label{conj:inherit}
+Let $U\subset U'$ be consecutive certified unions at depth four, and let $\iota$ map product edges of $U$
+to those of $U'$ along the joint run, where that map is defined. Then $T(U')$ consists of three parts:
+\begin{itemize}
+\item the image $\iota(T(U))$;
+\item cycles that read windows of the new classes;
+\item their $G$-orbits.
+\end{itemize}
+\end{conjecture}
+
+\emph{Why it matters.} If it holds, the seed of \cref{alg:workingset} contains the tight set from the
+start, and row generation only has to add edges, never tight ones. \emph{Test}: compare $T$ of D2 and D,
+and of D and H, which are all known exactly.
+
+\begin{question}[fractional symmetry]\label{q:fractional}
+On the folded LP of union H, is the coarsest equitable partition strictly coarser than the $G$-orbit
+partition? By how much?
+\end{question}
+
+\begin{question}[working set]\label{q:workingset}
+What fraction of the cycle edges does \cref{alg:workingset} need on D2 and H, and in how many rounds?
+The exponent rule says that below about $30\%$ the method pays even with three rounds.
+\end{question}
+
+\begin{question}[compressibility]\label{q:compress}
+What fraction of the states of the exact certificate of H does margin-safe merging remove? Does fake-guided
+partial minimization (X.7) keep $\eta=0$ with a reduction close to the 36\% of full minimization?
+\end{question}
+
+\begin{question}[two-sided potentials]\label{q:twosided}
+The horizontal reflection is a symmetry of the problem. It is not a symmetry of the LP, because skeletons
+read from the left edge. A potential $P=P_{\mathrm L}+P_{\mathrm R}$, with $P_{\mathrm R}$ read from
+the right edge by the mirror skeleton, restores it. The product graph then tracks a co-deterministic
+component, and the symmetry group becomes $\Z_2^3$. Does a two-sided certificate with depth-$(3,3)$
+skeletons reach $\eta=0$ on the 69 classes, where one-sided $(3,3)$ gives $0.0056$? This is the
+horizontal counterpart of S.7. It is a low-priority experiment, because the product graph grows.
+\end{question}
+
+\begin{question}[exponent]\label{q:exponent}
+Does the folded centre LP's time follow $t\propto m^{\alpha}$ with $\alpha\approx2$ up to $10^7$ rows, or does
+memory, through Cholesky fill, bind first? The answer decides whether X.6 is needed.
+\end{question}
+
+% =====================================================================
+\section{Plan}\label{sec:plan}
+
+\Cref{tab:plan} is ordered by cost. The existing tasks keep running alongside it:
+\begin{itemize}
+\item S.0: unions by centre rounding, now with the folded LP;
+\item S.5: \cls{0db6d} at depth five;
+\item H.1: cluster units;
+\item F.1: the defect spectrum.
+\end{itemize}
+The new tasks feed into S.6, the final A3 certificate.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{8mm}>{\raggedright\arraybackslash}p{52mm}>{\raggedright\arraybackslash}p{18mm}>{\raggedright\arraybackslash}p{62mm}@{}}
+\caption{Tasks, with what each decides and when to stop.}\label{tab:plan}\\
+\toprule
+\# & task & cost & decides / stop rule\\
+\midrule
+\endfirsthead
+\toprule
+\# & task & cost & decides / stop rule\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+X.3 & gauge fixing on an arborescence of the orbit graph & hours & IPM iterations and time on D2; keep if not slower\\
+X.5 & read $\widehat T$ at looser gaps; Tapia indicator if available & 1 day & adopt the loosest gap that gives the exact $T$ on D2 and H\\
+R.1 & necklace statistics of \cls{0db6d}'s fake; shortest distinguishing word & hours & $|w^\ast|$; a word must exist (\cref{thm:necklace})\\
+X.1 & colour refinement of the folded LP & 1--2 days & adopt if $\ge1.3\times$ fewer classes than orbits (\cref{q:fractional})\\
+X.2 & window-equivalent merge; series reduction; degree statistics & 1--2 days & adopt each if it removes $\ge20\%$ of rows or variables without slowing the factorization\\
+X.7 & fake-guided partial minimization (\cref{prop:liftproj}) & 2--3 days & adopt if $\eta=0$ survives with $\ge15\%$ fewer states on the 69 classes and on H\\
+R.2 & localized word refinement, 69 classes $+$ \cls{0db6d} & days & $\ETA=0$: no global depth 5. Else iterate up to five times, or until $|U|>K/2$\\
+X.4 & working-set centre rounding (\cref{alg:workingset}) on D2 and H & 1 week & adopt if the total time is below half that of the folded LP (\cref{q:workingset})\\
+K.1 & ratio-cycle triage for F.1 & days (cluster) & classes with $\tilde\kappa\ge10^{-3}$ settled without an LP\\
+L.a & Lean level lemma & 1 week & about half the rational checks; test on the 69-class certificate\\
+L.b & Lean orbit-representative lemma & 1--2 weeks & up to $4\times$ fewer rational checks; same test\\
+L.c & margin-safe compression of the final certificate & days & fewer states to check in Lean (\cref{q:compress})\\
+X.6 & matrix-free IPM with Laplacian block preconditioning & weeks & only if the final A3 LP still exceeds 48\,h after X.1--X.5\\
+\end{longtable}
+
+\paragraph{Decision tree.}
+\begin{enumerate}
+\item \emph{This week:} X.3, X.5, R.1, then X.1, X.2 and X.7. These are measurements on unions whose answers are
+known, so none can produce a wrong theorem. Fold every adopted reduction into the \code{strip-union}
+units.
+\item \emph{\cls{0db6d}:} run R.2 alongside S.5. If either reaches $\eta=0$, the final certificate is depth
+four plus at most a localized refinement. If both fail, decode the new fakes and test them for
+genuineness before anything else, as the roadmap already requires.
+\item \emph{The final LP:} build the final skeleton on the cluster. Fold it, reduce it (X.1--X.3, X.7) and run
+\cref{alg:workingset} if X.4 was adopted. Only if this exceeds 48\,h, start X.6.
+\item \emph{Lean:} develop L.a and L.b while the final LP runs. Apply L.c to the final certificate, and check
+it in parallel blocks on the cluster.
+\item \emph{F.1:} run K.1 as a job array and send only the unsettled classes to LPs. Retest zero-cost classes
+with a localized refinement before calling them A4 candidates.
+\end{enumerate}
+
+% =====================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+The last week turned a mathematical programme into a scaling problem, and the two reductions that
+worked, \code{SCC\_ONLY} and \code{SYM}, both exploited structure: the graph's acyclic part and its
+symmetry. The same lens shows more. The LP has fractional symmetry to look for, a gauge to fix, and
+redundant product vertices to merge. Its geometry, a polytope whose height over the origin is $\ETA$,
+explains why minimization failed and where merging is safe. The tight set can be identified from a
+centre computed on a subset of the rows.
+
+The automata side gives a sharper statement about fakes than was available before. A fake that no
+finite memory can remove is a genuine configuration, so every other fake is seen by a single word.
+That turns the one remaining fake in A3 into a concrete, local refinement problem. None of these
+recommendations changes what counts as a proof: the exact check and the Lean kernel remain the arbiters,
+and every reduction here transfers certificates exactly. Their purpose is to bring the final A3
+certificate within reach of one cluster node, and its Lean check within days.
+
+% =====================================================================
+\appendix
+\section{Proofs}\label{sec:proofs}
+
+Throughout, \emph{the LP} means $F_\eta$ of \cref{def:lp}. The box bounds are assumed large enough not to be
+active at the points considered, as in all runs so far. Cycle means are taken over step edges. The
+potential lemma \SR{lem:potentials} says that on a finite graph, potentials $h$ with
+$h(t_e)\ge h(s_e)+w(e)-\eta$ exist if and only if every cycle has mean weight at most $\eta$.
+
+\begin{proof}[Proof of \cref{lem:levels}]
+Let $p=e_1\cdots e_n$ be a path. On edges in $E_=$, $w_\varphi(e_i)\le h(t_{e_i})-h(s_{e_i})$. On the
+others, $w_\varphi(e_i)\le h(t_{e_i})-h(s_{e_i})+M$ by the definition of $M$. Summing, the $h$ terms
+telescope. Along $p$, $\ell$ never decreases and increases at every edge outside $E_=$. So there are at
+most $L$ such edges, and $w_\varphi(p)\le h(\mathrm{end})-h(\mathrm{start})+LM$. The strip bound uses
+only path sums, so it holds with the larger constant.
+
+For the \code{SCC\_ONLY} statement, replace $h$ by $h+B\ell$. Edges in $E_=$ keep their slack, and every
+other edge gains at least $B$. For $B$ large all of them are strictly slack. Hence no edge outside
+$E_{\mathrm{cyc}}=E_=$ is tight, and an LP solved on $E_{\mathrm{cyc}}$ extends to all of $E$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:height}]
+For fixed $\varphi$, the linear function $(x,y)\mapsto y+\langle\varphi,x\rangle$ attains its maximum over
+the polytope $Q=Q_{\Sk}$ at a vertex. Vertices are points $q_\gamma$ of simple cycles, so
+$\Lambda(\varphi)=\max_{Q}(y+\langle\varphi,x\rangle)$. By the potential lemma and \cref{lem:levels},
+\[
+\ETA=\inf_\varphi\Lambda(\varphi)=\inf_{\varphi}\max_{(x,y)\in Q}\bigl(y+\langle\varphi,x\rangle\bigr).
+\]
+The function is affine in each argument, and $Q$ is compact and convex. By Sion's minimax
+theorem~\cite{Sion}, the infimum and maximum may be exchanged:
+\[
+\ETA=\max_{(x,y)\in Q}\ \inf_\varphi\bigl(y+\langle\varphi,x\rangle\bigr)=\max\{y:\ (0,y)\in Q\},
+\]
+since the inner infimum is $-\infty$ unless $x=0$. If no point of $Q$ has $x=0$, both sides are $-\infty$.
+
+A point $\sum_\gamma\lambda_\gamma q_\gamma$ with $x=0$ corresponds to the normalized circulation
+$\sum_\gamma(\lambda_\gamma/|\gamma|)\mathbf 1_\gamma$. It has total mass one, value
+$\sum\lambda_\gamma\chi(\gamma)/|\gamma|$, and equal top and bottom (state, letter) counts. Conversely,
+every normalized circulation decomposes into cycles. So the points $(0,\ETA)$ are the optimal fakes.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:liftproj}]
+The homomorphism induces a graph map $\Pp_{\Sk'}\to\Pp_{\Sk}$,
+$(a,b,k,k')\mapsto(a,b,\pi k,\pi k')$, which sends edges to edges with the same column letter. It
+satisfies $w_{\varphi\circ\pi}(e')=w_\varphi(\pi e')$. A cycle $\gamma'$ maps to a closed walk
+$\pi\gamma'$ with the same length and excess and with imbalance $\pi_*\delta_{\gamma'}$. A closed walk is a
+union of simple cycles, so $(\pi_*\times\mathrm{id})q_{\gamma'}$ is a convex combination of points
+$q_\gamma$. This proves the inclusion in~(i).
+
+Now suppose the refinement is memory only, and let $\gamma$ be a simple cycle of $\Pp_{\Sk}$ through a
+reachable vertex. The same row-pair prefix reaches a vertex of $\Pp_{\Sk'}$ above it, because $\Sk'$
+rejects only where $\Sk$ does. Follow the letters of $\gamma$ repeatedly. The run of $\Sk'$ is eventually
+periodic, which gives a closed walk $\gamma'$ with $\pi\gamma'=\gamma^m$. Its normalized point lies in
+$Q_{\Sk'}$ and maps to $q_\gamma$. This gives equality in~(i).
+
+For~(ii),
+\[
+\ETA(\Sk')=\max\{y:(0,y)\in Q_{\Sk'}\}\le\max\{y:(x',y)\in Q_{\Sk'},\ \pi_*x'=0\}\le\ETA(\Sk).
+\]
+The pull-back $(\varphi\circ\pi,h\circ\pi)$ satisfies every edge inequality of $\Pp_{\Sk'}$, because
+each edge maps to an edge with the same weight.
+
+For~(iii), with equality in~(i), $\ETA(\Sk)$ equals the middle term above. It exceeds $\ETA(\Sk')$
+exactly when the maximum is attained only at points with $x'\neq0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:margin}]
+The quotient map $\pi$ is a memory-only homomorphism. As in the previous proof, a simple cycle
+$\bar\gamma$ of $\Pp_{\Sk}$ lifts to a closed walk $\gamma'$ of cycle edges with $\pi\gamma'=\bar\gamma^m$.
+Let $\Delta=\bar\varphi\circ\pi-\varphi$. Then
+\[
+m\,w_{\bar\varphi}(\bar\gamma)=w_{\bar\varphi\circ\pi}(\gamma')
+=w_\varphi(\gamma')+\sum_{e\in\gamma'}\bigl(\Delta(k_e,\toprow c_e)-\Delta(k'_e,\botrow c_e)\bigr).
+\]
+Around the closed walk the $h$ terms telescope, so $w_\varphi(\gamma')=-\sum_{e\in\gamma'}s(e)$. Edge $e$
+reads $\toprow c_e$ in state $k_e$, so $|\Delta(k_e,\toprow c_e)|\le\frac12m(k_e,\toprow c_e)\le\frac12s(e)$.
+The same holds at the bottom. Hence $w_{\bar\varphi}(\bar\gamma)\le0$ for every cycle. The potential lemma
+gives $h$ on cycle edges, and \cref{lem:levels} gives the rest.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:colour}]
+Let $X$ and $Y$ average within column classes and within row classes. Both are symmetric, doubly
+stochastic and entrywise nonnegative.
+
+\emph{Equitability is $AX=YA$ and $Yb=b$.} For $p$ in row class $P$ and $q$ in column class $C$:
+\begin{itemize}
+\item $(AX)_{pq}=r_{PC}/|C|$, where $r_{PC}$ is the common row sum;
+\item $(YA)_{pq}=c_{PC}/|P|$, where $c_{PC}$ is the common column sum;
+\item $|P|\,r_{PC}=\sum_{p\in P,q\in C}A_{pq}=|C|\,c_{PC}$.
+\end{itemize}
+
+\emph{$X$ maps $F$ into $F$ and averages slacks.} If $Az\ge b$, then $AXz=YAz\ge Yb=b$, so $Xz\in F$ with
+slack $s(Xz)=Y\,s(z)$.
+
+\emph{(ii).} Let $I$ be the implicit equalities and suppose $p\in I$ while $p'\notin I$ lies in the same
+class. Take $z$ in the relative interior. Then $s_p(Xz)\ge s_{p'}(z)/|P|>0$, which contradicts $p\in I$.
+So $I$ is a union of classes.
+
+\emph{(i).} For $z$ in the relative interior, Jensen's inequality, applied within classes, gives
+\[
+\sum_{p\notin I}\log s_p(Xz)=\sum_{p\notin I}\log\Bigl(\sum_{p'}Y_{pp'}s_{p'}(z)\Bigr)\ge\sum_{p\notin I}\sum_{p'}Y_{pp'}\log s_{p'}(z)=\sum_{p'\notin I}\log s_{p'}(z).
+\]
+The rows include the box bounds, so $A$ has full column rank. The barrier is therefore strictly concave
+on the affine hull of $F$, and its maximizer $z_c$ is unique. Hence $Xz_c=z_c$.
+
+\emph{(iii).} The reduced LP is $F\cap\mathrm{Fix}(X)$ in coordinates. The subspace $\mathrm{Fix}(X)$
+meets the relative interior of $F$, at $z_c$. By~\cite[Thm.~6.5]{Rockafellar},
+$\relint(F\cap\mathrm{Fix}(X))=\relint F\cap\mathrm{Fix}(X)$. So every relative-interior point of the
+reduced LP has tight set exactly $I$.
+
+\emph{(iv).} For $z=Xz$, $(Az)_p=\sum_C r_{P(p)C}z_C$ depends only on the class of $p$. So the rows of one
+class are one inequality, and a reduced solution lifts.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:gauge} and of gauge fixing]
+Along a run $k_0,k_1,\dots,k_{\mathrm{end}}$ the added terms telescope:
+\[
+\sum_j\bigl(f(k_{j+1})-f(k_j)\bigr)-f(k_{\mathrm{end}})=-f(k_0)=0,
+\]
+so $P$ is unchanged. On a product edge the weight changes by
+$f(\sigma(k,\toprow c))-f(k)-f(\sigma(k',\botrow c))+f(k')=F(t_e)-F(s_e)$, which $h+F$ absorbs. The boundary
+rows are handled the same way through $\psi'$.
+
+For gauge fixing, given $\varphi$, define $f(k_0)=0$ and $f(k)=f(p(k))-\varphi(p(k),g(k))$ down the
+arborescence. Then $(\varphi+df)(p(k),g(k))=0$. If two gauge-fixed tables differ by $df$, then $df$
+vanishes on the tree arcs, so $f(k)=f(p(k))$ for all $k$, hence $f\equiv0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:windowmerge}]
+The out-edges of $(a,b,k,k')$ are indexed by $c\in C(a,b)$ with non-rejected successors. Their targets
+$(b,c,\sigma(k,\toprow c),\sigma(k',\botrow c))$ and weights $\chi(b)+\varphi(k,\toprow c)-\varphi(k',\botrow c)$
+do not involve $a$. Let $\equiv$ be a forward equivalence, with sink edges included in the initial
+partition.
+\begin{itemize}
+\item \emph{Lifting.} Given a certificate $\hat h$ of the quotient, $h(v)=\hat h([v])$ satisfies every
+original edge, since each maps to a quotient edge with the same weight form.
+\item \emph{Descending.} Given $h$, put $\hat h([v])=\max_{u\in[v]}h(u)$. Let $u^\ast$ attain the maximum.
+For a quotient edge $[v]\to[t]$ with weight form $w$, $u^\ast$ has an edge to some $t'\in[t]$ with the
+same form. So $\hat h([t])\ge h(t')\ge h(u^\ast)+w_\varphi-\eta=\hat h([v])+w_\varphi-\eta$.
+\end{itemize}
+Both directions keep $\varphi$ and $\psi$, so the feasible $(\varphi,\psi)$ and $\ETA$ coincide.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:series}]
+The variable $h(v)$ appears in one row as a lower bound, $h(v)\ge h(u)+w_\varphi(e_0)-\eta$, and in
+the rows of $e_1,\dots,e_r$ as upper bounds, $h(v)\le h(t_j)-w_\varphi(e_j)+\eta$. No self-loop exists,
+because the only in-edge comes from $u\ne v$. Fourier--Motzkin elimination of $h(v)$ produces exactly the
+composite rows, which gives~(i). Part~(iii) takes $h(v)$ at its lower bound.
+
+For~(ii): if a composite row is tight for every certificate, summing the two original rows shows that
+both are tight. Conversely, take a relative-interior point of the reduced LP, with composite slacks
+$\sigma_j$.
+\begin{itemize}
+\item If no composite row is tight, choose $h(v)=h(u)+w_\varphi(e_0)-\eta+\epsilon$ with
+$0<\epsilon<\min_j\sigma_j$. Then $e_0$ and every $e_j$ are slack.
+\item If some composite row is tight, then $\epsilon=0$ is forced. So $e_0$ is tight, and $e_j$ has slack
+$\sigma_j$.
+\end{itemize}
+All other rows keep their reduced slacks.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:workingset}]
+Write $F=F(E_{\mathrm{cyc}})$. Every point of $F$, restricted to the variables of $E'$, lies in $F(E')$.
+So an edge tight on all of $F(E')$ is tight on all of $F$: $T(E')\subseteq T(E_{\mathrm{cyc}})$.
+
+The extended point $z$ lies in $F$. Its tight edges are those of $z'$ in $E'$, namely $T(E')$, because
+$z'$ is a relative-interior point. Every other row is strict by hypothesis. Hence
+$T(E_{\mathrm{cyc}})\subseteq T(E')$.
+
+A point of a polyhedron whose tight rows are exactly the implicit equalities lies in its relative
+interior, which gives~(ii).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:necklace}]
+\emph{(a)} Every cyclic word is a power of a rotation of a unique primitive necklace $n$, and
+$\nu_{n^a}=\nu_n$. For a primitive necklace $n$ let:
+\begin{itemize}
+\item $N_{\mathrm{top}}(n)$ be the sum of $\lambda_\beta$ over bands whose top word belongs to $n$;
+\item $N_{\mathrm{bot}}(n)$ be the same sum for bottom words.
+\end{itemize}
+The measures $\nu_n$ for distinct primitive necklaces are distinct ergodic measures, hence linearly
+independent. So $\nu_{\mathrm{top}}=\nu_{\mathrm{bot}}$ is equivalent to $N_{\mathrm{top}}=N_{\mathrm{bot}}$.
+
+Form the directed multigraph on primitive necklaces with one arc $n_{\mathrm{top}}(\beta)\to n_{\mathrm{bot}}(\beta)$
+of weight $\lambda_\beta$ per band. Equal $N$'s say that it is a circulation, so it decomposes as
+$\sum_Cf_C\mathbf 1_C$ over directed cycles $C=(\beta_1,\dots,\beta_r)$ with $f_C>0$.
+
+Fix such a cycle and let $P=\operatorname{lcm}_i|\beta_i|$. Repeating each band $P/|\beta_i|$ times gives
+bands of period $P$. The bottom word of $\beta_i$ and the top word of $\beta_{i+1}$ (indices mod $r$) are
+then rotations of the same word, because both are powers of rotations of $n_{\mathrm{bot}}(\beta_i)$
+of length $P$. So $\beta_{i+1}$ can be shifted horizontally and placed one row below $\beta_i$, sharing
+two rows. Continuing around the cycle returns to $\beta_1$ with some horizontal shift $\tau$. The result
+is a configuration $Z_C$ with period vectors $(P,0)$ and $(\tau,r)$.
+
+$Z_C$ is a valid configuration with windows in $W$. Every row is the middle row of one band. Every
+$3\times3$ pair window lies in that band's three rows. Each window of a band is the window of a product
+edge, so it lies in $W$ and is consistent with the period-two rule at its centre.
+
+The mean excess of $Z_C$ is $\frac1r\sum_i\chi(\beta_i)/|\beta_i|$. Hence
+\[
+\operatorname{val}(x)=\sum_C(rf_C)\cdot\operatorname{ex}(Z_C),\qquad\sum_C rf_C=1,
+\]
+and $\operatorname{ex}(Z_C)=2(d(Z_C)-\frac12)\le2(\bar d(W)-\frac12)$ by \eqref{eq:excess}.
+
+\emph{(b)} Let $u$ be a word of length $2L$ that occurs in $n^\infty$ and in $n'^\infty$, with $|n|=p$,
+$|n'|=q$, $p,q\le L$, both primitive. Then $u$ has periods $p$ and $q$ and
+$|u|\ge p+q-\gcd(p,q)$. By the Fine--Wilf theorem~\cite{FineWilf}, $u$ has period $d=\gcd(p,q)$. Its
+prefix of length $p$ is a rotation of $n$ and has period $d\mid p$, so primitivity forces $d=p$.
+Likewise $d=q$, so $n$ and $n'$ are the same necklace.
+
+So every length-$2L$ word $u$ in the support determines its necklace $n(u)$, and
+$\nu_{\mathrm{top}}[u]=N_{\mathrm{top}}(n(u))\,\nu_{n(u)}[u]$, and likewise at the bottom. If
+$N_{\mathrm{top}}(n)\ne N_{\mathrm{bot}}(n)$, any $u$ of length $2L$ occurring in $n^\infty$
+distinguishes the two.
+
+\emph{(c)} The state of the Knuth--Morris--Pratt automaton $A_w$ is the length of the longest suffix of the input
+that is a prefix of $w$. It is a function of the last $|w|$ letters. Along a band the joint state
+$(k,q)$ is therefore periodic with the band's period. The band lifts to a reachable cycle of
+$\Pp_{\Sk\times A_w}$ of the same length, value and excess.
+
+Sum the imbalance coordinates $((k,|w|),g)$ over $k$ and $g$. The result counts the occurrences of $w$ in
+the top word minus those in the bottom word, which is
+$|\beta|\bigl(\nu_{t(\beta)}[w]-\nu_{b(\beta)}[w]\bigr)$. For the lifted mixture this aggregate is
+$\nu_{\mathrm{top}}[w]-\nu_{\mathrm{bot}}[w]\ne0$, so its imbalance is not zero.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:localized}]
+\emph{(i)} Determinism holds by construction. Forgetting the second coordinate is a homomorphism, and
+rejection depends only on $\sigma$, so the refinement is memory only. The state count is immediate.
+
+\emph{(ii)} This is \cref{prop:liftproj}.
+
+\emph{(iii)} While the run stays in $U$ the $A$-component is updated at every step. After $m$ steps
+inside $U$ it equals the state $A$ would have from the strip edge, because a definite automaton
+depends only on the last $m$ letters. So the two lifts of the band coincide.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:kappa}]
+\emph{(i)} With bonus $t\le\tilde\kappa$, a cycle has weight $w_\varphi(\gamma)+t\,n_c(\gamma)$.
+\begin{itemize}
+\item If $n_c(\gamma)>0$, this is at most $w_\varphi(\gamma)+\tilde\kappa\,n_c(\gamma)\le0$.
+\item If $n_c(\gamma)=0$, it is $w_\varphi(\gamma)\le0$.
+\end{itemize}
+By the potential lemma an $\eta=0$ certificate exists, so $\kappa\ge\tilde\kappa$.
+
+\emph{(ii)} If a certificate with bonus $t$ exists, every fake of the modified problem has value at most
+zero by weak duality. The modified value of $x$ is $\operatorname{val}(x)+t\,f_c(x)$, so
+$t\le-\operatorname{val}(x)/f_c(x)$.
+
+\emph{(iii)} Certificates pull back along memory-only refinements (\cref{prop:liftproj}), with the
+same bonus.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:orbitrep}]
+For $g\in G$, $w_{\varphi}(ge)$ equals $w_\varphi(e)$ by invariance of the weight forms and the
+symmetry of $\varphi$. Also $h(t_{ge})-h(s_{ge})=h(t_e)-h(s_e)$ by the symmetry of $h$. So $s(ge)=s(e)$.
+\end{proof}
+
+% =====================================================================
+\begin{thebibliography}{99}\small
+
+\bibitem{AhoCorasick}
+A.~V. Aho and M.~J. Corasick, Efficient string matching: an aid to bibliographic search, \emph{Comm.
+ACM} \textbf{18} (1975), no.~6, 333--340.
+
+\bibitem{ADHLLOS21}
+D.~Applegate, M.~D\'iaz, O.~Hinder, H.~Lu, M.~Lubin, B.~O'Donoghue and W.~Schudy, Practical
+large-scale linear programming using primal-dual hybrid gradient, in \emph{Advances in Neural Information
+Processing Systems} \textbf{34} (2021), 20243--20257.
+
+\bibitem{PDLP25}
+D.~Applegate, M.~D\'iaz, O.~Hinder, H.~Lu, M.~Lubin, B.~O'Donoghue and W.~Schudy, PDLP: A practical
+first-order method for large-scale linear programming, preprint (2025), \arxiv{2501.07018}.
+
+\bibitem{BHJ}
+R.~B\"odi, K.~Herr and M.~Joswig, Algorithms for highly symmetric linear and integer programs,
+\emph{Math. Program.} \textbf{137} (2013), 65--90. \doi{10.1007/s10107-011-0487-6}.
+
+\bibitem{BuchholzKemper}
+P.~Buchholz and P.~Kemper, Weak bisimulation for (max/+) automata and related models, \emph{J. Autom.
+Lang. Comb.} \textbf{8} (2003), no.~2, 187--218.
+
+\bibitem{CEGAR}
+E.~Clarke, O.~Grumberg, S.~Jha, Y.~Lu and H.~Veith, Counterexample-guided abstraction refinement, in
+\emph{Computer Aided Verification (CAV 2000)}, Lecture Notes in Comput. Sci. \textbf{1855}, Springer,
+2000, 154--169.
+
+\bibitem{CCGMQ}
+J.~Cochet-Terrasson, G.~Cohen, S.~Gaubert, M.~McGettrick and J.-P. Quadrat, Numerical computation of
+spectral elements in max-plus algebra, in \emph{Proc. IFAC Conf. System Structure and Control (SSC'98)},
+Nantes, 1998.
+
+\bibitem{DaitchSpielman}
+S.~I. Daitch and D.~A. Spielman, Faster approximate lossy generalized flow via interior point algorithms,
+in \emph{Proc. 40th ACM Symp. Theory of Computing (STOC)}, 2008, 451--460.
+
+\bibitem{Dasdan}
+A.~Dasdan, Experimental analysis of the fastest optimum cycle ratio and mean algorithms, \emph{ACM Trans.
+Des. Autom. Electron. Syst.} \textbf{9} (2004), no.~4, 385--418. \doi{10.1145/1027084.1027085}.
+
+\bibitem{EBTZ}
+A.~S. El-Bakry, R.~A. Tapia and Y.~Zhang, A study of indicators for identifying zero variables in
+interior-point methods, \emph{SIAM Rev.} \textbf{36} (1994), no.~1, 45--72. \doi{10.1137/1036003}.
+
+\bibitem{FineWilf}
+N.~J. Fine and H.~S. Wilf, Uniqueness theorems for periodic functions, \emph{Proc. Amer. Math. Soc.}
+\textbf{16} (1965), 109--114. \doi{10.1090/S0002-9939-1965-0174934-9}.
+
+\bibitem{FrangioniGentile}
+A.~Frangioni and C.~Gentile, New preconditioners for KKT systems of network flow problems, \emph{SIAM J.
+Optim.} \textbf{14} (2004), no.~3, 894--913. \doi{10.1137/S105262340240519X}.
+
+\bibitem{GatermannParrilo}
+K.~Gatermann and P.~A. Parrilo, Symmetry groups, semidefinite programs, and sums of squares, \emph{J. Pure
+Appl. Algebra} \textbf{192} (2004), 95--128.
+
+\bibitem{GGM}
+J.~Gondzio, P.~Gonz\'alez-Brevis and P.~Munari, New developments in the primal--dual column generation
+technique, \emph{European J. Oper. Res.} \textbf{224} (2013), 41--51.
+
+\bibitem{Gondzio}
+J.~Gondzio, Matrix-free interior point method, \emph{Comput. Optim. Appl.} \textbf{51} (2012), 457--480.
+\doi{10.1007/s10589-010-9361-3}.
+
+\bibitem{GKMS}
+M.~Grohe, K.~Kersting, M.~Mladenov and E.~Selman, Dimension reduction via colour refinement, in
+\emph{Algorithms -- ESA 2014}, Lecture Notes in Comput. Sci. \textbf{8737}, Springer, 2014, 505--516;
+\arxiv{1307.5697}.
+
+\bibitem{GulerYe}
+O.~G\"uler and Y.~Ye, Convergence behavior of interior-point algorithms, \emph{Math. Program.}
+\textbf{60} (1993), 215--228.
+
+\bibitem{HJMS}
+T.~A. Henzinger, R.~Jhala, R.~Majumdar and G.~Sutre, Lazy abstraction, in \emph{Proc. 29th ACM
+SIGPLAN-SIGACT Symp. Principles of Programming Languages (POPL)}, 2002, 58--70.
+\doi{10.1145/503272.503279}.
+
+\bibitem{Hopcroft}
+J.~Hopcroft, An $n\log n$ algorithm for minimizing states in a finite automaton, in \emph{Theory of
+Machines and Computations}, Academic Press, New York, 1971, 189--196.
+
+\bibitem{JPPRV}
+J.~J. J\'udice, J.~Patr\'icio, L.~F. Portugal, M.~G.~C. Resende and G.~Veiga, A study of preconditioners
+for network interior point methods, \emph{Comput. Optim. Appl.} \textbf{24} (2003), 5--35.
+\doi{10.1023/A:1021882330897}.
+
+\bibitem{KemenySnell}
+J.~G. Kemeny and J.~L. Snell, \emph{Finite Markov Chains}, Van Nostrand, Princeton, NJ, 1960.
+
+\bibitem{KMP}
+D.~E. Knuth, J.~H. Morris and V.~R. Pratt, Fast pattern matching in strings, \emph{SIAM J. Comput.}
+\textbf{6} (1977), no.~2, 323--350.
+
+\bibitem{LY25}
+H.~Lu and J.~Yang, cuPDLP.jl: A GPU implementation of restarted primal-dual hybrid gradient for linear
+programming in Julia, \emph{Oper. Res.} \textbf{73} (2025), no.~6; \arxiv{2311.12180}.
+
+\bibitem{GoLDC}
+maomlab, \emph{game\_of\_life\_density\_conjecture}, GitHub repository, commit \code{d0d72d7}
+(9 December 2026), \url{https://github.com/maomlab/game_of_life_density_conjecture}.
+
+\bibitem{Megiddo}
+N.~Megiddo, Combinatorial optimization with rational objective functions, \emph{Math. Oper. Res.}
+\textbf{4} (1979), no.~4, 414--424.
+
+\bibitem{MehrotraYe}
+S.~Mehrotra and Y.~Ye, Finding an interior point in the optimal face of linear programs, \emph{Math.
+Program.} \textbf{62} (1993), 497--515. \doi{10.1007/BF01585180}.
+
+\bibitem{MAK}
+M.~Mladenov, B.~Ahmadi and K.~Kersting, Lifted linear programming, in \emph{Proc. 15th Int. Conf.
+Artificial Intelligence and Statistics (AISTATS)}, PMLR \textbf{22} (2012), 788--797.
+
+\bibitem{CR}
+M.~J. O'Meara, Search warm, verify cold: compute, learning and certificates for the period-two density
+conjecture of Conway's Game of Life. An updated roadmap, guidance note, 5 December 2026; in~\cite{GoLDC},
+\code{paper/period2\_04\_compute\_roadmap/}.
+
+\bibitem{OS}
+M.~J. O'Meara, Toward a proof of the period-two density conjecture for Conway's Game of Life. A research
+roadmap: strips and finite-state certificates, the structure of ground states, and transfer principles,
+guidance note, 3 December 2026; in~\cite{GoLDC}, \code{paper/period2\_03\_open\_strips/}.
+
+\bibitem{SR}
+M.~J. O'Meara, From sectors to the plane: an elementary guide to strip certificates and the tight set, and an
+updated roadmap for the period-two density conjecture, guidance note, 8 December 2026; in~\cite{GoLDC},
+\code{paper/period2\_05\_sectors\_roadmap/}.
+
+\bibitem{PaigeTarjan}
+R.~Paige and R.~E. Tarjan, Three partition refinement algorithms, \emph{SIAM J. Comput.} \textbf{16}
+(1987), no.~6, 973--989.
+
+\bibitem{RSU}
+M.~V. Ramana, E.~R. Scheinerman and D.~Ullman, Fractional isomorphism of graphs, \emph{Discrete Math.}
+\textbf{132} (1994), 247--265.
+
+\bibitem{ResendeVeiga}
+M.~G.~C. Resende and G.~Veiga, An efficient implementation of a network interior point method, in
+\emph{Network Flows and Matching: First DIMACS Implementation Challenge}, DIMACS Ser. Discrete Math.
+Theoret. Comput. Sci. \textbf{12}, Amer. Math. Soc., 1993, 299--348.
+
+\bibitem{Rockafellar}
+R.~T. Rockafellar, \emph{Convex Analysis}, Princeton Univ. Press, Princeton, NJ, 1970.
+
+\bibitem{Sion}
+M.~Sion, On general minimax theorems, \emph{Pacific J. Math.} \textbf{8} (1958), 171--176.
+
+\bibitem{SGH}
+E.~Smith, J.~Gondzio and J.~A.~J. Hall, GPU acceleration of the matrix-free interior point method, in
+\emph{Parallel Processing and Applied Mathematics (PPAM 2011)}, Lecture Notes in Comput. Sci.
+\textbf{7203}, Springer, 2012, 681--689.
+
+\bibitem{SpielmanTeng}
+D.~A. Spielman and S.-H. Teng, Nearly linear time algorithms for preconditioning and solving symmetric,
+diagonally dominant linear systems, \emph{SIAM J. Matrix Anal. Appl.} \textbf{35} (2014), no.~3, 835--885.
+
+\bibitem{Tarjan}
+R.~E. Tarjan, Depth-first search and linear graph algorithms, \emph{SIAM J. Comput.} \textbf{1} (1972),
+no.~2, 146--160.
+
+\bibitem{Tinhofer}
+G.~Tinhofer, Graph isomorphism and theorems of Birkhoff type, \emph{Computing} \textbf{36} (1986),
+285--300. \doi{10.1007/BF02240204}.
+
+\end{thebibliography}
+
+\end{document}

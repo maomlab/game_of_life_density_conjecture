@@ -49,8 +49,7 @@ def skel(classes):
 _, _, T0 = skel(base)
 W, sk, T = skel(base + group)
 if os.environ.get('WORDS'):   # (2026-12-11, R.2) memory-only refinement by an Aho-Corasick word automaton
-    words = [tuple(int(ch, 16) for ch in w) for w in os.environ['WORDS'].split(',')]
-    sk = S.product_skeleton(sk, S.word_skeleton(words))
+    sk = S.with_words_env(sk)
     T = S.skeleton_table(sk)
     print(f'WORDS {os.environ["WORDS"]}: K {sk.K}', flush=True)
 K = sk.K

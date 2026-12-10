@@ -758,6 +758,17 @@ def word_skeleton(words) -> Skeleton:
     return Skeleton(fn, (), "words[" + ",".join("".join("%x" % g for g in w) for w in words) + "]")
 
 
+def with_words_env(sk: Skeleton) -> Skeleton:
+    """``sk`` times the word automaton of the environment variable WORDS (comma-separated hex words),
+    as in search/strip_group_cert.py; ``sk`` itself when WORDS is unset.  The Lean exporters call this,
+    so their numbering matches the certificate's."""
+    import os
+    if not os.environ.get("WORDS"):
+        return sk
+    words = [tuple(int(ch, 16) for ch in w) for w in os.environ["WORDS"].split(",")]
+    return product_skeleton(sk, word_skeleton(words))
+
+
 def run_stats(skel: Skeleton, seq) -> dict:
     """(state, letter) frequencies of the eventually periodic run of ``skel`` over the cyclic
     sequence ``seq`` (per column, averaged over the run's period)."""
