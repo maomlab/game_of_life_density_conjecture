@@ -59,6 +59,63 @@ def centre_lp(src, dst, lt, lb, chi, rows_sel, nl):
     return hv, x[:nh], lv, x[nh:], rhs - A @ x
 
 
+class Folded:
+    """the G-folded centre LP of search/strip_group_cert.py (SYM), restricted to a G-closed working set"""
+
+    def __init__(self, PA, T, st):
+        import strip_sym
+        TOP, BOT = S._topbot()
+        n, m = PA.nverts, PA.nedges
+        step, term = PA.kind == 0, PA.kind != 0
+        gt, gb = TOP[PA.c], BOT[PA.c]
+        self.keys_phi = np.unique(np.concatenate([PA.k[step].astype(np.int64) * 16 + gt[step],
+                                                  PA.kk[step].astype(np.int64) * 16 + gb[step]]))
+        keys_psi = np.unique(np.concatenate([PA.k[term], PA.kk[term]]).astype(np.int64))
+        o_h, o_phi = 2, 2 + n
+        o_psi = o_phi + len(self.keys_phi)
+        nvar = o_psi + len(keys_psi)
+        colp = lambda a, g: o_phi + np.searchsorted(self.keys_phi, a.astype(np.int64) * 16 + g)   # noqa: E731
+        es = st
+        r = np.arange(len(es))
+        self.A = sp.csr_matrix((np.concatenate([np.ones(len(r)), -np.ones(len(r)), -np.ones(len(r)), np.ones(len(r))]),
+                                (np.concatenate([r, r, r, r]),
+                                 np.concatenate([o_h + PA.dst[es], o_h + PA.src[es], colp(PA.kk[es], gb[es]),
+                                                 colp(PA.k[es], gt[es])]))), shape=(len(es), nvar))
+        self.A.sum_duplicates()
+        self.A.eliminate_zeros()
+        self.P, _, info = strip_sym.reduce_lp(PA, T, self.keys_phi, keys_psi, o_h, o_phi, o_psi, nvar, st)
+        erep = info.pop('erep')
+        self.erep = erep[st]                      # orbit representative (a PA edge) of each cycle edge
+        self.o_h, self.o_phi, self.o_psi, self.n, self.nvar = o_h, o_phi, o_psi, n, nvar
+        log(f'  SYM: {info}')
+
+    def close(self, inE):
+        """the G-closure of a working set (boolean over the cycle edges)"""
+        return np.isin(self.erep, np.unique(self.erep[inE]))
+
+    def solve(self, inE, chi):
+        sel = np.flatnonzero(inE)
+        # one row per orbit: the first member of each orbit in sel
+        _, first = np.unique(self.erep[sel], return_index=True)
+        rows = sel[first]
+        Ar = (self.A[rows] @ self.P).tocsr()
+        nred = Ar.shape[1]
+        used = np.zeros(nred, dtype=bool)
+        used[Ar.indices] = True
+        lo, hi = np.where(used, -1e3, 0.0), np.where(used, 1e3, 0.0)
+        res = S._linprog(np.zeros(nred), Ar, -chi[rows].astype(float), lo, hi, 'highspy-ipm')
+        if res.status != 0:
+            return None
+        x = self.P @ np.asarray(res.x)
+        Asel = self.A[sel]
+        usedf = np.zeros(self.nvar, dtype=bool)
+        usedf[Asel.indices] = True
+        hv = np.flatnonzero(usedf[self.o_h:self.o_h + self.n])
+        pj = np.flatnonzero(usedf[self.o_phi:self.o_psi])
+        slack = -chi[sel].astype(float) - Asel @ x
+        return hv, x[self.o_h + hv], self.keys_phi[pj], x[self.o_phi + pj], slack, len(rows)
+
+
 def main():
     out, bc, bx, nc = sys.argv[1:5]
     eps = float(os.environ.get('EPS', '1e-7'))
@@ -97,14 +154,19 @@ def main():
     inE = img[st] | (src == dst)
     log(f'cycle edges {m}; seed: {int(img[st].sum())} image edges, {int((src == dst).sum())} self-loops -> |E\'| {int(inE.sum())}')
     hS = np.zeros(n, dtype=np.int64)
+    F = Folded(PAn, Tn, st) if os.environ.get('SYM') else None
     for rnd in range(rounds):
+        if F is not None:
+            inE = F.close(inE)
         sel = np.flatnonzero(inE)
         t1 = time.time()
-        res = centre_lp(src, dst, lt, lb, chi, sel, K * 16)
+        res = F.solve(inE, chi) if F is not None else centre_lp(src, dst, lt, lb, chi, sel, K * 16)
         if res is None:
             log(f'round {rnd}: centre LP on {len(sel)} rows failed: no eta = 0 point even on the working set (a fake)')
             return
-        hv, hval, lv, lval, slack = res
+        hv, hval, lv, lval, slack = res[:5]
+        if F is not None:
+            log(f'  folded: {res[5]} orbit rows')
         phic = phi1.ravel().copy()
         phic[lv] = lval
         tight = np.zeros(m, dtype=bool)

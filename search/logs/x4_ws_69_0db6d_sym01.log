@@ -1,0 +1,30 @@
+search/logs/r2/S69_0db6d_w4_classes.json
+[      8s] base: 835 windows, K 35473, 633107 edges
+[     17s] new: 851 windows, K 35055, 646196 edges
+[     18s] partner pairs to look up: 6636323
+[     19s] image of T(base): 86759 edges; 613102 of 646196 edges have a base counterpart
+[     19s] cycle edges 213489; seed: 80473 image edges, 2 self-loops -> |E'| 80475
+[    171s] round 0: centre LP on |E'| = 80475 rows, 55052 h, 22237 letters (152s); |T^| 51157; slack counts < 1e-12, 1e-9, 1e-7: [50865, 51157, 51157]
+[    171s]   extension test: cycles 2387 relaxations 2690277 (0s); 2387 violating cycles, 21004 new edges
+[    512s] round 1: centre LP on |E'| = 101479 rows, 72019 h, 31966 letters (341s); |T^| 51294; slack counts < 1e-12, 1e-9, 1e-7: [51264, 51294, 51294]
+[    512s]   extension test: cycles 2183 relaxations 2243618 (0s); 2183 violating cycles, 12163 new edges
+[   1006s] round 2: centre LP on |E'| = 113642 rows, 80194 h, 35283 letters (494s); |T^| 51250; slack counts < 1e-12, 1e-9, 1e-7: [50236, 51250, 51250]
+[   1007s]   extension test: cycles 1912 relaxations 2395603 (0s); 1912 violating cycles, 8082 new edges
+=====
+[    855s] round 14: centre LP on |E'| = 182177 rows, 109450 h, 46846 letters (66s); |T^| 68397; slack counts < 1e-12, 1e-9, 1e-7: [68321, 68397, 68397]
+[    855s]   extension test: cycles 842 relaxations 1815666 (0s); 842 violating cycles, 132 new edges
+[    923s]   folded: 46186 orbit rows
+[    923s] round 15: centre LP on |E'| = 182617 rows, 109524 h, 46890 letters (68s); |T^| 68491; slack counts < 1e-12, 1e-9, 1e-7: [66961, 68491, 68491]
+[    923s]   extension test: cycles 958 relaxations 2201984 (0s); 958 violating cycles, 182 new edges
+[    993s]   folded: 46307 orbit rows
+[    993s] round 16: centre LP on |E'| = 183085 rows, 109616 h, 46918 letters (69s); |T^| 68613; slack counts < 1e-12, 1e-9, 1e-7: [68307, 68613, 68613]
+[    993s]   extension test: cycles 784 relaxations 1592335 (0s); 784 violating cycles, 192 new edges
+[   1066s]   folded: 46452 orbit rows
+[   1066s] round 17: centre LP on |E'| = 183659 rows, 109716 h, 46950 letters (73s); |T^| 68725; slack counts < 1e-12, 1e-9, 1e-7: [68243, 68725, 68725]
+[   1066s]   extension test: cycles 690 relaxations 1444548 (0s); 690 violating cycles, 138 new edges
+[   1139s]   folded: 46580 orbit rows
+[   1139s] round 18: centre LP on |E'| = 184171 rows, 109828 h, 46974 letters (73s); |T^| 68777; slack counts < 1e-12, 1e-9, 1e-7: [67349, 68777, 68777]
+[   1140s]   extension test: cycles 633 relaxations 1581912 (0s); 633 violating cycles, 84 new edges
+=====
+
+[exited with code 0]

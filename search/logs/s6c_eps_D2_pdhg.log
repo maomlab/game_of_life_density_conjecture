@@ -1,0 +1,22 @@
+folded LP 69997 rows, 102711 columns; eps-interior LP (69997, 172708) eps 1e-06, pdhg:1e-9:300000:v
+  pdhg it  122688  kkt 3.91e-01  primal -0.056117000  dual 0.585153546  pres 2.3e-10 dres 4.5e-01  eta 1.29e+00 omega 1.09e+09  restarts 25  0.005s/it  600s
+  pdhg it  252928  kkt 2.38e-06  primal -0.056117000  dual -0.056114350  pres 2.9e-13 dres 2.9e-07  eta 1.25e+00 omega 6.02e+08  restarts 33  0.005s/it  1200s
+solve: pdhg kkt 3.39e-06 after 300000 iterations (1418s)
+slack on checked edges: min -4.44e-16; counts below 1e-12, 1e-9, eps/10, eps/2, eps*0.99: [55011, 55011, 55011, 55011, 55011] of 255898
+|T^| 55011; |T exact| 55090; T^ minus T 0; T minus T^ 79
+rows with slack strictly between eps/10 and eps: 0 (0 means a clean split)
+507291 interior edges; dual > 0.5: 55011; reduced cost on them: max 3.33e-16; edges with reduced cost < 1e-6: 150329
+exact check on 255898 of 507993 step edges (those on cycles)
+system: 55011 equations, 38804 h unknowns, 19044 phi unknowns (0s)
+  mod-p elimination: 5000 pivots, max row 175 (0s)
+  mod-p elimination: 10000 pivots, max row 325 (1s)
+  mod-p elimination: 15000 pivots, max row 354 (1s)
+  mod-p elimination: 20000 pivots, max row 429 (2s)
+  mod-p elimination: 25000 pivots, max row 473 (4s)
+  mod-p elimination: 30000 pivots, max row 473 (4s)
+  mod-p elimination: 35000 pivots, max row 473 (5s)
+  mod-p elimination: 40000 pivots, max row 473 (6s)
+rank 44266 (h pivots 37946, phi pivots 6320); max row length 473 (7s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 4.46e-07 (37s)
+round 0: |T^| = 55011; EXACT slack 0 = 0.000e+00 (target 0; certified True) (37s)
+EXACT certificate with eta = 0 found and saved
