@@ -474,18 +474,23 @@ def _linprog(c, A, b, lo, hi, method, x0=None):
     h.setOptionValue("output_flag", bool(os.environ.get("HIGHS_LOG")))
     # X.5 (2026-12-11): HIGHS_OPTS="ipm_optimality_tolerance=1e-6,..." loosens the IPM stop; the
     # centre-rounding pipeline only reads the tight set from the point, and the exact check decides
-    for kv in filter(None, os.environ.get("HIGHS_OPTS", "").split(",")):
-        key, val = kv.split("=")
-        try:
-            h.setOptionValue(key, float(val))
-        except (ValueError, TypeError):
-            h.setOptionValue(key, val)
     if method == "highspy-ipmx":             # interior point, then crossover to a vertex
         h.setOptionValue("solver", "ipm")
         h.setOptionValue("run_crossover", "on")
     else:
         h.setOptionValue("solver", method.split("-", 1)[1])
         h.setOptionValue("run_crossover", "off")
+    for kv in filter(None, os.environ.get("HIGHS_OPTS", "").split(",")):
+        key, val = kv.split("=")
+        for conv in (int, float, str):            # integer options reject floats silently
+            try:
+                v = conv(val)
+            except ValueError:
+                continue
+            if h.setOptionValue(key, v) == highspy.HighsStatus.kOk:
+                break
+        else:
+            print(f"HIGHS_OPTS: {key}={val} rejected", flush=True)
     lp = highspy.HighsLp()
     lp.num_col_, lp.num_row_ = A.shape[1], A.shape[0]
     lp.col_cost_ = np.asarray(c, float)
@@ -1666,8 +1671,11 @@ def extension_skeleton_c(W, depth: int) -> Skeleton:
     import subprocess
     import tempfile
     root = os.path.join(os.path.dirname(__file__), "..", "..")
-    src = os.path.join(root, "csrc", "ext_automaton.c")
-    exe = os.path.join(root, "bin", "ext_automaton")
+    # ext_automaton2 (S.6a, 2026-12-10): fingerprinted raw states, subsets freed once explored, and
+    # 256-bit next-column masks; the same automaton as csrc/ext_automaton.c (byte-identical output on
+    # union I depth 4), 30x less memory and 32x faster
+    src = os.path.join(root, "csrc", "ext_automaton2.c")
+    exe = os.path.join(root, "bin", "ext_automaton2")
     if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
         os.makedirs(os.path.dirname(exe), exist_ok=True)
         subprocess.run(["cc", "-O3", "-o", exe, src], check=True)

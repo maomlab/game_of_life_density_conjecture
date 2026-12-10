@@ -16,7 +16,8 @@
           the tight-edge flags (uint8[m]: h(t) == h(s) + L w(e) - S on the final potentials).
    With a third argument H0 (int64[n] initial potentials) it first tries to prove max cycle mean <= 0
    by longest-path relaxation from H0 (warm start, 2026-12-11), and runs Howard only if that fails.
-   usage: cycle_mean IN [OUT [H0]] */
+   A fourth argument "feas" stops at the first positive cycle found (printed with flag "positive").
+   usage: cycle_mean IN [OUT [H0 [feas]]] */
 #include <limits.h>
 #include <math.h>
 #include <stdint.h>
@@ -134,6 +135,10 @@ int main(int argc, char **argv) {
                 fclose(o);
             }
             return certified ? 0 : 1;
+        }
+        if (argc > 4 && strcmp(argv[4], "feas") == 0) {   /* feasibility only: the positive cycle is the witness */
+            printf("%lld %lld %s %lld\n", (long long)Sn, (long long)Ln, "positive", (long long)rl);
+            return 1;
         }
         fprintf(stderr, "warm start: a positive cycle (%lld/%lld); Howard\n", (long long)Sn, (long long)Ln);
     }

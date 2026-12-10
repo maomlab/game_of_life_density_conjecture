@@ -1,0 +1,10 @@
+43607
+ext_automaton2: raw states: 102415; peak pending subsets 0.00 GB minimal states: 43607  425.30 real 422.92 user 1.29 sys  29048832 maximum resident set size 
+43607
+ext_automaton: explored 20000 of 31421 raw states
+explored 40000 of 51645 raw states
+explored 60000 of 69276 raw states
+explored 80000 of 85688 raw states
+explored 100000 of 100872 raw states
+raw states: 102415 minimal states: 43607  421.95 real 419.72 user 1.45 sys  868220928 maximum resident set size 
+IDENTICAL
