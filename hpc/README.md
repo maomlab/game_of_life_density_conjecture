@@ -5,10 +5,76 @@ the question it answers (`why`), its parameters, and the resources it needs. A u
 container, writes a self-contained run directory, and is brought back and filed with one command.
 Nothing is submitted automatically: you generate a job script, read it, and submit it yourself.
 
-What each unit is for and in what order to submit them is in the next two sections. How to set
+What each unit is for and in what order to submit them is in the next sections. How to set
 up, run, and bring results back starts at "One-time setup".
 
-## The units
+## Status and what to do next (2026-12-11)
+
+The source is the `runs/` sync of 2026-12-09 and the local work since; `ROADMAP.md` has the
+mathematics. **The main line is now the A3 sector theorem (ROADMAP S.6), and the cluster's job is
+the two runs that no longer fit the laptop: `93` and `94`.** Everything the old strip-cegar and
+depth-sweep units were exploring has been settled locally.
+
+### What changed locally (why `93` and `94` exist)
+
+* **The A3 pipeline is complete at depth 4.** 0db6d was the only class with a fake. It is removed by
+  a 9-state word automaton for the words 5555/aaaa (`WORDS`, ROADMAP R.2): on 69 + 0db6d this gives
+  an exact η = 0 certificate, so depth 5 is not needed. Union E1 (B2 + C2) is exact, so C2 joins.
+* **The centre LP is much faster.**
+  * `SCC_ONLY`: only cycle edges are kept.
+  * `SYM`: the LP is solved on swap- and flip-symmetric points.
+  * `SERIES`: Fourier–Motzkin elimination of degree-one vertices (D2: 7×).
+  * The exact check is warm-started from the LP potentials: E1 took under a second, where it had
+    run for more than 2 h.
+* **The skeleton itself is now the bottleneck.** H + C2 at depth 4 was killed above 10 GB while
+  building the up automaton. So the final skeleton must be built on a bigmem node.
+
+### Before anything else
+
+`git pull` on the cluster. It brings:
+* the new unit kind `strip-skel-size`;
+* the `series` and `words` parameters of `strip-union`;
+* the warm-start `csrc/cycle_mean.c`. `bin/cycle_mean` is rebuilt automatically, because the
+  source is newer.
+
+### Submit (in this order)
+
+| unit | kind | queue | resources | submit as | what it decides |
+|---|---|---|---|---|---|
+| **`93_strip_skel_A3`** | strip-skel-size | bigmem | 4 CPUs, 600 GB, 48 h | `python3 hpc/submit.py hpc/units/93_strip_skel_A3.json --max-hours 48 --chain 1 --submit` | the sizes K (and the states on cycles) of the depth-4 skeletons of H + C2, H + 0c663, H + 08e47 and **all 162 A3 classes**. Finished jobs are skipped on resubmission. If it is killed for memory, `sacct -j <id> --format=JobID,MaxRSS,Elapsed,State` is the answer we need |
+| **`94_strip_union_A3`** | strip-union | bigmem | 8 CPUs, 900 GB, 168 h | `python3 hpc/submit.py hpc/units/94_strip_union_A3.json --max-hours 168 --chain 1 --submit` (use the longest wall time the partition allows) | **the A3 sector certificate**: 162 classes, skeleton E₄↑ × E₄↓ × AC{5555, aaaa}, centre LP with `SCC_ONLY` + `SYM` + `SERIES=8`, exact rounding, warm exact check. The interior point does not resume, so it must run as one job, not a chain. It may be submitted together with `93`; cancel it if `93` shows that the A3 skeleton alone exceeds 900 GB |
+| `91_lean_blocks_S69d4` | lean-blocks | bigmem | 22 CPUs, 600 GB, 4 h | `--max-hours 4 --chain 1` | a test of the `lean-blocks` kind on the smallest certificate (69 classes, 28 blocks). It is needed before the A3 certificate is kernel-checked on the cluster, so submit it whenever the node is free |
+
+### Running units: keep, finish or cancel
+
+| unit | state at the 2026-12-09 sync | action |
+|---|---|---|
+| `72_hb_tori_49_56` | 130 of 144 lattices UNSAT, none SAT; 7×8+5 and the 3×18 tori remain | **keep** until done (track B) |
+| `70_hb_box_9` | 203 of 246 cubes UNSAT, 393 leaves open, none SAT | **keep / resubmit the chain** (track B; the splitting runner makes progress) |
+| `74_hb_qlocal_9_10` | **8×8 finished: Q-local HB holds (UNSAT in all 378 cubes)**; 9×9: 0 of 246 cubes, 3 200 leaves open | low priority: resubmit only when the node is idle |
+| `75_hb_tight_rotor_8` | 0 of 378 cubes, 3 086 leaves open after a chain | **stop** (much harder than 7×7; it does not feed the sector theorem) |
+| `82_strip_cegar_full` | 3 iterations, plane bound 0.51128 (worse than the proved 0.50825) | **cancel**: superseded by class addition |
+| `83_strip_cegar_A3_ext1` | 14 iterations, 0.503043, slowing | **cancel**: A3 is handled by `94` |
+| `84_strip_cegar_S69_ext2` | 9 iterations, 0.501255 | **cancel**: the 69-class theorem is proved exactly (Lean) |
+| `81_strip_cegar_S69` | 12 iterations, 0.502762 | **cancel** (same reason) |
+| `12_thin_A3_3x13` | no progress since 12-05 (KKT 8·10⁻⁴, 1.76 s/iteration) | **stop**: 3×13 is not needed for any open question |
+| `22_thin_full_3x7` | primal 0.503923, bound 0.504005; classes outside A3 used: 0x026f0, 0x09d4e, 0x0d56a, 0x0389c, … (total frequency 0.019) | optional: its class list feeds F.1 (the defect spectrum) later |
+| `90_strip_union_I` | not submitted | **do not submit**: union I is running locally with `SERIES` and will finish there |
+| `92_lean_blocks_SUHd4` | not submitted | **do not submit**: union H is kernel-checked locally (2026-12-10) |
+| `85`, `86`, `87`, `88` | `87` depth 2 exact 0.0125; depth 3 timed out | do not resubmit: the class-addition route replaced the depth sweeps |
+
+Finished since the last README update: `20_thin_A3g1_3x9_11` has all three heights. 3×11 =
+0.5012920, the A3 value, with nothing outside A3. `73_excess_10` and `71_hb_tori_41_48` are complete
+(table below).
+
+### Bringing results back
+
+`rsync` the run directories of `93` and `94` into `runs/`, as before. For `94`, the files
+`union_A3_d4w_exact.npz` and `union_A3_d4w_classes.json` are what the Lean export needs. The
+exporters support the word factor with `WORDS=5555,aaaa` (`search/strip_lean_export2.py`,
+`search/strip_lean_alive_export.py`).
+
+## The units (tables as of 2026-12-04; current status above)
 
 Questions Q1–Q3 refer to `ROADMAP.md` ("What the cluster is asked"). Resources are estimates.
 Status as of 2026-12-01.
