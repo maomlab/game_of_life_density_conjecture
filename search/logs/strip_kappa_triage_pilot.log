@@ -1,0 +1,7 @@
+{"class": "0x026f0", "nbase": 69, "depth": 4, "words": "", "K": 35135, "unique_partner": 20462, "cycle_edges": 217578, "cycle_edges_c": 0, "outcome": "no cycle", "seconds": 350}
+{"class": "0x0d56a", "nbase": 69, "depth": 4, "words": "", "K": 35497, "unique_partner": 35494, "cycle_edges": 220956, "cycle_edges_c": 0, "outcome": "no cycle", "seconds": 354}
+{"class": "0x0389c", "nbase": 69, "depth": 4, "words": "", "K": 35473, "unique_partner": 35472, "cycle_edges": 220944, "cycle_edges_c": 0, "outcome": "no cycle", "seconds": 356}
+{"class": "0x052bd", "nbase": 69, "depth": 4, "words": "", "K": 35473, "unique_partner": 35472, "cycle_edges": 220944, "cycle_edges_c": 0, "outcome": "no cycle", "seconds": 355}
+{"class": "0x08b57", "nbase": 69, "depth": 4, "words": "", "K": 35477, "unique_partner": 35476, "cycle_edges": 220944, "cycle_edges_c": 0, "outcome": "no cycle", "seconds": 359}
+{"class": "0x00e76", "nbase": 69, "depth": 4, "words": "", "K": 35473, "unique_partner": 35472, "cycle_edges": 220944, "cycle_edges_c": 0, "outcome": "no cycle", "seconds": 361}
+{"class": "0x03b1c", "nbase": 69, "depth": 4, "words": "", "K": 35565, "unique_partner": 20924, "cycle_edges": 220944, "cycle_edges_c": 0, "outcome": "no cycle", "seconds": 361}

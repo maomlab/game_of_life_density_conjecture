@@ -225,7 +225,9 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 | R.1 | necklace statistics of 0db6d's fake: top and bottom word frequencies under the Markov measure of its interior dual (`search/strip_fake_words.py`) | the shortest distinguishing word | ☑ all words of length ≤ 3 agree exactly (to 4·10⁻¹³); the first difference is at length 4: **5555 vs aaaa** (four still live cells in the upper vs the lower row of the pair; 1.78 vs 2.08·10⁻³), a G-closed pair |
 | R.2 | the depth-4 skeleton × the Aho–Corasick automaton of {5555, aaaa} (`WORDS=5555,aaaa`), globally (the factor is so small that localizing it is unnecessary) | η = 0 without depth 5 | ☑ **69 + 0db6d: exact η = 0 in round 0** (K 35 055, 18 states more than without the factor; centre LP 13 s; independent check over all 430 396 step edges). H + 0db6d running; unit `94` is now the full A3 (162 classes) with the factor |
 | X.6′ | another IPM: Clarabel (direct LDL, faer) on the folded D2 LP | faster than IPX | ✗ numerical error at iteration 37 (157 s) |
-| S.6a | sizes of the final skeletons on the cluster (unit `93`: H + C2, H + 0c663, H + 08e47, A3 = 162 classes) | how S.6 is computed | ☐ submit `93` (bigmem) |
+| S.6a | sizes of the final skeletons (H + C2, H + 0c663, H + 08e47, A3 = 162 classes) | how S.6 is computed | ☑ **locally** (2026-12-10) with `csrc/ext_automaton2.c` (fingerprinted raw states, subsets freed once explored, 256-bit next-column masks; byte-identical to the old builder; union I: 868 MB → 29 MB, 422 s → 13 s). Up automaton / product K: I 43 607 / 155 620; H + 0c663 45 933 / 159 281; H + 08e47 84 499 / 411 983; H + C2 1 815 190 / –; **A3 384 569 / 3 659 113**. The up automaton is not monotone in the window set: C2 with H explodes it (only jointly: each C2 class alone adds < 70 k; leaving out 0d46a, 0ca65 or 0ac56 gives 0.2–0.6 M), and the remaining A3 classes shrink it again |
+| S.6b | **A3 by local repair** of carried sub-certificates: carry φ from the exact sub-unions (I, H + 0db6d, H + 0c663, E1) along the joint runs; find the positive cycles of the carried weights (`cycle_mean` feasibility mode); free φ only on the skeleton states of a region Q around them, and h on the vertices of edges reading Q; solve that small LP with the rest fixed; grow Q until feasible; the exact check is global | an A3 certificate without a 6·10⁷-row LP | ☐ prototype on union I (carry from H, known answer): measure the repair region |
+| S.6c | fallback: GPU first-order centre (the `pdhg` code of the thin LPs: 2·10⁸ rows at 0.34 s/iteration on 4 H200s) with loose tight-set identification; the exact check decides | same | ☐ only if S.6b's region is not local |
 
 **Tight set (M.3)**
 
@@ -275,8 +277,8 @@ generates the script; the user submits it). Queue as of 2026-12-11:
 | `84_strip_cegar_S69_ext2` | 0.50125 after 9 iterations | **cancel** (28294100–28294111): the 69-class theorem is proved exactly |
 | `87_strip_ext_A3_depths` | depth 2: 0.0125 exact; depth 3 timed out (floating 0.0057) | do not resubmit |
 | `11`, `12`, `20`, `22` | thin LPs | `22` (classes used at 3×7) feeds F.1; the others only if idle |
-| `93_strip_skel_A3` | new (2026-12-11) | **submit** (bigmem, `--max-hours 48 --chain 1`): depth-4 skeleton sizes of H + C2, H + 0c663, H + 08e47 and A3 (162) |
-| `94_strip_union_A3` | new (2026-12-11) | **submit** (bigmem 900 GB, one job, longest wall time allowed): the A3 sector certificate, depth 4 × AC{5555, aaaa}, `SCC_ONLY` + `SYM` + warm exact check (`SERIES` off) |
+| `93_strip_skel_A3` | answered locally (2026-12-10, `ext_automaton2`) | **do not submit** |
+| `94_strip_union_A3` | A3 product skeleton K = 3.66 M: one IPM on ~6·10⁷ rows cannot finish | **do not submit**; replaced by S.6b/S.6c |
 | `90`, `92` | not submitted | do not submit: union I runs locally, union H is in Lean |
 | `91` | not submitted | test of `lean-blocks` before the A3 kernel check |
 

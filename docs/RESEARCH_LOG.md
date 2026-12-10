@@ -8,6 +8,43 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-10 (evening): skeleton builder, H + 0db6d, and the size of A3
+
+- **H + 0db6d with the word factor AC{5555, aaaa} is exact** (145 classes, K = 99 076, η = 0 in
+  round 0; centre LP 37 min unreduced; independent check over 2.46 M step edges). So 0db6d joins the
+  main union at depth 4.
+- **`csrc/ext_automaton2.c`.**
+  - Raw subset states are deduplicated by a 128-bit fingerprint and freed once explored. Pending
+    subsets are stored as uint16 lists when sparse. Allowed next columns come from precomputed
+    256-bit masks, one per (row, letter, previous pair letter).
+  - Byte-identical to the old builder on union I depth 4; 868 MB → 29 MB and 422 s → 13 s.
+  - A fingerprint collision would merge raw states. The Lean simulation check of the skeleton
+    catches that.
+- **Skeleton sizes** (up automaton / product K):
+
+  | union | up automaton | product K |
+  |---|---|---|
+  | I | 43 607 | 155 620 |
+  | H + 0c663 | 45 933 | 159 281 |
+  | H + 08e47 | 84 499 | 411 983 |
+  | H + C2 | 1 815 190 | – |
+  | **A3** | **384 569** | **3 659 113** (45 min in Python) |
+
+  - The up automaton is not monotone in the window set.
+  - The C2 blowup with H is joint. Each C2 class alone with H gives at most 1.0·10⁵. Leaving one
+    C2 class out gives anything from 2.2·10⁵ (without 0d46a) to 1.8·10⁶.
+  - The full A3 is 5× smaller than H + C2.
+- **Consequence: unit 94 cannot finish.**
+  - A3's product skeleton is 23× union I's. That means about 2·10⁸ product edges and 6·10⁷ folded
+    rows, against 8.3 h of IPM for union I's 2.45 M.
+  - Units 93 and 94 are withdrawn.
+  - New plan: S.6b (local repair of carried sub-certificates), then S.6c (GPU first-order centre)
+    as the fallback.
+- K.1 pilot (`search/strip_kappa_triage.py`, exact lower bounds on defect costs relative to the 69
+  classes): the classes used outside A3 at 3×7 (026f0, 0d56a, 0389c, 052bd, 08b57, 00e76, 03b1c)
+  lie on **no cycle** of their depth-4 skeleton with the 69 classes. Every periodic configuration of
+  69 + c has c-frequency 0.
+
 ## 2026-12-11 (continued)
 
 - **Union I = H + 09c4e + 1cee7 (146 classes, K = 155 620) is exact** (η = 0, round 0, 39 404

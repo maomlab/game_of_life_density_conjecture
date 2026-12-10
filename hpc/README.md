@@ -8,42 +8,43 @@ Nothing is submitted automatically: you generate a job script, read it, and subm
 What each unit is for and in what order to submit them is in the next sections. How to set
 up, run, and bring results back starts at "One-time setup".
 
-## Status and what to do next (2026-12-11)
+## Status and what to do next (2026-12-10, evening)
 
 The source is the `runs/` sync of 2026-12-09 and the local work since; `ROADMAP.md` has the
-mathematics. **The main line is now the A3 sector theorem (ROADMAP S.6), and the cluster's job is
-the two runs that no longer fit the laptop: `93` and `94`.** Everything the old strip-cegar and
-depth-sweep units were exploring has been settled locally.
+mathematics. **The main line is the A3 sector theorem (ROADMAP S.6). Do not submit `93` or `94`:**
+the local work of 2026-12-10 made `93` unnecessary and showed that `94`, as written, cannot finish.
 
-### What changed locally (why `93` and `94` exist)
+### What changed locally
 
-* **The A3 pipeline is complete at depth 4.** 0db6d was the only class with a fake. It is removed by
-  a 9-state word automaton for the words 5555/aaaa (`WORDS`, ROADMAP R.2): on 69 + 0db6d this gives
-  an exact η = 0 certificate, so depth 5 is not needed. Union E1 (B2 + C2) is exact, so C2 joins.
-* **The centre LP is much faster.**
-  * `SCC_ONLY`: only cycle edges are kept.
-  * `SYM`: the LP is solved on swap- and flip-symmetric points.
-  * `SERIES`: Fourier–Motzkin elimination of degree-one vertices (D2: 7×).
-  * The exact check is warm-started from the LP potentials: E1 took under a second, where it had
-    run for more than 2 h.
-* **The skeleton itself is now the bottleneck.** H + C2 at depth 4 was killed above 10 GB while
-  building the up automaton. So the final skeleton must be built on a bigmem node.
+* **The skeleton is no longer the problem.** `csrc/ext_automaton2.c` builds the same extension
+  automaton as before (byte-identical output) with 30× less memory and 32× faster. Every size
+  `93` was to measure took seconds to minutes on the laptop:
 
-### Before anything else
+  | union | up automaton (minimal) | product skeleton K |
+  |---|---|---|
+  | I (146) | 43 607 | 155 620 |
+  | H + 0c663 | 45 933 | 159 281 |
+  | H + 08e47 | 84 499 | 411 983 |
+  | H + C2 (154) | 1 815 190 | not needed |
+  | **A3 (162)** | **384 569** | **3 659 113** (45 min) |
 
-`git pull` on the cluster. It brings:
-* the new unit kind `strip-skel-size`;
-* the `series` and `words` parameters of `strip-union`;
-* the warm-start `csrc/cycle_mean.c`. `bin/cycle_mean` is rebuilt automatically, because the
-  source is newer.
+* **The A3 LP is too large for one interior-point job.** Union I (K = 1.6·10⁵, 2.45 M folded
+  rows) took 8.3 h. A3 is 23× larger in K, so about 2·10⁸ product edges and 6·10⁷ folded rows.
+  That is weeks for the IPM even on bigmem. The next step is local, not the cluster: certify A3
+  by repairing carried sub-certificates locally (ROADMAP S.6b). A GPU first-order centre (the
+  `pdhg` code that ran the 3×12 thin LP, 2·10⁸ rows on 4 H200s) is the fallback (S.6c). A new unit
+  will be written for whichever route is chosen.
+* **More sub-unions are exact:** I = H + 09c4e + 1cee7 (146), and H + 0db6d with the word factor
+  (145).
+* `SERIES` is off by default: at union scale it slows the IPM.
 
-### Submit (in this order)
+### Submit
 
 | unit | kind | queue | resources | submit as | what it decides |
 |---|---|---|---|---|---|
-| **`93_strip_skel_A3`** | strip-skel-size | bigmem | 4 CPUs, 600 GB, 48 h | `python3 hpc/submit.py hpc/units/93_strip_skel_A3.json --max-hours 48 --chain 1 --submit` | the sizes K (and the states on cycles) of the depth-4 skeletons of H + C2, H + 0c663, H + 08e47 and **all 162 A3 classes**. Finished jobs are skipped on resubmission. If it is killed for memory, `sacct -j <id> --format=JobID,MaxRSS,Elapsed,State` is the answer we need |
-| **`94_strip_union_A3`** | strip-union | bigmem | 8 CPUs, 900 GB, 168 h | `python3 hpc/submit.py hpc/units/94_strip_union_A3.json --max-hours 168 --chain 1 --submit` (use the longest wall time the partition allows) | **the A3 sector certificate**: 162 classes, skeleton E₄↑ × E₄↓ × AC{5555, aaaa}, centre LP with `SCC_ONLY` + `SYM` (`SERIES` is off: it stalled the IPM at union I scale), exact rounding, warm exact check. The interior point does not resume, so it must run as one job, not a chain. It may be submitted together with `93`; cancel it if `93` shows that the A3 skeleton alone exceeds 900 GB |
 | `91_lean_blocks_S69d4` | lean-blocks | bigmem | 22 CPUs, 600 GB, 4 h | `--max-hours 4 --chain 1` | a test of the `lean-blocks` kind on the smallest certificate (69 classes, 28 blocks). It is needed before the A3 certificate is kernel-checked on the cluster, so submit it whenever the node is free |
+| ~~`93_strip_skel_A3`~~ | | | | **do not submit** | answered locally (table above) |
+| ~~`94_strip_union_A3`~~ | | | | **do not submit** | one IPM on 6·10⁷ rows cannot finish; to be replaced |
 
 ### Running units: keep, finish or cancel
 

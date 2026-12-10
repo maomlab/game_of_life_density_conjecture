@@ -1,0 +1,5 @@
+unlimited
+{"classes": "unionH_144.json", "extra": "0c663", "depth": 4, "K": 159281, "scc_nontrivial": 263, "states_on_cycles": 118501, "largest": [116919, 95, 52, 30, 30, 24, 24, 22], "seconds": 19}
+{"classes": "unionH_144.json", "extra": "08e47", "depth": 4, "K": 411983, "scc_nontrivial": 176, "states_on_cycles": 359979, "largest": [359070, 52, 22, 22, 22, 22, 14, 14], "seconds": 38}
+/private/tmp/claude-505/s/061414693215/scratchpad/skel93.sh: line 7: 38634 Terminated: 15          python3 search/strip_skel_scc.py search/logs/skel_scc_local.jsonl hpc/units/data/unionH_144.json 0ca65+0ce67+0d46a+0dbe5+0dc6e+0df65+09f6c+0aa55+0ac56+0c2f3
+{"classes": "A3_target_162.json", "extra": "", "depth": 4, "K": 3659113, "scc_nontrivial": 875, "states_on_cycles": 3276251, "largest": [3263274, 3624, 3624, 904, 904, 256, 256, 79], "seconds": 2693}

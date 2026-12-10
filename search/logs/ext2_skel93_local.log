@@ -1,0 +1,8 @@
+45933
+H0c663: raw states: 98250; peak pending subsets 0.00 GB minimal states: 45933  12.19 real 12.10 user 0.06 sys  37175296 maximum resident set size 
+84499
+H08e47: raw states: 178336; peak pending subsets 0.00 GB minimal states: 84499  20.80 real 20.66 user 0.12 sys  59670528 maximum resident set size 
+1815190
+HC2: raw states: 3871256; peak pending subsets 0.04 GB minimal states: 1815190  441.56 real 439.32 user 1.85 sys  776470528 maximum resident set size 
+384569
+A3: raw states: 1821989; peak pending subsets 0.06 GB minimal states: 384569  346.99 real 344.39 user 1.17 sys  421756928 maximum resident set size 
