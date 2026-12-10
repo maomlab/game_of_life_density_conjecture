@@ -443,6 +443,58 @@ def _dual_terms(op, g):
     return r, extra
 
 
+def _row_kinds(op):
+    """Row functions beyond the plain inequality (single-shard operators only, 2026-12-11):
+    ``op.row_eq`` (bool tensor): equality rows, free dual;  ``op.row_eps`` (tensor or None): rows
+    carrying the eps-interior term, f(t) = max(t - b, -eps) on t <= b, i.e. the objective
+    -sum min(slack, eps) without slack variables (dual in [0, inf), f*(mu) = mu b + eps (1 - mu)^+)."""
+    return getattr(op, "row_eq", None), getattr(op, "row_eps", None)
+
+
+def _make_dual_prox(op):
+    """The dual step mu <- prox_{sigma f*}(mu + sigma A ybar) in the scaled coordinates."""
+    torch = op.torch
+    eq, re = _row_kinds(op)
+    if eq is None and re is None:
+        return lambda mus, ay, b, sigma: [torch.clamp(m + sigma * (r - bb), min=0) for m, r, bb in zip(mus, ay, b)]
+    assert len(op.dr) == 1
+    dr = op.dr[0]
+    eps_s = dr * re if re is not None else None
+    cap = 1.0 / dr
+
+    def prox(mus, ay, b, sigma):
+        v = mus[0] + sigma * ay[0]
+        w2 = v - sigma * b[0]
+        out = torch.clamp(w2, min=0)
+        if re is not None:
+            w1 = w2 + sigma * eps_s
+            out = torch.where(re > 0, torch.maximum(torch.minimum(torch.clamp(w1, min=0), cap), w2), out)
+        if eq is not None:
+            out = torch.where(eq, w2, out)
+        return [out]
+    return prox
+
+
+def _row_kkt_terms(op, ay, mu):
+    """(primal violation norm, primal objective term, dual objective term) of the rows, original scaling."""
+    torch = op.torch
+    eq, re = _row_kinds(op)
+    if eq is None and re is None:
+        pres = math.sqrt(sum(float(torch.clamp(r - bb, min=0).pow(2).sum()) for r, bb in zip(ay, op.b)))
+        return pres, 0.0, -_dot(op.b, mu)
+    r, bb, m = ay[0], op.b[0], mu[0]
+    viol = torch.clamp(r - bb, min=0)
+    if eq is not None:
+        viol = torch.where(eq, (r - bb).abs(), viol)
+    pres = float(torch.linalg.norm(viol))
+    pt, dt = 0.0, -float((bb * m).sum())
+    if re is not None:
+        on = re > 0
+        pt = float(torch.where(on, torch.maximum(r - bb, -re), torch.zeros_like(r)).sum())
+        dt -= float(torch.where(on, re * torch.clamp(1 - m, min=0), torch.zeros_like(m)).sum())
+    return pres, pt, dt
+
+
 def _dot(a, b):
     return sum(float((x * y).sum()) for x, y in zip(a, b))
 
@@ -501,6 +553,7 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
     b, c = op.bs(), op.cs()
     dev0, dt = op.dev0, op.dtype
     blo, bhi = _box(op)
+    dprox = _make_dual_prox(op)
     if blo is not None:
         slo, shi = blo / op.dc, bhi / op.dc
         proj = lambda v: torch.minimum(torch.maximum(v, slo), shi)   # noqa: E731
@@ -522,11 +575,11 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
         y = op.dc * ysc
         mu = [dr * m for dr, m in zip(op.dr, musc)]
         ay = op.A(y)
-        pres = math.sqrt(sum(float(torch.clamp(r - bb, min=0).pow(2).sum()) for r, bb in zip(ay, op.b)))
+        pres, pt, dt_ = _row_kkt_terms(op, ay, mu)
         rd, extra = _dual_terms(op, op.c0 + op.AT(mu))
         dres = float(torch.linalg.norm(rd))
-        pobj = float((op.c0 * y).sum())      # = y[0] for the thin LPs (c0 = e_0)
-        dobj = -_dot(op.b, mu) + extra
+        pobj = float((op.c0 * y).sum()) + pt      # = y[0] for the thin LPs (c0 = e_0)
+        dobj = dt_ + extra
         gap = abs(pobj - dobj)
         rel = max(pres / (1 + nb), dres / (1 + nc), gap / (1 + abs(pobj) + abs(dobj)))
         return rel, pobj, dobj, pres, dres
@@ -557,7 +610,7 @@ def solve_operator(op: ThinOperator, tol: float = 1e-8, max_iter: int = 200000, 
             tau, sigma = eta / omega, eta * omega
             y_new = proj(ys - tau * (c + ATmu))
             ay = op.As(2 * y_new - ys)
-            mu_new = [torch.clamp(m + sigma * (r - bb), min=0) for m, r, bb in zip(mus, ay, b)]
+            mu_new = dprox(mus, ay, b, sigma)
             dy = y_new - ys
             dmu = [mn - m for mn, m in zip(mu_new, mus)]
             ATdmu = op.ATs(dmu)
@@ -687,6 +740,7 @@ def solve_operator_halpern(op: ThinOperator, tol: float = 1e-8, max_iter: int = 
     b, c = op.bs(), op.cs()
     dev0, dt = op.dev0, op.dtype
     blo, bhi = _box(op)
+    dprox = _make_dual_prox(op)
     if blo is not None:
         slo, shi = blo / op.dc, bhi / op.dc
         proj = lambda v: torch.minimum(torch.maximum(v, slo), shi)   # noqa: E731
@@ -705,11 +759,11 @@ def solve_operator_halpern(op: ThinOperator, tol: float = 1e-8, max_iter: int = 
         yy = op.dc * ysc
         mm = [dr * m for dr, m in zip(op.dr, musc)]
         ay = op.A(yy)
-        pres = math.sqrt(sum(float(torch.clamp(r - bb, min=0).pow(2).sum()) for r, bb in zip(ay, op.b)))
+        pres, pt, dt_ = _row_kkt_terms(op, ay, mm)
         rd, extra = _dual_terms(op, op.c0 + op.AT(mm))
         dres = float(torch.linalg.norm(rd))
-        pobj = float((op.c0 * yy).sum())
-        dobj = -_dot(op.b, mm) + extra
+        pobj = float((op.c0 * yy).sum()) + pt
+        dobj = dt_ + extra
         gap = abs(pobj - dobj)
         return max(pres / (1 + nb), dres / (1 + nc), gap / (1 + abs(pobj) + abs(dobj))), pobj, dobj, pres, dres
 
@@ -733,7 +787,7 @@ def solve_operator_halpern(op: ThinOperator, tol: float = 1e-8, max_iter: int = 
         tau, sigma = eta / omega, eta * omega
         yt = proj(y - tau * (c + ATmu))
         ay = op.As(2 * yt - y)
-        mut = [torch.clamp(m + sigma * (r - bb), min=0) for m, r, bb in zip(mu, ay, b)]
+        mut = dprox(mu, ay, b, sigma)
         del ay
         ATmut = op.ATs(mut)
         it += 1

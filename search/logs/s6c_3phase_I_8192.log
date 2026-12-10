@@ -1,0 +1,22 @@
+phase 2: |C| 72590 of 2454366 folded rows (slack < 100 eps at x; min -1.8e-04); 120194 free columns; Optimal; T^ 10228 folded rows, band 0 (60s)
+  against the exact T (folded): T^ minus T 0, T minus T^ 17
+  phase 3 it    2048: max |T^ residual| 6.67e-05 eps, min slack off T^ 1.000 eps (290s)
+  phase 3 it    4096: max |T^ residual| 6.13e-07 eps, min slack off T^ 1.000 eps (518s)
+  pdhg it    4480  kkt 3.65e-13  primal 0.000000000  dual 0.000000000  pres 1.4e-11 dres 3.6e-13  eta 1.24e+00 omega 5.67e-02  restarts 16  0.111s/it  500s
+phase 3: kkt 3.65e-13 after 4480 iterations (500s)
+  phase 3 it    4480: max |T^ residual| 2.83e-08 eps, min slack off T^ 1.000 eps (562s)
+unfolded: |T^| 39336; min slack off T^ 1.000e-04; max |slack| on T^ 2.83e-12
+  against the exact T: T^ minus T 0, T minus T^ 68
+6653737 interior edges; dual > 0.5: 39336; reduced cost on them: max 2.83e-12; edges with reduced cost < 1e-6: 718598
+exact check on 5177524 of 6654509 step edges (those on cycles)
+system: 39336 equations, 31120 h unknowns, 15784 phi unknowns (2s)
+  mod-p elimination: 5000 pivots, max row 60 (0s)
+  mod-p elimination: 10000 pivots, max row 222 (0s)
+  mod-p elimination: 15000 pivots, max row 405 (1s)
+  mod-p elimination: 20000 pivots, max row 592 (2s)
+  mod-p elimination: 25000 pivots, max row 635 (2s)
+  mod-p elimination: 30000 pivots, max row 635 (3s)
+rank 33421 (h pivots 29657, phi pivots 3764); max row length 635 (5s)
+exact solve done: common denominator 2^27.6; max |change| on T^ letters 6.88e-07 (19s)
+round 0: |T^| = 39336; EXACT slack 0 = 0.000e+00 (target 0; certified True) (20s)
+EXACT certificate with eta = 0 found and saved

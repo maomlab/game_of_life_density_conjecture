@@ -1,0 +1,8 @@
+folded LP 69997 rows, 102711 columns; eps-interior LP (69997, 172708) eps 0.0001, rbox:1e-9:200000
+boxed eps operator: 69997 rows, 52275 y columns + 69997 s; finite y bounds 1
+  it    8192 min slack -3.1e-04  |T^| 5546  T^-T 0  T-T^ 49465  band 17358  max T slack 69 eps  |C| at 1/3/10/100 eps [22550, 58892, 76566, 103727]  (48s)
+  it   16384 min slack -1.3e-04  |T^| 13348  T^-T 0  T-T^ 41663  band 13798  max T slack 79 eps  |C| at 1/3/10/100 eps [25470, 59396, 76862, 103731]  (95s)
+  it   24576 min slack -2.8e-05  |T^| 28102  T^-T 0  T-T^ 26909  band 6914  max T slack 47 eps  |C| at 1/3/10/100 eps [38070, 64958, 78650, 103805]  (142s)
+  it   32768 min slack -1.2e-05  |T^| 33284  T^-T 0  T-T^ 21727  band 6872  max T slack 29 eps  |C| at 1/3/10/100 eps [41890, 67876, 79338, 103845]  (191s)
+  it   40960 min slack -1.3e-05  |T^| 33176  T^-T 0  T-T^ 21835  band 7950  max T slack 29 eps  |C| at 1/3/10/100 eps [40704, 67808, 79344, 103837]  (232s)
+  it   49152 min slack -5.7e-06  |T^| 38860  T^-T 0  T-T^ 16151  band 6626  max T slack 18 eps  |C| at 1/3/10/100 eps [50922, 70044, 79956, 103869]  (268s)

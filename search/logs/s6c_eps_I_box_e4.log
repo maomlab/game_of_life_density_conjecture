@@ -1,0 +1,15 @@
+folded LP 2454366 rows, 1171550 columns; eps-interior LP (2454366, 3625916) eps 0.0001, box:1e-9:400000
+boxed eps operator: 2454366 rows, 935296 y columns + 2454366 s; finite y bounds 1
+  it    4096 min slack -4.8e-04  |T^| 10633  T^-T 0  T-T^ 28771  band 18972  max T slack 6.6e+03 eps  |C| at 1/3/10/100 eps [25560, 92286, 127079, 223683]  (500s)
+  pdhg it    4992  kkt 3.91e-04  primal -245.336833871  dual -245.144629161  pres 3.8e-03 dres 1.8e-03  eta 1.22e+00 omega 8.56e+00  restarts 10  0.121s/it  607s
+  it    8192 min slack -1.8e-04  |T^| 11542  T^-T 0  T-T^ 27862  band 14590  max T slack 6.6e+03 eps  |C| at 1/3/10/100 eps [26818, 88336, 126005, 223707]  (991s)
+  pdhg it   10048  kkt 2.04e-04  primal -245.065082397  dual -245.018624403  pres 1.1e-03 dres 3.2e-01  eta 1.22e+00 omega 9.19e+02  restarts 12  0.120s/it  1213s
+  it   12288 min slack -5.2e-05  |T^| 26878  T^-T 0  T-T^ 12526  band 15611  max T slack 6.6e+03 eps  |C| at 1/3/10/100 eps [34166, 89558, 126177, 223719]  (1494s)
+  pdhg it   14976  kkt 5.08e-04  primal -244.510825496  dual -244.759917648  pres 4.3e-05 dres 4.6e-01  eta 1.10e+00 omega 1.50e+04  restarts 14  0.123s/it  1817s
+  it   16384 min slack -8.3e-06  |T^| 36514  T^-T 0  T-T^ 2890  band 3152  max T slack 6.6e+03 eps  |C| at 1/3/10/100 eps [38376, 90338, 126189, 223737]  (1980s)
+  pdhg it   20032  kkt 1.10e-04  primal -244.472319657  dual -244.490664525  pres 1.9e-05 dres 1.7e-01  eta 1.16e+00 omega 3.93e+04  restarts 15  0.119s/it  2420s
+  it   20480 min slack -5.1e-06  |T^| 37524  T^-T 0  T-T^ 1880  band 2838  max T slack 6.6e+03 eps  |C| at 1/3/10/100 eps [38620, 90370, 126201, 223725]  (2472s)
+  pdhg it   21824  kkt 8.00e-05  primal -244.464838366  dual -244.479561355  pres 1.6e-05 dres 1.3e-01  eta 1.10e+00 omega 3.93e+04  restarts 15  0.437s/it  3204s
+  pdhg it   22016  kkt 7.73e-05  primal -244.464256332  dual -244.476921985  pres 1.6e-05 dres 1.2e-01  eta 1.08e+00 omega 3.93e+04  restarts 15  5.582s/it  4275s
+  pdhg it   22336  kkt 7.34e-05  primal -244.463352249  dual -244.477649255  pres 1.5e-05 dres 1.2e-01  eta 1.20e+00 omega 3.93e+04  restarts 15  1.889s/it  4880s
+  it   24576 min slack -3.4e-06  |T^| 38142  T^-T 0  T-T^ 1262  band 1812  max T slack 6.6e+03 eps  |C| at 1/3/10/100 eps [38814, 90378, 126213, 223725]  (5148s)

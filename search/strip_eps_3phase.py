@@ -74,11 +74,14 @@ def main(lp, xpath, eps, theta, eps2, maxit3, out, exact=None):
     xfix = np.where(fixed_, lo_r, 0.0)
     bf = b - Ar @ xfix
     Afr = Ar[:, fr].tocsr()
-    M = sp.vstack([Afr, -Afr[np.flatnonzero(Tf)]]).tocsr()
-    bb = np.r_[np.where(Tf, bf, bf - eps), -bf[Tf]]
     ylo, yhi = lo_r[fr].copy(), hi_r[fr].copy()
     ylo[ylo <= -1e3 + 1e-9], yhi[yhi >= 1e3 - 1e-9] = -np.inf, np.inf
-    op = pdhg.SparseOperator(M, bb, np.zeros(len(fr)))
+    if os.environ.get('DUP_EQ'):      # equalities as two inequality rows (the first version)
+        M = sp.vstack([Afr, -Afr[np.flatnonzero(Tf)]]).tocsr()
+        op = pdhg.SparseOperator(M, np.r_[np.where(Tf, bf, bf - eps), -bf[Tf]], np.zeros(len(fr)))
+    else:                             # equality rows with a free dual (pdhg row_eq)
+        op = pdhg.SparseOperator(Afr, np.where(Tf, bf, bf - eps), np.zeros(len(fr)))
+        op.row_eq = op.torch.as_tensor(Tf)
     op.lo = op.torch.as_tensor(ylo, dtype=op.dtype)
     op.hi = op.torch.as_tensor(yhi, dtype=op.dtype)
     nT_ = Tf

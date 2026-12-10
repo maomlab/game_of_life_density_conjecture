@@ -67,7 +67,7 @@ def report(xr, full=True, tag=''):
     return x, sl, That
 
 
-if method.split(':')[0] in ('box', 'hbox'):
+if method.split(':')[0] in ('box', 'hbox', 'rbox', 'hrbox'):
     # (2026-12-11) s in [0, eps] by projection (pdhg.EpsOperator) instead of 2 N bound rows; the h / phi
     # columns keep their finite bounds as a box (the +-1e3 regularization box is dropped)
     from gol_density import pdhg
@@ -83,7 +83,14 @@ if method.split(':')[0] in ('box', 'hbox'):
     ylo, yhi = lo_r[fr].copy(), hi_r[fr].copy()
     ylo[ylo <= -1e3 + 1e-9], yhi[yhi >= 1e3 - 1e-9] = -np.inf, np.inf
     base = pdhg.SparseOperator(Ar[:, fr], bf, np.zeros(len(fr)))
-    op = pdhg.EpsOperator(base, eps, ylo, yhi)
+    if parts[0] in ('rbox', 'hrbox'):
+        # (2026-12-11) no slack variables: the eps term is a row function in the dual prox
+        op = base
+        op.row_eps = op.torch.full((op.N,), eps, dtype=op.dtype)
+        op.lo = op.torch.as_tensor(ylo, dtype=op.dtype)
+        op.hi = op.torch.as_tensor(yhi, dtype=op.dtype)
+    else:
+        op = pdhg.EpsOperator(base, eps, ylo, yhi)
     print(f'boxed eps operator: {op.N} rows, {len(fr)} y columns + {op.N} s; finite y bounds '
           f'{int(np.isfinite(ylo).sum() + np.isfinite(yhi).sum())}', flush=True)
 
@@ -100,7 +107,7 @@ if method.split(':')[0] in ('box', 'hbox'):
         if snap:
             np.save(f'{snap}_{it}.npy', xr)
     every = int(os.environ.get('MONITOR_EVERY', '4096'))
-    solver = pdhg.solve_operator_halpern if parts[0] == 'hbox' else pdhg.solve_operator
+    solver = pdhg.solve_operator_halpern if parts[0] in ('hbox', 'hrbox') else pdhg.solve_operator
     r = solver(op, tol=tol, max_iter=maxit, verbose=False, log=print, log_every=600.0,
                monitor=mon, monitor_every=every)
     print(f'solve: pdhg kkt {r.kkt:.2e} after {r.iterations} iterations ({r.seconds:.0f}s)', flush=True)
