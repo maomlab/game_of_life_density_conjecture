@@ -42,7 +42,7 @@ depth-sweep units were exploring has been settled locally.
 | unit | kind | queue | resources | submit as | what it decides |
 |---|---|---|---|---|---|
 | **`93_strip_skel_A3`** | strip-skel-size | bigmem | 4 CPUs, 600 GB, 48 h | `python3 hpc/submit.py hpc/units/93_strip_skel_A3.json --max-hours 48 --chain 1 --submit` | the sizes K (and the states on cycles) of the depth-4 skeletons of H + C2, H + 0c663, H + 08e47 and **all 162 A3 classes**. Finished jobs are skipped on resubmission. If it is killed for memory, `sacct -j <id> --format=JobID,MaxRSS,Elapsed,State` is the answer we need |
-| **`94_strip_union_A3`** | strip-union | bigmem | 8 CPUs, 900 GB, 168 h | `python3 hpc/submit.py hpc/units/94_strip_union_A3.json --max-hours 168 --chain 1 --submit` (use the longest wall time the partition allows) | **the A3 sector certificate**: 162 classes, skeleton E₄↑ × E₄↓ × AC{5555, aaaa}, centre LP with `SCC_ONLY` + `SYM` + `SERIES=8`, exact rounding, warm exact check. The interior point does not resume, so it must run as one job, not a chain. It may be submitted together with `93`; cancel it if `93` shows that the A3 skeleton alone exceeds 900 GB |
+| **`94_strip_union_A3`** | strip-union | bigmem | 8 CPUs, 900 GB, 168 h | `python3 hpc/submit.py hpc/units/94_strip_union_A3.json --max-hours 168 --chain 1 --submit` (use the longest wall time the partition allows) | **the A3 sector certificate**: 162 classes, skeleton E₄↑ × E₄↓ × AC{5555, aaaa}, centre LP with `SCC_ONLY` + `SYM` (`SERIES` is off: it stalled the IPM at union I scale), exact rounding, warm exact check. The interior point does not resume, so it must run as one job, not a chain. It may be submitted together with `93`; cancel it if `93` shows that the A3 skeleton alone exceeds 900 GB |
 | `91_lean_blocks_S69d4` | lean-blocks | bigmem | 22 CPUs, 600 GB, 4 h | `--max-hours 4 --chain 1` | a test of the `lean-blocks` kind on the smallest certificate (69 classes, 28 blocks). It is needed before the A3 certificate is kernel-checked on the cluster, so submit it whenever the node is free |
 
 ### Running units: keep, finish or cancel
@@ -59,7 +59,7 @@ depth-sweep units were exploring has been settled locally.
 | `81_strip_cegar_S69` | 12 iterations, 0.502762 | **cancel** (same reason) |
 | `12_thin_A3_3x13` | no progress since 12-05 (KKT 8·10⁻⁴, 1.76 s/iteration) | **stop**: 3×13 is not needed for any open question |
 | `22_thin_full_3x7` | primal 0.503923, bound 0.504005; classes outside A3 used: 0x026f0, 0x09d4e, 0x0d56a, 0x0389c, … (total frequency 0.019) | optional: its class list feeds F.1 (the defect spectrum) later |
-| `90_strip_union_I` | not submitted | **do not submit**: union I is running locally with `SERIES` and will finish there |
+| `90_strip_union_I` | not submitted | **do not submit**: union I is certified locally (2026-12-10) |
 | `92_lean_blocks_SUHd4` | not submitted | **do not submit**: union H is kernel-checked locally (2026-12-10) |
 | `85`, `86`, `87`, `88` | `87` depth 2 exact 0.0125; depth 3 timed out | do not resubmit: the class-addition route replaced the depth sweeps |
 

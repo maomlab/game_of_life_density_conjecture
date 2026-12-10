@@ -1005,8 +1005,8 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
         env["SKIP_CARRY"] = "1"
     if params.get("words"):               # Aho-Corasick word automaton factor (R.2: {5555, aaaa} removes 0db6d's fake)
         env["WORDS"] = params["words"]
-    if params.get("series", 8):           # Fourier-Motzkin series reduction of the folded LP (D2: IPM 139 s -> 20 s at 8;
-        env["SERIES"] = str(int(params.get("series", 8)))   # exact certificate in round 0 at 2, 2026-12-11)
+    if params.get("series", 0):           # Fourier-Motzkin series reduction of the folded LP (D2: IPM 139 s -> 20 s at 8,
+        env["SERIES"] = str(int(params["series"]))   # exact in round 0; but the IPM stalled at union I scale: off by default)
     cmd = [sys.executable, str(root / "search" / "strip_group_cert.py"), str(out), params["group"],
            str(params.get("thresh", 1e-6))]
     lines = []

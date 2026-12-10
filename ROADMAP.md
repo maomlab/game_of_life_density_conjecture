@@ -215,7 +215,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 
 | # | task | decides / stop when | status |
 |---|---|---|---|
-| X.2 | bisimulation quotient of the cycle part of the product graph; series reduction (Fourier–Motzkin on h orbits of in- or out-degree one) | adopt if ≥ 20 % fewer rows (D2, then H) | bisimulation ✗: every D2 cycle edge has its own weight form, so nothing merges (the depth-4 state pair determines the window history). **Series ◐**: 70 % of cycle vertices have in-degree 1; on the folded D2 LP it gives rows 69 997 → 47 772 and columns 52 275 → 30 053, and the IPM takes 56 s instead of 139 s (2.5×); with up to 8 rows on the other side 40 299 rows and **20 s (7×)**. End-to-end on D2 (`SERIES=2`): **exact certificate in round 0**. ☑ adopted (`SERIES=8`, default in `strip-union` units); union I: 2.45 M → 1.97 M rows |
+| X.2 | bisimulation quotient of the cycle part of the product graph; series reduction (Fourier–Motzkin on h orbits of in- or out-degree one) | adopt if ≥ 20 % fewer rows (D2, then H) | bisimulation ✗: every D2 cycle edge has its own weight form, so nothing merges (the depth-4 state pair determines the window history). **Series ◐**: 70 % of cycle vertices have in-degree 1; on the folded D2 LP it gives rows 69 997 → 47 772 and columns 52 275 → 30 053, and the IPM takes 56 s instead of 139 s (2.5×); with up to 8 rows on the other side 40 299 rows and **20 s (7×)**. End-to-end on D2 (`SERIES=2`): **exact certificate in round 0**. ◐ adopted, then **withdrawn as default**: at `SERIES=8` the IPM ended "Unknown" on union I (2.45 M → 1.97 M rows) and on H + 0db6d, which the unreduced LP solves; under investigation |
 | X.5 | looser IPM stop (`HIGHS_OPTS`) | the loosest tolerance whose T̂ still rounds to an exact certificate in round 0 on D2 and H | ✗ small: on D2 the last 15 of 48 IPX iterations (gap 2 → 3·10⁻⁹) take 22 % of the time; HiGHS IPX solves its Newton systems by preconditioned CG, so the α ≈ 2 exponent belongs to IPX |
 | X.4 | working-set centre LP; first test conj:inherit on D2 ⊂ D ⊂ H | adopt if the total time is below half the folded LP's | ☐ |
 | X.1 | colour refinement of the folded LP | adopt if ≥ 1.3× fewer classes than orbits | ✗ 1.001× on D2 (69 997 → 69 949 rows): no fractional symmetry beyond the two symmetries |
@@ -276,7 +276,7 @@ generates the script; the user submits it). Queue as of 2026-12-11:
 | `87_strip_ext_A3_depths` | depth 2: 0.0125 exact; depth 3 timed out (floating 0.0057) | do not resubmit |
 | `11`, `12`, `20`, `22` | thin LPs | `22` (classes used at 3×7) feeds F.1; the others only if idle |
 | `93_strip_skel_A3` | new (2026-12-11) | **submit** (bigmem, `--max-hours 48 --chain 1`): depth-4 skeleton sizes of H + C2, H + 0c663, H + 08e47 and A3 (162) |
-| `94_strip_union_A3` | new (2026-12-11) | **submit** (bigmem 900 GB, one job, longest wall time allowed): the A3 sector certificate, depth 4 × AC{5555, aaaa}, `SCC_ONLY` + `SYM` + `SERIES` + warm exact check |
+| `94_strip_union_A3` | new (2026-12-11) | **submit** (bigmem 900 GB, one job, longest wall time allowed): the A3 sector certificate, depth 4 × AC{5555, aaaa}, `SCC_ONLY` + `SYM` + warm exact check (`SERIES` off) |
 | `90`, `92` | not submitted | do not submit: union I runs locally, union H is in Lean |
 | `91` | not submitted | test of `lean-blocks` before the A3 kernel check |
 
