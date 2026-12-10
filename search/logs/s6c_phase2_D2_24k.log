@@ -1,0 +1,13 @@
+phase 1 point: folded min slack -1.33e-05; |C| = 26649 of 69997 rows (slack < 100 eps), 31486 free columns (0s)
+phase 2 LP (26649 rows, 31486 + 26649 columns): Primal infeasible or unbounded (441s)
+new point: min folded slack on C -2.78e+00, outside C -2.25e+00; max |move| 2.09e+00
+|T^| 113067; |T exact| 55011; T^ minus T 86870; T minus T^ 28814; band (eps2/10, eps2) 100; min checked slack -2.78e+00
+507291 interior edges; dual > 0.5: 113067; reduced cost on them: max 4.92e-06; edges with reduced cost < 1e-6: 226668
+exact check on 255898 of 507993 step edges (those on cycles)
+system: 113067 equations, 100906 h unknowns, 39445 phi unknowns (1s)
+rank 95304 (h pivots 87471, phi pivots 7833); max row length 275 (5s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 7.72e+00 (21s)
+round 0: |T^| = 113067; EXACT slack 117717599/83886080 = 1.403e+00 (target 0; certified True) (1043s)
+  binding cycles: 5 edges, 1 not in T^; adding them
+system: 113068 equations, 100906 h unknowns, 39445 phi unknowns (1043s)
+rank 95305 (h pivots 87471, phi pivots 7834); max row length 275 (1048s)

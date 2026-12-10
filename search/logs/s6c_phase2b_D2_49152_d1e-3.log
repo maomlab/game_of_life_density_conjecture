@@ -1,0 +1,6 @@
+phase 1 point: folded min slack -3.02e-06; |C| = 26654 of 69997 rows (slack < 100 eps), LP rows 48931, 31496 free columns (21901 h) (0s)
+trust box +-0.001 on 9595 letter columns; 21901 h columns free
+phase 2 LP (48931 rows, 31496 + 48931 columns): Optimal (18s)
+new point: min folded slack on C -1.14e-13, outside C 8.88e-03; max |move| 1.00e+03
+unfolded checked rows in C: 255898; T exact inside C: 55011 of 55011
+|T^| 55011; |T exact| 55011; T^ minus T 0; T minus T^ 0; band (eps2/10, eps2) 0; min checked slack on C -8.98e-14

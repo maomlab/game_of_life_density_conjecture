@@ -1,0 +1,6 @@
+folded rows 69997: 13880 in T
+  it    4096  max |T residual| 1.94e+00 eps  min non-T slack 0.407 eps  non-T rows below eps/2 20  (20s)
+  it    8192  max |T residual| 2.41e-08 eps  min non-T slack 1.000 eps  non-T rows below eps/2 0  (38s)
+  pdhg it    9024  kkt 5.08e-13  primal 0.000000000  dual -0.000000000  pres 8.4e-14 dres 5.1e-13  eta 1.30e+00 omega 3.61e+00  restarts 23  0.004s/it  41s
+done: kkt 5.08e-13 after 9024 iterations (41s)
+  it    9024  max |T residual| 1.98e-10 eps  min non-T slack 1.000 eps  non-T rows below eps/2 0  (42s)

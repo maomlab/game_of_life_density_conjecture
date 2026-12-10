@@ -1,0 +1,26 @@
+phase 1 point: folded min slack -1.33e-05; |C| = 26649 of 69997 rows (slack < 100 eps), 31486 free columns (0s)
+trust box +-0.001 on 9592 letter columns; 21894 h columns free
+phase 2 LP (26649 rows, 31486 + 26649 columns): Optimal (12s)
+new point: min folded slack on C -1.14e-13, outside C -2.00e+03; max |move| 1.00e+03
+|T^| 99890; |T exact| 55011; T^ minus T 44879; T minus T^ 0; band (eps2/10, eps2) 0; min checked slack -2.00e+03
+507291 interior edges; dual > 0.5: 99890; reduced cost on them: max 1.04e-13; edges with reduced cost < 1e-6: 209131
+exact check on 255898 of 507993 step edges (those on cycles)
+system: 99890 equations, 86575 h unknowns, 39697 phi unknowns (1s)
+  mod-p elimination: 5000 pivots, max row 166 (1s)
+  mod-p elimination: 10000 pivots, max row 269 (1s)
+  mod-p elimination: 15000 pivots, max row 321 (2s)
+  mod-p elimination: 20000 pivots, max row 321 (2s)
+  mod-p elimination: 25000 pivots, max row 347 (3s)
+  mod-p elimination: 30000 pivots, max row 424 (4s)
+  mod-p elimination: 35000 pivots, max row 424 (6s)
+  mod-p elimination: 40000 pivots, max row 424 (6s)
+  mod-p elimination: 45000 pivots, max row 460 (7s)
+  mod-p elimination: 50000 pivots, max row 460 (8s)
+  mod-p elimination: 55000 pivots, max row 460 (8s)
+  mod-p elimination: 60000 pivots, max row 460 (9s)
+  mod-p elimination: 65000 pivots, max row 460 (9s)
+  mod-p elimination: 70000 pivots, max row 460 (10s)
+  mod-p elimination: 75000 pivots, max row 460 (10s)
+  mod-p elimination: 80000 pivots, max row 460 (11s)
+  mod-p elimination: 85000 pivots, max row 460 (11s)
+rank 85687 (h pivots 76051, phi pivots 9636); max row length 460 (12s)

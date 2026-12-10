@@ -1,0 +1,6 @@
+phase 1 point: folded min slack -3.12e-04; |C| = 26623 of 69997 rows (slack < 100 eps), LP rows 48903, 31457 free columns (21874 h) (0s)
+trust box +-0.0001 on 9583 letter columns; 21874 h columns free
+phase 2 LP (48903 rows, 31457 + 48903 columns): Primal infeasible or unbounded (46s)
+new point: min folded slack on C -2.88e+00, outside C -1.94e+00; max |move| 1.87e+00
+unfolded checked rows in C: 255898; T exact inside C: 55011 of 55011
+|T^| 112948; |T exact| 55011; T^ minus T 86945; T minus T^ 29008; band (eps2/10, eps2) 0; min checked slack on C -2.88e+00
