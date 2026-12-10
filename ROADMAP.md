@@ -265,7 +265,7 @@ folded into F.1); the discrepancy ratio (☑ no growth).
 ## 6. What the cluster is asked
 
 Units are in `hpc/units/`; status in `hpc/README.md`. Submission is manual (`hpc/submit.py`
-generates the script; the user submits it). Queue as of 2026-12-09:
+generates the script; the user submits it). Queue as of 2026-12-11:
 
 | unit | state | recommendation |
 |---|---|---|
@@ -275,8 +275,12 @@ generates the script; the user submits it). Queue as of 2026-12-09:
 | `84_strip_cegar_S69_ext2` | 0.50125 after 9 iterations | **cancel** (28294100–28294111): the 69-class theorem is proved exactly |
 | `87_strip_ext_A3_depths` | depth 2: 0.0125 exact; depth 3 timed out (floating 0.0057) | do not resubmit |
 | `11`, `12`, `20`, `22` | thin LPs | `22` (classes used at 3×7) feeds F.1; the others only if idle |
-| **new** `strip-union` units | centre LP + exact rounding for one union (I = H + 09c4e + 1cee7 first), one long job on a large-memory node | submit with `--max-hours 48` (the IPM does not resume) |
-| **new** `lean-blocks` units | parallel kernel checks of an exported certificate, ~20 blocks at once on the 700 GB node | after a test on a small certificate (the 69 classes) |
+| `93_strip_skel_A3` | new (2026-12-11) | **submit** (bigmem, `--max-hours 48 --chain 1`): depth-4 skeleton sizes of H + C2, H + 0c663, H + 08e47 and A3 (162) |
+| `94_strip_union_A3` | new (2026-12-11) | **submit** (bigmem 900 GB, one job, longest wall time allowed): the A3 sector certificate, depth 4 × AC{5555, aaaa}, `SCC_ONLY` + `SYM` + `SERIES` + warm exact check |
+| `90`, `92` | not submitted | do not submit: union I runs locally, union H is in Lean |
+| `91` | not submitted | test of `lean-blocks` before the A3 kernel check |
+
+Details, and the track B units, are in `hpc/README.md` ("Status and what to do next").
 
 ## 7. Stopped lines
 
