@@ -8,11 +8,11 @@ Nothing is submitted automatically: you generate a job script, read it, and subm
 What each unit is for and in what order to submit them is in the next sections. How to set
 up, run, and bring results back starts at "One-time setup".
 
-## Status and what to do next (2026-12-10, night)
+## Status and what to do next (2026-12-11)
 
 The source is the `runs/` sync of 2026-12-10 (units `72`, `93` and `94` ingested) and the local work
 since; `ROADMAP.md` has the mathematics. **The main line is the A3 sector theorem (ROADMAP S.6).**
-Nothing needs submitting tonight: the next A3 unit is being written (see "Next").
+**Submit `95` now; submit `96` (A3) when `95` has come back exact** (see "Submit").
 
 ### What came back (2026-12-10)
 
@@ -49,25 +49,26 @@ Nothing needs submitting tonight: the next A3 unit is being written (see "Next")
   instead of the IPM. On D2 the IPM and CPU PDHG give the same tight set, and both round to an exact
   certificate in round 0. PDHG needs about 10⁵ iterations there.
 
-### Next (being written, not yet a unit)
+* **(2026-12-11) The three-phase first-order solve certifies union I exactly, with no IPM**
+  (ROADMAP S.6c; `search/strip_eps3.py`, `EPS3=1`, unit param `eps3`):
+  1. ε-interior PDHG for 8 192 iterations: a rough point;
+  2. the ε-LP on the rows with slack < 100 ε at that point (union I: 3 % of the rows). Its tight set is
+     exactly the tight set T of the full LP;
+  3. PDHG on A_T y = b_T, A_N y ≤ b_N − ε (about 5 k iterations).
 
-The A3 certificate needs a pipeline that never forms the LP in scipy:
-
-1. the product arrays from the C builder (about 20 bytes per edge, 30 GB);
-2. a **matrix-free ε-interior PDHG on the GPU** over the 1.05·10⁹ cycle edges. A row reads two h
-   values and two letter potentials. About 40 GB of edge data, so one H200 holds it; a few
-   hundredths of a second per iteration if bandwidth-bound;
-3. exact rounding on the tight set in C;
-4. the exact check by `csrc/cycle_sep2.c` (about 37 GB).
-
-Before A3, the same unit should run on union I or H + 0c663 (known answers) as a test at scale.
+  Then the exact rounding, in round 0. On D2 and on union I (35× larger) the iteration counts were
+  the same. The IPM route took 8.3 h on union I. The A3 LP fits on one H200 in the new lean storage
+  (int32 indices, float32 coefficients, chunked products): about 25 GB of matrix and 50 GB of
+  vectors.
 
 ### Submit
 
 | unit | kind | queue | resources | submit as | what it decides |
 |---|---|---|---|---|---|
 | `91_lean_blocks_S69d4` | lean-blocks | bigmem | 22 CPUs, 600 GB, 4 h | `--max-hours 4 --chain 1` | a test of the `lean-blocks` kind on the smallest certificate (69 classes, 28 blocks). It is needed before the A3 certificate is kernel-checked on the cluster, so submit it whenever the node is free |
-| ~~`94_strip_union_A3`~~ | | | | **do not resubmit** | OOM at 900 GB building the folded LP (above); replaced by the matrix-free route |
+| `95_strip_eps3_I` | strip-union | gpu | 1 GPU, 8 CPUs, 120 GB, 8 h | one job (`--max-hours 8`) | **first**: the A3 route on union I (known answer: `search/logs/S_unionI_d4_exact.npz`) on a GPU. It checks the CUDA path and gives the timings for `96`. Expected: `union_I_eps3_exact.npz`, exact in round 0, in about 1 h |
+| `96_strip_eps3_A3` | strip-union | gpu | 1 H200, 16 CPUs, 900 GB, 72 h | one job (`--max-hours 72`), **after `95` is exact** | **the A3 sector certificate.** Same build and fold as `94` (~4.5 h, under 900 GB), then the three-phase solve on the GPU, the exact rounding and the exact check. The LP point is saved (`union_A3_eps3_lpx.npy`) before the rounding, so a failure there does not lose the solve |
+| ~~`94_strip_union_A3`~~ | | | | **do not resubmit** | OOM at 900 GB after the fold (above); replaced by `96` |
 
 ### Running units: keep, finish or cancel
 
@@ -86,8 +87,8 @@ Finished since the last README update: `72_hb_tori_49_56` (all 144 UNSAT), `93_s
 
 ### Bringing results back
 
-`rsync` the run directories into `runs/` and ingest, as before. For an A3 certificate, the files
-`union_A3_d4w_exact.npz` and `union_A3_d4w_classes.json` are what the Lean export needs; the
+`rsync` the run directories into `runs/` and ingest, as before. For the A3 certificate, the files
+`union_A3_eps3_exact.npz` and `union_A3_eps3_classes.json` (from `96`) are what the Lean export needs; the
 exporters support the word factor with `WORDS=5555,aaaa` (`search/strip_lean_export2.py`,
 `search/strip_lean_alive_export.py`).
 

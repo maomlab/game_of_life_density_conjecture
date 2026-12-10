@@ -1,0 +1,25 @@
+{
+ "id": "strip-eps3-I",
+ "kind": "strip-union",
+ "why": "Roadmap S.6c, the test at scale of the A3 route: union I (146 classes, folded LP 2 454 366 rows) by the three-phase first-order solve (search/strip_eps3.py, EPS3=1) on one GPU, no IPM. Phase 1: eps-interior PDHG (eps 1e-4, slack as a row function) for 8 192 iterations; phase 2: the eps-LP on C = {slack < 100 eps} (3 % of the rows), whose tight set is exactly T; phase 3: A_T y = b_T, A_N y <= b_N - eps by PDHG; exact rounding and check. On the laptop (CPU) this certified union I exactly in round 0 (phases ~25 min; the IPM route took 8.3 h). Checks the GPU path and the timings before 96 (A3). Output union_I_eps3_exact.npz, to compare with search/logs/S_unionI_d4_exact.npz (same classes).",
+ "params": {
+  "base_classes": "search/logs/S_unionH_d4_classes.json",
+  "base_cert": "search/logs/S_unionH_d4_exact.npz",
+  "group": "09c4e+1cee7",
+  "name": "union_I_eps3",
+  "fallback": "center",
+  "skip_restricted": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "eps3": true,
+  "skip_carry": true
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 120,
+  "hours": 8
+ }
+}

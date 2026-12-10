@@ -236,7 +236,7 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
         res = S._linprog(np.zeros(nvar), A_c, rhs_c, lo, hi, 'highspy-ipm')
     print(f'center LP (eta = 0, zero objective): {res.message} ({time.time() - t0:.0f}s)', flush=True)
     if res.status == 0:
-        sl_ = rhs[:m] - A[:m] @ np.asarray(res.x)
+        sl_ = rhs[:m] - (A @ np.asarray(res.x))[:m]      # (no copy of A[:m]: 1.5e9 rows at A3)
         tt_ = float(os.environ['EPS_INTERIOR']) / 2 if os.environ.get('EPS_INTERIOR') else 1e-9
         res.ineqlin.marginals = -np.where(step & (PA.chi != 127) & keep[:m] & (sl_ < tt_), 1.0, 0.0)
         thresh = 0.5
