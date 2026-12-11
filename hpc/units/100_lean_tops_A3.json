@@ -1,0 +1,22 @@
+{
+ "id": "lean-tops-A3",
+ "kind": "lean-blocks",
+ "why": "Roadmap S.6d: the A3 sector theorem in Lean (162 classes, depth-4 skeleton x AC{5555, aaaa}, K = 3.66e6; ~1.8e8 product vertices, 1.49e9 edges). Step 4 of 4: the top modules (StripA3d4Edges chains the block files, StripA3aSound, Density, Classes, Sector) and the axiom audit of StripRegular.A3d4_sector_density_half. Submit after all four parts of 99 are complete.",
+ "params": {
+  "manifest": "GolDensity/StripA3d4.manifest.json",
+  "omit": [
+   "shards",
+   "pre",
+   "blocks"
+  ],
+  "jobs": 1,
+  "threads": 4
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 4,
+  "mem_gb": 200,
+  "hours": 8,
+  "image": "lean"
+ }
+}

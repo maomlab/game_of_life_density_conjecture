@@ -901,12 +901,21 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
     modules (``pre``, built one at a time), and the top modules only when every block has built.
     params: shards [..] (built in parallel first, shard_jobs at a time), pre [..], blocks [..], tops [..],
     jobs (default 8), threads (LEAN_NUM_THREADS per process, default 1), axioms [theorem names to audit
-    after the tops].  Resumable: lake skips built modules,
+    after the tops]; or manifest (a JSON with those lists, relative to the repository; listed params
+    override it, omit [names] drops some), blocks_slice [i, n] (every n-th block from the i-th).  Resumable: lake skips built modules,
     and finished blocks are recorded; no new block starts in the last 40 minutes before the deadline."""
     import concurrent.futures as cf
     import resource  # noqa: F401  (os.wait4 returns a struct_rusage)
 
     root = _repo_root(params)
+    if params.get("manifest"):              # (2026-12-11) module lists written by a strip-lean-export unit
+        man = json.loads((root / params["manifest"]).read_text())
+        params = {**{k: man[k] for k in ("shards", "pre", "blocks", "tops", "axioms") if k in man}, **params}
+        for k in params.get("omit", []):    # e.g. omit ["tops"] in a job that builds a slice of the blocks
+            params.pop(k, None)
+    if params.get("blocks_slice"):          # [i, n]: every n-th block from the i-th, for parallel jobs
+        i, n = params["blocks_slice"]
+        params = {**params, "blocks": params["blocks"][i::n]}
     env = dict(os.environ, LEAN_NUM_THREADS=str(params.get("threads", 1)))
     lake = shutil.which("lake") or str(Path.home() / ".elan" / "bin" / "lake")
     save_partial = params.get("_save_partial") or (lambda outcome: None)
@@ -964,11 +973,14 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
             note(build(mod))
             if not rec[mod]["ok"]:
                 return {"modules": list(rec.values()), "all_ok": False, "failed": mod}
-    pool(params["blocks"], int(params.get("jobs", 8)), "blocks")
-    blocks_ok = all(rec.get(m, {}).get("ok") for m in params["blocks"])
+    pool(params.get("blocks", []), int(params.get("jobs", 8)), "blocks")
+    blocks_ok = all(rec.get(m, {}).get("ok") for m in params.get("blocks", []))
     out = {"modules": list(rec.values()), "blocks_ok": blocks_ok}
     if not blocks_ok:
         out["all_ok"] = False
+        return out
+    if not params.get("tops"):               # a slice of the blocks: its blocks are the result
+        out["all_ok"] = blocks_ok
         return out
     for mod in params.get("tops", []):
         if mod not in rec:
@@ -987,6 +999,67 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
         out["audit"] = {"ok": r.returncode == 0 and len(lines) == len(params["axioms"]) and not bad,
                         "lines": lines, "nonstandard": bad}
         log(f"axiom audit: {out['audit']}")
+    return out
+
+
+def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
+    """Export an exact strip certificate to Lean at scale (roadmap S.6d, 2026-12-11):
+    search/strip_lean_export3.py (the certificate, sharded), search/strip_lean_alive_export.py (the
+    soundness of the skeleton) and search/strip_lean_sector_gen.py (density and sector theorems), into
+    GolDensity/ of the checkout, and a manifest of the modules for lean-blocks units.
+    params: name (certificate modules Strip<name>*), alive (Strip<alive>*), classes, cert (paths
+    relative to the repository, absolute, or "runs:<unit id>/<file>" for an earlier unit's output),
+    words ("5555,aaaa" or ""), depth (4), chunk_bits (16384), shard_mb
+    (32), block (1024), per_file (8), desc.  Output: manifest.json (also written to manifest_path,
+    relative to the repository, default GolDensity/Strip<name>.manifest.json)."""
+    import re
+    root = _repo_root(params)
+    name, alive = params["name"], params["alive"]
+
+    def resolve(path):                       # "runs:<unit id>/<file>": the output of an earlier unit
+        if path.startswith("runs:"):
+            return str(outdir.parent / path[5:])
+        return str(Path(path) if Path(path).is_absolute() else root / path)
+    classes, cert = resolve(params["classes"]), resolve(params["cert"])
+    env = dict(os.environ, CHUNK_BITS=str(params.get("chunk_bits", 16384)),
+               SHARD_MB=str(params.get("shard_mb", 32)), BLOCK=str(params.get("block", 1024)),
+               PER_FILE=str(params.get("per_file", 8)), STRIP_CLASSES=classes, PACK="2",
+               DESC=params.get("desc", f"the window classes of `{classes}`"))
+    env.pop("WORDS", None)
+    if params.get("words"):
+        env["WORDS"] = params["words"]
+    depth = str(params.get("depth", 4))
+    steps = [("export3", [sys.executable, "search/strip_lean_export3.py", name, classes, cert, "GolDensity/", depth]),
+             ("alive", [sys.executable, "search/strip_lean_alive_export.py", alive, name, depth, "GolDensity/"]),
+             ("sector", [sys.executable, "search/strip_lean_sector_gen.py", name, alive, classes, "GolDensity/",
+                         env["DESC"]])]
+    out = {"steps": []}
+    for tag, cmd in steps:
+        t0 = time.time()
+        with open(outdir / f"{tag}.log", "w") as fh:
+            r = subprocess.run(cmd, cwd=root, env=env, stdout=fh, stderr=subprocess.STDOUT)
+        log(f"{tag}: exit {r.returncode} ({time.time() - t0:.0f}s)")
+        out["steps"].append({"step": tag, "ok": r.returncode == 0, "seconds": round(time.time() - t0)})
+        if r.returncode != 0:
+            out["all_ok"] = False
+            return out
+    files = sorted(os.listdir(root / "GolDensity"))
+    mods = lambda pat: sorted((f"GolDensity.{f[:-5]}" for f in files if re.fullmatch(pat, f)),  # noqa: E731
+                              key=lambda m: int(re.findall(r"\d+$", m)[0]))
+    man = {"shards": mods(rf"Strip{name}D\d+\.lean"),
+           "pre": [f"GolDensity.Strip{name}", f"GolDensity.Strip{alive}Data"],
+           "blocks": mods(rf"Strip{name}Blk\d+\.lean") + mods(rf"Strip{alive}Blk\d+\.lean"),
+           "tops": [f"GolDensity.Strip{name}Edges", f"GolDensity.Strip{alive}Sound", f"GolDensity.Strip{name}Density",
+                    f"GolDensity.Strip{name}Classes", f"GolDensity.Strip{name}Sector"],
+           "axioms": [f"StripRegular.{name}_sector_density_half"]}
+    text = json.dumps(man, indent=1)
+    (outdir / "manifest.json").write_text(text)
+    mp = params.get("manifest_path", f"GolDensity/Strip{name}.manifest.json")
+    (root / mp).write_text(text)
+    out.update(all_ok=True, manifest=mp, n_shards=len(man["shards"]), n_blocks=len(man["blocks"]),
+               source_gb=round(sum((root / "GolDensity" / f).stat().st_size for f in files
+                                   if f.startswith(f"Strip{name}") or f.startswith(f"Strip{alive}")) / 1e9, 2))
+    log(f"manifest {mp}: {out['n_shards']} shards, {out['n_blocks']} block files, {out['source_gb']} GB of source")
     return out
 
 
@@ -1069,6 +1142,7 @@ def unit_strip_skel_size(params: dict, outdir: Path, log) -> dict:
 KINDS = {
     "strip-skel-size": unit_strip_skel_size,
     "lean-blocks": unit_lean_blocks,
+    "strip-lean-export": unit_strip_lean_export,
     "strip-union": unit_strip_union,
     "selftest": unit_selftest,
     "pdhg-bench": unit_pdhg_bench,

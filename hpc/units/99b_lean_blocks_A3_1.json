@@ -1,0 +1,26 @@
+{
+ "id": "lean-blocks-A3-1",
+ "kind": "lean-blocks",
+ "why": "Roadmap S.6d: the A3 sector theorem in Lean (162 classes, depth-4 skeleton x AC{5555, aaaa}, K = 3.66e6; ~1.8e8 product vertices, 1.49e9 edges). Step 3 of 4, part 2 of 4: kernel-check every fourth block file (blocks_slice [1, 4]), 22 at a time. The four parts are independent: submit them together after 98 (they only read the data modules). Expected ~100 CPU-h each (~5 h on 22 cores; measured 2.6 ms a vertex on 69 + 0db6d, deeper tables and ~8 edges a vertex at A3). Resumable: chain with --max-hours.",
+ "params": {
+  "manifest": "GolDensity/StripA3d4.manifest.json",
+  "omit": [
+   "shards",
+   "pre",
+   "tops"
+  ],
+  "blocks_slice": [
+   1,
+   4
+  ],
+  "jobs": 22,
+  "threads": 1
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 24,
+  "mem_gb": 660,
+  "hours": 24,
+  "image": "lean"
+ }
+}

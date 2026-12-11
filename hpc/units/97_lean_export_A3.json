@@ -1,0 +1,25 @@
+{
+ "id": "lean-export-A3",
+ "kind": "strip-lean-export",
+ "why": "Roadmap S.6d: the A3 sector theorem in Lean (162 classes, depth-4 skeleton x AC{5555, aaaa}, K = 3.66e6; ~1.8e8 product vertices, 1.49e9 edges). Step 1 of 4: export the exact certificate of unit 96 (runs/strip-eps3-A3) with search/strip_lean_export3.py (vectorized, data in ~600 shard modules of 32 MB, noncomputable defs; tested end to end on 69 + 0db6d and union I), the soundness modules (strip_lean_alive_export.py) and the density/sector modules, into GolDensity/ of the checkout, and the module manifest GolDensity/StripA3d4.manifest.json for units 98-100. Submit after 96 is exact. Expected ~8 h (the skeleton with the word factor took 3.3 h in unit 94), ~200 GB peak, ~19 GB of Lean source.",
+ "params": {
+  "name": "A3d4",
+  "alive": "A3a",
+  "classes": "runs:strip-eps3-A3/union_A3_eps3_classes.json",
+  "cert": "runs:strip-eps3-A3/union_A3_eps3_exact.npz",
+  "words": "5555,aaaa",
+  "depth": 4,
+  "chunk_bits": 16384,
+  "shard_mb": 32,
+  "block": 1024,
+  "per_file": 32,
+  "desc": "The A3 union: the 69 classes of the 3×10 optimum and 93 more (162 window classes), with the word factor AC{5555, aaaa}"
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 8,
+  "mem_gb": 400,
+  "hours": 16,
+  "image": "compute"
+ }
+}

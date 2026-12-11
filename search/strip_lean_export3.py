@@ -192,16 +192,21 @@ def main(name, classes, cert, outdir, depth=4):
     PA = S.build_product_arrays(W_, sk)
     TOP, BOT = S._topbot()
     log(f'{len(W_)} windows, K {K}, {PA.nverts} vertices, {len(PA.src)} edges')
+    nverts = PA.nverts
 
     # potentials: shortest paths from the start (eta = 0), as strips.lean_form
-    st = PA.kind == 0
-    s, t, c = PA.src[st].astype(np.int64), PA.dst[st].astype(np.int64), PA.c[st].astype(np.int64)
-    k, kk, chi = PA.k[st].astype(np.int64), PA.kk[st].astype(np.int64), PA.chi[st].astype(np.int64)
-    w = phiD[kk, BOT[c]] - phiD[k, TOP[c]] - np.where(chi != 127, chi * D, 0)
-    d = bellman_ford(PA.nverts, s, t, w)
+    st = PA.kind == 0                        # (int32 indices: the A3 product has 1.5e9 edges)
+    s, t, c = PA.src[st], PA.dst[st], PA.c[st]
+    chi = PA.chi[st].astype(np.int64)
+    w = phiD[PA.kk[st], BOT[c]] - phiD[PA.k[st], TOP[c]] - np.where(chi != 127, chi * D, 0)
+    del chi, st
+    for a in ('src', 'dst', 'kind', 'k', 'kk', 'c', 'chi'):
+        setattr(PA, a, None)
+    d = bellman_ford(len(PA.vtype), s, t, w)
     vt = PA.vtype
     assert (d[vt >= 2] < INF).all()
     assert (d[s] + w >= d[t]).all()
+    del w
 
     # numbering of the vertices after two letters by their key
     v2 = np.flatnonzero((vt == 3) | (vt == 4))
@@ -213,14 +218,14 @@ def main(name, classes, cert, outdir, depth=4):
     v2, key = v2[o], key[o]
     assert (np.diff(key) > 0).all()
     nv = len(v2)
-    num = np.full(PA.nverts, -1, dtype=np.int64)
+    num = np.full(nverts, -1, dtype=np.int64)
     num[v2] = np.arange(nv)
     hv = d[v2]
     C = max(0, int((-d[vt == 4]).max()))
 
     # successors of the numbered vertices (sorted by letter), and of the '1' vertices
     e2 = (vt[s] == 3) | (vt[s] == 4)
-    es, ec, ej = num[s[e2]], c[e2], num[t[e2]]
+    es, ec, ej = num[s[e2]], c[e2].astype(np.int64), num[t[e2]]
     assert (ej >= 0).all()
     oe = np.lexsort((ec, es))
     es, ec, ej = es[oe], ec[oe], ej[oe]
@@ -238,7 +243,7 @@ def main(name, classes, cert, outdir, depth=4):
     R1keys = sorted(R1)
     e1 = vt[s] == 2
     firsts = {}
-    for sv, cv, tv in zip(s[e1].tolist(), c[e1].tolist(), t[e1].tolist()):
+    for sv, cv, tv in zip(s[e1].tolist(), c[e1].astype(np.int64).tolist(), t[e1].tolist()):
         firsts.setdefault(sv, []).append((cv, int(num[tv])))
     first_lists = [sorted(firsts.get(vid1.get(r, -1), [])) for r in R1keys]
 

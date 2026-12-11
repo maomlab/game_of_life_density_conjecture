@@ -137,7 +137,13 @@ namespace StripRegular
 
 {chr(10).join(t.lean_defs() for t in tables)}
 
+-- (2026-12-11) a section, so that the definitions which use a `noncomputable` certificate
+-- (search/strip_lean_export3.py) are marked `noncomputable` too; the rest still compile
+noncomputable section
+
 {(chr(10) + chr(10)).join(defs)}
+
+end
 
 {starts}
 
