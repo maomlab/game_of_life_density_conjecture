@@ -1004,8 +1004,8 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
 
 def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
     """Export an exact strip certificate to Lean at scale (roadmap S.6d, 2026-12-11):
-    search/strip_lean_export3.py (the certificate, sharded), search/strip_lean_alive_export.py (the
-    soundness of the skeleton) and search/strip_lean_sector_gen.py (density and sector theorems), into
+    search/strip_lean_export3.py (the certificate, sharded) and search/strip_lean_alive_export.py (the
+    soundness of the skeleton), in one process by search/strip_lean_export_all.py, and search/strip_lean_sector_gen.py (density and sector theorems), into
     GolDensity/ of the checkout, and a manifest of the modules for lean-blocks units.
     params: name (certificate modules Strip<name>*), alive (Strip<alive>*), classes, cert (paths
     relative to the repository, absolute, or "runs:<unit id>/<file>" for an earlier unit's output),
@@ -1029,8 +1029,9 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
     if params.get("words"):
         env["WORDS"] = params["words"]
     depth = str(params.get("depth", 4))
-    steps = [("export3", [sys.executable, "search/strip_lean_export3.py", name, classes, cert, "GolDensity/", depth]),
-             ("alive", [sys.executable, "search/strip_lean_alive_export.py", alive, name, depth, "GolDensity/"]),
+    # one process for both exports: the skeleton is built once (search/strip_lean_export_all.py)
+    steps = [("export", [sys.executable, "search/strip_lean_export_all.py", name, alive, classes, cert,
+                         "GolDensity/", depth]),
              ("sector", [sys.executable, "search/strip_lean_sector_gen.py", name, alive, classes, "GolDensity/",
                          env["DESC"]])]
     out = {"steps": []}
