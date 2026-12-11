@@ -16,7 +16,7 @@ Outcomes: 'charged' (lower bound >= KMIN), 'weak' (feasible, bound < KMIN: send 
 fails' (the carried table has a positive cycle at t = 0: send to the LP; also when no cycle reads c,
 since c's windows change the extension pruning), 'capped' (feasible at TMAX: no cycle reads c in a way
 that matters), 'no cycle' (no cycle edge reads c and the carried table certifies A + c: eta = 0 there).
-usage: [DEPTH=4] [TMAX=1] [BITS=14] [KMIN=1e-3] python3 search/strip_kappa_triage.py OUT.jsonl BASE_CLASSES.json BASE_CERT.npz CLASS_HEX [...]"""
+usage: [DEPTH=4] [WORDS=...] [TMAX=1] [BITS=14] [KMIN=1e-3] python3 search/strip_kappa_triage.py OUT.jsonl BASE_CLASSES.json BASE_CERT.npz CLASS_HEX [...]"""
 import collections
 import json
 import os
@@ -164,7 +164,7 @@ def main(out, base_json, base_cert, *classes):
     phiD0, D = z['phiD'].astype(np.int64), int(z['D'])
     adm = np.flatnonzero(pairwin.admissible_table())
     W0 = np.intersect1d(pairwin.class_members(base), adm)
-    sk0 = S.product_skeleton(S.extension_skeleton(W0, depth, 'up'), S.extension_skeleton(W0, depth, 'down'))
+    sk0 = S.with_words_env(S.product_skeleton(S.extension_skeleton(W0, depth, 'up'), S.extension_skeleton(W0, depth, 'down')))
     T0 = S.skeleton_table(sk0)
     assert T0.shape[0] == phiD0.shape[0], 'base certificate does not match the base skeleton'
     done = set()

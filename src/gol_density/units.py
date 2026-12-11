@@ -1153,23 +1153,35 @@ def unit_strip_kappa_triage(params: dict, outdir: Path, log) -> dict:
     params: base_classes, base_cert (paths relative to the repository; default the 69-class core and
     its depth-4 exact certificate), classes ("glue:A3" = every admissible class outside A3, 2 942
     classes, or a list of hex codes), slice [i, n] (every n-th class from the i-th, for job arrays),
-    workers (parallel processes, default 8), depth (4), tmax, bits, kmin.  Each worker appends to
+    workers (parallel processes, default 8), depth (4), tmax, bits, kmin; words (the base
+    certificate's word factor); base paths may be "runs:<unit id>/<file>"; classes may be
+    "json:<path>" (a JSON list of codes).  Each worker appends to
     triage_w<k>.jsonl and skips classes already there, so a resubmission continues.  ~6 min a class
     at depth 4 on the 69 (search/logs/strip_kappa_triage_pilot.log).  Outcome: counts per triage
     outcome and the classes that need the LP (weak, carry fails)."""
     from . import allowed
     root = _repo_root(params)
-    base_cl = str(root / params.get("base_classes", "hpc/units/data/support_A2D_3x10.json"))
-    base_cert = str(root / params.get("base_cert", "results/local/S69_depth4_exact_certificate.npz"))
+
+    def resolve(path):                       # "runs:<unit id>/<file>": the output of an earlier unit
+        if path.startswith("runs:"):
+            return str(outdir.parent / path[5:])
+        return str(Path(path) if Path(path).is_absolute() else root / path)
+    base_cl = resolve(params.get("base_classes", "hpc/units/data/support_A2D_3x10.json"))
+    base_cert = resolve(params.get("base_cert", "results/local/S69_depth4_exact_certificate.npz"))
     spec = params.get("classes", "glue:A3")
     if isinstance(spec, str) and spec.startswith("glue:"):
         cls = [int(c) for c in allowed.glue_classes(spec.split(":", 1)[1])]
+    elif isinstance(spec, str) and spec.startswith("json:"):   # a JSON list of class codes
+        cls = [int(c) for c in json.loads(Path(resolve(spec[5:])).read_text())]
     else:
         cls = allowed.parse_classes(spec)
     i, n = params.get("slice", [0, 1])
     cls = sorted(cls)[int(i)::int(n)]
     nw = max(1, min(int(params.get("workers", 8)), len(cls)))
     env = dict(os.environ, PYTHONUNBUFFERED="1", DEPTH=str(params.get("depth", 4)))
+    env.pop("WORDS", None)
+    if params.get("words"):                  # the base certificate's word factor (A3: "5555,aaaa")
+        env["WORDS"] = str(params["words"])
     for k in ("tmax", "bits", "kmin"):
         if k in params:
             env[k.upper()] = str(params[k])
