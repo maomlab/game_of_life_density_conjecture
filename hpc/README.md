@@ -468,7 +468,18 @@ parameters are documented in `src/gol_density/units.py`:
 
 * `unit_thin_lp`, `unit_family_closure`, `unit_vperiod_closure`;
 * `unit_sat_cubes`, `unit_pdhg_bench`;
-* `unit_lean_build`, `unit_selftest`.
+* `unit_lean_build`, `unit_selftest`;
+* the strip-certificate kinds (2026-12):
+  * `strip-union`: an exact η = 0 certificate for a union of classes. Params: `base_classes`,
+    `base_cert`, `group`, `words` (the R.2 word factor), `scc_only`, `sym`, `eps3` (the three-phase
+    first-order solve, S.6c);
+  * `strip-skel-size`: sizes and SCCs of union skeletons;
+  * `strip-lean-export`: export a certificate to Lean. Params: `fast` (the mask checker,
+    StripCheck3) and `sym` (orbit checking, StripSym; one representative an edge orbit);
+  * `lean-blocks`: kernel-check the exported data and blocks (`blocks_slice` for job arrays);
+  * `strip-kappa-triage`: the F.1/K.1 defect-cost triage of classes against an exact core
+    certificate (`classes`: `glue:A3` or a hex list; `slice`, `workers`). Units `101` and `102` ran
+    locally (2026-12-11); `102` (the 69 + 90 union) has η > 0 and is a record, not a job.
 
 `gol-density thin-lp --help` and `gol-density closure --help` run the same code from the command
 line. Try a small instance locally first:

@@ -1,7 +1,7 @@
 {
  "id": "strip-union-69cf",
  "kind": "strip-union",
- "why": "Roadmap F.1/K.1: the 90 classes outside A3 that the triage (unit 101) could not settle against the 69-class core. None lies on a cycle with the core; each changes the extension pruning, so the carried core certificate fails on 69 + c. One union LP settles them all: a certificate for the 69 + 90 classes (depth 4, K = 43 334, 1.34 M product edges) covers every 69 + c. Three-phase first-order solve (eps3) and exact rounding, as for union I. Runs locally.",
+ "why": "Roadmap F.1/K.1: the 90 classes outside A3 that the triage (unit 101) could not settle against the 69-class core. None lies on a cycle with the core; each changes the extension pruning, so the carried core certificate fails on 69 + c. Planned as one union LP for all of them (69 + 90 classes, depth 4, K = 43 334, 1.34 M product edges). Ran locally 2026-12-11: eta = 0 is infeasible (IPM on the folded LP). 88 of the 90 are exact alone against the core; 0x03512 and 0x0caed each carry a depth-4 fake, also with the word factor AC{5555, aaaa}. A record, not a job: do not submit.",
  "params": {
   "base_classes": "hpc/units/data/support_A2D_3x10.json",
   "base_cert": "results/local/S69_depth4_exact_certificate.npz",
