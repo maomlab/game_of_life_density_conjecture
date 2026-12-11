@@ -12,14 +12,18 @@ up, run, and bring results back starts at "One-time setup".
 
 The source is the `runs/` sync of 2026-12-10 (units `72`, `93` and `94` ingested) and the local work
 since; `ROADMAP.md` has the mathematics. **The main line is the A3 sector theorem (ROADMAP S.6).**
-**`95` came back exact (2026-12-10, evening): submit `96` (A3) now** (see "Submit").
+**`96` came back exact (2026-12-11, evening): the A3 certificate exists. Submit the Lean chain now:
+`97` → `98` → `99a`–`99d` (together) → `100`** (see "Submit").
 
-**(2026-12-11, afternoon) Cancel job 28319478 (`96`), pull, and resubmit `96` unchanged.** Its phase 2
-point violates rows outside C (min slack −32 249 ε₂), so phase 3 diverges, and each round costs
-2.5 h. `search/strip_eps3.py` now adds the violated rows to C and redoes phase 2; phase 3 is
-skipped on the lean operator. From a rough start this rounds union I exactly in round 0 after two
-phase 2 rounds (7.6 min). Expect the build and fold (~1.1 h), then phase 1 (~30 min), then a few
-phase 2 rounds of ~5 min each.
+### What came back (2026-12-11, evening)
+
+* **`96_strip_eps3_A3`: exact η = 0 certificate for A3** (162 classes, depth 4 × AC{5555, aaaa};
+  job 28320099, 2.3 h). K = 3 659 951; 1 488 343 381 product edges, 1 048 824 572 on cycles; folded
+  LP 498 071 507 rows × 104 934 852 free columns (1.99·10⁹ nonzeros, one H200). Phase 1 8 192
+  iterations (28 min); phase 2 with row generation, 5 rounds (C 3.29 M → 3.39 M rows, min slack off T̂
+  −28 962 → +1.000 ε₂, 16 min); exact rounding in round 0: |T̂| = 101 389, rank 65 719, common
+  denominator 2^25; exact slack 0 on all 1.05·10⁹ cycle edges. The two earlier jobs (28317805,
+  28319478) failed in phase 3 and were cancelled.
 
 ### What came back (2026-12-10, evening)
 
@@ -93,10 +97,10 @@ phase 2 rounds of ~5 min each.
 | unit | kind | queue | resources | submit as | what it decides |
 |---|---|---|---|---|---|
 | `91_lean_blocks_S69d4` | lean-blocks | bigmem | 22 CPUs, 600 GB, 4 h | `--max-hours 4 --chain 1` | a test of the `lean-blocks` kind on the smallest certificate (69 classes, 28 blocks). It is needed before the A3 certificate is kernel-checked on the cluster, so submit it whenever the node is free |
-| `96_strip_eps3_A3` | strip-union | gpu | 1 H200, 16 CPUs, 900 GB, 72 h | one job (`--max-hours 72`), **now** (`95` is exact) | **the A3 sector certificate.** Same build and fold as `94` (~4.5 h, under 900 GB), then the three-phase solve on the GPU, the exact rounding and the exact check. The LP point is saved (`union_A3_eps3_lpx.npy`) before the rounding, so a failure there does not lose the solve |
-| `97_lean_export_A3` | strip-lean-export | bigmem | 8 CPUs, 400 GB, 16 h | one job, **after `96` is exact** | step 1 of 4 of **the A3 sector theorem in Lean**: exports `96`'s certificate (`runs:strip-eps3-A3/...`) with `search/strip_lean_export3.py` into `GolDensity/` of the checkout (~600 data shards of 32 MB, ~19 GB of source), the soundness and sector modules, and the manifest `GolDensity/StripA3d4.manifest.json`. ~8 h (the skeleton with the word factor took 3.3 h in `94`; it is built once for both exports) |
+| `96_strip_eps3_A3` | strip-union | gpu | 1 H200, 16 CPUs, 900 GB, 72 h | **done** (exact, 2026-12-11) | **the A3 sector certificate.** Same build and fold as `94` (~4.5 h, under 900 GB), then the three-phase solve on the GPU, the exact rounding and the exact check. The LP point is saved (`union_A3_eps3_lpx.npy`) before the rounding, so a failure there does not lose the solve |
+| `97_lean_export_A3` | strip-lean-export | bigmem | 8 CPUs, 400 GB, 16 h | one job, **now** (`96` is exact) | step 1 of 4 of **the A3 sector theorem in Lean**: exports `96`'s certificate (`runs:strip-eps3-A3/...`) with `search/strip_lean_export3.py` into `GolDensity/` of the checkout (~600 data shards of 32 MB, ~19 GB of source), the soundness and sector modules, and the manifest `GolDensity/StripA3d4.manifest.json`. ~8 h (the skeleton with the word factor took 3.3 h in `94`; it is built once for both exports) |
 | `98_lean_data_A3` | lean-blocks | bigmem | 24 CPUs, 660 GB, 8 h | one job, after `97` | step 2: the data shards, 22 at a time (~2 min each), then the top data modules |
-| `99a`–`99d_lean_blocks_A3_*` | lean-blocks | bigmem | 24 CPUs, 660 GB, 24 h each | **all four together**, after `98`; `--max-hours` chains are fine (resumable) | step 3: the kernel checks, every fourth block file each (`blocks_slice`). ~100 CPU-h each, from 2.6 ms a vertex measured on 69 + 0db6d (deeper tables and ~8 edges a vertex at A3: the first hours will calibrate) |
+| `99a`–`99d_lean_blocks_A3_*` | lean-blocks | bigmem | 24 CPUs, 660 GB, 24 h each | **all four together**, after `98`; `--max-hours` chains are fine (resumable) | step 3: the kernel checks, every fourth block file each (`blocks_slice`). ~15–25 CPU-h each from the measured orbit-format rates (union I: 4.2 ms a representative, S.6d); the first hours will calibrate |
 | `100_lean_tops_A3` | lean-blocks | bigmem | 4 CPUs, 200 GB, 8 h | after all four `99` parts are complete | step 4: `StripA3d4Edges`, the soundness, density, classes and sector modules, and the axiom audit of `A3d4_sector_density_half` |
 | ~~`94_strip_union_A3`~~ | | | | **do not resubmit** | OOM at 900 GB after the fold (above); replaced by `96` |
 

@@ -1,0 +1,30 @@
+host lh2500.arc-ts.umich.edu; job 28319478; commit de40f54deb76a717469971b6635c8aa1cbc76ad0; started 2026-12-11T14:05:33Z
+[       0s] unit strip-eps3-A3 (strip-union) started
+[       0s] job deadline in 72.0 h
+[     732s] WORDS 5555,aaaa: K 3659951
+[     759s] 18 classes, 1721 windows, K 3659951: 47662 states with one old partner (754s)
+[     759s] carried-over phi: exact eta = 0 False (755s)
+[    2209s] restricted LP (16336911 free letter potentials): skipped (2204s)
+[    2322s]   SCC_ONLY: 1048824572 of 1488343381 edges on cycles
+[    3845s]   SYM: {'nvar': 243315530, 'nred': 116147011, 'rows': 1048824573, 'rows_red': 498071507, 'phi_zero': 3983, 'psi_zero': 1731, 'fixed_s': 3389647, 'fixed_v': 1703}
+[    4105s] [eps3      96s] 498071507 folded rows, 104934852 free columns, 1991121688 nonzeros; storage torch.int32 / torch.float32
+[    5012s] [eps3    1003s] phase 1  pdhg it    4736  kkt 3.50e+00  primal -49798.530632029  dual -49829.047294398  pres 1.1e-01 dres 3.5e+00  eta 1.14e+00 omega 5.41e-01  restarts 9  0.191s/it  907s
+[    5687s] [eps3    1678s] phase 1: 8192 iterations, KKT 1.76e+00; |C| = 3300940 rows with slack < 100 eps (min slack -1.5e-02)
+[    5946s] [eps3    1938s] phase 2  pdhg it  126400  kkt 9.33e-10  primal -32.690740000  dual -32.690740000  pres 6.4e-14 dres 9.3e-10  eta 1.13e+00 omega 1.52e+04  restarts 31  0.002s/it  256s
+[    5947s] [eps3    1938s] phase 2: 126400 iterations, KKT 9.33e-10 on 3300940 rows x 6095465 columns; T^ 31866 rows, band 0, min slack -2.9e-15
+[    5961s] [eps3    1952s] phase 2 point on all rows: max |T^ residual| 6.22e-10 eps2, min slack off T^ -32249.371 eps2
+[    6869s] [eps3    2860s] phase 3  pdhg it    4992  kkt 1.49e+00  primal 0.000000000  dual -0.407282784  pres 1.4e-02 dres 1.5e+00  eta 1.04e+00 omega 5.66e+00  restarts 9  0.181s/it  905s
+[    7772s] [eps3    3763s] phase 3  pdhg it    9984  kkt 2.83e+00  primal 0.000000000  dual -0.996800830  pres 1.0e-02 dres 2.8e+00  eta 1.16e+00 omega 7.76e+00  restarts 10  0.181s/it  1808s
+[    8674s] [eps3    4665s] phase 3  pdhg it   14976  kkt 3.41e+00  primal 0.000000000  dual -2.671546106  pres 7.0e-03 dres 3.4e+00  eta 1.37e+00 omega 9.24e+00  restarts 11  0.181s/it  2710s
+[    9575s] [eps3    5567s] phase 3  pdhg it   19968  kkt 1.66e+00  primal 0.000000000  dual -4.052925454  pres 4.1e-03 dres 1.7e+00  eta 1.23e+00 omega 8.71e+00  restarts 12  0.181s/it  3612s
+[   10478s] [eps3    6469s] phase 3  pdhg it   24960  kkt 8.64e-01  primal 0.000000000  dual -4.880753023  pres 3.5e-03 dres 8.6e-01  eta 1.24e+00 omega 9.96e+00  restarts 14  0.181s/it  4514s
+[   11381s] [eps3    7372s] phase 3  pdhg it   29952  kkt 8.99e-01  primal 0.000000000  dual -4.899768676  pres 3.2e-03 dres 9.0e-01  eta 1.36e+00 omega 9.96e+00  restarts 14  0.181s/it  5417s
+[   12284s] [eps3    8275s] phase 3  pdhg it   34944  kkt 9.05e-01  primal 0.000000000  dual -4.998732485  pres 3.1e-03 dres 9.1e-01  eta 1.33e+00 omega 9.96e+00  restarts 14  0.181s/it  6320s
+[   13187s] [eps3    9179s] phase 3  pdhg it   39936  kkt 9.63e-01  primal 0.000000000  dual -5.001857959  pres 2.9e-03 dres 9.6e-01  eta 1.18e+00 omega 1.11e+01  restarts 15  0.181s/it  7224s
+[   14091s] [eps3   10082s] phase 3  pdhg it   44928  kkt 8.37e-01  primal 0.000000000  dual -3.979074218  pres 2.7e-03 dres 8.4e-01  eta 1.01e+00 omega 1.11e+01  restarts 15  0.181s/it  8127s
+[   14994s] [eps3   10986s] phase 3  pdhg it   49920  kkt 7.71e-01  primal 0.000000000  dual -3.362726590  pres 2.5e-03 dres 7.5e-01  eta 1.03e+00 omega 1.11e+01  restarts 15  0.181s/it  9031s
+[   15025s] [eps3   11017s] phase 3: 50000 iterations, KKT 7.70e-01; max |T^ residual| 1.59e+00 eps, min slack off T^ -1.011 eps
+[   15025s] [eps3   11017s] phase 3 did not converge: C probably misses part of T; phase 1 continues (8192 -> 16384)
+[   15933s] [eps3   11924s] phase 1  pdhg it   12928  kkt 3.94e-01  primal -49804.403578093  dual -49807.730394638  pres 3.6e-02 dres 3.9e-01  eta 1.02e+00 omega 5.01e-01  restarts 3  0.070s/it  907s
+[   16607s] [eps3   12598s] phase 1: 16384 iterations, KKT 1.97e-01; |C| = 3342721 rows with slack < 100 eps (min slack -5.5e-04)
+[2026-12-11T13:49:50.522] error: *** JOB 28319478 ON lh2500 CANCELLED AT 2026-12-11T13:49:50 DUE to SIGNAL Terminated ***

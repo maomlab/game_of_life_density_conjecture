@@ -1,0 +1,69 @@
+host lh2500.arc-ts.umich.edu; job 28317805; commit b6ddd07d5944931753a1dc27480dc42841cb7544; started 2026-12-11T01:47:01Z
+[       0s] unit strip-eps3-A3 (strip-union) started
+[       0s] job deadline in 72.0 h
+[     736s] WORDS 5555,aaaa: K 3659951
+[     763s] 18 classes, 1721 windows, K 3659951: 47662 states with one old partner (760s)
+[     763s] carried-over phi: exact eta = 0 False (760s)
+[    2259s] restricted LP (16336911 free letter potentials): skipped (2256s)
+[    2371s]   SCC_ONLY: 1048824572 of 1488343381 edges on cycles
+[    3877s]   SYM: {'nvar': 243315530, 'nred': 116147011, 'rows': 1048824573, 'rows_red': 498071507, 'phi_zero': 3983, 'psi_zero': 1731, 'fixed_s': 3389647, 'fixed_v': 1703}
+[    4140s] [eps3     100s] 498071507 folded rows, 104934852 free columns, 1991121688 nonzeros; storage torch.int32 / torch.float32
+[    5048s] [eps3    1008s] phase 1  pdhg it    4736  kkt 3.81e+00  primal -49793.280430505  dual -49831.632963854  pres 1.2e-01 dres 3.8e+00  eta 1.26e+00 omega 6.42e-01  restarts 9  0.191s/it  908s
+[    5724s] [eps3    1684s] phase 1: 8192 iterations, KKT 2.31e+00; |C| = 3252166 rows with slack < 100 eps (min slack -9.6e-03)
+[    5922s] [eps3    1882s] phase 2  pdhg it   95552  kkt 9.19e-10  primal -32.237420000  dual -32.237419998  pres 9.5e-14 dres 9.2e-10  eta 1.23e+00 omega 2.05e+04  restarts 30  0.002s/it  194s
+[    5922s] [eps3    1882s] phase 2: 95552 iterations, KKT 9.19e-10 on 3252166 rows x 6039708 columns; T^ 28424 rows, band 0, min slack -5.8e-15
+[    6831s] [eps3    2791s] phase 3  pdhg it    4992  kkt 9.87e+00  primal 0.000000000  dual -15.928936443  pres 2.5e-02 dres 9.9e+00  eta 1.34e+00 omega 1.44e+01  restarts 9  0.181s/it  907s
+[    7735s] [eps3    3695s] phase 3  pdhg it    9984  kkt 9.04e+00  primal 0.000000000  dual -43.297496720  pres 2.0e-02 dres 9.0e+00  eta 1.02e+00 omega 3.30e+01  restarts 11  0.181s/it  1811s
+[    8640s] [eps3    4600s] phase 3  pdhg it   14976  kkt 1.34e+01  primal 0.000000000  dual -78.404911842  pres 1.7e-02 dres 1.3e+01  eta 1.08e+00 omega 4.44e+01  restarts 12  0.181s/it  2715s
+[    9543s] [eps3    5503s] phase 3  pdhg it   19968  kkt 1.78e+01  primal 0.000000000  dual -104.212205405  pres 1.4e-02 dres 1.8e+01  eta 1.04e+00 omega 4.44e+01  restarts 12  0.181s/it  3618s
+[   10446s] [eps3    6406s] phase 3  pdhg it   24960  kkt 2.31e+01  primal 0.000000000  dual -114.256461372  pres 1.1e-02 dres 2.3e+01  eta 1.04e+00 omega 4.89e+01  restarts 13  0.181s/it  4521s
+[   11349s] [eps3    7309s] phase 3  pdhg it   29952  kkt 2.38e+01  primal 0.000000000  dual -113.933983742  pres 8.3e-03 dres 2.4e+01  eta 9.84e-01 omega 4.89e+01  restarts 13  0.181s/it  5424s
+[   12252s] [eps3    8212s] phase 3  pdhg it   34944  kkt 9.34e+00  primal 0.000000000  dual -54.378609277  pres 5.4e-03 dres 9.3e+00  eta 1.12e+00 omega 4.01e+01  restarts 14  0.181s/it  6327s
+[   13154s] [eps3    9114s] phase 3  pdhg it   39936  kkt 8.06e+00  primal 0.000000000  dual -44.235339280  pres 4.1e-03 dres 8.1e+00  eta 1.25e+00 omega 3.66e+01  restarts 15  0.181s/it  7230s
+[   14058s] [eps3   10018s] phase 3  pdhg it   44928  kkt 7.82e+00  primal 0.000000000  dual -39.906734611  pres 3.7e-03 dres 7.8e+00  eta 1.26e+00 omega 3.66e+01  restarts 15  0.181s/it  8134s
+[   14962s] [eps3   10922s] phase 3  pdhg it   49920  kkt 5.81e+00  primal 0.000000000  dual -24.144588716  pres 3.9e-03 dres 5.8e+00  eta 1.24e+00 omega 3.20e+01  restarts 16  0.181s/it  9037s
+[   14994s] [eps3   10954s] phase 3: 50000 iterations, KKT 5.66e+00; max |T^ residual| 1.70e+00 eps, min slack off T^ -2.351 eps
+[   14994s] [eps3   10954s] phase 3 did not converge: C probably misses part of T; phase 1 continues (8192 -> 16384)
+[   15903s] [eps3   11863s] phase 1  pdhg it   12928  kkt 6.95e-01  primal -49804.885573220  dual -49810.125915442  pres 3.5e-02 dres 7.0e-01  eta 1.14e+00 omega 4.47e-01  restarts 1  0.070s/it  909s
+[   16579s] [eps3   12539s] phase 1: 16384 iterations, KKT 2.64e-01; |C| = 3326958 rows with slack < 100 eps (min slack -1.5e-03)
+[   16961s] [eps3   12921s] phase 2  pdhg it  186944  kkt 9.38e-10  primal -32.914950000  dual -32.914949997  pres 9.1e-14 dres 9.4e-10  eta 1.17e+00 omega 3.14e+04  restarts 33  0.002s/it  377s
+[   16961s] [eps3   12921s] phase 2: 186944 iterations, KKT 9.38e-10 on 3326958 rows x 6112714 columns; T^ 35463 rows, band 0, min slack -1.2e-14
+[   17870s] [eps3   13830s] phase 3  pdhg it    4992  kkt 1.10e-01  primal 0.000000000  dual -0.123714836  pres 3.0e-03 dres 7.1e-02  eta 1.32e+00 omega 7.25e+00  restarts 9  0.181s/it  906s
+[   18774s] [eps3   14734s] phase 3  pdhg it    9984  kkt 2.51e-01  primal 0.000000000  dual -0.334423164  pres 2.7e-03 dres 1.5e-01  eta 1.25e+00 omega 1.39e+01  restarts 10  0.181s/it  1810s
+[   19677s] [eps3   15637s] phase 3  pdhg it   14976  kkt 4.37e-01  primal 0.000000000  dual -0.775040616  pres 2.6e-03 dres 3.3e-01  eta 9.71e-01 omega 2.61e+01  restarts 11  0.181s/it  2713s
+[   20580s] [eps3   16540s] phase 3  pdhg it   19968  kkt 6.28e-01  primal 0.000000000  dual -1.443983736  pres 2.5e-03 dres 6.3e-01  eta 9.98e-01 omega 5.28e+01  restarts 12  0.181s/it  3617s
+[   21485s] [eps3   17445s] phase 3  pdhg it   24960  kkt 8.74e-01  primal 0.000000000  dual -3.103976859  pres 2.4e-03 dres 8.7e-01  eta 1.07e+00 omega 5.28e+01  restarts 12  0.181s/it  4521s
+[   22389s] [eps3   18349s] phase 3  pdhg it   29952  kkt 1.38e+00  primal 0.000000000  dual -5.005752716  pres 2.3e-03 dres 1.4e+00  eta 1.23e+00 omega 1.08e+02  restarts 13  0.181s/it  5425s
+[   23293s] [eps3   19253s] phase 3  pdhg it   34944  kkt 1.88e+00  primal 0.000000000  dual -8.109231935  pres 2.3e-03 dres 1.9e+00  eta 1.12e+00 omega 1.08e+02  restarts 13  0.181s/it  6330s
+[   24198s] [eps3   20158s] phase 3  pdhg it   39936  kkt 2.27e+00  primal 0.000000000  dual -10.734133799  pres 2.2e-03 dres 2.3e+00  eta 1.31e+00 omega 1.08e+02  restarts 13  0.181s/it  7234s
+[   25102s] [eps3   21062s] phase 3  pdhg it   44928  kkt 3.18e+00  primal 0.000000000  dual -12.671979639  pres 2.2e-03 dres 3.2e+00  eta 1.21e+00 omega 2.07e+02  restarts 14  0.181s/it  8138s
+[   26005s] [eps3   21965s] phase 3  pdhg it   49920  kkt 3.66e+00  primal 0.000000000  dual -17.782948726  pres 2.2e-03 dres 3.7e+00  eta 1.06e+00 omega 2.07e+02  restarts 14  0.181s/it  9041s
+[   26036s] [eps3   21996s] phase 3: 50000 iterations, KKT 4.74e+00; max |T^ residual| 1.87e+00 eps, min slack off T^ -0.451 eps
+[   26036s] [eps3   21996s] phase 3 did not converge: C probably misses part of T; phase 1 continues (16384 -> 24576)
+[   26946s] [eps3   22906s] phase 1  pdhg it   21120  kkt 1.56e-01  primal -49806.031213440  dual -49807.075717374  pres 4.2e-03 dres 1.6e-01  eta 1.01e+00 omega 5.70e-01  restarts 1  0.043s/it  909s
+[   27621s] [eps3   23581s] phase 1: 24576 iterations, KKT 1.33e-01; |C| = 3328939 rows with slack < 100 eps (min slack -3.8e-04)
+[   27820s] [eps3   23780s] phase 2  pdhg it   93888  kkt 8.27e-10  primal -32.934760000  dual -32.934760003  pres 7.0e-14 dres 8.3e-10  eta 1.09e+00 omega 1.37e+04  restarts 32  0.002s/it  194s
+[   27820s] [eps3   23780s] phase 2: 93888 iterations, KKT 8.26e-10 on 3328939 rows x 6111489 columns; T^ 35463 rows, band 0, min slack -5.3e-15
+[   28729s] [eps3   24689s] phase 3  pdhg it    4992  kkt 4.85e-02  primal 0.000000000  dual -0.050956020  pres 1.9e-03 dres 3.0e-02  eta 1.17e+00 omega 4.76e+00  restarts 9  0.181s/it  907s
+[   29633s] [eps3   25593s] phase 3  pdhg it    9984  kkt 1.73e-01  primal 0.000000000  dual -0.209719769  pres 1.7e-03 dres 8.6e-02  eta 1.22e+00 omega 1.85e+01  restarts 11  0.181s/it  1810s
+[   30536s] [eps3   26496s] phase 3  pdhg it   14976  kkt 2.60e-01  primal 0.000000000  dual -0.351298167  pres 1.7e-03 dres 1.7e-01  eta 1.05e+00 omega 4.13e+01  restarts 12  0.181s/it  2714s
+[   31441s] [eps3   27401s] phase 3  pdhg it   19968  kkt 3.45e-01  primal 0.000000000  dual -0.482408943  pres 1.6e-03 dres 3.4e-01  eta 1.09e+00 omega 1.08e+02  restarts 13  0.181s/it  3618s
+[   32344s] [eps3   28304s] phase 3  pdhg it   24960  kkt 6.57e-01  primal 0.000000000  dual -1.074222188  pres 1.6e-03 dres 6.6e-01  eta 1.26e+00 omega 1.08e+02  restarts 13  0.181s/it  4521s
+[   33247s] [eps3   29207s] phase 3  pdhg it   29952  kkt 8.77e-01  primal 0.000000000  dual -1.542234472  pres 1.6e-03 dres 8.8e-01  eta 1.01e+00 omega 1.08e+02  restarts 13  0.181s/it  5425s
+[   34150s] [eps3   30110s] phase 3  pdhg it   34944  kkt 1.63e+00  primal 0.000000000  dual -2.798891750  pres 1.6e-03 dres 1.6e+00  eta 1.19e+00 omega 2.85e+02  restarts 14  0.181s/it  6328s
+[   35053s] [eps3   31013s] phase 3  pdhg it   39936  kkt 2.21e+00  primal 0.000000000  dual -4.490719877  pres 1.6e-03 dres 2.2e+00  eta 1.04e+00 omega 2.85e+02  restarts 14  0.181s/it  7230s
+[   35956s] [eps3   31916s] phase 3  pdhg it   44928  kkt 2.74e+00  primal 0.000000000  dual -6.102080281  pres 1.6e-03 dres 2.7e+00  eta 1.21e+00 omega 2.85e+02  restarts 14  0.181s/it  8133s
+[   36859s] [eps3   32819s] phase 3  pdhg it   49920  kkt 4.11e+00  primal 0.000000000  dual -7.582736011  pres 1.5e-03 dres 4.1e+00  eta 1.29e+00 omega 7.12e+02  restarts 15  0.181s/it  9037s
+[   36891s] [eps3   32851s] phase 3: 50000 iterations, KKT 4.82e+00; max |T^ residual| 1.39e+00 eps, min slack off T^ -0.070 eps
+[   36891s] [eps3   32851s] phase 3 did not converge: C probably misses part of T; phase 1 continues (24576 -> 32768)
+[   37800s] [eps3   33760s] phase 1  pdhg it   29312  kkt 8.89e-02  primal -49806.165910580  dual -49806.689780889  pres 3.6e-03 dres 8.9e-02  eta 1.25e+00 omega 6.86e-01  restarts 1  0.031s/it  910s
+[   38477s] [eps3   34437s] phase 1: 32768 iterations, KKT 8.71e-02; |C| = 3330601 rows with slack < 100 eps (min slack -3.6e-04)
+[   38663s] [eps3   34623s] phase 2  pdhg it   87616  kkt 9.23e-10  primal -32.950280000  dual -32.950280000  pres 1.1e-13 dres 9.2e-10  eta 1.08e+00 omega 3.50e+04  restarts 33  0.002s/it  181s
+[   38663s] [eps3   34623s] phase 2: 87616 iterations, KKT 9.23e-10 on 3330601 rows x 6112509 columns; T^ 35573 rows, band 0, min slack -8.4e-15
+[   39573s] [eps3   35533s] phase 3  pdhg it    4992  kkt 4.61e-02  primal 0.000000000  dual -0.048369071  pres 1.5e-03 dres 2.8e-02  eta 9.27e-01 omega 1.41e+01  restarts 10  0.181s/it  907s
+[   40476s] [eps3   36436s] phase 3  pdhg it    9984  kkt 2.27e-01  primal 0.000000000  dual -0.294318253  pres 1.4e-03 dres 1.6e-01  eta 1.18e+00 omega 3.92e+01  restarts 11  0.181s/it  1811s
+[   41380s] [eps3   37340s] phase 3  pdhg it   14976  kkt 4.56e-01  primal 0.000000000  dual -0.787404270  pres 1.4e-03 dres 4.6e-01  eta 1.04e+00 omega 1.01e+02  restarts 12  0.181s/it  2714s
+[   42284s] [eps3   38244s] phase 3  pdhg it   19968  kkt 1.00e+00  primal 0.000000000  dual -1.556152772  pres 1.4e-03 dres 1.0e+00  eta 1.01e+00 omega 2.71e+02  restarts 13  0.181s/it  3619s
+[   43189s] [eps3   39149s] phase 3  pdhg it   24960  kkt 1.77e+00  primal 0.000000000  dual -3.079372926  pres 1.4e-03 dres 1.8e+00  eta 1.01e+00 omega 2.71e+02  restarts 13  0.181s/it  4523s
+[   44093s] [eps3   40053s] phase 3  pdhg it   29952  kkt 3.17e+00  primal 0.000000000  dual -4.833473445  pres 1.3e-03 dres 3.2e+00  eta 1.19e+00 omega 6.66e+02  restarts 14  0.181s/it  5428s
+[2026-12-11T09:04:15.968] error: *** JOB 28317805 ON lh2500 CANCELLED AT 2026-12-11T09:04:15 DUE to SIGNAL Terminated ***

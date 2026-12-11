@@ -8,6 +8,24 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-11 (evening): the A3 certificate is exact (unit 96, S.6)
+
+- **Unit 96 (job 28320099), after the row-generation fix: exact η = 0 for A3.** All 162 classes,
+  depth 4 × AC{5555, aaaa}, K = 3 659 951, 1 488 343 381 product edges (1 048 824 572 on cycles). The
+  folded LP has 498 071 507 rows × 104 934 852 free columns and 1.99·10⁹ nonzeros, on one H200.
+  - Phase 1: 8 192 iterations, KKT 1.9, 28 min.
+  - Phase 2 with row generation: C grew 3 291 960 → 3 365 258 → 3 386 093 → 3 388 434 → 3 388 496
+    rows. The min slack off T̂ went −28 962 → −22 844 → −5 852 → −199 → **+1.000 ε₂** in 5 rounds
+    (16 min); T̂ grew 31 879 → 35 573 folded rows. Phase 3 was not needed.
+  - Exact rounding (strip_g3_exact), round 0: |T̂| = 101 389 edges, 57 635 h and 26 253 φ unknowns,
+    rank 65 719, common denominator 2^25. **Exact slack 0 on all 1 048 824 572 step edges on cycles.**
+  - 2.3 h for the whole unit (build and fold 1.1 h). The certificate is
+    `runs/strip-eps3-A3/union_A3_eps3_exact.npz` (57 MB); the LP point and the product arrays are
+    kept as large artifacts (`results/strip-eps3-A3/LARGE_ARTIFACTS.json`).
+- **Next: the Lean chain** `97` (export, orbit format) → `98` (data) → `99a`–`99d` (kernel checks)
+  → `100` (soundness, sector theorem, axiom audit). The Lean check is also the independent check:
+  a full Bellman–Ford pass over 1.49·10⁹ edges does not fit on the laptop.
+
 ## 2026-12-11 (continued): unit 96 again; phase 2 with row generation (S.6c)
 
 - **What unit 96 (job 28319478) showed.** Round 0: phase 1 (8 192 iterations, KKT 1.8) gave

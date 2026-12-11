@@ -1,0 +1,69 @@
+{
+ "unit": {
+  "id": "strip-eps3-A3",
+  "kind": "strip-union",
+  "why": "Roadmap S.6/S.6c: the A3 sector certificate (union H + the 18 remaining A3 classes, depth 4, skeleton E4(up) x E4(down) x AC{5555, aaaa}) by the three-phase first-order solve, replacing 94 (IPM: OOM at 900 GB after the fold; 1.49e9 product edges, 1.05e9 on cycles, folded LP 4.98e8 x 1.16e8). Same build and fold as 94 (~4.5 h, under 900 GB), then search/strip_eps3.py on one H200: SparseOperator lean mode (int32 indices, float32 coefficients, chunked products; ~25 GB for ~2e9 nonzeros, ~50 GB of vectors). Phase 1 eps-interior PDHG 8 192 iterations (if phase 3 does not converge, phase 1 continues 8 192 more, up to 65 536); phase 2 on C = {slack < 100 eps} (union I: 3 % of the rows); phase 3 with T known (~5 k iterations on D2 and union I). Iteration counts did not grow from D2 to union I (35x). Then the x of the LP is saved (union_A3_eps3_lpx.npy) before the exact rounding (strip_g3_exact) and the exact check over the 1.05e9 cycle edges; if those run out of time or memory, the x suffices to redo them. Submit after 95 has come back exact. One job (not resumable).",
+  "params": {
+   "base_classes": "search/logs/S_unionH_d4_classes.json",
+   "base_cert": "search/logs/S_unionH_d4_exact.npz",
+   "group": "0743a+08e47+09c4e+09f6c+0aa55+0ac56+0c2f3+0c663+0ca65+0ce67+0d46a+0da6d+0db6d+0dbe5+0dc6e+0df65+15aad+1cee7",
+   "name": "union_A3_eps3",
+   "fallback": "center",
+   "skip_restricted": true,
+   "skip_carry": true,
+   "scc_only": true,
+   "sym": true,
+   "series": 0,
+   "words": "5555,aaaa",
+   "eps3": true,
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797274209.0,
+   "_job_seconds": 259197.02034807205
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 16,
+   "mem_gb": 900,
+   "hours": 72
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-11T18:50:11Z",
+  "slurm_job": "28320099",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "2bd42a846971d432fa1f211e0b321f5070e7493e",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "returncode": 0,
+  "certified": true,
+  "exact": "union_A3_eps3_exact.npz",
+  "classes": "union_A3_eps3_classes.json",
+  "tail": [
+   "  mod-p elimination: 50000 pivots, max row 661 (7s)",
+   "  mod-p elimination: 55000 pivots, max row 661 (7s)",
+   "  mod-p elimination: 60000 pivots, max row 661 (8s)",
+   "  mod-p elimination: 65000 pivots, max row 661 (8s)",
+   "rank 65719 (h pivots 56097, phi pivots 9622); max row length 661 (341s)",
+   "exact solve done: common denominator 2^25.0; max |change| on T^ letters 9.43e-07 (360s)",
+   "round 0: |T^| = 101389; EXACT slack 0 = 0.000e+00 (target 0; certified True) (540s)",
+   "EXACT certificate with eta = 0 found and saved"
+  ]
+ },
+ "seconds": 8376.179613113403
+}
