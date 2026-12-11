@@ -1,0 +1,15 @@
+# Build context for hpc/container/Dockerfile and Dockerfile.lean: only what they COPY (the repository
+# has ~35 GB in .lake and ~9 GB in search/logs, which would otherwise be sent to the daemon)
+*
+!pyproject.toml
+!README.md
+!src
+!csrc
+!tests
+!hpc/units
+!hpc/container/COMMIT
+!lean-toolchain
+!lakefile.toml
+!lake-manifest.json
+**/__pycache__
+csrc/bin

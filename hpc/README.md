@@ -330,8 +330,21 @@ hpc/build_images.sh apptainer lean                # gol-lean_4.35.0.sif (Lean 4.
 ```
 
 `apptainer build --fakeroot` must be allowed on the login node, and the node needs network access
-for the base images. If it is not, build with Docker elsewhere (`hpc/build_images.sh docker`),
-copy the `.tar`, and convert: `apptainer build gol-density_0.5.0.sif docker-archive://gol-density_0.5.0.tar`.
+for the base images. If it is not, build both images with Docker on another machine, copy the
+`.tar` files over, and convert them on the cluster. The conversion needs no root:
+
+```bash
+hpc/build_images.sh docker all        # or: docker compute | docker lean; writes the .tar files in the repo root
+scp gol-density_0.5.0.tar gol-lean_4.35.0.tar <cluster>:containers/
+# on the cluster, in ~/containers (the paths IMAGE and LEAN_IMAGE of cluster.env):
+apptainer build gol-density_0.5.0.sif docker-archive://gol-density_0.5.0.tar
+apptainer build gol-lean_4.35.0.sif docker-archive://gol-lean_4.35.0.tar
+```
+
+The Lean image (`hpc/container/Dockerfile.lean`, the Docker twin of `lean.def`) carries the
+prebuilt Mathlib, so its `.tar` is several GB. On an Apple-silicon Mac both images build for
+linux/amd64 under emulation, which is slow but works. A `.dockerignore` keeps the build context to
+the files the images copy (the repository's `.lake` and `search/logs` are about 45 GB).
 
 By default (`CODE=checkout` in `cluster.env`) a job uses the image only for its environment and
 runs the code of your checkout, so a `git pull` is enough to pick up a fix; the commit and whether
