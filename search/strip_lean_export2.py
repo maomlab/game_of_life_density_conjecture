@@ -25,16 +25,33 @@ def vkey(f, a, b, k, kk):
     return ((((1 if f else 0) * 64 + a) * 64 + b) * 2 ** 24 + k) * 2 ** 24 + kk
 
 
+# FGET=1: tables read by NTree.fget (GolDensity/NatTableFast.lean), the faster kernel walk.
+# PACK=1 (implies FGET): packed records, so that one tree walk serves several fields: per vertex
+# (key, hv, successor offset), per (k, g) (next state, phi), and a 16-bit mask per state for `step`.
+# PACK=2: also share tree walks (the kernel caches identical terms): the 16 entries (k, *) are read
+# through one walk term `walk (k >>> (cb - 4))`, and a vertex's edges never straddle a chunk, so they
+# are all read through the walk of their first edge; the record is (key, hv, offset, degree).
+PACK = int(os.environ.get('PACK') or 0)
+FGET = bool(os.environ.get('FGET')) or PACK
+
+
 class Table:
     """Fixed-width fields (unsigned, or signed with offset 2^(W-1)) in chunks at the leaves of a tree."""
 
-    def __init__(self, name, values, signed=False, W=None, cb=CB):
-        self.name, self.signed, self.cb = name, signed, cb
+    def __init__(self, name, values, signed=False, W=None, cb=None):
+        self.name, self.signed = name, signed
         vals = [int(v) for v in values]
         if W is None:
             m = max((abs(v) for v in vals), default=0)
             W = max(1, m.bit_length() + (2 if signed else 0))
         self.W = W
+        if cb is None:
+            # CHUNK_BITS=B: about B bits per chunk literal.  Lean decodes a numeral digit by digit
+            # (quadratic in its length) and each definition has a fixed cost, ~5 ms: the cost per byte is
+            # lowest near 14 000 bits (3 600 hex digits; 2026-12-11).  Default: 2^CB fields per chunk.
+            cbits = int(os.environ.get('CHUNK_BITS', 0))
+            cb = max(0, (cbits // W).bit_length() - 1) if cbits else CB
+        self.cb = cb
         off = 1 << (W - 1) if signed else 0
         n = 1 << cb
         nch = max(1, -(-len(vals) // n))
@@ -72,7 +89,8 @@ class Table:
         return '\n'.join(out)
 
     def get(self, idx):
-        f = 'getZ' if self.signed else 'get'
+        # FGET=1: the faster kernel walk of GolDensity/NatTableFast.lean (same values, same trees)
+        f = ('fgetZ' if self.signed else 'fget') if FGET else ('getZ' if self.signed else 'get')
         return f'({self.name}.{f} {max(self.bits - 1, 0)} {self.cb} {self.W} ({idx}))'
 
 
@@ -141,6 +159,72 @@ def main(name, cert_path, depth, eta, out, block=1024, per_file=8):
     T_e = Table(f'{p}E', E)
     h1vals = [F['h1'][v] for v in R1]
     tables = [T_voff, T_ve, T_step, T_phi, T_key, T_hv, T_off, T_e]
+    if PACK == 2:
+        Wn = max(1, K.bit_length())                  # next state + 1 (0: no transition)
+        Wp, Wh = T_phi.W, T_hv.W
+        T_sp = Table(f'{p}SP', [((int(phiD[k, g]) + (1 << (Wp - 1))) << Wn) | (int(tab[k, g]) + 1)
+                                for k in range(K) for g in range(16)], W=Wn + Wp)
+        assert T_sp.cb >= 4
+        We = max(1, (64 * nv).bit_length())
+        ecb = Table('probe', [0], W=We).cb             # the chunk size E will get
+        Ea, offa, degs = [], [], []
+        for i in range(nv):
+            dg = off[i + 1] - off[i]
+            assert dg <= (1 << ecb)
+            if (len(Ea) >> ecb) != ((len(Ea) + dg - 1) >> ecb) and dg:
+                Ea.extend([0] * (-len(Ea) % (1 << ecb)))      # pad to the next chunk
+            offa.append(len(Ea))
+            degs.append(dg)
+            Ea.extend(E[off[i]:off[i + 1]])
+        T_e = Table(f'{p}E', Ea, W=We, cb=ecb)
+        Wo, Wd = max(1, len(Ea).bit_length()), max(1, max(degs, default=0).bit_length())
+        T_rec = Table(f'{p}Rec', [vkey(*v) | ((F['h2'][v] + (1 << (Wh - 1))) << 61) | (offa[i] << (61 + Wh))
+                                  | (degs[i] << (61 + Wh + Wo)) for i, v in enumerate(keys)],
+                      W=61 + Wh + Wo + Wd)
+        tables = [T_voff, T_ve, T_sp, T_rec, T_e]
+        print(f'PACK=2: E padded {len(E)} -> {len(Ea)}; chunk fields SP {1 << T_sp.cb}, Rec {1 << T_rec.cb}, '
+              f'E {1 << T_e.cb}', flush=True)
+
+        def walk(t, idx):                            # the chunk of field idx, and the field's bit offset
+            return f'({t.name}.walk {1 << max(t.bits - 1, 0)} ({idx} >>> {t.cb}))', f'({idx} % {1 << t.cb})'
+        spw = f'({p}SP.walk {1 << max(T_sp.bits - 1, 0)} (k >>> {T_sp.cb - 4}))'
+        spo = f'((k % {1 << (T_sp.cb - 4)}) * 16 + g) * {T_sp.W}'
+        f_step = f'match NTree.fld {spw} ({spo}) {Wn} with | 0 => none | n + 1 => some n'
+        f_phi = f'NTree.fldZ {spw} ({spo} + {Wn}) {Wp}'
+        rw, ro = walk(T_rec, 'i')
+        rec = f'{rw} ({ro} * {T_rec.W}'
+        f_key, f_hv = f'NTree.fld {rec}) 61', f'NTree.fldZ {rec} + 61) {Wh}'
+        f_o = f'NTree.fld {rec} + {61 + Wh}) {Wo}'
+        f_deg = f'NTree.fld {rec} + {61 + Wh + Wo}) {Wd}'
+        ew, eo = walk(T_e, 'o')
+        f_succ = f'''let o := {f_o}
+    (List.range ({f_deg})).map fun t =>
+      let e := NTree.fld {ew} (({eo} + t) * {T_e.W}) {T_e.W}
+      (e % 64, e / 64)'''
+    elif PACK:
+        Wn = max(1, (K - 1).bit_length())
+        Wp, Wh, Wo = T_phi.W, T_hv.W, max(1, len(E).bit_length())
+        T_sp = Table(f'{p}SP', [((int(phiD[k, g]) + (1 << (Wp - 1))) << Wn) | max(int(tab[k, g]), 0)
+                                for k in range(K) for g in range(16)], W=Wn + Wp)
+        T_mask = Table(f'{p}Mask', [sum(1 << g for g in range(16) if tab[k, g] >= 0) for k in range(K)], W=16)
+        T_rec = Table(f'{p}Rec', [vkey(*v) | ((F['h2'][v] + (1 << (Wh - 1))) << 61) | (off[i] << (61 + Wh))
+                                  for i, v in enumerate(keys)] + [off[nv] << (61 + Wh)], W=61 + Wh + Wo)
+        tables = [T_voff, T_ve, T_sp, T_mask, T_rec, T_e]
+        sp, rec = T_sp.get('k * 16 + g'), T_rec.get('i')
+        f_step = f'cond (Nat.beq (({T_mask.get("k")} >>> g) % 2) 1) (some (NTree.fld {sp} 0 {Wn})) none'
+        f_phi = f'NTree.fldZ {sp} {Wn} {Wp}'
+        f_key, f_hv = f'NTree.fld {rec} 0 61', f'NTree.fldZ {rec} {61} {Wh}'
+        f_off0, f_off1 = f'NTree.fld {rec} {61 + Wh} {Wo}', f'NTree.fld {T_rec.get("i + 1")} {61 + Wh} {Wo}'
+    if not PACK:
+        f_step = f"match {T_step.get('k * 16 + g')} with | 0 => none | n + 1 => some n"
+        f_phi = T_phi.get('k * 16 + g')
+        f_key, f_hv = T_key.get('i'), T_hv.get('i')
+        f_off0, f_off1 = T_off.get('i'), T_off.get('i + 1')
+    if PACK != 2:
+        f_succ = f'''let o := {f_off0}
+    (List.range ({f_off1} - o)).map fun t =>
+      let e := {T_e.get('o + t')}
+      (e % 64, e / 64)'''
     print(f'nv {nv}, edges {len(E)}, tables {sum(len(t.chunks) for t in tables)} chunks, '
           f'widths phi {T_phi.W} hv {T_hv.W} ({time.time() - t0:.0f}s)', flush=True)
     first_lit = ',\n    '.join('[' + ', '.join(f'({d}, {j})' for d, j in lst) + ']' for lst in firsts)
@@ -155,7 +239,7 @@ exact potentials over `D = {D}`: slack η = {F["eta"]}/{D} = {Fraction(F["eta"],
 {nv} numbered product vertices, {len(E)} edges.
 '''
     src = f'''import GolDensity.StripCheck2
-import GolDensity.NatTable
+import GolDensity.{'NatTableFast' if FGET else 'NatTable'}
 
 {head}This module holds the data and the start checks; the vertex checks are in blocks
 (`{mod}Blk*`), combined in `{mod}Edges`.
@@ -174,8 +258,8 @@ def {p}R1 : List (ℕ × ℕ × ℕ) := [{R1_lit}]
 
 def {p}T : TabCert2 where
   D := {D}
-  step := fun k g => match {T_step.get('k * 16 + g')} with | 0 => none | n + 1 => some n
-  phi := fun k g => {T_phi.get('k * 16 + g')}
+  step := fun k g => {f_step}
+  phi := fun k g => {f_phi}
   psi := fun _ => 0
   eta := {F["eta"]}
   C := {F["C"]}
@@ -185,13 +269,10 @@ def {p}T : TabCert2 where
   h1 := fun d0 _ _ => ({p}H1.zip {p}R1).foldr (fun e acc => if e.2.1 = d0 then e.1 else acc) 0
   R1 := {p}R1
   nv := {nv}
-  key := fun i => {T_key.get('i')}
-  hv := fun i => {T_hv.get('i')}
+  key := fun i => {f_key}
+  hv := fun i => {f_hv}
   succ := fun i =>
-    let o := {T_off.get('i')}
-    (List.range ({T_off.get('i + 1')} - o)).map fun t =>
-      let e := {T_e.get('o + t')}
-      (e % 64, e / 64)
+    {f_succ}
   first := fun n => {p}First.getD n []
 
 set_option maxHeartbeats 0 in

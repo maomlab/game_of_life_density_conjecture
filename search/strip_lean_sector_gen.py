@@ -20,8 +20,14 @@ def main(name, alive, classes, outdir, desc=None):
     n = len(reps)
     desc = desc or f'the {n} window classes of `{os.path.basename(classes)}`'
     src = open(os.path.join(outdir, f'Strip{name}.lean')).read()
-    m = re.search(rf'phi := fun k g => \({name}Phi\.getZ \d+ \d+ (\d+) ', src)
-    W = int(m.group(1))
+    m = re.search(rf'phi := fun k g => \({name}Phi\.(f?)getZ \d+ \d+ (\d+) ', src)
+    if m:
+        fz, W = m.group(1), int(m.group(2))
+        phi_abs = f'NTree.{fz}getZ_abs _ _ _ _ _ (by norm_num)'
+    else:                                    # PACK=1: phi is a signed field of the (k, g) record
+        m = re.search(r'phi := fun k g => NTree\.fldZ .* (\d+)\n', src)
+        W = int(m.group(1))
+        phi_abs = 'NTree.fldZ_abs _ _ _ (by norm_num)'
     rows = [', '.join(f'0x{r:05x}' for r in reps[i:i + 8]) for i in range(0, n, 8)]
     reps_src = ',\n  '.join(rows)
     Desc = desc[0].upper() + desc[1:]
@@ -42,7 +48,7 @@ upward and downward extension automata of the enlarged window set) by the layere
 namespace StripRegular
 
 theorem {name}_phi_abs (k g : ℕ) : |({name}T.phi k g : ℝ)| ≤ 2 ^ {W - 1} :=
-  NTree.getZ_abs _ _ _ _ _ (by norm_num)
+  {phi_abs}
 
 /-- **Density at most one half** for every configuration whose windows all lie in the window lists of
 `{name}T`. -/

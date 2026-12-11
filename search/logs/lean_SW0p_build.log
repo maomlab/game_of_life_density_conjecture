@@ -1,0 +1,44 @@
+SW0paData:            305408072  peak memory footprint
+GolDensity.StripSW0pBlk0 done: 0 errors, 6.5 GB peak, 21:13
+GolDensity.StripSW0pBlk2 done: 0 errors, 7.2 GB peak, 21:14
+GolDensity.StripSW0pBlk1 done: 0 errors, 7.5 GB peak, 21:14
+GolDensity.StripSW0pBlk3 done: 0 errors, 7.4 GB peak, 21:14
+GolDensity.StripSW0pBlk4 done: 0 errors, 7.5 GB peak, 21:15
+GolDensity.StripSW0pBlk5 done: 0 errors, 6.9 GB peak, 21:15
+GolDensity.StripSW0pBlk6 done: 0 errors, 7.1 GB peak, 21:15
+GolDensity.StripSW0pBlk9 done: 0 errors, 8.6 GB peak, 21:16
+GolDensity.StripSW0pBlk7 done: 0 errors, 8.8 GB peak, 21:16
+GolDensity.StripSW0pBlk10 done: 0 errors, 7.2 GB peak, 21:17
+GolDensity.StripSW0pBlk11 done: 0 errors, 7.2 GB peak, 21:17
+GolDensity.StripSW0pBlk8 done: 0 errors, 9.0 GB peak, 21:17
+GolDensity.StripSW0pBlk12 done: 0 errors, 7.4 GB peak, 21:18
+GolDensity.StripSW0pBlk13 done: 0 errors, 7.2 GB peak, 21:18
+GolDensity.StripSW0pBlk14 done: 0 errors, 7.7 GB peak, 21:18
+GolDensity.StripSW0pBlk15 done: 0 errors, 6.8 GB peak, 21:19
+GolDensity.StripSW0pBlk16 done: 0 errors, 7.0 GB peak, 21:19
+GolDensity.StripSW0pBlk17 done: 0 errors, 7.2 GB peak, 21:19
+GolDensity.StripSW0pBlk18 done: 0 errors, 7.0 GB peak, 21:20
+GolDensity.StripSW0pBlk19 done: 0 errors, 7.8 GB peak, 21:20
+GolDensity.StripSW0pBlk20 done: 0 errors, 7.9 GB peak, 21:21
+GolDensity.StripSW0pBlk21 done: 0 errors, 7.4 GB peak, 21:21
+GolDensity.StripSW0pBlk22 done: 0 errors, 7.6 GB peak, 21:21
+GolDensity.StripSW0pBlk23 done: 0 errors, 7.2 GB peak, 21:22
+GolDensity.StripSW0pBlk24 done: 0 errors, 9.4 GB peak, 21:22
+GolDensity.StripSW0pBlk26 done: 0 errors, 7.6 GB peak, 21:22
+GolDensity.StripSW0paBlk0 done: 0 errors, 7.4 GB peak, 21:23
+GolDensity.StripSW0pBlk25 done: 0 errors, 8.9 GB peak, 21:23
+GolDensity.StripSW0paBlk1 done: 0 errors, 8.1 GB peak, 21:24
+GolDensity.StripSW0paBlk2 done: 0 errors, 7.8 GB peak, 21:24
+GolDensity.StripSW0paBlk3 done: 0 errors, 8.0 GB peak, 21:25
+GolDensity.StripSW0paBlk4 done: 0 errors, 8.3 GB peak, 21:25
+GolDensity.StripSW0paBlk5 done: 0 errors, 8.6 GB peak, 21:26
+GolDensity.StripSW0paBlk6 done: 0 errors, 8.6 GB peak, 21:27
+GolDensity.StripSW0paBlk7 done: 0 errors, 8.6 GB peak, 21:27
+GolDensity.StripSW0paBlk8 done: 0 errors, 7.9 GB peak, 21:27
+GolDensity.StripSW0paBlk10 done: 0 errors, 6.1 GB peak, 21:28
+GolDensity.StripSW0paBlk9 done: 0 errors, 8.0 GB peak, 21:28
+GolDensity.StripSW0pEdges: Build completed successfully (9094 jobs).
+GolDensity.StripSW0paSound: Build completed successfully (9081 jobs).
+GolDensity.StripSW0pDensity: Build completed successfully (9110 jobs).
+GolDensity.StripSW0pClasses: Build completed successfully (9071 jobs).
+GolDensity.StripSW0pSector: Build completed successfully (9114 jobs).

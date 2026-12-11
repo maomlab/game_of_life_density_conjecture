@@ -1,0 +1,10 @@
+Lean form: eta 0/33554432, C 885481410164/33554432, |h1| 64, |h2| 216248 (17s)
+nv 216248, edges 429900, tables 3337 chunks, widths phi 37 hv 42 (21s)
+StripSW0d4: 16.8 MB data, 212 blocks in 27 files (21s)
+product 35055 states; up automata d1: 449, d2: 1001, d3: 3314, d4: 12866 (10s)
+simulation depth 1: 4755 joint states, 6487 edges (10s)
+simulation depth 2: 6887 joint states, 12798 edges (10s)
+simulation depth 3: 18501 joint states, 49475 edges (10s)
+simulation depth 4: 93622 joint states, 314500 edges (11s)
+StripSW0aData: 5.6 MB; 81 blocks in 11 files (11s)
+wrote StripSW0d4Density/Classes/Sector.lean: 70 classes, phi field width 37
