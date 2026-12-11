@@ -45,6 +45,13 @@ with standard axioms.
       (`search/logs/strip_bf_check_69_d5_0caed_03512.log`).
     **Every class outside A3 now has an exact η = 0 certificate with the 69-class core:** 2 851 by
     the carried certificate, 88 at depth 4, 2 at depth 5.
+  - **Relative to a larger core the carry breaks.** The triage against union I (146 classes,
+    `S_unionI_d4_exact.npz`; 28 s a class) gives 'carry fails' for 03512 and 0caed. Only 43 % of the
+    joint states have a unique live partner, and the carried η (538 932 763 019 / 402 653 184 ≈ 1 338)
+    is the same for both: the c-windows change the extension pruning of union I broadly, not only
+    near c. The triage script now reads word-factor base certificates (WORDS on the base skeleton),
+    ready for A3's. But the A3-relative spectrum of the 472 on-cycle classes needs LPs, one per
+    class or a few unions, not the carry.
   - **With AC{5555, aaaa} active the fakes are unchanged** (`strip_fake_{c}_w.*`: same η to 10⁻¹², same
     heaviest cycles). Adding the length-4 and length-5 distinguishing words, closed under the
     symmetries (34 and 10 words), leaves η = 0 infeasible for both (IPM centre, 2 min each).
