@@ -8,6 +8,21 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-11 (late night): the triage of every class outside A3 against the 69-class core (F.1/K.1)
+
+- **Unit 101** (`strip-kappa-triage`, local, 3 workers, ~9 s a class): all 2 941 admissible classes
+  outside A3 (one more is a core class), each added alone to the 69-class core at depth 4, with the
+  core's exact certificate carried along the joint run (`results/local/kappa_triage_69_glueA3.jsonl`).
+  - **No class outside A3 lies on a cycle with the core**: in every periodic strip configuration of
+    69 + c, c has frequency 0.
+  - **2 851 classes are settled exactly**: the carried table certifies 69 + c (η = 0) as is.
+  - **90 are 'carry fails'**: c changes which row pairs extend by 4 rows. Most carried bounds are
+    large (η ≈ 333–349, from skeleton states with no live core partner, where the carried rows are 0);
+    three are small (0x03958 0.0083, 0x05bed 0.031, 0x0dbad 0.061).
+- **The 90 together** (69 + 90 classes, K = 43 334, 1.34 M product edges, 234 507 on cycles): the
+  three-phase eps3 solve does not converge (phase 2 KKT 10⁴⁶), as when η = 0 is infeasible; the η LP
+  is running.
+
 ## 2026-12-11 (night): two reductions of the kernel check, a mask checker and orbit checking (S.6d)
 
 - **Profile of `vertOK`** on union I (1 024-vertex probes, one theorem a file): comparing the listed
