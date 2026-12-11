@@ -899,8 +899,9 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
     H.1, 2026-12-09).  ``lake build`` of a top module would start every missing block at once (20-26 GB
     each), so the blocks are built as separate targets by a pool of workers, after the shared data
     modules (``pre``, built one at a time), and the top modules only when every block has built.
-    params: pre [..], blocks [..], tops [..], jobs (default 8), threads (LEAN_NUM_THREADS per process,
-    default 1), axioms [theorem names to audit after the tops].  Resumable: lake skips built modules,
+    params: shards [..] (built in parallel first, shard_jobs at a time), pre [..], blocks [..], tops [..],
+    jobs (default 8), threads (LEAN_NUM_THREADS per process, default 1), axioms [theorem names to audit
+    after the tops].  Resumable: lake skips built modules,
     and finished blocks are recorded; no new block starts in the last 40 minutes before the deadline."""
     import concurrent.futures as cf
     import resource  # noqa: F401  (os.wait4 returns a struct_rusage)
@@ -933,27 +934,37 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
     def time_left():
         return deadline - time.time() if deadline else float("inf")
 
+    def pool(mods, jobs, what):
+        todo = [m for m in mods if m not in rec]
+        log(f"{len(mods) - len(todo)} {what} built earlier, {len(todo)} to build, {jobs} at a time")
+        with cf.ThreadPoolExecutor(max_workers=jobs) as ex:
+            futs = set()
+            it = iter(todo)
+            while True:
+                while len(futs) < jobs and time_left() > 2400:
+                    m = next(it, None)
+                    if m is None:
+                        break
+                    futs.add(ex.submit(build, m))
+                if not futs:
+                    break
+                done, futs = cf.wait(futs, return_when=cf.FIRST_COMPLETED)
+                for f in done:
+                    note(f.result())
+
+    # (2026-12-11) data shards of a sharded export (search/strip_lean_export3.py) are independent:
+    # built in parallel, shard_jobs at a time, before the modules of `pre`
+    if params.get("shards"):
+        pool(params["shards"], int(params.get("shard_jobs", params.get("jobs", 8))), "data shards")
+        bad = [m for m in params["shards"] if not rec.get(m, {}).get("ok")]
+        if bad:
+            return {"modules": list(rec.values()), "all_ok": False, "failed": bad[0]}
     for mod in params.get("pre", []):
         if mod not in rec:
             note(build(mod))
             if not rec[mod]["ok"]:
                 return {"modules": list(rec.values()), "all_ok": False, "failed": mod}
-    todo = [m for m in params["blocks"] if m not in rec]
-    log(f"{len(params['blocks']) - len(todo)} blocks built earlier, {len(todo)} to build, {params.get('jobs', 8)} at a time")
-    with cf.ThreadPoolExecutor(max_workers=int(params.get("jobs", 8))) as ex:
-        futs = set()
-        it = iter(todo)
-        while True:
-            while len(futs) < int(params.get("jobs", 8)) and time_left() > 2400:
-                m = next(it, None)
-                if m is None:
-                    break
-                futs.add(ex.submit(build, m))
-            if not futs:
-                break
-            done, futs = cf.wait(futs, return_when=cf.FIRST_COMPLETED)
-            for f in done:
-                note(f.result())
+    pool(params["blocks"], int(params.get("jobs", 8)), "blocks")
     blocks_ok = all(rec.get(m, {}).get("ok") for m in params["blocks"])
     out = {"modules": list(rec.values()), "blocks_ok": blocks_ok}
     if not blocks_ok:

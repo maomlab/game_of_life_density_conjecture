@@ -6,7 +6,7 @@
    Edges: start -> '1' (first letter d0, no chi); '1' -> '2u' (second letter, no chi);
    '2u'/'2c' -> '2c' (a window (a, b, c) of W, chi of b); '2c' -> terminal.  Transitions into a
    skeleton reject state (-1 in the table) are dropped.  Then the part that cannot reach the
-   terminal is trimmed.
+   terminal is trimmed (not with PRODUCT_NOTRIM set: the Lean export needs every reachable vertex).
 
    input files: WL (262144 bytes: WL[l<<12 | m<<6 | r]); TAB (int32 K, then int32 K*16 transitions,
    -1 = reject; state 0 = start).  Column letters use bit (r+1)+3t; top/bottom row-pair letters as
@@ -154,6 +154,7 @@ int main(int argc, char **argv) {
     for (int64_t e = 0; e < ne; e++) radj[pos[et[e]]++] = e;
     char *alive = calloc(nv, 1); int64_t *st = malloc(8 * nv), sp = 0;
     alive[1] = 1; st[sp++] = 1;
+    if (getenv("PRODUCT_NOTRIM")) { memset(alive, 1, nv); sp = 0; }   /* keep every reachable vertex */
     while (sp) {
         int64_t t = st[--sp];
         for (int64_t i = roff[t]; i < roff[t + 1]; i++) {

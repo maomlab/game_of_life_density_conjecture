@@ -1,0 +1,31 @@
+[     25s] 1573 windows, K 155620, 2149073 vertices, 8802808 edges
+[     29s]   sweep 50: 2148501 reached
+[     31s]   sweep 100: 2149071 reached
+[     34s]   sweep 150: 2149071 reached
+[     37s] Bellman-Ford: fixed point after 196 sweeps
+[     39s] 2149017 numbered vertices, 6653737 edges, max degree 22, C 7230488456202
+[     39s] E padded 6653737 -> 6679500; widths SP 58 Rec 135 E 28; chunk entries SP 256 Rec 64 E 512
+[     39s]   SUId4VOff: 5 chunks, depth 3
+[     39s]   SUId4VE: 1 chunks, depth 0
+[     40s]   SUId4SP: 9727 chunks, depth 14
+[     41s]   SUId4Rec: 33579 chunks, depth 16
+[     41s]   SUId4E: 13046 chunks, depth 14
+[     41s] StripSUId4: 9 shards, 2099 blocks in 132 files
+       41.93 real        38.89 user         5.15 sys
+          2383183872  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              228281  page reclaims
+                 388  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 788  voluntary context switches
+               16613  involuntary context switches
+        266367417884  instructions retired
+         91568562895  cycles elapsed
+          1367656848  peak memory footprint
