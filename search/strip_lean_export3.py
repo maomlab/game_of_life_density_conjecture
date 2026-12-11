@@ -137,11 +137,11 @@ def emit_table(t, sw):
             zero.add(c)
             text = ''
         else:
-            text = f'def {t.name}_{c} : ℕ := 0x{x:x}\n'
+            text = f'noncomputable def {t.name}_{c} : ℕ := 0x{x:x}\n'
         sw.write(text, boundary=boundary)
         if use_sub and (c % SUB == SUB - 1 or c == t.nch - 1):
             k = c // SUB
-            sw.write(f'def {t.name}_s{k} : NTree := {tree_text(t.name, k * SUB, (k + 1) * SUB, t.nch, leaf)}\n')
+            sw.write(f'noncomputable def {t.name}_s{k} : NTree := {tree_text(t.name, k * SUB, (k + 1) * SUB, t.nch, leaf)}\n')
     if use_sub:
         sub_leaf = lambda k: f'{t.name}_s{k}'  # noqa: E731
         nsub = full // SUB
@@ -153,8 +153,8 @@ def emit_table(t, sw):
                 return sub_leaf(lo)
             mid = (lo + hi) // 2
             return f'.node ({tt(lo, mid)}) ({tt(mid, hi)})'
-        return f'def {t.name} : NTree := {tt(0, nsub)}\n'
-    return f'def {t.name} : NTree := {tree_text(t.name, 0, full, t.nch, leaf)}\n'
+        return f'noncomputable def {t.name} : NTree := {tt(0, nsub)}\n'
+    return f'noncomputable def {t.name} : NTree := {tree_text(t.name, 0, full, t.nch, leaf)}\n'
 
 
 def bellman_ford(n, s, t, w):
@@ -312,6 +312,9 @@ import GolDensity.NatTableFast
 
 namespace StripRegular
 
+-- The data is `noncomputable def`: only the kernel reads it (`decide +kernel`), and compiled code
+-- would store every literal again (the C file of a shard was 1.9x its source, 2026-12-11; inside a
+-- `noncomputable section` Lean still compiles what it can).
 {"".join(roots)}
 def {p}First : List (List (ℕ × ℕ)) := [
     {first_lit}]
@@ -320,7 +323,7 @@ def {p}H1 : List ℤ := [{", ".join(str(R1[r]) for r in R1keys)}]
 
 def {p}R1 : List (ℕ × ℕ × ℕ) := [{", ".join(f"({a}, {b}, {c_})" for a, b, c_ in R1keys)}]
 
-def {p}T : TabCert2 where
+noncomputable def {p}T : TabCert2 where
   D := {D}
   step := fun k g => match NTree.fld {spw} ({spo}) {Wn} with | 0 => none | n + 1 => some n
   phi := fun k g => NTree.fldZ {spw} ({spo} + {Wn}) {Wp}

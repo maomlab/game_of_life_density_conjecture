@@ -8,6 +8,36 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-11: the word factor in Lean, and the kernel cost of A3 (S.6d)
+
+- **69 + 0db6d with the word factor AC{5555, aaaa} is kernel-checked to its sector theorem**
+  (`StripSW0d4`, soundness `StripSW0a`, `SW0d4_sector_density_half`; standard axioms; 216 248
+  vertices, 429 900 edges, 38 block files, `search/logs/lean_SW0_build.log`). It is the first Lean
+  certificate through the word factor, which the A3 certificate needs.
+- **Where the kernel time goes** (1 024-vertex probes with the cumulative profiler): table reads and
+  small terms, not arithmetic. A read cost 0.45 ms, almost all of it the walk down the chunk tree
+  (`NTree.find`, compiled by `brecOn`, a `testBit` a level). List steps cost 30–60 µs an element;
+  ℤ arithmetic is cheap. `vertOK` was ≈ 7.8 ms a vertex: conts 3.2, edge checks 4.5.
+- **Cheaper reads without new proofs.** `NTree.walk` (`GolDensity/NatTableFast.lean`: the recursor
+  `NTree.rec` and `Nat.ble`, subtracting the half-size) reads in 0.15 ms. The kernel's cache shares
+  identical walk terms (8 fields of one chunk: 0.32 ms against 1.1 ms). `TabCert2`'s fields are
+  arbitrary functions, so the exporter alone decides the representation: `FGET=1`, `PACK=1` (records
+  key/hv/offset and next/φ, one walk for several fields), `PACK=2` (one walk for a state's 16
+  entries, and for all edges of a vertex: edge lists never straddle a chunk). The same certificate,
+  all 27 block files: 3 660 s → 1 743 s (PACK=1) → 1 551 s (PACK=2), each built end to end to the
+  sector theorem (`lean_SW0p_build.log`, `lean_SW0s_build.log`).
+- **Elaboration is quadratic in the literal.** Lean decodes a numeral digit by digit; with ~5 ms a
+  definition, the cost per byte is lowest near 3 600 hex digits. `CHUNK_BITS=16384` elaborates the
+  same data 2.5× faster than chunks of 1 024 fields.
+- **`search/strip_lean_export3.py`**: the PACK=2 format from the flat product arrays
+  (`PRODUCT_NOTRIM`: every reachable vertex, as Lean's conts check needs), numpy Bellman–Ford,
+  bit-array packing, data in shard modules, per-file `UpTo` steps. On 69 + 0db6d it reproduces
+  export2 (nv, edges, C), builds to the sector theorem, and costs the same per vertex (2.66 against
+  2.61 ms). Union I: 42 s, 2.15 M vertices, 6.65 M edges, 9 shards of 159 MB in all.
+- **A3 estimate**: ≈ 1.8·10⁸ vertices with ~8 edges each, tables ~20 levels deep. About 19 GB of
+  source in ~600 shards (~15 CPU-h to elaborate) and ≈ 400 CPU-h of kernel time, before SYM (2×)
+  or a list-free checker. The soundness export is sized by K = 3.66·10⁶, not by the product.
+
 ## 2026-12-11: a three-phase first-order solve certifies union I exactly (S.6c)
 
 The A3 LP (5·10⁸ folded rows) is out of reach for the IPM, and a plain ε-interior PDHG needs
