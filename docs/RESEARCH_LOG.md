@@ -20,8 +20,20 @@ with standard axioms.
     large (η ≈ 333–349, from skeleton states with no live core partner, where the carried rows are 0);
     three are small (0x03958 0.0083, 0x05bed 0.031, 0x0dbad 0.061).
 - **The 90 together** (69 + 90 classes, K = 43 334, 1.34 M product edges, 234 507 on cycles): the
-  three-phase eps3 solve does not converge (phase 2 KKT 10⁴⁶), as when η = 0 is infeasible; the η LP
-  is running.
+  three-phase eps3 solve does not converge (phase 2 KKT 10⁴⁶): η = 0 is indeed infeasible (interior
+  point on the folded LP, 59 462 rows, 100 s). 0x03958, 0x05bed and 0x0dbad (the three small carried
+  bounds) are each exact alone (round 0); the fake is among the other 87 (per class in progress).
+- **Relative to all of A3, at depth 0** (`search/strip_class_cycles0.py`, seconds; the plain window
+  graph, letter pairs → letter pairs, whose cycles contain those of every extension skeleton):
+  **2 470 of the 2 942 classes outside A3 have no window on a cycle of the graph of A3 + c**, so they
+  have frequency 0 in every periodic strip configuration with windows in A3 + c, at every depth
+  (`results/local/class_cycles0_A3.jsonl`). 472 can lie on cycles. Control: 159 of A3's 161 classes
+  have a window on a cycle of A3's own graph (16 windows of two classes do not).
+- **Unit 96 (A3, eps3) stopped and resubmitted** (job 28319478): above 2²⁶ nonzeros the full
+  operator is stored in float32, and phase 3 cannot reach the required |T̂ residual| < 10⁻³ ε (three
+  failures at ~1.5 ε); phase 2 (float64, on C) converged each time. Phase 2's point is now accepted
+  when rounding-ready; on union I it is (residual 1.8·10⁻¹⁰ ε₂, min slack off T̂ 1.000 ε₂) and rounds
+  exactly in round 0 to the same tight set (39 336 rows).
 
 ## 2026-12-11 (night): two reductions of the kernel check, a mask checker and orbit checking (S.6d)
 
