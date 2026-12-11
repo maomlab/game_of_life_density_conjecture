@@ -210,6 +210,11 @@ The A3 LP (5·10⁸ folded rows) is out of reach for the IPM, and a plain ε-int
   classes): the classes used outside A3 at 3×7 (026f0, 0d56a, 0389c, 052bd, 08b57, 00e76, 03b1c)
   lie on **no cycle** of their depth-4 skeleton with the 69 classes. Every periodic configuration of
   69 + c has c-frequency 0.
+  **Correction (2026-12-11 night):** that does not make c harmless. c's windows change which row
+  pairs extend by 4 rows, and that can open positive cycles among the core's own windows: no cycle
+  reads 0x0db6d either, yet 69 + 0db6d has a fake at depth 4. The triage now says 'no cycle' only
+  when the carried core table also certifies 69 + c (η = 0); otherwise 'carry fails' (to the LP).
+  Of the pilot classes, 0x026f0 is 'carry fails'.
 
 ## 2026-12-11 (continued)
 

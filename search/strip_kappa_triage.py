@@ -13,8 +13,9 @@ For each class c:
      lower bound kappa_A(c) >= t, because the carried table is then an eta = 0 certificate for the
      modified excess chi + t [window in c].
 Outcomes: 'charged' (lower bound >= KMIN), 'weak' (feasible, bound < KMIN: send to the LP), 'carry
-fails' (the carried table has a positive cycle at t = 0: send to the LP), 'capped' (feasible at TMAX:
-no cycle reads c in a way that matters), 'no cycle' (no cycle edge reads c).
+fails' (the carried table has a positive cycle at t = 0: send to the LP; also when no cycle reads c,
+since c's windows change the extension pruning), 'capped' (feasible at TMAX: no cycle reads c in a way
+that matters), 'no cycle' (no cycle edge reads c and the carried table certifies A + c: eta = 0 there).
 usage: [DEPTH=4] [TMAX=1] [BITS=14] [KMIN=1e-3] python3 search/strip_kappa_triage.py OUT.jsonl BASE_CLASSES.json BASE_CERT.npz CLASS_HEX [...]"""
 import collections
 import json
@@ -122,8 +123,15 @@ def triage(c, base, T0, phiD0, D, depth, tmax, bits, kmin):
            'K': int(sk.K), 'unique_partner': int(unique), 'cycle_edges': int(len(st)), 'cycle_edges_c': int(inc.sum())}
     chk = Checker(n, src, dst)
     ok, wit = chk.feasible(w)
-    if not inc.any():                  # c on no cycle; carry_ok: the carried table certifies A + c as is
-        rec.update(outcome='no cycle', carry_ok=bool(ok), seconds=round(time.time() - t0))
+    if not inc.any() and ok:           # c on no cycle, and the carried table certifies A + c as is
+        rec.update(outcome='no cycle', carry_ok=True, seconds=round(time.time() - t0))
+        return rec
+    if not inc.any():
+        # (2026-12-11) c on no cycle is NOT enough: c's windows change which row pairs extend by
+        # `depth` rows, and that can open positive cycles among the core's windows (0x0db6d against the
+        # 69 classes: no cycle reads it, yet 69 + 0db6d has a fake at depth 4).  To the LP.
+        rec.update(outcome='carry fails', no_cycle_c=True, carried_eta=str(Fraction(wit[0], wit[1] * D)),
+                   seconds=round(time.time() - t0))
         return rec
     if not ok:
         rec.update(outcome='carry fails', carried_eta=str(Fraction(wit[0], wit[1] * D)), seconds=round(time.time() - t0))
