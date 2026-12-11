@@ -1,0 +1,21 @@
+{
+ "id": "kappa-triage-A3glue",
+ "kind": "strip-kappa-triage",
+ "why": "Roadmap F.1/K.1: the first map of the defect spectrum. For each of the 2 942 admissible window classes outside A3, an exact lower bound on its defect cost relative to the 69-class core (depth-4 skeleton of 69 + c, the core's exact certificate carried along the joint run; search/strip_kappa_triage.py): 'no cycle' (frequency 0 in every configuration of 69 + c), 'charged' (kappa >= 1e-3), 'capped', or 'weak'/'carry fails' (to the LP). ~9 s a class when no cycle reads c (measured 2026-12-11), so it runs locally; slice and workers allow a job array if the bisections are slow. Resumable.",
+ "params": {
+  "classes": "glue:A3",
+  "slice": [
+   0,
+   1
+  ],
+  "workers": 3,
+  "depth": 4
+ },
+ "resources": {
+  "partition": "cpu",
+  "cpus": 16,
+  "mem_gb": 32,
+  "hours": 8,
+  "image": "compute"
+ }
+}

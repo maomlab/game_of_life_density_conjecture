@@ -1146,7 +1146,61 @@ def unit_strip_skel_size(params: dict, outdir: Path, log) -> dict:
     return {"jobs": res, "out": out.name}
 
 
+def unit_strip_kappa_triage(params: dict, outdir: Path, log) -> dict:
+    """Defect-cost triage of window classes relative to an exact core certificate (roadmap F.1/K.1,
+    2026-12-11): search/strip_kappa_triage.py on each class (exact: the core's letter table carried
+    along the joint run, max cycle mean by csrc/cycle_mean.c, bisection on the bonus t).
+    params: base_classes, base_cert (paths relative to the repository; default the 69-class core and
+    its depth-4 exact certificate), classes ("glue:A3" = every admissible class outside A3, 2 942
+    classes, or a list of hex codes), slice [i, n] (every n-th class from the i-th, for job arrays),
+    workers (parallel processes, default 8), depth (4), tmax, bits, kmin.  Each worker appends to
+    triage_w<k>.jsonl and skips classes already there, so a resubmission continues.  ~6 min a class
+    at depth 4 on the 69 (search/logs/strip_kappa_triage_pilot.log).  Outcome: counts per triage
+    outcome and the classes that need the LP (weak, carry fails)."""
+    from . import allowed
+    root = _repo_root(params)
+    base_cl = str(root / params.get("base_classes", "hpc/units/data/support_A2D_3x10.json"))
+    base_cert = str(root / params.get("base_cert", "results/local/S69_depth4_exact_certificate.npz"))
+    spec = params.get("classes", "glue:A3")
+    if isinstance(spec, str) and spec.startswith("glue:"):
+        cls = [int(c) for c in allowed.glue_classes(spec.split(":", 1)[1])]
+    else:
+        cls = allowed.parse_classes(spec)
+    i, n = params.get("slice", [0, 1])
+    cls = sorted(cls)[int(i)::int(n)]
+    nw = max(1, min(int(params.get("workers", 8)), len(cls)))
+    env = dict(os.environ, PYTHONUNBUFFERED="1", DEPTH=str(params.get("depth", 4)))
+    for k in ("tmax", "bits", "kmin"):
+        if k in params:
+            env[k.upper()] = str(params[k])
+    log(f"{len(cls)} classes (slice {i}/{n}) relative to {os.path.basename(base_cl)}; {nw} workers")
+    procs = []
+    for w in range(nw):
+        out = outdir / f"triage_w{w}.jsonl"
+        args = [sys.executable, str(root / "search" / "strip_kappa_triage.py"), str(out), base_cl, base_cert]
+        args += [f"0x{c:05x}" for c in cls[w::nw]]
+        procs.append(subprocess.Popen(args, cwd=root, env=env, stdout=subprocess.DEVNULL,
+                                      stderr=open(outdir / f"triage_w{w}.err", "a")))
+    codes = [p.wait() for p in procs]
+    recs = {}
+    for w in range(nw):
+        f = outdir / f"triage_w{w}.jsonl"
+        if f.exists():
+            for ln in f.read_text().splitlines():
+                if ln.strip():
+                    r = json.loads(ln)
+                    recs[r["class"]] = r
+    counts = {}
+    for r in recs.values():
+        counts[r["outcome"]] = counts.get(r["outcome"], 0) + 1
+    to_lp = sorted(c for c, r in recs.items() if r["outcome"] in ("weak", "carry fails"))
+    log(f"{len(recs)} of {len(cls)} classes triaged: {counts}; return codes {codes}")
+    return {"classes": len(cls), "triaged": len(recs), "counts": counts, "to_lp": to_lp,
+            "returncodes": codes}
+
+
 KINDS = {
+    "strip-kappa-triage": unit_strip_kappa_triage,
     "strip-skel-size": unit_strip_skel_size,
     "lean-blocks": unit_lean_blocks,
     "strip-lean-export": unit_strip_lean_export,
