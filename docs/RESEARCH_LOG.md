@@ -8,6 +8,43 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-11 (night): two reductions of the kernel check, a mask checker and orbit checking (S.6d)
+
+- **Profile of `vertOK`** on union I (1 024-vertex probes, one theorem a file): comparing the listed
+  successors with `conts` costs about 60 % of a vertex (it walks `vlist a b` and reads two
+  transitions per letter). Integer arithmetic is slow in the kernel: five `ℤ` operations and a
+  comparison cost 325 µs, the same test in `Nat.add`/`Nat.ble` 37 µs. An operation written with
+  notation costs ~4.5 µs (instance unfolding), the raw `Nat` function ~0.9 µs. Decoding a signed field
+  (`fldZ`) adds ~95 µs.
+- **A mask checker** (`GolDensity/StripCheck3.lean`, no change to `TabCert2`): window masks `vm a b`
+  (checked once against `vlist`), letter masks `tm k`, `bm k` per skeleton state (checked from the
+  16-bit transition mask), a strictly increasing successor list whose mask is
+  `vm a b &&& tm k &&& bm kk`. Two strictly increasing lists with the same elements are equal, so
+  `fastVertOK2 i → vertOK i` (`vertOK_of_fast2`) and `edges_of_vert` applies unchanged. The edge
+  inequality is checked on biased naturals (`hN = hv + Bh`, `pN = φ + Bp`, which is how `fldZ`
+  decodes them), tables are read with raw `Nat` operations (`NTree.rwalk`, `NTree.rfld`), and
+  `topN`/`botN` bitwise. 69 + 0db6d: 2.16 s per 1 024 vertices against 4.5–5.2 s; built end to end to
+  the sector theorem (`search/logs/lean_SW0f_build.log`).
+- **Orbit checking** (`GolDensity/StripSym.lean`). The product graph is invariant under generation
+  swap `S` and vertical flip `V` (which exchanges the top and bottom runs). Averaging `φ` over
+  `{1, S, V, SV}` (signs `+ + − −`, `D → 4D`) keeps the certificate exactly feasible and makes the
+  shortest-path potential invariant. So the exporter lists one vertex per orbit (the least key), and
+  each edge names its target's representative `j` and the group element `t` (`succ` entries
+  `(d, 4j + t)`). The real certificate `certS` has as `R2` the union of the orbits. `edges_of_sym`
+  proves `Edges` from: per-state tests (the state maps are commuting involutions on `[0, K)`; the
+  skeleton, `φ` and `ψ` are equivariant; the stored images `nS k g = sS (step k g)` used by the edge
+  test; the letter masks, folded into the same loop); the window lists' closure under the letter
+  maps; per-vertex tests (least key in the orbit, which makes the representative unique; masks;
+  edges in naturals; terminal); and the first step. 69 + 0db6d: **54 879 representatives of 216 248
+  vertices** (3.9×). Built end to end to the sector theorem, standard axioms
+  (`search/logs/lean_SW0y_build.log`): certificate blocks 354 s of CPU (185 vertex + 169 state)
+  against 1 551 s for PACK=2 (4.4×). Union I: 943 930 representatives of 2 149 017 (2.3×; more
+  vertices are fixed by a symmetry).
+- **What is left at A3.** A state test costs ~4 ms (16 reads of the images' rows are inherent); a
+  representative ~2–3 ms. The skeleton's soundness (`strip_lean_alive_export.py`, unchanged) costs
+  5.5 ms a skeleton state (product rows) and 6–7 ms a joint simulation state; on 69 + 0db6d it is now
+  the larger part (862 s).
+
 ## 2026-12-11: the word factor in Lean, and the kernel cost of A3 (S.6d)
 
 - **69 + 0db6d with the word factor AC{5555, aaaa} is kernel-checked to its sector theorem**

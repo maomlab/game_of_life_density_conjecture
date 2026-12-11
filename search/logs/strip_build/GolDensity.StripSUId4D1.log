@@ -1,0 +1,21 @@
+⚠ [9047/9049] Replayed GolDensity.NatTable
+warning: GolDensity/NatTable.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+Build completed successfully (9049 jobs).
+       10.74 real         5.07 user        12.02 sys
+           858210304  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               81933  page reclaims
+                1583  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+               28987  voluntary context switches
+              282736  involuntary context switches
+         66370676486  instructions retired
+         49260401357  cycles elapsed
+           289187888  peak memory footprint
