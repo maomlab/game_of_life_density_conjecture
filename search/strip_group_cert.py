@@ -210,6 +210,7 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
                                                 n1=int(os.environ.get('EPS3_N1', '8192')),
                                                 log=lambda m_: print(m_, flush=True))
             print(f'  eps3: {info_e}', flush=True)
+            os.environ['EPS_INTERIOR'] = str(info_e.get('eps', os.environ['EPS_INTERIOR']))   # the point's slack scale
             res = type('R', (), dict(status=0, message='eps3', x=xr_, ineqlin=type('I', (), {})()))()
         elif os.environ.get('EPS_INTERIOR'):
             # (2026-12-10, roadmap S.6c) the eps-interior LP: maximize sum s, A_r y + s <= b, 0 <= s <= EPS.

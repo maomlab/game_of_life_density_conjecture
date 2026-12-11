@@ -91,6 +91,22 @@ def solve(Ar, b, lo_r, hi_r, eps=1e-4, theta=100.0, eps2=1e-5, n1=8192, n1_max=6
         band = int(((s2 > eps2 / 10) & (s2 < 0.99 * eps2)).sum())
         lg(f'phase 2: {r2.iterations} iterations, KKT {r2.kkt:.2e} on {len(C)} rows x {len(cols)} columns; '
            f'T^ {int(Tf.sum())} rows, band {band}, min slack {s2.min():.1e}')
+        # ---- (2026-12-11) phase 2's point itself, checked in float64 on every row: phase 2 runs in float64
+        # on C, while phase 3 runs on the full operator, which above 2^26 nonzeros is stored in float32 and
+        # cannot reach |T^ residual| < 1e-3 eps (A3, unit 96: phase 3 failed three times at ~1.5 eps).  If T^
+        # is tight and every other row has slack >= 0.9 eps2, this point is rounding-ready at scale eps2.
+        if r2.converged:
+            y2 = np.array(y1, dtype=np.float64, copy=True)
+            y2[cols] = r2.y
+            s2f = bf - Afr @ y2
+            rT2 = float(np.abs(s2f[Tf]).max()) / eps2 if Tf.any() else 0.0
+            sN2 = float(s2f[~Tf].min()) / eps2
+            lg(f'phase 2 point on all rows: max |T^ residual| {rT2:.2e} eps2, min slack off T^ {sN2:.3f} eps2')
+            if rT2 < 1e-3 and sN2 > 0.9:
+                x = xfix.copy()
+                x[fr] = y2
+                return x, Tf, dict(it1=it1, it2=r2.iterations, it3=0, C=len(C), T=int(Tf.sum()), eps=eps2,
+                                   seconds=time.time() - t0)
         # ---- phase 3
         op.reset_scaling()
         op.b = [torch.as_tensor(np.where(Tf, bf, bf - eps), dtype=op.dtype, device=op.dev0)]
@@ -105,7 +121,7 @@ def solve(Ar, b, lo_r, hi_r, eps=1e-4, theta=100.0, eps2=1e-5, n1=8192, n1_max=6
         if r3.converged and rT < 1e-3 and sN > 0.9:
             x = xfix.copy()
             x[fr] = r3.y
-            return x, Tf, dict(it1=it1, it2=r2.iterations, it3=r3.iterations, C=len(C), T=int(Tf.sum()),
+            return x, Tf, dict(it1=it1, it2=r2.iterations, it3=r3.iterations, C=len(C), T=int(Tf.sum()), eps=eps,
                                seconds=time.time() - t0)
         lg(f'phase 3 did not converge: C probably misses part of T; phase 1 continues ({it1} -> {it1 + n1})')
     raise RuntimeError(f'eps3: no rounding-ready point after {it1} phase 1 iterations')
