@@ -8,6 +8,34 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-11 (continued): unit 96 again; phase 2 with row generation (S.6c)
+
+- **What unit 96 (job 28319478) showed.** Round 0: phase 1 (8 192 iterations, KKT 1.8) gave
+  |C| = 3 300 940 rows; phase 2 on C converged (KKT 9·10⁻¹⁰), and its point is tight on T̂ to
+  6·10⁻¹⁰ ε₂, but **on all rows its min slack off T̂ is −32 249 ε₂**. So C misses rows that phase 2's
+  point violates, part of T among them. Phase 3 on T̂ then diverges: KKT rises to ~5 over 50 000
+  iterations, four rounds of 2.5 h each in the first job.
+- **Correction to the entry below.** The lean operator stores coefficients in float32 only when they
+  are exact in float32, and the products are formed in float64 (`SparseOperator._spmv`). So float32
+  storage did not cause phase 3's failures. The cause is a T̂ that misses part of T.
+- **Fix: row generation in phase 2** (`search/strip_eps3.py`). The rows with slack < θε at phase 2's
+  point join C, and phase 2 is redone from that point. This repeats until the point is rounding-ready
+  on every row, at most 8 rounds; C is kept across phase 1 rounds. Phase 3 is skipped on a lean
+  operator (0.18 s an iteration at A3 scale), and phase 1 continues instead.
+  - **D2, from a rough start** (2 048 phase 1 iterations): min slack off T̂ goes −14 045 → −4 465 →
+    −1 457 → **+1.000 ε₂** in 4 rounds, with C growing from 25 212 to 26 744 rows (|T̂| = 13 880).
+  - **Union I, end to end from 2 048 iterations:** round 1 adds 110 rows, and the point **rounds
+    exactly in round 0** to the same 39 336 implicit equalities as before (7.6 min of solve).
+  - A trust region instead (the columns shared with rows outside C boxed by (θε − 2ε₂)/‖row‖₁) is
+    infeasible from a rough point and stalls, as in S.6c before.
+- **The two fakes outside A3, decoded** (`search/logs/strip_fake_{03512,0caed}.*`, depth 4 without
+  the word factor): η = 2.97·10⁻⁴ (0x03512) and 2.26·10⁻⁴ (0x0caed).
+  - 0caed's heaviest fake cycles have length 8 (bbSaaSSS over a.S.bb.a twice, and its images).
+  - At length 8 the leading top/bottom words of both fakes are 0db6d's (e0f0b2ac, d0f0715c, …).
+  - The first top/bottom difference comes at length 4 for 0caed (0ca2/cca0/0ca0/cca2, |Δν| ≤ 6.4·10⁻⁵)
+    and length 5 for 03512 (5cca2/533a8/a3354/acc51, 1.2·10⁻⁴), not at 5555/aaaa.
+  - The decoding with AC{5555, aaaa} active is running (`strip_fake_{c}_w.*`).
+
 ## 2026-12-11 (late night): the triage of every class outside A3 against the 69-class core (F.1/K.1)
 
 - **Unit 101** (`strip-kappa-triage`, local, 3 workers, ~9 s a class): all 2 941 admissible classes

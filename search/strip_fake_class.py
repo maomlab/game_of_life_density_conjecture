@@ -27,9 +27,11 @@ base = [int(r) for r in json.load(open(os.path.join(ROOT, 'hpc/units/data/suppor
 adm = np.flatnonzero(pairwin.admissible_table())
 W = np.intersect1d(pairwin.class_members(base + group), adm)
 sk = S.product_skeleton(S.extension_skeleton(W, depth, 'up'), S.extension_skeleton(W, depth, 'down'))
+if os.environ.get('WORDS'):   # the R.2 word factor (Aho-Corasick), as in strip_group_cert.py
+    sk = S.with_words_env(sk)
 PA = S.build_product_arrays(W, sk)
 c = S.solve_arrays(PA, method='highspy-ipm')
-print(f'K {sk.K}, {PA.nverts} vertices, {PA.nedges} edges: eta {c.eta:.9g} ({time.time() - t0:.0f}s)', flush=True)
+print(f'WORDS {os.environ.get("WORDS", "-")}: K {sk.K}, {PA.nverts} vertices, {PA.nedges} edges: eta {c.eta:.9g} ({time.time() - t0:.0f}s)', flush=True)
 np.savez_compressed(out.replace('.jsonl', '.npz'), phi=c.phi, psi=c.psi, h=c.h, dual=c.dual, eta=c.eta, C=c.C)
 
 tol = 1e-9

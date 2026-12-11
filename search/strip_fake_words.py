@@ -26,6 +26,8 @@ base = [int(r) for r in json.load(open(os.path.join(ROOT, 'hpc/units/data/suppor
 adm = np.flatnonzero(pairwin.admissible_table())
 W = np.intersect1d(pairwin.class_members(base + group), adm)
 sk = S.product_skeleton(S.extension_skeleton(W, depth, 'up'), S.extension_skeleton(W, depth, 'down'))
+if os.environ.get('WORDS'):   # the R.2 word factor (Aho-Corasick), as in strip_group_cert.py
+    sk = S.with_words_env(sk)
 PA = S.build_product_arrays(W, sk)
 dual = np.asarray(z['dual'])[:PA.nedges]
 TOP, BOT = S._topbot()

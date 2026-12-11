@@ -14,6 +14,13 @@ The source is the `runs/` sync of 2026-12-10 (units `72`, `93` and `94` ingested
 since; `ROADMAP.md` has the mathematics. **The main line is the A3 sector theorem (ROADMAP S.6).**
 **`95` came back exact (2026-12-10, evening): submit `96` (A3) now** (see "Submit").
 
+**(2026-12-11, afternoon) Cancel job 28319478 (`96`), pull, and resubmit `96` unchanged.** Its phase 2
+point violates rows outside C (min slack −32 249 ε₂), so phase 3 diverges, and each round costs
+2.5 h. `search/strip_eps3.py` now adds the violated rows to C and redoes phase 2; phase 3 is
+skipped on the lean operator. From a rough start this rounds union I exactly in round 0 after two
+phase 2 rounds (7.6 min). Expect the build and fold (~1.1 h), then phase 1 (~30 min), then a few
+phase 2 rounds of ~5 min each.
+
 ### What came back (2026-12-10, evening)
 
 * **`95_strip_eps3_I`: exact in round 0, in 117 s for the whole unit** on one H200 NVL. The IPM

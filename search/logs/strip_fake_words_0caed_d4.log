@@ -1,0 +1,29 @@
+K 34849; support 16825 edges; max |in - out| 1.00e-04
+  top length 2: 16824 (edge, word) states
+  top length 3: 16824 (edge, word) states
+  top length 4: 16832 (edge, word) states
+  top length 5: 16880 (edge, word) states
+  top length 6: 17014 (edge, word) states
+  top length 7: 17412 (edge, word) states
+  top length 8: 18212 (edge, word) states
+  top length 9: 19486 (edge, word) states
+  top length 10: 21254 (edge, word) states
+  bot length 2: 16824 (edge, word) states
+  bot length 3: 16824 (edge, word) states
+  bot length 4: 16832 (edge, word) states
+  bot length 5: 16880 (edge, word) states
+  bot length 6: 17014 (edge, word) states
+  bot length 7: 17412 (edge, word) states
+  bot length 8: 18212 (edge, word) states
+  bot length 9: 19486 (edge, word) states
+  bot length 10: 21254 (edge, word) states
+length 1: 16 words; max |nu_top - nu_bot| 2.923e-13; L1 2.119e-12; leading: 7 (4.52e-02 vs 4.52e-02), 1 (5.20e-02 vs 5.20e-02), 5 (1.40e-01 vs 1.40e-01), 3 (6.53e-02 vs 6.53e-02)
+length 2: 164 words; max |nu_top - nu_bot| 3.560e-13; L1 1.064e-11; leading: 2f (1.21e-02 vs 1.21e-02), 4f (1.21e-02 vs 1.21e-02), 8d (1.36e-02 vs 1.36e-02), 4a (6.39e-03 vs 6.39e-03)
+length 3: 444 words; max |nu_top - nu_bot| 3.861e-13; L1 2.208e-11; leading: e4f (7.53e-03 vs 7.53e-03), f8d (7.93e-03 vs 7.93e-03), e4a (4.32e-03 vs 4.32e-03), 4f1 (1.08e-02 vs 1.08e-02)
+length 4: 820 words; max |nu_top - nu_bot| 6.424e-05; L1 1.028e-03; leading: 0ca2 (3.07e-04 vs 2.43e-04), cca0 (1.04e-03 vs 9.77e-04), 0ca0 (2.08e-04 vs 2.72e-04), cca2 (4.48e-03 vs 4.55e-03)
+length 5: 1464 words; max |nu_top - nu_bot| 6.427e-05; L1 4.215e-03; leading: acca2 (1.63e-03 vs 1.70e-03), 53354 (1.70e-03 vs 1.63e-03), a33a8 (1.63e-03 vs 1.70e-03), 5cc51 (1.70e-03 vs 1.63e-03)
+length 6: 2448 words; max |nu_top - nu_bot| 2.090e-04; L1 1.499e-02; leading: b1f4e7 (1.92e-03 vs 1.71e-03), 71f4e7 (3.94e-04 vs 6.03e-04), d8f27e (1.71e-03 vs 1.92e-03), e8f27e (6.03e-04 vs 3.94e-04)
+length 7: 3806 words; max |nu_top - nu_bot| 5.203e-04; L1 5.453e-02; leading: e0f0b2a (2.13e-05 vs 5.42e-04), d0f0715 (5.42e-04 vs 2.13e-05), b0f0e8a (2.13e-05 vs 5.42e-04), 70f0d45 (5.42e-04 vs 2.13e-05)
+length 8: 5600 words; max |nu_top - nu_bot| 5.203e-04; L1 1.121e-01; leading: e0f0b2ac (2.13e-05 vs 5.42e-04), d0f0715c (5.42e-04 vs 2.13e-05), b0f0e8a3 (2.13e-05 vs 5.42e-04), 70f0d453 (5.42e-04 vs 2.13e-05)
+length 9: 8024 words; max |nu_top - nu_bot| 5.203e-04; L1 1.896e-01; leading: e0f0b2acc (2.13e-05 vs 5.42e-04), d0f0715cc (5.42e-04 vs 2.13e-05), b0f0e8a33 (2.13e-05 vs 5.42e-04), 70f0d4533 (5.42e-04 vs 2.13e-05)
+length 10: 11264 words; max |nu_top - nu_bot| 5.203e-04; L1 2.805e-01; leading: e0f0b2acc5 (2.13e-05 vs 5.42e-04), d0f0715cca (5.42e-04 vs 2.13e-05), b0f0e8a335 (2.13e-05 vs 5.42e-04), 70f0d4533a (5.42e-04 vs 2.13e-05)
