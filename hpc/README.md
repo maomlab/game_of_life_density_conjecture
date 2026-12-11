@@ -12,7 +12,27 @@ up, run, and bring results back starts at "One-time setup".
 
 The source is the `runs/` sync of 2026-12-10 (units `72`, `93` and `94` ingested) and the local work
 since; `ROADMAP.md` has the mathematics. **The main line is the A3 sector theorem (ROADMAP S.6).**
-**Submit `95` now; submit `96` (A3) when `95` has come back exact** (see "Submit").
+**`95` came back exact (2026-12-10, evening): submit `96` (A3) now** (see "Submit").
+
+### What came back (2026-12-10, evening)
+
+* **`95_strip_eps3_I`: exact in round 0, in 117 s for the whole unit** on one H200 NVL. The IPM
+  route took 16 913 s for the same union.
+
+  | step | iterations | time on the H200 |
+  |---|---|---|
+  | phase 1 | 8 192 | 15 s (1.9 ms per iteration, 9.8 M nonzeros) |
+  | phase 2 | 25 920 on 67 774 rows | 7 s |
+  | phase 3 | 3 520 | 8 s |
+  | rounding | | 17 s |
+
+  The tight set has 39 336 edges, the same as locally. The certificate passes the independent
+  integer Bellman–Ford check locally (178 sweeps, all 6.65 M step edges;
+  `search/logs/s6c_unit95_bfcheck.log`).
+* **What this predicts for `96`.** A3's folded LP has about 200× the nonzeros (~2·10⁹). If the time
+  per iteration scales with the nonzeros (memory bandwidth), the iterations take ~0.4 s, so phase 1
+  takes ~1 h and phase 3 ~25 min, after ~4.5 h of build and fold. The build of union I took 58 s
+  here.
 
 ### What came back (2026-12-10)
 
@@ -66,8 +86,7 @@ since; `ROADMAP.md` has the mathematics. **The main line is the A3 sector theore
 | unit | kind | queue | resources | submit as | what it decides |
 |---|---|---|---|---|---|
 | `91_lean_blocks_S69d4` | lean-blocks | bigmem | 22 CPUs, 600 GB, 4 h | `--max-hours 4 --chain 1` | a test of the `lean-blocks` kind on the smallest certificate (69 classes, 28 blocks). It is needed before the A3 certificate is kernel-checked on the cluster, so submit it whenever the node is free |
-| `95_strip_eps3_I` | strip-union | gpu | 1 GPU, 8 CPUs, 120 GB, 8 h | one job (`--max-hours 8`) | **first**: the A3 route on union I (known answer: `search/logs/S_unionI_d4_exact.npz`) on a GPU. It checks the CUDA path and gives the timings for `96`. Expected: `union_I_eps3_exact.npz`, exact in round 0, in about 1 h |
-| `96_strip_eps3_A3` | strip-union | gpu | 1 H200, 16 CPUs, 900 GB, 72 h | one job (`--max-hours 72`), **after `95` is exact** | **the A3 sector certificate.** Same build and fold as `94` (~4.5 h, under 900 GB), then the three-phase solve on the GPU, the exact rounding and the exact check. The LP point is saved (`union_A3_eps3_lpx.npy`) before the rounding, so a failure there does not lose the solve |
+| `96_strip_eps3_A3` | strip-union | gpu | 1 H200, 16 CPUs, 900 GB, 72 h | one job (`--max-hours 72`), **now** (`95` is exact) | **the A3 sector certificate.** Same build and fold as `94` (~4.5 h, under 900 GB), then the three-phase solve on the GPU, the exact rounding and the exact check. The LP point is saved (`union_A3_eps3_lpx.npy`) before the rounding, so a failure there does not lose the solve |
 | ~~`94_strip_union_A3`~~ | | | | **do not resubmit** | OOM at 900 GB after the fold (above); replaced by `96` |
 
 ### Running units: keep, finish or cancel

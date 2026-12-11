@@ -1,0 +1,68 @@
+{
+ "unit": {
+  "id": "strip-eps3-I",
+  "kind": "strip-union",
+  "why": "Roadmap S.6c, the test at scale of the A3 route: union I (146 classes, folded LP 2 454 366 rows) by the three-phase first-order solve (search/strip_eps3.py, EPS3=1) on one GPU, no IPM. Phase 1: eps-interior PDHG (eps 1e-4, slack as a row function) for 8 192 iterations; phase 2: the eps-LP on C = {slack < 100 eps} (3 % of the rows), whose tight set is exactly T; phase 3: A_T y = b_T, A_N y <= b_N - eps by PDHG; exact rounding and check. On the laptop (CPU) this certified union I exactly in round 0 (phases ~25 min; the IPM route took 8.3 h). Checks the GPU path and the timings before 96 (A3). Output union_I_eps3_exact.npz, to compare with search/logs/S_unionI_d4_exact.npz (same classes).",
+  "params": {
+   "base_classes": "search/logs/S_unionH_d4_classes.json",
+   "base_cert": "search/logs/S_unionH_d4_exact.npz",
+   "group": "09c4e+1cee7",
+   "name": "union_I_eps3",
+   "fallback": "center",
+   "skip_restricted": true,
+   "scc_only": true,
+   "sym": true,
+   "series": 0,
+   "eps3": true,
+   "skip_carry": true,
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1796963949.0,
+   "_job_seconds": 14397.417022705078
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 8,
+   "mem_gb": 120,
+   "hours": 8
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-11T00:39:11Z",
+  "slurm_job": "28317449",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "63061457b2bd590416f8ce15c5d4a5bf7e8716ff",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "returncode": 0,
+  "certified": true,
+  "exact": "union_I_eps3_exact.npz",
+  "classes": "union_I_eps3_classes.json",
+  "tail": [
+   "  mod-p elimination: 15000 pivots, max row 405 (1s)",
+   "  mod-p elimination: 20000 pivots, max row 592 (1s)",
+   "  mod-p elimination: 25000 pivots, max row 635 (2s)",
+   "  mod-p elimination: 30000 pivots, max row 635 (2s)",
+   "rank 33421 (h pivots 29657, phi pivots 3764); max row length 635 (5s)",
+   "exact solve done: common denominator 2^26.0; max |change| on T^ letters 3.05e-07 (17s)",
+   "round 0: |T^| = 39336; EXACT slack 0 = 0.000e+00 (target 0; certified True) (17s)",
+   "EXACT certificate with eta = 0 found and saved"
+  ]
+ },
+ "seconds": 116.68600153923035
+}

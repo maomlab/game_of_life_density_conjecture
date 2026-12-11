@@ -1,0 +1,14 @@
+[
+ {
+  "file": "union_I_eps3.npz",
+  "bytes": 47327586,
+  "sha256": "3296e84a56cb0e04331611dcdbfa1e792e8d554e0aeda634110753e5ec29b220",
+  "location": "/Users/maom/opt/game_of_life_density_conjecture/runs/strip-eps3-I/union_I_eps3.npz"
+ },
+ {
+  "file": "union_I_eps3_lpx.npy",
+  "bytes": 21966976,
+  "sha256": "e84b482feb6cf90cdf04043afa514d7fdb673a517a7b8c2ad71ce78afe7ce029",
+  "location": "/Users/maom/opt/game_of_life_density_conjecture/runs/strip-eps3-I/union_I_eps3_lpx.npy"
+ }
+]

@@ -1,0 +1,33 @@
+host lh2500.arc-ts.umich.edu; job 28317449; commit 63061457b2bd590416f8ce15c5d4a5bf7e8716ff; started 2026-12-11T00:39:09Z
+[       0s] unit strip-eps3-I (strip-union) started
+[       0s] job deadline in 4.0 h
+[      44s] 2 classes, 1573 windows, K 155620: 59709 states with one old partner (39s)
+[      44s] carried-over phi: exact eta = 0 False (39s)
+[      51s] restricted LP (288089 free letter potentials): skipped (46s)
+[      51s]   SCC_ONLY: 5177524 of 8802778 edges on cycles
+[      58s]   SYM: {'nvar': 2745856, 'nred': 1171550, 'rows': 5177525, 'rows_red': 2454366, 'phi_zero': 1116, 'psi_zero': 541, 'fixed_s': 82642, 'fixed_v': 564}
+[      59s] [eps3       1s] 2454366 folded rows, 935296 free columns, 9767686 nonzeros; storage torch.int64 / torch.float64
+[      74s] [eps3      16s] phase 1: 8192 iterations, KKT 2.19e-02; |C| = 67774 rows with slack < 100 eps (min slack -3.1e-04)
+[      81s] [eps3      23s] phase 2  pdhg it   25920  kkt 9.02e-10  primal -0.575460000  dual -0.575460002  pres 7.6e-14 dres 2.6e-10  eta 1.15e+00 omega 1.36e+05  restarts 19  0.000s/it  7s
+[      81s] [eps3      23s] phase 2: 25920 iterations, KKT 9.02e-10 on 67774 rows x 111369 columns; T^ 10228 rows, band 0, min slack -4.0e-15
+[      90s] [eps3      32s] phase 3  pdhg it    3520  kkt 6.30e-13  primal 0.000000000  dual -0.000000000  pres 1.2e-10 dres 6.3e-13  eta 1.31e+00 omega 3.43e-03  restarts 15  0.001s/it  8s
+[      90s] [eps3      32s] phase 3: 3520 iterations, KKT 6.30e-13; max |T^ residual| 2.41e-07 eps, min slack off T^ 1.000 eps
+[      90s]   eps3: {'it1': 8192, 'it2': 25920, 'it3': 3520, 'C': 67774, 'T': 10228, 'seconds': 31.594095706939697}
+[      90s] center LP (eta = 0, zero objective): eps3 (85s)
+[      90s]   slack on checked step edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: [37588, 39336, 39336, 39336] of 5177524; min -2.09e-11
+[      99s] 6653737 interior edges; dual > 0.5: 39336; reduced cost on them: max 2.41e-11; edges with reduced cost < 1e-6: 615611
+[      99s] exact check on 5177524 of 6654509 step edges (those on cycles)
+[     100s] system: 39336 equations, 31120 h unknowns, 15784 phi unknowns (2s)
+[     100s]   mod-p elimination: 5000 pivots, max row 60 (0s)
+[     100s]   mod-p elimination: 10000 pivots, max row 222 (0s)
+[     100s]   mod-p elimination: 15000 pivots, max row 405 (1s)
+[     101s]   mod-p elimination: 20000 pivots, max row 592 (1s)
+[     102s]   mod-p elimination: 25000 pivots, max row 635 (2s)
+[     102s]   mod-p elimination: 30000 pivots, max row 635 (2s)
+[     103s] rank 33421 (h pivots 29657, phi pivots 3764); max row length 635 (5s)
+[     114s] exact solve done: common denominator 2^26.0; max |change| on T^ letters 3.05e-07 (17s)
+[     115s] round 0: |T^| = 39336; EXACT slack 0 = 0.000e+00 (target 0; certified True) (17s)
+[     115s] EXACT certificate with eta = 0 found and saved
+[     117s] unit finished: ok = True, complete = True (117s)
+ok
+unit state: complete (exit code 0); finished 2026-12-11T00:41:09Z

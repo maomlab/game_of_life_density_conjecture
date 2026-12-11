@@ -1,0 +1,2 @@
+  sweep 100: 97521 violated edges (26s)
+fixed point after 178 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (max |h| 939551112338) (28s)
