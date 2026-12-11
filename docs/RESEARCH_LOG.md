@@ -34,7 +34,15 @@ with standard axioms.
   - At length 8 the leading top/bottom words of both fakes are 0db6d's (e0f0b2ac, d0f0715c, …).
   - The first top/bottom difference comes at length 4 for 0caed (0ca2/cca0/0ca0/cca2, |Δν| ≤ 6.4·10⁻⁵)
     and length 5 for 03512 (5cca2/533a8/a3354/acc51, 1.2·10⁻⁴), not at 5555/aaaa.
-  - The decoding with AC{5555, aaaa} active is running (`strip_fake_{c}_w.*`).
+  - **With AC{5555, aaaa} active the fakes are unchanged** (`strip_fake_{c}_w.*`: same η to 10⁻¹², same
+    heaviest cycles). Adding the length-4 and length-5 distinguishing words, closed under the
+    symmetries (34 and 10 words), leaves η = 0 infeasible for both (IPM centre, 2 min each).
+  - **0caed's length-8 cycles stack at the letter level, not genuinely.** The cycle X/Y/Y (bottom
+    330cc0f0) stacks on Y/Y/X (top 330cc0f0); X = bSaaSSSb, Y = .S.bb.aa, and their images.
+    A transfer search over row pairs, using all 48 rotations of the rows of the length-8 cycles, finds
+    no periodic vertical stack that is a period-2 oscillator. So the fake lives in the vertical
+    extension (depth), where a horizontal word automaton cannot reach. Next: depth 5 for 69 + 0caed
+    (`strip_fake_0caed_d5.log`, local, 25 GB guard).
 
 ## 2026-12-11 (late night): the triage of every class outside A3 against the 69-class core (F.1/K.1)
 

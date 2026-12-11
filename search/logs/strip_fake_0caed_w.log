@@ -1,0 +1,802 @@
+WORDS 5555,aaaa: K 34859, 210919 vertices, 623005 edges: eta 0.000225530839 (9731s)
+w 0.00072 len 8 sum chi -2
+  bSaaSSSb
+  .S.bb.aa
+  .S.bb.aa
+w 0.00072 len 8 sum chi -2
+  .S.bb.aa
+  .S.bb.aa
+  bSaaSSSb
+w 0.00072 len 8 sum chi -2
+  aSbbSSSa
+  .S.aa.bb
+  .S.aa.bb
+w 0.00072 len 8 sum chi -2
+  .S.aa.bb
+  .S.aa.bb
+  aSbbSSSa
+w 0.000188 len 34 sum chi 0
+  .aa.bbS.S.b.SS.SSSS.SS.b.S.Sbb.aa.
+  SS.SS.b.S.Sbb.aa..aa.bbS.S.b.SS.SS
+  .bb.aaSbSaa.bSaabbaaSb.aaSbSaa.bb.
+w 0.000188 len 34 sum chi 0
+  .bb.aaS.S.a.SS.SSSS.SS.a.S.Saa.bb.
+  SS.SS.a.S.Saa.bb..bb.aaS.S.a.SS.SS
+  .aa.bbSaSbb.aSbbaabbSa.bbSaSbb.aa.
+w 0.000188 len 34 sum chi 0
+  .aa.bbSaSbb.aSbbaabbSa.bbSaSbb.aa.
+  SS.SS.a.S.Saa.bb..bb.aaS.S.a.SS.SS
+  .bb.aaS.S.a.SS.SSSS.SS.a.S.Saa.bb.
+w 0.000188 len 34 sum chi 0
+  .bb.aaSbSaa.bSaabbaaSb.aaSbSaa.bb.
+  SS.SS.b.S.Sbb.aa..aa.bbS.S.b.SS.SS
+  .aa.bbS.S.b.SS.SSSS.SS.b.S.Sbb.aa.
+w 9.66e-05 len 34 sum chi 0
+  bS.S.Saa...aaSbbaabbSaa...aaS.S.Sb
+  baaSb.aaSbSaa.bb..bb.aaSbSaa.bSaab
+  .aa.bbS.S.b.SS.SSSS.SS.b.S.Sbb.aa.
+w 9.65e-05 len 34 sum chi -2
+  .S.S.SSSSS.S.SbbS.S.SSSSS.S.S.S..S
+  .S.Sbb...bbSaabbaaSbb...bbS.S.SaaS
+  bSa.bbSaSbb.aa..aa.bbSaSbb.aSbbaab
+w 9.66e-05 len 34 sum chi 0
+  .bb.aaS.S.a.SS.SSSS.SS.a.S.Saa.bb.
+  abbSa.bbSaSbb.aa..aa.bbSaSbb.aSbba
+  aS.S.Sbb...bbSaabbaaSbb...bbS.S.Sa
+w 9.65e-05 len 34 sum chi -2
+  aaSb.aaSbSaa.bb..bb.aaSbSaa.bSaabb
+  S.S.Saa...aaSbbaabbSaa...aaS.S.Sbb
+  S.S.S.SSSSS.S.SaaS.S.SSSSS.S.S.S..
+w 9.65e-05 len 34 sum chi 0
+  aS.S.Sbb...bbSaabbaaSbb...bbS.S.Sa
+  abbSa.bbSaSbb.aa..aa.bbSaSbb.aSbba
+  .bb.aaS.S.a.SS.SSSS.SS.a.S.Saa.bb.
+w 9.66e-05 len 34 sum chi -2
+  .S.S.S.SSSSS.S.SaaS.S.SSSSS.S.S.S.
+  bS.S.Saa...aaSbbaabbSaa...aaS.S.Sb
+  baaSb.aaSbSaa.bb..bb.aaSbSaa.bSaab
+w 5.34e-05 len 39 sum chi 11
+  .S.Saa...a.S.S..S.S.a...aa...a.S.S.SbbS
+  .S.S.SSSSS.S.SbbS.S.SSSSS.SSSS.S.S.S..S
+  .S.Sbb...bbSaabbaaSbb...bb...bbS.S.SaaS
+w 0.000126 len 86 sum chi 2
+  b.SSSS.S.SaSbb..a.S.b...aaSbb...aaSbbSaSbb.a.SSSS.S.SbSaa..b.S.a...bbSaa...bbSaaSbSaa.
+  Saa..b.S.a..bbSaS.S.SbbSaa.b.SSSS.S.Sa.S.SaSbb..a.S.b..aaSbS.S.SaaSbb.a.SSSS.S.Sb.S.Sb
+  .aaSbS.S.SSSS.a.bbSaaS.S.SbSaa..b.S.a..S.a..bbSaS.S.SSSS.b.aaSbbS.S.SaSbb..a.S.b..S.b.
+w 0.00015 len 48 sum chi 24
+  a...bbSaa...b.S.aa.bb.S.aa.bb.S.aa.bb.S.a...bbSa
+  SSSSS.S.SSSSS.SbbSSSaaSbbSSSaaSbbSSSaaS.SSSSS.S.
+  b...aa.bb...aa.bb...aa.bb...aa.bb...aa.bb...aa.b
+w 0.000126 len 86 sum chi 2
+  .aaSbS.S.SSSS.a.bbSaaS.S.SbSaa..b.S.a..S.a..bbSaS.S.SSSS.b.aaSbbS.S.SaSbb..a.S.b..S.b.
+  Saa..b.S.a..bbSaS.S.SbbSaa.b.SSSS.S.Sa.S.SaSbb..a.S.b..aaSbS.S.SaaSbb.a.SSSS.S.Sb.S.Sb
+  b.SSSS.S.SaSbb..a.S.b...aaSbb...aaSbbSaSbb.a.SSSS.S.SbSaa..b.S.a...bbSaa...bbSaaSbSaa.
+w 0.00015 len 48 sum chi 24
+  b...aaSbb...a.S.bb.aa.S.bb.aa.S.bb.aa.S.b...aaSb
+  SSSSS.S.SSSSS.SaaSSSbbSaaSSSbbSaaSSSbbS.SSSSS.S.
+  a...bb.aa...bb.aa...bb.aa...bb.aa...bb.aa...bb.a
+w 7.04e-05 len 286 sum chi -24
+  S.SSSSS.S.SSSa..bbSaS.S.SbbSaaSSSbbS.SSSS.Sb.S.SbbSaa.b.SSSa..bbSaa....aaSbb...a.S.bb.aa.S.SbbSaa...aa..S.b..aaSbSaaSb.SSS.S.SSSS.S.aS.S.SSSSS.S.SSSSS.S.SSSb..aaSbS.S.SaaSbbSSSaaS.SSSS.Sa.S.SaaSbb.a.SSSb..aaSbb....bbSaa...b.S.aa.bb.S.SaaSbb...bb..S.a..bbSaSbbSa.SSS.S.SSSS.S.bS.S.SSSSS.
+  Saa...bbSaa..bSSS.a.bbSaaS.S.bb.aa.S.b...aaSbSaaS.S.SbSaa..bSSS.S.SSSSS.a.bbSaaS.S.bb.aa.S.b...aaSbSaaS.S.SbSaa...aa.bb..aaSbb..a.S..a.S.b...aaSbb...aaSbb..aSSS.b.aaSbbS.S.aa.bb.S.a...bbSaSbbS.S.SaSbb..aSSS.S.SSSSS.b.aaSbbS.S.aa.bb.S.a...bbSaSbbS.S.SaSbb...bb.aa..bbSaa..b.S..b.S.a...bb
+  .a.SSSb..aaSbb...aaSbb...a.S.bb.aa.S.SbbSaa...aa..S.b..aaSbb..aa.bb...bbSaS.S.SbbSaaSSSbbS.SSSS.Sb.S.SbbSaa.b.SSSSS.S.SSSa..bbSaS.SSSS.S.SbbSaa.b.SSSa..bbSaa...bbSaa...b.S.aa.bb.S.SaaSbb...bb..S.a..bbSaa..bb.aa...aaSbS.S.SaaSbbSSSaaS.SSSS.Sa.S.SaaSbb.a.SSSSS.S.SSSb..aaSbS.SSSS.S.SaaSbb
+w 6.07e-05 len 66 sum chi -22
+  SS.SaaSSSbbS.SSSSS.S.SSSSS.b.aaSbbS.S.aa.bb.S.SaaSbb.a.SSSSS.S.SSS
+  .a.S.bb.aa.S.b...aaSbb....bbSaa...b.S.aa.bb.S.a...bbSaa....aaSbb..
+  aS.S.bb.aa.S.SbbSaa.b.SSSSS.S.SSSSS.SbbSSSaaS.SSSSS.S.SSSSS.a.bbSa
+w 0.000101 len 5 sum chi -2
+  SSS.S
+  ..S.b
+  b.S.S
+w 0.000101 len 5 sum chi -2
+  a.S.S
+  ..S.a
+  SSS.S
+w 9e-05 len 96 sum chi -28
+  SS.SaaSSSbbSaaS.S.SSSS.SSSS.SSSSS.S.SSSSS.b.aaSbbS.S.aa.bb.S.a...bbSaSbbS.S.SaaSbb.a.SSSSS.S.SSS
+  .a.S.bb.aa.S.SbbSaa...aa..S.b...aaSbb....bbSaa...b.S.aa.bb.S.SaaSbb...bb..S.a...bbSaa....aaSbb..
+  aS.S.bb.aa.S.b...aaSbSaaS.S.SbbSaa.b.SSSSS.S.SSSSS.SbbSSSaaSbbS.S.SSSS.SSSS.SSSSS.S.SSSSS.a.bbSa
+w 4.14e-05 len 141 sum chi -24
+  .S.SSS.SSS.SSSS.S.SSSS.SSSSS.S.SbSaa..bSSS.S.SSSSS.a.bb...bbSaa...bbSaaSbSaa.b.SSSS.S.Sa.S.SaSbb..aSSS.S.SSSSS.S.SSSSS.SaaSSSbbS.SSSS.Sb.S.Sb
+  bSaa..S..bb...bb.aa...bb...a.S.b..aaSbb..aa.bb...bbSaS.SSSS.S.SSSS.b.aa...aaSbb...aaSbbSaSbb.a.SSSb..aaSbb...aaSbb...a.S.bb.aa.S.b...aaSbSaaS
+  ..aaS.S.SbbSaSbbSaaSSSbbSaaS.S.SSSS.S.SSS.aSbbSaSbb..a.S..a.S.b..aaSbS.SSSS.S.SSSS.a.bb...bbSaa...bbSaa..bSSS.a.bbSaaS.S.bb.aa.S.SbbSaa...aa.
+w 1.41e-05 len 341 sum chi -13
+  S.S.Sbb...b.S.S..S.S..bb...b.S.S..S.S.b...bb..bb...bb.aa..S.b...aaSbbS.S.SSSSS.S.aS.S.aS.S.aS.SSSS.SSSS.S.Sb.S.SbbSaa.b.SSSSS.S.SSSa..bbSaS.SSSS.S.SbbSaa.b.SSSa..bbSaa...bbSaa...b.S.aa.bb.S.SaaSbb...bb...bbS.S.SaaSbSaaSbbSSSaaSbbS.S.SSSS.S.aS.S.Sb.S.SSSS.S.SSS.aSbb.aa..aa.bbSa.SSS.SS.S.S..bb.aa...aa..aaSbb..S..aaSbSa.S.SaaS.SSSS.SSSS.S.Saa
+  S.S.S.SSSSS.S.SaaS.S.SbbSaSb.S.SbbS.S.bSaSbbaabbSaSbbSaaS.S.SbbSaa...b.S.a...bbSaSbbSaSbbSaSbb...bb...bb.aaSbSaaS.S.SbSaa...aa.bb..aaSbb..a.S..a.S.b...aaSbb...aaSbb..aSSS.b.aaSbbS.S.aa.bb.S.a...bbSaSbbSaSbb..S..aa...aa.bb...aa...b.S.a..bbSaSbbSaaSbSaa..b.S.a..S.S.SS.SSS.aSbb.aa..aa.bbSa.SSS.SS.SSS.SSSS.S.SSS.SSS.S.bSaSbbaabb...b.S..b.S.S..
+  S.S.Saa...aaSbbaabbSaaS.S.aSbSaabbaaSbSa.S.SaaS.S.aS.S.SbbSaaS.S.SSSSS.S.SaaSbb...bb...bb...bbSaSbbSaSbbSaa...aa..S.b..aaSbSaaSb.SSS.S.SSSS.S.aS.S.SSSSS.S.SSSSS.S.SSSb..aaSbS.S.SaaSbbSSSaaS.SSSS.Sa.S.Sa.S.SSS.SSS.SSSS.S.SSSS.SSSSS.S.SaSbb...bb.aa...aaSbS.S.Sa.S.S.a.bb..S.S.SS.SSS.aSbb.aa..aa.bb...bb..bb.aa..S..b.S.b...bb..bbSaSb.S.Sb.S.Sbb
+w 9.65e-05 len 34 sum chi 0
+  .aa.bbS.S.b.SS.SSSS.SS.b.S.Sbb.aa.
+  baaSb.aaSbSaa.bb..bb.aaSbSaa.bSaab
+  bS.S.Saa...aaSbbaabbSaa...aaS.S.Sb
+w 9.66e-05 len 34 sum chi -2
+  bbSa.bbSaSbb.aa..aa.bbSaSbb.aSbbaa
+  S.S.Sbb...bbSaabbaaSbb...bbS.S.Saa
+  S.S.S.SSSSS.S.SbbS.S.SSSSS.S.S.S..
+w 5.34e-05 len 39 sum chi 11
+  S.S.Sbb...bbSaabbaaSbb...bb...bbS.S.Saa
+  S.S.S.SSSSS.S.SbbS.S.SSSSS.SSSS.S.S.S..
+  S.S.Saa...a.S.S..S.S.a...aa...a.S.S.Sbb
+w 3.67e-05 len 34 sum chi 6
+  bbSaaS.S.aSbSaabbaaSbbS.S.bSaSbbaa
+  S.S.SbbSaSb.S.SbbS.S.SaaSbSa.S.Saa
+  S.S..bb...b.S.S..S.S..aa...a.S.S..
+w 7.9e-05 len 46 sum chi 0
+  S.SbbS.SSSS.SSSS.S.SbbS.S.Saa...aaSbbaabbSaSb.
+  Saabbaa...a.S..a.S.S..S.S.S.SSSSS.S.SaaS.S.aSb
+  .aa..aaSbSa.S.Sa.S.SaaS.S.Sbb...b.S.S..S.S.a..
+w 6.06e-05 len 66 sum chi -22
+  SS.SbbSSSaaS.SSSSS.S.SSSSS.a.bbSaaS.S.bb.aa.S.SbbSaa.b.SSSSS.S.SSS
+  .b.S.aa.bb.S.a...bbSaa....aaSbb...a.S.bb.aa.S.b...aaSbb....bbSaa..
+  bS.S.aa.bb.S.SaaSbb.a.SSSSS.S.SSSSS.SaaSSSbbS.SSSSS.S.SSSSS.b.aaSb
+w 0.000101 len 5 sum chi -2
+  SSS.S
+  ..S.a
+  a.S.S
+w 0.000101 len 5 sum chi -2
+  b.S.S
+  ..S.b
+  SSS.S
+w 9.01e-05 len 96 sum chi -28
+  SS.SbbSSSaaSbbS.S.SSSS.SSSS.SSSSS.S.SSSSS.a.bbSaaS.S.bb.aa.S.b...aaSbSaaS.S.SbbSaa.b.SSSSS.S.SSS
+  .b.S.aa.bb.S.SaaSbb...bb..S.a...bbSaa....aaSbb...a.S.bb.aa.S.SbbSaa...aa..S.b...aaSbb....bbSaa..
+  bS.S.aa.bb.S.a...bbSaSbbS.S.SaaSbb.a.SSSSS.S.SSSSS.SaaSSSbbSaaS.S.SSSS.SSSS.SSSSS.S.SSSSS.b.aaSb
+w 4.14e-05 len 141 sum chi -24
+  aSbb..aSSS.S.SSSSS.b.aa...aaSbb...aaSbbSaSbb.a.SSSS.S.Sb.S.SbSaa..bSSS.S.SSSSS.S.SSSSS.SbbSSSaaS.SSSS.Sa.S.Sa.S.SSS.SSS.SSSS.S.SSSS.SSSSS.S.S
+  ..bbSaa..bb.aa...aaSbS.SSSS.S.SSSS.a.bb...bbSaa...bbSaaSbSaa.b.SSSa..bbSaa...bbSaa...b.S.aa.bb.S.a...bbSaSbbSaSbb..S..aa...aa.bb...aa...b.S.a
+  SSS.S.SSS.bSaaSbSaa..b.S..b.S.a..bbSaS.SSSS.S.SSSS.b.aa...aaSbb...aaSbb..aSSS.b.aaSbbS.S.aa.bb.S.SaaSbb...bb...bbS.S.SaaSbSaaSbbSSSaaSbbS.S.S
+w 1.33e-05 len 257 sum chi -20
+  .bb.aaSb.SSS.SS.S.S..aa.bb...bb..bbSaa..S..bbSaSb.S.Sb.S.S.b.aa..S.b...aaSbbS.S.SSSSS.SSSS.S.SSSS.SSSSS.S.SaSbb...bb.aa...aaSbS.SSSS.S.SaaSbb.a.SSSb..aaSbb...aaSbb...a.S.bb.aa.S.SbbSaa...aa...aaS.S.SbbSaSbbSaaSSSbbSaaS.S.SSSS.S.bS.S.Sa.S.SSSS.S.SSS.bSaa.bb.
+  S.bSaa.bb..bb.aaSb.SSS.SS.SSS.SSSS.S.SSS.SSS.S.aSbSaaSbSaabbSaaS.S.SbbSaa...b.S.a...bb...aaSbb...aa...b.S.a..bbSaSbbSaaSbSaa..b.S..b.S.a...bbSaa...bbSaa..bSSS.a.bbSaaS.S.bb.aa.S.b...aaSbSaaSbSaa..S..bb...bb.aa...bb...a.S.b..aaSbSaaSbbSaSbb..a.S.b..S.S.SS.SS
+  .S.S.SS.SSS.bSaa.bb..bb.aa...aa..aa.bb..S..a.S.a...aa...a.S.S.SbbSaaS.S.SSSSS.S.SaaSbbSSSaa.bbSSSaaSbbS.S.SSSS.S.aS.S.Sb.S.SSSS.S.bS.S.SSSSS.S.SSSSS.S.SSSa..bbSaS.S.SbbSaaSSSbbS.SSSS.Sb.S.Sb.S.SSS.SSS.SSSS.S.SSSS.SSSSS.S.SbSaa...aa.bb...bbSaS.S.Sb.S.S.b.aa.
+w 9.83e-05 len 5 sum chi 0
+  S..b.
+  S.Sb.
+  SaaSb
+w 4.2e-05 len 59 sum chi -10
+  a.S.SSSSS.S.SSSS.a.bb...bbSaa...bbSaa..bSSS.a.bbSaaS.S.bb.a
+  a.S.b...aaSbb...aaSbbSaSbb.a.SSSb..aaSbb...aaSbb...a.S.bb.a
+  bbS.SbbSaa.b.SSSS.S.Sa.S.SaSbb..aSSS.S.SSSSS.S.SSSSS.SaaSSS
+w 3.71e-05 len 151 sum chi 10
+  .S..a.S.b..aaSbS.SSSS.S.SSSS.a.bb...bbSaa....aaSbb..aSSS.b.aaSbbSaSbbaaSbbS.S.SaaSbb...a.S.b...aaSbb...aaSbbSaSbb.a.SSSS.S.Sb.S.SbSaa...aa.bb..aaSbb..a
+  .SSSS.S.SSSS.b.aa...aaSbb...aaSbbSaSbb.a.SSSSS.S.SSSb..aaSbS.S.Sa.S.S.a.bb..S.a...bbSaaS.S.SSSSS.S.SSSS.a.bb...bbSaa...bbSaaSbSaa.b.SSSSS.S.SSSa..bbSaS
+  b...bbSaa...bbSaaSbSaa.b.SSSS.S.Sa.S.SaSbb...bb.aa..bbSaa..b.S.a..S.S.SS.SSSS.SSSSS.S.SbbSaa...b.S.a..bbSaS.SSSS.S.SSSS.b.aa...aaSbb....bbSaa..bSSS.a.b
+w 1.41e-05 len 254 sum chi -37
+  .a.S.bb.aa.S.SbbSaa...aa...aaS.S.SbbSaaSSSbbSaaS.S.SSSS.S.SSS.aSbbSaSbb..a.S.b..S.S.SS.SSSS.SSSSS.S.SaaSbb...a.S.b..aaSbS.SSSS.S.SSSS.a.bb...bbSaaS.S.SSSSS.S.bS.S.bS.S.bS.SSSS.SSSS.S.Sa.S.SaaSbb.a.SSSSS.S.SSSb..aaSbS.SSSS.S.SaaSbb.a.SSSb..aaSbb...aaSbb..
+  aS.S.bb.aa.S.b...aaSbSaaSbSaa..S..bb.aa...bb...a.S.b..aaSbb..aa.bb...bbSaS.S.Sb.S.S.b.aa..S.b...aaSbbS.S.SSSSS.S.SSSS.b.aa...aaSbb...aaSbbSaSbb...a.S.b...aaSbSaaSbSaaSbSaa...aa...aa.bbSaSbbS.S.SaSbb...bb.aa..bbSaa..b.S..b.S.a...bbSaa...bbSaa..bSSS.a.bbSa
+  SbbSaaSSSbbS.SSSS.Sb.S.Sb.S.SSS.SSS.S.SSSS.SSSSS.S.SbSaa..bSSS.S.SSSSS.a.bbSaaSbSaabbSaaS.S.SbbSaa...b.S.a...bbSaa...bbSaaSbSaa.b.SSSS.S.Sa.S.SSSSS.S.SbbSaa...aa...aa...aaSbSaaSbSaaSbb...bb..S.a..bbSaSbbSa.SSS.S.SSSS.S.bS.S.SSSSS.S.SSSSS.S.SSSa..bbSaS.S.
+w 9.84e-05 len 5 sum chi 0
+  S..a.
+  S.Sa.
+  SbbSa
+w 4.2e-05 len 59 sum chi -10
+  b.S.SSSSS.S.SSSS.b.aa...aaSbb...aaSbb..aSSS.b.aaSbbS.S.aa.b
+  b.S.a...bbSaa...bbSaaSbSaa.b.SSSa..bbSaa...bbSaa...b.S.aa.b
+  aaS.SaaSbb.a.SSSS.S.Sb.S.SbSaa..bSSS.S.SSSSS.S.SSSSS.SbbSSS
+w 3.69e-05 len 151 sum chi 10
+  .S..b.S.a..bbSaS.SSSS.S.SSSS.b.aa...aaSbb....bbSaa..bSSS.a.bbSaaSbSaabbSaaS.S.SbbSaa...b.S.a...bbSaa...bbSaaSbSaa.b.SSSS.S.Sa.S.SaSbb...bb.aa..bbSaa..b
+  .SSSS.S.SSSS.a.bb...bbSaa...bbSaaSbSaa.b.SSSSS.S.SSSa..bbSaS.S.Sb.S.S.b.aa..S.b...aaSbbS.S.SSSSS.S.SSSS.b.aa...aaSbb...aaSbbSaSbb.a.SSSSS.S.SSSb..aaSbS
+  a...aaSbb...aaSbbSaSbb.a.SSSS.S.Sb.S.SbSaa...aa.bb..aaSbb..a.S.b..S.S.SS.SSSS.SSSSS.S.SaaSbb...a.S.b..aaSbS.SSSS.S.SSSS.a.bb...bbSaa....aaSbb..aSSS.b.a
+w 1.33e-05 len 283 sum chi -42
+  .b.S.aa.bb.S.SaaSbb...bb...bbS.S.SaaSbbSSSaaSbbS.S.SSSS.S.SSS.bSaaSbSaa..b.S.a..S.S.SS.SSSS.SSSSS.S.SbbSaa...b.S.a..bbSaS.SSSS.S.SSSS.b.aa...aaSbbS.SSSS.SSSS.S.SaaSbSaaSbb...a.S..a.S..a.S..bbSaaS.S.SSSSS.SSSS.S.SSSS.SSSSS.S.SbSaa...aa.bb...bbSaS.SSSS.S.SbbSaa.b.SSSa..bbSaa...bbSaa..
+  bS.S.aa.bb.S.a...bbSaSbbSaSbb..S..aa.bb...aa...b.S.a..bbSaa..bb.aa...aaSbS.S.Sa.S.S.a.bb..S.a...bbSaaS.S.SSSSS.S.SSSS.a.bb...bbSaa...bbSaaSbSaa...b.S..b.S..aaSbbS.S.bS.S.SSSSS.S.aS.S.aS.S.Sbb...a.S.b...aa...bbSaa...bb...a.S.b..aaSbSaaSbbSaSbb..a.S..a.S.b...aaSbb...aaSbb..aSSS.b.aaSb
+  SaaSbbSSSaaS.SSSS.Sa.S.Sa.S.SSS.SSS.S.SSSS.SSSSS.S.SaSbb..aSSS.S.SSSSS.b.aaSbbSaSbbaaSbbS.S.SaaSbb...a.S.b...aaSbb...aaSbbSaSbb.a.SSSS.S.Sb.S.SSSSS.S.bS.S.Saa...b.S..b.S.a...bbSaSbbSaSbbSaaS.SSSS.S.SbbSaaSSSbb.aaSSSbbSaaS.S.SSSS.S.bS.S.Sa.S.SSSS.S.aS.S.SSSSS.S.SSSSS.S.SSSb..aaSbS.S.
+w 3.07e-05 len 280 sum chi 52
+  SS.aSbb.aa..aa.b.S.S.SaaSbbSaSbbaabb...b.S..b.S.b...bbSaa....aaSbb...a.S.bb.aa.S.b...aaSbb...aaSbb...a.S.bb.aa.S.bb.aa.S.bb.aa.S.b..S.S.SS.SSS.bSaa.bb..bb.a.S.S.SbbSaaSbSaabbaa...a.S..a.S.a...aaSbb....bbSaa...b.S.aa.bb.S.a...bbSaa...bbSaa...b.S.aa.bb.S.aa.bb.S.aa.bb.S.a..S.S.SS.S
+  ..aa.bbSa.SSS.SS.S.S..aa.bb...bb..bbSaSb.S.Sb.S.SSSSS.S.SSSSS.a.bbSaaS.S.bb.aa.S.SSSSS.S.SSSSS.S.SSSSS.SaaSSSbbSaaSSSbbSaaSSSbbS.SSS.bSaa.bb..bb.aaSb.SSS.SS.S.S..bb.aa...aa..aaSbSa.S.Sa.S.SSSSS.S.SSSSS.b.aaSbbS.S.aa.bb.S.SSSSS.S.SSSSS.S.SSSSS.SbbSSSaaSbbSSSaaSbbSSSaaS.SSS.aSbb.aa
+  SSS.SS.S.S..bb.aaSb.SSS.SS.SSS.SSSS.S.aSbSaaSbSaa...aa.bb...bbSaS.S.SbbSaaSSSbb.aa...bb.aa...bb.aa...bb.aa...bb.aa...bb.aa...bb.aa..bb.aaSb.SSS.SS.S.S..aa.bbSa.SSS.SS.SSS.SSSS.S.bSaSbbSaSbb...bb.aa...aaSbS.S.SaaSbbSSSaa.bb...aa.bb...aa.bb...aa.bb...aa.bb...aa.bb...aa.bb..aa.bbSa.
+w 0.00015 len 48 sum chi 24
+  bb.aa...bb.aa...bb.aa...bb.aa...bb.aa...bb.aa...
+  bbS.SSSSS.S.SSSSS.S.SSSSS.SaaSSSbbSaaSSSbbSaaSSS
+  a.S.b...aaSbb...aaSbb...a.S.bb.aa.S.bb.aa.S.bb.a
+w 9.83e-05 len 5 sum chi 0
+  SbbSa
+  S.Sa.
+  S..a.
+w 1.41e-05 len 376 sum chi 24
+  SS.aSbb...bbS.S.SaaS.S.Sbb...bbSaSbbSaSbb...bb...bb.aaSbSaaSbSaa..S..bb.aa...bb.aa..bb.aaSb.SSS.SS.S.S..aa.bbSa.SSS.SS.SSS.SSSS.S.bSaSbbSaSbb...bb.aa...aaSbS.S.SaaSbbSSSaaS.SaaSbb.a.SSSb..aaSbb...aaSbb...a.S.b...aaSbSaaSbSaaSbbS.SSSS.S.SaaSbb...bb...bb...bbSaSbbSaSbbSaa...aa...aa...aaSbb....bbSaa..bSSS.a.bb...bbSaa...bbSaaSbSaa...b.S..b.S.aa.bb.S.aa.bb.S.aa.bb.S.a..S.S.SS.S
+  ..aa.bbSaSbb.aSbbaabbSa.bbSaSbb...bb...bbSaSbbSaSbbSaa...aa...aaS.S.SbbSaaSSSbbS.SSS.bSaa.bb..bb.aaSb.SSS.SS.S.S..bb.aa...aa..aaSbSa.S.Sa.S.SSSSS.S.SSSSS.b.aaSbbS.S.aa.bb.S.a...bbSaa...bbSaa..bSSS.a.bbSaaS.S.SSSSS.S.bS.S.bS.S.Saa...b.S.a...bbSaSbbSaSbbSaSbb...bb...bb.aaSbSaaSbSaaSbSaa.b.SSSSS.S.SSSa..bbSaS.SSSS.S.SSSS.b.aa...aaSbbS.SSSS.SbbSSSaaSbbSSSaaSbbSSSaaS.SSS.aSbb.aa
+  SSS.SS.a.S.Saa.bb..bb.aaS.S.a.SSSSS.SSSS.S.aS.S.aS.S.SSSS.SSSS.SbbSaaS.S.bb.aa.S.b..S.S.SS.SSS.bSaa.bb..bb.a.S.S.SbbSaaSbSaabbaa...a.S..a.S.a...aaSbb....bbSaa...b.S.aa.bb.S.SSSSS.S.SSSSS.S.SSSa..bbSaS.S.SbbSaa...b.S..b.S..b.S..aaSbbS.S.SSSSS.S.aS.S.aS.S.aS.SSSS.SSSS.S.Sb.S.Sb.S.Sb.S.SbSaa...aa.bb..aaSbb..a.S..a.S.b..aaSbS.SSSS.S.Saa...aa.bb...aa.bb...aa.bb...aa.bb..aa.bbSa.
+w 0.000158 len 5 sum chi 3
+  ...bb
+  SSS.S
+  ..S.a
+w 1.41e-05 len 155 sum chi 0
+  .S.S.SS.SSS.aSbb...bbS.S.SaaS.S.S.b.aa..aa.bbS.S.b.SSSSS.SSSS.S.bS.S.bS.S.SSSS.SSSS.SaaSbbS.S.aa.bb.S.SaaSbb...bbSaSbb.a.SSSSS.S.SSSb..aaSbS.S.Sa.S.S.a.bb.
+  S.aSbb.aa..aa.bbSaSbb.aSbbaabbSaabbSaabbaaSb.aaSbSaa...aa...aaSbSaaSbSaaSbb...bb...bbS.S.SaaSbbSSSaaSbbS.S.SSSS.Sa.S.SaSbb...bb.aa..bbSaa..b.S.a..S.S.SS.SS
+  .aa.bbSa.SSS.SS.a.S.Saa.bb..bb.a.S.S.SbbS.S.Saa...aaSbSaaSbSaa...aa...aa.bbSaSbbSaSbb..S..aa.bb...aa...b.S.a..S.a..S.a..bbSaSbbSa.SSS.S.SSSS.S.SSS.aSbb.aa.
+w 0.00015 len 48 sum chi 24
+  aa.bb...aa.bb...aa.bb...aa.bb...aa.bb...aa.bb...
+  aaS.SSSSS.S.SSSSS.S.SSSSS.SbbSSSaaSbbSSSaaSbbSSS
+  b.S.a...bbSaa...bbSaa...b.S.aa.bb.S.aa.bb.S.aa.b
+w 9.84e-05 len 5 sum chi 0
+  SaaSb
+  S.Sb.
+  S..b.
+w 1.41e-05 len 376 sum chi 24
+  SS.bSaa...aaS.S.SbbS.S.Saa...aaSbSaaSbSaa...aa...aa.bbSaSbbSaSbb..S..aa.bb...aa.bb..aa.bbSa.SSS.SS.S.S..bb.aaSb.SSS.SS.SSS.SSSS.S.aSbSaaSbSaa...aa.bb...bbSaS.S.SbbSaaSSSbbS.SbbSaa.b.SSSa..bbSaa...bbSaa...b.S.a...bbSaSbbSaSbbSaaS.SSSS.S.SbbSaa...aa...aa...aaSbSaaSbSaaSbb...bb...bb...bbSaa....aaSbb..aSSS.b.aa...aaSbb...aaSbbSaSbb...a.S..a.S.bb.aa.S.bb.aa.S.bb.aa.S.b..S.S.SS.S
+  ..bb.aaSbSaa.bSaabbaaSb.aaSbSaa...aa...aaSbSaaSbSaaSbb...bb...bbS.S.SaaSbbSSSaaS.SSS.aSbb.aa..aa.bbSa.SSS.SS.S.S..aa.bb...bb..bbSaSb.S.Sb.S.SSSSS.S.SSSSS.a.bbSaaS.S.bb.aa.S.b...aaSbb...aaSbb..aSSS.b.aaSbbS.S.SSSSS.S.aS.S.aS.S.Sbb...a.S.b...aaSbSaaSbSaaSbSaa...aa...aa.bbSaSbbSaSbbSaSbb.a.SSSSS.S.SSSb..aaSbS.SSSS.S.SSSS.a.bb...bbSaaS.SSSS.SaaSSSbbSaaSSSbbSaaSSSbbS.SSS.bSaa.bb
+  SSS.SS.b.S.Sbb.aa..aa.bbS.S.b.SSSSS.SSSS.S.bS.S.bS.S.SSSS.SSSS.SaaSbbS.S.aa.bb.S.a..S.S.SS.SSS.aSbb.aa..aa.b.S.S.SaaSbbSaSbbaabb...b.S..b.S.b...bbSaa....aaSbb...a.S.bb.aa.S.SSSSS.S.SSSSS.S.SSSb..aaSbS.S.SaaSbb...a.S..a.S..a.S..bbSaaS.S.SSSSS.S.bS.S.bS.S.bS.SSSS.SSSS.S.Sa.S.Sa.S.Sa.S.SaSbb...bb.aa..bbSaa..b.S..b.S.a..bbSaS.SSSS.S.Sbb...bb.aa...bb.aa...bb.aa...bb.aa..bb.aaSb.
+w 0.000158 len 5 sum chi 3
+  ...aa
+  SSS.S
+  ..S.b
+w 1.41e-05 len 155 sum chi 0
+  .S.S.SS.SSS.bSaa...aaS.S.SbbS.S.S.a.bb..bb.aaS.S.a.SSSSS.SSSS.S.aS.S.aS.S.SSSS.SSSS.SbbSaaS.S.bb.aa.S.SbbSaa...aaSbSaa.b.SSSSS.S.SSSa..bbSaS.S.Sb.S.S.b.aa.
+  S.bSaa.bb..bb.aaSbSaa.bSaabbaaSbbaaSbbaabbSa.bbSaSbb...bb...bbSaSbbSaSbbSaa...aa...aaS.S.SbbSaaSSSbbSaaS.S.SSSS.Sb.S.SbSaa...aa.bb..aaSbb..a.S.b..S.S.SS.SS
+  .bb.aaSb.SSS.SS.b.S.Sbb.aa..aa.b.S.S.SaaS.S.Sbb...bbSaSbbSaSbb...bb...bb.aaSbSaaSbSaa..S..bb.aa...bb...a.S.b..S.b..S.b..aaSbSaaSb.SSS.S.SSSS.S.SSS.bSaa.bb.
+w 2.28e-05 len 270 sum chi 10
+  .bb.aaSb.SSS.SS.b.S.Sbb.aa..aa.b.S.S.SaaS.S.SbbSa.SSS.SSSS.S.SSS.aSbb.aa..S.S.SS.SSS.bSaa.bb..bb.aa...aa..aa.bb..S..a.S.a...aa..aa...aa.bb..S.a...bbSaaS.S.SSSSS.b.aa...aaSbSaaSbbSSSaaS.SaaSbb.a.SSSb..aaSbb...aaSbb...a.S.b..aaSbb..aa.bb...bb..bbSaSb.S.Sb.S.SbbS.S.S.a.bb.
+  S.bSaa.bb..bb.aaSbSaa.bSaabbaaSbbaaSbbaabbSaaS.S.S..a.S..aa.bb..S.S.SS.SSS.bSaa.bb..bb.aaSb.SSS.SS.SSS.SSSS.S.SSS.SSS.S.aSbSaabbaaSbSaaSbbS.S.SaaSbb...a.S.b...aaSbS.SSSS.S.bS.S.aa.bb.S.a...bbSaa...bbSaa..bSSS.a.bbSaaS.S.SSSS.S.SSS.aSbbSaSbbaabb...b.S..b.S.S..S.S.S.SS.SS
+  .S.S.SS.SSS.bSaa...aaS.S.SbbS.S.S.a.bb..bb.aa..S.S.Sa.S.SaaSbbS.S.S.a.bb..bb.aaSb.SSS.SS.S.S..aa.bb...bb..bbSaa..S..bbSaSb.S.SbbS.S.bS.S.SaaSbbS.S.SSSSS.S.SbbSaa..b.S..b.S..b.S.aa.bb.S.SSSSS.S.SSSSS.S.SSSa..bbSaS.S.SbbSaa..b.S.a..S.S.Sa.S.SaaS.SSSS.SSSS.S.SaaS.S.S.b.aa.
+w 7.04e-05 len 46 sum chi 0
+  S.S.a...aa..aaSbSa.S.Sa.S.SaaS.S.Sbb...b.S.S..
+  S.S.aSbSaabbaa...a.S..a.S.S..S.S.S.SSSSS.S.Saa
+  bbSaSb.S.SbbS.SSSS.SSSS.S.SbbS.S.Saa...aaSbbaa
+w 3.69e-05 len 190 sum chi 24
+  .S.S.SS.SSS.aSbb.aa..aa.bb...bb..bb.aa..S..b.S.b...bb..bb...b.S.S..S.S..aa...a.S.S..S.S.b...bb...b.S.S.SaaS.S.S.b.aa..aa.bbSa.SSS.SS.a.S.Saa.bb..bb.a.S.S.SbbS.S.SaaSb.SSS.SSSS.S.SSS.bSaa.bb.
+  S.aSbb.aa..aa.bbSa.SSS.SS.SSS.SSSS.S.SSS.SSS.S.bSaSbbaabbSaSb.S.SbbS.S.SaaSbSa.S.SaaS.S.SSSSS.SSSS.S.S.S..S.S.S.SS.SSS.aSbb.aa..aa.bbSaSbb.aSbbaabbSaabbSaabbaaSbbS.S.S..b.S..bb.aa..S.S.SS.SS
+  .aa.bbSa.SSS.SS.S.S..bb.aa...aa..aaSbb..S..aaSbSa.S.SaaS.S.aSbSaabbaaSbbS.S.bSaSbbaabbSaa...aa...aaS.S.SbbS.S.S.a.bb..S.S.SS.SSS.aSbb...bbS.S.SaaS.S.S.b.aa..aa.bb..S.S.Sb.S.SbbSaaS.S.S.b.aa.
+w 4.3e-05 len 29 sum chi -6
+  S.SaaSbb.a.SSSS.S.Sb.S.SSSSS.
+  S.a...bbSaa...bbSaaSbSaa...b.
+  S.SSSSS.S.SSSS.b.aa...aaSbbS.
+w 2.2e-05 len 123 sum chi 5
+  SaaS.S.SSSSS.S.bS.S.Saa...b.S..b.S.a...bbSaSbbSaaSSSbbS.SbbSaa.b.SSSa..bbSaa...bbSaa...b.S.a..bbSaa..bb.aa...aa...a.S.S.Sbb
+  S.SbbSaa...b.S..b.S..aaSbbS.S.bS.S.SSSSS.S.aS.S.bb.aa.S.b...aaSbb...aaSbb..aSSS.b.aaSbbS.S.SSSS.S.SSS.bSaaSbSaaSbSaabbSaaS.
+  S.b...aaSbbS.SSSS.SSSS.S.SaaSbSaaSbb...a.S..a.S.bb.aa.S.SSSSS.S.SSSSS.S.SSSb..aaSbS.S.SaaSbb..a.S.b..S.S.Sb.S.Sb.S.S.b.aa..
+w 1.32e-05 len 194 sum chi -30
+  baaSbSa.S.SaaS.S.aS.S.SbbSaaS.S.SSSSS.SSSS.S.SaaSbbSSSaa.bbSSSaaSbbS.S.SSSS.S.SSS.bSaaSbSaa..b.S.a..S.S.SaaSbbSaSbbaabbSaSbbSaaS.S.S.b.aa..S.S.SS.SSS.bSaa...aaS.S.SbbS.S.Saa...aaSbbaabbSaabbSaab
+  bS.S.bSaSbbaabbSaSbbSaaS.S.SbbSaa...b.S..b.S.a...bb...aaSbb...aa...b.S.a..bbSaa..bb.aa...aaSbS.S.Sa.S.S..aa.bb...bb..bb...bb.aa..S.S.SS.SSS.bSaa.bb..bb.aaSbSaa.bSaabbaaSb.aaSbSaa.bb..bb.a.S.S.Sb
+  .S.S.b...bb..bb...bb.aa..S.b...aaSbbS.S.bS.S.SSSSS.SSSS.S.SSSS.SSSSS.S.SaSbb..aSSS.S.SSSSS.b.aaSbbSaSb.SSS.SS.SSS.SSSS.SSSS.S.SSS.bSaa.bb..bb.aaSb.SSS.SS.b.S.Sbb.aa..aa.bbS.S.b.SS.SSSS.SS.S.S.S.
+w 2.17e-05 len 142 sum chi 2
+  .bb.aaSb.SSS.SS.S.S..aa.bbSa.SSS.SS.SSS.SSSS.S.bSaSbbSaSbb...bb...bbS.S.SaaS.S.Sbb...bbSaabbaaSb.aaSbSaa.bb..bb.aa..S.S.Sa.S.SaaSbbS.S.S.a.bb.
+  S.bSaa.bb..bb.aaSb.SSS.SS.S.S..bb.aa...aa..aaSbSa.S.Sa.S.SSSSS.SSSS.S.S.S..S.S.S.SSSSS.S.SbbS.S.Saa...aaSbbaabbSaaS.S.S..a.S..aa.bb..S.S.SS.SS
+  .S.S.SS.SSS.bSaa.bb..bb.a.S.S.SbbSaaSbSaabbaa...a.S..a.S.a...aa...a.S.S.SbbS.S.Saa...a.S.S..S.S.S.SSSSS.S.SaaS.S.SbbSa.SSS.SSSS.S.SSS.aSbb.aa.
+w 5.34e-05 len 90 sum chi 6
+  .aaS.S.SbbS.S.S.a.bb..S.S.SS.SSS.aSbb...bbS.S.SaaS.S.Sbb...bbSaabbaaSbbaaSbbaabbSaa...aa..
+  SS.S.S.S..S.S.S.SS.SSS.aSbb.aa..aa.bbSaSbb.aSbbaabbSa.bbSaSbb.aa..aa.b.S.S.SaaS.S.SSSSS.SS
+  .b.S.S.SaaS.S.S.b.aa..aa.bbSa.SSS.SS.a.S.Saa.bb..bb.aaS.S.a.SS.SSSS.SS.S.S.S..S.S.b...bb..
+w 2.17e-05 len 243 sum chi 3
+  SS.bSaa.bb..bb.aaSb.SSS.SS.SSS.SSSS.S.aSbSaaSbSaa...aa...aaS.S.SbbS.S.SSSSS.SSSS.S.S..b.S..bb.aa...bb.aa...bb.aa..bb.aaSb.SSS.SS.b.S.Sbb.aa..aa.bb..S.S.Sb.S.SbbSaaS.S.aS.S.S.b...bbS.S.SaaS.S.aSbSaaSbSaabbSaaSbSaaS.S.bb.aa.S.bb.aa.S.b..S.S.SS.S
+  ..bb.aaSb.SSS.SS.S.S..aa.bb...bb..bbSaSb.S.Sb.S.SSSSS.SSSS.S.S.S..S.S.a...aa...a.S.S.Sb.S.SbbSaaSSSbbSaaSSSbbS.SSS.bSaa.bb..bb.aaSbSaa.bSaabbaaSbbS.S.S..b.S..bb.aa..S.a..S.S.SSSSS.S.S.S..S.S.a...aa...a.S.S.Sb.S.SbbSaaSSSbbSaaSSSbbS.SSS.bSaa.bb
+  SSS.SS.S.S..aa.b.S.S.SaaSbbSaSbbaabb...b.S..b.S.b...bb...b.S.S.SaaS.S.aSbSaaSbSaabbSaaSbSaaS.S.bb.aa.S.bb.aa.S.b..S.S.SS.SSS.bSaa...aaS.S.SbbS.S.SaaSb.SSS.SSSS.S.SSSS.SSS.bSaa...aaS.S.SbbS.S.SSSSS.SSSS.S.S..b.S..bb.aa...bb.aa...bb.aa..bb.aaSb.
+w 2.53e-05 len 131 sum chi 5
+  .bS.S.S.a...aaS.S.SbbS.S.bSaSbbSaSbbaaSbbSaSbbS.S.aa.bb.S.aa.bb.S.a..S.S.SS.SSS.aSbb.aa..aa.bb...bb..bb.aaSbSaa.bSaabbaaSbbaaSbbS.S
+  .b..S.S.SSSSS.S.S.S..S.S.b...bb...b.S.S.Sa.S.SaaSbbSSSaaSbbSSSaaS.SSS.aSbb.aa..aa.bbSa.SSS.S.SSSS.SSS.bSaa...aaS.S.SbbS.S.S.a.bb..S
+  .SSS.aSbb...bbS.S.SaaS.S.SSSSS.SSSS.S.S..a.S..aa.bb...aa.bb...aa.bb..aa.bbSa.SSS.SS.S.S..bb.aa..S.a..S.S.SSSSS.S.S.S..S.S.S.SS.SSSS
+w 4.3e-05 len 29 sum chi -6
+  .b.SSSS.S.Sa.S.SSSSS.S.SbbSaa
+  Sbb...aaSbbSaSbb...a.S.b...aa
+  S.SSSS.a.bb...bbSaaS.S.SSSSS.
+w 1.33e-05 len 318 sum chi -26
+  S.Sa.S.Sa.S.SaaSbb.a.SSSSS.S.SSSb..aaSbS.SSSS.S.SaaSbb..a.S.b..S.S.SbbSaaSbSaabbaaSbSaaSbbS.S.bS.S.S.a...a.S.S..S.S.S.SSSSS.S.SaaS.S.S.b.aa..S.S.Sa.S.Saa.bbS.S.SaaSbb...a.S..a.S..bbSaaS.S.Sb.S.Sb.S.SbbSaa.b.SSSSS.S.SSSa..bbSaS.SSSS.S.SbbSaaSSSbb.aaSSSbbSaaS.S.SSSS.S.bS.S.Sa.S.SSSS.S.SSS.bSaaS.S.S..a.S.b..aaSbSaaSbbS.
+  SbbSaSbbSaSbbS.S.SaSbb...bb.aa..bbSaa..b.S..b.S.a...bbSaS.S.Sb.S.S..bb.aa...aa..aa...aa.bb..S.b..S.S.SSSSS.S.SbbS.S.Saa...aaSbbaabbSaabbSaaS.S.S..a.S..aaSbb..S.a...bbSaaS.S.aS.SSSS.S.SbbSaaSbSaaSbSaaS.S.SbSaa...aa.bb..aaSbb..a.S..a.S.b...aa...bbSaa...bb...a.S.b..aaSbSaaSbbSaSbb..a.S.b..S.S.SbbSa.SSS.S.SSSS.S.bS.S.Saa
+  .bb...bb...bb..S.a..bbSaSbbSa.SSS.S.SSSS.S.bS.S.SSSSS.a.bbSaaSbSa.SSS.SS.SSS.SSSS.SSSS.S.SSSS.SSS.aSbb...bbSaabbaaSb.aaSbSaa.bb..bb.a.S.S.SbbSa.SSS.SSSS.S.SSSS.SSSSS.S.SbbSaSbb...a.S.b...aa...aa...aa..S.b..aaSbSaaSb.SSS.S.SSSS.S.aS.S.SSSSS.SSSS.S.SSSS.SSSSS.S.SbSaa...aa.bb...bbSaS.S.Sb.S.S..bb.aa..bbSaa..b.S..b.S.a..
+w 3.89e-05 len 24 sum chi 4
+  aaSbSa.S.SaaS.S.aSbSaabb
+  S.S.bSaSbbaabbSaSb.S.Sbb
+  S.S.b...bb..bb...b.S.S..
+w 2.16e-05 len 407 sum chi 28
+  bS.S.S.a.bb..S.S.Sb.S.Sbb.aaS.S.SbbSaa...b.S..b.S..aaSbbS.S.Sa.S.Sa.S.SaaSbb.a.SSSSS.S.SSSb..aaSbS.S.Sa.S.S..aa.bb..aaSbb..a.S..a.S.b...aa...aa...aa..S.b..aaSbb..aa.bb...bbSaS.S.SbbSaaSSSbb.aa...bb.aa...bb.aa...bb.aa...bb.aa...bb.aa...bb.aa..bb.aaSb.SSS.SS.S.S..aa.b.S.S.SaaSbbSaSbbaabbSaSb.S.SbbS.S.Saa...a.S.S..S.S.S.SS.SSSS.SSS.aSbb...bbSaabbaaSb.aaSbSaa.bb..bb.aaS.S.a.SS.SSSS.SS.S.S.S..S.S.S.SSSSS.S.Sb
+  baaSbbaaSbbS.S.S..b.S..bbSaa..S.b...aaSbbS.S.bS.SSSS.S.SaaSbbSaSbbSaSbbS.S.SaSbb...bb.aa..bbSaa..b.S.a..S.S.SaaSb.SSS.S.SSSS.S.aS.S.SbbSaaSbSaaSbSaaS.S.SbSaa..bSSS.S.SSSSS.a.bbSaaS.S.bb.aa.S.SSSSS.S.SSSSS.S.SSSSS.SaaSSSbbSaaSSSbbSaaSSSbbS.SSS.bSaa.bb..bb.aaSb.SSS.SS.S.S..aa.bb...bb..bb...b.S.S..S.S.S.SSSSS.S.SbbS.S.S.a.bb..S.b..S.S.SSSSS.S.SbbS.S.Saa...aaSbbaabbSa.bbSaSbb.aa..aa.b.S.S.SaaS.S.Sbb...bbSaab
+  .aa.b.S.S.SaaSb.SSS.SSSS.S.SSSS.SSSSS.S.SaaSbSaa...b.S.a...bb...bb...bb..S.a..bbSaSbbSa.SSS.S.SSSS.S.SSS.aSbbS.S.S..b.S.a..bbSaSbbSaaS.S.Sb.S.Sb.S.SbbSaa.b.SSSa..bbSaa....aaSbb...a.S.bb.aa.S.b...aaSbb...aaSbb...a.S.bb.aa.S.bb.aa.S.bb.aa.S.b..S.S.SS.SSS.bSaa.bb..bb.aaSb.SSS.S.SSSS.SSSS.SSSS.S.SaaS.S.Sbb...bbSaabbaaSbbaaSbbS.S.bS.S.S.a...a.S.S..S.S.S.SSSSS.S.SaaS.S.Sbb...bbSaabbaaSbbaaSbbaabbSa.bbSaSbb.aa.
+w 7.76e-05 len 20 sum chi -8
+  a.S.SSS.SSS.S.bS.S.S
+  a.S.a..S..b.S.b..S..
+  S.S.aS.S.Sb.S.SSS.SS
+w 3.88e-05 len 10 sum chi -2
+  .Saa.bbS.S
+  ..aaSbb..S
+  SSS.S.SSS.
+w 7.41e-05 len 8 sum chi 4
+  bb.aa.S.
+  aSSSbbSa
+  a...bb.a
+w 2.74e-05 len 92 sum chi 12
+  a.S.SbbSaa...aa..S.b..S.b..aaSbb..aa.bb...bbSaS.S.SbbSaaSSSbbSaaS.S.SSSS.SSSS.SbbSaaS.S.bb.a
+  bbSaaS.S.SSSS.SSSS.Sb.S.SbSaa..bSSS.S.SSSSS.a.bbSaaS.S.bb.aa.S.SbbSaa...aa...aaS.S.SbbSaaSSS
+  bb...a.S.b..S.b...aaSbSaa.b.SSSa..bbSaa....aaSbb...a.S.bb.aa.S.b...aaSbSaaSbSaa..S..bb.aa...
+w 1.04e-05 len 223 sum chi 1
+  .S.S.S.SS.SSSS.SSS.bSaa...aaSbbaabbSa.bbSaSbb.aa..aa.bbS.S.b.SS.SSSS.SS.S.S.S..S.S.b...bb...b.S.S.SaaSbbS.S.SSSSS.S.aS.S.Sbb...a.S..a.S.b...aaSbSaaSbSaaSbbS.SSSS.SSSS.SSSS.S.a...bbSaSbbaaSbbS.S.S.a.bb..S.b..S.S.SSSSS.S.S.S.
+  aS.S.S.b.aa..S.a..S.S.SSSSS.S.SaaS.S.Sbb...bbSaabbaaSb.aaSbSaa.bb..bb.a.S.S.SbbS.S.bSaSbbSaSbbaaSbbS.S.SaaSbb...a.S..a.S..bbSaaS.S.aS.S.SSSSS.S.bS.S.bS.S.Saa...b.S..b.S..aaS.SSSS.Sa.S.S.a.bb..S.S.SS.SSSS.SSS.aSbb...bbS.S.Sa
+  abbSaabbSaaS.S.aS.S.S.b...b.S.S..S.S.S.SSSSS.S.SbbS.S.Saa...aaSbbaabbSaabbSaabbaaSbSa.S.Sa.S.S.a.bb..S.a...bbSaaS.SSSS.SSSS.S.SbbSaSbbSaa...b.S..b.S..b.S..aaSbbS.S.bS.S.Saa.bb..S.a..S.S.SS.SSS.aSbb.aa...aa..aa.bbSaSbb.aSbba
+w 1.04e-05 len 112 sum chi -2
+  SSS.a.bb...bbSaSbbSaSbbSaaS.SSSS.SSSS.SSSS.S.b...aaSbSaabbSaaS.S.aS.S.S.b...b.S.S..S.S..bb.aa..S.b...aaSbbS.S.SS
+  ..bbSaS.SSSS.S.aS.S.aS.S.Sbb...a.S..a.S..bbS.SSSS.Sb.S.S.b.aa..S.a..S.S.SSSSS.S.SaaS.S.SbbSaaS.S.SbbSaa...b.S.a.
+  aSbb..a.S..a.S..a.S..a.S..bbSaaS.S.aS.S.Sbb.aa..S.b..S.S.SS.SSSS.SSS.bSaa...aaSbbaabbSaaS.S.SbbSaaS.S.SSSSS.S.Sa
+w 1.5e-05 len 146 sum chi 18
+  a...aa..aaSbb..S..aaSbSa.S.Sa.S.S.a.bb..S.a...bbSaaS.SSSS.SSSS.S.SbbSaSbbSaa...b.S..b.S..b.S..aaSbbS.S.SSSSS.S.aS.S.aS.S.aS.S.SbbSaaSbSaa..S..bb.a
+  .SSS.SSSS.S.SSS.SSS.S.bSaSbbSaSbbaaSbbS.S.SaaSbb...a.S..a.S..bbSaaS.S.aS.S.SSSSS.S.bS.S.bS.S.Saa...b.S.a...bbSaSbbSaSbbSaSbb.aaS.S.Sb.S.SSS.SSS.SS
+  b...bb..bb.aa..S..b.S.b...bb...b.S.S.SaaSbbS.S.SSSSS.S.aS.S.Sbb...a.S..a.S.b...aaSbSaaSbSaaSbbS.SSSS.S.SaaSbb...bb...bb...bbSaa..S..b.S.b..S..aa.b
+w 5.66e-05 len 5 sum chi -2
+  S.Sa.
+  S..a.
+  SSSS.
+w 3.07e-05 len 145 sum chi 9
+  SaaSbbSSSaa.bb...aa.bb...aa.bb...aa.bb...aa.bb...aa.bb...aa.bb..aa.bbSa.SSS.SS.S.S..bb.a.S.S.SbbSaaSbSaabbaaSbSa.S.SSSSS.S.SSSSS.S.SSSb..aaSbS.S.
+  bS.S.aa.bb.S.SSSSS.S.SSSSS.S.SSSSS.SbbSSSaaSbbSSSaaSbbSSSaaS.SSS.aSbb.aa..aa.bbSa.SSS.SS.S.S..bb.aa...aa..aa...a.S.a...aaSbb...aaSbb..aSSS.b.aaSb
+  .b.S.aa.bb.S.a...bbSaa...bbSaa...b.S.aa.bb.S.aa.bb.S.aa.bb.S.a..S.S.SS.SSS.aSbb.aa..aa.bbSa.SSS.S.SSSS.SSSS.SSSS.S.aSbSaa.b.SSSa..bbSaa...bbSaa..
+w 4e-05 len 169 sum chi 3
+  ..bb...bb...bb..S.a..bbSaa..bb.aa...aaSbS.S.SaaSbb...a.S.b..aaSbS.SSSS.S.SSSS.a.bb...bbSaa...bbSaa..bSSS.a.bbSaaS.S.SbbSaaSbSaaSbSaaS.S.Sb.S.S..bb.aa..bbSaa..b.S..b.S.a.
+  aSbbSaSbbSaSbbS.S.SaSbb..aSSS.S.SSSSS.b.aaSbbS.S.SSSSS.S.SSSS.b.aa...aaSbb...aaSbbSaSbb.a.SSSb..aaSbb...aaSbb...a.S.b...aa...aa...aa..S.b..S.S.SbbSa.SSS.S.SSSS.S.bS.S.Sa
+  .S.Sa.S.Sa.S.SaaSbb.a.SSSb..aaSbb....bbSaa...b.S.a...bbSaa...bbSaaSbSaa.b.SSSS.S.Sa.S.SaSbb..aSSS.S.SSSSS.S.SSSSS.S.SSSS.SSSS.SSSS.SSSS.SSS.bSaaS.S.S..a.S.b..aaSbSaaSbbS
+w 7.41e-05 len 8 sum chi 4
+  b.S.aa.b
+  aaSbbSSS
+  aa.bb...
+w 2.73e-05 len 92 sum chi 12
+  .bbSaa..bb.aa...aaSbS.S.SaaSbbSSSaaSbbS.S.SSSS.SSSS.SaaSbbS.S.aa.bb.S.SaaSbb...bb..S.a..S.a.
+  Sbb..aSSS.S.SSSSS.b.aaSbbS.S.aa.bb.S.SaaSbb...bb...bbS.S.SaaSbbSSSaaSbbS.S.SSSS.SSSS.Sa.S.Sa
+  a.SSSb..aaSbb....bbSaa...b.S.aa.bb.S.a...bbSaSbbSaSbb..S..aa.bb...aa...b.S.a..S.a...bbSaSbb.
+w 9.7e-06 len 214 sum chi 22
+  .bbSaSbbSaSbbSaSbb...bb..S.a..bbSaa..bb.aa...aaSbS.S.SaaSbbSSSaa.bbS.S.S.a...aa.bb..S.b...bb...b.S.S.SaaSbbS.S.SSSSS.S.aS.S.Sbb...a.S.Sb.S.Sb.S.Sb.S.SbSaa...aa.bb..aaSbb..a.S..a.S.b..aaSbS.SSSS.S.SaaSbSaa...b.S.a..
+  Sbb...bb...bb...bbSaSbbS.S.SaSbb..aSSS.S.SSSSS.b.aaSbbS.S.aa.bb.S.SaaSbbaaSbSaaSbbS.S.bSaSbbSaSbbaaSbbS.S.SaaSbb...a.S..a.S..bbSaaS.SaaSbSaaSbSaaSbSaa.b.SSSSS.S.SSSa..bbSaS.SSSS.S.SSSS.b.aa...aaSbbS.S.bS.SSSS.S.Saa
+  S.SSSS.SSSS.SSSS.Sa.S.SaaSbb.a.SSSb..aaSbb....bbSaa...b.S.aa.bb.S.a...b.S.S.bS.S.SaaSbSa.S.Sa.S.S.a.bb..S.a...bbSaaS.SSSS.SSSS.S.Sbb.aa...aa...aa...aaSbb....bbSaa..bSSS.a.bb...bbSaa...bbSaaSbSaa...b.S..b.S..aaSbbS.
+w 0.000158 len 5 sum chi 3
+  ..S.a
+  SSS.S
+  ...bb
+w 2.08e-05 len 358 sum chi -7
+  aa...b.S.a..S.a..S.S.SS.SSSS.SSSSS.S.SbbSaSbb...a.S.b...aaSbSaaSbSaaSbSaa...aa..S.b..aaSbb..aa.bb...bbSaS.S.SbbSaa...b.S.a..bbSaS.SSSS.S.SSSS.b.aa...aaSbb...aaSbb..aSSS.b.aaSbbS.S.SaaSbbSaSbbSaSbbS.S.Sa.S.S.a.bb..bb.aaSb.SSS.SS.b.S.Sbb.aa..aa.bbS.S.b.SS.SSSS.SS.S.S..bb.aa..bbSaa..b.S.a..S.S.Sa.S.SaaS.SSSS.SSSS.S.SaaS.S.SSSSS.SSSS.S.S..a.S..aa.bb...aa.bb...
+  aaSbbS.S.SSSS.Sa.S.S.a.bb..S.a...bbSaaS.S.aS.SSSS.S.SbbSaa...aa...aa...aaSbSaaS.S.SbSaa..bSSS.S.SSSSS.a.bbSaaS.S.SSSSS.S.SSSS.a.bb...bbSaa...bbSaaSbSaa.b.SSSa..bbSaa...bbSaa...b.S.a...bb...bb...bb..S.a..S.S.SS.SSS.bSaa.bb..bb.aaSbSaa.bSaabbaaSb.aaSbSaa.bb..bb.a.S.S.SbbSa.SSS.S.SSSS.S.SSS.aSbbSaSbbaabb...b.S..b.S.S..S.S.b...bb...b.S.S.Sa.S.SaaSbbSSSaaSbbSSS
+  b.S.SaaSbb...bbSaSbbaaSbbS.S.SaaSbb...a.S..a.S..bbSaaS.S.SSSS.SSSS.SSSS.Sb.S.SbbSaa.b.SSSa..bbSaa....aaSbb...a.S.b...aaSbb...aaSbbSaSbb.a.SSSS.S.Sb.S.SbSaa..bSSS.S.SSSSS.S.SSSSS.S.SSSS.SSSS.SSSS.SSSS.SSS.aSbb.aa..S.S.SS.SSS.bSaa...aaS.S.SbbS.S.Saa...aaSbbaabbSaabbSaaS.S.S..a.S.b..aaSbb..aa.bb...bb..bbSaSb.S.Sb.S.SbbS.S.bSaSbbSaSbbaaSbbSaSbbS.S.aa.bb.S.aa.b
+w 0.000116 len 10 sum chi 6
+  ..S.a...bb
+  SSS.SSSS.S
+  ...bb..S.a
+w 1.3e-05 len 454 sum chi 6
+  .S.S.SS.SSS.bSaa...aaS.S.SbbS.S.Saa...aaSbSaaSbSaaSbSaa.bbS.S.Saa.bbS.S.SaaSbb...a.S..a.S.bb.aa.S.bb.aa.S.bb.aa.S.b..S.S.SSSSS.S.S.a..S.a...aa...aa..aa.bb...aa...b.S.a...bbSaSbbSaSbbSaSbb..S..aa.bb...aa.bb..aa.bbSa.SSS.SS.a.S.Saa.bb..bb.aa..S.S.Sa.S.Saa...aa...b.S.a..S.a...bbSaSbb.a.SSSSS.S.SSSb..aaSbS.SSSS.S.bS.S.aa.bb.S.SaaSbb...bb..S.a..bbSaSbbSa.SSS.S.SSSS.S.SSS.aSbbS.S.S..b.S.a..bbSaSbbSaaS.S.Sb.S.Sb.S.SbbSaa.b.SSSSS.S.SSSa..bbSaS.S.Sb.S.S.b.aa.
+  S.bSaa.bb..bb.aaSbSaa.bSaabbaaSb.aaSbSaa...aa...aa...aaSbb..S..aaSbb..S.a...bbSaaS.SSSS.SaaSSSbbSaaSSSbbSaaSSSbbS.SSS.bSaa...aaS.S.aS.S.aSbSaaSbSa.SSS.S.SSSS.SSSSS.S.SaaSbb...bb...bb...bbS.S.SaaSbbSSSaaS.SSS.aSbb.aa..aa.bbSaSbb.aSbbaabbSaaS.S.S..a.S..aaSbSaaSbbS.S.SSSS.SSSS.Sa.S.SaSbb...bb.aa..bbSaa..b.S..b.S..b.S.aa.bb.S.a...bbSaSbbS.S.SaSbb...bb.aa..bbSaa..b.S.a..S.S.SaaSb.SSS.S.SSSS.S.aS.S.SbbSaaSbSaaSbSaaS.S.SbSaa...aa.bb..aaSbb..a.S.b..S.S.SS.SS
+  .bb.aaSb.SSS.SS.b.S.Sbb.aa..aa.bbS.S.b.SSSSS.SSSS.SSSS.S.SSS.SSS.S.SSSS.SSSSS.S.Sbb...bb.aa...bb.aa...bb.aa...bb.aa..bb.aaSbSaa.bSaSbbSaSb.S.Sb.S.S..bb.aa..S.b...aaSbbS.S.SSSS.SSSS.SSSS.SaaSbbS.S.aa.bb.S.a..S.S.SS.SSS.aSbb...bbS.S.SaaS.S.SbbSa.SSS.SSSS.S.bS.S.SaaSbb...bb..S.a..S.a..bbSaSbbSa.SSS.S.SSSS.S.bS.SSSS.SbbSSSaaS.SSSS.Sa.S.SaaSbb.a.SSSSS.S.SSSb..aaSbS.S.Sa.S.S..aa.bb..aaSbb..a.S..a.S.b...aa...aa...aa..S.b..aaSbSaaSb.SSS.S.SSSS.S.SSS.bSaa.bb.
+w 3.26e-05 len 163 sum chi -33
+  .aa.bbSa.SSS.SS.S.S..bb.aaSb.SSS.SS.SSS.SSSS.SSSS.S.SSSS.SSS.bSaa...aaS.S.SbbS.S.SSSSS.S.SSSSS.S.SSSb..aaSbS.S.SaaS.SaaSbbS.S.SSSS.SSSS.SSSS.SSSS.SSSS.SSS.aSbb.aa.
+  S.aSbb.aa..aa.bbSa.SSS.SS.S.S..aa.bb...bb..bb...bb.aa..S.a..S.S.SSSSS.S.S.S..S.S.a...aaSbb...aaSbb..aSSS.b.aaSbbS.S.a...bb..S.a..S.a...bb...bb...bb..S.a..S.S.SS.SS
+  .S.S.SS.SSS.aSbb.aa..aa.b.S.S.SaaSbbSaSbbaabbSaSbbSaaS.S.aS.S.S.b...bbS.S.SaaS.S.aSbSaa.b.SSSa..bbSaa...bbSaa...b.S.SSSS.SSSS.Sa.S.SaaSbbSaSbbSaSbbS.S.Sa.S.S.a.bb.
+w 5.16e-05 len 15 sum chi 4
+  ..aa.bb..S..aa.
+  bSaaSbbS.S.SaaS
+  .bS.S.SaaSbbS.S
+w 7.41e-05 len 8 sum chi 4
+  aa.bb...
+  aaSbbSSS
+  b.S.aa.b
+w 0.000158 len 5 sum chi 3
+  ..S.b
+  SSS.S
+  ...aa
+w 1.28e-05 len 343 sum chi 19
+  SSSS.SSSSS.S.SaaSbSaaSbb...a.S..a.S.bb.aa.S.SbbSaa...aa..S.b..aaSbb..aa.bb...bbSaS.S.SbbSaa...b.S..b.S.aa.bb.S.a...bbSaSbbSaSbb..S..aa.bb...aa...b.S.a..S.a..S.S.SS.SSS.aSbbS.S.S..b.S.a..bbSaSbbSaaS.S.SSSS.SSSS.SSSS.Sb.S.SbbSaa.b.SSSSS.S.SSSa..bbSaS.SSSS.S.SbbSaa..b.S..b.S.a..bbSaS.SSSS.S.Sbb...bb.aa...bb.aa...bb.aa...bb...a.S.b..S.b..S.S.SS.
+  a..S.b...aaSbbS.S.bS.S.SSSSS.S.aS.S.bb.aa.S.b...aaSbSaaS.S.SbSaa..bSSS.S.SSSSS.a.bbSaaS.S.SSSSS.S.bS.S.aa.bb.S.SaaSbb...bb...bbS.S.SaaSbbSSSaaSbbS.S.SSSS.Sa.S.S.a.bb..S.S.SaaSb.SSS.S.SSSS.S.aS.S.SbbSaa...aa...aa...aaSbSaaS.S.SbSaa...aa.bb..aaSbb..a.S..a.S.b...aaSbS.SSSS.S.SSSS.a.bb...bbSaaS.SSSS.SaaSSSbbSaaSSSbbSaaSSSbbSaaS.S.SSSS.Sb.S.S.b.a
+  aS.S.SbbSaa...b.S..b.S.a...bbSaSbbSaaSSSbbS.SSSS.Sb.S.SbbSaa.b.SSSa..bbSaa....aaSbb...a.S.b...aaSbSaaSbbSSSaaSbbS.S.SSSS.SSSS.SaaSbbS.S.aa.bb.S.SaaSbb...bbSaSbbaaSbbS.S.S..aa.bb..aaSbb..a.S..a.S.b...aaSbSaaSbSaaSbSaa...aa..S.b..aaSbSaaSb.SSS.S.SSSS.S.aS.S.SSSSS.b.aa...aaSbb...aaSbbSaSbb...a.S..a.S.bb.aa.S.bb.aa.S.bb.aa.S.SbbSaa...aaSbSaabbSa
+w 1.7e-05 len 221 sum chi 25
+  ..aa..aa.bbSaSbb.aSbbaabbSaabbSaaS.S.aS.S.S.b...b.S.S..S.S.S.SS.SSSS.SSSSS.S.Saa...aa.bb...aa.bb...aa.bb...aa.bb..aa.bbSaSbb.aSbSaaSbSa.S.Sa.S.S..aa.bb..S.a...bbSaaS.S.Sb.S.Sb.S.SbbSaa.b.SSSSS.S.SSSa..bbSaS.S.Sb.S.S.b.aa.
+  SS.SSS.aSbb...bbS.S.SaaS.S.S.b.aa..S.a..S.S.SSSSS.S.SaaS.S.S.b.aa..S.b...aaSbbS.SSSS.SbbSSSaaSbbSSSaaSbbSSSaaS.SSS.aSbb...bbS.S.bS.S.bSaSbbSaSb.SSS.S.SSSS.SSSSS.S.SbbSaaSbSaaSbSaaS.S.SbSaa...aa.bb..aaSbb..a.S.b..S.S.SS.SS
+  .S.b..S.S.SSSSS.S.S.S..S.S.S.SS.SSSS.SSS.bSaa...aaSbbaabbSaabbSaaS.S.SbbSaa...b.S..b.S.aa.bb.S.aa.bb.S.aa.bb.S.a..S.S.SSSSS.S.S.b..S.b...bb...bb..bb.aa...bb...a.S.b...aa...aa...aa..S.b..aaSbSaaSb.SSS.S.SSSS.S.SSS.bSaa.bb.
+w 2.28e-05 len 129 sum chi 0
+  .S.a..S.S.SSSSS.S.S.S..S.S.S.SSSSS.S.SaaS.S.SbbSa.SSS.SSSS.S.SSSS.SSSSS.S.SbbSaa..b.S.a..S.S.Sa.S.SaaS.SSSS.SSSS.S.SaaS.S.S.b.aa.
+  SS.SSS.bSaa...aaS.S.SbbS.S.Saa...aaSbbaabbSaaS.S.S..a.S..aaSbb..S.a...bbSaaS.S.SSSS.S.SSS.aSbbSaSbbaabb...b.S..b.S.S..S.S.S.SS.SS
+  ..bb..bb.aaSbSaa.bSaabbaaSb.aaSbSaa.bb..bb.aa..S.S.Sa.S.Saa.bbS.S.SaaSbb...a.S.b..aaSbb..aa.bb...bb..bbSaSb.S.Sb.S.SbbS.S.S.a.bb.
+w 5.16e-05 len 15 sum chi 4
+  aaS.S.aS.S.SbbS
+  .SbbSaSbbSaaS.S
+  ..bb...bb.aa..S
+w 7.41e-05 len 8 sum chi 4
+  a...bb.a
+  aSSSbbSa
+  bb.aa.S.
+w 0.000116 len 10 sum chi 6
+  ..S.b...aa
+  SSS.SSSS.S
+  ...aa..S.b
+w 1.82e-05 len 243 sum chi 33
+  b.SSSa..bbSaa...bbSaa...b.S.SSSS.SSSS.Sa.S.Sa.S.Sa.S.SaSbb...bb.aa..bbSaa..b.S.a..S.S.SS.SSSS.SS.S.S.S..S.S.b...bb..bbSaSb.S.Sb.S.SSSSS.S.SSSSS.S.SSSa..bbSaS.S.SbbSaaSSSbb.aa...bb.aa...bb.aa...bb.aa...bb.aa...bb.aa...bb...a.S.b..S.b...aaSbSaa.
+  Saa..bSSS.S.SSSSS.S.SSSSS.Sbb..S.a...bbSaSbbSaSbbSaSbb.a.SSSSS.S.SSSb..aaSbS.S.Sa.S.S.a.bb..bb.a.S.S.SbbS.S.bSaSbbaabb...b.S..b.S.b...bbSaa...bbSaa..bSSS.a.bbSaaS.S.bb.aa.S.SSSSS.S.SSSSS.S.SSSSS.SaaSSSbbSaaSSSbbSaaSSSbbSaaS.S.SSSS.SSSS.Sb.S.Sb
+  .aaSbb..aa.bb...aa.bb...aa.bbS.S.SaaSbb...bb...bb...bbSaa....aaSbb..aSSS.b.aaSbbSaSbbaaSbbaabbSaabbSaabbaaSbSa.S.SaaS.SSSS.SSSS.S.bSaSbb.a.SSSb..aaSbb...aaSbb...a.S.bb.aa.S.b...aaSbb...aaSbb...a.S.bb.aa.S.bb.aa.S.bb.aa.S.SbbSaa...aa..S.b..S.b.
+w 1.46e-05 len 190 sum chi 0
+  .S.S..a.S.b..aaSbSaaSbbS.S.SSSS.SSSS.SSSS.Sa.S.SaaSbb.a.SSSb..aaSbb...aaSbb...a.S.SSSS.SSSS.Sb.S.SbbSaa.b.SSSSS.S.SSSa..bbSaS.SSSS.S.aS.S.SbbSaSbb...bbSaa...bb...a.S.b..S.b..S.S.SS.SSS.bSaaS
+  bSa.SSS.S.SSSS.S.bS.S.SaaSbb...bb...bb...bbSaSbbS.S.SaSbb..aSSS.S.SSSSS.S.SSSSS.Saa..S.b...aaSbSaaS.S.SbSaa...aa.bb..aaSbb..a.S..a.S..a.S..bb...bbSaSbb.aaSSSbbSaaS.S.SSSS.Sb.S.S.b.aa..S.S.Sb
+  b.aa..bbSaa..b.S..b.S.a...bbSaSbbSaSbbSaSbb...bb..S.a..bbSaa..bb.aa...bb.aa...bb.aaS.S.SbbSaa...aa..S.b..aaSbSaaSb.SSS.S.SSSS.S.aS.SSSS.SSSS.SSSS.S.aS.S.bb.aa.S.SbbSaa...aaSbSaabbSaaS.S.S..b
+w 3.5e-05 len 180 sum chi 20
+  bS.S.Saa...aaSbbaabbSaabbSaaS.S.S..a.S.b..aaSbb..aa.bb...bb...bb..bb.aa...bb...a.S.b...aa...aa...aa..S.b..aaSbSaaSb.SSS.S.SSSS.S.SSS.bSaa.bb..S.b..S.S.SSSSS.S.S.S..S.S.S.SSSSS.S.Sb
+  baaSb.aaSbSaa.bb..bb.a.S.S.SbbSa.SSS.S.SSSS.S.SSS.aSbbSaSbbSaSb.SSS.S.SSSS.SSSSS.S.SbbSaaSbSaaSbSaaS.S.SbSaa...aa.bb..aaSbb..a.S.b..S.S.SS.SSSS.SSS.aSbb...bbS.S.SaaS.S.Sbb...bbSaab
+  .aa.bbS.S.b.SS.SSSS.SS.S.S..bb.aa..bbSaa..b.S.a..S.S.Sa.S.Sa.S.S..aa.bb..S.a...bbSaaS.S.Sb.S.Sb.S.SbbSaa.b.SSSSS.S.SSSa..bbSaS.S.Sb.S.S.b.aa...aa..aa.bbSaSbb.aSbbaabbSa.bbSaSbb.aa.
+w 5.25e-05 len 86 sum chi -11
+  .S.SaSbb..aSSS.S.SSSSS.S.SSSSS.S.SSSS.SSSS.SSSS.SSSS.SSS.bSaaS.S.S..a.S.b..aaSbSaaSbbS
+  aSbb.a.SSSb..aaSbb...aaSbb...a.S.b...aa...aa...aa..S.b..S.S.SbbSa.SSS.S.SSSS.S.bS.S.Sa
+  ..bbSaa...bbSaa..bSSS.a.bbSaaS.S.SbbSaaSbSaaSbSaaS.S.Sb.S.S..bb.aa..bbSaa..b.S..b.S.a.
+w 5.17e-05 len 15 sum chi 4
+  .bS.S.SaaSbbS.S
+  bSaaSbbS.S.SaaS
+  ..aa.bb..S..aa.
+w 1.41e-05 len 214 sum chi 7
+  aaSbb..a.S.b..S.S.Sb.S.Sb.S.S..bb.aa..S.b...aaSbbS.S.SSSS.SSSS.SSSS.SaaSbbS.S.a...bb..S.a..bbSaa..bb.aa...bb.aa...bb.aaS.S.SbbSaa...aa...aaS.S.SbbSaSbbSaaSSSbbSaaS.S.SSSS.S.SSS.aSbbSaSbb..a.S..a.S.b..aaSbS.SSSS.S.S
+  S.S.SSSS.S.SSS.bSaaSbSaaSbSa.SSS.S.SSSS.SSSSS.S.SaaSbb...bb...bb...bbS.S.SaaS.SaaSbbS.S.SaSbb..aSSS.S.SSSSS.S.SSSSS.Saa..S.b...aaSbSaaSbSaa..S..bb...bb.aa...bb...a.S.b..aaSbb..aa.bb...bbSaS.SSSS.S.SSSS.b.aa...aaSbb
+  b.S.a..bbSaa..bb.aa...aa...aa..aa.bb...aa...b.S.a...bbSaSbbSaSbbSaSbb..S..aa.bbS.S.SaaSbb.a.SSSb..aaSbb...aaSbb...a.S.SSSS.SSSS.Sb.S.Sb.S.SSS.SSS.SSSS.S.SSSS.SSSSS.S.SbSaa..bSSS.S.SSSSS.a.bb...bbSaa...bbSaaSbSaa...
+w 1.41e-05 len 180 sum chi 9
+  .aa...a.S.S.SbbSaaS.S.SSSSS.S.S.b..S.b..S.b..aaSbb..aa.bb...aa.bb...aa.bbS.S.SaaSbb...bb...bbS.S.SaaSbSaaSbbSSSaaSbbS.S.SSSS.S.aS.S.Sb.S.SSSS.S.SSS.aSbbS.S.S..b.S.a..bbSaa..bb.aa..
+  SaaSbSaabbSaaS.S.SbbSaa...b.S.S.SSSS.Sb.S.SbSaa..bSSS.S.SSSSS.S.SSSSS.Sbb..S.a...bbSaSbbSaSbb..S..aa...aa.bb...aa...b.S.a..bbSaSbbSaaSbSaa..b.S.a..S.S.SaaSb.SSS.S.SSSS.S.SSS.bSaaSb
+  S.Sb.S.S.b.aa..S.b...aaSbbS.S.Saa...aaSbSaa.b.SSSa..bbSaa...bbSaa...b.S.SSSS.SSSS.Sa.S.Sa.S.SSS.SSS.SSSS.S.SSSS.SSSSS.S.SaSbb...bb.aa...aaSbS.S.Sa.S.S..aa.bb..aaSbb..a.S.b..S.S.Sb.
+w 1.5e-05 len 221 sum chi 24
+  S.SbbS.S.bS.S.SaaSbbS.S.SSSSS.SSSS.S.SbbSaa...aa...aa...aaSbb..S..a.S.a..S..bb.aa...aa..aa.bb..S..a.S.a...aa..aa...a.S.S..S.S..bb...b.S.S..S.S.S.SS.SSSS.SSS.aSbb...bbS.S.SaaS.S.SSSSS.SSSS.S.S..aa.bb..aaSbb..a.S.b..S.S.Sb.
+  SaabbaaSbSaaSbbS.S.SaaSbb...a.S..a.S.b...aaSbSaaSbSaaSbSaa.bbS.S.Sa.S.SSS.SSS.SS.SSS.SSSS.S.SSS.SSS.S.aSbSaabbaaSbSa.S.SaaS.S.SbbSaSb.S.SbbS.S.S.a.bb..S.b..S.S.SSSSS.S.S.S..S.S.b...bb...b.S.S.SaaSb.SSS.S.SSSS.S.SSS.bSaaSb
+  .aa..aa...aa.bb..S.a...bbSaaS.S.aS.S.SSSSS.S.bS.S.bS.S.bS.S.SaaSbbSaSbb..S..aa.bb...bb..bbSaa..S..bbSaSb.S.SbbS.S.bSaSbbaabbSaaS.S.aSbSaabbaaSbbaaSbbS.S.bS.S.S.a...aaS.S.SbbS.S.bSaSbbSaSbbaaSbbS.S.S..b.S.a..bbSaa..bb.aa..
+w 1.04e-05 len 404 sum chi 23
+  .S.S.SS.SSS.bSaa...aaS.S.SbbS.S.S.a.bb..bb.aaS.S.a.SSSSS.SSSS.SSSS.S.SSS.SSS.S.SSSS.SSSSS.S.Saa...aa.bb...aa.bb...aa.bb...aa...b.S.a..S.a...bbS.S.SaSbb...bb.aa..bbSaa..b.S..b.S..b.S..b.S..aaSbbS.S.bS.S.Saa.bb..S.a...bbSaa....aaSbb..aSSS.b.aaSbbSaSb.SSS.S.SSSS.SSSS.S.aSbSaa..S..bbSaSb.S.Sb.S.S.b.aa..S.a...aa...aa..aa.bbSa.SSS.SS.SSS.SSSS.SSSS.S.SSSS.SSSSS.SSSS.S.aS.S.bb.aa.S.bb.aa.S.SSS.bSaa.bb..bb.aa.
+  S.bSaa.bb..bb.aaSbSaa.bSaabbaaSbbaaSbbaabbSa.bbSaSbb...bb...bb...bbSaa..S..bbSaa..S.b...aaSbbS.SSSS.SbbSSSaaSbbSSSaaSbbSSSaaSbbS.S.SSSS.SSSS.SaaSbb.a.SSSSS.S.SSSb..aaSbS.SSSS.S.bS.S.bS.S.Saa...b.S..b.S..aaS.SSSS.SaaSbb.a.SSSSS.S.SSSb..aaSbS.S.Sa.S.S..aa.bb...bb..bbSaSb.S.SSS.SSS.S.aSbSaaSbSaabbSaaS.S.aSbSaaSbSa.SSS.SS.S.S..bb.aa...aa..aa...aa.bb..S.a...bb...bbSaSbbSaaSSSbbSaaSSSbb.aa..bb.aaSb.SSS.S.SS
+  .bb.aaSb.SSS.SS.b.S.Sbb.aa..aa.b.S.S.SaaS.S.Sbb...bbSaSbbSaSbbSaSbb.aaS.S.Sbb.aaS.S.SbbSaa...b.S..b.S.aa.bb.S.aa.bb.S.aa.bb.S.SaaSbb...bb..S.a...bbSaa....aaSbb..aSSS.b.aa...aaSbSaaSbSaaSbbS.SSSS.SSSS.SSSS.S.a...bbS.S.SaSbb...bb.aa..bbSaa..b.S.a..S.S.SaaSbbSaSbbaabb...b.S.b..S..a.S.a...aa...a.S.S.SbbSaSb.S.Sb.S.S..bb.a.S.S.SbbSaaSbSaabbaaSbSaaSbbS.S.SaaSbbSaSbb...bb.aa...bb.aa...bbSa.SSS.SS.S.S..aa.bb.
+w 3.43e-05 len 32 sum chi 1
+  .S.S.aS.S.SbbSaabbSaaS.S.S.b.aa.
+  S.bSaSbb.aaS.S.S.b.aa..S.S.SS.SS
+  .bb...bbSaa..S.S.SS.SSS.bSaa.bb.
+w 9.69e-06 len 190 sum chi 3
+  S.Sb.S.S.b.aa..S.b...aaSbbS.SSSS.SSSS.S.Saa.bb...bb..S.a..bbSaSbbSa.SSS.S.SSSS.S.SSS.aSbbS.S.S..b.S.a..bbSaSbbSaaS.S.SSSS.SSSS.SSSS.SbbSaaS.S.b...aa..S..bb.aa...bb.aa..bb.aaSbSaa.bSaSbbSaSb.
+  SaaSbSaabbSaaS.S.SbbSaa...b.S..b.S..aaSbbS.SbbSaSbbS.S.SaSbb...bb.aa..bbSaa..b.S.a..S.S.SaaSb.SSS.S.SSSS.S.aS.S.SbbSaa...aa...aa...aaS.S.SbbS.SbbSaaS.S.SbbSaaSSSbbS.SSS.bSaa...aaS.S.aS.S.aSb
+  .aa...a.S.S.SbbSaaS.S.SSSSS.S.bS.S.Saa...b.S.Sa.S.SaaSbb.a.SSSSS.S.SSSb..aaSbS.S.Sa.S.S..aa.bb..aaSbb..a.S..a.S.b...aaSbSaaSbSaaSbSaa..S..bb.aaS.S.SbbSaaS.S.bb.aa.S.b..S.S.SSSSS.S.S.a..S.a..
+w 1.5e-05 len 147 sum chi 16
+  bbSa.bbSaSbb.aa..aa.bb..S.S.bS.S.SaSbb...bb.aa...aaSbS.SSSS.S.SaaSbb...bb...bb...bbSaa..S..b.S.b..S..aa.bb...bb..bbSaa..S..bbSaSb.S.SbbS.S.bSaSbbaa
+  S.S.Sbb...bbSaabbaaSbbS.S.S..b.S.a..bbSaSbbSaaSbSaa..b.S..b.S.a...bbSaSbbSaSbbSaSbb.aaS.S.Sb.S.SSS.SSS.SS.SSS.SSSS.S.SSS.SSS.S.aSbSaabbaaSbSa.S.Saa
+  S.S.S.SSSSS.S.SbbS.S.SaaSb.SSS.S.SSSS.S.aS.S.Sb.S.SSSS.S.bS.S.SSSSS.S.aS.S.aS.S.aS.S.SbbSaaSbSaa..S..bb.aa...aa..aa.bb..S..a.S.a...aa..aa...a.S.S..
+w 5.66e-05 len 5 sum chi -2
+  SSSS.
+  S..a.
+  S.Sa.
+w 1.74e-05 len 242 sum chi 6
+  a.bb..aaSbb..a.S..a.S.b...aaSbb....bbSaa..bSSS.a.bbSaaSbSa.SSS.S.SSSS.SSSS.SSSS.S.aSbSaa.b.SSSa..bbSaa...bbSaa...b.S.aa.bb.S.a...b.S.S.bS.S.SaaSbbS.S.SSSSS.S.S.a..S.a..S.a..bbSaa..bb.aa...aaSbS.S.Saa.bbS.S.S.a...a.S.S..S.S.S.SS.SSSS.SS.S.S..a
+  aSb.SSS.S.SSSS.S.aS.S.SbbSaa.b.SSSSS.S.SSSa..bbSaS.S.Sb.S.S..bb.aa...aa..aa...a.S.a...aaSbb...aaSbb..aSSS.b.aaSbbS.S.aa.bb.S.SaaSbbaaSbSaaSbbS.S.SaaSbb...a.S.S.SSSS.Sa.S.SaSbb..aSSS.S.SSSSS.b.aaSbbS.S.SaaSbbaaSbSa.S.SaaS.S.S.b.aa..aa.b.S.S.Sa
+  .S.S..b.S.a..bbSaSbbSaaS.S.SbSaa...aa.bb..aaSbb..a.S.b..S.S.SbbSaaSbSaabbaaSbSa.S.SSSSS.S.SSSSS.S.SSSb..aaSbS.S.SaaSbbSSSaa.bbS.S.S.a...aa.bb..S.a...bbSaaS.S.Sbb...bbSaSbb.a.SSSb..aaSbb....bbSaa...b.S.a...b.S.S.bSaSbbaabbSaabbSaabbaaSbbaaSbbS
+w 4.57e-05 len 24 sum chi -4
+  baabbSaabbSaabbaaSbbaaSb
+  b..bb.a.S.S.SbbS.S.S.a.b
+  SSSS.SS.S.S.S..S.S.S.SS.
+w 1.88e-05 len 122 sum chi 27
+  S.S..aa.bb..aaSbb..a.S.b..S.S.Sb.S.Sb.S.S..bb.aa...aa..aaSbb..S..aaSbSa.S.Sa.S.S.a.bb..S.a...bbSaaS.S.Sbb...bbSaSbbaaSbbS.
+  S.S.SaaSb.SSS.S.SSSS.S.SSS.bSaaSbSaaSbSa.SSS.SS.SSS.SSSS.S.SSS.SSS.S.bSaSbbSaSbbaaSbbS.S.SaaSbb...a.S.S.SSSS.Sa.S.S.a.bb..
+  .aSbbS.S.S..b.S.a..bbSaa..bb.aa...aa...aa..aa.bb...bb..bb.aa..S..b.S.b...bb...b.S.S.SaaSbbS.S.SSSSS.S.S.a..S.a..S.S.SS.SSS
+w 1.26e-05 len 114 sum chi 6
+  ..aa..aa.bbSaSbb.aSbbaabbSaabbSaabbaaSbbS.S.SaaSbbSaSbb...bb.aa...bb.aa...bb.aa..bb.aaSb.SSS.SS.S.S..aa.bb..bb.aa.
+  SS.SSS.aSbb...bbS.S.SaaS.S.S.b.aa..aa.bb..S.a...bb...bbSaSbbSaaSSSbbSaaSSSbbS.SSS.bSaa.bb..bb.aaSb.SSS.S.SSS.SS.SS
+  .S.b..S.S.SSSSS.S.S.S..S.S.S.SS.SSS.SS.SSSS.SSSSS.SSSS.S.aS.S.bb.aa.S.bb.aa.S.b..S.S.SS.SSS.bSaa.bb..bb.aa..aa.bb.
+w 3.88e-05 len 10 sum chi -2
+  SSS.SSS.S.
+  a..S..bbSa
+  aS.S.Sbb.a
+w 1.57e-05 len 252 sum chi 16
+  SS.SSSS.SSS.bSaa...aaSbbaabbSa.bbSaSbb.aa..aa.b.S.S.SaaSb.SSS.SSSS.S.SSSS.SSSSS.SSSS.S.bS.S.aa.bb.S.aa.bb.S.a..S.S.bS.S.SaaSbbaaSbbS.S.bS.S.S.a...a.S.S..S.S..a.S.S..S.S.b...bbSaa....aaSbb...a.S.bb.aa.S.b...aaSbSaaSbSaa..S..bb.aa...bb...a.S.b..S.b..S.S.
+  b.aa..S.a..S.S.SSSSS.S.SaaS.S.Sbb...bbSaabbaaSbbaaSbbS.S.S..b.S..bbSaa..S.b...aa...aaSbSaaSbbSSSaaSbbSSSaaS.SSS.aSbSaa.bbS.S.S.a.bb..S.b..S.S.SSSSS.S.SbbS.S.Sa.S.SaaS.S.SSSSS.S.SSSSS.a.bbSaaS.S.bb.aa.S.SbbSaa...aa...aaS.S.SbbSaaSSSbbSaaS.S.SSSS.Sb.S.S.
+  bSaaS.S.aS.S.S.b...b.S.S..S.S.S.SSSSS.S.SbbS.S.S.a.bb..S.S.Sb.S.Sbb.aaS.S.SbbSaaSbSaa...aa.bb...aa.bb...aa.bb..aa...aaSbb..S.S.SS.SSSS.SSS.aSbb...bbSaabbaaSbbSaSbbaabbSaa...aa.bb...bbSaS.S.SbbSaaSSSbbSaaS.S.SSSS.SSSS.SbbSaaS.S.bb.aa.S.SbbSaa...aaSbSaab
+w 5.16e-05 len 15 sum chi 4
+  ..bb.aa..S..bb.
+  aSbbSaaS.S.SbbS
+  .aS.S.SbbSaaS.S
+w 1.55e-05 len 140 sum chi 12
+  a.bb..aaSbb..a.S..a.S.b...aaSbSaaSbSaaSbSaa..S..bb.aaS.S.SbbSaa.b.SSSa..bbSaa...bbSaa...b.S.a...b.S.S.bS.S.SaSbb...bb.aa...aaSbS.S.Sa.S.S..a
+  aSb.SSS.S.SSSS.S.aS.S.SbbSaa...aa...aa...aaS.S.SbbS.SbbSaaS.S.SbSaa..bSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..b.S.a..bbSaSbbSaaSbSaa..b.S.a..S.S.Sa
+  .S.S..b.S.a..bbSaSbbSaaS.S.SSSS.SSSS.SSSS.SbbSaaS.S.b...aa..S.b..aaSbb..aa.bb...aa.bb...aa.bb...aaSb.SSS.S.SSSS.S.aS.S.Sb.S.SSSS.S.SSS.aSbbS
+w 5.66e-05 len 5 sum chi -2
+  S.Sb.
+  S..b.
+  SSSS.
+w 1.75e-05 len 190 sum chi 8
+  S.SbbS.S.bS.S.SaaSbSa.S.Sa.S.S..aa.bbSa.SSS.SS.SSS.SSSS.S.bSaSbb..S..a.S.a...aa..aa...aa.bb..S.b...bb..bbSaSb.S.Sb.S.SbbS.S.bSaSbb.a.SSSb..aaSbb...aaSbb...a.S.bb.aa.S.b...a.S.S.aS.S.SbbSaSb.
+  SaabbaaSbSaaSbbS.S.bSaSbbSaSb.SSS.SS.S.S..bb.aa...aa..aaSbSa.S.SSS.SSS.S.aSbSaabbaaSbSaaSbbS.S.bSaSbbaabb...b.S..b.S.S..S.S.b...bbSaa...bbSaa..bSSS.a.bbSaaS.S.bb.aa.S.SbbSaabbSaSbbSaaS.S.aSb
+  .aa..aa...aa.bb..S.b...bb...bb..bb.a.S.S.SbbSaaSbSaabbaa...a.S.a..S..bbSaSb.S.SbbS.S.bS.S.SaaSbSa.S.SaaS.SSSS.SSSS.S.SaaS.S.SSSSS.S.SSSSS.S.SSSa..bbSaS.S.SbbSaaSSSbb.aaS.S.S.b...bb.aa..S.a..
+w 1.45e-05 len 234 sum chi 22
+  .aa.bb..bb...bbSaa..S.S.SS.SSSS.SS.S.S..aa.bb..aaSbb..a.S.b..S.S.Sb.S.Sb.S.S.b.aa..S.a...aa...aa..aa.b.S.S.SaaSbbSaSbbaabb...b.S.b..S..aaSbSa.S.SaaS.S.aS.S.SbbSaaS.S.SSSSS.S.bS.S.SaaSbSaa...aaSbb...aa...b.S.a..S.a..S.S.SS.SSS.aSbb.aa.
+  S.SS.SSS.bSaSbb.aaS.S.S.b.aa..aa.b.S.S.SaaSb.SSS.S.SSSS.S.SSS.bSaaSbSaaSbSaabbSaaS.S.aSbSaaSbSa.SSS.SS.S.S..aa.bb...bb..bbSaSb.S.SSS.SSS.S.bSaSbbaabbSaSbbSaaS.S.SbbSaa...b.S..b.S..aa...aaSbSaa.bbSSSaaSbbS.S.SSSS.Sa.S.S.a.bb..S.S.SS.SS
+  .bb.aa..S.S.aS.S.SbbSaabbSaabbaaSbbaaSbbS.S.S..b.S.a..bbSaa..bb.aa...aa...a.S.S.SbbSaSb.S.Sb.S.S..bb.aaSb.SSS.SS.SSS.SSSS.S.aSbSaa..S..b.S.b...bb..bb...bb.aa..S.b...aaSbbS.SSSS.SSSS.SSSS.S.bS.S.aa.bb.S.SaaSbb...bbSaSbbaaSbbS.S.S.a.bb.
+w 0.000171 len 5 sum chi -2
+  SS.SS
+  .S.a.
+  .S.Sa
+w 3.43e-05 len 24 sum chi 2
+  aaSbbSaSbbaabbSaaSbSaabb
+  S.S.Sa.S.SaaS.S.Sb.S.Sbb
+  S.S..a.S.S..S.S..b.S.S..
+w 1.55e-05 len 482 sum chi 37
+  S.S.S.SSSSS.b.S.Sbb.aSbSaa...aaS.S.S.Sbb...bbSaabbaaSbbaaSbbS.S.S..b.S.a..bbSaSbbSaaS.S.SbSaa..bSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..b.S.a...bbSaa...bbSaa...b.S.aa.bb.S.aa.bb.S.aa.bb.S.SSS.aSbb.aa..aa.bb...bb..bbSaa..S..b.S.b...bb..bb...bb.aa..S.b...aaSbbS.S.bS.SSSS.SbbSSSaa.bb..aa...aaSbb..S.S.SS.SSSS.SS.S.S..bb.aa..bbSaa..b.S..b.S.a...bbSaa...bbSaaSbSaa...b.S..b.S.aa.bb.S.Sa.S.S.a.bb...bb..bb.aaSbSaa.bSaabbaaSb.aaSbSaa...aaS.S.S.Sbb...bbSaSb.aaS.S.a.SS.SSSS.SS.S.S.S..S.S..b.S.S..
+  S.S.Saa...aaSbSa.bbS.S.b.SSSSS.a.S.Saa.bSaSbb.aa..aa.b.S.S.SaaSb.SSS.S.SSSS.S.aS.S.SbbSaa.b.SSSa..bbSaa...bbSaa...b.S.a...b.S.S.bS.S.SSSSS.S.SSSSS.S.SSSSS.SbbSSSaaSbbSSSaaSbbSSSaa.bb..aa.bbSa.SSS.SS.SSS.SSSS.S.SSS.SSS.S.bSaSbbaabbSaSbbSaaS.S.SbbSaa...b.S..b.S..b.S.aa.bb.S.SSS.aSbSaa.bbS.S.S.a.bb..bb.a.S.S.SbbSa.SSS.S.SSSS.S.bS.S.SaaSbb.a.SSSS.S.Sb.S.SSSSS.S.bS.S.aa.bb.S.a..S.S.SS.SSSS.SSS.bSaa...aaS.S.SbbS.S.Saa...aaSbSa.bbS.S.b.SSSSS.a.S.Saa.bSaSbb.aa..aa.b.S.S.SaaS.S.Sb.S.Sbb
+  aaSb.aaSbSaa...aaS.S.S.Sbb...bbSaSb.aaS.S.a.SS.SSSS.SS.S.S..aa.bb..aaSbb..a.S..a.S.b...aaSbb...aaSbb..aSSS.b.aaSbbS.S.SaaSbbaaSbSaa.bb...aa.bb...aa.bb...aa.bb...aa.bb...aa.bb...aaSb.SSS.SS.S.S..bb.aa...aa..aa.bb..S..aaSbSa.S.SaaS.S.aS.S.SbbSaaS.S.SSSSS.SSSS.S.bS.S.aa.bb.S.a..S.S.bS.S.SaaSbbaaSbbaabbSaabbSaaS.S.S..a.S.b..aaSbSaaSbbS.S.SaSbb..a.S.b..S.b...aaSbSaaSbbSSSaaS.SSS.aSbb.aa..S.a..S.S.SSSSS.S.S.S..S.S.S.SSSSS.b.S.Sbb.aSbSaa...aaS.S.S.Sbb...bbSaabbaaSbbaaSbbaabbSaaSbSaabb
+w 0.000225 len 48 sum chi -24
+  SbbSaaSSSbbS.SSSSS.S.SSSSS.S.SSSSS.SaaSSSbbSaaSS
+  .bb.aa...bb.aa...bb.aa...bb.aa...bb.aa...bb.aa..
+  SS.S.SSSSS.SaaSSSbbSaaSSSbbSaaSSSbbS.SSSSS.S.SSS
+w 3.13e-05 len 101 sum chi 7
+  bb...bbSaSbbSaaSSSbbSaaSSSbbSaaSSSbb.aa..bb...bbSaa...bb...a.S.b..S.b..aaSbb..aa.bb..S..aaSbb..S.a...
+  bbSaSbb...bb.aa...bb.aa...bb.aa...bbSa.SSS.SSSS.S.SSSS.SSSSS.S.Sb.S.SSSS.S.SSS.aSbbS.S.Saa.bbS.S.SaaS
+  .Sa.S.SSSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..a.S..aa.bb..S.a...bbSaaSbSaa..b.S.a..S.S.SaaSbbS.S.SaaSbbS.S
+w 1.45e-05 len 195 sum chi 23
+  S.Sa.S.S.a.bb..S.a...bbSaaS.S.aS.SSSS.SSSS.SSSS.S.aS.S.bb.aa.S.SbbSaa...aaSbSaabbSaabbaaSbbaaSbbS.S.S..b.S.a..bbSaa..bb.aa...aa..aa...a.S.S..S.S.b...bbSaa....aaSbb...a.S.b...a.S.S.aSbSaabbaaSbSa.
+  SbbSaSbbaaSbbS.S.SaaSbb...a.S..a.S..a.S..bb...bbSaSbb.aaSSSbbSaaS.S.SSSS.Sb.S.S.b.aa..aa.b.S.S.SaaSb.SSS.S.SSSS.S.SSS.bSaaSbSaabbaaSbSa.S.SaaS.S.SSSSS.S.SSSSS.a.bbSaaS.S.SbbSaabbSaSb.S.SbbS.S.bSa
+  .bb...b.S.S.SaaSbbS.S.SSSSS.SSSS.S.aS.S.SbbSaSbb...bbSaa...bb...a.S.b..S.b..S.S.SS.SSSS.SS.S.S..aa.bb..aaSbb..a.S.b..S.S.Sb.S.SbbS.S.bSaSbbaabbSaa...aa.bb...bbSaS.S.Sbb.aaS.S.S.b...b.S.S..S.S.b..
+w 2.34e-05 len 108 sum chi 4
+  .S.S.b...bb...b.S.S.SaaSbbS.S.SSSSS.S.aS.S.bb.aa.S.Sb.S.S..bb.aa..bbSaa..b.S.a..S.S.Sa.S.SaaS.SSSS.SS.S.S.S.
+  bS.S.bSaSbbSaSbbaaSbbS.S.SaaSbb...a.S..a.S.bb.aa.S.b..S.S.SbbSa.SSS.S.SSSS.S.SSS.aSbbSaSbbaabb...bb.a.S.S.Sb
+  baaSbSa.S.Sa.S.S.a.bb..S.a...bbSaaS.SSSS.SaaSSSbbS.SSS.bSaaS.S.S..a.S.b..aaSbb..aa.bb...bb..bbSaSbbSaabbSaab
+w 0.000225 len 48 sum chi -24
+  SS.S.SSSSS.SbbSSSaaSbbSSSaaSbbSSSaaS.SSSSS.S.SSS
+  .aa.bb...aa.bb...aa.bb...aa.bb...aa.bb...aa.bb..
+  SaaSbbSSSaaS.SSSSS.S.SSSSS.S.SSSSS.SbbSSSaaSbbSS
+w 1.33e-05 len 64 sum chi 20
+  b...aaSbbSaSbb..a.S..a.S.b...aaSbb...aaSbbSaSbb...a.S..bb.aa..S.
+  SSSSS.S.Sa.S.SSSS.S.aS.S.SbbSaa.b.SSSS.S.Sa.S.SSSSS.SSSS.S.SSSS.
+  a...b.S.a..S.a..bbSaSbbSaaS.S.SbSaa..b.S.a..S.a...bb...aaSbb...a
+w 0.000171 len 5 sum chi -2
+  .Sb.S
+  .b..S
+  .SSSS
+w 0.000171 len 5 sum chi -2
+  .SSSS
+  .b..S
+  .Sb.S
+w 0.000111 len 10 sum chi -4
+  S.SSSS.Sb.
+  S.b..S.b..
+  S.Sb.S.SSS
+w 1.65e-05 len 393 sum chi 7
+  SbbSaaS.S.Sb.S.SSSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..b.S..bb.aa..S.b...aaSbbS.S.Sa.S.Sa.S.SaaSbb.a.SSSSS.S.SSSb..aaSbS.SSSS.S.bS.S.SaaSbb.a.SSSb..aaSbb...aaSbb...a.S.SSSS.SSSS.Sb.S.SbbSaabbSaSbb.aa...bb.aa...bb.aa...bb.aa...bbSa.SSS.S.SSSS.S.bS.S.Sa.S.SSSS.S.aS.SSSS.SaaSSSbb.aaS.S.S.b...bb.aa..S.a...aa...a.S.S.SbbSaSb.S.SbbS.S.bSaSbbaabbSaabbSaabbaaSbbS.S.S..aa.bb..aaSbb..a.S.b..S.S.SbbSaaS.S.
+  aS.S.SbbSaaSbSaa...aa.bb...aa.bb...aa.bb...aaSb.SSS.SSSS.S.SSSS.SSSSS.S.SaaSbbSaSbbSaSbbS.S.SaSbb...bb.aa..bbSaa..b.S..b.S..b.S.a...bbSaa...bbSaa..bSSS.a.bbSaaS.S.b...aa..S.b..S.b...a.S.S.aS.S.SSSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..a.S.b..aaSbSaaSbbSaSbb..a.S..a.S..a.S.bb.aa.S.SbbSaabbSaSbbSaaS.S.aSbSaaSbSaabbSaaS.S.aSbSaabbaaSbSa.S.SaaS.S.S.b.aa..aa.bb..S.S.SaaSb.SSS.S.SSSS.S.SSS.bSaaS.S.Sbb.a
+  a..S.b...aa...aaSbSaaSbbSSSaaSbbSSSaaSbbSSSaa.bb..aa...aaSbb...aa...b.S.a...bb...bb...bb..S.a..bbSaSbbSa.SSS.S.SSSS.S.bS.SSSS.S.SSSSS.S.SSSSS.S.SSSa..bbSaS.S.SbbS.SbbSaaS.S.SSSS.SSSSS.S.S..a.S.b...aaSbb...aaSbb...a.S.b...a.S.S.aS.S.SbSaa...aa.bb...bbSaS.SSSS.S.aS.S.bb.aa.S.b...a.S.S.aS.S.SbbSaSb.S.Sb.S.S.b.aa..S.a...aa..aa...a.S.S..S.S.S.SS.SSS.SS.SSS.aSbbS.S.S..b.S.a..bbSaa..bb.aa..S..bbSa
+w 7.76e-05 len 20 sum chi -8
+  b.S.SSS.SSS.S.aS.S.S
+  b.S.b..S..a.S.a..S..
+  S.S.bS.S.Sa.S.SSS.SS
+w 3.88e-05 len 10 sum chi -2
+  .Sbb.aaS.S
+  ..bbSaa..S
+  SSS.S.SSS.
+w 1.33e-05 len 318 sum chi -9
+  .S.a..S.S.SSSSS.S.S.S..S.S.S.SS.SSSS.SSS.aSbb...bbS.S.SaaS.S.aSbSaa.b.SSSa..bbSaa...bbSaa...b.S.aa.bb.S.a..S.S.SSSSS.S.S.b..S.b...bb..bbSaSbbSaabbSaaSbSaaS.S.SbbSaaSbSaa..S..bb.a.S.S.SbbSaaSbSaabbaa...a.S.a..S..bbSaSb.S.Sb.S.Sbb...bbSaSbbSaSbbSaSbb.aaS.S.Sbb.aaS.S.SbbSaaSbSaa...aa.bb...aa.bb...aaSb.SSS.SS.S.S..bb.aa.
+  SS.SSS.bSaa...aaS.S.SbbS.S.S.a.bb..S.b..S.S.SSSSS.S.S.S..S.S.a...aaSbb...aaSbb..aSSS.b.aaSbbS.S.aa.bb.S.SSS.aSbb...bbS.S.bS.S.bSaSbbaabb...bb.a.S.S.Sb.S.Sbb.aaS.S.Sb.S.SSS.SSS.SS.S.S..bb.aa...aa..aaSbSa.S.SSS.SSS.S.aSbSaaSbSa.bbSaSbb...bb...bb...bbSaa..S..bbSaa..S.b...aa...aaSbSaaSbbSSSaaSbbSSSaa.bb..aa.bbSa.SSS.S.SS
+  ..bb..bb.aaSbSaa.bSaabbaaSbbaaSbbS.S.bS.S.S.a...aaS.S.SbbS.S.SSSSS.S.SSSSS.S.SSSb..aaSbS.S.SaaSbbSSSaa.bb..aa.bbSaSbb.aSbSaaSbSa.S.SaaS.SSSS.SS.S.S..b.S..bbSaa..S..b.S.b..S..aa.bbSa.SSS.SS.SSS.SSSS.S.bSaSbb..S..a.S.a...aa...aaS.S.a.SSSSS.SSSS.SSSS.S.SSS.SSS.S.SSSS.SSSSS.SSSS.S.bS.S.aa.bb.S.aa.bb.S.SSS.aSbb.aa..aa.bb.
+w 0.000171 len 5 sum chi -2
+  .Sa.S
+  .a..S
+  .SSSS
+w 0.000111 len 10 sum chi -4
+  S.SSSS.Sa.
+  S.a..S.a..
+  S.Sa.S.SSS
+w 1.46e-05 len 178 sum chi 5
+  a.SSSb..aaSbb....bbSaa...b.S.SSSS.SSSS.Sa.S.SaaSbbSSSaa.bb..aa...aaSbb...aa...b.S.a...bb...bb...bb..S.a..bbSaSbbSa.SSS.S.SSSS.S.bS.SSSS.SSSS.SSSS.S.bS.S.aa.bb.S.SaaSbb...bbSaSbb.
+  Sbb..aSSS.S.SSSSS.b.aaSbbS.S.a...bb..S.a..S.a...bb...aaSb.SSS.SSSS.S.SSSS.SSSSS.S.SaaSbbSaSbbSaSbbS.S.SaSbb...bb.aa..bbSaa..b.S..b.S..b.S..aa...aaSbSaa.bbSSSaaSbbS.S.SSSS.Sa.S.Sa
+  .bbSaa..bb.aa...aaSbS.S.SaaS.SaaSbbS.S.SSSS.SSSS.SSSSS.S.S..b.S..bb.aa..S.b...aaSbbS.S.Sa.S.Sa.S.SaaSbb.a.SSSSS.S.SSSb..aaSbS.SSSS.S.bS.S.SaaSbSaa...aaSbb...aa...b.S.a..S.a..S.a.
+w 1.87e-05 len 75 sum chi 2
+  .aa...aaSbb..S..aa.bbS.S.SaaSbb.a.SSSSS.S.SSSb..aaSbS.S.Sa.S.S.a.bb..bb.aa.
+  S.aSbSaa.bbS.S.SaaS.SaaSbbS.S.SaSbb...bb.aa..bbSaa..b.S.a..S.S.SS.SSS.SS.SS
+  .S.S.bS.S.SaaSbbS.S.a...bb..S.a..bbSaSbbSa.SSS.S.SSSS.S.SSS.aSbb.aa..aa.bb.
+w 9.38e-06 len 140 sum chi 10
+  .S.a..bbSaa..bb.aa...aa..aa...a.S.S..S.S.S.SS.SSS.bSaa.bb..bb.aaSb.SSS.SS.b.S.Sbb.aa..aa.bb..S.S.Sb.S.SbbSaaS.S.S..bb.aa..bbSaa..b.S..b.S.a.
+  .S.SSSS.S.SSS.bSaaSbSaabbaaSbSa.S.SaaS.S.S.b.aa..S.S.SS.SSS.bSaa.bb..bb.aaSbSaa.bSaabbaaSbbS.S.S..b.S..bb.aa..S.S.SbbSa.SSS.S.SSSS.S.bS.S.Sa
+  aSbb..a.S.b..S.S.Sb.S.SbbS.S.bSaSbbaabbSaabbSaaS.S.S.b.aa..S.S.SS.SSS.bSaa...aaS.S.SbbS.S.SaaSb.SSS.SSSS.S.SSS.bSaaS.S.S..a.S.b..aaSbSaaSbbS
+w 8.04e-06 len 319 sum chi -16
+  SaaSbbSSSaaSbbSSSaa.bb..aa...aa.bb...aa...b.S.a...bbSaSbbSaSbbSaSbb...bb..S.a..bbSaSbbSa.SSS.S.SSSS.S.SSS.aSbbS.S.S..b.S.a..bbSaSbbSaaS.S.SSSS.SSSS.SSSS.Sb.S.SbbSaa.b.SSSSS.S.SSSa..bbSaS.S.Sb.S.S.b.aa...aa..aa.bbSaSbb.aSbbaabbSa.bbSaSbb...bbS.S.S.Saa...aaSbSa.bbS.S.b.SS.SSSS.SS.S.S..b.S..bbSaa..S.b...aa...aaSbSaaSbbSS
+  .aa.bb...aa.bb...aaSb.SSS.SSSS.S.SSSS.SSSSS.S.SaaSbb...bb...bb...bbSaSbbS.S.SaSbb...bb.aa..bbSaa..b.S.a..S.S.SaaSb.SSS.S.SSSS.S.aS.S.SbbSaa...aa...aa...aaSbSaaS.S.SbSaa...aa.bb..aaSbb..a.S.b..S.S.SS.SSSS.SSS.aSbb...bbS.S.SaaS.S.Sbb...bbSaSb.aaS.S.a.SSSSS.b.S.Sbb.aSbSaa.bb..bb.a.S.S.Sb.S.Sbb.aaS.S.SbbSaaSbSaa...aa.bb..
+  SS.S.SSSSS.S.SSSSS.S.S..b.S..bbSaa..S.b...aaSbbS.S.SSSS.SSSS.SSSS.Sa.S.SaaSbb.a.SSSSS.S.SSSb..aaSbS.S.Sa.S.S..aa.bb..aaSbb..a.S..a.S.b...aaSbSaaSbSaaSbSaa...aa..S.b..aaSbSaaSb.SSS.S.SSSS.S.SSS.bSaa.bb..S.b..S.S.SSSSS.S.S.S..S.S.S.SSSSS.a.S.Saa.bSaSbb...bbS.S.S.Saa...aaSbbaabbSaabbSaaSbSaaS.S.SbbSaaS.S.Sb.S.SSSSS.S.SSS
+w 3.3e-05 len 91 sum chi -1
+  a...bb.aa...bbSa.SSS.SS.S.S..aa.bbSa.SSS.S.SSSS.SSSS.SSSS.S.SSSS.SSSSS.S.Sbb...bb.aa...bb.a
+  aSSSbbSaaSSSbb.aa..bb.aaSb.SSS.SS.S.S..bb.aa...aa..aa...aa.bb..S.a...bbSaaS.SSSS.SaaSSSbbSa
+  bb.aa.S.bb.aa.S.SSS.bSaa.bb..bb.a.S.S.SbbSaaSbSaabbaaSbSaaSbbS.S.SaaSbb...a.S..a.S.bb.aa.S.
+w 0.000101 len 5 sum chi 3
+  ..S.a
+  SSS.S
+  ...bb
+w 1.92e-05 len 180 sum chi 16
+  S.S.SaSbb..aSSS.S.SSSSS.b.aaSbbSaSb.SSS.S.SSSS.SSSS.S.aSbSaaSbSaaS.S.aSbSaabbaaSbb...bb.aa...bb.aa...bb.aa...bb.aa...bb.aa...bb.aaS.S.SbSaa..bSSS.S.SSSSS.S.SSSSS.Sbb..S.a...b.S.S.b
+  b.S.a..bbSaa..bb.aa...aaSbS.S.Sa.S.S..aa.bb...bb..bbSaSb.S.Sb.S.SbbSaSb.S.SbbS.S.SSSSS.S.SSSSS.S.SSSSS.SaaSSSbbSaaSSSbbSaaSSSbbS.SbbSaa.b.SSSa..bbSaa...bbSaa...b.S.SSSS.SSSSS.S.S..
+  S.S.SSSS.S.SSS.bSaaSbSaa..b.S.a..S.S.SaaSbbSaSbbaabb...b.S..b.S..bb...b.S.S..S.S.a...aaSbb...aaSbb...a.S.bb.aa.S.bb.aa.S.bb.aa.S.b...aaSbb...aaSbb..aSSS.b.aaSbbS.S.a...bb...aaSb.SS
+w 3.88e-05 len 10 sum chi -2
+  SSS.S.SSS.
+  ..aaSbb..S
+  .Saa.bbS.S
+w 7.88e-06 len 502 sum chi 13
+  S.SbbSaa...b.S..b.S.aa.bb.S.aa.bb.S.aa.bb.S.SaaSbb...bbSaSbbaaSbbS.S.SaaSbb...a.S..a.S.b...aaSbSaaSbSaaSbbS.SbbSSSaaSbbSSSaaSbbSSSaaSbbSSSaa.bb..aa...aa.bb...aa...b.S.a..S.a..bbSaSbbSaaS.S.Sb.S.Sb.S.SbbSaa.b.SSSa..bbSaa...bbSaa...b.S.a...b.S.S.bS.S.SaSbb...bb.aa...aaSbS.SSSS.S.SaaSbbSaSbb...b.S..bbSaSbb.aSbbS.S.SSSSS.SSSS.S.aS.S.SbbSaa.b.SSSa..bbSaa...bbSaa...b.S.a...b.S.S.bSaSbbaabbSa.bbSaSbb.aa..aa.bbS.S.b.SSSSS.SSSS.SSSS.S.SSS.SSS.S.SSSS.SSSSS.SSSS.S.aS.S.bb.aa.S.bb.aa.S.SbbSaa...aaSbSaabbSaaS.
+  S.b...aaSbbS.SSSS.SbbSSSaaSbbSSSaaSbbSSSaaSbbS.S.SSSS.Sa.S.S.a.bb..S.a...bbSaaS.S.aS.S.SSSSS.S.bS.S.bS.S.Saa.bb...aa.bb...aa.bb...aa.bb...aaSb.SSS.SSSS.S.SSSS.SSSSS.S.Sa.S.SSSS.S.aS.S.SbbSaaSbSaaSbSaaS.S.SbSaa..bSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..b.S.a..bbSaSbbSaaSbSaa..b.S..b.S.a...bb...bbSaSb.S.Sbb...bbS.S.SaaSbb...a.S..a.S..a.S.b...aaSbb...aaSbb..aSSS.b.aaSbbS.S.SaaSbbaaSbSa.S.SaaS.S.Sbb...bbSaabbaaSb.aaSbSaa...aa...aa...aaSbb..S..aaSbb..S.a...bb...bbSaSbbSaaSSSbbSaaSSSbbSaaS.S.SSSS.Sb.S.S.b.aa..
+  S.SSSSS.S.Saa...aa.bb...aa.bb...aa.bb...aa...b.S.a..S.a..S.S.SS.SSSS.SSSSS.S.SbbSaSbbSaa...b.S..b.S..b.S..aaS.SSSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..b.S..bbSaa..S.b...aaSbbSaSbb..a.S..a.S.b...aa...aa...aa..S.b..aaSbb..aa.bb...aa.bb...aa.bb...aaSb.SSS.S.SSSS.S.aS.S.Sb.S.SSSS.S.bS.S.SSSSS.SSSS.S.aSbSaaS.SSSS.S.S.a...bbSaaS.S.aS.SSSS.S.SSSSS.S.SSSSS.S.SSSb..aaSbS.S.Saa.bbS.S.S.a...a.S.S..S.S.S.SSSSS.S.SbbS.S.Saa...aaSbSaaSbSaaSbSaa.bbS.S.Saa.bbS.S.SaaSbbSaSbb...bb.aa...bb.aa...bb...a.S.b..S.b..S.S.SS.SSS
+w 1.88e-05 len 97 sum chi -15
+  bS.S.SSSS.S.SSS.bSaaSbSaa..b.S..b.S.a..bbSaS.SSSS.S.SbbSa.bbSaSbb...bb...bbSaSbbS.S.SaaSbbSSSaaSb
+  .b.S.a..bbSaa..bb.aa...aaSbS.SSSS.S.SSSS.a.bb...bbSaaS.S.Sbb...bbSaSbbSaSbb...bb..S..aa.bb...aa..
+  SS.S.SaSbb..aSSS.S.SSSSS.b.aa...aaSbb...aaSbbSaSbb...a.S.S.SSSS.Sa.S.Sa.S.SSSS.SSS.SSS.S.SSSS.SSS
+w 2.26e-05 len 5 sum chi 3
+  .S..a
+  .SSSS
+  b...b
+w 7.91e-06 len 439 sum chi 23
+  b...aaSbb...a.S.bb.aa.S.bb.aa.S.bb.aa.S.SSS.bSaa.bb..bb.aa..aa.bb...bb..bb.aaSbSaa.bSaabbaaSb.aaSbSaa.bb..bb.aa..S.S.aS.S.SbSaa...aa.bb...bbSaS.SSSS.S.SbbSaaSbSaa...a.S..aaSbSaa.bSaaS.S.SSSSS.SSSS.S.SaaSbbSSSaaSbbSSSaaSbbS.S.SSSS.S.aS.S.Sb.S.SSSS.S.SSS.aSbbS.S.S..b.S.a..bbSaa..bb.aa..S..bbSaa..S.b...aa...aaSbSaaSbbSSSaaSbbSSSaaSbbSSSaa.bb..aa...aaSbb...aa...b.S.a...bbSaa....aaSbb..aSSS.b.aa...aaSbb...aaSbbSaSbb...a.S..a.S..a.S.b...aaSb
+  SSSSS.S.SSSSS.SaaSSSbbSaaSSSbbSaaSSSbb.aa..bb.aaSb.SSS.S.SSS.SS.SSSS.SSS.bSaa...aaS.S.SbbS.S.Saa...aaSbbaabbSaaS.S.S..a.S.b..aaSbSaaSbbSaSbb..a.S..a.S.b...aa...aaSbSa.S.Saa...aaS.S.SbbSaa...b.S..b.S.a...bb...aa.bb...aa...b.S.a..bbSaSbbSaaSbSaa..b.S.a..S.S.SaaSb.SSS.S.SSSS.S.SSS.bSaaS.S.Sbb.aaS.S.SbbSaaSbSaa...aa.bb...aa.bb...aa.bb...aaSb.SSS.SSSS.S.SSSS.SSSSS.S.SaaSbb.a.SSSSS.S.SSSb..aaSbS.SSSS.S.SSSS.a.bb...bbSaaS.SSSS.SSSS.S.SSSSS.S.
+  a...bb.aa...bb.aa...bb.aa...bb.aa...bbSa.SSS.SS.S.S..aa.bb..bb.aa..S.a..S.S.SSSSS.S.S.S..S.S.S.SSSSS.S.SaaS.S.SbbSa.SSS.S.SSSS.S.bS.S.Sa.S.SSSS.S.aS.S.SSSSS.SSSS.S.bSaSbbS.SSSS.S.S.b...aaSbbS.S.bS.S.SSSSS.SSSS.S.SSSS.SSSSS.S.SaSbb...bb.aa...aaSbS.S.Sa.S.S..aa.bb..aaSbb..a.S.b..S.S.SbbSaaS.S.SbbSaaS.S.Sb.S.SSSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..b.S..bb.aa..S.b...aaSbbS.S.SaSbb...bb.aa..bbSaa..b.S..b.S.a..bbSaS.SSSS.S.Sbb...bb...bb.aa...bb.a
+w 2.26e-05 len 5 sum chi 3
+  b...b
+  .SSSS
+  .S..a
+w 1.66e-05 len 166 sum chi 22
+  S.Sb.S.S..bb.aa..bbSaa..b.S..b.S.a..S.a..bbSaSbb...bb...bb.aa...bb.aa...aaSbS.S.Saa.bbS.S.S.a...a.S.S..S.S..bb.aa..S.b...aaSbbS.S.Saa...aaSbSaa.b.SSSSS.S.SSSa..bbSaS.
+  S.b..S.S.SbbSa.SSS.S.SSSS.S.bS.S.Sa.S.SSSS.S.aS.SSSS.SSSS.S.SSSSS.S.SSSSS.b.aaSbbS.S.SaaSbbaaSbSa.S.SaaS.S.SbbSaaS.S.SbbSaa...b.S.S.SSSS.Sb.S.SbSaa...aa.bb..aaSbb..a.
+  S.SSS.bSaaS.S.S..a.S.b..aaSbSaaSbbSaSbb..a.S..a.S..a.S..a.S.b...aaSbb....bbSaa...b.S.a...b.S.S.bSaSbbaabbSaaS.S.SbbSaaS.S.SSSSS.S.S.b..S.b..S.b..aaSbSaaSb.SSS.S.SSSS.
+w 1.88e-05 len 91 sum chi 11
+  Sbb.a.SSSb..aaSbb...aaSbb...a.S.b...a.S.S.aS.S.SbSaa...aa.bb...bbSaS.SSSS.S.aS.S.Sbb...bbSa
+  S.SaSbb..aSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..a.S.b..aaSbSaaSbbSaSbb..a.S..a.S..a.S.S.SSSS.Sa.
+  S.a..bbSaa..bb.aa...bb.aa...bb.aa...bbSa.SSS.S.SSSS.S.bS.S.Sa.S.SSSS.S.aS.SSSS.S.S.a..S.a..
+w 2.3e-05 len 56 sum chi -2
+  aS.S.SbbSaaSbSaa...aa.bb...aa.bb...aa.bbSaSbbaaSbbaabbSa
+  a..S.b...aa...aaSbSaaSbbSSSaaSbbSSSaaS.Sa.S.S.a.bb..bb.a
+  SSSS.SSSSS.SSSS.S.bS.S.aa.bb.S.aa.bb.S.a..S.S.SS.SSS.SS.
+w 1.58e-05 len 127 sum chi 12
+  SbSa.S.Sa.S.Saa...aaSbSa.bbSaSbb...bbS.S.S.Saa...aaSbbaabbSaaS.S.S.b.aa..S.a..S.S.SSSSS.S.S.S..S.S..aa.bb..S.b...bb...b.S.S.Saa
+  S.bSaSbbSaSb.aaSbSaa...aaS.S.a.SSSSS.b.S.Sbb.aSbSaa.bb..bb.aa..S.S.SS.SSSS.SSS.bSaa...aaS.S.SbbS.S.SaaSbbS.S.bSaSbbSaSbbaaSbbS.
+  S.b...bb...bbS.S.b.SSSSS.a.S.Saa...aaSbSa.bbS.S.b.SS.SSSS.S.SSS.bSaa.bb...bb..bb.aaSbSaa.bSaabbaaSbbS.S.SaaSbSa.S.Sa.S.S.a.bb..
+w 1.11e-05 len 341 sum chi 65
+  S.S.Sbb...a.S.b..S..bbSaSb.S.SbbS.S.bS.S.SaaSbSa.S.SaaS.S.aS.S.SbbSaaS.S.SSSSS.S.Sa.S.SaaSbbaaSbSaa.bb...aa.bb...aa.bb...aa.bb...aa.bb...aa.bb...aaSb.SSS.SS.S.S..bb.aa...aa..aa.bbSaSbb.aSbbaabbSaa...aa.bb...bbSaS.S.SbbSaa.b.SSSa..bbSaa...bbSaa...b.S.aa.bb.S.aa.bb.S.aa.bb.S.SSS.aSbb.aa..aa.b.S.S.SaaSbbSaSbbaabb...b.S..b.S.b...bb...b.S.S.Saa
+  S.S.S.SSSSS.S.SSS.SSS.S.aSbSaabbaaSbSaaSbbS.S.bSaSbbaabbSaSbbSaaS.S.SbbSaa...b.S.a..S.a...b.S.S.bS.S.SSSSS.S.SSSSS.S.SSSSS.SbbSSSaaSbbSSSaaSbbSSSaa.bb..aa.bbSa.SSS.S.SSSS.SSS.aSbb...bbS.S.SaaS.S.SSSSS.S.SSSSS.a.bbSaaS.S.SbSaa..bSSS.S.SSSSS.S.SSSSS.SbbSSSaaSbbSSSaaSbbSSSaa.bb..aa.bbSa.SSS.SS.S.S..aa.bb...bb..bbSaSb.S.Sb.S.SSSSS.SSSS.S.S.S..
+  S.S.Saa...b.S.a..S..a.S.a...aa..aa...aa.bb..S.b...bb..bb...bb.aa..S.b...aaSbbS.S.SSSS.SSSSS.S.S..b.S.a...bbSaa...bbSaa...b.S.aa.bb.S.aa.bb.S.aa.bb.S.SSS.aSbb.aa..aa.bb..S.b..S.S.SSSSS.S.S.S..S.S.b...bbSaa....aaSbb...a.S.b..aaSbb..aa.bb...aa.bb...aa.bb...aa.bb...aa.bb...aaSb.SSS.SS.S.S..bb.aaSb.SSS.SS.SSS.SSSS.S.aSbSaaSbSaa...aa...aaS.S.Sbb
+w 2.27e-05 len 5 sum chi 3
+  a...a
+  .SSSS
+  .S..b
+w 0.000101 len 5 sum chi 3
+  ...bb
+  SSS.S
+  ..S.a
+w 7.94e-06 len 253 sum chi -3
+  S.S.SSSS.S.aS.S.Sb.S.SSSS.S.bS.S.SSSSS.SSSS.S.aSbSaaS.SSSS.S.S.a...bbSaaS.SSSS.S.SSSSS.S.SSSSS.S.SSSb..aaSbS.S.SaaSbb.a.SSSSS.S.SSSb..aaSbS.S.Sa.S.S..aa.bb..aaSbb..a.S..a.S..a.S.bb.aa.S.bb.aa.S.bb.aa.S.b...aaSbb...aaSbb..aSSS.b.aaSbbS.S.a...bb...aaSb.SS
+  b.S.a..bbSaSbbSaaSbSaa..b.S..b.S.a...bb...bbSaSb.S.Sbb...bbS.S.SaaSbb...a.S..a.S.b...aaSbb...aaSbb..aSSS.b.aaSbbS.S.SaSbb...bb.aa..bbSaa..b.S.a..S.S.SaaSb.SSS.S.SSSS.S.aS.SSSS.SaaSSSbbSaaSSSbbSaaSSSbbS.SbbSaa.b.SSSa..bbSaa...bbSaa...b.S.SSSS.SSSSS.S.S..
+  S.S.SaSbb...bb.aa...aaSbS.SSSS.S.SaaSbbSaSbb...b.S..bbSaSbb.aSbbS.S.SSSSS.S.aS.S.SbbSaa.b.SSSa..bbSaa...bbSaa...b.S.a..bbSaSbbSa.SSS.S.SSSS.S.SSS.aSbbS.S.S..b.S.a..bbSaSbb...bb.aa...bb.aa...bb.aa...bb.aaS.S.SbSaa..bSSS.S.SSSSS.S.SSSSS.Sbb..S.a...b.S.S.b
+w 5.18e-05 len 5 sum chi 3
+  ...bb
+  SSSS.
+  S..a.
+w 5.76e-05 len 5 sum chi 0
+  aSbSa
+  .S.bS
+  .S.b.
+w 9.81e-06 len 271 sum chi 19
+  b...aa.bb...aa.bb...aaSb.SSS.S.SSSS.S.aS.S.Sb.S.SSSS.S.SSS.aSbb.aa..aa.bb..S.b..S.S.SSSSS.S.S.S..S.S.S.SSSSS.a.S.Saa.bSaSbb...bbS.S.bS.S.bSaSbbSaSbb.a.SSSb..aaSbb...aaSbb...a.S.b...a.S.S.aSbSaabbaaSbSa.S.Sa.S.S.a.bb..S.a...bbSaaS.SSSS.SSSS.S.Sbb.aa...aa..S.b..aaSbb..aa.b
+  SSSSS.S.SSSSS.S.SSSSS.S.S..b.S.a..bbSaSbbSaaSbSaa..b.S.a..S.S.SS.SSS.SS.SSSS.SSS.aSbb...bbS.S.SaaS.S.Sbb...bbSaSb.aaS.S.a.SSSSS.S.S.b..S.b...bb...bbSaa...bbSaa..bSSS.a.bbSaaS.S.SbbSaabbSaSb.S.SbbS.S.bSaSbbSaSbbaaSbbS.S.SaaSbb...a.S..a.S..bbSaaS.SaaSbSaaS.S.SbSaa..bSSS.S.
+  a...bbSaa...b.S.a...b.S.S.bS.S.SaSbb...bb.aa...aaSbS.S.Sa.S.S.a.bb..bb.aa...aa..aa.bbSaSbb.aSbbaabbSa.bbSaSbb...bbS.S.S.Saa...a.S.S.SSSS.SSSSS.SSSS.S.SSSSS.S.SSSa..bbSaS.S.Sbb.aaS.S.S.b...b.S.S..S.S.b...bb...b.S.S.SaaSbbS.S.SSSSS.S.aS.S.Sbb...a.S.Sb.S.SbbSaa.b.SSSa..bbSa
+w 1.67e-05 len 177 sum chi 27
+  S.S.aSbSaaSbSaabbSaaS.S.S..a.S.b..aaSbSaa...aa...aa.bb...aa.bb...bbSaS.S.Sbb.aaS.S.S.b...b.S.S..S.S.a...aaSbb....bbSaa...b.S.a...b.S.S.bSaSbbaabbSaabbSaaS.S.aS.S.S.b...bbS.S.Saa
+  S.S.a...aa...a.S.S.SbbSa.SSS.S.SSSS.S.bS.SSSS.SSSS.S.SSSSS.S.SSSSS.a.bbSaaS.S.SbbSaabbSaSb.S.SbbS.S.SSSSS.S.SSSSS.b.aaSbbS.S.SaaSbbaaSbSa.S.SaaS.S.S.b.aa..S.a..S.S.SSSSS.S.S.S..
+  S.S.SSSSS.SSSS.S.S..bb.aa..bbSaa..b.S..b.S..b.S..b.S.a...bbSaa....aaSbb...a.S.b...a.S.S.aSbSaabbaaSbb...bb.aa...aaSbS.S.Saa.bbS.S.S.a...a.S.S..S.S.S.SS.SSSS.SSS.bSaa...aaS.S.Sbb
+w 1.58e-05 len 134 sum chi 27
+  .S.S..b.S.a..bbSaa..bb.aa..S..bbSaa..S..b.S.b..S..aa.bb...bb..bb.aa..S..b.S.b...bb..bb...bb.aa..S.a...aa...aaS.S.a.SS.SSS.SS.SSS.aSbbS
+  aSb.SSS.S.SSSS.S.SSS.bSaaS.S.Sbb.aaS.S.Sb.S.SSS.SSS.SS.SSS.SSSS.S.SSS.SSS.S.bSaSbbaabbSaSbbSaaS.S.aSbSaaSbSa.bbSaSbb.aa..aa.bb..S.S.Sa
+  a.bb..aaSbb..a.S.b..S.S.SbbSaaS.S.SbbSaaSbSaa..S..bb.aa...aa..aaSbb..S..aaSbSa.S.SaaS.S.aS.S.SbbSaSb.S.Sb.S.Sbb...bbSaabbaaSbbS.S.S..a
+w 1.88e-05 len 99 sum chi -23
+  .S.SSS.aSbbSaSbb..a.S.b..S.S.SS.SSSS.SSSSS.S.SaaSb.aaSbSaa...aa...aaSbSaaS.S.SbbSaaSSSbbSaaS.S.SSSS
+  aSbb..aa.bb...bbSaS.S.Sb.S.S.b.aa..S.b...aaSbbS.S.Saa...aaSbSaaSbSaa...aa..S..bb.aa...bb...a.S.b..a
+  a..bSSS.S.SSSSS.a.bbSaaSbSaabbSaaS.S.SbbSaa...b.S.S.SSSS.Sb.S.Sb.S.SSSS.SSS.SSS.S.SSSS.SSSSS.S.SbSa
+w 1.05e-05 len 219 sum chi 3
+  S.SSS.bSaa.bb..bb...bbSaa..S..bb.aa...bb...a.S.b..S.b...aaSbSaabbSaabbaaSbbaaSbbSaSbbS.S.SaaSbbSaSbb..S..aa.b.S.S.SaaSbbSaSbbaabbSaSbbSaaS.S.S.b.aa..aa.bbSa.SSS.SS.a.S.Saa.bb..bb.a.S.S.SbbSa.SSS.S.SSSS.S.bS.S.Sa.S.SSSS.
+  S.b..S.S.SS.SSS.bSaSbb.aaS.S.SbbSaaSSSbbSaaS.S.SSSS.SSSS.Sb.S.S.b.aa..aa.b.S.S.Sa.S.Saa.bbS.S.Sa.S.SSS.SSS.SS.S.S..aa.bb...bb..bb...bb.aa..S.S.SS.SSS.aSbb.aa..aa.bbSaSbb.aSbbaabbSaabbSaaS.S.S..a.S.b..aaSbSaaSbbSaSbb..a.
+  S.Sb.S.S.b.aa..S.S.aS.S.SbbSaaS.S.bb.aa.S.SbbSaa...aa..S.b..S.S.SS.SSSS.SS.S.S..a.S..aaSbb..S..a.S.a..S..bb.aaSb.SSS.S.SSSS.SSSS.SSSS.S.SSS.bSaa.bb..S.S.SS.SSS.aSbb...bbS.S.SaaS.S.S.b.aa..S.S.aS.S.SbSaa...aa.bb...bbSaS.
+w 3.12e-05 len 101 sum chi 7
+  aaSbbS.S.Sa.S.SSSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..a.S..aa.bb..S.a...bbSaaSbSaa..b.S.a..S.S.SaaSbbS.S.S
+  S.S.SaaSbbSaSbb...bb.aa...bb.aa...bb.aa...bbSa.SSS.SSSS.S.SSSS.SSSSS.S.Sb.S.SSSS.S.SSS.aSbbS.S.Saa.bb
+  ..S.a...bb...bbSaSbbSaaSSSbbSaaSSSbbSaaSSSbb.aa..bb...bbSaa...bb...a.S.b..S.b..aaSbb..aa.bb..S..aaSbb
+w 1.33e-05 len 123 sum chi -8
+  SbbSaSbbaabb...b.S..b.S..bb...b.S.S..S.S.S.SSSSS.S.SaaS.S.S.b.aa..aa.b.S.S.SaaSb.SSS.S.SSSS.S.SSS.bSaaSbSaa..b.S.a..S.S.Saa
+  .bb...bb..bbSaSb.S.Sb.S.SbbSaSb.S.SbbS.S.Saa...aaSbbaabbSaabbSaabbaaSbbaaSbbS.S.S..b.S.a..bbSaa..bb.aa...aaSbS.S.Sa.S.S..aa
+  SS.SSS.SSSS.S.aSbSaaSbSaaS.S.aSbSaabbaaSb.aaSbSaa.bb..bb.a.S.S.SbbS.S.S.a.bb..S.S.bS.S.SaSbb..aSSS.S.SSSSS.b.aaSbbSaSb.SSS.
+w 5.18e-05 len 5 sum chi 3
+  S..a.
+  SSSS.
+  ...bb
+w 1.32e-05 len 386 sum chi -31
+  SSS.S.SSSa..bbSaS.S.SbbS.SbbSaaS.S.SSSS.SSSSS.S.S..a.S.b...aaSbb...aaSbb...a.S.bb.aa.S.bb.aa.S.bb.aa.S.SSS.bSaa.bb..bb.aaSb.SSS.SS.SSS.SSSS.SSSS.S.bSaSbb.a.SSSb..aaSbb...aaSbb...a.S.b..aaSbSaaSb.SSS.S.SSSS.S.aS.S.SSSSS.S.bS.S.bS.S.bS.S.SaaSbbSaSbb..S..aa.b.S.S.SaaSbbSaSbbaabbSaSbbSaaS.S.aS.S.Sb.S.SSSSS.SSSS.S.S..aa.b.S.S.bSaSbbaabbSa.bbSaSbb...bbS.S.S.Saa...a.S.S.SSSS.SSSSS.SSSS.S.SS
+  ..bbSaa..bSSS.a.bbSaaS.S.b...aa..S.b..S.b...a.S.S.aS.S.SSSSS.S.SSSSS.S.SSSSS.SaaSSSbbSaaSSSbbSaaSSSbb.aa..bb.aaSb.SSS.SS.S.S..aa.bb...bb..bb...b.S.b...bbSaa...bbSaa..bSSS.a.bbSaaS.S.SbSaa...aa.bb..aaSbb..a.S..a.S.b...aaSbSaaSbSaaSbSaa.bbS.S.Sa.S.SSS.SSS.SS.S.S..aa.bb...bb..bb...bb.aa..S.a..S..b.S.b...bb...b.S.S.SaaSbbaaSbSa.S.SaaS.S.Sbb...bbSaSb.aaS.S.a.SSSSS.S.S.b..S.b...bb...bbSaa.
+  SSb..aaSbb...aaSbb...a.S.SSSS.SSSS.Sb.S.SbbSaabbSaSbb.aa...bb.aa...bb.aa...bb.aa...bb.aa...bb.aa...bbSa.SSS.SS.S.S..aa.b.S.S.SaaSbbSaSbbaabbSaSb.S.SSSSS.S.SSSSS.S.SSSa..bbSaS.S.SbbSaa.b.SSSSS.S.SSSa..bbSaS.SSSS.S.SbbSaa...aa...aa...aaSbb..S..a.S.a..S..bb.aaSb.SSS.S.SSSS.SSSS.SSSS.S.SSSS.SSS.SSS.S.bSaSbbSaSbbaaSbbS.S.S.a...a.S.S..S.S.S.SSSSS.a.S.Saa.bSaSbb...bbS.S.bS.S.bSaSbbSaSbb.a.S
+w 2.44e-05 len 94 sum chi 26
+  aaSb.SSS.SS.S.S..bb.aa...aa..aa.bbSaSbb.aSbbaabbSaa...aa.bb...aa.bb...aa.bb...aa.bb...aa.bb...
+  aa.bb..aa.bbSa.SSS.S.SSSS.SSS.aSbb...bbS.S.SaaS.S.SSSSS.S.SSSSS.S.SSSSS.SbbSSSaaSbbSSSaaSbbSSS
+  b.S.SSS.aSbb.aa..aa.bb..S.b..S.S.SSSSS.S.S.S..S.S.b...bbSaa...bbSaa...b.S.aa.bb.S.aa.bb.S.aa.b
+w 1.33e-05 len 130 sum chi 15
+  ...a.S.b...aaSbS.SSSS.S.bS.S.aa.bb.S.a...bbSaSbbSaSbbSaSbb..S..aa.bb...aa...b.S.a..S.a...bbS.S.SaSbb..a.S.b..S.b...aa...bbSaa...bb
+  SSSS.S.SbbSaa..b.S..b.S..b.S.aa.bb.S.SaaSbb...bb...bb...bbS.S.SaaSbbSSSaaSbbS.S.SSSS.SSSS.SaaSbb.a.SSSS.S.Sb.S.SSSSS.SSSS.S.SSSS.S
+  ...bbSaaS.S.SSSS.S.bS.SSSS.SbbSSSaaSbbS.S.SSSS.SSSS.SSSS.SaaSbbS.S.aa.bb.S.SaaSbb...bb..S.a...bbSaa...bbSaaSbSaa...b.S..aa.bb..S.a
+w 5.43e-06 len 142 sum chi -10
+  .aaSbb..aa.bb...bb...bbS.S.b.SSSSS.SSSS.SSSS.S.SSS.SSS.S.aSbSaaSbSaabbSaaSbSaaS.SSSS.SSSS.S.Sb.S.SbbSaaSSSbb.aa..bb...bb.aa...bb...a.S.b..S.b.
+  SS.S.SSS.aSbbSaSbbSaSb.aaSbSaa...aa...aa...aaSbb..S..a.S.a...aa...a.S.S.Sb.S.Sbb...bb...a.S.b..S.b...aa...bbSa.SSS.SSSS.S.SSSS.SSSSS.S.Sb.S.SS
+  .b.S.a..S.S.Sa.S.Sa.S.Saa...aaSbSaaSbSaaSbSaa.bbS.S.Sa.S.SSSSS.SSSS.S.S..b.S..bbSaSbbSaaS.S.SSSS.SSSS.SSSSS.S.S..a.S..aaSbb..S.a...bbSaaSbSaa.
+w 1.46e-05 len 375 sum chi 46
+  S.S.Saa...b.S.a..S..a.S.a...aa..aaSbSaaSbbaaSbbS.S.S..b.S.a..bbSaSbbSaaS.S.SbSaa...aa.bb..aaSbb..a.S..a.S..a.S..a.S..bbSaaS.S.SSSS.SSSSS.S.S..a.S.b...aaSbS.SSSS.S.Saa...aa.bb...aa.bb...aa.bb...aa...b.S.a..S.a...bbS.S.SaSbb...bb.aa..bbSaa..b.S..b.S..b.S..b.S..aaS.SSSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..b.S..bbSaa..S.b...aaSbbSaSbb..a.S..a.S.b...aa..S.b..S.b...aaSbSaabbSaSb.S.Sbb
+  S.S.S.SSSSS.S.SSS.SSS.S.aSbSaabbaa...aa.b.S.S.SaaSb.SSS.S.SSSS.S.aS.S.SbbSaa.b.SSSSS.S.SSSa..bbSaS.SSSS.S.aS.S.aS.S.Sbb...a.S.b..S.b...a.S.S.aS.S.SSSSS.b.aa...aaSbbS.SSSS.SbbSSSaaSbbSSSaaSbbSSSaaSbbS.S.SSSS.SSSS.SaaSbb.a.SSSSS.S.SSSb..aaSbS.SSSS.S.bS.S.bS.S.Saa.bb...aa.bb...aa.bb...aa.bb...aaSb.SSS.SSSS.S.SSSS.SSSSS.S.Sa.S.SSSS.S.aS.S.SbbSaaS.S.SSSS.SSSS.Sb.S.S.b...b.S.S..
+  S.S.Sbb...a.S.b..S..bbSaSb.S.SbbS.SSSS.SS.S.S..aa.bb..aaSbb..a.S..a.S.b...aaSbb....bbSaa..bSSS.a.bb...bbSaSbbSaSbbSaaS.SSSS.S.Sb.S.SbbSaabbSaSbbSaa....bbSaaSbSaa...b.S..b.S.aa.bb.S.aa.bb.S.aa.bb.S.SaaSbb...bb..S.a...bbSaa....aaSbb..aSSS.b.aa...aaSbSaaSbSaaSbbS.SbbSSSaaSbbSSSaaSbbSSSaaSbbSSSaa.bb..aa...aa.bb...aa...b.S.a..S.a..bbSaSbbSaaS.S.SbbSaa...aa..S.b..S.S.SSSSS.S.Saa
+w 2.26e-05 len 5 sum chi 3
+  .S..b
+  .SSSS
+  a...a
+w 9.08e-06 len 279 sum chi 19
+  ...aa...a.S.S.SbbS.S.bSaSbbSaSbbaaSbbS.S.S..b.S.a..bbSaa..bb.aa...aa...aaSbb....bbSaa..bSSS.a.bb...bbSaa...bbSaaSbSaa...b.S..b.S..b.S.a...bbSaa....aaSbb...a.S.bb.aa.S.b..S.S.aS.SSSS.SaaSSSbbSaaSSSbbSaaSSSbbS.SbbSaaS.S.SbSaa...aa.bb..aaSbb..a.S.b..S.S.SbbSaaSbSaabbaa...a.S..a.S.a
+  SSSS.SSSS.S.S.S..S.S.b...bb...b.S.S.SaaSb.SSS.S.SSSS.S.SSS.bSaaSbSaaSbSaa.b.SSSSS.S.SSSa..bbSaS.SSSS.S.SSSS.b.aa...aaSbbS.SSSS.SSSS.S.SSSSS.S.SSSSS.a.bbSaaS.S.bb.aa.S.SSS.bSaSbb...bb.aa...bb.aa...bb.aa...bb.aaS.S.SbbSaa.b.SSSSS.S.SSSa..bbSaS.S.Sb.S.S..bb.aa...aa..aaSbSa.S.Sa.S.S
+  ...bb...bbS.S.SaaS.S.SSSSS.SSSS.S.S..aa.bb..aaSbb..a.S.b..S.S.Sb.S.Sb.S.SbSaa...aa.bb..aaSbb..a.S..a.S.b..aaSbS.SSSS.S.Saa...aa...aa.bb...aa.bb...bbSaS.S.Sbb.aaSSSbb.aa..bb...bbSaSbbS.SSSSS.S.SSSSS.S.SSSSS.Saa..S.b...aaSbb....bbSaa..bSSS.a.bbSaaSbSa.SSS.SS.SSS.SSSS.S.bSaSbbSaSbb
+w 1.52e-05 len 96 sum chi -3
+  aSbb..S..a.S.a..S..bb.a.S.S.SbbSaaSbSaabbaa...a.S..a.S..aa...a.S.S..S.S.S.SS.SSSS.SS.S.S..a.S..a
+  a.bbS.S.Sa.S.SSS.SSS.SS.S.S..bb.aa...aa..aaSbSa.S.Sa.S.SaaSbSa.S.SaaS.S.S.b.aa..aa.b.S.S.Sa.S.Sa
+  .S.SaaSbbSaSbb..S..aa.bbSa.SSS.SS.SSS.SSSS.S.bSaSbbSaSbbS.S.bSaSbbaabbSaabbSaabbaaSbbaaSbbSaSbbS
+w 1.34e-05 len 259 sum chi 2
+  .b.S..bbSaa..S.b..S.b..aaSbb..aa.bb...bb..bbSaSb.S.Sb.S.SSSSS.SSSS.S.S..a.S..aaSbSaaSbbS.S.SSSS.SSSS.SSSSS.S.S..b.S..bb.aa..S.b...aaSbbSaSbb..a.S.b..S.S.Sb.S.Sb.S.S.b.aa..S.b...aa...aaSbSaaSbbSSSaaSbbSSSaaSbbSSSaa.bb..aa...aa.bb...aa...b.S.a...bbSaS.S.Sb.S.S.
+  Sb.S.Sbb.aaS.S.Sb.S.SSSS.S.SSS.aSbbSaSbbaabb...b.S..b.S.b...bb...b.S.S.Sa.S.Saa...aa...b.S.a..S.a...bb...aaSb.SSS.SSSS.S.SSSS.SSSSS.S.Sa.S.SSSS.S.SSS.bSaaSbSaaSbSaabbSaaS.S.SbbSaaSbSaa...aa.bb...aa.bb...aa.bb...aaSb.SSS.SSSS.S.SSSS.SSSSS.S.SaaSbb..a.S.b..S.S.
+  aSbSaaS.S.SbbSaaSbSaa..b.S.a..S.S.Sa.S.SaaS.SSSS.SSSS.S.bSaSbbSaSbbaaSbbSaSbbS.SSSS.SSSS.S.Sa.S.SaaSbbSSSaa.bb..aa...aaSbb...aa...b.S.a..S.a..bbSaa..bb.aa...aa...a.S.S.SbbSaaS.S.Sb.S.SSSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..b.S..bbSaa..S.b...aaSbbS.S.SSSS.S.SSS.bSa
+w 1.55e-05 len 238 sum chi 35
+  b..S.S.bS.S.SaaSbbS.S.aa.bb.S.SaaSbb...bbS.S.SaSbb..a.S.b..S.b...aaSbSaaSbSaaSb.aaSbSaa...aa...aa...aaS.S.SbbSaSbbSaaS.SaaS.S.SbbSaaS.S.bb.aa.S.SbbSaa...aaSbSaa.b.SSSa..bbSaa...bbSaa...b.S.a...b.S.S.bS.S.SaSbb...bb.aa...aaSbS.S.Sa.S.S.a.b
+  SSS.aSbSaa.bbS.S.SaaSbbSSSaaSbbS.S.SSSS.SaaSbb.a.SSSS.S.Sb.S.SSSSS.S.bS.S.bS.S.Saa...aaSbSaaSbSaaSbSaa..S..bb...bb...a.S.SbbSaaS.S.SbbSaaSSSbbSaaS.S.SSSS.Sb.S.SbSaa..bSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..b.S.a..bbSaSbbSaaSbSaa..b.S.a..S.S.SS.
+  a..aa...aaSbb..S..aa.bb...aa...b.S.a..S.a...bbSaa...bbSaaSbSaa...b.S..b.S..b.S.S.SSSS.Sb.S.Sb.S.Sb.S.SSS.SSS.SSSS.SSSS.S.b...aa..S..bb.aa...bb...a.S.b..S.b..S.b..aaSbb..aa.bb...aa.bb...aa.bb...aaSb.SSS.S.SSSS.S.aS.S.Sb.S.SSSS.S.SSS.aSbb.a
+w 1.88e-05 len 135 sum chi 4
+  .S.SSS.aSbbSaSbb..a.S..a.S.b..aaSbS.SSSS.S.SSSS.a.bb...bbSaaS.S.aS.SSSS.S.S.a..S.a..S.a..bbSaa..bb.aa...bb.aa...bb.aa...bbSa.SSS.S.SSSS
+  aSbb..aa.bb...bbSaS.SSSS.S.SSSS.b.aa...aaSbb...aaSbbSaSbb...a.S..a.S..a.S.S.SSSS.Sa.S.SaSbb..aSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..a.S.b..a
+  a..bSSS.S.SSSSS.a.bb...bbSaa...bbSaaSbSaa.b.SSSS.S.Sa.S.SSSSS.SSSS.S.aS.S.Sbb...bbSaSbb.a.SSSb..aaSbb...aaSbb...a.S.b...a.S.S.aS.S.SbSa
+w 9.36e-06 len 157 sum chi -12
+  b...bb..bb.aaSbSaa.bSaabbaaSb.aaSbSaa...aaS.S.aS.S.S.b.aa..S.S.aS.S.SbSaa...aa.bb...bbSaS.SSSS.S.SbbSaaSSSbbSaaSSSbbSaaS.S.SSSS.S.bS.S.Sa.S.SSSS.S.SSS.bSaa.b
+  SSSS.SSS.bSaa...aaS.S.SbbS.S.Saa...aaSbSaa.bSaSbbSaabbSaaS.S.S..a.S.b..aaSbSaaSbbSaSbb..a.S..a.S.b...aa...bb.aa...bb...a.S.b..aaSbSaaSbbSaSbb..a.S.b..S.S.SS.
+  a..S.a..S.S.SSSSS.S.S.S..S.S.S.SSSSS.b.S.Sbb...bb.a.S.S.SbbSa.SSS.S.SSSS.S.bS.S.Sa.S.SSSS.S.aS.S.SSSSS.SSSS.S.SSSS.SSSSS.S.SbSaa...aa.bb...bbSaS.S.Sb.S.S.b.a
+w 5.42e-05 len 14 sum chi 6
+  a..aa.bb..bb.a
+  SSS.SS.SSS.SS.
+  b..bb.aa..aa.b
+w 3.04e-05 len 27 sum chi 1
+  .S.S.SS.SSS.bSaa.bb..bb.aa.
+  S.bSaa.bb..bb.aaSb.SSS.S.SS
+  .bb.aaSb.SSS.SS.S.S..aa.bb.
+w 1.55e-05 len 207 sum chi -7
+  SSa..bbSaS.S.SbbSaaSSSbbS.Sb.S.S.b.aa..S.a..S.S.SSSSS.S.S.S..S.S.S.SS.SSS.SS.SSS.bSaaS.S.S..a.S.b..aaSbSaaSbbS.S.SSSS.S.aS.S.SSSS.SSSS.SSSSS.S.S..a.S..aaSbb..S.a...bbSaaS.S.SSSS.S.bS.SSSS.S.SSSSS.S.SSSSS.S.S
+  ..bSSS.a.bbSaaS.S.bb.aa.S.b..S.S.SS.SSSS.SSS.bSaa...aaS.S.SbbS.S.S.a.bb..bb.aa..S.S.SbbSa.SSS.S.SSSS.S.bS.S.SaaSbb..a.S..a.S.b..S.b...aa...bbSa.SSS.SSSS.S.SSSS.SSSSS.S.SbbSaa..b.S..b.S..b.S.a...bbSaa...bbSaa
+  Sbb...aaSbb...a.S.bb.aa.S.SSS.bSaa.bb...bb..bb.aaSbSaa.bSaabbaaSbbaaSbbaabbSaaS.S.S..bb.aa..bbSaa..b.S..b.S.a...bbSaS.SSSS.S.Sb.S.SbbSaaSSSbb.aa..bb...bb.aa...bb...a.S.b...aaSbS.SSSS.S.bS.S.SaaSbb.a.SSSb..aa
+w 1.88e-05 len 97 sum chi -15
+  a...aaSbb...aaSbbSaSbb...a.S.S.SSSS.Sa.S.Sa.S.SSSS.SSS.SSS.S.SSSS.SSSSS.S.SaSbb..aSSS.S.SSSSS.b.a
+  .SSSS.S.SSSS.a.bb...bbSaaS.S.Sbb...bbSaSbbSaSbb...bb..S..aa.bb...aa...b.S.a..bbSaa..bb.aa...aaSbS
+  .S..b.S.a..bbSaS.SSSS.S.SbbSa.bbSaSbb...bb...bbSaSbbS.S.SaaSbbSSSaaSbbS.S.SSSS.S.SSS.bSaaSbSaa..b
+w 1.1e-05 len 253 sum chi 40
+  S.S.SSSSS.S.SSSSS.S.SSSa..bbSaS.S.Sbb.aaS.S.S.b...b.S.S..S.S.b...bb...bbSaa....aaSbb..aSSS.b.aaSbbSaSbbaaSbbS.S.S..aa.bb..aaSbb..a.S..a.S..bbSaaSbSaa..b.S..b.S..b.S.aa.bb.S.aa.bb.S.aa.bb.S.SSS.aSbb.aa..aa.bb..S.b..S.S.SSSSS.S.S.S..S.S.b...bb...b.S.S.Saa
+  S.S.b...bbSaa...bbSaa..bSSS.a.bbSaaS.S.SbbSaabbSaSb.S.SbbS.S.bSaSbbSaSbb.a.SSSSS.S.SSSb..aaSbS.S.Sa.S.S.a.bb..S.S.SaaSb.SSS.S.SSSS.S.aS.SSSS.S.Sb.S.SSSS.S.bS.SSSS.SbbSSSaaSbbSSSaaSbbSSSaa.bb..aa.bbSa.SSS.S.SSSS.SSS.aSbb...bbS.S.SaaS.S.SSSSS.SSSS.S.S.S..
+  S.S.bSaSbb.a.SSSb..aaSbb...aaSbb...a.S.b...a.S.S.aSbSaabbaaSbSa.S.Sa.S.SaSbb...bb.aa..bbSaa..b.S.a..S.S.SS.SSS.aSbbS.S.S..b.S.a..bbSaSbb...a.S.b..S.b..aaSbSaa...aa.bb...aa.bb...aa.bb...aaSb.SSS.SS.S.S..bb.aa...aa..aa.bbSaSbb.aSbbaabbSaa...aa...aaS.S.Sbb
+w 0.000101 len 5 sum chi 3
+  ...aa
+  SSS.S
+  ..S.b
+w 2.04e-05 len 27 sum chi 1
+  .bb.aaSb.SSS.SS.S.S..aa.bb.
+  S.bSaa.bb..bb.aaSb.SSS.S.SS
+  .S.S.SS.SSS.bSaa.bb..bb.aa.
+w 1.25e-05 len 141 sum chi -3
+  baaSbbS.S.SaaSbbS.S.SSSSS.SSSS.S.Sb.S.SbbSaabbSaSbbSaa....bbSaaSbSaa.b.SSSS.S.Sa.S.SaSbb...bb.aa..bbSaa..b.S.a..S.S.SS.SSSS.SSS.aSbb...bbSaab
+  bS.S.SaaSbbS.S.SaaSbb...a.S..a.S.b..S.b...a.S.S.aS.S.SSSSS.b.aa...aaSbb...aaSbbSaSbb.a.SSSSS.S.SSSb..aaSbS.S.Sa.S.S.a.bb..S.b..S.S.SSSSS.S.Sb
+  .S.S..aa.bb..S.a...bbSaaS.S.aS.S.SSSS.SSSSS.S.S..a.S.b...aaSbS.SSSS.S.SSSS.a.bb...bbSaa....aaSbb..aSSS.b.aaSbbSaSbbaaSbbS.S.bS.S.S.a...a.S.S.
+w 1.54e-05 len 72 sum chi 9
+  b...bb..bb.aaSbSaa.bSaabbaaSbb...bb.aa...aaSbS.S.Saa.bbSSSaaS.Sa.S.S.a.b
+  SSSS.SSS.bSaa...aaS.S.SbbS.S.SSSSS.S.SSSSS.b.aaSbbS.S.aa.bb.S.a..S.S.SS.
+  a..S.a..S.S.SSSSS.S.S.S..S.S.a...aaSbb....bbSaa...b.S.aa.bb.S.SSS.aSbb.a
+w 1.3e-05 len 218 sum chi 6
+  S.b..aaSbb..aa.bb...bbSaS.S.Sbb.aaSSSbb.aaS.S.SbSaa...aa.bb..aaSbb..a.S.b..S.S.SbbSaaSbSaabbaaSbSaaSbbS.S.bS.S.S.a...aaS.S.SbbS.S.bSaSbbSaSbbaaSbbS.S.S..b.S.a..bbSaa..bb.aa...aa..aa.bb..S.S.Sb.S.Sbb...bb...a.S.b..S.b..
+  S.SbSaa..bSSS.S.SSSSS.a.bbSaaS.S.bb.aa.S.SbbSaa.b.SSSSS.S.SSSa..bbSaS.S.Sb.S.S..bb.aa...aa..aa...aa.bb..S.b..S.S.SSSSS.S.S.S..S.S.b...bb...b.S.S.SaaSb.SSS.S.SSSS.S.SSS.bSaaSbSaabbaaSbbS.S.S..b.S..bbSaSbbSaaS.S.SSSS.Sb.
+  Saa.b.SSSa..bbSaa....aaSbb...a.S.bb.aa.S.b...aaSbb....bbSaa..bSSS.a.bbSaaSbSa.SSS.S.SSSS.SSSS.SSSS.S.SSSS.SSS.aSbb...bbS.S.SaaS.S.SSSSS.SSSS.S.S..aa.bb..aaSbb..a.S.b..S.S.Sb.S.SbbS.S.SaaSb.SSS.SSSS.S.aS.S.SbbSaa...aaSb
+w 9.08e-06 len 369 sum chi 1
+  a.bb..S.S.bS.SSSS.SbbSSSaaSbbSSSaaSbbSSSaaS.SaaSbbS.S.SaSbb...bb.aa..bbSaa..b.S.a..S.S.SaaSbbSaSbbSaSb.SSS.SSSS.S.SSSS.SSSSS.S.SbSaa..bSSS.S.SSSSS.a.bb...bbSaSbbSaSbbSaaS.SaaSSSbbSaaSSSbbSaaSSSbbSaaSSSbb.aa..bb...bb.aa...bb...a.S.b..S.b..aaSbb..aa.bb...bb...bb..bb.aa...aa..aa.bb..S..aaSbSaaSbbSaSbb...bb.aa...bb.aa...bb.aaS.S.SbbSaabbSaSbbSaa...aa..S.b..S.S.SS.SSS.bSa
+  SS.SSS.aSbSaa...aa.bb...aa.bb...aa.bb...aa.bbS.S.SaaSbb.a.SSSSS.S.SSSb..aaSbS.S.Sa.S.S..aa.bb...bb...bb..bb...bbSaa...bb...a.S.b..aaSbb..aa.bb...bbSaS.SSSS.S.aS.S.aS.S.Sbb.aa...bb.aa...bb.aa...bb.aa...bbSa.SSS.SSSS.S.SSSS.SSSSS.S.Sb.S.SSSS.S.SSS.aSbbSaSbbSaSb.SSS.SS.SSS.SSSS.S.SSS.SSS.S.bS.S.Sa.S.SSSSS.S.SSSSS.S.SSSSS.Saa..S.b...a.S.S.aS.S.SSSS.SSSS.Sb.S.S.b.aa..S.S.
+  b.aa..aa...aaSbSaaS.SSSSS.S.SSSSS.S.SSSSS.Sbb..S.a...bbSaa....aaSbb..aSSS.b.aaSbbSaSb.SSS.SS.SSS.SSSS.SSS.bSaSbb.aaSSSbbSaaS.S.SSSS.S.SSS.aSbbSaSbb..a.S..a.S..a.S..a.S..bbS.SSSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..a.S..aaSbb..S.a...bbSaaSbSaa..b.S.a..S.S.Sa.S.Sa.S.S..aa.bb...bb..bbSaa..S..b.S.b..S..a.S.a...aaSbb...aaSbb...a.S.SSSS.SSSSS.S.S..a.S.b..S.b...aaSbSaabbSaaS.S.S.
+w 1.3e-05 len 165 sum chi 31
+  aSbSaaS.S.SbbSaSb.S.SbbS.S.SaaSb.SSS.SSSS.S.aS.S.SbbSaa...b.S..aa.bb..S.a...bbSaaSbSaa..b.S..b.S..b.S..b.S.S.SSSS.SSSSS.S.S..a.S.b...aaSbb...aaSbb...a.S.SSSS.SSS.bSa
+  Sb.S.SbbSaaS.S.aSbSaabbaaSbbS.S.S..b.S..bbSaSbbSaaS.S.SSSSS.SSSS.S.SSSS.SSSSS.S.Sb.S.SSSS.S.bS.SSSS.SSSS.S.S.b..S.b...a.S.S.aS.S.SSSSS.S.SSSSS.S.SSSSS.Saa..S.b..S.S.
+  .b.S..bb.aa..S.a...aa..aa.bb..S.S.Sb.S.Sbb...bb...a.S.b...aa...bbSaa...bb...a.S.b..S.b..aaSbSaa...aa...aaS.S.Sb.S.SbbSaabbSaSbb.aa...bb.aa...bb.aa...bb.aaS.S.Sb.S.S.
+w 9.08e-06 len 300 sum chi -8
+  a..aa...aaSbSaaS.SSSSS.S.SSSSS.S.SSSSS.Sbb..S.a...bbSaa...bbSaa..bSSS.a.bbSaaS.S.b...aa...bbSa.SSS.S.SSSS.S.bS.S.Sa.S.SSSS.S.SSS.bSaa.bb..S.b...bb..bbSaSbbSaabbSaSbb.aa..aa.bbS.S.b.SSSSS.a.S.Saa...aaSbSaa.bSaSb.S.SbbS.S.SSSSS.SSSS.S.S..bb.aa..bbSaa..b.S.a..S.S.Sa.S.SaaS.S.SbbSa.SSS.SSSS.S.SSS.aSbb.a
+  SSS.aSbSaa...aa.bb...aa.bb...aa.bb...aa.bbS.S.SaaSbb.a.SSSb..aaSbb...aaSbb...a.S.SSSS.SSSSS.S.S..a.S.b..aaSbSaaSbbSaSbb..a.S.b..S.S.SS.SSSS.SSSS.SSSS.S.aS.S.S.b...bbSaabbaaSb.aaSbSaa...aaS.S.a.SSSSS.b.S.Sbb...b.S.S..S.S.a...aa...a.S.S.SbbSa.SSS.S.SSSS.S.SSS.aSbbSaSbbaabbSaaS.S.S..a.S..aa.bb..S.S.SS.
+  b..S.S.bS.SSSS.SbbSSSaaSbbSSSaaSbbSSSaaS.SaaSbbS.S.SaSbb..aSSS.S.SSSSS.S.SSSSS.Saa..S.b...a.S.S.aS.S.SbSaa...aa.bb...bbSaS.S.Sb.S.S.b.aa...aa..aa...a.S.a..S.S.SSSSS.S.SbbS.S.Saa...aaSbSa.bbSaSbb...bbS.S.b.SSSSS.S.SaaS.S.aSbSaaSbSaabbSaaS.S.S..a.S.b..aaSbb..aa.bb...bb..bb.aa..S.S.Sa.S.SaaSbbS.S.S.a.b
+w 5.18e-05 len 5 sum chi 3
+  S..b.
+  SSSS.
+  ...aa
+w 9.51e-06 len 110 sum chi 8
+  .a.S..aa.bb..S.b..S..a.S.a...aa...a.S.S.SbbS.S.Saa...a.S.S..S.S.S.SSSSS.S.SaaS.S.S.b.aa..S.S.Sa.S.SaaSbbS.S.S.
+  Sa.S.SaaSbbS.S.bS.S.Sa.S.SSSSS.SSSS.S.S.S..S.S.S.SSSSS.S.SbbS.S.Saa...aaSbbaabbSaabbSaaS.S.S..a.S..aa.bb..S.S.
+  bSaSbbS.S.SaaSbSaaSbbSaSbb...bb...bbS.S.SaaS.S.Sbb...bbSaabbaaSb.aaSbSaa.bb..bb.a.S.S.SbbSa.SSS.SSSS.S.SSS.aSb
+w 1.8e-05 len 5 sum chi -2
+  S.S.a
+  a.S..
+  S.SSS
+w 1.25e-05 len 81 sum chi 8
+  ..bbSaS.SSSS.S.aS.S.bb.aa.S.b...aaSbb...aaSbb...a.S.b...a.S.S.aS.S.SbSaa...aa.bb.
+  aSbb..a.S..a.S..a.S.bb.aa.S.SSSSS.S.SSSSS.S.SSSSS.S.SSSSS.S.S..a.S.b..aaSbSaaSbbS
+  .S.SSSS.S.aS.SSSS.SaaSSSbb.aa...bb.aa...bb.aa...bb.aa...bbSa.SSS.S.SSSS.S.bS.S.Sa
+w 2.34e-05 len 78 sum chi -17
+  aSbbSaSbbSaSbbS.S.Sa.S.S..aa.bb...bbSaS.S.Sb.S.S..bb.aa...aaSbS.SSSS.S.Sa.S.Sa
+  ..bb...bb...bb..S.a..S.S.SaaSbbSaSbb..a.S.b..S.S.SbbSaaSbSaa..b.S..b.S.a..S.a.
+  SS.SSSS.SSSS.SSSS.SSS.aSbbS.S.Sa.S.SSSS.S.SSS.bSaaS.S.Sb.S.SSSS.S.bS.S.SSSS.SS
+200 cycles (9731s)
