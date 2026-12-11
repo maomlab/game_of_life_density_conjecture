@@ -39,7 +39,11 @@ with standard axioms.
   vertices** (3.9×). Built end to end to the sector theorem, standard axioms
   (`search/logs/lean_SW0y_build.log`): certificate blocks 354 s of CPU (185 vertex + 169 state)
   against 1 551 s for PACK=2 (4.4×). Union I: 943 930 representatives of 2 149 017 (2.3×; more
-  vertices are fixed by a symmetry).
+  vertices are fixed by a symmetry), built to its sector theorem (`SUY_sector_density_half`, standard
+  axioms, `search/logs/lean_SUY_build.log`, 55 min wall on 4 cores): certificate blocks 4 770 s of CPU
+  (vertex 3 990 s, 4.2 ms a representative; state 780 s, 5.0 ms a state) against 16 409 s in the old
+  format (3.4×); the skeleton soundness, unchanged, 3 884 s. The A3 estimate, calibrated on union I:
+  ≈ 60–100 CPU-h of certificate blocks plus ≈ 7 CPU-h of skeleton soundness.
 - **What is left at A3.** A state test costs ~4 ms (16 reads of the images' rows are inherent); a
   representative ~2–3 ms. The skeleton's soundness (`strip_lean_alive_export.py`, unchanged) costs
   5.5 ms a skeleton state (product rows) and 6–7 ms a joint simulation state; on 69 + 0db6d it is now

@@ -1,0 +1,7 @@
+⚠ [9047/9049] Replayed GolDensity.NatTable
+warning: GolDensity/NatTable.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [9049/9049] Built GolDensity.StripSUYD3 (91s)
+Build completed successfully (9049 jobs).
+real 96.33
+user 128.63
+sys 13.40
