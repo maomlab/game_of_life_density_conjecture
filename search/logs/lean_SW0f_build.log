@@ -1,4 +1,336 @@
-GolDensity.StripSW0fBlk0 done: 0 errors, 6.6 GB peak, 21:03
-GolDensity.StripSW0fBlk1 done: 0 errors, 8.0 GB peak, 21:04
-GolDensity.StripSW0fBlk2 done: 0 errors, 7.6 GB peak, 21:04
-GolDensity.StripSW0fBlk3 done: 0 errors, 7.7 GB peak, 21:05
+⚠ [9047/9071] Replayed GolDensity.Defs
+warning: GolDensity/Defs.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [9052/9071] Replayed GolDensity.Assembly
+warning: GolDensity/Assembly.lean:166:17: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: GolDensity/Assembly.lean:166:17: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [9054/9071] Replayed GolDensity.Elkies
+warning: GolDensity/Elkies.lean:34:23: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+⚠ [9063/9071] Replayed GolDensity.StripCheck2
+warning: GolDensity/StripCheck2.lean:187:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [9064/9071] Replayed GolDensity.NatTable
+warning: GolDensity/NatTable.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [9070/9071] Replayed GolDensity.StripAlive
+warning: GolDensity/StripAlive.lean:160:31: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:160:42: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:193:18: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:193:29: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:194:18: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: GolDensity/StripAlive.lean:194:29: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: GolDensity/StripAlive.lean:197:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+✔ [9071/9071] Built GolDensity.StripSW0faData (45s)
+Build completed successfully (9071 jobs).
+pre done 52s
+blocks done 52s
+⚠ [9047/9101] Replayed GolDensity.Defs
+warning: GolDensity/Defs.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [9052/9101] Replayed GolDensity.Assembly
+warning: GolDensity/Assembly.lean:166:17: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: GolDensity/Assembly.lean:166:17: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [9054/9101] Replayed GolDensity.Elkies
+warning: GolDensity/Elkies.lean:34:23: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+⚠ [9063/9101] Replayed GolDensity.StripCheck2
+warning: GolDensity/StripCheck2.lean:187:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [9064/9101] Replayed GolDensity.NatTable
+warning: GolDensity/NatTable.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [9069/9101] Built GolDensity.StripSW0fSBlk4 (41s)
+✔ [9070/9101] Built GolDensity.StripSW0fBlk26 (44s)
+✔ [9071/9101] Built GolDensity.StripSW0fBlk23 (67s)
+✔ [9072/9101] Built GolDensity.StripSW0fBlk21 (67s)
+✔ [9073/9101] Built GolDensity.StripSW0fBlk20 (69s)
+✔ [9074/9101] Built GolDensity.StripSW0fBlk22 (73s)
+✔ [9075/9101] Built GolDensity.StripSW0fBlk24 (86s)
+✔ [9076/9101] Built GolDensity.StripSW0fSBlk2 (91s)
+✔ [9077/9101] Built GolDensity.StripSW0fSBlk0 (91s)
+✔ [9078/9101] Built GolDensity.StripSW0fSBlk1 (91s)
+✔ [9079/9101] Built GolDensity.StripSW0fSBlk3 (91s)
+✔ [9080/9101] Built GolDensity.StripSW0fBlk25 (98s)
+✔ [9081/9101] Built GolDensity.StripSW0fBlk19 (67s)
+✔ [9082/9101] Built GolDensity.StripSW0fBlk18 (65s)
+✔ [9083/9101] Built GolDensity.StripSW0fBlk15 (54s)
+✔ [9084/9101] Built GolDensity.StripSW0fBlk16 (61s)
+✔ [9085/9101] Built GolDensity.StripSW0fBlk17 (63s)
+✔ [9086/9101] Built GolDensity.StripSW0fBlk14 (66s)
+✔ [9087/9101] Built GolDensity.StripSW0fBlk9 (54s)
+✔ [9088/9101] Built GolDensity.StripSW0fBlk10 (62s)
+✔ [9089/9101] Built GolDensity.StripSW0fBlk11 (63s)
+✔ [9090/9101] Built GolDensity.StripSW0fBlk13 (71s)
+✔ [9091/9101] Built GolDensity.StripSW0fBlk12 (67s)
+✔ [9092/9101] Built GolDensity.StripSW0fBlk6 (55s)
+✔ [9093/9101] Built GolDensity.StripSW0fBlk7 (61s)
+✔ [9094/9101] Built GolDensity.StripSW0fBlk5 (47s)
+✔ [9095/9101] Built GolDensity.StripSW0fBlk4 (46s)
+✔ [9096/9101] Built GolDensity.StripSW0fBlk3 (46s)
+✔ [9097/9101] Built GolDensity.StripSW0fBlk2 (37s)
+✔ [9098/9101] Built GolDensity.StripSW0fBlk1 (33s)
+✔ [9099/9101] Built GolDensity.StripSW0fBlk0 (26s)
+✔ [9100/9101] Built GolDensity.StripSW0fBlk8 (82s)
+✔ [9101/9101] Built GolDensity.StripSW0fEdges (7.0s)
+Build completed successfully (9101 jobs).
+StripSW0fEdges exit 0 246s
+⚠ [9047/9083] Replayed GolDensity.Defs
+warning: GolDensity/Defs.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [9052/9083] Replayed GolDensity.Assembly
+warning: GolDensity/Assembly.lean:166:17: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: GolDensity/Assembly.lean:166:17: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [9054/9083] Replayed GolDensity.Elkies
+warning: GolDensity/Elkies.lean:34:23: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+⚠ [9063/9083] Replayed GolDensity.StripCheck2
+warning: GolDensity/StripCheck2.lean:187:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [9064/9083] Replayed GolDensity.NatTable
+warning: GolDensity/NatTable.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [9070/9083] Replayed GolDensity.StripAlive
+warning: GolDensity/StripAlive.lean:160:31: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:160:42: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:193:18: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:193:29: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:194:18: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: GolDensity/StripAlive.lean:194:29: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: GolDensity/StripAlive.lean:197:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+✔ [9072/9083] Built GolDensity.StripSW0faBlk10 (27s)
+✔ [9073/9083] Built GolDensity.StripSW0faBlk0 (144s)
+✔ [9074/9083] Built GolDensity.StripSW0faBlk2 (186s)
+✔ [9075/9083] Built GolDensity.StripSW0faBlk8 (207s)
+✔ [9076/9083] Built GolDensity.StripSW0faBlk9 (210s)
+✔ [9077/9083] Built GolDensity.StripSW0faBlk1 (215s)
+✔ [9078/9083] Built GolDensity.StripSW0faBlk3 (230s)
+✔ [9079/9083] Built GolDensity.StripSW0faBlk4 (236s)
+✔ [9080/9083] Built GolDensity.StripSW0faBlk7 (250s)
+✔ [9081/9083] Built GolDensity.StripSW0faBlk6 (252s)
+✔ [9082/9083] Built GolDensity.StripSW0faBlk5 (253s)
+✔ [9083/9083] Built GolDensity.StripSW0faSound (10s)
+Build completed successfully (9083 jobs).
+StripSW0faSound exit 0 516s
+⚠ [9047/9117] Replayed GolDensity.Defs
+warning: GolDensity/Defs.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [9052/9117] Replayed GolDensity.Assembly
+warning: GolDensity/Assembly.lean:166:17: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: GolDensity/Assembly.lean:166:17: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [9054/9117] Replayed GolDensity.Elkies
+warning: GolDensity/Elkies.lean:34:23: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+⚠ [9063/9117] Replayed GolDensity.StripCheck2
+warning: GolDensity/StripCheck2.lean:187:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [9064/9117] Replayed GolDensity.NatTable
+warning: GolDensity/NatTable.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [9103/9117] Replayed GolDensity.StripAlive
+warning: GolDensity/StripAlive.lean:160:31: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:160:42: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:193:18: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:193:29: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:194:18: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: GolDensity/StripAlive.lean:194:29: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: GolDensity/StripAlive.lean:197:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+✔ [9117/9117] Built GolDensity.StripSW0fDensity (8.0s)
+Build completed successfully (9117 jobs).
+StripSW0fDensity exit 0 530s
+⚠ [9047/9073] Replayed GolDensity.Defs
+warning: GolDensity/Defs.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [9052/9073] Replayed GolDensity.Assembly
+warning: GolDensity/Assembly.lean:166:17: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: GolDensity/Assembly.lean:166:17: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [9054/9073] Replayed GolDensity.Elkies
+warning: GolDensity/Elkies.lean:34:23: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+⚠ [9063/9073] Replayed GolDensity.StripCheck2
+warning: GolDensity/StripCheck2.lean:187:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [9064/9073] Replayed GolDensity.NatTable
+warning: GolDensity/NatTable.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [9071/9073] Replayed GolDensity.StripAlive
+warning: GolDensity/StripAlive.lean:160:31: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:160:42: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:193:18: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:193:29: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:194:18: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: GolDensity/StripAlive.lean:194:29: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: GolDensity/StripAlive.lean:197:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+✔ [9073/9073] Built GolDensity.StripSW0fClasses (9.7s)
+Build completed successfully (9073 jobs).
+StripSW0fClasses exit 0 545s
+⚠ [9047/9121] Replayed GolDensity.Defs
+warning: GolDensity/Defs.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [9052/9121] Replayed GolDensity.Assembly
+warning: GolDensity/Assembly.lean:166:17: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: GolDensity/Assembly.lean:166:17: Unused tactic linter: `<;>` should be replaced with `;` or be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [9054/9121] Replayed GolDensity.Elkies
+warning: GolDensity/Elkies.lean:34:23: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+⚠ [9063/9121] Replayed GolDensity.StripCheck2
+warning: GolDensity/StripCheck2.lean:187:6: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+⚠ [9064/9121] Replayed GolDensity.NatTable
+warning: GolDensity/NatTable.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [9103/9121] Replayed GolDensity.StripAlive
+warning: GolDensity/StripAlive.lean:160:31: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:160:42: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:193:18: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:193:29: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: GolDensity/StripAlive.lean:194:18: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: GolDensity/StripAlive.lean:194:29: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: GolDensity/StripAlive.lean:197:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+✔ [9121/9121] Built GolDensity.StripSW0fSector (8.0s)
+Build completed successfully (9121 jobs).
+StripSW0fSector exit 0 558s
+'StripRegular.SW0f_sector_density_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripRegular.SW0f_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+ALLDONE
