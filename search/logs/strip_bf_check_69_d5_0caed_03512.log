@@ -1,0 +1,6 @@
+  sweep 200: 5734 violated edges (164s)
+fixed point after 284 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (max |h| 1012753856741) (164s)
+  sweep 200: 4408 violated edges (1014s)
+fixed point after 292 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (max |h| 1031791906060) (1015s)
+
+[exited with code 0]

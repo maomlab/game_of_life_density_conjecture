@@ -34,6 +34,17 @@ with standard axioms.
   - At length 8 the leading top/bottom words of both fakes are 0db6d's (e0f0b2ac, d0f0715c, …).
   - The first top/bottom difference comes at length 4 for 0caed (0ca2/cca0/0ca0/cca2, |Δν| ≤ 6.4·10⁻⁵)
     and length 5 for 03512 (5cca2/533a8/a3354/acc51, 1.2·10⁻⁴), not at 5555/aaaa.
+  - **Depth 5 settles both** (2026-12-11, 16:20). `csrc/ext_automaton2.c` failed at depth 5. It stored
+    sparse subsets as uint16 lists of pair indices (2²⁰ pairs at depth 5), and the fast path kept 256-bit
+    masks (16 words needed). With both fixed, the depth-5 up automaton of the 69 takes 157 s; the
+    6.2 h Python build gave the same 25 946 states. `strip_group_cert.py` and `strip_bf_check.py` take
+    `DEPTH` (no carry-over when ≠ 4). At depth 5 with AC{5555, aaaa}:
+    - 69 + 0caed: K = 79 418, folded LP 132 026 rows, exact in round 0 (|T̂| = 41 660);
+    - 69 + 03512: K = 78 928, 130 050 rows, exact in round 0 (|T̂| = 41 966);
+    - IPM centre ~11 min each; independent Bellman–Ford check: CERTIFIED for both
+      (`search/logs/strip_bf_check_69_d5_0caed_03512.log`).
+    **Every class outside A3 now has an exact η = 0 certificate with the 69-class core:** 2 851 by
+    the carried certificate, 88 at depth 4, 2 at depth 5.
   - **With AC{5555, aaaa} active the fakes are unchanged** (`strip_fake_{c}_w.*`: same η to 10⁻¹², same
     heaviest cycles). Adding the length-4 and length-5 distinguishing words, closed under the
     symmetries (34 and 10 words), leaves η = 0 infeasible for both (IPM centre, 2 min each).

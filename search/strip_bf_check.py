@@ -4,7 +4,7 @@ warm start).  Weight of a step edge: D chi - phi(kk, BOT c) + phi(k, TOP c) (chi
 the certificate holds (max cycle mean <= 0, eta = 0) iff the longest-path relaxation from 0 reaches a
 fixed point.
 
-usage: [WORDS=5555,aaaa] python3 search/strip_bf_check.py CLASSES.json CERT_exact.npz [MAX_SWEEPS]"""
+usage: [WORDS=5555,aaaa] [DEPTH=4] python3 search/strip_bf_check.py CLASSES.json CERT_exact.npz [MAX_SWEEPS]"""
 import json
 import os
 import sys
@@ -22,7 +22,8 @@ z = np.load(sys.argv[2])
 phiD, D = z['phiD'].astype(np.int64), int(z['D'])
 maxsw = int(sys.argv[3]) if len(sys.argv) > 3 else 100000
 W = np.intersect1d(pairwin.class_members(classes), np.flatnonzero(pairwin.admissible_table()))
-sk = S.with_words_env(S.product_skeleton(S.extension_skeleton(W, 4, 'up'), S.extension_skeleton(W, 4, 'down')))
+DEPTH = int(os.environ.get('DEPTH', '4'))   # (2026-12-11) depth-5 certificates
+sk = S.with_words_env(S.product_skeleton(S.extension_skeleton(W, DEPTH, 'up'), S.extension_skeleton(W, DEPTH, 'down')))
 PA = S.build_product_arrays(W, sk)
 assert PA.K == phiD.shape[0], (PA.K, phiD.shape)
 TOP, BOT = S._topbot()

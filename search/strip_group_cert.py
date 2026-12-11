@@ -40,13 +40,16 @@ phiD, D = z['phiD'], int(z['D'])
 json.dump(base + group, open(out.replace('.npz', '_classes.json'), 'w'))
 
 
-def skel(classes):
+DEPTH = int(os.environ.get('DEPTH', '4'))   # (2026-12-11) DEPTH != 4: no carry-over (the base certificate is at depth 4)
+
+
+def skel(classes, depth=DEPTH):
     W = np.intersect1d(pairwin.class_members(classes), adm)
-    sk = S.product_skeleton(S.extension_skeleton(W, 4, 'up'), S.extension_skeleton(W, 4, 'down'))
+    sk = S.product_skeleton(S.extension_skeleton(W, depth, 'up'), S.extension_skeleton(W, depth, 'down'))
     return W, sk, S.skeleton_table(sk)
 
 
-_, _, T0 = skel(base)
+_, _, T0 = skel(base, 4)
 W, sk, T = skel(base + group)
 if os.environ.get('WORDS'):   # (2026-12-11, R.2) memory-only refinement by an Aho-Corasick word automaton
     sk = S.with_words_env(sk)
@@ -68,7 +71,7 @@ while stack:
             stack.append((na, nb))
 phi1 = np.zeros((K, 16), dtype=np.int64)
 fixed = np.zeros(K, dtype=bool)
-for a, bs in rel.items():
+for a, bs in (rel.items() if DEPTH == 4 else ()):
     live = sorted(b for b in bs if b >= 0)
     if live:
         phi1[a] = phiD[live[0]]
@@ -76,7 +79,7 @@ for a, bs in rel.items():
 print(f'{len(group)} classes, {len(W)} windows, K {K}: {int(fixed.sum())} states with one old partner '
       f'({time.time() - t0:.0f}s)', flush=True)
 cert = S.StripCert(0.0, 0.0, phi1.astype(np.float64) / D, np.zeros(K), None, None, None, 'exact')
-if os.environ.get('SKIP_CARRY'):       # (the carry-over check takes about an hour at K > 10^5)
+if os.environ.get('SKIP_CARRY') or DEPTH != 4:   # (the carry-over check takes about an hour at K > 10^5)
     ok = False
 else:
     try:

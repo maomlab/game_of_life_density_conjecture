@@ -1,0 +1,22 @@
+WORDS 5555,aaaa: K 78928
+1 classes, 851 windows, K 78928: 0 states with one old partner (174s)
+carried-over phi: exact eta = 0 False (174s)
+restricted LP (169643 free letter potentials): skipped (176s)
+  SCC_ONLY: 517087 of 1553102 edges on cycles
+  SYM: {'nvar': 773550, 'nred': 194489, 'rows': 517088, 'rows_red': 130050, 'phi_zero': 139, 'psi_zero': 88, 'fixed_s': 106, 'fixed_v': 102}
+center LP (eta = 0, zero objective): Optimal (644s)
+  slack on checked step edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: [41966, 41966, 41966, 41966] of 517087; min -5.68e-13
+1027887 interior edges; dual > 0.5: 41966; reduced cost on them: max 7.43e-13; edges with reduced cost < 1e-6: 282931
+exact check on 517087 of 1028383 step edges (those on cycles)
+system: 41966 equations, 35996 h unknowns, 14054 phi unknowns (0s)
+  mod-p elimination: 5000 pivots, max row 86 (0s)
+  mod-p elimination: 10000 pivots, max row 199 (0s)
+  mod-p elimination: 15000 pivots, max row 425 (1s)
+  mod-p elimination: 20000 pivots, max row 460 (1s)
+  mod-p elimination: 25000 pivots, max row 477 (1s)
+  mod-p elimination: 30000 pivots, max row 477 (2s)
+  mod-p elimination: 35000 pivots, max row 477 (2s)
+rank 36287 (h pivots 33530, phi pivots 2757); max row length 477 (3s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 4.19e-07 (13s)
+round 0: |T^| = 41966; EXACT slack 0 = 0.000e+00 (target 0; certified True) (13s)
+EXACT certificate with eta = 0 found and saved

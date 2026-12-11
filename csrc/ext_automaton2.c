@@ -7,7 +7,7 @@
    minimization.  Row-pair letter g: bit0 u gen0, bit1 l gen0, bit2 u gen1, bit3 l gen1; an added
    column a has the bits (2r, 2r + 1) = (gen0, gen1) of row r.
 
-   input: WL (262144 bytes, WL[l<<12 | m<<6 | r]), depth d (1..4)
+   input: WL (262144 bytes, WL[l<<12 | m<<6 | r]), depth d (1..5; 2026-12-11: depth 5 needs uint32 subset lists and 16-word masks)
    output: int32 K, int32 start, int32 table[K*16] (-1 = reject), the minimized automaton.
    usage: ext_automaton WL D OUT
 
@@ -25,6 +25,7 @@
 static uint8_t WL[1 << 18];
 static int D, A;                 /* depth, number of added columns 4^D */
 static int64_t NB;               /* bitset words for A*A pairs */
+static int IW = 2;               /* bytes per entry of a sparse pending subset: 2, or 4 when A*A > 65536 */
 
 /* 2-bit row value of a tall column (added column a, pair letter g) at row r in 0..D+1 */
 static inline int rowval(int a, int g, int r) {
@@ -89,10 +90,11 @@ static int64_t intern(int n, int gp, int gc, uint64_t *b, int *isnew) {
     Sn[ns] = (uint8_t)n; Sgp[ns] = (uint8_t)gp; Sgc[ns] = (uint8_t)gc; Sh1[ns] = h1; Sh2[ns] = h2;
     int64_t pop = 0;
     for (int64_t i = 0; i < NB; i++) pop += __builtin_popcountll(b[i]);
-    if (pop * 2 < 8 * NB) {                        /* sparse: sorted uint16 list (A*A <= 65536) */
-        uint16_t *l = malloc(2 * (pop ? pop : 1)); int64_t j = 0;
-        for (int64_t i = 0; i < NB; i++) { uint64_t w = b[i]; while (w) { l[j++] = (uint16_t)(64 * i + __builtin_ctzll(w)); w &= w - 1; } }
-        Sbits[ns] = l; Spop[ns] = (int32_t)pop; pending_bytes += 2 * pop;
+    if (pop * IW < 8 * NB) {                       /* sparse: sorted uint16 list (uint32 when A*A > 65536, depth 5) */
+        void *l = malloc(IW * (pop ? pop : 1)); int64_t j = 0;
+        for (int64_t i = 0; i < NB; i++) { uint64_t w = b[i]; while (w) { uint32_t x = (uint32_t)(64 * i + __builtin_ctzll(w));
+            if (IW == 2) ((uint16_t *)l)[j++] = (uint16_t)x; else ((uint32_t *)l)[j++] = x; w &= w - 1; } }
+        Sbits[ns] = l; Spop[ns] = (int32_t)pop; pending_bytes += IW * pop;
     } else {
         uint64_t *c = malloc(8 * NB); memcpy(c, b, 8 * NB);
         Sbits[ns] = c; Spop[ns] = -1; pending_bytes += 8 * NB;
@@ -110,7 +112,9 @@ int main(int argc, char **argv) {
     if (!f || fread(WL, 1, sizeof WL, f) != sizeof WL) { fprintf(stderr, "bad WL\n"); return 2; }
     fclose(f);
     D = atoi(argv[2]); A = 1 << (2 * D);
+    if (D < 1 || D > 5) { fprintf(stderr, "depth must be 1..5\n"); return 2; }
     NB = ((int64_t)A * A + 63) / 64;
+    IW = (int64_t)A * A > 65536 ? 4 : 2;
     uint64_t *buf = malloc(8 * NB), *cur = malloc(8 * NB);
     /* tables for the fast path: L3T[(g*A + a)*(D+2) + r] = l3(a, g, r); MX[((r-1)*16 + g)*4096 + (lp<<6|lc)]
        = the set of next columns x (A bits) with WL[lp, lc, l3(x, g, r)] */
@@ -133,7 +137,11 @@ int main(int argc, char **argv) {
     while (done < ns) {
         int64_t v = done++;
         memset(cur, 0, 8 * NB);
-        if (Spop[v] >= 0) { uint16_t *l = Sbits[v]; for (int32_t j = 0; j < Spop[v]; j++) SETB(cur, l[j]); pending_bytes -= 2 * Spop[v]; }
+        if (Spop[v] >= 0) {
+            if (IW == 2) { uint16_t *l = Sbits[v]; for (int32_t j = 0; j < Spop[v]; j++) SETB(cur, l[j]); }
+            else { uint32_t *l = Sbits[v]; for (int32_t j = 0; j < Spop[v]; j++) SETB(cur, l[j]); }
+            pending_bytes -= IW * Spop[v];
+        }
         else { memcpy(cur, Sbits[v], 8 * NB); pending_bytes -= 8 * NB; }
         free(Sbits[v]); Sbits[v] = NULL;
         if ((int64_t)(16 * ns) > tcap) { tcap = 32 * ns + 1024; trans = realloc(trans, 4 * tcap); }
@@ -152,7 +160,7 @@ int main(int argc, char **argv) {
                 for (int64_t pc = 0; pc < (int64_t)A * A; pc++) {
                     if (!(b[pc >> 6] >> (pc & 63) & 1)) { if (!b[pc >> 6]) pc |= 63; continue; }
                     int p = (int)(pc / A), c = (int)(pc % A);
-                    uint64_t m[4];
+                    uint64_t m[16];                 /* NW <= 16 (depth <= 5) */
                     for (int w = 0; w < NW; w++) m[w] = ~0ULL;
                     for (int r = 1; r <= D; r++) {
                         const uint64_t *mk = MX + ((((int64_t)(r - 1) * 16 + g) * 4096 + (L3T[(gp * A + p) * (D + 2) + r] << 6 | L3T[(gc * A + c) * (D + 2) + r])) * NW);
