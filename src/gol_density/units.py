@@ -1009,7 +1009,8 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
     GolDensity/ of the checkout, and a manifest of the modules for lean-blocks units.
     params: name (certificate modules Strip<name>*), alive (Strip<alive>*), classes, cert (paths
     relative to the repository, absolute, or "runs:<unit id>/<file>" for an earlier unit's output),
-    words ("5555,aaaa" or ""), depth (4), chunk_bits (16384), shard_mb
+    words ("5555,aaaa" or ""), fast (the mask checker), sym (the orbit checker, implies fast), depth (4),
+    chunk_bits (16384), shard_mb
     (32), block (1024), per_file (8), desc.  Output: manifest.json (also written to manifest_path,
     relative to the repository, default GolDensity/Strip<name>.manifest.json)."""
     import re
@@ -1028,6 +1029,10 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
     env.pop("WORDS", None)
     if params.get("words"):
         env["WORDS"] = params["words"]
+    for flag in ("FAST", "SYM"):             # (2026-12-11) GolDensity/StripCheck3, GolDensity/StripSym
+        env.pop(flag, None)
+        if params.get(flag.lower()):
+            env[flag] = "1"
     depth = str(params.get("depth", 4))
     # one process for both exports: the skeleton is built once (search/strip_lean_export_all.py)
     steps = [("export", [sys.executable, "search/strip_lean_export_all.py", name, alive, classes, cert,
@@ -1049,7 +1054,8 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
                               key=lambda m: int(re.findall(r"\d+$", m)[0]))
     man = {"shards": mods(rf"Strip{name}D\d+\.lean"),
            "pre": [f"GolDensity.Strip{name}", f"GolDensity.Strip{alive}Data"],
-           "blocks": mods(rf"Strip{name}Blk\d+\.lean") + mods(rf"Strip{alive}Blk\d+\.lean"),
+           "blocks": (mods(rf"Strip{name}Blk\d+\.lean") + mods(rf"Strip{name}SBlk\d+\.lean")
+                      + mods(rf"Strip{alive}Blk\d+\.lean")),
            "tops": [f"GolDensity.Strip{name}Edges", f"GolDensity.Strip{alive}Sound", f"GolDensity.Strip{name}Density",
                     f"GolDensity.Strip{name}Classes", f"GolDensity.Strip{name}Sector"],
            "axioms": [f"StripRegular.{name}_sector_density_half"]}

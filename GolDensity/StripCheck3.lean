@@ -210,6 +210,22 @@ theorem vlist_spec {vm : ℕ → ℕ → ℕ} (h : T.vlistOK vm = true) {a b : �
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq] at h'
   exact ⟨pairwise_of_incr _ h'.1.1, h'.1.2, h'.2⟩
 
+/-- The mask comparison gives the continuation lists, from the letter masks of `k` and `kk`. -/
+theorem conts_of_mask' {vm : ℕ → ℕ → ℕ} (hvl : T.vlistOK vm = true) {a b k kk tk bk : ℕ}
+    (ha : a < 64) (hb : b < 64) (htk : ∀ d, tk.testBit d = true ↔ d < 64 ∧ (T.step k (TabCert.topN d)).isSome)
+    (hbk : ∀ d, bk.testBit d = true ↔ d < 64 ∧ (T.step kk (TabCert.botN d)).isSome)
+    {L : List ℕ} (hinc : incr L = true) (hm : lmask L = (vm a b &&& tk &&& bk)) :
+    L = T.conts a b k kk := by
+  obtain ⟨hsort, hlt, hvm⟩ := vlist_spec hvl ha hb
+  refine List.Pairwise.eq_of_mem_iff (pairwise_of_incr L hinc) (hsort.filter _) fun d => ?_
+  rw [← testBit_lmask, hm, Nat.testBit_and, Nat.testBit_and, hvm, Bool.and_eq_true, Bool.and_eq_true,
+    testBit_lmask, htk, hbk, conts, List.mem_filter, Bool.and_eq_true]
+  constructor
+  · rintro ⟨⟨hd, _, h1⟩, _, h2⟩
+    exact ⟨hd, h1, h2⟩
+  · rintro ⟨hd, h1, h2⟩
+    exact ⟨⟨hd, hlt d hd, h1⟩, hlt d hd, h2⟩
+
 /-- The mask comparison gives the continuation lists. -/
 theorem conts_of_mask {vm : ℕ → ℕ → ℕ} {tm bm : ℕ → ℕ} (hvl : T.vlistOK vm = true) {a b k kk : ℕ}
     (ha : a < 64) (hb : b < 64) (hk : T.stateOK tm bm k = true) (hkk : T.stateOK tm bm kk = true)

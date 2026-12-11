@@ -33,7 +33,8 @@ SHARD_MB = float(os.environ.get('SHARD_MB', 32))
 SUB = int(os.environ.get('SUB', 1024))
 BLOCK = int(os.environ.get('BLOCK', 1024))
 PER_FILE = int(os.environ.get('PER_FILE', 8))
-FAST = bool(os.environ.get('FAST'))
+SYM = bool(os.environ.get('SYM'))
+FAST = bool(os.environ.get('FAST')) or SYM
 INF = np.int64(1) << 62
 T0 = time.time()
 
@@ -197,6 +198,23 @@ def main(name, classes, cert, outdir, depth=4):
     log(f'{len(W_)} windows, K {K}, {PA.nverts} vertices, {len(PA.src)} edges')
     nverts = PA.nverts
 
+    if SYM:
+        # (2026-12-11) the orbit checker (GolDensity/StripSym): phi averaged over the symmetry group
+        # {1, s, v, sv} (exactly feasible: the edge set is invariant), D -> 4 D
+        import strip_sym as SY
+        perm_s = [SY.swap_pair(g) for g in range(16)]
+        perm_f = [SY.flip_pair(g) for g in range(16)]
+        ss, sv = SY.skeleton_map(tab, perm_s), SY.skeleton_map(tab, perm_f)
+        ar = np.arange(K)
+        assert (ss[ss] == ar).all() and (sv[sv] == ar).all() and (ss[sv] == sv[ss]).all()
+        ssv = ss[sv]
+        gs, gf = np.array(perm_s), np.array(perm_f)
+        phiD = phiD + phiD[ss][:, gs] - phiD[sv][:, gf] - phiD[ssv][:, gs[gf]]
+        D *= 4
+        assert (phiD[ss][:, gs] == phiD).all() and (phiD[sv][:, gf] == -phiD).all()
+        ts, tv = SY.vertex_maps(PA, ss, sv)
+        log(f'SYM: phi symmetrized, D {D}')
+
     # potentials: shortest paths from the start (eta = 0), as strips.lean_form
     st = PA.kind == 0                        # (int32 indices: the A3 product has 1.5e9 edges)
     s, t, c = PA.src[st], PA.dst[st], PA.c[st]
@@ -217,6 +235,21 @@ def main(name, classes, cert, outdir, depth=4):
     key = ((f << np.uint64(60)) | (PA.va[v2].astype(np.uint64) << np.uint64(54))
            | (PA.vb[v2].astype(np.uint64) << np.uint64(48)) | (PA.vk[v2].astype(np.uint64) << np.uint64(24))
            | PA.vkk[v2].astype(np.uint64))
+    if SYM:
+        # one vertex per orbit, the least key; every edge names its target's representative and the
+        # group element t (act t = S^(t & 1) V^(t >> 1)) carrying the target to it
+        keyv = np.zeros(nverts, dtype=np.uint64)
+        keyv[v2] = key
+        assert (d[ts] == d).all() and (d[tv] == d).all()
+        cand = np.stack([np.arange(nverts), ts, tv, ts[tv]])          # act 0, 1, 2, 3
+        tbest = np.argmin(keyv[cand], axis=0)
+        repv = cand[tbest, np.arange(nverts)]
+        isrep = np.zeros(nverts, dtype=bool)
+        isrep[v2] = repv[v2] == v2
+        log(f'SYM: {int(isrep.sum())} representatives of {len(v2)} vertices')
+        key = key[isrep[v2]]
+        v2 = v2[isrep[v2]]
+        del cand
     o = np.argsort(key, kind='stable')
     v2, key = v2[o], key[o]
     assert (np.diff(key) > 0).all()
@@ -228,7 +261,12 @@ def main(name, classes, cert, outdir, depth=4):
 
     # successors of the numbered vertices (sorted by letter), and of the '1' vertices
     e2 = (vt[s] == 3) | (vt[s] == 4)
-    es, ec, ej = num[s[e2]], c[e2].astype(np.int64), num[t[e2]]
+    if SYM:
+        e2 &= isrep[s]
+        es, ec, ej = num[s[e2]], c[e2].astype(np.int64), 4 * num[repv[t[e2]]] + tbest[t[e2]]
+        assert (num[repv[t[e2]]] >= 0).all()
+    else:
+        es, ec, ej = num[s[e2]], c[e2].astype(np.int64), num[t[e2]]
     assert (ej >= 0).all()
     oe = np.lexsort((ec, es))
     es, ec, ej = es[oe], ec[oe], ej[oe]
@@ -246,8 +284,8 @@ def main(name, classes, cert, outdir, depth=4):
     R1keys = sorted(R1)
     e1 = vt[s] == 2
     firsts = {}
-    for sv, cv, tv in zip(s[e1].tolist(), c[e1].astype(np.int64).tolist(), t[e1].tolist()):
-        firsts.setdefault(sv, []).append((cv, int(num[tv])))
+    for sv_, cv, tv_ in zip(s[e1].tolist(), c[e1].astype(np.int64).tolist(), t[e1].tolist()):
+        firsts.setdefault(sv_, []).append((cv, int(4 * num[repv[tv_]] + tbest[tv_]) if SYM else int(num[tv_])))
     first_lists = [sorted(firsts.get(vid1.get(r, -1), [])) for r in R1keys]
 
     # tables
@@ -270,8 +308,18 @@ def main(name, classes, cert, outdir, depth=4):
         tmask = np.bitwise_or.reduce(np.where(live[:, TOP], bits, np.uint64(0)), axis=1)
         bmask = np.bitwise_or.reduce(np.where(live[:, BOT], bits, np.uint64(0)), axis=1)
         flds = []
-        for g in range(16):
-            flds += [(tab[:, g] + 1, Wn), (phiD[:, g] + (1 << (Wp - 1)), Wp)]
+        if SYM:
+            Wk = max(1, (K - 1).bit_length())
+            for g in range(16):
+                nx = tab[:, g]
+                img = [np.where(nx >= 0, m_[np.maximum(nx, 0)], 0) for m_ in (ss, sv, ssv)]
+                flds += [(nx + 1, Wn)] + [(x_, Wk) for x_ in img] + [(phiD[:, g] + (1 << (Wp - 1)), Wp)]
+            flds += [(ss, Wk), (sv, Wk), (ssv, Wk)]
+            Wg = Wn + 3 * Wk + Wp
+        else:
+            for g in range(16):
+                flds += [(tab[:, g] + 1, Wn), (phiD[:, g] + (1 << (Wp - 1)), Wp)]
+            Wg = Wn + Wp
         T_sp = Table(f'{p}SP', flds + [(tmask, 64), (bmask, 64)])
         vmask = np.zeros(4096, dtype=np.uint64)
         for (a, b), ds in trip.items():
@@ -282,7 +330,7 @@ def main(name, classes, cert, outdir, depth=4):
     else:
         T_sp = Table(f'{p}SP', [((tab.ravel() + 1), Wn), (phiD.ravel() + (1 << (Wp - 1)), Wp)])
         assert T_sp.cb >= 4
-    We = max(1, (64 * nv).bit_length())
+    We = max(1, (64 * (4 if SYM else 1) * nv).bit_length())
     T_e0 = Table('probe', [(np.zeros(1, dtype=np.uint64), We)])
     ecb = T_e0.cb
     # chunk-aligned edge lists: a vertex's edges never straddle a chunk
@@ -320,13 +368,16 @@ def main(name, classes, cert, outdir, depth=4):
         FLD, ADD = 'NTree.rfld', (lambda a, b: f'(Nat.add ({a}) {b})')  # noqa: E731
         spw = rwalk(T_sp, 'k')
         spr = f'Nat.mul (Nat.mod k {1 << T_sp.cb}) {T_sp.W}'
-        spo = f'Nat.add ({spr}) (Nat.mul g {Wn + Wp})'
+        spo = f'Nat.add ({spr}) (Nat.mul g {Wg})'
+        ph_off = Wn + 3 * Wk if SYM else Wn                     # offset of phi in a (k, g) entry
         rw = rwalk(T_rec, 'i')
+        mo = 16 * Wg + (3 * Wk if SYM else 0)                     # offset of the masks in a state record
         ro = f'Nat.mul (Nat.mod i {1 << T_rec.cb}) {T_rec.W}'
         ew = rwalk(T_e, 'o')
         eline = (f'let e := NTree.rfld {ew} (Nat.mul (Nat.add (Nat.mod o {1 << T_e.cb}) t) {T_e.W}) {T_e.W}\n'
                  f'      (Nat.mod e 64, Nat.div e 64)')
     else:
+        ph_off = Wn
         FLD, ADD = 'NTree.fld', (lambda a, b: f'({a} + {b})')  # noqa: E731
         spw = T_sp.walk(f'k >>> {T_sp.cb - 4}')
         spo = f'((k % {1 << (T_sp.cb - 4)}) * 16 + g) * {T_sp.W}'
@@ -344,13 +395,54 @@ exact potentials over `D = {D}`, slack η = 0, level C = {C}/{D}.
 {nv} numbered product vertices, {len(E)} edges; the data is in {len(sw.names)} shard modules.
 '''
     fast_src = ''
-    if FAST:
+    first_thm = f'set_option maxHeartbeats 0 in\ntheorem {p}_first : {p}T.checkFirst = true := by decide +kernel'
+    if SYM:
+        Wh_ = Wh
+        sk_off = 16 * Wg
+        first_thm = '-- (the first step is checked with the orbit data, below)'
+        fast_src = f'''
+/-! The orbit data (`GolDensity/StripSym`): the state maps `sS`, `sV`, `sSV = sS ∘ sV`, the images
+`nS k g = sS n` etc. of the transitions `step k g = some n`, the letter and window masks, the
+potentials and weights biased to natural numbers. -/
+
+noncomputable def {p}Sym : SymData where
+  K := {K}
+  sS := fun k => NTree.rfld {spw} {ADD(spr, sk_off)} {Wk}
+  sV := fun k => NTree.rfld {spw} {ADD(spr, sk_off + Wk)} {Wk}
+  sSV := fun k => NTree.rfld {spw} {ADD(spr, sk_off + 2 * Wk)} {Wk}
+  nS := fun k g => NTree.rfld {spw} {ADD(spo, Wn)} {Wk}
+  nV := fun k g => NTree.rfld {spw} {ADD(spo, Wn + Wk)} {Wk}
+  nSV := fun k g => NTree.rfld {spw} {ADD(spo, Wn + 2 * Wk)} {Wk}
+  vm := fun a b => {fget(T_vm, "(a * 64 + b)")}
+  tm := fun k => NTree.rfld {spw} {ADD(spr, mo)} 64
+  bm := fun k => NTree.rfld {spw} {ADD(spr, mo + 64)} 64
+  hN := fun i => NTree.rfld {rw} {ADD(ro, 61)} {Wh_}
+  pN := fun k g => NTree.rfld {spw} {ADD(spo, ph_off)} {Wp}
+  Bp := 2 ^ ({Wp} - 1)
+
+theorem {p}_hN (i : ℕ) : {p}T.hv i = ({p}Sym.hN i : ℤ) - ((2 ^ ({Wh_} - 1) : ℕ) : ℤ) := NTree.fldZ_eq _ _ _
+theorem {p}_pN (k g : ℕ) : {p}T.phi k g = ({p}Sym.pN k g : ℤ) - ({p}Sym.Bp : ℤ) := NTree.fldZ_eq _ _ _
+
+/-- The state test (`{K}` states) and the vertex test on orbit representatives. -/
+noncomputable def {p}St : ℕ → Bool := {p}T.stateOKS {p}Sym
+noncomputable def {p}V : ℕ → Bool := {p}T.vertOKS {p}Sym
+
+set_option maxHeartbeats 0 in
+theorem {p}_first : {p}T.checkFirstS {p}Sym = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+theorem {p}_vlist : {p}T.vlistOK {p}Sym.vm = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+theorem {p}_winsym : {p}T.winSymOK = true := by decide +kernel
+'''
+    elif FAST:
         fast_src = f'''
 /-! The letter masks (`GolDensity/StripCheck3`): `{p}TM k`, `{p}BM k` the letters `d` with
 `step k (topN d)`, resp. `step k (botN d)`, defined; `{p}VM a b` the letters of `vlist a b`. -/
 
-noncomputable def {p}TM (k : ℕ) : ℕ := NTree.rfld {spw} {ADD(spr, 16 * (Wn + Wp))} 64
-noncomputable def {p}BM (k : ℕ) : ℕ := NTree.rfld {spw} {ADD(spr, 16 * (Wn + Wp) + 64)} 64
+noncomputable def {p}TM (k : ℕ) : ℕ := NTree.rfld {spw} {ADD(spr, mo)} 64
+noncomputable def {p}BM (k : ℕ) : ℕ := NTree.rfld {spw} {ADD(spr, mo + 64)} 64
 noncomputable def {p}VM (a b : ℕ) : ℕ := {fget(T_vm, "(a * 64 + b)")}
 
 /-- The state test (`{K}` states) and the vertex test with masks. -/
@@ -358,7 +450,7 @@ noncomputable def {p}St : ℕ → Bool := {p}T.stateOK {p}TM {p}BM
 
 /-- The potentials and weights biased to natural numbers (`TabCert2.stepN`). -/
 noncomputable def {p}HN (i : ℕ) : ℕ := NTree.rfld {rw} {ADD(ro, 61)} {Wh}
-noncomputable def {p}PN (k g : ℕ) : ℕ := NTree.rfld {spw} {ADD(spo, Wn)} {Wp}
+noncomputable def {p}PN (k g : ℕ) : ℕ := NTree.rfld {spw} {ADD(spo, ph_off)} {Wp}
 
 theorem {p}_hN (i : ℕ) : {p}T.hv i = ({p}HN i : ℤ) - ((2 ^ ({Wh} - 1) : ℕ) : ℤ) := NTree.fldZ_eq _ _ _
 theorem {p}_pN (k g : ℕ) : {p}T.phi k g = ({p}PN k g : ℤ) - ((2 ^ ({Wp} - 1) : ℕ) : ℤ) := NTree.fldZ_eq _ _ _
@@ -369,7 +461,7 @@ set_option maxHeartbeats 0 in
 theorem {p}_vlist : {p}T.vlistOK {p}VM = true := by decide +kernel
 '''
     first_lit = ',\n    '.join('[' + ', '.join(f'({a}, {b})' for a, b in lst) + ']' for lst in first_lists)
-    src = f'''import GolDensity.{"StripCheck3" if FAST else "StripCheck2"}
+    src = f'''import GolDensity.{"StripSym" if SYM else "StripCheck3" if FAST else "StripCheck2"}
 import GolDensity.NatTableFast
 {chr(10).join(f"import GolDensity.{n}" for n in sw.names)}
 
@@ -393,7 +485,7 @@ def {p}R1 : List (ℕ × ℕ × ℕ) := [{", ".join(f"({a}, {b}, {c_})" for a, b
 noncomputable def {p}T : TabCert2 where
   D := {D}
   step := fun k g => match {FLD} {spw} ({spo}) {Wn} with | 0 => none | n + 1 => some n
-  phi := fun k g => NTree.fldZ {spw} {ADD(spo, Wn)} {Wp}
+  phi := fun k g => NTree.fldZ {spw} {ADD(spo, ph_off)} {Wp}
   psi := fun _ => 0
   eta := 0
   C := {C}
@@ -414,8 +506,7 @@ noncomputable def {p}T : TabCert2 where
 set_option maxHeartbeats 0 in
 theorem {p}_start : {p}T.checkStart = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-theorem {p}_first : {p}T.checkFirst = true := by decide +kernel
+{first_thm}
 {fast_src}
 end StripRegular
 '''
@@ -456,6 +547,13 @@ end StripRegular
         return nb, files, [f'import GolDensity.{fprefix}{fi}' for fi in range(files)], chain
 
     if FAST:
+        if SYM:
+            edges_thm = (f'theorem {p}_edges : Edges ({p}T.certS {p}Sym) :=\n'
+                         f'  TabCert2.edges_of_sym (by decide) (by decide) {p}_start {p}_first {p}_hN {p}_pN {p}_vlist\n'
+                         f'    {p}_winsym {p}_supTo {p}_upTo')
+        else:
+            edges_thm = (f'theorem {p}_edges : Edges {p}T.cert :=\n'
+                         f'  TabCert2.edges_of_fast2 (by decide) {p}_start {p}_first {p}_hN {p}_pN {p}_vlist {p}_supTo {p}_upTo')
         nb, files, imports, chain = block_files(nv, f'{p}V', 'Vertex', f'{mod}Blk', p)
         nsb, sfiles, simports, schain = block_files(K, f'{p}St', 'State', f'{mod}SBlk', f'{p}s')
         open(os.path.join(outdir, f'{mod}Edges.lean'), 'w').write(f'''{chr(10).join(imports + simports)}
@@ -473,8 +571,7 @@ theorem {p}_supTo : TabCert2.UpTo {p}St {K} := by
 {chr(10).join(schain)}
   exact h{K}
 
-theorem {p}_edges : Edges {p}T.cert :=
-  TabCert2.edges_of_fast2 (by decide) {p}_start {p}_first {p}_hN {p}_pN {p}_vlist {p}_supTo {p}_upTo
+{edges_thm}
 
 end StripRegular
 ''')
