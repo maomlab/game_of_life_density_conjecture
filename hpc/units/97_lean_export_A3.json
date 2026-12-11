@@ -1,7 +1,7 @@
 {
  "id": "lean-export-A3",
  "kind": "strip-lean-export",
- "why": "Roadmap S.6d: the A3 sector theorem in Lean (162 classes, depth-4 skeleton x AC{5555, aaaa}, K = 3.66e6; ~1.8e8 product vertices, 1.49e9 edges). Step 1 of 4: export the exact certificate of unit 96 (runs/strip-eps3-A3) with search/strip_lean_export3.py in the orbit format (SYM=1, GolDensity/StripSym: phi averaged over the symmetry group, one vertex per orbit, per-state equivariance blocks; tested end to end on 69 + 0db6d), vectorized, data in ~600 shard modules of 32 MB, noncomputable defs; tested end to end on 69 + 0db6d and union I), the soundness modules (strip_lean_alive_export.py) and the density/sector modules, into GolDensity/ of the checkout, and the module manifest GolDensity/StripA3d4.manifest.json for units 98-100. Submit after 96 is exact. Expected ~8 h (the skeleton with the word factor took 3.3 h in unit 94), ~200 GB peak, ~19 GB of Lean source.",
+ "why": "Roadmap S.6d: the A3 sector theorem in Lean (162 classes, depth-4 skeleton x AC{5555, aaaa}, K = 3.66e6; ~1.8e8 product vertices, 1.49e9 edges). Step 1 of 4: export the exact certificate of unit 96 (runs/strip-eps3-A3) with search/strip_lean_export3.py in the orbit format (SYM=1, GolDensity/StripSym: phi averaged over the symmetry group, one vertex per orbit, per-state equivariance blocks; tested end to end on 69 + 0db6d), vectorized, data in ~600 shard modules of 32 MB, noncomputable defs; tested end to end on 69 + 0db6d and union I), the soundness modules (strip_lean_alive_export.py) and the density/sector modules, into GolDensity/ of the checkout, and the module manifest GolDensity/StripA3d4.manifest.json for units 98-100. Submit after 96 is exact. Expected ~8 h (the skeleton with the word factor took 3.3 h in unit 94), ~200-400 GB peak (union I's export: 2.4 GB for 8.8e6 edges, scaled to 1.49e9: hence 660 GB), ~19 GB of Lean source.",
  "params": {
   "name": "A3d4",
   "alive": "A3a",
@@ -19,7 +19,7 @@
  "resources": {
   "partition": "bigmem",
   "cpus": 8,
-  "mem_gb": 400,
+  "mem_gb": 660,
   "hours": 16,
   "image": "compute"
  }
