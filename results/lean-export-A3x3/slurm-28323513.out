@@ -1,0 +1,9 @@
+host lh2500.arc-ts.umich.edu; job 28323513; commit 567c67b7e0511912f1794d8e7b1bcc2445270a0d; started 2026-12-12T12:58:23Z
+[       0s] unit lean-export-A3x3 (strip-lean-export) started
+[       0s] job deadline in 4.0 h
+[    8076s] export: exit 0 (8072s)
+[    8076s] sector: exit 0 (0s)
+[    8078s] manifest GolDensity/StripA3x3d4.manifest.json: 345 shards, 4215 block files, 12.13 GB of source
+[    8078s] unit finished: ok = True, complete = True (8078s)
+ok
+unit state: complete (exit code 0); finished 2026-12-12T15:13:10Z
