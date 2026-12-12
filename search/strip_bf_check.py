@@ -4,7 +4,7 @@ warm start).  Weight of a step edge: D chi - phi(kk, BOT c) + phi(k, TOP c) (chi
 the certificate holds (max cycle mean <= 0, eta = 0) iff the longest-path relaxation from 0 reaches a
 fixed point.
 
-usage: [WORDS=5555,aaaa] [DEPTH=4] python3 search/strip_bf_check.py CLASSES.json CERT_exact.npz [MAX_SWEEPS]"""
+usage: [WORDS=5555,aaaa] [DEPTH=4] [BONUS_CLASSES=HEX,... BONUS_SCALE=b] python3 search/strip_bf_check.py CLASSES.json CERT_exact.npz [MAX_SWEEPS]"""
 import json
 import os
 import sys
@@ -29,8 +29,14 @@ assert PA.K == phiD.shape[0], (PA.K, phiD.shape)
 TOP, BOT = S._topbot()
 st = PA.kind == 0
 s, t, c = PA.src[st].astype(np.int64), PA.dst[st].astype(np.int64), PA.c[st]
-chi = PA.chi[st]
-w = np.where(chi != 127, chi.astype(np.int64) * D, 0) - phiD[PA.kk[st], BOT[c]] + phiD[PA.k[st], TOP[c]]
+chi = PA.chi[st].astype(np.int64)
+if os.environ.get('BONUS_CLASSES'):   # (2026-12-12, F.1) the defect-cost form b chi + 1[window in X]
+    b_ = int(os.environ.get('BONUS_SCALE', '1'))
+    bx_ = np.unique(pairwin.canon_table()[[int(x, 16) for x in os.environ['BONUS_CLASSES'].split(',')]])
+    on_ = np.isin(S.edge_window_classes(PA, W)[st], bx_) & (chi != 127)
+    chi = np.where(chi != 127, b_ * chi + on_, 127)
+    print(f'BONUS: weights from {b_} chi + 1 on {int(on_.sum())} window edges (classes {",".join(hex(int(x)) for x in bx_)})', flush=True)
+w = np.where(chi != 127, chi * D, 0) - phiD[PA.kk[st], BOT[c]] + phiD[PA.k[st], TOP[c]]
 print(f'{len(classes)} classes, {len(W)} windows, K {PA.K}, {PA.nverts} vertices, {len(s)} step edges, D {D} '
       f'({time.time() - t0:.0f}s)', flush=True)
 h = np.zeros(PA.nverts, dtype=np.int64)

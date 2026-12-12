@@ -11,8 +11,8 @@ Writes OUT_classes.json (the 69 + group representatives, for STRIP_CLASSES of th
 in case 1, OUT_exact.npz directly.
 The base (default: the 69 classes and their exact certificate) can be any certified union:
 BASE_CLASSES=..._classes.json BASE_CERT=..._exact.npz.
-BONUS_CLASSES=HEX[,HEX...] BONUS_SCALE=b (2026-12-12, F.1): certify b * chi + 1[window in those classes]
-instead of chi, i.e. the defect cost kappa >= 1/b [SR def:kappa] (no carry-over).
+BONUS_CLASSES=HEX[,HEX...] BONUS_SCALE=b (2026-12-12, F.1): certify chi + (1/b) 1[window in those classes]
+(exactly: b chi + 1[X]) instead of chi, i.e. the defect cost kappa >= 1/b [SR def:kappa] (no carry-over).
 usage: python3 search/strip_group_cert.py OUT.npz CLASS_HEX[+CLASS_HEX...] [THRESH]"""
 import collections
 import json
@@ -99,23 +99,20 @@ if ok:
 
 PA = S.build_product_arrays(W, sk)
 BOX = 1e3                            # box on the LP variables (phi, h, C)
+BONUS_B, BONUS_ON = None, None
 if os.environ.get('BONUS_CLASSES'):
-    # (2026-12-12, F.1 / [SR def:kappa]) the modified excess b * chi + 1[window in X], X = BONUS_CLASSES
-    # (hex, comma-separated), b = BONUS_SCALE: an exact eta = 0 certificate for it proves the defect cost
-    # kappa(X) >= 1/b relative to the rest of the window set (all integer: chi is in {-1, 0, 1}).  The
-    # symmetries of SYM map windows within their class, so the mask is invariant under them
+    # (2026-12-12, F.1 / [SR def:kappa]) the modified excess chi + (1/b) 1[window in X], X = BONUS_CLASSES
+    # (hex, comma-separated), b = BONUS_SCALE.  The LP is solved in the original units (the slack scales of
+    # the eps-interior and PDHG solves are unchanged); the rounding and the exact check get the integer form
+    # b chi + 1[X] with phi, h, psi, C scaled by b.  An exact eta = 0 certificate proves the defect cost
+    # kappa(X) >= 1/b relative to the rest of the window set.  The symmetries of SYM map windows within
+    # their class, so the mask is invariant under them
     bx_ = np.unique(pairwin.canon_table()[[int(x, 16) for x in os.environ['BONUS_CLASSES'].split(',')]])
-    b_ = int(os.environ.get('BONUS_SCALE', '1'))
+    BONUS_B = int(os.environ.get('BONUS_SCALE', '1'))
     cl_ = S.edge_window_classes(PA, W)
-    hx_ = (PA.kind == 0) & (PA.chi != 127)
-    on_ = hx_ & np.isin(cl_, bx_)
-    chi_ = PA.chi.astype(np.int32)     # (int32: b chi leaves int8 for b > 126; 127 stays "no window")
-    chi_[hx_] = b_ * chi_[hx_] + on_[hx_]
-    assert not (chi_[hx_] == 127).any(), 'BONUS_SCALE makes a window excess equal to the sentinel 127'
-    PA.chi = chi_
-    BOX = 1e3 * b_                     # the potentials scale with b
-    print(f'BONUS: chi -> {b_} chi + 1 on {int(on_.sum())} of {int(hx_.sum())} window edges '
-          f'(classes {",".join(hex(int(x)) for x in bx_)}): eta = 0 proves kappa >= 1/{b_}', flush=True)
+    BONUS_ON = (PA.kind == 0) & (PA.chi != 127) & np.isin(cl_, bx_)
+    print(f'BONUS: chi + 1/{BONUS_B} on {int(BONUS_ON.sum())} of {int(((PA.kind == 0) & (PA.chi != 127)).sum())} '
+          f'window edges (classes {",".join(hex(int(x)) for x in bx_)}): eta = 0 proves kappa >= 1/{BONUS_B}', flush=True)
 TOP, BOT = S._topbot()
 m, n = PA.nedges, PA.nverts
 step = PA.kind == 0
@@ -142,6 +139,8 @@ vals += [-np.ones(len(et)), np.ones(len(et))]
 rows.append(np.array([m, m])); cols.append(np.array([o_h + 1, 1])); vals.append(np.array([-1.0, -1.0]))
 A = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(m + 1, nvar))
 rhs = np.concatenate([np.where(hasx, -PA.chi.astype(np.float64), 0.0), [0.0]])
+if BONUS_B is not None:
+    rhs[:m][BONUS_ON] -= 1.0 / BONUS_B
 lo, hi = np.full(nvar, -BOX), np.full(nvar, BOX)
 lo[o_h] = hi[o_h] = 0.0
 lo[0] = hi[0] = 0.0
@@ -308,6 +307,13 @@ phi = np.zeros((K, 16))
 phi[kk_, gg] = x[o_phi:o_psi]
 psi = np.zeros(K)
 psi[keys_psi] = x[o_psi:]
-np.savez_compressed(out, phi=phi, psi=psi, h=x[o_h:o_h + n], dual=-np.asarray(res.ineqlin.marginals)[:m], eta=0.0,
-                    C=x[1], src=PA.src, dst=PA.dst, kind=PA.kind, k=PA.k, kk=PA.kk, c=PA.c, chi=PA.chi, nverts=n)
+hv, Cv, chiv = x[o_h:o_h + n], x[1], PA.chi
+if BONUS_B is not None:              # the integer form for the rounding: b chi + 1[X], potentials times b
+    phi, psi, hv, Cv = phi * BONUS_B, psi * BONUS_B, hv * BONUS_B, Cv * BONUS_B
+    chiv = PA.chi.astype(np.int32)
+    hx_ = (PA.kind == 0) & (PA.chi != 127)
+    chiv[hx_] = BONUS_B * chiv[hx_] + BONUS_ON[hx_]
+    assert not (chiv[hx_] == 127).any(), 'BONUS_SCALE makes a window excess equal to the sentinel 127'
+np.savez_compressed(out, phi=phi, psi=psi, h=hv, dual=-np.asarray(res.ineqlin.marginals)[:m], eta=0.0,
+                    C=Cv, src=PA.src, dst=PA.dst, kind=PA.kind, k=PA.k, kk=PA.kk, c=PA.c, chi=chiv, nverts=n)
 strip_g3_exact.main(out, 'exact', thresh, 25)

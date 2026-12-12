@@ -1076,7 +1076,8 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
     2026-12-09): runs search/strip_group_cert.py (carry-over of the base certificate's phi; if that
     fails, the eta = 0 LP with zero objective by interior point and exact rounding on its tight edges).
     params: base_classes, base_cert (paths relative to the repository, or "runs:<unit id>/<file>"), group ("hex+hex+..."),
-    name (output stem), fallback ("center"), skip_restricted (true).  The interior-point solve cannot
+    name (output stem), fallback ("center"), skip_restricted (true), depth (4), bonus_classes and
+    bonus_scale b (2026-12-12: the defect-cost certificate kappa(X) >= 1/b, F.1).  The interior-point solve cannot
     resume: submit as one long job.  A previous run with an exact certificate in the directory is final."""
     root = _repo_root(params)
     name = params.get("name", "union")
@@ -1107,6 +1108,12 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
         env["EPS3_EPS"] = str(params.get("eps3_eps", 1e-4))
         env["EPS3_THETA"] = str(params.get("eps3_theta", 100))
         env["EPS3_N1"] = str(params.get("eps3_n1", 8192))
+    if params.get("bonus_classes"):       # (2026-12-12, F.1 [SR def:kappa]) certify b * chi + 1[window in X]:
+        bc = params["bonus_classes"]      # an exact eta = 0 certificate proves the defect cost kappa(X) >= 1/b
+        env["BONUS_CLASSES"] = bc if isinstance(bc, str) else ",".join(bc)
+        env["BONUS_SCALE"] = str(int(params.get("bonus_scale", 1)))
+    if params.get("depth"):               # extension depth (default 4; != 4 skips the carry-over)
+        env["DEPTH"] = str(int(params["depth"]))
     if params.get("series", 0):           # Fourier-Motzkin series reduction of the folded LP (D2: IPM 139 s -> 20 s at 8,
         env["SERIES"] = str(int(params["series"]))   # exact in round 0; but the IPM stalled at union I scale: off by default)
     cmd = [sys.executable, str(root / "search" / "strip_group_cert.py"), str(out), params["group"],
