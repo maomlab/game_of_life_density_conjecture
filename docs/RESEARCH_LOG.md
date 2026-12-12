@@ -18,9 +18,13 @@ with standard axioms.
     −18 202 → −9 250 → −829 → +1.000 ε₂ in 5 rounds (C 3.33 → 3.57 M rows), 21 min.
   - Exact rounding in round 0: |T̂| = 101 261, rank 65 616, denominator 2^25, **exact slack 0 on
     all 1 065 019 872 cycle edges**. 2.4 h in all. Certificate `runs/strip-eps3-A3x3/union_A3x3_eps3_exact.npz`.
-- The other 468 outside classes were filtered against the 162 (A3 ∪ {0x09d4e}); against the 165 the
-  depth-0 list is the same 468 (`hpc/units/data/A3x3_glue_on_cycle0.json`), and the depth-1–3 filter is
-  being rerun. (Jointly, several outside classes may still form cycles: the cycle
+- **The filter against the 165** (`search/logs/strip_cycle_filter_A3x3.jsonl`): at depth 0 the same
+  468 outside classes lie on cycles (`hpc/units/data/A3x3_glue_on_cycle0.json`); at depth 1, 13 (three
+  of them new against the 162: 0x057e9, 0x0cb69, 0x0d7e9); at depth 2, 4 (01abc, 057e8, 057e9, 0d7e9);
+  **at depth 3, none** (≈ 3 min, 9.4 GB a class). So **every one of the 2 938 classes outside the 165
+  has frequency 0 in every configuration with windows in the 165 plus that class**: the 165 are closed
+  under adding one class. Several outside classes together are not covered (F.0: the cycle core
+  of the full set). (Jointly, several outside classes may still form cycles: the cycle
   core of the full set, F.0 below.)
 - Lean: units `104`–`107`, the chain of `97`–`100` with names `A3x3d4` / `A3x3a`. Not local: the
   export alone builds 2.2·10⁸ product vertices (unit 97 ran on a 660 GB node).
