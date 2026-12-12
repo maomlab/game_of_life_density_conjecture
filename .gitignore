@@ -80,3 +80,9 @@ search/torus/p2cache/
 search/logs/p2_critical_w*_p*.npz
 csrc/rotorfree_check
 bin/
+
+# The A3 Lean export (unit 97: 12 GB of generated modules, written into the cluster checkout;
+# regenerate with the strip-lean-export unit; the manifest is kept in results/lean-export-A3/)
+GolDensity/StripA3d4*.lean
+GolDensity/StripA3a*.lean
+GolDensity/StripA3d4.manifest.json

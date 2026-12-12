@@ -1,0 +1,35 @@
+[memo] extension_skeleton: built in 340s
+[memo] extension_skeleton: built in 0s
+[memo] product_skeleton: built in 0s
+[memo] product_skeleton: built in 0s
+[memo] with_words_env: built in 0s
+[memo] skeleton_table: built in 440s
+[   1524s] 1721 windows, K 3659951, 223387160 vertices, 1488343397 edges
+[   2309s] SYM: phi symmetrized, D 134217728
+[   3902s]   sweep 50: 223134948 reached
+[   5193s]   sweep 100: 223387158 reached
+[   6491s]   sweep 150: 223387158 reached
+[   6854s] Bellman-Ford: fixed point after 164 sweeps
+[   6902s] SYM: 107380264 representatives of 223387104 vertices
+[   7171s] 107380264 numbered vertices, 619412855 edges, max degree 23, C 805946503525
+[   7199s] E padded 619412855 -> 627215086; widths SP 2226 Rec 139 E 35; chunk entries SP 4 Rec 64 E 256
+[   7199s]   A3d4VOff: 5 chunks, depth 3
+[   7199s]   A3d4VE: 1 chunks, depth 0
+[   7229s]   A3d4SP: 914988 chunks, depth 20
+[   7304s]   A3d4Rec: 1677817 chunks, depth 21
+[   7407s]   A3d4E: 2450059 chunks, depth 22
+[   7407s]   A3d4VMask: 16 chunks, depth 4
+[   7421s] StripA3d4: 352 shards, 104864 vertex blocks in 3277 files, 3575 state blocks in 112 files
+[memo] extension_skeleton: built in 1s
+[memo] skeleton_table: built in 0s
+[memo] extension_skeleton: built in 0s
+[memo] skeleton_table: built in 0s
+[memo] extension_skeleton: built in 5s
+[memo] skeleton_table: built in 1s
+[memo] skeleton_table: built in 6s
+product 3659951 states; up automata d1: 1067, d2: 5346, d3: 49792, d4: 384570 (14s)
+simulation depth 1: 6182 joint states, 12965 edges (19s)
+simulation depth 2: 33266 joint states, 151528 edges (26s)
+simulation depth 3: 635063 joint states, 3546510 edges (38s)
+simulation depth 4: 8010933 joint states, 47488955 edges (191s)
+StripA3aData: 627.5 MB; 6032 blocks in 754 files (205s)
