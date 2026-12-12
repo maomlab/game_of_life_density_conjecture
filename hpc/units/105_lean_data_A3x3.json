@@ -1,0 +1,22 @@
+{
+ "id": "lean-data-A3x3",
+ "kind": "lean-blocks",
+ "why": "Roadmap S.6d/F.1: the sector theorem in Lean for A3 + {019ad, 02699, 08fa3} (165 classes, unit 103 exact: depth-4 skeleton x AC{5555, aaaa}, K = 3 761 520, 1.51e9 product edges, 1.07e9 on cycles). It contains the A3 theorem (units 97-100). Same chain as 97-100, with names A3x3d4 / A3x3a; Step 2 of 4: elaborate the data shards (in parallel, 22 at a time; ~2 min each) and the top data modules (StripA3x3d4: tables, start checks; StripA3x3aData: soundness data). Submit after 104. Expected ~1-2 h.",
+ "params": {
+  "manifest": "GolDensity/StripA3x3d4.manifest.json",
+  "omit": [
+   "blocks",
+   "tops"
+  ],
+  "shard_jobs": 22,
+  "jobs": 22,
+  "threads": 1
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 24,
+  "mem_gb": 660,
+  "hours": 8,
+  "image": "lean"
+ }
+}

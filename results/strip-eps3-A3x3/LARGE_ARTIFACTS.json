@@ -1,0 +1,20 @@
+[
+ {
+  "file": "union_A3x3_eps3.npz",
+  "bytes": 7249173149,
+  "sha256": "843c071db58ed2a8344d9b7272e21d74253ee79a0f57b60902e9c3267304cdad",
+  "location": "/Users/maom/opt/game_of_life_density_conjecture/runs/strip-eps3-A3x3/union_A3x3_eps3.npz"
+ },
+ {
+  "file": "union_A3x3_eps3_exact.npz",
+  "bytes": 57395579,
+  "sha256": "aac237bd7f4da7f9e3bc2b780f2dac48d77e5752a1bccfa801e6a4772029a200",
+  "location": "/Users/maom/opt/game_of_life_density_conjecture/runs/strip-eps3-A3x3/union_A3x3_eps3_exact.npz"
+ },
+ {
+  "file": "union_A3x3_eps3_lpx.npy",
+  "bytes": 1973244896,
+  "sha256": "c39972cd2401bb766e433d322ed5193f978e00f35189558ab9c3ef7d01c21a67",
+  "location": "/Users/maom/opt/game_of_life_density_conjecture/runs/strip-eps3-A3x3/union_A3x3_eps3_lpx.npy"
+ }
+]

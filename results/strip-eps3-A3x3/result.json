@@ -1,0 +1,69 @@
+{
+ "unit": {
+  "id": "strip-eps3-A3x3",
+  "kind": "strip-union",
+  "why": "Roadmap F.1: the defect spectrum relative to A3. Of the 471 admissible classes outside the certified 162 that lie on cycles with them at depth 0, only 0x019ad, 0x02699 and 0x08fa3 still read cycle edges of the depth-3 product of A3 + c (search/strip_cycle_filter.py, 2026-12-11; 457 drop at depth 1, 11 more at depth 2-3: those have frequency 0 in every A3 + c configuration). This is the A3 run of unit 96 with the three added: if exact, the sector theorem holds for 165 classes and the three have kappa >= 0 (the next step is their bonus LPs); if eta > 0, the dual fake shows the defect. Base: unit 96's classes (the carry is skipped, so the base certificate is not read beyond its class list). Same resources and solve as 96 (2.3 h there, K 3.66e6; expect a little more). One job, not resumable.",
+  "params": {
+   "base_classes": "runs:strip-eps3-A3/union_A3_eps3_classes.json",
+   "base_cert": "runs:strip-eps3-A3/union_A3_eps3_exact.npz",
+   "group": "019ad+02699+08fa3",
+   "name": "union_A3x3_eps3",
+   "fallback": "center",
+   "skip_restricted": true,
+   "skip_carry": true,
+   "scc_only": true,
+   "sym": true,
+   "series": 0,
+   "words": "5555,aaaa",
+   "eps3": true,
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797122507.0,
+   "_job_seconds": 86397.6991610527
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 16,
+   "mem_gb": 900,
+   "hours": 24
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.146.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-12T00:41:49Z",
+  "slurm_job": "28322328",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "299e6f42149d4a5d39824adb079ec3af03d70525",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "returncode": 0,
+  "certified": true,
+  "exact": "union_A3x3_eps3_exact.npz",
+  "classes": "union_A3x3_eps3_classes.json",
+  "tail": [
+   "  mod-p elimination: 50000 pivots, max row 467 (5s)",
+   "  mod-p elimination: 55000 pivots, max row 519 (6s)",
+   "  mod-p elimination: 60000 pivots, max row 569 (6s)",
+   "  mod-p elimination: 65000 pivots, max row 569 (7s)",
+   "rank 65616 (h pivots 56046, phi pivots 9570); max row length 569 (372s)",
+   "exact solve done: common denominator 2^25.0; max |change| on T^ letters 7.62e-07 (395s)",
+   "round 0: |T^| = 101261; EXACT slack 0 = 0.000e+00 (target 0; certified True) (584s)",
+   "EXACT certificate with eta = 0 found and saved"
+  ]
+ },
+ "seconds": 8504.84182214737
+}

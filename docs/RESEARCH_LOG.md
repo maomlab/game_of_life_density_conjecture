@@ -8,6 +8,24 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-11 (night, later): A3 + the three is exact (unit 103, F.1)
+
+- **Unit 103 (job 28322328): exact η = 0 for A3 + {0x019ad, 0x02699, 0x08fa3}**, the 165 classes
+  that are all of the 471 outside classes reading a cycle edge of the depth-3 product with A3
+  (entry below). Depth 4 × AC{5555, aaaa}: K = 3 761 520, 1 506 324 701 product edges (1 065 019 872
+  on cycles), folded LP 504 672 531 rows × 106 115 663 columns, 2.02·10⁹ nonzeros, one H200.
+  - Phase 1: 8 192 iterations (KKT 1.86). Phase 2 with row generation: min slack off T̂ −36 699 →
+    −18 202 → −9 250 → −829 → +1.000 ε₂ in 5 rounds (C 3.33 → 3.57 M rows), 21 min.
+  - Exact rounding in round 0: |T̂| = 101 261, rank 65 616, denominator 2^25, **exact slack 0 on
+    all 1 065 019 872 cycle edges**. 2.4 h in all. Certificate `runs/strip-eps3-A3x3/union_A3x3_eps3_exact.npz`.
+- So **every class outside the 165 has frequency 0 next to them, one class at a time**: the 468
+  others by the cycle filter. (Jointly, several outside classes may still form cycles: the cycle
+  core of the full set, F.0 below.)
+- Lean: units `104`–`107`, the chain of `97`–`100` with names `A3x3d4` / `A3x3a`. Not local: the
+  export alone builds 2.2·10⁸ product vertices (unit 97 ran on a 660 GB node).
+- Unit 97 (A3 export) finished in 2.1 h, inside one 4 h job: 352 shards, 4 143 block files, 12.2 GB
+  of source; the generated modules are git-ignored.
+
 ## 2026-12-11 (night, late): which classes can appear next to A3 at all (F.1)
 
 - **Cycle filter** (`search/strip_cycle_filter.py`): for each class c, the depth-d product graph of

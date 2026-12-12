@@ -86,3 +86,6 @@ bin/
 GolDensity/StripA3d4*.lean
 GolDensity/StripA3a*.lean
 GolDensity/StripA3d4.manifest.json
+GolDensity/StripA3x3d4*.lean
+GolDensity/StripA3x3a*.lean
+GolDensity/StripA3x3d4.manifest.json

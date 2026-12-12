@@ -13,8 +13,8 @@ up, run, and bring results back starts at "One-time setup".
 The source is the `runs/` sync of 2026-12-10 (units `72`, `93` and `94` ingested) and the local work
 since; `ROADMAP.md` has the mathematics. **The main line is the A3 sector theorem (ROADMAP S.6).**
 **`96` came back exact (2026-12-11, evening): the A3 certificate exists. The Lean chain:
-`97` (submitted) → `98` → `99a`–`99d` (together) → `100`** (see "Submit"). **`103`** (A3 + the three
-classes that stay on cycles with it) can go to a GPU node at any time.
+`97` (submitted) → `98` → `99a`–`99d` (together) → `100`** (see "Submit"). **`103` came back exact** (165 classes); its Lean chain is `104` → `105` → `106a`–`106d` → `107`,
+independent of `97`–`100` (separate module names), and its theorem contains A3's.
 
 ### What came back (2026-12-11, evening)
 
@@ -103,7 +103,11 @@ classes that stay on cycles with it) can go to a GPU node at any time.
 | `98_lean_data_A3` | lean-blocks | bigmem | 24 CPUs, 660 GB, 8 h | one job, after `97` | step 2: the data shards, 22 at a time (~2 min each), then the top data modules |
 | `99a`–`99d_lean_blocks_A3_*` | lean-blocks | bigmem | 24 CPUs, 660 GB, 24 h each | **all four together**, after `98`; `--max-hours` chains are fine (resumable) | step 3: the kernel checks, every fourth block file each (`blocks_slice`). ~15–25 CPU-h each from the measured orbit-format rates (union I: 4.2 ms a representative, S.6d); the first hours will calibrate |
 | `100_lean_tops_A3` | lean-blocks | bigmem | 4 CPUs, 200 GB, 8 h | after all four `99` parts are complete | step 4: `StripA3d4Edges`, the soundness, density, classes and sector modules, and the axiom audit of `A3d4_sector_density_half` |
-| `103_strip_eps3_A3x3` | strip-union | gpu | 1 H200, 16 CPUs, 900 GB, 24 h | one job, any time (independent of the Lean chain) | F.1, the spectrum relative to A3: unit `96` with `0x019ad`, `0x02699`, `0x08fa3` added (165 classes), the only classes outside the certified 162 that still read cycle edges of the depth-3 product with them (`search/strip_cycle_filter.py`: 457 of 471 drop at depth 1, 11 more at depth 2–3; those have frequency 0 next to A3). Exact: the sector theorem holds for 165 classes; η > 0: the fake shows the defect. Base `runs:strip-eps3-A3/` |
+| `103_strip_eps3_A3x3` | strip-union | gpu | 1 H200, 16 CPUs, 900 GB, 24 h | **done** (exact, 2026-12-11) | A3 + 0x019ad, 0x02699, 0x08fa3 (165 classes): **exact η = 0**, K = 3 761 520, 1.07·10⁹ cycle edges, round 0 (|T̂| = 101 261), 2.4 h |
+| `104_lean_export_A3x3` | strip-lean-export | bigmem | 8 CPUs, 660 GB, 16 h | one job (2.1 h for A3 in `97`) | step 1 of 4 of the 165-class sector theorem in Lean: as `97` with `103`'s certificate; modules `StripA3x3d4*`, `StripA3x3a*` (git-ignored), manifest `GolDensity/StripA3x3d4.manifest.json` |
+| `105_lean_data_A3x3` | lean-blocks | bigmem | 24 CPUs, 660 GB, 8 h | after `104` | step 2, as `98` |
+| `106a`–`106d_lean_blocks_A3x3_*` | lean-blocks | bigmem | 24 CPUs, 660 GB, 24 h each | all four together, after `105` | step 3, as `99a`–`99d` |
+| `107_lean_tops_A3x3` | lean-blocks | bigmem | 4 CPUs, 200 GB, 8 h | after all four `106` parts | step 4, as `100`: the axiom audit of `A3x3d4_sector_density_half`, which contains the A3 theorem |
 | ~~`94_strip_union_A3`~~ | | | | **do not resubmit** | OOM at 900 GB after the fold (above); replaced by `96` |
 
 ### Running units: keep, finish or cancel

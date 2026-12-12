@@ -1,0 +1,26 @@
+{
+ "id": "lean-blocks-A3x3-3",
+ "kind": "lean-blocks",
+ "why": "Roadmap S.6d/F.1: the sector theorem in Lean for A3 + {019ad, 02699, 08fa3} (165 classes, unit 103 exact: depth-4 skeleton x AC{5555, aaaa}, K = 3 761 520, 1.51e9 product edges, 1.07e9 on cycles). It contains the A3 theorem (units 97-100). Same chain as 97-100, with names A3x3d4 / A3x3a; Step 3 of 4, part 4 of 4: kernel-check every fourth block file (blocks_slice [3, 4]), 22 at a time. The four parts are independent: submit them together after 105 (they only read the data modules). Expected ~20-25 CPU-h each in the orbit format (unit 104 with sym; calibrated on union I: 4.2 ms a representative, 5.0 ms a state block entry, built end to end 2026-12-11). Resumable: chain with --max-hours.",
+ "params": {
+  "manifest": "GolDensity/StripA3x3d4.manifest.json",
+  "omit": [
+   "shards",
+   "pre",
+   "tops"
+  ],
+  "blocks_slice": [
+   3,
+   4
+  ],
+  "jobs": 22,
+  "threads": 1
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 24,
+  "mem_gb": 660,
+  "hours": 24,
+  "image": "lean"
+ }
+}
