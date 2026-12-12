@@ -1,0 +1,17 @@
+{
+ "id": "strip-ext-core402-d2",
+ "kind": "strip-ext-depth",
+ "why": "Roadmap F.0/F.2 (2026-12-12): do cooperating defects create worse fakes than the sector at shallow depth? The 402 classes = the depth-2 joint cycle core of the 165 certified classes plus the 468 outside classes on cycles with them at depth 0 (163 of the 165 and 239 outside classes; search/strip_cycle_core.py). Uncoupled eta with the depth-2 extension automata, compared with A3 at depth 2 (unit 87: LP 0.012498, exact slack 0.0125007). Equal: the binding fakes at depth 2 stay in the sector even with all cooperating defects present, which supports a two-tier certificate (deep sector tier, shallow defect tier). Larger: decode the dual, a defect fake. Size (local build): K = 874 252 skeleton states, 4.99e7 product vertices, 3.67e8 edges (about twice unit 87's depth 3, which timed out in PDHG): unit 87 needed 677 s of PDHG at depth 2 (9.8e6 edges); 37x larger here, so the tolerance is 1e-5 and the cap 150 000 iterations (the comparison needs ~1e-4; the exact cycle-mean slack is a certified upper bound either way).",
+ "params": {
+  "window": "classes:data/A3x3p468_core402_d2.json",
+  "depths": [2],
+  "method": "mfpdhg:1e-5:150000"
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 500,
+  "hours": 24
+ }
+}

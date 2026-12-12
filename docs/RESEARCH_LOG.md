@@ -29,10 +29,12 @@ with standard axioms.
   all windows outside the 165 1/13, the 239 cooperating classes alone 0.0129. The worst depth-0 fakes
   of the full set are already in the sector.
 - **The 239 cooperating defect classes alone have no wide strips**: with η allowed below 0
-  (`solve_arrays(eta_lo=...)`, new), depth 1 and 2 give η = −1, the floor (C = 4). A configuration whose
-  windows are all defects is bounded in width, so defects occur only as clusters inside sector content
-  (they include no vacuum). The Peierls question is therefore the cost of a cluster relative to the
-  sector certificate (the κ LP on 165 ∪ X), not a defect-only bound.
+  (`solve_arrays(eta_lo=...)`, new), depth 1 and 2 give η = −1, the floor (C = 4). So a strip in which
+  every window, including those of the extension rows, is a defect has bounded width (the 239 include no
+  vacuum). This bounds defect-only *bands* (row pair plus one row above and below), not defect runs
+  in one row: a long horizontal run of defects is possible when the neighbouring rows hold sector
+  windows. Defects can be lines (domain walls), not 2-D regions. The Peierls question is therefore the
+  cost of defects relative to the sector certificate (the κ LP on 165 ∪ X), not a defect-only bound.
 - **η at depth 1 (up × down, uncoupled)**: the 165, 0.014938 (K 3 371, 2.1·10⁵ product edges).
 
 ## 2026-12-11 (night, later): A3 + the three is exact (unit 103, F.1)

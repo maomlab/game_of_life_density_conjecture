@@ -1186,11 +1186,13 @@ def _finish_arrays(PA, method, m, n, K, o_h, o_phi, o_psi, nvar, gtop, gbot, ste
 
 
 def solve_arrays(PA: ProductArrays, eta=None, C_weight: float = 1e-4, bound: float = 1e3,
-                 method: str = "pdhg", eta_lo: float = 0.0) -> StripCert:
+                 method: str = "pdhg", eta_lo: float = 0.0, bonus=None) -> StripCert:
     """The uncoupled strip LP of ``solve``, assembled with numpy from a ``ProductArrays`` (no Python
     loop over edges), for products beyond 10^7 edges.  Same variables and rows as ``solve``.
     ``eta_lo < 0`` lets eta go negative: the gap of a window set without density-1/2 configurations
-    (F.2, 2026-12-12: the defect-only worlds)."""
+    (F.2, 2026-12-12: the defect-only worlds).  ``bonus`` (a boolean mask over the product edges; eta
+    must be given): the defect-cost LP [SR def:kappa], maximize t in [0, 1] such that the excess
+    chi + t on the masked edges still has slack eta; t is returned as ``cert.t``."""
     TOP, BOT = _topbot()
     m, n, K = PA.nedges, PA.nverts, PA.K
     step = PA.kind == 0
@@ -1237,6 +1239,13 @@ def solve_arrays(PA: ProductArrays, eta=None, C_weight: float = 1e-4, bound: flo
         lo[0], hi[0] = eta_lo, 1.0
     else:
         lo[0] = hi[0] = eta
+    if bonus is not None:
+        assert eta is not None, "the bonus LP needs a fixed eta"
+        bm = np.flatnonzero(np.asarray(bonus, dtype=bool) & hasx)
+        A = sp.hstack([A, sp.csr_matrix((np.ones(len(bm)), (bm, np.zeros(len(bm), dtype=np.int64))),
+                                        shape=(m + 1, 1))]).tocsr()
+        cvec = np.concatenate([cvec * C_weight, [-1.0]])
+        lo, hi = np.concatenate([lo, [0.0]]), np.concatenate([hi, [1.0]])
     if True:
         res = _linprog(cvec, A, rhs, lo, hi, method)
         if res.status != 0:
@@ -1247,7 +1256,10 @@ def solve_arrays(PA: ProductArrays, eta=None, C_weight: float = 1e-4, bound: flo
     phi[keys_phi // 16, keys_phi % 16] = x[o_phi:o_psi]
     psi = np.zeros(K)
     psi[keys_psi] = x[o_psi:]
-    return StripCert(float(x[0]), float(x[1]), phi, psi, x[o_h:o_h + n], dual, PA, "optimal")
+    cert = StripCert(float(x[0]), float(x[1]), phi, psi, x[o_h:o_h + n], dual, PA, "optimal")
+    if bonus is not None:
+        cert.t = float(x[-1])
+    return cert
 
 
 # ----------------------------------------------------------------------------------------------
