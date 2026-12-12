@@ -156,6 +156,17 @@ sub-action, its tight edges are exactly T.
 not 28 (section 3). The A3 depth-sweep units (`87`: depth 3 timed out at a floating η of 0.0057)
 and the `strip-cegar` units are superseded by class addition (section 6).
 
+**[SR q:spectrum] and [SR conj:peierls], answered in part (2026-12-12).**
+- `0x09d4e` is not a zero-cost class. κ₆₉ = ½ exactly at depth 5: an exact certificate gives the lower
+  bound, and a checked 10 × 10 oscillator gives the upper bound. It has no tight edge against the 165 at
+  depth 4 × AC.
+- The conjecture names the wrong zero set. A3 is not the ground-state set:
+  - 28 of its classes never occur at density ½. These are the 27 static or complementary fillers of
+    `base` and `0x09d4e`.
+  - The ground-state classes of the sector are G = 134 of the 165, each with an explicit oscillator.
+- The right statement charges every window outside G: χ + κ₀·1[window ∉ G]. Unit `112` is its test
+  inside the sector, with κ₀ = 1/1000.
+
 **Will it converge?** [SR §6] answers in three layers, and we accept them. **Within A3** the work is
 finite: each group of classes ends in a carry-over, a new exact certificate, or a decoded fake to
 test for genuineness. **In general** the bounds provably converge, but a proof needs η = 0 exactly
