@@ -41,7 +41,24 @@ with standard axioms.
   genuine bands, already at period 10** (80 edges at p = 10; 136 by p = 30). A genuine band is an edge on
   a vertical cycle of total weight Σ(2χ + 1[09d4e]) = 0. Its windows are in the 69 classes, so it is a
   doubly periodic period-2 configuration with 09d4e windows and density exactly ½ − f/4 (f = 09d4e
-  windows per cell). No t > ½ is certifiable. **κ₆₉(0x09d4e) = 1/2 at depth 5**: exact below (a
+  windows per cell). No t > ½ is certifiable. **Checked independently**: `BG_DUMP` writes the
+  bonus-heaviest genuine vertical cycle, and `search/band_dump_check.py` realigns its row pairs,
+  unrolls the configuration on a torus and applies Conway's rule. The p = 10 cycle is a 10 × 10 period-2
+  oscillator (gen 0 → gen 1 → gen 0 holds). All 100 of its windows are in the 69 classes, 4 of them in
+  09d4e (f = 0.04), and its density is 0.49 = ½ − f/4: exactly ½ per 09d4e window
+  (`search/logs/band_dump_09d4e_half_p10{.txt,_check.log}`; S stator, a/b alive in generation 0/1 only):
+
+      S..b.S.a..
+      S.bS.S.Sa.
+      SbSaa.bbSa
+      ...aaSbb..
+      SSSS.S.SSS
+      ...bb.aa..
+      SaSbbSaaSb
+      S.aS.S.Sb.
+      S..a.S.b..
+      .SSS.S.SSS
+ **κ₆₉(0x09d4e) = 1/2 at depth 5**: exact below (a
   certificate), attained above (a configuration). The cheapest 09d4e defect costs half a dead cell per
   window. Without the bonus variables the tool's coverage files are byte-identical to before (p = 30, 40,
   45).

@@ -32,7 +32,11 @@
    so the bonus, which depends on their alignment, is kept per band edge as the maximum over its walks,
    and a walk marks its T-hat edges only if its own weight is tight.  Without the variables the weights
    are those above.
-   usage: [BG_LOG2HC=24 BG_LOG2EC=24] [BG_BONUS_WL=X.bin BG_BONUS_B=b] band_tight_all THAT P OUT */
+   BG_DUMP=FILE: one genuine vertical cycle (the genuine band with the most bonus, then a shortest path
+   back through tight edges of its component), as P and the row pairs in order, one per line, P hex
+   letters each (bit 0 upper row gen 0, bit 1 lower row gen 0, bit 2 upper gen 1, bit 3 lower gen 1;
+   each reduced to its least rotation: search/band_dump_check.py realigns them and checks the rule).
+   usage: [BG_LOG2HC=24 BG_LOG2EC=24] [BG_BONUS_WL=X.bin BG_BONUS_B=b] [BG_DUMP=FILE] band_tight_all THAT P OUT */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -246,6 +250,24 @@ int main(int argc, char **argv) {
     for (int64_t e = 0; e < NE; e++) {
         int64_t u = EU[e], v = EV[e];
         if (pi[u] + WE[e] == pi[v] && comp[u] == comp[v]) { GEN[e] = 1; ngen++; }
+    }
+    if (getenv("BG_DUMP") && ngen) {
+        int64_t best = -1, bb = INT64_MIN;
+        for (int64_t e = 0; e < NE; e++) if (GEN[e]) { int64_t x = WE[e] - BB * w[EU[e]]; if (x > bb) { bb = x; best = e; } }
+        int64_t a = EU[best], z = EV[best];
+        int64_t *par = malloc(8 * NS); for (int64_t i = 0; i < NS; i++) par[i] = -2;
+        int64_t *qq = malloc(8 * NS), qh2 = 0, qt2 = 0; qq[qt2++] = z; par[z] = -1;
+        while (qh2 < qt2 && par[a] == -2) {
+            int64_t x = qq[qh2++];
+            for (int64_t k = toff[x]; k < toff[x + 1]; k++) { int64_t y = tto[k]; if (comp[y] == comp[x] && par[y] == -2) { par[y] = x; qq[qt2++] = y; } }
+        }
+        FILE *fd = fopen(getenv("BG_DUMP"), "w");
+        int64_t *path = malloc(8 * (NS + 1)), np_ = 0;
+        if (a == z) path[np_++] = a;
+        else { for (int64_t x = a; x != -1; x = par[x]) path[np_++] = x; }   /* a <- ... <- z */
+        fprintf(fd, "%d %lld %lld\n", P, (long long)np_, (long long)bb);
+        for (int64_t i = np_ - 1; i >= 0; i--) { for (int j = 0; j < P; j++) fprintf(fd, "%x", let(&ST[path[i]], j)); fprintf(fd, "\n"); }
+        fclose(fd); free(par); free(qq); free(path);
     }
     /* T-hat edges of genuine bands */
     MARK = calloc(M, 1);

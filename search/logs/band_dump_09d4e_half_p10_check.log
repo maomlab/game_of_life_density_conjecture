@@ -1,0 +1,14 @@
+P = 10, 10 row pairs per vertical period, closing shift s = 0; torus 10 x 10
+period 2: gen0 -> gen1 True, gen1 -> gen0 True; windows outside the set: 0 of 100
+density 0.490000 (1/2 + (S - D)/(2 cells) = 0.490000); S 35, D 37, cells 100
+X windows: 4 of 100 (f = 0.040000); (S - D)/cells = -0.020000, -f/2 = -0.020000; cost per X window -(S - D)/#X = 0.500000
+S..b.S.a..
+S.bS.S.Sa.
+SbSaa.bbSa
+...aaSbb..
+SSSS.S.SSS
+...bb.aa..
+SaSbbSaaSb
+S.aS.S.Sb.
+S..a.S.b..
+.SSS.S.SSS
