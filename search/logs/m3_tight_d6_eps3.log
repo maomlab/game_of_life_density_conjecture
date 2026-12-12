@@ -1,0 +1,35 @@
+0 classes, 835 windows, K 176087: 0 states with one old partner (7s)
+carried-over phi: exact eta = 0 False (7s)
+restricted LP (369602 free letter potentials): skipped (12s)
+  SCC_ONLY: 1224908 of 3948805 edges on cycles
+  SYM: {'nvar': 1869921, 'nred': 468763, 'rows': 1224909, 'rows_red': 307013, 'phi_zero': 232, 'psi_zero': 171, 'fixed_s': 143, 'fixed_v': 185}
+[eps3       1s] 307013 folded rows, 235200 free columns, 1226227 nonzeros; storage torch.int64 / torch.float64
+[eps3     110s] phase 1: 8192 iterations, KKT 3.21e-01; 91525 rows with slack < 100 eps (min slack -7.7e-06)
+[eps3     149s] phase 2  pdhg it    8576  kkt 9.13e-10  primal -0.695850000  dual -0.695850002  pres 6.2e-14 dres 3.1e-10  eta 1.03e+00 omega 4.93e+05  restarts 20  0.005s/it  39s
+[eps3     149s] phase 2 (round 0): 8576 iterations, KKT 9.13e-10 on 91525 rows (+91525) x 132243 columns; T^ 21940 rows, band 0, min slack -7.0e-15
+[eps3     149s] phase 2 point on all rows: max |T^ residual| 6.99e-10 eps2, min slack off T^ 5.663 eps2
+  eps3: {'it1': 8192, 'it2': 8576, 'it3': 0, 'C': 91525, 'T': 21940, 'eps': 1e-05, 'rounds2': 1, 'seconds': 149.26718521118164}
+center LP (eta = 0, zero objective): eps3 (167s)
+  slack on checked step edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: [87538, 87538, 87538, 87538] of 1224908; min -6.99e-15
+2623483 interior edges; dual > 0.5: 87538; reduced cost on them: max 6.22e-15; edges with reduced cost < 1e-6: 702395
+exact check on 1224908 of 2623975 step edges (those on cycles)
+system: 87538 equations, 78638 h unknowns, 24162 phi unknowns (1s)
+  mod-p elimination: 5000 pivots, max row 109 (0s)
+  mod-p elimination: 10000 pivots, max row 155 (0s)
+  mod-p elimination: 15000 pivots, max row 313 (1s)
+  mod-p elimination: 20000 pivots, max row 380 (1s)
+  mod-p elimination: 25000 pivots, max row 380 (1s)
+  mod-p elimination: 30000 pivots, max row 380 (2s)
+  mod-p elimination: 35000 pivots, max row 380 (2s)
+  mod-p elimination: 40000 pivots, max row 408 (2s)
+  mod-p elimination: 45000 pivots, max row 408 (2s)
+  mod-p elimination: 50000 pivots, max row 408 (3s)
+  mod-p elimination: 55000 pivots, max row 408 (3s)
+  mod-p elimination: 60000 pivots, max row 408 (3s)
+  mod-p elimination: 65000 pivots, max row 408 (3s)
+  mod-p elimination: 70000 pivots, max row 408 (3s)
+  mod-p elimination: 75000 pivots, max row 408 (3s)
+rank 75225 (h pivots 70554, phi pivots 4671); max row length 408 (5s)
+exact solve done: common denominator 2^25.0; max |change| on T^ letters 3.60e-07 (19s)
+round 0: |T^| = 87538; EXACT slack 0 = 0.000e+00 (target 0; certified True) (19s)
+EXACT certificate with eta = 0 found and saved

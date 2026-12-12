@@ -8,6 +8,79 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-12 (afternoon): exact defect costs (F.1), the depth-6 tight set (T.4)
+
+- **Exact defect-cost certificates** ([SR def:kappa]). `search/strip_group_cert.py` with
+  `BONUS_CLASSES=X BONUS_SCALE=b` certifies η = 0 for the excess χ + (1/b)·1[window in X]. The LP is
+  solved in the original units, so the slack scales of the IPM and eps3 solves do not change. The
+  rounding and the exact check get the integer form b·χ + 1[X], with φ, h, ψ and C scaled by b. An exact
+  certificate proves κ(X) ≥ 1/b: every configuration with windows in the set has average excess
+  ≤ −f_X/b. Supporting changes:
+  - `strips.edge_window_classes`: the window of a product edge is (va, vb, c) of its source vertex.
+  - `search/strip_bf_check.py` takes the same variables.
+  - `strip-union` units take `bonus_classes`, `bonus_scale` and `depth`.
+  - `search/strip_kappa.py` gives the floating κ by fixed-t feasibility LPs. The free-t LP's dense column
+    stalls IPX in its crash basis (`Maxvolume`).
+  - A first version scaled χ by b inside the LP; its IPM had not finished after 50 min against 8 min
+    unscaled, so it was replaced.
+- **κ₆₉(0x09d4e) at depth 5** (the F.1 pilot class: zero-cost at depth 4, relative to the other 68):
+
+  | b (t = 1/b) | result | tight set |
+  |---|---|---|
+  | 3 200, 300, 100, 30, 10, 3 | exact η = 0, round 0 | 41 660 (unchanged) |
+  | 2 | exact η = 0, round 0 | **85 233** |
+  | 1 | infeasible (IPM, floating) | – |
+
+  So **κ ≥ 1/2 exactly**, and κ < 1 (floating). The tight set cannot grow for t < κ: a convex
+  combination of a t = 0 point and a t = κ point keeps every edge slack that is slack at t = 0. Its
+  jump at t = 1/2 therefore says **κ = 1/2**: some cycles through 09d4e have Σχ = −½·#09d4e exactly.
+  The upper bound is floating; a rigorous one needs those cycles decoded as a genuine configuration.
+  Checks on the b = 300 certificate: the independent numpy Bellman–Ford with the bonus passes over all
+  1 021 534 step edges, with no SCC restriction (285 sweeps). The same certificate with the bonus moved
+  to the ground-state class 0x1bbd fails (118 795 edges still violated after 3 000 sweeps, negative
+  control). The **eps3 route with the bonus** (b = 3, CPU PDHG) is exact in round 0 in 74 s, against
+  6–8 min for the IPM. This validates the solve path of unit `111`.
+- **Unit `111`** (written): κ₁₆₅(0064b + 0385c) ≥ 1/1000 at depth 4 × AC{5555, aaaa}, unit 103 plus the
+  genuine but costly pair. The pair lies on no cycle with the 69 alone at depths 3–5, so it has no local
+  proxy; it needs other A3 classes.
+- **More family decodes** (`search/logs/strip_family_decode_A3x3_d3.txt`). Shortest depth-3 bands that
+  are unreachable at the band's period and its multiples (look like depth-3 fakes): 03512 + 05ae9 (p = 29;
+  58 also unreachable), 01f2c + 08f67 (p = 14, 16; up to 48), 02652 + 0502b (p = 16, 22),
+  02659 + 0d26d (p = 18, 19). 03b1c + 09d6e (p = 14) overflows even the 2²⁷ table. So far 0064b + 0385c
+  is the only decoded family with a genuine band.
+- **T.4, depth 6 on the 69 classes**:
+  - `csrc/ext_automaton2.c` now accepts depth 6 (64-word masks). The up automaton has 44 886 minimal
+    states (123 117 raw, 1 h 40 min, 0.7 GB peak). Per raw state the build takes 31 µs at depth 3,
+    0.22 ms at depth 4, 2.5 ms at depth 5 and ≈ 50 ms at depth 6.
+  - Product K = 176 087, 3.95 M edges, 1.22 M on cycles, 307 013 folded rows.
+  - Centre by eps3 on the CPU: 167 s. The IPM had not finished after 40 min.
+  - **|T₆| = 87 538** with a clean split (the same count below 10⁻¹² and below 10⁻⁵).
+  - `search/m3_tight_export.py` writes T̂ for `band_tight_all`. It was validated on depth 5: the 41 660
+    cycle edges give the same bands and coverage at p = 30 and 40.
+  - `EXT_CACHE_DIR` keeps built automata (`results/local/extcache/`, ignored by git).
+  - The depth-6 certificate is exact in round 0 (`search/logs/m3_tight_d6_eps3.log`). T̂₆ is in
+    `results/local/S69_d6_That.bin`; the slack file `results/local/S69_d6_tight_slack.npz` (26 MB, ignored)
+    regenerates in 3 min from the committed `results/local/S69_ext6_up.bin`.
+  - **Genuineness at depth 6** (`search/logs/m3_band_tight_all_d6.log`; same tools as T.2). **The genuine
+    bands are the same as at depth 5, and most of depth 5's non-genuine bands are gone**:
+
+    | period | genuine / all, depth 5 | genuine / all, depth 6 |
+    |---|---|---|
+    | 29 | 2 / 6 | 2 / 2 |
+    | 30 | 4 569 / 4 573 | 4 569 / 4 569 |
+    | 34 | 3 / 11 | 3 / 3 |
+    | 36 | 15 / 79 | 15 / 31 |
+    | 41 | 2 / 218 | 2 / 50 |
+    | 51 | 2 / 2 686 | 2 / 494 |
+
+    Over periods ≤ 54, **96.7 % of T₆** (84 634 of 87 538) lies on genuine bands, against 90.7 % of T₅ over
+    the same periods. The detours are mostly depth-5 junction fakes, charged at depth 6. This is the
+    [SR §5.6] stopping rule's answer, and it supports [SR conj:rigid5] in the form "T converges to the
+    genuine bands as the depth grows". The 2 904 edges still uncovered have shortest T₆-cycles of length
+    36–95. The sweep continues to p = 96.
+- κ certificates: `results/local/S69_kappa_09d4e_d5_b{300,2}_exact.npz` (69 classes, depth 5,
+  `BONUS_CLASSES=0x09d4e`).
+
 ## 2026-12-12: defects cooperate; defect-only worlds have no wide strips (F.0/F.2)
 
 - Unit `104` (Lean export of the 165-class certificate) submitted by the user.

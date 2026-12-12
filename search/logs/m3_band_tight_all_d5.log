@@ -81,3 +81,5 @@ p=80 failed or timed out
 p=81 walks=20117339 rowpairs=25654674 bands=17049982 tight=10081572 genuine_bands=3510 covered_edges=1088
 p=82 walks=73736 rowpairs=98481 bands=64879 tight=37419 genuine_bands=3 covered_edges=4
 p=83 walks=67156 rowpairs=102850 bands=62890 tight=27208 genuine_bands=3082 covered_edges=1010
+p=84 failed or timed out
+p=85 failed or timed out

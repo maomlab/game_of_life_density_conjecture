@@ -48,3 +48,43 @@ family 0x03b1c,0x09d6e depth 3 period 14 reads 03b1c,09d6e middle-row excess -2
   .S..S.S.aa.S.S
   .SbbS.S.aa.S.S
   p=14: reach>67104769 overflow; p=28: reach>67107902 overflow; p=42: reach>67120005 overflow
+family 0x03512,0x05ae9 depth 3 period 29 reads 03512,05ae9 middle-row excess 0
+  aaSbSa.S.S.aS.SSSS.S.b.....bb
+  .a...aabbSaSbb...b.S.SSSSSS.S
+  .SSSS.S.b...bbSaSbbaa.....a.S
+  p=29: reach=825 unreachable; p=58: reach=191809 unreachable
+family 0x03512,0x05ae9 depth 3 period 29 reads 03512,05ae9 middle-row excess 0
+  aabbSaSb.S.S.bS.SSSS.S.a.....
+  .S.b...bbaaSbSaa...a.S.SSSSSS
+  .S.SSSS.S.a...aaSbSaabb.....b
+  p=29: reach=825 unreachable; p=58: reach=191809 unreachable
+family 0x01f2c,0x08f67 depth 3 period 14 reads 01f2c,08f67 middle-row excess 0
+  ....aa.bbS.S.S
+  ..SSS.Sbb..S.S
+  .S..b.S.SaaS.S
+  p=14: reach=16 unreachable; p=28: reach=90 unreachable; p=42: reach=604 unreachable
+family 0x01f2c,0x08f67 depth 3 period 16 reads 01f2c,08f67 middle-row excess 1
+  .S.S..S.S.SbbS.S
+  .S.SSS.bSaa..S.S
+  ..S...bb.aaS.S.S
+  p=16: reach=24 unreachable; p=32: reach=190 unreachable; p=48: reach=1638 unreachable
+family 0x02652,0x0502b depth 3 period 22 reads 02652,0502b middle-row excess -5
+  aa....bbSaaSSSbbSaSbb.
+  aaS.SS.b.aa...bb...bbS
+  .Sbb.aaSbS.SSSS.SSSS.S
+  p=22: reach=19 unreachable; p=44: reach=147 unreachable
+family 0x02652,0x0502b depth 3 period 16 reads 0502b middle-row excess -4
+  .S..S.S.SS.SSSSS
+  .SS.S..bb.aa...S
+  ..S.S.SbbSa.SS.S
+  p=16: reach=40 unreachable; p=32: reach=1002 unreachable; p=48: reach=30016 unreachable
+family 0x02659,0x0d26d depth 3 period 18 reads 02659,0d26d middle-row excess -1
+  ....S.S.S.bSaSb.SS
+  .SS.S.S.S.Sa.S.S..
+  ..SS..S.S..a.S.S..
+  p=18: reach=3934 unreachable; p=36: reach=11773124 unreachable; p=54: 
+family 0x02659,0x0d26d depth 3 period 19 reads 02659,0d26d middle-row excess 4
+  ..a.S.a..S.S..S.S.S
+  .Sa.S.SSSS.SaaS.S.S
+  .bSaSbb...bbaabbS.S
+  p=19: reach=23 unreachable; p=38: reach=277 unreachable; p=57: reach=4169 unreachable
