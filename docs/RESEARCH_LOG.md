@@ -58,6 +58,14 @@ with standard axioms.
   the families as found, not the survivor sets. **Unit `109`** (bigmem): the 26 families at depth 4
   (`hpc/units/data/A3x3_families_d3.jsonl`). This samples the cooperation (one shortest cycle per class),
   it does not exhaust it: the depth-2 joint core had 239 outside classes, the families cover 47.
+- **Decoding one family: 0064b + 0385c is a real, costly defect** (`search/strip_family_decode.py`,
+  `search/logs/strip_family_decode_0064b_0385c_d3.log`). Short cycles of the depth-3 product of 165 + the
+  pair read both classes at horizontal periods 13–17, with middle-row excess −1 to −7. On the period-13
+  band (rows `.S.S....S.S.S` / `.S..S..S.....` / `.SS.SaaS.SSS.`), `band_genuine` with window set 165 +
+  the pair (2²⁷ table, 3.4·10⁷ reachable row pairs, 7 GB) answers **not, cycle weight −10**: the band lies
+  on doubly periodic period-2 configurations, the best of which has excess −10 per vertical period. So
+  the pair is genuine but below density ½, as the Peierls picture says. The other bands overflow the
+  default 2²⁴ table (the cyclic transfer with 167 classes is much wider than with the 69).
 - **T.2 / [SR q:entropyT]: ρ_T = 1.32829** (`search/m3_rho_T.py`, `search/logs/m3_rho_T_d5.log`), the
   spectral radius of the depth-5 tight set (41 684 step edges, 35 642 vertices on cycles), attained on
   the giant component (12 728 vertices; next 1.272, 1.246). log ρ_T = 0.284 per column, 11.5× the
