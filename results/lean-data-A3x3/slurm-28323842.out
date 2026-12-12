@@ -1,0 +1,10 @@
+host lh2500.arc-ts.umich.edu; job 28323842; commit 8775a54823150ed801292a69ca0c545410e94149; started 2026-12-12T19:45:13Z
+[       0s] unit lean-data-A3x3 (lean-blocks) started
+[       0s] job deadline in 4.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       0s] 345 data shards built earlier, 0 to build, 22 at a time
+[    6387s] GolDensity.StripA3x3aData: ok, 6387 s, 40.0 GB peak
+[    6387s] 0 blocks built earlier, 0 to build, 22 at a time
+[    6387s] unit finished: ok = True, complete = True (6387s)
+ok
+unit state: complete (exit code 0); finished 2026-12-12T21:31:42Z

@@ -1,0 +1,22 @@
+warning: mathlib: repository has local changes:
+  /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/.lake/packages/mathlib
+warning: plausible: repository has local changes:
+  /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/.lake/packages/plausible
+warning: LeanSearchClient: repository has local changes:
+  /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/.lake/packages/LeanSearchClient
+warning: importGraph: repository has local changes:
+  /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/.lake/packages/importGraph
+warning: proofwidgets: repository has local changes:
+  /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/.lake/packages/proofwidgets
+warning: aesop: repository has local changes:
+  /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/.lake/packages/aesop
+warning: Qq: repository has local changes:
+  /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/.lake/packages/Qq
+warning: batteries: repository has local changes:
+  /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/.lake/packages/batteries
+warning: Cli: repository has local changes:
+  /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/.lake/packages/Cli
+⚠ [9047/9049] Replayed GolDensity.NatTable
+warning: GolDensity/NatTable.lean: imports `Mathlib` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [9049/9049] Built GolDensity.StripA3x3d4D168 (366s)
+Build completed successfully (9049 jobs).

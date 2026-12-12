@@ -289,7 +289,7 @@ generates the script; the user submits it). Queue as of 2026-12-12:
 | `108_strip_ext_core402_d2`, `109_strip_family_filter_A3x3_d4` | written 2026-12-12; `108` cleared to submit while `105` runs | F.0: independent of the Lean chain (gpu and bigmem) |
 | `111_strip_kappa_A3x3_0064b_0385c` | written 2026-12-12, not submitted | **F.1: the first exact defect cost against the 165** (gpu, like `103`); any time |
 | `112_strip_kappa_A3x3_charged31` | written 2026-12-12, not submitted | F.1: the Peierls condition inside the sector (bonus 1/1000 on the 31 non-ground-state classes of the 165; gpu, like `103`); any time |
-| `104` → `105` → `106a`–`106d` → `107` | **`104` complete (2026-12-12: 345 data shards, 4 215 block files, 12.1 GB of source, 2.2 h); `105` running** | the Lean chain of the 165-class theorem, which contains A3's; `98`–`100` (A3 alone) can be skipped if not yet submitted |
+| `104` → `105` → `106a`–`106d` → `107` | **`104` complete (2026-12-12: 345 data shards, 4 215 block files, 12.1 GB of source, 2.2 h); `105` complete (2026-12-12: 345 shards, 8.1 GB peak and 9–20 min each; top `StripA3x3d4` 27 min, 16.2 GB; `StripA3x3aData` 1.8 h, 40 GB; two 4 h jobs, resumed); next `106a`–`106d` together** | the Lean chain of the 165-class theorem, which contains A3's; `98`–`100` (A3 alone) can be skipped if not yet submitted |
 
 Details, and the track B units, are in `hpc/README.md` ("Status and what to do next").
 
