@@ -78,8 +78,16 @@ with standard axioms.
     centre's minimum slack on them is a common bonus.
   - This rests on the floating identification of T̂ (clean split: minimum slack off T̂ = 1.000 ε₂). An
     exact version reads the exact slack of the 31 classes' cycle edges in the certificate.
-  - T̂₁₆₅ is far freer than T₆₉ at depth 5 (p = 20: 6.1·10⁶ bands). The band sweep that decides which of
-    the 134 lie on genuine bands is running (`search/logs/m3_band_tight_all_A3x3_d4w.log`).
+  - T̂₁₆₅ is far freer than T₆₉ at depth 5 (p = 20: 6.1·10⁶ bands; `search/logs/m3_band_tight_all_A3x3_d4w.log`).
+    By p = 20, **126 of the 134 lie on genuine bands**. The other 8 (015aa, 0391c, 08af5 from A3;
+    026b0, 0527c, 08dd3, 0cfe9, 28fcf from A2) were added to the allowed sets from explicit density-½
+    oscillators: family (10,1), and the period-176 oscillator of family (7,4). Their periods are
+    beyond the sweep, but they are genuine by construction.
+  - By origin: all 39 classes added by A1–A3 are on T; 95 of the 122 `base` classes are on T; the other
+    27 `base` classes are static/complementary fillers with κ > 0.
+  - **The ground-state classes of the sector are exactly these 134**: each occurs in a genuine density-½
+    configuration, and the remaining 31 classes of the 165 never do. These 31 are the 27 fillers, 09d4e,
+    and unit 103's three. This is A∞ ∩ A3x3 computed rather than collected.
 - **Unit `111`** (written): κ₁₆₅(0064b + 0385c) ≥ 1/1000 at depth 4 × AC{5555, aaaa}, unit 103 plus the
   genuine but costly pair. The pair lies on no cycle with the 69 alone at depths 3–5, so it has no local
   proxy; it needs other A3 classes.
