@@ -1,0 +1,17 @@
+{
+ "id": "strip-full-core-d1",
+ "kind": "strip-family-filter",
+ "why": "Roadmap F.0 (2026-12-12): the size of the full problem at depth 1. One 'family' = all 2 938 admissible classes outside the 165 certified ones, so the filter computes the depth-1 product of the FULL window set (44 919 windows; exact depth-1 up automaton 112 526 states, up x down 4.67e6 skeleton states) restricted to its cycles, and lists the outside classes that read a cycle edge (rigorous: the others have frequency 0 in every period-2 configuration). Also gives the number of cycle edges, i.e. the size of an SCC_ONLY strip LP on the full set at depth 1. Locally the product build held 17-19 GB for 22 min without finishing (2026-12-11). Local depth-1 numbers for comparison: 633 classes, K 35 053, 6.2e6 edges, 4.0e6 on cycles.",
+ "params": {
+  "depth": 1,
+  "base_classes": "runs:strip-eps3-A3x3/union_A3x3_eps3_classes.json",
+  "families": "hpc/units/data/A3x3_outside_all.jsonl",
+  "workers": 1
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 8,
+  "mem_gb": 660,
+  "hours": 24
+ }
+}
