@@ -105,6 +105,18 @@ with standard axioms.
   - **The ground-state classes of the sector are exactly these 134**: each occurs in a genuine density-½
     configuration, and the remaining 31 classes of the 165 never do. These 31 are the 27 fillers, 09d4e,
     and unit 103's three. This is A∞ ∩ A3x3 computed rather than collected.
+- **Bonus + word automaton + eps3, the path of units `111` and `112`, validated** on 69 + 0db6d at
+  depth 4 × AC{5555, aaaa} (K = 35 055):
+  - Plain run: exact in round 0. 69 of its 70 classes have T edges; only 0db6d has none. 09d4e does
+    have T edges at depth 4, consistent with κ = 0 there.
+  - With bonus 1/1000 on 0db6d: the same folded T̂ (17 331 rows) and exact in round 0. The independent
+    Bellman–Ford with the bonus passes (135 sweeps over all 430 396 step edges). So κ₆₉(0x0db6d) ≥ 1/1000
+    at depth 4 × AC.
+  - Phase 2 hit its 500 000-iteration cap on this LP (KKT 6.8·10⁻⁶); phase 3 finished it in 6 144
+    iterations.
+- **Unit `112`** (written): the Peierls condition inside the sector, unit 103 with bonus 1/1000 on the
+  31 charged classes. Exact η = 0 makes the split 134 / 31 rigorous: density ≤ ½ − f₃₁/2000 for every
+  configuration with windows in the 165.
 - **Unit `111`** (written): κ₁₆₅(0064b + 0385c) ≥ 1/1000 at depth 4 × AC{5555, aaaa}, unit 103 plus the
   genuine but costly pair. The pair lies on no cycle with the 69 alone at depths 3–5, so it has no local
   proxy; it needs other A3 classes.
