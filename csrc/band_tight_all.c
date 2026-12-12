@@ -1,0 +1,195 @@
+/* Every genuine band of the tight set at one horizontal period (roadmap T.2, [SR cor:Tsearch]; 2026-12-12).
+
+   T-hat is an edge set of the strip product graph (the tight set of an eta = 0 certificate, or a
+   superset), deterministic per letter (a vertex and a column letter fix the target).  A band of period p
+   (rows a, b, c, cyclic) lies in T-hat if T-hat has a closed walk of length p reading its column letters.
+   By [SR cor:Tsearch], with eta = 0 and T-hat containing T, a band of T is genuine at period p iff the
+   vertical transfer restricted to such bands returns to it with total excess 0.  Every step of that
+   restricted transfer is itself a T-hat band, so at period p its whole graph is known once the closed
+   walks of length p are enumerated:
+
+     1. depth-first enumeration of the closed walks of length p of T-hat from every vertex; each gives a
+        band (u, v) = ((a, b), (b, c)); u and v are reduced to their least rotation (the transfer commutes
+        with horizontal shifts, so a cycle of reduced row pairs is a doubly periodic configuration on a
+        possibly slanted lattice);
+     2. the graph on reduced row pairs with these bands as edges, weight of an edge u -> v = excess of the
+        lower row of u (as in band_genuine.c), longest-path potentials pi by Bellman-Ford from 0 everywhere
+        (a positive cycle would contradict the sector bound and is reported);
+     3. a band is genuine iff its edge is tight (pi(u) + w(u) = pi(v)) and lies in a strongly connected
+        component of the tight subgraph (an edge on a cycle of tight edges): that is exactly an edge on a
+        cycle of total weight 0;
+     4. a second enumeration marks the T-hat edges of every closed walk whose band is genuine.
+
+   Output: counts on stdout, and a byte per T-hat edge (1 = on a genuine band of period p) to OUT.
+   T-hat file (binary, little endian): int32 m, then m int32 src, m uint8 letter, m int32 dst.
+   Bands of period <= 32 * BG_WORDS (compile with -DBG_WORDS=2 for p <= 64).
+   build: cc -O3 -o bin/band_tight_all csrc/band_tight_all.c (and -DBG_WORDS=2 / 3 for bin/band_tight_all_w2 / _w3)
+   usage: [BG_LOG2HC=24 BG_LOG2EC=24] band_tight_all THAT P OUT */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef unsigned __int128 u128;
+#ifndef BG_WORDS
+#define BG_WORDS 1
+#endif
+#define PMAX (32 * BG_WORDS)
+typedef struct { u128 w[BG_WORDS]; } st_t;
+static inline int let(const st_t *u, int j) { return (int)((u->w[j >> 5] >> (4 * (j & 31))) & 15); }
+static inline void setlet(st_t *u, int j, int x) { u->w[j >> 5] |= (u128)x << (4 * (j & 31)); }
+static inline int stcmp(const st_t *a, const st_t *b) {
+    for (int i = BG_WORDS - 1; i >= 0; i--) { if (a->w[i] != b->w[i]) return a->w[i] < b->w[i] ? -1 : 1; }
+    return 0;
+}
+static int P;
+static int CHI[16], TOP[64], BOT[64];
+
+/* T-hat */
+static int32_t M, NV, *TOFF, *TDST, *TEID; static uint8_t *TLET;
+
+/* reduced row pairs: hash set */
+static st_t *HK; static int64_t *HV; static uint64_t HC; static int64_t NS; static st_t *ST;
+static uint64_t hst(const st_t *k) {
+    uint64_t h = 0;
+    for (int i = 0; i < BG_WORDS; i++) {
+        uint64_t lo = (uint64_t)k->w[i], hi = (uint64_t)(k->w[i] >> 64);
+        h = ((h ^ lo ^ (hi * 0xC2B2AE3D27D4EB4FULL)) * 0x9E3779B97F4A7C15ULL);
+    }
+    return h;
+}
+static int64_t getidx(const st_t *k, int add) {
+    uint64_t h = hst(k) & (HC - 1);
+    while (HV[h] >= 0) { if (!stcmp(&HK[h], k)) return HV[h]; h = (h + 1) & (HC - 1); }
+    if (!add) return -1;
+    if ((uint64_t)NS >= HC / 2) { fprintf(stderr, "state table full (BG_LOG2HC)\n"); exit(3); }
+    HK[h] = *k; HV[h] = NS; ST[NS] = *k; return NS++;
+}
+/* bands = edges (u index, v index): hash set of pairs */
+static int64_t *EU, *EV; static uint64_t EC; static int64_t NE; static int64_t *EH;
+static int64_t getedge(int64_t u, int64_t v, int add) {
+    uint64_t h = (((uint64_t)u * 0x9E3779B97F4A7C15ULL) ^ ((uint64_t)v * 0xC2B2AE3D27D4EB4FULL)) & (EC - 1);
+    while (EH[h] >= 0) { int64_t e = EH[h]; if (EU[e] == u && EV[e] == v) return e; h = (h + 1) & (EC - 1); }
+    if (!add) return -1;
+    if ((uint64_t)NE >= EC / 2) { fprintf(stderr, "band table full (BG_LOG2EC)\n"); exit(3); }
+    EH[h] = NE; EU[NE] = u; EV[NE] = v; return NE++;
+}
+
+static st_t rot(const st_t *u, int j) { st_t r; memset(&r, 0, sizeof r); for (int i = 0; i < P; i++) setlet(&r, i, let(u, (i + j) % P)); return r; }
+static st_t reduce(const st_t *u) { st_t b = *u; for (int j = 1; j < P; j++) { st_t r = rot(u, j); if (stcmp(&r, &b) < 0) b = r; } return b; }
+static int weight(const st_t *u) { int s = 0; for (int j = 0; j < P; j++) s += CHI[let(u, j)]; return s; }
+
+static int d_[PMAX]; static int32_t path_[PMAX];
+static int mode; static uint8_t *GEN; static uint8_t *MARK; static int64_t nwalks;
+static void band_of_walk(int64_t *ui, int64_t *vi, int add) {
+    st_t u, v; memset(&u, 0, sizeof u); memset(&v, 0, sizeof v);
+    for (int j = 0; j < P; j++) { setlet(&u, j, TOP[d_[j]]); setlet(&v, j, BOT[d_[j]]); }
+    st_t ru = reduce(&u), rv = reduce(&v);
+    *ui = getidx(&ru, add); *vi = getidx(&rv, add);
+}
+static void dfs(int32_t s, int32_t v, int j) {
+    if (j == P) {
+        if (v != s) return;
+        nwalks++;
+        int64_t ui, vi;
+        if (mode == 0) { band_of_walk(&ui, &vi, 1); getedge(ui, vi, 1); }
+        else {
+            band_of_walk(&ui, &vi, 0);
+            int64_t e = getedge(ui, vi, 0);
+            if (e >= 0 && GEN[e]) for (int i = 0; i < P; i++) MARK[path_[i]] = 1;
+        }
+        return;
+    }
+    for (int32_t k = TOFF[v]; k < TOFF[v + 1]; k++) {
+        d_[j] = TLET[k]; path_[j] = TEID[k];
+        dfs(s, TDST[k], j + 1);
+    }
+}
+
+int main(int argc, char **argv) {
+    if (argc < 4) { fprintf(stderr, "usage: band_tight_all THAT P OUT\n"); return 2; }
+    P = atoi(argv[2]);
+    if (P < 1 || P > PMAX) { fprintf(stderr, "need 1 <= P <= %d\n", PMAX); return 2; }
+    for (int p = 0; p < 16; p++) { int a = (p >> 1) & 1, b = (p >> 3) & 1; CHI[p] = (a && b) ? 1 : (!a && !b) ? -1 : 0; }
+    for (int d = 0; d < 64; d++) {
+        /* column letter bit (r + 1) + 3 t; row-pair letter bit r' + 2 t (r' = 0 upper, 1 lower) */
+        TOP[d] = ((d >> 0) & 1) | (((d >> 1) & 1) << 1) | (((d >> 3) & 1) << 2) | (((d >> 4) & 1) << 3);
+        BOT[d] = ((d >> 1) & 1) | (((d >> 2) & 1) << 1) | (((d >> 4) & 1) << 2) | (((d >> 5) & 1) << 3);
+    }
+    FILE *g = fopen(argv[1], "rb");
+    if (!g || fread(&M, 4, 1, g) != 1) { fprintf(stderr, "bad THAT\n"); return 2; }
+    int32_t *s = malloc(4 * (size_t)M), *t = malloc(4 * (size_t)M); uint8_t *l = malloc(M);
+    if (fread(s, 4, M, g) != (size_t)M || fread(l, 1, M, g) != (size_t)M || fread(t, 4, M, g) != (size_t)M) { fprintf(stderr, "short THAT\n"); return 2; }
+    fclose(g);
+    NV = 0;
+    for (int32_t e = 0; e < M; e++) { if (s[e] + 1 > NV) NV = s[e] + 1; if (t[e] + 1 > NV) NV = t[e] + 1; }
+    TOFF = calloc((size_t)NV + 1, 4); TDST = malloc(4 * (size_t)M); TLET = malloc(M); TEID = malloc(4 * (size_t)M);
+    for (int32_t e = 0; e < M; e++) TOFF[s[e] + 1]++;
+    for (int32_t v = 0; v < NV; v++) TOFF[v + 1] += TOFF[v];
+    int32_t *pos = malloc(4 * (size_t)NV); memcpy(pos, TOFF, 4 * (size_t)NV);
+    for (int32_t e = 0; e < M; e++) { int32_t k = pos[s[e]]++; TDST[k] = t[e]; TLET[k] = l[e]; TEID[k] = e; }
+    HC = 1ULL << (getenv("BG_LOG2HC") ? atoi(getenv("BG_LOG2HC")) : 24);
+    EC = 1ULL << (getenv("BG_LOG2EC") ? atoi(getenv("BG_LOG2EC")) : 24);
+    HK = malloc(sizeof(st_t) * HC); HV = malloc(8 * HC); ST = malloc(sizeof(st_t) * (HC / 2));
+    EU = malloc(8 * (EC / 2)); EV = malloc(8 * (EC / 2)); EH = malloc(8 * EC);
+    for (uint64_t i = 0; i < HC; i++) HV[i] = -1;
+    for (uint64_t i = 0; i < EC; i++) EH[i] = -1;
+
+    mode = 0; nwalks = 0;
+    for (int32_t v = 0; v < NV; v++) dfs(v, v, 0);
+    fprintf(stderr, "p=%d: %lld closed walks, %lld reduced row pairs, %lld bands\n", P, (long long)nwalks, (long long)NS, (long long)NE);
+
+    /* longest-path potentials from 0 everywhere */
+    int64_t *pi = calloc(NS, 8);
+    int64_t *w = malloc(8 * NS);
+    for (int64_t i = 0; i < NS; i++) w[i] = weight(&ST[i]);
+    int conv = 0;
+    for (int64_t sw = 0; sw <= NS + 1; sw++) {
+        int64_t ch = 0;
+        for (int64_t e = 0; e < NE; e++) { int64_t c = pi[EU[e]] + w[EU[e]]; if (c > pi[EV[e]]) { pi[EV[e]] = c; ch++; } }
+        if (!ch) { conv = 1; break; }
+    }
+    if (!conv) { printf("p=%d positive cycle (contradicts the sector bound)\n", P); return 1; }
+    /* tight subgraph, SCCs (iterative Tarjan) */
+    int64_t *toff = calloc(NS + 1, 8), *tto = malloc(8 * (NE + 1)), nt = 0;
+    for (int64_t e = 0; e < NE; e++) if (pi[EU[e]] + w[EU[e]] == pi[EV[e]]) toff[EU[e] + 1]++;
+    for (int64_t i = 0; i < NS; i++) toff[i + 1] += toff[i];
+    int64_t *tp = malloc(8 * NS); memcpy(tp, toff, 8 * NS);
+    for (int64_t e = 0; e < NE; e++) if (pi[EU[e]] + w[EU[e]] == pi[EV[e]]) { tto[tp[EU[e]]++] = EV[e]; nt++; }
+    int64_t *idx = malloc(8 * NS), *low = malloc(8 * NS), *comp = malloc(8 * NS), *stk = malloc(8 * NS), *cs = malloc(8 * NS), *it = malloc(8 * NS);
+    uint8_t *on = calloc(NS, 1);
+    for (int64_t i = 0; i < NS; i++) idx[i] = -1;
+    int64_t counter = 0, sp = 0, nc = 0;
+    for (int64_t r = 0; r < NS; r++) {
+        if (idx[r] >= 0) continue;
+        int64_t csp = 0; cs[csp++] = r; idx[r] = low[r] = counter++; stk[sp++] = r; on[r] = 1; it[r] = toff[r];
+        while (csp) {
+            int64_t v = cs[csp - 1];
+            if (it[v] < toff[v + 1]) {
+                int64_t x = tto[it[v]++];
+                if (idx[x] < 0) { idx[x] = low[x] = counter++; stk[sp++] = x; on[x] = 1; it[x] = toff[x]; cs[csp++] = x; }
+                else if (on[x] && idx[x] < low[v]) low[v] = idx[x];
+            } else {
+                if (low[v] == idx[v]) { int64_t x; do { x = stk[--sp]; on[x] = 0; comp[x] = nc; } while (x != v); nc++; }
+                csp--;
+                if (csp) { int64_t u = cs[csp - 1]; if (low[v] < low[u]) low[u] = low[v]; }
+            }
+        }
+    }
+    GEN = calloc(NE, 1);
+    int64_t ngen = 0;
+    for (int64_t e = 0; e < NE; e++) {
+        int64_t u = EU[e], v = EV[e];
+        if (pi[u] + w[u] == pi[v] && comp[u] == comp[v]) { GEN[e] = 1; ngen++; }
+    }
+    /* T-hat edges of genuine bands */
+    MARK = calloc(M, 1);
+    mode = 1; nwalks = 0;
+    for (int32_t v = 0; v < NV; v++) dfs(v, v, 0);
+    int64_t ncov = 0;
+    for (int32_t e = 0; e < M; e++) ncov += MARK[e];
+    printf("p=%d walks=%lld rowpairs=%lld bands=%lld tight=%lld genuine_bands=%lld covered_edges=%lld\n", P,
+           (long long)nwalks, (long long)NS, (long long)NE, (long long)nt, (long long)ngen, (long long)ncov);
+    FILE *o = fopen(argv[3], "wb"); fwrite(MARK, 1, M, o); fclose(o);
+    return 0;
+}
