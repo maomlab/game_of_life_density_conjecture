@@ -36,6 +36,35 @@ with standard axioms.
   windows. Defects can be lines (domain walls), not 2-D regions. The Peierls question is therefore the
   cost of defects relative to the sector certificate (the κ LP on 165 ∪ X), not a defect-only bound.
 - **η at depth 1 (up × down, uncoupled)**: the 165, 0.014938 (K 3 371, 2.1·10⁵ product edges).
+- **Prior evidence for the Peierls condition on periodic structures** (thin-window era,
+  `search/p2_kappa_tori.py`, `KAPPA_STAR`): in every translation family and cylinder tested, every
+  periodic history pays a deficit of at least κ* per glue window, κ* between 1/70 and 1/14 (∞ where no
+  glue fits).
+- **Minimal cooperating families** (`search/strip_defect_families.py`, `search/strip_family_filter.py`).
+  In the depth-1 product of the 165 + 468 candidates, restricted to its cycles (271 outside classes on
+  them), the shortest cycle through an edge of each outside class reads a family X of outside classes:
+  **264 distinct families**, sizes 1–9 (mostly 2–6), cycle lengths 4–11. Each family is then filtered
+  alone, on 165 + X, at larger depth (rigorous for 165 + X configurations):
+
+  | depth | families tested | keep cycle edges | distinct survivor sets | classes | time a family |
+  |---|---|---|---|---|---|
+  | 2 | 264 | 62 | 35 (sizes 1–4) | 47 | 6 s |
+  | 3 | 35 | 26 | 23: 13 pairs, 7 triples, one 4-set, 2 singles | 38 | 160 s, ~9 GB |
+
+  Among the depth-3 survivors: 0389c + 0d56a and 03b1c + 09d6e (the "rest of set D", the glue classes of
+  the 3×7 thin LPs with two extra windows, 2026-11-09), 03512 + 05ae9 (03512 carried a depth-4 fake with
+  the 69), 0064b + 0385c, 01f2c + 08f67, 02652 + 0502b. The two singles (05a6c, 0ab15) survive only with
+  their partner in the window set (the partner's windows serve in the extension rows), so depth 4 tests
+  the families as found, not the survivor sets. **Unit `109`** (bigmem): the 26 families at depth 4
+  (`hpc/units/data/A3x3_families_d3.jsonl`). This samples the cooperation (one shortest cycle per class),
+  it does not exhaust it: the depth-2 joint core had 239 outside classes, the families cover 47.
+- **T.2 / [SR q:entropyT]: ρ_T = 1.32829** (`search/m3_rho_T.py`, `search/logs/m3_rho_T_d5.log`), the
+  spectral radius of the depth-5 tight set (41 684 step edges, 35 642 vertices on cycles), attained on
+  the giant component (12 728 vertices; next 1.272, 1.246). log ρ_T = 0.284 per column, 11.5× the
+  ground-state entropy log 2/28 = 0.0248: one band of T is far freer than the ground states, so vertical
+  consistency does most of the selection. A genuineness search restricted to T̂ [SR cor:Tsearch] would
+  grow like 1.33^p (≈ 10⁵ states at p = 40, 10⁸ at p = 64), against 3·10⁷ unrestricted states at p = 35:
+  the remaining 3 426 detour edges could be searched to p ≈ 60.
 
 ## 2026-12-11 (night, later): A3 + the three is exact (unit 103, F.1)
 

@@ -1,0 +1,11 @@
+{"family": ["0x026f0"], "depth": 3, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 563620, "nverts": 26443471, "edges": 170340292, "seconds": 163.3}
+{"family": ["0x057e9"], "depth": 3, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 567469, "nverts": 26756123, "edges": 172097027, "seconds": 148.5}
+{"family": ["0x0d86e"], "depth": 3, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 554668, "nverts": 25762986, "edges": 165664256, "seconds": 145.1}
+{"family": ["0x02652", "0x0502b"], "depth": 3, "survivors": ["0x02652", "0x0502b"], "n_survivors": 2, "base_on_cycles": 163, "K": 609651, "nverts": 29230968, "edges": 188408330, "seconds": 157.6}
+{"family": ["0x03512", "0x05ae9"], "depth": 3, "survivors": ["0x03512", "0x05ae9"], "n_survivors": 2, "base_on_cycles": 163, "K": 527536, "nverts": 24150724, "edges": 156413856, "seconds": 138.0}
+{"family": ["0x0389c", "0x0d56a"], "depth": 3, "survivors": ["0x0389c", "0x0d56a"], "n_survivors": 2, "base_on_cycles": 163, "K": 702428, "nverts": 34821548, "edges": 235343225, "seconds": 210.6}
+{"family": ["0x05a6c", "0x28b47"], "depth": 3, "survivors": ["0x05a6c"], "n_survivors": 1, "base_on_cycles": 163, "K": 578912, "nverts": 27294578, "edges": 176601192, "seconds": 158.5}
+{"family": ["0x016ba", "0x05aad", "0x08b75"], "depth": 3, "survivors": ["0x016ba", "0x05aad", "0x08b75"], "n_survivors": 3, "base_on_cycles": 163, "K": 547055, "nverts": 26619301, "edges": 171878135, "seconds": 158.3}
+{"family": ["0x01abc", "0x02652", "0x0502b"], "depth": 3, "survivors": ["0x02652", "0x0502b"], "n_survivors": 2, "base_on_cycles": 163, "K": 612629, "nverts": 29634620, "edges": 191028907, "seconds": 172.8}
+{"family": ["0x01bdc", "0x08af7", "0x0dae5"], "depth": 3, "survivors": ["0x01bdc", "0x08af7", "0x0dae5"], "n_survivors": 3, "base_on_cycles": 163, "K": 580581, "nverts": 27594022, "edges": 178440641, "seconds": 161.7}
+{"family": ["0x0389c", "0x057e8", "0x0d56a"], "depth": 3, "survivors": ["0x0389c", "0x0d56a"], "n_survivors": 2, "base_on_cycles": 163, "K": 704744, "nverts": 34910711, "edges": 235673729, "seconds": 204.9}

@@ -1,0 +1,12 @@
+{"family": ["0x01b9c"], "depth": 3, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 560380, "nverts": 26285103, "edges": 169063113, "seconds": 163.4}
+{"family": ["0x057e8"], "depth": 3, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 564768, "nverts": 26472042, "edges": 170500453, "seconds": 146.5}
+{"family": ["0x0d7e9"], "depth": 3, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 565052, "nverts": 26520672, "edges": 170828840, "seconds": 148.8}
+{"family": ["0x01f2c", "0x08f67"], "depth": 3, "survivors": ["0x01f2c", "0x08f67"], "n_survivors": 2, "base_on_cycles": 163, "K": 579101, "nverts": 27430221, "edges": 176616973, "seconds": 153.5}
+{"family": ["0x02713", "0x0502b"], "depth": 3, "survivors": ["0x02713", "0x0502b"], "n_survivors": 2, "base_on_cycles": 163, "K": 652736, "nverts": 30947326, "edges": 200076091, "seconds": 172.0}
+{"family": ["0x0385c", "0x0d86e"], "depth": 3, "survivors": ["0x0385c", "0x0d86e"], "n_survivors": 2, "base_on_cycles": 163, "K": 675111, "nverts": 34426253, "edges": 230347854, "seconds": 204.4}
+{"family": ["0x03b1c", "0x09d6e"], "depth": 3, "survivors": ["0x03b1c", "0x09d6e"], "n_survivors": 2, "base_on_cycles": 163, "K": 588458, "nverts": 27636563, "edges": 177569399, "seconds": 162.5}
+{"family": ["0x08b77", "0x0ab15"], "depth": 3, "survivors": ["0x0ab15"], "n_survivors": 1, "base_on_cycles": 163, "K": 588854, "nverts": 27441599, "edges": 177255176, "seconds": 162.8}
+{"family": ["0x01abc", "0x01f2c", "0x08f67"], "depth": 3, "survivors": ["0x01abc", "0x01f2c", "0x08f67"], "n_survivors": 3, "base_on_cycles": 163, "K": 574542, "nverts": 27714682, "edges": 178551092, "seconds": 165.1}
+{"family": ["0x01abc", "0x05aad", "0x08b75"], "depth": 3, "survivors": ["0x01abc", "0x05aad", "0x08b75"], "n_survivors": 3, "base_on_cycles": 163, "K": 548949, "nverts": 26733375, "edges": 172604752, "seconds": 156.9}
+{"family": ["0x0381d", "0x0a855", "0x0d4ea"], "depth": 3, "survivors": ["0x0381d", "0x0a855", "0x0d4ea"], "n_survivors": 3, "base_on_cycles": 163, "K": 558859, "nverts": 26373839, "edges": 174001152, "seconds": 154.7}
+{"family": ["0x0385c", "0x0389c", "0x0d56a", "0x0d86e"], "depth": 3, "survivors": ["0x0385c", "0x0389c", "0x0d56a", "0x0d86e"], "n_survivors": 4, "base_on_cycles": 163, "K": 868021, "nverts": 45933799, "edges": 322275549, "seconds": 245.9}

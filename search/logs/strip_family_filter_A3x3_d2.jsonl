@@ -1,0 +1,264 @@
+{"family": ["0x000aa", "0x00f53", "0x03d1a", "0x03d92", "0x056e9", "0x0ddec"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47812, "nverts": 1563495, "edges": 9847688, "seconds": 6.0}
+{"family": ["0x000ad"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47620, "nverts": 1562785, "edges": 9844992, "seconds": 5.8}
+{"family": ["0x0020f", "0x00723", "0x01a5d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49117, "nverts": 1623890, "edges": 10347287, "seconds": 6.4}
+{"family": ["0x0024f", "0x00723", "0x01a7c", "0x0cb65", "0x0ce69"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 50120, "nverts": 1643434, "edges": 10460333, "seconds": 6.4}
+{"family": ["0x0030f", "0x00a6f", "0x01a5d", "0x03a5c", "0x05378", "0x0cf69", "0x0d26b"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48152, "nverts": 1565237, "edges": 9854180, "seconds": 6.1}
+{"family": ["0x00323", "0x0d86e"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47696, "nverts": 1558398, "edges": 9824216, "seconds": 6.2}
+{"family": ["0x0024f", "0x0044e", "0x01a7d", "0x01abc", "0x02670"], "depth": 2, "survivors": ["0x01abc"], "n_survivors": 1, "base_on_cycles": 163, "K": 47841, "nverts": 1565089, "edges": 9854588, "seconds": 6.0}
+{"family": ["0x0024f", "0x00463", "0x00663", "0x00723"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49096, "nverts": 1623764, "edges": 10346963, "seconds": 6.3}
+{"family": ["0x004aa", "0x026f0", "0x03899", "0x03958", "0x056a9", "0x057e8", "0x08d53"], "depth": 2, "survivors": ["0x057e8"], "n_survivors": 1, "base_on_cycles": 163, "K": 48566, "nverts": 1594464, "edges": 10058569, "seconds": 6.4}
+{"family": ["0x004ab", "0x03538", "0x03899", "0x03958", "0x056a9", "0x08d5a"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48112, "nverts": 1582326, "edges": 9995251, "seconds": 6.0}
+{"family": ["0x00606", "0x02616"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47620, "nverts": 1562791, "edges": 9845004, "seconds": 6.1}
+{"family": ["0x0064b", "0x00723", "0x0385c"], "depth": 2, "survivors": ["0x0064b", "0x0385c"], "n_survivors": 2, "base_on_cycles": 163, "K": 53763, "nverts": 1949529, "edges": 12764869, "seconds": 7.8}
+{"family": ["0x00463", "0x00663", "0x02672"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47832, "nverts": 1564219, "edges": 9846794, "seconds": 6.1}
+{"family": ["0x006e3", "0x00e76", "0x02616", "0x0d86e", "0x0d86f"], "depth": 2, "survivors": ["0x02616", "0x0d86e", "0x0d86f"], "n_survivors": 3, "base_on_cycles": 163, "K": 57066, "nverts": 1902117, "edges": 12298309, "seconds": 7.5}
+{"family": ["0x006e7", "0x02b50", "0x052fc", "0x08b5f", "0x0c6e9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47608, "nverts": 1562855, "edges": 9845162, "seconds": 6.0}
+{"family": ["0x00723", "0x00a4d", "0x05a6c", "0x0cb6d", "0x0d86d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 55647, "nverts": 1860796, "edges": 12291141, "seconds": 7.4}
+{"family": ["0x0076b", "0x01a9d", "0x01f89", "0x03958"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48284, "nverts": 1575835, "edges": 9915975, "seconds": 6.3}
+{"family": ["0x00a2f", "0x01abc", "0x03cb4", "0x05378", "0x08d5a"], "depth": 2, "survivors": ["0x01abc"], "n_survivors": 1, "base_on_cycles": 163, "K": 48052, "nverts": 1566513, "edges": 9857236, "seconds": 6.2}
+{"family": ["0x00a4d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48078, "nverts": 1585471, "edges": 9983501, "seconds": 6.2}
+{"family": ["0x0064b", "0x00a4f", "0x01f89", "0x02e56", "0x0385c", "0x08fc9"], "depth": 2, "survivors": ["0x0064b", "0x0385c"], "n_survivors": 2, "base_on_cycles": 163, "K": 52197, "nverts": 1870396, "edges": 12119355, "seconds": 7.2}
+{"family": ["0x0030f", "0x00a6f", "0x01a5d", "0x05378", "0x0d86e", "0x0dae5"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48594, "nverts": 1581308, "edges": 9984937, "seconds": 6.3}
+{"family": ["0x00aad", "0x00f53", "0x01bdc", "0x03d92", "0x05be8", "0x08af7", "0x09ce6", "0x09ee6"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48810, "nverts": 1599088, "edges": 10103229, "seconds": 6.5}
+{"family": ["0x00b6d", "0x00b6f", "0x03a5c", "0x05378", "0x05b6d", "0x0cf69"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48040, "nverts": 1564339, "edges": 9850612, "seconds": 6.1}
+{"family": ["0x00b6f", "0x01a7d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47722, "nverts": 1563517, "edges": 9847830, "seconds": 6.0}
+{"family": ["0x006e3", "0x00e76"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48678, "nverts": 1594330, "edges": 10039160, "seconds": 6.1}
+{"family": ["0x00f53", "0x09ce6", "0x0ad52", "0x0d26d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47940, "nverts": 1581209, "edges": 10086280, "seconds": 6.1}
+{"family": ["0x014aa", "0x01b7c", "0x02a55", "0x034b0", "0x08d53"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47902, "nverts": 1572802, "edges": 9925972, "seconds": 6.4}
+{"family": ["0x004ab", "0x014ae", "0x08d5a"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48416, "nverts": 1578843, "edges": 9935150, "seconds": 6.0}
+{"family": ["0x014ee", "0x02730", "0x02ad1", "0x08d5a", "0x0d769"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47914, "nverts": 1564183, "edges": 9850716, "seconds": 6.2}
+{"family": ["0x015ae", "0x01eac", "0x08d53"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47742, "nverts": 1564172, "edges": 9852597, "seconds": 6.1}
+{"family": ["0x016ba", "0x02616", "0x034b2"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48782, "nverts": 1624368, "edges": 10299126, "seconds": 6.2}
+{"family": ["0x0171e", "0x01eac", "0x02792", "0x03cb4", "0x08d53", "0x08ee6"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48190, "nverts": 1575687, "edges": 9941204, "seconds": 6.3}
+{"family": ["0x0177a", "0x02659", "0x03b38", "0x08feb", "0x0d26d"], "depth": 2, "survivors": ["0x02659", "0x0d26d"], "n_survivors": 2, "base_on_cycles": 163, "K": 47836, "nverts": 1598826, "edges": 10203714, "seconds": 6.4}
+{"family": ["0x0182f", "0x07a4c", "0x08f47", "0x09f65", "0x0d6e9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47854, "nverts": 1564391, "edges": 9855247, "seconds": 6.2}
+{"family": ["0x0186e", "0x01a5d", "0x02672", "0x0389c", "0x0d86e"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49480, "nverts": 1606057, "edges": 10193448, "seconds": 6.4}
+{"family": ["0x004aa", "0x018ad", "0x08d56"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47672, "nverts": 1564163, "edges": 9852364, "seconds": 6.2}
+{"family": ["0x018af", "0x08d53", "0x08dd7", "0x0cbe9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47852, "nverts": 1563987, "edges": 9849412, "seconds": 6.0}
+{"family": ["0x018ec", "0x01abc", "0x02730", "0x0d26b", "0x0d86e"], "depth": 2, "survivors": ["0x01abc"], "n_survivors": 1, "base_on_cycles": 163, "K": 47812, "nverts": 1559910, "edges": 9831806, "seconds": 6.2}
+{"family": ["0x0076b", "0x00b6f", "0x0192f", "0x03516", "0x05378", "0x08fe5"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48062, "nverts": 1566608, "edges": 9863071, "seconds": 6.2}
+{"family": ["0x0196e", "0x02672", "0x09d2c"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47828, "nverts": 1564223, "edges": 9846802, "seconds": 6.4}
+{"family": ["0x019af", "0x08dd7", "0x0caed"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47836, "nverts": 1563053, "edges": 9841264, "seconds": 6.1}
+{"family": ["0x019ec", "0x01abc", "0x02730", "0x034b0", "0x05378"], "depth": 2, "survivors": ["0x01abc"], "n_survivors": 1, "base_on_cycles": 163, "K": 47804, "nverts": 1564075, "edges": 9851186, "seconds": 6.0}
+{"family": ["0x01a5d", "0x053b8", "0x08af7", "0x08ecd", "0x0d26b", "0x0d86e"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47744, "nverts": 1559112, "edges": 9827164, "seconds": 6.2}
+{"family": ["0x01a7c", "0x01a9d", "0x034b2", "0x0d26b"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49074, "nverts": 1625954, "edges": 10305718, "seconds": 6.4}
+{"family": ["0x00a6f", "0x01a7d", "0x03cb4", "0x0d86f"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47780, "nverts": 1563995, "edges": 9849102, "seconds": 6.1}
+{"family": ["0x01a7c", "0x01a9d", "0x034b2", "0x0d769"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49074, "nverts": 1626054, "edges": 10306086, "seconds": 6.5}
+{"family": ["0x01abc", "0x0389c", "0x0ad52", "0x0d56a", "0x0d5e2"], "depth": 2, "survivors": ["0x01abc", "0x0389c", "0x0d56a"], "n_survivors": 3, "base_on_cycles": 163, "K": 55985, "nverts": 1918972, "edges": 12743547, "seconds": 8.0}
+{"family": ["0x01b39"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47620, "nverts": 1562819, "edges": 9845284, "seconds": 6.1}
+{"family": ["0x01b3c", "0x01f2c", "0x08f67"], "depth": 2, "survivors": ["0x01f2c", "0x08f67"], "n_survivors": 2, "base_on_cycles": 163, "K": 48792, "nverts": 1590985, "edges": 10050876, "seconds": 6.3}
+{"family": ["0x014aa", "0x01b5c", "0x034b2", "0x03d1a", "0x056a9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48842, "nverts": 1625145, "edges": 10307279, "seconds": 6.4}
+{"family": ["0x004ab", "0x00f53", "0x01abc", "0x01b5d", "0x01eac", "0x02770", "0x034b2", "0x056e9", "0x08b77"], "depth": 2, "survivors": ["0x01abc"], "n_survivors": 1, "base_on_cycles": 163, "K": 48330, "nverts": 1572148, "edges": 9902759, "seconds": 6.1}
+{"family": ["0x01b7c", "0x034b2", "0x0d5ea"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48798, "nverts": 1624366, "edges": 10299070, "seconds": 6.3}
+{"family": ["0x019af", "0x01b7d", "0x02770", "0x08d5a"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47796, "nverts": 1563541, "edges": 9847482, "seconds": 6.1}
+{"family": ["0x01b9c", "0x0dae5"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47868, "nverts": 1566097, "edges": 9871371, "seconds": 6.2}
+{"family": ["0x01bb4", "0x056e2"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47748, "nverts": 1563161, "edges": 9845870, "seconds": 6.2}
+{"family": ["0x01bb8", "0x01f69", "0x0502b", "0x08f69"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48184, "nverts": 1581972, "edges": 9958632, "seconds": 6.1}
+{"family": ["0x01bdc", "0x05be9", "0x08af7", "0x0dae5"], "depth": 2, "survivors": ["0x01bdc", "0x08af7", "0x0dae5"], "n_survivors": 3, "base_on_cycles": 163, "K": 48572, "nverts": 1587674, "edges": 9972882, "seconds": 6.2}
+{"family": ["0x01bf8"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47636, "nverts": 1563231, "edges": 9848272, "seconds": 6.2}
+{"family": ["0x01db8", "0x0a913"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48026, "nverts": 1571607, "edges": 9894736, "seconds": 6.1}
+{"family": ["0x01e44", "0x0d86f"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47738, "nverts": 1563429, "edges": 9846894, "seconds": 6.2}
+{"family": ["0x0171e", "0x01eac", "0x03cb4", "0x05378", "0x05be8", "0x08d53", "0x08ee5", "0x28b6f"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48086, "nverts": 1565264, "edges": 9855509, "seconds": 6.1}
+{"family": ["0x01f25", "0x02713", "0x08f27", "0x0caed", "0x0d26b"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48676, "nverts": 1591324, "edges": 10205699, "seconds": 6.6}
+{"family": ["0x01abc", "0x01f2c", "0x0389c", "0x08f67"], "depth": 2, "survivors": ["0x01abc", "0x01f2c", "0x08f67"], "n_survivors": 3, "base_on_cycles": 163, "K": 51000, "nverts": 1656378, "edges": 10555023, "seconds": 6.7}
+{"family": ["0x0192f", "0x01f64", "0x0265a", "0x07a4c", "0x08f67"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49997, "nverts": 1685819, "edges": 10879339, "seconds": 6.6}
+{"family": ["0x0064b", "0x01f68", "0x02672"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47828, "nverts": 1564223, "edges": 9846806, "seconds": 6.0}
+{"family": ["0x01bb8", "0x01f69", "0x08f69"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47604, "nverts": 1562757, "edges": 9847680, "seconds": 6.4}
+{"family": ["0x0192f", "0x01f6c", "0x02616", "0x07a4c", "0x08f67"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47956, "nverts": 1569173, "edges": 9893951, "seconds": 6.3}
+{"family": ["0x01f89", "0x02e56", "0x0ad52"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48362, "nverts": 1585079, "edges": 10019211, "seconds": 6.1}
+{"family": ["0x01b9c", "0x01fa9", "0x03512", "0x05aad"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 46259, "nverts": 1503831, "edges": 9459080, "seconds": 5.8}
+{"family": ["0x02616", "0x08d53", "0x0caed", "0x0d56a"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48872, "nverts": 1602574, "edges": 10278885, "seconds": 6.3}
+{"family": ["0x004aa", "0x02633", "0x0389c", "0x08d56"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49134, "nverts": 1607770, "edges": 10206980, "seconds": 6.3}
+{"family": ["0x01f89", "0x02652"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48426, "nverts": 1597294, "edges": 10060334, "seconds": 6.1}
+{"family": ["0x01abc", "0x02652", "0x02659", "0x03538", "0x0502b"], "depth": 2, "survivors": ["0x01abc", "0x02652", "0x0502b"], "n_survivors": 3, "base_on_cycles": 163, "K": 52164, "nverts": 1705343, "edges": 10749215, "seconds": 6.8}
+{"family": ["0x0265a"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48588, "nverts": 1636538, "edges": 10495344, "seconds": 6.3}
+{"family": ["0x02670"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47640, "nverts": 1562851, "edges": 9845156, "seconds": 6.3}
+{"family": ["0x01b9c", "0x02672", "0x056a9", "0x0a915"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47904, "nverts": 1562891, "edges": 9842334, "seconds": 6.0}
+{"family": ["0x026b4", "0x0502b"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48212, "nverts": 1582050, "edges": 9956812, "seconds": 6.1}
+{"family": ["0x01abc", "0x01b3c", "0x01eac", "0x026f0", "0x03631", "0x08d53"], "depth": 2, "survivors": ["0x01abc", "0x01b3c", "0x03631"], "n_survivors": 3, "base_on_cycles": 163, "K": 48244, "nverts": 1577852, "edges": 9931707, "seconds": 6.2}
+{"family": ["0x02659", "0x02713", "0x0502b"], "depth": 2, "survivors": ["0x02713", "0x0502b"], "n_survivors": 2, "base_on_cycles": 163, "K": 52987, "nverts": 1737655, "edges": 11028204, "seconds": 7.0}
+{"family": ["0x02719", "0x02792", "0x03512", "0x0c273", "0x0d769"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47709, "nverts": 1554018, "edges": 9755174, "seconds": 6.3}
+{"family": ["0x01b9c", "0x02652", "0x02730", "0x0502b"], "depth": 2, "survivors": ["0x02652", "0x0502b"], "n_survivors": 2, "base_on_cycles": 163, "K": 52194, "nverts": 1701107, "edges": 10724755, "seconds": 6.6}
+{"family": ["0x01bb4", "0x02732", "0x056e2", "0x0ab15", "0x0d86e"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 50484, "nverts": 1651331, "edges": 10475947, "seconds": 6.6}
+{"family": ["0x018ec", "0x01bb8", "0x02730", "0x02734", "0x02a55", "0x0502b"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 50727, "nverts": 1686641, "edges": 10756944, "seconds": 6.7}
+{"family": ["0x02752", "0x0385c", "0x056a9", "0x0d86e"], "depth": 2, "survivors": ["0x0385c", "0x0d86e"], "n_survivors": 2, "base_on_cycles": 163, "K": 51618, "nverts": 1761574, "edges": 11479038, "seconds": 6.9}
+{"family": ["0x014ae", "0x02770", "0x08d5a"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48408, "nverts": 1579161, "edges": 9936528, "seconds": 6.1}
+{"family": ["0x02790", "0x0c273"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47792, "nverts": 1563589, "edges": 9847688, "seconds": 6.0}
+{"family": ["0x02792", "0x03538", "0x0c273"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47694, "nverts": 1566437, "edges": 9862352, "seconds": 6.1}
+{"family": ["0x01abc", "0x01db8", "0x02794", "0x03538", "0x07274", "0x0c273"], "depth": 2, "survivors": ["0x01abc"], "n_survivors": 1, "base_on_cycles": 163, "K": 48222, "nverts": 1573861, "edges": 9915382, "seconds": 6.2}
+{"family": ["0x02792", "0x027b0", "0x03512", "0x0d769"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47495, "nverts": 1550910, "edges": 9745934, "seconds": 6.2}
+{"family": ["0x027d0", "0x0c273"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47866, "nverts": 1563845, "edges": 9848404, "seconds": 6.3}
+{"family": ["0x02659", "0x02a54", "0x0502b", "0x0c6e3"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49358, "nverts": 1627407, "edges": 10458788, "seconds": 6.3}
+{"family": ["0x02a55", "0x0c6e2"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47782, "nverts": 1571819, "edges": 9916949, "seconds": 6.1}
+{"family": ["0x02ad1", "0x0c273", "0x0c6e3"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49380, "nverts": 1626345, "edges": 10425548, "seconds": 6.5}
+{"family": ["0x004aa", "0x026f0", "0x02ad4", "0x0389c", "0x057e8", "0x08d53", "0x08d56", "0x0d56a"], "depth": 2, "survivors": ["0x0389c", "0x057e8", "0x0d56a"], "n_survivors": 3, "base_on_cycles": 163, "K": 55235, "nverts": 1898668, "edges": 12583058, "seconds": 7.6}
+{"family": ["0x02b50", "0x056e9", "0x0d6e9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47612, "nverts": 1562701, "edges": 9844620, "seconds": 6.1}
+{"family": ["0x02b51", "0x02e56", "0x0381d", "0x056a9", "0x0d4ea"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48260, "nverts": 1578945, "edges": 10168025, "seconds": 6.4}
+{"family": ["0x01db8", "0x02b58", "0x03d1a", "0x056a9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47942, "nverts": 1571227, "edges": 9893370, "seconds": 6.0}
+{"family": ["0x027d0", "0x02bd0", "0x057e8", "0x0ad52"], "depth": 2, "survivors": ["0x057e8"], "n_survivors": 1, "base_on_cycles": 163, "K": 48838, "nverts": 1599330, "edges": 10122049, "seconds": 6.2}
+{"family": ["0x02616", "0x02e56", "0x0343a", "0x05b69", "0x0d26b"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48266, "nverts": 1618704, "edges": 10499381, "seconds": 6.5}
+{"family": ["0x014aa", "0x0343a", "0x08d56"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48520, "nverts": 1609011, "edges": 10183442, "seconds": 6.4}
+{"family": ["0x01abc", "0x01eac", "0x034b0", "0x08d53"], "depth": 2, "survivors": ["0x01abc"], "n_survivors": 1, "base_on_cycles": 163, "K": 47790, "nverts": 1565380, "edges": 9858537, "seconds": 6.3}
+{"family": ["0x01a7c", "0x01a9d", "0x034b2", "0x056a9", "0x0ad52", "0x0d26b"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49826, "nverts": 1650782, "edges": 10496808, "seconds": 6.4}
+{"family": ["0x03512", "0x0381d", "0x03b1c", "0x0d4ea", "0x0d769"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48177, "nverts": 1567142, "edges": 10068445, "seconds": 6.2}
+{"family": ["0x03516", "0x0d769"], "depth": 2, "survivors": ["0x03516", "0x0d769"], "n_survivors": 2, "base_on_cycles": 163, "K": 47828, "nverts": 1565993, "edges": 9852006, "seconds": 6.1}
+{"family": ["0x01b9c", "0x02a55", "0x03538", "0x0381d", "0x0ad52", "0x0d4ea"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 54175, "nverts": 1874048, "edges": 12439123, "seconds": 7.4}
+{"family": ["0x01a7c", "0x01a9d", "0x035b0", "0x0dcec"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47980, "nverts": 1564503, "edges": 9851940, "seconds": 6.2}
+{"family": ["0x00323", "0x03631", "0x05b68"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47595, "nverts": 1562789, "edges": 9845022, "seconds": 6.2}
+{"family": ["0x01b3c", "0x03638", "0x0dbec"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48022, "nverts": 1576505, "edges": 9930896, "seconds": 6.2}
+{"family": ["0x01eac", "0x0381d", "0x08d5a", "0x0c273", "0x0c6e3"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 50600, "nverts": 1664436, "edges": 10757034, "seconds": 6.8}
+{"family": ["0x0389c", "0x08d5a", "0x0c273", "0x0c6e2"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 50596, "nverts": 1645452, "edges": 10506584, "seconds": 6.7}
+{"family": ["0x03919", "0x05ea9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48096, "nverts": 1565677, "edges": 9856706, "seconds": 6.1}
+{"family": ["0x03919", "0x03958", "0x056a9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48120, "nverts": 1581394, "edges": 9986669, "seconds": 6.1}
+{"family": ["0x03a5c"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47620, "nverts": 1562791, "edges": 9845004, "seconds": 6.3}
+{"family": ["0x03b19", "0x05a6c"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47818, "nverts": 1563026, "edges": 9854060, "seconds": 6.2}
+{"family": ["0x02792", "0x0389c", "0x03b1c", "0x0d4ea", "0x0d56a", "0x0daec"], "depth": 2, "survivors": ["0x0389c", "0x0d56a"], "n_survivors": 2, "base_on_cycles": 163, "K": 55285, "nverts": 1889977, "edges": 12488793, "seconds": 7.5}
+{"family": ["0x01b7c", "0x03919", "0x03b1c", "0x03b38", "0x08feb", "0x0d5e2"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48084, "nverts": 1569465, "edges": 9868848, "seconds": 6.1}
+{"family": ["0x01db8", "0x02794", "0x03b54", "0x0c273", "0x0d5e2"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48096, "nverts": 1572300, "edges": 9898909, "seconds": 6.3}
+{"family": ["0x03b58", "0x056a9", "0x074b8"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47696, "nverts": 1562857, "edges": 9845256, "seconds": 6.1}
+{"family": ["0x01a7c", "0x03cb4"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47968, "nverts": 1564181, "edges": 9850208, "seconds": 6.0}
+{"family": ["0x02a54", "0x03d1a", "0x056a9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47737, "nverts": 1564582, "edges": 9855231, "seconds": 6.3}
+{"family": ["0x01b7c", "0x01b9c", "0x03899", "0x03b38", "0x03d92", "0x05ae9", "0x08feb"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48590, "nverts": 1569343, "edges": 9867880, "seconds": 6.1}
+{"family": ["0x01db8", "0x03ec4", "0x0cd0b"], "depth": 2, "survivors": ["0x0cd0b"], "n_survivors": 1, "base_on_cycles": 163, "K": 48123, "nverts": 1572007, "edges": 9895158, "seconds": 6.2}
+{"family": ["0x0502b", "0x0d26b"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48212, "nverts": 1582422, "edges": 9958064, "seconds": 6.2}
+{"family": ["0x0502b", "0x0502f", "0x08b75", "0x0d5e2"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48306, "nverts": 1581532, "edges": 9953825, "seconds": 6.1}
+{"family": ["0x00723", "0x00a4d", "0x0506e", "0x0d86e"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49508, "nverts": 1626901, "edges": 10377602, "seconds": 6.7}
+{"family": ["0x01abc", "0x02670", "0x02672", "0x050ad", "0x08b75", "0x0ad52"], "depth": 2, "survivors": ["0x01abc"], "n_survivors": 1, "base_on_cycles": 163, "K": 48906, "nverts": 1589164, "edges": 10034306, "seconds": 6.5}
+{"family": ["0x050ee", "0x0d86e"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47696, "nverts": 1558386, "edges": 9824204, "seconds": 6.0}
+{"family": ["0x052fc", "0x08b77", "0x0c6e9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47938, "nverts": 1566279, "edges": 9865744, "seconds": 6.3}
+{"family": ["0x01abc", "0x02792", "0x03538", "0x035b0", "0x05378"], "depth": 2, "survivors": ["0x01abc"], "n_survivors": 1, "base_on_cycles": 163, "K": 47604, "nverts": 1565030, "edges": 9863595, "seconds": 6.3}
+{"family": ["0x027b0", "0x053b8"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47812, "nverts": 1563487, "edges": 9847680, "seconds": 6.2}
+{"family": ["0x00723", "0x00a4f", "0x02b50", "0x03919", "0x056a9", "0x0c6e9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49161, "nverts": 1625578, "edges": 10357755, "seconds": 6.4}
+{"family": ["0x01bb4", "0x02a55", "0x056e2"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47908, "nverts": 1572195, "edges": 9917825, "seconds": 6.3}
+{"family": ["0x01b9c", "0x03538", "0x056e4", "0x07274"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47508, "nverts": 1561163, "edges": 9845272, "seconds": 6.1}
+{"family": ["0x056e9", "0x07274", "0x0a915", "0x0c6e3"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48086, "nverts": 1570161, "edges": 10062719, "seconds": 6.1}
+{"family": ["0x03a5c", "0x057ab", "0x05a6c"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47638, "nverts": 1562139, "edges": 9845132, "seconds": 6.3}
+{"family": ["0x057e8", "0x0ad52", "0x0c6e3", "0x0d26d"], "depth": 2, "survivors": ["0x057e8"], "n_survivors": 1, "base_on_cycles": 163, "K": 49498, "nverts": 1631827, "edges": 10695806, "seconds": 6.4}
+{"family": ["0x057e9", "0x0ad52", "0x0c6e3", "0x0d26d", "0x0d86d"], "depth": 2, "survivors": ["0x057e9"], "n_survivors": 1, "base_on_cycles": 163, "K": 53332, "nverts": 1781296, "edges": 11805649, "seconds": 7.1}
+{"family": ["0x0381d", "0x03a5c", "0x05a6c", "0x0a855", "0x0d4ea"], "depth": 2, "survivors": ["0x0381d", "0x0a855", "0x0d4ea"], "n_survivors": 3, "base_on_cycles": 163, "K": 48859, "nverts": 1641495, "edges": 10567373, "seconds": 6.4}
+{"family": ["0x05a6d", "0x0c6e2", "0x0db65", "0x28b47"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48190, "nverts": 1609975, "edges": 10187830, "seconds": 6.5}
+{"family": ["0x0030f", "0x00a6f", "0x016ba", "0x01a5d", "0x05378", "0x05aad", "0x08b75", "0x0ce69"], "depth": 2, "survivors": ["0x016ba", "0x05aad", "0x08b75"], "n_survivors": 3, "base_on_cycles": 163, "K": 47650, "nverts": 1542974, "edges": 9699184, "seconds": 6.2}
+{"family": ["0x03512", "0x05ae9", "0x0ad52", "0x0c6e3", "0x0dbec"], "depth": 2, "survivors": ["0x03512", "0x05ae9"], "n_survivors": 2, "base_on_cycles": 163, "K": 49731, "nverts": 1622857, "edges": 10491329, "seconds": 6.4}
+{"family": ["0x02616", "0x03a5c", "0x05b68"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47620, "nverts": 1562799, "edges": 9845018, "seconds": 6.2}
+{"family": ["0x05378", "0x05b69", "0x0cb6d", "0x0d86d", "0x0dae5", "0x28b6f"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49625, "nverts": 1617908, "edges": 10335861, "seconds": 6.6}
+{"family": ["0x05b6d", "0x28b6d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47624, "nverts": 1562791, "edges": 9845008, "seconds": 6.2}
+{"family": ["0x01a9d", "0x01f89", "0x02792", "0x05bc9", "0x0daec"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47948, "nverts": 1567841, "edges": 9861390, "seconds": 6.2}
+{"family": ["0x014aa", "0x05be8", "0x08d53"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47756, "nverts": 1563844, "edges": 9852903, "seconds": 6.0}
+{"family": ["0x01bdc", "0x05be9", "0x08af7", "0x09ce6", "0x0ab54", "0x0c6e3"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48084, "nverts": 1571547, "edges": 10070239, "seconds": 6.3}
+{"family": ["0x01a7d", "0x05bed", "0x088e7"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47774, "nverts": 1563892, "edges": 9850232, "seconds": 6.2}
+{"family": ["0x05a6d", "0x05e69", "0x28b47"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48180, "nverts": 1609826, "edges": 10187125, "seconds": 6.2}
+{"family": ["0x01db8", "0x03d1a", "0x05ea9", "0x07274"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48516, "nverts": 1573849, "edges": 9904340, "seconds": 6.5}
+{"family": ["0x05ee9", "0x0d86d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49611, "nverts": 1615370, "edges": 10319194, "seconds": 6.3}
+{"family": ["0x01a7d", "0x05f69"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47874, "nverts": 1565245, "edges": 9851326, "seconds": 6.3}
+{"family": ["0x01abc", "0x03538", "0x07274"], "depth": 2, "survivors": ["0x01abc"], "n_survivors": 1, "base_on_cycles": 163, "K": 47710, "nverts": 1566130, "edges": 9867409, "seconds": 6.5}
+{"family": ["0x074b8"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47624, "nverts": 1562757, "edges": 9845040, "seconds": 6.3}
+{"family": ["0x014aa", "0x01a9d", "0x034b0", "0x07a4c", "0x08d53", "0x0c6e3", "0x0d769"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47870, "nverts": 1570368, "edges": 10069224, "seconds": 6.2}
+{"family": ["0x00723", "0x01a9d", "0x05378", "0x05f69", "0x08847", "0x0dae5", "0x28b6f"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 50129, "nverts": 1656815, "edges": 10576031, "seconds": 6.6}
+{"family": ["0x01a5d", "0x0385c", "0x0886e", "0x0d86e"], "depth": 2, "survivors": ["0x0385c", "0x0d86e"], "n_survivors": 2, "base_on_cycles": 163, "K": 51566, "nverts": 1761398, "edges": 11478526, "seconds": 7.1}
+{"family": ["0x03cb4", "0x0886f"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47620, "nverts": 1562799, "edges": 9845020, "seconds": 6.0}
+{"family": ["0x01a7c", "0x088e7", "0x0cb65", "0x0ce69"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48630, "nverts": 1582221, "edges": 9956812, "seconds": 6.3}
+{"family": ["0x01b7c", "0x01f64", "0x0892f", "0x08b75", "0x0cb69", "0x0cbe9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 50002, "nverts": 1629663, "edges": 10329055, "seconds": 6.5}
+{"family": ["0x0896d", "0x0d26d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47270, "nverts": 1558201, "edges": 9907753, "seconds": 6.3}
+{"family": ["0x01a7d", "0x0896f"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47722, "nverts": 1563525, "edges": 9847840, "seconds": 6.2}
+{"family": ["0x08af7"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47620, "nverts": 1562823, "edges": 9845108, "seconds": 6.1}
+{"family": ["0x014ae", "0x0502b", "0x08b57"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48848, "nverts": 1597230, "edges": 10043420, "seconds": 6.3}
+{"family": ["0x006e3", "0x006e7", "0x0343a", "0x052fc", "0x08b5f", "0x08d56", "0x0c6e9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48898, "nverts": 1629949, "edges": 10316550, "seconds": 6.7}
+{"family": ["0x01b39", "0x02672", "0x08b71", "0x0ad52"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48474, "nverts": 1587188, "edges": 10026636, "seconds": 6.2}
+{"family": ["0x01abc", "0x05aad", "0x08b75", "0x0cb6d", "0x0cf69", "0x0d86d"], "depth": 2, "survivors": ["0x01abc", "0x05aad", "0x08b75"], "n_survivors": 3, "base_on_cycles": 163, "K": 50675, "nverts": 1612425, "edges": 10325756, "seconds": 6.7}
+{"family": ["0x08b77", "0x0d5e2"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47962, "nverts": 1566207, "edges": 9865408, "seconds": 6.2}
+{"family": ["0x01abc", "0x01bb4", "0x02672", "0x056a9", "0x056e2", "0x08bb1", "0x0a915"], "depth": 2, "survivors": ["0x01abc"], "n_survivors": 1, "base_on_cycles": 163, "K": 48180, "nverts": 1567103, "edges": 9859814, "seconds": 6.5}
+{"family": ["0x01bf8", "0x01f68", "0x05be9", "0x08bb7", "0x08f69"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47904, "nverts": 1565533, "edges": 9856514, "seconds": 6.4}
+{"family": ["0x08cd7", "0x09d6e", "0x0cbe9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48372, "nverts": 1578088, "edges": 9948322, "seconds": 6.5}
+{"family": ["0x02a55", "0x08d56", "0x0c6e3"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48282, "nverts": 1588382, "edges": 10270672, "seconds": 6.2}
+{"family": ["0x0381d", "0x08d57", "0x0c6eb", "0x0d26d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47608, "nverts": 1563356, "edges": 10029482, "seconds": 6.1}
+{"family": ["0x014ae", "0x03538", "0x03919", "0x08d5a"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48410, "nverts": 1580319, "edges": 9944638, "seconds": 6.1}
+{"family": ["0x0389c", "0x08dd6", "0x0c7e2"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49888, "nverts": 1625101, "edges": 10333532, "seconds": 6.5}
+{"family": ["0x08dd7", "0x08fe6", "0x0c6e2", "0x0cb69", "0x0cbe9"], "depth": 2, "survivors": ["0x08dd7", "0x08fe6", "0x0cb69"], "n_survivors": 3, "base_on_cycles": 163, "K": 50376, "nverts": 1627952, "edges": 10312664, "seconds": 6.6}
+{"family": ["0x01b9c", "0x01eac", "0x02770", "0x08dda", "0x0ad52"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48512, "nverts": 1586125, "edges": 10029061, "seconds": 6.3}
+{"family": ["0x01a5d", "0x01b9c", "0x053b8", "0x08af7", "0x08ecd", "0x0dae5"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47964, "nverts": 1569081, "edges": 9875695, "seconds": 6.5}
+{"family": ["0x08ee4", "0x0d86e"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47732, "nverts": 1558478, "edges": 9824472, "seconds": 6.1}
+{"family": ["0x08d53", "0x08dd7", "0x08ee5", "0x0caed", "0x0cbed", "0x0d92d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48088, "nverts": 1563877, "edges": 9844192, "seconds": 6.1}
+{"family": ["0x08ee6", "0x0d26d", "0x0db65"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47612, "nverts": 1567822, "edges": 9982848, "seconds": 6.4}
+{"family": ["0x00a4f", "0x01f25", "0x08f27", "0x08fcb", "0x09f65"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48433, "nverts": 1569619, "edges": 9880349, "seconds": 6.4}
+{"family": ["0x0182f", "0x0389c", "0x08f47", "0x0d76b"], "depth": 2, "survivors": ["0x0389c", "0x0d76b"], "n_survivors": 2, "base_on_cycles": 163, "K": 51500, "nverts": 1733405, "edges": 11143920, "seconds": 6.8}
+{"family": ["0x08f67", "0x0ca6d", "0x0cb65", "0x0d56a"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49744, "nverts": 1623480, "edges": 10557006, "seconds": 6.8}
+{"family": ["0x057e9", "0x08fc3", "0x0d56a"], "depth": 2, "survivors": ["0x057e9"], "n_survivors": 1, "base_on_cycles": 163, "K": 49171, "nverts": 1606038, "edges": 10297819, "seconds": 6.4}
+{"family": ["0x08fc5", "0x08fcb", "0x0db2d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47700, "nverts": 1563109, "edges": 9845784, "seconds": 6.1}
+{"family": ["0x08fc9", "0x0caed"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47642, "nverts": 1561889, "edges": 9836968, "seconds": 6.3}
+{"family": ["0x01a7c", "0x01b9c", "0x026f0", "0x02792", "0x027b0", "0x052fc", "0x05be9", "0x08fcb"], "depth": 2, "survivors": ["0x026f0"], "n_survivors": 1, "base_on_cycles": 163, "K": 48570, "nverts": 1575617, "edges": 9916074, "seconds": 6.5}
+{"family": ["0x08fc3", "0x08fcd", "0x0c6e3", "0x0caed"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47766, "nverts": 1568095, "edges": 10050715, "seconds": 6.2}
+{"family": ["0x01b9c", "0x01bdc", "0x08fe4", "0x09d2c", "0x0cb69", "0x0cbe9"], "depth": 2, "survivors": ["0x01b9c"], "n_survivors": 1, "base_on_cycles": 163, "K": 50272, "nverts": 1629638, "edges": 10329684, "seconds": 6.6}
+{"family": ["0x05378", "0x05f69", "0x08fe5", "0x28b6f"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47966, "nverts": 1564017, "edges": 9849018, "seconds": 6.1}
+{"family": ["0x01a9d", "0x08cd7", "0x08fe6"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47934, "nverts": 1563451, "edges": 9847110, "seconds": 6.2}
+{"family": ["0x08feb", "0x0ca6d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49820, "nverts": 1626973, "edges": 10312424, "seconds": 6.5}
+{"family": ["0x08d53", "0x09ce4", "0x0caed", "0x0db6c"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47652, "nverts": 1562029, "edges": 9837456, "seconds": 6.1}
+{"family": ["0x00f53", "0x0389c", "0x03b1c", "0x08ee6", "0x09ce6", "0x0ad52", "0x0c6e2", "0x0d56a"], "depth": 2, "survivors": ["0x0389c", "0x0d56a"], "n_survivors": 2, "base_on_cycles": 163, "K": 55746, "nverts": 1904170, "edges": 12684610, "seconds": 7.6}
+{"family": ["0x02672", "0x050ad", "0x09d2c"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47828, "nverts": 1564215, "edges": 9846790, "seconds": 6.0}
+{"family": ["0x0182f", "0x07a4c", "0x08f47", "0x09d6c"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47908, "nverts": 1565037, "edges": 9858605, "seconds": 6.4}
+{"family": ["0x03b1c", "0x09d6e"], "depth": 2, "survivors": ["0x03b1c", "0x09d6e"], "n_survivors": 2, "base_on_cycles": 163, "K": 49540, "nverts": 1606942, "edges": 10107453, "seconds": 6.6}
+{"family": ["0x0192f", "0x08d53", "0x08f67", "0x09de4", "0x0caed"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47766, "nverts": 1567033, "edges": 9880579, "seconds": 6.2}
+{"family": ["0x09de6", "0x0ad52", "0x0cbe9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48326, "nverts": 1585746, "edges": 10024666, "seconds": 6.1}
+{"family": ["0x01abc", "0x026f0", "0x08d56", "0x09ee6", "0x0ad52", "0x0c6e3"], "depth": 2, "survivors": ["0x01abc"], "n_survivors": 1, "base_on_cycles": 163, "K": 50666, "nverts": 1669962, "edges": 10849528, "seconds": 6.7}
+{"family": ["0x07a4c", "0x09f65", "0x0cbe9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47840, "nverts": 1564841, "edges": 9850200, "seconds": 6.1}
+{"family": ["0x09fe4", "0x0cbe9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47640, "nverts": 1562783, "edges": 9845112, "seconds": 6.0}
+{"family": ["0x004ab", "0x00f53", "0x01abc", "0x01b9c", "0x02770", "0x03d92", "0x09fe6", "0x0c7e9"], "depth": 2, "survivors": ["0x01abc"], "n_survivors": 1, "base_on_cycles": 163, "K": 47972, "nverts": 1563249, "edges": 9848200, "seconds": 6.1}
+{"family": ["0x0064b", "0x05ae9", "0x08cd7", "0x0a855", "0x0c6e3"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47727, "nverts": 1559495, "edges": 10008591, "seconds": 6.1}
+{"family": ["0x056a9", "0x0a915", "0x0ad52", "0x0c6e2"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48390, "nverts": 1586036, "edges": 10025464, "seconds": 6.3}
+{"family": ["0x02652", "0x056a9", "0x0ab15"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48905, "nverts": 1619211, "edges": 10212993, "seconds": 6.4}
+{"family": ["0x01b9c", "0x02730", "0x0502f", "0x0ab54", "0x0d5e2"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48360, "nverts": 1580025, "edges": 9948452, "seconds": 6.2}
+{"family": ["0x02792", "0x03512", "0x05ae9", "0x0ad52", "0x0daec"], "depth": 2, "survivors": ["0x03512", "0x05ae9"], "n_survivors": 2, "base_on_cycles": 163, "K": 48809, "nverts": 1579531, "edges": 9943278, "seconds": 6.1}
+{"family": ["0x02792", "0x0c273"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47776, "nverts": 1565167, "edges": 9851720, "seconds": 6.2}
+{"family": ["0x01eac", "0x0c27b", "0x0c7e3"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48032, "nverts": 1573458, "edges": 9899266, "seconds": 6.3}
+{"family": ["0x01a7c", "0x026f0", "0x08fcd", "0x0c2fd", "0x0cf69"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48332, "nverts": 1573979, "edges": 9909474, "seconds": 6.5}
+{"family": ["0x0381d", "0x0389c", "0x08d56", "0x0c6e2"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49500, "nverts": 1621136, "edges": 10439477, "seconds": 6.5}
+{"family": ["0x0c6e3", "0x0d56a"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48850, "nverts": 1610583, "edges": 10527213, "seconds": 6.4}
+{"family": ["0x052fc", "0x08b77", "0x0ab15", "0x0c6e9"], "depth": 2, "survivors": ["0x08b77", "0x0ab15"], "n_survivors": 2, "base_on_cycles": 163, "K": 48711, "nverts": 1598968, "edges": 10085098, "seconds": 6.2}
+{"family": ["0x0a855", "0x0c6eb", "0x0cb69"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49687, "nverts": 1612786, "edges": 10191051, "seconds": 6.4}
+{"family": ["0x03ec4", "0x0c7a3"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47746, "nverts": 1563184, "edges": 9846286, "seconds": 6.1}
+{"family": ["0x01abc", "0x01b9c", "0x03899", "0x05ea9", "0x0ad52", "0x0c6e2", "0x0c7e2"], "depth": 2, "survivors": ["0x01abc"], "n_survivors": 1, "base_on_cycles": 163, "K": 48840, "nverts": 1587358, "edges": 10032516, "seconds": 6.2}
+{"family": ["0x01b9c", "0x08dd7", "0x0c7e9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47934, "nverts": 1562801, "edges": 9845266, "seconds": 6.1}
+{"family": ["0x03a5c", "0x03b1c", "0x0c7eb", "0x0d4ea", "0x0d86e"], "depth": 2, "survivors": ["0x0d86e"], "n_survivors": 1, "base_on_cycles": 163, "K": 50330, "nverts": 1668362, "edges": 10760491, "seconds": 6.6}
+{"family": ["0x0a855", "0x0c6eb", "0x0ca6d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49679, "nverts": 1610173, "edges": 10174171, "seconds": 6.4}
+{"family": ["0x0343a", "0x08d57", "0x0caed", "0x0d26d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47734, "nverts": 1586207, "edges": 10134193, "seconds": 6.1}
+{"family": ["0x0cb61"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47620, "nverts": 1562783, "edges": 9844992, "seconds": 6.2}
+{"family": ["0x0502b", "0x0ca6d", "0x0cb65", "0x0daec"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 50766, "nverts": 1654386, "edges": 10573116, "seconds": 6.6}
+{"family": ["0x08dd7", "0x08fe6", "0x0cb69", "0x0cbe9"], "depth": 2, "survivors": ["0x08dd7", "0x08fe6", "0x0cb69"], "n_survivors": 3, "base_on_cycles": 163, "K": 50376, "nverts": 1627936, "edges": 10312640, "seconds": 6.4}
+{"family": ["0x08dd7", "0x08fe6", "0x0cb69", "0x0cb6d", "0x0cbed"], "depth": 2, "survivors": ["0x08dd7", "0x08fe6", "0x0cb69"], "n_survivors": 3, "base_on_cycles": 163, "K": 50332, "nverts": 1627778, "edges": 10312566, "seconds": 6.6}
+{"family": ["0x08ee6", "0x0ad52", "0x0c6e2", "0x0cbe9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48722, "nverts": 1597070, "edges": 10112989, "seconds": 6.5}
+{"family": ["0x0ad52", "0x0c6e3", "0x0cbed", "0x0d769"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49540, "nverts": 1634578, "edges": 10595895, "seconds": 6.9}
+{"family": ["0x03ec4", "0x0cd0b"], "depth": 2, "survivors": ["0x0cd0b"], "n_survivors": 1, "base_on_cycles": 163, "K": 47665, "nverts": 1562925, "edges": 9845534, "seconds": 6.2}
+{"family": ["0x014ae", "0x02730", "0x08b77", "0x08d5a", "0x0ce69"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49046, "nverts": 1583805, "edges": 9962906, "seconds": 6.6}
+{"family": ["0x01abc", "0x05aad", "0x08b75", "0x08d53", "0x09ce6", "0x0ad52", "0x0cee9"], "depth": 2, "survivors": ["0x01abc", "0x05aad", "0x08b75"], "n_survivors": 3, "base_on_cycles": 163, "K": 48374, "nverts": 1579123, "edges": 9980360, "seconds": 6.4}
+{"family": ["0x03b1c", "0x08b77", "0x0cf69"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48264, "nverts": 1567965, "edges": 9872766, "seconds": 6.2}
+{"family": ["0x0d26b"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47620, "nverts": 1563155, "edges": 9846920, "seconds": 6.1}
+{"family": ["0x01b9c", "0x02770", "0x05ea9", "0x0ab54", "0x0ad52", "0x0c6e3", "0x0d26d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49540, "nverts": 1620380, "edges": 10609458, "seconds": 6.3}
+{"family": ["0x014ae", "0x02670", "0x053b8", "0x08b5f", "0x0ab54", "0x0d2e5", "0x0d5e2"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48296, "nverts": 1578029, "edges": 9931956, "seconds": 6.1}
+{"family": ["0x02672", "0x02752", "0x02792", "0x03919", "0x056a9", "0x0d2ec"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47970, "nverts": 1565597, "edges": 9852366, "seconds": 6.3}
+{"family": ["0x014ae", "0x0d4ea"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48236, "nverts": 1577857, "edges": 9931578, "seconds": 6.3}
+{"family": ["0x0385c", "0x0389c", "0x0d56a", "0x0d86e"], "depth": 2, "survivors": ["0x0385c", "0x0389c", "0x0d56a", "0x0d86e"], "n_survivors": 4, "base_on_cycles": 163, "K": 58293, "nverts": 2106544, "edges": 14419361, "seconds": 9.2}
+{"family": ["0x0c6e3", "0x0d5e2"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47704, "nverts": 1568599, "edges": 10057575, "seconds": 6.3}
+{"family": ["0x03512", "0x0d5ea"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47303, "nverts": 1548772, "edges": 9739680, "seconds": 6.1}
+{"family": ["0x0cb61", "0x0d6e9"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47624, "nverts": 1562813, "edges": 9845078, "seconds": 6.2}
+{"family": ["0x03512", "0x0d769"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47509, "nverts": 1550688, "edges": 9744742, "seconds": 6.3}
+{"family": ["0x01db8", "0x0389c", "0x03b38", "0x0d76b"], "depth": 2, "survivors": ["0x0389c", "0x0d76b"], "n_survivors": 2, "base_on_cycles": 163, "K": 51768, "nverts": 1740013, "edges": 11114352, "seconds": 6.9}
+{"family": ["0x01bb4", "0x0381d", "0x056e9", "0x0d7a3"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48738, "nverts": 1603163, "edges": 10178334, "seconds": 6.6}
+{"family": ["0x02672", "0x0d7e9"], "depth": 2, "survivors": ["0x0d7e9"], "n_survivors": 1, "base_on_cycles": 163, "K": 48244, "nverts": 1574743, "edges": 9908462, "seconds": 6.5}
+{"family": ["0x0ca6d", "0x0cb65", "0x0d86d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 50603, "nverts": 1638236, "edges": 10637190, "seconds": 6.5}
+{"family": ["0x01a7d", "0x088e7", "0x0d86e"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47798, "nverts": 1559128, "edges": 9827052, "seconds": 6.3}
+{"family": ["0x01b7d", "0x08ee6", "0x0d86e", "0x0d86f"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48112, "nverts": 1570157, "edges": 9914117, "seconds": 6.2}
+{"family": ["0x02616", "0x03a5c", "0x0d929"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47620, "nverts": 1562799, "edges": 9845018, "seconds": 6.0}
+{"family": ["0x014ae", "0x02770", "0x057e9", "0x08d5a", "0x0d92d"], "depth": 2, "survivors": ["0x057e9"], "n_survivors": 1, "base_on_cycles": 163, "K": 48787, "nverts": 1581539, "edges": 9946080, "seconds": 6.5}
+{"family": ["0x05ae9", "0x0cbe9", "0x0d96d", "0x0db65"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47768, "nverts": 1563643, "edges": 9847892, "seconds": 6.2}
+{"family": ["0x01b9c", "0x05aad", "0x08b75", "0x0dae5"], "depth": 2, "survivors": ["0x05aad", "0x08b75"], "n_survivors": 2, "base_on_cycles": 163, "K": 46992, "nverts": 1532208, "edges": 9659675, "seconds": 6.0}
+{"family": ["0x08d53", "0x08ee5", "0x0caed", "0x0d86d", "0x0db2d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49553, "nverts": 1613858, "edges": 10308586, "seconds": 6.7}
+{"family": ["0x0cb69", "0x0d96d", "0x0db65"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 49862, "nverts": 1629782, "edges": 10330382, "seconds": 6.6}
+{"family": ["0x02b50", "0x056e9", "0x0db6c"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47624, "nverts": 1562801, "edges": 9845010, "seconds": 6.4}
+{"family": ["0x01b3c", "0x02792", "0x027b0", "0x05be9", "0x0dbec"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48280, "nverts": 1568943, "edges": 9867676, "seconds": 6.3}
+{"family": ["0x01abc", "0x03538", "0x0dcec"], "depth": 2, "survivors": ["0x01abc"], "n_survivors": 1, "base_on_cycles": 163, "K": 47644, "nverts": 1565760, "edges": 9865861, "seconds": 6.2}
+{"family": ["0x000aa", "0x00f53", "0x02752", "0x03538", "0x03d92", "0x0ddec"], "depth": 2, "survivors": ["0x03538"], "n_survivors": 1, "base_on_cycles": 163, "K": 48330, "nverts": 1581718, "edges": 9984911, "seconds": 6.3}
+{"family": ["0x0502b", "0x0dfec"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47845, "nverts": 1576019, "edges": 9922486, "seconds": 6.2}
+{"family": ["0x05a6c", "0x08dd6", "0x0c6e3", "0x0c7e3", "0x28b47"], "depth": 2, "survivors": ["0x05a6c", "0x28b47"], "n_survivors": 2, "base_on_cycles": 163, "K": 52306, "nverts": 1750067, "edges": 11297539, "seconds": 7.0}
+{"family": ["0x05b6d", "0x05f69", "0x28b6d"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48962, "nverts": 1625270, "edges": 10301768, "seconds": 6.5}
+{"family": ["0x0c6eb", "0x0d56a", "0x28b6f"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 48782, "nverts": 1603494, "edges": 10287343, "seconds": 6.5}
+{"family": ["0x0d26d", "0x0db2d", "0x28fc5"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47274, "nverts": 1558209, "edges": 9907769, "seconds": 6.1}
+{"family": ["0x0caed", "0x0d26d", "0x0db2d", "0x28fcd"], "depth": 2, "survivors": [], "n_survivors": 0, "base_on_cycles": 163, "K": 47284, "nverts": 1557297, "edges": 9899513, "seconds": 6.1}

@@ -1149,6 +1149,48 @@ def unit_strip_skel_size(params: dict, outdir: Path, log) -> dict:
     return {"jobs": res, "out": out.name}
 
 
+def unit_strip_family_filter(params: dict, outdir: Path, log) -> dict:
+    """Cooperating defect families at a larger depth (roadmap F.0, 2026-12-12): search/strip_family_filter.py
+    on BASE + X for every family X of a JSONL file (lines with "family" or "survivors"), split over
+    ``workers`` processes (each a resumable family_w<k>.jsonl).  params: depth (4), base_classes,
+    families (paths relative to the repository, or "runs:<unit id>/<file>"), workers (4), min_size (1).
+    At depth 4 one family next to the 165 classes is an A3-size product (1.5e9 edges, ~100 GB in the
+    Python build).  Outcome: the survivor set of each family."""
+    root = _repo_root(params)
+
+    def resolve(path):
+        if path.startswith("runs:"):
+            return str(outdir.parent / path[5:])
+        return str(Path(path) if Path(path).is_absolute() else root / path)
+    base = resolve(params["base_classes"])
+    fams = []
+    for ln in Path(resolve(params["families"])).read_text().splitlines():
+        if ln.strip():
+            r = json.loads(ln)
+            f = sorted(r.get("survivors", r.get("family")))
+            if len(f) >= int(params.get("min_size", 1)) and f not in fams:
+                fams.append(f)
+    nw = max(1, min(int(params.get("workers", 4)), len(fams)))
+    log(f"{len(fams)} families, depth {params.get('depth', 4)}, {nw} workers")
+    procs = []
+    for w in range(nw):
+        part = outdir / f"families_in_w{w}.jsonl"
+        part.write_text("".join(json.dumps({"family": f}) + "\n" for f in fams[w::nw]))
+        args = [sys.executable, str(root / "search" / "strip_family_filter.py"), str(params.get("depth", 4)),
+                str(outdir / f"family_w{w}.jsonl"), base, str(part)]
+        procs.append(subprocess.Popen(args, cwd=root, env=dict(os.environ, PYTHONUNBUFFERED="1"),
+                                      stdout=subprocess.DEVNULL, stderr=open(outdir / f"family_w{w}.err", "a")))
+    codes = [p.wait() for p in procs]
+    recs = []
+    for w in range(nw):
+        f = outdir / f"family_w{w}.jsonl"
+        if f.exists():
+            recs += [json.loads(ln) for ln in f.read_text().splitlines() if ln.strip()]
+    log(f"{len(recs)} of {len(fams)} families done; return codes {codes}")
+    return {"done": len(recs), "families": len(fams), "returncodes": codes,
+            "survivors": [{"family": r["family"], "survivors": r["survivors"], "K": r.get("K")} for r in recs]}
+
+
 def unit_strip_kappa_triage(params: dict, outdir: Path, log) -> dict:
     """Defect-cost triage of window classes relative to an exact core certificate (roadmap F.1/K.1,
     2026-12-11): search/strip_kappa_triage.py on each class (exact: the core's letter table carried
@@ -1215,6 +1257,7 @@ def unit_strip_kappa_triage(params: dict, outdir: Path, log) -> dict:
 
 
 KINDS = {
+    "strip-family-filter": unit_strip_family_filter,
     "strip-kappa-triage": unit_strip_kappa_triage,
     "strip-skel-size": unit_strip_skel_size,
     "lean-blocks": unit_lean_blocks,

@@ -1,0 +1,271 @@
+{"class": "0x000aa", "cycle_length": 10, "family": ["0x000aa", "0x00f53", "0x03d1a", "0x03d92", "0x056e9", "0x0ddec"], "family_size": 6, "seconds": 0.3}
+{"class": "0x000ad", "cycle_length": 7, "family": ["0x000ad"], "family_size": 1, "seconds": 0.3}
+{"class": "0x0020f", "cycle_length": 9, "family": ["0x0020f", "0x00723", "0x01a5d"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0024f", "cycle_length": 9, "family": ["0x0024f", "0x00723", "0x01a7c", "0x0cb65", "0x0ce69"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0030f", "cycle_length": 9, "family": ["0x0030f", "0x00a6f", "0x01a5d", "0x03a5c", "0x05378", "0x0cf69", "0x0d26b"], "family_size": 7, "seconds": 0.3}
+{"class": "0x00323", "cycle_length": 8, "family": ["0x00323", "0x0d86e"], "family_size": 2, "seconds": 0.3}
+{"class": "0x0044e", "cycle_length": 10, "family": ["0x0024f", "0x0044e", "0x01a7d", "0x01abc", "0x02670"], "family_size": 5, "seconds": 0.3}
+{"class": "0x00463", "cycle_length": 7, "family": ["0x0024f", "0x00463", "0x00663", "0x00723"], "family_size": 4, "seconds": 0.3}
+{"class": "0x004aa", "cycle_length": 9, "family": ["0x004aa", "0x026f0", "0x03899", "0x03958", "0x056a9", "0x057e8", "0x08d53"], "family_size": 7, "seconds": 0.2}
+{"class": "0x004ab", "cycle_length": 7, "family": ["0x004ab", "0x03538", "0x03899", "0x03958", "0x056a9", "0x08d5a"], "family_size": 6, "seconds": 0.3}
+{"class": "0x00606", "cycle_length": 10, "family": ["0x00606", "0x02616"], "family_size": 2, "seconds": 0.2}
+{"class": "0x0064b", "cycle_length": 9, "family": ["0x0064b", "0x00723", "0x0385c"], "family_size": 3, "seconds": 0.3}
+{"class": "0x00663", "cycle_length": 11, "family": ["0x00463", "0x00663", "0x02672"], "family_size": 3, "seconds": 0.3}
+{"class": "0x006e3", "cycle_length": 10, "family": ["0x006e3", "0x00e76", "0x02616", "0x0d86e", "0x0d86f"], "family_size": 5, "seconds": 0.3}
+{"class": "0x006e7", "cycle_length": 9, "family": ["0x006e7", "0x02b50", "0x052fc", "0x08b5f", "0x0c6e9"], "family_size": 5, "seconds": 0.3}
+{"class": "0x00723", "cycle_length": 9, "family": ["0x00723", "0x00a4d", "0x05a6c", "0x0cb6d", "0x0d86d"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0076b", "cycle_length": 9, "family": ["0x0076b", "0x01a9d", "0x01f89", "0x03958"], "family_size": 4, "seconds": 0.3}
+{"class": "0x00a2f", "cycle_length": 11, "family": ["0x00a2f", "0x01abc", "0x03cb4", "0x05378", "0x08d5a"], "family_size": 5, "seconds": 0.3}
+{"class": "0x00a4d", "cycle_length": 8, "family": ["0x00a4d"], "family_size": 1, "seconds": 0.3}
+{"class": "0x00a4f", "cycle_length": 9, "family": ["0x0064b", "0x00a4f", "0x01f89", "0x02e56", "0x0385c", "0x08fc9"], "family_size": 6, "seconds": 0.3}
+{"class": "0x00a6f", "cycle_length": 9, "family": ["0x0030f", "0x00a6f", "0x01a5d", "0x05378", "0x0d86e", "0x0dae5"], "family_size": 6, "seconds": 0.3}
+{"class": "0x00aad", "cycle_length": 9, "family": ["0x00aad", "0x00f53", "0x01bdc", "0x03d92", "0x05be8", "0x08af7", "0x09ce6", "0x09ee6"], "family_size": 8, "seconds": 0.3}
+{"class": "0x00b6d", "cycle_length": 9, "family": ["0x00b6d", "0x00b6f", "0x03a5c", "0x05378", "0x05b6d", "0x0cf69"], "family_size": 6, "seconds": 0.3}
+{"class": "0x00b6f", "cycle_length": 6, "family": ["0x00b6f", "0x01a7d"], "family_size": 2, "seconds": 0.3}
+{"class": "0x00e76", "cycle_length": 8, "family": ["0x006e3", "0x00e76"], "family_size": 2, "seconds": 0.3}
+{"class": "0x00f53", "cycle_length": 8, "family": ["0x00f53", "0x09ce6", "0x0ad52", "0x0d26d"], "family_size": 4, "seconds": 0.3}
+{"class": "0x014aa", "cycle_length": 8, "family": ["0x014aa", "0x01b7c", "0x02a55", "0x034b0", "0x08d53"], "family_size": 5, "seconds": 0.3}
+{"class": "0x014ae", "cycle_length": 7, "family": ["0x004ab", "0x014ae", "0x08d5a"], "family_size": 3, "seconds": 0.3}
+{"class": "0x014ee", "cycle_length": 9, "family": ["0x014ee", "0x02730", "0x02ad1", "0x08d5a", "0x0d769"], "family_size": 5, "seconds": 0.3}
+{"class": "0x015ae", "cycle_length": 10, "family": ["0x015ae", "0x01eac", "0x08d53"], "family_size": 3, "seconds": 0.3}
+{"class": "0x016ba", "cycle_length": 8, "family": ["0x016ba", "0x02616", "0x034b2"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0171e", "cycle_length": 10, "family": ["0x0171e", "0x01eac", "0x02792", "0x03cb4", "0x08d53", "0x08ee6"], "family_size": 6, "seconds": 0.3}
+{"class": "0x0177a", "cycle_length": 9, "family": ["0x0177a", "0x02659", "0x03b38", "0x08feb", "0x0d26d"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0182f", "cycle_length": 10, "family": ["0x0182f", "0x07a4c", "0x08f47", "0x09f65", "0x0d6e9"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0186e", "cycle_length": 9, "family": ["0x0186e", "0x01a5d", "0x02672", "0x0389c", "0x0d86e"], "family_size": 5, "seconds": 0.3}
+{"class": "0x018ad", "cycle_length": 9, "family": ["0x004aa", "0x018ad", "0x08d56"], "family_size": 3, "seconds": 0.3}
+{"class": "0x018af", "cycle_length": 9, "family": ["0x018af", "0x08d53", "0x08dd7", "0x0cbe9"], "family_size": 4, "seconds": 0.3}
+{"class": "0x018ec", "cycle_length": 10, "family": ["0x018ec", "0x01abc", "0x02730", "0x0d26b", "0x0d86e"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0192f", "cycle_length": 11, "family": ["0x0076b", "0x00b6f", "0x0192f", "0x03516", "0x05378", "0x08fe5"], "family_size": 6, "seconds": 0.3}
+{"class": "0x0196e", "cycle_length": 9, "family": ["0x0196e", "0x02672", "0x09d2c"], "family_size": 3, "seconds": 0.3}
+{"class": "0x019af", "cycle_length": 9, "family": ["0x019af", "0x08dd7", "0x0caed"], "family_size": 3, "seconds": 0.3}
+{"class": "0x019ec", "cycle_length": 10, "family": ["0x019ec", "0x01abc", "0x02730", "0x034b0", "0x05378"], "family_size": 5, "seconds": 0.3}
+{"class": "0x01a5d", "cycle_length": 9, "family": ["0x01a5d", "0x053b8", "0x08af7", "0x08ecd", "0x0d26b", "0x0d86e"], "family_size": 6, "seconds": 0.3}
+{"class": "0x01a7c", "cycle_length": 7, "family": ["0x01a7c", "0x01a9d", "0x034b2", "0x0d26b"], "family_size": 4, "seconds": 0.3}
+{"class": "0x01a7d", "cycle_length": 10, "family": ["0x00a6f", "0x01a7d", "0x03cb4", "0x0d86f"], "family_size": 4, "seconds": 0.3}
+{"class": "0x01a9d", "cycle_length": 8, "family": ["0x01a7c", "0x01a9d", "0x034b2", "0x0d769"], "family_size": 4, "seconds": 0.3}
+{"class": "0x01abc", "cycle_length": 7, "family": ["0x01abc", "0x0389c", "0x0ad52", "0x0d56a", "0x0d5e2"], "family_size": 5, "seconds": 0.3}
+{"class": "0x01b39", "cycle_length": 10, "family": ["0x01b39"], "family_size": 1, "seconds": 0.3}
+{"class": "0x01b3c", "cycle_length": 9, "family": ["0x01b3c", "0x01f2c", "0x08f67"], "family_size": 3, "seconds": 0.3}
+{"class": "0x01b5c", "cycle_length": 9, "family": ["0x014aa", "0x01b5c", "0x034b2", "0x03d1a", "0x056a9"], "family_size": 5, "seconds": 0.3}
+{"class": "0x01b5d", "cycle_length": 11, "family": ["0x004ab", "0x00f53", "0x01abc", "0x01b5d", "0x01eac", "0x02770", "0x034b2", "0x056e9", "0x08b77"], "family_size": 9, "seconds": 0.3}
+{"class": "0x01b7c", "cycle_length": 7, "family": ["0x01b7c", "0x034b2", "0x0d5ea"], "family_size": 3, "seconds": 0.3}
+{"class": "0x01b7d", "cycle_length": 9, "family": ["0x019af", "0x01b7d", "0x02770", "0x08d5a"], "family_size": 4, "seconds": 0.3}
+{"class": "0x01b9c", "cycle_length": 8, "family": ["0x01b9c", "0x0dae5"], "family_size": 2, "seconds": 0.3}
+{"class": "0x01bb4", "cycle_length": 8, "family": ["0x01bb4", "0x056e2"], "family_size": 2, "seconds": 0.3}
+{"class": "0x01bb8", "cycle_length": 9, "family": ["0x01bb8", "0x01f69", "0x0502b", "0x08f69"], "family_size": 4, "seconds": 0.3}
+{"class": "0x01bdc", "cycle_length": 4, "family": ["0x01bdc", "0x05be9", "0x08af7", "0x0dae5"], "family_size": 4, "seconds": 0.3}
+{"class": "0x01bf8", "cycle_length": 8, "family": ["0x01bf8"], "family_size": 1, "seconds": 0.3}
+{"class": "0x01db8", "cycle_length": 7, "family": ["0x01db8", "0x0a913"], "family_size": 2, "seconds": 0.3}
+{"class": "0x01e44", "cycle_length": 7, "family": ["0x01e44", "0x0d86f"], "family_size": 2, "seconds": 0.3}
+{"class": "0x01eac", "cycle_length": 10, "family": ["0x0171e", "0x01eac", "0x03cb4", "0x05378", "0x05be8", "0x08d53", "0x08ee5", "0x28b6f"], "family_size": 8, "seconds": 0.3}
+{"class": "0x01f25", "cycle_length": 8, "family": ["0x01f25", "0x02713", "0x08f27", "0x0caed", "0x0d26b"], "family_size": 5, "seconds": 0.3}
+{"class": "0x01f2c", "cycle_length": 9, "family": ["0x01abc", "0x01f2c", "0x0389c", "0x08f67"], "family_size": 4, "seconds": 0.3}
+{"class": "0x01f64", "cycle_length": 8, "family": ["0x0192f", "0x01f64", "0x0265a", "0x07a4c", "0x08f67"], "family_size": 5, "seconds": 0.3}
+{"class": "0x01f68", "cycle_length": 11, "family": ["0x0064b", "0x01f68", "0x02672"], "family_size": 3, "seconds": 0.3}
+{"class": "0x01f69", "cycle_length": 8, "family": ["0x01bb8", "0x01f69", "0x08f69"], "family_size": 3, "seconds": 0.3}
+{"class": "0x01f6c", "cycle_length": 8, "family": ["0x0192f", "0x01f6c", "0x02616", "0x07a4c", "0x08f67"], "family_size": 5, "seconds": 0.3}
+{"class": "0x01f89", "cycle_length": 9, "family": ["0x01f89", "0x02e56", "0x0ad52"], "family_size": 3, "seconds": 0.3}
+{"class": "0x01fa9", "cycle_length": 9, "family": ["0x01b9c", "0x01fa9", "0x03512", "0x05aad"], "family_size": 4, "seconds": 0.3}
+{"class": "0x02616", "cycle_length": 8, "family": ["0x02616", "0x08d53", "0x0caed", "0x0d56a"], "family_size": 4, "seconds": 0.3}
+{"class": "0x02633", "cycle_length": 10, "family": ["0x004aa", "0x02633", "0x0389c", "0x08d56"], "family_size": 4, "seconds": 0.3}
+{"class": "0x02652", "cycle_length": 8, "family": ["0x01f89", "0x02652"], "family_size": 2, "seconds": 0.3}
+{"class": "0x02659", "cycle_length": 9, "family": ["0x01abc", "0x02652", "0x02659", "0x03538", "0x0502b"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0265a", "cycle_length": 10, "family": ["0x0265a"], "family_size": 1, "seconds": 0.3}
+{"class": "0x02670", "cycle_length": 8, "family": ["0x02670"], "family_size": 1, "seconds": 0.3}
+{"class": "0x02672", "cycle_length": 7, "family": ["0x01b9c", "0x02672", "0x056a9", "0x0a915"], "family_size": 4, "seconds": 0.3}
+{"class": "0x026b4", "cycle_length": 9, "family": ["0x026b4", "0x0502b"], "family_size": 2, "seconds": 0.3}
+{"class": "0x026f0", "cycle_length": 8, "family": ["0x01abc", "0x01b3c", "0x01eac", "0x026f0", "0x03631", "0x08d53"], "family_size": 6, "seconds": 0.3}
+{"class": "0x02713", "cycle_length": 8, "family": ["0x02659", "0x02713", "0x0502b"], "family_size": 3, "seconds": 0.3}
+{"class": "0x02719", "cycle_length": 10, "family": ["0x02719", "0x02792", "0x03512", "0x0c273", "0x0d769"], "family_size": 5, "seconds": 0.3}
+{"class": "0x02730", "cycle_length": 8, "family": ["0x01b9c", "0x02652", "0x02730", "0x0502b"], "family_size": 4, "seconds": 0.3}
+{"class": "0x02732", "cycle_length": 9, "family": ["0x01bb4", "0x02732", "0x056e2", "0x0ab15", "0x0d86e"], "family_size": 5, "seconds": 0.3}
+{"class": "0x02734", "cycle_length": 10, "family": ["0x018ec", "0x01bb8", "0x02730", "0x02734", "0x02a55", "0x0502b"], "family_size": 6, "seconds": 0.3}
+{"class": "0x02752", "cycle_length": 9, "family": ["0x02752", "0x0385c", "0x056a9", "0x0d86e"], "family_size": 4, "seconds": 0.3}
+{"class": "0x02770", "cycle_length": 7, "family": ["0x014ae", "0x02770", "0x08d5a"], "family_size": 3, "seconds": 0.3}
+{"class": "0x02790", "cycle_length": 4, "family": ["0x02790", "0x0c273"], "family_size": 2, "seconds": 0.3}
+{"class": "0x02792", "cycle_length": 7, "family": ["0x02792", "0x03538", "0x0c273"], "family_size": 3, "seconds": 0.3}
+{"class": "0x02794", "cycle_length": 9, "family": ["0x01abc", "0x01db8", "0x02794", "0x03538", "0x07274", "0x0c273"], "family_size": 6, "seconds": 0.3}
+{"class": "0x027b0", "cycle_length": 7, "family": ["0x02792", "0x027b0", "0x03512", "0x0d769"], "family_size": 4, "seconds": 0.3}
+{"class": "0x027d0", "cycle_length": 8, "family": ["0x027d0", "0x0c273"], "family_size": 2, "seconds": 0.3}
+{"class": "0x02a54", "cycle_length": 8, "family": ["0x02659", "0x02a54", "0x0502b", "0x0c6e3"], "family_size": 4, "seconds": 0.3}
+{"class": "0x02a55", "cycle_length": 10, "family": ["0x02a55", "0x0c6e2"], "family_size": 2, "seconds": 0.3}
+{"class": "0x02ad1", "cycle_length": 8, "family": ["0x02ad1", "0x0c273", "0x0c6e3"], "family_size": 3, "seconds": 0.3}
+{"class": "0x02ad4", "cycle_length": 8, "family": ["0x004aa", "0x026f0", "0x02ad4", "0x0389c", "0x057e8", "0x08d53", "0x08d56", "0x0d56a"], "family_size": 8, "seconds": 0.3}
+{"class": "0x02b50", "cycle_length": 6, "family": ["0x02b50", "0x056e9", "0x0d6e9"], "family_size": 3, "seconds": 0.3}
+{"class": "0x02b51", "cycle_length": 8, "family": ["0x02b51", "0x02e56", "0x0381d", "0x056a9", "0x0d4ea"], "family_size": 5, "seconds": 0.3}
+{"class": "0x02b58", "cycle_length": 8, "family": ["0x01db8", "0x02b58", "0x03d1a", "0x056a9"], "family_size": 4, "seconds": 0.3}
+{"class": "0x02bd0", "cycle_length": 8, "family": ["0x027d0", "0x02bd0", "0x057e8", "0x0ad52"], "family_size": 4, "seconds": 0.3}
+{"class": "0x02e56", "cycle_length": 8, "family": ["0x02616", "0x02e56", "0x0343a", "0x05b69", "0x0d26b"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0343a", "cycle_length": 6, "family": ["0x014aa", "0x0343a", "0x08d56"], "family_size": 3, "seconds": 0.3}
+{"class": "0x034b0", "cycle_length": 5, "family": ["0x01abc", "0x01eac", "0x034b0", "0x08d53"], "family_size": 4, "seconds": 0.3}
+{"class": "0x034b2", "cycle_length": 8, "family": ["0x01a7c", "0x01a9d", "0x034b2", "0x056a9", "0x0ad52", "0x0d26b"], "family_size": 6, "seconds": 0.3}
+{"class": "0x03512", "cycle_length": 7, "family": ["0x03512", "0x0381d", "0x03b1c", "0x0d4ea", "0x0d769"], "family_size": 5, "seconds": 0.3}
+{"class": "0x03516", "cycle_length": 10, "family": ["0x03516", "0x0d769"], "family_size": 2, "seconds": 0.3}
+{"class": "0x03538", "cycle_length": 10, "family": ["0x01b9c", "0x02a55", "0x03538", "0x0381d", "0x0ad52", "0x0d4ea"], "family_size": 6, "seconds": 0.3}
+{"class": "0x035b0", "cycle_length": 6, "family": ["0x01a7c", "0x01a9d", "0x035b0", "0x0dcec"], "family_size": 4, "seconds": 0.3}
+{"class": "0x03631", "cycle_length": 7, "family": ["0x00323", "0x03631", "0x05b68"], "family_size": 3, "seconds": 0.3}
+{"class": "0x03638", "cycle_length": 8, "family": ["0x01b3c", "0x03638", "0x0dbec"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0381d", "cycle_length": 8, "family": ["0x01eac", "0x0381d", "0x08d5a", "0x0c273", "0x0c6e3"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0385c", "cycle_length": 9, "family": ["0x0064b", "0x00723", "0x0385c"], "family_size": 3, "seconds": 0.3}
+{"class": "0x03899", "cycle_length": 7, "family": ["0x004ab", "0x03538", "0x03899", "0x03958", "0x056a9", "0x08d5a"], "family_size": 6, "seconds": 0.3}
+{"class": "0x0389c", "cycle_length": 8, "family": ["0x0389c", "0x08d5a", "0x0c273", "0x0c6e2"], "family_size": 4, "seconds": 0.3}
+{"class": "0x03919", "cycle_length": 7, "family": ["0x03919", "0x05ea9"], "family_size": 2, "seconds": 0.3}
+{"class": "0x03958", "cycle_length": 6, "family": ["0x03919", "0x03958", "0x056a9"], "family_size": 3, "seconds": 0.3}
+{"class": "0x03a5c", "cycle_length": 9, "family": ["0x03a5c"], "family_size": 1, "seconds": 0.3}
+{"class": "0x03b19", "cycle_length": 8, "family": ["0x03b19", "0x05a6c"], "family_size": 2, "seconds": 0.3}
+{"class": "0x03b1c", "cycle_length": 9, "family": ["0x02792", "0x0389c", "0x03b1c", "0x0d4ea", "0x0d56a", "0x0daec"], "family_size": 6, "seconds": 0.3}
+{"class": "0x03b38", "cycle_length": 9, "family": ["0x01b7c", "0x03919", "0x03b1c", "0x03b38", "0x08feb", "0x0d5e2"], "family_size": 6, "seconds": 0.3}
+{"class": "0x03b54", "cycle_length": 9, "family": ["0x01db8", "0x02794", "0x03b54", "0x0c273", "0x0d5e2"], "family_size": 5, "seconds": 0.3}
+{"class": "0x03b58", "cycle_length": 7, "family": ["0x03b58", "0x056a9", "0x074b8"], "family_size": 3, "seconds": 0.3}
+{"class": "0x03cb4", "cycle_length": 6, "family": ["0x01a7c", "0x03cb4"], "family_size": 2, "seconds": 0.3}
+{"class": "0x03d1a", "cycle_length": 7, "family": ["0x02a54", "0x03d1a", "0x056a9"], "family_size": 3, "seconds": 0.3}
+{"class": "0x03d92", "cycle_length": 8, "family": ["0x01b7c", "0x01b9c", "0x03899", "0x03b38", "0x03d92", "0x05ae9", "0x08feb"], "family_size": 7, "seconds": 0.3}
+{"class": "0x03ec4", "cycle_length": 8, "family": ["0x01db8", "0x03ec4", "0x0cd0b"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0502b", "cycle_length": 7, "family": ["0x0502b", "0x0d26b"], "family_size": 2, "seconds": 0.3}
+{"class": "0x0502f", "cycle_length": 10, "family": ["0x0502b", "0x0502f", "0x08b75", "0x0d5e2"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0506e", "cycle_length": 9, "family": ["0x00723", "0x00a4d", "0x0506e", "0x0d86e"], "family_size": 4, "seconds": 0.3}
+{"class": "0x050ad", "cycle_length": 10, "family": ["0x01abc", "0x02670", "0x02672", "0x050ad", "0x08b75", "0x0ad52"], "family_size": 6, "seconds": 0.3}
+{"class": "0x050ee", "cycle_length": 8, "family": ["0x050ee", "0x0d86e"], "family_size": 2, "seconds": 0.3}
+{"class": "0x052fc", "cycle_length": 6, "family": ["0x052fc", "0x08b77", "0x0c6e9"], "family_size": 3, "seconds": 0.3}
+{"class": "0x05378", "cycle_length": 8, "family": ["0x01abc", "0x02792", "0x03538", "0x035b0", "0x05378"], "family_size": 5, "seconds": 0.3}
+{"class": "0x053b8", "cycle_length": 4, "family": ["0x027b0", "0x053b8"], "family_size": 2, "seconds": 0.3}
+{"class": "0x056a9", "cycle_length": 7, "family": ["0x00723", "0x00a4f", "0x02b50", "0x03919", "0x056a9", "0x0c6e9"], "family_size": 6, "seconds": 0.3}
+{"class": "0x056e2", "cycle_length": 10, "family": ["0x01bb4", "0x02a55", "0x056e2"], "family_size": 3, "seconds": 0.3}
+{"class": "0x056e4", "cycle_length": 8, "family": ["0x01b9c", "0x03538", "0x056e4", "0x07274"], "family_size": 4, "seconds": 0.3}
+{"class": "0x056e9", "cycle_length": 8, "family": ["0x056e9", "0x07274", "0x0a915", "0x0c6e3"], "family_size": 4, "seconds": 0.3}
+{"class": "0x057ab", "cycle_length": 9, "family": ["0x03a5c", "0x057ab", "0x05a6c"], "family_size": 3, "seconds": 0.3}
+{"class": "0x057e8", "cycle_length": 9, "family": ["0x057e8", "0x0ad52", "0x0c6e3", "0x0d26d"], "family_size": 4, "seconds": 0.3}
+{"class": "0x057e9", "cycle_length": 9, "family": ["0x057e9", "0x0ad52", "0x0c6e3", "0x0d26d", "0x0d86d"], "family_size": 5, "seconds": 0.3}
+{"class": "0x05a6c", "cycle_length": 9, "family": ["0x0381d", "0x03a5c", "0x05a6c", "0x0a855", "0x0d4ea"], "family_size": 5, "seconds": 0.3}
+{"class": "0x05a6d", "cycle_length": 10, "family": ["0x05a6d", "0x0c6e2", "0x0db65", "0x28b47"], "family_size": 4, "seconds": 0.3}
+{"class": "0x05aad", "cycle_length": 10, "family": ["0x0030f", "0x00a6f", "0x016ba", "0x01a5d", "0x05378", "0x05aad", "0x08b75", "0x0ce69"], "family_size": 8, "seconds": 0.3}
+{"class": "0x05ae9", "cycle_length": 8, "family": ["0x03512", "0x05ae9", "0x0ad52", "0x0c6e3", "0x0dbec"], "family_size": 5, "seconds": 0.3}
+{"class": "0x05b68", "cycle_length": 7, "family": ["0x02616", "0x03a5c", "0x05b68"], "family_size": 3, "seconds": 0.3}
+{"class": "0x05b69", "cycle_length": 10, "family": ["0x05378", "0x05b69", "0x0cb6d", "0x0d86d", "0x0dae5", "0x28b6f"], "family_size": 6, "seconds": 0.3}
+{"class": "0x05b6d", "cycle_length": 9, "family": ["0x05b6d", "0x28b6d"], "family_size": 2, "seconds": 0.3}
+{"class": "0x05bc9", "cycle_length": 8, "family": ["0x01a9d", "0x01f89", "0x02792", "0x05bc9", "0x0daec"], "family_size": 5, "seconds": 0.3}
+{"class": "0x05be8", "cycle_length": 8, "family": ["0x014aa", "0x05be8", "0x08d53"], "family_size": 3, "seconds": 0.3}
+{"class": "0x05be9", "cycle_length": 10, "family": ["0x01bdc", "0x05be9", "0x08af7", "0x09ce6", "0x0ab54", "0x0c6e3"], "family_size": 6, "seconds": 0.3}
+{"class": "0x05bed", "cycle_length": 9, "family": ["0x01a7d", "0x05bed", "0x088e7"], "family_size": 3, "seconds": 0.3}
+{"class": "0x05e69", "cycle_length": 9, "family": ["0x05a6d", "0x05e69", "0x28b47"], "family_size": 3, "seconds": 0.3}
+{"class": "0x05ea9", "cycle_length": 8, "family": ["0x01db8", "0x03d1a", "0x05ea9", "0x07274"], "family_size": 4, "seconds": 0.3}
+{"class": "0x05ee9", "cycle_length": 8, "family": ["0x05ee9", "0x0d86d"], "family_size": 2, "seconds": 0.3}
+{"class": "0x05f69", "cycle_length": 5, "family": ["0x01a7d", "0x05f69"], "family_size": 2, "seconds": 0.3}
+{"class": "0x07274", "cycle_length": 9, "family": ["0x01abc", "0x03538", "0x07274"], "family_size": 3, "seconds": 0.3}
+{"class": "0x074b8", "cycle_length": 6, "family": ["0x074b8"], "family_size": 1, "seconds": 0.3}
+{"class": "0x07a4c", "cycle_length": 9, "family": ["0x014aa", "0x01a9d", "0x034b0", "0x07a4c", "0x08d53", "0x0c6e3", "0x0d769"], "family_size": 7, "seconds": 0.3}
+{"class": "0x08847", "cycle_length": 10, "family": ["0x00723", "0x01a9d", "0x05378", "0x05f69", "0x08847", "0x0dae5", "0x28b6f"], "family_size": 7, "seconds": 0.3}
+{"class": "0x0886e", "cycle_length": 10, "family": ["0x01a5d", "0x0385c", "0x0886e", "0x0d86e"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0886f", "cycle_length": 10, "family": ["0x03cb4", "0x0886f"], "family_size": 2, "seconds": 0.3}
+{"class": "0x088e7", "cycle_length": 9, "family": ["0x01a7c", "0x088e7", "0x0cb65", "0x0ce69"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0892f", "cycle_length": 10, "family": ["0x01b7c", "0x01f64", "0x0892f", "0x08b75", "0x0cb69", "0x0cbe9"], "family_size": 6, "seconds": 0.3}
+{"class": "0x0896d", "cycle_length": 9, "family": ["0x0896d", "0x0d26d"], "family_size": 2, "seconds": 0.3}
+{"class": "0x0896f", "cycle_length": 9, "family": ["0x01a7d", "0x0896f"], "family_size": 2, "seconds": 0.3}
+{"class": "0x08af7", "cycle_length": 9, "family": ["0x08af7"], "family_size": 1, "seconds": 0.3}
+{"class": "0x08b57", "cycle_length": 8, "family": ["0x014ae", "0x0502b", "0x08b57"], "family_size": 3, "seconds": 0.3}
+{"class": "0x08b5f", "cycle_length": 9, "family": ["0x006e3", "0x006e7", "0x0343a", "0x052fc", "0x08b5f", "0x08d56", "0x0c6e9"], "family_size": 7, "seconds": 0.3}
+{"class": "0x08b71", "cycle_length": 9, "family": ["0x01b39", "0x02672", "0x08b71", "0x0ad52"], "family_size": 4, "seconds": 0.3}
+{"class": "0x08b75", "cycle_length": 9, "family": ["0x01abc", "0x05aad", "0x08b75", "0x0cb6d", "0x0cf69", "0x0d86d"], "family_size": 6, "seconds": 0.3}
+{"class": "0x08b77", "cycle_length": 9, "family": ["0x08b77", "0x0d5e2"], "family_size": 2, "seconds": 0.3}
+{"class": "0x08bb1", "cycle_length": 10, "family": ["0x01abc", "0x01bb4", "0x02672", "0x056a9", "0x056e2", "0x08bb1", "0x0a915"], "family_size": 7, "seconds": 0.3}
+{"class": "0x08bb7", "cycle_length": 8, "family": ["0x01bf8", "0x01f68", "0x05be9", "0x08bb7", "0x08f69"], "family_size": 5, "seconds": 0.3}
+{"class": "0x08cd7", "cycle_length": 9, "family": ["0x08cd7", "0x09d6e", "0x0cbe9"], "family_size": 3, "seconds": 0.3}
+{"class": "0x08d53", "cycle_length": 5, "family": ["0x01abc", "0x01eac", "0x034b0", "0x08d53"], "family_size": 4, "seconds": 0.3}
+{"class": "0x08d56", "cycle_length": 9, "family": ["0x02a55", "0x08d56", "0x0c6e3"], "family_size": 3, "seconds": 0.3}
+{"class": "0x08d57", "cycle_length": 9, "family": ["0x0381d", "0x08d57", "0x0c6eb", "0x0d26d"], "family_size": 4, "seconds": 0.3}
+{"class": "0x08d5a", "cycle_length": 8, "family": ["0x014ae", "0x03538", "0x03919", "0x08d5a"], "family_size": 4, "seconds": 0.3}
+{"class": "0x08dd6", "cycle_length": 8, "family": ["0x0389c", "0x08dd6", "0x0c7e2"], "family_size": 3, "seconds": 0.3}
+{"class": "0x08dd7", "cycle_length": 9, "family": ["0x08dd7", "0x08fe6", "0x0c6e2", "0x0cb69", "0x0cbe9"], "family_size": 5, "seconds": 0.3}
+{"class": "0x08dda", "cycle_length": 9, "family": ["0x01b9c", "0x01eac", "0x02770", "0x08dda", "0x0ad52"], "family_size": 5, "seconds": 0.3}
+{"class": "0x08ecd", "cycle_length": 8, "family": ["0x01a5d", "0x01b9c", "0x053b8", "0x08af7", "0x08ecd", "0x0dae5"], "family_size": 6, "seconds": 0.3}
+{"class": "0x08ee4", "cycle_length": 9, "family": ["0x08ee4", "0x0d86e"], "family_size": 2, "seconds": 0.3}
+{"class": "0x08ee5", "cycle_length": 8, "family": ["0x08d53", "0x08dd7", "0x08ee5", "0x0caed", "0x0cbed", "0x0d92d"], "family_size": 6, "seconds": 0.3}
+{"class": "0x08ee6", "cycle_length": 8, "family": ["0x08ee6", "0x0d26d", "0x0db65"], "family_size": 3, "seconds": 0.3}
+{"class": "0x08f27", "cycle_length": 11, "family": ["0x00a4f", "0x01f25", "0x08f27", "0x08fcb", "0x09f65"], "family_size": 5, "seconds": 0.3}
+{"class": "0x08f47", "cycle_length": 11, "family": ["0x0182f", "0x0389c", "0x08f47", "0x0d76b"], "family_size": 4, "seconds": 0.3}
+{"class": "0x08f67", "cycle_length": 11, "family": ["0x08f67", "0x0ca6d", "0x0cb65", "0x0d56a"], "family_size": 4, "seconds": 0.3}
+{"class": "0x08f69", "cycle_length": 8, "family": ["0x01bf8", "0x01f68", "0x05be9", "0x08bb7", "0x08f69"], "family_size": 5, "seconds": 0.3}
+{"class": "0x08fc3", "cycle_length": 10, "family": ["0x057e9", "0x08fc3", "0x0d56a"], "family_size": 3, "seconds": 0.3}
+{"class": "0x08fc5", "cycle_length": 8, "family": ["0x08fc5", "0x08fcb", "0x0db2d"], "family_size": 3, "seconds": 0.3}
+{"class": "0x08fc9", "cycle_length": 10, "family": ["0x08fc9", "0x0caed"], "family_size": 2, "seconds": 0.3}
+{"class": "0x08fcb", "cycle_length": 9, "family": ["0x01a7c", "0x01b9c", "0x026f0", "0x02792", "0x027b0", "0x052fc", "0x05be9", "0x08fcb"], "family_size": 8, "seconds": 0.3}
+{"class": "0x08fcd", "cycle_length": 9, "family": ["0x08fc3", "0x08fcd", "0x0c6e3", "0x0caed"], "family_size": 4, "seconds": 0.3}
+{"class": "0x08fe4", "cycle_length": 10, "family": ["0x01b9c", "0x01bdc", "0x08fe4", "0x09d2c", "0x0cb69", "0x0cbe9"], "family_size": 6, "seconds": 0.3}
+{"class": "0x08fe5", "cycle_length": 5, "family": ["0x05378", "0x05f69", "0x08fe5", "0x28b6f"], "family_size": 4, "seconds": 0.3}
+{"class": "0x08fe6", "cycle_length": 8, "family": ["0x01a9d", "0x08cd7", "0x08fe6"], "family_size": 3, "seconds": 0.3}
+{"class": "0x08feb", "cycle_length": 9, "family": ["0x08feb", "0x0ca6d"], "family_size": 2, "seconds": 0.3}
+{"class": "0x09ce4", "cycle_length": 6, "family": ["0x08d53", "0x09ce4", "0x0caed", "0x0db6c"], "family_size": 4, "seconds": 0.3}
+{"class": "0x09ce6", "cycle_length": 8, "family": ["0x00f53", "0x0389c", "0x03b1c", "0x08ee6", "0x09ce6", "0x0ad52", "0x0c6e2", "0x0d56a"], "family_size": 8, "seconds": 0.3}
+{"class": "0x09d2c", "cycle_length": 9, "family": ["0x02672", "0x050ad", "0x09d2c"], "family_size": 3, "seconds": 0.3}
+{"class": "0x09d6c", "cycle_length": 10, "family": ["0x0182f", "0x07a4c", "0x08f47", "0x09d6c"], "family_size": 4, "seconds": 0.3}
+{"class": "0x09d6e", "cycle_length": 9, "family": ["0x03b1c", "0x09d6e"], "family_size": 2, "seconds": 0.3}
+{"class": "0x09de4", "cycle_length": 10, "family": ["0x0192f", "0x08d53", "0x08f67", "0x09de4", "0x0caed"], "family_size": 5, "seconds": 0.3}
+{"class": "0x09de6", "cycle_length": 10, "family": ["0x09de6", "0x0ad52", "0x0cbe9"], "family_size": 3, "seconds": 0.3}
+{"class": "0x09ee6", "cycle_length": 8, "family": ["0x01abc", "0x026f0", "0x08d56", "0x09ee6", "0x0ad52", "0x0c6e3"], "family_size": 6, "seconds": 0.3}
+{"class": "0x09f65", "cycle_length": 5, "family": ["0x07a4c", "0x09f65", "0x0cbe9"], "family_size": 3, "seconds": 0.3}
+{"class": "0x09fe4", "cycle_length": 5, "family": ["0x09fe4", "0x0cbe9"], "family_size": 2, "seconds": 0.3}
+{"class": "0x09fe6", "cycle_length": 9, "family": ["0x004ab", "0x00f53", "0x01abc", "0x01b9c", "0x02770", "0x03d92", "0x09fe6", "0x0c7e9"], "family_size": 8, "seconds": 0.3}
+{"class": "0x0a855", "cycle_length": 10, "family": ["0x0064b", "0x05ae9", "0x08cd7", "0x0a855", "0x0c6e3"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0a913", "cycle_length": 7, "family": ["0x01db8", "0x0a913"], "family_size": 2, "seconds": 0.3}
+{"class": "0x0a915", "cycle_length": 9, "family": ["0x056a9", "0x0a915", "0x0ad52", "0x0c6e2"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0ab15", "cycle_length": 8, "family": ["0x02652", "0x056a9", "0x0ab15"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0ab54", "cycle_length": 9, "family": ["0x01b9c", "0x02730", "0x0502f", "0x0ab54", "0x0d5e2"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0ad52", "cycle_length": 8, "family": ["0x02792", "0x03512", "0x05ae9", "0x0ad52", "0x0daec"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0c273", "cycle_length": 8, "family": ["0x02792", "0x0c273"], "family_size": 2, "seconds": 0.3}
+{"class": "0x0c27b", "cycle_length": 8, "family": ["0x01eac", "0x0c27b", "0x0c7e3"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0c2fd", "cycle_length": 9, "family": ["0x01a7c", "0x026f0", "0x08fcd", "0x0c2fd", "0x0cf69"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0c6e2", "cycle_length": 8, "family": ["0x0381d", "0x0389c", "0x08d56", "0x0c6e2"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0c6e3", "cycle_length": 8, "family": ["0x0c6e3", "0x0d56a"], "family_size": 2, "seconds": 0.3}
+{"class": "0x0c6e9", "cycle_length": 8, "family": ["0x052fc", "0x08b77", "0x0ab15", "0x0c6e9"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0c6eb", "cycle_length": 10, "family": ["0x0a855", "0x0c6eb", "0x0cb69"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0c7a3", "cycle_length": 10, "family": ["0x03ec4", "0x0c7a3"], "family_size": 2, "seconds": 0.3}
+{"class": "0x0c7e2", "cycle_length": 11, "family": ["0x01abc", "0x01b9c", "0x03899", "0x05ea9", "0x0ad52", "0x0c6e2", "0x0c7e2"], "family_size": 7, "seconds": 0.3}
+{"class": "0x0c7e3", "cycle_length": 8, "family": ["0x01eac", "0x0c27b", "0x0c7e3"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0c7e9", "cycle_length": 6, "family": ["0x01b9c", "0x08dd7", "0x0c7e9"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0c7eb", "cycle_length": 10, "family": ["0x03a5c", "0x03b1c", "0x0c7eb", "0x0d4ea", "0x0d86e"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0ca6d", "cycle_length": 9, "family": ["0x0a855", "0x0c6eb", "0x0ca6d"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0caed", "cycle_length": 8, "family": ["0x0343a", "0x08d57", "0x0caed", "0x0d26d"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0cb61", "cycle_length": 9, "family": ["0x0cb61"], "family_size": 1, "seconds": 0.3}
+{"class": "0x0cb65", "cycle_length": 10, "family": ["0x0502b", "0x0ca6d", "0x0cb65", "0x0daec"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0cb69", "cycle_length": 5, "family": ["0x08dd7", "0x08fe6", "0x0cb69", "0x0cbe9"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0cb6d", "cycle_length": 8, "family": ["0x08dd7", "0x08fe6", "0x0cb69", "0x0cb6d", "0x0cbed"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0cbe9", "cycle_length": 9, "family": ["0x08ee6", "0x0ad52", "0x0c6e2", "0x0cbe9"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0cbed", "cycle_length": 10, "family": ["0x0ad52", "0x0c6e3", "0x0cbed", "0x0d769"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0cd0b", "cycle_length": 6, "family": ["0x03ec4", "0x0cd0b"], "family_size": 2, "seconds": 0.3}
+{"class": "0x0ce69", "cycle_length": 9, "family": ["0x014ae", "0x02730", "0x08b77", "0x08d5a", "0x0ce69"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0cee9", "cycle_length": 10, "family": ["0x01abc", "0x05aad", "0x08b75", "0x08d53", "0x09ce6", "0x0ad52", "0x0cee9"], "family_size": 7, "seconds": 0.3}
+{"class": "0x0cf69", "cycle_length": 9, "family": ["0x03b1c", "0x08b77", "0x0cf69"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0d26b", "cycle_length": 9, "family": ["0x0d26b"], "family_size": 1, "seconds": 0.3}
+{"class": "0x0d26d", "cycle_length": 9, "family": ["0x01b9c", "0x02770", "0x05ea9", "0x0ab54", "0x0ad52", "0x0c6e3", "0x0d26d"], "family_size": 7, "seconds": 0.3}
+{"class": "0x0d2e5", "cycle_length": 9, "family": ["0x014ae", "0x02670", "0x053b8", "0x08b5f", "0x0ab54", "0x0d2e5", "0x0d5e2"], "family_size": 7, "seconds": 0.3}
+{"class": "0x0d2ec", "cycle_length": 8, "family": ["0x02672", "0x02752", "0x02792", "0x03919", "0x056a9", "0x0d2ec"], "family_size": 6, "seconds": 0.3}
+{"class": "0x0d4ea", "cycle_length": 8, "family": ["0x014ae", "0x0d4ea"], "family_size": 2, "seconds": 0.3}
+{"class": "0x0d56a", "cycle_length": 8, "family": ["0x0385c", "0x0389c", "0x0d56a", "0x0d86e"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0d5e2", "cycle_length": 8, "family": ["0x0c6e3", "0x0d5e2"], "family_size": 2, "seconds": 0.3}
+{"class": "0x0d5ea", "cycle_length": 8, "family": ["0x03512", "0x0d5ea"], "family_size": 2, "seconds": 0.3}
+{"class": "0x0d6e9", "cycle_length": 8, "family": ["0x0cb61", "0x0d6e9"], "family_size": 2, "seconds": 0.3}
+{"class": "0x0d769", "cycle_length": 7, "family": ["0x03512", "0x0d769"], "family_size": 2, "seconds": 0.3}
+{"class": "0x0d76b", "cycle_length": 10, "family": ["0x01db8", "0x0389c", "0x03b38", "0x0d76b"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0d7a3", "cycle_length": 9, "family": ["0x01bb4", "0x0381d", "0x056e9", "0x0d7a3"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0d7e9", "cycle_length": 7, "family": ["0x02672", "0x0d7e9"], "family_size": 2, "seconds": 0.3}
+{"class": "0x0d86d", "cycle_length": 6, "family": ["0x0ca6d", "0x0cb65", "0x0d86d"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0d86e", "cycle_length": 7, "family": ["0x01a7d", "0x088e7", "0x0d86e"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0d86f", "cycle_length": 10, "family": ["0x01b7d", "0x08ee6", "0x0d86e", "0x0d86f"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0d929", "cycle_length": 7, "family": ["0x02616", "0x03a5c", "0x0d929"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0d92d", "cycle_length": 9, "family": ["0x014ae", "0x02770", "0x057e9", "0x08d5a", "0x0d92d"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0d96d", "cycle_length": 10, "family": ["0x05ae9", "0x0cbe9", "0x0d96d", "0x0db65"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0dae5", "cycle_length": 8, "family": ["0x01b9c", "0x05aad", "0x08b75", "0x0dae5"], "family_size": 4, "seconds": 0.3}
+{"class": "0x0daec", "cycle_length": 8, "family": ["0x01a9d", "0x01f89", "0x02792", "0x05bc9", "0x0daec"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0db2d", "cycle_length": 9, "family": ["0x08d53", "0x08ee5", "0x0caed", "0x0d86d", "0x0db2d"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0db65", "cycle_length": 5, "family": ["0x0cb69", "0x0d96d", "0x0db65"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0db6c", "cycle_length": 6, "family": ["0x02b50", "0x056e9", "0x0db6c"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0dbec", "cycle_length": 9, "family": ["0x01b3c", "0x02792", "0x027b0", "0x05be9", "0x0dbec"], "family_size": 5, "seconds": 0.3}
+{"class": "0x0dcec", "cycle_length": 8, "family": ["0x01abc", "0x03538", "0x0dcec"], "family_size": 3, "seconds": 0.3}
+{"class": "0x0ddec", "cycle_length": 10, "family": ["0x000aa", "0x00f53", "0x02752", "0x03538", "0x03d92", "0x0ddec"], "family_size": 6, "seconds": 0.3}
+{"class": "0x0dfec", "cycle_length": 8, "family": ["0x0502b", "0x0dfec"], "family_size": 2, "seconds": 0.3}
+{"class": "0x28b47", "cycle_length": 10, "family": ["0x05a6c", "0x08dd6", "0x0c6e3", "0x0c7e3", "0x28b47"], "family_size": 5, "seconds": 0.3}
+{"class": "0x28b6d", "cycle_length": 8, "family": ["0x05b6d", "0x05f69", "0x28b6d"], "family_size": 3, "seconds": 0.3}
+{"class": "0x28b6f", "cycle_length": 9, "family": ["0x0c6eb", "0x0d56a", "0x28b6f"], "family_size": 3, "seconds": 0.3}
+{"class": "0x28fc5", "cycle_length": 9, "family": ["0x0d26d", "0x0db2d", "0x28fc5"], "family_size": 3, "seconds": 0.3}
+{"class": "0x28fcd", "cycle_length": 9, "family": ["0x0caed", "0x0d26d", "0x0db2d", "0x28fcd"], "family_size": 4, "seconds": 0.3}

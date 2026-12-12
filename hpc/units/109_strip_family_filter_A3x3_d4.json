@@ -1,0 +1,17 @@
+{
+ "id": "strip-family-filter-A3x3-d4",
+ "kind": "strip-family-filter",
+ "why": "Roadmap F.0 (2026-12-12): every class outside the 165 certified classes has frequency 0 next to them alone, but defects cooperate. Shortest cycles of the depth-1 joint product (165 + 468 candidates) give 264 candidate families; 62 keep cycle edges at depth 2 and 26 at depth 3 (search/strip_family_filter.py on 165 + X; 38 classes, mostly pairs: e.g. 0389c+0d56a and 03b1c+09d6e, the glue classes of the old set D, and 03512+05ae9). This unit runs the same filter at depth 4, the depth of the sector certificate: a family whose classes all leave the cycles has frequency 0 in every 165 + X configuration (rigorous; no LP needed); the survivors are what an extension of the sector theorem (a unit-103-style eps3 run on 165 + survivors) or a defect-cost LP must handle. One family = an A3-size product (about 1.5e9 edges, ~80-100 GB in the Python build; depth 3 took 160 s and 9.4 GB a family locally). Resumable per family.",
+ "params": {
+  "depth": 4,
+  "base_classes": "runs:strip-eps3-A3x3/union_A3x3_eps3_classes.json",
+  "families": "hpc/units/data/A3x3_families_d3.jsonl",
+  "workers": 4
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 24,
+  "mem_gb": 660,
+  "hours": 24
+ }
+}
