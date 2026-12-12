@@ -11,6 +11,8 @@ Writes OUT_classes.json (the 69 + group representatives, for STRIP_CLASSES of th
 in case 1, OUT_exact.npz directly.
 The base (default: the 69 classes and their exact certificate) can be any certified union:
 BASE_CLASSES=..._classes.json BASE_CERT=..._exact.npz.
+BONUS_CLASSES=HEX[,HEX...] BONUS_SCALE=b (2026-12-12, F.1): certify b * chi + 1[window in those classes]
+instead of chi, i.e. the defect cost kappa >= 1/b [SR def:kappa] (no carry-over).
 usage: python3 search/strip_group_cert.py OUT.npz CLASS_HEX[+CLASS_HEX...] [THRESH]"""
 import collections
 import json
@@ -51,7 +53,7 @@ def skel(classes, depth=DEPTH):
 
 # (2026-12-11) no carry: skip the base skeleton and the joint run (at A3 scale an hour of Python, and a
 # base certificate with a word factor is indexed by states of the word product, not of skel(base))
-NO_CARRY = bool(os.environ.get('SKIP_CARRY')) or DEPTH != 4
+NO_CARRY = bool(os.environ.get('SKIP_CARRY')) or DEPTH != 4 or bool(os.environ.get('BONUS_CLASSES'))
 T0 = None if NO_CARRY else skel(base, 4)[2]
 W, sk, T = skel(base + group)
 if os.environ.get('WORDS'):   # (2026-12-11, R.2) memory-only refinement by an Aho-Corasick word automaton
@@ -96,6 +98,24 @@ if ok:
     sys.exit(0)
 
 PA = S.build_product_arrays(W, sk)
+BOX = 1e3                            # box on the LP variables (phi, h, C)
+if os.environ.get('BONUS_CLASSES'):
+    # (2026-12-12, F.1 / [SR def:kappa]) the modified excess b * chi + 1[window in X], X = BONUS_CLASSES
+    # (hex, comma-separated), b = BONUS_SCALE: an exact eta = 0 certificate for it proves the defect cost
+    # kappa(X) >= 1/b relative to the rest of the window set (all integer: chi is in {-1, 0, 1}).  The
+    # symmetries of SYM map windows within their class, so the mask is invariant under them
+    bx_ = np.unique(pairwin.canon_table()[[int(x, 16) for x in os.environ['BONUS_CLASSES'].split(',')]])
+    b_ = int(os.environ.get('BONUS_SCALE', '1'))
+    cl_ = S.edge_window_classes(PA, W)
+    hx_ = (PA.kind == 0) & (PA.chi != 127)
+    on_ = hx_ & np.isin(cl_, bx_)
+    chi_ = PA.chi.astype(np.int32)     # (int32: b chi leaves int8 for b > 126; 127 stays "no window")
+    chi_[hx_] = b_ * chi_[hx_] + on_[hx_]
+    assert not (chi_[hx_] == 127).any(), 'BONUS_SCALE makes a window excess equal to the sentinel 127'
+    PA.chi = chi_
+    BOX = 1e3 * b_                     # the potentials scale with b
+    print(f'BONUS: chi -> {b_} chi + 1 on {int(on_.sum())} of {int(hx_.sum())} window edges '
+          f'(classes {",".join(hex(int(x)) for x in bx_)}): eta = 0 proves kappa >= 1/{b_}', flush=True)
 TOP, BOT = S._topbot()
 m, n = PA.nedges, PA.nverts
 step = PA.kind == 0
@@ -122,7 +142,7 @@ vals += [-np.ones(len(et)), np.ones(len(et))]
 rows.append(np.array([m, m])); cols.append(np.array([o_h + 1, 1])); vals.append(np.array([-1.0, -1.0]))
 A = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(m + 1, nvar))
 rhs = np.concatenate([np.where(hasx, -PA.chi.astype(np.float64), 0.0), [0.0]])
-lo, hi = np.full(nvar, -1e3), np.full(nvar, 1e3)
+lo, hi = np.full(nvar, -BOX), np.full(nvar, BOX)
 lo[o_h] = hi[o_h] = 0.0
 lo[0] = hi[0] = 0.0
 lo[1], hi[1] = 0.0, np.inf
@@ -139,8 +159,8 @@ print(f'restricted LP ({len(keys_phi) - len(fx)} free letter potentials): {res.m
 if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
     # zero objective, all phi free: IPM without crossover ends near the analytic center of the
     # eta = 0 face; T^ = edges with slack < 1e-9 there (search/strip_center_cert.py)
-    lo[o_phi + fx], hi[o_phi + fx] = -1e3, 1e3
-    hi[1] = 1e3
+    lo[o_phi + fx], hi[o_phi + fx] = -BOX, BOX
+    hi[1] = BOX
     if os.environ.get('SCC_ONLY'):
         # (2026-12-09) at eta = 0 only cycles constrain phi: keep the rows of edges inside nontrivial
         # strongly connected components of the product (about half of them); the other edges can
@@ -172,9 +192,9 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
         print(f'  SYM: {info_}', flush=True)
         A_r = (A[rep_] @ P_).tocsr()
         nred = P_.shape[1]
-        lo_r, hi_r = np.full(nred, -1e3), np.full(nred, 1e3)
+        lo_r, hi_r = np.full(nred, -BOX), np.full(nred, BOX)
         lo_r[0] = hi_r[0] = 0.0                       # eta
-        lo_r[1], hi_r[1] = 0.0, 1e3                   # C
+        lo_r[1], hi_r[1] = 0.0, BOX                   # C
         st_ = P_[o_h].indices                         # h(start) = 0 (the start vertex is its own orbit)
         lo_r[st_] = hi_r[st_] = 0.0
         unused_r = np.ones(nred, dtype=bool)
@@ -254,7 +274,7 @@ elif res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'l1':
     # the fixed part is too rigid: free it, but minimize the L1 distance to the carried-over phi
     # (u >= |phi - phi1| on the formerly fixed letter potentials); most stay on the 1/D grid, and the
     # nonzero objective gives informative duals for the tight set
-    lo[o_phi + fx], hi[o_phi + fx] = -1e3, 1e3
+    lo[o_phi + fx], hi[o_phi + fx] = -BOX, BOX
     nf = len(fx)
     o_u = nvar
     r0 = m + 1
@@ -266,13 +286,17 @@ elif res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'l1':
     v1 = phi1[kk_[fx], gg[fx]] / D
     rhs2 = np.concatenate([rhs, v1, -v1])
     c2 = np.concatenate([np.zeros(nvar), np.ones(nf)])
-    lo2, hi2 = np.concatenate([lo, np.zeros(nf)]), np.concatenate([hi, np.full(nf, 1e3)])
+    lo2, hi2 = np.concatenate([lo, np.zeros(nf)]), np.concatenate([hi, np.full(nf, BOX)])
     res = S._linprog(c2, A2, rhs2, lo2, hi2, 'highspy-ipm')
     dev = res.x[o_u:] if res.x is not None else None
     print(f'L1 LP (eta = 0, phi near the carried-over values): {res.message}; objective {float(dev.sum()) if dev is not None else None}; '
           f'{int((dev > 1e-7).sum()) if dev is not None else -1} of {nf} letter potentials moved ({time.time() - t0:.0f}s)', flush=True)
+if res.status != 0 and os.environ.get('BONUS_CLASSES'):
+    print(f'BONUS: no eta = 0 point for the modified excess ({res.message}): kappa < 1/{os.environ.get("BONUS_SCALE", "1")} '
+          f'on this skeleton ({time.time() - t0:.0f}s)', flush=True)
+    sys.exit(2)
 if res.status != 0:                  # the full LP (all phi free), eta = 0
-    lo[o_phi + fx], hi[o_phi + fx] = -1e3, 1e3
+    lo[o_phi + fx], hi[o_phi + fx] = -BOX, BOX
     res = S._linprog(cvec, A, rhs, lo, hi, 'highspy-ipm')
     print(f'full LP (eta = 0): {res.message} ({time.time() - t0:.0f}s)', flush=True)
     if res.status != 0:

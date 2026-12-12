@@ -1185,14 +1185,34 @@ def _finish_arrays(PA, method, m, n, K, o_h, o_phi, o_psi, nvar, gtop, gbot, ste
                      f"mfpdhg kkt {res.kkt:.2e}")
 
 
+def edge_window_classes(PA: ProductArrays, W) -> np.ndarray:
+    """The class representative (``pairwin.canon_table``) of the window read by each product edge, -1
+    on edges that read no window (chi = 127).  A window edge leaves a vertex holding the last two
+    column letters (va, vb) and reads c: its window is (va, vb, c) (csrc/product_build.c).  For the
+    defect-cost LP [SR def:kappa] (2026-12-12)."""
+    lut = np.full(1 << 18, -1, dtype=np.int64)
+    for code in map(int, W):
+        l, m_, r = window_letters(code)
+        lut[(l << 12) | (m_ << 6) | r] = code
+    out = np.full(PA.nedges, -1, dtype=np.int64)
+    hx = np.flatnonzero((PA.kind == 0) & (PA.chi != 127))
+    s = PA.src[hx]
+    code = lut[(PA.va[s].astype(np.int64) << 12) | (PA.vb[s].astype(np.int64) << 6) | PA.c[hx].astype(np.int64)]
+    if (code < 0).any():
+        raise ValueError("a window edge reads a window outside W")
+    out[hx] = pairwin.canon_table()[code]
+    return out
+
+
 def solve_arrays(PA: ProductArrays, eta=None, C_weight: float = 1e-4, bound: float = 1e3,
-                 method: str = "pdhg", eta_lo: float = 0.0, bonus=None) -> StripCert:
+                 method: str = "pdhg", eta_lo: float = 0.0, bonus=None, bonus_t=None) -> StripCert:
     """The uncoupled strip LP of ``solve``, assembled with numpy from a ``ProductArrays`` (no Python
     loop over edges), for products beyond 10^7 edges.  Same variables and rows as ``solve``.
     ``eta_lo < 0`` lets eta go negative: the gap of a window set without density-1/2 configurations
     (F.2, 2026-12-12: the defect-only worlds).  ``bonus`` (a boolean mask over the product edges; eta
     must be given): the defect-cost LP [SR def:kappa], maximize t in [0, 1] such that the excess
-    chi + t on the masked edges still has slack eta; t is returned as ``cert.t``."""
+    chi + t on the masked edges still has slack eta; t is returned as ``cert.t``.  ``bonus_t``: fix t
+    (a feasibility LP; the free-t LP has a dense column that slows interior point methods)."""
     TOP, BOT = _topbot()
     m, n, K = PA.nedges, PA.nverts, PA.K
     step = PA.kind == 0
@@ -1244,8 +1264,12 @@ def solve_arrays(PA: ProductArrays, eta=None, C_weight: float = 1e-4, bound: flo
         bm = np.flatnonzero(np.asarray(bonus, dtype=bool) & hasx)
         A = sp.hstack([A, sp.csr_matrix((np.ones(len(bm)), (bm, np.zeros(len(bm), dtype=np.int64))),
                                         shape=(m + 1, 1))]).tocsr()
-        cvec = np.concatenate([cvec * C_weight, [-1.0]])
-        lo, hi = np.concatenate([lo, [0.0]]), np.concatenate([hi, [1.0]])
+        if bonus_t is None:
+            cvec = np.concatenate([cvec * C_weight, [-1.0]])
+            lo, hi = np.concatenate([lo, [0.0]]), np.concatenate([hi, [1.0]])
+        else:
+            cvec = np.concatenate([cvec, [0.0]])
+            lo, hi = np.concatenate([lo, [bonus_t]]), np.concatenate([hi, [bonus_t]])
     if True:
         res = _linprog(cvec, A, rhs, lo, hi, method)
         if res.status != 0:
@@ -1255,7 +1279,7 @@ def solve_arrays(PA: ProductArrays, eta=None, C_weight: float = 1e-4, bound: flo
     phi = np.zeros((K, 16))
     phi[keys_phi // 16, keys_phi % 16] = x[o_phi:o_psi]
     psi = np.zeros(K)
-    psi[keys_psi] = x[o_psi:]
+    psi[keys_psi] = x[o_psi:o_psi + len(keys_psi)]      # (the bonus LP's t column comes after psi)
     cert = StripCert(float(x[0]), float(x[1]), phi, psi, x[o_h:o_h + n], dual, PA, "optimal")
     if bonus is not None:
         cert.t = float(x[-1])
@@ -1701,11 +1725,25 @@ def extension_skeleton_c(W, depth: int) -> Skeleton:
     for code in map(int, W):
         l, m, r = window_letters(code)
         wl[(l << 12) | (m << 6) | r] = 1
-    with tempfile.TemporaryDirectory() as td:
-        fw, fo = os.path.join(td, "wl.bin"), os.path.join(td, "aut.bin")
-        wl.tofile(fw)
-        subprocess.run([exe, fw, str(depth), fo], check=True, capture_output=True)
-        raw = np.fromfile(fo, dtype=np.int32)
+    # EXT_CACHE_DIR (2026-12-12): keep built automata on disk, named by the window table's hash and the
+    # depth (the 69-class depth-6 automaton takes hours); a file there is used as is
+    cache_dir = os.environ.get("EXT_CACHE_DIR")
+    fc = None
+    if cache_dir:
+        import hashlib
+        fc = os.path.join(cache_dir, f"ext{depth}_{hashlib.sha1(wl.tobytes()).hexdigest()[:16]}.bin")
+    if fc and os.path.exists(fc):
+        raw = np.fromfile(fc, dtype=np.int32)
+    else:
+        with tempfile.TemporaryDirectory() as td:
+            fw, fo = os.path.join(td, "wl.bin"), os.path.join(td, "aut.bin")
+            wl.tofile(fw)
+            subprocess.run([exe, fw, str(depth), fo], check=True, capture_output=True)
+            raw = np.fromfile(fo, dtype=np.int32)
+        if fc:
+            os.makedirs(cache_dir, exist_ok=True)
+            raw.tofile(fc + ".tmp")
+            os.replace(fc + ".tmp", fc)
     K, start = int(raw[0]), int(raw[1])
     tab = raw[2:].reshape(K, 16)
 

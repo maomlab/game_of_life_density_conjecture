@@ -77,3 +77,7 @@ p=76 walks=4511118 rowpairs=5709591 bands=3821935 tight=2272119 genuine_bands=18
 p=77 walks=17450 rowpairs=22502 bands=15570 tight=9042 genuine_bands=2 covered_edges=2
 p=78 walks=13057 rowpairs=20517 bands=12285 tight=4731 genuine_bands=423 covered_edges=868
 p=79 walks=2891545 rowpairs=4473470 bands=2568862 tight=847198 genuine_bands=2 covered_edges=2
+p=80 failed or timed out
+p=81 walks=20117339 rowpairs=25654674 bands=17049982 tight=10081572 genuine_bands=3510 covered_edges=1088
+p=82 walks=73736 rowpairs=98481 bands=64879 tight=37419 genuine_bands=3 covered_edges=4
+p=83 walks=67156 rowpairs=102850 bands=62890 tight=27208 genuine_bands=3082 covered_edges=1010
