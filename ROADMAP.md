@@ -285,7 +285,8 @@ generates the script; the user submits it). Queue as of 2026-12-12:
 | `90`, `92` | not submitted | do not submit: union I runs locally, union H is in Lean |
 | `91` | not submitted | test of `lean-blocks` before the A3 kernel check |
 | `103` | **complete: exact η = 0 for the 165 classes** (A3 + 019ad, 02699, 08fa3) | done |
-| `108_strip_ext_core402_d2`, `109_strip_family_filter_A3x3_d4` | written 2026-12-12, not submitted | F.0: optional, independent of the Lean chain (gpu and bigmem) |
+| `108_strip_ext_core402_d2`, `109_strip_family_filter_A3x3_d4` | written 2026-12-12; `108` cleared to submit while `105` runs | F.0: independent of the Lean chain (gpu and bigmem) |
+| `111_strip_kappa_A3x3_0064b_0385c` | written 2026-12-12, not submitted | **F.1: the first exact defect cost against the 165** (gpu, like `103`); any time |
 | `104` → `105` → `106a`–`106d` → `107` | **`104` complete (2026-12-12: 345 data shards, 4 215 block files, 12.1 GB of source, 2.2 h); `105` running** | the Lean chain of the 165-class theorem, which contains A3's; `98`–`100` (A3 alone) can be skipped if not yet submitted |
 
 Details, and the track B units, are in `hpc/README.md` ("Status and what to do next").

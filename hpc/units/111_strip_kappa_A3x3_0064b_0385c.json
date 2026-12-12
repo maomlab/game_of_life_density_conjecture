@@ -1,0 +1,28 @@
+{
+ "id": "strip-kappa-A3x3-0064b-0385c",
+ "kind": "strip-union",
+ "why": "Roadmap F.1/F.0, [SR conj:peierls]: the first defect-cost certificate against the whole sector. 0x0064b + 0x0385c is a cooperating pair of outside classes (one of the 26 depth-3 families) that is genuine: its period-13 band lies on doubly periodic period-2 configurations, the best with excess -10 per vertical period (search/logs/strip_family_decode_0064b_0385c_d3.log), so it stays on cycles at every depth and its cost must be charged, not filtered. This is unit 103 (the 165 classes, depth 4 x AC{5555, aaaa}, eps3 on one GPU) with the pair added and the excess chi + (1/1000) 1[window in the pair] (BONUS, 2026-12-12; the LP is solved in the original units, the rounding and the exact check use 1000 chi + 1[X]). Exact eta = 0 proves: every configuration with windows in the 167 classes has density <= 1/2 - f/2000, f the frequency of the pair's windows (the sector theorem extended to 165 + the pair, with the pair charged). If it fails (no eps-interior point), a plain run of 165 + the pair without the bonus separates a fake from kappa < 1/1000. Validated locally: kappa_69(0x09d4e) >= 1/30 at depth 5, exact in round 0, independent Bellman-Ford with a negative control. Same resources as 103 (2.4 h there). One job, not resumable.",
+ "params": {
+  "base_classes": "runs:strip-eps3-A3x3/union_A3x3_eps3_classes.json",
+  "base_cert": "runs:strip-eps3-A3x3/union_A3x3_eps3_exact.npz",
+  "group": "0064b+0385c",
+  "name": "kappa_A3x3_0064b_0385c",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "words": "5555,aaaa",
+  "eps3": true,
+  "bonus_classes": "0x0064b,0x0385c",
+  "bonus_scale": 1000
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 900,
+  "hours": 24
+ }
+}
