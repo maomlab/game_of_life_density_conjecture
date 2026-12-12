@@ -8,7 +8,8 @@
    restricted transfer is itself a T-hat band, so at period p its whole graph is known once the closed
    walks of length p are enumerated:
 
-     1. depth-first enumeration of the closed walks of length p of T-hat from every vertex; each gives a
+     1. depth-first enumeration of the closed walks of length p of T-hat from their least vertex (branches
+        that cannot return to it in the steps left are cut by reverse breadth-first distances); each gives a
         band (u, v) = ((a, b), (b, c)); u and v are reduced to their least rotation (the transfer commutes
         with horizontal shifts, so a cycle of reduced row pairs is a doubly periodic configuration on a
         possibly slanted lattice);
@@ -80,6 +81,7 @@ static st_t reduce(const st_t *u) { st_t b = *u; for (int j = 1; j < P; j++) { s
 static int weight(const st_t *u) { int s = 0; for (int j = 0; j < P; j++) s += CHI[let(u, j)]; return s; }
 
 static int d_[PMAX]; static int32_t path_[PMAX];
+static int32_t *DIST;
 static int mode; static uint8_t *GEN; static uint8_t *MARK; static int64_t nwalks;
 static void band_of_walk(int64_t *ui, int64_t *vi, int add) {
     st_t u, v; memset(&u, 0, sizeof u); memset(&v, 0, sizeof v);
@@ -101,10 +103,29 @@ static void dfs(int32_t s, int32_t v, int j) {
         return;
     }
     for (int32_t k = TOFF[v]; k < TOFF[v + 1]; k++) {
+        int32_t x = TDST[k];
+        if (x < s || DIST[x] > P - (j + 1)) continue;   /* least-vertex rule; cannot return in time */
         d_[j] = TLET[k]; path_[j] = TEID[k];
-        dfs(s, TDST[k], j + 1);
+        dfs(s, x, j + 1);
     }
 }
+/* reverse breadth-first distances to s inside the vertices >= s, up to P (DIST = P + 1 elsewhere) */
+static int32_t *ROFF, *RSRC, *QU, NTOUCH; 
+static void prep(int32_t s) {
+    for (int32_t i = 0; i < NTOUCH; i++) DIST[QU[i]] = P + 1;
+    int32_t h = 0; NTOUCH = 0;
+    DIST[s] = 0; QU[NTOUCH++] = s;
+    while (h < NTOUCH) {
+        int32_t y = QU[h++];
+        if (DIST[y] >= P) continue;
+        for (int32_t k = ROFF[y]; k < ROFF[y + 1]; k++) {
+            int32_t x = RSRC[k];
+            if (x < s || DIST[x] <= P) continue;
+            DIST[x] = DIST[y] + 1; QU[NTOUCH++] = x;
+        }
+    }
+}
+static void all_walks(void) { for (int32_t v = 0; v < NV; v++) { prep(v); dfs(v, v, 0); } }
 
 int main(int argc, char **argv) {
     if (argc < 4) { fprintf(stderr, "usage: band_tight_all THAT P OUT\n"); return 2; }
@@ -128,6 +149,12 @@ int main(int argc, char **argv) {
     for (int32_t v = 0; v < NV; v++) TOFF[v + 1] += TOFF[v];
     int32_t *pos = malloc(4 * (size_t)NV); memcpy(pos, TOFF, 4 * (size_t)NV);
     for (int32_t e = 0; e < M; e++) { int32_t k = pos[s[e]]++; TDST[k] = t[e]; TLET[k] = l[e]; TEID[k] = e; }
+    ROFF = calloc((size_t)NV + 1, 4); RSRC = malloc(4 * (size_t)M); QU = malloc(4 * (size_t)NV + 4);
+    for (int32_t e = 0; e < M; e++) ROFF[t[e] + 1]++;
+    for (int32_t v = 0; v < NV; v++) ROFF[v + 1] += ROFF[v];
+    memcpy(pos, ROFF, 4 * (size_t)NV);
+    for (int32_t e = 0; e < M; e++) RSRC[pos[t[e]]++] = s[e];
+    DIST = malloc(4 * (size_t)NV); for (int32_t v = 0; v < NV; v++) DIST[v] = P + 1; NTOUCH = 0;
     HC = 1ULL << (getenv("BG_LOG2HC") ? atoi(getenv("BG_LOG2HC")) : 24);
     EC = 1ULL << (getenv("BG_LOG2EC") ? atoi(getenv("BG_LOG2EC")) : 24);
     HK = malloc(sizeof(st_t) * HC); HV = malloc(8 * HC); ST = malloc(sizeof(st_t) * (HC / 2));
@@ -136,7 +163,7 @@ int main(int argc, char **argv) {
     for (uint64_t i = 0; i < EC; i++) EH[i] = -1;
 
     mode = 0; nwalks = 0;
-    for (int32_t v = 0; v < NV; v++) dfs(v, v, 0);
+    all_walks();
     fprintf(stderr, "p=%d: %lld closed walks, %lld reduced row pairs, %lld bands\n", P, (long long)nwalks, (long long)NS, (long long)NE);
 
     /* longest-path potentials from 0 everywhere */
@@ -185,7 +212,7 @@ int main(int argc, char **argv) {
     /* T-hat edges of genuine bands */
     MARK = calloc(M, 1);
     mode = 1; nwalks = 0;
-    for (int32_t v = 0; v < NV; v++) dfs(v, v, 0);
+    all_walks();
     int64_t ncov = 0;
     for (int32_t e = 0; e < M; e++) ncov += MARK[e];
     printf("p=%d walks=%lld rowpairs=%lld bands=%lld tight=%lld genuine_bands=%lld covered_edges=%lld\n", P,
