@@ -8,6 +8,33 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-12: defects cooperate; defect-only worlds have no wide strips (F.0/F.2)
+
+- Unit `104` (Lean export of the 165-class certificate) submitted by the user.
+- **Joint cycle core of the 165 + the 468 outside classes on cycles with them at depth 0**
+  (`search/strip_cycle_core.py`, 633 classes; `search/logs/strip_cycle_core_A3x3p468_d{1,2}.{json,log}`).
+  Round 1 is rigorous for configurations with windows in the 633: a class off the cycles has
+  frequency 0 there.
+
+  | depth | round 1 on cycles | fixpoint (outside the 165) | K (round 1) | time a round |
+  |---|---|---|---|---|
+  | 1 | 434 | 412 (249) | 35 053 | 9 s |
+  | 2 | 410 | 402 (239) | 1 370 548 (6.4·10⁸ product edges) | 7 min, 33 GB |
+
+  One at a time, 13 outside classes survived depth 1 and none depth 3 (entry below); together, 249
+  and 239 do. **Defects cooperate**: the 165 are closed under adding one class but not two or more.
+  The depth-2 core is a subset of the depth-1 core (10 fewer). The joint skeleton grows 39× from
+  depth 1 to 2, so class addition with a joint extension skeleton cannot reach the full set.
+- **Depth 0 (no skeleton), uncoupled η** (`solve_arrays`, IPM): full set 1/11, the 165 alone 1/11,
+  all windows outside the 165 1/13, the 239 cooperating classes alone 0.0129. The worst depth-0 fakes
+  of the full set are already in the sector.
+- **The 239 cooperating defect classes alone have no wide strips**: with η allowed below 0
+  (`solve_arrays(eta_lo=...)`, new), depth 1 and 2 give η = −1, the floor (C = 4). A configuration whose
+  windows are all defects is bounded in width, so defects occur only as clusters inside sector content
+  (they include no vacuum). The Peierls question is therefore the cost of a cluster relative to the
+  sector certificate (the κ LP on 165 ∪ X), not a defect-only bound.
+- **η at depth 1 (up × down, uncoupled)**: the 165, 0.014938 (K 3 371, 2.1·10⁵ product edges).
+
 ## 2026-12-11 (night, later): A3 + the three is exact (unit 103, F.1)
 
 - **Unit 103 (job 28322328): exact η = 0 for A3 + {0x019ad, 0x02699, 0x08fa3}**, the 165 classes

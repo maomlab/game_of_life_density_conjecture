@@ -1186,9 +1186,11 @@ def _finish_arrays(PA, method, m, n, K, o_h, o_phi, o_psi, nvar, gtop, gbot, ste
 
 
 def solve_arrays(PA: ProductArrays, eta=None, C_weight: float = 1e-4, bound: float = 1e3,
-                 method: str = "pdhg") -> StripCert:
+                 method: str = "pdhg", eta_lo: float = 0.0) -> StripCert:
     """The uncoupled strip LP of ``solve``, assembled with numpy from a ``ProductArrays`` (no Python
-    loop over edges), for products beyond 10^7 edges.  Same variables and rows as ``solve``."""
+    loop over edges), for products beyond 10^7 edges.  Same variables and rows as ``solve``.
+    ``eta_lo < 0`` lets eta go negative: the gap of a window set without density-1/2 configurations
+    (F.2, 2026-12-12: the defect-only worlds)."""
     TOP, BOT = _topbot()
     m, n, K = PA.nedges, PA.nverts, PA.K
     step = PA.kind == 0
@@ -1232,7 +1234,7 @@ def solve_arrays(PA: ProductArrays, eta=None, C_weight: float = 1e-4, bound: flo
     lo[o_h] = hi[o_h] = 0.0
     lo[1], hi[1] = 0.0, np.inf
     if eta is None:
-        lo[0], hi[0] = 0.0, 1.0
+        lo[0], hi[0] = eta_lo, 1.0
     else:
         lo[0] = hi[0] = eta
     if True:

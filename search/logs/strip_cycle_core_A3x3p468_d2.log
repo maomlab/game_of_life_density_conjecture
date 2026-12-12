@@ -1,0 +1,4 @@
+{"round": 1, "classes": 633, "windows": 8495, "on_cycle_classes": 410, "K": 1370548, "nverts": 76704711, "edges": 637070792, "seconds": 408.4}
+{"round": 2, "classes": 410, "windows": 5251, "on_cycle_classes": 404, "K": 880061, "nverts": 49846075, "edges": 366628191, "seconds": 223.4}
+{"round": 3, "classes": 404, "windows": 5171, "on_cycle_classes": 402, "K": 876948, "nverts": 49955493, "edges": 367575025, "seconds": 228.3}
+{"round": 4, "classes": 402, "windows": 5147, "on_cycle_classes": 402, "K": 874252, "nverts": 49860653, "edges": 366772943, "seconds": 228.6}
