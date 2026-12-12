@@ -28,3 +28,13 @@ family 0x0064b,0x0385c depth 3 period 17 reads 0064b,0385c middle-row excess -7
   ..S.S.....S..S..S
   ...S.SS.S.SbbS...
   p=17: reach>16773499 overflow; p=34: reach>16779538 overflow; p=51: reach>16916263 overflow
+family 0x0389c,0x0d56a depth 3 period 19 reads 0389c,0d56a middle-row excess 3
+  ..S.b..S...SS..SS..
+  ..S.SSS.SSS.SS...SS
+  ...S..a.S.....SS..S
+  p=19: reach=93 unreachable; p=38: reach=3003 unreachable; p=57: reach=103053 unreachable
+family 0x0389c,0x0d56a depth 3 period 19 reads 0389c,0d56a middle-row excess -2
+  ..S...aa..bSSSS.SSS
+  .S.SSS.aSbb....S..S
+  .S.b..S.S.SSS..S..S
+  p=19: reach=1488 unreachable; p=38: reach=1395132 unreachable; p=57: reach>68350974 overflow

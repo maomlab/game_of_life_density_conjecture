@@ -1,0 +1,3 @@
+periods 1..79 (77 files); T-hat edges 41684, on cycles of T 41660, covered 38764 (93.0485% of those on cycles); covered off cycles 0
+earlier uncovered 3426: now covered 511, on cycles 3402; earlier covered but not here 5
+uncovered on cycles: 2896 -> search/logs/m3_band_tight_uncovered_d5.npy

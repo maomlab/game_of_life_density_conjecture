@@ -5,7 +5,7 @@ configuration of density 1/2 (X would be an A4 family); 'not (cycle weight -w)' 
 configurations, the best of which has excess -w per vertical period (a real defect configuration);
 'unreachable' = no doubly periodic configuration of that horizontal period contains the band.
 
-usage: [NCYC=8 PMAX=64] python3 search/strip_family_decode.py DEPTH BASE.json HEX[,HEX...] OUT.txt"""
+usage: [NCYC=8 NCAND=200 PMAX=64 LOG2HC=25] python3 search/strip_family_decode.py DEPTH BASE.json HEX[,HEX...] OUT.txt"""
 import json
 import os
 import subprocess
@@ -56,7 +56,7 @@ def main(depth, base_path, fam, out):
     xset = set(X)
     rng = np.random.default_rng(1)
     cand = np.flatnonzero(np.isin(cls, X))
-    cand = rng.choice(cand, min(len(cand), 200), replace=False)
+    cand = rng.choice(cand, min(len(cand), int(os.environ.get('NCAND', '200'))), replace=False)
     cycles = {}
     for e in cand:
         order, pred = breadth_first_order(G, int(dst[e]), directed=True, return_predecessors=True)

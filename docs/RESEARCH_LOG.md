@@ -85,6 +85,16 @@ with standard axioms.
     lie on no cycle of T (next to the start) and cannot be on a band. **50 of the 3 426 edges left
     uncovered by the sampled searches are covered** (by bands those searches never generated). With the
     420 edges that only the period-72 and period-78 bands cover, 38 308 (92.0 %) are on genuine bands.
+  - **Through p = 79** (p = 70 and 75 overflow the 2²⁷ tables; to redo): 38 764 edges covered, **511 of the
+    3 426 previously uncovered**, and all but 5 of the earlier covered edges reproduced; merged **38 769 of
+    41 660 (93.1 %)**. Coverage keeps rising with the period (p ≤ 64: 90.9 %, ≤ 74: 92.5 %, ≤ 79: 93.05 %):
+    the detours are absorbed by longer genuine bands, which favours [SR conj:rigid5] over a new kind of
+    fake. Of the edges uncovered at p ≤ 69, 2 548 lie on tight bands of period ≤ 69, none genuine; ~800
+    have no T-cycle shorter than 70 (`search/logs/m3_band_tight_union_d5.log`,
+    `search/logs/m3_band_tight_uncovered_d5.npy`).
+- **Decoding families: 0389c + 0d56a** (the old set-D glue pair): its two shortest depth-3 bands (period
+  19) are unreachable at periods 19 and 38 (exhaustive; 57: unreachable for one, overflow for the other),
+  so they look like depth-3 fakes. Unit `109` decides at depth 4.
 - **T.2 / [SR q:entropyT]: ρ_T = 1.32829** (`search/m3_rho_T.py`, `search/logs/m3_rho_T_d5.log`), the
   spectral radius of the depth-5 tight set (41 684 step edges, 35 642 vertices on cycles), attained on
   the giant component (12 728 vertices; next 1.272, 1.246). log ρ_T = 0.284 per column, 11.5× the
