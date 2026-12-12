@@ -1025,7 +1025,8 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
     env = dict(os.environ, CHUNK_BITS=str(params.get("chunk_bits", 16384)),
                SHARD_MB=str(params.get("shard_mb", 32)), BLOCK=str(params.get("block", 1024)),
                PER_FILE=str(params.get("per_file", 8)), STRIP_CLASSES=classes, PACK="2",
-               DESC=params.get("desc", f"the window classes of `{classes}`"))
+               DESC=params.get("desc", f"the window classes of `{classes}`"),
+               BF_CACHE=str(outdir / "bf_cache.npz"))   # a chained resubmission skips the Bellman-Ford sweeps
     env.pop("WORDS", None)
     if params.get("words"):
         env["WORDS"] = params["words"]

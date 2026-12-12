@@ -223,7 +223,21 @@ def main(name, classes, cert, outdir, depth=4):
     del chi, st
     for a in ('src', 'dst', 'kind', 'k', 'kk', 'c', 'chi'):
         setattr(PA, a, None)
-    d = bellman_ford(len(PA.vtype), s, t, w)
+    # (2026-12-11) BF_CACHE: the distances survive a killed job (A3: 75 min of sweeps), keyed by the
+    # graph size and the scale D; the asserts below recheck them against the edges
+    cache = os.environ.get('BF_CACHE')
+    tag = np.array([len(PA.vtype), len(s), D], dtype=np.int64)
+    d = None
+    if cache and os.path.exists(cache):
+        zc = np.load(cache)
+        if np.array_equal(zc['tag'], tag):
+            d = zc['d']
+            log(f'Bellman-Ford: distances from {cache}')
+    if d is None:
+        d = bellman_ford(len(PA.vtype), s, t, w)
+        if cache:
+            np.savez(cache + '.tmp.npz', d=d, tag=tag)
+            os.replace(cache + '.tmp.npz', cache)
     vt = PA.vtype
     assert (d[vt >= 2] < INF).all()
     assert (d[s] + w >= d[t]).all()
