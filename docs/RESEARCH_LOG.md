@@ -24,8 +24,11 @@ with standard axioms.
   **at depth 3, none** (≈ 3 min, 9.4 GB a class). So **every one of the 2 938 classes outside the 165
   has frequency 0 in every configuration with windows in the 165 plus that class**: the 165 are closed
   under adding one class. Several outside classes together are not covered (F.0: the cycle core
-  of the full set). (Jointly, several outside classes may still form cycles: the cycle
-  core of the full set, F.0 below.)
+  of the full set).
+- **F.0, the cycle core of all 3 103 admissible classes** (`search/strip_cycle_core.py`): at depth 0,
+  3 079 classes lie on cycles (uninformative). Depth 1 on the full set is not a laptop job: the
+  product build (`bin/product_build`) held 17–19 GB for over 22 min without finishing, and the run was
+  stopped when the machine ran low on memory. Next: size the depth-1 skeleton first, or a bigmem unit.
 - Lean: units `104`–`107`, the chain of `97`–`100` with names `A3x3d4` / `A3x3a`. Not local: the
   export alone builds 2.2·10⁸ product vertices (unit 97 ran on a 660 GB node).
 - Unit 97 (A3 export) finished in 2.1 h, inside one 4 h job: 352 shards, 4 143 block files, 12.2 GB
