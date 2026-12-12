@@ -60,6 +60,26 @@ with standard axioms.
   - At depth 6 (sweep at p ≤ 60 so far), 65 of the 68 are on genuine bands. The other three (015aa,
     0391c, 08af5) have their depth-5 genuine bands at larger periods; genuine bands are tight at every
     depth.
+- **The zero set of the 165-class spectrum (depth 4 × AC{5555, aaaa}, unit 103's certificate)**
+  (`search/strip_tight_classes.py`, `search/logs/strip_tight_classes_A3x3_d4w.log`).
+  - Method: the windows of the 101 261 T̂ edges are recovered from the stored product arrays, where a
+    vertex's two letters are the letters read into it and into its predecessor. This was checked
+    against `product_build`'s vertex descriptors on a depth-4 product.
+  - **134 classes have T edges (κ = 0); 31 have none (κ > 0)**: 0x0 (vacuum), 0201, 0402, 0603, 0a05,
+    140a, 17f4, 180c, 19ad, 1e0f, 2613, 2699, 2a15, 381c, 5028, 562b, 5a2d, 8844, 8bba, 8e47, 8fa3,
+    9c4e, 9d4e, a854, ac56, ca65, cc66, 156ab, 1dcee, 28b45, 28f47.
+  - The 31 include the vacuum and near-vacuum static classes, which are in the allowed set `base` by
+    construction ("static + complementary windows"), not as classes seen at density ½. They also
+    include the A4 candidate 09d4e, the three classes of unit 103 (019ad, 02699, 08fa3), the C2 classes
+    0ac56 and 0ca65, and the "large" 08e47 and 09c4e.
+  - The three family-(10,1) classes of A3 (015aa, 0391c, 08af5) are on T.
+  - So **at most 134 of the 165 classes occur in density-½ configurations**: A∞ ∩ (the 165) ⊆ the 134.
+    The other 31 are charged inside the sector, and jointly too: none of their edges is in T, so the
+    centre's minimum slack on them is a common bonus.
+  - This rests on the floating identification of T̂ (clean split: minimum slack off T̂ = 1.000 ε₂). An
+    exact version reads the exact slack of the 31 classes' cycle edges in the certificate.
+  - T̂₁₆₅ is far freer than T₆₉ at depth 5 (p = 20: 6.1·10⁶ bands). The band sweep that decides which of
+    the 134 lie on genuine bands is running (`search/logs/m3_band_tight_all_A3x3_d4w.log`).
 - **Unit `111`** (written): κ₁₆₅(0064b + 0385c) ≥ 1/1000 at depth 4 × AC{5555, aaaa}, unit 103 plus the
   genuine but costly pair. The pair lies on no cycle with the 69 alone at depths 3–5, so it has no local
   proxy; it needs other A3 classes.
