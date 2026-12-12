@@ -1,0 +1,1139 @@
+{
+"sector": "union_A3x3_eps3_classes.json",
+"witnesses": {
+"0x00ff8": {
+"dump": "1 4 0\n3\n9\nc\n6\n",
+"torus": [
+1,
+4
+],
+"class_windows": 4,
+"windows": 4
+},
+"0x07038": {
+"dump": "1 2 0\n5\na\n",
+"torus": [
+1,
+2
+],
+"class_windows": 1,
+"windows": 2
+},
+"0x2db6d": {
+"dump": "1 2 0\na\n5\n",
+"torus": [
+1,
+2
+],
+"class_windows": 1,
+"windows": 2
+},
+"0x02fd0": {
+"dump": "2 4 0\n72\nb1\nd8\ne4\n",
+"torus": [
+2,
+4
+],
+"class_windows": 2,
+"windows": 8
+},
+"0x05fe8": {
+"dump": "2 4 0\n72\nb1\nd8\ne4\n",
+"torus": [
+2,
+4
+],
+"class_windows": 2,
+"windows": 8
+},
+"0x0c2f3": {
+"dump": "2 4 0\nb1\nd8\ne4\n72\n",
+"torus": [
+2,
+4
+],
+"class_windows": 4,
+"windows": 8
+},
+"0x0e271": {
+"dump": "2 2 0\na5\nf0\n",
+"torus": [
+2,
+4
+],
+"class_windows": 4,
+"windows": 8
+},
+"0x15aad": {
+"dump": "2 2 0\na5\nf0\n",
+"torus": [
+2,
+4
+],
+"class_windows": 4,
+"windows": 8
+},
+"0x00e97": {
+"dump": "4 5 0\nc030\neaba\n5555\naaaa\nd575\n",
+"torus": [
+4,
+5
+],
+"class_windows": 4,
+"windows": 20
+},
+"0x01bbc": {
+"dump": "4 4 0\nb8d1\ncca5\ne472\n5a33\n",
+"torus": [
+4,
+4
+],
+"class_windows": 8,
+"windows": 16
+},
+"0x02e17": {
+"dump": "4 5 0\nfaaa\n5555\naaaa\nf555\na050\n",
+"torus": [
+4,
+10
+],
+"class_windows": 4,
+"windows": 40
+},
+"0x03b94": {
+"dump": "4 4 0\nb8d1\ncca5\ne472\n5a33\n",
+"torus": [
+4,
+4
+],
+"class_windows": 4,
+"windows": 16
+},
+"0x0703a": {
+"dump": "4 5 0\n5555\naaaa\nd575\nc030\neaba\n",
+"torus": [
+4,
+5
+],
+"class_windows": 4,
+"windows": 20
+},
+"0x07239": {
+"dump": "4 5 0\n5555\naaaa\nf555\na050\nfaaa\n",
+"torus": [
+4,
+5
+],
+"class_windows": 4,
+"windows": 20
+},
+"0x0723c": {
+"dump": "4 5 0\n5555\naaaa\nd575\nc030\neaba\n",
+"torus": [
+4,
+5
+],
+"class_windows": 4,
+"windows": 20
+},
+"0x0743a": {
+"dump": "4 5 0\n5555\naaaa\nf555\na050\nfaaa\n",
+"torus": [
+4,
+5
+],
+"class_windows": 2,
+"windows": 20
+},
+"0x09f27": {
+"dump": "4 5 0\nc030\neaba\n5555\naaaa\nd575\n",
+"torus": [
+4,
+5
+],
+"class_windows": 4,
+"windows": 20
+},
+"0x0ce67": {
+"dump": "4 5 0\nfaaa\n5555\naaaa\nf555\na050\n",
+"torus": [
+4,
+10
+],
+"class_windows": 8,
+"windows": 40
+},
+"0x0d269": {
+"dump": "4 5 0\nfaaa\n5555\naaaa\nf555\na050\n",
+"torus": [
+4,
+10
+],
+"class_windows": 4,
+"windows": 40
+},
+"0x0d7e2": {
+"dump": "4 4 0\nb8d1\ncca5\ne472\n5a33\n",
+"torus": [
+4,
+4
+],
+"class_windows": 4,
+"windows": 16
+},
+"0x0165e": {
+"dump": "5 5 0\nf0710\nbaaf0\n8d555\nacca2\nf4e71\n",
+"torus": [
+5,
+5
+],
+"class_windows": 1,
+"windows": 25
+},
+"0x0167a": {
+"dump": "5 5 0\nf0c50\neaaf0\n75552\na8a33\nf4db1\n",
+"torus": [
+5,
+25
+],
+"class_windows": 5,
+"windows": 125
+},
+"0x01733": {
+"dump": "5 12 0\nf0f60\nf8532\n5c8b3\n2ecd1\n74ca3\n3a4f1\n9f0f0\nf8c52\n35ce2\nb8473\ndca31\nac4f1\n",
+"torus": [
+5,
+12
+],
+"class_windows": 4,
+"windows": 60
+},
+"0x0173a": {
+"dump": "5 12 0\nf0bd0\n5c8f2\nec532\n748b3\n3acd1\nf4ca1\nf0e70\nf8532\n5c8b3\n2ecd1\n74ca3\n3a4f1\n",
+"torus": [
+5,
+60
+],
+"class_windows": 20,
+"windows": 300
+},
+"0x017ba": {
+"dump": "5 5 0\n54533\nbaaa1\nd55f0\nf0ca0\nf8e72\n",
+"torus": [
+5,
+25
+],
+"class_windows": 5,
+"windows": 125
+},
+"0x01a3d": {
+"dump": "5 5 0\nf0ca0\nf8e72\n54533\nbaaa1\nd55f0\n",
+"torus": [
+5,
+25
+],
+"class_windows": 5,
+"windows": 125
+},
+"0x01afc": {
+"dump": "5 12 0\ndce21\nac473\nf4a31\nf0f90\n5c8f2\nec532\n748b3\n3acd1\nf4ca1\n6f0f0\n358f2\nb8c53\n",
+"torus": [
+5,
+12
+],
+"class_windows": 8,
+"windows": 60
+},
+"0x01b9d": {
+"dump": "5 12 0\nac4f1\nf0f60\nf8532\n5c8b3\n2ecd1\n74ca3\n3a4f1\n9f0f0\nf8c52\n35ce2\nb8473\ndca31\n",
+"torus": [
+5,
+12
+],
+"class_windows": 4,
+"windows": 60
+},
+"0x01bbd": {
+"dump": "5 4 0\nb84f1\nf0de0\nf8472\n5ca33\n",
+"torus": [
+5,
+20
+],
+"class_windows": 10,
+"windows": 100
+},
+"0x01d1b": {
+"dump": "5 4 0\nf0b70\n2f8d1\n5cca3\n2e4f1\n",
+"torus": [
+5,
+20
+],
+"class_windows": 10,
+"windows": 100
+},
+"0x01eec": {
+"dump": "5 12 0\ndce21\nac473\nf4a31\nf0f90\n5c8f2\nec532\n748b3\n3acd1\nf4ca1\n6f0f0\n358f2\nb8c53\n",
+"torus": [
+5,
+12
+],
+"class_windows": 4,
+"windows": 60
+},
+"0x01fac": {
+"dump": "5 12 0\nac4f1\nf0f60\nf8532\n5c8b3\n2ecd1\n74ca3\n3a4f1\n9f0f0\nf8c52\n35ce2\nb8473\ndca31\n",
+"torus": [
+5,
+12
+],
+"class_windows": 4,
+"windows": 60
+},
+"0x02e59": {
+"dump": "5 5 0\nf0c50\neaaf0\n75552\na8a33\nf4db1\n",
+"torus": [
+5,
+25
+],
+"class_windows": 5,
+"windows": 125
+},
+"0x02e74": {
+"dump": "5 12 0\nf0bd0\n5c8f2\nec532\n748b3\n3acd1\nf4ca1\nf0e70\nf8532\n5c8b3\n2ecd1\n74ca3\n3a4f1\n",
+"torus": [
+5,
+60
+],
+"class_windows": 20,
+"windows": 300
+},
+"0x02e99": {
+"dump": "5 5 0\nf0710\nbaaf0\n8d555\nacca2\nf4e71\n",
+"torus": [
+5,
+5
+],
+"class_windows": 2,
+"windows": 25
+},
+"0x0341a": {
+"dump": "5 8 0\nf0550\naaaa5\nf55f0\nf0f00\nfaaf0\na5555\nf0aa0\nf5af0\n",
+"torus": [
+5,
+40
+],
+"class_windows": 10,
+"windows": 200
+},
+"0x0351a": {
+"dump": "5 5 0\n75552\na8a33\nf4db1\nf0c50\neaaf0\n",
+"torus": [
+5,
+25
+],
+"class_windows": 5,
+"windows": 125
+},
+"0x03532": {
+"dump": "5 5 0\n75552\na8a33\nf4db1\nf0c50\neaaf0\n",
+"torus": [
+5,
+25
+],
+"class_windows": 10,
+"windows": 125
+},
+"0x0361b": {
+"dump": "5 8 0\nff0f0\nf0550\naaaa5\nf55f0\nf0f00\nfaaf0\na5555\nf0aa0\n",
+"torus": [
+5,
+8
+],
+"class_windows": 4,
+"windows": 40
+},
+"0x03731": {
+"dump": "5 4 0\nf0b70\n2f8d1\n5cca3\n2e4f1\n",
+"torus": [
+5,
+20
+],
+"class_windows": 10,
+"windows": 100
+},
+"0x037b0": {
+"dump": "5 12 0\ndce21\nac473\nf4a31\nf0f90\n5c8f2\nec532\n748b3\n3acd1\nf4ca1\n6f0f0\n358f2\nb8c53\n",
+"torus": [
+5,
+12
+],
+"class_windows": 4,
+"windows": 60
+},
+"0x03a1d": {
+"dump": "5 8 0\nfa5a5\nf0550\naaaa5\nf55f0\nf0f00\nfaaf0\na5555\nf0aa0\n",
+"torus": [
+5,
+40
+],
+"class_windows": 10,
+"windows": 200
+},
+"0x03c1e": {
+"dump": "5 2 0\n5f0f0\nf0fa0\n",
+"torus": [
+5,
+10
+],
+"class_windows": 10,
+"windows": 50
+},
+"0x03d19": {
+"dump": "5 12 0\nf0f60\nf8532\n5c8b3\n2ecd1\n74ca3\n3a4f1\n9f0f0\nf8c52\n35ce2\nb8473\ndca31\nac4f1\n",
+"torus": [
+5,
+12
+],
+"class_windows": 4,
+"windows": 60
+},
+"0x03d98": {
+"dump": "5 12 0\nac4f1\nf0f60\nf8532\n5c8b3\n2ecd1\n74ca3\n3a4f1\n9f0f0\nf8c52\n35ce2\nb8473\ndca31\n",
+"torus": [
+5,
+12
+],
+"class_windows": 4,
+"windows": 60
+},
+"0x0523d": {
+"dump": "5 5 0\nf0b20\nf8db2\n5cc51\neaaa4\n755f0\n",
+"torus": [
+5,
+5
+],
+"class_windows": 2,
+"windows": 25
+},
+"0x05aec": {
+"dump": "5 5 0\n75552\na8a33\nf4db1\nf0c50\neaaf0\n",
+"torus": [
+5,
+25
+],
+"class_windows": 10,
+"windows": 125
+},
+"0x07278": {
+"dump": "5 4 0\nf0b70\n2f8d1\n5cca3\n2e4f1\n",
+"torus": [
+5,
+20
+],
+"class_windows": 10,
+"windows": 100
+},
+"0x08bf5": {
+"dump": "5 5 0\nacca2\n7e4f1\nf0350\nbaaf0\n8d555\n",
+"torus": [
+5,
+25
+],
+"class_windows": 5,
+"windows": 125
+},
+"0x08d5b": {
+"dump": "5 12 0\ndce21\nac473\nf4a31\nf0f90\n5c8f2\nec532\n748b3\n3acd1\nf4ca1\n6f0f0\n358f2\nb8c53\n",
+"torus": [
+5,
+12
+],
+"class_windows": 4,
+"windows": 60
+},
+"0x08d5e": {
+"dump": "5 4 0\nb84f1\nf0de0\nf8472\n5ca33\n",
+"torus": [
+5,
+20
+],
+"class_windows": 10,
+"windows": 100
+},
+"0x08ddb": {
+"dump": "5 12 0\ndce21\nac473\nf4a31\nf0f90\n5c8f2\nec532\n748b3\n3acd1\nf4ca1\n6f0f0\n358f2\nb8c53\n",
+"torus": [
+5,
+12
+],
+"class_windows": 4,
+"windows": 60
+},
+"0x08dde": {
+"dump": "5 12 0\nac4f1\nf0f60\nf8532\n5c8b3\n2ecd1\n74ca3\n3a4f1\n9f0f0\nf8c52\n35ce2\nb8473\ndca31\n",
+"torus": [
+5,
+12
+],
+"class_windows": 4,
+"windows": 60
+},
+"0x08ecf": {
+"dump": "5 5 0\nf0710\nbaaf0\n8d555\nacca2\nf4e71\n",
+"torus": [
+5,
+5
+],
+"class_windows": 2,
+"windows": 25
+},
+"0x08ee7": {
+"dump": "5 4 0\nf0b70\n2f8d1\n5cca3\n2e4f1\n",
+"torus": [
+5,
+20
+],
+"class_windows": 10,
+"windows": 100
+},
+"0x08fa7": {
+"dump": "5 12 0\nf0f60\nf8532\n5c8b3\n2ecd1\n74ca3\n3a4f1\n9f0f0\nf8c52\n35ce2\nb8473\ndca31\nac4f1\n",
+"torus": [
+5,
+12
+],
+"class_windows": 4,
+"windows": 60
+},
+"0x08fc7": {
+"dump": "5 5 0\nf0ca0\nf8e72\n54533\nbaaa1\nd55f0\n",
+"torus": [
+5,
+25
+],
+"class_windows": 5,
+"windows": 125
+},
+"0x08fcf": {
+"dump": "5 5 0\nf0c50\neaaf0\n75552\na8a33\nf4db1\n",
+"torus": [
+5,
+25
+],
+"class_windows": 5,
+"windows": 125
+},
+"0x08fe7": {
+"dump": "5 12 0\nf0bd0\n5c8f2\nec532\n748b3\n3acd1\nf4ca1\nf0e70\nf8532\n5c8b3\n2ecd1\n74ca3\n3a4f1\n",
+"torus": [
+5,
+60
+],
+"class_windows": 20,
+"windows": 300
+},
+"0x09e4f": {
+"dump": "5 8 0\nf0f00\nfaaf0\na5555\naaa50\naaf55\na5550\naaaa5\nf55f0\n",
+"torus": [
+5,
+40
+],
+"class_windows": 20,
+"windows": 200
+},
+"0x09f4f": {
+"dump": "5 5 0\nf0b20\nf8db2\n5cc51\neaaa4\n755f0\n",
+"torus": [
+5,
+5
+],
+"class_windows": 1,
+"windows": 25
+},
+"0x0aa55": {
+"dump": "5 8 0\naaa50\naaf55\na5550\naaaa5\nf55f0\nf0f00\nfaaf0\na5555\n",
+"torus": [
+5,
+40
+],
+"class_windows": 10,
+"windows": 200
+},
+"0x0c663": {
+"dump": "5 8 0\naaa50\naaf55\na5550\naaaa5\nf55f0\nf0f00\nfaaf0\na5555\n",
+"torus": [
+5,
+40
+],
+"class_windows": 10,
+"windows": 200
+},
+"0x0d26f": {
+"dump": "5 5 0\nf0c50\neaaf0\n75552\na8a33\nf4db1\n",
+"torus": [
+5,
+25
+],
+"class_windows": 10,
+"windows": 125
+},
+"0x0d2ed": {
+"dump": "5 12 0\nf0bd0\n5c8f2\nec532\n748b3\n3acd1\nf4ca1\nf0e70\nf8532\n5c8b3\n2ecd1\n74ca3\n3a4f1\n",
+"torus": [
+5,
+60
+],
+"class_windows": 20,
+"windows": 300
+},
+"0x0d46a": {
+"dump": "5 4 0\naa555\naaa55\nf55a0\n5aaf0\n",
+"torus": [
+5,
+20
+],
+"class_windows": 10,
+"windows": 100
+},
+"0x0d66b": {
+"dump": "5 8 0\nf0550\naaaa5\nf55f0\nf0f00\nfaaf0\na5555\nf0aa0\nf5af0\n",
+"torus": [
+5,
+40
+],
+"class_windows": 10,
+"windows": 200
+},
+"0x0d86c": {
+"dump": "5 4 0\nfaa50\naa555\naaa55\na55f0\n",
+"torus": [
+5,
+20
+],
+"class_windows": 5,
+"windows": 100
+},
+"0x0da6d": {
+"dump": "5 2 0\n5f0f0\nf0fa0\n",
+"torus": [
+5,
+10
+],
+"class_windows": 10,
+"windows": 50
+},
+"0x0daed": {
+"dump": "5 12 0\nf0f60\nf8532\n5c8b3\n2ecd1\n74ca3\n3a4f1\n9f0f0\nf8c52\n35ce2\nb8473\ndca31\nac4f1\n",
+"torus": [
+5,
+12
+],
+"class_windows": 4,
+"windows": 60
+},
+"0x0dbe9": {
+"dump": "5 4 0\nf0b70\n2f8d1\n5cca3\n2e4f1\n",
+"torus": [
+5,
+20
+],
+"class_windows": 10,
+"windows": 100
+},
+"0x0dc6e": {
+"dump": "5 8 0\nfa5a5\nf0550\naaaa5\nf55f0\nf0f00\nfaaf0\na5555\nf0aa0\n",
+"torus": [
+5,
+40
+],
+"class_windows": 10,
+"windows": 200
+},
+"0x0e472": {
+"dump": "5 4 0\naa555\naaa55\nf55a0\n5aaf0\n",
+"torus": [
+5,
+20
+],
+"class_windows": 10,
+"windows": 100
+},
+"0x1cae5": {
+"dump": "5 4 0\naa555\naaa55\nf55a0\n5aaf0\n",
+"torus": [
+5,
+20
+],
+"class_windows": 10,
+"windows": 100
+},
+"0x1cee7": {
+"dump": "5 4 0\nfaa50\naa555\naaa55\na55f0\n",
+"torus": [
+5,
+20
+],
+"class_windows": 10,
+"windows": 100
+},
+"0x28fc7": {
+"dump": "5 5 0\nf0b20\nf8db2\n5cc51\neaaa4\n755f0\n",
+"torus": [
+5,
+5
+],
+"class_windows": 2,
+"windows": 25
+},
+"0x29f4f": {
+"dump": "5 5 0\nf0ca0\nf8e72\n54533\nbaaa1\nd55f0\n",
+"torus": [
+5,
+25
+],
+"class_windows": 5,
+"windows": 125
+},
+"0x006ab": {
+"dump": "8 17 0\n54848a33\nbaaea4f1\n58d55572\naccaaa33\nf4675d91\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf85d5572\n",
+"torus": [
+8,
+136
+],
+"class_windows": 16,
+"windows": 1088
+},
+"0x00ed9": {
+"dump": "8 14 0\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55572\n5ccaaa33\na4675d91\n",
+"torus": [
+8,
+14
+],
+"class_windows": 8,
+"windows": 112
+},
+"0x00edb": {
+"dump": "8 4 0\nfccf0cc0\nee274472\naa335533\ndd1b88b1\n",
+"torus": [
+8,
+8
+],
+"class_windows": 16,
+"windows": 64
+},
+"0x00ede": {
+"dump": "8 14 0\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55572\n5ccaaa33\na4675d91\n",
+"torus": [
+8,
+14
+],
+"class_windows": 8,
+"windows": 112
+},
+"0x00f57": {
+"dump": "8 17 0\n54848a33\nbaaea4f1\n58d55572\naccaaa33\nf4675d91\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf85d5572\n",
+"torus": [
+8,
+136
+],
+"class_windows": 16,
+"windows": 1088
+},
+"0x017b2": {
+"dump": "8 7 0\n555cc533\neca3b8a2\ndc537451\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n",
+"torus": [
+8,
+14
+],
+"class_windows": 8,
+"windows": 112
+},
+"0x01abd": {
+"dump": "8 12 0\n54caaa31\n9aaa6555\na8c55532\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55572\n",
+"torus": [
+8,
+24
+],
+"class_windows": 8,
+"windows": 192
+},
+"0x01b1d": {
+"dump": "8 17 0\n54848a33\nbaaea4f1\n58d55572\naccaaa33\nf4675d91\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf85d5572\n",
+"torus": [
+8,
+136
+],
+"class_windows": 16,
+"windows": 1088
+},
+"0x01b3d": {
+"dump": "8 12 0\n54caaa31\n9aaa6555\na8c55532\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55572\n",
+"torus": [
+8,
+24
+],
+"class_windows": 8,
+"windows": 192
+},
+"0x01bb9": {
+"dump": "8 7 0\n555cc533\neca3b8a2\ndc537451\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n",
+"torus": [
+8,
+14
+],
+"class_windows": 8,
+"windows": 112
+},
+"0x01bfc": {
+"dump": "8 7 0\neca3b8a2\ndc537451\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\n",
+"torus": [
+8,
+14
+],
+"class_windows": 8,
+"windows": 112
+},
+"0x01d9c": {
+"dump": "8 12 0\na8c55532\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55572\n54caaa31\n9aaa6555\n",
+"torus": [
+8,
+24
+],
+"class_windows": 8,
+"windows": 192
+},
+"0x026d0": {
+"dump": "8 7 0\n54735cd1\naccaaa33\nf4675d91\ncc0f0330\nf89bae62\n5cc55533\na8b3ace2\n",
+"torus": [
+8,
+14
+],
+"class_windows": 4,
+"windows": 112
+},
+"0x026d2": {
+"dump": "8 7 0\n5d855473\naccaaa33\nf4675d91\ncc0f0330\nf89bae62\n5cc55533\nbace2aa1\n",
+"torus": [
+8,
+14
+],
+"class_windows": 4,
+"windows": 112
+},
+"0x03432": {
+"dump": "8 12 0\n54caaa31\n9aaa6555\na8c55532\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55572\n",
+"torus": [
+8,
+24
+],
+"class_windows": 4,
+"windows": 192
+},
+"0x03738": {
+"dump": "8 4 0\nfccf0cc0\nee274472\naa335533\ndd1b88b1\n",
+"torus": [
+8,
+8
+],
+"class_windows": 16,
+"windows": 64
+},
+"0x03918": {
+"dump": "8 14 0\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55572\n5ccaaa33\na4675d91\n",
+"torus": [
+8,
+14
+],
+"class_windows": 2,
+"windows": 112
+},
+"0x03938": {
+"dump": "8 12 0\na8c55532\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55572\n54caaa31\n9aaa6555\n",
+"torus": [
+8,
+24
+],
+"class_windows": 8,
+"windows": 192
+},
+"0x03998": {
+"dump": "8 7 0\n5d855473\naccaaa33\nf4675d91\ncc0f0330\nf89bae62\n5cc55533\nbace2aa1\n",
+"torus": [
+8,
+14
+],
+"class_windows": 4,
+"windows": 112
+},
+"0x03b98": {
+"dump": "8 17 0\n58d55572\naccaaa33\nf4675d91\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55752\n5cca2121\nabaae4f1\n",
+"torus": [
+8,
+136
+],
+"class_windows": 16,
+"windows": 1088
+},
+"0x03d38": {
+"dump": "8 7 0\n555cc533\neca3b8a2\ndc537451\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n",
+"torus": [
+8,
+14
+],
+"class_windows": 8,
+"windows": 112
+},
+"0x052f8": {
+"dump": "8 7 0\n54735cd1\naccaaa33\nf4675d91\ncc0f0330\nf89bae62\n5cc55533\na8b3ace2\n",
+"torus": [
+8,
+14
+],
+"class_windows": 8,
+"windows": 112
+},
+"0x056e8": {
+"dump": "8 14 0\n58d55572\naccaaa33\nf4675d91\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\n",
+"torus": [
+8,
+14
+],
+"class_windows": 6,
+"windows": 112
+},
+"0x057a8": {
+"dump": "8 7 0\n5d855473\naccaaa33\nf4675d91\ncc0f0330\nf89bae62\n5cc55533\nbace2aa1\n",
+"torus": [
+8,
+14
+],
+"class_windows": 2,
+"windows": 112
+},
+"0x057a9": {
+"dump": "8 17 0\n58d55572\naccaaa33\nf4675d91\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55752\n5cca2121\nabaae4f1\n",
+"torus": [
+8,
+136
+],
+"class_windows": 16,
+"windows": 1088
+},
+"0x05ae4": {
+"dump": "8 14 0\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55572\n5ccaaa33\na4675d91\n",
+"torus": [
+8,
+14
+],
+"class_windows": 4,
+"windows": 112
+},
+"0x05aed": {
+"dump": "8 7 0\nb8aa4ea3\ndc572551\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\n",
+"torus": [
+8,
+14
+],
+"class_windows": 4,
+"windows": 112
+},
+"0x05eec": {
+"dump": "8 17 0\n58d55572\naccaaa33\nf4675d91\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55752\n5cca2121\nabaae4f1\n",
+"torus": [
+8,
+136
+],
+"class_windows": 32,
+"windows": 1088
+},
+"0x05fe9": {
+"dump": "8 7 0\nb8aa4ea3\ndc572551\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\n",
+"torus": [
+8,
+14
+],
+"class_windows": 4,
+"windows": 112
+},
+"0x07039": {
+"dump": "8 17 0\n58d55572\naccaaa33\nf4675d91\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55752\n5cca2121\nabaae4f1\n",
+"torus": [
+8,
+136
+],
+"class_windows": 16,
+"windows": 1088
+},
+"0x072b8": {
+"dump": "8 17 0\n58d55572\naccaaa33\nf4675d91\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55752\n5cca2121\nabaae4f1\n",
+"torus": [
+8,
+136
+],
+"class_windows": 16,
+"windows": 1088
+},
+"0x08bb5": {
+"dump": "8 14 0\n555cca33\nbaaae4f1\n58d55572\naccaaa33\nf4675d91\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab9852\n",
+"torus": [
+8,
+14
+],
+"class_windows": 4,
+"windows": 112
+},
+"0x08bf7": {
+"dump": "8 7 0\neca3b8a2\ndc537451\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\n",
+"torus": [
+8,
+14
+],
+"class_windows": 8,
+"windows": 112
+},
+"0x08fe3": {
+"dump": "8 12 0\na8c55532\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55572\n54caaa31\n9aaa6555\n",
+"torus": [
+8,
+24
+],
+"class_windows": 8,
+"windows": 192
+},
+"0x09f69": {
+"dump": "8 7 0\ncc0f0330\nf89bae62\n5cc55533\na8b3ace2\n54735cd1\naccaaa33\nf4675d91\n",
+"torus": [
+8,
+14
+],
+"class_windows": 8,
+"windows": 112
+},
+"0x09f6c": {
+"dump": "8 4 0\nfccf0cc0\nee274472\naa335533\ndd1b88b1\n",
+"torus": [
+8,
+8
+],
+"class_windows": 16,
+"windows": 64
+},
+"0x0a911": {
+"dump": "8 14 0\n58d55572\naccaaa33\nf4675d91\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\n",
+"torus": [
+8,
+14
+],
+"class_windows": 1,
+"windows": 112
+},
+"0x0ad13": {
+"dump": "8 17 0\n58d55572\naccaaa33\nf4675d91\ncc0f0330\n589bae62\nacc55533\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55752\n5cca2121\nabaae4f1\n",
+"torus": [
+8,
+136
+],
+"class_windows": 24,
+"windows": 1088
+},
+"0x0db69": {
+"dump": "8 12 0\na8c55532\nf4eaaab1\n7555d852\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\nbaaae4a1\nf8d55572\n54caaa31\n9aaa6555\n",
+"torus": [
+8,
+24
+],
+"class_windows": 4,
+"windows": 192
+},
+"0x0db6d": {
+"dump": "8 7 0\nb8aa4ea3\ndc572551\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\n",
+"torus": [
+8,
+14
+],
+"class_windows": 4,
+"windows": 112
+},
+"0x0dbe5": {
+"dump": "8 7 0\neca3b8a2\ndc537451\naaacca33\n9d5764f1\nf0cc0330\n6eab98f2\n555cc533\n",
+"torus": [
+8,
+14
+],
+"class_windows": 8,
+"windows": 112
+},
+"0x0dbed": {
+"dump": "8 12 0\naccaaa33\nf4675d91\ncc0f0330\nf89bae62\n5cc55533\na4eaaab1\n7555d8f2\n3aaac451\n6aaa9555\n3555c8a2\nbaaae4f1\n58d55572\n",
+"torus": [
+8,
+24
+],
+"class_windows": 16,
+"windows": 192
+},
+"0x0dfe9": {
+"dump": "8 7 0\nbae4aaa1\n75d85552\naccaaa33\nf4675d91\ncc0f0330\nf89bae62\n5cc55533\n",
+"torus": [
+8,
+14
+],
+"class_windows": 4,
+"windows": 112
+},
+"0x154aa": {
+"dump": "10 10 0\n58d55a5572\nf0a33acca0\nf4e72f8db1\nf05335cc50\na4eaa5aab1\n755a55d852\nf0acca33a0\nbd8f27e4f1\nf05cc53350\nbaa5aae4a1\n",
+"torus": [
+10,
+10
+],
+"class_windows": 2,
+"windows": 100
+},
+"0x026b2": {
+"dump": "12 1 0\ne8ab2f4d5170\n",
+"torus": [
+12,
+12
+],
+"class_windows": 48,
+"windows": 144
+},
+"0x0527d": {
+"dump": "12 1 0\ne8ab2f4d5170\n",
+"torus": [
+12,
+12
+],
+"class_windows": 48,
+"windows": 144
+},
+"0x0d8ee": {
+"dump": "12 2 0\n374ea4cd1ba1\n572ec85d8b32\n",
+"torus": [
+12,
+24
+],
+"class_windows": 24,
+"windows": 288
+},
+"0x0df65": {
+"dump": "12 1 0\ne8ab2f4d5170\n",
+"torus": [
+12,
+12
+],
+"class_windows": 48,
+"windows": 144
+},
+"0x07338": {
+"dump": "13 4 0\n3b8d558ce2752\nab1dc4aae4731\n3b8d58ce27552\naab1dc4ae4731\n",
+"torus": [
+13,
+52
+],
+"class_windows": 26,
+"windows": 676
+}
+}
+}

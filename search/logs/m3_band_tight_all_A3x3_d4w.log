@@ -18,3 +18,24 @@ p=17 walks=454413 rowpairs=230694 bands=447490 tight=325796 genuine_bands=203480
 p=18 walks=1051713 rowpairs=521146 bands=1038206 tight=745844 genuine_bands=430066 covered_edges=21738
 p=19 walks=2563912 rowpairs=1208104 bands=2532440 tight=1775559 genuine_bands=1039718 covered_edges=24081
 p=20 walks=6246212 rowpairs=2793280 bands=6078436 tight=4258053 genuine_bands=2386016 covered_edges=53652
+p=21 walks=14790837 rowpairs=6436222 bands=14620612 tight=9873633 genuine_bands=5426414 covered_edges=25445
+p=22 walks=36112102 rowpairs=15003390 bands=35686863 tight=24239295 genuine_bands=12917456 covered_edges=26220
+p=23 failed or timed out
+p=24 failed or timed out
+p=25 failed or timed out
+p=26 failed or timed out
+p=27 failed or timed out
+p=28 failed or timed out
+p=29 failed or timed out
+p=30 failed or timed out
+p=31 failed or timed out
+p=32 failed or timed out
+p=33 failed or timed out
+p=34 failed or timed out
+p=35 failed or timed out
+p=36 failed or timed out
+p=37 failed or timed out
+p=38 failed or timed out
+p=39 failed or timed out
+p=40 failed or timed out
+sweep165-done

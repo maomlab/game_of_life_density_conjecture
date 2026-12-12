@@ -102,6 +102,21 @@ with standard axioms.
     beyond the sweep, but they are genuine by construction.
   - By origin: all 39 classes added by A1–A3 are on T; 95 of the 122 `base` classes are on T; the other
     27 `base` classes are static/complementary fillers with κ > 0.
+  - **Explicit witnesses for all 134** (2026-12-12 evening, `search/ground_witnesses.py`,
+    `results/local/A3x3_ground_witnesses.json`, `search/logs/ground_witnesses_A3x3.log`):
+    - `band_tight_all` with `BG_DUMP_CLS` (a class index per T̂ edge) writes, for every class met on a
+      genuine band, one vertical cycle of row pairs through it. Periods 1–13 cover the 126 (first
+      covered at p = 1: 3 classes, 2: 5, 4: 12, 5: 57, 8: 43, 10: 1, 12: 4, 13: 1).
+    - Each witness is re-checked from scratch, independently of the C code: rows realigned, the
+      configuration unrolled on a torus, Conway's rule both ways, every window in the 165, #S = #D
+      exactly, and at least one window of the class.
+    - The tori are small: the most common sizes are 8 × 14 (23 classes), 5 × 12 (13), 5 × 20 and 5 × 25;
+      the largest is 8 × 136. The smallest is 0x2db6d's 1 × 2, the alternating live/dead rows.
+    - The other 8 come from the two family witnesses in `src/gol_density/data/witnesses.json`, re-checked
+      by `tests/test_allowed.py`: (7,4) period 176 for 026b0, 0527c, 08dd3, 0cfe9, 28fcf, and (10,1)
+      period 144 for 015aa, 0391c, 08af5.
+    - So **A∞ ⊇ the 134**, with explicit configurations. The converse, that A∞ ∩ (the 165) ⊆ the 134,
+      rests on the floating identification of T until unit 112 returns exact.
   - **The ground-state classes of the sector are exactly these 134**: each occurs in a genuine density-½
     configuration, and the remaining 31 classes of the 165 never do. These 31 are the 27 fillers, 09d4e,
     and unit 103's three. This is A∞ ∩ A3x3 computed rather than collected.

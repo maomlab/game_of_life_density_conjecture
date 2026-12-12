@@ -36,7 +36,10 @@
    back through tight edges of its component), as P and the row pairs in order, one per line, P hex
    letters each (bit 0 upper row gen 0, bit 1 lower row gen 0, bit 2 upper gen 1, bit 3 lower gen 1;
    each reduced to its least rotation: search/band_dump_check.py realigns them and checks the rule).
-   usage: [BG_LOG2HC=24 BG_LOG2EC=24] [BG_BONUS_WL=X.bin BG_BONUS_B=b] [BG_DUMP=FILE] band_tight_all THAT P OUT */
+   BG_DUMP_CLS=C.bin (int16 per T-hat edge, a class index or -1): instead, for every class index k met on a
+   genuine band, the first such band, written to FILE.k in the same format.
+   usage: [BG_LOG2HC=24 BG_LOG2EC=24] [BG_BONUS_WL=X.bin BG_BONUS_B=b] [BG_DUMP=FILE [BG_DUMP_CLS=C.bin]]
+          band_tight_all THAT P OUT */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -100,6 +103,7 @@ static int64_t walk_weight(int64_t ui) {        /* b * (excess of row b) + windo
 }
 static int32_t *DIST;
 static int mode; static uint8_t *GEN; static uint8_t *MARK; static int64_t nwalks;
+static int16_t *DCLS; static int64_t *DUMPE; static int NDC;
 static void band_of_walk(int64_t *ui, int64_t *vi, int add) {
     st_t u, v; memset(&u, 0, sizeof u); memset(&v, 0, sizeof v);
     for (int j = 0; j < P; j++) { setlet(&u, j, TOP[d_[j]]); setlet(&v, j, BOT[d_[j]]); }
@@ -118,7 +122,10 @@ static void dfs(int32_t s, int32_t v, int j) {
         } else {
             band_of_walk(&ui, &vi, 0);
             int64_t e = getedge(ui, vi, 0);
-            if (e >= 0 && GEN[e] && PI_[ui] + walk_weight(ui) == PI_[vi]) for (int i = 0; i < P; i++) MARK[path_[i]] = 1;
+            if (e >= 0 && GEN[e] && PI_[ui] + walk_weight(ui) == PI_[vi]) {
+                for (int i = 0; i < P; i++) MARK[path_[i]] = 1;
+                if (DCLS) for (int i = 0; i < P; i++) { int k = DCLS[path_[i]]; if (k >= 0 && DUMPE[k] < 0) DUMPE[k] = e; }
+            }
         }
         return;
     }
@@ -146,6 +153,27 @@ static void prep(int32_t s) {
     }
 }
 static void all_walks(void) { for (int32_t v = 0; v < NV; v++) { prep(v); dfs(v, v, 0); } }
+
+static int64_t *DUMP_TOFF, *DUMP_TTO, *DUMP_COMP, *DUMP_W, DUMP_NS;
+/* one vertical cycle through band edge `best` (EU -> EV): a shortest tight path EV -> ... -> EU in its component */
+static void dump_band(int64_t best, const char *fname) {
+    int64_t NS = DUMP_NS, *toff = DUMP_TOFF, *tto = DUMP_TTO, *comp = DUMP_COMP;
+    int64_t bb = WE[best] - BB * DUMP_W[EU[best]];
+    int64_t a = EU[best], z = EV[best];
+    int64_t *par = malloc(8 * NS); for (int64_t i = 0; i < NS; i++) par[i] = -2;
+    int64_t *qq = malloc(8 * NS), qh2 = 0, qt2 = 0; qq[qt2++] = z; par[z] = -1;
+    while (qh2 < qt2 && par[a] == -2) {
+        int64_t x = qq[qh2++];
+        for (int64_t k = toff[x]; k < toff[x + 1]; k++) { int64_t y = tto[k]; if (comp[y] == comp[x] && par[y] == -2) { par[y] = x; qq[qt2++] = y; } }
+    }
+    FILE *fd = fopen(fname, "w");
+    int64_t *path = malloc(8 * (NS + 1)), np_ = 0;
+    if (a == z) path[np_++] = a;
+    else { for (int64_t x = a; x != -1; x = par[x]) path[np_++] = x; }   /* a <- ... <- z */
+    fprintf(fd, "%d %lld %lld\n", P, (long long)np_, (long long)bb);
+    for (int64_t i = np_ - 1; i >= 0; i--) { for (int j = 0; j < P; j++) fprintf(fd, "%x", let(&ST[path[i]], j)); fprintf(fd, "\n"); }
+    fclose(fd); free(par); free(qq); free(path);
+}
 
 int main(int argc, char **argv) {
     if (argc < 4) { fprintf(stderr, "usage: band_tight_all THAT P OUT\n"); return 2; }
@@ -251,31 +279,33 @@ int main(int argc, char **argv) {
         int64_t u = EU[e], v = EV[e];
         if (pi[u] + WE[e] == pi[v] && comp[u] == comp[v]) { GEN[e] = 1; ngen++; }
     }
-    if (getenv("BG_DUMP") && ngen) {
+    DUMP_TOFF = toff; DUMP_TTO = tto; DUMP_COMP = comp; DUMP_W = w; DUMP_NS = NS;
+    if (getenv("BG_DUMP") && ngen && !getenv("BG_DUMP_CLS")) {
         int64_t best = -1, bb = INT64_MIN;
         for (int64_t e = 0; e < NE; e++) if (GEN[e]) { int64_t x = WE[e] - BB * w[EU[e]]; if (x > bb) { bb = x; best = e; } }
-        int64_t a = EU[best], z = EV[best];
-        int64_t *par = malloc(8 * NS); for (int64_t i = 0; i < NS; i++) par[i] = -2;
-        int64_t *qq = malloc(8 * NS), qh2 = 0, qt2 = 0; qq[qt2++] = z; par[z] = -1;
-        while (qh2 < qt2 && par[a] == -2) {
-            int64_t x = qq[qh2++];
-            for (int64_t k = toff[x]; k < toff[x + 1]; k++) { int64_t y = tto[k]; if (comp[y] == comp[x] && par[y] == -2) { par[y] = x; qq[qt2++] = y; } }
-        }
-        FILE *fd = fopen(getenv("BG_DUMP"), "w");
-        int64_t *path = malloc(8 * (NS + 1)), np_ = 0;
-        if (a == z) path[np_++] = a;
-        else { for (int64_t x = a; x != -1; x = par[x]) path[np_++] = x; }   /* a <- ... <- z */
-        fprintf(fd, "%d %lld %lld\n", P, (long long)np_, (long long)bb);
-        for (int64_t i = np_ - 1; i >= 0; i--) { for (int j = 0; j < P; j++) fprintf(fd, "%x", let(&ST[path[i]], j)); fprintf(fd, "\n"); }
-        fclose(fd); free(par); free(qq); free(path);
+        dump_band(best, getenv("BG_DUMP"));
     }
     /* T-hat edges of genuine bands */
+    if (getenv("BG_DUMP") && getenv("BG_DUMP_CLS")) {
+        FILE *fc = fopen(getenv("BG_DUMP_CLS"), "rb");
+        if (!fc) { fprintf(stderr, "cannot read %s\n", getenv("BG_DUMP_CLS")); return 2; }
+        DCLS = malloc(2 * (size_t)M);
+        if (fread(DCLS, 2, M, fc) != (size_t)M) { fprintf(stderr, "BG_DUMP_CLS: expected %d int16\n", M); return 2; }
+        fclose(fc);
+        NDC = 0; for (int32_t e = 0; e < M; e++) if (DCLS[e] + 1 > NDC) NDC = DCLS[e] + 1;
+        DUMPE = malloc(8 * (size_t)(NDC + 1)); for (int k = 0; k <= NDC; k++) DUMPE[k] = -1;
+    }
     MARK = calloc(M, 1);
     PI_ = pi;
     mode = 1; nwalks = 0;
     all_walks();
     int64_t ncov = 0;
     for (int32_t e = 0; e < M; e++) ncov += MARK[e];
+    if (DCLS) {
+        int nd = 0; char fn[4096];
+        for (int k = 0; k < NDC; k++) if (DUMPE[k] >= 0) { snprintf(fn, sizeof fn, "%s.%d", getenv("BG_DUMP"), k); dump_band(DUMPE[k], fn); nd++; }
+        fprintf(stderr, "BG_DUMP_CLS: %d of %d class indices dumped\n", nd, NDC);
+    }
     printf("p=%d walks=%lld rowpairs=%lld bands=%lld tight=%lld genuine_bands=%lld covered_edges=%lld\n", P,
            (long long)nwalks, (long long)NS, (long long)NE, (long long)nt, (long long)ngen, (long long)ncov);
     FILE *o = fopen(argv[3], "wb"); fwrite(MARK, 1, M, o); fclose(o);
