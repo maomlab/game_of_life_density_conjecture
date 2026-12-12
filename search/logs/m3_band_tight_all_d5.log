@@ -62,3 +62,13 @@ p=61 walks=296788 rowpairs=134226 bands=236838 tight=219354 genuine_bands=193182
 p=62 walks=766 rowpairs=377 bands=485 tight=485 genuine_bands=485 covered_edges=1082
 p=63 walks=153 rowpairs=250 bands=130 tight=30 genuine_bands=2 covered_edges=2
 p=64 walks=264143 rowpairs=88933 bands=161821 tight=139664 genuine_bands=130153 covered_edges=3506
+p=65 walks=28807477 rowpairs=22323934 bands=22292138 tight=22209782 genuine_bands=22042378 covered_edges=31842
+p=66 walks=434867 rowpairs=342323 bands=338121 tight=260835 genuine_bands=147715 covered_edges=498
+p=67 walks=716 rowpairs=830 bands=646 tight=490 genuine_bands=18 covered_edges=288
+p=68 walks=489 rowpairs=847 bands=443 tight=69 genuine_bands=7 covered_edges=276
+p=69 walks=152434 rowpairs=243734 bands=139386 tight=43858 genuine_bands=2 covered_edges=2
+p=70 failed or timed out
+p=71 walks=1093380 rowpairs=1292962 bands=902722 tight=560598 genuine_bands=54582 covered_edges=496
+p=72 walks=1043669 rowpairs=124495 bands=554787 tight=551459 genuine_bands=549059 covered_edges=4770
+p=73 walks=2402 rowpairs=3926 bands=2238 tight=622 genuine_bands=42 covered_edges=526
+p=74 walks=668847 rowpairs=1049971 bands=602203 tight=195060 genuine_bands=3 covered_edges=4

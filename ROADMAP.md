@@ -235,9 +235,9 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 | # | task | decides / stop when | status |
 |---|---|---|---|
 | T.1 | the exact depth-5 tight set on the 69 classes | the object of M.3 | ☑ (centre split: 41 680 edges < 10⁻¹³) |
-| T.2 | genuineness inside T̂ [SR cor:Tsearch]; spectral radius ρ_T first | the remaining 3 426 edges; [SR conj:rigid5] | ◐ coverage 91.8 % by unrestricted searches (periods ≤ 96); ρ_T and the T̂-restricted transfer next |
+| T.2 | genuineness inside T̂ [SR cor:Tsearch]; spectral radius ρ_T first | the remaining 3 426 edges; [SR conj:rigid5] | ◐ **ρ_T = 1.3283** (log ρ_T 11× the ground-state entropy). **Exhaustive per period** (2026-12-12, `csrc/band_tight_all.c`: all T̂ bands of period p are the closed walks of T̂, genuineness exact by longest paths on the restricted transfer): every T̂ band of period ≤ 28 is genuine; through p = 74 (without 70) 38 532 tight edges on genuine bands, 311 of the 3 426 left by the sampled searches now covered, **38 569 of 41 660 (92.6 %)** with the earlier finds. Of the edges still uncovered at p ≤ 69, 2 548 lie on tight bands of period ≤ 69 none of which is genuine (depth-6 candidates, T.4); ~800 have no T-cycle shorter than 70 |
 | T.3 | constructive coverage from X/Y tilings and rotor-slot families | detours explained as tile junctions | ☐ |
-| T.4 | depth-6 cycle-slack LP for detours still uncovered | charged at depth 6, or a new kind of fake | ☐ |
+| T.4 | depth-6 cycle-slack LP for detours still uncovered | charged at depth 6, or a new kind of fake | ◐ `csrc/ext_automaton2.c` now builds depth 6 (64-word masks); the 69-class depth-6 up automaton is building (2026-12-12) |
 
 **Full problem**
 

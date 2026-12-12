@@ -7,7 +7,7 @@
    minimization.  Row-pair letter g: bit0 u gen0, bit1 l gen0, bit2 u gen1, bit3 l gen1; an added
    column a has the bits (2r, 2r + 1) = (gen0, gen1) of row r.
 
-   input: WL (262144 bytes, WL[l<<12 | m<<6 | r]), depth d (1..5; 2026-12-11: depth 5 needs uint32 subset lists and 16-word masks)
+   input: WL (262144 bytes, WL[l<<12 | m<<6 | r]), depth d (1..6; 2026-12-11: depth 5 needs uint32 subset lists and 16-word masks; 2026-12-12: depth 6, 64-word masks)
    output: int32 K, int32 start, int32 table[K*16] (-1 = reject), the minimized automaton.
    usage: ext_automaton WL D OUT
 
@@ -112,7 +112,7 @@ int main(int argc, char **argv) {
     if (!f || fread(WL, 1, sizeof WL, f) != sizeof WL) { fprintf(stderr, "bad WL\n"); return 2; }
     fclose(f);
     D = atoi(argv[2]); A = 1 << (2 * D);
-    if (D < 1 || D > 5) { fprintf(stderr, "depth must be 1..5\n"); return 2; }
+    if (D < 1 || D > 6) { fprintf(stderr, "depth must be 1..6\n"); return 2; }
     NB = ((int64_t)A * A + 63) / 64;
     IW = (int64_t)A * A > 65536 ? 4 : 2;
     uint64_t *buf = malloc(8 * NB), *cur = malloc(8 * NB);
@@ -160,7 +160,7 @@ int main(int argc, char **argv) {
                 for (int64_t pc = 0; pc < (int64_t)A * A; pc++) {
                     if (!(b[pc >> 6] >> (pc & 63) & 1)) { if (!b[pc >> 6]) pc |= 63; continue; }
                     int p = (int)(pc / A), c = (int)(pc % A);
-                    uint64_t m[16];                 /* NW <= 16 (depth <= 5) */
+                    uint64_t m[64];                 /* NW <= 64 (depth <= 6) */
                     for (int w = 0; w < NW; w++) m[w] = ~0ULL;
                     for (int r = 1; r <= D; r++) {
                         const uint64_t *mk = MX + ((((int64_t)(r - 1) * 16 + g) * 4096 + (L3T[(gp * A + p) * (D + 2) + r] << 6 | L3T[(gc * A + c) * (D + 2) + r])) * NW);
