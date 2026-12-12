@@ -66,6 +66,25 @@ with standard axioms.
   on doubly periodic period-2 configurations, the best of which has excess −10 per vertical period. So
   the pair is genuine but below density ½, as the Peierls picture says. The other bands overflow the
   default 2²⁴ table (the cyclic transfer with 167 classes is much wider than with the 69).
+- **T.2: every band of the tight set, period by period** (`csrc/band_tight_all.c`,
+  `search/m3_band_tight_union.py`, `search/logs/m3_band_tight_all_d5.log`). At period p every step of the
+  vertical transfer restricted to T̂ [SR cor:Tsearch] is itself a closed walk of length p in T̂ (T̂ is
+  deterministic per letter). So the whole restricted transfer graph at period p is known once those walks
+  are enumerated: from their least vertex, with branches that cannot return cut by reverse breadth-first
+  distances. Row pairs are reduced to their least rotation, which allows slanted lattices. A band is
+  genuine iff its edge is tight for the longest-path potential and lies in a strongly connected component
+  of the tight subgraph, i.e. on a vertical cycle of total excess 0. A second pass marks the T̂ edges of
+  the genuine bands. Exact, with no sampling. `csrc/band_genuine_T.c` is the per-query version (same
+  answers as `band_genuine` on the validation bands of periods 20–34, with 10–10⁴× fewer states).
+  - Sizes are dominated by multiples of 5: 45 851 bands at p = 40, 1.4·10⁵ at 45, 4.95·10⁵ at 50, 1.7·10⁶
+    at 55, 6.2·10⁶ at 60 (seconds to minutes each); other periods have few bands.
+  - **Every T̂ band of period ≤ 28 is genuine.** From p = 29 on some are not (genuine/all: 29 2/6,
+    30 4 569/4 573, 34 3/11, 36 15/79, 41 2/218, 51 2/2 686, 59 2/7 010, 64 130 153/161 821): splices that
+    are tight but close no vertical cycle of excess 0. This is why [CR conj:genuine] is about edges.
+  - **Coverage through p = 64: 37 888 of the 41 660 tight edges on cycles of T (90.9 %)**; 24 of the 41 684
+    lie on no cycle of T (next to the start) and cannot be on a band. **50 of the 3 426 edges left
+    uncovered by the sampled searches are covered** (by bands those searches never generated). With the
+    420 edges that only the period-72 and period-78 bands cover, 38 308 (92.0 %) are on genuine bands.
 - **T.2 / [SR q:entropyT]: ρ_T = 1.32829** (`search/m3_rho_T.py`, `search/logs/m3_rho_T_d5.log`), the
   spectral radius of the depth-5 tight set (41 684 step edges, 35 642 vertices on cycles), attained on
   the giant component (12 728 vertices; next 1.272, 1.246). log ρ_T = 0.284 per column, 11.5× the
