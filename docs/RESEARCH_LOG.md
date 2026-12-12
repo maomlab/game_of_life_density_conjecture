@@ -18,8 +18,9 @@ with standard axioms.
     −18 202 → −9 250 → −829 → +1.000 ε₂ in 5 rounds (C 3.33 → 3.57 M rows), 21 min.
   - Exact rounding in round 0: |T̂| = 101 261, rank 65 616, denominator 2^25, **exact slack 0 on
     all 1 065 019 872 cycle edges**. 2.4 h in all. Certificate `runs/strip-eps3-A3x3/union_A3x3_eps3_exact.npz`.
-- So **every class outside the 165 has frequency 0 next to them, one class at a time**: the 468
-  others by the cycle filter. (Jointly, several outside classes may still form cycles: the cycle
+- The other 468 outside classes were filtered against the 162 (A3 ∪ {0x09d4e}); against the 165 the
+  depth-0 list is the same 468 (`hpc/units/data/A3x3_glue_on_cycle0.json`), and the depth-1–3 filter is
+  being rerun. (Jointly, several outside classes may still form cycles: the cycle
   core of the full set, F.0 below.)
 - Lean: units `104`–`107`, the chain of `97`–`100` with names `A3x3d4` / `A3x3a`. Not local: the
   export alone builds 2.2·10⁸ product vertices (unit 97 ran on a 660 GB node).
