@@ -50,6 +50,16 @@ with standard axioms.
   to the ground-state class 0x1bbd fails (118 795 edges still violated after 3 000 sweeps, negative
   control). The **eps3 route with the bonus** (b = 3, CPU PDHG) is exact in round 0 in 74 s, against
   6–8 min for the IPM. This validates the solve path of unit `111`.
+- **The defect spectrum of the 69-class core at depth 5 is complete: {0 (68 classes), ½ (0x09d4e)}.**
+  κ(c) = 0 exactly when class c has an edge in T, because an implicit equality admits no bonus.
+  - At depths 5 and 6, 68 of the 69 classes have T edges; only 0x09d4e has none.
+  - Every one of the 68 lies on a **genuine** band of T₅: a doubly periodic period-2 configuration with
+    excess 0, so density exactly ½ (`band_tight_all` coverage through p = 79).
+  - So A∞ ∩ (the 69) = the 69 minus 0x09d4e. Each of these classes occurs in a density-½ configuration,
+    and 0x09d4e costs exactly ½ per window.
+  - At depth 6 (sweep at p ≤ 60 so far), 65 of the 68 are on genuine bands. The other three (015aa,
+    0391c, 08af5) have their depth-5 genuine bands at larger periods; genuine bands are tight at every
+    depth.
 - **Unit `111`** (written): κ₁₆₅(0064b + 0385c) ≥ 1/1000 at depth 4 × AC{5555, aaaa}, unit 103 plus the
   genuine but costly pair. The pair lies on no cycle with the 69 alone at depths 3–5, so it has no local
   proxy; it needs other A3 classes.
