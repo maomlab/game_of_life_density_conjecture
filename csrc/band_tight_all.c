@@ -25,7 +25,14 @@
    T-hat file (binary, little endian): int32 m, then m int32 src, m uint8 letter, m int32 dst.
    Bands of period <= 32 * BG_WORDS (compile with -DBG_WORDS=2 for p <= 64).
    build: cc -O3 -o bin/band_tight_all csrc/band_tight_all.c (and -DBG_WORDS=2 / 3 for bin/band_tight_all_w2 / _w3)
-   usage: [BG_LOG2HC=24 BG_LOG2EC=24] band_tight_all THAT P OUT */
+   Bonus (2026-12-12, F.1 [SR def:kappa]): with BG_BONUS_WL (a 2^18-byte table, 1 = window in X, indexed
+   l << 12 | m << 6 | r by column letters) and BG_BONUS_B = b, the weight of a band is b * (excess of row b)
+   + (number of its windows in X), the integer form of chi + (1/b) 1[X]; use with the T-hat of a bonus
+   certificate (search/strip_group_cert.py BONUS_*).  The two row pairs of a band are reduced separately,
+   so the bonus, which depends on their alignment, is kept per band edge as the maximum over its walks,
+   and a walk marks its T-hat edges only if its own weight is tight.  Without the variables the weights
+   are those above.
+   usage: [BG_LOG2HC=24 BG_LOG2EC=24] [BG_BONUS_WL=X.bin BG_BONUS_B=b] band_tight_all THAT P OUT */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -81,6 +88,12 @@ static st_t reduce(const st_t *u) { st_t b = *u; for (int j = 1; j < P; j++) { s
 static int weight(const st_t *u) { int s = 0; for (int j = 0; j < P; j++) s += CHI[let(u, j)]; return s; }
 
 static int d_[PMAX]; static int32_t path_[PMAX];
+static uint8_t *XWL; static int64_t BB = 1; static int64_t *WE; static int64_t *PI_;
+static int64_t walk_weight(int64_t ui) {        /* b * (excess of row b) + windows of the band in X */
+    int64_t ww = BB * (int64_t)weight(&ST[ui]);
+    if (XWL) for (int j = 0; j < P; j++) ww += XWL[(d_[(j + P - 1) % P] << 12) | (d_[j] << 6) | d_[(j + 1) % P]];
+    return ww;
+}
 static int32_t *DIST;
 static int mode; static uint8_t *GEN; static uint8_t *MARK; static int64_t nwalks;
 static void band_of_walk(int64_t *ui, int64_t *vi, int add) {
@@ -94,11 +107,14 @@ static void dfs(int32_t s, int32_t v, int j) {
         if (v != s) return;
         nwalks++;
         int64_t ui, vi;
-        if (mode == 0) { band_of_walk(&ui, &vi, 1); getedge(ui, vi, 1); }
-        else {
+        if (mode == 0) {
+            band_of_walk(&ui, &vi, 1);
+            int64_t e = getedge(ui, vi, 1), ww = walk_weight(ui);
+            if (ww > WE[e]) WE[e] = ww;
+        } else {
             band_of_walk(&ui, &vi, 0);
             int64_t e = getedge(ui, vi, 0);
-            if (e >= 0 && GEN[e]) for (int i = 0; i < P; i++) MARK[path_[i]] = 1;
+            if (e >= 0 && GEN[e] && PI_[ui] + walk_weight(ui) == PI_[vi]) for (int i = 0; i < P; i++) MARK[path_[i]] = 1;
         }
         return;
     }
@@ -161,6 +177,13 @@ int main(int argc, char **argv) {
     EU = malloc(8 * (EC / 2)); EV = malloc(8 * (EC / 2)); EH = malloc(8 * EC);
     for (uint64_t i = 0; i < HC; i++) HV[i] = -1;
     for (uint64_t i = 0; i < EC; i++) EH[i] = -1;
+    WE = malloc(8 * (EC / 2)); for (uint64_t i = 0; i < EC / 2; i++) WE[i] = INT64_MIN;
+    if (getenv("BG_BONUS_WL")) {
+        FILE *fx = fopen(getenv("BG_BONUS_WL"), "rb"); XWL = malloc(1 << 18);
+        if (!fx || fread(XWL, 1, 1 << 18, fx) != (1 << 18)) { fprintf(stderr, "bad BG_BONUS_WL\n"); return 2; }
+        fclose(fx);
+        BB = getenv("BG_BONUS_B") ? atoll(getenv("BG_BONUS_B")) : 1;
+    }
 
     mode = 0; nwalks = 0;
     all_walks();
@@ -172,33 +195,32 @@ int main(int argc, char **argv) {
     for (int64_t i = 0; i < NS; i++) w[i] = weight(&ST[i]);
     /* queue-based relaxation (SPFA): every state starts in the queue; a state relaxed more than NS times
        means a positive cycle */
-    int64_t *aoff = calloc(NS + 1, 8), *ato = malloc(8 * (NE + 1));
+    int64_t *aoff = calloc(NS + 1, 8), *ato = malloc(8 * (NE + 1)), *awt = malloc(8 * (NE + 1));
     for (int64_t e = 0; e < NE; e++) aoff[EU[e] + 1]++;
     for (int64_t i = 0; i < NS; i++) aoff[i + 1] += aoff[i];
-    { int64_t *ap = malloc(8 * (NS + 1)); memcpy(ap, aoff, 8 * (NS + 1)); for (int64_t e = 0; e < NE; e++) ato[ap[EU[e]]++] = EV[e]; free(ap); }
+    { int64_t *ap = malloc(8 * (NS + 1)); memcpy(ap, aoff, 8 * (NS + 1)); for (int64_t e = 0; e < NE; e++) { int64_t k = ap[EU[e]]++; ato[k] = EV[e]; awt[k] = WE[e]; } free(ap); }
     int64_t *q = malloc(8 * (NS + 1)), qh = 0, qt = 0, qn = NS + 1;
     uint8_t *inq = malloc(NS); int32_t *cnt = calloc(NS, 4);
     for (int64_t i = 0; i < NS; i++) { q[qt++] = i; inq[i] = 1; }
     int conv = 1;
     while (qh != qt) {
         int64_t u = q[qh]; qh = (qh + 1) % qn; inq[u] = 0;
-        int64_t c = pi[u] + w[u];
         for (int64_t k = aoff[u]; k < aoff[u + 1]; k++) {
-            int64_t v = ato[k];
+            int64_t v = ato[k], c = pi[u] + awt[k];
             if (c > pi[v]) {
                 pi[v] = c;
                 if (!inq[v]) { if (++cnt[v] > NS) { conv = 0; qh = qt; break; } q[qt] = v; qt = (qt + 1) % qn; inq[v] = 1; }
             }
         }
     }
-    free(q); free(inq); free(cnt); free(aoff); free(ato);
+    free(q); free(inq); free(cnt); free(aoff); free(ato); free(awt);
     if (!conv) { printf("p=%d positive cycle (contradicts the sector bound)\n", P); return 1; }
     /* tight subgraph, SCCs (iterative Tarjan) */
     int64_t *toff = calloc(NS + 1, 8), *tto = malloc(8 * (NE + 1)), nt = 0;
-    for (int64_t e = 0; e < NE; e++) if (pi[EU[e]] + w[EU[e]] == pi[EV[e]]) toff[EU[e] + 1]++;
+    for (int64_t e = 0; e < NE; e++) if (pi[EU[e]] + WE[e] == pi[EV[e]]) toff[EU[e] + 1]++;
     for (int64_t i = 0; i < NS; i++) toff[i + 1] += toff[i];
     int64_t *tp = malloc(8 * NS); memcpy(tp, toff, 8 * NS);
-    for (int64_t e = 0; e < NE; e++) if (pi[EU[e]] + w[EU[e]] == pi[EV[e]]) { tto[tp[EU[e]]++] = EV[e]; nt++; }
+    for (int64_t e = 0; e < NE; e++) if (pi[EU[e]] + WE[e] == pi[EV[e]]) { tto[tp[EU[e]]++] = EV[e]; nt++; }
     int64_t *idx = malloc(8 * NS), *low = malloc(8 * NS), *comp = malloc(8 * NS), *stk = malloc(8 * NS), *cs = malloc(8 * NS), *it = malloc(8 * NS);
     uint8_t *on = calloc(NS, 1);
     for (int64_t i = 0; i < NS; i++) idx[i] = -1;
@@ -223,10 +245,11 @@ int main(int argc, char **argv) {
     int64_t ngen = 0;
     for (int64_t e = 0; e < NE; e++) {
         int64_t u = EU[e], v = EV[e];
-        if (pi[u] + w[u] == pi[v] && comp[u] == comp[v]) { GEN[e] = 1; ngen++; }
+        if (pi[u] + WE[e] == pi[v] && comp[u] == comp[v]) { GEN[e] = 1; ngen++; }
     }
     /* T-hat edges of genuine bands */
     MARK = calloc(M, 1);
+    PI_ = pi;
     mode = 1; nwalks = 0;
     all_walks();
     int64_t ncov = 0;

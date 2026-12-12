@@ -57,3 +57,9 @@ p=56 walks=442460 rowpairs=74769 bands=248451 tight=248017 genuine_bands=246627 
 p=57 walks=2004 rowpairs=922 bands=1354 tight=1354 genuine_bands=1354 covered_edges=496
 p=58 walks=3 rowpairs=3 bands=3 tight=3 genuine_bands=3 covered_edges=4
 p=59 walks=199 rowpairs=394 bands=198 tight=10 genuine_bands=2 covered_edges=2
+p=60 walks=8220711 rowpairs=6108589 bands=6110517 tight=6109153 genuine_bands=6107121 covered_edges=79004
+sweep6-done
+p=61 walks=297023 rowpairs=81834 bands=201806 tight=199818 genuine_bands=193182 covered_edges=496
+p=62 walks=730 rowpairs=377 bands=485 tight=485 genuine_bands=485 covered_edges=1170
+p=63 walks=2 rowpairs=2 bands=2 tight=2 genuine_bands=2 covered_edges=2
+p=64 walks=472965 rowpairs=35083 bands=131083 tight=130227 genuine_bands=130153 covered_edges=3400

@@ -33,8 +33,18 @@ with standard axioms.
 
   So **κ ≥ 1/2 exactly**, and κ < 1 (floating). The tight set cannot grow for t < κ: a convex
   combination of a t = 0 point and a t = κ point keeps every edge slack that is slack at t = 0. Its
-  jump at t = 1/2 therefore says **κ = 1/2**: some cycles through 09d4e have Σχ = −½·#09d4e exactly.
-  The upper bound is floating; a rigorous one needs those cycles decoded as a genuine configuration.
+  jump at t = 1/2 therefore says κ = 1/2: some cycles through 09d4e have Σχ = −½·#09d4e exactly.
+  **The upper bound is attained by genuine configurations.** `csrc/band_tight_all.c` now takes bonus
+  weights (`BG_BONUS_WL`, `BG_BONUS_B`): a band weighs b·(excess of its middle row) + (its windows in X),
+  kept per band edge as the maximum over alignments. Run on T̂(½), the 85 233 tight edges of the b = 2
+  certificate (`search/logs/m3_band_tight_all_09d4e_half_d5.log`), **136 of its 200 09d4e edges lie on
+  genuine bands, already at period 10** (80 edges at p = 10; 136 by p = 30). A genuine band is an edge on
+  a vertical cycle of total weight Σ(2χ + 1[09d4e]) = 0. Its windows are in the 69 classes, so it is a
+  doubly periodic period-2 configuration with 09d4e windows and density exactly ½ − f/4 (f = 09d4e
+  windows per cell). No t > ½ is certifiable. **κ₆₉(0x09d4e) = 1/2 at depth 5**: exact below (a
+  certificate), attained above (a configuration). The cheapest 09d4e defect costs half a dead cell per
+  window. Without the bonus variables the tool's coverage files are byte-identical to before (p = 30, 40,
+  45).
   Checks on the b = 300 certificate: the independent numpy Bellman–Ford with the bonus passes over all
   1 021 534 step edges, with no SCC restriction (285 sweeps). The same certificate with the bonus moved
   to the ground-state class 0x1bbd fails (118 795 edges still violated after 3 000 sweeps, negative
