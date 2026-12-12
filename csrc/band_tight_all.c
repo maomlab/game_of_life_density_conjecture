@@ -170,12 +170,28 @@ int main(int argc, char **argv) {
     int64_t *pi = calloc(NS, 8);
     int64_t *w = malloc(8 * NS);
     for (int64_t i = 0; i < NS; i++) w[i] = weight(&ST[i]);
-    int conv = 0;
-    for (int64_t sw = 0; sw <= NS + 1; sw++) {
-        int64_t ch = 0;
-        for (int64_t e = 0; e < NE; e++) { int64_t c = pi[EU[e]] + w[EU[e]]; if (c > pi[EV[e]]) { pi[EV[e]] = c; ch++; } }
-        if (!ch) { conv = 1; break; }
+    /* queue-based relaxation (SPFA): every state starts in the queue; a state relaxed more than NS times
+       means a positive cycle */
+    int64_t *aoff = calloc(NS + 1, 8), *ato = malloc(8 * (NE + 1));
+    for (int64_t e = 0; e < NE; e++) aoff[EU[e] + 1]++;
+    for (int64_t i = 0; i < NS; i++) aoff[i + 1] += aoff[i];
+    { int64_t *ap = malloc(8 * (NS + 1)); memcpy(ap, aoff, 8 * (NS + 1)); for (int64_t e = 0; e < NE; e++) ato[ap[EU[e]]++] = EV[e]; free(ap); }
+    int64_t *q = malloc(8 * (NS + 1)), qh = 0, qt = 0, qn = NS + 1;
+    uint8_t *inq = malloc(NS); int32_t *cnt = calloc(NS, 4);
+    for (int64_t i = 0; i < NS; i++) { q[qt++] = i; inq[i] = 1; }
+    int conv = 1;
+    while (qh != qt) {
+        int64_t u = q[qh]; qh = (qh + 1) % qn; inq[u] = 0;
+        int64_t c = pi[u] + w[u];
+        for (int64_t k = aoff[u]; k < aoff[u + 1]; k++) {
+            int64_t v = ato[k];
+            if (c > pi[v]) {
+                pi[v] = c;
+                if (!inq[v]) { if (++cnt[v] > NS) { conv = 0; qh = qt; break; } q[qt] = v; qt = (qt + 1) % qn; inq[v] = 1; }
+            }
+        }
     }
+    free(q); free(inq); free(cnt); free(aoff); free(ato);
     if (!conv) { printf("p=%d positive cycle (contradicts the sector bound)\n", P); return 1; }
     /* tight subgraph, SCCs (iterative Tarjan) */
     int64_t *toff = calloc(NS + 1, 8), *tto = malloc(8 * (NE + 1)), nt = 0;
