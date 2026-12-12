@@ -1,0 +1,28 @@
+{
+ "id": "strip-kappa-A3x3-charged31",
+ "kind": "strip-union",
+ "why": "Roadmap F.1, [SR conj:peierls] inside the sector. Of the 165 classes of unit 103, exactly 134 have edges in the tight set T of its certificate (search/strip_tight_classes.py, 2026-12-12): those are the ground-state classes (126 on genuine density-1/2 bands of T by period 20, 8 from the known A2/A3 oscillators). The other 31 (27 static/complementary fillers of the allowed set base, 0x09d4e, and unit 103's 019ad, 02699, 08fa3) have no T edge, so each is charged (kappa > 0), and a common bonus on all 31 is feasible. This is unit 103 with the excess chi + (1/1000) 1[window in the 31]; exact eta = 0 proves: every configuration with windows in the 165 classes has density <= 1/2 - f/2000, f the frequency of the 31 classes' windows (a Peierls condition with the ground-state set computed, not assumed). No new windows, so K and the LP are those of unit 103 (2.4 h). One job, not resumable.",
+ "params": {
+  "base_classes": "runs:strip-eps3-A3/union_A3_eps3_classes.json",
+  "base_cert": "runs:strip-eps3-A3/union_A3_eps3_exact.npz",
+  "group": "019ad+02699+08fa3",
+  "name": "kappa_A3x3_charged31",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "words": "5555,aaaa",
+  "eps3": true,
+  "bonus_classes": "0x00000,0x00201,0x00402,0x00603,0x00a05,0x0140a,0x017f4,0x0180c,0x019ad,0x01e0f,0x02613,0x02699,0x02a15,0x0381c,0x05028,0x0562b,0x05a2d,0x08844,0x08bba,0x08e47,0x08fa3,0x09c4e,0x09d4e,0x0a854,0x0ac56,0x0ca65,0x0cc66,0x156ab,0x1dcee,0x28b45,0x28f47",
+  "bonus_scale": 1000
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 900,
+  "hours": 24
+ }
+}
