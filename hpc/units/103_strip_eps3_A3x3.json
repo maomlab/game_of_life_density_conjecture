@@ -1,0 +1,26 @@
+{
+ "id": "strip-eps3-A3x3",
+ "kind": "strip-union",
+ "why": "Roadmap F.1: the defect spectrum relative to A3. Of the 471 admissible classes outside the certified 162 that lie on cycles with them at depth 0, only 0x019ad, 0x02699 and 0x08fa3 still read cycle edges of the depth-3 product of A3 + c (search/strip_cycle_filter.py, 2026-12-11; 457 drop at depth 1, 11 more at depth 2-3: those have frequency 0 in every A3 + c configuration). This is the A3 run of unit 96 with the three added: if exact, the sector theorem holds for 165 classes and the three have kappa >= 0 (the next step is their bonus LPs); if eta > 0, the dual fake shows the defect. Base: unit 96's classes (the carry is skipped, so the base certificate is not read beyond its class list). Same resources and solve as 96 (2.3 h there, K 3.66e6; expect a little more). One job, not resumable.",
+ "params": {
+  "base_classes": "runs:strip-eps3-A3/union_A3_eps3_classes.json",
+  "base_cert": "runs:strip-eps3-A3/union_A3_eps3_exact.npz",
+  "group": "019ad+02699+08fa3",
+  "name": "union_A3x3_eps3",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "words": "5555,aaaa",
+  "eps3": true
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 900,
+  "hours": 24
+ }
+}

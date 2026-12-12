@@ -1074,7 +1074,7 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
     """Exact eta = 0 certificate for a union of window classes by centre rounding (roadmap S.0 / H.1,
     2026-12-09): runs search/strip_group_cert.py (carry-over of the base certificate's phi; if that
     fails, the eta = 0 LP with zero objective by interior point and exact rounding on its tight edges).
-    params: base_classes, base_cert (paths relative to the repository), group ("hex+hex+..."),
+    params: base_classes, base_cert (paths relative to the repository, or "runs:<unit id>/<file>"), group ("hex+hex+..."),
     name (output stem), fallback ("center"), skip_restricted (true).  The interior-point solve cannot
     resume: submit as one long job.  A previous run with an exact certificate in the directory is final."""
     root = _repo_root(params)
@@ -1084,7 +1084,9 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
     if exact.exists():
         log(f"{exact.name} exists: done")
         return {"exact": exact.name, "certified": True}
-    env = dict(os.environ, BASE_CLASSES=str(root / params["base_classes"]), BASE_CERT=str(root / params["base_cert"]),
+    def resolve(path):                       # "runs:<unit id>/<file>": the output of an earlier unit
+        return str(outdir.parent / path[5:]) if path.startswith("runs:") else str(root / path)
+    env = dict(os.environ, BASE_CLASSES=resolve(params["base_classes"]), BASE_CERT=resolve(params["base_cert"]),
                FALLBACK=params.get("fallback", "center"), PYTHONUNBUFFERED="1")
     if params.get("skip_restricted", True):
         env["SKIP_RESTRICTED"] = "1"

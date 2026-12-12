@@ -49,7 +49,10 @@ def skel(classes, depth=DEPTH):
     return W, sk, S.skeleton_table(sk)
 
 
-_, _, T0 = skel(base, 4)
+# (2026-12-11) no carry: skip the base skeleton and the joint run (at A3 scale an hour of Python, and a
+# base certificate with a word factor is indexed by states of the word product, not of skel(base))
+NO_CARRY = bool(os.environ.get('SKIP_CARRY')) or DEPTH != 4
+T0 = None if NO_CARRY else skel(base, 4)[2]
 W, sk, T = skel(base + group)
 if os.environ.get('WORDS'):   # (2026-12-11, R.2) memory-only refinement by an Aho-Corasick word automaton
     sk = S.with_words_env(sk)
@@ -57,7 +60,7 @@ if os.environ.get('WORDS'):   # (2026-12-11, R.2) memory-only refinement by an A
     print(f'WORDS {os.environ["WORDS"]}: K {sk.K}', flush=True)
 K = sk.K
 rel = collections.defaultdict(set)
-seen, stack = {(0, 0)}, [(0, 0)]
+seen, stack = {(0, 0)}, ([] if NO_CARRY else [(0, 0)])
 while stack:
     a, b = stack.pop()
     rel[a].add(b)
@@ -71,7 +74,7 @@ while stack:
             stack.append((na, nb))
 phi1 = np.zeros((K, 16), dtype=np.int64)
 fixed = np.zeros(K, dtype=bool)
-for a, bs in (rel.items() if DEPTH == 4 else ()):
+for a, bs in (() if NO_CARRY else rel.items()):
     live = sorted(b for b in bs if b >= 0)
     if live:
         phi1[a] = phiD[live[0]]
@@ -79,7 +82,7 @@ for a, bs in (rel.items() if DEPTH == 4 else ()):
 print(f'{len(group)} classes, {len(W)} windows, K {K}: {int(fixed.sum())} states with one old partner '
       f'({time.time() - t0:.0f}s)', flush=True)
 cert = S.StripCert(0.0, 0.0, phi1.astype(np.float64) / D, np.zeros(K), None, None, None, 'exact')
-if os.environ.get('SKIP_CARRY') or DEPTH != 4:   # (the carry-over check takes about an hour at K > 10^5)
+if NO_CARRY:   # (the carry-over check takes about an hour at K > 10^5)
     ok = False
 else:
     try:

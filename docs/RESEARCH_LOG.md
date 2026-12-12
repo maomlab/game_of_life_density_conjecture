@@ -8,6 +8,34 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-11 (night, late): which classes can appear next to A3 at all (F.1)
+
+- **Cycle filter** (`search/strip_cycle_filter.py`): for each class c, the depth-d product graph of
+  A3 + c (no word factor), restricted to its cycles, and the number of cycle edges that read c. A
+  strip transition is a start-to-terminal walk in that graph and passes an edge off every cycle at
+  most once, so **0 means c has frequency 0 in every A3 + c configuration**, at every width. This is
+  a statement about configurations, so it holds at every depth and with any word factor.
+- On the 472 classes of `A3_glue_on_cycle0.json` (on cycles with A3 at depth 0). One of them,
+  `0x09d4e`, is in the certified 162 (A3 is 161 classes; the certificate covers A3 ∪ {0x09d4e}), so
+  471 are really outside:
+
+  | depth | time a class | still on cycles |
+  |---|---|---|
+  | 1 | 1.4 s | 14 (of 472) |
+  | 2 | 7 s | 6: 019ad, 01abc, 02699, 057e8, 08fa3, 09d4e |
+  | 3 | 150 s, 9.4 GB | **4: 09d4e (50 388 cycle edges), 02699 (588), 08fa3 (64), 019ad (16)** |
+
+  So **468 of the 471 have frequency 0 next to A3**, and only 0x019ad, 0x02699 and 0x08fa3 need an
+  LP. Relative to union I at depth 4, 0x019ad still reads 16 cycle edges (K.1 triage: carry fails,
+  as expected for a large base), so depth 4 is unlikely to remove them; unit **`103`** is unit 96 with
+  the three added (165 classes, one H200).
+- A joint up automaton for union I + all 470 is out of reach: stopped after 86 min at 4.9 GB (union I
+  alone: 13 s). The filter replaces it.
+- `strip_group_cert.py` with SKIP_CARRY now skips the base skeleton and the joint run (an A3-size
+  build in Python, and a base certificate with a word factor is indexed by the word product's
+  states); the `strip-union` unit resolves `runs:<unit>/<file>` base paths.
+- Unit `97` (the A3 export) was submitted on 2026-12-11.
+
 ## 2026-12-11 (evening): the A3 certificate is exact (unit 96, S.6)
 
 - **Unit 96 (job 28320099), after the row-generation fix: exact η = 0 for A3.** All 162 classes,
