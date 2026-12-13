@@ -133,6 +133,41 @@ def main():
     if not len(e):
         print('no off-diagonal triple cycles: cuts cost O(1) with the plain certificate', flush=True)
         return
+    if os.environ.get('CERT'):
+        # (2026-12-13) post-hoc: does a given exact eta = 0 certificate (phiD, D) satisfy the condition?  On a
+        # cycle of the triple product both strip walks are closed, so the h terms of the slacks cancel and the
+        # cycle sums of  2 D [phi(k2) - phi(k1)] - sD(e2) - sD(e1),  sD(e) = -D chi + phiD(kk, BOT) - phiD(k, TOP),
+        # decide it: an integer Bellman-Ford on the off-diagonal SCC edges reaches a fixed point iff no cycle is
+        # positive (iff some psi exists).
+        z = np.load(os.environ['CERT'])
+        phiD, D = z['phiD'].astype(np.int64), int(z['D'])
+        assert phiD.shape[0] == PA.K, (phiD.shape, PA.K)
+        chi = PA.chi[step].astype(np.int64)
+
+        def sD(ix):
+            ch = np.where(chi[ix] != 127, chi[ix], 0)
+            return -D * ch + phiD[PA.kk[step][ix], gB[ix]] - phiD[PA.k[step][ix], gT[ix]]
+        sa, sb = sD(pe2[e]), sD(pe1[e])
+        gg = gB[pe2[e]]
+        w = 2 * (phiD[k2[e], gg] - phiD[k1[e], gg]) - sa - sb
+        assert (sD(pe2) >= np.iinfo(np.int64).min).all()
+        a_, b_ = si[e], di[e]
+        hh = np.zeros(len(V), dtype=np.int64)
+        for sweep in range(1, 100001):
+            nh = hh.copy()
+            np.maximum.at(nh, b_, hh[a_] + w)
+            if np.array_equal(nh, hh):
+                print(f'CERT {os.environ["CERT"]}: fixed point after {sweep} sweeps on {len(e)} triple edges: the '
+                      f'certificate satisfies the exact gauge condition (max psi {int(hh.max()) / (2 * D):.4g}) '
+                      f'({time.time() - t0:.0f}s)', flush=True)
+                return
+            hh = nh
+            if sweep % 500 == 0:
+                print(f'  sweep {sweep}: {int((hh[a_] + w > hh[b_]).sum())} violated ({time.time() - t0:.0f}s)', flush=True)
+            if sweep == int(os.environ.get('MAX_SWEEPS', 5000)):
+                print(f'CERT: no fixed point after {sweep} sweeps: a positive cycle (the certificate as found violates '
+                      f'the condition; the LP may still find one that holds)', flush=True)
+                return
     g = gB[pe2[e]]
     assert (g == gT[pe1[e]]).all()
     keys, o_phi = L['keys_phi'], L['o_phi']
@@ -174,6 +209,34 @@ def main():
     res = S._linprog(cvec, A, rhs, lo, hi, os.environ.get('METHOD', 'highspy-ipm'))
     print(f'eta = {res.x[0] if res.x is not None else None!r} with the exact gauge condition ({res.message}; '
           f'{time.time() - t0:.0f}s)', flush=True)
+    if os.environ.get('DUAL') and res.x is not None:
+        # (2026-12-13) decode the fake: dual mass on strip rows by window class, and on the gauge rows by
+        # triple component, with the letters of u read there and the phase offset of u's two runs
+        from collections import Counter
+        du = np.abs(np.asarray(res.ineqlin.marginals))
+        ns = A0.shape[0]
+        ds, dg = du[:ns], du[ns:]
+        tot = du.sum()
+        print(f'dual mass: strip rows {ds.sum() / tot:.4f}, gauge rows {dg.sum() / tot:.4f}', flush=True)
+        cls = S.edge_window_classes(PA, L['W'])[E]
+        hasx = L['hasx']
+        cnt = Counter()
+        for c_, d_ in zip(cls[hasx], ds[hasx]):
+            if d_ > 1e-9:
+                cnt[int(c_)] += float(d_)
+        t_ = sum(cnt.values())
+        print('strip mass by class: ' + ', '.join(f'{k:05x}:{v / t_:.3f}' for k, v in cnt.most_common(25)), flush=True)
+        comp = lab[si[e]]
+        cm = Counter()
+        for c_, d_ in zip(comp.tolist(), dg.tolist()):
+            if d_ > 1e-9:
+                cm[c_] += d_
+        tg = sum(cm.values())
+        for c_, d_ in cm.most_common(8):
+            sel = (comp == c_) & (dg > 1e-6 * dg.max())
+            lets = Counter(g[sel].tolist())
+            print(f'  component {c_}: mass {d_ / tg:.3f}, {int(sel.sum())} edges with mass; letters of u: '
+                  + ' '.join(f'{k:x}:{v}' for k, v in sorted(lets.items())), flush=True)
 
 
 if __name__ == '__main__':
