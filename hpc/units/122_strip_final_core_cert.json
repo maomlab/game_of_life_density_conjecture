@@ -1,0 +1,26 @@
+{
+ "id": "strip-final-core-cert",
+ "kind": "strip-union",
+ "why": "Roadmap B.13(b), the block lemma (2026-12-13; docs/RESEARCH_LOG.md): every period-2 oscillator has density <= 1/2 as soon as the plain strip LP on the final iterated core W* of the full window set has eta = 0. Unit 121 computes W* (core_d4.classes.json, rigorous rounds by B.13(a) and the simulation lemma); this unit certifies it at depth 4 x AC{5555, aaaa} with eps3 on one GPU, as unit 103 did for the 165: base = the 165, group = the classes of W* outside the 165 (group_from). An exact eta = 0 here, with units 110 and 121 and the simulation checks, is the period-2 density theorem (computer-assisted; Lean: the block lemma extends period2_density_of_regular_cert by dropped chains). If eta > 0: the decoded fake names the walls or phases that need depth 5 or coupling (B.3). Submit after unit 121 returns with a depth-4 fixpoint; one job, not resumable.",
+ "params": {
+  "base_classes": "runs:strip-eps3-A3x3/union_A3x3_eps3_classes.json",
+  "base_cert": "runs:strip-eps3-A3x3/union_A3x3_eps3_exact.npz",
+  "group_from": "runs:strip-core-iter-full/core_d4.classes.json",
+  "name": "final_core_d4",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "words": "5555,aaaa",
+  "eps3": true
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 900,
+  "hours": 24
+ }
+}

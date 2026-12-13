@@ -32,7 +32,7 @@ import strip_g3_exact  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 out = sys.argv[1]
-group = [int(x, 16) for x in sys.argv[2].split('+')]
+group = [int(x, 16) for x in sys.argv[2].split('+') if x]
 thresh = float(sys.argv[3]) if len(sys.argv) > 3 else -1e-7
 t0 = time.time()
 base = [int(r) for r in json.load(open(os.environ.get('BASE_CLASSES', os.path.join(ROOT, 'hpc/units/data/support_A2D_3x10.json'))))]

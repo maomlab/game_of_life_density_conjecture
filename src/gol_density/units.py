@@ -1075,7 +1075,8 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
     """Exact eta = 0 certificate for a union of window classes by centre rounding (roadmap S.0 / H.1,
     2026-12-09): runs search/strip_group_cert.py (carry-over of the base certificate's phi; if that
     fails, the eta = 0 LP with zero objective by interior point and exact rounding on its tight edges).
-    params: base_classes, base_cert (paths relative to the repository, or "runs:<unit id>/<file>"), group ("hex+hex+..."),
+    params: base_classes, base_cert (paths relative to the repository, or "runs:<unit id>/<file>"), group ("hex+hex+...")
+    or group_from (a class file: the group is its classes outside base_classes),
     name (output stem), fallback ("center"), skip_restricted (true), depth (4), bonus_classes and
     bonus_scale b (2026-12-12: the defect-cost certificate kappa(X) >= 1/b, F.1).  The interior-point solve cannot
     resume: submit as one long job.  A previous run with an exact certificate in the directory is final."""
@@ -1116,7 +1117,17 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
         env["DEPTH"] = str(int(params["depth"]))
     if params.get("series", 0):           # Fourier-Motzkin series reduction of the folded LP (D2: IPM 139 s -> 20 s at 8,
         env["SERIES"] = str(int(params["series"]))   # exact in round 0; but the IPM stalled at union I scale: off by default)
-    cmd = [sys.executable, str(root / "search" / "strip_group_cert.py"), str(out), params["group"],
+    group = params.get("group", "")
+    if params.get("group_from"):          # (2026-12-13, B.13) the group is a class file minus the base, e.g. the
+        from . import pairwin              # final iterated core of unit 121 (runs:strip-core-iter-full/core_d4.classes.json)
+        canon = pairwin.canon_table()
+        base = {int(canon[int(c)]) for c in json.loads(Path(resolve(params["base_classes"])).read_text())}
+        core = {int(canon[int(c)]) for c in json.loads(Path(resolve(params["group_from"])).read_text())}
+        extra = sorted(core - base)
+        log(f"group_from {params['group_from']}: {len(core)} classes, {len(core & base)} of the base's {len(base)}, "
+            f"{len(extra)} outside it (the group)")
+        group = "+".join("%05x" % c for c in extra)
+    cmd = [sys.executable, str(root / "search" / "strip_group_cert.py"), str(out), group,
            str(params.get("thresh", 1e-6))]
     lines = []
     with subprocess.Popen(cmd, cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as p:
