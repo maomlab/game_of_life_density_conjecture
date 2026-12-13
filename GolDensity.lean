@@ -88,6 +88,8 @@ import GolDensity.StripDefectsCode
 import GolDensity.StripCount
 import GolDensity.StripRank
 import GolDensity.StripAdm
+import GolDensity.StripS69D0
+import GolDensity.StripS69Chain
 import GolDensity.StripValid
 import GolDensity.StripExtend
 import GolDensity.StripWitness

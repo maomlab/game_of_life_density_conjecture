@@ -89,6 +89,21 @@ with standard axioms.
     from `admList` with rank tables, local soundness, and a final η = 0 certificate imply that
     every period-2 configuration has density ≤ ½. **In Lean the conjecture now reduces to finite,
     decidable data.** The size of that data is the open question: unit `103` has 1.5·10⁹ edges.
+  - **The chain on real data** (`GolDensity/StripS69D0.lean`, `GolDensity/StripS69Chain.lean`,
+    standard axioms). The setup: the 69 classes plus a set S of outside classes, read at depth 0
+    (letter-pair graph, no skeleton, so local soundness is trivial).
+    - 2 729 of the 3 034 outside classes have no window on a cycle there.
+    - Greedy in class order, a joint S of 1 692 classes keeps all of its 24 537 windows off cycles.
+    - The ranks are longest paths in the condensation (R = 74, 3 653 strong components).
+    - `search/strip_lean_rank0.py` exports them as a `RankTab`: keys, successors and the first table
+      are formulas, ranks and the windows of S are tables. Its 4 096 vertex checks take 55 s in the
+      kernel.
+    - With `S69d4T` (η = 0) and `S69a_lsound2` (local soundness of its skeleton from the existing
+      `SimCert`/`ProdCert` checks), `S69D0_density_half`: every configuration whose windows lie in
+      these 1 761 classes has density ≤ ½.
+
+    This is the first kernel-checked bound that admits windows outside an η = 0 sector: they occur
+    boundedly often per row, and the block lemma absorbs them.
 - **Counting (why B is finite).** Let W₀ be all admissible windows, and W_{t+1} the windows on
   genuine cycles of the free product of W_t at depth d_t. Here runs restart on death, cuts are
   made at windows outside W_t, and the free product is the set of vertices reachable through
