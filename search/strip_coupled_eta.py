@@ -55,6 +55,23 @@ def restart_skeleton(sk):
     return Rs
 
 
+def total_restart_skeleton(sk):
+    """(2026-12-13, hybrid) The restart skeleton made total: step(k, g) if alive, else step(start, g) if alive,
+    else the start state.  It never dies, so it is locally sound for every window set; built from the
+    sector's classes and read on a larger window set, outside windows only restart it."""
+    tab = S.skeleton_table(sk)
+    R0 = np.where(tab[0] >= 0, tab[0], 0)
+    R = np.where(tab >= 0, tab, R0[None, :])
+
+    def fn(s_, g):
+        if s_ == S.DEAD:
+            return S.DEAD
+        return int(R[s_, g])
+    Rs = S.Skeleton(fn, 0, 'total-restart(' + sk.label + ')')
+    Rs.orig_tab = tab
+    return Rs
+
+
 def drop_restart_edges(PA, sk):
     """Remove the step edges on which either copy restarts (the original step is dead)."""
     tab = sk.orig_tab
@@ -82,7 +99,16 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
     classes = base + [c for c in extra if c not in base]
     adm = np.flatnonzero(pairwin.admissible_table())
     W = np.intersect1d(pairwin.class_members(classes), adm)
-    sk = S.product_skeleton(S.extension_skeleton(W, du, 'up'), S.extension_skeleton(W, dd, 'down'))
+    if os.environ.get('SKEL_CLASSES'):
+        # (2026-12-13, hybrid) the skeleton of a sector (its classes' windows) with total restart, read on the
+        # whole window set W: outside windows restart the sector runs; no edge is dropped
+        sc_ = [int(r) for r in json.load(open(os.environ['SKEL_CLASSES']))]
+        Wsk = np.intersect1d(pairwin.class_members(sc_), adm)
+        sk = total_restart_skeleton(S.product_skeleton(S.extension_skeleton(Wsk, du, 'up'),
+                                                       S.extension_skeleton(Wsk, dd, 'down')))
+        print(f'SKEL_CLASSES: skeleton of {len(sc_)} classes ({len(Wsk)} windows), total restart', flush=True)
+    else:
+        sk = S.product_skeleton(S.extension_skeleton(W, du, 'up'), S.extension_skeleton(W, dd, 'down'))
     if os.environ.get('GENREL'):
         # (2026-12-13) generation-relaxed depth-1 extension automata (strips.extension_skeleton_gen),
         # e.g. GENREL=up0,down0: small sound pruning for large window sets

@@ -11,3 +11,6 @@ cut-and-restart product (search/strip_cut_product.py LP=1), 69 classes, depth 3:
 cycle edges (genuine): 130996
 classes on cycles: 69 of 69
 cut-and-restart product: eta = 0.005586592178814051 (Optimal; 827s)
+# (2026-12-13, evening) hybrid: the 69's skeleton made total (restart on death, or stay at the start; never dies, so locally sound for every window set), read on a larger window set with all edges kept (search/strip_coupled_eta.py SKEL_CLASSES=...), uncoupled
+hybrid, windows of the 69 only: depth 1 eta 0.0147058826 = 1/68 (21072 rows); depth 2 eta 0.012987013 = 1/77 (250869 rows, 10x plain)
+hybrid, windows of the 69 + the 29 SAT phase classes: depth 1 eta 1/68 (26120 rows); depth 2 eta 1/77 (280755 rows); dual mass only on classes of the 69: the phase, read through restarts, adds no fake
