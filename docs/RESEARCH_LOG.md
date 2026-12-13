@@ -257,6 +257,12 @@ with standard axioms.
     fake. Of the edges uncovered at p ≤ 69, 2 548 lie on tight bands of period ≤ 69, none genuine; ~800
     have no T-cycle shorter than 70 (`search/logs/m3_band_tight_union_d5.log`,
     `search/logs/m3_band_tight_uncovered_d5.npy`).
+  - **Final, through p = 96** (2026-12-12 evening): 81 periods complete. p = 70, 75, 80, 84–86 and 88–96
+    overflow the 2²⁷ tables or time out after 30 min. **38 812 of 41 660 (93.16 %) on genuine bands**;
+    554 of the old 3 426 are now covered, and every edge covered earlier is reproduced. 2 848 remain
+    uncovered (`search/logs/m3_band_tight_union_d5.log`). The gain beyond p = 79 is small (+43 edges from
+    p = 81, 83, 87), so the exhaustive per-period search has reached its useful range at depth 5. The
+    rest is the depth-6 question (T.4: those detours are charged there).
 - **Decoding families: 0389c + 0d56a** (the old set-D glue pair): its two shortest depth-3 bands (period
   19) are unreachable at periods 19 and 38 (exhaustive; 57: unreachable for one, overflow for the other),
   so they look like depth-3 fakes. Unit `109` decides at depth 4.
