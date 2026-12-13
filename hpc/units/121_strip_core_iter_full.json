@@ -1,11 +1,16 @@
 {
  "id": "strip-core-iter-full",
  "kind": "strip-core-iter",
- "why": "Roadmap B.13 (2026-12-13): the iterated cycle core of the full window set with growing depth, the object a restart-tolerant certificate of the whole plane must certify. Input: the 165 certified classes plus the outside classes that unit 110 (strip-full-core-d1) finds on cycles at depth 1 (round 1, rigorous). Then strip_cycle_core.py at depths 1, 2, 3, 4 in turn, each starting from the previous core, rounds to the fixpoint. Rigorous for restart-tolerant certificates: dropped windows occur boundedly often per row, and the free product reads the same classes on cycles as the plain product (the start state simulates every state, 0 violations in every check; search/strip_start_simulates.py). Proxies (2026-12-13): the 69 + the 239 depth-2 joint-core classes keep 122/79/64/55/41 outside classes at depths 1-5; with the 468 neighbours and 29 SAT phase classes, 179/132/99/91 at depths 1-4, the phases in their own components. Outcome: per depth the core, its outside part, K and the product size. Submit after unit 110 returns; resumable (per depth, and within a depth from its last finished round).",
+ "why": "Roadmap B.13 (2026-12-13): the iterated cycle core of the full window set with growing depth, the object a restart-tolerant certificate of the whole plane must certify. Input: the 165 certified classes plus the outside classes that unit 110 (strip-full-core-d1) finds on cycles at depth 1 (round 1, rigorous). Then strip_cycle_core.py at depths 1, 2, 3, 4 in turn, each starting from the previous core, rounds to the fixpoint. Each round is rigorous by B.13(a) (2026-12-13): on the segments between columns with a window outside the current set within d + 1 rows, the extension skeleton stays alive, so the plain product's rank bounds the dropped windows per row; the depth may grow between rounds. Its fixpoint W* is what unit 122 certifies (the block lemma, B.13(b)). Proxies (2026-12-13): the 69 + the 239 depth-2 joint-core classes keep 122/79/64/55/41 outside classes at depths 1-5; with the 468 neighbours and 29 SAT phase classes, 179/132/99/91 at depths 1-4, the phases in their own components. Outcome: per depth the core, its outside part, K and the product size. Submit after unit 110 returns; resumable (per depth, and within a depth from its last finished round).",
  "params": {
   "base_classes": "runs:strip-eps3-A3x3/union_A3x3_eps3_classes.json",
   "extra_from": "runs:strip-full-core-d1/result.json",
-  "depths": [1, 2, 3, 4],
+  "depths": [
+   1,
+   2,
+   3,
+   4
+  ],
   "rounds": 50
  },
  "resources": {
