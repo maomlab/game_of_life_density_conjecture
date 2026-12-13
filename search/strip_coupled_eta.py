@@ -8,7 +8,7 @@ configuration with windows in the set.  Dually, the surviving fakes have T-invar
 
 Rows only for edges on cycles of the product (SCC_ONLY: eta is a maximum cycle mean).
 
-usage: [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]] [GENREL=up0,down0,...] [CHI_ADJ=g.npz[,g2.npz]]
+usage: [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]] [GENREL=up0,down0,...] [CHI_ADJ=g.npz[,g2.npz]] [G_SUPPORT=HEX,...]
        python3 search/strip_coupled_eta.py DEPTH [CLASS_HEX+...]
 COUPLE= (empty) gives the uncoupled value on the same graph, for comparison."""
 import json
@@ -86,6 +86,7 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
     vals = [np.ones(len(E)), -np.ones(len(E)), -np.ones(len(E)), np.ones(len(E)), -np.ones(int(hasx.sum()))]
     nvar = o_g
     tabs, code = [], None
+    Wg = np.asarray(W, dtype=np.int64)                 # the window codes that carry g (G_SUPPORT restricts)
     if names:
         tabs = S.symmetry_tables(names)
         hx_all, code_all = edge_window_codes(PA, W)
@@ -94,13 +95,22 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
         ex = np.flatnonzero(hasx)
         code = code_all[pos[E[ex]]]
         Wc = np.asarray(W, dtype=np.int64)
+        sel = np.ones(len(ex), dtype=bool)
+        if os.environ.get('G_SUPPORT'):
+            # (2026-12-13) g only on the windows of these classes (a union of classes is closed under
+            # the coupling tables, so w is in the support iff T w is)
+            sup = np.unique(pairwin.canon_table()[[int(x, 16) for x in os.environ['G_SUPPORT'].split(',')]])
+            Wc = Wc[np.isin(pairwin.canon_table()[Wc], sup)]
+            Wg = Wc
+            sel = np.isin(code, Wc)
+            print(f'G_SUPPORT: g on {len(Wc)} window codes, {int(sel.sum())} of {len(ex)} cycle window edges', flush=True)
         for T in tabs:
             img = T[code].astype(np.int64)
-            assert np.isin(img, Wc).all(), 'window set not closed under the coupling'
+            assert np.isin(img[sel], Wc).all(), 'window set not closed under the coupling'
             gc = lambda w: nvar + np.searchsorted(Wc, w)   # noqa: E731
-            rows += [r[ex], r[ex]]
-            cols += [gc(code), gc(img)]
-            vals += [-np.ones(len(ex)), np.ones(len(ex))]
+            rows += [r[ex][sel], r[ex][sel]]
+            cols += [gc(code[sel]), gc(img[sel])]
+            vals += [-np.ones(int(sel.sum())), np.ones(int(sel.sum()))]
             nvar += len(Wc)
     A = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(len(E), nvar))
     A.sum_duplicates()
@@ -145,7 +155,7 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
         lo[o_h] = hi[o_h] = 0.0      # gauge: one h per strongly connected component would do; one suffices for eta
     print(f'LP: {A.shape[0]} rows, {nvar} columns, coupling {names or "none"} ({time.time() - t0:.0f}s)', flush=True)
     return dict(PA=PA, W=W, E=E, A=A, rhs=rhs, lo=lo, hi=hi, vs=vs, keys_phi=keys_phi, o_h=o_h, o_phi=o_phi,
-                o_g=o_g, nvar=nvar, tabs=tabs, names=names, hasx=hasx, code=code, classes=classes, K=sk.K)
+                o_g=o_g, nvar=nvar, tabs=tabs, names=names, hasx=hasx, code=code, classes=classes, K=sk.K, Wg=Wg)
 
 
 def main():
@@ -159,6 +169,19 @@ def main():
     cvec[0] = 1.0
     res = S._linprog(cvec, L['A'], L['rhs'], L['lo'], L['hi'], os.environ.get('METHOD', 'highspy-ipm'))
     print(f'eta = {res.x[0] if res.x is not None else None!r} ({res.message}; {time.time() - t0:.0f}s)', flush=True)
+    if os.environ.get('DUAL_CLASSES') and res.x is not None:
+        # (2026-12-13) the window classes of the optimal fake: dual mass per class on the window edges
+        from collections import Counter
+        du = np.abs(np.asarray(res.ineqlin.marginals))
+        hasx = L['hasx']
+        cls = S.edge_window_classes(L['PA'], L['W'])[L['E']]
+        tot = du[hasx].sum()
+        cnt = Counter()
+        for c_, d_ in zip(cls[hasx], du[hasx]):
+            if d_ > 1e-9:
+                cnt[int(c_)] += float(d_)
+        print(f'dual mass {tot:.4g} on {sum(1 for _ in cnt)} classes: '
+              + ', '.join(f'{k:05x}:{v / tot:.3f}' for k, v in cnt.most_common(40)), flush=True)
 
 
 if __name__ == '__main__':

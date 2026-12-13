@@ -28,6 +28,7 @@ depth, D = int(z['depth']), int(z['D'])
 eta = Fraction(int(z['eta_num']), int(z['eta_den'])) if 'eta_num' in z.files else Fraction(os.environ.get('ETA', '0'))
 names = [str(x) for x in z['names']]
 XD, keys_phi, Wc = z['XD'].astype(object), z['keys_phi'].astype(np.int64), z['W'].astype(np.int64)
+Wg = z['Wg'].astype(np.int64) if 'Wg' in z.files else Wc      # codes carrying g (G_SUPPORT)
 assert (eta * D).denominator == 1
 W = np.intersect1d(pairwin.class_members(classes), np.flatnonzero(pairwin.admissible_table()))
 assert np.array_equal(W, Wc), 'window set differs'
@@ -84,9 +85,11 @@ w = w + phival(k * 16 + TOP[c]) - phival(kk * 16 + BOT[c])
 for ti, name in enumerate(names):
     T = table(name)
     assert np.isin(T[code[hx]], Wc).all(), 'window set not closed under ' + name
-    base = nphi + ti * len(Wc)
-    g = lambda cd: XD[base + np.searchsorted(Wc, cd)]       # noqa: E731
-    w[hx] = w[hx] + g(T[code[hx]]) - g(code[hx])
+    base = nphi + ti * len(Wg)
+    on = hx & np.isin(code, Wg)
+    assert np.isin(T[code[on]], Wg).all(), 'g support not closed under ' + name
+    g = lambda cd: XD[base + np.searchsorted(Wg, cd)]       # noqa: E731
+    w[on] = w[on] + g(T[code[on]]) - g(code[on])
 w = np.array([int(x) for x in w], dtype=np.int64)
 print(f'{len(classes)} classes, {len(W)} windows, depth {depth}, K {PA.K}, {PA.nverts} vertices, {len(st)} step edges, '
       f'D {D}, eta {eta}, coupling {names} ({time.time() - t0:.0f}s)', flush=True)

@@ -1,0 +1,8 @@
+# B.3 follow-up: L1-minimal coupling (search/strip_coupled_sparse.py), 2026-12-13
+== 69, depth 1, eta = 2/145
+L1 LP (eta = 0.013793103448275862): Optimal; objective 0.6000000000183323 (4s)
+rot: 16 of 835 window codes with |g| > 1e-7 (sum |g| 0.6000); classes: 0dbe9:9, 28fc7:4, 07038:1, 0ad13:1, 07278:1
+flip: 0 of 835 window codes with |g| > 1e-7 (sum |g| 0.0000); classes: 
+== 69 + 0caed, depth 4, eta = 0
+== 69 + 0caed, depth 4, eta = 0 (restarted with SAVE)
+(killed after 2.6 h in crossover without a result; replaced by the G_SUPPORT test in search/logs/strip_coupled_eta.log)
