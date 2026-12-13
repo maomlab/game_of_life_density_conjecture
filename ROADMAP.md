@@ -77,6 +77,16 @@ and kernel-checked. Each contains the smaller ones.
 | `SUEd4_sector_density_half` | 134 (D) | 61 210 | centre, round 0 | 58 blocks, 14.9 h wall |
 | `SUHd4_sector_density_half` | 144 (H) | 100 927 | centre, round 0 | 102 blocks, ~1.3 days wall (laptop); axiom audit 5.9 GB |
 
+**Exact, computer-assisted, Lean pending.** Each has a rational certificate confirmed by an
+independent integer Bellman–Ford check.
+
+| statement | certificate | Lean |
+|---|---|---|
+| **sector theorem for the 165 classes** (A3 + 019ad, 02699, 08fa3): density ≤ ½ for every configuration with windows in the 165 | depth 4 × AC{5555, aaaa}, K = 3 761 520 (unit `103`); A3 alone: unit `96` | `104`–`107` |
+| **one-defect theorem**: for each of the 2 938 classes c outside the 165, density ≤ ½ for every configuration with windows in the 165 ∪ {c} | the depth-3 cycle filter, core reduction [BS] and the 165 certificate | B.8 |
+| **pure outside phases**: density ≤ ½ − 1/86 for every configuration with no window in the 165 | coupled, depth 0, on the 2 938 outside classes, η ≤ −1/43 (B.2) | B.10 |
+| κ₆₉(0x09d4e) = ½ | bonus certificate at depth 5, plus a genuine 10 × 10 oscillator | — |
+
 **Exact computations** (complete enumerations; not in Lean).
 
 - Density ≤ 1/2, and the window classes on density-1/2 cycles, for vertical periods ≤ 10, every
@@ -100,35 +110,43 @@ tested tori (details in the archived roadmaps).
 phase-wise HB false; torus SAT with a global count failed its controls; max-plus skeletons with
 intertwiners give no gain (M.2).
 
-## 3. Where the main line stands
+## 3. Where the main line stands (2026-12-13)
 
-**Remaining A3 classes.** After union H (144 classes), 18 remain.
+**The sector is done; the plane is the problem.**
 
-| group | classes | what we know | skeleton size |
-|---|---|---|---|
-| C2 | 10 classes (0ca65 0ce67 0d46a 0dbe5 0dc6e 0df65 09f6c 0aa55 0ac56 0c2f3) | certified with A (union F, 121 classes) and **with B2: union E1 (133 classes) exact η = 0, round 0 (2026-12-11)**; the centre LP took 2.9 h with `SCC_ONLY` + `SYM`. With H, the depth-4 skeleton exceeds the laptop (killed above 10 GB in the up automaton); unit `93` measures it | E1: K = 147 804; H + C2: > laptop |
-| large | 08e47, 0da6d, 0743a, 09c4e, 15aad, 1cee7 | each has η = 0 at depth 4 alone; each enlarges the skeleton | over H: +09c4e 121k, +1cee7 123k, both 156k, +15aad 148k, +0743a 170k, +0da6d 208k, +08e47 412k |
-| 0c663 | 1 | η = 0 alone; together with the C2 classes the depth-4 up automaton jumps from ≈ 10 400 to 24 511 states | A + C2 + 0c663: K = 775 441 |
-| 0db6d | 1 | the only class with a fake at depth 4 (η = 5.0·10⁻⁴ with the 69). **Removed by a 9-state word automaton (2026-12-11):** E₄↑ × E₄↓ × AC{5555, aaaa} on 69 + 0db6d gives exact η = 0 in round 0; the word factor adds 18 states | 35 055 (69 + 0db6d) |
+- **The sector.** A3 (162 classes) and the 165 (A3 + 019ad, 02699, 08fa3) have exact η = 0 certificates
+  at depth 4 × AC{5555, aaaa} (units `96`, `103`). Each was a three-phase first-order solve on one H200
+  in about 2.5 h, over 1.05·10⁹ cycle edges. The Lean export of the 165 is units `104`–`107`. How A3
+  was closed (class groups, skeleton growth, the 0db6d word automaton) is in the research log,
+  2026-12-09 to 12-11.
+- **One defect at a time is harmless.** Next to the 165, no outside class reads a cycle edge at
+  depth 3, which with core reduction gives the one-defect theorem (section 4c). Defects cooperate in
+  families: 26 minimal families keep cycle edges at depth 3, and 9 of the first 10 still do at depth 4
+  (unit `109`).
+- **The classes outside the 165 are of three kinds** (section 4c): sieved classes, walls next to the
+  sector (the families), and outside phases.
+  - **Outside phases are certified below ½**: every configuration with no window in the 165 has
+    density ≤ ½ − 1/86. This is an exact coupled certificate at depth 0 (B.2); the densest such phase
+    found has density 4/9.
+  - **The walls are the open part**: their costs κ (B.6: units `111`, `113`–`120`), and a gluing
+    argument that combines the sector certificate, the outside certificate and the wall costs into a
+    bound for every configuration.
+- **Size is the constraint, not mathematics.**
+  - The 165 at depth 4 is 1.5·10⁹ product edges. The full window set already has 2.9·10⁸ at depth 1,
+    up direction only.
+  - A joint certificate on the full set at the sector's depth is out of reach. So are the tiered
+    skeletons that keep a deep tier on the sector only: F.2 is 33× and B.5 133× the plain product.
+  - So the plan certifies the sector, the outside and the walls separately, then glues them.
+- **Coupling** (rot, flip; B.3) costs nothing in soundness: averaging over D4 gives the finite form.
+  It closes vertical fakes one depth early (0caed and 03512 at depth 4), and it is what makes the
+  outside certificate negative. New certificates should be coupled; its Lean form is B.10.
 
-**Costs** (laptop, 64 GB, no swap). Skeleton build 7–30 min. The centre LP (HiGHS IPM, zero
-objective) grows faster than K: 5.2 h at K = 61k (D), 11.8 h at 101k (H), more than 24 h at 148k
-(E1). **Restricting it to the edges on cycles of the product (`SCC_ONLY`, 2026-12-10) gives the same
-exact certificate 4.4× faster** (D2: 57 min instead of 4.2 h; 34–51 % of the edges are on cycles; the
-others can always be made slack). Exact rounding 1–2 h. Lean ≈ 15 min per block, 20–25 GB peak, so blocks build one at a time:
-15–25 h of wall time per union. D + all 16 non-C2 classes gives K = 1.74·10⁶, so the final A3
-skeleton is 10⁶–10⁷ states uncompressed. Measured 2026-12-09/10: A3 without 0c663 and 0db6d has a
-depth-4 *up* automaton of 296 166 states (H: 32 462), and A3 at depth 3 already has a 549 884-state
-skeleton with 1.7·10⁸ product edges (unit `87`). **Both whole-product LPs and Lean at that size are out of
-reach of the current pipeline on one machine.** This is the binding constraint, not mathematics: no
-fake has appeared in any union.
-
-**M.3** (tight set, [CR conj:genuine]). At depth 4 the conjecture is false (40 dislocation bands are
-tight on the whole optimal face). At depth 5, on the 69 classes, all 40 are slack, period 10 separates
-exactly, and **38 258 of 41 684 tight edges (91.8 %) lie on genuine bands** found so far. Shortest
-cycles, then targeted cycles, then pair walks up to period 96 were used (searches finished
-2026-12-09). The rest, 3 426 edges in small "detours" (four symmetric copies), is unresolved:
-genuine only at large periods, or a zero-cost junction fake.
+**Costs.**
+- Laptop (64 GB): a centre LP on `SCC_ONLY` rows with about 10⁵ skeleton states takes 1–12 h, and exact
+  rounding 1–2 h.
+- Lean: about 15 min and 20–25 GB per block, so a union of 10⁵ states takes 15–25 h of wall time.
+- The 165 needed the cluster: one H200 for the solve, then units `104`–`107` for Lean (345 data shards,
+  4 215 block files).
 
 ## 4. Evaluation of the [SR] guidance
 
