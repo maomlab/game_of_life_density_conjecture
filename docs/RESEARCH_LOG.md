@@ -71,7 +71,12 @@ with standard axioms.
     - rounds t < T carry `RankOK` on skeletons with `LSound2`;
     - a numbered certificate (`TabCert2`) with η = 0 and a locally sound skeleton certifies `vls T`.
 
-    Then x has density ≤ ½. What is left is computation and data: `vls 0` (the admissible windows,
+    Then x has density ≤ ½. The rank checker is `RankTab` (`GolDensity/StripRank.lean`). It numbers
+    the product vertices (a, b, k, kk) by key, each with its rank and its successors by number,
+    plus a table of the vertices after the first two letters. `RankTab.rankOK` derives `RankOK` from
+    the vertex checks and the start checks. The vertices after two and after three or more letters
+    are merged, which is harmless: they have the same successors. What is left is computation and
+    data: `vls 0` (the admissible windows,
     containing every window of a period-2 oscillator), a Bool table checker that implies `RankOK`
     (like `TabCert2.vertOK`), the export of each round, and the certificates (units `110`, `121`,
     `122`).
