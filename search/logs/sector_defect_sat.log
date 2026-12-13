@@ -1,0 +1,38 @@
+# B.9 / Peierls evidence: the densest period-2 configuration on a torus with at least one window outside the 165 (search/sector_avoiding_sat.py, DEFECT=1), 2026-12-12. sum chi = live - cells; the conjecture says <= 0, conj:alphabet says < 0
+1769 forbidden window codes (/Users/maom/opt/game_of_life_density_conjecture/search/../runs/strip-eps3-A3x3/union_A3x3_eps3_classes.json), shear 0
+4x4: max density 14/32 = 0.4375; excess sum chi = -2; 14 windows outside the set (1s)
+  S..Y
+  X.S.
+  XX.S
+  .SYY
+4x6: max density 22/48 = 0.4583; excess sum chi = -2; 16 windows outside the set (3s)
+  YYY.S.
+  .S.S.S
+  .XXX.S
+  S.S.S.
+5x5: max density 24/50 = 0.4800; excess sum chi = -1; 8 windows outside the set (16s)
+  SSSS.
+  ....S
+  .SS.S
+  YYXXS
+  Y..X.
+5x6: max density 28/60 = 0.4667; excess sum chi = -2; 12 windows outside the set (33s)
+  SSSSS.
+  Y...XS
+  .YSX..
+  SS.SSS
+  ......
+6x6: max density 32/72 = 0.4444; excess sum chi = -4; 30 windows outside the set (232s)
+  Y.YSXS
+  Y.Y.X.
+  SS.S..
+  X.XSYS
+  X.X.Y.
+  SS.S..
+6x8: max density 46/96 = 0.4792; excess sum chi = -2; 40 windows outside the set (1844s)
+  ...XS.SY
+  YSX.S.S.
+  YSXSY.XS
+  ....YSX.
+  YSXSY.XS
+  YSX.S.S.

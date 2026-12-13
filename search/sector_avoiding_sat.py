@@ -7,6 +7,7 @@ usage: [DEFECT=1] [SHEAR=s] [CLASSES=...json] [TLIM=seconds] python3 search/sect
 import json
 import os
 import sys
+import threading
 import time
 
 import numpy as np
@@ -66,7 +67,16 @@ def solve(R, C, shear, forb, tlim):
     while k <= 2 * N:
         card = CardEnc.atleast(live, bound=k, vpool=pool, encoding=EncType.seqcounter)
         with Cadical153(bootstrap_with=cl + card.clauses) as s:
-            ok = s.solve()
+            # (2026-12-13) a hard time limit: interrupt the solver at the deadline
+            remaining = tlim - (time.time() - t0)
+            if remaining <= 0:
+                return best, bestA, False
+            timer = threading.Timer(remaining, s.interrupt)
+            timer.start()
+            ok = s.solve_limited(expect_interrupt=True)
+            timer.cancel()
+            if ok is None:
+                return best, bestA, False
             if not ok:
                 break
             mdl = set(v for v in s.get_model() if v > 0)

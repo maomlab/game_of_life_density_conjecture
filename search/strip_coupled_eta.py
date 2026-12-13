@@ -8,7 +8,7 @@ configuration with windows in the set.  Dually, the surviving fakes have T-invar
 
 Rows only for edges on cycles of the product (SCC_ONLY: eta is a maximum cycle mean).
 
-usage: [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]]
+usage: [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]] [GENREL=up0,down0,...] [CHI_ADJ=g.npz[,g2.npz]]
        python3 search/strip_coupled_eta.py DEPTH [CLASS_HEX+...]
 COUPLE= (empty) gives the uncoupled value on the same graph, for comparison."""
 import json
@@ -50,6 +50,11 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
     adm = np.flatnonzero(pairwin.admissible_table())
     W = np.intersect1d(pairwin.class_members(classes), adm)
     sk = S.product_skeleton(S.extension_skeleton(W, du, 'up'), S.extension_skeleton(W, dd, 'down'))
+    if os.environ.get('GENREL'):
+        # (2026-12-13) generation-relaxed depth-1 extension automata (strips.extension_skeleton_gen),
+        # e.g. GENREL=up0,down0: small sound pruning for large window sets
+        parts = [S.extension_skeleton_gen(W, int(x[-1]), x[:-1]) for x in os.environ['GENREL'].split(',')]
+        sk = S.product_skeleton(sk, *parts)
     if os.environ.get('WORDS'):
         sk = S.with_words_env(sk)
     S.skeleton_table(sk)
@@ -100,6 +105,27 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
     A = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(len(E), nvar))
     A.sum_duplicates()
     rhs = np.where(hasx, -PA.chi[E].astype(np.float64), 0.0)
+    if os.environ.get('CHI_ADJ'):
+        # (2026-12-13) fixed coupling: excess chi + sum_T [g_T(T w) - g_T(w)] with g read from files of
+        # search/strip_coupled_sparse.py (SAVE=); sound for any g (D4 averaging), so a g found on a small
+        # proxy can be carried to a larger window set as a fixed excess adjustment
+        hx_all_, code_all_ = edge_window_codes(PA, W)
+        pos_ = np.full(m, -1, dtype=np.int64)
+        pos_[hx_all_] = np.arange(len(hx_all_))
+        ex_ = np.flatnonzero(hasx)
+        code_ = code_all_[pos_[E[ex_]]]
+        adj_ = np.zeros(len(ex_))
+        for f_ in os.environ['CHI_ADJ'].split(','):
+            z_ = np.load(f_)
+            Wf_, gf_ = z_['W'].astype(np.int64), z_['g']
+            for ti_, nm_ in enumerate(str(x) for x in z_['names']):
+                T_ = S.symmetry_tables([nm_])[0]
+                gt_ = np.zeros(pairwin.NCODES)
+                gt_[Wf_] = gf_[ti_ * len(Wf_):(ti_ + 1) * len(Wf_)]
+                adj_ += gt_[T_[code_]] - gt_[code_]
+        rhs[ex_] -= adj_
+        print(f'CHI_ADJ: fixed coupling from {os.environ["CHI_ADJ"]}: {int((np.abs(adj_) > 1e-9).sum())} of {len(ex_)} '
+              f'cycle window edges adjusted', flush=True)
     if os.environ.get('BONUS_OUT'):
         # (2026-12-12) Peierls bonus: excess chi + t on every window whose class is not in BONUS_BASE
         # (default: the 165), i.e. kappa >= t for the outside windows when eta stays at its value

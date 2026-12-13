@@ -8,6 +8,52 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-13: sparse and fixed coupling; the cheapest defects on tori; gluing estimate (B.3, B.9, B.11)
+
+- **Coupling is sparse** (`search/strip_coupled_sparse.py`: the coupled LP at fixed η, minimizing Σ|g|;
+  `search/logs/strip_coupled_sparse.log`). On the 69 at depth 1, at η = 2/145, only 16 of 835 window
+  codes carry g, all for rot (flip unused). They lie in five classes: 0dbe9 (9 codes), 28fc7 (4),
+  07038, 0ad13, 07278. 69 + 0caed at depth 4 is running.
+- **Fixed coupling** (`CHI_ADJ=` in `search/strip_coupled_eta.py`). Any fixed g is sound, by the D4
+  averaging. So g found on a small problem can be carried to a larger one as a per-window excess
+  adjustment χ + Σ_T [g_T(Tw) − g_T(w)], and then solved with the uncoupled pipeline unchanged. On the
+  69 at depth 1, the 16 sparse g values give η = 2/145 uncoupled, the coupled optimum.
+  - For the cluster this is the cheap route to coupled certificates. The adjustment enters
+    `strip_group_cert` like `BONUS_CLASSES`. It must first be symmetrized under the fold's group (vertical
+    flip, generation swap); the symmetrized terms are again of the form f(Tw) − f(w) with T in D4 × swap,
+    so they stay sound.
+  - Use: when a κ unit (B.6) fails, decode it; if the fake is vertical, rerun with fixed coupling.
+- **The cheapest defect on small tori** (B.9; `search/sector_avoiding_sat.py` with `DEFECT=1`: the densest
+  period-2 configuration with at least one window outside the 165; `search/logs/sector_defect_sat.log`):
+
+  | torus | Σχ (= live − cells) | windows outside the 165 |
+  |---|---|---|
+  | 4 × 4 | −2 | 14 |
+  | 4 × 6 | −2 | 16 |
+  | 5 × 5 | −1 | 8 |
+  | 5 × 6 | −2 | 12 |
+  | 6 × 6 | −4 (the 4/9 outside phase) | 30 |
+  | 6 × 8 | −2 | 40 |
+
+  - No configuration with a defect reaches density ½ on these tori (conj:alphabet holds there).
+  - The SAT time limit was only checked between solver calls, and 8 × 8 ran 3.5 h. Solver calls are
+    now interrupted at the deadline. The larger tori are rerunning with 1 h each.
+- **Generation-relaxed pruning on the outside set.** The 2 938 outside classes at depth 0 × the (up,
+  gen 0) automaton: 1.14·10⁶ cycle edges, η = 0.01304 uncoupled (1/13 without the automaton). Coupled
+  is running; the target is a better margin μ than 1/43.
+- **Gluing, crude form (B.11).**
+  - In each of the eight orientations, a row is cut into runs, each handled by one certificate:
+    - deep sector cells: the sector certificate;
+    - cells within distance r of an outside window: the full-set certificate, η_W;
+    - outside cells: the outside certificate, margin μ.
+  - Each cell uses one coupled certificate in all eight orientations, so its g terms cancel.
+  - The run ends cost the open-strip terms C. So outside regions of thickness at least
+    T* ≈ 2(2rη_W + C)/μ pay for themselves: about 120 today, with r = 5, η_W = 1/31, μ = 1/43, C ≈ 1.
+  - The thin ones are the walls, and need κ (B.6), or larger μ and smaller η_W.
+- **Units `113`–`120`** (B.6): κ units for the 8 distinct survivor sets among the first 10 families of
+  `109`, generated from the partial sync. Submit after `111` returns exact.
+- **Depth (4, 3) on the 69**: 0.0036023 uncoupled, 0.0016599 coupled. The 69 needs (4, 4) either way.
+
 ## 2026-12-12 (night): pure outside phases lie below ½; coupling at depth (B.2, B.3, B.4)
 
 - **Every period-2 configuration with no window in the 165 has density at most ½ − 1/86 ≈ 0.4884**
