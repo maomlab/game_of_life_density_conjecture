@@ -1,0 +1,26 @@
+{
+ "id": "strip-core-cert-A3x3p468ph",
+ "kind": "strip-union",
+ "why": "Roadmap B.13 (2026-12-13): the plain depth-4 x AC{5555, aaaa} certificate (eps3, one GPU, as unit 103) on the depth-4 core of unit 151 (165 + 468 + 29 phase classes iterated): base = the 165 with unit 103's certificate, group = the core's classes outside the 165 (group_from). Exact eta = 0 proves: every period-2 configuration with windows in the 655 classes has density <= 1/2 (with unit 151's rigorous rounds; the 165-class analog of the proxy160 theorem, every known wall family included). eta > 0: decode the fake (a wall family whose cost must be charged, B.6). Submit after 151 reaches depth 4.",
+ "params": {
+  "base_classes": "runs:strip-eps3-A3x3/union_A3x3_eps3_classes.json",
+  "base_cert": "runs:strip-eps3-A3x3/union_A3x3_eps3_exact.npz",
+  "group_from": "runs:strip-core-iter-A3x3p468ph/core_d4.classes.json",
+  "name": "core_A3x3p468ph_d4",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "words": "5555,aaaa",
+  "eps3": true
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 900,
+  "hours": 24
+ }
+}
