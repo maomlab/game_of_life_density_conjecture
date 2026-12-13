@@ -144,9 +144,13 @@ with standard axioms.
   small. Only the shallow tier prunes, and the deep tier multiplies its states. The product is 33× the
   plain depth-5 one (60× on cycles), and the LP would not fit locally (29 GB before the solve; stopped).
   For the full set the shallow tier alone is E₁ of all 3 103 classes (4.67 M skeleton states, unit
-  `110`), so **F.2 in its reset form does not solve the size problem**, whatever κ it keeps. A useful
-  two-tier skeleton must keep the deep tier's pruning away from defects. One option: reject inside the
-  sector unless the letter is a defect letter, and reset only on reading a defect window.
+  `110`), so **F.2 in its reset form does not solve the size problem**, whatever κ it keeps.
+  - The reason is structural. An automaton built on the sector cannot reject anything in configurations
+    of the larger set, since they may contain defects anywhere. In any two-tier product, all pruning
+    comes from the automaton of the larger set, and memory without pruning multiplies its graph.
+  - Deep pruning needs the deep tier on the larger window set itself, which is the size problem.
+  - So the defect problem needs either a smaller larger set (the filtered families of `109`, one at a
+    time or jointly, as in unit `111`), or a certificate form other than one skeleton product.
 - **Unit `112`** (written): the Peierls condition inside the sector, unit 103 with bonus 1/1000 on the
   31 charged classes. Exact η = 0 makes the split 134 / 31 rigorous: density ≤ ½ − f₃₁/2000 for every
   configuration with windows in the 165.
