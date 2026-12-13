@@ -37,3 +37,53 @@
   YSXSY.XS
   YSX.S.S.
 # (2026-12-13) rerun with every improvement printed and an outer timeout of 1 h per torus
+1769 forbidden window codes (/Users/maom/opt/game_of_life_density_conjecture/search/../runs/strip-eps3-A3x3/union_A3x3_eps3_classes.json), shear 0
+  7x7: density >= 24/98 (0s) ......Y/.Y...../XSX..XY/..Y.YS./..X..X./..SY.Y./XYX..XS
+  7x7: density >= 46/98 (3s) .S.S..S/.S.S.SX/XS.S.S./S..S.S./S.S.S../S.S.S.S/..S.S.S
+1769 forbidden window codes (/Users/maom/opt/game_of_life_density_conjecture/search/../runs/strip-eps3-A3x3/union_A3x3_eps3_classes.json), shear 0
+  8x8: density >= 12/128 (0s) ......../SX....../YY.....X/YYX...../XS....../......../......../........
+  8x8: density >= 14/128 (0s) .....YSY/......X./......../.....S../....S.S./.....S../......../......X.
+  8x8: density >= 18/128 (1s) ..SY..../.YXX..../..XXY.../..YS..../......../......Y./.....XSX/......Y.
+  8x8: density >= 60/128 (1s) ..Y.X.../X.Y.X.YS/XSSSSSYS/......../S.S..SSS/.SSSSS../.......S/SSSSSSSS
+  8x8: density >= 62/128 (91s) Y.SYYS.Y/Y.SYYS../SXX..X.S/.XXSSXX./YS.YY.SY/YS.YY.SY/.XXSSXX./SXX..XXS
+1769 forbidden window codes (/Users/maom/opt/game_of_life_density_conjecture/search/../runs/strip-eps3-A3x3/union_A3x3_eps3_classes.json), shear 0
+  6x10: density >= 24/120 (0s) ..XXY...../..YS...X../......SYYX/......XYYS/..SY....X./.YXX......
+  6x10: density >= 55/120 (1s) XSS.S.SY.S/..S.S.SS.X/S.S.S....S/..S.S.SS.S/.SS.S.SY.S/....S...YS
+  6x10: density >= 56/120 (2s) S.S.SS.S../S.S..S.SS./..SS.S...S/.S..S.SS.S/.XS.S.S..S/X.S.S..S.S
+  6x10: density >= 58/120 (7s) ..S.SS.S.S/YYS.S..S.S/..S.S.SS.S/SS..S.S.../..SSS..SSS/SS...S.S..
+1769 forbidden window codes (/Users/maom/opt/game_of_life_density_conjecture/search/../runs/strip-eps3-A3x3/union_A3x3_eps3_classes.json), shear 0
+  8x10: density >= 6/160 (0s) ..X......./.YSY....../..X......./........../........../........../........../..........
+  8x10: density >= 12/160 (0s) ........../........../........../........../.Y......../XXS......Y/XXY......S/Y.........
+  8x10: density >= 18/160 (1s) .......XXY/...X..YXX./..YSY..SY./...X....../........../........../........../.......YS.
+  8x10: density >= 72/160 (1s) SSSSSSSSSS/X......Y../..SS.S..YX/XS.SS.SYSS/.S....S.../YS.SS.SXSS/..S.SS..XY/Y......X..
+  8x10: density >= 73/160 (7s) S.S.S.Y.XS/Y.S.SY.SX./.YS.S.Y..S/..S.S.SS.S/S.S.S.S..S/.S.S..S.S./.S.S.S..SS/.S..S.SS..
+  8x10: density >= 74/160 (12s) ....S.S..S/SSSSS.S.../.....S.SSS/S.SS.S.S../S.S.SS..SS/.X....SS../S.XSSS..SY/YSS...S.S.
+  8x10: density >= 75/160 (19s) S.S..S.S.Y/S.S.SS.S.S/..S.S..S../SS...SS.SS/..SSS..S../S.S..S.S.S/S.S..S.S.Y/..SS.S.SY.
+  8x10: density >= 76/160 (27s) SS.S.SS.S./S..S..S.S./S.SS.S..S./S.S..S.SS./S.S.SS.S../..S..S.S.S/S.XS.S.S.S/.X.S.S..S.
+  8x10: density >= 78/160 (786s) SS.S.SS.S./XX.S.S..S./S..S.S.SS./SYYS.S..S./S..S.SS.S./SXXS.S..S./S..S.S.SS./YY.S.S..S.
+8x10: max density 78/160 = 0.4875 (lower bound, time limit); excess sum chi = -2; 12 windows outside the set (786s)
+  SS.S.SS.S.
+  XX.S.S..S.
+  S..S.S.SS.
+  SYYS.S..S.
+  S..S.SS.S.
+  SXXS.S..S.
+  S..S.S.SS.
+  YY.S.S..S.
+1769 forbidden window codes (/Users/maom/opt/game_of_life_density_conjecture/search/../runs/strip-eps3-A3x3/union_A3x3_eps3_classes.json), shear 0
+  10x10: density >= 6/200 (0s) .......XSX/........Y./........../........../........../........../........../........../........../........Y.
+  10x10: density >= 12/200 (0s) ..XXY...../..YS....../........../........../........../........../........../........../..SY....../.YXX......
+  10x10: density >= 14/200 (1s) ........../........../........../........../........../........../........../.X......../YSY..SS.../.X...SS...
+  10x10: density >= 20/200 (1s) .......X../........../........../........../.....SS.../.....SS.../........../........X./......XYYS/......SYYX
+  10x10: density >= 22/200 (1s) ..Y......./........../........../........../........../........../.....SS.../.....S.S../..Y...S.S./.XSX...SS.
+  10x10: density >= 28/200 (2s) X........./........../........../SS......../SX......../..XS....../..SS....../........../X....SS.../SY...SS..Y
+  10x10: density >= 32/200 (2s) ........../.Y......../XSX......./.Y...SS.../......S.../...SSS..../...S....../........../....S.SS../....SS.S..
+  10x10: density >= 34/200 (2s) ..X......./........../........../...SS...../..S..S..../...S.S..../....S...SS/.........S/..X...SSS./.YSY..S...
+  10x10: density >= 36/200 (7s) ........../Y....SS.../XXY..SS..S/XXS......Y/.Y......../........../........../S.....SS.S/S.....SS.S/..........
+  10x10: density >= 38/200 (8s) ....S...X./...S...YSY/...SS...X./.....S..../...SS..S../....S.SS../....S...../...SS...../........../...SS.....
+  10x10: density >= 72/200 (14s) .S....S.../SS....SSYX/Y......X../YY....XX../SSX..YSSYX/...YX...../SSS..SSSSS/...SS...../SS..S..SS./..SS....SS
+  10x10: density >= 91/200 (14s) ..Y......./SY.YS.SS../SS.SS.SS../........../SSSSSSSSSS/........../SS..S..SSS/.SSSSSSS../.........S/SSSSSSSSSS
+  10x10: density >= 92/200 (47s) ..X.Y.S..S/.XSY..S.S./SS.YSXSY.S/...S.X.Y../SS.S.S.SSS/..S.S.S.../S.S.S.S.SS/S.S.SS.S../S.S....S../SX.SSS.SS.
+  10x10: density >= 94/200 (55s) S..S..S.S./XS.S.SS.S./.S.S..S.SX/.S..S.S..S/.SS.S.SS.S/.S..S....S/.S.S.SSSSS/.S.S.S..../S..S..SSS./S.S.SS..S.
+  10x10: density >= 96/200 (89s) ...SSSSS.Y/SSS.....Y./..S.SSSS.S/.S..S..S.S/.SS.S..S.S/....SSSS.S/SSSS....S./S..S.SS.S./S..S.SS.S./SS.S....S.
+10x10: (outer timeout 1 h; best density >= 96/200 = 0.4800, lower bound)

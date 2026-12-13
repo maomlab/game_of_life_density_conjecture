@@ -46,3 +46,15 @@
   10x10: density >= 50/200 (8s) ..Y..YX..X/YX..XY..YX/Y..YX..X../..XY..YXYX/.YX..X..Y./XY..YXYX../X..X..Y..Y/..YXYX..XY/.X..Y..YX./YXYX..XY..
   10x10: density >= 52/200 (67s) ..XY..X..Y/.YS.X..YX./.X.SY..XY./..YX..Y..X/......XSSY/..YX..Y..X/.X.SY..XY./.YS.X..YX./..XY..X..Y/......YSSX
   10x10: density >= 56/200 (78s) .S.YY.S.YY/.S.XX.S.XX/YXY..YXY../........../X..XYX..XY/.YY.S.YY.S/.XX.S.XX.S/Y..YXY..YX/........../XYX..XYX..
+  10x10: density >= 60/200 (1864s) ..X.X..XSX/.Y..YSY..Y/.XSX..X.X./Y..Y.Y..YS/X.X..XSX../..YSY..Y.Y/SX..X.X..X/.Y.Y..YSY./X..XSX..X./YSY..Y.Y..
+10x10: max density 60/200 = 0.3000 (lower bound, time limit) (1865s)
+  ..X.X..XSX
+  .Y..YSY..Y
+  .XSX..X.X.
+  Y..Y.Y..YS
+  X.X..XSX..
+  ..YSY..Y.Y
+  SX..X.X..X
+  .Y.Y..YSY.
+  X..XSX..X.
+  YSY..Y.Y..

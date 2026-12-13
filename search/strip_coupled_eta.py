@@ -69,6 +69,9 @@ def drop_restart_edges(PA, sk):
     return PA
 
 
+LETTER_PHI = int(os.environ.get('LETTER_PHI') or 0)
+
+
 def build(depth, extra, names, du=None, dd=None, t0=None):
     """The coupled LP on the cycle edges of the product graph (returns a dict; used by
     search/strip_coupled_exact.py).  Columns: eta, h on cycle vertices, phi keys, g_T per window code."""
@@ -116,6 +119,20 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
     k, kk, c = PA.k[E].astype(np.int64), PA.kk[E].astype(np.int64), PA.c[E]
     gt, gb = TOP[c], BOT[c]
     keys_phi = np.unique(np.concatenate([k * 16 + gt, kk * 16 + gb]))
+    if LETTER_PHI:
+        # (2026-12-13, gauge test) LETTER_PHI=1: phi(k, g) = alpha_g, the skeleton only prunes and the
+        # potentials are those of depth 0 (plus the vertex potentials h); certificates sharing alpha switch at
+        # O(1) cost per block.  LETTER_PHI=2 / 3: phi on the last 2 / 3 pair letters (a sliding window, which
+        # synchronizes after 2 / 3 letters whatever the skeleton state)
+        vb_, va_ = PA.vb[PA.src[E]].astype(np.int64), PA.va[PA.src[E]].astype(np.int64)
+        if LETTER_PHI == 1:
+            kt_, kb_ = np.zeros_like(k), np.zeros_like(kk)
+        elif LETTER_PHI == 2:
+            kt_, kb_ = TOP[vb_], BOT[vb_]
+        else:
+            kt_, kb_ = TOP[va_] * 16 + TOP[vb_], BOT[va_] * 16 + BOT[vb_]
+        k, kk = kt_.astype(np.int64), kb_.astype(np.int64)
+        keys_phi = np.unique(np.concatenate([k * 16 + gt, kk * 16 + gb]))
     vs = np.unique(np.concatenate([PA.src[E], PA.dst[E]]))
     nh = len(vs)
     o_h, o_phi = 1, 1 + nh
