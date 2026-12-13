@@ -37,14 +37,21 @@ with standard axioms.
   - Viability hinges on the restart fakes. The restart-on-death product of the 69 has η = 0.00104 at
     depth 4, against 0 plain. The coupled version is running, and so is the uncoupled one at depth 5.
   - **Read on all 44 919 admissible windows at depth 1, the hybrid has η = 1/18** (53 920 vertices,
-    961 229 cycle rows, 9 min), against the 69's own 1/68. The optimal fake puts dual mass on six
-    outside classes (0e472, 1cee7, 0da6d, 15aad, 03a1d, 0d66b) next to sector classes (07239, 2db6d,
-    …). So interfaces read through restarts, i.e. at depth 0 on the outside side, carry large fakes.
-    For comparison, the full set at depth 0 is 1/11 uncoupled and 1/31 coupled. The coupled hybrid at
-    depth 1 is running.
+    961 229 cycle rows, 9 min), against the 69's own 1/68. The optimal fake lies **entirely in the 165** (half of its mass on the 69, half on
+    165 classes outside the 69: 0e472, 1cee7, 0da6d, 15aad, 03a1d, 0d66b, all in the 165). So it is the
+    sector read through a smaller sector's skeleton with restarts, not an interface with the outside.
+    (Corrected the same day: these six were first misread as outside classes.) For comparison, the full set at depth 0 is 1/11 uncoupled and 1/31 coupled.
+  - **Coupled, the hybrid at depth 1 gives η = 0.0207** (961 229 rows, 84 min), against the 69's own
+    2/145 = 0.0138 coupled and the full set's 1/31 = 0.032 at depth 0 coupled. Coupling takes the
+    interface gap from a factor 3.8 (1/18 against 1/68) to 1.5. The fake is spread over 281 classes, but
+    of the top 40 classes' mass 0.72 is on the 69, 0.15 on the rest of the 165 and 0.013 outside the
+    165 (026f0, 052fc). It is a sector fake. The comparison that matters is therefore the hybrid
+    with **the 165's** skeleton against the 165's own depth-1 values (0.0149 uncoupled, 0.0134 coupled);
+    running (5.9·10⁶ cycle rows).
   - **One CEGAR step** (those six classes added to the skeleton, 75 classes, K 978): η = 0.0368
     (≈ 1/27), 1 064 499 cycle rows, 13 min. The new fake is diffuse: dual mass on 305 classes, the
-    largest 0.06 (01bfc, 01bbd, 0cf69, …). Class-by-class growth of the skeleton converges slowly, and
+    largest 0.06 (01bfc, 01bbd, 0cf69, …); of the top 40 classes' mass, 0.26 is on the 69, 0.15 on the
+    rest of the 165 and 0.26 outside the 165. Class-by-class growth of the skeleton converges slowly, and
     its limit is the full set's own depth-1 η, which is at least the 165's (0.0149 uncoupled).
   - The hybrid × the four generation-relaxed depth-1 automata of all windows (139 states each) is too
     large: the product build passed 13 GB at depth 1 and was stopped.

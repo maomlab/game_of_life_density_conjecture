@@ -885,6 +885,57 @@ def unit_strip_ext_depth(params: dict, outdir: Path, log) -> dict:
     return {"window": name, "depths": rows}
 
 
+def unit_strip_coupled_eta(params: dict, outdir: Path, log) -> dict:
+    """The coupled strip LP of ``search/strip_coupled_eta.py`` (B.3, B.14; 2026-12-13), one run per job
+    {key, depth, extra (hex+hex), env}.  ``env`` sets the script's variables (SKEL_CLASSES, BASE_CLASSES,
+    COUPLE, METHOD, DUAL_CLASSES, RESTART, ...); a value "unit:PATH" is a file relative to the unit
+    directory.  PDHG methods ("hpdhg:TOL:ITER:v") run on the GPU when one is available; the value is
+    approximate (an exploration: whether eta reaches 0), claims need an exact certificate.  Each finished
+    job is a line of coupled_eta.jsonl (resumable)."""
+    root = _repo_root(params)
+    out = outdir / "coupled_eta.jsonl"
+    done = set()
+    if out.exists():
+        done = {json.loads(ln)["key"] for ln in out.read_text().splitlines() if ln.strip()}
+    res = []
+    for job in params["jobs"]:
+        key = job["key"]
+        if key in done:
+            log(f"{key}: done")
+            continue
+        env = dict(os.environ, PYTHONUNBUFFERED="1")
+        for k, v in job.get("env", {}).items():
+            v = str(v)
+            if v.startswith("unit:") and params.get("_unit_dir"):
+                v = os.path.join(params["_unit_dir"], v[5:])
+            env[k] = v
+        cmd = [sys.executable, str(root / "search" / "strip_coupled_eta.py"), str(int(job["depth"])), job.get("extra", "")]
+        t0 = time.time()
+        lines = []
+        log(f"{key}: depth {job['depth']}, env {job.get('env', {})}")
+        with subprocess.Popen(cmd, cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as p:
+            for ln in p.stdout:
+                ln = ln.rstrip()
+                if "Warn" in ln:
+                    continue
+                lines.append(ln)
+                log(f"{key}: {ln}")
+        eta = None
+        for ln in lines:
+            if ln.startswith("eta = "):
+                try:
+                    eta = float(ln.split()[2])
+                except ValueError:
+                    pass
+        rec = {"key": key, "depth": int(job["depth"]), "env": job.get("env", {}), "eta": eta,
+               "returncode": p.returncode, "seconds": time.time() - t0,
+               "lines": [ln for ln in lines if ln.startswith(("eta", "LP:", "dual", "RESTART", "SKEL", "3103", "69 "))][-12:]}
+        with open(out, "a") as fh:
+            fh.write(json.dumps(rec) + "\n")
+        res.append(rec)
+    return {"jobs": res}
+
+
 def _repo_root(params: dict) -> Path:
     here = Path.cwd()
     root = Path(params.get("root") or (here if (here / "lakefile.toml").exists()
@@ -1360,6 +1411,7 @@ KINDS = {
     "sat-cubes": unit_sat_cubes,
     "strip-cegar": unit_strip_cegar,
     "strip-ext-depth": unit_strip_ext_depth,
+    "strip-coupled-eta": unit_strip_coupled_eta,
 }
 
 
