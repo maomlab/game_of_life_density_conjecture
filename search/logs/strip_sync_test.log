@@ -1,0 +1,21 @@
+# B.11 (2026-12-13): how fast the extension skeleton of the 69 forgets a restart (search/strip_sync_test.py).
+# 300 random walks on the cycle edges of the product graph; restart from the start state at column 20;
+# letters until the restarted state equals the walk's own state (product), or the run from 20 letters back (factors).
+69 classes, depth 1: K 917, 6489 cycle edges
+product skeleton, restart vs walk state: n 300, never (> 400) 0, median 3, 90% 5, max 7
+up factor (depth 1), restart vs run from 20 letters earlier: n 300, never (> 400) 0, median 3, 90% 4, max 7
+down factor (depth 1), restart vs run from 20 letters earlier: n 300, never (> 400) 0, median 3, 90% 4, max 7
+69 classes, depth 2: K 3058, 24714 cycle edges
+product skeleton, restart vs walk state: n 300, never (> 400) 0, median 5, 90% 8, max 21
+up factor (depth 2), restart vs run from 20 letters earlier: n 300, never (> 400) 0, median 4, 90% 7, max 21
+down factor (depth 2), restart vs run from 20 letters earlier: n 300, never (> 400) 0, median 4, 90% 7, max 14
+69 classes, depth 3: K 14312, 102820 cycle edges
+product skeleton, restart vs walk state: n 300, never (> 400) 1, median 6, 90% 15, max 47
+up factor (depth 3), restart vs run from 20 letters earlier: n 300, never (> 400) 0, median 6, 90% 13, max 26
+down factor (depth 3), restart vs run from 20 letters earlier: n 300, never (> 400) 0, median 6, 90% 13, max 47
+69 classes, depth 4: K 35473, 220942 cycle edges
+product skeleton, restart vs walk state: n 300, never (> 400) 5, median 10, 90% 20, max 46
+up factor (depth 4), restart vs run from 20 letters earlier: n 300, never (> 400) 0, median 7, 90% 15, max 35
+down factor (depth 4), restart vs run from 20 letters earlier: n 300, never (> 400) 0, median 7, 90% 16, max 46
+# phi of the exact 69 depth-4 certificate (results/local/S69_depth4_exact_certificate.npz) on used entries:
+# 1st/99th percentile -0.610/+0.610 (unused entries sit at the box bound +-1000)

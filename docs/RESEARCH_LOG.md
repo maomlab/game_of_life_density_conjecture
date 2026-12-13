@@ -78,6 +78,33 @@ with standard axioms.
 - **Units `113`–`120`** (B.6): κ units for the 8 distinct survivor sets among the first 10 families of
   `109`, generated from the partial sync. Submit after `111` returns exact.
 - **Depth (4, 3) on the 69**: 0.0036023 uncoupled, 0.0016599 coupled. The 69 needs (4, 4) either way.
+- **Crude gluing costs tens per unit of perimeter, not C ≈ 1** (B.11; `search/strip_sync_test.py`,
+  `search/logs/strip_sync_test.log`).
+  - The open-strip bound λ(w) ≤ ηw + C telescopes P = Σ_j φ(k_j, u_j) + ψ from row to row, and that
+    needs the same column set in every row. In a glued configuration the run ends move with the defect
+    boundary. Then P on row i+1 must be compared on two column sets, and the skeleton run k differs
+    until it forgets where it started.
+  - Measured on the 69, restarting the skeleton at a random column of a random cycle walk, the
+    letters until the restarted state equals the walk's own state:
+
+    | depth | median | 90 % | max | never (> 400 letters) |
+    |---|---|---|---|---|
+    | 1 | 3 | 5 | 7 | 0 of 300 |
+    | 2 | 5 | 8 | 21 | 0 |
+    | 3 | 6 | 15 | 47 | 1 |
+    | 4 | 10 | 20 | 46 | 5 |
+
+  - On used entries, φ of the exact depth-4 certificate lies within ±0.61 (1st–99th percentile). So a
+    run end that moves costs about (sync length + shift) × 1 per row. That is 10–50 per unit of
+    boundary, and unbounded on the non-synchronizing walks (periodic words that never reset the state).
+  - **Consequence for B.11.** T* is of order 2 · 20 / μ ≈ 2 000 at μ = 1/43, not 120. Crude gluing pays
+    only very thick outside regions. A wall pays κ · thickness ≈ 0.05–0.1 per unit length, three
+    orders of magnitude short. So walls, junctions and the sector between nearby walls must be read
+    through by one automaton: joint certificates on 165 ∪ U, with U the cooperating classes (B.6
+    per family, then the union).
+  - The decisive number is therefore the size of the depth-4 joint core of 165 ∪ (all `109`
+    survivors), and whether it is closed. Cutting is affordable only inside thick outside phases.
+
 - **Unit `108`, first (cancelled) run, depth 1** (`runs/strip-ext-core402-d2/result.json`, partial; synced
   2026-12-12, not recorded before). On the 402-class joint core (163 of the 165 and 239 outside
   classes), at K 23 775 with 2.94·10⁶ edges, the GPU first-order solve (tolerance 10⁻⁵) gives
