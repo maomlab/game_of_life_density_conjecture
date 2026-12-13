@@ -129,6 +129,24 @@ with standard axioms.
     at depth 4 × AC.
   - Phase 2 hit its 500 000-iteration cap on this LP (KKT 6.8·10⁻⁶); phase 3 finished it in 6 144
     iterations.
+- **F.2: the reset two-tier skeleton is too large, even at 69-class scale** (`search/strip_twotier.py`;
+  `strip_group_cert.py` takes `SKEL_TABLE`). The test case is the 69-class core with defect 0x09d4e, whose
+  κ is ½ at depth 5 and 0 at depth 4. The deep tier is E₅ of the other 68 classes, wrapped in `reset`
+  (restart where the 68-automaton would reject); the shallow tier is E₂ of the 69.
+
+  | skeleton (69 classes) | K | product edges | on cycles |
+  |---|---|---|---|
+  | plain depth 5 | 79 340 | 1.54 M | 0.53 M |
+  | plain depth 6 | 176 087 | 3.95 M | 1.22 M |
+  | two-tier E₅(68)° × E₂(69) | 291 308 | 51.1 M | 31.7 M |
+
+  A reset tier keeps memory but never rejects, so it gives up the pruning that keeps the plain product
+  small. Only the shallow tier prunes, and the deep tier multiplies its states. The product is 33× the
+  plain depth-5 one (60× on cycles), and the LP would not fit locally (29 GB before the solve; stopped).
+  For the full set the shallow tier alone is E₁ of all 3 103 classes (4.67 M skeleton states, unit
+  `110`), so **F.2 in its reset form does not solve the size problem**, whatever κ it keeps. A useful
+  two-tier skeleton must keep the deep tier's pruning away from defects. One option: reject inside the
+  sector unless the letter is a defect letter, and reset only on reading a defect window.
 - **Unit `112`** (written): the Peierls condition inside the sector, unit 103 with bonus 1/1000 on the
   31 charged classes. Exact η = 0 makes the split 134 / 31 rigorous: density ≤ ½ − f₃₁/2000 for every
   configuration with windows in the 165.

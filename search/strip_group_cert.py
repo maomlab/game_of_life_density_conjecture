@@ -13,6 +13,7 @@ The base (default: the 69 classes and their exact certificate) can be any certif
 BASE_CLASSES=..._classes.json BASE_CERT=..._exact.npz.
 BONUS_CLASSES=HEX[,HEX...] BONUS_SCALE=b (2026-12-12, F.1): certify chi + (1/b) 1[window in those classes]
 (exactly: b chi + 1[X]) instead of chi, i.e. the defect cost kappa >= 1/b [SR def:kappa] (no carry-over).
+SKEL_TABLE=table.npy (2026-12-12, F.2): use a saved skeleton table for base + group (no carry-over).
 usage: python3 search/strip_group_cert.py OUT.npz CLASS_HEX[+CLASS_HEX...] [THRESH]"""
 import collections
 import json
@@ -53,9 +54,25 @@ def skel(classes, depth=DEPTH):
 
 # (2026-12-11) no carry: skip the base skeleton and the joint run (at A3 scale an hour of Python, and a
 # base certificate with a word factor is indexed by states of the word product, not of skel(base))
-NO_CARRY = bool(os.environ.get('SKIP_CARRY')) or DEPTH != 4 or bool(os.environ.get('BONUS_CLASSES'))
+NO_CARRY = (bool(os.environ.get('SKIP_CARRY')) or DEPTH != 4 or bool(os.environ.get('BONUS_CLASSES'))
+            or bool(os.environ.get('SKEL_TABLE')))
 T0 = None if NO_CARRY else skel(base, 4)[2]
-W, sk, T = skel(base + group)
+if os.environ.get('SKEL_TABLE'):
+    # (2026-12-12, F.2) a saved skeleton table (int32 K x 16, -1 = reject) for exactly base + group, e.g. the
+    # two-tier skeleton of search/strip_twotier.py; DEPTH is then ignored
+    W = np.intersect1d(pairwin.class_members(base + group), adm)
+    _T = np.load(os.environ['SKEL_TABLE'])
+
+    def _tfn(s, g):
+        if s == S.DEAD:
+            return S.DEAD
+        t = int(_T[s, g])
+        return S.DEAD if t < 0 else t
+    sk = S.Skeleton(_tfn, 0, 'table')
+    T = S.skeleton_table(sk)
+    print(f'SKEL_TABLE {os.environ["SKEL_TABLE"]}: K {sk.K}', flush=True)
+else:
+    W, sk, T = skel(base + group)
 if os.environ.get('WORDS'):   # (2026-12-11, R.2) memory-only refinement by an Aho-Corasick word automaton
     sk = S.with_words_env(sk)
     T = S.skeleton_table(sk)
