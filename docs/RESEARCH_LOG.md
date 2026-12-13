@@ -159,7 +159,7 @@ with standard axioms.
     | 1 | 6 490 | 6 490 | 6 495 | 1/68 | 1/68 | 1/68 |
     | 2 | 24 714 | 25 190 | 25 198 | 1/77 | 1/77 | 1/77 |
     | 3 | 102 822 | 127 602 | 131 747 | 1/179 | 1/179 | 1/179 |
-    | 4 | 220 942 | 326 368 | | 0 | running | |
+    | 4 | 220 942 | 326 368 | | 0 | **0.00104** | |
 
   - **The free product reads the same classes on cycles as the plain product**
     (`CLASSES_ON_CYCLES=1`): on the 191-class depth-1 core of 69 + 239 at depth 2, both have 169. The
@@ -167,7 +167,27 @@ with standard axioms.
     there too (0 violations; also the 160-class proxy core at depth 3, K 67 437). So iterated core
     rounds computed with plain products are rigorous for restart-tolerant certificates, and the depth
     may grow from round to round.
-  - If η stays 0 at depth 4, the iterated core reduction becomes a theorem. Every configuration then
+  - **At depth 4 restarts open a fake: η = 0.00104 uncoupled on the restart-on-death product (98
+    min), where the plain product is exactly 0.** The extra state labelings (a run that restarted and
+    then follows a periodic word in another phase of the skeleton) let a circulation balance its
+    top and bottom statistics, which the plain product forbids. Coupled, with the fake's classes, is
+    running.
+  - **The exact object.** Cuts let both runs continue through a window outside the set, so post-cut
+    state pairs come from histories that read outside windows. The free-product closure, which mixes
+    states found on cycle vertices, is only an approximation. Exact: the restart product built over
+    *all* admissible windows (`search/strip_cut_product.py`), with only genuine edges (window in the
+    set, no restart) allowed on cycles.
+
+    | depth | vertices | step edges (restart / cut) | genuine cycle edges | η |
+    |---|---|---|---|---|
+    | 1 | 53 920 | 1.02·10⁶ (818 027 / 151 855) | 6 518 | 1/68 |
+    | 2 | 206 957 | 4.74·10⁶ (3.99·10⁶ / 462 666) | 25 191 | 1/77 |
+    | 3 | 1 235 803 | 2.81·10⁷ (2.46·10⁷ / 1.80·10⁶) | 130 996 | running |
+
+  - The exact restart-tolerant pipeline works (`RESTART=1` in `strip_coupled_eta.py`,
+    `strip_coupled_exact.py` and `strip_coupled_check.py`, the checker rebuilding the restart
+    product independently): the 69 at depth 2, η ≤ 1/77, certified over 135 519 non-restart step edges.
+  - If η can be brought back to 0 at depth 4, the iterated core reduction becomes a theorem. Every configuration then
     reduces to the final core's restart-tolerant product at depth 4, whose components are independent
     LPs, and no gluing is needed.
 - **With phases added, the phases separate from the sector at depth 4**
