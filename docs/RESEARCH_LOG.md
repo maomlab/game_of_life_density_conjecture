@@ -69,6 +69,18 @@ with standard axioms.
   - At depth 0 the full set and the 165 have the same η, both uncoupled and coupled. So the outside
     classes add no fake at depth 0 beyond the sector's, and the outside-only set alone is below ½.
   - Running: 69 + 03512 at depth 4 coupled, and the exact coupled certificate for 69 + 0caed at depth 4.
+- **The family decodes are complete** (`search/strip_family_decode.py` at depth 3 on 165 + family, 19
+  families, the two shortest cycles of each, drawn as bands; `search/logs/strip_family_decode_A3x3_d3.txt`).
+  - Apart from 0064b + 0385c (genuine but costly, entry of 2026-12-12 afternoon), no band is genuine,
+    so there is no A4 candidate among the families.
+  - **Every band with positive middle-row excess that was decided is unreachable**: no doubly periodic
+    configuration of that horizontal period, or of its tested multiples, contains it. These are
+    03516 + 0d769 (+6, +3), 05a6c + 28b47 (+2, +9), 02659 + 0d26d (+4), 0389c + 0d56a (+3) and
+    01f2c + 08f67 (+1), the last also inside 01abc + 01f2c + 08f67. So these are depth-3 fakes.
+  - Undecided (the reach table overflows): 03b1c + 09d6e (p = 14, both −2);
+    05aad + 08b75 (p = 18, −10); 0381d + 0a855 + 0d4ea (p = 35, −5); and **016ba + 05aad + 08b75 at
+    p = 23 with excess +2**, the one undecided band above 0. Its family survives depth 4 (unit `109`),
+    so its κ unit (B.6) settles it.
 
 ## 2026-12-12 (evening): the beyond-sector note [BS]; outside phases; coupling at depth (B.*)
 

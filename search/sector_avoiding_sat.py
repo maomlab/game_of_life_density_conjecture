@@ -3,7 +3,7 @@ class set (default: the 165 certified classes), by SAT (CaDiCaL) with a cardinal
 cells of both generations, raised until UNSAT.  "Outside phases" ([BS conj:thin] is false: they exist,
 `sector_avoiding_tori.py`); this measures how close to density 1/2 they come.
 
-usage: [SHEAR=s] [CLASSES=...json] [TLIM=seconds] python3 search/sector_avoiding_sat.py RxC [RxC ...]"""
+usage: [DEFECT=1] [SHEAR=s] [CLASSES=...json] [TLIM=seconds] python3 search/sector_avoiding_sat.py RxC [RxC ...]"""
 import json
 import os
 import sys
@@ -18,6 +18,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 from gol_density import pairwin  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
+# (2026-12-12, B.9 / Peierls evidence) DEFECT=1: forbid the set at the origin only, i.e. the densest
+# configuration with at least one window outside it (the cheapest defect on the torus)
+DEFECT = bool(os.environ.get('DEFECT'))
 
 
 def forbidden_codes(cf):
@@ -51,6 +54,8 @@ def solve(R, C, shear, forb, tlim):
             # no window of the class set centred here: bit (i, j, t) of a code is the cell at row
             # offset j, column offset i (pairwin.window_codes)
             bl = [(pairwin.bit_index(i, j, t), X(r + j, c + i, t)) for (i, j, t) in pairwin.PAIR]
+            if DEFECT and (r, c) != (0, 0):
+                continue
             for code in forb:
                 cl.append([(-v if (code >> b) & 1 else v) for b, v in bl])
     live = [x[(r, c, t)] for r in range(R) for c in range(C) for t in (0, 1)]
@@ -88,7 +93,21 @@ def main():
         if best is None:
             print(f'{R}x{C}: no configuration avoids the set ({time.time() - t0:.0f}s)', flush=True)
             continue
-        print(f'{R}x{C}: max density {best}/{2 * N} = {best / (2 * N):.4f}{"" if exact else " (lower bound, time limit)"} '
+        extra = ''
+        if DEFECT:
+            fs = set(forb)
+            G = [[[A[r][c][t] for c in range(C)] for r in range(R)] for t in (0, 1)]
+            nout = 0
+            for r in range(R):
+                for c in range(C):
+                    code = 0
+                    for (i, j, t) in pairwin.PAIR:
+                        q, r0 = divmod(r + j, R)
+                        if G[t][r0][(c + i - q * shear) % C]:
+                            code |= 1 << pairwin.bit_index(i, j, t)
+                    nout += code not in fs
+            extra = f'; excess sum chi = {best - N}; {nout} windows outside the set'
+        print(f'{R}x{C}: max density {best}/{2 * N} = {best / (2 * N):.4f}{"" if exact else " (lower bound, time limit)"}{extra} '
               f'({time.time() - t0:.0f}s)', flush=True)
         for row in A:
             print('  ' + ''.join('S' if a and b else 'X' if a else 'Y' if b else '.' for a, b in row), flush=True)

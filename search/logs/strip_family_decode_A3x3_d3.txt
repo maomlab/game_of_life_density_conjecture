@@ -168,3 +168,23 @@ family 0x01abc,0x01f2c,0x08f67 depth 3 period 16 reads 01f2c,08f67 middle-row ex
   .S.S..aaSb.SSS.S
   .S.SbbS.S.S....S
   p=16: reach=53 unreachable; p=32: reach=1297 unreachable
+family 0x0381d,0x0a855,0x0d4ea depth 3 period 33 reads 0381d,0a855,0d4ea middle-row excess -4
+  ..SSS.aS.S.aSbSa.bbSaSbb...bb.SSS
+  ..S..S.S.S.Sb.S.Sbb...bbSaSb.S..S
+  ...S..S..S.b..S.S.SSSSS.a.S.S..S.
+  p=33: reach=5332 unreachable
+family 0x0381d,0x0a855,0x0d4ea depth 3 period 35 reads 0381d,0a855,0d4ea middle-row excess -5
+  .S.S.S...S.S.....SSS.aS.SaaS.S.S..S
+  .....SS.SS...SS.S...S.S.S..S.S.SaaS
+  ....S....S..SS...SS..S..SbbS.S.S..S
+  p=35: reach>67105259 overflow
+family 0x08dd7,0x08fe6,0x0cb69 depth 3 period 25 reads 08dd7,08fe6,0cb69 middle-row excess -3
+  a.bbSaaSbSaSSbS.S.S.....a
+  aSbb.a......b.aaSb.SSSSS.
+  .S.SaSSbSaSbbSaa.bb.....S
+  p=25: reach=105 unreachable
+family 0x08dd7,0x08fe6,0x0cb69 depth 3 period 27 reads 08dd7,08fe6,0cb69 middle-row excess -6
+  aSb.aaSbbSaSbSSaS.S.S..SSS.
+  .S.Saa.b......a.bbSa.SSS..S
+  .S.S.SbSSaSbSaaSbb.aa.....S
+  p=27: reach=637 unreachable
