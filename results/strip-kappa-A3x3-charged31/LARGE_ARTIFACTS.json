@@ -1,0 +1,20 @@
+[
+ {
+  "file": "kappa_A3x3_charged31.npz",
+  "bytes": 7430795740,
+  "sha256": "6a6e865b546fd1d36f54e56b6144cdfafbe1008634ffa33832b0324d7d70ac47",
+  "location": "/Users/maom/opt/game_of_life_density_conjecture/runs/strip-kappa-A3x3-charged31/kappa_A3x3_charged31.npz"
+ },
+ {
+  "file": "kappa_A3x3_charged31_exact.npz",
+  "bytes": 72340261,
+  "sha256": "7a51955fc202745a32625ea6ca7dd5aa9b924ea8fb8467291776a7aafa5a422c",
+  "location": "/Users/maom/opt/game_of_life_density_conjecture/runs/strip-kappa-A3x3-charged31/kappa_A3x3_charged31_exact.npz"
+ },
+ {
+  "file": "kappa_A3x3_charged31_lpx.npy",
+  "bytes": 1973244896,
+  "sha256": "1d383442088bdbadfeadc64e5ec2c05725405a37c643f4d4ccd226656ed0171b",
+  "location": "/Users/maom/opt/game_of_life_density_conjecture/runs/strip-kappa-A3x3-charged31/kappa_A3x3_charged31_lpx.npy"
+ }
+]

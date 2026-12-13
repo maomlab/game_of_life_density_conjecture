@@ -120,9 +120,9 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
         # (2026-12-13, B.13) restart-tolerant: run the skeleton with restart-on-death and drop the restart
         # edges before the cycle test (restarts happen boundedly often per row); see search/strip_restart_product.py
         sk = restart_skeleton(sk)
-    S.skeleton_table(sk)
+    tab_ = S.skeleton_table(sk)
     PA = S.build_product_arrays(W, sk)
-    extra_ret = {}
+    extra_ret = {'tab': tab_}
     if os.environ.get('RESTART'):
         PA = drop_restart_edges(PA, sk)
         if os.environ.get('DUAL_RESTART'):

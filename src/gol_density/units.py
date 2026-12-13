@@ -936,6 +936,36 @@ def unit_strip_coupled_eta(params: dict, outdir: Path, log) -> dict:
     return {"jobs": res}
 
 
+def unit_strip_bf_check(params: dict, outdir: Path, log) -> dict:
+    """Independent check of an exact strip certificate (2026-12-13): ``search/strip_bf_check.py``, an integer
+    Bellman-Ford in numpy over every step edge of the product (no SCC restriction, no cycle_mean.c, no warm
+    start).  Params: classes, cert ("runs:<unit id>/<file>" or a repo path), words, depth, bonus_classes
+    (comma-separated hex), bonus_scale, max_sweeps.  The certificate holds iff a fixed point is reached."""
+    root = _repo_root(params)
+
+    def resolve(path):
+        return str(outdir.parent / path[5:]) if path.startswith("runs:") else str(root / path)
+    env = dict(os.environ, PYTHONUNBUFFERED="1", DEPTH=str(params.get("depth", 4)))
+    if params.get("words"):
+        env["WORDS"] = params["words"]
+    if params.get("bonus_classes"):
+        env["BONUS_CLASSES"] = params["bonus_classes"]
+        env["BONUS_SCALE"] = str(params.get("bonus_scale", 1))
+    cmd = [sys.executable, str(root / "search" / "strip_bf_check.py"), resolve(params["classes"]),
+           resolve(params["cert"]), str(params.get("max_sweeps", 100000))]
+    log(" ".join(cmd[1:]))
+    lines = []
+    with subprocess.Popen(cmd, cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as p:
+        for ln in p.stdout:
+            ln = ln.rstrip()
+            if "Warn" in ln:
+                continue
+            lines.append(ln)
+            log(ln)
+    ok = p.returncode == 0 and any("CERTIFIED" in ln for ln in lines)
+    return {"certified": ok, "returncode": p.returncode, "tail": lines[-8:]}
+
+
 def _repo_root(params: dict) -> Path:
     here = Path.cwd()
     root = Path(params.get("root") or (here if (here / "lakefile.toml").exists()
@@ -1414,6 +1444,7 @@ KINDS = {
     "strip-cegar": unit_strip_cegar,
     "strip-ext-depth": unit_strip_ext_depth,
     "strip-coupled-eta": unit_strip_coupled_eta,
+    "strip-bf-check": unit_strip_bf_check,
 }
 
 

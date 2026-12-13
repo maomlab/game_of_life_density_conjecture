@@ -1,0 +1,51 @@
+host lh2500.arc-ts.umich.edu; job 28324243; commit f09b6b9506f96089502bb59022396ce8a2c223c2; started 2026-12-13T17:12:03Z
+[       0s] unit strip-kappa-A3x3-charged31 (strip-union) started
+[       0s] job deadline in 24.0 h
+[     744s] WORDS 5555,aaaa: K 3761520
+[     744s] 3 classes, 1769 windows, K 3761520: 0 states with one old partner (740s)
+[     745s] carried-over phi: exact eta = 0 False (740s)
+[    1631s] BONUS: chi + 1/1000 on 476197087 of 1279951798 window edges (classes 0x0,0x201,0x402,0x603,0xa05,0x140a,0x17f4,0x180c,0x19ad,0x1e0f,0x2613,0x2699,0x2a15,0x381c,0x5028,0x562b,0x5a2d,0x8844,0x8bba,0x8e47,0x8fa3,0x9c4e,0x9d4e,0xa854,0xac56,0xca65,0xcc66,0x156ab,0x1dcee,0x28b45,0x28f47): eta = 0 proves kappa >= 1/1000
+[    2258s] restricted LP (16768055 free letter potentials): skipped (2254s)
+[    2372s]   SCC_ONLY: 1065019872 of 1506324701 edges on cycles
+[    3904s]   SYM: {'nvar': 246655596, 'nred': 117640255, 'rows': 1065019873, 'rows_red': 504672531, 'phi_zero': 4029, 'psi_zero': 1760, 'fixed_s': 3450118, 'fixed_v': 1714}
+[    4176s] [eps3     105s] 504672531 folded rows, 106115663 free columns, 2017513581 nonzeros; storage torch.int32 / torch.float32
+[    5084s] [eps3    1013s] phase 1  pdhg it    4672  kkt 3.58e+00  primal -50455.026273963  dual -50490.221193818  pres 1.2e-01 dres 3.6e+00  eta 1.26e+00 omega 5.22e-01  restarts 9  0.194s/it  908s
+[    5782s] [eps3    1710s] phase 1: 8192 iterations, KKT 1.68e+00; 3366774 rows with slack < 100 eps (min slack -1.5e-02)
+[    6115s] [eps3    2044s] phase 2  pdhg it  159808  kkt 3.95e-10  primal -33.349150000  dual -33.349150000  pres 7.4e-13 dres 4.0e-10  eta 1.11e+00 omega 6.22e+02  restarts 32  0.002s/it  327s
+[    6116s] [eps3    2044s] phase 2 (round 0): 159808 iterations, KKT 3.95e-10 on 3366774 rows (+3366774) x 6205895 columns; T^ 31859 rows, band 0, min slack -3.8e-13
+[    6130s] [eps3    2058s] phase 2 point on all rows: max |T^ residual| 3.82e-08 eps2, min slack off T^ -15289.765 eps2
+[    6392s] [eps3    2320s] phase 2  pdhg it  123200  kkt 9.72e-10  primal -33.684370000  dual -33.684370000  pres 1.0e-13 dres 9.7e-10  eta 1.11e+00 omega 3.30e+04  restarts 28  0.002s/it  256s
+[    6392s] [eps3    2320s] phase 2 (round 1): 123200 iterations, KKT 9.72e-10 on 3402827 rows (+36053) x 6243428 columns; T^ 34390 rows, band 0, min slack -3.7e-15
+[    6406s] [eps3    2334s] phase 2 point on all rows: max |T^ residual| 4.88e-10 eps2, min slack off T^ -7753.894 eps2
+[    6586s] [eps3    2515s] phase 2  pdhg it   82944  kkt 9.19e-10  primal -33.746200000  dual -33.746199998  pres 9.3e-14 dres 9.2e-10  eta 1.20e+00 omega 2.36e+04  restarts 30  0.002s/it  176s
+[    6586s] [eps3    2515s] phase 2 (round 2): 82944 iterations, KKT 9.19e-10 on 3410161 rows (+7334) x 6251496 columns; T^ 35541 rows, band 0, min slack -4.9e-15
+[    6601s] [eps3    2530s] phase 2 point on all rows: max |T^ residual| 5.55e-10 eps2, min slack off T^ -1414.052 eps2
+[    6719s] [eps3    2647s] phase 2  pdhg it   51520  kkt 8.96e-10  primal -33.749670000  dual -33.749670001  pres 7.7e-14 dres 9.0e-10  eta 1.11e+00 omega 2.33e+04  restarts 29  0.002s/it  113s
+[    6719s] [eps3    2648s] phase 2 (round 3): 51520 iterations, KKT 8.96e-10 on 3410514 rows (+353) x 6251942 columns; T^ 35547 rows, band 0, min slack -3.3e-15
+[    6733s] [eps3    2662s] phase 2 point on all rows: max |T^ residual| 3.55e-10 eps2, min slack off T^ 1.000 eps2
+[    6735s]   eps3: {'it1': 8192, 'it2': 51520, 'it3': 0, 'C': 3410514, 'T': 35547, 'eps': 1e-05, 'rounds2': 4, 'seconds': 2662.5232260227203}
+[    6752s] center LP (eta = 0, zero objective): eps3 (6748s)
+[    6806s]   slack on checked step edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: [101261, 101261, 101261, 101589] of 1065019872; min -3.33e-15
+[    7899s] 1279951798 interior edges; dual > 0.5: 101261; reduced cost on them: max 3.87e-12; edges with reduced cost < 1e-6: 48259472
+[    8017s] exact check on 1065019872 of 1279952611 step edges (those on cycles)
+[    8037s] system: 101261 equations, 57515 h unknowns, 26319 phi unknowns (350s)
+[    8039s]   mod-p elimination: 5000 pivots, max row 106 (1s)
+[    8039s]   mod-p elimination: 10000 pivots, max row 106 (1s)
+[    8040s]   mod-p elimination: 15000 pivots, max row 106 (2s)
+[    8040s]   mod-p elimination: 20000 pivots, max row 117 (2s)
+[    8040s]   mod-p elimination: 25000 pivots, max row 226 (2s)
+[    8040s]   mod-p elimination: 30000 pivots, max row 320 (2s)
+[    8041s]   mod-p elimination: 35000 pivots, max row 393 (3s)
+[    8041s]   mod-p elimination: 40000 pivots, max row 411 (3s)
+[    8041s]   mod-p elimination: 45000 pivots, max row 429 (3s)
+[    8041s]   mod-p elimination: 50000 pivots, max row 467 (4s)
+[    8042s]   mod-p elimination: 55000 pivots, max row 519 (4s)
+[    8042s]   mod-p elimination: 60000 pivots, max row 569 (4s)
+[    8043s]   mod-p elimination: 65000 pivots, max row 569 (5s)
+[    8043s] rank 65616 (h pivots 56046, phi pivots 9570); max row length 569 (355s)
+[    8063s] exact solve done: common denominator 2^26.0; max |change| on T^ letters 4.18e-07 (376s)
+[    8166s] round 0: |T^| = 101261; EXACT slack 0 = 0.000e+00 (target 0; certified True) (478s)
+[    8172s] EXACT certificate with eta = 0 found and saved
+[    8191s] unit finished: ok = True, complete = True (8191s)
+ok
+unit state: complete (exit code 0); finished 2026-12-13T19:28:52Z

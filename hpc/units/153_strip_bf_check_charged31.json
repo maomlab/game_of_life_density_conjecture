@@ -1,0 +1,20 @@
+{
+ "id": "strip-bf-check-charged31",
+ "kind": "strip-bf-check",
+ "why": "Roadmap F.1' (2026-12-13): unit 112 (strip-kappa-A3x3-charged31) certified exact eta = 0 for chi + (1/1000) 1[31 charged classes] on the 165 at depth 4 x AC{5555, aaaa} (round 0, exact slack 0 on all 1 065 019 872 cycle edges; the in-pipeline check). This is the independent check: search/strip_bf_check.py, integer Bellman-Ford in numpy over all ~1.28e9 step edges with weights 1000 chi + 1[X] (no SCC restriction, no cycle_mean.c, no warm start), as for the 0db6d and 09d4e bonus certificates locally. A fixed point proves: every configuration with windows in the 165 has density <= 1/2 - f/2000, f the frequency of the 31 classes (the Peierls condition inside the sector; the ground-state classes are exactly the other 134). Memory: the product arrays plus int64 src/dst/weights, ~100-150 GB; ~150 sweeps of np.maximum.at, est. 2-6 h.",
+ "params": {
+  "classes": "runs:strip-kappa-A3x3-charged31/kappa_A3x3_charged31_classes.json",
+  "cert": "runs:strip-kappa-A3x3-charged31/kappa_A3x3_charged31_exact.npz",
+  "words": "5555,aaaa",
+  "depth": 4,
+  "bonus_classes": "0x00000,0x00201,0x00402,0x00603,0x00a05,0x0140a,0x017f4,0x0180c,0x019ad,0x01e0f,0x02613,0x02699,0x02a15,0x0381c,0x05028,0x0562b,0x05a2d,0x08844,0x08bba,0x08e47,0x08fa3,0x09c4e,0x09d4e,0x0a854,0x0ac56,0x0ca65,0x0cc66,0x156ab,0x1dcee,0x28b45,0x28f47",
+  "bonus_scale": 1000,
+  "max_sweeps": 3000
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 4,
+  "mem_gb": 400,
+  "hours": 12
+ }
+}

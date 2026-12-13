@@ -8,6 +8,39 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-13 (late night): the Peierls condition inside the sector; gauge conditions for cuts
+
+- **Unit `112`: the sector's ground-state set is G = 134, rigorously** (job 28324243, 2.3 h on one H200;
+  `runs/strip-kappa-A3x3-charged31/`). Unit 103's LP (the 165 at depth 4 × AC{5555, aaaa}) with
+  excess χ + (1/1000)·1[window in the 31 classes outside G] (27 static/complementary fillers of `base`,
+  09d4e, 019ad, 02699, 08fa3; bonus on 476 197 087 of 1 279 951 798 window edges).
+  - eps3: phase 2 converges in 4 rounds of row generation (C 3.37 → 3.41 M rows); exact rounding in
+    round 0, |T̂| = 101 261 (the same count as unit 103), rank 65 616, denominator 2²⁶, **exact slack 0
+    on all 1 065 019 872 cycle edges**.
+  - So every configuration with windows in the 165 has density ≤ ½ − f/2000, f the frequency of the
+    31 classes' windows. With the 134 explicit oscillators: **the classes that occur at density ½ in
+    the sector are exactly the 134** ([BS conj:peierls] with zero set G, inside the sector).
+  - Independent check: unit `153` (new kind `strip-bf-check`, `search/strip_bf_check.py` on the
+    cluster); tested locally on the κ₆₉(09d4e) = ½ certificate (277 sweeps, 1.02 M step edges).
+- **The restart fake is a balance defect, not a restart cycle.** The restart product of the 69 at
+  depth 4 (η = 0.00104) puts 95 % of its optimal dual mass on edges leaving plain-product vertices,
+  and 5 % on vertices that only restarts reach. Restart-only vertices form their own strongly connected
+  components, so the fake is a combination of plain cycles that is unbalanced in its φ usage (top
+  role against bottom role) and a little restart-only mass that rebalances it. The plain LP has no such
+  rebalancing, hence η = 0 there.
+- **Gauge conditions for cuts** (`search/strip_gauge_lp.py`). A cut restarts row pair u at a
+  row-dependent column. In strip row (u, u+1) the plain LP applies from the later cut, so u is read by
+  two runs started at different columns: V1 (top role) and V2 (bottom role). The strip sums then
+  telescope up to Σ φ(V2) − Σ φ(V1), with this sign. After transients, V1 uses top-role cycle pairs and
+  V2 bottom-role ones, so the cost is bounded iff every cycle of that restricted pair product has
+  φ(V2) − φ(V1) sum ≤ 0. Equivalently, ψ on pairs with φ(k2, g) − φ(k1, g) ≤ ψ(p) − ψ(p′) (one-sided;
+  `GAUGE=eq` asks for equalities). Pairs are those reachable from (k, start) and (start, k) for every
+  state k, a superset of what occurs.
+  - Phase-split cycles are common. The 69's skeleton has 26 556 off-diagonal pairs on cycles at
+    depth 4, in 758 components, touching half of the bulk states (`search/strip_gauge_pairs.py`).
+  - On the 69: free at depths 1 and 2 (1/68, 1/77, plain values). **Depth 3: 0.006452 one-sided,
+    0.006471 two-sided, against the plain 1/179 = 0.005587.** Depth 4 (plain 0) is solving.
+
 ## 2026-12-13 (night): the 160-class proxy is certified; a sector skeleton read on every window
 
 - **The 160-class proxy core has an exact certificate with η = 0 at depth 4**

@@ -461,7 +461,7 @@ def _pdhg(c, A, b, lo, hi, method, x0=None):
                            x=x, ineqlin=SimpleNamespace(marginals=-mu))
 
 
-def _linprog(c, A, b, lo, hi, method, x0=None):
+def _linprog(c, A, b, lo, hi, method, x0=None, row_lo=None):
     """min c x s.t. A x <= b, lo <= x <= hi.  ``method`` is a scipy HiGHS method, or
     'highspy-ipm' (interior point without crossover) / 'highspy-pdlp' (first-order), which call
     HiGHS directly and skip the crossover that dominates large strip LPs.  Returns an object with
@@ -500,7 +500,9 @@ def _linprog(c, A, b, lo, hi, method, x0=None):
     lp.col_cost_ = np.asarray(c, float)
     lp.col_lower_ = np.asarray(lo, float)
     lp.col_upper_ = np.asarray(hi, float)
-    lp.row_lower_ = np.full(A.shape[0], -highspy.kHighsInf)
+    # row_lo (2026-12-13): lower row bounds, e.g. equalities (row_lo = b) without paired inequalities
+    lp.row_lower_ = (np.full(A.shape[0], -highspy.kHighsInf) if row_lo is None
+                     else np.where(np.isfinite(row_lo), row_lo, -highspy.kHighsInf).astype(float))
     lp.row_upper_ = np.asarray(b, float)
     lp.a_matrix_.format_ = highspy.MatrixFormat.kRowwise
     lp.a_matrix_.start_ = A.indptr.astype(np.int32)
