@@ -1,0 +1,12 @@
+# B.2/B.4 the density of configurations with no window in the 165: coupled strip LP on the 2938 outside classes (search/strip_coupled_exact.py), 2026-12-12. Floating: depth 0 uncoupled eta = 1/13, coupled -0.0237187
+== outside only (2938 classes), depth 0, rot,flip, ETA = -1/43
+2938 classes, 43150 windows, depth (0,0): K 1, 5894 vertices, 91294 edges, 41384 on cycles (1s)
+LP: 41384 rows, 89158 columns, coupling ['rot', 'flip'] (1s)
+centre LP (eta = -1/43, zero objective): Optimal (55s)
+  slack on cycle edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: [0, 0, 0, 0] of 41384; min 8.51e-05
+  system: 0 equations, 0 h unknowns, 0 phi/g unknowns (55s)
+  rank 0; max row length 0 (55s)
+  exact solve: common denominator 2^29.4 (55s)
+round 0: |T^| = 0; exact max cycle mean 0 (in units of 1/D), certified True (55s)
+independent potential check on 41384 cycle edges: PASS
+EXACT coupled certificate (eta <= -1/43) saved to results/local/outside2938_depth0_coupled_eta-1_43_exact.npz

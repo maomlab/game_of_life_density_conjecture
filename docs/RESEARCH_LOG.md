@@ -8,6 +8,68 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-12 (night): pure outside phases lie below ½; coupling at depth (B.2, B.3, B.4)
+
+- **Every period-2 configuration with no window in the 165 has density at most ½ − 1/86 ≈ 0.4884**
+  (exact, computer-assisted).
+  - Certificate: the coupled strip LP (rot, flip) on the 2 938 outside classes at depth 0 (no
+    skeleton), certified at η = −1/43. The floating optimum is −0.0237187; uncoupled it is +1/13, so
+    coupling is what makes it negative.
+  - `search/strip_coupled_exact.py`: centre LP at the target η, tight-set rounding with the g columns
+    as unknowns, integer weights, `csrc/cycle_mean` with a warm start, then a potential check in Python
+    integers (41 384 cycle edges, PASS).
+  - `search/strip_coupled_check.py` is independent of the LP assembly. It rebuilds every step edge,
+    recomputes the window codes from the letters, χ from the window centre and both coupling tables,
+    and runs integer Bellman–Ford from 0: certified after 24 sweeps. With η = −2/43 it is not certified
+    (control).
+  - Files: `results/local/outside2938_depth0_coupled_eta-1_43_exact.npz`, `search/logs/strip_coupled_outside.log`.
+  - **Soundness of coupling, finite form.** Take a configuration x whose windows lie in a D4-closed set,
+    and a box Q. For each σ ∈ D4, the uncoupled strip inequality holds for σx on σQ, with excess
+    χ + Σ_T (g_T∘T − g_T). Summing over the eight σ, the g terms cancel along the D4 orbit of each
+    window (σ ↦ Tσ permutes D4), and χ is D4-invariant. So a coupled certificate bounds every
+    configuration, as an uncoupled one does (B.10: Lean).
+  - **Meaning for the programme.** Regions of pure outside phase pay at least 1/43 per cell in χ. This
+    is the outside half of a Peierls argument. What remains are the walls between the sector and the
+    outside, kind (b) of section 4c, and their defect costs (B.6).
+- **Dense outside phases (B.2)** (`search/sector_avoiding_sat.py`, `search/logs/sector_avoiding_sat.log`).
+  SAT with CaDiCaL and a sequential-counter bound on the live cells of both generations, raised until
+  UNSAT. It agrees with brute force on 4 × 4, 4 × 6 and 5 × 6 (0.25, 0.25, 4/15).
+  - Densest avoiders found:
+
+    | torus | density |
+    |---|---|
+    | 6 × 6 | 32/72 = 4/9 |
+    | 6 × 8 | 40/96 = 5/12 |
+    | 7 × 7 | 24/98 = 12/49 |
+
+    Larger tori are running.
+  - The 6 × 6 phase, rows `X.YY.X` / `S.SS.S` / `Y.XX.Y` / `.S..S.` / `YSXXSY` / `S..S..` (S stator, X
+    gen-0 only, Y gen-1 only), has 12 rotor cells and uses 15 classes, none in the 165. It was checked
+    independently with B3/S23 in both directions.
+  - So the supremum density of the outside phases lies in [4/9, ½ − 1/86].
+- **Coupling at depth (B.3)** (`search/strip_coupled_eta.py`, `search/logs/strip_coupled_eta.log`;
+  rot + flip, rows on cycle edges):
+
+  | window set | depth | uncoupled η | coupled η |
+  |---|---|---|---|
+  | 69 | 1 | 1/68 | 2/145 (−6 %) |
+  | 69 | 2 | 1/77 | 0.010941 (−16 %) |
+  | 69 | (3, 3) | 1/179 | 0.0037957 (−32 %) |
+  | 69 + 0caed | 4 | 2.26·10⁻⁴ | 7.6·10⁻¹¹ (zero) |
+  | full set (3 103) | 0 | 1/11 | 1/31 |
+  | the 165 | 0 | 1/11 | 1/31 |
+  | outside only (2 938) | 0 | 1/13 | −0.0237 |
+
+  - 0caed's fake at depth 4 is vertical: horizontal bands with no vertical stacking (entry of
+    2026-12-11). A coupled fake must have D4-invariant window statistics, so coupling removes it one
+    depth early; uncoupled, it needed depth 5.
+  - The sector's own fakes survive at depth 3. The gain grows with depth (6, 16, 32 %) but does not
+    reach a full depth step. η grows with the class set, so A3 at depth 3 coupled is at least 0.0038,
+    and the retest needs no run.
+  - At depth 0 the full set and the 165 have the same η, both uncoupled and coupled. So the outside
+    classes add no fake at depth 0 beyond the sector's, and the outside-only set alone is below ½.
+  - Running: 69 + 03512 at depth 4 coupled, and the exact coupled certificate for 69 + 0caed at depth 4.
+
 ## 2026-12-12 (evening): the beyond-sector note [BS]; outside phases; coupling at depth (B.*)
 
 - **[BS] read and checked** (`paper/period2_07_beyond_sector_roadmap/`, against `efee692`); the

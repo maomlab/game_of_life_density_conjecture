@@ -39,12 +39,13 @@ def edge_window_codes(PA, W):
     return hx, code
 
 
-def main():
-    t0 = time.time()
-    depth = int(sys.argv[1])
-    du, dd = int(os.environ.get('DU', depth)), int(os.environ.get('DD', depth))
+def build(depth, extra, names, du=None, dd=None, t0=None):
+    """The coupled LP on the cycle edges of the product graph (returns a dict; used by
+    search/strip_coupled_exact.py).  Columns: eta, h on cycle vertices, phi keys, g_T per window code."""
+    t0 = t0 or time.time()
+    du = depth if du is None else du
+    dd = depth if dd is None else dd
     base = [int(r) for r in json.load(open(os.environ.get('BASE_CLASSES', os.path.join(ROOT, 'hpc/units/data/support_A2D_3x10.json'))))]
-    extra = [int(x, 16) for x in sys.argv[2].split('+')] if len(sys.argv) > 2 and sys.argv[2] else []
     classes = base + [c for c in extra if c not in base]
     adm = np.flatnonzero(pairwin.admissible_table())
     W = np.intersect1d(pairwin.class_members(classes), adm)
@@ -79,7 +80,7 @@ def main():
     cols = [hcol(PA.dst[E]), hcol(PA.src[E]), pcol(kk, gb), pcol(k, gt), np.zeros(int(hasx.sum()), dtype=np.int64)]
     vals = [np.ones(len(E)), -np.ones(len(E)), -np.ones(len(E)), np.ones(len(E)), -np.ones(int(hasx.sum()))]
     nvar = o_g
-    names = [x for x in os.environ.get('COUPLE', 'rot,flip').split(',') if x]
+    tabs, code = [], None
     if names:
         tabs = S.symmetry_tables(names)
         hx_all, code_all = edge_window_codes(PA, W)
@@ -106,10 +107,21 @@ def main():
         lo[hcol(st[:1])] = hi[hcol(st[:1])] = 0.0
     else:
         lo[o_h] = hi[o_h] = 0.0      # gauge: one h per strongly connected component would do; one suffices for eta
-    cvec = np.zeros(nvar)
-    cvec[0] = 1.0
     print(f'LP: {A.shape[0]} rows, {nvar} columns, coupling {names or "none"} ({time.time() - t0:.0f}s)', flush=True)
-    res = S._linprog(cvec, A, rhs, lo, hi, os.environ.get('METHOD', 'highspy-ipm'))
+    return dict(PA=PA, W=W, E=E, A=A, rhs=rhs, lo=lo, hi=hi, vs=vs, keys_phi=keys_phi, o_h=o_h, o_phi=o_phi,
+                o_g=o_g, nvar=nvar, tabs=tabs, names=names, hasx=hasx, code=code, classes=classes, K=sk.K)
+
+
+def main():
+    t0 = time.time()
+    depth = int(sys.argv[1])
+    du, dd = int(os.environ.get('DU', depth)), int(os.environ.get('DD', depth))
+    extra = [int(x, 16) for x in sys.argv[2].split('+')] if len(sys.argv) > 2 and sys.argv[2] else []
+    names = [x for x in os.environ.get('COUPLE', 'rot,flip').split(',') if x]
+    L = build(depth, extra, names, du, dd, t0)
+    cvec = np.zeros(L['nvar'])
+    cvec[0] = 1.0
+    res = S._linprog(cvec, L['A'], L['rhs'], L['lo'], L['hi'], os.environ.get('METHOD', 'highspy-ipm'))
     print(f'eta = {res.x[0] if res.x is not None else None!r} ({res.message}; {time.time() - t0:.0f}s)', flush=True)
 
 

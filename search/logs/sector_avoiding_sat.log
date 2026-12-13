@@ -1,0 +1,24 @@
+# B.2 densest period-2 configuration with no window in the 165 (search/sector_avoiding_sat.py), 2026-12-12; checked against brute force on 4x4, 4x6, 5x6 (0.25, 0.25, 0.2667)
+1769 forbidden window codes (/Users/maom/opt/game_of_life_density_conjecture/search/../runs/strip-eps3-A3x3/union_A3x3_eps3_classes.json), shear 0
+6x6: max density 32/72 = 0.4444 (123s)
+  X.YY.X
+  S.SS.S
+  Y.XX.Y
+  .S..S.
+  YSXXSY
+  S..S..
+6x8: max density 40/96 = 0.4167 (165s)
+  .XSY.YSX
+  S...S...
+  .YSX.XSY
+  .YSX.XSY
+  S...S...
+  .XSY.YSX
+7x7: max density 24/98 = 0.2449 (1227s)
+  XX..Y..
+  YY..X..
+  ..XY.YX
+  YY..X..
+  XX..Y..
+  ..YX.XY
+  ..YX.XY
