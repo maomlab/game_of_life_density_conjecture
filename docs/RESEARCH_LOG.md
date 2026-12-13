@@ -8,6 +8,58 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-13 (later): the block lemma: plain certificates suffice for the plane (B.13)
+
+- **Restart-tolerant LPs fail at depth 4, for a structural reason** (`search/strip_restart_only.py`).
+  Plain vertices are closed under genuine steps, so restart-only vertices form their own components:
+  20 at depth 2, 302 at depth 3, 3 334 at depth 4, with 476, 24 780 and 105 424 cycle edges. On
+  99.2 % of these edges both the top state and the bottom state lie on plain cycles; only the pair
+  is new. The cause: on a periodic word the skeleton's orbit can have a multiple of the word's
+  period (the extension contexts carry a phase), so runs started at different columns sit in
+  different phases. Restarts at row-specific columns therefore create every relative phase, and at
+  depth 4 a balanced circulation uses them (η 0.00104 where plain is 0, 98 min). The exact
+  cut-and-restart product (all admissible windows, `search/strip_cut_product.py`) agrees with plain
+  at depths 1–3 (1/68, 1/77, 1/179; all 69 classes on cycles).
+- **Block lemma.** Let W* be a window set, and d, the skeleton, η, h, φ an LP certificate on the
+  **plain** product of W* (coupled or not). Suppose every strip (three consecutive rows, any width)
+  of a configuration x contains at most B windows outside W*. Then the density of x is at most
+  ½ + η.
+  - *Proof.* Take an n × n box and a block width M; restart every row pair's run from the start
+    state at columns 0, M, 2M, … (all rows at the same columns).
+  - In a block, row pair u's run can die only if the (2d + 2)-row band around u has a window
+    outside W* in the block's columns or the column just before. Otherwise the actual rows extend u
+    inside W*, as the skeleton requires. So each outside window breaks at most 2(2d + 2) (row pair,
+    block) incidences, and there are at most 4(d + 1)·B·n breaks in the box.
+  - Call a row pair broken in a block if its run dies there, or if a strip containing it reads a
+    window outside W* there. Within a block, a maximal vertical chain of unbroken row pairs gives
+    plain-product paths from the start vertex for each of its strips. Each path has ≤ #SCC
+    non-cycle edges, so Σ(χ − η) ≤ C′ + Σφ(lower run) − Σφ(upper run) per strip, with C′ fixed by
+    max|h|, max|φ| and #SCC. Summed down the chain, the φ terms telescope to two row sums of at
+    most M·max|φ| each.
+  - Strips touching a broken row pair are bounded directly: |χ| ≤ 1 per cell, and the coupling
+    terms g by max|g| per window, so their g terms still cancel over the D4 orbit. That is O(M)
+    per break.
+  - Total: Σχ ≤ ηn² + n²C′/M + O(M·n) + O(n·M·max|φ|). So the density is
+    ≤ ½ + η/2 + C′/(2M) + O(M/n). Let n → ∞, then M → ∞.
+  - The existing `period2_density_of_regular_cert` is the case B = 0 (no breaks; it is stated
+    with block width w + 1). The Lean extension is a bounded count of dropped chains.
+- **Counting (why B is finite).** Let W₀ be all admissible windows, and W_{t+1} the windows on
+  genuine cycles of the free product of W_t at depth d_t. Here runs restart on death, cuts are
+  made at windows outside W_t, and the free product is the set of vertices reachable through
+  steps, restarts and cuts.
+  - Between consecutive restarts or cuts, a strip's path meets ≤ #SCC non-cycle edges.
+  - Restarts of u need an outside-W_t window within d_t rows.
+  - So B_{t+1} ≤ B_t + (2(2d_t + 2)B_t + 1)·#SCC_t.
+  - By the simulation lemma (start simulates every state, checked per round:
+    `search/strip_start_simulates.py`), W_{t+1} equals the cycle windows of the plain product.
+    So `search/strip_cycle_core.py` and units `110` and `121` compute the rigorous rounds, and
+    the depth may grow between rounds.
+- **Consequence.** For every period-2 oscillator, the density is ≤ ½ as soon as the plain coupled
+  LP on the final core W* (a fixed point of the rounds) has η ≤ 0 at some depth. No gluing (B.11),
+  wall costs (B.6) or interface tension (B.12) are needed for that. They only matter if W* is too
+  large to certify jointly. Restart-tolerant LPs (B.13's first form) are not needed, and the
+  depth-4 fake above is moot. **The open problem is now one number: the size of W* and its LP.**
+
 ## 2026-12-13: sparse and fixed coupling; the cheapest defects on tori; gluing estimate (B.3, B.9, B.11)
 
 - **Coupling is sparse** (`search/strip_coupled_sparse.py`: the coupled LP at fixed η, minimizing Σ|g|;
