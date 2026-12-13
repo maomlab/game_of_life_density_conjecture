@@ -64,6 +64,24 @@ with standard axioms.
     `search/strip_start_simulates.py`), W_{t+1} equals the cycle windows of the plain product.
     So `search/strip_cycle_core.py` and units `110` and `121` compute the rigorous rounds, and
     the depth may grow between rounds.
+- **The counting is simpler than that: plain products suffice** (found while planning the Lean
+  form). Cut each row at the *bad columns*, where a window centred within d + 1 rows is outside W_t.
+  On each segment between bad columns, read the strip from the start state. Local soundness of the
+  extension skeleton keeps both runs alive, since the band's windows are in W_t there, so the segment
+  is a path of the **plain** product of W_t.
+  - Let r be a rank on the plain product: the topological index of the strongly connected components.
+    It does not decrease along edges and rises on every edge off a cycle. A window outside W_{t+1}
+    lies on no cycle, so it occurs at most R_t = max r times per segment.
+  - There are at most (2d + 3)·B_t + 1 segments; windows within 2 columns of a bad column are
+    counted separately. So B_{t+1} ≤ (2d + 3)·B_t·(R_t + 5) + R_t, with B₀ = 0 (every window of a
+    period-2 oscillator is admissible).
+  - No restart runs, no free product and no simulation lemma are needed. The simulation checks above
+    remain true but are moot.
+  - A round is certified by a rank function on the plain product, checked edge by edge:
+    r(dst) ≥ r(src), with strict inequality on windows outside W_{t+1}. In Lean this is the same
+    kind of object as the existing shard checks. The other new Lean piece is local soundness: the
+    extension skeleton stays alive where the band's windows are valid (`SimCert.sound` assumes all
+    windows valid).
 - **Consequence.** For every period-2 oscillator, the density is ≤ ½ as soon as the plain coupled
   LP on the final core W* (a fixed point of the rounds) has η ≤ 0 at some depth. No gluing (B.11),
   wall costs (B.6) or interface tension (B.12) are needed for that. They only matter if W* is too
