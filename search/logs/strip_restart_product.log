@@ -1,0 +1,7 @@
+# B.11/B.2 (2026-12-13): restart-tolerant strip LP (search/strip_restart_product.py) on the 69, uncoupled. Plain values: depth 1 1/68, 2 1/77, 3 1/179, 4 0 (exact)
+depth 1: restart product 6108 vertices, 28707 edges (5685 restart edges removed), 6490 cycle edges (plain 6490): eta 0.014705882369 = 1/68
+depth 2: restart product 51994 vertices, 304814 edges (117795 restart), 25190 cycle edges (plain 24714): eta 0.012987012987 = 1/77
+depth 3: restart product 432229 vertices, 2515070 edges (1151313 restart), 127602 cycle edges (plain 102820): eta 0.005586592179 = 1/179
+restart product: 1154664 vertices, 6212661 edges, 2767998 restart edges removed
+69 classes, 835 windows, depth (4,4): K 35472, 1154664 vertices, 3444663 edges, 326368 on cycles (12s)
+free product (search/strip_free_product.py, LP=1): depth 1 6495 cycle edges eta 1/68; depth 2 25198, 1/77; depth 3 131747 (4.65e6 vertices in the closure), 0.0055865921788 = 1/179

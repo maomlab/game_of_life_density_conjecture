@@ -158,7 +158,7 @@ with standard axioms.
     |---|---|---|---|---|---|---|
     | 1 | 6 490 | 6 490 | 6 495 | 1/68 | 1/68 | 1/68 |
     | 2 | 24 714 | 25 190 | 25 198 | 1/77 | 1/77 | 1/77 |
-    | 3 | 102 822 | 127 602 | 131 747 | 1/179 | 1/179 | running |
+    | 3 | 102 822 | 127 602 | 131 747 | 1/179 | 1/179 | 1/179 |
     | 4 | 220 942 | 326 368 | | 0 | running | |
 
   - If η stays 0 at depth 4, the iterated core reduction becomes a theorem. Every configuration then
