@@ -1,7 +1,7 @@
 {
  "id": "strip-core-cert-A3x3p468ph",
  "kind": "strip-union",
- "why": "Roadmap B.13 (2026-12-13): the plain depth-4 x AC{5555, aaaa} certificate (eps3, one GPU, as unit 103) on the depth-4 core of unit 151 (165 + 468 + 29 phase classes iterated): base = the 165 with unit 103's certificate, group = the core's classes outside the 165 (group_from). Exact eta = 0 proves: every period-2 configuration with windows in the 655 classes has density <= 1/2 (with unit 151's rigorous rounds; the 165-class analog of the proxy160 theorem, every known wall family included). eta > 0: decode the fake (a wall family whose cost must be charged, B.6). Submit after 151 reaches depth 4.",
+ "why": "Roadmap B.13 (2026-12-13): the plain depth-4 x AC{5555, aaaa} certificate (eps3, one GPU, as unit 103) on the depth-4 core of unit 151 (165 + 468 + 29 phase classes iterated): base = the 165 with unit 103's certificate, group = the core's classes outside the 165 (group_from). Exact eta = 0 proves: every period-2 configuration with windows in the 655 classes has density <= 1/2 (with unit 151's rigorous rounds; the 165-class analog of the proxy160 theorem, every known wall family included). eta > 0: decode the fake (a wall family whose cost must be charged, B.6). Submit after 151 reaches depth 4. Memory (2026-12-13): unit 112, the same pipeline at K = 3.76 M, peaked at 728 GB (MaxRSS), ~190 KB per skeleton state; so this unit fits a 900 GB node only if the core's K <= ~4.5 M.",
  "params": {
   "base_classes": "runs:strip-eps3-A3x3/union_A3x3_eps3_classes.json",
   "base_cert": "runs:strip-eps3-A3x3/union_A3x3_eps3_exact.npz",

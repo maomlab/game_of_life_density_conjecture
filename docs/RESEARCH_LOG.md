@@ -22,6 +22,10 @@ with standard axioms.
     the sector are exactly the 134** ([BS conj:peierls] with zero set G, inside the sector).
   - Independent check: unit `153` (new kind `strip-bf-check`, `search/strip_bf_check.py` on the
     cluster); tested locally on the κ₆₉(09d4e) = ½ certificate (277 sweeps, 1.02 M step edges).
+  - **Memory: 728 GB MaxRSS** (2 h 17 min). At K = 3.76 M that is about 190 KB per skeleton state, so
+    the eps3 pipeline on one 900 GB node is capped near K ≈ 4.5 M. Unit `111` (165 + 0064b + 0385c,
+    K = 7.06 M) would need about 1.4 TB and is cancelled. Unit `152` fits only if unit `151`'s
+    depth-4 core stays under that cap.
 - **The restart fake is a balance defect, not a restart cycle.** The restart product of the 69 at
   depth 4 (η = 0.00104) puts 95 % of its optimal dual mass on edges leaving plain-product vertices,
   and 5 % on vertices that only restarts reach. Restart-only vertices form their own strongly connected
