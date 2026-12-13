@@ -42,7 +42,17 @@ with standard axioms.
   - Total: Σχ ≤ ηn² + n²C′/M + O(M·n) + O(n·M·max|φ|). So the density is
     ≤ ½ + η/2 + C′/(2M) + O(M/n). Let n → ∞, then M → ∞.
   - The existing `period2_density_of_regular_cert` is the case B = 0 (no breaks; it is stated
-    with block width w + 1). The Lean extension is a bounded count of dropped chains.
+    with block width w + 1).
+  - **In Lean** (`GolDensity/StripDefects.lean`, standard axioms). `box_excess_le_defects`: a bad
+    (strip, row) pair costs w + 2M, since its telescoping step is skipped. With at most K bad strips
+    per row, `period2_density_of_strip_potential_defects` gives the L1 bound unchanged, and
+    `period2_density_of_regular_cert_defects` the L2 bound. A pair is `Good` when its windows are
+    valid and the two skeleton runs it reads stay alive. `period2_density_le_half_of_regular_cert_defects`:
+    η = 0 plus a K for every width gives density ≤ ½. The Lean version averages over all strip
+    offsets, as L1 does, instead of a single grid; the bad pairs per row are then those within w + 3
+    columns of an outside window in the band, which is still ≤ K. Still to do in Lean: the counting
+    (a), which gives K, and that genuine rows keep the extension skeleton alive away from outside
+    windows.
 - **Counting (why B is finite).** Let W₀ be all admissible windows, and W_{t+1} the windows on
   genuine cycles of the free product of W_t at depth d_t. Here runs restart on death, cuts are
   made at windows outside W_t, and the free product is the set of vertices reachable through
