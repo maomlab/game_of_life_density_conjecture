@@ -59,8 +59,22 @@ with standard axioms.
     data. `TabCert2.density_half_of_lsound_sparse`: a numbered certificate with η = 0 and a locally
     sound skeleton bounds by ½ the density of every configuration with at most Bw invalid windows in
     each row (a bad strip needs an invalid window in a (w + 4) × (2d + 1) box, so each row has at most
-    (2d + 1)·Bw·(w + 4) bad strips). What Lean still lacks is the counting (a), which gives Bw:
-    per-round rank checks.
+    (2d + 1)·Bw·(w + 4) bad strips).
+  - **The counting in Lean** (`GolDensity/StripCount.lean`, standard axioms). `RankOK`: a rank on
+    an invariant of the plain product that never decreases along an edge, rises on windows outside
+    the next set, and is bounded by R. `rank_path`: one segment read from the start state has at most
+    R dropped windows. `row_count`: one round, B_{t+1} ≤ 7(2d + 1)B_t + ((2d + 1)B_t + 1)R. The
+    segments are the groups with equal numbers of bad columns below them, and elements within 3
+    columns of a bad column are counted separately. `rows_count_chain`: T rounds from B₀ = 0.
+  - **`period2_density_half_of_core_chain`: the whole reduction in Lean.** Assume:
+    - every window of x lies in `vls 0`;
+    - rounds t < T carry `RankOK` on skeletons with `LSound2`;
+    - a numbered certificate (`TabCert2`) with η = 0 and a locally sound skeleton certifies `vls T`.
+
+    Then x has density ≤ ½. What is left is computation and data: `vls 0` (the admissible windows,
+    containing every window of a period-2 oscillator), a Bool table checker that implies `RankOK`
+    (like `TabCert2.vertOK`), the export of each round, and the certificates (units `110`, `121`,
+    `122`).
 - **Counting (why B is finite).** Let W₀ be all admissible windows, and W_{t+1} the windows on
   genuine cycles of the free product of W_t at depth d_t. Here runs restart on death, cuts are
   made at windows outside W_t, and the free product is the set of vertices reachable through
