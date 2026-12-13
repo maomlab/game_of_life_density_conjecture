@@ -178,8 +178,9 @@ intertwiners give no gain (M.2).
     four outside phases (computer-assisted; Lean would need 19 rank rounds and a 1.6·10⁶-vertex
     numbered certificate).
   - **W* is large (2026-12-13).** Every class of a doubly periodic period-2 configuration survives
-    every core round. Torus SAT finds 1 388 of them so far (161 of the 165, about 1 225 outside;
-    `search/genuine_classes.py`), so W* ⊇ 1 388 classes, not the 160–402 of the proxies. Skeletons
+    every core round. Torus SAT finds 1 827 of them so far (163 of the 165, 1 664 outside;
+    `search/genuine_classes.py`, tori through 9 × 11 with shears), so W* ⊇ 1 827 classes, not the
+    160–402 of the proxies. Skeletons
     grow 3–4× per depth on a tight core (the 160 proxy) but 25–30× on a looser one (the 402).
     So unit `122` is in reach only if W* is as tight as the 160 core. Unit `121` measures that and
     stops cleanly (`max_up`). Gluing does not come cheap either: potentials must use the skeleton
