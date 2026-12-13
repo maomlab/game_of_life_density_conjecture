@@ -88,6 +88,9 @@ with standard axioms.
     This takes 64 kernel evaluations of `admList` (one per first letter, ~80 s and ~13 GB each,
     `StripOut0Adm*`). Then `period2_density_Out0_of_no_Y165`: a period-2 configuration with no window
     in the 165 has density ≤ 21/43 = ½ − 1/86 (`search/strip_lean_export_split.py`).
+  - **Done (2026-12-13): B.2 is a Lean theorem.** `Out0_density` and `period2_density_Out0_of_no_Y165`
+    compile with the standard axioms only. The checks took 25 min (vertex blocks 5 min, window checks
+    17 min) and the split 40 min (~35 s per first letter).
 - **Sliding-window potentials** (`LETTER_PHI=n`: φ on the last n letters) on the 69 at depth 4:
   η = 3/49 (n = 1), 1/27 (n = 2), 1/73 (n = 3), against 0 with the skeleton state. The gap shrinks
   about 2.5× per letter, so letter windows cannot stand in for the skeleton state at practical n.

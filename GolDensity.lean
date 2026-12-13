@@ -92,6 +92,8 @@ import GolDensity.StripS69D0
 import GolDensity.StripS69Chain
 import GolDensity.StripCoupled
 import GolDensity.StripCoupledCert
+import GolDensity.StripSplit
+import GolDensity.StripOut0Final
 import GolDensity.StripValid
 import GolDensity.StripExtend
 import GolDensity.StripWitness
