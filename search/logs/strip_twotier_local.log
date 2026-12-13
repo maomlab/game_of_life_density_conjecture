@@ -6,3 +6,4 @@ two-tier E2(A)o x loc2 E1(A u X): K 7489 (4425 both idle), 106745 vertices (5005
 == D=5 D2=2 r=2
 A 68 classes, X ['0x9d4e']; automata built (156s)
 sides: up K 26842 (26661 idle), down K 26842 (26661 idle) (158s)
+two-tier E5(A)o x loc2 E2(A u X): K 315536 (256596 both idle), 38350155 vertices (24201268 in sector mode), 205409818 product edges, 167049998 on cycles (272s)

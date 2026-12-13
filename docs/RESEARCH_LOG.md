@@ -33,6 +33,21 @@ with standard axioms.
   - It reproduces the old depth-1 values on the 69: 1/68 uncoupled, 2/145 coupled.
   - Running (`search/logs/strip_coupled_eta.log`): depth 2; (3, 3), where the plain value is 1/179; and
     69 + 0caed and 69 + 03512 at depth 4.
+- **The localized two-tier of [BS] fails on size (B.5)** (`search/strip_twotier_local.py`,
+  `search/logs/strip_twotier_local.log`). Each side (up, down) pairs the reset sector automaton with a
+  pruning automaton. The pruning automaton is idle in sector mode, starts from all frontiers at a
+  reset, and returns to idle after r = 2 sector steps. On the 69 + 09d4e:
+
+  | skeleton | K | product edges | on cycles |
+  |---|---|---|---|
+  | plain E₅(69) | 79 340 | 1.54·10⁶ | 5.3·10⁵ |
+  | F.2: E₅(68)° × E₂(69) everywhere | 291 308 | 5.11·10⁷ | 3.18·10⁷ |
+  | B.5: E₅(68)° × loc₂ E₂(69) | 315 536 | 2.05·10⁸ | 1.67·10⁸ |
+
+  Depths (2, 1) behave the same: 6.0·10⁵ edges against 5.6·10⁴ for plain E₂(69). The sector tier never
+  rejects and the pruning tier sleeps in sector mode, so any letter may follow any sector state. The two
+  sides also reset independently, so even the sector-mode part (2.6·10⁵ idle states) exceeds the plain
+  product. Freezing the sector certificate costs the sector's own pruning. The excursion LP was not run.
 - Unit `109`, partial sync (10 of 26 families at depth 4): 9 keep cycle edges; 08b77 + 0ab15 drops, and
   by core reduction is settled. In 01abc + 02652 + 0502b only 02652 + 0502b remain. K 3.4–5.2 M,
   1.2–2.2·10⁹ product edges, 23–40 min per family.
