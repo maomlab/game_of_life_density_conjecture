@@ -8,7 +8,7 @@ configuration with windows in the set.  Dually, the surviving fakes have T-invar
 
 Rows only for edges on cycles of the product (SCC_ONLY: eta is a maximum cycle mean).
 
-usage: [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json]
+usage: [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]]
        python3 search/strip_coupled_eta.py DEPTH [CLASS_HEX+...]
 COUPLE= (empty) gives the uncoupled value on the same graph, for comparison."""
 import json
@@ -100,6 +100,16 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
     A = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(len(E), nvar))
     A.sum_duplicates()
     rhs = np.where(hasx, -PA.chi[E].astype(np.float64), 0.0)
+    if os.environ.get('BONUS_OUT'):
+        # (2026-12-12) Peierls bonus: excess chi + t on every window whose class is not in BONUS_BASE
+        # (default: the 165), i.e. kappa >= t for the outside windows when eta stays at its value
+        t_ = float(os.environ['BONUS_OUT'])
+        bb_ = os.environ.get('BONUS_BASE', os.path.join(ROOT, 'runs/strip-eps3-A3x3/union_A3x3_eps3_classes.json'))
+        base_ = np.unique(pairwin.canon_table()[[int(x) for x in json.load(open(bb_))]])
+        cls_ = S.edge_window_classes(PA, W)[E]
+        out_ = hasx & ~np.isin(cls_, base_)
+        rhs = rhs - t_ * out_
+        print(f'BONUS_OUT {t_}: {int(out_.sum())} of {int(hasx.sum())} cycle window edges read a class outside the base', flush=True)
     lo, hi = np.full(nvar, -1e3), np.full(nvar, 1e3)
     lo[0], hi[0] = -1.0, 1.0
     st = np.flatnonzero(PA.vtype == 0)

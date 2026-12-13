@@ -56,19 +56,25 @@ with standard axioms.
   | 69 | 2 | 1/77 | 0.010941 (−16 %) |
   | 69 | (3, 3) | 1/179 | 0.0037957 (−32 %) |
   | 69 + 0caed | 4 | 2.26·10⁻⁴ | 7.6·10⁻¹¹ (zero) |
+  | 69 + 03512 | 4 | 2.97·10⁻⁴ | 2.9·10⁻¹⁰ (zero) |
+  | 69 | (4, 3) | 0.0036023 | running |
   | full set (3 103) | 0 | 1/11 | 1/31 |
   | the 165 | 0 | 1/11 | 1/31 |
   | outside only (2 938) | 0 | 1/13 | −0.0237 |
 
-  - 0caed's fake at depth 4 is vertical: horizontal bands with no vertical stacking (entry of
-    2026-12-11). A coupled fake must have D4-invariant window statistics, so coupling removes it one
-    depth early; uncoupled, it needed depth 5.
+  - The fakes of 0caed and 03512 at depth 4 are vertical: horizontal bands with no vertical stacking
+    (entry of 2026-12-11). A coupled fake must have D4-invariant window statistics, so coupling removes
+    both one depth early; uncoupled, they needed depth 5.
   - The sector's own fakes survive at depth 3. The gain grows with depth (6, 16, 32 %) but does not
     reach a full depth step. η grows with the class set, so A3 at depth 3 coupled is at least 0.0038,
     and the retest needs no run.
   - At depth 0 the full set and the 165 have the same η, both uncoupled and coupled. So the outside
     classes add no fake at depth 0 beyond the sector's, and the outside-only set alone is below ½.
-  - Running: 69 + 03512 at depth 4 coupled, and the exact coupled certificate for 69 + 0caed at depth 4.
+  - **No depth-0 Peierls bonus.** With excess χ + t on every window outside the 165, the full set's
+    coupled depth-0 η leaves 1/31 at once: 0.0381, 0.0468, 0.0836, 0.1787 at t = 0.02, 0.05, 0.1,
+    0.2. Its slope at t = 0 is about 0.29, so some optimal depth-0 fakes are mixed, with about 29 % of
+    their windows outside. At depth 0 the tie with the sector is a tie, not a separation.
+  - Running: the exact coupled certificate for 69 + 0caed at depth 4; the 69 at (4, 3) coupled.
 - **The family decodes are complete** (`search/strip_family_decode.py` at depth 3 on 165 + family, 19
   families, the two shortest cycles of each, drawn as bands; `search/logs/strip_family_decode_A3x3_d3.txt`).
   - Apart from 0064b + 0385c (genuine but costly, entry of 2026-12-12 afternoon), no band is genuine,

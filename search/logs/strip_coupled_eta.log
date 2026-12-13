@@ -23,3 +23,4 @@ eta = 7.579329911302203e-11 (Optimal; 3296s)
 == 69 + 03512, depth 4, coupled
 70 classes, 851 windows, depth (4,4): K 34731, 216896 vertices, 639580 edges, 221574 on cycles (8s)
 LP: 221574 rows, 173355 columns, coupling ['rot', 'flip'] (9s)
+eta = 2.887187113310847e-10 (Optimal; 3776s)
