@@ -7,3 +7,7 @@ restart product: 1154664 vertices, 6212661 edges, 2767998 restart edges removed
 depth 4: restart-tolerant: eta = 0.0010433562843831063 (Optimal; 5897s)  <-- plain is exactly 0: restarts open a fake at depth 4
 free product (search/strip_free_product.py, LP=1): depth 1 6495 cycle edges eta 1/68; depth 2 25198, 1/77; depth 3 131747 (4.65e6 vertices in the closure), 0.0055865921788 = 1/179
 exact (search/strip_coupled_exact.py RESTART=1 ETA=1/77, depth 2): round 0, potential check PASS; search/strip_coupled_check.py rebuilds the restart product independently: 135519 non-restart step edges, CERTIFIED after 131 sweeps
+cut-and-restart product (search/strip_cut_product.py LP=1), 69 classes, depth 3: K 14312; product over 44919 admissible windows: 1235803 vertices, 28119333 step edges (24570949 restart, 1797799 cut), 1750585 genuine (23s)
+cycle edges (genuine): 130996
+classes on cycles: 69 of 69
+cut-and-restart product: eta = 0.005586592178814051 (Optimal; 827s)

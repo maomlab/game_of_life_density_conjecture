@@ -182,7 +182,7 @@ with standard axioms.
     |---|---|---|---|---|
     | 1 | 53 920 | 1.02·10⁶ (818 027 / 151 855) | 6 518 | 1/68 |
     | 2 | 206 957 | 4.74·10⁶ (3.99·10⁶ / 462 666) | 25 191 | 1/77 |
-    | 3 | 1 235 803 | 2.81·10⁷ (2.46·10⁷ / 1.80·10⁶) | 130 996 | running |
+    | 3 | 1 235 803 | 2.81·10⁷ (2.46·10⁷ / 1.80·10⁶) | 130 996 | 1/179 (827 s) |
 
   - The exact restart-tolerant pipeline works (`RESTART=1` in `strip_coupled_eta.py`,
     `strip_coupled_exact.py` and `strip_coupled_check.py`, the checker rebuilding the restart
