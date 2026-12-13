@@ -24,3 +24,5 @@
   ..YX.XY
 # (2026-12-13) restarted with a hard time limit (solver interrupt); 8x8 had run ~3.5 h without finishing
 1769 forbidden window codes (/Users/maom/opt/game_of_life_density_conjecture/search/../runs/strip-eps3-A3x3/union_A3x3_eps3_classes.json), shear 0
+# (2026-12-13) the solver cannot be interrupted (PySAT CaDiCaL); rerun with every improvement printed (lines '  RxC: density >= ...') and an outer timeout of 1 h per torus
+1769 forbidden window codes (/Users/maom/opt/game_of_life_density_conjecture/search/../runs/strip-eps3-A3x3/union_A3x3_eps3_classes.json), shear 0

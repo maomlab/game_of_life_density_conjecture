@@ -7,13 +7,12 @@ usage: [DEFECT=1] [SHEAR=s] [CLASSES=...json] [TLIM=seconds] python3 search/sect
 import json
 import os
 import sys
-import threading
 import time
 
 import numpy as np
 from pysat.card import CardEnc, EncType
 from pysat.formula import IDPool
-from pysat.solvers import Cadical153
+from pysat.solvers import Cadical195
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 from gol_density import pairwin  # noqa: E402
@@ -66,23 +65,19 @@ def solve(R, C, shear, forb, tlim):
     t0 = time.time()
     while k <= 2 * N:
         card = CardEnc.atleast(live, bound=k, vpool=pool, encoding=EncType.seqcounter)
-        with Cadical153(bootstrap_with=cl + card.clauses) as s:
-            # (2026-12-13) a hard time limit: interrupt the solver at the deadline
-            remaining = tlim - (time.time() - t0)
-            if remaining <= 0:
-                return best, bestA, False
-            timer = threading.Timer(remaining, s.interrupt)
-            timer.start()
-            ok = s.solve_limited(expect_interrupt=True)
-            timer.cancel()
-            if ok is None:
-                return best, bestA, False
+        with Cadical195(bootstrap_with=cl + card.clauses) as s:
+            # (2026-12-13) PySAT's CaDiCaL cannot be interrupted: the time limit is checked between
+            # calls, and every improvement is printed at once, so an outer `timeout` loses nothing
+            ok = s.solve()
             if not ok:
                 break
             mdl = set(v for v in s.get_model() if v > 0)
             n = sum(1 for v in live if v in mdl)
             best = n
             bestA = [[(x[(r, c, 0)] in mdl, x[(r, c, 1)] in mdl) for c in range(C)] for r in range(R)]
+            print(f'  {R}x{C}: density >= {n}/{2 * N} ({time.time() - t0:.0f}s) '
+                  + '/'.join(''.join('S' if a and b else 'X' if a else 'Y' if b else '.' for a, b in row) for row in bestA),
+                  flush=True)
             k = n + 1
         if time.time() - t0 > tlim:
             return best, bestA, False

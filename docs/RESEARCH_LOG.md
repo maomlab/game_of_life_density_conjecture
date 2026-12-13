@@ -36,8 +36,9 @@ with standard axioms.
   | 6 × 8 | −2 | 40 |
 
   - No configuration with a defect reaches density ½ on these tori (conj:alphabet holds there).
-  - The SAT time limit was only checked between solver calls, and 8 × 8 ran 3.5 h. Solver calls are
-    now interrupted at the deadline. The larger tori are rerunning with 1 h each.
+  - The SAT time limit was only checked between solver calls, and 8 × 8 ran 3.5 h. PySAT's CaDiCaL
+    cannot be interrupted, so every improvement is now printed as it is found and each torus runs
+    under an outer 1 h timeout.
 - **Generation-relaxed pruning on the outside set.** The 2 938 outside classes at depth 0 × the (up,
   gen 0) automaton: 1.14·10⁶ cycle edges, η = 0.01304 uncoupled (1/13 without the automaton) and
   **−0.03141 coupled** (−0.02372 without; 98 min). So the margin μ rises from 1/43 to about 1/32
