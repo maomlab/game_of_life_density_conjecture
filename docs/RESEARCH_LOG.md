@@ -36,9 +36,9 @@ with standard axioms.
     phase classes changes nothing: 1/68 and 1/77, with dual mass only on sector classes.
   - Viability hinges on the restart fakes. The restart-on-death product of the 69 has η = 0.00104 at
     depth 4, against 0 plain. The coupled version is running, and so is the uncoupled one at depth 5.
-- **Sliding-window potentials** (`LETTER_PHI=2`: φ on the last two letters) give η = 1/27 at depth 4
-  on the 69. Letters alone give 3/49 and the skeleton state gives 0, so short letter windows are far
-  from enough.
+- **Sliding-window potentials** (`LETTER_PHI=n`: φ on the last n letters) on the 69 at depth 4:
+  η = 3/49 (n = 1), 1/27 (n = 2), 1/73 (n = 3), against 0 with the skeleton state. The gap shrinks
+  about 2.5× per letter, so letter windows cannot stand in for the skeleton state at practical n.
 
 ## 2026-12-13 (evening): W* is large; potentials depend on the skeleton state
 
