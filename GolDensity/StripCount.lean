@@ -32,10 +32,10 @@ containing every vertex reached after two columns), never decreasing along an ed
 window outside `vk`, bounded by `R`. -/
 structure RankOK (step : ℕ → ℕ → Option ℕ) (vl vk : ℕ → ℕ → List ℕ) (Inv : ℕ → ℕ → ℕ → ℕ → Prop)
     (r : ℕ → ℕ → ℕ → ℕ → ℕ) (R : ℕ) : Prop where
-  init : ∀ d0 d1 k1 kk1 k2 kk2 : ℕ, step 0 (TabCert.topN d0) = some k1 →
+  init : ∀ d0 d1 k1 kk1 k2 kk2 : ℕ, d0 < 64 → d1 < 64 → step 0 (TabCert.topN d0) = some k1 →
     step 0 (TabCert.botN d0) = some kk1 → step k1 (TabCert.topN d1) = some k2 →
     step kk1 (TabCert.botN d1) = some kk2 → Inv d0 d1 k2 kk2
-  next : ∀ a b d k kk k' kk' : ℕ, Inv a b k kk → (vl a b).contains d = true →
+  next : ∀ a b d k kk k' kk' : ℕ, d < 64 → Inv a b k kk → (vl a b).contains d = true →
     step k (TabCert.topN d) = some k' → step kk (TabCert.botN d) = some kk' →
     Inv b d k' kk' ∧ r a b k kk + (if (vk a b).contains d = true then 0 else 1) ≤ r b d k' kk'
   bound : ∀ a b k kk, Inv a b k kk → r a b k kk ≤ R
@@ -56,7 +56,7 @@ theorem card_filter_Icc_succ (p : ℕ → Prop) [DecidablePred p] (m : ℕ) :
 
 /-- **Rank along a segment.**  On a row segment of column letters `col 0, col 1, …` read from the start
 state, with valid windows at `1 … w + 1` and both runs alive, at most `R` windows are outside `vk`. -/
-theorem rank_path (hR : RankOK step vl vk Inv r R) (col : ℕ → ℕ) (w : ℕ)
+theorem rank_path (hR : RankOK step vl vk Inv r R) (col : ℕ → ℕ) (w : ℕ) (hcol : ∀ m, col m < 64)
     (hv : ∀ j, 1 ≤ j → j ≤ w + 1 → (vl (col (j - 1)) (col j)).contains (col (j + 1)) = true)
     (hal : ∀ n, n ≤ w + 3 → (orun step (fun m => TabCert.topN (col m)) n).isSome ∧
       (orun step (fun m => TabCert.botN (col m)) n).isSome) :
@@ -80,7 +80,7 @@ theorem rank_path (hR : RankOK step vl vk Inv r R) (col : ℕ → ℕ) (w : ℕ)
       have hk2' := hk2
       have hkk2' := hkk2
       simp only [orun, Option.bind_some, hk1, hkk1] at hk2' hkk2'
-      refine ⟨k2, kk2, hk2, hkk2, hR.init _ _ _ _ _ _ hk1 hkk1 hk2' hkk2', ?_⟩
+      refine ⟨k2, kk2, hk2, hkk2, hR.init _ _ _ _ _ _ (hcol 0) (hcol 1) hk1 hkk1 hk2' hkk2', ?_⟩
       simp
     | succ m ih =>
       intro hm
@@ -100,7 +100,7 @@ theorem rank_path (hR : RankOK step vl vk Inv r R) (col : ℕ → ℕ) (w : ℕ)
       rw [hb] at h3
       obtain ⟨k', hk'⟩ := Option.isSome_iff_exists.mp h3.1
       obtain ⟨kk', hkk'⟩ := Option.isSome_iff_exists.mp h3.2
-      obtain ⟨hI', hr'⟩ := hR.next _ _ _ _ _ _ _ hI hvm hk' hkk'
+      obtain ⟨hI', hr'⟩ := hR.next _ _ _ _ _ _ _ (hcol (m + 1 + 1)) hI hvm hk' hkk'
       refine ⟨k', kk', by rw [show m + 1 + 2 = m + 3 by ring, ht, hk'],
         by rw [show m + 1 + 2 = m + 3 by ring, hb, hkk'], hI', ?_⟩
       have hcs := card_filter_Icc_succ nk m
@@ -157,7 +157,7 @@ theorem rank_segment {step : ℕ → ℕ → Option ℕ} {vl vk : ℕ → ℕ �
     rw [et, eb]
     exact ⟨hS x a i n (hbox.mono le_rfl (by omega) le_rfl (by omega)),
       hS x a (i + 1) n (hbox.mono le_rfl (by omega) (by omega) (by omega))⟩
-  have hp := rank_path hR col w hv hal
+  have hp := rank_path hR col w (fun m => SimCert.colCode_lt _ _ _) hv hal
   -- the columns a … a + w are the images of the indices 1 … w + 1
   have himg : (Finset.Icc a (a + w)).filter (fun j => ¬ WinIn vk x j i) ⊆
       ((Finset.Icc 1 (w + 1)).filter fun j => (vk (col (j - 1)) (col j)).contains (col (j + 1)) = false).image
