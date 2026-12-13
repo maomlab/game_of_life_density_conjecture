@@ -74,7 +74,11 @@ with standard axioms.
     coupled depth-0 η leaves 1/31 at once: 0.0381, 0.0468, 0.0836, 0.1787 at t = 0.02, 0.05, 0.1,
     0.2. Its slope at t = 0 is about 0.29, so some optimal depth-0 fakes are mixed, with about 29 % of
     their windows outside. At depth 0 the tie with the sector is a tie, not a separation.
-  - Running: the exact coupled certificate for 69 + 0caed at depth 4; the 633-class set (the 165 + the
+  - **Exact: 69 + 0caed at depth 4, coupled, η = 0** (`search/strip_coupled_exact.py`; centre LP
+    68 min; |T̂| = 24 098, rank 20 895, denominator 2²⁵, round 0). The potential check passes on 218 060
+    cycle edges, and the independent `search/strip_coupled_check.py` certifies after 161 sweeps over all
+    412 578 step edges (`results/local/S69_0caed_depth4_coupled_exact.npz`, `search/logs/strip_coupled_exact.log`).
+  - Running: the 633-class set (the 165 + the
     468 depth-0 candidates) at depth 1, against the 165 alone at depth 1 (0.0149376 uncoupled,
     0.0134128 coupled).
 - **The family decodes are complete** (`search/strip_family_decode.py` at depth 3 on 165 + family, 19
