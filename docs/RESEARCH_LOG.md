@@ -149,6 +149,9 @@ with standard axioms.
     that dies from the start dies from every state. So restarts and cuts create no new letter cycles,
     only new state labelings of the same ones, and the cycle means in χ are unchanged. η can move only
     through the extra freedom the new labelings give the LP's fakes.
+    Checked (`search/strip_start_simulates.py`): on the 69, the start state simulates every state of
+    the up, down and product skeletons at depths 1–3. Over the pairs (state, run from start) on common
+    letters, no letter kills the run from start but not the other.
   - **Measured on the 69, uncoupled**:
 
     | depth | plain cycle edges | restart-on-death | free product (cuts mix top and bottom states) | η plain | η restart | η free |
