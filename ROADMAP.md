@@ -160,6 +160,15 @@ intertwiners give no gain (M.2).
     1.07·10⁹ cycle edges: 2.4 h on one H200, with the build near 900 GB of host memory. The proxy's
     joint skeleton is 5× the 69's, so unit `122` may need a sharded product build. Its LP is
     small: eps3's tight set was 10⁵ rows of 5·10⁸.
+  - **W* is large (2026-12-13).** Every class of a doubly periodic period-2 configuration survives
+    every core round. Torus SAT finds 1 388 of them so far (161 of the 165, about 1 225 outside;
+    `search/genuine_classes.py`), so W* ⊇ 1 388 classes, not the 160–402 of the proxies. Skeletons
+    grow 3–4× per depth on a tight core (the 160 proxy) but 25–30× on a looser one (the 402).
+    So unit `122` is in reach only if W* is as tight as the 160 core. Unit `121` measures that and
+    stops cleanly (`max_up`). Gluing does not come cheap either: potentials must use the skeleton
+    state (letter-only φ: η = 3/49 at depth 4 on the 69), so certificates with different skeletons
+    switch at about M·Δπ per block. On genuine rows, though, runs from different cut columns
+    synchronize, so moving cuts cost O(1).
   - **Thin phase slabs are walls too.** A slab of outside phase of thickness t between sector regions
     pays μ·t per unit length, t/43 today and at most t/10 (the 9/20 phase), against 2(C + rη_W) ≈ 2–6
     for its two boundary bands. So slabs thinner than about 100–200 rows (20–60 even with μ = 1/10)
@@ -481,8 +490,8 @@ generates the script; the user submits it). Queue as of 2026-12-12:
 | `108_strip_ext_core402_d2` | submitted; cancelled by accident and resubmitted (2026-12-12), pending | F.0: η at depth 2 of the 402-class joint core against A3's 0.0125 |
 | `109_strip_family_filter_A3x3_d4` | running (2026-12-12, bigmem). Partial sync: 10 of 26 families done; 9 keep cycle edges at depth 4, 08b77 + 0ab15 drops; in 01abc + 02652 + 0502b only 02652 + 0502b remain; K 3.4–5.2 M, 1.2–2.2·10⁹ edges, 23–40 min each | B.6: `python3 hpc/make_kappa_units.py runs/strip-family-filter-A3x3-d4/result.json 113 --skip 0064b+0385c` when complete |
 | `110_strip_full_core_d1` | submitted 2026-12-12 (bigmem) | B.2: core₁(W), the object a full proof certifies; on return, list the outside classes on cycles and compare with the 468 and the outside phases |
-| `121_strip_core_iter_full` | written 2026-12-13 (bigmem) | B.13: the iterated core of the full set at depths 1–4 from unit `110`'s survivors; submit after `110` returns |
-| `122_strip_final_core_cert` | written 2026-12-13 (gpu) | B.13(b): the plain depth-4 certificate on W* from `121`; exact η = 0 is the theorem; submit after `121` |
+| `121_strip_core_iter_full` | written 2026-12-13 (bigmem) | B.13: the iterated core of the full set at depths 1–4 from unit `110`'s survivors; submit after `110` returns. It stops at a depth whose up automaton exceeds 3·10⁶ states, so its output is the size of W* per depth even when depth 4 is out of reach |
+| `122_strip_final_core_cert` | written 2026-12-13 (gpu) | B.13(b): the plain depth-4 certificate on W* from `121`; exact η = 0 is the theorem. Submit only if `121` reaches depth 4 with K near the 165's (W* ⊇ 1 388 genuine classes, so this is uncertain) |
 | `111_strip_kappa_A3x3_0064b_0385c` | submitted 2026-12-12, pending | F.1/B.6: the first exact defect cost against the 165 |
 | `112_strip_kappa_A3x3_charged31` | submitted 2026-12-12, pending | F.1: the Peierls condition inside the sector (bonus 1/1000 on the 31 non-ground-state classes of the 165) |
 | `113`–`120` (`strip_kappa_A3x3_<family>`) | written 2026-12-13 from the partial sync of `109` | B.6: the defect costs of its first 8 survivor sets. **Submit after `111` returns exact** (it validates the template). Later survivors: `python3 hpc/make_kappa_units.py runs/strip-family-filter-A3x3-d4/result.json 121 --skip 0064b+0385c` plus the 8 sets already written |
