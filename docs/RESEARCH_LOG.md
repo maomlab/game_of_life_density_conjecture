@@ -169,7 +169,9 @@ with standard axioms.
     the same periods. The detours are mostly depth-5 junction fakes, charged at depth 6. This is the
     [SR §5.6] stopping rule's answer, and it supports [SR conj:rigid5] in the form "T converges to the
     genuine bands as the depth grows". The 2 904 edges still uncovered have shortest T₆-cycles of length
-    36–95. The sweep continues to p = 96.
+    36–95. **Final** (81 periods ≤ 87; p ≥ 84 mostly time out, and the sweep was stopped at p = 90): **85 666
+    of 87 538 (97.86 %) on genuine bands**, against 93.16 % of T₅ through p = 96. 1 872 edges remain
+    uncovered (`search/logs/m3_band_tight_union_d6.log`).
 - κ certificates: `results/local/S69_kappa_09d4e_d5_b{300,2}_exact.npz` (69 classes, depth 5,
   `BONUS_CLASSES=0x09d4e`).
 
