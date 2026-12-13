@@ -38,7 +38,16 @@ def walk(L):
         e = Es[rng.integers(a, b)]
         out.append(e); v = PA.dst[e]
     return out
-res = {'top': [], 'parts': {nm: [] for nm in parts}}
+res = {'top': [], 'parts': {nm: [] for nm in parts}, 'cost': []}
+PHI = None
+if os.environ.get('PHI'):
+    # (2026-12-13) phi of an exact certificate on this skeleton (phiD / D, shape (K, 16)): the potential
+    # discrepancy sum_t phi(k_restart_t, g_t) - phi(k_walk_t, g_t) over the letters before the sync
+    z = np.load(os.environ['PHI'])
+    PHI = z['phiD'].astype(float) / float(z['D'])
+    if os.environ.get('PHI_FREE0'):
+        PHI[np.abs(PHI) > 999] = 0.0        # entries off the cycles are unconstrained (box bound): set to 0
+    assert PHI.shape[0] >= sk.K, (PHI.shape, sk.K)
 MAXM = 400
 for trial in range(300):
     ws = walk(2 * MAXM + 50)
@@ -48,11 +57,18 @@ for trial in range(300):
     g = TOP[PA.c[ws]]; ks = PA.k[ws]
     j = 20
     st = 0; mm = None
+    cost = 0.0
     for t in range(MAXM):
+        if PHI is not None:
+            cost += PHI[st, int(g[j + t])] - PHI[ks[j + t], int(g[j + t])]
         st = sk.step(st, int(g[j + t]))
         if st == ks[j + t + 1] if j + t + 1 < len(ks) else False:
             mm = t + 1; break
     res['top'].append(mm)
+    if mm is not None:
+        res['cost'].append(cost)
+    elif PHI is not None:
+        res.setdefault('nosync', []).append(cost)
     # each factor separately: run the factor from its start on the same letters, and from far back
     for nm, P in parts.items():
         far = 0
@@ -74,5 +90,12 @@ def summ(a):
     ok = a[a > 0]
     return f'n {len(a)}, never (> {MAXM}) {int((a < 0).sum())}, ' + (f'median {np.median(ok):.0f}, 90% {np.percentile(ok, 90):.0f}, max {ok.max()}' if len(ok) else '')
 print('product skeleton, restart vs walk state:', summ(res['top']))
+if PHI is not None and res.get('nosync'):
+    print('phi discrepancy after', MAXM, 'letters on the never-synchronized walks:', ' '.join(f'{c:.3f}' for c in res['nosync']))
+if PHI is not None and res['cost']:
+    c = np.array(res['cost'])
+    print(f'phi discrepancy over the unsynchronized letters (synchronized walks): median {np.median(c):.4f}, '
+          f'mean |.| {np.abs(c).mean():.4f}, 90% |.| {np.percentile(np.abs(c), 90):.4f}, max |.| {np.abs(c).max():.4f}, '
+          f'max {c.max():.4f}, min {c.min():.4f}')
 for nm in parts:
     print(f'{nm} factor (depth {depth}), restart vs run from 20 letters earlier:', summ(res['parts'][nm]))

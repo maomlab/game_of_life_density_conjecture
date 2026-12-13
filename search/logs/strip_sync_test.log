@@ -19,3 +19,9 @@ up factor (depth 4), restart vs run from 20 letters earlier: n 300, never (> 400
 down factor (depth 4), restart vs run from 20 letters earlier: n 300, never (> 400) 0, median 7, 90% 16, max 46
 # phi of the exact 69 depth-4 certificate (results/local/S69_depth4_exact_certificate.npz) on used entries:
 # 1st/99th percentile -0.610/+0.610 (unused entries sit at the box bound +-1000)
+# cost of a restart: sum_t phi(k_restart, g_t) - phi(k_walk, g_t) before synchronization, phi of the exact certificate
+# raw (off-cycle phi at the box bound +-1000):
+phi discrepancy over the unsynchronized letters (synchronized walks): median 0.0620, mean |.| 248.0850, 90% |.| 2.3456, max |.| 7000.3036, max 7000.3036, min -999.5380
+# PHI_FREE0=1 (off-cycle phi set to 0):
+phi discrepancy after 400 letters on the never-synchronized walks: -28.735 0.090 -0.252 0.644 -47.991
+phi discrepancy over the unsynchronized letters (synchronized walks): median 0.0015, mean |.| 0.6877, 90% |.| 1.4081, max |.| 2.8730, max 2.8730, min -2.3272
