@@ -1,0 +1,117 @@
+"""B.3 ([BS] R.2, conj:symdepth; 2026-12-12): the strip LP with coupling columns at depth, on the arrays
+pipeline.  Minimizes eta over regular potentials on the product graph of the up x down extension
+skeleton, with, for each coupling table T (window code -> code), a free function g_T on the window codes
+entering every window edge as g_T(Tw) - g_T(w) (as `strips.solve(couple=...)`, 2026-12-03).  Sound by
+averaging over the symmetry group [BS prop:rotation]: the coupled eta bounds the density of every
+configuration with windows in the set.  Dually, the surviving fakes have T-invariant window statistics
+[BS prop:rotdual].
+
+Rows only for edges on cycles of the product (SCC_ONLY: eta is a maximum cycle mean).
+
+usage: [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json]
+       python3 search/strip_coupled_eta.py DEPTH [CLASS_HEX+...]
+COUPLE= (empty) gives the uncoupled value on the same graph, for comparison."""
+import json
+import os
+import sys
+import time
+
+import numpy as np
+import scipy.sparse as sp
+from scipy.sparse.csgraph import connected_components
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+from gol_density import pairwin  # noqa: E402
+from gol_density import strips as S  # noqa: E402
+
+ROOT = os.path.join(os.path.dirname(__file__), '..')
+
+
+def edge_window_codes(PA, W):
+    lut = np.full(1 << 18, -1, dtype=np.int64)
+    for code in map(int, W):
+        l, m_, r = S.window_letters(code)
+        lut[(l << 12) | (m_ << 6) | r] = code
+    hx = np.flatnonzero((PA.kind == 0) & (PA.chi != 127))
+    s = PA.src[hx]
+    code = lut[(PA.va[s].astype(np.int64) << 12) | (PA.vb[s].astype(np.int64) << 6) | PA.c[hx].astype(np.int64)]
+    assert (code >= 0).all()
+    return hx, code
+
+
+def main():
+    t0 = time.time()
+    depth = int(sys.argv[1])
+    du, dd = int(os.environ.get('DU', depth)), int(os.environ.get('DD', depth))
+    base = [int(r) for r in json.load(open(os.environ.get('BASE_CLASSES', os.path.join(ROOT, 'hpc/units/data/support_A2D_3x10.json'))))]
+    extra = [int(x, 16) for x in sys.argv[2].split('+')] if len(sys.argv) > 2 and sys.argv[2] else []
+    classes = base + [c for c in extra if c not in base]
+    adm = np.flatnonzero(pairwin.admissible_table())
+    W = np.intersect1d(pairwin.class_members(classes), adm)
+    sk = S.product_skeleton(S.extension_skeleton(W, du, 'up'), S.extension_skeleton(W, dd, 'down'))
+    if os.environ.get('WORDS'):
+        sk = S.with_words_env(sk)
+    S.skeleton_table(sk)
+    PA = S.build_product_arrays(W, sk)
+    m, n = PA.nedges, PA.nverts
+    G = sp.csr_matrix((np.ones(m), (PA.src, PA.dst)), shape=(n, n))
+    _, lab = connected_components(G, directed=True, connection='strong')
+    sz = np.bincount(lab)
+    keep = (lab[PA.src] == lab[PA.dst]) & ((sz[lab[PA.src]] > 1) | (PA.src == PA.dst))
+    print(f'{len(classes)} classes, {len(W)} windows, depth ({du},{dd}){" x words" if os.environ.get("WORDS") else ""}: '
+          f'K {sk.K}, {n} vertices, {m} edges, {int(keep.sum())} on cycles ({time.time() - t0:.0f}s)', flush=True)
+    E = np.flatnonzero(keep)
+    TOP, BOT = S._topbot()
+    step = PA.kind[E] == 0
+    assert step.all(), 'a terminal edge on a cycle'
+    k, kk, c = PA.k[E].astype(np.int64), PA.kk[E].astype(np.int64), PA.c[E]
+    gt, gb = TOP[c], BOT[c]
+    keys_phi = np.unique(np.concatenate([k * 16 + gt, kk * 16 + gb]))
+    vs = np.unique(np.concatenate([PA.src[E], PA.dst[E]]))
+    nh = len(vs)
+    o_h, o_phi = 1, 1 + nh
+    o_g = o_phi + len(keys_phi)
+    hcol = lambda v: o_h + np.searchsorted(vs, v)                                 # noqa: E731
+    pcol = lambda a, g: o_phi + np.searchsorted(keys_phi, a * 16 + g)              # noqa: E731
+    r = np.arange(len(E))
+    hasx = PA.chi[E] != 127
+    rows = [r, r, r, r, r[hasx]]
+    cols = [hcol(PA.dst[E]), hcol(PA.src[E]), pcol(kk, gb), pcol(k, gt), np.zeros(int(hasx.sum()), dtype=np.int64)]
+    vals = [np.ones(len(E)), -np.ones(len(E)), -np.ones(len(E)), np.ones(len(E)), -np.ones(int(hasx.sum()))]
+    nvar = o_g
+    names = [x for x in os.environ.get('COUPLE', 'rot,flip').split(',') if x]
+    if names:
+        tabs = S.symmetry_tables(names)
+        hx_all, code_all = edge_window_codes(PA, W)
+        pos = np.full(m, -1, dtype=np.int64)
+        pos[hx_all] = np.arange(len(hx_all))
+        ex = np.flatnonzero(hasx)
+        code = code_all[pos[E[ex]]]
+        Wc = np.asarray(W, dtype=np.int64)
+        for T in tabs:
+            img = T[code].astype(np.int64)
+            assert np.isin(img, Wc).all(), 'window set not closed under the coupling'
+            gc = lambda w: nvar + np.searchsorted(Wc, w)   # noqa: E731
+            rows += [r[ex], r[ex]]
+            cols += [gc(code), gc(img)]
+            vals += [-np.ones(len(ex)), np.ones(len(ex))]
+            nvar += len(Wc)
+    A = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(len(E), nvar))
+    A.sum_duplicates()
+    rhs = np.where(hasx, -PA.chi[E].astype(np.float64), 0.0)
+    lo, hi = np.full(nvar, -1e3), np.full(nvar, 1e3)
+    lo[0], hi[0] = -1.0, 1.0
+    st = np.flatnonzero(PA.vtype == 0)
+    if len(st) and np.isin(st[0], vs):
+        lo[hcol(st[:1])] = hi[hcol(st[:1])] = 0.0
+    else:
+        lo[o_h] = hi[o_h] = 0.0      # gauge: one h per strongly connected component would do; one suffices for eta
+    cvec = np.zeros(nvar)
+    cvec[0] = 1.0
+    print(f'LP: {A.shape[0]} rows, {nvar} columns, coupling {names or "none"} ({time.time() - t0:.0f}s)', flush=True)
+    res = S._linprog(cvec, A, rhs, lo, hi, os.environ.get('METHOD', 'highspy-ipm'))
+    print(f'eta = {res.x[0] if res.x is not None else None!r} ({res.message}; {time.time() - t0:.0f}s)', flush=True)
+
+
+if __name__ == '__main__':
+    main()

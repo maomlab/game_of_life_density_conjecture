@@ -8,6 +8,35 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-12 (evening): the beyond-sector note [BS]; outside phases; coupling at depth (B.*)
+
+- **[BS] read and checked** (`paper/period2_07_beyond_sector_roadmap/`, against `efee692`); the
+  evaluation is ROADMAP section 4c, and its tasks are B.1–B.9 there.
+  - Its proofs hold: the sieve lemma, the iterated sieve, core reduction, symmetrized certificates, and
+    the excursion decomposition.
+  - Core reduction turns our frequency-0 filters into density statements. With the depth-3 filter and
+    the exact 165 certificate it gives the **one-defect theorem**: for each of the 2 938 outside classes
+    c, every period-2 configuration with windows in the 165 ∪ {c} has density at most ½. It is
+    computer-assisted and not yet in Lean.
+- **[BS conj:thin] is false as stated: outside phases exist** (`search/sector_avoiding_tori.py`,
+  `search/logs/sector_avoiding_tori.log`).
+  - Every period-≤ 2 configuration was enumerated on small tori by brute force.
+  - On 4 × 4, 80 of 413 configurations (counting translates) have no window in the 165; on 4 × 6, 96 of
+    1 143. Both densest are 0.25. They use 8 and 16 classes, none among the 468 depth-0 candidates of F.0.
+  - Example (4 × 4; S stator, X gen-0 only, Y gen-1 only): `.SX.` / `S..Y` / `X...` / `.Y..`.
+  - There are none on 4 × 5, 5 × 5, 3 × 6, 3 × 8, 3 × 9 or 4 × 7.
+  - So core_d(W) minus the 165 contains whole periodic phases, and their defect-only products have
+    cycles at every depth. The η = −1 result for the 239 (entry below) shows that the walls next to the
+    sector are thin; it does not cover these phases. The 633-class analysis could not see them.
+- **Coupling at depth (B.3)**: `search/strip_coupled_eta.py` puts the coupling columns of
+  `strips.solve(couple=...)` (2026-12-03) on the arrays pipeline, with rows on cycle edges only.
+  - It reproduces the old depth-1 values on the 69: 1/68 uncoupled, 2/145 coupled.
+  - Running (`search/logs/strip_coupled_eta.log`): depth 2; (3, 3), where the plain value is 1/179; and
+    69 + 0caed and 69 + 03512 at depth 4.
+- Unit `109`, partial sync (10 of 26 families at depth 4): 9 keep cycle edges; 08b77 + 0ab15 drops, and
+  by core reduction is settled. In 01abc + 02652 + 0502b only 02652 + 0502b remain. K 3.4–5.2 M,
+  1.2–2.2·10⁹ product edges, 23–40 min per family.
+
 ## 2026-12-12 (afternoon): exact defect costs (F.1), the depth-6 tight set (T.4)
 
 - **Exact defect-cost certificates** ([SR def:kappa]). `search/strip_group_cert.py` with

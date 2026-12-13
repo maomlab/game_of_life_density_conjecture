@@ -1,0 +1,1195 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\linespread{1.04}
+\setlength{\emergencystretch}{2.5em}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\LTcapwidth}{\textwidth}
+
+% ---------------------------------------------------------------- theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{fact*}{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{algorithm}[theorem]{Procedure}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{question}{Question}{Questions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\crefname{observation}{Observation}{Observations}
+\crefname{algorithm}{Procedure}{Procedures}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\st}[1]{\textup{[\emph{#1}]}}
+\newcommand{\OS}[1]{\textup{[OS~#1]}}
+\newcommand{\CR}[1]{\textup{[CR~#1]}}
+\newcommand{\SR}[1]{\textup{[SR~#1]}}
+\newcommand{\ST}[1]{\textup{[ST~#1]}}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\Cyc}{\operatorname{Cyc}}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\Pp}{\Pi}
+\newcommand{\Pint}{\Pi^{\circ}}
+\newcommand{\Sk}{\mathcal{S}}
+\newcommand{\Fk}{\mathcal{F}}
+\newcommand{\ETA}{\eta^{*}}
+\newcommand{\toprow}{\operatorname{top}}
+\newcommand{\botrow}{\operatorname{bot}}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\relint}{relint}
+\DeclareMathOperator{\conv}{conv}
+
+
+\newcommand{\cls}[1]{\texttt{#1}}
+\definecolor{done}{RGB}{214,238,214}
+\definecolor{part}{RGB}{252,236,200}
+\definecolor{open}{RGB}{245,245,245}
+\definecolor{tight}{RGB}{200,40,40}
+
+\title{\textbf{Beyond the sector}\\[5pt]
+\large Defects, walls and two-tier certificates: a roadmap from the A3 sector theorem\\ toward the period-two density conjecture}
+\author{Matthew J. O'Meara\\[2pt]
+{\small Gilbert S. Omenn Department of Computational Medicine and Bioinformatics,}\\
+{\small University of Michigan, Ann Arbor, MI, USA}\\
+{\small Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA}\\
+{\small \href{mailto:maom@umich.edu}{maom@umich.edu}}}
+\date{12 December 2026\\[2pt] {\small Guidance note written against repository commit \code{efee692}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The repository~\cite{GoLDC} now has an exact $\eta=0$ strip certificate for the 162-class A3 target and
+for its 165-class extension $\Y_\star$. The Lean check of the latter is under way. The data also say a
+good deal about the 2\,938 window classes outside $\Y_\star$:
+\begin{itemize}
+\item \emph{one at a time}, every outside class has frequency zero next to $\Y_\star$;
+\item \emph{together}, 239 of them stay on cycles at depth two, so defects cooperate;
+\item the cooperating classes alone admit no wide strips, so defect regions are thin;
+\item some defects are genuine but costly, for example a pair of classes whose best doubly periodic
+configurations have excess $-10$ per vertical period;
+\item exactly 134 of the 165 sector classes occur in density-$\tfrac12$ configurations.
+\end{itemize}
+Joint class addition, the method that proved the sector theorems, stops scaling. Joint extension
+skeletons grow 39-fold from depth one to depth two, and carried-over certificates do not survive changes
+of the skeleton.
+
+This note proposes how to go on. It isolates three ways to generalize the sector method.
+\begin{enumerate}
+\item A rigorous \emph{sieve}. Classes off the cycles of a sound product graph occur at most a bounded
+number of times in every row and column. The sector theorem then extends to the larger window set, which
+already proves the theorem for $\Y_\star$ plus any single outside class.
+\item \emph{Two-tier certificates with a frozen sector tier.} The sector skeleton resets to its start
+state where the sector extension fails, and the exact sector potential is kept fixed. The remaining
+problem is an \emph{excursion LP} over defect paths only, which splits into independent pieces for
+separated defect families.
+\item \emph{Symmetrization of the dual.} Adding $\psi-\psi\circ g$ to the excess for symmetries $g$ that
+the strip reading breaks is sound. It costs one LP column per window, and it forces every fake to have
+window statistics invariant under rotation and horizontal reflection. It targets exactly the
+``vertical'' fakes that word automata cannot see and that today require more depth.
+\end{enumerate}
+We place the remaining problem in the Peierls and Pirogov--Sinai framework, in its degenerate form:
+infinitely many ground states of positive entropy. We state a precise Peierls condition for period two
+and explain what the general theory of two-dimensional ground states permits one to expect. Each
+recommendation comes with definitions, statements or conjectures, a cost and a stopping rule. Numerical
+work is left to the main computational effort.
+\end{abstract}
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{Where things stand}\label{sec:stand}
+
+Recall the setting. A period-two configuration is a pair of generations $(A,B)$ with $F(A)=B$ and
+$F(B)=A$, where $F$ is Conway's rule. A cell is a stator, dead, or a rotor, and its excess $\chi$ is $+1$,
+$-1$ or $0$ accordingly. Then
+\begin{equation}\label{eq:excess}
+\text{density}-\tfrac12=\frac{\#S-\#D}{2\,\#\text{cells}}.
+\end{equation}
+A set of window classes $\Y$ is a \emph{sector}. A sound skeleton with an exact $\eta=0$ strip
+certificate on $\Y$ proves the \emph{sector theorem}: every configuration with all pair windows in $\Y$
+has density at most $\frac12$~\cite{OS,SR}. The admissible pair windows form 44\,919 codes in 3\,103
+classes. The conjecture of Elkies~\cite{Elkies}, for period two, is the sector theorem for all of them.
+
+The repository~\cite{GoLDC} (commit \code{efee692}, 12 December) reports the following.
+
+\begin{itemize}
+\item \textbf{The A3 certificate is exact.} It covers all 162 target classes at depth four with the
+9-state word automaton AC$\{5555,\mathtt{aaaa}\}$:
+  \begin{itemize}
+  \item $K=3\,659\,951$ skeleton states and $1.49\cdot10^9$ product edges, of which $1.05\cdot10^9$ lie on cycles;
+  \item a folded LP of $5\cdot10^8$ rows, solved by a three-phase first-order method on one H200 in 2.3\,h;
+  \item exact rounding in round~0, with exact slack zero on every cycle edge.
+  \end{itemize}
+The 165-class extension $\Y_\star=\mathrm{A3}\cup\{\cls{09d4e},\cls{019ad},\cls{02699},\cls{08fa3}\}$
+is also exact, and its Lean chain is running. Union I is kernel-checked in the orbit format. The
+estimated kernel cost for A3 is 60--100 CPU-hours.
+\item \textbf{The defect spectrum inside the sector.}
+  \begin{itemize}
+  \item Exactly 134 of the 165 classes have edges in the tight set, so each occurs in a density-$\frac12$
+  configuration.
+  \item The other 31 are charged ($\kappa>0$): the vacuum and near-vacuum fillers, \cls{09d4e}, and the
+  three classes added in unit 103.
+  \item On the 69-class core at depth five the spectrum is exactly $\{0\ (68\text{ classes}),\ \tfrac12\
+  (\cls{09d4e})\}$. The value $\frac12$ is attained by a genuine $10\times10$ oscillator of density
+  $\frac12-f/4$.
+  \end{itemize}
+\item \textbf{One outside class at a time.} No outside class reads a cycle edge of the depth-3
+product of $\Y_\star\cup\{c\}$: the counts are 468, 13, 4 and 0 at depths 0--3. So $\Y_\star$ is
+\emph{closed under adding one class}. Against the 69-class core:
+  \begin{itemize}
+  \item 2\,851 classes are settled by the carried certificate;
+  \item 88 are exact at depth four;
+  \item two (\cls{03512}, \cls{0caed}) need depth five. Their depth-4 fakes are ``vertical'' and survive
+  the word factor.
+  \end{itemize}
+\item \textbf{Many outside classes together.} With the 468 depth-0 candidates added to $\Y_\star$,
+\emph{249 outside classes stay on cycles at depth one and 239 at depth two}. Defects cooperate.
+  \begin{itemize}
+  \item The joint skeleton grows from 35\,053 to 1\,370\,548 states between depths one and two.
+  \item The 239 cooperating classes alone have no wide strips: $\eta$ sits at the floor.
+  \item Minimal cooperating families shrink from 264 to 62 to 26 between depths one and three. The
+  survivors are mostly pairs and triples, 38 classes in all.
+  \item One family, $\cls{0064b}+\cls{0385c}$, is genuine but costly: its best doubly periodic
+  configuration has excess $-10$ per vertical period at horizontal period 13.
+  \end{itemize}
+\item \textbf{What stopped scaling.}
+  \begin{itemize}
+  \item Joint class addition: the joint skeletons above, and $\Y_\star$ plus the 90 ``carry fails'' classes has
+  $\eta>0$ at depth four.
+  \item Carry-over against large cores: only 43\% of the joint states have a unique live partner.
+  \item The depth-1 product of the full window set: the build was stopped on the laptop.
+  \end{itemize}
+\end{itemize}
+
+\subsection{The questions, and short answers}\label{sec:short}
+
+\paragraph{Can the A3 strategy be generalized to larger and larger sets?} Yes, but not by joint class
+addition with a joint extension skeleton. That route couples every class to every other through the
+skeleton's memory, which is why it explodes and why carry-over fails (\cref{sec:whystop}). Three
+generalizations keep what worked and avoid the coupling.
+\begin{itemize}
+\item \textbf{The sieve} (\cref{sec:sieve}). Classes off the cycles of a sound product graph occur
+boundedly often in every row and column (\cref{lem:rowsparse,prop:iterate}). Sparse defects cannot change
+the density, so the sector theorem extends from the core to the whole set (\cref{thm:corereduction}).
+This already gives the $\Y_\star$ theorem plus any single outside class, which we call the
+\emph{one-defect theorem}. It organizes the rest as a hierarchy by the number of cooperating defect
+classes.
+\item \textbf{Two-tier certificates with a frozen sector tier} (\cref{sec:twotier}). The sector skeleton
+\emph{resets} to its start state where sector extension fails, and the exact sector certificate is kept
+fixed. The full certificate then exists if and only if an \emph{excursion LP}, over paths through defect
+edges only, is feasible (\cref{thm:excursion}). It splits into independent pieces for separated
+families (\cref{cor:families}), and in Lean it is a gluing lemma.
+\item \textbf{Symmetrization of the dual} (\cref{sec:rotation}). For any symmetry $g$ of the rule, an
+$\eta=0$ certificate for $\chi+\psi-\psi\circ g$ proves the sector theorem for $\chi$
+(\cref{prop:rotation}). Dually, the fakes that survive must have window statistics invariant under the
+symmetries that the strip reading breaks (\cref{prop:rotdual}). These are the $90^\circ$ rotation and the
+horizontal reflection. This attacks the fakes that today force depth five, at a cost of one LP column per
+window.
+\end{itemize}
+
+\paragraph{Are there untried theoretical approaches for the remaining classes?} The evidence matches
+the classical picture of a Peierls argument.
+\begin{itemize}
+\item Ground states have positive entropy and are confined to 134 classes.
+\item Defects are thin, so they are lines (domain walls), not regions (\cref{lem:thin}).
+\item The defects decoded so far cost a fixed amount per window: $\kappa(\cls{09d4e})=\frac12$ on
+the core, and $\kappa^\ast\in[1/70,1/14]$ on tori.
+\end{itemize}
+We state a precise \emph{Peierls condition for period two} (\cref{conj:peierls}). We explain why
+Pirogov--Sinai theory does not apply off the shelf (infinitely many ground states) and which parts of it
+do (the energy, or zero-temperature, inequality). We also relate vertical walls to the half-boundary
+inequality on vertical strips (\cref{sec:peierls}). Two cautions come from the general theory of
+two-dimensional shifts of finite type: their ground-state structure can be arbitrarily complex, and
+their invariants are in general only computable from above~\cite{HochmanMeyerovitch,GST,BBDT}. So
+progress depends on the structure found here (thin defects, small families, a finite ground-state
+alphabet), not on general theorems. \Cref{sec:conjectures} states what must hold for the programme to
+close.
+
+\paragraph{New practical ideas.}
+\begin{itemize}
+\item Compute the cycle core of the \emph{full} window set at depths one and two on the large-memory node.
+\item Run the symmetrized dual on the existing fakes, using their window-statistics asymmetry as a free
+diagnostic.
+\item Pilot the excursion LP on the 69-class core plus one cooperating family.
+\item Run the written units 111 and 112, which give the margins the gluing needs.
+\item Classify the cooperating families geometrically (wall orientation, thickness, junctions).
+\item Compute two-sided defect costs: certificates below, genuine configurations above.
+\item Make Lean modular, with a sieve lemma and a gluing lemma.
+\end{itemize}
+\Cref{tab:summary} lists everything.
+
+\begin{table}[t]
+\centering\small
+\caption{Recommendations. Costs are rough; \cref{sec:plan} gives the stopping rules.}
+\label{tab:summary}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{9mm}>{\raggedright\arraybackslash}p{52mm}>{\raggedright\arraybackslash}p{50mm}>{\raggedright\arraybackslash}p{22mm}@{}}
+\toprule
+ID & idea & what it decides & cost\\
+\midrule
+G.1 & cycle core of the full window set, depths 1, 2 (bigmem) & the size of the real defect alphabet & 1--3 days\\
+G.2 & one-defect theorem from the sieve (\cref{thm:corereduction}); Lean lemma & $\Y_\star$ plus any one class, rigorous & 1--2 weeks (Lean)\\
+G.3 & $k$-defect hierarchy: families of size $\le k$ & graded milestones toward the full set & ongoing\\
+\midrule
+T.1 & two-tier skeleton with reset; excursion LP, pilot on 69 + one family & whether a frozen sector tier suffices & 1 week\\
+T.2 & excursion LP on $\Y_\star$ + families (units 109, 111) & families certified separately & weeks\\
+T.3 & excursion LP with a Peierls bonus & $\kappa>0$ for defect windows & with T.2\\
+\midrule
+R.1 & window-statistics asymmetry of the decoded fakes & whether symmetrization can kill them & hours\\
+R.2 & symmetrized LP on 69 + \cls{0caed} at depth 4; 69 at depth $(3,3)$ & whether it replaces depth & days\\
+R.3 & symmetrized LP on the full set at depths 0--1 & the full-set floor (now $1/11$) & days\\
+\midrule
+P.1 & units 111, 112 (Peierls inside the sector) & margins for gluing & 1 day each (GPU)\\
+P.2 & two-sided defect costs of the 26 families & the $\kappa$ map; any $\kappa\to0$ & weeks\\
+P.3 & geometric taxonomy of the families & which families share excursion certificates & days\\
+P.4 & targeted search for dense configurations with families & falsification & ongoing\\
+\midrule
+L.1 & Lean: sieve lemma, gluing lemma, symmetrized strip bound & modular full-set proof & weeks\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Conventions}
+
+We follow~\cite{OS,SR,ST}.
+\begin{itemize}
+\item Citations such as \SR{lem:onT} or \ST{thm:height} refer to labelled results of the 8 and 9 December notes.
+\item Statements marked ``proved here'' are proved in \cref{sec:proofs}.
+\item Repository numbers are from \code{ROADMAP.md} and \code{docs/RESEARCH\_LOG.md} at \code{efee692}.
+\item Throughout, $\Y_\star$ is the 165-class sector, $\mathcal G$ the 134 ground-state classes, $\mathcal O$
+the 2\,938 outside classes, and $\mathcal W$ the full set of 3\,103 classes.
+\end{itemize}
+
+% =====================================================================
+\section{Definitions, and what the data say about the remaining classes}\label{sec:structure}
+
+\subsection{Sectors, skeletons, frequencies}
+
+Let $\Sigma$ be the 16 row-pair letters and $\Gamma$ the 64 column letters of a three-row band, as
+in~\cite{SR,ST}. For a set of window classes $\Y$, a \emph{$\Y$-configuration} is a period-two
+configuration all of whose pair windows lie in $\Y$. Class sets are closed under the eight symmetries of
+the square and under the exchange of generations, so the rotation $\rho$ by $90^\circ$ maps
+$\Y$-configurations to $\Y$-configurations.
+
+A skeleton $\Sk$ is \emph{sound} for $\Y$ if it never rejects a row pair of an open $\Y$-strip, a strip
+with free side columns. The extension skeletons $E_d^\uparrow\times E_d^\downarrow(\Y)$ and their
+products with word automata are sound; this is in Lean. Write $\Pp_d(\Y)$ for the product graph of the
+depth-$d$ extension skeleton of $\Y$. An edge of a product graph \emph{reads} the window $(a,b,c)$ centred
+at the middle cell of its column $b$.
+
+A step edge of $\Pp$ goes from $(a,b,k,k')$ to $(b,c,\sigma(k,\toprow c),\sigma(k',\botrow c))$. An
+\emph{$\eta$-certificate} consists of three parts: a letter table $\varphi$ on (state, letter) pairs, end
+weights $\psi$, and vertex potentials $h$. They must satisfy the boundary rows and, on every step edge $e$,
+\begin{equation}\label{eq:edgeineq}
+h(t_e)\ \ge\ h(s_e)+w_\varphi(e)-\eta,\qquad w_\varphi(e)=\chi(b)+\varphi(k,\toprow c)-\varphi(k',\botrow c).
+\end{equation}
+An exact $\eta=0$ certificate on a sound skeleton proves the sector theorem by the strip bound, which is
+in Lean~\cite{OS,SR}. Its \emph{fakes} are the dual solutions: normalized circulations on $\Pp$ whose top
+and bottom (state, letter) counts agree~\SR{prop:dualrecall}.
+
+For a configuration $x$ and a class $c$, the \emph{frequency} $f_c(x)$ is the upper density of the
+cells whose window lies in $c$. The \emph{upper excess} $\bar e(x)$ is the upper density of $\chi$, so
+by~\eqref{eq:excess} the density is $\frac12+\frac12\bar e(x)$. The \emph{sector theorem} for $\Y$ is
+the statement $\bar e(x)\le0$ for every $\Y$-configuration.
+
+\subsection{The sieve: classes off the cycles are sparse}\label{sec:sieve}
+
+\begin{definition}[cycle classes, core]\label{def:core}
+For a class set $\Y$ and depth $d$, let $\Cyc_d(\Y)\subseteq\Y$ be the classes having a window read by
+some edge on a directed cycle of $\Pp_d(\Y)$. Put $\Y_0=\Y$ and $\Y_{n+1}=\Cyc_d(\Y_n)$. The decreasing
+sequence stabilizes at the \emph{core} $\core_d(\Y)$.
+\end{definition}
+
+\begin{lemma}[row sparseness; proved here]\label{lem:rowsparse}
+Let $M$ be the number of edges of $\Pp_d(\Y)$ that lie on no cycle. In every $\Y$-configuration, every
+row contains at most $M$ cells whose window class is outside $\Cyc_d(\Y)$. Applied to the rotated
+configuration, the same bound holds for every column.
+\end{lemma}
+
+The proof is short. Any finite stretch of a row is read as a walk from the source of $\Pp_d(\Y)$, and a
+walk uses each edge off the cycles at most once. The lemma is the rigorous content of the repository's
+``frequency zero'' filter. It says more than that: such windows are not just rare but \emph{boundedly many}
+per row and per column.
+
+\begin{proposition}[iterated sieve; proved here]\label{prop:iterate}
+There is a constant $B=B(\Y,d)$ such that in every $\Y$-configuration every row and every column contains
+at most $B$ cells whose window class lies outside $\core_d(\Y)$.
+\end{proposition}
+
+\begin{theorem}[core reduction; proved here]\label{thm:corereduction}
+Suppose $\core_d(\Y)\subseteq\mathcal Z$ and $\mathcal Z$ has an exact $\eta=0$ certificate on a sound
+skeleton. Then the sector theorem holds for $\Y$.
+\end{theorem}
+
+\begin{corollary}[the one-defect theorem]\label{cor:onedefect}
+For every outside class $c$, the sector theorem holds for $\Y_\star\cup\{c\}$.
+\end{corollary}
+\begin{proof}
+By the depth-3 filter (\cref{sec:stand}), $\Cyc_3(\Y_\star\cup\{c\})\subseteq\Y_\star$, and $\Y_\star$ is
+certified exactly.
+\end{proof}
+
+The theorem converts ``frequency zero'' into a density statement. The argument runs vertical strips
+through the sparse defects and loses only a bounded amount of telescoping at the few rows near a defect.
+It is the formal basis of a scalable step: \emph{certify the core, not the whole set}.
+
+\begin{definition}[$k$-defect sector]\label{def:kdefect}
+For $k\ge0$, the \emph{$k$-defect sector} consists of the configurations whose windows lie in
+$\Y_\star\cup X$ for some set $X\subseteq\mathcal O$ of at most $k$ outside classes. The
+\emph{$k$-defect theorem} is the sector theorem for each such class set.
+\end{definition}
+
+The $0$-defect theorem is the $\Y_\star$ theorem, and \cref{cor:onedefect} is the $1$-defect theorem. The
+core is monotone in the class set: $\Y\subseteq\Y'$ implies $\core_d(\Y)\subseteq\core_d(\Y')$. So the
+$k$-defect theorem needs certificates only for the sets $\core_d(\Y_\star\cup X)$ with $|X|\le k$, and those
+are generated by the \emph{minimal cooperating families} the repository already computes (264, 62 and 26 at depths
+1--3). The hierarchy gives graded, checkable milestones. Its limit is the conjecture, because
+$|\mathcal O|$ is finite.
+
+\subsection{Defects are thin}
+
+\begin{lemma}[thin defect regions; proved here]\label{lem:thin}
+Let $D$ be a set of classes and suppose $\Pp_d(D)$ has no directed cycle, with longest path of length
+$\ell$. There is a height $H_d\le 2d+5$ such that no period-two configuration contains an
+$H_d\times(\ell+3)$ block, or an $(\ell+3)\times H_d$ block, all of whose windows lie in $D$.
+\end{lemma}
+
+The repository found $\eta$ at the floor for the 239 cooperating classes alone at depths one and two. Read
+as acyclicity of their defect-only product, this is exactly the hypothesis. Whether ``at the floor'' means
+``no cycle'' or only ``a very negative cycle'' should be confirmed. Granting that, \emph{every region of
+defect windows is thin}: it contains no block of height about $2d+5$ and bounded width, in either
+orientation. Defects are lines and their junctions, with sector material on both sides. This is the
+geometry of a domain-wall picture (\cref{fig:walls}), and it is what the generalizations below exploit.
+The vacuum and the other filler classes, which do fill large regions, are not defects in this sense.
+They lie inside $\Y_\star$ and are charged there.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.9,font=\footnotesize]
+\fill[blue!7] (0,0) rectangle (9,5.2);
+\draw[very thick,red!70!black] (3.0,0) -- (3.0,2.2) -- (5.2,3.4) -- (9,3.4);
+\draw[very thick,red!70!black] (5.2,3.4) -- (5.2,5.2);
+\draw[very thick,red!70!black] (0,4.1) -- (3.0,4.1);
+\draw[very thick,red!70!black,dashed] (6.8,0) -- (7.6,1.6);
+\fill[red!70!black] (7.6,1.6) circle (2pt);
+\node[align=center] at (1.4,2.7) {sector\\ (134 ground-\\ state classes)};
+\node[align=center] at (6.7,4.35) {sector};
+\node[align=center] at (4.2,0.8) {sector};
+\draw[->,thin] (9.4,4.4) node[right,align=left] {horizontal wall:\\ long excursion,\\ cycles in $V_1$} -- (8.3,3.5);
+\draw[->,thin] (9.4,2.0) node[right,align=left] {vertical wall:\\ a strip restart\\ in every row} -- (3.1,1.1);
+\draw[->,thin] (9.4,0.6) node[right,align=left] {endpoint or junction:\\ a bounded excursion} -- (7.7,1.55);
+\draw[thin,gray] (0,0) rectangle (9,5.2);
+\end{tikzpicture}
+\caption{The picture suggested by \cref{lem:thin} and the cooperating families: sector regions
+separated by thin defect lines. Read row by row, a vertical wall is crossed by every row as a short
+excursion and acts as the end of one open strip and the start of the next. A horizontal wall is a long
+excursion that runs along the rows.}
+\label{fig:walls}
+\end{figure}
+
+\subsection{Cooperation, cost and the spectrum}
+
+Three further facts from the data shape the strategy.
+\begin{enumerate}
+\item \emph{Cooperation is the norm.} Each outside class alone is sieved away next to $\Y_\star$. Together, 239
+survive at depth two. The windows of one defect class serve as extension rows for another, so the
+relevant objects are \emph{families}, not classes.
+\item \emph{Some defects are genuine and costly.} For example, $\cls{0064b}+\cls{0385c}$ lies on doubly
+periodic configurations of excess $-10$ per vertical period. Any proof must therefore \emph{charge}
+these defects. Sieving them away is not possible.
+\item \emph{The sector has a sharp spectrum.} $\kappa=0$ exactly on the 134 ground-state classes and
+$\kappa>0$ on the other 31. On the core, $\kappa(\cls{09d4e})=\frac12$ is attained by a genuine
+configuration, so the defect costs are two-sided computable quantities, not artefacts of a skeleton.
+\end{enumerate}
+
+% =====================================================================
+\section{Why joint class addition stops scaling}\label{sec:whystop}
+
+The sector theorems were proved by adding classes to a union and re-solving on the joint extension
+skeleton $E_4(\Y)$. This is a good method when the new classes \emph{sit inside} the ground-state
+structure. It is a poor one for defects, for a structural reason.
+
+\begin{itemize}
+\item \textbf{The skeleton is global memory.} A state of $E_d(\Y)$ is the set of $d$-row extension
+frontiers compatible with the prefix read so far. Adding windows changes which frontiers survive at
+\emph{every} column, not only near the new windows. This is why carried certificates fail on large cores:
+43\% unique partners for union I against \cls{03512} and \cls{0caed}, and 41\% unpaired states on D2. It is also
+why the up automaton is not monotone in the window set: the up automaton of H with the C2 classes has
+1.8\,M states, and adding the remaining A3 classes shrinks it again.
+\item \textbf{Cooperation multiplies frontier sets.} When defect windows serve as extension rows for
+each other, the frontier sets mix sector and defect rows. The joint skeleton of 633 classes grows from
+35\,053 states at depth one to 1.37\,M at depth two. Depth four, which the sector needs, is out of reach
+for the joint set.
+\item \textbf{The certificate needs depth where the defects do not.} Depth four is needed for the
+sector's own fakes (S.7: both sides need depth four). Defect lines are thin, so they need little
+vertical memory of their own. A joint skeleton pays the sector's depth on the defects' alphabet.
+\end{itemize}
+
+The cure is to \emph{decouple}. Keep the sector's skeleton and certificate fixed, and give the defects a
+separate, cheap tier that touches the sector only where a defect is actually present. That is
+\cref{sec:twotier}. A complementary cure is to reduce the depth the sector itself needs, which is
+\cref{sec:rotation}.
+
+% =====================================================================
+\section{Two-tier certificates with a frozen sector tier}\label{sec:twotier}
+
+The sector certificate on $\Y_\star$ cost a GPU day and is being kernel-checked. This section shows how to
+\emph{keep it unchanged} and certify the defects around it.
+
+\subsection{The reset skeleton}
+
+\begin{definition}[reset skeleton]\label{def:reset}
+Let $\Sk_0=(K_0,k_0,\sigma_0)$ be a skeleton sound for the sector $\Y_0$, for example
+$E_4^\uparrow\times E_4^\downarrow(\Y_\star)\times\mathrm{AC}\{5555,\mathtt{aaaa}\}$. Its \emph{reset
+version} $\Sk_0^\circ$ has state set $K_0\cup\{\partial\}$ and never rejects. On a letter $g$:
+\[
+\sigma^\circ(k,g)=\begin{cases}
+\sigma_0(k,g)&\text{if }\sigma_0(k,g)\ne\bot\quad\text{(sector step)},\\
+\sigma_0(k_0,g)&\text{if }\sigma_0(k,g)=\bot\ne\sigma_0(k_0,g)\quad\text{(reset)},\\
+\partial&\text{otherwise},
+\end{cases}
+\]
+and from $\partial$ the same rule applies with $k=k_0$.
+\end{definition}
+
+A reset restarts the sector reading \emph{as if a new open strip began at this column}. The sector
+tier's states are therefore exactly the states of $\Sk_0$, including its start-side states, and its
+letter table $\varphi_0$ is defined on all of them. For pruning, let $\mathsf P$ be any skeleton sound
+for the full window set $\mathcal W$.
+\begin{itemize}
+\item For example, $\mathsf P$ can be the depth-1 extension skeleton of the cycle core of $\mathcal W$
+(G.1).
+\item It can also be \emph{localized} to defect mode: run only from a reset until $r$ consecutive
+sector steps have been taken, and started at the set of all frontiers on entry. This is sound by the
+localized-depth argument of \ST{prop:localized}.
+\end{itemize}
+The \emph{two-tier skeleton} is $\Sk=\Sk_0^\circ\times\mathsf P$.
+
+\begin{proposition}[soundness; proved here]\label{prop:twotiersound}
+$\Sk$ is sound for $\mathcal W$.
+\end{proposition}
+
+\subsection{The excursion decomposition}
+
+Let $\Pp=\Pp_{\Sk}(\mathcal W)$, let $\pi$ forget the $\mathsf P$-component, and let $\Pp_0$ be the
+product graph of $\Sk_0$ on $\Y_0$ with its exact certificate $(\varphi_0,\psi_0,h_0)$.
+
+\begin{definition}[sector part, excursions]\label{def:excursion}
+The \emph{sector part} of $\Pp$ consists of two sets.
+\begin{itemize}
+\item $V_0$: the vertices $v$ with $\pi v\in V(\Pp_0)$.
+\item $E_0$: the edges between them that read a window of $\Y_0$, take sector steps on both copies,
+and project to edges of $\Pp_0$.
+\end{itemize}
+An \emph{excursion} is a path of $\Pp$ that starts and ends in $V_0$ and uses no edge of $E_0$. The
+\emph{free letters} are the pairs $((k,p),g)$ read by no edge of $E_0$, and the \emph{free vertices} are
+$V\setminus V_0$.
+\end{definition}
+
+\begin{theorem}[excursion decomposition; proved here]\label{thm:excursion}
+Fix $\varphi=\varphi_0\circ\pi$ on the letters read by $E_0$ and $h=h_0\circ\pi$ on $V_0$. Then $\Pp$ has
+an $\eta=0$ certificate extending these values if and only if the \emph{excursion LP} is feasible. Its
+variables are $\varphi$ on the free letters and $h$ on the free vertices. Its rows are the edge
+inequalities~\eqref{eq:edgeineq} of the edges outside $E_0$, together with the boundary rows.
+Equivalently, both of the following hold:
+\begin{enumerate}[label=(\roman*)]
+\item every excursion $p$ from $u$ to $v$ satisfies $w_\varphi(p)\le h_0(\pi v)-h_0(\pi u)$;
+\item every cycle avoiding $V_0$ has $w_\varphi\le0$.
+\end{enumerate}
+If it is feasible, the sector theorem holds for $\mathcal W$.
+\end{theorem}
+
+\begin{corollary}[separated families; proved here]\label{cor:families}
+Suppose the edges outside $E_0$ split into classes $\Xi_1,\dots,\Xi_m$ such that two conditions hold:
+\begin{itemize}
+\item no excursion uses edges of two classes;
+\item no free letter is read by edges of two classes.
+\end{itemize}
+Then the excursion LP is the conjunction of $m$ independent LPs, one per class. Separation is decided
+by reachability in $\Pp\setminus V_0$. Classes that are not separated are merged, which is exactly
+``defects cooperate''.
+\end{corollary}
+
+\begin{corollary}[Peierls form]\label{cor:peierlsform}
+If the excursion LP is feasible for the excess $\chi+t\,\mathbf 1[\text{window}\in\mathcal O]$, then
+every $\mathcal W$-configuration has density at most $\frac12-\frac t2f_{\mathcal O}$. Here
+$f_{\mathcal O}$ is the frequency of windows outside $\Y_0$.
+\end{corollary}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,arr/.style={-{Stealth[length=1.8mm]},thick}]
+\draw[fill=blue!7,draw=blue!50!black] (0,0) ellipse (4.2 and 1.7);
+\node[blue!50!black,align=center] at (-2.2,0.6) {$V_0$: sector part\\ $h=h_0\circ\pi$ frozen};
+\foreach \p/\n in {(-1.2,-0.5)/a,(0.4,-0.9)/b,(1.6,0.2)/c,(2.6,-0.6)/d,(0.2,0.6)/e,(2.9,0.8)/f} \node[circle,fill=black,inner sep=1.2pt] (\n) at \p {};
+\draw[arr,blue!50!black] (a) -- (b); \draw[arr,blue!50!black] (b) -- (c); \draw[arr,blue!50!black] (c) -- (e); \draw[arr,blue!50!black] (e) -- (a);
+\draw[arr,blue!50!black] (c) -- (d);
+% excursion 1 (vertical wall: short)
+\draw[arr,red!70!black] (d) .. controls (3.6,-2.4) and (4.6,-1.6) .. (f);
+\node[red!70!black,align=left] at (5.6,-1.9) {short excursion\\ (vertical wall,\\ reset at a column)};
+% excursion 2 (horizontal wall: long, with cycle)
+\draw[arr,red!70!black] (e) .. controls (0.0,2.4) .. (-1.0,2.6);
+\draw[arr,red!70!black] (-1.0,2.6) .. controls (-2.6,3.2) and (-3.4,2.2) .. (-2.0,2.2);
+\draw[arr,red!70!black] (-2.0,2.2) .. controls (-1.4,2.2) .. (-1.0,2.6);
+\draw[arr,red!70!black] (-1.0,2.6) .. controls (-0.2,3.0) and (1.4,2.6) .. (1.7,1.2);
+\node[red!70!black,align=left,anchor=west] at (1.9,3.25) {long excursion (horizontal wall):\\ cycles here need $w\le0$};
+\node[align=center] at (0,-2.6) {edges inside $V_0$: certified once, by the sector certificate;\\
+red: the excursion LP, with $h_0$ fixed at entry and exit};
+\end{tikzpicture}
+\caption{The excursion decomposition (\cref{thm:excursion}). The sector certificate fixes $h$ on the
+sector part. A defect is an excursion that leaves and re-enters it. Vertical walls give short excursions,
+one per row. Horizontal walls give long ones, which can contain cycles. By the thinness lemma these
+cycles stay within a bounded distance of sector material.}
+\label{fig:excursion}
+\end{figure}
+
+\subsection{Why this should scale, and what can go wrong}
+
+\begin{itemize}
+\item \textbf{No re-solve of the sector.} The $5\cdot10^8$-row sector LP and its Lean check are
+reused as they are. Only excursion vertices and edges are new.
+\item \textbf{Locality is built in.} The failure mode of carry-over (S.1, K.1) was that the skeleton
+changed everywhere. Here the sector tier does not change at all; defects only add edges and states
+next to it.
+\item \textbf{Families decouple} when separated (\cref{cor:families}), so the 26 minimal families can be
+treated one at a time, and merged only when they cooperate.
+\item \textbf{Vertical walls are strip restarts.} After a reset both copies restart in the start-side
+states of $\Sk_0$, so a vertical wall re-enters $V_0$ through the source-side vertices of $\Pp_0$. The
+cost the wall must pay is set by the open-strip boundary terms. These are the same terms that make
+$\lambda(w)=1$ on A3 for $w\le12$ (\cref{sec:peierls}).
+\end{itemize}
+
+\textbf{What can go wrong.}
+\begin{itemize}
+\item \emph{The frozen certificate is too tight.} Excursions that leave and re-enter along tight edges
+have no slack to absorb a defect's excess. Two remedies:
+  \begin{itemize}
+  \item use a sector certificate with margins: the bonus certificate of unit 112 has slack on the 31
+  charged classes, and the $\varepsilon$-interior certificate has slack $\ge\varepsilon$ off $T$;
+  \item unfreeze $h_0$ near the attachment vertices, in a Benders-type alternation~\cite{Benders}.
+  \end{itemize}
+\item \emph{Fakes inside the defect tier.} A horizontal wall read along its length is a cycle avoiding
+$V_0$, and needs enough memory in $\mathsf P$ to see that it does not stack. That is the role of
+$\mathsf P$'s depth, and of \cref{sec:rotation}, which charges walls in the orientation where they are
+cheap to see.
+\item \emph{Size.} The excursion part has one copy of every sector vertex where a defect can attach,
+times the defect-tier states. It must be measured, which is task T.1.
+\end{itemize}
+
+% =====================================================================
+\section{Symmetrization of the dual}\label{sec:rotation}
+
+A strip certificate reads rows from left to right. Two symmetries of the problem are therefore
+\emph{not} symmetries of its LP: the $90^\circ$ rotation $\rho$, which exchanges rows and columns, and the
+horizontal reflection $\mu$, which reverses the reading. The generation swap and the vertical flip are
+LP symmetries, and \code{SYM} already uses them. This section shows how to use the two broken
+symmetries at the cost of one LP column per window.
+
+\subsection{The construction}
+
+For a function $\psi$ on pair windows and a symmetry $g$ of the square, write $(\psi\circ g)(w)=\psi(gw)$.
+
+\begin{proposition}[symmetrized certificates; proved here]\label{prop:rotation}
+Let $G$ be a finite group of symmetries of the square lattice, each preserving Conway's rule and $\chi$,
+and let $\Y$ be closed under $G$. Let $S\subseteq G$ generate $G$, and let $\psi_g$ ($g\in S$) be
+functions on the windows of $\Y$. Suppose the modified excess
+\[
+\chi'=\chi+\sum_{g\in S}\bigl(\psi_g-\psi_g\circ g\bigr)
+\]
+admits an $\eta=0$ strip certificate on a sound skeleton for $\Y$. Then the sector theorem holds for $\Y$.
+\end{proposition}
+
+The proof averages over $G$. The added terms telescope, $\sum_{h\in G}\bigl(\mathbb E_{hx}[\psi]-
+\mathbb E_{ghx}[\psi]\bigr)=0$, and each $hx$ is again a $\Y$-configuration. The functions $\psi_g$ enter
+the LP linearly, as $\psi_g(w_e)-\psi_g(gw_e)$ on the row of each edge $e$, where $w_e$ is the window
+it reads. So the construction adds columns, not structure.
+
+\begin{proposition}[the dual: symmetric fakes; proved here]\label{prop:rotdual}
+With the $\psi_g$ free, the optimal slack of the symmetrized LP is
+\[
+\max\bigl\{\operatorname{val}(x):\ x\text{ a fake whose window frequencies satisfy }f_x=f_x\circ g\text{ for all }g\in S\bigr\}.
+\]
+\end{proposition}
+
+So the symmetrized LP admits only fakes whose window statistics are invariant under all of $G$. Genuine
+configurations always qualify: the average of the readings of $y,\rho y,\rho^2y,\rho^3y$ (and their
+reflections) is such a fake, with value $2(d(y)-\frac12)$. Fakes built from \emph{horizontal}
+structures do not qualify unless they are mixed with vertical counterparts of every window in exactly
+matching proportions. Those counterparts have to be horizontal bands too, since the LP reads rows.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,x=0.42cm,y=0.42cm]
+\newcommand{\win}[3]{% #1 x, #2 y, #3 list of filled cells (col/row from bottom)
+ \foreach \i in {0,1,2} \foreach \j in {0,1,2} \draw[gray] (#1+\i,#2+\j) rectangle ++(1,1);
+ \foreach \a/\b in {#3} \fill[blue!60!black] (#1+\a+0.15,#2+\b+0.15) rectangle ++(0.7,0.7);}
+\win{0}{0}{0/1,1/1,2/1,1/2}
+\draw[-{Stealth[length=2mm]},thick] (3.6,1.5) -- node[above]{$\rho$} (5.4,1.5);
+\win{6}{0}{1/0,1/1,1/2,0/1}
+\node[anchor=north] at (1.5,-0.3) {$w$};
+\node[anchor=north] at (7.5,-0.3) {$\rho w$};
+\node[align=left,anchor=west] at (10.2,2.4) {row of edge $e$: $\ \dots+\psi(w_e)-\psi(\rho w_e)\ \le\ \dots$};
+\node[align=left,anchor=west] at (10.2,1.0) {dual: a fake survives only if $f_x(w)=f_x(\rho w)$ for every window};
+\node[align=left,anchor=west] at (10.2,-0.4) {horizontal-band fakes must be balanced by vertical counterparts};
+\end{tikzpicture}
+\caption{Symmetrization of the dual. A free function $\psi$ on windows enters every edge row as
+$\psi(w_e)-\psi(\rho w_e)$. The surviving fakes must have rotation-invariant window statistics, and
+likewise for the horizontal reflection.}
+\label{fig:rotation}
+\end{figure}
+
+\subsection{Why it targets the fakes that remain}
+
+The fakes that resisted cheap memory were all of one kind.
+\begin{itemize}
+\item \cls{0caed}'s depth-4 fake is made of period-8 bands that chain at the letter level, but no vertical
+stack of them is an oscillator. The repository's diagnosis was ``the defect is in the vertical
+extension, which a horizontal word automaton does not see'', and it needed depth five.
+\item \cls{03512} behaves the same way.
+\item The depth requirement of the sector itself (S.7: both sides need depth four) has the same
+character.
+\end{itemize}
+Such fakes are horizontal objects whose failure is vertical. In the rotated frame the same structure is
+read along its length, where the skeleton's unbounded horizontal memory sees it. \Cref{prop:rotdual} is
+the precise form of this intuition: a fake must now be consistent in both orientations at once, at the
+level of window statistics. A configuration that is truly two-dimensional pays nothing for this, and
+a band fake pays a great deal.
+
+\subsection{Practicalities}
+
+\begin{itemize}
+\item \textbf{Size.} The new columns are one $\psi_\rho$ and one $\psi_\mu$ per window of $\Y$, a few
+thousand for $\Y_\star$ and at most 44\,919 for the full set. Each edge row gains at most four nonzeros. This
+is negligible next to $10^8$ columns.
+\item \textbf{Compatibility with \code{SYM}.} The space $\{\psi-\psi\circ\rho\}$ is invariant under the
+vertical flip, since $v\rho v=\rho^{-1}$. It is also invariant under the generation swap. So the optimal
+$\psi$ can be averaged over the folding group, and the folded LP loses nothing.
+\item \textbf{Exactness and Lean.} Rounding is unchanged, because $\psi$ is just more unknowns on $T$.
+The Lean strip bound needs one new lemma: \cref{prop:rotation}, the averaging over the eight symmetries
+of the square on a periodic configuration or a torus.
+\item \textbf{A free diagnostic first (R.1).} For each decoded fake $x$ already in the logs, compute
+$\|f_x-f_x\circ\rho\|_1$ and $\|f_x-f_x\circ\mu\|_1$. The candidates are \cls{03512} and \cls{0caed} at
+depth four, the 69 classes at depths $(3,3)$ and $(4,2)$, A3 at depth three, and the full set at depths
+0--1. A large asymmetry predicts that symmetrization removes the fake.
+\end{itemize}
+
+% =====================================================================
+\section{Theory for the remaining classes: a Peierls programme}\label{sec:peierls}
+
+\subsection{The Peierls condition for period two}
+
+Peierls' argument for the Ising model~\cite{Peierls} rests on one inequality. Every excitation of a
+ground state costs energy proportional to the length of its boundary, the \emph{contour}. In the
+Pirogov--Sinai theory of lattice systems with finitely many periodic ground
+states~\cite{PirogovSinai,Sinai}, this inequality is the \emph{Peierls condition}. Holsztynski and
+Slawny gave criteria for it~\cite{HolsztynskiSlawny}, and Bricmont, Kuroda and Lebowitz derived positive
+surface tension from it~\cite{BKL}. Here the ``energy'' is $-\chi$ and the ground states are the
+density-$\frac12$ configurations.
+
+\begin{definition}[global defect cost]\label{def:kappaglob}
+Let $\mathcal G$ be the 134 ground-state classes, and for a configuration $x$ let $f_{\neg\mathcal G}(x)$
+be the frequency of windows outside $\mathcal G$. For a class set $\Y\supseteq\mathcal G$ put
+\[
+\kappa(\Y)=\sup\bigl\{t\ge0:\ \bar e(x)+t\,f_{\neg\mathcal G}(x)\le0\ \text{for every $\Y$-configuration }x\bigr\},
+\]
+with $\kappa(\Y)=-\infty$ if the set is empty, which means that some $\Y$-configuration has $\bar e>0$.
+\end{definition}
+
+\begin{conjecture}[Peierls condition for period two]\label{conj:peierls}
+$\kappa(\mathcal W)>0$. That is, there is $\kappa>0$ such that every period-two configuration has
+\[
+\text{density}\ \le\ \tfrac12-\tfrac\kappa2\,f_{\neg\mathcal G}.
+\]
+\end{conjecture}
+
+The conjecture implies Elkies' conjecture for period two. It also implies that the ground-state alphabet
+is exactly $\mathcal G$ (\cref{conj:alphabet}), and it gives a stability statement: near-extremal
+configurations are near-ground-states in window statistics.
+
+\paragraph{Evidence.}
+\begin{itemize}
+\item Inside the sector, all 31 non-ground-state classes have $\kappa>0$. Unit 112 will make this a
+single joint statement with $\kappa\ge10^{-3}$.
+\item On the 69-class core, $\kappa(\cls{09d4e})=\frac12$ exactly, attained by a genuine configuration.
+\item The pair $\cls{0064b}+\cls{0385c}$ is genuine but costs $10$ per vertical period at horizontal
+period 13.
+\item The thin-window tori analysis found a deficit of at least $\kappa^\ast\in[1/70,1/14]$ per glue
+window in every translation family and cylinder tested.
+\item HB holds on every torus of at most 56 cells.
+\end{itemize}
+
+\paragraph{Thin defects make it a contour statement.} By \cref{lem:thin}, defect regions are thin, so the
+number of defect windows in a region is comparable to the length of the defect lines it contains.
+``Cost at least $\kappa$ per defect window'' is then ``cost at least a constant per unit contour length''.
+That is the classical Peierls condition, at zero temperature.
+
+\subsection{What carries over from Pirogov--Sinai theory, and what does not}
+
+Pirogov--Sinai theory assumes \emph{finitely many periodic ground states}. Here the ground states form a
+set of positive entropy, at least $\log2/28$ per cell. Bricmont and Slawny extended the low-temperature
+theory to infinitely many ground states with finitely many \emph{dominant} ones~\cite{BricmontSlawny}.
+That theory concerns Gibbs measures at small positive temperature. Elkies' problem is a pure
+zero-temperature statement, so only the \emph{energy} half of the theory is needed. This is the half
+that strip certificates prove.
+
+In Holsztynski and Slawny's language, an exact strip certificate is an \emph{$m$-potential}: a
+reformulation of the excess, equal up to boundary terms, all of whose local terms are maximized
+simultaneously on ground states~\cite{HolsztynskiSlawny}. It is nonlocal along rows (the skeleton's
+memory), which is how it escapes the window barrier. In ergodic-optimization language it is a separating
+sub-action~\cite{GLT,Jenkinson}. \Cref{thm:excursion} extends a sub-action across defects, and the bonus
+$t$ of \cref{cor:peierlsform} is the Peierls constant.
+
+\subsection{Vertical walls and the half-boundary inequality}
+
+The half-boundary inequality (HB), $2(\#S-\#D)(Q)\le|\partial Q|$ for finite $Q$, is proved in Lean for
+still lifes. For period two it is open, and Lean shows that it would imply the conjecture. For a vertical strip $Q$ of width $w$ and height $N$,
+$|\partial Q|=2N+2w$. So HB predicts that the mean row excess of a vertical strip is at most $1+w/N$, that is,
+$\lambda(w)\le1$. This is exactly the value the repository measured ($w\le6$ on all windows, $w\le12$ on
+A3). Open strips, whose side columns are free, form a larger family than strips cut from configurations,
+so the agreement is a nontrivial check. \emph{On vertical strips, HB and the open-strip bound
+coincide.}
+
+In the excursion picture (\cref{fig:walls}), a vertical wall ends one open strip and starts the next.
+Each strip gains at most its open-strip boundary terms, which HB bounds by one unit of excess per row.
+A vertical wall must cost more than the gain it enables. The excursion LP computes this balance exactly
+rather than through the worst case. This gives a concrete form of the Peierls condition for vertical
+walls: \emph{the excess of a wall crossing, plus the boundary gains of the two strips it separates, is
+negative.} The analogous statement for horizontal walls concerns cycles of the excursion graph: walls
+read along their length.
+
+\subsection{What the general theory permits one to expect}
+
+Two-dimensional shifts of finite type are much less tame than one-dimensional ones.
+\begin{itemize}
+\item Their entropies are exactly the reals computable from above~\cite{HochmanMeyerovitch}.
+\item Their emptiness is undecidable, and aperiodic ones exist~\cite{Berger,Robinson}.
+\item Finite-range two-dimensional models can have zero-temperature chaos~\cite{BBDT}.
+\item Their sets of ground states can be essentially arbitrary $\Pi_2$-computable closed connected sets
+of measures~\cite{GST}.
+\end{itemize}
+In higher dimensions, Gibbs states need not even converge as the temperature tends to
+zero~\cite{ChazottesHochman}.
+
+So no general theorem will decide Elkies' problem. Strip bounds converge from above \SR{thm:complete},
+and exact attainment is the finite-state conjecture: a structural property of this particular system.
+The programme rests on three such properties, each of which can be checked and might fail:
+\begin{enumerate}
+\item \emph{a finite ground-state alphabet}: $\mathcal G$, 134 classes;
+\item \emph{thin defects}: \cref{lem:thin}, given acyclicity of the defect-only product;
+\item \emph{positive defect costs}: \cref{conj:peierls}.
+\end{enumerate}
+A family with costs tending to zero along growing periods, or a defect-only product with cycles at
+every depth, would be the signal that the problem is harder than it looks.
+
+% =====================================================================
+\section{Conjectures and questions}\label{sec:conjectures}
+
+Each statement below can be refuted by a computation the repository can already run.
+
+\begin{conjecture}[the ground-state alphabet]\label{conj:alphabet}
+A window class occurs in some density-$\frac12$ period-two configuration if and only if it lies in the
+134 classes of $\mathcal G$.
+\end{conjecture}
+The ``if'' direction is established: each of the 134 lies on a genuine band or a known oscillator. Inside
+$\Y_\star$, the ``only if'' direction is the zero set of the defect spectrum. It is computed from a clean
+floating identification of $T$ and becomes rigorous when unit 112 returns. Outside $\Y_\star$ it follows
+from \cref{conj:peierls}.
+
+\begin{conjecture}[thin defects]\label{conj:thin}
+Let $D_\star=\core_2(\mathcal W)\setminus\Y_\star$ be the defect classes outside the sector. Then
+$\Pp_2(D_\star)$ is acyclic.
+\end{conjecture}
+This is measured for the 239 cooperating classes: the LP sits at its floor at depths one and two. The
+charged classes \emph{inside} the sector are excluded on purpose. They include the vacuum, which fills
+arbitrarily large regions, and they are charged by the sector certificate itself. The conjecture needs
+the full core (G.1) and an explicit acyclicity check, not only an LP floor.
+
+\begin{conjecture}[frozen-sector feasibility]\label{conj:frozen}
+For each of the 26 minimal cooperating families $F$, the excursion LP (\cref{thm:excursion}) is feasible
+with bonus $t=10^{-3}$. Here the sector tier is the exact $\Y_\star$ certificate (or its bonus version,
+unit 112), and the defect tier is localized depth-2 pruning.
+\end{conjecture}
+
+\begin{conjecture}[symmetrization replaces depth]\label{conj:symdepth}
+The symmetrized LP of \cref{prop:rotation} has $\ETA=0$ in two cases where the plain LP does not:
+\begin{itemize}
+\item for $69+\cls{0caed}$ and $69+\cls{03512}$ at depth four with AC$\{5555,\mathtt{aaaa}\}$;
+\item for the 69 classes at depth $(3,3)$.
+\end{itemize}
+\end{conjecture}
+
+\begin{question}[the real defect alphabet]\label{q:core}
+How large are $\core_1(\mathcal W)$ and $\core_2(\mathcal W)$? The 633-class experiment started from the 468
+classes on cycles one at a time with $\Y_\star$. Classes that are off cycles alone may come back with
+partners outside that list.
+\end{question}
+
+\begin{question}[bounded cooperation]\label{q:cooperation}
+At depth four, relative to $\Y_\star$, do the surviving cooperating families have bounded size? Do they
+split into components that are separated in the sense of \cref{cor:families}? If so, the $k$-defect
+hierarchy closes at a small $k$.
+\end{question}
+
+\begin{question}[two-sided costs]\label{q:twosided}
+For each surviving family, how close is the certified lower bound on $\kappa$ to the best genuine
+configuration above it? Is there a family whose genuine configurations approach density $\frac12$ as
+their period grows ($\kappa\to0$)?
+\end{question}
+
+\begin{question}[size of the two-tier graph]\label{q:size}
+With a localized defect tier, how many excursion vertices does the two-tier product of $\Y_\star$ and one
+family have, compared with the $3.7\cdot10^6$-state sector product?
+\end{question}
+
+% =====================================================================
+\section{Plan}\label{sec:plan}
+
+\subsection{Tasks}
+
+\Cref{tab:plan} lists the tasks in order of cost. The written units fit in directly:
+\begin{itemize}
+\item 109: the 26 families at depth four;
+\item 111: $\kappa$ of $\cls{0064b}+\cls{0385c}$;
+\item 112: the Peierls condition inside the sector;
+\item 104--107: Lean for $\Y_\star$.
+\end{itemize}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{8mm}>{\raggedright\arraybackslash}p{55mm}>{\raggedright\arraybackslash}p{18mm}>{\raggedright\arraybackslash}p{60mm}@{}}
+\caption{Tasks, with what each decides and when to stop.}\label{tab:plan}\\
+\toprule
+\# & task & cost & decides / stop rule\\
+\midrule
+\endfirsthead
+\toprule
+\# & task & cost & decides / stop rule\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+R.1 & window-statistics asymmetry $\|f_x-f_x\circ\rho\|_1$, $\|f_x-f_x\circ\mu\|_1$ of every decoded fake in the logs & hours & large asymmetry predicts that R.2 succeeds; small asymmetry lowers its priority\\
+P.1 & submit units 111 and 112 & 1 GPU-day each & margins for the frozen sector; $\kappa$ inside the sector rigorous\\
+G.1 & $\core_1(\mathcal W)$, then $\core_2(\mathcal W)$, on the large-memory node; explicit acyclicity check of the defect-only product & 1--3 days & \cref{q:core,conj:thin}; stop at depth 2 if the build exceeds 600\,GB\\
+R.2 & symmetrized LP ($\psi_\rho,\psi_\mu$ columns) on $69+\cls{0caed}$, $69+\cls{03512}$ at depth 4 $\times$ AC, and on the 69 at $(3,3)$ & days & \cref{conj:symdepth}. If it succeeds, make it the default and re-test the joint skeleton at depth three; if it fails at both, close it\\
+R.3 & symmetrized LP on the full set at depths 0 and 1 & days & how far the full-set floor of $1/11$ moves\\
+T.1 & two-tier skeleton (\cref{def:reset}) with a localized depth-2 defect tier; excursion LP on 69 + the family of \cls{0caed}, then 69 + $\cls{0064b}+\cls{0385c}$ & 1 week & \cref{q:size}, and whether the frozen sector suffices. If infeasible, unfreeze $h_0$ near the attachments\\
+P.3 & geometric taxonomy of the 26 families (wall orientation, thickness, junctions), from decoded bands & days & which families can share excursion certificates\\
+T.2 & excursion LPs on $\Y_\star$ + the depth-4 survivors of unit 109, family by family, with bonus $10^{-3}$ & weeks & \cref{conj:frozen}; the $k$-defect theorem for $k$ up to the largest family\\
+P.2 & two-sided costs of the surviving families: bonus certificates below, genuine configurations from \code{band\_tight\_all} with bonus weights above & weeks & \cref{q:twosided}; any $\kappa\to0$ is decoded first\\
+G.2 & Lean: the sieve lemma (\cref{lem:rowsparse,prop:iterate}) and core reduction (\cref{thm:corereduction}) & 1--2 weeks & the one-defect theorem kernel-checked\\
+L.1 & Lean: gluing (\cref{thm:excursion}) and the symmetrized strip bound (\cref{prop:rotation}) & weeks & a modular proof that reuses the $\Y_\star$ check\\
+P.4 & targeted searches for dense configurations using the surviving families (SAT on tori, \code{band\_genuine} with families) & ongoing & falsification; a configuration above $\frac12$ ends the programme\\
+\end{longtable}
+
+\subsection{Decision tree}
+
+\begin{enumerate}
+\item \emph{Free and cheap first.} R.1 needs no new computation. P.1 is written. G.1 is one large-memory
+job. All three run this week.
+\item \emph{Symmetrization (R.2).}
+  \begin{itemize}
+  \item If it removes \cls{0caed}'s depth-4 fake, or certifies the 69 at $(3,3)$, it lowers the depth the sector needs. Every later
+  skeleton shrinks, and joint class addition at depth three becomes worth a second look.
+  \item If it does neither, record that and keep it as an always-on option, since it costs almost nothing.
+  \end{itemize}
+\item \emph{Two tiers (T.1).}
+  \begin{itemize}
+  \item If the frozen-sector excursion LP is feasible on the pilots, T.2 runs family by family on
+  $\Y_\star$, and the $k$-defect theorem advances one family at a time.
+  \item If it is infeasible only near tight attachments, unfreeze $h_0$ there.
+  \item If it is infeasible because of cycles avoiding $V_0$, give the defect tier more memory (depth,
+  words, symmetrization).
+  \end{itemize}
+\item \emph{Signals.} The following are decoded before anything else:
+  \begin{itemize}
+  \item a family whose genuine configurations approach density $\frac12$;
+  \item a defect-only product with cycles at every depth;
+  \item excursion fakes that survive depth, words and symmetrization.
+  \end{itemize}
+  These are the places where the Peierls picture could fail, or where a counterexample could live.
+\item \emph{Lean} follows the mathematics in modules: sieve, gluing, symmetrization. The $\Y_\star$ check
+in progress is reused unchanged.
+\end{enumerate}
+
+% =====================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+The A3 sector theorem settled the part of the problem where the ground states live. The data on the
+remaining classes show what is left. It is a defect problem: thin lines of costly windows, in small
+cooperating families, around a sector whose certificate is known exactly. Joint class addition was the
+right tool inside the sector and is the wrong one outside it, because the joint skeleton couples every
+defect to everything.
+
+The three generalizations proposed here each remove that coupling in a different way:
+\begin{itemize}
+\item the sieve discards what is sparse;
+\item the two-tier decomposition keeps the sector certificate frozen and pays for defects along
+excursions;
+\item symmetrization makes fakes respect the symmetries that the strip reading breaks.
+\end{itemize}
+The theory that ties them together is a zero-temperature Peierls condition. It is a precise,
+falsifiable statement with substantial evidence already, and it is the right target for the next phase.
+
+% =====================================================================
+\appendix
+\section{Proofs}\label{sec:proofs}
+
+Two conventions apply throughout.
+\begin{itemize}
+\item \emph{Densities.} Upper densities are taken along squares centred at the origin. When two
+densities are combined, as in \cref{cor:peierlsform,def:kappaglob}, they are taken along the same
+subsequence of squares, with the frequency term as a lower density.
+\item \emph{The strip inequality.} An exact $\eta=0$ certificate $(\varphi,\psi,h)$ on a sound skeleton
+gives a regular potential $P$ with $|P(u)|\le\Phi(w+1)$ on row pairs of width $w$, where $\Phi$ bounds
+$|\varphi|$ and $|\psi|$. It satisfies
+\[
+P(u')\ge P(u)+E(u\to u')-C
+\]
+for every transition of an open strip~\SR{prop:telescope}. Here $E(u\to u')$ is the total excess of the
+middle row.
+\end{itemize}
+
+\begin{proof}[Proof of \cref{lem:rowsparse}]
+Fix a row $i$ and columns $\alpha\le\beta$. The three rows $i-1,i,i+1$ on columns $[\alpha-1,\beta+1]$,
+with the configuration's own rows above and below as extensions, form an open $\Y$-strip. By soundness
+its two row pairs are accepted. The transition is read as a walk from the source of $\Pp_d(\Y)$ whose step
+edges read the windows centred at $(i,j)$, $\alpha\le j\le\beta$.
+
+A walk uses an edge that lies on no cycle at most once, since two uses would close a cycle through it. A
+window whose class is outside $\Cyc_d(\Y)$ is read only by such edges. So row $i$ has at most $M$ such
+cells in $[\alpha,\beta]$, and since $\alpha$ and $\beta$ are arbitrary, at most $M$ in all.
+
+For columns, apply the same argument to $\rho x$. It is a $\Y$-configuration, because $\Y$ is closed under
+the symmetries of the square and the rule is isotropic.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:iterate}]
+We show by induction that there are constants $B_n$ with at most $B_n$ cells of class outside $\Y_n$ in
+every row and every column. The case $B_0=0$ is trivial.
+
+Assume the claim for $n$ and fix a row $i$. Call a column $j$ \emph{bad} if some cell $(i',j')$ with
+$|i'-i|\le d+2$ and $|j'-j|\le1$ has class outside $\Y_n$. Each of the $2d+5$ rows concerned has at most
+$B_n$ such cells, each spoiling at most three columns. So there are at most $b=3(2d+5)B_n$ bad columns.
+
+On a maximal interval $I$ of good columns, the rows $i-d-2,\dots,i+d+2$ restricted to $I$ have all their
+windows in $\Y_n$. So the band through row $i$ over $I$ is an open $\Y_n$-strip, read as a walk in
+$\Pp_d(\Y_n)$. By \cref{lem:rowsparse} it contains at most $M_n$ cells of class in $\Y_n\setminus\Y_{n+1}$.
+
+There are at most $b+1$ good intervals. Hence row $i$ has at most $B_n+b+(b+1)M_n=:B_{n+1}$ cells of
+class outside $\Y_{n+1}$. Columns follow by rotation. The sequence $\Y_n$ stabilizes after finitely many
+steps.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:corereduction}]
+Let $x$ be a $\Y$-configuration, and let the certificate of $\mathcal Z$ use a skeleton of depth $d'$. By
+\cref{prop:iterate}, every column of $x$ has at most $B$ cells of class outside $\mathcal Z$.
+
+Fix a vertical strip of $w$ columns and $N$ consecutive rows. Call a row \emph{bad} if some cell within
+vertical distance $d'+2$ of it, in the strip's columns or the two beside them, has class outside
+$\mathcal Z$. There are at most $(w+2)(2d'+5)B$ bad rows.
+
+Along a run of good rows, the row pairs over the strip are read in $\mathcal Z$'s skeleton, and the strip
+inequality telescopes. Across a run of bad rows, the potential changes by at least $-2\Phi(w+1)$, while
+those rows contribute at most $w$ excess each.
+
+Summing, the total excess of the $N\times w$ box is at most
+\[
+NC+(w+2)(2d'+5)B\,\bigl(w+C+2\Phi(w+1)\bigr)+2\Phi(w+1).
+\]
+Tile an $n\times n$ square by $\lceil n/w\rceil$ such strips and divide by $n^2$. The mean excess is at
+most $C/w+O_{B,d',\Phi}(w/n)$. Letting $n\to\infty$ and then $w\to\infty$ gives $\bar e(x)\le0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:thin}]
+Suppose such a block has rows $i-d-2,\dots,i+d+2$ and columns $[\alpha-1,\beta+1]$. As in the proof of
+\cref{lem:rowsparse}, the band through row $i$ over $[\alpha,\beta]$ is an open $D$-strip, read as a walk
+of $\beta-\alpha+1$ step edges in $\Pp_d(D)$. Acyclicity gives $\beta-\alpha+1\le\ell$, so the block has
+width at most $\ell+2$. The other orientation follows by rotation, since $D$ is closed under the
+symmetries of the square.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:twotiersound}]
+$\Sk_0^\circ$ never rejects. So $\Sk$ rejects a row pair only if $\mathsf P$ does, and $\mathsf P$ is sound
+for $\mathcal W$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:excursion}]
+Suppose the excursion LP has a solution, and combine it with the fixed values.
+\begin{itemize}
+\item For $e\in E_0$, the letters read by $e$ carry $\varphi_0\circ\pi$, so $w_\varphi(e)=w_{\varphi_0}(\pi e)$.
+Also $h(t_e)-h(s_e)=h_0(\pi t_e)-h_0(\pi s_e)$. This is at least $w_{\varphi_0}(\pi e)$, because $\pi e$
+is an edge of $\Pp_0$.
+\item Every other edge, and the boundary, is a row of the excursion LP.
+\end{itemize}
+So the combined table is an $\eta=0$ certificate on the sound skeleton $\Sk$, and the strip bound gives the
+sector theorem for $\mathcal W$. Conversely, a certificate extending the fixed values satisfies the
+excursion rows.
+
+For the path form, note two facts. A path that leaves $V_0$ uses edges outside $E_0$ until it returns,
+because the edges of $E_0$ join vertices of $V_0$. Every vertex is reachable from the source, which lies
+in $V_0$. Define $h(z)$, for a free vertex $z$, as the largest value of $h_0(\pi u)+w_\varphi(p)$ over
+paths $p$ from $u\in V_0$ to $z$ through edges outside $E_0$. This is finite by~(ii). The standard
+longest-path argument shows that $h$ satisfies every row between free vertices, and~(i) gives the rows
+into $V_0$. The converse follows by summing the edge inequalities along an excursion or a cycle.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:families}]
+Every free vertex lies on an excursion. If one lay on excursions of two classes, concatenating the
+first part of one with the last part of the other would give an excursion using both. So the free
+vertices, the free letters and the rows all partition by class, and the excursion LP is block-diagonal.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:peierlsform}]
+Apply the strip argument of \cref{thm:corereduction}, with no bad rows, to the excess
+$\chi+t\,\mathbf 1[\text{window}\in\mathcal O]$. Over an $n\times n$ square the mean of this function is
+at most $O(1/n)$, uniformly in the configuration. Hence along any sequence of squares,
+$\limsup\text{mean}(\chi)\le-t\liminf\text{mean}(\mathbf 1_{\mathcal O})$, and the bound follows
+from~\eqref{eq:excess}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:rotation}]
+For a configuration $x$, a function $f$ on windows and an $n\times n$ square $Q_n$ centred at the origin,
+let $m_n(x;f)$ be the mean of $f$ over the windows centred in $Q_n$. The square is invariant under $G$, so
+$m_n(hx;f)=m_n(x;f\circ h)+O(1/n)$ for $h\in G$, where the error comes from windows at the edge of the
+square. Since $\chi\circ h=\chi$,
+\[
+m_n(x;\chi)=\frac1{|G|}\sum_{h\in G}m_n(hx;\chi')-\frac1{|G|}\sum_{g\in S}\sum_{h\in G}\bigl(m_n(x;\psi_g\circ h)-m_n(x;\psi_g\circ gh)\bigr)+O(1/n).
+\]
+For fixed $g$ the inner sum vanishes, because $h\mapsto gh$ is a bijection of $G$. Each $hx$ is a
+$\Y$-configuration, and the strip inequality gives $m_n(hx;\chi')\le O(1/n)$ uniformly. Hence
+$\bar e(x)\le0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:rotdual}]
+In the LP dual of \SR{prop:dualrecall}, a free column $\psi_g(w)$ becomes the equality constraint
+\[
+\sum_e x_e\bigl(\mathbf 1[w_e=w]-\mathbf 1[gw_e=w]\bigr)=f_x(w)-f_x(g^{-1}w)=0.
+\]
+So the dual feasible set is the set of normalized balanced circulations with $f_x=f_x\circ g^{-1}$ for
+every $g\in S$, and the objective is $\operatorname{val}(x)$. Strong LP duality gives the stated value.
+Equivalently, in the language of \ST{thm:height}, it is the height over the origin of the slice of the
+mean-cycle polytope where the window statistics are $G$-invariant.
+\end{proof}
+
+% =====================================================================
+\begin{thebibliography}{99}\small
+
+\bibitem{BBDT}
+S.~Barbieri, R.~Bissacot, G.~Dalle Vedove and Ph.~Thieullen, Zero temperature chaos in bidimensional
+models with finite-range potentials, \emph{Adv. Math.} \textbf{457} (2024), 109906. \doi{10.1016/j.aim.2024.109906}.
+
+\bibitem{Benders}
+J.~F. Benders, Partitioning procedures for solving mixed-variables programming problems, \emph{Numer.
+Math.} \textbf{4} (1962), 238--252.
+
+\bibitem{Berger}
+R.~Berger, The undecidability of the domino problem, \emph{Mem. Amer. Math. Soc.} \textbf{66} (1966).
+
+\bibitem{BKL}
+J.~Bricmont, K.~Kuroda and J.~L. Lebowitz, Surface tension and phase coexistence for general lattice
+systems, \emph{J. Stat. Phys.} \textbf{33} (1983), no.~1, 59--75. \doi{10.1007/BF01009748}.
+
+\bibitem{BricmontSlawny}
+J.~Bricmont and J.~Slawny, Phase transitions in systems with a finite number of dominant ground states,
+\emph{J. Stat. Phys.} \textbf{54} (1989), 89--161. \doi{10.1007/BF01023475}.
+
+\bibitem{ChazottesHochman}
+J.-R. Chazottes and M.~Hochman, On the zero-temperature limit of Gibbs states, \emph{Comm. Math. Phys.}
+\textbf{297} (2010), 265--281. \doi{10.1007/s00220-010-0997-8}.
+
+\bibitem{Elkies}
+N.~D. Elkies, The still-life density problem and its generalizations, in \emph{Voronoi's Impact on Modern
+Science, Book~I}, Inst. Math., Kyiv, 1998, 228--253; \arxiv{math/9905194}.
+
+\bibitem{GLT}
+E.~Garibaldi, A.~O. Lopes and Ph.~Thieullen, On calibrated and separating sub-actions, \emph{Bull. Braz.
+Math. Soc. (N.S.)} \textbf{40} (2009), no.~4, 577--602; \arxiv{math/0612593}.
+
+\bibitem{GST}
+L.~Gayral, M.~Sablik and S.~Taati, Characterisation of the set of ground states of uniformly chaotic
+finite-range lattice models, \emph{Nonlinearity} \textbf{38} (2025), 075011; \arxiv{2302.07326}.
+\doi{10.1088/1361-6544/addbb8}.
+
+\bibitem{HochmanMeyerovitch}
+M.~Hochman and T.~Meyerovitch, A characterization of the entropies of multidimensional shifts of finite
+type, \emph{Ann. of Math. (2)} \textbf{171} (2010), no.~3, 2011--2038. \doi{10.4007/annals.2010.171.2011}.
+
+\bibitem{HolsztynskiSlawny}
+W.~Holsztynski and J.~Slawny, Peierls condition and number of ground states, \emph{Comm. Math. Phys.}
+\textbf{61} (1978), 177--190. \doi{10.1007/BF01609493}.
+
+\bibitem{Jenkinson}
+O.~Jenkinson, Ergodic optimization in dynamical systems, \emph{Ergodic Theory Dynam. Systems}
+\textbf{39} (2019), 2593--2618.
+
+\bibitem{GoLDC}
+maomlab, \emph{game\_of\_life\_density\_conjecture}, GitHub repository, commit \code{efee692}
+(12 December 2026), \url{https://github.com/maomlab/game_of_life_density_conjecture}.
+
+\bibitem{OS}
+M.~J. O'Meara, Toward a proof of the period-two density conjecture for Conway's Game of Life. A research
+roadmap: strips and finite-state certificates, the structure of ground states, and transfer principles,
+guidance note, 3 December 2026; in~\cite{GoLDC}, \code{paper/period2\_03\_open\_strips/}.
+
+\bibitem{SR}
+M.~J. O'Meara, From sectors to the plane: an elementary guide to strip certificates and the tight set, and an
+updated roadmap for the period-two density conjecture, guidance note, 8 December 2026; in~\cite{GoLDC},
+\code{paper/period2\_05\_sectors\_roadmap/}.
+
+\bibitem{ST}
+M.~J. O'Meara, Structure to exploit in strip-certificate linear programs: symmetry, polyhedral geometry
+and localized memory, guidance note, 9 December 2026; in~\cite{GoLDC},
+\code{paper/period2\_06\_structure\_roadmap/}.
+
+\bibitem{Peierls}
+R.~Peierls, On Ising's model of ferromagnetism, \emph{Proc. Cambridge Philos. Soc.} \textbf{32} (1936),
+477--481.
+
+\bibitem{PirogovSinai}
+S.~A. Pirogov and Ya.~G. Sinai, Phase diagrams of classical lattice systems, \emph{Teoret. Mat. Fiz.}
+\textbf{25} (1975), 358--369; continuation, \textbf{26} (1976), 61--76.
+
+\bibitem{Robinson}
+R.~M. Robinson, Undecidability and nonperiodicity for tilings of the plane, \emph{Invent. Math.}
+\textbf{12} (1971), 177--209.
+
+\bibitem{Sinai}
+Ya.~G. Sinai, \emph{Theory of Phase Transitions: Rigorous Results}, Pergamon Press, Oxford, 1982.
+
+\end{thebibliography}
+
+\end{document}

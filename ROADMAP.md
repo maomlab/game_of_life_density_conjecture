@@ -5,7 +5,7 @@ Written 2026-12-09. It replaces the roadmap of 2026-12-03 to 2026-12-09, which i
 entries go to [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md). This file states the current strategy
 and is rewritten when the strategy changes.
 
-Three guidance notes are cited by label:
+Five guidance notes are cited by label:
 
 - **[OS]** [`paper/period2_03_open_strips/`](paper/period2_03_open_strips/): open strips and
   finite-state certificates (the method).
@@ -15,9 +15,14 @@ Three guidance notes are cited by label:
   the plane* (2026-12-08, against commit `8395b4a`). It audits [CR], explains the method from the
   beginning, and proposes the task IDs H.\*, S.\*, T.\*, F.\* used in section 5. Section 4 says which
   of its recommendations we adopt, change or defer, and why.
+- **[ST]** [`paper/period2_06_structure_roadmap/`](paper/period2_06_structure_roadmap/): structure in
+  strip-certificate LPs (2026-12-09, against `d0d72d7`); evaluated in section 4b.
+- **[BS]** [`paper/period2_07_beyond_sector_roadmap/`](paper/period2_07_beyond_sector_roadmap/): *beyond
+  the sector* (2026-12-12, against `efee692`): the sieve, two-tier certificates with a frozen sector
+  tier, symmetrization, and a Peierls programme. Evaluated in section 4c; its tasks are B.\* in section 5.
 
 **How to read it.** Section 1 is the problem. Section 2 is what is established. Section 3 is where
-the main line stands and what it costs. Section 4 evaluates [SR]. Section 5 is the plan, with
+the main line stands and what it costs. Section 4 evaluates [SR], 4b [ST] and 4c [BS]. Section 5 is the plan, with
 stopping rules and status. Section 6 is the cluster, section 7 the stopped lines, section 8 the
 software. A glossary is at the end.
 
@@ -199,6 +204,88 @@ fake (prop:liftproj). Refinement lifts Q.
 | L.a level lemma; L.b orbit representatives; L.c margin-safe compression | **adopt for S.6 Lean** | L.a also proves `SCC_ONLY` sound inside Lean; L.b matches `SYM`. Start once the S.6 LP route is fixed |
 | q:twosided two-sided potentials | low priority | the horizontal analogue of S.7, and S.7 failed |
 
+## 4c. Evaluation of the beyond-sector note [BS] (2026-12-12)
+
+[BS] = `paper/period2_07_beyond_sector_roadmap/period2_beyond_sector_roadmap.tex` (written against
+`efee692`). Its diagnosis matches F.0 and F.2: what remains is a defect problem. Joint class addition
+with a joint extension skeleton stops scaling because the skeleton's memory couples every class to every
+other. We checked its proofs. Its task IDs collide with ours (T.\*, R.\*), so they are renamed B.\* in
+section 5, with its ID in brackets.
+
+**New and correct.**
+- **The sieve and core reduction** [BS lem:rowsparse, prop:iterate, thm:corereduction].
+  - A class read by no cycle edge of a sound product graph occurs at most M times in every row, and by
+    rotation in every column. M is the number of edges off the cycles.
+  - Iterating gives the core core_d(Y), with at most B off-core cells in every row and column.
+  - If a set Z ⊇ core_d(Y) has an exact certificate, the sector theorem holds for Y. The proof runs
+    the strip inequality on vertical strips of width w and skips the boundedly many rows near off-core
+    cells. The loss is O(w³B) per strip, which vanishes as n → ∞ and then w → ∞.
+  - This is the rigorous form of our "frequency 0" filters (`strip_cycle_filter.py`,
+    `strip_family_filter.py`): it turns them into density statements.
+- **Consequence, the one-defect theorem.** For every class c outside the 165, every period-2
+  configuration with all windows in the 165 ∪ {c} has density at most ½.
+  - It follows from the depth-3 filter (no outside class on a cycle with the 165) and the exact 165
+    certificate.
+  - Every family that unit `109` drops at depth 4 is settled the same way; so far, 08b77 + 0ab15.
+  - It is computer-assisted (Python cycle computations plus the exact certificate). Lean is B.8.
+- **The excursion decomposition** [BS thm:excursion] is correct. With φ and h frozen on the sector
+  part of a two-tier product, a full certificate exists if and only if the LP in the remaining
+  variables is feasible.
+- **The Peierls condition with zero set G** [BS conj:peierls, conj:alphabet] is our refinement of
+  2026-12-12 (section 4). Unit `112` tests it inside the sector.
+
+**Corrections.**
+- **Symmetrization is our coupling.**
+  - Since 2026-12-03 we have had `strips.solve(couple=...)` with rotation, flip and swap tables,
+    argued sound in the archived roadmap.
+  - At shallow depth it gained little: on the 69 at depth 1, 1/68 → 2/145 (6 %); on A3 at depth 1,
+    0.01494 → 0.01342 (10 %).
+  - It was never run at depths 3–4, because the arrays pipeline (`solve_arrays`, `strip_group_cert`) is
+    uncoupled.
+  - [BS]'s dual reading is new: a coupled fake must have D4-invariant window statistics. The
+    "vertical" fakes of 0caed and 03512 (horizontal bands that fail vertically) may not.
+  - So [BS conj:symdepth] is a cheap test (B.3). Past gains make a full depth step unlikely, though:
+    at (3, 3) the plain η is 1/179.
+- **Defects are not always thin.** [BS conj:thin] is false as stated.
+  - By brute force over small tori (2026-12-12), 80 period-2 configurations on the 4 × 4 torus and 96
+    on 4 × 6 have no window in the 165 (densest: 0.25).
+  - One 4 × 4 oscillator uses six classes (0x44, 0x609, 0x621, 0x144e, 0x2446, 0x3894). None of them is
+    among the 468 depth-0 candidates.
+  - So core_d(W) \ Y⋆ contains whole periodic phases, and its defect-only product has cycles at every
+    depth.
+  - The classes outside the 165 are of three kinds:
+    - (a) sieved: off the core;
+    - (b) walls next to the sector: the cooperating families. These are thin, by the η = −1 result for
+      the 239.
+    - (c) outside phases far below ½.
+  - Kind (c) needs charging but little depth; kind (b) needs the defect costs.
+- **The full-set core is the object a proof must certify.** This corrects F.0's "wrong object".
+  - By core reduction, a certificate for any Z ⊇ core_d(W) proves the conjecture.
+  - core_d(W) contains every class of every horizontally periodic configuration, of any density, so it
+    is large. Unit `110` measures it at depth 1.
+  - The 633-class analysis (F.0) found the walls (b) but not the outside phases (c): the 4 × 4 phase
+    above uses none of the 468.
+  - This answers [BS q:core]: classes that are off the cycles alone do come back with partners outside
+    that list.
+- **The k-defect hierarchy is rigorous only through a joint core.** The 2-defect theorem needs every
+  pair. The families came from shortest cycles of the 633-class core, which is not exhaustive. A joint
+  core of the full set (unit `110` at depth 1) covers every k at once.
+- **The two-tier skeleton with reset.** F.2 measured the reset form with a pruning tier that runs
+  everywhere, and it was 33× the plain product. [BS]'s pruning tier is *localized*:
+  - It is idle in sector mode, so the sector part is P₀ itself and only excursions add vertices. That
+    form is untested (B.5).
+  - Its cost is structural. A reset forgets the sector state, so every crossing of a vertical wall pays
+    the open-strip end terms, up to λ ≈ 1 per row [BS §6.3].
+  - Walls cheaper than that cannot be certified with a frozen tier. The fallback is to unfreeze h₀ near
+    the attachments.
+
+**Also recorded.**
+- HB on vertical strips predicts λ(w) ≤ 1, which is the measured open-strip value. This is a consistency
+  check.
+- The general theory of 2-D shifts of finite type (entropies computable only from above, ground-state
+  sets nearly arbitrary) means progress rests on the structure measured here: a finite ground-state
+  alphabet, thin walls, and positive defect costs.
+
 ## 5. Plan
 
 Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
@@ -255,11 +342,25 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 | # | task | decides / stop when | status |
 |---|---|---|---|
 | F.1 | defect spectrum κ_A(c): the largest bonus t on windows of class c that keeps η = 0 on A ∪ c [SR def:kappa]; pilot on the 69-class core, then all 2 941 non-A3 classes on the cluster | [SR q:spectrum]; A4 candidates (κ = 0) | ◐ pilot: κ(0x09d4e) = 0 at depth 4 relative to the 68 core classes, but every 0x09d4e edge is slack (≥ 3.2·10⁻⁴) at depth 5 on the 69: the A4 candidate is a depth-4 junction, charged at depth 5. **Triage of every class outside A3** (2026-12-11, unit 101, K.1 script, 9 s a class): no class lies on a cycle of its depth-4 skeleton with the 69-class core; 2 851 of 2 941 are settled exactly by the carried core certificate; the other 90 change the extension pruning. Their union with the 69 has η > 0 at depth 4 (η = 0 infeasible); per class, 88 are exact alone (round 0) and **two carry a depth-4 fake alone: 0x03512 and 0x0caed** (both among the 472 classes that can lie on cycles with A3 at depth 0; the word factor AC{5555, aaaa} does not remove either). **Decoded** (2026-12-11, depth 4 without the word factor): η = 2.97·10⁻⁴ (03512) and 2.26·10⁻⁴ (0caed). 0caed's heaviest fake cycles have length 8, with top 75d91f46 and bottom 30cc0f03; no vertical stacking of its rows is a period-2 oscillator. Top and bottom word frequencies first differ at length 4 (0caed) and 5 (03512). Adding those words, closed under the symmetries, to AC{5555, aaaa} (34 and 10 words) does not remove either fake. With AC{5555, aaaa} active the fakes are unchanged (same η, same heaviest cycles). 0caed's length-8 cycles chain at the letter level: X/Y/Y with bottom 330cc0f0 stacks on Y/Y/X with top 330cc0f0. But no vertical stacking of the 48 rotations of their rows is a period-2 oscillator (transfer search on row pairs). So the defect is in the vertical extension, which a horizontal word automaton does not see. **Both are exact at depth 5** (2026-12-11, with AC{5555, aaaa}): 69 + 0caed K = 79 418, |T̂| = 41 660; 69 + 03512 K = 78 928, |T̂| = 41 966; round 0, IPM centre ~11 min each, independent Bellman–Ford check passes (`results/local/S69_{0caed,03512}_depth5_words_exact.npz`). Depth 5 became cheap once `csrc/ext_automaton2.c` handled it: the up automaton of the 69 takes 157 s (25 946 states, as the 6.2 h Python build). **So every one of the 2 941 classes outside A3 has an exact η = 0 certificate with the 69-class core: 2 851 carried, 88 at depth 4, 2 at depth 5**. **Relative to A3** (2026-12-11, `search/strip_cycle_filter.py`): of the 471 classes outside the certified 162 that lie on cycles with them at depth 0, **468 read no cycle edge of the A3 + c product by depth 3** (457 at depth 1), so they have frequency 0 next to A3; only **0x019ad, 0x02699, 0x08fa3** remain, and **A3 + the three is exact** (unit `103`, 2026-12-11: 165 classes, K = 3 761 520, round 0). **Against the 165, no outside class reads a cycle edge at depth 3** (468 at depth 0, 13 at depth 1, 4 at depth 2, 0 at depth 3): the 165 are closed under adding one class. Lean: units `104`–`107` |
-| F.0 | cycle core of defect classes **jointly** with the 165 (the full-set core is the wrong object: every class of a genuine horizontally periodic configuration, of any density, stays on cycles at every depth) | the size of the defect problem next to the sector | ◐ (2026-12-12) with the 468 depth-0 candidates (633 classes): **249 outside classes stay on cycles at depth 1, 239 at depth 2** (13 and 4 one at a time). The 165 are closed under one class, not under several: **defects cooperate**. The joint skeleton grows 35 k → 1.37 M states from depth 1 to 2, so joint class addition cannot reach the full set. The 239 alone have no wide strips at depths 1–2 (η at the floor −1): no 2-D defect regions, only thin ones (lines next to sector rows). Depth 0: full set, the 165 and the defect windows give η = 1/11, 1/11, 1/13. **Minimal families**: shortest cycles give 264 families at depth 1; filtered alone on 165 + X, 62 keep cycle edges at depth 2 and **26 at depth 3** (38 classes; 13 pairs, 7 triples, mostly; among them the old set-D glue 0389c + 0d56a, 03b1c + 09d6e). Unit `109` filters the 26 at depth 4; unit `108` compares η at depth 2 (402-class joint core against A3's 0.0125) |
+| F.0 | cycle core of defect classes **jointly** with the 165 (the full-set core contains every class of every horizontally periodic configuration, of any density, so it is large; by core reduction it is what a full proof certifies, section 4c, unit `110`) | the size of the defect problem next to the sector | ◐ (2026-12-12) with the 468 depth-0 candidates (633 classes): **249 outside classes stay on cycles at depth 1, 239 at depth 2** (13 and 4 one at a time). The 165 are closed under one class, not under several: **defects cooperate**. The joint skeleton grows 35 k → 1.37 M states from depth 1 to 2, so joint class addition cannot reach the full set. The 239 alone have no wide strips at depths 1–2 (η at the floor −1): no 2-D defect regions, only thin ones (lines next to sector rows). Depth 0: full set, the 165 and the defect windows give η = 1/11, 1/11, 1/13. **Minimal families**: shortest cycles give 264 families at depth 1; filtered alone on 165 + X, 62 keep cycle edges at depth 2 and **26 at depth 3** (38 classes; 13 pairs, 7 triples, mostly; among them the old set-D glue 0389c + 0d56a, 03b1c + 09d6e). Unit `109` filters the 26 at depth 4; unit `108` compares η at depth 2 (402-class joint core against A3's 0.0125) |
 | F.1′ | **exact defect costs** (2026-12-12): `BONUS_CLASSES`/`BONUS_SCALE` in `strip_group_cert` (and `strip-union` units) certify η = 0 for χ + (1/b)·1[X], i.e. κ(X) ≥ 1/b exactly | the Peierls condition class by class, then family by family against the 165 | ◐ **κ₆₉(0x09d4e) = 1/2 at depth 5**: ≥ 1/2 by an exact certificate (independent Bellman–Ford with a negative control), ≤ 1/2 because genuine doubly periodic configurations with 09d4e windows and density ½ − f/4 exist already at period 10 (`band_tight_all` with bonus weights on T̂(½)). The eps3 route is validated. **The 69-class core's spectrum at depth 5 is complete**: κ = 0 for 68 classes, each on a genuine density-½ band of T₅, and κ = ½ for 0x09d4e. **The sector's ground-state classes are exactly 134 of the 165**: those with T edges at depth 4 × AC (unit 103's certificate). 126 are on genuine bands by p = 13, each with an explicit oscillator re-checked by Conway's rule (`results/local/A3x3_ground_witnesses.json`, `search/ground_witnesses.py`); the other 8 come from the A2/A3 family witnesses. So A∞ ⊇ the 134; unit `112` makes the converse rigorous. The other 31 (27 static/complementary fillers of `base`, 09d4e, 019ad, 02699, 08fa3) have κ > 0. One class at a time every outside class is off cycles next to the 165 (κ = +∞); the cooperating families are next: unit `111` κ₁₆₅(0064b + 0385c) ≥ 1/1000 (the genuine costly pair), then the depth-4 survivors of unit `109` |
 | F.1″ | Lean for defect costs: `StripRegular.word_bound` is generic in χ, but the checkers (`StripSym`, `StripCheck3`) hardcode χ per column letter (`TabCert.chiN`), while the bonus depends on the whole window. So a certificate for χ + t·1[X] needs (a) a weighted `StripBound` (phase-averaged frequency of X; about 300 lines) and (b) bonus variants of the checker and the exporter as new modules, leaving the existing ones untouched while the 165 chain runs. The result is density ≤ ½ − (t/2)·f_X | a Lean Peierls theorem once unit `112` is exact and exported | ☐ |
-| F.2 | two-tier (reset) skeleton on A3 plus the cheapest defect classes | whether a shallow defect tier suffices | ◐ **size ✗ in the reset form** (2026-12-12): on the 69 + 09d4e, E₅(68)° × E₂(69) has K 291 k and 51 M product edges (31.7 M on cycles), against 1.54 M (0.53 M) for the plain depth-5 product. A sector automaton cannot prune configurations of the larger set (defects may be anywhere), so all pruning comes from the shallow tier and deep memory multiplies it. Deep pruning needs the deep tier on the larger set itself, which is the size problem: defects are handled by filtered families (`109`, `111`) or by another certificate form (`search/strip_twotier.py`; `SKEL_TABLE` in `strip_group_cert`) |
+| F.2 | two-tier (reset) skeleton on A3 plus the cheapest defect classes | whether a shallow defect tier suffices | ◐ **size ✗ in the reset form** (2026-12-12): on the 69 + 09d4e, E₅(68)° × E₂(69) has K 291 k and 51 M product edges (31.7 M on cycles), against 1.54 M (0.53 M) for the plain depth-5 product. A sector automaton cannot prune configurations of the larger set (defects may be anywhere), so all pruning comes from the shallow tier and deep memory multiplies it. Deep pruning needs the deep tier on the larger set itself, which is the size problem: defects are handled by filtered families (`109`, `111`) or by another certificate form (`search/strip_twotier.py`; `SKEL_TABLE` in `strip_group_cert`). This measured a pruning tier that runs everywhere; [BS]'s localized tier, idle in sector mode, is B.5 |
 | F.3 | feature discovery for the full set (program search) if F.2 shows zero-cost junction families | — | ☐ |
+
+**Beyond the sector ([BS], 2026-12-12; section 4c)**
+
+| # | task ([BS] id) | decides / stop when | status |
+|---|---|---|---|
+| B.1 | the sieve and core reduction as stated results. The one-defect theorem follows from the depth-3 filter and the exact 165 certificate (G.2, the mathematics) | — | ☑ proofs checked (computer-assisted; Lean is B.8) |
+| B.2 | the size of what must be charged. First core₁(W) (unit `110`, bigmem; G.1). Then the outside phases: brute force of small tori for period-2 configurations with no window in the 165, with their classes and densities | whether core₁(W) fits one certificate; whether an outside phase comes near ½ | ◐ unit `110` written, not submitted. Tori (2026-12-12): there are avoiders on 4 × 4 (80) and 4 × 6 (96), the densest at 0.25; none on 4 × 5, 5 × 5, 3 × 6, 3 × 8 |
+| B.3 | coupled LPs at depth: coupling columns (rot, flip) in the arrays LP. Cases: the 69 at (3, 3), plain 1/179; and the 69 + 0caed at depth 4, plain 2.26·10⁻⁴ (R.1, R.2) | [BS conj:symdepth]. If either reaches 0, retest A3 at depth 3 coupled; if neither, close | ☐ |
+| B.4 | coupled full set at depths 0–1 (R.3) | how far the floor of 1/11 moves | after B.3 |
+| B.5 | localized two-tier on the 69 + 09d4e (compare F.2: K 291 k) and the 69 + one family: size first, then the excursion LP (T.1) | [BS q:size]; whether a frozen sector tier suffices | ☐ |
+| B.6 | defect costs of the families that survive `109`: exact bonus certificates on 165 + F (`hpc/make_kappa_units.py`, per family or joint). Upper bounds come from genuine configurations (P.2, T.2) | the κ map. Any κ → 0 is decoded first | ◐ `111` pending; `109` partial: 9 of the first 10 families survive depth 4 |
+| B.7 | geometric taxonomy of the surviving families (wall orientation, thickness, junctions) (P.3) | which families share a certificate | ☐ |
+| B.8 | Lean: the sieve lemma and core reduction, then gluing (G.2, L.1) | the one-defect theorem kernel-checked | ☐ after `107` |
+| B.9 | falsification: dense configurations built from families and outside phases (P.4) | a configuration above ½ ends the programme | ongoing (`band_genuine`, tori) |
 
 **Decision tree** ([SR §9], with our changes).
 
@@ -273,6 +374,12 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
    final certificate is 10⁷-scale; run it on the cluster with S.1 and plan Lean accordingly.
 5. After A3: the defect spectrum (F.1) decides the shape of the full-set attempt. All κ > 0 leads to
    F.2; zero-cost classes are decoded first (Programme III).
+6. After the 165 (Lean) and `112`, follow [BS] as amended in section 4c:
+   - B.3 first. It is cheap, and a depth step would shrink every later skeleton.
+   - Unit `110` (B.2) next, on bigmem. Its size decides the route:
+     - one joint certificate on core₁(W) with a bonus, if a useful depth stays near the A3 scale;
+     - otherwise a tiered form (B.5) that keeps the deep tier on the sector only.
+   - The family costs (B.6) proceed on GPUs throughout.
 
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:
@@ -298,10 +405,12 @@ generates the script; the user submits it). Queue as of 2026-12-12:
 | `90`, `92` | not submitted | do not submit: union I runs locally, union H is in Lean |
 | `91` | not submitted | test of `lean-blocks` before the A3 kernel check |
 | `103` | **complete: exact η = 0 for the 165 classes** (A3 + 019ad, 02699, 08fa3) | done |
-| `108_strip_ext_core402_d2`, `109_strip_family_filter_A3x3_d4` | written 2026-12-12; `108` cleared to submit while `105` runs | F.0: independent of the Lean chain (gpu and bigmem) |
-| `111_strip_kappa_A3x3_0064b_0385c` | written 2026-12-12, not submitted | **F.1: the first exact defect cost against the 165** (gpu, like `103`); any time |
-| `112_strip_kappa_A3x3_charged31` | written 2026-12-12, not submitted | F.1: the Peierls condition inside the sector (bonus 1/1000 on the 31 non-ground-state classes of the 165; gpu, like `103`); any time |
-| `104` → `105` → `106a`–`106d` → `107` | **`104` complete (2026-12-12: 345 data shards, 4 215 block files, 12.1 GB of source, 2.2 h); `105` complete (2026-12-12: 345 shards, 8.1 GB peak and 9–20 min each; top `StripA3x3d4` 27 min, 16.2 GB; `StripA3x3aData` 1.8 h, 40 GB; two 4 h jobs, resumed); next `106a`–`106d` together** | the Lean chain of the 165-class theorem, which contains A3's; `98`–`100` (A3 alone) can be skipped if not yet submitted |
+| `108_strip_ext_core402_d2` | submitted; cancelled by accident and resubmitted (2026-12-12), pending | F.0: η at depth 2 of the 402-class joint core against A3's 0.0125 |
+| `109_strip_family_filter_A3x3_d4` | running (2026-12-12, bigmem). Partial sync: 10 of 26 families done; 9 keep cycle edges at depth 4, 08b77 + 0ab15 drops; in 01abc + 02652 + 0502b only 02652 + 0502b remain; K 3.4–5.2 M, 1.2–2.2·10⁹ edges, 23–40 min each | B.6: `python3 hpc/make_kappa_units.py runs/strip-family-filter-A3x3-d4/result.json 113 --skip 0064b+0385c` when complete |
+| `110_strip_full_core_d1` | written 2026-12-11, not submitted | **B.2: submit next on bigmem** (core₁(W), the object a full proof certifies; 660 GB, 24 h) |
+| `111_strip_kappa_A3x3_0064b_0385c` | submitted 2026-12-12, pending | F.1/B.6: the first exact defect cost against the 165 |
+| `112_strip_kappa_A3x3_charged31` | submitted 2026-12-12, pending | F.1: the Peierls condition inside the sector (bonus 1/1000 on the 31 non-ground-state classes of the 165) |
+| `104` → `105` → `106a`–`106d` → `107` | **`104` complete (2026-12-12: 345 data shards, 4 215 block files, 12.1 GB of source, 2.2 h); `105` complete (2026-12-12: 345 shards, 8.1 GB peak and 9–20 min each; top `StripA3x3d4` 27 min, 16.2 GB; `StripA3x3aData` 1.8 h, 40 GB; two 4 h jobs, resumed); `106a`–`106d` submitted together (2026-12-12)** | the Lean chain of the 165-class theorem, which contains A3's; `98`–`100` (A3 alone) can be skipped if not yet submitted |
 
 Details, and the track B units, are in `hpc/README.md` ("Status and what to do next").
 
