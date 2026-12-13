@@ -63,6 +63,18 @@ with standard axioms.
   - **Coupled restart at depth 4 on the 69: η = 0.00055** (326 368 rows, 253 485 columns, IPM 2.9 h),
     against 0.00104 uncoupled and 0 plain. Coupling halves the restart fakes but leaves them, so a
     total-restart hybrid cannot certify at depth 4 even coupled. Depth 5 uncoupled is still running.
+  - **What the restart fakes are, and a constraint on any fix.** A product vertex carries two runs,
+    k on the upper and kk on the lower row pair of a strip row. φ telescopes vertically only if the
+    run on a row pair is a function of that row pair's word alone: φ(kk, bot c) in strip row i must cancel
+    φ(k, top c) in strip row i + 1, which reads the same row pair. So restarts must be per row pair.
+    Synchronized restarts (both runs restart when either dies) would break the telescoping and are
+    unsound; a variant was written and withdrawn the same hour. With per-row-pair restarts, the runs
+    of two adjacent row pairs restart at different columns. The restart fakes live on such
+    desynchronized pairs (k, kk), which the plain product never reaches. More memory after a restart
+    (restarting on the last r letters) keeps each run a function of its own word, so it stays sound. It
+    does not remove the desynchronization, since a run restarted at column j is the plain run started
+    at j. Remaining levers: depth (5 running), coupling (halves them at 4), or a skeleton deep enough
+    that the defect causing a death is seen by both row pairs.
 - **Coupled certificates are in Lean (B.10)** (`GolDensity/StripCoupled.lean`,
   `GolDensity/StripCoupledCert.lean`; standard axioms).
   - *Averaging* (`period2_density_of_coupled_strips`). Each of the eight images `x ∘ σ` (σ a signed
