@@ -1,0 +1,8 @@
+# B.5 localized two-tier sizes (search/strip_twotier_local.py), 2026-12-12; 69 = hpc/units/data/support_A2D_3x10.json; plain E2(69): K 3058, 16 296 vertices, 55 589 edges, 24 714 on cycles; plain E5(69) (T.1): K 79 340, 1 542 238 edges, 525 035 on cycles; F.2 E5(68)o x E2(69) everywhere: K 291 308, 51 063 826 edges, 31 754 937 on cycles
+== D=2 D2=1 r=2
+A 68 classes, X ['0x9d4e']; automata built (1s)
+sides: up K 1276 (1101 idle), down K 1276 (1101 idle) (1s)
+two-tier E2(A)o x loc2 E1(A u X): K 7489 (4425 both idle), 106745 vertices (50054 in sector mode), 600595 product edges, 481499 on cycles (1s)
+== D=5 D2=2 r=2
+A 68 classes, X ['0x9d4e']; automata built (156s)
+sides: up K 26842 (26661 idle), down K 26842 (26661 idle) (158s)

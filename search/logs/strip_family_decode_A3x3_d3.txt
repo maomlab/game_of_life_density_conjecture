@@ -88,3 +88,83 @@ family 0x02659,0x0d26d depth 3 period 19 reads 02659,0d26d middle-row excess 4
   .Sa.S.SSSS.SaaS.S.S
   .bSaSbb...bbaabbS.S
   p=19: reach=23 unreachable; p=38: reach=277 unreachable; p=57: reach=4169 unreachable
+family 0x02713,0x0502b depth 3 period 19 reads 02713,0502b middle-row excess 0
+  .....S...bbSaSbb...
+  ..S.S..SS.Sa.S.SSS.
+  .S.SS.SS...a.S.a..S
+  p=19: reach=307 unreachable; p=38: reach=39143 unreachable; p=57: reach=5988601 unreachable
+family 0x02713,0x0502b depth 3 period 20 reads 02713,0502b middle-row excess -3
+  ....S.SS.a..bb...S.S
+  ....S..S.SaSbbS.SS..
+  ..SS.S..bb.a.Saa..S.
+  p=20: reach=117 unreachable; p=40: reach=8803 unreachable; p=60: reach=783945 unreachable
+family 0x03516,0x0d769 depth 3 period 15 reads 03516,0d769 middle-row excess 6
+  aaSbSa.a...b.bS
+  .Sb.S.SSSSSSS.S
+  ..b.S.b.....a.S
+  p=15: reach=74 unreachable; p=30: reach=4508 unreachable; p=45: reach=300818 unreachable
+family 0x03516,0x0d769 depth 3 period 17 reads 03516,0d769 middle-row excess 3
+  ..S.S.S.a...b.S.S
+  .S..S.S.SSSSS.S.S
+  ..SS.aSb.b..a.S.S
+  p=17: reach=56 unreachable; p=34: reach=796 unreachable; p=51: reach=13916 unreachable
+family 0x05a6c,0x28b47 depth 3 period 18 reads 05a6c middle-row excess 2
+  ...S..b..S..a.S..S
+  ...SS.SSS.SSS.SS..
+  ....S.a..S..b..S.S
+  p=18: reach=26 unreachable; p=36: reach=330 unreachable
+family 0x05a6c,0x28b47 depth 3 period 19 reads 05a6c middle-row excess 9
+  .a...bb..S........S
+  .SSSS.SSSS.S.SSS.SS
+  .b...aa....SS..S.S.
+  p=19: reach=178 unreachable; p=38: reach=13594 unreachable
+family 0x05aad,0x08b75 depth 3 period 16 reads 05aad,08b75 middle-row excess -5
+  .S.SS.SSSSS.S.S.
+  ..S..bb...a.S.SS
+  ...SS.bSaaS.S.S.
+  p=16: reach=1317 unreachable; p=32: reach=1058035 unreachable
+family 0x05aad,0x08b75 depth 3 period 18 reads 05aad,08b75 middle-row excess -10
+  ....S..SSSS.SS.SSS
+  ..SS.......aa.bb..
+  ..S...S.SSS.aSb.SS
+  p=18: reach>67105309 overflow; p=36: reach>68610626 overflow
+family 0x08b77,0x0ab15 depth 3 period 18 reads 0ab15 middle-row excess 0
+  .S.SS..S.S.S.S.S.S
+  .S.S.S.S.Sa.S.bS.S
+  .S.S.S.Sb.aa.bb.aS
+  p=18: reach=5 unreachable; p=36: reach=7 unreachable
+family 0x08b77,0x0ab15 depth 3 period 22 reads 0ab15 middle-row excess 0
+  .S.S.S.S.S.S.S.Sb.S.aS
+  .S.S.Sa.S.bS.S.S.S.S.S
+  .S.Sb.aa.bb.aS.S.S.S.S
+  p=22: reach=41 unreachable
+family 0x016ba,0x05aad,0x08b75 depth 3 period 21 reads 016ba,05aad,08b75 middle-row excess -5
+  .SS.b...bbSaS.SS.SSSS
+  ...bbSaSbb..a.S.S...S
+  .SS.Sa.S.SSSS.S...SS.
+  p=21: reach=49 unreachable
+family 0x016ba,0x05aad,0x08b75 depth 3 period 23 reads 016ba,05aad,08b75 middle-row excess 2
+  ...SSS.a.....b.S.b..S..
+  .SS...aaSbSaSb.S.SSSS..
+  ..S.SS.Sb.S.aSbSaa...SS
+  p=23: reach>67106262 overflow
+family 0x01abc,0x01b3c,0x03631 depth 3 period 20 reads 01b3c,03631 middle-row excess 0
+  .bSaa...bbSaa.b.SSSS
+  aSb.SSSS.b.aaSbb...a
+  ...bb..aaSbS.S.SSSSa
+  p=20: reach=19 unreachable; p=40: reach=147 unreachable
+family 0x01abc,0x01b3c,0x03631 depth 3 period 20 reads 01b3c,03631 middle-row excess 0
+  ...bb..aaSbS.S.SSSSa
+  aSb.SSSS.b.aaSbb...a
+  .bSaa...bbSaa..bSSSS
+  p=20: reach=34 unreachable; p=40: reach=702 unreachable
+family 0x01abc,0x01f2c,0x08f67 depth 3 period 14 reads 01f2c,08f67 middle-row excess 0
+  ....bb.aaS.S.S
+  ..SSS.Saa..S.S
+  .S..a.S.SbbS.S
+  p=14: reach=18 unreachable; p=28: reach=110 unreachable
+family 0x01abc,0x01f2c,0x08f67 depth 3 period 16 reads 01f2c,08f67 middle-row excess 1
+  .S.S.Saa.bb...S.
+  .S.S..aaSb.SSS.S
+  .S.SbbS.S.S....S
+  p=16: reach=53 unreachable; p=32: reach=1297 unreachable

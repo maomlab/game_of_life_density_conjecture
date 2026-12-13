@@ -1,0 +1,11 @@
+# B.3 coupled LPs (search/strip_coupled_eta.py), 2026-12-12. Validation at depth 1 on the 69: uncoupled 0.0147058823 (1/68), coupled rot,flip 0.0137931034 (2/145), as strips.solve(couple=...) in 2026-12-05
+== 69, depth 2, uncoupled / coupled rot,flip
+69 classes, 835 windows, depth (2,2): K 3058, 16296 vertices, 55589 edges, 24714 on cycles (1s)
+LP: 24714 rows, 17870 columns, coupling none (1s)
+eta = 0.012987012987126258 (Optimal; 15s)
+69 classes, 835 windows, depth (2,2): K 3058, 16296 vertices, 55589 edges, 24714 on cycles (0s)
+LP: 24714 rows, 19540 columns, coupling ['rot', 'flip'] (1s)
+eta = 0.01094091908767461 (Optimal; 35s)
+== 69, depth (3,3), uncoupled / coupled
+69 classes, 835 windows, depth (3,3): K 14312, 85970 vertices, 263323 edges, 102822 on cycles (1s)
+LP: 102822 rows, 79830 columns, coupling none (1s)

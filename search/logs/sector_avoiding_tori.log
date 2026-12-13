@@ -1,0 +1,20 @@
+4x4: 413 period<=2 configurations (with translates), 80 with no window in the 165 classes, using 8 classes (0s)
+  densest: 0.2500 (S stator, X gen-0 only, Y gen-1 only)
+  .SX.
+  S..Y
+  X...
+  .Y..
+  classes: 0x44 0x609 0x621 0x144e 0x1842 0x230a 0x2446 0x3894
+4x5: 377 period<=2 configurations (with translates), 0 with no window in the 165 classes, using 0 classes (1s)
+5x5: 5906 period<=2 configurations (with translates), 0 with no window in the 165 classes, using 0 classes (23s)
+4x6: 1143 period<=2 configurations (with translates), 96 with no window in the 165 classes, using 16 classes (10s)
+  densest: 0.2500 (S stator, X gen-0 only, Y gen-1 only)
+  ..XYXY
+  X...X.
+  XYX..Y
+  .Y.Y..
+  classes: 0x5 0x202 0x405 0x428 0x460 0x465 0x1a10 0x1a11 0x2061 0x242a 0x2445 0x2468 0x5044 0x50c6 0x7071 0xc687
+3x6: 2595 period<=2 configurations (with translates), 0 with no window in the 165 classes, using 0 classes (0s)
+3x8: 2923 period<=2 configurations (with translates), 0 with no window in the 165 classes, using 0 classes (9s)
+3x9: 66151 period<=2 configurations (with translates), 0 with no window in the 165 classes, using 0 classes (65s)
+4x7: 1127 period<=2 configurations (with translates), 0 with no window in the 165 classes, using 0 classes (187s)
