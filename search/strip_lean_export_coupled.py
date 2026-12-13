@@ -385,7 +385,7 @@ theorem {p}_density (x : Config) (hx : WinOK {p}T.vlist x) :
     ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,
       phaseAvgDensity x 2 v n ≤ 1 / 2 + (({p}T.eta : ℤ) : ℝ) / (2 * {p}T.D) + ε :=
   TabCert2C.density {p}T (by decide) {p}_edges (sound_const _) {p}G {p}_cplOK {p}_closed {cmax} {p}_cmax
-    {Bphi} {p}_phi_le (fun _ => by norm_num) x hx
+    {Bphi} {p}_phi_le (fun _ => by show |((0 : ℤ) : ℝ)| ≤ {Bphi}; norm_num) x hx
 
 end StripRegular
 ''')

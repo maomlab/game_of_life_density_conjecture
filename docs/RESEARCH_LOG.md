@@ -42,6 +42,17 @@ with standard axioms.
     …). So interfaces read through restarts, i.e. at depth 0 on the outside side, carry large fakes.
     For comparison, the full set at depth 0 is 1/11 uncoupled and 1/31 coupled. The coupled hybrid at
     depth 1 is running.
+  - **One CEGAR step** (those six classes added to the skeleton, 75 classes, K 978): η = 0.0368
+    (≈ 1/27), 1 064 499 cycle rows, 13 min. The new fake is diffuse: dual mass on 305 classes, the
+    largest 0.06 (01bfc, 01bbd, 0cf69, …). Class-by-class growth of the skeleton converges slowly, and
+    its limit is the full set's own depth-1 η, which is at least the 165's (0.0149 uncoupled).
+  - The hybrid × the four generation-relaxed depth-1 automata of all windows (139 states each) is too
+    large: the product build passed 13 GB at depth 1 and was stopped.
+  - **The restart fakes bound every hybrid.** Inside the 69, the restart product at depth 4 has
+    η = 0.00104 against 0 plain, and any hybrid on a larger window set contains it. Restart fakes are
+    row-pair words of sector windows that cannot be extended inside the sector, so in a real
+    configuration they sit next to a defect in the extension rows. The LP must charge them to that
+    defect through φ, i.e. the defect costs κ. Running: restart at depth 5, restart coupled at depth 4.
 - **Coupled certificates are in Lean (B.10)** (`GolDensity/StripCoupled.lean`,
   `GolDensity/StripCoupledCert.lean`; standard axioms).
   - *Averaging* (`period2_density_of_coupled_strips`). Each of the eight images `x ∘ σ` (σ a signed
@@ -60,6 +71,16 @@ with standard axioms.
     R and F equals `pairwin.rot90_table` and the flip table on every window.
   - First instance: the outside bound (2 938 classes, η = −1/43), module `GolDensity/StripOut0*`.
     5 828 vertices; the data module builds in 98 s, and the vertex and window checks are building.
+  - **Kernel memory.** The kernel's caches live for one declaration. Checking closure under all eight
+    symmetries for one first letter (~670 windows) costs 36 s and 5.7 GB, so eight first letters in one
+    theorem peaked at 48 GB. Fixes: one theorem per first letter (`all_range_of_forall`), and closure
+    checked under the generators only (`closedGenRow`). The other six are words in `mulR`, `mulF`
+    (`winOK_lmap_gen`), so the check is 4× cheaper.
+  - **From windows to period-2 configurations** (`GolDensity/StripSplit.lean`, `winOK_of_split`):
+    every admissible window lies in the 165 (`StripY165`, 1 769 windows) or in Out0's lists (43 150).
+    This takes 64 kernel evaluations of `admList` (one per first letter, ~80 s and ~13 GB each,
+    `StripOut0Adm*`). Then `period2_density_Out0_of_no_Y165`: a period-2 configuration with no window
+    in the 165 has density ≤ 21/43 = ½ − 1/86 (`search/strip_lean_export_split.py`).
 - **Sliding-window potentials** (`LETTER_PHI=n`: φ on the last n letters) on the 69 at depth 4:
   η = 3/49 (n = 1), 1/27 (n = 2), 1/73 (n = 3), against 0 with the skeleton state. The gap shrinks
   about 2.5× per letter, so letter windows cannot stand in for the skeleton state at practical n.
