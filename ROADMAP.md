@@ -77,6 +77,17 @@ and kernel-checked. Each contains the smaller ones.
 | `SUEd4_sector_density_half` | 134 (D) | 61 210 | centre, round 0 | 58 blocks, 14.9 h wall |
 | `SUHd4_sector_density_half` | 144 (H) | 100 927 | centre, round 0 | 102 blocks, ~1.3 days wall (laptop); axiom audit 5.9 GB |
 
+**Lean, the outside bound** (2026-12-13, B.2/B.10). `period2_density_Out0_of_no_classes`
+(`GolDensity/StripY165Classes.lean`): **every period-2 configuration with no pair window in the 165
+classes has phase-averaged density ≤ 21/43 = ½ − 1/86.** It is the first coupled certificate in Lean.
+The certificate is depth 0 on the 2 938 outside classes, with rotation and flip coupling and
+η = −1/43; it has 5 828 vertices, and its checks took 25 min. The coupling theory is
+`GolDensity/StripCoupled.lean` (averaging over the eight signed permutations) and
+`StripCoupledCert.lean` (`TabCert2C`). `StripSplit` uses 64 kernel evaluations of `admList` (40 min)
+to show that every admissible window lies in the 165 or in Out0's lists. Together with the 165-class
+sector theorem (units `104`–`107`) it brackets every period-2 configuration whose windows lie
+entirely inside or entirely outside the sector.
+
 **Exact, computer-assisted, Lean pending.** Each has a rational certificate confirmed by an
 independent integer Bellman–Ford check.
 
@@ -84,7 +95,6 @@ independent integer Bellman–Ford check.
 |---|---|---|
 | **sector theorem for the 165 classes** (A3 + 019ad, 02699, 08fa3): density ≤ ½ for every configuration with windows in the 165 | depth 4 × AC{5555, aaaa}, K = 3 761 520 (unit `103`); A3 alone: unit `96` | `104`–`107` |
 | **one-defect theorem**: for each of the 2 938 classes c outside the 165, density ≤ ½ for every configuration with windows in the 165 ∪ {c} | the depth-3 cycle filter, core reduction [BS] and the 165 certificate | B.8 |
-| **pure outside phases**: density ≤ ½ − 1/86 for every configuration with no window in the 165 | coupled, depth 0, on the 2 938 outside classes, η ≤ −1/43 (B.2) | B.10 |
 | κ₆₉(0x09d4e) = ½ | bonus certificate at depth 5, plus a genuine 10 × 10 oscillator | — |
 
 **Exact computations** (complete enumerations; not in Lean).
