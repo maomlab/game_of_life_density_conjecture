@@ -57,7 +57,7 @@ with standard axioms.
   | 69 | (3, 3) | 1/179 | 0.0037957 (−32 %) |
   | 69 + 0caed | 4 | 2.26·10⁻⁴ | 7.6·10⁻¹¹ (zero) |
   | 69 + 03512 | 4 | 2.97·10⁻⁴ | 2.9·10⁻¹⁰ (zero) |
-  | 69 | (4, 3) | 0.0036023 | running |
+  | 69 | (4, 3) | 0.0036023 | 0.0016599 (−54 %) |
   | full set (3 103) | 0 | 1/11 | 1/31 |
   | the 165 | 0 | 1/11 | 1/31 |
   | outside only (2 938) | 0 | 1/13 | −0.0237 |
@@ -74,7 +74,9 @@ with standard axioms.
     coupled depth-0 η leaves 1/31 at once: 0.0381, 0.0468, 0.0836, 0.1787 at t = 0.02, 0.05, 0.1,
     0.2. Its slope at t = 0 is about 0.29, so some optimal depth-0 fakes are mixed, with about 29 % of
     their windows outside. At depth 0 the tie with the sector is a tie, not a separation.
-  - Running: the exact coupled certificate for 69 + 0caed at depth 4; the 69 at (4, 3) coupled.
+  - Running: the exact coupled certificate for 69 + 0caed at depth 4; the 633-class set (the 165 + the
+    468 depth-0 candidates) at depth 1, against the 165 alone at depth 1 (0.0149376 uncoupled,
+    0.0134128 coupled).
 - **The family decodes are complete** (`search/strip_family_decode.py` at depth 3 on 165 + family, 19
   families, the two shortest cycles of each, drawn as bands; `search/logs/strip_family_decode_A3x3_d3.txt`).
   - Apart from 0064b + 0385c (genuine but costly, entry of 2026-12-12 afternoon), no band is genuine,
