@@ -157,7 +157,11 @@ with standard axioms.
 - **Sparse coupling does not carry to depth 4.** On 69 + 0caed at depth 4, g restricted to the 5
   classes of the depth-1 sparse g gives η = 1.32·10⁻⁴. That is between the uncoupled 2.26·10⁻⁴ and the
   full coupling's 0, so about 40 % of the gain. The depth-4 fake spreads over all 69 classes, so it
-  needs a wider g. g on the 20 classes of largest dual mass is running.
+  needs a wider g.
+  - **g on the 20 classes of largest dual mass in the uncoupled fake** (258 of 851 window codes) gives
+    η = 4.5·10⁻¹¹, i.e. the full coupling gain.
+  - A recipe for coupled cluster certificates: solve uncoupled, take the classes of largest dual mass
+    (DUAL_CLASSES), and put g on those only (G_SUPPORT). That needs a third of the coupling columns.
 
 - **Unit `108`, first (cancelled) run, depth 1** (`runs/strip-ext-core402-d2/result.json`, partial; synced
   2026-12-12, not recorded before). On the 402-class joint core (163 of the 165 and 239 outside
