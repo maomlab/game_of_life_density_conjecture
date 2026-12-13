@@ -1,7 +1,7 @@
 {
  "id": "strip-hybrid-coupled",
  "kind": "strip-coupled-eta",
- "why": "Roadmap B.14 (2026-12-13): the hybrid skeleton, a sector's extension skeleton made total (restart on death, else the start state), read on all 44 919 admissible windows. It never dies, so it is sound for every window set and needs no core rounds: if its coupled eta reaches 0 at some depth, that is the conjecture (up to the exact certificate). Local results at depth 1 with the 69's skeleton: 1/18 uncoupled, 0.0207 coupled (IPM, 84 min), but both fakes lie in the 165 (the 69's skeleton restarts on the rest of the sector), so the right sector is the 165: its own depth-1 values are 0.0149 uncoupled and 0.0134 coupled, and the hybrid with the 165's skeleton has 5.9e6 cycle rows at depth 1 (too slow for the local coupled IPM). Jobs, in order: the 165's skeleton at depth 1 coupled (gap to 0.0134 = the price of interfaces with the outside); the 69's at depth 2 coupled (depth trend of restart + coupling); the 165's own window set at depth 2 coupled (the baseline: the hybrid's gap at depth 2 is measured against it); the 165's skeleton at depth 2 uncoupled and coupled; the 69's at depth 3 coupled. PDHG (Halpern) on the GPU: approximate values (an exploration of whether the gap closes with depth), dual mass per class printed (DUAL_CLASSES).",
+ "why": "Roadmap B.14 (2026-12-13): the hybrid skeleton, a sector's extension skeleton made total (restart on death, else the start state), read on all 44 919 admissible windows. It never dies, so it is sound for every window set and needs no core rounds: if its coupled eta reaches 0 at some depth, that is the conjecture (up to the exact certificate). Local results at depth 1 with the 69's skeleton: 1/18 uncoupled, 0.0207 coupled (IPM, 84 min), but both fakes lie in the 165 (the 69's skeleton restarts on the rest of the sector), so the right sector is the 165: its own depth-1 values are 0.0149 uncoupled and 0.0134 coupled, and the hybrid with the 165's skeleton has 5.9e6 cycle rows at depth 1 (too slow for the local coupled IPM). Jobs, in order: the 165's skeleton at depth 1 coupled (gap to 0.0134 = the price of interfaces with the outside); the 69's at depth 2 coupled (depth trend of restart + coupling); the 165's own window set at depth 2 coupled (the baseline: the hybrid's gap at depth 2 is measured against it); the 165's skeleton at depth 2 uncoupled and coupled; the 69's at depth 3 coupled. PDHG (Halpern) on the GPU: approximate values (an exploration of whether the gap closes with depth), dual mass per class printed (DUAL_CLASSES). (Reordered 2026-12-13: the 69-skeleton jobs last; their fakes lie inside the 165, and at depth 2 uncoupled the 69's hybrid is worse than at depth 1, 0.0591 vs 0.0556.)",
  "params": {
   "jobs": [
    {
@@ -9,17 +9,6 @@
     "depth": 1,
     "env": {
      "SKEL_CLASSES": "unit:data/A3x3_165.json",
-     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
-     "COUPLE": "rot,flip",
-     "METHOD": "hpdhg:1e-6:400000:v",
-     "DUAL_CLASSES": "1"
-    }
-   },
-   {
-    "key": "s69-d2-coupled",
-    "depth": 2,
-    "env": {
-     "SKEL_CLASSES": "unit:data/S69_classes.json",
      "BASE_CLASSES": "unit:data/all_admissible_3103.json",
      "COUPLE": "rot,flip",
      "METHOD": "hpdhg:1e-6:400000:v",
@@ -52,6 +41,17 @@
     "depth": 2,
     "env": {
      "SKEL_CLASSES": "unit:data/A3x3_165.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "COUPLE": "rot,flip",
+     "METHOD": "hpdhg:1e-6:400000:v",
+     "DUAL_CLASSES": "1"
+    }
+   },
+   {
+    "key": "s69-d2-coupled",
+    "depth": 2,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
      "BASE_CLASSES": "unit:data/all_admissible_3103.json",
      "COUPLE": "rot,flip",
      "METHOD": "hpdhg:1e-6:400000:v",
