@@ -42,7 +42,30 @@ with standard axioms.
 - **Generation-relaxed pruning on the outside set.** The 2 938 outside classes at depth 0 × the (up,
   gen 0) automaton: 1.14·10⁶ cycle edges, η = 0.01304 uncoupled (1/13 without the automaton) and
   **−0.03141 coupled** (−0.02372 without; 98 min). So the margin μ rises from 1/43 to about 1/32
-  (floating; density ≤ ½ − 0.0157), a modest gain against the 4/9 phases (μ ≤ 1/9).
+  (floating; density ≤ ½ − 0.0157), a modest gain: the true margin is at most 1/10 (the 9/20 phase
+  below).
+- **Denser outside phases** (`search/logs/sector_avoiding_sat.log`; 1 h a torus, every improvement
+  printed): 6 × 10 gives 52/120 = 13/30 (optimal); 8 × 10 gives at least 72/160 = 9/20, with
+  24 rotor cells and 9 classes, none in the 165 (checked independently: period 2 under B3/S23, and
+  the classes):
+
+  ```
+  Y.XS..SX.Y
+  .SX.YY.XS.
+  Y.S.SS.S.Y
+  S.S.XX.S.S
+  X.YS..SY.X
+  .SY.XX.YS.
+  X.S.SS.S.X
+  S.S.YY.S.S
+  ```
+  (S stator, X alive in generation 0 only, Y in generation 1 only.) So the outside phases lie in
+  [9/20, ½ − 1/86], and the exact margin 1/43 in χ is within a factor 4.3 of the best possible (1/10).
+- **The depth-4 fake of 69 + 0caed is spread over the whole core.** Its dual (uncoupled, DUAL_CLASSES)
+  puts mass on all 69 classes, the largest 01bbd 9 %, 07278 8 %, 0dbe9 6 %. No cycle edge reads a
+  0caed window, as with 0db6d (2026-12-11): 0caed only lets these 69-class rows extend four rows deep.
+  Coupling closes it (η = 0 exact, above). Whether g on the five classes of the depth-1 sparse g
+  suffices is running (G_SUPPORT).
 - **Gluing, crude form (B.11).**
   - In each of the eight orientations, a row is cut into runs, each handled by one certificate:
     - deep sector cells: the sector certificate;

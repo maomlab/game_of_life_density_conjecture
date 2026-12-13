@@ -24,3 +24,17 @@ eta = 7.579329911302203e-11 (Optimal; 3296s)
 70 classes, 851 windows, depth (4,4): K 34731, 216896 vertices, 639580 edges, 221574 on cycles (8s)
 LP: 221574 rows, 173355 columns, coupling ['rot', 'flip'] (9s)
 eta = 2.887187113310847e-10 (Optimal; 3776s)
+== 69 + 0caed, depth 4, coupled with g only on the windows of class 0caed (G_SUPPORT)
+70 classes, 851 windows, depth (4,4): K 34849, 210917 vertices, 622997 edges, 218060 on cycles (8s)
+G_SUPPORT: g on 16 window codes, 0 of 218060 cycle window edges
+LP: 218060 rows, 169827 columns, coupling ['rot', 'flip'] (8s)
+(stopped: no cycle edge reads a 0caed window at depth 4; the fake is made of 69 windows, so g on 0caed alone is the uncoupled LP)
+== 69 + 0caed, depth 4, uncoupled, with the classes of the optimal fake (DUAL_CLASSES)
+70 classes, 851 windows, depth (4,4): K 34849, 210917 vertices, 622997 edges, 218060 on cycles (8s)
+LP: 218060 rows, 169795 columns, coupling none (8s)
+eta = 0.00022553106755607283 (Optimal; 1872s)
+dual mass 1 on 69 classes: 01bbd:0.092, 07278:0.079, 0dbe9:0.063, 03532:0.049, 03d98:0.038, 0523d:0.031, 28fc7:0.031, 08bf5:0.031, 02e99:0.024, 05aec:0.024, 0dbed:0.021, 0d26f:0.020, 07038:0.018, 05eec:0.018, 07239:0.018, 017ba:0.016, 00ed9:0.016, 00ede:0.016, 017b2:0.016, 03d38:0.016, 0daed:0.015, 01b9d:0.015, 09f69:0.015, 01bb9:0.015, 2db6d:0.014, 026b0:0.013, 01bbc:0.013, 056e8:0.013, 01abd:0.013, 0167a:0.012, 08fcf:0.012, 01a3d:0.012, 08fc7:0.012, 08ecf:0.012, 02e59:0.010, 03998:0.010, 0ad13:0.009, 0351a:0.009, 0391c:0.009, 07039:0.009
+== 69 + 0caed, depth 4, coupled with g only on the 5 classes of the depth-1 sparse g (G_SUPPORT=0dbe9,28fc7,07038,0ad13,07278; full coupling: 7.6e-11)
+70 classes, 851 windows, depth (4,4): K 34849, 210917 vertices, 622997 edges, 218060 on cycles (8s)
+G_SUPPORT: g on 42 window codes, 42815 of 218060 cycle window edges
+LP: 218060 rows, 169879 columns, coupling ['rot', 'flip'] (8s)

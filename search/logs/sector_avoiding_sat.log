@@ -26,3 +26,23 @@
 1769 forbidden window codes (/Users/maom/opt/game_of_life_density_conjecture/search/../runs/strip-eps3-A3x3/union_A3x3_eps3_classes.json), shear 0
 # (2026-12-13) the solver cannot be interrupted (PySAT CaDiCaL); rerun with every improvement printed (lines '  RxC: density >= ...') and an outer timeout of 1 h per torus
 1769 forbidden window codes (/Users/maom/opt/game_of_life_density_conjecture/search/../runs/strip-eps3-A3x3/union_A3x3_eps3_classes.json), shear 0
+  8x8: density >= 32/128 (7s) Y..SY..S/.XS..XS./..Y...Y./...X...X/Y..SY..S/.XS..XS./..Y...Y./...X...X
+  8x8: density >= 48/128 (41s) XX.YXS../XS..XX.Y/.YY..SYX/.SYX.YY./XX.YXS../XS..XX.Y/.YY..SYX/.SYX.YY.
+1769 forbidden window codes (/Users/maom/opt/game_of_life_density_conjecture/search/../runs/strip-eps3-A3x3/union_A3x3_eps3_classes.json), shear 0
+  6x10: density >= 24/120 (0s) ......X.SY/..XY..YS.X/.YS.X..XY./.X.SY...../..YX....../.......YX.
+  6x10: density >= 52/120 (1s) ..S....S../YSX.YSX.XS/Y.XSYSX.XS/..S....S../XSY.XSY.YS/X.YSXSY.YS
+6x10: max density 52/120 = 0.4333 (247s)
+  ..S....S..
+  YSX.YSX.XS
+  Y.XSYSX.XS
+  ..S....S..
+  XSY.XSY.YS
+  X.YSXSY.YS
+1769 forbidden window codes (/Users/maom/opt/game_of_life_density_conjecture/search/../runs/strip-eps3-A3x3/union_A3x3_eps3_classes.json), shear 0
+  8x10: density >= 36/160 (7s) X.XY.Y.XY./Y.YX.X..../XX..YY..../.Y..X.XYXY/..XY...YX./..YX....../.X..Y...../YY..XXYXYX
+  8x10: density >= 64/160 (45s) Y.S.YY.Y.S/.S.XS.X.XX/.X.XX.S.XS/Y.Y.SY.S.Y/Y.S.YY.Y.S/.S.XS.X.XX/.X.XX.S.XS/Y.Y.SY.S.Y
+  8x10: density >= 72/160 (58s) Y.XS..SX.Y/.SX.YY.XS./Y.S.SS.S.Y/S.S.XX.S.S/X.YS..SY.X/.SY.XX.YS./X.S.SS.S.X/S.S.YY.S.S
+1769 forbidden window codes (/Users/maom/opt/game_of_life_density_conjecture/search/../runs/strip-eps3-A3x3/union_A3x3_eps3_classes.json), shear 0
+  10x10: density >= 50/200 (8s) ..Y..YX..X/YX..XY..YX/Y..YX..X../..XY..YXYX/.YX..X..Y./XY..YXYX../X..X..Y..Y/..YXYX..XY/.X..Y..YX./YXYX..XY..
+  10x10: density >= 52/200 (67s) ..XY..X..Y/.YS.X..YX./.X.SY..XY./..YX..Y..X/......XSSY/..YX..Y..X/.X.SY..XY./.YS.X..YX./..XY..X..Y/......YSSX
+  10x10: density >= 56/200 (78s) .S.YY.S.YY/.S.XX.S.XX/YXY..YXY../........../X..XYX..XY/.YY.S.YY.S/.XX.S.XX.S/Y..YXY..YX/........../XYX..XYX..
