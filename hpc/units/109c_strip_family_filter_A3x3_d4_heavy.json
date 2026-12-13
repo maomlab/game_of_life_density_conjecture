@@ -1,0 +1,17 @@
+{
+ "id": "strip-family-filter-A3x3-d4-heavy",
+ "kind": "strip-family-filter",
+ "why": "The 7 heavy families of unit 109 (2026-12-13), with 2 workers instead of 4. In 109 each of the four workers stalled 13-17 h on one of them; the local size of 0x0064b + 0x0385c explains it: joint depth-4 skeleton K = 7 064 321 (one direction 520 210 each way), against 3.4-5.2 M for the families that finished in 23-40 min (5.2 M gave 2.24e9 product edges), so ~3e9 edges and ~200 GB per family in the Python build; four at once exceed the 660 GB node. Families: 0064b+0385c, 0389c+0d56a, 02616+0d86e+0d86f, 0385c+0389c+0d56a+0d86e, 01abc+0389c+0d56a, 0385c+0d86e, 0389c+057e8+0d56a. A family whose survivors are empty is settled by core reduction with the 165 certificate (the one-defect argument); survivors need defect costs (B.6).",
+ "params": {
+  "depth": 4,
+  "base_classes": "runs:strip-eps3-A3x3/union_A3x3_eps3_classes.json",
+  "families": "hpc/units/data/A3x3_families_d3_heavy7.jsonl",
+  "workers": 2
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 24,
+  "mem_gb": 660,
+  "hours": 24
+ }
+}

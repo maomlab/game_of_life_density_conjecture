@@ -60,6 +60,9 @@ with standard axioms.
     row-pair words of sector windows that cannot be extended inside the sector, so in a real
     configuration they sit next to a defect in the extension rows. The LP must charge them to that
     defect through φ, i.e. the defect costs κ. Running: restart at depth 5, restart coupled at depth 4.
+  - **Coupled restart at depth 4 on the 69: η = 0.00055** (326 368 rows, 253 485 columns, IPM 2.9 h),
+    against 0.00104 uncoupled and 0 plain. Coupling halves the restart fakes but leaves them, so a
+    total-restart hybrid cannot certify at depth 4 even coupled. Depth 5 uncoupled is still running.
 - **Coupled certificates are in Lean (B.10)** (`GolDensity/StripCoupled.lean`,
   `GolDensity/StripCoupledCert.lean`; standard axioms).
   - *Averaging* (`period2_density_of_coupled_strips`). Each of the eight images `x ∘ σ` (σ a signed
