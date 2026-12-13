@@ -48,6 +48,12 @@ with standard axioms.
     165 (026f0, 052fc). It is a sector fake. The comparison that matters is therefore the hybrid
     with **the 165's** skeleton against the 165's own depth-1 values (0.0149 uncoupled, 0.0134 coupled);
     running (5.9·10⁶ cycle rows).
+  - **Hybrids are not monotone in depth.** The 69's skeleton at depth 2 on all windows (uncoupled,
+    4.6·10⁶ cycle rows, IPM 2.1 h) gives η = 0.0591, *above* depth 1's 1/18 = 0.0556. Its fake lies
+    entirely in the 165 again (0.55 of the mass on the 69, 0.45 on the rest: 0e472, 1cee7, 0da6d, 15aad,
+    03a1d, 0743a, 0d66b, 03c1e). A deeper skeleton rejects more, so it restarts more, and the restart
+    fakes grow with it. Depth is not a reliable lever for a hybrid whose sector is smaller than the
+    sector of the windows it reads.
   - **One CEGAR step** (those six classes added to the skeleton, 75 classes, K 978): η = 0.0368
     (≈ 1/27), 1 064 499 cycle rows, 13 min. The new fake is diffuse: dual mass on 305 classes, the
     largest 0.06 (01bfc, 01bbd, 0cf69, …); of the top 40 classes' mass, 0.26 is on the 69, 0.15 on the
