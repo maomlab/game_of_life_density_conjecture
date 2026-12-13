@@ -50,9 +50,17 @@ with standard axioms.
     valid and the two skeleton runs it reads stay alive. `period2_density_le_half_of_regular_cert_defects`:
     η = 0 plus a K for every width gives density ≤ ½. The Lean version averages over all strip
     offsets, as L1 does, instead of a single grid; the bad pairs per row are then those within w + 3
-    columns of an outside window in the band, which is still ≤ K. Still to do in Lean: the counting
-    (a), which gives K, and that genuine rows keep the extension skeleton alive away from outside
-    windows.
+    columns of an outside window in the band, which is still ≤ K.
+  - **Coded form with local soundness** (`GolDensity/StripDefectsCode.lean`, standard axioms).
+    `LSound`/`LSound2`: an extension skeleton of depth d stays alive on the row pair (i − 1, i) for n
+    letters from column a − 1 when the windows centred at rows i − d … i + d − 1, columns a … a + n,
+    are valid. `SimCert.lsound` and `ProdCert.lsound` derive it from the **same checks** as
+    `SimCert.sound` and `ProdCert.sound`, so existing and future skeleton checks give it with no new
+    data. `TabCert2.density_half_of_lsound_sparse`: a numbered certificate with η = 0 and a locally
+    sound skeleton bounds by ½ the density of every configuration with at most Bw invalid windows in
+    each row (a bad strip needs an invalid window in a (w + 4) × (2d + 1) box, so each row has at most
+    (2d + 1)·Bw·(w + 4) bad strips). What Lean still lacks is the counting (a), which gives Bw:
+    per-round rank checks.
 - **Counting (why B is finite).** Let W₀ be all admissible windows, and W_{t+1} the windows on
   genuine cycles of the free product of W_t at depth d_t. Here runs restart on death, cuts are
   made at windows outside W_t, and the free product is the set of vertices reachable through
