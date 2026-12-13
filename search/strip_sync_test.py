@@ -69,6 +69,9 @@ for trial in range(300):
         res['cost'].append(cost)
     elif PHI is not None:
         res.setdefault('nosync', []).append(cost)
+    if mm is None and os.environ.get('SHOW'):
+        w = ''.join('0123456789abcdef'[int(x)] for x in g[j:j + 120])
+        print(f'  never synchronized: top letters {w}', flush=True)
     # each factor separately: run the factor from its start on the same letters, and from far back
     for nm, P in parts.items():
         far = 0
