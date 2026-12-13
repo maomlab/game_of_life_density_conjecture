@@ -54,6 +54,13 @@ with standard axioms.
 - **Units `113`–`120`** (B.6): κ units for the 8 distinct survivor sets among the first 10 families of
   `109`, generated from the partial sync. Submit after `111` returns exact.
 - **Depth (4, 3) on the 69**: 0.0036023 uncoupled, 0.0016599 coupled. The 69 needs (4, 4) either way.
+- **Unit `108`, first (cancelled) run, depth 1** (`runs/strip-ext-core402-d2/result.json`, partial; synced
+  2026-12-12, not recorded before). On the 402-class joint core (163 of the 165 and 239 outside
+  classes), at K 23 775 with 2.94·10⁶ edges, the GPU first-order solve (tolerance 10⁻⁵) gives
+  η = 0.015309. The exact cycle-mean slack of its potentials is 0.0155867 (certified upper bound). The
+  165 alone give 0.014938 (IPM). So at depth 1 the cooperating defects create slightly worse fakes than
+  the sector, by about 2.5 %, if the first-order value is accurate to 10⁻⁴. The resubmitted `108`
+  repeats this and adds depth 2.
 
 ## 2026-12-12 (night): pure outside phases lie below ½; coupling at depth (B.2, B.3, B.4)
 
