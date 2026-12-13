@@ -152,7 +152,14 @@ intertwiners give no gain (M.2).
     on the final iterated core** (with coupling). Restart-on-death runs are used only in the counting
     rounds, which are combinatorial and rigorous through the simulation lemma. No restart-tolerant
     LP is needed, so the depth-4 restart fake (B.13) does not matter. What remains is size: the final
-    core of W (unit `110` is round 1, `121` the iteration).
+    core of W (unit `110` is round 1, `121` the iteration). The analytic half is in Lean
+    (`GolDensity/StripDefects.lean`).
+  - **The final LP does not split.** On the 160-class proxy at depth 4, 98.6 % of the cycle edges
+    form one block coupled through shared φ entries, phases included (`search/strip_phi_blocks.py`,
+    `search/logs/strip_phi_blocks.log`). The 165 at depth 4 × AC{5555, aaaa} was K 3.8·10⁶ with
+    1.07·10⁹ cycle edges: 2.4 h on one H200, with the build near 900 GB of host memory. The proxy's
+    joint skeleton is 5× the 69's, so unit `122` may need a sharded product build. Its LP is
+    small: eps3's tight set was 10⁵ rows of 5·10⁸.
   - **Thin phase slabs are walls too.** A slab of outside phase of thickness t between sector regions
     pays μ·t per unit length, t/43 today and at most t/10 (the 9/20 phase), against 2(C + rη_W) ≈ 2–6
     for its two boundary bands. So slabs thinner than about 100–200 rows (20–60 even with μ = 1/10)

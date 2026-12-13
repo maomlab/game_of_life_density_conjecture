@@ -1,0 +1,9 @@
+# B.13 (2026-12-13): independent LP blocks (components coupled through shared phi entries) of the 160-class proxy core (69 + 468 neighbours + 29 SAT phase classes, iterated to depth 4), search/strip_phi_blocks.py 4
+160 classes, depth 4: K 184360, 1489101 cycle edges in 566 components (27s)
+independent LP blocks (components coupled through shared phi entries): 25; largest [1468193, 15920, 2860, 792, 486, 268, 196, 50, 40, 40] cycle edges
+  block of 1468193 cycle edges, 322 components: 69 sector classes, 37 others
+  block of 15920 cycle edges, 41 components: 4 sector classes, 6 others
+  block of 2860 cycle edges, 27 components: 4 sector classes, 6 others
+  block of 792 cycle edges, 51 components: 2 sector classes, 27 others
+  block of 486 cycle edges, 69 components: 2 sector classes, 27 others
+  block of 268 cycle edges, 30 components: 3 sector classes, 8 others
