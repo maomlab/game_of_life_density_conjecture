@@ -42,8 +42,30 @@ with standard axioms.
   state k, a superset of what occurs.
   - Phase-split cycles are common. The 69's skeleton has 26 556 off-diagonal pairs on cycles at
     depth 4, in 758 components, touching half of the bulk states (`search/strip_gauge_pairs.py`).
-  - On the 69: free at depths 1 and 2 (1/68, 1/77, plain values). **Depth 3: 0.006452 one-sided,
-    0.006471 two-sided, against the plain 1/179 = 0.005587.** Depth 4 (plain 0) is solving.
+  - On the 69: free at depths 1 and 2 (1/68, 1/77, plain values). Depth 3: 0.006452 one-sided,
+    0.006471 two-sided, against the plain 1/179 = 0.005587. **Depth 4: 0.0018 two-sided** (plain 0).
+    So this pair condition is not free. It is, however, stronger than needed.
+- **The exact gauge condition is free** (`search/strip_gauge_triple.py`). The pair condition fails for
+  two reasons.
+  - Not every pair cycle is realizable. V1 must be the top run of a path of strip row (u, u+1), and V2
+    the bottom run of a path of strip row (u − 1, u), on the same letters of u.
+  - It ignores the slack. Over a box, Σχ = Σ over strips of (η + telescoping − s_e) with
+    s_e ≥ 0, so row pair u's mismatch can be paid by half the slack of each strip row it lies in.
+
+  The exact condition lives on the **triple product**. Its vertices are pairs (v2, v1) of strip-product
+  vertices (v2 in strip row (u − 1, u), v1 in (u, u + 1)), and its edges are pairs of edges reading the
+  same letter of u. The condition is ψ on its vertices with
+  φ(kk(e2), g) − φ(k(e1), g) − s(e2)/2 − s(e1)/2 ≤ ψ(q) − ψ(q′) on every edge of a strongly connected
+  component. Components where the two runs of u agree are automatic: equal states stay equal, and
+  s ≥ 0.
+  - On the 69: depth 1, 1/68 (130 gauge rows); depth 2, 1/77 (825 599 triple vertices, 5 982 rows);
+    **depth 3: η = 1/179, the plain value** (5.9·10⁶ triple vertices, 123 030 rows in 2 588
+    components, 22 min). Depth 4: 1.74·10⁷ triple vertices, 623 240 rows in 30 442 components; solving.
+  - Meaning: if the plain η is kept with the exact condition, a sector certificate can be cut at
+    row-dependent columns (each row pair restarted where its band leaves the sector) at a bounded cost
+    per cut, with no synchronization. What it does not settle: the columns where only one of u's two
+    strip rows is in the sector are read by another certificate, so a slanted interface needs the same
+    condition between two different certificates (interface tension, B.12).
 
 ## 2026-12-13 (night): the 160-class proxy is certified; a sector skeleton read on every window
 
