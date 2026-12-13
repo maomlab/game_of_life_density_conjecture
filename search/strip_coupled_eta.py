@@ -93,8 +93,15 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
         sk = restart_skeleton(sk)
     S.skeleton_table(sk)
     PA = S.build_product_arrays(W, sk)
+    extra_ret = {}
     if os.environ.get('RESTART'):
         PA = drop_restart_edges(PA, sk)
+        if os.environ.get('DUAL_RESTART'):
+            extra_ret['korig'] = np.array([int(x) if x != S.DEAD else -1 for x in sk.states], dtype=np.int64)
+            extra_ret['K0'] = sk.orig_tab.shape[0]
+            sk0_ = S.product_skeleton(S.extension_skeleton(W, du, 'up'), S.extension_skeleton(W, dd, 'down'))
+            S.skeleton_table(sk0_)
+            extra_ret['PA_plain'] = S.build_product_arrays(W, sk0_)
     m, n = PA.nedges, PA.nverts
     G = sp.csr_matrix((np.ones(m), (PA.src, PA.dst)), shape=(n, n))
     _, lab = connected_components(G, directed=True, connection='strong')
@@ -191,7 +198,8 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
         lo[o_h] = hi[o_h] = 0.0      # gauge: one h per strongly connected component would do; one suffices for eta
     print(f'LP: {A.shape[0]} rows, {nvar} columns, coupling {names or "none"} ({time.time() - t0:.0f}s)', flush=True)
     return dict(PA=PA, W=W, E=E, A=A, rhs=rhs, lo=lo, hi=hi, vs=vs, keys_phi=keys_phi, o_h=o_h, o_phi=o_phi,
-                o_g=o_g, nvar=nvar, tabs=tabs, names=names, hasx=hasx, code=code, classes=classes, K=sk.K, Wg=Wg)
+                o_g=o_g, nvar=nvar, tabs=tabs, names=names, hasx=hasx, code=code, classes=classes, K=sk.K, Wg=Wg,
+                **extra_ret)
 
 
 def main():
@@ -205,6 +213,23 @@ def main():
     cvec[0] = 1.0
     res = S._linprog(cvec, L['A'], L['rhs'], L['lo'], L['hi'], os.environ.get('METHOD', 'highspy-ipm'))
     print(f'eta = {res.x[0] if res.x is not None else None!r} ({res.message}; {time.time() - t0:.0f}s)', flush=True)
+    if os.environ.get('DUAL_RESTART') and res.x is not None and os.environ.get('RESTART'):
+        # (2026-12-13, B.13) how much of the optimal fake lies on vertices that only restarts reach: map each
+        # restart-product vertex to the original skeleton states and look it up in the plain product
+        du = np.abs(np.asarray(res.ineqlin.marginals))
+        PAr = L['PA']
+        sk_ = PAr.sk if hasattr(PAr, 'sk') else None
+        ko = L['korig']
+        E_ = L['E']
+        vr = PAr.src[E_]
+        key_r = ((PAr.va[vr].astype(np.int64) * 64 + PAr.vb[vr]) * L['K0'] + ko[PAr.vk[vr]]) * L['K0'] + ko[PAr.vkk[vr]]
+        PAp = L['PA_plain']
+        vp = np.flatnonzero(PAp.vtype == 4)
+        key_p = np.unique(((PAp.va[vp].astype(np.int64) * 64 + PAp.vb[vp]) * L['K0'] + PAp.vk[vp]) * L['K0'] + PAp.vkk[vp])
+        inplain = np.isin(key_r, key_p)
+        tot = du.sum()
+        print(f'dual mass on edges leaving plain-product vertices: {du[inplain].sum() / tot:.4f}; on restart-only vertices: '
+              f'{du[~inplain].sum() / tot:.4f} ({int((~inplain).sum())} of {len(E_)} cycle edges start at restart-only vertices)', flush=True)
     if os.environ.get('DUAL_CLASSES') and res.x is not None:
         # (2026-12-13) the window classes of the optimal fake: dual mass per class on the window edges
         from collections import Counter
