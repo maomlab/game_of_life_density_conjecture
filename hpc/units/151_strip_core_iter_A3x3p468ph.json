@@ -1,7 +1,7 @@
 {
  "id": "strip-core-iter-A3x3p468ph",
  "kind": "strip-core-iter",
- "why": "Roadmap B.13 (2026-12-13): the 165-class analog of the proxy160 result. On 2026-12-13 the 69 + the 468 depth-0 candidates + the 29 SAT phase classes iterated to a depth-4 core of 160 classes whose plain depth-4 certificate is exact (eta = 0, round 0; results/local/S69p468ph_core160_d4_exact.npz), so every period-2 configuration with windows in those 559 classes has density <= 1/2. Here the base is the 165 certified classes + the 468 + the 29 (655 classes; hpc/units/data/A3x3_p468_ph29.json): every cooperating wall family found so far (the 26 families of unit 109 come from this set) in one window set. strip_cycle_core.py at depths 1-4, each from the previous core, rounds to the fixpoint (rigorous rounds by B.13(a)). Known: the 633 keep 412 classes at depth 1 and 402 at depth 2; with the 165 alone, families survive depth 4 (unit 109: 9 of 10), so the depth-4 core is the 165 plus surviving walls. Its plain certificate (unit 152) would be the sector theorem with every known wall family included. Smaller and surer than unit 121 (the full set): max_up 3e6 stops a depth whose up automaton is too large; one heavy family (165 + 0064b + 0385c) has K = 7.06 M at depth 4, ~3e9 edges.",
+ "why": "Roadmap B.13 (2026-12-13): the 165-class analog of the proxy160 result. On 2026-12-13 the 69 + the 468 depth-0 candidates + the 29 SAT phase classes iterated to a depth-4 core of 160 classes whose plain depth-4 certificate is exact (eta = 0, round 0; results/local/S69p468ph_core160_d4_exact.npz), so every period-2 configuration with windows in those 559 classes has density <= 1/2. Here the base is the 165 certified classes + the 468 + the 29 (655 classes; hpc/units/data/A3x3_p468_ph29.json): every cooperating wall family found so far (the 26 families of unit 109 come from this set) in one window set. strip_cycle_core.py at depths 1-4, each from the previous core, rounds to the fixpoint (rigorous rounds by B.13(a)). Known: the 633 keep 412 classes at depth 1 and 402 at depth 2; with the 165 alone, families survive depth 4 (unit 109: 9 of 10), so the depth-4 core is the 165 plus surviving walls. Its plain certificate (unit 152) would be the sector theorem with every known wall family included. Smaller and surer than unit 121 (the full set): max_up 3e6 stops a depth whose up automaton is too large; one heavy family (165 + 0064b + 0385c) has K = 7.06 M at depth 4, ~3e9 edges. max_k 1.2e7 (2026-12-13): stop a depth whose joint skeleton exceeds 12 M states (K = 7.06 M gave ~3e9 edges; the node has 660 GB).",
  "params": {
   "base_classes": "hpc/units/data/A3x3_p468_ph29.json",
   "depths": [
@@ -11,7 +11,8 @@
    4
   ],
   "rounds": 50,
-  "max_up": 3000000
+  "max_up": 3000000,
+  "max_k": 12000000
  },
  "resources": {
   "partition": "bigmem",

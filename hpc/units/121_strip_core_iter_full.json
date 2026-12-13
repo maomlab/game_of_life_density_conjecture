@@ -1,7 +1,7 @@
 {
  "id": "strip-core-iter-full",
  "kind": "strip-core-iter",
- "why": "Roadmap B.13 (2026-12-13): the iterated cycle core of the full window set with growing depth, the window set whose plain certificate proves the plane (B.13(b)). Input: the 165 certified classes plus the outside classes that unit 110 (strip-full-core-d1) finds on cycles at depth 1 (round 1, rigorous). Then strip_cycle_core.py at depths 1, 2, 3, 4 in turn, each starting from the previous core, rounds to the fixpoint. Each round is rigorous by B.13(a) (2026-12-13): on the segments between columns with a window outside the current set within d + 1 rows, the extension skeleton stays alive, so the plain product's rank bounds the dropped windows per row; the depth may grow between rounds. Its fixpoint W* is what unit 122 certifies (the block lemma, B.13(b)). Proxies (2026-12-13): the 69 + the 239 depth-2 joint-core classes keep 122/79/64/55/41 outside classes at depths 1-5; with the 468 neighbours and 29 SAT phase classes, 179/132/99/91 at depths 1-4, the phases in their own components. Outcome: per depth the core, its outside part, K and the product size. Submit after unit 110 returns; resumable (per depth, and within a depth from its last finished round). (2026-12-13) max_up 3e6: a lower bound for W* is the classes of genuine doubly periodic configurations, >= 1 160 (search/genuine_classes.py), and the up automaton grows ~25x per depth (402 classes: 3 959 / 101 807 states at depths 1 / 2), so depth 2 on the full core is probably beyond memory; the guard stops cleanly and records the size.",
+ "why": "Roadmap B.13 (2026-12-13): the iterated cycle core of the full window set with growing depth, the window set whose plain certificate proves the plane (B.13(b)). Input: the 165 certified classes plus the outside classes that unit 110 (strip-full-core-d1) finds on cycles at depth 1 (round 1, rigorous). Then strip_cycle_core.py at depths 1, 2, 3, 4 in turn, each starting from the previous core, rounds to the fixpoint. Each round is rigorous by B.13(a) (2026-12-13): on the segments between columns with a window outside the current set within d + 1 rows, the extension skeleton stays alive, so the plain product's rank bounds the dropped windows per row; the depth may grow between rounds. Its fixpoint W* is what unit 122 certifies (the block lemma, B.13(b)). Proxies (2026-12-13): the 69 + the 239 depth-2 joint-core classes keep 122/79/64/55/41 outside classes at depths 1-5; with the 468 neighbours and 29 SAT phase classes, 179/132/99/91 at depths 1-4, the phases in their own components. Outcome: per depth the core, its outside part, K and the product size. Submit after unit 110 returns; resumable (per depth, and within a depth from its last finished round). (2026-12-13) max_up 3e6: a lower bound for W* is the classes of genuine doubly periodic configurations, >= 1 160 (search/genuine_classes.py), and the up automaton grows ~25x per depth (402 classes: 3 959 / 101 807 states at depths 1 / 2), so depth 2 on the full core is probably beyond memory; the guard stops cleanly and records the size. max_k 1.2e7 (2026-12-13): stop a depth whose joint skeleton exceeds 12 M states (K = 7.06 M gave ~3e9 edges; the node has 660 GB).",
  "params": {
   "base_classes": "runs:strip-eps3-A3x3/union_A3x3_eps3_classes.json",
   "extra_from": "runs:strip-full-core-d1/result.json",
@@ -12,7 +12,8 @@
    4
   ],
   "rounds": 50,
-  "max_up": 3000000
+  "max_up": 3000000,
+  "max_k": 12000000
  },
  "resources": {
   "partition": "bigmem",

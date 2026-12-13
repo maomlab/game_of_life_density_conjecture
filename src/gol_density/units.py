@@ -1305,6 +1305,8 @@ def unit_strip_core_iter(params: dict, outdir: Path, log) -> dict:
             env = dict(os.environ, PYTHONUNBUFFERED="1")
             if params.get("max_up"):
                 env["MAX_UP"] = str(params["max_up"])
+            if params.get("max_k"):           # (2026-12-13) joint skeleton guard before the product build
+                env["MAX_K"] = str(params["max_k"])
             p = subprocess.run(args, cwd=root, env=env,
                                stdout=open(outdir / f"core_d{d}.log", "a"), stderr=subprocess.STDOUT,
                                timeout=None if left is None else max(60, left - 300))

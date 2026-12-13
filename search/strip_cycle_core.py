@@ -45,6 +45,8 @@ def classes_on_cycles(W, depth):
             return None, {'too_large': True, 'up_states': int(up.K)}
     sk = S.product_skeleton(up, S.extension_skeleton(W, depth, 'down'))
     S.skeleton_table(sk)
+    if MAX_K and sk.K > MAX_K:
+        return None, {'too_large': True, 'up_states': int(up.K) if hasattr(up, 'K') else None, 'K': int(sk.K)}
     PA = S.build_product_arrays(W, sk)
     st = np.flatnonzero((PA.kind == 0) & (PA.chi != 127))
     on = scc_mask(PA.nverts, PA.src[st], PA.dst[st])
@@ -57,6 +59,9 @@ def classes_on_cycles(W, depth):
 # MAX_UP=n (2026-12-13): stop when the upward extension automaton has more than n states (the up x down
 # product and its graph are then far beyond memory; growth is about 25x per depth on 400 classes)
 MAX_UP = int(os.environ.get('MAX_UP') or 0)
+# MAX_K=n (2026-12-13): stop when the joint up x down skeleton has more than n states, before the product
+# build (unit 109 stalled on memory: K = 7.06 M at depth 4 gives ~3e9 edges, ~200 GB in the Python build)
+MAX_K = int(os.environ.get('MAX_K') or 0)
 
 
 def main(depth, out, classes=None, rounds=50):
