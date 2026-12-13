@@ -93,3 +93,6 @@ GolDensity/StripA3x3d4.manifest.json
 # automaton cache of strips.extension_skeleton_c (EXT_CACHE_DIR); rebuilt by bin/ext_automaton2
 results/local/extcache/
 results/local/S69_d6_tight_slack.npz
+
+# Floating LP solution points saved next to exact certificates (regenerable; the *_exact.npz are kept)
+results/local/*_lpx.npy
