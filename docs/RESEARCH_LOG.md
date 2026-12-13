@@ -39,8 +39,9 @@ with standard axioms.
   - The SAT time limit was only checked between solver calls, and 8 × 8 ran 3.5 h. Solver calls are
     now interrupted at the deadline. The larger tori are rerunning with 1 h each.
 - **Generation-relaxed pruning on the outside set.** The 2 938 outside classes at depth 0 × the (up,
-  gen 0) automaton: 1.14·10⁶ cycle edges, η = 0.01304 uncoupled (1/13 without the automaton). Coupled
-  is running; the target is a better margin μ than 1/43.
+  gen 0) automaton: 1.14·10⁶ cycle edges, η = 0.01304 uncoupled (1/13 without the automaton) and
+  **−0.03141 coupled** (−0.02372 without; 98 min). So the margin μ rises from 1/43 to about 1/32
+  (floating; density ≤ ½ − 0.0157), a modest gain against the 4/9 phases (μ ≤ 1/9).
 - **Gluing, crude form (B.11).**
   - In each of the eight orientations, a row is cut into runs, each handled by one certificate:
     - deep sector cells: the sector certificate;
