@@ -1198,6 +1198,65 @@ def unit_strip_family_filter(params: dict, outdir: Path, log) -> dict:
             "survivors": [{"family": r["family"], "survivors": r["survivors"], "K": r.get("K")} for r in recs]}
 
 
+def unit_strip_core_iter(params: dict, outdir: Path, log) -> dict:
+    """Iterated cycle core with growing depth (roadmap B.13, 2026-12-13): search/strip_cycle_core.py at each
+    depth of ``depths`` in turn, each starting from the previous core.  Rigorous for restart-tolerant
+    certificates: windows dropped at one depth occur boundedly often per row, the smaller set's skeleton is
+    run with restart-on-death, and the free product reads the same classes on cycles as the plain product
+    (the start state simulates every state; search/strip_start_simulates.py).  params: base_classes (JSON
+    list), extra_from (optional: a strip-family-filter result.json, whose survivors are added; paths may be
+    "runs:<unit id>/<file>"), depths ([1, 2, 3, 4]), rounds (50).  Resumable: a depth whose core_d<d>.json
+    reached its fixpoint is skipped.  Outcome: per depth, the core size, its outside part and the product
+    size of the last round."""
+    root = _repo_root(params)
+
+    def resolve(path):
+        if path.startswith("runs:"):
+            return str(outdir.parent / path[5:])
+        return str(Path(path) if Path(path).is_absolute() else root / path)
+    from . import pairwin
+    canon = pairwin.canon_table()
+    base = sorted({int(canon[int(c)]) for c in json.loads(Path(resolve(params["base_classes"])).read_text())})
+    cls = set(base)
+    if params.get("extra_from"):
+        r = json.loads(Path(resolve(params["extra_from"])).read_text())
+        for rec in r.get("outcome", r).get("survivors", []):
+            cls |= {int(x, 16) if isinstance(x, str) else int(x) for x in rec["survivors"]}
+    cur = outdir / "core_in.json"
+    cur.write_text(json.dumps(sorted(cls)))
+    log(f"{len(cls)} classes in ({len(cls) - len(base)} outside the base)")
+    out = []
+    for d in params.get("depths", [1, 2, 3, 4]):
+        f = outdir / f"core_d{d}.json"
+        rec = json.loads(f.read_text()) if f.exists() else None
+        if not (rec and rec.get("fixpoint")):
+            if rec and rec.get("core"):              # resume this depth from its last finished round
+                cur = outdir / f"core_d{d}.resume.json"
+                cur.write_text(json.dumps(rec["core"]))
+                log(f"depth {d}: resuming from round {len(rec.get('rounds', []))} ({len(rec['core'])} classes)")
+            left = _time_left(params, log)
+            args = [sys.executable, str(root / "search" / "strip_cycle_core.py"), str(d), str(f), str(cur),
+                    str(params.get("rounds", 50))]
+            log(f"depth {d}: " + " ".join(args[1:]))
+            p = subprocess.run(args, cwd=root, env=dict(os.environ, PYTHONUNBUFFERED="1"),
+                               stdout=open(outdir / f"core_d{d}.log", "a"), stderr=subprocess.STDOUT,
+                               timeout=None if left is None else max(60, left - 300))
+            rec = json.loads(f.read_text()) if f.exists() else None
+            if not (rec and rec.get("fixpoint")):
+                log(f"depth {d}: no fixpoint (return code {p.returncode}); stopping")
+                out.append({"depth": d, "fixpoint": False, "rounds": (rec or {}).get("rounds", [])})
+                break
+        core = rec["core"]
+        last = rec["rounds"][-1]
+        out.append({"depth": d, "fixpoint": True, "core": len(core), "outside": len(set(core) - set(base)),
+                    "K": last.get("K"), "edges": last.get("edges")})
+        log(f"depth {d}: core {len(core)} ({len(set(core) - set(base))} outside the base), K {last.get('K')}, "
+            f"{last.get('edges')} edges")
+        cur = f.with_suffix(".classes.json")
+        cur.write_text(json.dumps(core))
+    return {"depths": out}
+
+
 def unit_strip_kappa_triage(params: dict, outdir: Path, log) -> dict:
     """Defect-cost triage of window classes relative to an exact core certificate (roadmap F.1/K.1,
     2026-12-11): search/strip_kappa_triage.py on each class (exact: the core's letter table carried
@@ -1264,6 +1323,7 @@ def unit_strip_kappa_triage(params: dict, outdir: Path, log) -> dict:
 
 
 KINDS = {
+    "strip-core-iter": unit_strip_core_iter,
     "strip-family-filter": unit_strip_family_filter,
     "strip-kappa-triage": unit_strip_kappa_triage,
     "strip-skel-size": unit_strip_skel_size,
