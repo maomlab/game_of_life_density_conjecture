@@ -36,6 +36,30 @@ with standard axioms.
     phase classes changes nothing: 1/68 and 1/77, with dual mass only on sector classes.
   - Viability hinges on the restart fakes. The restart-on-death product of the 69 has η = 0.00104 at
     depth 4, against 0 plain. The coupled version is running, and so is the uncoupled one at depth 5.
+  - **Read on all 44 919 admissible windows at depth 1, the hybrid has η = 1/18** (53 920 vertices,
+    961 229 cycle rows, 9 min), against the 69's own 1/68. The optimal fake puts dual mass on six
+    outside classes (0e472, 1cee7, 0da6d, 15aad, 03a1d, 0d66b) next to sector classes (07239, 2db6d,
+    …). So interfaces read through restarts, i.e. at depth 0 on the outside side, carry large fakes.
+    For comparison, the full set at depth 0 is 1/11 uncoupled and 1/31 coupled. The coupled hybrid at
+    depth 1 is running.
+- **Coupled certificates are in Lean (B.10)** (`GolDensity/StripCoupled.lean`,
+  `GolDensity/StripCoupledCert.lean`; standard axioms).
+  - *Averaging* (`period2_density_of_coupled_strips`). Each of the eight images `x ∘ σ` (σ a signed
+    permutation, `lmap`) gets strip potentials for its excess plus the coupling term
+    `cplAt G y u = Σ_T G_T(W(y ∘ τ_T, τ_T⁻¹ u)) − G_T(W(y, u))`, on the box σ maps onto Q. Summed over
+    σ, the coupling terms cancel (`sum_cpl_images`: σ ↦ σ τ_T permutes the group). The level C may be
+    negative, so certificates with η < 0 give density ≤ ½ + η/2.
+  - *Window-valued excess* (`CertW`, `EdgesW`, `word_boundW`) and *the numbered checker*
+    `TabCert2C`: `TabCert2` plus a table `cpl a b d` that enters every window edge.
+  - *Windows under the symmetries.* `mv3 s` moves a letter triple through `wbit` (`W3_lmap`: the window
+    of `y ∘ lmap s` at q is `mv3 s` of the window of y at `lmap s q`). `closedOK` checks the lists are
+    closed under all eight, and `cplOK` checks `cpl = G_R∘R − G_R + G_F∘F − G_F` window by window.
+  - `TabCert2C.density`: with these checks and a sound skeleton, every configuration with windows in
+    the lists has density ≤ ½ + η/2.
+  - Exporter: `search/strip_lean_export_coupled.py`, depth 0 for now. It checks that Lean's `mv3` for
+    R and F equals `pairwin.rot90_table` and the flip table on every window.
+  - First instance: the outside bound (2 938 classes, η = −1/43), module `GolDensity/StripOut0*`.
+    5 828 vertices; the data module builds in 98 s, and the vertex and window checks are building.
 - **Sliding-window potentials** (`LETTER_PHI=n`: φ on the last n letters) on the 69 at depth 4:
   η = 3/49 (n = 1), 1/27 (n = 2), 1/73 (n = 3), against 0 with the skeleton state. The gap shrinks
   about 2.5× per letter, so letter windows cannot stand in for the skeleton state at practical n.

@@ -413,10 +413,34 @@ theorem mem_allS (s : Bool × Bool × Bool) : s ∈ allS := by
   obtain ⟨p, a, b⟩ := s
   cases p <;> cases a <;> cases b <;> decide
 
-/-- The window lists are closed under the eight symmetries. -/
-def closedOK (vl : ℕ → ℕ → List ℕ) : Bool :=
-  (List.range 64).all fun a => (List.range 64).all fun b => (vl a b).all fun d =>
+/-- The windows with first letter `a` stay in the lists under the eight symmetries. -/
+def closedRow (vl : ℕ → ℕ → List ℕ) (a : ℕ) : Bool :=
+  (List.range 64).all fun b => (vl a b).all fun d =>
     allS.all fun s => (vl (mv3 s (a, b, d)).1 (mv3 s (a, b, d)).2.1).contains (mv3 s (a, b, d)).2.2
+
+/-- The window lists are closed under the eight symmetries. -/
+def closedOK (vl : ℕ → ℕ → List ℕ) : Bool := (List.range 64).all (closedRow vl)
+
+/-- A check over the 64 first letters, in eight blocks (separate kernel computations). -/
+theorem all64_of_blocks (X : Bool) (f : ℕ → Bool) (hX : X = (List.range 64).all f)
+    (h0 : (List.range' 0 8).all f = true) (h8 : (List.range' 8 8).all f = true)
+    (h16 : (List.range' 16 8).all f = true) (h24 : (List.range' 24 8).all f = true)
+    (h32 : (List.range' 32 8).all f = true) (h40 : (List.range' 40 8).all f = true)
+    (h48 : (List.range' 48 8).all f = true) (h56 : (List.range' 56 8).all f = true) : X = true := by
+  subst hX
+  rw [List.all_eq_true]
+  intro a ha
+  have ha' := List.mem_range.mp ha
+  have key : ∀ a0, (List.range' a0 8).all f = true → a0 ≤ a → a < a0 + 8 → f a = true :=
+    fun a0 h h1 h2 => List.all_eq_true.mp h a (List.mem_range'_1.mpr ⟨h1, h2⟩)
+  rcases Nat.lt_or_ge a 8 with h | h; · exact key 0 h0 (by omega) (by omega)
+  rcases Nat.lt_or_ge a 16 with h' | h'; · exact key 8 h8 h (by omega)
+  rcases Nat.lt_or_ge a 24 with h'' | h''; · exact key 16 h16 h' (by omega)
+  rcases Nat.lt_or_ge a 32 with h3 | h3; · exact key 24 h24 h'' (by omega)
+  rcases Nat.lt_or_ge a 40 with h4 | h4; · exact key 32 h32 h3 (by omega)
+  rcases Nat.lt_or_ge a 48 with h5 | h5; · exact key 40 h40 h4 (by omega)
+  rcases Nat.lt_or_ge a 56 with h6 | h6; · exact key 48 h48 h5 (by omega)
+  exact key 56 h56 h6 (by omega)
 
 theorem winOK_lmap {vl : ℕ → ℕ → List ℕ} (hcl : closedOK vl = true) {y : Config} (hy : WinOK vl y)
     (s : Bool × Bool × Bool) : WinOK vl (y ∘ lmap s) := by
@@ -433,22 +457,96 @@ theorem winOK_lmap {vl : ℕ → ℕ → List ℕ} (hcl : closedOK vl = true) {y
   have h'' := List.all_eq_true.mp h' _ hmem
   exact List.all_eq_true.mp h'' s (mem_allS s)
 
+/-- The windows with first letter `a` stay in the lists under the two generators `τR`, `τF`. -/
+def closedGenRow (vl : ℕ → ℕ → List ℕ) (a : ℕ) : Bool :=
+  (List.range 64).all fun b => (vl a b).all fun d =>
+    (vl (mv3 sR (a, b, d)).1 (mv3 sR (a, b, d)).2.1).contains (mv3 sR (a, b, d)).2.2 &&
+    (vl (mv3 sF (a, b, d)).1 (mv3 sF (a, b, d)).2.1).contains (mv3 sF (a, b, d)).2.2
+
+/-- The window lists are closed under `τR` and `τF` (hence under the group they generate). -/
+def closedGen (vl : ℕ → ℕ → List ℕ) : Bool := (List.range 64).all (closedGenRow vl)
+
+/-- A check over `List.range n` from checks of its entries (one kernel computation each). -/
+theorem all_range_of_forall (f : ℕ → Bool) (n : ℕ) (h : ∀ a < n, f a = true) :
+    (List.range n).all f = true :=
+  List.all_eq_true.mpr fun a ha => h a (List.mem_range.mp ha)
+
+theorem winOK_gen {vl : ℕ → ℕ → List ℕ} (hcl : closedGen vl = true) {y : Config} (hy : WinOK vl y)
+    (t : Bool × Bool × Bool) (ht : t = sR ∨ t = sF) : WinOK vl (y ∘ lmap t) := by
+  intro j i
+  show (vl (W3 (y ∘ lmap t) (j, i)).1 (W3 (y ∘ lmap t) (j, i)).2.1).contains
+    (W3 (y ∘ lmap t) (j, i)).2.2 = true
+  rw [W3_lmap]
+  set p := lmap t (j, i)
+  have hv := hy p.1 p.2
+  have hmem : (colCode y (p.1 + 1) p.2 : ℕ) ∈ vl (colCode y (p.1 - 1) p.2) (colCode y p.1 p.2) :=
+    List.contains_iff_mem.mp hv
+  have h := List.all_eq_true.mp hcl _ (List.mem_range.mpr (colCode y (p.1 - 1) p.2).isLt)
+  have h' := List.all_eq_true.mp h _ (List.mem_range.mpr (colCode y p.1 p.2).isLt)
+  have h'' := List.all_eq_true.mp h' _ hmem
+  rw [Bool.and_eq_true] at h''
+  rcases ht with rfl | rfl
+  · exact h''.1
+  · exact h''.2
+
+/-- Closure under the generators gives closure under all eight signed permutations: they are
+`τR^i` and `τR^i τF` (`mulR`, `mulF`). -/
+theorem winOK_lmap_gen {vl : ℕ → ℕ → List ℕ} (hcl : closedGen vl = true) {y : Config}
+    (hy : WinOK vl y) (s : Bool × Bool × Bool) : WinOK vl (y ∘ lmap s) := by
+  have stepR : ∀ s, (∀ z, WinOK vl z → WinOK vl (z ∘ lmap s)) →
+      ∀ z, WinOK vl z → WinOK vl (z ∘ lmap (mulR s)) := by
+    intro s hs z hz
+    have e : z ∘ lmap (mulR s) = (z ∘ lmap s) ∘ lmap sR := by
+      funext u; simp only [Function.comp, lmap_mulR]
+    rw [e]; exact winOK_gen hcl (hs z hz) sR (Or.inl rfl)
+  have stepF : ∀ s, (∀ z, WinOK vl z → WinOK vl (z ∘ lmap s)) →
+      ∀ z, WinOK vl z → WinOK vl (z ∘ lmap (mulF s)) := by
+    intro s hs z hz
+    have e : z ∘ lmap (mulF s) = (z ∘ lmap s) ∘ lmap sF := by
+      funext u; simp only [Function.comp, lmap_mulF]
+    rw [e]; exact winOK_gen hcl (hs z hz) sF (Or.inr rfl)
+  have h0 : ∀ z, WinOK vl z → WinOK vl (z ∘ lmap (false, false, false)) := by
+    intro z hz
+    have e : z ∘ lmap (false, false, false) = z := by funext u; simp [lmap]
+    rw [e]; exact hz
+  have r1 := stepR _ h0
+  have r2 := stepR _ r1
+  have r3 := stepR _ r2
+  have f0 := stepF _ h0
+  have f1 := stepR _ f0
+  have f2 := stepR _ f1
+  have f3 := stepR _ f2
+  obtain ⟨p, a, b⟩ := s
+  cases p <;> cases a <;> cases b
+  · exact h0 y hy
+  · exact f2 y hy
+  · exact f0 y hy
+  · exact r2 y hy
+  · exact f3 y hy
+  · exact r1 y hy
+  · exact r3 y hy
+  · exact f1 y hy
+
 /-! ### The coupling table -/
 
 namespace TabCert2C
 
 variable (T : TabCert2C)
 
-/-- Every window's coupling term is `G_R (R w) - G_R w + G_F (F w) - G_F w`. -/
-def cplOK (G : Bool → ℕ × ℕ × ℕ → ℤ) : Bool :=
-  (List.range 64).all fun a => (List.range 64).all fun b => (T.vlist a b).all fun d =>
+/-- The coupling terms of the windows with first letter `a`. -/
+def cplRow (G : Bool → ℕ × ℕ × ℕ → ℤ) (a : ℕ) : Bool :=
+  (List.range 64).all fun b => (T.vlist a b).all fun d =>
     T.cpl a b d == (G true (mv3 sR (a, b, d)) - G true (a, b, d)) +
       (G false (mv3 sF (a, b, d)) - G false (a, b, d))
 
+/-- Every window's coupling term is `G_R (R w) - G_R w + G_F (F w) - G_F w`. -/
+def cplOK (G : Bool → ℕ × ℕ × ℕ → ℤ) : Bool := (List.range 64).all (T.cplRow G)
+
+def cplMaxRow (cmax : ℤ) (a : ℕ) : Bool :=
+  (List.range 64).all fun b => (T.vlist a b).all fun d => decide (T.cpl a b d ≤ cmax)
+
 /-- The coupling terms are at most `cmax`. -/
-def cplMaxOK (cmax : ℤ) : Bool :=
-  (List.range 64).all fun a => (List.range 64).all fun b => (T.vlist a b).all fun d =>
-    decide (T.cpl a b d ≤ cmax)
+def cplMaxOK (cmax : ℤ) : Bool := (List.range 64).all (T.cplMaxRow cmax)
 
 theorem run_eq (g : ℕ → Fin 16) (n : ℕ) :
     run T.cert.step T.cert.s0 g n = orun T.step (fun m => (g m : ℕ)) n := by
@@ -547,7 +645,7 @@ the eight symmetries, the coupling table is `G_R ∘ R - G_R + G_F ∘ F - G_F` 
 skeleton is sound, then every configuration with windows in the lists has phase-averaged density
 eventually at most `1/2 + η/2 + ε` (`η = eta / D`, of either sign). -/
 theorem density (hD : 0 < T.D) (hE : EdgesW T.cert) (hS : Sound T.vlist T.step)
-    (G : Bool → ℕ × ℕ × ℕ → ℤ) (hcpl : T.cplOK G = true) (hcl : closedOK T.vlist = true)
+    (G : Bool → ℕ × ℕ × ℕ → ℤ) (hcpl : T.cplOK G = true) (hcl : closedGen T.vlist = true)
     (cmax : ℤ) (hcm : T.cplMaxOK cmax = true) (B : ℝ) (hφ : ∀ k g, |(T.phi k g : ℝ)| ≤ B)
     (hψ : ∀ k, |(T.psi k : ℝ)| ≤ B) (x : Config) (hx : WinOK T.vlist x) :
     ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,
@@ -582,7 +680,7 @@ theorem density (hD : 0 < T.D) (hE : EdgesW T.cert) (hS : Sound T.vlist T.step)
     linarith
   have hf : ∀ s u, (StripBound.excess (x ∘ lmap s) u : ℝ) + cplAt Gr (x ∘ lmap s) u ≤ Bc := by
     intro s u
-    have hy := winOK_lmap hcl hx s
+    have hy := winOK_lmap_gen hcl hx s
     have h1 : (StripBound.excess (x ∘ lmap s) u : ℝ) ≤ 1 := by
       exact_mod_cast StripBound.excess_le_one _ _
     rw [T.cplAt_of_window G hcpl _ hy u]
@@ -598,7 +696,7 @@ theorem density (hD : 0 < T.D) (hE : EdgesW T.cert) (hS : Sound T.vlist T.step)
       have := abs_pot_le T.cert.step T.cert.s0 T.cert.φ T.cert.ψ
         (fun n => pairCode (x ∘ lmap s) (a - 1 + n) i) (w + 3) B hBφ hBψ
       unfold potW; push_cast at this ⊢; linarith)
-    (fun s a i => T.row_bound hE hS G hcpl (x ∘ lmap s) (winOK_lmap hcl hx s) w a i)
+    (fun s a i => T.row_bound hE hS G hcpl (x ∘ lmap s) (winOK_lmap_gen hcl hx s) w a i)
     (ε / 2) (half_pos hε)
   refine ⟨N, fun n hn v => (hN n hn v).trans ?_⟩
   have hηe : ηr = (T.eta : ℝ) / T.D := rfl
