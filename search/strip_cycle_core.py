@@ -43,7 +43,7 @@ def classes_on_cycles(W, depth):
         S.skeleton_table(up)
         if up.K > MAX_UP:
             return None, {'too_large': True, 'up_states': int(up.K)}
-    sk = S.product_skeleton(up, S.extension_skeleton(W, depth, 'down'))
+    sk = S.product_skeleton(up, S.extension_skeleton(W, CORE_DD if CORE_DD is not None else depth, 'down'))
     S.skeleton_table(sk)
     if MAX_K and sk.K > MAX_K:
         return None, {'too_large': True, 'up_states': int(up.K) if hasattr(up, 'K') else None, 'K': int(sk.K)}
@@ -62,6 +62,9 @@ MAX_UP = int(os.environ.get('MAX_UP') or 0)
 # MAX_K=n (2026-12-13): stop when the joint up x down skeleton has more than n states, before the product
 # build (unit 109 stalled on memory: K = 7.06 M at depth 4 gives ~3e9 edges, ~200 GB in the Python build)
 MAX_K = int(os.environ.get('MAX_K') or 0)
+# CORE_DD=d (2026-12-13): the downward automaton at depth d instead of DEPTH (asymmetric (DEPTH, d) skeleton;
+# any locally sound skeleton gives rigorous rounds, and (3, 1) is far smaller than (3, 3))
+CORE_DD = int(os.environ['CORE_DD']) if os.environ.get('CORE_DD') else None
 
 
 def main(depth, out, classes=None, rounds=50):
