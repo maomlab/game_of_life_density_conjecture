@@ -135,6 +135,32 @@ with standard axioms.
   - The proxy contains no outside phases: the 239 alone have η = −1. Phases enter with classes outside
     the 468 (7 of the 9 classes of the 9/20 phase), so the real object is larger. Measuring it starts
     with unit `110`, core₁(W).
+- **Restart-tolerant certificates: towards a rigorous iterated core** (B.13; `search/strip_restart_product.py`,
+  `search/strip_free_product.py`, `search/logs/strip_restart_product.log`).
+  - **Why.** The iterated core at depth ≥ 1 is only a size estimate: dropped classes still occur
+    (boundedly often per row), and next to them the smaller set's extension skeleton dies. The cure is
+    one canonical run per row pair: the restart-on-death skeleton R(k, g) = step(k, g) if alive,
+    otherwise step(start, g). Both transitions that read a row pair then use the same run, so the
+    vertical telescoping survives any cut positions. Restarts and cuts happen boundedly often per row,
+    so each may cost any finite constant. What must hold is that every cycle of genuine edges (window
+    in the set, no restart) over all vertices reachable through restarts and cuts has mean ≤ η.
+  - **Why it should cost nothing.** The extension skeleton is a subset construction: a state is the
+    set of extensions still possible, and the start state is the least constrained. A periodic word
+    that dies from the start dies from every state. So restarts and cuts create no new letter cycles,
+    only new state labelings of the same ones, and the cycle means in χ are unchanged. η can move only
+    through the extra freedom the new labelings give the LP's fakes.
+  - **Measured on the 69, uncoupled**:
+
+    | depth | plain cycle edges | restart-on-death | free product (cuts mix top and bottom states) | η plain | η restart | η free |
+    |---|---|---|---|---|---|---|
+    | 1 | 6 490 | 6 490 | 6 495 | 1/68 | 1/68 | 1/68 |
+    | 2 | 24 714 | 25 190 | 25 198 | 1/77 | 1/77 | 1/77 |
+    | 3 | 102 822 | 127 602 | 131 747 | 1/179 | 1/179 | running |
+    | 4 | 220 942 | 326 368 | | 0 | running | |
+
+  - If η stays 0 at depth 4, the iterated core reduction becomes a theorem. Every configuration then
+    reduces to the final core's restart-tolerant product at depth 4, whose components are independent
+    LPs, and no gluing is needed.
 - **With phases added, the phases separate from the sector at depth 4**
   (`search/logs/strip_joint_core_69p468ph.log`, `search/strip_scc_classes.py`).
   - Setup: the 69 plus all 468 depth-0 neighbours of the 165 plus the 29 classes of the four SAT phases
