@@ -8,7 +8,7 @@ configuration with windows in the set.  Dually, the surviving fakes have T-invar
 
 Rows only for edges on cycles of the product (SCC_ONLY: eta is a maximum cycle mean).
 
-usage: [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]] [GENREL=up0,down0,...] [CHI_ADJ=g.npz[,g2.npz]] [G_SUPPORT=HEX,...]
+usage: [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]] [GENREL=up0,down0,...] [CHI_ADJ=g.npz[,g2.npz]] [G_SUPPORT=HEX,...] [RESTART=1]
        python3 search/strip_coupled_eta.py DEPTH [CLASS_HEX+...]
 COUPLE= (empty) gives the uncoupled value on the same graph, for comparison."""
 import json
@@ -39,6 +39,36 @@ def edge_window_codes(PA, W):
     return hx, code
 
 
+def restart_skeleton(sk):
+    """The restart-on-death skeleton R(k, g) = step(k, g) if alive, else step(start, g) (B.13); its states
+    are the original state numbers, and ``orig_tab`` keeps the original table."""
+    tab = S.skeleton_table(sk)
+    R = np.where(tab >= 0, tab, tab[0][None, :])
+
+    def fn(s_, g):
+        if s_ == S.DEAD:
+            return S.DEAD
+        n_ = int(R[s_, g])
+        return S.DEAD if n_ < 0 else n_
+    Rs = S.Skeleton(fn, 0, 'restart(' + sk.label + ')')
+    Rs.orig_tab = tab
+    return Rs
+
+
+def drop_restart_edges(PA, sk):
+    """Remove the step edges on which either copy restarts (the original step is dead)."""
+    tab = sk.orig_tab
+    korig = np.array([int(x) if x != S.DEAD else -1 for x in sk.states], dtype=np.int64)
+    TOP, BOT = S._topbot()
+    k0, kk0 = korig[PA.k], korig[PA.kk]
+    rs = (PA.kind == 0) & ((tab[k0, TOP[PA.c]] < 0) | (tab[kk0, BOT[PA.c]] < 0))
+    print(f'RESTART: {PA.nverts} vertices, {PA.nedges} edges, {int(rs.sum())} restart edges dropped', flush=True)
+    keep = ~rs
+    for f in ('src', 'dst', 'kind', 'k', 'kk', 'c', 'chi'):
+        setattr(PA, f, getattr(PA, f)[keep])
+    return PA
+
+
 def build(depth, extra, names, du=None, dd=None, t0=None):
     """The coupled LP on the cycle edges of the product graph (returns a dict; used by
     search/strip_coupled_exact.py).  Columns: eta, h on cycle vertices, phi keys, g_T per window code."""
@@ -57,8 +87,14 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
         sk = S.product_skeleton(sk, *parts)
     if os.environ.get('WORDS'):
         sk = S.with_words_env(sk)
+    if os.environ.get('RESTART'):
+        # (2026-12-13, B.13) restart-tolerant: run the skeleton with restart-on-death and drop the restart
+        # edges before the cycle test (restarts happen boundedly often per row); see search/strip_restart_product.py
+        sk = restart_skeleton(sk)
     S.skeleton_table(sk)
     PA = S.build_product_arrays(W, sk)
+    if os.environ.get('RESTART'):
+        PA = drop_restart_edges(PA, sk)
     m, n = PA.nedges, PA.nverts
     G = sp.csr_matrix((np.ones(m), (PA.src, PA.dst)), shape=(n, n))
     _, lab = connected_components(G, directed=True, connection='strong')

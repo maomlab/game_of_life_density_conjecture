@@ -188,7 +188,7 @@ def main():
                                  for a, b, we in zip(src.tolist(), dst.tolist(), w.tolist()))
             print(f'independent potential check on {len(w)} cycle edges: {"PASS" if ok else "FAIL"}', flush=True)
             if ok:
-                np.savez_compressed(out, XD=XD, D=D, H=H, o_phi=o_phi, keys_phi=L['keys_phi'], W=L['W'], Wg=L['Wg'],
+                np.savez_compressed(out, XD=XD, D=D, H=H, o_phi=o_phi, keys_phi=L['keys_phi'], W=L['W'], Wg=L['Wg'], restart=int(bool(os.environ.get('RESTART'))),
                                     names=np.array(names), classes=np.array(L['classes']), depth=depth, T=np.flatnonzero(T),
                                     eta_num=eta_t.numerator, eta_den=eta_t.denominator, words=os.environ.get('WORDS', ''))
                 print(f'EXACT coupled certificate (eta <= {eta_t}) saved to {out}', flush=True)

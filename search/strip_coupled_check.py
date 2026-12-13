@@ -36,9 +36,21 @@ sk = S.product_skeleton(S.extension_skeleton(W, depth, 'up'), S.extension_skelet
 if 'words' in z.files and str(z['words']):
     os.environ['WORDS'] = str(z['words'])
     sk = S.with_words_env(sk)
+restart = bool(os.environ.get('RESTART')) or ('restart' in z.files and int(z['restart']))
+if restart:
+    # B.13: the restart-on-death skeleton, rebuilt here independently; restart edges are dropped below
+    tab0 = S.skeleton_table(sk)
+    Rt = np.where(tab0 >= 0, tab0, tab0[0][None, :])
+    sk = S.Skeleton(lambda s_, g: S.DEAD if s_ == S.DEAD or Rt[s_, g] < 0 else int(Rt[s_, g]), 0, 'restart')
 S.skeleton_table(sk)
 PA = S.build_product_arrays(W, sk)
 st = np.flatnonzero(PA.kind == 0)
+if restart:
+    TOP_, BOT_ = S._topbot()
+    ko = np.array([int(x) if x != S.DEAD else -1 for x in sk.states], dtype=np.int64)
+    rs = (tab0[ko[PA.k[st]], TOP_[PA.c[st]]] < 0) | (tab0[ko[PA.kk[st]], BOT_[PA.c[st]]] < 0)
+    print(f'restart-tolerant check: {int(rs.sum())} restart edges of {len(st)} step edges dropped', flush=True)
+    st = st[~rs]
 s, t = PA.src[st].astype(np.int64), PA.dst[st].astype(np.int64)
 k, kk, c, chi = PA.k[st].astype(np.int64), PA.kk[st].astype(np.int64), PA.c[st].astype(np.int64), PA.chi[st].astype(np.int64)
 TOP, BOT = S._topbot()
