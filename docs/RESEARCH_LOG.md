@@ -161,6 +161,12 @@ with standard axioms.
     | 3 | 102 822 | 127 602 | 131 747 | 1/179 | 1/179 | 1/179 |
     | 4 | 220 942 | 326 368 | | 0 | running | |
 
+  - **The free product reads the same classes on cycles as the plain product**
+    (`CLASSES_ON_CYCLES=1`): on the 191-class depth-1 core of 69 + 239 at depth 2, both have 169. The
+    free closure has 7.1·10⁶ vertices and 2.8·10⁵ cycle edges, against 2.6·10⁵ plain. Simulation holds
+    there too (0 violations; also the 160-class proxy core at depth 3, K 67 437). So iterated core
+    rounds computed with plain products are rigorous for restart-tolerant certificates, and the depth
+    may grow from round to round.
   - If η stays 0 at depth 4, the iterated core reduction becomes a theorem. Every configuration then
     reduces to the final core's restart-tolerant product at depth 4, whose components are independent
     LPs, and no gluing is needed.

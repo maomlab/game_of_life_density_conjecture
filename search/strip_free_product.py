@@ -115,6 +115,31 @@ for rnd in range(20):
                 seeds.add(bc * K * K + k * K + kk)
     print(f'  mixed seeds: {len(seeds)}', flush=True)
 
+if os.environ.get('CLASSES_ON_CYCLES'):
+    # (2026-12-13) the window classes read by cycle edges of the free product, against the plain product
+    on = cyclic(order, src, dst)
+    v_bc = order // (K * K)
+    b_, c_ = np.divmod(v_bc, 64)
+    d_ = (order[dst[on]] // (K * K)) % 64
+    key = (b_[src[on]] << 12) | (c_[src[on]] << 6) | d_
+    canon = pairwin.canon_table()
+    lut = {}
+    for w in map(int, W):
+        l, m, r = S.window_letters(w)
+        lut[(l << 12) | (m << 6) | r] = int(canon[w])
+    free_cls = {lut[int(k)] for k in np.unique(key)}
+    stp = np.flatnonzero((PA.kind == 0) & (PA.chi != 127))
+    n_ = PA.nverts
+    _, lab = connected_components(sp.csr_matrix((np.ones(len(stp)), (PA.src[stp], PA.dst[stp])), shape=(n_, n_)), directed=True, connection='strong')
+    szp = np.bincount(lab)
+    onp = (lab[PA.src[stp]] == lab[PA.dst[stp]]) & ((szp[lab[PA.src[stp]]] > 1) | (PA.src[stp] == PA.dst[stp]))
+    st2 = stp[onp]
+    keyp = (PA.va[PA.src[st2]].astype(np.int64) << 12) | (PA.vb[PA.src[st2]].astype(np.int64) << 6) | PA.c[st2].astype(np.int64)
+    plain_cls = {lut[int(k)] for k in np.unique(keyp)}
+    allc = set(int(canon[w]) for w in map(int, W))
+    print(f'classes on cycles: plain {len(plain_cls)}, free {len(free_cls)} of {len(allc)}; free - plain: '
+          f'{sorted("%05x" % c for c in free_cls - plain_cls)}; plain - free: {sorted("%05x" % c for c in plain_cls - free_cls)}', flush=True)
+
 if os.environ.get('LP'):
     # the strip LP on the free product: hand its arrays to strip_coupled_eta.build
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

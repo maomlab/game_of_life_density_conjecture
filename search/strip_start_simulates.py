@@ -4,10 +4,10 @@ violations means a word that dies from the start dies from every state (restarts
 usage: python3 search/strip_start_simulates.py DEPTH"""
 import json, os, sys
 import numpy as np
-sys.path.insert(0, '/Users/maom/opt/game_of_life_density_conjecture/src')
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src'))
 from gol_density import pairwin, strips as S
 depth = int(sys.argv[1])
-base = [int(r) for r in json.load(open('/Users/maom/opt/game_of_life_density_conjecture/hpc/units/data/support_A2D_3x10.json'))]
+base = [int(r) for r in json.load(open(os.environ.get('BASE_CLASSES', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'hpc/units/data/support_A2D_3x10.json'))))]
 W = np.intersect1d(pairwin.class_members(base), np.flatnonzero(pairwin.admissible_table()))
 for name, sk in [('up', S.extension_skeleton(W, depth, 'up')), ('down', S.extension_skeleton(W, depth, 'down')),
                  ('product', S.product_skeleton(S.extension_skeleton(W, depth, 'up'), S.extension_skeleton(W, depth, 'down')))]:
