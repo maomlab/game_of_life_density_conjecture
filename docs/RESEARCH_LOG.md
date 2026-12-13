@@ -135,6 +135,25 @@ with standard axioms.
   - The proxy contains no outside phases: the 239 alone have η = −1. Phases enter with classes outside
     the 468 (7 of the 9 classes of the 9/20 phase), so the real object is larger. Measuring it starts
     with unit `110`, core₁(W).
+- **With phases added, the phases separate from the sector at depth 4**
+  (`search/logs/strip_joint_core_69p468ph.log`, `search/strip_scc_classes.py`).
+  - Setup: the 69 plus all 468 depth-0 neighbours of the 165 plus the 29 classes of the four SAT phases
+    (6 × 6, 6 × 8, 7 × 7, 8 × 10), through the same iterated core.
+  - Outside classes by depth: 179 → 132 → 99 → 91 at depths 1–4. All 29 phase classes stay (phases are
+    periodic). The phases keep a few more wall classes alive: 66 of the 239 at depth 4, against 55
+    without them.
+  - The depth-4 product of the 160-class core has 1.49·10⁶ cycle edges in 566 strongly connected
+    components:
+    - one giant component with 1.46·10⁶ edges (98 %), reading the 69 sector classes and 37 wall
+      classes, **and no phase class**;
+    - 103 phase-only components;
+    - 8 small components reading both sector and phase classes (the largest 184 edges: 2 sector, 17
+      phase, 4 other classes);
+    - the rest: small sector-plus-wall components.
+  - Components are independent LPs. On this proxy, then, the phases do not enlarge the hard
+    certificate, which is the giant component: about 6.6× the 69's own at depth 4.
+  - Caveat: 29 phase classes from four small tori are a thin sample of the outside phases.
+  - The depth-4 LP on the whole 160-class core is running (does any wall create a fake with the 69?).
 - **Sparse coupling does not carry to depth 4.** On 69 + 0caed at depth 4, g restricted to the 5
   classes of the depth-1 sparse g gives η = 1.32·10⁻⁴. That is between the uncoupled 2.26·10⁻⁴ and the
   full coupling's 0, so about 40 % of the gain. The depth-4 fake spreads over all 69 classes, so it

@@ -1,0 +1,52 @@
+# B.2 (2026-12-13): iterated cycle core of the 69 + the 468 depth-0 neighbours of the 165 + the 29 classes of the SAT outside phases (6x6, 6x8, 7x7, 8x10), depths 1-4 in turn (search/strip_cycle_core.py; hpc/units/data/sat_phase_classes29.json)
+{"round": 1, "classes": 559, "windows": 7843, "on_cycle_classes": 324, "K": 25929, "nverts": 236262, "edges": 1100777, "seconds": 7.3}
+{"round": 2, "classes": 324, "windows": 4407, "on_cycle_classes": 284, "K": 14354, "nverts": 115534, "edges": 489708, "seconds": 3.8}
+{"round": 3, "classes": 284, "windows": 3807, "on_cycle_classes": 264, "K": 11977, "nverts": 93772, "edges": 397044, "seconds": 3.1}
+{"round": 4, "classes": 264, "windows": 3535, "on_cycle_classes": 255, "K": 10687, "nverts": 82827, "edges": 352482, "seconds": 2.8}
+{"round": 5, "classes": 255, "windows": 3407, "on_cycle_classes": 249, "K": 10592, "nverts": 81350, "edges": 347911, "seconds": 2.8}
+{"round": 6, "classes": 249, "windows": 3319, "on_cycle_classes": 248, "K": 9974, "nverts": 75315, "edges": 318551, "seconds": 2.6}
+{"round": 7, "classes": 248, "windows": 3303, "on_cycle_classes": 248, "K": 9958, "nverts": 75255, "edges": 318407, "seconds": 2.6}
+{"round": 1, "classes": 248, "windows": 3303, "on_cycle_classes": 212, "K": 69255, "nverts": 418822, "edges": 1539573, "seconds": 4.7}
+{"round": 2, "classes": 212, "windows": 2767, "on_cycle_classes": 204, "K": 50571, "nverts": 291756, "edges": 1026137, "seconds": 3.5}
+{"round": 3, "classes": 204, "windows": 2647, "on_cycle_classes": 201, "K": 46070, "nverts": 260355, "edges": 900561, "seconds": 3.0}
+{"round": 4, "classes": 201, "windows": 2611, "on_cycle_classes": 201, "K": 43732, "nverts": 244343, "edges": 843727, "seconds": 3.1}
+s69p468ph_c2.json core 201 of the 69: 69 outside: 132 phase classes: 29 of 29 ; in the 239: 107
+{"round": 1, "classes": 201, "windows": 2611, "on_cycle_classes": 180, "K": 125612, "nverts": 870853, "edges": 2919894, "seconds": 10.1}
+{"round": 2, "classes": 180, "windows": 2327, "on_cycle_classes": 170, "K": 85805, "nverts": 618528, "edges": 2064489, "seconds": 6.7}
+{"round": 3, "classes": 170, "windows": 2187, "on_cycle_classes": 169, "K": 79784, "nverts": 580911, "edges": 1929016, "seconds": 5.9}
+{"round": 4, "classes": 169, "windows": 2179, "on_cycle_classes": 168, "K": 78646, "nverts": 576683, "edges": 1916408, "seconds": 6.0}
+{"round": 5, "classes": 168, "windows": 2175, "on_cycle_classes": 168, "K": 78646, "nverts": 576679, "edges": 1916402, "seconds": 5.9}
+s69p468ph_c3.json core 168 of the 69: 69 outside: 99 phase classes: 29 of 29 ; in the 239: 74
+{"round": 1, "classes": 168, "windows": 2175, "on_cycle_classes": 162, "K": 236089, "nverts": 2094537, "edges": 6797287, "seconds": 32.7}
+{"round": 2, "classes": 162, "windows": 2087, "on_cycle_classes": 160, "K": 182378, "nverts": 1485529, "edges": 4762311, "seconds": 26.4}
+{"round": 3, "classes": 160, "windows": 2055, "on_cycle_classes": 160, "K": 184360, "nverts": 1592201, "edges": 5102090, "seconds": 26.9}
+s69p468ph_c4.json core 160 of the 69: 69 outside: 91 phase classes: 29 of 29 ; in the 239: 66
+# components of the depth-4 product of the 160-class core (search/strip_scc_classes.py)
+160 classes, depth 4: K 184360, 1489101 cycle edges in 566 components (26s)
+edges classes sector phase other max_chi mean_chi
+1464780 106 69 0 37 1.0 0.027789838747115606
+13224 10 4 0 6 1.0 -0.20205686630369027
+2584 10 4 0 6 1.0 -0.05108359133126935
+448 10 4 0 6 1.0 -0.16071428571428573
+448 10 4 0 6 1.0 -0.16071428571428573
+236 10 4 0 6 1.0 -0.11016949152542373
+236 10 4 0 6 1.0 -0.11016949152542373
+196 11 3 0 8 1.0 -0.10204081632653061
+184 23 2 17 4 1.0 -0.17391304347826086
+150 6 6 0 0 1.0 0.6533333333333333
+150 6 6 0 0 1.0 0.6533333333333333
+109 7 7 0 0 1.0 0.48623853211009177
+96 9 4 0 5 1.0 -0.0625
+96 9 4 0 5 1.0 -0.0625
+94 9 4 0 5 1.0 -0.14893617021276595
+94 9 4 0 5 1.0 -0.14893617021276595
+78 12 0 12 0 1.0 -0.1282051282051282
+64 9 4 0 5 1.0 -0.15625
+64 9 4 0 5 1.0 -0.15625
+61 5 5 0 0 0.0 -0.6065573770491803
+61 5 5 0 0 0.0 -0.6065573770491803
+61 5 5 0 0 0.0 -0.6065573770491803
+61 5 5 0 0 0.0 -0.6065573770491803
+60 9 4 0 5 1.0 -0.1
+60 9 4 0 5 1.0 -0.1
+components reading sector and outside classes: 190; sector and phase classes: 8; phase-only: 103
