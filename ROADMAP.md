@@ -247,8 +247,8 @@ section 5, with its ID in brackets.
   - So [BS conj:symdepth] is a cheap test (B.3). Past gains make a full depth step unlikely, though:
     at (3, 3) the plain η is 1/179.
 - **Defects are not always thin.** [BS conj:thin] is false as stated.
-  - By brute force over small tori (2026-12-12), 80 period-2 configurations on the 4 × 4 torus and 96
-    on 4 × 6 have no window in the 165 (densest: 0.25).
+  - By brute force over small tori (2026-12-12), 80 period-2 configurations on the 4 × 4 torus, 96 on
+    4 × 6 and 90 on 5 × 6 have no window in the 165 (densest: 0.267).
   - One 4 × 4 oscillator uses six classes (0x44, 0x609, 0x621, 0x144e, 0x2446, 0x3894). None of them is
     among the 468 depth-0 candidates.
   - So core_d(W) \ Y⋆ contains whole periodic phases, and its defect-only product has cycles at every
@@ -356,7 +356,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 | # | task ([BS] id) | decides / stop when | status |
 |---|---|---|---|
 | B.1 | the sieve and core reduction as stated results. The one-defect theorem follows from the depth-3 filter and the exact 165 certificate (G.2, the mathematics) | — | ☑ proofs checked (computer-assisted; Lean is B.8) |
-| B.2 | the size of what must be charged. First core₁(W) (unit `110`, bigmem; G.1). Then the outside phases: brute force of small tori for period-2 configurations with no window in the 165, with their classes and densities | whether core₁(W) fits one certificate; whether an outside phase comes near ½ | ◐ unit `110` written, not submitted. Tori (2026-12-12): there are avoiders on 4 × 4 (80) and 4 × 6 (96), the densest at 0.25; none on 4 × 5, 5 × 5, 3 × 6, 3 × 8 |
+| B.2 | the size of what must be charged. First core₁(W) (unit `110`, bigmem; G.1). Then the outside phases: brute force of small tori for period-2 configurations with no window in the 165, with their classes and densities | whether core₁(W) fits one certificate; whether an outside phase comes near ½ | ◐ unit `110` written, not submitted. Tori (2026-12-12): there are avoiders on 4 × 4 (80), 4 × 6 (96) and 5 × 6 (90), the densest at 0.267; none on 4 × 5, 5 × 5, 3 × 6, 3 × 8, 3 × 9, 4 × 7 |
 | B.3 | coupled LPs at depth: coupling columns (rot, flip) in the arrays LP. Cases: the 69 at (3, 3), plain 1/179; and the 69 + 0caed at depth 4, plain 2.26·10⁻⁴ (R.1, R.2) | [BS conj:symdepth]. If either reaches 0, retest A3 at depth 3 coupled; if neither, close | ☐ |
 | B.4 | coupled full set at depths 0–1 (R.3) | how far the floor of 1/11 moves | after B.3 |
 | B.5 | localized two-tier on the 69 + 09d4e (compare F.2: K 291 k) and the 69 + one family: size first, then the excursion LP (T.1) | [BS q:size]; whether a frozen sector tier suffices | ✗ **size** (2026-12-12, `search/strip_twotier_local.py`, `search/logs/strip_twotier_local.log`). E₅(68)° × loc₂ E₂(69) has K 315 536, 3.8·10⁷ vertices (2.4·10⁷ in sector mode), **2.05·10⁸ product edges, 1.67·10⁸ on cycles**: 133× the plain depth-5 product, 4× F.2. Idle in sector mode, the pruning tier no longer checks the letters that follow a sector state, and the reset tier never rejects, so any letter may follow any sector state. The two sides also reset independently, so even the sector part grows (2.6·10⁵ idle states against 7.9·10⁴). A frozen sector tier gives up the sector's own pruning. Closed in both forms (F.2) |

@@ -18,3 +18,11 @@
 3x8: 2923 period<=2 configurations (with translates), 0 with no window in the 165 classes, using 0 classes (9s)
 3x9: 66151 period<=2 configurations (with translates), 0 with no window in the 165 classes, using 0 classes (65s)
 4x7: 1127 period<=2 configurations (with translates), 0 with no window in the 165 classes, using 0 classes (187s)
+5x6: 11293 period<=2 configurations (with translates), 90 with no window in the 165 classes, using 12 classes (790s)
+  densest: 0.2667 (S stator, X gen-0 only, Y gen-1 only)
+  YXYXYX
+  S..S..
+  XYXYXY
+  ......
+  ......
+  classes: 0x1 0x202 0x405 0x448 0x1a11 0x2229 0x242a 0x2464 0x7071 0xc687 0xc70e 0xe31c

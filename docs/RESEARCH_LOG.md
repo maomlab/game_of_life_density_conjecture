@@ -24,6 +24,7 @@ with standard axioms.
   - On 4 × 4, 80 of 413 configurations (counting translates) have no window in the 165; on 4 × 6, 96 of
     1 143. Both densest are 0.25. They use 8 and 16 classes, none among the 468 depth-0 candidates of F.0.
   - Example (4 × 4; S stator, X gen-0 only, Y gen-1 only): `.SX.` / `S..Y` / `X...` / `.Y..`.
+  - On 5 × 6, 90 of 11 293 avoid the 165; the densest has density 0.267 (4/15), on 12 classes.
   - There are none on 4 × 5, 5 × 5, 3 × 6, 3 × 8, 3 × 9 or 4 × 7.
   - So core_d(W) minus the 165 contains whole periodic phases, and their defect-only products have
     cycles at every depth. The η = −1 result for the 239 (entry below) shows that the walls next to the
