@@ -8,6 +8,45 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-13 (evening): W* is large; potentials depend on the skeleton state
+
+- **A lower bound for the final core W*** (`search/genuine_classes.py`, `results/local/genuine_classes.json`,
+  `search/logs/genuine_classes.log`).
+  - *Why it holds.* Every class of a doubly periodic period-2 configuration lies in every round's
+    core. Its row-pair words are periodic, the deterministic skeleton enters a cycle on each of
+    them, and that cycle reads every window of the word. Local soundness keeps the run alive,
+    by induction over the rounds.
+  - *Method.* One incremental SAT solver per torus lattice (R × C, shear s; all Hermite normal
+    forms of area ≤ 48, then R × C up to 10 × 12). Each class not yet seen is asked for as the
+    window at the origin (18 unit assumptions), and a solution marks every class it contains.
+  - *Result so far:* **1 388 classes**, 161 of the 165 and about 1 225 outside them. So W* has at
+    least 1 388 classes, against 160–402 in the proxies of B.13.
+  - The depth-0 core of all admissible windows keeps 3 079 of 3 103 classes. At depth 0,
+    2 729 of the 3 034 classes outside the 69 are removable one at a time.
+- **Skeleton growth per depth** (up automaton states, depths 1, 2, 3):
+  - the 160-class depth-4 proxy core: 1 821, 6 684, 18 010;
+  - the 402-class depth-2 core: 3 959, 101 807, 3 007 779 (×26, then ×30);
+  - the full window set at depth 1: 112 526.
+
+  Cores that are already tight grow slowly; looser sets grow 25–30× per depth. So a plain depth-4
+  certificate on W* (unit `122`) is in reach only if W* behaves like the 160 core. Unit `121`
+  now stops at `max_up` 3·10⁶ (`MAX_UP` in `search/strip_cycle_core.py`) and records the size.
+- **Gauge tests for gluing** (B.11, B.12; `search/strip_gauge_pi.py`, `LETTER_PHI` in
+  `search/strip_coupled_eta.py`).
+  - *Ground-state rows synchronize.* On the 69 row-pair words of the genuine density-½ witnesses
+    that the 69's depth-4 skeleton reads, runs from every rotation (cuts at every column) enter
+    cycles with the same φ per letter. Likewise for all 47 live primitive words of period ≤ 5.
+    So the non-synchronizing walks of B.11 are not genuine rows, and moving cuts on genuine rows
+    cost O(1).
+  - *Potentials need the skeleton state.* With φ(k, g) = α_g (letters only; the skeleton only
+    prunes, the vertex potentials h stay free), the 69's η is 1/15, 1/15, 0.0634 and 3/49 at depths
+    1–4. The plain value at depth 4 is 0.
+  - On the ground-state words, the certificate's φ per letter is not affine in the letter
+    frequencies (best fit off by 0.13; values ±0.5, ±0.2, 0).
+
+  So certificates with different skeletons cannot share potentials. A switch between them at a
+  row pair u costs about M·Δπ(u) per block, which is the B.11 estimate of 1–3 per unit length.
+
 ## 2026-12-13 (later): the block lemma: plain certificates suffice for the plane (B.13)
 
 - **Restart-tolerant LPs fail at depth 4, for a structural reason** (`search/strip_restart_only.py`).
