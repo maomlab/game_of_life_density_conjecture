@@ -1,0 +1,4 @@
+# (2026-12-13) independent Bellman-Ford check of the exact eta = 0 certificate on the 160-class proxy core (69 + 468 + 29 phase classes, depth-4 core), depth 4, no word factor
+160 classes, 2055 windows, K 184360, 1592201 vertices, 3510777 step edges, D 33554432 (25s)
+  sweep 100: 34007 violated edges (26s)
+fixed point after 157 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (max |h| 1308092729326) (27s)

@@ -160,6 +160,13 @@ intertwiners give no gain (M.2).
     1.07·10⁹ cycle edges: 2.4 h on one H200, with the build near 900 GB of host memory. The proxy's
     joint skeleton is 5× the 69's, so unit `122` may need a sharded product build. Its LP is
     small: eps3's tight set was 10⁵ rows of 5·10⁸.
+  - **The 160-class proxy is certified (2026-12-13).** It is the iterated depth-4 core of the 69,
+    the 468 neighbours of the 165 and the 29 SAT phase classes. Its exact certificate has η = 0 at
+    depth 4: K 184 360, round 0, checked by an independent Bellman–Ford pass over all step edges
+    (`results/local/S69p468ph_core160_d4_exact.npz`). With B.13, **every period-2 configuration
+    whose windows lie in those 559 classes has density ≤ ½**. That set mixes the sector, its walls and
+    four outside phases (computer-assisted; Lean would need 19 rank rounds and a 1.6·10⁶-vertex
+    numbered certificate).
   - **W* is large (2026-12-13).** Every class of a doubly periodic period-2 configuration survives
     every core round. Torus SAT finds 1 388 of them so far (161 of the 165, about 1 225 outside;
     `search/genuine_classes.py`), so W* ⊇ 1 388 classes, not the 160–402 of the proxies. Skeletons

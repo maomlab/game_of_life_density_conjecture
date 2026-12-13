@@ -8,6 +8,38 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-13 (night): the 160-class proxy is certified; a sector skeleton read on every window
+
+- **The 160-class proxy core has an exact certificate with η = 0 at depth 4**
+  (`results/local/S69p468ph_core160_d4_exact.npz`; `search/logs/strip_bf_check_proxy160_d4.log`).
+  - The set: the iterated depth-1…4 core of the 69, the 468 depth-0 neighbours of the 165, and the 29
+    classes of the four SAT outside phases (`search/logs/strip_joint_core_69p468ph.log`,
+    `search/strip_cycle_core.py`). It keeps all 69 sector classes and 91 outside classes, all 29 phase classes among them.
+  - The certificate: K 184 360 product states, 1.49·10⁶ cycle edges, and a tight set of 141 309 edges.
+    The 69's own φ does not carry over (exact η = 0 fails after 1 690 s). The centre LP (SYM, SCC_ONLY)
+    gives round 0: rank 110 361, common denominator 2²⁵.
+  - Checked independently: a numpy integer Bellman–Ford over all 3.51·10⁶ step edges (no SCC restriction)
+    reaches a fixed point after 157 sweeps.
+  - **Consequence (B.13, computer-assisted):** every period-2 configuration whose windows all lie in
+    the 69 + 468 + 29 classes (559 admissible classes) has density ≤ ½. The proof is core rounds by
+    rank functions, then the block lemma with this certificate. It is the first certified set that
+    mixes the sector, its walls and outside phases. The Lean form needs the rank tables of the 19
+    rounds and a numbered certificate of 1.6·10⁶ vertices, which is beyond one kernel `decide` (the 69's
+    depth-4 one has 1.6·10⁵).
+- **A sector skeleton read on every window** (`SKEL_CLASSES` in `search/strip_coupled_eta.py`).
+  - Construction: take a sector's up × down extension skeleton and make it total. On death it
+    restarts from the start state, and if that dies too it stays at the start state. It never
+    dies, so it is locally sound for every window set. Read it on all admissible windows: then no
+    core rounds and no block lemma are needed, only `period2_density_of_regular_cert` with
+    `alive = True`.
+  - On the 69's own windows it reproduces the plain η at depths 1 and 2 (1/68, 1/77). Adding the 29
+    phase classes changes nothing: 1/68 and 1/77, with dual mass only on sector classes.
+  - Viability hinges on the restart fakes. The restart-on-death product of the 69 has η = 0.00104 at
+    depth 4, against 0 plain. The coupled version is running, and so is the uncoupled one at depth 5.
+- **Sliding-window potentials** (`LETTER_PHI=2`: φ on the last two letters) give η = 1/27 at depth 4
+  on the 69. Letters alone give 3/49 and the skeleton state gives 0, so short letter windows are far
+  from enough.
+
 ## 2026-12-13 (evening): W* is large; potentials depend on the skeleton state
 
 - **A lower bound for the final core W*** (`search/genuine_classes.py`, `results/local/genuine_classes.json`,
@@ -378,7 +410,8 @@ with standard axioms.
   - Components are independent LPs. On this proxy, then, the phases do not enlarge the hard
     certificate, which is the giant component: about 6.6× the 69's own at depth 4.
   - Caveat: 29 phase classes from four small tori are a thin sample of the outside phases.
-  - The depth-4 LP on the whole 160-class core is running (does any wall create a fake with the 69?).
+  - The depth-4 LP on the whole 160-class core: **η = 0 exactly** (2026-12-13 night entry). No wall
+    creates a fake with the 69 at depth 4.
 - **Sparse coupling does not carry to depth 4.** On 69 + 0caed at depth 4, g restricted to the 5
   classes of the depth-1 sparse g gives η = 1.32·10⁻⁴. That is between the uncoupled 2.26·10⁻⁴ and the
   full coupling's 0, so about 40 % of the gain. The depth-4 fake spreads over all 69 classes, so it
