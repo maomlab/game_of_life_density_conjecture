@@ -113,6 +113,33 @@ with standard axioms.
       of the skeleton). That is an extra LP condition, not yet tested.
     - The decisive number is the size of the depth-4 joint core of 165 ∪ (all `109` survivors).
 
+- **The joint core shrinks with depth, on a proxy** (`search/logs/strip_joint_core_69p239.log`).
+  - Setup: the 69 plus the 239 outside classes of the depth-2 joint core of the 165, put through the
+    iterated cycle core at depths 1 to 5, each depth starting from the previous core.
+  - Rounds after the first measure size, not proof, since the extension skeleton depends on the set.
+  - All 69 classes stay at every depth. The outside classes and the fixpoint product:
+
+    | depth | outside classes | K | edges | K of the 69 alone |
+    |---|---|---|---|---|
+    | 1 | 122 | 6 387 | 1.8·10⁵ | 917 |
+    | 2 | 79 | 21 755 | 4.5·10⁵ | 3 058 |
+    | 3 | 64 | 62 125 | 1.6·10⁶ | 14 312 |
+    | 4 | 55 | 155 416 | 4.2·10⁶ | 35 473 |
+    | 5 | 41 | 237 347 | 5.3·10⁶ | |
+
+  - The 41 at depth 5 include the known family classes: 03512, 05ae9, 0389c, 0d56a, 03b1c, 09d6e,
+    05aad, 08b75, 0d86e.
+  - The joint skeleton stays at 3–7× the sector's, and the outside part loses 15–35 % a depth level.
+    If the 165 behaves the same, a joint certificate on 165 ∪ core at depth 4 is about 5–10·10⁹
+    product edges: heavy for one H200, but not out of reach (multi-GPU, or matrix-free).
+  - The proxy contains no outside phases: the 239 alone have η = −1. Phases enter with classes outside
+    the 468 (7 of the 9 classes of the 9/20 phase), so the real object is larger. Measuring it starts
+    with unit `110`, core₁(W).
+- **Sparse coupling does not carry to depth 4.** On 69 + 0caed at depth 4, g restricted to the 5
+  classes of the depth-1 sparse g gives η = 1.32·10⁻⁴. That is between the uncoupled 2.26·10⁻⁴ and the
+  full coupling's 0, so about 40 % of the gain. The depth-4 fake spreads over all 69 classes, so it
+  needs a wider g. g on the 20 classes of largest dual mass is running.
+
 - **Unit `108`, first (cancelled) run, depth 1** (`runs/strip-ext-core402-d2/result.json`, partial; synced
   2026-12-12, not recorded before). On the 402-class joint core (163 of the 165 and 239 outside
   classes), at K 23 775 with 2.94·10⁶ edges, the GPU first-order solve (tolerance 10⁻⁵) gives

@@ -38,3 +38,8 @@ dual mass 1 on 69 classes: 01bbd:0.092, 07278:0.079, 0dbe9:0.063, 03532:0.049, 0
 70 classes, 851 windows, depth (4,4): K 34849, 210917 vertices, 622997 edges, 218060 on cycles (8s)
 G_SUPPORT: g on 42 window codes, 42815 of 218060 cycle window edges
 LP: 218060 rows, 169879 columns, coupling ['rot', 'flip'] (8s)
+eta = 0.00013238965310079603 (Optimal; 2376s)
+== 69 + 0caed, depth 4, coupled with g on the 20 classes of largest dual mass in the uncoupled fake (G_SUPPORT=01bbd,07278,0dbe9,03532,03d98,0523d,28fc7,08bf5,02e99,05aec,0dbed,0d26f,07038,05eec,07239,017ba,00ed9,00ede,017b2,03d38)
+70 classes, 851 windows, depth (4,4): K 34849, 210917 vertices, 622997 edges, 218060 on cycles (8s)
+G_SUPPORT: g on 258 window codes, 116701 of 218060 cycle window edges
+LP: 218060 rows, 170311 columns, coupling ['rot', 'flip'] (8s)
