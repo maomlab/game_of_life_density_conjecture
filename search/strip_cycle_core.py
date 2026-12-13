@@ -38,7 +38,12 @@ def classes_on_cycles(W, depth):
     if depth == 0:
         on = scc_mask(4096, trip[:, 0] * 64 + trip[:, 1], trip[:, 1] * 64 + trip[:, 2])
         return W[on], {'nverts': 4096, 'edges': len(W)}
-    sk = S.product_skeleton(S.extension_skeleton(W, depth, 'up'), S.extension_skeleton(W, depth, 'down'))
+    up = S.extension_skeleton(W, depth, 'up')
+    if MAX_UP:
+        S.skeleton_table(up)
+        if up.K > MAX_UP:
+            return None, {'too_large': True, 'up_states': int(up.K)}
+    sk = S.product_skeleton(up, S.extension_skeleton(W, depth, 'down'))
     S.skeleton_table(sk)
     PA = S.build_product_arrays(W, sk)
     st = np.flatnonzero((PA.kind == 0) & (PA.chi != 127))
@@ -47,6 +52,11 @@ def classes_on_cycles(W, depth):
     k = np.unique((PA.va[PA.src[st]].astype(np.int64) << 12) | (PA.vb[PA.src[st]].astype(np.int64) << 6)
                   | PA.c[st].astype(np.int64))
     return W[np.isin(key, k)], {'K': int(sk.K), 'nverts': int(PA.nverts), 'edges': int(len(PA.src))}
+
+
+# MAX_UP=n (2026-12-13): stop when the upward extension automaton has more than n states (the up x down
+# product and its graph are then far beyond memory; growth is about 25x per depth on 400 classes)
+MAX_UP = int(os.environ.get('MAX_UP') or 0)
 
 
 def main(depth, out, classes=None, rounds=50):
@@ -58,6 +68,13 @@ def main(depth, out, classes=None, rounds=50):
         t0 = time.time()
         W = np.intersect1d(pairwin.class_members(cls), adm)
         on, size = classes_on_cycles(W, depth)
+        if on is None:
+            rec = dict(round=r + 1, classes=len(cls), windows=int(len(W)), **size)
+            print(json.dumps(rec), flush=True)
+            hist.append(rec)
+            json.dump({'depth': depth, 'rounds': hist, 'core': cls, 'fixpoint': False, 'too_large': True},
+                      open(out, 'w'))
+            return
         keep = sorted(int(c) for c in np.unique(pairwin.canon_table()[on]))
         rec = dict(round=r + 1, classes=len(cls), windows=int(len(W)), on_cycle_classes=len(keep), **size,
                    seconds=round(time.time() - t0, 1))

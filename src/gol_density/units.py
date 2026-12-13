@@ -1217,7 +1217,8 @@ def unit_strip_core_iter(params: dict, outdir: Path, log) -> dict:
     on it bounds the dropped windows per row (Lean: `GolDensity/StripCount.lean`, `RankTab` in
     `GolDensity/StripRank.lean`); the final core is what the block lemma needs.  params: base_classes (JSON
     list), extra_from (optional: a strip-family-filter result.json, whose survivors are added; paths may be
-    "runs:<unit id>/<file>"), depths ([1, 2, 3, 4]), rounds (50).  Resumable: a depth whose core_d<d>.json
+    "runs:<unit id>/<file>"), depths ([1, 2, 3, 4]), rounds (50), max_up (stop at a depth whose upward
+    extension automaton exceeds this many states).  Resumable: a depth whose core_d<d>.json
     reached its fixpoint is skipped.  Outcome: per depth, the core size, its outside part and the product
     size of the last round."""
     root = _repo_root(params)
@@ -1250,10 +1251,17 @@ def unit_strip_core_iter(params: dict, outdir: Path, log) -> dict:
             args = [sys.executable, str(root / "search" / "strip_cycle_core.py"), str(d), str(f), str(cur),
                     str(params.get("rounds", 50))]
             log(f"depth {d}: " + " ".join(args[1:]))
-            p = subprocess.run(args, cwd=root, env=dict(os.environ, PYTHONUNBUFFERED="1"),
+            env = dict(os.environ, PYTHONUNBUFFERED="1")
+            if params.get("max_up"):
+                env["MAX_UP"] = str(params["max_up"])
+            p = subprocess.run(args, cwd=root, env=env,
                                stdout=open(outdir / f"core_d{d}.log", "a"), stderr=subprocess.STDOUT,
                                timeout=None if left is None else max(60, left - 300))
             rec = json.loads(f.read_text()) if f.exists() else None
+            if rec and rec.get("too_large"):
+                log(f"depth {d}: too large ({rec['rounds'][-1]}); stopping")
+                out.append({"depth": d, "fixpoint": False, "too_large": rec["rounds"][-1]})
+                break
             if not (rec and rec.get("fixpoint")):
                 log(f"depth {d}: no fixpoint (return code {p.returncode}); stopping")
                 out.append({"depth": d, "fixpoint": False, "rounds": (rec or {}).get("rounds", [])})
