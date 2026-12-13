@@ -80,6 +80,15 @@ with standard axioms.
     containing every window of a period-2 oscillator), a Bool table checker that implies `RankOK`
     (like `TabCert2.vertOK`), the export of each round, and the certificates (units `110`, `121`,
     `122`).
+  - **The start set in Lean** (`GolDensity/StripAdm.lean`, standard axioms). `admOK a b c` mirrors
+    `pairwin.admissible_table` cell by cell: for each of the 9 cells and both directions of time,
+    some count e ≤ (neighbours outside the window) of hidden live cells makes B3/S23 give the
+    other phase. It equals the Python table as a set (44 919 windows; checked by a mirror in
+    Python). `winIn_admList`: every window of a period-2 configuration is admissible (e is the
+    actual number of hidden live neighbours). `period2_density_half_of_core_chain_p2`: core rounds
+    from `admList` with rank tables, local soundness, and a final η = 0 certificate imply that
+    every period-2 configuration has density ≤ ½. **In Lean the conjecture now reduces to finite,
+    decidable data.** The size of that data is the open question: unit `103` has 1.5·10⁹ edges.
 - **Counting (why B is finite).** Let W₀ be all admissible windows, and W_{t+1} the windows on
   genuine cycles of the free product of W_t at depth d_t. Here runs restart on death, cuts are
   made at windows outside W_t, and the free product is the set of vertices reachable through
