@@ -1211,10 +1211,11 @@ def unit_strip_family_filter(params: dict, outdir: Path, log) -> dict:
 
 def unit_strip_core_iter(params: dict, outdir: Path, log) -> dict:
     """Iterated cycle core with growing depth (roadmap B.13, 2026-12-13): search/strip_cycle_core.py at each
-    depth of ``depths`` in turn, each starting from the previous core.  Rigorous for restart-tolerant
-    certificates: windows dropped at one depth occur boundedly often per row, the smaller set's skeleton is
-    run with restart-on-death, and the free product reads the same classes on cycles as the plain product
-    (the start state simulates every state; search/strip_start_simulates.py).  params: base_classes (JSON
+    depth of ``depths`` in turn, each starting from the previous core.  Rigorous by B.13(a) with plain
+    products: on the row segments between columns with a window outside the current set within d + 1
+    rows, the extension skeleton is locally sound, so a segment is a path of the plain product and a rank
+    on it bounds the dropped windows per row (Lean: `GolDensity/StripCount.lean`, `RankTab` in
+    `GolDensity/StripRank.lean`); the final core is what the block lemma needs.  params: base_classes (JSON
     list), extra_from (optional: a strip-family-filter result.json, whose survivors are added; paths may be
     "runs:<unit id>/<file>"), depths ([1, 2, 3, 4]), rounds (50).  Resumable: a depth whose core_d<d>.json
     reached its fixpoint is skipped.  Outcome: per depth, the core size, its outside part and the product

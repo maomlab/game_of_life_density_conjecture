@@ -1,13 +1,12 @@
 """The cycle core of a window set (F.0, 2026-12-11): which classes read a cycle edge of the depth-d strip
 graph of ALL of them together, iterated: drop the classes that read none and recompute.
 
-Round 1 is rigorous at every depth: a strip transition is a start-to-terminal walk of the depth-d product
-graph of W (or, at depth 0, a walk of the plain window graph: letter pairs (l, m) -> (m, r)), which
-passes an edge off every cycle at most once; so a class with no window on a cycle has frequency 0 in every
-configuration with windows in W.  Later rounds are rigorous at depth 0 (the graph of a subset is a
-subgraph, and a walk of the full graph that uses the dropped edges a bounded number of times splits into
-a bounded number of walks of the smaller graph).  At depth >= 1 the extension skeleton depends on W, so
-later rounds measure the size of the problem but are not a proof.
+Every round is rigorous at every depth (B.13(a), 2026-12-13; Lean: `GolDensity/StripCount.lean`): cut
+each row at the columns with a window outside the current set within d + 1 rows; on each segment the
+extension skeleton of the current set is locally sound, so the segment is a path of its plain product
+read from the start state, and a rank (topological order of the strong components) bounds the windows
+off cycles per segment.  So windows outside the next set occur boundedly often per row, by induction
+over the rounds, and the depth may change between rounds.
 
 usage: python3 search/strip_cycle_core.py DEPTH OUT.json [CLASSES.json (default: all admissible)] [MAX_ROUNDS]"""
 import json
