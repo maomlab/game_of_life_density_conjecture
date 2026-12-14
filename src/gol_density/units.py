@@ -962,7 +962,8 @@ def unit_strip_bf_check(params: dict, outdir: Path, log) -> dict:
     script = "strip_bf_implicit.py" if params.get("implicit") else "strip_bf_check.py"
     if params.get("implicit"):
         env.setdefault("OMP_NUM_THREADS", str(params.get("threads", os.cpu_count() or 1)))
-    cmd = [sys.executable, str(root / "search" / script), resolve(params["classes"]),
+    cls = params.get("classes", "-")      # "-": a coupled certificate carries its classes and skeleton (implicit only)
+    cmd = [sys.executable, str(root / "search" / script), cls if cls == "-" else resolve(cls),
            resolve(params["cert"]), str(params.get("max_sweeps", 100000))]
     log(" ".join(cmd[1:]))
     lines = []

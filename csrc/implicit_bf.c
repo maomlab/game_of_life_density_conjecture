@@ -16,7 +16,8 @@
 
    input files: WL (262144 bytes, WL[l<<12 | m<<6 | r]); TAB (int32 K, then int32 K*16, -1 = reject;
    state 0 = start); PHI (int64 D, then int64 K*16 phiD); optional BX (262144 bytes, bonus windows) and
-   bonus scale b.
+   bonus scale b.  Coupled certificates (2026-12-14): env IMPLICIT_WX = file of 2^18 int64 indexed like WL,
+   the whole window term of the weight (D chi - D eta + sum_T [g_T(T w) - g_T(w)], all times D), replacing D chi'.
    usage: implicit_bf WL TAB PHI MAX_SWEEPS [BX b]
    exit 0 = certified (fixed point), 1 = no fixed point within MAX_SWEEPS, 2 = error. */
 #include <stdint.h>
@@ -30,7 +31,7 @@
 
 static uint8_t WL[1 << 18], BX[1 << 18];
 static int32_t K, *TAB;
-static int64_t D, *PHI, BSCALE = 0;
+static int64_t D, *PHI, BSCALE = 0, *WX = NULL;
 static int TOP[64], BOT[64], CHI[64];
 
 static int top_(int d) {
@@ -105,7 +106,7 @@ static void insert(uint64_t key) {
             if (k2 < 0 || kk2 < 0) continue;                                                        \
             uint64_t tkey = mkkey(3, b_, c, (uint64_t)k2, (uint64_t)kk2);                           \
             int64_t chi = BSCALE ? BSCALE * CHI[b_] + BX[base_ | c] : CHI[b_];                      \
-            int64_t w = chi * D - PHI[kk_ * 16 + BOT[c]] + PHI[k_ * 16 + TOP[c]];                   \
+            int64_t w = (WX ? WX[base_ | c] : chi * D) - PHI[kk_ * 16 + BOT[c]] + PHI[k_ * 16 + TOP[c]]; \
             BODY                                                                                    \
         }                                                                                           \
     }                                                                                               \
@@ -136,6 +137,14 @@ int main(int argc, char **argv) {
         if (!f || fread(BX, 1, sizeof BX, f) != sizeof BX) { fprintf(stderr, "bad BX\n"); return 2; }
         fclose(f);
         BSCALE = atol(argv[6]);
+    }
+    if (getenv("IMPLICIT_WX")) {   /* (2026-12-14) per-window integer weights (coupled certificates) */
+        f = fopen(getenv("IMPLICIT_WX"), "rb");
+        WX = malloc(8 * (size_t)(1 << 18));
+        if (!f || !WX || fread(WX, 8, 1 << 18, f) != (1 << 18)) { fprintf(stderr, "bad WX\n"); return 2; }
+        fclose(f);
+        if (BSCALE) { fprintf(stderr, "WX and a bonus bitmap exclude each other\n"); return 2; }
+        fprintf(stderr, "per-window weights from %s\n", getenv("IMPLICIT_WX"));
     }
     for (int d = 0; d < 64; d++) { TOP[d] = top_(d); BOT[d] = bot_(d); CHI[d] = chi_(d); }
     uint8_t leftok[64] = {0}, pairok[64][64];

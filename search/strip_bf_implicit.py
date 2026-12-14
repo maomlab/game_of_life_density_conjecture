@@ -6,7 +6,8 @@ reachable vertices live in a hash table and edges are regenerated from the windo
 table on every sweep, so memory is ~32-40 bytes per vertex instead of ~20 bytes per edge plus numpy
 temporaries.  OpenMP threads (OMP_NUM_THREADS).
 
-usage: [WORDS=5555,aaaa] [DEPTH=4] [CASCADE_CLASSES=..json [NO_NEST=1]] [BONUS_CLASSES=HEX,... BONUS_SCALE=b] python3 search/strip_bf_implicit.py CLASSES.json CERT_exact.npz [MAX_SWEEPS]"""
+usage (coupled certificates: CLASSES.json may be '-', the skeleton comes from the certificate):
+       [WORDS=5555,aaaa] [DEPTH=4] [CASCADE_CLASSES=..json [NO_NEST=1]] [BONUS_CLASSES=HEX,... BONUS_SCALE=b] python3 search/strip_bf_implicit.py CLASSES.json CERT_exact.npz [MAX_SWEEPS]"""
 import json
 import os
 import subprocess
@@ -37,14 +38,74 @@ def binary():
     return exe
 
 
+def flip_table():
+    """The reflection i -> -i of every bit of a window code, built here from pairwin.PAIR."""
+    idx = {(i, j, tt): pairwin.bit_index(i, j, tt) for (i, j, tt) in pairwin.PAIR}
+    out = np.zeros(pairwin.NCODES, dtype=np.int64)
+    codes = np.arange(pairwin.NCODES, dtype=np.int64)
+    for (i, j, tt), b in idx.items():
+        out |= ((codes >> b) & 1) << idx[(-i, j, tt)]
+    return out
+
+
+def coupled_weights(z, W, D, K):
+    """(2026-12-14) The weights of a coupled certificate (search/strip_coupled_exact.py), from the definitions:
+    phiD (K x 16) from keys_phi and XD, and for every window w (indexed by its letters, as WL)
+    WX = D chi(w) - D eta + sum_T [gD_T(T w) - gD_T(w)], chi recomputed from the window's centre cell."""
+    from fractions import Fraction
+    XD = z['XD'].astype(np.int64)
+    keys_phi = z['keys_phi'].astype(np.int64)
+    nphi = len(keys_phi)
+    phiD = np.zeros((K, 16), dtype=np.int64)
+    assert keys_phi.max() < K * 16, 'phi keys outside the skeleton'
+    phiD.ravel()[keys_phi] = XD[:nphi]
+    eta = Fraction(int(z['eta_num']), int(z['eta_den']))
+    assert (eta * D).denominator == 1
+    Wc = np.asarray(W, dtype=np.int64)
+    assert np.array_equal(Wc, z['W'].astype(np.int64)), 'window set differs'
+    Wg = z['Wg'].astype(np.int64) if 'Wg' in z.files else Wc
+    b0, b1 = pairwin.bit_index(0, 0, 0), pairwin.bit_index(0, 0, 1)
+    chi = ((Wc >> b0) & 1) + ((Wc >> b1) & 1) - 1
+    wv = chi.astype(object) * D - int(eta * D)
+    names = [str(x) for x in z['names']]
+    for ti, name in enumerate(names):
+        T = pairwin.rot90_table() if name == 'rot' else flip_table() if name == 'flip' else None
+        assert T is not None, name
+        gT = XD[nphi + ti * len(Wg): nphi + (ti + 1) * len(Wg)].astype(object)
+        on = np.isin(Wc, Wg)
+        img = T[Wc[on]]
+        assert np.isin(img, Wg).all(), 'g support not closed under ' + name
+        wv[on] = wv[on] + gT[np.searchsorted(Wg, img)] - gT[np.searchsorted(Wg, Wc[on])]
+    big = max(abs(int(x)) for x in wv)
+    assert big < (1 << 62) // 4, 'window weights too large for int64'
+    WX = np.zeros(1 << 18, dtype=np.int64)
+    for code, v in zip(Wc.tolist(), wv.tolist()):
+        l, m, r = S.window_letters(code)
+        WX[(l << 12) | (m << 6) | r] = int(v)
+    return dict(phiD=phiD, WX=WX, eta=eta, names=names)
+
+
 def main():
     t0 = time.time()
-    classes = [int(r) for r in json.load(open(sys.argv[1]))]
     z = np.load(sys.argv[2])
-    phiD, D = z['phiD'].astype(np.int64), int(z['D'])
+    coupled = 'XD' in z.files          # (2026-12-14) a coupled certificate of search/strip_coupled_exact.py
+    classes = [int(r) for r in (z['classes'] if coupled and sys.argv[1] == '-' else json.load(open(sys.argv[1])))]
+    if coupled:
+        assert sorted(classes) == sorted(int(c) for c in z['classes']), 'classes differ from the certificate'
+        D = int(z['D'])
+    else:
+        phiD, D = z['phiD'].astype(np.int64), int(z['D'])
     maxsw = int(sys.argv[3]) if len(sys.argv) > 3 else 100000
     W = np.intersect1d(pairwin.class_members(classes), np.flatnonzero(pairwin.admissible_table()))
-    depth = int(os.environ.get('DEPTH', '4'))
+    depth = int(z['depth']) if coupled else int(os.environ.get('DEPTH', '4'))
+    if coupled and len(z['skel_classes']) if 'skel_classes' in z.files else False:
+        assert int(z['cascade']), 'only the cascade among the sector skeletons is rebuilt here'
+        os.environ['CASCADE_CLASSES'] = os.path.join(tempfile.mkdtemp(), 'skel.json')
+        json.dump([int(r) for r in z['skel_classes']], open(os.environ['CASCADE_CLASSES'], 'w'))
+        if not int(z['nested']):
+            os.environ['NO_NEST'] = '1'
+    if coupled and 'words' in z.files and str(z['words']):
+        os.environ['WORDS'] = str(z['words'])
     if os.environ.get('CASCADE_CLASSES'):
         # (2026-12-14) the cascade skeleton of search/strip_cascade_skel.py, rebuilt from its definition
         # (the classes of CASCADE_CLASSES at depths 1..DEPTH, nested total restarts), as in
@@ -57,6 +118,9 @@ def main():
     else:
         sk = S.with_words_env(S.product_skeleton(S.extension_skeleton(W, depth, 'up'), S.extension_skeleton(W, depth, 'down')))
     tab = S.skeleton_table(sk)
+    if coupled:
+        wx = coupled_weights(z, W, D, tab.shape[0])
+        phiD = wx.pop('phiD')
     assert tab.shape[0] == phiD.shape[0], (tab.shape, phiD.shape)
     print(f'{len(classes)} classes, {len(W)} windows, depth {depth}, K {tab.shape[0]}, D {D} ({time.time() - t0:.0f}s)',
           flush=True)
@@ -87,7 +151,13 @@ def main():
             extra = [fb, str(b)]
             print(f'BONUS: b chi + 1 on {int(bmap.sum())} windows (scale {b}; classes {",".join(hex(int(x)) for x in bx)})',
                   flush=True)
-        p = subprocess.run([binary(), fw, ft, fp, str(maxsw), *extra], capture_output=False, text=True)
+        env = dict(os.environ)
+        if coupled:
+            fx = os.path.join(td, 'wx.bin')
+            wx['WX'].tofile(fx)
+            env['IMPLICIT_WX'] = fx
+            print(f'coupled: per-window weights on {len(W)} windows (eta {wx["eta"]}, coupling {wx["names"]})', flush=True)
+        p = subprocess.run([binary(), fw, ft, fp, str(maxsw), *extra], capture_output=False, text=True, env=env)
     print(f'implicit_bf exit {p.returncode} ({time.time() - t0:.0f}s)', flush=True)
     sys.exit(p.returncode)
 
