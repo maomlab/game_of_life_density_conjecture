@@ -8,6 +8,38 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-13 (late): restart fakes close at depth 5; the hybrid route reopens
+
+**The restart-on-death product of the 69 has an exact η = 0 certificate at depth 5.**
+- K 79 339, 2 633 997 vertices; 5 245 375 restart edges dropped, 756 631 cycle rows.
+- PDLP gives η = 2.5·10⁻¹³ in 6 min. The IPM had not finished in 10 h.
+- `strip_coupled_exact.py` with `CENTRE_METHOD=highspy-pdlp`: round 0, 94 268 tight rows, D = 2²⁵,
+  certified. `strip_coupled_check.py`, which rebuilds the restart skeleton itself, certifies after 376
+  sweeps (`results/local/S69_restart_depth5_eta0_exact.npz`, `search/logs/strip_restart_S69_d5.log`).
+- At depth 4 the same product has η = 0.00104 (0.00055 coupled). So the desynchronized restarts of
+  [WS obs:adaptive](b), adjacent row pairs that restarted at different columns, no longer make fakes
+  one level deeper.
+
+**Why it matters.** [WS obs:adaptive] concluded that depth cannot be lowered locally by skeleton design,
+for two reasons: (a) a skeleton that reads long sector stretches must reject what the sector rejects,
+and (b) restart fakes. (b) is gone at depth 5 on the 69. (a) says the skeleton must be the whole
+sector's (the 165's), not a sub-sector's.
+- The hybrid is then the 165's depth-5 extension skeleton made total (restart on death, restart edges
+  kept) and read on all windows. It never dies, so `period2_density_of_regular_cert` applies with no
+  core rounds and no block lemma.
+- Its size is the sector's, not W*'s. Outside windows only restart the runs, so most outside-only
+  vertices sit at the start state.
+- The 165's up automaton has 1 104 / 5 584 / 52 247 states at depths 1–3 (the 69: 483 / 1 078 / 3 464
+  / 12 701 / 25 945 at depths 1–5).
+
+**Open, in order** (unit `158`, and locally):
+1. The hybrid on the 69's own windows at depth 5. Its cycles include rows whose extension dies once per
+   period, which the restart product excludes.
+2. The same skeleton on the 559-class set (69 + 468 + 29 phases, no other class of the 165), which the
+   W* chain certified through core160.
+3. The 165's restart product at depth 5.
+4. The full hybrid.
+
 ## 2026-12-13 (night): the W* note [WS]; an implicit pipeline (E.1–E.3); depth-reduction tests
 
 **[WS] evaluated** (ROADMAP section 4d). The main line is one plain certificate on the final core W*

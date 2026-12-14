@@ -585,6 +585,11 @@ proximity spectrum is short.
 7. After [WS] (2026-12-13): the main line is one certificate on W* (W.\*/E.\* tracks above). E.2
    first, because it tests the memory model on unit 103's real certificate. W.3/W.4 run locally in
    parallel. The gauge (C.\*) is a diagnostic and the fallback.
+8. (2026-12-13, late) Final cores are loose (×31 per level), so K(W*, 4) ~ 10⁹–10¹⁰, and the
+   joint set of a glued proof is most of W*. But the restart product of the 69 is **exactly η = 0 at
+   depth 5**, which removes [WS obs:adaptive](b). The **hybrid** (the 165's depth-5 skeleton, total
+   restart, read on all windows; sector-sized) becomes the main candidate. Unit `158` tests it on the 69
+   first; then the 165's restart product at depth 5; then the full hybrid on the cluster.
 
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:
