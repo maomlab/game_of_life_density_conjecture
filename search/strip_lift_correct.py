@@ -19,7 +19,6 @@ import time
 
 import numpy as np
 import scipy.sparse as sp
-from scipy.optimize import linprog
 from scipy.sparse.csgraph import connected_components
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -72,7 +71,14 @@ A = sp.csr_matrix((np.concatenate([np.ones(m), -np.ones(m), -np.ones(m), np.ones
                   shape=(m, 1 + nh + len(keys0)))
 cvec = np.zeros(A.shape[1]); cvec[0] = 1.0
 bounds = [(None, None)] * A.shape[1]
-res0 = linprog(cvec, A_ub=A, b_ub=-chi, bounds=bounds, method=os.environ.get('METHOD0', 'highs-ipm'))
+def lp(c_, A_, b_, bounds_, method):
+    lo_ = np.array([-np.inf if a is None else a for a, _ in bounds_], dtype=float)
+    hi_ = np.array([np.inf if b is None else b for _, b in bounds_], dtype=float)
+    lo_[~np.isfinite(lo_)], hi_[~np.isfinite(hi_)] = -1e6, 1e6
+    return S._linprog(c_, A_.tocsr(), b_, lo_, hi_, method)
+
+
+res0 = lp(cvec, A, -chi, bounds, os.environ.get('METHOD0', 'highspy-ipm'))
 eta0 = res0.x[0]
 phi0 = np.zeros((sk0.K, 16))
 phi0[keys0 // 16, keys0 % 16] = res0.x[1 + nh:]
@@ -110,8 +116,8 @@ A = sp.csr_matrix((np.concatenate([np.ones(m), -np.ones(m), -np.ones(m), np.ones
 rhs = -chi + ETA1 * hasx + phi0[pi[kk], gb] - phi0[pi[k], gt]
 cvec = np.concatenate([np.zeros(nh), np.ones(2 * nk)])
 bounds = [(None, None)] * nh + [(0, None)] * (2 * nk)
-res = linprog(cvec, A_ub=A, b_ub=rhs, bounds=bounds, method=os.environ.get('METHOD', 'highs-ipm'))
-print(f'min |delta|_1 = {res.fun!r} ({res.message}; {time.time() - t0:.0f}s)', flush=True)
+res = lp(cvec, A, rhs, bounds, os.environ.get('METHOD', 'highspy-ipm'))
+print(f'min |delta|_1 = {float(cvec @ res.x)!r} ({res.message}; {time.time() - t0:.0f}s)', flush=True)
 if res.x is None:
     sys.exit(1)
 delta = res.x[nh:nh + nk] - res.x[nh + nk:]
