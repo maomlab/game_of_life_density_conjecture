@@ -24,3 +24,10 @@ skeleton 134 classes on 3103 classes (44919 windows), depth 2: K 16903, 1539431 
 skeleton 134 classes on 165 classes (1769 windows), depth 1: K 2355, 28782 vertices, 131698 step edges (0 restart), 128084 on cycles, 26619 run pairs (K^2 = 5546025) (1s)
 skeleton 134 classes on 165 classes (1769 windows), depth 2: K 16903, 516126 vertices, 3075179 step edges (0 restart), 3067715 on cycles, 505353 run pairs (K^2 = 285711409) (3s)
 skeleton 134 classes on 165 classes (1769 windows), depth 3: K 117473, 9485565 vertices, 62917179 step edges (0 restart), 62867420 on cycles, 9371586 run pairs (K^2 = 13799905729) (82s)
+
+# 2026-12-14: the 69's cascade on G's windows, on the 165, on all windows
+skeleton 69 classes on 135 classes (1583 windows), depth 2: K 5030, 112386 vertices, 697784 step edges (0 restart), 693203 on cycles, 107074 run pairs (K^2 = 25300900) (1s)
+skeleton 69 classes on 135 classes (1583 windows), depth 3: K 34135, 1551545 vertices, 10057037 step edges (0 restart), 10042368 on cycles, 1521197 run pairs (K^2 = 1165198225) (10s)
+skeleton 69 classes on 165 classes (1769 windows), depth 3: K 34135, 1610147 vertices, 11129184 step edges (0 restart), 11115692 on cycles, 1570136 run pairs (K^2 = 1165198225) (11s)
+skeleton 69 classes on 3103 classes (44919 windows), depth 2: K 5030, 341561 vertices, 7604330 step edges (0 restart), 7441266 on cycles, 260927 run pairs (K^2 = 25300900) (6s)
+skeleton 69 classes on 3103 classes (44919 windows), depth 3: K 34135, 3525726 vertices, 82665133 step edges (0 restart), 81093175 on cycles, 3061522 run pairs (K^2 = 1165198225) (120s)

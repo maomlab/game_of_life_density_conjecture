@@ -80,6 +80,12 @@ classes, as for the plain certificate's genuine bands.
   `search/logs/strip_cascade_deaths.log`): of the 67.0 M product edges, 36.0 M restart a component of
   the top or the bottom run (8.0 M / 9.0 M / 6.1 M / 1.8 M by the shallowest depth that dies), and
   unit 159's dual puts **mass 0 on every one of them**.
+- **The 69's cascade is about 4× smaller than G's** on every window set: on G's windows 0.11 M / 1.55 M
+  vertices (0.69 M / 10 M cycle rows) at depths 2 / 3, on the 165 1.6 M / 11 M at depth 3, on all 3 103
+  classes 0.34 M / 3.5 M vertices and 7.4 M / 81 M cycle rows at depths 2 / 3 (×10 a level). So if the
+  69's skeleton suffices (it covers 68 of G's 134 classes; the others restart it), the certificate for the
+  whole conjecture is the 69's cascade on all windows at depth 4, about 8.5·10⁸ rows: unit 112's scale.
+  Unit `162` tests the ladder (own d3, all d3, G d4, all d4).
 - **Soundness needs no extension lemma.** The cascade never rejects, so the Lean hypothesis `Sound`
   (`GolDensity/StripAlive.lean`) holds for it by the induction of `sound_const`; the simulation
   certificates (`SimCert`, `ProdCert`) are not needed. The causality argument only explains why η is
