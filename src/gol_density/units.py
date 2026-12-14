@@ -1307,7 +1307,8 @@ def unit_strip_core_iter(params: dict, outdir: Path, log) -> dict:
     list), extra_from (optional: a strip-family-filter result.json, whose survivors are added; paths may be
     "runs:<unit id>/<file>"), depths ([1, 2, 3, 4]), rounds (50), max_up (stop at a depth whose upward
     extension automaton exceeds this many states), implicit (use search/strip_core_implicit.py; implicit_cap,
-    implicit_maxcap: hash slots to start with / to give up at).  Resumable: a depth whose core_d<d>.json
+    implicit_maxcap: hash slots to start with / to give up at), down_depths (one downward depth per depth:
+    asymmetric skeletons, CORE_DD).  Resumable: a depth whose core_d<d>.json
     reached its fixpoint is skipped.  Outcome: per depth, the core size, its outside part and the product
     size of the last round."""
     root = _repo_root(params)
@@ -1328,8 +1329,10 @@ def unit_strip_core_iter(params: dict, outdir: Path, log) -> dict:
     cur.write_text(json.dumps(sorted(cls)))
     log(f"{len(cls)} classes in ({len(cls) - len(base)} outside the base)")
     out = []
-    for d in params.get("depths", [1, 2, 3, 4]):
-        f = outdir / f"core_d{d}.json"
+    dds = params.get("down_depths")               # (2026-12-13) asymmetric (d, dd) skeletons, one dd per depth
+    for i_d, d in enumerate(params.get("depths", [1, 2, 3, 4])):
+        dd = dds[i_d] if dds else None
+        f = outdir / (f"core_d{d}.json" if dd in (None, d) else f"core_d{d}_{dd}.json")
         rec = json.loads(f.read_text()) if f.exists() else None
         if not (rec and rec.get("fixpoint")):
             if rec and rec.get("core"):              # resume this depth from its last finished round
@@ -1348,6 +1351,8 @@ def unit_strip_core_iter(params: dict, outdir: Path, log) -> dict:
                 env["MAX_UP"] = str(params["max_up"])
             if params.get("max_k"):           # (2026-12-13) joint skeleton guard before the product build
                 env["MAX_K"] = str(params["max_k"])
+            if dd is not None:
+                env["CORE_DD"] = str(int(dd))
             if params.get("implicit_cap"):
                 env["IMPLICIT_CAP"] = str(int(params["implicit_cap"]))
             if params.get("implicit_maxcap"):
@@ -1366,8 +1371,9 @@ def unit_strip_core_iter(params: dict, outdir: Path, log) -> dict:
                 break
         core = rec["core"]
         last = rec["rounds"][-1]
-        out.append({"depth": d, "fixpoint": True, "core": len(core), "outside": len(set(core) - set(base)),
-                    "K": last.get("K"), "edges": last.get("edges")})
+        out.append({"depth": d, "down_depth": dd, "fixpoint": True, "core": len(core),
+                    "outside": len(set(core) - set(base)), "K": last.get("K"), "edges": last.get("edges"),
+                    "nverts": last.get("nverts")})
         log(f"depth {d}: core {len(core)} ({len(set(core) - set(base))} outside the base), K {last.get('K')}, "
             f"{last.get('edges')} edges")
         cur = f.with_suffix(".classes.json")
