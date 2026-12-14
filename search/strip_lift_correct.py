@@ -72,7 +72,7 @@ A = sp.csr_matrix((np.concatenate([np.ones(m), -np.ones(m), -np.ones(m), np.ones
                   shape=(m, 1 + nh + len(keys0)))
 cvec = np.zeros(A.shape[1]); cvec[0] = 1.0
 bounds = [(None, None)] * A.shape[1]
-res0 = linprog(cvec, A_ub=A, b_ub=-chi, bounds=bounds, method='highs-ds')
+res0 = linprog(cvec, A_ub=A, b_ub=-chi, bounds=bounds, method=os.environ.get('METHOD0', 'highs-ipm'))
 eta0 = res0.x[0]
 phi0 = np.zeros((sk0.K, 16))
 phi0[keys0 // 16, keys0 % 16] = res0.x[1 + nh:]

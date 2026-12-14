@@ -1304,7 +1304,8 @@ def unit_strip_core_iter(params: dict, outdir: Path, log) -> dict:
     `GolDensity/StripRank.lean`); the final core is what the block lemma needs.  params: base_classes (JSON
     list), extra_from (optional: a strip-family-filter result.json, whose survivors are added; paths may be
     "runs:<unit id>/<file>"), depths ([1, 2, 3, 4]), rounds (50), max_up (stop at a depth whose upward
-    extension automaton exceeds this many states).  Resumable: a depth whose core_d<d>.json
+    extension automaton exceeds this many states), implicit (use search/strip_core_implicit.py; implicit_cap,
+    implicit_maxcap: hash slots to start with / to give up at).  Resumable: a depth whose core_d<d>.json
     reached its fixpoint is skipped.  Outcome: per depth, the core size, its outside part and the product
     size of the last round."""
     root = _repo_root(params)
@@ -1334,7 +1335,10 @@ def unit_strip_core_iter(params: dict, outdir: Path, log) -> dict:
                 cur.write_text(json.dumps(rec["core"]))
                 log(f"depth {d}: resuming from round {len(rec.get('rounds', []))} ({len(rec['core'])} classes)")
             left = _time_left(params, log)
-            args = [sys.executable, str(root / "search" / "strip_cycle_core.py"), str(d), str(f), str(cur),
+            # (2026-12-13, [WS] E.3) implicit: search/strip_core_implicit.py (Pearce SCC over generated successors,
+            # no joint skeleton table, no edge list; implicit_cap / implicit_maxcap set its hash table in slots)
+            script = "strip_core_implicit.py" if params.get("implicit") else "strip_cycle_core.py"
+            args = [sys.executable, str(root / "search" / script), str(d), str(f), str(cur),
                     str(params.get("rounds", 50))]
             log(f"depth {d}: " + " ".join(args[1:]))
             env = dict(os.environ, PYTHONUNBUFFERED="1")
@@ -1342,6 +1346,10 @@ def unit_strip_core_iter(params: dict, outdir: Path, log) -> dict:
                 env["MAX_UP"] = str(params["max_up"])
             if params.get("max_k"):           # (2026-12-13) joint skeleton guard before the product build
                 env["MAX_K"] = str(params["max_k"])
+            if params.get("implicit_cap"):
+                env["IMPLICIT_CAP"] = str(int(params["implicit_cap"]))
+            if params.get("implicit_maxcap"):
+                env["IMPLICIT_MAXCAP"] = str(int(params["implicit_maxcap"]))
             p = subprocess.run(args, cwd=root, env=env,
                                stdout=open(outdir / f"core_d{d}.log", "a"), stderr=subprocess.STDOUT,
                                timeout=None if left is None else max(60, left - 300))
