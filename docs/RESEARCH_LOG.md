@@ -113,6 +113,14 @@ classes, as for the plain certificate's genuine bands.
   windows the coupled value is 2/145 ≈ 0.0138, and outside the 69 alone it is 0 (exact). So at depth 1
   the mixed configurations add about 0.007 on top of the 69's own fakes. Unit `162` follows this to
   depths 3 and 4.
+- **Ground states mix the 69 with G's other classes.** Of the 126 explicit density-½ witnesses of the
+  ground-state classes (`results/local/A3x3_ground_witnesses.json`), 82 contain windows of both the 69
+  and G's other 66 classes, 37 only the 69, 7 only the other 66 (`search/ground_witness_mixing.py`,
+  `search/logs/ground_witness_mixing.log`). So the 69's cascade restarts inside genuine ground states,
+  and near those restarts it has no depth. Whether that lets shallow fakes back in is the question of
+  unit `162`'s G job (the 69's cascade on G's windows at depth 4); locally the same at depth 2. If it
+  does, the skeleton has to be G's, which on all windows is about 10× larger (≈ 6.6·10⁸ cycle rows at
+  depth 3 and ≈ 9·10⁹ at depth 4, from G on the 165 at depth 3 and the all/165 ratio at depth 2).
 - **Soundness needs no extension lemma.** The cascade never rejects, so the Lean hypothesis `Sound`
   (`GolDensity/StripAlive.lean`) holds for it by the induction of `sound_const`; the simulation
   certificates (`SimCert`, `ProdCert`) are not needed. The causality argument only explains why η is
