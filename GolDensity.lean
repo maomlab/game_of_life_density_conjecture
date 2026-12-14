@@ -95,6 +95,7 @@ import GolDensity.StripCoupledCert
 import GolDensity.StripSplit
 import GolDensity.StripY165Classes
 import GolDensity.StripG134Classes
+import GolDensity.StripY69Classes
 import GolDensity.StripValid
 import GolDensity.StripExtend
 import GolDensity.StripWitness

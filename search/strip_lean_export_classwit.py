@@ -7,6 +7,7 @@ classes" (`InY`, the form of the sector theorems `*_sector_density_half`).
 usage: python3 search/strip_lean_export_classwit.py P Y YCLASSES.json OUTDIR/"""
 import json
 import os
+import re
 import sys
 from collections import defaultdict
 
@@ -35,6 +36,10 @@ def spread(n):
 
 def main(P, Y, ycls, outdir):
     reps = sorted(int(c) for c in json.load(open(ycls)))
+    # the bound is the one Strip{P}Final proves (e.g. `21 / 43` for no-G, `1 / 2` for not-69)
+    fin = open(os.path.join(outdir, f'Strip{P}Final.lean')).read()
+    bound = re.search(r'phaseAvgDensity x 2 v n ≤ (.+?) \+ ε', fin).group(1)
+    bdoc = {'21 / 43': '`21/43 = 1/2 - 1/86`', '1 / 2': '`1/2`'}.get(bound, f'`{bound}`')
     adm = np.flatnonzero(pairwin.admissible_table())
     YW = np.intersect1d(pairwin.class_members(reps), adm)
     wit = {}
@@ -110,10 +115,10 @@ theorem In{Y}_of_contains (a b c : ℕ) (ha : a < 64) (hb : b < 64) (h : ({Y}vl 
   exact List.getElem_mem hlt
 
 /-- **Period-2 configurations with no pair window in the {len(reps)} classes of `{Y}`** have phase-averaged
-density eventually at most `21/43 = 1/2 - 1/86`. -/
+density eventually at most {bdoc}. -/
 theorem period2_density_{P}_of_no_classes (x : Config) (hx : life (life x) = x)
     (hY : ∀ j i : ℤ, ¬ In{Y} (winCode x j i)) :
-    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ, phaseAvgDensity x 2 v n ≤ 21 / 43 + ε := by
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ, phaseAvgDensity x 2 v n ≤ {bound} + ε := by
   refine period2_density_{P}_of_no_{Y} x hx fun j i => ?_
   by_contra hc
   rw [Bool.not_eq_false] at hc
