@@ -1,0 +1,14 @@
+1757 genuine classes outside the 165; 379 done
+10x12: 120 new; 484/1757 classes with rho_vac <= 6; rho_vac histogram [0, 0, 18, 90, 227, 149, 0]; rho_165 [0, 370, 89, 19, 6, 0, 0] (961s, total 961s)
+10x14s3: 127 new; 602/1757 classes with rho_vac <= 6; rho_vac histogram [0, 0, 18, 102, 272, 182, 28]; rho_165 [0, 486, 91, 19, 6, 0, 0] (1915s, total 2876s)
+12x12: 13 new; 613/1757 classes with rho_vac <= 6; rho_vac histogram [0, 0, 18, 104, 277, 186, 28]; rho_165 [0, 492, 96, 19, 6, 0, 0] (1053s, total 3929s)
+12x14s5: 8 new; 621/1757 classes with rho_vac <= 6; rho_vac histogram [0, 0, 18, 104, 281, 188, 30]; rho_165 [0, 500, 96, 19, 6, 0, 0] (1828s, total 5757s)
+12x16: 35 new; 652/1757 classes with rho_vac <= 6; rho_vac histogram [0, 0, 18, 106, 287, 203, 38]; rho_165 [0, 522, 102, 22, 6, 0, 0] (1611s, total 7368s)
+14x16s7: 0 new; 652/1757 classes with rho_vac <= 6; rho_vac histogram [0, 0, 18, 106, 287, 203, 38]; rho_165 [0, 522, 102, 22, 6, 0, 0] (1789s, total 9157s)
+16x16: 0 new; 652/1757 classes with rho_vac <= 6; rho_vac histogram [0, 0, 18, 106, 287, 203, 38]; rho_165 [0, 522, 102, 22, 6, 0, 0] (1574s, total 10731s)
+
+target G: G has 134 classes, 1575 windows
+1786 genuine classes outside the 165; 0 done
+8x12: 421 new; 421/1786 classes with rho_vac <= 4; rho_vac histogram [0, 91, 119, 119, 92]; rho_165 [0, 351, 57, 11, 2] (1659s, total 1659s)
+10x12: 49 new; 463/1786 classes with rho_vac <= 4; rho_vac histogram [0, 96, 140, 125, 102]; rho_165 [0, 382, 67, 11, 3] (1605s, total 3264s)
+12x12: 7 new; 466/1786 classes with rho_vac <= 4; rho_vac histogram [0, 97, 143, 125, 101]; rho_165 [0, 383, 69, 12, 2] (1420s, total 4683s)
