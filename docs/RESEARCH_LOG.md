@@ -90,8 +90,10 @@ classes, as for the plain certificate's genuine bands.
   (`GolDensity/StripAlive.lean`) holds for it by the induction of `sound_const`; the simulation
   certificates (`SimCert`, `ProdCert`) are not needed. The causality argument only explains why η is
   low.
-- The hybrid at depth 5 (local PDHG, KKT 2·10⁻⁵): η = 0.01768, above depth 4. The exact fake is being
-  extracted.
+- The hybrid at depth 5 (local PDHG, KKT 2·10⁻⁵): η = 0.01768, above depth 4. The restricted dual LP on
+  the support of its dual gives 0.0176914 (HiGHS simplex), but its float solution has no exact counterpart
+  on its own support (it meets the equations only to HiGHS's 10⁻⁷ tolerance); an exact fake would need
+  the simplex basis (highspy). Not pursued: depth 4's exact fake already closes the hybrid.
 - G's cascade on G's own windows at depth 2: η = 0.0096575 (KKT 8·10⁻⁸; 2.0 M rows). G's cascade has
   871 005 runs at depth 4. The question for a full proof is now whether reading every window costs
   anything beyond G's own fakes: local at depth 2 (32 M rows, running), unit `160` at depth 3, together with
