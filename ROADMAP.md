@@ -5,7 +5,7 @@ Written 2026-12-09. It replaces the roadmap of 2026-12-03 to 2026-12-09, which i
 entries go to [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md). This file states the current strategy
 and is rewritten when the strategy changes.
 
-Five guidance notes are cited by label:
+Six guidance notes are cited by label:
 
 - **[OS]** [`paper/period2_03_open_strips/`](paper/period2_03_open_strips/): open strips and
   finite-state certificates (the method).
@@ -20,9 +20,13 @@ Five guidance notes are cited by label:
 - **[BS]** [`paper/period2_07_beyond_sector_roadmap/`](paper/period2_07_beyond_sector_roadmap/): *beyond
   the sector* (2026-12-12, against `efee692`): the sieve, two-tier certificates with a frozen sector
   tier, symmetrization, and a Peierls programme. Evaluated in section 4c; its tasks are B.\* in section 5.
+- **[WS]** [`paper/period2_08_wstar_roadmap/`](paper/period2_08_wstar_roadmap/): *cutting, gluing,
+  and building big* (2026-12-13, against `a6ccd3b`): the gauge strategy assessed, the size of W*, a
+  memory-lean pipeline for one certificate on W*. Evaluated in section 4d; its tasks are W.\*, E.\*,
+  C.\* in section 5.
 
 **How to read it.** Section 1 is the problem. Section 2 is what is established. Section 3 is where
-the main line stands and what it costs. Section 4 evaluates [SR], 4b [ST] and 4c [BS]. Section 5 is the plan, with
+the main line stands and what it costs. Section 4 evaluates [SR], 4b [ST], 4c [BS] and 4d [WS]. Section 5 is the plan, with
 stopping rules and status. Section 6 is the cluster, section 7 the stopped lines, section 8 the
 software. A glossary is at the end.
 
@@ -383,6 +387,75 @@ section 5, with its ID in brackets.
   sets nearly arbitrary) means progress rests on the structure measured here: a finite ground-state
   alphabet, thin walls, and positive defect costs.
 
+## 4d. Evaluation of the W* note [WS] (2026-12-13)
+
+[WS] = `paper/period2_08_wstar_roadmap/period2_wstar_roadmap.tex` (27 pp., written against `a6ccd3b`).
+Its question: is the gauge strategy (cut the sector certificate at row-dependent columns and glue it to
+the outside bound) the way forward, and how can one large certificate on W* be built under the memory
+cap? We checked its proofs. Its task IDs (W.\*, E.\*, C.\*) do not collide with ours and are kept.
+
+**Its answer, which we adopt.** The main line is **one plain certificate on the final core W*** (B.13,
+the reduction already in Lean). The obstacle is size, not mathematics. Gluing is the **fallback**:
+- Even with free cuts, an outside slab pays for its two interfaces only at thickness
+  T₀* = 4rη_W/μ ≈ 28 [WS prop:threshold].
+- So a glued proof still needs a joint certificate on every class that can come within about 30 rows
+  of the sector.
+- The triple product it needs is about 100× the plain product.
+
+**New and correct.**
+- **The cut price** [prop:cutcost]: our triple condition with half-slacks bounds the overlap mismatch
+  of a row-dependent cut by a constant. What is left is the offset region, where a row pair is read by
+  two different certificates (B.12).
+- **Phase lemma** [lem:phase]. On a row of period p, runs from columns that agree mod p enter the
+  same skeleton cycle, and their mismatch stays bounded even when that cycle has m > 1 phases. Drift
+  needs phase splitting: runs from different residues settle into different cycles with different φ
+  averages.
+  - This corrects our delay idea (section 5, B.11): cuts need alignment mod p, not mod m·p.
+  - Phase-aligned cuts cost O(p) each in periodic regions, with no gauge LP [cor:periodic].
+  - On non-periodic rows the question is synchronization [conj:sync].
+- **Grid gluing** [prop:grid]. Cuts on the block lemma's common grid make the triple condition
+  automatic within one certificate. A switch between certificates needs only a *synchronized*
+  interface condition, which is weaker than the pair condition. So horizontal interfaces are free, and
+  vertical ones are what need row-dependent cuts.
+- **Core sandwich** [prop:sandwich]: Gen ⊆ W*_∞ ⊆ Occ. The right inclusion is compactness through the
+  extension skeleton. Deeper core rounds cost only SCCs, so depths 5–6 are affordable for rounds even
+  where the certificate is not. Then certify W*₆ at depth 4.
+- **Block-triangular structure** [prop:blocktri]. The product's SCCs lie in blocks of (skeleton-SCC,
+  skeleton-SCC) pairs, and the LP couples blocks only through letter potentials. This explains why the
+  final LP does not split. Everything except the LP solve (SCC, Bellman–Ford, exact check, pricing) can
+  run block by block, out of core.
+- **Memory model** [tab:memory]. eps3 uses 1.9·10⁵ B per state (unit 112). An implicit product, with
+  transition tables, h, an index and SCC labels but no edge list, needs about 2.5·10³ B per state. That
+  moves the 900 GB cap from K ≈ 4.7·10⁶ to K ≈ 3.6·10⁸.
+- **Pricing without phase 1**: oracle row generation with Howard max-mean-cycle pricing on the implicit
+  graph [proc:rowgen], and Dantzig–Wolfe cycle generation [prop:dw]. These are standard and fit eps3's
+  phases 2–3 and exact rounding.
+
+**Changed or sharpened.**
+- **[conj:commoncause] is half automatic.** On a co-cyclic triple cycle the φ-mismatch sums to zero, so
+  its gauge rows are implied by s ≥ 0 and never bind. Gauge dual mass can only sit on phase-split
+  cycles. Our decode (2026-12-13) adds the substance:
+  - 94 % of the gauge fake's dual mass is on plain strip rows, on the same classes as the restart fake
+    (01bbd, 07278, 0dbe9, 03532, …).
+  - The 6 % on gauge rows lies on short periodic rows of still live cells (letter 5, or a under the
+    generation swap).
+
+  The informative test is therefore the restart dual only (C.2), and the restart route is already
+  closed.
+- **E.1 and E.2 first, on data we have.** A streaming integer Bellman–Ford over an implicit product
+  doubles as the independent check of units `103`/`112`. Unit `153` runs that check by numpy at 400 GB,
+  and the implicit form should need about 20 GB. So the memory model is tested on a real certificate
+  before anything is built on it.
+- **W.3 and W.4 run locally now.** They are the cheapest tests that could change K(W*) by an order of
+  magnitude:
+  - W.3: coupled depth 3 plus words, from 25–30× growth per depth;
+  - W.4: lift a depth-3 certificate and correct it sparsely, so the LP unknowns become small.
+- **Unit 151 is a partial W.1.** It computes the iterated core of the 655 classes; unit 121 waits on 110.
+
+**Deferred.** W.6 (proximity spectrum) and C.4 (interface LP) only if W.1 lands in the last branch. E.5
+(cycle generation) only if the row-generated set outgrows a device. E.6 (Lean at scale) when K(W*) is
+known. A verified external checker in the `cake_lpr` style is noted; `native_decide` is not acceptable.
+
 ## 5. Plan
 
 Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
@@ -464,6 +537,30 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
 | B.12 | (moot unless W* is too large, by B.13(b)) interface tension: the excess per unit length of a straight interface between the sector and an outside phase (or a wall), read by rows parallel to it, so a joint certificate on the interface classes only. With coupling, any orientation of the interface is read along its length in some frame; a bend costs a cut. Thin slabs are then paid by 2σ per unit length instead of μ·t | [B.11]: whether σ > 0 is certifiable with interface classes alone, and whether bends are rare enough (a bend of a straight interface costs C) | ☐ idea (2026-12-13) |
 | B.11 | (superseded by B.13(b), the block lemma: no gluing is needed) gluing, crude form (2026-12-13). In each of the 8 orientations, cut every row into maximal runs of three kinds of cells: deep sector cells (all windows within distance r ≈ 5 in the 165: the sector certificate), cells within distance r of an outside window (the full-set coupled certificate, η_W), and outside cells (the outside certificate, margin μ). Each cell uses one coupled certificate in all eight orientations, so its g terms cancel. Every run end costs at most a constant C (the open-strip terms). So the density is ≤ ½ as soon as every outside region R satisfies μ·\|R\| ≥ η_W·\|N_r(R) ∖ R\| + C·(run ends) | which outside regions are paid without wall costs: those of thickness ≥ T* ≈ 2(2rη_W + C)/μ. Today (r = 5, η_W = 1/31, μ = 1/43, C ≈ 1), T* ≈ 120. So the crude form pays only thick regions; thin ones need κ (B.6) or better μ and η_W (depth-1 certificates of the outside and the full set, cluster-sized) | ◐ (2026-12-13, `search/strip_sync_test.py`). The cuts move from row to row, so each row pair is compared on two column sets. That costs the φ difference of the skeleton runs started at the two cuts, until they agree. Sync medians 3/5/6/10 letters at depths 1–4, max 46. With φ off the cycles set to 0, a cut on a synchronizing row costs about 1–3 (median 0.002, max 2.9), so C ≈ 1–3 and T* ≈ 200. But 5 of 300 depth-4 walks never synchronize, and there the cost grows about 0.1 a letter. **So walls cannot pay a cut** (κ · thickness ≈ 0.05–0.1 per unit length): they, junctions and the sector between nearby walls go into joint certificates on 165 ∪ U. Cuts inside thick phases need a gauge condition: equal φ-sums per period for two skeleton runs on one periodic word (pair-product cycles). **Gauge tested** (2026-12-13, 69 classes). The pair condition (`search/strip_gauge_lp.py`) costs η at depths 3–4 (0.00645 against 1/179; 0.0018 against 0). The **exact condition** (`search/strip_gauge_triple.py`) uses the triple product of the two strip rows around a row pair, with each strip row's slack shared; on a cycle the h terms cancel. It is **free at depths 1–3** (1/68, 1/77, 1/179). At **depth 4 it costs η ≈ 0.00096** (PDLP, with a control: plain 0 to 10⁻¹¹), and the word factor does not change that; the certificate as found violates it. Depth 5 is running. Way out if it stays positive: the proof may delay a restart, and on a periodic row of period p whose skeleton orbit has m phases, a delay below m·p puts the later run in the earlier run's phase (zero drift) |
 
+**W\* tracks ([WS], 2026-12-13): the main line.** Decision: measure K(W*, 4). If it is ≲ 4.5·10⁶,
+run unit `122` as is. If it is ≲ 3·10⁸, use the implicit pipeline (E.1–E.4). If it is larger, shrink W*
+or lower the depth (W.2–W.4) and measure again. If it is still too large, glue (C.4) when the
+proximity spectrum is short.
+
+| # | task | decides / stop when | status |
+|---|---|---|---|
+| W.1 | K(W*, d) for d ≤ 4: unit `121` (after `110`); unit `151` on the 655-class set meanwhile | the branch | ◐ `110`, `151` queued |
+| W.2 | core rounds at depths 5–6 by streaming SCC (E.3); certify W*₆ at depth 4 | how much depth shrinks W* [q:sandwich] | ☐ after E.3 |
+| W.3 | decode the coupled (3,3) fake of the 69 (η 0.0038); add its distinguishing words; re-solve; then the 165 | [conj:depth3]: depth 3 + words in place of depth 4 (factor ≈ 25 on a loose W*) / two rounds without halving η | ◐ started 2026-12-13 |
+| W.4 | min-ℓ₁ correction from the lifted depth-3 certificate to an exact depth-4 one, on the 69 | [conj:local]: few LP unknowns / support > 30 % | ☐ |
+| W.5 | finish the genuine sweep; larger tori for survivors of W.2 | \|Gen\|; Occ ∖ Gen | ◐ 1 920 of 3 103 |
+| W.6 | proximity spectrum (SAT: an outside class within ℓ ≤ 40 of the sector) | whether gluing can shrink the joint set | deferred |
+| E.1 | implicit product: reachable vertex keys from the skeleton tables and the window bitmap, index by sorted keys or a minimal perfect hash, successors on demand | bytes per state / unit 103's product in < 50 GB | ☐ |
+| E.2 | streaming integer Bellman–Ford over E.1 (OpenMP); independent check of units `103`/`112` | that the check scales / agreement with the in-pipeline exact check | ☐ next |
+| E.3 | block-triangular SCC on the implicit product (FW–BW or Multistep) | core rounds at depths 5–6 | ☐ |
+| E.4 | oracle row generation with Howard pricing, warm-started by lifts; replaces eps3 phase 1 | the 165 certified under 100 GB | ☐ |
+| E.5 | Dantzig–Wolfe cycle generation with stabilization | only if the row set outgrows a device | deferred |
+| E.6 | Lean data step at scale: shards read the same files as the exact check; sharded `decide` or a verified checker | the trust base | when K(W*) is known |
+| C.1 | exact gauge at depth 5 on the 69 | whether depth closes the depth-4 gap | ◐ running |
+| C.2 | cycle classes of the restart dual (co-cyclic or phase-split) | [conj:commoncause], restart half | ☐ cheap |
+| C.3 | do the 5 drifting depth-4 walks occur in G-configurations? | [conj:sync] | ☐ |
+| C.4 | interface LP (synchronized, [prop:grid]) between a joint certificate and Out₀ | the fallback | deferred |
+
 **Decision tree** ([SR §9], with our changes).
 
 1. H.1 first: it is cheap and removes the memory ceiling.
@@ -484,6 +581,9 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
      with a bonus, is in reach at a useful depth. The tiered forms that keep a deep tier on the sector
      only (F.2, B.5) fail on size: a reset tier gives up the sector's own pruning.
    - The family costs (B.6) proceed on GPUs throughout.
+7. After [WS] (2026-12-13): the main line is one certificate on W* (W.\*/E.\* tracks above). E.2
+   first, because it tests the memory model on unit 103's real certificate. W.3/W.4 run locally in
+   parallel. The gauge (C.\*) is a diagnostic and the fallback.
 
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:

@@ -1,0 +1,1519 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\linespread{1.04}
+\setlength{\emergencystretch}{2.5em}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\LTcapwidth}{\textwidth}
+
+% ---------------------------------------------------------------- theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{fact*}{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{algorithm}[theorem]{Procedure}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{question}{Question}{Questions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\crefname{observation}{Observation}{Observations}
+\crefname{algorithm}{Procedure}{Procedures}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\st}[1]{\textup{[\emph{#1}]}}
+\newcommand{\OS}[1]{\textup{[OS~#1]}}
+\newcommand{\CR}[1]{\textup{[CR~#1]}}
+\newcommand{\SR}[1]{\textup{[SR~#1]}}
+\newcommand{\ST}[1]{\textup{[ST~#1]}}
+\newcommand{\BS}[1]{\textup{[BS~#1]}}
+\newcommand{\Ws}{W^\ast}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\Cyc}{\operatorname{Cyc}}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\Pp}{\Pi}
+\newcommand{\Pint}{\Pi^{\circ}}
+\newcommand{\Sk}{\mathcal{S}}
+\newcommand{\Fk}{\mathcal{F}}
+\newcommand{\ETA}{\eta^{*}}
+\newcommand{\toprow}{\operatorname{top}}
+\newcommand{\botrow}{\operatorname{bot}}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\relint}{relint}
+\DeclareMathOperator{\conv}{conv}
+
+
+\newcommand{\cls}[1]{\texttt{#1}}
+\definecolor{done}{RGB}{214,238,214}
+\definecolor{part}{RGB}{252,236,200}
+\definecolor{open}{RGB}{245,245,245}
+\definecolor{tight}{RGB}{200,40,40}
+
+\title{\textbf{Cutting, gluing, and building big}\\[5pt]
+\large An assessment of the gauge strategy, and a memory-lean route\\ to the final-core certificate $W^\ast$}
+\author{Matthew J. O'Meara\\[2pt]
+{\small Gilbert S. Omenn Department of Computational Medicine and Bioinformatics,}\\
+{\small University of Michigan, Ann Arbor, MI, USA}\\
+{\small Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA}\\
+{\small \href{mailto:maom@umich.edu}{maom@umich.edu}}}
+\date{13 December 2026\\[2pt] {\small Guidance note written against repository commit \code{a6ccd3b}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The repository~\cite{GoLDC} has reduced the period-two density conjecture, inside Lean, to finite decidable
+data. Iterated core rounds, each certified by a rank function, shrink the admissible windows to a final core
+$\Ws$. One plain $\eta=0$ strip certificate on $\Ws$ then proves the conjecture. This is the
+\emph{block lemma}. No gluing is needed for that route. Its obstacle is size:
+\begin{itemize}
+\item $\Ws$ contains at least 1\,920 genuine classes;
+\item the eps3 pipeline used 728\,GB of host memory at $K=3.76\cdot10^6$ skeleton states, which caps it
+near $K\approx4.5\cdot10^6$;
+\item loose window sets grow 25--30-fold in skeleton size per unit of depth.
+\end{itemize}
+The current work tests a \emph{gauge strategy} as a way around the memory cap. A sector certificate would
+be cut at row-dependent columns and glued to the Lean outside bound, and an exact triple-product
+condition prices the cuts. That condition is free at depths 1--3. At depth 4 it costs
+$\eta\approx0.00096$.
+
+This note assesses the strategy and makes four points.
+\begin{enumerate}
+\item The triple condition is the correct exact price of a cut. Its depth-4 gap almost equals the restart
+fake ($0.00096$ against $0.00104$). Both plausibly come from one cause: runs started at misaligned columns of
+a periodic row can settle into different skeleton cycles. We prove a phase lemma that separates this
+harmful case from a harmless one. It gives two repairs, phase-aligned cuts and cuts on a common grid.
+The second has a synchronized, strictly weaker interface condition.
+\item Gluing cannot shrink the jointly certified set much. Even with cuts that cost nothing, an outside
+region must be about $4r\eta_W/\mu\approx28$ rows thick before the outside margin pays for its boundary.
+Thinner slabs of every phase must be read jointly. So the gauge line is a sound \emph{fallback}. It is
+not the way to beat the memory cap, and it is worth pursuing only if a measured proximity spectrum shows
+that few outside classes can come close to the sector.
+\item Most of the memory cap is an artefact of materializing $\sim10^9$ edges and a folded sparse LP. The
+certificate itself is $O(V)$ numbers, where $V$ is the number of product vertices. Its product graph is
+implicit in automaton tables, and every check is an $O(V)$-memory streaming pass. Five changes keep
+memory at a few kilobytes per skeleton state, against 190\,KB today:
+\begin{itemize}
+\item an implicit product;
+\item integer Bellman--Ford verification;
+\item block-triangular out-of-core order;
+\item row generation from lifted warm starts;
+\item cycle generation with a max-mean-cycle oracle.
+\end{itemize}
+That moves the cap by one to two orders of magnitude.
+\item If $\Ws$ is loose, engineering alone will not do. The mathematical levers that remain are:
+\begin{itemize}
+\item deeper core rounds, which push $\Ws$ toward the genuine classes (we prove a sandwich between the
+genuine and the occurring classes);
+\item coupled depth~3 with word automata in place of depth~4;
+\item lifting a depth-3 certificate to depth~4 with a local correction;
+\item extension skeletons that are deep only on sector rows.
+\end{itemize}
+\end{enumerate}
+Each recommendation comes with definitions, precise statements or conjectures, a measurement and a stop
+rule. A decision tree keyed to the measured size of $\Ws$ orders the work. Numerical work is left to the
+main computational effort.
+\end{abstract}
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{Where things stand}\label{sec:stand}
+
+A period-two configuration is a pair of generations $(A,B)$ with $F(A)=B$ and $F(B)=A$, where $F$ is
+Conway's rule. Each cell is a stator, dead, or a rotor, with excess $\chi$ equal to $+1$, $-1$ or $0$
+respectively. Then
+\begin{equation}\label{eq:excess}
+\text{density}-\tfrac12=\frac{\#S-\#D}{2\,\#\text{cells}}.
+\end{equation}
+The admissible pair windows form 44\,919 codes in 3\,103 classes~\cite{OS}. The conjecture, for period
+two, says that every period-two configuration has density at most $\frac12$~\cite{Elkies}. Since the
+previous note~\cite{BS}, the repository~\cite{GoLDC} (commit \code{a6ccd3b}, 13 December 2026) has
+reported the following.
+
+\begin{itemize}
+\item \textbf{The sector and its ground states.} The 165-class sector $\Y_\star$ is exact at depth
+$4\times\mathrm{AC}\{\code{5555},\code{aaaa}\}$. Unit~112 adds a bonus of $1/1000$ to the excess of the
+31 classes of $\Y_\star$ that occur in no known density-$\frac12$ configuration. It obtains an exact
+$\eta=0$ certificate, verified exactly on all $1.07\cdot10^9$ cycle edges. So the classes that occur
+at density $\frac12$ inside the sector are exactly 134~\BS{conj:peierls}. The run peaked at 728\,GB of
+host memory, about 190\,KB per skeleton state, which caps the pipeline near $K\approx4.5\cdot10^6$ on a
+900\,GB node. Unit~111, with $K=7.06\cdot10^6$, was cancelled.
+\item \textbf{The outside bound in Lean.} A period-two configuration with no window in $\Y_\star$ has
+density at most $21/43=\frac12-\frac1{86}$. This is a coupled depth-0 certificate with 5\,828 vertices and
+$\eta=-1/43$.
+\item \textbf{The block lemma and the reduction in Lean} (\cref{thm:block}). Core rounds by rank
+functions, plus one plain $\eta=0$ certificate on the final core $\Ws$, imply the conjecture. This is
+\lean{period2\_density\_half\_of\_core\_chain\_p2}, with standard axioms. No gluing, wall costs or
+restart-tolerant LPs are needed.
+\item \textbf{$\Ws$ is large.} Every class of a doubly periodic configuration survives every round.
+The roadmap's count was 1\,827 such classes: 163 of the 165, and 1\,664 outside them. The torus SAT
+sweep, still running, had found 1\,920 of the 3\,103 classes at the commit's snapshot.
+\item \textbf{A first mixed core is certified.} The 160-class proxy core comes from 559 classes: the 69,
+the 468 depth-0 neighbours of $\Y_\star$, and 29 classes of four outside phases. It is exact at depth~4,
+with $K=184\,360$. So configurations with windows in those 559 classes have density $\le\frac12$.
+\item \textbf{Skeleton growth.} Cores that are already tight grow 3--4-fold per unit of depth: the
+160-proxy has 1\,821, 6\,684 and 18\,010 up states at depths 1--3. Looser sets grow 25--30-fold: the
+402-class core has 3\,959, 101\,807 and 3\,007\,779. The full window set already has 112\,526 up states at
+depth~1.
+\item \textbf{The final LP does not split.} On the 160-proxy, 98.6\,\% of the cycle edges lie in one
+block coupled through shared letter potentials.
+\item \textbf{Cuts and gauges.} Restart-tolerant LPs fail at depth~4: $\eta=0.00104$, and $0.00055$
+coupled, where the plain LP gives 0. The pair gauge condition costs $0.0018$ at depth~4. The exact
+triple-product condition costs nothing at depths 1--3 ($1/68$, $1/77$, $1/179$, the plain values). At
+depth~4 it costs $\approx0.00096$, and depth~5 is running. Runs on genuine rows synchronize. Of 300
+random depth-4 walks, 5 never do, and on those the potential drifts by about $0.1$ per letter.
+\end{itemize}
+
+\subsection{The question, and the short answer}\label{sec:answer}
+
+The question is whether the gauge strategy is on the right track, and what else should be used to build
+large certificates such as the one on $\Ws$ under memory limits. In the gauge strategy, a sector
+certificate is cut at row-dependent columns and glued to the outside bound.
+
+The short answer has three parts.
+\begin{enumerate}[label=(\roman*)]
+\item The gauge work answers a real question correctly. The triple product is the exact price of a cut
+(\cref{prop:cutcost}). Its depth-4 gap has a diagnosable cause (\cref{lem:phase,conj:commoncause}) and
+two concrete repairs (\cref{sec:repairs}). It should be finished at depth~5 and in the phase-aligned
+form.
+\item It is not the way to beat the memory cap. Gluing lets one certify less only where outside regions
+are thick (\cref{prop:threshold}). Thin slabs of outside phase, which every phase can form, must be read
+by a joint certificate anyway. And the triple product is about $10^2$ times the plain product it prices.
+So the gauge line should become the fallback of \cref{sec:fallback}. It should be pursued only if the
+proximity spectrum (\cref{def:proximity}) is short.
+\item The main line is \emph{one certificate on $\Ws$}, built and checked without materializing it
+(\cref{sec:algorithms}), on a $\Ws$ made as small as the mathematics allows (\cref{sec:math}). The
+decisive number is the skeleton size $K(\Ws,d)$, which unit~121 is measuring. \Cref{sec:plan} keys the
+whole plan to it.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw,rounded corners=2pt,align=center,inner sep=4pt,fill=white},
+  dec/.style={draw,diamond,aspect=2.3,align=center,inner sep=1pt,fill=blue!6},
+  arr/.style={-{Stealth[length=2.2mm]},thick}]
+\node[box,fill=blue!8] (m) at (0,0) {W.1: measure $K(\Ws,d)$ for $d\le4$\\(unit 121; streaming SCC, E.3)};
+\node[dec] (d1) at (0,-1.75) {$K(\Ws,4)$?};
+\node[box,fill=done] (a) at (-5.0,-3.8) {$\lesssim4.5\cdot10^6$:\\ run unit 122 as is};
+\node[box,fill=part] (b) at (-1.5,-3.8) {$\lesssim3\cdot10^8$:\\ E.1--E.5, implicit\\ product and oracle};
+\node[box,fill=part] (c) at (2.4,-3.8) {larger: W.2--W.5,\\ shrink $\Ws$ or lower\\ the depth; re-measure};
+\node[box,fill=open] (dd) at (2.4,-6.2) {still too large:\\ C.4 fallback (gluing),\\ only if the proximity\\ spectrum is short};
+\node[box,fill=open] (g) at (6.1,-6.2) {C.1--C.3: the gauge at\\ depth 5; phase-aligned\\ and grid forms};
+\node[box,fill=done] (f) at (-3.3,-6.2) {exact $\eta=0$ on $\Ws$\\ $\Rightarrow$ the conjecture (\cref{thm:block});\\ then the Lean data step (E.6)};
+\draw[arr] (m) -- (d1);
+\draw[arr] (d1.south west) -- (a.north);
+\draw[arr] (d1.south) -- (b.north);
+\draw[arr] (d1.south east) -- (c.north);
+\draw[arr] (c.east) to[out=0,in=0,looseness=1.1] node[right,pos=0.5]{loop} (m.east);
+\draw[arr] (c.south) -- (dd.north);
+\draw[arr] (a.south) -- (f.north west);
+\draw[arr] (b.south) -- (f.north east);
+\draw[arr,dashed] (dd.west) -- (f.east);
+\draw[arr,dashed] (g.west) -- (dd.east);
+\end{tikzpicture}
+\caption{The plan in one picture. Everything is keyed to the measured skeleton size of the final core.
+The thresholds come from the memory model of \cref{tab:memory}. The gauge items (C.*) feed only the
+fallback.}
+\label{fig:tree}
+\end{figure}
+
+\subsection{How to read this note}
+
+\Cref{sec:setting} fixes definitions: runs, cuts, the gauge conditions, cores and sizes. \Cref{sec:gauge}
+assesses the gauge strategy. \Cref{sec:size} is about the size of $\Ws$ and a memory model.
+\Cref{sec:algorithms} gives memory-lean algorithms for building and checking one large certificate.
+\Cref{sec:math} gives mathematical reductions of what must be certified. \Cref{sec:fallback} states the
+gluing fallback precisely. \Cref{sec:conj} lists the conjectures and questions, and \cref{sec:plan} the
+plan with stop rules. Proofs of the propositions marked ``proved here'' are in \cref{sec:proofs}.
+Statements attributed to the repository were checked there. They are cited by unit, script or Lean name.
+
+% =====================================================================
+\section{Setting: runs, cuts, gauges, cores and sizes}\label{sec:setting}
+
+\subsection{Strips, skeletons and certificates}
+
+We use the notation of~\cite{SR,ST,BS}. $\Sigma$ is the set of 16 row-pair letters (one column of two
+rows, in both generations). $\Gamma$ is the set of 64 column letters of a three-row band. For a window
+set $W$, a \emph{$W$-configuration} is a period-two configuration all of whose pair windows lie in $W$.
+Window sets are closed under the symmetries of the square and the exchange of generations.
+
+A \emph{skeleton} $\Sk=(Q,q_0,\sigma)$ is a deterministic automaton that reads a row-pair word letter by
+letter, with a partial transition function $\sigma:Q\times\Sigma\rightharpoonup Q$. The repository's
+skeletons are the depth-$d$ extension skeletons $E_d^\uparrow\times E_d^\downarrow(W)$, possibly times a
+word automaton. We write $K=|Q|$. The \emph{product graph} $\Pp=\Pp_d(W)$ has vertices $(a,b,k,k')$ with
+$a,b\in\Gamma$ and $k,k'\in Q$. Its step edges are
+\[
+(a,b,k,k')\ \xrightarrow{\;c\;}\ (b,c,\sigma(k,\toprow c),\sigma(k',\botrow c)),
+\]
+present when the window $(a,b,c)$ lies in $W$ and both transitions are defined. An
+\emph{$\eta$-certificate} consists of three parts:
+\begin{itemize}
+\item a letter table $\varphi:Q\times\Sigma\to\Q$;
+\item vertex potentials $h$;
+\item for coupled certificates~\BS{sec:rotation}, window terms $g$.
+\end{itemize}
+They satisfy, on every step edge $e$,
+\begin{equation}\label{eq:edgeineq}
+h(t_e)\ \ge\ h(s_e)+w_\varphi(e)-\eta,\qquad
+w_\varphi(e)=\chi(b)+\varphi(k,\toprow c)-\varphi(k',\botrow c)\;(+\,g(a,b,c)).
+\end{equation}
+We write $V$ and $E$ for the numbers of product vertices and edges. In the repository's large runs,
+$V/K\approx60$ and $E/K\approx400$. For example, the A3 export has $2.2\cdot10^8$ vertices and
+$1.49\cdot10^9$ step edges at $K=3.66\cdot10^6$.
+
+\begin{definition}[runs]\label{def:run}
+Let $w$ be a row-pair word and $j$ a column. The \emph{run started at $j$} is the sequence of states
+$k_t=\sigma(q_0,w[j,t))$ for $t\ge j$, as long as it is defined. A row pair $u$ is read by two strip rows,
+$(u-1,u)$ in the bottom role and $(u,u+1)$ in the top role. Telescoping across the two needs the same run
+of $u$ in both roles (repository item B.13).
+\end{definition}
+
+\begin{definition}[cuts]\label{def:cut}
+A \emph{cut} of strip row $i$ at column $j$ restarts both runs of that strip row at $j$ from $q_0$, so the
+strip-row path starts again from the start vertex. Cuts are \emph{grid-aligned} if all strip rows are cut
+at the same columns $0,M,2M,\dots$. They are \emph{row-dependent} if the cut columns $j_i$ vary with $i$.
+A \emph{restart on death} restarts a single row pair's run when its next transition is undefined.
+\end{definition}
+
+The block lemma uses grid-aligned cuts. The gauge strategy uses row-dependent cuts. Restart-tolerant LPs
+use restarts on death. These are three different objects, and their costs differ (\cref{sec:gauge}).
+
+\begin{theorem}[block lemma; repository, in Lean]\label{thm:block}
+Let $\Ws$ be a window set with a plain (possibly coupled) $\eta$-certificate on a locally sound skeleton.
+Let $x$ be a configuration such that every strip of $x$ contains at most $B$ windows outside $\Ws$. Then
+the density of $x$ is at most $\frac12+\frac\eta2$. Together with the core counting below, for $\eta=0$
+this is \lean{period2\_density\_half\_of\_core\_chain\_p2}: core rounds from the admissible windows, each
+certified by a rank table, plus an exact $\eta=0$ certificate on the last set, imply that every
+period-two configuration has density at most $\frac12$.
+\end{theorem}
+
+In the proof, all row pairs restart on a common grid of spacing $M$. Within an $M$-block, every strip row
+is a path of the plain product. A row pair whose run dies in a block is dropped from that block's
+vertical chain, at cost $O(M)$. Deaths need windows outside $\Ws$, and there are $O(n)$ of them in an
+$n\times n$ box. So the density is at most $\frac12+\frac\eta2+C'/(2M)+O(M/n)$. Let $n\to\infty$, then
+$M\to\infty$.
+
+\subsection{Cores}
+
+\begin{definition}[core rounds, final core]\label{def:core}
+Set $W_0$ to the admissible windows. Let $W_{t+1}$ be the set of windows read by edges on directed cycles
+of the plain product $\Pp_{d_t}(W_t)$; the depth $d_t$ may vary with $t$. Each round is certified by a rank
+function $r$ on $\Pp_{d_t}(W_t)$, meaning $r(t_e)\ge r(s_e)$ on every edge, with strict inequality on
+edges that read windows outside $W_{t+1}$. The rounds stop at a fixed point $\Ws=\Ws_{(d_t)}$. If all
+$d_t=d$, we write $\Ws_d$.
+\end{definition}
+
+\begin{definition}[genuine and occurring classes]\label{def:gen}
+A class is \emph{genuine} if it occurs in a doubly periodic period-two configuration. It is
+\emph{occurring} if it occurs in some period-two configuration of the plane. We write
+$\mathrm{Gen}\subseteq\mathrm{Occ}$ for these sets of windows (all windows of the classes).
+\end{definition}
+
+The repository's lower bound is $\mathrm{Gen}\subseteq\Ws$ for every choice of depths. Torus SAT gives
+$|\mathrm{Gen}|\ge1\,920$ classes so far.
+
+\subsection{Gauge conditions for row-dependent cuts}
+
+Suppose strip row $(u,u+1)$ is cut at column $j_1$ and strip row $(u-1,u)$ at $j_2<j_1$. Row pair $u$ is
+then read by two runs. The \emph{top run} $V_1$ starts at $j_1$ and serves strip row $(u,u+1)$. The
+\emph{bottom run} $V_2$ starts at $j_2$ and serves strip row $(u-1,u)$. The letter terms no longer cancel
+on $[j_1,\infty)$. They leave the mismatch
+\begin{equation}\label{eq:mismatch}
+\Delta_u=\sum_{t\ge j_1}\big(\varphi(V_2(t),\botrow\,c_t)-\varphi(V_1(t),\toprow\,c_t)\big)
+\end{equation}
+(summed up to the next cut, with the sign of the telescoping). The cost of a row-dependent cut is the
+supremum of $\Delta_u$ over the words that occur.
+
+\begin{definition}[pair and triple gauge conditions; repository]\label{def:gauge}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+\item The \emph{pair product} reads one row-pair word with two runs of $\Sk$. Its vertices are pairs
+$(k_1,k_2)$ reachable from $(q,q_0)$ and $(q_0,q)$ for every $q$. The \emph{pair condition} asks for
+$\psi$ on its vertices with
+$\varphi(k_2,g)-\varphi(k_1,g)\le\psi(p)-\psi(p')$ on every edge $p\to p'$ that reads $g$ and lies in a
+strongly connected component.
+\item The \emph{triple product} has vertices $(v_2,v_1)$. Here $v_2$ is a vertex of the product of strip
+row $(u-1,u)$ and $v_1$ one of strip row $(u,u+1)$. An edge is a pair of step edges $e_2,e_1$ that read
+the same letter of $u$. With $s(e)\ge0$ the slack of~\eqref{eq:edgeineq}, the \emph{exact} or
+\emph{triple condition} asks for $\psi$ with
+\begin{equation}\label{eq:triple}
+\varphi(k'(e_2),g)-\varphi(k(e_1),g)-\tfrac12 s(e_2)-\tfrac12 s(e_1)\ \le\ \psi(q)-\psi(q')
+\end{equation}
+on every edge $q\to q'$ of a strongly connected component of the triple product.
+\end{enumerate}
+\end{definition}
+
+The repository solves the certificate LP with~\eqref{eq:triple} added. Its $\eta$ is the price of the
+condition. On the 69 classes this gives $1/68$, $1/77$ and $1/179$ at depths 1--3, the plain values, and
+$\approx0.00096$ at depth~4, where the plain value is 0. The depth-4 triple product has $1.74\cdot10^7$
+vertices, and its gauge rows fall in 30\,442 components.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.44cm,y=0.62cm,font=\footnotesize]
+\foreach \r/\lab in {0/{$u+1$},1/{$u$},2/{$u-1$}} {
+  \draw[gray!60] (0,\r) -- (23,\r);
+  \node[left] at (0,\r) {\lab};
+}
+\fill[red!12] (0,1.6) rectangle (6,2.4);
+\fill[red!12] (0,0.6) rectangle (9,1.4);
+\fill[red!12] (0,-0.4) rectangle (12,0.4);
+\draw[very thick,red!70!black] (6,2.5) -- (6,1.5) -- (9,1.5) -- (9,0.5) -- (12,0.5) -- (12,-0.5);
+\node[red!70!black,above] at (6,2.5) {wall};
+\draw[-{Stealth},thick,blue!70!black] (9,1.15) -- (23,1.15) node[right,font=\scriptsize] {$V_2$: bottom role, from $j_2$};
+\draw[-{Stealth},thick,green!45!black] (12,0.85) -- (23,0.85);
+\node[right,font=\scriptsize,green!35!black] at (23,0.55) {$V_1$: top role, from $j_1$};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (12,-0.8) -- (23,-0.8) node[midway,below=4pt]
+  {mismatch $\Delta_u$, \eqref{eq:mismatch}};
+\node at (3,-1.6) {outside};
+\node at (17,2.3) {sector};
+\draw[dashed] (9,-2.2) -- (9,3) node[above] {$j_2$};
+\draw[dashed] (12,-2.2) -- (12,3) node[above] {$j_1$};
+\end{tikzpicture}
+\caption{A row-dependent cut. The lines are row pairs, shaded where they are outside the sector. A
+slanted wall makes strip row $(u-1,u)$ enter the sector at $j_2$ and strip row $(u,u+1)$ at $j_1>j_2$. Row pair $u$ is then read by two runs, and their letter potentials stop
+cancelling. The pair and triple conditions bound the accumulated mismatch over cycles.}
+\label{fig:cut}
+\end{figure}
+
+\subsection{Sizes}
+
+The repository reports the size of a skeleton as $K$ (states of the row-pair skeleton, including the
+word factor). It reports the up-automaton size separately, and the product by $V$, $E$ and the number of
+cycle edges. Three ratios recur below:
+\[
+V/K\approx60,\qquad E/K\approx400,\qquad \text{host bytes}/K\approx1.9\cdot10^5\ \text{(eps3, unit 112)}.
+\]
+For an $\eta=0$ certificate the tight set is small: $|\widehat T|=101\,261$ edges out of $1.07\cdot10^9$
+cycle edges for the 165, and $141\,309$ out of $1.49\cdot10^6$ for the 160-proxy. Row generation in eps3
+converged with $3.4\cdot10^6$ rows out of $\sim5\cdot10^8$ folded ones.
+
+% =====================================================================
+\section{Assessment of the gauge strategy}\label{sec:gauge}
+
+\subsection{What the triple condition proves}
+
+\begin{proposition}[the price of a row-dependent cut; proved here]\label{prop:cutcost}
+Let $(\varphi,h)$ be an $\eta$-certificate on $\Pp$. Let $\psi$ satisfy the triple
+condition~\eqref{eq:triple} on every strongly connected component of the triple product, with range
+$R_\psi=\max\psi-\min\psi$. Let $N_3$ be the number of components of the triple product. Consider row
+pair $u$ with cut columns $j_2\le j_1$, and suppose strip rows $(u-1,u)$ and $(u,u+1)$ are plain-product
+paths on $[j_1,j_3)$. Let $S_{u-1,u}$ and $S_{u,u+1}$ be the slack sums of these paths on $[j_1,j_3)$. Then
+\[
+\Delta_u\ \le\ \tfrac12 S_{u-1,u}+\tfrac12 S_{u,u+1}+N_3\,(R_\psi+2\|\varphi\|_\infty).
+\]
+The bound does not depend on $j_3-j_1$. Each strip row's slack is claimed by its two row pairs at one
+half each, so summing over $u$ leaves every strip-row bound intact. Each row-dependent cut therefore
+costs at most $C_3:=N_3(R_\psi+2\|\varphi\|_\infty)$, plus the cost of the columns $[j_2,j_1)$ where row
+pair $u$ is read by two different certificates.
+\end{proposition}
+
+So the triple condition is the exact object, and the repository's formulation is right. The proposition
+also locates the two costs of gluing. The first is the overlap mismatch $\Delta_u$, which the triple
+condition controls. The second is the offset region $[j_2,j_1)$. There a row pair is read by the sector
+certificate in one role and by another certificate in the other. That is an interface between
+certificates (repository item B.12). Its length per row is the horizontal offset of the wall, so it is paid per unit
+length of wall, as the repository's estimate of 1--3 per row also implies.
+
+\subsection{Diagnosis of the depth-4 gap: phases of a periodic row}
+
+The repository traced the restart fakes to runs started at different columns of a periodic row. The
+skeleton then sits in different ``phases''. The following lemma makes ``phase'' precise. It separates
+the harmless case from the harmful one.
+
+\begin{lemma}[phase lemma; proved here]\label{lem:phase}
+Let $w$ be a bi-infinite row-pair word of period $p$. Define the deterministic partial map
+$T(q,i)=(\sigma(q,w_i),i+1)$ on $Q\times\Z_p$. The run started at column $j$ is the $T$-orbit of
+$(q_0,j\bmod p)$. Assume it is defined forever.
+\begin{enumerate}[label=(\roman*)]
+\item The run enters a $T$-cycle $C(j)$ after a transient of at most $Kp$ columns. The cycle has length
+$m(j)\,p$ with $1\le m(j)\le K$. Both the cycle and its length depend only on $j\bmod p$.
+\item Let $j\equiv j'\pmod p$. Then the runs from $j$ and $j'$ enter the same cycle $C$. They coincide
+from some column on if and only if $j\equiv j'\pmod{m p}$.
+\item If the runs from $j$ and $j'$ enter the same cycle, their letter-potential sums agree on every
+block of $mp$ consecutive columns after the transients. Hence, for every $t$,
+\[
+\Big|\textstyle\sum_{s<t}\big(\varphi(k_s,w_s)-\varphi(k'_s,w_s)\big)\Big|\ \le\ 2(Kp+mp)\|\varphi\|_\infty.
+\]
+\item If $C(j)\neq C(j')$, the per-letter averages $\pi(C(j))$ and $\pi(C(j'))$ of $\varphi$ may differ. The
+mismatch then grows linearly, at rate $|\pi(C(j))-\pi(C(j'))|$.
+\end{enumerate}
+\end{lemma}
+
+So there are two kinds of ``phase''.
+\begin{itemize}
+\item \emph{Phase multiplicity} ($m>1$, case~(ii)). This is the orbit having a multiple of the word's
+period. It is \emph{harmless for the gauge}: by~(iii) the mismatch stays bounded.
+\item \emph{Phase splitting} (case~(iv)). Here runs from different residues modulo $p$ end in different
+$T$-cycles. Only this can produce drift.
+\end{itemize}
+The repository observes two things that fit. On genuine rows, runs from every rotation enter cycles with
+the same $\varphi$ per letter, so case~(iv) occurs with $\pi(C(j))=\pi(C(j'))$. A few depth-4 random
+walks drift by about $0.1$ per letter. That is case~(iv) with unequal averages, on words not yet known to
+be rows of any configuration.
+
+\begin{conjecture}[common cause]\label{conj:commoncause}
+Decompose the optimal dual of the depth-4 triple-gauge LP on the 69 classes into cycles. The positive
+mass lies on triple-product cycles whose two $u$-runs end in different $T$-cycles of their common
+periodic word (\emph{phase-split} cycles). Likewise, the optimal dual of the depth-4 restart LP (where
+$\eta=0.00104$) is supported on strip-row cycles that pair runs started at different residues. Neither
+dual charges cycles whose runs lie on a common $T$-cycle.
+\end{conjecture}
+
+The near-equality of the two numbers ($0.00096$ and $0.00104$) is the reason to suspect one cause. The
+test is cheap. Both LPs have been solved, and classifying a dual cycle needs only the two runs on one
+periodic word.
+
+\subsection{Two repairs}\label{sec:repairs}
+
+\paragraph{Phase-aligned (delayed) cuts.} The proof may place a cut anywhere after the column where it
+is forced. In a region whose rows all have a common horizontal period $p$, fix a residue $r$. Delay
+every cut to the first column after its forced position that is congruent to $r\pmod p$. Then the two
+runs of every row pair start at congruent columns. By \cref{lem:phase}(ii) they enter the same $T$-cycle,
+and by~(iii) their mismatch is bounded. Each delay costs at most $p$ cells per cut, read by the
+neighbouring certificate or charged directly. A single residue is needed because a strip row's cut
+restarts both of its row pairs, so the alignment must hold for both neighbours at once.
+
+\begin{corollary}[periodic regions; proved here]\label{cor:periodic}
+In a region where all row pairs are periodic with a common period $p\le P$, cuts aligned to one residue
+class modulo $p$ cost at most $4KP\|\varphi\|_\infty+P$ each. This bound needs no gauge LP.
+\end{corollary}
+
+The worst-case constant is large, since $K$ is in the millions at depth~4. What matters for gluing is
+the actual transient. The repository measures synchronization medians of 3--10 letters at depths 1--4,
+so the operative cost is a few times $p\|\varphi\|_\infty$.
+
+This covers cuts inside thick periodic outside phases, which is where the repository wants to make
+them (repository item B.11). It does not cover rows of positive-entropy regions. Ground states of the sector have
+positive entropy, so they have non-periodic rows. For those the right notion is synchronization.
+
+\begin{definition}[synchronization on a language]\label{def:sync}
+Let $\Lambda$ be a factor-closed set of row-pair words. $\Sk$ is \emph{$L$-synchronizing on $\Lambda$}
+if for every $xy\in\Lambda$ with $|y|\ge L$, the states $\sigma(q_0,xy)$ and $\sigma(q_0,y)$ are equal
+whenever both are defined.
+\end{definition}
+
+\begin{proposition}[proved here]\label{prop:sync}
+If $\Sk$ is $L$-synchronizing on the row language $\Lambda_R$ of a region $R$, then every row-dependent
+cut inside $R$ has overlap mismatch $|\Delta_u|\le2L\|\varphi\|_\infty$.
+\end{proposition}
+
+\begin{conjecture}[sector rows synchronize]\label{conj:sync}
+Let $\Lambda_G$ be the set of row-pair words of $G$-configurations, $G$ the 134 ground-state classes.
+There is an $L$ such that the depth-4 skeleton of $\Y_\star$ is $L$-synchronizing on $\Lambda_G$.
+\end{conjecture}
+
+Synchronizing automata are a classical subject~\cite{Volkov08}. In symbolic dynamics the corresponding
+objects are synchronizing (``magic'') words of sofic presentations~\cite{LindMarcus}. The evidence for
+the conjecture is that the 69 genuine witness rows and all 47 live primitive words of period at most 5
+synchronize. The evidence against is the 5 non-synchronizing walks out of 300 at depth~4. The test is
+whether those walks' row-pair words occur in $G$-configurations. Look for a large torus or a large
+block that contains them, by SAT as in \code{genuine\_classes.py}. If they do not occur, replace
+$\Lambda_G$ in the LP by a regular over-approximation. One choice is the words accepted by a deeper
+extension automaton $E_D(G)$ on row pair $u$ alone. Then re-solve the triple LP on the product with that
+factor.
+
+\paragraph{Cuts on a common grid.} The second repair avoids desynchronized runs altogether. Within a band
+of strip rows that use one certificate, cut on the block lemma's common grid. The two runs of a shared
+row pair are then the same run, and the triple condition is automatic. What remains are switches between
+\emph{different} certificates at horizontal interfaces. There the two skeletons start together.
+
+\begin{proposition}[grid gluing; proved here]\label{prop:grid}
+Let $c_1,\dots,c_r$ be uncoupled certificates with $\eta_{c}\le0$, on locally sound skeletons $\Sk_c$
+with window sets $W_c$. Assume one of the following for each ordered pair $(c,c')$:
+\begin{itemize}
+\item a \emph{synchronized interface potential}: a function $\psi$ on the synchronized pair product,
+with $\varphi_c(k,g)-\varphi_{c'}(k',g)\le\psi(p)-\psi(p')$ on its strongly connected components. The
+vertices of that product are the pairs
+$\big(\sigma_c(q_0^c,y),\,\sigma_{c'}(q_0^{c'},y)\big)$ over words $y$ that both skeletons accept;
+\item the same with half-slacks, on the synchronized triple product.
+\end{itemize}
+Let $x$ admit an assignment of certificates to (strip row, $M$-block) cells. Each cell's band windows
+must lie in its certificate's window set, except for at most $B$ bad cells in each strip row, with $B$
+independent of $M$. Then the density of $x$ is at most $\frac12$.
+\end{proposition}
+
+So on a grid, \emph{horizontal} interfaces cost $O(1)$ per block and vanish in the limit. The
+synchronized pair product is a subset of the repository's pair product, which is reachable from all
+$(q,q_0)$ and $(q_0,q)$, so its condition is weaker. \emph{Vertical} interfaces, on the other hand, can
+sit only at grid columns. A strip row's cell is $M$ columns long and must lie in one certificate's window
+set. So the grid form glues horizontally layered configurations for free. It cannot glue across vertical
+walls, and that is where row-dependent cuts, and hence the triple condition, are unavoidable. Coupling
+adds a further restriction: the coupling terms $g$ cancel only if every window gets the same $g$ in all
+eight frames, so an atlas of coupled certificates must share $g$.
+
+\subsection{What gluing can buy: the thickness threshold}
+
+Gluing a sector certificate to the outside bound must pay for every interface. The repository's crude
+accounting (repository item B.11) uses three kinds of cells:
+\begin{itemize}
+\item deep sector cells, read by the sector certificate ($\eta=0$);
+\item cells within distance $r$ of an outside window, read by the coupled full-set certificate
+($\eta_W$);
+\item outside cells, read by the outside certificate (margin $\mu$, here $1/43$).
+\end{itemize}
+Every run end costs at most $C$.
+
+\begin{proposition}[thickness threshold; after the repository's B.11]\label{prop:threshold}
+In this accounting, a slab of outside phase of thickness $t$ between sector regions pays for itself if
+$t\ge T^\ast=2(2r\eta_W+C)/\mu$. Even with free cuts ($C=0$), $T^\ast_0=4r\eta_W/\mu$. With $r=5$,
+$\eta_W=1/31$ and $\mu=1/43$, this is $T^\ast_0\approx28$. With the best conceivable outside margin
+$\mu=1/10$ (the densest known outside phase has density $9/20$), $T^\ast_0\approx6.5$.
+\end{proposition}
+
+Cuts cost 1--3 today, against $2r\eta_W\approx0.32$. So the gauge work attacks the larger term, and
+success would bring $T^\ast$ from about $120$--$200$ down toward about 30. It cannot bring it below
+$T^\ast_0$. That term is set by the shallow full-set certificate used near interfaces, not by cuts.
+
+\begin{definition}[proximity spectrum]\label{def:proximity}
+For an outside class $c$, let $\rho(c)$ be the least distance between a window of class $c$ and a window
+of $\Y_\star$ in a period-two configuration ($\infty$ if there is none). The \emph{proximity spectrum} is
+the distribution of $\rho$ over the outside classes.
+\end{definition}
+
+A glued proof still needs a joint certificate on
+$J_T=\Y_\star\cup\{c:\rho(c)\le T^\ast+r\}$, because slabs thinner than $T^\ast$ must be read through. So
+gluing helps exactly when $\core(J_T)$ is much smaller than $\Ws$. That is a measurable question. For
+each outside class and each $\ell\le40$, ask a torus SAT instance for a window of the class at distance
+$\ell$ from a $\Y_\star$ window. This reuses \code{genuine\_classes.py} with a second assumption.
+
+\subsection{Verdict}
+
+\begin{enumerate}
+\item \textbf{The formulation is right.} The triple product with shared half-slacks prices a cut exactly
+(\cref{prop:cutcost}). It is free at depths 1--3. Its depth-4 gap probably comes from phase splitting,
+which delayed cuts avoid on periodic rows (\cref{lem:phase,cor:periodic}). On non-periodic rows the
+question is synchronization (\cref{conj:sync}).
+\item \textbf{The depth-5 run and the phase-aligned form should finish} (items C.1--C.2). Classifying the
+depth-4 dual (\cref{conj:commoncause}) costs minutes and will say which repair applies.
+\item \textbf{It does not solve the memory problem.} The triple product is about $10^2$ times the plain
+product of the same set ($1.74\cdot10^7$ triple vertices against $\approx1.6\cdot10^5$ numbered product
+vertices for the 69 at depth~4). Gluing still needs a joint certificate on everything that can occur
+within about $T^\ast$ of the sector. Every outside phase that can form thin slabs next to the sector is
+in that set.
+\item \textbf{Keep it as the fallback.} It is worth more only if the proximity spectrum is short, that
+is, if few outside classes can come within about 30 rows of the sector. Measure that (W.6) before
+investing further.
+\end{enumerate}
+
+% =====================================================================
+\section{How large is \texorpdfstring{$\Ws$}{W*}, and what decides feasibility}\label{sec:size}
+
+\subsection{Monotonicity, lifting and a sandwich}
+
+\begin{proposition}[monotonicity of cores; proved here]\label{prop:monotone}
+$\Cyc_d$ is monotone in the window set, and nonincreasing in the depth:
+\[
+W\subseteq W'\ \Rightarrow\ \Cyc_d(W)\subseteq\Cyc_d(W'),
+\qquad
+\Cyc_{d+1}(W)\subseteq\Cyc_d(W).
+\]
+Hence $\Ws_{d+1}\subseteq\Ws_d$. Also, $\Ws$ computed with depth sequence $(d_t)$ is contained in
+$\Ws_{\min_t d_t}$.
+\end{proposition}
+
+\begin{proposition}[lifting along skeleton homomorphisms; proved here]\label{prop:lift}
+Let $\pi:Q'\to Q$ map the start state to the start state. Suppose that whenever $\sigma'(q',g)$ is
+defined, so is $\sigma(\pi q',g)$, and $\pi\sigma'(q',g)=\sigma(\pi q',g)$. Then every $\eta$-certificate
+$(\varphi,h,g)$ on $\Pp(W,\Sk)$ lifts to the $\eta$-certificate
+$(\varphi\circ\pi,\ h\circ\pi_\Pp,\ g)$ on $\Pp(W,\Sk')$, where
+$\pi_\Pp(a,b,k,k')=(a,b,\pi k,\pi k')$. In particular, the optimal $\eta$ cannot increase under refinement
+of the skeleton.
+\end{proposition}
+
+Truncating a depth-$(d+1)$ extension state to depth $d$ need not give the depth-$d$ state on the same
+word. So, to lift across depths, run the deeper skeleton jointly with the shallower one. The joint run
+projects homomorphically onto both, and the repository's carry-over ``along the joint run of the two
+skeletons'' is this construction. Its reachable part is usually little larger than the deeper skeleton.
+That should be measured (W.4).
+
+\begin{proposition}[core sandwich; proved here]\label{prop:sandwich}
+For every depth sequence, $\mathrm{Gen}\subseteq\Ws$. Put $\Ws_\infty=\bigcap_d\Ws_d$. Then
+\[
+\mathrm{Gen}\ \subseteq\ \Ws_\infty\ \subseteq\ \mathrm{Occ}.
+\]
+\end{proposition}
+
+The right inclusion is a compactness argument. A cycle of $\Pp_d(\Ws_d)$ through a window yields a
+horizontally infinite band of height $2d+3$ in which every window is admissible. The centre cell of a
+pair window has no hidden neighbours, so admissibility makes Conway's rule hold exactly at every interior
+cell. As $d\to\infty$, König's lemma gives a configuration of the plane. Classes in
+$\mathrm{Occ}\setminus\mathrm{Gen}$ would be classes that occur only aperiodically. For general
+two-dimensional finite-type systems these exist~\cite{Berger,Robinson}, so equality on the left is a real
+question, not a formality.
+
+\begin{question}\label{q:sandwich}
+Is $\Ws_d=\mathrm{Gen}$ for some finite $d$? Failing that, how fast does $|\Ws_d\setminus\mathrm{Gen}|$
+decrease with $d$?
+\end{question}
+
+The question is practical. Core rounds need only strongly connected components, with no LP. Their
+memory is $O(V)$ in a streaming implementation (\cref{sec:scc}). So depths 5 and 6 are affordable for
+rounds even where they are not for the final certificate (W.2).
+
+\subsection{A growth model, and the dichotomy}
+
+Let $U_d(W)$ be the number of up-automaton states at depth $d$, and $g_d=U_{d+1}/U_d$ the growth
+factor. The repository's measurements give two regimes:
+\begin{itemize}
+\item \emph{tight}: $g_1\approx3.7$, $g_2\approx2.7$ on the 160-proxy core;
+\item \emph{loose}: $g_1\approx26$, $g_2\approx30$ on the 402-class depth-2 core.
+\end{itemize}
+The full window set has $U_1=112\,526$. The following is extrapolation, not data. It brackets what unit
+121 will find.
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+regime & $U_1(\Ws)$ & $U_4(\Ws)$ & consequence for $K(\Ws,4)$\\
+\midrule
+tight, $g\approx3.5$ & $4\cdot10^3$--$10^5$ & $2\cdot10^5$--$5\cdot10^6$ & feasible with E.1--E.5, maybe as is\\
+loose, $g\approx28$ & $4\cdot10^3$--$10^5$ & $10^8$--$2\cdot10^9$ & beyond one node; needs W.2--W.5\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{conjecture}[tight final core]\label{conj:tight}
+Final cores are tight. More precisely, $g_d(\Ws_d)\le5$ for $d=1,2,3$, so $U_4(\Ws_4)\le10^7$ and $K(\Ws_4,4)\le10^8$.
+\end{conjecture}
+
+The heuristic for it: looseness comes from row pairs with many extensions, and core rounds remove windows
+that lie on no cycle. The 160-proxy, itself a core, is tight. The 402-class set was a depth-2 core
+evaluated at depth 3, so it was not yet a fixed point at the depth where it grew. Against the conjecture:
+$\Ws$ contains more than 1\,664 outside classes from many phases. Phases share classes with the sector's
+neighbours, so their extension sets may multiply.
+
+\subsection{A memory model}\label{sec:memmodel}
+
+The certificate is a small object. Its unknowns are $\varphi$ ($16K$ numbers), $h$ ($V$ numbers) and,
+when coupled, $g$ (one per window). The product graph is a function of the transition tables
+($16K$ entries per skeleton direction), the window table ($64^3$ bits) and a vertex index. Storing edges
+explicitly costs a factor $E/V\approx7$ over storing vertices, and the current pipeline adds large
+constant factors on top. It builds a host-side sparse matrix, folds it, and makes several copies.
+\Cref{tab:memory} estimates bytes per skeleton state from the ratios of \cref{sec:setting}.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.3cm}rrr@{}}
+\toprule
+representation & bytes per state & cap, 900\,GB host & cap, one 141\,GB GPU\\
+\midrule
+current eps3 pipeline, explicit product and folded LP (unit 112, measured) & $1.9\cdot10^5$ & $4.7\cdot10^6$ & --\\
+explicit int32 edge arrays, matrix-free operator ($\approx20$\,B per edge; \code{StripOperator}) & $\approx8\cdot10^3$ & $1.1\cdot10^8$ & $1.8\cdot10^7$\\
+implicit product: tables, $h$, minimal perfect hash, SCC labels ($\approx40$\,B per vertex) & $\approx2.5\cdot10^3$ & $3.6\cdot10^8$ & $5.6\cdot10^7$\\
+implicit product plus PDHG duals on every edge (4\,B per edge) & $\approx4\cdot10^3$ & $2.2\cdot10^8$ & $3.5\cdot10^7$\\
+implicit product plus duals on a row-generated set ($\sim1\,\%$ of edges) & $\approx2.6\cdot10^3$ & $3.5\cdot10^8$ & $5.4\cdot10^7$\\
+\bottomrule
+\end{tabular}
+\caption{Memory per skeleton state for representations of the same certificate problem. These are
+order-of-magnitude estimates from $V/K\approx60$ and $E/K\approx400$; only the first row is measured.
+Device figures assume an H200 with 141\,GB~\cite{H200}. The SYM fold (generation swap and vertical flip,
+about $4\times$ fewer rows and columns) divides all rows further if it is kept in the implicit form.}
+\label{tab:memory}
+\end{table}
+
+So representation alone moves the cap by a factor of 25 to 75. That covers the tight regime of
+\cref{conj:tight}. It does not cover the loose regime, which is why \cref{sec:math} matters.
+
+Time is not the constraint at these sizes. A streaming integer Bellman--Ford sweep over $E\approx400K$
+edges at $K=10^8$ is $4\cdot10^{10}$ relaxations. That is seconds on a GPU and tens of seconds on a large
+CPU node. The repository's checks have needed 157--287 sweeps.
+
+% =====================================================================
+\section{Building one large certificate under memory limits}\label{sec:algorithms}
+
+The aim is a pipeline whose memory is $O(V)$ plus small tables. It should need no step that holds all
+edges at once. Each step below is exact or is checked exactly at the end. None of them changes the
+mathematics.
+
+\subsection{The implicit product}\label{sec:implicit}
+
+\begin{definition}[implicit product]\label{def:implicit}
+An \emph{implicit product} for $(W,\Sk)$ consists of four parts:
+\begin{itemize}
+\item the transition table $\sigma$ (int32, $16K$ entries for each of $E^\uparrow$, $E^\downarrow$ and the
+word factor, or one table for their reachable product);
+\item the window bitmap $W\subseteq\Gamma^3$;
+\item the list of reachable vertex keys $(a,b,k,k')$;
+\item an index $\iota$ from keys to $\{0,\dots,V-1\}$.
+\end{itemize}
+The successors of a vertex are generated on demand. For each $c\in\Gamma$ with $(a,b,c)\in W$ and both
+transitions defined, the successor is $\iota(b,c,\sigma(k,\toprow c),\sigma(k',\botrow c))$.
+\end{definition}
+
+The vertex set is closed under steps, because it is the reachable set. So $\iota$ need not test
+membership, and a minimal perfect hash function suffices. BBHash builds one for $10^{10}$ keys in minutes
+at 3.7 bits per key~\cite{BBHash}. Alternatively, sort keys by $(k,k')$ and store block offsets. Either
+way the index costs well under a byte per vertex. Successor generation is a table lookup per letter. It
+runs at memory bandwidth on a GPU, one thread per (vertex, letter). It should keep the SYM fold
+(generation swap and vertical flip), with keys canonicalized to orbit representatives.
+
+\begin{proposition}[block-triangular structure; proved here]\label{prop:blocktri}
+Let $[q]$ be the strongly connected component of $q$ in the transition graph of $\Sk$, ordered by
+reachability. Every product edge $(a,b,k,k')\to(b,c,\sigma k,\sigma k')$ satisfies $[k]\preceq[\sigma k]$
+and $[k']\preceq[\sigma k']$. Hence:
+\begin{enumerate}[label=(\roman*)]
+\item every strongly connected component of $\Pp$ lies in one block
+$B_{X,Y}=\{(a,b,k,k'):[k]=X,\ [k']=Y\}$;
+\item in any linear extension of the product order on pairs $(X,Y)$, the edge set is block upper
+triangular;
+\item on cycle edges, the certificate LP couples blocks only through letter potentials: block $(X,Y)$
+uses $\varphi$ on $X$ in the top role and on $Y$ in the bottom role.
+\end{enumerate}
+\end{proposition}
+
+Part~(iii) explains the repository's observation that ``the final LP does not split''. The \emph{role
+graph}, with an edge $X$--$Y$ for every block that carries a cycle, is essentially connected, since sector
+row pairs stack on one another. Parts~(i) and~(ii) still allow every step that does not solve the LP to
+run out of core:
+\begin{itemize}
+\item strongly connected components;
+\item Bellman--Ford;
+\item the exact check;
+\item pricing (\cref{sec:pricing}).
+\end{itemize}
+Each processes blocks in topological order and keeps the current block plus the potentials of earlier
+blocks' boundary vertices. They are also the natural unit of distribution across GPUs or nodes. Blocks of
+one antichain are independent.
+
+\subsection{Strongly connected components without the edge list}\label{sec:scc}
+
+The SCC\_ONLY reduction, the core rounds (rank functions are topological indices of the condensation) and
+the cycle-edge count all need the components of $\Pp$. Three algorithms work on an implicit graph:
+\begin{itemize}
+\item Pearce's variant of Tarjan's algorithm~\cite{Tarjan,Pearce16}, which needs $V(1+3w)$ bits of
+storage, $w$ the word size;
+\item forward--backward divide and conquer~\cite{FHP00};
+\item the BFS-and-colouring Multistep method~\cite{SRM14}.
+\end{itemize}
+The last two parallelize, and they need only successor and predecessor generation. Predecessors are
+generated by inverting $\sigma$ per letter, with a CSR table of size $16K$. By \cref{prop:blocktri} one
+can first compute the components of $\Sk$ (size $K$) and then treat each block separately.
+
+\subsection{Exact verification by streaming}
+
+\begin{proposition}[the check is a longest-path computation; standard]\label{prop:check}
+Let $D$ be a common denominator of $\varphi$, $g$ and $\eta$. Set $\tilde w(e)=D(w_\varphi(e)-\eta)\in\Z$. An
+$\eta$-certificate with this $\varphi$ exists if and only if the integer-weighted graph $(\Pp,\tilde w)$ has
+no positive cycle. In that case Bellman--Ford from the start vertex terminates with integer potentials
+$\tilde h$ of absolute value at most $(V-1)\max|\tilde w|$, and $h=\tilde h/D$ satisfies~\eqref{eq:edgeineq}.
+\end{proposition}
+
+The repository's independent checks (\code{strip\_bf\_check.py}) already do this over all step edges,
+with numpy. Making them implicit and blockwise costs 8\,bytes per vertex for $\tilde h$. Check that
+$(V-1)\max|\tilde w|<2^{63}$. With $D=2^{26}$ and $V\approx10^{9}$ this needs $\max|w|\lesssim100$.
+Otherwise use 128-bit integers. This check is what certifies, so everything upstream can be floating
+point, heuristic and approximate.
+
+\subsection{Finding \texorpdfstring{$\varphi$}{phi} without the full LP}\label{sec:pricing}
+
+The current eps3 runs phase~1, an $\epsilon$-interior first-order solve, on all rows. It then restricts
+to a candidate set $C$, with under 1\,\% of the folded rows for A3, by row generation. Only phase~1
+needs every row. Three changes remove it.
+
+\paragraph{Warm starts by lifting.} By \cref{prop:lift}, a certificate on a coarser skeleton lifts
+exactly. Natural warm starts for $\Ws$:
+\begin{itemize}
+\item the depth-3 certificate on $\Ws$, lifted along the joint run, which has $\eta_3>0$ but is close;
+\item the $\Y_\star$ certificate and the 160-proxy certificate, carried along the joint run.
+\end{itemize}
+A warm start is used only to seed $C$ with the rows of small slack. It need not be feasible.
+
+\paragraph{Oracle-driven row generation.}
+\begin{algorithm}[oracle row generation]\label{proc:rowgen}
+\leavevmode
+\begin{enumerate}
+\item Seed $C$ with the edges of slack below $\theta$ at the warm start, found by one streaming pass.
+\item Solve the restricted LP on $C$ by eps3 phases 2--3, keeping $h$ only on the vertices touched by
+$C$.
+\item With the resulting $\varphi$ and $\eta$, run Howard's policy iteration for the maximum mean cycle on
+the implicit graph~\cite{CCGMQ,Dasdan}. If the maximum mean is at most $\eta$, go to step~4. Otherwise add
+the edges of every positive cycle found (one or more per block) to $C$ and go to step~2.
+\item Run exact rounding on $\widehat T$ and the exact streaming check of \cref{prop:check}.
+\end{enumerate}
+\end{algorithm}
+
+Memory is $O(V)$ for the oracle plus $O(|C|)$ for the LP. The repository's experience fits: phase~2 on
+$3.4\cdot10^6$ rows certified $\Y_\star$ (unit 112), and its tight set has $10^5$ rows.
+
+\paragraph{Cycle generation (Dantzig--Wolfe).} Eliminating $h$ turns the certificate LP into a
+semi-infinite LP in $(\varphi,\eta)$: the mean of $w_\varphi$ is at most $\eta$ on every cycle.
+
+\begin{proposition}[the master and the pricing problem; proved here]\label{prop:dw}
+The LP dual to~\eqref{eq:edgeineq} maximizes the mean excess over normalized circulations on $\Pp$ whose
+top and bottom (state, letter) counts agree. These are the fakes. By flow decomposition, its restriction
+to a pool $\mathcal C$ of cycles is the master
+\[
+\max\ \sum_{C\in\mathcal C}\lambda_C\,\chi(C)\quad\text{s.t.}\quad\sum_C\lambda_C|C|=1,\quad
+\sum_C\lambda_C\big(\mathrm{top}_C(q,g)-\mathrm{bot}_C(q,g)\big)=0\ \ \forall(q,g),\quad\lambda\ge0.
+\]
+The optimal duals of the master are a letter table $\varphi$ and a level $\eta$. A cycle has positive
+reduced cost if and only if its mean of $w_\varphi$ exceeds $\eta$. So pricing is the maximum-mean-cycle
+problem on the implicit product with weights $w_\varphi$. If no cycle prices out, $(\varphi,\eta)$ is
+optimal, and Bellman--Ford supplies $h$.
+\end{proposition}
+
+This is Dantzig--Wolfe decomposition~\cite{DantzigWolfe}, equivalently Kelley's cutting planes on the
+primal~\cite{Kelley}. Its master has one row per (state, letter) touched by the pool. For coupled
+certificates it also has one row per window orbit. At the optimum, the pool cycles lie on the tight set, which has about
+$10^5$ edges for the 165. Column generation tails off, especially
+on degenerate problems like this one, where $\eta=0$ is attained on a large face. The standard remedies
+apply: stabilization by a box or penalty around the current duals~\cite{duMerle}, interior-point duals in
+the master~\cite{GGM}, and adding many cycles per round, one per block and per policy-graph
+component~\cite{LubbeckeDesrosiers}. Pricing decomposes by blocks (\cref{prop:blocktri}), so it is
+embarrassingly parallel.
+
+\paragraph{Which to use.} Use oracle row generation first, because it reuses eps3 and the exact rounding.
+Keep cycle generation as the fallback if $|C|$ grows past device memory. The two share the oracle, the
+warm starts and the exact check.
+
+\subsection{Other engineering}
+
+\begin{itemize}
+\item \textbf{Precision.} First-order phases can run in float32 with float64 accumulation. Exactness
+comes from rounding on $\widehat T$ and the integer check, not from the solver.
+\item \textbf{Multi-GPU first-order solves.} If $C$ must be large, PDHG on several devices partitions rows
+by block. GPU first-order LP solvers are now standard~\cite{LY25,LPY25,PDLP25}.
+\item \textbf{Build.} The skeleton build (C, \code{ext\_automaton2.c}) is already lean. The product build
+should write keys in sorted runs to disk, never edges, and build $\iota$ from the runs.
+\item \textbf{Bonus edges.} Unit 112's bonus certificate puts slack $\ge$ bonus on every non-ground-state
+window edge, which is 37\,\% of window edges there. With slack bounded away from zero, a floating-point
+pass with rigorous error bounds~\cite{NeumaierShcherbina} can discharge those edges, and exact
+arithmetic is needed only near $\widehat T$. This saves time rather than memory.
+\end{itemize}
+
+\subsection{The Lean data step at scale}
+
+The reduction in Lean needs a numbered certificate on $\Ws$. The kernel cannot \code{decide} a
+certificate of the 160-proxy's size, $1.6\cdot10^6$ vertices, in one declaration. The repository's A3
+estimate is about 400 CPU-hours of sharded kernel checking for $1.8\cdot10^8$ vertices. Linear scaling
+puts a certificate with $K=10^8$ at roughly $10^4$ CPU-hours. That is large, but within an HPC
+allocation. Three options:
+\begin{enumerate}
+\item \textbf{Sharded kernel checks with standard axioms} (the current route). Reduce data by letting the
+checker regenerate successors from the skeleton tables, which are already in Lean for local soundness.
+The certificate is then $(\varphi,h,g)$ only, at the price of more kernel work per edge.
+\item \textbf{A verified external checker.} \code{cake\_lpr} checks SAT proofs with a checker verified
+down to machine code~\cite{TanHeuleMyreen}. A strip-certificate checker in the same style would accept
+the implicit product and the integer potentials. Large computer-assisted proofs have used verified
+checkers this way~\cite{HKM16,BHMN22}.
+\item \textbf{\code{native\_decide}.} It is fast, but it adds a trusted compiler axiom, so it is not
+acceptable for the final theorem.
+\end{enumerate}
+Recommendation: build the implicit pipeline so that its exact check and the Lean shards read the same
+files. Decide between options 1 and 2 when $K(\Ws)$ is known.
+
+% =====================================================================
+\section{Mathematical reductions of what must be certified}\label{sec:math}
+
+The cost of the final certificate is roughly $K(\Ws,d)$. It can be lowered in three ways: shrink $\Ws$,
+lower the depth $d$, or lower the number of LP unknowns that must be optimized, as opposed to merely
+checked. This section takes them in turn and then records what not to retry.
+
+\subsection{Shrink \texorpdfstring{$\Ws$}{W*}: deeper core rounds}\label{sec:deeper}
+
+By \cref{prop:monotone}, deeper rounds give a smaller final core. By \cref{prop:sandwich}, no amount of
+depth goes below $\mathrm{Gen}$. Rounds are cheap compared with certificates. A round needs the
+strongly connected components of $\Pp_{d}(W_t)$ and a rank table, both $O(V)$ in a streaming
+implementation, and no LP. So:
+\begin{enumerate}
+\item compute $\Ws_d$ for $d=4,5,6$ by streaming SCC (\cref{sec:scc}), recording $|\Ws_d|$ and
+$U_d(\Ws_d)$;
+\item finish the genuine sweep (1\,920 of the 3\,103 classes found so far) to bound $|\mathrm{Gen}|$ from below;
+\item for each class in $\Ws_6\setminus\mathrm{Gen}$, search larger tori and shears. A class that keeps
+surviving rounds but has no doubly periodic witness is a candidate for $\mathrm{Occ}\setminus\mathrm{Gen}$
+and deserves a closer look (\cref{q:sandwich}).
+\end{enumerate}
+The final certificate may then use $\Ws_6$ at depth 4, by \cref{prop:monotone}. This combines the small
+set of a deep round with the moderate skeleton of the certificate depth.
+
+\subsection{Lower the depth: coupling and words at depth 3}\label{sec:depth3}
+
+Two facts from the repository suggest that depth~4 is more than the sector needs once other levers are
+used:
+\begin{itemize}
+\item coupling (rotation and flip columns) closed the vertical fakes of \cls{0caed} and \cls{03512} at
+depth~4, one depth earlier than without coupling;
+\item a two-word factor $\mathrm{AC}\{\code{5555},\code{aaaa}\}$ replaced depth~5 for \cls{0db6d}.
+\end{itemize}
+Against this, the 69 classes coupled at $(3,3)$ still have $\eta=0.0038$, and at $(4,3)$ coupled
+$0.00166$.
+
+\begin{conjecture}[coupled depth three suffices with words]\label{conj:depth3}
+There is a finite set $F$ of row-pair words, closed under the symmetries that preserve horizontal strips,
+such that the coupled LP of $\Y_\star$ on $E_3^\uparrow\times E_3^\downarrow\times\mathrm{AC}(F)$ has
+$\eta=0$. The same then holds for $\Ws$ with a possibly larger $F$.
+\end{conjecture}
+
+On a loose $\Ws$ this would save a factor $g_3\approx25$--$30$ in skeleton size. The test follows the
+\cls{0caed} decoding, which the repository has already run:
+\begin{enumerate}
+\item decompose the coupled $(3,3)$ dual of the 69 into cycles;
+\item list the shortest row-pair words whose top and bottom frequencies differ;
+\item close the list under the strip symmetries and add it as a factor;
+\item re-solve.
+\end{enumerate}
+\emph{Stop rule:} two refinement rounds that do not halve $\eta$. The fakes are then vertical, and words
+cannot see them.
+
+\subsection{Fewer unknowns: lift and correct}\label{sec:liftcorrect}
+
+\Cref{prop:lift} makes a depth-3 certificate a valid warm start at depth 4, run jointly. Its defect is
+exactly the depth-3 fake. Depth~4 removes that fake, so one expects the correction to be needed only near
+the fake's support.
+
+\begin{conjecture}[local correction]\label{conj:local}
+Let $\varphi_3$ be an optimal depth-3 certificate of the 69 classes, lifted to the joint run
+$J=E_4\times E_3$. There is an exact $\eta=0$ certificate at depth~4 of the form
+$\varphi_4=\varphi_3\circ\pi+\delta$, with $\delta$ supported on at most 10\,\% of the (state, letter)
+pairs of $J$. Moreover, those pairs lie within bounded graph distance of the lift of the depth-3 fake's
+support.
+\end{conjecture}
+
+The test is small: solve $\min\|\varphi_4-\varphi_3\circ\pi\|_1$ subject to $\eta=0$ on the 69 at depth~4,
+where exact certificates already exist. If the conjecture holds, the LP for $\Ws$ at depth~4 has unknowns
+$\delta$ on a small set. The full product is needed only through the oracle of
+\cref{proc:rowgen}. That is the configuration in which memory is $O(V)$ and the LP is small.
+
+\subsection{What not to retry}\label{sec:noretry}
+
+\begin{observation}[adaptive depth by skeleton design]\label{obs:adaptive}
+An LP certificate must hold on every path of its product, not only on the paths a proof uses. Hence:
+\begin{enumerate}[label=(\alph*)]
+\item A skeleton component that can read arbitrarily long stretches of sector windows must, on those
+stretches, reject what a sector skeleton rejects. Otherwise the sector's own fakes reappear. This is
+what the hybrid skeletons show: $1/18$ at depth~1 on all windows, with the fake inside $\Y_\star$.
+\item Resets of a tier depend on a row pair's own word, as they must for telescoping. So adjacent row
+pairs reset at different columns, and the product contains desynchronized pairs. These are the restart
+fakes ($0.00104$ uncoupled and $0.00055$ coupled at depth~4).
+\item Restarts on a common grid avoid (b), but they are a device of the proof (\cref{thm:block}), not a
+feature of a skeleton.
+\end{enumerate}
+So depth cannot be lowered locally by skeleton design. The ways to lower it are global: coupling, words,
+and lifting (\cref{sec:depth3,sec:liftcorrect}). The tier measurements agree: $33\times$ for the reset
+tier F.2, $133\times$ for the localized two-tier B.5.
+\end{observation}
+
+The repository has already closed several other lines, and this note does not reopen them:
+\begin{itemize}
+\item letter-only or sliding-window potentials ($3/49$, $1/27$, $1/73$ against 0 at depth~4);
+\item colour refinement ($1.001\times$);
+\item series reduction as a default;
+\item minimizing skeletons by language equivalence, which drops memory that $\varphi$ needs.
+\end{itemize}
+
+% =====================================================================
+\section{The gluing fallback, stated precisely}\label{sec:fallback}
+
+If $\Ws$ stays beyond reach after the reductions of \cref{sec:math} and the pipeline of
+\cref{sec:algorithms}, the remaining route is to glue. This section states what a glued proof needs, so
+that the gauge work aims at the right target.
+
+\paragraph{Ingredients.}
+\begin{enumerate}[label=(G\arabic*)]
+\item A joint certificate with $\eta=0$ on $\core(J_T)$, where
+$J_T=\Y_\star\cup\{c:\rho(c)\le T+r\}$ (\cref{def:proximity}).
+\item An outside certificate with margin $\mu>0$ on the windows outside $\Y_\star$. Today this is the
+Lean $\mathrm{Out}_0$, with $\mu=1/43$.
+\item A near-interface certificate with level $\eta_W$ on all windows within distance $r$ of an interface.
+Today this is the coupled depth-0 full-set certificate, with $\eta_W=1/31$.
+\item Interface prices:
+\begin{itemize}
+\item at most $C$ per row-dependent cut (\cref{prop:cutcost,cor:periodic,prop:sync});
+\item nothing per unit length of horizontal interface on a common grid (\cref{prop:grid});
+\item an interface tension $\tau$ per unit length of offset region, the columns $[j_2,j_1)$
+of \cref{prop:cutcost} (repository item B.12).
+\end{itemize}
+\end{enumerate}
+
+\begin{conjecture}[glued reduction; target statement]\label{conj:glued}
+Assume (G1)--(G4) with $\mu T\ \ge\ 2\big(2r\eta_W+C+\tau\big)$. Then every period-two configuration has
+density at most $\frac12$.
+\end{conjecture}
+
+We state it as a conjecture because it has not been proved. The one-dimensional accounting is the
+repository's B.11 and \cref{prop:threshold}. What is missing is a two-dimensional decomposition of an
+arbitrary configuration into regions, in each of the eight coupled frames, in which every row crosses
+each interface once per crossing and thin outside regions are absorbed into (G1). A Peierls-type contour
+argument~\cite{Peierls,PirogovSinai,BricmontSlawny} is the natural model. The domain-wall
+picture of~\cite{BS} is the intended geometry.
+
+\paragraph{What decides whether the fallback is worth building.} Only the size of $\core(J_T)$ relative
+to $\Ws$. Every outside phase that can form a slab thinner than $T$ next to the sector belongs to $J_T$.
+So:
+\begin{itemize}
+\item measure the proximity spectrum (W.6) at $T\in\{10,20,30,40\}$;
+\item compute $\core(J_T)$ at depth~4 by streaming SCC;
+\item pursue gluing only if $|\core(J_{30})|\le\frac12|\Ws_4|$, or if its skeleton is at most a tenth of
+that of $\Ws$.
+\end{itemize}
+
+\paragraph{How to lower $T$.} By \cref{prop:threshold} there are three terms.
+\begin{itemize}
+\item \emph{Lower $\eta_W$}: a coupled depth-1 certificate on the full window set. It is cluster-sized,
+since the full set has $U_1=112\,526$.
+\item \emph{Raise $\mu$}: a deeper outside certificate. The densest known outside phase ($9/20$) limits
+$\mu$ to at most $1/10$.
+\item \emph{Lower $C$}: phase-aligned cuts in periodic regions (\cref{cor:periodic}), or synchronization
+(\cref{conj:sync}) elsewhere.
+\end{itemize}
+With all three at their best, $T$ approaches $T^\ast_0\approx6.5$ (\cref{prop:threshold}).
+
+% =====================================================================
+\section{Conjectures and questions}\label{sec:conj}
+
+\begin{center}
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{6.3cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+statement & content & test (plan item)\\
+\midrule
+\endhead
+\cref{conj:commoncause} common cause & the depth-4 gauge gap and the restart fake sit on phase-split cycles &
+classify the two optimal duals (C.2)\\
+\cref{conj:sync} sector rows synchronize & the depth-4 skeleton of $\Y_\star$ is $L$-synchronizing on
+ground-state rows & do the 5 drifting walks occur in $G$-configurations? (C.3)\\
+\cref{conj:tight} tight final core & $g_d(\Ws_d)\le5$, so $K(\Ws_4,4)\le10^8$ & unit 121 and W.2 (W.1)\\
+\cref{q:sandwich} sandwich & is $\Ws_d=\mathrm{Gen}$ for some $d$? & depth 5--6 rounds against the
+genuine sweep (W.2, W.5)\\
+\cref{conj:depth3} depth three & coupled depth 3 with a word factor certifies $\Y_\star$ & decode the
+coupled $(3,3)$ fake of the 69 (W.3)\\
+\cref{conj:local} local correction & a depth-4 certificate is the lifted depth-3 one plus a sparse
+$\delta$ & minimum-$\ell_1$ correction on the 69 (W.4)\\
+\cref{conj:glued} glued reduction & interfaces priced by $C$, $\tau$ and $\eta_W$; thick outside regions
+pay & proximity spectrum first (W.6, C.4)\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+% =====================================================================
+\section{Plan, with stop rules}\label{sec:plan}
+
+The plan has three tracks:
+\begin{itemize}
+\item W: measure and shrink $\Ws$;
+\item E: engineer a memory-lean build and check;
+\item C: finish the gauge as a diagnostic and keep it as the fallback.
+\end{itemize}
+The W and E tracks are the main line. They run in parallel, because E is needed in every branch of
+\cref{fig:tree}.
+
+\begin{center}
+\small
+\begin{longtable}{@{}p{0.8cm}>{\raggedright\arraybackslash}p{6.1cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+item & task & decides & stop rule\\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\emph{Track W: the size of the final core}}\\[2pt]
+W.1 & Unit 121 to completion: $|\Ws_d|$, $U_d$, $K$ for $d\le4$; also the size of the joint run
+$E_4\times E_3$ & the branch of \cref{fig:tree} & stops by itself at \code{max\_up} $3\cdot10^6$; then
+rerun with E.3\\
+W.2 & Core rounds at depths 5 and 6 by streaming SCC; final certificate set $\Ws_6$ at depth 4 &
+how much depth shrinks $\Ws$ (\cref{q:sandwich}) & when $|\Ws_{d+1}|=|\Ws_d|$, or depth 6\\
+W.3 & Decode the coupled $(3,3)$ fake of the 69; add words; re-solve; then $\Y_\star$ &
+\cref{conj:depth3}; a factor $\approx g_3$ & two rounds without halving $\eta$\\
+W.4 & Minimum-$\ell_1$ correction from the lifted depth-3 certificate to an exact depth-4 one, on the
+69 & \cref{conj:local}; LP unknowns for $\Ws$ & support above 30\,\% of pairs\\
+W.5 & Finish the genuine sweep (3\,103 classes); larger tori for survivors of W.2 &
+$|\mathrm{Gen}|$; the $\mathrm{Occ}\setminus\mathrm{Gen}$ question & sweep complete\\
+W.6 & Proximity spectrum: SAT for a class at distance $\ell\le40$ from a $\Y_\star$ window &
+whether gluing can shrink the joint set & run only if W.1 lands in the last branch\\[4pt]
+\multicolumn{4}{@{}l}{\emph{Track E: build and check without materializing}}\\[2pt]
+E.1 & Implicit product (\cref{def:implicit}): key runs on disk, minimal perfect hash index, SYM
+canonical keys. Benchmark: rebuild unit 103's product & bytes per state (\cref{tab:memory}) & under
+50\,GB for unit 103, or explain why not\\
+E.2 & Streaming integer Bellman--Ford check (\cref{prop:check}); compare with
+\code{strip\_bf\_check} on units 103 and 112 & the check scales & agreement on both\\
+E.3 & Block-triangular SCC and condensation (\cref{prop:blocktri}); FW--BW or Multistep on GPU &
+rounds at depth 5--6 (W.2) & reproduces the SCC\_ONLY counts\\
+E.4 & Oracle row generation (\cref{proc:rowgen}) with Howard pricing, warm-started from lifts and
+carry-overs; replace eps3 phase~1 & memory of the LP solve & certifies $\Y_\star$ with peak memory
+under 100\,GB\\
+E.5 & Cycle-generation prototype (\cref{prop:dw}) with stabilization, on the 69 and the 160-proxy &
+fallback if $|C|$ is too large & slower than E.4 on both by $10\times$\\
+E.6 & Lean data step: shared files for the exact check and the shards; choose sharded \code{decide}
+or a verified checker & the final theorem's trust base & decide when W.1 is known\\[4pt]
+\multicolumn{4}{@{}l}{\emph{Track C: cuts and gauges}}\\[2pt]
+C.1 & Triple gauge at depth 5 on the 69 (running) & whether depth alone closes the gap & as
+scheduled\\
+C.2 & Cycle-decompose the depth-4 triple-gauge dual and the depth-4 restart dual; classify cycles as
+co-cyclic or phase-split (\cref{lem:phase}) & \cref{conj:commoncause} & one day\\
+C.3 & Do the 5 drifting depth-4 walks occur in $G$-configurations? Torus or block SAT. If not, add an
+$E_D$ factor on $u$ to the triple product & \cref{conj:sync}, \cref{prop:sync} & if they occur, record
+it: cuts in the sector bulk are then unbounded\\
+C.4 & Only if W.6 is short: synchronized interface LP (\cref{prop:grid}) between the $J_T$ certificate
+and $\mathrm{Out}_0$; interface tension (item B.12) & feasibility of \cref{conj:glued} & $\tau>\mu T/4$ at
+$T=30$\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\paragraph{What to ask the cluster now.}
+\begin{itemize}
+\item Let unit 121 finish. Its output picks the branch.
+\item Hold unit 122 until $K(\Ws,4)$ is known. Submit it as is only if $K\le4.5\cdot10^6$.
+\item Run C.1 to completion. Do C.2 locally on the existing depth-4 duals.
+\item Start E.1--E.2 on unit 103's data. They are the prerequisite for every branch but the first, and
+for W.2.
+\item Run W.3 and W.4 on the 69. They are small and could each change $K(\Ws)$ by an order of magnitude.
+\end{itemize}
+
+\paragraph{What success looks like.} An exact, streaming-checked $\eta=0$ certificate on $\Ws_6$ at depth
+4 (or at depth 3 with words), with peak memory at a few kilobytes per skeleton state. With
+\lean{period2\_density\_half\_of\_core\_chain\_p2}, that is a proof of the period-two density
+conjecture, modulo its Lean data step. The gauge line then becomes unnecessary for the theorem. It stays
+useful as a source of interface lemmas for higher periods.
+
+% =====================================================================
+\appendix
+\section{Proofs}\label{sec:proofs}
+
+Throughout, $\|\varphi\|_\infty=\max|\varphi|$. A path of the plain product from the start vertex
+satisfies the following, by~\eqref{eq:edgeineq} summed along it:
+\begin{equation}\label{eq:pathsum}
+\sum_{e}\big(\chi(b_e)-\eta\big)=h(\text{end})-h(\text{start})-S
+-\sum_e\varphi(k_e,\toprow c_e)+\sum_e\varphi(k'_e,\botrow c_e),
+\end{equation}
+where $S\ge0$ is the sum of the slacks along the path.
+
+\begin{proof}[Proof of \cref{prop:cutcost}]
+On $[j_1,j_3)$ strip row $(u-1,u)$ follows edges $e^2_t$ and strip row $(u,u+1)$ follows edges $e^1_t$.
+The bottom letter of $e^2_t$ and the top letter of $e^1_t$ are the same letter $g_t$ of row pair $u$.
+The bottom state of $e^2_t$ is $V_2(t)$ and the top state of $e^1_t$ is $V_1(t)$. So the pairs
+$(e^2_t,e^1_t)$ form a walk in the triple product.
+
+A walk visits the strongly connected components of a graph in a topological order of its condensation.
+So it splits into at most $N_3$ maximal segments, each inside one component, joined by at most $N_3-1$
+edges between components. On a segment from $q$ to $q'$, summing~\eqref{eq:triple} gives at most
+$\psi(q')-\psi(q)\le R_\psi$. On a joining edge, the summand is at most $2\|\varphi\|_\infty$, because the
+slack terms are subtracted and nonnegative. Summing over the walk,
+\[
+\sum_t\big(\varphi(V_2(t),g_t)-\varphi(V_1(t),g_t)\big)-\tfrac12S_{u-1,u}-\tfrac12S_{u,u+1}\ \le\
+N_3R_\psi+2N_3\|\varphi\|_\infty .
+\]
+The first sum is $\Delta_u$.
+
+For the accounting, sum~\eqref{eq:pathsum} over all strip rows of a box. The letter terms of row pair
+$u$ appear once with each sign: in strip row $(u-1,u)$ as $+\sum\varphi(V_2,\cdot)$ and in $(u,u+1)$ as
+$-\sum\varphi(V_1,\cdot)$. On the overlap they combine to $\Delta_u$. On $[j_2,j_1)$ the term
+$+\sum\varphi(V_2,\cdot)$ meets the other certificate's term. That is the offset region of the
+statement. Each $S_i$ enters with coefficient $-1$ and is used with coefficient $+\frac12$ by each of
+its two row pairs. So the slack terms cancel.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:phase}]
+(i) $T$ is a partial map on a set of $Kp$ elements. An orbit that is defined forever is eventually
+periodic, with transient plus period at most $Kp$. The second coordinate advances by one modulo $p$ at
+each step, so the period $L$ is a multiple of $p$; write $L=mp$. The cycle meets $Q\times\{i\}$ in $m$
+distinct points, so $m\le K$. The orbit is determined by its starting point $(q_0,j\bmod p)$.
+
+(ii) If $j'=j+np$ with $n\ge0$, both runs are orbits of the same point. At column $t$ the run from $j$ is
+$T^{t-j}(q_0,\bar j)$ and the run from $j'$ is $T^{t-j'}(q_0,\bar j)$, so the first is $np$ steps ahead
+of the second. Once both are on the cycle, they coincide if and only if $mp\mid np$, that is,
+$m\mid n$.
+
+(iii) On a cycle of length $mp$, any $mp$ consecutive steps visit every point of the cycle exactly once.
+The letter read at the point $(q,i)$ is $w_i$, so both runs accumulate
+$\sum_{(q,i)\in C}\varphi(q,w_i)$ over every such block. Columns before both runs reach $C$ number at most
+$Kp$, and contribute at most $2\|\varphi\|_\infty$ each to the difference. A final incomplete block
+contributes at most $2mp\|\varphi\|_\infty$.
+
+(iv) Over an interval of length $\ell$ on a cycle $C$, the sum is $\ell\,\pi(C)+O(|C|\|\varphi\|_\infty)$.
+Subtracting the two such expressions gives the linear growth.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:periodic}]
+After alignment, the two runs of row pair $u$ start at columns $j_2'\equiv j_1'\equiv r\pmod p$, each
+within $p$ of its forced position. By \cref{lem:phase}(ii) they enter the same cycle. By (iii) their mismatch is at most $2(Kp+mp)\|\varphi\|_\infty\le4KP\|\varphi\|_\infty$.
+The at most $p\le P$ columns of each delay are charged directly or to the neighbouring certificate.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:sync}]
+For $t\ge j_1+L$, the word read by $V_2$ is $xy$ with $y=w[j_1,t)$ the word read by $V_1$, and
+$|y|\ge L$. Both runs are alive, and $xy\in\Lambda_R$, so $V_2(t)=V_1(t)$. The mismatch therefore
+accumulates only on $[j_1,j_1+L)$, at most $2\|\varphi\|_\infty$ per column.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:grid}]
+This is the block lemma's proof with an assignment of certificates. Fix the grid of spacing $M$ and an
+$n\times n$ box. In block $\beta$, strip row $i$ uses $c=\alpha(i,\beta)$. Apart from bad cells, its
+windows lie in $W_c$, and by local soundness both runs of $\Sk_c$ stay alive. So the strip row is a path
+of $\Pp(W_c,\Sk_c)$ from its start vertex, and~\eqref{eq:pathsum} holds with $\eta_c\le0$ and a constant
+$C'_c$ for the $h$-range and the non-cycle edges.
+
+Consider row pair $u$ in block $\beta$, with $c$ the certificate of the strip row below it in the
+picture and $c'$ that of the strip row above. Both of its runs start at the block's first column. If
+$c=c'$, they are the same run, and the letter terms cancel. Otherwise the pair of runs is a walk from
+the start of the synchronized pair product. As in the proof of \cref{prop:cutcost}, the remainder is at
+most $N_{cc'}(R_{\psi}+2\max_c\|\varphi_c\|_\infty)$, a constant independent of $M$.
+
+There are at most $n$ row pairs per block column and $n/M+1$ block columns. Bad cells cost $O(M)$ each,
+and there are at most $Bn$ of them. So
+$\sum\chi\le n^2(C'+C'')/M+O(BMn)+O(n)$, and the density is at most
+$\frac12+O(1/M)+O(BM/n)$. Let $n\to\infty$, then $M\to\infty$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:threshold}]
+Consider a slab of outside cells of thickness $t$ and length $\ell$. In the repository's accounting, the
+cells within distance $r$ of an interface, on both sides of each of its two interfaces, use the
+near-interface certificate at level $\eta_W$. That is $4r\ell$ cells. In the frames that read across the
+slab, each line crosses two interfaces, at cost at most $C$ each. The outside cells pay $\mu$ each. The
+slab pays for itself when $\mu t\ell\ge4r\eta_W\ell+2C\ell$, that is, $t\ge2(2r\eta_W+C)/\mu$. The numbers
+follow by substitution.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:monotone}]
+A cycle of $\Pp_d(W)$ reads a horizontally periodic strip with windows in $W$, whose row pairs are
+accepted forever by $E_d(W)$. Extensions within $W$ are extensions within $W'$, so the same strip is
+accepted by $E_d(W')$. Its run is eventually periodic, which gives a cycle of $\Pp_d(W')$ reading the
+same windows. A row pair that extends $d+1$ rows extends $d$ rows, so the same argument gives
+$\Cyc_{d+1}(W)\subseteq\Cyc_d(W)$. The statements about cores follow by induction over the rounds.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:lift}]
+The map $\pi_\Pp$ sends step edges of $\Pp(W,\Sk')$ to step edges of $\Pp(W,\Sk)$ that read the same
+window, with $w_{\varphi\circ\pi}(e)=w_\varphi(\pi_\Pp e)$. So the lifted potentials satisfy~\eqref{eq:edgeineq}
+edge by edge.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:sandwich}]
+\emph{Left inclusion} (the repository's argument). Let $x$ be doubly periodic with all windows in $W_t$.
+Its row-pair words are periodic, and a sound skeleton accepts them. The deterministic run on a periodic
+word is eventually periodic, so each strip row of $x$ is eventually a cycle of $\Pp_{d_t}(W_t)$, and that
+cycle reads every window of the strip row. Hence the windows of $x$ lie in $W_{t+1}$. Induct.
+
+\emph{Right inclusion.} Let $w\in\Ws_d$ for every $d$. Since $\Ws_d=\Cyc_d(\Ws_d)$, $w$ is read by a cycle
+of $\Pp_d(\Ws_d)$. That cycle is a periodic three-row strip with windows in $\Ws_d$, whose row pairs are
+accepted forever by $E_d^\uparrow\times E_d^\downarrow$. Every prefix of an accepted word has a $d$-row
+extension. With finitely many choices per column, König's lemma gives an infinite extension, and a
+further compactness argument over the left end gives a bi-infinite one. This yields a bi-infinite band of
+height $2d+3$ containing $w$ in its middle row, in which every window centred at an interior row is
+admissible.
+
+The centre cell of a pair window has all eight neighbours inside the window. So admissibility means
+Conway's rule holds exactly at that cell, in both directions of time. Letting $d\to\infty$, compactness
+gives a pair $(A,B)$ on $\Z^2$ with $F(A)=B$ and $F(B)=A$ that contains $w$. Hence $w\in\mathrm{Occ}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:blocktri}]
+Every product edge projects to a transition $k\to\sigma(k,\toprow c)$ of $\Sk$, and likewise for $k'$. So
+$[k]\preceq[\sigma k]$ and $[k']\preceq[\sigma k']$. A product cycle projects to closed walks in the
+transition graph of $\Sk$, so all its vertices have the same pair $([k],[k'])$. That proves (i). Part
+(ii) is immediate from the monotonicity. For (iii), the inequality~\eqref{eq:edgeineq} of an edge leaving
+$(a,b,k,k')$ involves $h$ on its two endpoints, $\varphi(k,\cdot)$ with $k\in X$ and $\varphi(k',\cdot)$
+with $k'\in Y$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:check}]
+For fixed $\varphi$ and $\eta$, the system~\eqref{eq:edgeineq} in $h$ is a system of difference
+constraints. It is feasible if and only if the graph with weights $w_\varphi-\eta$ has no positive
+cycle, and then the longest-path potentials from the start vertex are a solution. Scaling by $D$ makes
+the weights integral, so Bellman--Ford works in integers. Longest simple paths have at most $V-1$ edges,
+which gives the bound on $|\tilde h|$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:dw}]
+Write~\eqref{eq:edgeineq} as $h(t_e)-h(s_e)-\varphi(k_e,\toprow c_e)+\varphi(k'_e,\botrow c_e)+\eta\ge\chi(b_e)$
+and minimize $\eta$. The dual has a variable $f_e\ge0$ per edge. It maximizes $\sum_ef_e\chi(b_e)$
+subject to three sets of constraints: flow conservation at every vertex (from $h$); equality of the top
+and bottom (state, letter) counts (from $\varphi$); and $\sum_ef_e=1$ (from $\eta$). These are the
+normalized balanced circulations.
+
+A nonnegative circulation is a nonnegative combination of simple cycles. Substituting
+$f=\sum_C\lambda_C\mathbf 1_C$ gives the master, and restricting to a pool gives a restricted master.
+With duals $\eta$ for the normalization and $\varphi(q,g)$ for the balance rows (oriented top minus
+bottom), the reduced cost of a cycle is $\sum_{e\in C}\big(w_\varphi(e)-\eta\big)$. This is positive if
+and only if the mean of $w_\varphi$ over $C$ exceeds $\eta$. If no cycle has positive reduced cost, then
+$(\varphi,\eta)$ is feasible for the semi-infinite primal, and \cref{prop:check} supplies $h$.
+\end{proof}
+
+
+% =====================================================================
+\begin{thebibliography}{99}\small
+
+\bibitem{PDLP25}
+D.~Applegate, M.~D\'iaz, O.~Hinder, H.~Lu, M.~Lubin, B.~O'Donoghue and W.~Schudy, PDLP: A practical
+first-order method for large-scale linear programming, preprint (2025), \arxiv{2501.07018}.
+
+\bibitem{Berger}
+R.~Berger, The undecidability of the domino problem, \emph{Mem. Amer. Math. Soc.} \textbf{66} (1966).
+
+\bibitem{BHMN22}
+J.~Brakensiek, M.~Heule, J.~Mackey and D.~Narv\'aez, The resolution of Keller's conjecture, \emph{J.
+Automat. Reason.} \textbf{66} (2022), 277--300.
+
+\bibitem{CCGMQ}
+J.~Cochet-Terrasson, G.~Cohen, S.~Gaubert, M.~McGettrick and J.-P. Quadrat, Numerical computation of
+spectral elements in max-plus algebra, in \emph{Proc. IFAC Conf. System Structure and Control (SSC'98)},
+Nantes, 1998.
+
+\bibitem{H200}
+NVIDIA Corporation, NVIDIA H200 GPU: specifications (H200 SXM and H200 NVL: 141\,GB HBM3e, 4.8\,TB/s),
+\url{https://www.nvidia.com/en-us/data-center/h200/}, accessed 5 December 2026.
+
+\bibitem{Dasdan}
+A.~Dasdan, Experimental analysis of the fastest optimum cycle ratio and mean algorithms, \emph{ACM Trans.
+Des. Autom. Electron. Syst.} \textbf{9} (2004), no.~4, 385--418. \doi{10.1145/1027084.1027085}.
+
+\bibitem{LubbeckeDesrosiers}
+M.~E. L\"ubbecke and J.~Desrosiers, Selected topics in column generation, \emph{Oper. Res.} \textbf{53}
+(2005), no.~6, 1007--1023.
+
+\bibitem{Elkies}
+N.~D. Elkies, The still-life density problem and its generalizations, in \emph{Voronoi's Impact on Modern
+Science, Book~I}, Inst. Math., Kyiv, 1998, 228--253; \arxiv{math/9905194}.
+
+\bibitem{FHP00}
+L.~K. Fleischer, B.~Hendrickson and A.~Pinar, On identifying strongly connected components in parallel,
+in \emph{Parallel and Distributed Processing (IPDPS 2000 Workshops)}, Lecture Notes in Comput. Sci.
+\textbf{1800}, Springer, Berlin, 2000, 505--511. \doi{10.1007/3-540-45591-4_68}.
+
+\bibitem{GGM}
+J.~Gondzio, P.~Gonz\'alez-Brevis and P.~Munari, New developments in the primal--dual column generation
+technique, \emph{European J. Oper. Res.} \textbf{224} (2013), 41--51.
+
+\bibitem{HKM16}
+M.~J.~H. Heule, O.~Kullmann and V.~W. Marek, Solving and verifying the Boolean Pythagorean triples problem
+via cube-and-conquer, in \emph{SAT 2016}, Lecture Notes in Comput. Sci. \textbf{9710}, Springer, 2016,
+228--245.
+
+\bibitem{Kelley}
+J.~E. Kelley, Jr., The cutting-plane method for solving convex programs, \emph{J. Soc. Indust. Appl.
+Math.} \textbf{8} (1960), no.~4, 703--712.
+
+\bibitem{BBHash}
+A.~Limasset, G.~Rizk, R.~Chikhi and P.~Peterlongo, Fast and scalable minimal perfect hashing for massive
+key sets, in \emph{16th Int. Symp. Experimental Algorithms (SEA 2017)}, LIPIcs \textbf{75}, 2017,
+25:1--25:16. \doi{10.4230/LIPIcs.SEA.2017.25}.
+
+\bibitem{LPY25}
+H.~Lu, Z.~Peng and J.~Yang, cuPDLPx: A further enhanced GPU-based first-order solver for linear
+programming, preprint (2025), \arxiv{2507.14051}.
+
+\bibitem{GoLDC}
+maomlab, \emph{game\_of\_life\_density\_conjecture}, GitHub repository, commit \code{a6ccd3b}
+(13 December 2026), \url{https://github.com/maomlab/game_of_life_density_conjecture}.
+
+\bibitem{LindMarcus}
+D.~Lind and B.~Marcus, \emph{An Introduction to Symbolic Dynamics and Coding}, Cambridge University
+Press, Cambridge, 1995; 2nd ed.\ 2021. \doi{10.1017/CBO9780511626302}.
+
+\bibitem{duMerle}
+O.~du~Merle, D.~Villeneuve, J.~Desrosiers and P.~Hansen, Stabilized column generation, \emph{Discrete
+Math.} \textbf{194} (1999), 229--237.
+
+\bibitem{BS}
+M.~J. O'Meara, Beyond the sector. Defects, walls and two-tier certificates: a roadmap from the A3 sector
+theorem toward the period-two density conjecture, guidance note, 12 December 2026; in~\cite{GoLDC},
+\code{paper/period2\_07\_beyond\_sector\_roadmap/}.
+
+\bibitem{OS}
+M.~J. O'Meara, Toward a proof of the period-two density conjecture for Conway's Game of Life. A research
+roadmap: strips and finite-state certificates, the structure of ground states, and transfer principles,
+guidance note, 3 December 2026; in~\cite{GoLDC}, \code{paper/period2\_open\_strips/}.
+
+\bibitem{SR}
+M.~J. O'Meara, From sectors to the plane: an elementary guide to strip certificates and the tight set, and an
+updated roadmap for the period-two density conjecture, guidance note, 8 December 2026; in~\cite{GoLDC},
+\code{paper/period2\_05\_sectors\_roadmap/}.
+
+\bibitem{ST}
+M.~J. O'Meara, Structure to exploit in strip-certificate linear programs: symmetry, polyhedral geometry
+and localized memory, guidance note, 9 December 2026; in~\cite{GoLDC},
+\code{paper/period2\_06\_structure\_roadmap/}.
+
+\bibitem{Pearce16}
+D.~J. Pearce, A space-efficient algorithm for finding strongly connected components, \emph{Inform.
+Process. Lett.} \textbf{116} (2016), no.~1, 47--52. \doi{10.1016/j.ipl.2015.08.010}.
+
+\bibitem{Peierls}
+R.~Peierls, On Ising's model of ferromagnetism, \emph{Proc. Cambridge Philos. Soc.} \textbf{32} (1936),
+477--481.
+
+\bibitem{Robinson}
+R.~M. Robinson, Undecidability and nonperiodicity for tilings of the plane, \emph{Invent. Math.}
+\textbf{12} (1971), 177--209.
+
+\bibitem{NeumaierShcherbina}
+A.~Neumaier and O.~Shcherbina, Safe bounds in linear and mixed-integer linear programming, \emph{Math.
+Program.} \textbf{99} (2004), no.~2, 283--296. \doi{10.1007/s10107-003-0433-3}.
+
+\bibitem{PirogovSinai}
+S.~A. Pirogov and Ya.~G. Sinai, Phase diagrams of classical lattice systems, \emph{Teoret. Mat. Fiz.}
+\textbf{25} (1975), 358--369; continuation, \textbf{26} (1976), 61--76.
+
+\bibitem{BricmontSlawny}
+J.~Bricmont and J.~Slawny, Phase transitions in systems with a finite number of dominant ground states,
+\emph{J. Stat. Phys.} \textbf{54} (1989), 89--161. \doi{10.1007/BF01023475}.
+
+\bibitem{SRM14}
+G.~M. Slota, S.~Rajamanickam and K.~Madduri, BFS and coloring-based parallel algorithms for strongly
+connected components and related problems, in \emph{Proc. IEEE 28th Int. Parallel and Distributed
+Processing Symp. (IPDPS 2014)}, 550--559. \doi{10.1109/IPDPS.2014.64}.
+
+\bibitem{TanHeuleMyreen}
+Y.~K. Tan, M.~J.~H. Heule and M.~O. Myreen, cake\_lpr: Verified propagation redundancy checking in
+CakeML, in \emph{Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2021)},
+Lecture Notes in Comput. Sci. \textbf{12652}, Springer, Cham, 2021, 223--241.
+\doi{10.1007/978-3-030-72013-1_12}. Extended version: \emph{Int. J. Softw. Tools Technol. Transfer}
+\textbf{25} (2023), 167--184.
+
+\bibitem{Tarjan}
+R.~E. Tarjan, Depth-first search and linear graph algorithms, \emph{SIAM J. Comput.} \textbf{1} (1972),
+no.~2, 146--160.
+
+\bibitem{Volkov08}
+M.~V. Volkov, Synchronizing automata and the \v{C}ern\'y conjecture, in \emph{Language and Automata
+Theory and Applications (LATA 2008)}, Lecture Notes in Comput. Sci. \textbf{5196}, Springer, Berlin,
+2008, 11--27. \doi{10.1007/978-3-540-88282-4_4}.
+
+\bibitem{DantzigWolfe}
+G.~B. Dantzig and P.~Wolfe, Decomposition principle for linear programs, \emph{Oper. Res.} \textbf{8}
+(1960), 101--111.
+
+\bibitem{LY25}
+H.~Lu and J.~Yang, cuPDLP.jl: A GPU implementation of restarted primal-dual hybrid gradient for linear
+programming in Julia, \emph{Oper. Res.} \textbf{73} (2025), no.~6; \arxiv{2311.12180}.
+
+\end{thebibliography}
+
+\end{document}
