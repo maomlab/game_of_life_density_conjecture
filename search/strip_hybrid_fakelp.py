@@ -9,7 +9,7 @@ by HiGHS simplex; the basic solution is then re-solved in exact rationals on its
 equality system restricted to the basic columns) and checked: nonnegative, a circulation, balanced,
 mass 1.  Its value is then an exact lower bound on eta (a rigorous fake).
 
-usage: DUMP_DUAL=dual.npz [THRESH=1e-7] [INDUCED=1] <env of the producing run> python3 search/strip_hybrid_fakelp.py DEPTH"""
+usage: DUMP_DUAL=dual.npz [THRESH=1e-7] [INDUCED=1] [SAVE_X=x.npz] <env of the producing run> python3 search/strip_hybrid_fakelp.py DEPTH"""
 import os
 import sys
 import time
@@ -63,10 +63,13 @@ print(f'restricted dual LP: {r.message.strip()}; value {-r.fun if r.x is not Non
 if r.x is None:
     sys.exit(1)
 x = r.x
+if os.environ.get('SAVE_X'):
+    np.savez_compressed(os.environ['SAVE_X'], E=E, x=x)
 B = np.flatnonzero(x > 1e-12)
 print(f'basic support {len(B)} edges', flush=True)
 # exact: first try the rationalized float values; else sparse Gaussian elimination over Q on the columns B
 Af = Aeq[:, B].tocsr()
+Af.eliminate_zeros()        # an edge whose top and bottom keys coincide stores an explicit 0 in its balance row
 
 
 def check(xq):

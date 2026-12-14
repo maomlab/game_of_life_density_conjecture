@@ -1,0 +1,54 @@
+{
+ "kind": "strip-coupled-eta",
+ "id": "strip-cascade-G134",
+ "params": {
+  "jobs": [
+   {
+    "key": "g134-cascade-own-d3",
+    "depth": 3,
+    "env": {
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES": "1",
+     "SKEL_CLASSES": "unit:data/G134_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": ""
+    }
+   },
+   {
+    "key": "g134-cascade-all-d3",
+    "depth": 3,
+    "env": {
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES": "1",
+     "SKEL_CLASSES": "unit:data/G134_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "",
+     "DUMP_DUAL": "out:dual_g134-cascade-all-d3.npz"
+    }
+   },
+   {
+    "key": "g134-cascade-own-d4",
+    "depth": 4,
+    "env": {
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES": "1",
+     "SKEL_CLASSES": "unit:data/G134_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "",
+     "DUMP_DUAL": "out:dual_g134-cascade-own-d4.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 600,
+  "hours": 24
+ },
+ "why": "(2026-12-14) The cascade (search/strip_cascade_skel.py) with G's skeleton (the 134 ground-state classes, the skeleton a full proof must carry): (1) G on its own windows at depth 3 (36M rows) and (2) on all 3 103 classes at depth 3 (est. 3-6e8 rows): does reading every window cost anything beyond G's own fakes? (the local depth-2 pair: own 0.0096575 at KKT 8e-8; all-windows running). (3) G on its own windows at depth 4 (871k runs, est. 3.5e8 rows): does G's cascade, like the 69's restart product, need depth 5, or does it close at 4? Unit 159 asks (3) for the 69. Approximate PDHG values; claims need an exact certificate."
+}
