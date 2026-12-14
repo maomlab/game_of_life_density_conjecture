@@ -1,0 +1,5 @@
+host lh2500.arc-ts.umich.edu; job 28324305; commit efee692b9a6eccfecf9b6ff0a6324691c9539942; started 2026-12-13T00:03:48Z
+[       0s] unit lean-blocks-A3x3-0 (lean-blocks) started
+[       0s] job deadline in 4.0 h
+[       0s] 0 blocks built earlier, 1054 to build, 22 at a time
+[2026-12-12T19:06:24.746] error: *** JOB 28324305 ON lh2500 CANCELLED AT 2026-12-12T19:06:24 DUE to SIGNAL Terminated ***
