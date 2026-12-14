@@ -43,8 +43,33 @@ rows. Phase 2 then certified after adding 36 053, 7 334 and 353 rows in three ro
   slightly (cc51 against cca2, L1 7.8·10⁻⁴).
 - One-sided words appear at length 5 (235c8 on top rows only, its flip 4ca31 on bottom rows only) and
   at length 7 (d5570f5 / eaab0fa).
-- Round 1: AC(F₁), F₁ = the 12 words of their closure under reversal, generation swap and vertical
-  flip; K 14 312 → 14 514.
+- Round 1 uses AC(F₁), F₁ = the 12 words of their closure under reversal, generation swap and
+  vertical flip; K 14 312 → 14 514.
+
+- Round 1 gives η = 0.0033030 (−13 %). The new fake has one-sided words at lengths 4 (8a2a / 4515), 5
+  (13544, 4c511, 8ca23) and 7 (80f0e8a, 20f0b2a, a0f0b2a, a0f0e8a, the "0f0" family).
+- Round 2, AC(F₂) with 52 words: η = 0.0029928 (−9 %).
+- Two rounds without halving η: the [WS] stop rule is met, and **W.3 is negative**. The fake's classes
+  are unchanged. Removing one set of one-sided words exposes others of similar length, so the
+  imbalance is vertical, and depth 4 stays necessary for the sector.
+
+**E.4, row generation (prototype `search/strip_rowgen.py`, oracle `csrc/pos_cycles.c`)**: negative in its
+cutting-plane form.
+- On the 69 at depth 4 (joint run K 60 537, 417 858 cycle edges), warm-started from the lifted depth-3
+  table, a boxstep with Howard pricing and near-tight rows makes no serious step in 150 rounds. The max
+  cycle mean stays at 5.59·10⁻³, and the row set grows to 16 %.
+- The LP is degenerate and its cycles are long.
+- eps3's phase 1 is the robust way to pick candidates, so the target is its storage.
+
+**E.4, LEAN_FOLD** (`search/strip_lean_fold.py`). The SYM-folded rows are built straight from the
+product arrays: edge orbits come from vertex offsets plus letter-mask popcounts, and nothing uses the
+full matrix A.
+- Equal to `A[rep] @ P` on the 69 at depths 3 and 4 × words (`strip_lean_fold_test.py`).
+- End to end the same exact certificate (φD identical), certified independently by `implicit_bf`.
+
+**E.3 on the full window set, locally.** Round 1 at depth 1 keeps 2 590 of the 3 103 classes. The
+product has 5.37·10⁸ vertices, 5.73·10⁹ edges (5.00·10⁹ on cycles) and 5.98·10⁷ components; the up
+automaton has 112 525 states. 26 GB, 20 min (unit 110's job, which was sized at 660 GB).
 
 **Restart at depth 5**: no result within 10 h (killed); the route is closed by [WS obs:adaptive](b)
 anyway.
