@@ -618,13 +618,20 @@ proximity spectrum is short.
       or no depth: G's other 66 classes alone are exactly 0 at depth 0, and no-G is −1/43.
     - Steps:
       - C-a: unit `162` (coupled: all windows d3, G's windows d4, all windows d4).
-      - C-b: if it reaches 0, extend the eps3/strip-union pipeline with coupling columns (g free in phase
-        1, unknowns in the exact rounding, as `strip_coupled_exact.py`) and the checkers with a
-        per-window integer weight (`implicit_bf` already takes a bonus bitmap).
+      - C-b: extend the exact pipeline with coupling columns (g free in phase 1, unknowns in the exact
+        rounding) and the checkers with a per-window integer weight. **Done at small scale
+        (2026-12-14):** `strip_coupled_exact.py CENTRE_METHOD=eps3` with the cascade, and `implicit_bf`
+        with `IMPLICIT_WX` (the 69's coupled cascade at depth 1 is exactly 2/145, certified twice;
+        negative controls fail). Left: SYM folding of the g columns (needed only near 10⁹ rows). A fixed g
+        taken from a sub-certificate does not transfer (the not-69 g sits at the box), so g stays free.
       - C-c: the exact certificate on the cluster (~8.5·10⁸ rows, SYM-folded).
       - C-d: Lean: export the cascade table (`tableStep`), the coupled certificate blocks as for no-G.
     - If coupled all-window η stays > 0 at depth 4, decode the fake (where it lives decides between G's
       skeleton, a deeper cascade, or a Peierls bonus).
+    - Risk (2026-12-14): 82 of the 126 ground-state witnesses mix the 69 with G's other 66 classes, so
+      the 69's cascade restarts inside genuine ground states. Unit `162`'s G job (and locally depth 2)
+      measures whether that costs anything. If it does, the skeleton must be G's (≈ 10× larger on all
+      windows: ≈ 9·10⁹ cycle rows at depth 4, beyond one GPU without folding or a matrix-free solve).
 
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:
