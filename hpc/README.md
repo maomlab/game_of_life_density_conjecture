@@ -194,6 +194,7 @@ Status as of 2026-12-01.
 | `122` `strip_final_core_cert` | gpu | 1 | 16 | 900 GB | 24 h | **B.13(b), the block lemma (2026-12-13)**: the plain depth-4 × AC{5555, aaaa} certificate (eps3, as `103`) on the final iterated core W* from `121` (`group_from`: the classes of W* outside the 165). Exact η = 0 here is the period-2 density theorem, computer-assisted. Submit after `121` returns with a depth-4 fixpoint |
 | `153_strip_bf_check_charged31` | bigmem | – | 4 | 400 GB | 12 h | **F.1′ (2026-12-13)**: the independent numpy Bellman–Ford check of `112`'s bonus certificate (kind `strip-bf-check`) |
 | `154_strip_bf_implicit_charged31` | bigmem | – | 32 | 200 GB | 12 h | **[WS] E.2 (2026-12-13)**: the same check over an implicit product (`csrc/implicit_bf.c`, no edge list, OpenMP); measures the memory model on a real certificate |
+| `158_strip_restart_S69_d56` | gpu | 1 | 16 | 200 GB | 24 h | **[WS obs:adaptive](b) (2026-12-13)**: the restart-on-death product of the 69 at depth 5 (uncoupled, coupled) and 6, by PDHG (`strip-coupled-eta` with `RESTART=1`). Depth 4: 0.00104 / 0.00055 coupled. η = 0 would reopen the sector-sized hybrid skeleton. |
 | `83_strip_cegar_A3_ext1` | cpu | – | 32 | 128 GB | 96 h | A3 with extension depth 1: 0.506712 → 0.505753 in one local iteration (plain refinement stalled at 0.506494) |
 
 Kind `strip-cegar` (`units.unit_strip_cegar`): one LP per iteration, each verified exactly; the chosen
