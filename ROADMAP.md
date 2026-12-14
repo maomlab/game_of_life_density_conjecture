@@ -599,6 +599,13 @@ proximity spectrum is short.
      returns to [WS] (one certificate on W*, out of reach at ~10⁹–10¹⁰ skeleton states) and gluing (C.\*).
    - If η = 0 there, run G's hybrid on the 165's windows (the sector theorem with a 14× smaller skeleton),
      then on all windows at depth 5.
+   - Later the same day: the hybrid's fake is **exact** (η ≥ 0.0154699 at depth 4,
+     `search/strip_hybrid_fakelp.py`). The **cascade** (every depth 1..d, nested total restarts;
+     `CASCADE=1`) provably has no restart fakes on the sector's own windows (η ≤ restart product), and on
+     larger sets it ties every death to a non-sector window within d rows. It costs ×10–13 a level. Unit
+     `159` asks whether it closes the desynchronized fakes at depth 4 (69, own windows). If it does, test
+     the 559-class set at depth 4 (~3·10⁸ edges), then G on the 165, then G on all windows at depth 4
+     (~5·10⁹ edges, a sharded build). If not, depth 5 is needed and the cascade is out of reach on all windows.
 
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:

@@ -34,6 +34,40 @@ which a run dies and restarts; the restart product drops them (`search/logs/stri
   But the fakes gain ≈ 0.015 per column between deaths, and the outside pays at most ≈ 1/43 per window,
   so π would have to be about 100× what the debit allows.
 
+**Rigorous: the hybrid has restart fakes.** `search/strip_hybrid_fakelp.py` solves the dual LP restricted
+to the support of the PDHG dual (with every cycle edge among the vertices it touches), then re-solves the
+basic solution in exact rationals and checks it: nonnegative, a circulation, top and bottom keys balanced,
+mass 1. At depth 4 on the 69's own windows that gives a fake on 30 649 edges with mean χ =
+**0.0154699021** (`search/logs/strip_hybrid_fakelp_own_d4.log`), so the hybrid's η ≥ 0.01547 there, against
+0.00104 for the restart product.
+
+**The cascade removes them (on the sector's own windows, provably).** Strip r reads the row pairs
+(r−1, r) and (r, r+1). The depth-j upward extension of the bottom pair checks the windows centred at rows
+r, r−1, …, r−j+1 (`strips.extension_skeleton`). Row r's windows are the strip's own; the others are
+exactly what the top pair's depth-(j−1) upward extension checks. So if the strip's windows lie in the sector
+and the top's depth-(j−1) component has been alive since before the bottom's depth-j restart, the
+bottom's depth-j upward part cannot die. Downward deaths of the top are symmetric.
+- **The cascade** runs the sector's joint up × down skeleton at every depth 1..d, each with total restart,
+  and nested (a restart at depth j restarts every deeper component). It is deterministic per row, so φ
+  telescopes. The constraint above then holds on every walk of the product: no edge needs dropping.
+- **Induction on own windows.** Whether a component dies is a function of the key (run, letter), so key
+  balance makes top and bottom death frequencies equal at each depth. Depth-1 bottom-up and top-down
+  deaths are impossible, so no depth-1 component restarts in a fake. A depth-j death then needs a depth-(j−1)
+  restart on its cycle, which has no mass. So **no fake has a death**: it lives on death-free cycles,
+  which project to the restart product's cycles, and **η(cascade) ≤ η(restart product)** (0 at depth 5
+  for the 69).
+- On larger window sets, deaths are tied to a non-sector window in a strip at most d rows away, through
+  the chain. The LP decides whether that suffices.
+- **Cost.** The nested cascade on the 69's own windows has 0.07 M / 1.1 M / 10.8 M vertices at depths 2–4
+  (56 M edges at 4; the hybrid: 0.05 M / 0.43 M / 1.15 M). The 559-class set has 0.2 M / 2.3 M at depths
+  2–3 (28 M edges at 3). G on all 3 103 classes has 1.5 M vertices and 33 M edges at depth 2. Growth
+  ×10–13 a level puts G on all windows at depth 5 near 10¹⁰–10¹¹ edges, out of reach. Depth 4 would need
+  the cascade to close the desynchronized fakes (the restart product's 0.00104) one depth early: unit `159`
+  tests that on the 69's own windows (56 M rows on a GPU).
+- `search/strip_cascade.py` (standalone, with the explicit cause flags, which drop nothing),
+  `search/strip_cascade_skel.py` (`CASCADE=1` in `strip_coupled_eta.py`). The depth-2 cascade on own
+  windows gives 1/77, as the theory says.
+
 **The skeleton of G (the 134 ground-state classes) is far smaller than the 165's**
 (`search/logs/strip_hybrid_size.log`). Plain product skeleton K at depths 2/3: the 69 3 058 / 14 312;
 G 8 693 / 39 993; the 165 47 620 / 563 252. The 31 charged classes (vacuum among them) make most of
