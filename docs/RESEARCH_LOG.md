@@ -8,6 +8,47 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-13 (night): the W* note [WS]; an implicit pipeline (E.1–E.3); depth-reduction tests
+
+**[WS] evaluated** (ROADMAP section 4d). The main line is one plain certificate on the final core W*
+(block lemma, in Lean); gluing is the fallback. Two corrections to our side:
+- Phase-aligned cut delays need only alignment mod p ([WS lem:phase]).
+- The common-cause conjecture is automatic for the gauge half: co-cyclic triple cycles carry zero
+  mismatch, so their gauge rows never bind.
+
+**E.1–E.2: implicit product and streaming check** (`csrc/implicit_bf.c`, `search/strip_bf_implicit.py`).
+- The reachable product vertices live in a hash table, and edges are regenerated from the window
+  bitmap and the skeleton table on every sweep. In-place integer Bellman–Ford with OpenMP.
+- On the κ₆₉(09d4e) = ½ certificate (depth 5, bonus scale 2), it is CERTIFIED after 139 sweeps (the
+  numpy check needs 277). It sees the same 1 021 534 step edges; the check itself takes 20 s on
+  4 threads. With bonus scale 1 it does not certify.
+- Unit `154` runs it on unit 112's certificate.
+
+**E.3: core rounds on an implicit product** (`csrc/implicit_core.c`, `search/strip_core_implicit.py`).
+- Iterative Pearce SCC over generated successors. A row pair's state is the pair (up, down) of
+  extension-automaton states (C tables from `ext_automaton2`), so no joint skeleton table and no edge
+  list are built.
+- Identical cores to `strip_cycle_core.py`: the 69 at depth 2, and all 4 rounds of the 655-class set
+  at depth 1 (465, 448, 446, 446; vertex counts equal up to the terminal vertex). 9× faster.
+
+**Unit 112's log** confirms the [WS] memory diagnosis. The Python skeleton with words took 740 s
+(K = 3.76 M). Phase 1 ran over all 504 M folded rows (2.0·10⁹ nonzeros) only to select 3.37 M candidate
+rows. Phase 2 then certified after adding 36 053, 7 334 and 353 rows in three rounds.
+
+**W.3 (coupled depth 3 plus words, on the 69).**
+- The coupled (3,3) LP gives η = 0.0037957 (the known value). Its interior dual puts mass on 01bbd
+  0.100, 07278 0.079, 0dbe9 0.072 and 03532 0.047: the same classes as the depth-4 restart and gauge
+  fakes.
+- Top and bottom word frequencies of the fake agree to 10⁻⁹ up to length 3. At length 4 they differ
+  slightly (cc51 against cca2, L1 7.8·10⁻⁴).
+- One-sided words appear at length 5 (235c8 on top rows only, its flip 4ca31 on bottom rows only) and
+  at length 7 (d5570f5 / eaab0fa).
+- Round 1: AC(F₁), F₁ = the 12 words of their closure under reversal, generation swap and vertical
+  flip; K 14 312 → 14 514.
+
+**Restart at depth 5**: no result within 10 h (killed); the route is closed by [WS obs:adaptive](b)
+anyway.
+
 ## 2026-12-13 (late night): the Peierls condition inside the sector; gauge conditions for cuts
 
 - **Unit `112`: the sector's ground-state set is G = 134, rigorously** (job 28324243, 2.3 h on one H200;
