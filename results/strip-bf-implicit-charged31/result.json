@@ -1,0 +1,60 @@
+{
+ "unit": {
+  "id": "strip-bf-implicit-charged31",
+  "kind": "strip-bf-check",
+  "why": "[WS] E.1-E.2 (2026-12-13): the independent check of unit 112's bonus certificate (as 153), by search/strip_bf_implicit.py: csrc/implicit_bf.c keeps only a hash table of the reachable product vertices (K = 3.76e6 states, ~2.2e8 vertices: 2^29 slots, 16 B each) and regenerates the ~1.28e9 step edges from the window bitmap and the skeleton table on every sweep, with OpenMP. It tests the [WS] memory model on a real certificate: ~10 GB for the check against 728 GB for unit 112's pipeline (the Python skeleton build comes first and dominates; its peak is measured here). Locally on the kappa(09d4e) certificate (depth 5): CERTIFIED after 139 sweeps (the numpy check: 277), 1 021 534 step edges, both counts agreeing; a wrong bonus scale fails.",
+  "params": {
+   "classes": "runs:strip-kappa-A3x3-charged31/kappa_A3x3_charged31_classes.json",
+   "cert": "runs:strip-kappa-A3x3-charged31/kappa_A3x3_charged31_exact.npz",
+   "words": "5555,aaaa",
+   "depth": 4,
+   "bonus_classes": "0x00000,0x00201,0x00402,0x00603,0x00a05,0x0140a,0x017f4,0x0180c,0x019ad,0x01e0f,0x02613,0x02699,0x02a15,0x0381c,0x05028,0x0562b,0x05a2d,0x08844,0x08bba,0x08e47,0x08fa3,0x09c4e,0x09d4e,0x0a854,0x0ac56,0x0ca65,0x0cc66,0x156ab,0x1dcee,0x28b45,0x28f47",
+   "bonus_scale": 1000,
+   "max_sweeps": 3000,
+   "implicit": true,
+   "threads": 32,
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797257633.0,
+   "_job_seconds": 43197.669308423996
+  },
+  "resources": {
+   "partition": "bigmem",
+   "cpus": 32,
+   "mem_gb": 200,
+   "hours": 12
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-14T02:13:55Z",
+  "slurm_job": "28325808",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "9f492411051a808cdd590647da8070c41ea860a7",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124"
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "certified": true,
+  "returncode": 0,
+  "tail": [
+   "  sweep 2: 32796032 relaxations, max h 1852016321176 (135s)",
+   "  sweep 3: 24360230 relaxations, max h 2330876303326 (141s)",
+   "  sweep 25: 180667158 relaxations, max h 3100023735998 (259s)",
+   "  sweep 50: 84611080 relaxations, max h 3104200706084 (393s)",
+   "  sweep 75: 2405338 relaxations, max h 2736029688772 (526s)",
+   "fixed point after 98 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [0, 3104205798306]) (650s)",
+   "CERTIFIED sweeps 98",
+   "implicit_bf exit 0 (1486s)"
+  ]
+ },
+ "seconds": 1495.0228548049927
+}

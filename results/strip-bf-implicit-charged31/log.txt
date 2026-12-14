@@ -1,0 +1,31 @@
+[       0s] unit strip-bf-implicit-charged31 (strip-bf-check) started
+[       0s] job deadline in 12.0 h
+[       3s] /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/search/strip_bf_implicit.py /scratch/maom_root/maom/maom/gol-density/runs/strip-kappa-A3x3-charged31/kappa_A3x3_charged31_classes.json /scratch/maom_root/maom/maom/gol-density/runs/strip-kappa-A3x3-charged31/kappa_A3x3_charged31_exact.npz 3000
+[     837s] 165 classes, 1769 windows, depth 4, K 3761520, D 67108864 (834s)
+[     838s] BONUS: b chi + 1 on 194 windows (scale 1000; classes 0x0,0x201,0x402,0x603,0xa05,0x140a,0x17f4,0x180c,0x19ad,0x1e0f,0x2613,0x2699,0x2a15,0x381c,0x5028,0x562b,0x5a2d,0x8844,0x8bba,0x8e47,0x8fa3,0x9c4e,0x9d4e,0xa854,0xac56,0xca65,0xcc66,0x156ab,0x1dcee,0x28b45,0x28f47)
+[     840s] K 3761520, D 67108864, bonus scale 1000; table 1073741824 slots (12.9 GB)
+[     848s]   expanded 16777216 of 26365534 vertices (10s)
+[     857s]   expanded 33554432 of 48753582 vertices (18s)
+[     865s]   expanded 50331648 of 69218918 vertices (27s)
+[     874s]   expanded 67108864 of 87610360 vertices (36s)
+[     883s]   expanded 83886080 of 104586832 vertices (45s)
+[     892s]   expanded 100663296 of 120945909 vertices (53s)
+[     901s]   expanded 117440512 of 136385244 vertices (62s)
+[     910s]   expanded 134217728 of 151344786 vertices (71s)
+[     919s]   expanded 150994944 of 165653921 vertices (81s)
+[     928s]   expanded 167772160 of 179577384 vertices (90s)
+[     937s]   expanded 184549376 of 193422283 vertices (99s)
+[     946s]   expanded 201326592 of 206849363 vertices (108s)
+[     956s]   expanded 218103808 of 219990147 vertices (118s)
+[     961s] reachable: 226372920 vertices, 1279952627 step edges (122s)
+[     961s] vertices 226372920 step_edges 1279952627
+[     968s]   sweep 1: 123194613 relaxations, max h 1496717176918 (130s)
+[     974s]   sweep 2: 32796032 relaxations, max h 1852016321176 (135s)
+[     979s]   sweep 3: 24360230 relaxations, max h 2330876303326 (141s)
+[    1097s]   sweep 25: 180667158 relaxations, max h 3100023735998 (259s)
+[    1231s]   sweep 50: 84611080 relaxations, max h 3104200706084 (393s)
+[    1364s]   sweep 75: 2405338 relaxations, max h 2736029688772 (526s)
+[    1488s] fixed point after 98 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [0, 3104205798306]) (650s)
+[    1488s] CERTIFIED sweeps 98
+[    1489s] implicit_bf exit 0 (1486s)
+[    1495s] unit finished: ok = True, complete = True (1495s)
