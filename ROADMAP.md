@@ -544,7 +544,7 @@ proximity spectrum is short.
 
 | # | task | decides / stop when | status |
 |---|---|---|---|
-| W.1 | K(W*, d) for d ≤ 4: unit `121` (after `110`); unit `151` on the 655-class set meanwhile | the branch | ◐ `110`, `151` queued |
+| W.1 | K(W*, d) for d ≤ 4: unit `121` (after `110`); unit `151` on the 655-class set meanwhile | the branch | ◐ locally (E.3, 2026-12-13): round 1 at depth 1 keeps **2 590 of 3 103** classes (product 5.37·10⁸ vertices, 5.73·10⁹ edges, 26 GB, 20 min). Round 2 does not fit locally: with fewer windows the up automaton *grows* (112 525 → 167 860 states) and the product exceeds 6.4·10⁸ vertices. So 1 920 ≤ \|W*₁\| ≤ 2 590. Unit `155` continues from there |
 | W.2 | core rounds at depths 5–6 by streaming SCC (E.3); certify W*₆ at depth 4 | how much depth shrinks W* [q:sandwich] | ☐ after E.3 |
 | W.3 | decode the coupled (3,3) fake of the 69 (η 0.0038); add its distinguishing words; re-solve; then the 165 | [conj:depth3]: depth 3 + words in place of depth 4 (factor ≈ 25 on a loose W*) / two rounds without halving η | ☒ 2026-12-13, **stop rule met**. Round 0: η 0.0037957; top and bottom word frequencies agree to 10⁻⁹ through length 3, and one-sided words appear at lengths 5 and 7 (235c8, d5570f5). Round 1, AC(closure, 12 words): 0.0033030 (−13 %); the fake moves to new one-sided words at lengths 4, 5 and 7 (8a2a, 13544, 80f0e8a, …). Round 2, AC(52 words): 0.0029928 (−9 %). The fake's classes stay the same throughout (01bbd, 07278, 0dbe9, …). Words chase it row by row but cannot remove it: the fake is vertical, and depth 4 is what removes it |
 | W.4 | min-ℓ₁ correction from the lifted depth-3 certificate to an exact depth-4 one, on the 69 | [conj:local]: few LP unknowns / support > 30 % | ☐ |
