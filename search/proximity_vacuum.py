@@ -101,7 +101,17 @@ def main(out, *lats):
                         s.add_clause([-y, v if (w >> pairwin.bit_index(i, j, t)) & 1 else -v])
                 s.add_clause([-sel[ell]] + ys)
         nfound = 0
-        for rep in todo:
+
+        def save():
+            json.dump({'note': '[WS] W.6: upper bounds on the distance of genuine outside classes to the target '
+                               f'({TARGET}: vac = an all-dead window; G = a window of the 134 ground-state classes) and '
+                               'to any window of the target set, from torus configurations (search/proximity_vacuum.py)',
+                       'target': TARGET, 'outside_genuine': len(todo),
+                       'classes': {str(k): v for k, v in sorted(res.items())}}, open(out, 'w'))
+        for nq, rep in enumerate(todo):
+            if nq % 100 == 99:
+                save()
+                print(f'  {lat}: {nq + 1}/{len(todo)} classes tried, {nfound} new ({time.time() - t0:.0f}s)', flush=True)
             if rep in res and res[rep]['rho_vac'] <= 1:
                 continue
             assum0 = [(v if (rep >> b) & 1 else -v) for b, v in origin]
@@ -125,10 +135,7 @@ def main(out, *lats):
         print(f'{lat}: {nfound} new; {len(res)}/{len(todo)} classes with rho_vac <= {LMAX}; rho_vac histogram '
               f'{hist.tolist()}; rho_165 {h165.tolist()} ({time.time() - t0:.0f}s, total {time.time() - t00:.0f}s)',
               flush=True)
-        json.dump({'note': '[WS] W.6: upper bounds on the distance of genuine outside classes to vacuum (an all-dead '
-                           'window, class 0 of the 165) and to any window of the 165, from torus configurations '
-                           '(search/proximity_vacuum.py)', 'outside_genuine': len(todo),
-                   'classes': {str(k): v for k, v in sorted(res.items())}}, open(out, 'w'))
+        save()
 
 
 if __name__ == '__main__':

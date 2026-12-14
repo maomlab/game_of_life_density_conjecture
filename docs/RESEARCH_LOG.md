@@ -74,6 +74,25 @@ automaton has 112 525 states. 26 GB, 20 min (unit 110's job, which was sized at 
 **Restart at depth 5**: no result within 10 h (killed); the route is closed by [WS obs:adaptive](b)
 anyway.
 
+**LEAN_FOLD memory, the 69 at depth 5** (`/usr/bin/time -l`, SYM + EPS3, group 01bbd): lean 1.62 GB peak
+against 1.86 GB full, identical φD, 266 s against 263 s. At this size the fold is not the peak; unit
+`156` measures it at K = 3.76 M, where the full A dominated (728 GB).
+
+**W.1/W.2 on the full set and on the 655-class proxy.**
+- Full set, round 2 at depth 1 does not fit locally. With 2 590 classes the up automaton has 167 860
+  states, *more* than the 112 525 of all 3 103 classes: removing windows removes the merges of the
+  minimal automaton. The product exceeds a 2³⁰-slot table (6.4·10⁸ vertices at load 0.6). Unit `155`
+  continues on bigmem.
+- **Sandwich check**: Gen (1 920 genuine torus classes) lies entirely in the full set's round-1 core.
+- 655 proxy (the 165, 468 depth-0 neighbours, 29 phase classes): depth-1 fixpoint 446, then (2,1)
+  rounds 446 → 444 (fixpoint; product 1.07·10⁷ vertices, 47 s, 6.5 GB). Of the 444, 434 are genuine
+  tori classes, and the 165's two non-genuine charged classes (08bba, 017f4) are out. So the class set
+  is tight already at depth 1–2: depth does not shrink a mixed core much.
+- What grows is the automaton: the 446 core has 4 884 / 145 673 / 4 475 326 up states at depths 1–3
+  (×30 per level), against 483 / 1 078 / 3 464 for the 69. **Gen itself has 122 040 up states at
+  depth 1** (all admissible windows: 112 525). At ×30 per level a depth-4 skeleton on W* ⊇ Gen has
+  10⁹–10¹⁰ states, beyond the implicit memory model's cap (≈ 3.6·10⁸ states on 900 GB).
+
 ## 2026-12-13 (late night): the Peierls condition inside the sector; gauge conditions for cuts
 
 - **Unit `112`: the sector's ground-state set is G = 134, rigorously** (job 28324243, 2.3 h on one H200;
