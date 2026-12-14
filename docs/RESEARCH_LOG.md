@@ -8,6 +8,48 @@ Conventions: LP values are *verified bounds* (certificate evaluated on every row
 otherwise; "exact" means rational or integer arithmetic on every word; "Lean" means kernel-checked
 with standard axioms.
 
+## 2026-12-14: the hybrid on its own windows; G's skeleton is small
+
+**Restart edges let fakes back in (the 69's own windows, uncoupled).** The hybrid keeps the edges on
+which a run dies and restarts; the restart product drops them (`search/logs/strip_hybrid_own.log`).
+
+| depth | plain | restart product | hybrid |
+|---|---|---|---|
+| 2 | 1/77 | 1/77 | 1/77 (IPM) |
+| 3 | 1/179 | 1/179 | not converged (2.1 M rows; IPM 2 h, PDHG starved) |
+| 4 | 0 | 0.00104 | **≈ 0.0154** (torch PDHG, KKT 9·10⁻⁵: primal 0.01536, dual 0.01546) |
+| 5 | 0 | 0 (exact) | open (unit `158`; local PDLP did not converge in 8 h on 10.4 M rows) |
+
+- So at depth 4 the hybrid is 15× the restart product and above its own depth-2 value. The hybrid is
+  not monotone in depth: a deeper run dies more often, and every death is a free restart.
+- The depth-2 fake decodes (`search/strip_hybrid_decode.py`) to a single periodic strip of 154 columns
+  whose top and bottom keys balance on their own, with no death. Re-run at depth 4 it no longer balances.
+- **Fixed φ does not transfer** (`search/strip_hybrid_fixcheck.py`): the exact depth-5 restart
+  certificate's φ, kept fixed on the hybrid, leaves positive cycles at once (keys free in the restart
+  product sit at ±1000 on restart cycles).
+- **A death credit is sound but too weak.** Between two deaths of a row pair's run the stream has no
+  sector extension, so a non-sector window lies in the box above (or below) that segment. Segments
+  are disjoint, so deaths ≤ C·(non-sector windows) with C ≈ 4(2d + 3), even though the automaton has
+  unbounded memory. A credit π per death and a debit Cπ per non-sector window are therefore sound.
+  But the fakes gain ≈ 0.015 per column between deaths, and the outside pays at most ≈ 1/43 per window,
+  so π would have to be about 100× what the debit allows.
+
+**The skeleton of G (the 134 ground-state classes) is far smaller than the 165's**
+(`search/logs/strip_hybrid_size.log`). Plain product skeleton K at depths 2/3: the 69 3 058 / 14 312;
+G 8 693 / 39 993; the 165 47 620 / 563 252. The 31 charged classes (vacuum among them) make most of
+the 165's skeleton.
+
+**Read on all 3 103 classes, the hybrid stays near sector size** (`search/strip_hybrid_size.py`). The
+top and bottom runs restart independently, but the run pairs stay far below K²:
+
+| skeleton | depth | K | vertices | step edges (restart) | run pairs / K |
+|---|---|---|---|---|---|
+| the 69 | 1 / 2 / 3 | 916 / 3 057 / 14 311 | 0.054 M / 0.21 M / 1.24 M | 1.0 M / 4.7 M / 28 M (80–87 %) | 33 / 50 / 72 |
+| G | 1 / 2 / 3 | 2 355 / 8 692 / 39 992 | 0.13 M / 0.75 M / 5.7 M | 2.5 M / 16.7 M / 134 M (80–84 %) | 41 / 73 / 128 |
+
+Growth is ×6–8 per level, so G at depth 4 would be unit-112 scale (~10⁹ edges) and depth 5 ~10¹⁰.
+That is moot unless restart fakes close at depth 5 (unit `158`, on its own windows first).
+
 ## 2026-12-13 (late): restart fakes close at depth 5; the hybrid route reopens
 
 **The restart-on-death product of the 69 has an exact η = 0 certificate at depth 5.**
