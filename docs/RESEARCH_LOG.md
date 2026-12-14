@@ -86,6 +86,14 @@ classes, as for the plain certificate's genuine bands.
   69's skeleton suffices (it covers 68 of G's 134 classes; the others restart it), the certificate for the
   whole conjecture is the 69's cascade on all windows at depth 4, about 8.5·10⁸ rows: unit 112's scale.
   Unit `162` tests the ladder (own d3, all d3, G d4, all d4).
+- **An all-window cascade certificate must be coupled.** The cascade restarts at once on windows outside
+  its sector, so it gives no depth there; on the outside classes alone the uncoupled strip LP is +1/13
+  at depth 0 and only the coupling (rot, flip) brings it to −1/43 (the no-G bound). So the uncoupled
+  cascade on all windows has a floor near the outside-only value at every depth. The local uncoupled run
+  (69's cascade, all windows, depth 2) heads for about 0.035–0.04, three times its own-window 1/77.
+  Unit `162` was changed before submission to run the all-window and G jobs coupled. Since any fixed g
+  is sound (`CHI_ADJ`), an exact coupled certificate can be an uncoupled one with χ adjusted per window,
+  which the strip-union pipeline handles once χ may carry a per-window integer weight.
 - **Soundness needs no extension lemma.** The cascade never rejects, so the Lean hypothesis `Sound`
   (`GolDensity/StripAlive.lean`) holds for it by the induction of `sound_const`; the simulation
   certificates (`SimCert`, `ProdCert`) are not needed. The causality argument only explains why η is
