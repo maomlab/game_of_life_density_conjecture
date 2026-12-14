@@ -940,7 +940,9 @@ def unit_strip_bf_check(params: dict, outdir: Path, log) -> dict:
     """Independent check of an exact strip certificate (2026-12-13): ``search/strip_bf_check.py``, an integer
     Bellman-Ford in numpy over every step edge of the product (no SCC restriction, no cycle_mean.c, no warm
     start).  Params: classes, cert ("runs:<unit id>/<file>" or a repo path), words, depth, bonus_classes
-    (comma-separated hex), bonus_scale, max_sweeps.  The certificate holds iff a fixed point is reached."""
+    (comma-separated hex), bonus_scale, max_sweeps.  The certificate holds iff a fixed point is reached.
+    With ``implicit`` true, ``search/strip_bf_implicit.py`` instead ([WS] E.1-E.2): the same check in C over an
+    implicit product (vertex hash table, edges regenerated per sweep, OpenMP; ~40 bytes per vertex)."""
     root = _repo_root(params)
 
     def resolve(path):
@@ -951,7 +953,10 @@ def unit_strip_bf_check(params: dict, outdir: Path, log) -> dict:
     if params.get("bonus_classes"):
         env["BONUS_CLASSES"] = params["bonus_classes"]
         env["BONUS_SCALE"] = str(params.get("bonus_scale", 1))
-    cmd = [sys.executable, str(root / "search" / "strip_bf_check.py"), resolve(params["classes"]),
+    script = "strip_bf_implicit.py" if params.get("implicit") else "strip_bf_check.py"
+    if params.get("implicit"):
+        env.setdefault("OMP_NUM_THREADS", str(params.get("threads", os.cpu_count() or 1)))
+    cmd = [sys.executable, str(root / "search" / script), resolve(params["classes"]),
            resolve(params["cert"]), str(params.get("max_sweeps", 100000))]
     log(" ".join(cmd[1:]))
     lines = []

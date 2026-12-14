@@ -256,6 +256,13 @@ def main():
     cvec[0] = 1.0
     res = S._linprog(cvec, L['A'], L['rhs'], L['lo'], L['hi'], os.environ.get('METHOD', 'highspy-ipm'))
     print(f'eta = {res.x[0] if res.x is not None else None!r} ({res.message}; {time.time() - t0:.0f}s)', flush=True)
+    if os.environ.get('DUMP_DUAL') and res.x is not None:
+        # (2026-12-13, [WS] W.3) the optimal dual on the product edges (zero off the cycle rows), for
+        # search/strip_fake_words.py (top versus bottom word statistics of the fake)
+        dd_ = np.zeros(L['PA'].nedges)
+        dd_[L['E']] = np.abs(np.asarray(res.ineqlin.marginals))[:len(L['E'])]
+        np.savez(os.environ['DUMP_DUAL'], dual=dd_, eta=res.x[0])
+        print(f'dual saved to {os.environ["DUMP_DUAL"]} (mass {dd_.sum():.4g} on {int((dd_ > 0).sum())} edges)', flush=True)
     if os.environ.get('DUAL_RESTART') and res.x is not None and os.environ.get('RESTART'):
         # (2026-12-13, B.13) how much of the optimal fake lies on vertices that only restarts reach: map each
         # restart-product vertex to the original skeleton states and look it up in the plain product
