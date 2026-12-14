@@ -76,6 +76,14 @@ desynchronized fakes one level early: the cascade loses nothing against the plai
 sector's own windows, while it stays sound on any window set. Unit `161` makes it exact (strip-union with
 `cascade_classes`; `strip_group_cert.py` `CASCADE_CLASSES`). The dual's mass sits on 68 of the 69
 classes, as for the plain certificate's genuine bands.
+- **The induction checks out on the optimal dual** (`search/strip_cascade_deaths.py`,
+  `search/logs/strip_cascade_deaths.log`): of the 67.0 M product edges, 36.0 M restart a component of
+  the top or the bottom run (8.0 M / 9.0 M / 6.1 M / 1.8 M by the shallowest depth that dies), and
+  unit 159's dual puts **mass 0 on every one of them**.
+- **Soundness needs no extension lemma.** The cascade never rejects, so the Lean hypothesis `Sound`
+  (`GolDensity/StripAlive.lean`) holds for it by the induction of `sound_const`; the simulation
+  certificates (`SimCert`, `ProdCert`) are not needed. The causality argument only explains why η is
+  low.
 - The hybrid at depth 5 (local PDHG, KKT 2·10⁻⁵): η = 0.01768, above depth 4. The exact fake is being
   extracted.
 - G's cascade on G's own windows at depth 2: η = 0.0096575 (KKT 8·10⁻⁸; 2.0 M rows). G's cascade has

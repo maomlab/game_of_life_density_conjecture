@@ -15,7 +15,8 @@ import numpy as np
 from gol_density import strips as S
 
 
-def cascade_table(Wsk, W, depth, nested=True, log=None):
+def cascade_table(Wsk, W, depth, nested=True, log=None, restarts=None):
+    """restarts: a dict, filled with {(run, letter): shallowest depth (1-based) restarted on that step}."""
     TU, TD = [], []
     for j in range(1, depth + 1):
         TU.append(S.skeleton_table(S.extension_skeleton(Wsk, j, 'up')).astype(np.int64))
@@ -50,16 +51,20 @@ def cascade_table(Wsk, W, depth, nested=True, log=None):
         t = runs[r]
         o = []
         for g in range(16):
-            nxt, forced = [], False
+            nxt, forced, first = [], False, 0
             for j in range(depth):
                 u, d = pairs[j][t[j]]
                 nu, nd = TU[j][u, g], TD[j][d, g]
+                if (nu < 0 or nd < 0 or forced) and not first:
+                    first = j + 1
                 if nu < 0 or nd < 0 or forced:
                     nu, nd = TU[j][0, g], TD[j][0, g]
                     nu, nd = (0 if nu < 0 else int(nu)), (0 if nd < 0 else int(nd))
                     forced = nested
                 nxt.append(pid(j, int(nu), int(nd)))
             o.append(rid(tuple(nxt)))
+            if restarts is not None and first:
+                restarts[(r, g)] = first
         rows[r] = o
         return o
 
@@ -104,8 +109,8 @@ def cascade_table(Wsk, W, depth, nested=True, log=None):
     return tab, start
 
 
-def cascade_skeleton(Wsk, W, depth, nested=True, log=None):
-    tab, start = cascade_table(Wsk, W, depth, nested, log)
+def cascade_skeleton(Wsk, W, depth, nested=True, log=None, restarts=None):
+    tab, start = cascade_table(Wsk, W, depth, nested, log, restarts)
     assert start == 0
 
     def fn(s_, g):

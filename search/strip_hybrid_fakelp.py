@@ -9,7 +9,7 @@ by HiGHS simplex; the basic solution is then re-solved in exact rationals on its
 equality system restricted to the basic columns) and checked: nonnegative, a circulation, balanced,
 mass 1.  Its value is then an exact lower bound on eta (a rigorous fake).
 
-usage: DUMP_DUAL=dual.npz [THRESH=1e-7] [INDUCED=1] [SAVE_X=x.npz] <env of the producing run> python3 search/strip_hybrid_fakelp.py DEPTH"""
+usage: DUMP_DUAL=dual.npz [THRESH=1e-7] [INDUCED=1] [SAVE_X=x.npz | LOAD_X=x.npz] [XTHRESH=0] <env of the producing run> python3 search/strip_hybrid_fakelp.py DEPTH"""
 import os
 import sys
 import time
@@ -58,14 +58,20 @@ Aeq = sp.vstack([Acons, Abal, sp.csr_matrix(np.ones((1, m)))]).tocsr()
 beq = np.r_[np.zeros(nv + nk), 1.0]
 print(f'support of the dual: {m} edges (threshold {thr:g}), {nv} vertices, {nk} keys; approximate dual value '
       f'{float(dual[E] @ chi / dual[E].sum()):.9g} (PDHG eta {float(z["eta"]):.9g}) ({time.time() - t0:.0f}s)', flush=True)
-r = linprog(-chi.astype(float), A_eq=Aeq, b_eq=beq, bounds=(0, None), method='highs-ds')
-print(f'restricted dual LP: {r.message.strip()}; value {-r.fun if r.x is not None else None!r} ({time.time() - t0:.0f}s)', flush=True)
-if r.x is None:
-    sys.exit(1)
-x = r.x
+if os.environ.get('LOAD_X'):        # a solution saved by SAVE_X (same DUMP_DUAL, THRESH, INDUCED)
+    zx = np.load(os.environ['LOAD_X'])
+    assert np.array_equal(zx['E'], E)
+    x = zx['x']
+    print(f'restricted dual LP: loaded {os.environ["LOAD_X"]}; value {float(chi @ x)!r}', flush=True)
+else:
+    r = linprog(-chi.astype(float), A_eq=Aeq, b_eq=beq, bounds=(0, None), method='highs-ds')
+    print(f'restricted dual LP: {r.message.strip()}; value {-r.fun if r.x is not None else None!r} ({time.time() - t0:.0f}s)', flush=True)
+    if r.x is None:
+        sys.exit(1)
+    x = r.x
 if os.environ.get('SAVE_X'):
     np.savez_compressed(os.environ['SAVE_X'], E=E, x=x)
-B = np.flatnonzero(x > 1e-12)
+B = np.flatnonzero(x > float(os.environ.get('XTHRESH', '0')))   # (all positive columns: a 1e-12 cut can drop needed ones)
 print(f'basic support {len(B)} edges', flush=True)
 # exact: first try the rationalized float values; else sparse Gaussian elimination over Q on the columns B
 Af = Aeq[:, B].tocsr()

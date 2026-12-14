@@ -1,0 +1,11 @@
+# 2026-12-14: unit 159's dual (69, own windows, cascade depth 4) on restart edges
+835 windows, depth 4: 66994690 edges; dual mass 1 on 107387 edges (82s)
+  top run, shallowest death at depth 1: 8013339 edges, dual mass 0.000e+00
+  top run, shallowest death at depth 2: 9033757 edges, dual mass 0.000e+00
+  top run, shallowest death at depth 3: 6097577 edges, dual mass 0.000e+00
+  top run, shallowest death at depth 4: 1827998 edges, dual mass 0.000e+00
+  bottom run, shallowest death at depth 1: 8013339 edges, dual mass 0.000e+00
+  bottom run, shallowest death at depth 2: 9033757 edges, dual mass 0.000e+00
+  bottom run, shallowest death at depth 3: 6097577 edges, dual mass 0.000e+00
+  bottom run, shallowest death at depth 4: 1827998 edges, dual mass 0.000e+00
+dual mass on edges with any restart: 0.000e+00 (edges 36027500)
