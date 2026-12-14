@@ -1195,6 +1195,8 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
         env["EPS3_EPS"] = str(params.get("eps3_eps", 1e-4))
         env["EPS3_THETA"] = str(params.get("eps3_theta", 100))
         env["EPS3_N1"] = str(params.get("eps3_n1", 8192))
+    if params.get("lean_fold"):           # (2026-12-13, [WS] E.4) the folded LP straight from the product arrays,
+        env["LEAN_FOLD"] = "1"            # never the full matrix A (search/strip_lean_fold.py; same certificate)
     if params.get("bonus_classes"):       # (2026-12-12, F.1 [SR def:kappa]) certify b * chi + 1[window in X]:
         bc = params["bonus_classes"]      # an exact eta = 0 certificate proves the defect cost kappa(X) >= 1/b
         env["BONUS_CLASSES"] = bc if isinstance(bc, str) else ",".join(bc)

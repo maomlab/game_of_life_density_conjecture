@@ -143,21 +143,38 @@ nvar = o_psi + len(keys_psi)
 colp = lambda a, g: o_phi + np.searchsorted(keys_phi, a.astype(np.int64) * 16 + g)   # noqa: E731
 colq = lambda a: o_psi + np.searchsorted(keys_psi, a.astype(np.int64))              # noqa: E731
 hasx = step & (PA.chi != 127)
-e = np.arange(m)
-rows, cols, vals = [e, e], [o_h + PA.dst, o_h + PA.src], [np.ones(m), -np.ones(m)]
-es = e[step]
-rows += [es, es]
-cols += [colp(PA.kk[step], gb[step]), colp(PA.k[step], gt[step])]
-vals += [-np.ones(len(es)), np.ones(len(es))]
-et = e[term]
-rows += [et, et]
-cols += [colq(PA.kk[term]), colq(PA.k[term])]
-vals += [-np.ones(len(et)), np.ones(len(et))]
-rows.append(np.array([m, m])); cols.append(np.array([o_h + 1, 1])); vals.append(np.array([-1.0, -1.0]))
-A = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(m + 1, nvar))
-rhs = np.concatenate([np.where(hasx, -PA.chi.astype(np.float64), 0.0), [0.0]])
-if BONUS_B is not None:
-    rhs[:m][BONUS_ON] -= 1.0 / BONUS_B
+# LEAN_FOLD=1 (2026-12-13, [WS] E.4): never build the full matrix A (one row per edge, ~6e9 nonzeros at the 165):
+# the SYM-folded rows come straight from the product arrays (search/strip_lean_fold.py, checked equal to
+# A[rep] @ P by search/strip_lean_fold_test.py).  Needs SYM, SCC_ONLY, EPS3 and FALLBACK=center
+LEAN = bool(os.environ.get('LEAN_FOLD'))
+if LEAN:
+    if not (os.environ.get('SYM') and os.environ.get('SCC_ONLY') and os.environ.get('EPS3')
+            and os.environ.get('FALLBACK') == 'center'):
+        raise SystemExit('LEAN_FOLD needs SYM=1 SCC_ONLY=1 EPS3=1 FALLBACK=center')
+    import strip_lean_fold as LF
+
+    def rhs_edge(e_):
+        r_ = np.where(hasx[e_], -PA.chi[e_].astype(np.float64), 0.0)
+        if BONUS_B is not None:
+            r_ = r_ - np.where(BONUS_ON[e_], 1.0 / BONUS_B, 0.0)
+        return r_
+e = np.arange(m) if not LEAN else None
+rows, cols, vals = ([e, e], [o_h + PA.dst, o_h + PA.src], [np.ones(m), -np.ones(m)]) if not LEAN else ([], [], [])
+if not LEAN:
+    es = e[step]
+    rows += [es, es]
+    cols += [colp(PA.kk[step], gb[step]), colp(PA.k[step], gt[step])]
+    vals += [-np.ones(len(es)), np.ones(len(es))]
+    et = e[term]
+    rows += [et, et]
+    cols += [colq(PA.kk[term]), colq(PA.k[term])]
+    vals += [-np.ones(len(et)), np.ones(len(et))]
+    rows.append(np.array([m, m])); cols.append(np.array([o_h + 1, 1])); vals.append(np.array([-1.0, -1.0]))
+    A = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(m + 1, nvar))
+    rhs = np.concatenate([np.where(hasx, -PA.chi.astype(np.float64), 0.0), [0.0]])
+    if BONUS_B is not None:
+        rhs[:m][BONUS_ON] -= 1.0 / BONUS_B
+del rows, cols, vals, e
 lo, hi = np.full(nvar, -BOX), np.full(nvar, BOX)
 lo[o_h] = hi[o_h] = 0.0
 lo[0] = hi[0] = 0.0
@@ -167,7 +184,7 @@ fx = np.flatnonzero(fixed[kk_])
 lo[o_phi + fx] = hi[o_phi + fx] = phi1[kk_[fx], gg[fx]] / D
 cvec = np.zeros(nvar)
 cvec[1] = 1.0
-if os.environ.get('SKIP_RESTRICTED'):  # (it can stall into PDLP for hours; the L1 LP contains it)
+if os.environ.get('SKIP_RESTRICTED') or LEAN:  # (it can stall into PDLP for hours; the L1 LP contains it)
     res = type('R', (), dict(status=1, message='skipped', x=None))()
 else:
     res = S._linprog(cvec, A, rhs, lo, hi, 'highspy-ipm')
@@ -188,10 +205,13 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
         sz_ = np.bincount(lab_)
         keep = np.r_[(lab_[PA.src] == lab_[PA.dst]) & ((sz_[lab_[PA.src]] > 1) | (PA.src == PA.dst)), True]   # self-loops are cycles too
         print(f'  SCC_ONLY: {int(keep.sum()) - 1} of {m} edges on cycles', flush=True)
-        A_c, rhs_c = A[np.flatnonzero(keep)], rhs[keep]
         # columns no kept row reads: phi at the carried-over value, h at 0 (keeps the Lean constants small)
-        used = np.zeros(nvar, dtype=bool)
-        used[A_c.indices] = True
+        if LEAN:
+            used = LF.used_columns(PA, keys_phi, keys_psi, o_h, o_phi, o_psi, nvar, keep[:m])
+        else:
+            A_c, rhs_c = A[np.flatnonzero(keep)], rhs[keep]
+            used = np.zeros(nvar, dtype=bool)
+            used[A_c.indices] = True
         unused_phi = np.flatnonzero(~used[o_phi:o_psi])
         lo[o_phi + unused_phi] = hi[o_phi + unused_phi] = phi1[kk_[unused_phi], gg[unused_phi]] / D
         unused_h = np.flatnonzero(~used[o_h:o_h + n])
@@ -202,16 +222,25 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
         # (2026-12-10) solve on points symmetric under generation swap and vertical flip
         # (search/strip_sym.py): about 4x fewer rows and columns, same tight set
         import strip_sym
-        P_, rep_, info_ = strip_sym.reduce_lp(PA, S.skeleton_table(sk), keys_phi, keys_psi, o_h, o_phi, o_psi,
-                                              nvar, np.flatnonzero(keep))
-        info_.pop('erep')
-        print(f'  SYM: {info_}', flush=True)
-        A_r = (A[rep_] @ P_).tocsr()
-        nred = P_.shape[1]
+        if LEAN:
+            A_r, b_r, maps_ = LF.fold(PA, S.skeleton_table(sk), keys_phi, keys_psi, o_h, o_phi, o_psi, nvar, keep[:m],
+                                      rhs_edge, log=lambda m_: print(m_, flush=True))
+            info_ = maps_['info']
+            nred = maps_['nred']
+            print(f'  SYM (lean): {info_}; folded LP {A_r.nnz} nonzeros, {A_r.indices.dtype}/{A_r.dtype} '
+                  f'({time.time() - t0:.0f}s)', flush=True)
+        else:
+            P_, rep_, info_ = strip_sym.reduce_lp(PA, S.skeleton_table(sk), keys_phi, keys_psi, o_h, o_phi, o_psi,
+                                                  nvar, np.flatnonzero(keep))
+            info_.pop('erep')
+            print(f'  SYM: {info_}', flush=True)
+            A_r = (A[rep_] @ P_).tocsr()
+            nred = P_.shape[1]
+            b_r = rhs[rep_]
         lo_r, hi_r = np.full(nred, -BOX), np.full(nred, BOX)
         lo_r[0] = hi_r[0] = 0.0                       # eta
         lo_r[1], hi_r[1] = 0.0, BOX                   # C
-        st_ = P_[o_h].indices                         # h(start) = 0 (the start vertex is its own orbit)
+        st_ = [maps_['hcol'][0]] if LEAN else P_[o_h].indices   # h(start) = 0 (the start vertex is its own orbit)
         lo_r[st_] = hi_r[st_] = 0.0
         unused_r = np.ones(nred, dtype=bool)
         unused_r[A_r.indices] = False
@@ -247,7 +276,7 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
             # point with T tight and slack >= EPS elsewhere, by PDHG only (no LP of this size in scipy)
             import strip_eps3
             os.environ.setdefault('EPS_INTERIOR', os.environ.get('EPS3_EPS', '1e-4'))
-            xr_, Tf_, info_e = strip_eps3.solve(A_r, rhs[rep_], lo_r, hi_r, eps=float(os.environ['EPS_INTERIOR']),
+            xr_, Tf_, info_e = strip_eps3.solve(A_r, b_r, lo_r, hi_r, eps=float(os.environ['EPS_INTERIOR']),
                                                 theta=float(os.environ.get('EPS3_THETA', '100')),
                                                 n1=int(os.environ.get('EPS3_N1', '8192')),
                                                 log=lambda m_: print(m_, flush=True))
@@ -270,16 +299,23 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
         else:
             res = S._linprog(np.zeros(nred), A_r, rhs[rep_], lo_r, hi_r, 'highspy-ipm')
         if res.status == 0:
-            xf = P_ @ np.asarray(res.x)
-            used_full = np.zeros(nvar, dtype=bool)
-            used_full[A_c.indices] = True
+            if LEAN:
+                xf = LF.expand(maps_, np.asarray(res.x))
+                used_full = used
+            else:
+                xf = P_ @ np.asarray(res.x)
+                used_full = np.zeros(nvar, dtype=bool)
+                used_full[A_c.indices] = True
             xf[~used_full] = 0.5 * (lo + hi)[~used_full]   # the carried-over phi / 0, as without SYM
             res.x = xf
     else:
         res = S._linprog(np.zeros(nvar), A_c, rhs_c, lo, hi, 'highspy-ipm')
     print(f'center LP (eta = 0, zero objective): {res.message} ({time.time() - t0:.0f}s)', flush=True)
     if res.status == 0:
-        sl_ = rhs[:m] - (A @ np.asarray(res.x))[:m]      # (no copy of A[:m]: 1.5e9 rows at A3)
+        if LEAN:
+            sl_ = LF.edge_slacks(PA, np.asarray(res.x), keys_phi, keys_psi, o_h, o_phi, o_psi, rhs_edge)
+        else:
+            sl_ = rhs[:m] - (A @ np.asarray(res.x))[:m]      # (no copy of A[:m]: 1.5e9 rows at A3)
         tt_ = float(os.environ['EPS_INTERIOR']) / 2 if os.environ.get('EPS_INTERIOR') else 1e-9
         res.ineqlin.marginals = -np.where(step & (PA.chi != 127) & keep[:m] & (sl_ < tt_), 1.0, 0.0)
         thresh = 0.5
