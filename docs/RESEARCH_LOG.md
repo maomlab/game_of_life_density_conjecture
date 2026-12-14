@@ -90,7 +90,8 @@ classes, as for the plain certificate's genuine bands.
   its sector, so it gives no depth there; on the outside classes alone the uncoupled strip LP is +1/13
   at depth 0 and only the coupling (rot, flip) brings it to −1/43 (the no-G bound). So the uncoupled
   cascade on all windows has a floor near the outside-only value at every depth. The local uncoupled run
-  (69's cascade, all windows, depth 2) heads for about 0.035–0.04, three times its own-window 1/77.
+  (69's cascade, all windows, depth 2) reached primal 0.0536 / dual 0.0543 at KKT 3·10⁻³ before it was
+  stopped, about 4× its own-window 1/77.
   Unit `162` was changed before submission to run the all-window and G jobs coupled. Since any fixed g
   is sound (`CHI_ADJ`), an exact coupled certificate can be an uncoupled one with χ adjusted per window,
   which the strip-union pipeline handles once χ may carry a per-window integer weight.
@@ -103,6 +104,15 @@ classes, as for the plain certificate's genuine bands.
   0 coupled, 1/17 uncoupled.) The 69's sector is the only place that needs depth, and there the cascade
   closes at depth 4. What is left for the conjecture is the mixed configurations, which is exactly what
   the coupled 69-cascade on all windows (unit `162`) measures.
+  **In Lean** (2026-12-14): `period2_density_Not69_of_no_classes` (`GolDensity/StripY69Classes.lean`, 19
+  generated modules `StripNot69*`, `StripY69*`), standard axioms only.
+- **Unit 159, coupled:** the 69's cascade on its own windows at depth 4 with the coupling (rot, flip) gives
+  η = 5.7·10⁻⁸ (KKT 8.6·10⁻⁸, 90 048 iterations, 3.9 h), so coupling neither helps nor is needed there.
+- **Mixing costs at depth 1 (coupled).** The 69's cascade at depth 1 on all 3 103 classes, coupled:
+  η ≈ 0.02068 (primal 0.020683, dual 0.020686; 961 229 rows, 153 484 columns; local PDHG). On its own
+  windows the coupled value is 2/145 ≈ 0.0138, and outside the 69 alone it is 0 (exact). So at depth 1
+  the mixed configurations add about 0.007 on top of the 69's own fakes. Unit `162` follows this to
+  depths 3 and 4.
 - **Soundness needs no extension lemma.** The cascade never rejects, so the Lean hypothesis `Sound`
   (`GolDensity/StripAlive.lean`) holds for it by the induction of `sound_const`; the simulation
   certificates (`SimCert`, `ProdCert`) are not needed. The causality argument only explains why η is
