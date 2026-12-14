@@ -93,7 +93,12 @@ against 1.86 GB full, identical φD, 266 s against 263 s. At this size the fold 
   depth 1** (all admissible windows: 112 525). At ×30 per level a depth-4 skeleton on W* ⊇ Gen has
   10⁹–10¹⁰ states, beyond the implicit memory model's cap (≈ 3.6·10⁸ states on 900 GB).
 - The (2,2) rounds go on to 444 → 435 → 433 (fixpoint; 7.0·10⁷ vertices, 13.5 GB, 6 min). Of the 433, 425
-  are genuine. So [WS conj:tight] is tested on the proxy's own W*₂ (U₃/U₂, running).
+  are genuine. **[WS conj:tight] fails there**: U₁, U₂, U₃ = 4 541 / 139 858 / 4 346 236, growth ×31
+  per level on the proxy's own W*₂ (conjectured ≤ 5). Final cores are loose, so K(W*₄, 4) ~ 10⁹–10¹⁰.
+- **Gen is a fixpoint**: one implicit round at depth 1 keeps all 1 920 classes (5.76·10⁸ vertices,
+  6.2·10⁹ edges, 25 min, 26 GB), as the sandwich predicts.
+- **Unit `154`**: unit 112's certificate is CERTIFIED by `implicit_bf` (98 sweeps over 1.28·10⁹ step
+  edges regenerated per sweep; 12.9 GB table; 650 s on 32 threads). The memory model holds.
 - **Depth cannot be confined to SCCs of the skeleton.** Refining to depth 4 only inside chosen SCCs of
   the depth-1 automaton (restart at entry, which lies on no cycle, so no restart fakes) needs a
   non-trivial SCC structure. Gen's depth-1 up automaton is one giant SCC (121 408 of 122 040 states).
