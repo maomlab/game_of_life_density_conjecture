@@ -11,7 +11,8 @@
      "DUAL_CLASSES": "1",
      "SKEL_CLASSES": "unit:data/S69_classes.json",
      "BASE_CLASSES": "unit:data/S69_classes.json",
-     "COUPLE": ""
+     "COUPLE": "",
+     "DUMP_DUAL": "out:dual_s69-hybrid-own-d5.npz"
     }
    },
    {
@@ -22,7 +23,8 @@
      "DUAL_CLASSES": "1",
      "SKEL_CLASSES": "unit:data/S69_classes.json",
      "BASE_CLASSES": "unit:data/S69p468ph29_559.json",
-     "COUPLE": ""
+     "COUPLE": "",
+     "DUMP_DUAL": "out:dual_s69-hybrid-559-d5.npz"
     }
    },
    {

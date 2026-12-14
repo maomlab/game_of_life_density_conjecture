@@ -889,7 +889,7 @@ def unit_strip_coupled_eta(params: dict, outdir: Path, log) -> dict:
     """The coupled strip LP of ``search/strip_coupled_eta.py`` (B.3, B.14; 2026-12-13), one run per job
     {key, depth, extra (hex+hex), env}.  ``env`` sets the script's variables (SKEL_CLASSES, BASE_CLASSES,
     COUPLE, METHOD, DUAL_CLASSES, RESTART, ...); a value "unit:PATH" is a file relative to the unit
-    directory.  PDHG methods ("hpdhg:TOL:ITER:v") run on the GPU when one is available; the value is
+    directory, "out:NAME" a file in the unit's results directory (e.g. DUMP_DUAL).  PDHG methods ("hpdhg:TOL:ITER:v") run on the GPU when one is available; the value is
     approximate (an exploration: whether eta reaches 0), claims need an exact certificate.  Each finished
     job is a line of coupled_eta.jsonl (resumable)."""
     root = _repo_root(params)
@@ -908,6 +908,8 @@ def unit_strip_coupled_eta(params: dict, outdir: Path, log) -> dict:
             v = str(v)
             if v.startswith("unit:") and params.get("_unit_dir"):
                 v = os.path.join(params["_unit_dir"], v[5:])
+            elif v.startswith("out:"):            # (2026-12-14) a file written into the unit's results
+                v = str(outdir / v[4:])
             env[k] = v
         cmd = [sys.executable, str(root / "search" / "strip_coupled_eta.py"), str(int(job["depth"])), job.get("extra", "")]
         t0 = time.time()
