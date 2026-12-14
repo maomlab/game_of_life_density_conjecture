@@ -590,6 +590,15 @@ proximity spectrum is short.
    depth 5**, which removes [WS obs:adaptive](b). The **hybrid** (the 165's depth-5 skeleton, total
    restart, read on all windows; sector-sized) becomes the main candidate. Unit `158` tests it on the 69
    first; then the 165's restart product at depth 5; then the full hybrid on the cluster.
+9. (2026-12-14) **The hybrid is in doubt.** On the 69's own windows the hybrid is ≈ 0.0154 at depth 4,
+   against 0.00104 for the restart product and 1/77 for itself at depth 2: every death is a free
+   restart, and deeper runs die more often. A death credit is sound (deaths ≤ 4(2d + 3) × non-sector
+   windows) but about 100× too weak. Its size would be fine: on all 3 103 classes the hybrid of G's
+   skeleton (14× smaller than the 165's) has 5.7·10⁶ vertices at depth 3 and grows ×6–8 a level.
+   - Unit `158`'s own-window job at depth 5 decides it. If η > 0 there, close the hybrid; the main line
+     returns to [WS] (one certificate on W*, out of reach at ~10⁹–10¹⁰ skeleton states) and gluing (C.\*).
+   - If η = 0 there, run G's hybrid on the 165's windows (the sector theorem with a 14× smaller skeleton),
+     then on all windows at depth 5.
 
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:
