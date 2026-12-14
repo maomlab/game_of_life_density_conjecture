@@ -1,0 +1,37 @@
+{
+ "id": "strip-core-iter-A3x3p468ph-implicit",
+ "kind": "strip-core-iter",
+ "why": "[WS] W.1/W.2 (2026-12-13), the proxy of unit 155: the 655-class set (the 165, 468 depth-0 neighbours, 29 SAT phase classes) with the implicit core rounds (csrc/implicit_core.c) at (depth, down depth) = (1,1), (2,1), (2,2), (3,1), (3,3), (4,1), (4,4), skipping a pair whose product overflows 2^32 slots. Replaces unit 151 (explicit, which stops at depth 3: the 446-class depth-1 core has 4 884 / 145 673 / 4 475 326 up states at depths 1-3). Decides, sooner and cheaper than 155, whether deeper rounds make a mixed core tight (the 160-proxy, a depth-4 core of a similar set, is: 1 821 / 6 684 / 18 010). Locally: depth-1 fixpoint 446 classes in 4 rounds (product 6.3e5 vertices).",
+ "params": {
+  "base_classes": "hpc/units/data/A3x3_p468_ph29.json",
+  "depths": [
+   1,
+   2,
+   2,
+   3,
+   3,
+   4,
+   4
+  ],
+  "rounds": 50,
+  "implicit": true,
+  "implicit_cap": 268435456,
+  "implicit_maxcap": 4294967296,
+  "down_depths": [
+   1,
+   1,
+   2,
+   1,
+   3,
+   1,
+   4
+  ],
+  "skip_too_large": true
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 4,
+  "mem_gb": 300,
+  "hours": 24
+ }
+}
