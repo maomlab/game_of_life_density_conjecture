@@ -1,0 +1,29 @@
+{
+ "id": "strip-kappa-A3x3-charged31-lean",
+ "kind": "strip-union",
+ "why": "[WS] E.4 (2026-12-13): unit 112 again (the Peierls certificate of the 165 with bonus 1/1000 on the 31 charged classes, depth 4 x AC{5555, aaaa}, K 3.76 M) with LEAN_FOLD: the SYM-folded LP built straight from the product arrays (search/strip_lean_fold.py), never the full matrix A (~6e9 nonzeros, int64/float64, plus its row slice and fold product). Locally the lean path gives bit-identical exact certificates (the 69 at depths 4 and 5 x words), checked independently by implicit_bf. Purpose: MaxRSS (sacct) against 112's 728 GB, requested at 400 GB. This sets the pipeline's cap on K for W* (at 728 GB / 3.76 M states the cap was ~4.5 M). Expect the same certificate (compare phiD with runs:strip-kappa-A3x3-charged31).",
+ "params": {
+  "base_classes": "runs:strip-eps3-A3/union_A3_eps3_classes.json",
+  "base_cert": "runs:strip-eps3-A3/union_A3_eps3_exact.npz",
+  "group": "019ad+02699+08fa3",
+  "name": "kappa_A3x3_charged31",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "words": "5555,aaaa",
+  "eps3": true,
+  "bonus_classes": "0x00000,0x00201,0x00402,0x00603,0x00a05,0x0140a,0x017f4,0x0180c,0x019ad,0x01e0f,0x02613,0x02699,0x02a15,0x0381c,0x05028,0x0562b,0x05a2d,0x08844,0x08bba,0x08e47,0x08fa3,0x09c4e,0x09d4e,0x0a854,0x0ac56,0x0ca65,0x0cc66,0x156ab,0x1dcee,0x28b45,0x28f47",
+  "bonus_scale": 1000,
+  "lean_fold": true
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 400,
+  "hours": 24
+ }
+}
