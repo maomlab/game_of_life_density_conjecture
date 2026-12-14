@@ -18,7 +18,7 @@ Steps (as search/strip_g3_exact.py, with the g columns as unknowns too):
      every cycle edge (so no cycle has positive weight).
 If step 4 finds a positive cycle, its edges are added to T^ and steps 3-5 repeat (up to ROUNDS).
 
-usage: [COUPLE=rot,flip] [BASE_CLASSES=...] [TOL=1e-9] [LOG2Q=24] [ROUNDS=8]
+usage: [COUPLE=rot,flip] [BASE_CLASSES=...] [CENTRE_METHOD=highspy-ipm|highspy-pdlp] [TOL=1e-9] [LOG2Q=24] [ROUNDS=8]
        python3 search/strip_coupled_exact.py DEPTH [CLASS_HEX+...] OUT.npz"""
 import os
 import subprocess
@@ -148,7 +148,8 @@ def main():
     A.eliminate_zeros()
     eta_t = Fraction(os.environ.get('ETA', '0'))      # target eta (default 0): certify max cycle mean <= eta_t
     lo[0] = hi[0] = float(eta_t)
-    res = S._linprog(np.zeros(L['nvar']), A, rhs, lo, hi, 'highspy-ipm')
+    # CENTRE_METHOD (2026-12-13): highspy-pdlp where the IPM stalls (the restart product of the 69 at depth 5)
+    res = S._linprog(np.zeros(L['nvar']), A, rhs, lo, hi, os.environ.get('CENTRE_METHOD', 'highspy-ipm'))
     print(f'centre LP (eta = {eta_t}, zero objective): {res.message} ({time.time() - t0:.0f}s)', flush=True)
     if res.status != 0:
         sys.exit(1)

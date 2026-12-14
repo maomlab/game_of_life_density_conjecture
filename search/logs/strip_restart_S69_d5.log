@@ -1,0 +1,22 @@
+== restart-on-death product of the 69 at depth 5, uncoupled, PDLP (depth 4: 0.00104; IPM run killed at 10 h)
+RESTART: 2633997 vertices, 13044067 edges, 5245375 restart edges dropped
+69 classes, 835 windows, depth (5,5): K 79339, 2633997 vertices, 7798692 edges, 756631 on cycles (177s)
+LP: 756631 rows, 581039 columns, coupling none (178s)
+eta = 2.4857267020754504e-13 (Optimal; 363s)
+
+== restart product of the 69 at depth 5, uncoupled, EXACT at eta 0 (centre by PDLP)
+RESTART: 2633997 vertices, 13044067 edges, 5245375 restart edges dropped
+69 classes, 835 windows, depth (5,5): K 79339, 2633997 vertices, 7798692 edges, 756631 on cycles (175s)
+LP: 756631 rows, 581039 columns, coupling none (176s)
+centre LP (eta = 0, zero objective): Optimal (273s)
+  slack on cycle edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: [94268, 94272, 94725, 101441] of 756631; min -5.52e-13
+  system: 94268 equations, 85742 h unknowns, 14954 phi/g unknowns (324s)
+  rank 78833; max row length 498 (329s)
+  exact solve: common denominator 2^25.0 (343s)
+round 0: |T^| = 94268; exact max cycle mean 0 (in units of 1/D), certified True (344s)
+independent potential check on 756631 cycle edges: PASS
+EXACT coupled certificate (eta <= 0) saved to results/local/S69_restart_depth5_eta0_exact.npz (copied)
+== independent check (search/strip_coupled_check.py)
+restart-tolerant check: 5245375 restart edges of 10410564 step edges dropped
+69 classes, 835 windows, depth 5, K 79339, 2633997 vertices, 5165189 step edges, D 33554432, eta 0, coupling [] (184s)
+fixed point after 376 sweeps: every step edge holds, every cycle has mean chi <= 0: CERTIFIED (194s)
