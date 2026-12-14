@@ -26,6 +26,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import socket
 import subprocess
@@ -925,8 +926,9 @@ def unit_strip_coupled_eta(params: dict, outdir: Path, log) -> dict:
         eta = None
         for ln in lines:
             if ln.startswith("eta = "):
+                m_ = re.match(r"eta = (?:np\.float64\()?([-+0-9.eE]+|None)", ln)   # numpy 2 reprs np.float64(x)
                 try:
-                    eta = float(ln.split()[2])
+                    eta = float(m_.group(1)) if m_ else None
                 except ValueError:
                     pass
         rec = {"key": key, "depth": int(job["depth"]), "env": job.get("env", {}), "eta": eta,
@@ -1205,6 +1207,8 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
         env["BONUS_SCALE"] = str(int(params.get("bonus_scale", 1)))
     if params.get("depth"):               # extension depth (default 4; != 4 skips the carry-over)
         env["DEPTH"] = str(int(params["depth"]))
+    if params.get("cascade_classes"):     # (2026-12-14) the cascade skeleton of these classes at depths 1..depth
+        env["CASCADE_CLASSES"] = resolve(params["cascade_classes"])   # (search/strip_cascade_skel.py)
     if params.get("series", 0):           # Fourier-Motzkin series reduction of the folded LP (D2: IPM 139 s -> 20 s at 8,
         env["SERIES"] = str(int(params["series"]))   # exact in round 0; but the IPM stalled at union I scale: off by default)
     group = params.get("group", "")

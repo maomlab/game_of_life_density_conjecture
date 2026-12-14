@@ -68,6 +68,21 @@ bottom's depth-j upward part cannot die. Downward deaths of the top are symmetri
   `search/strip_cascade_skel.py` (`CASCADE=1` in `strip_coupled_eta.py`). The depth-2 cascade on own
   windows gives 1/77, as the theory says.
 
+**Unit `159`: the cascade closes at depth 4 (69, own windows).** The nested cascade of the 69 at depth 4
+(213 122 runs, 10.8 M vertices, 56 M cycle rows) has PDHG **η = 3.1·10⁻⁸ at KKT 4.9·10⁻⁸** (42 560
+iterations, 1.7 h on one H200; `runs/strip-cascade-S69-d4/`), against 0.00104 for the restart product and an
+exact fake of 0.0154699 for the hybrid at the same depth. So carrying every shallower depth removes the
+desynchronized fakes one level early: the cascade loses nothing against the plain depth-4 skeleton on the
+sector's own windows, while it stays sound on any window set. Unit `161` makes it exact (strip-union with
+`cascade_classes`; `strip_group_cert.py` `CASCADE_CLASSES`). The dual's mass sits on 68 of the 69
+classes, as for the plain certificate's genuine bands.
+- The hybrid at depth 5 (local PDHG, KKT 2·10⁻⁵): η = 0.01768, above depth 4. The exact fake is being
+  extracted.
+- G's cascade on G's own windows at depth 2: η = 0.0096575 (KKT 8·10⁻⁸; 2.0 M rows). G's cascade has
+  871 005 runs at depth 4. The question for a full proof is now whether reading every window costs
+  anything beyond G's own fakes: local at depth 2 (32 M rows, running), unit `160` at depth 3, together with
+  G's own windows at depth 4.
+
 **The skeleton of G (the 134 ground-state classes) is far smaller than the 165's**
 (`search/logs/strip_hybrid_size.log`). Plain product skeleton K at depths 2/3: the 69 3 058 / 14 312;
 G 8 693 / 39 993; the 165 47 620 / 563 252. The 31 charged classes (vacuum among them) make most of

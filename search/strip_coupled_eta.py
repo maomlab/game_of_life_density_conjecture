@@ -261,7 +261,7 @@ def main():
     cvec = np.zeros(L['nvar'])
     cvec[0] = 1.0
     res = S._linprog(cvec, L['A'], L['rhs'], L['lo'], L['hi'], os.environ.get('METHOD', 'highspy-ipm'))
-    print(f'eta = {res.x[0] if res.x is not None else None!r} ({res.message}; {time.time() - t0:.0f}s)', flush=True)
+    print(f'eta = {float(res.x[0]) if res.x is not None else None!r} ({res.message}; {time.time() - t0:.0f}s)', flush=True)
     if os.environ.get('DUMP_DUAL') and res.x is not None:
         # (2026-12-13, [WS] W.3) the optimal dual on the product edges (zero off the cycle rows), for
         # search/strip_fake_words.py (top versus bottom word statistics of the fake)

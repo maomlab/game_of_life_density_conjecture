@@ -1,0 +1,27 @@
+{
+ "id": "strip-cascade-S69-d4-exact",
+ "kind": "strip-union",
+ "why": "(2026-12-14) Unit 159: the 69's nested cascade (search/strip_cascade_skel.py: the 69's extension skeleton at every depth 1..4, nested total restarts) on the 69's own windows has PDHG eta = 3.1e-8 at KKT 4.9e-8 (56M cycle rows), where the restart product has 0.00104 and the hybrid an exact fake 0.0154699. This unit makes that exact: the eta = 0 LP on the cascade product by the eps3 pipeline (as units 103/112, one twentieth of their size) and exact rounding. An exact certificate shows the cascade loses nothing against the plain depth-4 skeleton on the sector's own windows, while it stays sound on every window set (restarts instead of rejections): the skeleton a single certificate on all windows can carry. One job, not resumable.",
+ "params": {
+  "base_classes": "hpc/units/data/S69_classes.json",
+  "base_cert": "results/local/S69_depth4_exact_certificate.npz",
+  "group": "",
+  "name": "cascade_S69_d4",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "eps3": true,
+  "depth": 4,
+  "cascade_classes": "hpc/units/data/S69_classes.json"
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 250,
+  "hours": 12
+ }
+}

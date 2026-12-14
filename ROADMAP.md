@@ -603,7 +603,8 @@ proximity spectrum is short.
      `search/strip_hybrid_fakelp.py`). The **cascade** (every depth 1..d, nested total restarts;
      `CASCADE=1`) provably has no restart fakes on the sector's own windows (η ≤ restart product), and on
      larger sets it ties every death to a non-sector window within d rows. It costs ×10–13 a level. Unit
-     `159` asks whether it closes the desynchronized fakes at depth 4 (69, own windows). If it does, test
+     `159` asks whether it closes the desynchronized fakes at depth 4 (69, own windows). **Answer: yes**
+     (PDHG η = 3·10⁻⁸; exact certificate: unit `161`). If it does, test
      the 559-class set at depth 4 (~3·10⁸ edges), then G on the 165, then G on all windows at depth 4
      (~5·10⁹ edges, a sharded build). If not, depth 5 is needed and the cascade is out of reach on all windows.
 
