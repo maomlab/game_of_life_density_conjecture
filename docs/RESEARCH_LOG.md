@@ -32,6 +32,10 @@ sector's (the 165's), not a sub-sector's.
 - The 165's up automaton has 1 104 / 5 584 / 52 247 states at depths 1–3 (the 69: 483 / 1 078 / 3 464
   / 12 701 / 25 945 at depths 1–5).
 
+**Words do not replace the depth step here**: the 69's restart product at depth 4 × AC{5555, aaaa} has
+η = 0.0010434 (K 35 482, 326 382 rows, PDLP), the same as at depth 4 without words. So the hybrid needs
+a true depth-5 skeleton. Gen's depth-2 up automaton did not finish within 2 h (the proxy's took 9 s).
+
 **Open, in order** (unit `158`, and locally):
 1. The hybrid on the 69's own windows at depth 5. Its cycles include rows whose extension dies once per
    period, which the restart product excludes.
