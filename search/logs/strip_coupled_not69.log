@@ -1,0 +1,12 @@
+3034 classes, 44084 windows, depth (0,0): K 1, 5936 vertices, 93408 edges, 42726 on cycles (1s)
+LP: 42726 rows, 91062 columns, coupling ['rot', 'flip'] (1s)
+centre LP (eta = 0, zero objective): Optimal (78s)
+  slack on cycle edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: [75, 75, 75, 75] of 42726; min -3.55e-15
+  system: 72 equations, 68 h unknowns, 148 phi/g unknowns (78s)
+  rank 69; max row length 72 (78s)
+  exact solve: common denominator 2^24.0 (78s)
+round 0: |T^| = 72; exact max cycle mean 0 (in units of 1/D), certified True (78s)
+independent potential check on 42726 cycle edges: PASS
+EXACT coupled certificate (eta <= 0) saved to results/local/not69_depth0_coupled_eta0_exact.npz
+3034 classes, 44084 windows, depth 0, K 1, 5936 vertices, 90473 step edges, D 16777216, eta 0, coupling ['rot', 'flip'] (1s)
+fixed point after 25 sweeps: every step edge holds, every cycle has mean chi <= 0: CERTIFIED (1s)

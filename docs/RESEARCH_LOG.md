@@ -94,6 +94,15 @@ classes, as for the plain certificate's genuine bands.
   Unit `162` was changed before submission to run the all-window and G jobs coupled. Since any fixed g
   is sound (`CHI_ADJ`), an exact coupled certificate can be an uncoupled one with χ adjusted per window,
   which the strip-union pipeline handles once χ may carry a per-window integer weight.
+- **Outside the 69, no depth is needed (exact).** The coupled depth-0 strip LP on the 3 034 classes outside
+  the 69 (`hpc/units/data/not69_3034_classes.json`; G's other 66 classes, the 31 charged, the 2 938
+  outside) has **η = 0 exactly**: centre LP 78 s, |T̂| = 72, D = 2²⁴, round 0; in-pipeline potential check
+  PASS; independent `strip_coupled_check.py` fixed point after 25 sweeps on all 90 473 step edges
+  (`results/local/not69_depth0_coupled_eta0_exact.npz`, `search/logs/strip_coupled_not69.log`). So **every
+  period-2 configuration with no window in the 69 classes has density ≤ ½**. (G's other 66 classes alone:
+  0 coupled, 1/17 uncoupled.) The 69's sector is the only place that needs depth, and there the cascade
+  closes at depth 4. What is left for the conjecture is the mixed configurations, which is exactly what
+  the coupled 69-cascade on all windows (unit `162`) measures.
 - **Soundness needs no extension lemma.** The cascade never rejects, so the Lean hypothesis `Sound`
   (`GolDensity/StripAlive.lean`) holds for it by the induction of `sound_const`; the simulation
   certificates (`SimCert`, `ProdCert`) are not needed. The causality argument only explains why η is
