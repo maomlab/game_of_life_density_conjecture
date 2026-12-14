@@ -1308,7 +1308,7 @@ def unit_strip_core_iter(params: dict, outdir: Path, log) -> dict:
     "runs:<unit id>/<file>"), depths ([1, 2, 3, 4]), rounds (50), max_up (stop at a depth whose upward
     extension automaton exceeds this many states), implicit (use search/strip_core_implicit.py; implicit_cap,
     implicit_maxcap: hash slots to start with / to give up at), down_depths (one downward depth per depth:
-    asymmetric skeletons, CORE_DD).  Resumable: a depth whose core_d<d>.json
+    asymmetric skeletons, CORE_DD), skip_too_large (go on to the next depth instead of stopping).  Resumable: a depth whose core_d<d>.json
     reached its fixpoint is skipped.  Outcome: per depth, the core size, its outside part and the product
     size of the last round."""
     root = _repo_root(params)
@@ -1358,12 +1358,19 @@ def unit_strip_core_iter(params: dict, outdir: Path, log) -> dict:
             if params.get("implicit_maxcap"):
                 env["IMPLICIT_MAXCAP"] = str(int(params["implicit_maxcap"]))
             p = subprocess.run(args, cwd=root, env=env,
-                               stdout=open(outdir / f"core_d{d}.log", "a"), stderr=subprocess.STDOUT,
+                               stdout=open(f.with_suffix(".log"), "a"), stderr=subprocess.STDOUT,
                                timeout=None if left is None else max(60, left - 300))
             rec = json.loads(f.read_text()) if f.exists() else None
             if rec and rec.get("too_large"):
+                out.append({"depth": d, "down_depth": dd, "fixpoint": False, "too_large": rec["rounds"][-1]})
+                if params.get("skip_too_large"):
+                    # (2026-12-13) go on to the next (depth, down depth) from the last finished round's core,
+                    # which is rigorous (each round is)
+                    log(f"depth ({d}, {dd}): too large ({rec['rounds'][-1]}); skipping")
+                    cur = f.with_suffix(".classes.json")
+                    cur.write_text(json.dumps(rec["core"]))
+                    continue
                 log(f"depth {d}: too large ({rec['rounds'][-1]}); stopping")
-                out.append({"depth": d, "fixpoint": False, "too_large": rec["rounds"][-1]})
                 break
             if not (rec and rec.get("fixpoint")):
                 log(f"depth {d}: no fixpoint (return code {p.returncode}); stopping")
