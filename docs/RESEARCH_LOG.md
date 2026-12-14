@@ -66,6 +66,18 @@ with standard axioms.
     per cut, with no synchronization. What it does not settle: the columns where only one of u's two
     strip rows is in the sector are read by another certificate, so a slanted interface needs the same
     condition between two different certificates (interface tension, B.12).
+  - **Depth 4: η ≈ 0.00096** (PDLP, 1.74·10⁷ triple vertices, 623 240 gauge rows in 30 442 components;
+    25 min). Control: PDLP on the plain depth-4 LP gives −8·10⁻¹², so the value is real. The word
+    factor AC{5555, aaaa} gives the identical value (the triple product barely changes). The 69's exact
+    depth-4 certificate as found violates the condition (Bellman–Ford on the triple edges finds positive
+    cycles; `CERT=` mode).
+  - **Decode (`DUAL=1`): it is the restart fake.** 94 % of the dual mass is on strip rows, on the same
+    classes as the restart product's fake (η 0.00104): 01bbd 0.09, 07278 0.08, 0dbe9 0.07, 03532,
+    0523d, 03d98, 28fc7, 02e99, 08bf5, … The other 6 % is on gauge rows, in phase-split components
+    that come in pairs exchanged by the generation swap (letters of u 5 ↔ a). The rows of u there are
+    short periodic words dominated by letter 5 (resp. a), a row pair with still live cells in one row,
+    on cycles of 50–100 edges. So the restart and gauge obstructions are one phenomenon, on short
+    periodic rows. That is where a delayed restart can put the later run in the earlier run's phase.
 
 ## 2026-12-13 (night): the 160-class proxy is certified; a sector skeleton read on every window
 
