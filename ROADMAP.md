@@ -607,6 +607,24 @@ proximity spectrum is short.
      (PDHG η = 3·10⁻⁸; exact certificate: unit `161`). If it does, test
      the 559-class set at depth 4 (~3·10⁸ edges), then G on the 165, then G on all windows at depth 4
      (~5·10⁹ edges, a sharded build). If not, depth 5 is needed and the cascade is out of reach on all windows.
+10. (2026-12-14, evening) **Main line: the coupled cascade of the 69 on all windows at depth 4.**
+    - The cascade is a total automaton, so its certificate is sound on any window set
+      (`GolDensity/StripTotal.lean`, `sound_table`). It closes at depth 4 on the 69's own windows
+      (unit `159`; mass 0 on every restart edge, as the induction predicts).
+    - The 69's cascade is 4× smaller than G's: ~8.5·10⁸ cycle rows on all windows at depth 4, unit
+      112's scale.
+    - It gives no depth outside the 69, so it must be **coupled**: uncoupled, the all-window value at
+      depth 2 is ≈ 0.054 (own windows 1/77), the outside floor. Coupled, everything outside needs little
+      or no depth: G's other 66 classes alone are exactly 0 at depth 0, and no-G is −1/43.
+    - Steps:
+      - C-a: unit `162` (coupled: all windows d3, G's windows d4, all windows d4).
+      - C-b: if it reaches 0, extend the eps3/strip-union pipeline with coupling columns (g free in phase
+        1, unknowns in the exact rounding, as `strip_coupled_exact.py`) and the checkers with a
+        per-window integer weight (`implicit_bf` already takes a bonus bitmap).
+      - C-c: the exact certificate on the cluster (~8.5·10⁸ rows, SYM-folded).
+      - C-d: Lean: export the cascade table (`tableStep`), the coupled certificate blocks as for no-G.
+    - If coupled all-window η stays > 0 at depth 4, decode the fake (where it lives decides between G's
+      skeleton, a deeper cascade, or a Peierls bonus).
 
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:
