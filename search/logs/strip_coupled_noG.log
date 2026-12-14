@@ -1,0 +1,17 @@
+== no window in G (2969 classes = 2938 outside + 31 charged), depth 0, rot,flip, ETA = -1/43
+2969 classes, 43344 windows, depth (0,0): K 1, 5894 vertices, 91667 edges, 41550 on cycles (1s)
+LP: 41550 rows, 89546 columns, coupling ['rot', 'flip'] (1s)
+centre LP (eta = -1/43, zero objective): Optimal (57s)
+  slack on cycle edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: [1, 1, 1, 1] of 41550; min 0.00e+00
+  system: 0 equations, 0 h unknowns, 0 phi/g unknowns (57s)
+  rank 0; max row length 0 (57s)
+  exact solve: common denominator 2^29.4 (57s)
+round 0: |T^| = 0; exact max cycle mean 0 (in units of 1/D), certified True (57s)
+independent potential check on 41550 cycle edges: PASS
+EXACT coupled certificate (eta <= -1/43) saved to results/local/noG2969_depth0_coupled_eta-1_43_exact.npz
+== independent check
+2969 classes, 43344 windows, depth 0, K 1, 5894 vertices, 88753 step edges, D 721420288, eta -1/43, coupling ['rot', 'flip'] (1s)
+fixed point after 28 sweeps: every step edge holds, every cycle has mean chi <= -1/43: CERTIFIED (1s)
+== control: eta = -2/43
+  sweep 1000000: 4783 violated edges (215s)
+no fixed point within the sweep limit: NOT certified
