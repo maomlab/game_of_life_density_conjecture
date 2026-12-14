@@ -121,6 +121,19 @@ classes, as for the plain certificate's genuine bands.
   unit `162`'s G job (the 69's cascade on G's windows at depth 4); locally the same at depth 2. If it
   does, the skeleton has to be G's, which on all windows is about 10× larger (≈ 6.6·10⁸ cycle rows at
   depth 3 and ≈ 9·10⁹ at depth 4, from G on the 165 at depth 3 and the all/165 ratio at depth 2).
+- **A fixed coupling does not transfer.** Keeping the not-69 certificate's g fixed (`CHI_ADJ`) on the 69's
+  cascade at depth 1 on all windows did not converge (after 14 k PDHG iterations the value was in the
+  hundreds): that g sits at or near the box (median |g| 950, 30 % at 1000), so on mixed strips its
+  adjustments of up to ±4000 per window are not cancelled. The all-window certificate needs g free.
+- **C-b, first step: the coupled exact pipeline with the cascade and a first-order solve.**
+  `search/strip_coupled_exact.py` takes `CENTRE_METHOD=eps3` (the PDHG-only solve of the strip-union
+  pipeline, with g as free columns) and saves the skeleton's definition (`skel_classes`, `cascade`,
+  `nested`); `search/strip_coupled_check.py` rebuilds the cascade from it. Test: the 69's coupled cascade
+  on its own windows at depth 1, `ETA=2/145`: eps3 in 17 s (|T̂| = 684), exact in round 0 (D ≈ 2³¹),
+  independent check CERTIFIED (49 sweeps). So 2/145 is that LP's exact value. Negative control
+  `ETA=1/73`: eps3 does not converge and no certificate is written. Still missing for the cluster scale:
+  the SYM folding of the g columns, and a C checker with per-window integer weights (the Python checker
+  uses arbitrary-precision integers).
 - **Soundness needs no extension lemma.** The cascade never rejects, so the Lean hypothesis `Sound`
   (`GolDensity/StripAlive.lean`) holds for it by the induction of `sound_const`; the simulation
   certificates (`SimCert`, `ProdCert`) are not needed. The causality argument only explains why η is

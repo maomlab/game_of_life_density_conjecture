@@ -32,7 +32,22 @@ Wg = z['Wg'].astype(np.int64) if 'Wg' in z.files else Wc      # codes carrying g
 assert (eta * D).denominator == 1
 W = np.intersect1d(pairwin.class_members(classes), np.flatnonzero(pairwin.admissible_table()))
 assert np.array_equal(W, Wc), 'window set differs'
-sk = S.product_skeleton(S.extension_skeleton(W, depth, 'up'), S.extension_skeleton(W, depth, 'down'))
+skc = [int(r) for r in z['skel_classes']] if 'skel_classes' in z.files else []
+if skc:
+    # (2026-12-14) a sector skeleton read on all of W, rebuilt from its definition: the cascade
+    # (search/strip_cascade_skel.py, depths 1..depth, nested total restarts) or the total-restart skeleton
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    Wsk = np.intersect1d(pairwin.class_members(skc), np.flatnonzero(pairwin.admissible_table()))
+    if int(z['cascade']):
+        from strip_cascade_skel import cascade_skeleton
+        sk = cascade_skeleton(Wsk, W, depth, nested=bool(int(z['nested'])))
+    else:
+        from strip_coupled_eta import total_restart_skeleton
+        sk = total_restart_skeleton(S.product_skeleton(S.extension_skeleton(Wsk, depth, 'up'),
+                                                       S.extension_skeleton(Wsk, depth, 'down')))
+    print(f'skeleton: {"cascade" if int(z["cascade"]) else "total restart"} of {len(skc)} classes, depth {depth}', flush=True)
+else:
+    sk = S.product_skeleton(S.extension_skeleton(W, depth, 'up'), S.extension_skeleton(W, depth, 'down'))
 if 'words' in z.files and str(z['words']):
     os.environ['WORDS'] = str(z['words'])
     sk = S.with_words_env(sk)

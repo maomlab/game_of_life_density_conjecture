@@ -18,8 +18,9 @@ Steps (as search/strip_g3_exact.py, with the g columns as unknowns too):
      every cycle edge (so no cycle has positive weight).
 If step 4 finds a positive cycle, its edges are added to T^ and steps 3-5 repeat (up to ROUNDS).
 
-usage: [COUPLE=rot,flip] [BASE_CLASSES=...] [CENTRE_METHOD=highspy-ipm|highspy-pdlp] [TOL=1e-9] [LOG2Q=24] [ROUNDS=8]
+usage: [COUPLE=rot,flip] [BASE_CLASSES=...] [SKEL_CLASSES=..json CASCADE=1] [CENTRE_METHOD=highspy-ipm|highspy-pdlp|eps3] [TOL=1e-9] [LOG2Q=24] [ROUNDS=8]
        python3 search/strip_coupled_exact.py DEPTH [CLASS_HEX+...] OUT.npz"""
+import json
 import os
 import subprocess
 import sys
@@ -149,11 +150,28 @@ def main():
     eta_t = Fraction(os.environ.get('ETA', '0'))      # target eta (default 0): certify max cycle mean <= eta_t
     lo[0] = hi[0] = float(eta_t)
     # CENTRE_METHOD (2026-12-13): highspy-pdlp where the IPM stalls (the restart product of the 69 at depth 5)
-    res = S._linprog(np.zeros(L['nvar']), A, rhs, lo, hi, os.environ.get('CENTRE_METHOD', 'highspy-ipm'))
-    print(f'centre LP (eta = {eta_t}, zero objective): {res.message} ({time.time() - t0:.0f}s)', flush=True)
-    if res.status != 0:
-        sys.exit(1)
-    x = np.asarray(res.x)
+    # CENTRE_METHOD=eps3 (2026-12-14, C-b): the three-phase first-order solve of search/strip_eps3.py (PDHG
+    # only, GPU when there is one), as in the strip-union pipeline: a point with T^ tight and slack >= EPS
+    # elsewhere; T^ is then read with TOL = EPS / 2
+    meth = os.environ.get('CENTRE_METHOD', 'highspy-ipm')
+    if meth == 'eps3':
+        import strip_eps3
+        BOXV = 1e3
+        lo_e, hi_e = np.maximum(lo, -BOXV), np.minimum(hi, BOXV)
+        x, Tf_, info_e = strip_eps3.solve(A, rhs, lo_e, hi_e, eps=float(os.environ.get('EPS3_EPS', '1e-4')),
+                                          theta=float(os.environ.get('EPS3_THETA', '100')),
+                                          n1=int(os.environ.get('EPS3_N1', '8192')),
+                                          log=lambda m_: print(m_, flush=True))
+        print(f'  eps3: {info_e}', flush=True)
+        os.environ.setdefault('TOL', str(float(info_e.get('eps', 1e-4)) / 2))
+        x = np.asarray(x, dtype=np.float64)
+        print(f'centre point (eta = {eta_t}, eps3) ({time.time() - t0:.0f}s)', flush=True)
+    else:
+        res = S._linprog(np.zeros(L['nvar']), A, rhs, lo, hi, meth)
+        print(f'centre LP (eta = {eta_t}, zero objective): {res.message} ({time.time() - t0:.0f}s)', flush=True)
+        if res.status != 0:
+            sys.exit(1)
+        x = np.asarray(res.x)
     np.save(out.replace('.npz', '_lpx.npy'), x)
     PA, E, o_h, o_phi = L['PA'], L['E'], L['o_h'], L['o_phi']
     n = PA.nverts
@@ -191,7 +209,10 @@ def main():
             if ok:
                 np.savez_compressed(out, XD=XD, D=D, H=H, o_phi=o_phi, keys_phi=L['keys_phi'], W=L['W'], Wg=L['Wg'], restart=int(bool(os.environ.get('RESTART'))),
                                     names=np.array(names), classes=np.array(L['classes']), depth=depth, T=np.flatnonzero(T),
-                                    eta_num=eta_t.numerator, eta_den=eta_t.denominator, words=os.environ.get('WORDS', ''))
+                                    eta_num=eta_t.numerator, eta_den=eta_t.denominator, words=os.environ.get('WORDS', ''),
+                                    skel_classes=np.array([int(r) for r in json.load(open(os.environ['SKEL_CLASSES']))]
+                                                          if os.environ.get('SKEL_CLASSES') else [], dtype=np.int64),
+                                    cascade=int(bool(os.environ.get('CASCADE'))), nested=int(not os.environ.get('NO_NEST')))
                 print(f'EXACT coupled certificate (eta <= {eta_t}) saved to {out}', flush=True)
                 return
             sys.exit(1)
