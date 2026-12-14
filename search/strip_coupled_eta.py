@@ -8,7 +8,7 @@ configuration with windows in the set.  Dually, the surviving fakes have T-invar
 
 Rows only for edges on cycles of the product (SCC_ONLY: eta is a maximum cycle mean).
 
-usage: [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]] [GENREL=up0,down0,...] [CHI_ADJ=g.npz[,g2.npz]] [G_SUPPORT=HEX,...] [RESTART=1]
+usage: [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]] [GENREL=up0,down0,...] [CHI_ADJ=g.npz[,g2.npz]] [G_SUPPORT=HEX,...] [RESTART=1] [SKEL_CLASSES=..json [CASCADE=1 [NO_NEST=1]]]
        python3 search/strip_coupled_eta.py DEPTH [CLASS_HEX+...]
 COUPLE= (empty) gives the uncoupled value on the same graph, for comparison."""
 import json
@@ -104,9 +104,15 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
         # whole window set W: outside windows restart the sector runs; no edge is dropped
         sc_ = [int(r) for r in json.load(open(os.environ['SKEL_CLASSES']))]
         Wsk = np.intersect1d(pairwin.class_members(sc_), adm)
-        sk = total_restart_skeleton(S.product_skeleton(S.extension_skeleton(Wsk, du, 'up'),
-                                                       S.extension_skeleton(Wsk, dd, 'down')))
-        print(f'SKEL_CLASSES: skeleton of {len(sc_)} classes ({len(Wsk)} windows), total restart', flush=True)
+        if os.environ.get('CASCADE'):
+            # (2026-12-14) the cascade: every depth 1..du, total and nested restarts (search/strip_cascade_skel.py)
+            from strip_cascade_skel import cascade_skeleton
+            sk = cascade_skeleton(Wsk, W, du, nested=not os.environ.get('NO_NEST'), log=lambda m: print(m, flush=True))
+            print(f'SKEL_CLASSES: cascade skeleton of {len(sc_)} classes ({len(Wsk)} windows), depths 1..{du}', flush=True)
+        else:
+            sk = total_restart_skeleton(S.product_skeleton(S.extension_skeleton(Wsk, du, 'up'),
+                                                           S.extension_skeleton(Wsk, dd, 'down')))
+            print(f'SKEL_CLASSES: skeleton of {len(sc_)} classes ({len(Wsk)} windows), total restart', flush=True)
     else:
         sk = S.product_skeleton(S.extension_skeleton(W, du, 'up'), S.extension_skeleton(W, dd, 'down'))
     if os.environ.get('GENREL'):

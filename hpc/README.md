@@ -195,6 +195,7 @@ Status as of 2026-12-01.
 | `153_strip_bf_check_charged31` | bigmem | – | 4 | 400 GB | 12 h | **F.1′ (2026-12-13)**: the independent numpy Bellman–Ford check of `112`'s bonus certificate (kind `strip-bf-check`) |
 | `154_strip_bf_implicit_charged31` | bigmem | – | 32 | 200 GB | 12 h | **[WS] E.2 (2026-12-13)**: the same check over an implicit product (`csrc/implicit_bf.c`, no edge list, OpenMP); measures the memory model on a real certificate |
 | `158_strip_hybrid_S69_d5` | gpu | 1 | 16 | 200 GB | 24 h | **[WS obs:adaptive](b) reopened (2026-12-13)**: the restart product of the 69 is exactly η = 0 at depth 5. The hybrid (69's depth-5 skeleton, total restart) on its own windows and on the 559-class set, uncoupled and coupled, PDHG. |
+| `159_strip_cascade_S69_d4` | gpu | 1 | 16 | 300 GB | 12 h | **(2026-12-14) the cascade**: the 69's skeleton at every depth 1..4 with nested total restarts (CASCADE=1), on its own windows (uncoupled with dual dump, and coupled) and on the 559-class set at depth 3. On own windows it provably has no restart fakes (η ≤ restart product 0.00104; the plain hybrid has an exact fake 0.01547); 0 at depth 4 would make depth 4 enough. |
 | `83_strip_cegar_A3_ext1` | cpu | – | 32 | 128 GB | 96 h | A3 with extension depth 1: 0.506712 → 0.505753 in one local iteration (plain refinement stalled at 0.506494) |
 
 Kind `strip-cegar` (`units.unit_strip_cegar`): one LP per iteration, each verified exactly; the chosen

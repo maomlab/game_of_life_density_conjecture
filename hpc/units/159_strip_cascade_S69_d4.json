@@ -1,0 +1,53 @@
+{
+ "kind": "strip-coupled-eta",
+ "id": "strip-cascade-S69-d4",
+ "params": {
+  "jobs": [
+   {
+    "key": "s69-cascade-own-d4",
+    "depth": 4,
+    "env": {
+     "METHOD": "hpdhg:1e-7:800000:v",
+     "DUAL_CLASSES": "1",
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "",
+     "DUMP_DUAL": "out:dual_s69-cascade-own-d4.npz"
+    }
+   },
+   {
+    "key": "s69-cascade-own-d4-coupled",
+    "depth": 4,
+    "env": {
+     "METHOD": "hpdhg:1e-7:800000:v",
+     "DUAL_CLASSES": "1",
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   },
+   {
+    "key": "s69-cascade-559-d3",
+    "depth": 3,
+    "env": {
+     "METHOD": "hpdhg:1e-7:800000:v",
+     "DUAL_CLASSES": "1",
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/S69p468ph29_559.json",
+     "CASCADE": "1",
+     "COUPLE": ""
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 300,
+  "hours": 12
+ },
+ "why": "(2026-12-14) The hybrid (sector skeleton, total restart) admits restart fakes: the 69's own windows at depth 4 have an exact fake of mean chi 0.0154699 (search/strip_hybrid_fakelp.py), against 0.00104 for the restart product. The cascade (search/strip_cascade_skel.py; CASCADE=1) runs the sector's extension skeleton at every depth 1..d with nested total restarts: a bottom run's depth-j upward death then needs the top run's depth-(j-1) restart within the span or a non-sector window in the strip, and key balance carries this from depth 1 up, so on the sector's own windows no fake contains a death and eta <= the restart product's. This unit measures how far below 0.00104 the cascade goes at depth 4 on the 69's own windows (56M cycle rows; 0 would make depth 4 enough, a tenth of the depth-5 size), coupled and uncoupled, and the 559-class set at depth 3 (22M rows) for the cost of reading non-sector windows."
+}

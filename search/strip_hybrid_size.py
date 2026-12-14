@@ -4,7 +4,7 @@ number of distinct (k, kk) run pairs at the vertices, for each depth given.  The
 every window keeps the product near the sector's own size, or whether independent restarts of the top and
 bottom runs make the run pairs a product K x K.
 
-usage: SKEL_CLASSES=..json BASE_CLASSES=..json python3 search/strip_hybrid_size.py DEPTH [DEPTH ...]"""
+usage: SKEL_CLASSES=..json BASE_CLASSES=..json [CASCADE=1] python3 search/strip_hybrid_size.py DEPTH [DEPTH ...]"""
 import json
 import os
 import sys
@@ -29,14 +29,22 @@ Wsk = np.intersect1d(pairwin.class_members(skc), adm)
 W = np.intersect1d(pairwin.class_members(basec), adm)
 for d in map(int, sys.argv[1:]):
     t0 = time.time()
-    sk = total_restart_skeleton(S.product_skeleton(S.extension_skeleton(Wsk, d, 'up'), S.extension_skeleton(Wsk, d, 'down')))
-    tab0 = sk.orig_tab
-    S.skeleton_table(sk)
-    PA = S.build_product_arrays(W, sk)
-    st = PA.kind == 0
-    ko = np.array([int(x) for x in sk.states], dtype=np.int64)
-    TOP, BOT = S._topbot()
-    rs = st & ((tab0[ko[PA.k], TOP[PA.c]] < 0) | (tab0[ko[PA.kk], BOT[PA.c]] < 0))
+    if os.environ.get('CASCADE'):
+        from strip_cascade_skel import cascade_skeleton
+        sk = cascade_skeleton(Wsk, W, d)
+        S.skeleton_table(sk)
+        PA = S.build_product_arrays(W, sk)
+        st = PA.kind == 0
+        rs = np.zeros(PA.nedges, dtype=bool)
+    else:
+        sk = total_restart_skeleton(S.product_skeleton(S.extension_skeleton(Wsk, d, 'up'), S.extension_skeleton(Wsk, d, 'down')))
+        tab0 = sk.orig_tab
+        S.skeleton_table(sk)
+        PA = S.build_product_arrays(W, sk)
+        st = PA.kind == 0
+        ko = np.array([int(x) for x in sk.states], dtype=np.int64)
+        TOP, BOT = S._topbot()
+        rs = st & ((tab0[ko[PA.k], TOP[PA.c]] < 0) | (tab0[ko[PA.kk], BOT[PA.c]] < 0))
     G = sp.csr_matrix((np.ones(PA.nedges, dtype=np.int8), (PA.src, PA.dst)), shape=(PA.nverts, PA.nverts))
     _, lab = connected_components(G, directed=True, connection='strong')
     sz = np.bincount(lab)

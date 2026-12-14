@@ -1,0 +1,13 @@
+SKEL_CLASSES: skeleton of 69 classes (835 windows), total restart
+69 classes, 835 windows, depth (4,4): K 35472, 1154664 vertices, 6212661 edges, 5054172 on cycles (11s)
+LP: 5054172 rows, 1327106 columns, coupling none (14s)
+  halpern it    2368  kkt 4.78e-03  primal 0.004008932  dual 0.008846757  pres 1.7e+00 dres 1.8e-04  eta 1.09e+00 omega 5.56e-06  restarts 7  0.253s/it  618s
+  halpern it    4672  kkt 1.63e-03  primal 0.012995788  dual 0.014669208  pres 3.0e-01 dres 2.7e-03  eta 1.09e+00 omega 6.59e-05  restarts 9  0.263s/it  1223s
+  halpern it    6976  kkt 5.10e-04  primal 0.014842682  dual 0.015367803  pres 7.3e-02 dres 1.9e-04  eta 1.09e+00 omega 6.59e-05  restarts 9  0.263s/it  1829s
+  halpern it    9280  kkt 1.30e-04  primal 0.015328676  dual 0.015462237  pres 2.3e-02 dres 9.0e-05  eta 1.09e+00 omega 1.38e-04  restarts 10  0.266s/it  2442s
+  halpern it   11648  kkt 7.57e-05  primal 0.015404143  dual 0.015482164  pres 1.2e-02 dres 6.9e-05  eta 1.09e+00 omega 2.23e-04  restarts 11  0.257s/it  3050s
+  halpern it   14080  kkt 2.03e-05  primal 0.015446129  dual 0.015467046  pres 5.8e-03 dres 3.4e-05  eta 1.09e+00 omega 2.23e-04  restarts 11  0.249s/it  3654s
+  halpern it   14272  kkt 1.84e-05  primal 0.015447451  dual 0.015466371  pres 5.5e-03 dres 2.6e-05  eta 1.09e+00 omega 2.23e-04  restarts 11  0.247s/it  3702s
+eta = 0.015447450920797443 (pdhg kkt 1.84e-05 after 14272 iterations; 3717s)
+dual saved to /private/tmp/claude-505/s/925791606829/scratchpad/fix/dual_own_d4.npz (mass 1 on 121792 edges)
+dual mass 1 on 68 classes: 01bbd:0.133, 07278:0.074, 03d98:0.070, 2db6d:0.043, 0dbe9:0.042, 07038:0.036, 05eec:0.032, 08bf5:0.032, 0d26f:0.027, 0dbed:0.027, 03532:0.022, 01bbc:0.018, 026b0:0.018, 0523d:0.016, 28fc7:0.016, 017ba:0.016, 00ed9:0.016, 03d38:0.016, 00ede:0.016, 017b2:0.016, 09f69:0.016, 01bb9:0.016, 0daed:0.015, 0ad13:0.015, 056e8:0.015, 01b9d:0.014, 02e59:0.014, 07239:0.013, 0723c:0.012, 03998:0.011, 01abd:0.011, 0dfe9:0.010, 01fac:0.010, 0527c:0.010, 07039:0.009, 28fcf:0.009, 0e271:0.009, 02e99:0.008, 08dd3:0.008, 1cae5:0.008

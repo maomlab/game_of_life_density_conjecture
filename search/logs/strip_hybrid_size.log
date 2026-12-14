@@ -14,3 +14,10 @@ Y165 (165 classes, 1769 windows) depth 2: up 5585, down 5585, product K 47620 (2
 S69 (69 classes, 835 windows) depth 3: up 3465, down 3465, product K 14312 (1s)
 G134 (134 classes, 1575 windows) depth 3: up 10498, down 10498, product K 39993 (3s)
 Y165 (165 classes, 1769 windows) depth 3: up 52248, down 52248, product K 563252 (31s)
+
+# 2026-12-14: the cascade (CASCADE=1, nested), search/strip_hybrid_size.py
+skeleton 69 classes on 559 classes (7843 windows), depth 1: K 916, 30361 vertices, 245513 step edges (0 restart), 192037 on cycles, 21280 run pairs (K^2 = 839056) (1s)
+skeleton 69 classes on 559 classes (7843 windows), depth 2: K 5030, 200079 vertices, 2199721 step edges (0 restart), 1767335 on cycles, 174377 run pairs (K^2 = 25300900) (2s)
+skeleton 69 classes on 559 classes (7843 windows), depth 3: K 34135, 2283094 vertices, 28077168 step edges (0 restart), 22338390 on cycles, 2132826 run pairs (K^2 = 1165198225) (28s)
+skeleton 134 classes on 3103 classes (44919 windows), depth 1: K 2355, 134652 vertices, 2504278 step edges (0 restart), 2415570 on cycles, 97699 run pairs (K^2 = 5546025) (3s)
+skeleton 134 classes on 3103 classes (44919 windows), depth 2: K 16903, 1539431 vertices, 32894634 step edges (0 restart), 32223618 on cycles, 1336770 run pairs (K^2 = 285711409) (32s)

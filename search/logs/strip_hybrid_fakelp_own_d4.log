@@ -1,0 +1,10 @@
+243:    return dict(PA=PA, W=W, E=E, A=A, rhs=rhs, lo=lo, hi=hi, vs=vs, keys_phi=keys_phi, o_h=o_h, o_phi=o_phi,
+263:        dd_[L['E']] = np.abs(np.asarray(res.ineqlin.marginals))[:len(L['E'])]
+273:        E_ = L['E']
+support of the dual: 57245 edges (threshold 1e-07), 30738 vertices, 27011 keys; approximate dual value 0.0155122065 (PDHG eta 0.0154474509) (14s)
+restricted dual LP: Optimization terminated successfully. (HiGHS Status 7: Optimal); value 0.015469902092536205 (1685s)
+basic support 30649 edges
+sparse elimination: 30649 pivots of 30649 columns (1970s)
+exact fake: nonnegative True, equations violated 0, value 11581878338145694545908839050927567548147543136583262864505597334/748671728422421794493236391186294387889631245636615281775504634215 = 0.0154699021: a RIGOROUS lower bound on eta (1971s)
+
+[exited with code 0]
