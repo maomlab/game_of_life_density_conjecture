@@ -74,4 +74,4 @@ for L in range(LMAX):
     diff = sorted(((abs(nt.get(w, 0) - nb.get(w, 0)), w) for w in words), reverse=True)
     tot = sum(d for d, _ in diff)
     print(f'length {L + 1}: {len(words)} words; max |nu_top - nu_bot| {diff[0][0]:.3e}; L1 {tot:.3e}; '
-          f'leading: ' + ', '.join(f"{''.join('%x' % g for g in w)} ({nt.get(w, 0):.2e} vs {nb.get(w, 0):.2e})" for _, w in diff[:4]), flush=True)
+          f'leading: ' + ', '.join(f"{''.join('%x' % g for g in w)} ({nt.get(w, 0):.2e} vs {nb.get(w, 0):.2e})" for _, w in diff[:int(os.environ.get('TOPN', '4'))]), flush=True)
