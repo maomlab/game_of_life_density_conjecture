@@ -1,0 +1,16 @@
+# search/strip_hybrid_size.py (2026-12-14): hybrid products read on all 3 103 classes
+skeleton 69 classes on 3103 classes (44919 windows), depth 0: K 1, 5944 vertices, 92281 step edges (0 restart), 43829 on cycles, 1 run pairs (K^2 = 1) (1s)
+skeleton 69 classes on 3103 classes (44919 windows), depth 1: K 916, 53920 vertices, 1022997 step edges (818027 restart), 961229 on cycles, 30218 run pairs (K^2 = 839056) (1s)
+skeleton 69 classes on 3103 classes (44919 windows), depth 2: K 3057, 206957 vertices, 4743574 step edges (3990604 restart), 4627450 on cycles, 152128 run pairs (K^2 = 9345249) (3s)
+skeleton 134 classes on 3103 classes (44919 windows), depth 1: K 2355, 134652 vertices, 2504278 step edges (2011138 restart), 2415570 on cycles, 97699 run pairs (K^2 = 5546025) (3s)
+skeleton 134 classes on 3103 classes (44919 windows), depth 2: K 8692, 754171 vertices, 16668460 step edges (13658422 restart), 16317746 on cycles, 635317 run pairs (K^2 = 75550864) (12s)
+skeleton 134 classes on 3103 classes (44919 windows), depth 3: K 39992, 5668946 vertices, 133963106 step edges (113007417 restart), 131207286 on cycles, 5136464 run pairs (K^2 = 1599360064) (3027s)
+skeleton 69 classes on 3103 classes (44919 windows), depth 3: K 14311, 1235803 vertices, 28119333 step edges (24570949 restart), 27562621 on cycles, 1031326 run pairs (K^2 = 204804721) (25s)
+
+# product skeleton sizes (plain, own windows): /private/tmp/claude-505/s/925791606829/scratchpad/e3/k_d3.py
+S69 (69 classes, 835 windows) depth 2: up 1079, down 1079, product K 3058 (0s)
+G134 (134 classes, 1575 windows) depth 2: up 2995, down 2995, product K 8693 (1s)
+Y165 (165 classes, 1769 windows) depth 2: up 5585, down 5585, product K 47620 (2s)
+S69 (69 classes, 835 windows) depth 3: up 3465, down 3465, product K 14312 (1s)
+G134 (134 classes, 1575 windows) depth 3: up 10498, down 10498, product K 39993 (3s)
+Y165 (165 classes, 1769 windows) depth 3: up 52248, down 52248, product K 563252 (31s)

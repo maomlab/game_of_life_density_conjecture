@@ -1,0 +1,17 @@
+# 2026-12-14: the hybrid (SKEL_CLASSES=S69, total restart, restart edges kept) against the restart product (RESTART=1, restart edges dropped), both on the 69's own windows, uncoupled; search/strip_coupled_eta.py
+## s69_hybrid_own_d2
+SKEL_CLASSES: skeleton of 69 classes (835 windows), total restart
+69 classes, 835 windows, depth (2,2): K 3057, 51994 vertices, 304814 edges, 250869 on cycles (1s)
+LP: 250869 rows, 68882 columns, coupling none (1s)
+eta = 0.012987012987080453 (Optimal; 211s)
+dual mass 1 on 21 classes: 01bbd:0.156, 0d26f:0.104, 03d98:0.078, 07278:0.078, 0e271:0.052, 1cae5:0.052, 02e59:0.052, 017ba:0.052, 08bf5:0.052, 05eec:0.052, 056e8:0.026, 0ad13:0.026, 01d9c:0.026, 01abd:0.026, 03938:0.026, 08fe3:0.026, 03532:0.026, 01b3d:0.026, 0dbed:0.026, 0dbe9:0.026, 154aa:0.013
+## s69_restart_d2
+RESTART: 51994 vertices, 304814 edges, 117795 restart edges dropped
+69 classes, 835 windows, depth (2,2): K 3057, 51994 vertices, 187019 edges, 25190 on cycles (1s)
+LP: 25190 rows, 18258 columns, coupling none (1s)
+eta = 0.012987012987033487 (Optimal; 21s)
+## s69_restart_d3
+RESTART: 432229 vertices, 2515070 edges, 1151313 restart edges dropped
+69 classes, 835 windows, depth (3,3): K 14311, 432229 vertices, 1363757 edges, 127602 on cycles (3s)
+LP: 127602 rows, 98138 columns, coupling none (3s)
+eta = 0.005586592178781363 (Optimal; 668s)

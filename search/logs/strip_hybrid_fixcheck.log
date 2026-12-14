@@ -1,0 +1,7 @@
+# search/strip_hybrid_fixcheck.py on results/local/S69_restart_depth5_eta0_exact.npz (2026-12-14)
+hybrid: skeleton of 69 classes, read on 835 windows, depth 5: K 79339, 2633997 vertices, 10410564 step edges, 5245375 restart edges (top 3471672, bottom 3471672); state numbering shared with the certificate: True (167s)
+  10404193 step edges on cycles, 5242483 of them restart edges
+  warm start (certificate H): 4431200 violated edges, 2532975 of them restart edges (174s)
+no fixed point within 3000 sweeps: 2632231 vertices still rising; extracting a positive cycle
+positive cycle: length 14, 14 windows, weight 469762048000 (mean +1000 per column), mean chi +0, restarts top 2, bottom 0 (367s)
+exit 0
