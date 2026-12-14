@@ -1,0 +1,60 @@
+{
+ "kind": "strip-coupled-eta",
+ "id": "strip-hybrid-S69-d5",
+ "params": {
+  "jobs": [
+   {
+    "key": "s69-hybrid-own-d5",
+    "depth": 5,
+    "env": {
+     "METHOD": "hpdhg:1e-7:800000:v",
+     "DUAL_CLASSES": "1",
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/S69_classes.json",
+     "COUPLE": ""
+    }
+   },
+   {
+    "key": "s69-hybrid-559-d5",
+    "depth": 5,
+    "env": {
+     "METHOD": "hpdhg:1e-7:800000:v",
+     "DUAL_CLASSES": "1",
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/S69p468ph29_559.json",
+     "COUPLE": ""
+    }
+   },
+   {
+    "key": "s69-hybrid-559-d5-coupled",
+    "depth": 5,
+    "env": {
+     "METHOD": "hpdhg:1e-7:800000:v",
+     "DUAL_CLASSES": "1",
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/S69p468ph29_559.json",
+     "COUPLE": "rot,flip"
+    }
+   },
+   {
+    "key": "s69-hybrid-559-d4",
+    "depth": 4,
+    "env": {
+     "METHOD": "hpdhg:1e-7:800000:v",
+     "DUAL_CLASSES": "1",
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/S69p468ph29_559.json",
+     "COUPLE": ""
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 200,
+  "hours": 24
+ },
+ "why": "[WS obs:adaptive](b) reopened (2026-12-13): the restart-on-death product of the 69 has an EXACT eta = 0 certificate at depth 5 (results/local/S69_restart_depth5_eta0_exact.npz, independently certified; depth 4: 0.00104). So desynchronized restarts no longer make fakes one level deeper. This unit tests the hybrid itself: the 69's depth-5 extension skeleton made total (restart on death, restart edges KEPT), read on (a) the 69's own windows, (b) the 559-class set 69 + 468 neighbours + 29 phase classes (no other class of the 165), uncoupled and coupled, and (c) the same at depth 4 for contrast. Eta = 0 on (b) means a sector-sized skeleton certifies a set that so far needed core rounds (core160, plain depth 4), with no core rounds: the route to the full conjecture by the 165's depth-5 skeleton read on all windows (a product ~1e8-1e9 vertices, unit-112 scale) instead of W* (~1e11-1e12)."
+}
