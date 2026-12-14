@@ -560,6 +560,7 @@ proximity spectrum is short.
 | C.2 | cycle classes of the restart dual (co-cyclic or phase-split) | [conj:commoncause], restart half | ☐ cheap |
 | C.3 | do the 5 drifting depth-4 walks occur in G-configurations? | [conj:sync] | ☐ |
 | C.4 | interface LP (synchronized, [prop:grid]) between a joint certificate and Out₀ | the fallback | deferred |
+| C.5 | **the outside bound for everything outside G** (2026-12-13): the coupled depth-0 LP on the 2 969 classes outside the 134 ground-state classes (the 2 938 outside + the 31 charged, vacuum included) | whether (G2) can be taken relative to G instead of Y* | ☑ local: the same value as Out₀, **η = −1/43 exact** (`results/local/noG2969_depth0_coupled_eta-1_43_exact.npz`; independent BF check 28 sweeps; control −2/43 fails). So a period-2 configuration with no window in G has density ≤ ½ − 1/86. The gluing then needs only G-regions and the proximity to G (W.6, TARGET=G). Lean: `GolDensity/StripNoG*`, `StripG134*` (generated; building) |
 
 **Decision tree** ([SR §9], with our changes).
 
