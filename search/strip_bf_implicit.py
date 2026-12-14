@@ -6,7 +6,7 @@ reachable vertices live in a hash table and edges are regenerated from the windo
 table on every sweep, so memory is ~32-40 bytes per vertex instead of ~20 bytes per edge plus numpy
 temporaries.  OpenMP threads (OMP_NUM_THREADS).
 
-usage: [WORDS=5555,aaaa] [DEPTH=4] [BONUS_CLASSES=HEX,... BONUS_SCALE=b] python3 search/strip_bf_implicit.py CLASSES.json CERT_exact.npz [MAX_SWEEPS]"""
+usage: [WORDS=5555,aaaa] [DEPTH=4] [CASCADE_CLASSES=..json [NO_NEST=1]] [BONUS_CLASSES=HEX,... BONUS_SCALE=b] python3 search/strip_bf_implicit.py CLASSES.json CERT_exact.npz [MAX_SWEEPS]"""
 import json
 import os
 import subprocess
@@ -45,7 +45,17 @@ def main():
     maxsw = int(sys.argv[3]) if len(sys.argv) > 3 else 100000
     W = np.intersect1d(pairwin.class_members(classes), np.flatnonzero(pairwin.admissible_table()))
     depth = int(os.environ.get('DEPTH', '4'))
-    sk = S.with_words_env(S.product_skeleton(S.extension_skeleton(W, depth, 'up'), S.extension_skeleton(W, depth, 'down')))
+    if os.environ.get('CASCADE_CLASSES'):
+        # (2026-12-14) the cascade skeleton of search/strip_cascade_skel.py, rebuilt from its definition
+        # (the classes of CASCADE_CLASSES at depths 1..DEPTH, nested total restarts), as in
+        # search/strip_group_cert.py; total, so no window is rejected by the skeleton
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from strip_cascade_skel import cascade_skeleton
+        Wsk = np.intersect1d(pairwin.class_members([int(r) for r in json.load(open(os.environ['CASCADE_CLASSES']))]),
+                             np.flatnonzero(pairwin.admissible_table()))
+        sk = S.with_words_env(cascade_skeleton(Wsk, W, depth, nested=not os.environ.get('NO_NEST')))
+    else:
+        sk = S.with_words_env(S.product_skeleton(S.extension_skeleton(W, depth, 'up'), S.extension_skeleton(W, depth, 'down')))
     tab = S.skeleton_table(sk)
     assert tab.shape[0] == phiD.shape[0], (tab.shape, phiD.shape)
     print(f'{len(classes)} classes, {len(W)} windows, depth {depth}, K {tab.shape[0]}, D {D} ({time.time() - t0:.0f}s)',
