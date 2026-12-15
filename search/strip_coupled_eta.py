@@ -8,7 +8,7 @@ configuration with windows in the set.  Dually, the surviving fakes have T-invar
 
 Rows only for edges on cycles of the product (SCC_ONLY: eta is a maximum cycle mean).
 
-usage: [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]] [GENREL=up0,down0,...] [CHI_ADJ=g.npz[,g2.npz]] [G_SUPPORT=HEX,...] [RESTART=1] [SKEL_CLASSES=..json [CASCADE=1 [NO_NEST=1]]]
+usage: [SAVE_X=x.npy] [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]] [GENREL=up0,down0,...] [CHI_ADJ=g.npz[,g2.npz]] [G_SUPPORT=HEX,...] [RESTART=1] [SKEL_CLASSES=..json [CASCADE=1 [NO_NEST=1]]]
        python3 search/strip_coupled_eta.py DEPTH [CLASS_HEX+...]
 COUPLE= (empty) gives the uncoupled value on the same graph, for comparison."""
 import json
@@ -262,6 +262,11 @@ def main():
     cvec[0] = 1.0
     res = S._linprog(cvec, L['A'], L['rhs'], L['lo'], L['hi'], os.environ.get('METHOD', 'highspy-ipm'))
     print(f'eta = {float(res.x[0]) if res.x is not None else None!r} ({res.message}; {time.time() - t0:.0f}s)', flush=True)
+    if os.environ.get('SAVE_X') and res.x is not None:
+        # (2026-12-15) the primal point, for search/strip_coupled_exact.py X0= (a certified bound from it: the
+        # exact max cycle mean of the rounded potentials and coupling; the same LP layout, eta in column 0)
+        np.save(os.environ['SAVE_X'], np.asarray(res.x, dtype=np.float64))
+        print(f'primal point saved to {os.environ["SAVE_X"]} ({L["nvar"]} columns)', flush=True)
     if os.environ.get('DUMP_DUAL') and res.x is not None:
         # (2026-12-13, [WS] W.3) the optimal dual on the product edges (zero off the cycle rows), for
         # search/strip_fake_words.py (top versus bottom word statistics of the fake)

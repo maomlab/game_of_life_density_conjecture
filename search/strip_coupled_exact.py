@@ -18,7 +18,7 @@ Steps (as search/strip_g3_exact.py, with the g columns as unknowns too):
      every cycle edge (so no cycle has positive weight).
 If step 4 finds a positive cycle, its edges are added to T^ and steps 3-5 repeat (up to ROUNDS).
 
-usage: [COUPLE=rot,flip] [BASE_CLASSES=...] [SKEL_CLASSES=..json CASCADE=1] [CENTRE_METHOD=highspy-ipm|highspy-pdlp|eps3] [TOL=1e-9] [LOG2Q=24] [ROUNDS=8]
+usage: [X0=x.npy [ETA_GRID=2^LOG2Q]] [COUPLE=rot,flip] [BASE_CLASSES=...] [SKEL_CLASSES=..json CASCADE=1] [CENTRE_METHOD=highspy-ipm|highspy-pdlp|eps3] [TOL=1e-9] [LOG2Q=24] [ROUNDS=8]
        python3 search/strip_coupled_exact.py DEPTH [CLASS_HEX+...] OUT.npz"""
 import json
 import os
@@ -138,6 +138,55 @@ def cycle_mean(n, s, t, w, h0):
     return (int(out[0]), int(out[1])), out[2] == 'certified', H, tight
 
 
+def bound_from_point(L, names, depth, out, x, t0):
+    A, rhs = L['A'], L['rhs']
+    PA, E, o_phi = L['PA'], L['E'], L['o_phi']
+    n = PA.nverts
+    src, dst = PA.src[E].astype(np.int64), PA.dst[E].astype(np.int64)
+    assert len(x) == L['nvar'], f'X0 has {len(x)} columns, the LP {L["nvar"]}'
+    print(f'X0: eta at the point {float(x[0]):.9f} ({time.time() - t0:.0f}s)', flush=True)
+    Ax = A[:, o_phi:].tocsr()
+    Ax.eliminate_zeros()
+    chiD = np.where(L['hasx'], -rhs, 0.0)
+    assert np.allclose(chiD, np.rint(chiD)), 'rhs is not -chi on window rows'
+    assert (np.asarray(A[:, 0].todense()).ravel()[~L['hasx']] == 0).all(), 'eta on a non-window row'
+    Q = 1 << int(os.environ.get('LOG2Q', '24'))
+    XQ = np.rint(np.asarray(x[o_phi:], dtype=np.float64) * Q).astype(np.int64)
+    part = Ax.astype(np.int64) @ XQ
+    w0 = np.rint(chiD).astype(np.int64) * Q + part           # eta = 0: the max cycle mean of w0 / Q is the bound
+    SL, cert, H, tight = cycle_mean(n, src, dst, w0, np.zeros(n, dtype=np.int64))
+    assert SL is not None, 'no cycle'
+    mc = Fraction(*SL) / Q
+    grid = int(os.environ.get('ETA_GRID', str(Q)))       # default: D = Q
+    eta_t = Fraction(-((-mc.numerator * grid) // mc.denominator), grid)    # ceil(mc * grid) / grid
+    print(f'exact max cycle mean of the rounded point: {float(mc):.9f} (eta at the point {float(x[0]):.9f}); '
+          f'eta_t = {eta_t} = {float(eta_t):.9f} ({time.time() - t0:.0f}s)', flush=True)
+    D = Q * eta_t.denominator // int(np.gcd(Q, eta_t.denominator))
+    XD = XQ * (D // Q)
+    w = np.rint(chiD).astype(np.int64) * D + Ax.astype(np.int64) @ XD - np.where(L['hasx'], int(eta_t * D), 0)
+    assert np.abs(w).max() < (1 << 60) // max(1, n), 'weights too large for the cycle-mean check'
+    SL, cert, H, tight = cycle_mean(n, src, dst, w, np.zeros(n, dtype=np.int64))
+    mc2 = Fraction(*SL) if SL else None
+    print(f'at eta_t: exact max cycle mean {mc2} (units of 1/D, D = {D}), certified {cert} ({time.time() - t0:.0f}s)', flush=True)
+    if not (mc2 is not None and mc2 <= 0 and cert):
+        sys.exit(1)
+    Sx, Lx = SL
+    ok = Sx <= 0 and all(int(H[b]) >= int(H[a]) + Lx * int(we) - Sx
+                         for a, b, we in zip(src.tolist(), dst.tolist(), w.tolist()))
+    print(f'independent potential check on {len(w)} cycle edges: {"PASS" if ok else "FAIL"}', flush=True)
+    if not ok:
+        sys.exit(1)
+    np.savez_compressed(out, XD=XD, D=D, H=H, o_phi=o_phi, keys_phi=L['keys_phi'], W=L['W'], Wg=L['Wg'],
+                        restart=int(bool(os.environ.get('RESTART'))), names=np.array(names),
+                        classes=np.array(L['classes']), depth=depth, T=np.zeros(0, dtype=np.int64),
+                        eta_num=eta_t.numerator, eta_den=eta_t.denominator, words=os.environ.get('WORDS', ''),
+                        skel_classes=np.array([int(r) for r in json.load(open(os.environ['SKEL_CLASSES']))]
+                                              if os.environ.get('SKEL_CLASSES') else [], dtype=np.int64),
+                        cascade=int(bool(os.environ.get('CASCADE'))), nested=int(not os.environ.get('NO_NEST')))
+    print(f'EXACT coupled certificate (eta <= {eta_t} = {float(eta_t):.9f}: density <= 1/2 + eta/2 = '
+          f'{0.5 + float(eta_t) / 2:.9f}) saved to {out}', flush=True)
+
+
 def main():
     t0 = time.time()
     depth = int(sys.argv[1])
@@ -154,6 +203,13 @@ def main():
     # only, GPU when there is one), as in the strip-union pipeline: a point with T^ tight and slack >= EPS
     # elsewhere; T^ is then read with TOL = EPS / 2
     meth = os.environ.get('CENTRE_METHOD', 'highspy-ipm')
+    if os.environ.get('X0'):
+        # (2026-12-15) a BOUND from a saved point (search/strip_coupled_eta.py SAVE_X, e.g. PDHG near the optimal
+        # eta*): no centre LP and no tight set.  phi and g rounded to 1/Q; the exact max cycle mean of the
+        # resulting weights is the eta they certify; eta_t = that, rounded up to 1/ETA_GRID; then the usual
+        # check at eta_t.  The rows need not hold at the point: only phi and g are used (h is recomputed).
+        bound_from_point(L, names, depth, out, np.load(os.environ['X0']), t0)
+        return
     if meth == 'eps3':
         import strip_eps3
         BOXV = 1e3
