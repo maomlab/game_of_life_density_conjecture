@@ -645,6 +645,10 @@ proximity spectrum is short.
       files; audit of `period2_density_<name>`), and `lean-blocks` units consume the manifest unchanged.
       Tested through both unit kinds on G minus 69 (own cascade, depth 3, coupled): identical modules,
       standard axioms. Without the SYM checker unit 163's Lean check is ≈ 4× unit 106's (~16 block units).
+    - **Result (2026-12-15): it does not close.** Unit 162: coupled, all windows, depth 3, η ≈ 0.01709
+      (own windows 0.00330); depth 1: 0.02069 (own 2/145). The mixing cost grows with depth (0.0069 → 0.0138),
+      and unit 163's eps3 phase 1 diverges (no η = 0 point). Next: the classes of the mixing fake and the 69
+      plus those classes as a proxy skeleton (below, "No rounding-ready point").
     - **Decision tree for unit 163** (the 69's coupled cascade, all 3 103 classes, depth 4, η = 0 exact):
       - Certified → unit `164` (independent `implicit_bf` with the D4 orbit test) → a `strip-lean-export`
         unit (`cascade_classes` S69, `all_adm`, ~660 GB bigmem) → `lean-blocks` units → the theorem for every

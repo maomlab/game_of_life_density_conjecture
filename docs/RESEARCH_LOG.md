@@ -3829,3 +3829,20 @@ Coupled thin LP, glue-free A3 sector (`results/local/a3_series_3x7_10.log`):
   against a hypothetical `splitRow` hypothesis (the test set is not all admissible classes).
 - Missing for unit 163's scale: a coupled version of the SYM orbit checker (`StripSym`); without it, the
   kernel checks every product vertex (≈ 4× unit 106's count per skeleton size).
+
+### The 69's coupled cascade does not close on all windows (2026-12-15)
+
+- Unit 162, job `s69-cascade-all-d3-coupled` (81 093 175 rows, 4 101 030 columns): η ≈ 0.01709
+  (primal 0.017092, dual 0.017094, KKT 2.2·10⁻⁶ at 168 576 iterations, still running for its dual classes),
+  against 0.0032972 on the 69's own windows at depth 3 (same unit). With depth 1 (local: 0.0206858
+  against 2/145): the mixing cost is 0.0069 at depth 1 and 0.0138 at depth 3. The all-window value falls
+  only 0.0207 → 0.0171 while the own-window value falls 0.0138 → 0.0033 → 0 (depth 4, unit 161): depth does
+  not remove the cost of strips that mix 69 windows with outside windows.
+- Unit 163 (the exact η = 0 certificate at depth 4, 706 467 737 cycle edges, 176 663 117 folded rows,
+  8 409 coupling unknowns): phase 1 of eps3 diverges (KKT 2·10² → 9.6·10⁵ over 49 152 iterations, minimum
+  slack stuck at −0.12; every phase-2 round's dual blows up to 10²²–10³⁰): no η = 0 point, as the
+  depth-3 value predicts. Recommended cancelled.
+- Units 106a–d complete: all 4 216 Lean blocks of the 165-class sector certificate kernel-checked (106d:
+  1 054 blocks, ~19.5 GB peak each, 33 027 s). Unit 107 (the top modules and the axiom audit) is next.
+- Next: which outside classes carry the mixing fake (local depth-1 dual classes, then unit 162's depth-3
+  dual classes), and the 69 plus those classes as a proxy at depths 1–3 (queued locally).
