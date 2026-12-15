@@ -685,6 +685,13 @@ proximity spectrum is short.
         256 letters). Gives every window, outside classes included, one more row of actual (not possible)
         context without a skeleton; a new pipeline. The all-window extension automaton is trivial at depth
         1 (K = 1), so depth on all windows adds nothing at depth 1; height is different information.
+        **Tested at depth 0 (`search/strip_tall.py`, 2026-12-15): weak.** The 69: uncoupled 1/11 → 2/29,
+        coupled 1/59 → 1/59 (no gain); all windows, coupled: 1/31 = 0.03226 → 0.03009 (679 842 tall windows,
+        499 580 cycle rows, 289 s). Not pursued unless the skeleton route stalls.
+      - (a′) **Units `167`–`169`** (2026-12-15): unit 166 shows the 69's cascade also pays for G minus 69 at
+        depth 3 (G's windows 0.0067956 against own 0.0032972; at depth 2 it was free), so G's cascade is the
+        next skeleton: 167 (the 69's cascade on G's windows at depth 4, exact), 168 (G's own cascade at
+        depth 4, exact), 169 (G's cascade on all windows at depth 2, own at depth 3).
       - (c) A Peierls bonus on the outside classes (density ≤ ½ − κ·f_out) is the statement itself, not a
         route to it.
 

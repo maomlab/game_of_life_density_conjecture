@@ -3865,3 +3865,17 @@ while the own-window values go 0.0138, 0.0109, 0.0033, 0. Fake at depth 2: 69 wi
 0.174 (52 classes; 28 for 95 %), outside G 0.166 (207 classes; 20 for 50 %, 115 for 95 %). The 13 classes of
 the depth-1 fake carry 0.13 of it. Proxies queued locally: G plus the 20 heaviest outside-G classes, with
 the 69's cascade (does it reproduce the floor?) and with G's cascade (does a skeleton reading G remove it?).
+
+### G minus 69 costs at depth 3; taller strips are weak (2026-12-15)
+
+- Unit 166 job 2 (the 69's cascade on G's 134 classes, depth 3, coupled, 9 992 140 rows): η = 0.0067956
+  (own 0.0032972); fake 90.4 % 69 windows, 9.6 % G minus 69 (61 classes; 01afc, 08ddb, 037b0 lead). At
+  depth 2 the same comparison was 0.0109463 against 0.0109409. So the 69's skeleton is short even inside the
+  ground-state set from depth 3 on. Units 167–169 test G's cascade.
+- Taller strips (`search/strip_tall.py`: four-row bands, potentials on row triples, both windows of a column
+  triple in W, excess and coupling on the upper one), depth 0: the 69 uncoupled 2/29 (ordinary 1/11), coupled
+  1/59 (ordinary 1/59); all windows coupled 0.0300946 (ordinary 1/31 = 0.0322581; 679 842 tall windows,
+  499 580 cycle rows, 8 409 coupling unknowns, 289 s IPM). One row of real context gains little once the
+  coupling is in.
+- Proxy (the 69's cascade, depth 2, coupled) on G plus the 20 heaviest outside-G classes of the depth-2
+  all-window fake: 0.0128242 (own 0.0109409, all windows 0.0178313): 27 % of the gap; the floor is collective.
