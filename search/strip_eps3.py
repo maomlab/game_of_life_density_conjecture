@@ -40,6 +40,7 @@ def _box(lo, hi):
 def solve(Ar, b, lo_r, hi_r, eps=1e-4, theta=100.0, eps2=1e-5, n1=8192, n1_max=65536, tol2=1e-9,
           maxit2=500000, tol3=1e-12, maxit3=50000, cg_max=8, log=print, device=None):
     t0 = time.time()
+    maxit2 = int(os.environ.get('EPS3_MAXIT2', maxit2))     # (2026-12-15) for tests of the iteration-limit path
     lg = lambda msg: log(f'[eps3 {time.time() - t0:7.0f}s] {msg}')  # noqa: E731
     Ar = Ar.tocsr()
     mr, nred = Ar.shape
@@ -115,6 +116,23 @@ def solve(Ar, b, lo_r, hi_r, eps=1e-4, theta=100.0, eps2=1e-5, n1=8192, n1_max=6
             lg(f'phase 2 (round {rnd}): {r2.iterations} iterations, KKT {r2.kkt:.2e} on {len(C)} rows '
                f'(+{len(Cn)}) x {len(cols)} columns; T^ {int(Tf.sum())} rows, band {band}, min slack {s2.min():.1e}')
             if not r2.converged:
+                # (2026-12-15) the iteration limit with a clean split (unit 168: KKT ~1e-7 against tol2 1e-9,
+                # band 0, min slack -1e-15 on C, three rounds in a row): test the point on every row anyway.
+                # Safe: strip_g3_exact solves T^ exactly and checks every row exactly; a wrong T^ fails there.
+                rt_u = float(os.environ.get('EPS3_UNCONVERGED_RT', '0.05'))
+                if rt_u > 0 and band == 0:
+                    y2u = y2.copy()
+                    y2u[cols] = r2.y
+                    s_u = bf - Afr @ y2u
+                    rT2 = float(np.abs(s_u[Tf]).max()) / eps2 if Tf.any() else 0.0
+                    sN2 = float(s_u[~Tf].min()) / eps2
+                    lg(f'phase 2 point (iteration limit, band 0) on all rows: max |T^ residual| {rT2:.2e} eps2, '
+                       f'min slack off T^ {sN2:.3f} eps2')
+                    if rT2 < rt_u and sN2 > 0.9:
+                        x = xfix.copy()
+                        x[fr] = y2u
+                        return x, Tf, dict(it1=it1, it2=r2.iterations, it3=0, C=len(C), T=int(Tf.sum()), eps=eps2,
+                                           rounds2=rnd + 1, seconds=time.time() - t0, unconverged=True)
                 break
             # phase 2's point, checked in float64 on every row.  If T^ is tight and every other row has
             # slack >= 0.9 eps2, it is rounding-ready at scale eps2.
