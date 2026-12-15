@@ -1303,7 +1303,7 @@ def _cycle_mean_binary():
     return exe
 
 
-def exact_slack(product: Product, phi, denom: int, potentials: bool = False, h0=None):
+def exact_slack(product: Product, phi, denom: int, potentials: bool = False, h0=None, extra_w=None):
     """The exact best slack of the letter potentials ``phi`` (array (K, 16), rounded to multiples of
     1/denom): the maximum cycle mean of the product graph with weights
     w(e) = denom chi(e) - phi(k', bot) + phi(k, top) [compute roadmap prop:elim], computed by
@@ -1311,7 +1311,8 @@ def exact_slack(product: Product, phi, denom: int, potentials: bool = False, h0=
     (Fraction eta, certified, extra) with eta in density-excess units; extra holds the vertex
     potentials and tight-edge flags when ``potentials``.  ``h0`` (int64 per vertex, in the units of
     the weights, longest-path sign): a warm start that proves eta <= 0 directly when it is (the
-    result is then reported as eta = 0)."""
+    result is then reported as eta = 0).  ``extra_w`` (int64 per step edge, in the units of the weights): added
+    to every weight (the coupling D c(w) of search/strip_g3_exact.py; 2026-12-14)."""
     import os
     import subprocess
     import tempfile
@@ -1324,6 +1325,8 @@ def exact_slack(product: Product, phi, denom: int, potentials: bool = False, h0=
         s_, t_ = P.src[st], P.dst[st]
         c, k, kk, chi = P.c[st], P.k[st], P.kk[st], P.chi[st]
         w_ = np.where(chi != 127, chi.astype(np.int64) * denom, 0) - ph[kk, BOT[c]] + ph[k, TOP[c]]
+        if extra_w is not None:
+            w_ = w_ + np.asarray(extra_w, dtype=np.int64)
     else:
         s_, t_, w_ = [], [], []
         for (s, t, kind, data) in P.edges:

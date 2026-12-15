@@ -1183,7 +1183,8 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
     params: base_classes, base_cert (paths relative to the repository, or "runs:<unit id>/<file>"), group ("hex+hex+...")
     or group_from (a class file: the group is its classes outside base_classes),
     name (output stem), fallback ("center"), skip_restricted (true), depth (4), bonus_classes and
-    bonus_scale b (2026-12-12: the defect-cost certificate kappa(X) >= 1/b, F.1).  The interior-point solve cannot
+    bonus_scale b (2026-12-12: the defect-cost certificate kappa(X) >= 1/b, F.1), cascade_classes, couple (true:
+    the coupled LP, COUPLE_C).  The interior-point solve cannot
     resume: submit as one long job.  A previous run with an exact certificate in the directory is final."""
     root = _repo_root(params)
     name = params.get("name", "union")
@@ -1224,6 +1225,8 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
         env["DEPTH"] = str(int(params["depth"]))
     if params.get("cascade_classes"):     # (2026-12-14) the cascade skeleton of these classes at depths 1..depth
         env["CASCADE_CLASSES"] = resolve(params["cascade_classes"])   # (search/strip_cascade_skel.py)
+    if params.get("couple"):              # (2026-12-14, C-b) rotation coupling as zero-orbit-sum window adjustments
+        env["COUPLE_C"] = "1"             # (search/strip_cpl.py; unknowns u, saved as uD in the exact certificate)
     if params.get("series", 0):           # Fourier-Motzkin series reduction of the folded LP (D2: IPM 139 s -> 20 s at 8,
         env["SERIES"] = str(int(params["series"]))   # exact in round 0; but the IPM stalled at union I scale: off by default)
     group = params.get("group", "")

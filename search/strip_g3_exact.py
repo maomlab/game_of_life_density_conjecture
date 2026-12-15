@@ -13,7 +13,12 @@ Input: the npz of search/strip_g3_resolve.py (phi, h, duals, product arrays).  S
      be <= 0: an exact certificate with eta = 0.
 usage: python3 search/strip_g3_exact.py IN.npz [mod|exact] [THRESH] [LOG2Q] [ETA (a fraction, default 0)]
 THRESH > 0: T^ = edges with dual > THRESH; THRESH < 0: T^ = edges with reduced cost < |THRESH| lying on
-cycles of that subgraph (use when the dual support misses tight edges)."""
+cycles of that subgraph (use when the dual support misses tight edges).
+Coupled input (2026-12-14; search/strip_group_cert.py COUPLE_C=1): the npz also holds u (the LP's coupling
+unknowns), wpos (the window position of every edge, -1 off window edges) and the matrix U (cpl_*): every
+window edge reads c(w) = U[wpos] @ u in addition to chi.  The u are unknowns of the exact system like phi;
+the exact check adds D c(w) to every weight, and c must have zero sum on every D4 orbit (checked here from
+the D4 tables, search/strip_cpl.py)."""
 import os
 import sys
 import time
@@ -33,6 +38,17 @@ def load(path):
     return {k: z[k] for k in z.files}
 
 
+def cpl_U(z):
+    import scipy.sparse as sp
+    return sp.csr_matrix((z['cpl_data'], z['cpl_indices'], z['cpl_indptr']), shape=(len(z['cpl_W']), len(z['u'])))
+
+
+def cpl_edge(z, cW, e=None):
+    """c on the edges e (all edges if None) from c on W"""
+    wp = z['wpos'] if e is None else z['wpos'][e]
+    return np.where(wp >= 0, np.asarray(cW)[np.maximum(wp, 0)], 0)
+
+
 def tight_edges(z, thresh, by_reduced=False):
     TOP, BOT = S._topbot()
     st = (z['kind'] == 0) & (z['chi'] != 127)
@@ -42,6 +58,8 @@ def tight_edges(z, thresh, by_reduced=False):
     phi, h = z['phi'], z['h']
     s, t, k, kk, c, chi = z['src'], z['dst'], z['k'], z['kk'], z['c'], z['chi'].astype(float)
     red = -chi - (h[t] - h[s] + phi[k, TOP[c]] - phi[kk, BOT[c]] - float(z['eta']))
+    if 'u' in z:
+        red = red - cpl_edge(z, cpl_U(z) @ z['u'])
     if by_reduced:                           # near-tight edges that lie on cycles of the near-tight graph
         import scipy.sparse as sp
         from scipy.sparse.csgraph import connected_components
@@ -58,6 +76,7 @@ def build_system(z, T, eta_t=Fraction(0)):
     TOP, BOT = S._topbot()
     idx = np.flatnonzero(T)
     rows = []
+    U = cpl_U(z) if 'u' in z else None
     for e in idx:
         s, t = int(z['src'][e]), int(z['dst'][e])
         a = int(z['k'][e]) * 16 + int(TOP[z['c'][e]])
@@ -67,6 +86,10 @@ def build_system(z, T, eta_t=Fraction(0)):
         r[('h', s)] -= 1
         r[('p', a)] += 1
         r[('p', b)] -= 1
+        if U is not None and z['wpos'][e] >= 0:
+            w_ = int(z['wpos'][e])
+            for j, v in zip(U.indices[U.indptr[w_]:U.indptr[w_ + 1]], U.data[U.indptr[w_]:U.indptr[w_ + 1]]):
+                r[('u', int(j))] += int(v)
         r = {key: v for key, v in r.items() if v}
         rows.append((r, eta_t - int(z['chi'][e])))
     return rows
@@ -150,17 +173,29 @@ def main(path, mode='mod', thresh=1e-7, log2q=20, eta_t=Fraction(0)):
         res = solve_once(z, T, eta_t, mode, log2q, t0)
         if res is None:
             return
-        phiD, D = res
+        phiD, D, uD = res
+        extra = {}
+        if uD is not None:
+            import strip_cpl
+            cDW = (cpl_U(z).astype(np.int64) @ uD.astype(np.int64)).astype(np.int64)
+            zs = strip_cpl.check_zero_orbit_sums(z['cpl_W'], cDW)
+            print(f'coupling: {len(uD)} unknowns, max |c| {float(np.abs(cDW).max()) / D if len(cDW) else 0:.3f}; '
+                  f'zero sum on every D4 orbit: {zs}', flush=True)
+            if not zs:
+                return
+            extra['extra_w'] = cpl_edge(z, cDW, stidx).astype(np.int64)
         # (2026-12-11) warm start from the floating LP potentials (longest-path sign): when eta = 0
         # holds, the integer relaxation only repairs the rounding (E1: Howard ran for hours)
         h0 = None
         if 'h' in z and eta_t == 0 and not os.environ.get('NO_WARM'):
             h0 = -np.floor(np.asarray(z['h'], dtype=float) * D).astype(np.int64)
-        ev, ok, ex = S.exact_slack(PA, phiD.astype(float) / D, D, potentials=True, h0=h0)
+        ev, ok, ex = S.exact_slack(PA, phiD.astype(float) / D, D, potentials=True, h0=h0, **extra)
         print(f'round {rnd}: |T^| = {int(T.sum())}; EXACT slack {ev} = {float(ev):.3e} (target {eta_t}; '
               f'certified {ok}) ({time.time() - t0:.0f}s)', flush=True)
         if ev is not None and ev <= eta_t and ok:
-            np.savez_compressed(path.replace('.npz', '_exact.npz'), phiD=phiD, D=D, T=np.flatnonzero(T))
+            np.savez_compressed(path.replace('.npz', '_exact.npz'), phiD=phiD, D=D, T=np.flatnonzero(T),
+                                **({} if uD is None else dict(uD=uD, cpl_W=z['cpl_W'], cpl_indptr=z['cpl_indptr'],
+                                                              cpl_indices=z['cpl_indices'], cpl_data=z['cpl_data'])))
             print(f'EXACT certificate with eta = {eta_t} found and saved', flush=True)
             return
         # edges on the binding cycle(s): tight at the final potentials and on cycles of the tight graph
@@ -187,7 +222,9 @@ def solve_once(z, T, eta_t, mode, log2q, t0):
     rows = build_system(z, T, eta_t)
     nh = len({k for r, _ in rows for k in r if k[0] == 'h'})
     nphi = len({k for r, _ in rows for k in r if k[0] == 'p'})
-    print(f'system: {len(rows)} equations, {nh} h unknowns, {nphi} phi unknowns ({time.time() - t0:.0f}s)', flush=True)
+    nu = len({k for r, _ in rows for k in r if k[0] == 'u'})
+    print(f'system: {len(rows)} equations, {nh} h unknowns, {nphi} phi unknowns'
+          + (f', {nu} coupling unknowns' if 'u' in z else '') + f' ({time.time() - t0:.0f}s)', flush=True)
     rank, pivots, maxlen = eliminate_mod(rows)
     nphi_piv = sum(1 for _, pv in pivots if pv[0] == 'p')
     print(f'rank {rank} (h pivots {rank - nphi_piv}, phi pivots {nphi_piv}); max row length {maxlen} '
@@ -223,7 +260,8 @@ def solve_once(z, T, eta_t, mode, log2q, t0):
     val = {}
 
     def lpval(key):
-        return Fraction(round(float(h[key[1]] if key[0] == 'h' else phi.ravel()[key[1]]) * Q), Q)
+        v_ = h[key[1]] if key[0] == 'h' else (z['u'][key[1]] if key[0] == 'u' else phi.ravel()[key[1]])
+        return Fraction(round(float(v_) * Q), Q)
     for i, pv in reversed(pivots):
         if pv not in piv_of:
             continue
@@ -236,7 +274,7 @@ def solve_once(z, T, eta_t, mode, log2q, t0):
                 val[key] = lpval(key)
             acc -= v * val[key]
         val[pv] = acc / r[pv]
-    dens = {v.denominator for k, v in val.items() if k[0] == 'p'}
+    dens = {v.denominator for k, v in val.items() if k[0] in ('p', 'u')}
     D = Q
     for dd in dens:
         D = D * dd // int(np.gcd(D, dd))
@@ -250,7 +288,13 @@ def solve_once(z, T, eta_t, mode, log2q, t0):
     for key, v in val.items():
         if key[0] == 'p':
             phiD.ravel()[key[1]] = int(v * D)
-    return phiD, D
+    uD = None
+    if 'u' in z:
+        uD = np.rint(np.round(np.asarray(z['u'], dtype=float) * Q) * (D // Q)).astype(np.int64)
+        for key, v in val.items():
+            if key[0] == 'u':
+                uD[key[1]] = int(v * D)
+    return phiD, D, uD
 
 
 if __name__ == '__main__':

@@ -16,6 +16,9 @@ BONUS_CLASSES=HEX[,HEX...] BONUS_SCALE=b (2026-12-12, F.1): certify chi + (1/b) 
 SKEL_TABLE=table.npy (2026-12-12, F.2): use a saved skeleton table for base + group (no carry-over).
 CASCADE_CLASSES=classes.json (2026-12-14): the cascade skeleton of those classes at depths 1..DEPTH (nested
 total restarts; search/strip_cascade_skel.py), read on the windows of base + group (no carry-over).
+COUPLE_C=1 (2026-12-14, C-b/C-c): the rotation coupling as a per-window adjustment c(w) of chi with zero sum on
+every D4 orbit, constant on the orbits of the SYM group (search/strip_cpl.py); unknowns u in the LP and in the
+exact rounding, saved as uD (c(W[i]) D = U[i] @ uD).  Sound by D4 averaging, as search/strip_coupled_exact.py.
 usage: python3 search/strip_group_cert.py OUT.npz CLASS_HEX[+CLASS_HEX...] [THRESH]"""
 import collections
 import json
@@ -154,6 +157,30 @@ nvar = o_psi + len(keys_psi)
 colp = lambda a, g: o_phi + np.searchsorted(keys_phi, a.astype(np.int64) * 16 + g)   # noqa: E731
 colq = lambda a: o_psi + np.searchsorted(keys_psi, a.astype(np.int64))              # noqa: E731
 hasx = step & (PA.chi != 127)
+nvar0 = nvar
+CPL = None
+if os.environ.get('COUPLE_C'):
+    if BONUS_B is not None:
+        raise SystemExit('COUPLE_C with BONUS_CLASSES is not supported')
+    import strip_cpl
+    CPL = strip_cpl.coupling_basis(W)
+    CPL['lut'] = strip_cpl.window_lut(W)
+    o_cu = nvar0
+    nvar = nvar0 + CPL['nu']
+    print(f'COUPLE_C: {CPL["nu"]} coupling unknowns on {len(W)} windows ({CPL["n_orbits"]} D4 x swap orbits, '
+          f'{CPL["n_sub"]} swap/vflip orbits)', flush=True)
+
+    def cpl_wpos(e_):
+        return strip_cpl.edge_wpos_lut(PA, CPL['lut'], e_)
+
+    def cpl_edge_values(cW_):
+        # c(w) of every edge (0 off window edges), from c on W, in chunks
+        out_ = np.zeros(m)
+        for i_ in range(0, m, 1 << 26):
+            e_ = np.arange(i_, min(m, i_ + (1 << 26)))
+            wp_ = cpl_wpos(e_)
+            out_[e_] = np.where(wp_ >= 0, cW_[np.maximum(wp_, 0)], 0.0)
+        return out_
 # LEAN_FOLD=1 (2026-12-13, [WS] E.4): never build the full matrix A (one row per edge, ~6e9 nonzeros at the 165):
 # the SYM-folded rows come straight from the product arrays (search/strip_lean_fold.py, checked equal to
 # A[rep] @ P by search/strip_lean_fold_test.py).  Needs SYM, SCC_ONLY, EPS3 and FALLBACK=center
@@ -181,6 +208,10 @@ if not LEAN:
     cols += [colq(PA.kk[term]), colq(PA.k[term])]
     vals += [-np.ones(len(et)), np.ones(len(et))]
     rows.append(np.array([m, m])); cols.append(np.array([o_h + 1, 1])); vals.append(np.array([-1.0, -1.0]))
+    if CPL is not None:
+        Ue_ = strip_cpl.rows_of(CPL['U'], cpl_wpos(np.arange(m))).tocoo()
+        rows.append(Ue_.row); cols.append(o_cu + Ue_.col); vals.append(Ue_.data.astype(np.float64))
+        del Ue_
     A = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))), shape=(m + 1, nvar))
     rhs = np.concatenate([np.where(hasx, -PA.chi.astype(np.float64), 0.0), [0.0]])
     if BONUS_B is not None:
@@ -218,7 +249,14 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
         print(f'  SCC_ONLY: {int(keep.sum()) - 1} of {m} edges on cycles', flush=True)
         # columns no kept row reads: phi at the carried-over value, h at 0 (keeps the Lean constants small)
         if LEAN:
-            used = LF.used_columns(PA, keys_phi, keys_psi, o_h, o_phi, o_psi, nvar, keep[:m])
+            used = LF.used_columns(PA, keys_phi, keys_psi, o_h, o_phi, o_psi, nvar0, keep[:m])
+            if CPL is not None:
+                used_u_ = np.zeros(CPL['nu'], dtype=bool)
+                for i_ in range(0, m, 1 << 26):
+                    e_ = np.arange(i_, min(m, i_ + (1 << 26)))
+                    wp_ = cpl_wpos(e_[keep[e_]])
+                    used_u_[strip_cpl.rows_of(CPL['U'], np.unique(wp_[wp_ >= 0])).indices] = True
+                used = np.r_[used, used_u_]
         else:
             A_c, rhs_c = A[np.flatnonzero(keep)], rhs[keep]
             used = np.zeros(nvar, dtype=bool)
@@ -234,15 +272,23 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
         # (search/strip_sym.py): about 4x fewer rows and columns, same tight set
         import strip_sym
         if LEAN:
-            A_r, b_r, maps_ = LF.fold(PA, S.skeleton_table(sk), keys_phi, keys_psi, o_h, o_phi, o_psi, nvar, keep[:m],
+            A_r, b_r, maps_ = LF.fold(PA, S.skeleton_table(sk), keys_phi, keys_psi, o_h, o_phi, o_psi, nvar0, keep[:m],
                                       rhs_edge, log=lambda m_: print(m_, flush=True))
             info_ = maps_['info']
-            nred = maps_['nred']
+            nred = nred0 = maps_['nred']
+            if CPL is not None:
+                # the u columns are already symmetric (constant on swap/vflip orbits): appended as they are
+                U_r = strip_cpl.rows_of(CPL['U'], np.r_[cpl_wpos(maps_['rep']), -1])
+                A_r = sp.hstack([A_r, U_r.astype(A_r.dtype)], format='csr')
+                nred = nred0 + CPL['nu']
+                del U_r
             print(f'  SYM (lean): {info_}; folded LP {A_r.nnz} nonzeros, {A_r.indices.dtype}/{A_r.dtype} '
                   f'({time.time() - t0:.0f}s)', flush=True)
         else:
             P_, rep_, info_ = strip_sym.reduce_lp(PA, S.skeleton_table(sk), keys_phi, keys_psi, o_h, o_phi, o_psi,
-                                                  nvar, np.flatnonzero(keep))
+                                                  nvar0, np.flatnonzero(keep))
+            if CPL is not None:
+                P_ = sp.block_diag([P_, sp.identity(CPL['nu'])], format='csr')
             info_.pop('erep')
             print(f'  SYM: {info_}', flush=True)
             A_r = (A[rep_] @ P_).tocsr()
@@ -312,6 +358,8 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
         if res.status == 0:
             if LEAN:
                 xf = LF.expand(maps_, np.asarray(res.x))
+                if CPL is not None:
+                    xf = np.r_[xf, np.asarray(res.x)[nred0:]]
                 used_full = used
             else:
                 xf = P_ @ np.asarray(res.x)
@@ -324,7 +372,9 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
     print(f'center LP (eta = 0, zero objective): {res.message} ({time.time() - t0:.0f}s)', flush=True)
     if res.status == 0:
         if LEAN:
-            sl_ = LF.edge_slacks(PA, np.asarray(res.x), keys_phi, keys_psi, o_h, o_phi, o_psi, rhs_edge)
+            sl_ = LF.edge_slacks(PA, np.asarray(res.x)[:nvar0], keys_phi, keys_psi, o_h, o_phi, o_psi, rhs_edge)
+            if CPL is not None:
+                sl_ -= cpl_edge_values(CPL['U'] @ np.asarray(res.x)[o_cu:nvar])
         else:
             sl_ = rhs[:m] - (A @ np.asarray(res.x))[:m]      # (no copy of A[:m]: 1.5e9 rows at A3)
         tt_ = float(os.environ['EPS_INTERIOR']) / 2 if os.environ.get('EPS_INTERIOR') else 1e-9
@@ -370,7 +420,7 @@ np.save(out.replace('.npz', '_lpx.npy'), x)
 phi = np.zeros((K, 16))
 phi[kk_, gg] = x[o_phi:o_psi]
 psi = np.zeros(K)
-psi[keys_psi] = x[o_psi:]
+psi[keys_psi] = x[o_psi:nvar0]
 hv, Cv, chiv = x[o_h:o_h + n], x[1], PA.chi
 if BONUS_B is not None:              # the integer form for the rounding: b chi + 1[X], potentials times b
     phi, psi, hv, Cv = phi * BONUS_B, psi * BONUS_B, hv * BONUS_B, Cv * BONUS_B
@@ -378,6 +428,15 @@ if BONUS_B is not None:              # the integer form for the rounding: b chi 
     hx_ = (PA.kind == 0) & (PA.chi != 127)
     chiv[hx_] = BONUS_B * chiv[hx_] + BONUS_ON[hx_]
     assert not (chiv[hx_] == 127).any(), 'BONUS_SCALE makes a window excess equal to the sentinel 127'
+cpl_save = {}
+if CPL is not None:
+    wpos_ = np.empty(m, dtype=np.int32)
+    for i_ in range(0, m, 1 << 26):
+        e_ = np.arange(i_, min(m, i_ + (1 << 26)))
+        wpos_[e_] = cpl_wpos(e_)
+    cpl_save = dict(u=x[o_cu:nvar], wpos=wpos_, cpl_W=CPL['W'], cpl_indptr=CPL['U'].indptr, cpl_indices=CPL['U'].indices,
+                    cpl_data=CPL['U'].data)
 np.savez_compressed(out, phi=phi, psi=psi, h=hv, dual=-np.asarray(res.ineqlin.marginals)[:m], eta=0.0,
-                    C=Cv, src=PA.src, dst=PA.dst, kind=PA.kind, k=PA.k, kk=PA.kk, c=PA.c, chi=chiv, nverts=n)
+                    C=Cv, src=PA.src, dst=PA.dst, kind=PA.kind, k=PA.k, kk=PA.kk, c=PA.c, chi=chiv, nverts=n, **cpl_save)
+del cpl_save
 strip_g3_exact.main(out, 'exact', thresh, 25)
