@@ -701,7 +701,13 @@ proximity spectrum is short.
         certifies and `169`'s all-window depth-2 value is well below the 69's 0.0178313. Size (local,
         2026-12-15): G's cascade on all windows has K = 16 903 / 117 473 / 871 005 runs at depths 2–4 against
         the 69's 5 030 / 34 135 / 213 122 (×3.4–4.1), so ≈ 3.9·10⁹ cycle edges at depth 4, ≈ 460 GB host and
-        ≈ 86 GB on one H200; the unit asks 800 GB.
+        ≈ 86 GB on one H200; the unit asks 800 GB. Then `171` (written): the independent implicit
+        Bellman–Ford check of `170`'s certificate (~10⁹ vertices, a 2³¹-slot table). The Lean export at this
+        size needs a **streaming exporter** (the present one builds the product: ~660 GB at unit 163's scale,
+        several TB here): potentials from `csrc/implicit_bf.c`'s fixed point (dumped keys and h), orbit
+        representatives by key arithmetic, edges regenerated per representative. To be built once `169`
+        says `170` is worth running. Units `155` and `157` were cancelled before starting (sacct, elapsed 0);
+        not resubmitted: W* is off the main line and lh2500 is full with `167`–`169`.
       - **Lean side ready for a large coupled certificate (2026-12-15)**: `GolDensity/StripSymC.lean`
         (`vertOKSC`, `cplSymOK`, `edges_of_symC`, `density_sym`; standard axioms) checks one product vertex
         per orbit of {1, S, V, SV} with the coupling verified invariant under the letter maps; the exporter

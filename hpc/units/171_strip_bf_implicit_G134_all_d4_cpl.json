@@ -1,0 +1,20 @@
+{
+ "id": "strip-bf-implicit-G134-all-d4-cpl",
+ "kind": "strip-bf-check",
+ "why": "(2026-12-15, ROADMAP item 11; submit only after unit 170 has written its exact certificate) The independent check of unit 170's coupled certificate (G's nested cascade at depth 4 on all 3 103 admissible classes) by search/strip_bf_implicit.py: the cascade rebuilt from its definition (CASCADE_CLASSES, depth 4; K = 871 005 runs), the coupling expanded from uD and checked to sum to zero on every D4 orbit, and the integer Bellman-Ford of csrc/implicit_bf.c over every step edge. Size: ~5x unit 154 (2.26e8 vertices, 34.7 GB, 25 min), so ~1e9 vertices: a 2^31-slot table (~35 GB with potentials and queue); 200 GB is ample.",
+ "params": {
+  "classes": "hpc/units/data/all_admissible_3103.json",
+  "cert": "runs:strip-cascade-G134-all-d4-cpl-exact/cascade_G134_all_d4_cpl_exact.npz",
+  "depth": 4,
+  "cascade_classes": "hpc/units/data/G134_classes.json",
+  "max_sweeps": 3000,
+  "implicit": true,
+  "threads": 32
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 32,
+  "mem_gb": 200,
+  "hours": 24
+ }
+}
