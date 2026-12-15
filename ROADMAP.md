@@ -632,6 +632,14 @@ proximity spectrum is short.
         `164` (its independent check) are written; submit 163 once unit `162` shows the coupled value near 0
         on G's windows at depth 4.
       - C-d: Lean: export the cascade table (`tableStep`), the coupled certificate blocks as for no-G.
+        **In progress (2026-12-14):** `GolDensity/StripCheck3C.lean` (the mask checker for `TabCert2C`,
+        per-edge constant `eta − D χ(b) − cpl a b d`; builds, standard axioms); `strip_cpl.to_g` (the
+        coupling as integer g_rot, g_flip, the form `TabCert2C.cplOK` checks); the sharded exporter
+        `strip_lean_export3.py` with a coupled cascade mode (certificate with uD, `CASCADE_CLASSES`, FAST):
+        total step (`sound_total`), tables cpl/G_R/G_F, window checks, density, and with `ALL_ADM=1` the
+        admissibility split with an empty Y and `period2_density_<name>` for every period-2 configuration.
+        Not yet: the SYM orbit checker for coupled certificates (without it the kernel checks ~4× more
+        vertices than unit 106's A3x3 run per edge).
     - If coupled all-window η stays > 0 at depth 4, decode the fake (where it lives decides between G's
       skeleton, a deeper cascade, or a Peierls bonus).
     - Risk (2026-12-14): 82 of the 126 ground-state witnesses mix the 69 with G's other 66 classes, so

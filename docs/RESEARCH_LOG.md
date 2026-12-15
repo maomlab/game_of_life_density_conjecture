@@ -3813,3 +3813,19 @@ Coupled thin LP, glue-free A3 sector (`results/local/a3_series_3x7_10.log`):
 - The allowed sets were only in untracked `.npy` files; they are now tracked text data with their
   provenance.
 - HPC work units in `hpc/` (not yet run on a cluster).
+
+### C-d: the coupled cascade Lean chain, end to end on a small certificate (2026-12-14)
+
+- `GolDensity/StripCheck3C.lean`: `TabCert2C.fastVertOK2C` (the FAST mask checker with the per-edge
+  constant `eta − D χ(b) − cpl a b d`), `edges_of_fast2C : EdgesW T.cert`; standard axioms.
+- `search/strip_lean_export3.py`, coupled cascade mode (certificate with `uD`, `CASCADE_CLASSES`, `FAST=1`):
+  the cascade's step is total and exported as `some _`, so `sound_total` gives soundness; the coupling as
+  dense letter tables `cpl` (= D c, via `U uD`) and `G_R`, `G_F` (`strip_cpl.to_g`), the window checks
+  (`cplRow`, `closedGenRow`, `cplMaxRow`, 16 first letters a file), `TabCert2C.density`; with `ALL_ADM=1` the
+  admissibility split with an empty Y and `period2_density_<name>` for every period-2 configuration.
+- Test: G's 66 classes outside the 69 with their own cascade at depth 3, coupled (exact η = 0):
+  K 1 440, 6 740 vertices, 12 900 edges; 10 modules, 4.3 MB; built in ~2 min;
+  `Gm69c3_density` uses only `propext, Classical.choice, Quot.sound`. The ALL_ADM final step typechecks
+  against a hypothetical `splitRow` hypothesis (the test set is not all admissible classes).
+- Missing for unit 163's scale: a coupled version of the SYM orbit checker (`StripSym`); without it, the
+  kernel checks every product vertex (≈ 4× unit 106's count per skeleton size).

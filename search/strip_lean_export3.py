@@ -18,7 +18,14 @@ instead of Python dictionaries, so that it scales to the A3 certificate (~2e8 ve
 usage: [WORDS=5555,aaaa] python3 search/strip_lean_export3.py NAME CLASSES.json CERT_exact.npz OUTDIR/ [DEPTH]
 env: CHUNK_BITS (16384), SHARD_MB (32), SUB (1024), BLOCK (1024), PER_FILE (8), DESC (module text),
 FAST (2026-12-11: the mask checker of GolDensity/StripCheck3; state records with the letter masks,
-the window masks, state blocks StripNAMESBlk<n>)"""
+the window masks, state blocks StripNAMESBlk<n>)
+Coupled cascade certificates (C-d, 2026-12-14): a certificate with uD (search/strip_group_cert.py COUPLE_C=1)
+and CASCADE_CLASSES=classes.json (the skeleton: the cascade of those classes, total) give a
+StripRegular.TabCert2C with the coupling table cpl = D c and g_rot, g_flip (search/strip_cpl.to_g), checked by
+TabCert2C.fastVertOK2C (GolDensity/StripCheck3C; FAST, no SYM); the skeleton step is total by construction
+(`some _`), so it is sound by `sound_total`; StripNAMEEdges also holds the window checks (coupling terms,
+closure, maximum), the density bound and, with ALL_ADM=1 (the certificate's classes are all admissible
+classes), the theorem for every period-2 configuration (`winOK_of_split` with an empty Y)."""
 import os
 import sys
 import time
@@ -187,9 +194,41 @@ def main(name, classes, cert, outdir, depth=4):
     z = np.load(cert)
     phiD, D = z['phiD'].astype(np.int64), int(z['D'])
     W_ = S.window_set('classes:' + classes)
-    sk = S.with_words_env(S.product_skeleton(S.extension_skeleton(W_, depth, 'up'),
-                                             S.extension_skeleton(W_, depth, 'down')))
+    CPL = 'uD' in z.files
+    if os.environ.get('CASCADE_CLASSES'):
+        # (2026-12-14) the cascade skeleton (search/strip_cascade_skel.py): total, sound by sound_total
+        import json as _json
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from strip_cascade_skel import cascade_skeleton
+        from gol_density import pairwin as _pw
+        Wsk = np.intersect1d(_pw.class_members([int(r) for r in _json.load(open(os.environ['CASCADE_CLASSES']))]),
+                             np.flatnonzero(_pw.admissible_table()))
+        sk = S.with_words_env(cascade_skeleton(Wsk, W_, depth, nested=not os.environ.get('NO_NEST')))
+    else:
+        sk = S.with_words_env(S.product_skeleton(S.extension_skeleton(W_, depth, 'up'),
+                                                 S.extension_skeleton(W_, depth, 'down')))
     tab = S.skeleton_table(sk).astype(np.int64)
+    TOTAL = bool((tab >= 0).all())
+    if CPL:
+        assert FAST and not SYM, 'coupled certificates: FAST=1 without SYM'
+        assert TOTAL, 'coupled certificates are exported with a total skeleton (the cascade)'
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import strip_cpl
+        import scipy.sparse as _sp
+        Wc_ = z['cpl_W'].astype(np.int64)
+        assert np.array_equal(Wc_, np.asarray(W_, dtype=np.int64)), 'window set differs from the certificate'
+        U_ = _sp.csr_matrix((z['cpl_data'], z['cpl_indices'], z['cpl_indptr']), shape=(len(Wc_), len(z['uD'])))
+        cDW = (U_.astype(np.int64) @ z['uD'].astype(np.int64)).astype(np.int64)
+        assert strip_cpl.check_zero_orbit_sums(Wc_, cDW)
+        gR_, gF_ = strip_cpl.to_g(Wc_, cDW)
+        cplL = np.zeros(1 << 18, dtype=np.int64)        # by letters a * 4096 + b * 64 + d
+        gRL, gFL = np.zeros(1 << 18, dtype=np.int64), np.zeros(1 << 18, dtype=np.int64)
+        for i_, code in enumerate(Wc_.tolist()):
+            l_, m_, r_ = S.window_letters(code)
+            j_ = (l_ << 12) | (m_ << 6) | r_
+            cplL[j_], gRL[j_], gFL[j_] = cDW[i_], gR_[i_], gF_[i_]
+        log(f'coupling: {len(z["uD"])} unknowns, |cpl| <= {int(np.abs(cDW).max())} (D {D}), g_flip nonzero on '
+            f'{int((gF_ != 0).sum())} windows')
     K = sk.K
     assert K == phiD.shape[0] and K < 2 ** 24
     os.environ['PRODUCT_NOTRIM'] = '1'
@@ -220,6 +259,11 @@ def main(name, classes, cert, outdir, depth=4):
     s, t, c = PA.src[st], PA.dst[st], PA.c[st]
     chi = PA.chi[st].astype(np.int64)
     w = phiD[PA.kk[st], BOT[c]] - phiD[PA.k[st], TOP[c]] - np.where(chi != 127, chi * D, 0)
+    if CPL:   # the window edge (a, b, d) also reads -cpl(a, b, d) (TabCert2C.xC)
+        sv_ = s
+        lk_ = (PA.va[sv_].astype(np.int64) << 12) | (PA.vb[sv_].astype(np.int64) << 6) | c.astype(np.int64)
+        w = w - np.where(chi != 127, cplL[lk_], 0)
+        del lk_, sv_
     del chi, st
     for a in ('src', 'dst', 'kind', 'k', 'kk', 'c', 'chi'):
         setattr(PA, a, None)
@@ -368,7 +412,14 @@ def main(name, classes, cert, outdir, depth=4):
     os.makedirs(outdir, exist_ok=True)
     sw = ShardWriter(outdir, mod)
     roots = []
-    for tb in (T_voff, T_ve, T_sp, T_rec, T_e) + ((T_vm,) if FAST else ()):
+    extra_tabs = ()
+    if CPL:
+        Wcp, Wgr, Wgf = width_signed(cplL), width_signed(gRL), width_signed(gFL)
+        T_cpl = Table(f'{p}Cpl', [(cplL + (1 << (Wcp - 1)), Wcp)])
+        T_gr = Table(f'{p}GR', [(gRL + (1 << (Wgr - 1)), Wgr)])
+        T_gf = Table(f'{p}GF', [(gFL + (1 << (Wgf - 1)), Wgf)])
+        extra_tabs = (T_cpl, T_gr, T_gf)
+    for tb in (T_voff, T_ve, T_sp, T_rec, T_e) + ((T_vm,) if FAST else ()) + extra_tabs:
         roots.append(emit_table(tb, sw))
         log(f'  {tb.name}: {tb.nch} chunks, depth {tb.bits}')
     sw.close()
@@ -404,7 +455,7 @@ def main(name, classes, cert, outdir, depth=4):
     head = f'''/-!
 # Exported strip certificate `{p}` ((L3); generated by `search/strip_lean_export3.py`, do not edit)
 
-{desc}: extension skeleton of depth {depth} (up × down{", × the word automaton" if os.environ.get("WORDS") else ""}, {K} states),
+{desc}: {"the nested cascade (search/strip_cascade_skel.py, total) of depth " + str(depth) + ", with the rotation coupling (`cpl`, `G`)" if CPL else "extension skeleton of depth " + str(depth) + " (up × down" + (", × the word automaton" if os.environ.get("WORDS") else "") + ")"} ({K} states),
 exact potentials over `D = {D}`, slack η = 0, level C = {C}/{D}.
 {nv} numbered product vertices, {len(E)} edges; the data is in {len(sw.names)} shard modules.
 '''
@@ -460,7 +511,7 @@ noncomputable def {p}BM (k : ℕ) : ℕ := NTree.rfld {spw} {ADD(spr, mo + 64)} 
 noncomputable def {p}VM (a b : ℕ) : ℕ := {fget(T_vm, "(a * 64 + b)")}
 
 /-- The state test (`{K}` states) and the vertex test with masks. -/
-noncomputable def {p}St : ℕ → Bool := {p}T.stateOK {p}TM {p}BM
+noncomputable def {p}St : ℕ → Bool := {p}T{".toTabCert2" if CPL else ""}.stateOK {p}TM {p}BM
 
 /-- The potentials and weights biased to natural numbers (`TabCert2.stepN`). -/
 noncomputable def {p}HN (i : ℕ) : ℕ := NTree.rfld {rw} {ADD(ro, 61)} {Wh}
@@ -469,13 +520,32 @@ noncomputable def {p}PN (k g : ℕ) : ℕ := NTree.rfld {spw} {ADD(spo, ph_off)}
 theorem {p}_hN (i : ℕ) : {p}T.hv i = ({p}HN i : ℤ) - ((2 ^ ({Wh} - 1) : ℕ) : ℤ) := NTree.fldZ_eq _ _ _
 theorem {p}_pN (k g : ℕ) : {p}T.phi k g = ({p}PN k g : ℤ) - ((2 ^ ({Wp} - 1) : ℕ) : ℤ) := NTree.fldZ_eq _ _ _
 
-noncomputable def {p}V : ℕ → Bool := {p}T.fastVertOK2 {p}VM {p}TM {p}BM {K} {p}HN {p}PN
+noncomputable def {p}V : ℕ → Bool := {p}T.{"fastVertOK2C" if CPL else "fastVertOK2"} {p}VM {p}TM {p}BM {K} {p}HN {p}PN
 
 set_option maxHeartbeats 0 in
-theorem {p}_vlist : {p}T.vlistOK {p}VM = true := by decide +kernel
+theorem {p}_vlist : {p}T{".toTabCert2" if CPL else ""}.vlistOK {p}VM = true := by decide +kernel
 '''
     first_lit = ',\n    '.join('[' + ', '.join(f'({a}, {b})' for a, b in lst) + ']' for lst in first_lists)
-    src = f'''import GolDensity.{"StripSym" if SYM else "StripCheck3" if FAST else "StripCheck2"}
+    if TOTAL and CPL:     # total by construction: Sound by sound_total
+        step_src = f'step := fun k g => some (match {FLD} {spw} ({spo}) {Wn} with | 0 => 0 | n + 1 => n)'
+    else:
+        step_src = f'step := fun k g => match {FLD} {spw} ({spo}) {Wn} with | 0 => none | n + 1 => some n'
+    cpl_src = ''
+    if CPL:
+        cl_ = 'Nat.add (Nat.add (Nat.mul a 4096) (Nat.mul b 64)) d'
+        cpl_src = (f'\n  cpl := fun a b d => NTree.fldZ {T_cpl.walk(f"Nat.shiftRight ({cl_}) {T_cpl.cb}")} '
+                   f'(Nat.mul (Nat.mod ({cl_}) {1 << T_cpl.cb}) {T_cpl.W}) {T_cpl.W}')
+        gl_ = 'Nat.add (Nat.add (Nat.mul w.1 4096) (Nat.mul w.2.1 64)) w.2.2'
+
+        def gget(tb):
+            return (f'NTree.fldZ {tb.walk(f"Nat.shiftRight ({gl_}) {tb.cb}")} '
+                    f'(Nat.mul (Nat.mod ({gl_}) {1 << tb.cb}) {tb.W}) {tb.W}')
+        fast_src += f'''
+/-- The coupling functions (`G true`: the quarter turn, `G false`: the flip), in units of `1/D`. -/
+noncomputable def {p}G : Bool → ℕ × ℕ × ℕ → ℤ := fun t w =>
+  if w.1 < 64 ∧ w.2.1 < 64 ∧ w.2.2 < 64 then (if t then {gget(T_gr)} else {gget(T_gf)}) else 0
+'''
+    src = f'''import GolDensity.{"StripSym" if SYM else ("StripCheck3C" if CPL else "StripCheck3") if FAST else "StripCheck2"}
 import GolDensity.NatTableFast
 {chr(10).join(f"import GolDensity.{n}" for n in sw.names)}
 
@@ -496,9 +566,9 @@ def {p}H1 : List ℤ := [{", ".join(str(R1[r]) for r in R1keys)}]
 
 def {p}R1 : List (ℕ × ℕ × ℕ) := [{", ".join(f"({a}, {b}, {c_})" for a, b, c_ in R1keys)}]
 
-noncomputable def {p}T : TabCert2 where
+noncomputable def {p}T : {"TabCert2C" if CPL else "TabCert2"} where
   D := {D}
-  step := fun k g => match {FLD} {spw} ({spo}) {Wn} with | 0 => none | n + 1 => some n
+  {step_src}
   phi := fun k g => NTree.fldZ {spw} {ADD(spo, ph_off)} {Wp}
   psi := fun _ => 0
   eta := 0
@@ -515,7 +585,7 @@ noncomputable def {p}T : TabCert2 where
     let o := {FLD} {rw} {ADD(ro, 61 + Wh)} {Wo}
     (List.range ({FLD} {rw} {ADD(ro, 61 + Wh + Wo)} {Wd})).map fun t =>
       {eline}
-  first := fun n => {p}First.getD n []
+  first := fun n => {p}First.getD n []{cpl_src}
 
 set_option maxHeartbeats 0 in
 theorem {p}_start : {p}T.checkStart = true := by decide +kernel
@@ -561,7 +631,10 @@ end StripRegular
         return nb, files, [f'import GolDensity.{fprefix}{fi}' for fi in range(files)], chain
 
     if FAST:
-        if SYM:
+        if CPL:
+            edges_thm = (f'theorem {p}_edges : EdgesW {p}T.cert :=\n'
+                         f'  TabCert2C.edges_of_fast2C (by decide) {p}_start {p}_first {p}_hN {p}_pN {p}_vlist {p}_supTo {p}_upTo')
+        elif SYM:
             edges_thm = (f'theorem {p}_edges : Edges ({p}T.certS {p}Sym) :=\n'
                          f'  TabCert2.edges_of_sym (by decide) (by decide) {p}_start {p}_first {p}_hN {p}_pN {p}_vlist\n'
                          f'    {p}_winsym {p}_supTo {p}_upTo')
@@ -590,6 +663,8 @@ theorem {p}_supTo : TabCert2.UpTo {p}St {K} := by
 end StripRegular
 ''')
         log(f'{mod}: {len(sw.names)} shards, {nb} vertex blocks in {files} files, {nsb} state blocks in {sfiles} files')
+        if CPL:
+            coupled_final(p, mod, outdir, head, int(cplL.max()), Wp)
         return
     nb, files, imports, chain = block_files(nv, f'{p}T.vertOK', 'Vertex', f'{mod}Blk', p)
     open(os.path.join(outdir, f'{mod}Edges.lean'), 'w').write(f'''{chr(10).join(imports)}
@@ -609,6 +684,111 @@ theorem {p}_edges : Edges {p}T.cert :=
 end StripRegular
 ''')
     log(f'{mod}: {len(sw.names)} shards, {nb} blocks in {files} files')
+
+
+def coupled_final(p, mod, outdir, head, cmax, Wp):
+    """(2026-12-14, C-d) the window checks of a coupled certificate (coupling terms in g form, closure under
+    the generators, the coupling maximum; 16 first letters a file), the density bound, and with ALL_ADM=1
+    the admissibility split with an empty Y and the theorem for every period-2 configuration."""
+    wfiles = []
+    for f0 in range(0, 64, 16):
+        rows = []
+        for a0 in range(f0, f0 + 16):
+            rows.append(f'''set_option maxHeartbeats 0 in
+theorem {p}_cpl{a0} : {p}T.cplRow {p}G {a0} = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+theorem {p}_cls{a0} : closedGenRow {p}T.vlist {a0} = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+theorem {p}_cmax{a0} : {p}T.cplMaxRow {cmax} {a0} = true := by decide +kernel''')
+        fn = f'{mod}BlkW{f0 // 16}'
+        wfiles.append(fn)
+        open(os.path.join(outdir, f'{fn}.lean'), 'w').write(f'''import GolDensity.{mod}
+
+{head}Window checks for the first letters {f0}..{f0 + 15}: coupling terms, closure under the generators,
+the coupling maximum.
+-/
+
+namespace StripRegular
+
+{chr(10).join(rows)}
+
+end StripRegular
+''')
+    afiles = []
+    if os.environ.get('ALL_ADM'):
+        for f0 in range(0, 64, 8):
+            rows = [f'''set_option maxHeartbeats 0 in
+theorem {p}_split{a0} : splitRow (fun _ _ => []) {p}T.vlist {a0} = true := by decide +kernel''' for a0 in range(f0, f0 + 8)]
+            fn = f'{mod}Adm{f0 // 8}'
+            afiles.append(fn)
+            open(os.path.join(outdir, f'{fn}.lean'), 'w').write(f'''import GolDensity.{mod}
+import GolDensity.StripSplit
+
+{head}Every admissible window with first letter {f0}..{f0 + 7} is in the window lists.
+-/
+
+namespace StripRegular
+
+{chr(10).join(rows)}
+
+end StripRegular
+''')
+    rows64 = lambda nm: ', '.join(f'{p}_{nm}{a0}' for a0 in range(64))  # noqa: E731
+    imports = '\n'.join(f'import GolDensity.{fn}' for fn in [mod + 'Edges'] + wfiles + afiles)
+    final = ''
+    if afiles:
+        final = f'''
+theorem {p}_split : ∀ a < 64, splitRow (fun _ _ => []) {p}T.vlist a = true := fun a ha => by
+  interval_cases a
+  exacts [{rows64('split')}]
+
+/-- **Every period-2 configuration** has phase-averaged density eventually at most `1/2`. -/
+theorem period2_density_{p} (x : Config) (hx : life (life x) = x) :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ, phaseAvgDensity x 2 v n ≤ 1 / 2 + ε := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := {p}_density x (winOK_of_split _ _ {p}_split x hx (fun _ _ => rfl)) ε hε
+  refine ⟨N, fun n hn v => (hN n hn v).trans (le_of_eq ?_)⟩
+  have hη : {p}T.eta = 0 := rfl
+  rw [hη]; norm_num
+'''
+    open(os.path.join(outdir, f'{mod}Final.lean'), 'w').write(f'''{imports}
+{"import GolDensity.StripSplit" if afiles else ""}
+import GolDensity.StripTotal
+
+{head}The window checks combined, and the density bound (the skeleton is total: `sound_total`).
+-/
+
+namespace StripRegular
+
+theorem {p}_cplOK : {p}T.cplOK {p}G = true :=
+  all_range_of_forall _ 64 fun a ha => by
+    interval_cases a
+    exacts [{rows64('cpl')}]
+
+theorem {p}_closed : closedGen {p}T.vlist = true :=
+  all_range_of_forall _ 64 fun a ha => by
+    interval_cases a
+    exacts [{rows64('cls')}]
+
+theorem {p}_cmax : {p}T.cplMaxOK {cmax} = true :=
+  all_range_of_forall _ 64 fun a ha => by
+    interval_cases a
+    exacts [{rows64('cmax')}]
+
+/-- **The density bound of `{p}`**: every configuration whose windows all lie in the window lists of
+`{p}T` has phase-averaged density eventually at most `1/2`. -/
+theorem {p}_density (x : Config) (hx : WinOK {p}T.vlist x) :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,
+      phaseAvgDensity x 2 v n ≤ 1 / 2 + (({p}T.eta : ℤ) : ℝ) / (2 * {p}T.D) + ε :=
+  TabCert2C.density {p}T (by decide) {p}_edges (sound_total _ _ (fun _ _ => rfl)) {p}G {p}_cplOK {p}_closed
+    {cmax} {p}_cmax (2 ^ ({Wp} - 1)) (fun _ _ => NTree.fldZ_abs _ _ _ (by norm_num))
+    (fun _ => by show |((0 : ℤ) : ℝ)| ≤ 2 ^ ({Wp} - 1); norm_num) x hx
+{final}
+end StripRegular
+''')
+    log(f'{mod}Final: {len(wfiles)} window-check files{", " + str(len(afiles)) + " admissibility files" if afiles else ""}')
 
 
 if __name__ == '__main__':
