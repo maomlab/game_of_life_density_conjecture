@@ -3879,3 +3879,5 @@ the 69's cascade (does it reproduce the floor?) and with G's cascade (does a ske
   coupling is in.
 - Proxy (the 69's cascade, depth 2, coupled) on G plus the 20 heaviest outside-G classes of the depth-2
   all-window fake: 0.0128242 (own 0.0109409, all windows 0.0178313): 27 % of the gap; the floor is collective.
+- The all-window extension automaton: depth 1 is trivial (K = 1: every admissible strip extends by an
+  admissible row); depth 2 did not finish locally (stopped after 2.3 h, determinization beyond memory).
