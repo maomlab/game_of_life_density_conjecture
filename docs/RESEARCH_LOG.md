@@ -158,6 +158,19 @@ classes, as for the plain certificate's genuine bands.
   classes. So the uncoupled all-window floor at depth 2 comes already from G's other 66 classes, and the
   coupling removes it there almost entirely. Coupling is needed inside G, not only outside it. Unit
   `162`'s G job asks the same at depth 4, where the own value is 0.
+- **The coupling in the folded exact pipeline (C-b at scale).** By D4 averaging, the coupling terms
+  Σ_T g_T(Tw) − g_T(w) range over exactly the window functions c with zero sum on every D4 orbit. The
+  SYM folding (generation swap, vertical flip) keeps the LP invariant when c is constant on the orbits
+  of ⟨swap, vflip⟩, and averaging keeps the zero sums. So c is parametrized by one unknown per ⟨swap,
+  vflip⟩ orbit except one base orbit per class (`search/strip_cpl.py`; integer coefficients 1, −1, −2,
+  −4; 161 unknowns for the 69, 321 for G, 8 409 for all 3 103 classes). `strip_group_cert.py COUPLE_C=1`
+  adds them to the LP (unfolded, SYM, and LEAN_FOLD with eps3) and `strip_g3_exact.py` solves them
+  exactly with φ (the integer check adds D·c per edge). `implicit_bf` checks such certificates with its
+  own D4 orbit-sum test (rot90 and the reflection, not the basis). Tests: not-69 at depth 0 (uncoupled
+  +1/13, eps3 finds no point) exact η = 0 by the lean path in 6 s; G minus 69 at depths 2 and 4, all
+  three paths; with its own cascade at depth 3; all CERTIFIED by `implicit_bf`. Controls: without the
+  coupling, with one basis entry changed (orbit sums fail) and with one u shifted by D/3, the check fails.
+  Units `163` (the 69's coupled cascade on all classes at depth 4, exact) and `164` (its check) are written.
 - **Unit `159` finished** (ingested; the third job cancelled on the cluster once its value had settled).
   The 69's cascade on its own windows at depth 4: η = 3.1·10⁻⁸ uncoupled (KKT 4.9·10⁻⁸), 5.7·10⁻⁸
   coupled. On the 559-class set (the 69, the 468 and the 29 phase classes) at depth 3, uncoupled:

@@ -1,0 +1,29 @@
+{
+ "id": "strip-cascade-S69-all-d4-cpl-exact",
+ "kind": "strip-union",
+ "why": "(2026-12-14, C-c) The candidate certificate for the whole conjecture: the 69's nested cascade (total, so sound on every window set; GolDensity/StripTotal.lean sound_table) at depth 4, read on all 3 103 admissible classes, with the rotation coupling as zero-orbit-sum window adjustments (COUPLE_C, search/strip_cpl.py; sound by D4 averaging). The eta = 0 LP is solved by the folded lean eps3 pipeline of units 103/112 (SYM, LEAN_FOLD, no full matrix) and rounded exactly with the coupling unknowns (strip_g3_exact). Evidence: the cascade is 3e-8 on the 69's own windows at depth 4 (unit 159); coupled, reading G's other 66 classes costs 5e-6 at depth 2 (0.0109463 against 0.0109409) and the 3 034 classes outside the 69 are exactly 0 at depth 0. Unit 162 measures the all-window value at depths 3 and 4; if eta > 0 there, eps3 finds no point and this unit ends without a certificate. Sizes: ~8.5e8 cycle rows, ~2e8 after folding (unit 112: 1.07e9 and 5.0e8). Tested locally on not-69 at depth 0 (uncoupled +1/13; coupled exact 0 in 6 s) and on G minus 69 with its own cascade at depth 3 (exact, CERTIFIED by implicit_bf; controls fail). One job, not resumable.",
+ "params": {
+  "base_classes": "hpc/units/data/all_admissible_3103.json",
+  "base_cert": "results/local/S69_depth4_exact_certificate.npz",
+  "group": "",
+  "name": "cascade_S69_all_d4_cpl",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "eps3": true,
+  "lean_fold": true,
+  "depth": 4,
+  "cascade_classes": "hpc/units/data/S69_classes.json",
+  "couple": true
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 700,
+  "hours": 24
+ }
+}

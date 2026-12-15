@@ -1,0 +1,20 @@
+{
+ "id": "strip-bf-implicit-S69-all-d4-cpl",
+ "kind": "strip-bf-check",
+ "why": "(2026-12-14, C-c) The independent check of unit 163's coupled certificate by search/strip_bf_implicit.py: the cascade rebuilt from its definition (CASCADE_CLASSES, depth 4), the coupling c expanded from uD and checked to sum to zero on every D4 orbit (computed in the checker from rot90 and the reflection, not from the basis), and the integer Bellman-Ford of csrc/implicit_bf.c over every step edge with per-window weights D chi + D c (IMPLICIT_WX). Submit after unit 163 has written its exact certificate.",
+ "params": {
+  "classes": "hpc/units/data/all_admissible_3103.json",
+  "cert": "runs:strip-cascade-S69-all-d4-cpl-exact/cascade_S69_all_d4_cpl_exact.npz",
+  "depth": 4,
+  "cascade_classes": "hpc/units/data/S69_classes.json",
+  "max_sweeps": 3000,
+  "implicit": true,
+  "threads": 32
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 32,
+  "mem_gb": 200,
+  "hours": 12
+ }
+}

@@ -624,7 +624,13 @@ proximity spectrum is short.
         with `IMPLICIT_WX` (the 69's coupled cascade at depth 1 is exactly 2/145, certified twice;
         negative controls fail). Left: SYM folding of the g columns (needed only near 10⁹ rows). A fixed g
         taken from a sub-certificate does not transfer (the not-69 g sits at the box), so g stays free.
-      - C-c: the exact certificate on the cluster (~8.5·10⁸ rows, SYM-folded).
+      - C-c: the exact certificate on the cluster (~8.5·10⁸ rows, SYM-folded). **Pipeline ready
+        (2026-12-14):** `strip_group_cert.py COUPLE_C=1` puts the coupling into the folded lean eps3 pipeline
+        of units 103/112 as zero-orbit-sum window adjustments, constant on the swap/vflip orbits
+        (`search/strip_cpl.py`, 8 409 unknowns on all 3 103 classes), unknowns in the exact rounding too;
+        `implicit_bf` checks the result with its own D4 orbit-sum test. Unit `163` (the certificate) and
+        `164` (its independent check) are written; submit 163 once unit `162` shows the coupled value near 0
+        on G's windows at depth 4.
       - C-d: Lean: export the cascade table (`tableStep`), the coupled certificate blocks as for no-G.
     - If coupled all-window η stays > 0 at depth 4, decode the fake (where it lives decides between G's
       skeleton, a deeper cascade, or a Peierls bonus).
