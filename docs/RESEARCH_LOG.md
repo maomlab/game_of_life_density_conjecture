@@ -3930,3 +3930,21 @@ the 69's cascade (does it reproduce the floor?) and with G's cascade (does a ske
   point with band 0 is tested on every row (|T^ residual| < 0.05 eps2, slack off T^ > 0.9 eps2); tested on
   G minus 69 at depth 3 with the phase-2 limit forced to 500 iterations (KKT 3·10⁻⁷: accepted, exact η = 0).
   `168` to be cancelled and resubmitted after a pull.
+
+### Certified bounds from a point; block keys add nothing (2026-12-15)
+
+- `strip_coupled_exact.py X0=` (with `strip_coupled_eta.py SAVE_X=`): certifies the bound a saved LP point
+  gives, without a tight set: φ and g rounded to 1/Q, the exact max cycle mean of the weights is the η they
+  certify (rounded up to 1/Q), checked by `csrc/cycle_mean` and in Python integers. The 69's coupled cascade at
+  depth 1: η ≤ 113/8192 = 0.0137939 against the optimum 2/145 = 0.0137931; `implicit_bf` CERTIFIED,
+  112/8192 NOT_CERTIFIED. Use: an exact general bound from any PDHG run (e.g. G's cascade on all windows at
+  depth 2, η ≈ 0.01577, would give density ≤ 0.5079 for every period-2 configuration, against 0.50825 in Lean).
+- Potentials on blocks (φ on the skeleton state and the two-row codes of the last 2 or 3 columns; sound, as
+  the bottom two rows of a strip are the top two rows of the next): **no gain**. On the 69's coupled cascade
+  at depth 1 the LP gains 4 (2 columns) or 249 (3 columns) φ keys and η stays 2/145; at depth 2 the 2-column
+  key adds no key at all. The cascade's run state already fixes the recent letters, so the top and bottom
+  streams are already balanced on blocks. Not kept.
+- The depth-1 all-window fake of the 69's cascade, decoded (greedy, 84 % of the mass in 600 cycles): the
+  heaviest cycles are own-window fakes (dense period-10 pure-69 strips, mean χ 0.2; G-flanked period-5/6/11
+  strips); outside G carries 4 % of the windows. At depth 1 the all-window value is mostly the own-window
+  fake; the floor that matters (depths 3–4) needs a deeper dual.
