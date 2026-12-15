@@ -131,9 +131,11 @@ classes, as for the plain certificate's genuine bands.
   `nested`); `search/strip_coupled_check.py` rebuilds the cascade from it. Test: the 69's coupled cascade
   on its own windows at depth 1, `ETA=2/145`: eps3 in 17 s (|T̂| = 684), exact in round 0 (D ≈ 2³¹),
   independent check CERTIFIED (49 sweeps). So 2/145 is that LP's exact value. Negative control
-  `ETA=1/73`: eps3 does not converge and no certificate is written. Still missing for the cluster scale:
-  the SYM folding of the g columns, and a C checker with per-window integer weights (the Python checker
-  uses arbitrary-precision integers).
+  `ETA=1/73`: eps3 does not converge and no certificate is written. The C checker `csrc/implicit_bf.c`
+  now takes per-window integer weights (`IMPLICIT_WX`, D·χ − D·η + Σ_T g_T(Tw) − g_T(w), built by
+  `search/strip_bf_implicit.py` from the certificate): the same certificate is CERTIFIED in 26 sweeps,
+  and the claims η = 1/73 and one g shifted by D/3 both fail. Still missing for the cluster scale: the
+  SYM folding of the g columns.
 - **Soundness needs no extension lemma.** The cascade never rejects, so the Lean hypothesis `Sound`
   (`GolDensity/StripAlive.lean`) holds for it by the induction of `sound_const`; the simulation
   certificates (`SimCert`, `ProdCert`) are not needed. The causality argument only explains why η is
@@ -144,8 +146,24 @@ classes, as for the plain certificate's genuine bands.
   the simplex basis (highspy). Not pursued: depth 4's exact fake already closes the hybrid.
 - G's cascade on G's own windows at depth 2: η = 0.0096575 (KKT 8·10⁻⁸; 2.0 M rows). G's cascade has
   871 005 runs at depth 4. The question for a full proof is now whether reading every window costs
-  anything beyond G's own fakes: local at depth 2 (32 M rows, running), unit `160` at depth 3, together with
+  anything beyond G's own fakes: local at depth 2 (32 M rows; stopped, see below), unit `160` at depth 3, together with
   G's own windows at depth 4.
+- **Reading G's other 66 classes costs the 69's cascade almost nothing at depth 2.** The 69's cascade on
+  G's windows, coupled, depth 2: η = 0.0109463 (KKT 9.8·10⁻⁸, primal 0.0109463, dual 0.0109462; 691 371
+  rows, 151 855 columns; dual mass on 121 classes; `search/strip_coupled_eta.py`, local PDHG 2.1 h).
+  On the 69's own windows the coupled value is 0.0109409. So the restarts inside mixed ground states cost
+  5·10⁻⁶ here (0.05 %), where reading all 3 103 classes cost 0.007 at depth 1. The uncoupled pair (against
+  1/77) is running. Unit `162`'s G job asks the same at depth 4, where the own value is 0.
+- **Unit `159` finished** (ingested; the third job cancelled on the cluster once its value had settled).
+  The 69's cascade on its own windows at depth 4: η = 3.1·10⁻⁸ uncoupled (KKT 4.9·10⁻⁸), 5.7·10⁻⁸
+  coupled. On the 559-class set (the 69, the 468 and the 29 phase classes) at depth 3, uncoupled:
+  η ≈ 0.011409 (primal 0.011409329, dual 0.011409217 at KKT 5.9·10⁻⁷; 22.3 M rows), against 1/179 on
+  the 69's own windows. The 559 set contains non-G classes, so this mixes the uncoupled outside floor
+  with the cost of restarts; unit `162`'s coupled all-window job at depth 3 supersedes it. A resumed
+  `strip-coupled-eta` unit now keeps its finished jobs in the outcome and re-parses old `eta` records.
+- **Unit `108` (`strip-ext-core402-d2`) timed out twice** in its depth-2 LP (50 M vertices, 367 M edges,
+  24 h each). Depth 1 is certified: exact slack 167360667/10737418240 ≈ 0.0155867 (density ≤ 0.50779).
+  Not resubmitted: the extension skeleton on the 402-class core is superseded by the cascade.
 
 **The skeleton of G (the 134 ground-state classes) is far smaller than the 165's**
 (`search/logs/strip_hybrid_size.log`). Plain product skeleton K at depths 2/3: the 69 3 058 / 14 312;

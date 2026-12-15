@@ -886,6 +886,19 @@ def unit_strip_ext_depth(params: dict, outdir: Path, log) -> dict:
     return {"window": name, "depths": rows}
 
 
+def _coupled_eta_of(lines) -> float | None:
+    """The value of a ``strip_coupled_eta.py`` run from its output lines ("eta = x" or "eta = np.float64(x)")."""
+    eta = None
+    for ln in lines:
+        if ln.startswith("eta = "):
+            m_ = re.match(r"eta = (?:np\.float64\()?([-+0-9.eE]+|None)", ln)   # numpy 2 reprs np.float64(x)
+            try:
+                eta = float(m_.group(1)) if m_ else None
+            except ValueError:
+                pass
+    return eta
+
+
 def unit_strip_coupled_eta(params: dict, outdir: Path, log) -> dict:
     """The coupled strip LP of ``search/strip_coupled_eta.py`` (B.3, B.14; 2026-12-13), one run per job
     {key, depth, extra (hex+hex), env}.  ``env`` sets the script's variables (SKEL_CLASSES, BASE_CLASSES,
@@ -895,14 +908,20 @@ def unit_strip_coupled_eta(params: dict, outdir: Path, log) -> dict:
     job is a line of coupled_eta.jsonl (resumable)."""
     root = _repo_root(params)
     out = outdir / "coupled_eta.jsonl"
-    done = set()
+    done = {}
     if out.exists():
-        done = {json.loads(ln)["key"] for ln in out.read_text().splitlines() if ln.strip()}
+        for ln in out.read_text().splitlines():
+            if ln.strip():
+                r_ = json.loads(ln)
+                if r_.get("eta") is None and not r_.get("cancelled"):   # records from before the np.float64 fix
+                    r_["eta"] = _coupled_eta_of(r_.get("lines", []))
+                done[r_["key"]] = r_
     res = []
     for job in params["jobs"]:
         key = job["key"]
         if key in done:
             log(f"{key}: done")
+            res.append(done[key])             # (2026-12-14) a resumed unit keeps its finished jobs in the outcome
             continue
         env = dict(os.environ, PYTHONUNBUFFERED="1")
         for k, v in job.get("env", {}).items():
@@ -923,14 +942,7 @@ def unit_strip_coupled_eta(params: dict, outdir: Path, log) -> dict:
                     continue
                 lines.append(ln)
                 log(f"{key}: {ln}")
-        eta = None
-        for ln in lines:
-            if ln.startswith("eta = "):
-                m_ = re.match(r"eta = (?:np\.float64\()?([-+0-9.eE]+|None)", ln)   # numpy 2 reprs np.float64(x)
-                try:
-                    eta = float(m_.group(1)) if m_ else None
-                except ValueError:
-                    pass
+        eta = _coupled_eta_of(lines)
         rec = {"key": key, "depth": int(job["depth"]), "env": job.get("env", {}), "eta": eta,
                "returncode": p.returncode, "seconds": time.time() - t0,
                "lines": [ln for ln in lines if ln.startswith(("eta", "LP:", "dual", "RESTART", "SKEL", "3103", "69 "))][-12:]}
@@ -1749,6 +1761,10 @@ def summarize(result: dict) -> str:
         if o.get("sat_cube") is not None:
             return f"{what}: SAT (cube {o['sat_cube']})"
         return f"{what}: " + ("UNSAT in all cubes" if o.get("unsat") else f"{len(o['done'])}/{o['cubes']} cubes done")
+    if kind == "strip-coupled-eta" and "jobs" in o:
+        return "; ".join(f"{j['key']}: " + ("cancelled" + (f" (~{j['eta_estimate']:.6g})" if j.get("eta_estimate") is not None else "")
+                                            if j.get("cancelled") else "eta " + (f"{j['eta']:.6g}" if j.get("eta") is not None else "?"))
+                         for j in o["jobs"])
     if kind == "lean-build":
         return f"{sum(t['ok'] for t in o['targets'])}/{len(o['targets'])} targets built; audit {o.get('audit')}"
     return "ok"
