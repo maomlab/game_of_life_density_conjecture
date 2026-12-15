@@ -1,0 +1,57 @@
+{
+ "unit": {
+  "id": "lean-tops-A3x3",
+  "kind": "lean-blocks",
+  "why": "Roadmap S.6d/F.1: the sector theorem in Lean for A3 + {019ad, 02699, 08fa3} (165 classes, unit 103 exact: depth-4 skeleton x AC{5555, aaaa}, K = 3 761 520, 1.51e9 product edges, 1.07e9 on cycles). It contains the A3 theorem (units 97-100). Same chain as 97-100, with names A3x3d4 / A3x3a; Step 4 of 4: the top modules (StripA3x3d4Edges chains the block files, StripA3x3aSound, Density, Classes, Sector) and the axiom audit of StripRegular.A3x3d4_sector_density_half. Submit after all four parts of 106 are complete.",
+  "params": {
+   "manifest": "GolDensity/StripA3x3d4.manifest.json",
+   "omit": [
+    "shards",
+    "pre",
+    "blocks"
+   ],
+   "jobs": 1,
+   "threads": 4,
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797367976.0,
+   "_job_seconds": 28798.06282567978
+  },
+  "resources": {
+   "partition": "bigmem",
+   "cpus": 4,
+   "mem_gb": 200,
+   "hours": 8,
+   "image": "lean"
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.12.3",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.39",
+  "numpy": "2.5.5",
+  "time_utc": "2026-12-15T12:52:57Z",
+  "slurm_job": "28333249",
+  "container": null,
+  "code_source": "checkout",
+  "image_commit": "63061457b2bd590416f8ce15c5d4a5bf7e8716ff",
+  "git_commit": "e26924d783241bb3a23a338ac64c246d75e68ea9",
+  "git_dirty": null,
+  "highs": "1.16.1"
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "modules": [],
+  "blocks_ok": true,
+  "all_ok": true,
+  "audit": {
+   "ok": true,
+   "lines": [
+    "'StripRegular.A3x3d4_sector_density_half' depends on axioms: [propext, Classical.choice, Quot.sound]"
+   ],
+   "nonstandard": []
+  }
+ },
+ "seconds": 1589.7745656967163
+}

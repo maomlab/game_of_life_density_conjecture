@@ -1,0 +1,6 @@
+import GolDensity.StripA3x3d4Edges
+import GolDensity.StripA3x3aSound
+import GolDensity.StripA3x3d4Density
+import GolDensity.StripA3x3d4Classes
+import GolDensity.StripA3x3d4Sector
+#print axioms StripRegular.A3x3d4_sector_density_half

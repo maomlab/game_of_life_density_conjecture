@@ -3846,3 +3846,22 @@ Coupled thin LP, glue-free A3 sector (`results/local/a3_series_3x7_10.log`):
   1 054 blocks, ~19.5 GB peak each, 33 027 s). Unit 107 (the top modules and the axiom audit) is next.
 - Next: which outside classes carry the mixing fake (local depth-1 dual classes, then unit 162's depth-3
   dual classes), and the 69 plus those classes as a proxy at depths 1–3 (queued locally).
+
+### The 165-class sector theorem in Lean (2026-12-15)
+
+Unit 107 (`lean-tops-A3x3`, 1 590 s): `StripA3x3d4Edges` (225 s), `StripA3x3aSound`, `StripA3x3d4Density`,
+`StripA3x3d4Classes` (668 s, 32.8 GB), `StripA3x3d4Sector`; the audit:
+`'StripRegular.A3x3d4_sector_density_half' depends on axioms: [propext, Classical.choice, Quot.sound]`.
+Together with units 104–106 (export, 345 data shards, 4 × 1 054 block files): every period-2 configuration
+whose windows lie in the 165 classes (A3 + 019ad, 02699, 08fa3) has phase-averaged density at most ½,
+kernel-checked. With `period2_density_Out0_of_no_classes` (no window in the 165 ⇒ ≤ ½ − 1/86) the two
+bookends share one class predicate; the mixed case is the open part.
+
+### The mixing floor at depth 2 (2026-12-15)
+
+Unit 166 job 1 (all windows, depth 2, coupled, 7 441 266 rows): η = 0.0178313 (KKT 1.0·10⁻⁷), own 0.0109409.
+All-window values by depth: 0.02069, 0.01783, 0.01709 (d3, unit 162, KKT 1.5·10⁻⁶): levelling near 0.017
+while the own-window values go 0.0138, 0.0109, 0.0033, 0. Fake at depth 2: 69 windows 0.660, G minus 69
+0.174 (52 classes; 28 for 95 %), outside G 0.166 (207 classes; 20 for 50 %, 115 for 95 %). The 13 classes of
+the depth-1 fake carry 0.13 of it. Proxies queued locally: G plus the 20 heaviest outside-G classes, with
+the 69's cascade (does it reproduce the floor?) and with G's cascade (does a skeleton reading G remove it?).

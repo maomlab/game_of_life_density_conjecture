@@ -1,0 +1,10 @@
+[       0s] unit lean-tops-A3x3 (lean-blocks) started
+[       0s] job deadline in 8.0 h
+[       0s] 0 blocks built earlier, 0 to build, 1 at a time
+[     225s] GolDensity.StripA3x3d4Edges: ok, 225 s, 16.1 GB peak
+[     424s] GolDensity.StripA3x3aSound: ok, 199 s, 16.6 GB peak
+[     622s] GolDensity.StripA3x3d4Density: ok, 199 s, 16.3 GB peak
+[    1291s] GolDensity.StripA3x3d4Classes: ok, 668 s, 32.8 GB peak
+[    1483s] GolDensity.StripA3x3d4Sector: ok, 193 s, 16.4 GB peak
+[    1590s] axiom audit: {'ok': True, 'lines': ["'StripRegular.A3x3d4_sector_density_half' depends on axioms: [propext, Classical.choice, Quot.sound]"], 'nonstandard': []}
+[    1590s] unit finished: ok = True, complete = True (1590s)
