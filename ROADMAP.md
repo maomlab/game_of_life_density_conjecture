@@ -640,6 +640,21 @@ proximity spectrum is short.
         admissibility split with an empty Y and `period2_density_<name>` for every period-2 configuration.
         Not yet: the SYM orbit checker for coupled certificates (without it the kernel checks ~4× more
         vertices than unit 106's A3x3 run per edge).
+      **Chain ready end to end (2026-12-14, late):** the `strip-lean-export` unit takes `cascade_classes`
+      and `all_adm` (export without soundness modules; manifest with the window-check and admissibility
+      files; audit of `period2_density_<name>`), and `lean-blocks` units consume the manifest unchanged.
+      Tested through both unit kinds on G minus 69 (own cascade, depth 3, coupled): identical modules,
+      standard axioms. Without the SYM checker unit 163's Lean check is ≈ 4× unit 106's (~16 block units).
+    - **Decision tree for unit 163** (the 69's coupled cascade, all 3 103 classes, depth 4, η = 0 exact):
+      - Certified → unit `164` (independent `implicit_bf` with the D4 orbit test) → a `strip-lean-export`
+        unit (`cascade_classes` S69, `all_adm`, ~660 GB bigmem) → `lean-blocks` units → the theorem for every
+        period-2 configuration (`period2_density_<name>`). In parallel, optionally the coupled SYM checker
+        (`StripSymC`, a new module: `certSC`, the coupling's swap/vflip invariance as a 2¹⁸ kernel check,
+        `TabCert2C.density` for an orbit certificate) to cut the Lean check by ≈ 4×.
+      - No rounding-ready point → read unit 162's coupled all-window values at depths 3 and 4 and the
+        classes of the depth-1 fake (local, `DUAL_CLASSES`), then test the 69 plus those classes as a proxy at
+        depths 2–4. If the mixing cost does not fall with depth, the outside classes of the fake join the
+        skeleton (a cascade on 69 ∪ X), or are charged by a Peierls bonus.
     - If coupled all-window η stays > 0 at depth 4, decode the fake (where it lives decides between G's
       skeleton, a deeper cascade, or a Peierls bonus).
     - Risk (2026-12-14): 82 of the 126 ground-state witnesses mix the 69 with G's other 66 classes, so
