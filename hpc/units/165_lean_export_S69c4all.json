@@ -1,0 +1,25 @@
+{
+ "id": "lean-export-S69c4all",
+ "kind": "strip-lean-export",
+ "why": "Roadmap item 10, C-d: Lean export of unit 163's certificate (the 69's coupled cascade on all 3 103 admissible classes at depth 4, eta = 0 exact). FAST mask checker for TabCert2C (GolDensity/StripCheck3C), total cascade step (sound_total, no soundness modules), coupling tables cpl / G_R / G_F (strip_cpl.to_g), window checks, TabCert2C.density, and with all_adm the admissibility split with an empty Y: StripS69c4allFinal proves period2_density_S69c4all, density at most 1/2 for every period-2 configuration. Submit only after unit 164 CERTIFIED the certificate. Tested end to end (export unit + lean-blocks unit) on G minus 69's own cascade at depth 3. Expected: ~1.5-2e8 numbered vertices (unit 104: 1.09e8 orbit vertices, 627M edges, 2.2 h to the edge table), ~660 GB peak as unit 104.",
+ "params": {
+  "name": "S69c4all",
+  "classes": "hpc/units/data/all_admissible_3103.json",
+  "cert": "runs:strip-cascade-S69-all-d4-cpl-exact/cascade_S69_all_d4_cpl_exact.npz",
+  "cascade_classes": "hpc/units/data/S69_classes.json",
+  "all_adm": true,
+  "depth": 4,
+  "chunk_bits": 16384,
+  "shard_mb": 32,
+  "block": 1024,
+  "per_file": 32,
+  "desc": "All 3 103 admissible window classes (every window of a period-2 configuration), with the nested cascade of the 69 classes and the rotation coupling"
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 8,
+  "mem_gb": 660,
+  "hours": 16,
+  "image": "compute"
+ }
+}
