@@ -1,0 +1,42 @@
+{
+ "kind": "strip-coupled-eta",
+ "id": "strip-cascade-G134-values",
+ "params": {
+  "jobs": [
+   {
+    "key": "g134-cascade-all-d2-coupled",
+    "depth": 2,
+    "env": {
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES": "1",
+     "DUAL_CLASSES_OUT": "out:classes_G134cas_all_d2.json",
+     "SKEL_CLASSES": "unit:data/G134_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   },
+   {
+    "key": "g134-cascade-own-d3-coupled",
+    "depth": 3,
+    "env": {
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES": "1",
+     "DUAL_CLASSES_OUT": "out:classes_G134cas_own_d3.json",
+     "SKEL_CLASSES": "unit:data/G134_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 300,
+  "hours": 12
+ },
+ "why": "(2026-12-15, ROADMAP item 11) G's cascade, values: (1) on all 3 103 classes at depth 2 (32.2M rows; the 69's cascade gives 0.0178313 there, own 0.0109409): does depth on G minus 69 lower the mixing floor? (2) on G's own windows at depth 3 (~2e7 rows): G's ground-state LP with its own skeleton (the 69's cascade gives 0.0067956 there). With the fake's share on the 69 / G minus 69 / outside G and every class's share (out:classes_*.json). Approximate values."
+}

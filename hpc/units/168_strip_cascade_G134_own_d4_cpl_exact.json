@@ -1,0 +1,29 @@
+{
+ "id": "strip-cascade-G134-own-d4-cpl-exact",
+ "kind": "strip-union",
+ "why": "(2026-12-15, ROADMAP item 11) Does G's own coupled cascade (the cascade skeleton of all 134 ground-state classes, so depth on G minus 69 too) close on G's windows at depth 4, as the 69's does on its own (unit 161)? The 69's cascade does not cover G minus 69 (unit 166: 0.0068 on G's windows at depth 3 against 0.0033 own) and levels off near 0.017 on all windows; G's cascade is the next skeleton to try. Exact eta = 0 by the folded lean eps3 pipeline; a diverging phase 1 means no. Size: G's cascade is 3.4x the 69's at depth 2 (K 16 903 against 5 030; own rows 1.97M), so ~5e8 cycle rows here, ~1.4e8 folded, about unit 163's size (700 GB). One job, not resumable.",
+ "params": {
+  "base_classes": "hpc/units/data/G134_classes.json",
+  "base_cert": "results/local/S69_depth4_exact_certificate.npz",
+  "group": "",
+  "name": "cascade_G134_own_d4_cpl",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "eps3": true,
+  "lean_fold": true,
+  "depth": 4,
+  "cascade_classes": "hpc/units/data/G134_classes.json",
+  "couple": true
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 700,
+  "hours": 24
+ }
+}

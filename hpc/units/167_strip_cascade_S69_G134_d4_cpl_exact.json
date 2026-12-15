@@ -1,0 +1,29 @@
+{
+ "id": "strip-cascade-S69-G134-d4-cpl-exact",
+ "kind": "strip-union",
+ "why": "(2026-12-15, ROADMAP item 11) Does the 69's coupled cascade close on G's 134 ground-state classes at depth 4? Coupled values with the 69's cascade: own windows 0.0138, 0.0109, 0.0033, 0 (d1-d4, d4 exact: unit 161); G's windows: d2 0.0109463 (mixing with G minus 69 free), d3 0.0067956 (unit 166: mixing costs 0.0035; fake 90% 69, 10% G minus 69). An exact eta = 0 certificate here (folded lean eps3, as units 161/163) says the G minus 69 mixing cost vanishes at depth 4; a diverging eps3 phase 1 (as unit 163) says it does not. Size: G's windows at depth 3 were 10.0M rows (own 5.8M), so ~1e8 cycle rows here, ~2.5e7 folded (unit 161: 56M / 14M, 308 s). One job, not resumable.",
+ "params": {
+  "base_classes": "hpc/units/data/G134_classes.json",
+  "base_cert": "results/local/S69_depth4_exact_certificate.npz",
+  "group": "",
+  "name": "cascade_S69_G134_d4_cpl",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "eps3": true,
+  "lean_fold": true,
+  "depth": 4,
+  "cascade_classes": "hpc/units/data/S69_classes.json",
+  "couple": true
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 300,
+  "hours": 12
+ }
+}
