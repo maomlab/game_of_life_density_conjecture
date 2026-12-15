@@ -698,7 +698,10 @@ proximity spectrum is short.
         route to it.
       - (d) **Unit `170`** (written 2026-12-15, conditional): G's coupled cascade on all windows at depth 4,
         exact — the candidate certificate for the whole conjecture on G's skeleton. Submit only if `168`
-        certifies and `169`'s all-window depth-2 value is well below the 69's 0.0178313.
+        certifies and `169`'s all-window depth-2 value is well below the 69's 0.0178313. Size (local,
+        2026-12-15): G's cascade on all windows has K = 16 903 / 117 473 / 871 005 runs at depths 2–4 against
+        the 69's 5 030 / 34 135 / 213 122 (×3.4–4.1), so ≈ 3.9·10⁹ cycle edges at depth 4, ≈ 460 GB host and
+        ≈ 86 GB on one H200; the unit asks 800 GB.
       - **Lean side ready for a large coupled certificate (2026-12-15)**: `GolDensity/StripSymC.lean`
         (`vertOKSC`, `cplSymOK`, `edges_of_symC`, `density_sym`; standard axioms) checks one product vertex
         per orbit of {1, S, V, SV} with the coupling verified invariant under the letter maps; the exporter

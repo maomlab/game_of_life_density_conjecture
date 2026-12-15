@@ -1,7 +1,7 @@
 {
  "id": "strip-cascade-G134-all-d4-cpl-exact",
  "kind": "strip-union",
- "why": "(2026-12-15, ROADMAP item 11; CONDITIONAL: submit only if unit 168 certifies G's own coupled cascade at depth 4 and unit 169 puts G's cascade on all windows at depth 2 well below the 69's 0.0178313) The candidate certificate for the whole conjecture on G's skeleton: the nested cascade of the 134 ground-state classes (total, sound on every window set) at depth 4, read on all 3 103 admissible classes, coupled (COUPLE_C), exact eta = 0 by the folded lean eps3 pipeline. The 69's cascade does not close here (unit 163: phase 1 diverged; all-window values level off near 0.017) because it gives no depth on G minus 69 (unit 166: 0.0035 at depth 3 on G's windows). Size: G's cascade is 4.3x the 69's on all windows at depth 2 (32.2M against 7.4M rows), so ~3e9 product edges, ~7.5e8 folded rows, ~4e9 nonzeros: ~330 GB host (unit 163: 81 GB for 7.5e8 edges) and one H200. Unit 163's phase 1 ran ~0.09 s an iteration at a quarter of this size. One job, not resumable.",
+ "why": "(2026-12-15, ROADMAP item 11; CONDITIONAL: submit only if unit 168 certifies G's own coupled cascade at depth 4 and unit 169 puts G's cascade on all windows at depth 2 well below the 69's 0.0178313) The candidate certificate for the whole conjecture on G's skeleton: the nested cascade of the 134 ground-state classes (total, sound on every window set) at depth 4, read on all 3 103 admissible classes, coupled (COUPLE_C), exact eta = 0 by the folded lean eps3 pipeline. The 69's cascade does not close here (unit 163: phase 1 diverged; all-window values level off near 0.017) because it gives no depth on G minus 69 (unit 166: 0.0035 at depth 3 on G's windows). Size: G's cascade on all windows has K = 16 903 / 117 473 / 871 005 runs at depths 2-4 (local, 2026-12-15), 3.4-4.1x the 69's (5 030 / 34 135 / 213 122); at depth 2 the cycle rows are 4.35x (32.2M against 7.4M), so at depth 4 ~5.5x unit 163: ~3.9e9 cycle edges, ~9.7e8 folded rows, ~5.4e9 nonzeros: ~460 GB host (unit 163: 81 GB for 7.5e8 edges) and ~86 GB on one H200 (int32/float32 with transpose). Unit 163's phase 1 ran ~0.09 s an iteration at a quarter of this size. One job, not resumable.",
  "params": {
   "base_classes": "hpc/units/data/all_admissible_3103.json",
   "base_cert": "results/local/S69_depth4_exact_certificate.npz",
@@ -23,7 +23,7 @@
   "partition": "gpu",
   "gpus": 1,
   "cpus": 16,
-  "mem_gb": 600,
+  "mem_gb": 800,
   "hours": 24
  }
 }
