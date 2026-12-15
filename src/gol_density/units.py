@@ -1117,10 +1117,12 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
     words ("5555,aaaa" or ""), fast (the mask checker), sym (the orbit checker, implies fast), depth (4),
     chunk_bits (16384), shard_mb
     (32), block (1024), per_file (8), desc.  Output: manifest.json (also written to manifest_path,
-    relative to the repository, default GolDensity/Strip<name>.manifest.json)."""
+    relative to the repository, default GolDensity/Strip<name>.manifest.json).
+    (2026-12-14) cascade_classes (a coupled cascade certificate; alive unused) and all_adm (the
+    certificate's classes are all admissible classes: Strip<name>Final proves period2_density_<name>)."""
     import re
     root = _repo_root(params)
-    name, alive = params["name"], params["alive"]
+    name, alive = params["name"], params.get("alive", "")
 
     def resolve(path):                       # "runs:<unit id>/<file>": the output of an earlier unit
         if path.startswith("runs:"):
@@ -1140,11 +1142,24 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
         if params.get(flag.lower()):
             env[flag] = "1"
     depth = str(params.get("depth", 4))
-    # one process for both exports: the skeleton is built once (search/strip_lean_export_all.py)
-    steps = [("export", [sys.executable, "search/strip_lean_export_all.py", name, alive, classes, cert,
-                         "GolDensity/", depth]),
-             ("sector", [sys.executable, "search/strip_lean_sector_gen.py", name, alive, classes, "GolDensity/",
-                         env["DESC"]])]
+    coupled = bool(params.get("cascade_classes"))
+    if coupled:
+        # (2026-12-14, C-d) a coupled cascade certificate (uD; search/strip_group_cert.py COUPLE_C=1): the cascade
+        # skeleton is total (`sound_total`), so no soundness export; the window checks, the density bound and
+        # with all_adm the theorem for every period-2 configuration are in Strip<name>Final
+        env.update(FAST="1", CASCADE_CLASSES=resolve(params["cascade_classes"]))
+        env.pop("SYM", None)
+        env.pop("ALL_ADM", None)
+        if params.get("all_adm"):
+            env["ALL_ADM"] = "1"
+        steps = [("export", [sys.executable, "search/strip_lean_export3.py", name, classes, cert, "GolDensity/",
+                             depth])]
+    else:
+        # one process for both exports: the skeleton is built once (search/strip_lean_export_all.py)
+        steps = [("export", [sys.executable, "search/strip_lean_export_all.py", name, alive, classes, cert,
+                             "GolDensity/", depth]),
+                 ("sector", [sys.executable, "search/strip_lean_sector_gen.py", name, alive, classes, "GolDensity/",
+                             env["DESC"]])]
     out = {"steps": []}
     for tag, cmd in steps:
         t0 = time.time()
@@ -1158,7 +1173,17 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
     files = sorted(os.listdir(root / "GolDensity"))
     mods = lambda pat: sorted((f"GolDensity.{f[:-5]}" for f in files if re.fullmatch(pat, f)),  # noqa: E731
                               key=lambda m: int(re.findall(r"\d+$", m)[0]))
-    man = {"shards": mods(rf"Strip{name}D\d+\.lean"),
+    if coupled:
+        man = {"shards": mods(rf"Strip{name}D\d+\.lean"),
+               "pre": [f"GolDensity.Strip{name}"],
+               "blocks": (mods(rf"Strip{name}Blk\d+\.lean") + mods(rf"Strip{name}SBlk\d+\.lean")
+                          + mods(rf"Strip{name}BlkW\d+\.lean") + mods(rf"Strip{name}Adm\d+\.lean")),
+               "tops": [f"GolDensity.Strip{name}Edges", f"GolDensity.Strip{name}Final"],
+               "axioms": [f"StripRegular.period2_density_{name}" if params.get("all_adm")
+                          else f"StripRegular.{name}_density"]}
+    else:
+        man = None
+    man = man or {"shards": mods(rf"Strip{name}D\d+\.lean"),
            "pre": [f"GolDensity.Strip{name}", f"GolDensity.Strip{alive}Data"],
            "blocks": (mods(rf"Strip{name}Blk\d+\.lean") + mods(rf"Strip{name}SBlk\d+\.lean")
                       + mods(rf"Strip{alive}Blk\d+\.lean")),
@@ -1171,7 +1196,7 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
     (root / mp).write_text(text)
     out.update(all_ok=True, manifest=mp, n_shards=len(man["shards"]), n_blocks=len(man["blocks"]),
                source_gb=round(sum((root / "GolDensity" / f).stat().st_size for f in files
-                                   if f.startswith(f"Strip{name}") or f.startswith(f"Strip{alive}")) / 1e9, 2))
+                                   if f.startswith(f"Strip{name}") or (alive and f.startswith(f"Strip{alive}"))) / 1e9, 2))
     log(f"manifest {mp}: {out['n_shards']} shards, {out['n_blocks']} block files, {out['source_gb']} GB of source")
     return out
 
