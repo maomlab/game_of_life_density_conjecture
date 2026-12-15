@@ -669,6 +669,25 @@ proximity spectrum is short.
       uncoupled it costs 0.041 (0.05396 against 1/77), the whole uncoupled all-window floor. So the
       coupling, not the skeleton, carries G's other classes.
 
+11. (2026-12-15) **The mixing floor.** The 69's coupled cascade on all windows levels off near η ≈ 0.017
+    (depths 1–3: 0.02069, 0.01783, 0.01709) while its own-window value goes to 0 at depth 4.
+    - The fake (`search/strip_cascade_fake_decode.py`, depth 1): the excess sits on dense 69 strips (75 % of
+      the windows, mean χ +0.079); G minus 69 (17 %, χ −0.185) and outside G (8 %, χ −0.080) are sparse
+      **balancers**: they complete the key balance and the rotation invariance the coupling imposes more
+      cheaply than 69 strips can. At depth 2 the outside part is spread (207 classes; 115 for 95 %).
+    - Proxies (depth 2, coupled, 69's cascade): the 69 plus the 13 heaviest depth-1 outside classes cost 0
+      (= own); G plus the 20 heaviest outside-G classes give 0.012824 (27 % of the gap; outside G only 2.8 %
+      of its fake). So the floor is collective: depth on a few added classes will not remove it.
+    - Candidates:
+      - (a) G's cascade (depth on G minus 69 as well): local proxy test running; on all windows at depth 2
+        it is 32 M rows (a GPU hour), at depth 4 ≈ 3·10⁹ (one H200 for the solve, ~4× unit 163's host memory).
+      - (b) **Taller strips**: bands of 4 rows (two rows of windows per strip, potentials on 3-row codes,
+        256 letters). Gives every window, outside classes included, one more row of actual (not possible)
+        context without a skeleton; a new pipeline. The all-window extension automaton is trivial at depth
+        1 (K = 1), so depth on all windows adds nothing at depth 1; height is different information.
+      - (c) A Peierls bonus on the outside classes (density ≤ ½ − κ·f_out) is the statement itself, not a
+        route to it.
+
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:
 local absorption without rotors (0.5, ◐); the rotor core S8; A∞ finiteness and `0x09d4e` (now
