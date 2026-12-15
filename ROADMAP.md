@@ -713,7 +713,8 @@ proximity spectrum is short.
         0.01094, gap 0.0069), so depth on G minus 69 removes ~12 % of the mixing gap and the floor comes from
         the classes outside G. `167`: the 69's cascade has no η = 0 point on G's windows at depth 4. `170` is
         **not submitted**. `168` (G's own cascade at depth 4) looked feasible but the eps3 driver discarded
-        clean unconverged phase-2 points; fixed, to be resubmitted. Next: item 12.
+        clean unconverged phase-2 points; fixed. Not resubmitted: G is inside the 165, whose sector theorem
+        is proved, so `168` mattered only as a step to `170`. Next: item 12.
       - **Lean side ready for a large coupled certificate (2026-12-15)**: `GolDensity/StripSymC.lean`
         (`vertOKSC`, `cplSymOK`, `edges_of_symC`, `density_sym`; standard axioms) checks one product vertex
         per orbit of {1, S, V, SV} with the coupling verified invariant under the letter maps; the exporter
@@ -723,6 +724,25 @@ proximity spectrum is short.
         sector programme (the 165-class sector theorem in Lean, the no-69 and no-G bounds, the ground-state
         set of exactly 134 classes, the cascade). To be written once `167`–`170` settle which route the
         paper reports.
+
+12. (2026-12-15) **Depth on the outside classes the fake uses.** The coupled cascade restarts on every
+    window outside its skeleton, so outside-G windows get no depth, and `169` puts the floor outside G.
+    - What does not help: potentials on 2- or 3-column blocks (the run state already fixes recent letters);
+      pruning classes that never occur (97.6 % of the depth-2 fake's outside mass is on classes seen in
+      genuine tori); taller strips (item 11b).
+    - Adding the fake's outside classes to the skeleton is cheap. The depth-2 fake (unit `166`) uses 207
+      outside-G classes (20 / 56 / 115 / 160 for 50 / 80 / 95 / 99 % of its outside mass); cascade sizes on
+      all windows, K at depth 2 / 3: the 69 5 030 / 34 135; + 20: 5 897 / 36 357; + 56: 12 238 / 57 043;
+      + 115: 27 233 / 102 746; + 207: 109 719 / 515 793 (G-based: 16 903 / 117 473 up to 331 391 at
+      depth 2 for G + 207). Own windows at depth 1: the 69 2/145, the 69 + 20 1/59.
+    - **Unit `173`** (gpu, 12 h): the 69 + X_k cascade at depth 2, coupled, k = 20, 56, 115, on its own
+      windows and on all windows, with the fake's classes. Decision: if the all-window value falls toward
+      the own value as k grows, the route is the 69 + X cascade at depth 4 (K ≈ 0.5–2 M, the size of
+      units `103`/`112`); if the fake moves to further outside classes at the same level, the floor is
+      collective and the cascade route is closed.
+    - Certified bounds meanwhile: `strip_coupled_exact.py X0=` turns any saved PDHG point into an exact η
+      bound (G's cascade on all windows at depth 2 would give density ≤ 0.5079 for every period-2
+      configuration, against 0.50825 in Lean); worth a Lean export only if the bound improves markedly.
 
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:

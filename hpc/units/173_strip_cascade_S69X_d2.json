@@ -1,0 +1,94 @@
+{
+ "kind": "strip-coupled-eta",
+ "id": "strip-cascade-S69X-d2",
+ "params": {
+  "jobs": [
+   {
+    "key": "s69x20-cascade-own-d2-coupled",
+    "depth": 2,
+    "env": {
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES": "1",
+     "DUAL_CLASSES_OUT": "out:classes_s69x20_own_d2.json",
+     "SKEL_CLASSES": "unit:data/S69_x20.json",
+     "BASE_CLASSES": "unit:data/S69_x20.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   },
+   {
+    "key": "s69x20-cascade-all-d2-coupled",
+    "depth": 2,
+    "env": {
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES": "1",
+     "DUAL_CLASSES_OUT": "out:classes_s69x20_all_d2.json",
+     "SKEL_CLASSES": "unit:data/S69_x20.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   },
+   {
+    "key": "s69x56-cascade-own-d2-coupled",
+    "depth": 2,
+    "env": {
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES": "1",
+     "DUAL_CLASSES_OUT": "out:classes_s69x56_own_d2.json",
+     "SKEL_CLASSES": "unit:data/S69_x56.json",
+     "BASE_CLASSES": "unit:data/S69_x56.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   },
+   {
+    "key": "s69x56-cascade-all-d2-coupled",
+    "depth": 2,
+    "env": {
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES": "1",
+     "DUAL_CLASSES_OUT": "out:classes_s69x56_all_d2.json",
+     "SKEL_CLASSES": "unit:data/S69_x56.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   },
+   {
+    "key": "s69x115-cascade-own-d2-coupled",
+    "depth": 2,
+    "env": {
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES": "1",
+     "DUAL_CLASSES_OUT": "out:classes_s69x115_own_d2.json",
+     "SKEL_CLASSES": "unit:data/S69_x115.json",
+     "BASE_CLASSES": "unit:data/S69_x115.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   },
+   {
+    "key": "s69x115-cascade-all-d2-coupled",
+    "depth": 2,
+    "env": {
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES": "1",
+     "DUAL_CLASSES_OUT": "out:classes_s69x115_all_d2.json",
+     "SKEL_CLASSES": "unit:data/S69_x115.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 300,
+  "hours": 12
+ },
+ "why": "(2026-12-15, ROADMAP item 12) Depth on the outside classes the fake uses. The coupled cascade restarts on every window outside its skeleton, so outside-G windows get no depth: the all-window floor (the 69's cascade 0.02069 / 0.01783 / 0.01709 at depths 1-3; G's 0.01577 at depth 2) comes from outside G (unit 169). The depth-2 fake (unit 166) puts 16.6% of its windows outside G on 207 classes (20 / 56 / 115 / 160 for 50 / 80 / 95 / 99% of that mass; 195 of them occur in genuine tori). Adding them to the skeleton is cheap: K at depth 2 / 3 is 5 897 / 36 357 (69 + 20), 12 238 / 57 043 (+56), 27 233 / 102 746 (+115) against 5 030 / 34 135. Jobs at depth 2, coupled, for k = 20, 56, 115: the skeleton's own windows and all windows (against 0.0109409 and 0.0178313 for k = 0), with every class's share of the fake. If the all-window value falls toward the own value as k grows, the floor is depth on these classes and the route is the 69 + X cascade at depth 4 (K ~ 0.5-2 M); if the fake moves to other outside classes, the floor is collective all the way down. Approximate values."
+}
