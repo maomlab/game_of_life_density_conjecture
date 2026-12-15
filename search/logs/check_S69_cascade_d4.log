@@ -1,0 +1,16 @@
+69 classes, 835 windows, depth 4, K 213123, D 33554432 (23s)
+K 213123, D 33554432, bonus scale 0; table 67108864 slots (0.8 GB)
+reachable: 10815049 vertices, 56180134 step edges (3s)
+vertices 10815049 step_edges 56180134
+  sweep 1: 8371224 relaxations, max h 194678241 (6s)
+  sweep 2: 2969533 relaxations, max h 259227545 (10s)
+  sweep 3: 1931924 relaxations, max h 293701897 (13s)
+  sweep 25: 6409350 relaxations, max h 386911649 (83s)
+  sweep 50: 4248059 relaxations, max h 388075606 (160s)
+  sweep 75: 2453824 relaxations, max h 382315534 (235s)
+  sweep 100: 343031 relaxations, max h 355817505 (309s)
+  sweep 125: 24342 relaxations, max h 309816381 (382s)
+  sweep 150: 2 relaxations, max h 140422058 (455s)
+fixed point after 151 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [0, 388100164]) (458s)
+CERTIFIED sweeps 151
+implicit_bf exit 0 (481s)

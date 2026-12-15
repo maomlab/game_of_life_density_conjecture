@@ -163,7 +163,9 @@ classes, as for the plain certificate's genuine bands.
   tight edges, 139 136 h and 17 622 φ unknowns, rank 119 895, D = 2²⁵) give η = 0 exactly, certified by
   `cycle_mean` in round 0; 308 s in all. So the cascade loses nothing against the plain depth-4 skeleton
   there, while it stays sound on every window set. The certificate is `results/local/S69_cascade_d4_exact.npz`
-  (5.9 MB); the independent check (`implicit_bf`, 10.8 M vertices, 56.2 M step edges) is running.
+  (5.9 MB). Independent check (`implicit_bf`, the cascade rebuilt from its definition; 10 815 049
+  vertices, 56 180 134 step edges, every step edge, not only those on cycles): CERTIFIED after 151 sweeps
+  (481 s locally; `search/logs/check_S69_cascade_d4.log`).
 - **Unit `162`, first jobs.** The 69's cascade on its own windows at depth 3: η = 0.0055866 uncoupled
   (= 1/179, the plain value), ≈ 0.003297 coupled (KKT 7·10⁻⁷, still running at the sync).
 - **The coupling in the folded exact pipeline (C-b at scale).** By D4 averaging, the coupling terms
