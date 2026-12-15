@@ -1,0 +1,37 @@
+[       0s] unit strip-cascade-S69-all-d4-cpl-exact (strip-union) started
+[       0s] job deadline in 24.0 h
+[      32s] cascade: 2238815 (letters, run) vertices on the top stream
+[      38s] cascade: 2238815 (letters, run) vertices on the bottom stream
+[      38s] cascade depth 4 nested: 213122 runs (213121 expanded), joint states per depth [916, 3057, 14311, 35472]
+[      42s] CASCADE /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units/data/S69_classes.json depth 4: K 213122
+[      42s] 0 classes, 44919 windows, K 213122: 0 states with one old partner (37s)
+[      42s] carried-over phi: exact eta = 0 False (37s)
+[    1367s] COUPLE_C: 8409 coupling unknowns on 44919 windows (3103 D4 x swap orbits, 11512 swap/vflip orbits)
+[    1367s] restricted LP (3079738 free letter potentials): skipped (1362s)
+[    1405s]   SCC_ONLY: 706467737 of 750859241 edges on cycles
+[    1694s]   LEAN_FOLD: 176663116 folded edge rows of 706467737 kept, 8365816 columns
+[    1773s]   SYM (lean): {'nvar': 33427256, 'nred': 8365816, 'rows': 706467738, 'rows_red': 176663117, 'phi_zero': 918, 'psi_zero': 227}; folded LP 986975291 nonzeros, int32/float32 (1768s)
+[    1799s] [eps3      24s] 176663117 folded rows, 8313979 free columns, 986975291 nonzeros; storage torch.int32 / torch.float32
+[    2552s] [eps3     777s] phase 1: 8192 iterations, KKT 2.06e+02; 3750760 rows with slack < 100 eps (min slack -1.2e-01)
+[    3464s] [eps3    1689s] phase 2  pdhg it  299648  kkt 1.60e+21  primal 206.476514191  dual 44142082256486912883720978432.000000000  pres 1.6e+00 dres 1.6e+21  eta 1.37e+00 omega 3.01e+24  restarts 19  0.003s/it  911s
+[    4065s] [eps3    2290s] phase 2 (round 0): 500000 iterations, KKT 3.41e+25 on 3750760 rows (+3750760) x 4111958 columns; T^ 117051 rows, band 3376, min slack -1.2e-01
+[    4065s] [eps3    2290s] phase 3 skipped (lean operator); phase 1 continues (8192 -> 16384)
+[    4820s] [eps3    3045s] phase 1: 16384 iterations, KKT 7.41e+02; 3902275 rows with slack < 100 eps (min slack -2.0e-01)
+[    5735s] [eps3    3960s] phase 2  pdhg it  279680  kkt 6.70e+20  primal 201.783605717  dual 2735003926825922468071342080.000000000  pres 1.6e+00 dres 6.7e+20  eta 1.28e+00 omega 4.08e+23  restarts 17  0.003s/it  913s
+[    6445s] [eps3    4670s] phase 2 (round 0): 500000 iterations, KKT 5.29e+24 on 4293526 rows (+542766) x 4483385 columns; T^ 126907 rows, band 13262, min slack -1.3e-01
+[    6445s] [eps3    4670s] phase 3 skipped (lean operator); phase 1 continues (16384 -> 24576)
+[    7197s] [eps3    5422s] phase 1: 24576 iterations, KKT 1.00e+03; 4106888 rows with slack < 100 eps (min slack -3.4e-01)
+[    8113s] [eps3    6339s] phase 2  pdhg it  253120  kkt 1.05e+23  primal 196.671200133  dual 40582002822607636135373963264.000000000  pres 1.6e+00 dres 1.1e+23  eta 1.28e+00 omega 2.97e+25  restarts 18  0.004s/it  914s
+[    8992s] [eps3    7217s] phase 2 (round 0): 500000 iterations, KKT 1.87e+27 on 4805181 rows (+511655) x 4811682 columns; T^ 162898 rows, band 78149, min slack -1.3e-01
+[    8992s] [eps3    7217s] phase 3 skipped (lean operator); phase 1 continues (24576 -> 32768)
+[    9745s] [eps3    7970s] phase 1: 32768 iterations, KKT 1.15e+03; 3557198 rows with slack < 100 eps (min slack -1.2e-01)
+[   10662s] [eps3    8887s] phase 2  pdhg it  252160  kkt 2.12e+21  primal 194.666701398  dual 107788631494500807423266127872.000000000  pres 1.6e+00 dres 2.1e+21  eta 1.34e+00 omega 3.91e+24  restarts 17  0.004s/it  915s
+[   11547s] [eps3    9772s] phase 2 (round 0): 500000 iterations, KKT 2.63e+29 on 5026026 rows (+220845) x 4909600 columns; T^ 130902 rows, band 28291, min slack -1.3e-01
+[   11547s] [eps3    9772s] phase 3 skipped (lean operator); phase 1 continues (32768 -> 40960)
+[   12303s] [eps3   10528s] phase 1: 40960 iterations, KKT 1.21e+04; 3797390 rows with slack < 100 eps (min slack -1.2e-01)
+[   13220s] [eps3   11445s] phase 2  pdhg it  243456  kkt 2.15e+22  primal 194.310746413  dual 1085398290084175525294502838272.000000000  pres 1.6e+00 dres 2.2e+22  eta 1.40e+00 omega 4.38e+25  restarts 17  0.004s/it  916s
+[   14120s] [eps3   12345s] phase 2  pdhg it  486272  kkt 1.99e+27  primal 194.266057683  dual 111494983981092495826128700283289600.000000000  pres 1.6e+00 dres 2.0e+27  eta 1.34e+00 omega 4.25e+30  restarts 19  0.004s/it  1816s
+[   14171s] [eps3   12396s] phase 2 (round 0): 500000 iterations, KKT 1.34e+30 on 5065231 rows (+39205) x 4927009 columns; T^ 125126 rows, band 8549, min slack -1.3e-01
+[   14171s] [eps3   12396s] phase 3 skipped (lean operator); phase 1 continues (40960 -> 49152)
+[   14925s] [eps3   13151s] phase 1: 49152 iterations, KKT 9.60e+05; 3589071 rows with slack < 100 eps (min slack -1.2e-01)
+[   15842s] [eps3   14067s] phase 2  pdhg it  245248  kkt 1.05e+23  primal 194.127020404  dual 5108734115998794989949706829824.000000000  pres 1.6e+00 dres 1.1e+23  eta 1.33e+00 omega 2.01e+26  restarts 17  0.004s/it  915s
