@@ -146,3 +146,50 @@ def rows_of(U, wpos, nrows=None):
     src_start = U.indptr[wpos[ok]]
     idx = np.repeat(src_start - indptr[:-1][ok], cnt[ok]) + np.arange(indptr[-1])
     return sp.csr_matrix((U.data[idx], U.indices[idx], indptr), shape=(len(wpos), U.shape[1]))
+
+
+def to_g(W, cD):
+    """Integer g_rot, g_flip on W with c = g_rot(R w) - g_rot(w) + g_flip(F w) - g_flip(w) (R = rot90,
+    F = the reflection i -> -i, the tables of the Lean checker GolDensity/StripCoupledCert.lean), for an
+    integer c with zero sum on every D4 orbit.  A D4 orbit is one or two <R>-cycles: g_flip at one window
+    moves the sum of the first cycle onto the second, then g_rot telescopes along each cycle (no new
+    denominators).  Returns (gR, gF) as int64 arrays, checked."""
+    W = np.asarray(W, dtype=np.int64)
+    c = [int(x) for x in np.asarray(cD).tolist()]
+    rot, hfl, _, _ = _tables()
+    iR = np.searchsorted(W, rot[W])
+    iF = np.searchsorted(W, hfl[W])
+    assert (W[iR] == rot[W]).all() and (W[iF] == hfl[W]).all(), 'W not closed under D4'
+    gR, gF = [0] * len(W), [0] * len(W)
+    cyc = np.full(len(W), -1, dtype=np.int64)
+    cycles = []
+    for i in range(len(W)):
+        if cyc[i] >= 0:
+            continue
+        cur, mem = i, []
+        while cyc[cur] < 0:
+            cyc[cur] = len(cycles)
+            mem.append(cur)
+            cur = int(iR[cur])
+        cycles.append(mem)
+    done = np.zeros(len(cycles), dtype=bool)
+    for ci, mem in enumerate(cycles):
+        if done[ci]:
+            continue
+        other = int(cyc[iF[mem[0]]])
+        if other != ci:                       # two cycles: move the first cycle's sum across with g_flip
+            s1 = sum(c[i] for i in mem)
+            gF[mem[0]] = -s1
+            done[other] = True
+        done[ci] = True
+    r = [c[i] - (gF[int(iF[i])] - gF[i]) for i in range(len(W))]
+    for mem in cycles:
+        assert sum(r[i] for i in mem) == 0, 'c does not sum to zero on a D4 orbit'
+        acc = 0
+        for i in mem:                         # mem follows R: g(R w) = g(w) + r(w)
+            gR[i] = acc
+            acc += r[i]
+    gR, gF = np.array(gR, dtype=np.int64), np.array(gF, dtype=np.int64)
+    back = gR[iR] - gR + gF[iF] - gF
+    assert (back == np.asarray(c, dtype=np.int64)).all(), 'conversion check failed'
+    return gR, gF
