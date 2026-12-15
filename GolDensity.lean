@@ -95,6 +95,7 @@ import GolDensity.StripCoupledCert
 import GolDensity.StripCheck3C
 import GolDensity.StripSymC
 import GolDensity.StripGm69c3Final
+import GolDensity.StripGm69s3Final
 import GolDensity.StripSplit
 import GolDensity.StripY165Classes
 import GolDensity.StripG134Classes

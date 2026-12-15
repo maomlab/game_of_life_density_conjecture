@@ -1119,7 +1119,8 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
     (32), block (1024), per_file (8), desc.  Output: manifest.json (also written to manifest_path,
     relative to the repository, default GolDensity/Strip<name>.manifest.json).
     (2026-12-14) cascade_classes (a coupled cascade certificate; alive unused) and all_adm (the
-    certificate's classes are all admissible classes: Strip<name>Final proves period2_density_<name>)."""
+    certificate's classes are all admissible classes: Strip<name>Final proves period2_density_<name>);
+    with sym the coupled orbit checker (GolDensity/StripSymC, ~1/3 of the vertex blocks)."""
     import re
     root = _repo_root(params)
     name, alive = params["name"], params.get("alive", "")
@@ -1149,6 +1150,8 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
         # with all_adm the theorem for every period-2 configuration are in Strip<name>Final
         env.update(FAST="1", CASCADE_CLASSES=resolve(params["cascade_classes"]))
         env.pop("SYM", None)
+        if params.get("sym"):                # (2026-12-15) the coupled orbit checker (GolDensity/StripSymC)
+            env["SYM"] = "1"
         env.pop("ALL_ADM", None)
         if params.get("all_adm"):
             env["ALL_ADM"] = "1"

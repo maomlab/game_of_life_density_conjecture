@@ -3881,3 +3881,17 @@ the 69's cascade (does it reproduce the floor?) and with G's cascade (does a ske
   all-window fake: 0.0128242 (own 0.0109409, all windows 0.0178313): 27 % of the gap; the floor is collective.
 - The all-window extension automaton: depth 1 is trivial (K = 1: every admissible strip extends by an
   admissible row); depth 2 did not finish locally (stopped after 2.3 h, determinization beyond memory).
+
+### The coupled orbit checker (StripSymC, 2026-12-15)
+
+- `GolDensity/StripSymC.lean`: `TabCert2C.vertOKSC` (one product vertex per orbit of {1, S, V, SV}, the
+  per-edge constant `xC = eta − D χ(b) − cpl a b d`), `cplSymOK` (the coupling invariant under `swC`, `flC`
+  on all 64³ letter triples, 64 rows), `edges_of_symC : EdgesW (T.certSC S)` and `density_sym`; the orbit
+  lemmas of `StripSym` restated from the two facts they use (keys increase, each listed vertex least in its
+  orbit). Standard axioms.
+- `search/strip_lean_export3.py`: SYM=1 with a coupled cascade certificate (D → 4D, coupling × 4, asserted
+  invariant); the `csym` rows go in the window-check files, `_cplsym` and `_edges` in `Final`.
+  `strip-lean-export` units take `sym` with `cascade_classes`.
+- Test (G minus 69, own cascade, depth 3): 2 071 representatives of 6 740 vertices (3 vertex blocks
+  against 7); `Gm69s3_density` builds, standard axioms. So a coupled certificate at unit 168/170 scale
+  needs about a third of the Lean vertex checks of the plain coupled mode.

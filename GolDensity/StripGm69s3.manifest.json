@@ -1,0 +1,23 @@
+{
+ "shards": [
+  "GolDensity.StripGm69s3D0"
+ ],
+ "pre": [
+  "GolDensity.StripGm69s3"
+ ],
+ "blocks": [
+  "GolDensity.StripGm69s3Blk0",
+  "GolDensity.StripGm69s3SBlk0",
+  "GolDensity.StripGm69s3BlkW0",
+  "GolDensity.StripGm69s3BlkW1",
+  "GolDensity.StripGm69s3BlkW2",
+  "GolDensity.StripGm69s3BlkW3"
+ ],
+ "tops": [
+  "GolDensity.StripGm69s3Edges",
+  "GolDensity.StripGm69s3Final"
+ ],
+ "axioms": [
+  "StripRegular.Gm69s3_density"
+ ]
+}
