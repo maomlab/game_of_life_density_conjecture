@@ -734,7 +734,7 @@ proximity spectrum is short.
       outside-G classes (20 / 56 / 115 / 160 for 50 / 80 / 95 / 99 % of its outside mass); cascade sizes on
       all windows, K at depth 2 / 3: the 69 5 030 / 34 135; + 20: 5 897 / 36 357; + 56: 12 238 / 57 043;
       + 115: 27 233 / 102 746; + 207: 109 719 / 515 793 (G-based: 16 903 / 117 473 up to 331 391 at
-      depth 2 for G + 207). Own windows at depth 1: the 69 2/145, the 69 + 20 1/59.
+      depth 2 and 3 729 884 at depth 3 for G + 207). Own windows at depth 1: the 69 2/145, the 69 + 20 1/59.
     - **Unit `173`** (gpu, 12 h): the 69 + X_k cascade at depth 2, coupled, k = 20, 56, 115, on its own
       windows and on all windows, with the fake's classes. Decision: if the all-window value falls toward
       the own value as k grows, the route is the 69 + X cascade at depth 4 (K ≈ 0.5–2 M, the size of
