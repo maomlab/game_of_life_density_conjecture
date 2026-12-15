@@ -64,6 +64,7 @@ def solve(Ar, b, lo_r, hi_r, eps=1e-4, theta=100.0, eps2=1e-5, n1=8192, n1_max=6
     om1 = eta1 = None
     it1 = 0
     C = np.zeros(0, dtype=np.int64)
+    kkt_prev = float('inf')
     while it1 < n1_max:
         # ---- phase 1 (continued)
         op.reset_scaling()
@@ -74,6 +75,14 @@ def solve(Ar, b, lo_r, hi_r, eps=1e-4, theta=100.0, eps2=1e-5, n1=8192, n1_max=6
         sr = bf - Afr @ y1
         lg(f'phase 1: {it1} iterations, KKT {r1.kkt:.2e}; {int((sr < theta * eps).sum())} rows with slack < {theta:g} eps '
            f'(min slack {sr.min():.1e})')
+        # (2026-12-15) EPS3_STOP_SLACK=s: give up when phase 1 shows no eta = 0 point, i.e. after two or more
+        # chunks the min slack is still below -s and the KKT error did not halve (unit 163: KKT 2.1e2 -> 7.4e2,
+        # min slack -0.12 -> -0.20; feasible runs at the same point: KKT ~2 -> ~0.2, min slack ~-1e-2 -> ~-1e-3)
+        stop_ = os.environ.get('EPS3_STOP_SLACK')
+        if stop_ and it1 >= 2 * n1 and sr.min() < -float(stop_) and r1.kkt > 0.5 * kkt_prev:
+            raise RuntimeError(f'eps3 stop: no eta = 0 point (phase 1 after {it1} iterations: min slack '
+                               f'{sr.min():.2e} < -{stop_}, KKT {kkt_prev:.2e} -> {r1.kkt:.2e})')
+        kkt_prev = r1.kkt
         # ---- phase 2, with row generation (2026-12-11).  Phase 2 sees only the rows C, so its point can
         # violate rows outside C: A3 (unit 96, round 0) had T^ tight to 6e-10 eps2 but min slack off T^
         # -32 249 eps2; those rows hold part of T, and phase 3 (on T^) then diverges.  So the rows with slack
