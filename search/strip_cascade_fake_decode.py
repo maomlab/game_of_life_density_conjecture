@@ -153,13 +153,15 @@ def letter_rows(c):
     return out
 
 
-sets_mass = Counter()
+sets_mass, sets_chi = Counter(), Counter()
 for j, i in enumerate(sorted(s_, key=lambda i: -r.x[i])):
     cyc, wp = info[i]
     cl = cls_of[cyc]
     tags = [tag(int(x)) for x in cl if x >= 0]
-    for t_ in tags:
+    chi_c = PA.chi[cyc].astype(np.int64)
+    for t_, ch_ in zip(tags, chi_c[cl >= 0].tolist()):
         sets_mass[t_] += r.x[i] / len(cyc)
+        sets_chi[t_] += r.x[i] / len(cyc) * ch_
     if j < show:
         c = PA.c[cyc]
         L0 = [letter_rows(int(x)) for x in c]
@@ -170,4 +172,6 @@ for j, i in enumerate(sorted(s_, key=lambda i: -r.x[i])):
                 print(f'  phase {t} row {v - 1:+d}: ' + ''.join('#' if L0[q][t][v] else '.' for q in range(len(c))))
         print('  classes: ' + ' '.join(f'{int(x):05x}' if x >= 0 else '-' for x in cl), flush=True)
 tm = sum(sets_mass.values())
-print('\nwindow sets on the mixture: ' + ', '.join(f'{k} {v / tm:.4f}' for k, v in sets_mass.most_common()), flush=True)
+print('\nwindow sets on the mixture (share, mean chi of its windows, contribution to the mean): '
+      + ', '.join(f'{k} {v / tm:.4f} / {sets_chi[k] / v:+.4f} / {sets_chi[k] / tm:+.5f}'
+                  for k, v in sets_mass.most_common()), flush=True)

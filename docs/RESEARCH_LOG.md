@@ -3895,3 +3895,20 @@ the 69's cascade (does it reproduce the floor?) and with G's cascade (does a ske
 - Test (G minus 69, own cascade, depth 3): 2 071 representatives of 6 740 vertices (3 vertex blocks
   against 7); `Gm69s3_density` builds, standard axioms. So a coupled certificate at unit 168/170 scale
   needs about a third of the Lean vertex checks of the plain coupled mode.
+
+### The streaming Lean exporter (2026-12-15)
+
+- `csrc/implicit_bf.c` with `IMPLICIT_DUMP`: on certification it writes every reachable vertex as (key, h),
+  h the least fixed point ≥ 0 of the max-plus relaxation (invariant under every symmetry of the weighted
+  graph).
+- `search/strip_lean_export3.py` with `STREAM=1` (`stream_graph`): no product arrays. Potentials d = −h,
+  orbit representatives (least key of the four images) and each edge's target representative and group
+  element by key arithmetic, edges regenerated per representative from the window lists and the total
+  skeleton table. Memory ~16 bytes a vertex for the dump plus ~8 bytes an edge, against ~110 bytes an edge.
+- Test (G minus 69, own cascade, depth 3, coupled): with and without SYM the same vertex and edge counts
+  (2 071 / 4 212; 6 740 / 12 900) and byte-identical modules except the potentials; the streamed orbit
+  export builds in Lean, standard axioms; the `strip-lean-export` unit with `stream`, `sym` reproduces it.
+- The C checker's default table (256 slots a skeleton state) is too small for cascades on all windows
+  (~600 vertices a run): `implicit_cap` in `strip-bf-check` and `strip-lean-export` units.
+- Units `171` (check of `170`, 2³² slots) and `172` (streamed orbit export of `170`) are written; both wait on
+  `170`, which waits on `167`–`169`.

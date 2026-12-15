@@ -1,0 +1,29 @@
+{
+ "id": "lean-export-G134c4all",
+ "kind": "strip-lean-export",
+ "why": "(2026-12-15, ROADMAP item 11; submit only after unit 171 CERTIFIED unit 170's certificate) Lean export of G's coupled cascade on all 3 103 admissible classes at depth 4 (eta = 0 exact): the coupled orbit checker (sym: GolDensity/StripSymC, one vertex per orbit of {1, S, V, SV}, the coupling checked invariant), the streaming graph (stream: csrc/implicit_bf.c's fixed point instead of the product arrays, which would need several TB here), the total cascade step (sound_total), window checks, and with all_adm the admissibility split with an empty Y: StripG134c4allFinal proves period2_density_G134c4all, density at most 1/2 for every period-2 configuration. Tested end to end on G minus 69's own cascade at depth 3 (stream and sym: the same structure as the explicit export, potentials the least fixed point >= 0; builds, standard axioms). Size: ~1e9 product vertices (implicit_cap 2^32, ~77 GB), ~2.5e8 orbit representatives, ~1.4e9 edges; ~150 GB of numpy arrays; ~5x unit 104's Lean source (12.1 GB), so ~10 000 block files for the lean-blocks units.",
+ "params": {
+  "name": "G134c4all",
+  "classes": "hpc/units/data/all_admissible_3103.json",
+  "cert": "runs:strip-cascade-G134-all-d4-cpl-exact/cascade_G134_all_d4_cpl_exact.npz",
+  "cascade_classes": "hpc/units/data/G134_classes.json",
+  "all_adm": true,
+  "depth": 4,
+  "chunk_bits": 16384,
+  "shard_mb": 32,
+  "block": 1024,
+  "per_file": 32,
+  "desc": "All 3 103 admissible window classes (every window of a period-2 configuration), with the nested cascade of the 134 ground-state classes and the rotation coupling",
+  "sym": true,
+  "stream": true,
+  "threads": 32,
+  "implicit_cap": 4294967296
+ },
+ "resources": {
+  "partition": "bigmem",
+  "cpus": 32,
+  "mem_gb": 400,
+  "hours": 24,
+  "image": "compute"
+ }
+}

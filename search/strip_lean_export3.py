@@ -42,6 +42,7 @@ SUB = int(os.environ.get('SUB', 1024))
 BLOCK = int(os.environ.get('BLOCK', 1024))
 PER_FILE = int(os.environ.get('PER_FILE', 8))
 SYM = bool(os.environ.get('SYM'))
+STREAM = bool(os.environ.get('STREAM'))   # (2026-12-15) stream_graph: no product arrays
 FAST = bool(os.environ.get('FAST')) or SYM
 INF = np.int64(1) << 62
 T0 = time.time()
@@ -190,6 +191,167 @@ def bellman_ford(n, s, t, w):
     raise RuntimeError('Bellman-Ford did not converge')
 
 
+def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT):
+    """(2026-12-15, STREAM=1) The numbered vertices, potentials and edges without the product arrays (which
+    need ~110 bytes an edge): csrc/implicit_bf.c finds the reachable vertices and the least fixed point h >= 0
+    of the max-plus relaxation (h[t] >= h[s] + w', w' the negated weight below), dumped with IMPLICIT_DUMP;
+    the potentials are d = -h (any feasible potential serves: the Lean checks are inequalities, and h[start] =
+    0).  With sym = (ss, sv) the orbit representatives (least key of the four images) and every edge's target
+    representative and group element come from key arithmetic, as SY.vertex_maps.  Returns R1, first_lists,
+    key, hv, deg, E, C, nv in the conventions of the explicit path."""
+    import subprocess
+    import tempfile
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import strip_bf_implicit as BFI
+    import strip_sym as SY_
+    K = tab.shape[0]
+    tmp = tempfile.mkdtemp(dir=os.environ.get('STREAM_TMP'))
+    chiL = np.array([S.chi_of_letter(m) for m in range(64)], dtype=np.int64)
+    WL = np.zeros(1 << 18, dtype=np.uint8)
+    WX = np.zeros(1 << 18, dtype=np.int64)
+    for code in map(int, W_):
+        l_, m_, r_ = S.window_letters(code)
+        j_ = (l_ << 12) | (m_ << 6) | r_
+        WL[j_] = 1
+        WX[j_] = chiL[m_] * D + (int(cplL[j_]) if cplL is not None else 0)
+    f_wl, f_tab, f_phi, f_wx, f_dump = (os.path.join(tmp, n) for n in ('wl', 'tab', 'phi', 'wx', 'dump'))
+    WL.tofile(f_wl)
+    WX.tofile(f_wx)
+    with open(f_tab, 'wb') as fh:
+        np.array([K], dtype=np.int32).tofile(fh)
+        tab.astype(np.int32).tofile(fh)
+    with open(f_phi, 'wb') as fh:
+        np.array([D], dtype=np.int64).tofile(fh)
+        phiD.astype(np.int64).tofile(fh)
+    env = dict(os.environ, IMPLICIT_WX=f_wx, IMPLICIT_DUMP=f_dump)
+    r = subprocess.run([BFI.binary(), f_wl, f_tab, f_phi, os.environ.get('STREAM_SWEEPS', '5000')], env=env,
+                       capture_output=True, text=True)
+    for line in (r.stderr or '').splitlines()[-6:]:
+        log('  implicit_bf: ' + line)
+    assert r.returncode == 0 and 'CERTIFIED' in r.stdout, 'implicit_bf did not certify the exported weights'
+    dump = np.fromfile(f_dump, dtype=np.uint64).reshape(-1, 2)
+    for n in (f_wl, f_tab, f_phi, f_wx, f_dump):
+        os.remove(n)
+    os.rmdir(tmp)
+    vkey, h = dump[:, 0].copy(), dump[:, 1].view(np.int64).copy()
+    del dump
+    typ = (vkey >> np.uint64(62)).astype(np.int64)
+    log(f'stream: {len(vkey)} vertices ({int((typ == 1).sum())} after one letter, {int((typ >= 2).sum())} after two)')
+    M25 = np.uint64(0x1FFFFFF)
+
+    def fields(x):
+        return ((x >> np.uint64(56)) & np.uint64(63)).astype(np.int64), ((x >> np.uint64(50)) & np.uint64(63)).astype(np.int64), \
+            ((x >> np.uint64(25)) & M25).astype(np.int64), (x & M25).astype(np.int64)
+
+    def ekey(f, a, b, k, kk):     # the exporter's (and Lean's vkey) key: f 60, a 54, b 48, k 24, kk 0
+        return (f.astype(np.uint64) << np.uint64(60)) | (a.astype(np.uint64) << np.uint64(54)) | \
+            (b.astype(np.uint64) << np.uint64(48)) | (k.astype(np.uint64) << np.uint64(24)) | kk.astype(np.uint64)
+    if sym is not None:
+        ss, sv = sym
+        cs = np.array([SY_.swap_col(x) for x in range(64)], dtype=np.int64)
+        cf = np.array([SY_.flip_col(x) for x in range(64)], dtype=np.int64)
+
+    def rep_of(f, a, b, k, kk):
+        """(least key of the orbit, the group element t with act t (vertex) = that key's vertex)"""
+        k0 = ekey(f, a, b, k, kk)
+        if sym is None:
+            return k0, np.zeros(len(k0), dtype=np.int64)
+        cand = np.stack([k0, ekey(f, cs[a], cs[b], ss[k], ss[kk]), ekey(f, cf[a], cf[b], sv[kk], sv[k]),
+                         ekey(f, cs[cf[a]], cs[cf[b]], ss[sv[kk]], ss[sv[k]])])
+        t = np.argmin(cand, axis=0)
+        return cand[t, np.arange(len(k0))], t.astype(np.int64)
+
+    # the numbered vertices: after two letters (types 2, 3), orbit representatives with SYM
+    sel = np.flatnonzero(typ >= 2)
+    keys, hvs = [], []
+    CH = 1 << 24
+    for c0 in range(0, len(sel), CH):
+        ix = sel[c0:c0 + CH]
+        a, b, k, kk = fields(vkey[ix])
+        f = (typ[ix] == 3).astype(np.int64)
+        kr, _ = rep_of(f, a, b, k, kk)
+        k0 = ekey(f, a, b, k, kk)
+        isr = kr == k0
+        keys.append(k0[isr])
+        hvs.append(-h[ix][isr])
+    key = np.concatenate(keys)
+    hv = np.concatenate(hvs)
+    del keys, hvs
+    o = np.argsort(key, kind='stable')
+    key, hv = key[o], hv[o]
+    assert (np.diff(key) > 0).all()
+    nv = len(key)
+    f3 = (key >> np.uint64(60)) == 1
+    C = max(0, int((-hv[f3]).max())) if f3.any() else 0
+    log(f'stream: {nv} numbered vertices{" (orbit representatives)" if sym is not None else ""}, C {C}')
+
+    # the window letters after (a, b), and the edges of the numbered vertices (sorted by letter)
+    nxt = [[] for _ in range(4096)]
+    for j_ in np.flatnonzero(WL).tolist():
+        nxt[j_ >> 6].append(j_ & 63)
+    deg_ab = np.array([len(x) for x in nxt], dtype=np.int64)
+    let_ab = [np.array(x, dtype=np.int64) for x in nxt]
+    a_all = ((key >> np.uint64(54)) & np.uint64(63)).astype(np.int64)
+    b_all = ((key >> np.uint64(48)) & np.uint64(63)).astype(np.int64)
+    deg = deg_ab[a_all * 64 + b_all]
+    TOPa, BOTa = np.asarray(TOP, dtype=np.int64), np.asarray(BOT, dtype=np.int64)
+    E = np.zeros(int(deg.sum()), dtype=np.int64)
+    pos = 0
+    CHV = 1 << 22
+    for c0 in range(0, nv, CHV):
+        ks = key[c0:c0 + CHV]
+        a = a_all[c0:c0 + CHV]
+        b = b_all[c0:c0 + CHV]
+        k = ((ks >> np.uint64(24)) & np.uint64(0xFFFFFF)).astype(np.int64)
+        kk = (ks & np.uint64(0xFFFFFF)).astype(np.int64)
+        dg = deg[c0:c0 + CHV]
+        src = np.repeat(np.arange(len(ks)), dg)
+        ab = a[src] * 64 + b[src]
+        start = np.concatenate([[0], np.cumsum(dg)[:-1]])
+        rank = np.arange(len(src)) - np.repeat(start, dg)
+        # the letters c in increasing order for each (a, b)
+        offs = np.concatenate([[0], np.cumsum(deg_ab)])
+        flat = np.concatenate(let_ab) if deg_ab.sum() else np.zeros(0, dtype=np.int64)
+        c = flat[offs[ab] + rank]
+        k2, kk2 = tab[k[src], TOPa[c]], tab[kk[src], BOTa[c]]
+        assert (k2 >= 0).all() and (kk2 >= 0).all(), 'stream export needs a total skeleton'
+        kr, t = rep_of(np.ones(len(c), dtype=np.int64), b[src], c, k2, kk2)
+        num = np.searchsorted(key, kr)
+        assert (num < nv).all() and (key[np.minimum(num, nv - 1)] == kr).all(), 'edge target not numbered'
+        E[pos:pos + len(c)] = c + 64 * (4 * num + t if sym is not None else num)
+        pos += len(c)
+    assert pos == len(E)
+    log(f'stream: {len(E)} edges, max degree {int(deg.max())}')
+
+    # the '1' vertices (first letter d0) and their edges to the numbered vertices
+    s1 = np.flatnonzero(typ == 1)
+    a1, _, k1, kk1 = fields(vkey[s1])
+    R1 = {(int(x), int(y), int(z_)): int(-hh) for x, y, z_, hh in zip(a1, k1, kk1, h[s1])}
+    for d0 in range(64):                     # first letters that begin no window: start weight only
+        k0_, kk0_ = int(tab[0, TOP[d0]]), int(tab[0, BOT[d0]])
+        if k0_ >= 0 and kk0_ >= 0:
+            R1.setdefault((d0, k0_, kk0_), int(phiD[0, BOT[d0]] - phiD[0, TOP[d0]]))
+    pairs = {}
+    for j_ in np.flatnonzero(WL).tolist():
+        pairs.setdefault(j_ >> 12, set()).add((j_ >> 6) & 63)
+    first_lists = []
+    ones = set(zip(a1.tolist(), k1.tolist(), kk1.tolist()))
+    for (d0, k0_, kk0_) in sorted(R1):
+        lst = []
+        if (d0, k0_, kk0_) in ones:
+            for d1 in sorted(pairs.get(d0, ())):
+                k2, kk2 = int(tab[k0_, TOP[d1]]), int(tab[kk0_, BOT[d1]])
+                if k2 < 0 or kk2 < 0:
+                    continue
+                kr, t = rep_of(np.zeros(1, dtype=np.int64), np.array([d0]), np.array([d1]), np.array([k2]),
+                               np.array([kk2]))
+                num = int(np.searchsorted(key, kr[0]))
+                assert num < nv and key[num] == kr[0]
+                lst.append((d1, 4 * num + int(t[0]) if sym is not None else num))
+        first_lists.append(lst)
+    return R1, first_lists, key, hv, deg, E, C, nv
+
+
 def main(name, classes, cert, outdir, depth=4):
     p, mod = name, f'Strip{name}'
     z = np.load(cert)
@@ -232,11 +394,7 @@ def main(name, classes, cert, outdir, depth=4):
             f'{int((gF_ != 0).sum())} windows')
     K = sk.K
     assert K == phiD.shape[0] and K < 2 ** 24
-    os.environ['PRODUCT_NOTRIM'] = '1'
-    PA = S.build_product_arrays(W_, sk)
     TOP, BOT = S._topbot()
-    log(f'{len(W_)} windows, K {K}, {PA.nverts} vertices, {len(PA.src)} edges')
-    nverts = PA.nverts
 
     if SYM:
         # (2026-12-11) the orbit checker (GolDensity/StripSym): phi averaged over the symmetry group
@@ -261,100 +419,110 @@ def main(name, classes, cert, outdir, depth=4):
                 assert np.array_equal(cplL[(mm_[la_] << 12) | (mm_[lb_] << 6) | mm_[ld_]], cplL), \
                     'the coupling is not invariant under the letter symmetries'
             del ab_, la_, lb_, ld_
-        ts, tv = SY.vertex_maps(PA, ss, sv)
         log(f'SYM: phi symmetrized, D {D}')
 
-    # potentials: shortest paths from the start (eta = 0), as strips.lean_form
-    st = PA.kind == 0                        # (int32 indices: the A3 product has 1.5e9 edges)
-    s, t, c = PA.src[st], PA.dst[st], PA.c[st]
-    chi = PA.chi[st].astype(np.int64)
-    w = phiD[PA.kk[st], BOT[c]] - phiD[PA.k[st], TOP[c]] - np.where(chi != 127, chi * D, 0)
-    if CPL:   # the window edge (a, b, d) also reads -cpl(a, b, d) (TabCert2C.xC)
-        sv_ = s
-        lk_ = (PA.va[sv_].astype(np.int64) << 12) | (PA.vb[sv_].astype(np.int64) << 6) | c.astype(np.int64)
-        w = w - np.where(chi != 127, cplL[lk_], 0)
-        del lk_, sv_
-    del chi, st
-    for a in ('src', 'dst', 'kind', 'k', 'kk', 'c', 'chi'):
-        setattr(PA, a, None)
-    # (2026-12-11) BF_CACHE: the distances survive a killed job (A3: 75 min of sweeps), keyed by the
-    # graph size and the scale D; the asserts below recheck them against the edges
-    cache = os.environ.get('BF_CACHE')
-    tag = np.array([len(PA.vtype), len(s), D], dtype=np.int64)
-    d = None
-    if cache and os.path.exists(cache):
-        zc = np.load(cache)
-        if np.array_equal(zc['tag'], tag):
-            d = zc['d']
-            log(f'Bellman-Ford: distances from {cache}')
-    if d is None:
-        d = bellman_ford(len(PA.vtype), s, t, w)
-        if cache:
-            np.savez(cache + '.tmp.npz', d=d, tag=tag)
-            os.replace(cache + '.tmp.npz', cache)
-    vt = PA.vtype
-    assert (d[vt >= 2] < INF).all()
-    assert (d[s] + w >= d[t]).all()
-    del w
-
-    # numbering of the vertices after two letters by their key
-    v2 = np.flatnonzero((vt == 3) | (vt == 4))
-    f = (vt[v2] == 4).astype(np.uint64)
-    key = ((f << np.uint64(60)) | (PA.va[v2].astype(np.uint64) << np.uint64(54))
-           | (PA.vb[v2].astype(np.uint64) << np.uint64(48)) | (PA.vk[v2].astype(np.uint64) << np.uint64(24))
-           | PA.vkk[v2].astype(np.uint64))
-    if SYM:
-        # one vertex per orbit, the least key; every edge names its target's representative and the
-        # group element t (act t = S^(t & 1) V^(t >> 1)) carrying the target to it
-        keyv = np.zeros(nverts, dtype=np.uint64)
-        keyv[v2] = key
-        assert (d[ts] == d).all() and (d[tv] == d).all()
-        cand = np.stack([np.arange(nverts), ts, tv, ts[tv]])          # act 0, 1, 2, 3
-        tbest = np.argmin(keyv[cand], axis=0)
-        repv = cand[tbest, np.arange(nverts)]
-        isrep = np.zeros(nverts, dtype=bool)
-        isrep[v2] = repv[v2] == v2
-        log(f'SYM: {int(isrep.sum())} representatives of {len(v2)} vertices')
-        key = key[isrep[v2]]
-        v2 = v2[isrep[v2]]
-        del cand
-    o = np.argsort(key, kind='stable')
-    v2, key = v2[o], key[o]
-    assert (np.diff(key) > 0).all()
-    nv = len(v2)
-    num = np.full(nverts, -1, dtype=np.int64)
-    num[v2] = np.arange(nv)
-    hv = d[v2]
-    C = max(0, int((-d[vt == 4]).max()))
-
-    # successors of the numbered vertices (sorted by letter), and of the '1' vertices
-    e2 = (vt[s] == 3) | (vt[s] == 4)
-    if SYM:
-        e2 &= isrep[s]
-        es, ec, ej = num[s[e2]], c[e2].astype(np.int64), 4 * num[repv[t[e2]]] + tbest[t[e2]]
-        assert (num[repv[t[e2]]] >= 0).all()
+    if STREAM:
+        R1, first_lists, key, hv, deg, E, C, nv = stream_graph(W_, tab, phiD, D, cplL if CPL else None,
+                                                               (ss, sv) if SYM else None, TOP, BOT)
+        R1keys = sorted(R1)
     else:
-        es, ec, ej = num[s[e2]], c[e2].astype(np.int64), num[t[e2]]
-    assert (ej >= 0).all()
-    oe = np.lexsort((ec, es))
-    es, ec, ej = es[oe], ec[oe], ej[oe]
-    deg = np.bincount(es, minlength=nv)
-    E = ec + 64 * ej
-    log(f'{nv} numbered vertices, {len(E)} edges, max degree {int(deg.max())}, C {C}')
+        os.environ['PRODUCT_NOTRIM'] = '1'
+        PA = S.build_product_arrays(W_, sk)
+        log(f'{len(W_)} windows, K {K}, {PA.nverts} vertices, {len(PA.src)} edges')
+        nverts = PA.nverts
+        if SYM:
+            ts, tv = SY.vertex_maps(PA, ss, sv)
+        # potentials: shortest paths from the start (eta = 0), as strips.lean_form
+        st = PA.kind == 0                        # (int32 indices: the A3 product has 1.5e9 edges)
+        s, t, c = PA.src[st], PA.dst[st], PA.c[st]
+        chi = PA.chi[st].astype(np.int64)
+        w = phiD[PA.kk[st], BOT[c]] - phiD[PA.k[st], TOP[c]] - np.where(chi != 127, chi * D, 0)
+        if CPL:   # the window edge (a, b, d) also reads -cpl(a, b, d) (TabCert2C.xC)
+            sv_ = s
+            lk_ = (PA.va[sv_].astype(np.int64) << 12) | (PA.vb[sv_].astype(np.int64) << 6) | c.astype(np.int64)
+            w = w - np.where(chi != 127, cplL[lk_], 0)
+            del lk_, sv_
+        del chi, st
+        for a in ('src', 'dst', 'kind', 'k', 'kk', 'c', 'chi'):
+            setattr(PA, a, None)
+        # (2026-12-11) BF_CACHE: the distances survive a killed job (A3: 75 min of sweeps), keyed by the
+        # graph size and the scale D; the asserts below recheck them against the edges
+        cache = os.environ.get('BF_CACHE')
+        tag = np.array([len(PA.vtype), len(s), D], dtype=np.int64)
+        d = None
+        if cache and os.path.exists(cache):
+            zc = np.load(cache)
+            if np.array_equal(zc['tag'], tag):
+                d = zc['d']
+                log(f'Bellman-Ford: distances from {cache}')
+        if d is None:
+            d = bellman_ford(len(PA.vtype), s, t, w)
+            if cache:
+                np.savez(cache + '.tmp.npz', d=d, tag=tag)
+                os.replace(cache + '.tmp.npz', cache)
+        vt = PA.vtype
+        assert (d[vt >= 2] < INF).all()
+        assert (d[s] + w >= d[t]).all()
+        del w
 
-    v1 = np.flatnonzero(vt == 2)
-    R1 = {(int(PA.va[v]), int(PA.vk[v]), int(PA.vkk[v])): int(d[v]) for v in v1}
-    vid1 = {(int(PA.va[v]), int(PA.vk[v]), int(PA.vkk[v])): int(v) for v in v1}
-    for d0 in range(64):                     # first letters that begin no window: start weight only
-        k0, kk0 = int(tab[0, TOP[d0]]), int(tab[0, BOT[d0]])
-        if k0 >= 0 and kk0 >= 0:
-            R1.setdefault((d0, k0, kk0), int(phiD[0, BOT[d0]] - phiD[0, TOP[d0]]))
-    R1keys = sorted(R1)
-    e1 = vt[s] == 2
-    firsts = {}
-    for sv_, cv, tv_ in zip(s[e1].tolist(), c[e1].astype(np.int64).tolist(), t[e1].tolist()):
-        firsts.setdefault(sv_, []).append((cv, int(4 * num[repv[tv_]] + tbest[tv_]) if SYM else int(num[tv_])))
-    first_lists = [sorted(firsts.get(vid1.get(r, -1), [])) for r in R1keys]
+        # numbering of the vertices after two letters by their key
+        v2 = np.flatnonzero((vt == 3) | (vt == 4))
+        f = (vt[v2] == 4).astype(np.uint64)
+        key = ((f << np.uint64(60)) | (PA.va[v2].astype(np.uint64) << np.uint64(54))
+               | (PA.vb[v2].astype(np.uint64) << np.uint64(48)) | (PA.vk[v2].astype(np.uint64) << np.uint64(24))
+               | PA.vkk[v2].astype(np.uint64))
+        if SYM:
+            # one vertex per orbit, the least key; every edge names its target's representative and the
+            # group element t (act t = S^(t & 1) V^(t >> 1)) carrying the target to it
+            keyv = np.zeros(nverts, dtype=np.uint64)
+            keyv[v2] = key
+            assert (d[ts] == d).all() and (d[tv] == d).all()
+            cand = np.stack([np.arange(nverts), ts, tv, ts[tv]])          # act 0, 1, 2, 3
+            tbest = np.argmin(keyv[cand], axis=0)
+            repv = cand[tbest, np.arange(nverts)]
+            isrep = np.zeros(nverts, dtype=bool)
+            isrep[v2] = repv[v2] == v2
+            log(f'SYM: {int(isrep.sum())} representatives of {len(v2)} vertices')
+            key = key[isrep[v2]]
+            v2 = v2[isrep[v2]]
+            del cand
+        o = np.argsort(key, kind='stable')
+        v2, key = v2[o], key[o]
+        assert (np.diff(key) > 0).all()
+        nv = len(v2)
+        num = np.full(nverts, -1, dtype=np.int64)
+        num[v2] = np.arange(nv)
+        hv = d[v2]
+        C = max(0, int((-d[vt == 4]).max()))
+
+        # successors of the numbered vertices (sorted by letter), and of the '1' vertices
+        e2 = (vt[s] == 3) | (vt[s] == 4)
+        if SYM:
+            e2 &= isrep[s]
+            es, ec, ej = num[s[e2]], c[e2].astype(np.int64), 4 * num[repv[t[e2]]] + tbest[t[e2]]
+            assert (num[repv[t[e2]]] >= 0).all()
+        else:
+            es, ec, ej = num[s[e2]], c[e2].astype(np.int64), num[t[e2]]
+        assert (ej >= 0).all()
+        oe = np.lexsort((ec, es))
+        es, ec, ej = es[oe], ec[oe], ej[oe]
+        deg = np.bincount(es, minlength=nv)
+        E = ec + 64 * ej
+        log(f'{nv} numbered vertices, {len(E)} edges, max degree {int(deg.max())}, C {C}')
+
+        v1 = np.flatnonzero(vt == 2)
+        R1 = {(int(PA.va[v]), int(PA.vk[v]), int(PA.vkk[v])): int(d[v]) for v in v1}
+        vid1 = {(int(PA.va[v]), int(PA.vk[v]), int(PA.vkk[v])): int(v) for v in v1}
+        for d0 in range(64):                     # first letters that begin no window: start weight only
+            k0, kk0 = int(tab[0, TOP[d0]]), int(tab[0, BOT[d0]])
+            if k0 >= 0 and kk0 >= 0:
+                R1.setdefault((d0, k0, kk0), int(phiD[0, BOT[d0]] - phiD[0, TOP[d0]]))
+        R1keys = sorted(R1)
+        e1 = vt[s] == 2
+        firsts = {}
+        for sv_, cv, tv_ in zip(s[e1].tolist(), c[e1].astype(np.int64).tolist(), t[e1].tolist()):
+            firsts.setdefault(sv_, []).append((cv, int(4 * num[repv[tv_]] + tbest[tv_]) if SYM else int(num[tv_])))
+        first_lists = [sorted(firsts.get(vid1.get(r, -1), [])) for r in R1keys]
 
     # tables
     trip = {}

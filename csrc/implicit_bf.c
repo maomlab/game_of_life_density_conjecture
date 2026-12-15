@@ -18,6 +18,9 @@
    state 0 = start); PHI (int64 D, then int64 K*16 phiD); optional BX (262144 bytes, bonus windows) and
    bonus scale b.  Coupled certificates (2026-12-14): env IMPLICIT_WX = file of 2^18 int64 indexed like WL,
    the whole window term of the weight (D chi - D eta + sum_T [g_T(T w) - g_T(w)], all times D), replacing D chi'.
+   Env IMPLICIT_DUMP = file (2026-12-15): on certification, every reachable vertex as (uint64 key, int64 h),
+   unsorted, for search/strip_lean_export3.py STREAM=1 (h is the least fixed point >= 0, so it is invariant
+   under any symmetry of the weighted graph).
    usage: implicit_bf WL TAB PHI MAX_SWEEPS [BX b]
    exit 0 = certified (fixed point), 1 = no fixed point within MAX_SWEEPS, 2 = error. */
 #include <stdint.h>
@@ -206,6 +209,20 @@ int main(int argc, char **argv) {
             for (uint64_t s = 0; s < CAP; s++) if (KEYS[s] != EMPTY) { if (H[s] > mx) mx = H[s]; if (H[s] < mn) mn = H[s]; }
             fprintf(stderr, "fixed point after %ld sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED "
                     "(h in [%lld, %lld]) (%.0fs)\n", sw, (long long)mn, (long long)mx, now() - t0);
+            if (getenv("IMPLICIT_DUMP")) {   /* (2026-12-15) the fixed point, for the streaming Lean exporter */
+                FILE *g = fopen(getenv("IMPLICIT_DUMP"), "wb");
+                if (!g) { fprintf(stderr, "cannot write %s\n", getenv("IMPLICIT_DUMP")); return 2; }
+                uint64_t nd = 0;
+                for (uint64_t s = 0; s < CAP; s++)
+                    if (KEYS[s] != EMPTY) {
+                        if (fwrite(&KEYS[s], 8, 1, g) != 1 || fwrite(&H[s], 8, 1, g) != 1) {
+                            fprintf(stderr, "short write to %s\n", getenv("IMPLICIT_DUMP")); return 2;
+                        }
+                        nd++;
+                    }
+                fclose(g);
+                fprintf(stderr, "dumped %llu (key, h) pairs to %s\n", (unsigned long long)nd, getenv("IMPLICIT_DUMP"));
+            }
             printf("CERTIFIED sweeps %ld\n", sw);
             return 0;
         }
