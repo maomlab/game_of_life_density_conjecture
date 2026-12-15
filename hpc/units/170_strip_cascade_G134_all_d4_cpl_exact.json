@@ -1,0 +1,29 @@
+{
+ "id": "strip-cascade-G134-all-d4-cpl-exact",
+ "kind": "strip-union",
+ "why": "(2026-12-15, ROADMAP item 11; CONDITIONAL: submit only if unit 168 certifies G's own coupled cascade at depth 4 and unit 169 puts G's cascade on all windows at depth 2 well below the 69's 0.0178313) The candidate certificate for the whole conjecture on G's skeleton: the nested cascade of the 134 ground-state classes (total, sound on every window set) at depth 4, read on all 3 103 admissible classes, coupled (COUPLE_C), exact eta = 0 by the folded lean eps3 pipeline. The 69's cascade does not close here (unit 163: phase 1 diverged; all-window values level off near 0.017) because it gives no depth on G minus 69 (unit 166: 0.0035 at depth 3 on G's windows). Size: G's cascade is 4.3x the 69's on all windows at depth 2 (32.2M against 7.4M rows), so ~3e9 product edges, ~7.5e8 folded rows, ~4e9 nonzeros: ~330 GB host (unit 163: 81 GB for 7.5e8 edges) and one H200. Unit 163's phase 1 ran ~0.09 s an iteration at a quarter of this size. One job, not resumable.",
+ "params": {
+  "base_classes": "hpc/units/data/all_admissible_3103.json",
+  "base_cert": "results/local/S69_depth4_exact_certificate.npz",
+  "group": "",
+  "name": "cascade_G134_all_d4_cpl",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "eps3": true,
+  "lean_fold": true,
+  "depth": 4,
+  "cascade_classes": "hpc/units/data/G134_classes.json",
+  "couple": true
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 600,
+  "hours": 24
+ }
+}
