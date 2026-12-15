@@ -3912,3 +3912,21 @@ the 69's cascade (does it reproduce the floor?) and with G's cascade (does a ske
   (~600 vertices a run): `implicit_cap` in `strip-bf-check` and `strip-lean-export` units.
 - Units `171` (check of `170`, 2³² slots) and `172` (streamed orbit export of `170`) are written; both wait on
   `170`, which waits on `167`–`169`.
+
+### Units 167–169: G's cascade does not remove the mixing floor (2026-12-15)
+
+- `167` (the 69's coupled cascade on G's windows, depth 4, exact): **no η = 0 point**. eps3 phase 1 stayed
+  at min slack −0.06 and KKT ~20 for 8 chunks (65 536 iterations; feasible runs: KKT ~2 → ~0.2, slack
+  ~−10⁻² → ~−10⁻³), phase 2 diverged (KKT 10¹⁹). So mixing with G minus 69 still costs at depth 4 under
+  the 69's skeleton (depth 3: 0.0068 against 0.0033 own).
+- `169` job 1 (G's coupled cascade on all windows, depth 2; 32.2 M cycle rows): **η ≈ 0.015774** (PDHG,
+  KKT 4·10⁻⁷, primal/dual agree to 2·10⁻⁷; still running at the sync). Against G's own 0.00966 the gap is
+  0.0061; the 69's cascade had 0.017831 against 0.010941 (gap 0.0069). Depth on G minus 69 removes ~12 %
+  of the mixing gap: **the floor comes from the classes outside G**. Unit `170` is not submitted.
+- `168` (G's own cascade, depth 4, exact): phase 1 KKT 8.1 / 6.7 / 8.5, min slack −1.4·10⁻² / −3.7·10⁻³ /
+  −4.0·10⁻³ (a feasible profile); every phase-2 round ends at the iteration limit with KKT ~10⁻⁷ against
+  tol2 = 10⁻⁹, **band 0, min slack −10⁻¹⁵ on C**, and the driver discarded such points (only a converged
+  phase 2 was tested on all rows) and looped. Fixed in `search/strip_eps3.py`: an unconverged phase-2
+  point with band 0 is tested on every row (|T^ residual| < 0.05 eps2, slack off T^ > 0.9 eps2); tested on
+  G minus 69 at depth 3 with the phase-2 limit forced to 500 iterations (KKT 3·10⁻⁷: accepted, exact η = 0).
+  `168` to be cancelled and resubmitted after a pull.

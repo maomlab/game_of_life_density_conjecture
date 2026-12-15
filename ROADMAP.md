@@ -708,6 +708,12 @@ proximity spectrum is short.
         representatives by key arithmetic, edges regenerated per representative. To be built once `169`
         says `170` is worth running. Units `155` and `157` were cancelled before starting (sacct, elapsed 0);
         not resubmitted: W* is off the main line and lh2500 is full with `167`–`169`.
+      - **Result of `167`–`169` (2026-12-15): G's cascade does not remove the floor.** `169`: G's cascade on all
+        windows at depth 2 is η ≈ 0.01577 against its own 0.00966 (gap 0.0061; the 69's: 0.01783 against
+        0.01094, gap 0.0069), so depth on G minus 69 removes ~12 % of the mixing gap and the floor comes from
+        the classes outside G. `167`: the 69's cascade has no η = 0 point on G's windows at depth 4. `170` is
+        **not submitted**. `168` (G's own cascade at depth 4) looked feasible but the eps3 driver discarded
+        clean unconverged phase-2 points; fixed, to be resubmitted. Next: item 12.
       - **Lean side ready for a large coupled certificate (2026-12-15)**: `GolDensity/StripSymC.lean`
         (`vertOKSC`, `cplSymOK`, `edges_of_symC`, `density_sym`; standard axioms) checks one product vertex
         per orbit of {1, S, V, SV} with the coupling verified invariant under the letter maps; the exporter

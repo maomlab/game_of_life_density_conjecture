@@ -1,0 +1,64 @@
+[       0s] unit strip-cascade-S69-G134-d4-cpl-exact (strip-union) started
+[       0s] job deadline in 12.0 h
+[      25s] cascade: 871846 (letters, run) vertices on the top stream
+[      26s] cascade: 871846 (letters, run) vertices on the bottom stream
+[      26s] cascade depth 4 nested: 213122 runs (213121 expanded), joint states per depth [916, 3057, 14311, 35472]
+[      29s] CASCADE /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units/data/S69_classes.json depth 4: K 213122
+[      29s] 0 classes, 1575 windows, K 213122: 0 states with one old partner (25s)
+[      29s] carried-over phi: exact eta = 0 False (25s)
+[     140s] COUPLE_C: 321 coupling unknowns on 1575 windows (134 D4 x swap orbits, 455 swap/vflip orbits)
+[     140s] restricted LP (1751652 free letter potentials): skipped (136s)
+[     148s]   SCC_ONLY: 94568288 of 109142191 edges on cycles
+[     212s]   LEAN_FOLD: 23669688 folded edge rows of 94568288 kept, 4133450 columns
+[     224s]   SYM (lean): {'nvar': 16501453, 'nred': 4133450, 'rows': 94568289, 'rows_red': 23669689, 'phi_zero': 608, 'psi_zero': 227}; folded LP 132129875 nonzeros, int32/float32 (220s)
+[     229s] [eps3       5s] 23669689 folded rows, 4078733 free columns, 132129875 nonzeros; storage torch.int32 / torch.float32
+[     380s] [eps3     156s] phase 1: 8192 iterations, KKT 1.81e+01; 1282270 rows with slack < 100 eps (min slack -6.6e-02)
+[    1069s] [eps3     844s] phase 2 (round 0): 500000 iterations, KKT 1.04e-07 on 1282270 rows (+1282270) x 1668006 columns; T^ 2920 rows, band 0, min slack -2.4e-10
+[    1966s] [eps3    1741s] phase 3: 50000 iterations, KKT 2.29e+07; max |T^ residual| 3.46e+01 eps, min slack off T^ -631.267 eps
+[    1966s] [eps3    1741s] phase 3 did not converge: C probably misses part of T; phase 1 continues (8192 -> 16384)
+[    2117s] [eps3    1893s] phase 1: 16384 iterations, KKT 1.35e+01; 1338308 rows with slack < 100 eps (min slack -6.3e-02)
+[    2838s] [eps3    2613s] phase 2 (round 0): 500000 iterations, KKT 2.59e-04 on 1502721 rows (+220451) x 1861880 columns; T^ 4335 rows, band 0, min slack -8.1e-10
+[    3738s] [eps3    3514s] phase 3  pdhg it   49984  kkt 1.08e+09  primal 0.000000000  dual 49727091366.411651611  pres 3.1e-01 dres 1.1e+09  eta 1.15e+00 omega 3.72e+08  restarts 14  0.018s/it  901s
+[    3740s] [eps3    3515s] phase 3: 50000 iterations, KKT 1.60e+09; max |T^ residual| 1.55e+02 eps, min slack off T^ -640.263 eps
+[    3740s] [eps3    3515s] phase 3 did not converge: C probably misses part of T; phase 1 continues (16384 -> 24576)
+[    3893s] [eps3    3669s] phase 1: 24576 iterations, KKT 2.34e+01; 1431968 rows with slack < 100 eps (min slack -6.1e-02)
+[    4694s] [eps3    4470s] phase 2 (round 0): 500000 iterations, KKT 2.00e+12 on 1680543 rows (+177822) x 2012022 columns; T^ 968840 rows, band 49030, min slack -3.0e-02
+[    5595s] [eps3    5371s] phase 3  pdhg it   49856  kkt 2.58e+05  primal 0.000000000  dual 18177469.723722581  pres 3.9e-01 dres 2.6e+05  eta 1.27e+00 omega 9.30e+04  restarts 14  0.018s/it  901s
+[    5599s] [eps3    5374s] phase 3: 50000 iterations, KKT 3.84e+05; max |T^ residual| 5.97e+02 eps, min slack off T^ -115.644 eps
+[    5599s] [eps3    5374s] phase 3 did not converge: C probably misses part of T; phase 1 continues (24576 -> 32768)
+[    5752s] [eps3    5527s] phase 1: 32768 iterations, KKT 2.67e+01; 1576483 rows with slack < 100 eps (min slack -6.0e-02)
+[    6658s] [eps3    6433s] phase 2  pdhg it  497664  kkt 1.15e+13  primal 3.697613068  dual 16108388289572514.000000000  pres 2.6e-01 dres 1.1e+13  eta 1.12e+00 omega 1.34e+13  restarts 19  0.002s/it  905s
+[    6662s] [eps3    6438s] phase 2 (round 0): 500000 iterations, KKT 1.74e+13 on 1866641 rows (+186098) x 2164415 columns; T^ 828499 rows, band 444782, min slack -5.5e-02
+[    7563s] [eps3    7338s] phase 3  pdhg it   49472  kkt 2.56e+05  primal 0.000000000  dual 16744625.675197352  pres 3.7e-01 dres 2.6e+05  eta 1.30e+00 omega 9.65e+04  restarts 14  0.018s/it  901s
+[    7573s] [eps3    7349s] phase 3: 50000 iterations, KKT 3.84e+05; max |T^ residual| 5.74e+02 eps, min slack off T^ -63.424 eps
+[    7573s] [eps3    7349s] phase 3 did not converge: C probably misses part of T; phase 1 continues (32768 -> 40960)
+[    7727s] [eps3    7503s] phase 1: 40960 iterations, KKT 2.76e+01; 1700308 rows with slack < 100 eps (min slack -6.1e-02)
+[    8634s] [eps3    8409s] phase 2  pdhg it  429504  kkt 3.10e+12  primal -1.090528258  dual 2020716549108573696.000000000  pres 2.8e-01 dres 3.1e+12  eta 1.19e+00 omega 1.25e+16  restarts 20  0.002s/it  906s
+[    8781s] [eps3    8557s] phase 2 (round 0): 500000 iterations, KKT 3.67e+18 on 2030940 rows (+164299) x 2288610 columns; T^ 34767 rows, band 5487, min slack -2.2e-01
+[    9675s] [eps3    9450s] phase 3: 50000 iterations, KKT 9.78e+06; max |T^ residual| 5.95e+02 eps, min slack off T^ -42.745 eps
+[    9675s] [eps3    9450s] phase 3 did not converge: C probably misses part of T; phase 1 continues (40960 -> 49152)
+[    9828s] [eps3    9603s] phase 1: 49152 iterations, KKT 2.32e+01; 1784261 rows with slack < 100 eps (min slack -6.2e-02)
+[   10735s] [eps3   10510s] phase 2  pdhg it  452800  kkt 1.08e+14  primal -2.047026158  dual 20351000299859712409600.000000000  pres 2.9e-01 dres 1.1e+14  eta 1.19e+00 omega 2.65e+19  restarts 20  0.002s/it  906s
+[   10828s] [eps3   10604s] phase 2 (round 0): 500000 iterations, KKT 1.89e+19 on 2173651 rows (+142711) x 2390649 columns; T^ 35761 rows, band 3450, min slack -2.2e-01
+[   11730s] [eps3   11505s] phase 3  pdhg it   49792  kkt 1.79e+07  primal 0.000000000  dual 1264180117.574973106  pres 2.9e-01 dres 1.8e+07  eta 1.08e+00 omega 1.26e+07  restarts 14  0.018s/it  901s
+[   11734s] [eps3   11510s] phase 3: 50000 iterations, KKT 2.86e+07; max |T^ residual| 5.91e+02 eps, min slack off T^ -20.302 eps
+[   11734s] [eps3   11510s] phase 3 did not converge: C probably misses part of T; phase 1 continues (49152 -> 57344)
+[   11888s] [eps3   11664s] phase 1: 57344 iterations, KKT 2.14e+01; 1841450 rows with slack < 100 eps (min slack -6.3e-02)
+[   12795s] [eps3   12571s] phase 2  pdhg it  427008  kkt 7.21e+14  primal -3.106961266  dual 80700113538246810533888.000000000  pres 2.9e-01 dres 7.2e+14  eta 1.19e+00 omega 1.37e+20  restarts 20  0.002s/it  907s
+[   12951s] [eps3   12726s] phase 2 (round 0): 500000 iterations, KKT 9.77e+19 on 2283682 rows (+110031) x 2469289 columns; T^ 36799 rows, band 4569, min slack -2.2e-01
+[   13846s] [eps3   13621s] phase 3: 50000 iterations, KKT 2.11e+07; max |T^ residual| 5.99e+02 eps, min slack off T^ -17.160 eps
+[   13846s] [eps3   13621s] phase 3 did not converge: C probably misses part of T; phase 1 continues (57344 -> 65536)
+[   13999s] [eps3   13774s] phase 1: 65536 iterations, KKT 2.06e+01; 1831391 rows with slack < 100 eps (min slack -6.4e-02)
+[   14906s] [eps3   14682s] phase 2  pdhg it  426752  kkt 5.77e+15  primal -3.606900987  dual 80631001904333914636288.000000000  pres 2.9e-01 dres 5.8e+15  eta 1.19e+00 omega 3.84e+20  restarts 20  0.002s/it  907s
+[   15060s] [eps3   14836s] phase 2 (round 0): 500000 iterations, KKT 2.74e+20 on 2381483 rows (+97801) x 2535891 columns; T^ 76300 rows, band 116783, min slack -2.2e-01
+[   15961s] [eps3   15736s] phase 3  pdhg it   49536  kkt 3.61e+07  primal 0.000000000  dual 4560733225.289676666  pres 2.9e-01 dres 3.6e+07  eta 1.20e+00 omega 6.39e+07  restarts 13  0.018s/it  900s
+[   15970s] [eps3   15746s] phase 3: 50000 iterations, KKT 5.90e+07; max |T^ residual| 6.14e+02 eps, min slack off T^ -10.153 eps
+[   15970s] [eps3   15746s] phase 3 did not converge: C probably misses part of T; phase 1 continues (65536 -> 73728)
+[   15970s] Traceback (most recent call last):
+[   15970s]   File "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/search/strip_group_cert.py", line 336, in <module>
+[   15970s]     xr_, Tf_, info_e = strip_eps3.solve(A_r, b_r, lo_r, hi_r, eps=float(os.environ['EPS_INTERIOR']),
+[   15970s]                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[   15970s]   File "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/search/strip_eps3.py", line 144, in solve
+[   15970s]     raise RuntimeError(f'eps3: no rounding-ready point after {it1} phase 1 iterations')
+[   15970s] RuntimeError: eps3: no rounding-ready point after 65536 phase 1 iterations
+[   15972s] unit finished: ok = True, complete = True (15972s)
