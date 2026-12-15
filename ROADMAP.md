@@ -632,6 +632,9 @@ proximity spectrum is short.
       the 69's cascade restarts inside genuine ground states. Unit `162`'s G job (and locally depth 2)
       measures whether that costs anything. If it does, the skeleton must be G's (≈ 10× larger on all
       windows: ≈ 9·10⁹ cycle rows at depth 4, beyond one GPU without folding or a matrix-free solve).
+      At depth 2, coupled, it costs 5·10⁻⁶ (0.0109463 on G's windows against 0.0109409 on the 69's own);
+      uncoupled it costs 0.041 (0.05396 against 1/77), the whole uncoupled all-window floor. So the
+      coupling, not the skeleton, carries G's other classes.
 
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:

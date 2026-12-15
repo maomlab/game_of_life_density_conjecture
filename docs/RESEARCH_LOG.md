@@ -152,8 +152,12 @@ classes, as for the plain certificate's genuine bands.
   G's windows, coupled, depth 2: η = 0.0109463 (KKT 9.8·10⁻⁸, primal 0.0109463, dual 0.0109462; 691 371
   rows, 151 855 columns; dual mass on 121 classes; `search/strip_coupled_eta.py`, local PDHG 2.1 h).
   On the 69's own windows the coupled value is 0.0109409. So the restarts inside mixed ground states cost
-  5·10⁻⁶ here (0.05 %), where reading all 3 103 classes cost 0.007 at depth 1. The uncoupled pair (against
-  1/77) is running. Unit `162`'s G job asks the same at depth 4, where the own value is 0.
+  5·10⁻⁶ here (0.05 %), where reading all 3 103 classes cost 0.007 at depth 1. Uncoupled, the same LP is
+  η = 0.0539621 (KKT 8.5·10⁻⁸; dual mass on 12 classes, 07239 of the 69 and 11 of G's other classes:
+  0e472, 2db6d, 1cee7, 0da6d, 15aad, ...), against 1/77 on the 69's own windows and ≈ 0.054 on all 3 103
+  classes. So the uncoupled all-window floor at depth 2 comes already from G's other 66 classes, and the
+  coupling removes it there almost entirely. Coupling is needed inside G, not only outside it. Unit
+  `162`'s G job asks the same at depth 4, where the own value is 0.
 - **Unit `159` finished** (ingested; the third job cancelled on the cluster once its value had settled).
   The 69's cascade on its own windows at depth 4: η = 3.1·10⁻⁸ uncoupled (KKT 4.9·10⁻⁸), 5.7·10⁻⁸
   coupled. On the 559-class set (the 69, the 468 and the 29 phase classes) at depth 3, uncoupled:
