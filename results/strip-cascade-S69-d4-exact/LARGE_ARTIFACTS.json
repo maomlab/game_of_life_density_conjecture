@@ -1,0 +1,20 @@
+[
+ {
+  "file": "cascade_S69_d4.npz",
+  "bytes": 289191654,
+  "sha256": "90ca40ce7cc5d55dc950547bec4f59867da25a1ec2f94e20f3002664be07ba4c",
+  "location": "/Users/maom/opt/game_of_life_density_conjecture/runs/strip-cascade-S69-d4-exact/cascade_S69_d4.npz"
+ },
+ {
+  "file": "cascade_S69_d4_exact.npz",
+  "bytes": 5850239,
+  "sha256": "3d46684e98b5dbb9b8ba54d626053806d21640e704acad03286eed1a758704dc",
+  "location": "/Users/maom/opt/game_of_life_density_conjecture/runs/strip-cascade-S69-d4-exact/cascade_S69_d4_exact.npz"
+ },
+ {
+  "file": "cascade_S69_d4_lpx.npy",
+  "bytes": 98255952,
+  "sha256": "120f4b32697fe16962287967d126976ea187f633fb45e5f656c80f0c75094b82",
+  "location": "/Users/maom/opt/game_of_life_density_conjecture/runs/strip-cascade-S69-d4-exact/cascade_S69_d4_lpx.npy"
+ }
+]

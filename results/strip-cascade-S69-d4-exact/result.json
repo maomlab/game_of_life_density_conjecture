@@ -1,0 +1,70 @@
+{
+ "unit": {
+  "id": "strip-cascade-S69-d4-exact",
+  "kind": "strip-union",
+  "why": "(2026-12-14) Unit 159: the 69's nested cascade (search/strip_cascade_skel.py: the 69's extension skeleton at every depth 1..4, nested total restarts) on the 69's own windows has PDHG eta = 3.1e-8 at KKT 4.9e-8 (56M cycle rows), where the restart product has 0.00104 and the hybrid an exact fake 0.0154699. This unit makes that exact: the eta = 0 LP on the cascade product by the eps3 pipeline (as units 103/112, one twentieth of their size) and exact rounding. An exact certificate shows the cascade loses nothing against the plain depth-4 skeleton on the sector's own windows, while it stays sound on every window set (restarts instead of rejections): the skeleton a single certificate on all windows can carry. One job, not resumable.",
+  "params": {
+   "base_classes": "hpc/units/data/S69_classes.json",
+   "base_cert": "results/local/S69_depth4_exact_certificate.npz",
+   "group": "",
+   "name": "cascade_S69_d4",
+   "fallback": "center",
+   "skip_restricted": true,
+   "skip_carry": true,
+   "scc_only": true,
+   "sym": true,
+   "series": 0,
+   "eps3": true,
+   "depth": 4,
+   "cascade_classes": "hpc/units/data/S69_classes.json",
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797343340.0,
+   "_job_seconds": 43197.72825574875
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 16,
+   "mem_gb": 250,
+   "hours": 12
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-15T02:02:22Z",
+  "slurm_job": "28329009",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "1428b4c396fa049487594168f863d86ab4b051a7",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "returncode": 0,
+  "certified": true,
+  "exact": "cascade_S69_d4_exact.npz",
+  "classes": "cascade_S69_d4_classes.json",
+  "tail": [
+   "  mod-p elimination: 100000 pivots, max row 563 (4s)",
+   "  mod-p elimination: 105000 pivots, max row 563 (4s)",
+   "  mod-p elimination: 110000 pivots, max row 563 (4s)",
+   "  mod-p elimination: 115000 pivots, max row 563 (4s)",
+   "rank 119895 (h pivots 116218, phi pivots 3677); max row length 563 (19s)",
+   "exact solve done: common denominator 2^25.0; max |change| on T^ letters 9.75e-07 (35s)",
+   "round 0: |T^| = 145147; EXACT slack 0 = 0.000e+00 (target 0; certified True) (39s)",
+   "EXACT certificate with eta = 0 found and saved"
+  ]
+ },
+ "seconds": 307.89244174957275
+}

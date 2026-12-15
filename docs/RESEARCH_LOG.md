@@ -158,6 +158,14 @@ classes, as for the plain certificate's genuine bands.
   classes. So the uncoupled all-window floor at depth 2 comes already from G's other 66 classes, and the
   coupling removes it there almost entirely. Coupling is needed inside G, not only outside it. Unit
   `162`'s G job asks the same at depth 4, where the own value is 0.
+- **Unit `161`: the 69's cascade is exact at depth 4 on the 69's own windows.** The eps3 pipeline (SYM,
+  56.2 M cycle rows folded to 14.1 M; phase 1 + 2 in 92 s on an H200) and the exact rounding (145 147
+  tight edges, 139 136 h and 17 622 φ unknowns, rank 119 895, D = 2²⁵) give η = 0 exactly, certified by
+  `cycle_mean` in round 0; 308 s in all. So the cascade loses nothing against the plain depth-4 skeleton
+  there, while it stays sound on every window set. The certificate is `results/local/S69_cascade_d4_exact.npz`
+  (5.9 MB); the independent check (`implicit_bf`, 10.8 M vertices, 56.2 M step edges) is running.
+- **Unit `162`, first jobs.** The 69's cascade on its own windows at depth 3: η = 0.0055866 uncoupled
+  (= 1/179, the plain value), ≈ 0.003297 coupled (KKT 7·10⁻⁷, still running at the sync).
 - **The coupling in the folded exact pipeline (C-b at scale).** By D4 averaging, the coupling terms
   Σ_T g_T(Tw) − g_T(w) range over exactly the window functions c with zero sum on every D4 orbit. The
   SYM folding (generation swap, vertical flip) keeps the LP invariant when c is constant on the orbits
