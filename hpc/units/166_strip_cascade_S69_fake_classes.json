@@ -1,0 +1,42 @@
+{
+ "kind": "strip-coupled-eta",
+ "id": "strip-cascade-S69-fake-classes",
+ "params": {
+  "jobs": [
+   {
+    "key": "s69-cascade-all-d2-coupled",
+    "depth": 2,
+    "env": {
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES": "1",
+     "DUAL_CLASSES_OUT": "out:classes_all_d2.json",
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   },
+   {
+    "key": "s69-cascade-G134-d3-coupled",
+    "depth": 3,
+    "env": {
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES": "1",
+     "DUAL_CLASSES_OUT": "out:classes_G134_d3.json",
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 200,
+  "hours": 6
+ },
+ "why": "(2026-12-15) The 69's coupled cascade does not close on all windows: unit 162 gives 0.01709 at depth 3 on all 3 103 classes against 0.00330 on the 69's own windows (depth 1: 0.02069 against 2/145), so unit 163 has no eta = 0 point. The depth-1 fake is 75% 69 windows, 17% G minus 69, 8% outside G (552 classes thinly); the 69 plus its 13 heaviest outside classes cost 0.0047 at depth 1 and exactly 0 at depth 2 (local proxy: 1/54 -> 0.0109409 = own). So the depth-3 gap comes from other classes. Jobs (with the share of the fake on the 69 / G minus 69 / outside G and every class's share in out:classes_*.json): (1) all windows at depth 2 (7.4M rows, minutes): which classes carry the gap at depth 2; (2) G's windows at depth 3 (~7M rows): does mixing with G's other 66 classes cost anything at depth 3 (at depth 2 it costs 5e-6). Unit 162's depth-3 all-window dual classes come from that unit. Approximate values."
+}

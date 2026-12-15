@@ -299,6 +299,20 @@ def main():
                 cnt[int(c_)] += float(d_)
         print(f'dual mass {tot:.4g} on {sum(1 for _ in cnt)} classes: '
               + ', '.join(f'{k:05x}:{v / tot:.3f}' for k, v in cnt.most_common(40)), flush=True)
+        # (2026-12-15) the split between the 69, G's other classes and the classes outside G, and with
+        # DUAL_CLASSES_OUT every class's share (JSON {hex: share})
+        cat_ = {}
+        for nm_, f_ in (('S69', 'S69_classes.json'), ('G134', 'G134_classes.json')):
+            fp_ = os.path.join(ROOT, 'hpc/units/data', f_)
+            if os.path.exists(fp_):
+                cat_[nm_] = {int(c) for c in json.load(open(fp_))}
+        if len(cat_) == 2:
+            sh = {'S69': 0.0, 'G minus 69': 0.0, 'outside G': 0.0}
+            for k, v in cnt.items():
+                sh['S69' if k in cat_['S69'] else 'G minus 69' if k in cat_['G134'] else 'outside G'] += v / tot
+            print('dual mass by set: ' + ', '.join(f'{k} {v:.4f}' for k, v in sh.items()), flush=True)
+        if os.environ.get('DUAL_CLASSES_OUT'):
+            json.dump({f'{k:05x}': v / tot for k, v in cnt.most_common()}, open(os.environ['DUAL_CLASSES_OUT'], 'w'))
 
 
 if __name__ == '__main__':
