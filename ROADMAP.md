@@ -696,6 +696,18 @@ proximity spectrum is short.
         all windows at depth 4 (≈ 3·10⁹) needs ≈ 330 GB of host memory and one H200 (≈ 4·10⁹ folded nonzeros).
       - (c) A Peierls bonus on the outside classes (density ≤ ½ − κ·f_out) is the statement itself, not a
         route to it.
+      - (d) **Unit `170`** (written 2026-12-15, conditional): G's coupled cascade on all windows at depth 4,
+        exact — the candidate certificate for the whole conjecture on G's skeleton. Submit only if `168`
+        certifies and `169`'s all-window depth-2 value is well below the 69's 0.0178313.
+      - **Lean side ready for a large coupled certificate (2026-12-15)**: `GolDensity/StripSymC.lean`
+        (`vertOKSC`, `cplSymOK`, `edges_of_symC`, `density_sym`; standard axioms) checks one product vertex
+        per orbit of {1, S, V, SV} with the coupling verified invariant under the letter maps; the exporter
+        and `strip-lean-export` units take `sym` with `cascade_classes`. Test `Gm69s3`: 2 071 of 6 740
+        vertices, builds, standard axioms — a third of the Lean vertex checks of the plain coupled mode.
+      - **Write-up debt**: `paper/gol_density.tex` was last revised 2026-11-04 and has none of the strip
+        sector programme (the 165-class sector theorem in Lean, the no-69 and no-G bounds, the ground-state
+        set of exactly 134 classes, the cascade). To be written once `167`–`170` settle which route the
+        paper reports.
 
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:
