@@ -691,7 +691,9 @@ proximity spectrum is short.
       - (a′) **Units `167`–`169`** (2026-12-15): unit 166 shows the 69's cascade also pays for G minus 69 at
         depth 3 (G's windows 0.0067956 against own 0.0032972; at depth 2 it was free), so G's cascade is the
         next skeleton: 167 (the 69's cascade on G's windows at depth 4, exact), 168 (G's own cascade at
-        depth 4, exact), 169 (G's cascade on all windows at depth 2, own at depth 3).
+        depth 4, exact), 169 (G's cascade on all windows at depth 2, own at depth 3). Memory: unit 163 peaked
+        at 81 GB for 7.5·10⁸ product edges (~110 bytes an edge in the lean folded pipeline), so G's cascade on
+        all windows at depth 4 (≈ 3·10⁹) needs ≈ 330 GB of host memory and one H200 (≈ 4·10⁹ folded nonzeros).
       - (c) A Peierls bonus on the outside classes (density ≤ ½ − κ·f_out) is the statement itself, not a
         route to it.
 
