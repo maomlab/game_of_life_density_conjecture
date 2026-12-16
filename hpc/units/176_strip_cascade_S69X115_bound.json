@@ -1,0 +1,28 @@
+{
+ "kind": "strip-coupled-eta",
+ "id": "strip-cascade-S69X115-bound",
+ "params": {
+  "jobs": [
+   {
+    "key": "s69x115-cascade-all-d2-coupled-x",
+    "depth": 2,
+    "env": {
+     "METHOD": "hpdhg:3e-7:400000:v",
+     "SAVE_X": "out:s69x115_all_d2_x.npy",
+     "SKEL_CLASSES": "unit:data/S69_x115.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 300,
+  "hours": 16
+ },
+ "why": "(2026-12-16, ROADMAP item 12, side result) A better general bound for period 2. The coupled cascade of the 69 + X115 on all 3 103 classes at depth 2 has eta ~ 0.0148551 (unit 173, settled at KKT 1e-6), i.e. density <= ~0.50743 for every period-2 configuration, against 0.50825 in Lean. This reruns it with SAVE_X (the primal point, 3.19 M columns); search/strip_coupled_exact.py X0= then certifies the eta of the rounded point exactly (cycle mean on 52 M cycle edges), implicit_bf checks it, and the coupled Lean exporter (cascade, SYM, stream) turns it into a theorem: ~2.7 M product vertices, tens of blocks. Approximate until certified."
+}

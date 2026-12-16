@@ -769,8 +769,10 @@ proximity spectrum is short.
       under way. (Correction: the all-window depth-1 extension automaton has K = 112 526 and prunes; it is
       not trivial. Its up × down product, ~4.7 M states on 44 919 windows, is too large for a product graph.)
     - Certified bounds meanwhile: `strip_coupled_exact.py X0=` turns any saved PDHG point into an exact η
-      bound (G's cascade on all windows at depth 2 would give density ≤ 0.5079 for every period-2
-      configuration, against 0.50825 in Lean); worth a Lean export only if the bound improves markedly.
+      bound. Best value in hand: the 69 + X115 cascade on all windows at depth 2, η ≈ 0.0148551, i.e.
+      density ≤ 0.50743 for every period-2 configuration against 0.50825 in Lean. **Unit `176`** reruns it
+      with `SAVE_X`; then X0 certification (52 M cycle edges), `implicit_bf`, and a Lean export of ~2.7 M
+      product vertices (tens of blocks against unit `106`'s 4 216).
 
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:
