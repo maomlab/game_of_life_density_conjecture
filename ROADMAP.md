@@ -759,6 +759,15 @@ proximity spectrum is short.
     - **Unit `174`** (gpu, 24 h; 2026-12-15): the 69 + X20 and 69 + X56 cascades at depth 3, coupled, own and
       all windows. With the 69's cascade, depth 2 → 3 lowered the all-window value by only 0.0007; if it
       now falls by much more, the next unit is the exact depth-4 test (eps3 with its stop rule).
+    - **Result of `173`/`174` (2026-12-16): class addition is collective.** All windows at depth 2:
+      0.01783 / 0.01634 / 0.01566 / ≈ 0.01486 for k = 0 / 20 / 56 / 115; depth 2 → 3 for 69 + X20 only
+      ≈ −0.0005. About −0.001 per doubling of k: not a route to 0.
+    - **Information, not pruning.** On all windows the cascade never rejects; it helps by giving the
+      potentials information. **Unit `175`**: a second cascade (X207's) side by side with the 69's
+      (`SKEL2_CLASSES`, sound as a product of total automata), on the proxy G + X207 (which reproduces the
+      all-window depth-1 value, 0.02068) and on all windows at depths 1 and 2. A local run on the proxy is
+      under way. (Correction: the all-window depth-1 extension automaton has K = 112 526 and prunes; it is
+      not trivial. Its up × down product, ~4.7 M states on 44 919 windows, is too large for a product graph.)
     - Certified bounds meanwhile: `strip_coupled_exact.py X0=` turns any saved PDHG point into an exact η
       bound (G's cascade on all windows at depth 2 would give density ≤ 0.5079 for every period-2
       configuration, against 0.50825 in Lean); worth a Lean export only if the bound improves markedly.
