@@ -3954,3 +3954,11 @@ the 69's cascade (does it reproduce the floor?) and with G's cascade (does a ske
   windows at depth 3) at ≈ 0.002187 (primal/dual agree to 10⁻⁶), below the 69's own 0.0032972 at depth 3.
 - Unit `168` cancelled after ~9 h (`results/strip-cascade-G134-own-d4-cpl-exact/NOTE.md`): six phase-2 rounds,
   each clean (band 0, min slack −10⁻¹⁵, KKT down to 1.9·10⁻⁸) and discarded; not resubmitted.
+- Unit `173` (partial, 2026-12-15): the 69 + X_k cascade at depth 2, coupled. Own windows: 0.0107527 (k = 20),
+  0.0104110 (k = 56), against 0.0109409 (k = 0); the own fakes are pure 69. All windows: 0.0163406 (k = 20,
+  KKT 9.7·10⁻⁸; 8.8 M rows, 63 min), ≈ 0.01566 (k = 56, running), against 0.0178313. Gap (all − own):
+  0.0069 → 0.0056 → ≈ 0.0052. The k = 20 fake still has 17.4 % of its windows outside G (232 classes); 37 % of
+  that is on X20 itself (now in the skeleton, with depth 2) and the rest moved to further classes (053b9,
+  08b7d, 0175e, ...). Depth 2 on the added classes removes the gap only gradually; the decisive test is depth
+  4, where the 69's own value is 0.
+- Unit `169` job 2 (G's own windows at depth 3): ≈ 0.0021877 (KKT 2.9·10⁻⁷).
