@@ -3975,7 +3975,7 @@ Coupled values (unit 173 depth 2, unit 174 depth 3; the k = 0 row is units 162/1
 | the 69 | 0.0109409 | 0.0178313 | 0.0032972 | 0.0170920 |
 | 69 + X20 | 0.0107527 | 0.0163406 | 0.0041100 | ≈ 0.01587 (KKT 3.5·10⁻⁵, running) |
 | 69 + X56 | 0.0104110 | 0.0156578 | 0.0026093 | queued |
-| 69 + X115 | 0.0087406 | ≈ 0.014856 (KKT 1.5·10⁻⁶, running) | – | – |
+| 69 + X115 | 0.0087406 | 0.0148551 (KKT 1.1·10⁻⁶, time limit) | – | – |
 
 - All windows: about −0.001 per doubling of k at depth 2, and depth 2 → 3 lowers the 69 + X20 value by only
   ≈ 0.0005 (the 69's: 0.0007). Own fakes stay pure 69. **Class addition does not reach 0 at an affordable
