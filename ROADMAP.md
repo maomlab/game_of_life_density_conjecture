@@ -905,12 +905,13 @@ generates the script; the user submits it).
 
 | unit | state | recommendation |
 |---|---|---|
-| `174_strip_cascade_S69X_d3` | running: own d3 k = 20 0.0041100, k = 56 0.0026093; all d3 k = 20 ≈ 0.015877 settled; k = 56 next | let it finish; a frontier point, decides nothing ([CA]) |
-| `175_strip_cascade_product_X207` | running: proxy 0.0159685 (below [CA]'s 0.0172: "proceed"); all d1 ≈ 0.016625 | see item 13 |
+| `174_strip_cascade_S69X_d3` | own d3 k = 20 0.0041100, k = 56 0.0026093; all d3 k = 20 0.0158730, k = 56 ≈ 0.0151 (KKT 5·10⁻⁵) | **cancel** (frees a GPU for `181`): a frontier point, decides nothing ([CA]) |
+| `175_strip_cascade_product_X207` | proxy 0.0159685 (below [CA]'s 0.0172: "proceed"); all d1 0.0166251; all d2 ≈ 0.0148–0.0149 running | let it end (3 h); D_5 × memory is cheaper |
 | `176_strip_cascade_S69X115_bound` | running | V.1: the 0.50743 bound |
 | `178_strip_cascade_S69_all_forbid` | submitted 2026-12-16 | I.1 on all windows at depths 1–3, with duals |
-| `179_strip_cascade_S69_forbid_words_d3` | written 2026-12-16 | I.1 + I.2 at depth 3: **submit** |
-| `180_strip_cascade_S69_all_d4_f5w7_exact` | written 2026-12-16 | the depth-4 exact attempt with both factors (stop rule after phase 1): **submit** |
+| `179_strip_cascade_S69_forbid_words_d3` | submitted 2026-12-16 | I.1 + I.2 at depth 3 |
+| `180_strip_cascade_S69_all_d4_f5w7_exact` | submitted 2026-12-16 | the depth-4 exact attempt with both factors (stop rule after phase 1) |
+| `181_strip_cascade_S69_G134_d4_f5w7_exact` | submitted 2026-12-16 | its necessary condition on G's windows (1/7 the size) |
 | `173`, `169`, `167`, `168`, `163`, `162`, `161`, `159`, `166` | done or stopped | see items 11–12 and the research log |
 
 **Earlier (to 2026-12-13).**

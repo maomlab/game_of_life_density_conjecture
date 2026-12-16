@@ -4086,3 +4086,9 @@ Coupled values (unit 173 depth 2, unit 174 depth 3; the k = 0 row is units 162/1
   (total variation 0.065 / 0.30): an order of magnitude below depth 1 without D_5.
 - Proxy at depth 2 without factors (running, KKT 10⁻⁴): ≈ 0.01778–0.01789, against all windows 0.0178313: the
   proxy is faithful at depth 2 too.
+- **Cluster, later sync:** unit `175` job 2 (all windows, the 69's cascade d1 × X207's d1, 23.7 M rows):
+  **0.0166251** (400 000 iterations, KKT 2.4·10⁻⁷); job 3 (69 d2 × X207 d1, 57 M rows) at ≈ 0.01481–0.01490
+  after 1.3 h (KKT 9·10⁻⁵), against 0.0178313 without the second cascade. Unit `174` job 4 (69 + X56, all
+  windows, d3, 151 M rows): ≈ 0.01508–0.01513 (KKT 5·10⁻⁵) after 8 h; with `173`, the frontier point
+  decides nothing ([CA]) — recommended cancelled. Local proxy at depth 2 without factors stopped at
+  0.017830 / 0.017857 (KKT 2.7·10⁻⁵): faithful to all windows (0.0178313).
