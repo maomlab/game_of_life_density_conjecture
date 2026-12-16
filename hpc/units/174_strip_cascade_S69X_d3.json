@@ -1,0 +1,68 @@
+{
+ "kind": "strip-coupled-eta",
+ "id": "strip-cascade-S69X-d3",
+ "params": {
+  "jobs": [
+   {
+    "key": "s69x20-cascade-own-d3-coupled",
+    "depth": 3,
+    "env": {
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES": "1",
+     "DUAL_CLASSES_OUT": "out:classes_s69x20_own_d3.json",
+     "SKEL_CLASSES": "unit:data/S69_x20.json",
+     "BASE_CLASSES": "unit:data/S69_x20.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   },
+   {
+    "key": "s69x56-cascade-own-d3-coupled",
+    "depth": 3,
+    "env": {
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES": "1",
+     "DUAL_CLASSES_OUT": "out:classes_s69x56_own_d3.json",
+     "SKEL_CLASSES": "unit:data/S69_x56.json",
+     "BASE_CLASSES": "unit:data/S69_x56.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   },
+   {
+    "key": "s69x20-cascade-all-d3-coupled",
+    "depth": 3,
+    "env": {
+     "METHOD": "hpdhg:1e-5:150000:v",
+     "DUAL_CLASSES": "1",
+     "DUAL_CLASSES_OUT": "out:classes_s69x20_all_d3.json",
+     "SKEL_CLASSES": "unit:data/S69_x20.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   },
+   {
+    "key": "s69x56-cascade-all-d3-coupled",
+    "depth": 3,
+    "env": {
+     "METHOD": "hpdhg:1e-5:150000:v",
+     "DUAL_CLASSES": "1",
+     "DUAL_CLASSES_OUT": "out:classes_s69x56_all_d3.json",
+     "SKEL_CLASSES": "unit:data/S69_x56.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 600,
+  "hours": 24
+ },
+ "why": "(2026-12-15, ROADMAP item 12) Does depth help once the outside classes are in the skeleton? With the 69's cascade, depth barely lowers the all-window value (0.01783 at depth 2, 0.01709 at depth 3) while the own value falls (0.01094, 0.00330, then 0 at depth 4): outside windows restart the cascade and get no depth. Unit 173 at depth 2: the 69 + X20 cascade gives 0.01634 on all windows (own 0.01075), the 69 + X56 about 0.01566 (own 0.01041). Jobs at depth 3, coupled: own windows (small) and all windows (K 36 357 and 57 043; ~9e7 and ~1.4e8 rows; unit 162's 81 M-row depth-3 job ran 0.21 s an iteration and was within 1e-4 after ~3 h, so KKT 1e-5 here). If the all-window value now falls by much more than 0.0007 from depth 2, depth on the outside classes works and the next unit is the exact depth-4 test (eps3 with its stop rule); if not, the floor is collective. Approximate values."
+}

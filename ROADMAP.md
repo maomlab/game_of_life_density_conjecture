@@ -756,6 +756,9 @@ proximity spectrum is short.
       the own value as k grows, the route is the 69 + X cascade at depth 4 (K ≈ 0.5–2 M, the size of
       units `103`/`112`); if the fake moves to further outside classes at the same level, the floor is
       collective and the cascade route is closed.
+    - **Unit `174`** (gpu, 24 h; 2026-12-15): the 69 + X20 and 69 + X56 cascades at depth 3, coupled, own and
+      all windows. With the 69's cascade, depth 2 → 3 lowered the all-window value by only 0.0007; if it
+      now falls by much more, the next unit is the exact depth-4 test (eps3 with its stop rule).
     - Certified bounds meanwhile: `strip_coupled_exact.py X0=` turns any saved PDHG point into an exact η
       bound (G's cascade on all windows at depth 2 would give density ≤ 0.5079 for every period-2
       configuration, against 0.50825 in Lean); worth a Lean export only if the bound improves markedly.
