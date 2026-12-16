@@ -521,7 +521,7 @@ depth-1 all-window dual of the 69's cascade, η = 0.020685; greedy cycles carry 
   mass lies within 2d + 2 = 4 columns of a restart (either stream), but 41 % lies on runs with no restart
   within 20 columns: the period-10 pure-69 own fakes (χ = +0.2), still present at depth 1. Depth 1 mixes
   own fakes with mixing; the test that matters is at depths 2–3, where the own value is 0.0109 / 0.0033
-  and the all value 0.0178 / 0.0171. Unit `177` saves those duals.
+  and the all value 0.0178 / 0.0171. Unit `178` saves those duals (with D_5).
 - **D.3 separation.** sep₁ = sep₂ = sep₃ = 0 (as expected: balanced keys fix single letters, and the
   cascade run already determines recent letters, which is why block keys added nothing); the first
   separation is at n = 4–5 (sep₅ = 0.0065, total variation 0.21) on **stripe words over {5, a}**
@@ -845,8 +845,8 @@ proximity spectrum is short.
     | # | task | decides / stop when | status |
     |---|---|---|---|
     | 175 | secondary cascade 69 d1 × X207 d1 (proxy; all windows d1, d2) | proxy ≤ 0.0172 proceed; ≤ 0.0190 screen; else close class-based cascades | ◐ running |
-    | D.1 | depth profile of the fake (69 mass by distance to restarts) | [CA conj:thinslab] | ◐ depth 1: 50 % within 4 columns, 41 % far (own fakes); depths 2–3 from `177` |
-    | D.2 | one- and two-row extension of the fake's cycles; least forbidden width | whether sound pruning attacks the fake | ☑ depth 1: 34 % non-extendable, 81 % of it at width 4; depths 2–3 from `177` |
+    | D.1 | depth profile of the fake (69 mass by distance to restarts) | [CA conj:thinslab] | ◐ depth 1: 50 % within 4 columns, 41 % far (own fakes); depths 2–3 from `178` |
+    | D.2 | one- and two-row extension of the fake's cycles; least forbidden width | whether sound pruning attacks the fake | ☑ depth 1: 34 % non-extendable, 81 % of it at width 4; depths 2–3 from `178` |
     | D.3 | separation profile sep_n, n ≤ 8, plain and after restarts | which information separates | ☑ depth 1: order 4–5, stripe words over {5, a} |
     | D.4 | lift screening of candidates on the fake's support | drop factors that cannot help | ☐ (direct proxy solves are cheap enough so far) |
     | D.5 | brackets: warm-started certified upper bounds, exact restricted fakes | efficiency of survivors | ☐ |
@@ -863,8 +863,9 @@ proximity spectrum is short.
     | V.2 | certify every new best all-window point by `X0=` | a bound ladder | ☐ |
     | V.3 | the strip-sector section into the paper | write-up debt | ◐ draft `paper/drafts/strip_sectors_section.tex` |
 
-    **Unit `177`** (gpu, 16 h): the 69's coupled cascade on all windows at depths 2 and 3 again, saving the
-    duals (sparse), for D.1–D.3 at the depths where the floor is flat.
+    **Unit `178`** (gpu, 24 h): the 69's coupled cascade × D_5 on all windows at depths 1–3, against G's
+    windows × D_5 at the same depths, duals saved (sparse) for D.1–D.3. (It replaces `177`, plain duals: those
+    are mostly the mass D_5 removes.)
 
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:
@@ -883,7 +884,7 @@ generates the script; the user submits it).
 | `174_strip_cascade_S69X_d3` | running: own d3 k = 20 0.0041100, k = 56 0.0026093; all d3 k = 20 ≈ 0.015877 settled; k = 56 next | let it finish; a frontier point, decides nothing ([CA]) |
 | `175_strip_cascade_product_X207` | running | read against [CA]'s thresholds (item 13) |
 | `176_strip_cascade_S69X115_bound` | written, to submit | V.1: the 0.50743 bound |
-| `177_strip_cascade_S69_all_duals` | written 2026-12-16 | D.1–D.3 at depths 2–3: **submit** |
+| `178_strip_cascade_S69_all_forbid` | written 2026-12-16 | I.1 on all windows at depths 1–3, with duals: **submit** |
 | `173`, `169`, `167`, `168`, `163`, `162`, `161`, `159`, `166` | done or stopped | see items 11–12 and the research log |
 
 **Earlier (to 2026-12-13).**

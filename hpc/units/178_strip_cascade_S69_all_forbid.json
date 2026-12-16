@@ -4,32 +4,18 @@
  "params": {
   "jobs": [
    {
-    "key": "s69-cascade-all-d1-f4",
+    "key": "s69-cascade-all-d1-f5",
     "depth": 1,
     "env": {
      "SKEL_CLASSES": "unit:data/S69_classes.json",
-     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
      "CASCADE": "1",
      "COUPLE": "rot,flip",
      "DUAL_CLASSES": "1",
-     "FORBID": "4",
+     "FORBID": "5",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
      "METHOD": "hpdhg:1e-7:400000:v",
-     "DUAL_CLASSES_OUT": "out:classes_all_d1_f4.json"
-    }
-   },
-   {
-    "key": "s69-cascade-all-d2-f4",
-    "depth": 2,
-    "env": {
-     "SKEL_CLASSES": "unit:data/S69_classes.json",
-     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
-     "CASCADE": "1",
-     "COUPLE": "rot,flip",
-     "DUAL_CLASSES": "1",
-     "FORBID": "4",
-     "METHOD": "hpdhg:3e-7:400000:v",
-     "DUAL_CLASSES_OUT": "out:classes_all_d2_f4.json",
-     "DUMP_DUAL": "out:dual_all_d2_f4.npz"
+     "DUAL_CLASSES_OUT": "out:classes_all_d1_f5.json",
+     "DUMP_DUAL": "out:dual_all_d1_f5.npz"
     }
    },
    {
@@ -37,27 +23,58 @@
     "depth": 2,
     "env": {
      "SKEL_CLASSES": "unit:data/S69_classes.json",
-     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
      "CASCADE": "1",
      "COUPLE": "rot,flip",
      "DUAL_CLASSES": "1",
      "FORBID": "5",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
      "METHOD": "hpdhg:3e-7:400000:v",
-     "DUAL_CLASSES_OUT": "out:classes_all_d2_f5.json"
+     "DUAL_CLASSES_OUT": "out:classes_all_d2_f5.json",
+     "DUMP_DUAL": "out:dual_all_d2_f5.npz"
     }
    },
    {
-    "key": "s69-cascade-all-d3-f4",
-    "depth": 3,
+    "key": "s69-cascade-all-d2-f5-w5",
+    "depth": 2,
     "env": {
      "SKEL_CLASSES": "unit:data/S69_classes.json",
-     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
      "CASCADE": "1",
      "COUPLE": "rot,flip",
      "DUAL_CLASSES": "1",
-     "FORBID": "4",
+     "FORBID": "5",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "WORDS": "55555,5555a,555a5,555aa,55a55,55a5a,55aa5,55aaa,5a555,5a55a,5a5a5,5a5aa,5aa55,5aa5a,5aaa5,5aaaa,a5555,a555a,a55a5,a55aa,a5a55,a5a5a,a5aa5,a5aaa,aa555,aa55a,aa5a5,aa5aa,aaa55,aaa5a,aaaa5,aaaaa",
+     "METHOD": "hpdhg:3e-7:400000:v",
+     "DUAL_CLASSES_OUT": "out:classes_all_d2_f5w5.json"
+    }
+   },
+   {
+    "key": "s69-cascade-G-d3-f5",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "5",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "METHOD": "hpdhg:1e-7:400000:v",
+     "DUAL_CLASSES_OUT": "out:classes_G_d3_f5.json"
+    }
+   },
+   {
+    "key": "s69-cascade-all-d3-f5",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "5",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
      "METHOD": "hpdhg:1e-5:150000:v",
-     "DUAL_CLASSES_OUT": "out:classes_all_d3_f4.json"
+     "DUAL_CLASSES_OUT": "out:classes_all_d3_f5.json",
+     "DUMP_DUAL": "out:dual_all_d3_f5.npz"
     }
    }
   ]
@@ -69,5 +86,5 @@
   "mem_gb": 400,
   "hours": 24
  },
- "why": "(2026-12-16, [CA] I.1, ROADMAP item 13) Sound pruning on all windows. Every row pair of a period-2 configuration has admissible rows above and below; D_w (search/strip_forbid.py, FORBID=w) rejects row-pair words with a width-w factor that has none. At depth 1 the floor's fake puts 34 % of its mass on such row pairs, 81 % of it caught at width 4. Proxy G + X207 at depth 1: D_4 gives 0.019380 against 0.0206798. Sizes on all windows: depth 1 1.07 M -> 1.33 M product edges (D_4), 4.9 M (D_5); depth 2 7.94 M -> 7.76 M (D_4, fewer), 13.2 M (D_5). Jobs, the 69's coupled cascade on all 3 103 classes: d1 x D_4 (against 0.0206854), d2 x D_4 (against 0.0178313; dual saved), d2 x D_5, d3 x D_4 (against 0.01709). Decision: if pruning lowers the floor by a growing amount with depth, D_w (or the joint extension it approximates) is the information the cascade lacks; if the gain stays near 0.001, the floor is not made of non-extendable row pairs and [CA]'s I.2/I.3/I.5 come next."
+ "why": "(2026-12-16, [CA] I.1, ROADMAP item 13) Sound pruning on all windows. Every row pair of a period-2 configuration has admissible rows above and below; D_w (search/strip_forbid.py, FORBID=w) rejects row-pair words with a width-w factor that has none. Local, depth 1, the 69's coupled cascade: on the proxy G + X207 D_5 gives exactly 1/54, the same as on G's windows alone with D_5 (the 207 outside classes cost nothing; without D_5: 0.0206798 against 0.0186657). This unit asks whether that holds on all 3 103 classes and at depths 2-3: all windows x D_5 at depth 1 (4.9 M product edges; against 1/54), depth 2 (13.2 M; against G's windows x D_5 at depth 2, local), depth 2 with the stripe memory (last four letters over {5, a}), G's windows x D_5 at depth 3 (11.3 M) and all windows x D_5 at depth 3 (95.7 M, against 86.2 M without D_5). Duals saved (sparse) for search/strip_fake_diag.py. If all = G at every depth, the outside classes are harmless once non-extendable row pairs are pruned, and the route is a G-type skeleton x D_5 on all windows at depth 4. Replaces unit 177 (plain duals)."
 }

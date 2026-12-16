@@ -4035,3 +4035,18 @@ Coupled values (unit 173 depth 2, unit 174 depth 3; the k = 0 row is units 162/1
     the own value 2/145.
 - **Unit `177`** (written): the depth-2 and depth-3 all-window duals (sparse dumps, new in
   `strip_coupled_eta.py` for products above 5·10⁶ edges; loaders in the decoder and the diagnostics).
+- **D_5 and stripe memory on the proxy, depth 1** (coupled, the 69's cascade; all against 0.0206798 without
+  factors and the own value 2/145 = 0.0137931):
+
+  | factor | proxy G + X207 | G's windows only | rows (proxy) | fake: 69 / G−69 / outside G |
+  |---|---|---|---|---|
+  | none | 0.0206798 | 0.0186657 | 154 k | 0.748 / 0.174 / 0.078 |
+  | D_4 | 0.0193800 | – | 162 k | 0.786 / 0.167 / 0.047 |
+  | D_5 | **0.0185185 = 1/54** | **1/54** (HiGHS IPM, 0.018518518518) | 246 k | 0.852 / 0.148 / 0 |
+  | D_4 × last four letters over {5, a} (`WORDS` = the 32 words of length 5) | 0.0163744 | running | 217 k | 0.738 / 0.161 / 0.101 |
+
+  Own windows with D_4: 2/145 (unchanged). **With D_5, the proxy's 207 outside classes cost nothing at
+  depth 1**: the outside part of the mixing excess was made of row pairs with no admissible row beyond
+  them. What remains is mixing between the 69 and G's other 66 classes, inside the 165 (whose sector
+  theorem is proved). All-window sizes: depth 1 1.07 M product edges (none), 1.33 M (D_4), 4.88 M (D_5);
+  depth 2 7.94 M, 7.76 M (D_4: fewer), 13.2 M (D_5), 37.5 M (D_6, K 66 563).
