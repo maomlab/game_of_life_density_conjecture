@@ -11,8 +11,9 @@ forbidden(w): the sets F_up(w), F_down(w) of pair-letter w-tuples with no row ab
 refinement over the definite automaton on the last w - 1 letters, plus the short prefixes), so that letters
 the pruning cannot tell apart are merged.
 
-Measured at depth 1 on the 69's all-window coupled fake (search/strip_fake_diag.py): 34 % of its mass lies on
-cycles that do not extend, 81 % of that with a forbidden factor of width 4.
+Measured at depth 1 on the 69's all-window coupled fake (search/strip_fake_diag.py): 23.8 % of its mass lies on
+cycles that do not extend (all mixed; they are the cheap balancers, contribution -0.006 to the mean), least
+forbidden width 4 (7.7 %), 5 (7.6 %), 6 (5.1 %).
 """
 import itertools
 import os

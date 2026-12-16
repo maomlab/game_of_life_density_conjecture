@@ -66,14 +66,35 @@ sc_ = [int(r) for r in json.load(open(os.environ['SKEL_CLASSES']))]
 Wsk = np.intersect1d(pairwin.class_members(sc_), adm)
 restarts = {}
 tab, start = cascade_table(Wsk, W, depth, True, None, restarts)
-# the product numbers skeleton states as strips.Skeleton reaches them (skeleton_table's breadth-first order);
-# rebuild that numbering and translate the restart map and the table to it
+# the product numbers skeleton states as strips.Skeleton reaches them (skeleton_table's breadth-first order of
+# the full skeleton: cascade x FORBID x WORDS, as in strip_coupled_eta.build); rebuild that chain and map each
+# product state to its cascade run, then key the restart map and the table by product state
 _sk = S.Skeleton(lambda s_, g: S.DEAD if s_ == S.DEAD or tab[s_, g] < 0 else int(tab[s_, g]), 0, 'casc')
-S.skeleton_table(_sk)
-run_of = np.array([x if x != S.DEAD else -1 for x in _sk.states], dtype=np.int64)
-idx_of = {int(r): i for i, r in enumerate(run_of.tolist()) if r >= 0}
-restarts = {(idx_of[r], g): d for (r, g), d in restarts.items() if r in idx_of}
-tab = np.array([[idx_of.get(int(tab[r, g]), -1) if r >= 0 else -1 for g in range(16)] for r in run_of.tolist()])
+_full, _inner = _sk, None
+if os.environ.get('FORBID'):
+    from strip_forbid import forbid_skeleton
+    _full = S.product_skeleton(_sk, forbid_skeleton(int(os.environ['FORBID'])))
+if os.environ.get('WORDS'):
+    _inner = _full
+    _full = S.with_words_env(_full)
+S.skeleton_table(_full)
+
+
+def _run(st):
+    if st == S.DEAD:
+        return -1
+    if _inner is not None:
+        st = _inner.states[st[0]]
+    if os.environ.get('FORBID'):
+        st = _sk.states[st[0]]
+    return int(st)
+
+
+run_of = np.array([_run(x) if x != S.DEAD else -1 for x in _full.states], dtype=np.int64)
+restarts = {(i, g): restarts[(int(r), g)] for i, r in enumerate(run_of.tolist()) if r >= 0
+            for g in range(16) if (int(r), g) in restarts}
+# a table on product states giving the next state's run (for the numbering check)
+tab = np.array([[int(tab[r, g]) if r >= 0 else -1 for g in range(16)] for r in run_of.tolist()])
 print(f'restart map: {len(restarts)} (run, letter) steps restart ({time.time() - t0:.0f}s)', flush=True)
 
 # ---- greedy cycle decomposition of the dual
@@ -119,7 +140,7 @@ print(f'{len(cycles)} cycles carry {cover:.4f} of the dual mass ({time.time() - 
 bad = 0
 for cyc, _ in cycles[:200]:
     for a, b in zip(cyc, np.roll(cyc, -1)):
-        if tab[PA.k[a], TOP[PA.c[a]]] != PA.k[b] or tab[PA.kk[a], BOT[PA.c[a]]] != PA.kk[b]:
+        if tab[PA.k[a], TOP[PA.c[a]]] != run_of[PA.k[b]] or tab[PA.kk[a], BOT[PA.c[a]]] != run_of[PA.kk[b]]:
             bad += 1
 print(f'run numbering check on 200 cycles: {bad} mismatches', flush=True)
 
@@ -150,7 +171,8 @@ def col_up(x, u):
     return d
 
 
-def col_dn(v, y):
+def col_dn(y, v):
+    """column letter: the pair v (upper bit 2t, lower bit 2t+1) above new row cells y (bit t)."""
     d = 0
     for t in (0, 1):
         d |= ((v >> (2 * t)) & 1) << (3 * t) | ((v >> (2 * t + 1)) & 1) << (1 + 3 * t) | ((y >> t) & 1) << (2 + 3 * t)
@@ -238,11 +260,33 @@ def _extends(word, colfun, rows=1):
     return bool(alive)
 
 
-# self-test: rows (live, dead) alternating is a still life: the pair (live, dead) = letter 5 extends both ways
-# (one and two rows); two live rows (letter 15, stators) cannot occur in a period-2 configuration
+# self-test: rows (live, dead) alternating is a still life: the pairs (live, dead) = 5 and (dead, live) = a
+# extend both ways (one and two rows); two live rows (letter 15, stators) cannot occur.  Against the
+# forbidden-factor tables of search/strip_forbid.py (independent code): on random words, a forbidden factor of
+# width <= 5 found by min_width must be in F_up / F_down, and conversely.
 assert extends([5] * 4, col_up, 1) and extends([5] * 4, col_dn, 1) and extends([5] * 4, col_up, 2)
-assert extends([10] * 4, col_up, 1) and extends([10] * 4, col_up, 2)
-print('self-test: (live,dead) extends; two stator rows extend up:', extends([15] * 4, col_up, 1), flush=True)
+assert extends([10] * 4, col_up, 1) and extends([10] * 4, col_dn, 1) and extends([10] * 4, col_up, 2)
+assert not extends([15] * 4, col_up, 1) and not extends([15] * 4, col_dn, 1)
+from strip_forbid import forbidden as _forbidden  # noqa: E402
+_fu, _fd = _forbidden(4)
+_rng = np.random.default_rng(1)
+
+
+def _lin_ext(q, colfun):
+    cols = [[colfun(x, u) for x in range(4)] for u in q]
+    cur = {(a, b) for a in range(4) for b in range(4)}
+    for i in range(1, len(q) - 1):
+        cur = {(b, c) for a, b in cur for c in range(4) if ADM[code_of(cols[i - 1][a], cols[i][b], cols[i + 1][c])]}
+    return bool(cur)
+
+
+_nf = 0
+for _ in range(2000):
+    q = [int(x) for x in _rng.integers(0, 16, 4)]
+    assert _lin_ext(q, col_up) == (not _fu[tuple(q)]), ('up', q)
+    assert _lin_ext(q, col_dn) == (not _fd[tuple(q)]), ('down', q)
+    _nf += (not _lin_ext(q, col_up)) + (not _lin_ext(q, col_dn))
+print(f'self-test passed (2000 random width-4 words against strip_forbid: {_nf} forbidden sides agree)', flush=True)
 
 
 def flipv(u):

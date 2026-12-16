@@ -505,12 +505,16 @@ candidate before building it.
 
 **Changed or sharpened by our first diagnostics** (2026-12-16, `search/strip_fake_diag.py` on the saved
 depth-1 all-window dual of the 69's cascade, η = 0.020685; greedy cycles carry 99.9 % of its mass).
-- **D.2 extension: the fake lies largely on row pairs that cannot occur.** 34.4 % of its mass is on
-  cycles whose top row pair has no admissible row above (16.7 %) or whose bottom pair has none below
-  (28.1 %); 41 % fail at one or two rows. Mixed cycles carry 69 % of the mass and 27.5 points of the 34.4;
-  pure-69 cycles 31 % and 7 points. The non-extendable cycles contribute +0.0095 of the 0.0207.
-  - Width 3 does nothing (the fake puts no mass on the 1 090 windows D_3 forbids), but **81 % of the
-    non-extendable mass already has a forbidden factor of width 4**.
+- **D.2 extension: the fake's cheap balancers are row pairs that cannot occur.** (Corrected 2026-12-16: a
+  first version swapped the arguments of the downward test.) 23.8 % of the mass is on cycles whose top row
+  pair has no admissible row above (16.7 %) or whose bottom pair has none below (17.9 %); 29.2 % with two
+  rows. All of it is on mixed cycles (69 % of the mass); every pure-69 cycle extends. The non-extendable
+  cycles contribute **−0.0061** to the mean (they are sparse balancers), the extendable ones +0.0268: pruning
+  removes the cheap partners that let dense 69 strips balance their keys.
+  - Width 3 does nothing (the fake puts no mass on the 1 090 windows D_3 forbids); least forbidden width of
+    the non-extendable mass: 4: 0.077, 5: 0.076, 6: 0.051, 7–12: 0.034.
+  - At depth 2 on the proxy with D_5 (η 0.012177): no mass is left at widths ≤ 5 (a consistency check), and
+    15.9 % lies on non-extendable mixed cycles, least width 6 (0.102) to 12, contribution −0.0014.
   - The minimized automata are small (D_3 85, D_4 734, D_5 5 655 states; `search/strip_forbid.py`), and
     the product barely grows because a product vertex already holds two strip letters: on the proxy at
     depth 1, D_4 takes K 916 → 2 221 but cycle rows only 154 k → 162 k (+5 %). **So [CA]'s efficiency
@@ -862,7 +866,7 @@ proximity spectrum is short.
     |---|---|---|---|
     | 175 | secondary cascade 69 d1 × X207 d1 (proxy; all windows d1, d2) | proxy ≤ 0.0172 proceed; ≤ 0.0190 screen; else close class-based cascades | ◐ running |
     | D.1 | depth profile of the fake (69 mass by distance to restarts) | [CA conj:thinslab] | ◐ depth 1: 50 % within 4 columns, 41 % far (own fakes); depths 2–3 from `178` |
-    | D.2 | one- and two-row extension of the fake's cycles; least forbidden width | whether sound pruning attacks the fake | ☑ depth 1: 34 % non-extendable, 81 % of it at width 4; depths 2–3 from `178` |
+    | D.2 | one- and two-row extension of the fake's cycles; least forbidden width | whether sound pruning attacks the fake | ☑ depth 1: 23.8 % non-extendable, all mixed, contribution −0.006 (balancers), widths 4–6; proxy depth 2 with D_5: 15.9 %, width ≥ 6; all windows from `178` |
     | D.3 | separation profile sep_n, n ≤ 8, plain and after restarts | which information separates | ☑ depth 1: order 4–5, stripe words over {5, a} |
     | D.4 | lift screening of candidates on the fake's support | drop factors that cannot help | ☐ (direct proxy solves are cheap enough so far) |
     | D.5 | brackets: warm-started certified upper bounds, exact restricted fakes | efficiency of survivors | ☐ |

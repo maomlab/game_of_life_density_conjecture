@@ -4014,7 +4014,7 @@ Coupled values (unit 173 depth 2, unit 174 depth 3; the k = 0 row is units 162/1
   at depth 1 (η = 0.020685, 19 792 support edges; 3 000 greedy cycles carry 99.9 % of the mass; their mixture
   has mean χ 0.020734). The product numbers skeleton states in `strips.Skeleton` order, not run ids: the
   script rebuilds that numbering (0 mismatches on 200 cycles).
-  - D.2: **34.4 % of the mass is on cycles that do not extend** (top row pair with no admissible row above
+  - D.2 (**wrong, see the correction below**: the downward test had its arguments swapped): ~~34.4 % of the mass is on cycles that do not extend~~ (top row pair with no admissible row above
     16.7 %, bottom pair with none below 28.1 %); 41.0 % with two rows. Mixed cycles: 68.7 % of the mass,
     27.5 % non-extendable; pure-69 cycles: 31.3 %, 7.0 %. Contribution to the mean: extendable +0.01122,
     non-extendable +0.00951. Least forbidden width of the non-extendable mass: **4: 0.278**, 5: 0.027,
@@ -4068,3 +4068,21 @@ Coupled values (unit 173 depth 2, unit 174 depth 3; the k = 0 row is units 162/1
   FORBID and WORDS: CERTIFIED after 12 sweeps; without FORBID the skeleton does not match (control).
 - **Units `179`** (depth-3 values with D_5 × the last six stripe letters: own, G, all) and **`180`** (the
   depth-4 exact attempt with both factors on all windows, eps3 stop rule).
+
+### Correction: the downward extension test (2026-12-16)
+
+- `search/strip_fake_diag.py` called the downward column builder with its arguments swapped, so every
+  "bottom pair has no row below" figure above was wrong (the self-test only used letters that pass either
+  way). `search/strip_forbid.py` has its own, correct tables: the D_w values stand. The diagnostic now
+  cross-checks its width-4 test against `strip_forbid.forbidden(4)` on 2 000 random words (agrees, both sides).
+- Corrected depth 1 (all windows, the 69's cascade, η 0.020685): **23.8 %** of the mass non-extendable by one
+  row (top 16.7 %, bottom 17.9 %), 29.2 % by two; all on mixed cycles (pure-69 cycles: 0); contribution to
+  the mean **−0.00606** (extendable +0.02680): the non-extendable cycles are the sparse balancers. Least
+  forbidden width: 4: 0.077, 5: 0.076, 6: 0.051, 7: 0.017, 8–12: 0.016, none ≤ 12: 0.002.
+- Proxy, depth 2, with D_5 (η 0.0121770, KKT 3·10⁻⁷; fake 0.855 / 0.092 / 0.054): greedy cycles 99.7 %; no
+  mass at widths ≤ 5 (consistent with D_5); 15.9 % on non-extendable mixed cycles (least width 6: 0.102, 7–12:
+  0.055), contribution −0.0014. D.1: 43 % of the 69 mass within 2d + 2 = 6 columns of a restart, 43.5 % with
+  none within 20 (pure-69 cycles, 37 % of the mass: the depth-2 own fakes). D.3: sep₅ 0.0005, sep₈ 0.0012
+  (total variation 0.065 / 0.30): an order of magnitude below depth 1 without D_5.
+- Proxy at depth 2 without factors (running, KKT 10⁻⁴): ≈ 0.01778–0.01789, against all windows 0.0178313: the
+  proxy is faithful at depth 2 too.
