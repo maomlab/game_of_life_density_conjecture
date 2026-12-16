@@ -3879,8 +3879,11 @@ the 69's cascade (does it reproduce the floor?) and with G's cascade (does a ske
   coupling is in.
 - Proxy (the 69's cascade, depth 2, coupled) on G plus the 20 heaviest outside-G classes of the depth-2
   all-window fake: 0.0128242 (own 0.0109409, all windows 0.0178313): 27 % of the gap; the floor is collective.
-- The all-window extension automaton: depth 1 is trivial (K = 1: every admissible strip extends by an
-  admissible row); depth 2 did not finish locally (stopped after 2.3 h, determinization beyond memory).
+- The all-window extension automaton: ~~depth 1 is trivial (K = 1: every admissible strip extends by an
+  admissible row)~~ **wrong, corrected 2026-12-16**: the depth-1 up automaton of all windows has K = 112 526
+  states (120 s; as in [SR] §5), and on open strips of width 3, 89 507 of the 386 989 top row pairs that occur
+  in admissible bands have no admissible row above (brute-force confirmed). Depth 2 did not finish locally
+  (stopped after 2.3 h, determinization beyond memory).
 
 ### The coupled orbit checker (StripSymC, 2026-12-15)
 
@@ -3985,3 +3988,17 @@ Coupled values (unit 173 depth 2, unit 174 depth 3; the k = 0 row is units 162/1
   depth 1 after 11 min, 10 GB: determinizing extension inside such a large set blows up); local proxy on G +
   the fake's 207 outside classes: the 69's cascade alone (K 916, 154 k rows) against its product with the
   cascade of the 207 (K 11 502, 2.3 M rows), depth 1, running.
+
+### Correction: all-window extension at depth 1 prunes; depth 2 adds almost nothing locally (2026-12-16)
+
+- `S.extension_skeleton(all windows, 1, 'up')`: K = 112 526 (the 12-15 entry claiming K = 1 was wrong). On
+  all windows a rejecting extension skeleton is sound (every row pair of a period-2 configuration extends),
+  so depth-1 extension is a real constraint there, not only information.
+- Local test (`scratchpad prod/local_ext.py`; width-5 top row-pair blocks, 16⁵): 386 989 occur as tops of
+  admissible bands (interior columns 1–3); 297 482 have a row above (depth 1), 297 450 two rows (depth 2,
+  checked on the interior). Locally, depth 2 removes 32 blocks beyond depth 1: on all windows the extension
+  constraint is essentially a depth-1 phenomenon at this width.
+- Proxy for the all-window floor: G + the 207 outside classes of the depth-2 fake (341 classes, 4 543
+  windows): the 69's coupled cascade at depth 1 gives 0.0206798 (all windows: 0.0206854), fake 74.8 % 69,
+  17.4 % G minus 69, 7.8 % outside G (all windows 75 / 17 / 8). The depth-1 floor can be studied locally on it
+  (154 k rows, 15 min).
