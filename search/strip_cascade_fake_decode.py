@@ -41,7 +41,11 @@ ncyc = int(os.environ.get('NCYC', '600'))
 show = int(os.environ.get('SHOW', '12'))
 names = [x for x in os.environ.get('COUPLE', 'rot,flip').split(',') if x]
 z = np.load(os.environ['DUMP_DUAL'])
-dual = z['dual'].astype(float)
+if 'idx' in z.files:          # sparse dump (strip_coupled_eta.py, large products)
+    dual = np.zeros(int(z['n']))
+    dual[z['idx']] = z['val'].astype(float)
+else:
+    dual = z['dual'].astype(float)
 L = CE.build(depth, [], names, depth, depth, t0)
 PA, W = L['PA'], np.asarray(L['W'], dtype=np.int64)
 assert len(dual) == PA.nedges, (len(dual), PA.nedges)

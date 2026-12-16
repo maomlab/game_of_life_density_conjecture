@@ -1,0 +1,1341 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\linespread{1.04}
+\setlength{\emergencystretch}{2.5em}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\LTcapwidth}{\textwidth}
+
+% ---------------------------------------------------------------- theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{fact*}{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{algorithm}[theorem]{Procedure}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{question}{Question}{Questions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\crefname{observation}{Observation}{Observations}
+\crefname{algorithm}{Procedure}{Procedures}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\st}[1]{\textup{[\emph{#1}]}}
+\newcommand{\OS}[1]{\textup{[OS~#1]}}
+\newcommand{\CR}[1]{\textup{[CR~#1]}}
+\newcommand{\SR}[1]{\textup{[SR~#1]}}
+\newcommand{\ST}[1]{\textup{[ST~#1]}}
+\newcommand{\BS}[1]{\textup{[BS~#1]}}
+\newcommand{\Ws}{W^\ast}
+\newcommand{\WS}[1]{\textup{[WS~#1]}}
+\newcommand{\Csc}{\mathcal{C}}
+\newcommand{\tp}{\mathrm{top}}
+\newcommand{\bt}{\mathrm{bot}}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\Cyc}{\operatorname{Cyc}}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\Pp}{\Pi}
+\newcommand{\Pint}{\Pi^{\circ}}
+\newcommand{\Sk}{\mathcal{S}}
+\newcommand{\Fk}{\mathcal{F}}
+\newcommand{\ETA}{\eta^{*}}
+\newcommand{\toprow}{\operatorname{top}}
+\newcommand{\botrow}{\operatorname{bot}}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\relint}{relint}
+\DeclareMathOperator{\conv}{conv}
+
+
+\newcommand{\cls}[1]{\texttt{#1}}
+\definecolor{done}{RGB}{214,238,214}
+\definecolor{part}{RGB}{252,236,200}
+\definecolor{open}{RGB}{245,245,245}
+\definecolor{tight}{RGB}{200,40,40}
+
+\title{\textbf{Information, not pruning}\\[5pt]
+\large An assessment of the cascade strategy, the mixing floor,\\ and what could close it}
+\author{Matthew J. O'Meara\\[2pt]
+{\small Gilbert S. Omenn Department of Computational Medicine and Bioinformatics,}\\
+{\small University of Michigan, Ann Arbor, MI, USA}\\
+{\small Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA}\\
+{\small \href{mailto:maom@umich.edu}{maom@umich.edu}}}
+\date{16 December 2026\\[2pt] {\small Guidance note written against repository commit \code{b2fc225}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Since the last note~\cite{WS}, the repository~\cite{GoLDC} has moved its main line to the
+\emph{cascade}. A cascade runs a core's extension skeleton at every depth $1,\dots,d$, and a death at one
+depth restarts that depth and every deeper one. The automaton is total, so a certificate built on it is
+sound on any window set. A coupled certificate with $\eta=0$ on all admissible windows would therefore
+prove the period-two conjecture directly, with no core rounds. On the 69 classes' own windows the
+cascade is exact at depth~4. On all windows, however, its value levels off: $0.0207$, $0.0178$ and
+$0.0171$ at depths 1--3. Two attempts to lower this ``mixing floor'' have had limited effect. Adding the
+fake's outside classes to the core lowers it by about $0.001$ per doubling. Depth on $G$, the 134
+ground-state classes, removes about 12\,\% of the gap. A secondary cascade (unit 175) is running.
+
+This note assesses that strategy and proposes how to proceed.
+\begin{enumerate}
+\item \textbf{Theory.}
+\begin{itemize}
+\item Adding a factor, such as a secondary cascade, never raises $\eta$. Enlarging the base window set
+never lowers it.
+\item We prove a \emph{vertical gluing theorem}. A fake whose top and bottom row-pair processes agree is
+the marginal of a translation-invariant measure on period-two configurations. So memory of the last $n$
+letters makes the strip LP asymptotically exact. Exactness at finite size is what the program
+conjectures, and the speed of convergence is governed by how many letters it takes to tell a fake's top
+process from its bottom one, which we call its \emph{separation order}.
+\end{itemize}
+\item \textbf{Assessment.}
+\begin{itemize}
+\item Every move tried so far buys at most about $0.0012$ of $\eta$ per doubling of skeleton size, and
+less as it goes on.
+\item Closing from about $0.016$ at depth~4 within one node needs $0.002$--$0.0045$ per doubling.
+\item So neither class addition nor depth is a route on its own. A secondary cascade stays viable only
+if it closes about half of the depth-1 gap; we record that threshold before the result arrives.
+\end{itemize}
+\item \textbf{Diagnosis.} The floor is flat in depth. That points to thin slabs of core material next to
+outside windows, where the cascade restarts and carries no depth. Class addition converges to joint
+extension on all windows, which is the $\Ws$ problem again.
+\item \textbf{Strategies, cheapest first.}
+\begin{itemize}
+\item \emph{Diagnostics:} the depth profile of the fake, a one-row extension test of its row pairs, its
+separation profile, fake-lift screening of candidate factors, and upper and lower brackets on $\eta$.
+\item \emph{Targeted information:} sound pruning on all windows by forbidden-factor automata, word
+memory chosen by separation, memory across deaths, and joint extension under counterexample-guided
+abstraction.
+\item \emph{Theory:} the marginal-problem view, domino coupling in tall strips, and a Peierls target.
+\item \emph{Deliverable now:} a ladder of verified general bounds. The current certified point gives
+$0.50743$, against $0.50825$ in Lean.
+\end{itemize}
+\end{enumerate}
+\end{abstract}
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{Where things stand}\label{sec:stand}
+
+Write a period-two configuration as $(A,B)$ with $F(A)=B$ and $F(B)=A$. A cell is a stator (live in both
+generations, excess $\chi=+1$), dead ($\chi=-1$) or a rotor ($\chi=0$). Then
+$\text{density}-\frac12=(\#S-\#D)/(2\,\#\text{cells})$. The admissible pair windows are 44\,919 codes in
+3\,103 classes. The conjecture says every period-two configuration has density at most
+$\frac12$~\cite{Elkies}. The repository~\cite{GoLDC} (commit \code{b2fc225}, 16 December 2026) reports
+the following.
+
+\paragraph{Settled, in Lean} (standard axioms only).
+\begin{itemize}
+\item The \emph{165-class sector theorem}: density $\le\frac12$ when all pair windows lie in the 165
+classes. Its certificate is depth 4 times a two-word automaton, with $K=3.76\cdot10^6$ skeleton states,
+checked in 4\,216 kernel blocks.
+\item Three \emph{outside bounds} from coupled depth-0 certificates:
+\begin{itemize}
+\item no window in the 165 gives density $\le\frac12-\frac1{86}$;
+\item no window in $G$ (the 134 ground-state classes) gives density $\le\frac12-\frac1{86}$;
+\item no window in the 69 gives density $\le\frac12$.
+\end{itemize}
+\item The general bound for period two, $\le0.50825$.
+\end{itemize}
+
+\paragraph{Exact, not yet in Lean.}
+\begin{itemize}
+\item The classes that occur at density $\frac12$ inside the sector are exactly the 134 of $G$
+(unit~112).
+\item The 69's cascade on its own windows is exact at depth~4: $\eta=0$, 56\,M cycle rows, checked
+independently (unit~161).
+\end{itemize}
+
+\paragraph{The mixing floor.} These are coupled values on all 3\,103 classes, with own-window values in
+parentheses.
+\begin{itemize}
+\item The 69's cascade at depths 1--3: $0.0207$ $(0.0138)$, $0.0178$ $(0.0109)$, $0.0171$ $(0.0033)$.
+At depth~4 the exact attempt found no point with $\eta=0$ (unit~163).
+\item $G$'s cascade at depth~2: $0.0158$ $(0.0097)$.
+\item The 69 plus $X_k$, the $k$ outside classes that carry most of the fake's outside mass, at depth~2:
+$0.0163$, $0.0157$ and $0.0149$ for $k=20$, $56$ and $115$.
+\item Depth $2\to3$ on 69$+X_{20}$ lowers the value by only about $0.0005$.
+\end{itemize}
+
+\paragraph{What the fake looks like.} The dense excess sits on 69 strips: 75\,\% of the windows, with
+mean $\chi=+0.079$. Sparse ``balancers'' complete the balance of the potentials' keys and the rotation
+invariance that coupling imposes. They come from $G$ minus the 69 and from outside $G$. At depth~2, 207
+outside classes carry the outside part.
+
+\paragraph{Work in progress.}
+\begin{itemize}
+\item Unit 175: a \emph{secondary cascade}, running the cascade of $X_{207}$ alongside the 69's.
+\item Unit 176: a certified general bound from a saved point. The value $\eta\approx0.01486$ gives
+density $\le0.50743$, against $0.50825$ in Lean.
+\end{itemize}
+
+\subsection{The strategy as the question poses it}
+
+As described to us, the strategy has five parts.
+\begin{enumerate}
+\item Choose a \emph{core} set of classes, such as the 69 or $G$. All other classes form the outside.
+\item Choose a depth $d$.
+\item Enlarge the core with the outside classes that carry the fake, and let the cascade restart on
+whatever remains outside.
+\item Hope that $\eta$ converges to 0 at a core and depth whose size fits the cluster.
+\item Add a second cascade, the current step.
+\end{enumerate}
+
+Two remarks on this framing.
+\begin{itemize}
+\item \emph{Size is not the square of the core.} The size is the number of cascade runs $K$: 5\,030,
+12\,238, 27\,233 and 109\,719 at depth~2 for cores 69, $+X_{56}$, $+X_{115}$ and $+X_{207}$. The product
+vertices are pairs of runs that actually occur, about 33--128 per run. The square of the core is an upper
+bound that is far from attained.
+\item \emph{The gap does come from interactions between the core and the outside.} That much of the
+picture is right.
+\end{itemize}
+
+\subsection{The short answer}\label{sec:short}
+
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{The cascade is a real advance; keep it as the backbone.} It is total, hence sound
+everywhere (\cref{prop:total}). It is exact on its core at depth~4. It removes core rounds and the $\Ws$
+detour. It also clarified that on all windows a skeleton helps by \emph{information}, not by pruning.
+\item \textbf{Growing the core is not a route, and neither is depth.} The efficiency frontier
+(\cref{sec:frontier}) shows every move buying at most about $0.0012$ per doubling of $K$, and decaying.
+Closing at depth~4 within one node needs two to four times that. Class addition at fixed depth
+converges to joint extension on all windows (\cref{obs:limit}), which is $\Ws$-sized.
+\item \textbf{The secondary cascade is sound and can only help} (\cref{prop:refine}). But it supplies
+depth \emph{inside} outside classes, and the evidence says the missing information is depth
+\emph{across interfaces} (\cref{conj:thinslab}). Pre-registered test: on the $G+X_{207}$ proxy at
+depth~1 it should close at least half of the gap $0.0069$, that is, reach $\le0.0172$ from $0.0207$.
+Otherwise close the line.
+\item \textbf{What to do instead: measure what separates the fakes, then add exactly that information.}
+\Cref{thm:glue} says a fake is precisely a failure of vertical consistency: its top and bottom
+row-pair processes differ. The cheapest information that tells them apart is what a factor must carry.
+\Cref{sec:diag} gives five cheap diagnostics, and \cref{sec:factors} five kinds of factor, each sound
+and each screened before it is built.
+\item \textbf{Bank results meanwhile.} Every saved point already gives a verified general bound. Take
+the 0.50743 bound to Lean now (V.1).
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw,rounded corners=2pt,align=center,inner sep=4pt,fill=white},
+  dec/.style={draw,diamond,aspect=2.4,align=center,inner sep=1pt,fill=blue!6},
+  arr/.style={-{Stealth[length=2.2mm]},thick}]
+\node[box,fill=blue!8] (diag) at (0,0) {D.1--D.5: decode the floor's fake\\ (depth profile, extension test, separation,\\ lift screening, brackets) \quad\emph{days, local}};
+\node[box,fill=done] (v) at (6.0,0) {V.1--V.3: verified bounds\\ ladder (0.50743 $\to$ Lean)};
+\node[box,fill=part] (u175) at (-5.6,0) {unit 175 (running):\\ secondary cascade};
+\node[dec] (d175) at (-5.6,-2.0) {gap closed\\ $\ge50\,\%$?};
+\node[box,fill=open] (close) at (-5.6,-4.2) {no: close class-based\\ cascades (single or\\ secondary)};
+\node[dec] (dd) at (0,-2.2) {what separates\\ the fake?};
+\node[box,fill=part] (prune) at (-2.2,-4.5) {non-extendable rows:\\ I.1 forbidden factors};
+\node[box,fill=part] (words) at (1.3,-4.5) {short words:\\ I.2 word memory};
+\node[box,fill=part] (interf) at (4.9,-4.5) {deaths at interfaces:\\ I.3 scars and recency;\\ I.5 abstract joint extension};
+\node[box,fill=blue!8] (screen) at (1.3,-6.5) {screen each candidate on the decoded fake (D.4),\\ bracket $\eta$ (D.5); build only if efficiency $\ge0.002$ per doubling};
+\node[box,fill=done] (d4) at (1.3,-8.1) {depth-4 all-window certificate on the cascade $\otimes$ factors $\Rightarrow$ the conjecture};
+\draw[arr] (u175) -- (d175);
+\draw[arr] (d175) -- node[right]{no} (close);
+\draw[arr] (d175.east) -- node[above]{yes} (dd.west);
+\draw[arr] (diag) -- (dd);
+\draw[arr] (dd.south west) -- (prune.north);
+\draw[arr] (dd.south) -- (words.north);
+\draw[arr] (dd.south east) -- (interf.north);
+\draw[arr] (prune.south) -- (screen.north west);
+\draw[arr] (words.south) -- (screen.north);
+\draw[arr] (interf.south) -- (screen.north east);
+\draw[arr] (screen) -- (d4);
+\end{tikzpicture}
+\caption{The plan in one picture. Information comes before construction. The decoded fake says what
+information a factor must carry. Each candidate is screened against the fake and bracketed before any
+cluster run. The verified-bounds ladder runs throughout.}
+\label{fig:tree}
+\end{figure}
+
+\subsection{How to read this note}
+
+\begin{itemize}
+\item \Cref{sec:setting}: definitions (total skeletons, cascades, products, fakes as strip measures).
+\item \Cref{sec:theory}: basic theory, including the vertical gluing theorem.
+\item \Cref{sec:assess}: assessment of the evidence, with the efficiency frontier and the thin-slab
+diagnosis.
+\item \Cref{sec:diag}: diagnostics.
+\item \Cref{sec:factors}: information factors.
+\item \Cref{sec:theory2}: theoretical directions beyond finite information.
+\item \Cref{sec:conj,sec:plan}: conjectures, and the plan with stop rules.
+\item \Cref{sec:proofs}: proofs.
+\end{itemize}
+Repository facts are cited by unit or script. We re-checked them against the research log at
+\code{b2fc225}.
+
+% =====================================================================
+\section{Setting}\label{sec:setting}
+
+\subsection{Strips, skeletons and certificates}
+
+We follow the notation of~\cite{SR,ST,BS,WS}.
+\begin{itemize}
+\item A \emph{row pair} is two consecutive rows in both generations. Read column by column, it is a word
+over the 16 letters of $\Sigma$.
+\item A \emph{strip} is three consecutive rows in both generations. It is a word over the 64 column
+letters of $\Gamma$. Its top and bottom row pairs share the middle row.
+\item The \emph{windows} of a strip are the $3\times3$ pair windows centred on its middle row.
+\item For a set $B$ of windows (the \emph{base}), a $B$-strip is a strip whose windows all lie in $B$, and
+a $B$-configuration is a period-two configuration whose windows all lie in $B$. Base sets are closed
+under the symmetries of the square and the exchange of generations.
+\end{itemize}
+
+\begin{definition}[skeletons; total skeletons]\label{def:skel}
+A \emph{skeleton} $\Sigma=(Q,q_0,\sigma)$ is a deterministic automaton on row-pair words, with a partial
+transition function $\sigma:Q\times\Sigma\rightharpoonup Q$. It is \emph{sound for $B$} if every row pair
+of every $B$-configuration is read forever without $\sigma$ becoming undefined. It is \emph{total} if
+$\sigma$ is everywhere defined. A total skeleton is sound for every $B$.
+\end{definition}
+
+The product graph $\Pp(\Sigma,B)$ has vertices $(a,b,k,k')$ and step edges
+\[
+(a,b,k,k')\ \to\ \big(b,c,\sigma(k,\toprow c),\sigma(k',\botrow c)\big)\qquad\text{for }(a,b,c)\in B.
+\] A coupled
+$\eta$-certificate $(\varphi,h,g)$ satisfies
+\begin{equation}\label{eq:edgeineq}
+h(t_e)\ \ge\ h(s_e)+\chi(b)+\varphi(k,\toprow c)-\varphi(k',\botrow c)+c_g(a,b,c)-\eta .
+\end{equation}
+Here $c_g$ is a window adjustment with zero sum on every orbit of the square's symmetries (the rotation
+and flip coupling~\cite{BS}). We write $\eta(\Sigma,B)$ for the least $\eta$ admitting a certificate. A
+pair of a skeleton state and a letter, $(k,g)$, is a \emph{key}.
+
+\begin{definition}[extension skeletons and cascades]\label{def:cascade}
+For a core $S$ (a set of classes, with its windows) and $j\ge1$, let $E_j(S)$ be the joint up-and-down
+depth-$j$ extension skeleton of $S$. It is partial: it dies when the row pair read so far has no $j$-row
+extension, upward or downward, by windows of $S$. The \emph{cascade} $\Csc_d(S)$ runs
+$E_1(S),\dots,E_d(S)$ side by side. When a letter kills components, take the shallowest one, $j$. Then
+components $j,j+1,\dots,d$ all \emph{restart}, each going to a fixed restart state of its own, and
+components $1,\dots,j-1$ step as usual. The cascade is total and deterministic~\cite[unit 159]{GoLDC}.
+\end{definition}
+
+\begin{definition}[products; the secondary cascade]\label{def:product}
+The product $\Sigma\otimes\Sigma'$ has states $(q,q')$, start $(q_0,q_0')$ and componentwise transitions.
+It is total if both factors are. The \emph{secondary cascade} of unit~175 is $\Csc_{d}(S)\otimes\Csc_{d'}(X)$,
+with $S$ the 69 and $X=X_{207}$.
+\end{definition}
+
+The following set of factors $A$ is used below:
+\begin{itemize}
+\item word automata, such as Aho--Corasick automata for a finite word set~\cite{AhoCorasick};
+\item the $n$-letter memory $L_n$, whose state is the last $n-1$ letters;
+\item counters;
+\item further cascades.
+\end{itemize}
+A product $\Sigma\otimes A$ is called a \emph{refinement} of $\Sigma$.
+
+\subsection{Fakes as strip measures}
+
+By LP duality, $\eta(\Sigma,B)$ is the largest mean excess of a \emph{fake}: a nonnegative circulation
+on $\Pp(\Sigma,B)$ of total mass one whose top and bottom key counts agree. If the LP is coupled, the
+window frequencies of a fake must also be constant on the orbits of the square's symmetries.
+
+\begin{definition}[strip measure; top and bottom processes]\label{def:stripmeasure}
+Decompose a fake $\mu$ into cycles $C$ with weights $\lambda_C$. Each cycle reads a periodic $B$-strip
+$s_C$. Its \emph{strip measure} $\nu_\mu$ is the shift-invariant probability measure on $\Gamma^{\Z}$
+that gives weight proportional to $\lambda_C$ to the uniform measure on the shifts of $s_C$. The
+\emph{top process} $\nu^\tp_\mu$ and the \emph{bottom process} $\nu^\bt_\mu$ are the laws of the top and
+bottom row-pair words under $\nu_\mu$. They are shift-invariant measures on $\Sigma^{\Z}$. The value of
+$\mu$ is $E_{\nu_\mu}[\chi]$, the mean excess of the strip's centre windows.
+\end{definition}
+
+The balance of keys says that $\nu^\tp_\mu$ and $\nu^\bt_\mu$ agree on every statistic the skeleton can
+express as a key count. A fake is therefore a strip measure whose top and bottom processes \emph{look the
+same to the skeleton}. \Cref{thm:glue} shows that a fake that looks the same to every finite skeleton is
+a genuine configuration.
+
+\subsection{Sizes}
+
+\begin{itemize}
+\item $K$ denotes the number of reachable states (``runs'') of the skeleton.
+\item On all windows, cascades have about 600 product vertices per run.
+\item At depth~4 they have about $3.3\cdot10^3$ cycle edges per run. Unit 163 had
+$7.06\cdot10^8$ cycle edges for $K=213\,122$.
+\item The lean folded pipeline used about 110 bytes per edge (unit 163: 81\,GB for $7.5\cdot10^8$
+edges), which is about 360\,KB per run. That caps $K$ near $2.5\cdot10^6$ on a 900\,GB node.
+\item An implicit pipeline~\cite[tab.~1]{WS} storing about 40 bytes per vertex would raise the cap to
+roughly $4\cdot10^7$ runs, if the LP's rows are generated rather than stored.
+\end{itemize}
+
+% =====================================================================
+\section{Basic theory of total skeletons}\label{sec:theory}
+
+\subsection{Soundness and two monotonicities}
+
+\begin{proposition}[total skeletons; repository, in Lean]\label{prop:total}
+Let $\Sigma$ be sound for $B$, for instance total. If $\eta(\Sigma,B)=\eta$, then every $B$-configuration
+has density at most $\frac12+\frac\eta2$. For $B$ the admissible windows, this holds for every
+period-two configuration.
+\end{proposition}
+
+This is \lean{period2\_density\_of\_regular\_cert} with the coupled finite form, and \lean{sound\_total}
+gives soundness for total tables~\cite{GoLDC}. Every $\eta$ found for a cascade on all windows is
+therefore a theorem, once it is certified exactly. Verified general bounds come from this (V.1).
+
+\begin{proposition}[base monotonicity; proved here]\label{prop:base}
+For a fixed skeleton $\Sigma$, $B\subseteq B'$ implies $\eta(\Sigma,B)\le\eta(\Sigma,B')$.
+\end{proposition}
+
+\begin{proposition}[refinement never hurts; proved here]\label{prop:refine}
+For every skeleton $A$, $\eta(\Sigma\otimes A,B)\le\eta(\Sigma,B)$. In particular, a secondary cascade
+satisfies $\eta(\Csc_d(S)\otimes\Csc_{d'}(X),B)\le\min\{\eta(\Csc_d(S),B),\eta(\Csc_{d'}(X),B)\}$.
+\end{proposition}
+
+Two consequences follow.
+\begin{itemize}
+\item Adding a factor is safe. Its only cost is size, since sizes multiply along a product.
+\item Replacing the core is not covered. The cascade of $S\cup X$ is not a refinement of the cascade of
+$S$: the extension inside $S\cup X$ does not determine the extension inside $S$. So class addition can in
+principle \emph{raise} $\eta$, while a secondary cascade cannot. The repository's values have fallen
+with $k$ so far.
+\end{itemize}
+
+\begin{proposition}[the own-window induction; repository]\label{prop:own}
+$\eta(\Csc_d(S),S)$ is at most the value of the restart product of $E_d(S)$. On the optimal dual of the
+69 at depth~4, the mass on restart edges is zero, and $\eta=0$ exactly (units 159 and 161).
+\end{proposition}
+
+The causality argument behind this works only on the core's own windows. A death at depth $j$ needs a
+restart at depth $j-1$ in the strip above or below, or a window outside the core. On all windows the
+second option is always available. That is the opening the mixing fake uses.
+
+\subsection{Vertical gluing: what a fake is}
+
+\begin{theorem}[vertical gluing; proved here]\label{thm:glue}
+Let $\nu$ be a shift-invariant probability measure on $B$-strips whose top and bottom processes are equal:
+$\nu^\tp=\nu^\bt$. Then there is a translation-invariant probability measure $\rho$ on $B$-configurations
+on $\Z^2$ with two properties:
+\begin{itemize}
+\item every three consecutive rows of $\rho$ have law $\nu$;
+\item the mean excess of $\rho$ is $E_\nu[\chi]$.
+\end{itemize}
+\end{theorem}
+
+The construction is the stationary Markov chain whose consecutive states are row pairs, with transition
+kernel the conditional law of a strip's bottom row pair given its top. In ergodic-theoretic terms, it
+iterates the relatively independent self-joining of the strip measure over the row-pair
+factor~\cite{Glasner}. It is a two-dimensional cousin of Pivato's Markov extension~\cite{Pivato}.
+
+\begin{definition}[separation order]\label{def:sep}
+For a fake $\mu$ and $n\ge1$, put
+\[
+\mathrm{sep}_n(\mu)=\max_{w\in\Sigma^n}\big|\nu^\tp_\mu[w]-\nu^\bt_\mu[w]\big|,
+\]
+where $\nu[w]$ is the frequency of the word $w$. The \emph{separation order} $\mathrm{ord}(\mu)$ is the least
+$n$ with $\mathrm{sep}_n(\mu)>0$, or $\infty$ if there is none.
+\end{definition}
+
+\begin{corollary}[every positive fake is separated, or the conjecture fails; proved here]\label{cor:sep}
+If a fake $\mu$ on $\Pp(\Sigma,B)$ has positive value and $\mathrm{ord}(\mu)=\infty$, then some
+$B$-configuration has upper density above $\frac12$. Conversely, if the conjecture holds, every fake of
+positive value has finite separation order.
+\end{corollary}
+
+\begin{theorem}[word memory is asymptotically exact; proved here]\label{thm:exact}
+Let $\eta^{\mathrm{true}}(B)$ be the supremum of the mean excess over translation-invariant measures on
+$B$-configurations. For every skeleton $\Sigma$ sound for $B$, the sequence $\eta(\Sigma\otimes L_n,B)$ is
+nonincreasing in $n$. It never goes below $\eta^{\mathrm{true}}(B)$, and
+\[
+\lim_{n\to\infty}\eta(\Sigma\otimes L_n,B)\ =\ \eta^{\mathrm{true}}(B).
+\]
+\end{theorem}
+
+The strip LP is a relaxation of the two-dimensional marginal problem, made exact in the horizontal
+direction. Chazottes, Gambaudo, Hochman and Ugalde show that the locally invariant and the truly invariant
+marginals coincide in dimension one but differ in higher dimensions~\cite{CGHU}. The theorem locates the
+gap exactly in the vertical gluing of strips, and shows that memory closes it in the limit. Whether a
+\emph{finite} level suffices is the finite-state conjecture of~\cite{SR}. It is plausible for this
+problem, since every sector has closed at depth~4 or~5, but it is not a general fact. The rate of
+convergence is governed by the separation orders of the fakes met along the way.
+
+\subsection{Killing and screening fakes}
+
+\begin{proposition}[word factors kill separated fakes; proved here]\label{prop:words}
+Let $\mu$ be a fake on $\Pp(\Sigma,B)$, and let $w$ satisfy $\nu^\tp_\mu[w]\ne\nu^\bt_\mu[w]$. Then for
+every word set $F\ni w$, no fake of $\Pp(\Sigma\otimes\mathrm{AC}(F),B)$ projects onto $\mu$.
+\end{proposition}
+
+\begin{proposition}[lift screening gives lower bounds; proved here]\label{prop:screen}
+Let $\mu$ be a fake on $\Pp(\Sigma,B)$ and $A$ a skeleton. Let $\Pp_\mu\subseteq\Pp(\Sigma\otimes A,B)$ be the
+subgraph on the vertices that project into the support of $\mu$. Every fake of the LP restricted to
+$\Pp_\mu$ is a fake of $\Pp(\Sigma\otimes A,B)$. So $\eta(\Sigma\otimes A,B)$ is at least the value of the
+restricted dual LP. In particular, if the lifts of $\mu$'s cycles can be reweighted to balance the
+refined keys, then $\eta(\Sigma\otimes A,B)\ge\mathrm{value}(\mu)$, and $A$ is useless against $\mu$.
+\end{proposition}
+
+The restricted LP has the size of the fake's support times the factor, not the size of the full
+product. For the depth-4 hybrid fake this support was 30\,649 edges~\cite{GoLDC}. Screening is therefore
+a laptop computation. It rejects factors that cannot help before any of them is built. It cannot certify
+that a factor will help, because a new fake may form elsewhere. That is what brackets are for
+(\cref{sec:bracket}).
+
+% =====================================================================
+\section{Assessment of the evidence}\label{sec:assess}
+
+\subsection{What the evidence supports}
+
+\begin{itemize}
+\item \textbf{The cascade is the right backbone.}
+\begin{itemize}
+\item It is total, so it is sound on every base (\cref{prop:total}).
+\item It loses nothing on its core: exact at depth 4 on the 69 (unit 161). At the same depth the hybrid
+it replaced had an exact fake of $0.0154699$.
+\item Its own-window values fall steeply with depth: $0.0138$, $0.0109$, $0.0033$, $0$.
+\end{itemize}
+\item \textbf{Coupling is necessary on all windows.} The uncoupled floor of the 69's cascade at depth~2
+is about $0.054$. $G$'s other 66 classes alone already produce it. Coupling removes it there almost
+entirely: $0.0109463$ on $G$'s windows against $0.0109409$ on the 69's own.
+\item \textbf{The outside needs no depth.}
+\begin{itemize}
+\item No window in the 69 gives $\eta=0$ exactly at depth~0, coupled (in Lean).
+\item No window in $G$ gives $-1/43$ (in Lean).
+\end{itemize}
+So depth is needed only on the core, and the open part is \emph{mixtures}.
+\end{itemize}
+
+\subsection{What the evidence says about the floor}
+
+\Cref{tab:evidence} collects the coupled values.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+skeleton (cascade) & depth & $K$ & own windows & all windows & source\\
+\midrule
+69 & 1 & 916 & $2/145=0.01379$ & $0.02069$ & local\\
+69 & 2 & 5\,030 & $0.01094$ & $0.01783$ & unit 166\\
+69 & 3 & 34\,135 & $0.00330$ & $0.01709$ & unit 162\\
+69 & 4 & 213\,122 & $0$ (exact) & no $\eta=0$ point & units 161, 163\\
+$G$ & 2 & 16\,903 & $0.00966$ & $0.01577$ & unit 169\\
+$G$ & 3 & 117\,473 & $0.00219$ & -- & unit 169\\
+69$+X_{20}$ & 2 & 5\,897 & $0.01075$ & $0.01634$ & unit 173\\
+69$+X_{20}$ & 3 & 36\,357 & $0.00411$ & $\approx0.01587$ & unit 174\\
+69$+X_{56}$ & 2 & 12\,238 & $0.01041$ & $0.01566$ & unit 173\\
+69$+X_{56}$ & 3 & 57\,043 & $0.00261$ & queued & unit 174\\
+69$+X_{115}$ & 2 & 27\,233 & $0.00874$ & $0.01486$ & unit 173\\
+\bottomrule
+\end{tabular}
+\caption{Coupled LP values of cascades, by core and depth. $K$ is the number of cascade runs on all
+windows. $X_k$ is the set of $k$ outside-$G$ classes carrying the most outside mass of the depth-2
+all-window fake. Values are certified bounds or converged first-order values from the repository's
+research log.}
+\label{tab:evidence}
+\end{table}
+
+\begin{enumerate}[label=(F\arabic*)]
+\item \textbf{The floor is flat in depth.} All-window values fall $0.0207\to0.0178\to0.0171$ while
+own-window values fall $0.0138\to0.0109\to0.0033$. The \emph{gap} (all minus own) therefore grows. That
+growth is mostly the own value falling under a flat all-window value.
+\item \textbf{The floor falls logarithmically in the core.} At depth~2, the all-window value drops about
+$0.001$ per doubling of $k$. The first 20 classes are cheap ($K$ grows by 17\,\%), and the rest are not.
+\item \textbf{The floor is collective.} With $X_{20}$ in the core, 37\,\% of the remaining outside mass is
+still on $X_{20}$, now with depth. The rest has moved to new classes. With $G$ as the core, the fake
+keeps 21\,\% of its windows outside $G$, on 260 classes.
+\item \textbf{The fake is dense core strips plus sparse balancers.} At depth~1, 75\,\% of its windows are
+69 windows with mean $\chi=+0.079$. The rest are $G$-minus-69 windows (17\,\%, $\chi=-0.185$) and
+outside-$G$ windows (8\,\%, $\chi=-0.080$). The balancers complete key balance and rotation invariance
+more cheaply than core strips can.
+\item \textbf{Several cheap fixes do nothing.}
+\begin{itemize}
+\item Potentials on 2- or 3-column blocks: the run already fixes recent letters.
+\item Pruning classes that never occur: 97.6\,\% of the fake's outside mass is on genuine classes.
+\item Taller strips at depth~0: coupled $1/31\to0.0301$.
+\item Words on the 69's own fakes at coupled depth~3: $0.0038\to0.0030$.
+\end{itemize}
+\end{enumerate}
+
+\subsection{The efficiency frontier}\label{sec:frontier}
+
+The question ``which core and depth converge efficiently'' needs a measure of efficiency.
+
+\begin{definition}[efficiency of a move]\label{def:eff}
+A move takes a skeleton of size $K_0$ and value $\eta_0$ on a fixed base to one of size $K_1$ and value
+$\eta_1$. Its \emph{efficiency} is
+$e=(\eta_0-\eta_1)/\log_2(K_1/K_0)$, the decrease of $\eta$ per doubling of the skeleton.
+\end{definition}
+
+\begin{proposition}[budget criterion]\label{prop:budget}
+A family of moves can bring $\eta_0$ at size $K_0$ to zero within size $K_{\max}$ only if its mean
+efficiency over the remaining doublings is at least $\eta_0/\log_2(K_{\max}/K_0)$.
+\end{proposition}
+
+This is arithmetic. Its use is to turn every unit into a decision.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+move (coupled, all windows) & $(K_0,\eta_0)\to(K_1,\eta_1)$ & doublings & efficiency\\
+\midrule
+depth $1\to2$, core 69 & $(916,\,0.02069)\to(5\,030,\,0.01783)$ & 2.46 & 0.0012\\
+depth $2\to3$, core 69 & $(5\,030,\,0.01783)\to(34\,135,\,0.01709)$ & 2.76 & 0.00027\\
+depth $2\to3$, core 69$+X_{20}$ & $(5\,897,\,0.01634)\to(36\,357,\,\approx0.01587)$ & 2.62 & $\approx0.00018$\\
+core $69\to69+X_{20}$, depth 2 & $(5\,030,\,0.01783)\to(5\,897,\,0.01634)$ & 0.23 & 0.0065\\
+core $+X_{20}\to+X_{56}$, depth 2 & $(5\,897,\,0.01634)\to(12\,238,\,0.01566)$ & 1.05 & 0.00065\\
+core $+X_{56}\to+X_{115}$, depth 2 & $(12\,238,\,0.01566)\to(27\,233,\,0.01486)$ & 1.15 & 0.00070\\
+core $69\to G$, depth 2 & $(5\,030,\,0.01783)\to(16\,903,\,0.01577)$ & 1.75 & 0.0012\\
+\bottomrule
+\end{tabular}
+\caption{Efficiencies (\cref{def:eff}) computed from \cref{tab:evidence}. Apart from the first 20
+classes, which barely grow the skeleton, every move buys at most about $0.0012$ per doubling, and depth
+beyond 2 buys a quarter of that or less.}
+\label{tab:eff}
+\end{table}
+
+\paragraph{What the budget requires.} The route must end at depth~4, where the core's own value is 0.
+\begin{itemize}
+\item \emph{Starting point:} the 69's cascade at depth~4, with $K_0=213\,122$ and $\eta_0\gtrsim0.016$.
+The depth-3 value is $0.0171$, and depth is flat on all windows.
+\item \emph{Lean folded eps3, $K_{\max}\approx2.5\cdot10^6$:} 3.55 doublings, so mean efficiency
+$\ge0.0045$ is needed.
+\item \emph{Implicit pipeline, $K_{\max}\approx4\cdot10^7$:} 7.55 doublings, so $\ge0.0021$ is needed.
+\end{itemize}
+The measured efficiencies are 0.0007--0.0012 and falling. So \emph{growing the core or the depth closes
+the floor within reach only if efficiency rises by a factor of 2 to 6 at depth~4}. Nothing measured
+suggests it will. For instance, 69$+X_{207}$ at depth~4 already has $K=2.0\cdot10^6$, near the eps3 cap.
+
+\subsection{Diagnosis: where the cascade has no depth}
+
+The cascade's information about a row pair is how far it extends \emph{inside the core}. At a death, the
+dying component and every deeper one restart. On all windows, deaths come from non-core windows within
+$d$ rows. So in a slab of core material of thickness $t$, bounded by outside material, the effective
+depth is at most about $\min(d,t)$.
+
+A fake built from thin core slabs therefore sees the core's \emph{shallow} fakes whatever $d$ is: about
+$0.0138$ at effective depth~1 and $0.0109$ at depth~2. The interfaces add their own excess on top. This
+accounts for (F1)--(F4) at once:
+\begin{itemize}
+\item the floor sits between the shallow own values and slightly above them, independent of $d$;
+\item adding classes to the core thickens some slabs, which helps slowly;
+\item the fake re-forms on whichever outside classes still bound thin slabs;
+\item the balancers are sparse because each one ``licenses'' a death.
+\end{itemize}
+
+\begin{conjecture}[thin-slab origin of the floor]\label{conj:thinslab}
+In the optimal coupled all-window fake of $\Csc_d(69)$ for $d=2,3$, at least 80\,\% of the 69-window mass
+lies on product vertices whose top or bottom run has restarted some component within the last $2d+2$
+columns.
+\end{conjecture}
+
+The conjecture is testable on duals that already exist (D.1). If it fails, and the fake's 69 mass sits on
+deep runs, then the floor is not a thin-slab effect. The obstruction would then be a property of the
+core's deep fakes under coupling with outside windows. The remedies would differ (\cref{sec:factors}).
+
+\begin{observation}[where class addition leads]\label{obs:limit}
+As the core grows to all classes, $\Csc_d(S)$ tends to the cascade of joint extension on all windows. Its
+deaths are the non-extendability of the row pair by $d$ admissible rows. The endpoint of class addition
+at depth $d$ is thus at least as hard as the full window set's own depth-$d$ problem. The repository
+measured the following own values:
+\begin{itemize}
+\item the 165 at depth~1: $0.0134$ coupled;
+\item the 69: $0.0109$ at depth~2 and $0.0033$ at depth~3, coupled.
+\end{itemize}
+Every comparison so far has had $\eta$ grow with the class set, although that is not a theorem. So class
+addition at depths $\le3$ is not expected to reach $0$. At depth~4 its endpoint is joint depth-4
+extension on all windows, whose up automaton grows about $31\times$ per level~\cite[W.2]{GoLDC}: the
+$\Ws$ problem again.
+\end{observation}
+
+\subsection{The secondary cascade}
+
+A secondary cascade has three properties.
+\begin{itemize}
+\item It is sound.
+\item It can only lower $\eta$ (\cref{prop:refine}).
+\item Unlike class addition, it keeps the core's own information intact.
+\end{itemize}
+Those are real advantages. But what it adds is depth \emph{inside} $X$, that is, how far a row pair
+extends within the outside classes of the fake. The thin-slab diagnosis says the missing information is
+depth \emph{across} interfaces: whether a core row pair whose core extension has died is next to a
+consistent outside layer or is itself inconsistent. Balancers are sparse in the fake (8--21\,\% of
+windows), so they form thin layers in which a cascade on $X$ has little depth to give. The prediction is
+a modest gain.
+
+\paragraph{Pre-registered thresholds for unit 175.} On the proxy $G+X_{207}$ at depth~1, the 69's cascade
+gives $0.0206798$ against its own $2/145$. The gap is $0.0069$, and the product is $12.6\times$ the size
+(916 to 11\,502 runs).
+\begin{itemize}
+\item \emph{Proceed} to the all-window depth-2 job if the product reaches $\le0.0172$, closing at least
+half the gap. Even full closure would be only $0.0019$ per doubling, at the lower edge of the budget,
+so success must also come with modest size at depth~4.
+\item \emph{Screen} its residual fake (D.4) if it lands in $(0.0172,0.0190]$, closing 25--50\,\% of the
+gap.
+\item \emph{Close} class-based cascades, single or secondary, as a route if it stays above $0.0190$,
+closing less than 25\,\%.
+\end{itemize}
+
+\subsection{Verdict}
+
+\begin{enumerate}
+\item The cascade as a total, sound, information-carrying skeleton is the right backbone. So is the
+coupled all-window LP on top of it.
+\item ``Find a core and a depth that converge'' is not supported. Every move on that axis has efficiency
+below what the budget needs, and the endpoint of the axis is $\Ws$.
+\item The secondary cascade is principled but aims at the wrong information, by the thin-slab diagnosis.
+Run it with the thresholds above and expect to close it.
+\item The next step is to \emph{decode the floor}. Find what separates its fake's top and bottom
+processes (\cref{thm:glue}). Then add exactly that information, chosen by screening
+(\cref{sec:diag,sec:factors}).
+\end{enumerate}
+
+% =====================================================================
+\section{Diagnostics: decode the floor before building}\label{sec:diag}
+
+Each diagnostic below runs on a fake that has already been computed. The candidates are the
+depth-2 and depth-3 all-window duals of units 166, 162 and 173, and the depth-1 proxy fake. None needs a
+new large LP. Together they say \emph{which information} separates the fake. By
+\cref{thm:glue,prop:words}, that is what a factor must carry.
+
+\paragraph{D.1 Depth profile} (tests \cref{conj:thinslab}).
+\begin{itemize}
+\item Use the cascade's restart map, which records for each (run, letter) the shallowest depth
+restarted (\code{cascade\_table(..., restarts=)}). For every product vertex in the fake's support,
+compute the \emph{effective depth} of its top and bottom runs: the largest $j$ whose component has read
+at least $j$ letters since its last restart.
+\item Report the 69-window mass by $(\text{eff.\ depth top},\text{eff.\ depth bottom})$, and by the
+distance in columns to the last restart.
+\end{itemize}
+\emph{Reading.} Mass concentrated at effective depth $\le2$ confirms the thin-slab origin. Mass at full
+depth refutes it.
+
+\paragraph{D.2 One-row extension test.} The cascade never rejects, but on all windows sound rejection
+\emph{is} available. Every row pair of a period-two configuration extends upward and downward by
+admissible rows. The repository's local count shows how much this can prune: 89\,507 of the 386\,989 top
+row-pair blocks of width~5 that occur in admissible bands have no admissible row above.
+\begin{itemize}
+\item For every cycle of the fake, test whether its top row-pair word extends upward by one admissible
+row, and its bottom word downward. On a periodic word this test is exact: it is a cycle search in the
+finite graph of (column contents, phase modulo the period).
+\item Report the fraction of mass on non-extendable cycles, and the same for two rows.
+\end{itemize}
+\emph{Reading.} A large fraction means sound pruning (I.1) attacks the fake directly. A small fraction
+agrees with the weak tall-strip result.
+
+\paragraph{D.3 Separation profile.}
+\begin{itemize}
+\item Compute $\mathrm{sep}_n(\mu)$ for $n=1,\dots,8$ from the cycles, exactly, since the strips are
+periodic. Compute it also \emph{conditioned on context}: top and bottom frequencies of words that
+occur next to a non-core window, and of words read right after a death.
+\item Report the ten words with the largest
+$|\nu^\tp[w]-\nu^\bt[w]|$, together with their symmetry orbits. The repository has
+\code{strip\_fake\_words.py} for unconditioned counts.
+\end{itemize}
+\emph{Reading.} A small order with a large separation favours word memory (I.2). An order above 6, or
+separation only in death-conditioned statistics, favours memory across deaths (I.3) or joint extension
+(I.5).
+
+\paragraph{D.4 Lift screening} (\cref{prop:screen}). For each candidate factor $A$, solve the dual
+restricted to the lift of the fake's support and report its value. Candidates:
+\begin{itemize}
+\item forbidden factors of widths 3--5;
+\item an Aho--Corasick automaton on the top separating words;
+\item recency counters and scars of length $L\le8$;
+\item the $X_{207}$ cascade at depths 1--2;
+\item depth 4 on selected classes.
+\end{itemize}
+A factor whose restricted value stays at the fake's value is rejected. A factor that drops it is a
+candidate, not yet a success.
+
+\paragraph{D.5 Brackets.}\label{sec:bracket}
+\begin{itemize}
+\item \emph{Upper bound for a refined skeleton $\Sigma\otimes A$, at no cost.} By \cref{prop:refine}, the
+current certificate lifted along the projection is feasible at the current $\eta$. Warm-start first-order
+iterations from it, and certify the end point exactly (\code{strip\_coupled\_exact.py X0=}).
+\item \emph{Lower bound.} Use D.4's restricted fake, made exact by rational re-solve on its support, as
+was done for the hybrid.
+\item \emph{Decision.} Build at scale only when the bracket implies an efficiency at least the budget's
+(\cref{prop:budget}). Stop when the upper end of the bracket says the move cannot reach it.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,x=1.05cm,y=1.45cm]
+\draw[-{Stealth}] (0,0) -- (10.6,0) node[right] {$\log_2 K$};
+\draw[-{Stealth}] (0,0) -- (0,4.6) node[above] {$\eta$ (all windows)};
+\foreach \y/\l in {0/0,1/0.005,2/0.010,3/0.015,4/0.020} {\draw (-0.08,\y) -- (0.08,\y); \node[left] at (-0.08,\y) {\l};}
+% x mapping: log2 K - 9 (K=512 -> 0); scale 1 per doubling
+\foreach \x/\l in {0/{$2^9$},2/{$2^{11}$},4/{$2^{13}$},6/{$2^{15}$},8/{$2^{17}$},10/{$2^{19}$}} {\draw (\x,-0.08) -- (\x,0.08); \node[below] at (\x,-0.08) {\l};}
+% points: (log2K-9, eta/0.005)
+\coordinate (a1) at (0.839,4.137);   % 916, 0.02069
+\coordinate (a2) at (3.296,3.566);   % 5030, 0.01783
+\coordinate (a3) at (6.059,3.418);   % 34135, 0.01709
+\coordinate (b2) at (3.526,3.268);   % 5897, 0.01634
+\coordinate (b3) at (6.150,3.174);   % 36357, 0.01587
+\coordinate (c2) at (4.579,3.132);   % 12238, 0.01566
+\coordinate (e2) at (5.733,2.971);   % 27233, 0.01486
+\coordinate (g2) at (5.045,3.155);   % 16903, 0.01577
+\draw[thick,blue!70!black] (a1) -- (a2) -- (a3);
+\draw[thick,red!70!black] (a2) -- (b2) -- (c2) -- (e2);
+\draw[thick,blue!40!black,dashed] (b2) -- (b3);
+\foreach \p in {a1,a2,a3} \fill[blue!70!black] (\p) circle (1.6pt);
+\foreach \p in {b2,c2,e2} \fill[red!70!black] (\p) circle (1.6pt);
+\fill[blue!40!black] (b3) circle (1.6pt);
+\fill[green!45!black] (g2) circle (1.8pt) node[below,font=\scriptsize,green!35!black] {$G$, d2};
+\node[above right,font=\scriptsize,blue!70!black] at (a1) {69, d1};
+\node[above right,font=\scriptsize,blue!70!black] at (a3) {69, d3};
+\node[below right,font=\scriptsize,red!70!black] at (e2) {$+X_{115}$, d2};
+\node[right,font=\scriptsize,blue!40!black] at (b3) {$+X_{20}$, d3};
+% required slope line from (log2 213122 - 9 = 8.70, 0.016) to zero at 2^25.25 ~ off-chart; show slope 0.0021/doubling
+\draw[thick,dotted,black!70] (8.70,3.2) -- (10.5,2.444);
+\node[font=\scriptsize,align=left,anchor=west] at (7.4,4.3) {dotted: slope needed from\\ depth 4 with the implicit\\ pipeline ($0.0021$ per doubling)};
+\fill[black!70] (8.70,3.2) circle (1.6pt);
+\node[below,font=\scriptsize] at (8.70,3.15) {69, d4 (est.)};
+\end{tikzpicture}
+\caption{The efficiency frontier. Coupled all-window values against the logarithm of the cascade size,
+from \cref{tab:evidence}. Depth (blue) and class addition (red) both flatten. The dotted segment is the
+slope the budget requires from the depth-4 starting point with the implicit pipeline. With the eps3 cap
+the required slope is about twice as steep.}
+\label{fig:frontier}
+\end{figure}
+
+% =====================================================================
+\section{Information factors: what to add, and how to choose it}\label{sec:factors}
+
+All factors here are deterministic automata on row-pair words. Products with a cascade are therefore
+sound: total factors keep totality, and rejecting factors need their own soundness. By
+\cref{prop:refine} none of them can raise $\eta$. They differ in what they make visible to the
+potentials. The order below is by cost.
+
+\subsection{I.1 Sound pruning on all windows: forbidden-factor automata}
+
+\begin{definition}[forbidden factors]\label{def:forbid}
+For a base $B$ and width $w\ge3$, let $F^\uparrow_w(B)$ be the set of row-pair words $v$ of length $w$
+for which there is no row $r$ above $v$ such that every window centred on $v$'s upper row, at the
+interior columns $2,\dots,w-1$, lies in $B$. Define $F^\downarrow_w(B)$ symmetrically. The \emph{definite
+pruning automaton} $D_w(B)$ keeps the last $w-1$ letters and rejects on reading a factor in
+$F^\uparrow_w(B)\cup F^\downarrow_w(B)$.
+\end{definition}
+
+\begin{proposition}[soundness; proved here]\label{prop:forbid}
+$D_w(B)$ is sound for $B$. If $\Sigma$ is sound for $B$, so is $\Sigma\otimes D_w(B)$, and
+$\eta(\Sigma\otimes D_w(B),B)\le\eta(\Sigma,B)$.
+\end{proposition}
+
+This is the cheapest available form of the joint depth-1 extension on all windows. The full joint
+extension is $E_1$ of all windows, whose up automaton alone has 112\,526 states. $D_w$ keeps only what a
+window of width $w$ can see. At $w=5$ the repository's local count suggests it rejects about a quarter
+of the top blocks that occur. Its states can be reduced to the Aho--Corasick automaton of the
+\emph{minimal} forbidden factors~\cite{AhoCorasick}, usually far fewer than $16^{w-1}$.
+
+\emph{When it helps.} When D.2 finds fake mass on non-extendable cycles. It is pruning, so it shrinks the
+product as well.
+
+\emph{Lean.} Its soundness is a finite check per forbidden word (no admissible row). Alternatively it can
+be derived from the existing extension-skeleton soundness certificates.
+
+\subsection{I.2 Word memory chosen by separation}
+
+By \cref{thm:exact}, memory of recent letters closes the gap in the limit. By \cref{prop:words}, one
+separating word kills a given fake. So take the words of D.3, close them under the symmetries that
+preserve horizontal strips, and add $\mathrm{AC}(F)$. Its size is at most $1+\sum_{w\in F}|w|$.
+
+This worked once already: $\mathrm{AC}\{\code{5555},\code{aaaa}\}$ removed the depth-4 fake of
+\cls{0db6d} with 18 extra states. It failed for \cls{0caed} and on the 69's own depth-3 fakes, where the
+separation was vertical. D.3 says in advance which case applies.
+
+\emph{Stop rule.} Three CEGAR rounds that do not halve the floor.
+
+\subsection{I.3 Memory across deaths: recency counters and scars}
+
+The thin-slab mechanism is a loss of information at restarts. Two total factors keep some of it.
+
+\begin{definition}[recency counter; scar]\label{def:scar}
+\leavevmode
+\begin{itemize}
+\item The \emph{recency counter} $R^{(j)}_L$ reads the cascade's restart signal at depth $j$. Its state
+is $\min(L,\text{columns since the last death at depth }\le j)$.
+\item The \emph{scar} $Z_{L,\kappa}$, given a map $\kappa$ from cascade states to a small label set,
+behaves as follows. On a death it stores $\kappa(\text{dying state})$ and keeps it for $L$ columns; then
+it forgets.
+\end{itemize}
+Both are functions of the row-pair word, through the cascade, so their products with the cascade are
+total and deterministic.
+\end{definition}
+
+A natural label is the class type of the dying depth-1 component, or whether its last letter lies in
+the core. Scars let the potential of the row pair after an interface depend on what lay on the other
+side. A thin-slab fake must forge exactly that.
+
+\emph{When it helps.} When D.3 finds separation only in death-conditioned statistics.
+
+\emph{Cost.} A factor of at most $L+1$, or $|\kappa|\cdot(L+1)$, on the runs that actually occur.
+
+\subsection{I.4 Secondary cascades chosen by screening}
+
+If unit 175 passes its threshold, choose further cascades by D.4, not by fake mass. Two candidates:
+\begin{itemize}
+\item the classes whose depth breaks the separation measured in D.3;
+\item depth~4 on a few classes only, where screening shows the fake's balance fails.
+\end{itemize}
+Sizes multiply, so every secondary cascade must pass the efficiency test (\cref{prop:budget}) on its
+bracket before it is built.
+
+\subsection{I.5 Joint extension under existential abstraction}
+
+If D.1 confirms the thin-slab origin, the information needed is \emph{joint} extension across the
+interface. That is extension of a core row pair by rows that may contain outside windows, which is
+what $\Ws$ provides in full. The classical way to get part of an exponential object is existential
+abstraction, refined by counterexamples~\cite{ClarkeGL94,CEGAR,CEGAR03}.
+
+\begin{definition}[abstract extension skeleton]\label{def:abs}
+Let $\alpha$ map the cells of the extension rows $2,\dots,j$ to an abstract alphabet; row~1, directly
+adjacent, stays exact. Call a triple of abstract columns \emph{valid} if some concretization makes every
+window it involves lie in $B$. The abstract skeleton $E^\alpha_j(B)$ is the subset construction over
+abstract extension columns with this validity. Row~1 and the row pair itself are checked exactly.
+\end{definition}
+
+\begin{proposition}[soundness; proved here]\label{prop:abs}
+$E^\alpha_j(B)$ is sound for $B$, and the identity abstraction gives $E_j(B)$. If $\alpha'$ refines
+$\alpha$, then $E^{\alpha'}_j(B)$ accepts a subset of what $E^\alpha_j(B)$ accepts.
+\end{proposition}
+
+\emph{Refinement ladder.}
+\begin{enumerate}
+\item Start from the coarsest $\alpha$, which keeps only row~1. That is joint depth~1; $D_w$ of I.1 is its
+width-limited version.
+\item Refine by the fake. Split abstract letters exactly where the decoded fake's extensions use
+concretizations that no single concrete extension supports.
+\end{enumerate}
+This is the one direction that attacks thin slabs head on while keeping size below that of $\Ws$. Its
+risk is that the refinements needed are as many as $\Ws$'s states. Screening (D.4) measures that before
+any build.
+
+\subsection{I.6 The loop}
+
+\begin{algorithm}[information CEGAR with efficiency accounting]\label{proc:loop}
+\leavevmode
+\begin{enumerate}
+\item Decode the current floor fake $\mu$ exactly.
+\item Run D.1--D.3 and list candidate factors from I.1--I.5.
+\item Screen each candidate on $\mu$ (D.4) and keep those that lower the restricted value.
+\item Bracket each survivor (D.5).
+\item Adopt the survivor with the best bracketed efficiency, if that efficiency meets the budget
+(\cref{prop:budget}). Otherwise stop and report the floor as the current limit.
+\item Re-solve on the refined skeleton at the cheapest informative depth (2, then 3), and repeat.
+\end{enumerate}
+\end{algorithm}
+
+By \cref{prop:refine} the values along the loop never increase. With word memory among the
+candidates, \cref{thm:exact} guarantees they converge to at most $\eta^{\mathrm{true}}$. What the loop
+cannot guarantee is a finite stop; that is the finite-state conjecture. Its efficiency accounting is
+what keeps a slow loop from consuming the cluster.
+
+% =====================================================================
+\section{Theoretical directions}\label{sec:theory2}
+
+\subsection{The marginal-problem view}
+
+\Cref{thm:glue,thm:exact} place the strip LP exactly. A coupled fake is a horizontally invariant strip
+measure that passes every vertical consistency test the skeleton can express. A genuine configuration
+passes all of them.
+
+In one dimension, locally invariant marginals are exactly the invariant ones. In two or more
+dimensions they are not, and the sets of invariant marginals can be complicated: every computable convex
+set occurs as a rational image of one of their faces~\cite{CGHU}. Together with aperiodic tile
+sets~\cite{Berger,Robinson}, this means no general theorem guarantees that a \emph{finite} relaxation is
+exact. The program's finite-state conjecture is a property of Conway's rule, not of strips. The evidence
+for it is the closure of every sector at depth 4 or 5, and the rigidity of the tight set at
+depth~6~\cite{SR}.
+
+Two consequences shape the plan.
+\begin{itemize}
+\item Expect fakes to keep re-forming as long as some vertical statistic is invisible. A finite stop is
+reached only when the skeleton sees what genuine thin slabs and interfaces must satisfy.
+\item Separation orders (\cref{def:sep}) are the quantity to monitor. Bounded orders along the loop
+support the finite-state conjecture for the mixed problem. Growing orders refute it in practice.
+\end{itemize}
+
+\subsection{Domino coupling in tall strips}
+
+Coupling at the level of windows made the outside negative. It also closed two vertical fakes one depth
+early. Thin-slab fakes stack windows inconsistently across the slab boundary. A rotation turns such a
+vertical pair of windows into a horizontal pair. Horizontal pairs are visible as consecutive edges of a
+strip.
+
+\begin{definition}[domino coupling]\label{def:domino}
+Work with the four-row tall strips of the repository: windows on the two middle rows, excess counted on
+the upper one. A \emph{domino} is a pair of windows that are vertically adjacent (in one column of a tall
+strip) or horizontally adjacent (on the upper middle row). A domino coupling is a function $c$ on dominoes
+with zero sum over every orbit of the eight symmetries of the square, which maps vertical dominoes to
+horizontal ones and back. It is added to the edge weight of each domino occurrence.
+\end{definition}
+
+\begin{proposition}[soundness of domino coupling; proved here]\label{prop:domino}
+Averaged over the eight frames, the domino terms of any configuration cancel up to $O(\text{perimeter})$.
+A coupled tall-strip certificate with domino terms therefore bounds the density as the window-coupled
+one does.
+\end{proposition}
+
+Tall strips with window coupling were weak at depth~0 ($1/31\to0.0301$). Domino coupling adds a
+constraint of a different kind: rotation consistency of \emph{pairs}. That is the statistic a thin-slab
+fake gets wrong. The cost is one unknown per domino orbit, of order $10^5$--$10^6$. A depth-0 test on the
+$G+X_{207}$ proxy decides whether the idea is worth carrying to the cascade (Y.2).
+
+\subsection{A Peierls target}
+
+The mixed problem is a ground-state sea, $G$, with defects, which are windows outside $G$. Outside
+material alone has margin $1/43$ (no-$G$ bound). Inside the 165, the 31 charged classes have margin at
+least $1/1000$ (unit 112). Next to the 165, single defect classes lie on no cycle.
+
+\begin{conjecture}[LP Peierls condition on all windows]\label{conj:peierls}
+There are $\beta>0$, a depth $d$ and a factor $A$ from \cref{sec:factors} such that
+$\eta(\Csc_d(G)\otimes A,\text{all};\,\chi+\beta\mathbf 1[\text{window}\notin G])=0$. Then every
+period-two configuration has density at most $\frac12-\frac\beta2 f_{\notin G}$, where $f_{\notin G}$ is
+the frequency of windows outside $G$.
+\end{conjecture}
+
+This is stronger than the conjecture. It is still useful now, because its dual at small $\beta$ ranks
+defect geometries by cost. The cheapest are the thin slabs and junctions to which factors must be fitted.
+The model is the Pirogov--Sinai picture of ground states with a Peierls condition~\cite{PirogovSinai,
+BricmontSlawny}. Here the role of the contour energy is played by the LP's charge on defect windows.
+
+\subsection{The verified-bounds ladder}
+
+Every saved point of a cascade LP on all windows already certifies a general theorem. Rounding $\varphi$
+and $g$ and computing the exact maximum cycle mean gives $\eta$, so density is at most $\frac12+\frac\eta2$
+for every period-two configuration (\cref{prop:total}).
+\begin{itemize}
+\item The current best is $\eta\approx0.01486$ (69$+X_{115}$, depth~2), that is, density $\le0.50743$.
+\item The Lean bound is $0.50825$, from the existing general-bound proof.
+\item The export is small: about $2.7\cdot10^6$ product vertices, tens of blocks.
+\end{itemize}
+This is a publishable improvement independent of the conjecture. Each rung of the loop of
+\cref{sec:factors} adds another. We recommend running this ladder continuously (V.1--V.3) and clearing
+the write-up debt the roadmap records.
+
+% =====================================================================
+\section{Conjectures and questions}\label{sec:conj}
+
+\begin{center}
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+statement & content & test (plan item)\\
+\midrule
+\endhead
+\cref{conj:thinslab} thin slabs & the floor's core mass sits on runs restarted within $2d+2$ columns & depth profile of existing duals (D.1)\\
+\cref{obs:limit} limit of class addition & class addition at fixed depth tends to joint extension on all windows & own values of large cores at depths 1--3 (D.5 brackets)\\
+\cref{cor:sep} separation & every positive fake has finite separation order, unless the conjecture fails & separation profile (D.3); monitor along the loop (Y.1)\\
+\cref{thm:exact} asymptotic exactness & word memory closes the gap in the limit; finite closure is the finite-state conjecture & bounded separation orders along I.6\\
+\cref{conj:peierls} Peierls on all windows & a $G$-cascade with factors carries a positive charge on non-$G$ windows & dual at small $\beta$ on the $G+X_{207}$ proxy (Y.3)\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\begin{question}\label{q:secondary}
+Does depth \emph{inside} the fake's outside classes, which is what the secondary cascade supplies, close
+a fixed fraction of the mixing gap at every depth, or only at depth~1?
+\end{question}
+
+\begin{question}\label{q:sepgrowth}
+Along the loop of \cref{proc:loop}, do the separation orders of successive floor fakes stay bounded?
+\end{question}
+
+% =====================================================================
+\section{Plan, with stop rules}\label{sec:plan}
+
+The plan has four tracks, with item labels that do not collide with the repository's.
+\begin{itemize}
+\item D: diagnostics.
+\item I: information factors.
+\item Y: theory tests.
+\item V: verified bounds.
+\end{itemize}
+Unit 175 is treated on its own because it is already running.
+
+\begin{center}
+\small
+\begin{longtable}{@{}p{0.9cm}>{\raggedright\arraybackslash}p{6.0cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+item & task & decides & stop rule\\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\emph{Running}}\\[2pt]
+175 & Secondary cascade $\Csc_1(69)\otimes\Csc_1(X_{207})$: proxy at depth 1, then all windows at depths 1--2 & \cref{q:secondary}; whether class-based cascades remain a route & proceed if the proxy is $\le0.0172$; screen if $\le0.0190$; else close\\[4pt]
+\multicolumn{4}{@{}l}{\emph{Track D: decode the floor (local, on existing duals; days)}}\\[2pt]
+D.1 & Depth profile of the all-window fakes at depths 2 and 3 & \cref{conj:thinslab} & --\\
+D.2 & One-row and two-row extension tests of the fakes' cycles, top up and bottom down & whether sound pruning (I.1) attacks the fake & --\\
+D.3 & Separation profile $\mathrm{sep}_n$, $n\le8$, unconditioned and conditioned on deaths and on adjacency to non-core windows & which information separates; $\mathrm{ord}(\mu)$ & --\\
+D.4 & Lift screening of the I.1--I.5 candidates on the decoded fake & which factors cannot help & a candidate is dropped when its restricted value stays at the fake's\\
+D.5 & Brackets: warm-started certified upper bounds, and exact restricted fakes as lower bounds & efficiency of each surviving candidate & build only if bracketed efficiency $\ge$ budget (\cref{prop:budget})\\[4pt]
+\multicolumn{4}{@{}l}{\emph{Track I: information factors (after D)}}\\[2pt]
+I.1 & Forbidden-factor pruning $D_w$, $w=3,4,5$, as minimal-forbidden Aho--Corasick automata; product with the 69's cascade at depth 2 on the proxy, then on all windows & sound pruning on all windows & the proxy value at depth 2 moves by $<10\,\%$ of the gap\\
+I.2 & Separating words from D.3, CEGAR & horizontal separation & three rounds without halving the floor\\
+I.3 & Recency counters and scars, $L\le8$ & separation conditioned on deaths & no gain on the proxy at depth 2\\
+I.4 & Secondary cascades chosen by D.4 & only if unit 175 passes & as unit 175\\
+I.5 & Abstract joint extension $E^\alpha_j$, refined by the fake (\cref{def:abs}) & direct attack on thin slabs & abstract skeleton reaches $1/10$ of $\Ws$'s depth-2 size without closing $50\,\%$ of the gap\\
+I.6 & The loop (\cref{proc:loop}) at depths 2--3, then depth 4 when the depth-3 bracket implies it closes & the route to an all-window certificate & budget criterion fails for every candidate\\[4pt]
+\multicolumn{4}{@{}l}{\emph{Track Y: theory tests}}\\[2pt]
+Y.1 & Record $\mathrm{ord}(\mu)$ for every floor fake decoded & \cref{q:sepgrowth} & --\\
+Y.2 & Domino coupling (\cref{def:domino}) at depth 0 on the $G+X_{207}$ proxy & whether pair-level rotation consistency removes thin-slab fakes & below $10\,\%$ gain over window coupling\\
+Y.3 & Peierls dual at small $\beta$ on the proxy & which defect geometries are cheapest & --\\[4pt]
+\multicolumn{4}{@{}l}{\emph{Track V: verified bounds (continuous)}}\\[2pt]
+V.1 & Unit 176: certify the 69$+X_{115}$ depth-2 point exactly, check it with \code{implicit\_bf}, export to Lean & density $\le0.50743$ in Lean & --\\
+V.2 & Certify every new best point by \code{X0=} & a bound ladder & --\\
+V.3 & Write the strip-sector section and the general bound into the paper & clears the write-up debt & --\\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\paragraph{What to ask the cluster now.}
+\begin{itemize}
+\item Let unit 175 run. Read it against the thresholds above.
+\item Submit no further core-growth units at depths 3--4. Let unit 174's queued 69$+X_{56}$ depth-3 job
+run only if it is already scheduled. It adds a frontier point and decides nothing.
+\item Finish unit 176 and its Lean export (V.1).
+\item Run D.1--D.4 locally. They need dual dumps. Where the cluster runs did not save them, rerun the
+depth-1 proxy (15 minutes) and the depth-2 proxy with \code{DUMP\_DUAL}.
+\end{itemize}
+
+\paragraph{What success looks like.}
+\begin{itemize}
+\item \emph{In the short term}, a clear answer from D.1--D.3: thin slabs or not, and which statistic
+separates. Also a Lean bound below $0.5075$.
+\item \emph{In the medium term}, a factor with bracketed efficiency above $0.002$ per doubling at
+depths 2--3.
+\item \emph{In the long term}, an exact coupled $\eta=0$ certificate on all windows at depth~4 for the
+69's (or $G$'s) cascade times a small number of factors. With \cref{prop:total} that proves the
+conjecture, with no core rounds.
+\end{itemize}
+If no factor passes the efficiency test, the honest conclusion is that the mixed problem needs
+information of $\Ws$'s size at depth~4. The program would then return to the implicit pipeline
+of~\cite{WS}, with abstraction (I.5) as the means of staying below $\Ws$.
+
+% =====================================================================
+\appendix
+\section{Proofs}\label{sec:proofs}
+
+\begin{proof}[Proof of \cref{prop:base}]
+The vertices of $\Pp(\Sigma,B)$ reachable from the start are reachable in $\Pp(\Sigma,B')$, and its step
+edges are the step edges of $\Pp(\Sigma,B')$ that read windows of $B$. Restrict a certificate for $B'$ to
+these vertices and edges. The coupling restricted to $B$ keeps zero sums on symmetry orbits, because $B$ is
+closed under the symmetries and so contains whole orbits. Every inequality~\eqref{eq:edgeineq} of
+$\Pp(\Sigma,B)$ is one of $\Pp(\Sigma,B')$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:refine}]
+The projection $(a,b,(k,\ell),(k',\ell'))\mapsto(a,b,k,k')$ sends step edges of $\Pp(\Sigma\otimes A,B)$ to
+step edges of $\Pp(\Sigma,B)$ that read the same window. Given a certificate $(\varphi,h,g)$ for $\Sigma$,
+set $\tilde\varphi((k,\ell),\gamma)=\varphi(k,\gamma)$, $\tilde h=h\circ\text{projection}$ and keep $g$.
+Each inequality~\eqref{eq:edgeineq} of the refined product is then an inequality of the original. For a
+product of two cascades, apply this to each factor.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:glue}]
+A strip is determined by its top and bottom row pairs, which share the middle row. So $\nu$ is a
+measure on pairs $(x,y)\in\Sigma^{\Z}\times\Sigma^{\Z}$ that agree on the shared row. Both marginals equal
+$\pi:=\nu^\tp=\nu^\bt$. The spaces are compact metric, so $\nu$ disintegrates over its first coordinate,
+$\nu(dx\,dy)=\pi(dx)K(x,dy)$. Since $\nu$ is invariant under the horizontal shift $T\times T$, uniqueness
+of disintegration gives $K(Tx,T\,\cdot)=K(x,\cdot)$ for $\pi$-almost every $x$.
+
+Let $(X_i)_{i\ge0}$ be the Markov chain with $X_0\sim\pi$ and transition kernel $K$. It is stationary,
+because the second marginal of $\nu$ is $\pi$. By Kolmogorov's extension theorem it extends to a stationary
+process $(X_i)_{i\in\Z}$. Consecutive states share a row, so the process is a random configuration on
+$\Z^2$, in both generations. Its law $\rho$ is invariant under vertical shifts by stationarity. It is
+invariant under horizontal shifts because every finite-dimensional law $\pi\otimes K\otimes\cdots\otimes K$
+is $T$-invariant.
+
+Each pair $(X_i,X_{i+1})$ has law $\nu$, so it is almost surely a $B$-strip. Every window of the
+configuration is therefore admissible. The centre cell of an admissible pair window has all eight
+neighbours inside the window, so Conway's rule holds exactly there, in both directions of time. Hence
+$\rho$-almost every configuration is a period-two $B$-configuration. Finally, the mean excess at a cell
+of row $i+1$ is $E_\nu[\chi]$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:sep}]
+If $\mathrm{sep}_n(\mu)=0$ for every $n$, the top and bottom processes agree on all cylinder sets, so they
+are equal. \Cref{thm:glue} then gives an invariant $\rho$ with mean excess $\mathrm{value}(\mu)>0$. Some
+ergodic component of $\rho$ has positive mean excess. By the pointwise ergodic theorem for $\Z^2$-actions,
+almost every configuration of that component has density $\frac12+\frac12\mathrm{value}>\frac12$ along
+squares.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:exact}]
+\emph{Monotonicity.} Forgetting the oldest remembered letter maps $\Sigma\otimes L_{n+1}$ onto
+$\Sigma\otimes L_n$ homomorphically, so \cref{prop:refine} applies.
+
+\emph{The two bounds.} Soundness (\cref{prop:total}) bounds the density of every $B$-configuration by
+$\frac12+\eta_n/2$, where $\eta_n=\eta(\Sigma\otimes L_n,B)$. Hence $\eta_n\ge\eta^{\mathrm{true}}(B)$.
+
+\emph{The limit.} Let $\mu_n$ be an optimal fake for $\eta_n$; the dual of a finite LP attains its
+optimum. Its strip measure $\nu_n$ has $E_{\nu_n}[\chi]=\eta_n$, because coupling adds constraints to the
+dual but not terms to its objective. A key of $\Sigma\otimes L_n$ records the last $n-1$ letters and the
+current one. Summing the balanced key counts over the $\Sigma$-states gives
+$\nu^\tp_n[w]=\nu^\bt_n[w]$ for every word $w$ of length $n$, and so for every shorter word.
+
+Shift-invariant measures on $\Gamma^{\Z}$ form a weak$^*$-compact set, so a subsequence converges to some
+$\nu$. Cylinder sets are clopen, so word frequencies converge, and $\nu^\tp=\nu^\bt$. The set of
+$B$-strips is closed, so $\nu$ lives on it. $\chi$ depends on finitely many coordinates, so
+$E_\nu[\chi]=\lim\eta_n$. By \cref{thm:glue}, $E_\nu[\chi]\le\eta^{\mathrm{true}}(B)$. With the first
+bound, $\lim\eta_n=\eta^{\mathrm{true}}(B)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:words}]
+Let $m=\max_{u\in F}|u|$. The Aho--Corasick automaton is definite of order $m-1$: after at least $m-1$
+letters its state is a function of the last $m-1$ letters. Consider any circulation on the refined
+product that projects onto $\mu$. Its strip measure is $\nu_\mu$, because projection preserves the
+letters read.
+
+On a cycle that reads $u$ from a vertex $v$ back to $v$, the automaton component of $v$ is fixed by
+$u$. By definiteness it is therefore the function of the last $m-1$ letters read along the cycle. So
+the total count of top keys whose automaton component records a completed occurrence of $w$ equals the
+number of occurrences of $w$ in the top words, and likewise for the bottom. Balance of the refined keys
+would give $\nu^\tp_\mu[w]=\nu^\bt_\mu[w]$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:screen}]
+A nonnegative, balanced, normalized circulation supported on a subgraph is one on the whole graph. Its
+balance constraints are the same key counts, and keys absent from the subgraph count zero on both sides.
+Coupling constraints are window frequencies, which are also unaffected. So the restricted dual's
+feasible set is contained in the full dual's.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:forbid}]
+Let $x$ be a $B$-configuration and $u$ one of its row pairs. For every factor $v$ of $u$ of length $w$, the
+row of $x$ above $v$ makes every window centred on $v$'s upper row a window of $x$, hence in $B$. So
+$v\notin F^\uparrow_w(B)$, and symmetrically $v\notin F^\downarrow_w(B)$. Thus $D_w(B)$ never rejects a row
+pair of a $B$-configuration. A product of skeletons sound for $B$ is sound for $B$. The projection onto
+$\Sigma$ is a homomorphism of the (smaller) product graph, so \cref{prop:refine}'s argument applies.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:abs}]
+Abstract a concrete $j$-row extension of a row pair of a $B$-configuration. Every abstract column triple
+it produces has a valid concretization, namely the concrete one. So the abstract run never dies, and the
+skeleton is sound. With the identity abstraction, validity is exact and the construction is $E_j(B)$.
+
+Suppose $\alpha=\beta\circ\alpha'$. An $\alpha'$-valid triple has a concretization, and that
+concretization witnesses the $\alpha$-validity of its $\beta$-image. So every $\alpha'$-abstract
+extension maps to an $\alpha$-abstract extension, and $E^{\alpha'}_j(B)$ accepts a subset of what
+$E^{\alpha}_j(B)$ accepts.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:domino}]
+Fix a box $Q$ of side $n$ and a configuration $x$. In each of the eight frames, tall strips count every
+vertically adjacent window pair of the frame once, in the strip whose middle rows they occupy. They
+count every horizontally adjacent pair on an upper middle row once. Up to $O(n)$ boundary terms, the sum
+of $c$ over all domino occurrences in all frames is therefore $\sum_{d}\sum_{\tau}c(\tau d)$, over the
+dominoes $d$ of $x$ in $Q$ and the eight symmetries $\tau$. A symmetry may turn a vertical domino into a
+horizontal one. Each inner sum vanishes because $c$ has zero sum on every orbit. The bound then follows
+as for window coupling~\cite{BS}: the coupled inequality, averaged over the frames, is the uncoupled one.
+\end{proof}
+
+
+% =====================================================================
+\begin{thebibliography}{99}\small
+
+\bibitem{Berger}
+R.~Berger, The undecidability of the domino problem, \emph{Mem. Amer. Math. Soc.} \textbf{66} (1966).
+
+\bibitem{CGHU}
+J.-R. Chazottes, J.-M. Gambaudo, M.~Hochman and E.~Ugalde, On the finite-dimensional marginals of
+shift-invariant measures, \emph{Ergodic Theory Dynam. Systems} \textbf{32} (2012), no.~5, 1485--1500.
+\doi{10.1017/S0143385711000526}; \arxiv{1011.2442}.
+
+\bibitem{CEGAR}
+E.~Clarke, O.~Grumberg, S.~Jha, Y.~Lu and H.~Veith, Counterexample-guided abstraction refinement, in
+\emph{Computer Aided Verification (CAV 2000)}, Lecture Notes in Comput. Sci. \textbf{1855}, Springer,
+2000, 154--169.
+
+\bibitem{CEGAR03}
+E.~Clarke, O.~Grumberg, S.~Jha, Y.~Lu and H.~Veith, Counterexample-guided abstraction refinement for
+symbolic model checking, \emph{J. ACM} \textbf{50} (2003), no.~5, 752--794. \doi{10.1145/876638.876643}.
+
+\bibitem{ClarkeGL94}
+E.~M. Clarke, O.~Grumberg and D.~E. Long, Model checking and abstraction, \emph{ACM Trans. Program.
+Lang. Syst.} \textbf{16} (1994), no.~5, 1512--1542. \doi{10.1145/186025.186051}.
+
+\bibitem{AhoCorasick}
+A.~V. Aho and M.~J. Corasick, Efficient string matching: an aid to bibliographic search, \emph{Comm.
+ACM} \textbf{18} (1975), no.~6, 333--340.
+
+\bibitem{Elkies}
+N.~D. Elkies, The still-life density problem and its generalizations, in \emph{Voronoi's Impact on Modern
+Science, Book~I}, Inst. Math., Kyiv, 1998, 228--253; \arxiv{math/9905194}.
+
+\bibitem{Glasner}
+E.~Glasner, \emph{Ergodic Theory via Joinings}, Math. Surveys Monogr. \textbf{101}, Amer. Math. Soc.,
+Providence, RI, 2003. 
+
+\bibitem{GoLDC}
+maomlab, \emph{game\_of\_life\_density\_conjecture}, GitHub repository, commit \code{b2fc225}
+(16 December 2026), \url{https://github.com/maomlab/game_of_life_density_conjecture}.
+
+\bibitem{BS}
+M.~J. O'Meara, Beyond the sector. Defects, walls and two-tier certificates: a roadmap from the A3 sector
+theorem toward the period-two density conjecture, guidance note, 12 December 2026; in~\cite{GoLDC},
+\code{paper/period2\_07\_beyond\_sector\_roadmap/}.
+
+\bibitem{SR}
+M.~J. O'Meara, From sectors to the plane: an elementary guide to strip certificates and the tight set, and an
+updated roadmap for the period-two density conjecture, guidance note, 8 December 2026; in~\cite{GoLDC},
+\code{paper/period2\_05\_sectors\_roadmap/}.
+
+\bibitem{ST}
+M.~J. O'Meara, Structure to exploit in strip-certificate linear programs: symmetry, polyhedral geometry
+and localized memory, guidance note, 9 December 2026; in~\cite{GoLDC},
+\code{paper/period2\_06\_structure\_roadmap/}.
+
+\bibitem{WS}
+M.~J. O'Meara, Cutting, gluing, and building big: an assessment of the gauge strategy, and a memory-lean
+route to the final-core certificate $W^\ast$, guidance note, 13 December 2026; in~\cite{GoLDC},
+\code{paper/period2\_08\_wstar\_roadmap/}.
+
+\bibitem{Pivato}
+M.~Pivato, Building a stationary stochastic process from a finite-dimensional marginal, \emph{Canad. J.
+Math.} \textbf{53} (2001), no.~2, 382--413. \doi{10.4153/CJM-2001-016-3}.
+
+\bibitem{Robinson}
+R.~M. Robinson, Undecidability and nonperiodicity for tilings of the plane, \emph{Invent. Math.}
+\textbf{12} (1971), 177--209.
+
+\bibitem{PirogovSinai}
+S.~A. Pirogov and Ya.~G. Sinai, Phase diagrams of classical lattice systems, \emph{Teoret. Mat. Fiz.}
+\textbf{25} (1975), 358--369; continuation, \textbf{26} (1976), 61--76.
+
+\bibitem{BricmontSlawny}
+J.~Bricmont and J.~Slawny, Phase transitions in systems with a finite number of dominant ground states,
+\emph{J. Stat. Phys.} \textbf{54} (1989), 89--161. \doi{10.1007/BF01023475}.
+
+\end{thebibliography}
+
+\end{document}

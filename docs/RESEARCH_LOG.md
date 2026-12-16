@@ -4003,3 +4003,35 @@ Coupled values (unit 173 depth 2, unit 174 depth 3; the k = 0 row is units 162/1
   windows): the 69's coupled cascade at depth 1 gives 0.0206798 (all windows: 0.0206854), fake 74.8 % 69,
   17.4 % G minus 69, 7.8 % outside G (all windows 75 / 17 / 8). The depth-1 floor can be studied locally on it
   (154 k rows, 15 min).
+
+### The cascade note [CA]; first diagnostics of the floor's fake; forbidden-factor pruning (2026-12-16)
+
+- **[CA]** (`paper/period2_09_cascade_roadmap/`) evaluated in ROADMAP section 4e: class addition and depth
+  are not a route (≤ 0.0012 of η per doubling of K); decode the floor's fake and add the information that
+  separates it. Proofs checked (vertical gluing via the Markov chain on row pairs; [thm:exact] = [SR
+  thm:complete] made explicit). Tasks D.\*, I.\*, Y.\*, V.\* in ROADMAP item 13.
+- **Diagnostics** (`search/strip_fake_diag.py`) on the saved dual of the 69's coupled cascade on all windows
+  at depth 1 (η = 0.020685, 19 792 support edges; 3 000 greedy cycles carry 99.9 % of the mass; their mixture
+  has mean χ 0.020734). The product numbers skeleton states in `strips.Skeleton` order, not run ids: the
+  script rebuilds that numbering (0 mismatches on 200 cycles).
+  - D.2: **34.4 % of the mass is on cycles that do not extend** (top row pair with no admissible row above
+    16.7 %, bottom pair with none below 28.1 %); 41.0 % with two rows. Mixed cycles: 68.7 % of the mass,
+    27.5 % non-extendable; pure-69 cycles: 31.3 %, 7.0 %. Contribution to the mean: extendable +0.01122,
+    non-extendable +0.00951. Least forbidden width of the non-extendable mass: **4: 0.278**, 5: 0.027,
+    6: 0.019, 7–12: 0.019, none ≤ 12: 0.001. Width 3 catches nothing: the fake puts no mass on the 17 322
+    product edges (1 090 windows) whose top triple has no row above or bottom triple no row below.
+  - D.1: 69-window mass by distance to the nearest restart (columns, either stream): 0: 0.080, 1: 0.170,
+    2: 0.125, 3: 0.077, 4: 0.050, 5–12: 0.083, ≥ 20: 0.412. Within 2d + 2 = 4: 0.503 ([CA conj:thinslab]
+    asks ≥ 0.8). The far part is the period-10 pure-69 own fakes (χ = +0.2, the heaviest cycles).
+  - D.3: sep_n = 0.0000 / 0.0000 / 0.0000 / 0.0009 / 0.0065 / 0.0060 / 0.0056 / 0.0055 for n = 1..8, total
+    variation 0 / 0.0001 / 0.0003 / 0.068 / 0.213 / 0.366 / 0.495 / 0.577; top words `555a5`, `aaa5a`,
+    `aaa55` (n = 5), `5aaa`, `a555`, `f55f` (n = 4); after restarts the order is 4 (`aa5a`, `55a5`, `55aa`).
+- **Forbidden-factor automata** (`search/strip_forbid.py`, option `FORBID=w` of `strip_coupled_eta.py`):
+  against the 44 919 admissible windows, D_3 forbids 1 211 of 4 096 triples (1 157 with no row above, 1 157
+  with none below), D_4 34 499 of 65 536, D_5 751 094 of 1 048 576; Moore-minimized automata 85 / 734 / 5 655
+  states. Sound on all windows (a finite check per forbidden factor for Lean).
+  - Proxy G + X207, the 69's cascade at depth 1, coupled: with D_4, K 916 → 2 221 but cycle rows only
+    154 k → 162 490; **η ≈ 0.019380** (PDHG, KKT 5·10⁻⁷) against 0.0206798: −0.0013, 19 % of the gap to
+    the own value 2/145.
+- **Unit `177`** (written): the depth-2 and depth-3 all-window duals (sparse dumps, new in
+  `strip_coupled_eta.py` for products above 5·10⁶ edges; loaders in the decoder and the diagnostics).

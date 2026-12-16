@@ -5,7 +5,7 @@ Written 2026-12-09. It replaces the roadmap of 2026-12-03 to 2026-12-09, which i
 entries go to [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md). This file states the current strategy
 and is rewritten when the strategy changes.
 
-Six guidance notes are cited by label:
+Seven guidance notes are cited by label:
 
 - **[OS]** [`paper/period2_03_open_strips/`](paper/period2_03_open_strips/): open strips and
   finite-state certificates (the method).
@@ -24,9 +24,14 @@ Six guidance notes are cited by label:
   and building big* (2026-12-13, against `a6ccd3b`): the gauge strategy assessed, the size of W*, a
   memory-lean pipeline for one certificate on W*. Evaluated in section 4d; its tasks are W.\*, E.\*,
   C.\* in section 5.
+- **[CA]** [`paper/period2_09_cascade_roadmap/`](paper/period2_09_cascade_roadmap/): *information, not
+  pruning* (2026-12-16, against `b2fc225`): the cascade strategy assessed, the efficiency frontier, the
+  vertical gluing theorem, and diagnostics before factors. (The note calls itself nothing; its own `\CR`
+  macro means the compute roadmap.) Evaluated in section 4e; its tasks are D.\*, I.\*, Y.\*, V.\* in
+  section 5.
 
 **How to read it.** Section 1 is the problem. Section 2 is what is established. Section 3 is where
-the main line stands and what it costs. Section 4 evaluates [SR], 4b [ST], 4c [BS] and 4d [WS]. Section 5 is the plan, with
+the main line stands and what it costs. Section 4 evaluates [SR], 4b [ST], 4c [BS], 4d [WS] and 4e [CA]. Section 5 is the plan, with
 stopping rules and status. Section 6 is the cluster, section 7 the stopped lines, section 8 the
 software. A glossary is at the end.
 
@@ -467,6 +472,67 @@ the reduction already in Lean). The obstacle is size, not mathematics. Gluing is
 (cycle generation) only if the row-generated set outgrows a device. E.6 (Lean at scale) when K(W*) is
 known. A verified external checker in the `cake_lpr` style is noted; `native_decide` is not acceptable.
 
+## 4e. Evaluation of the cascade note [CA] (2026-12-16)
+
+[CA] = `paper/period2_09_cascade_roadmap/period2_cascade_roadmap.tex` (24 pp., against `b2fc225`). Its
+question: is "grow the core, or the depth, until the all-window cascade closes" a route, and if not, what
+is? We checked its proofs. Its task IDs (D.\*, I.\*, Y.\*, V.\*) do not collide with ours and are kept.
+
+**Its answer, which we adopt.** The cascade (total, sound everywhere, exact on its own windows at depth 4)
+stays the backbone, with the coupled all-window LP on top. Growing the core or the depth is **not** a
+route: every move so far buys ≤ 0.0012 of η per doubling of K, decaying, against the 0.002–0.0045 the
+budget needs from depth 4, and class addition tends to joint extension on all windows, i.e. W* again.
+Next: **decode the floor's fake, then add exactly the information that separates it**, screening each
+candidate before building it.
+
+**Correct, and new to us.**
+- **Two monotonicities** [prop:base, prop:refine]: a larger base never lowers η; a product factor never
+  raises it (a secondary cascade can only help; replacing the core is not a refinement).
+- **Vertical gluing** [thm:glue]: a fake whose top and bottom row-pair processes are equal is the
+  marginal of a translation-invariant period-2 measure (the Markov chain on row pairs with kernel
+  "bottom given top"). Hence every positive fake is separated by some finite word statistic unless the
+  conjecture fails [cor:sep]. [thm:exact] (word memory L_n gives η ↓ η_true) is our [SR thm:complete]
+  with this construction made explicit.
+- **Lift screening** [prop:screen] (a candidate factor that leaves the fake's lifted support balanced
+  cannot help) and **forbidden-factor pruning** D_w [def:forbid, prop:forbid]: every row pair of a
+  period-2 configuration has admissible rows above and below, so rejecting row-pair words with a
+  width-w factor that has none is sound on all windows. This is the cheap part of the joint extension
+  E_1(all) that a total cascade gives up.
+- **Budget criterion** [prop:budget]: an efficiency per doubling, to turn units into decisions.
+- **Pre-registered thresholds for unit `175`** (proxy G + X207, depth 1, against 0.0206798 and own 2/145):
+  ≤ 0.0172 proceed to all windows at depth 2; ≤ 0.0190 screen the residual fake; above, close
+  class-based cascades (single or secondary).
+
+**Changed or sharpened by our first diagnostics** (2026-12-16, `search/strip_fake_diag.py` on the saved
+depth-1 all-window dual of the 69's cascade, η = 0.020685; greedy cycles carry 99.9 % of its mass).
+- **D.2 extension: the fake lies largely on row pairs that cannot occur.** 34.4 % of its mass is on
+  cycles whose top row pair has no admissible row above (16.7 %) or whose bottom pair has none below
+  (28.1 %); 41 % fail at one or two rows. Mixed cycles carry 69 % of the mass and 27.5 points of the 34.4;
+  pure-69 cycles 31 % and 7 points. The non-extendable cycles contribute +0.0095 of the 0.0207.
+  - Width 3 does nothing (the fake puts no mass on the 1 090 windows D_3 forbids), but **81 % of the
+    non-extendable mass already has a forbidden factor of width 4**.
+  - The minimized automata are small (D_3 85, D_4 734, D_5 5 655 states; `search/strip_forbid.py`), and
+    the product barely grows because a product vertex already holds two strip letters: on the proxy at
+    depth 1, D_4 takes K 916 → 2 221 but cycle rows only 154 k → 162 k (+5 %). **So [CA]'s efficiency
+    should be measured in product rows, not K**, for factors of this kind.
+  - First value: **the proxy at depth 1 with D_4: η ≈ 0.01938** against 0.02068 (−0.0013, 19 % of the
+    gap to the own value 2/145, for +5 % rows). D_5 and the depth-2 proxy are running locally.
+- **D.1 depth profile: [CA conj:thinslab] fails as stated at depth 1.** 50 % of the fake's 69-window
+  mass lies within 2d + 2 = 4 columns of a restart (either stream), but 41 % lies on runs with no restart
+  within 20 columns: the period-10 pure-69 own fakes (χ = +0.2), still present at depth 1. Depth 1 mixes
+  own fakes with mixing; the test that matters is at depths 2–3, where the own value is 0.0109 / 0.0033
+  and the all value 0.0178 / 0.0171. Unit `177` saves those duals.
+- **D.3 separation.** sep₁ = sep₂ = sep₃ = 0 (as expected: balanced keys fix single letters, and the
+  cascade run already determines recent letters, which is why block keys added nothing); the first
+  separation is at n = 4–5 (sep₅ = 0.0065, total variation 0.21) on **stripe words over {5, a}**
+  (`555a5`, `aaa5a`, `aaa55`): the letters of the 0db6d word fix AC{5555, aaaa} and of the depth-4 gauge
+  fake. A 31-state memory of the last four letters over {5, a} is the I.2 candidate; it is queued on the
+  proxy with D_4.
+
+**Deferred.** Y.2 (domino coupling in tall strips) and Y.3 (Peierls dual on the proxy) until D and I
+settle; I.3 (recency counters, scars) only if the depth-2/3 separation turns out to be death-conditioned;
+I.5 (abstract joint extension) is the general form of D_w and is next if D_w helps but saturates.
+
 ## 5. Plan
 
 Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
@@ -774,6 +840,32 @@ proximity spectrum is short.
       with `SAVE_X`; then X0 certification (52 M cycle edges), `implicit_bf`, and a Lean export of ~2.7 M
       product vertices (tens of blocks against unit `106`'s 4 216).
 
+13. (2026-12-16) **Decode the floor, then add the information that separates it** ([CA], section 4e).
+
+    | # | task | decides / stop when | status |
+    |---|---|---|---|
+    | 175 | secondary cascade 69 d1 × X207 d1 (proxy; all windows d1, d2) | proxy ≤ 0.0172 proceed; ≤ 0.0190 screen; else close class-based cascades | ◐ running |
+    | D.1 | depth profile of the fake (69 mass by distance to restarts) | [CA conj:thinslab] | ◐ depth 1: 50 % within 4 columns, 41 % far (own fakes); depths 2–3 from `177` |
+    | D.2 | one- and two-row extension of the fake's cycles; least forbidden width | whether sound pruning attacks the fake | ☑ depth 1: 34 % non-extendable, 81 % of it at width 4; depths 2–3 from `177` |
+    | D.3 | separation profile sep_n, n ≤ 8, plain and after restarts | which information separates | ☑ depth 1: order 4–5, stripe words over {5, a} |
+    | D.4 | lift screening of candidates on the fake's support | drop factors that cannot help | ☐ (direct proxy solves are cheap enough so far) |
+    | D.5 | brackets: warm-started certified upper bounds, exact restricted fakes | efficiency of survivors | ☐ |
+    | I.1 | forbidden-factor pruning D_w (`FORBID=w`, `search/strip_forbid.py`) with the 69's cascade, proxy then all windows | sound pruning on all windows | ◐ proxy d1: D_4 0.01938 (−19 % of the gap, +5 % rows); D_5, own d1, proxy d2 running |
+    | I.2 | stripe-word memory (last 4 letters over {5, a}, `WORDS`) | horizontal separation | ◐ queued on the proxy with D_4 |
+    | I.3 | recency counters, scars | death-conditioned separation | ☐ only if D.3 at depth 2–3 says so |
+    | I.4 | secondary cascades chosen by screening | only if `175` passes | ☐ |
+    | I.5 | abstract joint extension E^α_j | thin slabs head on; the limit of D_w | ☐ next if D_w helps but saturates |
+    | I.6 | the loop with efficiency accounting (in product rows) | the route to an all-window certificate | ☐ |
+    | Y.1 | separation orders of every decoded floor fake | [CA q:sepgrowth] | ◐ depth 1: 4–5 |
+    | Y.2 | domino coupling, tall strips, proxy depth 0 | pair-level rotation consistency | ☐ deferred |
+    | Y.3 | Peierls dual at small β on the proxy | cheapest defect geometries | ☐ deferred |
+    | V.1 | unit `176`: certify the 69 + X115 depth-2 point, `implicit_bf`, Lean | density ≤ 0.50743 in Lean | ◐ submitted |
+    | V.2 | certify every new best all-window point by `X0=` | a bound ladder | ☐ |
+    | V.3 | the strip-sector section into the paper | write-up debt | ◐ draft `paper/drafts/strip_sectors_section.tex` |
+
+    **Unit `177`** (gpu, 16 h): the 69's coupled cascade on all windows at depths 2 and 3 again, saving the
+    duals (sparse), for D.1–D.3 at the depths where the floor is flat.
+
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:
 local absorption without rotors (0.5, ◐); the rotor core S8; A∞ finiteness and `0x09d4e` (now
@@ -782,7 +874,19 @@ folded into F.1); the discrepancy ratio (☑ no growth).
 ## 6. What the cluster is asked
 
 Units are in `hpc/units/`; status in `hpc/README.md`. Submission is manual (`hpc/submit.py`
-generates the script; the user submits it). Queue as of 2026-12-12:
+generates the script; the user submits it).
+
+**Current (2026-12-16).**
+
+| unit | state | recommendation |
+|---|---|---|
+| `174_strip_cascade_S69X_d3` | running: own d3 k = 20 0.0041100, k = 56 0.0026093; all d3 k = 20 ≈ 0.015877 settled; k = 56 next | let it finish; a frontier point, decides nothing ([CA]) |
+| `175_strip_cascade_product_X207` | running | read against [CA]'s thresholds (item 13) |
+| `176_strip_cascade_S69X115_bound` | written, to submit | V.1: the 0.50743 bound |
+| `177_strip_cascade_S69_all_duals` | written 2026-12-16 | D.1–D.3 at depths 2–3: **submit** |
+| `173`, `169`, `167`, `168`, `163`, `162`, `161`, `159`, `166` | done or stopped | see items 11–12 and the research log |
+
+**Earlier (to 2026-12-13).**
 
 | unit | state | recommendation |
 |---|---|---|

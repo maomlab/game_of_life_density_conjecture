@@ -128,6 +128,11 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
         sk2 = cascade_skeleton(Wsk2, W, d2_, nested=True, log=lambda m: print(m, flush=True))
         sk = S.product_skeleton(sk, sk2)
         print(f'SKEL2_CLASSES: x cascade skeleton of {len(sc2)} classes ({len(Wsk2)} windows), depths 1..{d2_}', flush=True)
+    if os.environ.get('FORBID'):
+        # (2026-12-16, [CR] I.1) sound pruning on all windows: D_w rejects a row-pair word with a factor of
+        # width w that has no admissible row above or below (search/strip_forbid.py); product with the skeleton
+        from strip_forbid import forbid_skeleton
+        sk = S.product_skeleton(sk, forbid_skeleton(int(os.environ['FORBID']), log=lambda m: print(m, flush=True)))
     if os.environ.get('GENREL'):
         # (2026-12-13) generation-relaxed depth-1 extension automata (strips.extension_skeleton_gen),
         # e.g. GENREL=up0,down0: small sound pruning for large window sets
@@ -285,7 +290,14 @@ def main():
         # search/strip_fake_words.py (top versus bottom word statistics of the fake)
         dd_ = np.zeros(L['PA'].nedges)
         dd_[L['E']] = np.abs(np.asarray(res.ineqlin.marginals))[:len(L['E'])]
-        np.savez(os.environ['DUMP_DUAL'], dual=dd_, eta=res.x[0])
+        if L['PA'].nedges > 5_000_000:
+            # (2026-12-16) large products: only the entries above 1e-10 of the largest (sparse; loaders
+            # rebuild the dense vector with strip_fake_diag.load_dual)
+            nz = np.flatnonzero(dd_ > 1e-10 * dd_.max())
+            np.savez(os.environ['DUMP_DUAL'], n=L['PA'].nedges, idx=nz.astype(np.int64),
+                     val=dd_[nz].astype(np.float32), eta=res.x[0])
+        else:
+            np.savez(os.environ['DUMP_DUAL'], dual=dd_, eta=res.x[0])
         print(f'dual saved to {os.environ["DUMP_DUAL"]} (mass {dd_.sum():.4g} on {int((dd_ > 0).sum())} edges)', flush=True)
     if os.environ.get('DUAL_RESTART') and res.x is not None and os.environ.get('RESTART'):
         # (2026-12-13, B.13) how much of the optimal fake lies on vertices that only restarts reach: map each
