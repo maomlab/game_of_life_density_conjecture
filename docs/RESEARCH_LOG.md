@@ -3962,3 +3962,26 @@ the 69's cascade (does it reproduce the floor?) and with G's cascade (does a ske
   08b7d, 0175e, ...). Depth 2 on the added classes removes the gap only gradually; the decisive test is depth
   4, where the 69's own value is 0.
 - Unit `169` job 2 (G's own windows at depth 3): ≈ 0.0021877 (KKT 2.9·10⁻⁷).
+
+### Units 173–174: class addition lowers the floor only slowly (2026-12-16)
+
+Coupled values (unit 173 depth 2, unit 174 depth 3; the k = 0 row is units 162/166):
+
+| skeleton | own d2 | all d2 | own d3 | all d3 |
+|---|---|---|---|---|
+| the 69 | 0.0109409 | 0.0178313 | 0.0032972 | 0.0170920 |
+| 69 + X20 | 0.0107527 | 0.0163406 | 0.0041100 | ≈ 0.01587 (KKT 3.5·10⁻⁵, running) |
+| 69 + X56 | 0.0104110 | 0.0156578 | 0.0026093 | queued |
+| 69 + X115 | 0.0087406 | ≈ 0.014856 (KKT 1.5·10⁻⁶, running) | – | – |
+
+- All windows: about −0.001 per doubling of k at depth 2, and depth 2 → 3 lowers the 69 + X20 value by only
+  ≈ 0.0005 (the 69's: 0.0007). Own fakes stay pure 69. **Class addition does not reach 0 at an affordable
+  size**: the floor is collective, the fake re-forms on outside classes not in the skeleton.
+- Reading: on all windows the cascade never rejects, so it gains nothing by pruning; it gains by giving the
+  potentials information (how deep the row pair extends inside the 69). That is why the 69's cascade at
+  depth 1 (0.0207) beats the all-window extension automaton at depth 1, which has one state (1/31). Outside
+  regions get no such information. Next test: a second cascade run side by side (`SKEL2_CLASSES`, a
+  product of total automata, so sound). The cascade of the 2 969 non-G classes does not build (still at
+  depth 1 after 11 min, 10 GB: determinizing extension inside such a large set blows up); local proxy on G +
+  the fake's 207 outside classes: the 69's cascade alone (K 916, 154 k rows) against its product with the
+  cascade of the 207 (K 11 502, 2.3 M rows), depth 1, running.

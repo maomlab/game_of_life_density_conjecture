@@ -8,7 +8,7 @@ configuration with windows in the set.  Dually, the surviving fakes have T-invar
 
 Rows only for edges on cycles of the product (SCC_ONLY: eta is a maximum cycle mean).
 
-usage: [SAVE_X=x.npy] [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]] [GENREL=up0,down0,...] [CHI_ADJ=g.npz[,g2.npz]] [G_SUPPORT=HEX,...] [RESTART=1] [SKEL_CLASSES=..json [CASCADE=1 [NO_NEST=1]]]
+usage: [SAVE_X=x.npy] [SKEL2_CLASSES=..json [SKEL2_DEPTH=d]] [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]] [GENREL=up0,down0,...] [CHI_ADJ=g.npz[,g2.npz]] [G_SUPPORT=HEX,...] [RESTART=1] [SKEL_CLASSES=..json [CASCADE=1 [NO_NEST=1]]]
        python3 search/strip_coupled_eta.py DEPTH [CLASS_HEX+...]
 COUPLE= (empty) gives the uncoupled value on the same graph, for comparison."""
 import json
@@ -115,6 +115,19 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
             print(f'SKEL_CLASSES: skeleton of {len(sc_)} classes ({len(Wsk)} windows), total restart', flush=True)
     else:
         sk = S.product_skeleton(S.extension_skeleton(W, du, 'up'), S.extension_skeleton(W, dd, 'down'))
+    if os.environ.get('SKEL2_CLASSES'):
+        # (2026-12-16, item 12) a second cascade, run side by side with the first (product of total automata:
+        # total, so sound on any window set).  The cascade never rejects on all windows; what it gives the LP
+        # is information for the potentials (how deep the row pair extends inside a sector).  The second
+        # cascade adds that information for another sector, e.g. the outside classes, where the strict
+        # bound 1/2 - 1/86 holds.  SKEL2_DEPTH: its depth (default the first's).
+        from strip_cascade_skel import cascade_skeleton
+        sc2 = [int(r) for r in json.load(open(os.environ['SKEL2_CLASSES']))]
+        Wsk2 = np.intersect1d(pairwin.class_members(sc2), adm)
+        d2_ = int(os.environ.get('SKEL2_DEPTH', du))
+        sk2 = cascade_skeleton(Wsk2, W, d2_, nested=True, log=lambda m: print(m, flush=True))
+        sk = S.product_skeleton(sk, sk2)
+        print(f'SKEL2_CLASSES: x cascade skeleton of {len(sc2)} classes ({len(Wsk2)} windows), depths 1..{d2_}', flush=True)
     if os.environ.get('GENREL'):
         # (2026-12-13) generation-relaxed depth-1 extension automata (strips.extension_skeleton_gen),
         # e.g. GENREL=up0,down0: small sound pruning for large window sets
