@@ -92,12 +92,23 @@ to show that every admissible window lies in the 165 or in Out0's lists. Togethe
 sector theorem (units `104`–`107`) it brackets every period-2 configuration whose windows lie
 entirely inside or entirely outside the sector.
 
+**Lean, the 165-class sector** (2026-12-15, units `104`–`107`). `StripRegular.A3x3d4_sector_density_half`:
+**density ≤ ½ for every period-2 configuration whose pair windows lie in the 165 classes** (A3 + 019ad,
+02699, 08fa3). Certificate: depth 4 × AC{5555, aaaa}, K = 3 761 520 (unit `103`); 4 216 blocks
+kernel-checked on the cluster (peak 21 GB a block), top modules and axiom audit by unit `107`
+(propext, Classical.choice, Quot.sound). Too large for the local root import.
+
+**Lean, more outside bounds** (2026-12-14/15, coupled depth-0 certificates, standard axioms, in the
+root import): `period2_density_NoG_of_no_classes` — **no window in G (the 134 ground-state classes) ⇒
+density ≤ 21/43**; `period2_density_Not69_of_no_classes` — **no window in the 69 ⇒ density ≤ ½**.
+
 **Exact, computer-assisted, Lean pending.** Each has a rational certificate confirmed by an
 independent integer Bellman–Ford check.
 
 | statement | certificate | Lean |
 |---|---|---|
-| **sector theorem for the 165 classes** (A3 + 019ad, 02699, 08fa3): density ≤ ½ for every configuration with windows in the 165 | depth 4 × AC{5555, aaaa}, K = 3 761 520 (unit `103`); A3 alone: unit `96` | `104`–`107` |
+| **the ground states of the 165 sector are exactly G**: density ≤ ½ − f/2000 in the 165 sector, f the frequency of the 31 charged classes; each of the 134 classes of G has an explicit density-½ oscillator | bonus certificate, K = 3.76 M (unit `112`); checks: eps3 exact and `implicit_bf` (unit `154`, 34.7 GB) | F.1″ |
+| **the 69's coupled cascade at depth 4**: η = 0 on the 69's own windows (a skeleton that stays sound when it reads any window) | unit `161` (56 M cycle rows, exact in the first round); `implicit_bf` CERTIFIED (151 sweeps, 2026-12-15) | the cascade is sound by `sound_total`; export not run |
 | **one-defect theorem**: for each of the 2 938 classes c outside the 165, density ≤ ½ for every configuration with windows in the 165 ∪ {c} | the depth-3 cycle filter, core reduction [BS] and the 165 certificate | B.8 |
 | κ₆₉(0x09d4e) = ½ | bonus certificate at depth 5, plus a genuine 10 × 10 oscillator | — |
 
