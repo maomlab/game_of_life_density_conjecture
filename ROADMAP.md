@@ -515,8 +515,24 @@ depth-1 all-window dual of the 69's cascade, η = 0.020685; greedy cycles carry 
     the product barely grows because a product vertex already holds two strip letters: on the proxy at
     depth 1, D_4 takes K 916 → 2 221 but cycle rows only 154 k → 162 k (+5 %). **So [CA]'s efficiency
     should be measured in product rows, not K**, for factors of this kind.
-  - First value: **the proxy at depth 1 with D_4: η ≈ 0.01938** against 0.02068 (−0.0013, 19 % of the
-    gap to the own value 2/145, for +5 % rows). D_5 and the depth-2 proxy are running locally.
+  - Values (coupled, the 69's cascade; own = the 69's windows, 2/145 at depth 1, 0.0109409 at depth 2):
+
+    | depth, factors | proxy G + X207 | G's windows | own |
+    |---|---|---|---|
+    | 1, none | 0.0206798 | 0.0186657 | 2/145 |
+    | 1, D_4 | 0.0193800 | – | 2/145 |
+    | 1, D_5 | **1/54** | **1/54** | – |
+    | 1, D_4 × stripe memory (last 4 letters over {5, a}) | 0.0163744 | – | – |
+    | 1, D_5 × stripe memory | **0.0143029** | **0.0138237** | 2/145 (memory alone) |
+    | 2, D_4 | 0.0150197 | – | – |
+    | 2, D_5 | ≈ 0.012178 | 0.0109289 | – |
+
+    (All windows without factors: 0.0206854 at depth 1, 0.0178313 at depth 2.) **With D_5 the outside
+    classes cost nothing at depth 1**, and with the stripe memory as well 93 % of the depth-1 gap closes.
+    On all windows both factors are nearly free (depth 3: 86.2 M product edges plain, 95.7 M with D_5,
+    99.8 M with D_5 × the last six letters over {5, a}). The exact pipeline, its symmetry folding and
+    `implicit_bf` take both factors (local test: G minus 69, own cascade × D_5 × memory, depth 3: exact η = 0,
+    CERTIFIED).
 - **D.1 depth profile: [CA conj:thinslab] fails as stated at depth 1.** 50 % of the fake's 69-window
   mass lies within 2d + 2 = 4 columns of a restart (either stream), but 41 % lies on runs with no restart
   within 20 columns: the period-10 pure-69 own fakes (χ = +0.2), still present at depth 1. Depth 1 mixes
@@ -850,8 +866,8 @@ proximity spectrum is short.
     | D.3 | separation profile sep_n, n ≤ 8, plain and after restarts | which information separates | ☑ depth 1: order 4–5, stripe words over {5, a} |
     | D.4 | lift screening of candidates on the fake's support | drop factors that cannot help | ☐ (direct proxy solves are cheap enough so far) |
     | D.5 | brackets: warm-started certified upper bounds, exact restricted fakes | efficiency of survivors | ☐ |
-    | I.1 | forbidden-factor pruning D_w (`FORBID=w`, `search/strip_forbid.py`) with the 69's cascade, proxy then all windows | sound pruning on all windows | ◐ proxy d1: D_4 0.01938 (−19 % of the gap, +5 % rows); D_5, own d1, proxy d2 running |
-    | I.2 | stripe-word memory (last 4 letters over {5, a}, `WORDS`) | horizontal separation | ◐ queued on the proxy with D_4 |
+    | I.1 | forbidden-factor pruning D_w (`FORBID=w`, `search/strip_forbid.py`) with the 69's cascade, proxy then all windows | sound pruning on all windows | ◐ proxy d1: D_5 = G's windows = 1/54 (outside classes free); d2 D_5 0.01218 (G 0.01093); all windows: units `178`, `179`, `180` |
+    | I.2 | stripe-word memory (last 4–6 letters over {5, a}, `WORDS`) | horizontal separation | ◐ with D_5 at depth 1: proxy 0.01430, G 0.01382, own 2/145: 93 % of the gap |
     | I.3 | recency counters, scars | death-conditioned separation | ☐ only if D.3 at depth 2–3 says so |
     | I.4 | secondary cascades chosen by screening | only if `175` passes | ☐ |
     | I.5 | abstract joint extension E^α_j | thin slabs head on; the limit of D_w | ☐ next if D_w helps but saturates |
@@ -865,7 +881,11 @@ proximity spectrum is short.
 
     **Unit `178`** (gpu, 24 h): the 69's coupled cascade × D_5 on all windows at depths 1–3, against G's
     windows × D_5 at the same depths, duals saved (sparse) for D.1–D.3. (It replaces `177`, plain duals: those
-    are mostly the mass D_5 removes.)
+    are mostly the mass D_5 removes.) **Unit `179`** (gpu): D_5 × the last six letters over {5, a} at depth 3
+    on the 69's own windows, G's windows and all windows. **Unit `180`** (gpu, exact): the second form of the
+    candidate certificate, the 69's cascade × D_5 × that memory on all windows at depth 4 (≈ 1.16× unit
+    `163`), folded eps3 with exact rounding and the phase-1 stop rule; η = 0 there is the conjecture (after the
+    independent check and the Lean export).
 
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:
@@ -882,9 +902,11 @@ generates the script; the user submits it).
 | unit | state | recommendation |
 |---|---|---|
 | `174_strip_cascade_S69X_d3` | running: own d3 k = 20 0.0041100, k = 56 0.0026093; all d3 k = 20 ≈ 0.015877 settled; k = 56 next | let it finish; a frontier point, decides nothing ([CA]) |
-| `175_strip_cascade_product_X207` | running | read against [CA]'s thresholds (item 13) |
-| `176_strip_cascade_S69X115_bound` | written, to submit | V.1: the 0.50743 bound |
-| `178_strip_cascade_S69_all_forbid` | written 2026-12-16 | I.1 on all windows at depths 1–3, with duals: **submit** |
+| `175_strip_cascade_product_X207` | running: proxy 0.0159685 (below [CA]'s 0.0172: "proceed"); all d1 ≈ 0.016625 | see item 13 |
+| `176_strip_cascade_S69X115_bound` | running | V.1: the 0.50743 bound |
+| `178_strip_cascade_S69_all_forbid` | submitted 2026-12-16 | I.1 on all windows at depths 1–3, with duals |
+| `179_strip_cascade_S69_forbid_words_d3` | written 2026-12-16 | I.1 + I.2 at depth 3: **submit** |
+| `180_strip_cascade_S69_all_d4_f5w7_exact` | written 2026-12-16 | the depth-4 exact attempt with both factors (stop rule after phase 1): **submit** |
 | `173`, `169`, `167`, `168`, `163`, `162`, `161`, `159`, `166` | done or stopped | see items 11–12 and the research log |
 
 **Earlier (to 2026-12-13).**

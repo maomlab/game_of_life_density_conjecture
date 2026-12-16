@@ -4050,3 +4050,21 @@ Coupled values (unit 173 depth 2, unit 174 depth 3; the k = 0 row is units 162/1
   them. What remains is mixing between the 69 and G's other 66 classes, inside the 165 (whose sector
   theorem is proved). All-window sizes: depth 1 1.07 M product edges (none), 1.33 M (D_4), 4.88 M (D_5);
   depth 2 7.94 M, 7.76 M (D_4: fewer), 13.2 M (D_5), 37.5 M (D_6, K 66 563).
+- **Later the same day (local; coupled, the 69's cascade):** own windows with the stripe memory at depth 1:
+  2/145 (unchanged); G's windows with D_5 × memory: 0.0138237; proxy with D_5 × memory: **0.0143029**
+  (300 k rows; fake 0.867 / 0.115 / 0.019): 93 % of the depth-1 gap closed. Depth 2: proxy with D_4 0.0150197
+  (1.51 M rows), proxy with D_5 ≈ 0.012178 (1.74 M rows, KKT 7·10⁻⁷), G's windows with D_5 0.0109289 (fake
+  pure 69). Sizes on all windows with D_5 × memory: depth 2 13.8 M (last 4 letters) / 15.2 M (last 6); depth 3
+  97.5 M / 99.8 M, against 86.2 M plain.
+- **Unit `175`** (proxy, the X207 secondary cascade at depth 1): 0.0159685 (2.31 M rows), below [CA]'s
+  "proceed" threshold 0.0172; all windows at depth 1 ≈ 0.016625 (23.7 M rows, settling). It works, but costs
+  15× the rows; the D_5 × memory pair reaches 0.0143 on the proxy for 2×. (A secondary cascade also informs
+  G's windows, so its gain is not only "outside depth".)
+- **Exact pipeline with the factors**: `FORBID` in `strip_group_cert.py` (between the skeleton and `WORDS`),
+  in `strip_bf_implicit.py` (also read from a certificate's `forbid` field), recorded by
+  `strip_coupled_exact.py`, and the `forbid` parameter of the `strip-union` and `strip-bf-implicit` kinds.
+  Test: G minus 69 (66 classes), its own cascade at depth 3 × D_5 × the 32 stripe words of length 5,
+  coupled, SYM + LEAN_FOLD + eps3: K 12 023, exact η = 0 in round 0 (denominator 2²⁶); `implicit_bf` with
+  FORBID and WORDS: CERTIFIED after 12 sweeps; without FORBID the skeleton does not match (control).
+- **Units `179`** (depth-3 values with D_5 × the last six stripe letters: own, G, all) and **`180`** (the
+  depth-4 exact attempt with both factors on all windows, eps3 stop rule).

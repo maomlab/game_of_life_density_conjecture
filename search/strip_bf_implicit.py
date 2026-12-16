@@ -156,6 +156,16 @@ def main():
             os.environ['NO_NEST'] = '1'
     if coupled and 'words' in z.files and str(z['words']):
         os.environ['WORDS'] = str(z['words'])
+    if 'forbid' in z.files and int(z['forbid']):
+        os.environ['FORBID'] = str(int(z['forbid']))
+
+    def _forbid(sk_):
+        # (2026-12-16) D_w: sound pruning on all windows (search/strip_forbid.py), between skeleton and words
+        if not os.environ.get('FORBID'):
+            return sk_
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from strip_forbid import forbid_skeleton
+        return S.product_skeleton(sk_, forbid_skeleton(int(os.environ['FORBID'])))
     if os.environ.get('CASCADE_CLASSES'):
         # (2026-12-14) the cascade skeleton of search/strip_cascade_skel.py, rebuilt from its definition
         # (the classes of CASCADE_CLASSES at depths 1..DEPTH, nested total restarts), as in
@@ -164,9 +174,10 @@ def main():
         from strip_cascade_skel import cascade_skeleton
         Wsk = np.intersect1d(pairwin.class_members([int(r) for r in json.load(open(os.environ['CASCADE_CLASSES']))]),
                              np.flatnonzero(pairwin.admissible_table()))
-        sk = S.with_words_env(cascade_skeleton(Wsk, W, depth, nested=not os.environ.get('NO_NEST')))
+        sk = S.with_words_env(_forbid(cascade_skeleton(Wsk, W, depth, nested=not os.environ.get('NO_NEST'))))
     else:
-        sk = S.with_words_env(S.product_skeleton(S.extension_skeleton(W, depth, 'up'), S.extension_skeleton(W, depth, 'down')))
+        sk = S.with_words_env(_forbid(S.product_skeleton(S.extension_skeleton(W, depth, 'up'),
+                                                         S.extension_skeleton(W, depth, 'down'))))
     tab = S.skeleton_table(sk)
     if coupled:
         wx = coupled_weights(z, W, D, tab.shape[0])

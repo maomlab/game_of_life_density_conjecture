@@ -87,6 +87,11 @@ elif os.environ.get('CASCADE_CLASSES'):
     print(f'CASCADE {os.environ["CASCADE_CLASSES"]} depth {DEPTH}: K {sk.K}', flush=True)
 else:
     W, sk, T = skel(base + group)
+if os.environ.get('FORBID'):  # (2026-12-16, [CA] I.1) sound pruning on all windows (search/strip_forbid.py)
+    from strip_forbid import forbid_skeleton
+    sk = S.product_skeleton(sk, forbid_skeleton(int(os.environ['FORBID']), log=lambda m: print(m, flush=True)))
+    T = S.skeleton_table(sk)
+    print(f'FORBID {os.environ["FORBID"]}: K {sk.K}', flush=True)
 if os.environ.get('WORDS'):   # (2026-12-11, R.2) memory-only refinement by an Aho-Corasick word automaton
     sk = S.with_words_env(sk)
     T = S.skeleton_table(sk)
