@@ -3948,3 +3948,9 @@ the 69's cascade (does it reproduce the floor?) and with G's cascade (does a ske
   heaviest cycles are own-window fakes (dense period-10 pure-69 strips, mean χ 0.2; G-flanked period-5/6/11
   strips); outside G carries 4 % of the windows. At depth 1 the all-window value is mostly the own-window
   fake; the floor that matters (depths 3–4) needs a deeper dual.
+- Unit `169` job 1 final: η = 0.0157744 (KKT 1.0·10⁻⁷, 27 955 s); the fake is 65.4 % 69 windows, 13.3 % G
+  minus 69, 21.3 % outside G (260 outside classes, 186 shared with the 69's depth-2 fake; the outside sets of
+  unit `173` cover 36 / 61 / 82 / 95 % of its outside mass for k = 20 / 56 / 115 / 207). Job 2 (G's own
+  windows at depth 3) at ≈ 0.002187 (primal/dual agree to 10⁻⁶), below the 69's own 0.0032972 at depth 3.
+- Unit `168` cancelled after ~9 h (`results/strip-cascade-G134-own-d4-cpl-exact/NOTE.md`): six phase-2 rounds,
+  each clean (band 0, min slack −10⁻¹⁵, KKT down to 1.9·10⁻⁸) and discarded; not resubmitted.
