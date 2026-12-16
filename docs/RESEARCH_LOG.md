@@ -3981,9 +3981,10 @@ Coupled values (unit 173 depth 2, unit 174 depth 3; the k = 0 row is units 162/1
   ≈ 0.0005 (the 69's: 0.0007). Own fakes stay pure 69. **Class addition does not reach 0 at an affordable
   size**: the floor is collective, the fake re-forms on outside classes not in the skeleton.
 - Reading: on all windows the cascade never rejects, so it gains nothing by pruning; it gains by giving the
-  potentials information (how deep the row pair extends inside the 69). That is why the 69's cascade at
-  depth 1 (0.0207) beats the all-window extension automaton at depth 1, which has one state (1/31). Outside
-  regions get no such information. Next test: a second cascade run side by side (`SKEL2_CLASSES`, a
+  potentials information (how deep the row pair extends inside the 69). (The 69's cascade at depth 1,
+  0.0207, against 1/31 for the coupled LP without a skeleton. A first version of this entry compared it with
+  the all-window extension automaton at depth 1 as if that had one state; it has 112 526, see the
+  correction below, and its value is not known.) Outside regions get no such information. Next test: a second cascade run side by side (`SKEL2_CLASSES`, a
   product of total automata, so sound). The cascade of the 2 969 non-G classes does not build (still at
   depth 1 after 11 min, 10 GB: determinizing extension inside such a large set blows up); local proxy on G +
   the fake's 207 outside classes: the 69's cascade alone (K 916, 154 k rows) against its product with the
