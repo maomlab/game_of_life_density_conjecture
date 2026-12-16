@@ -733,8 +733,10 @@ proximity spectrum is short.
         vertices, builds, standard axioms — a third of the Lean vertex checks of the plain coupled mode.
       - **Write-up debt**: `paper/gol_density.tex` was last revised 2026-11-04 and has none of the strip
         sector programme (the 165-class sector theorem in Lean, the no-69 and no-G bounds, the ground-state
-        set of exactly 134 classes, the cascade). To be written once `167`–`170` settle which route the
-        paper reports.
+        set of exactly 134 classes, the cascade). **Draft (2026-12-15)**: `paper/drafts/strip_sectors_section.tex`
+        (pair windows and excess, strip certificates, the 165 sector theorem, the ground-state set G, the
+        outside bounds, mixtures as work in progress; compiles cleanly with the paper's preamble), for
+        review before merging after `sec:period2`; its last subsection waits for item 12.
 
 12. (2026-12-15) **Depth on the outside classes the fake uses.** The coupled cascade restarts on every
     window outside its skeleton, so outside-G windows get no depth, and `169` puts the floor outside G.
