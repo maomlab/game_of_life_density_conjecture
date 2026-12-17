@@ -1,0 +1,80 @@
+{
+ "unit": {
+  "kind": "strip-coupled-eta",
+  "id": "strip-cascade-S69X115-bound",
+  "params": {
+   "jobs": [
+    {
+     "key": "s69x115-cascade-all-d2-coupled-x",
+     "depth": 2,
+     "env": {
+      "METHOD": "hpdhg:3e-7:400000:v",
+      "SAVE_X": "out:s69x115_all_d2_x.npy",
+      "SKEL_CLASSES": "unit:data/S69_x115.json",
+      "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+      "CASCADE": "1",
+      "COUPLE": "rot,flip"
+     }
+    }
+   ],
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797487226.0,
+   "_job_seconds": 57598.19722151756
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 16,
+   "mem_gb": 300,
+   "hours": 16
+  },
+  "why": "(2026-12-16, ROADMAP item 12, side result) A better general bound for period 2. The coupled cascade of the 69 + X115 on all 3 103 classes at depth 2 has eta ~ 0.0148551 (unit 173, settled at KKT 1e-6), i.e. density <= ~0.50743 for every period-2 configuration, against 0.50825 in Lean. This reruns it with SAVE_X (the primal point, 3.19 M columns); search/strip_coupled_exact.py X0= then certifies the eta of the rounded point exactly (cycle mean on 52 M cycle edges), implicit_bf checks it, and the coupled Lean exporter (cascade, SYM, stream) turns it into a theorem: ~2.7 M product vertices, tens of blocks. Approximate until certified."
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-16T14:00:27Z",
+  "slurm_job": "28337726",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "b2fc225862d5bf161bf020aac2e79ec6c0929ce1",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "jobs": [
+   {
+    "key": "s69x115-cascade-all-d2-coupled-x",
+    "depth": 2,
+    "env": {
+     "METHOD": "hpdhg:3e-7:400000:v",
+     "SAVE_X": "out:s69x115_all_d2_x.npy",
+     "SKEL_CLASSES": "unit:data/S69_x115.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip"
+    },
+    "eta": 0.014855342496129515,
+    "returncode": 0,
+    "seconds": 33715.2870156765,
+    "lines": [
+     "SKEL_CLASSES: cascade skeleton of 184 classes (2541 windows), depths 1..2",
+     "3103 classes, 44919 windows, depth (2,2): K 27233, 2723656 vertices, 56137541 edges, 52326328 on cycles (59s)",
+     "LP: 52326328 rows, 3187864 columns, coupling ['rot', 'flip'] (96s)",
+     "eta = 0.014855342496129515 (pdhg kkt 3.00e-07 after 249600 iterations; 33714s)"
+    ]
+   }
+  ]
+ },
+ "seconds": 33718.44587159157
+}

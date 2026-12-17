@@ -1,0 +1,75 @@
+{
+ "unit": {
+  "id": "strip-cascade-S69-all-d4-f5w7-exact",
+  "kind": "strip-union",
+  "why": "(2026-12-16, [CA] I.1 + I.2) The candidate certificate for the whole conjecture, second form: the 69's nested cascade (total) x D_5 (sound pruning on all windows: every row pair of a period-2 configuration has admissible rows above and below; search/strip_forbid.py) x the Aho-Corasick memory of the last six letters over {5, a} (total), at depth 4 on all 3 103 classes, coupled, folded eps3 with exact rounding as unit 163. Unit 163 (the cascade alone) found no eta = 0 point; at depth 1 the two factors close 93 % of the mixing gap locally, and at depth 2 D_5 alone about 80 % on the proxy. Tested end to end locally: G minus 69 with its own cascade x D_5 x words at depth 3 gives an exact eta = 0 certificate (SYM folding consistent with both factors), CERTIFIED by implicit_bf with FORBID and WORDS. Size ~1.16x unit 163 (~8.7e8 product edges; 163 peaked at 81 GB). Stops after phase 1 (EPS3_STOP_SLACK) if there is no eta = 0 point.",
+  "params": {
+   "base_classes": "hpc/units/data/all_admissible_3103.json",
+   "base_cert": "results/local/S69_depth4_exact_certificate.npz",
+   "group": "",
+   "name": "cascade_S69_all_d4_f5w7_cpl",
+   "fallback": "center",
+   "skip_restricted": true,
+   "skip_carry": true,
+   "scc_only": true,
+   "sym": true,
+   "series": 0,
+   "eps3": true,
+   "lean_fold": true,
+   "depth": 4,
+   "cascade_classes": "hpc/units/data/S69_classes.json",
+   "couple": true,
+   "eps3_stop_slack": 0.05,
+   "forbid": 5,
+   "words": "5555555,555555a,55555a5,55555aa,5555a55,5555a5a,5555aa5,5555aaa,555a555,555a55a,555a5a5,555a5aa,555aa55,555aa5a,555aaa5,555aaaa,55a5555,55a555a,55a55a5,55a55aa,55a5a55,55a5a5a,55a5aa5,55a5aaa,55aa555,55aa55a,55aa5a5,55aa5aa,55aaa55,55aaa5a,55aaaa5,55aaaaa,5a55555,5a5555a,5a555a5,5a555aa,5a55a55,5a55a5a,5a55aa5,5a55aaa,5a5a555,5a5a55a,5a5a5a5,5a5a5aa,5a5aa55,5a5aa5a,5a5aaa5,5a5aaaa,5aa5555,5aa555a,5aa55a5,5aa55aa,5aa5a55,5aa5a5a,5aa5aa5,5aa5aaa,5aaa555,5aaa55a,5aaa5a5,5aaa5aa,5aaaa55,5aaaa5a,5aaaaa5,5aaaaaa,a555555,a55555a,a5555a5,a5555aa,a555a55,a555a5a,a555aa5,a555aaa,a55a555,a55a55a,a55a5a5,a55a5aa,a55aa55,a55aa5a,a55aaa5,a55aaaa,a5a5555,a5a555a,a5a55a5,a5a55aa,a5a5a55,a5a5a5a,a5a5aa5,a5a5aaa,a5aa555,a5aa55a,a5aa5a5,a5aa5aa,a5aaa55,a5aaa5a,a5aaaa5,a5aaaaa,aa55555,aa5555a,aa555a5,aa555aa,aa55a55,aa55a5a,aa55aa5,aa55aaa,aa5a555,aa5a55a,aa5a5a5,aa5a5aa,aa5aa55,aa5aa5a,aa5aaa5,aa5aaaa,aaa5555,aaa555a,aaa55a5,aaa55aa,aaa5a55,aaa5a5a,aaa5aa5,aaa5aaa,aaaa555,aaaa55a,aaaa5a5,aaaa5aa,aaaaa55,aaaaa5a,aaaaaa5,aaaaaaa",
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797558868.0,
+   "_job_seconds": 86397.84054303169
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 16,
+   "mem_gb": 400,
+   "hours": 24
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-17T01:54:30Z",
+  "slurm_job": "28340357",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "5bb82dab584d3fe80b64e0044f44438f521e8c7e",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "returncode": 1,
+  "certified": false,
+  "exact": null,
+  "classes": "cascade_S69_all_d4_f5w7_cpl_classes.json",
+  "tail": [
+   "[eps3    2629s] phase 1: 16384 iterations, KKT 7.00e+02; 2980884 rows with slack < 100 eps (min slack -7.0e-01)",
+   "Traceback (most recent call last):",
+   "  File \"/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/search/strip_group_cert.py\", line 341, in <module>",
+   "    xr_, Tf_, info_e = strip_eps3.solve(A_r, b_r, lo_r, hi_r, eps=float(os.environ['EPS_INTERIOR']),",
+   "                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+   "  File \"/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/search/strip_eps3.py\", line 84, in solve",
+   "    raise RuntimeError(f'eps3 stop: no eta = 0 point (phase 1 after {it1} iterations: min slack '",
+   "RuntimeError: eps3 stop: no eta = 0 point (phase 1 after 16384 iterations: min slack -6.98e-01 < -0.05, KKT 2.25e+02 -> 7.00e+02)"
+  ]
+ },
+ "seconds": 3460.0853102207184
+}

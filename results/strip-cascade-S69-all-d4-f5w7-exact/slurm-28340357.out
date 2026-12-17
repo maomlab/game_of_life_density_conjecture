@@ -1,0 +1,33 @@
+host lh2500.arc-ts.umich.edu; job 28340357; commit 5bb82dab584d3fe80b64e0044f44438f521e8c7e; started 2026-12-17T01:54:28Z
+[       0s] unit strip-cascade-S69-all-d4-f5w7-exact (strip-union) started
+[       0s] job deadline in 24.0 h
+[      29s] cascade: 2238815 (letters, run) vertices on the top stream
+[      35s] cascade: 2238815 (letters, run) vertices on the bottom stream
+[      35s] cascade depth 4 nested: 213122 runs (213121 expanded), joint states per depth [916, 3057, 14311, 35472]
+[      39s] CASCADE /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units/data/S69_classes.json depth 4: K 213122
+[      40s] D_5: 661587 factors with no row above, 661587 with no row below, 751094 forbidden of 1048576; minimized automaton 5655 states (from 69905)
+[      47s] FORBID 5: K 223749
+[      54s] WORDS 5555555,555555a,55555a5,55555aa,5555a55,5555a5a,5555aa5,5555aaa,555a555,555a55a,555a5a5,555a5aa,555aa55,555aa5a,555aaa5,555aaaa,55a5555,55a555a,55a55a5,55a55aa,55a5a55,55a5a5a,55a5aa5,55a5aaa,55aa555,55aa55a,55aa5a5,55aa5aa,55aaa55,55aaa5a,55aaaa5,55aaaaa,5a55555,5a5555a,5a555a5,5a555aa,5a55a55,5a55a5a,5a55aa5,5a55aaa,5a5a555,5a5a55a,5a5a5a5,5a5a5aa,5a5aa55,5a5aa5a,5a5aaa5,5a5aaaa,5aa5555,5aa555a,5aa55a5,5aa55aa,5aa5a55,5aa5a5a,5aa5aa5,5aa5aaa,5aaa555,5aaa55a,5aaa5a5,5aaa5aa,5aaaa55,5aaaa5a,5aaaaa5,5aaaaaa,a555555,a55555a,a5555a5,a5555aa,a555a55,a555a5a,a555aa5,a555aaa,a55a555,a55a55a,a55a5a5,a55a5aa,a55aa55,a55aa5a,a55aaa5,a55aaaa,a5a5555,a5a555a,a5a55a5,a5a55aa,a5a5a55,a5a5a5a,a5a5aa5,a5a5aaa,a5aa555,a5aa55a,a5aa5a5,a5aa5aa,a5aaa55,a5aaa5a,a5aaaa5,a5aaaaa,aa55555,aa5555a,aa555a5,aa555aa,aa55a55,aa55a5a,aa55aa5,aa55aaa,aa5a555,aa5a55a,aa5a5a5,aa5a5aa,aa5aa55,aa5aa5a,aa5aaa5,aa5aaaa,aaa5555,aaa555a,aaa55a5,aaa55aa,aaa5a55,aaa5a5a,aaa5aa5,aaa5aaa,aaaa555,aaaa55a,aaaa5a5,aaaa5aa,aaaaa55,aaaaa5a,aaaaaa5,aaaaaaa: K 224315
+[      54s] 0 classes, 44919 windows, K 224315: 0 states with one old partner (51s)
+[      54s] carried-over phi: exact eta = 0 False (51s)
+[     401s] COUPLE_C: 8409 coupling unknowns on 44919 windows (3103 D4 x swap orbits, 11512 swap/vflip orbits)
+[     401s] restricted LP (3102772 free letter potentials): skipped (397s)
+[     442s]   SCC_ONLY: 682898902 of 766261461 edges on cycles
+[     744s]   LEAN_FOLD: 170793108 folded edge rows of 682898902 kept, 9450556 columns
+[     826s]   SYM (lean): {'nvar': 37745269, 'nred': 9450556, 'rows': 682898903, 'rows_red': 170793109, 'phi_zero': 1710, 'psi_zero': 521}; folded LP 957697976 nonzeros, int32/float32 (822s)
+[     853s] [eps3      25s] 170793109 folded rows, 9217728 free columns, 957697976 nonzeros; storage torch.int32 / torch.float32
+[    1575s] [eps3     747s] phase 1: 8192 iterations, KKT 2.25e+02; 2900483 rows with slack < 100 eps (min slack -1.0e-01)
+[    2484s] [eps3    1656s] phase 2  pdhg it  390592  kkt 4.96e+13  primal 124.498950081  dual 2624900169545431552.000000000  pres 1.0e+00 dres 5.0e+13  eta 1.37e+00 omega 1.65e+14  restarts 18  0.002s/it  908s
+[    2736s] [eps3    1908s] phase 2 (round 0): 500000 iterations, KKT 1.79e+14 on 2900483 rows (+2900483) x 3381650 columns; T^ 1415626 rows, band 142036, min slack -9.8e-02
+[    2736s] [eps3    1908s] phase 3 skipped (lean operator); phase 1 continues (8192 -> 16384)
+[    3457s] [eps3    2629s] phase 1: 16384 iterations, KKT 7.00e+02; 2980884 rows with slack < 100 eps (min slack -7.0e-01)
+[    3457s] Traceback (most recent call last):
+[    3457s]   File "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/search/strip_group_cert.py", line 341, in <module>
+[    3457s]     xr_, Tf_, info_e = strip_eps3.solve(A_r, b_r, lo_r, hi_r, eps=float(os.environ['EPS_INTERIOR']),
+[    3457s]                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[    3457s]   File "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/search/strip_eps3.py", line 84, in solve
+[    3457s]     raise RuntimeError(f'eps3 stop: no eta = 0 point (phase 1 after {it1} iterations: min slack '
+[    3457s] RuntimeError: eps3 stop: no eta = 0 point (phase 1 after 16384 iterations: min slack -6.98e-01 < -0.05, KKT 2.25e+02 -> 7.00e+02)
+[    3460s] unit finished: ok = True, complete = True (3460s)
+ok
+unit state: complete (exit code 0); finished 2026-12-17T02:52:10Z

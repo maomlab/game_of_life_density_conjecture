@@ -1,0 +1,115 @@
+host lh2500.arc-ts.umich.edu; job 28338522; commit 5bb82dab584d3fe80b64e0044f44438f521e8c7e; started 2026-12-16T22:59:11Z
+[       0s] unit strip-cascade-S69-all-forbid (strip-coupled-eta) started
+[       0s] job deadline in 24.0 h
+[       4s] s69-cascade-all-d1-f5: depth 1, env {'SKEL_CLASSES': 'unit:data/S69_classes.json', 'CASCADE': '1', 'COUPLE': 'rot,flip', 'DUAL_CLASSES': '1', 'FORBID': '5', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'METHOD': 'hpdhg:1e-7:400000:v', 'DUAL_CLASSES_OUT': 'out:classes_all_d1_f5.json', 'DUMP_DUAL': 'out:dual_all_d1_f5.npz'}
+[       5s] s69-cascade-all-d1-f5: cascade: 14028 (letters, run) vertices on the top stream
+[       6s] s69-cascade-all-d1-f5: cascade: 14028 (letters, run) vertices on the bottom stream
+[       6s] s69-cascade-all-d1-f5: cascade depth 1 nested: 916 runs (915 expanded), joint states per depth [916]
+[       6s] s69-cascade-all-d1-f5: SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..1
+[       7s] s69-cascade-all-d1-f5: D_5: 661587 factors with no row above, 661587 with no row below, 751094 forbidden of 1048576; minimized automaton 5655 states (from 69905)
+[       9s] s69-cascade-all-d1-f5: 3103 classes, 44919 windows, depth (1,1): K 11279, 490444 vertices, 4879859 edges, 3559070 on cycles (4s)
+[      11s] s69-cascade-all-d1-f5: LP: 3559070 rows, 538902 columns, coupling ['rot', 'flip'] (7s)
+[     629s] s69-cascade-all-d1-f5:   halpern it   68032  kkt 4.67e-05  primal 0.018457089  dual 0.018505516  pres 1.3e-03 dres 1.1e-06  eta 1.07e+00 omega 8.10e-05  restarts 15  0.009s/it  615s
+[    1229s] s69-cascade-all-d1-f5:   halpern it  136000  kkt 5.16e-05  primal 0.018450221  dual 0.018503692  pres 1.3e-03 dres 1.4e-07  eta 1.07e+00 omega 7.82e-05  restarts 17  0.009s/it  1215s
+[    1829s] s69-cascade-all-d1-f5:   halpern it  204096  kkt 5.32e-05  primal 0.018450892  dual 0.018506045  pres 1.3e-03 dres 9.2e-08  eta 1.07e+00 omega 1.51e-04  restarts 18  0.009s/it  1816s
+[    2430s] s69-cascade-all-d1-f5:   halpern it  272000  kkt 5.53e-05  primal 0.018454844  dual 0.018512237  pres 1.3e-03 dres 2.3e-07  eta 1.07e+00 omega 5.63e-04  restarts 19  0.009s/it  2416s
+[    2879s] s69-cascade-all-d1-f5:   halpern it  322624  kkt 8.17e-08  primal 0.018518531  dual 0.018518522  pres 6.3e-09 dres 1.6e-07  eta 1.07e+00 omega 9.04e-03  restarts 23  0.009s/it  2865s
+[    2879s] s69-cascade-all-d1-f5: eta = 0.018518530743024328 (pdhg kkt 8.17e-08 after 322624 iterations; 2874s)
+[    2879s] s69-cascade-all-d1-f5: dual saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-forbid/dual_all_d1_f5.npz (mass 1 on 432 edges)
+[    2880s] s69-cascade-all-d1-f5: dual mass 1 on 25 classes: 01bbd:0.111, 07239:0.074, 15aad:0.074, 0e271:0.074, 0d26f:0.074, 03d98:0.056, 07278:0.056, 2db6d:0.037, 09e4f:0.037, 0e472:0.037, 1cae5:0.037, 02e59:0.037, 017ba:0.037, 08bf5:0.037, 05eec:0.037, 056e8:0.019, 0ad13:0.019, 03532:0.019, 0dbe9:0.019, 01b3d:0.019, 08fe3:0.019, 01abd:0.019, 0dbed:0.019, 01d9c:0.019, 03938:0.019
+[    2880s] s69-cascade-all-d1-f5: dual mass by set: S69 0.8519, G minus 69 0.1481, outside G 0.0000
+[    2880s] s69-cascade-all-d2-f5: depth 2, env {'SKEL_CLASSES': 'unit:data/S69_classes.json', 'CASCADE': '1', 'COUPLE': 'rot,flip', 'DUAL_CLASSES': '1', 'FORBID': '5', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'METHOD': 'hpdhg:3e-7:400000:v', 'DUAL_CLASSES_OUT': 'out:classes_all_d2_f5.json', 'DUMP_DUAL': 'out:dual_all_d2_f5.npz'}
+[    2882s] s69-cascade-all-d2-f5: cascade: 56609 (letters, run) vertices on the top stream
+[    2882s] s69-cascade-all-d2-f5: cascade: 56609 (letters, run) vertices on the bottom stream
+[    2882s] s69-cascade-all-d2-f5: cascade depth 2 nested: 5030 runs (5029 expanded), joint states per depth [916, 3057]
+[    2882s] s69-cascade-all-d2-f5: SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..2
+[    2884s] s69-cascade-all-d2-f5: D_5: 661587 factors with no row above, 661587 with no row below, 751094 forbidden of 1048576; minimized automaton 5655 states (from 69905)
+[    2889s] s69-cascade-all-d2-f5: 3103 classes, 44919 windows, depth (2,2): K 15463, 891206 vertices, 13204433 edges, 10818626 on cycles (8s)
+[    2897s] s69-cascade-all-d2-f5: LP: 10818626 rows, 983600 columns, coupling ['rot', 'flip'] (17s)
+[    3506s] s69-cascade-all-d2-f5:   halpern it   21952  kkt 1.54e-04  primal 0.012770475  dual 0.012927986  pres 1.1e-02 dres 9.5e-05  eta 1.05e+00 omega 5.35e-04  restarts 12  0.027s/it  603s
+[    4107s] s69-cascade-all-d2-f5:   halpern it   43904  kkt 6.73e-06  primal 0.012944490  dual 0.012942730  pres 4.5e-04 dres 1.3e-05  eta 1.05e+00 omega 3.69e-04  restarts 14  0.027s/it  1204s
+[    4709s] s69-cascade-all-d2-f5:   halpern it   65856  kkt 2.16e-06  primal 0.012937638  dual 0.012938796  pres 2.0e-04 dres 4.3e-06  eta 1.05e+00 omega 3.69e-04  restarts 14  0.027s/it  1806s
+[    5310s] s69-cascade-all-d2-f5:   halpern it   87744  kkt 1.12e-06  primal 0.012935558  dual 0.012936705  pres 2.9e-04 dres 1.8e-06  eta 1.05e+00 omega 1.41e-04  restarts 15  0.027s/it  2407s
+[    5911s] s69-cascade-all-d2-f5:   halpern it  109696  kkt 9.85e-07  primal 0.012934342  dual 0.012935352  pres 3.3e-04 dres 5.0e-07  eta 1.05e+00 omega 5.79e-05  restarts 16  0.027s/it  3008s
+[    6306s] s69-cascade-all-d2-f5:   halpern it  124160  kkt 2.59e-07  primal 0.012934813  dual 0.012935079  pres 2.1e-04 dres 3.1e-07  eta 1.05e+00 omega 5.79e-05  restarts 16  0.027s/it  3402s
+[    6306s] s69-cascade-all-d2-f5: eta = 0.012934813484421678 (pdhg kkt 2.59e-07 after 124160 iterations; 3425s)
+[    6306s] s69-cascade-all-d2-f5: dual saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-forbid/dual_all_d2_f5.npz (mass 1 on 101000 edges)
+[    6307s] s69-cascade-all-d2-f5: dual mass 1 on 597 classes: 01bbd:0.112, 03d98:0.063, 07278:0.055, 0d26f:0.054, 017ba:0.029, 02e59:0.028, 08bf5:0.028, 01bbc:0.028, 05eec:0.028, 07239:0.021, 01fac:0.021, 03998:0.020, 01b9d:0.019, 1cae5:0.019, 0e271:0.019, 0daed:0.018, 2db6d:0.018, 0dbed:0.016, 0dbe9:0.014, 056e8:0.014, 0ad13:0.014, 01abd:0.013, 0cfe9:0.011, 08dd3:0.011, 01afc:0.011, 03738:0.009, 29f4f:0.009, 08ddb:0.009, 0723c:0.009, 037b0:0.008, 07039:0.008, 026f0:0.008, 08bf7:0.008, 0e472:0.008, 026b0:0.007, 017b2:0.007, 00ed9:0.007, 03d38:0.007, 00ede:0.007, 0da6d:0.007
+[    6307s] s69-cascade-all-d2-f5: dual mass by set: S69 0.7933, G minus 69 0.1105, outside G 0.0961
+[    6308s] s69-cascade-all-d2-f5-w5: depth 2, env {'SKEL_CLASSES': 'unit:data/S69_classes.json', 'CASCADE': '1', 'COUPLE': 'rot,flip', 'DUAL_CLASSES': '1', 'FORBID': '5', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'WORDS': '55555,5555a,555a5,555aa,55a55,55a5a,55aa5,55aaa,5a555,5a55a,5a5a5,5a5aa,5aa55,5aa5a,5aaa5,5aaaa,a5555,a555a,a55a5,a55aa,a5a55,a5a5a,a5aa5,a5aaa,aa555,aa55a,aa5a5,aa5aa,aaa55,aaa5a,aaaa5,aaaaa', 'METHOD': 'hpdhg:3e-7:400000:v', 'DUAL_CLASSES_OUT': 'out:classes_all_d2_f5w5.json'}
+[    6310s] s69-cascade-all-d2-f5-w5: cascade: 56609 (letters, run) vertices on the top stream
+[    6310s] s69-cascade-all-d2-f5-w5: cascade: 56609 (letters, run) vertices on the bottom stream
+[    6310s] s69-cascade-all-d2-f5-w5: cascade depth 2 nested: 5030 runs (5029 expanded), joint states per depth [916, 3057]
+[    6310s] s69-cascade-all-d2-f5-w5: SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..2
+[    6312s] s69-cascade-all-d2-f5-w5: D_5: 661587 factors with no row above, 661587 with no row below, 751094 forbidden of 1048576; minimized automaton 5655 states (from 69905)
+[    6317s] s69-cascade-all-d2-f5-w5: 3103 classes, 44919 windows, depth (2,2) x words: K 15619, 912538 vertices, 13779971 edges, 11320698 on cycles (9s)
+[    6326s] s69-cascade-all-d2-f5-w5: LP: 11320698 rows, 1006654 columns, coupling ['rot', 'flip'] (17s)
+[    6934s] s69-cascade-all-d2-f5-w5:   halpern it   20992  kkt 1.26e-04  primal 0.012572899  dual 0.012701927  pres 1.1e-02 dres 1.1e-04  eta 1.04e+00 omega 5.38e-04  restarts 12  0.029s/it  603s
+[    7535s] s69-cascade-all-d2-f5-w5:   halpern it   41984  kkt 1.13e-05  primal 0.012719247  dual 0.012721947  pres 3.4e-04 dres 2.3e-05  eta 1.04e+00 omega 7.40e-04  restarts 13  0.029s/it  1204s
+[    8137s] s69-cascade-all-d2-f5-w5:   halpern it   62976  kkt 2.25e-06  primal 0.012717964  dual 0.012717086  pres 3.0e-04 dres 4.5e-06  eta 1.04e+00 omega 3.50e-04  restarts 14  0.029s/it  1805s
+[    8738s] s69-cascade-all-d2-f5-w5:   halpern it   83968  kkt 9.00e-07  primal 0.012715515  dual 0.012715695  pres 3.4e-04 dres 1.8e-06  eta 1.04e+00 omega 1.56e-04  restarts 15  0.029s/it  2406s
+[    9339s] s69-cascade-all-d2-f5-w5:   halpern it  104960  kkt 4.14e-07  primal 0.012713767  dual 0.012714159  pres 3.8e-04 dres 8.3e-07  eta 1.04e+00 omega 7.22e-05  restarts 16  0.029s/it  3007s
+[    9689s] s69-cascade-all-d2-f5-w5:   halpern it  117248  kkt 2.58e-07  primal 0.012713436  dual 0.012713701  pres 2.6e-04 dres 4.9e-07  eta 1.04e+00 omega 7.22e-05  restarts 16  0.029s/it  3358s
+[    9689s] s69-cascade-all-d2-f5-w5: eta = 0.012713435896111793 (pdhg kkt 2.58e-07 after 117248 iterations; 3381s)
+[    9691s] s69-cascade-all-d2-f5-w5: dual mass 1 on 641 classes: 01bbd:0.112, 03d98:0.063, 07278:0.055, 0d26f:0.051, 01bbc:0.029, 08bf5:0.029, 05eec:0.028, 017ba:0.027, 02e59:0.027, 07239:0.021, 01fac:0.021, 03998:0.020, 01b9d:0.019, 2db6d:0.019, 1cae5:0.019, 0daed:0.018, 0e271:0.017, 0dbed:0.017, 0dbe9:0.016, 056e8:0.014, 0ad13:0.014, 01abd:0.013, 0cfe9:0.012, 08dd3:0.012, 01afc:0.010, 0723c:0.010, 03738:0.009, 026b0:0.009, 29f4f:0.009, 07039:0.008, 0da6d:0.008, 017b2:0.008, 00ed9:0.008, 00ede:0.008, 03d38:0.008, 08ddb:0.008, 037b0:0.008, 026f0:0.007, 08bf7:0.007, 07038:0.007
+[    9691s] s69-cascade-all-d2-f5-w5: dual mass by set: S69 0.8075, G minus 69 0.1068, outside G 0.0858
+[    9691s] s69-cascade-G-d3-f5: depth 3, env {'SKEL_CLASSES': 'unit:data/S69_classes.json', 'CASCADE': '1', 'COUPLE': 'rot,flip', 'DUAL_CLASSES': '1', 'FORBID': '5', 'BASE_CLASSES': 'unit:data/G134_classes.json', 'METHOD': 'hpdhg:1e-7:400000:v', 'DUAL_CLASSES_OUT': 'out:classes_G_d3_f5.json'}
+[    9695s] s69-cascade-G-d3-f5: cascade: 137557 (letters, run) vertices on the top stream
+[    9695s] s69-cascade-G-d3-f5: cascade: 137557 (letters, run) vertices on the bottom stream
+[    9695s] s69-cascade-G-d3-f5: cascade depth 3 nested: 34135 runs (34134 expanded), joint states per depth [916, 3057, 14311]
+[    9695s] s69-cascade-G-d3-f5: SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..3
+[    9696s] s69-cascade-G-d3-f5: D_5: 661587 factors with no row above, 661587 with no row below, 751094 forbidden of 1048576; minimized automaton 5655 states (from 69905)
+[    9702s] s69-cascade-G-d3-f5: 134 classes, 1575 windows, depth (3,3): K 44644, 1529269 vertices, 11255120 edges, 9703042 on cycles (10s)
+[    9709s] s69-cascade-G-d3-f5: LP: 9703042 rows, 1810565 columns, coupling ['rot', 'flip'] (17s)
+[   10315s] s69-cascade-G-d3-f5:   halpern it   24000  kkt 2.48e-03  primal 0.002096973  dual 0.004590738  pres 3.1e-01 dres 9.5e-05  eta 1.05e+00 omega 1.76e-05  restarts 12  0.025s/it  602s
+[   10916s] s69-cascade-G-d3-f5:   halpern it   48000  kkt 7.79e-05  primal 0.005931541  dual 0.006010348  pres 7.5e-03 dres 3.0e-05  eta 1.05e+00 omega 1.26e-04  restarts 14  0.025s/it  1203s
+[   11516s] s69-cascade-G-d3-f5:   halpern it   71936  kkt 2.94e-06  primal 0.005982235  dual 0.005985209  pres 6.4e-04 dres 2.1e-06  eta 1.05e+00 omega 1.31e-04  restarts 16  0.025s/it  1803s
+[   12117s] s69-cascade-G-d3-f5:   halpern it   96064  kkt 3.03e-07  primal 0.005982490  dual 0.005982448  pres 1.7e-04 dres 6.1e-07  eta 1.05e+00 omega 1.31e-04  restarts 16  0.025s/it  2404s
+[   12719s] s69-cascade-G-d3-f5:   halpern it  120000  kkt 1.79e-07  primal 0.005982118  dual 0.005982153  pres 1.0e-04 dres 3.6e-07  eta 1.05e+00 omega 9.98e-05  restarts 17  0.025s/it  3005s
+[   13320s] s69-cascade-G-d3-f5:   halpern it  143936  kkt 1.61e-07  primal 0.005982078  dual 0.005982107  pres 4.2e-05 dres 3.2e-07  eta 1.05e+00 omega 9.98e-05  restarts 17  0.025s/it  3606s
+[   13921s] s69-cascade-G-d3-f5:   halpern it  167936  kkt 1.33e-07  primal 0.005982114  dual 0.005982146  pres 3.1e-05 dres 2.7e-07  eta 1.05e+00 omega 7.85e-05  restarts 18  0.025s/it  4207s
+[   14522s] s69-cascade-G-d3-f5:   halpern it  192000  kkt 1.33e-07  primal 0.005982053  dual 0.005982188  pres 1.4e-05 dres 2.5e-07  eta 1.05e+00 omega 7.85e-05  restarts 18  0.025s/it  4808s
+[   14898s] s69-cascade-G-d3-f5:   halpern it  207040  kkt 9.98e-08  primal 0.005982123  dual 0.005982141  pres 3.5e-05 dres 2.0e-07  eta 1.05e+00 omega 7.85e-05  restarts 18  0.025s/it  5184s
+[   14898s] s69-cascade-G-d3-f5: eta = 0.005982123124637416 (pdhg kkt 9.98e-08 after 207040 iterations; 5207s)
+[   14899s] s69-cascade-G-d3-f5: dual mass 1 on 124 classes: 01bbd:0.099, 07278:0.071, 0dbe9:0.058, 03d98:0.049, 03532:0.032, 08bf5:0.026, 0523d:0.024, 28fc7:0.024, 01bbc:0.024, 026b0:0.022, 2db6d:0.022, 0d26f:0.020, 07038:0.020, 01b9d:0.019, 05eec:0.019, 0daed:0.019, 07239:0.018, 01fac:0.017, 03998:0.016, 00ed9:0.013, 00ede:0.013, 017b2:0.013, 03d38:0.013, 01bb9:0.013, 09f69:0.013, 02e99:0.013, 017ba:0.013, 0dbed:0.013, 0723c:0.013, 01abd:0.012, 0527c:0.011, 08dd3:0.011, 28fcf:0.011, 0cfe9:0.011, 05aec:0.011, 056e8:0.010, 0ad13:0.010, 02e59:0.010, 09f27:0.008, 07039:0.008
+[   14899s] s69-cascade-G-d3-f5: dual mass by set: S69 0.9269, G minus 69 0.0731, outside G 0.0000
+[   14900s] s69-cascade-all-d3-f5: depth 3, env {'SKEL_CLASSES': 'unit:data/S69_classes.json', 'CASCADE': '1', 'COUPLE': 'rot,flip', 'DUAL_CLASSES': '1', 'FORBID': '5', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'METHOD': 'hpdhg:1e-5:150000:v', 'DUAL_CLASSES_OUT': 'out:classes_all_d3_f5.json', 'DUMP_DUAL': 'out:dual_all_d3_f5.npz'}
+[   14903s] s69-cascade-all-d3-f5: cascade: 359425 (letters, run) vertices on the top stream
+[   14904s] s69-cascade-all-d3-f5: cascade: 359425 (letters, run) vertices on the bottom stream
+[   14904s] s69-cascade-all-d3-f5: cascade depth 3 nested: 34135 runs (34134 expanded), joint states per depth [916, 3057, 14311]
+[   14904s] s69-cascade-all-d3-f5: SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..3
+[   14906s] s69-cascade-all-d3-f5: D_5: 661587 factors with no row above, 661587 with no row below, 751094 forbidden of 1048576; minimized automaton 5655 states (from 69905)
+[   14946s] s69-cascade-all-d3-f5: 3103 classes, 44919 windows, depth (3,3): K 44644, 4669987 vertices, 95709437 edges, 84162329 on cycles (46s)
+[   15005s] s69-cascade-all-d3-f5: LP: 84162329 rows, 5087245 columns, coupling ['rot', 'flip'] (105s)
+[   15659s] s69-cascade-all-d3-f5:   halpern it    2816  kkt 1.70e-02  primal -0.035712274  dual -0.017842923  pres 1.4e+01 dres 5.8e-04  eta 1.05e+00 omega 3.59e-07  restarts 7  0.217s/it  621s
+[   16268s] s69-cascade-all-d3-f5:   halpern it    5632  kkt 5.67e-03  primal -0.002286949  dual 0.003418666  pres 2.1e+00 dres 2.1e-03  eta 1.05e+00 omega 4.51e-06  restarts 9  0.216s/it  1230s
+[   16877s] s69-cascade-all-d3-f5:   halpern it    8448  kkt 3.44e-03  primal 0.004684712  dual 0.008166880  pres 8.1e-01 dres 2.5e-03  eta 1.05e+00 omega 1.30e-05  restarts 10  0.216s/it  1839s
+[   17484s] s69-cascade-all-d3-f5:   halpern it   11264  kkt 2.87e-03  primal 0.006930633  dual 0.009847958  pres 4.9e-01 dres 1.1e-03  eta 1.05e+00 omega 1.30e-05  restarts 10  0.215s/it  2446s
+[   18095s] s69-cascade-all-d3-f5:   halpern it   14080  kkt 1.63e-03  primal 0.009442316  dual 0.011103738  pres 2.4e-01 dres 1.7e-03  eta 1.05e+00 omega 3.31e-05  restarts 11  0.217s/it  3056s
+[   18706s] s69-cascade-all-d3-f5:   halpern it   16896  kkt 1.34e-03  primal 0.010156826  dual 0.011524481  pres 1.6e-01 dres 9.9e-04  eta 1.05e+00 omega 3.31e-05  restarts 11  0.217s/it  3667s
+[   19316s] s69-cascade-all-d3-f5:   halpern it   19712  kkt 7.77e-04  primal 0.011013074  dual 0.011807795  pres 9.8e-02 dres 1.4e-03  eta 1.05e+00 omega 6.67e-05  restarts 12  0.217s/it  4277s
+[   19925s] s69-cascade-all-d3-f5:   halpern it   22528  kkt 5.74e-04  primal 0.011332136  dual 0.011919927  pres 6.9e-02 dres 8.7e-04  eta 1.05e+00 omega 6.67e-05  restarts 12  0.216s/it  4887s
+[   20534s] s69-cascade-all-d3-f5:   halpern it   25344  kkt 4.76e-04  primal 0.011508407  dual 0.011995252  pres 5.2e-02 dres 5.5e-04  eta 1.05e+00 omega 6.67e-05  restarts 12  0.216s/it  5496s
+[   21144s] s69-cascade-all-d3-f5:   halpern it   28160  kkt 6.68e-04  primal 0.011667494  dual 0.012040305  pres 4.0e-02 dres 1.3e-03  eta 1.05e+00 omega 1.13e-04  restarts 13  0.216s/it  6106s
+[   21753s] s69-cascade-all-d3-f5:   halpern it   30976  kkt 2.41e-04  primal 0.011831745  dual 0.012057933  pres 2.9e-02 dres 4.8e-04  eta 1.05e+00 omega 1.13e-04  restarts 13  0.216s/it  6715s
+[   22363s] s69-cascade-all-d3-f5:   halpern it   33792  kkt 1.99e-04  primal 0.011888566  dual 0.012092619  pres 2.4e-02 dres 3.7e-04  eta 1.05e+00 omega 1.13e-04  restarts 13  0.216s/it  7325s
+[   22973s] s69-cascade-all-d3-f5:   halpern it   36608  kkt 1.46e-04  primal 0.011935836  dual 0.012084960  pres 1.9e-02 dres 2.4e-04  eta 1.05e+00 omega 1.13e-04  restarts 13  0.216s/it  7934s
+[   23582s] s69-cascade-all-d3-f5:   halpern it   39424  kkt 1.08e-04  primal 0.011980685  dual 0.012091534  pres 1.4e-02 dres 1.8e-04  eta 1.05e+00 omega 1.13e-04  restarts 13  0.216s/it  8544s
+[   24191s] s69-cascade-all-d3-f5:   halpern it   42240  kkt 9.82e-05  primal 0.011993594  dual 0.012094178  pres 1.2e-02 dres 1.4e-04  eta 1.05e+00 omega 1.13e-04  restarts 13  0.216s/it  9153s
+[   24800s] s69-cascade-all-d3-f5:   halpern it   45056  kkt 8.26e-05  primal 0.012028786  dual 0.012098411  pres 9.4e-03 dres 1.7e-04  eta 1.05e+00 omega 1.62e-04  restarts 14  0.216s/it  9761s
+[   25407s] s69-cascade-all-d3-f5:   halpern it   47872  kkt 6.55e-05  primal 0.012051915  dual 0.012099600  pres 7.2e-03 dres 1.3e-04  eta 1.05e+00 omega 1.62e-04  restarts 14  0.216s/it  10369s
+[   26014s] s69-cascade-all-d3-f5:   halpern it   50688  kkt 5.12e-05  primal 0.012069589  dual 0.012105147  pres 5.6e-03 dres 1.0e-04  eta 1.05e+00 omega 1.62e-04  restarts 14  0.216s/it  10976s
+[   26621s] s69-cascade-all-d3-f5:   halpern it   53504  kkt 3.25e-05  primal 0.012077375  dual 0.012107330  pres 4.6e-03 dres 6.5e-05  eta 1.05e+00 omega 1.62e-04  restarts 14  0.216s/it  11583s
+[   27229s] s69-cascade-all-d3-f5:   halpern it   56320  kkt 2.86e-05  primal 0.012078980  dual 0.012108269  pres 4.0e-03 dres 5.1e-05  eta 1.05e+00 omega 1.62e-04  restarts 14  0.216s/it  12191s
+[   27836s] s69-cascade-all-d3-f5:   halpern it   59136  kkt 2.21e-05  primal 0.012085237  dual 0.012107863  pres 3.4e-03 dres 4.3e-05  eta 1.05e+00 omega 1.62e-04  restarts 14  0.216s/it  12798s
+[   28443s] s69-cascade-all-d3-f5:   halpern it   61952  kkt 1.74e-05  primal 0.012087504  dual 0.012105282  pres 3.1e-03 dres 3.0e-05  eta 1.05e+00 omega 1.62e-04  restarts 14  0.216s/it  13405s
+[   29051s] s69-cascade-all-d3-f5:   halpern it   64768  kkt 1.59e-05  primal 0.012089164  dual 0.012105082  pres 2.8e-03 dres 3.2e-05  eta 1.05e+00 omega 1.62e-04  restarts 14  0.216s/it  14012s
+[   29658s] s69-cascade-all-d3-f5:   halpern it   67584  kkt 1.68e-05  primal 0.012090270  dual 0.012104213  pres 2.5e-03 dres 3.4e-05  eta 1.05e+00 omega 1.62e-04  restarts 14  0.216s/it  14620s
+[   30225s] s69-cascade-all-d3-f5:   halpern it   70208  kkt 9.89e-06  primal 0.012093991  dual 0.012101074  pres 2.2e-03 dres 2.0e-05  eta 1.05e+00 omega 1.81e-04  restarts 15  0.216s/it  15187s
+[   30227s] s69-cascade-all-d3-f5: eta = 0.012093990591331535 (pdhg kkt 9.89e-06 after 70208 iterations; 15327s)
+[   30228s] s69-cascade-all-d3-f5: dual saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-forbid/dual_all_d3_f5.npz (mass 1 on 298954 edges)
+[   30237s] s69-cascade-all-d3-f5: dual mass 1 on 891 classes: 01bbd:0.102, 03d98:0.060, 07278:0.051, 0d26f:0.044, 01bbc:0.028, 08bf5:0.027, 05eec:0.027, 017ba:0.025, 02e59:0.024, 0dbed:0.023, 07239:0.021, 01fac:0.020, 2db6d:0.019, 03998:0.018, 01b9d:0.018, 0daed:0.016, 1cae5:0.014, 0e271:0.013, 0ad13:0.013, 056e8:0.013, 01abd:0.013, 03738:0.012, 00ed9:0.012, 017b2:0.011, 00ede:0.011, 03d38:0.011, 0cfe9:0.010, 01afc:0.010, 08dd3:0.010, 0723c:0.010, 07039:0.009, 0dbe9:0.009, 29f4f:0.009, 08bf7:0.009, 01bb9:0.009, 026f0:0.009, 037b0:0.009, 09f69:0.009, 08ddb:0.009, 00edb:0.008
+[   30237s] s69-cascade-all-d3-f5: dual mass by set: S69 0.7600, G minus 69 0.1227, outside G 0.1173
+[   30239s] unit finished: ok = True, complete = True (30239s)
+s69-cascade-all-d1-f5: eta 0.0185185; s69-cascade-all-d2-f5: eta 0.0129348; s69-cascade-all-d2-f5-w5: eta 0.0127134; s69-cascade-G-d3-f5: eta 0.00598212; s69-cascade-all-d3-f5: eta 0.012094
+unit state: complete (exit code 0); finished 2026-12-17T07:23:13Z
