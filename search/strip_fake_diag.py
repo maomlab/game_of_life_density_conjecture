@@ -46,12 +46,10 @@ if 'idx' in z.files:          # sparse dump (strip_coupled_eta.py, large product
     dual[z['idx']] = z['val'].astype(float)
 else:
     dual = z['dual'].astype(float)
-L = CE.build(depth, [], names, depth, depth, t0)
-PA, W = L['PA'], np.asarray(L['W'], dtype=np.int64)
-assert len(dual) == PA.nedges, (len(dual), PA.nedges)
-TOP, BOT = S._topbot()
 ADM = pairwin.admissible_table()
-cls_of = S.edge_window_classes(PA, W)
+_base = [int(r) for r in json.load(open(os.environ['BASE_CLASSES']))]
+W = np.intersect1d(pairwin.class_members(_base), np.flatnonzero(ADM)).astype(np.int64)
+TOP, BOT = S._topbot()
 s69 = {int(c) for c in json.load(open(os.path.join(ROOT, 'hpc/units/data/S69_classes.json')))}
 g134 = {int(c) for c in json.load(open(os.path.join(ROOT, 'hpc/units/data/G134_classes.json')))}
 
@@ -78,6 +76,12 @@ if os.environ.get('WORDS'):
     _inner = _full
     _full = S.with_words_env(_full)
 S.skeleton_table(_full)
+# the product graph exactly as strip_coupled_eta.build makes it (no LP: large products fit in memory)
+PA = S.build_product_arrays(W, _full)
+assert len(dual) == PA.nedges, (len(dual), PA.nedges)
+cls_of = S.edge_window_classes(PA, W)
+print(f'{len(_base)} classes, {len(W)} windows, depth {depth}: K {_full.K}, {PA.nedges} product edges '
+      f'({time.time() - t0:.0f}s)', flush=True)
 
 
 def _run(st):

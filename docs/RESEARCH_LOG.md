@@ -4092,3 +4092,33 @@ Coupled values (unit 173 depth 2, unit 174 depth 3; the k = 0 row is units 162/1
   windows, d3, 151 M rows): ≈ 0.01508–0.01513 (KKT 5·10⁻⁵) after 8 h; with `173`, the frontier point
   decides nothing ([CA]) — recommended cancelled. Local proxy at depth 2 without factors stopped at
   0.017830 / 0.017857 (KKT 2.7·10⁻⁵): faithful to all windows (0.0178313).
+
+### Units 178–181: pruning lowers the floor by ~0.005 but it stays flat; no η = 0 point at depth 4 (2026-12-17)
+
+Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG values.
+
+| depth | factors | own | G's windows | all windows | all, no factors |
+|---|---|---|---|---|---|
+| 1 | D_5 | 2/145 | 1/54 | **1/54** (`178`; 4.9 M edges) | 0.0206854 |
+| 2 | D_5 | 0.0109409 (none) | 0.0109289 (local) | 0.0129348 (`178`) | 0.0178313 |
+| 2 | D_5 × last 4 stripe letters | – | – | 0.0127134 (`178`) | |
+| 3 | D_5 | 0.00330 (none) | 0.0059821 (`178`) | 0.0120940 (`178`, KKT 10⁻⁵) | 0.01709 |
+| 3 | D_5 × last 6 stripe letters | 0.0032255 (`179`) | 0.0059468 (`179`) | 0.0118859 (`179`, KKT 10⁻⁵) | |
+
+- **Depth 1**: on all windows too, D_5 makes the outside classes free (the fake has 25 classes, all in G).
+- **Depths 2–3**: the outside cost comes back and grows (all − G: 0, 0.0020, 0.0060), while all windows go
+  0.0185 → 0.0129 → 0.0121: the floor is ~0.005 lower than without pruning and **as flat in depth** (−0.0008
+  from 2 to 3, as −0.0007 before). The fakes use outside classes thinly again: 467 (depth 2) and 759–772
+  (depth 3) outside classes, 10–12 % of the windows, none above 0.9 % (026f0, 052fc, 027b0, 01f2c, 08f67, …).
+- Mixing with G minus 69 under the 69's skeleton still costs at depth 3 (G 0.0059 against own 0.0032).
+- **`181`** (G's windows, the 69's cascade × D_5 × last 6 stripe letters, depth 4, exact; K 224 315, 91 M cycle
+  edges, 22.8 M folded rows): phase 1 stuck at min slack −0.039 (KKT ~10) through 65 536 iterations, phase 2
+  never rounding-ready: **no η = 0 point**. So the 69's skeleton does not close G even with the factors
+  (unit `167`: the same without them).
+- **`180`** (all windows, same skeleton, depth 4; 683 M cycle edges, 171 M folded rows, 958 M nonzeros): the
+  stop rule after 16 384 phase-1 iterations (min slack −0.70, KKT 225 → 700): **no η = 0 point**, as `181`
+  implied.
+- **`176`**: the 69 + X115 all-window depth-2 point saved (η 0.0148553; `s69x115_all_d2_x.npy`, 24 MB, in
+  `runs/`), for the X0 bound (V.1).
+- **`175`** job 3 (69 d2 × X207 d1, all windows) stopped by the time limit at 0.014930 / 0.014927 (KKT
+  3.5·10⁻⁶).
