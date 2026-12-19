@@ -906,7 +906,8 @@ generates the script; the user submits it).
 
 | unit | state | recommendation |
 |---|---|---|
-| `182_strip_cascade_S69_all_f67_d2` | running (submitted 2026-12-19; 700 GB requested, ~100 GB needed by unit 179's 0.63 KB/edge) | D_6, D_7 on all windows at depth 2; decides between I.5 (joint extension) and I.3/Y.2 |
+| `182_strip_cascade_S69_all_f67_d2` | running (submitted 2026-12-19) | D_6 done: **0.0114569** (own 0.0109409; 5.7 % non-extendable); D_7 running |
+| `186_strip_cascade_S69_f6_d3` | written 2026-12-19 (gpu, 450 GB) | **submit**: D_6 at depth 3, G's then all windows; near own (0.0032) → depth 4 with D_6 is the proof attempt |
 | `183_strip_cascade_S69_all_f5w_bound` | running (submitted 2026-12-19) | **cancel**: superseded by `184` (same bounds, Lean-exportable) |
 | `184_strip_cascade_S69_all_f5w_bound_split` | written 2026-12-19 (gpu, 400 GB) | **submit**: the certified bounds with the split factor |
 | `185_strip_lean_export_bound_d2` | written 2026-12-19 | after `184`: Lean export of the depth-2 bound, then lean-blocks |

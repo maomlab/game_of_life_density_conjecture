@@ -1,0 +1,44 @@
+{
+ "id": "strip-cascade-S69-f6-d3",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-19, [CA] I.1, D.2) Does pruning close the depth-3 gap as it nearly closes the depth-2 one? Depth 2 on all windows: D_5 0.0129348, D_6 0.0114569 (unit 182), against the 69's own windows 0.0109409; with D_6 only 5.7 % of the fake's mass cannot extend by one row (width 7: 2.6 %), so one-row pruning has nearly saturated at depth 2 and the outside classes cost about 0.0005. Depth 3 with D_5: all windows 0.0120940, G's 0.0059821, own 0.0032255 (gap 0.0088). If D_6 brings depth 3 near own, depth 4 with D_6 is the proof attempt; if the depth-3 gap stays, the mixed strips are extendable and the floor needs memory across deaths (I.3) or joint extension of several rows (I.5). Sizes (from depth 2): G's windows ~32 M product edges, all windows ~270 M (~200 M on cycles; unit 178's depth-3 D_5 LP, 84 M rows, took 0.22 s/iteration).",
+ "params": {
+  "jobs": [
+   {
+    "key": "G-d3-f6",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "DUMP_DUAL": "out:dual_G_d3_f6.npz"
+    }
+   },
+   {
+    "key": "all-d3-f6",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:1e-6:150000:v",
+     "DUMP_DUAL": "out:dual_all_d3_f6.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 450,
+  "hours": 24
+ }
+}

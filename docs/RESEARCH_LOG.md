@@ -4180,3 +4180,19 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   in `s` collides, `StripXsBlk0` = `StripXSBlk0`.)
 - **Units**: `184` (unit `183` with the split factor: the Lean-exportable bounds), `185` (Lean export of
   `184`'s depth-2 bound, `period2_density_Bnd2`; submit after `184`).
+
+### D_6 nearly closes the depth-2 gap; the test moves to depth 3 (2026-12-19, unit `182` first job)
+
+- **Unit `182`, all windows, depth 2, the 69's coupled cascade × D_6**: η = **0.0114569** (K 66 563, 37.5 M
+  product edges, 25.4 M on cycles; 8 177 s). Against D_5 0.0129348, no pruning 0.0178313, and the 69's own
+  windows 0.0109409: the outside classes now cost **0.0005** at depth 2 (0.0020 with D_5, 0.0069 without).
+  Dual mass: the 69 0.912, G minus 69 0.050, outside G 0.038 (746 classes; 01bbd 0.117, 03d98 0.067,
+  07278 0.065 lead).
+- **Decode** (`strip_fake_diag.py`, 4 519 cycles, 95.7 % of the mass): pure-69 cycles 58.8 %, all
+  extendable; mixed 41.2 %, of which only **5.7 %** cannot extend by one row (with D_5: 26.5 %); least
+  forbidden width 7: 2.6 %, 8: 1.3 %, 9–12: 1.9 %. One-row pruning has nearly saturated at depth 2: even the
+  exact one-row extension could remove at most 5.7 % of the mass.
+- So at depth 2 pruning turns all windows into nearly the 69's own problem. At depth 3 the own value is
+  0.0032 and the all-window value with D_5 0.0121: unit `186` (G's and all windows, depth 3, D_6) asks
+  whether D_6 closes that gap too. If it does, depth 4 with D_6 is a proof attempt (own windows reach η = 0
+  at depth 4); if not, the depth-3 mixed strips are extendable and need I.3 or several-row joint extension.
