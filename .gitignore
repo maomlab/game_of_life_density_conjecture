@@ -89,6 +89,9 @@ GolDensity/StripA3d4.manifest.json
 GolDensity/StripA3x3d4*.lean
 GolDensity/StripA3x3a*.lean
 GolDensity/StripA3x3d4.manifest.json
+# (2026-12-19) the depth-2 certified bound (unit 185; 0.04 GB; manifest in results/strip-lean-export-bound-d2/)
+GolDensity/StripBnd2*.lean
+GolDensity/StripBnd2.manifest.json
 
 # automaton cache of strips.extension_skeleton_c (EXT_CACHE_DIR); rebuilt by bin/ext_automaton2
 results/local/extcache/
