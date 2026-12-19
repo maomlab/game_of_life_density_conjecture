@@ -4213,3 +4213,9 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **Units `187`** (G's windows, depth 4, D_6, exact; the bracket) and **`188`** (all windows, depth 4, D_6,
   exact; the proof attempt), both in split form (Lean-exportable; +11 % at depth 4), to submit if unit `186`
   shows D_6 closing the depth-3 gap.
+- Unit `187`'s size, built locally: 104.8 M product edges (90.0 M on cycles), 22.5 M folded rows, 126 M
+  nonzeros, 26 GB resident after the fold: the same as unit `181` (D_5 × the last six stripe letters).
+  Stop rule tightened to 0.02 for `187`/`188` (unit `181` sat at min slack −0.039, KKT growing, for 12 h).
+- Unit `186`, G's windows at depth 3 with D_6, early (24 k iterations): primal 0.00366, dual 0.00517 (D_5:
+  0.0059821; own 0.0032255). Unit `184`, split D_5 × W5 at depth 2: 0.012658 at 84 k iterations (joint:
+  0.0127134), as a refinement should.
