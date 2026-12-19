@@ -158,14 +158,16 @@ def main():
         os.environ['WORDS'] = str(z['words'])
     if 'forbid' in z.files and int(z['forbid']):
         os.environ['FORBID'] = str(int(z['forbid']))
+        if 'forbid_split' in z.files and int(z['forbid_split']):
+            os.environ['FORBID_SPLIT'] = '1'
 
     def _forbid(sk_):
         # (2026-12-16) D_w: sound pruning on all windows (search/strip_forbid.py), between skeleton and words
         if not os.environ.get('FORBID'):
             return sk_
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        from strip_forbid import forbid_skeleton
-        return S.product_skeleton(sk_, forbid_skeleton(int(os.environ['FORBID'])))
+        from strip_forbid import forbid_factor
+        return S.product_skeleton(sk_, forbid_factor(int(os.environ['FORBID'])))
     if os.environ.get('CASCADE_CLASSES'):
         # (2026-12-14) the cascade skeleton of search/strip_cascade_skel.py, rebuilt from its definition
         # (the classes of CASCADE_CLASSES at depths 1..DEPTH, nested total restarts), as in

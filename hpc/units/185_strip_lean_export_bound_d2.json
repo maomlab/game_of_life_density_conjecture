@@ -1,0 +1,22 @@
+{
+ "id": "strip-lean-export-bound-d2",
+ "kind": "strip-lean-export",
+ "why": "(2026-12-19, V.1) The Lean export of unit 184's depth-2 certified bound (the 69's coupled cascade x split D_5 x the last four stripe letters, all 3 103 classes): the certificate modules with the coupled orbit checker (sym) from implicit_bf's fixed point (stream), the pruning soundness (StripBnd2F*: SimCert of D_5^up against the constant automaton, ProdCert of the skeleton), and with all_adm the theorem period2_density_Bnd2: every period-2 configuration has phase-averaged density at most 1/2 + eta/2 + eps. Submit after unit 184 has written all_d2_f5w5_split_bound.npz and it passed implicit_bf; then lean-blocks units on the manifest. The prefix must not end in 's' (macOS: StripXsBlk0 = StripXSBlk0).",
+ "params": {
+  "name": "Bnd2",
+  "classes": "hpc/units/data/all_admissible_3103.json",
+  "cert": "runs:strip-cascade-S69-all-f5w-bound-split/all_d2_f5w5_split_bound.npz",
+  "cascade_classes": "hpc/units/data/S69_classes.json",
+  "sym": true,
+  "stream": true,
+  "all_adm": true,
+  "depth": 2,
+  "threads": 16
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 16,
+  "mem_gb": 120,
+  "hours": 12
+ }
+}

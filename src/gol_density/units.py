@@ -981,6 +981,8 @@ def unit_strip_bf_check(params: dict, outdir: Path, log) -> dict:
         env["WORDS"] = params["words"]
     if params.get("forbid"):              # (2026-12-16) D_w pruning (search/strip_forbid.py)
         env["FORBID"] = str(int(params["forbid"]))
+        if params.get("forbid_split"):
+            env["FORBID_SPLIT"] = "1"
     if params.get("bonus_classes"):
         env["BONUS_CLASSES"] = params["bonus_classes"]
         env["BONUS_SCALE"] = str(params.get("bonus_scale", 1))
@@ -1208,6 +1210,11 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
                "tops": [f"GolDensity.Strip{name}Edges", f"GolDensity.Strip{name}Final"],
                "axioms": [f"StripRegular.period2_density_{name}" if params.get("all_adm")
                           else f"StripRegular.{name}_density"]}
+        if f"Strip{name}FData.lean" in files:
+            # (2026-12-19) a pruned skeleton: its soundness modules (search/strip_lean_forbid_sound.py)
+            man["pre"].append(f"GolDensity.Strip{name}FData")
+            man["blocks"] += mods(rf"Strip{name}FBlk\d+\.lean")
+            man["tops"].insert(1, f"GolDensity.Strip{name}FSound")
     else:
         man = None
     man = man or {"shards": mods(rf"Strip{name}D\d+\.lean"),
@@ -1261,6 +1268,8 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
         env["WORDS"] = params["words"]
     if params.get("forbid"):              # (2026-12-16, [CA] I.1) D_w pruning on all windows (search/strip_forbid.py)
         env["FORBID"] = str(int(params["forbid"]))
+        if params.get("forbid_split"):
+            env["FORBID_SPLIT"] = "1"
     if params.get("eps_interior"):        # (2026-12-10, S.6c) eps-interior LP in place of the analytic centre: any
         env["EPS_INTERIOR"] = str(params["eps_interior"])   # optimal point identifies T, so PDHG on the GPU can solve it
         env["CENTER_METHOD"] = params.get("center_method", "highspy-ipm")   # e.g. "pdhg:1e-9:400000:v"

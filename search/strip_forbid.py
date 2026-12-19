@@ -78,10 +78,60 @@ def forbidden(w):
     return out[0], out[1]
 
 
-def forbid_skeleton(w, log=None):
-    """D_w (rejects a row-pair word with a factor in F_up(w) or F_down(w)), minimized, as a strips.Skeleton."""
-    fu, fd = forbidden(w)
-    bad = fu | fd
+def _newpair(x, u, direction):
+    """The row pair formed by the new row x and the adjacent row of the pair u (x above: (x, upper u))."""
+    p = 0
+    for t in (0, 1):
+        if direction == 'up':
+            p |= ((x >> t) & 1) << (2 * t) | ((u >> (2 * t)) & 1) << (2 * t + 1)
+        else:
+            p |= ((u >> (2 * t + 1)) & 1) << (2 * t) | ((x >> t) & 1) << (2 * t + 1)
+    return p
+
+
+def forbidden2(w):
+    """(2026-12-19, [CA] I.5: joint extension by two rows, width-limited) Boolean arrays f2u, f2d of shape
+    (16,)*w: True where the pair-letter w-tuple has no two rows above (resp. below) with every interior window
+    admissible, in both new row pairs.  Contains forbidden(w)."""
+    A = _adml()
+    up, dn = _cols()
+    NP = {d: np.array([[_newpair(x, u, d) for u in range(16)] for x in range(4)], np.int64) for d in ('up', 'down')}
+    out = []
+    for d in ('up', 'down'):
+        col = (lambda x, u: up[x, u]) if d == 'up' else (lambda x, u: dn[u, x])
+        npr = NP[d]
+        L = np.arange(16)
+        # R[..., x_{q-2}, x_{q-1}, y_{q-2}, y_{q-1}] over prefixes; y is the row beyond x
+        R = np.ones((16, 16, 4, 4, 4, 4), bool)
+        for q in range(2, w):
+            sh = R.shape[:-4]
+            new = np.zeros(sh + (16, 4, 4, 4, 4), bool)
+            for a in range(4):
+                for b in range(4):
+                    for c in range(4):
+                        okx = A[col(a, L)[:, None, None], col(b, L)[None, :, None], col(c, L)[None, None, :]]
+                        va, vb, vc = npr[a], npr[b], npr[c]          # new pair letters, per u letter
+                        for p_ in range(4):
+                            for q_ in range(4):
+                                src = R[..., a, b, p_, q_]
+                                if not src.any():
+                                    continue
+                                for r_ in range(4):
+                                    oky = A[col(p_, va)[:, None, None], col(q_, vb)[None, :, None], col(r_, vc)[None, None, :]]
+                                    ok = (okx & oky).reshape((1,) * (len(sh) - 2) + (16, 16, 16))
+                                    new[..., b, c, q_, r_] |= src[..., None] & ok
+            R = new
+        out.append(~R.any(axis=(-4, -3, -2, -1)))
+    return out[0], out[1]
+
+
+def forbid_skeleton(w, log=None, rows=1, side='both'):
+    """D_w (rejects a row-pair word with a factor in F_up(w) or F_down(w)), minimized, as a strips.Skeleton.
+    rows=2: the two-row version (forbidden2).  side='up' / 'down': reject on F_up(w) / F_down(w) only (the
+    split form, FORBID_SPLIT=1: the product of the two is the same pruning, and its states map to the up
+    automaton of the word and of its flip, which a Lean ProdCert needs)."""
+    fu, fd = forbidden(w) if rows == 1 else forbidden2(w)
+    bad = fu | fd if side == 'both' else (fu if side == 'up' else fd)
     m = w - 1
     # raw states: tuples of the last <= m letters
     states = [()]
@@ -124,7 +174,7 @@ def forbid_skeleton(w, log=None):
                 reach.add(d)
                 order.append(d)
     if log:
-        log(f'D_{w}: {int(fu.sum())} factors with no row above, {int(fd.sum())} with no row below, '
+        log(f'D_{w}{"^2" if rows == 2 else ""}: {int(fu.sum())} factors with no row{"s" if rows == 2 else ""} above, {int(fd.sum())} with no row below, '
             f'{int(bad.sum())} forbidden of {16 ** w}; minimized automaton {len(order)} states '
             f'(from {len(states)})')
     num = {c: j for j, c in enumerate(order)}
@@ -139,9 +189,18 @@ def forbid_skeleton(w, log=None):
             return S.DEAD
         x = int(tabm[s_, g])
         return S.DEAD if x < 0 else x
-    return S.Skeleton(fn, 0, f'forbid{w}')
+    return S.Skeleton(fn, 0, f'forbid{w}' + ('r2' if rows == 2 else '') + ('' if side == 'both' else side))
+
+
+def forbid_factor(w, log=None):
+    """The pruning factor as the pipelines read it: D_w, or with FORBID_SPLIT=1 the product of D_w^up and
+    D_w^down (each minimized)."""
+    if os.environ.get('FORBID_SPLIT'):
+        return S.product_skeleton(forbid_skeleton(w, log, side='up'), forbid_skeleton(w, log, side='down'))
+    return forbid_skeleton(w, log)
 
 
 if __name__ == '__main__':
+    rows_ = int(os.environ.get('ROWS', '1'))
     for w in map(int, sys.argv[1:] or ['3', '4']):
-        forbid_skeleton(w, log=print)
+        forbid_skeleton(w, log=print, rows=rows_)

@@ -131,8 +131,8 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
     if os.environ.get('FORBID'):
         # (2026-12-16, [CR] I.1) sound pruning on all windows: D_w rejects a row-pair word with a factor of
         # width w that has no admissible row above or below (search/strip_forbid.py); product with the skeleton
-        from strip_forbid import forbid_skeleton
-        sk = S.product_skeleton(sk, forbid_skeleton(int(os.environ['FORBID']), log=lambda m: print(m, flush=True)))
+        from strip_forbid import forbid_factor     # FORBID_SPLIT=1: D_w^up x D_w^down (Lean ProdCert form)
+        sk = S.product_skeleton(sk, forbid_factor(int(os.environ['FORBID']), log=lambda m: print(m, flush=True)))
     if os.environ.get('GENREL'):
         # (2026-12-13) generation-relaxed depth-1 extension automata (strips.extension_skeleton_gen),
         # e.g. GENREL=up0,down0: small sound pruning for large window sets

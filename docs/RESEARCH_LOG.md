@@ -4148,3 +4148,35 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **Units written**: `182` (all windows, depth 2, D_6 and D_7: does wider pruning keep lowering the floor?);
   `183` (certified general bounds: all windows, depth 2 D_5 × 4 letters, expected density ≤ 0.50636, and
   depth 3 D_5 × 6 letters, ≤ 0.50594; against 0.50825 in Lean; it supersedes `176`'s 0.50743).
+
+### Pruned certificates in Lean; the depth-2 fake decoded with two rows (2026-12-19)
+
+- **Depth-2 decode of the pruned all-window fake** (unit `178`'s dual, η 0.0129348; 6 777 cycles carry 99 %):
+  non-extendable by one row 26.5 %, by two rows **37.9 %**; contributions: extendable by one row +0.01685,
+  not −0.00373; by two rows +0.01653 / −0.00341, so the extra 11.4 points that fail only at the second row
+  are neutral (+0.0003), not balancers. D.1: 60 % of the 69 mass within 6 columns of a restart, 28.5 % with
+  none within 20. D.3 (exact enough at 99 % coverage): sep ≤ 0.0006 at every order n ≤ 6, total variation
+  0.0003, 0.0011, 0.0020, 0.021, 0.099, 0.20 for n = 1..6: the top and bottom statistics differ diffusely,
+  over many words, each by little.
+- **Two-row forbidden factors** (`strip_forbid.forbidden2`, `ROWS=2`): weak at small width. D_3² = D_3;
+  D_4² forbids 34 571 of 65 536 (D_4: 34 499); D_5² 758 258 of 1 048 576 (D_5: 751 094). The second row's
+  constraint is wide, not local.
+- **The pruning factor in split form** (`FORBID_SPLIT=1`): D_w^up × D_w^down, each minimized (D_5^up: 3 013
+  states). F_down(w) is F_up(w) read on flipped pair letters (checked at w = 4, 5). Same pruning; skeleton
+  19 % larger at depth 2 on all windows (K 18 555 against 15 619). Wired into strip_coupled_eta,
+  strip_group_cert, strip_coupled_exact (certificate field `forbid_split`), strip_bf_implicit and the
+  diagnostics.
+- **Lean soundness of pruning** (`search/strip_lean_forbid_sound.py`): D_w^up is sound by one
+  `StripRegular.SimCert` against the constant automaton (the configuration's own row above is the witness;
+  on all windows 18 986 joint states, 219 217 edges, none dying), and the certificate's skeleton by a
+  `ProdCert` (every state to the D_w^up state of the word and of its flip). The coupled exporter
+  (`strip_lean_export3.py`) now takes the bound format of `strip_coupled_exact.py X0=` (η > 0), carries η
+  into the potentials (explicit and streaming paths) and the certificate, builds the split factor into the
+  skeleton, takes `halive` from the pruning soundness, and states the period-2 theorem with `+ η/(2D)`.
+  **End-to-end test** (G's windows, the 69's cascade × split D_5 × last four stripe letters, depth 1): exact
+  bound 115983/2²³, `implicit_bf` CERTIFIED; Lean export in the FAST, SYM and SYM + STREAM modes, each
+  building (`Gpf1_density`, `Gpf1F_sound`: standard axioms only); the η > 0 period-2 proof steps checked
+  separately. Test modules not kept in the library. (macOS file names are case-insensitive: a prefix ending
+  in `s` collides, `StripXsBlk0` = `StripXSBlk0`.)
+- **Units**: `184` (unit `183` with the split factor: the Lean-exportable bounds), `185` (Lean export of
+  `184`'s depth-2 bound, `period2_density_Bnd2`; submit after `184`).

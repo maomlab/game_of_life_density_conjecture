@@ -191,7 +191,7 @@ def bellman_ford(n, s, t, w):
     raise RuntimeError('Bellman-Ford did not converge')
 
 
-def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT):
+def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT, etaD=0):
     """(2026-12-15, STREAM=1) The numbered vertices, potentials and edges without the product arrays (which
     need ~110 bytes an edge): csrc/implicit_bf.c finds the reachable vertices and the least fixed point h >= 0
     of the max-plus relaxation (h[t] >= h[s] + w', w' the negated weight below), dumped with IMPLICIT_DUMP;
@@ -213,7 +213,7 @@ def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT):
         l_, m_, r_ = S.window_letters(code)
         j_ = (l_ << 12) | (m_ << 6) | r_
         WL[j_] = 1
-        WX[j_] = chiL[m_] * D + (int(cplL[j_]) if cplL is not None else 0)
+        WX[j_] = chiL[m_] * D + (int(cplL[j_]) if cplL is not None else 0) - etaD
     f_wl, f_tab, f_phi, f_wx, f_dump = (os.path.join(tmp, n) for n in ('wl', 'tab', 'phi', 'wx', 'dump'))
     WL.tofile(f_wl)
     WX.tofile(f_wx)
@@ -297,6 +297,7 @@ def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT):
     TOPa, BOTa = np.asarray(TOP, dtype=np.int64), np.asarray(BOT, dtype=np.int64)
     E = np.zeros(int(deg.sum()), dtype=np.int64)
     pos = 0
+    live_deg = np.zeros(nv, dtype=np.int64)     # (2026-12-19) a pruned skeleton: only the live successors
     CHV = 1 << 22
     for c0 in range(0, nv, CHV):
         ks = key[c0:c0 + CHV]
@@ -314,13 +315,16 @@ def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT):
         flat = np.concatenate(let_ab) if deg_ab.sum() else np.zeros(0, dtype=np.int64)
         c = flat[offs[ab] + rank]
         k2, kk2 = tab[k[src], TOPa[c]], tab[kk[src], BOTa[c]]
-        assert (k2 >= 0).all() and (kk2 >= 0).all(), 'stream export needs a total skeleton'
+        lv = (k2 >= 0) & (kk2 >= 0)
+        src, c, k2, kk2 = src[lv], c[lv], k2[lv], kk2[lv]
+        live_deg[c0:c0 + CHV] = np.bincount(src, minlength=len(ks))
         kr, t = rep_of(np.ones(len(c), dtype=np.int64), b[src], c, k2, kk2)
         num = np.searchsorted(key, kr)
         assert (num < nv).all() and (key[np.minimum(num, nv - 1)] == kr).all(), 'edge target not numbered'
         E[pos:pos + len(c)] = c + 64 * (4 * num + t if sym is not None else num)
         pos += len(c)
-    assert pos == len(E)
+    E = E[:pos]
+    deg = live_deg
     log(f'stream: {len(E)} edges, max degree {int(deg.max())}')
 
     # the '1' vertices (first letter d0) and their edges to the numbered vertices
@@ -355,9 +359,26 @@ def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT):
 def main(name, classes, cert, outdir, depth=4):
     p, mod = name, f'Strip{name}'
     z = np.load(cert)
-    phiD, D = z['phiD'].astype(np.int64), int(z['D'])
     W_ = S.window_set('classes:' + classes)
-    CPL = 'uD' in z.files
+    XFMT = 'XD' in z.files      # (2026-12-19) a coupled bound of search/strip_coupled_exact.py X0= (eta > 0)
+    from fractions import Fraction as _Fr
+    if XFMT:
+        D = int(z['D'])
+        eta_ = _Fr(int(z['eta_num']), int(z['eta_den']))
+        CPL = True
+        if int(z['forbid']) if 'forbid' in z.files else 0:
+            os.environ.setdefault('FORBID', str(int(z['forbid'])))
+            assert int(z['forbid_split']) if 'forbid_split' in z.files else False, \
+                'Lean export of a pruned certificate needs the split factor (FORBID_SPLIT=1)'
+            os.environ['FORBID_SPLIT'] = '1'
+        if str(z['words']) and not os.environ.get('WORDS'):
+            os.environ['WORDS'] = str(z['words'])
+    else:
+        phiD, D = z['phiD'].astype(np.int64), int(z['D'])
+        eta_ = _Fr(0)
+        CPL = 'uD' in z.files
+    assert (eta_ * D).denominator == 1
+    etaD = int(eta_ * D)
     if os.environ.get('CASCADE_CLASSES'):
         # (2026-12-14) the cascade skeleton (search/strip_cascade_skel.py): total, sound by sound_total
         import json as _json
@@ -366,22 +387,43 @@ def main(name, classes, cert, outdir, depth=4):
         from gol_density import pairwin as _pw
         Wsk = np.intersect1d(_pw.class_members([int(r) for r in _json.load(open(os.environ['CASCADE_CLASSES']))]),
                              np.flatnonzero(_pw.admissible_table()))
-        sk = S.with_words_env(cascade_skeleton(Wsk, W_, depth, nested=not os.environ.get('NO_NEST')))
+        inner_ = cascade_skeleton(Wsk, W_, depth, nested=not os.environ.get('NO_NEST'))
+        FP_ = None
+        if os.environ.get('FORBID'):
+            # (2026-12-19) the pruning factor, split (D_w^up x D_w^down), as search/strip_coupled_eta.py builds it
+            assert os.environ.get('FORBID_SPLIT'), 'FORBID needs FORBID_SPLIT=1 for the Lean soundness (ProdCert)'
+            from strip_forbid import forbid_skeleton as _fsk
+            UP_, DN_ = _fsk(int(os.environ['FORBID']), side='up'), _fsk(int(os.environ['FORBID']), side='down')
+            FP_ = S.product_skeleton(UP_, DN_)
+            inner_ = S.product_skeleton(inner_, FP_)
+        sk = S.with_words_env(inner_)
     else:
         sk = S.with_words_env(S.product_skeleton(S.extension_skeleton(W_, depth, 'up'),
                                                  S.extension_skeleton(W_, depth, 'down')))
     tab = S.skeleton_table(sk).astype(np.int64)
     TOTAL = bool((tab >= 0).all())
+    FORBID_ = bool(os.environ.get('CASCADE_CLASSES')) and FP_ is not None
     if CPL:
         assert FAST, 'coupled certificates: FAST=1'
-        assert TOTAL, 'coupled certificates are exported with a total skeleton (the cascade)'
+        assert TOTAL or FORBID_, 'coupled certificates are exported with a total skeleton (the cascade) or with pruning'
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import strip_cpl
         import scipy.sparse as _sp
-        Wc_ = z['cpl_W'].astype(np.int64)
-        assert np.array_equal(Wc_, np.asarray(W_, dtype=np.int64)), 'window set differs from the certificate'
-        U_ = _sp.csr_matrix((z['cpl_data'], z['cpl_indices'], z['cpl_indptr']), shape=(len(Wc_), len(z['uD'])))
-        cDW = (U_.astype(np.int64) @ z['uD'].astype(np.int64)).astype(np.int64)
+        if XFMT:
+            # phi and the coupling functions g_rot, g_flip from the LP columns (as strip_bf_implicit.coupled_weights)
+            import strip_bf_implicit as _BFI
+            wx_ = _BFI.coupled_weights(z, W_, D, tab.shape[0])
+            phiD = wx_['phiD']
+            Wc_ = np.asarray(W_, dtype=np.int64)
+            chiW_ = np.array([S.chi_of_letter(S.window_letters(int(c_))[1]) for c_ in Wc_], dtype=np.int64)
+            WXw_ = np.array([wx_['WX'][(lambda t: (t[0] << 12) | (t[1] << 6) | t[2])(S.window_letters(int(c_)))]
+                             for c_ in Wc_], dtype=np.int64)
+            cDW = WXw_ - chiW_ * D + etaD          # WX = D chi - D eta + sum_T [g_T(T w) - g_T(w)]
+        else:
+            Wc_ = z['cpl_W'].astype(np.int64)
+            assert np.array_equal(Wc_, np.asarray(W_, dtype=np.int64)), 'window set differs from the certificate'
+            U_ = _sp.csr_matrix((z['cpl_data'], z['cpl_indices'], z['cpl_indptr']), shape=(len(Wc_), len(z['uD'])))
+            cDW = (U_.astype(np.int64) @ z['uD'].astype(np.int64)).astype(np.int64)
         assert strip_cpl.check_zero_orbit_sums(Wc_, cDW)
         gR_, gF_ = strip_cpl.to_g(Wc_, cDW)
         cplL = np.zeros(1 << 18, dtype=np.int64)        # by letters a * 4096 + b * 64 + d
@@ -390,7 +432,7 @@ def main(name, classes, cert, outdir, depth=4):
             l_, m_, r_ = S.window_letters(code)
             j_ = (l_ << 12) | (m_ << 6) | r_
             cplL[j_], gRL[j_], gFL[j_] = cDW[i_], gR_[i_], gF_[i_]
-        log(f'coupling: {len(z["uD"])} unknowns, |cpl| <= {int(np.abs(cDW).max())} (D {D}), g_flip nonzero on '
+        log(f'coupling: {len(z["uD"]) if "uD" in z.files else "g"} unknowns, |cpl| <= {int(np.abs(cDW).max())} (D {D}), eta {etaD}/{D}, g_flip nonzero on '
             f'{int((gF_ != 0).sum())} windows')
     K = sk.K
     assert K == phiD.shape[0] and K < 2 ** 24
@@ -410,6 +452,7 @@ def main(name, classes, cert, outdir, depth=4):
         phiD = phiD + phiD[ss][:, gs] - phiD[sv][:, gf] - phiD[ssv][:, gs[gf]]
         D *= 4
         assert (phiD[ss][:, gs] == phiD).all() and (phiD[sv][:, gf] == -phiD).all()
+        etaD *= 4
         if CPL:   # (2026-12-15) the coupling scales with D, and must be invariant under swC, flC (cplSymOK)
             cplL, gRL, gFL = 4 * cplL, 4 * gRL, 4 * gFL
             ab_ = np.arange(1 << 18)
@@ -423,7 +466,7 @@ def main(name, classes, cert, outdir, depth=4):
 
     if STREAM:
         R1, first_lists, key, hv, deg, E, C, nv = stream_graph(W_, tab, phiD, D, cplL if CPL else None,
-                                                               (ss, sv) if SYM else None, TOP, BOT)
+                                                               (ss, sv) if SYM else None, TOP, BOT, etaD)
         R1keys = sorted(R1)
     else:
         os.environ['PRODUCT_NOTRIM'] = '1'
@@ -436,7 +479,7 @@ def main(name, classes, cert, outdir, depth=4):
         st = PA.kind == 0                        # (int32 indices: the A3 product has 1.5e9 edges)
         s, t, c = PA.src[st], PA.dst[st], PA.c[st]
         chi = PA.chi[st].astype(np.int64)
-        w = phiD[PA.kk[st], BOT[c]] - phiD[PA.k[st], TOP[c]] - np.where(chi != 127, chi * D, 0)
+        w = phiD[PA.kk[st], BOT[c]] - phiD[PA.k[st], TOP[c]] - np.where(chi != 127, chi * D - etaD, 0)
         if CPL:   # the window edge (a, b, d) also reads -cpl(a, b, d) (TabCert2C.xC)
             sv_ = s
             lk_ = (PA.va[sv_].astype(np.int64) << 12) | (PA.vb[sv_].astype(np.int64) << 6) | c.astype(np.int64)
@@ -750,7 +793,7 @@ noncomputable def {p}T : {"TabCert2C" if CPL else "TabCert2"} where
   {step_src}
   phi := fun k g => NTree.fldZ {spw} {ADD(spo, ph_off)} {Wp}
   psi := fun _ => 0
-  eta := 0
+  eta := {etaD}
   C := {C}
   vlist := fun a b =>
     let o := {fget(T_voff, "(a * 64 + b)")}
@@ -845,7 +888,8 @@ end StripRegular
 ''')
         log(f'{mod}: {len(sw.names)} shards, {nb} vertex blocks in {files} files, {nsb} state blocks in {sfiles} files')
         if CPL:
-            coupled_final(p, mod, outdir, head, int(cplL.max()), Wp, SYM)
+            coupled_final(p, mod, outdir, head, int(cplL.max()), Wp, SYM, etaD=etaD, D=D,
+                      fs=(sk, inner_ if os.environ.get('WORDS') else sk, FP_, UP_, DN_, W_) if FORBID_ else None)
         return
     nb, files, imports, chain = block_files(nv, f'{p}T.vertOK', 'Vertex', f'{mod}Blk', p)
     open(os.path.join(outdir, f'{mod}Edges.lean'), 'w').write(f'''{chr(10).join(imports)}
@@ -867,7 +911,7 @@ end StripRegular
     log(f'{mod}: {len(sw.names)} shards, {nb} blocks in {files} files')
 
 
-def coupled_final(p, mod, outdir, head, cmax, Wp, sym=False):
+def coupled_final(p, mod, outdir, head, cmax, Wp, sym=False, etaD=0, D=1, fs=None):
     """(2026-12-14, C-d) the window checks of a coupled certificate (coupling terms in g form, closure under
     the generators, the coupling maximum; 16 first letters a file), the density bound, and with ALL_ADM=1
     the admissibility split with an empty Y and the theorem for every period-2 configuration."""
@@ -922,20 +966,23 @@ end StripRegular
     rows64 = lambda nm: ', '.join(f'{p}_{nm}{a0}' for a0 in range(64))  # noqa: E731
     imports = '\n'.join(f'import GolDensity.{fn}' for fn in [mod + 'Edges'] + wfiles + afiles)
     final = ''
+    bound_txt = '' if etaD == 0 else f' + {etaD}/(2·{D})'
+    bound_lean = '' if etaD == 0 else f' + ({etaD} : ℝ) / (2 * {D})'
     if afiles:
         final = f'''
 theorem {p}_split : ∀ a < 64, splitRow (fun _ _ => []) {p}T.vlist a = true := fun a ha => by
   interval_cases a
   exacts [{rows64('split')}]
 
-/-- **Every period-2 configuration** has phase-averaged density eventually at most `1/2`. -/
+/-- **Every period-2 configuration** has phase-averaged density eventually at most `1/2{bound_txt}`. -/
 theorem period2_density_{p} (x : Config) (hx : life (life x) = x) :
-    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ, phaseAvgDensity x 2 v n ≤ 1 / 2 + ε := by
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ, phaseAvgDensity x 2 v n ≤ 1 / 2{bound_lean} + ε := by
   intro ε hε
   obtain ⟨N, hN⟩ := {p}_density x (winOK_of_split _ _ {p}_split x hx (fun _ _ => rfl)) ε hε
   refine ⟨N, fun n hn v => (hN n hn v).trans (le_of_eq ?_)⟩
-  have hη : {p}T.eta = 0 := rfl
-  rw [hη]; norm_num
+  have hη : {p}T.eta = {etaD} := rfl
+  have hD : {p}T.D = {D} := rfl
+  rw [hη, hD]; norm_num
 '''
     sym_src, dens_head = '', f'TabCert2C.density {p}T (by decide) {p}_edges'
     if sym:
@@ -950,6 +997,13 @@ theorem {p}_edges : EdgesW ({p}T.certSC {p}Sym) :=
     {p}_cplsym {p}_supTo {p}_upTo
 '''
         dens_head = f'TabCert2C.density_sym (T := {p}T) (S := {p}Sym) (by decide) {p}_edges'
+    sound_term = '(sound_total _ _ (fun _ _ => rfl))'
+    if fs is not None:
+        # (2026-12-19) the pruned skeleton rejects: its soundness from search/strip_lean_forbid_sound.py
+        import strip_lean_forbid_sound as _FS
+        _FS.emit(p, p, *fs, outdir, log=log)
+        imports += f'\nimport GolDensity.Strip{p}FSound'
+        sound_term = f'{p}F_sound'
     open(os.path.join(outdir, f'{mod}Final.lean'), 'w').write(f'''{imports}
 {"import GolDensity.StripSplit" if afiles else ""}
 import GolDensity.StripTotal
@@ -979,7 +1033,7 @@ theorem {p}_cmax : {p}T.cplMaxOK {cmax} = true :=
 theorem {p}_density (x : Config) (hx : WinOK {p}T.vlist x) :
     ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,
       phaseAvgDensity x 2 v n ≤ 1 / 2 + (({p}T.eta : ℤ) : ℝ) / (2 * {p}T.D) + ε :=
-  {dens_head} (sound_total _ _ (fun _ _ => rfl)) {p}G {p}_cplOK {p}_closed
+  {dens_head} {sound_term} {p}G {p}_cplOK {p}_closed
     {cmax} {p}_cmax (2 ^ ({Wp} - 1)) (fun _ _ => NTree.fldZ_abs _ _ _ (by norm_num))
     (fun _ => by show |((0 : ℤ) : ℝ)| ≤ 2 ^ ({Wp} - 1); norm_num) x hx
 {final}

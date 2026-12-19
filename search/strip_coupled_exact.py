@@ -179,7 +179,7 @@ def bound_from_point(L, names, depth, out, x, t0):
     np.savez_compressed(out, XD=XD, D=D, H=H, o_phi=o_phi, keys_phi=L['keys_phi'], W=L['W'], Wg=L['Wg'],
                         restart=int(bool(os.environ.get('RESTART'))), names=np.array(names),
                         classes=np.array(L['classes']), depth=depth, T=np.zeros(0, dtype=np.int64),
-                        eta_num=eta_t.numerator, eta_den=eta_t.denominator, words=os.environ.get('WORDS', ''), forbid=int(os.environ.get('FORBID', '0')),
+                        eta_num=eta_t.numerator, eta_den=eta_t.denominator, words=os.environ.get('WORDS', ''), forbid=int(os.environ.get('FORBID', '0')), forbid_split=int(bool(os.environ.get('FORBID_SPLIT'))),
                         skel_classes=np.array([int(r) for r in json.load(open(os.environ['SKEL_CLASSES']))]
                                               if os.environ.get('SKEL_CLASSES') else [], dtype=np.int64),
                         cascade=int(bool(os.environ.get('CASCADE'))), nested=int(not os.environ.get('NO_NEST')))
@@ -265,7 +265,7 @@ def main():
             if ok:
                 np.savez_compressed(out, XD=XD, D=D, H=H, o_phi=o_phi, keys_phi=L['keys_phi'], W=L['W'], Wg=L['Wg'], restart=int(bool(os.environ.get('RESTART'))),
                                     names=np.array(names), classes=np.array(L['classes']), depth=depth, T=np.flatnonzero(T),
-                                    eta_num=eta_t.numerator, eta_den=eta_t.denominator, words=os.environ.get('WORDS', ''), forbid=int(os.environ.get('FORBID', '0')),
+                                    eta_num=eta_t.numerator, eta_den=eta_t.denominator, words=os.environ.get('WORDS', ''), forbid=int(os.environ.get('FORBID', '0')), forbid_split=int(bool(os.environ.get('FORBID_SPLIT'))),
                                     skel_classes=np.array([int(r) for r in json.load(open(os.environ['SKEL_CLASSES']))]
                                                           if os.environ.get('SKEL_CLASSES') else [], dtype=np.int64),
                                     cascade=int(bool(os.environ.get('CASCADE'))), nested=int(not os.environ.get('NO_NEST')))

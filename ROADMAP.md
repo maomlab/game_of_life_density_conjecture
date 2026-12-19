@@ -879,7 +879,8 @@ proximity spectrum is short.
     | Y.1 | separation orders of every decoded floor fake | [CA q:sepgrowth] | ◐ depth 1: 4–5 |
     | Y.2 | domino coupling, tall strips, proxy depth 0 | pair-level rotation consistency | ☐ deferred |
     | Y.3 | Peierls dual at small β on the proxy | cheapest defect geometries | ☐ deferred |
-    | V.1 | certified general bound, `implicit_bf`, Lean | a better bound in Lean | ◐ unit `183` (≈ 0.50594 at depth 3), superseding `176`'s 0.50743; pipeline tested end to end |
+    | V.1 | certified general bound, `implicit_bf`, Lean | a better bound in Lean | ◐ `184` (split factor; ≈ 0.50636 at depth 2, ≈ 0.50594 at depth 3), then `185` (Lean export) and lean-blocks; the whole chain tested end to end on G's windows, including the Lean soundness of pruning |
+| V.4 | Lean soundness of forbidden-factor pruning | pruned certificates in Lean | ☑ 2026-12-19: SimCert of D_w^up + ProdCert of the split skeleton (`search/strip_lean_forbid_sound.py`), standard axioms |
     | V.2 | certify every new best all-window point by `X0=` | a bound ladder | ☐ |
     | V.3 | the strip-sector section into the paper | write-up debt | ◐ draft `paper/drafts/strip_sectors_section.tex` |
 
@@ -905,8 +906,10 @@ generates the script; the user submits it).
 
 | unit | state | recommendation |
 |---|---|---|
-| `182_strip_cascade_S69_all_f67_d2` | written 2026-12-19 (gpu, 700 GB) | **submit**: D_6, D_7 on all windows at depth 2; decides between I.5 (joint extension) and I.3/Y.2 |
-| `183_strip_cascade_S69_all_f5w_bound` | written 2026-12-19 (gpu, 400 GB) | **submit**: certified bounds ≈ 0.50636 (depth 2) and ≈ 0.50594 (depth 3); then `implicit_bf` and the Lean export |
+| `182_strip_cascade_S69_all_f67_d2` | running (submitted 2026-12-19; 700 GB requested, ~100 GB needed by unit 179's 0.63 KB/edge) | D_6, D_7 on all windows at depth 2; decides between I.5 (joint extension) and I.3/Y.2 |
+| `183_strip_cascade_S69_all_f5w_bound` | running (submitted 2026-12-19) | **cancel**: superseded by `184` (same bounds, Lean-exportable) |
+| `184_strip_cascade_S69_all_f5w_bound_split` | written 2026-12-19 (gpu, 400 GB) | **submit**: the certified bounds with the split factor |
+| `185_strip_lean_export_bound_d2` | written 2026-12-19 | after `184`: Lean export of the depth-2 bound, then lean-blocks |
 | `178`–`181` | complete 2026-12-17 | see the research log: floor 0.0185 / 0.0129 / 0.0121 at depths 1–3 with D_5; no η = 0 point at depth 4 on G's or all windows |
 | `176` | complete: point saved (0.0148553) | superseded by `183` (not certified separately) |
 | `174`, `175` | stopped | frontier points; closed |

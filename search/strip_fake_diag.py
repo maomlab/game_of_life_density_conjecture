@@ -70,8 +70,8 @@ tab, start = cascade_table(Wsk, W, depth, True, None, restarts)
 _sk = S.Skeleton(lambda s_, g: S.DEAD if s_ == S.DEAD or tab[s_, g] < 0 else int(tab[s_, g]), 0, 'casc')
 _full, _inner = _sk, None
 if os.environ.get('FORBID'):
-    from strip_forbid import forbid_skeleton
-    _full = S.product_skeleton(_sk, forbid_skeleton(int(os.environ['FORBID'])))
+    from strip_forbid import forbid_factor
+    _full = S.product_skeleton(_sk, forbid_factor(int(os.environ['FORBID'])))
 if os.environ.get('WORDS'):
     _inner = _full
     _full = S.with_words_env(_full)
