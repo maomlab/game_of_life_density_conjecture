@@ -107,7 +107,15 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
         if os.environ.get('CASCADE'):
             # (2026-12-14) the cascade: every depth 1..du, total and nested restarts (search/strip_cascade_skel.py)
             from strip_cascade_skel import cascade_skeleton
-            sk = cascade_skeleton(Wsk, W, du, nested=not os.environ.get('NO_NEST'), log=lambda m: print(m, flush=True))
+            rec_ = None
+            if os.environ.get('RECENCY'):
+                # (2026-12-19, [CA] I.3) memory across deaths: RECENCY=L[:J[:label]] (strip_cascade_skel.scarred_cascade)
+                f_ = os.environ['RECENCY'].split(':')
+                rec_ = (int(f_[0]), int(f_[1]) if len(f_) > 1 else 1, f_[2] if len(f_) > 2 else 'none')
+            sk = cascade_skeleton(Wsk, W, du, nested=not os.environ.get('NO_NEST'), log=lambda m: print(m, flush=True),
+                                  recency=rec_)
+            if rec_:
+                print(f'RECENCY: counter to {rec_[0]} after restarts at depth <= {rec_[1]}, label {rec_[2]}', flush=True)
             print(f'SKEL_CLASSES: cascade skeleton of {len(sc_)} classes ({len(Wsk)} windows), depths 1..{du}', flush=True)
         else:
             sk = total_restart_skeleton(S.product_skeleton(S.extension_skeleton(Wsk, du, 'up'),

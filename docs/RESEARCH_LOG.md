@@ -4271,3 +4271,25 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   G's excess**. Unit `186` job 2, all windows at depth 3 with D_6: primal 0.00916, dual 0.00979 at 21 k
   iterations, so outside G costs ~0.004 at depth 3 (at depth 2 ~0.0005): outside classes cut the 69's runs at
   depth 3 too. Its decode (when done) names them.
+
+### Where the excess sits; memory across deaths (2026-12-19)
+
+- **The G-window depth-3 D_6 fake, completed decode**: non-extendable 1.1 % (two rows 3.0 %), contributions
+  ~0; D.1 52 % of the 69 mass with no restart within 20 columns; **D.3 separation ≤ 0.0002 for n ≤ 7, also
+  right after restarts** (so [CA]'s D.3 test does not flag memory across deaths).
+- **χ around bursts** (mixed cycles, 56 % of the mass; distance to the nearest non-sector window): χ −0.05 on
+  the burst, +0.03, +0.06, **+0.25** at distances 1–3, then alternating ±0.2 to distance 6 and about 0 beyond;
+  symmetric before and after the burst. The cumulative excess reaches +0.0096 per unit mixed mass by distance
+  3 and settles at +0.0041: **the excess is an interface effect**, within ~5 columns of each burst.
+- **The all-window depth-3 D_5 fake (unit `178`)**, same analysis: non-sector windows 24 % (G minus 69 12.3 %,
+  65 classes, 7 for half, 32 for 95 %; outside G 11.7 %, 758 classes, 25 for half, 89 for 80 %, 176 for
+  95 %); G's top 24 burst classes of the G-window fake cover only 49 % of the G-minus-69 mass here (03738,
+  08bf7, 00edb, 01bfc, 05fe8 enter next to outside windows). Class addition does not scale to all windows.
+- **Memory across deaths** ([CA] I.3, `strip_cascade_skel.scarred_cascade`, `RECENCY=L:J:label` in
+  `strip_coupled_eta.py`): the cascade's state with the columns since the last restart at depth ≤ J (to L) and
+  a label of that restart (none; j the shallowest restarted depth; run1 the dying run's depth-1 component).
+  Total and deterministic (sound on any window set), a refinement (η can only drop). Sizes on G's windows at
+  depth 3 with D_6 (product edges): none 11.4 M, 4:1:none 11.8 M, 6:1:none 13.3 M, 6:3:j 15.6 M, 10:1:none
+  26.0 M, 10:3:j 44.8 M, 6:1:run1 31.5 M (K 2.9 M). Own windows at depth 1: 2/145 unchanged (no deaths in
+  the own fake). **Unit `191`** measures 6:1:none, 6:3:j, 10:1:none, 6:1:run1 against 0.0054825 (none) and
+  ~0.0037 (burst classes in the cascade).

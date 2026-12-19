@@ -1,0 +1,76 @@
+{
+ "id": "strip-cascade-S69-scar-f6-d3",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-19, [CA] I.3) Memory across deaths, tested where the gap is measured: the 69's cascade x D_6 on G's windows at depth 3 gives 0.0054825 (own 0.0032255; with the top 24 burst classes in the cascade ~0.0037, unit 189). The decoded fake: long 69 runs cut by short bursts of G's other classes, the excess density within ~5 columns of each burst on both sides (chi +0.25 at distance 3), the 69 runs far from bursts about balanced. A restart erases what lay on the other side. RECENCY=L:J:label (search/strip_cascade_skel.scarred_cascade): columns since the last restart at depth <= J, capped at L, and a label of that restart (none; j the shallowest restarted depth; run1 the dying run's depth-1 component). Total and deterministic, so sound on any window set; refinements of the cascade, so eta can only drop. Sizes (product edges): none 11.4 M, 6:1:none 13.3 M, 6:3:j 15.6 M, 10:1:none 26.0 M, 6:1:run1 31.5 M. If a generic memory comes near the burst-class value, it replaces class addition for the 758 outside burst classes as well.",
+ "params": {
+  "jobs": [
+   {
+    "key": "G-d3-f6-scar6-1-none",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "DUMP_DUAL": "out:dual_G_d3_f6_scar6_1_none.npz",
+     "RECENCY": "6:1:none"
+    }
+   },
+   {
+    "key": "G-d3-f6-scar6-3-j",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "DUMP_DUAL": "out:dual_G_d3_f6_scar6_3_j.npz",
+     "RECENCY": "6:3:j"
+    }
+   },
+   {
+    "key": "G-d3-f6-scar10-1-none",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "DUMP_DUAL": "out:dual_G_d3_f6_scar10_1_none.npz",
+     "RECENCY": "10:1:none"
+    }
+   },
+   {
+    "key": "G-d3-f6-scar6-1-run1",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "DUMP_DUAL": "out:dual_G_d3_f6_scar6_1_run1.npz",
+     "RECENCY": "6:1:run1"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 120,
+  "hours": 10
+ }
+}

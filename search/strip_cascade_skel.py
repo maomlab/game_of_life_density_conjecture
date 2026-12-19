@@ -106,10 +106,14 @@ def cascade_table(Wsk, W, depth, nested=True, log=None, restarts=None):
     if log:
         log(f'cascade depth {depth}{" nested" if nested else ""}: {len(runs)} runs ({len(expanded)} expanded), '
             f'joint states per depth {[len(p) for p in pairs]}')
+    cascade_table._last_runs = runs     # (2026-12-19) the run tuples (per depth: pair index), for labels
     return tab, start
 
 
-def cascade_skeleton(Wsk, W, depth, nested=True, log=None, restarts=None):
+def cascade_skeleton(Wsk, W, depth, nested=True, log=None, restarts=None, recency=None):
+    """recency=(L, J, label): memory across deaths ([CA] I.3, 2026-12-19), see scarred_cascade."""
+    if recency:
+        return scarred_cascade(Wsk, W, depth, *recency, nested=nested, log=log)
     tab, start = cascade_table(Wsk, W, depth, nested, log, restarts)
     assert start == 0
 
@@ -120,3 +124,45 @@ def cascade_skeleton(Wsk, W, depth, nested=True, log=None, restarts=None):
         return S.DEAD if n < 0 else n
     sk = S.Skeleton(fn, 0, f'cascade{depth}')
     return sk
+
+
+def scarred_cascade(Wsk, W, depth, L, J=1, label='none', nested=True, log=None):
+    """The cascade with memory across deaths ([CA] I.3, 2026-12-19): states (run, c, z), where c is the
+    number of columns since the last restart at depth <= J (capped at L) and z a label of that restart,
+    kept while c < L, then forgotten.  label: 'none' (the recency counter R_L), 'j' (the shallowest depth
+    restarted), 'run1' (the dying run's depth-1 component).  A function of the row-pair word through the cascade:
+    deterministic and total, so sound on any window set like the cascade itself.  Why: the decoded fakes of
+    units 186 and 178 are long sector runs cut by short bursts of other classes, with the excess density
+    within ~5 columns of each burst on both sides; a restart erases what lay on the other side."""
+    restarts = {}
+    tab, start = cascade_table(Wsk, W, depth, nested, log, restarts)
+    assert start == 0
+    rr = np.full(tab.shape, 0, dtype=np.int64)          # shallowest depth restarted on (run, letter), 0: none
+    for (r_, g_), j_ in restarts.items():
+        rr[r_, g_] = j_
+    if label == 'run1':
+        # the depth-1 component of each run (its index among the depth-1 pairs reached)
+        comp1 = np.asarray([t[0] for t in cascade_table._last_runs[:tab.shape[0]]], dtype=np.int64)
+
+    def lab(r_, j_):
+        if label == 'none':
+            return 0
+        if label == 'j':
+            return int(j_)
+        if label == 'run1':
+            return int(comp1[r_]) + 1
+        raise ValueError(label)
+
+    def fn(s_, g):
+        if s_ == S.DEAD:
+            return S.DEAD
+        r_, c_, z_ = s_
+        n = int(tab[r_, g])
+        if n < 0:
+            return S.DEAD
+        j_ = int(rr[r_, g])
+        if 0 < j_ <= J:
+            return (n, 0, lab(r_, j_))
+        c2 = min(c_ + 1, L)
+        return (n, c2, z_ if c2 < L else 0)
+    return S.Skeleton(fn, (0, L, 0), f'cascade{depth}-scar{L}-{J}-{label}')
