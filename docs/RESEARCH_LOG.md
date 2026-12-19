@@ -4293,3 +4293,12 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   26.0 M, 10:3:j 44.8 M, 6:1:run1 31.5 M (K 2.9 M). Own windows at depth 1: 2/145 unchanged (no deaths in
   the own fake). **Unit `191`** measures 6:1:none, 6:3:j, 10:1:none, 6:1:run1 against 0.0054825 (none) and
   ~0.0037 (burst classes in the cascade).
+- **Unit `190` failed** at the pre module `StripBnd2` (the shards built: 7.1 / 6.6 GB): "maximum recursion depth
+  has been reached" at `def Bnd2First`, the list of first transitions (64 rows of up to 65 pairs, 3 184
+  pairs), which elaborates past Lean's default `maxRecDepth` 512; the test certificates had short lists.
+  Reproduced locally on the literal alone; fixed in `strip_lean_export3.py` with `set_option maxRecDepth
+  100000 in` on the three list literals (`First`, `H1`, `R1`; the repository's other modules use the same
+  setting); the module docstring now states η. Rebuilt locally from a fresh export: shards 44–101 s
+  (6–6.5 GB), `StripBnd2` 117 s, `StripBnd2FData` 173 s, one block of each kind 64–280 s (7–13 GB).
+- Unit `189` job 1 (the 69 + top 24 on G's windows at depth 3): ~0.00374 (primal 0.0037366, dual 0.0037483
+  at 112 k iterations).
