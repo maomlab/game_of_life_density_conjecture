@@ -4207,7 +4207,8 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   The factor's states are absorbed by the deeper cascade's run memory, so the depth-4 attempt with D_6 is
   ~1.3× unit `180`. Exact pipeline with D_6 (G minus 69, own cascade, depth 3, coupled, SYM + LEAN_FOLD +
   eps3): K 63 723, exact η = 0; `implicit_bf` with FORBID=6 CERTIFIED (16 sweeps); without FORBID the
-  skeleton does not match (control). A joint-form certificate lifts to the split form for Lean without a
+  skeleton does not match (control). Split form (K 93 193): exact η = 0, CERTIFIED (17 sweeps). A joint-form
+  certificate would also lift to the split form for Lean without a
   new solve: φ(c, u, d) = φ(c, m(u, d)), m the minimization map.
 - **Units `187`** (G's windows, depth 4, D_6, exact; the bracket) and **`188`** (all windows, depth 4, D_6,
   exact; the proof attempt), both in split form (Lean-exportable; +11 % at depth 4), to submit if unit `186`
