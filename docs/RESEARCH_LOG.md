@@ -4219,3 +4219,31 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - Unit `186`, G's windows at depth 3 with D_6, early (24 k iterations): primal 0.00366, dual 0.00517 (D_5:
   0.0059821; own 0.0032255). Unit `184`, split D_5 × W5 at depth 2: 0.012658 at 84 k iterations (joint:
   0.0127134), as a refinement should.
+
+### G's other classes, not pruning, hold the depth-3 gap (2026-12-19, unit `186` job 1; unit `182` job 2 partial)
+
+- **Unit `186`, G's windows, depth 3, the 69's cascade × D_6**: η = **0.0054825** (KKT 3·10⁻⁷; D_5 0.0059821,
+  D_5 × W7 0.0059468; the 69's own windows 0.0032255). Pruning removes ~15 % of G's depth-3 excess.
+- **Unit `182` job 2 (D_7, all windows, depth 2), cancelled at 28.9 k iterations**: primal 0.010972, dual
+  0.010982, against the 69's own 0.0109409: at depth 2 pruning removes practically all of the outside cost.
+- **The D_6 depth-2 decode, completed**: two-row non-extendable 9.5 %; contributions −0.0007 (one row),
+  −0.0012 (two rows); D.1 64 % of the 69 mass with no restart within 20 columns (the depth-2 fake is mostly
+  the 69's own fake); separation ≤ 0.001 for n ≤ 7.
+- **The G-window depth-3 D_6 fake, decoded** (3 023 cycles, 99.9 %): pure 69 44 %, mixed 56 %, non-extendable
+  only 1.1 % (pruning is exhausted here). The mixed cycles are long (periods 125–420): **69 runs, mostly
+  over 30 columns, cut by short bursts (1–5 windows) of G's other classes**, which are 6.3 % of the windows
+  (53 classes; top 14 carry 64 %, top 24 80 %: 01afc, 08ddb, 0da6d, 037b0, 0e472, 03a1d, ...). Each burst
+  restarts the 69's cascade (`results/local/G_d3_f6_fake_Gminus69_classes.json`).
+- **Enlarged cascades stay affordable** (skeleton × D_6, joint; all windows):
+
+  | cascade | classes | depth 3 | depth 4 |
+  |---|---|---|---|
+  | the 69 | 69 | 96 299 | 276 392 |
+  | 69 + top 14 of G minus 69 | 83 | 112 710 | 393 071 |
+  | 69 + top 24 | 93 | 128 783 | 466 774 |
+  | 69 + all 53 in the fake | 122 | 198 114 | – |
+  | G | 134 | 184 634 | 939 141 |
+
+- **Unit `189`**: G's windows at depth 3 with D_6 and the 69 + top 24, the 69 + top 14, and G's cascade. If
+  the 69 + top 24 comes near 0.003, the depth-4 attempts move to it. Units `187`/`188` (the 69's cascade) are
+  now expected to stop on the rule.

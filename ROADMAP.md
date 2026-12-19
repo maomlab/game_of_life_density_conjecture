@@ -907,9 +907,10 @@ generates the script; the user submits it).
 | unit | state | recommendation |
 |---|---|---|
 | `182_strip_cascade_S69_all_f67_d2` | running (submitted 2026-12-19) | D_6 done: **0.0114569** (own 0.0109409; 5.7 % non-extendable); D_7 running |
-| `186_strip_cascade_S69_f6_d3` | written 2026-12-19 (gpu, 350 GB; ~175 GB needed) | **submit**: D_6 at depth 3, G's then all windows; near own (0.0032) → depth 4 with D_6 is the proof attempt |
-| `187_strip_cascade_S69_G134_d4_f6_exact` | written 2026-12-19 (gpu, 100 GB, 12 h; 26 GB measured) | if `186`'s G job comes near own (0.0032): η = 0 on G's windows at depth 4 with D_6 |
-| `188_strip_cascade_S69_all_d4_f6_exact` | written 2026-12-19 (gpu, 450 GB) | if `186` closes the depth-3 gap (best after `187` certifies): **the proof attempt** |
+| `186_strip_cascade_S69_f6_d3` | running | G's windows: **0.0054825** (own 0.0032; pruning exhausted: 1.1 % non-extendable); all windows running |
+| `187_strip_cascade_S69_G134_d4_f6_exact` | running; expected to stop on the rule (186) | (gpu, 100 GB, 12 h; 26 GB measured) | if `186`'s G job comes near own (0.0032): η = 0 on G's windows at depth 4 with D_6 |
+| `188_strip_cascade_S69_all_d4_f6_exact` | running; cancel if 187 stops | (gpu, 450 GB) | if `186` closes the depth-3 gap (best after `187` certifies): **the proof attempt** |
+| `189_strip_cascade_S69gx_f6_d3` | written 2026-12-19 (gpu, 120 GB, 8 h) | **submit**: the 69 + top 14/24 of G's burst classes, and G's cascade, × D_6 on G's windows at depth 3 (the 69's: 0.0054825, own 0.0032) |
 | `183_strip_cascade_S69_all_f5w_bound` | running (submitted 2026-12-19) | **cancel**: superseded by `184` (same bounds, Lean-exportable) |
 | `184_strip_cascade_S69_all_f5w_bound_split` | written 2026-12-19 (gpu, 400 GB) | **submit**: the certified bounds with the split factor |
 | `185_strip_lean_export_bound_d2` | written 2026-12-19 | after `184`: Lean export of the depth-2 bound, then lean-blocks |

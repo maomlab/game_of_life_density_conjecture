@@ -1,0 +1,58 @@
+{
+ "id": "strip-cascade-S69gx-f6-d3",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-19, [CA] I.3/I.4) Unit 186: the 69's cascade x D_6 on G's windows at depth 3 gives 0.0054825 (D_5 0.0059821; the 69's own windows 0.0032255): pruning barely touches G's excess. Decoded (results/local/G_d3_f6_fake_Gminus69_classes.json): 56 % of the fake's mass is on long mixed cycles whose 69 runs (mostly > 30 columns) are cut by short bursts (1-5 windows) of G's other classes; those bursts are 6.3 % of the windows, 53 classes, the top 14 carrying 64 % and the top 24 80 %. Each burst restarts the 69's cascade. Adding the burst classes to the cascade lets runs continue through them: 69 + top 14 (83 classes; K x D_6 112 710 at depth 3, 393 071 at depth 4), 69 + top 24 (93; 128 783 / 466 774), and G's cascade for reference (184 634 / 939 141; without pruning 0.0021877 on G's windows at depth 3). If 69 + top 24 comes near 0.003, the depth-4 attempts use it (~1.7x units 187/188).",
+ "params": {
+  "jobs": [
+   {
+    "key": "G-d3-f6-gx24",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_gx24.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "DUMP_DUAL": "out:dual_G_d3_f6_gx24.npz"
+    }
+   },
+   {
+    "key": "G-d3-f6-gx14",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_gx14.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "DUMP_DUAL": "out:dual_G_d3_f6_gx14.npz"
+    }
+   },
+   {
+    "key": "G-d3-f6-G134",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/G134_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "DUMP_DUAL": "out:dual_G_d3_f6_G134.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 120,
+  "hours": 8
+ }
+}
