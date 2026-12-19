@@ -1,0 +1,5 @@
+[       0s] unit strip-lean-export-bound-d2 (strip-lean-export) started
+[       0s] job deadline in 12.0 h
+[      14s] export: exit 0 (12s)
+[      15s] manifest GolDensity/StripBnd2.manifest.json: 2 shards, 47 block files, 0.04 GB of source
+[      15s] unit finished: ok = True, complete = True (15s)

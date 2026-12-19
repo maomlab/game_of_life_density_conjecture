@@ -1,0 +1,60 @@
+{
+ "unit": {
+  "id": "strip-lean-export-bound-d2",
+  "kind": "strip-lean-export",
+  "why": "(2026-12-19, V.1) The Lean export of unit 184's depth-2 certified bound (the 69's coupled cascade x split D_5 x the last four stripe letters, all 3 103 classes): the certificate modules with the coupled orbit checker (sym) from implicit_bf's fixed point (stream), the pruning soundness (StripBnd2F*: SimCert of D_5^up against the constant automaton, ProdCert of the skeleton), and with all_adm the theorem period2_density_Bnd2: every period-2 configuration has phase-averaged density at most 1/2 + eta/2 + eps. Submit after unit 184 has written all_d2_f5w5_split_bound.npz and it passed implicit_bf; then lean-blocks units on the manifest. The prefix must not end in 's' (macOS: StripXsBlk0 = StripXSBlk0).",
+  "params": {
+   "name": "Bnd2",
+   "classes": "hpc/units/data/all_admissible_3103.json",
+   "cert": "runs:strip-cascade-S69-all-f5w-bound-split/all_d2_f5w5_split_bound.npz",
+   "cascade_classes": "hpc/units/data/S69_classes.json",
+   "sym": true,
+   "stream": true,
+   "all_adm": true,
+   "depth": 2,
+   "threads": 16,
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797760835.0,
+   "_job_seconds": 43197.97268486023
+  },
+  "resources": {
+   "partition": "standard",
+   "cpus": 16,
+   "mem_gb": 120,
+   "hours": 12
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-19T22:00:37Z",
+  "slurm_job": "28372175",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "13fc3b5caf83b58b430cc7d8a2d9acc394b7c5e0",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124"
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "steps": [
+   {
+    "step": "export",
+    "ok": true,
+    "seconds": 12
+   }
+  ],
+  "all_ok": true,
+  "manifest": "GolDensity/StripBnd2.manifest.json",
+  "n_shards": 2,
+  "n_blocks": 47,
+  "source_gb": 0.04
+ },
+ "seconds": 15.01467490196228
+}

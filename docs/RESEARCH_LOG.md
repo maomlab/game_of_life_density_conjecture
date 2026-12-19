@@ -4261,3 +4261,13 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   171 M, 0.96·10⁹), so a depth-4 attempt with the 69 + top 24 (1.7× the skeleton) is ~1.5·10⁹ edges.
   The stop rule now ends `strip_group_cert.py` with a line `NO ETA = 0 POINT (stop rule)` and exit code 3
   instead of a traceback, and the strip-union record carries `stopped` (tested with an injected stop).
+- **Unit `185`** (Lean export of the depth-2 bound): 15 s; implicit_bf's fixed point (26 sweeps), 3 300 442
+  orbit edges on 237 224 vertex representatives (938 641 vertices), the pruning soundness (D_5^up 3 014
+  states; simulation 18 986 joint states, 219 217 edges; product check 18 555 states); 2 shards, 47 block
+  files, 0.04 GB of source; top theorem `StripRegular.period2_density_Bnd2`. **Unit `190`** builds it all and
+  audits the axioms.
+- Early values (still converging): unit `189`, G's windows at depth 3, the 69 + top 24 × D_6: primal 0.003709,
+  dual 0.003790 at 67 k iterations (the 69's cascade 0.0054825, own 0.0032): **the burst classes carry most of
+  G's excess**. Unit `186` job 2, all windows at depth 3 with D_6: primal 0.00916, dual 0.00979 at 21 k
+  iterations, so outside G costs ~0.004 at depth 3 (at depth 2 ~0.0005): outside classes cut the 69's runs at
+  depth 3 too. Its decode (when done) names them.

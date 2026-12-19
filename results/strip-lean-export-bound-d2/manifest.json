@@ -1,0 +1,67 @@
+{
+ "shards": [
+  "GolDensity.StripBnd2D0",
+  "GolDensity.StripBnd2D1"
+ ],
+ "pre": [
+  "GolDensity.StripBnd2",
+  "GolDensity.StripBnd2FData"
+ ],
+ "blocks": [
+  "GolDensity.StripBnd2Blk0",
+  "GolDensity.StripBnd2Blk1",
+  "GolDensity.StripBnd2Blk2",
+  "GolDensity.StripBnd2Blk3",
+  "GolDensity.StripBnd2Blk4",
+  "GolDensity.StripBnd2Blk5",
+  "GolDensity.StripBnd2Blk6",
+  "GolDensity.StripBnd2Blk7",
+  "GolDensity.StripBnd2Blk8",
+  "GolDensity.StripBnd2Blk9",
+  "GolDensity.StripBnd2Blk10",
+  "GolDensity.StripBnd2Blk11",
+  "GolDensity.StripBnd2Blk12",
+  "GolDensity.StripBnd2Blk13",
+  "GolDensity.StripBnd2Blk14",
+  "GolDensity.StripBnd2Blk15",
+  "GolDensity.StripBnd2Blk16",
+  "GolDensity.StripBnd2Blk17",
+  "GolDensity.StripBnd2Blk18",
+  "GolDensity.StripBnd2Blk19",
+  "GolDensity.StripBnd2Blk20",
+  "GolDensity.StripBnd2Blk21",
+  "GolDensity.StripBnd2Blk22",
+  "GolDensity.StripBnd2Blk23",
+  "GolDensity.StripBnd2Blk24",
+  "GolDensity.StripBnd2Blk25",
+  "GolDensity.StripBnd2Blk26",
+  "GolDensity.StripBnd2Blk27",
+  "GolDensity.StripBnd2Blk28",
+  "GolDensity.StripBnd2SBlk0",
+  "GolDensity.StripBnd2SBlk1",
+  "GolDensity.StripBnd2SBlk2",
+  "GolDensity.StripBnd2BlkW0",
+  "GolDensity.StripBnd2BlkW1",
+  "GolDensity.StripBnd2BlkW2",
+  "GolDensity.StripBnd2BlkW3",
+  "GolDensity.StripBnd2Adm0",
+  "GolDensity.StripBnd2Adm1",
+  "GolDensity.StripBnd2Adm2",
+  "GolDensity.StripBnd2Adm3",
+  "GolDensity.StripBnd2Adm4",
+  "GolDensity.StripBnd2Adm5",
+  "GolDensity.StripBnd2Adm6",
+  "GolDensity.StripBnd2Adm7",
+  "GolDensity.StripBnd2FBlk0",
+  "GolDensity.StripBnd2FBlk1",
+  "GolDensity.StripBnd2FBlk2"
+ ],
+ "tops": [
+  "GolDensity.StripBnd2Edges",
+  "GolDensity.StripBnd2FSound",
+  "GolDensity.StripBnd2Final"
+ ],
+ "axioms": [
+  "StripRegular.period2_density_Bnd2"
+ ]
+}

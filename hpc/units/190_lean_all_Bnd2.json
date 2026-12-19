@@ -1,0 +1,17 @@
+{
+ "id": "lean-all-Bnd2",
+ "kind": "lean-blocks",
+ "why": "(2026-12-19, V.1) Kernel-check unit 185's export of unit 184's depth-2 certified bound and audit the axioms of StripRegular.period2_density_Bnd2: every period-2 configuration has phase-averaged density at most 1/2 + eta/2 (+ eps), eta = 212417/2^24 (density <= 0.506330520; Lean so far 0.50825). Small: 2 shards, 47 block files, 0.04 GB of source (3.3 M orbit edges on 237 k vertex representatives; pruning soundness 18 986 simulation states), so the whole chain (shards, pre, blocks, tops, axiom audit) runs in one unit. Needs unit 185's generated modules in the cluster checkout (GolDensity/StripBnd2*).",
+ "params": {
+  "manifest": "GolDensity/StripBnd2.manifest.json",
+  "jobs": 12,
+  "threads": 1
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 12,
+  "mem_gb": 150,
+  "hours": 8,
+  "image": "lean"
+ }
+}
