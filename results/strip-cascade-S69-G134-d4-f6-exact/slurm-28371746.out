@@ -1,0 +1,34 @@
+host lh2500.arc-ts.umich.edu; job 28371746; commit 596ec0dfae0914b011576f0389f36587a87ce8d4; started 2026-12-19T21:12:54Z
+[       0s] unit strip-cascade-S69-G134-d4-f6-exact (strip-union) started
+[       0s] job deadline in 12.0 h
+[      25s] cascade: 871846 (letters, run) vertices on the top stream
+[      26s] cascade: 871846 (letters, run) vertices on the bottom stream
+[      26s] cascade depth 4 nested: 213122 runs (213121 expanded), joint states per depth [916, 3057, 14311, 35472]
+[      29s] CASCADE /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units/data/S69_classes.json depth 4: K 213122
+[      58s] D_6: 12550745 factors with no row above, 12550745 with no row below, 12550745 forbidden of 16777216; minimized automaton 15555 states (from 1118481)
+[      86s] D_6: 12550745 factors with no row above, 12550745 with no row below, 12550745 forbidden of 16777216; minimized automaton 15555 states (from 1118481)
+[      98s] FORBID 6: K 306081
+[      98s] 0 classes, 1575 windows, K 306081: 0 states with one old partner (94s)
+[      98s] carried-over phi: exact eta = 0 False (94s)
+[     150s] COUPLE_C: 321 coupling unknowns on 1575 windows (134 D4 x swap orbits, 455 swap/vflip orbits)
+[     150s] restricted LP (1759823 free letter potentials): skipped (145s)
+[     157s]   SCC_ONLY: 90024548 of 104786600 edges on cycles
+[     217s]   LEAN_FOLD: 22534276 folded edge rows of 90024548 kept, 4068569 columns
+[     228s]   SYM (lean): {'nvar': 16240244, 'nred': 4068569, 'rows': 90024549, 'rows_red': 22534277, 'phi_zero': 837, 'psi_zero': 381}; folded LP 126144254 nonzeros, int32/float32 (224s)
+[     233s] [eps3       4s] 22534277 folded rows, 3991692 free columns, 126144254 nonzeros; storage torch.int32 / torch.float32
+[     379s] [eps3     151s] phase 1: 8192 iterations, KKT 4.41e+00; 875812 rows with slack < 100 eps (min slack -2.8e-02)
+[     863s] [eps3     634s] phase 2 (round 0): 500000 iterations, KKT 3.90e-05 on 875812 rows (+875812) x 1200338 columns; T^ 35398 rows, band 0, min slack -8.3e-08
+[     864s] [eps3     635s] phase 2 point (iteration limit, band 0) on all rows: max |T^ residual| 8.27e-03 eps2, min slack off T^ -20806917.600 eps2
+[    1743s] [eps3    1515s] phase 3: 50000 iterations, KKT 6.23e+07; max |T^ residual| 5.25e+01 eps, min slack off T^ -299.597 eps
+[    1743s] [eps3    1515s] phase 3 did not converge: C probably misses part of T; phase 1 continues (8192 -> 16384)
+[    1890s] [eps3    1662s] phase 1: 16384 iterations, KKT 8.15e+00; 893900 rows with slack < 100 eps (min slack -2.7e-02)
+[    1890s] Traceback (most recent call last):
+[    1890s]   File "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/search/strip_group_cert.py", line 341, in <module>
+[    1890s]     xr_, Tf_, info_e = strip_eps3.solve(A_r, b_r, lo_r, hi_r, eps=float(os.environ['EPS_INTERIOR']),
+[    1890s]                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[    1890s]   File "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/search/strip_eps3.py", line 84, in solve
+[    1890s]     raise RuntimeError(f'eps3 stop: no eta = 0 point (phase 1 after {it1} iterations: min slack '
+[    1890s] RuntimeError: eps3 stop: no eta = 0 point (phase 1 after 16384 iterations: min slack -2.72e-02 < -0.02, KKT 4.41e+00 -> 8.15e+00)
+[    1892s] unit finished: ok = True, complete = True (1892s)
+ok
+unit state: complete (exit code 0); finished 2026-12-19T21:44:29Z
