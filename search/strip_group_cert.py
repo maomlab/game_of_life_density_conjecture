@@ -338,10 +338,17 @@ if res.status != 0 and os.environ.get('FALLBACK', 'l1') == 'center':
             # point with T tight and slack >= EPS elsewhere, by PDHG only (no LP of this size in scipy)
             import strip_eps3
             os.environ.setdefault('EPS_INTERIOR', os.environ.get('EPS3_EPS', '1e-4'))
-            xr_, Tf_, info_e = strip_eps3.solve(A_r, b_r, lo_r, hi_r, eps=float(os.environ['EPS_INTERIOR']),
-                                                theta=float(os.environ.get('EPS3_THETA', '100')),
-                                                n1=int(os.environ.get('EPS3_N1', '8192')),
-                                                log=lambda m_: print(m_, flush=True))
+            try:
+                xr_, Tf_, info_e = strip_eps3.solve(A_r, b_r, lo_r, hi_r, eps=float(os.environ['EPS_INTERIOR']),
+                                                    theta=float(os.environ.get('EPS3_THETA', '100')),
+                                                    n1=int(os.environ.get('EPS3_N1', '8192')),
+                                                    log=lambda m_: print(m_, flush=True))
+            except RuntimeError as e_:
+                # (2026-12-19) the stop rule (EPS3_STOP_SLACK) is an answer, not a crash: no certificate, exit 3
+                if not str(e_).startswith('eps3 stop'):
+                    raise
+                print(f'NO ETA = 0 POINT (stop rule): {e_} ({time.time() - t0:.0f}s)', flush=True)
+                sys.exit(3)
             print(f'  eps3: {info_e}', flush=True)
             os.environ['EPS_INTERIOR'] = str(info_e.get('eps', os.environ['EPS_INTERIOR']))   # the point's slack scale
             res = type('R', (), dict(status=0, message='eps3', x=xr_, ineqlin=type('I', (), {})()))()

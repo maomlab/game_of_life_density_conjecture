@@ -1314,8 +1314,11 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
             lines.append(ln)
             log(ln)
     ok = exact.exists()
-    return {"returncode": p.returncode, "certified": ok, "exact": exact.name if ok else None,
-            "classes": f"{name}_classes.json", "tail": lines[-8:]}
+    rec = {"returncode": p.returncode, "certified": ok, "exact": exact.name if ok else None,
+           "classes": f"{name}_classes.json", "tail": lines[-8:]}
+    if any(ln.startswith("NO ETA = 0 POINT") or "eps3 stop: no eta = 0 point" in ln for ln in lines):
+        rec["stopped"] = "no eta = 0 point (eps3 stop rule)"     # an answer, not a failure (2026-12-19)
+    return rec
 
 
 def unit_strip_skel_size(params: dict, outdir: Path, log) -> dict:

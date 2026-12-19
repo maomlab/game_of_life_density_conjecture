@@ -4253,3 +4253,9 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   (unit `176`'s earlier bound: 0.50743; Lean so far: 0.50825); the driver's potential check PASS;
   `implicit_bf` locally **CERTIFIED** (27 sweeps, 21 s); control at η − 2⁻²⁴: still 285 k relaxations per
   sweep after 1 100 sweeps (not certifiable). Unit `185` exports it to Lean.
+- **Unit `187`** (the 69's cascade × split D_6, G's windows, depth 4, exact): **no η = 0 point**, by the stop
+  rule after 16 384 phase-1 iterations (min slack −0.027, KKT 4.4 → 8.2; unit `181`: −0.039, 7.0 → 10.5).
+  Phase 2 of round 0 converged on its rows but its point violated rows outside C by 2·10⁷ eps2 and phase 3
+  diverged. As predicted by unit `186` (G's depth-3 excess not removed by pruning). Unit `188` cancelled.
+  The stop rule now ends `strip_group_cert.py` with a line `NO ETA = 0 POINT (stop rule)` and exit code 3
+  instead of a traceback, and the strip-union record carries `stopped` (tested with an injected stop).
