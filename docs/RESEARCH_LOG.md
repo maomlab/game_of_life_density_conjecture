@@ -4256,6 +4256,8 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **Unit `187`** (the 69's cascade × split D_6, G's windows, depth 4, exact): **no η = 0 point**, by the stop
   rule after 16 384 phase-1 iterations (min slack −0.027, KKT 4.4 → 8.2; unit `181`: −0.039, 7.0 → 10.5).
   Phase 2 of round 0 converged on its rows but its point violated rows outside C by 2·10⁷ eps2 and phase 3
-  diverged. As predicted by unit `186` (G's depth-3 excess not removed by pruning). Unit `188` cancelled.
+  diverged. As predicted by unit `186` (G's depth-3 excess not removed by pruning). Unit `188` cancelled after
+  its build: 858 M product edges (749 M on cycles), 187 M folded rows, 1.05·10⁹ nonzeros (unit `180`: 766 M,
+  171 M, 0.96·10⁹), so a depth-4 attempt with the 69 + top 24 (1.7× the skeleton) is ~1.5·10⁹ edges.
   The stop rule now ends `strip_group_cert.py` with a line `NO ETA = 0 POINT (stop rule)` and exit code 3
   instead of a traceback, and the strip-union record carries `stopped` (tested with an injected stop).
