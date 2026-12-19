@@ -1,0 +1,31 @@
+{
+ "id": "strip-cascade-S69-all-d4-f6-exact",
+ "kind": "strip-union",
+ "why": "(2026-12-19, [CA] I.1; submit only if unit 186 shows D_6 closing the depth-3 gap, best after 187 certifies) The candidate certificate for the whole conjecture, third form: the 69's nested cascade x D_6 (joint form) at depth 4 on all 3 103 classes, coupled, folded eps3 with exact rounding. Unit 180 (D_5 x stripe memory) found no eta = 0 point. D_6 skeleton K 276 392 at depth 4 (D_5 223 749): ~1.3x unit 180 (766 M product edges there). A joint-form certificate lifts to the split form needed by Lean without a new solve (phi(c, u, d) = phi(c, m(u, d)), m the minimization map).",
+ "params": {
+  "base_classes": "hpc/units/data/all_admissible_3103.json",
+  "base_cert": "results/local/S69_depth4_exact_certificate.npz",
+  "group": "",
+  "name": "cascade_S69_all_d4_f6_cpl",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "eps3": true,
+  "lean_fold": true,
+  "depth": 4,
+  "cascade_classes": "hpc/units/data/S69_classes.json",
+  "couple": true,
+  "eps3_stop_slack": 0.05,
+  "forbid": 6
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 500,
+  "hours": 24
+ }
+}

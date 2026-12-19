@@ -908,6 +908,8 @@ generates the script; the user submits it).
 |---|---|---|
 | `182_strip_cascade_S69_all_f67_d2` | running (submitted 2026-12-19) | D_6 done: **0.0114569** (own 0.0109409; 5.7 % non-extendable); D_7 running |
 | `186_strip_cascade_S69_f6_d3` | written 2026-12-19 (gpu, 350 GB; ~175 GB needed) | **submit**: D_6 at depth 3, G's then all windows; near own (0.0032) → depth 4 with D_6 is the proof attempt |
+| `187_strip_cascade_S69_G134_d4_f6_exact` | written 2026-12-19 (gpu, 300 GB, 12 h) | if `186`'s G job comes near own (0.0032): η = 0 on G's windows at depth 4 with D_6 |
+| `188_strip_cascade_S69_all_d4_f6_exact` | written 2026-12-19 (gpu, 500 GB) | if `186` closes the depth-3 gap (best after `187` certifies): **the proof attempt** |
 | `183_strip_cascade_S69_all_f5w_bound` | running (submitted 2026-12-19) | **cancel**: superseded by `184` (same bounds, Lean-exportable) |
 | `184_strip_cascade_S69_all_f5w_bound_split` | written 2026-12-19 (gpu, 400 GB) | **submit**: the certified bounds with the split factor |
 | `185_strip_lean_export_bound_d2` | written 2026-12-19 | after `184`: Lean export of the depth-2 bound, then lean-blocks |

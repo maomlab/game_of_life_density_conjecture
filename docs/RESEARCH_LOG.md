@@ -4196,3 +4196,18 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   0.0032 and the all-window value with D_5 0.0121: unit `186` (G's and all windows, depth 3, D_6) asks
   whether D_6 closes that gap too. If it does, depth 4 with D_6 is a proof attempt (own windows reach η = 0
   at depth 4); if not, the depth-3 mixed strips are extendable and need I.3 or several-row joint extension.
+- **D_6 is cheap at depth 3 and 4** (skeleton states, the 69's cascade on all windows; `strip_forbid.forbid_factor`):
+
+  | depth | cascade | × D_5 | × D_6 joint | × D_6 split |
+  |---|---|---|---|---|
+  | 2 | 5 030 | 15 463 | 66 563 | 95 987 |
+  | 3 | 34 135 | 44 644 | 96 299 | 125 860 |
+  | 4 | 213 122 | 223 749 | 276 392 | – |
+
+  The factor's states are absorbed by the deeper cascade's run memory, so the depth-4 attempt with D_6 is
+  ~1.3× unit `180`. Exact pipeline with D_6 (G minus 69, own cascade, depth 3, coupled, SYM + LEAN_FOLD +
+  eps3): K 63 723, exact η = 0; `implicit_bf` with FORBID=6 CERTIFIED (16 sweeps); without FORBID the
+  skeleton does not match (control). A joint-form certificate lifts to the split form for Lean without a
+  new solve: φ(c, u, d) = φ(c, m(u, d)), m the minimization map.
+- **Units `187`** (G's windows, depth 4, D_6, exact; the bracket) and **`188`** (all windows, depth 4, D_6,
+  exact; the proof attempt), to submit if unit `186` shows D_6 closing the depth-3 gap.
