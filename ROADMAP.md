@@ -866,7 +866,7 @@ proximity spectrum is short.
     |---|---|---|---|
     | 175 | secondary cascade 69 d1 × X207 d1 (proxy; all windows d1, d2) | proxy ≤ 0.0172 proceed; ≤ 0.0190 screen; else close class-based cascades | ◐ running |
     | D.1 | depth profile of the fake (69 mass by distance to restarts) | [CA conj:thinslab] | ◐ depth 1: 50 % within 4 columns, 41 % far (own fakes); depths 2–3 from `178` |
-    | D.2 | one- and two-row extension of the fake's cycles; least forbidden width | whether sound pruning attacks the fake | ☑ depth 1: 23.8 % non-extendable, all mixed, contribution −0.006 (balancers), widths 4–6; proxy depth 2 with D_5: 15.9 %, width ≥ 6; all windows from `178` |
+    | D.2 | one- and two-row extension of the fake's cycles; least forbidden width | whether sound pruning attacks the fake | ☑ depth 1: 23.8 % non-extendable, all mixed, contribution −0.006 (balancers), widths 4–6; all windows with D_5: depth 2 26.5 % (width 6: 18.1 %), depth 3 26.0 % (width 6: 15.2 %); `182` measures D_6, D_7 |
     | D.3 | separation profile sep_n, n ≤ 8, plain and after restarts | which information separates | ☑ depth 1: order 4–5, stripe words over {5, a} |
     | D.4 | lift screening of candidates on the fake's support | drop factors that cannot help | ☐ (direct proxy solves are cheap enough so far) |
     | D.5 | brackets: warm-started certified upper bounds, exact restricted fakes | efficiency of survivors | ☐ |
@@ -879,7 +879,7 @@ proximity spectrum is short.
     | Y.1 | separation orders of every decoded floor fake | [CA q:sepgrowth] | ◐ depth 1: 4–5 |
     | Y.2 | domino coupling, tall strips, proxy depth 0 | pair-level rotation consistency | ☐ deferred |
     | Y.3 | Peierls dual at small β on the proxy | cheapest defect geometries | ☐ deferred |
-    | V.1 | unit `176`: certify the 69 + X115 depth-2 point, `implicit_bf`, Lean | density ≤ 0.50743 in Lean | ◐ submitted |
+    | V.1 | certified general bound, `implicit_bf`, Lean | a better bound in Lean | ◐ unit `183` (≈ 0.50594 at depth 3), superseding `176`'s 0.50743; pipeline tested end to end |
     | V.2 | certify every new best all-window point by `X0=` | a bound ladder | ☐ |
     | V.3 | the strip-sector section into the paper | write-up debt | ◐ draft `paper/drafts/strip_sectors_section.tex` |
 
@@ -901,7 +901,17 @@ folded into F.1); the discrepancy ratio (☑ no growth).
 Units are in `hpc/units/`; status in `hpc/README.md`. Submission is manual (`hpc/submit.py`
 generates the script; the user submits it).
 
-**Current (2026-12-16).**
+**Current (2026-12-19).**
+
+| unit | state | recommendation |
+|---|---|---|
+| `182_strip_cascade_S69_all_f67_d2` | written 2026-12-19 (gpu, 700 GB) | **submit**: D_6, D_7 on all windows at depth 2; decides between I.5 (joint extension) and I.3/Y.2 |
+| `183_strip_cascade_S69_all_f5w_bound` | written 2026-12-19 (gpu, 400 GB) | **submit**: certified bounds ≈ 0.50636 (depth 2) and ≈ 0.50594 (depth 3); then `implicit_bf` and the Lean export |
+| `178`–`181` | complete 2026-12-17 | see the research log: floor 0.0185 / 0.0129 / 0.0121 at depths 1–3 with D_5; no η = 0 point at depth 4 on G's or all windows |
+| `176` | complete: point saved (0.0148553) | superseded by `183` (not certified separately) |
+| `174`, `175` | stopped | frontier points; closed |
+
+**Earlier (2026-12-16).**
 
 | unit | state | recommendation |
 |---|---|---|

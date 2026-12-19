@@ -4122,3 +4122,29 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   `runs/`), for the X0 bound (V.1).
 - **`175`** job 3 (69 d2 × X207 d1, all windows) stopped by the time limit at 0.014930 / 0.014927 (KKT
   3.5·10⁻⁶).
+- **Local, depth 2, D_5 × last 6 stripe letters** (coupled, the 69's cascade): own 0.0109409 (= without
+  factors), G's windows 0.0109290, proxy 0.0120106 (fake 0.859 / 0.091 / 0.050), against all windows with D_5
+  × last 4 letters 0.0127134: memory adds ~0.0002 at depth 2.
+- **Decodes of the pruned all-window fakes** (`search/strip_fake_diag.py`, now building only the product
+  graph; it reproduces the depth-2 proxy decode exactly):
+  - depth 2, D_5 (unit `178`, η 0.0129348): 6 777 greedy cycles carry 99 %; pure-69 cycles 22.8 % of the
+    mass, all extendable; mixed 77.2 %, of which **26.5 %** of the total does not extend by one row; least
+    forbidden width 6: 0.181, 7: 0.016, 8–12: 0.062, none ≤ 12: 0.006.
+  - depth 3, D_5 × last 6 stripe letters (unit `179`, η 0.0118859): greedy cycles carry 60 % only; pure-69
+    22 %; non-extendable **26.0 %** (width 6: 0.152, 7: 0.019, 8–12: 0.084), contribution −0.0048 (the
+    balancers again; extendable +0.0230). D.1: 72 % of the 69 mass within 8 columns of a restart, 23.5 %
+    with none within 20. D.3: separation ≤ 0.0013 at every order n ≤ 8, plain and after restarts (stripe
+    words 55, aa, 555): with the memory there is no top/bottom statistic left to separate.
+- **Pruning automata**: D_6 forbids 14.06 M of 16.8 M words, minimized 34 795 states; D_7 244 M of 268 M,
+  188 082 states (12 min to build). Sizes with the 69's cascade on all windows at depth 2: D_5 13.2 M
+  product edges, D_6 37.5 M (K 66 563), **D_7 158 M** (K 320 004, 83 M on cycles). The exact one-row
+  extension (D_∞, [CA] I.5's coarsest abstraction) has 112 526 states in each direction; its product with
+  the cascade did not finish building in 10 minutes: not affordable as a factor.
+- **Certified bounds from points, end to end** (V.2): a `strip-coupled-eta` job can now run
+  `strip_coupled_exact.py X0=` on the point an earlier job saved. Test (G's windows, the 69's cascade × D_5
+  × last 4 stripe letters, depth 1): point 0.013822967 (KKT 10⁻⁶), exact bound 115983/2²³ = 0.013826251
+  (3·10⁻⁶ above), potential check PASS; `implicit_bf` CERTIFIED (23 sweeps); the same certificate claiming
+  3/2²³ less: NOT_CERTIFIED.
+- **Units written**: `182` (all windows, depth 2, D_6 and D_7: does wider pruning keep lowering the floor?);
+  `183` (certified general bounds: all windows, depth 2 D_5 × 4 letters, expected density ≤ 0.50636, and
+  depth 3 D_5 × 6 letters, ≤ 0.50594; against 0.50825 in Lean; it supersedes `176`'s 0.50743).
