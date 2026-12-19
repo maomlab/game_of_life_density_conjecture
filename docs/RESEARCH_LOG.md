@@ -4247,3 +4247,9 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **Unit `189`**: G's windows at depth 3 with D_6 and the 69 + top 24, the 69 + top 14, and G's cascade. If
   the 69 + top 24 comes near 0.003, the depth-4 attempts move to it. Units `187`/`188` (the 69's cascade) are
   now expected to stop on the rule.
+- **Unit `184`, depth-2 certified bound** (the 69's coupled cascade × split D_5 × the last four stripe
+  letters, all windows; point 0.012655885 at KKT ~1e-7): exact max cycle mean of the rounded point
+  0.012661028, **η ≤ 212417/2²⁴ = 0.012661040: density ≤ 0.506330520** for every period-2 configuration
+  (unit `176`'s earlier bound: 0.50743; Lean so far: 0.50825); the driver's potential check PASS;
+  `implicit_bf` locally **CERTIFIED** (27 sweeps, 21 s); control at η − 2⁻²⁴: still 285 k relaxations per
+  sweep after 1 100 sweeps (not certifiable). Unit `185` exports it to Lean.

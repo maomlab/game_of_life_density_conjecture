@@ -913,7 +913,7 @@ generates the script; the user submits it).
 | `189_strip_cascade_S69gx_f6_d3` | written 2026-12-19 (gpu, 120 GB, 8 h) | **submit**: the 69 + top 14/24 of G's burst classes, and G's cascade, × D_6 on G's windows at depth 3 (the 69's: 0.0054825, own 0.0032) |
 | `183_strip_cascade_S69_all_f5w_bound` | running (submitted 2026-12-19) | **cancel**: superseded by `184` (same bounds, Lean-exportable) |
 | `184_strip_cascade_S69_all_f5w_bound_split` | written 2026-12-19 (gpu, 400 GB) | **submit**: the certified bounds with the split factor |
-| `185_strip_lean_export_bound_d2` | written 2026-12-19 | after `184`: Lean export of the depth-2 bound, then lean-blocks |
+| `185_strip_lean_export_bound_d2` | written 2026-12-19 | **submit**: `184`'s depth-2 bound (≤ 0.506330520) passed `implicit_bf`; then lean-blocks |
 | `178`–`181` | complete 2026-12-17 | see the research log: floor 0.0185 / 0.0129 / 0.0121 at depths 1–3 with D_5; no η = 0 point at depth 4 on G's or all windows |
 | `176` | complete: point saved (0.0148553) | superseded by `183` (not certified separately) |
 | `174`, `175` | stopped | frontier points; closed |
