@@ -931,7 +931,14 @@ def unit_strip_coupled_eta(params: dict, outdir: Path, log) -> dict:
             elif v.startswith("out:"):            # (2026-12-14) a file written into the unit's results
                 v = str(outdir / v[4:])
             env[k] = v
-        cmd = [sys.executable, str(root / "search" / "strip_coupled_eta.py"), str(int(job["depth"])), job.get("extra", "")]
+        # (2026-12-19) a job may run another script of search/ with its own arguments, e.g. the exact bound of
+        # a point saved by an earlier job: {"script": "strip_coupled_exact.py", "args": ["3", "", "out:b.npz"],
+        # "env": {"X0": "out:x.npy", ...}}; "out:" in an argument is a file in the unit's results
+        if job.get("script"):
+            args = [str(outdir / a_[4:]) if str(a_).startswith("out:") else str(a_) for a_ in job.get("args", [])]
+            cmd = [sys.executable, str(root / "search" / job["script"])] + args
+        else:
+            cmd = [sys.executable, str(root / "search" / "strip_coupled_eta.py"), str(int(job["depth"])), job.get("extra", "")]
         t0 = time.time()
         lines = []
         log(f"{key}: depth {job['depth']}, env {job.get('env', {})}")
@@ -943,9 +950,15 @@ def unit_strip_coupled_eta(params: dict, outdir: Path, log) -> dict:
                 lines.append(ln)
                 log(f"{key}: {ln}")
         eta = _coupled_eta_of(lines)
-        rec = {"key": key, "depth": int(job["depth"]), "env": job.get("env", {}), "eta": eta,
+        bound = None
+        for ln in lines:
+            m_ = re.match(r"EXACT coupled certificate \(eta <= ([-0-9/]+) =", ln)
+            if m_:
+                bound = m_.group(1)
+        rec = {"key": key, "depth": int(job["depth"]), "env": job.get("env", {}), "eta": eta, "eta_bound": bound,
                "returncode": p.returncode, "seconds": time.time() - t0,
-               "lines": [ln for ln in lines if ln.startswith(("eta", "LP:", "dual", "RESTART", "SKEL", "3103", "69 "))][-12:]}
+               "lines": [ln for ln in lines if ln.startswith(("eta", "LP:", "dual", "RESTART", "SKEL", "3103", "69 ",
+                                                              "X0", "exact max", "at eta_t", "independent", "EXACT"))][-12:]}
         with open(out, "a") as fh:
             fh.write(json.dumps(rec) + "\n")
         res.append(rec)
