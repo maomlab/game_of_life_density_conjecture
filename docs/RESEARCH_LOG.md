@@ -4202,7 +4202,7 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   |---|---|---|---|---|
   | 2 | 5 030 | 15 463 | 66 563 | 95 987 |
   | 3 | 34 135 | 44 644 | 96 299 | 125 860 |
-  | 4 | 213 122 | 223 749 | 276 392 | – |
+  | 4 | 213 122 | 223 749 | 276 392 | 306 081 |
 
   The factor's states are absorbed by the deeper cascade's run memory, so the depth-4 attempt with D_6 is
   ~1.3× unit `180`. Exact pipeline with D_6 (G minus 69, own cascade, depth 3, coupled, SYM + LEAN_FOLD +
@@ -4210,4 +4210,5 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   skeleton does not match (control). A joint-form certificate lifts to the split form for Lean without a
   new solve: φ(c, u, d) = φ(c, m(u, d)), m the minimization map.
 - **Units `187`** (G's windows, depth 4, D_6, exact; the bracket) and **`188`** (all windows, depth 4, D_6,
-  exact; the proof attempt), to submit if unit `186` shows D_6 closing the depth-3 gap.
+  exact; the proof attempt), both in split form (Lean-exportable; +11 % at depth 4), to submit if unit `186`
+  shows D_6 closing the depth-3 gap.

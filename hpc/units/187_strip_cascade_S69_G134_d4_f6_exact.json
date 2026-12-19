@@ -1,7 +1,7 @@
 {
  "id": "strip-cascade-S69-G134-d4-f6-exact",
  "kind": "strip-union",
- "why": "(2026-12-19, [CA] I.1; submit only if unit 186's G job comes near the 69's own depth-3 value 0.0032) Unit 181 with D_6 instead of D_5 x stripe memory: the 69's coupled cascade x D_6 on G's 134 classes at depth 4, exact (eps3, stop rule). Unit 181 found no eta = 0 point with D_5; at depth 2 D_6 cuts the all-window excess over own from 0.0020 to 0.0005 (unit 182). D_6 costs little at depth 4 (skeleton K 276 392 against D_5's 223 749). If this certifies, unit 188 (all windows) is the proof attempt; by base monotonicity, if G has no eta = 0 point, all windows have none.",
+ "why": "(2026-12-19, [CA] I.1; submit only if unit 186's G job comes near the 69's own depth-3 value 0.0032) Unit 181 with D_6 instead of D_5 x stripe memory: the 69's coupled cascade x D_6 on G's 134 classes at depth 4, exact (eps3, stop rule). Unit 181 found no eta = 0 point with D_5; at depth 2 D_6 cuts the all-window excess over own from 0.0020 to 0.0005 (unit 182). D_6 costs little at depth 4 (skeleton K 276 392 against D_5's 223 749). If this certifies, unit 188 (all windows) is the proof attempt; by base monotonicity, if G has no eta = 0 point, all windows have none. Split form (FORBID_SPLIT), as unit 188.",
  "params": {
   "base_classes": "hpc/units/data/G134_classes.json",
   "base_cert": "results/local/S69_depth4_exact_certificate.npz",
@@ -19,7 +19,8 @@
   "cascade_classes": "hpc/units/data/S69_classes.json",
   "couple": true,
   "forbid": 6,
-  "eps3_stop_slack": 0.05
+  "eps3_stop_slack": 0.05,
+  "forbid_split": true
  },
  "resources": {
   "partition": "gpu",
