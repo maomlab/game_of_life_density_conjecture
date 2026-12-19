@@ -1,0 +1,44 @@
+{
+ "id": "strip-cascade-S69-all-f67-d2",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-19, [CA] I.1 to I.5) Does wider pruning keep lowering the all-window floor? The 69's coupled cascade on all windows at depth 2: no pruning 0.0178313, D_5 0.0129348 (unit 178; G's windows 0.0109289). The D_5 fake has 26.5 % of its mass on mixed strips that cannot extend by one row, 18.1 points of it with a forbidden factor of width 6 and 1.6 of width 7 (search/strip_fake_diag.py). Sizes: D_6 37.5 M product edges (K 66 563), D_7 158 M (K 320 004, 83 M on cycles). If D_6/D_7 bring the value well toward G's 0.0109, the exact joint extension ([CA] I.5) is the factor to build; if not, the non-extendable strips are only substitutes and the floor is held by extendable structure (I.3 memory across deaths, Y.2 domino coupling).",
+ "params": {
+  "jobs": [
+   {
+    "key": "all-d2-f6",
+    "depth": 2,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "DUMP_DUAL": "out:dual_all_d2_f6.npz"
+    }
+   },
+   {
+    "key": "all-d2-f7",
+    "depth": 2,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "7",
+     "METHOD": "hpdhg:1e-6:180000:v",
+     "DUMP_DUAL": "out:dual_all_d2_f7.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 700,
+  "hours": 24
+ }
+}
