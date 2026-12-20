@@ -1718,6 +1718,10 @@ def _complete(unit: dict, outcome: dict) -> bool:
         return len([r for r in outcome.get("families", []) if not r.get("interrupted")]) == len(params.get("families", []))
     if unit["kind"] == "sat-cubes":
         return outcome.get("sat_cube") is not None or bool(outcome.get("unsat"))
+    if unit["kind"] == "lean-blocks":
+        # (2026-12-19) a failed module leaves work: a resubmission (after a fix) rebuilds what failed and
+        # skips what built (unit 190 failed at StripBnd2 and was recorded complete)
+        return bool(outcome.get("all_ok")) and outcome.get("audit", {}).get("ok", True)
     return True
 
 

@@ -879,7 +879,7 @@ proximity spectrum is short.
     | Y.1 | separation orders of every decoded floor fake | [CA q:sepgrowth] | ◐ depth 1: 4–5 |
     | Y.2 | domino coupling, tall strips, proxy depth 0 | pair-level rotation consistency | ☐ deferred |
     | Y.3 | Peierls dual at small β on the proxy | cheapest defect geometries | ☐ deferred |
-    | V.1 | certified general bound, `implicit_bf`, Lean | a better bound in Lean | ◐ `184` (split factor; ≈ 0.50636 at depth 2, ≈ 0.50594 at depth 3), then `185` (Lean export) and lean-blocks; the whole chain tested end to end on G's windows, including the Lean soundness of pruning |
+    | V.1 | certified general bound, `implicit_bf`, Lean | a better bound in Lean | ◐ **depth 2 in Lean: `period2_density_Bnd2`, density ≤ 0.506330520** (built and audited locally 2026-12-19, standard axioms; cluster record `185b` + `190`); depth 3 (`184`, ≈ 0.5059) next |
 | V.4 | Lean soundness of forbidden-factor pruning | pruned certificates in Lean | ☑ 2026-12-19: SimCert of D_w^up + ProdCert of the split skeleton (`search/strip_lean_forbid_sound.py`), standard axioms |
     | V.2 | certify every new best all-window point by `X0=` | a bound ladder | ☐ |
     | V.3 | the strip-sector section into the paper | write-up debt | ◐ draft `paper/drafts/strip_sectors_section.tex` |
@@ -911,7 +911,8 @@ generates the script; the user submits it).
 | `187_strip_cascade_S69_G134_d4_f6_exact` | ✗ no η = 0 point (stop rule, min slack −0.027) | (gpu, 100 GB, 12 h; 26 GB measured) | if `186`'s G job comes near own (0.0032): η = 0 on G's windows at depth 4 with D_6 |
 | `188_strip_cascade_S69_all_d4_f6_exact` | cancelled (187 stopped); resubmit only with a cascade that closes G | (gpu, 450 GB) | if `186` closes the depth-3 gap (best after `187` certifies): **the proof attempt** |
 | `189_strip_cascade_S69gx_f6_d3` | running (submitted 2026-12-19) | the 69 + top 14/24 of G's burst classes, and G's cascade, × D_6 on G's windows at depth 3 (the 69's: 0.0054825, own 0.0032) |
-| `190_lean_all_Bnd2` | running (submitted 2026-12-19) | kernel-check and axiom audit of `period2_density_Bnd2` (density ≤ 0.506330520) |
+| `185b_strip_lean_export_bound_d2_v2` | written 2026-12-19 | **submit**: the export again with the fix, then resubmit `190` |
+| `190_lean_all_Bnd2` | failed at `StripBnd2First` (maxRecDepth; fixed, built locally end to end) | **resubmit after `185b`** | kernel-check and axiom audit of `period2_density_Bnd2` (density ≤ 0.506330520) |
 | `191_strip_cascade_S69_scar_f6_d3` | written 2026-12-19 (gpu, 120 GB, 10 h) | **submit**: memory across deaths (I.3) on G's windows at depth 3; generic, so it would scale to the 758 outside burst classes |
 | `183_strip_cascade_S69_all_f5w_bound` | running (submitted 2026-12-19) | **cancel**: superseded by `184` (same bounds, Lean-exportable) |
 | `184_strip_cascade_S69_all_f5w_bound_split` | written 2026-12-19 (gpu, 400 GB) | **submit**: the certified bounds with the split factor |

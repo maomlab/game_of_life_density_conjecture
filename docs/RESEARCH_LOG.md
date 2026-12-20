@@ -4302,3 +4302,13 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   (6–6.5 GB), `StripBnd2` 117 s, `StripBnd2FData` 173 s, one block of each kind 64–280 s (7–13 GB).
 - Unit `189` job 1 (the 69 + top 24 on G's windows at depth 3): ~0.00374 (primal 0.0037366, dual 0.0037483
   at 112 k iterations).
+- **`period2_density_Bnd2` built and audited locally** (the whole chain from a fresh export with the fix:
+  2 shards, 2 pre modules, 47 blocks at 44–280 s and 6–14 GB each, 3 tops; about 75 min on 12 cores):
+
+  `StripRegular.period2_density_Bnd2 : ∀ x : Config, life (life x) = x → ∀ ε > 0, ∃ N, ∀ n ≥ N, ∀ v,
+  phaseAvgDensity x 2 v n ≤ 1/2 + 849668 / (2 · 67108864) + ε`, depending on `propext`, `Classical.choice`,
+  `Quot.sound` only. **Every period-2 configuration has density at most 0.506330520** (849668/2²⁶ =
+  212417/2²⁴, the symmetry folding's factor 4); the previous Lean bound was 0.50825.
+- On the cluster, the generated modules of unit `185` predate the fix and both `185` and `190` were recorded
+  complete; **`185b`** (new id) regenerates them, and `190` reruns on resubmission: a failed lean-blocks unit
+  is no longer complete (`units._complete`: all modules and the audit ok).
