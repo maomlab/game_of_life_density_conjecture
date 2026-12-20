@@ -1,0 +1,33 @@
+{
+ "id": "strip-cascade-S69-G134-d4-f6-scar-exact",
+ "kind": "strip-union",
+ "why": "(2026-12-20, conditional: submit only if unit 194's folded G-d4-f6-scar6-1-none job settles at ~0) The exact eta = 0 attempt on G's windows at depth 4 with the 69's coupled cascade x split D_6 x memory across deaths RECENCY 6:1:none (unit 187 without memory: eps3 stop, phase-1 min slack -0.027, no eta = 0 point). G's windows hold density-1/2 configurations, so eta >= 0 there: a certificate at eta = 0 means the 69's cascade with memory handles every G-window strip exactly, the necessary condition for the all-window attempt at depth 4. Size: 187's product x ~1.2 (110 M edges with the joint D_6 in unit 194; 187 measured 26 GB); the same stop rule.",
+ "params": {
+  "base_classes": "hpc/units/data/G134_classes.json",
+  "base_cert": "results/local/S69_depth4_exact_certificate.npz",
+  "group": "",
+  "name": "cascade_S69_G134_d4_f6_scar_cpl",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "eps3": true,
+  "lean_fold": true,
+  "depth": 4,
+  "cascade_classes": "hpc/units/data/S69_classes.json",
+  "couple": true,
+  "forbid": 6,
+  "eps3_stop_slack": 0.02,
+  "forbid_split": true,
+  "recency": "6:1:none"
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 150,
+  "hours": 12
+ }
+}

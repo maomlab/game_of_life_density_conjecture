@@ -1,0 +1,22 @@
+{
+ "id": "strip-lean-export-bound-d3",
+ "kind": "strip-lean-export",
+ "why": "(2026-12-20, V.1; submit after unit 196 has written all_d3_f6j_split_bound.npz) The Lean export of unit 196's depth-3 certified bound (the 69's coupled cascade x split D_6 x memory across deaths 6:3:j, all 3 103 classes; the certificate carries forbid, forbid_split and recency): the coupled orbit checker (sym) from implicit_bf's streamed fixed point (which is the independent check), the pruning soundness (SimCert of D_6^up, ProdCert of the skeleton), and with all_adm the theorem period2_density_Bnd3. Size: ~12x unit 185 (38 M orbit edges against 3.3 M; ~540 block files against 47). Then lean-blocks units on GolDensity/StripBnd3.manifest.json.",
+ "params": {
+  "name": "Bnd3",
+  "classes": "hpc/units/data/all_admissible_3103.json",
+  "cert": "runs:strip-cascade-S69-all-d3-f6j-bound/all_d3_f6j_split_bound.npz",
+  "cascade_classes": "hpc/units/data/S69_classes.json",
+  "sym": true,
+  "stream": true,
+  "all_adm": true,
+  "depth": 3,
+  "threads": 32
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 32,
+  "mem_gb": 300,
+  "hours": 24
+ }
+}
