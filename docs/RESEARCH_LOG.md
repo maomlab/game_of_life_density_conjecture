@@ -4385,3 +4385,49 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   (231411/2²⁴); G's windows, depth 1, split D_5 × stripe memory × 6:1:none, PDHG to KKT 5·10⁻¹⁰: 297 025 →
   77 214 rows, 11 072 iterations in 63 s against 10 752 in 245 s unfolded, the same η, and its point through
   the exact bound, `implicit_bf` (CERTIFIED) and the SYM Lean export. Units `193`–`195` now set SYM=1.
+
+### Depth 3: memory, parity, the all-window fake decoded; the next bound (2026-12-20)
+
+- **Unit `186` ☑** (the 69's coupled cascade × D_6, depth 3): G's windows 0.0054825; all windows **0.0098442**
+  (PDHG KKT 1.1·10⁻⁶ at its 150 000-iteration cap), dual saved.
+- **Unit `184` ☑**: its depth-3 point gives the certified bound η ≤ 198161/2²⁴ = 0.011811316, density ≤
+  0.505905658 (exact max cycle mean of the rounded point, potential check PASS). Not exported to Lean: the D_6 ×
+  memory setup (unit `196`) should give ≈ 0.5043.
+- **Unit `191`** (G's windows, depth 3, D_6; memory across deaths): 6:3:j 0.0043127, 10:1:none 0.0043595;
+  6:1:run1 (the label is the dying run's depth-1 component) reached 0.003989 / 0.004004 (KKT 1.5·10⁻⁵) when the
+  10-hour limit stopped it, so its dual was not saved. Per product row (cycle rows, G's windows):
+
+  | memory | rows | η | share of the gap to own (0.0032) closed |
+  |---|---|---|---|
+  | none | 9.7 M | 0.0054825 | 0 |
+  | 6:1:none | 11.2 M | 0.0045789 | 40 % |
+  | 6:3:j | 13.1 M | 0.0043127 | 51 % |
+  | 10:1:none | 21.5 M | 0.0043595 | 49 % |
+  | 6:1:run1 | 25.7 M | ≈ 0.0040 | ≈ 65 % |
+  | 6:1:none mod 2 | 34.3 M | ≈ 0.0045691 | 40 % |
+
+- **Unit `195`** (running unfolded: it started before the SYM pull): the parity of the counter past L, 6:1:none:2,
+  is at 0.0045685 / 0.0045697 (KKT 1.3·10⁻⁶, 157 k iterations) against 0.0045789 without it: **nothing**, at 3×
+  the rows. The period-2 alternation of the memory fake's χ with the distance to a burst is not what separates it.
+- **Unit `193`** (all windows, 6:1:none, unfolded): 0.0089190 / 0.0089210 at 112 k iterations (KKT 2·10⁻⁶),
+  against 0.0098442: memory removes 0.00093 on all windows, the same as on G's windows (0.00090). The excess
+  of all windows over G's windows (≈ 0.0043) is untouched by it.
+- **Unit `182`'s D_7 job** (all windows, depth 2; cancelled at 28 864 iterations): 0.010972 / 0.010982 (KKT
+  2.4·10⁻⁴), against D_6 0.0114569 and G's windows 0.0109289. At depth 2, D_7 brings all windows to G's value.
+- **Decode of `186`'s all-window dual** (depth 3, D_6; `strip_fake_diag.py`, 43 min, 8 GB): 1 638 greedy
+  cycles carry only 56 % of the mass (the D.3 separations, 0.001–0.003 at every order, are therefore not
+  reliable: the partial mixture is not balanced). Pure-69 cycles 28 %, mixed 72 %. **Non-extendable by one row
+  8.7 %** (least forbidden width 7: 2.5, 8: 3.0, 9: 1.7, 10: 0.8, 11: 0.7, 12: 0.07), **by two rows 18.7 %**;
+  χ contributions: extendable +0.0145, not −0.0010; by two rows +0.0161 / −0.0026. So at depth 3 the strips that
+  fail only at the second row are balancers as well (at depth 2 they were neutral, +0.0003). D.1: 52 % of the
+  69-window mass lies within 5 columns of a restart, 29 % has none within 20.
+- **Reading.** Over G's windows the all-window excess is 0.0005 at depth 2 (D_6; ≈ 0 with D_7) and 0.0044 at
+  depth 3: from depth 2 to 3 G's windows fall by 0.0054 and all windows by only 0.0016. Depth informs the
+  sector runs, and the all-window fake keeps restarting the cascade with outside bursts. Memory across deaths
+  does not reach that excess; wider pruning reaches a part of it (8.7 % of the mass by one row, more by two), but
+  D_7's product is 4× D_6's at depth 2 (≈ 0.6 G edges at depth 3), and the exact one-row extension does not build.
+- **Unit `196` written** (V.1): all windows, depth 3, split D_6 × RECENCY 6:3:j, SYM, point saved, then the
+  exact bound. Local chain test on G's windows at depth 2 (split D_5 × 6:3:j): SYM PDHG 0.0109292 (no memory:
+  0.0109289, so memory does nothing at depth 2 on G's windows), exact bound 5731/2¹⁹, `implicit_bf` CERTIFIED,
+  SYM Lean export exit 0 (test modules deleted).
+- **Unit `197` written** ([CA] I.3): 6:1:run1 again with its dual, and 6:3:run1, on G's windows, folded.

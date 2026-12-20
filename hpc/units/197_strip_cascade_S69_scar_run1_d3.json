@@ -1,0 +1,48 @@
+{
+ "id": "strip-cascade-S69-scar-run1-d3",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-20, [CA] I.3) Which memory across deaths, on G's windows at depth 3 with D_6 (the 69's coupled cascade), folded (SYM=1, ~3.9x fewer rows): the label of the dying run's depth-1 component gave the largest gain (unit 191: 6:1:run1 ~0.0040 at its time-out, KKT 1.5e-5, dual lost; 6:1:none 0.0045789, 6:3:j 0.0043127, 10:1:none 0.0043595; none 0.0054825; own 0.0032; parity 6:1:none:2 ~0.004569, unit 195: nothing). Job 1 finishes 6:1:run1 with its dual (for the decode; 25.7 M rows unfolded, ~6.6 M folded); job 2 labels restarts at every depth (6:3:run1). Sizes measured locally: 6:1:run1 K 2 870 145, 31.5 M edges (as on the cluster); 6:3:run1 K 2 608 541, 40.7 M edges; folded ~7 M and ~9 M rows, ~1-2 h per job.",
+ "params": {
+  "jobs": [
+   {
+    "key": "G-d3-f6-scar6-1-run1",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "SYM": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "RECENCY": "6:1:run1",
+     "DUMP_DUAL": "out:dual_G_d3_f6_scar6_1_run1.npz"
+    }
+   },
+   {
+    "key": "G-d3-f6-scar6-3-run1",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "SYM": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "RECENCY": "6:3:run1",
+     "DUMP_DUAL": "out:dual_G_d3_f6_scar6_3_run1.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 200,
+  "hours": 10
+ }
+}

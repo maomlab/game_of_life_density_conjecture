@@ -871,16 +871,16 @@ proximity spectrum is short.
     | D.3 | separation profile sep_n, n ≤ 8, plain and after restarts | which information separates | ☑ depth 1: order 4–5, stripe words over {5, a} |
     | D.4 | lift screening of candidates on the fake's support | drop factors that cannot help | ☐ (direct proxy solves are cheap enough so far) |
     | D.5 | brackets: warm-started certified upper bounds, exact restricted fakes | efficiency of survivors | ☐ |
-    | I.1 | forbidden-factor pruning D_w (`FORBID=w`, `search/strip_forbid.py`) with the 69's cascade, proxy then all windows | sound pruning on all windows | ◐ proxy d1: D_5 = G's windows = 1/54 (outside classes free); d2 D_5 0.01218 (G 0.01093); all windows: units `178`, `179`, `180` |
+    | I.1 | forbidden-factor pruning D_w (`FORBID=w`, `search/strip_forbid.py`) with the 69's cascade, proxy then all windows | sound pruning on all windows | ◐ all windows: D_5 → D_6 at depth 3 0.0121 → 0.0098442; D_7 at depth 2 ≈ G's value; at depth 3 the D_6 fake still has 8.7 % non-extendable by one row (widths 7–12), 18.7 % by two, both balancers; D_7 is 4× the product |
     | I.2 | stripe-word memory (last 4–6 letters over {5, a}, `WORDS`) | horizontal separation | ◐ with D_5 at depth 1: proxy 0.01430, G 0.01382, own 2/145: 93 % of the gap |
-    | I.3 | recency counters, scars | death-conditioned separation | ◐ D.3 does not flag it, but the excess is an interface effect (χ +0.25 at 3 columns from bursts); `scarred_cascade` built, unit `191` |
+    | I.3 | recency counters, scars | death-conditioned separation | ◐ G's windows depth 3: memory closes 40–65 % of the gap to own (best: the dying run's depth-1 component as label, ≈ 0.0040); parity nothing; all windows: −0.0009, the outside-burst excess untouched; unit `197` |
     | I.4 | secondary cascades chosen by screening | only if `175` passes | ☐ |
     | I.5 | abstract joint extension E^α_j | thin slabs head on; the limit of D_w | ☐ next if D_w helps but saturates |
     | I.6 | the loop with efficiency accounting (in product rows) | the route to an all-window certificate | ☐ |
     | Y.1 | separation orders of every decoded floor fake | [CA q:sepgrowth] | ◐ depth 1: 4–5 |
     | Y.2 | domino coupling, tall strips, proxy depth 0 | pair-level rotation consistency | ☐ deferred |
     | Y.3 | Peierls dual at small β on the proxy | cheapest defect geometries | ☐ deferred |
-    | V.1 | certified general bound, `implicit_bf`, Lean | a better bound in Lean | ◐ **depth 2 in Lean: `period2_density_Bnd2`, density ≤ 0.506330520** (2026-12-19, standard axioms; cluster `185b` + `190`: 51 modules in 67 min, peak 24 GB; locally too); next from the depth-3 D_6 setup with memory (≈ 0.0099 → ≈ 0.505 or below), not `184`'s D_5 × W7 (≈ 0.5059) |
+    | V.1 | certified general bound, `implicit_bf`, Lean | a better bound in Lean | ◐ **depth 2 in Lean: `period2_density_Bnd2`, density ≤ 0.506330520** (2026-12-19, standard axioms); depth 3 certified 0.505905658 (`184`, not exported); next: unit `196` (split D_6 × 6:3:j, ≈ 0.5043), then its Lean export |
 | V.4 | Lean soundness of forbidden-factor pruning | pruned certificates in Lean | ☑ 2026-12-19: SimCert of D_w^up + ProdCert of the split skeleton (`search/strip_lean_forbid_sound.py`), standard axioms |
     | V.2 | certify every new best all-window point by `X0=` | a bound ladder | ☐ |
     | V.3 | the strip-sector section into the paper | write-up debt | ◐ draft `paper/drafts/strip_sectors_section.tex` |
@@ -903,25 +903,24 @@ folded into F.1); the discrepancy ratio (☑ no growth).
 Units are in `hpc/units/`; status in `hpc/README.md`. Submission is manual (`hpc/submit.py`
 generates the script; the user submits it).
 
-**Current (2026-12-19).**
+**Current (2026-12-20).**
 
 | unit | state | recommendation |
 |---|---|---|
-| `182_strip_cascade_S69_all_f67_d2` | running (submitted 2026-12-19) | D_6 done: **0.0114569** (own 0.0109409; 5.7 % non-extendable); D_7 running |
-| `186_strip_cascade_S69_f6_d3` | running | G's windows: **0.0054825** (own 0.0032; pruning exhausted: 1.1 % non-extendable); all windows running |
-| `187_strip_cascade_S69_G134_d4_f6_exact` | ✗ no η = 0 point (stop rule, min slack −0.027) | (gpu, 100 GB, 12 h; 26 GB measured) | if `186`'s G job comes near own (0.0032): η = 0 on G's windows at depth 4 with D_6 |
-| `188_strip_cascade_S69_all_d4_f6_exact` | cancelled (187 stopped); resubmit only with a cascade that closes G | (gpu, 450 GB) | if `186` closes the depth-3 gap (best after `187` certifies): **the proof attempt** |
-| `189_strip_cascade_S69gx_f6_d3` | running (submitted 2026-12-19) | the 69 + top 14/24 of G's burst classes, and G's cascade, × D_6 on G's windows at depth 3 (the 69's: 0.0054825, own 0.0032) |
-| `185b_strip_lean_export_bound_d2_v2` | ☑ exported again (14 s) | |
-| `190_lean_all_Bnd2` | ☑ **all 51 modules, axiom audit standard** (third job, 67 min) | `period2_density_Bnd2`: density ≤ 0.506330520 |
-| `191_strip_cascade_S69_scar_f6_d3` | running | 6:1:none **0.0045789** (none 0.0054825); 6:3:j, 10:1:none, 6:1:run1 next |
-| `192_strip_cascade_scar_own_gx_d3` | cancelled before it started (2026-12-19), for `195` | own windows ± memory; burst classes + memory on G's windows (rerun if needed) |
-| `193_strip_cascade_S69_all_scar_f6_d3` | written 2026-12-19 (gpu, 300 GB, 24 h) | **submit**: memory across deaths on all windows at depth 3 (without ~0.00985) |
-| `194_strip_cascade_S69_G134_d4_f6_float` | submitted 2026-12-19 | G's windows at depth 4, floating, with and without memory: does depth still lower G's excess? (110 M edges) |
-| `195_strip_cascade_S69_parity_f6_d3` | submitted 2026-12-19 | first in the GPU queue: the memory counter kept modulo 2 / 4 past L on G's windows at depth 3 (lift screen 0.085 / 0.14), and mod 2 on own |
-| `183_strip_cascade_S69_all_f5w_bound` | running (submitted 2026-12-19) | **cancel**: superseded by `184` (same bounds, Lean-exportable) |
-| `184_strip_cascade_S69_all_f5w_bound_split` | written 2026-12-19 (gpu, 400 GB) | **submit**: the certified bounds with the split factor |
-| `185_strip_lean_export_bound_d2` | ☑ exported (47 block files, 0.04 GB) | `184`'s depth-2 bound (≤ 0.506330520) passed `implicit_bf`; then lean-blocks |
+| `196_strip_cascade_S69_all_d3_f6j_bound` | written 2026-12-20 (gpu, 450 GB, 16 h) | **submit**: V.1, all windows, depth 3, split D_6 × memory 6:3:j, folded, point saved, then the exact bound (expected density ≤ ≈ 0.5043); then `implicit_bf`, the Lean export and lean-blocks |
+| `197_strip_cascade_S69_scar_run1_d3` | written 2026-12-20 (gpu, 200 GB, 10 h) | **submit**: 6:1:run1 with its dual (unit `191` timed out at ≈ 0.0040), and 6:3:run1, on G's windows, folded |
+| `193_strip_cascade_S69_all_scar_f6_d3` | running (unfolded) | all windows 6:1:none ≈ **0.008920** at 112 k iterations (without memory 0.0098442): memory removes 0.0009, as on G's windows |
+| `194_strip_cascade_S69_G134_d4_f6_float` | running (unfolded) | G's windows at depth 4 with 6:1:none, then without: does depth still lower G's excess? |
+| `195_strip_cascade_S69_parity_f6_d3` | running (unfolded) | **cancel**: the parity adds nothing (6:1:none:2 ≈ 0.0045691 against 0.0045789, 3× the rows); its mod-4 and own jobs are not worth a GPU |
+| `191_strip_cascade_S69_scar_f6_d3` | ✗ time limit in its 4th job | 6:1:none 0.0045789, 6:3:j 0.0043127, 10:1:none 0.0043595, 6:1:run1 ≈ 0.0040 (KKT 1.5·10⁻⁵, no dual) |
+| `186_strip_cascade_S69_f6_d3` | ☑ | G's windows 0.0054825; all windows **0.0098442**; dual decoded (8.7 % non-extendable by one row, 18.7 % by two) |
+| `184_strip_cascade_S69_all_f5w_bound_split` | ☑ | depth 2: η ≤ 212417/2²⁴ (in Lean: `190`); depth 3: η ≤ 198161/2²⁴, density ≤ 0.505905658 (certified, not exported) |
+| `190_lean_all_Bnd2` | ☑ **all 51 modules, axiom audit standard** | `period2_density_Bnd2`: density ≤ 0.506330520 |
+| `182_strip_cascade_S69_all_f67_d2` | cancelled in its D_7 job | D_6 0.0114569; D_7 ≈ 0.01097 at 29 k iterations (G's windows 0.0109289) |
+| `183`, `189`, `192` | cancelled | superseded by `184`, `191`, `195` |
+| `187_strip_cascade_S69_G134_d4_f6_exact` | ✗ no η = 0 point (stop rule, min slack −0.027) | |
+| `188_strip_cascade_S69_all_d4_f6_exact` | cancelled (187 stopped) | resubmit only with a cascade that closes G |
+| `185`, `185b` | ☑ exported | |
 | `178`–`181` | complete 2026-12-17 | see the research log: floor 0.0185 / 0.0129 / 0.0121 at depths 1–3 with D_5; no η = 0 point at depth 4 on G's or all windows |
 | `176` | complete: point saved (0.0148553) | superseded by `183` (not certified separately) |
 | `174`, `175` | stopped | frontier points; closed |
