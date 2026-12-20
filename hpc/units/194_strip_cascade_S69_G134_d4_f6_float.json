@@ -1,7 +1,7 @@
 {
  "id": "strip-cascade-S69-G134-d4-f6-float",
  "kind": "strip-coupled-eta",
- "why": "(2026-12-19) The missing number: G's windows at depth 4, floating. The exact attempts (167, 181, 187) found no eta = 0 point but give no value, so we do not know whether depth still lowers G's excess (depth 2 0.0109289 with D_5, depth 3 0.0054825 with D_6; own 0.0109 / 0.0032 / 0). The 69's coupled cascade x D_6 (joint) on G's windows at depth 4, PDHG to KKT 1e-6, first with memory across deaths (RECENCY 6:1:none; depth 3: 0.0045789), then without; duals saved. ~95-110 M product edges, ~0.25 s/iteration. Measured locally: with the memory K 283 794, 110.3 M product edges (94.5 M on cycles), build peak 35 GB.",
+ "why": "(2026-12-19) The missing number: G's windows at depth 4, floating. The exact attempts (167, 181, 187) found no eta = 0 point but give no value, so we do not know whether depth still lowers G's excess (depth 2 0.0109289 with D_5, depth 3 0.0054825 with D_6; own 0.0109 / 0.0032 / 0). The 69's coupled cascade x D_6 (joint) on G's windows at depth 4, PDHG to KKT 1e-6, first with memory across deaths (RECENCY 6:1:none; depth 3: 0.0045789), then without; duals saved. ~95-110 M product edges, ~0.25 s/iteration. Measured locally: with the memory K 283 794, 110.3 M product edges (94.5 M on cycles), build peak 35 GB. (2026-12-19) SYM=1: the LP folded by the generation swap and the vertical flip (one row per edge orbit, ~3.9x fewer rows and columns, the same eta and PDHG iteration count; tested against the unfolded LP, and its expanded point through the exact bound, implicit_bf and the SYM Lean export).",
  "params": {
   "jobs": [
    {
@@ -16,7 +16,8 @@
      "FORBID": "6",
      "METHOD": "hpdhg:1e-6:120000:v",
      "DUMP_DUAL": "out:dual_G_d4_f6_scar6_1_none.npz",
-     "RECENCY": "6:1:none"
+     "RECENCY": "6:1:none",
+     "SYM": "1"
     }
    },
    {
@@ -30,7 +31,8 @@
      "DUAL_CLASSES": "1",
      "FORBID": "6",
      "METHOD": "hpdhg:1e-6:120000:v",
-     "DUMP_DUAL": "out:dual_G_d4_f6.npz"
+     "DUMP_DUAL": "out:dual_G_d4_f6.npz",
+     "SYM": "1"
     }
    }
   ]

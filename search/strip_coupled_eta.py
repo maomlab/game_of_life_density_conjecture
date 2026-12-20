@@ -8,7 +8,7 @@ configuration with windows in the set.  Dually, the surviving fakes have T-invar
 
 Rows only for edges on cycles of the product (SCC_ONLY: eta is a maximum cycle mean).
 
-usage: [SAVE_X=x.npy] [SKEL2_CLASSES=..json [SKEL2_DEPTH=d]] [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]] [GENREL=up0,down0,...] [CHI_ADJ=g.npz[,g2.npz]] [G_SUPPORT=HEX,...] [RESTART=1] [SKEL_CLASSES=..json [CASCADE=1 [NO_NEST=1]]]
+usage: [SYM=1] [SAVE_X=x.npy] [SKEL2_CLASSES=..json [SKEL2_DEPTH=d]] [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]] [GENREL=up0,down0,...] [CHI_ADJ=g.npz[,g2.npz]] [G_SUPPORT=HEX,...] [RESTART=1] [SKEL_CLASSES=..json [CASCADE=1 [NO_NEST=1]]]
        python3 search/strip_coupled_eta.py DEPTH [CLASS_HEX+...]
 COUPLE= (empty) gives the uncoupled value on the same graph, for comparison."""
 import json
@@ -89,7 +89,101 @@ def drop_restart_edges(PA, sk):
 LETTER_PHI = int(os.environ.get('LETTER_PHI') or 0)
 
 
-def build(depth, extra, names, du=None, dd=None, t0=None):
+def _signed_orbits(n_, maps, signs):
+    """Orbits of the group {1, a, b, ab} (commuting involutions a, b given as index maps on range(n_)) acting
+    with signs (+1, s_a, s_b, s_a s_b): rep (smallest member), sign (x_j = sign_j x_rep), zero (forced 0)."""
+    ja, jb = maps
+    j0 = np.arange(n_)
+    mem = np.stack([j0, ja, jb, ja[jb]])
+    sgn = np.array([1, signs[0], signs[1], signs[0] * signs[1]])
+    zero = np.zeros(n_, dtype=bool)
+    for a_ in range(4):
+        for b_ in range(a_ + 1, 4):
+            zero |= (mem[a_] == mem[b_]) & (sgn[a_] != sgn[b_])
+    which = np.argmin(mem, axis=0)
+    return mem.min(axis=0), sgn[which], zero
+
+
+def sym_fold(PA, tab_, E, vs, keys_phi, names, Wc, o_h, o_phi, o_g, nvar):
+    """(2026-12-19) SYM=1 for the floating LP: the coupled LP is invariant under the generation swap s and the
+    vertical flip v (search/strip_sym.py: h(tau u) = h(u), phi(s k, swap g) = phi(k, g), phi(v k, flip g) =
+    -phi(k, g)); on the coupling columns s acts by g_T(w) = g_T(s w), and v by g_T(w) = g_{vTv}(v w) with
+    v rot v = rot^-1, whose term is that of rot with g_rot^-1 = -g_rot o rot: g_rot(w) = -g_rot(rot v w), and
+    g_flip(w) = g_flip(v w) (v flip v = flip; both checked on the codes).  Averaging an optimal point over the
+    group gives an optimal symmetric point, so eta is unchanged; rows: one per edge orbit (about 4x fewer).
+    Returns (erep: per E the index of its orbit's representative in E, osize, P: nvar x nred)."""
+    import strip_sym as SY
+    sig_s = SY.skeleton_map(tab_, [SY.swap_pair(g) for g in range(16)])
+    sig_v = SY.skeleton_map(tab_, [SY.flip_pair(g) for g in range(16)])
+    ts, tv = SY.vertex_maps(PA, sig_s, sig_v)
+    cs = np.array([SY.swap_col(d) for d in range(64)], dtype=np.int64)
+    cf = np.array([SY.flip_col(d) for d in range(64)], dtype=np.int64)
+    ekey = PA.src[E].astype(np.int64) * 64 + PA.c[E]
+    order = np.argsort(ekey)
+    sk_ = ekey[order]
+
+    def eimg(vmap, cmap):
+        img = vmap[PA.src[E]].astype(np.int64) * 64 + cmap[PA.c[E].astype(np.int64)]
+        pos = np.minimum(np.searchsorted(sk_, img), len(sk_) - 1)
+        assert (sk_[pos] == img).all(), 'the cycle edges are not closed under the symmetry'
+        return order[pos]
+    es, ev = eimg(ts, cs), eimg(tv, cf)
+    mem = np.sort(np.stack([np.arange(len(E)), es, ev, es[ev]]), axis=0)
+    erep = mem[0]
+    osize = 1 + (np.diff(mem, axis=0) != 0).sum(axis=0)
+    # columns
+    cols_r, rows_f, vals = [np.array([0])], [np.array([0])], [np.array([1.0])]
+    nr = 1
+    # h: vertex orbits (sign +)
+    vpos = lambda v: np.searchsorted(vs, v)    # noqa: E731
+    hrep, hsgn, hz = _signed_orbits(len(vs), (vpos(ts[vs]), vpos(tv[vs])), (1, 1))
+    assert (vs[vpos(ts[vs])] == ts[vs]).all() and (vs[vpos(tv[vs])] == tv[vs]).all()
+    groups = [(o_h, hrep, hsgn, hz)]
+    gsw = np.array([SY.swap_pair(g) for g in range(16)])
+    gfl = np.array([SY.flip_pair(g) for g in range(16)])
+    kpos = lambda x: np.searchsorted(keys_phi, x)   # noqa: E731
+    ims, imv = sig_s[keys_phi // 16] * 16 + gsw[keys_phi % 16], sig_v[keys_phi // 16] * 16 + gfl[keys_phi % 16]
+    assert (keys_phi[np.minimum(kpos(ims), len(keys_phi) - 1)] == ims).all()
+    assert (keys_phi[np.minimum(kpos(imv), len(keys_phi) - 1)] == imv).all()
+    groups.append((o_phi,) + _signed_orbits(len(keys_phi), (kpos(ims), kpos(imv)), (1, -1)))
+    if names:
+        lut = np.full(1 << 18, -1, dtype=np.int64)
+        lets = np.array([S.window_letters(int(w)) for w in range(pairwin.NCODES)], dtype=np.int64)
+        lut[(lets[:, 0] << 12) | (lets[:, 1] << 6) | lets[:, 2]] = np.arange(pairwin.NCODES)
+        s_tab = lut[(cs[lets[:, 0]] << 12) | (cs[lets[:, 1]] << 6) | cs[lets[:, 2]]]
+        v_tab = lut[(cf[lets[:, 0]] << 12) | (cf[lets[:, 1]] << 6) | cf[lets[:, 2]]]
+        assert (s_tab >= 0).all() and (v_tab >= 0).all()
+        wpos = lambda w: np.searchsorted(Wc, w)    # noqa: E731
+        o_ = o_g
+        for nm_, T in zip(names, S.symmetry_tables(names)):
+            Tinv = np.empty_like(T)
+            Tinv[T] = np.arange(len(T))
+            assert (s_tab[T[s_tab[Wc]]] == T[Wc]).all(), 's does not commute with ' + nm_
+            if nm_ == 'rot':
+                assert (v_tab[T[v_tab[Wc]]] == Tinv[Wc]).all(), 'v rot v != rot^-1'
+                mv, sv_ = T[v_tab[Wc]], -1
+            elif nm_ == 'flip':
+                assert (v_tab[T[v_tab[Wc]]] == T[Wc]).all(), 'v flip v != flip'
+                mv, sv_ = v_tab[Wc], 1
+            else:
+                raise ValueError(f'SYM: coupling {nm_} not handled')
+            for img_ in (s_tab[Wc], mv):
+                assert (Wc[np.minimum(wpos(img_), len(Wc) - 1)] == img_).all(), 'window set not closed'
+            groups.append((o_,) + _signed_orbits(len(Wc), (wpos(s_tab[Wc]), wpos(mv)), (1, sv_)))
+            o_ += len(Wc)
+        assert o_ == nvar
+    for off_, rep_, sgn_, z_ in groups:
+        keep_ = ~z_
+        u_, inv_ = np.unique(rep_[keep_], return_inverse=True)
+        rows_f.append(off_ + np.flatnonzero(keep_))
+        cols_r.append(nr + inv_)
+        vals.append(sgn_[keep_].astype(float))
+        nr += len(u_)
+    P = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows_f), np.concatenate(cols_r))), shape=(nvar, nr))
+    return erep, osize, P
+
+
+def build(depth, extra, names, du=None, dd=None, t0=None, fold=False):
     """The coupled LP on the cycle edges of the product graph (returns a dict; used by
     search/strip_coupled_exact.py).  Columns: eta, h on cycle vertices, phi keys, g_T per window code."""
     t0 = t0 or time.time()
@@ -194,6 +288,20 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
     nh = len(vs)
     o_h, o_phi = 1, 1 + nh
     o_g = o_phi + len(keys_phi)
+    fold_ = None
+    if fold:
+        assert not LETTER_PHI and not os.environ.get('CHI_ADJ') and not os.environ.get('BONUS_OUT')
+        nvar_ = o_g + len(names) * len(np.asarray(W))
+        erep_, osize_, P_ = sym_fold(PA, tab_, E, vs, keys_phi, names, np.asarray(W, dtype=np.int64), o_h, o_phi, o_g,
+                                     nvar_)
+        isrep_ = erep_ == np.arange(len(E))
+        fold_ = dict(E_full=E, hasx_full=PA.chi[E] != 127, row_of=np.searchsorted(np.flatnonzero(isrep_), erep_),
+                     osize=osize_, P=P_)
+        E = E[isrep_]
+        k, kk, c = PA.k[E].astype(np.int64), PA.kk[E].astype(np.int64), PA.c[E]
+        gt, gb = TOP[c], BOT[c]
+        print(f'SYM: {len(E)} of {len(fold_["E_full"])} cycle rows (edge orbits), {P_.shape[1]} of {nvar_} columns '
+              f'({time.time() - t0:.0f}s)', flush=True)
     hcol = lambda v: o_h + np.searchsorted(vs, v)                                 # noqa: E731
     pcol = lambda a, g: o_phi + np.searchsorted(keys_phi, a * 16 + g)              # noqa: E731
     r = np.arange(len(E))
@@ -270,10 +378,23 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
         lo[hcol(st[:1])] = hi[hcol(st[:1])] = 0.0
     else:
         lo[o_h] = hi[o_h] = 0.0      # gauge: one h per strongly connected component would do; one suffices for eta
-    print(f'LP: {A.shape[0]} rows, {nvar} columns, coupling {names or "none"} ({time.time() - t0:.0f}s)', flush=True)
+    if fold_ is not None:
+        # the reduced LP: columns y with x = P y; the box (+-1e3, eta in [-1, 1]) and the gauge carry over
+        P_ = fold_['P']
+        Pc_ = P_.tocsc()
+        first_ = Pc_.indices[Pc_.indptr[:-1]]          # a full column of each reduced column
+        assert (np.diff(Pc_.indptr) > 0).all()
+        fixed_ = (lo == hi)
+        fold_['lo_full'], fold_['hi_full'] = lo, hi
+        A = (A @ P_).tocsr()
+        lo, hi = lo[first_].copy(), hi[first_].copy()
+        fz_ = np.unique(np.asarray(P_[np.flatnonzero(fixed_)].nonzero()[1]))
+        lo[fz_] = hi[fz_] = 0.0
+        lo[0], hi[0] = -1.0, 1.0
+    print(f'LP: {A.shape[0]} rows, {A.shape[1]} columns, coupling {names or "none"} ({time.time() - t0:.0f}s)', flush=True)
     return dict(PA=PA, W=W, E=E, A=A, rhs=rhs, lo=lo, hi=hi, vs=vs, keys_phi=keys_phi, o_h=o_h, o_phi=o_phi,
                 o_g=o_g, nvar=nvar, tabs=tabs, names=names, hasx=hasx, code=code, classes=classes, K=sk.K, Wg=Wg,
-                **extra_ret)
+                fold=fold_, **extra_ret)
 
 
 def main():
@@ -282,10 +403,17 @@ def main():
     du, dd = int(os.environ.get('DU', depth)), int(os.environ.get('DD', depth))
     extra = [int(x, 16) for x in sys.argv[2].split('+')] if len(sys.argv) > 2 and sys.argv[2] else []
     names = [x for x in os.environ.get('COUPLE', 'rot,flip').split(',') if x]
-    L = build(depth, extra, names, du, dd, t0)
-    cvec = np.zeros(L['nvar'])
+    L = build(depth, extra, names, du, dd, t0, fold=bool(os.environ.get('SYM')))
+    cvec = np.zeros(L['A'].shape[1])
     cvec[0] = 1.0
     res = S._linprog(cvec, L['A'], L['rhs'], L['lo'], L['hi'], os.environ.get('METHOD', 'highspy-ipm'))
+    if L['fold'] is not None and res.x is not None:
+        # (2026-12-19) back to the full layout: x = P y; the dual of an orbit row spread evenly over its edges
+        F_ = L['fold']
+        res.x = np.asarray(F_['P'] @ np.asarray(res.x, dtype=np.float64)).ravel()
+        mr_ = np.asarray(res.ineqlin.marginals, dtype=np.float64)
+        res.ineqlin.marginals = mr_[F_['row_of']] / F_['osize']
+        L['E'], L['hasx'] = F_['E_full'], F_['hasx_full']
     print(f'eta = {float(res.x[0]) if res.x is not None else None!r} ({res.message}; {time.time() - t0:.0f}s)', flush=True)
     if os.environ.get('SAVE_X') and res.x is not None:
         # (2026-12-15) the primal point, for search/strip_coupled_exact.py X0= (a certified bound from it: the

@@ -4375,3 +4375,13 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   columns apart (the phase of a run relative to a burst is one such statistic).
 - Depth 1 on G's windows with D_5: the memory counter alone, mod 2 and mod 4 all give the own value 2/145
   (0.0137931); depth 1 cannot test the phase.
+- **SYM=1 for the floating coupled LP** (`strip_coupled_eta.sym_fold`): the LP is invariant under the
+  generation swap s and the vertical flip v (as in `strip_sym.py` for the exact pipeline); on the coupling
+  columns s acts by g_T(w) = g_T(s w) and v by g_rot(w) = −g_rot(rot v w) (v rot v = rot⁻¹, whose term is
+  rot's with g_rot⁻¹ = −g_rot ∘ rot) and g_flip(w) = g_flip(v w) (all relations asserted on the codes). One row
+  per edge orbit, columns by signed orbits; the point and the dual are expanded back (x = P y; an orbit row's
+  dual spread evenly). Tests: the 69's own windows, depth 1, D_4 × 6:1:none:2: 180 573 → 45 715 rows, 70 308 →
+  17 940 columns, η 0.0137931 both (IPM 159 s → 13 s), the expanded point certified by `strip_coupled_exact`
+  (231411/2²⁴); G's windows, depth 1, split D_5 × stripe memory × 6:1:none, PDHG to KKT 5·10⁻¹⁰: 297 025 →
+  77 214 rows, 11 072 iterations in 63 s against 10 752 in 245 s unfolded, the same η, and its point through
+  the exact bound, `implicit_bf` (CERTIFIED) and the SYM Lean export. Units `193`–`195` now set SYM=1.
