@@ -111,13 +111,14 @@ def cascade_table(Wsk, W, depth, nested=True, log=None, restarts=None):
 
 
 def recency_from_env():
-    """RECENCY=L[:J[:label]] (2026-12-19, [CA] I.3) as the tuple of scarred_cascade, or None."""
+    """RECENCY=L[:J[:label[:P]]] (2026-12-19, [CA] I.3) as the tuple of scarred_cascade, or None."""
     import os
     v = os.environ.get('RECENCY', '')
     if not v:
         return None
     f_ = v.split(':')
-    return (int(f_[0]), int(f_[1]) if len(f_) > 1 else 1, f_[2] if len(f_) > 2 else 'none')
+    return (int(f_[0]), int(f_[1]) if len(f_) > 1 else 1, f_[2] if len(f_) > 2 else 'none',
+            int(f_[3]) if len(f_) > 3 else 1)
 
 
 def cascade_skeleton(Wsk, W, depth, nested=True, log=None, restarts=None, recency='env'):
@@ -140,14 +141,19 @@ def cascade_skeleton(Wsk, W, depth, nested=True, log=None, restarts=None, recenc
     return sk
 
 
-def scarred_cascade(Wsk, W, depth, L, J=1, label='none', nested=True, log=None):
+def scarred_cascade(Wsk, W, depth, L, J=1, label='none', P=1, nested=True, log=None):
     """The cascade with memory across deaths ([CA] I.3, 2026-12-19): states (run, c, z), where c is the
     number of columns since the last restart at depth <= J (capped at L) and z a label of that restart,
     kept while c < L, then forgotten.  label: 'none' (the recency counter R_L), 'j' (the shallowest depth
     restarted), 'run1' (the dying run's depth-1 component).  A function of the row-pair word through the cascade:
     deterministic and total, so sound on any window set like the cascade itself.  Why: the decoded fakes of
     units 186 and 178 are long sector runs cut by short bursts of other classes, with the excess density
-    within ~5 columns of each burst on both sides; a restart erases what lay on the other side."""
+    within ~5 columns of each burst on both sides; a restart erases what lay on the other side.
+    P (2026-12-19): past L the counter runs on modulo P (states L .. L + P - 1) instead of stopping at L, so
+    the phase of the columns since the restart is kept for ever; P = 1 is the saturating counter.  Why: the
+    excess of unit 191's memory fake alternates in sign with the distance to the burst out to 12 columns
+    (stripes of period 2), and the lift screen of that fake gives an imbalance of 0.085 for the parity (0.12
+    and 0.14 for the counter mod 3 and 4) against 0.027-0.069 for distance-to-next or longer saturation."""
     restarts = {}
     tab, start = cascade_table(Wsk, W, depth, nested, log, restarts)
     assert start == 0
@@ -177,6 +183,6 @@ def scarred_cascade(Wsk, W, depth, L, J=1, label='none', nested=True, log=None):
         j_ = int(rr[r_, g])
         if 0 < j_ <= J:
             return (n, 0, lab(r_, j_))
-        c2 = min(c_ + 1, L)
+        c2 = c_ + 1 if c_ + 1 < L else L + (c_ + 1 - L) % P
         return (n, c2, z_ if c2 < L else 0)
-    return S.Skeleton(fn, (0, L, 0), f'cascade{depth}-scar{L}-{J}-{label}')
+    return S.Skeleton(fn, (0, L, 0), f'cascade{depth}-scar{L}-{J}-{label}' + (f'-mod{P}' if P > 1 else ''))

@@ -113,7 +113,8 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
             sk = cascade_skeleton(Wsk, W, du, nested=not os.environ.get('NO_NEST'), log=lambda m: print(m, flush=True),
                                   recency=rec_)
             if rec_:
-                print(f'RECENCY: counter to {rec_[0]} after restarts at depth <= {rec_[1]}, label {rec_[2]}', flush=True)
+                print(f'RECENCY: counter to {rec_[0]} after restarts at depth <= {rec_[1]}, label {rec_[2]}'
+                      + (f', then modulo {rec_[3]}' if rec_[3] > 1 else ''), flush=True)
             print(f'SKEL_CLASSES: cascade skeleton of {len(sc_)} classes ({len(Wsk)} windows), depths 1..{du}', flush=True)
         else:
             sk = total_restart_skeleton(S.product_skeleton(S.extension_skeleton(Wsk, du, 'up'),

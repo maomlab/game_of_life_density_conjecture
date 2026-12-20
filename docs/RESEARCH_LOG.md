@@ -4334,3 +4334,23 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
     `Grc1_density` and `Grc1F_sound` with standard axioms only (test modules removed).
   - The SYM export needs a symmetric coupling: a point from the interior-point solver with crossover is a
     vertex and is not (export refused); PDHG's iterates stay symmetric (the cluster's method).
+
+### The fake that memory leaves, and the phase of the counter (2026-12-19)
+
+- **Where unit 191's memory fake keeps its excess** (G's windows, depth 3, D_6, 6:1:none, η 0.0045789;
+  greedy cycles 0.996 of the dual; totals reproduce η): pure-69 cycles 0.618 of the mass at mean χ +0.0029
+  (contribution +0.0018; without memory 0.440 at +0.0072, +0.0032), mixed cycles 0.382 (0.560). Mixed
+  columns by the nearer burst: at the burst −0.0027, after 1–12 +0.0016, before 1–12 +0.0016, after 13–40
+  +0.0003, before 13–40 +0.0021 (without memory −0.0033, +0.0036, +0.0031, −0.0028, +0.0017). So the memory
+  takes the excess out of the pure runs that balance the mixed ones, and the mixed excess is now on both
+  sides of the burst and far from it. χ by signed distance alternates in sign out to 12 columns
+  (+3 +0.17, +4 −0.20, +5 +0.16, … +10 −0.13, +11 +0.10; −3 +0.28, −4 −0.34, −5 +0.17): stripes of period 2.
+- **Lift screen** ([CA] prop:screen) of that fake: top-minus-bottom imbalance (total variation) of the keys
+  (skeleton state, letter, feature): the factor already in 0.0015 (balanced, as it must be); saturation at 10
+  / 20 0.016 / 0.069; columns since a restart at any depth (cap 6) 0.0085; **parity of the columns since the
+  last restart 0.085, mod 3 0.119, mod 4 0.138**; distance to the next restart (cap 3 / 6 / 10) 0.010 / 0.027
+  / 0.051 (it would need a non-deterministic factor). On the fake without memory, the factor that removed
+  16 % of η screened at 0.022.
+- **`RECENCY=L:J:label:P`**: past L the counter runs on modulo P (`scarred_cascade(P=)`); checked on 60 000
+  random steps against the columns since the restart (P = 1, 2, 4: no mismatch). At depth 1 on G's windows
+  (D_5) the memory alone already gives the own value 2/145, so the test needs depth 3: unit `195`.

@@ -1,0 +1,61 @@
+{
+ "id": "strip-cascade-S69-parity-f6-d3",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-19, [CA] I.3) Memory across deaths with the phase kept: past L the counter runs on modulo P (RECENCY L:J:label:P, strip_cascade_skel.scarred_cascade). The excess of unit 191's memory fake (G's windows, depth 3, 0.0045789) alternates in sign with the distance to the burst out to 12 columns, and the lift screen of that fake ([CA] prop:screen; top-minus-bottom imbalance of the refined keys) gives 0.085 for the parity, 0.12 / 0.14 for the counter mod 3 / 4, against 0.027 for distance-to-next-restart (6), 0.016 / 0.069 for saturation at 10 / 20, and 0.0015 for the factor already in (a balanced lift cannot help). Jobs: G's windows with 6:1:none:2 and 6:1:none:4, then the 69's own windows with 6:1:none:2 (does the phase lower the floor 0.0032 too?). Sizes at depth 1: x1.49 (mod 2) and x2.73 (mod 4) the cycle edges of 6:1:none.",
+ "params": {
+  "jobs": [
+   {
+    "key": "G-d3-f6-scar6-1-none-mod2",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "DUMP_DUAL": "out:dual_G_d3_f6_scar6_1_none_mod2.npz",
+     "RECENCY": "6:1:none:2"
+    }
+   },
+   {
+    "key": "G-d3-f6-scar6-1-none-mod4",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "DUMP_DUAL": "out:dual_G_d3_f6_scar6_1_none_mod4.npz",
+     "RECENCY": "6:1:none:4"
+    }
+   },
+   {
+    "key": "own-d3-f6-scar6-1-none-mod2",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "DUMP_DUAL": "out:dual_own_d3_f6_scar6_1_none_mod2.npz",
+     "RECENCY": "6:1:none:2"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 150,
+  "hours": 16
+ }
+}
