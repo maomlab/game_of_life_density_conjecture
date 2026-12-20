@@ -4439,3 +4439,6 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **Memory of the floating build** (G's windows, depth 3, D_6 × 6:1:none, 13.3 M edges, to the first PDHG
   iteration on the CPU): folded 7.2 GB peak, unfolded 15.1 GB (≈ 540 and 1 130 bytes per edge). All windows at
   depth 4 (≈ 8× depth 3, ≈ 1.3 G edges) would need ≈ 0.7 TB folded: one node, nothing else on it.
+- **D_7 at depth 3 on all windows is affordable**: the 69's cascade × D_7 (joint) is K 351 230, 22.1 M vertices,
+  275 M edges, 2.0× D_6 (135 M; at depth 2 the ratio was 4.2×: deeper cascade states already fix more of the
+  last six letters); product arrays 14.9 GB peak, 15 min locally. Unit `198`: D_7 alone and × 6:3:j, folded.

@@ -909,6 +909,7 @@ generates the script; the user submits it).
 |---|---|---|
 | `196_strip_cascade_S69_all_d3_f6j_bound` | written 2026-12-20 (gpu, 450 GB, 16 h) | **submit**: V.1, all windows, depth 3, split D_6 × memory 6:3:j, folded, point saved, then the exact bound (expected density ≤ ≈ 0.5043); then `implicit_bf`, the Lean export and lean-blocks |
 | `197_strip_cascade_S69_scar_run1_d3` | written 2026-12-20 (gpu, 200 GB, 10 h) | **submit**: 6:1:run1 with its dual (unit `191` timed out at ≈ 0.0040), and 6:3:run1, on G's windows, folded |
+| `198_strip_cascade_S69_all_d3_f7` | written 2026-12-20 (gpu, 300 GB, 24 h) | **submit** (it waits for a GPU): D_7 on all windows at depth 3, alone and × 6:3:j, folded, checkpointed (275 M edges, 2.0× D_6, measured): how much of the 0.0044 all-window excess is pruning |
 | `193_strip_cascade_S69_all_scar_f6_d3` | running (unfolded) | all windows 6:1:none ≈ **0.008920** at 112 k iterations (without memory 0.0098442): memory removes 0.0009, as on G's windows |
 | `194_strip_cascade_S69_G134_d4_f6_float` | running (unfolded) | G's windows at depth 4 with 6:1:none, then without: does depth still lower G's excess? |
 | `195_strip_cascade_S69_parity_f6_d3` | running (unfolded) | **cancel**: the parity adds nothing (6:1:none:2 ≈ 0.0045691 against 0.0045789, 3× the rows); its mod-4 and own jobs are not worth a GPU |

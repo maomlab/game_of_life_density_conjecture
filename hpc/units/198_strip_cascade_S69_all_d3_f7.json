@@ -1,0 +1,49 @@
+{
+ "id": "strip-cascade-S69-all-d3-f7",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-20, [CA] I.1/I.5) Wider pruning on all windows at depth 3, where the excess over G's windows is 0.0044 (all 0.0098442 with D_6, unit 186; G's 0.0054825). The decode of 186's all-window fake: 8.7 % of its mass on strips with no row above or below (least forbidden width 7: 2.5 %, 8: 3.0 %, 9-12: 3.2 %), 18.7 % by two rows, both balancers; at depth 2, D_7 brought all windows from 0.0114569 (D_6) to ~0.01097, G's value (unit 182, cancelled early). Size measured locally: the 69's cascade x D_7 at depth 3 on all windows is K 351 230, 22.1 M vertices, 275 M edges (2.0x D_6; product arrays 15 GB); folded (SYM=1) ~60 M rows. Job 1: D_7 alone (against D_6 0.0098442); job 2: D_7 x memory 6:3:j (against unit 196's split D_6 x 6:3:j). Duals saved; PDHG checkpoints every hour (PDHG_CKPT), so a resubmission resumes.",
+ "params": {
+  "jobs": [
+   {
+    "key": "all-d3-f7",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "7",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:180000:v",
+     "DUMP_DUAL": "out:dual_all_d3_f7.npz",
+     "PDHG_CKPT": "out:ckpt_all_d3_f7.npz"
+    }
+   },
+   {
+    "key": "all-d3-f7-scar6-3-j",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "7",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:180000:v",
+     "RECENCY": "6:3:j",
+     "DUMP_DUAL": "out:dual_all_d3_f7_scar6_3_j.npz",
+     "PDHG_CKPT": "out:ckpt_all_d3_f7_scar6_3_j.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 300,
+  "hours": 24
+ }
+}
