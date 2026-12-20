@@ -445,9 +445,34 @@ def _pdhg(c, A, b, lo, hi, method, x0=None):
     y0 = None
     if x0 is not None:
         y0 = np.asarray(x0, float)[free][used]
+    # (2026-12-20) PDHG_CKPT=path: save the iterate (operator space) every PDHG_CKPT_EVERY seconds (default 3600)
+    # and resume from it when the file exists, so that a solve longer than one job continues in the next one.
+    # The operator must be the same: the LP is rebuilt deterministically from the same environment (the shapes
+    # are checked).
+    import os as _os
+    ck_path = _os.environ.get("PDHG_CKPT")
+    ck_kw = {}
+    if ck_path and parts[0] == "hpdhg":
+        if _os.path.exists(ck_path):
+            z_ = np.load(ck_path)
+            if z_["y"].shape[0] == op.nv and z_["mu"].shape[0] == sum(sh["b"] - sh["a"] for sh in op.shards):
+                y0 = z_["y"]
+                ck_kw.update(mu0=z_["mu"], it0=int(z_["iterations"]), omega0=float(z_["omega"]))
+                print(f"PDHG_CKPT: resuming from {ck_path} at iteration {int(z_['iterations'])} "
+                      f"(kkt {float(z_['kkt']):.2e})", flush=True)
+            else:
+                print(f"PDHG_CKPT: {ck_path} does not match this LP (shapes); starting afresh", flush=True)
+
+        def _ckpt(y_, mu_, info):
+            tmp = ck_path + ".tmp.npz"
+            np.savez(tmp, y=y_, mu=mu_, iterations=info["iterations"], omega=info["omega"], kkt=info["kkt"],
+                     primal=info["primal"], dual=info["dual"])
+            _os.replace(tmp, ck_path)
+        ck_kw.update(checkpoint=_ckpt, checkpoint_every=float(_os.environ.get("PDHG_CKPT_EVERY", "3600")))
     if parts[0] == "hpdhg":       # (2026-12-10) reflected restarted Halpern PDHG (cuPDLP+)
         res = pdhg.solve_operator_halpern(op, tol=tol, max_iter=maxit, y0=y0,
-                                          log=(lambda m: print(m, flush=True)) if verbose else None, log_every=600.0)
+                                          log=(lambda m: print(m, flush=True)) if verbose else None, log_every=600.0,
+                                          **ck_kw)
     else:
         res = pdhg.solve_operator(op, tol=tol, max_iter=maxit, eta_cap=10.0, y0=y0,
                                   log=(lambda m: print(m, flush=True)) if verbose else None, log_every=600.0)

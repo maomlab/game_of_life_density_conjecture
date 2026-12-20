@@ -4431,3 +4431,11 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   0.0109289, so memory does nothing at depth 2 on G's windows), exact bound 5731/2¹⁹, `implicit_bf` CERTIFIED,
   SYM Lean export exit 0 (test modules deleted).
 - **Unit `197` written** ([CA] I.3): 6:1:run1 again with its dual, and 6:3:run1, on G's windows, folded.
+- **PDHG checkpoints** (`PDHG_CKPT=path`, `PDHG_CKPT_EVERY=s`, default 3600; `strips._pdhg`, Halpern PDHG): the
+  iterate (operator space), the duals, the iteration count and the primal weight are saved atomically, and a
+  run that finds the file resumes from it (shapes checked), so a solve longer than one job continues in the
+  next submission of the same unit. Test (G's windows, depth 1, split D_5 × 6:1:none, folded): stopped at
+  3 000 iterations, resumed at the 2 880 checkpoint, converged to 2/145 at 12 032 (fresh: 10 880).
+- **Memory of the floating build** (G's windows, depth 3, D_6 × 6:1:none, 13.3 M edges, to the first PDHG
+  iteration on the CPU): folded 7.2 GB peak, unfolded 15.1 GB (≈ 540 and 1 130 bytes per edge). All windows at
+  depth 4 (≈ 8× depth 3, ≈ 1.3 G edges) would need ≈ 0.7 TB folded: one node, nothing else on it.
