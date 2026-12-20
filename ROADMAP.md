@@ -916,6 +916,7 @@ generates the script; the user submits it).
 | `191_strip_cascade_S69_scar_f6_d3` | running | 6:1:none **0.0045789** (none 0.0054825); 6:3:j, 10:1:none, 6:1:run1 next |
 | `192_strip_cascade_scar_own_gx_d3` | written 2026-12-19 (gpu, 120 GB, 10 h) | **submit**: own windows with and without memory; burst classes + memory on G's windows |
 | `193_strip_cascade_S69_all_scar_f6_d3` | written 2026-12-19 (gpu, 300 GB, 24 h) | **submit**: memory across deaths on all windows at depth 3 (without ~0.00985) |
+| `194_strip_cascade_S69_G134_d4_f6_float` | written 2026-12-19 (gpu, 200 GB, 24 h) | **submit**: G's windows at depth 4, floating, with and without memory: does depth still lower G's excess? (110 M edges) |
 | `183_strip_cascade_S69_all_f5w_bound` | running (submitted 2026-12-19) | **cancel**: superseded by `184` (same bounds, Lean-exportable) |
 | `184_strip_cascade_S69_all_f5w_bound_split` | written 2026-12-19 (gpu, 400 GB) | **submit**: the certified bounds with the split factor |
 | `185_strip_lean_export_bound_d2` | ☑ exported (47 block files, 0.04 GB) | `184`'s depth-2 bound (≤ 0.506330520) passed `implicit_bf`; then lean-blocks |

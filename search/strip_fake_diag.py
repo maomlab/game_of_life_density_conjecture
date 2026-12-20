@@ -68,6 +68,10 @@ tab, start = cascade_table(Wsk, W, depth, True, None, restarts)
 # the full skeleton: cascade x FORBID x WORDS, as in strip_coupled_eta.build); rebuild that chain and map each
 # product state to its cascade run, then key the restart map and the table by product state
 _sk = S.Skeleton(lambda s_, g: S.DEAD if s_ == S.DEAD or tab[s_, g] < 0 else int(tab[s_, g]), 0, 'casc')
+from strip_cascade_skel import recency_from_env, scarred_cascade  # noqa: E402
+if recency_from_env():
+    # (2026-12-19) memory across deaths: states (run, counter, label); the run is the cascade's
+    _sk = scarred_cascade(Wsk, W, depth, *recency_from_env())
 _full, _inner = _sk, None
 if os.environ.get('FORBID'):
     from strip_forbid import forbid_factor
@@ -91,6 +95,8 @@ def _run(st):
         st = _inner.states[st[0]]
     if os.environ.get('FORBID'):
         st = _sk.states[st[0]]
+    if isinstance(st, tuple):             # a scarred cascade state (run, counter, label)
+        st = st[0]
     return int(st)
 
 
