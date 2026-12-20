@@ -1,0 +1,60 @@
+{
+ "id": "strip-cascade-scar-own-gx-d3",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-19, [CA] I.3) Companions to unit 191 (memory across deaths 6:1:none on G's windows at depth 3: 0.0045789 against 0.0054825 without). (1) The floor: the 69's own windows at depth 3 with D_6, without and with the memory (5.5 M / 6.2 M rows); with D_5 x W7 the own value is 0.0032255; if the memory lowers the own value too, depth 4 has less to do. (2) Class addition and memory together: the 69 + top 24 burst classes x D_6 x memory on G's windows (the 69 + top 24 alone: 0.0037359, unit 189).",
+ "params": {
+  "jobs": [
+   {
+    "key": "own-d3-f6",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "DUMP_DUAL": "out:dual_own_d3_f6.npz"
+    }
+   },
+   {
+    "key": "own-d3-f6-scar6-1-none",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "DUMP_DUAL": "out:dual_own_d3_f6_scar6_1_none.npz",
+     "RECENCY": "6:1:none"
+    }
+   },
+   {
+    "key": "G-d3-f6-gx24-scar6-1-none",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_gx24.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "DUMP_DUAL": "out:dual_G_d3_f6_gx24_scar6_1_none.npz",
+     "RECENCY": "6:1:none"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 120,
+  "hours": 10
+ }
+}

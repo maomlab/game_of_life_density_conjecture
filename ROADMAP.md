@@ -911,9 +911,11 @@ generates the script; the user submits it).
 | `187_strip_cascade_S69_G134_d4_f6_exact` | ✗ no η = 0 point (stop rule, min slack −0.027) | (gpu, 100 GB, 12 h; 26 GB measured) | if `186`'s G job comes near own (0.0032): η = 0 on G's windows at depth 4 with D_6 |
 | `188_strip_cascade_S69_all_d4_f6_exact` | cancelled (187 stopped); resubmit only with a cascade that closes G | (gpu, 450 GB) | if `186` closes the depth-3 gap (best after `187` certifies): **the proof attempt** |
 | `189_strip_cascade_S69gx_f6_d3` | running (submitted 2026-12-19) | the 69 + top 14/24 of G's burst classes, and G's cascade, × D_6 on G's windows at depth 3 (the 69's: 0.0054825, own 0.0032) |
-| `185b_strip_lean_export_bound_d2_v2` | written 2026-12-19 | **submit**: the export again with the fix, then resubmit `190` |
-| `190_lean_all_Bnd2` | failed at `StripBnd2First` (maxRecDepth; fixed, built locally end to end) | **resubmit after `185b`** | kernel-check and axiom audit of `period2_density_Bnd2` (density ≤ 0.506330520) |
-| `191_strip_cascade_S69_scar_f6_d3` | written 2026-12-19 (gpu, 120 GB, 10 h) | **submit**: memory across deaths (I.3) on G's windows at depth 3; generic, so it would scale to the 758 outside burst classes |
+| `185b_strip_lean_export_bound_d2_v2` | ☑ exported again (14 s) | |
+| `190_lean_all_Bnd2` | running again (resubmitted 2026-12-19 after `185b` and the runner fix) | kernel check and axiom audit of `period2_density_Bnd2` | kernel-check and axiom audit of `period2_density_Bnd2` (density ≤ 0.506330520) |
+| `191_strip_cascade_S69_scar_f6_d3` | running | 6:1:none **0.0045789** (none 0.0054825); 6:3:j, 10:1:none, 6:1:run1 next |
+| `192_strip_cascade_scar_own_gx_d3` | written 2026-12-19 (gpu, 120 GB, 10 h) | **submit**: own windows with and without memory; burst classes + memory on G's windows |
+| `193_strip_cascade_S69_all_scar_f6_d3` | written 2026-12-19 (gpu, 300 GB, 24 h) | **submit**: memory across deaths on all windows at depth 3 (without ~0.00985) |
 | `183_strip_cascade_S69_all_f5w_bound` | running (submitted 2026-12-19) | **cancel**: superseded by `184` (same bounds, Lean-exportable) |
 | `184_strip_cascade_S69_all_f5w_bound_split` | written 2026-12-19 (gpu, 400 GB) | **submit**: the certified bounds with the split factor |
 | `185_strip_lean_export_bound_d2` | ☑ exported (47 block files, 0.04 GB) | `184`'s depth-2 bound (≤ 0.506330520) passed `implicit_bf`; then lean-blocks |

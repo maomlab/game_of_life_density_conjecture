@@ -1,0 +1,31 @@
+{
+ "id": "strip-cascade-S69-all-scar-f6-d3",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-19, [CA] I.3) Memory across deaths on all windows, the test that matters: the 69's coupled cascade x D_6 x RECENCY 6:1:none at depth 3 on all 3 103 classes, dual saved. Without memory ~0.00985 (unit 186 job 2, settling; G's windows 0.0054825; own 0.0032). On G's windows the memory removed 40 % of the excess (0.0045789, unit 191) without naming a class; the all-window excess comes from bursts of 758 outside classes (89 for 80 % of their mass), which class addition cannot follow. Size ~1.17 x unit 186 job 2 (135 M product edges, 111 M on cycles) ~158 M edges, ~130 M rows, ~0.35 s/iteration.",
+ "params": {
+  "jobs": [
+   {
+    "key": "all-d3-f6-scar6-1-none",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:1e-6:150000:v",
+     "DUMP_DUAL": "out:dual_all_d3_f6_scar6_1_none.npz",
+     "RECENCY": "6:1:none"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 300,
+  "hours": 24
+ }
+}
