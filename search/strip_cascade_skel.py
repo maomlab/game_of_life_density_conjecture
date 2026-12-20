@@ -110,8 +110,22 @@ def cascade_table(Wsk, W, depth, nested=True, log=None, restarts=None):
     return tab, start
 
 
-def cascade_skeleton(Wsk, W, depth, nested=True, log=None, restarts=None, recency=None):
-    """recency=(L, J, label): memory across deaths ([CA] I.3, 2026-12-19), see scarred_cascade."""
+def recency_from_env():
+    """RECENCY=L[:J[:label]] (2026-12-19, [CA] I.3) as the tuple of scarred_cascade, or None."""
+    import os
+    v = os.environ.get('RECENCY', '')
+    if not v:
+        return None
+    f_ = v.split(':')
+    return (int(f_[0]), int(f_[1]) if len(f_) > 1 else 1, f_[2] if len(f_) > 2 else 'none')
+
+
+def cascade_skeleton(Wsk, W, depth, nested=True, log=None, restarts=None, recency='env'):
+    """recency=(L, J, label): memory across deaths ([CA] I.3, 2026-12-19), see scarred_cascade; 'env' (the
+    default) reads RECENCY, so every builder of the cascade (search, exact pipeline, checker, Lean export)
+    makes the same skeleton."""
+    if recency == 'env':
+        recency = recency_from_env()
     if recency:
         return scarred_cascade(Wsk, W, depth, *recency, nested=nested, log=log)
     tab, start = cascade_table(Wsk, W, depth, nested, log, restarts)

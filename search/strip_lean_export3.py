@@ -373,6 +373,8 @@ def main(name, classes, cert, outdir, depth=4):
             os.environ['FORBID_SPLIT'] = '1'
         if str(z['words']) and not os.environ.get('WORDS'):
             os.environ['WORDS'] = str(z['words'])
+        if 'recency' in z.files and str(z['recency']):
+            os.environ['RECENCY'] = str(z['recency'])    # (2026-12-19) memory across deaths: total, like the cascade
     else:
         phiD, D = z['phiD'].astype(np.int64), int(z['D'])
         eta_ = _Fr(0)
@@ -460,7 +462,9 @@ def main(name, classes, cert, outdir, depth=4):
             for m_ in (SY.swap_col, SY.flip_col):
                 mm_ = np.array([m_(x_) for x_ in range(64)])
                 assert np.array_equal(cplL[(mm_[la_] << 12) | (mm_[lb_] << 6) | mm_[ld_]], cplL), \
-                    'the coupling is not invariant under the letter symmetries'
+                    ('the coupling is not invariant under the letter symmetries (a vertex of the LP, e.g. from an interior-point '
+                     'solve with crossover: take the point from PDHG, whose iterates stay symmetric on the symmetric LP, '
+                     'or export without SYM)')
             del ab_, la_, lb_, ld_
         log(f'SYM: phi symmetrized, D {D}')
 

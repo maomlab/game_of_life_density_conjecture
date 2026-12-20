@@ -979,6 +979,9 @@ def unit_strip_bf_check(params: dict, outdir: Path, log) -> dict:
     env = dict(os.environ, PYTHONUNBUFFERED="1", DEPTH=str(params.get("depth", 4)))
     if params.get("words"):
         env["WORDS"] = params["words"]
+    env.pop("RECENCY", None)
+    if params.get("recency"):             # (2026-12-19, [CA] I.3) memory across deaths (strip_cascade_skel.scarred_cascade)
+        env["RECENCY"] = str(params["recency"])
     if params.get("forbid"):              # (2026-12-16) D_w pruning (search/strip_forbid.py)
         env["FORBID"] = str(int(params["forbid"]))
         if params.get("forbid_split"):
@@ -1158,6 +1161,14 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
     env.pop("WORDS", None)
     if params.get("words"):
         env["WORDS"] = params["words"]
+    for k_ in ("FORBID", "FORBID_SPLIT", "RECENCY"):
+        env.pop(k_, None)
+    if params.get("forbid"):                 # (2026-12-19) an eta = 0 certificate of a pruned skeleton (strip-union
+        env["FORBID"] = str(int(params["forbid"]))   # forbid/forbid_split); bound certificates carry these fields
+        if params.get("forbid_split"):
+            env["FORBID_SPLIT"] = "1"
+    if params.get("recency"):                # (2026-12-19, [CA] I.3) memory across deaths
+        env["RECENCY"] = str(params["recency"])
     for flag in ("FAST", "SYM"):             # (2026-12-11) GolDensity/StripCheck3, GolDensity/StripSym
         env.pop(flag, None)
         if params.get(flag.lower()):
@@ -1266,6 +1277,9 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
         env["SKIP_CARRY"] = "1"
     if params.get("words"):               # Aho-Corasick word automaton factor (R.2: {5555, aaaa} removes 0db6d's fake)
         env["WORDS"] = params["words"]
+    env.pop("RECENCY", None)
+    if params.get("recency"):             # (2026-12-19, [CA] I.3) memory across deaths (strip_cascade_skel.scarred_cascade)
+        env["RECENCY"] = str(params["recency"])
     if params.get("forbid"):              # (2026-12-16, [CA] I.1) D_w pruning on all windows (search/strip_forbid.py)
         env["FORBID"] = str(int(params["forbid"]))
         if params.get("forbid_split"):

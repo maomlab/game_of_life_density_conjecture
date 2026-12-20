@@ -156,6 +156,8 @@ def main():
             os.environ['NO_NEST'] = '1'
     if coupled and 'words' in z.files and str(z['words']):
         os.environ['WORDS'] = str(z['words'])
+    if 'recency' in z.files and str(z['recency']):
+        os.environ['RECENCY'] = str(z['recency'])     # (2026-12-19) memory across deaths, as the certificate's
     if 'forbid' in z.files and int(z['forbid']):
         os.environ['FORBID'] = str(int(z['forbid']))
         if 'forbid_split' in z.files and int(z['forbid_split']):

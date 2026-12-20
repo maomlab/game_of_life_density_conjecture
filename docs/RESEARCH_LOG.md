@@ -4321,3 +4321,16 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   η = 0.0037359 (dual mass: 69 0.952, G minus 69 0.048).
 - **Unit `189` cancelled** after the 69 + top 24 (0.0037359) and part of the 69 + top 14 (~0.0047–0.0050), to
   start unit `193` (memory across deaths on all windows). `results/strip-cascade-S69gx-f6-d3/NOTE.md`.
+- **Memory across deaths through the exact pipeline** (`RECENCY` read by every cascade builder via
+  `strip_cascade_skel.recency_from_env`; recorded in bound certificates as `recency` and read back by
+  `strip_bf_implicit.py` and `strip_lean_export3.py`; a `recency` parameter for the strip-union,
+  strip-bf-implicit and strip-lean-export kinds, which now also pass `forbid`/`forbid_split`). Tests:
+  - η = 0: G minus 69, own cascade × 6:1:none × split D_6, depth 3, SYM + LEAN_FOLD + eps3: cascade K 3 414
+    (1 440 without), exact η = 0; `implicit_bf` with the memory CERTIFIED (15 sweeps); without it the
+    skeleton does not match (control).
+  - Bound: G's windows, depth 1, the 69's cascade × 6:1:none × split D_5 × the last four stripe letters:
+    **η = 2/145 = the 69's own value** (without the memory 0.0138237); exact bound 231411/2²⁴, `implicit_bf`
+    from the certificate's fields CERTIFIED (35 sweeps); Lean export (FAST, SYM, STREAM) and build:
+    `Grc1_density` and `Grc1F_sound` with standard axioms only (test modules removed).
+  - The SYM export needs a symmetric coupling: a point from the interior-point solver with crossover is a
+    vertex and is not (export refused); PDHG's iterates stay symmetric (the cluster's method).

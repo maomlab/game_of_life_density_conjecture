@@ -107,11 +107,9 @@ def build(depth, extra, names, du=None, dd=None, t0=None):
         if os.environ.get('CASCADE'):
             # (2026-12-14) the cascade: every depth 1..du, total and nested restarts (search/strip_cascade_skel.py)
             from strip_cascade_skel import cascade_skeleton
-            rec_ = None
-            if os.environ.get('RECENCY'):
-                # (2026-12-19, [CA] I.3) memory across deaths: RECENCY=L[:J[:label]] (strip_cascade_skel.scarred_cascade)
-                f_ = os.environ['RECENCY'].split(':')
-                rec_ = (int(f_[0]), int(f_[1]) if len(f_) > 1 else 1, f_[2] if len(f_) > 2 else 'none')
+            # (2026-12-19, [CA] I.3) memory across deaths: RECENCY=L[:J[:label]] (strip_cascade_skel.scarred_cascade)
+            from strip_cascade_skel import recency_from_env
+            rec_ = recency_from_env()
             sk = cascade_skeleton(Wsk, W, du, nested=not os.environ.get('NO_NEST'), log=lambda m: print(m, flush=True),
                                   recency=rec_)
             if rec_:
