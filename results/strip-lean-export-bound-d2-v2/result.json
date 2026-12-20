@@ -1,0 +1,60 @@
+{
+ "unit": {
+  "id": "strip-lean-export-bound-d2-v2",
+  "kind": "strip-lean-export",
+  "why": "(2026-12-19) Unit 185 again, with the exporter fix (set_option maxRecDepth on the long list literals: unit 190 failed at StripBnd2First). Regenerates GolDensity/StripBnd2* and the manifest in the checkout; then resubmit unit 190 (lean-all-Bnd2, which a failed build no longer marks complete). Built locally end to end on 2026-12-19: every module, period2_density_Bnd2 with standard axioms only. (2026-12-19, V.1) The Lean export of unit 184's depth-2 certified bound (the 69's coupled cascade x split D_5 x the last four stripe letters, all 3 103 classes): the certificate modules with the coupled orbit checker (sym) from implicit_bf's fixed point (stream), the pruning soundness (StripBnd2F*: SimCert of D_5^up against the constant automaton, ProdCert of the skeleton), and with all_adm the theorem period2_density_Bnd2: every period-2 configuration has phase-averaged density at most 1/2 + eta/2 + eps. Submit after unit 184 has written all_d2_f5w5_split_bound.npz and it passed implicit_bf; then lean-blocks units on the manifest. The prefix must not end in 's' (macOS: StripXsBlk0 = StripXSBlk0).",
+  "params": {
+   "name": "Bnd2",
+   "classes": "hpc/units/data/all_admissible_3103.json",
+   "cert": "runs:strip-cascade-S69-all-f5w-bound-split/all_d2_f5w5_split_bound.npz",
+   "cascade_classes": "hpc/units/data/S69_classes.json",
+   "sym": true,
+   "stream": true,
+   "all_adm": true,
+   "depth": 2,
+   "threads": 16,
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797735785.0,
+   "_job_seconds": 7197.773897647858
+  },
+  "resources": {
+   "partition": "standard",
+   "cpus": 16,
+   "mem_gb": 120,
+   "hours": 12
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-20T01:03:07Z",
+  "slurm_job": "28372662",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "471f216fa6f20c71c5ae4b640dd940b103cf53bf",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124"
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "steps": [
+   {
+    "step": "export",
+    "ok": true,
+    "seconds": 11
+   }
+  ],
+  "all_ok": true,
+  "manifest": "GolDensity/StripBnd2.manifest.json",
+  "n_shards": 2,
+  "n_blocks": 47,
+  "source_gb": 0.04
+ },
+ "seconds": 14.260032653808594
+}

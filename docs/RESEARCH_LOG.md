@@ -4312,3 +4312,10 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - On the cluster, the generated modules of unit `185` predate the fix and both `185` and `190` were recorded
   complete; **`185b`** (new id) regenerates them, and `190` reruns on resubmission: a failed lean-blocks unit
   is no longer complete (`units._complete`: all modules and the audit ok).
+- Unit `185b` regenerated the export (14 s). The resubmitted `190` (commit 471f216) still said "already
+  complete": the runner read the stored `complete` flag instead of recomputing it. Now recomputed for every
+  previous result (`units._previous_result`); of all synced runs only `lean-all-Bnd2` changes. Resubmit `190`.
+- **Unit `191` job 1, memory across deaths 6:1:none** (columns since the last depth-1 restart, to 6; +17 %
+  edges) on G's windows at depth 3 with D_6: **η = 0.0045789** (none 0.0054825; own 0.0032255): 40 % of
+  G's excess removed without naming a class. **Unit `189` job 1**, the 69 + top 24 burst classes:
+  η = 0.0037359 (dual mass: 69 0.952, G minus 69 0.048).

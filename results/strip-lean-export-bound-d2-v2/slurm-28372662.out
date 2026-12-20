@@ -1,0 +1,8 @@
+host lh2500.arc-ts.umich.edu; job 28372662; commit 471f216fa6f20c71c5ae4b640dd940b103cf53bf; started 2026-12-20T01:03:05Z
+[       0s] unit strip-lean-export-bound-d2-v2 (strip-lean-export) started
+[       0s] job deadline in 2.0 h
+[      14s] export: exit 0 (11s)
+[      14s] manifest GolDensity/StripBnd2.manifest.json: 2 shards, 47 block files, 0.04 GB of source
+[      14s] unit finished: ok = True, complete = True (14s)
+ok
+unit state: complete (exit code 0); finished 2026-12-20T01:03:22Z

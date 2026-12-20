@@ -1700,7 +1700,9 @@ def _previous_result(unit: dict, out: Path) -> dict | None:
         return None
     if _public(prev.get("unit", {})).get("params") != _public(unit)["params"] or prev["unit"].get("kind") != unit["kind"]:
         return None
-    if prev.get("ok") and "complete" not in prev:          # results written before 2026-11-25
+    if prev.get("ok"):
+        # recomputed, not read: results written before 2026-11-25 have no flag, and the rule can change
+        # (2026-12-19: a failed lean-blocks unit was stored complete, so its resubmission did nothing)
         prev["complete"] = _complete(unit, prev.get("outcome", {}))
     return prev
 
