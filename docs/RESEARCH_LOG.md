@@ -4319,3 +4319,5 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   edges) on G's windows at depth 3 with D_6: **η = 0.0045789** (none 0.0054825; own 0.0032255): 40 % of
   G's excess removed without naming a class. **Unit `189` job 1**, the 69 + top 24 burst classes:
   η = 0.0037359 (dual mass: 69 0.952, G minus 69 0.048).
+- **Unit `189` cancelled** after the 69 + top 24 (0.0037359) and part of the 69 + top 14 (~0.0047–0.0050), to
+  start unit `193` (memory across deaths on all windows). `results/strip-cascade-S69gx-f6-d3/NOTE.md`.
