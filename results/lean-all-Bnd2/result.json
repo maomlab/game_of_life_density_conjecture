@@ -1,0 +1,361 @@
+{
+ "unit": {
+  "id": "lean-all-Bnd2",
+  "kind": "lean-blocks",
+  "why": "(2026-12-19, V.1) Kernel-check unit 185's export of unit 184's depth-2 certified bound and audit the axioms of StripRegular.period2_density_Bnd2: every period-2 configuration has phase-averaged density at most 1/2 + eta/2 (+ eps), eta = 212417/2^24 (density <= 0.506330520; Lean so far 0.50825). Small: 2 shards, 47 block files, 0.04 GB of source (3.3 M orbit edges on 237 k vertex representatives; pruning soundness 18 986 simulation states), so the whole chain (shards, pre, blocks, tops, axiom audit) runs in one unit. Needs unit 185's generated modules in the cluster checkout (GolDensity/StripBnd2*).",
+  "params": {
+   "manifest": "GolDensity/StripBnd2.manifest.json",
+   "jobs": 12,
+   "threads": 1,
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797757746.0,
+   "_job_seconds": 28798.879861831665
+  },
+  "resources": {
+   "partition": "standard",
+   "cpus": 12,
+   "mem_gb": 150,
+   "hours": 8,
+   "image": "lean"
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.12.3",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.39",
+  "numpy": "2.5.5",
+  "time_utc": "2026-12-20T01:09:07Z",
+  "slurm_job": "28372682",
+  "container": null,
+  "code_source": "checkout",
+  "image_commit": "63061457b2bd590416f8ce15c5d4a5bf7e8716ff",
+  "git_commit": "a5214f77b51a69635f8d4446382daa256e7d8ee6",
+  "git_dirty": null,
+  "highs": "1.16.1"
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "modules": [
+   {
+    "module": "GolDensity.StripBnd2D1",
+    "ok": true,
+    "seconds": 548,
+    "peak_gb": 6.6
+   },
+   {
+    "module": "GolDensity.StripBnd2D0",
+    "ok": true,
+    "seconds": 639,
+    "peak_gb": 7.1
+   },
+   {
+    "module": "GolDensity.StripBnd2",
+    "ok": true,
+    "seconds": 491,
+    "peak_gb": 23.9
+   },
+   {
+    "module": "GolDensity.StripBnd2FData",
+    "ok": true,
+    "seconds": 358,
+    "peak_gb": 17.0
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk2",
+    "ok": true,
+    "seconds": 508,
+    "peak_gb": 9.2
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk0",
+    "ok": true,
+    "seconds": 514,
+    "peak_gb": 9.4
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk3",
+    "ok": true,
+    "seconds": 520,
+    "peak_gb": 8.8
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk9",
+    "ok": true,
+    "seconds": 521,
+    "peak_gb": 9.4
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk8",
+    "ok": true,
+    "seconds": 521,
+    "peak_gb": 8.8
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk6",
+    "ok": true,
+    "seconds": 527,
+    "peak_gb": 8.8
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk5",
+    "ok": true,
+    "seconds": 530,
+    "peak_gb": 10.5
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk4",
+    "ok": true,
+    "seconds": 534,
+    "peak_gb": 10.6
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk7",
+    "ok": true,
+    "seconds": 558,
+    "peak_gb": 10.3
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk1",
+    "ok": true,
+    "seconds": 575,
+    "peak_gb": 11.5
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk10",
+    "ok": true,
+    "seconds": 579,
+    "peak_gb": 11.1
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk11",
+    "ok": true,
+    "seconds": 619,
+    "peak_gb": 12.6
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk19",
+    "ok": true,
+    "seconds": 442,
+    "peak_gb": 9.3
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk16",
+    "ok": true,
+    "seconds": 466,
+    "peak_gb": 8.7
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk14",
+    "ok": true,
+    "seconds": 468,
+    "peak_gb": 8.9
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk13",
+    "ok": true,
+    "seconds": 494,
+    "peak_gb": 10.3
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk12",
+    "ok": true,
+    "seconds": 503,
+    "peak_gb": 10.1
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk20",
+    "ok": true,
+    "seconds": 493,
+    "peak_gb": 10.4
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk23",
+    "ok": true,
+    "seconds": 438,
+    "peak_gb": 11.7
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk15",
+    "ok": true,
+    "seconds": 537,
+    "peak_gb": 13.0
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk17",
+    "ok": true,
+    "seconds": 539,
+    "peak_gb": 12.9
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk21",
+    "ok": true,
+    "seconds": 530,
+    "peak_gb": 14.0
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk22",
+    "ok": true,
+    "seconds": 554,
+    "peak_gb": 13.0
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk18",
+    "ok": true,
+    "seconds": 680,
+    "peak_gb": 14.2
+   },
+   {
+    "module": "GolDensity.StripBnd2SBlk2",
+    "ok": true,
+    "seconds": 287,
+    "peak_gb": 8.1
+   },
+   {
+    "module": "GolDensity.StripBnd2SBlk1",
+    "ok": true,
+    "seconds": 320,
+    "peak_gb": 8.8
+   },
+   {
+    "module": "GolDensity.StripBnd2SBlk0",
+    "ok": true,
+    "seconds": 332,
+    "peak_gb": 8.8
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk25",
+    "ok": true,
+    "seconds": 482,
+    "peak_gb": 11.9
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk24",
+    "ok": true,
+    "seconds": 518,
+    "peak_gb": 15.0
+   },
+   {
+    "module": "GolDensity.StripBnd2BlkW1",
+    "ok": true,
+    "seconds": 404,
+    "peak_gb": 8.3
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk26",
+    "ok": true,
+    "seconds": 523,
+    "peak_gb": 15.0
+   },
+   {
+    "module": "GolDensity.StripBnd2BlkW0",
+    "ok": true,
+    "seconds": 450,
+    "peak_gb": 8.4
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk27",
+    "ok": true,
+    "seconds": 525,
+    "peak_gb": 16.1
+   },
+   {
+    "module": "GolDensity.StripBnd2BlkW2",
+    "ok": true,
+    "seconds": 440,
+    "peak_gb": 9.0
+   },
+   {
+    "module": "GolDensity.StripBnd2BlkW3",
+    "ok": true,
+    "seconds": 438,
+    "peak_gb": 8.7
+   },
+   {
+    "module": "GolDensity.StripBnd2Blk28",
+    "ok": true,
+    "seconds": 656,
+    "peak_gb": 16.1
+   },
+   {
+    "module": "GolDensity.StripBnd2FBlk1",
+    "ok": true,
+    "seconds": 330,
+    "peak_gb": 9.7
+   },
+   {
+    "module": "GolDensity.StripBnd2FBlk2",
+    "ok": true,
+    "seconds": 292,
+    "peak_gb": 9.3
+   },
+   {
+    "module": "GolDensity.StripBnd2Adm2",
+    "ok": true,
+    "seconds": 581,
+    "peak_gb": 14.1
+   },
+   {
+    "module": "GolDensity.StripBnd2Adm1",
+    "ok": true,
+    "seconds": 624,
+    "peak_gb": 14.1
+   },
+   {
+    "module": "GolDensity.StripBnd2Adm7",
+    "ok": true,
+    "seconds": 490,
+    "peak_gb": 13.9
+   },
+   {
+    "module": "GolDensity.StripBnd2FBlk0",
+    "ok": true,
+    "seconds": 490,
+    "peak_gb": 14.0
+   },
+   {
+    "module": "GolDensity.StripBnd2Adm0",
+    "ok": true,
+    "seconds": 678,
+    "peak_gb": 14.1
+   },
+   {
+    "module": "GolDensity.StripBnd2Adm3",
+    "ok": true,
+    "seconds": 575,
+    "peak_gb": 13.9
+   },
+   {
+    "module": "GolDensity.StripBnd2Adm6",
+    "ok": true,
+    "seconds": 545,
+    "peak_gb": 14.1
+   },
+   {
+    "module": "GolDensity.StripBnd2Adm5",
+    "ok": true,
+    "seconds": 558,
+    "peak_gb": 14.3
+   },
+   {
+    "module": "GolDensity.StripBnd2Adm4",
+    "ok": true,
+    "seconds": 630,
+    "peak_gb": 14.3
+   }
+  ],
+  "blocks_ok": true,
+  "all_ok": true,
+  "audit": {
+   "ok": true,
+   "lines": [
+    "'StripRegular.period2_density_Bnd2' depends on axioms: [propext, Classical.choice, Quot.sound]"
+   ],
+   "nonstandard": []
+  }
+ },
+ "earlier_runs": 1,
+ "seconds_all_runs": 5604.033065319061,
+ "seconds": 3998.5237617492676
+}

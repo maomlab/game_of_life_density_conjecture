@@ -47,7 +47,7 @@ most 1/2.
       density − 1/2 = (#S − #D) / (2 · #cells),
 
   so the period-2 conjecture says that **stators are asymptotically no more frequent than dead
-  cells.** Period 2 is proved ≤ 0.50825 (Lean).
+  cells.** Period 2 is proved ≤ 0.506330520 (Lean, `period2_density_Bnd2`, 2026-12-19; before: 0.50825).
 
 **The route** ([OS], [SR fig:map]). A regular strip certificate with slack η = 0 on *all* admissible
 pair windows (44 919 codes in 3 103 classes) proves the period-2 conjecture. A certificate on a
@@ -67,6 +67,7 @@ Everything marked Lean is checked with the standard axioms only (`docs/lean.md`,
 |---|---|
 | density ≤ 1/2 | still lifes; period 3; translations of length ≤ √17; several period-2 families; oscillators reappearing translated after ≤ 2 generations (except pure period 2) |
 | density ≤ 0.5089 / ≤ 0.50825 | every oscillator / every period-2 oscillator |
+| **density ≤ 1/2 + 212417/2²⁵ ≈ 0.506330520** (`StripRegular.period2_density_Bnd2`, phase-averaged, every period-2 configuration; 2026-12-19) | every period-2 configuration: the 69's coupled cascade × split D_5 × stripe memory on all 3 103 classes at depth 2 (units `184`, `185b`, `190`; kernel-checked on the cluster and locally) |
 | single phase of period 2 ≤ 8/15 (sharp); a phase of density 22/29 exists | Elkies' second and third questions |
 | thin windows 3×k are exact as k → ∞; coupled thin certificates are sound | the window-certificate machinery |
 | **HB for still lifes** (`stillLife_half_boundary`): 2(#S − #D)(Q) ≤ \|∂Q\| for every finite Q, sharp | an isoperimetric Elkies theorem |
@@ -879,7 +880,7 @@ proximity spectrum is short.
     | Y.1 | separation orders of every decoded floor fake | [CA q:sepgrowth] | ◐ depth 1: 4–5 |
     | Y.2 | domino coupling, tall strips, proxy depth 0 | pair-level rotation consistency | ☐ deferred |
     | Y.3 | Peierls dual at small β on the proxy | cheapest defect geometries | ☐ deferred |
-    | V.1 | certified general bound, `implicit_bf`, Lean | a better bound in Lean | ◐ **depth 2 in Lean: `period2_density_Bnd2`, density ≤ 0.506330520** (built and audited locally 2026-12-19, standard axioms; cluster record `185b` + `190`); depth 3 (`184`, ≈ 0.5059) next |
+    | V.1 | certified general bound, `implicit_bf`, Lean | a better bound in Lean | ◐ **depth 2 in Lean: `period2_density_Bnd2`, density ≤ 0.506330520** (2026-12-19, standard axioms; cluster `185b` + `190`: 51 modules in 67 min, peak 24 GB; locally too); next from the depth-3 D_6 setup with memory (≈ 0.0099 → ≈ 0.505 or below), not `184`'s D_5 × W7 (≈ 0.5059) |
 | V.4 | Lean soundness of forbidden-factor pruning | pruned certificates in Lean | ☑ 2026-12-19: SimCert of D_w^up + ProdCert of the split skeleton (`search/strip_lean_forbid_sound.py`), standard axioms |
     | V.2 | certify every new best all-window point by `X0=` | a bound ladder | ☐ |
     | V.3 | the strip-sector section into the paper | write-up debt | ◐ draft `paper/drafts/strip_sectors_section.tex` |
@@ -912,7 +913,7 @@ generates the script; the user submits it).
 | `188_strip_cascade_S69_all_d4_f6_exact` | cancelled (187 stopped); resubmit only with a cascade that closes G | (gpu, 450 GB) | if `186` closes the depth-3 gap (best after `187` certifies): **the proof attempt** |
 | `189_strip_cascade_S69gx_f6_d3` | running (submitted 2026-12-19) | the 69 + top 14/24 of G's burst classes, and G's cascade, × D_6 on G's windows at depth 3 (the 69's: 0.0054825, own 0.0032) |
 | `185b_strip_lean_export_bound_d2_v2` | ☑ exported again (14 s) | |
-| `190_lean_all_Bnd2` | running again (resubmitted 2026-12-19 after `185b` and the runner fix) | kernel check and axiom audit of `period2_density_Bnd2` (built locally: standard axioms) |
+| `190_lean_all_Bnd2` | ☑ **all 51 modules, axiom audit standard** (third job, 67 min) | `period2_density_Bnd2`: density ≤ 0.506330520 |
 | `191_strip_cascade_S69_scar_f6_d3` | running | 6:1:none **0.0045789** (none 0.0054825); 6:3:j, 10:1:none, 6:1:run1 next |
 | `192_strip_cascade_scar_own_gx_d3` | written 2026-12-19 (gpu, 120 GB, 10 h) | **submit**: own windows with and without memory; burst classes + memory on G's windows |
 | `193_strip_cascade_S69_all_scar_f6_d3` | written 2026-12-19 (gpu, 300 GB, 24 h) | **submit**: memory across deaths on all windows at depth 3 (without ~0.00985) |

@@ -1,0 +1,10 @@
+host lh2500.arc-ts.umich.edu; job 28372234; commit 9f2d9682d9910fbea1c21f5cccc67a085c54f44a; started 2026-12-19T22:52:50Z
+[       0s] unit lean-all-Bnd2 (lean-blocks) started
+[       0s] job deadline in 8.0 h
+[       0s] 0 data shards built earlier, 2 to build, 12 at a time
+[     548s] GolDensity.StripBnd2D1: ok, 548 s, 6.6 GB peak
+[     639s] GolDensity.StripBnd2D0: ok, 639 s, 7.1 GB peak
+[    1605s] GolDensity.StripBnd2: FAILED, 966 s, 23.8 GB peak
+[    1606s] unit finished: ok = True, complete = True (1606s)
+ok
+unit state: complete (exit code 0); finished 2026-12-19T23:19:36Z

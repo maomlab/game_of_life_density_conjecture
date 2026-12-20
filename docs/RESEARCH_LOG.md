@@ -4354,3 +4354,10 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **`RECENCY=L:J:label:P`**: past L the counter runs on modulo P (`scarred_cascade(P=)`); checked on 60 000
   random steps against the columns since the restart (P = 1, 2, 4: no mismatch). At depth 1 on G's windows
   (D_5) the memory alone already gives the own value 2/145, so the test needs depth 3: unit `195`.
+- **Unit `190` (lean-all-Bnd2) ☑ on the cluster**: after `185b`'s regenerated export and the runner fix, every
+  module built (51; blocks 280–680 s, peak 24 GB at `StripBnd2`), and the axiom audit: `StripRegular.
+  period2_density_Bnd2` depends on [propext, Classical.choice, Quot.sound]. **Every period-2 configuration has
+  phase-averaged density ≤ 1/2 + 212417/2²⁵ ≈ 0.506330520**, kernel-checked (previous Lean bound 0.50825).
+- Unit `191` job 2 (6:3:j: counter after restarts at any depth, labelled by the depth): settling at
+  0.0043138 / 0.0043152 (KKT 1.4·10⁻⁶), against 0.0045789 for 6:1:none: labels and shallower restarts add
+  ~0.0003.

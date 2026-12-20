@@ -1,0 +1,62 @@
+host lh2500.arc-ts.umich.edu; job 28372682; commit a5214f77b51a69635f8d4446382daa256e7d8ee6; started 2026-12-20T01:09:06Z
+[       0s] unit lean-all-Bnd2 (lean-blocks) started
+[       0s] job deadline in 8.0 h
+[       0s] an earlier run of this unit is in the directory; its finished parts are kept
+[       0s] 2 data shards built earlier, 0 to build, 12 at a time
+[     491s] GolDensity.StripBnd2: ok, 491 s, 23.9 GB peak
+[     848s] GolDensity.StripBnd2FData: ok, 358 s, 17.0 GB peak
+[     848s] 0 blocks built earlier, 47 to build, 12 at a time
+[    1356s] GolDensity.StripBnd2Blk2: ok, 508 s, 9.2 GB peak
+[    1363s] GolDensity.StripBnd2Blk0: ok, 514 s, 9.4 GB peak
+[    1369s] GolDensity.StripBnd2Blk3: ok, 520 s, 8.8 GB peak
+[    1369s] GolDensity.StripBnd2Blk9: ok, 521 s, 9.4 GB peak
+[    1369s] GolDensity.StripBnd2Blk8: ok, 521 s, 8.8 GB peak
+[    1376s] GolDensity.StripBnd2Blk6: ok, 527 s, 8.8 GB peak
+[    1379s] GolDensity.StripBnd2Blk5: ok, 530 s, 10.5 GB peak
+[    1382s] GolDensity.StripBnd2Blk4: ok, 534 s, 10.6 GB peak
+[    1406s] GolDensity.StripBnd2Blk7: ok, 558 s, 10.3 GB peak
+[    1423s] GolDensity.StripBnd2Blk1: ok, 575 s, 11.5 GB peak
+[    1427s] GolDensity.StripBnd2Blk10: ok, 579 s, 11.1 GB peak
+[    1468s] GolDensity.StripBnd2Blk11: ok, 619 s, 12.6 GB peak
+[    1824s] GolDensity.StripBnd2Blk19: ok, 442 s, 9.3 GB peak
+[    1835s] GolDensity.StripBnd2Blk16: ok, 466 s, 8.7 GB peak
+[    1837s] GolDensity.StripBnd2Blk14: ok, 468 s, 8.9 GB peak
+[    1857s] GolDensity.StripBnd2Blk13: ok, 494 s, 10.3 GB peak
+[    1859s] GolDensity.StripBnd2Blk12: ok, 503 s, 10.1 GB peak
+[    1900s] GolDensity.StripBnd2Blk20: ok, 493 s, 10.4 GB peak
+[    1906s] GolDensity.StripBnd2Blk23: ok, 438 s, 11.7 GB peak
+[    1906s] GolDensity.StripBnd2Blk15: ok, 537 s, 13.0 GB peak
+[    1915s] GolDensity.StripBnd2Blk17: ok, 539 s, 12.9 GB peak
+[    1952s] GolDensity.StripBnd2Blk21: ok, 530 s, 14.0 GB peak
+[    1980s] GolDensity.StripBnd2Blk22: ok, 554 s, 13.0 GB peak
+[    2059s] GolDensity.StripBnd2Blk18: ok, 680 s, 14.2 GB peak
+[    2193s] GolDensity.StripBnd2SBlk2: ok, 287 s, 8.1 GB peak
+[    2226s] GolDensity.StripBnd2SBlk1: ok, 320 s, 8.8 GB peak
+[    2232s] GolDensity.StripBnd2SBlk0: ok, 332 s, 8.8 GB peak
+[    2317s] GolDensity.StripBnd2Blk25: ok, 482 s, 11.9 GB peak
+[    2342s] GolDensity.StripBnd2Blk24: ok, 518 s, 15.0 GB peak
+[    2357s] GolDensity.StripBnd2BlkW1: ok, 404 s, 8.3 GB peak
+[    2360s] GolDensity.StripBnd2Blk26: ok, 523 s, 15.0 GB peak
+[    2365s] GolDensity.StripBnd2BlkW0: ok, 450 s, 8.4 GB peak
+[    2381s] GolDensity.StripBnd2Blk27: ok, 525 s, 16.1 GB peak
+[    2421s] GolDensity.StripBnd2BlkW2: ok, 440 s, 9.0 GB peak
+[    2497s] GolDensity.StripBnd2BlkW3: ok, 438 s, 8.7 GB peak
+[    2515s] GolDensity.StripBnd2Blk28: ok, 656 s, 16.1 GB peak
+[    2751s] GolDensity.StripBnd2FBlk1: ok, 330 s, 9.7 GB peak
+[    2788s] GolDensity.StripBnd2FBlk2: ok, 292 s, 9.3 GB peak
+[    2813s] GolDensity.StripBnd2Adm2: ok, 581 s, 14.1 GB peak
+[    2850s] GolDensity.StripBnd2Adm1: ok, 624 s, 14.1 GB peak
+[    2855s] GolDensity.StripBnd2Adm7: ok, 490 s, 13.9 GB peak
+[    2871s] GolDensity.StripBnd2FBlk0: ok, 490 s, 14.0 GB peak
+[    2871s] GolDensity.StripBnd2Adm0: ok, 678 s, 14.1 GB peak
+[    2892s] GolDensity.StripBnd2Adm3: ok, 575 s, 13.9 GB peak
+[    2904s] GolDensity.StripBnd2Adm6: ok, 545 s, 14.1 GB peak
+[    2915s] GolDensity.StripBnd2Adm5: ok, 558 s, 14.3 GB peak
+[    2971s] GolDensity.StripBnd2Adm4: ok, 630 s, 14.3 GB peak
+[    3254s] GolDensity.StripBnd2Edges: ok, 282 s, 6.9 GB peak
+[    3539s] GolDensity.StripBnd2FSound: ok, 285 s, 6.9 GB peak
+[    3893s] GolDensity.StripBnd2Final: ok, 355 s, 6.9 GB peak
+[    3999s] axiom audit: {'ok': True, 'lines': ["'StripRegular.period2_density_Bnd2' depends on axioms: [propext, Classical.choice, Quot.sound]"], 'nonstandard': []}
+[    3999s] unit finished: ok = True, complete = True (3999s)
+ok
+unit state: complete (exit code 0); finished 2026-12-20T02:15:46Z
