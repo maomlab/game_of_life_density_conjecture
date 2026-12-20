@@ -915,10 +915,10 @@ generates the script; the user submits it).
 | `185b_strip_lean_export_bound_d2_v2` | ☑ exported again (14 s) | |
 | `190_lean_all_Bnd2` | ☑ **all 51 modules, axiom audit standard** (third job, 67 min) | `period2_density_Bnd2`: density ≤ 0.506330520 |
 | `191_strip_cascade_S69_scar_f6_d3` | running | 6:1:none **0.0045789** (none 0.0054825); 6:3:j, 10:1:none, 6:1:run1 next |
-| `192_strip_cascade_scar_own_gx_d3` | written 2026-12-19 (gpu, 120 GB, 10 h) | **submit**: own windows with and without memory; burst classes + memory on G's windows |
+| `192_strip_cascade_scar_own_gx_d3` | cancelled before it started (2026-12-19), for `195` | own windows ± memory; burst classes + memory on G's windows (rerun if needed) |
 | `193_strip_cascade_S69_all_scar_f6_d3` | written 2026-12-19 (gpu, 300 GB, 24 h) | **submit**: memory across deaths on all windows at depth 3 (without ~0.00985) |
-| `194_strip_cascade_S69_G134_d4_f6_float` | written 2026-12-19 (gpu, 200 GB, 24 h) | **submit**: G's windows at depth 4, floating, with and without memory: does depth still lower G's excess? (110 M edges) |
-| `195_strip_cascade_S69_parity_f6_d3` | written 2026-12-19 (gpu, 150 GB, 16 h) | **submit first**: the memory counter kept modulo 2 / 4 past L on G's windows at depth 3 (lift screen 0.085 / 0.14), and mod 2 on own |
+| `194_strip_cascade_S69_G134_d4_f6_float` | submitted 2026-12-19 | G's windows at depth 4, floating, with and without memory: does depth still lower G's excess? (110 M edges) |
+| `195_strip_cascade_S69_parity_f6_d3` | submitted 2026-12-19 | first in the GPU queue: the memory counter kept modulo 2 / 4 past L on G's windows at depth 3 (lift screen 0.085 / 0.14), and mod 2 on own |
 | `183_strip_cascade_S69_all_f5w_bound` | running (submitted 2026-12-19) | **cancel**: superseded by `184` (same bounds, Lean-exportable) |
 | `184_strip_cascade_S69_all_f5w_bound_split` | written 2026-12-19 (gpu, 400 GB) | **submit**: the certified bounds with the split factor |
 | `185_strip_lean_export_bound_d2` | ☑ exported (47 block files, 0.04 GB) | `184`'s depth-2 bound (≤ 0.506330520) passed `implicit_bf`; then lean-blocks |
