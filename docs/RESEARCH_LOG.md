@@ -4361,3 +4361,17 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - Unit `191` job 2 (6:3:j: counter after restarts at any depth, labelled by the depth): settling at
   0.0043138 / 0.0043152 (KKT 1.4·10⁻⁶), against 0.0045789 for 6:1:none: labels and shallower restarts add
   ~0.0003.
+- **The lift screen does not rank factors.** A random binary label (not a function of the word) screens at
+  0.267, above every real candidate (parity 0.085; mod 3–12: 0.12–0.21, growing with the number of keys), so
+  the imbalance measures how finely the keys split, not what a factor removes. The calibrated version (re-weight
+  the fake's own cycles, lifted, to balance the refined keys and the coupling; its maximum would be a lower
+  bound on the refined η) is infeasible already for the memory that is known to remove 16 % (residual of the
+  old weights 0.045 against 0.0012): the LP replaces the fake's cycles, it does not re-weight them. So screens
+  only say "cannot help" (a balanced lift); the size of a factor's effect needs the LP (unit `195`).
+- **D.3 on unit 191's memory fake**: top and bottom word processes agree to sep ≤ 0.0002 for every word length
+  1–8, also right after restarts; D.2: 0.4 % of the mass on non-extendable cycles (least width 7), χ
+  contribution −0.0003. D.1: 70 % of the 69-window mass has no restart within 20 columns on either stream.
+  What separates the top and bottom processes is long-range: relative positions of events more than 8
+  columns apart (the phase of a run relative to a burst is one such statistic).
+- Depth 1 on G's windows with D_5: the memory counter alone, mod 2 and mod 4 all give the own value 2/145
+  (0.0137931); depth 1 cannot test the phase.
