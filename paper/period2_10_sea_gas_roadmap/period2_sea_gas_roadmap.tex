@@ -1,0 +1,1584 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\linespread{1.04}
+\setlength{\emergencystretch}{2.5em}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\LTcapwidth}{\textwidth}
+
+% ---------------------------------------------------------------- theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{fact*}{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{algorithm}[theorem]{Procedure}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{question}{Question}{Questions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\crefname{observation}{Observation}{Observations}
+\crefname{algorithm}{Procedure}{Procedures}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\st}[1]{\textup{[\emph{#1}]}}
+\newcommand{\OS}[1]{\textup{[OS~#1]}}
+\newcommand{\CR}[1]{\textup{[CR~#1]}}
+\newcommand{\SR}[1]{\textup{[SR~#1]}}
+\newcommand{\ST}[1]{\textup{[ST~#1]}}
+\newcommand{\BS}[1]{\textup{[BS~#1]}}
+\newcommand{\Ws}{W^\ast}
+\newcommand{\WS}[1]{\textup{[WS~#1]}}
+\newcommand{\Csc}{\mathcal{C}}
+\newcommand{\CA}[1]{\textup{[CA~#1]}}
+\newcommand{\W}{\mathcal{W}}
+\newcommand{\Al}{\mathcal{A}}
+\newcommand{\Lg}{\mathcal{L}}
+\newcommand{\Rs}{\mathcal{R}}
+\newcommand{\Co}{\mathsf{C}}
+\newcommand{\Gp}{G^{+}}
+\newcommand{\sea}{\mathrm{sea}}
+\newcommand{\ls}{\operatorname{ls}}
+\newcommand{\Ch}{\operatorname{Ch}}
+\newcommand{\tp}{\mathrm{top}}
+\newcommand{\bt}{\mathrm{bot}}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\Cyc}{\operatorname{Cyc}}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\Pp}{\Pi}
+\newcommand{\Pint}{\Pi^{\circ}}
+\newcommand{\Sk}{\mathcal{S}}
+\newcommand{\Fk}{\mathcal{F}}
+\newcommand{\ETA}{\eta^{*}}
+\newcommand{\toprow}{\operatorname{top}}
+\newcommand{\botrow}{\operatorname{bot}}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\relint}{relint}
+\DeclareMathOperator{\conv}{conv}
+
+
+\newcommand{\cls}[1]{\texttt{#1}}
+\definecolor{done}{RGB}{214,238,214}
+\definecolor{part}{RGB}{252,236,200}
+\definecolor{open}{RGB}{245,245,245}
+\definecolor{tight}{RGB}{200,40,40}
+
+\title{\textbf{The sea and the gas}\\[5pt]
+\large What still blocks the period-two density conjecture,\\ and a programme of additive certificates to close it}
+\author{Matthew J. O'Meara\\[2pt]
+{\small Gilbert S. Omenn Department of Computational Medicine and Bioinformatics,}\\
+{\small University of Michigan, Ann Arbor, MI, USA}\\
+{\small Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA}\\
+{\small \href{mailto:maom@umich.edu}{maom@umich.edu}}}
+\date{21 December 2026\\[2pt] {\small Guidance note written against repository commit \code{3d067c2}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The period-two density conjecture says that a period-two configuration of Conway's Game of Life has density
+at most $\frac12$. The repository~\cite{GoLDC} attacks it with one linear program per finite automaton. A
+certificate with slack $\eta=0$ on all $3\,103$ classes of admissible windows would prove it. The best
+all-window value is now $\eta\approx0.0089$, at depth~3, and density $\le0.506331$ is proved in Lean. Five
+attempts at depth~4 ended without a certificate.
+
+This note separates the obstruction into two parts. The \emph{sea} consists of strips that read only
+ground-state material. The \emph{gas} consists of the short bursts of other windows that interrupt it. We
+argue for six steps.
+\begin{enumerate}[itemsep=1pt]
+\item \textbf{Test the sea first.} On a larger window set the core's own strips meet run pairs that never
+occur when the core is read alone. If these carry a positive value at depth~4, memory across restarts cannot
+help, and pruning can help only by making such pairs unreachable (\cref{prop:seainv}). This would explain the
+failed depth-4 attempts, and it is a small LP.
+\item \textbf{Replace $\eta$ by a slope.} Once the sea is closed, the right number is the excess gained
+per non-sea window. It is finite, it is again an LP, it gives a theorem at every stage, and the conjecture
+at that skeleton is exactly ``slope $\le0$''. The value $\eta$ can fall merely because bursts get rarer; the
+slope cannot (\cref{thm:slope,thm:dilute}).
+\item \textbf{Stop adding short words and column counters.} Agreement of the top and bottom rows on all
+words of length $n$ bounds the excess only by about $1/n$ (\cref{thm:finiteglue}). Counters of vertical
+distance never help at all (\cref{prop:columns}).
+\item \textbf{Add three kinds of long-range information:} restarts from the longest live suffix, look-ahead
+to the next burst, and extension that tolerates bursts.
+\item \textbf{Add certificates instead of multiplying automata.} Different relaxations can share the
+frequencies of common patterns. Costs then add (\cref{thm:additive}). The first summand to try couples
+$3\times4$ patterns to their rotations. That tests something no present LP sees: bursts are as long along
+the columns as along the rows.
+\item \textbf{Prove finite closure conditionally.} Under a strict Peierls inequality only dilute fakes
+survive (\cref{thm:dilute}). We state what is missing for a full theorem (\cref{conj:closure}).
+\end{enumerate}
+The plan in \cref{sec:plan} gives tests, thresholds and stop rules. Nothing here was explored numerically.
+All values are quoted from the repository.
+\end{abstract}
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{The problem and the method in one page}\label{sec:method}
+
+A period-two configuration is a pair $(A,B)$ of subsets of $\Z^2$ with $F(A)=B$ and $F(B)=A$, where $F$ is
+Conway's rule. A cell is a \emph{stator} if it is live in both generations, \emph{dead} if it is live in
+neither, and a \emph{rotor} otherwise. Its excess $\chi$ is $+1$, $-1$ or $0$ respectively. Then
+\begin{equation}\label{eq:excess}
+\text{density}-\tfrac12=\frac{\#\text{stators}-\#\text{dead}}{2\,\#\text{cells}} .
+\end{equation}
+Elkies proved density $\le\frac12$ for still lifes and asked whether every oscillator has average density at
+most $\frac12$~\cite{Elkies}. For period two this says that stators are, on average, no more frequent than
+dead cells.
+
+The method reads a configuration three rows at a time. A strip inequality bounds the excess of the middle
+row by a potential of the upper row pair, minus the same potential of the lower row pair, plus a constant
+$\eta$ per column. Summed over all rows, the potentials telescope and the density is at most
+$\frac12+\frac\eta2$. The potential is computed by a finite automaton, the \emph{skeleton}. For a fixed
+skeleton, the least $\eta$ is a linear program, and its dual solutions are \emph{fakes}. A fake is a family of
+strips whose upper and lower row pairs look alike to the skeleton, although the strips may not stack into a
+configuration. Progress means choosing skeletons that see through the fakes.
+
+\subsection{Where things stand}\label{sec:stand}
+
+Commit \code{3d067c2} of 20 December 2026 reports the following. Classes are orbits of $3\times3$ windows in
+both generations. ``The 69'' is a core of 69 classes. $G$ is the set of the 134 known ground-state classes,
+those that occur at density $\frac12$.
+
+\paragraph{Proved in Lean.}
+\begin{itemize}
+\item Every period-two configuration has density at most $0.506330520$. This came from the 69's cascade with
+pruning and word memory at depth~2. The previous bound was $0.50825$.
+\item If all windows lie in the 165-class sector, which contains $G$, the density is at most $\frac12$.
+\item If no window lies in $G$, the density is at most $\frac12-\frac1{86}$.
+\end{itemize}
+
+\paragraph{Certified, not yet in Lean.}
+\begin{itemize}
+\item Density at most $0.505905658$, from depth~3.
+\item On the 69 classes alone, the cascade has $\eta=0$ exactly at depth~4 (unit~161).
+\end{itemize}
+
+\paragraph{Found since the last note~\cite{CA}.}
+\begin{itemize}
+\item \emph{Pruning works.} A sound automaton $D_w$ rejects row pairs that contain a word of width $w$ with
+no admissible row above or below. It lowered the all-window value at depth~3 from $0.0171$ to $0.0121$
+($w=5$) and $0.0098$ ($w=6$).
+\item \emph{Memory across restarts works.} A counter of columns since the last restart lowered it further, to
+about $0.0089$. On $G$'s windows it closes $40$--$65\,\%$ of the gap to the 69's own value.
+\item \emph{Depth~4 does not close.} On $G$'s windows, units 167, 181 and 187 found no point with $\eta=0$.
+On all windows, units 163 and 180 found none.
+\end{itemize}
+
+\paragraph{Queued or running.}
+\begin{itemize}
+\item Unit 194: $G$'s windows at depth~4, as a number rather than a yes or no.
+\item Unit 196: the next general bound, expected near $0.5043$.
+\item Unit 197: labelled memory. Unit 198: pruning with $w=7$ at depth~3.
+\end{itemize}
+
+\subsection{The short answer}\label{sec:short}
+
+The information approach is working, and it is now efficient enough to be a route
+(\cref{sec:efficiency}). Three things are missing.
+
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{A diagnosis of the depth-4 failures.} ``No $\eta=0$ point'' does not say why. The cheapest
+possible cause has not been tested. It lies in the sea, where none of the new factors acts
+(\cref{sec:sea}).
+\item \textbf{A target that cannot mislead.} At depth~4 the remaining problem is a dilute gas of bursts.
+Normalizing by bursts instead of by cells gives a number with a meaning (\cref{sec:gas}).
+\item \textbf{Information of a new kind.} The fakes that survive agree on all words up to length~8. What
+separates them is long-range or vertical. \Cref{sec:newinfo} proposes automata for the first and
+\cref{sec:additive} proposes extra certificates for the second.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw,rounded corners=2pt,align=center,inner sep=4pt,fill=white},
+  dec/.style={draw,diamond,aspect=2.5,align=center,inner sep=0.5pt,fill=blue!6},
+  arr/.style={-{Stealth[length=2.2mm]},thick}]
+\node[box,fill=blue!8] (q1) at (0,0) {Q.1: sea test at depth 4\\ (the 69's strips inside $G$'s product)};
+\node[dec] (d1) at (0,-1.9) {sea value\\ zero?};
+\node[box,fill=open] (alt) at (-5.0,-1.9) {change the core or the\\ restarts (Q.2, N.1), not the\\ local factors};
+\node[box,fill=blue!8] (q3) at (0,-3.9) {Q.3: slope $\Lambda$ on $G$'s windows, then on\\ all windows (a number for every factor)};
+\node[box,fill=part] (n) at (-4.4,-5.9) {N.1--N.4: new information\\ (live suffix, look-ahead,\\ burst-tolerant extension)};
+\node[box,fill=part] (u) at (4.4,-5.9) {U.1--U.4: added certificates\\ ($3\times4$ patterns and their\\ rotations; outside cascades)};
+\node[box,fill=blue!8] (scr) at (0,-5.9) {active-set\\ screening};
+\node[dec] (d2) at (0,-7.9) {slope\\ $\le0$?};
+\node[box,fill=done] (thm) at (0,-9.8) {exact certificates, independent check, Lean $\Rightarrow$ the conjecture (\cref{thm:assembly})};
+\node[box,fill=done] (v) at (5.0,-1.9) {V.1: bounds ladder\\ (unit 196, then 200)};
+\draw[arr] (q1) -- (d1);
+\draw[arr] (d1) -- node[above]{no} (alt);
+\draw[arr] (d1) -- node[right]{yes} (q3);
+\draw[arr] (alt.north) to[out=70,in=180] (q1.west);
+\draw[arr] (q3) -- (scr);
+\draw[arr] (n) -- (scr);
+\draw[arr] (u) -- (scr);
+\draw[arr] (scr) -- (d2);
+\draw[arr] (d2.west) to[out=180,in=-90] node[below left,pos=0.45]{no} (n.south);
+\draw[arr] (d2.east) to[out=0,in=-90] node[below right,pos=0.45]{no} (u.south);
+\draw[arr] (d2) -- node[right]{yes} (thm);
+\end{tikzpicture}
+\caption{The programme. The sea test comes first because it can invalidate every later depth-4 run with the
+same core. The slope then measures all candidate improvements on one scale.}
+\label{fig:tree}
+\end{figure}
+
+\subsection{How to read this note}
+
+\Cref{sec:setting} fixes definitions. \Cref{sec:evidence} assesses the evidence, including what it refuted
+in the previous note. \Cref{sec:sea,sec:gas} develop the sea and the gas. \Cref{sec:limits} proves two
+limits on cheap information. \Cref{sec:newinfo,sec:additive} give the new approaches.
+\Cref{sec:algorithms} covers algorithms and Lean. \Cref{sec:conj,sec:plan} list the conjectures and the
+plan. Proofs are in \cref{sec:proofs}. Earlier guidance notes are cited by the repository's labels, such as
+[CA] for~\cite{CA}. We suggest the label [SG] for this one. Plan items use the letters Q, N, U and O, which
+the repository has not used.
+
+% =====================================================================
+\section{Setting}\label{sec:setting}
+
+\subsection{Strips and total skeletons}
+
+A \emph{pair window} is a $3\times3$ block in both generations. It is \emph{admissible} if Conway's rule
+holds at its centre in both directions of time. There are $44\,919$ admissible windows, in $3\,103$ classes
+under the symmetries of the square and the exchange of generations. Let $\W$ be the set of all of them. Every
+window set below is a union of classes.
+
+\begin{itemize}
+\item A \emph{row pair} is two consecutive rows in both generations. Read column by column, it is a word over
+an alphabet $\Al$ of 16 letters.
+\item A \emph{strip} is three consecutive rows in both generations, a word over an alphabet $\Gamma$ of 64
+column letters. For $c\in\Gamma$ we write $\toprow c,\botrow c\in\Al$ for the letters of its upper and lower
+row pair.
+\item The \emph{windows of a strip} are those centred on its middle row. A \emph{$B$-strip} has all its
+windows in $B\subseteq\W$.
+\end{itemize}
+
+\begin{definition}[total skeleton, product graph]\label{def:skel}
+A \emph{total skeleton} $\Sk=(Q,q_0,\sigma)$ is a finite deterministic automaton on row-pair words with an
+everywhere defined transition function $\sigma:Q\times\Al\to Q$. Its \emph{product graph} $\Pp(\Sk,B)$ has
+vertices $(a,b,k,k')\in\Gamma^2\times Q^2$ and edges
+\[
+(a,b,k,k')\ \longrightarrow\ \big(b,c,\ \sigma(k,\toprow c),\ \sigma(k',\botrow c)\big)
+\qquad\text{for }(a,b,c)\in B .
+\]
+Here $k$ reads the upper row pair and $k'$ the lower one. Only vertices reachable from the start of a strip
+are kept. A pair $(k,g)\in Q\times\Al$ is a \emph{key}. The edge above uses the upper key $(k,\toprow c)$ and
+the lower key $(k',\botrow c)$.
+\end{definition}
+
+A \emph{coupled $\eta$-certificate} consists of a table $\varphi$ on keys, a potential $h$ on vertices, and a
+function $c$ on windows whose sum over every orbit of the eight symmetries of the square is zero. On every
+edge $e:s\to t$ with window $w=(a,b,c)$ it satisfies
+\begin{equation}\label{eq:edge}
+h(t)\ \ge\ h(s)+\chi(w)+\varphi(k,\toprow c)-\varphi(k',\botrow c)+c(w)-\eta .
+\end{equation}
+
+\begin{proposition}[soundness; repository, in Lean]\label{prop:sound}
+If a total skeleton has a coupled $\eta$-certificate on $\Pp(\Sk,\W)$, then every period-two configuration has
+phase-averaged density at most $\frac12+\frac\eta2$.
+\end{proposition}
+
+\subsection{Fakes}
+
+\begin{definition}[fake]\label{def:fake}
+A \emph{fake} on $\Pp(\Sk,B)$ is a nonnegative function $f$ on edges with three properties:
+\begin{enumerate}[label=(\alph*)]
+\item it is a circulation: inflow equals outflow at every vertex;
+\item it is \emph{key-balanced}: every key has the same total weight as an upper key and as a lower key;
+\item it is \emph{coupled}: windows in one orbit of the square's symmetries have equal weight.
+\end{enumerate}
+It is \emph{normalized} if its total weight is 1. Its \emph{value} is $v(f)=\sum_ef_e\,\chi(e)$.
+\end{definition}
+
+By LP duality the least $\eta$ of a certificate, written $\eta(\Sk,B)$, equals the largest value of a
+normalized fake. Decompose a fake into cycles. Each cycle reads a horizontally periodic strip, and the
+weighted average over their shifts is a shift-invariant probability measure $\nu_f$ on $B$-strips. Its
+\emph{top} and \emph{bottom processes} are the laws of the upper and lower row pair. Genuine translation-invariant
+measures on configurations, averaged over the square's symmetries, give fakes for every skeleton.
+
+\subsection{Cascades and local factors}\label{sec:cascade}
+
+\begin{definition}[extension language, cascade]\label{def:cascade}
+For a core $\Co\subseteq\W$ and $j\ge1$, let $\Lg_j(\Co)$ be the set of row-pair words that can be extended by
+$j$ rows upward and by $j$ rows downward so that all windows in the added region lie in $\Co$. The
+\emph{cascade} $\Csc_d(\Co)$ runs the automata of $\Lg_1(\Co),\dots,\Lg_d(\Co)$ in parallel. When the word
+read by component $j$ leaves $\Lg_j(\Co)$, component $j$ and all deeper ones \emph{die}: they restart at the
+current letter.
+\end{definition}
+
+\begin{definition}[product, factor]\label{def:factor}
+$\Sk\otimes A$ denotes two total skeletons run side by side. We call $A$ a \emph{factor}. The factors in use
+are:
+\begin{itemize}
+\item $D_w$, which rejects a word of width $w$ that has no admissible row above it, or none below;
+\item \emph{memory across restarts}, a counter of the columns since the last restart, capped at $L$, with an
+optional label of that restart;
+\item \emph{word memory}, such as the last few letters.
+\end{itemize}
+\end{definition}
+
+$D_w$ is not total, but it is sound on $\W$, because every row pair of a configuration has a row above and a
+row below. A factor never raises the value: $\eta(\Sk\otimes A,B)\le\eta(\Sk,B)$ \CA{prop.~3.3}.
+
+\paragraph{Notation for the sets.} The 69 classes contain one class, \cls{09d4e}, that is not in $G$. We write
+$\Gp=G\cup\{\cls{09d4e}\}$, which has 135 classes and contains both. A window outside $\Gp$ is called
+\emph{outside}. The \emph{own value} of a cascade is its value when $B$ is its own core.
+
+% =====================================================================
+\section{What the evidence says}\label{sec:evidence}
+
+\subsection{Three deficits}\label{sec:deficits}
+
+The value on all windows splits into three parts by enlarging the base set: the 69's own windows, then $G$'s
+windows, then all windows. \Cref{tab:deficits} gives the split for the 69's cascade.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & all windows & own part & $G$ mixing & outside part & pruning\\
+\midrule
+depth 1 & $0.01852$ & $0.01379$ & $0.00473$ & $0$ & $D_5$\\
+depth 2 & $0.01146$ & $0.01094$ & $\approx0$ & $0.00053$ & $D_6$\\
+depth 3 & $0.00984$ & $0.00323$ & $0.00226$ & $0.00436$ & $D_6$\\
+depth 3, with memory & $0.00892$ & $0.00323$ & $0.00135$ & $0.00434$ & $D_6$, counter 6\\
+depth 4 & none found & $0$ & open (unit 194) & open & \\
+\bottomrule
+\end{tabular}
+\caption{The value of the 69's coupled cascade, split by base set. ``$G$ mixing'' is the value on $G$'s windows
+minus the own value. ``Outside part'' is the value on all windows minus the value on $G$'s windows. The
+$G$ value at depth~2 was computed with $D_5$. Source: units 161, 178, 179, 182, 186, 191 and 193. Unit 193,
+the last all-window value, is still running; it has settled to three digits.}
+\label{tab:deficits}
+\end{table}
+
+\begin{itemize}
+\item \emph{Depth removes the own part.} It is zero at depth~4.
+\item \emph{Memory acts on $G$ mixing only.} On all windows it gained $0.0009$, the same as on $G$'s
+windows. The outside part did not move.
+\item \emph{The outside part grows with depth.} At depth~2, $D_7$ brings all windows to $G$'s value. At
+depth~3, $D_6$ still leaves $0.0044$, and only $8.7\,\%$ of that fake's mass fails to extend by one row.
+\end{itemize}
+
+\subsection{The efficiency test is now passed}\label{sec:efficiency}
+
+\CA{prop.~4.2} asks how much $\eta$ falls per doubling of the problem. The repository pointed out that size
+should be measured in product rows, not in skeleton states. In those units the new factors are several times
+better than anything before them.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+move & where & values & gain per doubling\\
+\midrule
+class addition, depth & all windows, depths 1--3 & see~\cite{CA} & $\le0.0012$ (states)\\
+\midrule
+no pruning $\to D_5$ & all, depth 3 & $0.01709\to0.01209$ & $0.033$\\
+$D_5\to D_6$ & all, depth 3 & $0.01209\to0.00984$ & $0.0045$\\
+counter of 6 columns & $G$, depth 3 & $0.00548\to0.00458$ & $0.0044$\\
+24 burst classes in the core & $G$, depth 3 & $0.00548\to0.00374$ & $0.0042$ (states)\\
+labelled counter (\code{run1}) & $G$, depth 3 & $0.00548\to\,\approx0.0040$ & $0.0011$\\
+\bottomrule
+\end{tabular}
+\caption{Gain per doubling of product rows, computed from the repository's values. The class-addition row and the
+burst-class row use skeleton states, because row counts are not recorded for them.}
+\label{tab:efficiency}
+\end{table}
+
+A depth-4 problem on all windows with $D_6$ has $8.6\cdot10^8$ product edges. A solver that regenerates edges
+could hold about $10^{10}$ on one H200 (\cref{sec:memory}), which is $3.5$ doublings. If the depth-4 value is
+between $0.005$ and $0.009$, the need is $0.0014$ to $0.0025$ per doubling. The new factors exceed that. This
+reverses the pessimism of~\cite{CA}, with one condition: the gains must act where the remaining excess is.
+\Cref{sec:sea} explains why that is not automatic.
+
+\subsection{Sizes add}\label{sec:sizes}
+
+The repository's skeleton counts hide a regularity. Subtract the cascade's own size from the size of the
+product with $D_w$ (\cref{tab:additive}). The remainder hardly depends on the depth, or on the core.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & cascade alone & extra for $D_5$ & extra for $D_6$ & extra for $D_7$\\
+\midrule
+the 69, depth 2 & $5\,030$ & $10\,433$ & $61\,533$ & $314\,974$\\
+the 69, depth 3 & $34\,135$ & $10\,509$ & $62\,164$ & $317\,095$\\
+the 69, depth 4 & $213\,122$ & $10\,627$ & $63\,270$ & --\\
+$G$, depth 3 & $117\,473$ & -- & $67\,161$ & --\\
+$G$, depth 4 & $871\,005$ & -- & $68\,136$ & --\\
+\bottomrule
+\end{tabular}
+\caption{Skeleton states of the cascade, and the extra states of its product with $D_w$ (joint form).}
+\label{tab:additive}
+\end{table}
+
+\begin{proposition}[additive size; proved here]\label{prop:additive}
+Let $\Csc$ be a cascade in which a death at depth 1 restarts every component. Call a state \emph{old} if at
+least $w-1$ letters have been read since the last depth-1 death (or since the start), and \emph{young}
+otherwise. If every old state
+determines the state of $D_w$, then $\Csc\otimes D_w$ has at most $K(\Csc)+N_w$ reachable states. Here $N_w$ is
+the number of pairs of a word of length at most $w-1$ accepted by $D_w$ and an age less than $w-1$. It does not depend on the
+depth of the cascade.
+\end{proposition}
+
+So local factors get relatively cheaper as the depth grows. By extrapolation, $D_7$ at depth~4 costs about
+$5.3\cdot10^5$ states against $2.8\cdot10^5$ for $D_6$. The same argument covers counters and
+labels, whose state matters only when a run is young.
+
+\subsection{What was refuted}\label{sec:refuted}
+
+Three suggestions of~\cite{CA} did not survive the repository's tests. We record them so that they are not
+retried.
+\begin{itemize}
+\item \emph{Thin slabs.} \CA{conj.~4.3} predicted that $80\,\%$ of the core mass lies near a restart. The
+measured shares are $50$--$72\,\%$. In the $G$-window fake without memory, the excess does settle within
+about five columns of a burst, on both sides. But the core runs between bursts are mostly longer than 30
+columns.
+\item \emph{Lift screening.} It cannot rank factors. A random label scores better than every useful one,
+because refining the keys destroys the old fake and the LP builds a new one. \Cref{sec:screen} proposes a
+replacement.
+\item \emph{Word separation.} After pruning and memory, the top and bottom processes of the fake agree to
+$2\cdot10^{-4}$ on every word of length up to 8. \Cref{thm:finiteglue} shows why this says little.
+\end{itemize}
+
+\subsection{``No point found'' is not a diagnosis}
+
+The failed depth-4 runs solved for $\eta=0$ and stopped. They do not say how far from zero the value is, or
+which strips cause it. Three causes are possible, and they call for different cures.
+\begin{enumerate}[label=(\alph*)]
+\item The 69's own strips fail when they are read inside the larger product.
+\item Interfaces between the 69 and the rest of $G$ fail.
+\item Interfaces with outside windows fail.
+\end{enumerate}
+Unit 194 will give the size of (a) and (b) together. The next section isolates (a).
+
+% =====================================================================
+\section{The sea: a necessary condition that has not been tested}\label{sec:sea}
+
+\subsection{Definition}
+
+Fix a set $T\subseteq\W$ of windows that we regard as background.
+
+\begin{definition}[sea, sea value]\label{def:sea}
+The \emph{sea} $\Pp_T(\Sk)$ is the set of edges of $\Pp(\Sk,\W)$ that lie on a cycle all of whose windows are
+in $T$. The \emph{sea value} $\eta_\sea(\Sk;T)$ is the largest value of a normalized fake supported on the sea.
+It is $-\infty$ if there is none.
+\end{definition}
+
+The sea is not the same as the product $\Pp(\Sk,T)$ in which only $T$-strips are read. In $\Pp(\Sk,T)$ the
+common past of the two runs is itself a $T$-strip. In the sea it need not be. The strip may have read a burst
+of outside windows earlier, and from then on only $T$-windows. Each run may have survived the burst, because its
+own row pair still extends inside the core. Then the two runs remember pasts that cannot be stacked in $T$, and
+on periodic rows such a memory can persist forever (\cref{fig:sea}). Hence
+\begin{equation}\label{eq:seabounds}
+\eta(\Sk,T)\ \le\ \eta_\sea(\Sk;T)\ \le\ \eta(\Sk,\W).
+\end{equation}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.40cm,y=0.62cm,font=\footnotesize]
+\fill[blue!7] (0,0) rectangle (30,3);
+\fill[red!25] (10,0) rectangle (12.2,3);
+\foreach \y in {0,1,2,3} \draw[gray!70] (0,\y) -- (30,\y);
+\node[left] at (0,2.5) {row $i-1$};
+\node[left] at (0,1.5) {row $i$};
+\node[left] at (0,0.5) {row $i+1$};
+\node[red!60!black] at (11.1,1.5) {burst};
+\draw[-{Stealth},very thick,blue!70!black] (0,3.45) -- (30,3.45);
+\node[above,blue!70!black] at (15,3.45) {upper run survives: its row pair extends in the core};
+\draw[-{Stealth},very thick,green!45!black] (0,-0.45) -- (30,-0.45);
+\node[below,green!35!black] at (15,-0.45) {lower run survives: its row pair extends in the core, but differently};
+\draw[decorate,decoration={brace,amplitude=4pt}] (30,-1.7) -- (12.4,-1.7) node[midway,below=4pt]
+{only core windows from here on, with a pair of states that $\Pp(\Sk,T)$ never contains};
+\end{tikzpicture}
+\caption{Why the sea is larger than the core's own problem. A burst separates two pasts that do not fit
+together. The strip reads core windows ever after, but the pair of runs does not occur when the core is read
+alone.}
+\label{fig:sea}
+\end{figure}
+
+The first inequality can be strict. The repository has seen related effects on the 69 at depth~4, where the
+plain value is zero. If each run may restart by itself, the value is $0.00104$, or $0.00055$ when coupled. The
+exact price of cutting a certificate at unequal columns is about $0.00096$. At depth~5 the first problem closes
+exactly. The cascade also closes it at depth~4 on the 69's own windows (unit~161). But that certificate covers
+only pairs of runs whose common past is a strip of the 69.
+
+\subsection{Local factors cannot help the sea}
+
+\begin{lemma}[sea fakes of a cascade have no deaths; after the repository]\label{lem:deathfree}
+Let $\Sk=\Csc_d(\Co)$ and $T=\Co$. A fake supported on $\Pp_T(\Sk)$ gives weight zero to every edge on which a
+component of either run dies.
+\end{lemma}
+
+\begin{proposition}[the sea does not see local factors; proved here]\label{prop:seainv}
+Let $f$ be a normalized fake on the sea of $\Sk$ with $v(f)=\eta_\sea(\Sk;T)$. Let $A$ be a deterministic
+factor. Suppose that every cycle in the support of $f$ lifts to a cycle of $\Pp(\Sk\otimes A,\W)$ on which the
+state of $A$ is a function $\alpha(k)$ of the skeleton state, the same function for both runs. Then
+\[
+\eta_\sea(\Sk\otimes A;T)=\eta_\sea(\Sk;T).
+\]
+\end{proposition}
+
+\begin{corollary}\label{cor:seainv}
+Let $\Sk$ be the 69's cascade and $T$ the 69 classes.
+\begin{enumerate}[label=(\roman*)]
+\item Memory across restarts, with any label that is dropped at the cap, does not change the sea value.
+\item Let old runs determine the state of $D_w$ (\cref{prop:additive}). Then $D_w$ can change the sea value only
+by making a pair of states unreachable. That happens if every strip that leads to the pair contains a forbidden
+word.
+\end{enumerate}
+\end{corollary}
+
+So if $\eta_\sea(\Csc_4(69)\otimes D_6;69)>0$, then every depth-4 run with that core and pruning must fail on
+every larger window set, whatever memory it uses. Units 180, 181 and 187 would have one common cause, and unit
+199 would fail for the same reason.
+
+\paragraph{What existing values already say.} By~\cref{eq:seabounds}, values on $G$'s windows bound the sea value
+from above. At depth~2 they equal the own value to three digits, so the sea adds nothing there. At depth~3 the
+own value is $0.0032$ and the best value on $G$'s windows is about $0.0040$. By \cref{cor:seainv} the sea value
+does not depend on the memory, so it is at most $0.0040$. Hence the sea is nearly harmless up to depth~3. We
+expect the same at depth~4. But nothing yet excludes a small positive value there, and a depth-4 certificate
+needs exactly zero. The sea is also the one cause on which the present memory factors do not act. That is why
+it should be excluded first.
+
+\subsection{The test}\label{sec:seatest}
+
+\begin{enumerate}
+\item At depth~3, compute the sea value of the 69 inside $G$'s product and compare it with $0.0032$. This is a
+cheap check of the code, and it shows whether the two notions differ at all.
+\item At depth~4, build the product of unit 187 ($G$'s windows, depth~4). Keep the edges that read windows of the 69, and
+of those the strongly connected part. This has at most $9\cdot10^7$ edges.
+\item Solve for the value with the coupling, folded by the symmetries. Unit 161 solved $5.6\cdot10^7$ rows of
+this kind in five minutes on one H200.
+\item Certify the outcome exactly: a zero by the usual rounding, a positive value by an exact fake on the
+support of the dual.
+\end{enumerate}
+
+The product on $G$'s windows is contained in the one on all windows, so its sea value is a lower bound for
+\cref{def:sea}. A positive result is therefore final for all larger sets.
+
+\emph{If the value is positive}, there are three remedies, in this order.
+\begin{itemize}
+\item Use $G$'s own cascade. Its core contains more, so fewer genuine windows interrupt it. This needs the
+rerun of unit 168 (Q.2).
+\item Restart from the longest live suffix (\cref{sec:suffix}). A run then forgets only what it must.
+\item Go to depth~5 on the core only. There the restart product closes.
+\end{itemize}
+\emph{If the value is zero}, repeat the test with $T=\Gp$ inside the all-window product. That is the hypothesis
+of the next section.
+
+% =====================================================================
+\section{The gas: measure excess per burst, not per cell}\label{sec:gas}
+
+\subsection{The defect slope}
+
+Let $T\subseteq\W$ be a union of classes, now thought of as containing every ground-state class. For a fake
+$f$ on $\Pp(\Sk,\W)$ let
+\[
+\delta(f)=\sum_{e\ \text{reads a window outside }T}f_e
+\]
+be its \emph{defect frequency}.
+
+\begin{theorem}[defect slope; proved here]\label{thm:slope}
+Suppose $\eta_\sea(\Sk;T)\le0$ and some fake has $\delta(f)>0$. Then
+\[
+\Lambda_T(\Sk)\ :=\ \max\Big\{\frac{v(f)}{\delta(f)}\ :\ f\text{ a fake on }\Pp(\Sk,\W),\ \delta(f)>0\Big\}
+\]
+is finite and attained, and the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item $\Lambda_T(\Sk)$ is the least $\lambda$ for which $\Pp(\Sk,\W)$ has a coupled certificate with $\eta=0$ for
+the excess $\chi-\lambda\mathbf 1_{\W\setminus T}$.
+\item For every $\lambda\ge\Lambda_T(\Sk)$ and every period-two configuration, the phase-averaged density in
+large boxes is at most $\frac12+\frac\lambda2\,\delta_n+o(1)$. Here $\delta_n$ is the fraction of windows in the
+box that lie outside $T$.
+\item $\eta(\Sk,\W)\le0$ if and only if $\Lambda_T(\Sk)\le0$.
+\end{enumerate}
+\end{theorem}
+
+This is linear-fractional programming in the sense of Charnes and Cooper~\cite{CharnesCooper}. Normalize by
+the denominator, and a ratio becomes an LP of the same size. In the primal the constant $\eta$ is fixed at
+zero, and the new unknown $\lambda$ multiplies the outside windows.
+
+\paragraph{Why the slope is the better number.}
+\begin{itemize}
+\item \emph{It exists where $\eta=0$ does not.} If the sea closes at depth~4, it returns a number there for every
+factor, and a certificate for every number. Otherwise use the truncated version below.
+\item \emph{It cannot be fooled by dilution.} Mix a fake $f$ with a sea fake of value zero, in proportion
+$1:m$. The value and the defect frequency both shrink by the factor $1+m$, and the ratio stays. So $\eta$ can
+tend to zero while every burst still gains the same amount.
+\item \emph{Each value is a theorem of a new kind.} It says that density above $\frac12$ requires outside
+windows, in proportion to the surplus.
+\end{itemize}
+
+\paragraph{Where the slope stands.} At depth~3 with $D_5$, the all-window fake exceeds the $G$-window value by
+$0.0061$, and $11.7\,\%$ of its windows are outside. That is about $+0.05$ per outside window. On the genuine
+side, the repository's small-torus search gives $\sum\chi=-2$ with 40 windows outside the 165 classes, on the
+$6\times8$ torus. That is $-0.05$ per outside window. The other tori searched are more negative, down to
+$-1/6$. So the LP has to come down from about $+0.05$ to zero or below, and it can never go below $-0.05$.
+
+\begin{remark}[a truncated slope]\label{rem:truncated}
+Minimize $\lambda+M\eta$ over certificates with $\eta\ge0$. The dual allows at most $M$ units of total weight per
+unit of defect weight. The value $\Lambda^{(M)}$ increases to $\Lambda_T$ with $M$. It is finite even if the sea
+value is positive, it is easier for a first-order solver, and each solution proves
+density $\le\frac12+\frac\eta2+\frac\lambda2\delta_n+o(1)$. We suggest $M=50$, $200$ and $1000$.
+\end{remark}
+
+\subsection{Only dilute fakes survive}
+
+\begin{definition}[strict Peierls inequality]\label{def:peierls}
+$T$ satisfies the \emph{strict Peierls inequality} with constant $\beta>0$ if
+$E_\rho[\chi]\le-\beta\,\rho(\text{window at }0\notin T)$ for every translation-invariant probability measure
+$\rho$ on period-two configurations.
+\end{definition}
+
+This is stronger than the conjecture. It is the statement that every departure from the ground-state windows
+costs energy, as in the theory of low-temperature phases~\cite{Peierls,PirogovSinai,HolsztynskiSlawny}. Three
+facts bear on it:
+\begin{itemize}
+\item inside the 165 sector it holds for the 31 non-ground-state classes, with constant $1/1000$ (unit~112);
+\item for configurations with no window in $G$, the excess is at most $-1/43$ (in Lean);
+\item the torus above shows $\beta\le1/20$ for $T=\Gp$.
+\end{itemize}
+
+\begin{theorem}[only dilute fakes survive; proved here]\label{thm:dilute}
+Let $T$ satisfy the strict Peierls inequality with constant $\beta$. Let $\Sk_n$ be total skeletons such that
+$\Sk_n$ remembers at least the last $n$ letters. Then for every $\varepsilon>0$ there is $n_0$ such that for
+$n\ge n_0$ every normalized fake on $\Pp(\Sk_n,\W)$ with $\delta(f)\ge\varepsilon$ has $v(f)\le-\beta\varepsilon/2$.
+\end{theorem}
+
+So a fake of positive value has fewer than $\varepsilon$ defects per window once $n$ is large. The last phase of
+the proof is therefore about isolated bursts in long stretches of sea. The data already look like this: long
+core runs, cut by bursts of one to five windows.
+
+\begin{proposition}[the sea around the bursts is tight; proved here]\label{prop:tightsea}
+Suppose the sea of $\Sk$ has a certificate with $\eta=0$. There is a constant $C$, depending only on that
+certificate and on $\Sk$, such that in every fake with $v(f)\ge0$ the total weight of sea edges with positive
+slack is at most $C\,\delta(f)$.
+\end{proposition}
+
+A fake of nonnegative value is thus a gas. Per burst it uses a bounded number of non-tight edges. Everything
+else runs along edges that are tight in the sea's certificate, and those are, up to a few percent at
+depth~6, strips of genuine ground states (repository item T.4).
+
+\subsection{Finite closure}
+
+\begin{conjecture}[finite closure]\label{conj:closure}
+Suppose $T$ satisfies the strict Peierls inequality, and suppose that for some depth the sea closes and every
+bi-infinite path of tight sea edges reads a strip of a genuine ground state. Then there are a depth $d$ and a
+finite factor $A$ with $\Lambda_T(\Csc_d(T)\otimes A)\le0$.
+\end{conjecture}
+
+Under these hypotheses, the period-two conjecture in its strict form would be equivalent to the existence of a
+finite certificate of the present kind. We see the proof as a compactness argument for the gas.
+\begin{enumerate}
+\item Suppose the slope stays above $\lambda>0$ along $\Sk_n$. Normalize fakes by $\delta=1$. Total weight may
+then diverge, but by \cref{prop:tightsea} only along tight sea.
+\item Pass to a limit as a measure on strips that are not entirely tight sea. It may have infinite total
+mass, but the mass near any one burst is finite.
+\item Glue vertically, as in \CA{thm.~3.5}. When a row pair has become tight sea, continue with genuine
+ground states. This uses the rigidity hypothesis.
+\item The result is a translation-invariant family of genuine configurations with isolated clusters of
+defects and positive excess per defect. That contradicts the Peierls inequality for clusters.
+\end{enumerate}
+Steps 2 and 3 are not proved. The difficulty is that a row pair can look like sea while the strip it lies in
+does not, so mass can escape vertically. Settling this on paper is worthwhile (O.2). It would show that the
+search for certificates must succeed, and which quantities must be finite.
+
+% =====================================================================
+\section{Two limits on cheap information}\label{sec:limits}
+
+\subsection{Agreement on short words says little}
+
+The surviving fakes have top and bottom processes that agree on all words up to length 8. It is tempting to
+conclude that they are nearly genuine. The next theorem says how much such agreement is worth.
+
+Let $\lambda(w)$ be the largest mean excess per row of an open vertical strip of width $w$. Such a strip has
+infinite height, the rule is imposed on its $w$ columns, and the two side columns are free. The repository has
+computed $\lambda(w)=1$ for $w=3,\dots,6$ on all windows.
+
+\begin{theorem}[finite gluing; proved here]\label{thm:finiteglue}
+Let $f$ be a normalized fake on $\Pp(\Sk,\W)$ whose top and bottom processes give equal frequency to every
+word of length $n\ge3$. Then
+\[
+v(f)\ \le\ \frac{\lambda(n-2)}{n-2} .
+\]
+\end{theorem}
+
+The proof stacks $n$-column blocks of the strip into a genuine open strip of width $n-2$. The two side columns
+absorb the misfit. It is a quantitative form of the vertical gluing theorem \CA{thm.~3.5}. Which finite marginals
+extend to stationary measures is a classical question~\cite{Pivato,CGHU}. Here only the excess matters, and
+the error can be bounded.
+
+\begin{corollary}\label{cor:rate}
+If $\Sk$ remembers the last $n-1$ letters, then $\eta(\Sk,\W)\le\lambda(n-2)/(n-2)$. If $\lambda$ is bounded, as
+the half-boundary conjecture predicts, word memory converges at rate $O(1/n)$.
+\end{corollary}
+
+For $n=8$ the bound is $1/6$. The fakes in question have value about $0.004$ and are perfectly compatible with
+it. By this argument alone, words would need length about 250 to exclude them. So word statistics of bounded
+length are neither a good diagnostic nor a good factor in this regime. What closes sectors exactly is the
+extension automaton, whose memory is unbounded.
+
+\subsection{Vertical counters do nothing}
+
+A natural next idea is to tell the potentials how far, in rows, the nearest burst is above or below. The
+label of a row pair at column $t$ would be updated from the label of the row pair above it at the same column.
+Such labels are functions of the configuration, so using them would be sound. They are useless.
+
+\begin{definition}[column label]\label{def:column}
+A \emph{downward column label} is a finite set $M$ with, for every edge $e$, a relation
+$R_e\subseteq M\times M$ such that every $m\in M$ has at least one partner. If the upper row pair has label $m$
+where the strip reads $e$, the lower row pair may have any label $m'$ with $(m,m')\in R_e$. There is no condition between the labels of neighbouring columns.
+Upward labels are defined with the roles exchanged. In the labelled LP, keys are triples $(k,g,m)$.
+\end{definition}
+
+\begin{proposition}[column labels never help; proved here]\label{prop:columns}
+For every skeleton and every choice of downward and upward column labels, the labelled coupled LP has the
+same value as the unlabelled one.
+\end{proposition}
+
+The reason is that labels can always be sampled at random, given the key, so that the balance holds. Information
+helps only if it is tied to the word \emph{along} the row. This rules out vertical distance counters, counts
+of bursts above, and flags such as ``a burst lies within $r$ rows''. It does not rule out carrying the actual
+content of the next row, because that content must itself form admissible windows along the row.
+
+% =====================================================================
+\section{New information for the skeleton}\label{sec:newinfo}
+
+The gas needs information that survives a burst or that reaches ahead to one. We propose three automata. Each
+is sound on all windows. By the additive law (\cref{sec:sizes}) each should cost mainly in young states.
+
+\subsection{Restart from the longest live suffix}\label{sec:suffix}
+
+When a component of the cascade dies, it now restarts at the current letter and forgets everything. String
+matching solved this problem long ago. The automata of Knuth, Morris and Pratt and of Aho and Corasick fall
+back to the longest suffix that is still a candidate~\cite{KMP,AhoCorasick}. The same is possible here.
+
+Let $\Lg$ be a regular language of row-pair words that is closed under taking factors, such as
+$\Lg_j(\Co)$. Call a word \emph{live} if it is in $\Lg$. For a live word $v$ let $\Rs(v)=\{z: vz\in\Lg\}$. For any
+word $u$ let $\ls(u)$ be its longest live suffix, and let
+\[
+\Ch(u)=\{\Rs(v)\ :\ v\text{ a live suffix of }u\}.
+\]
+
+\begin{proposition}[the live-suffix automaton; proved here]\label{prop:suffix}
+\leavevmode
+\begin{enumerate}[label=(\roman*)]
+\item $\Ch(u)$ is a finite chain under inclusion with least element $\Rs(\ls(u))$. It is computed letter by
+letter by a finite, total, deterministic automaton.
+\item $\Ch(u)$ depends only on $\ls(u)$, so it does not depend on when earlier deaths happened.
+\item The state of the present cascade is $\Rs(v)$ for some live suffix $v$ of $u$. So
+$\Rs(\ls(u))\subseteq\Rs(v)$, and the live-suffix automaton always knows at least as much about possible
+continuations.
+\item Let a strip have its windows in $\Co$ on the interior of $[s,t]$. If the upward part of the upper row
+pair's component $j-1$ is live on $[s',t]$, then the upward part of the lower row pair's component $j$ is live
+on $[\max(s,s'),t]$. The same holds downward with the rows exchanged.
+\end{enumerate}
+\end{proposition}
+
+Part (iv) is the repository's causality argument, now in terms of positions in the row rather than histories of
+restarts. It ties the memory of the two runs together after a burst, which the present restarts do not do.
+
+\paragraph{Size.} The chain is longer than one element only while recent suffixes have not yet merged. The
+measured median merging length is 3 to 10 letters at depths 1 to 4, with a maximum of 46. Only 5 of 300 sampled
+walks at depth~4 never merged. A bounded version keeps
+one main run and at most $r-1$ spares. When a run dies or two runs merge, a fresh run starts at the current
+letter. This is still finite, deterministic, total and sound. The present cascade is close to $r=1$. We suggest $r=2$ first.
+
+\paragraph{Why it should help.} The best memory so far, \code{run1}, stores the depth-1 state of the dying run
+for six columns. That is a rough version of the spare run. The spare run keeps the deep information itself, and
+keeps it for as long as it is valid.
+
+\subsection{Look-ahead, and nondeterministic skeletons}\label{sec:lookahead}
+
+Memory across restarts informs the columns \emph{after} a burst. The fake that remains has as much excess before
+bursts as after them. The repository noted that a counter of columns to the \emph{next} restart would need a
+nondeterministic automaton. That is no obstacle.
+
+\begin{definition}[relational skeleton]\label{def:relational}
+A \emph{relational skeleton} is a finite set $Q$ with a relation $\Delta\subseteq Q\times\Al\times Q$. A \emph{run}
+on a bi-infinite word $(u_t)$ is a sequence $(q_t)$ with $(q_t,u_t,q_{t+1})\in\Delta$ for all $t$. It is
+\emph{total on $\W$} if every row pair of every period-two configuration has a run. Its product graph has an edge
+$(a,b,q,q')\to(b,c,r,r')$ whenever $(a,b,c)\in\W$, $(q,\toprow c,r)\in\Delta$ and $(q',\botrow c,r')\in\Delta$.
+\end{definition}
+
+\begin{proposition}[soundness without determinism; proved here]\label{prop:relational}
+If a relational skeleton is total on $\W$ and its product graph has a coupled $\eta$-certificate, then every
+period-two configuration has phase-averaged density at most $\frac12+\frac\eta2$.
+\end{proposition}
+
+The proof chooses one run for each row pair and uses it in both strips that contain the row pair. If a word has
+several runs, the certificate must hold for all of them, which can only weaken the bound. So we want
+skeletons with exactly one run per word. These are the unambiguous automata. They compute precisely what a
+left-to-right and a right-to-left automaton compute together~\cite{ElgotMezei,Schutzenberger}. Earlier
+notes mentioned such bimachines~\cite{OS,ST}. The new point is a cheap
+special case.
+
+\begin{definition}[look-ahead counter]\label{def:lookahead}
+Let $\Sk$ be a total skeleton with some transitions marked as restarts. The look-ahead skeleton $\Sk^{+L}$ has
+states $(k,m)$ with $0\le m\le L$. Here $m$ is the number of columns until the next restart, capped at $L$. A
+transition from $(k,m)$ to $(k',m')$ on $g$ is allowed if $k'=\sigma(k,g)$ and:
+\begin{itemize}
+\item $m=0$ exactly when $(k,g)$ is a restart, and then $m'$ is free;
+\item if $0<m<L$, then $m'=m-1$;
+\item if $m=L$, then $m'\in\{L-1,L\}$.
+\end{itemize}
+\end{definition}
+
+Every run of $\Sk$ on a bi-infinite word extends to exactly one run of $\Sk^{+L}$, because the run fixes every $m$. By projection,
+$\eta(\Sk^{+L})\le\eta(\Sk)$. The cost is at most a factor $L+1$ per run, and in practice close to that of the
+backward counter. Restarts at depth~1 and $L=6$ are the natural first test, next to the existing counter.
+
+A full two-sided skeleton pairs the cascade with its mirror image, read from the right. If it closed the 69 at
+depth~3 instead of~4, every later problem would shrink by a factor of 6 to 8. That is a long shot, but the test
+on the 69's own windows is small (N.2).
+
+\subsection{Extension that tolerates bursts}\label{sec:tolerant}
+
+The cascade asks whether a row pair extends by $d$ rows \emph{inside the core}. Next to a burst the true answer
+is no, and all depth is lost. The opposite extreme is
+extension by arbitrary admissible rows. Its depth-1 automaton alone has $112\,525$ states, and automata of cores
+near that size grow about 30-fold per level. There is room between the two.
+
+\begin{definition}[burst-tolerant extension]\label{def:tolerant}
+Fix a core $\Co$, a burst length $b\ge0$ and a separation $s\ge1$. In a $j$-row extension with windows in $\W$,
+mark a column if some added window in it lies outside $\Co$. The extension is \emph{$(b,s)$-sparse} if the marked
+columns fall into groups of span at most $b$, and consecutive groups are separated by at least $s$ unmarked
+columns. Let $\Lg_j^{b,s}(\Co)$ be the set of row-pair words with a $(b,s)$-sparse extension by $j$ rows upward and
+another by $j$ rows downward.
+\end{definition}
+
+This language is regular and closed under factors, and it does not decrease when $b$ grows or $s$ shrinks. For
+$b=0$ it is $\Lg_j(\Co)$. Without a sparsity condition it is $\Lg_j(\W)$. The cascade, the live-suffix version and
+all soundness statements carry over unchanged. A run then keeps its deep information through an isolated burst,
+which is exactly the situation of the dilute gas.
+
+The open question is size. The determinized states must record where a possible burst sits in the added rows. We
+suggest $b\le5$, the observed burst length, with $s=8$, and depth~2 first. Measure the number of states before
+any LP. Stop if it exceeds five times that of the plain cascade at the same depth.
+
+\subsection{Pruning only where it is used}\label{sec:lazy}
+
+At depth~3 the widths 7 to 12 carry only $8.7\,\%$ of the fake's mass, but the full automaton $D_9$ would have
+about $8\cdot10^6$ extra states by extrapolation. A forbidden word can be used without its whole family. Collect
+the minimal forbidden words of widths 7 to 12, with one or two added rows, that occur in the current fake. Close the
+list under the strip symmetries, build its Aho--Corasick automaton and re-solve. This is lazy constraint generation. The
+automaton has at most one state per letter of the list. Unit 198 decides whether pruning deserves more effort at
+all (\cref{sec:pending}).
+
+% =====================================================================
+\section{Add certificates instead of multiplying automata}\label{sec:additive}
+
+\subsection{The principle}
+
+Every new factor so far multiplies into the skeleton. The product must then answer all questions at once. There
+is another way to combine information. Keep two relaxations separate, and make them agree on the frequencies of
+some common patterns.
+
+Fix a finite set $\Y$ of local patterns, such as the admissible windows, or blocks of $3\times4$ cells in both
+generations. A \emph{relaxation} is a nonempty compact convex polytope $P\subset\R^{\Y}$ that contains the
+pattern frequencies of every genuine measure, where genuine means translation-invariant on period-two
+configurations and averaged over the symmetries of the square. Examples are:
+\begin{itemize}
+\item the pattern frequencies of the normalized fakes of a total skeleton;
+\item the same for strips of four rows;
+\item any finite list of proved linear inequalities between pattern frequencies.
+\end{itemize}
+For a weight $c\in\R^{\Y}$ let $s_P(c)=\max_{p\in P}c\cdot p$. For a skeleton this is the usual LP with $\chi$ replaced
+by $c$. We assume that $\chi$ is a function of the pattern.
+
+\begin{theorem}[additive certificates; proved here]\label{thm:additive}
+Let $P_1,\dots,P_m$ be relaxations and let $\eta_\cap$ be the maximum of $\chi\cdot p$ over $p\in P_1\cap\dots\cap P_m$.
+Then
+\[
+\eta_\cap=\min\Big\{\sum_i s_{P_i}(c_i)\ :\ \sum_ic_i=\chi\Big\}.
+\]
+Every splitting $\chi=\sum_ic_i$ proves density $\le\frac12+\frac12\sum_is_{P_i}(c_i)$. If $P_1$ and $P_2$ come
+from total skeletons $\Sk_1$ and $\Sk_2$ on $\W$, then
+\[
+\eta(\Sk_1\otimes\Sk_2,\W)\ \le\ \eta_\cap\ \le\ \min\{\eta(\Sk_1,\W),\eta(\Sk_2,\W)\}.
+\]
+\end{theorem}
+
+The identity is the infimal-convolution formula of convex analysis~\cite{Rockafellar}. In integer programming it
+is Lagrangean decomposition~\cite{GuignardKim}. In graphical models it is the tightening of an outer bound by
+agreement on shared marginals~\cite{SontagJaakkola}. Bounds on ground-state energies in physics combine local
+clusters in the same spirit~\cite{Huang2016,Kull2024}.
+
+\paragraph{What it buys.} The product costs $K_1K_2$ in the worst case. The sum costs $K_1+K_2$, plus one unknown per
+shared pattern. Each summand can use its own geometry: other cores, taller strips, other directions. The same
+statement holds for slopes. One minimizes $\lambda$ subject to $\sum_ic_i=\chi-\lambda\mathbf 1_{\W\setminus T}$
+and $s_{P_i}(c_i)\le0$ for all $i$.
+
+\begin{theorem}[assembly; proved here]\label{thm:assembly}
+Let $c_1,\dots,c_m$ be weights on patterns such that $\chi-\sum_ic_i$ has mean zero under every genuine measure, for
+example because it sums to zero over each orbit of the square's symmetries. Suppose relaxation $P_i$ has a
+certificate for $c_i$ with constant $\eta_i$, and $\sum_i\eta_i\le0$. Then every period-two configuration has
+phase-averaged density at most $\frac12$.
+\end{theorem}
+
+So the final proof need not be one certificate from one automaton. It can be a sum of a few certificates, each
+checked separately.
+
+\subsection{A summand that sees bursts from the side}\label{sec:isotropy}
+
+The present coupling makes a window as frequent as its rotations. It has been the strongest lever in the
+project. At depth~2 it brought the cascade's all-window value from $0.054$ to $0.0178$. At depth~0 it moved all
+windows from $1/11$ to $1/31$, and the windows outside the 165 sector from $+1/13$ to $-0.0237$. It acts on
+single windows only. The next question is about pairs.
+
+\begin{lemma}[burst isotropy; proved here]\label{lem:isotropy}
+Let $\rho$ be a genuine measure, and let $U\subseteq\W$ be a union of classes with $0<\rho(U)<1$. The mean length
+of a maximal run of windows from $U$ along a row equals the mean length along a column.
+\end{lemma}
+
+The surviving fakes have bursts of one to five windows along the row. Suppose vertical consistency forced those
+bursts to be long in the column direction. Then the lemma would be violated, and no present LP would notice.
+Rows and columns meet only through the frequencies of single windows. The shared patterns that express this are:
+\begin{itemize}
+\item two horizontally adjacent windows, a block of 3 rows and 4 columns, visible to the cascade;
+\item two vertically adjacent windows, a block of 4 rows and 3 columns, visible to four-row strips.
+\end{itemize}
+A genuine measure gives a block and its rotation the same frequency. \CA{def.~7.1} proposed this coupling inside
+tall strips. The new point is to let the cascade and the tall strips share it.
+
+\paragraph{Sizes.} At depth~0, the four-row problem on all windows has $679\,842$ rows, and it took five minutes.
+Alone it is weak: it improves $1/31$ to $0.0301$. As a summand it is asked something else, namely which pair
+frequencies are possible in the vertical direction.
+
+On the cascade side, a weight on $3\times4$ blocks needs vertices that remember one more column. With all
+admissible windows, a vertex has about eleven successors on average. Applying this everywhere would be too
+expensive. Two versions are cheap:
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Flags.} Record only whether each of the two windows is in $\Gp$ or outside. One extra bit per
+vertex suffices. This is exactly \cref{lem:isotropy}.
+\item \emph{A pool.} Weight only those blocks that occur in a violated inequality. A vertex remembers the extra
+column only when it can begin such a block.
+\end{enumerate}
+
+\subsection{Outside cascades as summands}
+
+The 69's cascade has no depth in windows outside its core. A second cascade with another core supplies it. The
+repository tried this as a product, with the cascade of 207 outside classes (X207) at depth~1. On the test set,
+$G$ plus X207, the value fell from $0.0207$ to $0.0160$. But the problem grew fifteenfold, and pruning with
+memory did better for twice the rows, so the idea was dropped.
+
+As a summand, the second cascade costs only its own small LP. The two share the window frequencies that both
+LPs already contain. By \cref{thm:additive} the additive value on the test set lies between $0.0160$ and
+$0.0207$. Where it lies measures how much of the gain needs simultaneous memory. The real use is at depth~3 with
+$D_6$, where the outside part is $0.0044$ and neither memory nor $G$'s structure touches it. If most of the gain
+survives the calibration, every outside family can have its own cascade at once.
+
+\subsection{How to solve it}\label{sec:loop}
+
+\begin{algorithm}[cut pool]\label{alg:pool}
+Input: a main relaxation $P_1$ (the cascade) and side relaxations $P_2,\dots,P_m$.
+\begin{enumerate}
+\item Solve the main LP. Compute the pattern frequencies $p$ of its dual solution.
+\item For each side relaxation, maximize $c\cdot p-s_{P_i}(c)$ over $|c|_\infty\le1$. This is one LP of the size of
+$P_i$. If the maximum is not positive, $P_i$ cannot improve the current solution.
+\item Otherwise add the \emph{cut} $c\cdot p\le s_{P_i}(c)$ to the main LP. In the certificate it is one new column
+$\theta\ge0$, with entry $c(w)-s_{P_i}(c)$ on an edge that reads the pattern $w$.
+\item Re-solve from the last iterate. Repeat until no side relaxation separates $p$, or until the gain per
+round is below a threshold.
+\end{enumerate}
+\end{algorithm}
+
+One point needs care for pairs of windows. A fake fixes the weight of each edge, but not how consecutive edges are
+paired at a vertex. In step 2 the pairing weights are therefore extra unknowns on the support of the fake. That
+support is small: the saved depth-3 dual has $3\cdot10^5$ edges.
+
+Two properties make this practical. The main LP keeps its size. And each cut is a theorem about period-two
+configurations with its own certificate, so cuts found on small problems remain valid on large ones. The method
+is cutting planes with a pool, as in~\cite{Kelley}.
+
+\paragraph{What will not work.} It is tempting to take as side relaxation the exact pattern frequencies of a
+finite $r\times r$ patch. Such a patch has free boundaries, and boundary effects of order $1/r$ remain. The
+summands need the telescoping that infinite strips provide.
+
+% =====================================================================
+\section{Algorithms and formalization}\label{sec:algorithms}
+
+\subsection{Screening factors by active sets}\label{sec:screen}
+
+The repository needs a way to rank factors without solving each large LP. Lifting the old dual failed. The
+following test uses the old \emph{certificate} instead.
+
+\begin{proposition}[what lies outside the active set; proved here]\label{prop:screen}
+Let $\Sk$ have an optimal certificate with slacks $s_e\ge0$, and let $A$ be a factor. For $\theta>0$ let
+$\eta_\theta$ be the value of $\Sk\otimes A$ when only edges above edges with $s_e\le\theta$ are kept. Then:
+\begin{enumerate}[label=(\roman*)]
+\item $\eta_\theta\le\eta(\Sk\otimes A,\W)$, and $\eta_\theta$ does not decrease in $\theta$;
+\item every optimal fake of $\Sk\otimes A$ has at most the fraction $(\eta(\Sk,\W)-\eta(\Sk\otimes A,\W))/\theta$ of
+its weight outside the active set.
+\end{enumerate}
+\end{proposition}
+
+So the test is one-sided. If $\eta_\theta$ stays close to $\eta(\Sk)$, the factor is rejected, and that is
+rigorous. If $\eta_\theta$ falls, the factor is a candidate. Part (ii) guides the choice of $\theta$: for an
+expected gain of $0.001$, $\theta=0.05$ leaves at most $2\,\%$ of the weight outside.
+
+\emph{Calibration.} Repeat known cases on $G$'s windows at depth~3: \code{6:1:none}, \code{6:3:j}, parity, and
+$D_5\to D_6$. The test is useful if it orders them correctly with at most a tenth of the edges.
+
+\subsection{The slope LP}\label{sec:slopelp}
+
+In the present code each row has entry $1$ in the column of $\eta$. For the slope, that entry becomes $1$ on
+outside windows and $0$ on the others. Nothing else changes, so the same solver applies.
+
+Rounding needs care. With $\eta=0$, the rows of the background have no room to absorb rounding errors. Use the
+truncated version of \cref{rem:truncated}, which has both columns, and accept a small $\eta$ such as $10^{-5}$.
+The resulting theorem is density $\le\frac12+\frac\eta2+\frac\lambda2\delta$.
+
+Report for every all-window solution, old and new: the defect frequency $\delta$, the value, and the ratio of the
+excess over the sea to $\delta$. This needs only the saved class vector.
+
+\subsection{Memory}\label{sec:memory}
+
+The build is now the bottleneck. Unit 194's problem has $1.1\cdot10^8$ product edges and peaks at 35~GB. The
+repository's matrix-free operator stores about 20 bytes of indices per edge instead of a sparse matrix. Its
+independent checker goes further and regenerates the edges in every pass. The solver could do the same: the
+successors of $(a,b,k,k')$ follow from the window list and the transition table. What remains per edge orbit is
+the dual iterate, two reference copies for the restarts, and a target index. That is about 30 bytes in double
+precision.
+
+Folding by symmetry leaves one row in $3.9$. So $10^{10}$ product edges need about $77$~GB, which fits on one
+H200 with 141~GB~\cite{H200}. This is an estimate, not a measurement. Two cheap checks come first: count the vertices, and time the
+regeneration on the depth-3 problem.
+
+\subsection{Order of solves}
+
+\begin{itemize}
+\item \emph{Always a number.} Run the floating LP before any exact attempt at $\eta=0$. The five exact depth-4 runs
+returned no value.
+\item \emph{Always a decode.} Save the dual with class, pattern and defect statistics. The decoding of units 179
+to 186 produced the most useful facts of the last week.
+\item \emph{Stop on trend.} The first-order solver's value settles to three digits long before its tolerance is
+reached, as in unit 193. Three digits decide every threshold in \cref{sec:plan}.
+\end{itemize}
+
+\subsection{Lean}\label{sec:lean}
+
+The coupled checker \code{TabCert2C} already has a table \code{cpl} of weights per window, with the conditions
+\code{cplOK} and \code{cplMaxOK}. Three extensions cover everything proposed here:
+\begin{enumerate}
+\item \emph{Charges.} Let \code{cpl} have a nonzero sum over an orbit and carry the sum into the conclusion. This
+gives $\sum\chi\le\sum c$ in boxes. The per-window weights of \code{CertW} and \code{word\_boundW} show the pattern.
+\item \emph{Sums.} From two such statements with $c_1+c_2=\chi$, conclude the density bound. This is
+\cref{thm:assembly} and needs only linearity of box sums.
+\item \emph{Runs instead of deterministic states} (only if N.2 is used). The strip lemma takes a run of the
+automaton as data. For the look-ahead counter the run is a function of the row, so no choice is needed.
+\end{enumerate}
+The four-row strip bound is a fourth item, with a structure like the present one. It is needed only if tall
+strips enter the final proof.
+
+% =====================================================================
+\section{Conjectures}\label{sec:conj}
+
+We collect the statements that would guide the work. The first four are about the genuine problem or its
+relaxations and can be falsified by small computations. The last two are targets.
+
+\begin{conjecture}[the sea closes]\label{conj:sea}
+For some depth $d\le5$, $\eta_\sea\big(\Csc_d(69)\otimes D_6;69\big)=0$. For $T=\Gp$ the same holds for
+$\Csc_d(\Gp)$ at some finite depth.
+\end{conjecture}
+
+\begin{conjecture}[strict Peierls inequality]\label{conj:peierls}
+$\Gp$ satisfies the strict Peierls inequality of \cref{def:peierls} with some $\beta>0$.
+\end{conjecture}
+
+We know $\beta\le1/20$. A sharper torus would lower this. If a translation-invariant configuration of density
+$\frac12$ with outside windows exists, the conjecture is false for $\Gp$, and its classes must be added to the
+background.
+
+\begin{conjecture}[only the gas remains]\label{conj:gas}
+Along $\Csc_d(\Gp)\otimes D_6$, with memory, the largest defect frequency $\delta_0$ of a fake of nonnegative value
+tends to zero, and the slope $\Lambda_{\Gp}$ decreases strictly in $d$.
+\end{conjecture}
+
+The first half follows from \cref{thm:dilute} and \cref{conj:peierls} if the skeletons also remember longer and
+longer words. The second half is an empirical claim.
+
+\begin{conjecture}[bursts are not isotropic in the fakes]\label{conj:aniso}
+Let $f$ be the optimal all-window fake at depth~3 with $D_6$. However consecutive edges of $f$ are paired at its
+vertices, the resulting adjacent-window frequencies violate a linear inequality that holds for four-row strips
+after rotating the blocks.
+\end{conjecture}
+
+\begin{conjecture}[finite closure, as in \cref{conj:closure}]\label{conj:final}
+For $\Gp$ there are a depth and a finite factor with slope at most zero.
+\end{conjecture}
+
+\begin{conjecture}[half boundary; from the earlier notes]\label{conj:hb}
+$\lambda(w)\le1$ for all $w$.
+\end{conjecture}
+
+\Cref{conj:final} implies the period-two density conjecture, and \cref{conj:peierls} implies it too. \Cref{conj:hb}
+does as well, because $\lambda(w)/w\to0$ bounds the excess per cell. The three are different routes to one
+statement. The programme here attacks the first and uses the second as a hypothesis.
+
+% =====================================================================
+\section{Plan}\label{sec:plan}
+
+\subsection{Reading the pending units}\label{sec:pending}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}p{0.10\linewidth}p{0.34\linewidth}p{0.47\linewidth}@{}}
+\toprule
+unit & outcome & what to do\\
+\midrule
+194 & value $\le10^{-5}$ & submit unit 199\\
+ & $10^{-5}$ to $10^{-3}$ & compare with the sea value (Q.1); if they agree, the sea is the cause\\
+ & above $10^{-3}$ & interfaces inside $G$ dominate; change the core (Q.2)\\
+\addlinespace
+195 & any & cancel; parity gained nothing\\
+\addlinespace
+196 & as expected ($\approx0.5043$) & submit unit 200 (V.1)\\
+\addlinespace
+197 & \code{run1} at every depth below $0.0038$ & go to N.1; the dying run's state matters\\
+ & no better than \code{6:1:run1} & keep \code{6:1:none} or \code{6:3:j} at depth 4\\
+\addlinespace
+198 & at most $0.0070$ (from $0.0098$) & continue widening with $D_8$ in lazy form\\
+ & $0.0070$ to $0.0085$ & lazy factors only (N.4)\\
+ & above $0.0085$ & pruning is saturated; stop widening\\
+\bottomrule
+\end{tabular}
+\caption{Decision rules for the queue as of 20 December. The thresholds are judgments, stated in advance so
+that the outcome decides.}
+\label{tab:pending}
+\end{table}
+
+For unit 198 we expect the last line. Only $8.7\,\%$ of the depth-3 fake with $D_6$ fails to extend by one row.
+
+\needspace{14\baselineskip}
+\subsection{Work items}
+
+{\small
+\begin{longtable}{@{}p{0.05\linewidth}>{\raggedright\arraybackslash}p{0.405\linewidth}>{\raggedright\arraybackslash}p{0.235\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}@{}}
+\caption{Work items. Costs are estimates from comparable units.}\label{tab:plan}\\
+\toprule
+item & what & cost & decision\\
+\midrule
+\endfirsthead
+\toprule
+item & what & cost & decision\\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\textbf{Q: diagnose}}\\
+Q.1 & Sea value of the 69 inside $G$'s product, depth 3 then depth 4 (\cref{sec:seatest}) & depth 4: build as in unit 187; solve in minutes to an hour & positive: Q.2 before anything else at depth 4\\
+Q.2 & $G$'s own cascade at depth 4 on $G$'s windows, with $D_6$ and folding (fixed driver of unit 168); as an alternative the 69 plus the 24 burst classes, with memory & one GPU day each, 700~GB build & $\eta=0$: $\Gp$ becomes the background\\
+Q.3 & Slope LP (\cref{sec:slopelp}): test set, then $G$'s windows with $T=69$, then all windows at depths 2 and 3 with $T=\Gp$, $M=50,200,1000$ & same as the $\eta$ runs & replaces $\eta$ as the measure of progress\\
+Q.4 & Defect frequency and ratio for all saved duals & minutes & baseline for Q.3\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{N: new information}}\\
+N.1 & Live-suffix restarts with one spare (\cref{prop:suffix}); $G$'s windows, depth 3 & count states, then like unit 191 & keep if below $0.0040$; own value is $0.0032$\\
+N.2 & Look-ahead counter $L=6$ at depth-1 restarts, with the backward counter; then the mirrored cascade on the 69 at depth 3 & like unit 191; the second is small & keep if it gains at least half of what \code{6:1:none} gained\\
+N.3 & Burst-tolerant extension, $b\le5$, $s=8$, depth 2 & automaton only, local & stop if over five times the plain size\\
+N.4 & Lazy forbidden words of widths 7--12 from the current fake & like unit 186 & only if unit 198 says so\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{U: added certificates}}\\
+U.1 & Take the saved dual at depth 3 with $D_5$. Test its flag pairs and block pairs against the four-row relaxation, with the pairing free (\cref{alg:pool}, step 2) & one LP with $\approx7\cdot10^5$ rows & no violation: drop U.2 at this height\\
+U.2 & Add the violated cuts. All windows at depth 2 with $D_5$ ($0.01293$; $G$'s windows $0.01093$), then depth 3 with $D_6$ & one main solve per round & proceed if the gap to $G$'s value halves\\
+U.3 & X207's cascade as a summand on the test set, depth 1 & minutes & proceed if at least half of the product's gain ($0.0207\to0.0160$) survives\\
+U.4 & A pool of proved cuts, stored with certificates & bookkeeping & reused in every later run\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{O: theory and genuine data}}\\
+O.1 & Best genuine slope: maximize $\sum\chi/\#\text{outside}$ on tori up to $8\times12$, by SAT or dynamic programming & local, one day & a zero falsifies \cref{conj:peierls} for $\Gp$\\
+O.2 & Close the gap in \cref{conj:closure}: no mass escapes vertically & paper & \\
+O.3 & Constants in \cref{prop:tightsea} from the depth-4 certificate of the 69 & minutes & how thick the disturbed sea can be\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{V: bounds ladder}}\\
+V.1 & Unit 196, then the Lean export 200 & queued & density $\lesssim0.5043$ in Lean\\
+V.2 & A Lean theorem with a defect term, from Q.3 & after \cref{sec:lean}, item 1 & first theorem of the form of \cref{thm:slope}(ii)\\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{Order}
+
+\begin{enumerate}
+\item \emph{Now, without a queue:} Q.4, U.1, U.3, O.1, and the state counts of N.1 and N.3. All are local.
+\item \emph{First GPU jobs:} Q.1, then Q.3 on $G$'s windows. They share the build of unit 187.
+\item \emph{After unit 194 and Q.1:} choose the core. If the sea closes and unit 194 is small, keep the 69 with
+memory. Otherwise run Q.2 with $G$'s cascade.
+\item \emph{Then} compare N.1, N.2 and U.2 on one scale, the slope at depth 3 on all windows. Take the two best to
+depth~4.
+\item \emph{All-window depth-4 runs} start only when the sea of $\Gp$ closes and the slope at depth~3 has fallen
+to a small fraction of today's value, about $0.05$ per outside window.
+\end{enumerate}
+
+\subsection{What would change our mind}
+
+\begin{itemize}
+\item \emph{A genuine torus of excess zero with outside windows.} Then $\Gp$ is not the full ground state. Add its
+classes and restart from Q.1. A genuine torus of positive excess refutes the conjecture itself. Fakes of the slope
+LP should be tested on tori for this reason: a slope that refuses to fall may be pointing at a real
+configuration.
+\item \emph{The slope does not fall between depths 2 and 3.} Then depth adds dilution, not information. The
+all-window approach would need new patterns (U) rather than depth.
+\item \emph{U.1 finds no violation and U.3 loses the gain.} Then the missing information is simultaneous, and
+the additive route is closed. Return to products with $G$'s cascade.
+\item \emph{The live-suffix and look-ahead automata do not beat a plain counter.} Then the excess at interfaces is
+not a memory effect. \Cref{sec:tolerant} would be the remaining automaton idea.
+\end{itemize}
+
+\section{Conclusion}
+
+The cascade with pruning and memory has made the all-window problem a matter of short bursts in a background
+that is solved, or nearly so. That calls for three changes. Check the background where it is actually used.
+Measure what each burst gains. And let separate certificates share the work, instead of asking one automaton to
+know everything. Each step gives a theorem on its own, and a finite sum of such certificates with total constant
+zero is a proof of the period-two density conjecture.
+
+% =====================================================================
+
+\appendix
+\section{Proofs}\label{sec:proofs}
+
+Throughout, a cycle of $\Pp(\Sk,\W)$ reads a horizontally periodic strip. Every fake is a nonnegative combination
+of cycles, because it is a finite circulation.
+
+\begin{proof}[Proof of \cref{prop:additive}]
+Consider a reachable state $(k,q)$ of $\Csc\otimes D_w$. If $k$ is old, $q$ is a function of $k$, so there are at
+most as many such states as old states of $\Csc$. Let $k$ be young of age $a<w-1$. The last depth-1 death
+restarted every component, so $k$ is a function of the $a$ letters read since then and the letter at which the
+restart happened. The state $q$ is a function of the last $w-1$ letters, or of all letters if fewer have been read. These include the former. So $(k,q)$ is a
+function of these letters and the age. Their word is accepted by $D_w$, since $q$ is a
+live state. The two counts add to $K(\Csc)+N_w$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:deathfree}]
+Let $\gamma$ be a cycle in the support. Its strip has all windows in $\Co$. Let $x$ and $y$ be the periodic words of
+its upper and lower row pair. Write $U_j$ and $D_j$ for the upward and downward parts of $\Lg_j(\Co)$. We show by
+induction on $j$ that no component $i\le j$ of either run dies on $\gamma$.
+
+Suppose this holds for $i<j$. Consider the upward part of the lower run's component $j$. We claim that every
+factor of $y$ lies in $U_j$. For $j=1$, the strip's top row is an added row with windows in $\Co$. For $j>1$, the
+upper run's component $j-1$ never dies on $\gamma$, by the induction hypothesis. It reads $x$ forever without
+leaving $U_{j-1}$, so every factor of $x$ is in $U_{j-1}$, since $U_{j-1}$ is closed under factors. Put the
+strip's top row and then those $j-1$ rows above the lower row pair. The added windows are in $\Co$. This proves
+the claim.
+
+Now suppose the upward part of the lower run's component $j$ died at an edge of $\gamma$. The component restarts
+there, and on the next turn around $\gamma$ it dies at the same edge again. The word read since its last restart is
+then a factor of $y$ that is not in $U_j$. This contradicts the claim. So this death has weight zero as a lower
+key. The event ``the upward part of component $j$ dies'' depends only on the key $(k,g)$. By key balance it has
+weight zero for upper keys too. The downward part follows by reflection, starting from the upper run.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:seainv}]
+Decompose $f$ into cycles and lift each to $\Pp(\Sk\otimes A,\W)$ as in the hypothesis. The lifted cycles read the
+same windows, all in $T$, so they lie in the sea of $\Sk\otimes A$. Give them the same weights and call the result
+$\hat f$. It is a normalized circulation with the same window weights, so it is coupled and has value $v(f)$.
+Its keys are $((k,\alpha(k)),g)$. The weight of such a key, as an upper or as a lower key, is that of $(k,g)$
+under $f$. So $\hat f$ is key-balanced, and $\eta_\sea(\Sk\otimes A;T)\ge v(f)=\eta_\sea(\Sk;T)$. Conversely, forgetting $A$
+maps sea fakes of $\Sk\otimes A$ to sea fakes of $\Sk$ with the same value.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:seainv}]
+By \cref{lem:deathfree}, no component restarts on the support of a sea fake. (i) The memory factor is total, so a
+path from the start to a cycle in the support lifts, and so does going around the cycle. After $L$ columns
+without a restart the counter is at its cap and the label is dropped, so the state of the factor is constant.
+(ii) On the sea, every run is old after $w-1$ columns, and then the state of $D_w$ is a function of $k$. On a cycle
+of the support, each row pair has a row above and a row below with admissible windows: one of the two is in the
+strip, and the other exists because the depth-1 component does not die. So $D_w$ never rejects on the cycle. The
+lift therefore exists as soon as some path from the start reaches the cycle without a forbidden word.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:slope}]
+The fakes that are not normalized form a polyhedral cone $\mathcal K$, generated by finitely many rays
+$r_1,\dots,r_N$ of total weight 1. If $\delta(r_i)=0$, then $r_i$ is supported on cycles with all windows in $T$, so
+it is a sea fake and $v(r_i)\le0$. Let $\Lambda$ be the maximum of $v(r_i)/\delta(r_i)$ over the rays with
+$\delta(r_i)>0$. For $f=\sum_i\mu_ir_i$ with $\delta(f)>0$,
+\[
+v(f)\ \le\sum_{\delta(r_i)>0}\mu_i\,v(r_i)\ \le\ \Lambda\sum_i\mu_i\,\delta(r_i)=\Lambda\,\delta(f).
+\]
+If $\Lambda$ is attained at $r_i$, then $f=r_i$ gives equality. So $\Lambda_T(\Sk)=\Lambda$ is finite and attained.
+
+(i) By LP duality, a coupled certificate with $\eta=0$ for the excess $\chi-\lambda\mathbf 1_{\W\setminus T}$ exists if
+and only if $v(f)-\lambda\delta(f)\le0$ for all $f\in\mathcal K$. For fakes with $\delta(f)=0$ this holds by
+hypothesis. For the others it says $\lambda\ge\Lambda$.
+
+(ii) The proof of \cref{prop:sound} uses the excess only as a weight on windows. Apply it to
+$\chi-\lambda\mathbf 1_{\W\setminus T}$. The potentials telescope and the coupling cancels over the eight
+orientations. The mean of the weight over a large box is at most $o(1)$. Since $T$ is a union of classes, the
+fraction of windows outside $T$ is the same in all orientations. With \cref{eq:excess} this is the claim.
+
+(iii) If $\eta(\Sk,\W)\le0$, all values are at most zero, so $\Lambda\le0$. If $\Lambda\le0$, then $v(f)\le0$ for all
+fakes, by the two cases above.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:dilute}]
+Suppose the claim fails for some $\varepsilon$. Then for infinitely many $n$ there is a normalized fake $f_n$ on
+$\Pp(\Sk_n,\W)$ with $\delta(f_n)\ge\varepsilon$ and $v(f_n)>-\beta\varepsilon/2$. Let $\nu_n$ be its shift-invariant
+measure on bi-infinite $\W$-strips. By compactness a subsequence converges weakly to a shift-invariant measure $\nu$
+on $\W$-strips. The keys of $\Sk_n$ determine the last $n$ letters, so the top and bottom processes of $\nu_n$ give
+equal frequency to all words of length at most $n$. Hence the top and bottom processes of $\nu$ agree.
+
+By \CA{thm.~3.5}, strips with law $\nu$ can be stacked: there is a probability measure $\rho$ on period-two
+configurations, invariant under both translations, under which every three consecutive rows have law $\nu$. The
+excess and the event ``the window lies outside $T$'' depend on finitely many cells. So
+\[
+E_\rho[\chi]=\lim_n v(f_n)\ \ge\ -\tfrac12\beta\varepsilon,
+\qquad
+\rho(\notin T)=\lim_n\delta(f_n)\ \ge\ \varepsilon .
+\]
+The strict Peierls inequality gives $E_\rho[\chi]\le-\beta\varepsilon$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:tightsea}]
+Extend the potential of the sea certificate arbitrarily to all vertices, keys and windows of $\Pp(\Sk,\W)$, with
+$c$ still summing to zero over orbits. For an edge $e:s\to t$ put
+\[
+r(e)=\chi(w)+\varphi(k,\toprow c)-\varphi(k',\botrow c)+c(w)+h(s)-h(t).
+\]
+On sea edges $r(e)\le0$, and $-r(e)$ is the slack. Let $s_*>0$ be the least positive slack on the sea, and let
+$M\ge0$ be the largest value of $r$ off the sea. For a fake, circulation, key balance and coupling give
+$v(f)=\sum_ef_e\,r(e)$. If $m_1$ is the weight of sea edges with positive slack and $m_2$ the weight off the sea,
+then $0\le v(f)\le-s_*m_1+Mm_2$, so $m_1\le(M/s_*)\,m_2$.
+
+It remains to bound $m_2$ by $\delta(f)$. An edge off the sea reads a window outside $T$, or it reads a window of
+$T$ and joins two different strongly connected components of the graph of $T$-edges. A path of $T$-edges passes
+through each component at most once. So it contains at most $R$ edges of the second kind, where $R+1$ is the number
+of components. In a cycle with $m\ge1$ windows outside $T$ there are at most $mR$ such edges. A cycle with none
+lies in the sea. Summing over cycles, $m_2\le(1+R)\,\delta(f)$. The constant is $C=(1+R)M/s_*$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:finiteglue}]
+Let $\nu$ be the shift-invariant strip measure of $f$. Its restriction to $n$ consecutive columns is a law on
+$3\times n$ blocks. Read it as a joint law of the upper row pair $u$ and the lower row pair $u'$, two words of
+length $n$. By assumption $u$ and $u'$ have the same law $\mu$. Let $P(u'\mid u)$ be the conditional law. Then
+$\mu$ is stationary for $P$. The stationary Markov chain $(u_i)_{i\in\Z}$ has consecutive terms that agree on the row
+they share, because the lower row of $u$ is the upper row of $u'$ in the block. So the chain defines a random
+pattern on $n$ columns and infinitely many rows. Every three consecutive rows form a block in the support of
+$\nu$, so every window centred in the $n-2$ inner columns is admissible. This is an open vertical strip of width
+$n-2$ with free side columns.
+
+Each inner cell has expected excess $v(f)$, because $\nu$ is shift-invariant. So the expected excess per row is
+$(n-2)v(f)$. By the ergodic theorem some realization has at least this mean excess per row. Hence
+$(n-2)v(f)\le\lambda(n-2)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:rate}]
+A key $(k,g)$ determines the last $n$ letters, so key balance gives the hypothesis of \cref{thm:finiteglue}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:columns}]
+Forgetting labels maps labelled fakes to unlabelled ones with the same value, so the labelled value is not
+larger. For the converse let $f$ be a normalized fake. Write $\kappa(e)$ and $\kappa'(e)$ for the upper and lower
+key of an edge. Consider the stationary Markov chain $(e_i)_{i\in\Z}$ of edges in which $e_i$ has law $f$ and
+$e_{i+1}$ is drawn with law $f$ conditioned on $\kappa(e_{i+1})=\kappa'(e_i)$. It is stationary by key balance.
+
+For each $e$ choose a stochastic matrix $T_e$ on $M$ supported on $R_e$. The pairs $(e_i,m_i)$ with
+$m_{i+1}\sim T_{e_i}(m_i,\cdot)$ form a Markov chain on a finite set. Start $e_0$ from $f$ and $m_0$ arbitrarily and
+average over time. A limit is a stationary law whose first marginal is $f$. Treat upward labels $\bar m_i$ in
+the same way in the reversed direction. Join the two by taking them conditionally independent given
+$(e_i)_{i\in\Z}$. The joint process $(e_i,m_i,\bar m_i)$ is stationary.
+
+Give the labelled edge $(e;m,\bar m;m',\bar m')$ the probability that $e_0=e$ and that the labels at $0$ and $1$ are
+$(m,\bar m)$ and $(m',\bar m')$. Its marginal on edges is $f$. The vertices carry no labels, so this is a circulation
+with the same coupling and value. The upper labelled key of $e_i$ is $(\kappa(e_i),m_i,\bar m_i)$, and its lower
+labelled key is $(\kappa'(e_i),m_{i+1},\bar m_{i+1})=(\kappa(e_{i+1}),m_{i+1},\bar m_{i+1})$. By stationarity both
+have the same law. So the labelled fake is key-balanced.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:suffix}]
+Suffixes of live words are live, so the live suffixes of $u$ are exactly the suffixes of $\ls(u)$. This proves
+(ii). If $v$ is a suffix of $v_1$ and $v_1z\in\Lg$, then $vz\in\Lg$. So $\Rs(v_1)\subseteq\Rs(v)$, and the residuals form a
+chain with least element $\Rs(\ls(u))$. A regular language has finitely many residuals. The live suffixes of $ug$
+are the empty word and the words $vg$ with $v$ a live suffix of $u$ and $g\in\Rs(v)$. So
+\[
+\Ch(ug)=\{\Lg\}\cup\{g^{-1}X\ :\ X\in\Ch(u),\ g\in X\},\qquad g^{-1}X=\{z:gz\in X\},
+\]
+which is a deterministic and total update. This proves (i).
+
+(iii) The component's state is the residual of the word $v$ read since its last restart. That word is a live
+suffix of $u$.
+
+(iv) On $[\max(s,s'),t]$ the upper row pair extends $j-1$ rows upward in $\Co$. Put the strip's top row and these
+rows above the lower row pair. The added windows centred on the strip's middle row are windows of the strip, and
+the others belong to the extension of the upper row pair. All are in $\Co$. So the lower row pair extends $j$ rows
+upward. The last statement is the reflection.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:relational}]
+Take a period-two configuration. Choose one run for each row pair. The strip formed by rows $i-1,i,i+1$, with the
+chosen runs of its upper and lower row pairs, is a bi-infinite path in the product graph. Sum~\cref{eq:edge}
+along $N$ of its columns. The potentials $h$ telescope to a bounded term. The $\varphi$-terms of the lower row pair
+in this strip are those of the upper row pair in the next strip, because the same run is used. So they cancel in
+the sum over $i$, except at the top and bottom of the box. The coupling cancels over the eight orientations.
+Divide by the number of cells.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:additive}]
+The maximum $\eta_\cap$ is that of $\chi\cdot p_1$ over $p_i\in P_i$ subject to $p_1=p_i$ for $i\ge2$. Introduce
+multipliers $c_i$ for these equations, $i\ge2$, and put $c_1=\chi-\sum_{i\ge2}c_i$. The Lagrangian dual is the
+minimum of $\sum_is_{P_i}(c_i)$ over all splittings. It has the same value by LP duality, since the intersection is
+nonempty: it contains the frequencies of the empty configuration. Every genuine $p$ lies in all $P_i$, so
+$\chi\cdot p\le\sum_is_{P_i}(c_i)$, which gives the density bound.
+
+A normalized fake on $\Pp(\Sk_1\otimes\Sk_2,\W)$ projects to a fake of each skeleton with the same pattern
+frequencies. So they lie in $P_1\cap P_2$, which gives the first inequality. The second holds because the
+intersection is contained in each $P_i$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:assembly}]
+Suppose some configuration has phase-averaged density above $\frac12$ along a sequence of boxes. A weak limit of
+the averages over translations, averaged over the symmetries of the square, is a genuine measure $\rho$ with
+$E_\rho[\chi]>0$. But $E_\rho[\chi]=\sum_iE_\rho[c_i]\le\sum_i\eta_i\le0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:isotropy}]
+Let $w_x$ be the window at $x$. The number of maximal runs per cell along rows is
+$\rho(w_0\in U,\,w_{(1,0)}\notin U)$, and along columns it is $\rho(w_0\in U,\,w_{(0,1)}\notin U)$. They are equal,
+because $U$ is a union of classes and $\rho$ is invariant under the rotation. The mean length is $\rho(U)$ divided by
+this number. If it is zero, both means are infinite.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:screen}]
+(i) Restricting the edges restricts the fakes. (ii) Let $\hat f$ be an optimal fake of $\Sk\otimes A$, and let $f$ be
+its projection to $\Sk$. Sum the certificate's equations, with slack, against $f$. The potentials and the
+coupling cancel, which leaves $v(f)=\eta(\Sk,\W)-\sum_ef_es_e$. So $\sum_ef_es_e=\eta(\Sk,\W)-\eta(\Sk\otimes A,\W)$. The
+weight on edges with $s_e>\theta$ is at most this divided by $\theta$.
+\end{proof}
+
+
+% =====================================================================
+\begin{thebibliography}{99}\small
+
+\bibitem{AhoCorasick}
+A.~V. Aho and M.~J. Corasick, Efficient string matching: an aid to bibliographic search, \emph{Comm.
+ACM} \textbf{18} (1975), no.~6, 333--340.
+
+\bibitem{CharnesCooper}
+A.~Charnes and W.~W. Cooper, Programming with linear fractional functionals, \emph{Naval Res. Logist.
+Quart.} \textbf{9} (1962), no.~3--4, 181--186.
+
+\bibitem{CGHU}
+J.-R. Chazottes, J.-M. Gambaudo, M.~Hochman and E.~Ugalde, On the finite-dimensional marginals of
+shift-invariant measures, \emph{Ergodic Theory Dynam. Systems} \textbf{32} (2012), no.~5, 1485--1500.
+\doi{10.1017/S0143385711000526}; \arxiv{1011.2442}.
+
+\bibitem{ElgotMezei}
+C.~C. Elgot and J.~E. Mezei, On relations defined by generalized finite automata, \emph{IBM J. Res.
+Develop.} \textbf{9} (1965), 47--68. \doi{10.1147/rd.91.0047}.
+
+\bibitem{Elkies}
+N.~D. Elkies, The still-life density problem and its generalizations, in \emph{Voronoi's Impact on Modern
+Science, Book~I}, Inst. Math., Kyiv, 1998, 228--253; \arxiv{math/9905194}.
+
+\bibitem{GuignardKim}
+M.~Guignard and S.~Kim, Lagrangean decomposition: a model yielding stronger Lagrangean bounds, \emph{Math.
+Programming} \textbf{39} (1987), 215--228. \doi{10.1007/BF02592954}.
+
+\bibitem{HolsztynskiSlawny}
+W.~Holsztynski and J.~Slawny, Peierls condition and number of ground states, \emph{Comm. Math. Phys.}
+\textbf{61} (1978), 177--190. \doi{10.1007/BF01609493}.
+
+\bibitem{Huang2016}
+W.~Huang, D.~A. Kitchaev, S.~T. Dacek, Z.~Rong, A.~Urban, S.~Cao, C.~Luo and G.~Ceder, Finding and proving
+the exact ground state of a generalized Ising model by convex optimization and MAX-SAT, \emph{Phys. Rev.~B}
+\textbf{94} (2016), 134424. \doi{10.1103/PhysRevB.94.134424}; \arxiv{1604.06722}.
+
+\bibitem{Kelley}
+J.~E. Kelley, Jr., The cutting-plane method for solving convex programs, \emph{J. Soc. Indust. Appl.
+Math.} \textbf{8} (1960), no.~4, 703--712.
+
+\bibitem{KMP}
+D.~E. Knuth, J.~H. Morris and V.~R. Pratt, Fast pattern matching in strings, \emph{SIAM J. Comput.}
+\textbf{6} (1977), no.~2, 323--350.
+
+\bibitem{Kull2024}
+I.~Kull, N.~Schuch, B.~Dive and M.~Navascu\'es, Lower bounds on ground-state energies of local Hamiltonians
+through the renormalization group, \emph{Phys. Rev.~X} \textbf{14} (2024), 021008.
+\doi{10.1103/PhysRevX.14.021008}; \arxiv{2212.03014}.
+
+\bibitem{GoLDC}
+maomlab, \emph{game\_of\_life\_density\_conjecture}, GitHub repository, commit \code{3d067c2}
+(20 December 2026), \url{https://github.com/maomlab/game_of_life_density_conjecture}.
+
+\bibitem{H200}
+NVIDIA Corporation, NVIDIA H200 GPU: specifications (H200 SXM and H200 NVL: 141\,GB HBM3e, 4.8\,TB/s),
+\url{https://www.nvidia.com/en-us/data-center/h200/}, accessed 5 December 2026.
+
+\bibitem{CA}
+M.~J. O'Meara, Information, not pruning: an assessment of the cascade strategy, the mixing floor, and what
+could close it, guidance note, 16 December 2026; in~\cite{GoLDC},
+\code{paper/period2\_09\_cascade\_roadmap/}.
+
+\bibitem{OS}
+M.~J. O'Meara, Toward a proof of the period-two density conjecture for Conway's Game of Life. A research
+roadmap: strips and finite-state certificates, the structure of ground states, and transfer principles,
+guidance note, 3 December 2026; in~\cite{GoLDC}, \code{paper/period2\_03\_open\_strips/}.
+
+\bibitem{ST}
+M.~J. O'Meara, Structure to exploit in strip-certificate linear programs: symmetry, polyhedral geometry
+and localized memory, guidance note, 9 December 2026; in~\cite{GoLDC},
+\code{paper/period2\_06\_structure\_roadmap/}.
+
+\bibitem{Peierls}
+R.~Peierls, On Ising's model of ferromagnetism, \emph{Proc. Cambridge Philos. Soc.} \textbf{32} (1936),
+477--481.
+
+\bibitem{PirogovSinai}
+S.~A. Pirogov and Ya.~G. Sinai, Phase diagrams of classical lattice systems, \emph{Teoret. Mat. Fiz.}
+\textbf{25} (1975), 358--369; continuation, \textbf{26} (1976), 61--76.
+
+\bibitem{Pivato}
+M.~Pivato, Building a stationary stochastic process from a finite-dimensional marginal, \emph{Canad. J.
+Math.} \textbf{53} (2001), no.~2, 382--413. \doi{10.4153/CJM-2001-016-3}.
+
+\bibitem{Rockafellar}
+R.~T. Rockafellar, \emph{Convex Analysis}, Princeton Univ. Press, Princeton, NJ, 1970.
+
+\bibitem{Schutzenberger}
+M.~P. Sch\"utzenberger, A remark on finite transducers, \emph{Inform. and Control} \textbf{4} (1961),
+no.~2--3, 185--196. \doi{10.1016/S0019-9958(61)80006-5}.
+
+\bibitem{SontagJaakkola}
+D.~Sontag and T.~Jaakkola, New outer bounds on the marginal polytope, in \emph{Advances in Neural
+Information Processing Systems} \textbf{20} (2007).
+
+\end{thebibliography}
+
+\end{document}
