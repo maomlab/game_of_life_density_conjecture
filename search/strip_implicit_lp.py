@@ -437,12 +437,16 @@ def lift(op, key, tab, kof, P, W, path, depth0):
     """A point of the same LP at a smaller depth (SAVE=), carried to this skeleton: every state of the deeper automaton lies
     over one state of the coarser one, so phi, h and f are pulled back and all rows keep their slack."""
     z = np.load(path)
-    assert (z['W'] == W).all()
+    srt = np.argsort(z['W'])                               # the point's windows contain W: its f is restricted (2026-12-25)
+    sel = srt[np.minimum(np.searchsorted(z['W'], W, sorter=srt), len(srt) - 1)]
+    has = z['W'][sel] == W                                 # WARM_GROW=n: more windows than the point has; f = 0 there, h by n relaxations (grow)
+    assert has.all() or int(os.environ.get('WARM_GROW', '0')), 'the point does not cover all windows'
+    zf = np.where(has, z['f'][sel], 0)
     if os.environ.get('WARM_EDGES'):                       # the automaton of the point's own graph
         tc = np.fromfile(os.environ['WARM_EDGES'] + '.tab', dtype=np.int32, offset=4).reshape(-1, 16).astype(np.int64)
     else:
         hide = os.environ.pop('SKEL_TABLE', None)
-        tc = np.asarray(skeleton(W, depth0))
+        tc = np.asarray(skeleton(z['W'], depth0))          # on the point's own windows (the cascade depends on them)
         if hide:
             os.environ['SKEL_TABLE'] = hide
     K = tab.shape[0]
@@ -469,17 +473,34 @@ def lift(op, key, tab, kof, P, W, path, depth0):
     reps, _, _, _ = op.full
     y = np.zeros(op.nv)
     y[0] = float(z['eta'])
-    y[op.o_h:op.o_p] = np.where(hit, z['h'][at], 0)
+    y[op.o_h:op.o_p] = np.where(hit, z['h'][at], 0 if has.all() else z['h'].min())
     y[op.o_p:op.o_u] = full[reps]
     # u: any preimage of f under the projection; f itself on the cosets is one
     n, d = np.zeros(op.nu), np.zeros(op.nu)
     big = op.pv.cpu().numpy() > 0                          # the entries 1 - |q|/|C| of the window's own coset
     r, c = op.pr.cpu().numpy()[big], op.pc.cpu().numpy()[big]
-    np.add.at(n, c, z['f'][r])
+    np.add.at(n, c, zf[r])
     np.add.at(d, c, 1)
     y[op.o_u:] = n / np.maximum(d, 1)
     say(f'WARM: depth {depth0} point with eta = {y[0]:.9f}; {int((~hit).sum())} of {len(hit)} vertices have no image')
     return y
+
+
+def grow(op, y, sweeps, eta):
+    """A point of a smaller window set made nearly feasible on the larger one: eta at least the given value, and h(start) raised to what
+    its rows ask for, sweeps times (Bellman steps with phi and f fixed).  Only a starting point."""
+    torch = op.torch
+    y = torch.as_tensor(y, dtype=op.dtype, device=op.dev0).clone()
+    y[0] = max(float(y[0]), eta)
+    for i in range(sweeps):
+        up = torch.zeros(op.nh, dtype=op.dtype, device=op.dev0)
+        for r, b, sh in zip(op.A(y), op.b, op.sh):
+            up.scatter_reduce_(0, sh['src'].long().to(op.dev0), (r - b).to(op.dev0), reduce='amax')
+        y[op.o_h:op.o_p] += up
+        if float(up.max()) < 1e-9:
+            break
+    say(f'WARM_GROW: eta {float(y[0]):.6f}, {i + 1} sweeps, largest violation left {float(up.max()):.3f}, {int((up > 1e-6).sum())} of {op.nh} vertices still rising')
+    return y.cpu().numpy()
 
 
 def lift_mu(ed, tab, prefix, ckpt):
@@ -544,6 +565,8 @@ def main():
     if os.environ.get('WARM') and 'y0' not in kw:          # WARM=point.npz:DEPTH
         f_, d_ = os.environ['WARM'].rsplit(':', 1)
         kw['y0'] = lift(op, key, tab, kof, P, W, f_, int(d_))
+        if int(os.environ.get('WARM_GROW', '0')):
+            kw['y0'] = grow(op, kw['y0'], int(os.environ['WARM_GROW']), float(os.environ.get('WARM_ETA', '0')))
         if mul is not None:
             kw['mu0'] = mul
             kw['omega0'] = max(float(np.load(os.environ['WARM_MU'])['omega']), float(os.environ.get('OMEGA_MIN', '0')))
