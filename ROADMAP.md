@@ -1055,6 +1055,10 @@ proximity spectrum is short.
     or the relational skeletons of [SG] can only make the same value cheaper to reach. (d) Bounds on the way go to
     Lean when they pay for a kernel check (`271`: 0.501071453, ☑ `period2_density_Bnd5`).
 
+    **Next (2026-12-25, evening; waits for lh2500, which is drained).** (i) `273`–`275`: density ≤ 0.500595868 in Lean (`period2_density_Bnd6`). (ii) `276`: the loop of `260` on to about 1.0·10⁹ rows on one GPU (one, because the two-GPU run `272` hung when a GPU failed). X = G⁺ + 47 classes left the square-root law near
+    6 M rows and reads 0.00017 at 21.5 M; all windows need 18–41 times X's rows, so the same bend is due between 0.2 and 1·10⁹ rows. **Gate:** if the value at 10⁹ rows is on rows^−0.5 (0.0006) or above, splitting alone does not close the plane at a size that can be certified, and the
+    next ingredient has to treat the outside windows differently. (iii) X itself to 0, then its exact certificate (`hpc/tools/exact0.sh`): the first closed window set with defects. Closed as shortcuts: small steps, trial splits, one-sided memory, carrying X's table to more windows.
+
     **Earlier order (2026-12-24, evening).** (a) `221`, `225`: G⁺ at depth 4 with its own cascade is 0 in floating point, alone and
     as a sea among all windows (☑; an exact certificate is still to be made). (b) `222`, `224`: does the all-window value stay
     near the core's? Depth 1 yes, depth 2 +0.0007, depth 3 running. (b′) `227`, `228`: G⁺ plus the 47 or 216 outside classes that
@@ -1126,7 +1130,7 @@ or a session that the user has allowed to manage jobs does (`--submit`; since 20
 | `236_strip_implicit_all_mixed` | ☑ depth 2: depth 1 from X, depth 2 from G⁺ 0.00960; X at both **0.00923–0.0093** | cascades of larger sets |
 | `237_strip_implicit_all_d3` | ✗ stopped at 0.0077 (primal, rising) – 0.0088 (dual, falling), KKT 1.1·10⁻³: at most a tenth better than G⁺'s cascade | depth 3, X at depth 1 and G⁺ below (178 M rows) |
 | `238_strip_implicit_all_d3_XXX` | ✗ stopped at 0.0064–0.0076 (KKT 1.1·10⁻³, checkpoint kept) | depth 3 with X's full cascade (435 M rows): better than G⁺'s 0.0083, far from G⁺'s own 0.0033 |
-| `239_strip_implicit_X47_d4` | ☑ stopped at 0.000014 (primal) – 0.00065 (dual), still falling (KKT 6·10⁻⁴, checkpoint kept): X's own windows most likely close at depth 4 too | the gate for depth 4 |
+| `239_strip_implicit_X47_d4` | ☑ stopped at 0.000014 (primal) – 0.00065 (dual), still falling (KKT 6·10⁻⁴, checkpoint kept). **Undecided** (corrected 2026-12-25): the primal figure is not a bound while its rows are violated by 5·10⁻²; at depth 3 it rose from 0.0004 to 0.0019 as the solve converged | the gate for depth 4 |
 | `240_strip_implicit_all_cost` | ✗ 0.00989–0.01002 at depth 2 for 2.3× the rows of G⁺'s cascade (0.01018) | cost-counting depth-1 automaton: closed |
 | `241_strip_implicit_all_keep` | ☑ 0.01156 with a fixed list (10.8 M rows): the fakes move to the forgotten runs | truncated cascade |
 | `242_strip_implicit_all_loop3` | ☑ 0.00825 → 0.00766 → **0.00738** (primal) in three rounds with 35–41 M rows; the full cascade (435 M rows) 0.0064–0.0076; stopped for `244` | **truncated cascade grown by sampling the dual** (depth 3, X's classes) |
@@ -1145,7 +1149,7 @@ or a session that the user has allowed to manage jobs does (`--submit`; since 20
 | `268_…_lean_form`, `269_strip_lean_export_Bnd5` | ✓ η ≤ 2247/2²⁰, density ≤ 0.501071453, certified, exported (912 block files, 1.08 GB) | the same with split D_6 at 2⁻²³ for the Lean theorem `period2_density_Bnd5` |
 | `270_lean_test_Bnd5`, `271_lean_all_Bnd5` | ✓ `StripRegular.Bnd5F_sound` (soundness of the explicit automaton, standard axioms); full check ☑ **all modules, axiom audit standard** (58 min, 48 jobs): `period2_density_Bnd5`, density ≤ 0.501071453 | builds on the node's own disk (`local`) |
 | `260`'s round 20, Lean form (run in the interactive session, no unit; files in `$RUNS/keep/g12r20`) | ✓ **η ≤ 3003/2²¹ = 0.001431942, density ≤ 0.500715971**, exact, checked independently (56 196 287 vertices, 769 539 675 steps) | superseded by round 24 |
-| `260`'s round 24, Lean form (interactive session; files in `$RUNS/keep/g12r24`) | ✓ **η ≤ 9997/2²³ = 0.001191735, density ≤ 0.500595868**, exact, checked independently (85 562 297 vertices, 1 205 933 207 steps) | the next Lean theorem; export and kernel check wait for the node |
+| `260`'s round 24, Lean form (interactive session; files in `$RUNS/keep/g12r24`) | ✓ **η ≤ 9997/2²³ = 0.001191735, density ≤ 0.500595868**, exact, checked independently (85 562 297 vertices, 1 205 933 207 steps) | the next Lean theorem: units `273` (export), `274`, `275` (kernel check; wait for the node) |
 | `272_strip_split_grow30` | ✗ no result: one of its two GPUs failed ("GPU requires reset") two minutes after the start; redo when the node is back | `260`'s loop with 30 % more rows per round, two GPUs |
 | `261_strip_split_d4_grow8` | ✗ stopped: 0.00424 at 131 M rows | the same from the depth-4 cascade: worse at three times the rows |
 | `262_strip_active_test` | first test unbounded, second correct but slower than the full solve | solving on active rows (`strip_active_lp.py`); not used |

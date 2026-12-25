@@ -4878,6 +4878,69 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   The credit is an upper bound taken one split at a time, and what a split does not earn now is needed later. Three ways to choose the memory give nearly the same value at the same rows, so the curve seems to
   belong to the problem, not to the heuristic.
 - **Two unit tests failed inside SLURM jobs only** (`test_units.py`): they script the time left, and the runner asks once more when `SLURM_JOB_END_TIME` is set. `tests/conftest.py` now removes the job variables for the session.
+- **Splitting on X = G⁺ + 47 outside classes, 45 rounds** (2026-12-25; `hpc/tools/start.sh`, D_4, splits + words, 2 327 windows). 0.01348 at 0.05 M rows, 0.00963 at 0.15 M, 0.00527 at 0.56 M, 0.00395 at 1.05 M,
+  0.00266 at 2.00 M, 0.00219 at 2.48 M, 0.00203 at 3.14 M, 0.00175 at 4.56 M, 0.00150 at 5.21 M (dual 0.00151). Exponent 0.37 (rounds 4–12), 0.45, 0.66 (20–32), 0.47 (30–44): a square-root law as on all windows, no
+  sign of reaching 0 by splits at this size. On G⁺'s windows alone the table of round 44 gives at most 0.0004 (3·10⁻⁵ primal, 3.7·10⁻⁴ dual, not converged), so at least three quarters of the excess need defects, although
+  X's fake spends 38 % of its columns more than 64 columns away from one. The run was set up as the test whether defects allow an exact 0; unit `239` had already come much closer to that
+  answer (X's own cascade at depth 4: primal 1.4·10⁻⁵, dual 6.5·10⁻⁴, still falling), with 480 M rows. The sizes differ by a factor 92, and the square-root law of the splits would give 0.00016 at 480 M rows, so this does **not** show that the cascade is the better memory. `239` is being continued
+  from its checkpoint with a primal weight of 5·10⁻⁵ instead of 10⁻⁵ (`$RUNS/local-X47-d4`).
+  The first 1 500 iterations moved nothing (dual 6.7·10⁻⁴, no restart yet).
+- **Sizes with X's cascade × D_6** (2026-12-25, rows folded). Depth 2: X 2.19 M, G⁺ + 216 classes 5.81 M, all windows 37.05 M. Depth 3: X 36.9 M, G⁺ + 216 84.9 M. Depth 4: X 479.7 M. A solve takes about 125 bytes a row
+  on the GPU in double precision (60 GB for 479.7 M rows), so all windows at depth 4 (≈ 6·10⁹ rows) need about 400 GB in single precision: four H200s, not one. 
+- **Splits need about 15 times fewer rows than the cascade, on X** (2026-12-25; `$RUNS/local-Xcascade-d3`). X with its own cascade at depth 3 (36.9 M rows, 30 000 iterations, KKT 7.5·10⁻⁴): between 0.0019 and 0.0027;
+  the splits passed 0.0027 at 2.0 M rows and 0.0019 at 3.8 M. The primal figure rose from 0.0004 (KKT 3.7·10⁻³) to 0.0019 while the dual one fell from 0.0041 to 0.0027. So the 1.4·10⁻⁵ of unit `239`, at a similar stage, is no evidence
+  that X closes at depth 4: its value is only known to be below about 7·10⁻⁴. Continuing `239` with a primal weight of 5·10⁻⁵ made the dual figure worse (6.7 → 7.3·10⁻⁴ in 3 300 iterations, no restart); stopped, the original checkpoint is untouched.
+  G⁺ + 216 at depth 3 was stopped after 9 000 iterations without a result (KKT 8·10⁻³). Sizes of G⁺ with its own cascade: 0.60 M (depth 2), 10.9 M (depth 3, value 0.0032952). 
+- **Calibration: splits on G⁺ alone, where 0 is reached at depth 4** (2026-12-25; `$RUNS/local-weak-pruning/Gplus`, D_4 + splits + words, 40 rounds, KKT mostly 2·10⁻⁶). 0.01347 at 0.03 M rows, 0.00841 at 0.09 M, 0.00527 at 0.19 M,
+  0.00446 at 0.27 M, 0.00324 at 0.35 M, 0.00288 at 0.65 M, 0.00277 at 0.90 M, **0.00277 still at 1.37 M**, 0.00248 at 1.42 M, 0.00238 at 1.54 M. Against G⁺'s own cascade: depth 3 has 0.0032952 with 10.9 M rows, the splits with about 0.34 M (a factor 32);
+  depth 4 has 0 with 147.6 M rows; the splits are at 0.0024 with 1.5 M. So long plateaus occur also where 0 is reachable at finite memory: a plateau on X or on all windows says nothing about the limit.
+- **X's excess: the background closes, the defects do not (yet)** (2026-12-25; `hpc/tools/seawarm.sh`: the table of a round of the loop on X, solved on G⁺'s windows alone, started from that round's own point; 60 000 iterations).
+
+  | round on X | rows on X / on G⁺ | X | G⁺ alone | difference |
+  |---|---|---|---|---|
+  | 30 | 2.00 M / 1.26 M | 0.00266 | 0.00198 | 0.0007 |
+  | 38 | 3.14 M / 2.01 M | 0.00203 | 0.00102–0.00106 | 0.0010 |
+  | 45 | 5.21 M / 3.28 M | 0.00150 | 0.00038–0.00045 | 0.0011 |
+
+  The figure "at most 0.0004" given above for round 44 came from a point with KKT 3·10⁻⁴ and was no upper bound (a dual point that is not feasible bounds nothing); the same caveat holds for the "≤ 0.0002" of `260`'s rounds 8 and 20 on G⁺.
+  The background falls faster than X's value and may reach 0 at a few times 10⁶ rows, against 147.6 M rows of G⁺'s own cascade; the memory grown on X serves G⁺ better than the one grown on G⁺ alone (0.0024 at 1.54 M rows).
+  What the outside windows add does not shrink over these rounds. The loop on X continues from round 45.
+  Its rounds grow by 8 % whatever growth is allowed: the splits taken (3 388 orbits; 15 103 more are solver noise on 0.7 % of the mass, add no state and cost nothing) resolve 99 % of all flip defect visible with one more column.
+  There the size of a round is set by the defect, not by `GROW`; to go faster, split twice between solves.
+- **X falls faster beyond 5 M rows** (2026-12-25, rounds 46–54, KKT 1–4·10⁻⁵): 0.00141 at 5.61 M rows, 0.00130 at 5.91 M, 0.00109–0.00113 at 6.87 M, 0.00102–0.00104 at 8.37 M, 0.00091–0.00095 at 9.68 M, 0.00087 at 12.30 M, 0.00081–0.00083 at 12.66 M,
+  0.00078 at 16.24 M, **0.00053–0.00056 at 16.46 M**. `260` had 0.0011 at 284 M rows on all windows, X at 6.9 M. From round 30 on a power law with a *negative* limit fits better than one with limit 0 (residuals 0.035 at −0.001, 0.073 at 0, 0.183 at +0.0004),
+  which is how a value that reaches 0 at finite memory looks; weak evidence, no proof.
+- **Most of a round's growth was wasted: the first 2 % of added rows hold nearly all of the separable mass.** On X after round 52: 92 % of it at +2 % rows, 96 % at +10 %, 99 % only at +28 %; after round 54: 97 %, 98.5 %, +16 %. The rounds that took +28 % gained little (12.66 → 16.24 M rows: 0.00082 → 0.00078), those with
+  +1–3 % much. From round 55 growth is capped at 3 % (round 55 uncapped, 19.06 M rows, was stopped). On all windows (`260`, round 24) the first 2 % hold 41 %, +10 % 62 %, against the 12 % steps used there: smaller steps should pay there too.
+- **X with growth capped at 3 %: the excess collapses** (2026-12-25, 20 000 iterations a round, numerical): 0.00050–0.00052 at 16.96 M rows (round 55), 0.00049–0.00051 at 17.47 M, 0.00044–0.00045 at 18.00 M, 0.00028–0.00038 at 18.55 M (KKT 9·10⁻⁵), **0.00022–0.00027 at 19.10 M (round 59)**.
+  The table of round 59 (467 566 states) gives 12.3 M rows on G⁺, 47.9 M on G⁺ + 216 classes and 269.5 M on all windows, fewer than `260`'s round 24 (284 M). So a second route is open: close a small window set, carry its table to a larger set, split on, and so up to all windows.
+  Then a plateau again: 0.00021–0.00024 at 19.68 M (60), 0.00020–0.00022 at 20.28 M, 0.00019–0.00020 at 20.89 M, 0.00017 at 21.52 M (63, KKT 1·10⁻⁴). Not 0 so far.
+- **Memory grown on X does not serve windows outside X** (2026-12-25; `hpc/tools/ext.sh`, new option `WARM_GROW` of `search/strip_implicit_lp.py`: start on a larger window set from the point of a smaller one). The tables of early rounds of the loop on X, KKT 1–11·10⁻⁵:
+
+  | table of round | G⁺ | X | G⁺ + 216 | all windows |
+  |---|---|---|---|---|
+  | 4 (0.08 M rows on X) | 0.0116 | 0.0116 | 0.0129 (0.18 M) | 0.0141 (0.94 M) |
+  | 8 (0.19 M) | 0.0087 | 0.0088 | 0.0113 (0.43 M) | – |
+  | 12 (0.42 M) | 0.0060 | 0.0062 | 0.0101 (0.97 M) | – |
+
+  The gap between X and G⁺ + 216 grows, 0.0013 → 0.0025 → 0.0039. So "close a small set, then carry its table over" is no shortcut: the memory has to be grown on the windows it is meant for. Test running: 3 % steps on all windows, from round 8 of the loop
+  `D4` (1.89 M rows, 0.01115), against its 15 % steps (0.0095 at 2.91 M, 0.0088 at 3.86 M, 0.0080 at 5.93 M). G⁺ + 216 with the table of round 63 (54.9 M rows) did not converge in 20 000 iterations (KKT 2·10⁻²): no value.
+- **Small steps gain nothing on all windows** (2026-12-25, loop `D4g3`, 44 rounds of 3 %): 0.00880 at 3.40 M rows, 0.00840 at 4.56 M, 0.00824 at 5.28 M, 0.00805 at 5.94 M, 0.00780 at 6.88 M. Ahead of the 15 % steps at 3.4 M (0.0092), level with them at 5.9 M.
+  So the faster fall on X after round 54 is not explained by the step size, and the separable mass of a split says little about its worth on all windows.
+- **All windows need 18 to 31 times the rows of X for the same value** (2026-12-25; interpolated between rounds; all windows: `mix` above 0.0039, `260` below):
+
+  | excess | 0.0062 | 0.0048 | 0.0040 | 0.0035 | 0.0028 | 0.0021 | 0.00165 | 0.0014 | 0.00112 |
+  |---|---|---|---|---|---|---|---|---|---|
+  | X, M rows | 0.42 | 0.85 | 1.02 | 1.39 | 1.88 | 3.09 | 4.76 | 5.65 | 6.80 |
+  | all, M rows | 9.5 | 15.6 | 22.4 | 35.5 | 51 | 80 | 125 | 174 | 279 |
+  | ratio | 22 | 18 | 22 | 26 | 27 | 26 | 26 | 31 | 41 |
+
+  X leaves the square-root law near 6 M rows. If the ratio stays at 25–40, all windows leave it near 0.2–0.3·10⁹ rows and reach X's 0.00017 (21.5 M) at 0.5–0.9·10⁹: one or two H200s in double precision (125 bytes a row). An extrapolation, not a result. Unit `276` tests it.
+- **X at the end of the day** (2026-12-25; the GPU job ended at 16:32): 0.00017 at 22.18 M rows (round 64, KKT 1.6·10⁻⁵), 0.00014–0.00017 at 22.85 M, 0.00014–0.00016 at 23.54 M (66, KKT 8·10⁻⁵). Falling slowly, not 0. To go on: `hpc/tools/mix.sh $RUNS/local-weak-pruning/X47 0.03 0.35 80 90`
+  with `BC=hpc/units/data/Gplus_dualX47.json TOL=5e-6 MAXIT=20000 LOG2CAP=26` (remove the file `stop` first); at 0, `hpc/tools/exact0.sh`.
+- **Lean export of density ≤ 0.500595868** (unit `273`, run in the interactive session: 865 s on 9 threads): 113 shards, 2 820 block files, 3.75 GB of source, 643 190 states in the product check. Not kernel-checked yet. Queued for the return of lh2500: `274` (test of the export),
+  `275` (full check, starts only if `274` succeeds), `276` (all windows to 10⁹ rows).
+- **Starting points across window sets** now have a test (`tests/test_strip_warm.py`). It found that without `WARM_EDGES` the point's automaton was rebuilt on the new window set; it is now rebuilt on the point's own. All runs above gave `WARM_EDGES`.
 - **Merging states again would save little**: with φ of `260`'s round 17 rounded to a grid of 0.1 the coarsest automaton that respects it has 270 452 of 338 714 states,
   with 0.03 311 953 (D_6 alone: 34 795). Not pursued.
 - **Active-set solves** (`search/strip_active_lp.py`, unit `262`): the first test, with 361 k rows, was unbounded; with 5 of 9.1 M rows the
