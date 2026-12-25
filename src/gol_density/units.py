@@ -969,7 +969,7 @@ def unit_strip_bf_check(params: dict, outdir: Path, log) -> dict:
     """Independent check of an exact strip certificate (2026-12-13): ``search/strip_bf_check.py``, an integer
     Bellman-Ford in numpy over every step edge of the product (no SCC restriction, no cycle_mean.c, no warm
     start).  Params: classes, cert ("runs:<unit id>/<file>" or a repo path), words, depth, bonus_classes
-    (comma-separated hex), bonus_scale, cascade_classes (implicit only), max_sweeps.  The certificate holds iff a fixed point is reached.
+    (comma-separated hex), bonus_scale, cascade_classes and sea_classes (implicit only), max_sweeps.  The certificate holds iff a fixed point is reached.
     With ``implicit`` true, ``search/strip_bf_implicit.py`` instead ([WS] E.1-E.2): the same check in C over an
     implicit product (vertex hash table, edges regenerated per sweep, OpenMP; ~40 bytes per vertex)."""
     root = _repo_root(params)
@@ -991,6 +991,10 @@ def unit_strip_bf_check(params: dict, outdir: Path, log) -> dict:
         env["BONUS_SCALE"] = str(params.get("bonus_scale", 1))
     if params.get("cascade_classes"):     # (2026-12-14) the cascade skeleton (implicit check only)
         env["CASCADE_CLASSES"] = resolve(params["cascade_classes"])
+    env.pop("SEA_CLASSES", None)
+    if params.get("sea_classes"):         # (2026-12-25) an eta = 0 certificate on the sea of these classes (implicit check only)
+        assert params.get("implicit")
+        env["SEA_CLASSES"] = resolve(params["sea_classes"])
     script = "strip_bf_implicit.py" if params.get("implicit") else "strip_bf_check.py"
     if params.get("implicit"):
         env.setdefault("OMP_NUM_THREADS", str(params.get("threads", os.cpu_count() or 1)))
@@ -1021,6 +1025,54 @@ def _repo_root(params: dict) -> Path:
     return root
 
 
+def _lean_local_copy(root: Path, mods: list, log) -> Path:
+    """(2026-12-25) The part of the checkout that ``mods`` need, on the node's own disk: their sources and those of every
+    GolDensity module they import, the build products that exist, and the packages.  Every lake and lean process opens thousands
+    of Mathlib files; on the shared file system the processes of one job already fill the server's queue (15 ms per open)."""
+    import re
+    import tempfile
+    t0 = time.time()
+    loc = Path(tempfile.mkdtemp(prefix="gol-lean-", dir=os.environ.get("TMPDIR", "/tmp")))
+    todo, need = list(mods), set()
+    while todo:
+        m = todo.pop()
+        if m in need or not m.startswith("GolDensity"):
+            continue
+        need.add(m)
+        with open(root / (m.replace(".", "/") + ".lean")) as fh:
+            for ln in fh:
+                q = re.match(r"\s*(?:public )?import (\S+)", ln)
+                if q:
+                    todo.append(q.group(1))
+                elif ln.startswith(("/-!", "namespace", "open ", "theorem", "def ")):
+                    break
+    for f in ("lakefile.toml", "lake-manifest.json", "lean-toolchain"):
+        shutil.copy2(root / f, loc / f)
+    (loc / ".lake").mkdir()
+    image = Path("/opt/gol-lean-deps/.lake/packages")        # the copy inside the container image, if there is one
+    src = image if image.exists() else root / ".lake" / "packages"
+    subprocess.run(["cp", "-r", "--preserve=mode,timestamps,links", str(src), str(loc / ".lake" / "packages")], check=True)
+    log(f"local copy: packages from {src} ({time.time() - t0:.0f}s)")
+    built = {}                                               # module -> its files, from directory listings
+    for sub in ("lib/lean", "ir"):
+        for d, _, fs in os.walk(root / ".lake" / "build" / sub):
+            rel = os.path.relpath(d, root / ".lake" / "build" / sub)
+            pre = "" if rel == "." else rel.replace("/", ".") + "."
+            for f in fs:
+                built.setdefault(pre + f.split(".")[0], []).append(os.path.relpath(os.path.join(d, f), root))
+    files = []
+    for m in need:
+        files.append(m.replace(".", "/") + ".lean")
+        files += built.get(m, [])
+    for d in {os.path.dirname(f) for f in files}:
+        (loc / d).mkdir(parents=True, exist_ok=True)
+    import concurrent.futures as cf
+    with cf.ThreadPoolExecutor(16) as ex:
+        list(ex.map(lambda f: shutil.copy2(root / f, loc / f), files))
+    log(f"local copy: {len(need)} modules, {len(files)} files in {loc} ({time.time() - t0:.0f}s)")
+    return loc
+
+
 def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
     """Kernel-check an exported strip certificate block by block, ``jobs`` blocks at a time (roadmap
     H.1, 2026-12-09).  ``lake build`` of a top module would start every missing block at once (20-26 GB
@@ -1030,7 +1082,8 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
     jobs (default 8), threads (LEAN_NUM_THREADS per process, default 1), axioms [theorem names to audit
     after the tops]; or manifest (a JSON with those lists, relative to the repository; listed params
     override it, omit [names] drops some), blocks_slice [i, n] (every n-th block from the i-th).  Resumable: lake skips built modules,
-    and finished blocks are recorded; no new block starts in the last 40 minutes before the deadline."""
+    and finished blocks are recorded; no new block starts in the last 40 minutes before the deadline.
+    local (2026-12-25): build in a copy on the node's own disk (_lean_local_copy); finished modules are copied back."""
     import concurrent.futures as cf
     import resource  # noqa: F401  (os.wait4 returns a struct_rusage)
 
@@ -1053,12 +1106,31 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
     logs.mkdir(exist_ok=True)
     mult = 1 if sys.platform == "darwin" else 1024          # ru_maxrss: bytes on macOS, KiB on Linux
 
+    home = root
+    if params.get("local"):
+        import atexit
+        root = _lean_local_copy(root, [m for k in ("shards", "pre", "blocks", "tops") for m in params.get(k, [])], log)
+        atexit.register(shutil.rmtree, root, ignore_errors=True)
+        env.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.fileMode", GIT_CONFIG_VALUE_0="false")
+
+    def copy_back(mod):
+        where, name = os.path.split(mod.replace(".", "/"))
+        for sub in ("lib/lean", "ir"):
+            for f in (root / ".lake" / "build" / sub / where).glob(f"{name}.*"):
+                to = home / f.relative_to(root)
+                to.parent.mkdir(parents=True, exist_ok=True)
+                tmp = to.with_name(to.name + ".part")
+                shutil.copy2(f, tmp)
+                os.replace(tmp, to)
+
     def build(mod):
         t0 = time.time()
         with open(logs / f"{mod}.log", "w") as fh:
             p = subprocess.Popen([lake, "build", mod], cwd=root, env=env, stdout=fh, stderr=subprocess.STDOUT)
             _, status, ru = os.wait4(p.pid, 0)
         p.returncode = os.waitstatus_to_exitcode(status)
+        if root != home and p.returncode == 0:
+            copy_back(mod)
         return {"module": mod, "ok": p.returncode == 0, "seconds": round(time.time() - t0),
                 "peak_gb": round(ru.ru_maxrss * mult / 1e9, 1)}
 
@@ -1142,6 +1214,7 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
     relative to the repository, default GolDensity/Strip<name>.manifest.json).
     (2026-12-14) cascade_classes (a coupled cascade certificate; alive unused) and all_adm (the
     certificate's classes are all admissible classes: Strip<name>Final proves period2_density_<name>);
+    cascade_keep (2026-12-25): the run lists of a truncated cascade (CASCADE_KEEP), also for the independent check;
     with sym the coupled orbit checker (GolDensity/StripSymC, ~1/3 of the vertex blocks); with stream the
     graph from csrc/implicit_bf.c's fixed point instead of the product arrays (threads, implicit_cap)."""
     import re
@@ -1169,6 +1242,12 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
             env["FORBID_SPLIT"] = "1"
     if params.get("recency"):                # (2026-12-19, [CA] I.3) memory across deaths
         env["RECENCY"] = str(params["recency"])
+    env.pop("CASCADE_KEEP", None)            # (2026-12-25) a truncated cascade (search/strip_refine.py): its run lists
+    if params.get("cascade_keep"):
+        env["CASCADE_KEEP"] = resolve(params["cascade_keep"])
+    env.pop("SKEL_TABLE", None)              # (2026-12-25) an explicit automaton in split form (search/strip_table_split.py)
+    if params.get("skel_table"):
+        env["SKEL_TABLE"] = resolve(params["skel_table"])
     for flag in ("FAST", "SYM"):             # (2026-12-11) GolDensity/StripCheck3, GolDensity/StripSym
         env.pop(flag, None)
         if params.get(flag.lower()):
@@ -1307,6 +1386,9 @@ def unit_strip_union(params: dict, outdir: Path, log) -> dict:
         env["CASCADE_CLASSES"] = resolve(params["cascade_classes"])   # (search/strip_cascade_skel.py)
     if params.get("couple"):              # (2026-12-14, C-b) rotation coupling as zero-orbit-sum window adjustments
         env["COUPLE_C"] = "1"             # (search/strip_cpl.py; unknowns u, saved as uD in the exact certificate)
+    env.pop("SEA_CLASSES", None)
+    if params.get("sea_classes"):         # (2026-12-24, [SG] Q.1) eta = 0 on the sea of these classes only: the edges
+        env["SEA_CLASSES"] = resolve(params["sea_classes"])   # reading their windows inside the product of all of W
     if params.get("series", 0):           # Fourier-Motzkin series reduction of the folded LP (D2: IPM 139 s -> 20 s at 8,
         env["SERIES"] = str(int(params["series"]))   # exact in round 0; but the IPM stalled at union I scale: off by default)
     group = params.get("group", "")

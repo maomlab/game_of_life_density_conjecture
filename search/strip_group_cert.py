@@ -133,7 +133,12 @@ if ok:
     np.savez_compressed(out.replace('.npz', '_exact.npz'), phiD=phi1, D=D, T=np.zeros(0, dtype=np.int64))
     sys.exit(0)
 
-PA = S.build_product_arrays(W, sk)
+SEA = None
+if os.environ.get('SEA_CLASSES'):   # (2026-12-24, [SG] Q.1) the sea of T inside the product of W: only edges reading T's
+    # windows, from every vertex reachable through W; a certificate here is one of the sea only, not of W
+    SEA = np.intersect1d(pairwin.class_members([int(r) for r in json.load(open(os.environ['SEA_CLASSES']))]), W)
+    print(f'SEA_CLASSES: {len(SEA)} windows of {len(W)}; the certificate covers cycles inside them only', flush=True)
+PA = S.build_product_arrays(W, sk, emit=SEA)
 BOX = 1e3                            # box on the LP variables (phi, h, C)
 BONUS_B, BONUS_ON = None, None
 if os.environ.get('BONUS_CLASSES'):
@@ -156,6 +161,8 @@ term = ~step
 gt, gb = TOP[PA.c], BOT[PA.c]
 keys_phi = np.unique(np.concatenate([PA.k[step].astype(np.int64) * 16 + gt[step], PA.kk[step].astype(np.int64) * 16 + gb[step]]))
 keys_psi = np.unique(np.concatenate([PA.k[term], PA.kk[term]]).astype(np.int64))
+if not len(keys_psi):                # a sea has no terminal edges; one dummy key keeps the folding code unchanged
+    keys_psi = np.zeros(1, dtype=np.int64)
 o_h, o_phi = 2, 2 + n
 o_psi = o_phi + len(keys_phi)
 nvar = o_psi + len(keys_psi)

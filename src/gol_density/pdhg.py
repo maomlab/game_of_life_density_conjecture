@@ -770,7 +770,7 @@ def solve_operator_halpern(op: ThinOperator, tol: float = 1e-8, max_iter: int = 
                            log_every: float = 900.0, checkpoint=None, checkpoint_every: float = 3600.0,
                            omega0: float | None = None, it0: int = 0, eta0: float | None = None,
                            reflection: float = 1.0, step_margin: float = 0.95,
-                           monitor=None, monitor_every: int = 4096) -> PDHGResult:
+                           monitor=None, monitor_every: int = 4096, omega_min: float = 0.0) -> PDHGResult:
     """Reflected restarted Halpern PDHG (as in cuPDLP+, Lu and Yang 2025), same interface and result
     as :func:`solve_operator`.
 
@@ -783,6 +783,9 @@ def solve_operator_halpern(op: ThinOperator, tol: float = 1e-8, max_iter: int = 
     The KKT error and checkpoints use T(z).  A checkpoint resumes as a restart (``it0``, ``omega0``;
     ``eta0`` is ignored, the step is recomputed).  On the A3 3x8 LP: KKT 1e-9 in 7 744 iterations,
     where the averaging scheme had not reached 1e-3 after 4 000 (2026-12-01).
+    ``omega_min`` (2026-12-24): a floor for the primal weight; on the large strip LPs it collapses in the first
+    restarts (1e-6 and below) and then needs tens of thousands of iterations to come back.  A floor that is too high
+    is as bad: with 435 M rows 1e-4 left KKT 0.27 after 4 900 iterations, 8e-6 gave 0.006.
     """
     torch = op.torch
     t0 = time.time()
@@ -883,6 +886,7 @@ def solve_operator_halpern(op: ThinOperator, tol: float = 1e-8, max_iter: int = 
                 dmn = math.sqrt(sum(float((a - m).pow(2).sum()) for a, m in zip(mut, mua)))
                 if dyn > 1e-12 and dmn > 1e-12:
                     omega = math.exp(0.5 * math.log(dmn / dyn) + 0.5 * math.log(omega))
+                    omega = max(omega, omega_min)
                 y, mu, ATmu = yt, mut, ATmut
                 ya, mua, ATmua = y.clone(), [m.clone() for m in mu], ATmu.clone()
                 k, it_restart, r0, r_prev = 0, it, None, float("inf")

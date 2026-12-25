@@ -10,17 +10,46 @@ telescopes and the usual product builder applies.
 The runs are those reachable as the top or the bottom run of a strip on the window set W: a BFS over
 (last two column letters, run) for each of the two streams; transitions of runs outside that set are dead
 (no strip reaches them)."""
+import os
+
 import numpy as np
 
 from gol_density import strips as S
 
 
+def cascade_parts(Wsk, depth):
+    """[(windows, extension depth, first component of its cascade)] for the components 0 .. depth - 1.  Default: Wsk at depths
+    1 .. depth.  CASCADE_DEEP=classes.json:J: the components of depth >= J from another (smaller) set.  CASCADE_PARTS=
+    a.json:da,b.json:db,... (2026-12-25): whole cascades side by side, restarts nested within each; depth is then da + db + ..
+    Any choice is sound: each component is a deterministic automaton with total restart."""
+    import json
+    from gol_density import pairwin
+    rd = lambda f: np.intersect1d(pairwin.class_members([int(r) for r in json.load(open(f))]), np.flatnonzero(pairwin.admissible_table()))   # noqa: E731
+    if os.environ.get('CASCADE_PARTS'):
+        out = []
+        for x in os.environ['CASCADE_PARTS'].split(','):
+            f_, d_ = x.rsplit(':', 1)
+            w_ = rd(f_)
+            out += [(w_, j, j == 1) for j in range(1, int(d_) + 1)]
+        assert len(out) == depth, f'CASCADE_PARTS has {len(out)} components, depth is {depth}'
+        return out
+    deep = os.environ.get('CASCADE_DEEP')
+    if deep:
+        f_, j0 = deep.rsplit(':', 1)
+        w_ = rd(f_)
+        return [(w_ if j >= int(j0) else Wsk, j, j == 1) for j in range(1, depth + 1)]
+    return [(Wsk, j, j == 1) for j in range(1, depth + 1)]
+
+
 def cascade_table(Wsk, W, depth, nested=True, log=None, restarts=None):
     """restarts: a dict, filled with {(run, letter): shallowest depth (1-based) restarted on that step}."""
     TU, TD = [], []
-    for j in range(1, depth + 1):
-        TU.append(S.skeleton_table(S.extension_skeleton(Wsk, j, 'up')).astype(np.int64))
-        TD.append(S.skeleton_table(S.extension_skeleton(Wsk, j, 'down')).astype(np.int64))
+    parts = cascade_parts(Wsk, depth)
+    if log and (os.environ.get('CASCADE_DEEP') or os.environ.get('CASCADE_PARTS')):
+        log(f'cascade components (windows, depth): {[(len(w_), j) for w_, j, _ in parts]}')
+    for Wj, j, _ in parts:
+        TU.append(S.skeleton_table(S.extension_skeleton(Wj, j, 'up')).astype(np.int64))
+        TD.append(S.skeleton_table(S.extension_skeleton(Wj, j, 'down')).astype(np.int64))
     pair_id = [dict() for _ in range(depth)]
     pairs = [[] for _ in range(depth)]
 
@@ -32,6 +61,18 @@ def cascade_table(Wsk, W, depth, nested=True, log=None, restarts=None):
             pair_id[j][key] = i
             pairs[j].append(key)
         return i
+
+    # (2026-12-25) CASCADE_KEEP=file.npz (search/strip_keep.py): the truncated cascade.  keep_j lists the run prefixes
+    # (u1, d1, .., uj, dj) of depth j that are remembered; a step into another prefix sets the components j, j+1, .. back
+    # to their start state (nothing read), so the shorter prefix is all that is left.  Any lists are sound: the automaton
+    # stays deterministic and total.  Depths without a list are kept in full
+    keep = None
+    if os.environ.get('CASCADE_KEEP'):
+        assert restarts is None and nested
+        z_ = np.load(os.environ['CASCADE_KEEP'])
+        keep = [set(map(bytes, z_[f'keep_{j}'].astype(np.int32))) if f'keep_{j}' in z_.files else None for j in range(1, depth + 1)]
+        if log:
+            log(f'CASCADE_KEEP: {[len(k) if k is not None else "all" for k in keep]} run prefixes per depth')
 
     run_id, runs, rows = {}, [], []
 
@@ -54,6 +95,7 @@ def cascade_table(Wsk, W, depth, nested=True, log=None, restarts=None):
             nxt, forced, first = [], False, 0
             for j in range(depth):
                 u, d = pairs[j][t[j]]
+                forced = forced and not parts[j][2]      # another cascade starts here
                 nu, nd = TU[j][u, g], TD[j][d, g]
                 if (nu < 0 or nd < 0 or forced) and not first:
                     first = j + 1
@@ -61,7 +103,13 @@ def cascade_table(Wsk, W, depth, nested=True, log=None, restarts=None):
                     nu, nd = TU[j][0, g], TD[j][0, g]
                     nu, nd = (0 if nu < 0 else int(nu)), (0 if nd < 0 else int(nd))
                     forced = nested
-                nxt.append(pid(j, int(nu), int(nd)))
+                nxt.append((int(nu), int(nd)))
+            if keep is not None:
+                for j in range(depth):
+                    if keep[j] is not None and np.array(nxt[:j + 1], dtype=np.int32).tobytes() not in keep[j]:
+                        nxt[j:] = [(0, 0)] * (depth - j)
+                        break
+            nxt = [pid(j, *x) for j, x in enumerate(nxt)]
             o.append(rid(tuple(nxt)))
             if restarts is not None and first:
                 restarts[(r, g)] = first
@@ -106,6 +154,7 @@ def cascade_table(Wsk, W, depth, nested=True, log=None, restarts=None):
     if log:
         log(f'cascade depth {depth}{" nested" if nested else ""}: {len(runs)} runs ({len(expanded)} expanded), '
             f'joint states per depth {[len(p) for p in pairs]}')
+    cascade_table._last_pairs = pairs
     cascade_table._last_runs = runs     # (2026-12-19) the run tuples (per depth: pair index), for labels
     return tab, start
 

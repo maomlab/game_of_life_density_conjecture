@@ -92,6 +92,15 @@ GolDensity/StripA3x3d4.manifest.json
 # (2026-12-19) the depth-2 certified bound (unit 185; 0.04 GB; manifest in results/strip-lean-export-bound-d2/)
 GolDensity/StripBnd2*.lean
 GolDensity/StripBnd2.manifest.json
+# (2026-12-24) the depth-3 certified bound (unit 200; manifest in results/strip-lean-export-bound-d3/)
+GolDensity/StripBnd3*.lean
+GolDensity/StripBnd3.manifest.json
+# (2026-12-25) the depth-4 certified bound (unit 253; manifest in results/strip-lean-export-Bnd4/)
+GolDensity/StripBnd4*.lean
+GolDensity/StripBnd4.manifest.json
+# (2026-12-25) the bound from state splitting (unit 269; manifest in results/strip-lean-export-Bnd5/)
+GolDensity/StripBnd5*.lean
+GolDensity/StripBnd5.manifest.json
 
 # automaton cache of strips.extension_skeleton_c (EXT_CACHE_DIR); rebuilt by bin/ext_automaton2
 results/local/extcache/
@@ -99,3 +108,6 @@ results/local/S69_d6_tight_slack.npz
 
 # Floating LP solution points saved next to exact certificates (regenerable; the *_exact.npz are kept)
 results/local/*_lpx.npy
+
+# edge lists of the matrix-free solver that `units` copies next to small results (binary, rebuilt in seconds)
+results/*/edges*

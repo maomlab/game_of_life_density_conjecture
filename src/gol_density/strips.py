@@ -1145,24 +1145,29 @@ def _product_binary():
     return exe
 
 
-def build_product_arrays(W, skel: Skeleton) -> ProductArrays:
+def build_product_arrays(W, skel: Skeleton, emit=None) -> ProductArrays:
     """``build_product`` in C, returning flat arrays (memory ~ 20 bytes per edge instead of a Python
-    tuple per edge)."""
+    tuple per edge).  ``emit`` (2026-12-24): window codes; every vertex reachable through W is explored, but
+    only the edges that read a window of ``emit`` are returned (the sea values of [SG])."""
     import os
     import subprocess
     import tempfile
     tab = skeleton_table(skel)
-    wl = np.zeros(1 << 18, dtype=np.uint8)
-    for code in map(int, W):
-        l, m, r = window_letters(code)
-        wl[(l << 12) | (m << 6) | r] = 1
+    def mask(codes):
+        wl = np.zeros(1 << 18, dtype=np.uint8)
+        for code in map(int, codes):
+            l, m, r = window_letters(code)
+            wl[(l << 12) | (m << 6) | r] = 1
+        return wl
     with tempfile.TemporaryDirectory() as td:
-        fw, ft, fo = (os.path.join(td, x) for x in ("wl.bin", "tab.bin", "prod.bin"))
-        wl.tofile(fw)
+        fw, ft, fo, fe = (os.path.join(td, x) for x in ("wl.bin", "tab.bin", "prod.bin", "emit.bin"))
+        mask(W).tofile(fw)
+        if emit is not None:
+            mask(emit).tofile(fe)
         with open(ft, "wb") as fh:
             np.array([tab.shape[0]], dtype=np.int32).tofile(fh)
             tab.astype(np.int32).tofile(fh)
-        subprocess.run([_product_binary(), fw, ft, fo], check=True, capture_output=True)
+        subprocess.run([_product_binary(), fw, ft, fo] + ([fe] if emit is not None else []), check=True, capture_output=True)
         with open(fo, "rb") as fh:
             n, m = (int(x) for x in np.fromfile(fh, dtype=np.int64, count=2))
             rd = lambda dt, cnt: np.fromfile(fh, dtype=dt, count=cnt)   # noqa: E731

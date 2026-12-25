@@ -170,7 +170,33 @@ def main():
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from strip_forbid import forbid_factor
         return S.product_skeleton(sk_, forbid_factor(int(os.environ['FORBID'])))
-    if os.environ.get('CASCADE_CLASSES'):
+    if os.environ.get('SKEL_TABLE'):
+        # (2026-12-25) an explicit automaton (search/strip_split.py).  Sound if it rejects only words that no configuration has:
+        # its states must lie over D_w's, rebuilt here from its definition, and it may reject only where D_w does
+        tab = np.load(os.environ['SKEL_TABLE'])['tab'].astype(np.int64)
+        assert ((tab >= -1) & (tab < len(tab))).all()
+        F = np.zeros((1, 16), dtype=np.int64)
+        if os.environ.get('FORBID'):
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            from strip_forbid import forbid_factor
+            F = np.asarray(S.skeleton_table(forbid_factor(int(os.environ['FORBID'])))).astype(np.int64)
+        over, todo, nchk = np.full(len(tab), -1, dtype=np.int64), np.array([0]), 0
+        over[0] = 0
+        while len(todo):
+            n_, f_ = tab[todo], F[over[todo]]
+            live = (n_ >= 0).any(axis=1)                     # a row of -1 only: a numbered state no strip reaches, or a dead end
+            assert ((n_ >= 0) | (f_ < 0))[live].all(), 'the table rejects a word that D_w allows'
+            assert (live | (f_ < 0).all(axis=1)).all(), 'a reachable state without successors'
+            q_, r_ = n_[n_ >= 0], f_[n_ >= 0]
+            assert (r_ >= 0).all(), 'the table allows a word that D_w forbids'
+            new_ = over[q_] < 0
+            over[q_[new_]] = r_[new_]
+            assert (over[q_] == r_).all(), 'the table does not refine D_w'
+            nchk += len(todo)
+            todo = np.unique(q_[new_])
+        print(f'SKEL_TABLE: {len(tab)} states, {nchk} reachable; it refines D_{os.environ.get("FORBID", "-")} and rejects exactly what that rejects', flush=True)
+        sk = None
+    elif os.environ.get('CASCADE_CLASSES'):
         # (2026-12-14) the cascade skeleton of search/strip_cascade_skel.py, rebuilt from its definition
         # (the classes of CASCADE_CLASSES at depths 1..DEPTH, nested total restarts), as in
         # search/strip_group_cert.py; total, so no window is rejected by the skeleton
@@ -182,7 +208,8 @@ def main():
     else:
         sk = S.with_words_env(_forbid(S.product_skeleton(S.extension_skeleton(W, depth, 'up'),
                                                          S.extension_skeleton(W, depth, 'down'))))
-    tab = S.skeleton_table(sk)
+    if sk is not None:
+        tab = S.skeleton_table(sk)
     if coupled:
         wx = coupled_weights(z, W, D, tab.shape[0])
         phiD = wx.pop('phiD')
@@ -195,6 +222,17 @@ def main():
         wl[(l << 12) | (m << 6) | r] = 1
     extra = []
     WXc = cpl_window_weights(z, W, D) if (not coupled and 'uD' in z.files) else None
+    if os.environ.get('SEA_CLASSES'):
+        # (2026-12-25) a certificate for the steps that read windows of these classes only, from every vertex reachable through
+        # all windows (search/strip_group_cert.py SEA_CLASSES): the other steps get weight -2^55, below -max h, so they never
+        # raise a potential, and a fixed point still means that every step of the sea holds exactly
+        assert WXc is not None and not os.environ.get('BONUS_CLASSES')
+        sea = np.intersect1d(pairwin.class_members([int(r) for r in json.load(open(os.environ['SEA_CLASSES']))]), W)
+        off = np.setdiff1d(W, sea)
+        for code in map(int, off):
+            l, m, r = S.window_letters(code)
+            WXc[(l << 12) | (m << 6) | r] = -(1 << 55)
+        print(f'SEA: {len(sea)} of {len(W)} windows are checked; the statement covers cycles that read only these', flush=True)
     with tempfile.TemporaryDirectory(dir=os.environ.get('TMPDIR')) as td:
         fw, ft, fp, fb = (os.path.join(td, x) for x in ('wl.bin', 'tab.bin', 'phi.bin', 'bx.bin'))
         wl.tofile(fw)

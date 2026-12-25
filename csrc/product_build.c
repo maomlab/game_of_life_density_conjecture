@@ -15,13 +15,17 @@
    (0 step, 1 term), int32 k[m], int32 kk[m], uint8 c[m], int8 chi[m] (127 = none), and the vertex
    descriptors int8 vtype[n] (0 start, 1 terminal, 2 '1', 3 '2u', 4 '2c'), uint8 va[n], uint8 vb[n],
    int32 vk[n], int32 vkk[n].
-   usage: product_build WL TAB OUT */
+   usage: product_build WL TAB OUT [EMIT]
+   EMIT (2026-12-24, sea values [SG]): 262144 bytes like WL.  Every vertex reachable through WL is explored, but
+   only the edges that read a window of EMIT are stored and written (no start, second-letter or terminal edges, no
+   trimming): the part of the product a sea value needs, at a fraction of the memory. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-static uint8_t WL[1 << 18];
+static uint8_t WL[1 << 18], EMIT[1 << 18];
+static int emit = 0;
 static int32_t K, *TAB;
 
 static int top_(int d) {
@@ -75,6 +79,7 @@ static int32_t vid(int type, int a, int b, int32_t k, int32_t kk) {
     uint64_t key = mkkey(type, a, b, k, kk);
     uint64_t h = (key * 0x9E3779B97F4A7C15ULL) & (Hcap - 1);
     while (H[h].id >= 0) { if (H[h].key == key) return H[h].id; h = (h + 1) & (Hcap - 1); }
+    if (nv == INT32_MAX) { fprintf(stderr, "too many vertices\n"); exit(3); }
     if (nv == vcap) grow();
     H[h].key = key; H[h].id = (int32_t)nv;
     vtype[nv] = (int8_t)type; va[nv] = (uint8_t)a; vb[nv] = (uint8_t)b; vk[nv] = k; vkk[nv] = kk;
@@ -106,6 +111,12 @@ int main(int argc, char **argv) {
     if (fread(TAB, 4, (size_t)K * 16, f) != (size_t)K * 16) { fprintf(stderr, "short TAB\n"); return 2; }
     fclose(f);
     if (K >= (1 << 24)) { fprintf(stderr, "K too large for the key\n"); return 2; }
+    if (argc > 4) {
+        f = fopen(argv[4], "rb");
+        if (!f || fread(EMIT, 1, sizeof EMIT, f) != sizeof EMIT) { fprintf(stderr, "bad EMIT\n"); return 2; }
+        fclose(f);
+        emit = 1;
+    }
     /* window structure: left letters with some window, and windows by (l, m) */
     uint8_t leftok[64] = {0}, pairok[64][64];
     memset(pairok, 0, sizeof pairok);
@@ -119,7 +130,7 @@ int main(int argc, char **argv) {
         int32_t k = TAB[TOP[d0]], kk = TAB[BOT[d0]];   /* state 0 row */
         if (k < 0 || kk < 0) continue;
         int32_t v = vid(2, d0, 0, k, kk);
-        addedge(0, v, 0, 0, 0, d0, 127);
+        if (!emit) addedge(0, v, 0, 0, 0, d0, 127);
     }
     while (qh < qt) {
         int64_t v = queue[qh++];
@@ -130,7 +141,7 @@ int main(int argc, char **argv) {
                 int32_t k2 = TAB[(int64_t)k * 16 + TOP[d1]], kk2 = TAB[(int64_t)kk * 16 + BOT[d1]];
                 if (k2 < 0 || kk2 < 0) continue;
                 int32_t u = vid(3, a, d1, k2, kk2);
-                addedge((int32_t)v, u, 0, k, kk, d1, 127);
+                if (!emit) addedge((int32_t)v, u, 0, k, kk, d1, 127);
             }
         } else if (type == 3 || type == 4) {  /* '2u' / '2c': a window (a, b, c) */
             int base = (a << 12) | (b << 6);
@@ -139,9 +150,9 @@ int main(int argc, char **argv) {
                 int32_t k2 = TAB[(int64_t)k * 16 + TOP[c]], kk2 = TAB[(int64_t)kk * 16 + BOT[c]];
                 if (k2 < 0 || kk2 < 0) continue;
                 int32_t u = vid(4, b, c, k2, kk2);
-                addedge((int32_t)v, u, 0, k, kk, c, CHI[b]);
+                if (!emit || EMIT[base | c]) addedge((int32_t)v, u, 0, k, kk, c, CHI[b]);
             }
-            if (type == 4) addedge((int32_t)v, 1, 1, k, kk, 0, 127);
+            if (type == 4 && !emit) addedge((int32_t)v, 1, 1, k, kk, 0, 127);
         }
         if (qh % 4000000 == 0) fprintf(stderr, "expanded %lld of %lld vertices, %lld edges\n", (long long)qh, (long long)qt, (long long)ne);
     }
@@ -154,7 +165,7 @@ int main(int argc, char **argv) {
     for (int64_t e = 0; e < ne; e++) radj[pos[et[e]]++] = e;
     char *alive = calloc(nv, 1); int64_t *st = malloc(8 * nv), sp = 0;
     alive[1] = 1; st[sp++] = 1;
-    if (getenv("PRODUCT_NOTRIM")) { memset(alive, 1, nv); sp = 0; }   /* keep every reachable vertex */
+    if (emit || getenv("PRODUCT_NOTRIM")) { memset(alive, 1, nv); sp = 0; }   /* keep every reachable vertex */
     while (sp) {
         int64_t t = st[--sp];
         for (int64_t i = roff[t]; i < roff[t + 1]; i++) {

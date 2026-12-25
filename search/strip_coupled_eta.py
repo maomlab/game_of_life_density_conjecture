@@ -8,7 +8,7 @@ configuration with windows in the set.  Dually, the surviving fakes have T-invar
 
 Rows only for edges on cycles of the product (SCC_ONLY: eta is a maximum cycle mean).
 
-usage: [SYM=1] [SAVE_X=x.npy] [SKEL2_CLASSES=..json [SKEL2_DEPTH=d]] [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]] [GENREL=up0,down0,...] [CHI_ADJ=g.npz[,g2.npz]] [G_SUPPORT=HEX,...] [RESTART=1] [SKEL_CLASSES=..json [CASCADE=1 [NO_NEST=1]]]
+usage: [SYM=1] [SEA_CLASSES=T.json] [SLOPE_BASE=T.json SLOPE_M=50] [SAVE_X=x.npy] [SKEL2_CLASSES=..json [SKEL2_DEPTH=d]] [DU=d] [DD=d] [WORDS=5555,aaaa] [COUPLE=rot,flip] [BASE_CLASSES=...json] [BONUS_OUT=t [BONUS_BASE=...json]] [GENREL=up0,down0,...] [CHI_ADJ=g.npz[,g2.npz]] [G_SUPPORT=HEX,...] [RESTART=1] [SKEL_CLASSES=..json [CASCADE=1 [NO_NEST=1] | SUFFIX=1 [SUFFIX_X=1]]]
        python3 search/strip_coupled_eta.py DEPTH [CLASS_HEX+...]
 COUPLE= (empty) gives the uncoupled value on the same graph, for comparison."""
 import json
@@ -115,19 +115,31 @@ def sym_fold(PA, tab_, E, vs, keys_phi, names, Wc, o_h, o_phi, o_g, nvar):
     import strip_sym as SY
     sig_s = SY.skeleton_map(tab_, [SY.swap_pair(g) for g in range(16)])
     sig_v = SY.skeleton_map(tab_, [SY.flip_pair(g) for g in range(16)])
-    ts, tv = SY.vertex_maps(PA, sig_s, sig_v)
+    lift_ = getattr(PA, 'lifted', None)
+    if lift_ is None:
+        ts, tv = SY.vertex_maps(PA, sig_s, sig_v)
+    else:                                  # (2026-12-24) LOOKAHEAD: several edges per letter, told apart by the counters
+        import strip_lookahead as LA
+        sig_s, sig_v, ts, tv = LA.sym_maps(PA, sig_s, sig_v)
     cs = np.array([SY.swap_col(d) for d in range(64)], dtype=np.int64)
     cf = np.array([SY.flip_col(d) for d in range(64)], dtype=np.int64)
-    ekey = PA.src[E].astype(np.int64) * 64 + PA.c[E]
+    B_ = lift_['B'] if lift_ else 1
+    q_ = lift_['q'][E].astype(np.int64) if lift_ else 0
+    ekey = (PA.src[E].astype(np.int64) * 64 + PA.c[E]) * (B_ * B_) + q_
     order = np.argsort(ekey)
     sk_ = ekey[order]
 
-    def eimg(vmap, cmap):
-        img = vmap[PA.src[E]].astype(np.int64) * 64 + cmap[PA.c[E].astype(np.int64)]
+    def eimg(vmap, cmap, qi):
+        img = (vmap[PA.src[E]].astype(np.int64) * 64 + cmap[PA.c[E].astype(np.int64)]) * (B_ * B_) + qi
         pos = np.minimum(np.searchsorted(sk_, img), len(sk_) - 1)
         assert (sk_[pos] == img).all(), 'the cycle edges are not closed under the symmetry'
         return order[pos]
-    es, ev = eimg(ts, cs), eimg(tv, cf)
+    if lift_ is None:
+        es, ev = eimg(ts, cs, 0), eimg(tv, cf, 0)
+    else:
+        ls_, lv_ = lift_['cs'], lift_['cv']
+        es = eimg(ts, cs, ls_[q_ // B_] * B_ + ls_[q_ % B_])
+        ev = eimg(tv, cf, lv_[q_ % B_] * B_ + lv_[q_ // B_])
     mem = np.sort(np.stack([np.arange(len(E)), es, ev, es[ev]]), axis=0)
     erep = mem[0]
     osize = 1 + (np.diff(mem, axis=0) != 0).sum(axis=0)
@@ -183,7 +195,44 @@ def sym_fold(PA, tab_, E, vs, keys_phi, names, Wc, o_h, o_phi, o_g, nvar):
     return erep, osize, P
 
 
-def build(depth, extra, names, du=None, dd=None, t0=None, fold=False):
+def partner_filter(PA, E, t0):
+    """(2026-12-24) The cycle edges that can occur with positive frequency: an edge reads three letters of its bottom row
+    pair in some skeleton state, and the strip below reads the same letters of the same row pair, in the same state, as
+    its top pair.  So every edge needs a partner below and, likewise, one above, among the edges that remain, and the
+    edges that remain must lie on cycles of what remains.  Iterated to the greatest fixed point.  Sound: in a
+    translation-invariant limit of configurations the edges of positive frequency have all of this."""
+    TOP, BOT = S._topbot()
+    s = PA.src[E]
+    a, b, c = PA.va[s], PA.vb[s], PA.c[E]
+    pat = lambda t: (t[a].astype(np.int64) << 8) | (t[b].astype(np.int64) << 4) | t[c].astype(np.int64)  # noqa: E731
+    big = int(max(PA.k[E].max(), PA.kk[E].max())) + 1
+    kt = pat(TOP) * big + PA.k[E]
+    kb = pat(BOT) * big + PA.kk[E]
+    del a, b, c
+    # dense numbers for the (letters, state) keys, so that a round needs no sorting
+    size = 4096 * big
+    n0, it = len(E), 0
+    while True:
+        it += 1
+        ht, hb = np.zeros(size, dtype=bool), np.zeros(size, dtype=bool)
+        ht[kt] = True
+        hb[kb] = True
+        q = np.flatnonzero(hb[kt] & ht[kb])
+        e = E[q]
+        u, v = PA.src[e], PA.dst[e]
+        _, lab = connected_components(sp.csr_matrix((np.ones(len(e), np.int8), (u, v)), shape=(PA.nverts, PA.nverts)),
+                                      directed=True, connection='strong')
+        sz = np.bincount(lab)
+        q = q[(lab[u] == lab[v]) & ((sz[lab[u]] > 1) | (u == v))]
+        done = len(q) == len(E)
+        E, kt, kb = E[q], kt[q], kb[q]
+        if done:
+            break
+    print(f'PARTNER: {len(E)} of {n0} cycle edges have partners above and below ({it} rounds, {time.time() - t0:.0f}s)', flush=True)
+    return E
+
+
+def build(depth, extra, names, du=None, dd=None, t0=None, fold=False, arrays_only=False):
     """The coupled LP on the cycle edges of the product graph (returns a dict; used by
     search/strip_coupled_exact.py).  Columns: eta, h on cycle vertices, phi keys, g_T per window code."""
     t0 = t0 or time.time()
@@ -210,12 +259,24 @@ def build(depth, extra, names, du=None, dd=None, t0=None, fold=False):
                 print(f'RECENCY: counter to {rec_[0]} after restarts at depth <= {rec_[1]}, label {rec_[2]}'
                       + (f', then modulo {rec_[3]}' if rec_[3] > 1 else ''), flush=True)
             print(f'SKEL_CLASSES: cascade skeleton of {len(sc_)} classes ({len(Wsk)} windows), depths 1..{du}', flush=True)
+        elif os.environ.get('SUFFIX'):
+            # (2026-12-24, [SG] N.1) restarts from the longest live suffix (search/strip_suffix_skel.py); SUFFIX=r > 1
+            # caps the number of threads at r, SUFFIX=1: no cap; with SUFFIX_X=1 side by side with the cascade
+            # (and its RECENCY), so that the result refines the cascade's
+            from strip_suffix_skel import suffix_skeleton
+            r_ = int(os.environ['SUFFIX'])
+            sk = suffix_skeleton(Wsk, W, du, cap=0 if r_ == 1 else r_, log=lambda m: print(m, flush=True))
+            if os.environ.get('SUFFIX_X'):
+                from strip_cascade_skel import cascade_skeleton
+                sk = S.product_skeleton(cascade_skeleton(Wsk, W, du, nested=True, log=lambda m: print(m, flush=True)), sk)
+            print(f'SKEL_CLASSES: live-suffix skeleton of {len(sc_)} classes ({len(Wsk)} windows), depths 1..{du}', flush=True)
         else:
             sk = total_restart_skeleton(S.product_skeleton(S.extension_skeleton(Wsk, du, 'up'),
                                                            S.extension_skeleton(Wsk, dd, 'down')))
             print(f'SKEL_CLASSES: skeleton of {len(sc_)} classes ({len(Wsk)} windows), total restart', flush=True)
     else:
         sk = S.product_skeleton(S.extension_skeleton(W, du, 'up'), S.extension_skeleton(W, dd, 'down'))
+    layers_ = [sk]
     if os.environ.get('SKEL2_CLASSES'):
         # (2026-12-16, item 12) a second cascade, run side by side with the first (product of total automata:
         # total, so sound on any window set).  The cascade never rejects on all windows; what it gives the LP
@@ -228,12 +289,14 @@ def build(depth, extra, names, du=None, dd=None, t0=None, fold=False):
         d2_ = int(os.environ.get('SKEL2_DEPTH', du))
         sk2 = cascade_skeleton(Wsk2, W, d2_, nested=True, log=lambda m: print(m, flush=True))
         sk = S.product_skeleton(sk, sk2)
+        layers_.append(sk)
         print(f'SKEL2_CLASSES: x cascade skeleton of {len(sc2)} classes ({len(Wsk2)} windows), depths 1..{d2_}', flush=True)
     if os.environ.get('FORBID'):
         # (2026-12-16, [CR] I.1) sound pruning on all windows: D_w rejects a row-pair word with a factor of
         # width w that has no admissible row above or below (search/strip_forbid.py); product with the skeleton
         from strip_forbid import forbid_factor     # FORBID_SPLIT=1: D_w^up x D_w^down (Lean ProdCert form)
         sk = S.product_skeleton(sk, forbid_factor(int(os.environ['FORBID']), log=lambda m: print(m, flush=True)))
+        layers_.append(sk)
     if os.environ.get('GENREL'):
         # (2026-12-13) generation-relaxed depth-1 extension automata (strips.extension_skeleton_gen),
         # e.g. GENREL=up0,down0: small sound pruning for large window sets
@@ -246,7 +309,32 @@ def build(depth, extra, names, du=None, dd=None, t0=None, fold=False):
         # edges before the cycle test (restarts happen boundedly often per row); see search/strip_restart_product.py
         sk = restart_skeleton(sk)
     tab_ = S.skeleton_table(sk)
-    PA = S.build_product_arrays(W, sk)
+    sea_ = None
+    if os.environ.get('SEA_CLASSES'):
+        sea_ = np.intersect1d(pairwin.class_members([int(r) for r in json.load(open(os.environ['SEA_CLASSES']))]), W)
+    PA = S.build_product_arrays(W, sk, emit=sea_)
+    if os.environ.get('LOOKAHEAD'):
+        # (2026-12-24, [SG] N.2) columns until the next restart, capped (search/strip_lookahead.py)
+        import strip_lookahead as LA
+        assert os.environ.get('RECENCY') and not os.environ.get('GENREL') and not os.environ.get('WORDS')
+        m0_ = PA.nedges
+        e0_ = None
+        if os.environ.get('PARTNER'):       # filter before the lift as well: far fewer edges to lift
+            _, lab = connected_components(sp.csr_matrix((np.ones(m0_, np.int8), (PA.src, PA.dst)), shape=(PA.nverts,) * 2),
+                                          directed=True, connection='strong')
+            sz = np.bincount(lab)
+            e0_ = np.flatnonzero((lab[PA.src] == lab[PA.dst]) & ((sz[lab[PA.src]] > 1) | (PA.src == PA.dst)))
+            del lab
+            e0_ = partner_filter(PA, e0_, t0)
+        PA = LA.lift(PA, LA.restart_flags(sk, layers_), int(os.environ['LOOKAHEAD']), e0_)
+        print(f'LOOKAHEAD: cap {os.environ["LOOKAHEAD"]}, {m0_} product edges -> {PA.nedges} lifted', flush=True)
+    if os.environ.get('MIRROR'):
+        # (2026-12-24, [SG] N.2) the cascade of depth MIRROR reading from right to left (strip_lookahead.lift_mirror)
+        import strip_lookahead as LA
+        from strip_cascade_skel import cascade_table
+        m0_, Tm_ = PA.nedges, cascade_table(Wsk, W, int(os.environ['MIRROR']), True, None, {})[0]
+        PA = LA.lift_mirror(PA, Tm_)
+        print(f'MIRROR: depth {os.environ["MIRROR"]}, {Tm_.shape[0]} states, {m0_} product edges -> {PA.nedges} lifted', flush=True)
     extra_ret = {'tab': tab_}
     if os.environ.get('RESTART'):
         PA = drop_restart_edges(PA, sk)
@@ -257,13 +345,32 @@ def build(depth, extra, names, du=None, dd=None, t0=None, fold=False):
             S.skeleton_table(sk0_)
             extra_ret['PA_plain'] = S.build_product_arrays(W, sk0_)
     m, n = PA.nedges, PA.nverts
-    G = sp.csr_matrix((np.ones(m), (PA.src, PA.dst)), shape=(n, n))
+    if os.environ.get('SEA_CLASSES'):
+        # (2026-12-24, [SG] Q.1) the sea of T inside the product of W: the edges on cycles all of whose windows
+        # are in T, with the vertices reached by strips that may have read any window of W before (so pairs of runs
+        # that never occur when T is read alone).  Its value is between eta(T) and eta(W) [SG eq:seabounds]
+        st_ = np.unique(pairwin.canon_table()[[int(r) for r in json.load(open(os.environ['SEA_CLASSES']))]])
+        cl_ = S.edge_window_classes(PA, W)
+        in_ = np.isin(cl_, st_)
+        es_ = np.flatnonzero(in_)
+        G = sp.csr_matrix((np.ones(len(es_), dtype=np.int8), (PA.src[es_], PA.dst[es_])), shape=(n, n))
+        print(f'SEA_CLASSES: {len(st_)} classes, {len(es_)} edges read them (the only ones built)', flush=True)
+        del cl_
+    else:
+        in_ = None
+        G = sp.csr_matrix((np.ones(m), (PA.src, PA.dst)), shape=(n, n))
     _, lab = connected_components(G, directed=True, connection='strong')
     sz = np.bincount(lab)
     keep = (lab[PA.src] == lab[PA.dst]) & ((sz[lab[PA.src]] > 1) | (PA.src == PA.dst))
+    if in_ is not None:
+        keep &= in_
     print(f'{len(classes)} classes, {len(W)} windows, depth ({du},{dd}){" x words" if os.environ.get("WORDS") else ""}: '
           f'K {sk.K}, {n} vertices, {m} edges, {int(keep.sum())} on cycles ({time.time() - t0:.0f}s)', flush=True)
     E = np.flatnonzero(keep)
+    if os.environ.get('PARTNER'):
+        E = partner_filter(PA, E, t0)
+    if arrays_only:                        # (2026-12-24) the product and its cycle edges, no LP (strip_domino.py)
+        return dict(PA=PA, E=E, W=W, K=sk.K, tab=tab_)
     TOP, BOT = S._topbot()
     step = PA.kind[E] == 0
     assert step.all(), 'a terminal edge on a cycle'
@@ -391,8 +498,30 @@ def build(depth, extra, names, du=None, dd=None, t0=None, fold=False):
         fz_ = np.unique(np.asarray(P_[np.flatnonzero(fixed_)].nonzero()[1]))
         lo[fz_] = hi[fz_] = 0.0
         lo[0], hi[0] = -1.0, 1.0
+    slope_ = None
+    if os.environ.get('SLOPE_BASE'):
+        # (2026-12-24, [SG] Q.3, rem:truncated) the truncated defect slope: minimize eta + lambda / M over
+        # certificates of the excess chi - lambda 1[window outside T] with eta >= 0 (SLOPE_BASE = T, SLOPE_M = M).  Dually
+        # the largest value of a fake whose defect frequency is exactly 1/M: V(1/M), with V concave, V(0) the sea
+        # value.  lambda is the last column of the LP.
+        sb_ = np.unique(pairwin.canon_table()[[int(r) for r in json.load(open(os.environ['SLOPE_BASE']))]])
+        # classes per row, without a second pass over all edges
+        lut_ = np.full(1 << 18, -1, dtype=np.int64)
+        ct_ = pairwin.canon_table()
+        for w_ in map(int, W):
+            l_, m__, r__ = S.window_letters(w_)
+            lut_[(l_ << 12) | (m__ << 6) | r__] = ct_[w_]
+        sv_ = PA.src[E]
+        cl_ = lut_[(PA.va[sv_].astype(np.int64) << 12) | (PA.vb[sv_].astype(np.int64) << 6) | PA.c[E].astype(np.int64)]
+        out_ = hasx & ~np.isin(cl_, sb_)
+        A = sp.hstack([A, sp.csr_matrix(-out_.astype(np.float64)[:, None])], format='csr')
+        lo, hi = np.append(lo, -1e3), np.append(hi, 1e3)
+        lo[0] = 0.0
+        slope_ = dict(M=float(os.environ.get('SLOPE_M', 50)), out=out_)
+        print(f'SLOPE: M = {slope_["M"]:g}, {int(out_.sum())} of {len(E)} rows read a window outside the '
+              f'{len(sb_)} base classes', flush=True)
     print(f'LP: {A.shape[0]} rows, {A.shape[1]} columns, coupling {names or "none"} ({time.time() - t0:.0f}s)', flush=True)
-    return dict(PA=PA, W=W, E=E, A=A, rhs=rhs, lo=lo, hi=hi, vs=vs, keys_phi=keys_phi, o_h=o_h, o_phi=o_phi,
+    return dict(slope=slope_, PA=PA, W=W, E=E, A=A, rhs=rhs, lo=lo, hi=hi, vs=vs, keys_phi=keys_phi, o_h=o_h, o_phi=o_phi,
                 o_g=o_g, nvar=nvar, tabs=tabs, names=names, hasx=hasx, code=code, classes=classes, K=sk.K, Wg=Wg,
                 fold=fold_, **extra_ret)
 
@@ -406,7 +535,16 @@ def main():
     L = build(depth, extra, names, du, dd, t0, fold=bool(os.environ.get('SYM')))
     cvec = np.zeros(L['A'].shape[1])
     cvec[0] = 1.0
+    if L['slope']:
+        cvec[-1] = 1.0 / L['slope']['M']
     res = S._linprog(cvec, L['A'], L['rhs'], L['lo'], L['hi'], os.environ.get('METHOD', 'highspy-ipm'))
+    if L['slope'] and res.x is not None:
+        lam_, M_ = float(res.x[-1]), L['slope']['M']
+        mu_ = np.abs(np.asarray(res.ineqlin.marginals))[:len(L['E'])]
+        print(f'slope: lambda = {lam_!r}, eta = {float(res.x[0])!r}, V(1/{M_:g}) = eta + lambda/M = '
+              f'{float(res.x[0]) + lam_ / M_!r}; dual: weight {mu_[L["hasx"]].sum():.6g}, outside '
+              f'{mu_[L["slope"]["out"]].sum():.6g}', flush=True)
+        res.x = np.asarray(res.x)[:-1]                 # the layout of the plain LP; lambda is on the line above
     if L['fold'] is not None and res.x is not None:
         # (2026-12-19) back to the full layout: x = P y; the dual of an orbit row spread evenly over its edges
         F_ = L['fold']
