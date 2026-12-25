@@ -1,0 +1,67 @@
+[       0s] unit strip-marked-all-d1 (strip-coupled-eta) started
+[       0s] job deadline in 4.0 h
+[       3s] plain: depth 1, env {'EXT_CACHE_DIR': 'out:../extcache', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'FORBID': '6', 'SKEL_CLASSES': 'unit:data/Gplus_135_classes.json', 'EXT': '0', 'TOL': '1e-5', 'MAXIT': '150000', 'DTYPE': 'f8', 'LOG2CAP': '26', 'LOG_EVERY': '120', 'OMEGA0': '1e-3', 'OMEGA_MIN': '1e-4', 'CKPT': 'out:ckpt_plain.npz', 'CKPT_EVERY': '1800', 'EDGES': 'out:edges_plain', 'SAVE': 'out:cert_plain.npz'}
+[       6s] plain: cascade depth 1 nested: 2359 runs (2358 expanded), joint states per depth [2359]
+[      34s] plain: D_6: 12550745 factors with no row above, 12550745 with no row below, 14059460 forbidden of 16777216; minimized automaton 34795 states (from 1118481)
+[      37s] plain: 44919 windows, depth 1: K 66749 (33s)
+[      37s] plain: 846897 vertex orbits, 13 levels (0s)
+[      37s] plain: 7045816 edge orbits (0s)
+[      37s] plain: edges built (0s)
+[      37s] plain: trimmed in 7 rounds: 527103 vertices, 4935814 edges (0s)
+[      37s] plain: vertices 527103 edges 4935814
+[      37s] plain: 527103 vertex orbits, 4935814 rows (34s)
+[      38s] plain: LP: 4935814 rows, 655463 columns (h 527103, phi 116886, u 11473) on ['cuda:0'] (35s)
+[      87s] plain:   halpern it   16448  kkt 2.88e-06  primal 0.013376904  dual 0.013377838  pres 2.1e-05 dres 5.8e-06  eta 1.13e+00 omega 7.84e-03  restarts 14  0.003s/it  48s
+[      87s] plain: eta = 0.013376903918676776 (dual 0.013377838, kkt 2.88e-06 after 16448 iterations) (83s)
+[      87s] plain: worst row violation 4.91e-06; dual mass: the 69 1.0000, G+ minus them 0.0000, outside 0.0000 (83s)
+[      88s] refine0: depth 1, env {'EXT_CACHE_DIR': 'out:../extcache', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'FORBID': '6', 'MARKS': 'unit:data/Gplus_135_classes.json', 'NEW_CLASSES': 'unit:data/Gplus_135_classes.json', 'NEW_DEPTH': '1', 'WALKERS': '100000', 'STEPS': '100', 'BURN': '80', 'SEED': '1', 'LIST_FROM': '1', 'UNION': 'out:../keep/G1full.npz'}
+[      93s] refine0: cascade components (up): [1005, 164784] states (5s)
+[     105s] refine0: 20000000 runs sampled; 0 walkers restarted at vertices without mass; marks without a row in 0.00000 of the steps (17s)
+[     107s] refine0: depth 1: 533 prefixes seen (19s)
+[     109s] refine0: depth 2: 2201 prefixes seen (21s)
+[     109s] refine0: threshold 3e-07, depth 1: 533 prefixes, mass 1.00000; with the old ones 2359 (21s)
+[     109s] refine0: threshold 3e-07, depth 2: 2201 prefixes, mass 1.00000; with the old ones 2202 (21s)
+[     120s] refine0: threshold 3e-07: marked component awake in 1.0000 of the steps, cut in 0.0000 (32s)
+[     120s] marks1: depth 1, env {'EXT_CACHE_DIR': 'out:../extcache', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'FORBID': '6', 'SKEL_CLASSES': 'unit:data/Gplus_135_classes.json', 'EXT': '0', 'TOL': '1e-5', 'MAXIT': '150000', 'DTYPE': 'f8', 'LOG2CAP': '26', 'LOG_EVERY': '120', 'OMEGA0': '1e-3', 'OMEGA_MIN': '1e-4', 'CKPT': 'out:ckpt_marks1.npz', 'CKPT_EVERY': '1800', 'EDGES': 'out:edges_marks1', 'SAVE': 'out:cert_marks1.npz', 'MARKS': 'unit:data/Gplus_135_classes.json', 'CASCADE_KEEP': 'out:keep1_3e-07.npz'}
+[     125s] marks1: components (up): [1005, 164784] states; letters 64
+[     125s] marks1: listed prefixes: [2359, 4560]
+[     156s] marks1: skeleton: 69741 states, 8936 with the marked component awake
+[     156s] marks1: 44919 windows, depth 1: K 69741 (37s)
+[     158s] marks1: 908068 vertex orbits, 14 levels (0s)
+[     158s] marks1: 31172238 edge orbits (0s)
+[     158s] marks1: edges built (0s)
+[     158s] marks1: trimmed in 7 rounds: 583317 vertices, 22533007 edges (0s)
+[     158s] marks1: vertices 583317 edges 22533007
+[     158s] marks1: 583317 vertex orbits, 22533007 rows (38s)
+[     159s] marks1: LP: 22533007 rows, 989770 columns (h 583317, phi 394979, u 11473) on ['cuda:0'] (39s)
+[     280s] marks1:   halpern it    9472  kkt 2.63e-03  primal 0.009482903  dual 0.012167849  pres 6.2e-02 dres 3.8e-03  eta 1.16e+00 omega 4.20e-04  restarts 10  0.013s/it  121s
+[     401s] marks1:   halpern it   18944  kkt 2.15e-02  primal 0.012368427  dual 0.013892780  pres 1.8e-02 dres 4.3e-02  eta 1.16e+00 omega 1.72e-03  restarts 12  0.013s/it  242s
+[     491s] marks1:   halpern it   25984  kkt 5.85e-06  primal 0.013373626  dual 0.013378026  pres 6.2e-05 dres 1.2e-05  eta 1.16e+00 omega 3.93e-03  restarts 15  0.013s/it  331s
+[     491s] marks1: eta = 0.013373625788531011 (dual 0.013378026, kkt 5.85e-06 after 25984 iterations) (371s)
+[     491s] marks1: worst row violation 9.67e-06; dual mass: the 69 1.0000, G+ minus them 0.0000, outside 0.0000 (371s)
+[     492s] refine1: depth 1, env {'EXT_CACHE_DIR': 'out:../extcache', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'FORBID': '6', 'MARKS': 'unit:data/Gplus_135_classes.json', 'NEW_CLASSES': 'unit:data/Gplus_135_classes.json', 'NEW_DEPTH': '1', 'WALKERS': '100000', 'STEPS': '100', 'BURN': '80', 'SEED': '1', 'LIST_FROM': '1', 'UNION': 'out:keep1_3e-07.npz'}
+[     497s] refine1: cascade components (up): [1005, 164784] states (5s)
+[     512s] refine1: 19999166 runs sampled; 9 walkers restarted at vertices without mass; marks without a row in 0.00000 of the steps (20s)
+[     514s] refine1: depth 1: 542 prefixes seen (22s)
+[     517s] refine1: depth 2: 2205 prefixes seen (24s)
+[     517s] refine1: threshold 3e-07, depth 1: 529 prefixes, mass 1.00000; with the old ones 2359 (24s)
+[     517s] refine1: threshold 3e-07, depth 2: 2181 prefixes, mass 1.00000; with the old ones 2202 (24s)
+[     527s] refine1: threshold 3e-07: marked component awake in 1.0000 of the steps, cut in 0.0000 (35s)
+[     527s] marks2: depth 1, env {'EXT_CACHE_DIR': 'out:../extcache', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'FORBID': '6', 'SKEL_CLASSES': 'unit:data/Gplus_135_classes.json', 'EXT': '0', 'TOL': '1e-5', 'MAXIT': '150000', 'DTYPE': 'f8', 'LOG2CAP': '26', 'LOG_EVERY': '120', 'OMEGA0': '1e-3', 'OMEGA_MIN': '1e-4', 'CKPT': 'out:ckpt_marks2.npz', 'CKPT_EVERY': '1800', 'EDGES': 'out:edges_marks2', 'SAVE': 'out:cert_marks2.npz', 'MARKS': 'unit:data/Gplus_135_classes.json', 'CASCADE_KEEP': 'out:keep2_3e-07.npz'}
+[     533s] marks2: components (up): [1005, 164784] states; letters 64
+[     533s] marks2: listed prefixes: [2359, 4560]
+[     563s] marks2: skeleton: 69741 states, 8936 with the marked component awake
+[     563s] marks2: 44919 windows, depth 1: K 69741 (35s)
+[     564s] marks2: 908068 vertex orbits, 14 levels (0s)
+[     564s] marks2: 31172238 edge orbits (0s)
+[     564s] marks2: edges built (0s)
+[     564s] marks2: trimmed in 7 rounds: 583317 vertices, 22533007 edges (0s)
+[     564s] marks2: vertices 583317 edges 22533007
+[     564s] marks2: 583317 vertex orbits, 22533007 rows (37s)
+[     565s] marks2: LP: 22533007 rows, 989770 columns (h 583317, phi 394979, u 11473) on ['cuda:0'] (38s)
+[     686s] marks2:   halpern it    9472  kkt 2.63e-03  primal 0.009482903  dual 0.012167849  pres 6.2e-02 dres 3.8e-03  eta 1.16e+00 omega 4.20e-04  restarts 10  0.013s/it  121s
+[     807s] marks2:   halpern it   18944  kkt 2.15e-02  primal 0.012368427  dual 0.013892780  pres 1.8e-02 dres 4.3e-02  eta 1.16e+00 omega 1.72e-03  restarts 12  0.013s/it  242s
+[     897s] marks2:   halpern it   25984  kkt 5.85e-06  primal 0.013373626  dual 0.013378026  pres 6.2e-05 dres 1.2e-05  eta 1.16e+00 omega 3.93e-03  restarts 15  0.013s/it  332s
+[     897s] marks2: eta = 0.013373625788531008 (dual 0.013378026, kkt 5.85e-06 after 25984 iterations) (370s)
+[     897s] marks2: worst row violation 9.67e-06; dual mass: the 69 1.0000, G+ minus them 0.0000, outside 0.0000 (370s)
+[     898s] unit finished: ok = True, complete = True (898s)

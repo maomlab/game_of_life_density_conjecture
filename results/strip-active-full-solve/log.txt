@@ -1,0 +1,25 @@
+[       0s] unit strip-active-full-solve (strip-coupled-eta) started
+[       0s] job deadline in 6.0 h
+[       3s] full7: depth 1, env {'EXT_CACHE_DIR': 'out:../extcache', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'SKEL_CLASSES': 'unit:data/Gplus_135_classes.json', 'FORBID': '6', 'TOL': '2e-5', 'MAXIT': '30000', 'DTYPE': 'f8', 'LOG2CAP': '31', 'LOG_EVERY': '300', 'OMEGA0': '1e-3', 'OMEGA_MIN': '2e-5', 'CKPT': 'out:ckpt_full7.npz', 'CKPT_EVERY': '1800', 'EDGES': 'out:../strip-active-full-check2/edges_7', 'SAVE': 'out:cert_full7.npz', 'SKEL_TABLE': 'out:../strip-active-refine/act/table_7_over_r21.npz', 'WARM': 'out:../strip-split-grow6/cert_r21.npz:1', 'WARM_EDGES': 'out:../strip-split-grow6/edges_r21', 'WARM_MU': 'out:../strip-split-grow6/ckpt_r21.npz', 'LIFT_STEPS': '8'}
+[       5s] full7: 44919 windows, depth 1: K 638703 (1s)
+[       6s] full7: 36236451 vertex orbits, 539131356 rows (2s)
+[      84s] full7: WARM_MU: lifted mass 0.999585 of 0.999995; 0 vertices have no image (80s)
+[      87s] full7: LP: 539131356 rows, 38070746 columns (h 36236451, phi 1822821, u 11473) on ['cuda:0'] (83s)
+[      93s] full7: WARM: depth 1 point with eta = 0.004813807; 0 of 36236451 vertices have no image (89s)
+[      93s] full7: WARM: worst row violation 1.89e-04 (89s)
+[     408s] full7:   halpern it    2240  kkt 6.46e-03  primal 0.002813471  dual 0.002292379  pres 8.8e-02 dres 1.3e-02  eta 1.13e+00 omega 5.73e-05  restarts 7  0.137s/it  315s
+[     715s] full7:   halpern it    4480  kkt 1.74e-03  primal 0.002294514  dual 0.002292499  pres 7.7e-02 dres 3.5e-03  eta 1.13e+00 omega 4.04e-05  restarts 8  0.137s/it  622s
+[    1022s] full7:   halpern it    6720  kkt 7.40e-04  primal 0.002019285  dual 0.002121809  pres 7.3e-02 dres 1.5e-03  eta 1.13e+00 omega 2.92e-05  restarts 9  0.137s/it  929s
+[    1329s] full7:   halpern it    8960  kkt 3.33e-04  primal 0.001874179  dual 0.001962923  pres 6.7e-02 dres 6.7e-04  eta 1.13e+00 omega 2.20e-05  restarts 10  0.137s/it  1236s
+[    1636s] full7:   halpern it   11200  kkt 2.46e-04  primal 0.001766858  dual 0.001893777  pres 6.0e-02 dres 4.9e-04  eta 1.13e+00 omega 2.20e-05  restarts 10  0.137s/it  1543s
+[    1940s] full7:   halpern it   13312  kkt 1.29e-04  primal 0.001717360  dual 0.001793553  pres 5.5e-02 dres 2.6e-04  eta 1.13e+00 omega 2.00e-05  restarts 11  0.144s/it  1847s
+[    2247s] full7:   halpern it   15552  kkt 1.12e-04  primal 0.001664159  dual 0.001756422  pres 4.9e-02 dres 2.2e-04  eta 1.13e+00 omega 2.00e-05  restarts 11  0.137s/it  2154s
+[    2554s] full7:   halpern it   17792  kkt 8.83e-05  primal 0.001630065  dual 0.001718675  pres 4.3e-02 dres 1.7e-04  eta 1.13e+00 omega 2.00e-05  restarts 12  0.137s/it  2461s
+[    2861s] full7:   halpern it   20032  kkt 6.75e-05  primal 0.001617546  dual 0.001685316  pres 3.8e-02 dres 1.0e-04  eta 1.13e+00 omega 2.00e-05  restarts 12  0.137s/it  2768s
+[    3168s] full7:   halpern it   22272  kkt 7.78e-05  primal 0.001596623  dual 0.001674709  pres 3.5e-02 dres 1.0e-04  eta 1.13e+00 omega 2.00e-05  restarts 12  0.137s/it  3075s
+[    3475s] full7:   halpern it   24512  kkt 8.57e-05  primal 0.001579684  dual 0.001665673  pres 3.2e-02 dres 8.7e-05  eta 1.13e+00 omega 2.00e-05  restarts 12  0.137s/it  3383s
+[    3776s] full7:   halpern it   26624  kkt 8.88e-05  primal 0.001569700  dual 0.001658801  pres 3.0e-02 dres 7.5e-05  eta 1.13e+00 omega 2.00e-05  restarts 12  0.142s/it  3683s
+[    4083s] full7:   halpern it   28864  kkt 6.03e-05  primal 0.001570049  dual 0.001630578  pres 2.7e-02 dres 4.8e-05  eta 1.13e+00 omega 2.00e-05  restarts 13  0.137s/it  3990s
+[    4242s] full7: eta = 0.0015667854345294933 (dual 0.001626303, kkt 5.93e-05 after 30000 iterations) (4238s)
+[    4242s] full7: worst row violation 2.14e-03; dual mass: the 69 0.9162, G+ minus them 0.0360, outside 0.0478 (4238s)
+[    4255s] unit finished: ok = True, complete = True (4255s)

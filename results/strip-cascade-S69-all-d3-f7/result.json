@@ -1,0 +1,139 @@
+{
+ "unit": {
+  "id": "strip-cascade-S69-all-d3-f7",
+  "kind": "strip-coupled-eta",
+  "why": "(2026-12-20, [CA] I.1/I.5) Wider pruning on all windows at depth 3, where the excess over G's windows is 0.0044 (all 0.0098442 with D_6, unit 186; G's 0.0054825). The decode of 186's all-window fake: 8.7 % of its mass on strips with no row above or below (least forbidden width 7: 2.5 %, 8: 3.0 %, 9-12: 3.2 %), 18.7 % by two rows, both balancers; at depth 2, D_7 brought all windows from 0.0114569 (D_6) to ~0.01097, G's value (unit 182, cancelled early). Size measured locally: the 69's cascade x D_7 at depth 3 on all windows is K 351 230, 22.1 M vertices, 275 M edges (2.0x D_6; product arrays 15 GB); folded (SYM=1) ~60 M rows. Job 1: D_7 alone (against D_6 0.0098442); job 2: D_7 x memory 6:3:j (against unit 196's split D_6 x 6:3:j). Duals saved; PDHG checkpoints every hour (PDHG_CKPT), so a resubmission resumes.",
+  "params": {
+   "jobs": [
+    {
+     "key": "all-d3-f7",
+     "depth": 3,
+     "env": {
+      "SKEL_CLASSES": "unit:data/S69_classes.json",
+      "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+      "CASCADE": "1",
+      "COUPLE": "rot,flip",
+      "DUAL_CLASSES": "1",
+      "FORBID": "7",
+      "SYM": "1",
+      "METHOD": "hpdhg:1e-6:180000:v",
+      "DUMP_DUAL": "out:dual_all_d3_f7.npz",
+      "PDHG_CKPT": "out:ckpt_all_d3_f7.npz"
+     }
+    },
+    {
+     "key": "all-d3-f7-scar6-3-j",
+     "depth": 3,
+     "env": {
+      "SKEL_CLASSES": "unit:data/S69_classes.json",
+      "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+      "CASCADE": "1",
+      "COUPLE": "rot,flip",
+      "DUAL_CLASSES": "1",
+      "FORBID": "7",
+      "SYM": "1",
+      "METHOD": "hpdhg:1e-6:180000:v",
+      "RECENCY": "6:3:j",
+      "DUMP_DUAL": "out:dual_all_d3_f7_scar6_3_j.npz",
+      "PDHG_CKPT": "out:ckpt_all_d3_f7_scar6_3_j.npz"
+     }
+    }
+   ],
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797868186.0,
+   "_job_seconds": 86397.94698166847
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 16,
+   "mem_gb": 300,
+   "hours": 24
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-20T15:49:48Z",
+  "slurm_job": "28373948",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "8cccea30960f0b86ef929f1aca7fe4972872c773",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "jobs": [
+   {
+    "key": "all-d3-f7",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "7",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:180000:v",
+     "DUMP_DUAL": "out:dual_all_d3_f7.npz",
+     "PDHG_CKPT": "out:ckpt_all_d3_f7.npz"
+    },
+    "eta": 0.00855431485326126,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 22557.0031311512,
+    "lines": [
+     "SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..3",
+     "3103 classes, 44919 windows, depth (3,3): K 351230, 22123743 vertices, 275236774 edges, 184145616 on cycles (953s)",
+     "LP: 46069419 rows, 4298376 columns, coupling ['rot', 'flip'] (1121s)",
+     "eta = 0.00855431485326126 (pdhg kkt 1.27e-06 after 180000 iterations; 22533s)",
+     "dual saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f7/dual_all_d3_f7.npz (mass 1 on 824418 edges)",
+     "dual mass 1 on 868 classes: 01bbd:0.108, 07278:0.065, 03d98:0.059, 0dbe9:0.039, 01bbc:0.029, 08bf5:0.029, 0d26f:0.027, 05eec:0.027, 0dbed:0.019, 026b0:0.019, 2db6d:0.018, 03532:0.018, 017ba:0.016, 01fac:0.016, 0523d:0.016, 03998:0.015, 017b2:0.015, 01b9d:0.015, 28fc7:0.015, 00ed9:0.015, 03d38:0.015, 00ede:0.015, 07239:0.015, 01abd:0.015, 01bb9:0.015, 0daed:0.014, 09f69:0.014, 02e59:0.014, 056e8:0.013, 0ad13:0.013, 0723c:0.013, 07038:0.013, 08dd3:0.012, 0cfe9:0.012, 0e271:0.011, 0527c:0.010, 28fcf:0.010, 1cae5:0.009, 09f27:0.007, 02e99:0.006",
+     "dual mass by set: S69 0.8790, G minus 69 0.0583, outside G 0.0626"
+    ]
+   },
+   {
+    "key": "all-d3-f7-scar6-3-j",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "7",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:180000:v",
+     "RECENCY": "6:3:j",
+     "DUMP_DUAL": "out:dual_all_d3_f7_scar6_3_j.npz",
+     "PDHG_CKPT": "out:ckpt_all_d3_f7_scar6_3_j.npz"
+    },
+    "eta": 0.007839888354293887,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 28143.12784075737,
+    "lines": [
+     "SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..3",
+     "3103 classes, 44919 windows, depth (3,3): K 372286, 25784170 vertices, 331602850 edges, 230166195 on cycles (958s)",
+     "LP: 57583021 rows, 5164892 columns, coupling ['rot', 'flip'] (1170s)",
+     "eta = 0.007839888354293887 (pdhg kkt 2.02e-06 after 180000 iterations; 28114s)",
+     "dual saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f7/dual_all_d3_f7_scar6_3_j.npz (mass 1 on 1096880 edges)",
+     "dual mass 1 on 871 classes: 01bbd:0.107, 07278:0.067, 03d98:0.058, 0dbe9:0.043, 08bf5:0.028, 01bbc:0.028, 05eec:0.026, 0d26f:0.024, 03532:0.021, 026b0:0.020, 0dbed:0.019, 2db6d:0.018, 0523d:0.017, 28fc7:0.017, 017b2:0.016, 03d38:0.016, 00ed9:0.016, 00ede:0.016, 01bb9:0.015, 01fac:0.015, 09f69:0.015, 03998:0.015, 017ba:0.015, 01abd:0.015, 01b9d:0.015, 07239:0.014, 0daed:0.014, 0723c:0.014, 07038:0.014, 056e8:0.013, 02e59:0.013, 0ad13:0.013, 08dd3:0.012, 0cfe9:0.012, 0527c:0.011, 28fcf:0.010, 0e271:0.009, 09f27:0.008, 1cae5:0.008, 02e99:0.008",
+     "dual mass by set: S69 0.8887, G minus 69 0.0500, outside G 0.0612"
+    ]
+   }
+  ]
+ },
+ "seconds": 50703.45618391037
+}

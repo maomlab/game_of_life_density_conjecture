@@ -1,0 +1,14 @@
+[
+ {
+  "file": "dual_G_d4_f6.npz",
+  "bytes": 8244890,
+  "sha256": "52f1ea573c1b71b4e5b42ab1b3128e565bca1917dfe9cd999e0eae1c588d4819",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-G134-d4-f6-float/dual_G_d4_f6.npz"
+ },
+ {
+  "file": "dual_G_d4_f6_scar6_1_none.npz",
+  "bytes": 10494878,
+  "sha256": "a6ba6301fd7758aa3781b480cddb0c61d2b4e972a075dbd7b005cc229c52fa6c",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-G134-d4-f6-float/dual_G_d4_f6_scar6_1_none.npz"
+ }
+]

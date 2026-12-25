@@ -1,0 +1,44 @@
+[
+ {
+  "file": "bound.npz",
+  "bytes": 11028074,
+  "sha256": "13762596433009d060c04ec2ceebf48a0a47b569ef5fb281f6e131b163e1f694",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-split-g12r13-lean-form/bound.npz"
+ },
+ {
+  "file": "edges.c",
+  "bytes": 80086739,
+  "sha256": "0098c5d2fcb7a9d292d204b3342992aa6b49be01628fdeb55400f7fc3ffa8243",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-split-g12r13-lean-form/edges.c"
+ },
+ {
+  "file": "edges.deg",
+  "bytes": 6152953,
+  "sha256": "905097fcee48de35cc05ccf5df23568369ee2fb818eff186fd5044d185daa8b5",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-split-g12r13-lean-form/edges.deg"
+ },
+ {
+  "file": "edges.dst",
+  "bytes": 320346956,
+  "sha256": "17920117e6e04572ddb5b0e6b32a8462bb8408bc987100553f4e14a42ab050ec",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-split-g12r13-lean-form/edges.dst"
+ },
+ {
+  "file": "edges.key",
+  "bytes": 49223624,
+  "sha256": "4ae27f4e24fb507197299e96c0fe40c96629fa006cba02d1533ea0b03d448ad3",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-split-g12r13-lean-form/edges.key"
+ },
+ {
+  "file": "edges.tab",
+  "bytes": 17655172,
+  "sha256": "4f3906dd32ef17f344fe20f3d059c490639043ae82d2990568010b4720337b1a",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-split-g12r13-lean-form/edges.tab"
+ },
+ {
+  "file": "exact.npz",
+  "bytes": 31538484,
+  "sha256": "3693ee75242e3e25233057098f9cdecadca119186489b3e597540a3a041faa43",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-split-g12r13-lean-form/exact.npz"
+ }
+]

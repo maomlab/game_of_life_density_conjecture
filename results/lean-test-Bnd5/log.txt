@@ -1,0 +1,71 @@
+[       0s] unit lean-test-Bnd5 (lean-blocks) started
+[       0s] job deadline in 3.0 h
+[      47s] local copy: packages from /opt/gol-lean-deps/.lake/packages (47s)
+[      48s] local copy: 95 modules, 351 files in /tmp/gol-lean-e8fkzpnq (48s)
+[      48s] 0 data shards built earlier, 33 to build, 32 at a time
+[     216s] GolDensity.StripBnd5D30: ok, 168 s, 7.5 GB peak
+[     218s] GolDensity.StripBnd5D9: ok, 170 s, 7.4 GB peak
+[     219s] GolDensity.StripBnd5D25: ok, 171 s, 7.5 GB peak
+[     219s] GolDensity.StripBnd5D16: ok, 171 s, 7.4 GB peak
+[     220s] GolDensity.StripBnd5D21: ok, 172 s, 7.5 GB peak
+[     222s] GolDensity.StripBnd5D27: ok, 173 s, 7.5 GB peak
+[     222s] GolDensity.StripBnd5D5: ok, 174 s, 7.4 GB peak
+[     222s] GolDensity.StripBnd5D18: ok, 174 s, 7.4 GB peak
+[     223s] GolDensity.StripBnd5D12: ok, 175 s, 7.4 GB peak
+[     224s] GolDensity.StripBnd5D13: ok, 175 s, 7.4 GB peak
+[     224s] GolDensity.StripBnd5D3: ok, 176 s, 7.5 GB peak
+[     225s] GolDensity.StripBnd5D15: ok, 176 s, 7.5 GB peak
+[     226s] GolDensity.StripBnd5D6: ok, 178 s, 7.4 GB peak
+[     226s] GolDensity.StripBnd5D22: ok, 178 s, 7.5 GB peak
+[     226s] GolDensity.StripBnd5D24: ok, 178 s, 7.5 GB peak
+[     227s] GolDensity.StripBnd5D11: ok, 179 s, 7.5 GB peak
+[     227s] GolDensity.StripBnd5D14: ok, 179 s, 7.5 GB peak
+[     228s] GolDensity.StripBnd5D26: ok, 180 s, 7.5 GB peak
+[     229s] GolDensity.StripBnd5D4: ok, 180 s, 7.4 GB peak
+[     229s] GolDensity.StripBnd5D19: ok, 181 s, 7.5 GB peak
+[     229s] GolDensity.StripBnd5D28: ok, 181 s, 7.5 GB peak
+[     230s] GolDensity.StripBnd5D17: ok, 182 s, 7.5 GB peak
+[     233s] GolDensity.StripBnd5D2: ok, 185 s, 7.5 GB peak
+[     233s] GolDensity.StripBnd5D1: ok, 185 s, 7.5 GB peak
+[     234s] GolDensity.StripBnd5D23: ok, 186 s, 7.5 GB peak
+[     235s] GolDensity.StripBnd5D20: ok, 186 s, 7.4 GB peak
+[     238s] GolDensity.StripBnd5D7: ok, 189 s, 7.5 GB peak
+[     240s] GolDensity.StripBnd5D8: ok, 192 s, 7.4 GB peak
+[     242s] GolDensity.StripBnd5D31: ok, 194 s, 7.5 GB peak
+[     245s] GolDensity.StripBnd5D10: ok, 196 s, 7.4 GB peak
+[     245s] GolDensity.StripBnd5D29: ok, 197 s, 7.5 GB peak
+[     250s] GolDensity.StripBnd5D32: ok, 34 s, 7.2 GB peak
+[     251s] GolDensity.StripBnd5D0: ok, 203 s, 7.5 GB peak
+[     395s] GolDensity.StripBnd5: ok, 143 s, 24.7 GB peak
+[     513s] GolDensity.StripBnd5FData: ok, 119 s, 18.2 GB peak
+[     513s] 0 blocks built earlier, 27 to build, 32 at a time
+[     583s] GolDensity.StripBnd5Blk400: ok, 69 s, 9.6 GB peak
+[     585s] GolDensity.StripBnd5FBlk21: ok, 72 s, 10.9 GB peak
+[     606s] GolDensity.StripBnd5SBlk0: ok, 92 s, 10.1 GB peak
+[     630s] GolDensity.StripBnd5FBlk6: ok, 117 s, 10.7 GB peak
+[     657s] GolDensity.StripBnd5FBlk7: ok, 144 s, 11.1 GB peak
+[     668s] GolDensity.StripBnd5Blk0: ok, 155 s, 13.2 GB peak
+[     673s] GolDensity.StripBnd5FBlk8: ok, 160 s, 11.0 GB peak
+[     681s] GolDensity.StripBnd5FBlk12: ok, 168 s, 11.3 GB peak
+[     684s] GolDensity.StripBnd5FBlk10: ok, 171 s, 11.4 GB peak
+[     685s] GolDensity.StripBnd5FBlk11: ok, 172 s, 11.2 GB peak
+[     687s] GolDensity.StripBnd5FBlk9: ok, 173 s, 11.3 GB peak
+[     692s] GolDensity.StripBnd5FBlk14: ok, 179 s, 11.2 GB peak
+[     695s] GolDensity.StripBnd5FBlk16: ok, 182 s, 11.2 GB peak
+[     699s] GolDensity.StripBnd5FBlk19: ok, 186 s, 11.6 GB peak
+[     699s] GolDensity.StripBnd5FBlk18: ok, 186 s, 11.6 GB peak
+[     700s] GolDensity.StripBnd5FBlk4: ok, 187 s, 11.6 GB peak
+[     700s] GolDensity.StripBnd5FBlk20: ok, 187 s, 11.6 GB peak
+[     700s] GolDensity.StripBnd5FBlk17: ok, 187 s, 11.6 GB peak
+[     702s] GolDensity.StripBnd5FBlk13: ok, 188 s, 11.2 GB peak
+[     702s] GolDensity.StripBnd5FBlk15: ok, 188 s, 11.5 GB peak
+[     709s] GolDensity.StripBnd5BlkW0: ok, 196 s, 9.2 GB peak
+[     714s] GolDensity.StripBnd5FBlk3: ok, 201 s, 11.4 GB peak
+[     717s] GolDensity.StripBnd5FBlk5: ok, 204 s, 12.1 GB peak
+[     820s] GolDensity.StripBnd5FBlk2: ok, 307 s, 14.5 GB peak
+[     877s] GolDensity.StripBnd5FBlk0: ok, 364 s, 15.8 GB peak
+[     892s] GolDensity.StripBnd5Adm0: ok, 379 s, 14.8 GB peak
+[     911s] GolDensity.StripBnd5FBlk1: ok, 398 s, 15.5 GB peak
+[     924s] GolDensity.StripBnd5FSound: ok, 13 s, 7.8 GB peak
+[     928s] axiom audit: {'ok': True, 'lines': ["'StripRegular.Bnd5F_sound' depends on axioms: [propext, Classical.choice, Quot.sound]"], 'nonstandard': []}
+[     928s] unit finished: ok = True, complete = True (928s)

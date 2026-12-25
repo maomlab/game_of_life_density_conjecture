@@ -1,0 +1,112 @@
+host lh2500.arc-ts.umich.edu; job 28373948; commit 8cccea30960f0b86ef929f1aca7fe4972872c773; started 2026-12-20T15:49:46Z
+[       0s] unit strip-cascade-S69-all-d3-f7 (strip-coupled-eta) started
+[       0s] job deadline in 24.0 h
+[       3s] all-d3-f7: depth 3, env {'SKEL_CLASSES': 'unit:data/S69_classes.json', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'CASCADE': '1', 'COUPLE': 'rot,flip', 'DUAL_CLASSES': '1', 'FORBID': '7', 'SYM': '1', 'METHOD': 'hpdhg:1e-6:180000:v', 'DUMP_DUAL': 'out:dual_all_d3_f7.npz', 'PDHG_CKPT': 'out:ckpt_all_d3_f7.npz'}
+[       7s] all-d3-f7: cascade: 359425 (letters, run) vertices on the top stream
+[       8s] all-d3-f7: cascade: 359425 (letters, run) vertices on the bottom stream
+[       8s] all-d3-f7: cascade depth 3 nested: 34135 runs (34134 expanded), joint states per depth [916, 3057, 14311]
+[       8s] all-d3-f7: SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..3
+[     690s] all-d3-f7: D_7: 222571424 factors with no row above, 222571424 with no row below, 244178957 forbidden of 268435456; minimized automaton 188082 states (from 17895697)
+[     957s] all-d3-f7: 3103 classes, 44919 windows, depth (3,3): K 351230, 22123743 vertices, 275236774 edges, 184145616 on cycles (953s)
+[    1076s] all-d3-f7: SYM: 46069419 of 184145616 cycle rows (edge orbits), 4298376 of 17164249 columns (1072s)
+[    1125s] all-d3-f7: LP: 46069419 rows, 4298376 columns, coupling ['rot', 'flip'] (1121s)
+[    1751s] all-d3-f7:   halpern it    5056  kkt 4.45e-03  primal -0.002887941  dual 0.001584869  pres 8.2e-01 dres 6.9e-03  eta 1.05e+00 omega 2.85e-05  restarts 9  0.119s/it  607s
+[    2358s] all-d3-f7:   halpern it   10176  kkt 2.38e-03  primal 0.004032661  dual 0.006437312  pres 2.2e-01 dres 2.2e-03  eta 1.05e+00 omega 6.33e-05  restarts 10  0.118s/it  1213s
+[    2960s] all-d3-f7:   halpern it   15232  kkt 1.46e-03  primal 0.006371322  dual 0.007856622  pres 9.7e-02 dres 2.0e-03  eta 1.05e+00 omega 1.32e-04  restarts 11  0.119s/it  1816s
+[    3563s] all-d3-f7:   halpern it   20288  kkt 1.29e-03  primal 0.007455301  dual 0.008461566  pres 5.3e-02 dres 2.6e-03  eta 1.05e+00 omega 2.56e-04  restarts 12  0.119s/it  2418s
+[    4163s] all-d3-f7:   halpern it   25344  kkt 6.35e-04  primal 0.007974991  dual 0.008620290  pres 2.8e-02 dres 1.2e-03  eta 1.05e+00 omega 2.56e-04  restarts 12  0.119s/it  3018s
+[    4765s] all-d3-f7:   halpern it   30400  kkt 5.91e-04  primal 0.008327892  dual 0.008657114  pres 1.4e-02 dres 1.2e-03  eta 1.05e+00 omega 3.80e-04  restarts 13  0.119s/it  3620s
+[    5365s] all-d3-f7:   halpern it   35456  kkt 3.10e-04  primal 0.008483832  dual 0.008644144  pres 6.7e-03 dres 6.2e-04  eta 1.05e+00 omega 3.80e-04  restarts 13  0.119s/it  4221s
+[    5966s] all-d3-f7:   halpern it   40512  kkt 1.46e-04  primal 0.008524593  dual 0.008632499  pres 3.8e-03 dres 2.9e-04  eta 1.05e+00 omega 3.80e-04  restarts 13  0.119s/it  4821s
+[    6566s] all-d3-f7:   halpern it   45568  kkt 6.28e-05  primal 0.008557115  dual 0.008607446  pres 2.2e-03 dres 1.3e-04  eta 1.05e+00 omega 3.55e-04  restarts 14  0.119s/it  5421s
+[    7166s] all-d3-f7:   halpern it   50624  kkt 3.42e-05  primal 0.008569703  dual 0.008596973  pres 1.3e-03 dres 6.8e-05  eta 1.05e+00 omega 3.55e-04  restarts 14  0.119s/it  6021s
+[    7766s] all-d3-f7:   halpern it   55680  kkt 2.28e-05  primal 0.008571574  dual 0.008594786  pres 8.7e-04 dres 4.3e-05  eta 1.05e+00 omega 3.55e-04  restarts 14  0.119s/it  6621s
+[    8368s] all-d3-f7:   halpern it   60736  kkt 1.82e-05  primal 0.008570815  dual 0.008589291  pres 6.4e-04 dres 3.4e-05  eta 1.05e+00 omega 3.55e-04  restarts 14  0.119s/it  7223s
+[    8968s] all-d3-f7:   halpern it   65792  kkt 1.63e-05  primal 0.008569251  dual 0.008585816  pres 4.9e-04 dres 3.2e-05  eta 1.05e+00 omega 3.55e-04  restarts 14  0.119s/it  7823s
+[    9568s] all-d3-f7:   halpern it   70848  kkt 1.23e-05  primal 0.008570842  dual 0.008577394  pres 8.0e-04 dres 2.5e-05  eta 1.05e+00 omega 1.72e-04  restarts 15  0.119s/it  8423s
+[   10168s] all-d3-f7:   halpern it   75904  kkt 1.05e-05  primal 0.008569058  dual 0.008573835  pres 7.4e-04 dres 2.1e-05  eta 1.05e+00 omega 1.72e-04  restarts 15  0.119s/it  9023s
+[   10768s] all-d3-f7:   halpern it   80960  kkt 9.51e-06  primal 0.008566643  dual 0.008570432  pres 6.4e-04 dres 1.9e-05  eta 1.05e+00 omega 1.72e-04  restarts 15  0.119s/it  9623s
+[   11368s] all-d3-f7:   halpern it   86016  kkt 8.70e-06  primal 0.008565210  dual 0.008567790  pres 5.8e-04 dres 1.7e-05  eta 1.05e+00 omega 1.72e-04  restarts 15  0.119s/it  10223s
+[   11970s] all-d3-f7:   halpern it   91072  kkt 7.94e-06  primal 0.008562583  dual 0.008566639  pres 5.2e-04 dres 1.6e-05  eta 1.05e+00 omega 1.72e-04  restarts 15  0.119s/it  10825s
+[   12570s] all-d3-f7:   halpern it   96128  kkt 7.46e-06  primal 0.008562017  dual 0.008565411  pres 4.7e-04 dres 1.5e-05  eta 1.05e+00 omega 1.72e-04  restarts 15  0.119s/it  11425s
+[   13170s] all-d3-f7:   halpern it  101184  kkt 6.75e-06  primal 0.008561042  dual 0.008563837  pres 4.4e-04 dres 1.4e-05  eta 1.05e+00 omega 1.72e-04  restarts 15  0.119s/it  12025s
+[   13770s] all-d3-f7:   halpern it  106240  kkt 6.72e-06  primal 0.008560189  dual 0.008561772  pres 7.1e-04 dres 1.3e-05  eta 1.05e+00 omega 7.16e-05  restarts 16  0.119s/it  12625s
+[   14371s] all-d3-f7:   halpern it  111296  kkt 5.06e-06  primal 0.008558110  dual 0.008559582  pres 8.1e-04 dres 1.0e-05  eta 1.05e+00 omega 7.16e-05  restarts 16  0.119s/it  13226s
+[   14971s] all-d3-f7:   halpern it  116352  kkt 4.31e-06  primal 0.008556968  dual 0.008558411  pres 7.9e-04 dres 8.6e-06  eta 1.05e+00 omega 7.16e-05  restarts 16  0.119s/it  13826s
+[   15573s] all-d3-f7:   halpern it  121408  kkt 3.81e-06  primal 0.008557774  dual 0.008557806  pres 6.9e-04 dres 7.6e-06  eta 1.05e+00 omega 7.16e-05  restarts 16  0.119s/it  14428s
+[   16173s] all-d3-f7:   halpern it  126464  kkt 3.45e-06  primal 0.008557104  dual 0.008557185  pres 6.2e-04 dres 6.9e-06  eta 1.05e+00 omega 7.16e-05  restarts 16  0.119s/it  15028s
+[   16773s] all-d3-f7:   halpern it  131520  kkt 3.25e-06  primal 0.008556346  dual 0.008556707  pres 5.7e-04 dres 6.5e-06  eta 1.05e+00 omega 7.16e-05  restarts 16  0.119s/it  15628s
+[   17373s] all-d3-f7:   halpern it  136576  kkt 2.95e-06  primal 0.008555731  dual 0.008556253  pres 5.1e-04 dres 5.9e-06  eta 1.05e+00 omega 7.16e-05  restarts 16  0.119s/it  16228s
+[   17973s] all-d3-f7:   halpern it  141632  kkt 2.71e-06  primal 0.008555038  dual 0.008556178  pres 4.8e-04 dres 5.4e-06  eta 1.05e+00 omega 7.16e-05  restarts 16  0.119s/it  16829s
+[   18574s] all-d3-f7:   halpern it  146688  kkt 2.56e-06  primal 0.008554352  dual 0.008555911  pres 4.4e-04 dres 5.1e-06  eta 1.05e+00 omega 7.16e-05  restarts 16  0.119s/it  17429s
+[   19176s] all-d3-f7:   halpern it  151744  kkt 2.39e-06  primal 0.008554229  dual 0.008555469  pres 4.2e-04 dres 4.8e-06  eta 1.05e+00 omega 7.16e-05  restarts 16  0.119s/it  18031s
+[   19776s] all-d3-f7:   halpern it  156800  kkt 2.28e-06  primal 0.008554065  dual 0.008555214  pres 3.8e-04 dres 4.6e-06  eta 1.05e+00 omega 7.16e-05  restarts 16  0.119s/it  18631s
+[   20376s] all-d3-f7:   halpern it  161856  kkt 2.08e-06  primal 0.008553468  dual 0.008554792  pres 3.6e-04 dres 4.2e-06  eta 1.05e+00 omega 7.16e-05  restarts 16  0.119s/it  19231s
+[   20977s] all-d3-f7:   halpern it  166912  kkt 1.78e-06  primal 0.008554566  dual 0.008554214  pres 6.1e-04 dres 3.6e-06  eta 1.05e+00 omega 3.08e-05  restarts 17  0.119s/it  19832s
+[   21579s] all-d3-f7:   halpern it  171968  kkt 1.50e-06  primal 0.008554357  dual 0.008553763  pres 6.8e-04 dres 3.0e-06  eta 1.05e+00 omega 3.08e-05  restarts 17  0.119s/it  20434s
+[   22180s] all-d3-f7:   halpern it  177024  kkt 1.35e-06  primal 0.008554364  dual 0.008553395  pres 6.7e-04 dres 2.7e-06  eta 1.05e+00 omega 3.08e-05  restarts 17  0.119s/it  21035s
+[   22537s] all-d3-f7: eta = 0.00855431485326126 (pdhg kkt 1.27e-06 after 180000 iterations; 22533s)
+[   22539s] all-d3-f7: dual saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f7/dual_all_d3_f7.npz (mass 1 on 824418 edges)
+[   22559s] all-d3-f7: dual mass 1 on 868 classes: 01bbd:0.108, 07278:0.065, 03d98:0.059, 0dbe9:0.039, 01bbc:0.029, 08bf5:0.029, 0d26f:0.027, 05eec:0.027, 0dbed:0.019, 026b0:0.019, 2db6d:0.018, 03532:0.018, 017ba:0.016, 01fac:0.016, 0523d:0.016, 03998:0.015, 017b2:0.015, 01b9d:0.015, 28fc7:0.015, 00ed9:0.015, 03d38:0.015, 00ede:0.015, 07239:0.015, 01abd:0.015, 01bb9:0.015, 0daed:0.014, 09f69:0.014, 02e59:0.014, 056e8:0.013, 0ad13:0.013, 0723c:0.013, 07038:0.013, 08dd3:0.012, 0cfe9:0.012, 0e271:0.011, 0527c:0.010, 28fcf:0.010, 1cae5:0.009, 09f27:0.007, 02e99:0.006
+[   22559s] all-d3-f7: dual mass by set: S69 0.8790, G minus 69 0.0583, outside G 0.0626
+[   22560s] all-d3-f7-scar6-3-j: depth 3, env {'SKEL_CLASSES': 'unit:data/S69_classes.json', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'CASCADE': '1', 'COUPLE': 'rot,flip', 'DUAL_CLASSES': '1', 'FORBID': '7', 'SYM': '1', 'METHOD': 'hpdhg:1e-6:180000:v', 'RECENCY': '6:3:j', 'DUMP_DUAL': 'out:dual_all_d3_f7_scar6_3_j.npz', 'PDHG_CKPT': 'out:ckpt_all_d3_f7_scar6_3_j.npz'}
+[   22566s] all-d3-f7-scar6-3-j: cascade: 359425 (letters, run) vertices on the top stream
+[   22566s] all-d3-f7-scar6-3-j: cascade: 359425 (letters, run) vertices on the bottom stream
+[   22566s] all-d3-f7-scar6-3-j: cascade depth 3 nested: 34135 runs (34134 expanded), joint states per depth [916, 3057, 14311]
+[   22567s] all-d3-f7-scar6-3-j: RECENCY: counter to 6 after restarts at depth <= 3, label j
+[   22567s] all-d3-f7-scar6-3-j: SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..3
+[   23216s] all-d3-f7-scar6-3-j: D_7: 222571424 factors with no row above, 222571424 with no row below, 244178957 forbidden of 268435456; minimized automaton 188082 states (from 17895697)
+[   23519s] all-d3-f7-scar6-3-j: 3103 classes, 44919 windows, depth (3,3): K 372286, 25784170 vertices, 331602850 edges, 230166195 on cycles (958s)
+[   23668s] all-d3-f7-scar6-3-j: SYM: 57583021 of 230166195 cycle rows (edge orbits), 5164892 of 20623514 columns (1107s)
+[   23731s] all-d3-f7-scar6-3-j: LP: 57583021 rows, 5164892 columns, coupling ['rot', 'flip'] (1170s)
+[   24367s] all-d3-f7-scar6-3-j:   halpern it    4032  kkt 5.60e-03  primal -0.006810649  dual -0.001166491  pres 1.5e+00 dres 2.7e-03  eta 1.06e+00 omega 8.64e-06  restarts 8  0.149s/it  610s
+[   24969s] all-d3-f7-scar6-3-j:   halpern it    8064  kkt 2.40e-03  primal 0.002301690  dual 0.004716023  pres 3.5e-01 dres 3.7e-03  eta 1.06e+00 omega 4.77e-05  restarts 10  0.149s/it  1212s
+[   25571s] all-d3-f7-scar6-3-j:   halpern it   12096  kkt 1.72e-03  primal 0.004689608  dual 0.006285225  pres 1.6e-01 dres 3.4e-03  eta 1.06e+00 omega 9.87e-05  restarts 11  0.149s/it  1813s
+[   26174s] all-d3-f7-scar6-3-j:   halpern it   16128  kkt 1.38e-03  primal 0.005656262  dual 0.007049652  pres 1.0e-01 dres 1.3e-03  eta 1.06e+00 omega 9.87e-05  restarts 11  0.150s/it  2417s
+[   26778s] all-d3-f7-scar6-3-j:   halpern it   20160  kkt 1.11e-03  primal 0.006465144  dual 0.007588031  pres 6.7e-02 dres 2.2e-03  eta 1.06e+00 omega 1.97e-04  restarts 12  0.150s/it  3020s
+[   27383s] all-d3-f7-scar6-3-j:   halpern it   24192  kkt 8.69e-04  primal 0.006941403  dual 0.007822905  pres 4.3e-02 dres 1.4e-03  eta 1.06e+00 omega 1.97e-04  restarts 12  0.150s/it  3626s
+[   27986s] all-d3-f7-scar6-3-j:   halpern it   28224  kkt 1.10e-03  primal 0.007259336  dual 0.007891729  pres 2.8e-02 dres 2.2e-03  eta 1.06e+00 omega 3.20e-04  restarts 13  0.150s/it  4229s
+[   28590s] all-d3-f7-scar6-3-j:   halpern it   32256  kkt 5.91e-04  primal 0.007580031  dual 0.007927083  pres 1.6e-02 dres 1.2e-03  eta 1.06e+00 omega 3.20e-04  restarts 13  0.150s/it  4832s
+[   29193s] all-d3-f7-scar6-3-j:   halpern it   36288  kkt 3.43e-04  primal 0.007698936  dual 0.007923935  pres 1.0e-02 dres 6.9e-04  eta 1.06e+00 omega 3.20e-04  restarts 13  0.150s/it  5436s
+[   29797s] all-d3-f7-scar6-3-j:   halpern it   40320  kkt 2.25e-04  primal 0.007747816  dual 0.007907783  pres 7.0e-03 dres 4.5e-04  eta 1.06e+00 omega 3.20e-04  restarts 13  0.150s/it  6039s
+[   30400s] all-d3-f7-scar6-3-j:   halpern it   44352  kkt 1.55e-04  primal 0.007789307  dual 0.007894952  pres 4.9e-03 dres 3.1e-04  eta 1.06e+00 omega 3.43e-04  restarts 14  0.150s/it  6643s
+[   31005s] all-d3-f7-scar6-3-j:   halpern it   48384  kkt 7.48e-05  primal 0.007820693  dual 0.007887713  pres 3.2e-03 dres 1.5e-04  eta 1.06e+00 omega 3.43e-04  restarts 14  0.150s/it  7247s
+[   31608s] all-d3-f7-scar6-3-j:   halpern it   52416  kkt 4.25e-05  primal 0.007835784  dual 0.007877142  pres 2.1e-03 dres 8.5e-05  eta 1.06e+00 omega 3.43e-04  restarts 14  0.150s/it  7850s
+[   32211s] all-d3-f7-scar6-3-j:   halpern it   56448  kkt 3.39e-05  primal 0.007843484  dual 0.007872348  pres 1.4e-03 dres 6.8e-05  eta 1.06e+00 omega 3.43e-04  restarts 14  0.150s/it  8453s
+[   32814s] all-d3-f7-scar6-3-j:   halpern it   60480  kkt 2.36e-05  primal 0.007845732  dual 0.007869748  pres 1.1e-03 dres 4.5e-05  eta 1.06e+00 omega 3.43e-04  restarts 14  0.150s/it  9056s
+[   33416s] all-d3-f7-scar6-3-j:   halpern it   64512  kkt 2.27e-05  primal 0.007846650  dual 0.007868136  pres 7.9e-04 dres 4.5e-05  eta 1.06e+00 omega 3.43e-04  restarts 14  0.150s/it  9659s
+[   34019s] all-d3-f7-scar6-3-j:   halpern it   68544  kkt 2.31e-05  primal 0.007851246  dual 0.007863000  pres 8.0e-04 dres 4.6e-05  eta 1.06e+00 omega 2.09e-04  restarts 15  0.150s/it  10262s
+[   34624s] all-d3-f7-scar6-3-j:   halpern it   72576  kkt 1.24e-05  primal 0.007852794  dual 0.007859542  pres 7.2e-04 dres 2.5e-05  eta 1.06e+00 omega 2.09e-04  restarts 15  0.150s/it  10866s
+[   35226s] all-d3-f7-scar6-3-j:   halpern it   76608  kkt 1.13e-05  primal 0.007852224  dual 0.007857198  pres 6.4e-04 dres 2.3e-05  eta 1.06e+00 omega 2.09e-04  restarts 15  0.149s/it  11469s
+[   35828s] all-d3-f7-scar6-3-j:   halpern it   80640  kkt 1.04e-05  primal 0.007850597  dual 0.007856682  pres 5.8e-04 dres 2.1e-05  eta 1.06e+00 omega 2.09e-04  restarts 15  0.149s/it  12071s
+[   36431s] all-d3-f7-scar6-3-j:   halpern it   84672  kkt 9.70e-06  primal 0.007849089  dual 0.007855480  pres 5.1e-04 dres 1.9e-05  eta 1.06e+00 omega 2.09e-04  restarts 15  0.149s/it  12674s
+[   37033s] all-d3-f7-scar6-3-j:   halpern it   88704  kkt 9.05e-06  primal 0.007847674  dual 0.007853813  pres 4.8e-04 dres 1.8e-05  eta 1.06e+00 omega 2.09e-04  restarts 15  0.149s/it  13276s
+[   37636s] all-d3-f7-scar6-3-j:   halpern it   92736  kkt 8.57e-06  primal 0.007846717  dual 0.007853136  pres 4.3e-04 dres 1.7e-05  eta 1.06e+00 omega 2.09e-04  restarts 15  0.149s/it  13878s
+[   38240s] all-d3-f7-scar6-3-j:   halpern it   96768  kkt 8.14e-06  primal 0.007845438  dual 0.007852011  pres 4.0e-04 dres 1.6e-05  eta 1.06e+00 omega 2.09e-04  restarts 15  0.150s/it  14483s
+[   38843s] all-d3-f7-scar6-3-j:   halpern it  100800  kkt 7.60e-06  primal 0.007844605  dual 0.007851801  pres 3.6e-04 dres 1.5e-05  eta 1.06e+00 omega 2.09e-04  restarts 15  0.149s/it  15085s
+[   39445s] all-d3-f7-scar6-3-j:   halpern it  104832  kkt 7.20e-06  primal 0.007844316  dual 0.007850499  pres 3.3e-04 dres 1.4e-05  eta 1.06e+00 omega 2.09e-04  restarts 15  0.149s/it  15688s
+[   40048s] all-d3-f7-scar6-3-j:   halpern it  108864  kkt 6.26e-06  primal 0.007845543  dual 0.007847074  pres 7.0e-04 dres 1.3e-05  eta 1.06e+00 omega 8.31e-05  restarts 16  0.150s/it  16291s
+[   40651s] all-d3-f7-scar6-3-j:   halpern it  112896  kkt 5.72e-06  primal 0.007844502  dual 0.007846020  pres 7.4e-04 dres 1.1e-05  eta 1.06e+00 omega 8.31e-05  restarts 16  0.150s/it  16894s
+[   41254s] all-d3-f7-scar6-3-j:   halpern it  116928  kkt 5.19e-06  primal 0.007843775  dual 0.007844962  pres 7.1e-04 dres 1.0e-05  eta 1.06e+00 omega 8.31e-05  restarts 16  0.150s/it  17497s
+[   41859s] all-d3-f7-scar6-3-j:   halpern it  120960  kkt 4.77e-06  primal 0.007843449  dual 0.007843689  pres 6.6e-04 dres 9.5e-06  eta 1.06e+00 omega 8.31e-05  restarts 16  0.150s/it  18102s
+[   42463s] all-d3-f7-scar6-3-j:   halpern it  124992  kkt 4.35e-06  primal 0.007842618  dual 0.007843058  pres 6.0e-04 dres 8.7e-06  eta 1.06e+00 omega 8.31e-05  restarts 16  0.150s/it  18705s
+[   43066s] all-d3-f7-scar6-3-j:   halpern it  129024  kkt 4.11e-06  primal 0.007841948  dual 0.007842345  pres 5.5e-04 dres 8.2e-06  eta 1.06e+00 omega 8.31e-05  restarts 16  0.150s/it  19308s
+[   43669s] all-d3-f7-scar6-3-j:   halpern it  133056  kkt 3.85e-06  primal 0.007841125  dual 0.007841992  pres 5.1e-04 dres 7.7e-06  eta 1.06e+00 omega 8.31e-05  restarts 16  0.150s/it  19912s
+[   44272s] all-d3-f7-scar6-3-j:   halpern it  137088  kkt 3.60e-06  primal 0.007840720  dual 0.007841559  pres 4.8e-04 dres 7.2e-06  eta 1.06e+00 omega 8.31e-05  restarts 16  0.150s/it  20515s
+[   44875s] all-d3-f7-scar6-3-j:   halpern it  141120  kkt 3.46e-06  primal 0.007840133  dual 0.007841195  pres 4.4e-04 dres 6.9e-06  eta 1.06e+00 omega 8.31e-05  restarts 16  0.150s/it  21118s
+[   45480s] all-d3-f7-scar6-3-j:   halpern it  145152  kkt 3.32e-06  primal 0.007839551  dual 0.007841131  pres 4.0e-04 dres 6.6e-06  eta 1.06e+00 omega 8.31e-05  restarts 16  0.150s/it  21723s
+[   46083s] all-d3-f7-scar6-3-j:   halpern it  149184  kkt 3.22e-06  primal 0.007840044  dual 0.007840946  pres 3.7e-04 dres 6.4e-06  eta 1.06e+00 omega 8.31e-05  restarts 16  0.150s/it  22326s
+[   46686s] all-d3-f7-scar6-3-j:   halpern it  153216  kkt 3.11e-06  primal 0.007839290  dual 0.007840725  pres 3.5e-04 dres 6.2e-06  eta 1.06e+00 omega 8.31e-05  restarts 16  0.150s/it  22929s
+[   47290s] all-d3-f7-scar6-3-j:   halpern it  157248  kkt 3.00e-06  primal 0.007839241  dual 0.007840686  pres 3.4e-04 dres 6.0e-06  eta 1.06e+00 omega 8.31e-05  restarts 16  0.150s/it  23532s
+[   47893s] all-d3-f7-scar6-3-j:   halpern it  161280  kkt 2.88e-06  primal 0.007839114  dual 0.007840205  pres 3.4e-04 dres 5.8e-06  eta 1.06e+00 omega 8.31e-05  restarts 16  0.150s/it  24135s
+[   48496s] all-d3-f7-scar6-3-j:   halpern it  165312  kkt 2.75e-06  primal 0.007838948  dual 0.007840082  pres 3.4e-04 dres 5.5e-06  eta 1.06e+00 omega 8.31e-05  restarts 16  0.150s/it  24738s
+[   49104s] all-d3-f7-scar6-3-j:   halpern it  169408  kkt 2.36e-06  primal 0.007840082  dual 0.007838563  pres 7.2e-04 dres 4.7e-06  eta 1.06e+00 omega 3.42e-05  restarts 17  0.149s/it  25347s
+[   49711s] all-d3-f7-scar6-3-j:   halpern it  173504  kkt 2.18e-06  primal 0.007840079  dual 0.007838129  pres 7.3e-04 dres 4.4e-06  eta 1.06e+00 omega 3.42e-05  restarts 17  0.148s/it  25953s
+[   50317s] all-d3-f7-scar6-3-j:   halpern it  177600  kkt 2.17e-06  primal 0.007840042  dual 0.007837833  pres 7.3e-04 dres 4.0e-06  eta 1.06e+00 omega 3.42e-05  restarts 17  0.148s/it  26560s
+[   50675s] all-d3-f7-scar6-3-j: eta = 0.007839888354293887 (pdhg kkt 2.02e-06 after 180000 iterations; 28114s)
+[   50677s] all-d3-f7-scar6-3-j: dual saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f7/dual_all_d3_f7_scar6_3_j.npz (mass 1 on 1096880 edges)
+[   50702s] all-d3-f7-scar6-3-j: dual mass 1 on 871 classes: 01bbd:0.107, 07278:0.067, 03d98:0.058, 0dbe9:0.043, 08bf5:0.028, 01bbc:0.028, 05eec:0.026, 0d26f:0.024, 03532:0.021, 026b0:0.020, 0dbed:0.019, 2db6d:0.018, 0523d:0.017, 28fc7:0.017, 017b2:0.016, 03d38:0.016, 00ed9:0.016, 00ede:0.016, 01bb9:0.015, 01fac:0.015, 09f69:0.015, 03998:0.015, 017ba:0.015, 01abd:0.015, 01b9d:0.015, 07239:0.014, 0daed:0.014, 0723c:0.014, 07038:0.014, 056e8:0.013, 02e59:0.013, 0ad13:0.013, 08dd3:0.012, 0cfe9:0.012, 0527c:0.011, 28fcf:0.010, 0e271:0.009, 09f27:0.008, 1cae5:0.008, 02e99:0.008
+[   50702s] all-d3-f7-scar6-3-j: dual mass by set: S69 0.8887, G minus 69 0.0500, outside G 0.0612
+[   50703s] unit finished: ok = True, complete = True (50703s)
+all-d3-f7: eta 0.00855431; all-d3-f7-scar6-3-j: eta 0.00783989
+unit state: complete (exit code 0); finished 2026-12-21T05:54:55Z

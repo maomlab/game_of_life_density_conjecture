@@ -1,0 +1,140 @@
+{
+ "unit": {
+  "id": "strip-cascade-S69-all-d3-f6j-bound",
+  "kind": "strip-coupled-eta",
+  "why": "(2026-12-20, V.1) The next certified general bound: the 69's coupled cascade x split D_6 (FORBID_SPLIT=1, the form that exports to Lean) x memory across deaths RECENCY 6:3:j (a counter to 6 after restarts at depth <= 3, labelled by the depth restarted) on all 3 103 classes at depth 3, folded by the symmetries (SYM=1), point saved; then the exact bound from the point (strip_coupled_exact X0). On G's windows at depth 3 with D_6: no memory 0.0054825, 6:1:none 0.0045789, 6:3:j 0.0043127 (13.1 M rows against 11.2 M), 10:1:none 0.0043595 (21.5 M), 6:1:run1 ~0.0040 (25.7 M); all windows: no memory 0.0098442 (unit 186), 6:1:none ~0.00892 (unit 193, settling). Expected eta ~0.0086, density <= ~0.5043 (Lean now 0.506330520). Size: ~1.17 x 6:1:none on all windows (~155 M rows unfolded, ~40 M folded); the exact job builds the unfolded LP (unit 184: 88 M rows fitted in 400 GB). Then implicit_bf, strip-lean-export (sym, stream, all_adm, depth 3) and lean-blocks (~14x unit 190's 47 blocks).",
+  "params": {
+   "jobs": [
+    {
+     "key": "all-d3-f6j-pt-split",
+     "depth": 3,
+     "env": {
+      "SKEL_CLASSES": "unit:data/S69_classes.json",
+      "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+      "CASCADE": "1",
+      "COUPLE": "rot,flip",
+      "FORBID": "6",
+      "FORBID_SPLIT": "1",
+      "RECENCY": "6:3:j",
+      "METHOD": "hpdhg:1e-6:200000:v",
+      "SYM": "1",
+      "SAVE_X": "out:all_d3_f6j_split_x.npy",
+      "DUMP_DUAL": "out:dual_all_d3_f6j_split.npz"
+     }
+    },
+    {
+     "key": "all-d3-f6j-bound-split",
+     "depth": 3,
+     "script": "strip_coupled_exact.py",
+     "args": [
+      "3",
+      "",
+      "out:all_d3_f6j_split_bound.npz"
+     ],
+     "env": {
+      "SKEL_CLASSES": "unit:data/S69_classes.json",
+      "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+      "CASCADE": "1",
+      "COUPLE": "rot,flip",
+      "FORBID": "6",
+      "FORBID_SPLIT": "1",
+      "RECENCY": "6:3:j",
+      "X0": "out:all_d3_f6j_split_x.npy"
+     }
+    }
+   ],
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797831052.0,
+   "_job_seconds": 57596.62291812897
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 16,
+   "mem_gb": 450,
+   "hours": 16
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-20T13:30:55Z",
+  "slurm_job": "28373910",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "d015b5c6c9a17e85711b7833d1cca16e75280380",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "jobs": [
+   {
+    "key": "all-d3-f6j-pt-split",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "FORBID": "6",
+     "FORBID_SPLIT": "1",
+     "RECENCY": "6:3:j",
+     "METHOD": "hpdhg:1e-6:200000:v",
+     "SYM": "1",
+     "SAVE_X": "out:all_d3_f6j_split_x.npy",
+     "DUMP_DUAL": "out:dual_all_d3_f6j_split.npz"
+    },
+    "eta": 0.008682815550190145,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 18247.662801027298,
+    "lines": [
+     "SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..3",
+     "3103 classes, 44919 windows, depth (3,3): K 143562, 11417714 vertices, 184917131 edges, 151937158 on cycles (143s)",
+     "LP: 38016620 rows, 2732930 columns, coupling ['rot', 'flip'] (250s)",
+     "eta = 0.008682815550190145 (pdhg kkt 9.95e-07 after 185024 iterations; 18244s)",
+     "dual saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f6j-bound/dual_all_d3_f6j_split.npz (mass 1 on 777659 edges)"
+    ]
+   },
+   {
+    "key": "all-d3-f6j-bound-split",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "FORBID": "6",
+     "FORBID_SPLIT": "1",
+     "RECENCY": "6:3:j",
+     "X0": "out:all_d3_f6j_split_x.npy"
+    },
+    "eta": null,
+    "eta_bound": "72927/8388608",
+    "returncode": 0,
+    "seconds": 639.4091260433197,
+    "lines": [
+     "SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..3",
+     "3103 classes, 44919 windows, depth (3,3): K 143562, 11417714 vertices, 184917131 edges, 151937158 on cycles (145s)",
+     "LP: 151937158 rows, 10904676 columns, coupling ['rot', 'flip'] (264s)",
+     "X0: eta at the point 0.008682816 (267s)",
+     "exact max cycle mean of the rounded point: 0.008693576 (eta at the point 0.008682816); eta_t = 72927/8388608 = 0.008693576 (547s)",
+     "at eta_t: exact max cycle mean 0 (units of 1/D, D = 16777216), certified True (590s)",
+     "independent potential check on 151937158 cycle edges: PASS",
+     "EXACT coupled certificate (eta <= 72927/8388608 = 0.008693576: density <= 1/2 + eta/2 = 0.504346788) saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f6j-bound/all_d3_f6j_split_bound.npz"
+    ]
+   }
+  ]
+ },
+ "seconds": 18889.895213842392
+}

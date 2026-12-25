@@ -1,0 +1,1 @@
+'StripRegular.period2_density_Bnd5' depends on axioms: [propext, Classical.choice, Quot.sound]

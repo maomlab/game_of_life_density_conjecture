@@ -1,0 +1,56 @@
+[
+ {
+  "file": "bound.npz",
+  "bytes": 11904289,
+  "sha256": "7df1795c4dfb957229d38f097b2d7676b1b38b712bc4142c3bae17081f0f46e6",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-implicit-all-d4-bound/bound.npz"
+ },
+ {
+  "file": "cert.npz",
+  "bytes": 96052289,
+  "sha256": "6a3bd8ced63e6aab505c29d19acb422ffa1956aa529bc50c63ac7cfd8cbe29ad",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-implicit-all-d4-bound/cert.npz"
+ },
+ {
+  "file": "ckpt.npz",
+  "bytes": 779383036,
+  "sha256": "4df175f4e67b8f3f407c91f717afef74d957ca448b00f85ffdf3ae3451b2d628",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-implicit-all-d4-bound/ckpt.npz"
+ },
+ {
+  "file": "edges.c",
+  "bytes": 91371338,
+  "sha256": "3140ea7dc109ce4092e72611d9f266985b1801af984eafad93b6800ca73c3e98",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-implicit-all-d4-bound/edges.c"
+ },
+ {
+  "file": "edges.deg",
+  "bytes": 5503853,
+  "sha256": "5c110a46faef4ef2a8d1d6aecd126f7e018923e256584857437dd81bbe723f08",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-implicit-all-d4-bound/edges.deg"
+ },
+ {
+  "file": "edges.dst",
+  "bytes": 365485352,
+  "sha256": "beb2fad38236d9a02115c46b6655155c295227de18001344be93712a9e0437be",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-implicit-all-d4-bound/edges.dst"
+ },
+ {
+  "file": "edges.key",
+  "bytes": 44030824,
+  "sha256": "6f83847e2d75e724b71eb953a1de20b41418c3018937c572ed299f52b8c049ee",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-implicit-all-d4-bound/edges.key"
+ },
+ {
+  "file": "edges.tab",
+  "bytes": 14462660,
+  "sha256": "98ae8e0923870e9dc0e570804301459f55d3a3abf04accc812ef5899d4ff1939",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-implicit-all-d4-bound/edges.tab"
+ },
+ {
+  "file": "exact.npz",
+  "bytes": 30882905,
+  "sha256": "c02bae43ef263852d33bfe6974aa744903d3d2781c703928eeac29205a3dc608",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-implicit-all-d4-bound/exact.npz"
+ }
+]

@@ -1,0 +1,122 @@
+{
+ "unit": {
+  "id": "strip-implicit-all-d4-bound-q23",
+  "kind": "strip-coupled-eta",
+  "why": "(2026-12-25, V.1) Unit 248's floating point rounded to multiples of 2^-23 instead of 2^-30 (as unit 196's): smaller integers for the Lean tables. Exact bound on the folded graph, then the independent checker on the unfolded product. The Lean export (unit 253) reads this bound.npz.",
+  "params": {
+   "jobs": [
+    {
+     "key": "exact",
+     "depth": 4,
+     "script": "strip_implicit_cert.py",
+     "args": [
+      "4",
+      "out:../strip-implicit-all-d4-bound/cert.npz"
+     ],
+     "env": {
+      "EXT_CACHE_DIR": "out:../extcache",
+      "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+      "SKEL_CLASSES": "unit:data/Gplus_dualX47.json",
+      "FORBID": "6",
+      "FORBID_SPLIT": "1",
+      "CASCADE_KEEP": "unit:data/X47_d4_keep.npz",
+      "LOG2CAP": "28",
+      "EDGES": "out:../strip-implicit-all-d4-bound/edges",
+      "STEP": "2e-6",
+      "MAXSW": "2000",
+      "OUT": "out:exact.npz",
+      "XD_OUT": "out:bound.npz",
+      "LOG2Q": "23"
+     }
+    },
+    {
+     "key": "check",
+     "depth": 4,
+     "script": "strip_bf_implicit.py",
+     "args": [
+      "-",
+      "out:bound.npz",
+      "5000"
+     ],
+     "env": {
+      "EXT_CACHE_DIR": "out:../extcache",
+      "CASCADE_KEEP": "unit:data/X47_d4_keep.npz"
+     }
+    }
+   ],
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1798210067.0,
+   "_job_seconds": 21598.003913879395
+  },
+  "resources": {
+   "partition": "standard",
+   "cpus": 16,
+   "mem_gb": 120,
+   "hours": 6
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-25T08:47:48Z",
+  "slurm_job": "28391783",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "075eb1c264885c9115074940f927c5b85aa5e59f",
+  "git_dirty": "1",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124"
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "jobs": [
+   {
+    "key": "exact",
+    "depth": 4,
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "6",
+     "FORBID_SPLIT": "1",
+     "CASCADE_KEEP": "unit:data/X47_d4_keep.npz",
+     "LOG2CAP": "28",
+     "EDGES": "out:../strip-implicit-all-d4-bound/edges",
+     "STEP": "2e-6",
+     "MAXSW": "2000",
+     "OUT": "out:exact.npz",
+     "XD_OUT": "out:bound.npz",
+     "LOG2Q": "23"
+    },
+    "eta": null,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 147.31374859809875,
+    "lines": [
+     "EXACT window-coupling bound: eta <= 13831/2097152 = 0.006595135, density <= 0.503297567; every one of 91371338 edge orbits checked in integers (140s)"
+    ]
+   },
+   {
+    "key": "check",
+    "depth": 4,
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "CASCADE_KEEP": "unit:data/X47_d4_keep.npz"
+    },
+    "eta": null,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 223.70690727233887,
+    "lines": [
+     "3103 classes, 44919 windows, depth 4, K 225979, D 8388608 (94s)"
+    ]
+   }
+  ]
+ },
+ "seconds": 373.6283960342407
+}

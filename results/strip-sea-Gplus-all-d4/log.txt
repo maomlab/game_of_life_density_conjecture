@@ -1,0 +1,18 @@
+[       0s] unit strip-sea-Gplus-all-d4 (strip-coupled-eta) started
+[       0s] job deadline in 24.0 h
+[       3s] sea-Gp-all-d4-f6: depth 4, env {'SKEL_CLASSES': 'unit:data/Gplus_135_classes.json', 'CASCADE': '1', 'DUAL_CLASSES': '1', 'SYM': '1', 'PARTNER': '1', 'METHOD': 'hpdhg:3e-7:300000:v', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'FORBID': '6', 'PDHG_CKPT': 'out:ckpt_sea.npz', 'PDHG_CKPT_EVERY': '1800', 'COUPLE': 'rot,flip', 'SEA_CLASSES': 'unit:data/Gplus_135_classes.json'}
+[     100s] sea-Gp-all-d4-f6: cascade: 10070995 (letters, run) vertices on the top stream
+[     135s] sea-Gp-all-d4-f6: cascade: 10070995 (letters, run) vertices on the bottom stream
+[     136s] sea-Gp-all-d4-f6: cascade depth 4 nested: 884493 runs (884492 expanded), joint states per depth [2359, 8690, 40652, 137718]
+[     137s] sea-Gp-all-d4-f6: SKEL_CLASSES: cascade skeleton of 135 classes (1583 windows), depths 1..4
+[     166s] sea-Gp-all-d4-f6: D_6: 12550745 factors with no row above, 12550745 with no row below, 14059460 forbidden of 16777216; minimized automaton 34795 states (from 1118481)
+[    2338s] sea-Gp-all-d4-f6: SEA_CLASSES: 135 classes, 1505104776 edges read them (the only ones built)
+[    2441s] sea-Gp-all-d4-f6: 3103 classes, 44919 windows, depth (4,4): K 952795, 330359645 vertices, 1505104776 edges, 439730271 on cycles (2437s)
+[    2713s] sea-Gp-all-d4-f6: PARTNER: 12315520 of 439730271 cycle edges have partners above and below (15 rounds, 2709s)
+[    3737s] sea-Gp-all-d4-f6: SYM: 5065910 of 12315520 cycle rows (edge orbits), 2757461 of 7147129 columns (3733s)
+[    3778s] sea-Gp-all-d4-f6: LP: 5065910 rows, 2757461 columns, coupling ['rot', 'flip'] (3774s)
+[    3916s] sea-Gp-all-d4-f6:   halpern it    8256  kkt 2.86e-07  primal 0.000000000  dual 0.000000082  pres 5.4e-05 dres 5.7e-07  eta 1.04e+00 omega 1.87e-04  restarts 12  0.013s/it  132s
+[    3917s] sea-Gp-all-d4-f6: eta = 4.5768293327808093e-10 (pdhg kkt 2.86e-07 after 8256 iterations; 3913s)
+[    3956s] sea-Gp-all-d4-f6: dual mass 1 on 134 classes: 07239:0.155, 0da6d:0.111, 2db6d:0.081, 0e271:0.081, 15aad:0.061, 0e472:0.060, 07038:0.059, 03a1d:0.051, 29f4f:0.039, 0d46a:0.034, 1cae5:0.033, 0ce67:0.030, 1cee7:0.030, 0341a:0.022, 03c1e:0.021, 0c663:0.020, 0d66b:0.011, 0dc6e:0.011, 02e17:0.010, 0d269:0.010, 0743a:0.010, 0aa55:0.007, 01bbd:0.004, 0d86c:0.003, 09e4f:0.003, 07278:0.003, 0dbe9:0.002, 03532:0.002, 0723c:0.002, 09f27:0.002, 08bf5:0.001, 0d26f:0.001, 05aec:0.001, 03d98:0.001, 00e97:0.001, 0703a:0.001, 0523d:0.001, 28fc7:0.001, 02e99:0.001, 0361b:0.001
+[    3956s] sea-Gp-all-d4-f6: dual mass by set: S69 0.4880, G minus 69 0.5116, outside G 0.0000
+[    3958s] unit finished: ok = True, complete = True (3958s)

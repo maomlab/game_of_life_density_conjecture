@@ -1,0 +1,121 @@
+{
+ "unit": {
+  "id": "strip-split-g12r13-exact",
+  "kind": "strip-coupled-eta",
+  "why": "(2026-12-25) The exact bound from unit 260's round 13 (79.8 M rows, primal 0.002103, dual 0.002130): integers on the folded graph, then the independent checker on the unfolded product, which also verifies that the split table refines D_6 and rejects exactly what D_6 rejects. Not in a form Lean can take yet: plain D_6 and an explicit automaton.",
+  "params": {
+   "jobs": [
+    {
+     "key": "exact",
+     "depth": 1,
+     "script": "strip_implicit_cert.py",
+     "args": [
+      "1",
+      "out:../strip-split-grow12/cert_r13.npz"
+     ],
+     "env": {
+      "EXT_CACHE_DIR": "out:../extcache",
+      "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+      "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+      "FORBID": "6",
+      "SKEL_TABLE": "out:../strip-split-grow12/split13.npz",
+      "LOG2CAP": "28",
+      "EDGES": "out:../strip-split-grow12/edges_r13",
+      "STEP": "2e-6",
+      "MAXSW": "3000",
+      "OUT": "out:exact.npz",
+      "XD_OUT": "out:bound.npz"
+     }
+    },
+    {
+     "key": "check",
+     "depth": 1,
+     "script": "strip_bf_implicit.py",
+     "args": [
+      "-",
+      "out:bound.npz",
+      "5000"
+     ],
+     "env": {
+      "EXT_CACHE_DIR": "out:../extcache",
+      "CASCADE_KEEP": "unit:data/X47_d4_keep.npz",
+      "SKEL_TABLE": "out:../strip-split-grow12/split13.npz"
+     }
+    }
+   ],
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1798210189.0,
+   "_job_seconds": 14398.093299150467
+  },
+  "resources": {
+   "partition": "standard",
+   "cpus": 32,
+   "mem_gb": 250,
+   "hours": 4
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-25T10:49:50Z",
+  "slurm_job": "28392036",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "075eb1c264885c9115074940f927c5b85aa5e59f",
+  "git_dirty": "1",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124"
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "jobs": [
+   {
+    "key": "exact",
+    "depth": 1,
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "SKEL_TABLE": "out:../strip-split-grow12/split13.npz",
+     "LOG2CAP": "28",
+     "EDGES": "out:../strip-split-grow12/edges_r13",
+     "STEP": "2e-6",
+     "MAXSW": "3000",
+     "OUT": "out:exact.npz",
+     "XD_OUT": "out:bound.npz"
+    },
+    "eta": null,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 113.83455395698547,
+    "lines": [
+     "EXACT window-coupling bound: eta <= 2294597/1073741824 = 0.002137010, density <= 0.501068505; every one of 79772319 edge orbits checked in integers (107s)"
+    ]
+   },
+   {
+    "key": "check",
+    "depth": 1,
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "CASCADE_KEEP": "unit:data/X47_d4_keep.npz",
+     "SKEL_TABLE": "out:../strip-split-grow12/split13.npz"
+    },
+    "eta": null,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 106.55243754386902,
+    "lines": [
+     "SKEL_TABLE: 243327 states, 243327 reachable; it refines D_6 and rejects exactly what that rejects",
+     "3103 classes, 44919 windows, depth 1, K 243327, D 1073741824 (29s)"
+    ]
+   }
+  ]
+ },
+ "seconds": 223.01438665390015
+}

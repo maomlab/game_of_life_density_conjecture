@@ -1,0 +1,45 @@
+[       0s] unit strip-bf-implicit-sea-Gplus-d4 (strip-bf-check) started
+[       0s] job deadline in 12.0 h
+[       3s] /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/search/strip_bf_implicit.py /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units/data/all_admissible_3103.json /scratch/maom_root/maom/maom/gol-density/runs/strip-sea-Gplus-all-d4-exact/strip_sea_Gplus_all_d4_exact_exact.npz 5000
+[     219s] 3103 classes, 44919 windows, depth 4, K 952795, D 67108864 (216s)
+[     219s] coupling: c on 44919 windows; zero sum on all 6017 D4 orbits: True
+[     219s] SEA: 1583 of 44919 windows are checked; the statement covers cycles that read only these
+[     219s] COUPLE_C: per-window weights D chi + D c on 44919 windows (eta 0)
+[     219s] per-window weights from /tmp/tmp_srsx1nd/wx.bin
+[     226s] K 952795, D 67108864, bonus scale 0; table 4294967296 slots (51.5 GB)
+[     242s]   expanded 16777216 of 24042494 vertices (23s)
+[     258s]   expanded 33554432 of 45986876 vertices (39s)
+[     275s]   expanded 50331648 of 66399541 vertices (56s)
+[     292s]   expanded 67108864 of 85881713 vertices (73s)
+[     309s]   expanded 83886080 of 104200052 vertices (90s)
+[     327s]   expanded 100663296 of 121953177 vertices (107s)
+[     344s]   expanded 117440512 of 139086528 vertices (125s)
+[     362s]   expanded 134217728 of 155633652 vertices (143s)
+[     380s]   expanded 150994944 of 171782813 vertices (160s)
+[     398s]   expanded 167772160 of 187362662 vertices (178s)
+[     416s]   expanded 184549376 of 202369765 vertices (196s)
+[     434s]   expanded 201326592 of 217256950 vertices (215s)
+[     453s]   expanded 218103808 of 231999705 vertices (233s)
+[     471s]   expanded 234881024 of 246586955 vertices (252s)
+[     490s]   expanded 251658240 of 261110035 vertices (271s)
+[     508s]   expanded 268435456 of 275916126 vertices (289s)
+[     527s]   expanded 285212672 of 290420798 vertices (307s)
+[     544s]   expanded 301989888 of 304931588 vertices (325s)
+[     562s]   expanded 318767104 of 319786201 vertices (342s)
+[     573s] reachable: 330359644 vertices, 7250565639 step edges (353s)
+[     573s] vertices 330359644 step_edges 7250565639
+[     599s]   sweep 1: 181004074 relaxations, max h 1034640646 (380s)
+[     617s]   sweep 2: 93365339 relaxations, max h 1320073292 (397s)
+[     634s]   sweep 3: 63381506 relaxations, max h 1502613652 (415s)
+[    1017s]   sweep 25: 58625260 relaxations, max h 1649986627 (797s)
+[    1451s]   sweep 50: 29929118 relaxations, max h 1648643422 (1232s)
+[    1886s]   sweep 75: 21113132 relaxations, max h 1650791313 (1667s)
+[    2320s]   sweep 100: 10674803 relaxations, max h 1621592484 (2101s)
+[    2754s]   sweep 125: 3754113 relaxations, max h 1576184839 (2535s)
+[    3188s]   sweep 150: 618159 relaxations, max h 1503630094 (2969s)
+[    3622s]   sweep 175: 67890 relaxations, max h 1423421462 (3403s)
+[    4060s]   sweep 200: 985 relaxations, max h 1331791931 (3841s)
+[    4298s] fixed point after 213 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [0, 1650791884]) (4078s)
+[    4298s] CERTIFIED sweeps 213
+[    4301s] implicit_bf exit 0 (4298s)
+[    4303s] unit finished: ok = True, complete = True (4303s)

@@ -1,0 +1,61 @@
+{
+ "unit": {
+  "id": "strip-lean-export-Bnd4",
+  "kind": "strip-lean-export",
+  "why": "(2026-12-25, V.1; submit after unit 255 (248 rounded to 2^-23) has written bound.npz and its check job says CERTIFIED) The Lean export of unit 248's depth-4 bound: X's cascade (182 classes) at depths 1-4 truncated to the run lists data/X47_d4_keep.npz, x split D_6, all 3 103 classes; coupled orbit checker, pruning soundness, theorem period2_density_Bnd4. About 91 M orbit edges, twice unit 200.",
+  "params": {
+   "name": "Bnd4",
+   "classes": "hpc/units/data/all_admissible_3103.json",
+   "cert": "runs:strip-implicit-all-d4-bound-q23/bound.npz",
+   "cascade_classes": "hpc/units/data/Gplus_dualX47.json",
+   "sym": true,
+   "stream": true,
+   "all_adm": true,
+   "depth": 4,
+   "threads": 32,
+   "cascade_keep": "hpc/units/data/X47_d4_keep.npz",
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1798275259.0,
+   "_job_seconds": 86398.6031961441
+  },
+  "resources": {
+   "partition": "standard",
+   "cpus": 32,
+   "mem_gb": 400,
+   "hours": 24
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-25T08:54:20Z",
+  "slurm_job": "28391802",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "075eb1c264885c9115074940f927c5b85aa5e59f",
+  "git_dirty": "1",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124"
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "steps": [
+   {
+    "step": "export",
+    "ok": true,
+    "seconds": 285
+   }
+  ],
+  "all_ok": true,
+  "manifest": "GolDensity/StripBnd4.manifest.json",
+  "n_shards": 33,
+  "n_blocks": 797,
+  "source_gb": 1.11
+ },
+ "seconds": 288.7413568496704
+}

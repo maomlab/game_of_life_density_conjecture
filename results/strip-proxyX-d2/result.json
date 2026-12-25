@@ -1,0 +1,137 @@
+{
+ "unit": {
+  "id": "strip-proxyX-d2",
+  "kind": "strip-coupled-eta",
+  "why": "(2026-12-24) Proxies for all windows: G+ plus the 47 (216) outside classes with half (90 %) of the outside mass of the depth-2 all-window domino dual (unit 222; iteration 45 312, KKT 2e-3), G+'s cascade, D_6, dominoes. All windows at depth 2: 0.0093-0.0096; G+: 0.0088067, 0.0026330 at depth 3, 0 at depth 4 (window coupling). Depth 2: how much of the excess do they carry?",
+  "params": {
+   "jobs": [
+    {
+     "key": "X47-d2",
+     "depth": 2,
+     "script": "strip_domino.py",
+     "args": [
+      "2"
+     ],
+     "env": {
+      "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+      "CASCADE": "1",
+      "SYM": "1",
+      "DUAL_CLASSES": "1",
+      "METHOD": "hpdhg:1e-6:300000:v",
+      "BASE_CLASSES": "unit:data/Gplus_dualX47.json",
+      "FORBID": "6",
+      "PDHG_CKPT": "out:ckpt_X47-d2.npz",
+      "PDHG_CKPT_EVERY": "1800",
+      "DUAL_CLASSES_OUT": "out:dual_X47-d2.json"
+     }
+    },
+    {
+     "key": "X216-d2",
+     "depth": 2,
+     "script": "strip_domino.py",
+     "args": [
+      "2"
+     ],
+     "env": {
+      "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+      "CASCADE": "1",
+      "SYM": "1",
+      "DUAL_CLASSES": "1",
+      "METHOD": "hpdhg:1e-6:300000:v",
+      "BASE_CLASSES": "unit:data/Gplus_dualX216.json",
+      "FORBID": "6",
+      "PDHG_CKPT": "out:ckpt_X216-d2.npz",
+      "PDHG_CKPT_EVERY": "1800",
+      "DUAL_CLASSES_OUT": "out:dual_X216-d2.json"
+     }
+    }
+   ],
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1798185896.0,
+   "_job_seconds": 21598.258957862854
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 8,
+   "mem_gb": 17,
+   "hours": 6
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-25T02:04:57Z",
+  "slurm_job": "28390859",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "075eb1c264885c9115074940f927c5b85aa5e59f",
+  "git_dirty": "1",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "jobs": [
+   {
+    "key": "X47-d2",
+    "depth": 2,
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "CASCADE": "1",
+     "SYM": "1",
+     "DUAL_CLASSES": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_X47-d2.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUAL_CLASSES_OUT": "out:dual_X47-d2.json"
+    },
+    "eta": 0.008878547719163698,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 75.50909948348999,
+    "lines": [
+     "SKEL_CLASSES: cascade skeleton of 135 classes (1583 windows), depths 1..2",
+     "eta = 0.008878547719163698",
+     "dual mass by set: S69 0.9959, G minus 69 0.0026, outside G 0.0014"
+    ]
+   },
+   {
+    "key": "X216-d2",
+    "depth": 2,
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "CASCADE": "1",
+     "SYM": "1",
+     "DUAL_CLASSES": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/Gplus_dualX216.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_X216-d2.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUAL_CLASSES_OUT": "out:dual_X216-d2.json"
+    },
+    "eta": 0.009339925286260277,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 543.8080759048462,
+    "lines": [
+     "SKEL_CLASSES: cascade skeleton of 135 classes (1583 windows), depths 1..2",
+     "eta = 0.009339925286260277",
+     "dual mass by set: S69 0.9795, G minus 69 0.0079, outside G 0.0126"
+    ]
+   }
+  ]
+ },
+ "seconds": 622.6754837036133
+}

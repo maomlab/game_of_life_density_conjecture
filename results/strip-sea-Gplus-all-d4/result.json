@@ -1,0 +1,95 @@
+{
+ "unit": {
+  "id": "strip-sea-Gplus-all-d4",
+  "kind": "strip-coupled-eta",
+  "why": "(2026-12-24) The gate for an all-window certificate at depth 4 with G+'s cascade: the sea of G+ (cycles that read only G+'s windows) inside the all-window product, D_6, window coupling. On G+'s own windows the value is 0 (unit 221: 9e-10 after 7 872 iterations). In the all-window product the runs of a strip may carry pasts with outside windows. 0 here means that only strips that read outside windows again and again are left.",
+  "params": {
+   "jobs": [
+    {
+     "key": "sea-Gp-all-d4-f6",
+     "depth": 4,
+     "env": {
+      "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+      "CASCADE": "1",
+      "DUAL_CLASSES": "1",
+      "SYM": "1",
+      "PARTNER": "1",
+      "METHOD": "hpdhg:3e-7:300000:v",
+      "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+      "FORBID": "6",
+      "PDHG_CKPT": "out:ckpt_sea.npz",
+      "PDHG_CKPT_EVERY": "1800",
+      "COUPLE": "rot,flip",
+      "SEA_CLASSES": "unit:data/Gplus_135_classes.json"
+     }
+    }
+   ],
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1798247182.0,
+   "_job_seconds": 86397.18927931786
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 16,
+   "mem_gb": 290,
+   "hours": 24
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-25T01:06:24Z",
+  "slurm_job": "28390667",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "075eb1c264885c9115074940f927c5b85aa5e59f",
+  "git_dirty": "1",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "jobs": [
+   {
+    "key": "sea-Gp-all-d4-f6",
+    "depth": 4,
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "CASCADE": "1",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "PARTNER": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_sea.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "COUPLE": "rot,flip",
+     "SEA_CLASSES": "unit:data/Gplus_135_classes.json"
+    },
+    "eta": 4.5768293327808093e-10,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 3955.316728115082,
+    "lines": [
+     "SKEL_CLASSES: cascade skeleton of 135 classes (1583 windows), depths 1..4",
+     "3103 classes, 44919 windows, depth (4,4): K 952795, 330359645 vertices, 1505104776 edges, 439730271 on cycles (2437s)",
+     "LP: 5065910 rows, 2757461 columns, coupling ['rot', 'flip'] (3774s)",
+     "eta = 4.5768293327808093e-10 (pdhg kkt 2.86e-07 after 8256 iterations; 3913s)",
+     "dual mass 1 on 134 classes: 07239:0.155, 0da6d:0.111, 2db6d:0.081, 0e271:0.081, 15aad:0.061, 0e472:0.060, 07038:0.059, 03a1d:0.051, 29f4f:0.039, 0d46a:0.034, 1cae5:0.033, 0ce67:0.030, 1cee7:0.030, 0341a:0.022, 03c1e:0.021, 0c663:0.020, 0d66b:0.011, 0dc6e:0.011, 02e17:0.010, 0d269:0.010, 0743a:0.010, 0aa55:0.007, 01bbd:0.004, 0d86c:0.003, 09e4f:0.003, 07278:0.003, 0dbe9:0.002, 03532:0.002, 0723c:0.002, 09f27:0.002, 08bf5:0.001, 0d26f:0.001, 05aec:0.001, 03d98:0.001, 00e97:0.001, 0703a:0.001, 0523d:0.001, 28fc7:0.001, 02e99:0.001, 0361b:0.001",
+     "dual mass by set: S69 0.4880, G minus 69 0.5116, outside G 0.0000"
+    ]
+   }
+  ]
+ },
+ "seconds": 3958.2113406658173
+}

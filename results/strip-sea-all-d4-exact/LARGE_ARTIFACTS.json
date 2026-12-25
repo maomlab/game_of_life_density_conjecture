@@ -1,0 +1,20 @@
+[
+ {
+  "file": "strip_sea_all_d4_exact.npz",
+  "bytes": 540622184,
+  "sha256": "8bf939b25820821a0810d87e0a7e488fab39e418acf39fb88fbf69a57d509058",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-sea-all-d4-exact/strip_sea_all_d4_exact.npz"
+ },
+ {
+  "file": "strip_sea_all_d4_exact_exact.npz",
+  "bytes": 6005560,
+  "sha256": "b06a5f7646d32e2be87961ad080bbbf6a975776959440bb13bfd2c9f21412c66",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-sea-all-d4-exact/strip_sea_all_d4_exact_exact.npz"
+ },
+ {
+  "file": "strip_sea_all_d4_exact_lpx.npy",
+  "bytes": 349534792,
+  "sha256": "1b8963db76f44f252aa9486b697250926c15f022350a09c85c77968674f70248",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-sea-all-d4-exact/strip_sea_all_d4_exact_lpx.npy"
+ }
+]

@@ -1,0 +1,14 @@
+[
+ {
+  "file": "cert_full7.npz",
+  "bytes": 517672137,
+  "sha256": "e719e658cd45766289b1b83ebca476182fe53371f58e12212e20fa0e559d81b6",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-active-full-solve/cert_full7.npz"
+ },
+ {
+  "file": "ckpt_full7.npz",
+  "bytes": 4617618720,
+  "sha256": "31c79ccb8ef32703cced65429f6ab14401de2e591bbc4f320aa4d4edbd049cd2",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-active-full-solve/ckpt_full7.npz"
+ }
+]

@@ -1,0 +1,14 @@
+[       0s] unit strip-mirror-own (strip-coupled-eta) started
+[       0s] job deadline in 2.0 h
+[       3s] own-d1-mirror1: depth 1, env {'SKEL_CLASSES': 'unit:data/S69_classes.json', 'CASCADE': '1', 'COUPLE': 'rot,flip', 'SYM': '1', 'METHOD': 'hpdhg:1e-6:200000:v', 'BASE_CLASSES': 'unit:data/S69_classes.json', 'MIRROR': '1'}
+[       4s] own-d1-mirror1: cascade: 2145 (letters, run) vertices on the top stream
+[       4s] own-d1-mirror1: cascade: 2145 (letters, run) vertices on the bottom stream
+[       4s] own-d1-mirror1: cascade depth 1 nested: 916 runs (914 expanded), joint states per depth [916]
+[       4s] own-d1-mirror1: SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..1
+[       5s] own-d1-mirror1: MIRROR: depth 1, 916 states, 28707 product edges -> 3651635 lifted
+[       5s] own-d1-mirror1: 69 classes, 835 windows, depth (1,1): K 917, 1297935 vertices, 3651635 edges, 3400612 on cycles (2s)
+[       8s] own-d1-mirror1: SYM: 852629 of 3400612 cycle rows (edge orbits), 376984 of 1501977 columns (5s)
+[       8s] own-d1-mirror1: LP: 852629 rows, 376984 columns, coupling ['rot', 'flip'] (5s)
+[      43s] own-d1-mirror1:   halpern it   13760  kkt 6.26e-07  primal 0.010769181  dual 0.010769287  pres 2.7e-05 dres 1.3e-06  eta 1.01e+00 omega 8.70e-03  restarts 15  0.002s/it  33s
+[      43s] own-d1-mirror1: eta = 0.010769181241149872 (pdhg kkt 6.26e-07 after 13760 iterations; 40s)
+[      44s] unit finished: ok = True, complete = True (44s)

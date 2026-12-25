@@ -1,0 +1,137 @@
+{
+ "unit": {
+  "id": "strip-margin-all-d1",
+  "kind": "strip-coupled-eta",
+  "why": "(2026-12-24, [SG] Q.3 with the new factors) How much do windows outside G+ cost? The largest bonus mu per window outside G+ such that chi + mu * [outside] still has a certificate at eta0, G+'s cascade, dominoes, D_5, depth 1, on all windows: at eta0 = the core's own value 0.0133780 and at 0.02. mu > 0: every configuration has excess at most eta0 - mu * (frequency of outside windows). Genuine tori: at best about -0.05 per outside window relative to 0, so mu - eta0 is at most about 0.05.",
+  "params": {
+   "jobs": [
+    {
+     "key": "margin-d1-f5",
+     "depth": 1,
+     "script": "strip_domino.py",
+     "args": [
+      "1"
+     ],
+     "env": {
+      "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+      "CASCADE": "1",
+      "SYM": "1",
+      "METHOD": "hpdhg:1e-6:300000:v",
+      "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+      "FORBID": "5",
+      "MARGIN": "0.0133782",
+      "MARGIN_T": "unit:data/Gplus_135_classes.json",
+      "PDHG_CKPT": "out:ckpt_margin-d1-f5.npz",
+      "PDHG_CKPT_EVERY": "1800"
+     }
+    },
+    {
+     "key": "margin-d1-f5-eta02",
+     "depth": 1,
+     "script": "strip_domino.py",
+     "args": [
+      "1"
+     ],
+     "env": {
+      "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+      "CASCADE": "1",
+      "SYM": "1",
+      "METHOD": "hpdhg:1e-6:300000:v",
+      "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+      "FORBID": "5",
+      "MARGIN": "0.02",
+      "MARGIN_T": "unit:data/Gplus_135_classes.json",
+      "PDHG_CKPT": "out:ckpt_margin-d1-f5-eta02.npz",
+      "PDHG_CKPT_EVERY": "1800"
+     }
+    }
+   ],
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1798182502.0,
+   "_job_seconds": 21597.70984339714
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 8,
+   "mem_gb": 17,
+   "hours": 6
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-25T01:08:24Z",
+  "slurm_job": "28390695",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "075eb1c264885c9115074940f927c5b85aa5e59f",
+  "git_dirty": "1",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "jobs": [
+   {
+    "key": "margin-d1-f5",
+    "depth": 1,
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "CASCADE": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "5",
+     "MARGIN": "0.0133782",
+     "MARGIN_T": "unit:data/Gplus_135_classes.json",
+     "PDHG_CKPT": "out:ckpt_margin-d1-f5.npz",
+     "PDHG_CKPT_EVERY": "1800"
+    },
+    "eta": 0.0133782,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 1317.789718389511,
+    "lines": [
+     "SKEL_CLASSES: cascade skeleton of 135 classes (1583 windows), depths 1..1",
+     "3103 classes, 44919 windows, depth (1,1): K 13200, 645485 vertices, 6985670 edges, 5341246 on cycles (5s)",
+     "eta = 0.0133782"
+    ]
+   },
+   {
+    "key": "margin-d1-f5-eta02",
+    "depth": 1,
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "CASCADE": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "5",
+     "MARGIN": "0.02",
+     "MARGIN_T": "unit:data/Gplus_135_classes.json",
+     "PDHG_CKPT": "out:ckpt_margin-d1-f5-eta02.npz",
+     "PDHG_CKPT_EVERY": "1800"
+    },
+    "eta": 0.02,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 645.3231270313263,
+    "lines": [
+     "SKEL_CLASSES: cascade skeleton of 135 classes (1583 windows), depths 1..1",
+     "3103 classes, 44919 windows, depth (1,1): K 13200, 645485 vertices, 6985670 edges, 5341246 on cycles (5s)",
+     "eta = 0.02"
+    ]
+   }
+  ]
+ },
+ "seconds": 1966.5914995670319
+}

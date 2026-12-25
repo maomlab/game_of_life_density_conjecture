@@ -1,0 +1,5 @@
+[       0s] unit strip-lean-export-Bnd5 (strip-lean-export) started
+[       0s] job deadline in 2.0 h
+[     196s] export: exit 0 (193s)
+[     197s] manifest GolDensity/StripBnd5.manifest.json: 33 shards, 912 block files, 1.08 GB of source
+[     197s] unit finished: ok = True, complete = True (197s)

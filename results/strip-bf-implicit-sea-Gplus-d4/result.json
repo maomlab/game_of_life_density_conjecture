@@ -1,0 +1,61 @@
+{
+ "unit": {
+  "id": "strip-bf-implicit-sea-Gplus-d4",
+  "kind": "strip-bf-check",
+  "why": "(2026-12-25, [SG] Q.1) The independent check of unit 229's exact eta = 0 certificate for the sea of G+ at depth 4 (135 classes, 1 583 windows, inside the product of all 3 103 classes): the cascade and D_6 (plain, not split: K = 952 795) rebuilt from their definitions, the window coupling checked to cancel on every D4 orbit, integer Bellman-Ford over every step edge of the unfolded product; steps reading other windows are switched off (weight -2^55), all sea steps are checked. A fixed point proves: every period-2 configuration with only G+'s windows (all known ground states) has density <= 1/2.",
+  "params": {
+   "classes": "hpc/units/data/all_admissible_3103.json",
+   "cert": "runs:strip-sea-Gplus-all-d4-exact/strip_sea_Gplus_all_d4_exact_exact.npz",
+   "depth": 4,
+   "cascade_classes": "hpc/units/data/Gplus_135_classes.json",
+   "sea_classes": "hpc/units/data/Gplus_135_classes.json",
+   "forbid": 6,
+   "max_sweeps": 5000,
+   "implicit": true,
+   "threads": 32,
+   "implicit_cap": 4294967296,
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1798228018.0,
+   "_job_seconds": 43198.7979619503
+  },
+  "resources": {
+   "partition": "standard",
+   "cpus": 32,
+   "mem_gb": 200,
+   "hours": 12
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-25T07:46:59Z",
+  "slurm_job": "28391672",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "075eb1c264885c9115074940f927c5b85aa5e59f",
+  "git_dirty": "1",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124"
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "certified": true,
+  "returncode": 0,
+  "tail": [
+   "  sweep 100: 10674803 relaxations, max h 1621592484 (2101s)",
+   "  sweep 125: 3754113 relaxations, max h 1576184839 (2535s)",
+   "  sweep 150: 618159 relaxations, max h 1503630094 (2969s)",
+   "  sweep 175: 67890 relaxations, max h 1423421462 (3403s)",
+   "  sweep 200: 985 relaxations, max h 1331791931 (3841s)",
+   "fixed point after 213 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [0, 1650791884]) (4078s)",
+   "CERTIFIED sweeps 213",
+   "implicit_bf exit 0 (4298s)"
+  ]
+ },
+ "seconds": 4303.173145294189
+}

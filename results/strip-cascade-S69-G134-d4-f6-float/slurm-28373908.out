@@ -1,0 +1,56 @@
+host lh2500.arc-ts.umich.edu; job 28373908; commit d015b5c6c9a17e85711b7833d1cca16e75280380; started 2026-12-20T13:30:52Z
+[       0s] unit strip-cascade-S69-G134-d4-f6-float (strip-coupled-eta) started
+[       0s] job deadline in 24.0 h
+[       5s] G-d4-f6-scar6-1-none: depth 4, env {'SKEL_CLASSES': 'unit:data/S69_classes.json', 'BASE_CLASSES': 'unit:data/G134_classes.json', 'CASCADE': '1', 'COUPLE': 'rot,flip', 'DUAL_CLASSES': '1', 'FORBID': '6', 'METHOD': 'hpdhg:1e-6:120000:v', 'DUMP_DUAL': 'out:dual_G_d4_f6_scar6_1_none.npz', 'RECENCY': '6:1:none', 'SYM': '1'}
+[      28s] G-d4-f6-scar6-1-none: cascade: 871846 (letters, run) vertices on the top stream
+[      29s] G-d4-f6-scar6-1-none: cascade: 871846 (letters, run) vertices on the bottom stream
+[      29s] G-d4-f6-scar6-1-none: cascade depth 4 nested: 213122 runs (213121 expanded), joint states per depth [916, 3057, 14311, 35472]
+[      29s] G-d4-f6-scar6-1-none: RECENCY: counter to 6 after restarts at depth <= 1, label none
+[      29s] G-d4-f6-scar6-1-none: SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..4
+[      57s] G-d4-f6-scar6-1-none: D_6: 12550745 factors with no row above, 12550745 with no row below, 14059460 forbidden of 16777216; minimized automaton 34795 states (from 1118481)
+[     126s] G-d4-f6-scar6-1-none: 134 classes, 1575 windows, depth (4,4): K 283794, 15230652 vertices, 110301265 edges, 94508093 on cycles (121s)
+[     192s] G-d4-f6-scar6-1-none: SYM: 23657138 of 94508093 cycle rows (edge orbits), 4241528 of 16930094 columns (186s)
+[     214s] G-d4-f6-scar6-1-none: LP: 23657138 rows, 4241528 columns, coupling ['rot', 'flip'] (208s)
+[     829s] G-d4-f6-scar6-1-none:   halpern it    9728  kkt 4.45e-03  primal -0.007797529  dual -0.012336255  pres 3.1e+00 dres 4.8e-05  eta 1.03e+00 omega 1.55e-07  restarts 10  0.062s/it  604s
+[    1432s] G-d4-f6-scar6-1-none:   halpern it   19520  kkt 1.06e-03  primal -0.009414555  dual -0.010499367  pres 2.0e+00 dres 1.1e-06  eta 1.03e+00 omega 1.49e-07  restarts 12  0.062s/it  1207s
+[    2033s] G-d4-f6-scar6-1-none:   halpern it   29248  kkt 2.22e-03  primal -0.010177400  dual -0.007913712  pres 1.5e+00 dres 9.1e-06  eta 1.03e+00 omega 1.32e-06  restarts 13  0.062s/it  1807s
+[    2636s] G-d4-f6-scar6-1-none:   halpern it   39040  kkt 4.34e-03  primal -0.008551877  dual -0.004158281  pres 9.8e-01 dres 7.3e-06  eta 1.03e+00 omega 1.32e-06  restarts 13  0.062s/it  2411s
+[    3239s] G-d4-f6-scar6-1-none:   halpern it   48832  kkt 2.91e-03  primal -0.004002773  dual -0.001075700  pres 4.3e-01 dres 9.6e-05  eta 1.03e+00 omega 7.09e-06  restarts 14  0.062s/it  3013s
+[    3841s] G-d4-f6-scar6-1-none:   halpern it   58624  kkt 1.97e-03  primal -0.002148245  dual -0.000176927  pres 2.4e-01 dres 3.8e-05  eta 1.03e+00 omega 7.09e-06  restarts 14  0.061s/it  3616s
+[    4443s] G-d4-f6-scar6-1-none:   halpern it   68416  kkt 7.50e-04  primal -0.000480292  dual 0.000270601  pres 9.9e-02 dres 1.4e-04  eta 1.03e+00 omega 2.70e-05  restarts 15  0.061s/it  4217s
+[    5043s] G-d4-f6-scar6-1-none:   halpern it   78208  kkt 4.18e-04  primal -0.000004577  dual 0.000413704  pres 5.3e-02 dres 3.7e-05  eta 1.03e+00 omega 2.70e-05  restarts 15  0.061s/it  4818s
+[    5644s] G-d4-f6-scar6-1-none:   halpern it   88000  kkt 3.35e-04  primal 0.000125696  dual 0.000461385  pres 4.1e-02 dres 2.4e-05  eta 1.03e+00 omega 2.70e-05  restarts 15  0.061s/it  5419s
+[    6244s] G-d4-f6-scar6-1-none:   halpern it   97792  kkt 3.18e-04  primal 0.000184577  dual 0.000502486  pres 3.7e-02 dres 1.7e-05  eta 1.03e+00 omega 2.70e-05  restarts 15  0.061s/it  6019s
+[    6846s] G-d4-f6-scar6-1-none:   halpern it  107584  kkt 2.66e-04  primal 0.000327317  dual 0.000594010  pres 2.7e-02 dres 1.9e-05  eta 1.03e+00 omega 7.06e-05  restarts 16  0.061s/it  6621s
+[    7448s] G-d4-f6-scar6-1-none:   halpern it  117376  kkt 2.86e-04  primal 0.000373348  dual 0.000659398  pres 2.3e-02 dres 1.3e-05  eta 1.03e+00 omega 7.06e-05  restarts 16  0.061s/it  7223s
+[    7611s] G-d4-f6-scar6-1-none: eta = 0.0003843390431745056 (pdhg kkt 2.89e-04 after 120000 iterations; 7605s)
+[    7612s] G-d4-f6-scar6-1-none: dual saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-G134-d4-f6-float/dual_G_d4_f6_scar6_1_none.npz (mass 1 on 876659 edges)
+[    7621s] G-d4-f6-scar6-1-none: dual mass 1 on 133 classes: 01bbd:0.075, 07278:0.062, 0dbe9:0.050, 07239:0.036, 03532:0.035, 2db6d:0.034, 03d98:0.032, 07038:0.027, 0523d:0.026, 28fc7:0.026, 08bf5:0.024, 05aec:0.019, 02e99:0.019, 01bbc:0.016, 01b9d:0.016, 0d26f:0.015, 0daed:0.015, 0dbed:0.014, 026b0:0.014, 00ed9:0.014, 03d38:0.014, 00ede:0.014, 017b2:0.014, 05eec:0.013, 017ba:0.012, 0e271:0.012, 01bb9:0.012, 09f69:0.012, 0da6d:0.012, 0723c:0.012, 03998:0.012, 01fac:0.011, 09f27:0.010, 07039:0.010, 08ecf:0.010, 056e8:0.010, 0351a:0.009, 0167a:0.009, 08fcf:0.009, 01a3d:0.009
+[    7621s] G-d4-f6-scar6-1-none: dual mass by set: S69 0.8918, G minus 69 0.1082, outside G 0.0000
+[    7622s] G-d4-f6: depth 4, env {'SKEL_CLASSES': 'unit:data/S69_classes.json', 'BASE_CLASSES': 'unit:data/G134_classes.json', 'CASCADE': '1', 'COUPLE': 'rot,flip', 'DUAL_CLASSES': '1', 'FORBID': '6', 'METHOD': 'hpdhg:1e-6:120000:v', 'DUMP_DUAL': 'out:dual_G_d4_f6.npz', 'SYM': '1'}
+[    7642s] G-d4-f6: cascade: 871846 (letters, run) vertices on the top stream
+[    7643s] G-d4-f6: cascade: 871846 (letters, run) vertices on the bottom stream
+[    7643s] G-d4-f6: cascade depth 4 nested: 213122 runs (213121 expanded), joint states per depth [916, 3057, 14311, 35472]
+[    7643s] G-d4-f6: SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..4
+[    7672s] G-d4-f6: D_6: 12550745 factors with no row above, 12550745 with no row below, 14059460 forbidden of 16777216; minimized automaton 34795 states (from 1118481)
+[    7737s] G-d4-f6: 134 classes, 1575 windows, depth (4,4): K 276392, 14257618 vertices, 104782158 edges, 90022094 on cycles (114s)
+[    7799s] G-d4-f6: SYM: 22533658 of 90022094 cycle rows (edge orbits), 3991618 of 15932889 columns (176s)
+[    7820s] G-d4-f6: LP: 22533658 rows, 3991618 columns, coupling ['rot', 'flip'] (197s)
+[    8436s] G-d4-f6:   halpern it   10240  kkt 4.35e-03  primal -0.007313598  dual -0.011748979  pres 2.7e+00 dres 2.9e-05  eta 1.03e+00 omega 1.35e-07  restarts 10  0.059s/it  605s
+[    9040s] G-d4-f6:   halpern it   20544  kkt 5.20e-04  primal -0.009740851  dual -0.009210757  pres 1.9e+00 dres 1.9e-06  eta 1.03e+00 omega 3.96e-07  restarts 12  0.059s/it  1209s
+[    9641s] G-d4-f6:   halpern it   30784  kkt 4.38e-03  primal -0.008676523  dual -0.004239281  pres 1.1e+00 dres 2.6e-05  eta 1.03e+00 omega 2.68e-06  restarts 13  0.059s/it  1810s
+[   10245s] G-d4-f6:   halpern it   41088  kkt 4.24e-03  primal -0.005376172  dual -0.001112547  pres 6.5e-01 dres 1.6e-05  eta 1.03e+00 omega 2.68e-06  restarts 13  0.059s/it  2413s
+[   10848s] G-d4-f6:   halpern it   51328  kkt 1.86e-03  primal -0.000781837  dual 0.001077472  pres 2.2e-01 dres 9.1e-05  eta 1.03e+00 omega 1.44e-05  restarts 14  0.059s/it  3017s
+[   11449s] G-d4-f6:   halpern it   61504  kkt 1.36e-03  primal 0.000172583  dual 0.001538100  pres 1.4e-01 dres 4.8e-05  eta 1.03e+00 omega 1.44e-05  restarts 14  0.059s/it  3618s
+[   12049s] G-d4-f6:   halpern it   71680  kkt 8.63e-04  primal 0.001132446  dual 0.001998314  pres 8.0e-02 dres 1.4e-04  eta 1.03e+00 omega 5.44e-05  restarts 15  0.059s/it  4218s
+[   12652s] G-d4-f6:   halpern it   81920  kkt 6.68e-04  primal 0.001625721  dual 0.002296758  pres 4.8e-02 dres 6.0e-05  eta 1.03e+00 omega 5.44e-05  restarts 15  0.059s/it  4821s
+[   13254s] G-d4-f6:   halpern it   92160  kkt 4.79e-04  primal 0.001906326  dual 0.002387136  pres 3.2e-02 dres 6.0e-05  eta 1.03e+00 omega 5.44e-05  restarts 15  0.059s/it  5423s
+[   13856s] G-d4-f6:   halpern it  102400  kkt 3.77e-04  primal 0.002033062  dual 0.002411895  pres 2.4e-02 dres 3.3e-05  eta 1.03e+00 omega 5.44e-05  restarts 15  0.059s/it  6025s
+[   14458s] G-d4-f6:   halpern it  112640  kkt 1.58e-04  primal 0.002310271  dual 0.002469278  pres 1.1e-02 dres 8.5e-05  eta 1.03e+00 omega 1.64e-04  restarts 16  0.059s/it  6626s
+[   14891s] G-d4-f6: eta = 0.002367518600803337 (pdhg kkt 1.03e-04 after 120000 iterations; 7268s)
+[   14891s] G-d4-f6: dual saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-G134-d4-f6-float/dual_G_d4_f6.npz (mass 1 on 687980 edges)
+[   14900s] G-d4-f6: dual mass 1 on 123 classes: 01bbd:0.077, 07278:0.063, 0dbe9:0.050, 03d98:0.040, 2db6d:0.031, 03532:0.030, 01b9d:0.026, 07239:0.025, 0daed:0.024, 0523d:0.023, 28fc7:0.023, 07038:0.022, 08bf5:0.022, 01fac:0.022, 03998:0.018, 01bbc:0.018, 01afc:0.018, 026b0:0.017, 07039:0.015, 02e99:0.014, 0d26f:0.014, 05eec:0.014, 08ddb:0.013, 05aec:0.013, 0dbed:0.013, 03d38:0.012, 017b2:0.012, 00ede:0.012, 00ed9:0.012, 01bb9:0.011, 09f69:0.011, 017ba:0.011, 0723c:0.011, 01abd:0.010, 056e8:0.010, 037b0:0.009, 09f27:0.009, 08dd3:0.009, 0527c:0.009, 0cfe9:0.009
+[   14900s] G-d4-f6: dual mass by set: S69 0.8734, G minus 69 0.1266, outside G 0.0000
+[   14901s] unit finished: ok = True, complete = True (14901s)
+G-d4-f6-scar6-1-none: eta 0.000384339; G-d4-f6: eta 0.00236752
+unit state: complete (exit code 0); finished 2026-12-20T17:39:17Z

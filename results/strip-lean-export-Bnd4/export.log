@@ -1,0 +1,25 @@
+[    134s] coupling: g unknowns, |cpl| <= 4201776 (D 8388608), eta 55324/8388608, g_flip nonzero on 0 windows
+[    136s] SYM: phi symmetrized, D 33554432
+[    215s]   implicit_bf:   sweep 2: 22240040 relaxations, max h 147012712 (23s)
+[    215s]   implicit_bf:   sweep 3: 25293207 relaxations, max h 160287052 (24s)
+[    215s]   implicit_bf:   sweep 25: 1949771 relaxations, max h 155531800 (43s)
+[    215s]   implicit_bf:   sweep 50: 914 relaxations, max h 136021368 (65s)
+[    215s]   implicit_bf: fixed point after 63 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [0, 168622852]) (76s)
+[    215s]   implicit_bf: dumped 23547010 (key, h) pairs to /scratch/maom_root/maom/maom/gol-density/runs/strip-lean-export-Bnd4/tmpvqpf_n5e/dump
+[    217s] stream: 23547010 vertices (64 after one letter, 23546945 after two)
+[    222s] stream: 6043917 numbered vertices (orbit representatives), C 168622852
+[    250s] stream: 101187216 edges, max degree 56
+[    253s] E padded 101187216 -> 103821086; widths SP 1782 Rec 124 E 31; chunk entries SP 8 Rec 128 E 512
+[    253s]   Bnd4VOff: 5 chunks, depth 3
+[    253s]   Bnd4VE: 22 chunks, depth 5
+[    254s]   Bnd4SP: 28248 chunks, depth 15
+[    257s]   Bnd4Rec: 47219 chunks, depth 16
+[    278s]   Bnd4E: 202776 chunks, depth 18
+[    278s]   Bnd4VMask: 16 chunks, depth 4
+[    278s]   Bnd4Cpl: 512 chunks, depth 9
+[    278s]   Bnd4GR: 512 chunks, depth 9
+[    278s]   Bnd4GF: 32 chunks, depth 5
+[    281s] StripBnd4: 33 shards, 5903 vertex blocks in 738 files, 221 state blocks in 28 files
+[    283s] Bnd4F: D_w^up 15556 states; simulation 72525 joint states, 866813 edges; product check 225979 states (2s)
+[    284s] StripBnd4FData: 8.9 MB; 147 blocks in 19 files (3s)
+[    284s] StripBnd4Final: 4 window-check files, 8 admissibility files

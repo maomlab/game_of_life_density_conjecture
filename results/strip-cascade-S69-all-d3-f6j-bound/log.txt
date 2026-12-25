@@ -1,0 +1,62 @@
+[       0s] unit strip-cascade-S69-all-d3-f6j-bound (strip-coupled-eta) started
+[       0s] job deadline in 16.0 h
+[       3s] all-d3-f6j-pt-split: depth 3, env {'SKEL_CLASSES': 'unit:data/S69_classes.json', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'CASCADE': '1', 'COUPLE': 'rot,flip', 'FORBID': '6', 'FORBID_SPLIT': '1', 'RECENCY': '6:3:j', 'METHOD': 'hpdhg:1e-6:200000:v', 'SYM': '1', 'SAVE_X': 'out:all_d3_f6j_split_x.npy', 'DUMP_DUAL': 'out:dual_all_d3_f6j_split.npz'}
+[       7s] all-d3-f6j-pt-split: cascade: 359425 (letters, run) vertices on the top stream
+[       8s] all-d3-f6j-pt-split: cascade: 359425 (letters, run) vertices on the bottom stream
+[       8s] all-d3-f6j-pt-split: cascade depth 3 nested: 34135 runs (34134 expanded), joint states per depth [916, 3057, 14311]
+[       8s] all-d3-f6j-pt-split: RECENCY: counter to 6 after restarts at depth <= 3, label j
+[       8s] all-d3-f6j-pt-split: SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..3
+[      36s] all-d3-f6j-pt-split: D_6: 12550745 factors with no row above, 12550745 with no row below, 12550745 forbidden of 16777216; minimized automaton 15555 states (from 1118481)
+[      64s] all-d3-f6j-pt-split: D_6: 12550745 factors with no row above, 12550745 with no row below, 12550745 forbidden of 16777216; minimized automaton 15555 states (from 1118481)
+[     146s] all-d3-f6j-pt-split: 3103 classes, 44919 windows, depth (3,3): K 143562, 11417714 vertices, 184917131 edges, 151937158 on cycles (143s)
+[     219s] all-d3-f6j-pt-split: SYM: 38016620 of 151937158 cycle rows (edge orbits), 2732930 of 10904676 columns (215s)
+[     254s] all-d3-f6j-pt-split: LP: 38016620 rows, 2732930 columns, coupling ['rot', 'flip'] (250s)
+[     876s] all-d3-f6j-pt-split:   halpern it    6208  kkt 3.68e-03  primal 0.000094595  dual 0.003790969  pres 6.7e-01 dres 1.8e-03  eta 1.05e+00 omega 2.00e-05  restarts 9  0.097s/it  607s
+[    1478s] all-d3-f6j-pt-split:   halpern it   12416  kkt 1.43e-03  primal 0.006010990  dual 0.007458346  pres 1.5e-01 dres 2.3e-03  eta 1.05e+00 omega 1.04e-04  restarts 11  0.097s/it  1209s
+[    2079s] all-d3-f6j-pt-split:   halpern it   18624  kkt 1.01e-03  primal 0.007345589  dual 0.008310678  pres 7.0e-02 dres 2.0e-03  eta 1.05e+00 omega 2.04e-04  restarts 12  0.097s/it  1809s
+[    2681s] all-d3-f6j-pt-split:   halpern it   24832  kkt 6.36e-04  primal 0.008014382  dual 0.008661268  pres 3.6e-02 dres 7.2e-04  eta 1.05e+00 omega 2.04e-04  restarts 12  0.097s/it  2412s
+[    3283s] all-d3-f6j-pt-split:   halpern it   31040  kkt 3.96e-04  primal 0.008476501  dual 0.008755649  pres 1.4e-02 dres 7.9e-04  eta 1.05e+00 omega 3.40e-04  restarts 13  0.097s/it  3014s
+[    3885s] all-d3-f6j-pt-split:   halpern it   37248  kkt 1.79e-04  primal 0.008613535  dual 0.008740392  pres 6.3e-03 dres 3.6e-04  eta 1.05e+00 omega 3.40e-04  restarts 13  0.097s/it  3616s
+[    4487s] all-d3-f6j-pt-split:   halpern it   43456  kkt 1.51e-04  primal 0.008638766  dual 0.008722619  pres 4.0e-03 dres 3.0e-04  eta 1.05e+00 omega 3.46e-04  restarts 14  0.097s/it  4218s
+[    5089s] all-d3-f6j-pt-split:   halpern it   49664  kkt 3.15e-05  primal 0.008674893  dual 0.008706957  pres 2.2e-03 dres 6.3e-05  eta 1.05e+00 omega 3.46e-04  restarts 14  0.097s/it  4820s
+[    5692s] all-d3-f6j-pt-split:   halpern it   55872  kkt 2.16e-05  primal 0.008683034  dual 0.008701869  pres 1.4e-03 dres 4.3e-05  eta 1.05e+00 omega 3.46e-04  restarts 14  0.097s/it  5422s
+[    6294s] all-d3-f6j-pt-split:   halpern it   62080  kkt 1.61e-05  primal 0.008685644  dual 0.008698986  pres 9.9e-04 dres 3.2e-05  eta 1.05e+00 omega 3.46e-04  restarts 14  0.097s/it  6025s
+[    6896s] all-d3-f6j-pt-split:   halpern it   68288  kkt 1.45e-05  primal 0.008687860  dual 0.008693737  pres 7.8e-04 dres 2.9e-05  eta 1.05e+00 omega 2.43e-04  restarts 15  0.097s/it  6627s
+[    7500s] all-d3-f6j-pt-split:   halpern it   74496  kkt 8.56e-06  primal 0.008688272  dual 0.008690821  pres 6.4e-04 dres 1.7e-05  eta 1.05e+00 omega 2.43e-04  restarts 15  0.097s/it  7231s
+[    8104s] all-d3-f6j-pt-split:   halpern it   80704  kkt 7.65e-06  primal 0.008686968  dual 0.008689673  pres 5.1e-04 dres 1.5e-05  eta 1.05e+00 omega 2.43e-04  restarts 15  0.097s/it  7834s
+[    8707s] all-d3-f6j-pt-split:   halpern it   86912  kkt 6.96e-06  primal 0.008686478  dual 0.008688787  pres 4.2e-04 dres 1.4e-05  eta 1.05e+00 omega 2.43e-04  restarts 15  0.097s/it  8438s
+[    9311s] all-d3-f6j-pt-split:   halpern it   93120  kkt 6.28e-06  primal 0.008686191  dual 0.008688776  pres 3.7e-04 dres 1.3e-05  eta 1.05e+00 omega 2.43e-04  restarts 15  0.097s/it  9042s
+[    9915s] all-d3-f6j-pt-split:   halpern it   99328  kkt 5.83e-06  primal 0.008685840  dual 0.008688085  pres 3.0e-04 dres 1.2e-05  eta 1.05e+00 omega 2.43e-04  restarts 15  0.097s/it  9646s
+[   10518s] all-d3-f6j-pt-split:   halpern it  105536  kkt 5.37e-06  primal 0.008685504  dual 0.008687392  pres 2.6e-04 dres 1.1e-05  eta 1.05e+00 omega 2.43e-04  restarts 15  0.097s/it  10249s
+[   11122s] all-d3-f6j-pt-split:   halpern it  111744  kkt 4.45e-06  primal 0.008685992  dual 0.008686476  pres 5.4e-04 dres 8.9e-06  eta 1.05e+00 omega 1.05e-04  restarts 16  0.097s/it  10853s
+[   11726s] all-d3-f6j-pt-split:   halpern it  117952  kkt 3.88e-06  primal 0.008685979  dual 0.008685914  pres 5.3e-04 dres 7.8e-06  eta 1.05e+00 omega 1.05e-04  restarts 16  0.097s/it  11457s
+[   12329s] all-d3-f6j-pt-split:   halpern it  124160  kkt 3.23e-06  primal 0.008685059  dual 0.008685494  pres 4.9e-04 dres 6.5e-06  eta 1.05e+00 omega 1.05e-04  restarts 16  0.097s/it  12060s
+[   12933s] all-d3-f6j-pt-split:   halpern it  130368  kkt 2.81e-06  primal 0.008684947  dual 0.008685343  pres 4.3e-04 dres 5.6e-06  eta 1.05e+00 omega 1.05e-04  restarts 16  0.097s/it  12664s
+[   13536s] all-d3-f6j-pt-split:   halpern it  136576  kkt 2.47e-06  primal 0.008684750  dual 0.008684824  pres 3.6e-04 dres 4.9e-06  eta 1.05e+00 omega 1.05e-04  restarts 16  0.097s/it  13267s
+[   14140s] all-d3-f6j-pt-split:   halpern it  142784  kkt 2.34e-06  primal 0.008684411  dual 0.008684565  pres 3.2e-04 dres 4.7e-06  eta 1.05e+00 omega 1.05e-04  restarts 16  0.097s/it  13871s
+[   14744s] all-d3-f6j-pt-split:   halpern it  148992  kkt 2.07e-06  primal 0.008683924  dual 0.008684544  pres 3.1e-04 dres 4.1e-06  eta 1.05e+00 omega 1.05e-04  restarts 16  0.097s/it  14475s
+[   15347s] all-d3-f6j-pt-split:   halpern it  155200  kkt 1.94e-06  primal 0.008683888  dual 0.008684221  pres 2.8e-04 dres 3.9e-06  eta 1.05e+00 omega 1.05e-04  restarts 16  0.097s/it  15078s
+[   15951s] all-d3-f6j-pt-split:   halpern it  161408  kkt 1.80e-06  primal 0.008683395  dual 0.008683869  pres 2.6e-04 dres 3.6e-06  eta 1.05e+00 omega 1.05e-04  restarts 16  0.097s/it  15682s
+[   16554s] all-d3-f6j-pt-split:   halpern it  167616  kkt 1.45e-06  primal 0.008684118  dual 0.008683431  pres 4.4e-04 dres 2.9e-06  eta 1.05e+00 omega 4.80e-05  restarts 17  0.097s/it  16285s
+[   17158s] all-d3-f6j-pt-split:   halpern it  173824  kkt 1.24e-06  primal 0.008683785  dual 0.008683123  pres 4.7e-04 dres 2.5e-06  eta 1.05e+00 omega 4.80e-05  restarts 17  0.097s/it  16889s
+[   17761s] all-d3-f6j-pt-split:   halpern it  180032  kkt 1.10e-06  primal 0.008683044  dual 0.008682808  pres 4.3e-04 dres 2.2e-06  eta 1.05e+00 omega 4.80e-05  restarts 17  0.097s/it  17492s
+[   18246s] all-d3-f6j-pt-split:   halpern it  185024  kkt 9.95e-07  primal 0.008682816  dual 0.008682550  pres 4.3e-04 dres 2.0e-06  eta 1.05e+00 omega 4.80e-05  restarts 17  0.097s/it  17977s
+[   18248s] all-d3-f6j-pt-split: eta = 0.008682815550190145 (pdhg kkt 9.95e-07 after 185024 iterations; 18244s)
+[   18248s] all-d3-f6j-pt-split: primal point saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f6j-bound/all_d3_f6j_split_x.npy (10904676 columns)
+[   18250s] all-d3-f6j-pt-split: dual saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f6j-bound/dual_all_d3_f6j_split.npz (mass 1 on 777659 edges)
+[   18250s] all-d3-f6j-bound-split: depth 3, env {'SKEL_CLASSES': 'unit:data/S69_classes.json', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'CASCADE': '1', 'COUPLE': 'rot,flip', 'FORBID': '6', 'FORBID_SPLIT': '1', 'RECENCY': '6:3:j', 'X0': 'out:all_d3_f6j_split_x.npy'}
+[   18255s] all-d3-f6j-bound-split: cascade: 359425 (letters, run) vertices on the top stream
+[   18256s] all-d3-f6j-bound-split: cascade: 359425 (letters, run) vertices on the bottom stream
+[   18256s] all-d3-f6j-bound-split: cascade depth 3 nested: 34135 runs (34134 expanded), joint states per depth [916, 3057, 14311]
+[   18256s] all-d3-f6j-bound-split: RECENCY: counter to 6 after restarts at depth <= 3, label j
+[   18256s] all-d3-f6j-bound-split: SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..3
+[   18285s] all-d3-f6j-bound-split: D_6: 12550745 factors with no row above, 12550745 with no row below, 12550745 forbidden of 16777216; minimized automaton 15555 states (from 1118481)
+[   18313s] all-d3-f6j-bound-split: D_6: 12550745 factors with no row above, 12550745 with no row below, 12550745 forbidden of 16777216; minimized automaton 15555 states (from 1118481)
+[   18396s] all-d3-f6j-bound-split: 3103 classes, 44919 windows, depth (3,3): K 143562, 11417714 vertices, 184917131 edges, 151937158 on cycles (145s)
+[   18515s] all-d3-f6j-bound-split: LP: 151937158 rows, 10904676 columns, coupling ['rot', 'flip'] (264s)
+[   18518s] all-d3-f6j-bound-split: X0: eta at the point 0.008682816 (267s)
+[   18798s] all-d3-f6j-bound-split: exact max cycle mean of the rounded point: 0.008693576 (eta at the point 0.008682816); eta_t = 72927/8388608 = 0.008693576 (547s)
+[   18841s] all-d3-f6j-bound-split: at eta_t: exact max cycle mean 0 (units of 1/D, D = 16777216), certified True (590s)
+[   18883s] all-d3-f6j-bound-split: independent potential check on 151937158 cycle edges: PASS
+[   18889s] all-d3-f6j-bound-split: EXACT coupled certificate (eta <= 72927/8388608 = 0.008693576: density <= 1/2 + eta/2 = 0.504346788) saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f6j-bound/all_d3_f6j_split_bound.npz
+[   18890s] unit finished: ok = True, complete = True (18890s)

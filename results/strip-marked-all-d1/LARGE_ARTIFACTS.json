@@ -1,0 +1,80 @@
+[
+ {
+  "file": "cert_marks1.npz",
+  "bytes": 43787937,
+  "sha256": "60ab76d9040591dd3a543fcea45aa9a446f431836cdc38e34e0a1816a78bdec5",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-marked-all-d1/cert_marks1.npz"
+ },
+ {
+  "file": "cert_marks2.npz",
+  "bytes": 43787937,
+  "sha256": "3c2f1c440bc2ef45abe497591d3044f2d8d7e43913a50b5ed866c8cae3d4486a",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-marked-all-d1/cert_marks2.npz"
+ },
+ {
+  "file": "cert_plain.npz",
+  "bytes": 15949849,
+  "sha256": "363ca39428d1593d233b7a63eaf7cb8a7f85eef4b8a69e159ffc11807b433146",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-marked-all-d1/cert_plain.npz"
+ },
+ {
+  "file": "ckpt_marks1.npz",
+  "bytes": 188183964,
+  "sha256": "6e81f69be01e36f3d7a30ccc2f76339585ea2a144c96c9acb8c36dc0dede3938",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-marked-all-d1/ckpt_marks1.npz"
+ },
+ {
+  "file": "ckpt_marks2.npz",
+  "bytes": 188183964,
+  "sha256": "6d946ea019549cd184b4e910ea962e4f950071832d2649c51d18efe5c98cff52",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-marked-all-d1/ckpt_marks2.npz"
+ },
+ {
+  "file": "ckpt_plain.npz",
+  "bytes": 44731964,
+  "sha256": "6bbbcd85a486c1db784569d9f9a194c3cf6b5fc10f3efd6540e4ab41a2f63ac5",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-marked-all-d1/ckpt_plain.npz"
+ },
+ {
+  "file": "edges_marks1.c",
+  "bytes": 22533007,
+  "sha256": "b9216d070d9f32d42511d93e164325e22764bebb0fe0f1a4a9e92148da6cf4fe",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-marked-all-d1/edges_marks1.c"
+ },
+ {
+  "file": "edges_marks1.dst",
+  "bytes": 90132028,
+  "sha256": "5a76775565b88544816b7a92192ef977b86b3eea0e52c51156063d10b68c6065",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-marked-all-d1/edges_marks1.dst"
+ },
+ {
+  "file": "edges_marks1.tab",
+  "bytes": 17853700,
+  "sha256": "bf11843351835cdcec21c5f065a0ba3e881abe54690ef853d888bc1d2b14aefa",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-marked-all-d1/edges_marks1.tab"
+ },
+ {
+  "file": "edges_marks2.c",
+  "bytes": 22533007,
+  "sha256": "b9216d070d9f32d42511d93e164325e22764bebb0fe0f1a4a9e92148da6cf4fe",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-marked-all-d1/edges_marks2.c"
+ },
+ {
+  "file": "edges_marks2.dst",
+  "bytes": 90132028,
+  "sha256": "5a76775565b88544816b7a92192ef977b86b3eea0e52c51156063d10b68c6065",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-marked-all-d1/edges_marks2.dst"
+ },
+ {
+  "file": "edges_marks2.tab",
+  "bytes": 17853700,
+  "sha256": "bf11843351835cdcec21c5f065a0ba3e881abe54690ef853d888bc1d2b14aefa",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-marked-all-d1/edges_marks2.tab"
+ },
+ {
+  "file": "edges_plain.dst",
+  "bytes": 19743256,
+  "sha256": "f6fdca1261ddf7702bad33571319516cca88914717de1681bf75b12916e00d1d",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-marked-all-d1/edges_plain.dst"
+ }
+]

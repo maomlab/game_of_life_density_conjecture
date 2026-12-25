@@ -1,0 +1,26 @@
+[
+ {
+  "file": "ckpt_all_d3_f7.npz",
+  "bytes": 402913252,
+  "sha256": "0119ae3ed89c68c17baf0cdd4c6400bb1f2e6ac9012e750cf180779584c92eba",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f7/ckpt_all_d3_f7.npz"
+ },
+ {
+  "file": "ckpt_all_d3_f7_scar6_3_j.npz",
+  "bytes": 501954196,
+  "sha256": "069ac6f6bd73eb0193fb687aba5ef9c053dc320600fe09344a7e961ea9ed41f8",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f7/ckpt_all_d3_f7_scar6_3_j.npz"
+ },
+ {
+  "file": "dual_all_d3_f7.npz",
+  "bytes": 9846650,
+  "sha256": "4e1aa9924874a41c9fc0bf2c0851ada4398d89e4d3f9d640a06cb9ea0f9a4668",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f7/dual_all_d3_f7.npz"
+ },
+ {
+  "file": "dual_all_d3_f7_scar6_3_j.npz",
+  "bytes": 13102730,
+  "sha256": "b266f774170c8bfa8a5621ca088da0c7d4014dd13f53428c15f24c0a79811d93",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f7/dual_all_d3_f7_scar6_3_j.npz"
+ }
+]

@@ -1,0 +1,75 @@
+{
+ "unit": {
+  "id": "strip-sea-G-d4-exact",
+  "kind": "strip-union",
+  "why": "(2026-12-24, [SG] Q.1, exact form) Does the sea of the 69 have an eta = 0 certificate at depth 4 with D_6 inside G's product? The floating solve of unit 201 converges too slowly there (KKT 5e-3 after 35 000 iterations) to tell 0 from 5e-4; the eps3 pipeline found the 69's own depth-4 certificate in 5 minutes (unit 161) and stops when phase 1 shows no eta = 0 point. New parameter sea_classes: only the edges reading the 69's windows, from every vertex reachable through the larger window set. Exact: the background closes and the bursts are what is left. No point: the sea is positive, no memory or look-ahead closes a depth-4 run with this core and pruning, and the core has to change (Q.2).",
+  "params": {
+   "base_classes": "hpc/units/data/G134_classes.json",
+   "base_cert": "results/local/S69_depth4_exact_certificate.npz",
+   "group": "",
+   "name": "strip_sea_G_d4_exact",
+   "fallback": "center",
+   "skip_restricted": true,
+   "skip_carry": true,
+   "scc_only": true,
+   "sym": true,
+   "series": 0,
+   "eps3": true,
+   "lean_fold": true,
+   "depth": 4,
+   "cascade_classes": "hpc/units/data/S69_classes.json",
+   "couple": true,
+   "forbid": 6,
+   "eps3_stop_slack": 0.02,
+   "sea_classes": "hpc/units/data/S69_classes.json",
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1798198797.0,
+   "_job_seconds": 43196.84325194359
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 16,
+   "mem_gb": 120,
+   "hours": 12
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-24T23:40:00Z",
+  "slurm_job": "28390416",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "075eb1c264885c9115074940f927c5b85aa5e59f",
+  "git_dirty": "1",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "returncode": 0,
+  "certified": true,
+  "exact": "strip_sea_G_d4_exact_exact.npz",
+  "classes": "strip_sea_G_d4_exact_classes.json",
+  "tail": [
+   "  mod-p elimination: 110000 pivots, max row 173 (2s)",
+   "  mod-p elimination: 115000 pivots, max row 173 (3s)",
+   "  mod-p elimination: 120000 pivots, max row 555 (3s)",
+   "rank 122123 (h pivots 118448, phi pivots 3675); max row length 555 (21s)",
+   "exact solve done: common denominator 2^26.0; max |change| on T^ letters 1.05e-06 (33s)",
+   "coupling: 321 unknowns, max |c| 0.705; zero sum on every D4 orbit: True",
+   "round 0: |T^| = 147865; EXACT slack 0 = 0.000e+00 (target 0; certified True) (38s)",
+   "EXACT certificate with eta = 0 found and saved"
+  ]
+ },
+ "seconds": 456.76958775520325
+}

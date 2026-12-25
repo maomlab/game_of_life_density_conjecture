@@ -1,0 +1,133 @@
+{
+ "unit": {
+  "id": "strip-cascade-S69-G134-d4-f6-float",
+  "kind": "strip-coupled-eta",
+  "why": "(2026-12-19) The missing number: G's windows at depth 4, floating. The exact attempts (167, 181, 187) found no eta = 0 point but give no value, so we do not know whether depth still lowers G's excess (depth 2 0.0109289 with D_5, depth 3 0.0054825 with D_6; own 0.0109 / 0.0032 / 0). The 69's coupled cascade x D_6 (joint) on G's windows at depth 4, PDHG to KKT 1e-6, first with memory across deaths (RECENCY 6:1:none; depth 3: 0.0045789), then without; duals saved. ~95-110 M product edges, ~0.25 s/iteration. Measured locally: with the memory K 283 794, 110.3 M product edges (94.5 M on cycles), build peak 35 GB. (2026-12-19) SYM=1: the LP folded by the generation swap and the vertical flip (one row per edge orbit, ~3.9x fewer rows and columns, the same eta and PDHG iteration count; tested against the unfolded LP, and its expanded point through the exact bound, implicit_bf and the SYM Lean export).",
+  "params": {
+   "jobs": [
+    {
+     "key": "G-d4-f6-scar6-1-none",
+     "depth": 4,
+     "env": {
+      "SKEL_CLASSES": "unit:data/S69_classes.json",
+      "BASE_CLASSES": "unit:data/G134_classes.json",
+      "CASCADE": "1",
+      "COUPLE": "rot,flip",
+      "DUAL_CLASSES": "1",
+      "FORBID": "6",
+      "METHOD": "hpdhg:1e-6:120000:v",
+      "DUMP_DUAL": "out:dual_G_d4_f6_scar6_1_none.npz",
+      "RECENCY": "6:1:none",
+      "SYM": "1"
+     }
+    },
+    {
+     "key": "G-d4-f6",
+     "depth": 4,
+     "env": {
+      "SKEL_CLASSES": "unit:data/S69_classes.json",
+      "BASE_CLASSES": "unit:data/G134_classes.json",
+      "CASCADE": "1",
+      "COUPLE": "rot,flip",
+      "DUAL_CLASSES": "1",
+      "FORBID": "6",
+      "METHOD": "hpdhg:1e-6:120000:v",
+      "DUMP_DUAL": "out:dual_G_d4_f6.npz",
+      "SYM": "1"
+     }
+    }
+   ],
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797859852.0,
+   "_job_seconds": 86396.41890120506
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 16,
+   "mem_gb": 200,
+   "hours": 24
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-20T13:30:55Z",
+  "slurm_job": "28373908",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "d015b5c6c9a17e85711b7833d1cca16e75280380",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "jobs": [
+   {
+    "key": "G-d4-f6-scar6-1-none",
+    "depth": 4,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:1e-6:120000:v",
+     "DUMP_DUAL": "out:dual_G_d4_f6_scar6_1_none.npz",
+     "RECENCY": "6:1:none",
+     "SYM": "1"
+    },
+    "eta": 0.0003843390431745056,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 7617.640407323837,
+    "lines": [
+     "SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..4",
+     "LP: 23657138 rows, 4241528 columns, coupling ['rot', 'flip'] (208s)",
+     "eta = 0.0003843390431745056 (pdhg kkt 2.89e-04 after 120000 iterations; 7605s)",
+     "dual saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-G134-d4-f6-float/dual_G_d4_f6_scar6_1_none.npz (mass 1 on 876659 edges)",
+     "dual mass 1 on 133 classes: 01bbd:0.075, 07278:0.062, 0dbe9:0.050, 07239:0.036, 03532:0.035, 2db6d:0.034, 03d98:0.032, 07038:0.027, 0523d:0.026, 28fc7:0.026, 08bf5:0.024, 05aec:0.019, 02e99:0.019, 01bbc:0.016, 01b9d:0.016, 0d26f:0.015, 0daed:0.015, 0dbed:0.014, 026b0:0.014, 00ed9:0.014, 03d38:0.014, 00ede:0.014, 017b2:0.014, 05eec:0.013, 017ba:0.012, 0e271:0.012, 01bb9:0.012, 09f69:0.012, 0da6d:0.012, 0723c:0.012, 03998:0.012, 01fac:0.011, 09f27:0.010, 07039:0.010, 08ecf:0.010, 056e8:0.010, 0351a:0.009, 0167a:0.009, 08fcf:0.009, 01a3d:0.009",
+     "dual mass by set: S69 0.8918, G minus 69 0.1082, outside G 0.0000"
+    ]
+   },
+   {
+    "key": "G-d4-f6",
+    "depth": 4,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "METHOD": "hpdhg:1e-6:120000:v",
+     "DUMP_DUAL": "out:dual_G_d4_f6.npz",
+     "SYM": "1"
+    },
+    "eta": 0.002367518600803337,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 7278.778158426285,
+    "lines": [
+     "SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..4",
+     "LP: 22533658 rows, 3991618 columns, coupling ['rot', 'flip'] (197s)",
+     "eta = 0.002367518600803337 (pdhg kkt 1.03e-04 after 120000 iterations; 7268s)",
+     "dual saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-G134-d4-f6-float/dual_G_d4_f6.npz (mass 1 on 687980 edges)",
+     "dual mass 1 on 123 classes: 01bbd:0.077, 07278:0.063, 0dbe9:0.050, 03d98:0.040, 2db6d:0.031, 03532:0.030, 01b9d:0.026, 07239:0.025, 0daed:0.024, 0523d:0.023, 28fc7:0.023, 07038:0.022, 08bf5:0.022, 01fac:0.022, 03998:0.018, 01bbc:0.018, 01afc:0.018, 026b0:0.017, 07039:0.015, 02e99:0.014, 0d26f:0.014, 05eec:0.014, 08ddb:0.013, 05aec:0.013, 0dbed:0.013, 03d38:0.012, 017b2:0.012, 00ede:0.012, 00ed9:0.012, 01bb9:0.011, 09f69:0.011, 017ba:0.011, 0723c:0.011, 01abd:0.010, 056e8:0.010, 037b0:0.009, 09f27:0.009, 08dd3:0.009, 0527c:0.009, 0cfe9:0.009",
+     "dual mass by set: S69 0.8734, G minus 69 0.1266, outside G 0.0000"
+    ]
+   }
+  ]
+ },
+ "seconds": 14901.24250626564
+}

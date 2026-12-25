@@ -1,0 +1,32 @@
+[
+ {
+  "file": "act/cert_5.npz",
+  "bytes": 42993067,
+  "sha256": "9ae4d744f7029bce8d51826cf5a9573570da9fd51fda055189b8d05a407a8e7a",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-active-refine/act/cert_5.npz"
+ },
+ {
+  "file": "act/cert_7.npz",
+  "bytes": 82474411,
+  "sha256": "2f94050520e7cd8fc4cf4fda495a15b1bece3eba48a01d1b5bfb745946df3826",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-active-refine/act/cert_7.npz"
+ },
+ {
+  "file": "act/table_5.npz",
+  "bytes": 7873906,
+  "sha256": "c1b82483ac10f066d771bbfa57cf938847b54dbc79928afd4036689c23fa1bf3",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-active-refine/act/table_5.npz"
+ },
+ {
+  "file": "act/table_7.npz",
+  "bytes": 15687655,
+  "sha256": "c5e6288a77d410c05ccf74fd0f239ec7ee9a007d2c1e6661b843dc2868ef7e09",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-active-refine/act/table_7.npz"
+ },
+ {
+  "file": "act/table_7_over_r21.npz",
+  "bytes": 16491807,
+  "sha256": "fbfc06fcf2bf4598595d80e005f7728f3c1ae88b325eb0a7b4ebf01804d705df",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-active-refine/act/table_7_over_r21.npz"
+ }
+]

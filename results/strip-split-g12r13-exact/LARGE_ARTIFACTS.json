@@ -1,0 +1,14 @@
+[
+ {
+  "file": "bound.npz",
+  "bytes": 12194334,
+  "sha256": "95fef761b4bf1a0416866c599b8e416422477f1501f8e5dd7b4330fdd48f1d22",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-split-g12r13-exact/bound.npz"
+ },
+ {
+  "file": "exact.npz",
+  "bytes": 29937568,
+  "sha256": "d35d099cfd944d5efc71116d5c1be5f354df243a8db437805a0def978f5e2834",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-split-g12r13-exact/exact.npz"
+ }
+]

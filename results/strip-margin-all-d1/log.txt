@@ -1,0 +1,44 @@
+[       0s] unit strip-margin-all-d1 (strip-coupled-eta) started
+[       0s] job deadline in 6.0 h
+[       3s] margin-d1-f5: depth 1, env {'SKEL_CLASSES': 'unit:data/Gplus_135_classes.json', 'CASCADE': '1', 'SYM': '1', 'METHOD': 'hpdhg:1e-6:300000:v', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'FORBID': '5', 'MARGIN': '0.0133782', 'MARGIN_T': 'unit:data/Gplus_135_classes.json', 'PDHG_CKPT': 'out:ckpt_margin-d1-f5.npz', 'PDHG_CKPT_EVERY': '1800'}
+[       5s] margin-d1-f5: cascade: 27195 (letters, run) vertices on the top stream
+[       5s] margin-d1-f5: cascade: 27195 (letters, run) vertices on the bottom stream
+[       5s] margin-d1-f5: cascade depth 1 nested: 2359 runs (2358 expanded), joint states per depth [2359]
+[       5s] margin-d1-f5: SKEL_CLASSES: cascade skeleton of 135 classes (1583 windows), depths 1..1
+[       7s] margin-d1-f5: D_5: 661587 factors with no row above, 661587 with no row below, 751094 forbidden of 1048576; minimized automaton 5655 states (from 69905)
+[      10s] margin-d1-f5: 3103 classes, 44919 windows, depth (1,1): K 13200, 645485 vertices, 6985670 edges, 5341246 on cycles (5s)
+[      12s] margin-d1-f5: PARTNER: 5245410 of 5341246 cycle edges have partners above and below (4 rounds, 7s)
+[      12s] margin-d1-f5: 5245410 edges, 593882 nodes, 6083430 steps (8s)
+[      16s] margin-d1-f5:   filter 1: 5133510 edges, 5958634 steps, 6177918 vertical dominoes (12s)
+[      20s] margin-d1-f5:   filter 2: 5121254 edges, 5943046 steps, 6124506 vertical dominoes (15s)
+[      23s] margin-d1-f5:   filter 3: 5119194 edges, 5940594 steps, 6113806 vertical dominoes (19s)
+[      26s] margin-d1-f5:   filter 4: 5119090 edges, 5940462 steps, 6112830 vertical dominoes (22s)
+[      30s] margin-d1-f5:   filter 5: 5119090 edges, 5940462 steps, 6112822 vertical dominoes (26s)
+[      32s] margin-d1-f5: DOMINO: 5940462 strip rows, 6112822 vertical rows, 3040793 columns (396116 domino keys)
+[      35s] margin-d1-f5: SYM: 1495098 of 5940462 strip rows, 1534427 of 6112822 vertical rows, 766106 of 3040793 columns (31s)
+[     651s] margin-d1-f5:   halpern it  141888  kkt 5.74e-04  primal -0.023011737  dual -0.022411724  pres 8.5e-04 dres 3.3e-04  eta 9.50e-01 omega 1.65e-02  restarts 16  0.004s/it  612s
+[    1251s] margin-d1-f5:   halpern it  283712  kkt 1.54e-04  primal -0.022626174  dual -0.022464721  pres 1.7e-04 dres 4.0e-05  eta 9.50e-01 omega 2.66e-02  restarts 18  0.004s/it  1213s
+[    1320s] margin-d1-f5: domino eta = np.float64(0.0133782) (max |x| 100, worst row 1.9e-05; pdhg kkt 1.32e-04 after 300000 iterations; 1316s)
+[    1320s] margin-d1-f5: eta = 0.0133782
+[    1320s] margin-d1-f5: MARGIN at eta = 0.0133782: mu = 0.022606 per window outside Gplus_135_classes.json
+[    1321s] margin-d1-f5-eta02: depth 1, env {'SKEL_CLASSES': 'unit:data/Gplus_135_classes.json', 'CASCADE': '1', 'SYM': '1', 'METHOD': 'hpdhg:1e-6:300000:v', 'BASE_CLASSES': 'unit:data/all_admissible_3103.json', 'FORBID': '5', 'MARGIN': '0.02', 'MARGIN_T': 'unit:data/Gplus_135_classes.json', 'PDHG_CKPT': 'out:ckpt_margin-d1-f5-eta02.npz', 'PDHG_CKPT_EVERY': '1800'}
+[    1323s] margin-d1-f5-eta02: cascade: 27195 (letters, run) vertices on the top stream
+[    1323s] margin-d1-f5-eta02: cascade: 27195 (letters, run) vertices on the bottom stream
+[    1323s] margin-d1-f5-eta02: cascade depth 1 nested: 2359 runs (2358 expanded), joint states per depth [2359]
+[    1323s] margin-d1-f5-eta02: SKEL_CLASSES: cascade skeleton of 135 classes (1583 windows), depths 1..1
+[    1324s] margin-d1-f5-eta02: D_5: 661587 factors with no row above, 661587 with no row below, 751094 forbidden of 1048576; minimized automaton 5655 states (from 69905)
+[    1327s] margin-d1-f5-eta02: 3103 classes, 44919 windows, depth (1,1): K 13200, 645485 vertices, 6985670 edges, 5341246 on cycles (5s)
+[    1329s] margin-d1-f5-eta02: PARTNER: 5245410 of 5341246 cycle edges have partners above and below (4 rounds, 7s)
+[    1330s] margin-d1-f5-eta02: 5245410 edges, 593882 nodes, 6083430 steps (8s)
+[    1333s] margin-d1-f5-eta02:   filter 1: 5133510 edges, 5958634 steps, 6177918 vertical dominoes (12s)
+[    1336s] margin-d1-f5-eta02:   filter 2: 5121254 edges, 5943046 steps, 6124506 vertical dominoes (15s)
+[    1340s] margin-d1-f5-eta02:   filter 3: 5119194 edges, 5940594 steps, 6113806 vertical dominoes (18s)
+[    1343s] margin-d1-f5-eta02:   filter 4: 5119090 edges, 5940462 steps, 6112830 vertical dominoes (21s)
+[    1346s] margin-d1-f5-eta02:   filter 5: 5119090 edges, 5940462 steps, 6112822 vertical dominoes (25s)
+[    1348s] margin-d1-f5-eta02: DOMINO: 5940462 strip rows, 6112822 vertical rows, 3040793 columns (396116 domino keys)
+[    1351s] margin-d1-f5-eta02: SYM: 1495098 of 5940462 strip rows, 1534427 of 6112822 vertical rows, 766106 of 3040793 columns (29s)
+[    1966s] margin-d1-f5-eta02:   halpern it  141568  kkt 9.73e-07  primal -0.046093043  dual -0.046091980  pres 4.9e-05 dres 4.6e-07  eta 9.50e-01 omega 8.08e-04  restarts 16  0.004s/it  611s
+[    1966s] margin-d1-f5-eta02: domino eta = np.float64(0.02) (max |x| 100, worst row 3.1e-06; pdhg kkt 9.73e-07 after 141568 iterations; 645s)
+[    1966s] margin-d1-f5-eta02: eta = 0.02
+[    1966s] margin-d1-f5-eta02: MARGIN at eta = 0.0200000: mu = 0.046093 per window outside Gplus_135_classes.json
+[    1967s] unit finished: ok = True, complete = True (1967s)

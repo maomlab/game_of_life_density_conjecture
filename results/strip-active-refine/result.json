@@ -1,0 +1,97 @@
+{
+ "unit": {
+  "id": "strip-active-refine",
+  "kind": "strip-coupled-eta",
+  "why": "(2026-12-25) Where does the value go with more memory? State splitting on the active rows only (search/strip_active_refine.py), from unit 259's round 21 (15.4 M rows, 0.004814): 6 M kept rows, up to 60 % more per round by splitting. The values are lower bounds of the full LP of the automaton; compare with units 259, 260.",
+  "params": {
+   "jobs": [
+    {
+     "key": "act",
+     "depth": 1,
+     "script": "strip_active_refine.py",
+     "args": [
+      "out:../strip-split-grow6/edges_r21",
+      "out:../strip-split-grow6/ckpt_r21.npz",
+      "out:../strip-split-grow6/cert_r21.npz",
+      "out:act"
+     ],
+     "env": {
+      "EXT_CACHE_DIR": "out:../extcache",
+      "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+      "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+      "FORBID": "6",
+      "ROUNDS": "60",
+      "BUDGET": "6e6",
+      "GROW": "0.6",
+      "SHARE": "0.97",
+      "TOL": "1e-5",
+      "MAXIT": "20000",
+      "OMEGA_MIN": "1e-4",
+      "TRUST": "0.5",
+      "SAVE_EVERY": "5"
+     }
+    }
+   ],
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1798222211.0,
+   "_job_seconds": 28797.482428073883
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 8,
+   "mem_gb": 80,
+   "hours": 8
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-25T10:10:13Z",
+  "slurm_job": "28391929",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "075eb1c264885c9115074940f927c5b85aa5e59f",
+  "git_dirty": "1",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "jobs": [
+   {
+    "key": "act",
+    "depth": 1,
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "ROUNDS": "60",
+     "BUDGET": "6e6",
+     "GROW": "0.6",
+     "SHARE": "0.97",
+     "TOL": "1e-5",
+     "MAXIT": "20000",
+     "OMEGA_MIN": "1e-4",
+     "TRUST": "0.5",
+     "SAVE_EVERY": "5"
+    },
+    "eta": null,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 1566.0489299297333,
+    "lines": []
+   }
+  ]
+ },
+ "seconds": 1569.2292280197144
+}

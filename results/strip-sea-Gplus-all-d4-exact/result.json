@@ -1,0 +1,75 @@
+{
+ "unit": {
+  "id": "strip-sea-Gplus-all-d4-exact",
+  "kind": "strip-union",
+  "why": "(2026-12-24) Exact eta = 0 for the sea of G+ (135 classes: every known ground-state class and the whole core) inside the all-window product at depth 4, with G+'s own cascade x split D_6 and the window coupling, no memory. The floating value is 4.6e-10 (unit 225), and 8.8e-10 on G+'s windows alone (unit 221). A certificate says: a periodic (or recurrent) strip system that reads only G+'s windows has no excess, whatever outside windows its pasts contained. It contains the statement for G+ alone. 439 730 271 cycle edges of 1.5e9 (unit 213, the core only: 53.6 M, 12 min).",
+  "params": {
+   "base_classes": "hpc/units/data/all_admissible_3103.json",
+   "base_cert": "results/local/S69_depth4_exact_certificate.npz",
+   "group": "",
+   "name": "strip_sea_Gplus_all_d4_exact",
+   "fallback": "center",
+   "skip_restricted": true,
+   "skip_carry": true,
+   "scc_only": true,
+   "sym": true,
+   "series": 0,
+   "eps3": true,
+   "lean_fold": true,
+   "depth": 4,
+   "cascade_classes": "hpc/units/data/Gplus_135_classes.json",
+   "couple": true,
+   "forbid": 6,
+   "eps3_stop_slack": 0.02,
+   "sea_classes": "hpc/units/data/Gplus_135_classes.json",
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1798254170.0,
+   "_job_seconds": 86398.2069337368
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 16,
+   "mem_gb": 430,
+   "hours": 24
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-25T03:02:51Z",
+  "slurm_job": "28390960",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "075eb1c264885c9115074940f927c5b85aa5e59f",
+  "git_dirty": "1",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "returncode": 0,
+  "certified": true,
+  "exact": "strip_sea_Gplus_all_d4_exact_exact.npz",
+  "classes": "strip_sea_Gplus_all_d4_exact_classes.json",
+  "tail": [
+   "  mod-p elimination: 1950000 pivots, max row 1080 (353s)",
+   "  mod-p elimination: 1955000 pivots, max row 1080 (354s)",
+   "  mod-p elimination: 1960000 pivots, max row 1080 (354s)",
+   "rank 1960885 (h pivots 1827693, phi pivots 133192); max row length 1080 (779s)",
+   "exact solve done: common denominator 2^26.0; max |change| on T^ letters 1.45e-06 (1410s)",
+   "coupling: 8409 unknowns, max |c| 1.733; zero sum on every D4 orbit: True",
+   "round 0: |T^| = 3540432; EXACT slack 0 = 0.000e+00 (target 0; certified True) (1478s)",
+   "EXACT certificate with eta = 0 found and saved"
+  ]
+ },
+ "seconds": 16609.193628311157
+}

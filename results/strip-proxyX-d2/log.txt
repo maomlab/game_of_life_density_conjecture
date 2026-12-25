@@ -1,0 +1,52 @@
+[       0s] unit strip-proxyX-d2 (strip-coupled-eta) started
+[       0s] job deadline in 6.0 h
+[       3s] X47-d2: depth 2, env {'SKEL_CLASSES': 'unit:data/Gplus_135_classes.json', 'CASCADE': '1', 'SYM': '1', 'DUAL_CLASSES': '1', 'METHOD': 'hpdhg:1e-6:300000:v', 'BASE_CLASSES': 'unit:data/Gplus_dualX47.json', 'FORBID': '6', 'PDHG_CKPT': 'out:ckpt_X47-d2.npz', 'PDHG_CKPT_EVERY': '1800', 'DUAL_CLASSES_OUT': 'out:dual_X47-d2.json'}
+[       6s] X47-d2: cascade: 56814 (letters, run) vertices on the top stream
+[       6s] X47-d2: cascade: 56814 (letters, run) vertices on the bottom stream
+[       6s] X47-d2: cascade depth 2 nested: 16939 runs (16938 expanded), joint states per depth [2359, 8690]
+[       6s] X47-d2: SKEL_CLASSES: cascade skeleton of 135 classes (1583 windows), depths 1..2
+[      35s] X47-d2: D_6: 12550745 factors with no row above, 12550745 with no row below, 14059460 forbidden of 16777216; minimized automaton 34795 states (from 1118481)
+[      40s] X47-d2: 182 classes, 2327 windows, depth (2,2): K 83206, 593757 vertices, 3915117 edges, 3009277 on cycles (36s)
+[      41s] X47-d2: PARTNER: 547980 of 3009277 cycle edges have partners above and below (12 rounds, 37s)
+[      41s] X47-d2: 547980 edges, 171881 nodes, 547984 steps (37s)
+[      41s] X47-d2:   filter 1: 487252 edges, 487256 steps, 178027 vertical dominoes (37s)
+[      41s] X47-d2:   filter 2: 450219 edges, 450223 steps, 157719 vertical dominoes (37s)
+[      42s] X47-d2:   filter 3: 429965 edges, 429969 steps, 151026 vertical dominoes (38s)
+[      42s] X47-d2:   filter 4: 413377 edges, 413381 steps, 146010 vertical dominoes (38s)
+[      42s] X47-d2:   filter 5: 402041 edges, 402045 steps, 142360 vertical dominoes (38s)
+[      42s] X47-d2:   filter 6: 390807 edges, 390811 steps, 139836 vertical dominoes (38s)
+[      42s] X47-d2:   filter 7: 388547 edges, 388551 steps, 138362 vertical dominoes (38s)
+[      42s] X47-d2:   filter 8: 388251 edges, 388255 steps, 138018 vertical dominoes (39s)
+[      43s] X47-d2:   filter 9: 388251 edges, 388255 steps, 137986 vertical dominoes (39s)
+[      43s] X47-d2: DOMINO: 388255 strip rows, 137986 vertical rows, 280519 columns (3946 domino keys)
+[      44s] X47-d2: SYM: 119430 of 388255 strip rows, 41113 of 137986 vertical rows, 84101 of 280519 columns (40s)
+[      78s] X47-d2:   halpern it   77824  kkt 5.60e-07  primal 0.008878548  dual 0.008879117  pres 2.8e-04 dres 1.1e-06  eta 9.50e-01 omega 1.66e-04  restarts 17  0.000s/it  33s
+[      78s] X47-d2: domino eta = np.float64(0.008878547719163698) (max |x| 100, worst row 4e-05; pdhg kkt 5.60e-07 after 77824 iterations; 74s)
+[      78s] X47-d2: eta = 0.008878547719163698
+[      78s] X47-d2: dual mass by set: S69 0.9959, G minus 69 0.0026, outside G 0.0014
+[      78s] X47-d2: outside classes in the dual: 15 above 1e-6; half / 90 % / 99 % of their mass in 2 / 11 / 15; first: 09d6e:0.0004, 03b1c:0.0004, 08f67:0.0001, 01f2c:0.0001, 09d6c:0.0001, 01b9c:0.0001, 00e9b:0.0000, 08b57:0.0000, 00f5b:0.0000, 052bd:0.0000, 006eb:0.0000, 00ed7:0.0000, 026f0:0.0000, 0d56a:0.0000, 03a9c:0.0000
+[      79s] X216-d2: depth 2, env {'SKEL_CLASSES': 'unit:data/Gplus_135_classes.json', 'CASCADE': '1', 'SYM': '1', 'DUAL_CLASSES': '1', 'METHOD': 'hpdhg:1e-6:300000:v', 'BASE_CLASSES': 'unit:data/Gplus_dualX216.json', 'FORBID': '6', 'PDHG_CKPT': 'out:ckpt_X216-d2.npz', 'PDHG_CKPT_EVERY': '1800', 'DUAL_CLASSES_OUT': 'out:dual_X216-d2.json'}
+[      81s] X216-d2: cascade: 82596 (letters, run) vertices on the top stream
+[      81s] X216-d2: cascade: 82596 (letters, run) vertices on the bottom stream
+[      81s] X216-d2: cascade depth 2 nested: 16939 runs (16938 expanded), joint states per depth [2359, 8690]
+[      81s] X216-d2: SKEL_CLASSES: cascade skeleton of 135 classes (1583 windows), depths 1..2
+[     112s] X216-d2: D_6: 12550745 factors with no row above, 12550745 with no row below, 14059460 forbidden of 16777216; minimized automaton 34795 states (from 1118481)
+[     118s] X216-d2: 351 classes, 4887 windows, depth (2,2): K 83206, 1032186 vertices, 8593617 edges, 7289881 on cycles (39s)
+[     123s] X216-d2: PARTNER: 4714442 of 7289881 cycle edges have partners above and below (10 rounds, 44s)
+[     124s] X216-d2: 4714442 edges, 752001 nodes, 4717520 steps (45s)
+[     126s] X216-d2:   filter 1: 4411444 edges, 4413734 steps, 1632900 vertical dominoes (47s)
+[     128s] X216-d2:   filter 2: 4271814 edges, 4274018 steps, 1516876 vertical dominoes (49s)
+[     130s] X216-d2:   filter 3: 4210136 edges, 4212284 steps, 1453506 vertical dominoes (51s)
+[     132s] X216-d2:   filter 4: 4173828 edges, 4175900 steps, 1438426 vertical dominoes (53s)
+[     134s] X216-d2:   filter 5: 4169812 edges, 4171860 steps, 1435734 vertical dominoes (55s)
+[     136s] X216-d2:   filter 6: 4168720 edges, 4170768 steps, 1434534 vertical dominoes (56s)
+[     137s] X216-d2:   filter 7: 4168008 edges, 4170056 steps, 1433922 vertical dominoes (58s)
+[     139s] X216-d2:   filter 8: 4168008 edges, 4170056 steps, 1433922 vertical dominoes (60s)
+[     140s] X216-d2: DOMINO: 4170056 strip rows, 1433922 vertical rows, 1576333 columns (17384 domino keys)
+[     142s] X216-d2: SYM: 1087648 of 4170056 strip rows, 368093 of 1433922 vertical rows, 417061 of 1576333 columns (63s)
+[     622s] X216-d2:   halpern it  157312  kkt 9.66e-07  primal 0.009339925  dual 0.009338941  pres 1.2e-04 dres 5.0e-07  eta 9.50e-01 omega 1.00e-04  restarts 17  0.003s/it  478s
+[     622s] X216-d2: domino eta = np.float64(0.009339925286260277) (max |x| 100, worst row 1e-05; pdhg kkt 9.66e-07 after 157312 iterations; 543s)
+[     622s] X216-d2: eta = 0.009339925286260277
+[     622s] X216-d2: dual mass by set: S69 0.9795, G minus 69 0.0079, outside G 0.0126
+[     622s] X216-d2: outside classes in the dual: 201 above 1e-6; half / 90 % / 99 % of their mass in 33 / 122 / 179; first: 026f0:0.0005, 09d6e:0.0004, 01f2c:0.0004, 052fc:0.0003, 03b1c:0.0003, 027b0:0.0002, 00f5b:0.0002, 00e9b:0.0002, 05aad:0.0002, 0d56a:0.0002, 01abc:0.0002, 01b9c:0.0002, 08f67:0.0002, 02ed1:0.0002, 01eac:0.0002, 006eb:0.0002
+[     623s] unit finished: ok = True, complete = True (623s)

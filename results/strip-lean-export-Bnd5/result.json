@@ -1,0 +1,61 @@
+{
+ "unit": {
+  "id": "strip-lean-export-Bnd5",
+  "kind": "strip-lean-export",
+  "why": "(2026-12-25, V.1; submit after unit 268 says CERTIFIED) The Lean export of unit 260's round 13: an explicit automaton grown by state splitting (275 862 states in split form, skel_table), all 3 103 classes, eta = 2247/2^20, density <= 0.501071453; coupled orbit checker, pruning soundness, theorem period2_density_Bnd5. 80.1 M orbit edges, less than unit 253's 91 M.",
+  "params": {
+   "name": "Bnd5",
+   "classes": "hpc/units/data/all_admissible_3103.json",
+   "cert": "runs:strip-split-g12r13-lean-form/bound.npz",
+   "cascade_classes": "hpc/units/data/Gplus_135_classes.json",
+   "skel_table": "runs:tables/g12r13_split.npz",
+   "sym": true,
+   "stream": true,
+   "all_adm": true,
+   "depth": 1,
+   "threads": 32,
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1798203682.0,
+   "_job_seconds": 7198.445033073425
+  },
+  "resources": {
+   "partition": "standard",
+   "cpus": 32,
+   "mem_gb": 120,
+   "hours": 24
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-25T11:01:23Z",
+  "slurm_job": "28392059",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "075eb1c264885c9115074940f927c5b85aa5e59f",
+  "git_dirty": "1",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124"
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "steps": [
+   {
+    "step": "export",
+    "ok": true,
+    "seconds": 193
+   }
+  ],
+  "all_ok": true,
+  "manifest": "GolDensity/StripBnd5.manifest.json",
+  "n_shards": 33,
+  "n_blocks": 912,
+  "source_gb": 1.08
+ },
+ "seconds": 196.63532376289368
+}

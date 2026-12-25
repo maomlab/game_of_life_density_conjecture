@@ -1,0 +1,20 @@
+[
+ {
+  "file": "all_d3_f6j_split_bound.npz",
+  "bytes": 42410669,
+  "sha256": "51d66f29759cb6d028d79bbfa5e6caf7b6782d26b2022bbb0ed096b1478a28f1",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f6j-bound/all_d3_f6j_split_bound.npz"
+ },
+ {
+  "file": "all_d3_f6j_split_x.npy",
+  "bytes": 87237536,
+  "sha256": "f5038f85ce60cda02f3cafef0e60604b78a05d760c9ebbfb28ffdb8504ab9ec1",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f6j-bound/all_d3_f6j_split_x.npy"
+ },
+ {
+  "file": "dual_all_d3_f6j_split.npz",
+  "bytes": 9286238,
+  "sha256": "8d32502f55df61e2f1837a71298208ee2fe254b6f4e5f672d0d081d0c4a511dd",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-all-d3-f6j-bound/dual_all_d3_f6j_split.npz"
+ }
+]

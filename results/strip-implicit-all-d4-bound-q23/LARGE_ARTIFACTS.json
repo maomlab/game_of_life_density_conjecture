@@ -1,0 +1,14 @@
+[
+ {
+  "file": "bound.npz",
+  "bytes": 10141666,
+  "sha256": "7a87c7e77b504a82271b6778289268b7d436c5b27ef217e5c54b4e2d8b7e9a8d",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-implicit-all-d4-bound-q23/bound.npz"
+ },
+ {
+  "file": "exact.npz",
+  "bytes": 26098134,
+  "sha256": "14bed79b7908a7de80febcc9e92bce4ef8897ae94a53d41444c353e9724ebe3b",
+  "location": "/scratch/maom_root/maom/maom/gol-density/runs/strip-implicit-all-d4-bound-q23/exact.npz"
+ }
+]

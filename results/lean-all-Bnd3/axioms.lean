@@ -1,0 +1,4 @@
+import GolDensity.StripBnd3Edges
+import GolDensity.StripBnd3FSound
+import GolDensity.StripBnd3Final
+#print axioms StripRegular.period2_density_Bnd3

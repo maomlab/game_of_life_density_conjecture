@@ -1,0 +1,135 @@
+{
+ "unit": {
+  "id": "strip-cascade-S69-scar-run1-d3",
+  "kind": "strip-coupled-eta",
+  "why": "(2026-12-20, [CA] I.3) Which memory across deaths, on G's windows at depth 3 with D_6 (the 69's coupled cascade), folded (SYM=1, ~3.9x fewer rows): the label of the dying run's depth-1 component gave the largest gain (unit 191: 6:1:run1 ~0.0040 at its time-out, KKT 1.5e-5, dual lost; 6:1:none 0.0045789, 6:3:j 0.0043127, 10:1:none 0.0043595; none 0.0054825; own 0.0032; parity 6:1:none:2 ~0.004569, unit 195: nothing). Job 1 finishes 6:1:run1 with its dual (for the decode; 25.7 M rows unfolded, ~6.6 M folded); job 2 labels restarts at every depth (6:3:run1). Sizes measured locally: 6:1:run1 K 2 870 145, 31.5 M edges (as on the cluster); 6:3:run1 K 2 608 541, 40.7 M edges; folded ~7 M and ~9 M rows, ~1-2 h per job.",
+  "params": {
+   "jobs": [
+    {
+     "key": "G-d3-f6-scar6-1-run1",
+     "depth": 3,
+     "env": {
+      "SKEL_CLASSES": "unit:data/S69_classes.json",
+      "BASE_CLASSES": "unit:data/G134_classes.json",
+      "CASCADE": "1",
+      "COUPLE": "rot,flip",
+      "DUAL_CLASSES": "1",
+      "FORBID": "6",
+      "SYM": "1",
+      "METHOD": "hpdhg:3e-7:300000:v",
+      "RECENCY": "6:1:run1",
+      "DUMP_DUAL": "out:dual_G_d3_f6_scar6_1_run1.npz"
+     }
+    },
+    {
+     "key": "G-d3-f6-scar6-3-run1",
+     "depth": 3,
+     "env": {
+      "SKEL_CLASSES": "unit:data/S69_classes.json",
+      "BASE_CLASSES": "unit:data/G134_classes.json",
+      "CASCADE": "1",
+      "COUPLE": "rot,flip",
+      "DUAL_CLASSES": "1",
+      "FORBID": "6",
+      "SYM": "1",
+      "METHOD": "hpdhg:3e-7:300000:v",
+      "RECENCY": "6:3:run1",
+      "DUMP_DUAL": "out:dual_G_d3_f6_scar6_3_run1.npz"
+     }
+    }
+   ],
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1797809452.0,
+   "_job_seconds": 35996.43833732605
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 16,
+   "mem_gb": 200,
+   "hours": 10
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-20T13:30:55Z",
+  "slurm_job": "28373909",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "d015b5c6c9a17e85711b7833d1cca16e75280380",
+  "git_dirty": "0",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "jobs": [
+   {
+    "key": "G-d3-f6-scar6-1-run1",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "SYM": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "RECENCY": "6:1:run1",
+     "DUMP_DUAL": "out:dual_G_d3_f6_scar6_1_run1.npz"
+    },
+    "eta": 0.003991909271981411,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 3777.2126779556274,
+    "lines": [
+     "SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..3",
+     "LP: 6454238 rows, 1834947 columns, coupling ['rot', 'flip'] (319s)",
+     "eta = 0.003991909271981411 (pdhg kkt 2.98e-07 after 209152 iterations; 3772s)",
+     "dual saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-scar-run1-d3/dual_G_d3_f6_scar6_1_run1.npz (mass 1 on 137106 edges)",
+     "dual mass 1 on 107 classes: 01bbd:0.095, 07278:0.073, 0dbe9:0.062, 03d98:0.042, 03532:0.040, 0523d:0.029, 28fc7:0.029, 08bf5:0.027, 07038:0.025, 2db6d:0.025, 026b0:0.021, 01bbc:0.021, 00ed9:0.019, 00ede:0.019, 017b2:0.019, 03d38:0.019, 0dbed:0.019, 02e99:0.019, 07239:0.018, 05eec:0.017, 01bb9:0.017, 09f69:0.017, 05aec:0.017, 0723c:0.016, 01b9d:0.014, 0daed:0.014, 03998:0.013, 09f27:0.012, 0d26f:0.012, 01fac:0.012, 0167a:0.011, 08fcf:0.011, 01a3d:0.011, 08fc7:0.011, 01abd:0.011, 056e8:0.010, 08dd3:0.010, 0527c:0.010, 28fcf:0.010, 0cfe9:0.010",
+     "dual mass by set: S69 0.9744, G minus 69 0.0256, outside G 0.0000"
+    ]
+   },
+   {
+    "key": "G-d3-f6-scar6-3-run1",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "FORBID": "6",
+     "SYM": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "RECENCY": "6:3:run1",
+     "DUMP_DUAL": "out:dual_G_d3_f6_scar6_3_run1.npz"
+    },
+    "eta": 0.003737221874143351,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 4534.51499581337,
+    "lines": [
+     "SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..3",
+     "LP: 8275027 rows, 2340719 columns, coupling ['rot', 'flip'] (308s)",
+     "eta = 0.003737221874143351 (pdhg kkt 3.00e-07 after 194944 iterations; 4530s)",
+     "dual saved to /scratch/maom_root/maom/maom/gol-density/runs/strip-cascade-S69-scar-run1-d3/dual_G_d3_f6_scar6_3_run1.npz (mass 1 on 92630 edges)",
+     "dual mass 1 on 107 classes: 01bbd:0.095, 07278:0.074, 0dbe9:0.062, 03532:0.042, 03d98:0.041, 0523d:0.031, 28fc7:0.031, 08bf5:0.029, 07038:0.022, 2db6d:0.022, 02e99:0.021, 05aec:0.021, 026b0:0.020, 01bbc:0.020, 07239:0.020, 00ede:0.019, 03d38:0.019, 00ed9:0.019, 017b2:0.019, 0dbed:0.018, 01bb9:0.017, 09f69:0.017, 05eec:0.017, 0723c:0.015, 0d26f:0.014, 0daed:0.012, 01b9d:0.012, 017ba:0.012, 03998:0.012, 09f27:0.012, 01abd:0.011, 056e8:0.010, 0167a:0.010, 01a3d:0.010, 08fcf:0.010, 08fc7:0.010, 08ecf:0.010, 01fac:0.010, 0527c:0.010, 28fcf:0.010",
+     "dual mass by set: S69 0.9804, G minus 69 0.0196, outside G 0.0000"
+    ]
+   }
+  ]
+ },
+ "seconds": 8315.967734098434
+}

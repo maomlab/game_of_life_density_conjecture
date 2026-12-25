@@ -1,0 +1,61 @@
+[       0s] unit strip-sea-all-d4-exact (strip-union) started
+[       0s] job deadline in 12.0 h
+[      29s] cascade: 2238815 (letters, run) vertices on the top stream
+[      36s] cascade: 2238815 (letters, run) vertices on the bottom stream
+[      36s] cascade depth 4 nested: 213122 runs (213121 expanded), joint states per depth [916, 3057, 14311, 35472]
+[      40s] CASCADE /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units/data/S69_classes.json depth 4: K 213122
+[      70s] D_6: 12550745 factors with no row above, 12550745 with no row below, 14059460 forbidden of 16777216; minimized automaton 34795 states (from 1118481)
+[      80s] FORBID 6: K 276392
+[      80s] 0 classes, 44919 windows, K 276392: 0 states with one old partner (76s)
+[      80s] carried-over phi: exact eta = 0 False (76s)
+[      80s] SEA_CLASSES: 835 windows of 44919; the certificate covers cycles inside them only
+[     281s] COUPLE_C: 8409 coupling unknowns on 44919 windows (3103 D4 x swap orbits, 11512 swap/vflip orbits)
+[     281s] restricted LP (1409329 free letter potentials): skipped (278s)
+[     292s]   SCC_ONLY: 53561225 of 122330309 edges on cycles
+[     407s]   LEAN_FOLD: 13404537 folded edge rows of 53561225 kept, 10933131 columns
+[     414s]   SYM (lean): {'nvar': 43683424, 'nred': 10933131, 'rows': 53561226, 'rows_red': 13404538, 'phi_zero': 639, 'psi_zero': 1}; folded LP 74982850 nonzeros, int32/float32 (410s)
+[     418s] [eps3       4s] 13404538 folded rows, 3001238 free columns, 74982850 nonzeros; storage torch.int32 / torch.float32
+[     524s] [eps3     110s] phase 1: 8192 iterations, KKT 1.27e+00; 660045 rows with slack < 100 eps (min slack -6.8e-04)
+[     583s] [eps3     169s] phase 2  pdhg it   69888  kkt 8.55e-10  primal -6.167840000  dual -6.167840000  pres 1.4e-13 dres 8.6e-10  eta 1.51e+00 omega 3.59e+04  restarts 34  0.001s/it  59s
+[     583s] [eps3     169s] phase 2 (round 0): 69888 iterations, KKT 8.58e-10 on 660045 rows (+660045) x 936957 columns; T^ 43261 rows, band 0, min slack -1.3e-14
+[     584s] [eps3     170s] phase 2 point on all rows: max |T^ residual| 1.25e-09 eps2, min slack off T^ 1.000 eps2
+[     584s]   eps3: {'it1': 8192, 'it2': 69888, 'it3': 0, 'C': 660045, 'T': 43261, 'eps': 1e-05, 'rounds2': 1, 'seconds': 169.87876224517822}
+[     585s] center LP (eta = 0, zero objective): eps3 (581s)
+[     613s]   slack on checked step edges: counts below 1e-12, 1e-9, 1e-7, 1e-5: [172535, 172535, 172535, 172535] of 53561225; min -1.25e-14
+[     694s] 122330309 interior edges; dual > 0.5: 172535; reduced cost on them: max 1.08e-14; edges with reduced cost < 1e-6: 17848544
+[     706s] exact check on 53561225 of 122330309 step edges (those on cycles)
+[     708s] system: 172535 equations, 166492 h unknowns, 17648 phi unknowns, 160 coupling unknowns (32s)
+[     709s]   mod-p elimination: 5000 pivots, max row 72 (1s)
+[     709s]   mod-p elimination: 10000 pivots, max row 107 (1s)
+[     710s]   mod-p elimination: 15000 pivots, max row 109 (1s)
+[     710s]   mod-p elimination: 20000 pivots, max row 129 (1s)
+[     710s]   mod-p elimination: 25000 pivots, max row 129 (1s)
+[     710s]   mod-p elimination: 30000 pivots, max row 130 (1s)
+[     710s]   mod-p elimination: 35000 pivots, max row 130 (1s)
+[     710s]   mod-p elimination: 40000 pivots, max row 139 (1s)
+[     710s]   mod-p elimination: 45000 pivots, max row 139 (1s)
+[     710s]   mod-p elimination: 50000 pivots, max row 139 (2s)
+[     710s]   mod-p elimination: 55000 pivots, max row 139 (2s)
+[     710s]   mod-p elimination: 60000 pivots, max row 175 (2s)
+[     711s]   mod-p elimination: 65000 pivots, max row 186 (2s)
+[     711s]   mod-p elimination: 70000 pivots, max row 186 (2s)
+[     711s]   mod-p elimination: 75000 pivots, max row 186 (2s)
+[     711s]   mod-p elimination: 80000 pivots, max row 186 (2s)
+[     711s]   mod-p elimination: 85000 pivots, max row 186 (2s)
+[     711s]   mod-p elimination: 90000 pivots, max row 186 (2s)
+[     711s]   mod-p elimination: 95000 pivots, max row 186 (2s)
+[     711s]   mod-p elimination: 100000 pivots, max row 186 (2s)
+[     711s]   mod-p elimination: 105000 pivots, max row 186 (2s)
+[     711s]   mod-p elimination: 110000 pivots, max row 186 (3s)
+[     711s]   mod-p elimination: 115000 pivots, max row 186 (3s)
+[     711s]   mod-p elimination: 120000 pivots, max row 186 (3s)
+[     711s]   mod-p elimination: 125000 pivots, max row 186 (3s)
+[     712s]   mod-p elimination: 130000 pivots, max row 186 (3s)
+[     712s]   mod-p elimination: 135000 pivots, max row 186 (3s)
+[     712s]   mod-p elimination: 140000 pivots, max row 567 (4s)
+[     713s] rank 141851 (h pivots 138175, phi pivots 3676); max row length 567 (36s)
+[     725s] exact solve done: common denominator 2^25.0; max |change| on T^ letters 3.93e-07 (49s)
+[     726s] coupling: 8409 unknowns, max |c| 0.705; zero sum on every D4 orbit: True
+[     733s] round 0: |T^| = 172535; EXACT slack 0 = 0.000e+00 (target 0; certified True) (56s)
+[     733s] EXACT certificate with eta = 0 found and saved
+[     736s] unit finished: ok = True, complete = True (736s)

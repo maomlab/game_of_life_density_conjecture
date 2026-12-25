@@ -1,0 +1,83 @@
+{
+ "unit": {
+  "id": "strip-mirror-own",
+  "kind": "strip-coupled-eta",
+  "why": "(2026-12-24, [SG] N.2, second half) The 69's cascade read from both sides: the left-to-right run at depth d and a right-to-left run at depth 1 (MIRROR=1, search/strip_lookahead.py lift_mirror; relational, sound). On the 69's own windows, where the values 2/145, 0.0109409, 0.0032973, 0 at depths 1-4 are the price of depth. The lift multiplies the cycle edges by 160 at depth 1 (3.4 M; folded 0.85 M), about the size of depth 3, so it is worth pursuing only if depth 1 x mirrored 1 comes out below 0.0033.",
+  "params": {
+   "jobs": [
+    {
+     "key": "own-d1-mirror1",
+     "depth": 1,
+     "env": {
+      "SKEL_CLASSES": "unit:data/S69_classes.json",
+      "CASCADE": "1",
+      "COUPLE": "rot,flip",
+      "SYM": "1",
+      "METHOD": "hpdhg:1e-6:200000:v",
+      "BASE_CLASSES": "unit:data/S69_classes.json",
+      "MIRROR": "1"
+     }
+    }
+   ],
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1798163276.0,
+   "_job_seconds": 7196.0808737277985
+  },
+  "resources": {
+   "partition": "gpu",
+   "gpus": 1,
+   "cpus": 8,
+   "mem_gb": 40,
+   "hours": 2
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-24T23:47:59Z",
+  "slurm_job": "28390430",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "075eb1c264885c9115074940f927c5b85aa5e59f",
+  "git_dirty": "1",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124",
+  "gpus": [
+   "NVIDIA H200 NVL"
+  ]
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "jobs": [
+   {
+    "key": "own-d1-mirror1",
+    "depth": 1,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:200000:v",
+     "BASE_CLASSES": "unit:data/S69_classes.json",
+     "MIRROR": "1"
+    },
+    "eta": 0.010769181241149872,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 41.150763273239136,
+    "lines": [
+     "SKEL_CLASSES: cascade skeleton of 69 classes (835 windows), depths 1..1",
+     "69 classes, 835 windows, depth (1,1): K 917, 1297935 vertices, 3651635 edges, 3400612 on cycles (2s)",
+     "LP: 852629 rows, 376984 columns, coupling ['rot', 'flip'] (5s)",
+     "eta = 0.010769181241149872 (pdhg kkt 6.26e-07 after 13760 iterations; 40s)"
+    ]
+   }
+  ]
+ },
+ "seconds": 44.017250061035156
+}
