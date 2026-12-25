@@ -1,0 +1,59 @@
+{
+ "id": "strip-domino-Gplus-d4",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [SG] U.1-U.2) The domino coupling at depth 4 on G+ = G + 0x09d4e (the whole core), D_6. Window coupling on G at depth 4: about 0.0024 without memory, between 0.00008 and 0.00026 with 6:3:j (not converged). Without memory first: a zero here means a much smaller skeleton for the all-window certificate; then with 6:3:j. Each value is also rounded to an exact bound.",
+ "params": {
+  "jobs": [
+   {
+    "key": "dom-Gp-d4-f6",
+    "depth": 4,
+    "script": "strip_domino.py",
+    "args": [
+     "4"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "BASE_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_dom-Gp-d4-f6.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "SAVE_X": "out:x_dom-Gp-d4-f6.npy",
+     "EXACT": "out:exact_dom-Gp-d4-f6.npz"
+    }
+   },
+   {
+    "key": "dom-Gp-d4-f6-63j",
+    "depth": 4,
+    "script": "strip_domino.py",
+    "args": [
+     "4"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "BASE_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "RECENCY": "6:3:j",
+     "PDHG_CKPT": "out:ckpt_dom-Gp-d4-f6-63j.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "SAVE_X": "out:x_dom-Gp-d4-f6-63j.npy",
+     "EXACT": "out:exact_dom-Gp-d4-f6-63j.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 160,
+  "hours": 24
+ }
+}

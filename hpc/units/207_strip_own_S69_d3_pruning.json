@@ -1,0 +1,113 @@
+{
+ "id": "strip-own-S69-d3-pruning",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [SG] Q.1 follow-up) Unit 201 found the sea of the 69 inside G's product at depth 3 with D_6 to be 0.0024721, below the 'own value' 0.0032255 (D_5 x stripe memory) that every table uses as the floor. By [SG cor:seainv](ii) pruning acts on the sea only by making pairs of runs unreachable; so the own value itself must fall with D_w. The 69's own windows at depth 3: no pruning, D_5, D_6, D_7, and the sea in G's product with D_5 and D_7. (Rerun with PARTNER=1, the partner filter: the same values on a smaller graph.)",
+ "params": {
+  "jobs": [
+   {
+    "key": "own-d3-f0",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "BASE_CLASSES": "unit:data/S69_classes.json",
+     "DUMP_DUAL": "out:dual_own-d3-f0.npz",
+     "PARTNER": "1"
+    }
+   },
+   {
+    "key": "own-d3-f5",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "BASE_CLASSES": "unit:data/S69_classes.json",
+     "FORBID": "5",
+     "DUMP_DUAL": "out:dual_own-d3-f5.npz",
+     "PARTNER": "1"
+    }
+   },
+   {
+    "key": "own-d3-f6",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "BASE_CLASSES": "unit:data/S69_classes.json",
+     "FORBID": "6",
+     "DUMP_DUAL": "out:dual_own-d3-f6.npz",
+     "PARTNER": "1"
+    }
+   },
+   {
+    "key": "own-d3-f7",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "BASE_CLASSES": "unit:data/S69_classes.json",
+     "FORBID": "7",
+     "DUMP_DUAL": "out:dual_own-d3-f7.npz",
+     "PARTNER": "1"
+    }
+   },
+   {
+    "key": "sea-G-d3-f5",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "FORBID": "5",
+     "SEA_CLASSES": "unit:data/S69_classes.json",
+     "DUMP_DUAL": "out:dual_sea-G-d3-f5.npz",
+     "PARTNER": "1"
+    }
+   },
+   {
+    "key": "sea-G-d3-f7",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "FORBID": "7",
+     "SEA_CLASSES": "unit:data/S69_classes.json",
+     "DUMP_DUAL": "out:dual_sea-G-d3-f7.npz",
+     "PARTNER": "1"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 80,
+  "hours": 6
+ }
+}

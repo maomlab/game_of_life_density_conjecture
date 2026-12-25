@@ -1,0 +1,81 @@
+{
+ "id": "strip-implicit-all-mixed",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24) Mixed cascades on all windows at depth 2, D_6, window coupling: the shallow component follows a larger class set (G+ plus the 47 or 216 outside classes of unit 222's dual), so that an outside window need not restart it, the deep component follows G+. References: G+ at both depths 0.01018 (14.7 M rows), G+ (depth 2) beside a separate depth-1 cascade of the 47-class set 0.0095 (81.7 M rows), G+'s windows alone 0.0093178. Rows: XG 22.1 M, XX 37.1 M, YG 79.6 M.",
+ "params": {
+  "jobs": [
+   {
+    "key": "d2-XG",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_dualX47.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "50000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "CKPT": "out:ckpt_d2-XG.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_d2-XG.npz",
+     "LOG_EVERY": "300",
+     "CASCADE_DEEP": "unit:data/Gplus_135_classes.json:2"
+    }
+   },
+   {
+    "key": "d2-XX",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_dualX47.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "50000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "CKPT": "out:ckpt_d2-XX.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_d2-XX.npz",
+     "LOG_EVERY": "300"
+    }
+   },
+   {
+    "key": "d2-YG",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_dualX216.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "50000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "CKPT": "out:ckpt_d2-YG.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_d2-YG.npz",
+     "LOG_EVERY": "300",
+     "CASCADE_DEEP": "unit:data/Gplus_135_classes.json:2"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 60,
+  "hours": 12
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "id": "lean-test-Bnd5",
+ "kind": "lean-blocks",
+ "why": "(2026-12-25) Quick test of unit 269's export before the full kernel check: the data shards, the whole soundness proof of the explicit automaton (StripBnd5FSound, new route: search/strip_table_split.py) and one block of each other kind.",
+ "params": {
+  "manifest": "GolDensity/StripBnd5.manifest.json",
+  "blocks": [
+   "GolDensity.StripBnd5FBlk0",
+   "GolDensity.StripBnd5FBlk1",
+   "GolDensity.StripBnd5FBlk2",
+   "GolDensity.StripBnd5FBlk3",
+   "GolDensity.StripBnd5FBlk4",
+   "GolDensity.StripBnd5FBlk5",
+   "GolDensity.StripBnd5FBlk6",
+   "GolDensity.StripBnd5FBlk7",
+   "GolDensity.StripBnd5FBlk8",
+   "GolDensity.StripBnd5FBlk9",
+   "GolDensity.StripBnd5FBlk10",
+   "GolDensity.StripBnd5FBlk11",
+   "GolDensity.StripBnd5FBlk12",
+   "GolDensity.StripBnd5FBlk13",
+   "GolDensity.StripBnd5FBlk14",
+   "GolDensity.StripBnd5FBlk15",
+   "GolDensity.StripBnd5FBlk16",
+   "GolDensity.StripBnd5FBlk17",
+   "GolDensity.StripBnd5FBlk18",
+   "GolDensity.StripBnd5FBlk19",
+   "GolDensity.StripBnd5FBlk20",
+   "GolDensity.StripBnd5FBlk21",
+   "GolDensity.StripBnd5Blk0",
+   "GolDensity.StripBnd5Blk400",
+   "GolDensity.StripBnd5SBlk0",
+   "GolDensity.StripBnd5BlkW0",
+   "GolDensity.StripBnd5Adm0"
+  ],
+  "tops": [
+   "GolDensity.StripBnd5FSound"
+  ],
+  "axioms": [
+   "StripRegular.Bnd5F_sound"
+  ],
+  "jobs": 32,
+  "threads": 1,
+  "local": true
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 32,
+  "mem_gb": 400,
+  "hours": 3,
+  "image": "lean"
+ }
+}

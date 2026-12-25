@@ -1,0 +1,23 @@
+{
+ "id": "strip-bf-implicit-sea-Gplus-d4",
+ "kind": "strip-bf-check",
+ "why": "(2026-12-25, [SG] Q.1) The independent check of unit 229's exact eta = 0 certificate for the sea of G+ at depth 4 (135 classes, 1 583 windows, inside the product of all 3 103 classes): the cascade and D_6 (plain, not split: K = 952 795) rebuilt from their definitions, the window coupling checked to cancel on every D4 orbit, integer Bellman-Ford over every step edge of the unfolded product; steps reading other windows are switched off (weight -2^55), all sea steps are checked. A fixed point proves: every period-2 configuration with only G+'s windows (all known ground states) has density <= 1/2.",
+ "params": {
+  "classes": "hpc/units/data/all_admissible_3103.json",
+  "cert": "runs:strip-sea-Gplus-all-d4-exact/strip_sea_Gplus_all_d4_exact_exact.npz",
+  "depth": 4,
+  "cascade_classes": "hpc/units/data/Gplus_135_classes.json",
+  "sea_classes": "hpc/units/data/Gplus_135_classes.json",
+  "forbid": 6,
+  "max_sweeps": 5000,
+  "implicit": true,
+  "threads": 32,
+  "implicit_cap": 4294967296
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 32,
+  "mem_gb": 200,
+  "hours": 12
+ }
+}

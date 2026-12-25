@@ -1,0 +1,42 @@
+{
+ "id": "strip-active-refine",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-25) Where does the value go with more memory? State splitting on the active rows only (search/strip_active_refine.py), from unit 259's round 21 (15.4 M rows, 0.004814): 6 M kept rows, up to 60 % more per round by splitting. The values are lower bounds of the full LP of the automaton; compare with units 259, 260.",
+ "params": {
+  "jobs": [
+   {
+    "key": "act",
+    "depth": 1,
+    "script": "strip_active_refine.py",
+    "args": [
+     "out:../strip-split-grow6/edges_r21",
+     "out:../strip-split-grow6/ckpt_r21.npz",
+     "out:../strip-split-grow6/cert_r21.npz",
+     "out:act"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "ROUNDS": "60",
+     "BUDGET": "6e6",
+     "GROW": "0.6",
+     "SHARE": "0.97",
+     "TOL": "1e-5",
+     "MAXIT": "20000",
+     "OMEGA_MIN": "1e-4",
+     "TRUST": "0.5",
+     "SAVE_EVERY": "5"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 80,
+  "hours": 8
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "id": "strip-sea-Gplus-all-d4",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24) The gate for an all-window certificate at depth 4 with G+'s cascade: the sea of G+ (cycles that read only G+'s windows) inside the all-window product, D_6, window coupling. On G+'s own windows the value is 0 (unit 221: 9e-10 after 7 872 iterations). In the all-window product the runs of a strip may carry pasts with outside windows. 0 here means that only strips that read outside windows again and again are left.",
+ "params": {
+  "jobs": [
+   {
+    "key": "sea-Gp-all-d4-f6",
+    "depth": 4,
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "CASCADE": "1",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "PARTNER": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_sea.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "COUPLE": "rot,flip",
+     "SEA_CLASSES": "unit:data/Gplus_135_classes.json"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 290,
+  "hours": 24
+ }
+}

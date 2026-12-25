@@ -1,0 +1,40 @@
+{
+ "id": "strip-implicit-all-d3-XGG",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24) All windows at depth 3, D_6, window coupling, with the mixed cascade XGG: the depth-1 component follows G+ plus the 47 outside classes, the deeper ones G+ (178.3 M rows against 155.8 M for GGG). At depth 2 this took the value from 0.01018 to 0.0096 (G+'s windows alone: 0.0093178). GGG at depth 3 (unit 230, stopped at KKT 7e-5): 0.00833-0.00838.",
+ "params": {
+  "jobs": [
+   {
+    "key": "d3-XGG",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "DTYPE": "f8",
+     "LOG2CAP": "26",
+     "CKPT_EVERY": "1800",
+     "LOG_EVERY": "300",
+     "OMEGA0": "5e-4",
+     "OMEGA_MIN": "1e-4",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX47.json",
+     "CASCADE_DEEP": "unit:data/Gplus_135_classes.json:2",
+     "CKPT": "out:ckpt_d3-XGG.npz",
+     "SAVE": "out:cert_d3-XGG.npz",
+     "MAXIT": "90000"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 40,
+  "hours": 12
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "id": "strip-domino-skelGplus-all-d3",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [SG] Q.2) The cascade of G+ (135 classes: the ground-state classes and the whole core) as the skeleton instead of the 69's. On G+'s windows it gives 0.0134401 at depth 1 and 0.0093492 at depth 2 (D_5), against 0.0185185 and 0.0109409 with the 69's cascade, i.e. less than the 69's cascade gives on the 69 alone (2/145, 0.0109409): G-windows no longer restart the runs. With dominoes the all-window value at depth 1 is 0.0133780 (exact bound 6284505/469762048), equal to the 69's own value with the same factors (0.0133779), and the optimal dual sits on the 69: nothing outside the core counts. Here: all windows at depth 3 with D_6 and dominoes. G+ at depth 3: 0.0026330. Best certified so far: eta <= 72927/2^23 = 0.0086936. The point is rounded to an exact bound.",
+ "params": {
+  "jobs": [
+   {
+    "key": "dom-skGp-all-d3-f6",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "CASCADE": "1",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "PARTNER": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_dom.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "SAVE_X": "out:x_dom.npy",
+     "EXACT": "out:exact_dom.npz"
+    },
+    "script": "strip_domino.py",
+    "args": [
+     "3"
+    ]
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 290,
+  "hours": 48
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "id": "strip-active-full-solve",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-25) The full LP of the automaton of unit 263's round 7 (638 703 states, 539 131 356 rows). Its restricted value 0 was a lower bound on about 7 M of these rows and says nothing about the full value: at round 5 the restricted potentials hold on all rows only at eta = 0.154 (unit 265). Here all rows are solved, warm from unit 259's round 21, whose automaton it refines. Compare with the values of units 259 and 260 against rows.",
+ "params": {
+  "jobs": [
+   {
+    "key": "full7",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "2e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "31",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "2e-5",
+     "CKPT": "out:ckpt_full7.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:../strip-active-full-check2/edges_7",
+     "SAVE": "out:cert_full7.npz",
+     "SKEL_TABLE": "out:../strip-active-refine/act/table_7_over_r21.npz",
+     "WARM": "out:../strip-split-grow6/cert_r21.npz:1",
+     "WARM_EDGES": "out:../strip-split-grow6/edges_r21",
+     "WARM_MU": "out:../strip-split-grow6/ckpt_r21.npz",
+     "LIFT_STEPS": "8"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 12,
+  "mem_gb": 300,
+  "hours": 6
+ }
+}

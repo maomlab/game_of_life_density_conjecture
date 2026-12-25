@@ -1,0 +1,59 @@
+{
+ "id": "strip-implicit-all-d3-XXX",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24) All windows at depth 3 with the cascade of X = G+ plus 47 outside classes (182 classes) at every depth, D_6, window coupling: 435.5 M rows. At depth 2 this skeleton brings all windows to 0.00923-0.0093, the value of G+'s windows alone (0.0093178), where G+'s cascade gives 0.01018. At depth 3 G+'s cascade gives 0.00833-0.00838 against 0.0032952 on G+: does X's cascade close that gap? The second job is the exact bound.",
+ "params": {
+  "jobs": [
+   {
+    "key": "d3-XXX",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "CKPT": "out:ckpt_d3-XXX.npz",
+     "CKPT_EVERY": "1800",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-4",
+     "OMEGA_MIN": "8e-6",
+     "SAVE": "out:cert_d3-XXX.npz",
+     "MAXIT": "120000",
+     "EDGES": "out:../edges/X_all_d3_f6"
+    }
+   },
+   {
+    "key": "d3-XXX-exact",
+    "depth": 3,
+    "script": "strip_implicit_cert.py",
+    "args": [
+     "3",
+     "out:cert_d3-XXX.npz"
+    ],
+    "env": {
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "6",
+     "LOG2CAP": "27",
+     "EDGES": "out:../edges/X_all_d3_f6",
+     "STEP": "5e-6",
+     "MAXSW": "1000",
+     "OUT": "out:exact_d3-XXX.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 12,
+  "mem_gb": 70,
+  "hours": 12
+ }
+}

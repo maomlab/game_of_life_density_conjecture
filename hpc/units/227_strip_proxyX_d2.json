@@ -1,0 +1,56 @@
+{
+ "id": "strip-proxyX-d2",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24) Proxies for all windows: G+ plus the 47 (216) outside classes with half (90 %) of the outside mass of the depth-2 all-window domino dual (unit 222; iteration 45 312, KKT 2e-3), G+'s cascade, D_6, dominoes. All windows at depth 2: 0.0093-0.0096; G+: 0.0088067, 0.0026330 at depth 3, 0 at depth 4 (window coupling). Depth 2: how much of the excess do they carry?",
+ "params": {
+  "jobs": [
+   {
+    "key": "X47-d2",
+    "depth": 2,
+    "script": "strip_domino.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "CASCADE": "1",
+     "SYM": "1",
+     "DUAL_CLASSES": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_X47-d2.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUAL_CLASSES_OUT": "out:dual_X47-d2.json"
+    }
+   },
+   {
+    "key": "X216-d2",
+    "depth": 2,
+    "script": "strip_domino.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "CASCADE": "1",
+     "SYM": "1",
+     "DUAL_CLASSES": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/Gplus_dualX216.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_X216-d2.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUAL_CLASSES_OUT": "out:dual_X216-d2.json"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 17,
+  "hours": 6
+ }
+}

@@ -1,0 +1,112 @@
+{
+ "id": "strip-implicit-X47",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24) The proxy G+ plus 47 outside classes (182 classes, 2 327 windows), window coupling, D_6: which skeleton makes outside windows expensive, and what is left at depth 4? Names: the class set of the cascade's component at each depth, G = G+, X = the proxy itself (nothing on the proxy restarts it). References: G+ alone 0.0032952 at depth 3 and 0 at depth 4. ext: the exact one-row pruning (a row above exists for the top pair, a row below for the bottom pair; csrc/ext_rows.c, 112 525 states) instead of D_6. The X216 jobs do the same at depth 2 on G+ plus 216 classes (known: dominoes 0.0093399). 2026-12-24, 23:25: X47-GGG 0.00436-0.0045, X47-XGG 0.00351-0.00366, X47-GGG-ext (no D_6) 0.0072-0.0078 (stopped at KKT 6e-4): more pruning but a larger value, so D_6 acts through the memory it gives phi, or EXT is wrong. The ab jobs separate the two: D_6 on/off x EXT on/off on X47 with G+'s cascade. EXT must never raise a value. Stopped after the four depth-2 ablation jobs: none 0.01009, D_6 0.00950, exact pruning 0.01004, both 0.00951.",
+ "params": {
+  "jobs": [
+   {
+    "key": "ab2-none",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "",
+     "EXT": "0",
+     "TOL": "1e-5",
+     "MAXIT": "60000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "CKPT": "out:ckpt_ab2-none.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_ab2-none.npz",
+     "LOG_EVERY": "120",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4"
+    }
+   },
+   {
+    "key": "ab2-D6",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "6",
+     "EXT": "0",
+     "TOL": "1e-5",
+     "MAXIT": "60000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "CKPT": "out:ckpt_ab2-D6.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_ab2-D6.npz",
+     "LOG_EVERY": "120",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4"
+    }
+   },
+   {
+    "key": "ab2-ext",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "",
+     "EXT": "1",
+     "TOL": "1e-5",
+     "MAXIT": "60000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "CKPT": "out:ckpt_ab2-ext.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_ab2-ext.npz",
+     "LOG_EVERY": "120",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4"
+    }
+   },
+   {
+    "key": "ab2-D6-ext",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "6",
+     "EXT": "1",
+     "TOL": "1e-5",
+     "MAXIT": "60000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "CKPT": "out:ckpt_ab2-D6-ext.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_ab2-D6-ext.npz",
+     "LOG_EVERY": "120",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 60,
+  "hours": 12
+ }
+}

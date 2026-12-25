@@ -1,0 +1,77 @@
+{
+ "id": "strip-slope-all-d23",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [SG] Q.3) The defect slope on ALL windows, T = G+ (135 classes), D_6, truncated at M = 50 (outside share <= 2 %): depth 2, depth 3, and depth 3 with memory 6:3:j. V(s) = the largest value of a fake with outside share <= s is concave, V(0) = the sea of G+ (unit 202), and the printed lambda is its slope at s = 1/M. From the saved duals the excess over G's value per outside window does not fall with pruning or memory (depth 3: D_6 0.049, D_7 0.049, D_6 x 6:1:none 0.056, D_7 x 6:3:j 0.058) and is larger than at depth 2 (0.014): if the LP says the same, pruning and memory only dilute the bursts and new information about a burst is needed ([SG] 'what would change our mind'). (Rerun with PARTNER=1, the partner filter: the same values on a smaller graph.)",
+ "params": {
+  "jobs": [
+   {
+    "key": "slope-all-d2-f6-M50",
+    "depth": 2,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SLOPE_BASE": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "SLOPE_M": "50",
+     "PDHG_CKPT": "out:ckpt_slope-all-d2-f6-M50.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_slope-all-d2-f6-M50.npz",
+     "PARTNER": "1"
+    }
+   },
+   {
+    "key": "slope-all-d3-f6-M50",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SLOPE_BASE": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "SLOPE_M": "50",
+     "PDHG_CKPT": "out:ckpt_slope-all-d3-f6-M50.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_slope-all-d3-f6-M50.npz",
+     "PARTNER": "1"
+    }
+   },
+   {
+    "key": "slope-all-d3-f6-scar6-3-j-M50",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SLOPE_BASE": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "SLOPE_M": "50",
+     "RECENCY": "6:3:j",
+     "PDHG_CKPT": "out:ckpt_slope-all-d3-f6-scar6-3-j-M50.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_slope-all-d3-f6-scar6-3-j-M50.npz",
+     "PARTNER": "1"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 220,
+  "hours": 24
+ }
+}

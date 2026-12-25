@@ -1,0 +1,56 @@
+{
+ "id": "strip-margin-all-d1",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [SG] Q.3 with the new factors) How much do windows outside G+ cost? The largest bonus mu per window outside G+ such that chi + mu * [outside] still has a certificate at eta0, G+'s cascade, dominoes, D_5, depth 1, on all windows: at eta0 = the core's own value 0.0133780 and at 0.02. mu > 0: every configuration has excess at most eta0 - mu * (frequency of outside windows). Genuine tori: at best about -0.05 per outside window relative to 0, so mu - eta0 is at most about 0.05.",
+ "params": {
+  "jobs": [
+   {
+    "key": "margin-d1-f5",
+    "depth": 1,
+    "script": "strip_domino.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "CASCADE": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "5",
+     "MARGIN": "0.0133782",
+     "MARGIN_T": "unit:data/Gplus_135_classes.json",
+     "PDHG_CKPT": "out:ckpt_margin-d1-f5.npz",
+     "PDHG_CKPT_EVERY": "1800"
+    }
+   },
+   {
+    "key": "margin-d1-f5-eta02",
+    "depth": 1,
+    "script": "strip_domino.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "CASCADE": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "5",
+     "MARGIN": "0.02",
+     "MARGIN_T": "unit:data/Gplus_135_classes.json",
+     "PDHG_CKPT": "out:ckpt_margin-d1-f5-eta02.npz",
+     "PDHG_CKPT_EVERY": "1800"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 17,
+  "hours": 6
+ }
+}

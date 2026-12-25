@@ -1,0 +1,17 @@
+{
+ "id": "lean-all-Bnd3",
+ "kind": "lean-blocks",
+ "why": "(2026-12-24, V.1) Kernel-check unit 200's export of unit 196's depth-3 certified bound (the 69's coupled cascade x split D_6 x memory across deaths 6:3:j, all 3 103 classes) and audit the axioms of StripRegular.period2_density_Bnd3: every period-2 configuration has phase-averaged density at most 1/2 + eta/2 (+ eps), eta = 72927/2^23 (density <= 0.504346788; Lean so far 0.506330520). 15 shards, 394 block files, 0.51 GB of source (43.6 M orbit edges on 2.86 M vertex representatives; pruning soundness 72 525 simulation states). implicit_bf CERTIFIED it in unit 200 (63 sweeps). Unit 190's blocks took 280-680 s and <= 13 GB each.",
+ "params": {
+  "manifest": "GolDensity/StripBnd3.manifest.json",
+  "jobs": 24,
+  "threads": 1
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 24,
+  "mem_gb": 480,
+  "hours": 24,
+  "image": "lean"
+ }
+}

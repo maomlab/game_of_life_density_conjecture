@@ -1,0 +1,54 @@
+{
+ "id": "strip-cascade-S69-G134-d4-run1",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [CA] I.3, after units 194 and 197) G's windows at depth 4 with the best memory across deaths: 6:3:run1 (unit 197: 0.0037372 at depth 3, against 0.0045789 for 6:1:none, 0.0054825 without). Unit 194: without memory ~0.0024, with 6:1:none 0.0004-0.0007 after 120 000 iterations, not settled. First 6:3:j (the exportable label, 1.17x), then 6:3:run1. Checkpointed. (Rerun with PARTNER=1, the partner filter: the same values on a smaller graph.)",
+ "params": {
+  "jobs": [
+   {
+    "key": "G-d4-f6-scar6-3-j",
+    "depth": 4,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:200000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "FORBID": "6",
+     "RECENCY": "6:3:j",
+     "PDHG_CKPT": "out:ckpt_G-d4-f6-scar6-3-j.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_G-d4-f6-scar6-3-j.npz",
+     "PARTNER": "1"
+    }
+   },
+   {
+    "key": "G-d4-f6-scar6-3-run1",
+    "depth": 4,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:200000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "FORBID": "6",
+     "RECENCY": "6:3:run1",
+     "PDHG_CKPT": "out:ckpt_G-d4-f6-scar6-3-run1.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_G-d4-f6-scar6-3-run1.npz",
+     "PARTNER": "1"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 300,
+  "hours": 36
+ }
+}

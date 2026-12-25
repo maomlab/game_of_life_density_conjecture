@@ -1,0 +1,2416 @@
+{
+ "id": "strip-split-grow6",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-25) States split where the dual breaks flip invariance with one more column, ranked by separated mass per added row, self-symmetric states included (search/strip_split.py, GROW).  From G+'s depth-1 cascade x D_6 (unit 256's r0, 4.9 M rows, 0.013377), 6 % more rows per round.",
+ "params": {
+  "jobs": [
+   {
+    "key": "split1",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:../strip-split-all-d1/edges_r0",
+     "out:../strip-split-all-d1/ckpt_r0.npz",
+     "out:split1.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r1",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r1.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r1",
+     "SAVE": "out:cert_r1.npz",
+     "SKEL_TABLE": "out:split1.npz",
+     "WARM": "out:../strip-split-all-d1/cert_r0.npz:1",
+     "WARM_EDGES": "out:../strip-split-all-d1/edges_r0",
+     "WARM_MU": "out:../strip-split-all-d1/ckpt_r0.npz"
+    }
+   },
+   {
+    "key": "split2",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r1",
+     "out:ckpt_r1.npz",
+     "out:split2.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r2",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r2.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r2",
+     "SAVE": "out:cert_r2.npz",
+     "SKEL_TABLE": "out:split2.npz",
+     "WARM": "out:cert_r1.npz:1",
+     "WARM_EDGES": "out:edges_r1",
+     "WARM_MU": "out:ckpt_r1.npz"
+    }
+   },
+   {
+    "key": "split3",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r2",
+     "out:ckpt_r2.npz",
+     "out:split3.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r3",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r3.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r3",
+     "SAVE": "out:cert_r3.npz",
+     "SKEL_TABLE": "out:split3.npz",
+     "WARM": "out:cert_r2.npz:1",
+     "WARM_EDGES": "out:edges_r2",
+     "WARM_MU": "out:ckpt_r2.npz"
+    }
+   },
+   {
+    "key": "split4",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r3",
+     "out:ckpt_r3.npz",
+     "out:split4.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r4",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r4.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r4",
+     "SAVE": "out:cert_r4.npz",
+     "SKEL_TABLE": "out:split4.npz",
+     "WARM": "out:cert_r3.npz:1",
+     "WARM_EDGES": "out:edges_r3",
+     "WARM_MU": "out:ckpt_r3.npz"
+    }
+   },
+   {
+    "key": "split5",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r4",
+     "out:ckpt_r4.npz",
+     "out:split5.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r5",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r5.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r5",
+     "SAVE": "out:cert_r5.npz",
+     "SKEL_TABLE": "out:split5.npz",
+     "WARM": "out:cert_r4.npz:1",
+     "WARM_EDGES": "out:edges_r4",
+     "WARM_MU": "out:ckpt_r4.npz"
+    }
+   },
+   {
+    "key": "split6",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r5",
+     "out:ckpt_r5.npz",
+     "out:split6.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r6",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r6.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r6",
+     "SAVE": "out:cert_r6.npz",
+     "SKEL_TABLE": "out:split6.npz",
+     "WARM": "out:cert_r5.npz:1",
+     "WARM_EDGES": "out:edges_r5",
+     "WARM_MU": "out:ckpt_r5.npz"
+    }
+   },
+   {
+    "key": "split7",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r6",
+     "out:ckpt_r6.npz",
+     "out:split7.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r7",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r7.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r7",
+     "SAVE": "out:cert_r7.npz",
+     "SKEL_TABLE": "out:split7.npz",
+     "WARM": "out:cert_r6.npz:1",
+     "WARM_EDGES": "out:edges_r6",
+     "WARM_MU": "out:ckpt_r6.npz"
+    }
+   },
+   {
+    "key": "split8",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r7",
+     "out:ckpt_r7.npz",
+     "out:split8.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r8",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r8.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r8",
+     "SAVE": "out:cert_r8.npz",
+     "SKEL_TABLE": "out:split8.npz",
+     "WARM": "out:cert_r7.npz:1",
+     "WARM_EDGES": "out:edges_r7",
+     "WARM_MU": "out:ckpt_r7.npz"
+    }
+   },
+   {
+    "key": "split9",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r8",
+     "out:ckpt_r8.npz",
+     "out:split9.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r9",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r9.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r9",
+     "SAVE": "out:cert_r9.npz",
+     "SKEL_TABLE": "out:split9.npz",
+     "WARM": "out:cert_r8.npz:1",
+     "WARM_EDGES": "out:edges_r8",
+     "WARM_MU": "out:ckpt_r8.npz"
+    }
+   },
+   {
+    "key": "split10",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r9",
+     "out:ckpt_r9.npz",
+     "out:split10.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r10",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r10.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r10",
+     "SAVE": "out:cert_r10.npz",
+     "SKEL_TABLE": "out:split10.npz",
+     "WARM": "out:cert_r9.npz:1",
+     "WARM_EDGES": "out:edges_r9",
+     "WARM_MU": "out:ckpt_r9.npz"
+    }
+   },
+   {
+    "key": "split11",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r10",
+     "out:ckpt_r10.npz",
+     "out:split11.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r11",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r11.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r11",
+     "SAVE": "out:cert_r11.npz",
+     "SKEL_TABLE": "out:split11.npz",
+     "WARM": "out:cert_r10.npz:1",
+     "WARM_EDGES": "out:edges_r10",
+     "WARM_MU": "out:ckpt_r10.npz"
+    }
+   },
+   {
+    "key": "split12",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r11",
+     "out:ckpt_r11.npz",
+     "out:split12.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r12",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r12.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r12",
+     "SAVE": "out:cert_r12.npz",
+     "SKEL_TABLE": "out:split12.npz",
+     "WARM": "out:cert_r11.npz:1",
+     "WARM_EDGES": "out:edges_r11",
+     "WARM_MU": "out:ckpt_r11.npz"
+    }
+   },
+   {
+    "key": "split13",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r12",
+     "out:ckpt_r12.npz",
+     "out:split13.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r13",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r13.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r13",
+     "SAVE": "out:cert_r13.npz",
+     "SKEL_TABLE": "out:split13.npz",
+     "WARM": "out:cert_r12.npz:1",
+     "WARM_EDGES": "out:edges_r12",
+     "WARM_MU": "out:ckpt_r12.npz"
+    }
+   },
+   {
+    "key": "split14",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r13",
+     "out:ckpt_r13.npz",
+     "out:split14.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r14",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r14.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r14",
+     "SAVE": "out:cert_r14.npz",
+     "SKEL_TABLE": "out:split14.npz",
+     "WARM": "out:cert_r13.npz:1",
+     "WARM_EDGES": "out:edges_r13",
+     "WARM_MU": "out:ckpt_r13.npz"
+    }
+   },
+   {
+    "key": "split15",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r14",
+     "out:ckpt_r14.npz",
+     "out:split15.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r15",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r15.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r15",
+     "SAVE": "out:cert_r15.npz",
+     "SKEL_TABLE": "out:split15.npz",
+     "WARM": "out:cert_r14.npz:1",
+     "WARM_EDGES": "out:edges_r14",
+     "WARM_MU": "out:ckpt_r14.npz"
+    }
+   },
+   {
+    "key": "split16",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r15",
+     "out:ckpt_r15.npz",
+     "out:split16.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r16",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r16.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r16",
+     "SAVE": "out:cert_r16.npz",
+     "SKEL_TABLE": "out:split16.npz",
+     "WARM": "out:cert_r15.npz:1",
+     "WARM_EDGES": "out:edges_r15",
+     "WARM_MU": "out:ckpt_r15.npz"
+    }
+   },
+   {
+    "key": "split17",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r16",
+     "out:ckpt_r16.npz",
+     "out:split17.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r17",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r17.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r17",
+     "SAVE": "out:cert_r17.npz",
+     "SKEL_TABLE": "out:split17.npz",
+     "WARM": "out:cert_r16.npz:1",
+     "WARM_EDGES": "out:edges_r16",
+     "WARM_MU": "out:ckpt_r16.npz"
+    }
+   },
+   {
+    "key": "split18",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r17",
+     "out:ckpt_r17.npz",
+     "out:split18.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r18",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r18.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r18",
+     "SAVE": "out:cert_r18.npz",
+     "SKEL_TABLE": "out:split18.npz",
+     "WARM": "out:cert_r17.npz:1",
+     "WARM_EDGES": "out:edges_r17",
+     "WARM_MU": "out:ckpt_r17.npz"
+    }
+   },
+   {
+    "key": "split19",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r18",
+     "out:ckpt_r18.npz",
+     "out:split19.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r19",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r19.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r19",
+     "SAVE": "out:cert_r19.npz",
+     "SKEL_TABLE": "out:split19.npz",
+     "WARM": "out:cert_r18.npz:1",
+     "WARM_EDGES": "out:edges_r18",
+     "WARM_MU": "out:ckpt_r18.npz"
+    }
+   },
+   {
+    "key": "split20",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r19",
+     "out:ckpt_r19.npz",
+     "out:split20.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r20",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r20.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r20",
+     "SAVE": "out:cert_r20.npz",
+     "SKEL_TABLE": "out:split20.npz",
+     "WARM": "out:cert_r19.npz:1",
+     "WARM_EDGES": "out:edges_r19",
+     "WARM_MU": "out:ckpt_r19.npz"
+    }
+   },
+   {
+    "key": "split21",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r20",
+     "out:ckpt_r20.npz",
+     "out:split21.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r21",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r21.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r21",
+     "SAVE": "out:cert_r21.npz",
+     "SKEL_TABLE": "out:split21.npz",
+     "WARM": "out:cert_r20.npz:1",
+     "WARM_EDGES": "out:edges_r20",
+     "WARM_MU": "out:ckpt_r20.npz"
+    }
+   },
+   {
+    "key": "split22",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r21",
+     "out:ckpt_r21.npz",
+     "out:split22.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r22",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r22.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r22",
+     "SAVE": "out:cert_r22.npz",
+     "SKEL_TABLE": "out:split22.npz",
+     "WARM": "out:cert_r21.npz:1",
+     "WARM_EDGES": "out:edges_r21",
+     "WARM_MU": "out:ckpt_r21.npz"
+    }
+   },
+   {
+    "key": "split23",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r22",
+     "out:ckpt_r22.npz",
+     "out:split23.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r23",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r23.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r23",
+     "SAVE": "out:cert_r23.npz",
+     "SKEL_TABLE": "out:split23.npz",
+     "WARM": "out:cert_r22.npz:1",
+     "WARM_EDGES": "out:edges_r22",
+     "WARM_MU": "out:ckpt_r22.npz"
+    }
+   },
+   {
+    "key": "split24",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r23",
+     "out:ckpt_r23.npz",
+     "out:split24.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r24",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r24.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r24",
+     "SAVE": "out:cert_r24.npz",
+     "SKEL_TABLE": "out:split24.npz",
+     "WARM": "out:cert_r23.npz:1",
+     "WARM_EDGES": "out:edges_r23",
+     "WARM_MU": "out:ckpt_r23.npz"
+    }
+   },
+   {
+    "key": "split25",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r24",
+     "out:ckpt_r24.npz",
+     "out:split25.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r25",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r25.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r25",
+     "SAVE": "out:cert_r25.npz",
+     "SKEL_TABLE": "out:split25.npz",
+     "WARM": "out:cert_r24.npz:1",
+     "WARM_EDGES": "out:edges_r24",
+     "WARM_MU": "out:ckpt_r24.npz"
+    }
+   },
+   {
+    "key": "split26",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r25",
+     "out:ckpt_r25.npz",
+     "out:split26.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r26",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r26.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r26",
+     "SAVE": "out:cert_r26.npz",
+     "SKEL_TABLE": "out:split26.npz",
+     "WARM": "out:cert_r25.npz:1",
+     "WARM_EDGES": "out:edges_r25",
+     "WARM_MU": "out:ckpt_r25.npz"
+    }
+   },
+   {
+    "key": "split27",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r26",
+     "out:ckpt_r26.npz",
+     "out:split27.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r27",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r27.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r27",
+     "SAVE": "out:cert_r27.npz",
+     "SKEL_TABLE": "out:split27.npz",
+     "WARM": "out:cert_r26.npz:1",
+     "WARM_EDGES": "out:edges_r26",
+     "WARM_MU": "out:ckpt_r26.npz"
+    }
+   },
+   {
+    "key": "split28",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r27",
+     "out:ckpt_r27.npz",
+     "out:split28.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r28",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r28.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r28",
+     "SAVE": "out:cert_r28.npz",
+     "SKEL_TABLE": "out:split28.npz",
+     "WARM": "out:cert_r27.npz:1",
+     "WARM_EDGES": "out:edges_r27",
+     "WARM_MU": "out:ckpt_r27.npz"
+    }
+   },
+   {
+    "key": "split29",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r28",
+     "out:ckpt_r28.npz",
+     "out:split29.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r29",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r29.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r29",
+     "SAVE": "out:cert_r29.npz",
+     "SKEL_TABLE": "out:split29.npz",
+     "WARM": "out:cert_r28.npz:1",
+     "WARM_EDGES": "out:edges_r28",
+     "WARM_MU": "out:ckpt_r28.npz"
+    }
+   },
+   {
+    "key": "split30",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r29",
+     "out:ckpt_r29.npz",
+     "out:split30.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r30",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r30.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r30",
+     "SAVE": "out:cert_r30.npz",
+     "SKEL_TABLE": "out:split30.npz",
+     "WARM": "out:cert_r29.npz:1",
+     "WARM_EDGES": "out:edges_r29",
+     "WARM_MU": "out:ckpt_r29.npz"
+    }
+   },
+   {
+    "key": "split31",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r30",
+     "out:ckpt_r30.npz",
+     "out:split31.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r31",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r31.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r31",
+     "SAVE": "out:cert_r31.npz",
+     "SKEL_TABLE": "out:split31.npz",
+     "WARM": "out:cert_r30.npz:1",
+     "WARM_EDGES": "out:edges_r30",
+     "WARM_MU": "out:ckpt_r30.npz"
+    }
+   },
+   {
+    "key": "split32",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r31",
+     "out:ckpt_r31.npz",
+     "out:split32.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r32",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r32.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r32",
+     "SAVE": "out:cert_r32.npz",
+     "SKEL_TABLE": "out:split32.npz",
+     "WARM": "out:cert_r31.npz:1",
+     "WARM_EDGES": "out:edges_r31",
+     "WARM_MU": "out:ckpt_r31.npz"
+    }
+   },
+   {
+    "key": "split33",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r32",
+     "out:ckpt_r32.npz",
+     "out:split33.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r33",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r33.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r33",
+     "SAVE": "out:cert_r33.npz",
+     "SKEL_TABLE": "out:split33.npz",
+     "WARM": "out:cert_r32.npz:1",
+     "WARM_EDGES": "out:edges_r32",
+     "WARM_MU": "out:ckpt_r32.npz"
+    }
+   },
+   {
+    "key": "split34",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r33",
+     "out:ckpt_r33.npz",
+     "out:split34.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r34",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r34.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r34",
+     "SAVE": "out:cert_r34.npz",
+     "SKEL_TABLE": "out:split34.npz",
+     "WARM": "out:cert_r33.npz:1",
+     "WARM_EDGES": "out:edges_r33",
+     "WARM_MU": "out:ckpt_r33.npz"
+    }
+   },
+   {
+    "key": "split35",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r34",
+     "out:ckpt_r34.npz",
+     "out:split35.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r35",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r35.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r35",
+     "SAVE": "out:cert_r35.npz",
+     "SKEL_TABLE": "out:split35.npz",
+     "WARM": "out:cert_r34.npz:1",
+     "WARM_EDGES": "out:edges_r34",
+     "WARM_MU": "out:ckpt_r34.npz"
+    }
+   },
+   {
+    "key": "split36",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r35",
+     "out:ckpt_r35.npz",
+     "out:split36.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r36",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r36.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r36",
+     "SAVE": "out:cert_r36.npz",
+     "SKEL_TABLE": "out:split36.npz",
+     "WARM": "out:cert_r35.npz:1",
+     "WARM_EDGES": "out:edges_r35",
+     "WARM_MU": "out:ckpt_r35.npz"
+    }
+   },
+   {
+    "key": "split37",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r36",
+     "out:ckpt_r36.npz",
+     "out:split37.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r37",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r37.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r37",
+     "SAVE": "out:cert_r37.npz",
+     "SKEL_TABLE": "out:split37.npz",
+     "WARM": "out:cert_r36.npz:1",
+     "WARM_EDGES": "out:edges_r36",
+     "WARM_MU": "out:ckpt_r36.npz"
+    }
+   },
+   {
+    "key": "split38",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r37",
+     "out:ckpt_r37.npz",
+     "out:split38.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r38",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r38.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r38",
+     "SAVE": "out:cert_r38.npz",
+     "SKEL_TABLE": "out:split38.npz",
+     "WARM": "out:cert_r37.npz:1",
+     "WARM_EDGES": "out:edges_r37",
+     "WARM_MU": "out:ckpt_r37.npz"
+    }
+   },
+   {
+    "key": "split39",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r38",
+     "out:ckpt_r38.npz",
+     "out:split39.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r39",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r39.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r39",
+     "SAVE": "out:cert_r39.npz",
+     "SKEL_TABLE": "out:split39.npz",
+     "WARM": "out:cert_r38.npz:1",
+     "WARM_EDGES": "out:edges_r38",
+     "WARM_MU": "out:ckpt_r38.npz"
+    }
+   },
+   {
+    "key": "split40",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r39",
+     "out:ckpt_r39.npz",
+     "out:split40.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r40",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r40.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r40",
+     "SAVE": "out:cert_r40.npz",
+     "SKEL_TABLE": "out:split40.npz",
+     "WARM": "out:cert_r39.npz:1",
+     "WARM_EDGES": "out:edges_r39",
+     "WARM_MU": "out:ckpt_r39.npz"
+    }
+   },
+   {
+    "key": "split41",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r40",
+     "out:ckpt_r40.npz",
+     "out:split41.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r41",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r41.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r41",
+     "SAVE": "out:cert_r41.npz",
+     "SKEL_TABLE": "out:split41.npz",
+     "WARM": "out:cert_r40.npz:1",
+     "WARM_EDGES": "out:edges_r40",
+     "WARM_MU": "out:ckpt_r40.npz"
+    }
+   },
+   {
+    "key": "split42",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r41",
+     "out:ckpt_r41.npz",
+     "out:split42.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r42",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r42.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r42",
+     "SAVE": "out:cert_r42.npz",
+     "SKEL_TABLE": "out:split42.npz",
+     "WARM": "out:cert_r41.npz:1",
+     "WARM_EDGES": "out:edges_r41",
+     "WARM_MU": "out:ckpt_r41.npz"
+    }
+   },
+   {
+    "key": "split43",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r42",
+     "out:ckpt_r42.npz",
+     "out:split43.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r43",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r43.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r43",
+     "SAVE": "out:cert_r43.npz",
+     "SKEL_TABLE": "out:split43.npz",
+     "WARM": "out:cert_r42.npz:1",
+     "WARM_EDGES": "out:edges_r42",
+     "WARM_MU": "out:ckpt_r42.npz"
+    }
+   },
+   {
+    "key": "split44",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r43",
+     "out:ckpt_r43.npz",
+     "out:split44.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r44",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r44.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r44",
+     "SAVE": "out:cert_r44.npz",
+     "SKEL_TABLE": "out:split44.npz",
+     "WARM": "out:cert_r43.npz:1",
+     "WARM_EDGES": "out:edges_r43",
+     "WARM_MU": "out:ckpt_r43.npz"
+    }
+   },
+   {
+    "key": "split45",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r44",
+     "out:ckpt_r44.npz",
+     "out:split45.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r45",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r45.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r45",
+     "SAVE": "out:cert_r45.npz",
+     "SKEL_TABLE": "out:split45.npz",
+     "WARM": "out:cert_r44.npz:1",
+     "WARM_EDGES": "out:edges_r44",
+     "WARM_MU": "out:ckpt_r44.npz"
+    }
+   },
+   {
+    "key": "split46",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r45",
+     "out:ckpt_r45.npz",
+     "out:split46.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r46",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r46.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r46",
+     "SAVE": "out:cert_r46.npz",
+     "SKEL_TABLE": "out:split46.npz",
+     "WARM": "out:cert_r45.npz:1",
+     "WARM_EDGES": "out:edges_r45",
+     "WARM_MU": "out:ckpt_r45.npz"
+    }
+   },
+   {
+    "key": "split47",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r46",
+     "out:ckpt_r46.npz",
+     "out:split47.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r47",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r47.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r47",
+     "SAVE": "out:cert_r47.npz",
+     "SKEL_TABLE": "out:split47.npz",
+     "WARM": "out:cert_r46.npz:1",
+     "WARM_EDGES": "out:edges_r46",
+     "WARM_MU": "out:ckpt_r46.npz"
+    }
+   },
+   {
+    "key": "split48",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r47",
+     "out:ckpt_r47.npz",
+     "out:split48.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r48",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r48.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r48",
+     "SAVE": "out:cert_r48.npz",
+     "SKEL_TABLE": "out:split48.npz",
+     "WARM": "out:cert_r47.npz:1",
+     "WARM_EDGES": "out:edges_r47",
+     "WARM_MU": "out:ckpt_r47.npz"
+    }
+   },
+   {
+    "key": "split49",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r48",
+     "out:ckpt_r48.npz",
+     "out:split49.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r49",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r49.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r49",
+     "SAVE": "out:cert_r49.npz",
+     "SKEL_TABLE": "out:split49.npz",
+     "WARM": "out:cert_r48.npz:1",
+     "WARM_EDGES": "out:edges_r48",
+     "WARM_MU": "out:ckpt_r48.npz"
+    }
+   },
+   {
+    "key": "split50",
+    "depth": 1,
+    "script": "strip_split.py",
+    "args": [
+     "out:edges_r49",
+     "out:ckpt_r49.npz",
+     "out:split50.npz",
+     "1000000",
+     "0.99",
+     "0.06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6"
+    }
+   },
+   {
+    "key": "r50",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_r50.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r50",
+     "SAVE": "out:cert_r50.npz",
+     "SKEL_TABLE": "out:split50.npz",
+     "WARM": "out:cert_r49.npz:1",
+     "WARM_EDGES": "out:edges_r49",
+     "WARM_MU": "out:ckpt_r49.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 100,
+  "hours": 12
+ }
+}

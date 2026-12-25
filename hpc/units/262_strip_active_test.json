@@ -1,0 +1,74 @@
+{
+ "id": "strip-active-test",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-25) Test of the active-set solver (search/strip_active_lp.py) on two rounds of unit 259 whose full solves are known: r12 0.006230 (9.1 M rows, 49 s with set-up) and r21 0.004814 (15.4 M rows).",
+ "params": {
+  "jobs": [
+   {
+    "key": "ar12",
+    "depth": 1,
+    "script": "strip_active_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "60",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_ar12.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:../strip-split-grow6/edges_r12",
+     "SAVE": "out:cert_ar12.npz",
+     "SKEL_TABLE": "out:../strip-split-grow6/split12.npz",
+     "WARM": "out:../strip-split-grow6/cert_r11.npz:1",
+     "WARM_EDGES": "out:../strip-split-grow6/edges_r11",
+     "WARM_MU": "out:../strip-split-grow6/ckpt_r11.npz"
+    }
+   },
+   {
+    "key": "ar21",
+    "depth": 1,
+    "script": "strip_active_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "60",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_ar21.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:../strip-split-grow6/edges_r21",
+     "SAVE": "out:cert_ar21.npz",
+     "SKEL_TABLE": "out:../strip-split-grow6/split21.npz",
+     "WARM": "out:../strip-split-grow6/cert_r20.npz:1",
+     "WARM_EDGES": "out:../strip-split-grow6/edges_r20",
+     "WARM_MU": "out:../strip-split-grow6/ckpt_r20.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 60,
+  "hours": 1
+ }
+}

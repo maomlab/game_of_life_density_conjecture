@@ -1,0 +1,23 @@
+{
+ "id": "strip-lean-export-Bnd5",
+ "kind": "strip-lean-export",
+ "why": "(2026-12-25, V.1; submit after unit 268 says CERTIFIED) The Lean export of unit 260's round 13: an explicit automaton grown by state splitting (275 862 states in split form, skel_table), all 3 103 classes, eta = 2247/2^20, density <= 0.501071453; coupled orbit checker, pruning soundness, theorem period2_density_Bnd5. 80.1 M orbit edges, less than unit 253's 91 M.",
+ "params": {
+  "name": "Bnd5",
+  "classes": "hpc/units/data/all_admissible_3103.json",
+  "cert": "runs:strip-split-g12r13-lean-form/bound.npz",
+  "cascade_classes": "hpc/units/data/Gplus_135_classes.json",
+  "skel_table": "runs:tables/g12r13_split.npz",
+  "sym": true,
+  "stream": true,
+  "all_adm": true,
+  "depth": 1,
+  "threads": 32
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 32,
+  "mem_gb": 120,
+  "hours": 2
+ }
+}

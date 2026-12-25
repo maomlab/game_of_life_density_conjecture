@@ -1,0 +1,80 @@
+{
+ "id": "strip-implicit-all-d4-bound",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-25, V.1) A proved bound from the truncated depth-4 cascade: all 3 103 classes, skeleton = X's cascade (G+ and 47 classes) at depths 1-4 remembering only the run prefixes listed in data/X47_d4_keep.npz (grown by unit 244's rounds), times D_6 in the split form that the Lean soundness proof needs. A long solve, the exact bound on the folded graph, the certificate in the export's format, and the independent checker on the unfolded product. Unit 244 gave 0.0063 (primal) - 0.0069 (dual) after its round 3, i.e. density <= about 0.5034; Lean so far 0.504346788. Then a strip-lean-export unit with cascade_keep.",
+ "params": {
+  "jobs": [
+   {
+    "key": "solve",
+    "depth": 4,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "4"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "6",
+     "FORBID_SPLIT": "1",
+     "CASCADE_KEEP": "unit:data/X47_d4_keep.npz",
+     "LOG2CAP": "28",
+     "EDGES": "out:edges",
+     "TOL": "1e-5",
+     "MAXIT": "200000",
+     "DTYPE": "f8",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "2e-5",
+     "CKPT": "out:ckpt.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert.npz"
+    }
+   },
+   {
+    "key": "exact",
+    "depth": 4,
+    "script": "strip_implicit_cert.py",
+    "args": [
+     "4",
+     "out:cert.npz"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "6",
+     "FORBID_SPLIT": "1",
+     "CASCADE_KEEP": "unit:data/X47_d4_keep.npz",
+     "LOG2CAP": "28",
+     "EDGES": "out:edges",
+     "STEP": "2e-6",
+     "MAXSW": "2000",
+     "OUT": "out:exact.npz",
+     "XD_OUT": "out:bound.npz"
+    }
+   },
+   {
+    "key": "check",
+    "depth": 4,
+    "script": "strip_bf_implicit.py",
+    "args": [
+     "-",
+     "out:bound.npz",
+     "5000"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "CASCADE_KEEP": "unit:data/X47_d4_keep.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 100,
+  "hours": 8
+ }
+}

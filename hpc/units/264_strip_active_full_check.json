@@ -1,0 +1,35 @@
+{
+ "id": "strip-active-full-check",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-25) How far are the potentials of the active refinement (unit 263, round 5: 330 255 states, restricted value 0.0021) from holding on all rows of their automaton? Builds the whole step graph and finds the smallest eta for which these potentials are a certificate (exact integers).",
+ "params": {
+  "jobs": [
+   {
+    "key": "full5",
+    "depth": 1,
+    "script": "strip_implicit_cert.py",
+    "args": [
+     "1",
+     "out:../strip-active-refine/act/cert_5.npz"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "SKEL_TABLE": "out:../strip-active-refine/act/table_5.npz",
+     "EDGES": "out:edges_5",
+     "LOG2CAP": "30",
+     "STEP": "1e-4",
+     "MAXSW": "1500"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 32,
+  "mem_gb": 250,
+  "hours": 4
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "id": "strip-implicit-all-skel2",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24) Information across outside windows. In G+'s cascade every outside window restarts all runs. A second, shallower cascade of a larger class set (G+ plus the 47 or 216 outside classes that carry half or 90 % of the outside dual mass of unit 222) beside it does not restart there. All windows, depth 2, D_6, window coupling: 0.01018 without it, 0.0093178 on G+ alone. 81.7 M rows (47 classes, depth 1), 188.6 M (216, depth 1).",
+ "params": {
+  "jobs": [
+   {
+    "key": "d2-X47j1",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL2_CLASSES": "unit:data/Gplus_dualX47.json",
+     "SKEL2_DEPTH": "1",
+     "FORBID": "6",
+     "TOL": "5e-6",
+     "MAXIT": "50000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "CKPT": "out:ckpt_d2-X47j1.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_d2-X47j1.npz",
+     "LOG_EVERY": "300"
+    }
+   },
+   {
+    "key": "d2-X216j1",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL2_CLASSES": "unit:data/Gplus_dualX216.json",
+     "SKEL2_DEPTH": "1",
+     "FORBID": "6",
+     "TOL": "5e-6",
+     "MAXIT": "50000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "CKPT": "out:ckpt_d2-X216j1.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_d2-X216j1.npz",
+     "LOG_EVERY": "300"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 60,
+  "hours": 12
+ }
+}

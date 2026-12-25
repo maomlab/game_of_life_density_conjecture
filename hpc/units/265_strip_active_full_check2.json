@@ -1,0 +1,55 @@
+{
+ "id": "strip-active-full-check2",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-25) Redo of unit 264, which was void: the certificates of unit 263 carry no h, so the check started from h = 0 with an early stop meant for warm starts and gave up at every eta after one sweep. Now without the early stop. For the automata of rounds 5 (restricted value 0.0021) and 7 (restricted value 0): the number of rows of the whole step graph, and the smallest eta for which the restricted potentials hold on all of them.",
+ "params": {
+  "jobs": [
+   {
+    "key": "cold5",
+    "depth": 1,
+    "script": "strip_implicit_cert.py",
+    "args": [
+     "1",
+     "out:../strip-active-refine/act/cert_5.npz"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "LOG2CAP": "31",
+     "STEP": "1e-3",
+     "MAXSW": "600",
+     "SKEL_TABLE": "out:../strip-active-refine/act/table_5.npz",
+     "EDGES": "out:edges_5"
+    }
+   },
+   {
+    "key": "cold7",
+    "depth": 1,
+    "script": "strip_implicit_cert.py",
+    "args": [
+     "1",
+     "out:../strip-active-refine/act/cert_7.npz"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "LOG2CAP": "31",
+     "STEP": "1e-3",
+     "MAXSW": "600",
+     "SKEL_TABLE": "out:../strip-active-refine/act/table_7.npz",
+     "EDGES": "out:edges_7"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 48,
+  "mem_gb": 400,
+  "hours": 6
+ }
+}

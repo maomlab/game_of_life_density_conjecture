@@ -1,0 +1,66 @@
+{
+ "id": "strip-implicit-all-cost",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-25) The cost-counting skeleton (search/strip_weighted_skel.py) on all windows at depth 2, D_6, window coupling: beside G+'s cascade, a depth-1 automaton that keeps the rows above needing the fewest windows outside G+, so that an outside window does not erase the run. 33.7 M rows with cap 0. References at depth 2: G+'s cascade alone 0.01018 (14.7 M rows), the cascade of X = G+ + 47 classes 0.00923-0.0093 (37.1 M), G+'s own windows 0.0093178.",
+ "params": {
+  "jobs": [
+   {
+    "key": "d2-GG-cost0",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "60000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "LOG_EVERY": "120",
+     "OMEGA0": "3e-4",
+     "OMEGA_MIN": "3e-5",
+     "SAVE": "out:cert_d2-GG-cost0.npz",
+     "CKPT": "out:ckpt_d2-GG-cost0.npz",
+     "CKPT_EVERY": "1800",
+     "COST_CLASSES": "unit:data/Gplus_135_classes.json",
+     "COST_CAP": "0"
+    }
+   },
+   {
+    "key": "d2-GG-cost0X",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "1e-5",
+     "MAXIT": "60000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "LOG_EVERY": "120",
+     "OMEGA0": "3e-4",
+     "OMEGA_MIN": "3e-5",
+     "SAVE": "out:cert_d2-GG-cost0X.npz",
+     "CKPT": "out:ckpt_d2-GG-cost0X.npz",
+     "CKPT_EVERY": "1800",
+     "COST_CLASSES": "unit:data/Gplus_dualX47.json",
+     "COST_CAP": "0"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 60,
+  "hours": 4
+ }
+}

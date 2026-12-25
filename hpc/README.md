@@ -8,7 +8,40 @@ Nothing is submitted automatically: you generate a job script, read it, and subm
 What each unit is for and in what order to submit them is in the next sections. How to set
 up, run, and bring results back starts at "One-time setup".
 
-## Status and what to do next (2026-12-11)
+## Current status (2026-12-25)
+
+`ROADMAP.md` section 6 has the table of current units and what each decides (`193`-`272`); item 14 of its section 5 is
+the plan they serve. New unit options since `198`:
+
+* kind `strip-coupled-eta`: `SEA_CLASSES=T.json` (value of the background T inside the product of `BASE_CLASSES`),
+  `SLOPE_BASE=T.json SLOPE_M=M` (defect slope), `SUFFIX=1 [SUFFIX_X=1]` (live-suffix restarts), `LOOKAHEAD=M` with
+  `RECENCY` (columns until the next restart);
+  `PARTNER=1` (drop cycle edges without a partner strip above or below: same value, 4x fewer rows on G, 37x on the 69);
+* kind `strip-coupled-eta` with `"script": "strip_domino.py"`: the domino coupling (`SYM=1` folds it);
+* kind `strip-union`: `sea_classes` (an exact eta = 0 certificate, or a clean stop, for the background only).
+
+State splitting (2026-12-25, the current main line; units `256`-`272`):
+
+* `search/strip_implicit_lp.py`: the matrix-free folded LP on the GPU; `SKEL_TABLE=x.npz` runs it on an explicit automaton, `WARM`, `WARM_EDGES`,
+  `WARM_MU` start it from a coarser solved point (`LIFT_STEPS=n` when n split rounds lie between them).
+* `search/strip_split.py` (with `csrc/orbit_defect.c`): splits the states where the dual breaks flip invariance. `search/make_split_unit.py`
+  writes a unit that alternates the two (`grow=` rows added per round, `gpus=`).
+* `search/strip_implicit_cert.py`: the exact bound from a solved point (`LOG2Q`, `STEP`, `XD_OUT`); `search/strip_bf_implicit.py` with the same
+  `SKEL_TABLE` checks it independently.
+* To Lean: `search/strip_table_split.py` (split form of the table), the exact bound with `LOG2Q=23 FORBID_SPLIT=1`, the independent check, a
+  `strip-lean-export` unit with `skel_table`, a `lean-blocks` unit with `"local": true`. Units `268`-`271` are the example.
+* `lean-blocks` with `"local": true` copies what it needs to the node's `/tmp` and copies finished modules back. Use it always on this cluster: over NFS
+  the opens of Mathlib files make blocks ten times slower, and two Lean units at once stall.
+* Tried and closed: `strip_marked.py` (marked strips), `strip_refine.py` and `make_loop_unit.py` (refinement by frequency), `strip_active_lp.py` and
+  `strip_active_refine.py` (active rows only: the values are lower bounds that mean nothing for all rows).
+
+`data/G134_classes.json` holds only 68 of the 69 classes of `data/S69_classes.json`: `0x09d4e` is not in G. Use
+`data/Gplus_135_classes.json` when a run should contain the whole core.
+
+`submit.py --submit --max-hours H --nice N` submits directly. The partition `maom-h200` is one node (4 H200, 192 CPUs,
+1.5 TB), so the memory requests of the units running together must stay below 1.5 TB.
+
+## Status as of 2026-12-11
 
 The source is the `runs/` sync of 2026-12-10 (units `72`, `93` and `94` ingested) and the local work
 since; `ROADMAP.md` has the mathematics. **The main line is the A3 sector theorem (ROADMAP S.6).**

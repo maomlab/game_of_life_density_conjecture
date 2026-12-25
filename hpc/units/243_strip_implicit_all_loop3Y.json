@@ -1,0 +1,581 @@
+{
+ "id": "strip-implicit-all-loop3Y",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-25) The truncated-cascade loop on all windows at depth 3 with the 351-class set Y (G+ + 216 outside classes), depth 1 listed too. The full cascade of Y is out of reach (1.04e9 rows at depth 2 already); truncated it starts at 31 M rows, with the prefixes seen in the dual of round 1 of unit 242 (X's classes, 0.0077-0.0082). Does the value go below X's (0.0063-0.0075, unit 238) towards G+'s own 0.0033?",
+ "params": {
+  "jobs": [
+   {
+    "key": "r0",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX216.json",
+     "FORBID": "6",
+     "CASCADE_KEEP": "out:../keep/Y3from_r1_3e-06.npz",
+     "TOL": "3e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "2e-5",
+     "CKPT": "out:ckpt_r0.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r0",
+     "SAVE": "out:cert_r0.npz"
+    }
+   },
+   {
+    "key": "refine0",
+    "depth": 3,
+    "script": "strip_refine.py",
+    "args": [
+     "out:edges_r0",
+     "out:ckpt_r0.npz",
+     "out:keep1",
+     "2e-06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "NEW_CLASSES": "unit:data/Gplus_dualX216.json",
+     "NEW_DEPTH": "3",
+     "WALKERS": "100000",
+     "STEPS": "80",
+     "BURN": "80",
+     "SEED": "0",
+     "LIST_FROM": "1",
+     "UNION": "out:../keep/Y3from_r1_3e-06.npz"
+    }
+   },
+   {
+    "key": "r1",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX216.json",
+     "FORBID": "6",
+     "CASCADE_KEEP": "out:keep1_2e-06.npz",
+     "TOL": "3e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "2e-5",
+     "CKPT": "out:ckpt_r1.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r1",
+     "SAVE": "out:cert_r1.npz"
+    }
+   },
+   {
+    "key": "refine1",
+    "depth": 3,
+    "script": "strip_refine.py",
+    "args": [
+     "out:edges_r1",
+     "out:ckpt_r1.npz",
+     "out:keep2",
+     "2e-06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "NEW_CLASSES": "unit:data/Gplus_dualX216.json",
+     "NEW_DEPTH": "3",
+     "WALKERS": "100000",
+     "STEPS": "80",
+     "BURN": "80",
+     "SEED": "1",
+     "LIST_FROM": "1",
+     "UNION": "out:keep1_2e-06.npz"
+    }
+   },
+   {
+    "key": "r2",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX216.json",
+     "FORBID": "6",
+     "CASCADE_KEEP": "out:keep2_2e-06.npz",
+     "TOL": "3e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "2e-5",
+     "CKPT": "out:ckpt_r2.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r2",
+     "SAVE": "out:cert_r2.npz"
+    }
+   },
+   {
+    "key": "refine2",
+    "depth": 3,
+    "script": "strip_refine.py",
+    "args": [
+     "out:edges_r2",
+     "out:ckpt_r2.npz",
+     "out:keep3",
+     "2e-06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "NEW_CLASSES": "unit:data/Gplus_dualX216.json",
+     "NEW_DEPTH": "3",
+     "WALKERS": "100000",
+     "STEPS": "80",
+     "BURN": "80",
+     "SEED": "2",
+     "LIST_FROM": "1",
+     "UNION": "out:keep2_2e-06.npz"
+    }
+   },
+   {
+    "key": "r3",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX216.json",
+     "FORBID": "6",
+     "CASCADE_KEEP": "out:keep3_2e-06.npz",
+     "TOL": "3e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "2e-5",
+     "CKPT": "out:ckpt_r3.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r3",
+     "SAVE": "out:cert_r3.npz"
+    }
+   },
+   {
+    "key": "refine3",
+    "depth": 3,
+    "script": "strip_refine.py",
+    "args": [
+     "out:edges_r3",
+     "out:ckpt_r3.npz",
+     "out:keep4",
+     "2e-06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "NEW_CLASSES": "unit:data/Gplus_dualX216.json",
+     "NEW_DEPTH": "3",
+     "WALKERS": "100000",
+     "STEPS": "80",
+     "BURN": "80",
+     "SEED": "3",
+     "LIST_FROM": "1",
+     "UNION": "out:keep3_2e-06.npz"
+    }
+   },
+   {
+    "key": "r4",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX216.json",
+     "FORBID": "6",
+     "CASCADE_KEEP": "out:keep4_2e-06.npz",
+     "TOL": "3e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "2e-5",
+     "CKPT": "out:ckpt_r4.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r4",
+     "SAVE": "out:cert_r4.npz"
+    }
+   },
+   {
+    "key": "refine4",
+    "depth": 3,
+    "script": "strip_refine.py",
+    "args": [
+     "out:edges_r4",
+     "out:ckpt_r4.npz",
+     "out:keep5",
+     "2e-06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "NEW_CLASSES": "unit:data/Gplus_dualX216.json",
+     "NEW_DEPTH": "3",
+     "WALKERS": "100000",
+     "STEPS": "80",
+     "BURN": "80",
+     "SEED": "4",
+     "LIST_FROM": "1",
+     "UNION": "out:keep4_2e-06.npz"
+    }
+   },
+   {
+    "key": "r5",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX216.json",
+     "FORBID": "6",
+     "CASCADE_KEEP": "out:keep5_2e-06.npz",
+     "TOL": "3e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "2e-5",
+     "CKPT": "out:ckpt_r5.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r5",
+     "SAVE": "out:cert_r5.npz"
+    }
+   },
+   {
+    "key": "refine5",
+    "depth": 3,
+    "script": "strip_refine.py",
+    "args": [
+     "out:edges_r5",
+     "out:ckpt_r5.npz",
+     "out:keep6",
+     "2e-06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "NEW_CLASSES": "unit:data/Gplus_dualX216.json",
+     "NEW_DEPTH": "3",
+     "WALKERS": "100000",
+     "STEPS": "80",
+     "BURN": "80",
+     "SEED": "5",
+     "LIST_FROM": "1",
+     "UNION": "out:keep5_2e-06.npz"
+    }
+   },
+   {
+    "key": "r6",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX216.json",
+     "FORBID": "6",
+     "CASCADE_KEEP": "out:keep6_2e-06.npz",
+     "TOL": "3e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "2e-5",
+     "CKPT": "out:ckpt_r6.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r6",
+     "SAVE": "out:cert_r6.npz"
+    }
+   },
+   {
+    "key": "refine6",
+    "depth": 3,
+    "script": "strip_refine.py",
+    "args": [
+     "out:edges_r6",
+     "out:ckpt_r6.npz",
+     "out:keep7",
+     "2e-06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "NEW_CLASSES": "unit:data/Gplus_dualX216.json",
+     "NEW_DEPTH": "3",
+     "WALKERS": "100000",
+     "STEPS": "80",
+     "BURN": "80",
+     "SEED": "6",
+     "LIST_FROM": "1",
+     "UNION": "out:keep6_2e-06.npz"
+    }
+   },
+   {
+    "key": "r7",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX216.json",
+     "FORBID": "6",
+     "CASCADE_KEEP": "out:keep7_2e-06.npz",
+     "TOL": "3e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "2e-5",
+     "CKPT": "out:ckpt_r7.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r7",
+     "SAVE": "out:cert_r7.npz"
+    }
+   },
+   {
+    "key": "refine7",
+    "depth": 3,
+    "script": "strip_refine.py",
+    "args": [
+     "out:edges_r7",
+     "out:ckpt_r7.npz",
+     "out:keep8",
+     "2e-06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "NEW_CLASSES": "unit:data/Gplus_dualX216.json",
+     "NEW_DEPTH": "3",
+     "WALKERS": "100000",
+     "STEPS": "80",
+     "BURN": "80",
+     "SEED": "7",
+     "LIST_FROM": "1",
+     "UNION": "out:keep7_2e-06.npz"
+    }
+   },
+   {
+    "key": "r8",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX216.json",
+     "FORBID": "6",
+     "CASCADE_KEEP": "out:keep8_2e-06.npz",
+     "TOL": "3e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "2e-5",
+     "CKPT": "out:ckpt_r8.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r8",
+     "SAVE": "out:cert_r8.npz"
+    }
+   },
+   {
+    "key": "refine8",
+    "depth": 3,
+    "script": "strip_refine.py",
+    "args": [
+     "out:edges_r8",
+     "out:ckpt_r8.npz",
+     "out:keep9",
+     "2e-06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "NEW_CLASSES": "unit:data/Gplus_dualX216.json",
+     "NEW_DEPTH": "3",
+     "WALKERS": "100000",
+     "STEPS": "80",
+     "BURN": "80",
+     "SEED": "8",
+     "LIST_FROM": "1",
+     "UNION": "out:keep8_2e-06.npz"
+    }
+   },
+   {
+    "key": "r9",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX216.json",
+     "FORBID": "6",
+     "CASCADE_KEEP": "out:keep9_2e-06.npz",
+     "TOL": "3e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "2e-5",
+     "CKPT": "out:ckpt_r9.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r9",
+     "SAVE": "out:cert_r9.npz"
+    }
+   },
+   {
+    "key": "refine9",
+    "depth": 3,
+    "script": "strip_refine.py",
+    "args": [
+     "out:edges_r9",
+     "out:ckpt_r9.npz",
+     "out:keep10",
+     "2e-06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "NEW_CLASSES": "unit:data/Gplus_dualX216.json",
+     "NEW_DEPTH": "3",
+     "WALKERS": "100000",
+     "STEPS": "80",
+     "BURN": "80",
+     "SEED": "9",
+     "LIST_FROM": "1",
+     "UNION": "out:keep9_2e-06.npz"
+    }
+   },
+   {
+    "key": "r10",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX216.json",
+     "FORBID": "6",
+     "CASCADE_KEEP": "out:keep10_2e-06.npz",
+     "TOL": "3e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "2e-5",
+     "CKPT": "out:ckpt_r10.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r10",
+     "SAVE": "out:cert_r10.npz"
+    }
+   },
+   {
+    "key": "refine10",
+    "depth": 3,
+    "script": "strip_refine.py",
+    "args": [
+     "out:edges_r10",
+     "out:ckpt_r10.npz",
+     "out:keep11",
+     "2e-06"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "NEW_CLASSES": "unit:data/Gplus_dualX216.json",
+     "NEW_DEPTH": "3",
+     "WALKERS": "100000",
+     "STEPS": "80",
+     "BURN": "80",
+     "SEED": "10",
+     "LIST_FROM": "1",
+     "UNION": "out:keep10_2e-06.npz"
+    }
+   },
+   {
+    "key": "r11",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX216.json",
+     "FORBID": "6",
+     "CASCADE_KEEP": "out:keep11_2e-06.npz",
+     "TOL": "3e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "27",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "2e-5",
+     "CKPT": "out:ckpt_r11.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_r11",
+     "SAVE": "out:cert_r11.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 60,
+  "hours": 8
+ }
+}

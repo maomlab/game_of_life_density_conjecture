@@ -1,0 +1,92 @@
+{
+ "id": "strip-domino-G-all",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [CA] Y.2 / [SG] U.1-U.2) Domino coupling (search/strip_domino.py): 3 x 4 blocks along a strip and 4 x 3 blocks across two strips are equally frequent after a quarter turn, with the middle row pair's skeleton state matched. A strict refinement of the window coupling, and its consistency filter (sound: every edge used with positive frequency has partners) shrinks the graph: G's windows at depth 3 with D_6, 9.7 M cycle edges -> 1.7 M; the 69's own at depth 3, 5.5 M -> 0.15 M. Local values (IPM): G, depth 1, D_5: 1/54 -> 0.0155039 (64 % of the gap to 2/145) without any memory; the 69, depth 2: 0.0109409 -> 0.0107527. Here: G at depths 2 and 3 without memory (window coupling 0.0109289, 0.0054825), all windows at depth 1 with D_5 (1/54) and depth 2 with D_6 (0.0114569). The runs with memory are in unit 217 on G+, which contains the whole core.",
+ "params": {
+  "jobs": [
+   {
+    "key": "dom-G-d2-f5",
+    "depth": 2,
+    "script": "strip_domino.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "DUAL_CLASSES": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "FORBID": "5",
+     "PDHG_CKPT": "out:ckpt_dom-G-d2-f5.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "SYM": "1"
+    }
+   },
+   {
+    "key": "dom-G-d3-f6",
+    "depth": 3,
+    "script": "strip_domino.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "DUAL_CLASSES": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_dom-G-d3-f6.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "SYM": "1"
+    }
+   },
+   {
+    "key": "dom-all-d1-f5",
+    "depth": 1,
+    "script": "strip_domino.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "DUAL_CLASSES": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "5",
+     "PDHG_CKPT": "out:ckpt_dom-all-d1-f5.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "SYM": "1"
+    }
+   },
+   {
+    "key": "dom-all-d2-f6",
+    "depth": 2,
+    "script": "strip_domino.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "DUAL_CLASSES": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_dom-all-d2-f6.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "SYM": "1"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 12,
+  "mem_gb": 120,
+  "hours": 24
+ }
+}

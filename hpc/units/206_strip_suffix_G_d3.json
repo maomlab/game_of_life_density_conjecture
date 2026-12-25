@@ -1,0 +1,73 @@
+{
+ "id": "strip-suffix-G-d3",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [SG] N.1) Restarts from the longest live suffix (search/strip_suffix_skel.py: the full thread chain, no cap; 220 690 states at depth 3 on every window set against the cascade's 34 135) on G's windows at depth 3 with D_6. At depth 1 it is worse alone than the cascade (1/50 against 0.0186657): the moment of a restart is information that the chain does not carry, so it is not a refinement. Jobs: alone; side by side with the cascade (SUFFIX_X=1), which refines it. References (cascade): none 0.0054825, 6:1:none 0.0045789, 6:3:j 0.0043127, 6:3:run1 0.0037372; own 0.0032255. Keep if the product is below 0.0037. (Rerun with PARTNER=1, the partner filter: the same values on a smaller graph.)",
+ "params": {
+  "jobs": [
+   {
+    "key": "G-d3-f6-suffix",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:200000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "FORBID": "6",
+     "SUFFIX": "1",
+     "PDHG_CKPT": "out:ckpt_G-d3-f6-suffix.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_G-d3-f6-suffix.npz",
+     "PARTNER": "1"
+    }
+   },
+   {
+    "key": "G-d3-f6-suffix-x-cascade",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:200000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "FORBID": "6",
+     "SUFFIX": "1",
+     "SUFFIX_X": "1",
+     "PDHG_CKPT": "out:ckpt_G-d3-f6-suffix-x-cascade.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_G-d3-f6-suffix-x-cascade.npz",
+     "PARTNER": "1"
+    }
+   },
+   {
+    "key": "G-d3-f6-suffix-x-cascade-6-3-j",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:200000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "FORBID": "6",
+     "SUFFIX": "1",
+     "SUFFIX_X": "1",
+     "RECENCY": "6:3:j",
+     "PDHG_CKPT": "out:ckpt_G-d3-f6-suffix-x-cascade-6-3-j.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_G-d3-f6-suffix-x-cascade-6-3-j.npz",
+     "PARTNER": "1"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 200,
+  "hours": 24
+ }
+}

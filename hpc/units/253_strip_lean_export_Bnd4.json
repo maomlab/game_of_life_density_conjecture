@@ -1,0 +1,23 @@
+{
+ "id": "strip-lean-export-Bnd4",
+ "kind": "strip-lean-export",
+ "why": "(2026-12-25, V.1; submit after unit 255 (248 rounded to 2^-23) has written bound.npz and its check job says CERTIFIED) The Lean export of unit 248's depth-4 bound: X's cascade (182 classes) at depths 1-4 truncated to the run lists data/X47_d4_keep.npz, x split D_6, all 3 103 classes; coupled orbit checker, pruning soundness, theorem period2_density_Bnd4. About 91 M orbit edges, twice unit 200.",
+ "params": {
+  "name": "Bnd4",
+  "classes": "hpc/units/data/all_admissible_3103.json",
+  "cert": "runs:strip-implicit-all-d4-bound-q23/bound.npz",
+  "cascade_classes": "hpc/units/data/Gplus_dualX47.json",
+  "sym": true,
+  "stream": true,
+  "all_adm": true,
+  "depth": 4,
+  "threads": 32,
+  "cascade_keep": "hpc/units/data/X47_d4_keep.npz"
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 32,
+  "mem_gb": 400,
+  "hours": 24
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "id": "strip-sea-all-d4",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [SG] Q.1) The sea of the 69 inside the ALL-window product at depth 4 with D_6: a lower bound for every all-window depth-4 run with this core and pruning, whatever memory it uses ([SG cor:seainv]), so it must be 0 before unit 199 or any all-window depth-4 run makes sense. The sea grows with the window set: at depth 3 it is 0.0024721 inside G's product (unit 201) and 0.0032835 inside the all-window product (unit 202). Built with the new EMIT option of csrc/product_build.c (every vertex is explored, only edges reading core windows are stored). First, depth 3 with D_7: does wider pruning remove those pairs of runs? (Rerun with PARTNER=1, the partner filter: the same values on a smaller graph.)",
+ "params": {
+  "jobs": [
+   {
+    "key": "sea-all-d3-f7-T69",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "7",
+     "SEA_CLASSES": "unit:data/S69_classes.json",
+     "PDHG_CKPT": "out:ckpt_sea-all-d3-f7-T69.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_sea-all-d3-f7-T69.npz",
+     "PARTNER": "1"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 200,
+  "hours": 24
+ }
+}

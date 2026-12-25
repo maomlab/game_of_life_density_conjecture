@@ -1,0 +1,52 @@
+{
+ "id": "strip-sea-S69-G-d34",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [SG] Q.1) The sea value of the 69 inside G's product (SEA_CLASSES: the cycles all of whose windows are in the 69, with the pairs of runs that strips of G reach). The 69's coupled cascade x D_6, depth 3 (own 0.0032255; bounded above by 0.0037372, unit 197) and depth 4 (own 0). [SG prop:seainv]: memory across deaths cannot change it, so a positive value at depth 4 explains units 167, 181, 187 and closes every depth-4 attempt with this core; zero says the bursts carry the excess of unit 194.",
+ "params": {
+  "jobs": [
+   {
+    "key": "sea-G-d3-f6",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:200000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "SEA_CLASSES": "unit:data/S69_classes.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_sea-G-d3-f6.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_sea-G-d3-f6.npz"
+    }
+   },
+   {
+    "key": "sea-G-d4-f6",
+    "depth": 4,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:200000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "SEA_CLASSES": "unit:data/S69_classes.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_sea-G-d4-f6.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_sea-G-d4-f6.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 200,
+  "hours": 12
+ }
+}

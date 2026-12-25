@@ -1,0 +1,33 @@
+{
+ "id": "strip-Gplus-d4-f6-scar63j-exact",
+ "kind": "strip-union",
+ "why": "(2026-12-24, [SG] N.1') The exact eta = 0 attempt on G+ (135 classes = G + 0x09d4e, so the whole core) at depth 4 with the 69's coupled cascade x split D_6 x memory 6:3:j. The all-window sea is 0 at depth 4 (unit 213), and the floating run on G with 6:3:j (unit 204) is at 0.00008 (primal) / 0.00026 (dual) after 46 000 iterations and still falling. A zero means that every strip over the ground-state classes and the core is handled exactly, bursts included; the first theorem of that kind for a set that contains both. A clean stop (eps3_stop_slack) means no zero with this memory.",
+ "params": {
+  "base_classes": "hpc/units/data/Gplus_135_classes.json",
+  "base_cert": "results/local/S69_depth4_exact_certificate.npz",
+  "group": "",
+  "name": "cascade_S69_Gplus_d4_f6_scar63j_cpl",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "eps3": true,
+  "lean_fold": true,
+  "depth": 4,
+  "cascade_classes": "hpc/units/data/S69_classes.json",
+  "couple": true,
+  "forbid": 6,
+  "eps3_stop_slack": 0.02,
+  "forbid_split": true,
+  "recency": "6:3:j"
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 240,
+  "hours": 12
+ }
+}

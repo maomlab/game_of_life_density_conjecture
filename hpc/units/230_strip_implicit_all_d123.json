@@ -1,0 +1,100 @@
+{
+ "id": "strip-implicit-all-d123",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24) The matrix-free window-coupled LP (search/strip_implicit_lp.py: rows generated modulo the symmetries by csrc/implicit_orbits.c, 20 bytes of indices per row on the GPU) on all windows with G+'s cascade: depth 1 as a check (known 0.0142495), depth 2 in double and single precision (known 0.00965-0.0103), depth 3 (new). It is the solver for all windows at depth 4 (about 1.4e9 rows), where no explicit matrix fits.",
+ "params": {
+  "jobs": [
+   {
+    "key": "d1-f5-f8",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "5",
+     "TOL": "1e-6",
+     "MAXIT": "300000",
+     "DTYPE": "f8",
+     "LOG2CAP": "25",
+     "CKPT": "out:ckpt_d1-f5-f8.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_d1-f5-f8.npz",
+     "LOG_EVERY": "300"
+    }
+   },
+   {
+    "key": "d2-f6-f4",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "TOL": "3e-6",
+     "MAXIT": "60000",
+     "DTYPE": "f4",
+     "LOG2CAP": "25",
+     "CKPT": "out:ckpt_d2-f6-f4.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_d2-f6-f4.npz",
+     "LOG_EVERY": "300"
+    }
+   },
+   {
+    "key": "d2-f6-f8",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "TOL": "1e-6",
+     "MAXIT": "60000",
+     "DTYPE": "f8",
+     "LOG2CAP": "25",
+     "CKPT": "out:ckpt_d2-f6-f8.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_d2-f6-f8.npz",
+     "LOG_EVERY": "300"
+    }
+   },
+   {
+    "key": "d3-f6-f8",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "TOL": "1e-6",
+     "MAXIT": "300000",
+     "DTYPE": "f8",
+     "LOG2CAP": "25",
+     "CKPT": "out:ckpt_d3-f6-f8.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_d3-f6-f8.npz",
+     "LOG_EVERY": "300"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 10,
+  "hours": 24
+ }
+}

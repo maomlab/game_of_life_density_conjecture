@@ -1,0 +1,94 @@
+{
+ "id": "strip-skelGplus-d4",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [SG] Q.2) The cascade of G+ (135 classes: the ground-state classes and the whole core) as the skeleton instead of the 69's. On G+'s windows it gives 0.0134401 at depth 1 and 0.0093492 at depth 2 (D_5), against 0.0185185 and 0.0109409 with the 69's cascade, i.e. less than the 69's cascade gives on the 69 alone (2/145, 0.0109409): G-windows no longer restart the runs. Here: G+'s windows at depths 3 and 4 with D_6, window and domino coupling. The question is whether depth 4 is 0.",
+ "params": {
+  "jobs": [
+   {
+    "key": "skGp-Gp-d3-f6",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "CASCADE": "1",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "PARTNER": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_skGp-Gp-d3-f6.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "COUPLE": "rot,flip"
+    }
+   },
+   {
+    "key": "dom-skGp-Gp-d3-f6",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "CASCADE": "1",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "PARTNER": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_dom-skGp-Gp-d3-f6.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "SAVE_X": "out:x_dom-skGp-Gp-d3-f6.npy",
+     "EXACT": "out:exact_dom-skGp-Gp-d3-f6.npz"
+    },
+    "script": "strip_domino.py",
+    "args": [
+     "3"
+    ]
+   },
+   {
+    "key": "skGp-Gp-d4-f6",
+    "depth": 4,
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "CASCADE": "1",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "PARTNER": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "BASE_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_skGp-Gp-d4-f6.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "COUPLE": "rot,flip"
+    }
+   },
+   {
+    "key": "dom-skGp-Gp-d4-f6",
+    "depth": 4,
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "CASCADE": "1",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "PARTNER": "1",
+     "METHOD": "hpdhg:3e-7:300000:v",
+     "BASE_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_dom-skGp-Gp-d4-f6.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "SAVE_X": "out:x_dom-skGp-Gp-d4-f6.npy",
+     "EXACT": "out:exact_dom-skGp-Gp-d4-f6.npz"
+    },
+    "script": "strip_domino.py",
+    "args": [
+     "4"
+    ]
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 300,
+  "hours": 24
+ }
+}

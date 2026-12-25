@@ -1,0 +1,17 @@
+{
+ "id": "lean-all-Bnd4",
+ "kind": "lean-blocks",
+ "why": "(2026-12-25, V.1; after unit 253) Kernel-check of unit 253's export and axiom audit of StripRegular.period2_density_Bnd4. Unit 205 (43.6 M orbit edges, 394 block files) took 3.9 h with 24 jobs; this is about twice that.",
+ "params": {
+  "manifest": "GolDensity/StripBnd4.manifest.json",
+  "jobs": 24,
+  "threads": 1
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 24,
+  "mem_gb": 480,
+  "hours": 24,
+  "image": "lean"
+ }
+}

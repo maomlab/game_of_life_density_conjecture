@@ -1,0 +1,90 @@
+{
+ "id": "strip-Gplus-d3-factors",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [SG] item 14) G (134 classes) does not contain the core class 0x09d4e, so depth-3 values on G have a lower floor (the 68: 0.0024721) than all windows (the 69: 0.0032255 with D_6). This unit repeats the comparison of factors on G+ = G + 0x09d4e, which contains the whole core: memory 6:3:run1, the domino coupling alone, and both. (Look-ahead was dropped: on G it adds only 0.00009 to run1.) Rule: the factor pair with the smallest excess over the 69's own value goes to all windows and to depth 4.",
+ "params": {
+  "jobs": [
+   {
+    "key": "dom-Gp-d3-f6",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_dom-Gp-d3-f6.npz",
+     "PDHG_CKPT_EVERY": "1800"
+    },
+    "script": "strip_domino.py",
+    "args": [
+     "3"
+    ]
+   },
+   {
+    "key": "dom-Gp-d3-f6-63run1",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "RECENCY": "6:3:run1",
+     "PDHG_CKPT": "out:ckpt_dom-Gp-d3-f6-63run1.npz",
+     "PDHG_CKPT_EVERY": "1800"
+    },
+    "script": "strip_domino.py",
+    "args": [
+     "3"
+    ]
+   },
+   {
+    "key": "Gp-d3-f6-63run1",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "PARTNER": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "RECENCY": "6:3:run1",
+     "PDHG_CKPT": "out:ckpt_Gp-d3-f6-63run1.npz",
+     "PDHG_CKPT_EVERY": "1800"
+    }
+   },
+   {
+    "key": "Gp-d3-f6",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "PARTNER": "1",
+     "METHOD": "hpdhg:1e-6:300000:v",
+     "BASE_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_Gp-d3-f6.npz",
+     "PDHG_CKPT_EVERY": "1800"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 12,
+  "mem_gb": 120,
+  "hours": 24
+ }
+}

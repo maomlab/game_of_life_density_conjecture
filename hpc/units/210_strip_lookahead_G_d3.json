@@ -1,0 +1,96 @@
+{
+ "id": "strip-lookahead-G-d3",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [SG] N.2) The look-ahead counter (LOOKAHEAD=M, search/strip_lookahead.py: a relational skeleton that also tells the potentials how many columns remain until the next restart, capped at M) on G's windows at depth 3 with D_6. At depth 1 a cap of 1 takes G's value from 1/54 to 0.0138040 (own 2/145) at 1.6x the cycle rows; so does the backward counter 4:1:none (0.0137931), so depth 3 decides. References: none 0.0054825, 6:1:none 0.0045789, 6:3:j 0.0043127, 6:3:run1 0.0037372; floor for this core: its sea inside G's product, 0.0024721. Keep if a job gains at least half of what 6:1:none gained over the same memory without look-ahead. (Rerun with PARTNER=1, the partner filter: the same values on a smaller graph.)",
+ "params": {
+  "jobs": [
+   {
+    "key": "G-d3-f6-m1-la1",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:250000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "FORBID": "6",
+     "RECENCY": "1:1:none",
+     "LOOKAHEAD": "1",
+     "PDHG_CKPT": "out:ckpt_G-d3-f6-m1-la1.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_G-d3-f6-m1-la1.npz",
+     "PARTNER": "1"
+    }
+   },
+   {
+    "key": "G-d3-f6-m63j-la1",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:250000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "FORBID": "6",
+     "RECENCY": "6:3:j",
+     "LOOKAHEAD": "1",
+     "PDHG_CKPT": "out:ckpt_G-d3-f6-m63j-la1.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_G-d3-f6-m63j-la1.npz",
+     "PARTNER": "1"
+    }
+   },
+   {
+    "key": "G-d3-f6-m63run1-la1",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:250000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "FORBID": "6",
+     "RECENCY": "6:3:run1",
+     "LOOKAHEAD": "1",
+     "PDHG_CKPT": "out:ckpt_G-d3-f6-m63run1-la1.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_G-d3-f6-m63run1-la1.npz",
+     "PARTNER": "1"
+    }
+   },
+   {
+    "key": "G-d3-f6-m63j-la2",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:250000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "FORBID": "6",
+     "RECENCY": "6:3:j",
+     "LOOKAHEAD": "2",
+     "PDHG_CKPT": "out:ckpt_G-d3-f6-m63j-la2.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_G-d3-f6-m63j-la2.npz",
+     "PARTNER": "1"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 12,
+  "mem_gb": 120,
+  "hours": 24
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "id": "strip-lookahead-all",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [SG] N.2) The look-ahead counter, cap 1, on ALL windows. On the proxy G + X207 at depth 1 with D_5 it takes 1/54 to 0.0138164 (own 2/145) at 1.9x the rows. Jobs: depth 2 with D_5, depth 3 with D_6, depth 3 with D_6 x 6:3:j. References (all windows): depth 2 D_5 0.0129348, D_6 0.0114569, sea of G+ 0.0109409; depth 3 D_6 0.0098442, D_6 x 6:3:j 0.0086828, D_7 x 6:3:j 0.0078399, sea of G+ 0.0055905 (without memory), sea of the 69 0.0032835. (Rerun with PARTNER=1, the partner filter: the same values on a smaller graph.)",
+ "params": {
+  "jobs": [
+   {
+    "key": "all-d2-f5-m1-la1",
+    "depth": 2,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:250000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "5",
+     "RECENCY": "1:1:none",
+     "LOOKAHEAD": "1",
+     "PDHG_CKPT": "out:ckpt_all-d2-f5-m1-la1.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_all-d2-f5-m1-la1.npz",
+     "PARTNER": "1"
+    }
+   },
+   {
+    "key": "all-d3-f6-m1-la1",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:250000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "RECENCY": "1:1:none",
+     "LOOKAHEAD": "1",
+     "PDHG_CKPT": "out:ckpt_all-d3-f6-m1-la1.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_all-d3-f6-m1-la1.npz",
+     "PARTNER": "1"
+    }
+   },
+   {
+    "key": "all-d3-f6-m63j-la1",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:250000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "RECENCY": "6:3:j",
+     "LOOKAHEAD": "1",
+     "PDHG_CKPT": "out:ckpt_all-d3-f6-m63j-la1.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_all-d3-f6-m63j-la1.npz",
+     "PARTNER": "1"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 300,
+  "hours": 36
+ }
+}

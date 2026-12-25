@@ -1,0 +1,32 @@
+{
+ "id": "strip-sea-Gplus-all-d4-exact",
+ "kind": "strip-union",
+ "why": "(2026-12-24) Exact eta = 0 for the sea of G+ (135 classes: every known ground-state class and the whole core) inside the all-window product at depth 4, with G+'s own cascade x split D_6 and the window coupling, no memory. The floating value is 4.6e-10 (unit 225), and 8.8e-10 on G+'s windows alone (unit 221). A certificate says: a periodic (or recurrent) strip system that reads only G+'s windows has no excess, whatever outside windows its pasts contained. It contains the statement for G+ alone. 439 730 271 cycle edges of 1.5e9 (unit 213, the core only: 53.6 M, 12 min).",
+ "params": {
+  "base_classes": "hpc/units/data/all_admissible_3103.json",
+  "base_cert": "results/local/S69_depth4_exact_certificate.npz",
+  "group": "",
+  "name": "strip_sea_Gplus_all_d4_exact",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "eps3": true,
+  "lean_fold": true,
+  "depth": 4,
+  "cascade_classes": "hpc/units/data/Gplus_135_classes.json",
+  "couple": true,
+  "forbid": 6,
+  "eps3_stop_slack": 0.02,
+  "sea_classes": "hpc/units/data/Gplus_135_classes.json"
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 430,
+  "hours": 24
+ }
+}

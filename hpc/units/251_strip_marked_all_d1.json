@@ -1,0 +1,148 @@
+{
+ "id": "strip-marked-all-d1",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-25) A small accurate test of MARKED strips on all windows at depth 1: G+'s depth-1 cascade in full, D_6, window coupling, without marks (the control) and with the marked component of G+ grown over two rounds. G+'s own windows give 0.0134401 at depth 1 (0.0133778 with split D_6). A clear drop below the control says that marks at the actual outside windows carry information that restarts lose; no drop says that they do not, at this depth.",
+ "params": {
+  "jobs": [
+   {
+    "key": "plain",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "EXT": "0",
+     "TOL": "1e-5",
+     "MAXIT": "150000",
+     "DTYPE": "f8",
+     "LOG2CAP": "26",
+     "LOG_EVERY": "120",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_plain.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_plain",
+     "SAVE": "out:cert_plain.npz"
+    }
+   },
+   {
+    "key": "refine0",
+    "depth": 1,
+    "script": "strip_refine.py",
+    "args": [
+     "out:edges_plain",
+     "out:ckpt_plain.npz",
+     "out:keep1",
+     "3e-07"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "MARKS": "unit:data/Gplus_135_classes.json",
+     "NEW_CLASSES": "unit:data/Gplus_135_classes.json",
+     "NEW_DEPTH": "1",
+     "WALKERS": "100000",
+     "STEPS": "100",
+     "BURN": "80",
+     "SEED": "1",
+     "LIST_FROM": "1",
+     "UNION": "out:../keep/G1full.npz"
+    }
+   },
+   {
+    "key": "marks1",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "EXT": "0",
+     "TOL": "1e-5",
+     "MAXIT": "150000",
+     "DTYPE": "f8",
+     "LOG2CAP": "26",
+     "LOG_EVERY": "120",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_marks1.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_marks1",
+     "SAVE": "out:cert_marks1.npz",
+     "MARKS": "unit:data/Gplus_135_classes.json",
+     "CASCADE_KEEP": "out:keep1_3e-07.npz"
+    }
+   },
+   {
+    "key": "refine1",
+    "depth": 1,
+    "script": "strip_refine.py",
+    "args": [
+     "out:edges_marks1",
+     "out:ckpt_marks1.npz",
+     "out:keep2",
+     "3e-07"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "MARKS": "unit:data/Gplus_135_classes.json",
+     "NEW_CLASSES": "unit:data/Gplus_135_classes.json",
+     "NEW_DEPTH": "1",
+     "WALKERS": "100000",
+     "STEPS": "100",
+     "BURN": "80",
+     "SEED": "1",
+     "LIST_FROM": "1",
+     "UNION": "out:keep1_3e-07.npz"
+    }
+   },
+   {
+    "key": "marks2",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "EXT": "0",
+     "TOL": "1e-5",
+     "MAXIT": "150000",
+     "DTYPE": "f8",
+     "LOG2CAP": "26",
+     "LOG_EVERY": "120",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "1e-4",
+     "CKPT": "out:ckpt_marks2.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_marks2",
+     "SAVE": "out:cert_marks2.npz",
+     "MARKS": "unit:data/Gplus_135_classes.json",
+     "CASCADE_KEEP": "out:keep2_3e-07.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 60,
+  "hours": 4
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "id": "strip-implicit-all-d4-bound-q23",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-25, V.1) Unit 248's floating point rounded to multiples of 2^-23 instead of 2^-30 (as unit 196's): smaller integers for the Lean tables. Exact bound on the folded graph, then the independent checker on the unfolded product. The Lean export (unit 253) reads this bound.npz.",
+ "params": {
+  "jobs": [
+   {
+    "key": "exact",
+    "depth": 4,
+    "script": "strip_implicit_cert.py",
+    "args": [
+     "4",
+     "out:../strip-implicit-all-d4-bound/cert.npz"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "6",
+     "FORBID_SPLIT": "1",
+     "CASCADE_KEEP": "unit:data/X47_d4_keep.npz",
+     "LOG2CAP": "28",
+     "EDGES": "out:../strip-implicit-all-d4-bound/edges",
+     "STEP": "2e-6",
+     "MAXSW": "2000",
+     "OUT": "out:exact.npz",
+     "XD_OUT": "out:bound.npz",
+     "LOG2Q": "23"
+    }
+   },
+   {
+    "key": "check",
+    "depth": 4,
+    "script": "strip_bf_implicit.py",
+    "args": [
+     "-",
+     "out:bound.npz",
+     "5000"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "CASCADE_KEEP": "unit:data/X47_d4_keep.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 16,
+  "mem_gb": 120,
+  "hours": 6
+ }
+}

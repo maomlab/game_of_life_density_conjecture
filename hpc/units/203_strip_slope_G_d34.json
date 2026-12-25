@@ -1,0 +1,96 @@
+{
+ "id": "strip-slope-G-d34",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [SG] Q.3) The truncated defect slope on G's windows with T = the 69: min eta + lambda/M, i.e. V(1/M), the largest value of a fake with defect frequency 1/M (V concave, V(0) = the sea value of unit 201). D_6 x memory 6:1:none; depth 3 at M = 50 and 200, depth 4 at M = 50 and 200. The slope per G-minus-69 window at depths 3 and 4 says whether depth removes the gain of a burst or only makes bursts rarer.",
+ "params": {
+  "jobs": [
+   {
+    "key": "slope-G-d3-M50",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:200000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "SLOPE_BASE": "unit:data/S69_classes.json",
+     "SLOPE_M": "50",
+     "FORBID": "6",
+     "RECENCY": "6:1:none",
+     "PDHG_CKPT": "out:ckpt_slope-G-d3-M50.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_slope-G-d3-M50.npz"
+    }
+   },
+   {
+    "key": "slope-G-d3-M200",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:200000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "SLOPE_BASE": "unit:data/S69_classes.json",
+     "SLOPE_M": "200",
+     "FORBID": "6",
+     "RECENCY": "6:1:none",
+     "PDHG_CKPT": "out:ckpt_slope-G-d3-M200.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_slope-G-d3-M200.npz"
+    }
+   },
+   {
+    "key": "slope-G-d4-M50",
+    "depth": 4,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:200000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "SLOPE_BASE": "unit:data/S69_classes.json",
+     "SLOPE_M": "50",
+     "FORBID": "6",
+     "RECENCY": "6:1:none",
+     "PDHG_CKPT": "out:ckpt_slope-G-d4-M50.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_slope-G-d4-M50.npz"
+    }
+   },
+   {
+    "key": "slope-G-d4-M200",
+    "depth": 4,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:200000:v",
+     "BASE_CLASSES": "unit:data/G134_classes.json",
+     "SLOPE_BASE": "unit:data/S69_classes.json",
+     "SLOPE_M": "200",
+     "FORBID": "6",
+     "RECENCY": "6:1:none",
+     "PDHG_CKPT": "out:ckpt_slope-G-d4-M200.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_slope-G-d4-M200.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 200,
+  "hours": 24
+ }
+}

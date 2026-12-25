@@ -1,0 +1,52 @@
+{
+ "id": "strip-sea-all-d3",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24, [SG] Q.1, step 2) The sea inside the product of all 3 103 classes at depth 3 with D_6 (the 69's coupled cascade): T = the 69 (compare with G's product, unit 201, and own 0.0032255) and T = G+ (the 134 ground-state classes and 09d4e, 135 classes), whose sea is the background of the defect slope ([SG] sec:gas; G's windows alone 0.0054825).",
+ "params": {
+  "jobs": [
+   {
+    "key": "sea-all-d3-f6-T69",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:200000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SEA_CLASSES": "unit:data/S69_classes.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_sea-all-d3-f6-T69.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_sea-all-d3-f6-T69.npz"
+    }
+   },
+   {
+    "key": "sea-all-d3-f6-TGp",
+    "depth": 3,
+    "env": {
+     "SKEL_CLASSES": "unit:data/S69_classes.json",
+     "CASCADE": "1",
+     "COUPLE": "rot,flip",
+     "DUAL_CLASSES": "1",
+     "SYM": "1",
+     "METHOD": "hpdhg:1e-6:200000:v",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SEA_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "PDHG_CKPT": "out:ckpt_sea-all-d3-f6-TGp.npz",
+     "PDHG_CKPT_EVERY": "1800",
+     "DUMP_DUAL": "out:dual_sea-all-d3-f6-TGp.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 250,
+  "hours": 12
+ }
+}

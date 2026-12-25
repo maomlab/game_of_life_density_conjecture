@@ -1,0 +1,91 @@
+{
+ "id": "strip-implicit-all-keep",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-25) The truncated cascade (CASCADE_KEEP, search/strip_keep.py) on all windows at depth 3: X's cascade with only the run prefixes that carry at least the threshold's mass in the dual of unit 238 (checkpoint at iteration ~15 000, KKT 1.8e-3); every other prefix is forgotten back to the next shorter one, which is sound for any choice. Rows: 10.8 M (3e-5), 25.1 M (3e-6) against 435.5 M in full. How much of the full value (unit 238, between 0.0055 and 0.007) is lost? The LP is free to move its fakes to the forgotten runs.",
+ "params": {
+  "jobs": [
+   {
+    "key": "keep3e-05",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "6",
+     "CASCADE_KEEP": "out:../keep/X3_3e-05.npz",
+     "TOL": "1e-5",
+     "MAXIT": "60000",
+     "DTYPE": "f8",
+     "LOG2CAP": "26",
+     "LOG_EVERY": "120",
+     "OMEGA0": "3e-4",
+     "OMEGA_MIN": "2e-5",
+     "SAVE": "out:cert_keep3e-05.npz",
+     "CKPT": "out:ckpt_keep3e-05.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_keep3e-05"
+    }
+   },
+   {
+    "key": "keep3e-06",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "6",
+     "CASCADE_KEEP": "out:../keep/X3_3e-06.npz",
+     "TOL": "1e-5",
+     "MAXIT": "60000",
+     "DTYPE": "f8",
+     "LOG2CAP": "26",
+     "LOG_EVERY": "120",
+     "OMEGA0": "3e-4",
+     "OMEGA_MIN": "2e-5",
+     "SAVE": "out:cert_keep3e-06.npz",
+     "CKPT": "out:ckpt_keep3e-06.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_keep3e-06"
+    }
+   },
+   {
+    "key": "keep1e-06",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "6",
+     "CASCADE_KEEP": "out:../keep/X3_1e-06.npz",
+     "TOL": "1e-5",
+     "MAXIT": "60000",
+     "DTYPE": "f8",
+     "LOG2CAP": "26",
+     "LOG_EVERY": "120",
+     "OMEGA0": "3e-4",
+     "OMEGA_MIN": "2e-5",
+     "SAVE": "out:cert_keep1e-06.npz",
+     "CKPT": "out:ckpt_keep1e-06.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:edges_keep1e-06"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 60,
+  "hours": 4
+ }
+}

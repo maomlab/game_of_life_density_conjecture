@@ -1,0 +1,39 @@
+{
+ "id": "strip-implicit-X47-d4",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24) The gate for all windows at depth 4 with X's cascade (X = G+ plus 47 outside classes): do X's own windows (2 327) close at depth 4 with their own cascade, D_6, window coupling? G+ closes with its own (unit 221). 479.7 M rows, 79.2 M vertex orbits. A positive value rules out 0 for all windows with this skeleton (about 6e9 rows).",
+ "params": {
+  "jobs": [
+   {
+    "key": "X47-XXXX",
+    "depth": 4,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "4"
+    ],
+    "env": {
+     "BASE_CLASSES": "unit:data/Gplus_dualX47.json",
+     "SKEL_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "6",
+     "TOL": "1e-6",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "CKPT": "out:ckpt_X47-XXXX.npz",
+     "CKPT_EVERY": "1800",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-4",
+     "OMEGA_MIN": "1e-5",
+     "SAVE": "out:cert_X47-XXXX.npz",
+     "MAXIT": "100000"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 90,
+  "hours": 16
+ }
+}

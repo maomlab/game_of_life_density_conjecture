@@ -1,0 +1,32 @@
+{
+ "id": "strip-sea-G-d4-exact",
+ "kind": "strip-union",
+ "why": "(2026-12-24, [SG] Q.1, exact form) Does the sea of the 69 have an eta = 0 certificate at depth 4 with D_6 inside G's product? The floating solve of unit 201 converges too slowly there (KKT 5e-3 after 35 000 iterations) to tell 0 from 5e-4; the eps3 pipeline found the 69's own depth-4 certificate in 5 minutes (unit 161) and stops when phase 1 shows no eta = 0 point. New parameter sea_classes: only the edges reading the 69's windows, from every vertex reachable through the larger window set. Exact: the background closes and the bursts are what is left. No point: the sea is positive, no memory or look-ahead closes a depth-4 run with this core and pruning, and the core has to change (Q.2).",
+ "params": {
+  "base_classes": "hpc/units/data/G134_classes.json",
+  "base_cert": "results/local/S69_depth4_exact_certificate.npz",
+  "group": "",
+  "name": "strip_sea_G_d4_exact",
+  "fallback": "center",
+  "skip_restricted": true,
+  "skip_carry": true,
+  "scc_only": true,
+  "sym": true,
+  "series": 0,
+  "eps3": true,
+  "lean_fold": true,
+  "depth": 4,
+  "cascade_classes": "hpc/units/data/S69_classes.json",
+  "couple": true,
+  "forbid": 6,
+  "eps3_stop_slack": 0.02,
+  "sea_classes": "hpc/units/data/S69_classes.json"
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 16,
+  "mem_gb": 120,
+  "hours": 12
+ }
+}

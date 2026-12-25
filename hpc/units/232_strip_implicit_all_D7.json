@@ -1,0 +1,100 @@
+{
+ "id": "strip-implicit-all-D7",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24) Does stronger pruning remove the outside windows? Window coupling, all windows, G+'s cascade. At depth 1 with D_5 the value is 0.0142478 with 8.7 % of the dual outside G+; with D_6 it is 0.0133762, all of the dual on the core. At depth 2 with D_6: 0.01018, 3 % outside (G+ alone: 0.0093492 with D_5). Here D_7 at depths 2 and 3, and G+ alone at depth 2 with D_6 and D_7 as the reference.",
+ "params": {
+  "jobs": [
+   {
+    "key": "Gp-d2-f6",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "TOL": "3e-6",
+     "MAXIT": "80000",
+     "DTYPE": "f8",
+     "LOG2CAP": "26",
+     "CKPT": "out:ckpt_Gp-d2-f6.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_Gp-d2-f6.npz",
+     "LOG_EVERY": "120"
+    }
+   },
+   {
+    "key": "Gp-d2-f7",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "7",
+     "TOL": "3e-6",
+     "MAXIT": "80000",
+     "DTYPE": "f8",
+     "LOG2CAP": "26",
+     "CKPT": "out:ckpt_Gp-d2-f7.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_Gp-d2-f7.npz",
+     "LOG_EVERY": "120"
+    }
+   },
+   {
+    "key": "d2-f7",
+    "depth": 2,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "2"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "7",
+     "TOL": "3e-6",
+     "MAXIT": "80000",
+     "DTYPE": "f8",
+     "LOG2CAP": "26",
+     "CKPT": "out:ckpt_d2-f7.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_d2-f7.npz",
+     "LOG_EVERY": "120"
+    }
+   },
+   {
+    "key": "d3-f7",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "7",
+     "TOL": "3e-6",
+     "MAXIT": "80000",
+     "DTYPE": "f8",
+     "LOG2CAP": "26",
+     "CKPT": "out:ckpt_d3-f7.npz",
+     "CKPT_EVERY": "1800",
+     "SAVE": "out:cert_d3-f7.npz",
+     "LOG_EVERY": "600"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 60,
+  "hours": 24
+ }
+}

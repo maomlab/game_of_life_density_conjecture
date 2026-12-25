@@ -1,0 +1,44 @@
+{
+ "id": "strip-marked-X47-d3-long",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-25) Unit 249's round 0 continued from its checkpoint (60 000 iterations, 0.00411 primal - 0.00491 dual at KKT 8e-4, 113.2 M rows): is the marked value below the unmarked 0.00436-0.0045 on the proxy X47 at depth 3? The unmarked control read 0.00453-0.00517 at KKT 6.3e-4.",
+ "params": {
+  "jobs": [
+   {
+    "key": "r0",
+    "depth": 3,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "3"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/Gplus_dualX47.json",
+     "FORBID": "6",
+     "MARKS": "unit:data/Gplus_135_classes.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "EXT": "0",
+     "CASCADE_KEEP": "out:../keep/X47GGGfullM_3e-07.npz",
+     "TOL": "3e-5",
+     "MAXIT": "200000",
+     "DTYPE": "f8",
+     "LOG2CAP": "28",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-4",
+     "OMEGA_MIN": "5e-5",
+     "CKPT": "out:../strip-marked-X47-d3/ckpt_r0.npz",
+     "CKPT_EVERY": "1800",
+     "EDGES": "out:../strip-marked-X47-d3/edges_r0",
+     "SAVE": "out:cert_r0.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 80,
+  "hours": 5
+ }
+}

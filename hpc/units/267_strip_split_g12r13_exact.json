@@ -1,0 +1,52 @@
+{
+ "id": "strip-split-g12r13-exact",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-25) The exact bound from unit 260's round 13 (79.8 M rows, primal 0.002103, dual 0.002130): integers on the folded graph, then the independent checker on the unfolded product, which also verifies that the split table refines D_6 and rejects exactly what D_6 rejects. Not in a form Lean can take yet: plain D_6 and an explicit automaton.",
+ "params": {
+  "jobs": [
+   {
+    "key": "exact",
+    "depth": 1,
+    "script": "strip_implicit_cert.py",
+    "args": [
+     "1",
+     "out:../strip-split-grow12/cert_r13.npz"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "FORBID": "6",
+     "SKEL_TABLE": "out:../strip-split-grow12/split13.npz",
+     "LOG2CAP": "28",
+     "EDGES": "out:../strip-split-grow12/edges_r13",
+     "STEP": "2e-6",
+     "MAXSW": "3000",
+     "OUT": "out:exact.npz",
+     "XD_OUT": "out:bound.npz"
+    }
+   },
+   {
+    "key": "check",
+    "depth": 1,
+    "script": "strip_bf_implicit.py",
+    "args": [
+     "-",
+     "out:bound.npz",
+     "5000"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "CASCADE_KEEP": "unit:data/X47_d4_keep.npz",
+     "SKEL_TABLE": "out:../strip-split-grow12/split13.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 32,
+  "mem_gb": 250,
+  "hours": 4
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "id": "strip-implicit-all-d4",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-24) All 3 103 classes at depth 4: G+'s cascade x D_6, window coupling, all symmetries folded: 2 224 241 448 rows on 101 186 614 vertex orbits (8.9e9 product edges), matrix-free on two GPUs, started from the depth-3 point of unit 231. G+ alone is 0 here (units 221, 225), so the value is what strips with outside windows cost: 0 would leave only an exact certificate between this and the period-2 theorem; a positive value gives the next certified bound (second job, integers).",
+ "params": {
+  "jobs": [
+   {
+    "key": "all-d4-f6",
+    "depth": 4,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "4"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "LOG2CAP": "29",
+     "EDGES": "out:../edges/Gp_all_d4_f6",
+     "TOL": "3e-6",
+     "MAXIT": "400000",
+     "DTYPE": "f8",
+     "CKPT": "out:ckpt_d4.npz",
+     "CKPT_EVERY": "3600",
+     "SAVE": "out:cert_d4.npz",
+     "WARM": "out:../strip-implicit-all-warm/cert_w3.npz:3",
+     "LOG_EVERY": "900"
+    }
+   },
+   {
+    "key": "all-d4-f6-exact",
+    "depth": 4,
+    "script": "strip_implicit_cert.py",
+    "args": [
+     "4",
+     "out:cert_d4.npz"
+    ],
+    "env": {
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "FORBID": "6",
+     "LOG2CAP": "29",
+     "EDGES": "out:../edges/Gp_all_d4_f6",
+     "STEP": "3e-6",
+     "MAXSW": "1000",
+     "OUT": "out:exact_d4.npz"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 2,
+  "cpus": 16,
+  "mem_gb": 160,
+  "hours": 72
+ }
+}
