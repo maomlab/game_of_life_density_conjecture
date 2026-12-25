@@ -13,7 +13,8 @@ as total as before, so it is sound whatever the choice; a potential of the old o
 Repeating this lengthens the memory where it is needed.
 
 With GROW the splits are ranked by separated mass per added row (counted exactly for each split alone), and stop when the
-estimated number of rows has grown by that fraction or SHARE is reached.
+estimated number of rows has grown by that fraction or SHARE is reached.  ONLY=keep.npz: split just the orbits that a trial (a generous
+split, solved roughly) showed to be worth their rows (search/strip_split_gain.py).
 
 usage: python3 search/strip_split.py EDGES_PREFIX CKPT.npz OUT.npz MAXNEW [SHARE=0.8 of the separable mass] [GROW]
 OUT.npz: tab (K x 16, -1 = reject, state 0 = start), old (the old state under each new one): SKEL_TABLE= of strip_implicit_lp.py."""
@@ -158,6 +159,13 @@ def main():
         say(f'estimated growth {100 * cc[n - 1]:.1f} %')
     chosen = np.zeros(K, dtype=bool)
     chosen[order[:n]] = True                                     # representatives
+    if os.environ.get('ONLY'):                                   # just the orbits kept by strip_split_gain.py after a trial
+        chosen[:] = False
+        chosen[np.load(os.environ['ONLY'])['keep']] = True
+        assert (rep & cand)[chosen].all()
+        n = int(chosen.sum())
+        cum = np.full(max(n, 1), float(v0[chosen].sum()))
+        say(f'ONLY: {n} orbits' + (f', alone {cost[chosen].sum() / ne:.3f} of the rows' if grow > 0 else ''))
     say(f'splitting {n} orbits, {int(size[chosen].sum())} states: {cum[n - 1]:.5f} of the separable mass')
     lab = labels(chosen)
     # the new automaton: states (k, label), found from the start state

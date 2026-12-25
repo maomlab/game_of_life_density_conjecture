@@ -53,7 +53,7 @@ most 1/2.
 
   so the period-2 conjecture says that **stators are asymptotically no more frequent than dead
   cells.** Period 2 is proved ≤ 0.501071453 (Lean, `period2_density_Bnd5`, 2026-12-25; before: 0.504346788, 0.506330520, 0.50825).
-  Certified outside Lean: ≤ 0.500715971 (`260`'s round 20, 2026-12-25, exact, checked independently, already in the form Lean needs).
+  Certified outside Lean: ≤ 0.500595868 (`260`'s round 24, 2026-12-25, exact, checked independently, already in the form Lean needs).
 
 **The route** ([OS], [SR fig:map]). A regular strip certificate with slack η = 0 on *all* admissible
 pair windows (44 919 codes in 3 103 classes) proves the period-2 conjecture. A certificate on a
@@ -1140,11 +1140,12 @@ or a session that the user has allowed to manage jobs does (`--submit`; since 20
 | `253_strip_lean_export_Bnd4`, `254_lean_all_Bnd4` | ✓ exported (797 block files, 1.11 GB); kernel check ✗ stopped after 207 good blocks, replaced by `271` (a better bound) | the Lean theorem `period2_density_Bnd4` for that bound |
 | `250_strip_bf_implicit_sea_Gplus_d4` | ✓ **CERTIFIED** (213 sweeps) | independent check of 229's certificate (the sea of G⁺, η = 0 at depth 4) |
 | `256_strip_split_all_d1`, `258_…_fast`, `257_strip_split_all_d4` | 0.01338 → 0.00659 (17.7 M rows); 0.00614 (36.6 M); from 248's point 0.00494 (121 M); stopped for `259`, `260` | **states split where the dual breaks flip invariance** (`search/strip_split.py`); the current main line |
-| `259_strip_split_grow6`, `260_…_grow12` | `259` 0.00223 at 75 M rows, stopped (less efficient than `260`); `260` running: **0.00130** at 201 M (round 21; numerical, not exact) | splits ranked by gain per added row; value ~ rows^−0.5 to rows^−0.63 (−0.49 over rounds 17–20), limit undecided |
+| `259_strip_split_grow6`, `260_…_grow12` | `259` 0.00223 at 75 M rows, stopped (less efficient than `260`); `260` stopped after round 24: **0.00111** at 284 M (numerical); its GPU went to the weak-pruning runs | splits ranked by gain per added row; value ~ rows^−0.5 to rows^−0.63 (−0.49 over rounds 17–20), limit undecided |
 | `267_strip_split_g12r13_exact` | ✓ **η ≤ 2294597/2³⁰ = 0.002137010, density ≤ 0.501068505**, exact, checked independently | from `260`'s round 13 (79.8 M edge orbits) |
 | `268_…_lean_form`, `269_strip_lean_export_Bnd5` | ✓ η ≤ 2247/2²⁰, density ≤ 0.501071453, certified, exported (912 block files, 1.08 GB) | the same with split D_6 at 2⁻²³ for the Lean theorem `period2_density_Bnd5` |
 | `270_lean_test_Bnd5`, `271_lean_all_Bnd5` | ✓ `StripRegular.Bnd5F_sound` (soundness of the explicit automaton, standard axioms); full check ☑ **all modules, axiom audit standard** (58 min, 48 jobs): `period2_density_Bnd5`, density ≤ 0.501071453 | builds on the node's own disk (`local`) |
-| `260`'s round 20, Lean form (run in the interactive session, no unit; files in `$RUNS/keep/g12r20`) | ✓ **η ≤ 3003/2²¹ = 0.001431942, density ≤ 0.500715971**, exact, checked independently (56 196 287 vertices, 769 539 675 steps) | the next Lean theorem; export and kernel check wait for the node |
+| `260`'s round 20, Lean form (run in the interactive session, no unit; files in `$RUNS/keep/g12r20`) | ✓ **η ≤ 3003/2²¹ = 0.001431942, density ≤ 0.500715971**, exact, checked independently (56 196 287 vertices, 769 539 675 steps) | superseded by round 24 |
+| `260`'s round 24, Lean form (interactive session; files in `$RUNS/keep/g12r24`) | ✓ **η ≤ 9997/2²³ = 0.001191735, density ≤ 0.500595868**, exact, checked independently (85 562 297 vertices, 1 205 933 207 steps) | the next Lean theorem; export and kernel check wait for the node |
 | `272_strip_split_grow30` | ✗ no result: one of its two GPUs failed ("GPU requires reset") two minutes after the start; redo when the node is back | `260`'s loop with 30 % more rows per round, two GPUs |
 | `261_strip_split_d4_grow8` | ✗ stopped: 0.00424 at 131 M rows | the same from the depth-4 cascade: worse at three times the rows |
 | `262_strip_active_test` | first test unbounded, second correct but slower than the full solve | solving on active rows (`strip_active_lp.py`); not used |

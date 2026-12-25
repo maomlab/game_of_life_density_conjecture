@@ -4842,6 +4842,9 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **Exact bound from round 20: η ≤ 3003/2²¹ = 0.001431942, density ≤ 0.500715971** (2026-12-25; run on the CPUs of the interactive session while the node was drained). `260`'s round 20
   (435 746 states) × D_6^up × D_6^down = 469 057 states, potentials rounded to 2⁻²³, all 179 435 902 edge orbits in integers, start h = 0; CERTIFIED by the independent
   checker (56 196 287 vertices, 769 539 675 steps, 53 sweeps). In the form Lean needs, not yet exported. Not a Lean theorem.
+- **Exact bound from round 24: η ≤ 9997/2²³ = 0.001191735, density ≤ 0.500595868** (2026-12-25; same steps, 21 min on 9 CPUs). 643 190 states with split D_6, 284 709 824 edge orbits in
+  integers; CERTIFIED independently (85 562 297 vertices, 1 205 933 207 steps, 54 sweeps). `260` read 0.001298 (201 M rows), 0.001235 (226 M), 0.001168 (253 M), 0.001112 (284 M) in rounds 21–24 and was then
+  stopped (its runner is paused inside the job), because the drained node takes no new job and its GPU was needed. Not a Lean theorem.
 - **What the fake at round 20 is made of** (`csrc/orbit_sample.c`: walks of the dual lifted to strips of three rows; a sample, not a proof).
   (a) *Not strips that fail to extend.* Forbidden words of a row pair, per column: 5·10⁻⁵ for one further row (all of width ≥ 7, as D_6 requires), 2.2·10⁻⁴ for two rows, 2.3·10⁻⁴ for
   three rows (18 events only), against η = 1.4·10⁻³. At depth 3 without splits 18.7 % of the mass failed at two rows. Longer or taller pruning is therefore closed as a main route.
@@ -4852,6 +4855,29 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   (d) *The sea is nearly closed by the splits alone.* The LP of round 20's automaton on G⁺'s windows only (5 277 165 rows, on CPUs, started from round 20's point) read 0.00019 (dual; primal −2·10⁻⁵,
   KKT 2.1·10⁻⁴) after 2 752 iterations, when it was stopped, still falling: at most about 0.0002 of the 0.00138, and compatible with 0. The rest is in the strips that use outside windows, so new
   memory should go to the defects, not to the depth of the G⁺ cascade.
+- **Deep memory on one row pair only: sound, but useless** (2026-12-25; `search/strip_onesided.py`, `csrc/pair_orbits.c`). Averaging the certificate inequality over a configuration and its
+  vertical flip needs only that the potentials of the two row pairs of a strip cancel in that average, so the top pair may run in a deep automaton and the bottom pair in a coarse one; the rows
+  then grow with the number of states, not of pairs. On G⁺'s windows (automata of `260`): base on both sides 0.01339 (the known value, the control), round 1 on both sides 0.00357–0.00360 with
+  378 k folded rows, round 1 on top and base below **0.01093** (261 k), round 4 on top 0.0109. The gain needs the memory of both row pairs jointly. (Moderate memory on both sides plus a deeper top was
+  not converged when stopped.) Without any joint vertex the relaxation gains nothing at all: the chain on the coarse states is already flip-invariant.
+  On the same windows round 8 on both sides is at most 0.0002 (dual, KKT 2.7·10⁻⁴) with 1.25 M rows: the splits close the sea early.
+- **D_6 is a poor use of rows; weak pruning, splits and chosen words do better** (2026-12-25; all windows, depth 1, G⁺'s cascade; floating values; runs in `$RUNS/local-weak-pruning`).
+  Base problem: 642 694 rows without pruning, 637 964 with D_4, 1 379 544 with D_5, 4 935 814 with D_6; values 0.01860, 0.01663, about 0.0140 (KKT 3·10⁻⁴), 0.01338. The split loop from D_4
+  reads 0.01276 at 1.03 M rows, 0.01040 at 2.18 M, 0.00883 at 3.86 M, 0.00803 at 5.93 M; from D_6 (`256`) 0.01270 at 5.0 M, 0.01011 at 5.9 M, 0.00876 at 7.9 M, 0.00804 at 10.0 M.
+  So the saving is 5 × at first and 1.7 × at 0.008.
+  *Why it shrinks:* the dual of D_4's round 13 uses row-pair words that cannot be continued, 0.0011 per column (one row) and 0.0023 (two rows), and they are few: 500 words carry 80 % of the first kind.
+  `search/strip_words.py` forbids just the words that sampled strips of the dual use (`csrc/orbit_sample.c`; any width, one to three rows; every word checked again in Python). From round 13
+  (3.86 M rows, 0.00883): 416 words (counted with their images) give 0.00825 at 4.47 M rows, 1 448 words 0.00796 at 5.50 M; splits alone 0.00854 at 4.46 M and 0.00803 at 5.93 M. Exponents of value against
+  rows: words 0.46 and 0.30, splits 0.23. The loop with small doses of both (`mix`: +8 % by splits, at most 100 words a round) reads 0.00770 at 5.31 M rows, 0.00687 at 7.32 M, 0.00570 at 10.8 M,
+  0.00482 at 15.4 M, 0.00421 at 21.0 M, 0.00387 at 23.3 M; `260` had 0.0049 at 22.4 M, 0.0044 at 25.1 M, 0.0040 at 28.2 M and 0.0033 at 39.9 M. The lead is about 1.2 × in rows there and shrinking.
+  For Lean this needs a new soundness argument for the reject table: a finite list of words, each with no continuation by k ≤ 3 rows, instead of D_6.
+- **What single splits are worth, and why choosing them better does not help much** (2026-12-25; `search/strip_split_gain.py`). Weak duality with the old dual, lifted to the split automaton,
+  bounds the drop of η by a sum over the split states, the credit of each. In `260`'s rounds 2, 9 and 20 (20, 45, 159 M rows) half of the credit sits on 5, 5 and 4 % of the added rows, 80 % on 17, 27 and
+  25 %; neither defect, nor mass, nor cost of a split predicts its credit per defect. A loop that splits by +60 %, solves roughly, keeps the splits with 85 % of the credit and then solves (`trial`,
+  with words) should therefore have been far cheaper. It was not: 0.00998 at 2.02 M rows, 0.00812 at 4.18 M, 0.00769 at 4.90 M, 0.00694 at 7.76 M, 0.0065 at 9.30 M (KKT 8·10⁻⁵), on `mix`'s curve or slightly above.
+  The credit is an upper bound taken one split at a time, and what a split does not earn now is needed later. Three ways to choose the memory give nearly the same value at the same rows, so the curve seems to
+  belong to the problem, not to the heuristic.
+- **Two unit tests failed inside SLURM jobs only** (`test_units.py`): they script the time left, and the runner asks once more when `SLURM_JOB_END_TIME` is set. `tests/conftest.py` now removes the job variables for the session.
 - **Merging states again would save little**: with φ of `260`'s round 17 rounded to a grid of 0.1 the coarsest automaton that respects it has 270 452 of 338 714 states,
   with 0.03 311 953 (D_6 alone: 34 795). Not pursued.
 - **Active-set solves** (`search/strip_active_lp.py`, unit `262`): the first test, with 361 k rows, was unbounded; with 5 of 9.1 M rows the
