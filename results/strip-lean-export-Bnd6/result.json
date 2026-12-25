@@ -1,0 +1,61 @@
+{
+ "unit": {
+  "id": "strip-lean-export-Bnd6",
+  "kind": "strip-lean-export",
+  "why": "(2026-12-25, V.1) The Lean export of unit 260's round 24 in split form (643 190 states, tables/g12r24_split.npz; exact and independently checked in keep/g12r24, hpc/tools/leanform.sh 24): all 3 103 classes, eta = 9997/2^23, density <= 0.500595868, 284.7 M orbit edges (Bnd5: 80.1 M). Run in an interactive session with 9 threads.",
+  "params": {
+   "name": "Bnd6",
+   "classes": "hpc/units/data/all_admissible_3103.json",
+   "cert": "runs:keep/g12r24/bound.npz",
+   "cascade_classes": "hpc/units/data/Gplus_135_classes.json",
+   "skel_table": "runs:tables/g12r24_split.npz",
+   "sym": true,
+   "stream": true,
+   "all_adm": true,
+   "depth": 1,
+   "threads": 9,
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1798239408.0,
+   "_job_seconds": 7675.20174407959
+  },
+  "resources": {
+   "partition": "standard",
+   "cpus": 9,
+   "mem_gb": 48,
+   "hours": 2
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "lh2500.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-25T20:48:52Z",
+  "slurm_job": "28390282",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "2132f1704b3ff2f2c92ec9be04ba3ffa53792986",
+  "git_dirty": true,
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124"
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "steps": [
+   {
+    "step": "export",
+    "ok": true,
+    "seconds": 859
+   }
+  ],
+  "all_ok": true,
+  "manifest": "GolDensity/StripBnd6.manifest.json",
+  "n_shards": 113,
+  "n_blocks": 2820,
+  "source_gb": 3.75
+ },
+ "seconds": 864.5126960277557
+}

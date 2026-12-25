@@ -101,6 +101,9 @@ GolDensity/StripBnd4.manifest.json
 # (2026-12-25) the bound from state splitting (unit 269; manifest in results/strip-lean-export-Bnd5/)
 GolDensity/StripBnd5*.lean
 GolDensity/StripBnd5.manifest.json
+# (2026-12-25) the next bound from state splitting (unit 273; manifest in results/strip-lean-export-Bnd6/)
+GolDensity/StripBnd6*.lean
+GolDensity/StripBnd6.manifest.json
 
 # automaton cache of strips.extension_skeleton_c (EXT_CACHE_DIR); rebuilt by bin/ext_automaton2
 results/local/extcache/

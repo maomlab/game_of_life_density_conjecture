@@ -1,0 +1,23 @@
+{
+ "id": "strip-lean-export-Bnd6",
+ "kind": "strip-lean-export",
+ "why": "(2026-12-25, V.1) The Lean export of unit 260's round 24 in split form (643 190 states, tables/g12r24_split.npz; exact and independently checked in keep/g12r24, hpc/tools/leanform.sh 24): all 3 103 classes, eta = 9997/2^23, density <= 0.500595868, 284.7 M orbit edges (Bnd5: 80.1 M). Run in an interactive session with 9 threads.",
+ "params": {
+  "name": "Bnd6",
+  "classes": "hpc/units/data/all_admissible_3103.json",
+  "cert": "runs:keep/g12r24/bound.npz",
+  "cascade_classes": "hpc/units/data/Gplus_135_classes.json",
+  "skel_table": "runs:tables/g12r24_split.npz",
+  "sym": true,
+  "stream": true,
+  "all_adm": true,
+  "depth": 1,
+  "threads": 9
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 9,
+  "mem_gb": 48,
+  "hours": 2
+ }
+}

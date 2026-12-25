@@ -1,0 +1,18 @@
+{
+ "id": "lean-all-Bnd6",
+ "kind": "lean-blocks",
+ "why": "(2026-12-25, V.1; after unit 274) Kernel check of unit 273's export and axiom audit of StripRegular.period2_density_Bnd6: density <= 1/2 + 9997/2^24 = 0.500595868. 284.7 M orbit edges, about 3.6 times unit 271 (58 min on 48 cores).",
+ "params": {
+  "manifest": "GolDensity/StripBnd6.manifest.json",
+  "jobs": 48,
+  "threads": 1,
+  "local": true
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 48,
+  "mem_gb": 700,
+  "hours": 24,
+  "image": "lean"
+ }
+}

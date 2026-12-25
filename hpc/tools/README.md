@@ -10,6 +10,14 @@ and write below `/scratch/maom_root/maom/$USER/gol-density/runs`; `/tmp` is priv
 | `mix.sh DIR GROW SHARE MAXWORDS ROUNDS` | rounds of: split, forbid the dual's words, solve |
 | `trial.sh DIR TRIALGROW GAINSHARE WORDSHARE MAXWORDS ROUNDS` | generous split, rough solve, keep what paid, forbid words, solve |
 | `leanform.sh ROUND` | exact bound in the form Lean needs from a round of unit `260`, and the independent check |
+| `x47d4.sh DIR OMEGA` | continues unit `239` (X at depth 4) from its checkpoint with another primal weight |
+| `seagpu.sh TABLE OUT MAXIT` | value of a split table on G⁺'s windows alone |
+| `seawarm.sh ROUND MAXIT OMEGA_MIN` | the table of a round on X, on G⁺'s windows alone, from that round's point |
+| `xcasc.sh DIR CLASSES DEPTH MAXIT` | a window set with X's own cascade |
+| `ext.sh DIR ROUND CLASSES OUTDIR MAXIT ETA0` | the table of a round on a larger window set |
+| `exact0.sh DIR ROUND CLASSES` | exact η = 0 certificate with the table of a round (once its value is 0) |
+| `wloop2.sh NAME TABLE GROW ROUNDS THREADS TOL MAXIT` | splits only, all windows |
+| `after_gplus.sh`, `seq64.sh` | the sequences run on 2026-12-25 |
 | `wtab.py LOG...` | rows and values per round |
 
 `touch DIR/stop` ends a loop after the current round. A step in one's own job:
