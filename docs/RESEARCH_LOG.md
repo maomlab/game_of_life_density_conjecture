@@ -4442,3 +4442,454 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **D_7 at depth 3 on all windows is affordable**: the 69's cascade × D_7 (joint) is K 351 230, 22.1 M vertices,
   275 M edges, 2.0× D_6 (135 M; at depth 2 the ratio was 4.2×: deeper cascade states already fix more of the
   last six letters); product arrays 14.9 GB peak, 15 min locally. Unit `198`: D_7 alone and × 6:3:j, folded.
+
+### The sea and the gas: [SG] evaluated; the depth-3 bound certified; seas grow with their surroundings (2026-12-24)
+
+- **Units `193`, `194`, `196`, `197`, `198` ☑** (filed in `results/`):
+
+  | windows, depth, skeleton (with the 69's cascade) | η | dual mass: the 69 / G minus 69 / outside G |
+  |---|---|---|
+  | all, 3, D_6 × 6:1:none (`193`) | 0.0089162 (KKT 1.2·10⁻⁶) | .8508 / .0715 / .0776 |
+  | all, 3, split D_6 × 6:3:j (`196`) | 0.0086828 (KKT 1.0·10⁻⁶) | |
+  | all, 3, D_7 (`198`) | 0.0085543 (KKT 1.3·10⁻⁶) | .8790 / .0583 / .0626 |
+  | all, 3, D_7 × 6:3:j (`198`) | **0.0078399** (KKT 2.0·10⁻⁶) | .8887 / .0500 / .0612 |
+  | G, 3, D_6 × 6:1:run1 (`197`) | 0.0039919 | .9744 / .0256 / 0 |
+  | G, 3, D_6 × 6:3:run1 (`197`) | **0.0037372** | .9804 / .0196 / 0 |
+  | G, 4, D_6 × 6:1:none (`194`) | 0.00037 primal, 0.00066 dual, both rising (KKT 2.9·10⁻⁴ at the 120 000-iteration cap: **not converged**) | .8918 / .1082 / 0 |
+  | G, 4, D_6 (`194`) | 0.00237 primal, 0.00247 dual (KKT 1.0·10⁻⁴: not converged) | .8734 / .1266 / 0 |
+
+- **Certified bound (unit `196`)**: η ≤ 72927/2²³ = 0.008693576, so **every period-2 configuration has
+  phase-averaged density ≤ 0.504346788** (exact maximum cycle mean of the rounded point; potential check on
+  151 937 158 cycle edges). Unit `200` exported it to Lean (`implicit_bf` CERTIFIED after 63 sweeps; 15 shards,
+  394 block files, 0.51 GB of source; theorem `StripRegular.period2_density_Bnd3`). The kernel check is unit
+  `205`; until it ends the Lean bound is still 0.506330520.
+- **Sea values** ([SG def:sea]; `SEA_CLASSES=T.json` in `strip_coupled_eta.py`: only edges on cycles whose windows
+  all lie in T, in the product of the larger set):
+
+  | T | inside | depth 1, D_5 | depth 2, D_5 | depth 3, D_6 |
+  |---|---|---|---|---|
+  | the 69 | itself (no pruning) | 2/145 | 0.0109409 | 0.0032972 |
+  | the 68 of them in G | G | 2/145 | 0.0109290 | **0.0024721** |
+  | the 69 | all windows | 2/145 | 0.0109409 | **0.0032835** |
+  | G⁺ | all windows | 1/54 | 0.0109409 (D_6: the same) | 0.0055905 |
+
+  *Correction (2026-12-24, later).* This entry first read the G row as the sea of all 69 and concluded that D_w lowers
+  the core's own value to 0.0025. That was wrong: **`0x09d4e` is in the 69 but not in G** (G = 134 classes, 827 of the
+  core's 835 windows; G⁺ = G + `0x09d4e`), and `SEA_CLASSES` intersects T with the windows read. It came out because
+  the own value with D_6 (0.0032255, below) lay above the supposed sea value, which is impossible for one window set.
+  Checked at depths 1 and 2: the run automata of the two products agree state for state; at depth 1 all 52 core cycle
+  edges missing from the sea in G read `0x09d4e`, at depth 2 896 of 1 116 do and the others leave vertices that G's
+  product does not reach. On G⁺ at depth 2 (D_5) the value is 0.0109409, the 69's own. So the sea of the 69 grows only from 0.0032255 (alone) to
+  0.0032835 (inside all windows), `0x09d4e` costs about 0.0008 at depth 3, and values on G must not be compared
+  with the 69's own values. For the same reason the "excess per outside window" below, which subtracts values on G,
+  counts `0x09d4e` as an outside class. Memory saving: `product_build` has an
+  optional fourth argument EMIT (explore every vertex, store only edges reading a window of T); checked against
+  the full build on G's windows at depth 2 (the same 487 689 edges).
+- **Excess per outside window (Q.4)**, from the saved duals: (η − η on G's windows with the same factors) / share of
+  windows outside G. Depth 2: D_5 0.021, D_6 0.014. Depth 3: D_5 0.052, D_6 0.049, D_6 × 6:1:none 0.056, D_7
+  0.049, D_7 × 6:3:j 0.058. A difference of optima is only a proxy for the slope. **It does not fall when pruning
+  or memory is added, and it is about three times larger at depth 3 than at depth 2**: what those factors removed
+  is the number of bursts, not the gain per burst. The slope LP on all windows (unit `209`) tests this properly.
+- **Slope LP** (`SLOPE_BASE=T.json SLOPE_M=M`): minimize η + λ/M with weights χ − η − λ·1[outside T]. Check on G's
+  windows at depth 1 with D_5, T = the 69, M = 50: λ = 0.0357759, η = 0.0137931, V(1/50) = 0.0145086, dual
+  outside share 0.02.
+- **U.3, additive certificates** (`search/strip_additive.py`; proxy G + X207, 341 classes, depth 1, IPM optima):
+  the 69's cascade alone 0.0206796, G's alone 0.0183732, X207's alone 0.0271473; sums: the 69 + the 69 0.0206796
+  (control), the 69 + X207 **0.0205796**, the 69 + G 0.0181685. The product of the 69's and X207's cascades gives
+  0.0159685. The sum keeps 2 % of the product's gain: closed.
+- **N.1, live-suffix restarts** (`search/strip_suffix_skel.py`; `SUFFIX=1`, `SUFFIX_X=1` side by side with the
+  cascade). States 1 083 / 9 342 / 220 690 at depths 1–3. Own values 2/145 and 0.0109409 (the cascade's); on G's
+  windows at depth 1 it gives **1/50**, with or without D_5, against the cascade's 0.0186657 and 1/54. It is not a
+  refinement: the cascade's restart is itself information. Depth 3 is unit `206`.
+- **N.2, look-ahead counter** (`search/strip_lookahead.py`, `LOOKAHEAD=M` with `RECENCY`): the potentials also see
+  how many columns remain until the run's next restart, capped at M. Cap 1 / 2 / 4 / 6 multiplies the cycle edges by
+  1.6 / 3.1 / 10 / 23 (G's windows, D_5). SYM folding works for it (28 043 of 107 595 rows, the same optimum,
+  13 s against 204 s). Depth-1 values with D_5 (IPM optima; own value 2/145 = 0.0137931):
+
+  | memory, look-ahead | G's windows | proxy G + X207 |
+  |---|---|---|
+  | none | 0.0185185 | 0.0185185 |
+  | none, cap 1 | **0.0138040** | **0.0138164** (118 927 folded rows) |
+  | 4:1:none | 0.0137931 | – |
+  | 6:1:none | – | 0.0137931 (212 201 folded rows) |
+
+  Without D_5, cap 1 gives 0.0138138 on G's windows. So at depth 1 one column of look-ahead does the work of a long
+  memory at half the rows; both reach the own value, so depth 1 cannot rank them. Depth 3 decides: units `210` (G)
+  and `211` (all windows). For Lean and the exact pipeline, cap 1 has a deterministic form: the term that depends on
+  "the next letter restarts" can be charged one column later by a skeleton that remembers the previous state.
+- **Q.1 at depth 4: the sea of G's 68 core classes closes inside G's product** (unit `212`, D_6, exact pipeline with the new
+  parameter `sea_classes`): **an exact η = 0 certificate**, exact slack 0 on all 52 532 287 cycle edges, found in
+  7.6 minutes (13 147 283 folded rows, |T̂| = 147 865, denominator 2²⁶, round 0). It covers every strip that ends up
+  reading only those windows, whatever G-windows it read before. So the residue of unit `194` (G's windows,
+  depth 4: 0.0004–0.0007) is not the background: it comes from strips that keep reading G-windows outside the 69,
+  which memory and look-ahead can reach.
+- **The sea of all 69 closes inside the all-window product** (unit `213`, 835 windows): **an exact η = 0 certificate** in 12 minutes (13 404 538
+  folded rows, 53 561 225 cycle edges, |T̂| = 172 535, exact slack 0 at round 0). At depth 3 the all-window sea was
+  0.0032835, so the background is not an obstruction at depth 4 with D_6, whatever windows were read before. The floating solve (unit `201`) had not separated the value from
+  0 after 35 000 iterations (KKT 5·10⁻³) and was cancelled.
+- **Y.2 / U.1, domino coupling** (`search/strip_domino.py`): 3 × 4 blocks along a strip and 4 × 3 blocks across two
+  strips are equally frequent after a quarter turn, with the skeleton state of the middle row pair matched. Unknowns:
+  a potential per product edge, γ per domino, α(window, bottom state) and β(window, top state). It contains the
+  window coupling; control with γ replaced by a function of the first window: 2/145 on the 69's windows and 1/54 on
+  G's with D_5, the known values.
+
+  | windows, depth | window coupling | domino coupling | cycle edges before → after the filter |
+  |---|---|---|---|
+  | the 69, 1 | 2/145 | 2/145 | 21 k → 5 k |
+  | the 69, 2 | 0.0109409 | **0.0107527** | 325 k → 18 k |
+  | the 69, 3 (D_6) | 0.0032255 | **0.0028443** | 5.5 M → 0.15 M |
+  | the 68 in G, 3 (D_6) | 0.0024350 | **0.0017968** | 5.5 M → 0.14 M |
+  | G, 1 (D_5) | 0.0185185 | **0.0155039** | 68 k → 21 k |
+  | G, 1 (D_5), look-ahead 1 | 0.0138040 | **2/145** | – |
+  | G, 2 (D_5) | 0.0109289 | **0.0104528** | 694 k → 183 k |
+  | G, 3 (D_6) | 0.0054825 | **0.0044224** | 9.7 M → 1.7 M |
+  | all, 1 (D_5) | 0.0185185 | unit `215` | → 3.4 M edges, but 36.8 M steps |
+
+  - At depth 1 it closes 64 % of G's gap to the own value without any memory.
+  - *The filter* (every edge, step and domino needs partners; iterated with the cycle condition) is sound by itself,
+    since only edges used with positive frequency count, and it is implied by the LP. It is the first cheap form of the
+    joint vertical extension that a total cascade gives up (I.5).
+  - At depth 3 it closes 35 % of the gap to the value of G's 68 core classes alone (0.0024350): as much as memory
+    6:1:none, but from different information. The two are combined in unit `217`.
+  - *Cost*: the first version had one row per pair of consecutive edges: 2.4 per edge on G's windows, 11 on all
+    windows. What follows an edge depends only on its first letter and its target vertex, so the pairs merge into
+    steps from (letter, vertex), with the same optimum (0.0155039, 0.0107527, 2/145 again). From depth 2 on the run
+    state nearly determines the previous letter: 24.6 M steps for 24.2 M edges on all windows at depth 2 with D_6,
+    1.70 M rows on G⁺ at depth 3. So the domino LP is about as large as the window LP.
+  - *Symmetry folding* (`SYM=1`, 3.6–4× fewer rows). The first version was wrong and gave η = 0 and −1: on vertical
+    dominoes the flip top–bottom acts as the flip left–right of the transpose. After the fix the folded LP has the
+    same row values as the full one on random symmetric points, and the same optima (2/145, 0.0107527, 0.0155039).
+  - *All windows at depth 1 with D_5: 0.0155039*, the value on G's windows. As with the window coupling (1/54 on both),
+    the outside classes add nothing at depth 1.
+  - *G⁺ at depth 3 with D_6, no memory: 0.0045332*, dual mass 0.95 on the core. The core's own domino value on G's 68
+    classes is 0.0017968 (window coupling 0.0024350).
+  - *Soundness.* Take a configuration on a torus, all windows admissible. Write H(D) for the number of times strips
+    read the 4-column pattern D, V(D) for the number of 4 × 3 blocks (window T above window B, sharing a row pair) whose
+    transpose is D. Summing the strip rows around every strip gives Σχ + Σα + Σβ + Σ_D H(D) γ(D) ≤ Nη, since u
+    telescopes (after enough turns the run states are periodic). At each site the strip of T contributes α(T, s) and the
+    strip of B below it β(B, s) with the same s, because the state is a function of the shared row-pair word; so the
+    vertical rows give Σα + Σβ ≥ −Σ_D V(D) γ'(D). Now average over the 16 images under the square's symmetries and the
+    exchange of generations. Σχ does not change, the averages satisfy H̄ = V̄ (the transpose permutes the images), and
+    V̄ is constant on the orbits of the flips and the exchange, so Σ V̄ γ' = Σ V̄ γ (γ' is the orbit mean of γ plus a
+    term of mean 0). Hence the average of Σχ is ≤ Nη.
+  - *The filter needs no theorem of its own.* An edge removed because its key (T, s) has no partner is removed as well
+    by α(T, s) = −M, which no vertical row forbids; keys whose partners are all removed follow in the next round with a
+    smaller M′ (β = +M′ on the dead side, α = −M′ on the live one); edges off all cycles are handled by u. So a
+    certificate on the filtered graph extends to a potential certificate on the whole graph.
+  - *Exact bounds* (`EXACT=out.npz`): γ, δ, β rounded, α the least value the vertical rows allow, then the exact
+    maximum cycle mean of the step graph (Howard, then an integer Bellman–Ford check). Tested: 520229/33554432 on G at
+    depth 1 (LP 0.0155039), 3608013/335544320 on the 69 at depth 2 (LP 0.0107527), both certified.
+- **Partner filter** (`PARTNER=1`, `partner_filter` in `search/strip_coupled_eta.py`): keep a cycle edge only if a
+  remaining edge has the same three letters and state of the shared row pair on the other side, above and below;
+  iterate with the cycle condition. Same values with and without it (the 69 at depths 1, 2; G at depths 1, 2 and with
+  look-ahead; proxy at depth 1). Edges kept: the 69 at depth 3 149 k of 5.5 M; G at depths 1 / 2 / 3 25 k of 68 k,
+  248 k of 694 k, 2.42 M of 9.68 M; all windows at depths 1 / 2 98 %.
+- **N.2, second half: the cascade read from both sides** (unit `214`, `MIRROR=1`): the 69's own windows at depth 1 with
+  a right-to-left run at depth 1 give 0.0107692, about the value of depth 2 (0.0109409), at 160× the edges of depth 1
+  and 10× those of depth 2. The rule asked for less than 0.0033: closed.
+- **N.2 at depth 3** (unit `210`), G's windows, D_6: cap 1 without memory gives 0.0049902 (KKT 9.9·10⁻⁷) against
+  0.0054825: a gain of 0.0005, just above half of 6:1:none's 0.0009. Kept, by the rule. With 6:3:j memory it gives
+  0.0040369 against 0.0043127, with 6:3:run1 memory 0.0036476 against 0.0037372. The better the memory, the less
+  look-ahead adds, so N.2 is closed: the remaining job (cap 2) was dropped, and `211` stops after its depth-2 value.
+- **Own values of the 69 at depth 3** (unit `207` and local IPM runs with the partner filter): 0.0032973 without
+  pruning, 0.0032256 with D_5, 0.0032255 with D_6, 0.0030531 with D_7. Without `0x09d4e`: 0.0024350 with D_6, below its
+  sea value in G's product (0.0024721), as it must be.
+- **Memory does not close G at depth 4** (unit `204`): with 6:3:j the primal value rises from 0.00008 to 0.00031 and the
+  dual from 0.00026 to 0.00045 between 47 000 and 93 000 iterations. The exact attempt on G⁺ (unit `219`) had minimum
+  slack −0.009 after phase 1 and was stopped. By the rule of Q.2: change the core of the skeleton.
+- **Q.2: the cascade of G⁺ as the skeleton.** Restarts then happen only at windows outside the ground-state classes.
+  G⁺'s windows, window coupling, partner filter:
+
+  | skeleton (cascade of) | depth 1, D_5 | depth 2, D_5 | depth 3, D_6 | rows at depth 3 |
+  |---|---|---|---|---|
+  | the 69 | 0.0185185 | 0.0109409 | (0.0038881 with 6:3:run1) | 2.4 M |
+  | G⁺ (135) | **0.0134401** | **0.0093492** | **0.0032952** | 0.78 M |
+  | the 165 | 0.0134128 | 0.0104586 | – | – |
+  | G + X207 | 0.0138600 | – | – | – |
+
+  - With dominoes: 0.0088514 at depth 2 (D_5).
+  - Memory 6:2:j changes nothing at depth 2 (the same 66 926 edges and the same value): after the partner filter no strip
+    on G⁺'s windows restarts. At depth 3 the optimal dual has 0.998 of its mass on the core.
+  - On the 69's windows alone G⁺'s cascade gives 0.0092936 at depth 2, less than their own cascade (0.0109409).
+  - The cascade of all 3 103 classes did not finish building at depth 1 within two minutes.
+- **All windows with G⁺'s cascade** (unit `222`), depth 1, D_5: window coupling 0.0142495 (1/54 with the 69's cascade, best
+  before 0.0166251), dual mass 0.833 / 0.080 / 0.087 (the 69 / G minus the 69 / outside G). With dominoes **0.0133780**
+  (exact: η ≤ 6284505/469762048), dual mass 1.000 on the 69. The 69's own value with the same factors is 0.0133779. **So at
+  depth 1, with these factors, the problem on all 3 103 classes reduces to the core.**
+- **How far G⁺ reduces to the core at depths 2 and 3** (G⁺'s cascade, dominoes, D_6):
+
+  | windows | depth 1 (D_5) | depth 2 | depth 3 |
+  |---|---|---|---|
+  | the 69 | 0.0133779 | 0.0087703 | 0.0024491 |
+  | G⁺ | 0.0133779 | 0.0088067 | 0.0026330 |
+  | all 3 103 | 0.0133780 | 0.00950–0.00954 (`222`, converging) | unit `224` |
+
+- **G⁺ closes at depth 4, in floating point** (unit `221`; G⁺'s cascade, D_6, window coupling, no memory): η = 8.8·10⁻¹⁰ (dual
+  7.4·10⁻⁸, KKT 2.5·10⁻⁷, 7 872 iterations) on 438 401 272 cycle edges, 11 292 957 after the partner filter. **The sea of G⁺
+  inside the all-window product is 0 too** (unit `225`): 4.6·10⁻¹⁰, dual 8.2·10⁻⁸, KKT 2.9·10⁻⁷, on 439 730 271 cycle edges
+  (12 315 520 after the filter); the product has 330 359 645 vertices. Neither is certified exactly.
+- **All windows at depth 2 exceed G⁺ by about 0.0007.** An early dual (KKT 2·10⁻³) has 0.955 of its mass on the core, 0.016 on
+  the rest of G and 0.029 outside G, spread over 561 outside classes (half in 47, 90 % in 216). G⁺ plus those 47 gives
+  only 0.0088785 (unit `227`), a tenth of the excess; with the 216 it gives 0.0093399, three quarters. So many outside classes
+  act together. (The depth-3 and depth-4 runs of the small proxy, unit `228`, were stopped in favour of the next item.)
+- **A matrix-free solver for all windows** (`csrc/implicit_orbits.c`, `search/strip_implicit_lp.py`). The product graph is
+  generated modulo the generation swap and the vertical flip (one vertex per orbit, compact edges), vertices off all cycles are
+  trimmed, and the window-coupled LP runs on the GPU as gathers and scatter-adds: 20 bytes of indices per row. The window term is
+  used directly: sums of g(Tw) − g(w) are exactly the functions with sum 0 on every dihedral orbit. Sizes for all windows with
+  G⁺'s cascade × D_6 (vertex orbits, rows): depth 2 1 108 710, 14 671 050; depth 3 8 167 655, 155 772 049; **depth 4 101 186 614,
+  2 224 241 448** (8.9·10⁹ edges unfolded; built in 4 minutes with 10 threads and 25 GB). Speed on one H200: 0.005 s per iteration at
+  depth 2, 0.043 s at depth 3.
+  - Checks: G⁺ at depth 1 with D_5 0.0134404 (known 0.0134401); all windows 0.0142478 (known 0.0142495).
+  - `WARM=point.npz:d` starts from the point of a smaller depth. The deeper automaton refines the coarser one, so φ, h and the
+    window term are pulled back and every row keeps its slack (checked: worst violation 4.69·10⁻⁶ before and after).
+  - Exact bounds: `search/strip_implicit_cert.py` rounds to multiples of 2⁻³⁰, keeps the symmetries and the zero sums exactly, and
+    `csrc/orbit_bf.c` looks for a fixed point of integer potentials on the folded edges. Test at depth 2: η ≤ 0.010197944 on
+    14 671 050 edge orbits in 60 s (LP value 0.01017–0.01019).
+- **D_6 already at depth 1 removes the outside windows.** Window coupling, all windows, depth 1: 0.0142478 with D_5 (8.7 % of the
+  dual outside G⁺), **0.0133762 with D_6, all of the dual on the 69**. At depth 2 with D_6: 0.01017–0.01019 against 0.0093178 on G⁺,
+  3 % of the dual outside. So stronger pruning can do what the domino coupling does.
+- **At depth 3 outside windows cost much more than G⁺.** All windows, G⁺'s cascade, D_6, window coupling (unit `230`, stopped at KKT
+  7·10⁻⁵): **0.00833–0.00838**, against 0.0032952 on G⁺. The excess over G⁺ grows with the depth: 0 (depth 1), 0.0009 (depth 2),
+  0.0051 (depth 3). The hope that the all-window value stays near the core's is wrong from depth 2 on. An outside window restarts
+  every run of G⁺'s cascade, so depth informs the G⁺ stretches only. A depth-4 run with these factors (unit `233`, not submitted)
+  would improve the bound but not reach 0.
+- **What removes the excess at depth 2** (all windows, window coupling; G⁺ alone 0.0093178; X = G⁺ plus the 47 outside classes with
+  half of the outside mass in `222`'s dual):
+
+  | skeleton | rows (folded) | value | outside share of the dual |
+  |---|---|---|---|
+  | G⁺ at depths 1–2, D_6 | 14.7 M | 0.01018 | 0.030 |
+  | the same, D_7 | 32.8 M | 0.00990 | – |
+  | the same with D_6, beside a separate depth-1 cascade of X | 81.7 M | 0.00947–0.00954 | 0.009 |
+  | **mixed cascade: depth 1 follows X, depth 2 follows G⁺**, D_6 | 22.1 M | **0.00960** | 0.019 |
+  | **X's cascade at both depths**, D_6 | 37.1 M | **0.00923–0.0093** | 0.006 |
+
+  The same comparison at depth 3 on the 2 327 windows of X only (unit `235`; G⁺ alone 0.0032952; neither solve is fully converged, so the
+  interval from primal to dual is given): G⁺'s cascade 0.00436–0.0045, mixed cascade (depth 1 from X, below from G⁺) **0.00351–0.00366**.
+
+  On all windows at depth 3 the mixed cascade does not do it: after 56 000 iterations 0.0077 (primal, rising) and 0.0088 (dual, falling),
+  against 0.00833–0.00838 with G⁺'s cascade (unit `237`, stopped).
+
+  With X's own cascade the all-window value at depth 2 is that of G⁺'s windows alone. Larger sets get expensive: the cascade of G⁺ plus the 216
+  classes has 1.04·10⁹ rows at depth 2 (1.02·10⁹ with D_5). At depth 3 X's cascade has 435.5 M rows (unit `238`).
+  The mixed cascade (`CASCADE_DEEP=G⁺:2` with `SKEL_CLASSES=X`) takes two thirds of the excess for 1.5 times the rows. At depth 3 it costs
+  only 15 % more rows (178.3 M against 155.8 M); with the 216-class set at depth 1 324.3 M.
+- **The exact one-row pruning is small when read one-sided.** "A row above exists", over all admissible windows, is an automaton with
+  177 774 states, 112 525 after minimization (`csrc/ext_rows.c`; a second construction in numpy accepts the same words). It is the limit of
+  D_w^up. The joint automaton for above and below did not build. The solver now reads the bottom row pair upside down, so the top pair is
+  tested above and the bottom pair below with the same table (`EXT=1`); φ stays a function of the skeleton state and is odd under the
+  flip. With two rows above there are more than 6·10⁷ states. Rows on all windows at depth 2: 391 M without D_6, so it is only for proxies.
+- **D_w works through memory, not through pruning** (unit `235`, G⁺'s cascade at depth 2 on the 2 327 windows of X, window coupling;
+  primal to dual):
+
+  | pruning | rows | φ unknowns | value |
+  |---|---|---|---|
+  | none | 0.85 M | 33 651 | 0.01009–0.01015 |
+  | D_6 | 0.87 M | 41 122 | **0.00950–0.00951** |
+  | exact one-row pruning, φ unchanged | 3.04 M | 32 440 | 0.01004–0.01016 |
+  | D_6 and the exact pruning | 3.10 M | 40 802 | 0.00951–0.00955 |
+
+  The exact pruning (the limit of D_w) forbids more than D_6 and gains nothing within the solver's accuracy; D_6 gains 0.0006 because φ
+  may depend on its state. At depth 3 the same: exact pruning without D_6 0.0072–0.0078, D_6 0.00436–0.0045. So wider D_w or two-row
+  pruning should be judged by what φ can remember, and `EXT` is closed.
+- **Depth 3 on all windows with X's cascade** (unit `238`, 435.5 M rows, 2026-12-25): after 44 000 iterations 0.0058 (primal, rising) and
+  0.0073 (dual), against 0.00833–0.00838 with G⁺'s cascade. Better, but X's extra classes do not bring it to G⁺'s 0.0033. The dual (at KKT
+  1.8·10⁻³): 0.836 on the 69, 0.057 on the rest of G⁺, 0.039 on X minus G⁺, 0.053 on the 216-class set minus X, 0.014 elsewhere; half of the
+  mass outside X needs 58 classes. The next sets grow the product too fast (1.04·10⁹ rows at depth 2 with 216 classes).
+- **Cost counting: closed** (`search/strip_weighted_skel.py`, unit `240`). A depth-1 cascade without restarts: the state keeps, per pair of
+  cells of the row above, the least number of outside windows needed so far (min-plus subset construction, capped). With cap 0 (the cheapest
+  rows only; 1 033 states for the row above) beside G⁺'s cascade at depth 2: 0.00989–0.01002 on all windows for 33.7 M rows, against 0.01018
+  for 14.7 M. Cap 1 has 117 990 states already for the 69.
+- **The dual uses few states.** In `238`'s dual 99 % of the mass lies on 0.3 % of the rows; 30 000 of 430 044 states hold 98.9 % of it and
+  span 16 M rows. **Truncated cascade** (`CASCADE_KEEP`, `search/strip_keep.py`): remember only listed run prefixes, else fall back to the
+  shorter prefix; sound for any list. Prefixes with mass ≥ 3·10⁻⁵ / 10⁻⁵ / 3·10⁻⁶ / 10⁻⁶: 10.8 / 16.0 / 25.1 / 35.0 M rows. But the LP moves its
+  fakes to the forgotten runs: with 3·10⁻⁵ the value is **0.01156**, 99.3 % of it on the 69 (unit `241`). So the lists must be grown:
+  `search/strip_refine.py` samples strips from the dual, reads them with the full cascade (any classes, any depth; the joint automaton is
+  never built) and adds the prefixes that occur. Checked against the exact state masses of `238`'s dual. Unit `242` runs the loop.
+- **The loop works** (unit `242`, all windows, depth 3, X's classes; 30 000 iterations per round, so primal and dual still 0.0005 apart):
+
+  | round | rows | run prefixes at depth 3 | primal – dual |
+  |---|---|---|---|
+  | 0 | 35.0 M | 36 115 | 0.00825–0.00864 |
+  | 1 | 39.3 M | 40 295 | 0.00766–0.00816 |
+  | 2 | ≈ 41 M | 42 437 | 0.00738–0.00794 |
+  | the full cascade (unit `238`, stopped at KKT 1.1·10⁻³, checkpoint kept) | 435.5 M | 357 746 | 0.0064–0.0076 |
+
+  **Exact bound from round 2** (`search/strip_implicit_cert.py`, 41 310 875 edge orbits checked in integers, 96 s): **η ≤ 4542373/2²⁹ =
+  0.008460829 on all 3 103 classes, density ≤ 0.504230415**, from a point at KKT 5.5·10⁻⁴. An exact computation, not a Lean theorem; the
+  kernel-checked bound stays 0.504346788.
+
+  A round takes 7 minutes. G⁺'s full cascade (155.8 M rows) gives 0.00833–0.00838. Now possible: the 351-class set Y (G⁺ + 216) at depth
+  3, whose full cascade has 1.04·10⁹ rows at depth 2 already, starts at 31.0 M rows (unit `243`); X's classes at **depth 4 on all windows**
+  start at 61.8 M rows against ≈ 6·10⁹ in full (unit `244`). `search/make_loop_unit.py` writes such units.
+- **Where the excess sits** (20 000 strips of 400 columns from the dual of `244`, round 0, η ≈ 0.0076): 6 % of the windows lie outside G⁺, in
+  bursts of 2.5 columns on average, with mean χ −0.133. Between them stretches of G⁺ windows: those of 17–32 / 33–64 / 65–128 / 129–400 columns
+  collect Σχ = 0.79 / 1.23 / 1.21 / 0.77 each, so the gain does not grow with the length. It is a gain at the ends, about +1 per stretch
+  against −0.33 per burst: the skeleton does not carry what the G⁺ stretch knows across the burst. Hence `CASCADE_PARTS` (2026-12-25):
+  several cascades side by side, e.g. G⁺ deep and a broad set shallow (check: the default cascade written as parts gives the same
+  41 310 875 rows).
+- **Truncated loops on all windows, 2026-12-25** (primal – dual after 30 000 iterations per round; rows):
+
+  | loop | round 0 | round 1 | round 2 | rounds 3, 4 |
+  |---|---|---|---|---|
+  | X, depth 3 (`242`) | 0.00825–0.00864 (35 M) | 0.00766–0.00816 (39 M) | 0.00738–0.00794 (41 M) | stopped |
+  | Y (351 classes), depth 3 (`243`) | 0.01034–0.01053 (31 M) | 0.00900–0.00952 (49 M) | 0.00859–0.00921 (61 M) | stopped |
+  | **X, depth 4** (`244`) | 0.00743–0.00785 (62 M) | 0.00672–0.00723 (75 M) | 0.00642–0.00698 (83 M) | 0.00630–0.00689 (88 M), **0.00617–0.00678** (91 M); stopped, levelling off |
+  | G⁺ depth 4 beside Y depth 2 (`245`) | 0.00822–0.00847 (110 M) | stopped (144 M) | | |
+
+  Depth helps; more classes at the same size do not, because a larger class set says less about the core's runs.
+- **Marked strips** (`search/strip_marked.py`, `MARKS=classes.json`; new, 2026-12-25). A row pair is read with two marks per column: is the
+  window centred on its upper row (it needs the row above) outside G⁺, and the one centred on its lower row? In a strip the middle row's
+  marks are its own windows; those of the rows above and below are guessed. A marked extension automaton (164 784 states for G⁺)
+  accepts (word, marks) iff some row above has its windows outside G⁺ exactly at the marks: it never restarts, and φ sees its state and
+  the marks. So neighbouring strips have to agree on where outside windows *are*, not only where they are forced. Sound as a relational
+  skeleton ([SG prop:relational]): the marks are a function of the configuration and the same in both strips that contain a row pair.
+  [SG prop:columns] does not apply, since the marks are tied along the row. Checks: 0 of 31 429 steps of genuine strips rejected with
+  their true marks; 295 words with one mark changed judged as by a direct search over all rows above. **Units `246` and `247` did not test this**: the run lists came from walkers whose marked
+  component had been running for 80 columns, so its states after a start were not listed, it was set back at every step and never woke
+  (rows exactly 4 × the unmarked cascade's, same vertices). Their values (0.01026–0.01060 truncated; 0.01006–0.01068 with G⁺'s full
+  depth-2 cascade) are those of the unmarked cascade (0.01018) and say nothing about marks. Fixed: `strip_refine.py` lets walkers forget
+  (`FORGET`), replays the lists and reports how often the component is awake; the builder stops if it never is. Depth 2 is also a weak
+  test (floor 0.0093178 against 0.01018), so the first real test is unit `249`: the proxy X47 at depth 3 (0.00436–0.0045 without marks,
+  floor 0.0032952), 113.2 M rows, awake in 99.3 % of the steps.
+- **The sea of G⁺ closes exactly at depth 4** (unit `229`, 2026-12-25, 4.6 h): **an exact η = 0 certificate** for G⁺'s 135 classes (1 583
+  windows, every known ground-state class and the whole core) inside the all-window product: G⁺'s cascade at depths 1–4 × D_6 (952 795
+  states; the plain form, so a Lean export would need it again with the split form), window coupling, no memory. All 439 730 271 folded steps that lie on cycles of the sea were checked exactly (3 540 432 tight
+  equations, rational solve, slack exactly 0). It says: a recurrent strip system that reads only G⁺'s windows has no excess, whatever its
+  past contained, so every period-2 configuration with only G⁺'s windows has density ≤ ½. Before: the 69 only (unit `213`). What remains
+  for the conjecture is the price of the windows outside G⁺. **Checked independently** (unit `250`: the unfolded product,
+  `strip_bf_implicit.py` with `SEA_CLASSES`, every step reading G⁺'s windows, CERTIFIED after 213 sweeps); there is no Lean version yet.
+- **Marked strips, first values** (2026-12-25). Depth 1, all windows (unit `251`): the unmarked control gives 0.0133769, equal to G⁺'s own
+  windows, so there is nothing to gain there; with marks 0.0133736–0.0133780, as it must be (a check of the code: 22.5 M rows, D_6, two
+  rounds). Proxy X47 at depth 3 (unit `249`, 113.2 M rows, 60 000 iterations, KKT 8·10⁻⁴): 0.00411–0.00491, not converged; the unmarked control
+  read 0.00453–0.00517 at KKT 6.3·10⁻⁴ and settled at 0.00436–0.0045. Unit `252` continues from the checkpoint. A corrected depth-2 run on
+  all windows would have at least 152 M rows; it waits for `252`.
+- **New exact bound: η ≤ 13831/2²¹ = 0.006595135, density ≤ 0.503297567** (units `248`, `255`, 2026-12-25; every admissible window class).
+  Skeleton: X's cascade (182 classes) at depths 1–4 truncated to the run lists `hpc/units/data/X47_d4_keep.npz` (grown by unit `244`),
+  × split D_6, 225 979 states; window coupling. 200 000 iterations on 91.4 M rows (η 0.0065875 – 0.0066208, KKT 3.3·10⁻⁵), rounded to
+  multiples of 2⁻²³ (2⁻³⁰ gives 0.006595518, the same up to the step of the bisection). Checked twice in integers: on all 91 371 338 edge orbits
+  (`strip_implicit_cert.py`), and independently on the unfolded product, 23 547 010 vertices and 387 027 228 steps
+  (`strip_bf_implicit.py`, CERTIFIED after 63 sweeps). Not a Lean theorem yet: the export is unit `253`, the kernel check unit `254`; the
+  proved bound is still 0.504346788 (`period2_density_Bnd3`).
+- **What the dual still violates: flip invariance of longer words** (2026-12-25; `csrc/orbit_defect.c`, `search/strip_split.py`). A row pair is
+  the top pair of one strip and the bottom pair of the next, so in a configuration the law of a row-pair word is invariant under the
+  vertical flip (after folding). φ(state, letter) enforces this only for (state, next letter). Unit `248`'s dual (η = 0.00659): defect
+  0.0001 there, but **0.084 with one more column of memory** (sampled: 0.13, 0.21, 0.37, 0.58 with 1, 2, 4, 8 more columns, noise 0.06, 0.08,
+  0.10, 0.16). It is concentrated: at depth 1 splitting 32 of 66 749 states separates 80 % of what two classes can separate, at
+  depth 4 9 792 of 225 979 states 90 %. The loops `241`–`245` grew their lists by frequency, not by defect. New loop: read the exact
+  two-step masses off the dual, split the states whose entries have opposite defects, lift the primal and dual point (both lifts are
+  exact), solve on. Units `256` (from depth 1) and `257` (from `248`'s point).
+- **Splitting works** (2026-12-25, all windows; primal value after each round, rows):
+
+  | loop | start | 1 | 2 | 3 | 4 | 5 | 6 |
+  |---|---|---|---|---|---|---|---|
+  | `256`, from G⁺ at depth 1 | 0.013377 (4.9 M) | 0.012702 | 0.012126 | 0.011702 | 0.011015 | 0.010111 (5.9 M) | 0.009619 (6.8 M) |
+  | `258`, from 256's round 5, more states per round | 0.010111 | 0.009558 (7.5 M) | running (10.3 M) | | | | |
+  | `257`, from `248` | 0.006588 (91 M) | 0.00560–0.00564 (103 M) | running | | | | |
+
+  At 5.9 M rows it passes G⁺'s full depth-2 cascade (0.01018, 14.7 M rows). Checked end to end on 256's round 5: exact bound
+  η ≤ 5498121/2²⁹ = 0.010241048 on the folded graph, and CERTIFIED by the independent checker on the unfolded product (3.7 M vertices, 32.3 M
+  steps), which with `SKEL_TABLE` also verifies that the table refines D_6 and rejects exactly what D_6 rejects.
+- **Splitting, cost-aware loops** (2026-12-25; `GROW`: states ranked by separated defect per added row, a set relative growth per round; states
+  that are their own mirror image are split too; primal values, all windows, KKT 1–3·10⁻⁵, no exact bounds):
+
+  | unit | rows per round | values (rows) |
+  |---|---|---|
+  | `256`, later rounds, no cost ranking | | 0.00728 (13.0 M, r9), 0.00659 (17.7 M, r10); stopped |
+  | `258`, later rounds | | 0.00691 (23.2 M), 0.00614 (36.6 M, r5); stopped |
+  | `259`, from 256's start | +6 % | 0.01256 (r1), 0.00697 (8.1 M, r10), 0.00496 (14.5 M, r20), 0.00400 (23.2 M, r28), 0.00291 (44.3 M, r39); running |
+  | `260`, from 256's round 10 | +12 % | 0.00564 (19.9 M), 0.00443 (25.1 M, r3), 0.00350 (35.5 M, r6), 0.00262 (56.4 M, r10), 0.00225 (71.1 M, r12); running |
+  | `257`, `261`, from `248` | +8 % | 0.00559 (102.6 M), 0.00494 (121.1 M), 0.00424 (131.1 M); stopped, the depth-4 cascade is a poor start |
+
+  Against the number of rows the last ten rounds follow rows^−0.50 (`259`) and rows^−0.63 (`260`), but e + C/rows fits them as an equally simple
+  form with e = 0.0012–0.0017. **The data do not say whether the limit is 0.** Extrapolated by the power law, 539 M rows give 0.0006–0.0008.
+- **New exact bound: η ≤ 2294597/2³⁰ = 0.002137010, density ≤ 0.501068505** (units `260`, `267`, 2026-12-25; every admissible window class).
+  Unit `260`'s round 13 (243 327 states, 79 772 319 edge orbits; primal 0.002103, dual 0.002130): all edge orbits in integers, and CERTIFIED by the
+  independent checker on the unfolded product after 58 sweeps, which also verifies that the table refines D_6 and rejects exactly what D_6 rejects. Before: 0.503297567
+  with 91 M edge orbits.
+  **In the form Lean needs** (unit `268`): `search/strip_table_split.py` takes the product of the table with D_6^up × D_6^down (275 862 states, +13 %, 80 086 739 edge
+  orbits) and checks the condition of `ProdCert.stOK` for every state and letter. Rounded to 2⁻²³: **η ≤ 2247/2²⁰ = 0.002142906, density ≤ 0.501071453**,
+  CERTIFIED independently (48 sweeps). `strip_lean_export3.py` now takes such tables (`SKEL_TABLE`; unit parameter `skel_table`); the state records were explicit
+  data already, and the soundness proof reads only the two factor states of each state. Export: unit `269`. A Lean theorem since unit `271` (below).
+- **Refinement on active rows only, and why its zero means nothing** (2026-12-25; `search/strip_active_refine.py`, unit `263`). In 259's round 21,
+  100 k of 15.4 M rows carry 99.9 % of the dual mass, so the loop kept only the ~6 M rows with the least slack, split, solved, and dropped again.
+  Restricted values: 0.00430, 0.00375, 0.00319, 0.00264, 0.00209, 0.00096, 0.00000 in 7 rounds (KKT 1.3–7·10⁻⁴; the primal limit of ±0.5 per
+  round is active for 1 000–2 300 potentials in the last two). Dropped rows never came back, so these are lower bounds only. On all rows of
+  the same automata (unit `265`): round 5's potentials hold only from **η ≈ 0.154**, against the restricted 0.0021; round 7's automaton has 539 M rows,
+  of which 6.8 M were in its LP. The zero is therefore no evidence for η = 0. At round 5 the restricted dual, about 0.0017 on an automaton with 186 M
+  rows, is above the 0.0012 that `260`'s trend gives at that size: splits ranked by active rows cost too many full rows.
+  Unit `264`, the first form of this check, is void: these certificates carry no h, and the early stop meant for warm starts ended every trial
+  after one sweep ("no bound found"). `strip_implicit_cert.py` now turns that stop off for cold starts. Unit `266` solves the full LP of round 7's automaton.
+- **Full LP of the actively refined automaton** (unit `266`, 539 131 356 rows): 0.001567 (primal), 0.001626 (dual), KKT 5.9·10⁻⁵ after 30 000 iterations. `260` has
+  0.00175 at 113 M rows and its trend gives 0.0006–0.0008 at 539 M. Splitting must see the cost and the violation on all rows.
+- **Correction: three rows are enough in the limit.** Notes and status reports of 2026-12-25 said that a value stalling above 0 would show the limit of strip height 3
+  to be positive. That is false: by `prop:thin` (Lean `Thin.tendsto_c2thin`) the three-row values converge to the largest density of an invariant measure on period-2
+  orbits as the memory grows, since the top and bottom row pairs then have the same law and strips glue into a planar configuration. The
+  limit is 0 if and only if the conjecture holds. The numbers therefore measure how fast the memory pays, and the open question is whether the value 0 is reached at finite memory.
+- **Lean builds were starved by the shared file system** (2026-12-25). Every `lake build` runs `git diff` in each package and opens thousands of Mathlib files; the
+  server gives about 2 300 opens/s at 15 ms. With two Lean units at once blocks took 2 500 s instead of 700 s, with seconds of CPU time. `lean-blocks` units
+  have a new parameter `local`: the needed modules and the packages are copied to the node's own disk (48 s), built there, and finished modules copied back.
+- **Lean accepts explicit automata** (units `269`, `270`, 2026-12-25). `StripRegular.Bnd5F_sound`, the soundness of the split automaton of `260`'s round 13, is proved
+  (axioms propext, Classical.choice, Quot.sound). The first export stopped with a KeyError: `forbid_skeleton` numbers its states as they are first visited, and the
+  converter and the proof generator visit them in different orders; the exporter now fixes the order and checks the stored states. On local disk a vertex block
+  file takes 69 s (700 s and more over NFS). Unit `254` (0.503297567) was stopped after 207 of 797 block files, all good, in favour of `271`.
+- **The new bound is a Lean theorem** (unit `271`, 2026-12-25): `StripRegular.period2_density_Bnd5`, every period-2 configuration has phase-averaged density
+  at most ½ + 71904/2²⁶ = ½ + 2247/2²¹ = 0.501071453. All modules built (912 block files, 58 min with 48 jobs on local disk); axioms propext, Classical.choice,
+  Quot.sound. The excess over ½ is a quarter of the one in `period2_density_Bnd3`, which took 3.9 h.
+- **GPU failure** (2026-12-25, 07:11): GPU 0 of lh2500 reports "GPU requires reset" two minutes after unit `272` started on it; the cluster's health check drained
+  the node. Unit `272` hung in its first round without an iteration and was cancelled at 08:06; it says nothing about larger steps. Unit `260` runs on another GPU and is not affected:
+  0.001547 (142 M rows), 0.001459 (160 M), 0.001384 (179 M) in rounds 18–20, exponent −0.49 since round 17.
+- **Exact bound from round 20: η ≤ 3003/2²¹ = 0.001431942, density ≤ 0.500715971** (2026-12-25; run on the CPUs of the interactive session while the node was drained). `260`'s round 20
+  (435 746 states) × D_6^up × D_6^down = 469 057 states, potentials rounded to 2⁻²³, all 179 435 902 edge orbits in integers, start h = 0; CERTIFIED by the independent
+  checker (56 196 287 vertices, 769 539 675 steps, 53 sweeps). In the form Lean needs, not yet exported. Not a Lean theorem.
+- **What the fake at round 20 is made of** (`csrc/orbit_sample.c`: walks of the dual lifted to strips of three rows; a sample, not a proof).
+  (a) *Not strips that fail to extend.* Forbidden words of a row pair, per column: 5·10⁻⁵ for one further row (all of width ≥ 7, as D_6 requires), 2.2·10⁻⁴ for two rows, 2.3·10⁻⁴ for
+  three rows (18 events only), against η = 1.4·10⁻³. At depth 3 without splits 18.7 % of the mass failed at two rows. Longer or taller pruning is therefore closed as a main route.
+  (b) *A sea with defects.* 4.9 % of the windows lie outside G⁺ (8.3 % outside the core), 12 433 different ones, 208 of them carry half of that mass; the share was between 0.049 and 0.065 in the eight rounds measured (1, 4, 7, 10, 13, 16, 18, 20).
+  (c) *The excess per outside window* M = η / share: 0.109, 0.062, 0.053, 0.042, 0.036, 0.033, 0.030, 0.028 at 20, 28, 40, 56, 80, 113, 142, 179 M rows. The sea of G⁺ alone has value 0 at
+  finite memory (`229`), so η = 0 needs M ≤ 0 with that memory. On tori genuine configurations have M ≤ −0.05 (O.1, small tori only), so M can cross 0 at finite memory; the present
+  rate (M + 0.05 ~ rows^−0.11 since round 13) would need of the order of 10¹⁰ rows. Splitting alone will not get there at this rate.
+  (d) *The sea is nearly closed by the splits alone.* The LP of round 20's automaton on G⁺'s windows only (5 277 165 rows, on CPUs, started from round 20's point) read 0.00019 (dual; primal −2·10⁻⁵,
+  KKT 2.1·10⁻⁴) after 2 752 iterations, when it was stopped, still falling: at most about 0.0002 of the 0.00138, and compatible with 0. The rest is in the strips that use outside windows, so new
+  memory should go to the defects, not to the depth of the G⁺ cascade.
+- **Merging states again would save little**: with φ of `260`'s round 17 rounded to a grid of 0.1 the coarsest automaton that respects it has 270 452 of 338 714 states,
+  with 0.03 311 953 (D_6 alone: 34 795). Not pursued.
+- **Active-set solves** (`search/strip_active_lp.py`, unit `262`): the first test, with 361 k rows, was unbounded; with 5 of 9.1 M rows the
+  restricted optimum of 259's round 12 held on all rows at +2·10⁻⁵ (0.006206, KKT 3·10⁻⁵; full solve 0.006230), but took 109 s against 43 s. Not used.
+- **Marked strips, closed for now**: unit `252` read 0.00406–0.00453 (KKT 4.7·10⁻⁴, 99 648 iterations) when it was stopped, against 0.00436–0.0045
+  without marks: a gain of at most a few 10⁻⁴ for 8 times the rows. Splitting is far cheaper.
+- **Exact bounds can go to the Lean export**: `XD_OUT=` of `search/strip_implicit_cert.py` writes the certificate in the export's format;
+  `strip_bf_implicit.py` certified a converted depth-1 certificate (η = 14375035/2³⁰ on G⁺'s windows, split D_6) independently.
+- **Two bugs found on the way.** (a) The product of the skeleton and the one-row automaton overflowed 32-bit keys from depth 3 on; the
+  symmetry check of the skeleton maps caught it, and the product now checks itself. No reported value used it. (b) The solver's primal weight
+  collapsed in the first restarts (to 10⁻⁶ at depth 3) and needed tens of thousands of iterations to recover. `OMEGA0`, `OMEGA_MIN`
+  (start and floor) fix this.
+- **What an outside window can pay for** (`MARGIN`, unit `226`; depth 1, D_5, dominoes): the largest μ such that
+  χ + μ·[window outside G⁺] has a certificate is 0.0226 at η = 0.0133782 and 0.0461 at η = 0.02. On G⁺ with T = the core: 0.0133780
+  at depth 1; at depth 2 0.00008 at η = 0.0088068.
+- **Coarser domino states cost most of the gain**: with α, β split into a function of (state, letters) and one of the window, G⁺ at
+  depth 1 has 0.0134339 (full 0.0133779, window coupling 0.0134401), the 69 at depth 2 0.0091531 (full 0.0087703).
+- **The deepest component cannot follow the core only**: with the depth-2 component of the 69 in G⁺'s cascade the value at
+  depth 2 is 0.0101351 on G⁺ and on the 69 (against 0.0088067 and 0.0087703).
+
+- **Size.** All windows with G⁺'s cascade and D_6: 54.3 M cycle edges at depth 2, 528 M at depth 3. Depth 4 would have about
+  5·10⁹, too many to store as one LP on this node.
+- **Two ways to shrink the skeleton that fail.** (a) The 69's cascade at full depth × G⁺'s at a smaller one: at depth 3 on
+  G⁺, 69(3) × G⁺(2) has 70 M edges against 43 M for G⁺(3); at depth 2, 69(2) × G⁺(1) gives 0.0101355 against 0.0088067.
+  (b) Starting the depth-j component only after the previous one has survived L columns: the product on G⁺ at depth 2 grows
+  (392 k, 450 k, 605 k and 1.24 M vertices for L = 0, 2, 4, 8), since every deep state is also reached by long runs.
+- **Domino LP, lighter form**: with the symmetries folded, γ = M(orbit) + c(D) − c(hD) on strips and M(orbit) + e(D′) − e(vD′)
+  on vertical dominoes, so 8 and 5 entries per row instead of 6 and 19 (same optima in five tests). The exact bound now
+  starts from the LP's own u and is checked step by step.
+- **Factors on G⁺ with the 69's cascade, depth 3, D_6** (unit `217`): dominoes 0.0045332, 6:3:run1 0.0038881, both
+  0.0033386.
+- **Slope of G's windows** (unit `203`, depth 3, D_6, T = the 69, M = 50): V(1/50) = 0.0045077 with η = 0.0043120,
+  λ = 0.0098 (KKT 1.5·10⁻⁶). The other jobs of the unit were dropped in favour of `212`/`213`.
+- **O.1** (`search/genuine_slope_sat.py`, T = G⁺): exact on 4 × 4 (best ratio −1/7) and 4 × 6 (−1/8); 6 × 8 gives
+  −0.05 again (Σχ = −2, 40 outside windows). Batch over 111 tori of 24 to 108 cells (sheared ones included, 40 min per query;
+  `results/genuine-slope-tori/queries.jsonl`): Σχ ≥ 0 with an outside window is excluded on 30 tori and undecided on 81; Σχ ≥ −1 with
+  20 outside windows the same; Σχ ≥ −2 with 40 is realized on 6 × 8 and on 5 × 14, excluded on 18. No torus beats −0.05 and none
+  reaches Σχ = 0 with an outside window. Stopped, since the larger tori only time out.
+- **The depth-3 bound is a Lean theorem** (unit `205`): `StripRegular.period2_density_Bnd3`, every period-2 configuration has
+  phase-averaged density at most ½ + 72927/2²⁴ = 0.504346788. All modules built (3.9 h with 24 jobs, blocks 500–990 s and up to
+  15.2 GB each), axioms [propext, Classical.choice, Quot.sound]. Before: 0.506330520.

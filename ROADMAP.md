@@ -5,7 +5,7 @@ Written 2026-12-09. It replaces the roadmap of 2026-12-03 to 2026-12-09, which i
 entries go to [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md). This file states the current strategy
 and is rewritten when the strategy changes.
 
-Seven guidance notes are cited by label:
+Eight guidance notes are cited by label:
 
 - **[OS]** [`paper/period2_03_open_strips/`](paper/period2_03_open_strips/): open strips and
   finite-state certificates (the method).
@@ -29,10 +29,15 @@ Seven guidance notes are cited by label:
   vertical gluing theorem, and diagnostics before factors. (The note calls itself nothing; its own `\CR`
   macro means the compute roadmap.) Evaluated in section 4e; its tasks are D.\*, I.\*, Y.\*, V.\* in
   section 5.
+- **[SG]** [`paper/period2_10_sea_gas_roadmap/`](paper/period2_10_sea_gas_roadmap/): *the sea and the
+  gas* (2026-12-21, against `3d067c2`): check the background where it is used, measure excess per burst,
+  add certificates instead of multiplying automata. Evaluated in section 4f; its tasks are Q.\*, N.\*,
+  U.\*, O.\* (and V.\*, continued) in item 14 of section 5.
 
 **How to read it.** Section 1 is the problem. Section 2 is what is established. Section 3 is where
-the main line stands and what it costs. Section 4 evaluates [SR], 4b [ST], 4c [BS], 4d [WS] and 4e [CA]. Section 5 is the plan, with
-stopping rules and status. Section 6 is the cluster, section 7 the stopped lines, section 8 the
+the main line stands and what it costs (3.0 is current; the rest of it is the sector and gluing
+background of 2026-12-13). Section 4 evaluates [SR], 4b [ST], 4c [BS], 4d [WS], 4e [CA] and 4f [SG]. Section 5 is
+the plan, with stopping rules and status; **item 14 is the current one**. Section 6 is the cluster, section 7 the stopped lines, section 8 the
 software. A glossary is at the end.
 
 ## 1. The problem
@@ -47,7 +52,8 @@ most 1/2.
       density − 1/2 = (#S − #D) / (2 · #cells),
 
   so the period-2 conjecture says that **stators are asymptotically no more frequent than dead
-  cells.** Period 2 is proved ≤ 0.506330520 (Lean, `period2_density_Bnd2`, 2026-12-19; before: 0.50825).
+  cells.** Period 2 is proved ≤ 0.501071453 (Lean, `period2_density_Bnd5`, 2026-12-25; before: 0.504346788, 0.506330520, 0.50825).
+  Certified outside Lean: ≤ 0.500715971 (`260`'s round 20, 2026-12-25, exact, checked independently, already in the form Lean needs).
 
 **The route** ([OS], [SR fig:map]). A regular strip certificate with slack η = 0 on *all* admissible
 pair windows (44 919 codes in 3 103 classes) proves the period-2 conjecture. A certificate on a
@@ -67,6 +73,8 @@ Everything marked Lean is checked with the standard axioms only (`docs/lean.md`,
 |---|---|
 | density ≤ 1/2 | still lifes; period 3; translations of length ≤ √17; several period-2 families; oscillators reappearing translated after ≤ 2 generations (except pure period 2) |
 | density ≤ 0.5089 / ≤ 0.50825 | every oscillator / every period-2 oscillator |
+| **density ≤ 1/2 + 2247/2²¹ ≈ 0.501071453** (`StripRegular.period2_density_Bnd5`, phase-averaged, every period-2 configuration; 2026-12-25) | every period-2 configuration: G⁺'s cascade with states split by the dual (unit `260`, round 13) × split D_6, 275 862 states, on all 3 103 classes (units `268`, `269`, `271`; kernel-checked on the cluster in 58 min, axioms propext, Classical.choice, Quot.sound) |
+| density ≤ 1/2 + 72927/2²⁴ ≈ 0.504346788 (`StripRegular.period2_density_Bnd3`; 2026-12-24) | every period-2 configuration: the 69's coupled cascade × split D_6 × memory 6:3:j on all 3 103 classes at depth 3 (units `196`, `200`, `205`; kernel-checked on the cluster, axioms propext, Classical.choice, Quot.sound) |
 | **density ≤ 1/2 + 212417/2²⁵ ≈ 0.506330520** (`StripRegular.period2_density_Bnd2`, phase-averaged, every period-2 configuration; 2026-12-19) | every period-2 configuration: the 69's coupled cascade × split D_5 × stripe memory on all 3 103 classes at depth 2 (units `184`, `185b`, `190`; kernel-checked on the cluster and locally) |
 | single phase of period 2 ≤ 8/15 (sharp); a phase of density 22/29 exists | Elkies' second and third questions |
 | thin windows 3×k are exact as k → ∞; coupled thin certificates are sound | the window-certificate machinery |
@@ -116,6 +124,8 @@ independent integer Bellman–Ford check.
 | **the ground states of the 165 sector are exactly G**: density ≤ ½ − f/2000 in the 165 sector, f the frequency of the 31 charged classes; each of the 134 classes of G has an explicit density-½ oscillator | bonus certificate, K = 3.76 M (unit `112`); checks: eps3 exact and `implicit_bf` (unit `154`, 34.7 GB) | F.1″ |
 | **the 69's coupled cascade at depth 4**: η = 0 on the 69's own windows (a skeleton that stays sound when it reads any window) | unit `161` (56 M cycle rows, exact in the first round); `implicit_bf` CERTIFIED (151 sweeps, 2026-12-15) | the cascade is sound by `sound_total`; export not run |
 | **one-defect theorem**: for each of the 2 938 classes c outside the 165, density ≤ ½ for every configuration with windows in the 165 ∪ {c} | the depth-3 cycle filter, core reduction [BS] and the 165 certificate | B.8 |
+| **every period-2 configuration has phase-averaged density ≤ ½ + 2247/2²¹ = 0.501071453** (2026-12-25) | states split where the dual breaks flip invariance, × split D_6, on all 3 103 classes at depth 1 (unit `268`: 80 086 739 edge orbits in integers, CERTIFIED by the independent checker) | **kernel-checked in Lean** (unit `269`: export, 33 shards, 912 block files; unit `271`: every module built, 58 min with 48 jobs on local disk, standard axioms) |
+| every period-2 configuration has phase-averaged density ≤ ½ + 72927/2²⁴ = 0.504346788 (2026-12-24) | the 69's coupled cascade × split D_6 × memory 6:3:j on all 3 103 classes at depth 3 (unit `196`: exact maximum cycle mean, potential check on 1.5·10⁸ cycle edges; `implicit_bf` CERTIFIED in unit `200`) | **kernel-checked in Lean** (unit `200`: export, 15 shards, 394 block files; unit `205`: every module built, 3.9 h with 24 jobs, standard axioms) |
 | κ₆₉(0x09d4e) = ½ | bonus certificate at depth 5, plus a genuine 10 × 10 oscillator | — |
 
 **Exact computations** (complete enumerations; not in Lean).
@@ -141,7 +151,52 @@ tested tori (details in the archived roadmaps).
 phase-wise HB false; torus SAT with a global count failed its controls; max-plus skeletons with
 intertwiners give no gain (M.2).
 
-## 3. Where the main line stands (2026-12-13)
+## 3. Where the main line stands
+
+### 3.0 The cascade on all windows (2026-12-24)
+
+One LP per skeleton: the least η such that χ − η has a coupled certificate on all 3 103 classes. η = 0 is the
+conjecture. The skeleton is the 69's cascade of depth d (total, so sound on every window), times sound
+pruning D_w (row-pair words with no admissible row above or below), times memory of the last restart.
+
+| windows read | depth 1 | depth 2 | depth 3 | depth 4 |
+|---|---|---|---|---|
+| the 69 (own value; depth 3: no pruning / D_6) | 2/145 = 0.0137931 | 0.0109409 | 0.0032973 / 0.0032255 | **0** (exact, unit `161`) |
+| the sea of G's 68 core classes inside G's product (D_5, D_5, D_6; depth 4 D_6) | 2/145 | 0.0109290 | **0.0024721** | **0** (exact, unit `212`) |
+| the sea of the 69 inside the all-window product (D_6) | – | – | **0.0032835** | **0** (exact, unit `213`) |
+| G (134 classes), best | 0.0138237 | 0.0109289 | **0.0037372** (D_6 × 6:3:run1) | ≈ 0.0004–0.0007 (D_6 × 6:1:none, not converged) |
+| all 3 103, best | 0.0166251 (X207 product) | 0.0114569 (D_6) | **0.0078399** (D_7 × 6:3:j) | no value; no η = 0 point in units `163`, `180` |
+
+With **G⁺'s cascade** as the skeleton (135 classes = G + `0x09d4e`) and the **domino coupling** (section 4f, 2026-12-24):
+
+| windows read | depth 1 (D_5) | depth 2 (D_6) | depth 3 (D_6) | depth 4 (D_6) |
+|---|---|---|---|---|
+| the 69 | 0.0133779 | 0.0087703 | 0.0024491 | – |
+| G⁺ | 0.0133779 | 0.0088067 | 0.0026330 | **0** (floating, 10⁻⁹; window coupling suffices; unit `221`) |
+| the sea of G⁺ inside the all-window product | – | – | – | **0** (floating, 5·10⁻¹⁰; window coupling; unit `225`) |
+| all 3 103 | **0.0133780** | 0.0095037–0.0095179 | – | – |
+| all 3 103, window coupling, D_6 at every depth | 0.0133762 | 0.01018 | 0.00833–0.00838 | 2.2·10⁹ rows (folded), unit `233` not submitted |
+| all 3 103, window coupling, cascade of **X** = G⁺ + 47 outside classes | – | **0.00923–0.0093** | unit `238` | ≈ 6·10⁹ rows |
+
+At depth 1 the all-window problem is the core's problem. With G⁺'s cascade that ends there: the excess over G⁺ is 0.0007–0.0009 at
+depth 2 and **0.005 at depth 3**, because every outside window restarts all runs. **A cascade that also covers the outside classes used
+most removes it at depth 2** (last row). Whether it does at depth 3 is the open question of the day (unit `238`). At depth 4 G⁺ costs nothing, even inside the all-window product, so there again only strips that
+read outside windows again and again are left. **Neither depth-4 zero is certified yet.** What an outside window can pay for
+(unit `226`, depth 1): at η = 0.0133782, χ + μ·[window outside G⁺] still has a certificate for μ = 0.0226, at η = 0.02 for μ = 0.0461.
+
+Three facts shape the plan (they were found with the 69's cascade, the upper table).
+1. **The background is not free, and it depends on what surrounds it.** A strip that reads only core windows can
+   carry two run states whose pasts do not fit together, because an outside burst separated them earlier
+   ([SG def:sea]). The price at depth 3 is 0.0033 inside the all-window product, against 0.0032255 for the 69
+   read alone. No memory can lower it. **At depth 4 it is exactly 0, also inside the all-window product** (unit `213`: an exact
+   certificate for all 835 core windows). So the 69 with D_6 stay the core, and what is left at depth 4 comes only from strips that
+   read outside windows again and again.
+2. **What is left at depth 3 on all windows is mostly bursts**: 0.0078 against a sea of 0.0033 or less.
+   Pruning is nearly saturated (D_6 → D_7: 0.0098 → 0.0086, at 2× the size); memory takes 0.0007–0.0009 more.
+3. **η measures dilution as well as progress.** The better measure is the excess per outside window
+   ([SG thm:slope]): about +0.05 in the LP, at best −0.05 on the genuine tori searched so far.
+
+### 3.1 The sector and the plane (2026-12-13)
 
 **The sector is done; the plane is the problem.**
 
@@ -554,6 +609,78 @@ depth-1 all-window dual of the 69's cascade, η = 0.020685; greedy cycles carry 
 settle; I.3 (recency counters, scars) only if the depth-2/3 separation turns out to be death-conditioned;
 I.5 (abstract joint extension) is the general form of D_w and is next if D_w helps but saturates.
 
+## 4f. Evaluation of the sea-and-gas note [SG] (2026-12-24)
+
+[SG] = `paper/period2_10_sea_gas_roadmap/period2_sea_gas_roadmap.tex` (29 pp., against `3d067c2`). Its question:
+now that pruning and memory have turned the all-window problem into short bursts in a nearly solved background,
+what should be measured, and what should be added? Its plan letters Q, N, U, O are new and kept.
+
+**Adopted.**
+- **Test the background where it is used** (the sea value, Q.1). η(T) ≤ η_sea(T in W) ≤ η(W) [SG eq:seabounds];
+  memory cannot change the sea and D_w changes it only by making pairs of run states unreachable
+  [SG cor:seainv]. So one cheap LP can rule out a whole family of depth-4 runs. This is now a **gate**: no
+  depth-4 certificate attempt before its sea is 0.
+- **Measure excess per outside window** (the defect slope Λ, Q.3): the conjecture at a skeleton ⇔ Λ ≤ 0, it is an
+  LP of the same size, dilution cannot fool it, and each value is a theorem of a new kind (density above ½ needs
+  outside windows in proportion). In use as `SLOPE_BASE=T.json SLOPE_M=M` (the truncated form, η + λ/M).
+- **Count in product rows; sizes add** for D_w [SG prop:additive]. Vertical counters never help [SG
+  prop:columns], and agreement on n-letter words bounds the excess only by about 1/n [SG thm:finiteglue]. So word
+  separation (D.3, Y.1) is no longer used to choose factors.
+- **Its decision rules**, applied to the units that had finished (stated before the outcomes were known):
+
+  | unit | outcome | rule | action |
+  |---|---|---|---|
+  | `194` G, depth 4, 6:1:none | ≈ 0.0004–0.0007 (KKT 2.9·10⁻⁴, both bounds still rising) | 10⁻⁵ … 10⁻³ | compare with the sea at depth 4 (unit `201`); `199` is **not** submitted |
+  | `195` parity | cancelled | any | – |
+  | `196` all, depth 3, bound | exact, density ≤ 0.504346788 | as expected | exported (`200`), kernel check `205` |
+  | `197` 6:3:run1 | 0.0037372 | below 0.0038 | N.1, and run1 memory at depth 4 (unit `204`) |
+  | `198` D_7 | 0.0085543 | above 0.0085 | **stop widening the pruning**; N.4 is not started |
+
+**Sharpened by our first runs (2026-12-24).**
+- **G does not contain the core: `0x09d4e` is one of the 69 but not one of G's 134.** So every run on G's windows
+  sees only 68 core classes, and "the sea inside G's product" is the sea of those 68 (827 of the 835 windows).
+  G⁺ = G + `0x09d4e` contains the whole core. (Corrected 2026-12-24: an earlier version of this section compared the
+  68 with the 69 and concluded that pruning lowers the core's own value to 0.0025. It does not.)
+- **Own values at depth 3**: the 69 have 0.0032973 without pruning, 0.0032256 with D_5 and 0.0032255 with D_6. The
+  sea of the 68 inside G's product is 0.0024721. So at depth 3 `0x09d4e` alone costs about 0.0008, and values on G are
+  not comparable with values on all windows: the floor for G is at most 0.0025, for all windows it is 0.0032255.
+- **The sea grows little when the core is embedded in all windows**: 0.0032255 → 0.0032835 at depth 3 with D_6. The gate
+  for an all-window run is still the all-window sea. It costs little, because only the edges that read core windows
+  have to be stored (`product_build … EMIT`).
+- **U.3 is closed: the X207 cascade does not work as a summand.** On the proxy G + X207 at depth 1 the 69's
+  cascade gives 0.0206796, the product with X207's cascade 0.0159685, and the best sum of two certificates
+  0.0205796: 2 % of the gain survives, against the 50 % the rule asked for. The two cascades help only when one
+  potential reads both states at once. (Control: the 69's cascade added to itself returns 0.0206796.)
+- **N.1 is not a refinement of the cascade.** The full live-suffix automaton has 1 083 / 9 342 / 220 690 states
+  at depths 1–3 (cascade 916 / 5 030 / 34 135). On G's windows at depth 1 it gives 1/50 against the cascade's
+  0.0186657: the moment of a restart is information that the chain of live threads does not carry. So it is
+  tested at depth 3 alone and side by side with the cascade (unit `206`).
+- **The sea closes at depth 4** (Q.1): exact η = 0 certificates with D_6 for the 69's windows inside the all-window
+  product (unit `213`) and for G's 68 core classes inside G's product (unit `212`), each in under 13 minutes. The gate for all-window depth 4
+  is open, and Q.2 (a new core) is not needed for the background.
+- **Domino coupling (U.1–U.2) works without memory.** Equal counts for 3 × 4 blocks along a strip and 4 × 3 blocks
+  across two strips take G's value at depth 1 from 1/54 to 0.0155039 (64 % of the gap to the own value) and at
+  depth 2 from 0.0109289 to 0.0104528. The window coupling cannot do the latter: its value on G was already that
+  of the sea (0.0109290). With a
+  look-ahead of one column as well, G at depth 1 is at 2/145, the own value (the window coupling: 0.0138040).
+- **Partner filter** (`PARTNER=1`): an edge counts only if some remaining edge below reads its bottom row pair in the
+  same state, and some edge above its top one. The value is the same in every test (6 LPs, depths 1–2). It keeps
+  149 k of the core's 5.5 M cycle edges at depth 3 and 2.4 M of G's 9.7 M, but 98 % on all windows, so it speeds up
+  the work on G and not the all-window runs.
+- **N.2 works with a cap of 1.** The look-ahead counter multiplies the cycle edges by 1.6 / 3 / 10 / 23 for caps
+  1 / 2 / 4 / 6, so the proposed L = 6 is out of reach at depth 3. But one column is nearly enough at depth 1: G's
+  value falls from 1/54 to 0.0138040 and the proxy's to 0.0138164, against the own value 2/145 = 0.0137931. A long
+  backward memory does the same there at twice the rows, so depth 3 must decide between them (`210`, `211`).
+
+**Changed.**
+- *Order.* [SG] waits with all-window depth 4 until the sea of G⁺ closes and the depth-3 slope is small. We keep
+  that, and put the all-window sea of the 69 in front of it, since it is the cheaper and earlier obstruction.
+- *Unit `204`.* The best memory (run1) goes to depth 4 on G's windows once, floating, before any change of core:
+  the depth-3 gain over 6:1:none was 0.0008, as large as the whole depth-4 residue of `194`.
+
+**Deferred.** N.3 (burst-tolerant extension) until its states are counted; O.2 (finite closure on paper) remains
+open, with the gap [SG] names (mass escaping vertically).
+
 ## 5. Plan
 
 Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed.
@@ -880,7 +1007,7 @@ proximity spectrum is short.
     | Y.1 | separation orders of every decoded floor fake | [CA q:sepgrowth] | ◐ depth 1: 4–5 |
     | Y.2 | domino coupling, tall strips, proxy depth 0 | pair-level rotation consistency | ☐ deferred |
     | Y.3 | Peierls dual at small β on the proxy | cheapest defect geometries | ☐ deferred |
-    | V.1 | certified general bound, `implicit_bf`, Lean | a better bound in Lean | ◐ **depth 2 in Lean: `period2_density_Bnd2`, density ≤ 0.506330520** (2026-12-19, standard axioms); depth 3 certified 0.505905658 (`184`, not exported); next: unit `196` (split D_6 × 6:3:j, ≈ 0.5043), then its Lean export |
+    | V.1 | certified general bound, `implicit_bf`, Lean | a better bound in Lean | ☑ **depth 3 in Lean: `period2_density_Bnd3`, density ≤ 0.504346788** (2026-12-24, units `196`, `200`, `205`, standard axioms; depth 2 was `period2_density_Bnd2`, 0.506330520) |
 | V.4 | Lean soundness of forbidden-factor pruning | pruned certificates in Lean | ☑ 2026-12-19: SimCert of D_w^up + ProdCert of the split skeleton (`search/strip_lean_forbid_sound.py`), standard axioms |
     | V.2 | certify every new best all-window point by `X0=` | a bound ladder | ☐ |
     | V.3 | the strip-sector section into the paper | write-up debt | ◐ draft `paper/drafts/strip_sectors_section.tex` |
@@ -893,6 +1020,53 @@ proximity spectrum is short.
     `163`), folded eps3 with exact rounding and the phase-1 stop rule; η = 0 there is the conjecture (after the
     independent check and the Lean export).
 
+14. (2026-12-24) **Close the sea, then drive the slope to zero** ([SG], section 4f).
+
+    | # | task | decides / stop when | status |
+    |---|---|---|---|
+    | Q.1 | sea value of the core with D_6 inside G's product (its 68 classes in G; `201`, `212`) and inside all windows (all 69; `202`, `213`) | positive at depth 4: no all-window or G run with this core and pruning can close; go to Q.2 | ☑ depth 3: 0.0024721 / 0.0032835; depth 4: **0 / 0, exact** |
+    | Q.1′ | own values of the 69 at depth 3 with D_5, D_6, D_7 (`207` and local runs) | the true floor of the depth-3 tables | ☑ none 0.0032973, D_5 0.0032256, D_6 0.0032255, D_7 0.0030531; with dominoes and D_6 **0.0028443** (without `0x09d4e`: 0.0024350, with dominoes 0.0017968) |
+    | Q.2 | the cascade of G⁺ (135 classes) as the skeleton, D_6 (`221` on G⁺, `222`, `224` on all windows) | triggered: `204` stayed near 0.0004 | ◐ **adopted**: G⁺ without memory 1/54 → 0.0134401 (depth 1), 0.0109409 → 0.0093492 (depth 2), 0.0032952 at depth 3 (best with the 69's cascade: 0.0038881 with run1 memory), **0 at depth 4** (floating), also as a sea inside the all-window product (`225`); all windows at depth 1: 0.0142495 |
+    | Q.3 | slope LP: G's windows with T = the 69 (`203`), then all windows at depths 2 and 3 with T = G⁺ (`209`) | replaces η as the measure of progress; if it does not fall from depth 2 to 3, depth is not the route | ◐ G, depth 3, M = 50: V(1/50) = 0.0045077, λ = 0.0098; `209` queued |
+    | Q.4 | share of outside windows in every saved dual | baseline for Q.3 | ☑ in the research log |
+    | N.1 | live-suffix restarts, alone and × cascade (`206`) | keep if below 0.0037 on G's windows at depth 3 | ✗ dropped: with G⁺'s cascade no strip on G⁺ restarts any more |
+    | N.1′ | run1 memory at depth 4 on G's windows (`204`) | ≤ 10⁻⁵ (the sea is 0): `199` with run1; else Q.2 | ✗ 6:3:j stays at 0.0003–0.00045 → Q.2 |
+    | N.2 | look-ahead counter (`LOOKAHEAD=1`) on G (`210`) and on all windows (`211`) | keep if it gains half of what 6:1:none gained | ✗ beside memory: G, depth 3: 0.0054825 → 0.0049902 without memory, 0.0043127 → 0.0040369 with 6:3:j, 0.0037372 → 0.0036476 with 6:3:run1 |
+    | N.3 | burst-tolerant extension, b ≤ 5, depth 2: count states | stop above 5× the plain size | ☐ |
+    | N.4 | lazy forbidden words of widths 7–12 | – | ✗ by the rule for `198` |
+    | U.1–U.2 | four-row patterns: domino coupling solved directly instead of by cuts (`search/strip_domino.py`; `215`, `217`, `221`, `222`, `224`) | proceed if the gap to G's value halves | ◐ **adopted**. With G⁺'s cascade: G⁺ 0.0133779 / 0.0088067 / 0.0026330 at depths 1 / 2 / 3; **all windows at depth 1 0.0133780, the core's own value, with the dual entirely on the core**; at depth 2 0.0095 (G⁺ 0.0088067); depth 3 running |
+    | U.3 | X207's cascade as a summand (`search/strip_additive.py`) | half of the product's gain | ✗ 2 % |
+    | O.1 | best genuine slope on tori to 108 cells (`search/genuine_slope_sat.py`) | a torus with Σχ = 0 and an outside window: G⁺ is not the whole ground state; Σχ > 0: the conjecture is false | ☑ 111 tori: none with Σχ = 0 and an outside window (30 decided, 81 timed out); −0.05 (6 × 8, 5 × 14) is the best known |
+    | O.2 | finite closure on paper | – | ☐ |
+    | V.1 | unit `196` in Lean: export `200`, kernel check `205` | `period2_density_Bnd3`, density ≤ 0.504346788 | ☑ `205` |
+    | V.2 | certify `198`'s D_7 × 6:3:j point (≈ 0.50392) | only if V.1's Lean cost is acceptable at 2× the size | ☐ |
+
+    **Current order (2026-12-25).** The background is settled: the sea of G⁺ has an exact η = 0 certificate at depth 4 (`229`, checked by
+    `250`). What is left is the price of outside windows, and the all-window value (0.0066 at depth 4) sat above 0 because the potentials
+    forgot too much, not because of the class set. (a) **Split where the dual breaks flip invariance** (`search/strip_split.py`; units `256`–`258`):
+    each round gives φ one more column of memory exactly where the last optimum needs it. Follow the value against the number of rows:
+    does it head to 0? (So far 0.0023 at 71 M rows, `260`, falling like rows^−0.6; a fit with a positive limit is as good, so this is open.
+    Lower bounds from a subset of the rows can fall to 0 without meaning anything, `263`; only all-row values count.) (b) If it does: an exact η = 0 certificate on all windows by the center/tight-row route (`strip_group_cert.py`), then Lean.
+    That needs an explicit automaton in the Lean export (the soundness proof asks only for a map onto split D_6 and totality otherwise),
+    and split D_6 in the loop from the start. (c) A stall above 0 would *not* show that three rows are too few
+    (corrected 2026-12-25; earlier versions of this item said so): with unlimited memory the three-row value is the true maximum
+    (paper `prop:thin`, Lean `Thin.tendsto_c2thin`), so its limit is 0 exactly when the period-2 conjecture holds. A stall means memory in the wrong
+    places. What is open is whether the value **is** 0 at some finite memory, as it is for G⁺'s windows at depth 4 (`229`). A fourth row (dominoes, `215`)
+    or the relational skeletons of [SG] can only make the same value cheaper to reach. (d) Bounds on the way go to
+    Lean when they pay for a kernel check (`271`: 0.501071453, ☑ `period2_density_Bnd5`).
+
+    **Earlier order (2026-12-24, evening).** (a) `221`, `225`: G⁺ at depth 4 with its own cascade is 0 in floating point, alone and
+    as a sea among all windows (☑; an exact certificate is still to be made). (b) `222`, `224`: does the all-window value stay
+    near the core's? Depth 1 yes, depth 2 +0.0007, depth 3 running. (b′) `227`, `228`: G⁺ plus the 47 or 216 outside classes that
+    carry half or 90 % of the outside mass of `222`'s dual. If this proxy is not 0 at depth 4, depth 4 cannot close. (c) If all hold: an all-window certificate at depth 4 by
+    row generation. Solve on G⁺ and the violated rows only, and check all rows with an implicit product (vertices in
+    a hash table, edges regenerated, as `csrc/implicit_bf.c` does). The rest of this item is the earlier order.
+
+    **Order.** (1) ☑ Q.1 decided the core: the sea is 0 in the all-window product, so keep the 69 and go on with
+    `204`, then `199` with the best factors. (2) At depth 3 compare N.1, N.2 and
+    U.2 on one scale, the slope on all windows; take the best two to depth 4. (3) An all-window depth-4 run needs
+    both a zero sea (☑) and a depth-3 slope well below 0.05.
+
 **Programmes II–V** (HB structure, ground states and finiteness, transfer principles, search
 discipline) are unchanged from the archived roadmap and are not the current focus. Their open items:
 local absorption without rotors (0.5, ◐); the rotor core S8; A∞ finiteness and `0x09d4e` (now
@@ -900,10 +1074,86 @@ folded into F.1); the discrepancy ratio (☑ no growth).
 
 ## 6. What the cluster is asked
 
-Units are in `hpc/units/`; status in `hpc/README.md`. Submission is manual (`hpc/submit.py`
-generates the script; the user submits it).
+Units are in `hpc/units/`; status in `hpc/README.md`. `hpc/submit.py` generates the script; the user submits it,
+or a session that the user has allowed to manage jobs does (`--submit`; since 2026-12-24).
 
-**Current (2026-12-20).**
+**Current (2026-12-24).** All on one node (4 H200, 192 CPUs, 1.5 TB).
+
+| unit | state | what it decides |
+|---|---|---|
+| `193_strip_cascade_S69_all_scar_f6_d3` | ☑ 0.0089162 | memory on all windows: −0.0009 |
+| `194_strip_cascade_S69_G134_d4_f6_float` | ☑ ended at its iteration cap: 6:1:none ≈ 0.0004–0.0007, without memory ≈ 0.0024 (neither converged) | depth still lowers G's excess, but does not visibly reach 0 |
+| `196_strip_cascade_S69_all_d3_f6j_bound` | ☑ exact: η ≤ 72927/2²³, density ≤ 0.504346788 | V.1 |
+| `197_strip_cascade_S69_scar_run1_d3` | ☑ 6:1:run1 0.0039919, 6:3:run1 **0.0037372** | N.1 |
+| `198_strip_cascade_S69_all_d3_f7` | ☑ D_7 0.0085543, D_7 × 6:3:j **0.0078399** | pruning is saturated |
+| `199` | written, **not submitted** | waits for a zero sea and `204` |
+| `200` | ☑ Lean export of `196`, `implicit_bf` CERTIFIED | V.1 |
+| `201_strip_sea_S69_G_d34` | depth 3 ☑ 0.0024721 (the 68 core classes in G); its depth-4 job cancelled (too slow to tell 0 from 5·10⁻⁴) → `212` | Q.1 |
+| `202_strip_sea_all_d3` | ☑ T = the 69 0.0032835, T = G⁺ 0.0055905 | Q.1 |
+| `203_strip_slope_G_d34` | M = 50 ☑ V(1/50) = 0.0045077; the rest cancelled | Q.3 |
+| `204_strip_cascade_S69_G134_d4_run1` | 6:3:j between 0.00031 and 0.00045 after 93 000 iterations; stopped | N.1′ → Q.2 |
+| `205_lean_all_Bnd3` | ☑ **all modules, axiom audit standard** (3.9 h, 24 jobs, blocks up to 15 GB) | `period2_density_Bnd3`: density ≤ 0.504346788 |
+| `206_strip_suffix_G_d3` | ✗ cancelled (superseded by `221`) | N.1 |
+| `207_strip_own_S69_d3_pruning` | ☑ none 0.0032973, D_5 0.0032256; the rest done locally, job cancelled | Q.1′ |
+| `208_strip_sea_all_d4` | ✗ cancelled (superseded by `213`) | Q.1 |
+| `209_strip_slope_all_d23` | ✗ cancelled; to be repeated with G⁺'s cascade | Q.3 on all windows |
+| `210_strip_lookahead_G_d3` | ☑ 0.0049902 / 0.0040369 (6:3:j) / 0.0036476 (6:3:run1); cap 2 dropped | **N.2**: closed, little beside run1 |
+| `211_strip_lookahead_all` | running | **N.2 on all windows**, against 0.0078399 |
+| `212_strip_sea_G_d4_exact` | ☑ **exact η = 0** (the 68 core classes in G) | Q.1 at depth 4 inside G's product |
+| `213_strip_sea_all_d4_exact` | ☑ **exact η = 0** | Q.1 at depth 4: **the gate for all-window depth 4 is open** |
+| `214_strip_mirror_own` | ☑ 0.0107692 on the 69 at depth 1, at 160× the edges | two-sided cascade: closed |
+| `215_strip_domino` | G: depth 2 0.0104528, depth 3 0.0044224; all windows at depths 1–2 running | U.1–U.2 |
+| `216_strip_domino_all_d3` | on hold: first the skeleton of G⁺ (`222`) | U.1–U.2 on all windows at depth 3 |
+| `217_strip_Gplus_d3_factors` | ☑ dominoes 0.0045332, run1 0.0038881, both 0.0033386 | factors on G⁺ with the 69's cascade, depth 3 |
+| `218_strip_Gplus_d4_scar63run1_exact` | ✗ cancelled after `204` | N.1′ |
+| `219_strip_Gplus_d4_scar63j_exact` | ✗ stopped: no η = 0 point (minimum slack −0.009 after phase 1), as `204` shows | N.1′ |
+| `220_strip_domino_Gplus_d4` | ✗ cancelled (superseded by `221`) | – |
+| `221_strip_skelGplus_d4` | ☑ G⁺, window coupling: depth 3 **0.0032952**, dominoes 0.0026330; depth 4 **0** (8.8·10⁻¹⁰, KKT 2.5·10⁻⁷, floating). Stopped before dominoes at depth 4 (not needed) | Q.2: is G⁺ closed at depth 4 by its own cascade? |
+| `222_strip_skelGplus_all` | ☑ depth 1 window 0.0142495, dominoes **0.0133780** (exact bound); depth 2 dominoes 0.0095037–0.0095179 (stopped at KKT 1.4·10⁻⁵) | Q.2 + U.1: all windows with G⁺'s cascade |
+| `223_strip_skelGplus_all_d3` | ✗ replaced by `224` | – |
+| `224_strip_domino_skelGplus_all_d3` | ✗ stopped (0.4 s per iteration, far from converged after 9 000); replaced by the matrix-free solver | all windows, depth 3, dominoes: the next certified bound (now 0.504346788), and does the value stay near G⁺'s 0.0026330? |
+| `225_strip_sea_Gplus_all_d4` | ☑ **0** (4.6·10⁻¹⁰, KKT 2.9·10⁻⁷, floating; 440 M cycle edges, 12.3 M after the partner filter) | the sea of G⁺ inside the all-window product at depth 4: the gate for an all-window certificate there |
+| `226_strip_margin_all_d1` | ☑ μ = 0.0226 at η = 0.0133782, μ = 0.0461 at η = 0.02 | Q.3 with the new factors: what an outside window can pay for, depth 1 |
+| `227_strip_proxyX_d2` | ☑ G⁺ + 47 classes: 0.0088785; G⁺ + 216: 0.0093399 | does a small proxy carry the all-window excess at depth 2? (47: a tenth of it; 216: three quarters) |
+| `228_strip_proxyX_d34` | ✗ stopped: replaced by `235` and `239` | – |
+| `229_strip_sea_Gplus_all_d4_exact` | ✓ **exact η = 0** (4.6 h; 439.7 M cycle steps checked) | the exact certificate for the zero of `225`: patterns with only G⁺'s windows have density ≤ ½; independent check in `250` |
+| `230_strip_implicit_all_d123` | ☑ depth 1 0.0142478 (D_5), depth 2 0.0101709–0.0101859, depth 3 **0.00833–0.00838** (stopped at KKT 7·10⁻⁵) | the matrix-free LP (`search/strip_implicit_lp.py`) on all windows, window coupling |
+| `231_strip_implicit_all_warm` | ☑ depth 1 with D_6 **0.0133762**, all of the dual on the core; a primal warm start does not shorten the solve | each depth started from the one before |
+| `232_strip_implicit_all_D7` | ☑ depth 2 with D_7: 0.0098948–0.0099161 (G⁺: 0.0092657); depth 3 dropped | does D_7 remove the outside windows? No |
+| `233_strip_implicit_all_d4` | written, not submitted: with G⁺'s cascade it cannot reach 0 | all windows at depth 4 |
+| `234_strip_implicit_all_skel2` | ☑ a separate depth-1 cascade of G⁺ + 47: 0.00947–0.00954 | information across outside windows |
+| `235_strip_implicit_X47` | ◐ depth 3 on X: G⁺'s cascade 0.00436–0.0045, X at depth 1 and G⁺ below **0.00351–0.00366** (G⁺ alone 0.0032952). Ablation at depth 2: exact one-row pruning gains nothing (0.0101), D_6 gains through the memory of φ (0.0095). The rest dropped: `238` answers it on all windows | skeletons compared on G⁺ + 47 and G⁺ + 216 |
+| `236_strip_implicit_all_mixed` | ☑ depth 2: depth 1 from X, depth 2 from G⁺ 0.00960; X at both **0.00923–0.0093** | cascades of larger sets |
+| `237_strip_implicit_all_d3` | ✗ stopped at 0.0077 (primal, rising) – 0.0088 (dual, falling), KKT 1.1·10⁻³: at most a tenth better than G⁺'s cascade | depth 3, X at depth 1 and G⁺ below (178 M rows) |
+| `238_strip_implicit_all_d3_XXX` | ✗ stopped at 0.0064–0.0076 (KKT 1.1·10⁻³, checkpoint kept) | depth 3 with X's full cascade (435 M rows): better than G⁺'s 0.0083, far from G⁺'s own 0.0033 |
+| `239_strip_implicit_X47_d4` | ☑ stopped at 0.000014 (primal) – 0.00065 (dual), still falling (KKT 6·10⁻⁴, checkpoint kept): X's own windows most likely close at depth 4 too | the gate for depth 4 |
+| `240_strip_implicit_all_cost` | ✗ 0.00989–0.01002 at depth 2 for 2.3× the rows of G⁺'s cascade (0.01018) | cost-counting depth-1 automaton: closed |
+| `241_strip_implicit_all_keep` | ☑ 0.01156 with a fixed list (10.8 M rows): the fakes move to the forgotten runs | truncated cascade |
+| `242_strip_implicit_all_loop3` | ☑ 0.00825 → 0.00766 → **0.00738** (primal) in three rounds with 35–41 M rows; the full cascade (435 M rows) 0.0064–0.0076; stopped for `244` | **truncated cascade grown by sampling the dual** (depth 3, X's classes) |
+| `243_strip_implicit_all_loop3Y` | ✗ 0.01034 → 0.00900 → 0.00859 (31–61 M rows), stopped | the same with 351 classes, whose full cascade cannot be built |
+| `244_strip_implicit_all_loop4X` | ✗ 0.00743 → 0.00672 → 0.00642 → 0.00630 → **0.00617** (62–91 M rows), levelling off; stopped, its lists go to 248 | **all windows at depth 4** with X's classes, truncated |
+| `245_strip_implicit_all_loopG4Y2` | ✗ 0.00822–0.00847 (110 M rows), stopped | G⁺ at depths 1–4 and the 351 classes at depths 1–2 side by side (`CASCADE_PARTS`) |
+| `246_strip_marked_all_d2`, `247_strip_marked_all_d2_full` | ✗ void: the run lists kept the marked component switched off | meant to test **marked strips**; the values are the unmarked cascade's |
+| `248_strip_implicit_all_d4_bound`, `255_…_q23` | ✓ **η ≤ 13831/2²¹ = 0.006595135, density ≤ 0.503297567**, exact, checked independently | 244's skeleton with split D_6; 255 is the 2⁻²³ rounding for Lean |
+| `249_strip_marked_X47_d3` | 0.00411–0.00491 after 60 000 iterations (113.2 M rows), not converged | **marked strips**, first real test on the proxy X47 at depth 3 (0.00436–0.0045 without marks) |
+| `252_strip_marked_X47_d3_long` | ✗ stopped at 0.00406–0.00453 | 249 continued: marks gain at most a few 10⁻⁴ for 8 × the rows; closed for now |
+| `253_strip_lean_export_Bnd4`, `254_lean_all_Bnd4` | ✓ exported (797 block files, 1.11 GB); kernel check ✗ stopped after 207 good blocks, replaced by `271` (a better bound) | the Lean theorem `period2_density_Bnd4` for that bound |
+| `250_strip_bf_implicit_sea_Gplus_d4` | ✓ **CERTIFIED** (213 sweeps) | independent check of 229's certificate (the sea of G⁺, η = 0 at depth 4) |
+| `256_strip_split_all_d1`, `258_…_fast`, `257_strip_split_all_d4` | 0.01338 → 0.00659 (17.7 M rows); 0.00614 (36.6 M); from 248's point 0.00494 (121 M); stopped for `259`, `260` | **states split where the dual breaks flip invariance** (`search/strip_split.py`); the current main line |
+| `259_strip_split_grow6`, `260_…_grow12` | `259` 0.00223 at 75 M rows, stopped (less efficient than `260`); `260` running: **0.00130** at 201 M (round 21; numerical, not exact) | splits ranked by gain per added row; value ~ rows^−0.5 to rows^−0.63 (−0.49 over rounds 17–20), limit undecided |
+| `267_strip_split_g12r13_exact` | ✓ **η ≤ 2294597/2³⁰ = 0.002137010, density ≤ 0.501068505**, exact, checked independently | from `260`'s round 13 (79.8 M edge orbits) |
+| `268_…_lean_form`, `269_strip_lean_export_Bnd5` | ✓ η ≤ 2247/2²⁰, density ≤ 0.501071453, certified, exported (912 block files, 1.08 GB) | the same with split D_6 at 2⁻²³ for the Lean theorem `period2_density_Bnd5` |
+| `270_lean_test_Bnd5`, `271_lean_all_Bnd5` | ✓ `StripRegular.Bnd5F_sound` (soundness of the explicit automaton, standard axioms); full check ☑ **all modules, axiom audit standard** (58 min, 48 jobs): `period2_density_Bnd5`, density ≤ 0.501071453 | builds on the node's own disk (`local`) |
+| `260`'s round 20, Lean form (run in the interactive session, no unit; files in `$RUNS/keep/g12r20`) | ✓ **η ≤ 3003/2²¹ = 0.001431942, density ≤ 0.500715971**, exact, checked independently (56 196 287 vertices, 769 539 675 steps) | the next Lean theorem; export and kernel check wait for the node |
+| `272_strip_split_grow30` | ✗ no result: one of its two GPUs failed ("GPU requires reset") two minutes after the start; redo when the node is back | `260`'s loop with 30 % more rows per round, two GPUs |
+| `261_strip_split_d4_grow8` | ✗ stopped: 0.00424 at 131 M rows | the same from the depth-4 cascade: worse at three times the rows |
+| `262_strip_active_test` | first test unbounded, second correct but slower than the full solve | solving on active rows (`strip_active_lp.py`); not used |
+| `263_strip_active_refine`, `265_…_full_check2` | restricted value 0 after 7 rounds, **no evidence**: round 5's potentials hold on all rows only at η ≈ 0.154 | splitting on 6 M active rows; lower bounds only |
+| `264_strip_active_full_check` | ✗ void (cold start with the warm-start early stop) | replaced by `265` |
+| `266_strip_active_full_solve` | 0.001567 (primal), 0.001626 (dual), KKT 5.9·10⁻⁵ at the iteration limit | full LP (539 M rows) of 263's last automaton: 260's trend gives 0.0006–0.0008 at that size, so memory placed by the active rows alone is a poor use of rows |
+| `251_strip_marked_all_d1` | ✓ 0.0133736–0.0133780 with marks, 0.0133769 without | no gap to close at depth 1 (G⁺'s own windows 0.0133778); a check of the marked code |
+
+**Earlier (2026-12-20).**
 
 | unit | state | recommendation |
 |---|---|---|
@@ -975,12 +1225,15 @@ generates the script; the user submits it).
 | `113`–`120` (`strip_kappa_A3x3_<family>`) | written 2026-12-13 from the partial sync of `109` | B.6: the defect costs of its first 8 survivor sets. **Submit after `111` returns exact** (it validates the template). Later survivors: `python3 hpc/make_kappa_units.py runs/strip-family-filter-A3x3-d4/result.json 123 --skip 0064b+0385c` plus the 8 sets already written (121 and 122 are taken) |
 | `104` → `105` → `106a`–`106d` → `107` | **`104` complete (2026-12-12: 345 data shards, 4 215 block files, 12.1 GB of source, 2.2 h); `105` complete (2026-12-12: 345 shards, 8.1 GB peak and 9–20 min each; top `StripA3x3d4` 27 min, 16.2 GB; `StripA3x3aData` 1.8 h, 40 GB; two 4 h jobs, resumed); `106a`–`106d` complete (2026-12-15: 4 × 1 054 block files, no failure, ~20 GB each); `107` complete (2026-12-15, 26 min): `StripRegular.A3x3d4_sector_density_half` kernel-checked, axioms propext, Classical.choice, Quot.sound — every period-2 configuration whose windows lie in the 165 classes has density ≤ ½, in Lean** | the Lean chain of the 165-class theorem, which contains A3's; `98`–`100` (A3 alone) can be skipped if not yet submitted |
 
-Details, and the track B units, are in `hpc/README.md` ("Status and what to do next").
+Details, and the track B units, are in `hpc/README.md` ("Current status").
 
 ## 7. Stopped lines
 
 Resume only if a decision in section 5 calls for it.
 
+- (2026-12-24) Wider forbidden factors than D_7, lazy ones included (unit `198`: 0.0098 → 0.0086 at 2× the size);
+  the parity of the restart counter (unit `195`); outside cascades as additive summands (U.3); class-based
+  cascades by growing the core (units `173`–`175`); word separation as a guide to factors.
 - Strip CEGAR with factor automata and the uncoupled A3 depth sweep (units `80`–`87`): superseded
   by class addition at fixed depth.
 - HB violator searches beyond 8×8 boxes and 56-cell tori; patch dominance beyond n = 10; closure
