@@ -44,6 +44,61 @@ def dead_side(w):
     return None
 
 
+def reasons(w):
+    """Why the word w has no 2 rows above although it has one: a set of words without ONE row above such that every row above w makes, with the outer row of w, a word that contains one of them.
+    Breadth first over the row above, column by column; a row whose word already contains a reason is dropped."""
+    out = set()
+    while True:
+        live = {(): ()}                                    # last two cells above and the last letters -> the word of (row above, outer row of w) read so far
+        for j in range(len(w)):
+            nxt = {}
+            for key, p in live.items():
+                for a in (0, 1, 4, 5):
+                    q = p + (((w[j] & 5) << 1) | a,)
+                    if j >= 2 and not fits(q[j - 2:j + 1], w[j - 2:j + 1]):
+                        continue
+                    if any(q[-len(r):] == r for r in out if len(r) <= len(q)):
+                        continue
+                    nxt[q] = q
+            live = nxt
+        if not live:
+            return out
+        q = min(live)
+        n, i = min((n, i) for n in range(1, len(q) + 1) for i in range(len(q) - n + 1) if ends(q[i:i + n], 1))      # a shortest part that already has no row above
+        out.add(q[i:i + n])
+
+
+def fits(q, g):
+    """Three columns of 3 rows, pairs q (outer) over g (inner), sharing a row: the middle cell obeys the rule in both directions."""
+    rows = [[[(x >> (2 * t)) & 1 for x in q], [(x >> (2 * t + 1)) & 1 for x in q], [(x >> (2 * t + 1)) & 1 for x in g]] for t in (0, 1)]
+    for t in (0, 1):
+        n, me = sum(map(sum, rows[t])) - rows[t][1][1], rows[t][1][1]
+        if int(n == 3 or (me and n == 2)) != rows[1 - t][1][1]:
+            return False
+    return True
+
+
+def with_words(w, words):
+    """D_w^up x "none of these words", states as first visited."""
+    A, B = np.asarray(S.skeleton_table(forbid_skeleton(int(w), side='up'))).astype(np.int64), automaton(sorted(words))
+    n, U, keys, num = len(B), [], [0], {0: 0}
+    for k in keys:
+        row = []
+        for g in range(16):
+            a, b = A[k // n, g], B[k % n, g]
+            q = -1 if a < 0 or b < 0 else int(a * n + b)
+            if q >= 0 and q not in num:
+                num[q] = len(keys)
+                keys.append(q)
+            row.append(num.get(q, -1))
+        U.append(row)
+    return renumber(U)[0]
+
+
+def rows_needed(v):
+    return next(k for k in (1, 2, 3) if ends(v, k))
+
+
 def same(z, y, phi, ph, k, k2):
     """The written certificate y read back with the reader of the checker and the exporter: the window weights of the original z, and the phi meant for each table."""
     import strip_bf_implicit as B
@@ -77,19 +132,18 @@ def main():
         up = pool.map(dead_side, reps, 1)
     assert all(v is not None for v in up), 'a word that can be continued on both sides'
     up = sorted(up)
-    A, B = np.asarray(S.skeleton_table(forbid_skeleton(int(w), side='up'))).astype(np.int64), automaton(up)
-    n, U, keys, num = len(B), [], [0], {0: 0}
-    for k in keys:                                         # D_w^up x "no word of up"
-        row = []
-        for g in range(16):
-            a, b = A[k // n, g], B[k % n, g]
-            q = -1 if a < 0 or b < 0 else int(a * n + b)
-            if q >= 0 and q not in num:
-                num[q] = len(keys)
-                keys.append(q)
-            row.append(num.get(q, -1))
-        U.append(row)
-    U, _ = renumber(U)
+    with Pool(int(os.environ.get('OMP_NUM_THREADS', '4'))) as pool:
+        rows = pool.map(rows_needed, up, 8)
+    # what the Lean proof needs below U (search/strip_lean_forbid_sound.py): nothing if every word dies with one row above, an automaton V of words that do if some need two,
+    # and for three the extension automaton of two rows (large)
+    V = None
+    if max(rows) == 2:
+        two = [v for v, k in zip(up, rows) if k == 2]
+        with Pool(int(os.environ.get('OMP_NUM_THREADS', '4'))) as pool:
+            low = set().union(*pool.map(reasons, two, 1))
+        V = with_words(w, low)
+        print(f'{len(two)} words need two rows; {len(low)} words without one row above explain them; V {len(V)} states', flush=True)
+    U = with_words(w, up)
     nu, past = len(U), len(T)
     print(f'{len(words)} words, {len(up)} with no rows above; U {nu} states', flush=True)
     T2 = np.vstack([np.where(T < 0, past, T), np.full((1, 16), past)])
@@ -116,7 +170,7 @@ def main():
     print(f'product: {len(seen)} states over {len(np.unique(t[~p]))} of {len(T)}, {int(p.sum())} past the table; the table went on at '
           f'{int((~go & ~p[:, None] & (T2[t] != past)).sum())} steps that a factor forbids')
     np.savez(ot, tab=tab.astype(np.int32), old=np.where(p, -1, t).astype(np.int32), up=u.astype(np.int32), dn=d.astype(np.int32),
-                        U=U.astype(np.int32), width=int(w), layers=2)
+                        U=U.astype(np.int32), width=int(w), layers=max(rows) - 1, **({} if V is None else {'V': V.astype(np.int32)}))
     ph = np.where(p[:, None], 0, np.vstack([phi, np.zeros((1, 16), dtype=phi.dtype)])[t])
     ph[~go | (T2[t] == past)] = 0
     if 'XD' in z.files:

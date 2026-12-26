@@ -406,6 +406,7 @@ def main(name, classes, cert, outdir, depth=4):
             UP_ = S.Skeleton(lambda s_, g_: S.DEAD if s_ == S.DEAD or U_l[s_][g_] < 0 else U_l[s_][g_], 0, 'U')
             DN_ = S.Skeleton(lambda s_, g_: S.DEAD if s_ == S.DEAD or U_l[s_][fl_[g_]] < 0 else U_l[s_][fl_[g_]], 0, 'D')
             UP_.layers = int(zt_['layers'])
+            UP_.below = [zt_['V'].astype(np.int64)] if 'V' in zt_.files else None      # (2026-12-26) a small automaton in place of the extension automata
         else:
             UP_, DN_ = _fsk(int(os.environ['FORBID']), side='up'), _fsk(int(os.environ['FORBID']), side='down')
         # these automata number their states as they are first visited: visit them in the order of strip_table_split.py, before

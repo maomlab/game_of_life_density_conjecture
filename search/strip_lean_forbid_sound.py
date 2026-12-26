@@ -106,11 +106,12 @@ def emit(p, certname, sk, inner, fp, up, dn, W_, outdir, block=2048, per_file=8,
         return order, off, E
     # (2026-12-25) chosen words that die only after 2 or 3 rows (search/strip_table_split_words.py): `up` has layers = n, and is checked
     # against the n-row extension automaton of the window set, that against the (n - 1)-row one, and so on down to nothing
-    layers = [np.asarray(S.skeleton_table(S.extension_skeleton(W_, d, 'up'))) for d in range(1, getattr(up, 'layers', 0) + 1)]
+    # (2026-12-26) or against given automata (`below`): the check adds a row itself, so words that die after n rows need n - 1 of them
+    layers = getattr(up, 'below', None) or [np.asarray(S.skeleton_table(S.extension_skeleton(W_, d, 'up'))) for d in range(1, getattr(up, 'layers', 0) + 1)]
     order, off, E = simulate(np.asarray(tU), layers[-1] if layers else None)
     under = [(d + 1, t, *simulate(t, layers[d - 1] if d else None)) for d, t in enumerate(layers)]
     for d, t, o_, _, e_ in under:
-        log(f'{q}: {d}-row extension automaton {len(t)} states; simulation {len(o_)} joint states, {len(e_)} edges ({time.time() - t0:.0f}s)')
+        log(f'{q}: automaton {d} below, {len(t)} states; simulation {len(o_)} joint states, {len(e_)} edges ({time.time() - t0:.0f}s)')
     nj = len(order)
     log(f'{q}: D_w^up {KU} states; simulation {nj} joint states, {len(E)} edges; product check {K} states '
         f'({time.time() - t0:.0f}s)')
