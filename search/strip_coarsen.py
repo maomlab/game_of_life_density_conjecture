@@ -8,6 +8,7 @@ Families are merged whole, those with the least I per state saved first, until t
 symmetries carry families to families with the same I, so they survive.  Merging can make further rows equal: ROUNDS passes.
 
 usage: strip_coarsen.py TABLE.npz CERT.npz OUT.npz KEEP [ROUNDS=1]      (KEEP=0.9: the merged families hold at most 10 % of the sum of I)
+MERGE_ETA=0.02 (with CARRY): give up at most this share of the dual value of the solved point; 0: no cap (needed to merge a table whose value is 0).
 TABLE_FORBID=w TABLE_WORDS='dir/split*.npz ...' (as for strip_bf_implicit.py): merge only states over the same state of D_w x the words, which the independent checker and the Lean export need.
 OUT.npz: tab, old (the state itself: the warm start is the carried point below), fine (new state of each state of TABLE), phi and pmass of the merged states
 
@@ -91,6 +92,11 @@ def main():
         many = n > 1
         if budget is None:
             budget = (1 - keep) * float(I.sum())
+            cap, ck = float(os.environ.get('MERGE_ETA', '0.02')), os.environ.get('CARRY', '').split()[1:2]
+            if cap and ck:                                          # what a merge gives up is a loss of value: at most this share of the value itself (0: no cap)
+                d = float(np.load(ck[0])['dual'])
+                say(f'budget {budget:.2e}, at most {cap:g} x the dual value {d:.2e}')
+                budget = min(budget, cap * max(d, 0.0))
         key = np.where(many, np.round(I / np.maximum(n - 1, 1), 15), np.inf)      # equal for images of a family up to rounding: ties are taken together below
         o = np.argsort(key, kind='stable')[:int(many.sum())]
         cum = np.cumsum(I[o])

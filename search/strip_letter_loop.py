@@ -7,7 +7,7 @@ SEED holds a finished round: split.npz, cert.npz, ckpt.npz and edges.{c,deg,dst,
 states for locality (strip_table_local.py; LOCAL=0: not), solve from the last point.  A round whose cert_r*.npz exists is not run again; a solve that was cut off goes on from its checkpoint.  Edges and checkpoints older than two
 rounds are removed (KEEP_ALL=1: kept).
 MERGE=x (2026-12-26, needs FAST=1): every solved round is merged (search/strip_coarsen.py) giving up the share x of what its memory is used for, and the next round splits the merged table,
-from the merged point; MERGE_PASSES=8.  LPERIOD=p: the letters are given back to all states only in every p-th round (1: always).  Stops at eta <= ETA_STOP, above MAXROWS, or when DIR/stop exists.
+from the merged point; MERGE_PASSES=8.  A merge gives up at most MERGE_ETA (0.02) of the dual value (without that cap the 379 classes stalled at 0.00009).  LPERIOD=p: the letters are given back to all states only in every p-th round (1: always).  Stops at eta <= ETA_STOP, above MAXROWS, or when DIR/stop exists.
 """
 import fcntl, glob, os, re, subprocess, sys
 import numpy as np
