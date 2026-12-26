@@ -73,3 +73,33 @@ def test_tori(m, n, value):
     r = subprocess.run([sys.executable, 'search/time_coupling_tori.py', str(m), str(n)], cwd=ROOT, capture_output=True, text=True)
     line = [x for x in r.stdout.splitlines() if 'largest density' in x][0]
     assert '(complete, equations missed by 0.0e+00)' in line and abs(float(line.split('frequencies: ')[1].split()[0]) - value) < 1e-6
+
+
+def test_checker_windows_and_time_term():
+    """The independent checker's own window list and its reading of psi: over the generations of a pulsar the time term sums to 0, and a period-2 list is not enough for it."""
+    import strip_bf_implicit as B
+    import strip_implicit_lp as L
+    from gol_density import pairwin
+    W = B.all_period_windows()
+    assert np.array_equal(W, L.all_period_windows()) and len(W) == 94592
+    assert np.isin(np.flatnonzero(pairwin.admissible_table()), W).all()
+    D, g = 1 << 20, np.random.default_rng(3)
+    psi = g.integers(-D, D, 512)
+    z = dict(XD=np.zeros(1 + len(W), dtype=np.int64), D=D, keys_phi=np.array([0]), W=W, Wg=W, names=np.array(['rot']), eta_num=0, eta_den=1)
+
+    class Cert(dict):
+        files = property(lambda self: list(self))
+    plain, timed = (B.coupled_weights(Cert(z, **k), W, D, 1)['WX'] for k in ({}, {'psi': psi}))
+    a = np.zeros((17, 17), dtype=int)
+    for i in (2, 7, 9, 14):
+        for j in (4, 5, 6, 10, 11, 12):
+            a[i, j] = a[j, i] = 1
+    start, tot, moved = a, 0, 0
+    for _ in range(3):
+        n = sum(np.roll(a, (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1)) - a
+        b = ((n == 3) | ((a == 1) & (n == 2))).astype(int)
+        col = sum(np.roll(a, -q, 0) << (q + 1) for q in (-1, 0, 1)) | sum(np.roll(b, -q, 0) << (q + 4) for q in (-1, 0, 1))
+        w = (np.roll(col, 1, 1) << 12) | (col << 6) | np.roll(col, -1, 1)
+        t = int((timed[w] - plain[w]).sum())
+        tot, moved, a = tot + t, moved + abs(t), b
+    assert (a == start).all() and tot == 0 and moved > 0

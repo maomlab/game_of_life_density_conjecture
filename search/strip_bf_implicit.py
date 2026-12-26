@@ -54,6 +54,22 @@ def flip_table():
     return out
 
 
+def all_period_windows():
+    """The pair windows (block of x, block of y = F(x)) that some configuration x may show, for certificates with the coupling in time (field psi, 2026-12-26).  Written here from the
+    rule, apart from search/strip_time_lp.py: a cell of y with m live neighbours seen in the block and e unseen ones is alive only if some number in m .. m + e lets it live, dead only if one lets it die."""
+    code = np.arange(pairwin.NCODES, dtype=np.int64)
+    bit = lambda i, j, t: (code >> pairwin.bit_index(i, j, t)) & 1   # noqa: E731
+    good = np.ones(len(code), dtype=bool)
+    for i in (-1, 0, 1):
+        for j in (-1, 0, 1):
+            seen = [(p, q) for p in range(i - 1, i + 2) for q in range(j - 1, j + 2) if (p, q) != (i, j) and abs(p) <= 1 and abs(q) <= 1]
+            m, e, me = sum(bit(p, q, 0) for p, q in seen), 8 - len(seen), bit(i, j, 0) == 1
+            live = (m <= 3) & (m + e >= 3) | me & (m <= 2) & (m + e >= 2)
+            dead = ~((m == 3) & (e == 0) | me & (m == 2) & (e <= 1) | me & (m == 3) & (e == 0))      # 0 or 1 unseen neighbours cannot leave the counts that keep it alive
+            good &= np.where(bit(i, j, 1) == 1, live, dead)
+    return np.flatnonzero(good)
+
+
 def coupled_weights(z, W, D, K):
     """(2026-12-14) The weights of a coupled certificate (search/strip_coupled_exact.py), from the definitions:
     phiD (K x 16) from keys_phi and XD, and for every window w (indexed by its letters, as WL)
@@ -82,6 +98,12 @@ def coupled_weights(z, W, D, K):
         img = T[Wc[on]]
         assert np.isin(img, Wg).all(), 'g support not closed under ' + name
         wv[on] = wv[on] + gT[np.searchsorted(Wg, img)] - gT[np.searchsorted(Wg, Wc[on])]
+    if 'psi' in z.files:                                   # psi(block of x) - psi(block of F(x)): sums to 0 over the generations of an oscillator of any period
+        psi = z['psi'].astype(np.int64)
+        assert psi.shape == (512,)
+        blk = [sum(((Wc >> pairwin.bit_index(i, j, t)) & 1) << ((j + 1) + 3 * (i + 1)) for i in (-1, 0, 1) for j in (-1, 0, 1)) for t in (0, 1)]
+        wv = wv + psi[blk[0]].astype(object) - psi[blk[1]].astype(object)
+        names.append('time')
     big = max(abs(int(x)) for x in wv)
     assert big < (1 << 62) // 4, 'window weights too large for int64'
     WX = np.zeros(1 << 18, dtype=np.int64)
@@ -233,7 +255,9 @@ def main():
     else:
         phiD, D = z['phiD'].astype(np.int64), int(z['D'])
     maxsw = int(sys.argv[3]) if len(sys.argv) > 3 else 100000
-    W = np.intersect1d(pairwin.class_members(classes), np.flatnonzero(pairwin.admissible_table()))
+    timed = 'psi' in z.files                               # all periods: pairs (x, F(x)), nothing that uses F(F(x)) = x
+    W = np.intersect1d(pairwin.class_members(classes), all_period_windows() if timed else np.flatnonzero(pairwin.admissible_table()))
+    assert not timed or coupled
     depth = int(z['depth']) if coupled else int(os.environ.get('DEPTH', '4'))
     if coupled and len(z['skel_classes']) if 'skel_classes' in z.files else False:
         assert int(z['cascade']), 'only the cascade among the sector skeletons is rebuilt here'

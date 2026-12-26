@@ -62,7 +62,16 @@ def integer_window_term(W, f, D):
     return idx, F, float(np.abs(F / D - f).max())
 
 
-def write_xd(out, W, PHI, F, D, eta, depth):
+def integer_time_term(W, u, D):
+    """ALL_PERIODS=1: psi on the 512 blocks of 3 x 3 cells (bit r + 3 i) as integers, one value per class of the dihedral group, and psi(x) - psi(F(x)) on the windows."""
+    from time_coupling_tori import CL
+    psi = np.rint(u[-(int(CL.max()) + 1):] * D).astype(np.int64)[CL]
+    let = np.array([S.window_letters(int(w)) for w in W], dtype=np.int64)
+    x, y = ((let[:, 0] >> t & 7) | (let[:, 1] >> t & 7) << 3 | (let[:, 2] >> t & 7) << 6 for t in (0, 3))
+    return psi, psi[x] - psi[y]
+
+
+def write_xd(out, W, PHI, F, D, eta, depth, psi=None):
     """The same certificate in the format of search/strip_coupled_exact.py (2026-12-25), read by the independent checker
     (search/strip_bf_implicit.py - CERT) and by the Lean export (which needs FORBID_SPLIT=1).  There phi enters
     as top minus bottom (both upright), and the window term as the coupling functions g_rot, g_flip.  CASCADE_KEEP and CASCADE_PARTS are
@@ -78,7 +87,7 @@ def write_xd(out, W, PHI, F, D, eta, depth):
                         classes=np.unique(ct[W]), depth=depth, eta_num=eta.numerator, eta_den=eta.denominator, words='', recency='', restart=0,
                         forbid=int(os.environ.get('FORBID') or 0), forbid_split=int(bool(os.environ.get('FORBID_SPLIT'))),
                         skel_classes=np.array([int(r) for r in json.load(open(os.environ['SKEL_CLASSES']))], dtype=np.int64),
-                        cascade=1, nested=1, T=np.zeros(0, dtype=np.int64))
+                        cascade=1, nested=1, T=np.zeros(0, dtype=np.int64), **({} if psi is None else {'psi': psi}))
     L.say(f'wrote {out}')
 
 
@@ -103,7 +112,14 @@ def main():
         ss, sv = L.phi_space(tab)[:2]
         P2 = PHI.reshape(K, 16)
         assert (P2[ss][:, gs] == P2).all() and (P2[sv][:, gf] == -P2).all()
-        idx, F, err = integer_window_term(W, z['f'].astype(np.float64), D)
+        psi = None
+        if SY.ALL_PERIODS:                                 # the coupling in time apart from the one over the dihedral group
+            psi, G = integer_time_term(W, z['u'], D)
+            idx, F0, err = integer_window_term(W, z['f'].astype(np.float64) - G / D, D)
+            F = F0 + G
+        else:
+            idx, F, err = integer_window_term(W, z['f'].astype(np.float64), D)
+            F0 = F
         L.say(f'integer potentials over 2^{int(np.log2(D))}; the window term moved by at most {err:.1e}')
         chi = np.array([1 if (m >> 1) & 1 and (m >> 4) & 1 else -1 if not (m >> 1) & 1 and not (m >> 4) & 1 else 0 for m in range(64)])
         fp, fw, fh, fo = (os.path.join(td, q) for q in ('phi', 'wx', 'h0', 'hout'))
@@ -144,10 +160,10 @@ def main():
             lo, hi = (lo, mid) if ok(mid) else (mid, hi)
         assert ok(hi)
         q = Fraction(hi, D)
-        L.say(f'EXACT window-coupling bound: eta <= {q.numerator}/{q.denominator} = {float(q):.9f}, density <= {0.5 + float(q) / 2:.9f}; '
+        L.say(f'EXACT window-coupling bound{" for all periods" if psi is not None else ""}: eta <= {q.numerator}/{q.denominator} = {float(q):.9f}, density <= {0.5 + float(q) / 2:.9f}; '
               f'every one of {ne} edge orbits checked in integers')
         if os.environ.get('XD_OUT'):
-            write_xd(os.environ['XD_OUT'], W, PHI, F, D, q, depth)
+            write_xd(os.environ['XD_OUT'], W, PHI, F0, D, q, depth, psi)
         if os.environ.get('OUT'):
             np.savez_compressed(os.environ['OUT'], eta_num=hi, D=D, PHI=PHI, F=F, W=W, depth=depth, h=np.fromfile(fo, dtype=np.int64))
 
