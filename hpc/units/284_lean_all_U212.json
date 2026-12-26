@@ -1,0 +1,19 @@
+{
+ "id": "lean-all-U212",
+ "kind": "lean-blocks",
+ "why": "(2026-12-26, after unit 283) Kernel-check of the 212 classes: StripRegular.U212_density, density <= 1/2 for every configuration of period 2 whose windows lie in X = G+ plus 47 classes or in the 165-class sector, mixed or not, eta = 0. Same soundness chain as unit 280, which took about 3.5 h with 4 jobs; this product is about 1.4 times as large.",
+ "params": {
+  "manifest": "GolDensity/StripU212.manifest.json",
+  "jobs": 4,
+  "shard_jobs": 4,
+  "threads": 1,
+  "local": true
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 5,
+  "mem_gb": 100,
+  "hours": 9,
+  "image": "lean"
+ }
+}

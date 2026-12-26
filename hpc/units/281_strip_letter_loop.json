@@ -1,0 +1,45 @@
+{
+ "id": "strip-letter-loop",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-26) Replaces unit 277. Letter memory pays when it is inside the split loop, and only a few rounds after it is added: on all windows 0.0023 at 47 M rows against about 70 M without letters, on X (182 classes) 0 at 4.9 M rows, after the fifth letter. This unit goes on from the last round of the V100 run gl-all-letters (seed copied to runs/all-letters-seed of the checkout, which both clusters see) with five letters in every state (2.3 times the rows on all windows, measured on round 24), then 12 % more rows a round with new forbidden words, up to 8e8 rows. Question: does the value on all windows leave the power law as X's did (X closed at about 1/36 of the rows all windows need for the same value, so near 2-4e8 rows if the ratio holds; an extrapolation)? Gate: judge after five rounds, not after one; if the excess at 4e8 rows is above 0.0006, five letters do not close the plane at a certifiable size.",
+ "params": {
+  "jobs": [
+   {
+    "key": "loop",
+    "depth": 1,
+    "script": "strip_letter_loop.py",
+    "args": [
+     "out:",
+     "runs/all-letters-seed",
+     "25"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "LSCHED": "0:5",
+     "GROW": "0.12",
+     "SHARE": "0.35",
+     "MAXWORDS": "100",
+     "MAXROWS": "8e8",
+     "TOL": "1e-5",
+     "MAXIT": "30000",
+     "DTYPE": "f8",
+     "LOG2CAP": "30",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "OMEGA_MIN": "2e-5",
+     "LIFT_STEPS": "8",
+     "CKPT_EVERY": "1800"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 350,
+  "hours": 24
+ }
+}

@@ -1,0 +1,38 @@
+2513 windows, depth 1: K 825517 (4s)
+1612702 vertex orbits, 27 levels (0s)
+10093939 edge orbits (1s)
+edges built (1s)
+trimmed in 23 rounds: 1511255 vertices, 9050342 edges (1s)
+vertices 1511255 edges 9050342
+1511255 vertex orbits, 9050342 rows (6s)
+WARM_MU: lifted mass 1.000001 of 1.000001; 383305 vertices have no image (13s)
+LP: 9050342 rows, 1781726 columns (h 1511255, phi 269750, u 720, mirror 0 + 0) on ['cuda:0'] (13s)
+WARM: depth 1 point with eta = 0.000000082; 383305 of 1511255 vertices have no image (19s)
+WARM_GROW: eta 0.001000, 1 sweeps, largest violation left 4.242, 266951 of 1511255 vertices still rising (19s)
+WARM: worst row violation 3.84e+00 (19s)
+  halpern it     768  kkt 9.54e-02  primal 0.082126821  dual -0.015533877  pres 7.0e-01 dres 1.9e-01  eta 1.11e+00 omega 1.00e-04  restarts 5  0.041s/it  33s
+  halpern it    1536  kkt 1.63e-02  primal 0.002114560  dual -0.010573353  pres 4.8e-01 dres 3.3e-02  eta 1.11e+00 omega 1.00e-04  restarts 6  0.041s/it  65s
+  halpern it    2304  kkt 5.54e-04  primal -0.000658748  dual -0.001214178  pres 2.1e-01 dres 7.5e-04  eta 1.11e+00 omega 1.00e-04  restarts 7  0.041s/it  96s
+  halpern it    3072  kkt 4.18e-04  primal -0.000072315  dual -0.000124170  pres 5.6e-02 dres 8.4e-04  eta 1.11e+00 omega 1.14e-04  restarts 8  0.041s/it  127s
+  halpern it    3840  kkt 7.79e-05  primal -0.000018750  dual -0.000070392  pres 3.0e-02 dres 1.6e-04  eta 1.11e+00 omega 1.14e-04  restarts 8  0.041s/it  159s
+  halpern it    4608  kkt 4.59e-05  primal -0.000010433  dual -0.000050460  pres 1.9e-02 dres 9.2e-05  eta 1.11e+00 omega 1.14e-04  restarts 8  0.041s/it  190s
+  halpern it    5376  kkt 4.49e-05  primal -0.000002022  dual -0.000046878  pres 1.5e-02 dres 4.7e-05  eta 1.11e+00 omega 1.09e-04  restarts 9  0.041s/it  221s
+  halpern it    6144  kkt 3.56e-05  primal -0.000003890  dual -0.000039490  pres 1.2e-02 dres 4.0e-05  eta 1.11e+00 omega 1.09e-04  restarts 9  0.041s/it  252s
+  halpern it    6912  kkt 3.32e-05  primal -0.000004939  dual -0.000038180  pres 9.0e-03 dres 3.4e-05  eta 1.11e+00 omega 1.09e-04  restarts 9  0.041s/it  284s
+  halpern it    7680  kkt 3.41e-05  primal -0.000005312  dual -0.000039418  pres 7.3e-03 dres 3.0e-05  eta 1.11e+00 omega 1.00e-04  restarts 10  0.041s/it  315s
+  halpern it    8448  kkt 3.13e-05  primal -0.000006326  dual -0.000037585  pres 6.1e-03 dres 2.8e-05  eta 1.11e+00 omega 1.00e-04  restarts 10  0.041s/it  346s
+  halpern it    9216  kkt 2.91e-05  primal -0.000006478  dual -0.000035617  pres 5.0e-03 dres 2.7e-05  eta 1.11e+00 omega 1.00e-04  restarts 10  0.041s/it  378s
+  halpern it    9984  kkt 2.95e-05  primal -0.000006617  dual -0.000036129  pres 4.2e-03 dres 2.4e-05  eta 1.11e+00 omega 1.00e-04  restarts 10  0.041s/it  409s
+  halpern it   10752  kkt 2.84e-05  primal -0.000006853  dual -0.000035271  pres 3.7e-03 dres 2.0e-05  eta 1.11e+00 omega 1.00e-04  restarts 10  0.041s/it  440s
+  halpern it   11520  kkt 2.76e-05  primal -0.000006544  dual -0.000034179  pres 3.6e-03 dres 1.8e-05  eta 1.11e+00 omega 1.00e-04  restarts 11  0.041s/it  471s
+  halpern it   12288  kkt 2.30e-05  primal -0.000007361  dual -0.000030374  pres 3.8e-03 dres 1.5e-05  eta 1.11e+00 omega 1.00e-04  restarts 11  0.041s/it  503s
+  halpern it   13056  kkt 1.91e-05  primal -0.000008009  dual -0.000027116  pres 3.9e-03 dres 1.3e-05  eta 1.11e+00 omega 1.00e-04  restarts 11  0.041s/it  534s
+  halpern it   13824  kkt 1.57e-05  primal -0.000008298  dual -0.000023967  pres 4.0e-03 dres 1.2e-05  eta 1.11e+00 omega 1.00e-04  restarts 11  0.041s/it  565s
+  halpern it   14592  kkt 1.25e-05  primal -0.000008651  dual -0.000021125  pres 4.0e-03 dres 1.0e-05  eta 1.11e+00 omega 1.00e-04  restarts 11  0.041s/it  597s
+  halpern it   15360  kkt 1.02e-05  primal -0.000008854  dual -0.000019030  pres 4.0e-03 dres 9.1e-06  eta 1.11e+00 omega 1.00e-04  restarts 11  0.041s/it  628s
+  halpern it   16128  kkt 8.39e-06  primal -0.000008745  dual -0.000017131  pres 4.1e-03 dres 7.8e-06  eta 1.11e+00 omega 1.00e-04  restarts 11  0.041s/it  659s
+  halpern it   16896  kkt 6.48e-06  primal -0.000008839  dual -0.000015320  pres 4.0e-03 dres 6.7e-06  eta 1.11e+00 omega 1.00e-04  restarts 11  0.041s/it  691s
+  halpern it   17408  kkt 5.00e-06  primal -0.000008862  dual -0.000013859  pres 4.0e-03 dres 6.0e-06  eta 1.11e+00 omega 1.00e-04  restarts 11  0.041s/it  712s
+eta = -8.861601601762797e-06 (dual -0.000013859, kkt 5.00e-06 after 17408 iterations) (731s)
+worst row violation 4.50e-04; dual mass: the 69 0.6061, G+ minus them 0.3927, outside 0.0013 (731s)
+exit 0

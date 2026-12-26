@@ -1,0 +1,19 @@
+{
+ "id": "strip-lean-export-X47s",
+ "kind": "strip-lean-export",
+ "why": "(2026-12-25) The Lean export of the exact eta = 0 certificate on X = G+ plus 47 outside classes (182 classes, 2 327 windows; round 38 of hpc/tools/mixl.sh), table in split form with the chosen forbidden words (search/strip_table_split_words.py). Result: X47s_density, density <= 1/2 for every configuration of period 2 whose windows lie in X. Run in an interactive session on Great Lakes.",
+ "params": {
+  "name": "X47s",
+  "classes": "hpc/units/data/Gplus_dualX47.json",
+  "cert": "runs:gl-X47-letters/exact38/lean_cert.npz",
+  "cascade_classes": "hpc/units/data/Gplus_135_classes.json",
+  "skel_table": "runs:gl-X47-letters/exact38/lean_table.npz",
+  "forbid": 4,
+  "forbid_split": true,
+  "sym": true,
+  "stream": true,
+  "depth": 1,
+  "threads": 4
+ },
+ "resources": {"partition": "standard", "cpus": 4, "mem_gb": 48, "hours": 2}
+}

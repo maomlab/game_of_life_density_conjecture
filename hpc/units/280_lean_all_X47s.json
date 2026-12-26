@@ -1,0 +1,7 @@
+{
+ "id": "lean-all-X47s",
+ "kind": "lean-blocks",
+ "why": "(2026-12-25, after unit 279) Kernel-check of the X sector: StripRegular.X47s_density, density <= 1/2 for every configuration of period 2 whose windows lie in X = G+ plus 47 classes, eta = 0. New for Lean: pruning by chosen words, sound by three SimCerts in a row (one per further row). 309 block files.",
+ "params": {"manifest": "GolDensity/StripX47s.manifest.json", "jobs": 4, "shard_jobs": 4, "threads": 1, "local": true},
+ "resources": {"partition": "standard", "cpus": 5, "mem_gb": 100, "hours": 9, "image": "lean"}
+}

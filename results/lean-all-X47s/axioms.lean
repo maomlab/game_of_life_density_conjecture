@@ -1,0 +1,4 @@
+import GolDensity.StripX47sEdges
+import GolDensity.StripX47sFSound
+import GolDensity.StripX47sFinal
+#print axioms StripRegular.X47s_density

@@ -1,0 +1,14 @@
+{
+ "steps": [
+  {
+   "step": "export",
+   "ok": true,
+   "seconds": 156
+  }
+ ],
+ "all_ok": true,
+ "manifest": "GolDensity/StripU212.manifest.json",
+ "n_shards": 17,
+ "n_blocks": 359,
+ "source_gb": 0.56
+}

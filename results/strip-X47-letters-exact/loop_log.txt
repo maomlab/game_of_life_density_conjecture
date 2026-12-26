@@ -1,0 +1,1039 @@
+cascade depth 1 nested: 2359 runs (2358 expanded), joint states per depth [2359]
+D_4: 31109 factors with no row above, 31109 with no row below, 34499 forbidden of 65536; minimized automaton 734 states (from 4369)
+3648 states
+r0: 2327 windows, depth 1: K 3648 (3s)
+r0: 10543 vertex orbits, 16 levels (0s)
+r0: 52262 edge orbits (0s)
+r0: edges built (0s)
+r0: trimmed in 8 rounds: 10015 vertices, 48235 edges (0s)
+r0: vertices 10015 edges 48235
+r0: 10015 vertex orbits, 48235 rows (4s)
+r0: LP: 48235 rows, 15040 columns (h 10015, phi 4383, u 641, mirror 0 + 0) on ['cuda:0'] (4s)
+r0:   halpern it    7936  kkt 8.64e-06  primal 0.013478644  dual 0.013482995  pres 4.4e-05 dres 1.7e-05  eta 1.14e+00 omega 7.05e-02  restarts 11  0.001s/it  7s
+r0: eta = 0.013478643639211493 (dual 0.013482995, kkt 8.64e-06 after 7936 iterations) (12s)
+r0: worst row violation 8.18e-06; dual mass: the 69 0.9683, G+ minus them 0.0316, outside 0.0000 (12s)
+r1: LETTERS 3 after 48235 rows, 20:02:13
+r1 split: 3648 states; flip defect at (state, letter) 0.00008 (enforced by the LP), with one more column 0.08357 (0s)
+r1 split: splitting 196 orbits, 678 states: 0.07677 of the separable mass (0s)
+r1 split: LETTERS 3: 3847 -> 9642 states (0s)
+r1 words: 40000 walks of 100 columns; mean chi 0.013069; 117 restarts, 0 unmatched steps
+r1 words: k = 1 rows: 1 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r1 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r1 words: k = 3 rows: 8 forbidden words on 80000 columns: 0.000100 per column of a row pair; 0.0100 of the walks of 100;
+r1 words: 9 samples ({1: 1, 3: 8} by rows), 2 words up to symmetry; 1 chosen, 0.889 of the samples (0s)
+r1 words: every chosen word checked: no continuation by its number of rows (0s)
+r1 words: 4 words with their images; 8407 states over 9642 (0s)
+r1: 2327 windows, depth 1: K 8407 (3s)
+r1: 13550 vertex orbits, 17 levels (0s)
+r1: 69894 edge orbits (0s)
+r1: edges built (0s)
+r1: trimmed in 8 rounds: 12779 vertices, 63834 edges (0s)
+r1: vertices 12779 edges 63834
+r1: 12779 vertex orbits, 63834 rows (4s)
+r1: WARM_MU: lifted mass 0.997533 of 1.000002; 0 vertices have no image (4s)
+r1: LP: 63834 rows, 19815 columns (h 12779, phi 6394, u 641, mirror 0 + 0) on ['cuda:0'] (4s)
+r1: WARM: depth 1 point with eta = 0.013478644; 0 of 12779 vertices have no image (4s)
+r1: WARM: worst row violation 8.16e-06 (4s)
+r1:   halpern it    1472  kkt 2.70e-06  primal 0.013333991  dual 0.013333399  pres 8.0e-06 dres 5.4e-06  eta 1.14e+00 omega 9.09e-02  restarts 7  0.001s/it  2s
+r1: eta = 0.01333399056626777 (dual 0.013333399, kkt 2.70e-06 after 1472 iterations) (6s)
+r1: worst row violation 2.24e-06; dual mass: the 69 1.0000, G+ minus them 0.0000, outside 0.0000 (6s)
+r2: LETTERS 3 after 63834 rows, 20:02:34
+r2 split: 8407 states; flip defect at (state, letter) 0.00000 (enforced by the LP), with one more column 0.04863 (0s)
+r2 split: splitting 15 orbits, 60 states: 0.04185 of the separable mass (0s)
+r2 split: LETTERS 3: 8451 -> 8451 states (0s)
+r2 words: 40000 walks of 100 columns; mean chi 0.013238; 0 restarts, 0 unmatched steps
+r2 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r2 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r2 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r2 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r2 words: every chosen word checked: no continuation by its number of rows (0s)
+r2 words: 0 words with their images; 8451 states over 8451 (0s)
+r2: 2327 windows, depth 1: K 8451 (3s)
+r2: 13873 vertex orbits, 17 levels (0s)
+r2: 71662 edge orbits (0s)
+r2: edges built (0s)
+r2: trimmed in 8 rounds: 13095 vertices, 65517 edges (0s)
+r2: vertices 13095 edges 65517
+r2: 13095 vertex orbits, 65517 rows (3s)
+r2: WARM_MU: lifted mass 0.999995 of 0.999995; 0 vertices have no image (4s)
+r2: LP: 65517 rows, 20213 columns (h 13095, phi 6476, u 641, mirror 0 + 0) on ['cuda:0'] (4s)
+r2: WARM: depth 1 point with eta = 0.013333991; 0 of 13095 vertices have no image (4s)
+r2: WARM: worst row violation 2.24e-06 (4s)
+r2:   halpern it    9920  kkt 8.88e-06  primal 0.012987851  dual 0.012986766  pres 7.4e-06 dres 1.8e-05  eta 1.13e+00 omega 3.87e-02  restarts 13  0.001s/it  9s
+r2: eta = 0.012987850642273015 (dual 0.012986766, kkt 8.88e-06 after 9920 iterations) (13s)
+r2: worst row violation 1.73e-06; dual mass: the 69 1.0000, G+ minus them 0.0000, outside 0.0000 (13s)
+r3: LETTERS 3 after 65517 rows, 20:03:02
+r3 split: 8451 states; flip defect at (state, letter) 0.00000 (enforced by the LP), with one more column 0.02166 (0s)
+r3 split: splitting 3 orbits, 12 states: 0.00934 of the separable mass (0s)
+r3 split: LETTERS 3: 8463 -> 8463 states (0s)
+r3 words: 40000 walks of 100 columns; mean chi 0.013432; 0 restarts, 0 unmatched steps
+r3 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r3 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r3 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r3 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r3 words: every chosen word checked: no continuation by its number of rows (0s)
+r3 words: 0 words with their images; 8463 states over 8463 (0s)
+r3: 2327 windows, depth 1: K 8463 (3s)
+r3: 13932 vertex orbits, 17 levels (1s)
+r3: 71924 edge orbits (1s)
+r3: edges built (1s)
+r3: trimmed in 8 rounds: 13150 vertices, 65756 edges (2s)
+r3: vertices 13150 edges 65756
+r3: 13150 vertex orbits, 65756 rows (5s)
+r3: WARM_MU: lifted mass 0.999982 of 0.999982; 0 vertices have no image (6s)
+r3: LP: 65756 rows, 20289 columns (h 13150, phi 6497, u 641, mirror 0 + 0) on ['cuda:0'] (6s)
+r3: WARM: depth 1 point with eta = 0.012987851; 0 of 13150 vertices have no image (6s)
+r3: WARM: worst row violation 1.73e-06 (6s)
+r3:   halpern it    5248  kkt 1.00e-05  primal 0.012345477  dual 0.012348747  pres 8.9e-06 dres 2.0e-05  eta 1.13e+00 omega 1.24e-01  restarts 10  0.001s/it  5s
+r3: eta = 0.012345477147093248 (dual 0.012348747, kkt 1.00e-05 after 5248 iterations) (11s)
+r3: worst row violation 1.94e-06; dual mass: the 69 1.0000, G+ minus them 0.0000, outside 0.0000 (11s)
+r4: LETTERS 3 after 65756 rows, 20:03:28
+r4 split: 8463 states; flip defect at (state, letter) 0.00003 (enforced by the LP), with one more column 0.01445 (0s)
+r4 split: splitting 1 orbits, 4 states: 0.00823 of the separable mass (1s)
+r4 split: LETTERS 3: 8467 -> 8467 states (1s)
+r4 words: 40000 walks of 100 columns; mean chi 0.012647; 17 restarts, 0 unmatched steps
+r4 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r4 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r4 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r4 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r4 words: every chosen word checked: no continuation by its number of rows (0s)
+r4 words: 0 words with their images; 8467 states over 8467 (0s)
+r4: 2327 windows, depth 1: K 8467 (4s)
+r4: 13947 vertex orbits, 17 levels (1s)
+r4: 71987 edge orbits (1s)
+r4: edges built (1s)
+r4: trimmed in 8 rounds: 13165 vertices, 65813 edges (2s)
+r4: vertices 13165 edges 65813
+r4: 13165 vertex orbits, 65813 rows (5s)
+r4: WARM_MU: lifted mass 0.999934 of 0.999982; 0 vertices have no image (6s)
+r4: LP: 65813 rows, 20310 columns (h 13165, phi 6503, u 641, mirror 0 + 0) on ['cuda:0'] (6s)
+r4: WARM: depth 1 point with eta = 0.012345477; 0 of 13165 vertices have no image (6s)
+r4: WARM: worst row violation 1.94e-06 (6s)
+r4:   halpern it    8384  kkt 9.37e-06  primal 0.012250829  dual 0.012260433  pres 2.0e-04 dres 1.6e-05  eta 1.13e+00 omega 5.44e-03  restarts 10  0.001s/it  11s
+r4: eta = 0.01225082864771475 (dual 0.012260433, kkt 9.37e-06 after 8384 iterations) (17s)
+r4: worst row violation 3.37e-05; dual mass: the 69 0.9970, G+ minus them 0.0028, outside 0.0002 (17s)
+r5: LETTERS 3 after 65813 rows, 20:04:02
+r5 split: 8467 states; flip defect at (state, letter) 0.00013 (enforced by the LP), with one more column 0.03151 (0s)
+r5 split: splitting 331 orbits, 1222 states: 0.01968 of the separable mass (0s)
+r5 split: LETTERS 3: 9036 -> 9036 states (1s)
+r5 words: 40000 walks of 100 columns; mean chi 0.012035; 101 restarts, 0 unmatched steps
+r5 words: k = 1 rows: 1 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r5 words: k = 2 rows: 4 forbidden words on 1600000 columns: 0.000003 per column of a row pair; 0.0003 of the walks of 10
+r5 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r5 words: 5 samples ({1: 1, 2: 4} by rows), 4 words up to symmetry; 1 chosen, 0.400 of the samples (0s)
+r5 words: every chosen word checked: no continuation by its number of rows (0s)
+r5 words: 4 words with their images; 9060 states over 9036 (0s)
+r5: 2327 windows, depth 1: K 9060 (4s)
+r5: 16787 vertex orbits, 17 levels (0s)
+r5: 88615 edge orbits (0s)
+r5: edges built (0s)
+r5: trimmed in 8 rounds: 15800 vertices, 80565 edges (0s)
+r5: vertices 15800 edges 80565
+r5: 15800 vertex orbits, 80565 rows (4s)
+r5: WARM_MU: lifted mass 0.998809 of 1.000006; 0 vertices have no image (4s)
+r5: LP: 80565 rows, 23648 columns (h 15800, phi 7206, u 641, mirror 0 + 0) on ['cuda:0'] (4s)
+r5: WARM: depth 1 point with eta = 0.012250829; 0 of 15800 vertices have no image (5s)
+r5: WARM: worst row violation 3.37e-05 (5s)
+r5:   halpern it    8768  kkt 7.58e-06  primal 0.011555429  dual 0.011562605  pres 1.9e-03 dres 6.2e-06  eta 1.14e+00 omega 5.40e-04  restarts 10  0.001s/it  8s
+r5: eta = 0.011555429149639185 (dual 0.011562605, kkt 7.58e-06 after 8768 iterations) (13s)
+r5: worst row violation 4.28e-04; dual mass: the 69 0.9958, G+ minus them 0.0033, outside 0.0009 (13s)
+r6: LETTERS 3 after 80565 rows, 20:04:29
+r6 split: 9060 states; flip defect at (state, letter) 0.00007 (enforced by the LP), with one more column 0.03804 (0s)
+r6 split: splitting 497 orbits, 1833 states: 0.02705 of the separable mass (1s)
+r6 split: LETTERS 3: 9830 -> 9830 states (1s)
+r6 words: 40000 walks of 100 columns; mean chi 0.011785; 58 restarts, 0 unmatched steps
+r6 words: k = 1 rows: 9 forbidden words on 8000000 columns: 0.000001 per column of a row pair; 0.0001 of the walks of 10
+r6 words: k = 2 rows: 45 forbidden words on 1600000 columns: 0.000028 per column of a row pair; 0.0028 of the walks of 1
+r6 words: k = 3 rows: 4 forbidden words on 80000 columns: 0.000050 per column of a row pair; 0.0050 of the walks of 100;
+r6 words: 58 samples ({1: 9, 2: 45, 3: 4} by rows), 18 words up to symmetry; 3 chosen, 0.448 of the samples (0s)
+r6 words: every chosen word checked: no continuation by its number of rows (0s)
+r6 words: 12 words with their images; 9946 states over 9830 (0s)
+r6: 2327 windows, depth 1: K 9946 (3s)
+r6: 21295 vertex orbits, 17 levels (0s)
+r6: 113785 edge orbits (0s)
+r6: edges built (0s)
+r6: trimmed in 8 rounds: 20017 vertices, 103340 edges (0s)
+r6: vertices 20017 edges 103340
+r6: 20017 vertex orbits, 103340 rows (4s)
+r6: WARM_MU: lifted mass 0.999539 of 1.000002; 0 vertices have no image (4s)
+r6: LP: 103340 rows, 29198 columns (h 20017, phi 8539, u 641, mirror 0 + 0) on ['cuda:0'] (4s)
+r6: WARM: depth 1 point with eta = 0.011555429; 0 of 20017 vertices have no image (4s)
+r6: WARM: worst row violation 4.28e-04 (4s)
+r6:   halpern it    8064  kkt 8.88e-06  primal 0.011088231  dual 0.011079150  pres 2.2e-03 dres 3.0e-06  eta 1.12e+00 omega 3.21e-04  restarts 10  0.001s/it  7s
+r6: eta = 0.011088230823669646 (dual 0.011079150, kkt 8.88e-06 after 8064 iterations) (12s)
+r6: worst row violation 3.97e-04; dual mass: the 69 0.9943, G+ minus them 0.0031, outside 0.0026 (12s)
+r7: LETTERS 3 after 103340 rows, 20:04:55
+r7 split: 9946 states; flip defect at (state, letter) 0.00004 (enforced by the LP), with one more column 0.03425 (0s)
+r7 split: splitting 582 orbits, 2167 states: 0.02333 of the separable mass (1s)
+r7 split: LETTERS 3: 10772 -> 10772 states (1s)
+r7 words: 40000 walks of 100 columns; mean chi 0.010741; 39 restarts, 0 unmatched steps
+r7 words: k = 1 rows: 13 forbidden words on 8000000 columns: 0.000002 per column of a row pair; 0.0002 of the walks of 1
+r7 words: k = 2 rows: 50 forbidden words on 1600000 columns: 0.000031 per column of a row pair; 0.0031 of the walks of 1
+r7 words: k = 3 rows: 3 forbidden words on 80000 columns: 0.000037 per column of a row pair; 0.0037 of the walks of 100;
+r7 words: 66 samples ({1: 13, 2: 50, 3: 3} by rows), 16 words up to symmetry; 2 chosen, 0.561 of the samples (0s)
+r7 words: every chosen word checked: no continuation by its number of rows (0s)
+r7 words: 8 words with their images; 10872 states over 10772 (0s)
+r7: 2327 windows, depth 1: K 10872 (3s)
+r7: 26528 vertex orbits, 17 levels (0s)
+r7: 139816 edge orbits (0s)
+r7: edges built (0s)
+r7: trimmed in 8 rounds: 24950 vertices, 127158 edges (0s)
+r7: vertices 24950 edges 127158
+r7: 24950 vertex orbits, 127158 rows (4s)
+r7: WARM_MU: lifted mass 0.998517 of 0.999999; 0 vertices have no image (4s)
+r7: LP: 127158 rows, 35485 columns (h 24950, phi 9893, u 641, mirror 0 + 0) on ['cuda:0'] (4s)
+r7: WARM: depth 1 point with eta = 0.011088231; 0 of 24950 vertices have no image (4s)
+r7: WARM: worst row violation 3.97e-04 (4s)
+r7:   halpern it    8064  kkt 7.80e-06  primal 0.009983881  dual 0.009991215  pres 1.1e-03 dres 1.6e-05  eta 1.13e+00 omega 2.23e-03  restarts 10  0.001s/it  7s
+r7: eta = 0.009983880581240362 (dual 0.009991215, kkt 7.80e-06 after 8064 iterations) (12s)
+r7: worst row violation 1.52e-04; dual mass: the 69 0.9990, G+ minus them 0.0000, outside 0.0010 (12s)
+r8: LETTERS 3 after 127158 rows, 20:05:22
+r8 split: 10872 states; flip defect at (state, letter) 0.00008 (enforced by the LP), with one more column 0.03037 (0s)
+r8 split: splitting 367 orbits, 1383 states: 0.02114 of the separable mass (1s)
+r8 split: LETTERS 3: 11052 -> 11052 states (1s)
+r8 words: 40000 walks of 100 columns; mean chi 0.008994; 48 restarts, 0 unmatched steps
+r8 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r8 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r8 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r8 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r8 words: every chosen word checked: no continuation by its number of rows (0s)
+r8 words: 0 words with their images; 11052 states over 11052 (0s)
+r8: 2327 windows, depth 1: K 11052 (3s)
+r8: 27567 vertex orbits, 17 levels (0s)
+r8: 146422 edge orbits (0s)
+r8: edges built (0s)
+r8: trimmed in 8 rounds: 25922 vertices, 133022 edges (0s)
+r8: vertices 25922 edges 133022
+r8: 25922 vertex orbits, 133022 rows (4s)
+r8: WARM_MU: lifted mass 0.999910 of 1.000009; 0 vertices have no image (4s)
+r8: LP: 133022 rows, 36710 columns (h 25922, phi 10146, u 641, mirror 0 + 0) on ['cuda:0'] (4s)
+r8: WARM: depth 1 point with eta = 0.009983881; 0 of 25922 vertices have no image (4s)
+r8: WARM: worst row violation 1.52e-04 (4s)
+r8:   halpern it   11392  kkt 9.74e-06  primal 0.009251289  dual 0.009261211  pres 6.2e-04 dres 2.4e-06  eta 1.12e+00 omega 3.23e-04  restarts 11  0.001s/it  10s
+r8: eta = 0.00925128874483249 (dual 0.009261211, kkt 9.74e-06 after 11392 iterations) (14s)
+r8: worst row violation 6.76e-05; dual mass: the 69 0.9891, G+ minus them 0.0053, outside 0.0056 (14s)
+r9: LETTERS 3 after 133022 rows, 20:05:52
+r9 split: 11052 states; flip defect at (state, letter) 0.00003 (enforced by the LP), with one more column 0.03391 (0s)
+r9 split: splitting 692 orbits, 2537 states: 0.02517 of the separable mass (1s)
+r9 split: LETTERS 3: 11870 -> 11870 states (1s)
+r9 words: 40000 walks of 100 columns; mean chi 0.008945; 40 restarts, 0 unmatched steps
+r9 words: k = 1 rows: 34 forbidden words on 8000000 columns: 0.000004 per column of a row pair; 0.0004 of the walks of 1
+r9 words: k = 2 rows: 21 forbidden words on 1600000 columns: 0.000013 per column of a row pair; 0.0013 of the walks of 1
+r9 words: k = 3 rows: 3 forbidden words on 80000 columns: 0.000037 per column of a row pair; 0.0037 of the walks of 100;
+r9 words: 58 samples ({1: 34, 2: 21, 3: 3} by rows), 12 words up to symmetry; 1 chosen, 0.414 of the samples (0s)
+r9 words: every chosen word checked: no continuation by its number of rows (0s)
+r9 words: 4 words with their images; 11890 states over 11870 (0s)
+r9: 2327 windows, depth 1: K 11890 (3s)
+r9: 33546 vertex orbits, 18 levels (0s)
+r9: 180355 edge orbits (0s)
+r9: edges built (0s)
+r9: trimmed in 9 rounds: 31574 vertices, 163988 edges (0s)
+r9: vertices 31574 edges 163988
+r9: 31574 vertex orbits, 163988 rows (3s)
+r9: WARM_MU: lifted mass 0.999893 of 1.000000; 0 vertices have no image (4s)
+r9: LP: 163988 rows, 43665 columns (h 31574, phi 11449, u 641, mirror 0 + 0) on ['cuda:0'] (4s)
+r9: WARM: depth 1 point with eta = 0.009251289; 0 of 31574 vertices have no image (4s)
+r9: WARM: worst row violation 6.76e-05 (4s)
+r9:   halpern it    6912  kkt 8.47e-06  primal 0.008583980  dual 0.008575369  pres 2.1e-03 dres 6.2e-06  eta 1.12e+00 omega 7.17e-04  restarts 9  0.001s/it  6s
+r9: eta = 0.008583980042331588 (dual 0.008575369, kkt 8.47e-06 after 6912 iterations) (11s)
+r9: worst row violation 2.57e-04; dual mass: the 69 0.9855, G+ minus them 0.0078, outside 0.0067 (11s)
+r10: LETTERS 3 after 163988 rows, 20:06:17
+r10 split: 11890 states; flip defect at (state, letter) 0.00010 (enforced by the LP), with one more column 0.03194 (0s)
+r10 split: splitting 846 orbits, 3096 states: 0.02295 of the separable mass (1s)
+r10 split: LETTERS 3: 12902 -> 12902 states (1s)
+r10 words: 40000 walks of 100 columns; mean chi 0.007740; 113 restarts, 0 unmatched steps
+r10 words: k = 1 rows: 6 forbidden words on 8000000 columns: 0.000001 per column of a row pair; 0.0001 of the walks of 10
+r10 words: k = 2 rows: 32 forbidden words on 1600000 columns: 0.000020 per column of a row pair; 0.0020 of the walks of 1
+r10 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r10 words: 38 samples ({1: 6, 2: 32} by rows), 15 words up to symmetry; 2 chosen, 0.500 of the samples (0s)
+r10 words: every chosen word checked: no continuation by its number of rows (0s)
+r10 words: 8 words with their images; 12945 states over 12902 (0s)
+r10: 2327 windows, depth 1: K 12945 (3s)
+r10: 41092 vertex orbits, 18 levels (0s)
+r10: 227341 edge orbits (0s)
+r10: edges built (0s)
+r10: trimmed in 9 rounds: 38800 vertices, 206628 edges (0s)
+r10: vertices 38800 edges 206628
+r10: 38800 vertex orbits, 206628 rows (3s)
+r10: WARM_MU: lifted mass 0.999518 of 1.000000; 0 vertices have no image (4s)
+r10: LP: 206628 rows, 52623 columns (h 38800, phi 13181, u 641, mirror 0 + 0) on ['cuda:0'] (4s)
+r10: WARM: depth 1 point with eta = 0.008583980; 0 of 38800 vertices have no image (4s)
+r10: WARM: worst row violation 2.57e-04 (4s)
+r10:   halpern it    4544  kkt 9.91e-06  primal 0.007803607  dual 0.007793547  pres 4.0e-03 dres 1.8e-05  eta 1.13e+00 omega 9.17e-04  restarts 8  0.001s/it  6s
+r10: eta = 0.007803606621199561 (dual 0.007793547, kkt 9.91e-06 after 4544 iterations) (10s)
+r10: worst row violation 4.85e-04; dual mass: the 69 0.9827, G+ minus them 0.0111, outside 0.0062 (10s)
+r11: LETTERS 3 after 206628 rows, 20:06:43
+r11 split: 12945 states; flip defect at (state, letter) 0.00024 (enforced by the LP), with one more column 0.03116 (0s)
+r11 split: splitting 1131 orbits, 4170 states: 0.02232 of the separable mass (1s)
+r11 split: LETTERS 3: 14586 -> 14586 states (1s)
+r11 words: 40000 walks of 100 columns; mean chi 0.006830; 231 restarts, 0 unmatched steps
+r11 words: k = 1 rows: 7 forbidden words on 8000000 columns: 0.000001 per column of a row pair; 0.0001 of the walks of 10
+r11 words: k = 2 rows: 34 forbidden words on 1600000 columns: 0.000021 per column of a row pair; 0.0019 of the walks of 1
+r11 words: k = 3 rows: 2 forbidden words on 80000 columns: 0.000025 per column of a row pair; 0.0025 of the walks of 100;
+r11 words: 43 samples ({1: 7, 2: 34, 3: 2} by rows), 10 words up to symmetry; 1 chosen, 0.512 of the samples (0s)
+r11 words: every chosen word checked: no continuation by its number of rows (0s)
+r11 words: 4 words with their images; 14598 states over 14586 (0s)
+r11: 2327 windows, depth 1: K 14598 (3s)
+r11: 52071 vertex orbits, 18 levels (0s)
+r11: 285848 edge orbits (0s)
+r11: edges built (0s)
+r11: trimmed in 10 rounds: 49255 vertices, 260092 edges (0s)
+r11: vertices 49255 edges 260092
+r11: 49255 vertex orbits, 260092 rows (4s)
+r11: WARM_MU: lifted mass 0.999338 of 0.999995; 0 vertices have no image (4s)
+r11: LP: 260092 rows, 65507 columns (h 49255, phi 15610, u 641, mirror 0 + 0) on ['cuda:0'] (4s)
+r11: WARM: depth 1 point with eta = 0.007803607; 0 of 49255 vertices have no image (4s)
+r11: WARM: worst row violation 4.85e-04 (4s)
+r11:   halpern it    6464  kkt 9.93e-06  primal 0.007266786  dual 0.007276860  pres 1.0e-03 dres 1.5e-05  eta 1.12e+00 omega 1.96e-03  restarts 9  0.001s/it  8s
+r11: eta = 0.007266786206587515 (dual 0.007276860, kkt 9.93e-06 after 6464 iterations) (13s)
+r11: worst row violation 1.36e-04; dual mass: the 69 0.9987, G+ minus them 0.0008, outside 0.0005 (13s)
+r12: LETTERS 3 after 260092 rows, 20:07:10
+r12 split: 14598 states; flip defect at (state, letter) 0.00016 (enforced by the LP), with one more column 0.03026 (0s)
+r12 split: splitting 1158 orbits, 4295 states: 0.02098 of the separable mass (1s)
+r12 split: LETTERS 3: 16023 -> 16023 states (1s)
+r12 words: 40000 walks of 100 columns; mean chi 0.008089; 147 restarts, 0 unmatched steps
+r12 words: k = 1 rows: 4 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0001 of the walks of 10
+r12 words: k = 2 rows: 4 forbidden words on 1600000 columns: 0.000003 per column of a row pair; 0.0003 of the walks of 10
+r12 words: k = 3 rows: 1 forbidden words on 80000 columns: 0.000013 per column of a row pair; 0.0013 of the walks of 100;
+r12 words: 9 samples ({1: 4, 2: 4, 3: 1} by rows), 4 words up to symmetry; 1 chosen, 0.556 of the samples (0s)
+r12 words: every chosen word checked: no continuation by its number of rows (0s)
+r12 words: 4 words with their images; 16037 states over 16023 (0s)
+r12: 2327 windows, depth 1: K 16037 (3s)
+r12: 61249 vertex orbits, 18 levels (0s)
+r12: 331434 edge orbits (0s)
+r12: edges built (0s)
+r12: trimmed in 11 rounds: 57913 vertices, 301411 edges (0s)
+r12: vertices 57913 edges 301411
+r12: 57913 vertex orbits, 301411 rows (4s)
+r12: WARM_MU: lifted mass 0.999735 of 1.000010; 0 vertices have no image (4s)
+r12: LP: 301411 rows, 76225 columns (h 57913, phi 17670, u 641, mirror 0 + 0) on ['cuda:0'] (4s)
+r12: WARM: depth 1 point with eta = 0.007266786; 0 of 57913 vertices have no image (4s)
+r12: WARM: worst row violation 1.36e-04 (5s)
+r12:   halpern it   27840  kkt 9.38e-06  primal 0.006770460  dual 0.006779972  pres 5.0e-04 dres 2.9e-06  eta 1.12e+00 omega 2.04e-04  restarts 13  0.001s/it  27s
+r12: eta = 0.006770459961679875 (dual 0.006779972, kkt 9.38e-06 after 27840 iterations) (31s)
+r12: worst row violation 4.87e-05; dual mass: the 69 0.9973, G+ minus them 0.0015, outside 0.0012 (31s)
+r13: LETTERS 3 after 301411 rows, 20:07:57
+r13 split: 16037 states; flip defect at (state, letter) 0.00004 (enforced by the LP), with one more column 0.03146 (0s)
+r13 split: splitting 1214 orbits, 4477 states: 0.02279 of the separable mass (1s)
+r13 split: LETTERS 3: 16858 -> 16858 states (1s)
+r13 words: 40000 walks of 100 columns; mean chi 0.006167; 52 restarts, 0 unmatched steps
+r13 words: k = 1 rows: 1 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r13 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r13 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r13 words: 1 samples ({1: 1} by rows), 1 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r13 words: every chosen word checked: no continuation by its number of rows (0s)
+r13 words: 0 words with their images; 16858 states over 16858 (0s)
+r13: 2327 windows, depth 1: K 16858 (3s)
+r13: 67723 vertex orbits, 18 levels (0s)
+r13: 368480 edge orbits (0s)
+r13: edges built (0s)
+r13: trimmed in 12 rounds: 64060 vertices, 335366 edges (0s)
+r13: vertices 64060 edges 335366
+r13: 64060 vertex orbits, 335366 rows (4s)
+r13: WARM_MU: lifted mass 0.999906 of 1.000001; 0 vertices have no image (4s)
+r13: LP: 335366 rows, 83684 columns (h 64060, phi 18982, u 641, mirror 0 + 0) on ['cuda:0'] (4s)
+r13: WARM: depth 1 point with eta = 0.006770460; 0 of 64060 vertices have no image (5s)
+r13: WARM: worst row violation 4.87e-05 (5s)
+r13:   halpern it   11712  kkt 9.43e-06  primal 0.006240201  dual 0.006249749  pres 8.5e-04 dres 5.7e-06  eta 1.12e+00 omega 8.57e-04  restarts 11  0.001s/it  12s
+r13: eta = 0.006240201444906625 (dual 0.006249749, kkt 9.43e-06 after 11712 iterations) (17s)
+r13: worst row violation 8.67e-05; dual mass: the 69 0.9848, G+ minus them 0.0070, outside 0.0082 (17s)
+r14: LETTERS 3 after 335366 rows, 20:08:30
+r14 split: 16858 states; flip defect at (state, letter) 0.00008 (enforced by the LP), with one more column 0.02548 (0s)
+r14 split: splitting 1395 orbits, 5089 states: 0.01731 of the separable mass (1s)
+r14 split: LETTERS 3: 17984 -> 17984 states (1s)
+r14 words: 40000 walks of 100 columns; mean chi 0.007000; 68 restarts, 0 unmatched steps
+r14 words: k = 1 rows: 1 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r14 words: k = 2 rows: 20 forbidden words on 1600000 columns: 0.000013 per column of a row pair; 0.0013 of the walks of 1
+r14 words: k = 3 rows: 1 forbidden words on 80000 columns: 0.000013 per column of a row pair; 0.0013 of the walks of 100;
+r14 words: 22 samples ({1: 1, 2: 20, 3: 1} by rows), 2 words up to symmetry; 1 chosen, 0.955 of the samples (0s)
+r14 words: every chosen word checked: no continuation by its number of rows (0s)
+r14 words: 4 words with their images; 18052 states over 17984 (0s)
+r14: 2327 windows, depth 1: K 18052 (3s)
+r14: 78477 vertex orbits, 18 levels (0s)
+r14: 433612 edge orbits (0s)
+r14: edges built (0s)
+r14: trimmed in 12 rounds: 74373 vertices, 394278 edges (0s)
+r14: vertices 74373 edges 394278
+r14: 74373 vertex orbits, 394278 rows (4s)
+r14: WARM_MU: lifted mass 0.999698 of 1.000002; 0 vertices have no image (5s)
+r14: LP: 394278 rows, 96105 columns (h 74373, phi 21090, u 641, mirror 0 + 0) on ['cuda:0'] (5s)
+r14: WARM: depth 1 point with eta = 0.006240201; 0 of 74373 vertices have no image (5s)
+r14: WARM: worst row violation 8.67e-05 (5s)
+r14:   halpern it   22592  kkt 9.71e-06  primal 0.005614476  dual 0.005624299  pres 1.1e-03 dres 2.0e-06  eta 1.11e+00 omega 1.63e-04  restarts 12  0.001s/it  26s
+r14: eta = 0.005614476260776521 (dual 0.005624299, kkt 9.71e-06 after 22592 iterations) (30s)
+r14: worst row violation 8.70e-05; dual mass: the 69 0.9772, G+ minus them 0.0107, outside 0.0121 (30s)
+r15: LETTERS 3 after 394278 rows, 20:09:15
+r15 split: 18052 states; flip defect at (state, letter) 0.00003 (enforced by the LP), with one more column 0.02251 (0s)
+r15 split: splitting 1694 orbits, 6143 states: 0.01422 of the separable mass (1s)
+r15 split: LETTERS 3: 19440 -> 19440 states (1s)
+r15 words: 40000 walks of 100 columns; mean chi 0.006992; 27 restarts, 0 unmatched steps
+r15 words: k = 1 rows: 1 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r15 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r15 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r15 words: 1 samples ({1: 1} by rows), 1 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r15 words: every chosen word checked: no continuation by its number of rows (0s)
+r15 words: 0 words with their images; 19440 states over 19440 (0s)
+r15: 2327 windows, depth 1: K 19440 (4s)
+r15: 91140 vertex orbits, 18 levels (0s)
+r15: 510370 edge orbits (0s)
+r15: edges built (0s)
+r15: trimmed in 13 rounds: 86409 vertices, 463848 edges (0s)
+r15: vertices 86409 edges 463848
+r15: 86409 vertex orbits, 463848 rows (4s)
+r15: WARM_MU: lifted mass 0.999930 of 1.000000; 0 vertices have no image (5s)
+r15: LP: 463848 rows, 110493 columns (h 86409, phi 23442, u 641, mirror 0 + 0) on ['cuda:0'] (5s)
+r15: WARM: depth 1 point with eta = 0.005614476; 0 of 86409 vertices have no image (5s)
+r15: WARM: worst row violation 8.71e-05 (5s)
+r15: eta = 0.005333277484935748 (dual 0.005343475, kkt 1.01e-05 after 30000 iterations) (42s)
+r15: worst row violation 2.07e-05; dual mass: the 69 0.9800, G+ minus them 0.0085, outside 0.0115 (42s)
+r16: LETTERS 4 after 463848 rows, 20:10:13
+r16 split: 19440 states; flip defect at (state, letter) 0.00003 (enforced by the LP), with one more column 0.01975 (1s)
+r16 split: splitting 1791 orbits, 6543 states: 0.01062 of the separable mass (2s)
+r16 split: LETTERS 4: 20750 -> 78740 states (2s)
+r16 words: 40000 walks of 100 columns; mean chi 0.005982; 35 restarts, 0 unmatched steps
+r16 words: k = 1 rows: 1 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r16 words: k = 2 rows: 2 forbidden words on 1600000 columns: 0.000001 per column of a row pair; 0.0001 of the walks of 10
+r16 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r16 words: 3 samples ({1: 1, 2: 2} by rows), 3 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r16 words: every chosen word checked: no continuation by its number of rows (0s)
+r16 words: 0 words with their images; 78740 states over 78740 (0s)
+r16: 2327 windows, depth 1: K 78740 (4s)
+r16: 116316 vertex orbits, 18 levels (0s)
+r16: 632017 edge orbits (0s)
+r16: edges built (0s)
+r16: trimmed in 14 rounds: 109437 vertices, 573033 edges (0s)
+r16: vertices 109437 edges 573033
+r16: 109437 vertex orbits, 573033 rows (4s)
+r16: WARM_MU: lifted mass 0.999938 of 1.000000; 0 vertices have no image (5s)
+r16: LP: 573033 rows, 144069 columns (h 109437, phi 33990, u 641, mirror 0 + 0) on ['cuda:0'] (5s)
+r16: WARM: depth 1 point with eta = 0.005333277; 0 of 109437 vertices have no image (5s)
+r16: WARM: worst row violation 2.07e-05 (5s)
+r16:   halpern it   10432  kkt 9.53e-06  primal 0.005040449  dual 0.005050078  pres 7.8e-04 dres 6.3e-06  eta 1.11e+00 omega 6.00e-04  restarts 10  0.004s/it  39s
+r16: eta = 0.005040449119505823 (dual 0.005050078, kkt 9.53e-06 after 10432 iterations) (44s)
+r16: worst row violation 9.72e-05; dual mass: the 69 0.9794, G+ minus them 0.0089, outside 0.0118 (44s)
+r17: LETTERS 4 after 573033 rows, 20:11:14
+r17 split: 78740 states; flip defect at (state, letter) 0.00007 (enforced by the LP), with one more column 0.01791 (2s)
+r17 split: splitting 1793 orbits, 6622 states: 0.01328 of the separable mass (6s)
+r17 split: LETTERS 4: 80235 -> 80235 states (7s)
+r17 words: 40000 walks of 100 columns; mean chi 0.005857; 84 restarts, 0 unmatched steps
+r17 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r17 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r17 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r17 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r17 words: every chosen word checked: no continuation by its number of rows (0s)
+r17 words: 0 words with their images; 80235 states over 80235 (0s)
+r17: 2327 windows, depth 1: K 80235 (4s)
+r17: 126405 vertex orbits, 18 levels (0s)
+r17: 686669 edge orbits (0s)
+r17: edges built (0s)
+r17: trimmed in 14 rounds: 118926 vertices, 622732 edges (0s)
+r17: vertices 118926 edges 622732
+r17: 118926 vertex orbits, 622732 rows (4s)
+r17: WARM_MU: lifted mass 0.999856 of 1.000002; 0 vertices have no image (5s)
+r17: LP: 622732 rows, 155447 columns (h 118926, phi 35879, u 641, mirror 0 + 0) on ['cuda:0'] (5s)
+r17: WARM: depth 1 point with eta = 0.005040449; 0 of 118926 vertices have no image (5s)
+r17: WARM: worst row violation 9.72e-05 (5s)
+r17:   halpern it   16000  kkt 1.39e-05  primal 0.004321681  dual 0.004335680  pres 1.0e-03 dres 4.0e-06  eta 1.13e+00 omega 3.79e-04  restarts 11  0.004s/it  61s
+r17:   halpern it   17920  kkt 9.96e-06  primal 0.004323456  dual 0.004333507  pres 8.6e-04 dres 3.1e-06  eta 1.13e+00 omega 2.86e-04  restarts 12  0.004s/it  68s
+r17: eta = 0.0043234556325894135 (dual 0.004333507, kkt 9.96e-06 after 17920 iterations) (73s)
+r17: worst row violation 9.12e-05; dual mass: the 69 0.9718, G+ minus them 0.0168, outside 0.0114 (73s)
+r18: LETTERS 4 after 622732 rows, 20:12:48
+r18 split: 80235 states; flip defect at (state, letter) 0.00005 (enforced by the LP), with one more column 0.01606 (2s)
+r18 split: splitting 2173 orbits, 7944 states: 0.01147 of the separable mass (7s)
+r18 split: LETTERS 4: 82253 -> 82253 states (7s)
+r18 words: 40000 walks of 100 columns; mean chi 0.005192; 56 restarts, 0 unmatched steps
+r18 words: k = 1 rows: 1 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r18 words: k = 2 rows: 60 forbidden words on 1600000 columns: 0.000037 per column of a row pair; 0.0037 of the walks of 1
+r18 words: k = 3 rows: 3 forbidden words on 80000 columns: 0.000037 per column of a row pair; 0.0037 of the walks of 100;
+r18 words: 64 samples ({1: 1, 2: 60, 3: 3} by rows), 3 words up to symmetry; 1 chosen, 0.750 of the samples (0s)
+r18 words: every chosen word checked: no continuation by its number of rows (0s)
+r18 words: 4 words with their images; 82283 states over 82253 (0s)
+r18: 2327 windows, depth 1: K 82283 (3s)
+r18: 142038 vertex orbits, 19 levels (0s)
+r18: 791584 edge orbits (0s)
+r18: edges built (0s)
+r18: trimmed in 14 rounds: 133749 vertices, 716453 edges (0s)
+r18: vertices 133749 edges 716453
+r18: 133749 vertex orbits, 716453 rows (4s)
+r18: WARM_MU: lifted mass 0.999456 of 1.000001; 0 vertices have no image (5s)
+r18: LP: 716453 rows, 173387 columns (h 133749, phi 38996, u 641, mirror 0 + 0) on ['cuda:0'] (5s)
+r18: WARM: depth 1 point with eta = 0.004323456; 0 of 133749 vertices have no image (5s)
+r18: WARM: worst row violation 9.12e-05 (5s)
+r18:   halpern it   15232  kkt 1.76e-05  primal 0.004018813  dual 0.004036580  pres 1.2e-03 dres 4.0e-06  eta 1.12e+00 omega 4.26e-04  restarts 11  0.004s/it  60s
+r18:   halpern it   20288  kkt 9.82e-06  primal 0.004019667  dual 0.004029565  pres 8.6e-04 dres 2.6e-06  eta 1.12e+00 omega 3.82e-04  restarts 12  0.004s/it  80s
+r18: eta = 0.0040196672248887875 (dual 0.004029565, kkt 9.82e-06 after 20288 iterations) (86s)
+r18: worst row violation 1.06e-04; dual mass: the 69 0.9736, G+ minus them 0.0132, outside 0.0132 (86s)
+r19: LETTERS 4 after 716453 rows, 20:14:36
+r19 split: 82283 states; flip defect at (state, letter) 0.00004 (enforced by the LP), with one more column 0.01578 (2s)
+r19 split: splitting 2057 orbits, 7665 states: 0.01146 of the separable mass (7s)
+r19 split: LETTERS 4: 83382 -> 83382 states (7s)
+r19 words: 40000 walks of 100 columns; mean chi 0.002987; 39 restarts, 0 unmatched steps
+r19 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r19 words: k = 2 rows: 1 forbidden words on 1600000 columns: 0.000001 per column of a row pair; 0.0001 of the walks of 10
+r19 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r19 words: 1 samples ({2: 1} by rows), 1 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r19 words: every chosen word checked: no continuation by its number of rows (0s)
+r19 words: 0 words with their images; 83382 states over 83382 (0s)
+r19: 2327 windows, depth 1: K 83382 (3s)
+r19: 148750 vertex orbits, 19 levels (0s)
+r19: 828680 edge orbits (0s)
+r19: edges built (0s)
+r19: trimmed in 14 rounds: 139936 vertices, 749599 edges (0s)
+r19: vertices 139936 edges 749599
+r19: 139936 vertex orbits, 749599 rows (4s)
+r19: WARM_MU: lifted mass 0.999923 of 1.000000; 0 vertices have no image (5s)
+r19: LP: 749599 rows, 180974 columns (h 139936, phi 40396, u 641, mirror 0 + 0) on ['cuda:0'] (5s)
+r19: WARM: depth 1 point with eta = 0.004019667; 0 of 139936 vertices have no image (5s)
+r19: WARM: worst row violation 1.06e-04 (5s)
+r19:   halpern it   14976  kkt 2.57e-05  primal 0.003508090  dual 0.003533963  pres 9.1e-04 dres 7.2e-06  eta 1.12e+00 omega 4.57e-04  restarts 11  0.004s/it  61s
+r19:   halpern it   27456  kkt 9.85e-06  primal 0.003505679  dual 0.003515593  pres 5.3e-04 dres 2.9e-06  eta 1.12e+00 omega 3.23e-04  restarts 12  0.004s/it  111s
+r19: eta = 0.003505678676764564 (dual 0.003515593, kkt 9.85e-06 after 27456 iterations) (116s)
+r19: worst row violation 5.17e-05; dual mass: the 69 0.9706, G+ minus them 0.0138, outside 0.0156 (116s)
+r20: LETTERS 4 after 749599 rows, 20:16:53
+r20 split: 83382 states; flip defect at (state, letter) 0.00004 (enforced by the LP), with one more column 0.01381 (2s)
+r20 split: splitting 2422 orbits, 8848 states: 0.00975 of the separable mass (7s)
+r20 split: LETTERS 4: 84781 -> 84781 states (7s)
+r20 words: 40000 walks of 100 columns; mean chi 0.004620; 42 restarts, 0 unmatched steps
+r20 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r20 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r20 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r20 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r20 words: every chosen word checked: no continuation by its number of rows (0s)
+r20 words: 0 words with their images; 84781 states over 84781 (0s)
+r20: 2327 windows, depth 1: K 84781 (3s)
+r20: 160439 vertex orbits, 20 levels (0s)
+r20: 906741 edge orbits (0s)
+r20: edges built (0s)
+r20: trimmed in 14 rounds: 151056 vertices, 819012 edges (0s)
+r20: vertices 151056 edges 819012
+r20: 151056 vertex orbits, 819012 rows (4s)
+r20: WARM_MU: lifted mass 0.999923 of 1.000000; 0 vertices have no image (5s)
+r20: LP: 819012 rows, 194240 columns (h 151056, phi 42542, u 641, mirror 0 + 0) on ['cuda:0'] (5s)
+r20: WARM: depth 1 point with eta = 0.003505679; 0 of 151056 vertices have no image (5s)
+r20: WARM: worst row violation 5.17e-05 (5s)
+r20:   halpern it   14528  kkt 1.29e-05  primal 0.003203509  dual 0.003216485  pres 6.6e-04 dres 3.8e-06  eta 1.11e+00 omega 5.11e-04  restarts 11  0.004s/it  61s
+r20:   halpern it   15296  kkt 9.82e-06  primal 0.003204038  dual 0.003213922  pres 6.3e-04 dres 3.4e-06  eta 1.11e+00 omega 5.11e-04  restarts 11  0.004s/it  64s
+r20: eta = 0.003204038230148727 (dual 0.003213922, kkt 9.82e-06 after 15296 iterations) (69s)
+r20: worst row violation 9.72e-05; dual mass: the 69 0.9683, G+ minus them 0.0147, outside 0.0169 (69s)
+r21: LETTERS 4 after 819012 rows, 20:18:25
+r21 split: 84781 states; flip defect at (state, letter) 0.00006 (enforced by the LP), with one more column 0.01027 (2s)
+r21 split: splitting 2886 orbits, 10478 states: 0.00639 of the separable mass (7s)
+r21 split: LETTERS 4: 87297 -> 87297 states (7s)
+r21 words: 40000 walks of 100 columns; mean chi 0.003265; 67 restarts, 0 unmatched steps
+r21 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r21 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r21 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r21 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r21 words: every chosen word checked: no continuation by its number of rows (0s)
+r21 words: 0 words with their images; 87297 states over 87297 (0s)
+r21: 2327 windows, depth 1: K 87297 (3s)
+r21: 183037 vertex orbits, 21 levels (0s)
+r21: 1031187 edge orbits (0s)
+r21: edges built (0s)
+r21: trimmed in 14 rounds: 172356 vertices, 930668 edges (0s)
+r21: vertices 172356 edges 930668
+r21: 172356 vertex orbits, 930668 rows (4s)
+r21: WARM_MU: lifted mass 0.999884 of 1.000000; 0 vertices have no image (5s)
+r21: LP: 930668 rows, 219297 columns (h 172356, phi 46299, u 641, mirror 0 + 0) on ['cuda:0'] (5s)
+r21: WARM: depth 1 point with eta = 0.003204038; 0 of 172356 vertices have no image (5s)
+r21: WARM: worst row violation 9.72e-05 (5s)
+r21:   halpern it   13888  kkt 1.93e-05  primal 0.003061329  dual 0.003080728  pres 4.8e-04 dres 4.8e-06  eta 1.12e+00 omega 5.60e-04  restarts 11  0.004s/it  61s
+r21:   halpern it   27584  kkt 9.83e-06  primal 0.003060666  dual 0.003070553  pres 6.6e-04 dres 2.2e-06  eta 1.12e+00 omega 3.28e-04  restarts 12  0.004s/it  120s
+r21: eta = 0.003060665882955343 (dual 0.003070553, kkt 9.83e-06 after 27584 iterations) (125s)
+r21: worst row violation 6.89e-05; dual mass: the 69 0.9709, G+ minus them 0.0115, outside 0.0176 (125s)
+r22: LETTERS 4 after 930668 rows, 20:20:52
+r22 split: 87297 states; flip defect at (state, letter) 0.00004 (enforced by the LP), with one more column 0.00996 (2s)
+r22 split: splitting 2933 orbits, 10777 states: 0.00565 of the separable mass (7s)
+r22 split: LETTERS 4: 89266 -> 89266 states (8s)
+r22 words: 40000 walks of 100 columns; mean chi 0.004424; 37 restarts, 0 unmatched steps
+r22 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r22 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r22 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r22 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r22 words: every chosen word checked: no continuation by its number of rows (0s)
+r22 words: 0 words with their images; 89266 states over 89266 (0s)
+r22: 2327 windows, depth 1: K 89266 (3s)
+r22: 196439 vertex orbits, 22 levels (0s)
+r22: 1093323 edge orbits (0s)
+r22: edges built (0s)
+r22: trimmed in 14 rounds: 184938 vertices, 987368 edges (0s)
+r22: vertices 184938 edges 987368
+r22: 184938 vertex orbits, 987368 rows (4s)
+r22: WARM_MU: lifted mass 0.999925 of 1.000000; 0 vertices have no image (5s)
+r22: LP: 987368 rows, 234428 columns (h 184938, phi 48848, u 641, mirror 0 + 0) on ['cuda:0'] (5s)
+r22: WARM: depth 1 point with eta = 0.003060666; 0 of 184938 vertices have no image (5s)
+r22: WARM: worst row violation 6.89e-05 (5s)
+r22:   halpern it   13440  kkt 1.33e-05  primal 0.002961211  dual 0.002974569  pres 7.6e-04 dres 4.5e-06  eta 1.11e+00 omega 7.08e-04  restarts 11  0.004s/it  61s
+r22:   halpern it   16512  kkt 9.98e-06  primal 0.002961963  dual 0.002972005  pres 5.5e-04 dres 3.4e-06  eta 1.11e+00 omega 7.08e-04  restarts 11  0.004s/it  74s
+r22: eta = 0.0029619633327823526 (dual 0.002972005, kkt 9.98e-06 after 16512 iterations) (80s)
+r22: worst row violation 4.95e-05; dual mass: the 69 0.9729, G+ minus them 0.0099, outside 0.0172 (80s)
+r23: LETTERS 4 after 987368 rows, 20:22:34
+r23 split: 89266 states; flip defect at (state, letter) 0.00004 (enforced by the LP), with one more column 0.00975 (2s)
+r23 split: splitting 2738 orbits, 10026 states: 0.00589 of the separable mass (7s)
+r23 split: LETTERS 4: 90136 -> 90136 states (8s)
+r23 words: 40000 walks of 100 columns; mean chi 0.002887; 40 restarts, 0 unmatched steps
+r23 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r23 words: k = 2 rows: 1 forbidden words on 1600000 columns: 0.000001 per column of a row pair; 0.0001 of the walks of 10
+r23 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r23 words: 1 samples ({2: 1} by rows), 1 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r23 words: every chosen word checked: no continuation by its number of rows (0s)
+r23 words: 0 words with their images; 90136 states over 90136 (0s)
+r23: 2327 windows, depth 1: K 90136 (3s)
+r23: 201649 vertex orbits, 22 levels (0s)
+r23: 1126273 edge orbits (0s)
+r23: edges built (0s)
+r23: trimmed in 14 rounds: 189711 vertices, 1015940 edges (0s)
+r23: vertices 189711 edges 1015940
+r23: 189711 vertex orbits, 1015940 rows (4s)
+r23: WARM_MU: lifted mass 0.999929 of 1.000000; 0 vertices have no image (5s)
+r23: LP: 1015940 rows, 240340 columns (h 189711, phi 49987, u 641, mirror 0 + 0) on ['cuda:0'] (5s)
+r23: WARM: depth 1 point with eta = 0.002961963; 0 of 189711 vertices have no image (5s)
+r23: WARM: worst row violation 4.95e-05 (5s)
+r23:   halpern it   13312  kkt 1.20e-05  primal 0.002752846  dual 0.002764913  pres 1.5e-03 dres 7.8e-06  eta 1.12e+00 omega 2.90e-04  restarts 11  0.005s/it  61s
+r23:   halpern it   18496  kkt 9.95e-06  primal 0.002752527  dual 0.002762535  pres 1.0e-03 dres 4.5e-06  eta 1.12e+00 omega 2.26e-04  restarts 12  0.005s/it  84s
+r23: eta = 0.0027525265862336228 (dual 0.002762535, kkt 9.95e-06 after 18496 iterations) (89s)
+r23: worst row violation 1.67e-04; dual mass: the 69 0.9699, G+ minus them 0.0107, outside 0.0194 (89s)
+r24: LETTERS 4 after 1015940 rows, 20:24:26
+r24 split: 90136 states; flip defect at (state, letter) 0.00005 (enforced by the LP), with one more column 0.00887 (2s)
+r24 split: splitting 3618 orbits, 13273 states: 0.00494 of the separable mass (7s)
+r24 split: LETTERS 4: 93129 -> 93129 states (8s)
+r24 words: 40000 walks of 100 columns; mean chi 0.002945; 51 restarts, 0 unmatched steps
+r24 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r24 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r24 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r24 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r24 words: every chosen word checked: no continuation by its number of rows (0s)
+r24 words: 0 words with their images; 93129 states over 93129 (0s)
+r24: 2327 windows, depth 1: K 93129 (3s)
+r24: 223941 vertex orbits, 22 levels (0s)
+r24: 1249551 edge orbits (0s)
+r24: edges built (0s)
+r24: trimmed in 14 rounds: 210742 vertices, 1126462 edges (0s)
+r24: vertices 210742 edges 1126462
+r24: 210742 vertex orbits, 1126462 rows (4s)
+r24: WARM_MU: lifted mass 0.999907 of 1.000000; 0 vertices have no image (5s)
+r24: LP: 1126462 rows, 265459 columns (h 210742, phi 54075, u 641, mirror 0 + 0) on ['cuda:0'] (5s)
+r24: WARM: depth 1 point with eta = 0.002752527; 0 of 210742 vertices have no image (5s)
+r24: WARM: worst row violation 1.67e-04 (5s)
+r24:   halpern it   12736  kkt 2.01e-05  primal 0.002635617  dual 0.002655857  pres 1.3e-03 dres 4.5e-06  eta 1.11e+00 omega 3.94e-04  restarts 11  0.005s/it  61s
+r24:   halpern it   24960  kkt 9.98e-06  primal 0.002641113  dual 0.002651141  pres 7.2e-04 dres 2.2e-06  eta 1.11e+00 omega 3.30e-04  restarts 12  0.005s/it  119s
+r24: eta = 0.00264111281132142 (dual 0.002651141, kkt 9.98e-06 after 24960 iterations) (124s)
+r24: worst row violation 6.94e-05; dual mass: the 69 0.9690, G+ minus them 0.0125, outside 0.0185 (124s)
+r25: LETTERS 4 after 1126462 rows, 20:26:53
+r25 split: 93129 states; flip defect at (state, letter) 0.00003 (enforced by the LP), with one more column 0.01047 (3s)
+r25 split: splitting 3369 orbits, 12283 states: 0.00659 of the separable mass (8s)
+r25 split: LETTERS 4: 94542 -> 94542 states (8s)
+r25 words: 40000 walks of 100 columns; mean chi 0.003655; 50 restarts, 0 unmatched steps
+r25 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r25 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r25 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r25 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r25 words: every chosen word checked: no continuation by its number of rows (0s)
+r25 words: 0 words with their images; 94542 states over 94542 (0s)
+r25: 2327 windows, depth 1: K 94542 (3s)
+r25: 234169 vertex orbits, 22 levels (0s)
+r25: 1311657 edge orbits (0s)
+r25: edges built (0s)
+r25: trimmed in 14 rounds: 220025 vertices, 1179943 edges (0s)
+r25: vertices 220025 edges 1179943
+r25: 220025 vertex orbits, 1179943 rows (4s)
+r25: WARM_MU: lifted mass 0.999924 of 1.000000; 0 vertices have no image (5s)
+r25: LP: 1179943 rows, 276736 columns (h 220025, phi 56069, u 641, mirror 0 + 0) on ['cuda:0'] (5s)
+r25: WARM: depth 1 point with eta = 0.002641113; 0 of 220025 vertices have no image (5s)
+r25: WARM: worst row violation 6.94e-05 (5s)
+r25:   halpern it    4544  kkt 9.74e-06  primal 0.002551163  dual 0.002553021  pres 4.3e-03 dres 1.9e-05  eta 1.12e+00 omega 4.75e-04  restarts 8  0.005s/it  23s
+r25: eta = 0.0025511630149560455 (dual 0.002553021, kkt 9.74e-06 after 4544 iterations) (28s)
+r25: worst row violation 4.25e-04; dual mass: the 69 0.9669, G+ minus them 0.0145, outside 0.0186 (28s)
+r26: LETTERS 4 after 1179943 rows, 20:27:44
+r26 split: 94542 states; flip defect at (state, letter) 0.00022 (enforced by the LP), with one more column 0.00724 (3s)
+r26 split: splitting 5408 orbits, 19784 states: 0.00362 of the separable mass (8s)
+r26 split: LETTERS 4: 102966 -> 102966 states (8s)
+r26 words: 40000 walks of 100 columns; mean chi 0.002969; 227 restarts, 0 unmatched steps
+r26 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r26 words: k = 2 rows: 15 forbidden words on 1600000 columns: 0.000009 per column of a row pair; 0.0009 of the walks of 1
+r26 words: k = 3 rows: 2 forbidden words on 80000 columns: 0.000025 per column of a row pair; 0.0025 of the walks of 100;
+r26 words: 17 samples ({2: 15, 3: 2} by rows), 1 words up to symmetry; 1 chosen, 1.000 of the samples (0s)
+r26 words: every chosen word checked: no continuation by its number of rows (0s)
+r26 words: 4 words with their images; 103030 states over 102966 (0s)
+r26: 2327 windows, depth 1: K 103030 (3s)
+r26: 301492 vertex orbits, 23 levels (0s)
+r26: 1650308 edge orbits (0s)
+r26: edges built (0s)
+r26: trimmed in 15 rounds: 283804 vertices, 1486659 edges (0s)
+r26: vertices 283804 edges 1486659
+r26: 283804 vertex orbits, 1486659 rows (4s)
+r26: WARM_MU: lifted mass 0.999449 of 0.999995; 0 vertices have no image (5s)
+r26: LP: 1486659 rows, 352623 columns (h 283804, phi 68177, u 641, mirror 0 + 0) on ['cuda:0'] (5s)
+r26: WARM: depth 1 point with eta = 0.002551163; 0 of 283804 vertices have no image (6s)
+r26: WARM: worst row violation 4.25e-04 (6s)
+r26:   halpern it    5696  kkt 9.94e-06  primal 0.002463687  dual 0.002468750  pres 3.3e-03 dres 2.0e-05  eta 1.12e+00 omega 4.49e-04  restarts 9  0.005s/it  32s
+r26: eta = 0.0024636867643577087 (dual 0.002468750, kkt 9.94e-06 after 5696 iterations) (37s)
+r26: worst row violation 3.17e-04; dual mass: the 69 0.9653, G+ minus them 0.0155, outside 0.0192 (37s)
+r27: LETTERS 4 after 1486659 rows, 20:28:45
+r27 split: 103030 states; flip defect at (state, letter) 0.00014 (enforced by the LP), with one more column 0.01569 (3s)
+r27 split: splitting 4881 orbits, 17943 states: 0.01179 of the separable mass (9s)
+r27 split: LETTERS 4: 107542 -> 107542 states (9s)
+r27 words: 40000 walks of 100 columns; mean chi 0.002284; 151 restarts, 0 unmatched steps
+r27 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r27 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r27 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r27 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r27 words: every chosen word checked: no continuation by its number of rows (0s)
+r27 words: 0 words with their images; 107542 states over 107542 (0s)
+r27: 2327 windows, depth 1: K 107542 (3s)
+r27: 330052 vertex orbits, 23 levels (0s)
+r27: 1789232 edge orbits (0s)
+r27: edges built (0s)
+r27: trimmed in 16 rounds: 309939 vertices, 1608098 edges (0s)
+r27: vertices 309939 edges 1608098
+r27: 309939 vertex orbits, 1608098 rows (4s)
+r27: WARM_MU: lifted mass 0.999704 of 1.000001; 0 vertices have no image (5s)
+r27: LP: 1608098 rows, 384318 columns (h 309939, phi 73737, u 641, mirror 0 + 0) on ['cuda:0'] (5s)
+r27: WARM: depth 1 point with eta = 0.002463687; 0 of 309939 vertices have no image (6s)
+r27: WARM: worst row violation 3.17e-04 (6s)
+r27:   halpern it   10496  kkt 6.14e-05  primal 0.002270684  dual 0.002332371  pres 1.6e-03 dres 1.7e-05  eta 1.12e+00 omega 4.91e-04  restarts 10  0.006s/it  61s
+r27:   halpern it   18688  kkt 9.60e-06  primal 0.002281278  dual 0.002290926  pres 1.8e-03 dres 5.8e-06  eta 1.12e+00 omega 3.32e-04  restarts 12  0.006s/it  108s
+r27: eta = 0.0022812779417769598 (dual 0.002290926, kkt 9.60e-06 after 18688 iterations) (113s)
+r27: worst row violation 1.76e-04; dual mass: the 69 0.9657, G+ minus them 0.0148, outside 0.0194 (113s)
+r28: LETTERS 4 after 1608098 rows, 20:31:03
+r28 split: 107542 states; flip defect at (state, letter) 0.00007 (enforced by the LP), with one more column 0.01544 (3s)
+r28 split: splitting 4586 orbits, 16724 states: 0.01142 of the separable mass (9s)
+r28 split: LETTERS 4: 109437 -> 109437 states (10s)
+r28 words: 40000 walks of 100 columns; mean chi 0.002220; 83 restarts, 0 unmatched steps
+r28 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r28 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r28 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r28 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r28 words: every chosen word checked: no continuation by its number of rows (0s)
+r28 words: 0 words with their images; 109437 states over 109437 (0s)
+r28: 2327 windows, depth 1: K 109437 (3s)
+r28: 342435 vertex orbits, 23 levels (0s)
+r28: 1869983 edge orbits (0s)
+r28: edges built (0s)
+r28: trimmed in 16 rounds: 320970 vertices, 1675676 edges (0s)
+r28: vertices 320970 edges 1675676
+r28: 320970 vertex orbits, 1675676 rows (4s)
+r28: WARM_MU: lifted mass 0.999847 of 1.000002; 0 vertices have no image (5s)
+r28: LP: 1675676 rows, 397804 columns (h 320970, phi 76192, u 641, mirror 0 + 0) on ['cuda:0'] (5s)
+r28: WARM: depth 1 point with eta = 0.002281278; 0 of 320970 vertices have no image (6s)
+r28: WARM: worst row violation 1.76e-04 (6s)
+r28:   halpern it   10240  kkt 4.53e-05  primal 0.001983757  dual 0.002029210  pres 1.7e-03 dres 2.9e-05  eta 1.11e+00 omega 8.95e-04  restarts 10  0.006s/it  61s
+r28:   halpern it   14080  kkt 9.81e-06  primal 0.002005863  dual 0.002015713  pres 1.1e-03 dres 1.4e-05  eta 1.11e+00 omega 7.59e-04  restarts 11  0.006s/it  83s
+r28: eta = 0.0020058632562392604 (dual 0.002015713, kkt 9.81e-06 after 14080 iterations) (89s)
+r28: worst row violation 1.11e-04; dual mass: the 69 0.9564, G+ minus them 0.0174, outside 0.0263 (89s)
+r29: LETTERS 4 after 1675676 rows, 20:32:57
+r29 split: 109437 states; flip defect at (state, letter) 0.00016 (enforced by the LP), with one more column 0.00788 (3s)
+r29 split: splitting 7042 orbits, 25714 states: 0.00479 of the separable mass (10s)
+r29 split: LETTERS 4: 119332 -> 119332 states (10s)
+r29 words: 40000 walks of 100 columns; mean chi 0.004091; 185 restarts, 0 unmatched steps
+r29 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r29 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r29 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r29 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r29 words: every chosen word checked: no continuation by its number of rows (0s)
+r29 words: 0 words with their images; 119332 states over 119332 (0s)
+r29: 2327 windows, depth 1: K 119332 (3s)
+r29: 427841 vertex orbits, 23 levels (0s)
+r29: 2306877 edge orbits (0s)
+r29: edges built (0s)
+r29: trimmed in 16 rounds: 401454 vertices, 2070541 edges (0s)
+r29: vertices 401454 edges 2070541
+r29: 401454 vertex orbits, 2070541 rows (4s)
+r29: WARM_MU: lifted mass 0.999646 of 1.000004; 0 vertices have no image (6s)
+r29: LP: 2070541 rows, 492342 columns (h 401454, phi 90246, u 641, mirror 0 + 0) on ['cuda:0'] (6s)
+r29: WARM: depth 1 point with eta = 0.002005863; 0 of 401454 vertices have no image (6s)
+r29: WARM: worst row violation 1.11e-04 (6s)
+r29:   halpern it    9088  kkt 4.17e-05  primal 0.001910676  dual 0.001952556  pres 1.8e-03 dres 2.0e-05  eta 1.11e+00 omega 6.67e-04  restarts 10  0.007s/it  61s
+r29:   halpern it   18176  kkt 2.55e-05  primal 0.001919420  dual 0.001945011  pres 6.1e-04 dres 9.5e-06  eta 1.11e+00 omega 5.00e-04  restarts 12  0.007s/it  121s
+r29:   halpern it   27264  kkt 1.21e-05  primal 0.001924564  dual 0.001936741  pres 4.6e-04 dres 7.3e-06  eta 1.11e+00 omega 5.00e-04  restarts 12  0.007s/it  181s
+r29: eta = 0.0019241456675821824 (dual 0.001934453, kkt 1.03e-05 after 30000 iterations) (205s)
+r29: worst row violation 4.38e-05; dual mass: the 69 0.9592, G+ minus them 0.0164, outside 0.0244 (205s)
+r30: LETTERS 4 after 2070541 rows, 20:36:46
+r30 split: 119332 states; flip defect at (state, letter) 0.00006 (enforced by the LP), with one more column 0.01079 (3s)
+r30 split: splitting 6345 orbits, 23335 states: 0.00738 of the separable mass (10s)
+r30 split: LETTERS 4: 122946 -> 122946 states (10s)
+r30 words: 40000 walks of 100 columns; mean chi 0.001607; 75 restarts, 0 unmatched steps
+r30 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r30 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r30 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r30 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r30 words: every chosen word checked: no continuation by its number of rows (0s)
+r30 words: 0 words with their images; 122946 states over 122946 (0s)
+r30: 2327 windows, depth 1: K 122946 (3s)
+r30: 450420 vertex orbits, 23 levels (0s)
+r30: 2428010 edge orbits (0s)
+r30: edges built (0s)
+r30: trimmed in 16 rounds: 421910 vertices, 2174901 edges (0s)
+r30: vertices 421910 edges 2174901
+r30: 421910 vertex orbits, 2174901 rows (4s)
+r30: WARM_MU: lifted mass 0.999859 of 1.000000; 0 vertices have no image (6s)
+r30: LP: 2174901 rows, 517262 columns (h 421910, phi 94710, u 641, mirror 0 + 0) on ['cuda:0'] (6s)
+r30: WARM: depth 1 point with eta = 0.001924146; 0 of 421910 vertices have no image (6s)
+r30: WARM: worst row violation 4.38e-05 (6s)
+r30:   halpern it    7808  kkt 9.98e-06  primal 0.001818706  dual 0.001826831  pres 1.8e-03 dres 2.0e-05  eta 1.12e+00 omega 3.79e-04  restarts 10  0.007s/it  54s
+r30: eta = 0.0018187056413461078 (dual 0.001826831, kkt 9.98e-06 after 7808 iterations) (60s)
+r30: worst row violation 1.51e-04; dual mass: the 69 0.9598, G+ minus them 0.0173, outside 0.0229 (60s)
+r31: LETTERS 4 after 2174901 rows, 20:38:12
+r31 split: 122946 states; flip defect at (state, letter) 0.00019 (enforced by the LP), with one more column 0.00947 (4s)
+r31 split: splitting 9017 orbits, 33615 states: 0.00593 of the separable mass (10s)
+r31 split: LETTERS 4: 135822 -> 135822 states (11s)
+r31 words: 40000 walks of 100 columns; mean chi 0.001551; 213 restarts, 0 unmatched steps
+r31 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r31 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r31 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r31 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r31 words: every chosen word checked: no continuation by its number of rows (0s)
+r31 words: 0 words with their images; 135822 states over 135822 (0s)
+r31: 2327 windows, depth 1: K 135822 (3s)
+r31: 537278 vertex orbits, 23 levels (0s)
+r31: 2829360 edge orbits (0s)
+r31: edges built (0s)
+r31: trimmed in 17 rounds: 503695 vertices, 2538105 edges (0s)
+r31: vertices 503695 edges 2538105
+r31: 503695 vertex orbits, 2538105 rows (4s)
+r31: WARM_MU: lifted mass 0.999601 of 1.000003; 0 vertices have no image (6s)
+r31: LP: 2538105 rows, 615700 columns (h 503695, phi 111363, u 641, mirror 0 + 0) on ['cuda:0'] (6s)
+r31: WARM: depth 1 point with eta = 0.001818706; 0 of 503695 vertices have no image (6s)
+r31: WARM: worst row violation 1.51e-04 (6s)
+r31:   halpern it    7808  kkt 3.56e-05  primal 0.001745685  dual 0.001781437  pres 2.1e-03 dres 2.2e-05  eta 1.11e+00 omega 3.32e-04  restarts 10  0.008s/it  61s
+r31:   halpern it   15680  kkt 1.20e-05  primal 0.001743412  dual 0.001755484  pres 1.5e-03 dres 7.1e-06  eta 1.11e+00 omega 2.61e-04  restarts 11  0.008s/it  121s
+r31:   halpern it   16640  kkt 9.88e-06  primal 0.001743184  dual 0.001753099  pres 1.5e-03 dres 6.0e-06  eta 1.11e+00 omega 2.61e-04  restarts 11  0.008s/it  128s
+r31: eta = 0.0017431839812173243 (dual 0.001753099, kkt 9.88e-06 after 16640 iterations) (135s)
+r31: worst row violation 1.34e-04; dual mass: the 69 0.9627, G+ minus them 0.0153, outside 0.0220 (135s)
+r32: LETTERS 4 after 2538105 rows, 20:40:53
+r32 split: 135822 states; flip defect at (state, letter) 0.00007 (enforced by the LP), with one more column 0.01354 (4s)
+r32 split: splitting 7111 orbits, 26683 states: 0.01005 of the separable mass (11s)
+r32 split: LETTERS 4: 138676 -> 138676 states (12s)
+r32 words: 40000 walks of 100 columns; mean chi 0.001870; 95 restarts, 0 unmatched steps
+r32 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r32 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r32 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r32 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r32 words: every chosen word checked: no continuation by its number of rows (0s)
+r32 words: 0 words with their images; 138676 states over 138676 (0s)
+r32: 2327 windows, depth 1: K 138676 (3s)
+r32: 553714 vertex orbits, 23 levels (0s)
+r32: 2932562 edge orbits (0s)
+r32: edges built (0s)
+r32: trimmed in 18 rounds: 517733 vertices, 2623717 edges (0s)
+r32: vertices 517733 edges 2623717
+r32: 517733 vertex orbits, 2623717 rows (4s)
+r32: WARM_MU: lifted mass 0.999825 of 0.999999; 0 vertices have no image (6s)
+r32: LP: 2623717 rows, 633194 columns (h 517733, phi 114819, u 641, mirror 0 + 0) on ['cuda:0'] (6s)
+r32: WARM: depth 1 point with eta = 0.001743184; 0 of 517733 vertices have no image (7s)
+r32: WARM: worst row violation 1.34e-04 (7s)
+r32:   halpern it    6720  kkt 9.24e-06  primal 0.001625256  dual 0.001634526  pres 5.1e-03 dres 1.4e-05  eta 1.12e+00 omega 2.24e-04  restarts 9  0.008s/it  54s
+r32: eta = 0.0016252564008986522 (dual 0.001634526, kkt 9.24e-06 after 6720 iterations) (60s)
+r32: worst row violation 5.37e-04; dual mass: the 69 0.9649, G+ minus them 0.0143, outside 0.0208 (60s)
+r33: LETTERS 4 after 2623717 rows, 20:42:20
+r33 split: 138676 states; flip defect at (state, letter) 0.00016 (enforced by the LP), with one more column 0.00854 (4s)
+r33 split: splitting 10973 orbits, 41162 states: 0.00524 of the separable mass (12s)
+r33 split: LETTERS 4: 153974 -> 153974 states (13s)
+r33 words: 40000 walks of 100 columns; mean chi 0.001639; 221 restarts, 0 unmatched steps
+r33 words: k = 1 rows: 1 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r33 words: k = 2 rows: 1 forbidden words on 1600000 columns: 0.000001 per column of a row pair; 0.0001 of the walks of 10
+r33 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r33 words: 2 samples ({1: 1, 2: 1} by rows), 2 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r33 words: every chosen word checked: no continuation by its number of rows (0s)
+r33 words: 0 words with their images; 153974 states over 153974 (0s)
+r33: 2327 windows, depth 1: K 153974 (3s)
+r33: 658259 vertex orbits, 23 levels (0s)
+r33: 3421003 edge orbits (0s)
+r33: edges built (0s)
+r33: trimmed in 19 rounds: 616636 vertices, 3068240 edges (0s)
+r33: vertices 616636 edges 3068240
+r33: 616636 vertex orbits, 3068240 rows (4s)
+r33: WARM_MU: lifted mass 0.999628 of 1.000001; 0 vertices have no image (6s)
+r33: LP: 3068240 rows, 752226 columns (h 616636, phi 134948, u 641, mirror 0 + 0) on ['cuda:0'] (6s)
+r33: WARM: depth 1 point with eta = 0.001625256; 0 of 616636 vertices have no image (7s)
+r33: WARM: worst row violation 5.37e-04 (7s)
+r33:   halpern it    6784  kkt 6.69e-05  primal 0.001488133  dual 0.001555253  pres 4.4e-03 dres 2.1e-05  eta 1.12e+00 omega 3.63e-04  restarts 9  0.009s/it  61s
+r33:   halpern it   13568  kkt 4.55e-05  primal 0.001508561  dual 0.001554183  pres 2.3e-03 dres 2.7e-05  eta 1.12e+00 omega 6.32e-04  restarts 11  0.009s/it  121s
+r33:   halpern it   20352  kkt 2.12e-05  primal 0.001534189  dual 0.001555454  pres 8.8e-04 dres 2.3e-05  eta 1.12e+00 omega 7.12e-04  restarts 12  0.009s/it  182s
+r33:   halpern it   23104  kkt 9.86e-06  primal 0.001543307  dual 0.001553201  pres 5.1e-04 dres 1.7e-05  eta 1.12e+00 omega 7.12e-04  restarts 12  0.009s/it  206s
+r33: eta = 0.0015433071922947756 (dual 0.001553201, kkt 9.86e-06 after 23104 iterations) (213s)
+r33: worst row violation 5.07e-05; dual mass: the 69 0.9689, G+ minus them 0.0123, outside 0.0188 (213s)
+r34: LETTERS 5 after 3068240 rows, 20:46:22
+r34 split: 153974 states; flip defect at (state, letter) 0.00008 (enforced by the LP), with one more column 0.01079 (6s)
+r34 split: splitting 8257 orbits, 30911 states: 0.00754 of the separable mass (14s)
+r34 split: LETTERS 5: 157424 -> 761797 states (17s)
+r34 words: 40000 walks of 100 columns; mean chi 0.001901; 94 restarts, 0 unmatched steps
+r34 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r34 words: k = 2 rows: 1 forbidden words on 1600000 columns: 0.000001 per column of a row pair; 0.0001 of the walks of 10
+r34 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r34 words: 1 samples ({2: 1} by rows), 1 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r34 words: every chosen word checked: no continuation by its number of rows (0s)
+r34 words: 0 words with their images; 761797 states over 761797 (0s)
+r34: 2327 windows, depth 1: K 761797 (4s)
+r34: 741048 vertex orbits, 23 levels (0s)
+r34: 3784441 edge orbits (0s)
+r34: edges built (0s)
+r34: trimmed in 20 rounds: 688587 vertices, 3380479 edges (1s)
+r34: vertices 688587 edges 3380479
+r34: 688587 vertex orbits, 3380479 rows (5s)
+r34: WARM_MU: lifted mass 0.999836 of 1.000004; 0 vertices have no image (10s)
+r34: LP: 3380479 rows, 858828 columns (h 688587, phi 169599, u 641, mirror 0 + 0) on ['cuda:0'] (10s)
+r34: WARM: depth 1 point with eta = 0.001543307; 0 of 688587 vertices have no image (11s)
+r34: WARM: worst row violation 5.08e-05 (11s)
+r34:   halpern it    1856  kkt 2.69e-04  primal 0.001270812  dual 0.001540598  pres 1.3e-02 dres 3.3e-04  eta 1.11e+00 omega 8.08e-04  restarts 6  0.033s/it  63s
+r34:   halpern it    3712  kkt 1.04e-04  primal 0.001360321  dual 0.001464329  pres 5.5e-03 dres 1.7e-04  eta 1.11e+00 omega 7.21e-04  restarts 8  0.033s/it  123s
+r34:   halpern it    5568  kkt 6.45e-05  primal 0.001334627  dual 0.001399335  pres 4.4e-03 dres 1.1e-04  eta 1.11e+00 omega 5.54e-04  restarts 9  0.033s/it  184s
+r34:   halpern it    7424  kkt 6.84e-05  primal 0.001319048  dual 0.001387653  pres 3.6e-03 dres 8.5e-05  eta 1.11e+00 omega 4.13e-04  restarts 10  0.033s/it  245s
+r34:   halpern it    9280  kkt 6.61e-05  primal 0.001306392  dual 0.001372671  pres 3.3e-03 dres 6.4e-05  eta 1.11e+00 omega 4.13e-04  restarts 10  0.033s/it  306s
+r34:   halpern it   11136  kkt 6.43e-05  primal 0.001301001  dual 0.001365435  pres 2.9e-03 dres 5.1e-05  eta 1.11e+00 omega 4.13e-04  restarts 10  0.033s/it  367s
+r34:   halpern it   12992  kkt 5.12e-05  primal 0.001301830  dual 0.001353128  pres 2.9e-03 dres 3.9e-05  eta 1.11e+00 omega 2.84e-04  restarts 11  0.033s/it  428s
+r34:   halpern it   14848  kkt 4.32e-05  primal 0.001297869  dual 0.001341214  pres 2.3e-03 dres 3.4e-05  eta 1.11e+00 omega 2.84e-04  restarts 11  0.033s/it  489s
+r34:   halpern it   16704  kkt 4.33e-05  primal 0.001289095  dual 0.001332515  pres 2.0e-03 dres 2.9e-05  eta 1.11e+00 omega 2.84e-04  restarts 11  0.033s/it  550s
+r34:   halpern it   18560  kkt 3.14e-05  primal 0.001291875  dual 0.001323316  pres 2.1e-03 dres 2.4e-05  eta 1.11e+00 omega 1.75e-04  restarts 12  0.033s/it  610s
+r34:   halpern it   20416  kkt 3.18e-05  primal 0.001281708  dual 0.001313544  pres 2.3e-03 dres 2.2e-05  eta 1.11e+00 omega 1.75e-04  restarts 12  0.033s/it  671s
+r34:   halpern it   22272  kkt 3.52e-05  primal 0.001276402  dual 0.001311659  pres 2.2e-03 dres 2.1e-05  eta 1.11e+00 omega 1.75e-04  restarts 12  0.033s/it  732s
+r34:   halpern it   24128  kkt 3.09e-05  primal 0.001277569  dual 0.001308592  pres 2.0e-03 dres 1.9e-05  eta 1.11e+00 omega 1.75e-04  restarts 12  0.033s/it  793s
+r34:   halpern it   25984  kkt 2.89e-05  primal 0.001276560  dual 0.001305490  pres 2.0e-03 dres 1.7e-05  eta 1.11e+00 omega 1.75e-04  restarts 12  0.033s/it  854s
+r34:   halpern it   27840  kkt 2.75e-05  primal 0.001274963  dual 0.001302568  pres 2.0e-03 dres 1.5e-05  eta 1.11e+00 omega 1.09e-04  restarts 13  0.033s/it  915s
+r34:   halpern it   29696  kkt 2.38e-05  primal 0.001274069  dual 0.001297963  pres 2.4e-03 dres 1.3e-05  eta 1.11e+00 omega 1.09e-04  restarts 13  0.033s/it  976s
+r34: eta = 0.0012746192724162142 (dual 0.001297198, kkt 2.25e-05 after 30000 iterations) (997s)
+r34: worst row violation 3.86e-04; dual mass: the 69 0.9709, G+ minus them 0.0137, outside 0.0155 (997s)
+r35: LETTERS 5 after 3380479 rows, 21:03:34
+r35 split: 761797 states; flip defect at (state, letter) 0.00011 (enforced by the LP), with one more column 0.01064 (22s)
+r35 split: splitting 13784 orbits, 52064 states: 0.00691 of the separable mass (121s)
+r35 split: LETTERS 5: 779919 -> 779919 states (124s)
+r35 words: 40000 walks of 100 columns; mean chi 0.000950; 157 restarts, 0 unmatched steps
+r35 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r35 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r35 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r35 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r35 words: every chosen word checked: no continuation by its number of rows (0s)
+r35 words: 0 words with their images; 779919 states over 779919 (0s)
+r35: 2327 windows, depth 1: K 779919 (3s)
+r35: 858224 vertex orbits, 24 levels (0s)
+r35: 4365278 edge orbits (0s)
+r35: edges built (0s)
+r35: trimmed in 21 rounds: 796436 vertices, 3897596 edges (0s)
+r35: vertices 796436 edges 3897596
+r35: 796436 vertex orbits, 3897596 rows (5s)
+r35: WARM_MU: lifted mass 0.999668 of 1.000000; 0 vertices have no image (10s)
+r35: LP: 3897596 rows, 989040 columns (h 796436, phi 191962, u 641, mirror 0 + 0) on ['cuda:0'] (10s)
+r35: WARM: depth 1 point with eta = 0.001274619; 0 of 796436 vertices have no image (15s)
+r35: WARM: worst row violation 3.86e-04 (15s)
+r35:   halpern it    1792  kkt 2.40e-04  primal 0.000882585  dual 0.001122695  pres 2.7e-02 dres 8.1e-05  eta 1.11e+00 omega 1.72e-04  restarts 6  0.034s/it  63s
+r35:   halpern it    3584  kkt 1.84e-04  primal 0.000898779  dual 0.001082887  pres 1.9e-02 dres 4.8e-05  eta 1.11e+00 omega 1.82e-04  restarts 8  0.034s/it  124s
+r35:   halpern it    5376  kkt 1.71e-04  primal 0.000913808  dual 0.001085358  pres 1.6e-02 dres 3.6e-05  eta 1.11e+00 omega 2.23e-04  restarts 9  0.034s/it  184s
+r35:   halpern it    7168  kkt 1.35e-04  primal 0.000946661  dual 0.001081916  pres 1.3e-02 dres 3.2e-05  eta 1.11e+00 omega 2.23e-04  restarts 9  0.034s/it  245s
+r35:   halpern it    8960  kkt 1.03e-04  primal 0.000982181  dual 0.001085848  pres 9.6e-03 dres 4.4e-05  eta 1.11e+00 omega 3.14e-04  restarts 10  0.034s/it  306s
+r35:   halpern it   10752  kkt 6.81e-05  primal 0.001017086  dual 0.001085305  pres 7.4e-03 dres 3.3e-05  eta 1.11e+00 omega 3.14e-04  restarts 10  0.034s/it  367s
+r35:   halpern it   12544  kkt 3.03e-05  primal 0.001046132  dual 0.001076521  pres 6.1e-03 dres 3.3e-05  eta 1.11e+00 omega 4.17e-04  restarts 11  0.034s/it  428s
+r35:   halpern it   14336  kkt 1.72e-05  primal 0.001067470  dual 0.001069566  pres 4.7e-03 dres 3.4e-05  eta 1.11e+00 omega 4.17e-04  restarts 11  0.034s/it  489s
+r35:   halpern it   16128  kkt 1.48e-05  primal 0.001082247  dual 0.001068393  pres 3.4e-03 dres 3.0e-05  eta 1.11e+00 omega 4.17e-04  restarts 11  0.034s/it  550s
+r35:   halpern it   17920  kkt 2.19e-05  primal 0.001086778  dual 0.001064851  pres 2.6e-03 dres 3.3e-05  eta 1.11e+00 omega 5.37e-04  restarts 12  0.034s/it  611s
+r35:   halpern it   19712  kkt 3.29e-05  primal 0.001094676  dual 0.001061726  pres 1.8e-03 dres 3.5e-05  eta 1.11e+00 omega 5.37e-04  restarts 12  0.034s/it  671s
+r35:   halpern it   21504  kkt 2.63e-05  primal 0.001087645  dual 0.001061274  pres 1.2e-03 dres 3.5e-05  eta 1.11e+00 omega 5.37e-04  restarts 12  0.034s/it  732s
+r35:   halpern it   23296  kkt 1.55e-05  primal 0.001079007  dual 0.001063491  pres 1.0e-03 dres 3.0e-05  eta 1.11e+00 omega 5.37e-04  restarts 12  0.034s/it  793s
+r35:   halpern it   25088  kkt 1.02e-05  primal 0.001071354  dual 0.001066520  pres 9.4e-04 dres 2.0e-05  eta 1.11e+00 omega 5.37e-04  restarts 12  0.034s/it  854s
+r35:   halpern it   25152  kkt 9.80e-06  primal 0.001071267  dual 0.001066485  pres 9.4e-04 dres 2.0e-05  eta 1.11e+00 omega 5.37e-04  restarts 12  0.034s/it  856s
+r35: eta = 0.0010712669076365152 (dual 0.001066485, kkt 9.80e-06 after 25152 iterations) (871s)
+r35: worst row violation 7.55e-05; dual mass: the 69 0.9737, G+ minus them 0.0115, outside 0.0147 (871s)
+r36: LETTERS 5 after 3897596 rows, 21:20:29
+r36 split: 779919 states; flip defect at (state, letter) 0.00011 (enforced by the LP), with one more column 0.01062 (23s)
+r36 split: splitting 10039 orbits, 37989 states: 0.00673 of the separable mass (122s)
+r36 split: LETTERS 5: 787647 -> 787647 states (125s)
+r36 words: 40000 walks of 100 columns; mean chi 0.000308; 106 restarts, 0 unmatched steps
+r36 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r36 words: k = 2 rows: 1 forbidden words on 1600000 columns: 0.000001 per column of a row pair; 0.0001 of the walks of 10
+r36 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r36 words: 1 samples ({2: 1} by rows), 1 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r36 words: every chosen word checked: no continuation by its number of rows (0s)
+r36 words: 0 words with their images; 787647 states over 787647 (0s)
+r36: 2327 windows, depth 1: K 787647 (4s)
+r36: 906353 vertex orbits, 25 levels (0s)
+r36: 4605400 edge orbits (0s)
+r36: edges built (0s)
+r36: trimmed in 22 rounds: 839378 vertices, 4103446 edges (0s)
+r36: vertices 839378 edges 4103446
+r36: 839378 vertex orbits, 4103446 rows (5s)
+r36: WARM_MU: lifted mass 0.999797 of 0.999998; 0 vertices have no image (11s)
+r36: LP: 4103446 rows, 1040925 columns (h 839378, phi 200905, u 641, mirror 0 + 0) on ['cuda:0'] (11s)
+r36: WARM: depth 1 point with eta = 0.001071267; 0 of 839378 vertices have no image (15s)
+r36: WARM: worst row violation 7.55e-05 (15s)
+r36:   halpern it    1792  kkt 4.26e-04  primal 0.000413651  dual 0.000287302  pres 3.0e-02 dres 8.5e-04  eta 1.11e+00 omega 6.06e-04  restarts 6  0.035s/it  64s
+r36:   halpern it    3584  kkt 1.58e-04  primal 0.000302375  dual 0.000460251  pres 1.7e-02 dres 1.9e-04  eta 1.11e+00 omega 5.45e-04  restarts 8  0.034s/it  125s
+r36:   halpern it    5376  kkt 2.37e-04  primal 0.000335812  dual 0.000572932  pres 9.6e-03 dres 1.1e-04  eta 1.11e+00 omega 5.58e-04  restarts 9  0.034s/it  187s
+r36:   halpern it    7168  kkt 2.50e-04  primal 0.000334038  dual 0.000584092  pres 6.4e-03 dres 7.2e-05  eta 1.11e+00 omega 5.58e-04  restarts 9  0.034s/it  249s
+r36:   halpern it    8960  kkt 2.24e-04  primal 0.000339077  dual 0.000563532  pres 4.3e-03 dres 6.4e-05  eta 1.11e+00 omega 5.31e-04  restarts 10  0.034s/it  311s
+r36:   halpern it   10752  kkt 2.08e-04  primal 0.000338559  dual 0.000546894  pres 3.0e-03 dres 5.7e-05  eta 1.11e+00 omega 5.31e-04  restarts 10  0.034s/it  372s
+r36:   halpern it   12544  kkt 1.92e-04  primal 0.000332465  dual 0.000524384  pres 2.4e-03 dres 5.2e-05  eta 1.11e+00 omega 4.45e-04  restarts 11  0.034s/it  434s
+r36:   halpern it   14336  kkt 1.72e-04  primal 0.000331318  dual 0.000503854  pres 2.1e-03 dres 4.5e-05  eta 1.11e+00 omega 4.45e-04  restarts 11  0.034s/it  496s
+r36:   halpern it   16128  kkt 1.40e-04  primal 0.000328931  dual 0.000469380  pres 2.2e-03 dres 3.6e-05  eta 1.11e+00 omega 4.45e-04  restarts 11  0.034s/it  558s
+r36:   halpern it   17920  kkt 1.16e-04  primal 0.000326597  dual 0.000442897  pres 2.3e-03 dres 3.3e-05  eta 1.11e+00 omega 2.77e-04  restarts 12  0.034s/it  620s
+r36:   halpern it   19712  kkt 8.81e-05  primal 0.000321470  dual 0.000409655  pres 2.8e-03 dres 2.8e-05  eta 1.11e+00 omega 2.77e-04  restarts 12  0.034s/it  681s
+r36:   halpern it   21504  kkt 7.38e-05  primal 0.000311924  dual 0.000385817  pres 2.7e-03 dres 2.4e-05  eta 1.11e+00 omega 2.77e-04  restarts 12  0.034s/it  743s
+r36:   halpern it   23296  kkt 6.75e-05  primal 0.000305943  dual 0.000373530  pres 2.6e-03 dres 2.2e-05  eta 1.11e+00 omega 2.77e-04  restarts 12  0.034s/it  805s
+r36:   halpern it   25088  kkt 6.11e-05  primal 0.000300712  dual 0.000361861  pres 2.6e-03 dres 2.0e-05  eta 1.11e+00 omega 2.77e-04  restarts 12  0.034s/it  867s
+r36:   halpern it   26880  kkt 5.85e-05  primal 0.000295282  dual 0.000353772  pres 2.2e-03 dres 1.9e-05  eta 1.11e+00 omega 2.77e-04  restarts 12  0.034s/it  928s
+r36:   halpern it   28672  kkt 5.35e-05  primal 0.000289893  dual 0.000343415  pres 2.0e-03 dres 1.7e-05  eta 1.11e+00 omega 2.02e-04  restarts 13  0.034s/it  990s
+r36: eta = 0.0002854774871503018 (dual 0.000337141, kkt 5.16e-05 after 30000 iterations) (1051s)
+r36: worst row violation 2.12e-04; dual mass: the 69 0.9763, G+ minus them 0.0107, outside 0.0130 (1051s)
+r37: LETTERS 5 after 4103446 rows, 21:40:25
+r37 split: 787647 states; flip defect at (state, letter) 0.00022 (enforced by the LP), with one more column 0.01371 (23s)
+r37 split: splitting 18075 orbits, 68404 states: 0.01070 of the separable mass (124s)
+r37 split: LETTERS 5: 812299 -> 812299 states (128s)
+r37 words: 40000 walks of 100 columns; mean chi 0.001959; 370 restarts, 0 unmatched steps
+r37 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r37 words: k = 2 rows: 1 forbidden words on 1600000 columns: 0.000001 per column of a row pair; 0.0001 of the walks of 10
+r37 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r37 words: 1 samples ({2: 1} by rows), 1 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r37 words: every chosen word checked: no continuation by its number of rows (0s)
+r37 words: 0 words with their images; 812299 states over 812299 (0s)
+r37: 2327 windows, depth 1: K 812299 (4s)
+r37: 1080509 vertex orbits, 26 levels (0s)
+r37: 5526230 edge orbits (0s)
+r37: edges built (0s)
+r37: trimmed in 23 rounds: 1001159 vertices, 4921572 edges (0s)
+r37: vertices 1001159 edges 4921572
+r37: 1001159 vertex orbits, 4921572 rows (5s)
+r37: WARM_MU: lifted mass 0.999369 of 0.999999; 0 vertices have no image (11s)
+r37: LP: 4921572 rows, 1235154 columns (h 1001159, phi 233353, u 641, mirror 0 + 0) on ['cuda:0'] (11s)
+r37: WARM: depth 1 point with eta = 0.000285477; 0 of 1001159 vertices have no image (16s)
+r37: WARM: worst row violation 2.12e-04 (16s)
+r37:   halpern it    1664  kkt 1.52e-04  primal 0.000015662  dual 0.000168120  pres 1.9e-02 dres 1.2e-04  eta 1.11e+00 omega 2.81e-04  restarts 6  0.036s/it  62s
+r37:   halpern it    3328  kkt 7.63e-05  primal 0.000001398  dual 0.000077744  pres 1.1e-02 dres 8.8e-05  eta 1.11e+00 omega 2.42e-04  restarts 8  0.036s/it  122s
+r37:   halpern it    4992  kkt 3.23e-05  primal 0.000001148  dual 0.000019766  pres 9.0e-03 dres 6.5e-05  eta 1.11e+00 omega 2.23e-04  restarts 9  0.036s/it  182s
+r37:   halpern it    6656  kkt 2.98e-05  primal -0.000004808  dual -0.000001159  pres 6.5e-03 dres 6.0e-05  eta 1.11e+00 omega 2.23e-04  restarts 9  0.036s/it  243s
+r37:   halpern it    8320  kkt 2.57e-05  primal -0.000007878  dual -0.000003759  pres 5.2e-03 dres 5.1e-05  eta 1.11e+00 omega 2.04e-04  restarts 10  0.036s/it  303s
+r37:   halpern it    9984  kkt 2.12e-05  primal -0.000008094  dual -0.000007844  pres 4.5e-03 dres 4.2e-05  eta 1.11e+00 omega 2.04e-04  restarts 10  0.036s/it  363s
+r37:   halpern it   11648  kkt 1.67e-05  primal -0.000008609  dual -0.000014067  pres 4.0e-03 dres 3.3e-05  eta 1.11e+00 omega 2.02e-04  restarts 11  0.036s/it  423s
+r37:   halpern it   13312  kkt 1.37e-05  primal -0.000009448  dual -0.000016731  pres 3.9e-03 dres 2.7e-05  eta 1.11e+00 omega 2.02e-04  restarts 11  0.036s/it  483s
+r37:   halpern it   14976  kkt 1.14e-05  primal -0.000009607  dual -0.000017348  pres 3.7e-03 dres 2.3e-05  eta 1.11e+00 omega 2.02e-04  restarts 11  0.036s/it  544s
+r37:   halpern it   16640  kkt 1.05e-05  primal -0.000009795  dual -0.000017859  pres 3.6e-03 dres 2.1e-05  eta 1.11e+00 omega 2.02e-04  restarts 11  0.036s/it  604s
+r37:   halpern it   17536  kkt 1.00e-05  primal -0.000009568  dual -0.000018116  pres 3.6e-03 dres 2.0e-05  eta 1.11e+00 omega 2.02e-04  restarts 11  0.036s/it  636s
+r37: eta = -9.567741819133998e-06 (dual -0.000018116, kkt 1.00e-05 after 17536 iterations) (652s)
+r37: worst row violation 2.44e-04; dual mass: the 69 0.9380, G+ minus them 0.0543, outside 0.0077 (652s)
+r38: LETTERS 5 after 4921572 rows, 21:53:44
+r38 split: 812299 states; flip defect at (state, letter) 0.00013 (enforced by the LP), with one more column 0.01563 (24s)
+r38 split: splitting 16126 orbits, 58897 states: 0.01225 of the separable mass (130s)
+r38 split: LETTERS 5: 825517 -> 825517 states (133s)
+r38 words: 40000 walks of 100 columns; mean chi 0.000895; 170 restarts, 0 unmatched steps
+r38 words: k = 1 rows: 0 forbidden words on 8000000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r38 words: k = 2 rows: 0 forbidden words on 1600000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 10
+r38 words: k = 3 rows: 0 forbidden words on 80000 columns: 0.000000 per column of a row pair; 0.0000 of the walks of 100;
+r38 words: 0 samples ({} by rows), 0 words up to symmetry; 0 chosen, 0.000 of the samples (0s)
+r38 words: every chosen word checked: no continuation by its number of rows (0s)
+r38 words: 0 words with their images; 825517 states over 825517 (0s)
+r38: 2327 windows, depth 1: K 825517 (4s)
+r38: 1215871 vertex orbits, 27 levels (1s)
+r38: 6459129 edge orbits (1s)
+r38: edges built (1s)
+r38: trimmed in 23 rounds: 1127950 vertices, 5737435 edges (1s)
+r38: vertices 1127950 edges 5737435
+r38: 1127950 vertex orbits, 5737435 rows (5s)
+r38: WARM_MU: lifted mass 0.999686 of 1.000000; 0 vertices have no image (12s)
+r38: LP: 5737435 rows, 1384217 columns (h 1127950, phi 255625, u 641, mirror 0 + 0) on ['cuda:0'] (12s)
+r38: WARM: depth 1 point with eta = -0.000009568; 0 of 1127950 vertices have no image (17s)
+r38: WARM: worst row violation 2.44e-04 (17s)
+r38:   halpern it    1664  kkt 4.43e-05  primal -0.000022666  dual -0.000021859  pres 1.5e-02 dres 8.9e-05  eta 1.11e+00 omega 4.36e-04  restarts 6  0.037s/it  64s
+r38:   halpern it    3328  kkt 8.08e-05  primal -0.000013435  dual -0.000030915  pres 9.0e-03 dres 1.6e-04  eta 1.11e+00 omega 1.06e-03  restarts 8  0.037s/it  127s
+r38:   halpern it    4992  kkt 5.73e-05  primal -0.000000053  dual 0.000001127  pres 1.1e-03 dres 1.1e-04  eta 1.11e+00 omega 1.93e-03  restarts 9  0.037s/it  189s
+r38:   halpern it    6656  kkt 3.20e-05  primal 0.000000003  dual 0.000005320  pres 1.7e-04 dres 6.4e-05  eta 1.11e+00 omega 1.93e-03  restarts 9  0.037s/it  251s
+r38:   halpern it    7936  kkt 9.87e-06  primal 0.000000082  dual 0.000000971  pres 4.4e-04 dres 2.0e-05  eta 1.11e+00 omega 1.38e-03  restarts 10  0.037s/it  299s
+r38: eta = 8.166899262528228e-08 (dual 0.000000971, kkt 9.87e-06 after 7936 iterations) (316s)
+r38: worst row violation 5.14e-05; dual mass: the 69 0.8540, G+ minus them 0.1450, outside 0.0011 (316s)
+stopped by file

@@ -1,0 +1,24 @@
+{
+ "id": "strip-lean-export-U212",
+ "kind": "strip-lean-export",
+ "why": "(2026-12-26) The Lean export of the exact eta = 0 certificate on X and the 165-class sector together (212 classes), with X's table. Result: U212_density.",
+ "params": {
+  "name": "U212",
+  "classes": "hpc/units/data/X47_union_165.json",
+  "cert": "runs:gl-U212/exact38/lean_cert.npz",
+  "cascade_classes": "hpc/units/data/Gplus_135_classes.json",
+  "skel_table": "runs:gl-U212/exact38/lean_table.npz",
+  "forbid": 4,
+  "forbid_split": true,
+  "sym": true,
+  "stream": true,
+  "depth": 1,
+  "threads": 4
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 4,
+  "mem_gb": 48,
+  "hours": 2
+ }
+}

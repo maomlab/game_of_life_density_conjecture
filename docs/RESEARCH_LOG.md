@@ -5007,3 +5007,50 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **The depth-3 bound is a Lean theorem** (unit `205`): `StripRegular.period2_density_Bnd3`, every period-2 configuration has
   phase-averaged density at most ½ + 72927/2²⁴ = 0.504346788. All modules built (3.9 h with 24 jobs, blocks 500–990 s and up to
   15.2 GB each), axioms [propext, Classical.choice, Quot.sound]. Before: 0.506330520.
+
+### Letters inside the split loop: X = G⁺ + 47 classes reaches 0 (2026-12-25, night; one V100, `hpc/tools/mixl.sh`)
+
+- **Set-up.** `mix.sh`'s loop on X from the D_4 base problem (splits up to +25 % rows, words from the dual), but every split also gives all states the last n letters:
+  n = 3 from the start, 4 from 0.4 M rows, 5 from 3 M. The runs of the H200 node are not visible from this one, so the loop started from nothing. Files in
+  `/scratch/maom_root/maom/$USER/gol-density/runs/gl-X47-letters` (Great Lakes scratch).
+- **Values** (primal; floating, KKT ≤ 10⁻⁵ unless noted) against the loop without letters:
+
+  | excess | 0.0062 | 0.00264 | 0.0020 | 0.0015 | 0.00107 | 0 |
+  |---|---|---|---|---|---|---|
+  | without letters, M rows | 0.42 | 2.0 | 3.14 | 5.21 | ≈ 7–8 | not reached (0.00012–0.00015 at 24.26) |
+  | letters in the loop, M rows | 0.34 | 1.13 | 1.68 | 3.07 | 3.90 | **4.92** (−1.0·10⁻⁵ / −1.8·10⁻⁵), 5.74 (8·10⁻⁸ / 1·10⁻⁶) |
+
+  In between: 0.00029–0.00034 at 4.10 M rows (KKT 5·10⁻⁵, iteration limit). The end is a collapse, not a power law: 0.00107 → 0.0003 → 0 with 26 % more rows.
+- **Exact bound on X** (`hpc/tools/exbound.sh`, round 38): **η ≤ 1881/2²⁶ = 0.000028029, density ≤ 0.500014015** for every period-2 configuration whose windows lie in X's classes;
+  all 5 737 435 edge orbits in integers.
+- **Is the table sound?** Checked because a wrong table could fake a 0. (a) `search/strip_table_genuine.py`: 35 096 period-1 and period-2 configurations from random soups on tori, 3 160 736 row pairs read
+  in both directions, from both sides and in both orders of the generations: none rejected. (b) `search/strip_words_recheck.py`: all 30 forbidden words of the loop (up to the flip) confirmed by a second, separately
+  written search (4 by one row, 24 by two, 2 by three).
+- **The bound is certified independently** (`search/strip_bf_implicit.py`: 4 529 376 vertices, 23 021 654 step edges, 73 sweeps). The checker had accepted only tables that reject what D_w rejects, and the loops with
+  chosen words (`mix.sh`, `mixl.sh`) reject more. It now takes the words (`TABLE_FORBID=4 TABLE_WORDS='dir/split*.npz'`), checks each one again itself, builds D_4 × "none of the words" and demands that the table
+  rejects exactly what that rejects; without the word list it refuses this table (control). `exbound.sh` writes D_6 into its file by default; for these loops call it with `FORBID=4`.
+- **X is closed: exact η = 0** (`hpc/tools/exact0.sh` on round 38, 21 min on the V100 node). Density ≤ ½ for every period-2 configuration whose pair windows lie in the 182 classes of X = G⁺ + 47
+  (`hpc/units/data/Gplus_dualX47.json`). Centre LP: 5 400 207 folded rows, 349 s; 308 425 tight steps, rank 148 027, common denominator 2²⁶; all 20 541 665 step edges on cycles checked in integers by the maker.
+  **CERTIFIED by the independent checker** (4 529 376 vertices, all 23 021 654 step edges, 124 sweeps; the coupling sums to 0 on all 318 D4 orbits; table = D_4 × the 60 words, each word checked again).
+  Files: `results/strip-X47-letters-exact` (certificate, table, words, logs; the certificate numbers the states as first visited: `search/strip_table_renumber.py`). Not in Lean.
+  All 47 outside classes lie outside the 165-class sector, and 30 of the 165 are not in X: neither sector contains the other. This is the first closed set with classes outside the 165 that an all-window dual asked for.
+  It also answers whether defects can be priced at finite memory: for these 47 classes, yes, at 5 M rows, where X's own cascade at depth 4 (480 M rows) was undecided.
+- **All windows, letters in the loop** (`gl-all-letters`, V100, KKT ≤ 10⁻⁵ unless noted). With 3 letters: 0.00936 at 2.74 M rows, 0.0082 at 4.32 M (KKT 2·10⁻⁵), 0.00678 at 6.60 M, 0.00629 at 8.09 M: about 10 % fewer rows than `mix`
+  (0.00687 at 7.32 M, 0.00570 at 10.8 M). The fourth letter for every state costs +75 % rows there (X: about +10 % at the same excess) and gives 0.00553 at 16.4 M: **worse** than `mix` (0.00482 at 15.4 M).
+- **Selective letters do not help either** (`LETTER_SHARE=0.9` of `search/strip_split.py`: only states with 90 % of the dual's mass know 4 letters, the others 2; sound for any choice, test in `tests/test_strip_mirror.py`). From the same round 14:
+  0.00574 at 12.3 M rows, 0.00506 at 18.3 M, against `mix`'s 0.0057 at 10.8 M and 0.0048 at 15.4 M. The heavy states change from round to round, so letters are paid for again each time.
+- **But the letters pay off a few rounds later, on all windows too.** Four letters in every state, then splits only (+12 % a round, from the 16.4 M rows above): 0.00492 at 18.8 M rows, 0.00428 at 21.4 M (KKT 2·10⁻⁵), 0.00391 at 24.5 M,
+  **0.00355 at 27.9 M**, against 0.0042 at 21.0 M, 0.0039 at 23.3 M and 0.0035 at 35.5 M without. Exponent 0.7–0.8 (without letters 0.5–0.6). On X it was the same: no gain in the round that adds the letter, then a fall with exponent above 1.
+  A test of a new kind of memory must therefore run several split rounds before it is judged. (The selective version was stopped after two rounds, so it is not ruled out by this measure.)
+- Further rounds on all windows: 0.00319 at 31.8 M, 0.00285 at 36.2 M (KKT 1.5·10⁻⁵), 0.00257 at 41.2 M, 0.00231 at 46.8 M (2·10⁻⁵), 0.00212 at 53.0 M (1.5·10⁻⁵), 0.00195 at 59.9 M. Without letters 0.0021 took 80 M: 1.5 × fewer rows. Exponent 0.83 at 47 M, then 0.7 in the last two rounds.
+  A fifth letter costs 2.3 × the rows here (round 24: 53.0 → 122.7 M), against 1.1 × on X.
+- **The X sector is a Lean theorem** (2026-12-26, unit `280`, 330 modules, none failed, 01:40; then the three modules of the sector form): `StripRegular.X47s_sector_density_half`, density ≤ ½ for every period-2 configuration whose pair windows all lie in the 182 classes;
+  axioms propext, Classical.choice, Quot.sound. The class list in the theorem was compared with `Gplus_dualX47.json`: equal.
+- `search/strip_letter_loop.py` is the loop as one restartable program (unit `281`, all windows with five letters on an H200, from the last round of this run). Tested on X for two rounds.
+- **X's closed table carries over to more windows, partly** (2026-12-26). The table of round 38 (825 517 states, exact 0 on X's 182 classes), without a new state, on
+  - X ∪ the 165-class sector (212 classes, `X47_union_165.json`, 9.05 M rows): **−9·10⁻⁶ / −14·10⁻⁶ at KKT 5·10⁻⁶, that is 0**. **Exact: η = 0** (`hpc/tools/exact0.sh`, 25 min on the V100; 308 425 tight steps, denominator 2²⁶), and CERTIFIED by `strip_bf_implicit.py` (5 581 326 vertices, 31 987 900 step edges, 92 sweeps). Files: `results/strip-X47-union-165-exact`, table in `results/strip-X47-letters-exact`;
+  - G⁺ + 216 ∪ the 165 (379 classes, `X216_union_165.json`, 20.8 M rows): about 0.0011 from above, 0.0005 from below after 20 000 iterations (KKT 6·10⁻⁴), so not 0. All windows with the letters loop read 0.0018 at 67.6 M rows (round 26, KKT 1.6·10⁻⁵).
+  - All 3 103 classes: 177.9 M rows, too many for 16 GB, not run.
+
+  The letters loop on the 379 classes from this point (start 0.00115 / 0.00089 at KKT 2.6·10⁻⁴): 0.00068 / 0.00058 at 23.4 M rows (10⁻⁴), 0.00032 at 26.3 M (1.1·10⁻⁵), 0.00020 at 29.5 M (10⁻⁵), 0.00014 / 0.00015 at 33.1 M (1.2·10⁻⁵), 0.00009 / 0.00011 at 37.2 M (1.7·10⁻⁵, not converged). Round 6, one step of 28 % (the allocation ends at 07:50): 0.00002 / 0.000045 at 48.1 M rows (KKT 2.5·10⁻⁵, the two sides not closed), so close to 0 but not shown to be 0. Round 7 (28 %): 0.000009 / 0.000026 at 62.2 M rows (1.7·10⁻⁵); after 11 000 more iterations 0.000008 / 0.000025 (1.7·10⁻⁵), so probably a small positive value, not 0. No exact certificate was tried to the end. Saved in `runs/u379-seed` (not in git).
+  Few chosen words are found from round 3 on (2–14 samples a round): what is left is memory, not non-extendable words. Round 5's table on all windows: 272.6 M rows (936 045 states). Unit `282` starts all windows from this loop's last table, to be compared with `281`.

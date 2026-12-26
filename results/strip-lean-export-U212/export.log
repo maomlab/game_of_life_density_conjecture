@@ -1,0 +1,27 @@
+[      4s] coupling: 516 unknowns, |cpl| <= 83667902 (D 67108864), eta 0/67108864, g_flip nonzero on 0 windows
+[     24s] SYM: phi symmetrized, D 268435456
+[    123s]   implicit_bf:   sweep 3: 4500452 relaxations, max h 2105636848 (9s)
+[    123s]   implicit_bf:   sweep 25: 2868614 relaxations, max h 2847370250 (33s)
+[    123s]   implicit_bf:   sweep 50: 603454 relaxations, max h 2778061199 (59s)
+[    123s]   implicit_bf:   sweep 75: 4800 relaxations, max h 2553477778 (85s)
+[    123s]   implicit_bf: fixed point after 86 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [0, 2847789498]) (97s)
+[    123s]   implicit_bf: dumped 5581334 (key, h) pairs to /scratch/maom_root/maom/maom/gol-density/runs/strip-lean-export-U212/tmp_gbu3th6/dump
+[    123s] stream: 5581334 vertices (54 after one letter, 5581279 after two)
+[    126s] stream: 1612704 numbered vertices (orbit representatives), C 2847789498
+[    132s] stream: 10093942 edges, max degree 26
+[    135s] E padded 10093942 -> 10204218; widths SP 1996 Rec 124 E 29; chunk entries SP 8 Rec 128 E 512
+[    135s]   U212VOff: 5 chunks, depth 3
+[    135s]   U212VE: 2 chunks, depth 1
+[    144s]   U212SP: 103202 chunks, depth 17
+[    146s]   U212Rec: 12600 chunks, depth 14
+[    147s]   U212E: 19931 chunks, depth 15
+[    147s]   U212VMask: 16 chunks, depth 4
+[    147s]   U212Cpl: 512 chunks, depth 9
+[    148s]   U212GR: 512 chunks, depth 9
+[    148s]   U212GF: 32 chunks, depth 5
+[    148s] StripU212: 17 shards, 1575 vertex blocks in 197 files, 807 state blocks in 101 files
+[    154s] U212F: 1-row extension automaton 1660 states; simulation 7909 joint states, 21738 edges (5s)
+[    154s] U212F: 2-row extension automaton 9195 states; simulation 58055 joint states, 288945 edges (5s)
+[    154s] U212F: D_w^up 669 states; simulation 38112 joint states, 165806 edges; product check 825614 states (5s)
+[    155s] StripU212FData: 9.4 MB; 456 blocks in 57 files (7s)
+[    155s] StripU212Final: 4 window-check files

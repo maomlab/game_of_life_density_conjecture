@@ -1,0 +1,87 @@
+{
+ "id": "strip-enlarge-all",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-26) All windows from the table of the letters loop on 379 classes (G+ + 216 with the 165-class sector; seed in runs/u379-seed of the checkout). X's closed table read 0 on 30 more classes without a new state and 0.0011 on 379 classes, from where the loop fell by a factor 12 in five rounds with 1.8 times the rows. r0 is the table as it is on all 3103 classes (X's own had 177.9 M rows there; round 7 of the 379-class loop, the seed, 415.6 M): is its value below the generic loop's at the same size (unit 281)? Then the letters loop from it, up to 8e8 rows. Whichever of 281 and this unit is lower at equal rows after five rounds is the one to continue.",
+ "params": {
+  "jobs": [
+   {
+    "key": "table",
+    "depth": 1,
+    "script": "strip_mirror.py",
+    "args": [
+     "runs/u379-seed/split.npz",
+     "5",
+     "out:split.npz"
+    ],
+    "env": {}
+   },
+   {
+    "key": "r0",
+    "depth": 1,
+    "script": "strip_implicit_lp.py",
+    "args": [
+     "1"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "TOL": "1e-5",
+     "DTYPE": "f8",
+     "LOG2CAP": "30",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "CKPT_EVERY": "1800",
+     "MAXIT": "40000",
+     "OMEGA_MIN": "1e-4",
+     "LIFT_STEPS": "1",
+     "WARM_GROW": "1",
+     "WARM_ETA": "0.001",
+     "WARM": "runs/u379-seed/cert.npz:1",
+     "WARM_EDGES": "runs/u379-seed/edges",
+     "WARM_MU": "runs/u379-seed/ckpt.npz",
+     "SKEL_TABLE": "out:split.npz",
+     "CKPT": "out:ckpt.npz",
+     "EDGES": "out:edges",
+     "SAVE": "out:cert.npz"
+    }
+   },
+   {
+    "key": "loop",
+    "depth": 1,
+    "script": "strip_letter_loop.py",
+    "args": [
+     "out:loop",
+     "out:",
+     "20"
+    ],
+    "env": {
+     "EXT_CACHE_DIR": "out:../extcache",
+     "BASE_CLASSES": "unit:data/all_admissible_3103.json",
+     "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
+     "TOL": "1e-5",
+     "DTYPE": "f8",
+     "LOG2CAP": "30",
+     "LOG_EVERY": "300",
+     "OMEGA0": "1e-3",
+     "CKPT_EVERY": "1800",
+     "MAXIT": "30000",
+     "OMEGA_MIN": "2e-5",
+     "LIFT_STEPS": "8",
+     "LSCHED": "0:5",
+     "GROW": "0.12",
+     "SHARE": "0.35",
+     "MAXWORDS": "100",
+     "MAXROWS": "8e8"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 350,
+  "hours": 24
+ }
+}

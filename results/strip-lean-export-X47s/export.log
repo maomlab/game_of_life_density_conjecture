@@ -1,0 +1,27 @@
+[      3s] coupling: 462 unknowns, |cpl| <= 92933822 (D 67108864), eta 0/67108864, g_flip nonzero on 0 windows
+[     23s] SYM: phi symmetrized, D 268435456
+[    118s]   implicit_bf:   sweep 25: 2024233 relaxations, max h 2785086800 (26s)
+[    118s]   implicit_bf:   sweep 50: 363510 relaxations, max h 2779985178 (48s)
+[    118s]   implicit_bf:   sweep 75: 3492 relaxations, max h 2581794094 (69s)
+[    118s]   implicit_bf:   sweep 100: 24 relaxations, max h 2021308430 (89s)
+[    118s]   implicit_bf: fixed point after 104 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [0, 2785938680]) (93s)
+[    118s]   implicit_bf: dumped 4529376 (key, h) pairs to /scratch/maom_root/maom/maom/gol-density/runs/strip-lean-export-X47s/tmpqaxdjg3l/dump
+[    118s] stream: 4529376 vertices (52 after one letter, 4529323 after two)
+[    121s] stream: 1215871 numbered vertices (orbit representatives), C 2785938680
+[    125s] stream: 6459129 edges, max degree 24
+[    128s] E padded 6459129 -> 6508581; widths SP 1996 Rec 123 E 29; chunk entries SP 8 Rec 128 E 512
+[    128s]   X47sVOff: 5 chunks, depth 3
+[    128s]   X47sVE: 2 chunks, depth 1
+[    137s]   X47sSP: 103202 chunks, depth 17
+[    138s]   X47sRec: 9499 chunks, depth 14
+[    139s]   X47sE: 12713 chunks, depth 14
+[    139s]   X47sVMask: 16 chunks, depth 4
+[    139s]   X47sCpl: 512 chunks, depth 9
+[    139s]   X47sGR: 512 chunks, depth 9
+[    139s]   X47sGF: 32 chunks, depth 5
+[    140s] StripX47s: 16 shards, 1188 vertex blocks in 149 files, 807 state blocks in 101 files
+[    144s] X47sF: 1-row extension automaton 1529 states; simulation 7587 joint states, 19136 edges (4s)
+[    144s] X47sF: 2-row extension automaton 5945 states; simulation 30667 joint states, 107688 edges (4s)
+[    144s] X47sF: D_w^up 669 states; simulation 23596 joint states, 76845 edges; product check 825614 states (4s)
+[    145s] StripX47sFData: 6.8 MB; 435 blocks in 55 files (5s)
+[    145s] StripX47sFinal: 4 window-check files
