@@ -54,7 +54,7 @@ most 1/2.
   so the period-2 conjecture says that **stators are asymptotically no more frequent than dead
   cells.** Period 2 is proved ≤ 0.501071453 (Lean, `period2_density_Bnd5`, 2026-12-25; before: 0.504346788, 0.506330520, 0.50825).
   Certified outside Lean: ≤ 0.500595868 (`260`'s round 24, 2026-12-25, exact, checked independently, already in the form Lean needs).
-  **≤ ½: exact certificate at η = 0 for all windows** (2026-12-26, `gl-allM` round 9, 557 951 896 edge orbits in integers; `results/strip-all-letters-r9-exact/`). The independent check is running; not in Lean, so not yet a theorem here.
+  **≤ ½: exact certificate at η = 0 for all windows** (2026-12-26, `gl-allM` round 9, 557 951 896 edge orbits in integers; `results/strip-all-letters-r9-exact/`). **Certified by the independent checker** (146 338 114 vertices, 2 287 643 691 steps). Not in Lean yet, so not a theorem here: export and kernel check are units `286`–`288`.
   **≤ 0.500119992** (η ≤ 16105/2²⁶; `gl-all5` round 10, 2026-12-26, all 692 204 195 edge orbits in integers, **checked independently** over 193 433 401 vertices and 2 848 570 703 steps; not in Lean; `results/strip-all-letters-r10-bound/`).
 
 **The route** ([OS], [SR fig:map]). A regular strip certificate with slack η = 0 on *all* admissible

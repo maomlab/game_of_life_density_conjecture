@@ -1,16 +1,17 @@
 """An explicit automaton with chosen forbidden words (hpc/tools/mixl.sh) in the form the Lean soundness proof needs (2026-12-25).
 
 Like search/strip_table_split.py, but the pruning is D_w and the words of search/strip_words.py.  U rejects D_w^up's words and the chosen words
-with no 1..3 rows above; the down factor is U on flipped letters, with the same numbers.  The table had its states without a future removed, so
+with no 1..3 rows above (of a word and its flip the one that dies sooner); the down factor is U on flipped letters, with the same numbers.  The table had its states without a future removed, so
 where U and its flip both go on but the table does not, the product goes on in states "past the table" (old = -1, phi = 0); these must lie on no cycle.
 Soundness in Lean: U against the two-row extension automaton of the window set, that against the one-row one, that against nothing
 (StripRegular.SimCert three times; search/strip_lean_forbid_sound.py, field `chain`).
 
 usage: python3 search/strip_table_split_words.py TABLE.npz CERT_exact.npz 'DIR/split*.npz' WIDTH OUT_TABLE.npz OUT_CERT.npz
-CERT_exact: of search/strip_group_cert.py (phiD in the numbering of search/strip_table_renumber.py)."""
+CERT_exact: of search/strip_group_cert.py (phiD in the numbering of search/strip_table_renumber.py), or the .bound.npz of search/strip_fast_exact.py (field XD)."""
 import glob
 import os
 import sys
+from multiprocessing import Pool
 
 import numpy as np
 
@@ -34,17 +35,35 @@ def renumber(T):
     return new, old
 
 
+def dead_side(w):
+    """The word or its flip, whichever has no k rows above for the smaller k <= 3; None: neither.  One of the two is enough: the down factor rejects the other."""
+    for k in (1, 2, 3):
+        for v in (w, flip(w)):
+            if ends(v, k):
+                return v
+    return None
+
+
 def main():
     ft, fc, pat, w, ot, oc = sys.argv[1:7]
     T, z = np.load(ft)['tab'].astype(np.int64), np.load(fc)
-    R, old = renumber(T)
-    assert R.shape == z['phiD'].shape
-    phi = np.zeros_like(z['phiD'], shape=T.shape)
-    phi[old[old >= 0]] = z['phiD'][old >= 0]
+    if 'XD' in z.files:                                    # a certificate of search/strip_fast_exact.py or strip_implicit_cert.py: phi by the table's own numbers
+        keys = z['keys_phi'].astype(np.int64)
+        phi = np.zeros(T.size, dtype=np.int64)
+        phi[keys] = z['XD'][:len(keys)]
+        phi = phi.reshape(T.shape)
+    else:
+        R, old = renumber(T)
+        assert R.shape == z['phiD'].shape
+        phi = np.zeros_like(z['phiD'], shape=T.shape)
+        phi[old[old >= 0]] = z['phiD'][old >= 0]
     phi[T < 0] = 0
     words = {tuple(int(g) for g in v if g >= 0) for f in glob.glob(pat) for y in [np.load(f)] if 'words' in y.files for v in y['words']} - {()}
-    up = sorted(v for v in words if any(ends(v, k) for k in (1, 2, 3)))
-    assert all(v in up or flip(v) in up for v in words)
+    reps = sorted({min(v, flip(v)) for v in words})
+    with Pool(int(os.environ.get('OMP_NUM_THREADS', '4'))) as pool:
+        up = pool.map(dead_side, reps, 1)
+    assert all(v is not None for v in up), 'a word that can be continued on both sides'
+    up = sorted(up)
     A, B = np.asarray(S.skeleton_table(forbid_skeleton(int(w), side='up'))).astype(np.int64), automaton(up)
     n, U, keys, num = len(B), [], [0], {0: 0}
     for k in keys:                                         # D_w^up x "no word of up"
@@ -59,7 +78,7 @@ def main():
         U.append(row)
     U, _ = renumber(U)
     nu, past = len(U), len(T)
-    print(f'{len(words)} words, {len(up)} with no rows above; U {nu} states')
+    print(f'{len(words)} words, {len(up)} with no rows above; U {nu} states', flush=True)
     T2 = np.vstack([np.where(T < 0, past, T), np.full((1, 16), past)])
     enc = lambda t, u, d: (t * nu + u) * nu + d   # noqa: E731
     front = seen = np.array([0], dtype=np.int64)
@@ -87,7 +106,11 @@ def main():
                         U=U.astype(np.int32), width=int(w), layers=2)
     ph = np.where(p[:, None], 0, np.vstack([phi, np.zeros((1, 16), dtype=phi.dtype)])[t])
     ph[~go | (T2[t] == past)] = 0
-    np.savez(oc, **{k: z[k] for k in z.files if k not in ('phiD', 'T')}, phiD=ph)
+    if 'XD' in z.files:
+        k2 = np.flatnonzero(ph)
+        np.savez(oc, **{k: z[k] for k in z.files if k not in ('XD', 'keys_phi', 'forbid', 'forbid_split')}, XD=np.concatenate([ph.ravel()[k2], z['XD'][len(keys):]]), keys_phi=k2, forbid=int(w), forbid_split=1)
+    else:
+        np.savez(oc, **{k: z[k] for k in z.files if k not in ('phiD', 'T')}, phiD=ph)
 
 
 if __name__ == '__main__':

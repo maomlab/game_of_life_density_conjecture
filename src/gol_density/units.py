@@ -1248,6 +1248,10 @@ def unit_strip_lean_export(params: dict, outdir: Path, log) -> dict:
     env.pop("SKEL_TABLE", None)              # (2026-12-25) an explicit automaton in split form (search/strip_table_split.py)
     if params.get("skel_table"):
         env["SKEL_TABLE"] = resolve(params["skel_table"])
+    for k_ in ("h0", "h0_keys", "h0_table"):  # (2026-12-26) the potentials to start from (stream)
+        env.pop(k_.upper(), None)
+        if params.get(k_):
+            env[k_.upper()] = resolve(params[k_])
     for flag in ("FAST", "SYM"):             # (2026-12-11) GolDensity/StripCheck3, GolDensity/StripSym
         env.pop(flag, None)
         if params.get(flag.lower()):

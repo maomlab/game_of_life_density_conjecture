@@ -5110,7 +5110,10 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **Exact stage for all windows started** (16:10): 16 767 395 rows with slack < 0.01 at that point (3.0 %), 14 485 939 columns, 26 ms an iteration, 8.7 GB with the table (parked) still on the card. Phase 2 saves its state every 15 minutes and looks at KKT 10⁻⁴, 10⁻⁵, 10⁻⁶ whether the split into tight and slack is clean.
   **Result (16:57): exact certificate at η = 0 for all 44 919 windows.** Phase 2: 103 488 iterations in 46 min, clean at the first look (KKT 9.2·10⁻⁵): 303 414 tight rows, 0 between, every other of the 557 951 896 rows
   with full slack 10⁻⁵. Tight system: 303 414 equations, 150 369 unknowns, rank 132 621, longest row 644, largest entry 88, 17 pivots other than ±1, 40 s, largest change 1.2·10⁻⁵ at 2⁻²⁶.
-  `orbit_bf`: all 557 951 896 edge orbits, 48 sweeps, 7 s. Checked so far only by the program that made it. Not in Lean.
+  `orbit_bf`: all 557 951 896 edge orbits, 48 sweeps, 7 s. Not in Lean.
+  **CERTIFIED by the independent checker** (17:10): 146 338 114 vertices, 2 287 643 691 step edges, 13 sweeps from the certificate's potentials, 770 s with 5 threads; words and table checked again.
+- **Lean form of a table with thousands of chosen words** (`search/strip_table_split_words.py`): of a word and its flip only the one that dies sooner is taken, in parallel (before: 43 minutes without an end, now 2 minutes in all), and `.bound.npz` certificates are read.
+  Round 9: U has 12 569 states (212 classes: 669), the split table 1 372 439 states over 1 372 236, 203 past the table. The exporter can start its potentials from the certificate's (`h0`, `h0_keys`, `h0_table` in the unit).
   Round 9's table passes the table half of the independent check: 7 694 forbidden words, each shown again to have no continuation; it lies over 23 829 states of D_4 × words, all 1 372 236 states reachable (`keep/allM9`). The full check is chained to the exact stage (`gl-allM/deep9/check.sh`).
   Lean, if it succeeds: `Bnd5` (80.1 M orbit edges) took 58 minutes on 48 cores, so about 7 hours for 558 M on such a node if the time goes with the edges, and about 7 GB of source (`Bnd6`: 284.7 M, 3.75 GB).
   GPU tests before it: 6 passed (certificate of X's round 38 with the table on and off the card, and resumed; the solver on all rows and on the nearly tight ones).

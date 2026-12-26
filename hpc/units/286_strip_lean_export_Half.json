@@ -1,0 +1,26 @@
+{
+ "id": "strip-lean-export-Half",
+ "kind": "strip-lean-export",
+ "why": "(2026-12-26) The Lean export of the exact eta = 0 certificate for all 3 103 classes (results/strip-all-letters-r9-exact: round 9 of the all-window letter loop, 1 372 236 states, 557 951 896 orbit edges), its table in split form over D_4 and the chosen words (search/strip_table_split_words.py). Result: StripRegular.period2_density_Half, density <= 1/2 for every configuration of period 2, once units 287 and 288 have checked it.",
+ "params": {
+  "name": "Half",
+  "classes": "hpc/units/data/all_admissible_3103.json",
+  "cert": "runs:keep/allM9/lean_cert.npz",
+  "cascade_classes": "hpc/units/data/Gplus_135_classes.json",
+  "skel_table": "runs:keep/allM9/lean_table.npz",
+  "h0": "runs:keep/allM9/exact.h",
+  "h0_keys": "runs:keep/allM9/edges_r9.key",
+  "h0_table": "runs:keep/allM9/split9.npz",
+  "sym": true,
+  "stream": true,
+  "all_adm": true,
+  "depth": 1,
+  "threads": 5
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 9,
+  "mem_gb": 90,
+  "hours": 4
+ }
+}

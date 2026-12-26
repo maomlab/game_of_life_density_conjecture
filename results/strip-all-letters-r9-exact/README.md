@@ -6,7 +6,8 @@ coupled strip certificates this gives phase-averaged density <= 1/2 for every co
 Status of the statement, exactly:
 
 - integer check by the program that made the certificate: every one of the 557 951 896 edge orbits (36 290 468 vertex orbits), 48 sweeps, 7 s;
-- independent checker (`search/strip_bf_implicit.py`, builds its own graph): see `check.log` if present; without it, not yet done;
+- **independent checker** (`search/strip_bf_implicit.py`, `check.log`): CERTIFIED. It built its own graph, 146 338 114 vertices and 2 287 643 691 step edges, showed again that each of the 7 694 forbidden words
+  has no continuation and that the table rejects nothing else, and reached a fixed point after 13 sweeps (770 s), started from the certificate's potentials (only a hint);
 - **not a Lean theorem.** The best bound for period 2 in Lean is 0.501071453 (`StripRegular.period2_density_Bnd5`). The target theorem `oscillator_density` (all periods) is not proved.
 
 How it was found: round 9 of the all-window letter loop with merging (`gl-allM`): 1 372 236 states, five letters of memory, over D_4 x 7 694 forbidden words. LP value in floating point

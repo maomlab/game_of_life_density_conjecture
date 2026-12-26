@@ -63,7 +63,7 @@ def holds(seen, edges):
 
 
 @pytest.mark.parametrize("seed", range(4))
-def test_verdict_from_any_start(tmp_path, seed):
+def test_verdict_from_any_start(tmp_path, monkeypatch, seed):
     import strip_bf_implicit as B
     exe = B.binary()
     g = np.random.default_rng(seed)
@@ -88,6 +88,8 @@ def test_verdict_from_any_start(tmp_path, seed):
             x[:, 0], x[:, 1] = key, np.array(list(h0.values()), dtype=np.int64).view(np.uint64)
             x.tofile(tmp_path / "h0")
             env["IMPLICIT_H0"] = str(tmp_path / "h0")
+            if os.environ.get("SHIFT"):
+                env.update(IMPLICIT_H0_SHIFT="1", IMPLICIT_DUMP=str(tmp_path / "dump"))
         r = subprocess.run([exe, tmp_path / "wl", tmp_path / "tab", tmp_path / "phi", "3000"], env=env, capture_output=True, text=True)
         assert r.returncode in (0, 1), r.stderr
         return r.returncode == 0
@@ -106,3 +108,11 @@ def test_verdict_from_any_start(tmp_path, seed):
         if true:
             starts.append({v: h for v, h in holds(seen, edges).items() if v[0] == 3})
         assert [verdict(s) for s in starts] == [true] * len(starts)
+        monkeypatch.setenv("SHIFT", "1")                     # moved up to 0 and more, the start vertex at 0: the same verdicts, and the potentials the Lean export needs
+        assert [verdict(s) for s in starts[1:]] == [true] * (len(starts) - 1)
+        monkeypatch.delenv("SHIFT")
+        if true:
+            d = np.fromfile(tmp_path / "dump", dtype=np.uint64).reshape(-1, 2)
+            h = dict(zip(d[:, 0].tolist(), d[:, 1].view(np.int64).tolist()))
+            code = lambda v: v[0] << 62 | v[1] << 56 | v[2] << 50 | v[3] << 25 | v[4]   # noqa: E731
+            assert min(h.values()) == 0 == h[0] and all(h[code(s)] + w <= h[code(t)] for s, t, w in edges if code(s) in h)

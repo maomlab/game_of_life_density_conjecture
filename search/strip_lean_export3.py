@@ -224,13 +224,22 @@ def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT, etaD=0):
         np.array([D], dtype=np.int64).tofile(fh)
         phiD.astype(np.int64).tofile(fh)
     env = dict(os.environ, IMPLICIT_WX=f_wx, IMPLICIT_DUMP=f_dump)
+    f_h0 = os.path.join(tmp, 'h0')
+    if os.environ.get('H0'):               # (2026-12-26) start from the certificate's potentials instead of 0: H0, H0_KEYS as for strip_bf_implicit.py, H0_TABLE the table they belong to
+        old = np.load(os.environ['SKEL_TABLE'])['old'].astype(np.int64)      # its states under those of the split table: one to one apart from the states past the table
+        t0_ = np.load(os.environ['H0_TABLE'])['tab'].astype(np.int64)
+        num = np.full(len(t0_), -1, dtype=np.int64)
+        num[old[old >= 0]] = np.flatnonzero(old >= 0)
+        assert (old >= 0).sum() == len(t0_), 'the split table has several states over one: no start from H0'
+        BFI.write_h0(f_h0, t0_, os.environ['H0'], os.environ['H0_KEYS'], num)
+        env.update(IMPLICIT_H0=f_h0, IMPLICIT_H0_SHIFT='1')
     r = subprocess.run([BFI.binary(), f_wl, f_tab, f_phi, os.environ.get('STREAM_SWEEPS', '5000')], env=env,
                        capture_output=True, text=True)
     for line in (r.stderr or '').splitlines()[-6:]:
         log('  implicit_bf: ' + line)
     assert r.returncode == 0 and 'CERTIFIED' in r.stdout, 'implicit_bf did not certify the exported weights'
     dump = np.fromfile(f_dump, dtype=np.uint64).reshape(-1, 2)
-    for n in (f_wl, f_tab, f_phi, f_wx, f_dump):
+    for n in (f_wl, f_tab, f_phi, f_wx, f_dump) + ((f_h0,) if os.path.exists(f_h0) else ()):
         os.remove(n)
     os.rmdir(tmp)
     vkey, h = dump[:, 0].copy(), dump[:, 1].view(np.int64).copy()
