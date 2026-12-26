@@ -1,0 +1,4 @@
+import GolDensity.StripU212Density
+import GolDensity.StripU212Classes
+import GolDensity.StripU212Sector
+#print axioms StripRegular.U212_sector_density_half

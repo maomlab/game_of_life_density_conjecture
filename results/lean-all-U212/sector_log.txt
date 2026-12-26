@@ -1,0 +1,11 @@
+GolDensity.StripU212Final: ok, 16 s, 7.5 GB peak
+axiom audit: {'ok': True, 'lines': ["'StripRegular.U212_density' depends on axioms: [propext, Classical.choice, Quot.sound]"], 'nonstandard': []}
+all_ok True
+local copy: packages from /opt/gol-lean-deps/.lake/packages (64s)
+local copy: 418 modules, 3738 files in /tmp/gol-lean-i8v_r5hv (87s)
+0 blocks built earlier, 0 to build, 8 at a time
+GolDensity.StripU212Density: ok, 28 s, 7.5 GB peak
+GolDensity.StripU212Classes: ok, 47 s, 8.8 GB peak
+GolDensity.StripU212Sector: ok, 14 s, 7.5 GB peak
+axiom audit: {'ok': True, 'lines': ["'StripRegular.U212_sector_density_half' depends on axioms: [propext, Classical.choice, Quot.sound]"], 'nonstandard': []}
+all_ok True
