@@ -35,6 +35,37 @@ def test_sub_edges():
     assert (ids[s["dst"]] == ed["dst"][e]).all() and (s["c"] == ed["c"][e]).all()
 
 
+def test_edge_operator():
+    """The operator of 21 bytes a row is the sparse matrix: products, scalings, and the solution of a small centre LP."""
+    import scipy.sparse as sp
+    import strip_fast_exact as X
+    from gol_density import pdhg
+    g = np.random.default_rng(1)
+    n, nh, nphi, nf, nw = 1200, 100, 40, 11, 40
+    src, dst, p1, p2, w = (g.integers(0, k, n) for k in (nh, nh, nphi, nphi, nw))
+    dst[:50], p2[:80] = src[:50], p1[:80]                    # cancelling and doubled entries
+    s1, s2 = g.choice([-1, 0, 1], n), g.choice([-1, 0, 1], n)
+    M = sp.random(nw, nf, 0.2, random_state=1, data_rvs=lambda k: g.choice([-2, -1, 1], k)).tocsr()
+    i, one = np.arange(n), np.ones(n)
+    A = sp.coo_matrix((np.concatenate([one, -one, s1, s2]), (np.tile(i, 4), np.concatenate([dst, src, nh + p1, nh + p2]))), shape=(n, nh + nphi)).tocsr()
+    A = sp.hstack([A, M[w]]).tocsr()
+    A.eliminate_zeros()
+    b = A @ g.normal(size=A.shape[1]) + g.exponential(1, n) * (g.random(n) < 0.7)
+    e = X.EdgeOperator(src, dst, p1, s1, p2, s2, w, M, b, nh, nphi, device="cpu")
+    o = pdhg.SparseOperator(A, b, np.zeros(A.shape[1]), device="cpu")
+    for k in (e, o):
+        k.precondition(10)
+    assert np.allclose(e.dr[0], o.dr[0], rtol=1e-12) and np.allclose(e.dc, o.dc, rtol=1e-12)
+    y, mu = torch.as_tensor(g.normal(size=A.shape[1])), torch.as_tensor(g.normal(size=n))
+    assert np.allclose(e.As(y)[0], o.As(y)[0], atol=1e-12) and np.allclose(e.ATs([mu]), o.ATs([mu]), atol=1e-12)
+    r = []
+    for k in (e, o):
+        k.reset_scaling()
+        k.row_eps = 0.1
+        r.append(pdhg.solve_operator(k, tol=1e-5, max_iter=6000, log=lambda m: None))
+    assert abs(r[0].primal_obj - r[1].primal_obj) < 1e-3 * (1 + abs(r[1].primal_obj))
+
+
 CLOSED = [os.environ.get(k) for k in ("CLOSED_CLASSES", "SKEL_TABLE", "EDGES", "WARM")]
 needs = pytest.mark.skipif(not all(CLOSED) or not _gpu(), reason="needs a free GPU, bin/libimplicit_rows.so, and CLOSED_CLASSES, SKEL_TABLE, EDGES, WARM: a round of a split loop with value 0 (round 38 of gl-X47-letters)")
 
@@ -59,7 +90,7 @@ def test_rows_left_out(tmp_path, theta):
     assert m, out[-3000:]
     assert abs(float(m[1])) < 2e-5 and abs(float(m[2])) < 2e-5 and float(m[3]) < 5e-5, out[-3000:]
     if theta != "0":
-        n, N = map(int, re.findall(r"rows: (\d+) of (\d+) in the LP", out)[-1])
+        n, N = map(int, re.findall(r"rows: slack < \S+: (\d+) of (\d+) in the LP", out)[-1])
         assert n < N / 2
         inside, whole = map(float, re.findall(r"worst violation (\S+) inside, (\S+) on all rows", out)[-1])
         assert whole <= max(1.0001 * inside, 1e-7)

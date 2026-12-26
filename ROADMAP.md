@@ -54,6 +54,7 @@ most 1/2.
   so the period-2 conjecture says that **stators are asymptotically no more frequent than dead
   cells.** Period 2 is proved ≤ 0.501071453 (Lean, `period2_density_Bnd5`, 2026-12-25; before: 0.504346788, 0.506330520, 0.50825).
   Certified outside Lean: ≤ 0.500595868 (`260`'s round 24, 2026-12-25, exact, checked independently, already in the form Lean needs).
+  **≤ 0.500119992** (η ≤ 16105/2²⁶; `gl-all5` round 10, 2026-12-26, all 692 204 195 edge orbits in integers; the independent check is running).
 
 **The route** ([OS], [SR fig:map]). A regular strip certificate with slack η = 0 on *all* admissible
 pair windows (44 919 codes in 3 103 classes) proves the period-2 conjecture. A certificate on a
@@ -1076,6 +1077,7 @@ proximity spectrum is short.
     **At 0 only a mild merge keeps it:** three passes 0 within tolerance (X at 4.0 M rows, the 379 classes at 53.6 M), eight passes 0.0022 and 0.0025, because the dual at 0 is far from unique. **Adopted for all windows** (`gl-allM`, from round 3 of `gl-all5` merged to 149.2 M rows): 0.00071 / 0.00078 at 176.9 M rows, 0.00059 / 0.00064 at 190.2 M, 0.00042 / 0.00047 at 207.8 M, 0.00016 / 0.00023 at 345.0 M, 0.00005 / 0.00013 at 437.7 M, **0.000024 / 0.000076 at 490.3 M** (rounds 1, 2, 3, 5, 7, 8), about 30 % fewer rows than `gl-all5`. X in the loop closes at 2.39 M rows (4.92 M without). A merge gives up at most 2 % of the value (`MERGE_ETA`): with a fixed 1 % of the importance the 379 classes lost a fifth of the value in every round and stalled at 0.00009; with the cap 0.00005, then 0.00003.
     It keeps states apart that lie over different states of D_4 × the forbidden words, so its tables stay checkable and exportable. Next: this loop to 0 or to what 16 GB hold (about 6.5·10⁸ rows); the same loop on the 379 classes from their round 3 (`gl-U379M`), for a closed table small enough for Lean.
     (g) **Beyond the card** (new, 2026-12-26; `ROWGEN=theta`, `FL.solve_rows`): iterate on the rows with slack below theta only and look at all rows now and then; all rows then need 5 bytes each on the card instead of 17. On X (round 38 from round 37's point, TOL 2·10⁻⁶) all three runs end at 0 within 3·10⁻⁷: all rows 11 392 iterations, theta 0.1 35 % of the rows and 8 000 iterations, theta 0.02 18 % and 8 896. Not yet run on all windows.
+    (h) **The exact stage at this size** (2026-12-26): phase 2 holds its rows in 21 bytes instead of about 100 (`EdgeOperator`, the same matrix), and the independent checker can start from the certificate's potentials (`H0=`; only a hint, the graph is built and every step checked as before).
     **If all windows read 0:** exact stage (`exact_fast.sh`), independent checker (some hours here), then export and Lean check on a many-core node (about 25 times `284`). **If not at 10⁹ rows:** certify the best round as a bound.
     **Stop rule:** two successive rounds that lower the dual by less than 5 % for 15 % more rows: then letters again or a sixth letter before more size.
 

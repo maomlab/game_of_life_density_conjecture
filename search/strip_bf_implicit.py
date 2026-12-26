@@ -10,6 +10,8 @@ Certificates of search/strip_group_cert.py COUPLE_C=1 (uD: the coupling c(w) D =
 with the uncoupled options (CLASSES.json, DEPTH, CASCADE_CLASSES); here c is expanded on W, checked to sum to
 zero on every D4 orbit (rot90 and the reflection i -> -i, computed here), and added to D chi per window.
 SKEL_TABLE=x.npz: an explicit automaton; TABLE_FORBID=w TABLE_WORDS='dir/split*.npz': what it may reject, D_w and a loop's words.
+H0=x.npz (field h) or raw int64, H0_KEYS=x.key: potentials of the vertex orbits of the certificate's step graph (search/strip_implicit_lp.py edges) to start from instead of 0
+(2026-12-26).  Only a hint: the graph is built here as always and every step edge must hold at the end, whatever the start.
 usage (coupled certificates: CLASSES.json may be '-', the skeleton comes from the certificate):
        [WORDS=5555,aaaa] [DEPTH=4] [CASCADE_CLASSES=..json [NO_NEST=1]] [BONUS_CLASSES=HEX,... BONUS_SCALE=b] python3 search/strip_bf_implicit.py CLASSES.json CERT_exact.npz [MAX_SWEEPS]"""
 import json
@@ -196,6 +198,28 @@ def table_over(tab, F):
     return over, nchk
 
 
+def write_h0(out, tab, fh, fk):
+    """The potentials of the vertex orbits as (key, h) pairs of the vertices of implicit_bf: the four images of an orbit under the generation swap and the
+    vertical flip have the same potential; an orbit's key has its bottom state read upside down."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import strip_implicit_lp as L
+    import strip_sym as SY
+    ss, sv = (np.asarray(x).astype(np.int64) for x in L.phi_space(tab)[:2])
+    h, key = np.load(fh)['h'] if fh.endswith('.npz') else np.fromfile(fh, dtype=np.int64), np.fromfile(fk, dtype=np.uint64).astype(np.int64)
+    assert len(h) == len(key)
+    M = np.int64(0x1FFFFFF)
+    cs, cf = np.array([SY.swap_col(d) for d in range(64)]), np.array([SY.flip_col(d) for d in range(64)])
+    with open(out, 'wb') as f:
+        for i in range(0, len(key), 1 << 22):
+            q, v = key[i:i + (1 << 22)], h[i:i + (1 << 22)]
+            a, b, p, r = q >> 56, (q >> 50) & 63, (q >> 25) & M, q & M
+            for a2, b2, p2, r2 in ((a, b, p, r), (cs[a], cs[b], ss[p], ss[r]), (cf[a], cf[b], r, p), (cs[cf[a]], cs[cf[b]], ss[r], ss[p])):
+                x = np.empty((len(q), 2), dtype=np.int64)
+                x[:, 0] = np.int64(-1 << 62) | (a2 << 56) | (b2 << 50) | (p2 << 25) | sv[r2]      # type 3
+                x[:, 1] = v
+                x.tofile(f)
+
+
 def main():
     t0 = time.time()
     z = np.load(sys.argv[2])
@@ -319,6 +343,9 @@ def main():
             wx['WX'].tofile(fx)
             env['IMPLICIT_WX'] = fx
             print(f'coupled: per-window weights on {len(W)} windows (eta {wx["eta"]}, coupling {wx["names"]})', flush=True)
+        if os.environ.get('H0'):
+            env['IMPLICIT_H0'] = os.path.join(td, 'h0.bin')
+            write_h0(env['IMPLICIT_H0'], tab, os.environ['H0'], os.environ['H0_KEYS'])
         p = subprocess.run([binary(), fw, ft, fp, str(maxsw), *extra], capture_output=False, text=True, env=env)
     print(f'implicit_bf exit {p.returncode} ({time.time() - t0:.0f}s)', flush=True)
     sys.exit(p.returncode)

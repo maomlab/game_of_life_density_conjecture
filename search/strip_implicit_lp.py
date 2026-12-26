@@ -625,6 +625,9 @@ def main():
         assert P is tab and tab.shape[1] == 16 and not int(os.environ.get('MIRROR', '0')) and not int(os.environ.get('MIRROR3', '0'))
         devs = devs[:1]
         rowgen = float(os.environ.get('ROWGEN', '0'))      # ROWGEN=theta: iterate on the rows with slack < theta only, look at all of them now and then (FL.solve_rows)
+        if 'ROWGEN' not in os.environ and 17 * len(ed['c']) + 62 * len(ed["key"]) + 2.0e9 > torch.cuda.get_device_properties(devs[0]).total_memory:
+            rowgen = 0.05
+            say('more rows than the card holds: ROWGEN=0.05')
         op = FL.FastOp(ed, tab, W, devs[0], parked=rowgen > 0)
     else:
         op = ImplicitOp(ed, tab, kof, W, torch.float64 if os.environ.get('DTYPE', 'f4') == 'f8' else torch.float32, devs)

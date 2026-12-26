@@ -12,7 +12,7 @@ Phases 1 to 3 are heuristics as far as the proof goes: only phase 4 counts.
 
 usage: BASE_CLASSES= SKEL_CLASSES= SKEL_TABLE= EDGES=prefix WARM=point.npz (SAVE= of strip_implicit_lp.py on the same table) FORBID= python3 search/strip_fast_exact.py OUT_PREFIX
 env EPS=1e-4 EPS2=1e-5 THETA=100 MAXCAND=2.5e7 N1=8192 TOL2A=1e-6 TOL2=1e-9 MAXIT2=500000 LOG2Q=26 ROUNDS=6
-Phase 2 needs 64-bit products (slacks to 1e-9): by the 32-bit sweep it does not split cleanly (X, 400 000 iterations, 2026-12-26)."""
+Phase 2 needs 64-bit products (slacks to 1e-9): by the 32-bit sweep it does not split cleanly (X, 400 000 iterations, 2026-12-26); EdgeOperator holds its rows in 21 bytes each."""
 import os
 import subprocess
 import sys
@@ -116,6 +116,21 @@ def main():
         A.eliminate_zeros()
         return A, -chi[b[v]]
 
+    def compact(e):
+        """The same rows as an EdgeOperator, and the columns (h, phi) it has among all."""
+        import scipy.sparse as sp
+        v = np.searchsorted(first, e, side='right') - 1
+        c, d = ed['c'][e].astype(np.int64), ed['dst'][e].astype(np.int64)
+        jp, jq, w = k[v] * 16 + TOP[c], q[v] * 16 + TB[c], lut[(a[v] << 12) | (b[v] << 6) | c]
+        uh, up = np.zeros(nv, dtype=bool), np.zeros(np_, dtype=bool)
+        uh[v[v != d]] = uh[d[v != d]] = True
+        for j in (jp, jq):
+            up[pi[j][ps[j] != 0]] = True
+        ih, ip = np.cumsum(uh) - 1, np.cumsum(up) - 1
+        z = lambda i: np.maximum(i, 0)                       # columns with coefficient 0  # noqa: E731
+        return EdgeOperator(z(ih[v]), z(ih[d]), z(ip[pi[jp]]), ps[jp], z(ip[pi[jq]]), ps[jq], w, sp.csr_matrix((fv, fc, fp), shape=(len(W), nf)), -chi[b[v]], int(uh.sum()), int(up.sum())), \
+            np.concatenate([np.flatnonzero(uh), nv + np.flatnonzero(up), nv + np_ + np.arange(nf)])
+
     def to_lp(x):
         """A point (h, phi, f) as the unscaled column vector of the sweep: u = f on the cosets is a preimage of f."""
         y = np.zeros(op.nv)
@@ -172,16 +187,13 @@ def main():
             if rnd and not len(add):
                 break
             cand = np.union1d(cand, new)
-            A, rhs = rows(cand)
-            cols = np.unique(A.indices)
-            A2 = A[:, cols].astype(np.float64).tocsr()
-            o2 = pdhg.SparseOperator(A2, rhs.astype(np.float64), np.zeros(len(cols)), device='cuda:0')
+            o2, cols = compact(cand)
             o2.row_eps = eps2
             y2, mu2, kw = x[cols], None, {}
             for t_ in sorted({max(tol2, float(E.get('TOL2A', '1e-6'))), tol2}, reverse=True):       # the dual's last digits do not matter once the split into tight and slack is clean
                 r2 = pdhg.solve_operator(o2, tol=t_, max_iter=maxit2, y0=y2, mu0=mu2, log=lambda m: say('phase 2' + m), log_every=120.0, **kw)
                 y2, mu2, kw = r2.y, r2.mu, dict(omega0=r2.omega, it0=r2.iterations, eta0=r2.eta)
-                sl = rhs - A2 @ r2.y
+                sl = (o2.b[0] - o2.A(torch.as_tensor(r2.y, device=op.dev))[0]).cpu().numpy()
                 if not ((sl > eps2 / 10) & (sl < 0.99 * eps2)).any() and float(np.abs(sl[sl < eps2 / 2]).max()) < 1e-4 * eps2:
                     break
             del o2, mu2
@@ -203,6 +215,65 @@ def main():
     if not good:
         raise SystemExit('no point with a clean tight set: the value is probably above 0')
     exact(out, W, tab, rows, tight, x, nv, np_, fp, fc, fv, prep_phi(op), lq, ed)
+
+
+class EdgeOperator(pdhg.SparseOperator):
+    """The rows h[dst] - h[src] + s1 phi[p1] + s2 phi[p2] + (M f)[w] <= b in 64 bits from 21 bytes a row (2026-12-26), the same matrix as rows() gives (about 100 bytes a row as a sparse one).
+    Columns h, phi, f; M: windows x f, a small integer csr matrix."""
+
+    def __init__(self, src, dst, p1, s1, p2, s2, w, M, b, nh, nphi, device='cuda:0'):
+        torch = pdhg._torch()
+        self.torch, self.dtype, self.dev0, self.devices = torch, torch.float64, device, [device]
+        T = lambda x, t: torch.as_tensor(np.asarray(x), device=device).to(t)   # noqa: E731
+        s1, s2, same = np.array(s1, dtype=np.int8), np.array(s2, dtype=np.int8), np.asarray(p1) == np.asarray(p2)
+        s1[same] += s2[same]                                 # one entry a column
+        s2[same] = 0
+        self.N, self.nh, self.nphi, self.nf = len(src), nh, nphi, M.shape[1]
+        self.nv = nh + nphi + self.nf
+        self.s0 = T(np.asarray(src) != np.asarray(dst), torch.int8)
+        self.cols = [(T(dst, torch.int32), self.s0, 1), (T(src, torch.int32), self.s0, -1), (T(np.asarray(p1) + nh, torch.int32), T(s1, torch.int8), 1), (T(np.asarray(p2) + nh, torch.int32), T(s2, torch.int8), 1)]
+        self.w = T(w, torch.int32)
+        M = M.tocoo()
+        self.nw, self.mr, self.mc, self.mv = M.shape[0], T(M.row, torch.int64), T(M.col, torch.int64), T(M.data, torch.float64)
+        self.shards = [dict(dev=device, a=0, b=self.N)]
+        self.b, self.c0 = [T(b, torch.float64)], torch.zeros(self.nv, dtype=torch.float64, device=device)
+        self.reset_scaling()
+
+    def A(self, y):
+        t, f = self.torch, y[self.nh + self.nphi:]
+        out = t.zeros(self.nw, dtype=t.float64, device=self.dev0).index_add_(0, self.mr, self.mv * f[self.mc]).index_select(0, self.w)
+        for c, s, g in self.cols:
+            out.addcmul_(y.index_select(0, c), s, value=g)
+        return [out]
+
+    def AT(self, mu):
+        t, mu = self.torch, mu[0]
+        out = t.zeros(self.nv, dtype=t.float64, device=self.dev0)
+        for c, s, g in self.cols:
+            out.index_add_(0, c, mu * s, alpha=g)
+        m = t.zeros(self.nw, dtype=t.float64, device=self.dev0).index_add_(0, self.w, mu)
+        out[self.nh + self.nphi:].index_add_(0, self.mc, self.mv * m[self.mr])
+        return out
+
+    def _abs_stats(self, power):
+        t, dr, dc = self.torch, self.dr[0], self.dc
+        inf, z = np.isinf(power), lambda n: t.zeros(n, dtype=t.float64, device=self.dev0)
+
+        def put(out, i, v):
+            return out.scatter_reduce_(0, i.long(), v, reduce='amax') if inf else out.index_add_(0, i, v ** power)
+        row, col, o = None, z(self.nv), self.nh + self.nphi
+        row = put(z(self.nw), self.mr, self.mv.abs() * dc[o:][self.mc]).index_select(0, self.w)      # without dr: the sum of (|v| dc)^power
+        for c, s, _ in self.cols:
+            v = dc.index_select(0, c) * s.abs()
+            row = t.maximum(row, v) if inf else row.add_(v ** power)
+            put(col, c, v * dr)
+        d = put(z(self.nw), self.w, dr)                      # of a window over its rows: the largest dr, or the sum of dr^power
+        v = self.mv.abs() * dc[o:][self.mc]
+        if inf:
+            col[o:].scatter_reduce_(0, self.mc, v * d[self.mr], reduce='amax')
+        else:
+            col[o:].index_add_(0, self.mc, v ** power * d[self.mr])
+        return [row * (dr if inf else dr ** power)], col
 
 
 def prep_phi(op):

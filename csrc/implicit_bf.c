@@ -21,6 +21,8 @@
    Env IMPLICIT_DUMP = file (2026-12-15): on certification, every reachable vertex as (uint64 key, int64 h),
    unsorted, for search/strip_lean_export3.py STREAM=1 (h is the least fixed point >= 0, so it is invariant
    under any symmetry of the weighted graph).
+   Env IMPLICIT_H0 = file of (uint64 key, int64 h) pairs (2026-12-26): the potentials start there instead of at 0; a vertex without a pair starts
+   far below all of them.  Only a hint: the graph is built as always, and a fixed point is one from any start.
    usage: implicit_bf WL TAB PHI MAX_SWEEPS [BX b]
    exit 0 = certified (fixed point), 1 = no fixed point within MAX_SWEEPS, 2 = error. */
 #include <stdint.h>
@@ -183,9 +185,28 @@ int main(int argc, char **argv) {
     /* E.2: in-place Bellman-Ford from h = 0 */
     H = calloc(CAP, 8);
     if (!H) { fprintf(stderr, "out of memory for potentials\n"); return 2; }
+    if (getenv("IMPLICIT_H0")) {
+        f = fopen(getenv("IMPLICIT_H0"), "rb");
+        if (!f) { fprintf(stderr, "bad H0\n"); return 2; }
+        static uint64_t buf[1 << 17];
+        const int64_t none = INT64_MIN; int64_t mn = 0; uint64_t got = 0, all = 0, n;
+        for (uint64_t s = 0; s < CAP; s++) H[s] = none;
+        while ((n = fread(buf, 16, 1 << 16, f)) > 0) {
+            all += n;
+#pragma omp parallel for schedule(static) reduction(+:got) reduction(min:mn)
+            for (uint64_t i = 0; i < n; i++) {
+                int64_t t = find(buf[2 * i]), v = (int64_t)buf[2 * i + 1];
+                if (v < -(1LL << 60) || v > (1LL << 60)) { fprintf(stderr, "H0 out of range\n"); exit(2); }
+                if (t >= 0) { __atomic_store_n(&H[t], v, __ATOMIC_RELAXED); got++; if (v < mn) mn = v; }
+            }
+        }
+        fclose(f);
+        for (uint64_t s = 0; s < CAP; s++) if (H[s] == none) H[s] = mn - 64 * D;
+        fprintf(stderr, "start from %llu of %llu given potentials, the others at %lld (%.0fs)\n", (unsigned long long)got, (unsigned long long)all, (long long)(mn - 64 * D), now() - t0);
+    }
     for (long sw = 1; sw <= maxsw; sw++) {
         uint64_t changed = 0;
-        int64_t hmax = 0;
+        int64_t hmax = INT64_MIN;
 #pragma omp parallel for schedule(dynamic, 65536) reduction(+:changed) reduction(max:hmax)
         for (uint64_t s = 0; s < CAP; s++) {
             if (KEYS[s] == EMPTY) continue;
@@ -205,7 +226,7 @@ int main(int argc, char **argv) {
             });
         }
         if (changed == 0) {
-            int64_t mx = 0, mn = 0;
+            int64_t mx = INT64_MIN, mn = INT64_MAX;
             for (uint64_t s = 0; s < CAP; s++) if (KEYS[s] != EMPTY) { if (H[s] > mx) mx = H[s]; if (H[s] < mn) mn = H[s]; }
             fprintf(stderr, "fixed point after %ld sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED "
                     "(h in [%lld, %lld]) (%.0fs)\n", sw, (long long)mn, (long long)mx, now() - t0);

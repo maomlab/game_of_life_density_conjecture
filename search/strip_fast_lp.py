@@ -399,17 +399,35 @@ def solve_rows(op, ed, tab, W, theta, tol=1e-6, max_iter=300000, y0=None, mu0=No
 
     op: all rows, parked (5 bytes a row).  The LP is solved on the rows with slack < theta at the point, or a positive multiplier; after `step` iterations (twice as many each time) every
     row is looked at, and if one outside is violated, all with slack < theta / 2 join and it goes on from there.  Ends when the smaller LP has converged and no row outside is
-    violated by more than the worst inside: then the point is one of the whole LP, with multiplier 0 on the rows left out.  The KKT error returned counts all rows."""
+    violated by more than the worst inside (out of iterations: at most 4 stretches of a twentieth more for that): then the point is one of the whole LP, with multiplier 0 on the rows left out.  The KKT error returned counts all rows."""
     torch, t0 = op.torch, time.time()
     first = np.concatenate([[0], np.cumsum(ed['deg'], dtype=np.int64)])
     y, it, om = np.array(y0, dtype=np.float64), int(it0), omega0
     mu = np.zeros(op.N, dtype=np.float32) if mu0 is None else np.maximum(np.asarray(mu0), 0).astype(np.float32)
-    r = op.residuals(y)
-    pick = r > -theta
-    del r
-    for a in range(0, op.N, 1 << 28):
-        pick[a:a + (1 << 28)] |= torch.as_tensor(mu[a:a + (1 << 28)], device=op.dev) > 0
-    S, o2, t_ck, res = None, None, time.time(), None
+    cap = max(1 << 20, int((torch.cuda.get_device_properties(op.dev).total_memory * 0.94 - torch.cuda.memory_allocated(op.dev) - 60 * op.nv - 1e9) / 17))      # what the card holds
+
+    def near(th, keep):
+        """The rows with slack < th (less if they are too many) and those of keep(a, b)."""
+        r = op.residuals(y)
+        while int((r > -th).sum()) > 0.8 * cap:
+            th *= 0.7
+        pick = r > -th
+        del r
+        n = int(pick.sum())
+        keep(pick)
+        if int(pick.sum()) > cap:
+            raise MemoryError(f'{int(pick.sum())} rows ({n} with slack < {th:.2g}), room for {cap}')
+        return pick, th
+
+    def with_mu(pick):
+        for a in range(0, op.N, 1 << 28):
+            pick[a:a + (1 << 28)] |= torch.as_tensor(mu[a:a + (1 << 28)], device=op.dev) > 0
+
+    def with_old(pick):
+        for a in range(0, len(S), 1 << 27):
+            pick[torch.as_tensor(S[a:a + (1 << 27)], device=op.dev)] = True
+    pick, theta = near(theta, with_mu)
+    S, o2, t_ck, res, extra = None, None, time.time(), None, 0
     nbs = None
     while True:
         if o2 is None:
@@ -420,7 +438,7 @@ def solve_rows(op, ed, tab, W, theta, tol=1e-6, max_iter=300000, y0=None, mu0=No
             to = np.searchsorted(op.full[0], o2.full[0])
             assert (op.full[0][to] == o2.full[0]).all() and o2.nu == op.nu
             del sub
-            log(f'  rows: {len(S)} of {op.N} in the LP ({len(S) / op.N:.3f}), {len(ids)} vertices, {len(to)} phi columns; {torch.cuda.memory_allocated(op.dev) / 1e9:.1f} GB  {time.time() - t0:.0f}s')
+            log(f'  rows: slack < {theta:.2g}: {len(S)} of {op.N} in the LP ({len(S) / op.N:.3f}), {len(ids)} vertices, {len(to)} phi columns; {torch.cuda.memory_allocated(op.dev) / 1e9:.1f} GB  {time.time() - t0:.0f}s')
         o2.s.fill_(1), o2.dc.fill_(1)
         ys = np.concatenate([y[:1], y[op.o_h:op.o_p][ids], y[op.o_p:op.o_u][to], y[op.o_u:]])
         res = solve(o2, tol=tol, max_iter=min(it + step, max_iter), y0=ys, mu0=mu[S], omega0=om, omega_min=omega_min, it0=it, log=log, log_every=log_every)
@@ -432,10 +450,12 @@ def solve_rows(op, ed, tab, W, theta, tol=1e-6, max_iter=300000, y0=None, mu0=No
         o2.m.fill_(1)
         nbs = float(o2.torch.sqrt(torch.tensor(o2.chi2())))
         whole = op.viol(y)
-        end = res.timed_out or it >= max_iter
         kkt = max(res.kkt, whole[0] ** 0.5 / (1 + nbs))
         log(f'  rows: after {it} iterations {"" if res.converged else "not "}converged; worst violation {inside[1]:.2e} inside, {whole[1]:.2e} on all rows; norm {inside[0] ** 0.5:.2e}, {whole[0] ** 0.5:.2e}  {time.time() - t0:.0f}s')
         more = whole[1] > max(1.0001 * inside[1], 1e-7)
+        if more and it >= max_iter and extra < 4 and not res.timed_out:       # out of iterations with rows outside still violated: a few short stretches with them
+            extra, max_iter = extra + 1, it + max(1000, max_iter // 20)
+        end = res.timed_out or it >= max_iter
         if (res.converged and not more) or end:
             break
         if checkpoint is not None and time.time() - t_ck >= checkpoint_every:
@@ -444,9 +464,7 @@ def solve_rows(op, ed, tab, W, theta, tol=1e-6, max_iter=300000, y0=None, mu0=No
         if more:
             o2 = None
             torch.cuda.empty_cache()
-            pick = op.residuals(y) > -theta / 2
-            for a in range(0, len(S), 1 << 27):
-                pick[torch.as_tensor(S[a:a + (1 << 27)], device=op.dev)] = True
+            pick, _ = near(theta / 2, with_old)
     out = Result()
     out.y, out.mu, out.iterations, out.omega, out.kkt, out.primal_obj, out.dual_obj, out.restarts, out.converged, out.timed_out = y, mu, it, om, kkt, float(y[0]), res.dual_obj, res.restarts, res.converged, res.timed_out
     return out
