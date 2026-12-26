@@ -119,3 +119,7 @@ GolDensity/StripX47s*.lean
 GolDensity/StripX47s.manifest.json
 GolDensity/StripU212*.lean
 GolDensity/StripU212.manifest.json
+GolDensity/StripHalf*.lean
+GolDensity/StripHalf.manifest.json
+# the large files of the certificate (not in git; also in RUNS/keep/allM9), checksums in ../SHA256SUMS
+results/*/large/

@@ -48,9 +48,10 @@ def main():
     ft, fc, pat, w, ot, oc = sys.argv[1:7]
     T, z = np.load(ft)['tab'].astype(np.int64), np.load(fc)
     if 'XD' in z.files:                                    # a certificate of search/strip_fast_exact.py or strip_implicit_cert.py: phi by the table's own numbers
-        keys = z['keys_phi'].astype(np.int64)
+        kp = z['keys_phi'].astype(np.int64)
         phi = np.zeros(T.size, dtype=np.int64)
-        phi[keys] = z['XD'][:len(keys)]
+        phi[kp], rest = z['XD'][:len(kp)], z['XD'][len(kp):]
+        assert len(rest) == len(z['names']) * len(z['Wg'])    # after phi: the coupling functions on the windows, which stay as they are
         phi = phi.reshape(T.shape)
     else:
         R, old = renumber(T)
@@ -108,7 +109,7 @@ def main():
     ph[~go | (T2[t] == past)] = 0
     if 'XD' in z.files:
         k2 = np.flatnonzero(ph)
-        np.savez(oc, **{k: z[k] for k in z.files if k not in ('XD', 'keys_phi', 'forbid', 'forbid_split')}, XD=np.concatenate([ph.ravel()[k2], z['XD'][len(keys):]]), keys_phi=k2, forbid=int(w), forbid_split=1)
+        np.savez(oc, **{k: z[k] for k in z.files if k not in ('XD', 'keys_phi', 'forbid', 'forbid_split')}, XD=np.concatenate([ph.ravel()[k2], rest]), keys_phi=k2, forbid=int(w), forbid_split=1)
     else:
         np.savez(oc, **{k: z[k] for k in z.files if k not in ('phiD', 'T')}, phiD=ph)
 
