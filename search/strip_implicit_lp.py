@@ -285,7 +285,36 @@ class ImplicitOp:
         self.full = (reps, prep, psgn, pzero)              # to write phi on every (state, letter), read or not
         self.o_h, self.o_p = 1, 1 + nv_
         self.o_u = self.o_p + self.np_
-        self.nv = self.o_u + nu
+        self.o_r = self.o_u + nu                           # MIRROR=M: r(w) - r(reversed w) for row-pair words of 4..M letters (search/strip_mirror.py)
+        M_ = int(os.environ.get('MIRROR', '0'))
+        self.nr, self.mirror = 0, None
+        if M_:
+            from strip_marked import letter_perms
+            from strip_mirror import mirror_space
+            gs, gf = letter_perms(nl)
+            j_ = np.arange(K * nl)
+            js = phi_space(tab)[0][j_ // nl].astype(np.int64) * nl + np.asarray(gs)[j_ % nl]
+            u2 = used.copy()
+            u2[js[used]] = True                            # the rows are orbits: the exchanged rows read the exchanged entries
+            re, rj, rs, self.nr, info = mirror_space(tab, u2, M_, gs, gf)
+            self.mirror = (re, rj, rs)
+            self.re, self.rj, self.rs = T(re, torch.int64), T(rj, torch.int64), T(rs, dtype)
+            say(f'MIRROR {M_}: {self.nr} words on {len(np.unique(re))} of {int(u2.sum())} entries; (letters, known, usable, variables) {info}')
+        self.o_m = self.o_r + self.nr                      # MIRROR3=n: the same for whole strips, words of n columns
+        self.nm, n_ = 0, int(os.environ.get('MIRROR3', '0'))
+        if n_:
+            from strip_marked import letter_perms
+            from strip_mirror import strip_words
+            gs = np.asarray(letter_perms(nl)[0])
+            j_ = np.arange(K * nl)
+            u2 = used.copy()
+            u2[(phi_space(tab)[0][j_ // nl].astype(np.int64) * nl + gs[j_ % nl])[used]] = True
+            mv, ms, self.nm, info = strip_words(key, deg, c, kof, tab, u2, n_, TOP, [SY.flip_pair(int(g)) for g in BOT],
+                                                [SY.swap_col(d) for d in range(64)], [SY.flip_col(d) for d in range(64)])
+            for sh, d in zip(self.sh, self.shards):
+                sh['mv'], sh['ms'] = T(np.maximum(mv[d['a']:d['b']], 0), torch.int32, d['dev']), T(ms[d['a']:d['b']], dtype, d['dev'])
+            say(f'MIRROR3 {n_}: {self.nm} variables; (words, usable, share of the rows) {info}')
+        self.nv = self.o_m + self.nm
         self.pr, self.pc, self.pv = T(pr, torch.int64), T(pc, torch.int64), T(pv, dtype)
         self.c0 = torch.zeros(self.nv, dtype=dtype, device=self.dev0)
         self.c0[0] = 1
@@ -297,7 +326,9 @@ class ImplicitOp:
         torch = self.torch
         ph = y[self.o_p:self.o_u].index_select(0, self.pi) * (self.ps.abs() if absval else self.ps) if self.np_ else None
         f = torch.zeros(self.nw, dtype=self.dtype, device=self.dev0)
-        f.index_add_(0, self.pr, (self.pv.abs() if absval else self.pv) * y[self.o_u:][self.pc])
+        f.index_add_(0, self.pr, (self.pv.abs() if absval else self.pv) * y[self.o_u:self.o_r][self.pc])
+        if self.nr:
+            ph.index_add_(0, self.re, (self.rs.abs() if absval else self.rs) * y[self.o_r:self.o_m][self.rj])
         return y[self.o_h:self.o_p], ph, f
 
     def A(self, y):
@@ -315,6 +346,8 @@ class ImplicitOp:
                 x += p.index_select(0, sh['pk'][q])
                 x += p.index_select(0, sh['pkk'][q])
                 x += f.index_select(0, sh['win'][q])
+                if self.nm:
+                    x += y[self.o_m:].to(dev).index_select(0, sh['mv'][q]) * sh['ms'][q]
                 r[q] = x
             out.append(r)
         return out
@@ -341,10 +374,14 @@ class ImplicitOp:
                 p.index_add_(0, sh['pk'][q], x)
                 p.index_add_(0, sh['pkk'][q], x)
                 f.index_add_(0, sh['win'][q], x)
+                if self.nm:
+                    out[self.o_m:].index_add_(0, sh['mv'][q].to(self.dev0), (x * sh['ms'][q]).to(self.dev0))
             h, p, f = h.to(self.dev0), p.to(self.dev0), f.to(self.dev0)
             out[self.o_h:self.o_p] += h
             out[self.o_p:self.o_u].index_add_(0, self.pi, p * self.ps)
-            out[self.o_u:].index_add_(0, self.pc, self.pv * f[self.pr])
+            out[self.o_u:self.o_r].index_add_(0, self.pc, self.pv * f[self.pr])
+            if self.nr:
+                out[self.o_r:self.o_m].index_add_(0, self.rj, self.rs * p[self.re])
             out[0] -= f.sum()
         return out
 
@@ -357,7 +394,9 @@ class ImplicitOp:
         if inf:                                  # row maxima over the entries of P, not their sums
             P = dc[self.o_p:self.o_u].index_select(0, self.pi) * self.ps.abs()
             F = torch.zeros(self.nw, dtype=self.dtype, device=self.dev0)
-            F.scatter_reduce_(0, self.pr, self.pv.abs() * dc[self.o_u:][self.pc], reduce='amax')
+            F.scatter_reduce_(0, self.pr, self.pv.abs() * dc[self.o_u:self.o_r][self.pc], reduce='amax')
+            if self.nr:
+                P.scatter_reduce_(0, self.re, dc[self.o_r:self.o_m][self.rj], reduce='amax')
             F = torch.maximum(F, dc[0])
         else:
             F = F + dc[0]
@@ -381,6 +420,9 @@ class ImplicitOp:
                 for nm, v in (('dst', Hd), ('src', Hd), ('pk', Pd), ('pkk', Pd)):
                     x = v.index_select(0, sh[nm][q])
                     r = torch.maximum(r, x) if inf else r + x
+                if self.nm:
+                    x = dc[self.o_m:].to(dev).index_select(0, sh['mv'][q]) * sh['ms'][q].abs()
+                    r = torch.maximum(r, x) if inf else r + x
                 row[q] = r * dr[q]
                 for nm, z in (('dst', h), ('src', h), ('pk', p), ('pkk', p), ('win', f)):
                     acc(z, sh[nm][q], dr[q])
@@ -389,7 +431,11 @@ class ImplicitOp:
             t = torch.zeros(self.nv, dtype=self.dtype, device=self.dev0)
             t[self.o_h:self.o_p] = h
             acc(t[self.o_p:self.o_u], self.pi, p * self.ps.abs())
-            acc(t[self.o_u:], self.pc, self.pv.abs() * f[self.pr])
+            acc(t[self.o_u:self.o_r], self.pc, self.pv.abs() * f[self.pr])
+            if self.nr:
+                acc(t[self.o_r:self.o_m], self.rj, p[self.re])
+            if self.nm:
+                acc(t[self.o_m:], sh['mv'].to(self.dev0), (dr * sh['ms'].abs()).to(self.dev0))
             t[0] = f.max() if inf else f.sum()
             col = torch.maximum(col, t) if inf else col + t
         return rows, col * dc
@@ -481,7 +527,7 @@ def lift(op, key, tab, kof, P, W, path, depth0):
     r, c = op.pr.cpu().numpy()[big], op.pc.cpu().numpy()[big]
     np.add.at(n, c, zf[r])
     np.add.at(d, c, 1)
-    y[op.o_u:] = n / np.maximum(d, 1)
+    y[op.o_u:op.o_r] = n / np.maximum(d, 1)                # the mirror words start at 0
     say(f'WARM: depth {depth0} point with eta = {y[0]:.9f}; {int((~hit).sum())} of {len(hit)} vertices have no image')
     return y
 
@@ -554,7 +600,7 @@ def main():
     key = ed['key']
     mul = lift_mu(ed, tab, os.environ['WARM_EDGES'], os.environ['WARM_MU']) if os.environ.get('WARM_MU') and not os.path.exists(os.environ.get('CKPT') or '-') else None
     ed.clear()
-    say(f'LP: {op.N} rows, {op.nv} columns (h {op.nh}, phi {op.np_}, u {op.nu}) on {devs}')
+    say(f'LP: {op.N} rows, {op.nv} columns (h {op.nh}, phi {op.np_}, u {op.nu}, mirror {op.nr} + {op.nm}) on {devs}')
     ck, kw = os.environ.get('CKPT'), {}
     if ck and os.path.exists(ck):
         z = np.load(ck)
@@ -602,7 +648,7 @@ def main():
         at = np.minimum(np.searchsorted(reps, prep), len(reps) - 1)
         phi = np.where((reps[at] == prep) & ~pzero, psgn * res.y[op.o_p:op.o_u][at], 0)
         np.savez(os.environ['SAVE'], upside_down=True, eta=float(res.y[0]), h=res.y[op.o_h:op.o_p].astype(np.float32), key=key, phi=phi.reshape(-1, op.nl), f=F.cpu().numpy(), W=W, mass=mass,
-                 kkt=res.kkt, dual=res.dual_obj, slack=slack)
+                 kkt=res.kkt, dual=res.dual_obj, slack=slack, **(dict(zip(('mirror_entry', 'mirror_var', 'mirror_sign'), op.mirror), mirror_r=res.y[op.o_r:op.o_m]) if op.nr else {}))
     if ck:
         save(ck, res.y, res.mu, dict(iterations=res.iterations, omega=res.omega, kkt=res.kkt, primal=res.primal_obj, dual=res.dual_obj))
 

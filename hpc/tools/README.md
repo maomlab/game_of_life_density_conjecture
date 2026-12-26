@@ -17,6 +17,9 @@ and write below `/scratch/maom_root/maom/$USER/gol-density/runs`; `/tmp` is priv
 | `ext.sh DIR ROUND CLASSES OUTDIR MAXIT ETA0` | the table of a round on a larger window set |
 | `exact0.sh DIR ROUND CLASSES` | exact η = 0 certificate with the table of a round (once its value is 0) |
 | `wloop2.sh NAME TABLE GROW ROUNDS THREADS TOL MAXIT` | splits only, all windows |
+| `letters.sh LOOPDIR ROUND TABLE CLASSES FORBID OUT THREADS MAXIT` | a round solved again with a finer table (`strip_mirror.py TABLE N OUT`: N letters of memory) |
+| `exbound.sh TABLE EDGES CERT OUT CLASSES THREADS` | exact upper bound on a table's value from a saved point |
+| `mloop.sh DIR TABLE0 WARMDIR WARMROUND MIRROR3 GROW ROUNDS THREADS` | split loop on X with the mirror coupling, on CPUs |
 | `after_gplus.sh`, `seq64.sh` | the sequences run on 2026-12-25 |
 | `wtab.py LOG...` | rows and values per round |
 

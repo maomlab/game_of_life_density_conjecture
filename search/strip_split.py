@@ -15,6 +15,7 @@ Repeating this lengthens the memory where it is needed.
 With GROW the splits are ranked by separated mass per added row (counted exactly for each split alone), and stop when the
 estimated number of rows has grown by that fraction or SHARE is reached.  ONLY=keep.npz: split just the orbits that a trial (a generous
 split, solved roughly) showed to be worth their rows (search/strip_split_gain.py).
+LETTERS=n: the new states also know the last n letters (few rows more once the splits are deep: a vertex knows two columns already).
 
 usage: python3 search/strip_split.py EDGES_PREFIX CKPT.npz OUT.npz MAXNEW [SHARE=0.8 of the separable mass] [GROW]
 OUT.npz: tab (K x 16, -1 = reject, state 0 = start), old (the old state under each new one): SKEL_TABLE= of strip_implicit_lp.py."""
@@ -188,6 +189,13 @@ def main():
     old = keys // 3
     ok = T >= 0
     assert (old[T[ok]] == tab[old][ok]).all() and (ok == (tab[old] >= 0)).all()
+    if int(os.environ.get('LETTERS', '0')):                      # every state also remembers the last n letters
+        from strip_mirror import with_letters
+        T, o = with_letters(T, int(os.environ['LETTERS']))
+        say(f"LETTERS {os.environ['LETTERS']}: {len(old)} -> {len(T)} states")
+        old = old[o]
+        ok = T >= 0
+        assert (old[T[ok]] == tab[old][ok]).all() and (ok == (tab[old] >= 0)).all()
     iso(T, T, GS), iso(T, T, GF)                                 # raises if a symmetry is lost
     np.savez_compressed(out, tab=T.astype(np.int32), old=old.astype(np.int32))
     say(f'wrote {out}: {len(T)} states over {len(np.unique(old))}')

@@ -4938,8 +4938,33 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   X leaves the square-root law near 6 M rows. If the ratio stays at 25–40, all windows leave it near 0.2–0.3·10⁹ rows and reach X's 0.00017 (21.5 M) at 0.5–0.9·10⁹: one or two H200s in double precision (125 bytes a row). An extrapolation, not a result. Unit `276` tests it.
 - **X at the end of the day** (2026-12-25; the GPU job ended at 16:32): 0.00017 at 22.18 M rows (round 64, KKT 1.6·10⁻⁵), 0.00014–0.00017 at 22.85 M, 0.00014–0.00016 at 23.54 M (66, KKT 8·10⁻⁵). Falling slowly, not 0. To go on: `hpc/tools/mix.sh $RUNS/local-weak-pruning/X47 0.03 0.35 80 90`
   with `BC=hpc/units/data/Gplus_dualX47.json TOL=5e-6 MAXIT=20000 LOG2CAP=26` (remove the file `stop` first); at 0, `hpc/tools/exact0.sh`.
+- **X, last round** (67): 0.00012–0.00015 at 24.26 M rows (KKT 6.7·10⁻⁵, 20 000 iterations). Not 0.
+- **Letter memory is almost free once the splits are deep, and it pays** (2026-12-25; `with_letters` in `search/strip_mirror.py`, `LETTERS=n` in `search/strip_split.py`). A vertex of the product graph knows the last two columns, so letting every
+  state also know the last n letters multiplies the states but hardly the rows. Rows, and values where solved (numerical; started from the round's own point):
+
+  | table | rows | 3 letters | 4 letters | 5 letters | 6 letters |
+  |---|---|---|---|---|---|
+  | X, round 8 | 0.185 M (0.00881) | 0.191 M (0.00867–0.00868) | 0.235 M (0.00800–0.00803) | 0.388 M | |
+  | X, round 20 | 1.05 M (0.00395) | 0.00378–0.00382 | | | |
+  | X, round 26 | 1.62 M (0.00303) | 1.628 M (0.0027–0.0028, KKT 1.3·10⁻⁴) | 1.70 M (**0.00212–0.00216**, KKT 4.3·10⁻⁵; exact ≤ 0.002236) | 1.94 M | |
+  | X, round 45 | 5.21 M (0.00150) | 5.22 M | 5.34 M (0.00085 / 0.00103, KKT 1.8·10⁻⁴, not converged; exact ≤ 0.00151) | | |
+  | X, round 67 | 24.26 M (0.00012–0.00015) | | 24.58 M | 25.40 M | 27.31 M |
+  | all windows, `mix` round 13 | 23.34 M (0.00387) | 24.02 M | 32.46 M | | |
+  | all windows, `260` round 24 | 284.7 M (0.00111) | | **298.8 M** | 397.6 M | |
+
+  The splitting loop reached 0.0021 on X only at about 3 M rows. **Exact at round 26**: the bound from the potentials is 18755/2²³ = 0.002236 with 4 letters (1.70 M rows) against 105193/2²⁵ = 0.003135 without (1.62 M), 29 % lower. **Not shown at round 45**: the run with 4 letters did not converge on CPUs (8 000 iterations, the two sides not closing, neither of them a bound), and the exact
+  upper bound from its potentials is 25333/2²⁴ = 0.001510, against 12907/2²³ = 0.001539 without the letters (`strip_implicit_cert.py`). The run at round 26 read 0.00212 / 0.00216 at KKT 4.3·10⁻⁵ (8 000 iterations).
+  At round 8, where the letters cost 27 % more rows, they are no better than splits. The splits are ranked by the mass that one more step of memory separates; a likely reading (not tested)
+  is that they miss what only shows after two or more further steps. The gain on all windows has not been measured: an attempt at `mix`'s round 13 (32.5 M rows) was too slow on CPUs. Unit `277` measures it at 284.7 → 298.8 M rows and then goes on splitting
+  (it replaces `276`, which was cancelled before it started); unit `278` tries X with 5 and 6 letters. It is plain memory, so exact certificates and the Lean form need nothing new.
+- **Mirror coupling: a small gain** (2026-12-25; `search/strip_mirror.py`, options `MIRROR`, `MIRROR3` of `search/strip_implicit_lp.py`, off by default). Averaged with its mirror image a pattern reads every word as often as the reversed word, so
+  r(w) − r(reversed w) may be added for every word w. The window coupling contains this for 3 columns. The fakes break it from 4 columns on (total variation between the law of row-pair words and of their reversals, sampling noise in brackets; X, round 44:
+  4 letters 0.005 (0.002), 5: 0.020 (0.003), 6: 0.044 (0.003), 8: 0.110 (0.007)). Whole strips, words of n columns, with the same automaton with and without the terms: X round 8, n = 4: 0.00867–0.00868 → 0.00836–0.00838; n = 5: 0.00800–0.00803 → 0.00749;
+  round 12, n = 4: 0.00607–0.00612 → 0.00599–0.00600. Two parallel split loops: 0.00780 → 0.00755–0.00764 at 0.24 M rows, 0.00722–0.00728 → 0.00685–0.00689 at 0.30 M. So 2–7 %. Round 26: 0.0024–0.0025 with, 0.0027–0.0028 without, both not converged.
+  A first reading of 20 % at round 26 was wrong: most of it came from the 3 letters of memory that the test needs, as the control without the terms showed. Not used for now, since Lean would need a new averaging lemma. Tests: the terms cancel on
+  random words and strips with their mirror images, also for memory of varying length (`tests/test_strip_mirror.py`).
 - **Lean export of density ≤ 0.500595868** (unit `273`, run in the interactive session: 865 s on 9 threads): 113 shards, 2 820 block files, 3.75 GB of source, 643 190 states in the product check. Not kernel-checked yet. Queued for the return of lh2500: `274` (test of the export),
-  `275` (full check, starts only if `274` succeeds), `276` (all windows to 10⁹ rows).
+  `275` (full check, starts only if `274` succeeds), `276` (all windows to 10⁹ rows; later replaced by `277`).
 - **Starting points across window sets** now have a test (`tests/test_strip_warm.py`). It found that without `WARM_EDGES` the point's automaton was rebuilt on the new window set; it is now rebuilt on the point's own. All runs above gave `WARM_EDGES`.
 - **Merging states again would save little**: with φ of `260`'s round 17 rounded to a grid of 0.1 the coarsest automaton that respects it has 270 452 of 338 714 states,
   with 0.03 311 953 (D_6 alone: 34 795). Not pursued.

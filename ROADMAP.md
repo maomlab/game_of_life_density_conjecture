@@ -1055,9 +1055,9 @@ proximity spectrum is short.
     or the relational skeletons of [SG] can only make the same value cheaper to reach. (d) Bounds on the way go to
     Lean when they pay for a kernel check (`271`: 0.501071453, ☑ `period2_density_Bnd5`).
 
-    **Next (2026-12-25, evening; waits for lh2500, which is drained).** (i) `273`–`275`: density ≤ 0.500595868 in Lean (`period2_density_Bnd6`). (ii) `276`: the loop of `260` on to about 1.0·10⁹ rows on one GPU (one, because the two-GPU run `272` hung when a GPU failed). X = G⁺ + 47 classes left the square-root law near
+    **Next (2026-12-25, evening; waits for lh2500, which is drained).** (i) `273`–`275`: density ≤ 0.500595868 in Lean (`period2_density_Bnd6`). (ii) `277` (replaces `276`, cancelled before it started): `260`'s round 24 with four letters of memory in every state, 284.7 → 298.8 M rows, then its loop on to about 1.0·10⁹ rows on one GPU (one, because the two-GPU run `272` hung when a GPU failed). On X, round 26, the same step lowered the exact bound from 0.003135 to 0.002236 for 5 % more rows; at round 45 the CPU run did not converge and shows no gain in exact numbers; on all windows it is not known. X = G⁺ + 47 classes left the square-root law near
     6 M rows and reads 0.00017 at 21.5 M; all windows need 18–41 times X's rows, so the same bend is due between 0.2 and 1·10⁹ rows. **Gate:** if the value at 10⁹ rows is on rows^−0.5 (0.0006) or above, splitting alone does not close the plane at a size that can be certified, and the
-    next ingredient has to treat the outside windows differently. (iii) X itself to 0, then its exact certificate (`hpc/tools/exact0.sh`): the first closed window set with defects. Closed as shortcuts: small steps, trial splits, one-sided memory, carrying X's table to more windows.
+    next ingredient has to treat the outside windows differently. (iii) `278`: X itself to 0 with five and six letters of memory (25.4 and 27.3 M rows, from round 67's 0.00012–0.00015), then its exact certificate (`hpc/tools/exact0.sh`): the first closed window set with defects. Closed as shortcuts: small steps, trial splits, one-sided memory, carrying X's table to more windows. In reserve: the mirror coupling (2–7 %, needs a new lemma in Lean).
 
     **Earlier order (2026-12-24, evening).** (a) `221`, `225`: G⁺ at depth 4 with its own cascade is 0 in floating point, alone and
     as a sea among all windows (☑; an exact certificate is still to be made). (b) `222`, `224`: does the all-window value stay
@@ -1151,6 +1151,10 @@ or a session that the user has allowed to manage jobs does (`--submit`; since 20
 | `260`'s round 20, Lean form (run in the interactive session, no unit; files in `$RUNS/keep/g12r20`) | ✓ **η ≤ 3003/2²¹ = 0.001431942, density ≤ 0.500715971**, exact, checked independently (56 196 287 vertices, 769 539 675 steps) | superseded by round 24 |
 | `260`'s round 24, Lean form (interactive session; files in `$RUNS/keep/g12r24`) | ✓ **η ≤ 9997/2²³ = 0.001191735, density ≤ 0.500595868**, exact, checked independently (85 562 297 vertices, 1 205 933 207 steps) | the next Lean theorem: units `273` (export), `274`, `275` (kernel check; wait for the node) |
 | `272_strip_split_grow30` | ✗ no result: one of its two GPUs failed ("GPU requires reset") two minutes after the start; redo when the node is back | `260`'s loop with 30 % more rows per round, two GPUs |
+| `273_strip_lean_export_Bnd6`, `274_lean_test_Bnd6`, `275_lean_all_Bnd6` | export ☑ (2 820 block files); test and kernel check queued, wait for lh2500 | the Lean theorem `period2_density_Bnd6`, density ≤ 0.500595868 |
+| `276_strip_split_grow20` | ✗ cancelled before it started, replaced by `277` | `260`'s loop to 10⁹ rows |
+| `277_strip_split_letters4` | queued, waits for lh2500 | four letters of memory in every state (+4.9 % rows), then `276`'s loop: the gain on all windows; is the value at 10⁹ rows clearly below 0.0006? |
+| `278_strip_X47_letters` | queued, waits for lh2500 | X with 5 and 6 letters of memory, then small splits: does X reach 0? |
 | `261_strip_split_d4_grow8` | ✗ stopped: 0.00424 at 131 M rows | the same from the depth-4 cascade: worse at three times the rows |
 | `262_strip_active_test` | first test unbounded, second correct but slower than the full solve | solving on active rows (`strip_active_lp.py`); not used |
 | `263_strip_active_refine`, `265_…_full_check2` | restricted value 0 after 7 rounds, **no evidence**: round 5's potentials hold on all rows only at η ≈ 0.154 | splitting on 6 M active rows; lower bounds only |
