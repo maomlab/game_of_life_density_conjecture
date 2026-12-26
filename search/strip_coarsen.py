@@ -8,6 +8,7 @@ Families are merged whole, those with the least I per state saved first, until t
 symmetries carry families to families with the same I, so they survive.  Merging can make further rows equal: ROUNDS passes.
 
 usage: strip_coarsen.py TABLE.npz CERT.npz OUT.npz KEEP [ROUNDS=1]      (KEEP=0.9: the merged families hold at most 10 % of the sum of I)
+TABLE_FORBID=w TABLE_WORDS='dir/split*.npz ...' (as for strip_bf_implicit.py): merge only states over the same state of D_w x the words, which the independent checker and the Lean export need.
 OUT.npz: tab, old (the state itself: the warm start is the carried point below), fine (new state of each state of TABLE), phi and pmass of the merged states
 
 With CARRY="EDGES CKPT NEW_EDGES NEW_CERT NEW_CKPT" the solved point goes along, as if the new table had been solved: NEW_EDGES is built (csrc/implicit_orbits.c, needs
@@ -26,8 +27,10 @@ GS, GF = letter_perms(16)
 TINY = 1e-15                                      # where the dual has no mass the plain mean decides
 
 
-def families(T):
-    """Number of the class of equal rows per state (state 0 alone in its class)."""
+def families(T, over=None):
+    """Number of the class of equal rows per state (state 0 alone in its class); with over: of equal rows and equal over."""
+    if over is not None:
+        T = np.concatenate([T, over[:, None]], axis=1)
     v = np.ascontiguousarray(T.astype(np.int32)).view(np.dtype((np.void, 4 * T.shape[1]))).ravel()
     _, f = np.unique(v, return_inverse=True)
     f = f.ravel().astype(np.int64) + 1
@@ -72,9 +75,17 @@ def main():
     M = M + M[ss][:, GS]
     M = (M + M[sv][:, GF]) / 4
     M /= M.sum()
-    at, budget, spent = np.arange(K), None, 0.0
+    at, budget, spent, over = np.arange(K), None, 0.0, None
+    if os.environ.get('TABLE_FORBID'):
+        import strip_bf_implicit as B
+        from gol_density import strips as S
+        from strip_forbid import forbid_factor
+        F = np.asarray(S.skeleton_table(forbid_factor(int(os.environ['TABLE_FORBID'])))).astype(np.int64)
+        F = B.with_word_list(F, os.environ['TABLE_WORDS']) if os.environ.get('TABLE_WORDS') else F
+        over = B.table_over(T, F)[0]
+        say(f'the table lies over {len(F)} states of D_{os.environ["TABLE_FORBID"]} with the words; only states over the same one are merged')
     for r in range(rounds):
-        f = families(T)
+        f = families(T, over)
         n = np.bincount(f)
         I = importance(f, phi, M)
         many = n > 1
@@ -83,7 +94,7 @@ def main():
         key = np.where(many, np.round(I / np.maximum(n - 1, 1), 15), np.inf)      # equal for images of a family up to rounding: ties are taken together below
         o = np.argsort(key, kind='stable')[:int(many.sum())]
         cum = np.cumsum(I[o])
-        m = int(np.searchsorted(cum, budget - spent, side='right'))
+        m = int(np.searchsorted(cum, budget * (r + 1) / rounds - spent, side='right'))      # each pass may use its part and what is left of the earlier ones
         cut = key[o[m - 1]] * (1 + 1e-9) if m else -1.0
         take = many & (key <= cut)
         # whole orbits only: a family is merged when all its images are
@@ -107,6 +118,7 @@ def main():
         M2 = np.stack([np.bincount(new, M[:, g], k2) for g in range(16)], axis=1)
         phi = np.stack([np.bincount(new, (M[:, g] + TINY) * phi[:, g], k2) / np.bincount(new, M[:, g] + TINY, k2) for g in range(16)], axis=1)
         T, M, at = T2, M2, new[at]
+        over = over[order] if over is not None else None
         ss, sv = iso(T, T, GS), iso(T, T, GF)
         ss, sv = np.where(ss < 0, np.arange(k2), ss), np.where(sv < 0, np.arange(k2), sv)
     np.savez_compressed(sys.argv[3], tab=T.astype(np.int32), old=np.arange(len(T), dtype=np.int32), fine=at.astype(np.int32), phi=phi.astype(np.float32), pmass=M.astype(np.float32),

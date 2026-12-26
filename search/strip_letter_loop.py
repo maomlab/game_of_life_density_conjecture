@@ -7,7 +7,7 @@ SEED holds a finished round: split.npz, cert.npz, ckpt.npz and edges.{c,deg,dst,
 states for locality (strip_table_local.py; LOCAL=0: not), solve from the last point.  A round whose cert_r*.npz exists is not run again; a solve that was cut off goes on from its checkpoint.  Edges and checkpoints older than two
 rounds are removed (KEEP_ALL=1: kept).
 MERGE=x (2026-12-26, needs FAST=1): every solved round is merged (search/strip_coarsen.py) giving up the share x of what its memory is used for, and the next round splits the merged table,
-from the merged point.  LPERIOD=p: the letters are given back to all states only in every p-th round (1: always).  Stops at eta <= ETA_STOP, above MAXROWS, or when DIR/stop exists.
+from the merged point; MERGE_PASSES=8.  LPERIOD=p: the letters are given back to all states only in every p-th round (1: always).  Stops at eta <= ETA_STOP, above MAXROWS, or when DIR/stop exists.
 """
 import fcntl, glob, os, re, subprocess, sys
 import numpy as np
@@ -42,7 +42,7 @@ def main(D, seed, rounds):
             return f
         g = f"{D}/mcert_r{q}.npz", f"{D}/mckpt_r{q}.npz", f"{D}/medges_r{q}"
         if not os.path.exists(f"{D}/merged{q}.npz"):
-            run([py, 'search/strip_coarsen.py', f"{D}/split{q}.npz", f[0], f"{D}/tmp_merged{q}.npz", repr(1 - share_m), '3'], {'CARRY': ' '.join((f[2], f[1], g[2], g[0], g[1]))}, f"r{q} merge", "round|merged|wrote|image|multipliers|Error")
+            run([py, 'search/strip_coarsen.py', f"{D}/split{q}.npz", f[0], f"{D}/tmp_merged{q}.npz", repr(1 - share_m), E.get('MERGE_PASSES', '8')], {'CARRY': ' '.join((f[2], f[1], g[2], g[0], g[1]))}, f"r{q} merge", "round|merged|wrote|image|multipliers|Error")
             os.replace(f"{D}/tmp_merged{q}.npz", f"{D}/merged{q}.npz")
         return g
     for r in range(1, rounds + 1):

@@ -139,12 +139,12 @@ def cpl_window_weights(z, W, D):
 def with_word_list(F, pattern):
     """F x "none of these words", for tables of the loops with chosen forbidden words (search/strip_words.py); states without a future removed.
 
-    pattern: glob of the loop's split*.npz (their field words).  Every word is checked here by strip_table_genuine.ends (a search written
+    pattern: globs, separated by blanks, of the loops' split*.npz (their field words).  Every word is checked here by strip_table_genuine.ends (a search written
     apart from the one that chose it): on one side of the row pair it has no 1, 2 or 3 further rows, so no configuration reads it."""
     import glob
     from multiprocessing import Pool
     from strip_words_recheck import flip, dead_end
-    words = {tuple(int(g) for g in w if g >= 0) for f in glob.glob(pattern) for z in [np.load(f)] if 'words' in z.files for w in z['words']}
+    words = {tuple(int(g) for g in w if g >= 0) for q in pattern.split() for f in glob.glob(q) for z in [np.load(f)] if 'words' in z.files for w in z['words']}
     words = sorted(w for w in words if w)
     reps = sorted({min(w, flip(w)) for w in words})
     with Pool(int(os.environ.get('OMP_NUM_THREADS', '4'))) as p:
@@ -175,6 +175,25 @@ def with_word_list(F, pattern):
         T = N
     print(f'{len(words)} forbidden words, each checked again: {len(T)} states with D_w, {int(dead.sum())} without a future', flush=True)
     return T
+
+
+def table_over(tab, F):
+    """The state of F under every state of tab, and the number of states reached; tab must refine F and reject exactly what F rejects."""
+    over, todo, nchk = np.full(len(tab), -1, dtype=np.int64), np.array([0]), 0
+    over[0] = 0
+    while len(todo):
+        n_, f_ = tab[todo], F[over[todo]]
+        live = (n_ >= 0).any(axis=1)                     # a row of -1 only: a numbered state no strip reaches, or a dead end
+        assert ((n_ >= 0) | (f_ < 0))[live].all(), 'the table rejects a word that D_w allows'
+        assert (live | (f_ < 0).all(axis=1)).all(), 'a reachable state without successors'
+        q_, r_ = n_[n_ >= 0], f_[n_ >= 0]
+        assert (r_ >= 0).all(), 'the table allows a word that D_w forbids'
+        new_ = over[q_] < 0
+        over[q_[new_]] = r_[new_]
+        assert (over[q_] == r_).all(), 'the table does not refine D_w'
+        nchk += len(todo)
+        todo = np.unique(q_[new_])
+    return over, nchk
 
 
 def main():
@@ -226,20 +245,7 @@ def main():
             F = np.asarray(S.skeleton_table(forbid_factor(int(os.environ['FORBID'])))).astype(np.int64)
         if os.environ.get('TABLE_WORDS'):
             F = with_word_list(F, os.environ['TABLE_WORDS'])
-        over, todo, nchk = np.full(len(tab), -1, dtype=np.int64), np.array([0]), 0
-        over[0] = 0
-        while len(todo):
-            n_, f_ = tab[todo], F[over[todo]]
-            live = (n_ >= 0).any(axis=1)                     # a row of -1 only: a numbered state no strip reaches, or a dead end
-            assert ((n_ >= 0) | (f_ < 0))[live].all(), 'the table rejects a word that D_w allows'
-            assert (live | (f_ < 0).all(axis=1)).all(), 'a reachable state without successors'
-            q_, r_ = n_[n_ >= 0], f_[n_ >= 0]
-            assert (r_ >= 0).all(), 'the table allows a word that D_w forbids'
-            new_ = over[q_] < 0
-            over[q_[new_]] = r_[new_]
-            assert (over[q_] == r_).all(), 'the table does not refine D_w'
-            nchk += len(todo)
-            todo = np.unique(q_[new_])
+        over, nchk = table_over(tab, F)
         print(f'SKEL_TABLE: {len(tab)} states, {nchk} reachable; it refines D_{os.environ.get("FORBID", "-")}{" x the words" if os.environ.get("TABLE_WORDS") else ""} and rejects exactly what that rejects', flush=True)
         sk = None
     elif os.environ.get('CASCADE_CLASSES'):

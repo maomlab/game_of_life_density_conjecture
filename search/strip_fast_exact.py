@@ -2,7 +2,7 @@
 
 The route of search/strip_group_cert.py with EPS3 (centre LP, tight rows, exact solution on them), with other means:
   phase 1  (skipped at first if WARM is given and PHASE1=0; on X, round 38, 4 096 iterations left the candidate rows as they were) the centre LP, minimize sum max(r, -EPS) over the residuals r <= 0 at eta = 0, on all rows by the CUDA sweep of search/strip_fast_lp.py;
-  phase 2  the same with EPS2 on the rows with slack < THETA EPS alone (a sparse matrix, gol_density.pdhg), to KKT TOL2; rows that its point violates or
+  phase 2  the same with EPS2 on the rows with slack < THETA EPS alone (a sparse matrix, gol_density.pdhg), to KKT TOL2A, or TOL2 if the split into tight and slack rows is not clean then; rows that its point violates or
            nearly touches join and it is solved again.  At the optimum the implicit equalities T have slack 0 and all other rows slack EPS2;
   phase 3  T as integer equations in h (vertex orbits), phi (signed orbits of (state, letter)) and f (window orbits, the smallest one of every class
            expressed by the others), solved exactly by csrc/tight_solve.cpp: free unknowns at their value rounded to 2^-LOG2Q, the others by back substitution;
@@ -11,7 +11,7 @@ The route of search/strip_group_cert.py with EPS3 (centre LP, tight rows, exact 
 Phases 1 to 3 are heuristics as far as the proof goes: only phase 4 counts.
 
 usage: BASE_CLASSES= SKEL_CLASSES= SKEL_TABLE= EDGES=prefix WARM=point.npz (SAVE= of strip_implicit_lp.py on the same table) FORBID= python3 search/strip_fast_exact.py OUT_PREFIX
-env EPS=1e-4 EPS2=1e-5 THETA=100 MAXCAND=2.5e7 N1=8192 TOL2=1e-9 MAXIT2=500000 LOG2Q=26 ROUNDS=6"""
+env EPS=1e-4 EPS2=1e-5 THETA=100 MAXCAND=2.5e7 N1=8192 TOL2A=1e-6 TOL2=1e-9 MAXIT2=500000 LOG2Q=26 ROUNDS=6"""
 import os
 import subprocess
 import sys
@@ -173,17 +173,22 @@ def main():
             A2 = A[:, cols].astype(np.float64).tocsr()
             o2 = pdhg.SparseOperator(A2, rhs.astype(np.float64), np.zeros(len(cols)), device='cuda:0')
             o2.row_eps = eps2
-            r2 = pdhg.solve_operator(o2, tol=tol2, max_iter=maxit2, y0=x[cols], log=lambda m: say('phase 2' + m), log_every=120.0)
-            del o2
+            y2, mu2, kw = x[cols], None, {}
+            for t_ in sorted({max(tol2, float(E.get('TOL2A', '1e-6'))), tol2}, reverse=True):       # the dual's last digits do not matter once the split into tight and slack is clean
+                r2 = pdhg.solve_operator(o2, tol=t_, max_iter=maxit2, y0=y2, mu0=mu2, log=lambda m: say('phase 2' + m), log_every=120.0, **kw)
+                y2, mu2, kw = r2.y, r2.mu, dict(omega0=r2.omega, it0=r2.iterations, eta0=r2.eta)
+                sl = rhs - A2 @ r2.y
+                if not ((sl > eps2 / 10) & (sl < 0.99 * eps2)).any() and float(np.abs(sl[sl < eps2 / 2]).max()) < 1e-4 * eps2:
+                    break
+            del o2, mu2
             x[cols] = r2.y
-            sl = rhs - A2 @ r2.y
             tight = cand[sl < eps2 / 2]
             r = op.residuals(to_lp(x))
             off = r.clone()
             off[torch.as_tensor(tight, device=op.dev)] = -1
             say(f'phase 2, round {rnd}: {r2.iterations} iterations, KKT {r2.kkt:.2e} on {len(cand)} rows (+{len(add)}) x {len(cols)} columns; T {len(tight)} rows, '
                 f'between {int(((sl > eps2 / 10) & (sl < 0.99 * eps2)).sum())}; on all rows: |T residual| {float(np.abs(sl[sl < eps2 / 2]).max()):.1e}, largest residual off T {float(off.max()) / eps2:.3f} EPS2')
-            good = r2.kkt < 1e-7 and float(off.max()) < -0.9 * eps2
+            good = r2.kkt < 1e-5 and float(np.abs(sl[sl < eps2 / 2]).max()) < 1e-3 * eps2 and float(off.max()) < -0.9 * eps2
             new, th = near(r)
             del r, off
             if good:
