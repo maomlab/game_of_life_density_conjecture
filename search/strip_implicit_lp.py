@@ -700,9 +700,11 @@ def main():
         slack = min(float((b - r).min()) for b, r in zip(op.b, op.A(y)))
         mass = op.window_mass([torch.as_tensor(res.mu[s['a']:s['b']], dtype=op.dtype, device=s['dev']) for s in op.shards]).cpu().numpy()
     ct = pairwin.canon_table()
-    sets = {n: np.unique(ct[read_classes(os.path.join(ROOT, 'hpc/units/data', n + '.json'))]) for n in ('S69_classes', 'Gplus_135_classes')}
+    # the classes themselves: read_classes gives every window with ALL_PERIODS=1 (2026-12-26: the printed shares were all "the 69" there)
+    sets = {n: np.unique(np.array([int(r) for r in json.load(open(os.path.join(ROOT, 'hpc/units/data', n + '.json')))])) for n in ('S69_classes', 'Gplus_135_classes')}
     cl = ct[W]
-    in69, inG = np.isin(cl, sets['S69_classes']), np.isin(cl, sets['Gplus_135_classes'])
+    adm = pairwin.admissible_table()[W]                    # with ALL_PERIODS=1 also windows that period 2 forbids; they count as outside
+    in69, inG = np.isin(cl, sets['S69_classes']) & adm, np.isin(cl, sets['Gplus_135_classes']) & adm
     say(f'worst row violation {-slack:.2e}; dual mass: the 69 {mass[in69].sum():.4f}, G+ minus them {mass[inG & ~in69].sum():.4f}, '
         f'outside {mass[~inG].sum():.4f}')
     if os.environ.get('SAVE'):
