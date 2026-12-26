@@ -5,7 +5,9 @@ usage: strip_letter_loop.py DIR SEED ROUNDS     (env BASE_CLASSES, SKEL_CLASSES,
 SEED holds a finished round: split.npz, cert.npz, ckpt.npz and edges.{c,deg,dst,key,meta,sig,tab,wl,done}.  Round r: split where the dual breaks the flip
 (GROW), give every state the last n letters (LSCHED="rows:n ...", by the rows of the round before), forbid the words of the dual (SHARE, MAXWORDS), number the
 states for locality (strip_table_local.py; LOCAL=0: not), solve from the last point.  A round whose cert_r*.npz exists is not run again; a solve that was cut off goes on from its checkpoint.  Edges and checkpoints older than two
-rounds are removed (KEEP_ALL=1: kept).  Stops at eta <= ETA_STOP, above MAXROWS, or when DIR/stop exists.
+rounds are removed (KEEP_ALL=1: kept).
+MERGE=x (2026-12-26, needs FAST=1): every solved round is merged (search/strip_coarsen.py) giving up the share x of what its memory is used for, and the next round splits the merged table,
+from the merged point.  LPERIOD=p: the letters are given back to all states only in every p-th round (1: always).  Stops at eta <= ETA_STOP, above MAXROWS, or when DIR/stop exists.
 """
 import fcntl, glob, os, re, subprocess, sys
 import numpy as np
@@ -31,22 +33,34 @@ def main(D, seed, rounds):
     sched = [tuple(map(int, x.split(':'))) for x in E.get('LSCHED', '0:4').split()]
     py = sys.executable
     at = lambda kind, r: (f"{seed}/{kind}" if r == 0 else f"{D}/{kind}_r{r}")
+    share_m, period = float(E.get('MERGE', '0')), int(E.get('LPERIOD', '1'))
+
+    def base(q):
+        """cert, ckpt and edges that round q + 1 starts from: round q, merged if MERGE is set."""
+        f = at('cert', q) + '.npz', at('ckpt', q) + '.npz', at('edges', q)
+        if not share_m or q == 0:
+            return f
+        g = f"{D}/mcert_r{q}.npz", f"{D}/mckpt_r{q}.npz", f"{D}/medges_r{q}"
+        if not os.path.exists(f"{D}/merged{q}.npz"):
+            run([py, 'search/strip_coarsen.py', f"{D}/split{q}.npz", f[0], f"{D}/tmp_merged{q}.npz", repr(1 - share_m), '3'], {'CARRY': ' '.join((f[2], f[1], g[2], g[0], g[1]))}, f"r{q} merge", "round|merged|wrote|image|multipliers|Error")
+            os.replace(f"{D}/tmp_merged{q}.npz", f"{D}/merged{q}.npz")
+        return g
     for r in range(1, rounds + 1):
         q = r - 1
         cert, ck, ed = at('cert', r) + '.npz', at('ckpt', r) + '.npz', at('edges', r)
-        pc, pk, pe = at('cert', q) + '.npz', at('ckpt', q) + '.npz', at('edges', q)
         if os.path.exists(cert) and os.path.exists(ck):
             continue
         if os.path.exists(f"{D}/stop"):
             print("stopped by file", flush=True)
             return
+        pc, pk, pe = base(q)
         rows = int(np.fromfile(pe + '.meta', dtype=np.int64)[1])
         eta = float(np.load(pc)['eta']) if 'eta' in np.load(pc).files else None
         print(f"r{r}: after {rows} rows, eta {eta}", flush=True)
         if rows > int(float(E.get('MAXROWS', '9e8'))) or (eta is not None and eta <= float(E.get('ETA_STOP', '1e-6'))):
             print("done: value or size reached", flush=True)
             return
-        n = max((k for m, k in sched if rows >= m), default=0)
+        n = max((k for m, k in sched if rows >= m), default=0) if (r - 1) % period == 0 else 0
         table = f"{D}/split{r}.npz"
         if not os.path.exists(table):
             run([py, 'search/strip_split.py', pe, pk, f"{D}/s{r}.npz", '10000000', '0.99', grow], {'LETTERS': str(n)}, f"r{r} split", "flip defect|splitting|LETTER|Error")
@@ -68,7 +82,7 @@ def main(D, seed, rounds):
         if not os.path.exists(cert):
             sys.exit(f"r{r}: the solve left no point")
         if E.get('KEEP_ALL') != '1' and r > 2:
-            for f in glob.glob(f"{D}/edges_r{r - 2}.*") + [f"{D}/ckpt_r{r - 2}.npz"]:
+            for f in glob.glob(f"{D}/edges_r{r - 2}.*") + glob.glob(f"{D}/medges_r{r - 2}.*") + [f"{D}/ckpt_r{r - 2}.npz", f"{D}/mckpt_r{r - 2}.npz"]:
                 if os.path.exists(f):
                     os.remove(f)
     print("finished", flush=True)

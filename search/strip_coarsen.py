@@ -8,7 +8,13 @@ Families are merged whole, those with the least I per state saved first, until t
 symmetries carry families to families with the same I, so they survive.  Merging can make further rows equal: ROUNDS passes.
 
 usage: strip_coarsen.py TABLE.npz CERT.npz OUT.npz KEEP [ROUNDS=1]      (KEEP=0.9: the merged families hold at most 10 % of the sum of I)
-OUT.npz: tab, old (a state of the table under TABLE per new state, as strip_split.py: the warm start is the round before), fine (new state of each old one)"""
+OUT.npz: tab, old (the state itself: the warm start is the carried point below), fine (new state of each state of TABLE), phi and pmass of the merged states
+
+With CARRY="EDGES CKPT NEW_EDGES NEW_CERT NEW_CKPT" the solved point goes along, as if the new table had been solved: NEW_EDGES is built (csrc/implicit_orbits.c, needs
+BASE_CLASSES and SKEL_CLASSES), the multipliers of the merged rows are added up (exact: every constraint of the merged LP is a sum of constraints of the old one), h is the
+smallest over the merged vertices (every row stays satisfied as far as the members' phi agree).  Then strip_implicit_lp.py with WARM=NEW_CERT:1 WARM_EDGES=NEW_EDGES
+WARM_MU=NEW_CKPT LIFT_STEPS=0, or strip_letter_loop.py with these files as its seed."""
+import os
 import sys
 import time
 
@@ -17,6 +23,7 @@ import numpy as np
 from strip_marked import letter_perms, iso
 
 GS, GF = letter_perms(16)
+TINY = 1e-15                                      # where the dual has no mass the plain mean decides
 
 
 def families(T):
@@ -32,8 +39,8 @@ def importance(f, phi, M):
     n = int(f.max()) + 1
     out = np.zeros(n)
     for g in range(16):
-        w = np.bincount(f, M[:, g], n)
-        mean = np.bincount(f, M[:, g] * phi[:, g], n) / np.maximum(w, 1e-300)
+        m = M[:, g] + TINY
+        mean = np.bincount(f, m * phi[:, g], n) / np.bincount(f, m, n)
         out += np.bincount(f, M[:, g] * np.abs(phi[:, g] - mean[f]), n)
     return out
 
@@ -98,15 +105,71 @@ def main():
         # phi and mass of the merged states, to judge the next pass
         k2 = len(T2)
         M2 = np.stack([np.bincount(new, M[:, g], k2) for g in range(16)], axis=1)
-        phi = np.stack([np.bincount(new, M[:, g] * phi[:, g], k2) for g in range(16)], axis=1) / np.maximum(M2, 1e-300)
+        phi = np.stack([np.bincount(new, (M[:, g] + TINY) * phi[:, g], k2) / np.bincount(new, M[:, g] + TINY, k2) for g in range(16)], axis=1)
         T, M, at = T2, M2, new[at]
         ss, sv = iso(T, T, GS), iso(T, T, GF)
         ss, sv = np.where(ss < 0, np.arange(k2), ss), np.where(sv < 0, np.arange(k2), sv)
-    rep = np.zeros(len(T), dtype=np.int64)
-    rep[at[::-1]] = np.arange(K)[::-1]
-    old = z['old'][rep] if 'old' in z.files else rep
-    np.savez_compressed(sys.argv[3], tab=T.astype(np.int32), old=old.astype(np.int32), fine=at.astype(np.int32), **{q: z[q] for q in z.files if q.startswith('words')})
+    np.savez_compressed(sys.argv[3], tab=T.astype(np.int32), old=np.arange(len(T), dtype=np.int32), fine=at.astype(np.int32), phi=phi.astype(np.float32), pmass=M.astype(np.float32),
+                        **{q: z[q] for q in z.files if q.startswith('words')})
     say(f'wrote {sys.argv[3]}: {K} -> {len(T)} states, {spent:.2e} of the importance given up')
+    if os.environ.get('CARRY'):
+        carry(T, at, phi, M, c, *os.environ['CARRY'].split(), say)
+
+
+def carry(T, at, phi, M, c, pre, ck, new_pre, new_cert, new_ck, say):
+    import strip_implicit_lp as L
+    import strip_sym as SY
+    W = L.read_classes(os.environ['BASE_CLASSES'])
+    ed = L.edges(W, T, new_pre)
+    k0, sig = ed['key'].astype(np.int64), np.fromfile(new_pre + '.sig', dtype=np.int32).astype(np.int64)
+    first = np.concatenate([[0], np.cumsum(ed['deg'], dtype=np.int64)])
+    say(f'merged table: {len(k0)} vertices, {len(ed["c"])} rows')
+    q = np.fromfile(pre + '.key', dtype=np.uint64).astype(np.int64)
+    X = np.int64(0x1FFFFFF)
+    a, b, k, r = q >> 56, (q >> 50) & 63, at[(q >> 25) & X], at[q & X]
+    cs, cf = np.array([SY.swap_col(d) for d in range(64)]), np.array([SY.flip_col(d) for d in range(64)])
+    mk = lambda a, b, k, kk: (a << 56) | (b << 50) | (k << 25) | kk   # noqa: E731
+    kc, el = mk(a, b, k, r), np.zeros(len(q), dtype=np.int8)       # the canonical image and the symmetry that leads to it
+    for e, im in enumerate((mk(cs[a], cs[b], sig[k], sig[r]), mk(cf[a], cf[b], r, k), mk(cs[cf[a]], cs[cf[b]], sig[r], sig[k])), 1):
+        el[im < kc] = e
+        kc = np.minimum(kc, im)
+    del a, b, k, r, q
+    i = np.searchsorted(k0, kc)
+    assert (k0[np.minimum(i, len(k0) - 1)] == kc).all(), 'a vertex has no image'
+    deg = np.fromfile(pre + '.deg', dtype=np.uint8)
+    src = np.repeat(np.arange(len(i), dtype=np.int32), deg)
+    cc = np.stack([np.arange(64), cs, cf, cs[cf]]).astype(np.uint8)[el[src], np.fromfile(pre + '.c', dtype=np.uint8)]
+    # the row (image vertex, image letter); at a vertex with symmetries of its own the letter may be listed by another image
+    ek = np.repeat(np.arange(len(k0), dtype=np.int64), ed['deg']) * 64 + ed['c']
+    assert (np.diff(ek) > 0).all()
+    at_ = i[src] * 64 + cc
+    j = np.minimum(np.searchsorted(ek, at_), len(ek) - 1)
+    bad = np.flatnonzero(ek[j] != at_)
+    for lp in (cs, cf, cs[cf]):                                     # tried in turn; right only for symmetries that keep the vertex, which the search itself tells
+        if not len(bad):
+            break
+        v = i[src[bad]]
+        kq = k0[v]
+        A, B, Kk, Kr = kq >> 56, (kq >> 50) & 63, (kq >> 25) & X, kq & X
+        im = mk(cs[A], cs[B], sig[Kk], sig[Kr]) if lp is cs else mk(cf[A], cf[B], Kr, Kk) if lp is cf else mk(cs[cf[A]], cs[cf[B]], sig[Kr], sig[Kk])
+        t = v * 64 + lp[cc[bad]]
+        jj = np.minimum(np.searchsorted(ek, t), len(ek) - 1)
+        ok = (im == kq) & (ek[jj] == t)
+        j[bad[ok]] = jj[ok]
+        bad = bad[~ok]
+    zc = np.load(ck)
+    mu = np.maximum(zc['mu'], 0).astype(np.float64)
+    say(f'{len(bad)} rows without an image, mass {mu[bad].sum():.2e}')
+    mu[bad] = 0
+    m2 = np.bincount(j, mu, len(ek))
+    h = np.full(len(k0), np.inf)
+    np.minimum.at(h, i, c['h'].astype(np.float64))
+    lost = ~np.isfinite(h)
+    h[lost] = c['h'].min()
+    net = np.bincount(np.repeat(np.arange(len(k0)), ed['deg']), m2, len(k0)) - np.bincount(ed['dst'], m2, len(k0))
+    say(f'multipliers: {mu.sum():.6f} on {int((mu > 0).sum())} rows -> {m2.sum():.6f} on {int((m2 > 0).sum())}; largest imbalance at a vertex {np.abs(net).max():.1e}; {int(lost.sum())} vertices are new')
+    np.savez(new_cert, upside_down=True, eta=c['eta'], h=h.astype(np.float32), key=ed['key'], phi=phi.astype(np.float32), f=c['f'], W=c['W'], pmass=M.astype(np.float32))
+    np.savez(new_ck, y=np.zeros(0), mu=m2.astype(np.float32), **{x: zc[x] for x in ('iterations', 'omega', 'kkt', 'primal', 'dual')})
 
 
 if __name__ == '__main__':
