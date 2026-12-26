@@ -1,0 +1,26 @@
+7182 forbidden words, each checked again: 22831 states with D_w, 138 without a future
+SKEL_TABLE: 1736779 states, 1736779 reachable; it refines D_4 x the words and rejects exactly what that rejects
+3103 classes, 44919 windows, depth 1, K 1736779, D 67108864 (34s)
+coupled: per-window weights on 44919 windows (eta 16105/67108864, coupling ['rot', 'flip'])
+per-window weights from (temporary file)
+K 1736779, D 67108864, bonus scale 0; table 536870912 slots (6.4 GB)
+  expanded 16777216 of 39692539 vertices (23s)
+  expanded 33554432 of 60363465 vertices (59s)
+  expanded 50331648 of 78789879 vertices (81s)
+  expanded 67108864 of 95878413 vertices (101s)
+  expanded 83886080 of 111303009 vertices (120s)
+  expanded 100663296 of 125751348 vertices (139s)
+  expanded 117440512 of 139335771 vertices (159s)
+  expanded 134217728 of 152646611 vertices (178s)
+  expanded 150994944 of 164807172 vertices (194s)
+  expanded 167772160 of 176851787 vertices (210s)
+  expanded 184549376 of 187992062 vertices (225s)
+reachable: 193433401 vertices, 2848570703 step edges (233s)
+vertices 193433401 step_edges 2848570703
+start from 190688308 of 190688308 given potentials, the others at -4397787456 (241s)
+  sweep 1: 11859841 relaxations, max h 104056397 (303s)
+  sweep 2: 365749 relaxations, max h -4046903509 (381s)
+  sweep 3: 146392 relaxations, max h -3997960893 (489s)
+fixed point after 12 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [-4397787456, 104056397]) (1204s)
+CERTIFIED sweeps 12
+implicit_bf exit 0 (1265s)
