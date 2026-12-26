@@ -1,0 +1,28 @@
+44919 windows, depth 1: K 1372236 (4s)
+36290468 vertex orbits, 557951896 rows (7s)
+LP: 557951896 rows, 40171331 columns (h 36290468, phi 3869389, u 11473, mirror 0 + 0) on ['cuda:0'] (21s)
+resuming at iteration 12992, kkt 1.50e-05 (32s)
+  rows: slack < 0.05: 63659408 of 557951896 in the LP (0.114), 24751239 vertices, 2921331 phi columns; 6.6 GB  31s
+  rows: after 15492 iterations not converged; worst violation 5.41e-04 inside, 6.77e-03 on all rows; norm 8.34e-03, 1.07e-02  64s
+  rows: slack < 0.05: 63659695 of 557951896 in the LP (0.114), 24751290 vertices, 2921331 phi columns; 6.6 GB  83s
+  rows: after 20492 iterations not converged; worst violation 4.78e-04 inside, 2.08e-02 on all rows; norm 7.20e-03, 6.51e-02  145s
+  rows: slack < 0.05: 63672751 of 557951896 in the LP (0.114), 24753698 vertices, 2921482 phi columns; 6.6 GB  165s
+  halpern it   25792  kkt 4.51e-06  primal -0.000009212  dual -0.000013719  pres 6.5e-03 dres 6.5e-06  eta 1.08e+00 omega 4.84e-05  restarts 0  0.0115s/it  63s
+  rows: after 30492 iterations not converged; worst violation 5.07e-04 inside, 2.49e-02 on all rows; norm 6.11e-03, 1.18e-01  286s
+  rows: slack < 0.05: 63738627 of 557951896 in the LP (0.114), 24766726 vertices, 2922238 phi columns; 6.6 GB  305s
+  halpern it   35712  kkt 7.89e-06  primal -0.000009022  dual -0.000016913  pres 5.8e-03 dres 4.2e-06  eta 1.08e+00 omega 6.57e-05  restarts 1  0.0115s/it  62s
+  halpern it   41024  kkt 5.51e-06  primal -0.000008407  dual -0.000013922  pres 5.5e-03 dres 3.7e-06  eta 1.08e+00 omega 6.57e-05  restarts 1  0.0114s/it  123s
+  halpern it   46336  kkt 2.62e-06  primal -0.000007724  dual -0.000010339  pres 5.2e-03 dres 2.8e-06  eta 1.08e+00 omega 6.57e-05  restarts 1  0.0114s/it  183s
+  rows: after 50492 iterations not converged; worst violation 3.73e-04 inside, 8.70e-02 on all rows; norm 4.89e-03, 3.73e-01  539s
+  rows: slack < 0.05: 63814090 of 557951896 in the LP (0.114), 24781689 vertices, 2923143 phi columns; 6.6 GB  559s
+  halpern it   56064  kkt 3.47e-06  primal -0.000003983  dual -0.000006287  pres 3.9e-03 dres 6.9e-06  eta 1.07e+00 omega 9.45e-05  restarts 1  0.0108s/it  62s
+  halpern it   61824  kkt 1.27e-06  primal -0.000002608  dual -0.000001599  pres 2.8e-03 dres 2.5e-06  eta 1.07e+00 omega 9.45e-05  restarts 1  0.0105s/it  122s
+  halpern it   67904  kkt 6.56e-06  primal 0.000000065  dual 0.000003049  pres 3.8e-04 dres 1.3e-05  eta 1.07e+00 omega 2.39e-04  restarts 2  0.0099s/it  183s
+  halpern it   73856  kkt 1.39e-06  primal -0.000000047  dual 0.000000576  pres 2.5e-04 dres 2.8e-06  eta 1.07e+00 omega 1.45e-04  restarts 3  0.0102s/it  243s
+  halpern it   80000  kkt 8.93e-08  primal -0.000000001  dual -0.000000029  pres 5.5e-05 dres 1.8e-07  eta 1.07e+00 omega 1.45e-04  restarts 3  0.0097s/it  303s
+  rows: after 80000 iterations converged; worst violation 1.05e-05 inside, 8.08e-03 on all rows; norm 5.53e-05, 1.30e-02  865s
+  rows: slack < 0.05: 63822046 of 557951896 in the LP (0.114), 24783201 vertices, 2923216 phi columns; 6.6 GB  884s
+  halpern it   80832  kkt 9.93e-08  primal -0.000000001  dual -0.000000037  pres 7.2e-05 dres 2.0e-07  eta 1.07e+00 omega 5.46e-05  restarts 1  0.0095s/it  10s
+  rows: after 80832 iterations converged; worst violation 2.24e-05 inside, 2.24e-05 on all rows; norm 7.23e-05, 7.23e-05  897s
+eta = -5.351517479644381e-10 (dual -0.000000037, kkt 9.93e-08 after 80832 iterations) (929s)
+worst row violation 2.24e-05; dual mass: the 69 0.8187, G+ minus them 0.1657, outside 0.0156 (930s)
