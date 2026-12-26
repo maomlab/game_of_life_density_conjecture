@@ -85,7 +85,7 @@ def test_certificate_of_a_closed_round(tmp_path):
 @pytest.mark.parametrize("theta", ["0", "0.05"])
 def test_rows_left_out(tmp_path, theta):
     """The LP on the nearly tight rows alone (ROWGEN) ends at the value of the LP on all rows, with no row outside violated by more than those inside."""
-    out = _run(["search/strip_implicit_lp.py", "1"], FAST="1", ROWGEN=theta, WARM=CLOSED[3] + ":1", TOL="5e-6", MAXIT="60000", OMEGA0="1e-3", OMEGA_MIN="1e-5")
+    out = _run(["search/strip_implicit_lp.py", "1"], WARM_EDGES=CLOSED[2], FAST="1", ROWGEN=theta, WARM=CLOSED[3] + ":1", TOL="5e-6", MAXIT="60000", OMEGA0="1e-3", OMEGA_MIN="1e-5")
     m = re.search(r"eta = (\S+) \(dual (\S+), kkt (\S+) after", out)
     assert m, out[-3000:]
     assert abs(float(m[1])) < 2e-5 and abs(float(m[2])) < 2e-5 and float(m[3]) < 5e-5, out[-3000:]
