@@ -77,8 +77,13 @@ def _run(args, **env):
 
 
 @needs
-def test_certificate_of_a_closed_round(tmp_path):
-    assert "EXACT eta = 0" in _run(["search/strip_fast_exact.py", str(tmp_path / "x")])
+@pytest.mark.parametrize("away", ["0", "1"])
+def test_certificate_of_a_closed_round(tmp_path, away):
+    out = _run(["search/strip_fast_exact.py", str(tmp_path / "x")], OFFLOAD=away)
+    assert "EXACT eta = 0" in out and ("the table is not" in out) == (away == "1"), out[-3000:]
+    if away == "1":                                          # cut off after phase 2: the next run goes on from its saved state
+        out = _run(["search/strip_fast_exact.py", str(tmp_path / "x")])
+        assert "phase 2 goes on from iteration" in out and "EXACT eta = 0" in out, out[-3000:]
 
 
 @needs

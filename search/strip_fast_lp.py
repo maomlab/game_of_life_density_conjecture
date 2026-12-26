@@ -281,6 +281,11 @@ class FastOp:
         return self.torch.zeros(self.nw, dtype=self.torch.float64, device=self.dev).index_add_(0, self.pr, self.pv * x[self.o_u:][self.pc])
 
 
+def count(b):
+    """The number of True in a mask, by pieces (torch's sum turns all of it into 8-byte integers first)."""
+    return sum(int(b[a:a + (1 << 26)].sum()) for a in range(0, len(b), 1 << 26))
+
+
 class Result:
     pass
 
@@ -409,14 +414,14 @@ def solve_rows(op, ed, tab, W, theta, tol=1e-6, max_iter=300000, y0=None, mu0=No
     def near(th, keep):
         """The rows with slack < th (less if they are too many) and those of keep(a, b)."""
         r = op.residuals(y)
-        while int((r > -th).sum()) > 0.8 * cap:
+        while count(r > -th) > 0.8 * cap:
             th *= 0.7
         pick = r > -th
         del r
-        n = int(pick.sum())
+        n = count(pick)
         keep(pick)
-        if int(pick.sum()) > cap:
-            raise MemoryError(f'{int(pick.sum())} rows ({n} with slack < {th:.2g}), room for {cap}')
+        if count(pick) > cap:
+            raise MemoryError(f'{count(pick)} rows ({n} with slack < {th:.2g}), room for {cap}')
         return pick, th
 
     def with_mu(pick):

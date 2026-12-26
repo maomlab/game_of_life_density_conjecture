@@ -10,8 +10,9 @@ The route of search/strip_group_cert.py with EPS3 (centre LP, tight rows, exact 
            (search/strip_bf_implicit.py) and the Lean export.
 Phases 1 to 3 are heuristics as far as the proof goes: only phase 4 counts.
 
+OFFLOAD=1: take the table off the card during phase 2 (it is done anyway when the card would not hold both).
 usage: BASE_CLASSES= SKEL_CLASSES= SKEL_TABLE= EDGES=prefix WARM=point.npz (SAVE= of strip_implicit_lp.py on the same table) FORBID= python3 search/strip_fast_exact.py OUT_PREFIX
-env EPS=1e-4 EPS2=1e-5 THETA=100 MAXCAND=2.5e7 N1=8192 TOL2A=1e-6 TOL2=1e-9 MAXIT2=500000 LOG2Q=26 ROUNDS=6
+env EPS=1e-4 EPS2=1e-5 THETA=100 MAXCAND=2.5e7 N1=8192 TOL2A=1e-6 TOL2=1e-9 MAXIT2=500000 LOG2Q=26 ROUNDS=6 CKPT2=900 (OUT.phase2.npz: phase 2 goes on from there); TOL2A='1e-4 1e-5 1e-6': phase 2 looks at these KKT errors whether the split is clean
 Phase 2 needs 64-bit products (slacks to 1e-9): by the 32-bit sweep it does not split cleanly (X, 400 000 iterations, 2026-12-26); EdgeOperator holds its rows in 21 bytes each."""
 import os
 import subprocess
@@ -85,7 +86,7 @@ def main():
     ed = L.edges(W, tab, E['EDGES'])
     nv, ne = len(ed['key']), len(ed['c'])
     say(f'{len(W)} windows, K {K}, {nv} vertex orbits, {ne} rows')
-    op = FL.FastOp(ed, tab, W)
+    op = FL.FastOp(ed, tab, W, parked=True)
     torch = op.torch
     # ---- the columns as phase 2 and 3 see them: h, phi (the reduced ones of the LP), f (integer basis)
     lut, nf, fp, fc, fv, frep = window_basis(W)
@@ -152,14 +153,14 @@ def main():
         x[nv + pi[ps != 0]] = (z['phi'].ravel() * ps)[ps != 0]
         y0 = to_lp(x)
         r = op.residuals(y0)
-        say(f'WARM: eta {float(z["eta"]):.2e}; at eta = 0 the largest residual is {float(r.max()):.2e}, {int((r > 1e-6).sum())} rows above 1e-6, {int((r > -theta * eps).sum())} with slack < {theta:g} EPS')
+        say(f'WARM: eta {float(z["eta"]):.2e}; at eta = 0 the largest residual is {float(r.max()):.2e}, {FL.count(r > 1e-6)} rows above 1e-6, {FL.count(r > -theta * eps)} with slack < {theta:g} EPS')
         del r
     cap = int(float(E.get('MAXCAND', '2.5e7')))
 
     def near(r):
         """The rows with slack < THETA EPS, at most MAXCAND of them (those with the least slack); the threshold used."""
         th = theta * eps
-        while int((r > -th).sum()) > cap:
+        while FL.count(r > -th) > cap:
             th *= 0.7
         return torch.nonzero(r > -th).ravel().cpu().numpy(), th
     mu0, om, it, cand = None, float(E.get('OMEGA1', '1')), 0, np.zeros(0, dtype=np.int64)
@@ -169,7 +170,6 @@ def main():
             new, th = near(r)
             say(f'phase 1 skipped; {len(new)} rows with slack < {th / eps:.3g} EPS at the warm point')
             del r
-            op.park()
         else:
             op.unpark()
             op.s.fill_(1), op.dc.fill_(1)
@@ -181,22 +181,47 @@ def main():
         # ---- phase 2 with row generation
         fw = op.window_terms(y0).cpu().numpy()
         x = np.concatenate([y0[1:1 + nv + np_], fw[frep]])
-        good = False
+        good, saved = False, None
+        if big_round == 0 and os.path.exists(out + '.phase2.npz'):               # a phase 2 that was cut off
+            saved = np.load(out + '.phase2.npz')
+            new, x = saved['cand'], saved['x'].copy()
         for rnd in range(8):
             add = np.setdiff1d(new, cand)
             if rnd and not len(add):
                 break
             cand = np.union1d(cand, new)
+            room = torch.cuda.get_device_properties(op.dev).total_memory * 0.94 - torch.cuda.memory_allocated(op.dev)
+            away = bool(int(E.get('OFFLOAD', '0'))) or 150 * len(cand) + 120 * min(nv + np_, 4 * len(cand)) > room       # the table off the card during phase 2; it is built again after it
+            if away:
+                op = None
+                torch.cuda.empty_cache()
             o2, cols = compact(cand)
+            say(f'phase 2, round {rnd}: {len(cand)} rows x {len(cols)} columns; {torch.cuda.memory_allocated() / 1e9:.1f} GB on the card{", the table is not" if away else ""}')
             o2.row_eps = eps2
             y2, mu2, kw = x[cols], None, {}
-            for t_ in sorted({max(tol2, float(E.get('TOL2A', '1e-6'))), tol2}, reverse=True):       # the dual's last digits do not matter once the split into tight and slack is clean
-                r2 = pdhg.solve_operator(o2, tol=t_, max_iter=maxit2, y0=y2, mu0=mu2, log=lambda m: say('phase 2' + m), log_every=120.0, **kw)
+            if saved is not None:
+                mu2, kw = saved['mu'], dict(omega0=float(saved['omega']), it0=int(saved['it']), eta0=float(saved['eta']))
+                say(f'phase 2 goes on from iteration {kw["it0"]}')
+                saved = None
+
+            def keep(y_, mu_, info):
+                x_ = x.copy()
+                x_[cols] = y_
+                np.savez(out + '.tmp.npz', x=x_, mu=mu_, cand=cand, omega=info['omega'], it=info['iterations'], eta=info['eta'], kkt=info['kkt'])
+                os.replace(out + '.tmp.npz', out + '.phase2.npz')
+            for t_ in sorted({max(tol2, float(t)) for t in E.get('TOL2A', '1e-4 1e-5 1e-6').split()} | {tol2}, reverse=True):       # the dual's last digits do not matter once the split into tight and slack is clean
+                r2 = pdhg.solve_operator(o2, tol=t_, max_iter=maxit2, y0=y2, mu0=mu2, log=lambda m: say('phase 2' + m), log_every=float(E.get('LOG_EVERY', '120')), checkpoint=keep, checkpoint_every=float(E.get('CKPT2', '900')), **kw)
                 y2, mu2, kw = r2.y, r2.mu, dict(omega0=r2.omega, it0=r2.iterations, eta0=r2.eta)
-                sl = (o2.b[0] - o2.A(torch.as_tensor(r2.y, device=op.dev))[0]).cpu().numpy()
+                sl = (o2.b[0] - o2.A(torch.as_tensor(r2.y, device=o2.dev0))[0]).cpu().numpy()
+                T_ = sl < eps2 / 2
+                say(f'phase 2: {r2.iterations} iterations, KKT {r2.kkt:.2e}: {int(T_.sum())} rows tight, {int(((sl > eps2 / 10) & (sl < 0.99 * eps2)).sum())} between, |T residual| {float(np.abs(sl[T_]).max()):.1e}')
+                keep(y2, mu2, dict(omega=r2.omega, iterations=r2.iterations, eta=r2.eta, kkt=r2.kkt))
                 if not ((sl > eps2 / 10) & (sl < 0.99 * eps2)).any() and float(np.abs(sl[sl < eps2 / 2]).max()) < 1e-4 * eps2:
                     break
             del o2, mu2
+            if away:
+                torch.cuda.empty_cache()
+                op = FL.FastOp(ed, tab, W, parked=True)
             x[cols] = r2.y
             tight = cand[sl < eps2 / 2]
             r = op.residuals(to_lp(x))
@@ -204,7 +229,7 @@ def main():
             off[torch.as_tensor(tight, device=op.dev)] = -1
             say(f'phase 2, round {rnd}: {r2.iterations} iterations, KKT {r2.kkt:.2e} on {len(cand)} rows (+{len(add)}) x {len(cols)} columns; T {len(tight)} rows, '
                 f'between {int(((sl > eps2 / 10) & (sl < 0.99 * eps2)).sum())}; on all rows: |T residual| {float(np.abs(sl[sl < eps2 / 2]).max()):.1e}, largest residual off T {float(off.max()) / eps2:.3f} EPS2')
-            good = r2.kkt < 1e-5 and float(np.abs(sl[sl < eps2 / 2]).max()) < 1e-3 * eps2 and float(off.max()) < -0.9 * eps2
+            good = r2.kkt <= 1e-4 and float(np.abs(sl[sl < eps2 / 2]).max()) < 1e-3 * eps2 and float(off.max()) < -0.9 * eps2
             new, th = near(r)
             del r, off
             if good:
