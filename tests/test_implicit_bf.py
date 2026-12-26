@@ -89,7 +89,7 @@ def test_verdict_from_any_start(tmp_path, monkeypatch, seed):
             x.tofile(tmp_path / "h0")
             env["IMPLICIT_H0"] = str(tmp_path / "h0")
             if os.environ.get("SHIFT"):
-                env.update(IMPLICIT_H0_SHIFT="1", IMPLICIT_DUMP=str(tmp_path / "dump"))
+                env.update(IMPLICIT_H0_SHIFT=os.environ["SHIFT"], IMPLICIT_DUMP=str(tmp_path / "dump"))
         r = subprocess.run([exe, tmp_path / "wl", tmp_path / "tab", tmp_path / "phi", "3000"], env=env, capture_output=True, text=True)
         assert r.returncode in (0, 1), r.stderr
         return r.returncode == 0
@@ -108,8 +108,9 @@ def test_verdict_from_any_start(tmp_path, monkeypatch, seed):
         if true:
             starts.append({v: h for v, h in holds(seen, edges).items() if v[0] == 3})
         assert [verdict(s) for s in starts] == [true] * len(starts)
-        monkeypatch.setenv("SHIFT", "1")                     # moved up to 0 and more, the start vertex at 0: the same verdicts, and the potentials the Lean export needs
-        assert [verdict(s) for s in starts[1:]] == [true] * (len(starts) - 1)
+        for gap in ("0", "1", "16"):                         # moved up, the start vertex at 0: the same verdicts, and the potentials the Lean export needs
+            monkeypatch.setenv("SHIFT", gap)
+            assert [verdict(s) for s in starts[1:]] == [true] * (len(starts) - 1)
         monkeypatch.delenv("SHIFT")
         if true:
             d = np.fromfile(tmp_path / "dump", dtype=np.uint64).reshape(-1, 2)

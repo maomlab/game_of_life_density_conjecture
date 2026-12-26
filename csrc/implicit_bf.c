@@ -22,8 +22,8 @@
    unsorted, for search/strip_lean_export3.py STREAM=1 (h is the least fixed point >= 0, so it is invariant
    under any symmetry of the weighted graph).
    Env IMPLICIT_H0 = file of (uint64 key, int64 h) pairs (2026-12-26): the potentials start there instead of at 0; a vertex without a pair starts
-   far below all of them.  Only a hint: the graph is built as always, and a fixed point is one from any start.  IMPLICIT_H0_SHIFT=1: the given potentials are moved up
-   so that the least is 0, and the other vertices start at 0 (for the Lean export, which needs h >= 0 and h[start] = 0).
+   far below all of them.  Only a hint: the graph is built as always, and a fixed point is one from any start.  IMPLICIT_H0_SHIFT=n: the given potentials are moved up so that
+   the least is n D, and the other vertices start at 0 (for the Lean export, which needs h >= 0 and h[start] = 0; without a gap of a few D the paths from the start lift every vertex).
    usage: implicit_bf WL TAB PHI MAX_SWEEPS [BX b]
    exit 0 = certified (fixed point), 1 = no fixed point within MAX_SWEEPS, 2 = error. */
 #include <stdint.h>
@@ -206,10 +206,10 @@ int main(int argc, char **argv) {
         if (getenv("IMPLICIT_H0_SHIFT")) {
             int64_t least = INT64_MAX;
             for (uint64_t s = 0; s < CAP; s++) if (H[s] != none && H[s] < least) least = H[s];
-            up = least == INT64_MAX ? 0 : -least; rest = 0;
+            up = least == INT64_MAX ? 0 : atoll(getenv("IMPLICIT_H0_SHIFT")) * D - least; rest = 0;
         }
         for (uint64_t s = 0; s < CAP; s++) H[s] = H[s] == none ? rest : H[s] + up;
-        fprintf(stderr, "start from %llu of %llu given potentials%s, the others at %lld (%.0fs)\n", (unsigned long long)got, (unsigned long long)all, up ? " moved up to 0 and more" : "", (long long)rest, now() - t0);
+        fprintf(stderr, "start from %llu of %llu given potentials%s, the others at %lld (%.0fs)\n", (unsigned long long)got, (unsigned long long)all, up ? " moved up" : "", (long long)rest, now() - t0);
     }
     for (long sw = 1; sw <= maxsw; sw++) {
         uint64_t changed = 0;

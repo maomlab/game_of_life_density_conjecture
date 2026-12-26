@@ -233,7 +233,7 @@ def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT, etaD=0, h0_den=1):
         assert (old >= 0).sum() == len(t0_), 'the split table has several states over one: no start from H0'
         assert D % h0_den == 0
         BFI.write_h0(f_h0, t0_, os.environ['H0'], os.environ['H0_KEYS'], num, D // h0_den)      # D here is 4 times the certificate's with SYM
-        env.update(IMPLICIT_H0=f_h0, IMPLICIT_H0_SHIFT='1')
+        env.update(IMPLICIT_H0=f_h0, IMPLICIT_H0_SHIFT='16')
     with subprocess.Popen([BFI.binary(), f_wl, f_tab, f_phi, os.environ.get('STREAM_SWEEPS', '5000')], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as r:
         out_ = []
         for line in r.stdout:             # as it comes: a large graph takes minutes a sweep
