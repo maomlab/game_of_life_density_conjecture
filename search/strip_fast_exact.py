@@ -11,7 +11,8 @@ The route of search/strip_group_cert.py with EPS3 (centre LP, tight rows, exact 
 Phases 1 to 3 are heuristics as far as the proof goes: only phase 4 counts.
 
 usage: BASE_CLASSES= SKEL_CLASSES= SKEL_TABLE= EDGES=prefix WARM=point.npz (SAVE= of strip_implicit_lp.py on the same table) FORBID= python3 search/strip_fast_exact.py OUT_PREFIX
-env EPS=1e-4 EPS2=1e-5 THETA=100 MAXCAND=2.5e7 N1=8192 TOL2A=1e-6 TOL2=1e-9 MAXIT2=500000 LOG2Q=26 ROUNDS=6"""
+env EPS=1e-4 EPS2=1e-5 THETA=100 MAXCAND=2.5e7 N1=8192 TOL2A=1e-6 TOL2=1e-9 MAXIT2=500000 LOG2Q=26 ROUNDS=6
+Phase 2 needs 64-bit products (slacks to 1e-9): by the 32-bit sweep it does not split cleanly (X, 400 000 iterations, 2026-12-26)."""
 import os
 import subprocess
 import sys
@@ -152,7 +153,10 @@ def main():
             r = op.residuals(y0)
             new, th = near(r)
             say(f'phase 1 skipped; {len(new)} rows with slack < {th / eps:.3g} EPS at the warm point')
+            del r
+            op.park()
         else:
+            op.unpark()
             op.s.fill_(1), op.dc.fill_(1)
             res = FL.solve(op, tol=1e-9, max_iter=it + n1, y0=y0, mu0=mu0, omega0=om, it0=it, eps=eps, log=lambda m: print(m, flush=True), log_every=float(E.get('LOG_EVERY', '60')))
             y0, mu0, om, it = res.y, res.mu, res.omega, res.iterations

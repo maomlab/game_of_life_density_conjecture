@@ -44,8 +44,21 @@ def library():
     return L
 
 
+def sub_edges(ed, first, e):
+    """The rows e (increasing) of the edge arrays ed as edge arrays of their own, for a FastOp on them alone: the vertices they touch, those with rows first.
+    first: the first row of every vertex, and the number of rows.  Returns (ed, the vertices)."""
+    e = np.asarray(e, dtype=np.int64)
+    v, d = np.searchsorted(first, e, side='right') - 1, np.asarray(ed['dst'])[e]
+    src, deg = np.unique(v, return_counts=True)
+    ids = np.concatenate([src, np.setdiff1d(d, src)])
+    at = np.full(len(ed['key']), -1, dtype=np.int32)
+    at[ids] = np.arange(len(ids), dtype=np.int32)
+    return dict(key=np.asarray(ed['key'])[ids], deg=np.concatenate([deg, np.zeros(len(ids) - len(src), dtype=np.int64)]).astype(np.uint8), c=np.asarray(ed['c'])[e].copy(), dst=at[d]), ids
+
+
 class FastOp:
-    def __init__(self, ed, tab, W, dev='cuda:0'):
+    def __init__(self, ed, tab, W, dev='cuda:0', parked=False):
+        """parked: without the three arrays a row of the iteration (5 bytes a row stay), for solve_rows()."""
         import torch
         import strip_implicit_lp as L
         import strip_sym as SY
@@ -57,8 +70,9 @@ class FastOp:
         self.K, self.nl, self.nh, self.N, self.nw = K, nl, len(key), len(c), len(W)
         TOP, BOT = S._topbot()
         T = lambda x, dt: torch.as_tensor(np.asarray(x), device=dev).to(dt)   # noqa: E731
-        first = np.concatenate([[0], np.cumsum(deg, dtype=np.int64)[:-1]])
-        assert int(deg.min()) > 0
+        ns = int(np.count_nonzero(deg))                      # vertices without rows (sub_edges) come last; only their h is read
+        assert (np.asarray(deg[:ns]) > 0).all()
+        first = np.concatenate([[0], np.cumsum(deg[:ns], dtype=np.int64)[:-1]])
         self.key = torch.as_tensor(key.view(np.int64), device=dev)
         self.cc = torch.as_tensor(c, device=dev).clone()
         self.cc[torch.as_tensor(first, device=dev)] |= 128
@@ -68,10 +82,10 @@ class FastOp:
         self.dst = torch.as_tensor(dst, device=dev)
         self.top, self.tb = T(TOP, torch.uint8), T([SY.flip_pair(int(g)) for g in BOT], torch.uint8)
         self.m = torch.zeros(self.N, dtype=torch.float32, device=dev)
-        self.ma = torch.zeros(self.N, dtype=torch.float32, device=dev)
-        self.s = torch.ones(self.N, dtype=torch.float32, device=dev)
-        p = lambda t: ctypes.c_void_p(t.data_ptr())   # noqa: E731
-        self.rows = Rows(self.nh, self.N, *[p(t) for t in (self.key, self.cc, self.dst, self.vt, self.top, self.tb, self.m, self.ma, self.s)])
+        self.ma = None if parked else torch.zeros(self.N, dtype=torch.float32, device=dev)
+        self.s = None if parked else torch.ones(self.N, dtype=torch.float32, device=dev)
+        p = lambda t: ctypes.c_void_p(t.data_ptr()) if t is not None else None   # noqa: E731
+        self.rows = Rows(ns, self.N, *[p(t) for t in (self.key, self.cc, self.dst, self.vt, self.top, self.tb, self.m, self.ma, self.s)])
         lut, nu, (pr, pc, pv), self.cls = L.window_space(W)
         self.nu = nu
         self.gi = T(np.flatnonzero(lut >= 0), torch.int64)                        # the windows among the 2^18 letter triples
@@ -112,6 +126,8 @@ class FastOp:
         self.nr = self.nm = 0
         self.dc = torch.ones(self.nv, dtype=torch.float32, device=dev)
         self.g = torch.zeros(self.nv, dtype=torch.float64, device=dev)
+        if parked:
+            self.park()
 
     @staticmethod
     def ptr(t):
@@ -223,6 +239,18 @@ class FastOp:
         print(f'WARM_GROW: eta {float(y[0]):.6f}, {i + 1} sweeps, largest violation left {float(up.max()):.3f}, {int((up > 1e-6).sum())} of {self.nh} vertices still rising', flush=True)
         return y.cpu().numpy()
 
+    def park(self):
+        """Frees the three arrays a row of the iteration (12 of 17 bytes); residuals() works without them."""
+        self.m = self.ma = self.s = None
+        self.rows.m = self.rows.ma = self.rows.s = None
+        self.torch.cuda.empty_cache()
+
+    def unpark(self):
+        if self.m is None:
+            t = self.torch
+            self.m, self.ma, self.s = t.zeros(self.N, dtype=t.float32, device=self.dev), t.zeros(self.N, dtype=t.float32, device=self.dev), t.ones(self.N, dtype=t.float32, device=self.dev)
+            self.rows.m, self.rows.ma, self.rows.s = (x.data_ptr() for x in (self.m, self.ma, self.s))
+
     def residuals(self, y):
         """A y - b per row (float32) at an unscaled point."""
         r = self.torch.empty(self.N, dtype=self.torch.float32, device=self.dev)
@@ -230,9 +258,16 @@ class FastOp:
         return r
 
     def window_mass(self, mu):
-        self.m.copy_(self.torch.as_tensor(mu))
+        t, parked = self.torch, self.m is None
+        if parked:                                           # the multipliers alone
+            self.m = t.zeros(self.N, dtype=t.float32, device=self.dev)
+            self.rows.m = self.m.data_ptr()
+        self.m.copy_(t.as_tensor(mu))
         self.accumulate(ATMU, None)
-        return self.window_sums()
+        w = self.window_sums()
+        if parked:
+            self.park()
+        return w
 
 
     def chi2(self):
@@ -357,3 +392,61 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, omega0=None, omega_m
         lib_ok(lib.cols_step(n, cost, tau, st.p, st.q, st.w, p(y), p(aty), p(ya), p(atya), p(op.dc), p(op.g)))
         k += 1
     raise RuntimeError('no iterations')
+
+
+def solve_rows(op, ed, tab, W, theta, tol=1e-6, max_iter=300000, y0=None, mu0=None, omega0=None, omega_min=0.0, it0=0, log=print, log_every=300.0, checkpoint=None, checkpoint_every=1800.0, step=2500):
+    """solve() on the nearly tight rows, for tables whose rows do not all fit with their multipliers (ROWGEN=theta, 2026-12-26).
+
+    op: all rows, parked (5 bytes a row).  The LP is solved on the rows with slack < theta at the point, or a positive multiplier; after `step` iterations (twice as many each time) every
+    row is looked at, and if one outside is violated, all with slack < theta / 2 join and it goes on from there.  Ends when the smaller LP has converged and no row outside is
+    violated by more than the worst inside: then the point is one of the whole LP, with multiplier 0 on the rows left out.  The KKT error returned counts all rows."""
+    torch, t0 = op.torch, time.time()
+    first = np.concatenate([[0], np.cumsum(ed['deg'], dtype=np.int64)])
+    y, it, om = np.array(y0, dtype=np.float64), int(it0), omega0
+    mu = np.zeros(op.N, dtype=np.float32) if mu0 is None else np.maximum(np.asarray(mu0), 0).astype(np.float32)
+    r = op.residuals(y)
+    pick = r > -theta
+    del r
+    for a in range(0, op.N, 1 << 28):
+        pick[a:a + (1 << 28)] |= torch.as_tensor(mu[a:a + (1 << 28)], device=op.dev) > 0
+    S, o2, t_ck, res = None, None, time.time(), None
+    nbs = None
+    while True:
+        if o2 is None:
+            S = torch.nonzero(pick).ravel().cpu().numpy()
+            torch.cuda.empty_cache()
+            sub, ids = sub_edges(ed, first, S)
+            o2 = FastOp(sub, tab, W, op.dev)
+            to = np.searchsorted(op.full[0], o2.full[0])
+            assert (op.full[0][to] == o2.full[0]).all() and o2.nu == op.nu
+            del sub
+            log(f'  rows: {len(S)} of {op.N} in the LP ({len(S) / op.N:.3f}), {len(ids)} vertices, {len(to)} phi columns; {torch.cuda.memory_allocated(op.dev) / 1e9:.1f} GB  {time.time() - t0:.0f}s')
+        o2.s.fill_(1), o2.dc.fill_(1)
+        ys = np.concatenate([y[:1], y[op.o_h:op.o_p][ids], y[op.o_p:op.o_u][to], y[op.o_u:]])
+        res = solve(o2, tol=tol, max_iter=min(it + step, max_iter), y0=ys, mu0=mu[S], omega0=om, omega_min=omega_min, it0=it, log=log, log_every=log_every)
+        it, om, step = res.iterations, res.omega, 2 * step
+        y[0], y[op.o_u:] = res.y[0], res.y[o2.o_u:]
+        y[op.o_h + ids], y[op.o_p + to] = res.y[o2.o_h:o2.o_p], res.y[o2.o_p:o2.o_u]
+        mu[S] = res.mu
+        inside = o2.viol(res.y)
+        o2.m.fill_(1)
+        nbs = float(o2.torch.sqrt(torch.tensor(o2.chi2())))
+        whole = op.viol(y)
+        end = res.timed_out or it >= max_iter
+        kkt = max(res.kkt, whole[0] ** 0.5 / (1 + nbs))
+        log(f'  rows: after {it} iterations {"" if res.converged else "not "}converged; worst violation {inside[1]:.2e} inside, {whole[1]:.2e} on all rows; norm {inside[0] ** 0.5:.2e}, {whole[0] ** 0.5:.2e}  {time.time() - t0:.0f}s')
+        more = whole[1] > max(1.0001 * inside[1], 1e-7)
+        if (res.converged and not more) or end:
+            break
+        if checkpoint is not None and time.time() - t_ck >= checkpoint_every:
+            checkpoint(y, mu, dict(iterations=it, omega=om, kkt=kkt, primal=float(y[0]), dual=res.dual_obj))
+            t_ck = time.time()
+        if more:
+            o2 = None
+            torch.cuda.empty_cache()
+            pick = op.residuals(y) > -theta / 2
+            for a in range(0, len(S), 1 << 27):
+                pick[torch.as_tensor(S[a:a + (1 << 27)], device=op.dev)] = True
+    out = Result()
+    out.y, out.mu, out.iterations, out.omega, out.kkt, out.primal_obj, out.dual_obj, out.restarts, out.converged, out.timed_out = y, mu, it, om, kkt, float(y[0]), res.dual_obj, res.restarts, res.converged, res.timed_out
+    return out

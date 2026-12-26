@@ -549,6 +549,9 @@ def grow(op, y, sweeps, eta):
     return y.cpu().numpy()
 
 
+LIFT_CHUNK = 1 << 26                                       # rows
+
+
 def lift_mu(ed, tab, prefix, ckpt):
     """The dual point of the coarser LP carried to an automaton split by search/strip_split.py.  The class of a state depends
     on the last step only, so one step of the old Markov chain from any distribution over the old one gives the new masses
@@ -556,11 +559,18 @@ def lift_mu(ed, tab, prefix, ckpt):
     old = np.load(os.environ['SKEL_TABLE'])['old'].astype(np.int64)
     rd = lambda e, dt: np.fromfile(f'{prefix}.{e}', dtype=dt)   # noqa: E731
     k0, deg0, c0, sig0 = rd('key', np.uint64).astype(np.int64), rd('deg', np.uint8).astype(np.int64), rd('c', np.uint8), rd('sig', np.int32).astype(np.int64)
-    mu0 = np.maximum(np.load(ckpt)['mu'], 0).astype(np.float64)
-    src0 = np.repeat(np.arange(len(k0)), deg0)
-    ek0 = src0 * 64 + c0                                   # increasing
-    assert (np.diff(ek0) > 0).all()
-    out0 = np.bincount(src0, mu0, len(k0))
+    mu0 = np.maximum(np.load(ckpt)['mu'], 0)
+    # rows by chunks of vertices: at 10^9 rows one 8-byte array of them is 8 GB (2026-12-26)
+    first0, CH = np.concatenate([[0], np.cumsum(deg0)]), LIFT_CHUNK
+    cuts = lambda first: np.unique(np.concatenate([np.searchsorted(first, np.arange(0, first[-1], CH), side='right') - 1, [len(first) - 1]]))   # noqa: E731
+    out0 = np.zeros(len(k0))
+    ek0 = np.empty(len(c0), dtype=np.int64)                # vertex and letter of every row, increasing
+    cu = cuts(first0)
+    for v0, v1 in zip(cu[:-1], cu[1:]):
+        x, w = slice(first0[v0], first0[v1]), np.repeat(np.arange(v0, v1), deg0[v0:v1])
+        ek0[x] = w * 64 + c0[x]
+        out0[v0:v1] = np.bincount(w - v0, mu0[x], v1 - v0)
+        assert (np.diff(ek0[x]) > 0).all()
     M = np.int64(0x1FFFFFF)
     q = ed['key'].astype(np.int64)
     a, b, p, r = q >> 56, (q >> 50) & 63, old[(q >> 25) & M], old[q & M]
@@ -568,21 +578,32 @@ def lift_mu(ed, tab, prefix, ckpt):
     mk = lambda a, b, k, kk: (a << 56) | (b << 50) | (k << 25) | kk   # noqa: E731
     im = np.stack([mk(a, b, p, r), mk(cs[a], cs[b], sig0[p], sig0[r]), mk(cf[a], cf[b], r, p), mk(cs[cf[a]], cs[cf[b]], sig0[r], sig0[p])])
     el, kc = im.argmin(axis=0), im.min(axis=0)
-    del im
+    del im, a, b, p, r
     i = np.minimum(np.searchsorted(k0, kc), len(k0) - 1)
     hit = k0[i] == kc
     maps = np.stack([np.arange(64), cs, cf, cs[cf]])
-    src = np.repeat(np.arange(len(q)), ed['deg'].astype(np.int64))
-    c = maps[el[src], ed['c']]
-    at = i[src] * 64 + c
-    j = np.minimum(np.searchsorted(ek0, at), len(ek0) - 1)
-    P = np.where((ek0[j] == at) & hit[src] & (out0[i[src]] > 0), mu0[j] / np.maximum(out0[i[src]], 1e-300), 0.0)
+    deg = ed['deg'].astype(np.int64)
+    first = np.concatenate([[0], np.cumsum(deg)])
+    P = np.zeros(first[-1], dtype=np.float32)
+    cu = cuts(first)
+    for v0, v1 in zip(cu[:-1], cu[1:]):
+        x, w = slice(first[v0], first[v1]), np.repeat(np.arange(v0, v1), deg[v0:v1])
+        at = i[w] * 64 + maps[el[w], ed['c'][x]]
+        j = np.minimum(np.searchsorted(ek0, at), len(ek0) - 1)
+        P[x] = np.where((ek0[j] == at) & hit[w] & (out0[i[w]] > 0), mu0[j] / np.maximum(out0[i[w]], 1e-300), 0.0)
+    del ek0
     over = np.bincount(i[hit], minlength=len(k0))
     pi = np.where(hit, out0[i] / np.maximum(over[i], 1), 0.0)
     for _ in range(int(os.environ.get('LIFT_STEPS', '1'))):  # one step per split round between the two automata
-        pi = np.bincount(ed['dst'], pi[src] * P, len(q))
+        new = np.zeros(len(q))
+        for v0, v1 in zip(cu[:-1], cu[1:]):
+            x = slice(first[v0], first[v1])
+            new += np.bincount(ed['dst'][x], np.repeat(pi[v0:v1], deg[v0:v1]) * P[x], len(q))
+        pi = new
     say(f'WARM_MU: lifted mass {pi.sum():.6f} of {mu0.sum():.6f}; {int((~hit).sum())} vertices have no image')
-    return pi[src] * P
+    for v0, v1 in zip(cu[:-1], cu[1:]):
+        P[first[v0]:first[v1]] *= np.repeat(pi[v0:v1], deg[v0:v1])
+    return P
 
 
 def main():
@@ -603,12 +624,14 @@ def main():
         import strip_fast_lp as FL
         assert P is tab and tab.shape[1] == 16 and not int(os.environ.get('MIRROR', '0')) and not int(os.environ.get('MIRROR3', '0'))
         devs = devs[:1]
-        op = FL.FastOp(ed, tab, W, devs[0])
+        rowgen = float(os.environ.get('ROWGEN', '0'))      # ROWGEN=theta: iterate on the rows with slack < theta only, look at all of them now and then (FL.solve_rows)
+        op = FL.FastOp(ed, tab, W, devs[0], parked=rowgen > 0)
     else:
         op = ImplicitOp(ed, tab, kof, W, torch.float64 if os.environ.get('DTYPE', 'f4') == 'f8' else torch.float32, devs)
     key = ed['key']
     mul = lift_mu(ed, tab, os.environ['WARM_EDGES'], os.environ['WARM_MU']) if os.environ.get('WARM_MU') and not os.path.exists(os.environ.get('CKPT') or '-') else None
-    ed.clear()
+    if not (fast and rowgen):
+        ed.clear()
     say(f'LP: {op.N} rows, {op.nv} columns (h {op.nh}, phi {op.np_}, u {op.nu}, mirror {op.nr} + {op.nm}) on {devs}')
     ck, kw = os.environ.get('CKPT'), {}
     if ck and os.path.exists(ck):
@@ -641,7 +664,7 @@ def main():
         os.replace(tmp, path)
     if ck:
         kw.update(checkpoint=lambda y, mu, info: save(ck, y, mu, info), checkpoint_every=float(os.environ.get('CKPT_EVERY', '1800')))
-    res = (FL.solve if fast else pdhg.solve_operator_halpern)(
+    res = ((lambda op, **k: FL.solve_rows(op, ed, tab, W, rowgen, **k)) if fast and rowgen else FL.solve if fast else pdhg.solve_operator_halpern)(
         op, tol=float(os.environ.get('TOL', '1e-6')), max_iter=int(os.environ.get('MAXIT', '300000')),
         log=lambda m: print(m, flush=True), log_every=float(os.environ.get('LOG_EVERY', '300')),
         omega_min=float(os.environ.get('OMEGA_MIN', '0')), **kw)
