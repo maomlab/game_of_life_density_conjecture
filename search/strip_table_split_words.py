@@ -1,0 +1,94 @@
+"""An explicit automaton with chosen forbidden words (hpc/tools/mixl.sh) in the form the Lean soundness proof needs (2026-12-25).
+
+Like search/strip_table_split.py, but the pruning is D_w and the words of search/strip_words.py.  U rejects D_w^up's words and the chosen words
+with no 1..3 rows above; the down factor is U on flipped letters, with the same numbers.  The table had its states without a future removed, so
+where U and its flip both go on but the table does not, the product goes on in states "past the table" (old = -1, phi = 0); these must lie on no cycle.
+Soundness in Lean: U against the two-row extension automaton of the window set, that against the one-row one, that against nothing
+(StripRegular.SimCert three times; search/strip_lean_forbid_sound.py, field `chain`).
+
+usage: python3 search/strip_table_split_words.py TABLE.npz CERT_exact.npz 'DIR/split*.npz' WIDTH OUT_TABLE.npz OUT_CERT.npz
+CERT_exact: of search/strip_group_cert.py (phiD in the numbering of search/strip_table_renumber.py)."""
+import glob
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src'))
+from gol_density import strips as S               # noqa: E402
+from strip_forbid import forbid_skeleton          # noqa: E402
+from strip_table_genuine import ends              # noqa: E402
+from strip_words import automaton                 # noqa: E402
+from strip_words_recheck import flip              # noqa: E402
+
+FL = np.array([((g & 5) << 1) | ((g >> 1) & 5) for g in range(16)])
+
+
+def renumber(T):
+    """States as first visited by skeleton_table, without the reject state; (table, old number)."""
+    T = np.asarray(T).tolist()
+    sk = S.Skeleton(lambda s, g: S.DEAD if s == S.DEAD or T[s][g] < 0 else T[s][g], 0, 'table')
+    new = np.asarray(S.skeleton_table(sk)).astype(np.int64)
+    old = np.array([-1 if s == S.DEAD else s for s in sk.states[:len(new)]], dtype=np.int64)
+    return new, old
+
+
+def main():
+    ft, fc, pat, w, ot, oc = sys.argv[1:7]
+    T, z = np.load(ft)['tab'].astype(np.int64), np.load(fc)
+    R, old = renumber(T)
+    assert R.shape == z['phiD'].shape
+    phi = np.zeros_like(z['phiD'], shape=T.shape)
+    phi[old[old >= 0]] = z['phiD'][old >= 0]
+    phi[T < 0] = 0
+    words = {tuple(int(g) for g in v if g >= 0) for f in glob.glob(pat) for y in [np.load(f)] if 'words' in y.files for v in y['words']} - {()}
+    up = sorted(v for v in words if any(ends(v, k) for k in (1, 2, 3)))
+    assert all(v in up or flip(v) in up for v in words)
+    A, B = np.asarray(S.skeleton_table(forbid_skeleton(int(w), side='up'))).astype(np.int64), automaton(up)
+    n, U, keys, num = len(B), [], [0], {0: 0}
+    for k in keys:                                         # D_w^up x "no word of up"
+        row = []
+        for g in range(16):
+            a, b = A[k // n, g], B[k % n, g]
+            q = -1 if a < 0 or b < 0 else int(a * n + b)
+            if q >= 0 and q not in num:
+                num[q] = len(keys)
+                keys.append(q)
+            row.append(num.get(q, -1))
+        U.append(row)
+    U, _ = renumber(U)
+    nu, past = len(U), len(T)
+    print(f'{len(words)} words, {len(up)} with no rows above; U {nu} states')
+    T2 = np.vstack([np.where(T < 0, past, T), np.full((1, 16), past)])
+    enc = lambda t, u, d: (t * nu + u) * nu + d   # noqa: E731
+    front = seen = np.array([0], dtype=np.int64)
+    while len(front):
+        t, u, d = front // nu // nu, front // nu % nu, front % nu
+        a, b = U[u], U[d][:, FL]
+        k = enc(T2[t], a, b)[(a >= 0) & (b >= 0)]
+        front = np.setdiff1d(k, seen)
+        seen = np.union1d(seen, front)
+    t, u, d = seen // nu // nu, seen // nu % nu, seen % nu
+    a, b = U[u], U[d][:, FL]
+    go = (a >= 0) & (b >= 0)
+    nx = np.where(go, enc(T2[t], np.maximum(a, 0), np.maximum(b, 0)), 0)
+    tab = np.where(go, np.searchsorted(seen, nx), -1)
+    assert seen[0] == 0 and (seen[tab][go] == nx[go]).all()
+    p = t == past
+    live = p.copy()                                        # past the table: remove what has no step among itself, until nothing is left
+    while live.any():
+        keep = live & (np.where(tab >= 0, live[np.maximum(tab, 0)], False)).any(axis=1)
+        assert (keep != live).any(), 'a cycle past the table'
+        live = keep
+    print(f'product: {len(seen)} states over {len(np.unique(t[~p]))} of {len(T)}, {int(p.sum())} past the table; the table went on at '
+          f'{int((~go & ~p[:, None] & (T2[t] != past)).sum())} steps that a factor forbids')
+    np.savez(ot, tab=tab.astype(np.int32), old=np.where(p, -1, t).astype(np.int32), up=u.astype(np.int32), dn=d.astype(np.int32),
+                        U=U.astype(np.int32), width=int(w), layers=2)
+    ph = np.where(p[:, None], 0, np.vstack([phi, np.zeros((1, 16), dtype=phi.dtype)])[t])
+    ph[~go | (T2[t] == past)] = 0
+    np.savez(oc, **{k: z[k] for k in z.files if k not in ('phiD', 'T')}, phiD=ph)
+
+
+if __name__ == '__main__':
+    main()

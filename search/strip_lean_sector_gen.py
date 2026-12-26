@@ -65,6 +65,29 @@ theorem {name}_density_half (x : Config) (hx : WinOK {name}T.vlist x) :
 end StripRegular
 ''')
 
+    if os.environ.get('FINAL'):              # (2026-12-26) an explicit automaton: Strip{name}Final has the bound with eta, eta = 0 is by definition
+        open(os.path.join(outdir, f'Strip{name}Density.lean'), 'w').write(f'''import GolDensity.Strip{name}Final
+
+/-!
+# (L3) {Desc}: density at most one half, kernel-checked {hdr}
+
+`{name}_density` (`Strip{name}Final`) with the slack of the certificate, `η = 0`, put in.
+-/
+
+namespace StripRegular
+
+/-- **Density at most one half** for every configuration whose windows all lie in the window lists of
+`{name}T`. -/
+theorem {name}_density_half (x : Config) (hx : WinOK {name}T.vlist x) :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ, phaseAvgDensity x 2 v n ≤ 1 / 2 + ε := by
+  have h0 : {name}T.eta = 0 := rfl
+  have h := {name}_density x hx
+  rw [h0] at h
+  simpa using h
+
+end StripRegular
+''')
+
     open(os.path.join(outdir, f'Strip{name}Classes.lean'), 'w').write(f'''import GolDensity.Strip{name}
 import GolDensity.StripS69Classes
 

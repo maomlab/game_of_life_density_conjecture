@@ -17,6 +17,8 @@ import os
 import sys
 import time
 
+import numpy as np
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
 sys.path.insert(0, os.path.dirname(__file__))
 from gol_density import strips as S  # noqa: E402
@@ -74,55 +76,80 @@ def emit(p, certname, sk, inner, fp, up, dn, W_, outdir, block=2048, per_file=8,
     for code in map(int, W_):
         a, b, c = S.window_letters(code)
         trip.setdefault((a, b), set()).add(c)
-    start = (0, 0, 0, 0, 0)
-    num = {start: 0}
-    order = [start]
-    succ = []
-    i = 0
-    while i < len(order):
-        k, n, pp, c, kb = order[i]
-        i += 1
-        cands = sorted(trip.get((pp, c), ())) if n >= 2 else range(64)
-        lst = []
-        for e in cands:
-            k2 = int(tU[k, S.bot(e)])
-            assert k2 >= 0, 'D_w^up rejects a word with a row above'
-            s2 = (k2, min(n + 1, 2), c, e, 0)
-            if s2 not in num:
-                num[s2] = len(order)
-                order.append(s2)
-            lst.append(e + 64 * num[s2])
-        succ.append(lst)
-    off, E = [0], []
-    for lst in succ:
-        E.extend(lst)
-        off.append(len(E))
+    def simulate(tA, tB):
+        """Joint states of the automaton tA (bottom pair of the band) against tB (its top pair; None: never rejects)."""
+        start = (0, 0, 0, 0, 0)
+        num, order, succ, i = {start: 0}, [start], [], 0
+        A, B = tA.tolist(), None if tB is None else tB.tolist()
+        TOPS, BOTS = [S.top(e) for e in range(64)], [S.bot(e) for e in range(64)]
+        while i < len(order):
+            k, n, pp, c, kb = order[i]
+            i += 1
+            cands = sorted(trip.get((pp, c), ())) if n >= 2 else range(64)
+            lst = []
+            for e in cands:
+                kb2 = 0 if B is None else B[kb][TOPS[e]]
+                if kb2 < 0:
+                    continue
+                k2 = A[k][BOTS[e]]
+                assert k2 >= 0, 'the automaton rejects a word with rows above'
+                s2 = (k2, min(n + 1, 2), c, e, kb2)
+                if s2 not in num:
+                    num[s2] = len(order)
+                    order.append(s2)
+                lst.append(e + 64 * num[s2])
+            succ.append(lst)
+        off, E = [0], []
+        for lst in succ:
+            E.extend(lst)
+            off.append(len(E))
+        return order, off, E
+    # (2026-12-25) chosen words that die only after 2 or 3 rows (search/strip_table_split_words.py): `up` has layers = n, and is checked
+    # against the n-row extension automaton of the window set, that against the (n - 1)-row one, and so on down to nothing
+    layers = [np.asarray(S.skeleton_table(S.extension_skeleton(W_, d, 'up'))) for d in range(1, getattr(up, 'layers', 0) + 1)]
+    order, off, E = simulate(np.asarray(tU), layers[-1] if layers else None)
+    under = [(d + 1, t, *simulate(t, layers[d - 1] if d else None)) for d, t in enumerate(layers)]
+    for d, t, o_, _, e_ in under:
+        log(f'{q}: {d}-row extension automaton {len(t)} states; simulation {len(o_)} joint states, {len(e_)} edges ({time.time() - t0:.0f}s)')
     nj = len(order)
     log(f'{q}: D_w^up {KU} states; simulation {nj} joint states, {len(E)} edges; product check {K} states '
         f'({time.time() - t0:.0f}s)')
     tables = [Table(f'{q}U', [int(tU[k, g]) + 1 for k in range(KU) for g in range(16)]),
               Table(f'{q}SKey', [jkey(*s) for s in order]), Table(f'{q}SOff', off), Table(f'{q}SE', E),
               Table(f'{q}PU', u), Table(f'{q}PD', dmp)]
+    for d, t, o_, f_, e_ in under:
+        tables += [Table(f'{q}X{d}', [int(x) + 1 for x in t.reshape(-1)]), Table(f'{q}Y{d}Key', [jkey(*s_) for s_ in o_]),
+                   Table(f'{q}Y{d}Off', f_), Table(f'{q}Y{d}E', e_)]
     T = {t.name: t for t in tables}
-    defs = [f'def {q}Us : ℕ → ℕ → Option ℕ := fun k g => '
-            f'match {T[f"{q}U"].get("k * 16 + g")} with | 0 => none | n + 1 => some n',
-            f'''def {q}Sim : SimCert where
-  stepA := {q}Us
-  stepB := (fun _ _ => some 0)
+    def sim(name, stepA, below, count, tb):
+        stepB = f'{q}X{below}s' if below else '(fun _ _ => some 0)'
+        return f'''def {name} : SimCert where
+  stepA := {stepA}
+  stepB := {stepB}
   vlist := {certname}T.vlist
-  nj := {nj}
-  key := fun i => {T[f"{q}SKey"].get("i")}
+  nj := {count}
+  key := fun i => {T[f"{tb}Key"].get("i")}
   succ := fun i =>
-    let o := {T[f"{q}SOff"].get("i")}
-    (List.range ({T[f"{q}SOff"].get("i + 1")} - o)).map fun t =>
-      let e := {T[f"{q}SE"].get("o + t")}
-      (e % 64, e / 64)''',
+    let o := {T[f"{tb}Off"].get("i")}
+    (List.range ({T[f"{tb}Off"].get("i + 1")} - o)).map fun t =>
+      let e := {T[f"{tb}E"].get("o + t")}
+      (e % 64, e / 64)'''
+    defs = []
+    for d, *_ in under:
+        defs.append(f'def {q}X{d}s : ℕ → ℕ → Option ℕ := fun k g => '
+                    f'match {T[f"{q}X{d}"].get("k * 16 + g")} with | 0 => none | n + 1 => some n')
+    for d, _, o_, _, _ in under:
+        defs.append(sim(f'{q}Y{d}im', f'{q}X{d}s', d - 1, len(o_), f'{q}Y{d}'))
+    defs += [f'def {q}Us : ℕ → ℕ → Option ℕ := fun k g => '
+            f'match {T[f"{q}U"].get("k * 16 + g")} with | 0 => none | n + 1 => some n',
+            sim(f'{q}Sim', f'{q}Us', len(under), nj, f'{q}S'),
             f'''def {q}Prod : ProdCert where
   step := {certname}T.step
   stepU := {q}Us
   K := {K}
   u := fun k => {T[f"{q}PU"].get("k")}
   dn := fun k => {T[f"{q}PD"].get("k")}''']
+    under_start = ''.join(f'\ntheorem {q}Y{d}im_start : {q}Y{d}im.startOK = true := by decide +kernel\n' for d, *_ in under)
     head = f'''/-!
 # Soundness of the pruned skeleton of `{certname}` (generated by `search/strip_lean_forbid_sound.py`, do not edit)
 
@@ -146,6 +173,7 @@ noncomputable section
 end
 
 theorem {q}Sim_start : {q}Sim.startOK = true := by decide +kernel
+{under_start}
 
 set_option maxHeartbeats 0 in
 theorem {q}_flip : FlipSym {certname}T.vlist = true := by decide +kernel
@@ -156,7 +184,7 @@ theorem {q}Prod_start : 0 < {q}Prod.K ∧ {q}Prod.u 0 = 0 ∧ {q}Prod.dn 0 = 0 :
 end StripRegular
 '''
     open(os.path.join(outdir, f'Strip{q}Data.lean'), 'w').write(src)
-    jobs = [(f'{q}Sim.jOK', nj, 'S'), (f'{q}Prod.rowOK', K, 'P')]
+    jobs = [(f'{q}Sim.jOK', nj, 'S'), (f'{q}Prod.rowOK', K, 'P')] + [(f'{q}Y{d}im.jOK', len(o_), f'Y{d}') for d, _, o_, _, _ in under]
     thms, chains = [], []
     for pred, cnt, lab in jobs:
         nb = -(-cnt // block)
@@ -184,6 +212,13 @@ end StripRegular
     imports = '\n'.join(f'import GolDensity.Strip{q}Blk{fi}' for fi in range(files))
     upto = [f'''theorem {q}_{lab}_upTo : TabCert2.UpTo {pred} {cnt} := by
 {chr(10).join(chain)}''' for lab, cnt, pred, chain in chains]
+    below_sound, under_sound = '(sound_const _)', ''
+    for d, *_ in under:
+        under_sound += f'''theorem {q}X{d}_sound : Sound {certname}T.vlist {q}X{d}s :=
+  {q}Y{d}im.sound {below_sound} {q}Y{d}im_start {q}_Y{d}_upTo
+
+'''
+        below_sound = f'{q}X{d}_sound'
     open(os.path.join(outdir, f'Strip{q}Sound.lean'), 'w').write(f'''{imports}
 
 {head}The block checks combined: `{q}_sound` says that the pruned skeleton of `{certname}` never rejects the
@@ -194,8 +229,8 @@ namespace StripRegular
 
 {(chr(10) + chr(10)).join(upto)}
 
-theorem {q}U_sound : Sound {certname}T.vlist {q}Us :=
-  {q}Sim.sound (sound_const _) {q}Sim_start {q}_S_upTo
+{under_sound}theorem {q}U_sound : Sound {certname}T.vlist {q}Us :=
+  {q}Sim.sound {below_sound} {q}Sim_start {q}_S_upTo
 
 theorem {q}_sound : Sound {certname}T.vlist {certname}T.step :=
   {q}Prod.sound_of_upTo {q}U_sound {q}_flip {q}Prod_start {q}_P_upTo

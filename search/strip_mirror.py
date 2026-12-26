@@ -98,9 +98,13 @@ def mirror_space(tab, used, M, gs, gf):
     return np.concatenate(E), np.concatenate(J), np.concatenate(Z), nv, info
 
 
-def with_letters(tab, n):
-    """The automaton times the memory of the last n letters.  For n <= 2 the vertices of the product graph know them already: no new rows."""
+def with_letters(tab, n, most=None):
+    """The automaton times the memory of the last n letters.  For n <= 2 the vertices of the product graph know them already: no new rows.
+
+    most [K] (selective letters, 2026-12-25): state k remembers at most most[k] <= n of them.  On a step into k the older ones are forgotten, so what is
+    remembered is a function of the letters read and the automaton stays deterministic, over the old one, and rejects the same words, whatever `most` is."""
     K, nl = tab.shape
+    cut = (nl + 1) ** np.minimum(np.full(K, n) if most is None else np.asarray(most, dtype=np.int64), n)
     mod = (nl + 1) ** n                                    # letter + 1 per place, 0: not read yet
     num, keys, front, rows = {}, [0], [0], []
     code = np.array([0], dtype=np.int64)                   # state * mod + letters
@@ -109,7 +113,7 @@ def with_letters(tab, n):
     while len(code):
         k, l = code // mod, code % mod
         t = tab[k]
-        nx = np.where(t >= 0, t.astype(np.int64) * mod + (l[:, None] * (nl + 1) + np.arange(nl) + 1) % mod, -1)
+        nx = np.where(t >= 0, t.astype(np.int64) * mod + (l[:, None] * (nl + 1) + np.arange(nl) + 1) % cut[np.maximum(t, 0)], -1)
         out.append((code, nx))
         u = np.unique(nx)
         u = u[u >= 0]

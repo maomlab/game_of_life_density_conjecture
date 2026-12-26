@@ -389,15 +389,26 @@ def main(name, classes, cert, outdir, depth=4):
         from strip_forbid import forbid_skeleton as _fsk
         zt_ = np.load(os.environ['SKEL_TABLE'])
         assert int(zt_['width']) == int(os.environ['FORBID']) and os.environ.get('FORBID_SPLIT') and not os.environ.get('WORDS')
-        UP_, DN_ = _fsk(int(os.environ['FORBID']), side='up'), _fsk(int(os.environ['FORBID']), side='down')
+        if 'U' in zt_.files:                 # chosen words as well (search/strip_table_split_words.py): the up factor is stored, the down one is it upside down
+            U_l = zt_['U'].tolist()
+            fl_ = [((g_ & 5) << 1) | ((g_ >> 1) & 5) for g_ in range(16)]
+            UP_ = S.Skeleton(lambda s_, g_: S.DEAD if s_ == S.DEAD or U_l[s_][g_] < 0 else U_l[s_][g_], 0, 'U')
+            DN_ = S.Skeleton(lambda s_, g_: S.DEAD if s_ == S.DEAD or U_l[s_][fl_[g_]] < 0 else U_l[s_][fl_[g_]], 0, 'D')
+            UP_.layers = int(zt_['layers'])
+        else:
+            UP_, DN_ = _fsk(int(os.environ['FORBID']), side='up'), _fsk(int(os.environ['FORBID']), side='down')
         # these automata number their states as they are first visited: visit them in the order of strip_table_split.py, before
         # strip_lean_forbid_sound.py walks them in its own, and check that the stored states are the right ones
         tU_, tD_ = (np.asarray(S.skeleton_table(x_)).astype(np.int64) for x_ in (UP_, DN_))
         t_, u_, d_ = (zt_[n_].astype(np.int64) for n_ in ('tab', 'up', 'dn'))
+        if 'U' in zt_.files:                 # stored by the up factor's numbers; DN_ has its own
+            assert (tU_ == zt_['U']).all()
+            d_ = np.array([DN_.index.get(q_, -1) for q_ in range(len(tU_))], dtype=np.int64)[d_]
+            assert (d_ >= 0).all()
         go_ = (tU_[u_] >= 0) & (tD_[d_] >= 0)
         assert u_[0] == 0 and d_[0] == 0 and ((t_ >= 0) == go_).all()
         assert (u_[t_][go_] == tU_[u_][go_]).all() and (d_[t_][go_] == tD_[d_][go_]).all()
-        pr_, kf_ = np.unique(np.stack([zt_['up'], zt_['dn']], axis=1), axis=0, return_inverse=True)
+        pr_, kf_ = np.unique(np.stack([u_, d_], axis=1), axis=0, return_inverse=True)
         FP_ = _NS(states=[(int(a_), int(b_)) for a_, b_ in pr_])
         sk = inner_ = _NS(K=len(zt_['tab']), states=[(k_, int(f_)) for k_, f_ in enumerate(kf_.ravel())])
         assert STREAM, 'SKEL_TABLE: STREAM=1'

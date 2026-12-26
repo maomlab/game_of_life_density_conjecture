@@ -9,6 +9,7 @@ temporaries.  OpenMP threads (OMP_NUM_THREADS).
 Certificates of search/strip_group_cert.py COUPLE_C=1 (uD: the coupling c(w) D = U[w] @ uD, 2026-12-14) are read
 with the uncoupled options (CLASSES.json, DEPTH, CASCADE_CLASSES); here c is expanded on W, checked to sum to
 zero on every D4 orbit (rot90 and the reflection i -> -i, computed here), and added to D chi per window.
+SKEL_TABLE=x.npz: an explicit automaton; TABLE_FORBID=w TABLE_WORDS='dir/split*.npz': what it may reject, D_w and a loop's words.
 usage (coupled certificates: CLASSES.json may be '-', the skeleton comes from the certificate):
        [WORDS=5555,aaaa] [DEPTH=4] [CASCADE_CLASSES=..json [NO_NEST=1]] [BONUS_CLASSES=HEX,... BONUS_SCALE=b] python3 search/strip_bf_implicit.py CLASSES.json CERT_exact.npz [MAX_SWEEPS]"""
 import json
@@ -135,6 +136,47 @@ def cpl_window_weights(z, W, D):
     return WX
 
 
+def with_word_list(F, pattern):
+    """F x "none of these words", for tables of the loops with chosen forbidden words (search/strip_words.py); states without a future removed.
+
+    pattern: glob of the loop's split*.npz (their field words).  Every word is checked here by strip_table_genuine.ends (a search written
+    apart from the one that chose it): on one side of the row pair it has no 1, 2 or 3 further rows, so no configuration reads it."""
+    import glob
+    from multiprocessing import Pool
+    from strip_words_recheck import flip, dead_end
+    words = {tuple(int(g) for g in w if g >= 0) for f in glob.glob(pattern) for z in [np.load(f)] if 'words' in z.files for w in z['words']}
+    words = sorted(w for w in words if w)
+    reps = sorted({min(w, flip(w)) for w in words})
+    with Pool(int(os.environ.get('OMP_NUM_THREADS', '4'))) as p:
+        assert all(p.map(dead_end, reps, 1)), 'a forbidden word that can be continued'
+    pre = {w[:i] for w in words for i in range(len(w))}      # state: the longest end of what was read that begins a word
+    num = {(0, ()): 0}
+    todo, rows, bad = [(0, ())], [], set(words)
+    for f, u in todo:                                      # grows while it runs
+        row = []
+        for g in range(16):
+            x, r = u + (g,), int(F[f, g])
+            if r < 0 or any(x[i:] in bad for i in range(len(x))):
+                row.append(-1)
+                continue
+            while x not in pre:
+                x = x[1:]
+            if (r, x) not in num:
+                num[(r, x)] = len(num)
+                todo.append((r, x))
+            row.append(num[(r, x)])
+        rows.append(row)
+    T = np.array(rows, dtype=np.int64)
+    while True:
+        dead = (T < 0).all(axis=1)
+        N = np.where((T >= 0) & dead[np.maximum(T, 0)], -1, T)
+        if (N == T).all():
+            break
+        T = N
+    print(f'{len(words)} forbidden words, each checked again: {len(T)} states with D_w, {int(dead.sum())} without a future', flush=True)
+    return T
+
+
 def main():
     t0 = time.time()
     z = np.load(sys.argv[2])
@@ -176,10 +218,14 @@ def main():
         tab = np.load(os.environ['SKEL_TABLE'])['tab'].astype(np.int64)
         assert ((tab >= -1) & (tab < len(tab))).all()
         F = np.zeros((1, 16), dtype=np.int64)
+        if os.environ.get('TABLE_FORBID'):               # the D_w under this table, where the certificate's own field is wrong
+            os.environ['FORBID'] = os.environ['TABLE_FORBID']
         if os.environ.get('FORBID'):
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
             from strip_forbid import forbid_factor
             F = np.asarray(S.skeleton_table(forbid_factor(int(os.environ['FORBID'])))).astype(np.int64)
+        if os.environ.get('TABLE_WORDS'):
+            F = with_word_list(F, os.environ['TABLE_WORDS'])
         over, todo, nchk = np.full(len(tab), -1, dtype=np.int64), np.array([0]), 0
         over[0] = 0
         while len(todo):
@@ -194,7 +240,7 @@ def main():
             assert (over[q_] == r_).all(), 'the table does not refine D_w'
             nchk += len(todo)
             todo = np.unique(q_[new_])
-        print(f'SKEL_TABLE: {len(tab)} states, {nchk} reachable; it refines D_{os.environ.get("FORBID", "-")} and rejects exactly what that rejects', flush=True)
+        print(f'SKEL_TABLE: {len(tab)} states, {nchk} reachable; it refines D_{os.environ.get("FORBID", "-")}{" x the words" if os.environ.get("TABLE_WORDS") else ""} and rejects exactly what that rejects', flush=True)
         sk = None
     elif os.environ.get('CASCADE_CLASSES'):
         # (2026-12-14) the cascade skeleton of search/strip_cascade_skel.py, rebuilt from its definition

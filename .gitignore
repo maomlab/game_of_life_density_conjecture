@@ -114,3 +114,8 @@ results/local/*_lpx.npy
 
 # edge lists of the matrix-free solver that `units` copies next to small results (binary, rebuilt in seconds)
 results/*/edges*
+# (2026-12-26) the X sector and X with the 165 classes (units 279, 283; manifests in results/strip-lean-export-X47s/ and -U212/)
+GolDensity/StripX47s*.lean
+GolDensity/StripX47s.manifest.json
+GolDensity/StripU212*.lean
+GolDensity/StripU212.manifest.json

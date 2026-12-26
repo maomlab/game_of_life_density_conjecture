@@ -137,3 +137,30 @@ def test_letter_memory_reads_the_same_words_and_projects_on_the_old_states(n):
         for g in w:
             q = T[q, g]
         assert last.setdefault(int(q), w[-n:]) == w[-n:]
+
+
+def test_selective_letters_keep_the_language_and_remember_what_they_say():
+    """most[k]: at most that many letters in state k.  Same words accepted, runs over the old automaton, true letters, sizes in between."""
+    rng = np.random.default_rng(3)
+    go = SW.automaton([tuple(rng.integers(0, 16, rng.integers(2, 4)).tolist()) for _ in range(40)])
+    n = 3
+    most = rng.integers(0, n + 1, len(go))
+    T, old = M.with_letters(go, n, most)
+    full, _ = M.with_letters(go, n)
+    assert len(go) <= len(T) <= len(full)
+    assert np.array_equal(M.with_letters(go, n, np.full(len(go), n))[0], full)
+    ok = T >= 0
+    assert (ok == (go[old] >= 0)).all() and (old[T[ok]] == go[old][ok]).all()
+    known = M.known_suffix(T, ok, n)
+    longest = 0
+    for _ in range(300):
+        k, w = 0, []
+        for g in rng.integers(0, 16, 30):
+            if T[k, g] < 0:
+                break
+            k = T[k, g]
+            w.append(int(g))
+            m = int(min(most[old[k]], (known[k] >= 0).sum()))
+            assert [int(x) for x in known[k][:m]] == w[::-1][:m]
+            longest = max(longest, m)
+    assert longest >= 2

@@ -16,6 +16,7 @@ With GROW the splits are ranked by separated mass per added row (counted exactly
 estimated number of rows has grown by that fraction or SHARE is reached.  ONLY=keep.npz: split just the orbits that a trial (a generous
 split, solved roughly) showed to be worth their rows (search/strip_split_gain.py).
 LETTERS=n: the new states also know the last n letters (few rows more once the splits are deep: a vertex knows two columns already).
+LETTER_SHARE=x: only the states with the share x of the dual's mass know n letters, the others LETTER_REST (2).
 
 usage: python3 search/strip_split.py EDGES_PREFIX CKPT.npz OUT.npz MAXNEW [SHARE=0.8 of the separable mass] [GROW]
 OUT.npz: tab (K x 16, -1 = reject, state 0 = start), old (the old state under each new one): SKEL_TABLE= of strip_implicit_lp.py."""
@@ -191,7 +192,17 @@ def main():
     assert (old[T[ok]] == tab[old][ok]).all() and (ok == (tab[old] >= 0)).all()
     if int(os.environ.get('LETTERS', '0')):                      # every state also remembers the last n letters
         from strip_mirror import with_letters
-        T, o = with_letters(T, int(os.environ['LETTERS']))
+        n_, most, share_ = int(os.environ['LETTERS']), None, float(os.environ.get('LETTER_SHARE', '1'))
+        if share_ < 1:                                           # only the states that carry this share of the dual's mass; the others LETTER_REST
+            m_ = np.bincount(3 * t1 + lab, np.where(live, first.reshape(-1), 0), 3 * K)[keys]
+            is_, iv_ = iso(T, T, GS), iso(T, T, GF)
+            m_ = m_ + m_[is_] + m_[iv_] + m_[is_[iv_]]           # alike on every orbit, so that the symmetries stay
+            o_ = np.sort(m_)[::-1]
+            least = o_[min(int(np.searchsorted(np.cumsum(o_), share_ * o_.sum())), len(o_) - 1)]
+            heavy = m_ >= max(least, 1e-300)
+            most = np.where(heavy, n_, int(os.environ.get('LETTER_REST', '2')))
+            say(f'LETTER_SHARE {share_}: {int(heavy.sum())} of {len(T)} states carry it')
+        T, o = with_letters(T, n_, most)
         say(f"LETTERS {os.environ['LETTERS']}: {len(old)} -> {len(T)} states")
         old = old[o]
         ok = T >= 0
