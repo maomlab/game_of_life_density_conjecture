@@ -198,9 +198,9 @@ def table_over(tab, F):
     return over, nchk
 
 
-def write_h0(out, tab, fh, fk, num=None):
+def write_h0(out, tab, fh, fk, num=None, scale=1):
     """The potentials of the vertex orbits as (key, h) pairs of the vertices of implicit_bf: the four images of an orbit under the generation swap and the
-    vertical flip have the same potential; an orbit's key has its bottom state read upside down.  num: new numbers of the states of tab."""
+    vertical flip have the same potential; an orbit's key has its bottom state read upside down.  num: new numbers of the states of tab.  scale: the potentials times this."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import strip_implicit_lp as L
     import strip_sym as SY
@@ -213,7 +213,7 @@ def write_h0(out, tab, fh, fk, num=None):
     cs, cf = np.array([SY.swap_col(d) for d in range(64)]), np.array([SY.flip_col(d) for d in range(64)])
     with open(out, 'wb') as f:
         for i in range(0, len(key), 1 << 22):
-            q, v = key[i:i + (1 << 22)], h[i:i + (1 << 22)]
+            q, v = key[i:i + (1 << 22)], scale * h[i:i + (1 << 22)]
             a, b, p, r = q >> 56, (q >> 50) & 63, (q >> 25) & M, q & M
             for a2, b2, p2, r2 in ((a, b, p, r), (cs[a], cs[b], ss[p], ss[r]), (cf[a], cf[b], r, p), (cs[cf[a]], cs[cf[b]], ss[r], ss[p])):
                 x = np.empty((len(q), 2), dtype=np.int64)

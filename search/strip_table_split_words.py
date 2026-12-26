@@ -44,6 +44,18 @@ def dead_side(w):
     return None
 
 
+def same(z, y, phi, ph, k, k2):
+    """The written certificate y read back with the reader of the checker and the exporter: the window weights of the original z, and the phi meant for each table."""
+    import strip_bf_implicit as B
+    W, D = z['W'].astype(np.int64), int(z['D'])
+    assert int(y['D']) == D and np.array_equal(y['W'], W)
+    p, q = B.coupled_weights(z, W, D, k), B.coupled_weights(y, W, D, k2)
+    assert np.array_equal(p['WX'], q['WX']) and p['eta'] == q['eta'], 'other window weights than the certificate'
+    a = p['phiD']
+    assert np.array_equal(a[phi != 0], phi[phi != 0]) and np.array_equal(q['phiD'], ph), 'another phi than the certificate'
+    print('the written certificate has the window weights and the phi of the original', flush=True)
+
+
 def main():
     ft, fc, pat, w, ot, oc = sys.argv[1:7]
     T, z = np.load(ft)['tab'].astype(np.int64), np.load(fc)
@@ -110,6 +122,7 @@ def main():
     if 'XD' in z.files:
         k2 = np.flatnonzero(ph)
         np.savez(oc, **{k: z[k] for k in z.files if k not in ('XD', 'keys_phi', 'forbid', 'forbid_split')}, XD=np.concatenate([ph.ravel()[k2], rest]), keys_phi=k2, forbid=int(w), forbid_split=1)
+        same(z, np.load(oc), phi, ph, len(T), len(tab))
     else:
         np.savez(oc, **{k: z[k] for k in z.files if k not in ('phiD', 'T')}, phiD=ph)
 

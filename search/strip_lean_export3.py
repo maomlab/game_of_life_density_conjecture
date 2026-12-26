@@ -191,7 +191,7 @@ def bellman_ford(n, s, t, w):
     raise RuntimeError('Bellman-Ford did not converge')
 
 
-def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT, etaD=0):
+def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT, etaD=0, h0_den=1):
     """(2026-12-15, STREAM=1) The numbered vertices, potentials and edges without the product arrays (which
     need ~110 bytes an edge): csrc/implicit_bf.c finds the reachable vertices and the least fixed point h >= 0
     of the max-plus relaxation (h[t] >= h[s] + w', w' the negated weight below), dumped with IMPLICIT_DUMP;
@@ -231,13 +231,15 @@ def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT, etaD=0):
         num = np.full(len(t0_), -1, dtype=np.int64)
         num[old[old >= 0]] = np.flatnonzero(old >= 0)
         assert (old >= 0).sum() == len(t0_), 'the split table has several states over one: no start from H0'
-        BFI.write_h0(f_h0, t0_, os.environ['H0'], os.environ['H0_KEYS'], num)
+        assert D % h0_den == 0
+        BFI.write_h0(f_h0, t0_, os.environ['H0'], os.environ['H0_KEYS'], num, D // h0_den)      # D here is 4 times the certificate's with SYM
         env.update(IMPLICIT_H0=f_h0, IMPLICIT_H0_SHIFT='1')
-    r = subprocess.run([BFI.binary(), f_wl, f_tab, f_phi, os.environ.get('STREAM_SWEEPS', '5000')], env=env,
-                       capture_output=True, text=True)
-    for line in (r.stderr or '').splitlines()[-6:]:
-        log('  implicit_bf: ' + line)
-    assert r.returncode == 0 and 'CERTIFIED' in r.stdout, 'implicit_bf did not certify the exported weights'
+    with subprocess.Popen([BFI.binary(), f_wl, f_tab, f_phi, os.environ.get('STREAM_SWEEPS', '5000')], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) as r:
+        out_ = []
+        for line in r.stdout:             # as it comes: a large graph takes minutes a sweep
+            log('  implicit_bf: ' + line.rstrip())
+            out_ = (out_ + [line])[-20:]
+    assert r.returncode == 0 and any(x.startswith('CERTIFIED') for x in out_), 'implicit_bf did not certify the exported weights'
     dump = np.fromfile(f_dump, dtype=np.uint64).reshape(-1, 2)
     for n in (f_wl, f_tab, f_phi, f_wx, f_dump) + ((f_h0,) if os.path.exists(f_h0) else ()):
         os.remove(n)
@@ -510,7 +512,7 @@ def main(name, classes, cert, outdir, depth=4):
 
     if STREAM:
         R1, first_lists, key, hv, deg, E, C, nv = stream_graph(W_, tab, phiD, D, cplL if CPL else None,
-                                                               (ss, sv) if SYM else None, TOP, BOT, etaD)
+                                                               (ss, sv) if SYM else None, TOP, BOT, etaD, int(z['D']))
         R1keys = sorted(R1)
     else:
         os.environ['PRODUCT_NOTRIM'] = '1'
