@@ -37,6 +37,7 @@ def library():
     L = ctypes.CDLL(so)
     vp, i64, dbl = ctypes.c_void_p, ctypes.c_int64, ctypes.c_double
     L.rows_sweep.argtypes = [ctypes.c_int, ctypes.POINTER(Rows), ctypes.POINTER(Step)] + [vp] * 10
+    L.phi_expand.argtypes = L.phi_contract.argtypes = [i64, vp, vp, vp]
     L.cols_bar.argtypes = [i64, dbl, dbl, vp, vp, vp, vp, ctypes.c_int]
     L.cols_step.argtypes = [i64, dbl, dbl, dbl, dbl, dbl] + [vp] * 6
     L.cols_restart.argtypes = [i64, dbl, dbl] + [vp] * 6
@@ -96,12 +97,26 @@ class FastOp:
         self.np_ = len(reps)
         self.pi, self.ps = T(pi, torch.int32), T(np.where(use, psgn, 0), torch.int8)
         self.full = (reps, prep, psgn, pzero)
+        # the same map for the kernels phi_expand and phi_contract: the pairs of a reduced column are at most 4 images (torch's index_add_ took most of an iteration)
+        code = np.where(use, psgn.astype(np.int64) * (pi + 1), 0)
+        o = np.flatnonzero(use)
+        o = o[np.argsort(pi[o], kind='stable')]
+        cnt = np.bincount(pi[o], minlength=self.np_)
+        assert self.np_ == 0 or cnt.max() <= 4
+        mem = np.zeros((self.np_, 4), dtype=np.int32)
+        mem[pi[o], np.arange(len(o)) - np.repeat(np.cumsum(cnt) - cnt, cnt)] = psgn[o] * (o + 1)
+        self.code, self.mem = T(code, torch.int32), T(mem.ravel(), torch.int32)
         self.o_h, self.o_p = 1, 1 + self.nh
         self.o_u = self.o_p + self.np_
         self.o_r = self.o_m = self.nv = self.o_u + nu
         self.nr = self.nm = 0
         self.dc = torch.ones(self.nv, dtype=torch.float32, device=dev)
         self.g = torch.zeros(self.nv, dtype=torch.float64, device=dev)
+
+    @staticmethod
+    def ptr(t):
+        assert t.is_contiguous()
+        return ctypes.c_void_p(t.data_ptr())
 
     # ---- the sweep and the small columns around it
     def sweep(self, mode, h, P, G, gh=None, st=None, hT=None, PT=None, GT=None, stats=None):
@@ -116,8 +131,13 @@ class FastOp:
     def expand(self, x, const=1.0, absval=False, inf=False):
         """The parts the rows read of an unscaled column vector x: h (a view), P on all (state, letter), G on the letter triples."""
         torch = self.torch
-        ps = self.ps.abs() if absval else self.ps
-        P = x[self.o_p:self.o_u].index_select(0, self.pi).mul_(ps) if self.np_ else torch.zeros_like(self.gP)
+        P = torch.empty_like(self.gP)
+        if not self.np_:
+            P.zero_()
+        elif absval:
+            torch.index_select(x[self.o_p:self.o_u], 0, self.pi, out=P).mul_(self.ps.abs())
+        else:
+            assert self.lib.phi_expand(len(P), self.ptr(self.code), self.ptr(x[self.o_p:self.o_u]), self.ptr(P)) == 0
         v = (self.pv.abs() if absval else self.pv) * x[self.o_u:][self.pc]
         f = torch.zeros(self.nw, dtype=torch.float64, device=self.dev)
         if inf:
@@ -137,8 +157,8 @@ class FastOp:
         """The columns eta, phi and u of A^T m from the sums of the last sweep (h is in g already)."""
         f = self.window_sums()
         g[0] = -f.sum()
-        g[self.o_p:self.o_u] = 0
-        g[self.o_p:self.o_u].index_add_(0, self.pi, self.gP * self.ps)
+        if self.np_:
+            assert self.lib.phi_contract(self.np_, self.ptr(self.mem), self.ptr(self.gP), self.ptr(g[self.o_p:self.o_u])) == 0
         g[self.o_u:] = 0
         g[self.o_u:].index_add_(0, self.pc, self.pv * f[self.pr])
 

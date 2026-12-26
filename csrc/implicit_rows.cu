@@ -169,6 +169,21 @@ __global__ void col_restart(int64_t n, double cost, double tau, double *__restri
     }
 }
 
+/* phi: code[i] = 0, or +-(1 + the reduced column of the pair i = (state, letter)); mem[4 j ..] = the pairs of the reduced column j, coded the same way */
+__global__ void phi_ex(int64_t n, const int32_t *__restrict__ code, const double *__restrict__ x, double *__restrict__ P) {
+    for (int64_t i = threadIdx.x + (int64_t)blockIdx.x * blockDim.x; i < n; i += (int64_t)blockDim.x * gridDim.x) {
+        const int32_t c = code[i];
+        P[i] = c > 0 ? x[c - 1] : c < 0 ? -x[-(int64_t)c - 1] : 0.0;
+    }
+}
+__global__ void phi_co(int64_t n, const int32_t *__restrict__ mem, const double *__restrict__ gP, double *__restrict__ g) {
+    for (int64_t i = threadIdx.x + (int64_t)blockIdx.x * blockDim.x; i < n; i += (int64_t)blockDim.x * gridDim.x) {
+        double s = 0;
+        for (int t = 0; t < 4; t++) { const int32_t c = mem[4 * i + t]; if (c > 0) s += gP[c - 1]; else if (c < 0) s -= gP[-(int64_t)c - 1]; }
+        g[i] = s;
+    }
+}
+
 static int fail(cudaError_t e) { if (e == cudaSuccess) return 0; fprintf(stderr, "cuda: %s\n", cudaGetErrorString(e)); return (int)e; }
 #define COLGRID cudaDeviceProp pr; int dv; cudaGetDevice(&dv); static int nsm = 0; if (!nsm) { cudaGetDeviceProperties(&pr, dv); nsm = pr.multiProcessorCount; } const int nb = nsm * 16;
 
@@ -185,5 +200,7 @@ int rows_sweep(int mode, const Rows *d, const Step *st, const double *h, const d
 int cols_bar(int64_t n, double cost, double tau, const double *y, const double *aty, const float *dc, double *bar, int point) { COLGRID col_bar<<<nb, 128>>>(n, cost, tau, y, aty, dc, bar, point); return fail(cudaGetLastError()); }
 int cols_step(int64_t n, double cost, double tau, double p, double q, double w, double *y, double *aty, const float *ya, const float *atya, const float *dc, const double *g) { COLGRID col_step<<<nb, 128>>>(n, cost, tau, p, q, w, y, aty, ya, atya, dc, g); return fail(cudaGetLastError()); }
 int cols_restart(int64_t n, double cost, double tau, double *y, double *aty, float *ya, float *atya, const float *dc, const double *g) { COLGRID col_restart<<<nb, 128>>>(n, cost, tau, y, aty, ya, atya, dc, g); return fail(cudaGetLastError()); }
+int phi_expand(int64_t n, const int32_t *code, const double *x, double *P) { COLGRID phi_ex<<<nb, 128>>>(n, code, x, P); return fail(cudaGetLastError()); }
+int phi_contract(int64_t n, const int32_t *mem, const double *gP, double *g) { COLGRID phi_co<<<nb, 128>>>(n, mem, gP, g); return fail(cudaGetLastError()); }
 int rows_sync(void) { return fail(cudaDeviceSynchronize()); }
 }
