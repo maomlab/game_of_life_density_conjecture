@@ -26,7 +26,10 @@ TabCert2C.fastVertOK2C (GolDensity/StripCheck3C; FAST), or with SYM=1 the orbit 
 (GolDensity/StripSymC: one vertex per orbit, the coupling checked invariant under swC, flC); the skeleton step is total by construction
 (`some _`), so it is sound by `sound_total`; StripNAMEEdges also holds the window checks (coupling terms,
 closure, maximum), the density bound and, with ALL_ADM=1 (the certificate's classes are all admissible
-classes), the theorem for every period-2 configuration (`winOK_of_split` with an empty Y)."""
+classes), the theorem for every period-2 configuration (`winOK_of_split` with an empty Y).
+Certificates with a coupling in time (2026-12-26; field psi, strip_implicit_cert.py with ALL_PERIODS=1): the windows are those of all pairs
+(x, life x), the skeleton is a total table (SKEL_TABLE, STREAM=1, no SYM: they lack the generation swap), and the theorem holds for every
+oscillator (TabCert2C.density_timed, GolDensity/StripTimed)."""
 import os
 import sys
 import time
@@ -371,6 +374,12 @@ def main(name, classes, cert, outdir, depth=4):
     p, mod = name, f'Strip{name}'
     z = np.load(cert)
     W_ = S.window_set('classes:' + classes)
+    TIMED = 'psi' in z.files
+    if TIMED:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from strip_bf_implicit import all_period_windows
+        W_ = all_period_windows()
+        assert FAST and STREAM and not SYM and os.environ.get('SKEL_TABLE') and np.array_equal(W_, z['W'])
     XFMT = 'XD' in z.files      # (2026-12-19) a coupled bound of search/strip_coupled_exact.py X0= (eta > 0)
     from fractions import Fraction as _Fr
     if XFMT:
@@ -392,7 +401,13 @@ def main(name, classes, cert, outdir, depth=4):
         CPL = 'uD' in z.files
     assert (eta_ * D).denominator == 1
     etaD = int(eta_ * D)
-    if os.environ.get('SKEL_TABLE'):
+    if os.environ.get('SKEL_TABLE') and not os.environ.get('FORBID'):
+        # (2026-12-26) a total table: sound by sound_total
+        from types import SimpleNamespace as _NS
+        zt_ = np.load(os.environ['SKEL_TABLE'])
+        assert (zt_['tab'] >= 0).all(), 'without FORBID the table must be total'
+        FP_, sk = None, _NS(K=len(zt_['tab']))
+    elif os.environ.get('SKEL_TABLE'):
         # (2026-12-25) an explicit automaton in the split form of search/strip_table_split.py: each state carries its states of
         # D_w^up and D_w^down, which is all that the soundness proof (search/strip_lean_forbid_sound.py) reads
         from types import SimpleNamespace as _NS
@@ -469,8 +484,14 @@ def main(name, classes, cert, outdir, depth=4):
             assert np.array_equal(Wc_, np.asarray(W_, dtype=np.int64)), 'window set differs from the certificate'
             U_ = _sp.csr_matrix((z['cpl_data'], z['cpl_indices'], z['cpl_indptr']), shape=(len(Wc_), len(z['uD'])))
             cDW = (U_.astype(np.int64) @ z['uD'].astype(np.int64)).astype(np.int64)
-        assert strip_cpl.check_zero_orbit_sums(Wc_, cDW)
-        gR_, gF_ = strip_cpl.to_g(Wc_, cDW)
+        tDW = np.zeros_like(cDW)                        # the coupling in time, psi(x) - psi(life x)
+        if TIMED:
+            psi_ = z['psi'].astype(np.int64)
+            lt_ = np.array([S.window_letters(int(c_)) for c_ in Wc_], dtype=np.int64)
+            bl_ = [(lt_[:, 0] >> s_ & 7) | (lt_[:, 1] >> s_ & 7) << 3 | (lt_[:, 2] >> s_ & 7) << 6 for s_ in (0, 3)]
+            tDW = psi_[bl_[0]] - psi_[bl_[1]]
+        assert strip_cpl.check_zero_orbit_sums(Wc_, cDW - tDW)
+        gR_, gF_ = strip_cpl.to_g(Wc_, cDW - tDW)
         cplL = np.zeros(1 << 18, dtype=np.int64)        # by letters a * 4096 + b * 64 + d
         gRL, gFL = np.zeros(1 << 18, dtype=np.int64), np.zeros(1 << 18, dtype=np.int64)
         for i_, code in enumerate(Wc_.tolist()):
@@ -687,6 +708,10 @@ def main(name, classes, cert, outdir, depth=4):
         T_gr = Table(f'{p}GR', [(gRL + (1 << (Wgr - 1)), Wgr)])
         T_gf = Table(f'{p}GF', [(gFL + (1 << (Wgf - 1)), Wgf)])
         extra_tabs = (T_cpl, T_gr, T_gf)
+        if TIMED:
+            Wps = width_signed(psi_)
+            T_ps = Table(f'{p}PS', [(psi_ + (1 << (Wps - 1)), Wps)])
+            extra_tabs += (T_ps,)
     for tb in (T_voff, T_ve, T_sp, T_rec, T_e) + ((T_vm,) if FAST else ()) + extra_tabs:
         roots.append(emit_table(tb, sw))
         log(f'  {tb.name}: {tb.nch} chunks, depth {tb.bits}')
@@ -813,6 +838,13 @@ theorem {p}_vlist : {p}T{".toTabCert2" if CPL else ""}.vlistOK {p}VM = true := b
 /-- The coupling functions (`G true`: the quarter turn, `G false`: the flip), in units of `1/D`. -/
 noncomputable def {p}G : Bool → ℕ × ℕ × ℕ → ℤ := fun t w =>
   if w.1 < 64 ∧ w.2.1 < 64 ∧ w.2.2 < 64 then (if t then {gget(T_gr)} else {gget(T_gf)}) else 0
+'''
+        if TIMED:
+            pl_ = 'Nat.add (Nat.add w.1 (Nat.mul w.2.1 8)) (Nat.mul w.2.2 64)'
+            fast_src += f'''
+/-- The coupling in time: a function of the `3 × 3` block, in units of `1/D`. -/
+noncomputable def {p}Psi : ℕ × ℕ × ℕ → ℤ := fun w =>
+  NTree.fldZ {T_ps.walk(f"Nat.shiftRight ({pl_}) {T_ps.cb}")} (Nat.mul (Nat.mod ({pl_}) {1 << T_ps.cb}) {T_ps.W}) {T_ps.W}
 '''
     src = f'''import GolDensity.{("StripSymC" if CPL else "StripSym") if SYM else ("StripCheck3C" if CPL else "StripCheck3") if FAST else "StripCheck2"}
 import GolDensity.NatTableFast
@@ -941,7 +973,7 @@ end StripRegular
         log(f'{mod}: {len(sw.names)} shards, {nb} vertex blocks in {files} files, {nsb} state blocks in {sfiles} files')
         if CPL:
             coupled_final(p, mod, outdir, head, int(cplL.max()), Wp, SYM, etaD=etaD, D=D,
-                      fs=(sk, inner_ if os.environ.get('WORDS') else sk, FP_, UP_, DN_, W_) if FORBID_ else None)
+                      fs=(sk, inner_ if os.environ.get('WORDS') else sk, FP_, UP_, DN_, W_) if FORBID_ else None, timed=TIMED)
         return
     nb, files, imports, chain = block_files(nv, f'{p}T.vertOK', 'Vertex', f'{mod}Blk', p)
     open(os.path.join(outdir, f'{mod}Edges.lean'), 'w').write(f'''{chr(10).join(imports)}
@@ -963,10 +995,82 @@ end StripRegular
     log(f'{mod}: {len(sw.names)} shards, {nb} blocks in {files} files')
 
 
-def coupled_final(p, mod, outdir, head, cmax, Wp, sym=False, etaD=0, D=1, fs=None):
+def timed_final(p, mod, outdir, head, cmax, Wp, etaD, D):
+    """(2026-12-26) the window checks of a certificate with a coupling in time (coupling terms, maximum, every window of a pair (x, life x) listed; 8 first letters a file)
+    and the bound for every oscillator."""
+    files = []
+    for f0 in range(0, 64, 8):
+        rows = [f'''set_option maxHeartbeats 0 in
+theorem {p}_cpl{a0} : {p}T.cplRowT {p}G {p}Psi {a0} = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+theorem {p}_cov{a0} : coverRow {p}T.vlist {a0} = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+theorem {p}_cmax{a0} : {p}T.cplMaxRow {cmax} {a0} = true := by decide +kernel''' for a0 in range(f0, f0 + 8)]
+        fn = f'{mod}BlkW{f0 // 8}'
+        files.append(fn)
+        open(os.path.join(outdir, f'{fn}.lean'), 'w').write(f'''import GolDensity.{mod}
+import GolDensity.StripTimed
+
+{head}Window checks for the first letters {f0}..{f0 + 7}: coupling terms with the coupling in time, the coupling maximum, and
+every window of a pair `(x, life x)` in the lists.
+-/
+
+namespace StripRegular
+
+{(chr(10) + chr(10)).join(rows)}
+
+end StripRegular
+''')
+    rows64 = lambda nm: ', '.join(f'{p}_{nm}{a0}' for a0 in range(64))  # noqa: E731
+    imports = '\n'.join(f'import GolDensity.{fn}' for fn in [mod + 'Edges'] + files)
+    open(os.path.join(outdir, f'{mod}Final.lean'), 'w').write(f'''{imports}
+import GolDensity.StripTotal
+import GolDensity.StripTimed
+
+{head}The window checks combined, and the density bound for every oscillator (the skeleton is total: `sound_total`).
+-/
+
+namespace StripRegular
+
+theorem {p}_cplOK : ∀ a < 64, {p}T.cplRowT {p}G {p}Psi a = true := fun a ha => by
+  interval_cases a
+  exacts [{rows64('cpl')}]
+
+theorem {p}_cover : ∀ a < 64, coverRow {p}T.vlist a = true := fun a ha => by
+  interval_cases a
+  exacts [{rows64('cov')}]
+
+theorem {p}_cmax : {p}T.cplMaxOK {cmax} = true :=
+  all_range_of_forall _ 64 fun a ha => by
+    interval_cases a
+    exacts [{rows64('cmax')}]
+
+/-- **Every oscillator, of any period**, has phase-averaged density eventually at most `1/2 + {etaD}/(2·{D})`. -/
+theorem oscillator_density_{p} (p : ℕ) (hp : 0 < p) (x : Config) (hx : life^[p] x = x) :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,
+      phaseAvgDensity x p v n ≤ 1 / 2 + ({etaD} : ℝ) / (2 * {D}) + ε := by
+  intro ε hε
+  obtain ⟨N, hN⟩ := TabCert2C.density_timed (T := {p}T) (by decide) {p}_edges (sound_total _ _ (fun _ _ => rfl)) {p}G {p}Psi {p}_cplOK {p}_cover
+    {cmax} {p}_cmax (2 ^ ({Wp} - 1)) (fun _ _ => NTree.fldZ_abs _ _ _ (by norm_num))
+    (fun _ => by show |((0 : ℤ) : ℝ)| ≤ 2 ^ ({Wp} - 1); norm_num) p hp x hx ε hε
+  refine ⟨N, fun n hn v => (hN n hn v).trans (le_of_eq ?_)⟩
+  have hη : {p}T.eta = {etaD} := rfl
+  have hD : {p}T.D = {D} := rfl
+  rw [hη, hD]; norm_num
+
+end StripRegular
+''')
+    log(f'{mod}Final: {len(files)} window-check files, for every period')
+
+
+def coupled_final(p, mod, outdir, head, cmax, Wp, sym=False, etaD=0, D=1, fs=None, timed=False):
     """(2026-12-14, C-d) the window checks of a coupled certificate (coupling terms in g form, closure under
     the generators, the coupling maximum; 16 first letters a file), the density bound, and with ALL_ADM=1
     the admissibility split with an empty Y and the theorem for every period-2 configuration."""
+    if timed:
+        return timed_final(p, mod, outdir, head, cmax, Wp, etaD, D)
     wfiles = []
     for f0 in range(0, 64, 16):
         rows = []

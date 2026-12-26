@@ -1,0 +1,27 @@
+[      3s] coupling: g unknowns, |cpl| <= 30863165 (D 16777216), eta 215233/16777216, g_flip nonzero on 0 windows
+[      3s]   implicit_bf: per-window weights from /scratch/maom_root/maom/maom/gol-density/runs/strip-lean-export-Osc1/tmp/tmpc49dcnf6/wx
+[      3s]   implicit_bf: K 7863, D 16777216, bonus scale 0; table 2097152 slots (0.0 GB)
+[      4s]   implicit_bf: reachable: 379719 vertices, 11169904 step edges (1s)
+[      4s]   implicit_bf: vertices 379719 step_edges 11169904
+[      4s]   implicit_bf:   sweep 1: 1425813 relaxations, max h 82800814 (1s)
+[      5s]   implicit_bf:   sweep 2: 1416700 relaxations, max h 89809093 (2s)
+[      5s]   implicit_bf:   sweep 3: 822343 relaxations, max h 89956292 (2s)
+[     12s]   implicit_bf: fixed point after 22 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [0, 91318354]) (9s)
+[     12s]   implicit_bf: dumped 379719 (key, h) pairs to /scratch/maom_root/maom/maom/gol-density/runs/strip-lean-export-Osc1/tmp/tmpc49dcnf6/dump
+[     12s]   implicit_bf: CERTIFIED sweeps 22
+[     12s] stream: 379719 vertices (64 after one letter, 379654 after two)
+[     12s] stream: 379654 numbered vertices, C 91318354
+[     16s] stream: 11166424 edges, max degree 64
+[     17s] E padded 11166424 -> 11508496; widths SP 784 Rec 121 E 25; chunk entries SP 16 Rec 128 E 512
+[     17s]   Osc1VOff: 9 chunks, depth 4
+[     17s]   Osc1VE: 47 chunks, depth 6
+[     17s]   Osc1SP: 492 chunks, depth 9
+[     18s]   Osc1Rec: 2967 chunks, depth 12
+[     23s]   Osc1E: 22478 chunks, depth 15
+[     23s]   Osc1VMask: 16 chunks, depth 4
+[     23s]   Osc1Cpl: 512 chunks, depth 9
+[     23s]   Osc1GR: 512 chunks, depth 9
+[     23s]   Osc1GF: 32 chunks, depth 5
+[     23s]   Osc1PS: 1 chunks, depth 0
+[     23s] StripOsc1: 6 shards, 371 vertex blocks in 47 files, 8 state blocks in 1 files
+[     23s] StripOsc1Final: 8 window-check files, for every period

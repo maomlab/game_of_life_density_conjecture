@@ -45,7 +45,7 @@ software. A glossary is at the end.
 **Conjecture (Elkies 1998).** Every oscillator of Conway's Game of Life has average density at
 most 1/2.
 
-- Still lifes: Elkies. Period 3: proved here, in Lean. All periods: ≤ 0.5089 (Lean).
+- Still lifes: Elkies. Period 3: proved here, in Lean. All periods: ≤ 0.5089 (Lean); **≤ 0.505913298 exact and independently checked, not in Lean yet** (2026-12-26, section 3.0a).
 - **Period 2 is the open core.** Write the generations as (A, B) with F(A) = B, F(B) = A; a cell is
   a stator S (live in both), dead D (dead in both) or a rotor. Then
 
@@ -206,6 +206,27 @@ Three facts shape the plan (they were found with the 69's cascade, the upper tab
    Pruning is nearly saturated (D_6 → D_7: 0.0098 → 0.0086, at 2× the size); memory takes 0.0007–0.0009 more.
 3. **η measures dilution as well as progress.** The better measure is the excess per outside window
    ([SG thm:slope]): about +0.05 in the LP, at best −0.05 on the genuine tori searched so far.
+
+### 3.0a All periods: pairs (x, F(x)) with a coupling in time (2026-12-26)
+
+**Idea.** The strip inequality never uses F(F(x)) = x; only the exchange of the two generations did. Drop both, keep the windows of all pairs (x, F(x)) (94 592 instead of 44 919), and add ψ(3 × 3 block of x) − ψ(block of F(x)):
+over the generations of an oscillator of *any* period it sums to 0. **η = 0 there is the full conjecture `oscillator_density`**, not only period 2.
+
+| piece | state |
+|---|---|
+| soundness in Lean | ☑ `GolDensity/StripTimed.lean`: `TabCert2C.density_timed`, every period, standard axioms, no closure or symmetry hypothesis |
+| LP, large solver, growth loop | ☑ `ALL_PERIODS=1`; `hpc/tools/timeloop.sh`, `timeloop2.sh` |
+| exact stage, independent checker | ☑ (field `psi`; the checker has its own window list; damaged certificates are refused) |
+| first bound | ☑ η ≤ 0.011826596, density ≤ 0.505913298 (`results/strip-all-periods-r5-bound/`) |
+| Lean export | ☑ written (`strip_lean_export3.py`, total tables, no orbit folding); ◐ first kernel checks |
+| is ψ on 3 × 3 blocks enough? | open. No obstruction on tori up to 4 × 6 (complete) and by search at 12 × 12: mixtures with stationary block frequencies stay at density ½. If one above ½ exists, ψ needs larger blocks and no memory helps |
+
+**What drives the value.** The same thing as for period 2: memory where the dual asks for it. Giving *every* state a fourth letter first costs 27 times the rows (36.5 M rows at 0.0142–0.0148, then only 0.0103–0.0105 at 281 M). Splitting only where the dual breaks the flip (`timeloop2.sh`, `LSCHED=0:0`, `GROW=0.25`) reads 0.01745 at 1.72 M rows, 0.01505 at 2.18 M, 0.0137–0.0138 at 2.75 M, 0.0125 at 5.5 M.
+Not the cause: missing pruning (the complete pruning for these pairs is an automaton of 4 972 states, `strip_time_ext.py`, and gains little), or the period-2 part (a period-2 table with 0.0040 reads 0.010–0.012 here).
+
+**Cost.** At equal value about 13 to 15 times period 2's rows. Period 2 closed at 5.6·10⁸, so the same law would put η = 0 near 7–8·10⁹ rows: one H200 at 17 bytes a row, or less with the nearly tight rows only (`ROWGEN`). That is an extrapolation; nothing shows yet that the value reaches 0.
+
+**Next.** (a) A bound below 0.5089 in Lean from a small round, checked in the session. (b) The adaptive loop to what 16 GB hold; letters for all states later (period 2 needed them to close), merging. (c) Gate for an H200 run: the exponent of rows at 0.005 is at least 0.4. (d) Larger tori in the search for an obstruction, with the ψ of the best round.
 
 ### 3.1 The sector and the plane (2026-12-13)
 
