@@ -1,0 +1,25 @@
+{
+ "id": "lean-U212-sector",
+ "kind": "lean-blocks",
+ "why": "(2026-12-26, after unit 284) The sector form of the 212 classes, StripRegular.U212_sector_density_half: density <= 1/2 for every configuration of period 2 all of whose pair windows lie in the 212 classes. The three modules are written by FINAL=1 search/strip_lean_sector_gen.py U212 U212S hpc/units/data/X47_union_165.json GolDensity.",
+ "params": {
+  "pre": [],
+  "tops": [
+   "GolDensity.StripU212Density",
+   "GolDensity.StripU212Classes",
+   "GolDensity.StripU212Sector"
+  ],
+  "axioms": [
+   "StripRegular.U212_sector_density_half"
+  ],
+  "threads": 2,
+  "local": true
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 2,
+  "mem_gb": 32,
+  "hours": 1,
+  "image": "lean"
+ }
+}
