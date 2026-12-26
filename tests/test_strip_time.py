@@ -1,0 +1,75 @@
+"""Strips of pairs (x, F(x)) for all periods (search/strip_time_lp.py, ALL_PERIODS=1 of search/strip_implicit_lp.py)."""
+import os
+import subprocess
+import sys
+
+import numpy as np
+import pytest
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+sys.path.insert(0, os.path.join(ROOT, 'search'))
+
+
+def test_windows():
+    import strip_time_lp as T
+    for kind, n, classes in (('p2', 44919, 3103), ('all', 94592, 12681)):
+        ok, x, y = T.windows(kind)
+        code, gens, orbits = T.generators(x, y, ok, kind == 'p2')
+        assert (len(code), orbits) == (n, classes)
+    # every pair (x, F(x)) of a random torus reads allowed windows only, and every period-2 pair allowed ones of period 2
+    g = np.random.default_rng(1)
+    a = g.integers(0, 2, (40, 40))
+
+    def life(a):
+        n = sum(np.roll(a, (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1)) - a
+        return ((n == 3) | ((a == 1) & (n == 2))).astype(int)
+    ok = T.windows('all')[0]
+    for _ in range(12):
+        b = life(a)
+        col = sum(np.roll(a, -r, 0) << (r + 1) for r in (-1, 0, 1)) | sum(np.roll(b, -r, 0) << (r + 4) for r in (-1, 0, 1))
+        assert ok[np.roll(col, 1, 1), col, np.roll(col, -1, 1)].all()
+        a = b
+
+
+def test_time_term_telescopes():
+    """The window term with ALL_PERIODS=1: f + psi(x) - psi(F(x)) sums to 0 over the eight images and the generations of an oscillator."""
+    code = """
+import sys; sys.path[:0] = ['search', 'src']
+import numpy as np
+import strip_implicit_lp as L
+W = L.read_classes('')
+assert len(W) == 94592
+lut, nu, (r, c, v), cls = L.window_space(W)
+f = np.bincount(r, v * np.random.default_rng(0).normal(size=nu)[c], len(W))
+blinkers = np.zeros((9, 12), dtype=int); blinkers[4, 3:6] = 1; blinkers[1:3, 8:10] = 1
+pulsar = np.zeros((17, 17), dtype=int)
+for i in (2, 7, 9, 14):
+    for j in (4, 5, 6, 10, 11, 12):
+        pulsar[i, j] = pulsar[j, i] = 1
+def life(a):
+    n = sum(np.roll(a, (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1)) - a
+    return ((n == 3) | ((a == 1) & (n == 2))).astype(int)
+for a0, p in ((blinkers, 2), (pulsar, 3)):
+    tot, big = 0.0, 0.0
+    for k in range(8):
+        a = np.rot90(a0, k % 4) if k < 4 else np.rot90(a0.T, k % 4)
+        s = a
+        for t in range(p):
+            b = life(a)
+            col = sum(np.roll(a, -q, 0) << (q + 1) for q in (-1, 0, 1)) | sum(np.roll(b, -q, 0) << (q + 4) for q in (-1, 0, 1))
+            w = lut[(np.roll(col, 1, 1) << 12) | (col << 6) | np.roll(col, -1, 1)]
+            assert (w >= 0).all()
+            tot += f[w].sum(); big += abs(f[w]).sum()
+            a = b
+        assert (a == s).all()
+    assert big > 1 and abs(tot) < 1e-9 * big, (tot, big)
+"""
+    r = subprocess.run([sys.executable, '-c', code], cwd=ROOT, env=dict(os.environ, ALL_PERIODS='1'), capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+
+
+@pytest.mark.parametrize('m, n, value', [(3, 3, 4 / 9), (3, 4, 0.5), (3, 5, 7 / 15), (4, 4, 0.5)])
+def test_tori(m, n, value):
+    r = subprocess.run([sys.executable, 'search/time_coupling_tori.py', str(m), str(n)], cwd=ROOT, capture_output=True, text=True)
+    line = [x for x in r.stdout.splitlines() if 'largest density' in x][0]
+    assert '(complete, equations missed by 0.0e+00)' in line and abs(float(line.split('frequencies: ')[1].split()[0]) - value) < 1e-6

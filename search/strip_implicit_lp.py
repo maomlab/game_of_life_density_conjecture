@@ -102,7 +102,18 @@ def product_table(T1, T2):
     return P, k
 
 
+def all_period_windows():
+    """The windows of pairs (x, F(x)) without F(F(x)) = x (search/strip_time_lp.py), as codes of gol_density.pairwin."""
+    from strip_time_lp import windows
+    ok = windows('all')[0].ravel()
+    q = np.arange(1 << 18)
+    let = [sum((((q >> pairwin.bit_index(i, r, t)) & 1) << ((r + 1) + 3 * t)) for r in (-1, 0, 1) for t in (0, 1)) for i in (-1, 0, 1)]
+    return np.flatnonzero(ok[(let[0] << 12) | (let[1] << 6) | let[2]])
+
+
 def read_classes(f):
+    if SY.ALL_PERIODS:
+        return all_period_windows()
     adm = np.flatnonzero(pairwin.admissible_table())
     return np.intersect1d(pairwin.class_members([int(r) for r in json.load(open(f))]), adm)
 
@@ -190,7 +201,14 @@ def window_space(W):
             rows.append(w)
             cols.append(col[j])
             vals.append((1.0 if j == q[w] else 0.0) - size_q[j] / size_c[c])
-    return lut, int(keep.sum()), (np.array(rows), np.array(cols), np.array(vals)), W[cs[ci]]
+    nu = int(keep.sum())
+    if SY.ALL_PERIODS:                                     # psi(block of x) - psi(block of F(x)), psi on the classes of 3 x 3 blocks: sums to 0 in time
+        from time_coupling_tori import CL
+        bx, by_ = ((let[:, 0] >> t & 7) | (let[:, 1] >> t & 7) << 3 | (let[:, 2] >> t & 7) << 6 for t in (0, 3))
+        d = np.flatnonzero(CL[bx] != CL[by_])
+        rows, cols, vals = np.concatenate([rows, d, d]), np.concatenate([cols, nu + CL[bx[d]], nu + CL[by_[d]]]), np.concatenate([vals, np.ones(len(d)), -np.ones(len(d))])
+        nu += int(CL.max()) + 1
+    return lut, nu, (np.array(rows), np.array(cols), np.array(vals)), W[cs[ci]]
 
 
 def smap(tab, perm):
@@ -528,6 +546,8 @@ def lift(op, key, tab, kof, P, W, path, depth0):
     np.add.at(n, c, zf[r])
     np.add.at(d, c, 1)
     y[op.o_u:op.o_r] = n / np.maximum(d, 1)                # the mirror words start at 0
+    if 'u' in z.files and len(z['u']) == op.nu and np.array_equal(z['W'], W):
+        y[op.o_u:op.o_r] = z['u']
     say(f'WARM: depth {depth0} point with eta = {y[0]:.9f}; {int((~hit).sum())} of {len(hit)} vertices have no image')
     return y
 
@@ -689,7 +709,7 @@ def main():
         reps, prep, psgn, pzero = op.full
         at = np.minimum(np.searchsorted(reps, prep), len(reps) - 1)
         phi = np.where((reps[at] == prep) & ~pzero, psgn * res.y[op.o_p:op.o_u][at], 0)
-        np.savez(os.environ['SAVE'], upside_down=True, eta=float(res.y[0]), h=res.y[op.o_h:op.o_p].astype(np.float32), key=key, phi=phi.reshape(-1, op.nl), f=F.cpu().numpy(), W=W, mass=mass,
+        np.savez(os.environ['SAVE'], upside_down=True, eta=float(res.y[0]), h=res.y[op.o_h:op.o_p].astype(np.float32), key=key, phi=phi.reshape(-1, op.nl), f=F.cpu().numpy(), W=W, u=res.y[op.o_u:op.o_u + op.nu], mass=mass,
                  kkt=res.kkt, dual=res.dual_obj, slack=slack, **(dict(pmass=op.gP.cpu().numpy().astype(np.float32).reshape(-1, op.nl)) if fast else {}), **(dict(zip(('mirror_entry', 'mirror_var', 'mirror_sign'), op.mirror), mirror_r=res.y[op.o_r:op.o_m]) if op.nr else {}))
     if ck:
         save(ck, res.y, res.mu, dict(iterations=res.iterations, omega=res.omega, kkt=res.kkt, primal=res.primal_obj, dual=res.dual_obj))

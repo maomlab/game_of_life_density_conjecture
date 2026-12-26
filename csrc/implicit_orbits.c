@@ -35,7 +35,8 @@ static uint32_t *ID;
 
 static int top_(int d) { int r = 0; for (int rr = -1; rr <= 0; rr++) for (int t = 0; t <= 1; t++) if ((d >> ((rr + 1) + 3 * t)) & 1) r |= 1 << ((rr + 1) + 2 * t); return r; }
 static int bot_(int d) { int r = 0; for (int rr = 0; rr <= 1; rr++) for (int t = 0; t <= 1; t++) if ((d >> ((rr + 1) + 3 * t)) & 1) r |= 1 << (rr + 2 * t); return r; }
-static int swapc(int d) { return ((d & 7) << 3) | ((d >> 3) & 7); }
+static int all_periods(void) { const char *e = getenv("ALL_PERIODS"); return e && atoi(e); }   /* pairs (x, F(x)): no exchange of the generations (search/strip_time_lp.py) */
+static int swapc(int d) { return all_periods() ? d : ((d & 7) << 3) | ((d >> 3) & 7); }
 static int flip3(int x) { return ((x & 1) << 2) | (x & 2) | ((x >> 2) & 1); }
 static int flipp(int g) { return ((g & 5) << 1) | ((g >> 1) & 5); }
 static int flipc(int d) { return flip3(d & 7) | (flip3(d >> 3) << 3); }

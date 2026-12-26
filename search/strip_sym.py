@@ -16,20 +16,25 @@ on skeleton states are found by running the skeleton on transformed letters from
 invariant, so the LP may be solved on symmetric points: h(tau u) = h(u), phi(s k, swap g) = phi(k, g),
 phi(v k, flip g) = -phi(k, g) (likewise psi), one row per edge orbit.  Its tight set is the tight set
 T of the full LP, because a symmetric relative-interior point is a relative-interior point."""
+import os
 import numpy as np
 import scipy.sparse as sp
 
 
 def swap_pair(g):
-    return ((g & 3) << 2) | ((g >> 2) & 3)
+    return g if ALL_PERIODS else ((g & 3) << 2) | ((g >> 2) & 3)
 
 
 def flip_pair(g):
     return ((g & 1) << 1) | ((g >> 1) & 1) | ((g & 4) << 1) | ((g >> 1) & 4)
 
 
+# (2026-12-26) ALL_PERIODS=1: strips of pairs (x, F(x)) for every period; the exchange of the generations is no symmetry then, and is replaced by the identity everywhere
+ALL_PERIODS = bool(int(os.environ.get('ALL_PERIODS', '0')))
+
+
 def swap_col(d):
-    return ((d & 7) << 3) | ((d >> 3) & 7)
+    return d if ALL_PERIODS else ((d & 7) << 3) | ((d >> 3) & 7)
 
 
 def flip_col(d):
