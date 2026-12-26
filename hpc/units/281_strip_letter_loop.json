@@ -30,7 +30,8 @@
      "OMEGA0": "1e-3",
      "OMEGA_MIN": "2e-5",
      "LIFT_STEPS": "8",
-     "CKPT_EVERY": "1800"
+     "CKPT_EVERY": "1800",
+     "FAST": "1"
     }
    }
   ]

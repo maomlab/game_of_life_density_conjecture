@@ -21,12 +21,13 @@ and write below `/scratch/maom_root/maom/$USER/gol-density/runs`; `/tmp` is priv
 | `letters.sh LOOPDIR ROUND TABLE CLASSES FORBID OUT THREADS MAXIT` | a round solved again with a finer table (`strip_mirror.py TABLE N OUT`: N letters of memory) |
 | `exbound.sh TABLE EDGES CERT OUT CLASSES THREADS` | exact upper bound on a table's value from a saved point (`FORBID=4` for tables of `mix.sh` and `mixl.sh`; default 6) |
 | `count_rows.py TABLE...` | LP rows of tables, without solving |
+| `build_cuda.sh` | builds `bin/libimplicit_rows.so`, the lean LP sweep (`csrc/implicit_rows.cu`, `search/strip_fast_lp.py`); then `FAST=1` with `strip_implicit_lp.py`, `strip_letter_loop.py` |
 | `runlean.sh CMD` | `run.sh` for the Lean container |
 | `unit.sh UNIT.json` | runs an export or Lean-block unit inside the session, resumable (`RUNNER=$PWD/hpc/tools/runlean.sh` for Lean) |
 | `mloop.sh DIR TABLE0 WARMDIR WARMROUND MIRROR3 GROW ROUNDS THREADS` | split loop on X with the mirror coupling, on CPUs |
 | `after_gplus.sh`, `seq64.sh` | the sequences run on 2026-12-25 |
 | `wtab.py LOG...` | rows and values per round |
 
-`touch DIR/stop` ends a loop after the current round. A step in one's own job:
+`touch DIR/stop` ends a loop after the current round. With `FAST=1`: `STOP_SOLVE=file` ends a solve and saves its point as soon as the file exists; `GPU_LOCK=file` lets several loops share an exclusive GPU. A step in one's own job:
 `srun --jobid=ID --overlap --cpu-bind=none --mem=40G -n1 -c7 --gres=gpu:h200:1 env NVFLAG=--nv hpc/tools/mix.sh ...`
 (the GPUs run in exclusive mode: one process each).

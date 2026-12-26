@@ -15,7 +15,7 @@ EXT=1 prunes with the exact automata "a row above exists" (top pair) and "a row 
 the pruning D_w of FORBID=w.  They only prune; phi keeps the skeleton's states.
 
 usage: BASE_CLASSES= SKEL_CLASSES= FORBID=w [SKEL2_CLASSES= SKEL2_DEPTH=1] [TOL=1e-6] [MAXIT=300000] [DTYPE=f4|f8] [CKPT=x.npz] [CKPT_EVERY=1800] [LOG2CAP=28]
-       [SKEL_TABLE=x.npz (explicit automaton, search/strip_split.py)] [WARM_EDGES=prefix WARM_MU=ckpt.npz (start from the primal and dual point over which SKEL_TABLE was split)] [SAVE=x.npz] [WARM=point.npz:DEPTH (a SAVE= point of a smaller depth, same FORBID)] [EDGES=prefix (kept)] [LOG_EVERY=300] [OMEGA0= OMEGA_MIN= (primal weight: start, floor)]
+       [FAST=1 (one GPU, the lean CUDA sweep of search/strip_fast_lp.py)] [SKEL_TABLE=x.npz (explicit automaton, search/strip_split.py)] [WARM_EDGES=prefix WARM_MU=ckpt.npz (start from the primal and dual point over which SKEL_TABLE was split)] [SAVE=x.npz] [WARM=point.npz:DEPTH (a SAVE= point of a smaller depth, same FORBID)] [EDGES=prefix (kept)] [LOG_EVERY=300] [OMEGA0= OMEGA_MIN= (primal weight: start, floor)]
        python3 search/strip_implicit_lp.py DEPTH"""
 import json
 import math
@@ -595,8 +595,17 @@ def main():
     with tempfile.TemporaryDirectory(dir=os.environ.get('EDGES_DIR')) as td:
         ed = edges(W, P, os.environ.get('EDGES') or os.path.join(td, 'edges'))
     say(f'{len(ed["key"])} vertex orbits, {len(ed["c"])} rows')
+    if int(os.environ.get('EDGES_ONLY', '0')):             # only write the edge files (EDGES=prefix), without the GPU
+        return
     devs = pdhg.pick_devices(None)
-    op = ImplicitOp(ed, tab, kof, W, torch.float64 if os.environ.get('DTYPE', 'f4') == 'f8' else torch.float32, devs)
+    fast = int(os.environ.get('FAST', '0'))                # the CUDA sweep of search/strip_fast_lp.py: 17 bytes a row (2026-12-26)
+    if fast:
+        import strip_fast_lp as FL
+        assert P is tab and tab.shape[1] == 16 and not int(os.environ.get('MIRROR', '0')) and not int(os.environ.get('MIRROR3', '0'))
+        devs = devs[:1]
+        op = FL.FastOp(ed, tab, W, devs[0])
+    else:
+        op = ImplicitOp(ed, tab, kof, W, torch.float64 if os.environ.get('DTYPE', 'f4') == 'f8' else torch.float32, devs)
     key = ed['key']
     mul = lift_mu(ed, tab, os.environ['WARM_EDGES'], os.environ['WARM_MU']) if os.environ.get('WARM_MU') and not os.path.exists(os.environ.get('CKPT') or '-') else None
     ed.clear()
@@ -612,13 +621,16 @@ def main():
         f_, d_ = os.environ['WARM'].rsplit(':', 1)
         kw['y0'] = lift(op, key, tab, kof, P, W, f_, int(d_))
         if int(os.environ.get('WARM_GROW', '0')):
-            kw['y0'] = grow(op, kw['y0'], int(os.environ['WARM_GROW']), float(os.environ.get('WARM_ETA', '0')))
+            kw['y0'] = (op.grow if fast else lambda *a: grow(op, *a))(kw['y0'], int(os.environ['WARM_GROW']), float(os.environ.get('WARM_ETA', '0')))
         if mul is not None:
             kw['mu0'] = mul
             kw['omega0'] = max(float(np.load(os.environ['WARM_MU'])['omega']), float(os.environ.get('OMEGA_MIN', '0')))
-        r_ = op.A(torch.as_tensor(kw['y0'], dtype=op.dtype, device=op.dev0))
-        say(f'WARM: worst row violation {max(float((x - b).max()) for x, b in zip(r_, op.b)):.2e}')
-        del r_
+        if fast:
+            say(f'WARM: worst row violation {op.viol(kw["y0"])[1]:.2e}')
+        else:
+            r_ = op.A(torch.as_tensor(kw['y0'], dtype=op.dtype, device=op.dev0))
+            say(f'WARM: worst row violation {max(float((x - b).max()) for x, b in zip(r_, op.b)):.2e}')
+            del r_
 
     if os.environ.get('OMEGA0'):
         kw.setdefault('omega0', float(os.environ['OMEGA0']))
@@ -629,14 +641,18 @@ def main():
         os.replace(tmp, path)
     if ck:
         kw.update(checkpoint=lambda y, mu, info: save(ck, y, mu, info), checkpoint_every=float(os.environ.get('CKPT_EVERY', '1800')))
-    res = pdhg.solve_operator_halpern(op, tol=float(os.environ.get('TOL', '1e-6')), max_iter=int(os.environ.get('MAXIT', '300000')),
-                                      log=lambda m: print(m, flush=True), log_every=float(os.environ.get('LOG_EVERY', '300')),
-                                      omega_min=float(os.environ.get('OMEGA_MIN', '0')), **kw)
+    res = (FL.solve if fast else pdhg.solve_operator_halpern)(
+        op, tol=float(os.environ.get('TOL', '1e-6')), max_iter=int(os.environ.get('MAXIT', '300000')),
+        log=lambda m: print(m, flush=True), log_every=float(os.environ.get('LOG_EVERY', '300')),
+        omega_min=float(os.environ.get('OMEGA_MIN', '0')), **kw)
     say(f'eta = {res.primal_obj!r} (dual {res.dual_obj:.9f}, kkt {res.kkt:.2e} after {res.iterations} iterations)')
-    y = torch.as_tensor(res.y, dtype=op.dtype, device=op.dev0)
-    F = op.fields(y)[2]
-    slack = min(float((b - r).min()) for b, r in zip(op.b, op.A(y)))
-    mass = op.window_mass([torch.as_tensor(res.mu[s['a']:s['b']], dtype=op.dtype, device=s['dev']) for s in op.shards]).cpu().numpy()
+    if fast:
+        F, slack, mass = op.window_terms(res.y), -op.viol(res.y)[1], op.window_mass(res.mu).cpu().numpy()
+    else:
+        y = torch.as_tensor(res.y, dtype=op.dtype, device=op.dev0)
+        F = op.fields(y)[2]
+        slack = min(float((b - r).min()) for b, r in zip(op.b, op.A(y)))
+        mass = op.window_mass([torch.as_tensor(res.mu[s['a']:s['b']], dtype=op.dtype, device=s['dev']) for s in op.shards]).cpu().numpy()
     ct = pairwin.canon_table()
     sets = {n: np.unique(ct[read_classes(os.path.join(ROOT, 'hpc/units/data', n + '.json'))]) for n in ('S69_classes', 'Gplus_135_classes')}
     cl = ct[W]
@@ -648,7 +664,7 @@ def main():
         at = np.minimum(np.searchsorted(reps, prep), len(reps) - 1)
         phi = np.where((reps[at] == prep) & ~pzero, psgn * res.y[op.o_p:op.o_u][at], 0)
         np.savez(os.environ['SAVE'], upside_down=True, eta=float(res.y[0]), h=res.y[op.o_h:op.o_p].astype(np.float32), key=key, phi=phi.reshape(-1, op.nl), f=F.cpu().numpy(), W=W, mass=mass,
-                 kkt=res.kkt, dual=res.dual_obj, slack=slack, **(dict(zip(('mirror_entry', 'mirror_var', 'mirror_sign'), op.mirror), mirror_r=res.y[op.o_r:op.o_m]) if op.nr else {}))
+                 kkt=res.kkt, dual=res.dual_obj, slack=slack, **(dict(pmass=op.gP.cpu().numpy().astype(np.float32).reshape(-1, op.nl)) if fast else {}), **(dict(zip(('mirror_entry', 'mirror_var', 'mirror_sign'), op.mirror), mirror_r=res.y[op.o_r:op.o_m]) if op.nr else {}))
     if ck:
         save(ck, res.y, res.mu, dict(iterations=res.iterations, omega=res.omega, kkt=res.kkt, primal=res.primal_obj, dual=res.dual_obj))
 

@@ -1,0 +1,284 @@
+"""An exact eta = 0 certificate for a table whose LP value is 0, on the symmetry-folded rows, for LPs too large for a sparse matrix (2026-12-26).
+
+The route of search/strip_group_cert.py with EPS3 (centre LP, tight rows, exact solution on them), with other means:
+  phase 1  (skipped at first if WARM is given and PHASE1=0; on X, round 38, 4 096 iterations left the candidate rows as they were) the centre LP, minimize sum max(r, -EPS) over the residuals r <= 0 at eta = 0, on all rows by the CUDA sweep of search/strip_fast_lp.py;
+  phase 2  the same with EPS2 on the rows with slack < THETA EPS alone (a sparse matrix, gol_density.pdhg), to KKT TOL2; rows that its point violates or
+           nearly touches join and it is solved again.  At the optimum the implicit equalities T have slack 0 and all other rows slack EPS2;
+  phase 3  T as integer equations in h (vertex orbits), phi (signed orbits of (state, letter)) and f (window orbits, the smallest one of every class
+           expressed by the others), solved exactly by csrc/tight_solve.cpp: free unknowns at their value rounded to 2^-LOG2Q, the others by back substitution;
+  phase 4  every row checked in integers by csrc/orbit_bf.c (no cycle of positive weight at eta = 0); certificate written for the independent checker
+           (search/strip_bf_implicit.py) and the Lean export.
+Phases 1 to 3 are heuristics as far as the proof goes: only phase 4 counts.
+
+usage: BASE_CLASSES= SKEL_CLASSES= SKEL_TABLE= EDGES=prefix WARM=point.npz (SAVE= of strip_implicit_lp.py on the same table) FORBID= python3 search/strip_fast_exact.py OUT_PREFIX
+env EPS=1e-4 EPS2=1e-5 THETA=100 MAXCAND=2.5e7 N1=8192 TOL2=1e-9 MAXIT2=500000 LOG2Q=26 ROUNDS=6"""
+import os
+import subprocess
+import sys
+import time
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import strip_implicit_lp as L                     # noqa: E402
+import strip_fast_lp as FL                        # noqa: E402
+import strip_implicit_cert as C                   # noqa: E402
+import strip_sym as SY                            # noqa: E402
+from gol_density import pdhg, strips as S         # noqa: E402
+
+E = os.environ
+T0 = time.time()
+say = lambda m: print(f'{m} ({time.time() - T0:.0f}s)', flush=True)   # noqa: E731
+
+
+def window_basis(W):
+    """Integer basis of the window terms: f constant on the cosets of {1, s, v, sv}, sum 0 on every class.  Per window: the unknowns and coefficients
+    (the smallest coset of a class carries minus the weighted sum of the others).  Returns (lut, n, ptr, col, val, coset leader per unknown)."""
+    W = np.asarray(W, dtype=np.int64)
+    let = np.array([S.window_letters(int(w)) for w in W], dtype=np.int64)
+    lut = np.full(1 << 18, -1, dtype=np.int64)
+    lut[(let[:, 0] << 12) | (let[:, 1] << 6) | let[:, 2]] = np.arange(len(W))
+    perm = lambda t: lut[(t[let[:, 0]] << 12) | (t[let[:, 1]] << 6) | t[let[:, 2]]]   # noqa: E731
+    s, v = perm(np.array([SY.swap_col(d) for d in range(64)])), perm(np.array([SY.flip_col(d) for d in range(64)]))
+    from gol_density import pairwin
+    pos = np.full(pairwin.NCODES, -1, dtype=np.int64)
+    pos[W] = np.arange(len(W))
+    gens = [pos[T[W]] for T in S.symmetry_tables(['rot', 'flip'])] + [s, v]
+    coset, cls = np.minimum.reduce([np.arange(len(W)), s, v, s[v]]), np.arange(len(W))
+    while True:
+        new = np.minimum.reduce([cls] + [cls[g] for g in gens])
+        if (new == cls).all():
+            break
+        cls = new
+    reps, cnt = np.unique(coset, return_counts=True)
+    order = np.lexsort((reps, cnt, cls[reps]))
+    reps, cnt = reps[order], cnt[order]
+    first = np.concatenate([[True], cls[reps][1:] != cls[reps][:-1]])
+    unk = np.full(len(W), -1, dtype=np.int64)                      # per coset leader its unknown, -1: the dependent one
+    unk[reps[~first]] = np.arange(int((~first).sum()))
+    small = dict(zip(cls[reps[first]].tolist(), zip(reps[first].tolist(), cnt[first].tolist())))
+    byc = {}
+    for r, n in zip(reps[~first].tolist(), cnt[~first].tolist()):
+        byc.setdefault(int(cls[r]), []).append((int(unk[r]), n))
+    ptr, col, val = [0], [], []
+    for w in range(len(W)):
+        q = int(coset[w])
+        if unk[q] >= 0:
+            col.append(int(unk[q])), val.append(1)
+        else:
+            sz = small[int(cls[w])][1]
+            for u, n in byc.get(int(cls[w]), []):
+                assert n % sz == 0
+                col.append(u), val.append(-(n // sz))
+        ptr.append(len(col))
+    return lut, int((~first).sum()), np.array(ptr), np.array(col, dtype=np.int64), np.array(val, dtype=np.int64), reps[~first]
+
+
+def main():
+    out = sys.argv[1]
+    eps, eps2, theta = float(E.get('EPS', '1e-4')), float(E.get('EPS2', '1e-5')), float(E.get('THETA', '100'))
+    n1, tol2, maxit2, lq = int(E.get('N1', '8192')), float(E.get('TOL2', '1e-9')), int(E.get('MAXIT2', '500000')), int(E.get('LOG2Q', '26'))
+    W = L.read_classes(E['BASE_CLASSES'])
+    tab = L.skeleton(W, 1)
+    K = tab.shape[0]
+    ed = L.edges(W, tab, E['EDGES'])
+    nv, ne = len(ed['key']), len(ed['c'])
+    say(f'{len(W)} windows, K {K}, {nv} vertex orbits, {ne} rows')
+    op = FL.FastOp(ed, tab, W)
+    torch = op.torch
+    # ---- the columns as phase 2 and 3 see them: h, phi (the reduced ones of the LP), f (integer basis)
+    lut, nf, fp, fc, fv, frep = window_basis(W)
+    key = ed['key'].astype(np.int64)
+    a, b, k, q = key >> 56, (key >> 50) & 63, (key >> 25) & 0x1FFFFFF, key & 0x1FFFFFF
+    TOP, BOT = S._topbot()
+    TB = np.array([SY.flip_pair(int(g)) for g in BOT], dtype=np.int64)
+    TOP = np.asarray(TOP, dtype=np.int64)
+    pi, ps = op.pi.cpu().numpy().astype(np.int64), op.ps.cpu().numpy().astype(np.int64)
+    np_ = op.np_
+    first = np.concatenate([[0], np.cumsum(ed['deg'], dtype=np.int64)])
+    chi = np.array([((x >> 1) & 1) + ((x >> 4) & 1) - 1 for x in range(64)], dtype=np.int64)
+
+    def rows(e):
+        """The rows e as an integer matrix over (h, phi, f), and b: A x <= b at eta = 0."""
+        import scipy.sparse as sp
+        v = np.searchsorted(first, e, side='right') - 1
+        c, d = ed['c'][e].astype(np.int64), ed['dst'][e].astype(np.int64)
+        i = np.arange(len(e))
+        jp, jq = k[v] * 16 + TOP[c], q[v] * 16 + TB[c]
+        w = lut[(a[v] << 12) | (b[v] << 6) | c]
+        n = fp[w + 1] - fp[w]
+        at = np.repeat(fp[w] - np.concatenate([[0], np.cumsum(n)[:-1]]), n) + np.arange(int(n.sum()))
+        R = np.concatenate([i, i, i, i, np.repeat(i, n)])
+        J = np.concatenate([d, v, nv + pi[jp], nv + pi[jq], nv + np_ + fc[at]])
+        X = np.concatenate([np.ones(len(e), np.int64), -np.ones(len(e), np.int64), ps[jp], ps[jq], fv[at]])
+        A = sp.coo_matrix((X, (R, J)), shape=(len(e), nv + np_ + nf)).tocsr()          # sums duplicates
+        A.eliminate_zeros()
+        return A, -chi[b[v]]
+
+    def to_lp(x):
+        """A point (h, phi, f) as the unscaled column vector of the sweep: u = f on the cosets is a preimage of f."""
+        y = np.zeros(op.nv)
+        y[1:1 + nv + np_] = x[:nv + np_]
+        fw = np.zeros(len(W))
+        np.add.at(fw, np.repeat(np.arange(len(W)), np.diff(fp)), fv * x[nv + np_:][fc])
+        big = op.pv.cpu().numpy() > 0
+        r, c = op.pr.cpu().numpy()[big], op.pc.cpu().numpy()[big]
+        n, d = np.zeros(op.nu), np.zeros(op.nu)
+        np.add.at(n, c, fw[r]), np.add.at(d, c, 1)
+        y[op.o_u:] = n / np.maximum(d, 1)
+        return y
+    # ---- phase 1
+    y0 = None
+    if E.get('WARM'):
+        z = np.load(E['WARM'])
+        assert (z['key'] == ed['key']).all() and (z['W'] == W).all(), 'WARM is a point of another table'
+        x = np.concatenate([z['h'].astype(np.float64), np.zeros(np_), z['f'][frep].astype(np.float64)])
+        x[nv + pi[ps != 0]] = (z['phi'].ravel() * ps)[ps != 0]
+        y0 = to_lp(x)
+        r = op.residuals(y0)
+        say(f'WARM: eta {float(z["eta"]):.2e}; at eta = 0 the largest residual is {float(r.max()):.2e}, {int((r > 1e-6).sum())} rows above 1e-6, {int((r > -theta * eps).sum())} with slack < {theta:g} EPS')
+        del r
+    cap = int(float(E.get('MAXCAND', '2.5e7')))
+
+    def near(r):
+        """The rows with slack < THETA EPS, at most MAXCAND of them (those with the least slack); the threshold used."""
+        th = theta * eps
+        while int((r > -th).sum()) > cap:
+            th *= 0.7
+        return torch.nonzero(r > -th).ravel().cpu().numpy(), th
+    mu0, om, it, cand = None, float(E.get('OMEGA1', '1')), 0, np.zeros(0, dtype=np.int64)
+    for big_round in range(int(E.get('ROUNDS', '6'))):
+        if big_round == 0 and y0 is not None and not int(E.get('PHASE1', '0')):       # the warm point's nearly tight rows are enough to start phase 2
+            r = op.residuals(y0)
+            new, th = near(r)
+            say(f'phase 1 skipped; {len(new)} rows with slack < {th / eps:.3g} EPS at the warm point')
+        else:
+            op.s.fill_(1), op.dc.fill_(1)
+            res = FL.solve(op, tol=1e-9, max_iter=it + n1, y0=y0, mu0=mu0, omega0=om, it0=it, eps=eps, log=lambda m: print(m, flush=True), log_every=float(E.get('LOG_EVERY', '60')))
+            y0, mu0, om, it = res.y, res.mu, res.omega, res.iterations
+            r = op.residuals(y0)
+            new, th = near(r)
+            say(f'phase 1: {it} iterations, KKT {res.kkt:.2e}, omega {om:.1e}; {len(new)} rows with slack < {th / eps:.3g} EPS, largest residual {float(r.max()):.1e}')
+        # ---- phase 2 with row generation
+        fw = op.window_terms(y0).cpu().numpy()
+        x = np.concatenate([y0[1:1 + nv + np_], fw[frep]])
+        good = False
+        for rnd in range(8):
+            add = np.setdiff1d(new, cand)
+            if rnd and not len(add):
+                break
+            cand = np.union1d(cand, new)
+            A, rhs = rows(cand)
+            cols = np.unique(A.indices)
+            A2 = A[:, cols].astype(np.float64).tocsr()
+            o2 = pdhg.SparseOperator(A2, rhs.astype(np.float64), np.zeros(len(cols)), device='cuda:0')
+            o2.row_eps = eps2
+            r2 = pdhg.solve_operator(o2, tol=tol2, max_iter=maxit2, y0=x[cols], log=lambda m: say('phase 2' + m), log_every=120.0)
+            del o2
+            x[cols] = r2.y
+            sl = rhs - A2 @ r2.y
+            tight = cand[sl < eps2 / 2]
+            r = op.residuals(to_lp(x))
+            off = r.clone()
+            off[torch.as_tensor(tight, device=op.dev)] = -1
+            say(f'phase 2, round {rnd}: {r2.iterations} iterations, KKT {r2.kkt:.2e} on {len(cand)} rows (+{len(add)}) x {len(cols)} columns; T {len(tight)} rows, '
+                f'between {int(((sl > eps2 / 10) & (sl < 0.99 * eps2)).sum())}; on all rows: |T residual| {float(np.abs(sl[sl < eps2 / 2]).max()):.1e}, largest residual off T {float(off.max()) / eps2:.3f} EPS2')
+            good = r2.kkt < 1e-7 and float(off.max()) < -0.9 * eps2
+            new, th = near(r)
+            del r, off
+            if good:
+                break
+        np.savez(out + '.center.npz', x=x, tight=tight, cand=cand, nv=nv, np_=np_, nf=nf, y=y0, mu=mu0 if mu0 is not None else 0, omega=om, it=it, good=good)
+        if good:
+            break
+    if not good:
+        raise SystemExit('no point with a clean tight set: the value is probably above 0')
+    exact(out, W, tab, rows, tight, x, nv, np_, fp, fc, fv, prep_phi(op), lq, ed)
+
+
+def prep_phi(op):
+    reps, prep, psgn, pzero = op.full
+    at = np.minimum(np.searchsorted(reps, prep), len(reps) - 1)
+    return at, np.where((reps[at] == prep) & ~pzero, psgn, 0).astype(np.int64)
+
+
+def exact(out, W, tab, rows, tight, x, nv, np_, fp, fc, fv, ph, lq, ed):
+    """Phases 3 and 4."""
+    A, rhs = rows(tight)
+    cols = np.unique(A.indices)
+    A = A[:, cols].tocsr()
+    A.sort_indices()
+    f = out + '.sys'
+    with open(f, 'wb') as fh:                                       # rows, columns, nonzeros; ptr, col, val, rhs; class of a column (0 h, 1 phi, 2 f); its value
+        np.array([A.shape[0], A.shape[1], A.nnz, lq], dtype=np.int64).tofile(fh)
+        A.indptr.astype(np.int64).tofile(fh), A.indices.astype(np.int32).tofile(fh), A.data.astype(np.int64).tofile(fh), rhs.astype(np.int64).tofile(fh)
+        ((cols >= nv).astype(np.uint8) + (cols >= nv + np_).astype(np.uint8)).tofile(fh)
+        x[cols].astype(np.float64).tofile(fh)
+    say(f'tight system: {A.shape[0]} equations, {A.shape[1]} unknowns ({int((cols < nv).sum())} h, {int(((cols >= nv) & (cols < nv + np_)).sum())} phi, {int((cols >= nv + np_).sum())} f)')
+    exe = os.path.join(FL.ROOT, 'bin', 'tight_solve')
+    src = os.path.join(FL.ROOT, 'csrc', 'tight_solve.cpp')
+    if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
+        subprocess.run(['g++', '-O3', '-std=c++17', '-march=x86-64-v3', '-o', exe, src], check=True)
+    r = subprocess.run([exe, f, out + '.sol'], stdout=subprocess.PIPE, text=True)
+    print(r.stdout, end='', flush=True)
+    if r.returncode:
+        raise SystemExit('tight system not solved')
+    with open(out + '.sol', 'rb') as fh:
+        D = 1 << int(np.fromfile(fh, dtype=np.int64, count=1)[0])
+        num = np.fromfile(fh, dtype=np.int64)
+    assert (A @ num == rhs.astype(np.int64) * D).all(), 'the solution misses an equation'
+    X = np.rint(x * D / 16).astype(np.int64) * 16                  # everything else: rounded, f to multiples of 16 (the sums over a class divide)
+    chg = np.abs(num / D - x[cols])
+    say(f'solved exactly over 2^{int(np.log2(D))}; largest change {chg.max():.1e}')
+    X[cols] = num
+    K = tab.shape[0]
+    at, sg = ph
+    PHI = sg * X[nv:nv + np_][at]
+    F = np.zeros(len(W), dtype=np.int64)
+    np.add.at(F, np.repeat(np.arange(len(W)), np.diff(fp)), fv * X[nv + np_:][fc])
+    # ---- phase 4: symmetries of phi and of the window term, zero sums, and every row in integers
+    ss, sv = L.phi_space(tab)[:2]
+    gs, gf = np.array([SY.swap_pair(g) for g in range(16)]), np.array([SY.flip_pair(g) for g in range(16)])
+    P2 = PHI.reshape(K, 16)
+    assert (P2[ss][:, gs] == P2).all() and (P2[sv][:, gf] == -P2).all()
+    idx, F2, err = C.integer_window_term(W, F / D, D)              # checks the invariance and the zero sums again; F must come back unchanged
+    if not (F2 == F).all():
+        chk = C_window_check(W, F)
+        assert chk, 'the window term is not a sum of coboundaries'
+    chi = np.array([((m >> 1) & 1) + ((m >> 4) & 1) - 1 for m in range(64)], dtype=np.int64)
+    WX = np.zeros(1 << 18, dtype=np.int64)
+    WX[idx] = D * chi[(idx >> 6) & 63] + F
+    PHI.astype(np.int64).tofile(out + '.phi'), WX.tofile(out + '.wx')
+    np.rint(-x[:nv] * D).astype(np.int64).tofile(out + '.h0')
+    r = subprocess.run([L.binary('orbit_bf'), E['EDGES'], out + '.phi', out + '.wx', out + '.h0', E.get('MAXSW', '3000'), out + '.h', str(D)], stdout=subprocess.PIPE, text=True)
+    say(f'eta = 0: {r.stdout.strip()}')
+    if r.returncode:
+        raise SystemExit('NO CERTIFICATE: a cycle of positive weight, or not settled')
+    from fractions import Fraction
+    C.write_xd(out + '.bound.npz', W, PHI, F, D, Fraction(0), 1)
+    np.savez_compressed(out + '.exact.npz', eta_num=0, D=D, PHI=PHI, F=F, W=W)
+    say(f'EXACT eta = 0: density <= 1/2 on the {len(W)} windows; every one of {len(ed["c"])} edge orbits checked in integers')
+
+
+def C_window_check(W, F):
+    """F invariant under swap and flip, sum 0 on every dihedral orbit."""
+    let = np.array([S.window_letters(int(w)) for w in W], dtype=np.int64)
+    lut = np.full(1 << 18, -1, dtype=np.int64)
+    lut[(let[:, 0] << 12) | (let[:, 1] << 6) | let[:, 2]] = np.arange(len(W))
+    perm = lambda t: lut[(t[let[:, 0]] << 12) | (t[let[:, 1]] << 6) | t[let[:, 2]]]   # noqa: E731
+    s, v = perm(np.array([SY.swap_col(d) for d in range(64)])), perm(np.array([SY.flip_col(d) for d in range(64)]))
+    pos = np.full(int(max(W)) + 1, -1, dtype=np.int64)
+    pos[W] = np.arange(len(W))
+    c = np.arange(len(W))
+    while True:
+        n = np.minimum.reduce([c] + [c[pos[T[W]]] for T in S.symmetry_tables(['rot', 'flip'])])
+        if (n == c).all():
+            break
+        c = n
+    tot = np.zeros(len(W), dtype=np.int64)
+    np.add.at(tot, c, F)
+    return bool((tot == 0).all() and (F[s] == F).all() and (F[v] == F).all())
+
+
+if __name__ == '__main__':
+    main()

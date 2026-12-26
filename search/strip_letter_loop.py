@@ -3,11 +3,11 @@
 usage: strip_letter_loop.py DIR SEED ROUNDS     (env BASE_CLASSES, SKEL_CLASSES, EXT_CACHE_DIR and the solver's settings as in mixl.sh)
 
 SEED holds a finished round: split.npz, cert.npz, ckpt.npz and edges.{c,deg,dst,key,meta,sig,tab,wl,done}.  Round r: split where the dual breaks the flip
-(GROW), give every state the last n letters (LSCHED="rows:n ...", by the rows of the round before), forbid the words of the dual (SHARE, MAXWORDS), solve
-from the last point.  A round whose cert_r*.npz exists is not run again; a solve that was cut off goes on from its checkpoint.  Edges and checkpoints older than two
+(GROW), give every state the last n letters (LSCHED="rows:n ...", by the rows of the round before), forbid the words of the dual (SHARE, MAXWORDS), number the
+states for locality (strip_table_local.py; LOCAL=0: not), solve from the last point.  A round whose cert_r*.npz exists is not run again; a solve that was cut off goes on from its checkpoint.  Edges and checkpoints older than two
 rounds are removed (KEEP_ALL=1: kept).  Stops at eta <= ETA_STOP, above MAXROWS, or when DIR/stop exists.
 """
-import glob, os, re, subprocess, sys
+import fcntl, glob, os, re, subprocess, sys
 import numpy as np
 
 
@@ -50,12 +50,21 @@ def main(D, seed, rounds):
         table = f"{D}/split{r}.npz"
         if not os.path.exists(table):
             run([py, 'search/strip_split.py', pe, pk, f"{D}/s{r}.npz", '10000000', '0.99', grow], {'LETTERS': str(n)}, f"r{r} split", "flip defect|splitting|LETTER|Error")
-            np.load(pk)['mu'].tofile(f"{D}/mu.bin")
+            np.load(pk)['mu'].astype(np.float64).tofile(f"{D}/mu.bin")      # single precision from FAST=1
             run(['bin/orbit_sample', pe, f"{D}/mu.bin", str(r), '100', '40000', '8000', '400'], {'WORDS': f"{D}/words{r}.txt"}, f"r{r} words", "walks|forbidden")
             tmp = f"{D}/tmp_split{r}.npz"                # whole or absent: a cut-off step must not leave half a table
             run([py, 'search/strip_words.py', f"{D}/s{r}.npz", f"{D}/words{r}.txt", tmp, share, maxw], {}, f"r{r} words")
+            if E.get('LOCAL', '1') == '1':               # neighbouring states step to neighbours: faster sweeps, the same LP
+                run([py, 'search/strip_table_local.py', tmp, f"{D}/tmp_local{r}.npz"], {}, f"r{r} local")
+                os.replace(f"{D}/tmp_local{r}.npz", tmp)
             os.replace(tmp, table)
+        lock = open(E['GPU_LOCK'], 'w') if E.get('GPU_LOCK') else None      # one process at a time on an exclusive GPU: other runs hold the same file
+        if lock:
+            run([py, 'search/strip_implicit_lp.py', '1'], {'SKEL_TABLE': table, 'EDGES': ed, 'EDGES_ONLY': '1'}, f"r{r} edges")
+            fcntl.flock(lock, fcntl.LOCK_EX)
         run([py, 'search/strip_implicit_lp.py', '1'], {'WARM': pc + ':1', 'WARM_EDGES': pe, 'WARM_MU': pk, 'SKEL_TABLE': table, 'CKPT': ck, 'EDGES': ed, 'SAVE': cert}, f"r{r}")
+        if lock:
+            lock.close()
         if not os.path.exists(cert):
             sys.exit(f"r{r}: the solve left no point")
         if E.get('KEEP_ALL') != '1' and r > 2:

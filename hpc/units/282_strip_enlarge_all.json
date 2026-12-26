@@ -43,7 +43,8 @@
      "SKEL_TABLE": "out:split.npz",
      "CKPT": "out:ckpt.npz",
      "EDGES": "out:edges",
-     "SAVE": "out:cert.npz"
+     "SAVE": "out:cert.npz",
+     "FAST": "1"
     }
    },
    {
@@ -72,7 +73,8 @@
      "GROW": "0.12",
      "SHARE": "0.35",
      "MAXWORDS": "100",
-     "MAXROWS": "8e8"
+     "MAXROWS": "8e8",
+     "FAST": "1"
     }
    }
   ]
