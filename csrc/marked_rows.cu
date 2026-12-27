@@ -19,7 +19,7 @@ struct Rows {
     float *m, *ma, *s;
     const uint64_t *hist;       /* or null */
     const uint8_t *own;         /* mark of the middle cell of the window (a, b, c), 2^18 */
-    const uint32_t *pre;        /* number of the block of a vertex */
+    const uint32_t *pre;        /* number of the block of a vertex; bit 30 / 31: its top / bottom pair can step silently (csrc/marked_orbits.c) */
     int64_t ng;                 /* first column of the tie on 3 x w blocks in G */
 };
 struct Step { double sigma, p, q, w, eps; };      /* eps > 0: the centre LP, objective sum max(r, -eps) at eta = 0 instead of eta */
@@ -59,24 +59,27 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
             const int c = cf & 63;
             const uint64_t key = d.key[v];
             const int ab = (int)(key >> 50);
+            const uint32_t pr = d.pre[v];
+            const bool su = (pr >> 30 & 1) && (cf & 64), sl = (pr >> 31) && (cf & 128), silent = su || sl;      /* no window term, eta or chi; phi of the pair that steps */
             const int mp = (cf >> 6) & 1, mq = cf >> 7, ow = d.own[(ab << 6) | c];
-            const int64_t ip = (int64_t)((key >> 25) & 0x1FFFFFF) * 64 + (d.top[c] | mp << 4 | ow << 5), iq = (int64_t)(key & 0x1FFFFFF) * 64 + (d.tb[c] | mq << 4 | ow << 5);
-            const int64_t ig = (int64_t)d.pre[v] * 8 + (mp | ow << 1 | mq << 2);
+            const int64_t ip = (int64_t)((key >> 25) & 0x1FFFFFF) * 64 + (silent ? c : (d.top[c] | mp << 4 | ow << 5)), iq = (int64_t)(key & 0x1FFFFFF) * 64 + (silent ? c : (d.tb[c] | mq << 4 | ow << 5));
+            const double w1 = sl ? 0.0 : 1.0, w2 = su ? 0.0 : 1.0, w3 = silent ? 0.0 : 1.0;                  /* parts of the row that are there */
+            const int64_t ig = (int64_t)(pr & 0x3FFFFFFF) * 8 + (mp | ow << 1 | mq << 2);
             const int t = tf & 0x7fffffff;
             const uint64_t hv = d.hist ? d.hist[v] : 0;
             const int64_t ix = d.ng + (int64_t)(uint32_t)(hv >> 32) * 8 + (c & 7), iy = d.ng + (int64_t)(uint32_t)hv * 8 + (c >> 3);
             if (stat) {
                 double x;
-                if (MODE == STATINF) x = fmax(fmax((double)h[t], (double)h[v]), fmax(fmax(P[ip], P[iq]), G[ig]));
-                else x = (double)h[t] + (double)h[v] + P[ip] + P[iq] + G[ig];
-                if (d.hist) x = MODE == STATINF ? fmax(x, fmax(G[ix], G[iy])) : x + G[ix] + G[iy];
+                if (MODE == STATINF) x = fmax(fmax((double)h[t], (double)h[v]), fmax(fmax(w1 * P[ip], w2 * P[iq]), w3 * G[ig]));
+                else x = (double)h[t] + (double)h[v] + w1 * P[ip] + w2 * P[iq] + w3 * G[ig];
+                if (d.hist && !silent) x = MODE == STATINF ? fmax(x, fmax(G[ix], G[iy])) : x + G[ix] + G[iy];
                 mt = sqrtf(d.s[e]);
                 x *= mt;
                 if (x > 0) d.s[e] = (float)(d.s[e] / x);
             } else {
                 double r = 0;
-                if (res) r = (double)h[t] - (double)h[v] + P[ip] + P[iq] + G[ig];
-                if (res && d.hist) r += G[ix] - G[iy];
+                if (res) r = (double)h[t] - (double)h[v] + w1 * P[ip] + w2 * P[iq] + w3 * G[ig];
+                if (res && d.hist && !silent) r += G[ix] - G[iy];
                 if (MODE == ITER || MODE == CHECK || MODE == UPDATE || MODE == COMMIT) {
                     const float m = d.m[e], s = d.s[e];
                     const double z = (double)m + st.sigma * (double)s * r;
@@ -84,12 +87,12 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
                     if (MODE == ITER || MODE == UPDATE) d.m[e] = (float)(st.p * m + st.q * mt + st.w * d.ma[e]);
                     if (MODE == COMMIT) { d.m[e] = mt; d.ma[e] = mt; }
                     if (MODE == CHECK) {
-                        const double rT = (double)hT[t] - (double)hT[v] + PT[ip] + PT[iq] + GT[ig] + (d.hist ? GT[ix] - GT[iy] : 0.0), x = rT > 0 ? rT : 0;
+                        const double rT = (double)hT[t] - (double)hT[v] + w1 * PT[ip] + w2 * PT[iq] + w3 * GT[ig] + (d.hist && !silent ? GT[ix] - GT[iy] : 0.0), x = rT > 0 ? rT : 0;
                         const double u = (double)mt - m, w = (double)mt - d.ma[e];
                         S0 += x * x; S1 += u * u / s; S2 += w * w / s;
                         /* chi(b): stator +1, dead -1 */
                         const int b = ab & 63, live = (b >> 1) & 1, next = (b >> 4) & 1;
-                        S3 += (double)mt * (live + next - 1);
+                        if (!silent) S3 += (double)mt * (live + next - 1);
                         if (st.eps > 0) { S4 += fmax(rT, -st.eps); if (mt < 1) S5 += 1.0 - (double)mt; }
                     }
                 }
@@ -101,12 +104,12 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
             }
             if (acc && mt != 0) {
                 if (MODE == STATINF) {
-                    amax(gh + t, (H)mt); amax(gh + v, (H)mt); amax(gP + ip, (double)mt); amax(gP + iq, (double)mt); amax(gG + ig, (double)mt);
-                    if (d.hist) { amax(gG + ix, (double)mt); amax(gG + iy, (double)mt); }
+                    amax(gh + t, (H)mt); amax(gh + v, (H)mt); if (!sl) amax(gP + ip, (double)mt); if (!su) amax(gP + iq, (double)mt); if (!silent) amax(gG + ig, (double)mt);
+                    if (d.hist && !silent) { amax(gG + ix, (double)mt); amax(gG + iy, (double)mt); }
                 } else {
-                    atomicAdd(gh + t, (H)mt); atomicAdd(gP + ip, (double)mt); atomicAdd(gP + iq, (double)mt);
-                    atomicAdd(gG + ig, (double)mt);
-                    if (d.hist && (ix != iy || MODE == STATONE)) { atomicAdd(gG + ix, (double)mt); atomicAdd(gG + iy, MODE == STATONE ? (double)mt : -(double)mt); }
+                    atomicAdd(gh + t, (H)mt); if (!sl) atomicAdd(gP + ip, (double)mt); if (!su) atomicAdd(gP + iq, (double)mt);
+                    if (!silent) atomicAdd(gG + ig, (double)mt);
+                    if (d.hist && !silent && (ix != iy || MODE == STATONE)) { atomicAdd(gG + ix, (double)mt); atomicAdd(gG + iy, MODE == STATONE ? (double)mt : -(double)mt); }
                 }
             }
         }

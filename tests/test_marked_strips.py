@@ -76,7 +76,7 @@ def problem(tmp_path_factory):
     two = (k[:, None] * 16 + np.arange(16)) % 256
     two[two == 3 * 16 + 12] = -1
     out = {}
-    for name, T in dict(words=MG.local(3, 2), longer=MG.local(4, 2), sea=MS.sea_table(two)).items():
+    for name, T in dict(words=MG.local(3, 2), longer=MG.local(4, 2), sea=MS.sea_table(two), drop=MS.drop_table(two)).items():
         p = str(d / name)
         MG.build(T, wl, p, 22)
         n = len(MG.load(p)['c'])
@@ -125,8 +125,83 @@ def row_numbers(T, ed, X):
     return out
 
 
+def silent_chain(T, k, m1, m2):
+    """the states that a run passes before it reads its next letter, which has the marks m1 and is followed by one with the marks m2 (marked_sea.drop_table)"""
+    out = [(k, 0)]
+    while T['last'][k] >> 20 & 1:
+        if T['kind'][k] == 2:
+            e = 51 if m1 else 60
+        elif m2:
+            assert not m1
+            e = 48
+        else:
+            assert not m1
+            break
+        k = T['tab'][k, e]
+        assert k >= 0
+        out.append((k, e))
+    return out
+
+
+def rows_with_silent_steps(T, ed, X):
+    """all rows that the strips of X read, silent steps included"""
+    flip3 = [((e & 1) << 2) | (e & 2) | (e >> 2) for e in range(8)]
+    fl = [flip3[e & 7] | flip3[e >> 3] << 3 for e in range(64)]
+    Y, Z = np.roll(X, -1, 0), np.roll(X, -2, 0)
+    M, c = X ^ Z, columns(X, Y)
+    n = X.shape[2]
+    first = np.concatenate([[0], np.cumsum(ed['deg'].astype(np.int64))])
+    pairs = {}                                              # chains per (t, outer row, inner row)
+
+    def chains(t, r, d):
+        if (t, r, d) not in pairs:
+            o = (r + d) % X.shape[1]
+            g = X[t, o] | X[t, r] << 1 | Y[t, o] << 2 | Y[t, r] << 3
+            m = np.roll(M[t, o] | M[t, r] << 1, 1)          # read with the letter of the next column
+            k, had = 0, None
+            for j in range(80 * n):
+                i = j % n
+                k = T['tab'][k, g[i] | (m[i] << 4 if j else 0)]
+                assert k >= 0
+                ch = silent_chain(T, k, m[(i + 1) % n], m[(i + 2) % n]) if j > 1 else [(k, 0)]
+                if had is None or i == 0:
+                    if had is not None and had == now:
+                        break
+                    had, now = (now if j else None), []
+                now.append(ch)
+                k = ch[-1][0]
+            assert len(had) == n
+            pairs[t, r, d] = had
+        return pairs[t, r, d]
+    out = []
+
+    def row(a, b, k, q, byte, low):
+        x, y = a << 56 | b << 50 | int(k) << 25 | int(q), fl[a] << 56 | fl[b] << 50 | int(q) << 25 | int(k)
+        if y < x:
+            x, byte = y, (byte >> 6 & 1) << 7 | (byte >> 7) << 6 | (low if low is not None else fl[byte & 63])
+        v = np.searchsorted(ed['key'], np.uint64(x))
+        assert ed['key'][v] == np.uint64(x), 'no vertex'
+        at = np.flatnonzero(ed['c'][first[v]:first[v + 1]] == byte)
+        assert len(at) == 1, 'no row'
+        out.append(first[v] + at[0])
+    for t in range(X.shape[0]):
+        for r in range(X.shape[1]):
+            up, dn = chains(t, r, -1), chains(t, r, 1)
+            for i in range(n):
+                a, b, nx = int(c[t, r, i - 1]), int(c[t, r, i]), int(c[t, r, (i + 1) % n])
+                k, q = up[i][0][0], dn[i][0][0]
+                for k2, e in up[i][1:]:
+                    row(a, b, k, q, 64 | e, e)
+                    k = k2
+                for q2, e in dn[i][1:]:
+                    row(a, b, k, q, 128 | e, e)
+                    q = q2
+                row(a, b, k, q, nx | int(M[t, (r - 1) % X.shape[1], i]) << 6 | int(M[t, (r + 1) % X.shape[1], i]) << 7, None)
+    return np.array(out)
+
+
 @gpu
-@pytest.mark.parametrize('name,tw', [('words', 0), ('words', 4), ('longer', 5), ('sea', 4)])
+@pytest.mark.parametrize('name,tw', [('words', 0), ('words', 4), ('longer', 5), ('sea', 4), ('drop', 0), ('drop', 4)])
 def test_everything_telescopes(problem, name, tw):
     import marked_lp as ML
     osc, wl, tables = problem
@@ -136,11 +211,12 @@ def test_everything_telescopes(problem, name, tw):
     r = op.residuals(y).double().cpu().numpy()
     assert len(r) == len(ed['c'])
     defects = 0
+    assert (op.silent > 0) == (name == 'drop')
     for X in osc:
         total, cells = 0.0, 0
         for Z in images(X):
             Z = np.ascontiguousarray(Z)
-            total += r[row_numbers(T, ed, Z)].sum()
+            total += r[(rows_with_silent_steps if name == 'drop' else row_numbers)(T, ed, Z)].sum()
             cells += Z.size
         chi = 8 * (2 * X.sum() - X.size)
         assert abs(total - (chi - y[0] * cells)) < 1e-4 * cells ** 0.5 + 1e-3, (name, tw, len(X), X.shape)

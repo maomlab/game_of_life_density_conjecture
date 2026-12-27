@@ -37,24 +37,24 @@ EPS = 1e-15                                       # masses below this count as 0
 
 
 def separate(D, k, n, proj=None, rounds=12):
-    """Per state the best two-class split found: D [m, 16] entry vectors, k [m] their states (0..n-1), proj: symmetrizes sigma
-    [n, 16].  Returns (<sigma, D> per entry, separated mass per state)."""
+    """Per state the best two-class split found: D [m, letters] entry vectors, k [m] their states (0..n-1), proj: symmetrizes sigma
+    [n, letters].  Returns (<sigma, D> per entry, separated mass per state)."""
     proj = proj or (lambda x: x)
     best, bestval = np.zeros(n), np.zeros(len(k))
     big = np.zeros(n, dtype=np.int64)                            # start: the entry with the largest |D|; and the coordinates
     big[k[np.argsort(np.abs(D).sum(axis=1), kind='stable')]] = np.argsort(np.abs(D).sum(axis=1), kind='stable')
-    lead = np.stack([np.bincount(k, np.abs(D[:, g]), n) for g in range(16)], axis=1)
-    one = np.zeros((n, 16))
+    lead = np.stack([np.bincount(k, np.abs(D[:, g]), n) for g in range(D.shape[1])], axis=1)
+    one = np.zeros((n, D.shape[1]))
     one[np.arange(n), lead.argmax(axis=1)] = 1
     for sig in (np.sign(D[big]), one):
         sig = proj(sig)
         for _ in range(rounds):
             x = np.einsum('ij,ij->i', sig[k], D)
             P, N = x > EPS, x < -EPS
-            A = np.stack([np.bincount(k[P], D[P, g], n) for g in range(16)], axis=1)
+            A = np.stack([np.bincount(k[P], D[P, g], n) for g in range(D.shape[1])], axis=1)
             sig = np.sign(np.where(np.abs(A) > EPS, A, 0))
             sig = np.sign(np.round(proj(sig), 6))
-        B = np.stack([np.bincount(k[N], D[N, g], n) for g in range(16)], axis=1)
+        B = np.stack([np.bincount(k[N], D[N, g], n) for g in range(D.shape[1])], axis=1)
         val = np.abs(A).sum(axis=1) + np.abs(B).sum(axis=1)
         up = val > best
         best = np.where(up, val, best)

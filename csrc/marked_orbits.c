@@ -13,6 +13,9 @@
    input: WL (262144 bytes, WL[l << 12 | m << 6 | r] = 1 for the windows of the set); TAB (int32 K, int32 K * 64); LAST (int32 K); OUT prefix.
    output: OUT.meta (int64 nv, ne), OUT.key (uint64: a(6) b(6) k(25) q(25)), OUT.deg (uint16), OUT.c (uint8: c | mp << 6 | mq << 7), OUT.dst (int32), OUT.blk (uint32 per vertex:
    letters of a', a, b (18 bits), marks of a' (3 bits: rows -1, 0, 1), marks of a (3)), OUT.used (uint8 per state: read on the way from a seed or by a vertex).  With the marks of b, a row's block is blk << 3 | mp | own << 1 | mq << 2.
+   Silent steps (2026-12-27): bit 20 of LAST marks a state that reads no marked letter (a sea state) or no letter at all, and may step without reading: its table entries at the letters 48, 51
+   and 60 (both marks, their own flips) are the targets.  Such a row stays at (a, b, .., ..), has no window term, and the byte 64 | letter (the top pair steps) or 128 | letter (the bottom pair).
+   OUT.blk has bit 30 / 31 set if the top / bottom pair of the vertex is in such a state.
    usage: marked_orbits WL TAB LAST OUT [LOG2CAP] [count] */
 #include <stdint.h>
 #include <stdio.h>
@@ -72,21 +75,26 @@ static void radix(uint64_t *a, uint64_t n) {                       /* parallel L
 /* the block (a', a, b) with the marks of a' and a: 24 bits.  Letters e: g = bits 0-3, marks of the column before = bits 4, 5 */
 static inline uint32_t block(int a, int b, int32_t k, int32_t q) {
     int t = LAST[k], u = LAST[q], t2 = (t >> 12) & 15, u2 = (u >> 12) & 15, t1 = (t >> 6) & 63, u1 = (u >> 6) & 63, t0 = t & 63, u0 = u & 63;
+    const uint32_t fl = (uint32_t)((t >> 20) & 1) << 30 | (uint32_t)((u >> 20) & 1) << 31;
     int x = (t2 & 1) | (t2 & 2) | ((u2 & 1) << 2), y = ((t2 >> 2) & 1) | ((t2 >> 2) & 2) | (((u2 >> 2) & 1) << 2);
     int ap = x | y << 3, m1 = ((t1 >> 4) & 1) | ((t1 >> 5) & 1) << 1 | ((u1 >> 4) & 1) << 2, m0 = ((t0 >> 4) & 1) | ((t0 >> 5) & 1) << 1 | ((u0 >> 4) & 1) << 2;
-    return (uint32_t)(((ap << 12) | (a << 6) | b) << 6 | m1 << 3 | m0);
+    return (uint32_t)(((ap << 12) | (a << 6) | b) << 6 | m1 << 3 | m0) | fl;
 }
 static inline int nextwin(uint32_t blk, int m) {                   /* the window (y, z) on the block, z = x xor marks; m: the marks of b */
     int ap = (blk >> 18) & 63, a = (blk >> 12) & 63, b = (blk >> 6) & 63, m2 = (blk >> 3) & 7, m1 = blk & 7;
 #define NX(d, m) (((d) >> 3) | ((((d) & 7) ^ (m)) << 3))
     return (NX(ap, m2) << 12) | (NX(a, m1) << 6) | NX(b, m);
 }
-/* the allowed steps of a vertex: calls F(c, mp, mq, k2, q2) */
+/* the allowed steps of a vertex: runs the body with to_ (key of the target), by_ (byte of the row), m (marks of b; -1 for a silent step) */
 #define STEPS(key, ...) do { UNPACK(key); const uint8_t *wl = WL + ((a_ << 12) | (b_ << 6)), *ow = OWN + ((a_ << 12) | (b_ << 6)); const uint32_t blk = block(a_, b_, k_, q_); \
-    for (int m = 0; m < 8; m++) { if (!WL[nextwin(blk, m)]) continue; const int mp = m & 1, own = (m >> 1) & 1, mq = m >> 2; \
+    const int fk = (blk >> 30) & 1, fq = blk >> 31; \
+    for (int m = 0; m < 8; m++) { if ((fk && (m & 3)) || (fq && (m & 6)) || !WL[nextwin(blk, m)]) continue; const int mp = m & 1, own = (m >> 1) & 1, mq = m >> 2; \
         for (int c = 0; c < 64; c++) if (wl[c] && ow[c] == own) { \
             const int32_t k2 = TAB[(size_t)k_ * 64 + (TOP[c] | mp << 4 | own << 5)], q2 = TAB[(size_t)q_ * 64 + (BOT[c] | mq << 4 | own << 5)]; \
-            if (k2 < 0 || q2 < 0) continue; __VA_ARGS__ } } } while (0)
+            if (k2 < 0 || q2 < 0) continue; const uint64_t to_ = canon(b_, c, k2, q2); const uint8_t by_ = (uint8_t)(c | mp << 6 | mq << 7); (void)to_; (void)by_; __VA_ARGS__ } } \
+    for (int z = 0; z < 6; z++) { static const int SIL[3] = {48, 51, 60}; const int l = SIL[z % 3], low = z >= 3, m = -1; if (!(low ? fq : fk)) continue; \
+        const int32_t n2 = TAB[(size_t)(low ? q_ : k_) * 64 + l]; if (n2 < 0) continue; \
+        const uint64_t to_ = low ? canon(a_, b_, k_, n2) : canon(a_, b_, n2, q_); const uint8_t by_ = (uint8_t)(l | (low ? 128 : 64)); (void)to_; (void)by_; (void)m; __VA_ARGS__ } } while (0)
 
 static void wr(const char *pre, const char *ext, const void *p, size_t sz, uint64_t n) {
     char nm[4096]; snprintf(nm, sizeof nm, "%s.%s", pre, ext);
@@ -134,7 +142,7 @@ int main(int argc, char **argv) {
             uint64_t buf[4096]; int nb = 0;
 #define FLUSH do { uint64_t p = __atomic_fetch_add(&nv, nb, __ATOMIC_RELAXED); if (p + nb > lim) { fprintf(stderr, "hash table full; raise LOG2CAP\n"); exit(2); } memcpy(V + p, buf, 8 * (size_t)nb); nb = 0; } while (0)
 #pragma omp for schedule(dynamic, 1024)
-            for (uint64_t i = lo; i < hi; i++) STEPS(V[i], { const uint64_t t = canon(b_, c, k2, q2); if (insert(t)) { buf[nb++] = t; if (nb == 4096) FLUSH; } });
+            for (uint64_t i = lo; i < hi; i++) STEPS(V[i], { if (insert(to_)) { buf[nb++] = to_; if (nb == 4096) FLUSH; } });
             if (nb) FLUSH;
         }
         lo = hi; level++;
@@ -149,14 +157,24 @@ int main(int argc, char **argv) {
     for (uint64_t i = 0; i < nv; i++) { uint64_t h = hsh(V[i]) & MASK; while (KEYS[h] != V[i]) h = (h + 1) & MASK; ID[h] = (uint32_t)i; }
     uint64_t *off = malloc(8 * (nv + 1)); off[0] = 0;
 #pragma omp parallel for schedule(dynamic, 16384)
-    for (uint64_t i = 0; i < nv; i++) { int n = 0; STEPS(V[i], { (void)mq; n++; }); off[i + 1] = n; }
+    for (uint64_t i = 0; i < nv; i++) { int n = 0; STEPS(V[i], { n++; }); off[i + 1] = n; }
     for (uint64_t i = 0; i < nv; i++) off[i + 1] += off[i];
     const uint64_t ne = off[nv];
     fprintf(stderr, "%llu edge orbits (%.0fs)\n", (unsigned long long)ne, now() - t0);
+    if (only && getenv("SEA")) {                                    /* SEA=file (uint8 per state, a kind 0..3): vertices and rows by the kinds of the two pairs; rows without and with a mark on column b, silent steps */
+        uint8_t *sea = rd(getenv("SEA"), K); int64_t N[64] = {0};
+#pragma omp parallel for schedule(dynamic, 16384) reduction(+:N[:64])
+        for (uint64_t i = 0; i < nv; i++) {
+            UNPACK(V[i]); (void)a_; (void)b_; int s0 = sea[k_] & 3, s1 = sea[q_] & 3; if (s0 > s1) { int t = s0; s0 = s1; s1 = t; } const int t = (s0 * 4 + s1) * 4; int64_t x = 0, y = 0, w = 0;
+            STEPS(V[i], { if (m > 0) y++; else if (m == 0) x++; else w++; });
+            N[t]++; N[t + 1] += x; N[t + 2] += y; N[t + 3] += w;
+        }
+        for (int t = 0; t < 16; t++) if (N[4 * t]) printf("kinds %d %d: vertices %lld rows without a mark now %lld with %lld silent %lld\n", t / 4, t % 4, (long long)N[4 * t], (long long)N[4 * t + 1], (long long)N[4 * t + 2], (long long)N[4 * t + 3]);
+    }
     if (only) { printf("vertices %llu edges %llu (not trimmed)\n", (unsigned long long)nv, (unsigned long long)ne); return 0; }
     uint32_t *dst = malloc(4 * ne); uint8_t *cc = malloc(ne); if (!dst || !cc) { fprintf(stderr, "out of memory\n"); return 2; }
 #pragma omp parallel for schedule(dynamic, 16384)
-    for (uint64_t i = 0; i < nv; i++) { uint64_t e = off[i]; STEPS(V[i], { cc[e] = (uint8_t)(c | mp << 6 | mq << 7); dst[e++] = find(canon(b_, c, k2, q2)); }); }
+    for (uint64_t i = 0; i < nv; i++) { uint64_t e = off[i]; STEPS(V[i], { cc[e] = by_; dst[e++] = find(to_); }); }
     free(KEYS); free(ID);
     uint8_t *al = malloc(nv), *in = malloc(nv); memset(al, 1, nv);
     uint64_t na = nv; int round = 0;

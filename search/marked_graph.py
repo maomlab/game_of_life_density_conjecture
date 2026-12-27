@@ -62,8 +62,11 @@ def save(T, path, **more):
 def check(T):
     """last is what the table's own steps say."""
     tab, last = T['tab'], T['last'].astype(np.int64)
-    ok = tab >= 0
-    assert (last[np.maximum(tab, 0)] == step_last(last[:, None], np.arange(64)))[ok].all(), 'last does not fit the table'
+    ok, sil = tab >= 0, (last >> 20 & 1) == 1                # bit 20: a state with silent steps (csrc/marked_orbits.c)
+    e = np.arange(64)
+    want = np.where(sil[:, None] & (e >= 16), last[:, None] & KEEP, step_last(last[:, None], e))
+    assert ((last[np.maximum(tab, 0)] & KEEP) == want)[ok].all(), 'last does not fit the table'
+    assert not ok[sil][:, [i for i in range(16, 64) if i not in (48, 51, 60)]].any(), 'a state with silent steps reads a marked letter'
 
 
 def window_bits(sector):
@@ -81,8 +84,8 @@ def window_bits(sector):
     return ok
 
 
-def binary():
-    exe, src = os.path.join(ROOT, 'bin', 'marked_orbits'), os.path.join(ROOT, 'csrc', 'marked_orbits.c')
+def binary(name='marked_orbits'):
+    exe, src = os.path.join(ROOT, 'bin', name), os.path.join(ROOT, 'csrc', name + '.c')
     if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
         subprocess.run(['gcc', '-O3', '-march=x86-64-v3', '-fopenmp', '-o', exe + '.tmp', src], check=True)
         os.replace(exe + '.tmp', exe)

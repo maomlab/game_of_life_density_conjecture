@@ -12,7 +12,7 @@ So eta >= the value proves density <= 1/2 + eta / 2 for every oscillator whose w
 
 DEFECT=1: the price of a defect.  The unknown lambda: chi - lambda * (own mark) in place of chi, objective lambda + BIGM * eta with eta >= 0 replaced by the free eta of the LP (not built yet).
 
-usage: marked_lp.py GRAPH SECTOR.npy|all SAVE.npz        env TOL, MAXIT, TIME_WIDTH, WARM=point.npz, LOG_EVERY, OMEGA0, OMEGA_MIN"""
+usage: marked_lp.py GRAPH SAVE.npz        env TOL, MAXIT, LIMIT (seconds), TIME_WIDTH, WARM=point.npz WARM_GRAPH=prefix, LOG_EVERY, OMEGA0, OMEGA_MIN"""
 import ctypes
 import os
 import sys
@@ -115,8 +115,11 @@ class MarkedOp(FL.FastOp):
         self.dst[t_(first, torch.int64)] |= -(1 << 31)
         self.vt = t_(np.searchsorted(first, np.arange(0, self.N, FL.TILE, dtype=np.int64)) - 1, torch.int32)
         self.top, self.tb = t_(TOP, torch.uint8), t_([SY.flip_pair(int(g)) for g in BOT], torch.uint8)
-        self.prefix, pre = np.unique(blk, return_inverse=True)
-        self.pre = t_(pre, torch.int32)
+        self.prefix, pre = np.unique(blk & 0x3FFFFFFF, return_inverse=True)
+        self.pre = torch.as_tensor((pre.astype(np.uint32) | (blk >> 30 << 30).astype(np.uint32)).view(np.int32), device=dev)
+        src = np.repeat(blk >> 30, deg)                       # rows that read nothing: bit 6 of the byte with bit 30 of blk, bit 7 with bit 31
+        self.silent = int(np.count_nonzero(src & (ed['c'] >> 6)))
+        del src
         self.ng = 8 * len(self.prefix)
         w = np.arange(1 << 18)
         x, y = [(w >> 12) >> s & 7 | ((w >> 6) >> s & 7) << 3 | (w >> s & 7) << 6 for s in (0, 3)]
@@ -137,7 +140,7 @@ class MarkedOp(FL.FastOp):
         self.m.zero_()
         del gh
         used, seen = (self.gP > 0).cpu().numpy(), np.flatnonzero((self.gG[:self.ng] > 0).cpu().numpy())
-        assert float(self.gG[:self.ng].sum()) == self.N
+        assert float(self.gG[:self.ng].sum()) == self.N - self.silent
         self.codes = code = self.prefix[seen >> 3] << 3 | (seen & 7)
         self.nw = len(code)
         self.gi, self.gw = t_(seen, torch.int64), torch.arange(self.nw, device=dev)
@@ -176,7 +179,7 @@ class MarkedOp(FL.FastOp):
         self.dc = torch.ones(self.nv, dtype=torch.float32, device=dev)
         self.g = torch.zeros(self.nv, dtype=torch.float64, device=dev)
         if verbose:
-            say(f'LP: {self.N} rows, {self.nv} columns (h {self.nh}, phi {self.np_}, blocks {self.nw} -> u + Theta {nu}, wide tie {self.nt}); {self.missing.sum()} blocks have an image that no row reads')
+            say(f'LP: {self.N} rows ({self.silent} silent), {self.nv} columns (h {self.nh}, phi {self.np_}, blocks {self.nw} -> u + Theta {nu}, wide tie {self.nt}); {self.missing.sum()} blocks have an image that no row reads')
 
     def block_space(self, code):
         """f + Theta - Theta as a matrix on free variables: u on the pairs {block, its flip}, f = u - the mean of u over the class; Theta on the classes of pair blocks."""
@@ -263,18 +266,79 @@ def history(T, n):
     return val
 
 
+def old_vertices(old_key, key, old):
+    """the vertex of the coarser graph under every vertex, and whether it lies there upside down; old: the coarser state under every state"""
+    key = key.astype(np.uint64)
+    a, b, k, q = (((key >> np.uint64(s)) & np.uint64(m)).astype(np.int64) for s, m in ((56, 63), (50, 63), (25, 0x1FFFFFF), (0, 0x1FFFFFF)))
+    f3 = np.array([((e & 1) << 2) | (e & 2) | (e >> 2) for e in range(8)])
+    fl = np.array([f3[e & 7] | f3[e >> 3] << 3 for e in range(64)])
+    mk = lambda *x: x[0].astype(np.uint64) << np.uint64(56) | x[1].astype(np.uint64) << np.uint64(50) | x[2].astype(np.uint64) << np.uint64(25) | x[3].astype(np.uint64)   # noqa: E731
+    x, y = mk(a, b, old[k], old[q]), mk(fl[a], fl[b], old[q], old[k])
+    at = np.minimum(np.searchsorted(old_key, np.minimum(x, y)), len(old_key) - 1)
+    return np.where(old_key[at] == np.minimum(x, y), at, -1), y < x, fl
+
+
+def lift(op, T, point, graph, steps=8):
+    """A solved point of a coarser table (T['old']) on this graph: the unknowns that every row had before, and the multipliers shared among the copies of a row (strip_implicit_lp.lift_mu)."""
+    Z, od, ed = np.load(point), MG.load(graph), op.ed
+    old = T['old'].astype(np.int64) if len(od['key']) != len(ed['key']) or not np.array_equal(od['key'], ed['key']) else np.arange(len(T['tab']))      # the same graph: go on
+    im, up, fl = old_vertices(od['key'], ed['key'], old)
+    assert (im >= 0).all(), 'the graph has vertices over none of the coarser one'
+    y = np.zeros(op.nv)
+    y[0] = float(Z['eta'])
+    y[op.o_h:op.o_p] = Z['h'][im]
+    reps, _, _, _ = op.full
+    y[op.o_p:op.o_u] = Z['phi'][old[reps >> 6], reps & 63]
+    for o, mine, ids, val in ((op.o_u, op.cosets, Z['cosets'], Z['u']), (op.o_u + op.o_theta, op.pairs, Z['pairs'], Z['theta'])) + (((op.o_t, op.tid, Z['wide_id'], Z['wide']),) if op.nt and 'wide' in Z.files and int(Z['wide_n']) == op.tw else ()):
+        at = np.minimum(np.searchsorted(ids, mine), len(ids) - 1)
+        y[o:o + len(mine)] = np.where(ids[at] == mine, val[at], 0)
+    # multipliers: P(v, row) = the share of the old row in the outflow of the old vertex, pi = the old outflow shared among its copies and moved along P
+    c = ed['c'].astype(np.int64)
+    deg, dst = ed['deg'].astype(np.int64), ed['dst'].astype(np.int64)
+    src = np.repeat(np.arange(len(deg)), deg)
+    byte = np.where(up[src], fl[c & 63] | ((c >> 6) & 1) << 7 | (c >> 7) << 6, c)
+    osrc = np.repeat(np.arange(len(od['deg'])), od['deg'].astype(np.int64))
+    ok = osrc * 256 + od['c']
+    o = np.argsort(ok, kind='stable')
+    want = im[src] * 256 + byte
+    at = np.minimum(np.searchsorted(ok[o], want), len(ok) - 1)
+    hit = o[at]
+    found = ok[hit] == want
+    assert found.all(), 'a row over none of the coarser graph'
+    mu = np.maximum(Z['mu'], 0).astype(np.float64)
+    out = np.bincount(osrc, mu, len(od['deg']))
+    P = np.where(out[im[src]] > 0, mu[hit] / np.maximum(out[im[src]], 1e-300), 0)
+    copies = np.bincount(im, minlength=len(out))
+    pi = out[im] / copies[im]
+    for _ in range(steps):
+        pi = np.bincount(dst, pi[src] * P, len(pi))
+    return y, (pi[src] * P).astype(np.float32), float(Z['omega'])
+
+
 def load_table(graph):
     K = int(np.fromfile(graph + '.tab', dtype=np.int32, count=1)[0])
-    return dict(tab=np.fromfile(graph + '.tab', dtype=np.int32, offset=4).reshape(K, 64), last=np.fromfile(graph + '.last', dtype=np.int32))
+    T = dict(tab=np.fromfile(graph + '.tab', dtype=np.int32, offset=4).reshape(K, 64), last=np.fromfile(graph + '.last', dtype=np.int32))
+    if os.path.exists(graph + '.table.npz'):
+        Z = np.load(graph + '.table.npz')
+        assert np.array_equal(Z['tab'], T['tab'])
+        T.update({f: Z[f] for f in Z.files})
+    return T
 
 
 def main():
-    graph, out = sys.argv[1], sys.argv[2]
+    graph, out = sys.argv[1:3]
     T, ed = load_table(graph), MG.load(graph)
     E = os.environ.get
     op = MarkedOp(ed, T, tw=int(E('TIME_WIDTH', '0')))
+    warm = {}
+    if E('WARM'):                                             # WARM=point.npz WARM_GRAPH=its graph: this table refines that one (T['old'])
+        y0, mu0, om = lift(op, T, E('WARM'), E('WARM_GRAPH'))
+        warm = dict(y0=y0, mu0=mu0)
+        v = op.viol(y0)
+        say(f'start: eta {y0[0]:.7f}, worst violation {v[1]:.1e}, mass of the lifted multipliers {mu0.sum():.6f}')
+        os.environ.setdefault('OMEGA0', str(om))
     res = FL.solve(op, tol=float(E('TOL', '1e-5')), max_iter=int(E('MAXIT', '20000')), omega0=float(E('OMEGA0', '1e-3')), omega_min=float(E('OMEGA_MIN', '3e-5')), log=lambda m: print(m, flush=True), log_every=float(E('LOG_EVERY', '15')),
-                   time_limit=float(E('LIMIT', '0')) or None)
+                   time_limit=float(E('LIMIT', '0')) or None, **warm)
     v = op.viol(res.y)
     m, M = op.torch.as_tensor(res.mu, device=op.dev), None
     op.m.copy_(m)
