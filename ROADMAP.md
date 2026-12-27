@@ -241,7 +241,7 @@ A third generation is **untested** where it could matter: windows (x, F(x), F(F(
 | 9 066 (90 % of the dual's mass) | 3 × 5 | **0, exact, independent checker CERTIFIED** at 20.1 M rows (`results/strip-time-sector-near90-exact/`); with merging already at 11.0 M |
 | 13 881 (99 %) | 3 × 5 | 0.0045 at 35.6 M rows, 0.0041 at 49.2 M, 0.0035 at 70.9 M, 0.0029–0.0030 at 103 M; 60 % of it outside period 2 |
 | 13 881, one table of 110.8 M rows | 3 × 5 against 3 × 6 | 0.0029–0.0031 against **0.0012–0.0019** |
-| 13 881, loop `m99w6` | 3 × 6 | 0.0010–0.0014 at 146 M rows, 0.0008–0.0010 at 180 M, 0.0005–0.0007 at 225 M, 0.0002–0.0005 at 281 M, 0.0001–0.0003 at 346 M, −0.000004 to 0.00012 at 426 M: 0 or slightly above; a first exact stage from that rough point gave no certificate; round 7 (529 M) running |
+| 13 881, loop `m99w6` | 3 × 6 | 0.0010–0.0014 at 146 M rows, 0.0008–0.0010 at 180 M, 0.0005–0.0007 at 225 M, 0.0002–0.0005 at 281 M, 0.0001–0.0003 at 346 M, −0.000004 to 0.00012 at 426 M, **0 within 10⁻⁵ at 529 M** (round 7, floating point; being solved further for the exact stage). These windows hold 9 179 of the 44 919 of period 2 and 4 702 others |
 | all 94 592 | 3 × 4 | 0.0085 at 69.8 M rows |
 | all 94 592 | 3 × 5 | 0.0070 at 174 M rows, 0.0065 at 210 M, 0.0061 at 253 M, 0.0058 at 321 M, 0.0056 at 407 M: stalls |
 | all 94 592 | 3 × 6 | first table: 1.36 M states, five letters each, **2.66·10⁹ rows** (not solved: too large for the session's card) |
