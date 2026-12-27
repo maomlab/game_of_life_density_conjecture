@@ -5205,3 +5205,10 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - Rows of one table on all windows against its rows on period-2 windows (table of `allT` round 9): 69.8 M against 8.6 M (folded with the exchange of the generations), a factor 8. Period 2 closed at 558 M. So several 10⁹ rows are to be expected: more than this card holds.
 - **Cards on Great Lakes** (`sinfo`, `sbatch --test-only`; nothing submitted): `gpu-rtx6000` (12 nodes, 8 RTX PRO 6000 Blackwell each, 96 GB a card, 1.5 TB host memory), `spgpu` (A40, 48 GB), `gpu_mig40` (A100 slices, 40 GB). The rows are numbered in 64 bits, the vertices in 31, the states in 25.
   `csrc/implicit_rows.cu` compiles for all of them with `cuda/12.8.1`; torch 2.5.1 of the container has no code for Blackwell.
+
+### 2026-12-27, 02:10: two lost GPU hours, and the first round with the tie on 3 × 6 blocks
+
+- **Lost time.** The solve of all windows at 1.02·10⁹ rows (five letters, no other memory, start 0.0246) hung after its first 2 500 iterations. The solver on the nearly tight rows looks for a slack below which few enough rows lie; violated rows count whatever the slack is, and after a coarse start they alone were more than the card holds, so the search never ended. It held the card from 00:11 to 02:10. `slack_bound()` in `search/strip_fast_lp.py` now ends in every case (then only the worst violated rows join); `tests/test_slack_bound.py`.
+- **13 881 windows, tie on 3 × 6 blocks**, round 1 of `m99w6`: 0.00100 (dual 0.00135) at 146 M rows after 20 000 iterations, KKT 3.5·10⁻⁴, so not converged. With 3 × 5 blocks the loop read 0.0029–0.0030 at 103 M. Merging leaves 131 M rows; round 2 runs.
+- **All windows with 3 × 5 blocks stalled** at 0.0056 (407 M rows). Its last round merged (171 772 → 133 071 states, 369 M rows) and given five letters in every state has 1 356 341 states: the first table for 3 × 6 blocks, and the seed of unit `292`.
+- The sample of main memory: `strip_coarsen.py` 23.1 GB for 407 M rows (57 bytes a row).

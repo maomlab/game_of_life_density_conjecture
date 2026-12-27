@@ -31,3 +31,13 @@ and write below `/scratch/maom_root/maom/$USER/gol-density/runs`; `/tmp` is priv
 `touch DIR/stop` ends a loop after the current round. With `FAST=1`: `STOP_SOLVE=file` ends a solve and saves its point as soon as the file exists; `GPU_LOCK=file` lets several loops share an exclusive GPU. A step in one's own job:
 `srun --jobid=ID --overlap --cpu-bind=none --mem=40G -n1 -c7 --gres=gpu:h200:1 env NVFLAG=--nv hpc/tools/mix.sh ...`
 (the GPUs run in exclusive mode: one process each).
+
+## A PyTorch for newer cards (2026-12-27)
+
+The image's PyTorch (2.5.1, CUDA 12.4) knows cards up to the H200. An RTX PRO 6000 Blackwell (`sm_120`) needs 2.7 or newer. Installed next to the image, once, and named with
+`hpc/submit.py --torch DIR` (never needed on V100, A40, A100, H200; 2.7.1+cu128 no longer has kernels for the V100):
+
+    hpc/tools/run.sh python3 -m pip install --no-cache-dir --target DIR torch==2.7.1 --index-url https://download.pytorch.org/whl/cu128
+    python3 hpc/submit.py hpc/units/292_strip_all_periods_w6.json --gpu-partition gpu-rtx6000 --gpu-gres gpu:rtx_pro_6000_blackwell --torch DIR
+
+`bin/libimplicit_rows.so` from `build_cuda.sh` has kernels for sm_70, sm_80, sm_90 and sm_120. Loaded in the container on 2026-12-27; no job has run on a Blackwell card yet.
