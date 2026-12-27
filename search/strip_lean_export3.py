@@ -1069,6 +1069,7 @@ end StripRegular
 ''')
     rows64 = lambda nm: ', '.join(f'{p}_{nm}{a0}' for a0 in range(64))  # noqa: E731
     start = f'TabCert2W.density_timedW {p}TW (by decide)' if wide else f'TabCert2C.density_timed (T := {p}T) (by decide)'
+    cert = f'{p}TW' if wide else f'{p}T'                    # the certificate that the theorem speaks of (2026-12-27: the last rewrite of Osc2Final looked for the other one)
     hist = f'(K := {wide}) (by norm_num) {p}_histUpTo ' if wide else ''
     thb = '(fun _ _ => NTree.fldZ_abs _ _ _ (by norm_num)) ' if wide else ''
     imports = '\n'.join(f'import GolDensity.{fn}' for fn in [mod + 'Edges'] + files)
@@ -1103,8 +1104,8 @@ theorem oscillator_density_{p} (p : ℕ) (hp : 0 < p) (x : Config) (hx : life^[p
     {cmax} {p}_cmax (2 ^ ({Wp} - 1)) (fun _ _ => NTree.fldZ_abs _ _ _ (by norm_num))
     (fun _ => by show |((0 : ℤ) : ℝ)| ≤ 2 ^ ({Wp} - 1); norm_num) {thb}p hp x hx ε hε
   refine ⟨N, fun n hn v => (hN n hn v).trans (le_of_eq ?_)⟩
-  have hη : {p}T.eta = {etaD} := rfl
-  have hD : {p}T.D = {D} := rfl
+  have hη : {cert}.eta = {etaD} := rfl
+  have hD : {cert}.D = {D} := rfl
   rw [hη, hD]; norm_num
 
 end StripRegular

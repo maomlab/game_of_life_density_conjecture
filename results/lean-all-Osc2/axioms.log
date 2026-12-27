@@ -1,0 +1,6 @@
+'StripRegular.oscillator_density_Osc2' depends on axioms: [propext, Classical.choice, Quot.sound]
+StripRegular.oscillator_density_Osc2 : ∀ (p : ℕ),
+  0 < p →
+    ∀ (x : Config),
+      life^[p] x = x →
+        ∀ (ε : ℝ), 0 < ε → ∃ N, ∀ n ≥ N, ∀ (v : ℤ × ℤ), phaseAvgDensity x p v n ≤ 1 / 2 + 158782 / (2 * 16777216) + ε
