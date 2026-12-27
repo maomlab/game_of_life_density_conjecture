@@ -1,0 +1,32 @@
+[      3s] coupling: g unknowns, |cpl| <= 31544344 (D 16777216), eta 92978/16777216, g_flip nonzero on 0 windows
+[     24s]   implicit_bf: per-window weights from /tmp/osc5tmp/tmp_mehiusc/wx
+[     24s]   implicit_bf: coupling in time on 3 x 5 blocks
+[     24s]   implicit_bf: K 171772, D 16777216, bonus scale 0; table 67108864 slots (0.8 GB)
+[     47s]   implicit_bf:   expanded 16777216 of 20986786 vertices (23s)
+[     61s]   implicit_bf: reachable: 27314025 vertices, 830271512 step edges (37s)
+[     61s]   implicit_bf: vertices 27314025 step_edges 830271512
+[     63s]   implicit_bf: start from 54075676 of 54075676 given potentials moved up, the others at 0 (39s)
+[     93s]   implicit_bf:   sweep 1: 456563 relaxations, max h 335081758 (70s)
+[    126s]   implicit_bf:   sweep 2: 32444 relaxations, max h 68426920 (103s)
+[    164s]   implicit_bf:   sweep 3: 5866 relaxations, max h 62223233 (140s)
+[    332s]   implicit_bf: fixed point after 8 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [0, 335081758]) (308s)
+[    333s]   implicit_bf: dumped 27314025 (key, h) pairs to /tmp/osc5tmp/tmp_mehiusc/dump
+[    333s]   implicit_bf: CERTIFIED sweeps 8
+[    334s] stream: 27314025 vertices (64 after one letter, 27313960 after two)
+[    347s] stream: 27313960 numbered vertices, C 335081758
+[    581s] stream: 830268032 edges, max degree 64
+[    633s] E padded 830268032 -> 856045416; widths SP 912 Rec 129 E 31; chunk entries SP 16 Rec 64 E 512
+[    633s]   Osc5VOff: 9 chunks, depth 4
+[    633s]   Osc5VE: 47 chunks, depth 6
+[    634s]   Osc5SP: 10736 chunks, depth 14
+[    659s]   Osc5Rec: 426781 chunks, depth 19
+[    909s]   Osc5E: 1671964 chunks, depth 21
+[    909s]   Osc5VMask: 16 chunks, depth 4
+[    909s]   Osc5Cpl: 512 chunks, depth 9
+[    909s]   Osc5GR: 512 chunks, depth 9
+[    909s]   Osc5GF: 32 chunks, depth 5
+[    909s]   Osc5PS: 1 chunks, depth 0
+[    909s]   Osc5TH: 64 chunks, depth 6
+[    910s] StripOsc5: 425 shards, 26674 vertex blocks in 3335 files, 168 state blocks in 21 files
+[    910s] StripOsc5Final: 8 window-check files, for every period
+export exit 0

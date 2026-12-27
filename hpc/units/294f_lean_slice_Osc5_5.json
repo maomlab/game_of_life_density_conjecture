@@ -1,0 +1,29 @@
+{
+ "id": "lean-slice-Osc5-5",
+ "kind": "lean-blocks",
+ "why": "(2026-12-27) Every oscillator: StripRegular.oscillator_density_Osc5, density <= 0.502770960 (eta 46489/2^23); all windows of every period, tie between x and F(x) on 3 x 5 blocks (results/strip-all-periods-Osc5). Part 6 of 8 of the blocks; after unit 293.",
+ "params": {
+  "manifest": "GolDensity/StripOsc5.manifest.json",
+  "jobs": 20,
+  "threads": 1,
+  "local": true,
+  "omit": [
+   "shards",
+   "pre",
+   "tops",
+   "axioms"
+  ],
+  "blocks_slice": [
+   5,
+   8
+  ],
+  "shuffle": 1
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 20,
+  "mem_gb": 180,
+  "hours": 8,
+  "image": "lean"
+ }
+}
