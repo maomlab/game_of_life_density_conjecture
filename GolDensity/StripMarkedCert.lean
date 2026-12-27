@@ -201,8 +201,13 @@ noncomputable def payAt (f : ℕ × ℕ × ℕ → ℕ × ℕ × ℕ → ℝ) (�
   ((if bitk w.2.1 1 = 1 ∧ bitk w.2.1 4 = 1 then 1 else if bitk w.2.1 1 = 0 ∧ bitk w.2.1 4 = 0 then -1 else 0 : ℤ) : ℝ) +
     (f w w' + (Θ w - Θ w'))
 
-theorem W3_lt (y : Config) (u : ℤ × ℤ) : (W3 y u).1 < 64 ∧ (W3 y u).2.1 < 64 ∧ (W3 y u).2.2 < 64 :=
-  ⟨(colCode y (u.1 - 1) u.2).isLt, (colCode y u.1 u.2).isLt, (colCode y (u.1 + 1) u.2).isLt⟩
+/-- `w'` starts with the generation with which `w` ends. -/
+def Follows (w w' : ℕ × ℕ × ℕ) : Prop := w'.1 % 8 = w.1 / 8 ∧ w'.2.1 % 8 = w.2.1 / 8 ∧ w'.2.2 % 8 = w.2.2 / 8
+
+theorem follows_W3 (y : Config) (u : ℤ × ℤ) : Follows (W3 y u) (W3 (life y) u) := ⟨colCode_life y _ _, colCode_life y _ _, colCode_life y _ _⟩
+
+theorem comp_lmap_id (y : Config) : y ∘ lmap (false, false, false) = y := by
+  funext u; simp [lmap]
 
 /-- **Density of every oscillator from a marked certificate over letters.**  `T`: the table with its rule and potentials; `V`: a set of
 pairs of states; `H`: potentials of the pairs; `f`: a term of the blocks of three generations with sum 0 over the eight images; `Θ`: a tie
@@ -212,7 +217,7 @@ theorem density_of_marked_certificate {σ : Type*} [Finite σ] (T : STab σ (Fin
     {P : σ → Fin 64 → Fin 64 → Prop} (hP : T.Good noMarks P) {last : σ → Three} (hl : T.Remembers noMarks last)
     (V : σ → σ → Prop) (H : σ → σ → ℝ) (hs : T.SilentRows V H)
     (f : ℕ × ℕ × ℕ → ℕ × ℕ × ℕ → ℝ) (Θ : ℕ × ℕ × ℕ → ℝ) (η : ℝ)
-    (hf : ∀ w w', w.1 < 64 ∧ w.2.1 < 64 ∧ w.2.2 < 64 → w'.1 < 64 ∧ w'.2.1 < 64 ∧ w'.2.2 < 64 → ∑ s : Bool × Bool × Bool, f (mv3 s w) (mv3 s w') = 0)
+    (hf : ∀ w w', Win w = true → Win w' = true → Follows w w' → ∑ s : Bool × Bool × Bool, f (mv3 s w) (mv3 s w') = 0)
     (hq0 : ∀ g g', T.rule T.s0 g g' = none) (hq1 : ∀ e k, T.step T.s0 e = some k → ∀ g g', T.rule k g g' = none)
     (hq2 : ∀ e e' k k', T.step T.s0 e = some k → T.step k e' = some k' → ∀ g g', T.rule k' g g' = none)
     (hstart : ∀ (e e' : Three) (k1 k2 k3 q1 q2 q3 : σ), startsOK Win e e' = true →
@@ -234,8 +239,12 @@ theorem density_of_marked_certificate {σ : Type*} [Finite σ] (T : STab σ (Fin
     rw [← chi64_colCode]
     rfl
   have hc0 : ∀ v n, ∑ t ∈ range p, ∑ s : Bool × Bool × Bool, ∑ u ∈ _root_.box (lcorner s v n) n, c (life^[t] x ∘ lmap s) u = 0 := by
-    refine sum_blockterm_images (fun y u => f (W3 y u) (W3 (life y) u)) (fun z q => Θ (W3 z q)) (fun y q => ?_) p x hx
-    have := hf (W3 y q) (W3 (life y) q) (W3_lt y q) (W3_lt (life y) q)
+    refine sum_blockterm_images (fun y u => f (W3 y u) (W3 (life y) u)) (fun z q => Θ (W3 z q)) p x (fun t q => ?_) hx
+    have w1 := hwin t (false, false, false) q
+    have w2 := hwin (t + 1) (false, false, false) q
+    rw [comp_lmap_id] at w1 w2
+    rw [Function.iterate_succ_apply'] at w2
+    have := hf _ _ w1 w2 (follows_W3 _ q)
     simpa only [life_lmap, W3_lmap, lmap_linv] using this
   refine density_of_silent_table T (fun y i j => markLetter y i j) noMarks (fun g => Fin.ext (Nat.mod_mod _ _)) hP hl V H hs p hp x hx c hc0 η
     (max B1 (max B2 B3')) M (fun k g => (hB1 (k, g)).trans (le_max_left _ _))

@@ -82,6 +82,11 @@ def check_blocks(code, F):
     return int((out > 0).sum())
 
 
+def where(mask):
+    """the places of True, in pieces: nonzero on the card takes at most 2^31 - 1 elements"""
+    return np.concatenate([(mask[i:i + (1 << 30)].nonzero().ravel() + i).cpu().numpy() for i in range(0, len(mask), 1 << 30)])
+
+
 class Problem:
     """The rows of a graph as integer equations over (h, phi, f, Theta), and as the 64-bit operator of phase 2."""
 
@@ -182,7 +187,7 @@ def main():
         th = theta * eps
         while FL.count(r > -th) > cap:
             th *= 0.7
-        return torch.nonzero(r > -th).ravel().cpu().numpy(), th
+        return where(r > -th), th
     new, th = near(r)
     say(f'{len(new)} rows with slack < {th:.2e}')
     del r

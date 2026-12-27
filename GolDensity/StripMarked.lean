@@ -204,13 +204,12 @@ theorem sum_images_of_zero (x : Config) (f : Config → ℤ × ℤ → ℝ)
 
 /-- A block term `f` that sums to 0 over the eight images of every cell, plus a term in time, sums to 0 over the generations and images
 of an oscillator.  This is the form in which a certificate states its `f` (no generators, no rotated blocks). -/
-theorem sum_blockterm_images (f Θ : Config → ℤ × ℤ → ℝ)
-    (hf : ∀ y q, ∑ s : Bool × Bool × Bool, f (y ∘ lmap s) (lmap (linv s) q) = 0) (p : ℕ) (x : Config)
-    (hx : life^[p] x = x) (v : ℤ × ℤ) (n : ℕ) :
+theorem sum_blockterm_images (f Θ : Config → ℤ × ℤ → ℝ) (p : ℕ) (x : Config)
+    (hf : ∀ t q, ∑ s : Bool × Bool × Bool, f (life^[t] x ∘ lmap s) (lmap (linv s) q) = 0) (hx : life^[p] x = x) (v : ℤ × ℤ) (n : ℕ) :
     ∑ t ∈ range p, ∑ s : Bool × Bool × Bool, ∑ u ∈ _root_.box (lcorner s v n) n,
       (f (life^[t] x ∘ lmap s) u + timeObs Θ (life^[t] x ∘ lmap s) u) = 0 := by
   simp only [sum_add_distrib]
-  rw [Finset.sum_eq_zero fun t _ => sum_images_of_zero _ f (hf _) v n, zero_add, Finset.sum_comm]
+  rw [Finset.sum_eq_zero fun t _ => sum_images_of_zero _ f (hf t) v n, zero_add, Finset.sum_comm]
   refine Finset.sum_eq_zero fun s _ => ?_
   rw [Finset.sum_comm]
   exact Finset.sum_eq_zero fun u _ => sum_timeObs_generations Θ p x hx s u

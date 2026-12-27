@@ -89,6 +89,11 @@ theorem showsOK_flip {Win : ℕ × ℕ × ℕ → Bool} (hW : ∀ w, Win w = tru
   · rw [joinC_flip (fits_noMarks h3)]; exact hW _ b
   · rw [joinC_flip (fits_noMarks h3), upC_flip _ (joinC_lt _ _) _ hm]; exact hW _ d
 
+theorem upC_mod {c : ℕ} (h : c < 64) (m : ℕ) : upC c m % 8 = c / 8 := by unfold upC; omega
+
+theorem follows_seen (l r : Three) (e f : Fin 64) : Follows (seen1 l r) (seen2 l r e f) :=
+  ⟨upC_mod (joinC_lt _ _) _, upC_mod (joinC_lt _ _) _, upC_mod (joinC_lt _ _) _⟩
+
 theorem chi_udC : ∀ c < 64, (if bitk (udC c) 1 = 1 ∧ bitk (udC c) 4 = 1 then (1 : ℤ) else if bitk (udC c) 1 = 0 ∧ bitk (udC c) 4 = 0 then -1 else 0) =
     (if bitk c 1 = 1 ∧ bitk c 4 = 1 then 1 else if bitk c 1 = 0 ∧ bitk c 4 = 0 then -1 else 0) := by decide +kernel
 
@@ -103,8 +108,8 @@ theorem density_of_folded_certificate {σ : Type*} [Finite σ] (T : STab σ (Fin
     (hφ : ∀ k g, T.φ (m k) (udL g) = -T.φ k g) (hψ : ∀ k g g', T.ψ (m k) (udL g) (udL g') = -T.ψ k g g')
     (hlast : ∀ k, last (m k) = udT (last k)) (hW : ∀ w, Win w = true → Win (udW w) = true)
     (f : ℕ × ℕ × ℕ → ℕ × ℕ × ℕ → ℝ) (Θ : ℕ × ℕ × ℕ → ℝ) (η : ℝ)
-    (hf : ∀ w w', w.1 < 64 ∧ w.2.1 < 64 ∧ w.2.2 < 64 → w'.1 < 64 ∧ w'.2.1 < 64 ∧ w'.2.2 < 64 → ∑ s : Bool × Bool × Bool, f (mv3 s w) (mv3 s w') = 0)
-    (hff : ∀ w w', Win w = true → Win w' = true → f (udW w) (udW w') = f w w') (hΘ : ∀ w, Win w = true → Θ (udW w) = Θ w)
+    (hf : ∀ w w', Win w = true → Win w' = true → Follows w w' → ∑ s : Bool × Bool × Bool, f (mv3 s w) (mv3 s w') = 0)
+    (hff : ∀ w w', Win w = true → Win w' = true → Follows w w' → f (udW w) (udW w') = f w w') (hΘ : ∀ w, Win w = true → Θ (udW w) = Θ w)
     (R : σ → σ → Prop) (h : σ → σ → ℝ) (hh : ∀ k q, h k q = h q k)
     (hq0 : ∀ g g', T.rule T.s0 g g' = none) (hq1 : ∀ e k, T.step T.s0 e = some k → ∀ g g', T.rule k g g' = none)
     (hq2 : ∀ e e' k k', T.step T.s0 e = some k → T.step k e' = some k' → ∀ g g', T.rule k' g g' = none)
@@ -143,10 +148,10 @@ theorem density_of_folded_certificate {σ : Type*} [Finite σ] (T : STab σ (Fin
     · obtain ⟨h1, h2⟩ := hbot b a g g' t hR ht
       rw [hh b t, hh b a] at h2
       exact ⟨h1.symm, h2⟩
-  have payF : ∀ w w', w.2.1 < 64 → Win w = true → Win w' = true → payAt f Θ (udW w) (udW w') = payAt f Θ w w' := by
-    intro w w' hw h1 h2
+  have payF : ∀ w w', w.2.1 < 64 → Win w = true → Win w' = true → Follows w w' → payAt f Θ (udW w) (udW w') = payAt f Θ w w' := by
+    intro w w' hw h1 h2 hfo
     unfold payAt
-    rw [hff w w' h1 h2, hΘ w h1, hΘ w' h2]
+    rw [hff w w' h1 h2 hfo, hΘ w h1, hΘ w' h2]
     have := chi_udC w.2.1 hw
     show ((if bitk (udC w.2.1) 1 = 1 ∧ bitk (udC w.2.1) 4 = 1 then (1 : ℤ) else if bitk (udC w.2.1) 1 = 0 ∧ bitk (udC w.2.1) 4 = 0 then -1 else 0 : ℤ) : ℝ) + _ = _
     rw [this]
@@ -182,7 +187,7 @@ theorem density_of_folded_certificate {σ : Type*} [Finite σ] (T : STab σ (Fin
       rw [← hlast] at hsh2
       obtain ⟨r1, r2⟩ := hread (m q) k (m q') k' (udL e') e hR hsh2 hq' hk
       refine ⟨r1.symm, ?_⟩
-      rw [hlast, seen1_flip h0 h1 h2, seen2_flip h0 h1 h2 h3, payF _ _ (joinC_lt _ _) w1 w2, hφ, hh (m q') k', hh (m q) k] at r2
+      rw [hlast, seen1_flip h0 h1 h2, seen2_flip h0 h1 h2 h3, payF _ _ (joinC_lt _ _) w1 w2 (follows_seen _ _ _ _), hφ, hh (m q') k', hh (m q) k] at r2
       linarith
 
 end StripRegular
