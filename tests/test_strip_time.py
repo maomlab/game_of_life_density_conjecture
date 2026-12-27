@@ -103,3 +103,44 @@ def test_checker_windows_and_time_term():
         t = int((timed[w] - plain[w]).sum())
         tot, moved, a = tot + t, moved + abs(t), b
     assert (a == start).all() and tot == 0 and moved > 0
+
+
+@pytest.mark.parametrize('w', [4, 5])
+def test_wider_time_blocks(w):
+    """TIME_WIDTH=w: the block codes that the solver reads off a vertex (both row pairs' states and the letter) are those of the strip, and Theta(x) - Theta(F(x)) sums to 0 over the generations and the flip."""
+    import strip_time_words as T
+    n, N = w - 1, sum(16 ** i for i in range(w))
+    first = [sum(16 ** i for i in range(d)) for d in range(w + 1)]          # the automaton of the last n letters: states by word length, then by word
+    tab = np.zeros((N, 16), dtype=np.int64)
+    for d in range(w):
+        i = np.arange(16 ** d)[:, None] * 16 + np.arange(16)
+        tab[first[d]:first[d + 1]] = first[d + 1] + i if d < n else first[n] + i % 16 ** n
+    a = np.zeros((17, 17), dtype=int)
+    for i in (2, 7, 9, 14):
+        for j in (4, 5, 6, 10, 11, 12):
+            a[i, j] = a[j, i] = 1
+    gens = [a]
+    for _ in range(3):
+        s = sum(np.roll(gens[-1], (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1)) - gens[-1]
+        gens.append(((s == 3) | ((gens[-1] == 1) & (s == 2))).astype(int))
+    assert (gens[3] == a).all()
+    theta = np.random.default_rng(w).normal(size=8 ** w // 2 + 8 ** w)
+    tot, big = 0.0, 0.0
+    for t in range(3):
+        x, y = gens[t], gens[t + 1]
+        col = sum(np.roll(x, -r, 0) << (r + 1) for r in (-1, 0, 1)) | sum(np.roll(y, -r, 0) << (r + 4) for r in (-1, 0, 1))
+        top = np.roll(x, 1, 0) | (x << 1) | (np.roll(y, 1, 0) << 2) | (y << 3)
+        bot = np.roll(x, -1, 0) | (x << 1) | (np.roll(y, -1, 0) << 2) | (y << 3)                                       # read upside down: the outer row first
+        k, q = (sum(np.roll(z, n - 1 - j, 1) << (4 * (n - 1 - j)) for j in range(n)) + first[n] for z in (top, bot))       # the states after the last n columns
+        key = ((np.roll(col, 1, 1) << 56) | (col << 50) | (k << 25) | q).ravel().astype(np.uint64)
+        hist, at, ids = T.columns(tab, key, w)
+        c = np.roll(col, -1, 1).ravel()
+        ix, iy = (hist >> np.uint64(32)).astype(np.int64) * 8 + (c & 7), (hist & np.uint64(0xFFFFFFFF)).astype(np.int64) * 8 + (c >> 3)
+        for z, i in ((x, ix), (y, iy)):
+            cells = np.stack([np.stack([np.roll(z, (-r, w - 2 - j), (0, 1)) for r in (-1, 0, 1)], -1) for j in range(w)], -1).reshape(-1, 3, w)
+            assert np.array_equal(i, sum(cells[:, r, j] << (r + 3 * (w - 1 - j)) for r in range(3) for j in range(w)))
+            assert np.array_equal(at[i], at[sum(cells[:, 2 - r, j] << (r + 3 * (w - 1 - j)) for r in range(3) for j in range(w))])
+        full = T.blocks(theta[:len(ids)], ids, w)
+        assert np.array_equal(full, theta[:len(ids)][at])
+        tot, big = tot + (full[ix] - full[iy]).sum(), big + abs(full[ix] - full[iy]).sum()
+    assert big > 1 and abs(tot) < 1e-9 * big

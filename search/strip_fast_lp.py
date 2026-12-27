@@ -18,7 +18,7 @@ TILE = 256
 
 
 class Rows(ctypes.Structure):
-    _fields_ = [('nv', ctypes.c_int64), ('ne', ctypes.c_int64)] + [(n, ctypes.c_void_p) for n in ('key', 'c', 'dst', 'vt', 'top', 'tb', 'm', 'ma', 's')]
+    _fields_ = [('nv', ctypes.c_int64), ('ne', ctypes.c_int64)] + [(n, ctypes.c_void_p) for n in ('key', 'c', 'dst', 'vt', 'top', 'tb', 'm', 'ma', 's', 'hist')]
 
 
 class Step(ctypes.Structure):
@@ -94,7 +94,8 @@ class FastOp:
         self.chi = T(chi[(np.flatnonzero(lut >= 0) >> 6) & 63], torch.float64)
         self.pr, self.pc, self.pv = T(pr, torch.int64), T(pc, torch.int64), T(pv, torch.float64)
         self.gP = torch.zeros(K * nl, dtype=torch.float64, device=dev)
-        self.gG = torch.zeros(1 << 18, dtype=torch.float64, device=dev)
+        self.tw = int(os.environ.get('TIME_WIDTH') or 0)
+        self.gG = torch.zeros((1 << 18) + (8 ** self.tw + 8 if self.tw else 0), dtype=torch.float64, device=dev)   # the tail: 3 x w blocks, then 8 zeros for vertices too close to the start
         # which (state, letter) pairs the rows read: a sweep with multiplier 1
         *_, prep, psgn, pzero = L.phi_space(tab)
         self.m.fill_(1)
@@ -124,6 +125,14 @@ class FastOp:
         self.o_u = self.o_p + self.np_
         self.o_r = self.o_m = self.nv = self.o_u + nu
         self.nr = self.nm = 0
+        self.nt, self.o_t = 0, self.nv                       # TIME_WIDTH=w: the coupling in time on 3 x w blocks (search/strip_time_words.py), after u
+        if self.tw:
+            import strip_time_words
+            hist, at, self.tid = strip_time_words.columns(tab, np.asarray(key)[:ns], self.tw)
+            self.nt, self.tat = len(self.tid), T(at, torch.int64)
+            self.hist = torch.as_tensor(hist.view(np.int64), device=dev)
+            self.rows.hist = self.hist.data_ptr()
+            self.nv += self.nt
         self.dc = torch.ones(self.nv, dtype=torch.float32, device=dev)
         self.g = torch.zeros(self.nv, dtype=torch.float64, device=dev)
         if parked:
@@ -162,8 +171,10 @@ class FastOp:
         else:
             f.index_add_(0, self.pr, v)
             f = f + x[0] if absval else f - x[0]
-        G = torch.zeros(1 << 18, dtype=torch.float64, device=self.dev)
+        G = torch.zeros_like(self.gG)
         G[self.gi] = f[self.gw] + const * self.chi
+        if self.nt:
+            G[1 << 18:-8] = x[self.o_t:][self.tat]
         return x[self.o_h:self.o_p], P, G
 
     def window_sums(self):
@@ -177,6 +188,8 @@ class FastOp:
             assert self.lib.phi_contract(self.np_, self.ptr(self.mem), self.ptr(self.gP), self.ptr(g[self.o_p:self.o_u])) == 0
         g[self.o_u:] = 0
         g[self.o_u:].index_add_(0, self.pc, self.pv * f[self.pr])
+        if self.nt:                                          # g is 0 there: o_t > o_u
+            g[self.o_t:].index_add_(0, self.tat, self.gG[1 << 18:-8])
 
     def accumulate(self, mode, x, st=None, const=1.0, **kw):
         """A sweep with accumulation into self.g."""
@@ -197,11 +210,15 @@ class FastOp:
                 f.scatter_reduce_(0, self.gw, self.gG[self.gi], reduce='amax')
                 g[self.o_p:self.o_u].scatter_reduce_(0, self.pi.long(), self.gP * self.ps.abs(), reduce='amax')
                 g[self.o_u:].scatter_reduce_(0, self.pc, self.pv.abs() * f[self.pr], reduce='amax')
+                if self.nt:
+                    g[self.o_t:].scatter_reduce_(0, self.tat, self.gG[1 << 18:-8], reduce='amax')
                 g[0] = f.max()
             else:
                 f.index_add_(0, self.gw, self.gG[self.gi])
                 g[self.o_p:self.o_u].index_add_(0, self.pi, self.gP * self.ps.abs())
                 g[self.o_u:].index_add_(0, self.pc, self.pv.abs() * f[self.pr])
+                if self.nt:
+                    g[self.o_t:].index_add_(0, self.tat, self.gG[1 << 18:-8])
                 g[0] = f.sum()
             g.mul_(self.dc)
             self.dc /= torch.where(g > 0, g, torch.ones_like(g)).sqrt_().float()

@@ -54,7 +54,7 @@ most 1/2.
   so the period-2 conjecture says that **stators are asymptotically no more frequent than dead
   cells.** Period 2 is proved ≤ 0.501071453 (Lean, `period2_density_Bnd5`, 2026-12-25; before: 0.504346788, 0.506330520, 0.50825).
   Certified outside Lean: ≤ 0.500595868 (`260`'s round 24, 2026-12-25, exact, checked independently, already in the form Lean needs).
-  **≤ ½: exact certificate at η = 0 for all windows** (2026-12-26, `gl-allM` round 9, 557 951 896 edge orbits in integers; `results/strip-all-letters-r9-exact/`). **Certified by the independent checker** (146 338 114 vertices, 2 287 643 691 steps). Not in Lean yet, so not a theorem here: export and kernel check are units `286`–`288`.
+  **≤ ½: exact certificate at η = 0 for all windows** (2026-12-26, `gl-allM` round 9, 557 951 896 edge orbits in integers; `results/strip-all-letters-r9-exact/`). **Certified by the independent checker** (146 338 114 vertices, 2 287 643 691 steps). Not in Lean yet, so not a theorem here: the export is done (5 057 modules, `results/strip-lean-export-Half/`); **the kernel check, units `287` and `288`, is ready to submit** (48 cores, about 7 h).
   **≤ 0.500119992** (η ≤ 16105/2²⁶; `gl-all5` round 10, 2026-12-26, all 692 204 195 edge orbits in integers, **checked independently** over 193 433 401 vertices and 2 848 570 703 steps; not in Lean; `results/strip-all-letters-r10-bound/`).
 
 **The route** ([OS], [SR fig:map]). A regular strip certificate with slack η = 0 on *all* admissible
@@ -219,10 +219,14 @@ over the generations of an oscillator of *any* period it sums to 0. **η = 0 the
 | exact stage, independent checker | ☑ (field `psi`; the checker has its own window list; damaged certificates are refused) |
 | first bound | ☑ η ≤ 0.011826596, density ≤ 0.505913298 (`results/strip-all-periods-r5-bound/`) |
 | Lean export | ☑ written (`strip_lean_export3.py`, total tables, no orbit folding); ◐ first kernel checks |
+| wider coupling in time, ψ on 3 × w blocks (`TIME_WIDTH=w`) | ☑ in the GPU solver (free if the states know w − 1 letters); not yet in the exact stage, the checker and Lean |
 | is ψ on 3 × 3 blocks enough? | open. No obstruction on tori up to 4 × 6 (complete) and by search at 12 × 12: mixtures with stationary block frequencies stay at density ½. If one above ½ exists, ψ needs larger blocks and no memory helps |
 
 **What drives the value.** The same thing as for period 2: memory where the dual asks for it. Giving *every* state a fourth letter first costs 27 times the rows (36.5 M rows at 0.0142–0.0148, then only 0.0103–0.0105 at 281 M). Splitting only where the dual breaks the flip (`timeloop2.sh`, `LSCHED=0:0`, `GROW=0.25`) reads 0.01745 at 1.72 M rows, 0.01505 at 2.18 M, 0.0137–0.0138 at 2.75 M, 0.0125 at 5.5 M.
 Not the cause: missing pruning (the complete pruning for these pairs is an automaton of 4 972 states, `strip_time_ext.py`, and gains little), or the period-2 part (a period-2 table with 0.0040 reads 0.010–0.012 here).
+
+**The coupling in time is the bottleneck** (2026-12-26, evening). In the dual of round 13 (η 0.0112) x and F(x) agree on 3 × 3 blocks, as asked, and differ by 6 % on 3 × 4 and by 13 % on 3 × 5 blocks. With ψ on 3 × 4 blocks (no new rows) the same table falls from 0.0120 to 0.0107, as much as five times the rows gave before.
+The loop with it (`allT`): 0.01028 at 10.9 M rows, 0.00998 at 13.8 M, 0.00971 at 17.4 M, 0.0094 at 21.9 M: exponent about 0.12 (0.08 before; period 2 at the same stage 0.24, later 0.4–0.5). Its dual breaks the flip by only 0.001 (Σ D²/P), but time by 0.07 on 3 × 5 and 0.19 on 3 × 6 blocks. A fourth letter for all states with ψ on 3 × 5 blocks: 0.0089–0.0091 at 51 M rows, against 0.0096 with 3 × 4 blocks on that table; no better per row than the splits.
 
 **Cost.** At equal value about 13 to 15 times period 2's rows. Period 2 closed at 5.6·10⁸, so the same law would put η = 0 near 7–8·10⁹ rows: one H200 at 17 bytes a row, or less with the nearly tight rows only (`ROWGEN`). That is an extrapolation; nothing shows yet that the value reaches 0.
 
@@ -1208,6 +1212,8 @@ or a session that the user has allowed to manage jobs does (`--submit`; since 20
 | `283_strip_lean_export_U212`, `284_lean_all_U212`, `285_lean_U212_sector` | `283` ✓ (156 s); `284` ☑ all modules (359 block files, 3 to 4 jobs in a session, up to 350 s and 10.7 GB each); `285` ☑ | the 212-class sector theorem `StripRegular.U212_sector_density_half`, standard axioms |
 | `279_strip_lean_export_X47s` | ✓ 146 s, 16 shards, 309 block files (run in a session, `hpc/tools/unit.sh`) | the X sector for Lean |
 | `280_lean_all_X47s` | ☑ all 330 modules, axiom audit standard (4 jobs, in a session); then `StripX47sSector` (`FINAL=1 search/strip_lean_sector_gen.py`) | `StripRegular.X47s_density`, `X47s_sector_density_half` |
+| `286` (export, run in the session), **`287_lean_test_Half`, `288_lean_all_Half`** | `286` ✓; **`287`, `288` ready to submit** | `StripRegular.period2_density_Half`: density ≤ ½ for every period-2 configuration |
+| `289_lean_blocks_Osc1` | running in the session | `StripRegular.oscillator_density_Osc1`: ≤ 0.506414443 for every oscillator |
 | `261_strip_split_d4_grow8` | ✗ stopped: 0.00424 at 131 M rows | the same from the depth-4 cascade: worse at three times the rows |
 | `262_strip_active_test` | first test unbounded, second correct but slower than the full solve | solving on active rows (`strip_active_lp.py`); not used |
 | `263_strip_active_refine`, `265_…_full_check2` | restricted value 0 after 7 rounds, **no evidence**: round 5's potentials hold on all rows only at η ≈ 0.154 | splitting on 6 M active rows; lower bounds only |

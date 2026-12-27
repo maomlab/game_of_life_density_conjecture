@@ -7,6 +7,7 @@ parallel Metropolis search over many tori.  A mixture above 1/2 shows that this 
 A cell's term depends on x within distance 2, so single flips on a grid of spacing >= 5 are accepted one by one, exactly.
 The pool starts with random tori, what they run into, and every tiling by a torus of at most 16 cells whose sides divide N and M.  PSI=point.npz: the psi of an all-period solution is priced too, in every round.
 Prices: a third of the chains use the master's psi, a third its running mean, a third PSI's.
+MU=x: every window (x, F(x)) that no period-2 configuration has is worth x more.  A mixture above 1/2 then means that such a window costs less than x in the plane: the price of a defect.
 usage: python3 search/time_coupling_anneal.py N M ROUNDS [CHAINS=8192] [SWEEPS=150] [SEED=0] [OUT.npz]"""
 import os
 import sys
@@ -16,7 +17,7 @@ import numpy as np
 import torch
 from scipy.optimize import linprog
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src')]
 from time_coupling_tori import CL  # noqa: E402
 
 NC = int(CL.max()) + 1
@@ -35,6 +36,16 @@ def block(x):
     return torch.roll(c, 1, 2) | c << 3 | torch.roll(c, -1, 2) << 6
 
 
+def outside():
+    """[512, 512]: 1 where (block of x, block of F(x)) is a window that period 2 forbids; blocks as in block()."""
+    from gol_density import pairwin
+    adm, c = pairwin.admissible_table(), np.arange(pairwin.NCODES)
+    b = [sum(((c >> pairwin.bit_index(i, j, t)) & 1) << ((j + 1) + 3 * (i + 1)) for i in (-1, 0, 1) for j in (-1, 0, 1)) for t in (0, 1)]
+    out = np.zeros((512, 512), dtype=np.float32)
+    out[b[0], b[1]] = ~adm
+    return out
+
+
 def main():
     n, m, rounds = map(int, sys.argv[1:4])
     chains, sweeps, seed = (int(sys.argv[i]) if len(sys.argv) > i else d for i, d in ((4, 8192), (5, 150), (6, 0)))
@@ -43,7 +54,8 @@ def main():
     rng = np.random.default_rng(seed)
     kn, km = n // max(k for k in range(1, n // 5 + 1) if n % k == 0), m // max(k for k in range(1, m // 5 + 1) if m % k == 0)      # spacing of the flips
     cls = torch.as_tensor(CL, device=dev)
-    pool = {}                                              # (chi, difference of the block frequencies) -> a torus
+    mu, bad = float(os.environ.get('MU', '0')), torch.as_tensor(outside(), device=dev).flatten()
+    pool = {}                                              # (chi, difference of the block frequencies, windows outside period 2) -> a torus
 
     def add(x):
         y = step(x)
@@ -51,16 +63,17 @@ def main():
         d = torch.zeros((len(x), NC), device=dev).scatter_add_(1, a, torch.ones_like(a, dtype=torch.float32))
         d.scatter_add_(1, b, -torch.ones_like(b, dtype=torch.float32))
         chi = (x.long() + y.long() - 1).sum((1, 2))
+        nb = bad[block(x) * 512 + block(y)].sum((1, 2)).long()
         new = 0
-        for c, v, p in zip(chi.tolist(), d.to(torch.int16).cpu().numpy(), x.cpu().numpy()):
-            k = (c, v.tobytes())
+        for c, v, p, q in zip(chi.tolist(), d.to(torch.int16).cpu().numpy(), x.cpu().numpy(), nb.tolist()):
+            k = (c, v.tobytes(), q)
             if k not in pool:
                 pool[k], new = p.copy(), new + 1
         return new
 
     def master():
         ks = list(pool)
-        chi = np.array([k[0] for k in ks]) / (n * m)
+        chi = np.array([k[0] + mu * k[2] for k in ks]) / (n * m)
         A = np.stack([np.frombuffer(k[1], dtype=np.int16) for k in ks], axis=1) / (n * m)
         # max chi l - BIG |A l|_1: psi bounded by BIG
         r = linprog(np.concatenate([-chi, np.full(2 * NC, BIG)]), A_eq=np.block([[A, np.eye(NC), -np.eye(NC)], [np.ones((1, len(ks))), np.zeros((1, 2 * NC))]]),
@@ -87,7 +100,7 @@ def main():
         mean = .7 * mean + .3 * psi
         ps = torch.as_tensor(np.concatenate([p[CL] for p in (psi, mean, given)]), dtype=torch.float32, device=dev)
         off = (torch.arange(chains, device=dev) % 3 * 512)[:, None, None]
-        term = lambda x: (lambda y: x.float() + y.float() - 1 + ps[block(x) + off] - ps[block(y) + off])(step(x))   # noqa: E731
+        term = lambda x: (lambda y, a, b: x.float() + y.float() - 1 + ps[a + off] - ps[b + off] + mu * bad[a * 512 + b])(*(lambda y: (y, block(x), block(y)))(step(x)))   # noqa: E731
         sup = [pool[k] for k, w in zip(ks, lam) if w > 1e-9]
         x = (torch.rand((chains, n, m), device=dev, generator=g) < .5).to(torch.int8)
         h = chains // 2                                    # half the chains start from tori of the mixture and from the best ones of the round before
@@ -115,11 +128,11 @@ def main():
         o = torch.cat([3 * torch.argsort(-best[k::3])[:600] + k for k in range(3)])
         keep = bx[torch.cat([o[600 * k:600 * k + 100] for k in range(3)])]
         new = add(bx[o])
-        print(f'{n} x {m}: round {it}, mixture density {(1 + val) / 2:.6f} ({len(sup)} tori, missed {miss:.1e}), best torus for the psi of the master, the mean and PSI {" ".join(f"{(1 + float(best[k::3].max())) / 2:.6f}" for k in range(3))}, {new} new, pool {len(pool)} ({time.time() - t0:.0f}s)', flush=True)
+        print(f'{n} x {m}: round {it}, mixture density {(1 + val) / 2:.6f} ({len(sup)} tori, missed {miss:.1e}; outside windows {sum(w * k[2] for k, w in zip(ks, lam)) / (n * m):.4f}, mean chi {sum(w * k[0] for k, w in zip(ks, lam)) / (n * m):.5f}), best torus for the psi of the master, the mean and PSI {" ".join(f"{(1 + float(best[k::3].max())) / 2:.6f}" for k in range(3))}, {new} new, pool {len(pool)} ({time.time() - t0:.0f}s)', flush=True)
         if len(sys.argv) > 7:
             np.savez_compressed(sys.argv[7], psi=psi, value=val, tori=np.stack(sup), weights=lam[lam > 1e-9])
         if len(pool) > 90000:                              # keep the columns near the optimum
-            red = np.array([k[0] for k in ks]) / (n * m) + psi @ (np.stack([np.frombuffer(k[1], dtype=np.int16) for k in ks], axis=1) / (n * m))
+            red = np.array([k[0] + mu * k[2] for k in ks]) / (n * m) + psi @ (np.stack([np.frombuffer(k[1], dtype=np.int16) for k in ks], axis=1) / (n * m))
             for q in np.argsort(red)[:len(ks) // 2]:
                 pool.pop(ks[q])
 

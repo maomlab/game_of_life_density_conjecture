@@ -45,7 +45,8 @@ def main(D, seed, rounds):
             run([py, 'search/strip_coarsen.py', f"{D}/split{q}.npz", f[0], f"{D}/tmp_merged{q}.npz", repr(1 - share_m), E.get('MERGE_PASSES', '8')], {'CARRY': ' '.join((f[2], f[1], g[2], g[0], g[1]))}, f"r{q} merge", "round|merged|wrote|image|multipliers|Error")
             os.replace(f"{D}/tmp_merged{q}.npz", f"{D}/merged{q}.npz")
         return g
-    for r in range(1, rounds + 1):
+    have = [r for r in range(1, rounds + 1) if os.path.exists(at('cert', r) + '.npz') and os.path.exists(at('ckpt', r) + '.npz')]
+    for r in range(max(have, default=0) + 1, rounds + 1):          # the rounds before the last finished one have lost their checkpoints
         q = r - 1
         cert, ck, ed = at('cert', r) + '.npz', at('ckpt', r) + '.npz', at('edges', r)
         if os.path.exists(cert) and os.path.exists(ck):

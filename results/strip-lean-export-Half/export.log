@@ -1,0 +1,40 @@
+[      7s] coupling: g unknowns, |cpl| <= 43057296 (D 67108864), eta 0/67108864, g_flip nonzero on 0 windows
+[     47s] SYM: phi symmetrized, D 268435456
+[     85s]   implicit_bf: per-window weights from /scratch/maom_root/maom/maom/gol-density/runs/strip-lean-export-Half/tmp3ld_w4rv/wx
+[     89s]   implicit_bf: K 1372439, D 268435456, bonus scale 0; table 536870912 slots (6.4 GB)
+[    108s]   implicit_bf:   expanded 16777216 of 36434690 vertices (23s)
+[    128s]   implicit_bf:   expanded 33554432 of 54928405 vertices (43s)
+[    153s]   implicit_bf:   expanded 50331648 of 72195685 vertices (68s)
+[    178s]   implicit_bf:   expanded 67108864 of 87320919 vertices (93s)
+[    207s]   implicit_bf:   expanded 83886080 of 101622031 vertices (122s)
+[    237s]   implicit_bf:   expanded 100663296 of 114781056 vertices (152s)
+[    294s]   implicit_bf:   expanded 117440512 of 127013091 vertices (209s)
+[    370s]   implicit_bf:   expanded 134217728 of 138722303 vertices (285s)
+[    401s]   implicit_bf: reachable: 146427516 vertices, 2310372403 step edges (316s)
+[    401s]   implicit_bf: vertices 146427516 step_edges 2310372403
+[    484s]   implicit_bf: start from 145161872 of 145161872 given potentials moved up, the others at 0 (398s)
+[    700s]   implicit_bf:   sweep 1: 8514694 relaxations, max h 5148424100 (614s)
+[    933s]   implicit_bf:   sweep 2: 235708 relaxations, max h 1491229120 (848s)
+[   1130s]   implicit_bf:   sweep 3: 76551 relaxations, max h 1480910336 (1045s)
+[   3168s]   implicit_bf: fixed point after 13 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [0, 5148424100]) (3083s)
+[   3197s]   implicit_bf: dumped 146427516 (key, h) pairs to /scratch/maom_root/maom/maom/gol-density/runs/strip-lean-export-Half/tmp3ld_w4rv/dump
+[   3197s]   implicit_bf: CERTIFIED sweeps 13
+[   3218s] stream: 146427516 vertices (64 after one letter, 146427451 after two)
+[   3461s] stream: 37384355 numbered vertices (orbit representatives), C 5148424100
+[   4216s] stream: 599189881 edges, max degree 56
+[   4256s] E padded 599189881 -> 621766063; widths SP 2031 Rec 132 E 34; chunk entries SP 8 Rec 64 E 256
+[   4256s]   HalfVOff: 5 chunks, depth 3
+[   4256s]   HalfVE: 22 chunks, depth 5
+[   4271s]   HalfSP: 171555 chunks, depth 18
+[   4300s]   HalfRec: 584131 chunks, depth 20
+[   4464s]   HalfE: 2428774 chunks, depth 22
+[   4464s]   HalfVMask: 16 chunks, depth 4
+[   4464s]   HalfCpl: 512 chunks, depth 9
+[   4464s]   HalfGR: 512 chunks, depth 9
+[   4464s]   HalfGF: 32 chunks, depth 5
+[   4472s] StripHalf: 218 shards, 36509 vertex blocks in 4564 files, 1341 state blocks in 168 files
+[   4477s] HalfF: automaton 1 below, 1840 states; simulation 10600 joint states, 122913 edges (4s)
+[   4477s] HalfF: D_w^up 12569 states; simulation 75036 joint states, 972733 edges; product check 1372439 states (4s)
+[   4482s] StripHalfFData: 18.5 MB; 714 blocks in 90 files (10s)
+[   4482s] StripHalfFinal: 4 window-check files, 8 admissibility files
+export ended 0

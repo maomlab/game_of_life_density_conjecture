@@ -38,7 +38,7 @@ static uint8_t OK3[1 << 18];                                       /* 3 columns 
 static void init_ok(void) {
     for (int x = 0; x < 1 << 18; x++) {
         int ok = 1;
-        for (int t = 0; t < 2; t++) {
+        for (int t = 0; t < (all_periods() ? 1 : 2); t++) {              /* all periods: only x -> F(x) */
             int n = 0, c = 0, nx = 0;
             for (int j = 0; j < 3; j++) { int col = (x >> (6 * j)) & 63; int v = (col >> (3 * t)) & 7; n += __builtin_popcount(v); if (j == 1) { c = (v >> 1) & 1; nx = (col >> (3 * (1 - t) + 1)) & 1; } }
             int life = (n == 3) || (c && n == 4); if (life != nx) ok = 0;
@@ -80,7 +80,7 @@ int main(int argc, char **argv) {
     uint32_t *dst = rd(argv[1], "dst", NULL); int32_t *tab0 = rd(argv[1], "tab", &len), K = tab0[0], *TAB = tab0 + 1, *SS = rd(argv[1], "sig", NULL);
     double *mu = rd(argv[2], "", &len); if (len != 8 * (size_t)ne) { fprintf(stderr, "bad MU\n"); return 2; }
     uint64_t seed = strtoull(argv[3], NULL, 10); int L = atoi(argv[4]), KM = argc - 5; int64_t N[8] = {0}, NM = 0;
-    for (int k = 1; k <= KM; k++) { N[k] = atoll(argv[4 + k]); if (N[k] > NM) NM = N[k]; }
+    for (int k = 1; k <= KM; k++) { N[k] = atoll(argv[4 + k]); if (N[k] > NM) NM = N[k]; if (k > 1 && all_periods()) N[k] = 0; }      /* all periods: a pair with one row x beyond it goes on for ever */
     int64_t *off = malloc(8 * (nv + 1)); off[0] = 0; for (int64_t i = 0; i < nv; i++) off[i + 1] = off[i] + deg[i];
     double *cum = malloc(8 * (nv + 1)); cum[0] = 0;
     for (int64_t i = 0; i < nv; i++) { double s = 0; for (int64_t e = off[i]; e < off[i + 1]; e++) if (mu[e] > 0) s += mu[e]; cum[i + 1] = cum[i] + s; }

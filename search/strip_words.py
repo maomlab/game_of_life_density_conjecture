@@ -36,7 +36,7 @@ def _allowed(k):
     def f(u, v, x):
         good = np.ones(np.broadcast(u, v, x).shape, dtype=bool)
         for r in range(1, k + 1):
-            for t in (0, 1):
+            for t in (0,) if int(os.environ.get('ALL_PERIODS', '0')) else (0, 1):      # all periods: only F(x) from x
                 bit = lambda c, i: (c >> (2 * i + t)) & 1   # noqa: E731,B023
                 n = sum(bit(c, i) for c in (u, v, x) for i in (r - 1, r, r + 1)) - bit(v, r)
                 good &= _life(bit(v, r), n) == ((v >> (2 * r + 1 - t)) & 1)

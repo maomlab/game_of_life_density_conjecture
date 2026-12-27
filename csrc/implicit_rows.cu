@@ -9,6 +9,9 @@
    One warp handles one tile.  The sums over the rows of a vertex and over the letters of a common (a, b) go through shared memory, the rest
    through atomics.  Multipliers are float, columns are double or float (type R of h, H the type of its accumulator).
 
+   With d.hist (the coupling in time on 3 x w blocks, all periods; search/strip_time_words.py) a row has two more terms, Q[x block] - Q[block of F(x)]: Q is the tail of G from 2^18 on, and
+   d.hist[v] holds the codes of the first w - 1 columns of both blocks (x in the high half), to which the letter c appends three bits each.
+
    modes: ITER   mt = max(0, m + sigma s r); accumulate mt; m = p m + q mt + w ma      (one step of reflected Halpern PDHG)
           CHECK  the same mt and accumulation, m unchanged; sums over the rows for the KKT error, with the residual rT at the point hT, PT, GT
           UPDATE m as in ITER, nothing accumulated          COMMIT m = ma = mt, nothing accumulated (a restart)
@@ -33,6 +36,7 @@ struct Rows {
     const int32_t *vt;          /* per tile of 256 rows */
     const uint8_t *top, *tb;    /* letters of the top pair and of the bottom pair read upside down */
     float *m, *ma, *s;
+    const uint64_t *hist;       /* or null */
 };
 struct Step { double sigma, p, q, w, eps; };      /* eps > 0: the centre LP, objective sum max(r, -eps) at eta = 0 instead of eta */
 
@@ -79,16 +83,20 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
             const int ab = (int)(key >> 50);
             const int64_t ip = (int64_t)((key >> 25) & 0x1FFFFFF) * 16 + d.top[c], iq = (int64_t)(key & 0x1FFFFFF) * 16 + d.tb[c];
             const int ig = (ab << 6) | c, t = d.dst[e];
+            const uint64_t hv = d.hist ? d.hist[v] : 0;
+            const uint32_t ix = (1u << 18) + (uint32_t)(hv >> 32) * 8 + (c & 7), iy = (1u << 18) + (uint32_t)hv * 8 + (c >> 3);
             if (stat) {
                 double x;
                 if (MODE == STATINF) x = fmax(fmax((double)h[t], (double)h[v]), fmax(fmax(P[ip], P[iq]), G[ig]));
                 else x = (double)h[t] + (double)h[v] + P[ip] + P[iq] + G[ig];
+                if (d.hist) x = MODE == STATINF ? fmax(x, fmax(G[ix], G[iy])) : x + G[ix] + G[iy];
                 mt = sqrtf(d.s[e]);
                 x *= mt;
                 if (x > 0) d.s[e] = (float)(d.s[e] / x);
             } else {
                 double r = 0;
                 if (res) r = (double)h[t] - (double)h[v] + P[ip] + P[iq] + G[ig];
+                if (res && d.hist) r += G[ix] - G[iy];
                 if (MODE == ITER || MODE == CHECK || MODE == UPDATE || MODE == COMMIT) {
                     const float m = d.m[e], s = d.s[e];
                     const double z = (double)m + st.sigma * (double)s * r;
@@ -96,7 +104,7 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
                     if (MODE == ITER || MODE == UPDATE) d.m[e] = (float)(st.p * m + st.q * mt + st.w * d.ma[e]);
                     if (MODE == COMMIT) { d.m[e] = mt; d.ma[e] = mt; }
                     if (MODE == CHECK) {
-                        const double rT = (double)hT[t] - (double)hT[v] + PT[ip] + PT[iq] + GT[ig], x = rT > 0 ? rT : 0;
+                        const double rT = (double)hT[t] - (double)hT[v] + PT[ip] + PT[iq] + GT[ig] + (d.hist ? GT[ix] - GT[iy] : 0.0), x = rT > 0 ? rT : 0;
                         const double u = (double)mt - m, w = (double)mt - d.ma[e];
                         S0 += x * x; S1 += u * u / s; S2 += w * w / s;
                         /* chi(b): stator +1, dead -1 */
@@ -114,9 +122,11 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
             if (acc && mt != 0) {
                 if (MODE == STATINF) {
                     amax(gh + t, (H)mt); amax(gh + v, (H)mt); amax(gP + ip, (double)mt); amax(gP + iq, (double)mt); amax(gG + ig, (double)mt);
+                    if (d.hist) { amax(gG + ix, (double)mt); amax(gG + iy, (double)mt); }
                 } else {
                     atomicAdd(gh + t, (H)mt); atomicAdd(gP + ip, (double)mt); atomicAdd(gP + iq, (double)mt);
                     if (one) atomicAdd(gs + c, mt); else atomicAdd(gG + ig, (double)mt);
+                    if (d.hist && (ix != iy || MODE == STATONE)) { atomicAdd(gG + ix, (double)mt); atomicAdd(gG + iy, MODE == STATONE ? (double)mt : -(double)mt); }
                 }
             }
         }

@@ -32,6 +32,7 @@ sys.path[:0] = [os.path.join(ROOT, 'src'), os.path.join(ROOT, 'search')]
 from gol_density import pairwin, pdhg  # noqa: E402
 from gol_density import strips as S  # noqa: E402
 import strip_sym as SY  # noqa: E402
+import strip_time_words  # noqa: E402
 
 T0 = time.time()
 say = lambda m: print(f'{m} ({time.time() - T0:.0f}s)', flush=True)   # noqa: E731
@@ -548,6 +549,11 @@ def lift(op, key, tab, kof, P, W, path, depth0):
     y[op.o_u:op.o_r] = n / np.maximum(d, 1)                # the mirror words start at 0
     if 'u' in z.files and len(z['u']) == op.nu and np.array_equal(z['W'], W):
         y[op.o_u:op.o_r] = z['u']
+    if getattr(op, 'nt', 0) and 'theta' in z.files and int(z['theta_n']) <= op.tw:
+        n = int(z['theta_n'])                              # a narrower coupling in time: the same function of the last n columns
+        full_t = np.zeros(8 ** n)
+        full_t[z['theta_id']] = z['theta']
+        y[op.o_t:] = full_t[np.minimum(op.tid % 8 ** n, strip_time_words.flip(op.tid % 8 ** n, n))]
     say(f'WARM: depth {depth0} point with eta = {y[0]:.9f}; {int((~hit).sum())} of {len(hit)} vertices have no image')
     return y
 
@@ -655,7 +661,7 @@ def main():
     mul = lift_mu(ed, tab, os.environ['WARM_EDGES'], os.environ['WARM_MU']) if os.environ.get('WARM_MU') and not os.path.exists(os.environ.get('CKPT') or '-') else None
     if not (fast and rowgen):
         ed.clear()
-    say(f'LP: {op.N} rows, {op.nv} columns (h {op.nh}, phi {op.np_}, u {op.nu}, mirror {op.nr} + {op.nm}) on {devs}')
+    say(f'LP: {op.N} rows, {op.nv} columns (h {op.nh}, phi {op.np_}, u {op.nu}, mirror {op.nr} + {op.nm}, time blocks {getattr(op, "nt", 0)}) on {devs}')
     ck, kw = os.environ.get('CKPT'), {}
     if ck and os.path.exists(ck):
         z = np.load(ck)
@@ -712,7 +718,7 @@ def main():
         at = np.minimum(np.searchsorted(reps, prep), len(reps) - 1)
         phi = np.where((reps[at] == prep) & ~pzero, psgn * res.y[op.o_p:op.o_u][at], 0)
         np.savez(os.environ['SAVE'], upside_down=True, eta=float(res.y[0]), h=res.y[op.o_h:op.o_p].astype(np.float32), key=key, phi=phi.reshape(-1, op.nl), f=F.cpu().numpy(), W=W, u=res.y[op.o_u:op.o_u + op.nu], mass=mass,
-                 kkt=res.kkt, dual=res.dual_obj, slack=slack, **(dict(pmass=op.gP.cpu().numpy().astype(np.float32).reshape(-1, op.nl)) if fast else {}), **(dict(zip(('mirror_entry', 'mirror_var', 'mirror_sign'), op.mirror), mirror_r=res.y[op.o_r:op.o_m]) if op.nr else {}))
+                 kkt=res.kkt, dual=res.dual_obj, slack=slack, **(dict(pmass=op.gP.cpu().numpy().astype(np.float32).reshape(-1, op.nl)) if fast else {}), **(dict(theta=res.y[op.o_t:], theta_id=op.tid, theta_n=op.tw) if fast and op.nt else {}), **(dict(zip(('mirror_entry', 'mirror_var', 'mirror_sign'), op.mirror), mirror_r=res.y[op.o_r:op.o_m]) if op.nr else {}))
     if ck:
         save(ck, res.y, res.mu, dict(iterations=res.iterations, omega=res.omega, kkt=res.kkt, primal=res.primal_obj, dual=res.dual_obj))
 
