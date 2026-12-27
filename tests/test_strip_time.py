@@ -162,7 +162,7 @@ def test_checker_reads_the_wider_blocks(w, tmp_path):
     raw = open(out, 'rb').read()
     L = np.frombuffer(raw, dtype=np.int32, count=4 * N, offset=8).reshape(4, N)
     assert np.frombuffer(raw, dtype=np.int64, count=1)[0] == w and np.array_equal(np.frombuffer(raw, dtype=np.int64, offset=8 + 16 * N), theta)
-    assert (L[:, :first[n]] == -1).all() and (L[:, first[n]:] >= 0).all()
+    assert (L >= 0).all() and (L[:, 0] == 0).all()
     rng = np.random.default_rng(1)
     for _ in range(50):
         x, y = rng.integers(0, 2, (2, 3, w))                                # rows -1, 0, 1 of x and F(x); any cells will do here

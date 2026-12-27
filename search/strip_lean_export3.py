@@ -194,7 +194,7 @@ def bellman_ford(n, s, t, w):
     raise RuntimeError('Bellman-Ford did not converge')
 
 
-def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT, etaD=0, h0_den=1):
+def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT, etaD=0, h0_den=1, theta=None):
     """(2026-12-15, STREAM=1) The numbered vertices, potentials and edges without the product arrays (which
     need ~110 bytes an edge): csrc/implicit_bf.c finds the reachable vertices and the least fixed point h >= 0
     of the max-plus relaxation (h[t] >= h[s] + w', w' the negated weight below), dumped with IMPLICIT_DUMP;
@@ -227,7 +227,10 @@ def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT, etaD=0, h0_den=1):
         np.array([D], dtype=np.int64).tofile(fh)
         phiD.astype(np.int64).tofile(fh)
     env = dict(os.environ, IMPLICIT_WX=f_wx, IMPLICIT_DUMP=f_dump)
-    f_h0 = os.path.join(tmp, 'h0')
+    f_h0, f_time = os.path.join(tmp, 'h0'), os.path.join(tmp, 'time')
+    if theta is not None:
+        BFI.write_time_term(f_time, theta, tab)
+        env['IMPLICIT_TIME'] = f_time
     if os.environ.get('H0'):               # (2026-12-26) start from the certificate's potentials instead of 0: H0, H0_KEYS as for strip_bf_implicit.py, H0_TABLE the table they belong to
         old = np.load(os.environ['SKEL_TABLE'])['old'].astype(np.int64)      # its states under those of the split table: one to one apart from the states past the table
         t0_ = np.load(os.environ['H0_TABLE'])['tab'].astype(np.int64)
@@ -244,7 +247,7 @@ def stream_graph(W_, tab, phiD, D, cplL, sym, TOP, BOT, etaD=0, h0_den=1):
             out_ = (out_ + [line])[-20:]
     assert r.returncode == 0 and any(x.startswith('CERTIFIED') for x in out_), 'implicit_bf did not certify the exported weights'
     dump = np.fromfile(f_dump, dtype=np.uint64).reshape(-1, 2)
-    for n in (f_wl, f_tab, f_phi, f_wx, f_dump) + ((f_h0,) if os.path.exists(f_h0) else ()):
+    for n in (f_wl, f_tab, f_phi, f_wx, f_dump) + tuple(f_ for f_ in (f_h0, f_time) if os.path.exists(f_)):
         os.remove(n)
     os.rmdir(tmp)
     vkey, h = dump[:, 0].copy(), dump[:, 1].view(np.int64).copy()
@@ -375,7 +378,7 @@ def main(name, classes, cert, outdir, depth=4):
     z = np.load(cert)
     W_ = S.window_set('classes:' + classes)
     TIMED = 'psi' in z.files
-    assert 'theta' not in z.files, 'the coupling in time on 3 x w blocks is not in the Lean checker yet'
+    WIDE = TIMED and 'theta' in z.files                 # the coupling in time on 3 x w blocks (GolDensity/StripTimedWide)
     if TIMED:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from strip_bf_implicit import all_period_windows
@@ -535,7 +538,8 @@ def main(name, classes, cert, outdir, depth=4):
 
     if STREAM:
         R1, first_lists, key, hv, deg, E, C, nv = stream_graph(W_, tab, phiD, D, cplL if CPL else None,
-                                                               (ss, sv) if SYM else None, TOP, BOT, etaD, int(z['D']))
+                                                               (ss, sv) if SYM else None, TOP, BOT, etaD, int(z['D']),
+                                                               z['theta'].astype(np.int64) if WIDE else None)
         R1keys = sorted(R1)
     else:
         os.environ['PRODUCT_NOTRIM'] = '1'
@@ -649,6 +653,12 @@ def main(name, classes, cert, outdir, depth=4):
     T_voff = Table(f'{p}VOff', [(np.array(voff), width_unsigned(np.array(voff)))])
     T_ve = Table(f'{p}VE', [(np.array(ve), 6)])
     Wn, Wp = max(1, K.bit_length()), width_signed(phiD.ravel())
+    if WIDE:                                           # one bound for phi and theta (density_timedW)
+        from strip_bf_implicit import write_time_term
+        theta_ = z['theta'].astype(np.int64)
+        Wp = max(Wp, width_signed(theta_))
+        w_, hist_ = write_time_term(None, theta_, tab)
+        Wq = 3 * (w_ - 1)
     if FAST:
         # one record per state: 16 x (next, phi), then the letter masks tm, bm (GolDensity/StripCheck3)
         live = tab >= 0
@@ -668,7 +678,7 @@ def main(name, classes, cert, outdir, depth=4):
             for g in range(16):
                 flds += [(tab[:, g] + 1, Wn), (phiD[:, g] + (1 << (Wp - 1)), Wp)]
             Wg = Wn + Wp
-        T_sp = Table(f'{p}SP', flds + [(tmask, 64), (bmask, 64)])
+        T_sp = Table(f'{p}SP', flds + [(tmask, 64), (bmask, 64)] + ([(h_, Wq) for h_ in (hist_[0], hist_[2], hist_[1], hist_[3])] if WIDE else []))
         vmask = np.zeros(4096, dtype=np.uint64)
         for (a, b), ds in trip.items():
             for d_ in ds:
@@ -713,6 +723,9 @@ def main(name, classes, cert, outdir, depth=4):
             Wps = width_signed(psi_)
             T_ps = Table(f'{p}PS', [(psi_ + (1 << (Wps - 1)), Wps)])
             extra_tabs += (T_ps,)
+        if WIDE:
+            T_th = Table(f'{p}TH', [(theta_ + (1 << (Wp - 1)), Wp)])
+            extra_tabs += (T_th,)
     for tb in (T_voff, T_ve, T_sp, T_rec, T_e) + ((T_vm,) if FAST else ()) + extra_tabs:
         roots.append(emit_table(tb, sw))
         log(f'  {tb.name}: {tb.nch} chunks, depth {tb.bits}')
@@ -797,6 +810,24 @@ set_option maxHeartbeats 0 in
 theorem {p}_winsym : {p}T{T2}.winSymOK = true := by decide +kernel
 '''
     elif FAST:
+        wide_src = ''
+        if WIDE:
+            tl_ = 'Nat.add (Nat.mul q 8) c'
+            hf_ = [f'fun k => NTree.rfld {spw} {ADD(spr, mo + 128 + j_ * Wq)} {Wq}' for j_ in range(4)]
+            wide_src = f'''/-- The coupling in time on `3 × {w_}` blocks (`GolDensity/StripTimedWide`): the last {w_ - 1} columns that a state has read, and the function of the block. -/
+noncomputable def {p}TW : TabCert2W where
+  toTabCert2C := {p}T
+  m := {w_ - 1}
+  AX := {hf_[0]}
+  AY := {hf_[1]}
+  BX := {hf_[2]}
+  BY := {hf_[3]}
+  Θ := fun q c => NTree.fldZ {T_th.walk(f"Nat.shiftRight ({tl_}) {T_th.cb}")} (Nat.mul (Nat.mod ({tl_}) {1 << T_th.cb}) {T_th.W}) {T_th.W}
+
+/-- The test that one letter pushes its column into the stored codes. -/
+noncomputable def {p}Hi : ℕ → Bool := {p}TW.histOK {K}
+
+'''
         fast_src = f'''
 /-! The letter masks (`GolDensity/StripCheck3`): `{p}TM k`, `{p}BM k` the letters `d` with
 `step k (topN d)`, resp. `step k (botN d)`, defined; `{p}VM a b` the letters of `vlist a b`. -/
@@ -815,7 +846,7 @@ noncomputable def {p}PN (k g : ℕ) : ℕ := NTree.rfld {spw} {ADD(spo, ph_off)}
 theorem {p}_hN (i : ℕ) : {p}T.hv i = ({p}HN i : ℤ) - ((2 ^ ({Wh} - 1) : ℕ) : ℤ) := NTree.fldZ_eq _ _ _
 theorem {p}_pN (k g : ℕ) : {p}T.phi k g = ({p}PN k g : ℤ) - ((2 ^ ({Wp} - 1) : ℕ) : ℤ) := NTree.fldZ_eq _ _ _
 
-noncomputable def {p}V : ℕ → Bool := {p}T.{"fastVertOK2C" if CPL else "fastVertOK2"} {p}VM {p}TM {p}BM {K} {p}HN {p}PN
+{wide_src}noncomputable def {p}V : ℕ → Bool := {p}T{"W.fastVertOKW" if WIDE else ".fastVertOK2C" if CPL else ".fastVertOK2"} {p}VM {p}TM {p}BM {K} {p}HN {p}PN
 
 set_option maxHeartbeats 0 in
 theorem {p}_vlist : {p}T{".toTabCert2" if CPL else ""}.vlistOK {p}VM = true := by decide +kernel
@@ -847,7 +878,7 @@ noncomputable def {p}G : Bool → ℕ × ℕ × ℕ → ℤ := fun t w =>
 noncomputable def {p}Psi : ℕ × ℕ × ℕ → ℤ := fun w =>
   NTree.fldZ {T_ps.walk(f"Nat.shiftRight ({pl_}) {T_ps.cb}")} (Nat.mul (Nat.mod ({pl_}) {1 << T_ps.cb}) {T_ps.W}) {T_ps.W}
 '''
-    src = f'''import GolDensity.{("StripSymC" if CPL else "StripSym") if SYM else ("StripCheck3C" if CPL else "StripCheck3") if FAST else "StripCheck2"}
+    src = f'''import GolDensity.{("StripSymC" if CPL else "StripSym") if SYM else ("StripTimedWide" if WIDE else "StripCheck3C" if CPL else "StripCheck3") if FAST else "StripCheck2"}
 import GolDensity.NatTableFast
 {chr(10).join(f"import GolDensity.{n}" for n in sw.names)}
 
@@ -940,6 +971,9 @@ end StripRegular
     if FAST:
         if CPL and SYM:   # the edges theorem needs cplSymOK (rows in the window-check files): in Final
             edges_thm = ''
+        elif WIDE:
+            edges_thm = (f'theorem {p}_edges : EdgesX {p}TW.cert {p}TW.tau :=\n'
+                         f'  TabCert2W.edges_of_fastW (T := {p}TW) (by decide) {p}_start {p}_first {p}_hN {p}_pN {p}_vlist {p}_supTo {p}_upTo')
         elif CPL:
             edges_thm = (f'theorem {p}_edges : EdgesW {p}T.cert :=\n'
                          f'  TabCert2C.edges_of_fast2C (by decide) {p}_start {p}_first {p}_hN {p}_pN {p}_vlist {p}_supTo {p}_upTo')
@@ -952,6 +986,15 @@ end StripRegular
                          f'  TabCert2.edges_of_fast2 (by decide) {p}_start {p}_first {p}_hN {p}_pN {p}_vlist {p}_supTo {p}_upTo')
         nb, files, imports, chain = block_files(nv, f'{p}V', 'Vertex', f'{mod}Blk', p)
         nsb, sfiles, simports, schain = block_files(K, f'{p}St', 'State', f'{mod}SBlk', f'{p}s')
+        hist_thm = ''
+        if WIDE:
+            _, _, himports, hchain = block_files(K, f'{p}Hi', 'History', f'{mod}HBlk', f'{p}h')
+            simports = simports + himports
+            hist_thm = f'''theorem {p}_histUpTo : TabCert2.UpTo ({p}TW.histOK {K}) {K} := by
+{chr(10).join(hchain)}
+  exact h{K}
+
+'''
         open(os.path.join(outdir, f'{mod}Edges.lean'), 'w').write(f'''{chr(10).join(imports + simports)}
 
 {head}The block checks combined: `{p}_edges` is `StripRegular.Edges` for the certificate.
@@ -967,14 +1010,14 @@ theorem {p}_supTo : TabCert2.UpTo {p}St {K} := by
 {chr(10).join(schain)}
   exact h{K}
 
-{edges_thm}
+{hist_thm}{edges_thm}
 
 end StripRegular
 ''')
         log(f'{mod}: {len(sw.names)} shards, {nb} vertex blocks in {files} files, {nsb} state blocks in {sfiles} files')
         if CPL:
             coupled_final(p, mod, outdir, head, int(cplL.max()), Wp, SYM, etaD=etaD, D=D,
-                      fs=(sk, inner_ if os.environ.get('WORDS') else sk, FP_, UP_, DN_, W_) if FORBID_ else None, timed=TIMED)
+                      fs=(sk, inner_ if os.environ.get('WORDS') else sk, FP_, UP_, DN_, W_) if FORBID_ else None, timed=TIMED, wide=K if WIDE else 0)
         return
     nb, files, imports, chain = block_files(nv, f'{p}T.vertOK', 'Vertex', f'{mod}Blk', p)
     open(os.path.join(outdir, f'{mod}Edges.lean'), 'w').write(f'''{chr(10).join(imports)}
@@ -996,7 +1039,7 @@ end StripRegular
     log(f'{mod}: {len(sw.names)} shards, {nb} blocks in {files} files')
 
 
-def timed_final(p, mod, outdir, head, cmax, Wp, etaD, D):
+def timed_final(p, mod, outdir, head, cmax, Wp, etaD, D, wide=0):
     """(2026-12-26) the window checks of a certificate with a coupling in time (coupling terms, maximum, every window of a pair (x, life x) listed; 8 first letters a file)
     and the bound for every oscillator."""
     files = []
@@ -1025,6 +1068,9 @@ namespace StripRegular
 end StripRegular
 ''')
     rows64 = lambda nm: ', '.join(f'{p}_{nm}{a0}' for a0 in range(64))  # noqa: E731
+    start = f'TabCert2W.density_timedW {p}TW (by decide)' if wide else f'TabCert2C.density_timed (T := {p}T) (by decide)'
+    hist = f'(K := {wide}) (by norm_num) {p}_histUpTo ' if wide else ''
+    thb = '(fun _ _ => NTree.fldZ_abs _ _ _ (by norm_num)) ' if wide else ''
     imports = '\n'.join(f'import GolDensity.{fn}' for fn in [mod + 'Edges'] + files)
     open(os.path.join(outdir, f'{mod}Final.lean'), 'w').write(f'''{imports}
 import GolDensity.StripTotal
@@ -1053,9 +1099,9 @@ theorem oscillator_density_{p} (p : ℕ) (hp : 0 < p) (x : Config) (hx : life^[p
     ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,
       phaseAvgDensity x p v n ≤ 1 / 2 + ({etaD} : ℝ) / (2 * {D}) + ε := by
   intro ε hε
-  obtain ⟨N, hN⟩ := TabCert2C.density_timed (T := {p}T) (by decide) {p}_edges (sound_total _ _ (fun _ _ => rfl)) {p}G {p}Psi {p}_cplOK {p}_cover
+  obtain ⟨N, hN⟩ := {start} {p}_edges (sound_total _ _ (fun _ _ => rfl)) {hist}{p}G {p}Psi {p}_cplOK {p}_cover
     {cmax} {p}_cmax (2 ^ ({Wp} - 1)) (fun _ _ => NTree.fldZ_abs _ _ _ (by norm_num))
-    (fun _ => by show |((0 : ℤ) : ℝ)| ≤ 2 ^ ({Wp} - 1); norm_num) p hp x hx ε hε
+    (fun _ => by show |((0 : ℤ) : ℝ)| ≤ 2 ^ ({Wp} - 1); norm_num) {thb}p hp x hx ε hε
   refine ⟨N, fun n hn v => (hN n hn v).trans (le_of_eq ?_)⟩
   have hη : {p}T.eta = {etaD} := rfl
   have hD : {p}T.D = {D} := rfl
@@ -1066,12 +1112,12 @@ end StripRegular
     log(f'{mod}Final: {len(files)} window-check files, for every period')
 
 
-def coupled_final(p, mod, outdir, head, cmax, Wp, sym=False, etaD=0, D=1, fs=None, timed=False):
+def coupled_final(p, mod, outdir, head, cmax, Wp, sym=False, etaD=0, D=1, fs=None, timed=False, wide=0):
     """(2026-12-14, C-d) the window checks of a coupled certificate (coupling terms in g form, closure under
     the generators, the coupling maximum; 16 first letters a file), the density bound, and with ALL_ADM=1
     the admissibility split with an empty Y and the theorem for every period-2 configuration."""
     if timed:
-        return timed_final(p, mod, outdir, head, cmax, Wp, etaD, D)
+        return timed_final(p, mod, outdir, head, cmax, Wp, etaD, D, wide)
     wfiles = []
     for f0 in range(0, 64, 16):
         rows = []

@@ -84,7 +84,7 @@ static void insert(uint64_t key) {
 /* successors of slot s: calls f(t, w) for every step edge */
 /* (2026-12-26) env IMPLICIT_TIME = file: the coupling in time on 3 x w blocks, for all periods: int64 w; int32 L[4][K]; int64 theta[8^w].  A block has the code of its columns in base 8,
    the oldest first, bit r of a column = row r - 1.  L[0][k], L[1][k]: the last w - 1 columns of x that the state k has read, as the rows -1, 0 (k on the top pair) and as the row 1 (k on the
-   bottom pair) of such a code; L[2], L[3]: of F(x); -1: fewer columns read, no term. */
+   bottom pair) of such a code; L[2], L[3]: of F(x); columns before the start: 0 (or -1 for the whole code: no term). */
 static int64_t TW, *THETA; static int32_t *LW[4];
 static inline int64_t timew(int64_t k, int64_t kk, int c) {
     if (LW[0][k] < 0 || LW[1][kk] < 0) return 0;

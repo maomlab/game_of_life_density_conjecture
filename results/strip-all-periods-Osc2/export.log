@@ -1,0 +1,31 @@
+[      3s] coupling: g unknowns, |cpl| <= 31512239 (D 16777216), eta 158782/16777216, g_flip nonzero on 0 windows
+[      5s]   implicit_bf: per-window weights from /scratch/maom_root/maom/maom/gol-density/runs/gl-time/pol4/export/tmpns422za7/wx
+[      5s]   implicit_bf: coupling in time on 3 x 4 blocks
+[      5s]   implicit_bf: K 17552, D 16777216, bonus scale 0; table 8388608 slots (0.1 GB)
+[      7s]   implicit_bf: reachable: 1486159 vertices, 44550344 step edges (2s)
+[      7s]   implicit_bf: vertices 1486159 step_edges 44550344
+[      8s]   implicit_bf:   sweep 1: 3969552 relaxations, max h 77708841 (3s)
+[      9s]   implicit_bf:   sweep 2: 4426589 relaxations, max h 86818635 (4s)
+[     11s]   implicit_bf:   sweep 3: 3577828 relaxations, max h 92200282 (6s)
+[     41s]   implicit_bf:   sweep 25: 3454 relaxations, max h 69412532 (36s)
+[     49s]   implicit_bf: fixed point after 31 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [0, 94295787]) (44s)
+[     49s]   implicit_bf: dumped 1486159 (key, h) pairs to /scratch/maom_root/maom/maom/gol-density/runs/gl-time/pol4/export/tmpns422za7/dump
+[     49s]   implicit_bf: CERTIFIED sweeps 31
+[     49s] stream: 1486159 vertices (64 after one letter, 1486094 after two)
+[     49s] stream: 1486094 numbered vertices, C 94295787
+[     61s] stream: 44546864 edges, max degree 64
+[     65s] E padded 44546864 -> 45910576; widths SP 852 Rec 123 E 27; chunk entries SP 16 Rec 128 E 512
+[     65s]   Osc2VOff: 9 chunks, depth 4
+[     65s]   Osc2VE: 47 chunks, depth 6
+[     65s]   Osc2SP: 1097 chunks, depth 11
+[     67s]   Osc2Rec: 11611 chunks, depth 14
+[     78s]   Osc2E: 89670 chunks, depth 17
+[     78s]   Osc2VMask: 16 chunks, depth 4
+[     78s]   Osc2Cpl: 512 chunks, depth 9
+[     78s]   Osc2GR: 512 chunks, depth 9
+[     78s]   Osc2GF: 32 chunks, depth 5
+[     78s]   Osc2PS: 1 chunks, depth 0
+[     78s]   Osc2TH: 8 chunks, depth 3
+[     78s] StripOsc2: 21 shards, 1452 vertex blocks in 182 files, 18 state blocks in 3 files
+[     78s] StripOsc2Final: 8 window-check files, for every period
+exit 0

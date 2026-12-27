@@ -72,7 +72,7 @@ def all_period_windows():
 
 def write_time_term(out, theta, tab):
     """The coupling in time on 3 x w blocks (field theta, 8^w integers; code: columns in base 8, the oldest first, bit r = row r - 1) for csrc/implicit_bf.c: for every state the last w - 1 columns it has read,
-    found by following the table from its start and checked on every transition.  Letters of a row pair (upper row u, lower row l): bits u, l at x, then u, l at F(x)."""
+    found by following the table from its start and checked on every transition; returned instead with out=None.  Letters of a row pair (upper row u, lower row l): bits u, l at x, then u, l at F(x)."""
     w = next(i for i in range(4, 9) if 8 ** i == len(theta))
     K, tab = len(tab), np.asarray(tab).astype(np.int64)
     seen, last = np.zeros(K, dtype=bool), np.full((K, w - 1), -1, dtype=np.int64)      # the letters read, the newest last
@@ -91,14 +91,17 @@ def write_time_term(out, theta, tab):
                 else:
                     assert (last[t] == v).all(), 'the states do not know the columns that the term in time reads'
         front = nxt
-    full = seen & (last >= 0).all(axis=1)
+    assert seen.all(), 'a state that is never reached'
+    last = np.maximum(last, 0)                             # columns before the start read as empty: a bounded number of cells at one end, no cycle meets them
     pw = 8 ** np.arange(w - 2, -1, -1)
-    cols = lambda b: np.where(full, ((last >> b) & 1) @ pw, 0)   # noqa: E731
+    cols = lambda b: ((last >> b) & 1) @ pw   # noqa: E731
     code = [cols(0) + 2 * cols(1), 4 * cols(1), cols(2) + 2 * cols(3), 4 * cols(3)]
+    if out is None:
+        return w, code
     with open(out, 'wb') as fh:
         np.array([w], dtype=np.int64).tofile(fh)
         for c in code:
-            np.where(full, c, -1).astype(np.int32).tofile(fh)
+            c.astype(np.int32).tofile(fh)
         np.asarray(theta, dtype=np.int64).tofile(fh)
     return w
 
