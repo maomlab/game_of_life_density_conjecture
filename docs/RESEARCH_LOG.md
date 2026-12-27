@@ -5248,9 +5248,11 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 | table | 13 881 windows | 18 899 | 31 154 | all 94 592 |
 |---|---|---|---|---|
 | last five letters (1 118 481 states) | | 13.6 M rows, 0.0130 | 50.6 M, 0.012 | 1.02·10⁹ |
-| in between: round 7 merged giving up 30 % (`all_w6_mid.npz`, 1 217 815 states) | | 164 M, 0.0033–0.0036 | 360 M | **1.99·10⁹** (64.4 M vertex orbits) |
+| in between: round 7 merged giving up 30 % (`all_w6_mid.npz`, 1 217 815 states) | | 164 M, 0.0033–0.0036 | 360 M, 0.0041–0.0047 | **1.99·10⁹** (64.4 M vertex orbits) |
 | round 7 of `m99w6`, merged | 333 M, 0 before merging | 544 M, 0.0020–0.0029 (not converged) | 1.14·10⁹ | 4.65·10⁹ |
 
   (Rows without a value: not solved. The merged round 7 table was not solved on the 13 881 windows; unmerged, with 529 M rows, it gives 0.)
 - The value depends on the windows: the same table that brings 13 881 windows to 0 leaves 0.002 to 0.003 with 5 018 more. Three times the rows of a memory made for the old windows take only a quarter off the value there. So the memory has to be chosen on the windows it is for. A loop on the 18 899 windows from the in-between table (`m995t`) is running to measure that.
 - Unit `292` rewritten accordingly: it makes its own start on all windows from two small tables in `hpc/units/data` (1.99·10⁹ rows instead of 2.66·10⁹, no seed files), then splits where the dual of all windows asks for it.
+- **Which start for unit `292`?** The memory of the in-between table was chosen on 13 881 windows, that of the older seed (3 × 5 loop on all windows, round 5 merged, then five letters in every state; 2.66·10⁹ rows on all windows) on all of them. On 31 154 windows: 0.0041–0.0047 at 360.2 M rows for the in-between table, 0.0040–0.0049 at 449.4 M for the older one (both 25 000 iterations, KKT 6–9·10⁻⁴). The same value for 25 % more rows: the unit keeps the in-between table.
+- **Memory chosen on the windows it is for pays** (loop `m995t`, 18 899 windows, from the in-between table): round 1, 0.0023–0.0025 at 217.9 M rows (164.5 M: 0.0033–0.0036). The table whose memory was chosen on 13 881 windows needs 544 M rows for 0.0020–0.0029 there. Round 2: 273.5 M rows, running.
