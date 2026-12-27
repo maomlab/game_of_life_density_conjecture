@@ -1,8 +1,8 @@
 %======================================================================
-% DRAFT (2026-12-15; last subsection rewritten 2026-12-19): the strip-sector programme for period 2, for review before it is merged into
+% DRAFT (2026-12-15; last two subsections rewritten 2026-12-27: all windows of period 2, every period): the strip programme, for review before it is merged into
 % paper/gol_density.tex (proposed place: after \cref{sec:period2}, before \cref{sec:lp}). Facts and
-% numbers are from ROADMAP.md section 2 and docs/RESEARCH_LOG.md; the last subsection reports work in
-% progress and is to be rewritten once the mixing question (ROADMAP item 12) is settled.
+% numbers are from ROADMAP.md section 2 and docs/RESEARCH_LOG.md; theorem thm:period2 waits for its Lean check
+% (unit 288): see the STATUS comment there before any of it goes into the paper or its abstract.
 %======================================================================
 \section{Sector theorems for period 2}\label{sec:sectors}
 
@@ -138,46 +138,90 @@ Mixed configurations remain. They are not rare: the class sweep on tori finds wh
 of density $1/4$ with no window in $Y$, so outside classes form low-density regions of their own, and
 the question is whether walls between such regions and density-$1/2$ regions can carry excess.
 
-\subsection{Mixtures (work in progress)}
+\subsection{Mixtures}
 
 A certificate for all admissible windows at once needs a skeleton that stays sound on every window.
-The extension automaton of all admissible windows is useless at depth $1$ (every admissible band
-extends by an admissible row) and too large to build at depth $2$. A \emph{cascade} skeleton instead
-runs the extension automaton of a smaller set at every depth $1,\dots,d$ and restarts a run wherever
-it would reject. It never rejects, so it is sound on any set of windows. On its own windows nothing
-is lost: the cascade of $S_{69}$ at depth $4$ has an exact certificate with $\eta=0$ on the windows of
-$S_{69}$, independently checked.
+An automaton that never rejects is sound on any set of windows, and pruning may be added: every row
+pair of a period-2 configuration has an admissible row above it and one below, so a band word with a
+factor that has none cannot occur, and an automaton may reject it. The question is what the skeleton
+should remember. Extension automata of a smaller set, restarted wherever they would reject, level off
+at $0.0078$ on all $3\,103$ classes: the optimal duals are long dense bands of $S_{69}$ windows cut by
+short bursts of other windows, which restart every run.
 
-On all $3\,103$ classes the coupled cascade alone levels off: about $0.0207$, $0.0178$ and $0.0171$ at
-depths $1$--$3$. The optimal duals are mixtures of long dense bands of $S_{69}$ windows cut by short
-bursts of other windows, which restart the cascade. Three factors, each a finite automaton on the
-band and so sound on every window, remove most of the gap without naming any class.
-\begin{itemize}
-\item \emph{Pruning.} Every row pair of a period-2 configuration has an admissible row above it and
-one below. A band word with a factor of width $w$ that has none cannot occur, and the automaton
-$D_w$ that rejects such words is small ($5\,655$ states for $w=5$). Its soundness is checked in Lean
-by a simulation certificate.
-\item \emph{Stripe memory.} The last few letters of the band over the two stripe letters
-$\mathtt{0101}$ and $\mathtt{1010}$.
-\item \emph{Memory across restarts.} The number of columns since the last restart, up to a cap,
-which a restart would otherwise forget.
-\end{itemize}
-With pruning of width $6$ the value on all classes is $0.0115$ at depth $2$ and $0.0099$ at depth $3$.
-A floating LP solution is turned into a certificate by rounding the potentials, computing the exact
-maximum cycle mean of the rounded weights, and checking the resulting potentials by an independent
-integer Bellman--Ford over every edge of the product.
+What works is to let the linear program choose. A solution of the dual is a stationary flow on the
+product graph, a random band, in which every pair (state, letter) of a row pair is as frequent at the
+top of a band as at the bottom. The flow is a fake as soon as this fails for a longer past than the
+state records. So we solve the program, look for the states where the frequencies at the top and at
+the bottom differ most once one more letter of the past is known, split those states by that letter,
+and solve again from the solution just found. States whose separation the solution does not use are
+merged again. The result is a table of row-pair suffixes of variable length.
 
-\begin{theorem}[Lean]\label{thm:general2}
-Every period-2 configuration has density at most $\frac12+\frac{212417}{2^{25}}<0.50634$.
+\begin{center}\small
+\begin{tabular}{@{}rr@{}}
+\toprule
+edge orbits & value $\eta$ (primal, dual)\\
+\midrule
+$176\,932\,756$ & $0.00071$, $0.00078$\\
+$308\,603\,211$ & $0.00027$, $0.00034$\\
+$387\,473\,579$ & $0.00008$, $0.00017$\\
+$490\,282\,668$ & $0.000024$, $0.000076$\\
+$557\,951\,896$ & $0$ to within $4\cdot10^{-8}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Each row is a linear program on all $44\,919$ admissible pair windows, solved in floating point by a
+first-order method on one GPU with $16$\,GB. The last table has $1\,372\,236$ states; the pruning
+forbids $7\,694$ words. Its solution was made exact as in the sector theorems: $303\,414$ tight
+constraints, solved over the denominator $2^{26}$.
+
+% STATUS 2026-12-27: the kernel check (units 288a-288f, then 288) is running. Until StripRegular.period2_density_Half has been
+% checked with the standard axioms this is a computer-assisted theorem, not a Lean theorem, and the abstract must not say otherwise.
+\begin{theorem}[computer-assisted; Lean check in progress]\label{thm:period2}
+Every period-2 configuration has density at most $1/2$.
 \end{theorem}
 
-This is \lean{period2\_density\_Bnd2}: the coupled cascade of $S_{69}$ at depth $2$ with $D_5$ and the
-last four stripe letters, on all $3\,103$ classes ($938\,642$ product vertices). The Lean proof checks
-the potentials with the orbit checker of \lean{StripSym}, the soundness of $D_5$ by its simulation
-certificate, and that every admissible pair window is covered; it uses the standard axioms only. It
-improves the bound $0.50825$ of \cref{sec:lp}.
+The certificate has $\eta=0$. Its $557\,951\,896$ edge orbits under the vertical flip and the exchange of
+the generations were checked in integers, and a second program, which builds the product graph on its
+own and without the symmetries, checked all $2\,287\,643\,691$ edges between its $146\,338\,114$ vertices.
+For Lean the certificate is written with the denominator $2^{28}$ as $4\,564$ files of vertex checks
+and the soundness proof of the pruning, all by kernel evaluation. The best bound for period $2$ that
+has been checked in Lean so far is $0.501071453$ (\lean{period2\_density\_Bnd5}).
 
-The gap to $\eta=0$ is a mixing effect: on the $134$ classes of $G$ the value at depth $3$ is
-$0.0055$ ($0.0046$ with memory across restarts), against $0.0032$ on the windows of $S_{69}$ alone,
-and the decoded duals put their excess density within a few columns of each burst, alternating in
-sign with the distance to it.
+\subsection{Every period}
+
+Nothing in~\eqref{eq:stripcert} uses that the second generation is mapped back to the first. Let $F$
+be the rule and let $x$ have any period $p$. Read the pair $(F^t(x),F^{t+1}(x))$ for every $t<p$, with
+excess $+1$, $-1$ or $0$ for a cell alive in both, dead in both or alive in one of them. The excess of
+a cell, summed over $t$, is twice the number of generations in which it is alive minus $p$, so the
+average density is again $\frac12+\frac12\bar\chi$. There are $94\,592$ pair windows of this kind
+instead of $44\,919$, and the exchange of the generations is no symmetry any more. In its place comes a
+coupling in time: for any function $\Psi$ of a $3\times w$ block of one generation, the term
+\begin{equation}\label{eq:timecoupling}
+  \Psi(\text{block of }F^{t}(x))-\Psi(\text{block of }F^{t+1}(x))
+\end{equation}
+sums to $0$ over the generations of an oscillator and may be added to the excess
+(\lean{StripTimed} for $w=3$, \lean{StripTimedWide} for wider blocks). A certificate with $\eta=0$ on
+all $94\,592$ windows would prove the conjecture for every period.
+
+\begin{theorem}[Lean]\label{thm:allperiods-strip}
+Every oscillator has phase-averaged density at most $\frac12+\frac{158782}{2^{25}}<0.504733$.
+\end{theorem}
+
+This is \lean{oscillator\_density\_Osc2}, with $\Psi$ on $3\times4$ blocks; it uses the standard axioms
+only and improves the bound $0.5089$ of \cref{sec:results}. A larger certificate gives more.
+
+\begin{theorem}[computer-assisted]\label{thm:allperiods-exact}
+Every oscillator has phase-averaged density at most $\frac12+\frac{46489}{2^{24}}<0.502771$.
+\end{theorem}
+
+Here $\Psi$ lives on $3\times5$ blocks and the table has $171\,772$ states; all $407\,490\,471$ edge orbits
+were checked in integers, and the second program checked all $830\,271\,512$ edges.
+
+Two facts show what the coupling~\eqref{eq:timecoupling} can and cannot do. On a set of $13\,881$
+windows, $4\,702$ of them impossible in period $2$, a certificate with $\Psi$ on $3\times6$ blocks
+reaches $\eta=0$ (computer-assisted, both checks): every oscillator, of any period, whose windows all
+lie in this set has density at most $\frac12$. But the size grows fast with the set. It took
+$5.3\cdot10^8$ edge orbits to close these windows, and a set of $18\,899$ windows needs three times as
+many edges for the same positive value. With $\Psi$ on blocks of bounded width the method is
+therefore a source of good bounds for all periods, and we do not see it reach $\frac12$ on all windows.
