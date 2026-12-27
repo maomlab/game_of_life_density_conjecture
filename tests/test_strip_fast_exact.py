@@ -35,8 +35,9 @@ def test_sub_edges():
     assert (ids[s["dst"]] == ed["dst"][e]).all() and (s["c"] == ed["c"][e]).all()
 
 
-def test_edge_operator():
-    """The operator of 21 bytes a row is the sparse matrix: products, scalings, and the solution of a small centre LP."""
+@pytest.mark.parametrize("nt", [0, 7])
+def test_edge_operator(nt):
+    """The operator of 21 bytes a row (31 with the coupling in time) is the sparse matrix: products, scalings, and the solution of a small centre LP."""
     import scipy.sparse as sp
     import strip_fast_exact as X
     from gol_density import pdhg
@@ -49,9 +50,15 @@ def test_edge_operator():
     i, one = np.arange(n), np.ones(n)
     A = sp.coo_matrix((np.concatenate([one, -one, s1, s2]), (np.tile(i, 4), np.concatenate([dst, src, nh + p1, nh + p2]))), shape=(n, nh + nphi)).tocsr()
     A = sp.hstack([A, M[w]]).tocsr()
+    time = None
+    if nt:
+        ti, tj = g.integers(0, nt, n), g.integers(0, nt, n)
+        t1 = ((ti != tj) & (g.random(n) < 0.8)).astype(int)
+        time = (ti, tj, t1, nt)
+        A = sp.hstack([A, sp.coo_matrix((np.concatenate([t1, -t1]), (np.tile(i, 2), np.concatenate([ti, tj]))), shape=(n, nt))]).tocsr()
     A.eliminate_zeros()
     b = A @ g.normal(size=A.shape[1]) + g.exponential(1, n) * (g.random(n) < 0.7)
-    e = X.EdgeOperator(src, dst, p1, s1, p2, s2, w, M, b, nh, nphi, device="cpu")
+    e = X.EdgeOperator(src, dst, p1, s1, p2, s2, w, M, b, nh, nphi, device="cpu", time=time)
     o = pdhg.SparseOperator(A, b, np.zeros(A.shape[1]), device="cpu")
     for k in (e, o):
         k.precondition(10)

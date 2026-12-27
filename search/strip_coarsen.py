@@ -186,7 +186,8 @@ def carry(T, at, phi, M, c, pre, ck, new_pre, new_cert, new_ck, say):
     h[lost] = c['h'].min()
     net = np.bincount(np.repeat(np.arange(len(k0)), ed['deg']), m2, len(k0)) - np.bincount(ed['dst'], m2, len(k0))
     say(f'multipliers: {mu.sum():.6f} on {int((mu > 0).sum())} rows -> {m2.sum():.6f} on {int((m2 > 0).sum())}; largest imbalance at a vertex {np.abs(net).max():.1e}; {int(lost.sum())} vertices are new')
-    np.savez(new_cert, upside_down=True, eta=c['eta'], h=h.astype(np.float32), key=ed['key'], phi=phi.astype(np.float32), f=c['f'], W=c['W'], pmass=M.astype(np.float32))
+    np.savez(new_cert, upside_down=True, eta=c['eta'], h=h.astype(np.float32), key=ed['key'], phi=phi.astype(np.float32), f=c['f'], W=c['W'], pmass=M.astype(np.float32),
+             **{x: c[x] for x in ('u', 'theta', 'theta_id', 'theta_n') if x in c.files})      # the coupling in time does not depend on the table
     np.savez(new_ck, y=np.zeros(0), mu=m2.astype(np.float32), **{x: zc[x] for x in ('iterations', 'omega', 'kkt', 'primal', 'dual')})
 
 

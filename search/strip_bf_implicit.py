@@ -294,6 +294,9 @@ def main():
     timed = 'psi' in z.files                               # all periods: pairs (x, F(x)), nothing that uses F(F(x)) = x
     W = np.intersect1d(pairwin.class_members(classes), all_period_windows() if timed else np.flatnonzero(pairwin.admissible_table()))
     assert not timed or coupled
+    if os.environ.get('SECTOR'):                           # a test problem, no statement about all windows: the configurations that show only the windows of this file (.npy)
+        W = np.intersect1d(W, np.load(os.environ['SECTOR']))
+        print(f'SECTOR: only {len(W)} windows', flush=True)
     depth = int(z['depth']) if coupled else int(os.environ.get('DEPTH', '4'))
     if coupled and len(z['skel_classes']) if 'skel_classes' in z.files else False:
         assert int(z['cascade']), 'only the cascade among the sector skeletons is rebuilt here'

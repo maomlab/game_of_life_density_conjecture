@@ -10,6 +10,9 @@ The route of search/strip_group_cert.py with EPS3 (centre LP, tight rows, exact 
            (search/strip_bf_implicit.py) and the Lean export.
 Phases 1 to 3 are heuristics as far as the proof goes: only phase 4 counts.
 
+ALL_PERIODS=1 (2026-12-26; TIME_WIDTH as in the LP): the coupling in time joins the columns: psi, one integer unknown per class of 3 x 3 blocks, as further columns of the window term,
+Theta, one per 3 x w block up to the flip, as two more entries of a row (search/strip_time_words.py).
+
 OFFLOAD=1: take the table off the card during phase 2 (it is done anyway when the card would not hold both).
 usage: BASE_CLASSES= SKEL_CLASSES= SKEL_TABLE= EDGES=prefix WARM=point.npz (SAVE= of strip_implicit_lp.py on the same table) FORBID= python3 search/strip_fast_exact.py OUT_PREFIX
 env EPS=1e-4 EPS2=1e-5 THETA=100 MAXCAND=2.5e7 N1=8192 TOL2A=1e-6 TOL2=1e-9 MAXIT2=500000 LOG2Q=26 ROUNDS=6 CKPT2=900 (OUT.phase2.npz: phase 2 goes on from there); TOL2A='1e-4 1e-5 1e-6': phase 2 looks at these KKT errors whether the split is clean
@@ -76,6 +79,19 @@ def window_basis(W):
     return lut, int((~first).sum()), np.array(ptr), np.array(col, dtype=np.int64), np.array(val, dtype=np.int64), reps[~first]
 
 
+def time_columns(W, fp, fc, fv, nf):
+    """ALL_PERIODS=1: psi(block of x) - psi(block of F(x)) as columns nf, nf + 1, ... of the window term.  Returns (their number, ptr, col, val of all, psi class of the 512 blocks)."""
+    import scipy.sparse as sp
+    from time_coupling_tori import CL
+    let = np.array([S.window_letters(int(w)) for w in W], dtype=np.int64)
+    x, y = ((let[:, 0] >> t & 7) | (let[:, 1] >> t & 7) << 3 | (let[:, 2] >> t & 7) << 6 for t in (0, 3))
+    n, i, one = int(CL.max()) + 1, np.arange(len(W)), np.ones(len(W), dtype=np.int64)
+    G = sp.coo_matrix((np.concatenate([one, -one]), (np.concatenate([i, i]), np.concatenate([CL[x], CL[y]]))), shape=(len(W), n)).tocsr()
+    G.eliminate_zeros()
+    M = sp.hstack([sp.csr_matrix((fv, fc, fp), shape=(len(W), nf)), G]).tocsr()
+    return n, M.indptr.astype(np.int64), M.indices.astype(np.int64), M.data.astype(np.int64), np.asarray(CL)
+
+
 def main():
     out = sys.argv[1]
     eps, eps2, theta = float(E.get('EPS', '1e-4')), float(E.get('EPS2', '1e-5')), float(E.get('THETA', '100'))
@@ -89,7 +105,23 @@ def main():
     op = FL.FastOp(ed, tab, W, parked=True)
     torch = op.torch
     # ---- the columns as phase 2 and 3 see them: h, phi (the reduced ones of the LP), f (integer basis)
-    lut, nf, fp, fc, fv, frep = window_basis(W)
+    lut, nf0, fp, fc, fv, frep = window_basis(W)
+    npsi, nf, nt, tw = 0, nf0, op.nt, op.tw
+    if SY.ALL_PERIODS:
+        npsi, fp, fc, fv, _ = time_columns(W, fp, fc, fv, nf0)
+        nf = nf0 + npsi
+    if nt:                                                         # Theta: columns after those of the window term
+        import strip_time_words
+        hx, hy = strip_time_words.history(tab, ed['key'], tw)
+        tat = np.concatenate([op.tat.cpu().numpy().astype(np.int64), np.full(8, -1)])      # the last 8: vertices too close to the start
+        say(f'coupling in time: psi on {npsi} classes of 3 x 3 blocks, Theta on {nt} blocks of 3 x {tw} cells')
+
+    def time_entries(v, c):
+        """The columns of Theta that the rows (v, c) add and take away (0 where there is none or both are the same), and whether they do."""
+        i, j = tat[8 * hx[v] + (c & 7)], tat[8 * hy[v] + (c >> 3)]
+        assert ((i < 0) == (j < 0)).all()
+        one = (i != j).astype(np.int64)
+        return np.maximum(i, 0), np.maximum(j, 0), one
     key = ed['key'].astype(np.int64)
     a, b, k, q = key >> 56, (key >> 50) & 63, (key >> 25) & 0x1FFFFFF, key & 0x1FFFFFF
     TOP, BOT = S._topbot()
@@ -113,7 +145,10 @@ def main():
         R = np.concatenate([i, i, i, i, np.repeat(i, n)])
         J = np.concatenate([d, v, nv + pi[jp], nv + pi[jq], nv + np_ + fc[at]])
         X = np.concatenate([np.ones(len(e), np.int64), -np.ones(len(e), np.int64), ps[jp], ps[jq], fv[at]])
-        A = sp.coo_matrix((X, (R, J)), shape=(len(e), nv + np_ + nf)).tocsr()          # sums duplicates
+        if nt:
+            tx, ty, one = time_entries(v, c)
+            R, J, X = np.concatenate([R, i, i]), np.concatenate([J, nv + np_ + nf + tx, nv + np_ + nf + ty]), np.concatenate([X, one, -one])
+        A = sp.coo_matrix((X, (R, J)), shape=(len(e), nv + np_ + nf + nt)).tocsr()     # sums duplicates
         A.eliminate_zeros()
         return A, -chi[b[v]]
 
@@ -129,27 +164,41 @@ def main():
             up[pi[j][ps[j] != 0]] = True
         ih, ip = np.cumsum(uh) - 1, np.cumsum(up) - 1
         z = lambda i: np.maximum(i, 0)                       # columns with coefficient 0  # noqa: E731
-        return EdgeOperator(z(ih[v]), z(ih[d]), z(ip[pi[jp]]), ps[jp], z(ip[pi[jq]]), ps[jq], w, sp.csr_matrix((fv, fc, fp), shape=(len(W), nf)), -chi[b[v]], int(uh.sum()), int(up.sum())), \
-            np.concatenate([np.flatnonzero(uh), nv + np.flatnonzero(up), nv + np_ + np.arange(nf)])
+        return EdgeOperator(z(ih[v]), z(ih[d]), z(ip[pi[jp]]), ps[jp], z(ip[pi[jq]]), ps[jq], w, sp.csr_matrix((fv, fc, fp), shape=(len(W), nf)), -chi[b[v]], int(uh.sum()), int(up.sum()),
+                            time=(*time_entries(v, c), nt) if nt else None), \
+            np.concatenate([np.flatnonzero(uh), nv + np.flatnonzero(up), nv + np_ + np.arange(nf + nt)])
 
     def to_lp(x):
         """A point (h, phi, f) as the unscaled column vector of the sweep: u = f on the cosets is a preimage of f."""
         y = np.zeros(op.nv)
         y[1:1 + nv + np_] = x[:nv + np_]
-        fw = np.zeros(len(W))
-        np.add.at(fw, np.repeat(np.arange(len(W)), np.diff(fp)), fv * x[nv + np_:][fc])
-        big = op.pv.cpu().numpy() > 0
+        fw, o = np.zeros(len(W)), nv + np_
+        np.add.at(fw, np.repeat(np.arange(len(W)), np.diff(fp)), np.where(fc < nf0, fv * x[o:][fc], 0))
+        big = (op.pv.cpu().numpy() > 0) & (op.pc.cpu().numpy() < op.nu - npsi)
         r, c = op.pr.cpu().numpy()[big], op.pc.cpu().numpy()[big]
         n, d = np.zeros(op.nu), np.zeros(op.nu)
         np.add.at(n, c, fw[r]), np.add.at(d, c, 1)
-        y[op.o_u:] = n / np.maximum(d, 1)
+        y[op.o_u:op.o_u + op.nu] = n / np.maximum(d, 1)
+        if npsi:
+            y[op.o_u + op.nu - npsi:op.o_u + op.nu] = x[o + nf0:o + nf]
+        if nt:
+            y[op.o_t:] = x[o + nf:]
         return y
+
+    def window_part(fw, psi):
+        """The unknowns of the window term (f, psi) from its values on the windows."""
+        g = np.zeros(len(W))
+        np.add.at(g, np.repeat(np.arange(len(W)), np.diff(fp)), np.where(fc >= nf0, fv * np.concatenate([np.zeros(nf0), psi])[fc], 0))
+        return np.concatenate([(fw - g)[frep], psi])
     # ---- phase 1
     y0 = None
     if E.get('WARM'):
         z = np.load(E['WARM'])
         assert (z['key'] == ed['key']).all() and (z['W'] == W).all(), 'WARM is a point of another table'
-        x = np.concatenate([z['h'].astype(np.float64), np.zeros(np_), z['f'][frep].astype(np.float64)])
+        x = np.concatenate([z['h'].astype(np.float64), np.zeros(np_), window_part(z['f'].astype(np.float64), z['u'][len(z['u']) - npsi:].astype(np.float64)), np.zeros(nt)])
+        if nt:
+            assert int(z['theta_n']) == tw and (z['theta_id'] == op.tid).all(), 'WARM has another coupling in time'
+            x[len(x) - nt:] = z['theta']
         x[nv + pi[ps != 0]] = (z['phi'].ravel() * ps)[ps != 0]
         y0 = to_lp(x)
         r = op.residuals(y0)
@@ -180,7 +229,7 @@ def main():
             say(f'phase 1: {it} iterations, KKT {res.kkt:.2e}, omega {om:.1e}; {len(new)} rows with slack < {th / eps:.3g} EPS, largest residual {float(r.max()):.1e}')
         # ---- phase 2 with row generation
         fw = op.window_terms(y0).cpu().numpy()
-        x = np.concatenate([y0[1:1 + nv + np_], fw[frep]])
+        x = np.concatenate([y0[1:1 + nv + np_], window_part(fw, y0[op.o_u + op.nu - npsi:op.o_u + op.nu]), y0[op.o_t:op.o_t + nt]])
         good, saved = False, None
         if big_round == 0 and os.path.exists(out + '.phase2.npz'):               # a phase 2 that was cut off
             saved = np.load(out + '.phase2.npz')
@@ -191,7 +240,7 @@ def main():
                 break
             cand = np.union1d(cand, new)
             room = torch.cuda.get_device_properties(op.dev).total_memory * 0.94 - torch.cuda.memory_allocated(op.dev)
-            away = bool(int(E.get('OFFLOAD', '0'))) or 150 * len(cand) + 120 * min(nv + np_, 4 * len(cand)) > room       # the table off the card during phase 2; it is built again after it
+            away = bool(int(E.get('OFFLOAD', '0'))) or (170 if nt else 150) * len(cand) + 120 * min(nv + np_, 4 * len(cand)) > room       # the table off the card during phase 2; it is built again after it
             if away:
                 op = None
                 torch.cuda.empty_cache()
@@ -239,14 +288,15 @@ def main():
             break
     if not good:
         raise SystemExit('no point with a clean tight set: the value is probably above 0')
-    exact(out, W, tab, rows, tight, x, nv, np_, fp, fc, fv, prep_phi(op), lq, ed)
+    exact(out, W, tab, rows, tight, x, nv, np_, fp, fc, fv, prep_phi(op), lq, ed, nf0=nf0, nf=nf, time=(op.tid, tw, hx, hy) if nt else None)
 
 
 class EdgeOperator(pdhg.SparseOperator):
     """The rows h[dst] - h[src] + s1 phi[p1] + s2 phi[p2] + (M f)[w] <= b in 64 bits from 21 bytes a row (2026-12-26), the same matrix as rows() gives (about 100 bytes a row as a sparse one).
-    Columns h, phi, f; M: windows x f, a small integer csr matrix."""
+    Columns h, phi, f; M: windows x f, a small integer csr matrix.
+    time = (i, j, one, n): n further columns at the end, of which a row adds number i and takes away number j where one is 1 (10 bytes more a row)."""
 
-    def __init__(self, src, dst, p1, s1, p2, s2, w, M, b, nh, nphi, device='cuda:0'):
+    def __init__(self, src, dst, p1, s1, p2, s2, w, M, b, nh, nphi, device='cuda:0', time=None):
         torch = pdhg._torch()
         self.torch, self.dtype, self.dev0, self.devices = torch, torch.float64, device, [device]
         T = lambda x, t: torch.as_tensor(np.asarray(x), device=device).to(t)   # noqa: E731
@@ -254,9 +304,13 @@ class EdgeOperator(pdhg.SparseOperator):
         s1[same] += s2[same]                                 # one entry a column
         s2[same] = 0
         self.N, self.nh, self.nphi, self.nf = len(src), nh, nphi, M.shape[1]
-        self.nv = nh + nphi + self.nf
+        self.nt = time[3] if time else 0
+        self.nv = nh + nphi + self.nf + self.nt
         self.s0 = T(np.asarray(src) != np.asarray(dst), torch.int8)
         self.cols = [(T(dst, torch.int32), self.s0, 1), (T(src, torch.int32), self.s0, -1), (T(np.asarray(p1) + nh, torch.int32), T(s1, torch.int8), 1), (T(np.asarray(p2) + nh, torch.int32), T(s2, torch.int8), 1)]
+        if time:
+            one = T(time[2], torch.int8)
+            self.cols += [(T(np.asarray(time[0]) + nh + nphi + self.nf, torch.int32), one, 1), (T(np.asarray(time[1]) + nh + nphi + self.nf, torch.int32), one, -1)]
         self.w = T(w, torch.int32)
         M = M.tocoo()
         self.nw, self.mr, self.mc, self.mv = M.shape[0], T(M.row, torch.int64), T(M.col, torch.int64), T(M.data, torch.float64)
@@ -277,7 +331,7 @@ class EdgeOperator(pdhg.SparseOperator):
         for c, s, g in self.cols:
             out.index_add_(0, c, mu * s, alpha=g)
         m = t.zeros(self.nw, dtype=t.float64, device=self.dev0).index_add_(0, self.w, mu)
-        out[self.nh + self.nphi:].index_add_(0, self.mc, self.mv * m[self.mr])
+        out[self.nh + self.nphi:].index_add_(0, self.mc, self.mv * m[self.mr])       # M has no entry in the columns of time
         return out
 
     def _abs_stats(self, power):
@@ -307,7 +361,7 @@ def prep_phi(op):
     return at, np.where((reps[at] == prep) & ~pzero, psgn, 0).astype(np.int64)
 
 
-def exact(out, W, tab, rows, tight, x, nv, np_, fp, fc, fv, ph, lq, ed):
+def exact(out, W, tab, rows, tight, x, nv, np_, fp, fc, fv, ph, lq, ed, nf0, nf, time=None):
     """Phases 3 and 4."""
     A, rhs = rows(tight)
     cols = np.unique(A.indices)
@@ -339,8 +393,9 @@ def exact(out, W, tab, rows, tight, x, nv, np_, fp, fc, fv, ph, lq, ed):
     K = tab.shape[0]
     at, sg = ph
     PHI = sg * X[nv:nv + np_][at]
-    F = np.zeros(len(W), dtype=np.int64)
-    np.add.at(F, np.repeat(np.arange(len(W)), np.diff(fp)), fv * X[nv + np_:][fc])
+    F, G = np.zeros(len(W), dtype=np.int64), np.zeros(len(W), dtype=np.int64)      # over the dihedral group, in time
+    at_, val_ = np.repeat(np.arange(len(W)), np.diff(fp)), fv * X[nv + np_:][fc]
+    np.add.at(F, at_, np.where(fc < nf0, val_, 0)), np.add.at(G, at_, np.where(fc >= nf0, val_, 0))
     # ---- phase 4: symmetries of phi and of the window term, zero sums, and every row in integers
     ss, sv = L.phi_space(tab)[:2]
     gs, gf = np.array([SY.swap_pair(g) for g in range(16)]), np.array([SY.flip_pair(g) for g in range(16)])
@@ -352,7 +407,18 @@ def exact(out, W, tab, rows, tight, x, nv, np_, fp, fc, fv, ph, lq, ed):
         assert chk, 'the window term is not a sum of coboundaries'
     chi = np.array([((m >> 1) & 1) + ((m >> 4) & 1) - 1 for m in range(64)], dtype=np.int64)
     WX = np.zeros(1 << 18, dtype=np.int64)
-    WX[idx] = D * chi[(idx >> 6) & 63] + F
+    WX[idx] = D * chi[(idx >> 6) & 63] + F + G
+    psi, theta = None, None
+    if SY.ALL_PERIODS:                                             # psi and Theta again as functions of all blocks, not taken from the matrix
+        from time_coupling_tori import CL
+        psi = X[nv + np_ + nf0:nv + np_ + nf][CL]
+        assert (integer_time(W, psi) == G).all()
+    if time is not None:
+        import strip_time_words
+        tid, tw, hx, hy = time
+        theta = strip_time_words.blocks(X[nv + np_ + nf:], tid, tw)
+        np.concatenate([[8 ** tw], (hx.astype(np.int64) << 32) | hy, theta, np.zeros(8, dtype=np.int64)]).astype(np.int64).tofile(out + '.time')
+        E['TIME_TERM'] = out + '.time'
     PHI.astype(np.int64).tofile(out + '.phi'), WX.tofile(out + '.wx')
     np.rint(-x[:nv] * D).astype(np.int64).tofile(out + '.h0')
     r = subprocess.run([L.binary('orbit_bf'), E['EDGES'], out + '.phi', out + '.wx', out + '.h0', E.get('MAXSW', '3000'), out + '.h', str(D)], stdout=subprocess.PIPE, text=True)
@@ -360,9 +426,16 @@ def exact(out, W, tab, rows, tight, x, nv, np_, fp, fc, fv, ph, lq, ed):
     if r.returncode:
         raise SystemExit('NO CERTIFICATE: a cycle of positive weight, or not settled')
     from fractions import Fraction
-    C.write_xd(out + '.bound.npz', W, PHI, F, D, Fraction(0), 1)
-    np.savez_compressed(out + '.exact.npz', eta_num=0, D=D, PHI=PHI, F=F, W=W)
-    say(f'EXACT eta = 0: density <= 1/2 on the {len(W)} windows; every one of {len(ed["c"])} edge orbits checked in integers')
+    C.write_xd(out + '.bound.npz', W, PHI, F, D, Fraction(0), 1, psi, theta)
+    np.savez_compressed(out + '.exact.npz', eta_num=0, D=D, PHI=PHI, F=F + G, W=W)
+    say(f'EXACT eta = 0{", all periods" if SY.ALL_PERIODS else ""}: density <= 1/2 on the {len(W)} windows; every one of {len(ed["c"])} edge orbits checked in integers')
+
+
+def integer_time(W, psi):
+    """psi(block of x) - psi(block of F(x)) on the windows."""
+    let = np.array([S.window_letters(int(w)) for w in W], dtype=np.int64)
+    x, y = ((let[:, 0] >> t & 7) | (let[:, 1] >> t & 7) << 3 | (let[:, 2] >> t & 7) << 6 for t in (0, 3))
+    return psi[x] - psi[y]
 
 
 def C_window_check(W, F):
