@@ -674,16 +674,16 @@
   "axioms": [
    "StripRegular.oscillator_density_Osc3"
   ],
-  "jobs": 40,
-  "shard_jobs": 24,
+  "jobs": 16,
+  "shard_jobs": 16,
   "threads": 1,
   "local": true
  },
  "resources": {
   "partition": "standard",
-  "cpus": 40,
-  "mem_gb": 700,
-  "hours": 8,
+  "cpus": 16,
+  "mem_gb": 180,
+  "hours": 12,
   "image": "lean"
  }
 }

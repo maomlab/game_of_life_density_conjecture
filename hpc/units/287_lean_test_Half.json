@@ -108,14 +108,14 @@
   "axioms": [
    "StripRegular.HalfF_sound"
   ],
-  "jobs": 32,
+  "jobs": 20,
   "threads": 1,
   "local": true
  },
  "resources": {
   "partition": "standard",
-  "cpus": 32,
-  "mem_gb": 400,
+  "cpus": 20,
+  "mem_gb": 180,
   "hours": 3,
   "image": "lean"
  }

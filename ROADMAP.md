@@ -1215,10 +1215,10 @@ or a session that the user has allowed to manage jobs does (`--submit`; since 20
 | `283_strip_lean_export_U212`, `284_lean_all_U212`, `285_lean_U212_sector` | `283` ✓ (156 s); `284` ☑ all modules (359 block files, 3 to 4 jobs in a session, up to 350 s and 10.7 GB each); `285` ☑ | the 212-class sector theorem `StripRegular.U212_sector_density_half`, standard axioms |
 | `279_strip_lean_export_X47s` | ✓ 146 s, 16 shards, 309 block files (run in a session, `hpc/tools/unit.sh`) | the X sector for Lean |
 | `280_lean_all_X47s` | ☑ all 330 modules, axiom audit standard (4 jobs, in a session); then `StripX47sSector` (`FINAL=1 search/strip_lean_sector_gen.py`) | `StripRegular.X47s_density`, `X47s_sector_density_half` |
-| `286` (export, run in the session), **`287_lean_test_Half`, `288_lean_all_Half`** | `286` ✓; **`287`, `288` ready to submit** | `StripRegular.period2_density_Half`: density ≤ ½ for every period-2 configuration |
+| `286` (export, run in the session), **`287_lean_test_Half`, `288a`-`288f` (`lean_slice_Half_0..5`), `288_lean_all_Half`** | `286` ✓; **ready to submit in this order**, each fits a Great Lakes `standard` node (20 cores, 180 GB) | `StripRegular.period2_density_Half`: density ≤ ½ for every period-2 configuration |
 | `289_lean_blocks_Osc1` | running in the session | `StripRegular.oscillator_density_Osc1`: ≤ 0.506414443 for every oscillator |
 | `290_lean_blocks_Osc2` | running in the session | `StripRegular.oscillator_density_Osc2`: ≤ 0.504732072 for every oscillator (coupling in time on 3 × 4 blocks) |
-| `291_lean_blocks_Osc3` | ready, 40 cores, estimate 2 to 3 h | `StripRegular.oscillator_density_Osc3`: ≤ 0.504248291 for every oscillator (`results/strip-all-periods-Osc3/`) |
+| `291_lean_blocks_Osc3` | ready, 16 cores and 180 GB, estimate 5 to 7 h | `StripRegular.oscillator_density_Osc3`: ≤ 0.504248291 for every oscillator (`results/strip-all-periods-Osc3/`) |
 | `261_strip_split_d4_grow8` | ✗ stopped: 0.00424 at 131 M rows | the same from the depth-4 cascade: worse at three times the rows |
 | `262_strip_active_test` | first test unbounded, second correct but slower than the full solve | solving on active rows (`strip_active_lp.py`); not used |
 | `263_strip_active_refine`, `265_…_full_check2` | restricted value 0 after 7 rounds, **no evidence**: round 5's potentials hold on all rows only at η ≈ 0.154 | splitting on 6 M active rows; lower bounds only |

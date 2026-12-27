@@ -1,0 +1,28 @@
+{
+ "id": "lean-slice-Half-2",
+ "kind": "lean-blocks",
+ "why": "(2026-12-26, after unit 287, before 288) Part 3 of 6 of the kernel check of the period-2 export: every 6th block file, on its own standard node (20 processes, 180 GB). The parts are independent; they need the data shards and the main module built by 287. Estimate 47 to 68 core-hours, 2.4 to 3.4 h. Finished blocks are kept.",
+ "params": {
+  "manifest": "GolDensity/StripHalf.manifest.json",
+  "omit": [
+   "shards",
+   "pre",
+   "tops",
+   "axioms"
+  ],
+  "blocks_slice": [
+   2,
+   6
+  ],
+  "jobs": 20,
+  "threads": 1,
+  "local": true
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 20,
+  "mem_gb": 180,
+  "hours": 8,
+  "image": "lean"
+ }
+}

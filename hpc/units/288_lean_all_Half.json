@@ -1,17 +1,17 @@
 {
  "id": "lean-all-Half",
  "kind": "lean-blocks",
- "why": "(2026-12-26, after unit 287) Kernel check of unit 286's export (218 shards, 4834 blocks) and axiom audit of StripRegular.period2_density_Half: density <= 1/2 for every configuration of period 2, eta = 0. 557 951 896 orbit edges, about 7 times unit 271 (58 min on 48 cores), so about 7 h if the time goes with the edges. Finished blocks are kept, so it may run as a chain of shorter jobs.",
+ "why": "(2026-12-26, after unit 287, and after 288a-288f if they are used) Kernel check of unit 286's export (218 shards, 4834 blocks) and axiom audit of StripRegular.period2_density_Half: density <= 1/2 for every configuration of period 2, eta = 0. 557 951 896 orbit edges, estimate 280 to 410 core-hours. Sized for a Great Lakes standard node (36 cores, 180 GB): 20 processes. Modules built by the slices are only looked up. Finished blocks are kept, so it runs as a chain of shorter jobs.",
  "params": {
   "manifest": "GolDensity/StripHalf.manifest.json",
-  "jobs": 48,
+  "jobs": 20,
   "threads": 1,
   "local": true
  },
  "resources": {
   "partition": "standard",
-  "cpus": 48,
-  "mem_gb": 700,
+  "cpus": 20,
+  "mem_gb": 180,
   "hours": 24,
   "image": "lean"
  }

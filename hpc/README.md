@@ -41,6 +41,16 @@ State splitting (2026-12-25, the current main line; units `256`-`272`):
 `submit.py --submit --max-hours H --nice N` submits directly. The partition `maom-h200` is one node (4 H200, 192 CPUs,
 1.5 TB), so the memory requests of the units running together must stay below 1.5 TB.
 
+### Lean units on Great Lakes `standard` (2026-12-26)
+
+A `standard` node has 36 cores (a few have 28) and 180 GB. A request above 180 GB is refused whatever the number of CPUs; with a large CPU count the message
+is the misleading "CPU count per node can not be satisfied". `sbatch --test-only hpc/jobs/<id>.sbatch` checks a request without submitting it.
+
+Count memory per Lean process without the shared part: about 6.4 GB of every process's `peak_gb` is Mathlib mapped from files, held once per node and
+reclaimable. In `results/lean-all-Bnd5` (844 vertex block files) the private rest averages 5 GB and reaches 14 GB, so 20 processes stay below about 160 GB even
+if all peak together; 24 would reach the limit. Units `287`, `288` and `291` are sized for this. Units `288a`-`288f` split `288` over six nodes: submit them after
+`287` has finished, all at once, and `288` after all six; it only looks up what they built, then builds the top modules and audits the axioms.
+
 ## Status as of 2026-12-11
 
 The source is the `runs/` sync of 2026-12-10 (units `72`, `93` and `94` ingested) and the local work
