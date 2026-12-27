@@ -6,7 +6,8 @@ What is checked here:
   2  every word of a row pair has a run, chosen by the word alone: at every state and for every next two letters the rule names a step, and the table has it; at most four silent steps in a row;
   3  the table has the vertical flip as a symmetry, the rule too, and phi is odd under it (so phi cancels between the two strips that contain a row pair);
   4  f sums to 0 over the eight images of every block (x, y, z); Theta needs nothing (it cancels over the generations of an oscillator);
-  5  every step of every strip satisfies the inequality with some potential: csrc/marked_check.c, on a step graph that it makes from the table and the windows.
+  5  every step that an oscillator can make satisfies the inequality with some potential: csrc/marked_check.c, on a step graph that it makes from the table and the windows (a block of which
+     some image is on no infinite path of the graph is in no oscillator; those steps are left out).
 Then every oscillator whose windows (x, F(x)), in all generations, lie in the set has density at most 1/2 + eta / (2 D).
 Shares no code with the solver and the exact stage: letters, blocks and symmetries are made here from the cells.
 

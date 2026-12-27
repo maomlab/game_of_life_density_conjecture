@@ -104,6 +104,16 @@ def build(T, wl, out, log2cap=26, count=False):
     r.check_returncode()
 
 
+def prune(graph, out):
+    """the graph without the rows that no oscillator reads (csrc/marked_prune.c), with the same table"""
+    r = subprocess.run([binary('marked_prune'), graph, out], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    print(r.stdout, end='', flush=True)
+    r.check_returncode()
+    for e in ('tab', 'last', 'wl', 'table.npz'):
+        if os.path.exists(f'{graph}.{e}') and not os.path.exists(f'{out}.{e}'):
+            os.symlink(os.path.abspath(f'{graph}.{e}'), f'{out}.{e}')
+
+
 def load(out):
     rd = lambda e, dt: np.fromfile(f'{out}.{e}', dtype=dt)   # noqa: E731
     return dict(key=rd('key', np.uint64), deg=rd('deg', np.uint16), c=rd('c', np.uint8), dst=rd('dst', np.int32), blk=rd('blk', np.uint32))

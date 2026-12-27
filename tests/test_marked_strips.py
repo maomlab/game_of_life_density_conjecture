@@ -84,6 +84,10 @@ def problem(tmp_path_factory):
         MG.build(T, wl, p, 22)
         out[name] = (T, MG.load(p))
         assert len(out[name][1]['c']) == n
+    for name in ('words', 'drop'):                          # without the rows that no oscillator reads: those of the oscillators here must still be there
+        MG.prune(str(d / name), str(d / name) + '_pruned')
+        out[name + '_pruned'] = (out[name][0], MG.load(str(d / name) + '_pruned'))
+        assert len(out[name + '_pruned'][1]['c']) < len(out[name][1]['c'])
     return osc, wl, out
 
 
@@ -201,7 +205,7 @@ def rows_with_silent_steps(T, ed, X):
 
 
 @gpu
-@pytest.mark.parametrize('name,tw', [('words', 0), ('words', 4), ('longer', 5), ('sea', 4), ('drop', 0), ('drop', 4)])
+@pytest.mark.parametrize('name,tw', [('words', 0), ('words', 4), ('longer', 5), ('sea', 4), ('drop', 0), ('drop', 4), ('words_pruned', 0), ('drop_pruned', 0)])
 def test_everything_telescopes(problem, name, tw):
     import marked_lp as ML
     osc, wl, tables = problem
@@ -211,14 +215,17 @@ def test_everything_telescopes(problem, name, tw):
     r = op.residuals(y).double().cpu().numpy()
     assert len(r) == len(ed['c'])
     defects = 0
-    assert (op.silent > 0) == (name == 'drop')
+    drop = name.startswith('drop')
+    assert (op.silent > 0) == drop
     for X in osc:
         total, cells = 0.0, 0
         for Z in images(X):
             Z = np.ascontiguousarray(Z)
-            total += r[(rows_with_silent_steps if name == 'drop' else row_numbers)(T, ed, Z)].sum()
+            total += r[(rows_with_silent_steps if drop else row_numbers)(T, ed, Z)].sum()
             cells += Z.size
         chi = 8 * (2 * X.sum() - X.size)
         assert abs(total - (chi - y[0] * cells)) < 1e-4 * cells ** 0.5 + 1e-3, (name, tw, len(X), X.shape)
         defects += (X != np.roll(X, -2, 0)).sum()
     assert defects > 0
+    if name.endswith('_pruned'):                            # every block that is left has all its images
+        assert not op.missing.any()

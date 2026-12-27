@@ -9,7 +9,8 @@ Here the terms may read any number of generations:
 
 * `cplObs`: the coupling over the symmetry group for *any* observable `K : Config → ℤ × ℤ → ℝ`, `sum_cplObs_images`;
 * `timeObs`: `Θ y u - Θ (life y) u` for any observable `Θ`, `sum_timeObs_generations`;
-* `density_of_marked_strips`: the density bound for every oscillator from strip potentials for the excess plus such terms.
+* `density_of_marked_strips`: the density bound for every oscillator from strip potentials for the excess plus such terms;
+* `density_of_step_bounds`: the same from one inequality a step, with a potential of row pairs and a bounded one of strips.
 
 A marked strip programme (`search/marked_lp.py`) takes `K` a function of the `3 × 3` block of `(y, life y, life (life y))` and `Θ` a
 function of the block of `(y, life y)` (`B33`, `B32`); the marks are the cells where `life (life y)` differs from `y`.
@@ -92,6 +93,85 @@ theorem density_of_marked_strips (p : ℕ) (hp : 0 < p) (x : Config) (hx : life^
     ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ,
       phaseAvgDensity x p v n ≤ 1 / 2 + C / (2 * w) + ε :=
   density_of_timed_strips p hp x hx (markedAt K Θ) (sum_marked_images K Θ p x hx) w hw C M B hB hf P hP hrow
+
+/-! ### From one inequality a step to the density -/
+
+/-- Telescoping: if every term from `n0` on is at most `η + V (n + 1) - V n`, and the earlier ones at most `B`, the sum of `w` terms is
+at most `η w` plus the change of `V` and a constant. -/
+theorem sum_steps (f V : ℕ → ℝ) (η B : ℝ) (n0 : ℕ) (hB : ∀ n, f n ≤ B)
+    (h : ∀ n, n0 ≤ n → f n - η ≤ V (n + 1) - V n) (w : ℕ) (hw : n0 ≤ w) :
+    ∑ n ∈ range w, f n ≤ V w - V n0 + η * w + n0 * (B - η) := by
+  induction w, hw using Nat.le_induction with
+  | base =>
+    have h1 : ∑ n ∈ range n0, f n ≤ ∑ _n ∈ range n0, B := sum_le_sum fun n _ => hB n
+    simp only [sum_const, card_range, nsmul_eq_mul] at h1
+    linarith
+  | succ w hw ih =>
+    rw [sum_range_succ]
+    have := h w hw
+    push_cast
+    linarith
+
+theorem sum_Ico_range (g : ℤ → ℝ) (a : ℤ) (w : ℕ) : ∑ j ∈ Ico a (a + (w : ℤ)), g j = ∑ n ∈ range w, g (a + n) := by
+  induction w with
+  | zero => simp
+  | succ w ih =>
+    rw [sum_range_succ, ← ih]
+    have h : Ico a (a + ((w + 1 : ℕ) : ℤ)) = insert (a + (w : ℤ)) (Ico a (a + (w : ℤ))) := by
+      ext j; simp only [mem_Ico, mem_insert]; push_cast; omega
+    rw [h, sum_insert (by simp), add_comm]
+
+/-- **Density of every oscillator from one inequality a step.**  `U y a i n` is a potential of the row pair `(i - 1, i)` of `y` after `n`
+columns from column `a` on, at most `B` a column; `h y a i n` a bounded potential of the strip.  If from column `n0` on every cell of
+every image of every generation satisfies
+`excess + coupling + tie - η ≤ (change of U of the lower pair) - (change of U of the upper pair) + h n - h (n + 1)`,
+then the density is eventually at most `1/2 + η/2 + ε`.  How `U` and `h` are read from the word of a row pair (a table, silent steps,
+a look ahead at the marks) does not matter. -/
+theorem density_of_step_bounds (p : ℕ) (hp : 0 < p) (x : Config) (hx : life^[p] x = x)
+    (K : Bool → Config → ℤ × ℤ → ℝ) (Θ : Config → ℤ × ℤ → ℝ) (η B M : ℝ) (n0 : ℕ)
+    (U h : Config → ℤ → ℤ → ℕ → ℝ) (hU : ∀ y a i n, |U y a i n| ≤ n * B) (hh : ∀ y a i n, |h y a i n| ≤ M)
+    (hf : ∀ t s u, (StripBound.excess (life^[t] x ∘ lmap s) u : ℝ) + markedAt K Θ (life^[t] x ∘ lmap s) u ≤ B)
+    (hstep : ∀ t s a i (n : ℕ), n0 ≤ n →
+      (StripBound.excess (life^[t] x ∘ lmap s) (a + n, i) : ℝ) + markedAt K Θ (life^[t] x ∘ lmap s) (a + n, i) - η ≤
+        (U (life^[t] x ∘ lmap s) a (i + 1) (n + 1) - U (life^[t] x ∘ lmap s) a (i + 1) n) -
+          (U (life^[t] x ∘ lmap s) a i (n + 1) - U (life^[t] x ∘ lmap s) a i n) +
+          (h (life^[t] x ∘ lmap s) a i n - h (life^[t] x ∘ lmap s) a i (n + 1))) :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ, phaseAvgDensity x p v n ≤ 1 / 2 + η / 2 + ε := by
+  intro ε hε
+  have hB : 0 ≤ B := by
+    have := le_trans (abs_nonneg _) (hU x 0 0 1); simpa using this
+  have hM : 0 ≤ M := le_trans (abs_nonneg _) (hh x 0 0 0)
+  -- the constant that the ends of a strip cost
+  set C : ℝ := n0 * (2 * B) + 2 * M + n0 * (B + |η|) with hC
+  have hC0 : 0 ≤ C := by positivity
+  obtain ⟨w, hw⟩ := exists_nat_gt (C / ε)
+  set W : ℕ := w + n0 + 1 with hW
+  have hWpos : (0 : ℝ) < W := by rw [hW]; positivity
+  have hWw : (w : ℝ) ≤ W := by rw [hW]; push_cast; linarith [(Nat.cast_nonneg n0 : (0 : ℝ) ≤ n0)]
+  obtain ⟨N, hN⟩ := density_of_marked_strips p hp x hx K Θ W (by omega) (C + η * W) (W * B) B hB hf
+    (fun t s a i => U (life^[t] x ∘ lmap s) a i W) (fun t s a i => hU _ a i W)
+    (fun t s a i => by
+      set y : Config := life^[t] x ∘ lmap s with hy
+      rw [sum_Ico_range (fun j => (StripBound.excess y (j, i) : ℝ) + markedAt K Θ y (j, i)) a W]
+      have hs := sum_steps (fun n => (StripBound.excess y (a + (n : ℤ), i) : ℝ) + markedAt K Θ y (a + (n : ℤ), i))
+        (fun n => U y a (i + 1) n - U y a i n - h y a i n) η B n0 (fun n => hf t s _)
+        (fun n hn => by have := hstep t s a i n hn; simp only [← hy] at this ⊢; linarith) W (by omega)
+      refine hs.trans ?_
+      have u1 := abs_le.mp (hU y a (i + 1) n0); have u2 := abs_le.mp (hU y a i n0)
+      have h1 := abs_le.mp (hh y a i n0); have h2 := abs_le.mp (hh y a i W)
+      have e : (n0 : ℝ) * (B - η) ≤ n0 * (B + |η|) :=
+        mul_le_mul_of_nonneg_left (by linarith [neg_abs_le η]) (Nat.cast_nonneg _)
+      rw [hC]
+      linarith [u1.1, u1.2, u2.1, u2.2, h1.1, h1.2, h2.1, h2.2])
+    (ε / 2) (half_pos hε)
+  refine ⟨N, fun n hn v => (hN n hn v).trans ?_⟩
+  have hsplit : (C + η * W) / (2 * (W : ℝ)) = C / (2 * W) + η / 2 := by field_simp
+  have hsmall : C / (2 * (W : ℝ)) ≤ ε / 2 := by
+    rw [div_le_iff₀ (by positivity)]
+    have := (div_lt_iff₀ hε).mp hw
+    nlinarith
+  rw [hsplit]
+  linarith
 
 /-! ### The blocks that a marked strip shows -/
 
