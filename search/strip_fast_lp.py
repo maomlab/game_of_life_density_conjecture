@@ -29,7 +29,7 @@ def library():
     """bin/libimplicit_rows.so, rebuilt when the source is newer (needs nvcc; `module load cuda` outside the container)."""
     so, src = os.path.join(ROOT, 'bin', 'libimplicit_rows.so'), os.path.join(ROOT, 'csrc', 'implicit_rows.cu')
     if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(src):
-        cmd = ('nvcc -O3 -std=c++17 --shared -Xcompiler -fPIC -gencode arch=compute_70,code=sm_70 -gencode arch=compute_90,code=sm_90 '
+        cmd = ('nvcc -O3 -std=c++17 --shared -Xcompiler -fPIC -gencode arch=compute_70,code=sm_70 -gencode arch=compute_80,code=sm_80 -gencode arch=compute_90,code=sm_90 -gencode arch=compute_120,code=sm_120 '
                f'-o {so}.tmp {src} && mv {so}.tmp {so}')
         r = subprocess.run(cmd, shell=True, capture_output=True, text=True)
         if r.returncode:
