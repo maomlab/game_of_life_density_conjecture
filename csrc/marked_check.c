@@ -1,0 +1,118 @@
+/* Independent check of a certificate for strips with a third generation (2026-12-27, ROADMAP P.5): the step graph is made here from the table and the windows, not read.
+
+   Unlike csrc/marked_orbits.c: a vertex is the pair (state of the top row pair, state of the bottom one), since a state knows the last three letters of its pair; nothing is folded by the
+   flip, nothing is trimmed; cells are handled one by one.  Every vertex that a strip can reach from the start is visited, and integer potentials with H[target] >= H[source] + weight are
+   sought by relaxation: they exist iff no cycle has positive weight.
+
+   A letter of a row pair: x outer, x inner, y outer, y inner cell of the new column (bits 0-3), marks (z != x) of the outer and the inner cell of the column before (bits 4, 5).
+   A block (x, y, z on 3 x 3 cells): bit r + 3 i for row r of column i; x | y << 9 | z << 18.
+
+   input NAME.tab (int32 K, 64 K entries), NAME.sil (uint8 K: 1 = reads only letters without marks, or none; the entries 48, 51, 60 are steps that read nothing), NAME.inf (int32 K: the last three letters,
+   the newest lowest, 6 bits each), NAME.win (uint8 2^18 by x | y << 9), NAME.wt (int64 2^27: weight of a block), NAME.phi (int64 64 K), all made by search/marked_check.py.
+   optional H0 (int64 pairs key, value; key = state << 25 | state): a start for the potentials, only a hint.
+   usage: marked_check NAME LOG2CAP MAXSWEEPS [H0]      exit 0 = holds, 1 = not shown, 2 = error */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <omp.h>
+#define EMPTY UINT64_MAX
+static int32_t K, *TAB, *INF; static uint8_t *SIL, *WIN; static int64_t *WT, *PHI, *H;
+static uint64_t *KEY, CAP, MASK;
+static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + 1e-9 * t.tv_nsec; }
+static void *rd(const char *pre, const char *ext, size_t want, size_t *len) {
+    char nm[4096]; snprintf(nm, sizeof nm, "%s%s", pre, ext); FILE *f = fopen(nm, "rb"); if (!f) { fprintf(stderr, "cannot read %s\n", nm); exit(2); }
+    fseek(f, 0, SEEK_END); const size_t n = ftell(f); rewind(f); if (want && n != want) { fprintf(stderr, "%s: %zu bytes, not %zu\n", nm, n, want); exit(2); }
+    char *p = malloc(n + 8); if (!p || fread(p, 1, n, f) != n) { fprintf(stderr, "short %s\n", nm); exit(2); } fclose(f); if (len) *len = n; return p;
+}
+static inline uint64_t slot(uint64_t key) { key ^= key >> 31; key *= 0xBF58476D1CE4E5B9ULL; key ^= key >> 29; return key & MASK; }
+static inline int64_t find(uint64_t key) { uint64_t s = slot(key); for (;;) { const uint64_t x = __atomic_load_n(&KEY[s], __ATOMIC_RELAXED); if (x == key) return (int64_t)s; if (x == EMPTY) return -1; s = (s + 1) & MASK; } }
+static inline int64_t insert(uint64_t key, int *fresh) {
+    uint64_t s = slot(key); *fresh = 0;
+    for (;;) {
+        uint64_t x = __atomic_load_n(&KEY[s], __ATOMIC_RELAXED);
+        if (x == EMPTY && __atomic_compare_exchange_n(&KEY[s], &x, key, 0, __ATOMIC_RELAXED, __ATOMIC_RELAXED)) { *fresh = 1; return (int64_t)s; }
+        if (x == key) return (int64_t)s;
+        s = (s + 1) & MASK;
+    }
+}
+/* the steps of a vertex: calls the body with the target `to` and the weight `w` */
+#define EACH(key, ...) do { \
+    const int32_t k_ = (int32_t)((key) >> 25), q_ = (int32_t)((key) & 0x1FFFFFF); const int sk = SIL[k_], sq = SIL[q_]; \
+    static const int QUIET[3] = {48, 51, 60}; \
+    if (sk) for (int j_ = 0; j_ < 3; j_++) { const int32_t t_ = TAB[64 * (size_t)k_ + QUIET[j_]]; if (t_ >= 0) { const uint64_t to = (uint64_t)t_ << 25 | (uint32_t)q_; const int64_t w = PHI[64 * (size_t)k_ + QUIET[j_]]; (void)w; __VA_ARGS__ } } \
+    if (sq) for (int j_ = 0; j_ < 3; j_++) { const int32_t t_ = TAB[64 * (size_t)q_ + QUIET[j_]]; if (t_ >= 0) { const uint64_t to = (uint64_t)k_ << 25 | (uint32_t)t_; const int64_t w = PHI[64 * (size_t)q_ + QUIET[j_]]; (void)w; __VA_ARGS__ } } \
+    /* x, y on the last three columns and the marks of the first two of them, from the letters of the two pairs: rows 0, 1 from the top pair (outer, inner), row 2 from the bottom pair (outer) */ \
+    int x_ = 0, y_ = 0, d_ = 0; const int ik = INF[k_], iq = INF[q_]; \
+    for (int i = 0; i < 3; i++) { const int e = (ik >> (6 * (2 - i))) & 63, f = (iq >> (6 * (2 - i))) & 63; \
+        x_ |= ((e & 1) | (e >> 1 & 1) << 1 | (f & 1) << 2) << (3 * i); y_ |= ((e >> 2 & 1) | (e >> 3 & 1) << 1 | (f >> 2 & 1) << 2) << (3 * i); \
+        if (i) d_ |= ((e >> 4 & 1) | (e >> 5 & 1) << 1 | (f >> 4 & 1) << 2) << (3 * (i - 1)); } \
+    for (int m_ = 0; m_ < 8; m_++) {                          /* the marks of the newest column b */ \
+        if ((sk && (m_ & 3)) || (sq && (m_ & 6))) continue; \
+        const int z_ = x_ ^ (d_ | m_ << 6); if (!WIN[y_ | z_ << 9]) continue;       /* (y, z) must be a window of the set */ \
+        const int64_t wb_ = WT[x_ | y_ << 9 | z_ << 18]; const int zb_ = z_ >> 7 & 1, yb_ = y_ >> 7 & 1; \
+        for (int cx = 0; cx < 8; cx++) for (int cy = 0; cy < 8; cy++) {        /* the next column: x and y on it */ \
+            const int x2 = (x_ >> 3) | cx << 6, y2 = (y_ >> 3) | cy << 6; if (!WIN[x2 | y2 << 9]) continue; \
+            const int n_ = __builtin_popcount(y2 & ~16); if ((n_ == 3 || (yb_ && n_ == 2)) != zb_) continue;       /* z in the middle of b is what the rule says */ \
+            const int et = (cx & 1) | (cx >> 1 & 1) << 1 | (cy & 1) << 2 | (cy >> 1 & 1) << 3 | (m_ & 1) << 4 | (m_ >> 1 & 1) << 5; \
+            const int eb = (cx >> 2 & 1) | (cx >> 1 & 1) << 1 | (cy >> 2 & 1) << 2 | (cy >> 1 & 1) << 3 | (m_ >> 2 & 1) << 4 | (m_ >> 1 & 1) << 5; \
+            const int32_t t_ = TAB[64 * (size_t)k_ + et], u_ = TAB[64 * (size_t)q_ + eb]; if (t_ < 0 || u_ < 0) continue; \
+            const uint64_t to = (uint64_t)t_ << 25 | (uint32_t)u_; const int64_t w = wb_ + PHI[64 * (size_t)k_ + et] + PHI[64 * (size_t)q_ + eb]; (void)w; __VA_ARGS__ } } } while (0)
+
+int main(int argc, char **argv) {
+    if (argc < 4) { fprintf(stderr, "usage: marked_check NAME LOG2CAP MAXSWEEPS [H0]\n"); return 2; }
+    const double t0 = now(); int32_t *t = rd(argv[1], ".tab", 0, NULL); K = t[0]; TAB = t + 1; if (K >= 1 << 25) return 2;
+    SIL = rd(argv[1], ".sil", K, NULL); INF = rd(argv[1], ".inf", 4 * (size_t)K, NULL); WIN = rd(argv[1], ".win", 1 << 18, NULL); WT = rd(argv[1], ".wt", (size_t)8 << 27, NULL); PHI = rd(argv[1], ".phi", 512 * (size_t)K, NULL);
+    CAP = 1ULL << atoi(argv[2]); MASK = CAP - 1; KEY = malloc(8 * CAP); const uint64_t lim = CAP / 10 * 7; uint64_t *V = malloc(8 * lim), nv = 0; if (!KEY || !V) return 2;
+#pragma omp parallel for
+    for (uint64_t i = 0; i < CAP; i++) KEY[i] = EMPTY;
+    /* the start: three columns read from state 0, any marks on the first two (the first letter: no marks) */
+    for (int w = 0; w < 1 << 18; w++) if (WIN[w]) for (int d = 0; d < 64; d++) {
+        const int x = w & 511, y = w >> 9; int32_t k = 0, q = 0;
+        for (int i = 0; i < 3 && k >= 0 && q >= 0; i++) {
+            const int cx = x >> (3 * i) & 7, cy = y >> (3 * i) & 7, m = i ? d >> (3 * (i - 1)) & 7 : 0;
+            k = TAB[64 * (size_t)k + ((cx & 1) | (cx >> 1 & 1) << 1 | (cy & 1) << 2 | (cy >> 1 & 1) << 3 | (m & 1) << 4 | (m >> 1 & 1) << 5)];
+            q = TAB[64 * (size_t)q + ((cx >> 2 & 1) | (cx >> 1 & 1) << 1 | (cy >> 2 & 1) << 2 | (cy >> 1 & 1) << 3 | (m >> 2 & 1) << 4 | (m >> 1 & 1) << 5)];
+        }
+        if (k < 0 || q < 0) { fprintf(stderr, "the table rejects a start\n"); return 1; }
+        int fr; insert((uint64_t)k << 25 | (uint32_t)q, &fr); if (fr) V[nv++] = (uint64_t)k << 25 | (uint32_t)q;
+    }
+    int64_t ne = 0; uint64_t lo = 0;
+    while (lo < nv) {
+        const uint64_t hi = nv; int full = 0;
+#pragma omp parallel reduction(+:ne) reduction(|:full)
+        {
+            uint64_t buf[1024]; int nb = 0;
+#pragma omp for schedule(dynamic, 512)
+            for (uint64_t i = lo; i < hi; i++) { if (full) continue; EACH(V[i], { ne++; int fr; insert(to, &fr); if (fr) { buf[nb++] = to; if (nb == 1024) { const uint64_t p = __atomic_fetch_add(&nv, nb, __ATOMIC_RELAXED); if (p + nb > lim) { full = 1; nb = 0; break; } memcpy(V + p, buf, 8 * nb); nb = 0; } } }); }
+            if (nb && !full) { const uint64_t p = __atomic_fetch_add(&nv, nb, __ATOMIC_RELAXED); if (p + nb > lim) full = 1; else memcpy(V + p, buf, 8 * nb); }
+        }
+        if (full) { fprintf(stderr, "hash table full; raise LOG2CAP\n"); return 2; }
+        lo = hi;
+    }
+    fprintf(stderr, "%llu vertices, %lld steps (%.0fs)\n", (unsigned long long)nv, (long long)ne, now() - t0);
+    H = calloc(CAP, 8); if (!H) return 2;
+    if (argc > 4) { size_t len; uint64_t *h = rd(argv[4], "", 0, &len); uint64_t hit = 0; for (size_t i = 0; i < len / 16; i++) { const int64_t s = find(h[2 * i]); if (s >= 0) { H[s] = (int64_t)h[2 * i + 1]; hit++; } } fprintf(stderr, "start given for %llu vertices\n", (unsigned long long)hit); free(h); }
+    uint8_t *act = malloc(nv), *nxt = calloc(CAP, 1); if (!act || !nxt) return 2; memset(act, 1, nv);
+    for (long sw = 1; sw <= atol(argv[3]); sw++) {
+        int64_t up = 0, na = 0;
+#pragma omp parallel for schedule(dynamic, 4096) reduction(+:up, na)
+        for (uint64_t i = 0; i < nv; i++) {
+            const int64_t s = find(V[i]); if (sw > 1 && !__atomic_exchange_n(&nxt[s], 0, __ATOMIC_ACQ_REL)) continue;
+            na++; const int64_t h = __atomic_load_n(&H[s], __ATOMIC_ACQUIRE);
+            EACH(V[i], { const int64_t v = h + w; const int64_t g = find(to); int64_t cur = __atomic_load_n(&H[g], __ATOMIC_RELAXED);
+                while (v > cur) if (__atomic_compare_exchange_n(&H[g], &cur, v, 0, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) { up++; __atomic_store_n(&nxt[g], 1, __ATOMIC_RELEASE); break; } });
+        }
+        if (sw <= 3 || sw % 50 == 0) fprintf(stderr, "  sweep %ld: %lld active, %lld raised (%.0fs)\n", sw, (long long)na, (long long)up, now() - t0);
+        if (up) continue;
+        int64_t bad = 0, seen = 0;                                  /* the statement itself, once more over every step */
+#pragma omp parallel for schedule(dynamic, 4096) reduction(+:bad, seen)
+        for (uint64_t i = 0; i < nv; i++) { const int64_t h = H[find(V[i])]; EACH(V[i], { const int64_t g = find(to); seen++; bad += g < 0 || h + w > H[g]; }); }
+        if (bad || seen != ne) { fprintf(stderr, "%lld steps fail at the end\n", (long long)bad); return 1; }
+        printf("HOLDS: %llu vertices, %lld steps, %ld sweeps (%.0fs)\n", (unsigned long long)nv, (long long)ne, sw, now() - t0);
+        return 0;
+    }
+    printf("NOT SHOWN within %s sweeps (%.0fs)\n", argv[3], now() - t0);
+    return 1;
+}

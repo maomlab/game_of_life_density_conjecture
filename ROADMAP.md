@@ -80,11 +80,11 @@ shows that three letters are too few somewhere.
 | windows (of period 2 + others) | sea | rows | value (approximate solve; dual) |
 |---|---|---|---|
 | 9 066 (3 987 usable + 3 213) | closed table of the two-generation loop | 30.4 M (without the early step, 4 letters) | −0.000003 (0.000006) |
-| 53 660 (3 987 + **all 49 673**) | the same | 30.9 M | **−0.00001 (0.0000001)** |
+| 53 660 (3 987 + **all 49 673**) | the same | 30.9 M | **0 exactly**, checked independently (`results/strip-marked-nd90-exact`) |
 | 55 952 (6 279 + all 49 673) | the closed period-2 table | 520 M | running |
 | **94 592: the conjecture** | the closed period-2 table | **4.57·10⁹** (211 M vertices, about 85 GB on the card) | unit `295` |
 
-These are floating-point solves, not certificates. What is certain so far: the graph and the telescoping (`tests/test_marked_strips.py`, real oscillators
+The other values are floating-point solves, not certificates. What is certain so far: the graph and the telescoping (`tests/test_marked_strips.py`, real oscillators
 on tori), and that the period-2 certificate carries over to the sea exactly (averaged over the exchange, its coupling sums to 0 over the eight images already).
 Rows by kind on all windows: both pairs in the sea 2.34·10⁹, one pair 2.10·10⁹, none 0.13·10⁹. Without the early step the graph had 21.6·10⁹ rows.
 `near90` and `m99` themselves are easier than they look for this programme: a period-2 window whose exchange is not in the set cannot occur in the sea
@@ -141,7 +141,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed. Letters as in [A
 | **P.2** | the one LP on all windows (unit `295`); before: value against rows on `near90` (baseline: table of section 3), then `m99` | go on if `near90` closes below 5.5 M rows and `m99` below 2.6·10⁸ (half of today's) | ◐ sets of section 3a close; `295` ready |
 | P.3 | price λ in the loop; forgetting at marks; free and frozen sea | replaces η as the measure | ☐ |
 | P.4 | soundness of marked certificates with pair ties in Lean | the theorem every later export needs | ◐ `GolDensity/StripMarked.lean`: coupling and tie for any observables, density from strip potentials. Missing: tables with silent steps |
-| P.5 | exact stage and independent checker for marked certificates | first exact certificate with a third generation | ◐ `search/marked_exact.py`, `csrc/marked_bf.c` tested; first run on 53 660 windows; independent checker missing |
+| P.5 | exact stage and independent checker for marked certificates | first exact certificate with a third generation | ☑ `search/marked_exact.py`, `search/marked_check.py`; **53 660 windows exactly 0, both checks pass** (`results/strip-marked-nd90-exact`) |
 | **Z.1** | regenerate row targets (hash of vertex keys on the card) | keep if a look at all rows costs at most 6 times today's | ☐ |
 | Z.2 | solver on regenerated rows: arrays only for nearly tight rows | same values on a closed table | ☐ |
 | Z.3 | row-free first phase (quadratic penalty) | 10⁻³ on a new window set sooner than the present start | ☐ |
@@ -187,7 +187,7 @@ Resume only if a decision in section 6 calls for it.
 | growth loop | `search/strip_letter_loop.py`, `search/strip_split.py`, `search/strip_coarsen.py`; scripts in `hpc/tools/` |
 | all periods | `ALL_PERIODS=1`, `TIME_WIDTH=w` (`search/strip_time_lp.py`, `search/strip_time_words.py`), window subsets `SECTOR=` |
 | exact stage | `search/strip_fast_exact.py`, `csrc/tight_solve.cpp` |
-| marked strips | `csrc/marked_orbits.c`, `csrc/marked_rows.cu`, `search/marked_graph.py`, `search/marked_sea.py`, `search/marked_lp.py`, `search/marked_unit.py`; split loop `search/marked_split.py`, `search/marked_loop.py`; `tests/test_marked_strips.py`; exact stage `search/marked_exact.py`, `csrc/marked_bf.c`, `tests/test_marked_exact.py`; `docs/marked_strips.md`; `GolDensity/StripMarked.lean` |
+| marked strips | `csrc/marked_orbits.c`, `csrc/marked_rows.cu`, `search/marked_graph.py`, `search/marked_sea.py`, `search/marked_lp.py`, `search/marked_unit.py`; split loop `search/marked_split.py`, `search/marked_loop.py`; `tests/test_marked_strips.py`; exact stage `search/marked_exact.py`, `csrc/marked_bf.c`; independent check `search/marked_check.py`, `csrc/marked_check.c`; `tests/test_marked_exact.py`; pruning `csrc/marked_prune.c`; `docs/marked_strips.md`; `GolDensity/StripMarked.lean` |
 | audits | `search/strip_definite.py`, `csrc/cycles.c` (`DEFECTS=1`), `search/strip_three_generations.py` |
 | Lean export | `search/strip_lean_export3.py`, `search/strip_lean_assembly.py`; library `GolDensity/` |
 | cluster | `hpc/` |

@@ -68,17 +68,16 @@ def block_basis(code):
     return M, nf, pairs, qs[~dep]
 
 
-def check_blocks(code, F, theta, pairs):
-    """F (integers on the blocks) is invariant under the flip and extends to a function with sum 0 over the eight images of every block: exactly, or because some image is read by no row
-    (then the images outside share the balance equally, a real number each, which keeps the flip).  Returns the number of blocks of the second kind."""
+def check_blocks(code, F):
+    """F, integers on the blocks that the rows read: the graph is folded by the flip, so a block stands for its flip too, with the same value.  F then sums to 0 over the eight images of every block,
+    or some image is read by no row (the images outside share the balance equally, a real number each, which keeps the flip).  Returns the number of blocks of the second kind."""
     im = ML.images(code)
-    o = np.argsort(code)
-    at = np.minimum(np.searchsorted(code[o], im), len(code) - 1)
-    have = code[o][at] == im
-    val = np.where(have, F[o][at], 0)
-    assert (F == np.where(have[1], val[1], F)).all(), 'f is not invariant under the flip'
-    tot = val.sum(axis=0)
-    out = (~have).sum(axis=0)
+    both, i = np.unique(np.concatenate([code, im[1]]), return_index=True)
+    val = np.concatenate([F, F])
+    at = np.minimum(np.searchsorted(both, im), len(both) - 1)
+    have, f = both[at] == im, val[i][at]
+    assert have[:2].all() and (f[0] == F).all() and (f[1] == F).all(), 'f is not invariant under the flip'
+    tot, out = np.where(have, f, 0).sum(axis=0), (~have).sum(axis=0)
     assert (tot[out == 0] == 0).all(), 'f does not sum to 0 over the images of a block'
     return int((out > 0).sum())
 
@@ -276,13 +275,14 @@ def exact(out, graph, Q, tight, x):
     certify(out, graph, op, code, D, PHI, F, theta, Q.pairs, np.rint(-x[:Q.nv] * D).astype(np.int64))
 
 
-def certify(out, graph, op, code, D, PHI, F, theta, pairs, h0, eta=0):
-    """phase 4: the symmetries of phi, f and Theta, then every row in integers, at the value eta / D"""
+def certify(out, graph, op, code, D, PHI, F, theta, pairs, h0, eta=0, rise=None):
+    """phase 4: the symmetries of phi, f and Theta, then every row in integers, at the value eta / D.  rise: give up when a potential rises by more (default D: with a good h0 that means a positive cycle; 0: never)"""
     j = np.arange(len(PHI))
     m = MG.flip_map(op_table(graph))
     m = np.where(m >= 0, m, np.arange(len(m)))
     assert (PHI[m[j >> 6] * 64 + MG.FLIP64[j & 63]] == -PHI).all(), 'phi is not odd under the flip'
-    loose = check_blocks(code, F, theta, pairs)
+    loose = check_blocks(code, F)
+    assert loose == int(op.missing.sum())
     x, y, mk = ML.planes(code)
     th = lambda a, b: theta[np.searchsorted(pairs, ML.pair_class(a, b))]   # noqa: E731
     assert (pairs[np.searchsorted(pairs, ML.pair_class(x, y))] == ML.pair_class(x, y)).all()
@@ -292,7 +292,7 @@ def certify(out, graph, op, code, D, PHI, F, theta, pairs, h0, eta=0):
     PHI.astype(np.int64).tofile(out + '.phi'), G.tofile(out + '.gw'), h0.tofile(out + '.h0')
     (op.pre.cpu().numpy().view(np.uint32) & 0x3FFFFFFF).astype(np.uint32).tofile(out + '.pre')
     exe = MG.binary('marked_bf')
-    r = subprocess.run([exe, graph, out, E.get('MAXSW', '3000'), str(D)], stdout=subprocess.PIPE, text=True)
+    r = subprocess.run([exe, graph, out, E.get('MAXSW', '3000'), str(D if rise is None else rise)], stdout=subprocess.PIPE, text=True)
     say(f'eta = {eta} / {D}: {r.stdout.strip()}')
     if r.returncode:
         raise SystemExit('NO CERTIFICATE: a cycle of positive weight, or not settled')

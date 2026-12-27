@@ -11,12 +11,12 @@ torch = pytest.importorskip('torch')
 from test_marked_strips import gpu, problem   # noqa: E402, F401
 
 
-def setup(problem, name, folder):   # noqa: F811
+def setup(problem, name, folder, full=None):   # noqa: F811
     import marked_exact as ME
     import marked_graph as MG
     import marked_lp as ML
     _, wl, tables = problem
-    T, _ = tables[name]
+    T, _ = tables[name] if full is None else (full, None)
     g = str(folder / 'g')
     MG.build(T, wl, g, 22)
     ed = MG.load(g)
@@ -85,3 +85,63 @@ def test_checker_finds_the_least_potential(problem, name, tmp_path):   # noqa: F
     assert np.array_equal(np.fromfile(out + '.h', dtype=np.int64), H)
     with pytest.raises(SystemExit):
         ME.certify(out, g, op, op.codes, D, PHI, F, theta, Q.pairs, np.zeros(Q.nv, dtype=np.int64), -eta)
+
+
+@gpu
+@pytest.mark.parametrize('name', ['words', 'drop'])
+def test_independent_check_has_the_same_threshold(problem, name, tmp_path, monkeypatch, capfd):   # noqa: F811
+    """the least eta (in steps of 1 / D) that the exact stage's checker accepts for some phi, f, Theta: search/marked_check.py accepts it too, on the whole table, and refuses one less"""
+    import marked_check as MC
+    import marked_exact as ME
+    import marked_graph as MG
+    import marked_sea as MS
+    k = np.arange(16 ** 2)
+    two = (k[:, None] * 16 + np.arange(16)) % 256
+    two[two == 3 * 16 + 12] = -1
+    full = MG.local(3, 2) if name == 'words' else MS.drop_table(two)
+    g, ed, op, Q = setup(problem, name, tmp_path)
+    rng = np.random.default_rng(3)
+    D, o = 8, Q.nv + Q.np_
+    X = np.concatenate([np.zeros(Q.nv, np.int64), rng.integers(-1, 2, Q.n - Q.nv)])
+    reps, prep, psgn, pzero = op.full
+    at = np.minimum(np.searchsorted(reps, prep), len(reps) - 1)
+    PHI = np.where((reps[at] == prep) & ~pzero, psgn, 0).astype(np.int64) * X[Q.nv:o][at]
+    F, theta, out = Q.M[:, :Q.nf] @ X[o:o + Q.nf], X[o + Q.nf:], str(tmp_path / 'c')
+    monkeypatch.setenv('MAXSW', '4000')
+
+    def holds(eta):
+        try:
+            ME.certify(out, g, op, op.codes, D, PHI, F, theta, Q.pairs, np.zeros(Q.nv, dtype=np.int64), eta, 0)
+        except SystemExit:
+            return False
+        return True
+    lo, hi = -64, 128                                       # refused, accepted
+    assert not holds(lo) and holds(hi)
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        lo, hi = (lo, mid) if holds(mid) else (mid, hi)
+    assert holds(hi)
+    np.savez(tmp_path / 'full.npz', **{q: v for q, v in full.items() if q != 'flip'})
+    np.savez(tmp_path / 'part.npz', tab=np.fromfile(g + '.tab', dtype=np.int32, offset=4).reshape(-1, 64))
+    from gol_density import pairwin
+    let = np.flatnonzero(problem[1])
+    col = [(let >> 12) & 63, (let >> 6) & 63, let & 63]
+    code = sum(((col[c] >> (r + 3 * t)) & 1) << pairwin.bit_index(c - 1, r - 1, t) for c in range(3) for r in range(3) for t in (0, 1))
+    np.save(tmp_path / 'sector.npy', code)
+    monkeypatch.setenv('LOG2CAP', '23')
+    cert = dict(np.load(out + '.exact.npz'))
+    for eta, good in ((hi, True), (hi - 1, False)):
+        np.savez(tmp_path / 'cert.npz', **{**cert, 'eta_num': eta})
+        monkeypatch.setattr(sys, 'argv', ['x', str(tmp_path / 'cert.npz'), str(tmp_path / 'full.npz'), str(tmp_path / 'sector.npy'), str(tmp_path / 'w'), str(tmp_path / 'part.npz')])
+        if good:
+            MC.main()
+        else:
+            with pytest.raises(SystemExit):
+                MC.main()
+    # a wrong certificate: one value of phi changed
+    bad = cert['PHI'].copy()
+    i = np.flatnonzero(bad.ravel())[0]
+    bad.ravel()[i] += 1
+    np.savez(tmp_path / 'cert.npz', **{**cert, 'eta_num': hi, 'PHI': bad})
+    with pytest.raises(AssertionError):
+        MC.main()

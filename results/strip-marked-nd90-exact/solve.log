@@ -1,0 +1,10 @@
+LP: 30941375 rows (3253050 silent), 5223675 columns (h 2494841, phi 1013044, blocks 1712093 -> u + Theta 1715789, wide tie 0); 557459 blocks have an image that no row reads (13s)
+start: eta 0.0000022, worst violation 7.3e-04, mass of the lifted multipliers 0.999950 (24s)
+  halpern it   10112  kkt 1.76e-04  primal -0.000018467  dual 0.000157202  pres 1.6e-02 dres 1.4e-05  eta 1.06e+00 omega 1.00e-05  restarts 10  0.0059s/it  61s
+  halpern it   20224  kkt 1.31e-04  primal -0.000040896  dual 0.000090558  pres 1.6e-02 dres 9.1e-06  eta 1.06e+00 omega 1.00e-05  restarts 12  0.0060s/it  121s
+  halpern it   30336  kkt 1.02e-04  primal -0.000050816  dual 0.000051033  pres 1.5e-02 dres 6.1e-06  eta 1.06e+00 omega 1.03e-05  restarts 13  0.0060s/it  182s
+  halpern it   40448  kkt 7.96e-05  primal -0.000056052  dual 0.000023602  pres 1.5e-02 dres 3.8e-06  eta 1.06e+00 omega 1.03e-05  restarts 13  0.0060s/it  242s
+  halpern it   50624  kkt 5.92e-05  primal -0.000052449  dual 0.000006802  pres 1.3e-02 dres 2.1e-06  eta 1.06e+00 omega 1.41e-05  restarts 14  0.0059s/it  302s
+  halpern it   60928  kkt 4.82e-05  primal -0.000046969  dual 0.000001193  pres 1.2e-02 dres 1.1e-06  eta 1.06e+00 omega 1.41e-05  restarts 14  0.0059s/it  362s
+  halpern it   71296  kkt 3.40e-05  primal -0.000033800  dual 0.000000180  pres 1.1e-02 dres 2.4e-06  eta 1.06e+00 omega 3.17e-05  restarts 15  0.0058s/it  422s
+eta = -0.0000100 (dual 0.0000001, kkt 1.0e-05, 80000 iterations); worst violation 3.3e-04; F(F(x)) != x at 0.00000 of the cells (495s)
