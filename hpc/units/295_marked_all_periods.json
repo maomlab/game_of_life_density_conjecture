@@ -1,7 +1,7 @@
 {
  "id": "marked-all-periods",
  "kind": "strip-coupled-eta",
- "why": "(2026-12-27, ROADMAP P.2) Every period on ALL 94592 windows as ONE LP on a graph known in advance: marks where F(F(x)) differs from x, the closed period-2 table (value 0 on all 44919 period-2 windows, proved) wherever no mark is near, left two letters before a defect, three letters of memory at defects. 210 877 683 vertices and 4 574 008 301 rows (built on Great Lakes, trimmed). Memory on the card, from runs with 245 and 392 M rows: 14 bytes a row, 80 a column, 26 for every state and letter: about 85 GB, so an RTX PRO 6000 (96 GiB) or an H200 holds it. Evidence that three letters are enough: the 3987 sea windows of near90 with all 49673 windows that are not of period 2 (53660 windows, 30.9 M rows) reach -0.00001 with dual 0.0000001. A value of 0 would be, after an exact stage, the strip certificate of the full conjecture. A positive value is still a new bound (density <= 1/2 + eta/2) and its dual shows at which defects more memory is needed. Gate: below 0.0055 (the best value so far on all windows) after 10 000 iterations. Reads runs/marked-seed (on turbo: the period-2 table and its certificate). Restarts from its checkpoint.",
+ "why": "(2026-12-27, ROADMAP P.2) Every period on ALL 94592 windows as ONE LP on a graph known in advance: marks where F(F(x)) differs from x, the closed period-2 table (value 0 on all 44919 period-2 windows, proved) wherever no mark is near, left two letters before a defect, three letters of memory at defects. 210 877 683 vertices and 4 574 008 301 rows (built on Great Lakes, trimmed). Memory on the card, from runs with 245 and 392 M rows: 14 bytes a row, 80 a column, 26 for every state and letter: about 85 GB, so an RTX PRO 6000 (96 GiB) or an H200 holds it. Evidence that three letters are enough: the 3987 sea windows of near90 with all 49673 windows that are not of period 2 (53660 windows, 30.9 M rows) reach -0.00001 with dual 0.0000001. A value of 0 would be, after an exact stage, the strip certificate of the full conjecture. A positive value is still a new bound (density <= 1/2 + eta/2) and its dual shows at which defects more memory is needed. Rows that no oscillator reads are taken out first. If the value is at most 5e-5 the unit goes on by itself: exact stage in integers, then the independent check on its own graph. Gate: below 0.0055 (the best value so far on all windows) after 10 000 iterations. Reads runs/marked-seed (on turbo: the period-2 table and its certificate). Restarts from its checkpoint.",
  "params": {
   "jobs": [
    {
@@ -16,14 +16,18 @@
     ],
     "env": {
      "LOG2CAP": "29",
-     "OMP_NUM_THREADS": "8",
+     "OMP_NUM_THREADS": "16",
      "TIME_WIDTH": "0",
      "TOL": "1e-5",
      "MAXIT": "250000",
      "OMEGA0": "1e-5",
      "OMEGA_MIN": "1e-6",
      "LOG_EVERY": "300",
-     "CKPT_EVERY": "2400"
+     "CKPT_EVERY": "2400",
+     "MAXCAND": "1.2e8",
+     "CKPT2": "1800",
+     "CHECK_LOG2CAP": "30",
+     "ETA_STOP": "5e-5"
     }
    }
   ]
@@ -34,7 +38,7 @@
   "gpu_gres": "gpu:rtx_pro_6000_blackwell",
   "torch": "{repo}/runs/torch-cu128",
   "gpus": 1,
-  "cpus": 8,
+  "cpus": 16,
   "mem_gb": 180,
   "hours": 24
  }

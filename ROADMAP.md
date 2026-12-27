@@ -140,7 +140,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed. Letters as in [A
 | **P.1** | builder for marked strips of every period: marks, (y, z) allowed, both ties | stop if the short-memory count on `near90` exceeds 5·10⁷ rows | ☑ 0.3–2.9 M |
 | **P.2** | the one LP on all windows (unit `295`); before: value against rows on `near90` (baseline: table of section 3), then `m99` | go on if `near90` closes below 5.5 M rows and `m99` below 2.6·10⁸ (half of today's) | ◐ sets of section 3a close; `295` ready |
 | P.3 | price λ in the loop; forgetting at marks; free and frozen sea | replaces η as the measure | ☐ |
-| P.4 | soundness of marked certificates with pair ties in Lean | the theorem every later export needs | ◐ `GolDensity/StripMarked.lean`: coupling and tie for any observables, density from strip potentials. Missing: tables with silent steps |
+| P.4 | soundness of marked certificates with pair ties in Lean | the theorem every later export needs | ◐ `GolDensity/StripMarked.lean`: `density_of_step_bounds`, the density from one inequality a step, for any coupling, any tie and any way of running a table. Missing: the numbered certificate with silent steps and its check |
 | P.5 | exact stage and independent checker for marked certificates | first exact certificate with a third generation | ☑ `search/marked_exact.py`, `search/marked_check.py`; **53 660 windows exactly 0, both checks pass** (`results/strip-marked-nd90-exact`) |
 | **Z.1** | regenerate row targets (hash of vertex keys on the card) | keep if a look at all rows costs at most 6 times today's | ☐ |
 | Z.2 | solver on regenerated rows: arrays only for nearly tight rows | same values on a closed table | ☐ |
@@ -164,7 +164,7 @@ Great Lakes `standard` takes at most about 180 GB a node.
 |---|---|---|
 | `288_lean_all_Half` | running, chain of 4 h jobs | L.1 |
 | `294a`–`294h`, then `294` | **ready: may be submitted now** (`293` passed), eight parts of about 4 h on 20 cores and 180 GB | L.2 |
-| **`295_marked_all_periods`** | **ready, first priority**: one card with 96 GB or more. Preset: `gpu-rtx6000` (96 GiB, about 85 GB used). H200: `--gpu-partition maom-h200 --gpu-gres gpu:h200` with that cluster's `cluster.env`; it makes its graph itself (5 min), all input is on turbo. 180 GB, chain of 4 h jobs, checkpoints. Build, warm start, cut-off and restart tested on 392 M rows | P.2: the value of every period on all windows |
+| **`295_marked_all_periods`** | **ready, first priority**: one card with 96 GB or more. Preset: `gpu-rtx6000` (96 GiB, about 85 GB used). H200: `--gpu-partition maom-h200 --gpu-gres gpu:h200` with that cluster's `cluster.env`; it makes its graph itself (5 min), all input is on turbo. 180 GB, chain of 4 h jobs, checkpoints. Build, warm start, cut-off and restart tested on 392 M rows. If the value is at most 5·10⁻⁵ it goes on by itself: exact stage, independent check | P.2: the value of every period on all windows |
 | `292_strip_all_periods_w6` | ready, low priority: a card with 80 GB or more | only a measurement: the 3 × 6 tie on all windows |
 
 ## 8. Stopped lines

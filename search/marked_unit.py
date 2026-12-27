@@ -1,10 +1,12 @@
-"""Every period, all windows, one LP (2026-12-27, ROADMAP P.2): the closed period-2 table as the sea, left two letters before a defect, three letters at defects.
+"""Every period, one LP, from the windows to a checked certificate (2026-12-27, ROADMAP P.2, P.5): the closed period-2 table as the sea, left two letters before a defect, three letters at defects.
 
-Makes the graph (csrc/marked_orbits.c, 4.57e9 rows and 211 M vertices on all windows; about 45 GB of memory, 25 GB of files), takes out the rows that no oscillator reads
-(csrc/marked_prune.c), then solves it on one card (14 bytes a row, 80 a vertex),
-starting the sea from the period-2 certificate.  Both steps are kept when they are done; a solve that is cut off goes on from its checkpoint.
+  graph   csrc/marked_orbits.c (4.57e9 rows and 211 M vertices on all windows; about 45 GB of memory, 25 GB of files), then without the rows that no oscillator reads (csrc/marked_prune.c);
+  solve   search/marked_lp.py on one card (14 bytes a row, 80 a column, 26 for every state and letter), starting the sea from the period-2 certificate, with checkpoints;
+  exact   only if the value is at most ETA_STOP: search/marked_exact.py;
+  check   search/marked_check.py, on a graph of its own; the potentials found are only its starting point.
+Every step is kept when it is done, a job that is cut off goes on where it was.
 
-usage: marked_unit.py OUT SEA_TABLE.npz SEA_CERT.npz SECTOR.npy|all        env LOG2CAP and those of marked_lp.py"""
+usage: marked_unit.py OUT SEA_TABLE.npz SEA_CERT.npz|- SECTOR.npy|all        env LOG2CAP=29, ETA_STOP=5e-5, CHECK_LOG2CAP=30, and those of marked_lp.py and marked_exact.py"""
 import os
 import subprocess
 import sys
@@ -18,28 +20,58 @@ import marked_sea as MS               # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def run(script, *args, **env):
+    if subprocess.run([sys.executable, f'{HERE}/{script}', *args], env={**os.environ, **env}).returncode:
+        sys.exit(f'{script} failed')
+
+
+def graph(out, table, sector):
+    g = f'{out}/g'
+    if not os.path.exists(g + '.built'):
+        if not os.path.exists(g + '0.built'):
+            T = MS.drop_table(np.load(table)['tab'], log=lambda m: print(m, flush=True))
+            MG.save(T, g + '0.table.npz')
+            MG.build(T, MG.window_bits(sector), g + '0', int(os.environ.get('LOG2CAP', '29')))
+            open(g + '0.built', 'w').close()
+        MG.prune(g + '0', g)                                # without the rows that no oscillator reads
+        open(g + '.built', 'w').close()
+        for e in ('c', 'dst', 'key', 'deg', 'blk'):         # 26 GB that nothing reads any more
+            os.remove(f'{g}0.{e}')
+    nv, ne = np.fromfile(g + '.meta', dtype=np.int64)
+    print(f'graph: {nv} vertices, {ne} rows', flush=True)
+    return g
+
+
+def hint(g, x, out):
+    """the potentials of the exact stage for search/marked_check.py: by pairs of states, for every vertex and its flip, in its units"""
+    import marked_check as MC
+    T = np.load(g + '.table.npz')
+    key, h = np.fromfile(g + '.key', dtype=np.uint64).astype(np.int64), np.fromfile(x + '.h', dtype=np.int64) * 840
+    k, q = (key >> 25) & 0x1FFFFFF, key & 0x1FFFFFF
+    silent = (T['last'] >> 20 & 1) == 1
+    m = MC.check_flip(T['tab'], silent, T['kind'], np.zeros(T['tab'].shape, dtype=np.int64))
+    np.stack([np.concatenate([k << 25 | q, m[q] << 25 | m[k]]), np.concatenate([h, h])], axis=1).tofile(out)
+
+
 def main():
     out, table, cert, sector = sys.argv[1:5]
     os.makedirs(out, exist_ok=True)
-    g = f'{out}/g'
-    if not os.path.exists(g + '.built'):
-        T = MS.drop_table(np.load(table)['tab'], log=lambda m: print(m, flush=True))
-        MG.save(T, g + '.table.npz')
-        if not os.path.exists(g + '0.blk') or os.path.exists(g + '0.part'):
-            open(g + '0.part', 'w').close()
-            MG.build(T, MG.window_bits(sector), g + '0', int(os.environ.get('LOG2CAP', '29')))
-            os.remove(g + '0.part')
-        del T
-        MG.prune(g + '0', g)                                # without the rows that no oscillator reads
-        open(g + '.built', 'w').close()
-    nv, ne = np.fromfile(g + '.meta', dtype=np.int64)
-    print(f'graph: {nv} vertices, {ne} rows', flush=True)
-    if os.path.exists(f'{out}/point.npz'):
-        print(f'eta = {float(np.load(f"{out}/point.npz")["eta"])!r} (solved before)', flush=True)
+    g, p, x = graph(out, table, sector), f'{out}/point.npz', f'{out}/x'
+    if not os.path.exists(p):
+        run('marked_lp.py', g, p, CKPT=f'{out}/ckpt.npz', **(dict(SEA_CERT=cert, SEA_TABLE=table) if cert != '-' else {}))
+    Z = np.load(p)
+    eta, dual = float(Z['eta']), float(Z['dual'])
+    print(f'eta = {eta!r} (dual {dual!r}, kkt {float(Z["kkt"]):.1e})', flush=True)
+    if max(eta, dual) > float(os.environ.get('ETA_STOP', '5e-5')):
+        print('no exact stage: the value is not near 0', flush=True)
         return
-    env = {'CKPT': f'{out}/ckpt.npz', 'SEA_CERT': cert, 'SEA_TABLE': table}
-    if subprocess.run([sys.executable, f'{HERE}/marked_lp.py', g, f'{out}/point.npz'], env={**os.environ, **env}).returncode:
-        sys.exit('the solve failed')
+    if not os.path.exists(x + '.exact.npz'):
+        run('marked_exact.py', g, p, x)
+    if not os.path.exists(x + '.checked'):
+        hint(g, x, x + '.hint')
+        run('marked_check.py', x + '.exact.npz', g + '.table.npz', sector, x + '.w', H0=x + '.hint', LOG2CAP=os.environ.get('CHECK_LOG2CAP', '30'), MAXSW='20000')
+        open(x + '.checked', 'w').close()
+    print(f'exact and checked: eta = 0 on {sector}', flush=True)
 
 
 if __name__ == '__main__':

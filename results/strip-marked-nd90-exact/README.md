@@ -18,4 +18,6 @@ before a defect and remembers three letters there. 2 494 841 vertices and 30 941
       python3 -c "import sys; sys.path.insert(0, 'search'); import numpy as np, marked_sea as MS, marked_graph as MG; T = MS.drop_table(np.load('results/strip-marked-nd90-exact/sea_table.npz')['tab']); T.pop('flip', 0); MG.save(T, 'full.npz')"
       LOG2CAP=25 python3 search/marked_check.py results/strip-marked-nd90-exact/large/cert.npz full.npz results/strip-marked-nd90-exact/sector.npy work results/strip-marked-nd90-exact/large/part.npz
 
+- `check_pruned.log`: the same check after the checker learnt to leave out steps that no oscillator can make (its own pruning, 4 094 626 vertices, 38 448 938 steps): holds.
+
 What the set contains in the way of real oscillators with a longer period has not been studied. After removing every block of which some image is on no strip, 1 630 135 blocks remain, 1 626 972 with a mark.
