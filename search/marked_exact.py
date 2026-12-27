@@ -1,0 +1,308 @@
+"""An exact eta = 0 certificate for a marked strip programme whose value is 0 (2026-12-27, ROADMAP P.5).  The route of search/strip_fast_exact.py:
+
+  phase 2  at eta = 0, minimize the sum of max(residual, -EPS2) over the rows that are nearly tight at the given point, in 64 bits.  At the optimum the rows that must be tight have slack 0
+           and all others slack EPS2; rows outside that the point violates or nearly touches join and it is solved again;
+  phase 3  the tight rows as integer equations in h, phi, f, Theta, solved exactly by csrc/tight_solve.cpp; everything else rounded to multiples of 16 / D;
+  phase 4  every row, silent steps included, in integers by csrc/marked_bf.c.
+Only phase 4, and the independent search/marked_check.py after it, count as proof.
+
+f in integers: a value on every pair {block, its flip}, sum 0 over the eight images.  If rows read every image of a block, the smallest pair of its class is minus the weighted sum of the
+others; otherwise the images that no row reads carry the balance.  Theta: one integer on every class of pair blocks.
+
+usage: marked_exact.py GRAPH POINT.npz OUT        env EPS=1e-4 (slack THETA * EPS counts as nearly tight) THETA=100 EPS2=1e-5 MAXCAND=2.5e7 TOL2A='1e-4 1e-5 1e-6' TOL2=1e-9 MAXIT2=500000 LOG2Q=26 CKPT2=900"""
+import os
+import subprocess
+import sys
+import time
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import marked_graph as MG                          # noqa: E402
+import marked_lp as ML                             # noqa: E402
+import strip_fast_exact as FE                      # noqa: E402
+import strip_fast_lp as FL                         # noqa: E402
+import strip_sym as SY                             # noqa: E402
+from gol_density import pdhg, strips as S          # noqa: E402
+
+E = os.environ
+T0 = time.time()
+say = lambda m: print(f'{m} ({time.time() - T0:.0f}s)', flush=True)   # noqa: E731
+
+
+def block_basis(code):
+    """The window term without chi, G = f + Theta(x, y) - Theta(y, z), on the blocks `code` as an integer csr matrix on the free unknowns (f, Theta).
+    Returns (matrix, number of f, pairs = the class of every Theta, coset of every f, info for check_blocks)."""
+    import scipy.sparse as sp
+    im = ML.images(code)
+    qs, q = np.unique(np.minimum(im[0], im[1]), return_inverse=True)
+    iq = ML.images(qs)
+    cs, cq = np.unique(iq.min(axis=0), return_inverse=True)
+    size_q = 1 + (iq[1] != qs)
+    s = np.sort(ML.images(cs), axis=0)
+    size_c = 1 + (s[1:] != s[:-1]).sum(axis=0)
+    whole = np.bincount(cq, size_q, len(cs)) == size_c               # every image is read by a row
+    o = np.lexsort((qs, size_q, cq))
+    first = np.concatenate([[True], cq[o][1:] != cq[o][:-1]])
+    dep = np.zeros(len(qs), dtype=bool)
+    dep[o[first]] = whole[cq[o[first]]]                              # the smallest pair of a class read as a whole
+    unk = np.where(dep, -1, np.cumsum(~dep) - 1)
+    nf = int((~dep).sum())
+    # per coset its row over the unknowns
+    lead = np.full(len(cs), -1, dtype=np.int64)
+    lead[cq[dep]] = np.flatnonzero(dep)
+    i = np.flatnonzero(~dep & whole[cq])                             # these enter the dependent one of their class
+    l = lead[cq[i]]
+    assert (size_q[i] % size_q[l] == 0).all()
+    own = np.flatnonzero(~dep)
+    C = sp.coo_matrix((np.concatenate([np.ones(len(own), np.int64), -(size_q[i] // size_q[l])]), (np.concatenate([own, l]), np.concatenate([unk[own], unk[i]]))), shape=(len(qs), nf)).tocsr()
+    x, y, m = ML.planes(code)
+    A, B = ML.pair_class(x, y), ML.pair_class(y, x ^ m)
+    pairs, ab = np.unique(np.concatenate([A, B]), return_inverse=True)
+    n = np.arange(len(code))
+    one = np.ones(len(code), np.int64)
+    Th = sp.coo_matrix((np.concatenate([one, -one]), (np.concatenate([n, n]), ab)), shape=(len(code), len(pairs))).tocsr()
+    M = sp.hstack([C[q], Th]).tocsr()
+    M.sum_duplicates()
+    M.eliminate_zeros()
+    return M, nf, pairs, qs[~dep]
+
+
+def check_blocks(code, F, theta, pairs):
+    """F (integers on the blocks) is invariant under the flip and extends to a function with sum 0 over the eight images of every block: exactly, or because some image is read by no row
+    (then the images outside share the balance equally, a real number each, which keeps the flip).  Returns the number of blocks of the second kind."""
+    im = ML.images(code)
+    o = np.argsort(code)
+    at = np.minimum(np.searchsorted(code[o], im), len(code) - 1)
+    have = code[o][at] == im
+    val = np.where(have, F[o][at], 0)
+    assert (F == np.where(have[1], val[1], F)).all(), 'f is not invariant under the flip'
+    tot = val.sum(axis=0)
+    out = (~have).sum(axis=0)
+    assert (tot[out == 0] == 0).all(), 'f does not sum to 0 over the images of a block'
+    return int((out > 0).sum())
+
+
+class Problem:
+    """The rows of a graph as integer equations over (h, phi, f, Theta), and as the 64-bit operator of phase 2."""
+
+    def __init__(self, op, ed, T):
+        self.op, self.ed = op, ed
+        self.nv, self.np_, self.K = op.nh, op.np_, op.K
+        self.M, self.nf, self.pairs, self.fcos = block_basis(op.codes)
+        assert np.array_equal(self.pairs, op.pairs)
+        self.nth, self.nw = len(self.pairs), len(op.codes)
+        import scipy.sparse as sp
+        self.M1 = sp.vstack([self.M, sp.csr_matrix((1, self.M.shape[1]), dtype=np.int64)]).tocsr()         # the last row: silent steps
+        self.n = self.nv + self.np_ + self.nf + self.nth
+        self.pi, self.ps = op.pi.cpu().numpy().astype(np.int64), op.ps.cpu().numpy().astype(np.int64)
+        TOP, BOT = S._topbot()
+        self.top, self.tb = np.asarray(TOP, dtype=np.int64), np.array([SY.flip_pair(int(g)) for g in BOT], dtype=np.int64)
+        self.own = op.own.cpu().numpy().astype(np.int64)
+        self.chi = op.chi.cpu().numpy().astype(np.int64)
+
+    def parts(self, e):
+        """source, target, columns and signs of the two phi entries (sign 0: none), number of the block (nw: a silent step)"""
+        ed = self.ed
+        v = np.searchsorted(self.op.first, e, side='right') - 1
+        by, d, blk, key = ed['c'][e].astype(np.int64), ed['dst'][e].astype(np.int64), ed['blk'][v].astype(np.int64), ed['key'][v].astype(np.int64)
+        c, mp, mq = by & 63, (by >> 6) & 1, by >> 7
+        k, q, ow = (key >> 25) & 0x1FFFFFF, key & 0x1FFFFFF, self.own[((key >> 50) << 6) | c]
+        su = ((blk >> 30) & 1 & mp) == 1
+        sl = (((blk >> 31) & mq) == 1) & ~su
+        sil = su | sl
+        jp, jq = k * 64 + np.where(sil, c, self.top[c] | mp << 4 | ow << 5), q * 64 + np.where(sil, c, self.tb[c] | mq << 4 | ow << 5)
+        code = (blk & 0x3FFFFFFF) << 3 | mp | ow << 1 | mq << 2
+        w = np.where(sil, self.nw, np.minimum(np.searchsorted(self.op.codes, code), self.nw - 1))
+        assert (self.op.codes[w[~sil]] == code[~sil]).all()
+        return v, d, self.pi[jp], np.where(sl, 0, self.ps[jp]), self.pi[jq], np.where(su, 0, self.ps[jq]), w
+
+    def rhs(self, w):
+        return -np.concatenate([self.chi, [0]])[w]
+
+    def rows(self, e):
+        import scipy.sparse as sp
+        v, d, p1, s1, p2, s2, w = self.parts(e)
+        i, one, W = np.arange(len(e)), np.ones(len(e), np.int64), self.M1[w].tocoo()
+        A = sp.coo_matrix((np.concatenate([one, -one, s1, s2, W.data]), (np.concatenate([i, i, i, i, W.row]), np.concatenate([d, v, self.nv + p1, self.nv + p2, self.nv + self.np_ + W.col.astype(np.int64)]))),
+                          shape=(len(e), self.n)).tocsr()
+        A.eliminate_zeros()
+        return A, self.rhs(w)
+
+    def compact(self, e):
+        v, d, p1, s1, p2, s2, w = self.parts(e)
+        uh, up = np.zeros(self.nv, dtype=bool), np.zeros(self.np_, dtype=bool)
+        uh[v[v != d]] = uh[d[v != d]] = True
+        up[p1[s1 != 0]] = up[p2[s2 != 0]] = True
+        ih, ip, z = np.cumsum(uh) - 1, np.cumsum(up) - 1, lambda i: np.maximum(i, 0)
+        return FE.EdgeOperator(z(ih[v]), z(ih[d]), z(ip[p1]), s1, z(ip[p2]), s2, w, self.M1, self.rhs(w), int(uh.sum()), int(up.sum())), \
+            np.concatenate([np.flatnonzero(uh), self.nv + np.flatnonzero(up), self.nv + self.np_ + np.arange(self.nf + self.nth)])
+
+    def from_point(self, Z):
+        """(h, phi, f, Theta) of a saved point"""
+        y = np.zeros(self.op.nv)
+        o = self.op
+        reps = o.full[0]
+        y[o.o_h:o.o_p], y[o.o_p:o.o_u], y[o.o_u:o.o_u + o.o_theta], y[o.o_u + o.o_theta:o.o_t] = Z['h'], Z['phi'][reps >> 6, reps & 63], Z['u'], Z['theta']
+        u, th = y[o.o_u:o.o_u + o.o_theta], y[o.o_u + o.o_theta:o.o_t]
+        pr, pc, pv = (t.cpu().numpy() for t in (o.pr, o.pc, o.pv))
+        F = np.bincount(pr, np.where(pc < o.o_theta, pv * np.concatenate([u, th])[pc], 0), self.nw)
+        cos = ML.images(o.codes)[:2].min(axis=0)
+        first = np.unique(cos, return_index=True)
+        return np.concatenate([y[o.o_h:o.o_u], F[first[1][np.searchsorted(first[0], self.fcos)]], th])
+
+    def residuals(self, x):
+        """residual of every row at eta = 0 (float32, on the card)"""
+        o, t = self.op, self.op.torch
+        f = self.M @ x[self.nv + self.np_:] + self.chi
+        G = t.zeros_like(o.gG)
+        G[o.gi] = t.as_tensor(f, device=o.dev)
+        xs = t.as_tensor(np.concatenate([[0.0], x[:self.nv + self.np_], np.zeros(o.nv - o.o_u)]), device=o.dev)
+        P = t.empty_like(o.gP)
+        assert o.lib.phi_expand(len(P), o.ptr(o.code), o.ptr(xs[o.o_p:o.o_u]), o.ptr(P)) == 0
+        r = t.empty(o.N, dtype=t.float32, device=o.dev)
+        o.sweep(FL.RESID, xs[o.o_h:o.o_p], P, G, r)
+        return r
+
+
+def main():
+    graph, point, out = sys.argv[1:4]
+    eps, eps2, theta, cap = float(E.get('EPS', '1e-4')), float(E.get('EPS2', '1e-5')), float(E.get('THETA', '100')), int(float(E.get('MAXCAND', '2.5e7')))
+    T, ed = ML.load_table(graph), MG.load(graph)
+    op = ML.MarkedOp(ed, T)
+    op.park()
+    torch = op.torch
+    Q = Problem(op, ed, T)
+    Z = np.load(point)
+    assert np.array_equal(Z['key'], ed['key']), 'the point belongs to another graph'
+    x = Q.from_point(Z)
+    r = Q.residuals(x)
+    say(f'point: eta {float(Z["eta"]):.2e}; at eta = 0 the largest residual is {float(r.max()):.2e}, {FL.count(r > 1e-6)} rows above 1e-6')
+
+    def near(r):
+        th = theta * eps
+        while FL.count(r > -th) > cap:
+            th *= 0.7
+        return torch.nonzero(r > -th).ravel().cpu().numpy(), th
+    new, th = near(r)
+    say(f'{len(new)} rows with slack < {th:.2e}')
+    del r
+    cand, saved, good = np.zeros(0, dtype=np.int64), None, False
+    if os.path.exists(out + '.phase2.npz'):
+        saved = np.load(out + '.phase2.npz')
+        new, x = saved['cand'], saved['x'].copy()
+    for rnd in range(10):
+        add = np.setdiff1d(new, cand)
+        if rnd and not len(add):
+            break
+        cand = np.union1d(cand, new)
+        torch.cuda.empty_cache()
+        o2, cols = Q.compact(cand)
+        o2.row_eps = eps2
+        say(f'phase 2, round {rnd}: {len(cand)} rows (+{len(add)}) x {len(cols)} columns; {torch.cuda.memory_allocated() / 1e9:.1f} GB on the card')
+        y2, mu2, kw = x[cols], None, {}
+        if saved is not None:
+            mu2, kw = saved['mu'], dict(omega0=float(saved['omega']), it0=int(saved['it']), eta0=float(saved['eta']))
+            saved = None
+
+        def keep(y_, mu_, info):
+            x_ = x.copy()
+            x_[cols] = y_
+            np.savez(out + '.tmp.npz', x=x_, mu=mu_, cand=cand, omega=info['omega'], it=info['iterations'], eta=info['eta'], kkt=info['kkt'])
+            os.replace(out + '.tmp.npz', out + '.phase2.npz')
+        tol2 = float(E.get('TOL2', '1e-9'))
+        for t_ in sorted({max(tol2, float(t)) for t in E.get('TOL2A', '1e-4 1e-5 1e-6').split()} | {tol2}, reverse=True):
+            r2 = pdhg.solve_operator(o2, tol=t_, max_iter=int(E.get('MAXIT2', '500000')), y0=y2, mu0=mu2, log=lambda m: say('phase 2' + m), log_every=float(E.get('LOG_EVERY', '60')), checkpoint=keep, checkpoint_every=float(E.get('CKPT2', '900')), **kw)
+            y2, mu2, kw = r2.y, r2.mu, dict(omega0=r2.omega, it0=r2.iterations, eta0=r2.eta)
+            sl = (o2.b[0] - o2.A(torch.as_tensor(r2.y, device=o2.dev0))[0]).cpu().numpy()
+            tight, mid = sl < eps2 / 2, int(((sl > eps2 / 10) & (sl < 0.99 * eps2)).sum())
+            say(f'phase 2: {r2.iterations} iterations, KKT {r2.kkt:.2e}: {int(tight.sum())} rows tight, {mid} between, |T residual| {float(np.abs(sl[tight]).max()):.1e}')
+            keep(y2, mu2, dict(omega=r2.omega, iterations=r2.iterations, eta=r2.eta, kkt=r2.kkt))
+            if not mid and float(np.abs(sl[tight]).max()) < 1e-4 * eps2:
+                break
+        del o2
+        x[cols] = r2.y
+        T_ = cand[tight]
+        torch.cuda.empty_cache()
+        off = Q.residuals(x)
+        new, th = near(off)
+        off[torch.as_tensor(T_, device=op.dev)] = -1
+        say(f'phase 2, round {rnd}: tight {len(T_)}, between {mid}; on all rows the largest residual off the tight ones is {float(off.max()) / eps2:.3f} EPS2')
+        good = r2.kkt <= 1e-4 and float(np.abs(sl[tight]).max()) < 1e-3 * eps2 and float(off.max()) < -0.9 * eps2
+        del off
+        if good:
+            break
+    if not good:
+        raise SystemExit('no point with a clean set of tight rows: the value is probably above 0')
+    exact(out, graph, Q, T_, x)
+
+
+def solve_tight(out, A, rhs, x, nv, np_):
+    """phase 3: x with A x = rhs exactly, as integers over D"""
+    cols = np.unique(A.indices)
+    A = A[:, cols].tocsr()
+    A.sort_indices()
+    with open(out + '.sys', 'wb') as fh:
+        np.array([A.shape[0], A.shape[1], A.nnz, int(E.get('LOG2Q', '26'))], dtype=np.int64).tofile(fh)
+        A.indptr.astype(np.int64).tofile(fh), A.indices.astype(np.int32).tofile(fh), A.data.astype(np.int64).tofile(fh), rhs.astype(np.int64).tofile(fh)
+        ((cols >= nv).astype(np.uint8) + (cols >= nv + np_).astype(np.uint8)).tofile(fh)
+        x[cols].astype(np.float64).tofile(fh)
+    say(f'tight system: {A.shape[0]} equations, {A.shape[1]} unknowns')
+    exe, src = (os.path.join(ML.ROOT, *p) for p in (('bin', 'tight_solve'), ('csrc', 'tight_solve.cpp')))
+    if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
+        subprocess.run(['g++', '-O3', '-std=c++17', '-march=x86-64-v3', '-o', exe, src], check=True)
+    r = subprocess.run([exe, out + '.sys', out + '.sol'], stdout=subprocess.PIPE, text=True)
+    print(r.stdout, end='', flush=True)
+    if r.returncode:
+        raise SystemExit('tight system not solved')
+    with open(out + '.sol', 'rb') as fh:
+        D = 1 << int(np.fromfile(fh, dtype=np.int64, count=1)[0])
+        num = np.fromfile(fh, dtype=np.int64)
+    assert (A @ num == rhs.astype(np.int64) * D).all(), 'the solution misses an equation'
+    say(f'solved exactly over 2^{int(np.log2(D))}; largest change {np.abs(num / D - x[cols]).max():.1e}')
+    X = np.rint(x * D / 16).astype(np.int64) * 16
+    X[cols] = num
+    return X, D
+
+
+def exact(out, graph, Q, tight, x):
+    op, code = Q.op, Q.op.codes
+    X, D = solve_tight(out, *Q.rows(tight), x, Q.nv, Q.np_)
+    reps, prep, psgn, pzero = op.full
+    at = np.minimum(np.searchsorted(reps, prep), len(reps) - 1)
+    PHI = np.where((reps[at] == prep) & ~pzero, psgn, 0).astype(np.int64) * X[Q.nv:Q.nv + Q.np_][at]
+    o = Q.nv + Q.np_
+    F, theta = Q.M[:, :Q.nf] @ X[o:o + Q.nf], X[o + Q.nf:]
+    certify(out, graph, op, code, D, PHI, F, theta, Q.pairs, np.rint(-x[:Q.nv] * D).astype(np.int64))
+
+
+def certify(out, graph, op, code, D, PHI, F, theta, pairs, h0, eta=0):
+    """phase 4: the symmetries of phi, f and Theta, then every row in integers, at the value eta / D"""
+    j = np.arange(len(PHI))
+    m = MG.flip_map(op_table(graph))
+    m = np.where(m >= 0, m, np.arange(len(m)))
+    assert (PHI[m[j >> 6] * 64 + MG.FLIP64[j & 63]] == -PHI).all(), 'phi is not odd under the flip'
+    loose = check_blocks(code, F, theta, pairs)
+    x, y, mk = ML.planes(code)
+    th = lambda a, b: theta[np.searchsorted(pairs, ML.pair_class(a, b))]   # noqa: E731
+    assert (pairs[np.searchsorted(pairs, ML.pair_class(x, y))] == ML.pair_class(x, y)).all()
+    chi = ((x >> 7) & 1) + ((y >> 7) & 1) - 1
+    G = np.zeros(op.ng, dtype=np.int64)
+    G[op.gi.cpu().numpy()] = D * chi + F + th(x, y) - th(y, x ^ mk) - eta
+    PHI.astype(np.int64).tofile(out + '.phi'), G.tofile(out + '.gw'), h0.tofile(out + '.h0')
+    (op.pre.cpu().numpy().view(np.uint32) & 0x3FFFFFFF).astype(np.uint32).tofile(out + '.pre')
+    exe = MG.binary('marked_bf')
+    r = subprocess.run([exe, graph, out, E.get('MAXSW', '3000'), str(D)], stdout=subprocess.PIPE, text=True)
+    say(f'eta = {eta} / {D}: {r.stdout.strip()}')
+    if r.returncode:
+        raise SystemExit('NO CERTIFICATE: a cycle of positive weight, or not settled')
+    np.savez(out + '.exact.npz', eta_num=eta, D=D, PHI=PHI.reshape(-1, 64), codes=code, F=F, theta=theta, pairs=pairs)
+    say(f'EXACT eta = {eta} / {D}: every one of {op.N} rows ({op.silent} silent) checked in integers; {loose} of {len(code)} blocks have an image that no row reads')
+
+
+def op_table(graph):
+    return ML.load_table(graph)['tab']
+
+
+if __name__ == '__main__':
+    main()

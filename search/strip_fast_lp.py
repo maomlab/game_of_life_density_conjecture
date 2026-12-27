@@ -158,6 +158,9 @@ class FastOp:
         self.ma = None if parked else t.zeros(self.N, dtype=t.float32, device=self.dev)
         self.s = None if parked else t.ones(self.N, dtype=t.float32, device=self.dev)
 
+    def scale_to_m(self):
+        self.m.copy_(self.s)
+
     def ones(self):
         self.m.fill_(1)
 
@@ -403,7 +406,7 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=No
     eta = step_margin / op.norm()
     op.m.fill_(1)
     nb = math.sqrt(op.chi2())                                              # ||b||, unscaled and scaled (b = -chi of the middle column)
-    op.m.copy_(op.s)
+    op.scale_to_m()
     nbs = math.sqrt(op.chi2())
     ncs = float(op.dc[0]) * cost
     omega = float(omega0) if omega0 else (ncs / nbs if nbs > 0 and ncs > 0 else 1.0)

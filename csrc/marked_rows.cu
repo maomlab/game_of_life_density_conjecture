@@ -1,4 +1,4 @@
-/* The sweep of csrc/implicit_rows.cu for strips with a third generation (csrc/marked_orbits.c; ROADMAP P.1, 2026-12-27).  Same modes, same arithmetic, 17 bytes a row.  What differs:
+/* The sweep of csrc/implicit_rows.cu for strips with a third generation (csrc/marked_orbits.c; ROADMAP P.1, 2026-12-27).  Same modes, same arithmetic, 14 bytes a row: the scaling of a row is one byte b, for 2^((128 - b) / 8).  Any positive scaling is a valid one, as long as every sweep reads the same.  What differs:
    letters of a row pair have two marks (64 letters), a row's byte is c | mp << 6 | mq << 7, the first row of a vertex is flagged by the sign bit of its target, and the window term is
    G[8 pre[v] + marks of b]: pre[v] is the number of the block (x, y on a', a, b; marks of a', a) of the vertex, so G carries chi, eta, the coupling on blocks (x, y, z) and the tie
    Theta(x, y) - Theta(y, z) at once.  The tie of x and F(x) on 3 x w blocks (d.hist) has its columns in G from d.ng on.
@@ -16,7 +16,8 @@ struct Rows {
     const int32_t *dst;         /* sign bit: first row of its vertex */
     const int32_t *vt;          /* per tile of 256 rows */
     const uint8_t *top, *tb;    /* letters of the top pair and of the bottom pair read upside down */
-    float *m, *ma, *s;
+    float *m, *ma;
+    uint8_t *s;                 /* scale() */
     const uint64_t *hist;       /* or null */
     const uint8_t *own;         /* mark of the middle cell of the window (a, b, c), 2^18 */
     const uint32_t *pre;        /* number of the block of a vertex; bit 30 / 31: its top / bottom pair can step silently (csrc/marked_orbits.c) */
@@ -25,6 +26,8 @@ struct Rows {
 struct Step { double sigma, p, q, w, eps; };      /* eps > 0: the centre LP, objective sum max(r, -eps) at eta = 0 instead of eta */
 
 #define TILE 256
+__device__ __forceinline__ float scale(uint8_t b) { return exp2f(0.125f * (128 - (int)b)); }                       /* 2^16 to 2^-15.9 */
+__device__ __forceinline__ uint8_t code(float s) { return (uint8_t)fminf(fmaxf(rintf(128 - 8 * log2f(s)), 0.f), 255.f); }
 
 template <typename T> __device__ __forceinline__ void amax(T *p, T x);
 template <> __device__ __forceinline__ void amax<float>(float *p, float x) { atomicMax((int *)p, __float_as_int(x)); }              /* x >= 0 */
@@ -73,15 +76,16 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
                 if (MODE == STATINF) x = fmax(fmax((double)h[t], (double)h[v]), fmax(fmax(w1 * P[ip], w2 * P[iq]), w3 * G[ig]));
                 else x = (double)h[t] + (double)h[v] + w1 * P[ip] + w2 * P[iq] + w3 * G[ig];
                 if (d.hist && !silent) x = MODE == STATINF ? fmax(x, fmax(G[ix], G[iy])) : x + G[ix] + G[iy];
-                mt = sqrtf(d.s[e]);
+                const float s = scale(d.s[e]);
+                mt = sqrtf(s);
                 x *= mt;
-                if (x > 0) d.s[e] = (float)(d.s[e] / x);
+                if (x > 0) d.s[e] = code((float)(s / x));
             } else {
                 double r = 0;
                 if (res) r = (double)h[t] - (double)h[v] + w1 * P[ip] + w2 * P[iq] + w3 * G[ig];
                 if (res && d.hist && !silent) r += G[ix] - G[iy];
                 if (MODE == ITER || MODE == CHECK || MODE == UPDATE || MODE == COMMIT) {
-                    const float m = d.m[e], s = d.s[e];
+                    const float m = d.m[e], s = scale(d.s[e]);
                     const double z = (double)m + st.sigma * (double)s * r;
                     mt = (float)(st.eps > 0 ? fmax(fmin(fmax(z + st.sigma * (double)s * st.eps, 0.0), 1.0), z) : fmax(0.0, z));
                     if (MODE == ITER || MODE == UPDATE) d.m[e] = (float)(st.p * m + st.q * mt + st.w * d.ma[e]);
@@ -96,7 +100,7 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
                         if (st.eps > 0) { S4 += fmax(rT, -st.eps); if (mt < 1) S5 += 1.0 - (double)mt; }
                     }
                 }
-                if (MODE == NORMAL) mt = (float)(d.s[e] * r);
+                if (MODE == NORMAL) mt = (float)(scale(d.s[e]) * r);
                 if (MODE == ATMU) mt = d.m[e];
                 if (MODE == VIOL) { if (r > S1) S1 = r; if (r > 0) S0 += r * r; }
                 if (MODE == RESID) ((float *)gh)[e] = (float)r;

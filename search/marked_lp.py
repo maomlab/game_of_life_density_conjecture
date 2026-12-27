@@ -182,6 +182,15 @@ class MarkedOp(FL.FastOp):
         if verbose:
             say(f'LP: {self.N} rows ({self.silent} silent), {self.nv} columns (h {self.nh}, phi {self.np_}, blocks {self.nw} -> u + Theta {nu}, wide tie {self.nt}); {self.missing.sum()} blocks have an image that no row reads')
 
+    def row_arrays(self, parked):
+        t = self.torch
+        self.m, self.ma = (t.zeros(self.N, dtype=t.float32, device=self.dev) for _ in range(2))
+        self.s = t.full((self.N,), 128, dtype=t.uint8, device=self.dev)      # the scaling 2^((128 - s) / 8)
+
+    def scale_to_m(self):
+        for i in range(0, self.N, 1 << 27):
+            self.m[i:i + (1 << 27)] = self.torch.exp2(0.125 * (128 - self.s[i:i + (1 << 27)].float()))
+
     def block_space(self, code):
         """f + Theta - Theta as a matrix on free variables: u on the pairs {block, its flip}, f = u - the mean of u over the class; Theta on the classes of pair blocks."""
         im = images(code)
@@ -317,11 +326,11 @@ def lift(op, T, point, graph, steps=8):
     return y, (pi[src] * P).astype(np.float32), float(Z['omega'])
 
 
-def from_period_two(op, T, cert, tab, sweeps=24, low=-1e3):
+def from_period_two(op, T, cert, tab, sweeps=0, low=0.0):
     """A start from a period-2 certificate (search/strip_implicit_lp.py, SAVE=) of the table under the sea.
 
     Its window term is booked on (a, b, c) when c is read, here on (a', a, b): so h(here) = h(there) + f(a', a, b), phi and f are the same.  Both programmes put chi on b.
-    Vertices with a pair outside the sea start at `low` and are raised to what their rows ask for, `sweeps` times."""
+    Vertices with a pair outside the sea start at `low`.  (Raising them to what their rows ask for does not settle: without potentials there are cycles of windows with chi = 1 at defects.)"""
     from strip_marked import iso
     import strip_sym as SY
     from gol_density import strips as S
@@ -358,11 +367,10 @@ def from_period_two(op, T, cert, tab, sweeps=24, low=-1e3):
     y[op.o_p:op.o_u] = np.where((st >= 0) & (e < 16), Z['phi'][np.maximum(st, 0), e & 15], 0)
     x_, y_, m_ = planes(op.cosets)
     y[op.o_u:op.o_u + op.o_theta] = np.where(m_ == 0, f[(op.cosets >> 9)], 0)
+    if sweeps:
+        y = op.grow(y, sweeps, 0.0)
     v = op.viol(y)
-    say(f'  worst violation before the sweeps {v[1]:.2e}')
-    y = op.grow(y, sweeps, 0.0)
-    v = op.viol(y)
-    say(f'  after {sweeps}: worst violation {v[1]:.2e}, sum of squares {v[0]:.2e}')
+    say(f'  worst violation {v[1]:.2e}, sum of squares {v[0]:.2e}')
     return y
 
 
@@ -404,6 +412,7 @@ def main():
         warm.update(checkpoint=checkpoint, checkpoint_every=float(E('CKPT_EVERY', '1800')))
     res = FL.solve(op, tol=float(E('TOL', '1e-5')), max_iter=int(E('MAXIT', '20000')), omega0=float(E('OMEGA0', '1e-3')), omega_min=float(E('OMEGA_MIN', '3e-5')), log=lambda m: print(m, flush=True), log_every=float(E('LOG_EVERY', '15')),
                    time_limit=float(E('LIMIT', '0')) or None, **warm)
+    say(f'card: at most {op.torch.cuda.max_memory_allocated(op.dev) / 1e9:.2f} GB allocated, {op.torch.cuda.max_memory_reserved(op.dev) / 1e9:.2f} GB reserved')
     v = op.viol(res.y)
     op.m.copy_(op.torch.as_tensor(res.mu))
     op.accumulate(FL.ATMU, None)

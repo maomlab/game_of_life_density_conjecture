@@ -82,7 +82,7 @@ shows that three letters are too few somewhere.
 | 9 066 (3 987 usable + 3 213) | closed table of the two-generation loop | 30.4 M (without the early step, 4 letters) | −0.000003 (0.000006) |
 | 53 660 (3 987 + **all 49 673**) | the same | 30.9 M | **−0.00001 (0.0000001)** |
 | 55 952 (6 279 + all 49 673) | the closed period-2 table | 520 M | running |
-| **94 592: the conjecture** | the closed period-2 table | **4.57·10⁹** (211 M vertices, 92 GB on the card) | unit `295` |
+| **94 592: the conjecture** | the closed period-2 table | **4.57·10⁹** (211 M vertices, about 85 GB on the card) | unit `295` |
 
 These are floating-point solves, not certificates. What is certain so far: the graph and the telescoping (`tests/test_marked_strips.py`, real oscillators
 on tori), and that the period-2 certificate carries over to the sea exactly (averaged over the exchange, its coupling sums to 0 over the eight images already).
@@ -140,8 +140,8 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed. Letters as in [A
 | **P.1** | builder for marked strips of every period: marks, (y, z) allowed, both ties | stop if the short-memory count on `near90` exceeds 5·10⁷ rows | ☑ 0.3–2.9 M |
 | **P.2** | the one LP on all windows (unit `295`); before: value against rows on `near90` (baseline: table of section 3), then `m99` | go on if `near90` closes below 5.5 M rows and `m99` below 2.6·10⁸ (half of today's) | ◐ sets of section 3a close; `295` ready |
 | P.3 | price λ in the loop; forgetting at marks; free and frozen sea | replaces η as the measure | ☐ |
-| P.4 | soundness of marked certificates with pair ties in Lean | the theorem every later export needs | ☐ |
-| P.5 | exact stage and independent checker for marked certificates | first exact certificate with a third generation | ☐ |
+| P.4 | soundness of marked certificates with pair ties in Lean | the theorem every later export needs | ◐ `GolDensity/StripMarked.lean`: coupling and tie for any observables, density from strip potentials. Missing: tables with silent steps |
+| P.5 | exact stage and independent checker for marked certificates | first exact certificate with a third generation | ◐ `search/marked_exact.py`, `csrc/marked_bf.c` tested; first run on 53 660 windows; independent checker missing |
 | **Z.1** | regenerate row targets (hash of vertex keys on the card) | keep if a look at all rows costs at most 6 times today's | ☐ |
 | Z.2 | solver on regenerated rows: arrays only for nearly tight rows | same values on a closed table | ☐ |
 | Z.3 | row-free first phase (quadratic penalty) | 10⁻³ on a new window set sooner than the present start | ☐ |
@@ -164,7 +164,7 @@ Great Lakes `standard` takes at most about 180 GB a node.
 |---|---|---|
 | `288_lean_all_Half` | running, chain of 4 h jobs | L.1 |
 | `294a`–`294h`, then `294` | **ready: may be submitted now** (`293` passed), eight parts of about 4 h on 20 cores and 180 GB | L.2 |
-| **`295_marked_all_periods`** | **ready, first priority**: one H200, 350 GB, chain of 4 h jobs; reads `runs/marked-seed` on turbo | P.2: the value of every period on all windows |
+| **`295_marked_all_periods`** | **ready, first priority**: one card with 96 GB or more. Preset: `gpu-rtx6000` (96 GiB, about 85 GB used). H200: `--gpu-partition maom-h200 --gpu-gres gpu:h200` with that cluster's `cluster.env`; it makes its graph itself (5 min), all input is on turbo. 180 GB, chain of 4 h jobs, checkpoints. Build, warm start, cut-off and restart tested on 392 M rows | P.2: the value of every period on all windows |
 | `292_strip_all_periods_w6` | ready, low priority: a card with 80 GB or more | only a measurement: the 3 × 6 tie on all windows |
 
 ## 8. Stopped lines
@@ -187,7 +187,7 @@ Resume only if a decision in section 6 calls for it.
 | growth loop | `search/strip_letter_loop.py`, `search/strip_split.py`, `search/strip_coarsen.py`; scripts in `hpc/tools/` |
 | all periods | `ALL_PERIODS=1`, `TIME_WIDTH=w` (`search/strip_time_lp.py`, `search/strip_time_words.py`), window subsets `SECTOR=` |
 | exact stage | `search/strip_fast_exact.py`, `csrc/tight_solve.cpp` |
-| marked strips | `csrc/marked_orbits.c`, `csrc/marked_rows.cu`, `search/marked_graph.py`, `search/marked_sea.py`, `search/marked_lp.py`, `search/marked_unit.py`; split loop `search/marked_split.py`, `search/marked_loop.py`; `tests/test_marked_strips.py` |
+| marked strips | `csrc/marked_orbits.c`, `csrc/marked_rows.cu`, `search/marked_graph.py`, `search/marked_sea.py`, `search/marked_lp.py`, `search/marked_unit.py`; split loop `search/marked_split.py`, `search/marked_loop.py`; `tests/test_marked_strips.py`; exact stage `search/marked_exact.py`, `csrc/marked_bf.c`, `tests/test_marked_exact.py`; `docs/marked_strips.md`; `GolDensity/StripMarked.lean` |
 | audits | `search/strip_definite.py`, `csrc/cycles.c` (`DEFECTS=1`), `search/strip_three_generations.py` |
 | Lean export | `search/strip_lean_export3.py`, `search/strip_lean_assembly.py`; library `GolDensity/` |
 | cluster | `hpc/` |
