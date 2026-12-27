@@ -2,7 +2,8 @@
 
 With three generations the coupling in time may be any function of the pair (block of x, block of F(x)) minus the same of (F(x), F(F(x))): 94 592 values in place of the 512 of a block of x alone.
 Rows: 18 966 720 triples of 3 x 3 blocks (both steps possible), 9 501 116 after the vertical flip; h on two columns, phi on three letters of a row pair, the rotation's coupling on the first pair.
-Result: 0.03226 with three, 0.03225 with two generations.  Nothing gained: the best dual with two generations goes on to a third one with the same law of pairs.
+Result: 0.03226 with three, 0.03225 with two generations.  That is 1/31, the value of period 2 itself without memory, so no version can give less here:
+the test does not tell whether a third generation helps on larger tables (corrected 2026-12-26, 22:00).
 
 usage: strip_three_generations.py 2|3     TOL, MAXIT, GPU_LOCK=file"""
 import fcntl

@@ -114,7 +114,10 @@ def all_period_windows():
 
 def read_classes(f):
     if SY.ALL_PERIODS:
-        return all_period_windows()
+        W = all_period_windows()
+        if os.environ.get('SECTOR'):                       # SECTOR=codes.npy: only these windows (a test of the method on a part, 2026-12-26)
+            W = np.intersect1d(W, np.load(os.environ['SECTOR']))
+        return W
     adm = np.flatnonzero(pairwin.admissible_table())
     return np.intersect1d(pairwin.class_members([int(r) for r in json.load(open(f))]), adm)
 
