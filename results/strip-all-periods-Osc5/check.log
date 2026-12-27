@@ -1,0 +1,18 @@
+SKEL_TABLE: 171772 states, 171772 reachable; it refines D_- and rejects exactly what that rejects
+9767 classes, 94592 windows, depth 1, K 171772, D 16777216 (1s)
+coupled: per-window weights on 94592 windows (eta 46489/8388608, coupling ['rot', 'flip', 'time'])
+coupling in time on 3 x 5 blocks
+per-window weights from /scratch/maom_root/maom/maom/gol-density/runs/gl-time/ext/allW5_q24/tmpsbsqoswb/wx.bin
+coupling in time on 3 x 5 blocks
+K 171772, D 16777216, bonus scale 0; table 67108864 slots (0.8 GB)
+  expanded 16777216 of 20986786 vertices (23s)
+reachable: 27314025 vertices, 830271512 step edges (37s)
+vertices 27314025 step_edges 830271512
+start from 54075676 of 54075676 given potentials, the others at -1095555382 (40s)
+  sweep 1: 456479 relaxations, max h 44832744 (86s)
+  sweep 2: 32448 relaxations, max h -1027128462 (128s)
+  sweep 3: 5865 relaxations, max h -1033332149 (165s)
+fixed point after 8 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [-1095555382, 44832744]) (372s)
+CERTIFIED sweeps 8
+implicit_bf exit 0 (396s)
+check exit 0

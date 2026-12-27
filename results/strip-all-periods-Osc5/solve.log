@@ -1,0 +1,14 @@
+94592 windows, depth 1: K 171772 (4s)
+13518919 vertex orbits, 407490471 rows (6s)
+LP: 407490471 rows, 14648238 columns (h 13518919, phi 1064358, u 48064, mirror 0 + 0, time blocks 16896) on ['cuda:0'] (21s)
+resuming at iteration 4352, kkt 7.14e-05 (29s)
+  halpern it    7744  kkt 4.78e-05  primal 0.005541126  dual 0.005559506  pres 1.3e-02 dres 9.6e-05  eta 1.26e+00 omega 3.00e-05  restarts 1  0.0179s/it  67s
+  halpern it   11136  kkt 2.53e-05  primal 0.005516602  dual 0.005535055  pres 8.5e-03 dres 5.1e-05  eta 1.26e+00 omega 3.00e-05  restarts 2  0.0179s/it  127s
+  halpern it   14528  kkt 2.74e-05  primal 0.005498612  dual 0.005520231  pres 6.1e-03 dres 5.5e-05  eta 1.26e+00 omega 3.00e-05  restarts 2  0.0179s/it  188s
+  halpern it   17920  kkt 1.97e-05  primal 0.005487604  dual 0.005505477  pres 4.8e-03 dres 3.9e-05  eta 1.26e+00 omega 3.00e-05  restarts 3  0.0179s/it  249s
+  halpern it   21312  kkt 1.96e-05  primal 0.005478240  dual 0.005498097  pres 3.8e-03 dres 3.5e-05  eta 1.26e+00 omega 3.00e-05  restarts 3  0.0179s/it  310s
+  halpern it   24704  kkt 2.12e-05  primal 0.005470841  dual 0.005492304  pres 3.2e-03 dres 3.3e-05  eta 1.26e+00 omega 3.00e-05  restarts 3  0.0179s/it  371s
+  halpern it   28096  kkt 1.79e-05  primal 0.005465221  dual 0.005483346  pres 2.9e-03 dres 2.7e-05  eta 1.26e+00 omega 3.00e-05  restarts 4  0.0180s/it  432s
+eta = 0.005462060670708578 (dual 0.005480854, kkt 1.86e-05 after 30000 iterations) (497s)
+worst row violation 1.77e-04; dual mass: the 69 0.8434, G+ minus them 0.0352, outside 0.1214 (497s)
+exit 0
