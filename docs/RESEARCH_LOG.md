@@ -5266,3 +5266,19 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **How the rows grow with the windows** (loop `m995t`, round 4: 0.0011–0.0013 at 454.8 M rows). The smaller set (13 881 windows, closed at 529 M) had the same dual value at 151 M rows, so 36 % more windows cost **3.0 times the rows** (the factor in rounds 1 to 3 could not be read: the values were above the smaller loop's first). In proportion that is 1.6·10⁹ rows for 0.
   Drawing the last two rounds on (linear in log rows) gives 0.65, 0.97 and 1.4·10⁹ after rounds 2, 3 and 4: the estimate itself rises. The smaller loop did the same (0.35, 0.40, 0.43, 0.50, 0.53·10⁹), so 2·10⁹ is more likely than 1.4.
   For all 94 592 windows, five times as many, that points far beyond the 5·10⁹ expected so far and beyond any card at hand. Two points of one curve, so an indication, not a proof; but unit `292` is not worth its queue time as a way to 0.
+- **Loop `m995t` (18 899 windows), round 5:** 583.2 M rows, 0.00088 (primal) to 0.00106 (dual), KKT 1.8·10⁻⁴, not fully converged. Round 4 was 0.0011–0.0013 at 454.8 M. Stopped during the split for round 6, to free the card for the tests below.
+- **A stronger link in time, two ideas on small LPs** (no memory, floating point). The window list was rebuilt from the rule alone, independently of the strip programmes: 94 592 pair windows, 44 919 of period 2, 3 103 classes, as before.
+  - *Soft exchange* (`search/strip_soft_swap.py`): freq(u) ≤ freq(swap u) + freq(u with F(F(x)) ≠ x somewhere on the block), for pair words u on 2 × m blocks. Proof: if F(F(x)) = x on the block, the pair there one generation later is swap u; average over the generations. It is no substitute for the tie of x and F(x) (alone: 0.276 against 0.032 on 3 × 3 windows) and adds nothing to it: no change on 3 × 3 windows; on 3 × 4 windows (49 964 windows, period 2 at 0, tie on 3 × 3 blocks) 0.00399 → 0.00395, with solver bounds 0.00399–0.00403 and 0.00395–0.00402, so not distinguishable. In that optimum 7 % of the cells have F(F(x)) ≠ x, so the right side is large. Dropped.
+  - The *width of the tie* matters there: on the same 49 964 windows 3 × 4 blocks give 0 within tolerance (−0.0003 to 0.0005) where 3 × 3 blocks give 0.0040.
+  - The exchange-like tie on one row, law(x_i, y_i) = law(y_i, z_i) on the centre row, is a consequence of the tie of x and F(x) on the 3 × w block, because the inner centre row of z is a function of y. Nothing to gain.
+  - *Three generations* (`search/strip_three_generations.py`), 3 × 3 windows (x, y, z). Gluing (x, y) and (y, z) along y shows that the tie of the pairs alone adds nothing; the gain is the shift invariance of the triples. Sets: all windows without 11 to 20 classes, so that period 2 just closes (`results/three-generations/classes_removed.json`), and of these the N of least reduced cost, which keeps the value with two generations.
+
+    | set | windows | period 2 | two generations | three generations | triples |
+    |---|---|---|---|---|---|
+    | 1 | 12 000 | 0 | 0.0071306 | 0 | 358 627 |
+    | 2 | 12 007 | 0 | 0.0087785 | 0 | 354 404 |
+    | 2 | 20 003 | 0 | 0.0087785 | 0 | 927 603 |
+    | 3 | 12 004 | 0 | 0.0063654 | 0 | 362 707 |
+    | 4 | 14 006 | 0 | 0.0039387 | 0 | 477 184 |
+
+    With 8 000 windows all three-generation LPs are infeasible, but so is period 2: no information. Two generations on 3 × 4 windows also give 0 on these sets, with fewer variables (53 275 windows for set 2), so this shows that the third generation is a strong link, not yet that it is the cheaper one.
