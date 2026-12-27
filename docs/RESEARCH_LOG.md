@@ -5290,10 +5290,12 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
     | none (two generations) | 0.00713 | 0.00878 | 0.00637 | 0.00713 | 0.00878 | 0.00637 |
     | `flag`: z = x on the block or not | 0.00657 | 0.00839 | 0.00538 | | | |
     | `few1`: where z ≠ x, if at ≤ 1 cell | 0 | 0 | | 0.00177 | 0.00316 | 0.00005 |
-    | `few2`: at ≤ 2 cells | 0 | 0 | | | 0 | |
+    | `few2`: at ≤ 2 cells | 0 | 0 | | 0 | 0 | 0 |
     | `row`: z on the centre row | 0 | 0 | | 0.00051 | | |
     | `full` | 0 | 0 | 0 | | 0 | |
 
     Empty: not tried. `row` is what a strip of two generations sees by itself once it remembers enough columns, so part of the gain is there already in the strips.
   - Two generations on 3 × 4 windows give 0 on set 2 with 24 000 windows too. No set has been found yet on which two generations with 3 × 4 blocks keep a gap while period 2 closes on 3 × 4 windows; that is the case the strips are in, and the one to look for next.
   - Tests: `tests/test_strip_soft_swap.py` (4 pass): the inequality and both ties on real cycles of small tori, also of period > 2; the counts of the window list.
+- **GPU tests of the exact stage** (`tests/test_strip_fast_exact.py`, with round 38 of `gl-X47-letters`): all 8 pass (299 s), among them the four not repeated since the solver was restructured.
+- **Looking for a set where two generations stall on 3 × 4 windows:** none yet. On 64 928 windows (seven classes taken away, so that period 2 just closes on 3 × 4 windows; 1 318 818 windows of 3 × 4) the tie on 3 × 4 blocks gives 0 (3·10⁻⁷, KKT 4.8·10⁻⁷). So on 3 × 3 windows a gap beyond period 2 is common, on 3 × 4 windows none of the sets tried (up to 65 000 windows) has one if the tie is as wide as the window. The strips do have one, on longer memory: a set for the third generation must come from there.
