@@ -1,0 +1,1198 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\linespread{1.04}
+\setlength{\emergencystretch}{2.5em}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\LTcapwidth}{\textwidth}
+
+% ---------------------------------------------------------------- theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{fact*}{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{algorithm}[theorem]{Procedure}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{question}{Question}{Questions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\crefname{observation}{Observation}{Observations}
+\crefname{algorithm}{Procedure}{Procedures}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\st}[1]{\textup{[\emph{#1}]}}
+\newcommand{\OS}[1]{\textup{[OS~#1]}}
+\newcommand{\CR}[1]{\textup{[CR~#1]}}
+\newcommand{\SR}[1]{\textup{[SR~#1]}}
+\newcommand{\ST}[1]{\textup{[ST~#1]}}
+\newcommand{\BS}[1]{\textup{[BS~#1]}}
+\newcommand{\Ws}{W^\ast}
+\newcommand{\WS}[1]{\textup{[WS~#1]}}
+\newcommand{\Csc}{\mathcal{C}}
+\newcommand{\CA}[1]{\textup{[CA~#1]}}
+\newcommand{\W}{\mathcal{W}}
+\newcommand{\Al}{\mathcal{A}}
+\newcommand{\Lg}{\mathcal{L}}
+\newcommand{\Rs}{\mathcal{R}}
+\newcommand{\Co}{\mathsf{C}}
+\newcommand{\Gp}{G^{+}}
+\newcommand{\sea}{\mathrm{sea}}
+\newcommand{\ls}{\operatorname{ls}}
+\newcommand{\Ch}{\operatorname{Ch}}
+\newcommand{\tp}{\mathrm{top}}
+\newcommand{\bt}{\mathrm{bot}}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\Cyc}{\operatorname{Cyc}}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\Pp}{\Pi}
+\newcommand{\Pint}{\Pi^{\circ}}
+\newcommand{\Sk}{\mathcal{S}}
+\newcommand{\Fk}{\mathcal{F}}
+\newcommand{\ETA}{\eta^{*}}
+\newcommand{\toprow}{\operatorname{top}}
+\newcommand{\botrow}{\operatorname{bot}}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\relint}{relint}
+\DeclareMathOperator{\conv}{conv}
+
+
+\newcommand{\cls}[1]{\texttt{#1}}
+\definecolor{done}{RGB}{214,238,214}
+\definecolor{part}{RGB}{252,236,200}
+\definecolor{open}{RGB}{245,245,245}
+\definecolor{tight}{RGB}{200,40,40}
+
+\newcommand{\SG}[1]{\textup{[SG~#1]}}
+\newcommand{\Wt}{\W_{2}}
+\newcommand{\cs}{c^{\ast}}
+\newcommand{\Omg}{\Omega}
+\newcommand{\Vn}{\mathfrak{V}}
+
+\title{\textbf{Every period at once}\\[5pt]
+\large What the all-period strip programme for the density conjecture lacks,\\ and how to trade its memory for time}
+\author{Matthew J. O'Meara\\[2pt]
+{\small Gilbert S. Omenn Department of Computational Medicine and Bioinformatics,}\\
+{\small University of Michigan, Ann Arbor, MI, USA}\\
+{\small Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA}\\
+{\small \href{mailto:maom@umich.edu}{maom@umich.edu}}}
+\date{27 December 2026\\[2pt] {\small Guidance note written against commit \code{a454d7c} of branch
+\code{state-splitting-bnd5}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The density conjecture for Conway's Game of Life says that every oscillator has average density at most
+$\frac12$. For period two the repository~\cite{GoLDC} now has an exact certificate on all $44\,919$ pair
+windows. An independent program has confirmed it, and its Lean check is ready to run. The same method, applied
+to pairs $(x,F(x))$ without assuming a period, gives density $\le0.502771$ for every oscillator. It also proves
+$\frac12$ on a sector of $13\,881$ of the $94\,592$ windows. On all windows it is expected to need many billions
+of inequalities, and the estimate keeps rising.
+
+This note asks what the all-period linear program lacks, and how its memory can be cut. We argue for five
+steps.
+\begin{enumerate}[itemsep=1pt]
+\item \textbf{Use a third generation.} With two generations on three rows, the program does not converge to
+the true answer, but to a value that may be larger. With more generations it does converge
+(\cref{thm:thin}). A third generation amounts to one extra mark per cell, and the marked-strip code
+already exists.
+\item \textbf{Keep the period-two proof and price the defects.} Outside period two the only new events are cells
+with $F(F(x))\ne x$. There are ties in time that vanish wherever no such cell is near, so the period-two
+certificate stays valid there (\cref{prop:pairtie}). It then bounds the excess of every oscillator by
+its frequency of defects (\cref{thm:price}). What remains is to bring the price of a defect to zero.
+\item \textbf{Do not store the inequalities.} Each one can be regenerated from its vertex. By our estimate, this
+cuts the memory of the largest known table from $89$ to about $14$--$22$~GB, and one 141~GB card would hold
+$3$--$5\cdot10^{10}$ inequalities instead of $7\cdot10^9$.
+\item \textbf{Solve at positive temperature first.} The logarithm of a spectral radius replaces the maximum
+cycle mean. It needs two numbers per vertex and none per inequality. Every iterate is a valid certificate, and
+its dual is canonical, which merging states needs (\cref{thm:pressure}).
+\item \textbf{Grow memory only at defects,} and measure progress by the price of a defect, not by $\eta$.
+\end{enumerate}
+The plan in \cref{sec:plan} gives tests, baselines and stop rules. Values are quoted from the repository. We ran no
+linear program. The only computations of our own are three small checks on stored files, marked as such.
+\end{abstract}
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{Where things stand}\label{sec:stand}
+
+Let $F$ be Conway's rule on configurations $x\in\{0,1\}^{\Z^2}$. An \emph{oscillator} is a configuration with
+$F^p(x)=x$ for some $p\ge1$. Its density is averaged over the plane and over its $p$ generations. Elkies proved
+density $\le\frac12$ for still lifes and asked whether it holds for every oscillator~\cite{Elkies}. We follow
+the repository in calling this the density conjecture.
+
+\paragraph{Period two.} A certificate with constant $\eta=0$ exists for all $44\,919$ windows. It has
+$557\,951\,896$ inequalities up to symmetry, all checked in integers. An independent program confirmed it on
+$2\,287\,643\,691$ unfolded edges. The Lean export is complete, and units \code{288a}--\code{288f} would check it.
+Until they have run, the best Lean theorem is density $\le0.501071453$.
+
+\paragraph{Every period.}
+\begin{itemize}
+\item Density $\le0.504732072$ is proved in Lean. Density $\le0.502770960$ is certified and awaits Lean.
+\item Period three is settled in Lean, with a margin: density $+\frac1{400}\,$activity $\le\frac12$.
+\item Two sectors, of $9\,066$ and $13\,881$ windows, have exact certificates with $\eta=0$.
+\item On $18\,899$ windows the loop reads about $0.001$ at $583$ million inequalities. It is falling, but it needs
+about three times as many as the smaller sector for the same value.
+\end{itemize}
+
+\subsection{Two questions and the short answer}\label{sec:short}
+
+\emph{What does the all-period program lack?} In period two, $F(x)$ determines $x$. In general nothing local
+says how $x$ and $F(x)$ are related beyond the rule, except that they have the same statistics. The program
+imposes this ``tie'' on blocks of three rows and a few columns. The repository found that the tie must widen as
+the window set grows. We add that width is not the only issue: \emph{height} is one too. Three rows of two
+generations cannot express the full tie even at infinite width. More generations can.
+
+\emph{How can memory be traded for time?} The current solver stores between 5 and 17 bytes per inequality.
+Nothing forces this. An inequality is a function of a vertex and a letter. Its multiplier is zero for all but a
+few percent, or can be made a function of vertex data. So the true unit of memory is the vertex, and
+there are 12 to 32 inequalities per vertex.
+
+The two answers support each other. Defect pricing reduces how much memory of the past the program needs.
+Vertex-only storage raises how much it can afford (\cref{fig:tree}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  bx/.style={draw,rounded corners=2pt,align=center,inner sep=4pt},
+  arr/.style={-{Stealth},semithick}]
+\node[bx,fill=done] (p2) at (0,0) {period two: $\eta=0$\\certified; Lean check (L.1)};
+\node[bx,fill=blue!8] (mk) at (-3.6,-1.9) {P.1--P.2: marks for $F(F(x))\ne x$\\and ties on pairs of generations};
+\node[bx,fill=part] (mem) at (3.6,-1.9) {Z.1--Z.3: regenerate rows,\\keep vertices only};
+\node[bx,fill=blue!8] (slope) at (-3.6,-3.9) {P.3: price $\lambda$ of a defect;\\memory grown at defects};
+\node[bx,fill=part] (press) at (3.6,-3.9) {Z.4, J.1: pressure,\\canonical dual, merging};
+\node[bx,fill=blue!8] (all) at (0,-5.7) {all $94\,592$ windows: is the price $\le0$?};
+\node[bx,fill=done] (end) at (0,-7.2) {exact certificate, independent check, Lean};
+\draw[arr] (p2) -- node[left=6pt]{the sea} (mk);
+\draw[arr] (p2) -- (mem);
+\draw[arr] (mk) -- (slope);
+\draw[arr] (mem) -- (press);
+\draw[arr] (press) -- (slope);
+\draw[arr] (slope) -- (all);
+\draw[arr] (press) -- (all);
+\draw[arr] (all) -- (end);
+\end{tikzpicture}
+\caption{The programme. The left column reduces the number of inequalities, the right column the memory for
+each. The labels refer to \cref{tab:plan}.}
+\label{fig:tree}
+\end{figure}
+
+\subsection{How to read this note}
+
+\Cref{sec:setting} fixes definitions. \Cref{sec:evidence} reads the evidence. \Cref{sec:time,sec:defects} answer
+the first question, \cref{sec:memory,sec:fewer} the second. \Cref{sec:lean} treats certificates and Lean.
+\Cref{sec:conj,sec:plan} give conjectures and the plan. Proofs are in \cref{sec:proofs}. As in the
+repository, [SG] is the previous note~\cite{SG}. New plan letters are A, J, L, P and Z.
+
+% =====================================================================
+\section{Setting}\label{sec:setting}
+
+\subsection{Pairs, strips and windows}
+
+For any configuration $x$ put $y=F(x)$. A \emph{pair window} is a $3\times3$ block of $(x,y)$. Let $\W$ be the set
+of the $94\,592$ windows in which every cell of $y$ is possible given the cells of $x$ that the block shows. Let
+$\Wt\subset\W$ be the $44\,919$ windows in which, in addition, $x$ is possible as $F(y)$. These are the windows of
+period two.
+
+The \emph{excess} of a cell is $\chi=x+y-1\in\{-1,0,1\}$. Averaged over the generations of an oscillator,
+\begin{equation}\label{eq:excess}
+\text{density}=\tfrac12+\tfrac12\,\bar\chi .
+\end{equation}
+
+A \emph{strip} is three consecutive rows of $(x,y)$, read column by column. A \emph{row pair} is two consecutive
+rows, a word over 16 letters. A strip has an upper and a lower row pair, which share the middle row. Every row
+pair is the lower pair of one strip and the upper pair of the next.
+
+\begin{definition}[skeleton, vertices, rows]\label{def:skel}
+A \emph{skeleton} $\Sk$ is a deterministic automaton on row-pair words with states $1,\dots,K$. Its \emph{product
+graph} $\Pp(\Sk,B)$, for a window set $B$, has vertices $s=(a,b,k,k')$. Here $a,b$ are the last two columns of a
+strip, and $k,k'$ are the states of the runs on its upper and lower row pair. An edge reads a third column $c$
+with $(a,b,c)\in B$ and leads to $(b,c,\sigma(k,c),\sigma(k',c))$. Edges are called \emph{rows}, because each is one
+inequality of the linear program. We write $V$ and $R$ for the numbers of vertices and rows.
+\end{definition}
+
+\subsection{Certificates with a tie in time}
+
+A certificate consists of four tables: $\varphi$ on pairs (state, row-pair letter), $h$ on vertices, $c$ on
+windows with sum zero over every orbit of the square's symmetries, and a \emph{tie function} $\Theta$ on
+$3\times w$ blocks of one generation. On every edge $s\to t$ it satisfies
+\begin{equation}\label{eq:edge}
+\chi+\varphi(\text{upper})-\varphi(\text{lower})+c+\Theta(x\text{-block})-\Theta(y\text{-block})+h(t)-h(s)\ \le\ \eta .
+\end{equation}
+
+\begin{proposition}[soundness; repository, in Lean]\label{prop:sound}
+If~\cref{eq:edge} holds on every edge of $\Pp(\Sk,\W)$, then every oscillator, of any period, has density at most
+$\frac12+\frac\eta2$.
+\end{proposition}
+
+The reason is telescoping. The $\varphi$-terms cancel between neighbouring strips and the $h$-terms along each
+strip. The $c$-terms cancel over the eight images of the configuration. The $\Theta$-terms cancel over time,
+because the $y$ of one generation is the $x$ of the next. For period two the exchange of $x$ and $y$ is a symmetry
+of the graph, and no tie is needed.
+
+\subsection{Fakes}
+
+By duality the least $\eta$ for a given skeleton is the largest value of a \emph{fake}. This is a nonnegative
+weight $f$ on edges with total~1 such that
+\begin{enumerate}[label=(\alph*)]
+\item inflow equals outflow at every vertex;
+\item every (state, letter) has the same weight in upper and in lower row pairs;
+\item windows in one orbit of the square's symmetries have the same weight;
+\item $x$ and $y$ have the same statistics on $3\times w$ blocks.
+\end{enumerate}
+Its value is $v(f)=\sum_ef_e\chi(e)$. A fake is a system of strips that looks consistent to the program although
+the strips need not stack into a configuration.
+
+\subsection{Invariant measures}
+
+A certificate does not use that the period is finite. It bounds every probability measure $\mu$ on configurations
+that is invariant under translations and under $F$. Let $\cs$ be the largest value of $\mu(x_0=1)$ over all such
+$\mu$. The repository's paper proves that local certificates in space-time converge to $\cs$~\cite{GoLDC}. The
+density conjecture follows from $\cs=\frac12$. The converse is not known. This is a problem of \emph{ergodic
+optimization}: maximize the mean of a function over invariant measures~\cite{Jenkinson}.
+
+% =====================================================================
+\section{What the evidence says}\label{sec:evidence}
+
+\subsection{How period two was closed}
+
+Since the last note the skeleton is no longer a cascade. It is grown. After each solve, a state is split where the
+dual breaks the symmetry between upper and lower row pairs. Every state is also given the last few letters, and
+states whose memory the dual does not use are merged. The value on all windows fell like a power of $R$ with
+exponent $-0.5$, then faster, and reached zero at $5.6\cdot10^8$ rows. Three lessons carry over.
+\begin{itemize}
+\item \emph{Zero is reached at finite memory}, and the end is a collapse, not a power law.
+\item \emph{Memory must be grown on the windows it is meant for.} Tables carried over from smaller sets
+save little.
+\item \emph{Rows on the graph are the cost.} Three different ways to choose splits gave nearly the same curve of
+value against rows.
+\end{itemize}
+
+\subsection{Every period: the ladder}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}rllrl@{}}
+\toprule
+windows & part of all & tie & rows (millions) & value $\eta$\\
+\midrule
+$9\,066$ & 10\,\% & $3\times5$ & 11 & 0 (exact at 20)\\
+$13\,881$ & 15\,\% & $3\times5$ & 103 & $0.0029$--$0.0030$\\
+$13\,881$ & 15\,\% & $3\times6$ & 146 & $0.0010$--$0.0014$\\
+$13\,881$ & 15\,\% & $3\times6$ & 529 & 0 (exact)\\
+$18\,899$ & 20\,\% & $3\times6$ & 455 & $0.0011$--$0.0013$\\
+$18\,899$ & 20\,\% & $3\times6$ & 583 & $0.0009$--$0.0011$\\
+$94\,592$ & 100\,\% & $3\times4$ & 70 & $0.0085$\\
+$94\,592$ & 100\,\% & $3\times5$ & 407 & $0.0055$; exact $\le0.005542$\\
+$94\,592$ & 100\,\% & $3\times6$ & $1\,990$ & not solved (unit \code{292})\\
+\bottomrule
+\end{tabular}
+\caption{The all-period program. Rows are counted up to the vertical flip. Source: \code{ROADMAP.md} 3.0a and the
+research log of 26 and 27 December.}
+\label{tab:ladder}
+\end{table}
+
+\paragraph{Two separate shortages.} The repository split the value into the part that period-two windows alone
+give on the same table, and the rest. A wider tie lowers the rest. More memory lowers the period-two part. On the
+$13\,881$ windows with the $3\times6$ tie, at 225 million rows, the value was $0.00049$, and the period-two
+windows alone gave $0.00046$. \emph{So nearly all the memory was being spent on proving period two again.}
+That problem is solved. \Cref{sec:defects} uses the solution instead of rediscovering it.
+
+\paragraph{The third generation is a strong link.} On $3\times3$ windows without memory the repository chose four
+window sets on which period two closes, but two generations leave a gap of $0.004$ to $0.009$. Adding
+$z=F(y)$ closes all four. One bit per block, ``$z=x$ here or not'', gains almost nothing. Knowing \emph{where}
+$z\ne x$, for up to two cells of a shared block, closes every set tried. But two generations on $3\times4$
+windows also close these sets. So it is open which link is cheaper once strips have memory.
+
+\subsection{How large is the full problem?}\label{sec:growth}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=5.6cm,y=0.92cm,font=\footnotesize]
+% x = log10(windows)-3.2 ; y = log10(rows)-6
+\draw[->] (0,0) -- (1.95,0) node[below left=12pt and -8pt]{windows};
+\draw[->] (0,0) -- (0,6.3) node[above]{rows};
+\foreach \v/\l in {0.099/{2\,000},0.499/{5\,000},0.8/{10\,000},1.278/{30\,000},1.755/{90\,000}}
+  \draw (\v,0.08) -- (\v,-0.08) node[below]{$\l$};
+\foreach \v/\l in {1/7,2/8,3/9,4/10,5/11,6/12} \draw (0.012,\v) -- (-0.012,\v) node[left]{$10^{\l}$};
+\draw (0.012,0) -- (-0.012,0) node[left]{$10^{6}$};
+% capacities
+\draw[densely dashed,gray] (0,3.87) -- (1.85,3.87);
+\node[gray,anchor=south west,inner sep=1pt] at (0.02,3.87) {141 GB card, 17 bytes a row};
+\draw[densely dashed,green!40!black] (0,4.6) -- (1.85,4.6);
+\node[green!40!black,anchor=south west,inner sep=1pt] at (0.02,4.6) {141 GB card, vertices only (estimate)};
+% period 2
+\draw[blue!70!black,thick] (0.167,0.692) -- (0.504,1.906) -- (1.452,2.747);
+\foreach \p in {(0.167,0.692),(0.504,1.906),(1.452,2.747)} \fill[blue!70!black] \p circle (1.8pt);
+\node[blue!70!black,anchor=west] at (1.46,2.62) {period two};
+% all
+\draw[red!70!black,thick] (0.757,1.041) -- (0.942,2.723) -- (1.076,3.255);
+\foreach \p in {(0.757,1.041),(0.942,2.723)} \fill[red!70!black] \p circle (1.8pt);
+\draw[red!70!black,fill=white] (1.076,3.255) circle (1.8pt);
+\node[red!70!black,anchor=east] at (0.93,2.95) {every period};
+\draw[red!70!black,densely dotted,thick] (1.076,3.255) -- (1.776,3.955);
+\draw[red!70!black,densely dotted,thick] (1.076,3.255) -- (1.776,5.775);
+\node[red!70!black,anchor=west] at (1.78,3.99) {slope 1};
+\node[red!70!black,anchor=west] at (1.78,5.75) {slope 3.6};
+\end{tikzpicture}
+\caption{Rows needed for $\eta=0$ against the number of windows. Filled points are closed problems. The open point
+is the repository's estimate for $18\,899$ windows ($1.6$--$2\cdot10^9$). Dotted lines extend it with the two slopes
+that period two showed. Period two: 182 and 379 classes and all windows; the first two without merging.}
+\label{fig:growth}
+\end{figure}
+
+For period two the number of rows first grew like the $3.6$th power of the number of windows. From 379 classes on
+it grew about linearly, because the remaining windows are rare in every fake. The all-period problem also shows
+exponent $3.6$ between $13\,881$ and $18\,899$ windows, at equal value. If it flattens in the same way, all windows
+need about $10^{10}$ rows. If not, they need about $5\cdot10^{11}$ (\cref{fig:growth}). This is an analogy, not a
+forecast. But it shows that both efforts matter. Memory for $10^{10}$ to $5\cdot10^{10}$ rows covers the good
+case. The bad case needs fewer rows, not more storage.
+
+\subsection{Audit of the last note}
+
+Several suggestions of~\cite{SG} were tested. We record the outcome, so that they are not retried.
+\begin{itemize}
+\item \emph{Confirmed.} The sea closes exactly at depth~4, so it was not the obstruction. The slope was adopted
+as a measure. At depth~3, coupling $3\times4$ blocks to their rotations gained as much as memory did.
+\item \emph{Refuted.} Adding certificates of two cascades keeps only $2\,\%$ of the gain of their product. The two
+memories must be read by one potential. Restarts from the longest live suffix do not refine the cascade. Look-ahead
+is not worth its rows once there is memory.
+\item \emph{Overtaken.} Splitting states by the defect of the dual needs 15 to 30 times fewer rows than a cascade.
+\end{itemize}
+
+\subsection{The closed tables have bounded memory}\label{sec:defcheck}
+
+An automaton is \emph{definite} if its state depends only on the last $L$ letters, for some
+$L$~\cite{PerlesRabinShamir}. Merging states with equal transition rows, again and again, ends in a single state
+exactly when the automaton is definite. The number of rounds is $L$. We ran this test on the stored tables.
+It takes under a minute.
+\begin{itemize}
+\item The table for $9\,066$ windows ($183\,145$ states) is definite with $L=18$.
+\item The table for $13\,881$ windows ($1\,825\,875$ states) is definite with $L=31$.
+\item For the 182 period-two classes, the test stops at $3\,766$ classes and is inconclusive. That table rejects
+words and started from a cascade.
+\end{itemize}
+\Cref{prop:definite} says why this matters.
+
+% =====================================================================
+\section{Time: what the program converges to}\label{sec:time}
+
+\subsection{Thin in space, long in time}
+
+For period two, three rows are enough. As the memory grows, the value converges to the true maximum, because the
+exchange of the generations is imposed exactly. The repository noted that this argument fails for every period,
+and suspected the width of the tie. We separate width from height.
+
+An \emph{$n$-generation strip} has three rows, infinitely many columns, and generations $X_0,\dots,X_{n-1}$. The
+middle row obeys the rule: $X_{t+1}=F(X_t)$ there. Let $\Vn_n$ be the set of column-invariant probability measures
+on such strips with three properties.
+\begin{itemize}
+\item \emph{Vertical balance:} the upper row pair, in all $n$ generations, has the same law as the lower one.
+\item \emph{Tie in time:} $(X_0,\dots,X_{n-2})$ and $(X_1,\dots,X_{n-1})$ have the same law.
+\item \emph{Coupling:} pair windows in one orbit of the square's symmetries have the same frequency.
+\end{itemize}
+Let $v_n$ be the largest mean excess over $\Vn_n$. This is the limit of the $n$-generation program when the memory
+and the width of the tie grow.
+
+\begin{theorem}[thin in space, long in time; proved here]\label{thm:thin}
+\begin{enumerate}[label=(\roman*)]
+\item $v_n$ is the largest value of $2\mu(x_0=1)-1$ over translation-invariant measures $\mu$ with two properties.
+The coupling holds for the windows of $(x,F(x))$. And $(x,\dots,F^{n-2}(x))$ and $(F(x),\dots,F^{n-1}(x))$ have the
+same law on three consecutive rows.
+\item $v_2\ge v_3\ge\cdots$, and $\lim_nv_n=2\cs-1$.
+\end{enumerate}
+\end{theorem}
+
+So three rows suffice for every period if the strips are long in time. With two generations the limit is $v_2$. The
+measures behind $v_2$ need not be invariant under $F$. They only look invariant on three rows at a time.
+
+\begin{corollary}\label{cor:gap}
+If $v_2>0$, then two generations on three rows cannot prove the density conjecture, with any memory and any
+width of the tie.
+\end{corollary}
+
+We do not know whether $v_2>0$. What is known shows that height matters. On cylinders of circumference 3 to 6 the
+repository found density $\frac35$ under a tie on single rows, however wide. The culprits are stripes, whose rows are
+full or empty. On stripes, Life acts as the elementary cellular automaton with rule number 22: a row becomes full
+exactly when one of three consecutive rows is full. For stripes a tie on two rows already gives $\frac12$. Whether three
+rows are enough for all configurations is cheap to test further (A.2). The answer decides whether two generations
+can suffice even in principle.
+
+\subsection{A third generation is a cheap part of a taller tie}
+
+\begin{proposition}[height and generations; proved here]\label{prop:height}
+If $\mu$ and its image under $F$ agree on $2n-1$ consecutive rows, then $\mu$ satisfies the tie in time for $n$
+generations on three rows.
+\end{proposition}
+
+So a third generation on three rows asks for part of what a tie on five rows asks. Five-row strips are far out of
+reach. The third generation is not, because of how little it adds. In a region of period two it adds nothing,
+since $F(F(x))=x$ there. It has a cost only where period two fails. That is the subject of the next section.
+
+% =====================================================================
+\section{Defects: keep the period-two proof and price what breaks it}\label{sec:defects}
+
+\subsection{The third generation as a mark}
+
+\begin{definition}[time defect]\label{def:defect}
+Let $x$ be a configuration. A cell $u$ is a \emph{time defect} if $F(F(x))$ and $x$ differ at $u$. For an
+oscillator, the \emph{defect frequency} $\delta$ is the fraction of pairs (cell, generation) that are time
+defects.
+\end{definition}
+
+The pair window centred at $u$ decides whether $u$ is a defect, because it shows $y=F(x)$ on the $3\times3$ block.
+Of the $94\,592$ windows, $39\,876$ have a defect at the centre. Of the other $54\,716$, all but $9\,797$ are
+windows of period two (our count from the repository's list).
+
+Let $d=1$ at defects and $0$ elsewhere, and $z=F(y)$. Then $z=x\oplus d$. So a strip whose row pairs carry the bit
+$d$ in both rows is a three-generation strip. The mark on the middle row is read off the strip's own windows.
+The marks on the outer rows are guessed, and vertical balance forces them to agree with the neighbouring strips.
+\emph{This is exactly the repository's marked strip} (\code{search/strip\_marked.py}), with the $39\,876$ defect
+windows as the marked set. The letters are $16$ times $4$, as there. Soundness follows as in \SG{prop.~7.3}: marks are a
+function of the configuration, and a row pair gets the same marks in both strips that contain it. Marks tied
+along the row are not the column labels that \SG{prop.~6.4} shows to be useless.
+
+\subsection{Ties that vanish in the sea}
+
+With marks, both $(x,y)$ and $(y,z)$ are known on a block. So one can tie pairs of generations:
+\begin{equation}\label{eq:pairtie}
+\tau_\Theta=\Theta\big((x,y)\text{ on a }3\times w\text{ block}\big)-\Theta\big((y,z)\text{ on the same block}\big).
+\end{equation}
+
+\begin{proposition}[ties on pairs; proved here]\label{prop:pairtie}
+\begin{enumerate}[label=(\roman*)]
+\item The term $\tau_\Theta$ sums to zero over the generations of an oscillator, for every $\Theta$. It contains the
+present tie, as the case where $\Theta$ depends on the first generation only.
+\item If $\Theta(x,y)=\Theta(y,x)$ for all arguments, then $\tau_\Theta=0$ on every block without defects.
+\item Let a period-two certificate hold on an edge that reads a window of $\Wt$. Adding $\tau_\Theta$ with a
+symmetric $\Theta$ does not change the inequality if the block has no defect.
+\end{enumerate}
+\end{proposition}
+
+This is the structural reason to prefer the third generation. The present tie $\Theta(x)-\Theta(F(x))$ is not zero
+on period-two strips. It disturbs their tight inequalities, and the program must repair them with memory. A
+symmetric tie on pairs acts only near defects.
+
+\subsection{The solved part stays solved}
+
+Call the edges that lie on cycles without any mark the \emph{sea}. The sea may contain pairs of states that a
+period-two strip never reaches, because an earlier defect separated the two runs \SG{def.~4.1}. For cascades this
+was a real concern. For definite tables it is not.
+
+\begin{proposition}[definite tables have no separate sea; proved here]\label{prop:definite}
+Let $\Sk$ be definite and total, and let $T\subseteq\W$. Then every cycle of $\Pp(\Sk,\W)$ that reads only windows
+of $T$ lies in $\Pp(\Sk,T)$. So a certificate with $\eta=0$ on $\Pp(\Sk,T)$ holds, with the same tables, on the sea
+of $T$ inside any larger window set.
+\end{proposition}
+
+So a period-two certificate on a definite, total table can be carried over as it stands. The certified table for
+all period-two windows rejects several thousand words and may not be definite (A.3). If it is not, two repairs are
+open. One can close period two once more with the all-period settings: a base of the last few letters and no
+rejection. Or one can let a rejected word reset the run.
+
+\subsection{Every oscillator pays through its defects}
+
+\begin{theorem}[excess is bounded by defects; proved here]\label{thm:price}
+Suppose $(\varphi,h,c)$ is a period-two certificate with $\eta=0$ for a skeleton of memory $L$. Here $c$ need only sum to
+zero over the sixteen images under the square and the exchange of $x$ and $y$. Suppose also that the
+skeleton rejects only words of width at most $m$ that have no continuation by $n$ rows in $\Wt$, above or below. Put
+$M=L+m+n+2$ and
+\[
+C=(2M+1)^2\big(1+2\|h\|_\infty+2\|\varphi\|_\infty+2\|c\|_\infty\big).
+\]
+Then every oscillator, of any period, has density at most $\frac12+\frac C2\,\delta$.
+\end{theorem}
+
+The constant is large and does not matter. The point is that a finite price exists. An oscillator denser than
+$\frac12$ must break period two at a positive fraction of its cells. The best price for a given skeleton is a
+linear program. It is the defect slope of \SG{thm.~5.1} with the period-two windows as background: the least
+$\lambda$ such that
+\begin{equation}\label{eq:slope}
+\chi-\lambda\,\mathbf 1[\text{defect at the centre}]\quad\text{has a certificate with }\eta=0 .
+\end{equation}
+The conjecture for every period holds if $\lambda\le0$ is reached.
+
+\subsection{Do defects cost density?}
+
+\begin{conjecture}[Peierls inequality in time]\label{conj:peierls}
+There is $\beta>0$ with $2\mu(x_0=1)-1\le-\beta\,\mu(\text{defect at }0)$ for every measure $\mu$ invariant under
+translations and $F$.
+\end{conjecture}
+
+\begin{itemize}
+\item \emph{Period three satisfies it, in Lean.} There $F(F(x))=F^{-1}(x)$, so a cell is a defect exactly when it has
+just changed state. The repository's theorem density $+\frac1{400}\,$activity $\le\frac12$ is the inequality with
+$\beta=\frac1{200}$.
+\item \emph{Period two has no defects.} So the many ground states of density $\frac12$ do not contradict it.
+\item \emph{What would refute it} is an oscillator of density $\frac12$ whose period is not 1 or 2 everywhere. The
+repository has all $1\,911\,264$ cycles of all periods on quotients with at most 32 cells, with largest density
+$\frac12$. Whether any maximizer has a defect can be read off that list (A.1).
+\end{itemize}
+
+\begin{theorem}[only dilute defects survive; proved here]\label{thm:dilute}
+Assume \cref{conj:peierls} with constant $\beta$. For every $\varepsilon>0$ there is $N$ such that the following holds.
+Take the program with at least $N$ generations, whose states know at least the last $N$ letters and whose tie has
+width at least $N$. Every fake with defect frequency at least $\varepsilon$ has value at most $-\beta\varepsilon/2$.
+\end{theorem}
+
+So if the conjecture holds, the final phase of the all-period problem is again a dilute gas in a solved sea, as it
+was for period two. That was the situation in which $\eta$ collapsed to zero at finite memory.
+
+\subsection{The proposed program}\label{sec:procedure}
+
+\begin{algorithm}[defect pricing]\label{alg:price}
+\begin{enumerate}
+\item \emph{Base.} Take a definite, total table with a period-two certificate at $\eta=0$ on the period-two windows of
+the chosen sector.
+\item \emph{Marks.} Add the bit $d$ to both rows of a row pair. Keep exact positions for at most two marks in a
+$3\times2$ block. Allow only marks for which $(y,z)$ is again a window of $\W$. At a larger cluster the run
+returns to the state that knows only the last letters.
+\item \emph{Tie.} Use~\cref{eq:pairtie} with $w=3$, then $w=4$. Start with symmetric $\Theta$.
+\item \emph{Count.} Count rows before solving anything (\cref{tab:baselines}).
+\item \emph{Solve} the truncated slope: minimize $\lambda+M\eta$ with $M=200$. Start from the period-two tables, which
+satisfy every sea row, and from $\lambda$ large.
+\item \emph{Split} only states that can remember a mark, where the dual breaks vertical balance or the tie.
+\item \emph{Certify} each round. Every point proves density $\le\frac12+\frac\eta2+\frac\lambda2\delta$.
+\end{enumerate}
+\end{algorithm}
+
+A stricter variant freezes $\varphi$ and $h$ on the sea. Then sea rows are neither variables nor rows, and only the
+layer near defects remains. Its price is an upper bound for the true one. It is worth trying first, because it is
+the smallest problem of all. But the sea certificate is far from unique, and a frozen one may leave too little
+slack.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+test set & windows & rows to close now & tie now\\
+\midrule
+\code{near90} & $9\,066$ & $1.1\cdot10^7$ & $3\times5$\\
+\code{m99} & $13\,881$ & $5.3\cdot10^8$ & $3\times6$\\
+\code{m995} & $18\,899$ & $1.6$--$2\cdot10^9$ (estimate) & $3\times6$\\
+\bottomrule
+\end{tabular}
+\caption{Baselines. The three-generation program is worth pursuing if it closes \code{m99} with less than half the
+rows.}
+\label{tab:baselines}
+\end{table}
+
+The repository's marked strips gained little when the marks showed \emph{space} defects, windows outside the ground
+states, for eight times the rows. That is a warning about cost, but not a test of this idea. Those runs were for period
+two, where $F(F(x))=x$ holds everywhere and a third generation says nothing.
+
+% =====================================================================
+\section{Memory: store vertices, regenerate rows}\label{sec:memory}
+
+\subsection{Where the bytes go}
+
+\Cref{tab:bytes} lists what the solver keeps, and what it needs to keep.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+item & today & proposed\\
+\midrule
+letter, first-row flag & 1 byte a row & 8 bytes a vertex (mask of letters)\\
+number of the target vertex & 4 bytes a row & $\approx0.5$ byte a vertex (perfect hash)\\
+multiplier and its anchor & 8 bytes a row & only for nearly tight rows\\
+row scaling & 4 bytes a row & recomputed from the column scalings\\
+vertex key and column vectors & $\approx68$ bytes a vertex & the same\\
+\bottomrule
+\end{tabular}
+\caption{Storage of the GPU solver (\code{csrc/implicit\_rows.cu}) and the proposal.}
+\label{tab:bytes}
+\end{table}
+
+Take the largest table the repository has counted for all windows: $R=4.65\cdot10^9$ rows, $V=1.46\cdot10^8$
+vertices, $1.48\cdot10^6$ states. \Cref{tab:capacity} gives the arithmetic. ``Nearly tight'' rows were $11.4\,\%$
+of all (slack below $0.05$) in the final period-two solve, and $3.0\,\%$ (slack below $0.01$) in its exact stage.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+storage & this table & largest $R$ on 141 GB\\
+\midrule
+17 bytes a row & 89 GB & $0.7\cdot10^{10}$\\
+5 bytes a row, 17 more if nearly tight (\code{ROWGEN}) & 42 GB & $1.6\cdot10^{10}$\\
+vertices only, $11.4\,\%$ nearly tight & 22 GB & $3.0\cdot10^{10}$\\
+vertices only, $3\,\%$ nearly tight & 14 GB & $4.7\cdot10^{10}$\\
+\bottomrule
+\end{tabular}
+\caption{Estimated card memory, at 32 rows a vertex. The last two lines count $76.5$ bytes a vertex and 21 bytes a
+nearly tight row, which then stores its own vertex and target. Estimates, not measurements. A 141 GB card is one
+H200~\cite{H200}.}
+\label{tab:capacity}
+\end{table}
+
+\subsection{Regenerating rows}\label{sec:regen}
+
+A row is determined by its source vertex and one letter. Its target is $(b,c,\sigma(k,c),\sigma(k',c))$, two
+table look-ups away. Only the \emph{number} of the target needs work, because the arrays are indexed by vertex
+number. A minimal perfect hash function maps the $V$ keys to $0,\dots,V-1$. The construction of Limasset and
+others takes about $3.7$ bits a key and was tested on up to $10^{12}$ keys~\cite{BBHash}. Rows whose target was
+trimmed are recognized by the letter mask.
+
+This is an old exchange of space for time. Genome assemblers keep the nodes of a de Bruijn graph and recompute
+its edges. A few bits a node suffice, and at least $3.24$ are necessary for such a
+structure~\cite{ChikhiDBG}. Model checkers compress state vectors and regenerate transitions~\cite{Laarman}. The
+endgame databases of checkers store one value for each position and regenerate the moves~\cite{Checkers}. The
+repository's independent checker already regenerates its edges. Only the solver does not.
+
+\paragraph{Cost in time.} The stored-target kernel handles about $1.5\cdot10^{10}$ rows a second on a V100. A
+regenerated row needs about five random reads instead of one. We guess a factor of 3 to 6, and Z.1 measures it.
+Full sweeps are rare in the \code{ROWGEN} scheme: the solver works on nearly tight rows and looks at all
+rows a few times. For $4.65\cdot10^9$ rows a look would take one to two seconds on a V100, so the slowdown hardly
+shows. It would show in a solver that sweeps all rows every time.
+
+\subsection{Multipliers as a function of the vertices}
+
+One can go further and store no multipliers at all. Write the program as $\min\eta$ subject to $r_e(u)\le0$ on every
+row $e$, where $u$ collects all unknowns, $\eta$ included, and $r_e$ is affine. For $\rho>0$ minimize the smooth function
+\begin{equation}\label{eq:quad}
+\Phi_\rho(u)=\eta+\frac1{2\rho}\sum_es_e\,\max(r_e(u),0)^2 ,\qquad f_e=\frac{s_e}{\rho}\max(r_e(u),0),
+\end{equation}
+with fixed weights $s_e>0$. The multiplier $f_e$ is computed when the row is visited, used, and forgotten.
+
+\begin{proposition}[row-free multipliers; after Mangasarian and Meyer]\label{prop:quad}
+There is $\rho_0>0$ such that for $0<\rho\le\rho_0$ the numbers $f_e$ at a minimizer of $\Phi_\rho$ form an optimal fake
+of the original program, namely the one with least $\sum_ef_e^2/s_e$. At any $u$, raising $\eta$ by
+$\max_er_e(u)$ gives a valid certificate.
+\end{proposition}
+
+The first part is the theorem that a small quadratic term does not change which linear optimum is
+found~\cite{MangasarianMeyer}. The solver then needs only column vectors. Its weakness is conditioning: $\rho_0$ may be
+small. The present method, restarted Halpern iteration~\cite{LuYang}, converges linearly in the end. So
+\cref{eq:quad} is a tool for the first phase, when all rows matter and accuracy does not.
+
+\subsection{Pressure: the program at positive temperature}\label{sec:pressure}
+
+There is a second row-free form with better structure. For fixed tables $u=(\varphi,c,\Theta)$ let $w_u(e)$ be the
+part of~\cref{eq:edge} without $h$ and $\eta$. The best $\eta$ is the largest mean of $w_u$ over a cycle. Replace this
+maximum by a spectral radius. For $\varepsilon>0$ let
+\[
+L_u(s,t)=\sum_{e:s\to t}e^{w_u(e)/\varepsilon},\qquad P_\varepsilon(u)=\varepsilon\log\rho(L_u),
+\]
+where $\rho$ is the spectral radius and we assume that $\Pp$ is strongly connected. In statistical mechanics
+$P_\varepsilon$ is a \emph{pressure} and $\varepsilon$ a temperature. The limit $\varepsilon\to0$ is ergodic
+optimization~\cite{Jenkinson,Bremont}.
+
+\begin{theorem}[the program at positive temperature; proved here]\label{thm:pressure}
+Let $\eta^*$ be the value of the program and $D$ the largest out-degree.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Every positive vector is a certificate.} For all $u$ and all $r>0$ on vertices, the potential
+$h=\varepsilon\log r$ satisfies~\cref{eq:edge} with $\eta=\varepsilon\log\max_s(L_ur)(s)/r(s)$.
+\item $P_\varepsilon$ is convex in $u$, and $\eta^*\le\inf_uP_\varepsilon(u)\le\eta^*+\varepsilon\log D$.
+\item \emph{Duality.} $\inf_uP_\varepsilon(u)=\max_f\big(v(f)+\varepsilon H(f)\big)$ over all normalized fakes. Here
+$H(f)=-\sum_ef_e\log(f_e/f_{s(e)})$ is the entropy per column, and $f_s$ is the outflow of~$s$. If the infimum is
+attained, the maximizing fake is unique.
+\item \emph{Gradient.} Let $r$ and $l$ be the right and left Perron vectors of $L_u$, scaled so that
+$\sum_sl(s)r(s)=1/\rho$. For fixed $u$ the maximizer is $f_e=l(s)\,e^{w_u(e)/\varepsilon}\,r(t)$ on $e:s\to t$. The
+derivative of $P_\varepsilon$ in the direction of a table entry is the imbalance of $f$ at that entry.
+\item As $\varepsilon\to0$, every limit of optimal $f$ in (iii) is an optimal fake of the original program, with the
+largest entropy among all optimal fakes.
+\end{enumerate}
+\end{theorem}
+
+Convexity is Kingman's theorem~\cite{Kingman}. Part (i) is the Collatz--Wielandt bound. We point out three uses.
+\begin{itemize}
+\item \emph{Memory.} Two numbers per vertex, $l$ and $r$, replace all multipliers. Together with \cref{sec:regen}
+nothing is stored per row.
+\item \emph{Bounds at any time.} Points of the present solver violate rows, and a bound needs a separate search for
+potentials. Here every iterate carries its own.
+\item \emph{A canonical dual.} At $\eta=0$ the optimal fake is far from unique. This is why merging states
+after closing failed. The fake of (v) spreads as much as possible. It is the right measure for deciding which
+memory is unused (\cref{sec:merge}).
+\end{itemize}
+
+The method is not for the last digits. An error of $10^{-4}$ needs $\varepsilon\approx3\cdot10^{-5}$, since
+$\log D\approx3.5$. Smoothing methods then need many iterations. We suggest it for the start on a new window
+set, where the present solver was slow, and as the source of the dual for merging.
+
+\subsection{Order: automata that compress well}\label{sec:order}
+
+A further gain is possible if the states carry an order. Sort left-infinite words by their last letter, then the
+one before, and so on. Suppose every state is an \emph{interval} of this order: a set of pasts with no gaps.
+
+\begin{proposition}[order-preserving skeletons; proved here]\label{prop:order}
+Let $\Sk$ be a definite skeleton whose states are intervals, numbered in order. Then for every letter $g$ the map
+$k\mapsto\sigma(k,g)$ is non-decreasing. Sort the vertices by $(a,b,k)$ and then by $k'$. For fixed $(a,b,k)$ and a fixed
+column $c$, the numbers of the targets are non-decreasing in $k'$.
+\end{proposition}
+
+So the targets form increasing runs. They can be stored as differences in a few bits, or generated by merging
+sorted lists without any hashing, and memory is read in order. These are the automata behind compressed text
+indexes, called \emph{Wheeler graphs}~\cite{Wheeler}. In data compression they are \emph{context
+trees}~\cite{Rissanen}. The present splits ignore the order: they divide the pasts of a state by the sign of a
+defect. A split at the best cut point of the interval would keep it. Whether that costs many more states is an
+experiment on a small set (J.4). Folding by the vertical flip would have to respect the order, or be given up.
+
+\subsection{Other exchanges of space for time}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\linewidth}>{\raggedright\arraybackslash}p{0.58\linewidth}@{}}
+\toprule
+idea & judgment\\
+\midrule
+Stream rows from main memory (\code{BIG=1}) & built; superseded if rows are regenerated\\
+\addlinespace
+Store $h$ only on a set of vertices that meets every cycle, and recompute the rest & sound. If states know $n$ letters,
+the ``minimizer'' rule~\cite{Minimizers} gives a set with a share of about $2/(n+1)$. At $n=5$ that is a factor of 3
+in $h$ alone, for much more work\\
+\addlinespace
+Fine memory on one row pair, coarse on the other & tested, useless: $0.0109$ instead of $0.0036$\\
+\addlinespace
+Sum of certificates from smaller automata & tested, keeps $2\,\%$ of the gain\\
+\addlinespace
+Bounds in place of exact ties for states with short memory & tested, no gain: the fake moves there\\
+\addlinespace
+Half precision for multipliers & possible for nearly tight rows; a factor below 2\\
+\bottomrule
+\end{tabular}
+\caption{Ideas that we do not recommend now.}
+\label{tab:others}
+\end{table}
+
+The three negative results in \cref{tab:others} have one cause. The program needs the memory of both row pairs \emph{jointly}. So
+the vertex, a pair of states, cannot be split up. It can only be stored more cheaply.
+
+% =====================================================================
+\section{Fewer rows}\label{sec:fewer}
+
+\subsection{Merge with the right dual}\label{sec:merge}
+
+Merging states whose memory the dual does not use saved about $30\,\%$ of the rows while $\eta$ was positive. At
+$\eta=0$ it broke the certificate, even for states that carried almost no weight. The merging rule weighs the
+spread of $\varphi$ by the mass of one optimal fake. When there are many optimal fakes, that mass depends on where the
+solver stopped.
+
+We suggest repeating the decision with the fake of \cref{thm:pressure}(v), at a small $\varepsilon$ on the closed
+table. A state that is unused by the fake of largest entropy is a better candidate. The test exists already: the
+closed table for the 182 classes, where three merging passes kept the value and eight did not (J.1). The gain
+matters twice, because a smaller closed table also shortens the Lean check.
+
+\subsection{Coarse rows for rare windows}
+
+A table that needs $3.3\cdot10^8$ rows on $13\,881$ windows needs $4.6\cdot10^9$ on all of them. Most added rows
+read windows that no good fake uses. They could share coarse inequalities.
+
+\begin{proposition}[two tiers; proved here]\label{prop:tiers}
+Let $\pi$ map the states of $\Sk$ to those of a smaller skeleton $\hat\Sk$, compatibly with transitions. Let
+$\W=T\cup B$. Suppose that
+\begin{enumerate}[label=(\alph*)]
+\item \cref{eq:edge} holds on all rows of $\Pp(\Sk,\W)$ that read $T$;
+\item $l(\pi k,g)\le\varphi(k,g)\le u(\pi k,g)$ for all states and letters;
+\item $\hat h_1(\pi s)\le h(s)\le\hat h_2(\pi s)$ for all vertices;
+\item every row $\hat s\to\hat t$ of $\Pp(\hat\Sk,\W)$ that reads $B$ satisfies~\cref{eq:edge} with $u$, $l$,
+$\hat h_2(\hat t)$ and $\hat h_1(\hat s)$ in place of $\varphi(\text{upper})$, $\varphi(\text{lower})$, $h(t)$ and $h(s)$.
+\end{enumerate}
+Then \cref{eq:edge} holds on all rows of $\Pp(\Sk,\W)$.
+\end{proposition}
+
+The rows are then those of $T$, a few per vertex and state, and those of the small skeleton on $B$. The set $B$
+starts as the windows without mass and shrinks: a window whose coarse row gets a multiplier moves to $T$. The
+warning is the failed bounds for ties (\cref{tab:others}), which had the same form. There the relaxed states
+carried much of the mass. Here the relaxed windows carry none at the start, but the fake may move. We rate it
+below the defect program, with a cheap test (J.2).
+
+\subsection{Rotated blocks for every period}
+
+The coupling of $3\times4$ blocks to their rotations was strong for period two with little memory. It has not been
+tried with grown tables, or for every period. It uses the geometry of the square and is independent of the tie in
+time. One run on \code{near90} at a few million rows would show whether it still pays (J.3).
+
+% =====================================================================
+\section{Certificates and Lean}\label{sec:lean}
+
+\paragraph{Period two first.} Units \code{288a}--\code{288f} would turn the period-two certificate into a theorem.
+Everything in \cref{sec:defects} builds on it. Nothing else in this note should delay it.
+
+\paragraph{Size for every period.} The repository estimates about 340 core-hours for the vertex checks of the
+$2.3\cdot10^9$ period-two edges, and about 630 for the $8.3\cdot10^8$ edges of the bound $0.502771$, which carry a
+tie. A certificate with $4.65\cdot10^9$ rows has about $9.5\cdot10^9$ edges. The two rates give between $1\,400$ and
+$7\,200$ core-hours. That is feasible on a cluster. But the source would be about 80~GB, at the present 7~GB per
+$8.3\cdot10^8$ edges. Three savings are available.
+\begin{enumerate}
+\item \emph{Fold by the vertical flip.} The checker for every period visits all vertices, because the old folded
+checker also used the exchange of generations. A version that folds only the flip halves everything.
+\item \emph{Reuse the sea.} If the sea keeps the period-two tables (\cref{prop:definite}), its edge checks are the
+modules of the period-two export. Only rows near defects are new.
+\item \emph{A theorem at every stage.} \Cref{thm:price} and the slope give statements of a new kind. For example,
+density $\le\frac12+\frac\lambda2\,\delta$ for every oscillator, where $\delta$ is its defect frequency. Such a theorem
+is worth formalizing even before $\lambda=0$.
+\end{enumerate}
+
+\paragraph{What to trust.} The kernel check is the standard set by this project, and we would keep it. Larger
+computations have been handled in Lean by formalizing the reduction and leaving the raw case check to a separate
+program~\cite{Hexagon}. If the all-period certificate becomes too large, that division is the honest fallback.
+It must then be stated as such.
+
+% =====================================================================
+\section{Conjectures and questions}\label{sec:conj}
+
+\Cref{conj:peierls}, the Peierls inequality in time, is the central conjecture. We add the following.
+
+\begin{question}[two generations]\label{q:gap}
+Is $v_2=0$? That is, can a translation-invariant measure $\mu$ have density above $\frac12$ if it agrees with its image
+under $F$ on every three consecutive rows, and its windows $(x,F(x))$ are as frequent as their rotations?
+\end{question}
+
+\begin{conjecture}[strong density conjecture]\label{conj:strong}
+$\cs=\frac12$: no measure invariant under translations and $F$ has density above $\frac12$.
+\end{conjecture}
+
+This implies the density conjecture. \Cref{conj:peierls} implies it in turn.
+
+\begin{conjecture}[finite closure for every period]\label{conj:closure}
+There are a number of generations $n$, a definite skeleton and a tie of finite width for which the program on all
+windows has value~$0$.
+\end{conjecture}
+
+This implies \cref{conj:strong}. The evidence is indirect: period two closed at finite memory, and so did
+both all-period sectors. By \cref{thm:dilute} and \cref{conj:peierls}, only dilute defects could prevent it. The same gap
+as in \SG{conj.~5.6} remains: one must exclude that excess escapes vertically from a dilute defect.
+
+% =====================================================================
+\section{Plan}\label{sec:plan}
+
+{\small
+\begin{longtable}{@{}p{0.045\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.265\linewidth}@{}}
+\caption{Work items. Costs are estimates from comparable units.}\label{tab:plan}\\
+\toprule
+item & what & cost & decision\\
+\midrule
+\endfirsthead
+\toprule
+item & what & cost & decision\\
+\midrule
+\endhead
+\multicolumn{4}{@{}l}{\textbf{L: Lean}}\\
+L.1 & Units \code{288a}--\code{288f}: period two & queued, $\approx7$ h on 48 cores & period-two theorem\\
+L.2 & Units \code{293}, \code{294a}--\code{h}: density $\le0.502771$ & queued & new bound for every oscillator\\
+L.3 & Checker for every period that folds the vertical flip & one proof & before any export above $10^9$ edges\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{A: audits (local, about a day)}}\\
+A.1 & Defect frequency and excess of all $1\,911\,264$ torus cycles; largest ratio of excess to defects & hours & a density-$\frac12$ cycle with defects refutes \cref{conj:peierls}\\
+A.2 & Exact value of the two-generation problem on cylinders of circumference 7 and 8, tie on three rows & extend the existing exact program & above $\frac12$: a tie on three rows is too weak by itself, and \cref{q:gap} is urgent\\
+A.3 & Is the closed period-two table definite? If not, close period two again with the all-period settings & seconds; then one GPU day & gives the base for P.1\\
+A.4 & Rows of that table on all windows, with and without marks & minutes & input for P and Z\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{P: price of defects}}\\
+P.1 & Marked strips with defect marks, at most two per block. Count rows on \code{near90}, \code{m99} & small & stop if the count on \code{near90} exceeds $5\cdot10^7$\\
+P.2 & Add the tie~\cref{eq:pairtie}, $w=3$, then 4. Close \code{near90}, then \code{m99} & GPU hours & go on if \code{m99} closes with less than $2.6\cdot10^8$ rows\\
+P.3 & Slope~\cref{eq:slope} in the loop; splits only at defects; frozen and free sea & as P.2 & replaces $\eta$ as measure of progress\\
+P.4 & \Cref{thm:price} or a slope certificate in Lean & after L.1 & first theorem on defects\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Z: memory}}\\
+Z.1 & Regenerate targets with a perfect hash; measure time per row on the 182 classes and at $5\cdot10^8$ rows & some days of code & keep if a full look costs at most 6 times today's\\
+Z.2 & \code{ROWGEN} on regenerated rows; no per-row arrays except for nearly tight rows & after Z.1 & check: same values on the closed period-two table\\
+Z.3 & Row-free first phase~\cref{eq:quad} & small change of the kernel & keep if it reaches $10^{-3}$ on a new window set sooner than today's start\\
+Z.4 & Pressure solver: $l$, $r$, tables; $\varepsilon$ from $10^{-2}$ to $10^{-4}$ & new kernel & as Z.3; also feeds J.1\\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{J: fewer rows}}\\
+J.1 & Merge the closed tables of the 182 and 379 classes with the canonical dual & after Z.4 & adopt if eight passes keep value 0\\
+J.2 & Two tiers on $18\,899$ windows, $T=$ the $13\,881$ closed ones & small & adopt if within $20\,\%$ of the full value at half the rows\\
+J.3 & Rotated $3\times4$ blocks on \code{near90} & small & adopt if it saves $30\,\%$ of the rows\\
+J.4 & Splits that keep the order, on the 182 classes & small & adopt if at most $1.5$ times the rows\\
+\bottomrule
+\end{longtable}
+}
+
+\subsection{Order}
+
+\begin{enumerate}
+\item \emph{Now.} L.1 and L.2 in the queue. Meanwhile A.1 to A.4, which need no GPU.
+\item \emph{First code.} P.1, because the marked strips exist, and Z.1, because everything large needs it.
+\item \emph{Decision after P.2.} If the third generation halves the rows of \code{m99}, the main loop becomes
+\cref{alg:price}. If not, keep two generations with the $3\times6$ tie, and let Z.2 carry it to $10^{10}$ rows.
+\item \emph{All windows.} Start only with Z.2 in place. Watch the slope. Stop if three rounds lower it by less than
+$5\,\%$ for $15\,\%$ more rows.
+\end{enumerate}
+We would not queue unit \code{292} as a way to zero. As a measurement of the $3\times6$ tie on all windows it is
+useful, if a card is free.
+
+\subsection{What would change our mind}
+
+\begin{itemize}
+\item \emph{An oscillator of density $\frac12$ with defects (A.1).} Then defects can be free. Its windows
+join the background, and the price of a defect is replaced by the price of the remaining windows.
+\item \emph{A gap for two generations (\cref{q:gap}).} Then the third generation is not an option but a necessity.
+\item \emph{The marked count explodes (P.1).} Then marks should be limited to one per block. The repository's small tests
+suggest that one mark closes smaller sets only.
+\item \emph{A slope that stays positive while rows grow tenfold.} Then decode the fake near a single defect and try
+to realize it on a torus, by the methods already used for period two. A real one would refute the conjecture.
+\end{itemize}
+
+\section{Conclusion}
+
+Period two was closed by growing memory where the dual asked for it. For every period, the same loop spends most of its
+memory on proving period two again, and ties the generations together in a way that disturbs the solved part. A mark for
+$F(F(x))\ne x$ separates the two tasks. It also makes the program converge to the right limit, if enough
+generations are used. On the side of the machine, the inequality is the wrong thing to store. Vertices suffice,
+and that moves the limit of one card from under $10^{10}$ to several times $10^{10}$ inequalities. Neither step is
+sure to be enough. Both can be tested in days on problems whose answers are known.
+
+% =====================================================================
+
+\appendix
+\section{Proofs}\label{sec:proofs}
+
+\begin{proof}[Proof of \cref{thm:thin}]
+(i) Let $\nu\in\Vn_n$. By vertical balance, the upper and the lower row pair have the same law. Let $K$ be the
+conditional law of the third row given the first two, in all generations and columns. The Markov chain of rows with
+kernel $K$ is stationary, and any three consecutive rows have law $\nu$. The law $\nu$ is invariant under column
+shifts and conditional laws are unique almost surely, so $K$ commutes with these shifts. Hence the chain defines a
+translation-invariant law on $n$ planar configurations $X_0,\dots,X_{n-1}$. Every row is the middle row of a strip,
+so $X_{t+1}=F(X_t)$ everywhere. Let $\mu$ be the law of $X_0$. It inherits the tie in time and the coupling. The
+mean excess is $\mu(x_0=1)+\mu(F(x)_0=1)-1=2\mu(x_0=1)-1$, because the tie gives both generations the same density.
+Conversely, a measure $\mu$ with these properties gives an element of $\Vn_n$ by restriction to three rows.
+
+(ii) Restriction to the first $n$ generations maps $\Vn_{n+1}$ to $\Vn_n$ and keeps the mean excess. So
+$v_{n+1}\le v_n$. Take a measure invariant under translations and $F$, with the largest density. Its average over the
+square's symmetries is again invariant, has the same density, and has both properties in (i) for every $n$. So
+$v_n\ge2\cs-1$. For the other bound let $\nu_n$ attain $v_n$. A diagonal argument gives a subsequence whose
+restrictions to the first $m$ generations converge, for every $m$. The limits are consistent. They define a law
+$\nu_\infty$ on strips with generations $t\ge0$, which is invariant under the shift of time and vertically balanced.
+Extend it to all $t\in\Z$, which is possible in exactly one way because of the time invariance. Vertical balance
+persists. Now stack rows as in (i). The conditional law $K$ commutes with the column shift and with the invertible
+time shift. So the stacked law is invariant under both, and $X_{t+1}=F(X_t)$. The law $\mu$ of $X_0$ is invariant
+under translations and under $F$, with $2\mu(x_0=1)-1=\lim_nv_n$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:height}]
+The values of $x,F(x),\dots,F^{n-2}(x)$ on three rows are functions of $x$ on $3+2(n-2)=2n-1$ rows. The same function
+of $F(x)$ gives $F(x),\dots,F^{n-1}(x)$. If $x$ and $F(x)$ have the same law on $2n-1$ rows, so do the two images.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:pairtie}]
+(i) Let $g_t$ be the value of $\Theta$ on the block of $(F^t(x),F^{t+1}(x))$. Then $\tau_\Theta$ at generation $t$ is
+$g_t-g_{t+1}$, and $g_{t+p}=g_t$. If $\Theta(x,y)=\Theta_1(x)$, then $\tau_\Theta=\Theta_1(x)-\Theta_1(y)$.
+(ii) Without a defect in the block, $z=x$ there, so $\tau_\Theta=\Theta(x,y)-\Theta(y,x)=0$. (iii) follows from (ii).
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:definite}]
+Let $\Sk$ have memory $L$, and let $\gamma$ be a cycle of $\Pp(\Sk,\W)$ that reads only windows of $T$. Fix a vertex
+$(a,b,k,k')$ on $\gamma$. Follow $\gamma$ backwards for $L+2$ columns, going around as often as needed. Read
+the strip word of these columns from the start of the automaton. All its windows are in $T$. After the last column
+both runs have read at least $L$ letters, so their states depend only on the last $L$ letters. They are $k$ and $k'$.
+So the vertex is reachable in $\Pp(\Sk,T)$, and with it all of $\gamma$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:price}]
+Let $x$ have period $p$. Put $X_t=F^t(x)$. Call a pair (cell $u$, generation $t$) \emph{clean} if no cell of the square
+of radius $M$ around $u$ is a time defect of $X_t$. At most $(2M+1)^2$ unclean pairs belong to one defect. So the
+frequency of unclean pairs is at most $(2M+1)^2\delta$.
+
+\emph{Clean cells read the certificate.} Let $u=(i,j)$ be clean at $t$. A window of $(X_t,X_{t+1})$ is in $\Wt$ when its
+$3\times3$ block contains no defect. So all windows centred in the square of radius $M-1$ are in $\Wt$. Consider
+the last $L+m$ columns before $j+1$. A rejected word there would have width at most $m$ and no continuation by $n$ rows
+in $\Wt$. But the rows of the configuration continue it. So both runs on row $i$'s strip have read at least $L$
+letters since any rejection. Their states depend only on the last $L$ letters. Reading these columns from the start
+gives a path in $\Pp(\Sk,\Wt)$ that ends in the same vertex. Hence~\cref{eq:edge} holds at $u$ with $\eta=0$ and
+without tie.
+
+\emph{Summation.} Take a large box and sum over its clean pairs, all $t$, and the eight images of $x$ under the
+symmetries of the square. The clean set is mapped to the clean set of the image.
+\begin{itemize}
+\item The $h$-terms telescope along each maximal run of clean cells in a row. What remains is at most
+$2\|h\|_\infty$ per run. Each run ends next to an unclean cell or at the edge of the box.
+\item The state of a run is a function of the last $L$ letters of its row pair. So a row pair that borders two clean
+cells of one column contributes the same value of $\varphi$ twice, with opposite signs. If only one of the two cells
+is clean, the remainder is at most $\|\varphi\|_\infty$. There are at most two such cases for each unclean cell.
+\item At a clean pair $(u,t)$, the window at $(u,t+1)$ is the exchanged one. The function $c$ sums to zero over the
+sixteen images of a window under the square and the exchange. So the sum over the eight images of
+$c$ at $(u,t)$ and at $(u,t+1)$ vanishes. Replacing the sum over clean $(u,t)$ by the average of these two costs at
+most $\|c\|_\infty$ for each pair with $(u,t)$ clean and $(u,t-1)$ unclean, or the reverse. There are at most twice as many
+of these as unclean pairs.
+\end{itemize}
+Unclean cells have excess at most 1. Altogether the mean excess is at most $C\delta$, plus a boundary term that vanishes
+as the box grows. With~\cref{eq:excess} this is the claim.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:dilute}]
+Suppose the claim fails for some $\varepsilon$. Then for every $N\ge3$ there is a fake $f_N$ of a program with at least
+$N$ generations, memory $N$ and tie width $N$, with defect frequency at least $\varepsilon$ and value above
+$-\beta\varepsilon/2$. As in the proof of \cref{thm:thin}, a subsequence converges to a law on strips with all
+generations that is vertically balanced and invariant in time, because the balance and the tie hold for all words of
+length at most $N$. Stacking gives a measure $\mu$ invariant under translations and $F$. The excess and the event
+``defect at the middle cell'' depend on finitely many cells. So $2\mu(x_0=1)-1\ge-\beta\varepsilon/2$ and the defect
+frequency of $\mu$ is at least $\varepsilon$. This contradicts \cref{conj:peierls}.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:quad}]
+The function $\Phi_\rho$ is convex and piecewise quadratic, and it is bounded below since the program has a fake. So it
+has a minimizer. Setting its gradient to zero says that $f$ satisfies the equations of a fake. The derivative
+in $\eta$ gives total weight~1. By duality $f$ maximizes $v(f)-\frac\rho2\sum_ef_e^2/s_e$ over fakes. By
+\cite{MangasarianMeyer} the maximizer of a linear program with a sufficiently small strictly concave quadratic
+term is the solution of the linear program with the largest value of that term. The last statement holds because every
+$r_e$ contains $-\eta$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:pressure}]
+(i) Let $M=\max_s(L_ur)(s)/r(s)$. For an edge $e:s\to t$ we have $e^{w_u(e)/\varepsilon}r(t)\le(L_ur)(s)\le Mr(s)$. Take
+logarithms and multiply by $\varepsilon$.
+
+(iii) and (iv) Let $f$ be a normalized circulation with outflows $f_s$, and put $p_e=f_e/f_{s(e)}$. Let $r$ be the right
+Perron vector and $\rho$ the spectral radius. Since $f$ is a circulation,
+$\sum_ef_e\log(r(t)/r(s))=0$. By Jensen's inequality,
+\[
+\frac1\varepsilon\sum_ef_ew_u(e)+H(f)=\sum_ef_e\log\frac{e^{w_u(e)/\varepsilon}r(t)}{p_e\,r(s)}
+\le\sum_sf_s\log\sum_{e:s\to\cdot}\frac{e^{w_u(e)/\varepsilon}r(t)}{r(s)}=\log\rho ,
+\]
+with equality exactly for $p_e=e^{w_u(e)/\varepsilon}r(t)/(\rho r(s))$. The stationary law of this chain is
+$\rho\,l(s)r(s)$, which gives the formula in (iv). So $P_\varepsilon(u)$ is the maximum of
+$\sum_ef_ew_u(e)+\varepsilon H(f)$ over normalized circulations. The maximizer is unique, so $P_\varepsilon$ is
+differentiable with the stated gradient. For (iii), the expression is linear in $u$, and concave and continuous in $f$
+on a compact convex set. By the minimax theorem the infimum over $u$ and the maximum over $f$ may be exchanged. The
+infimum over $u$ is $-\infty$ unless $f$ satisfies the balance equations, that is, unless $f$ is a fake. If $u$ attains
+the infimum, every optimal fake also attains the maximum for this fixed $u$, which has only one maximizer.
+
+(ii) A maximum of linear functions of $u$ is convex. Since $0\le H(f)\le\log D$, the bounds follow from (iii) and
+from $\eta^*=\max_fv(f)$.
+
+(v) Let $f_\varepsilon$ be optimal in (iii) and $g$ any optimal fake of the original program. Then
+$v(f_\varepsilon)+\varepsilon H(f_\varepsilon)\ge\eta^*+\varepsilon H(g)$ and $v(f_\varepsilon)\le\eta^*$. So
+$H(f_\varepsilon)\ge H(g)$ and $v(f_\varepsilon)\ge\eta^*-\varepsilon\log D$. The entropy $H$ is continuous. So a limit
+$f_0$ has $v(f_0)=\eta^*$ and $H(f_0)\ge H(g)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:order}]
+If the state $k$ is an interval of pasts, then $\sigma(k,g)$ contains all pasts $ug$ with $u\in k$. Let $k<k_1$ be two
+states, so $u<u_1$ for all $u\in k$, $u_1\in k_1$. The words $ug$ and $u_1g$ have the same last letter, so $ug<u_1g$.
+States are disjoint intervals numbered in order. Hence $\sigma(k,g)\le\sigma(k_1,g)$. For fixed $(a,b,k)$ and $c$, the
+first three entries of the target are fixed and the fourth is $\sigma(k',c)$, which is non-decreasing in $k'$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:tiers}]
+Only rows $s\to t$ that read $B$ need an argument. Such a row lies over a row $\pi s\to\pi t$ of $\Pp(\hat\Sk,\W)$ with
+the same window and tie. By (b) and (c) its left side is at most the left side of the inequality in (d).
+\end{proof}
+
+
+% =====================================================================
+\begin{thebibliography}{99}\small
+
+\bibitem{Bremont}
+J.~Br\'emont, On the behaviour of Gibbs measures at temperature zero, \emph{Nonlinearity} \textbf{16} (2003),
+419--426.
+
+\bibitem{ChikhiDBG}
+R.~Chikhi, A.~Limasset, S.~Jackman, J.~T. Simpson and P.~Medvedev, On the representation of de Bruijn graphs,
+\emph{J.~Comput. Biol.} \textbf{22} (2015), no.~5, 336--352. \arxiv{1401.5383}.
+
+\bibitem{Elkies}
+N.~D. Elkies, The still-life density problem and its generalizations, in \emph{Voronoi's Impact on Modern
+Science, Book~I}, Inst. Math., Kyiv, 1998, 228--253; \arxiv{math/9905194}.
+
+\bibitem{Wheeler}
+T.~Gagie, G.~Manzini and J.~Sir\'en, Wheeler graphs: a framework for BWT-based data structures, \emph{Theoret. Comput.
+Sci.} \textbf{698} (2017), 67--78. \doi{10.1016/j.tcs.2017.06.016}.
+
+\bibitem{Jenkinson}
+O.~Jenkinson, Ergodic optimization in dynamical systems, \emph{Ergodic Theory Dynam. Systems} \textbf{39} (2019),
+2593--2618. \doi{10.1017/etds.2017.142}; \arxiv{1712.02307}.
+
+\bibitem{Kingman}
+J.~F.~C. Kingman, A convexity property of positive matrices, \emph{Quart. J. Math. Oxford Ser.~(2)} \textbf{12}
+(1961), 283--284. \doi{10.1093/qmath/12.1.283}.
+
+\bibitem{Laarman}
+A.~Laarman, J.~van de Pol and M.~Weber, Parallel recursive state compression for free, in \emph{Model Checking
+Software (SPIN 2011)}, Lecture Notes in Comput. Sci. \textbf{6823}, 38--56. \arxiv{1104.3119}.
+
+\bibitem{BBHash}
+A.~Limasset, G.~Rizk, R.~Chikhi and P.~Peterlongo, Fast and scalable minimal perfect hashing for massive key sets, in
+\emph{16th International Symposium on Experimental Algorithms (SEA 2017)}, LIPIcs \textbf{75}, 25:1--25:16.
+\doi{10.4230/LIPIcs.SEA.2017.25}.
+
+\bibitem{LuYang}
+H.~Lu and J.~Yang, Restarted Halpern PDHG for linear programming, preprint, 2024. \arxiv{2407.16144}.
+
+\bibitem{MangasarianMeyer}
+O.~L. Mangasarian and R.~R. Meyer, Nonlinear perturbation of linear programs, \emph{SIAM J.~Control Optim.}
+\textbf{17} (1979), 745--752. \doi{10.1137/0317052}.
+
+\bibitem{GoLDC}
+maomlab, \emph{game\_of\_life\_density\_conjecture}, GitHub repository, branch \code{state-splitting-bnd5}, commit
+\code{a454d7c} (27 December 2026), \url{https://github.com/maomlab/game_of_life_density_conjecture}.
+
+\bibitem{H200}
+NVIDIA Corporation, NVIDIA H200 GPU: specifications (H200 SXM and H200 NVL: 141\,GB HBM3e, 4.8\,TB/s),
+\url{https://www.nvidia.com/en-us/data-center/h200/}, accessed 5 December 2026.
+
+\bibitem{SG}
+M.~J. O'Meara, The sea and the gas: what still blocks the period-two density conjecture, and a programme of
+additive certificates to close it, guidance note, 21 December 2026; in~\cite{GoLDC},
+\code{paper/period2\_10\_sea\_gas\_roadmap/}.
+
+\bibitem{PerlesRabinShamir}
+M.~Perles, M.~O. Rabin and E.~Shamir, The theory of definite automata, \emph{IEEE Trans. Electron. Comput.}
+\textbf{EC-12} (1963), no.~3, 233--243. \doi{10.1109/PGEC.1963.263534}.
+
+\bibitem{Rissanen}
+J.~Rissanen, A universal data compression system, \emph{IEEE Trans. Inform. Theory} \textbf{29} (1983), no.~5,
+656--664. \doi{10.1109/TIT.1983.1056741}.
+
+\bibitem{Minimizers}
+M.~Roberts, W.~Hayes, B.~R. Hunt, S.~M. Mount and J.~A. Yorke, Reducing storage requirements for biological sequence
+comparison, \emph{Bioinformatics} \textbf{20} (2004), no.~18, 3363--3369. \doi{10.1093/bioinformatics/bth408}.
+
+\bibitem{Checkers}
+J.~Schaeffer, N.~Burch, Y.~Bj\"ornsson, A.~Kishimoto, M.~M\"uller, R.~Lake, P.~Lu and S.~Sutphen, Checkers is solved,
+\emph{Science} \textbf{317} (2007), 1518--1522. \doi{10.1126/science.1144079}.
+
+\bibitem{Hexagon}
+B.~Subercaseaux, W.~Nawrocki, J.~Gallicchio, C.~Codel, M.~Carneiro and M.~J.~H. Heule, Formal verification of the empty
+hexagon number, in \emph{15th International Conference on Interactive Theorem Proving (ITP 2024)}, LIPIcs \textbf{309},
+35:1--35:19. \doi{10.4230/LIPIcs.ITP.2024.35}; \arxiv{2403.17370}.
+
+\end{thebibliography}
+
+\end{document}

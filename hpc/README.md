@@ -10,7 +10,7 @@ up, run, and bring results back starts at "One-time setup".
 
 ## Current status (2026-12-25)
 
-`ROADMAP.md` section 6 has the table of current units and what each decides (`193`-`272`); item 14 of its section 5 is
+`ROADMAP.md` section 7 has the current units; the table below 2026-12-27 is in section 6 of `docs/archive/ROADMAP_2026-12-09_to_2026-12-27.md`: it has the table of units and what each decides (`193`-`272`); item 14 of its section 5 is
 the plan they serve. New unit options since `198`:
 
 * kind `strip-coupled-eta`: `SEA_CLASSES=T.json` (value of the background T inside the product of `BASE_CLASSES`),

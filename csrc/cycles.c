@@ -5,6 +5,9 @@
    period-2 cycle with a phase above 1/2 (P2PHASE) and every cycle with a phase above 3/4
    (PHASE34).  With DUMP_HALF=1 in the environment, prints every cycle of average density
    exactly 1/2 (HALF lines), for use as defect backgrounds.
+   With DEFECTS=1 (2026-12-27): one more line per lattice about time defects, the cells where F(F(x)) != x ([AP] A.1): the
+   number of cycles with defects, those of density exactly 1/2 among them (HALFDEF lines give each), and the cycle with
+   defects whose ratio (2 pop - p N) / defects is largest; minus that ratio is the best beta of the Peierls inequality in time.
    usage: cycles a b s */
 #include <stdio.h>
 #include <stdlib.h>
@@ -88,6 +91,7 @@ int main(int argc, char **argv) {
     uint64_t bavg[PMAX + 1]; int bavgph[PMAX + 1], bph[PMAX + 1]; uint64_t bphavg[PMAX + 1];
     uint32_t bavgx[PMAX + 1], bphx[PMAX + 1];
     for (int k = 0; k <= PMAX; k++) { bavg[k] = 0; bavgph[k] = -1; bph[k] = -1; bphavg[k] = 0; }
+    int dodef = getenv("DEFECTS") != NULL; uint64_t ndef = 0, nhalfdef = 0, rp = 0, rd = 1; int64_t rn = -((int64_t)1 << 40); uint32_t rx = 0;
     uint64_t ncyc = 0, nhalf = 0, nhalfosc = 0, ncycstates = 0;
     for (uint64_t x0 = 0; x0 < NS; x0++) {
         if (col[x0]) continue;
@@ -101,14 +105,21 @@ int main(int argc, char **argv) {
         }
         if (col[x] == 1) {   /* new cycle through x */
             uint64_t p = 0, pop = 0; uint32_t y = x;
-            int mp = 0; uint32_t mx = x; uint64_t flips = 0;
+            int mp = 0; uint32_t mx = x; uint64_t flips = 0, def = 0;
             do {
                 int c = __builtin_popcount(y);
                 pop += c; p++;
                 if (c > mp) { mp = c; mx = y; }
                 flips += __builtin_popcount(y ^ succ[y]);
+                if (dodef) def += __builtin_popcount(y ^ succ[succ[y]]);
                 y = succ[y];
             } while (y != x);
+            if (def) {
+                int64_t exc = 2 * (int64_t)pop - (int64_t)(p * N);
+                ndef++;
+                if (exc == 0) { nhalfdef++; printf("HALFDEF a=%d b=%d s=%d p=%llu defects=%llu state=%u\n", a, b, s, (unsigned long long)p, (unsigned long long)def, x); }
+                if ((__int128)exc * (int64_t)rd > (__int128)rn * (int64_t)def) { rn = exc; rd = def; rx = x; rp = p; }
+            }
             if (dumpact)
                 printf("ACT N=%d p=%llu pop=%llu flips=%llu\n", N, (unsigned long long)p,
                        (unsigned long long)pop, (unsigned long long)flips);
@@ -138,6 +149,11 @@ int main(int argc, char **argv) {
             }
         }
         for (size_t k = 0; k < len; k++) col[stk[k]] = 2;
+    }
+    if (dodef) {
+        printf("DEFECTS a=%d b=%d s=%d N=%d cycles_with_defects=%llu of_density_half=%llu", a, b, s, N, (unsigned long long)ndef, (unsigned long long)nhalfdef);
+        if (ndef) printf(" best_ratio=%lld/%llu=%.6f (p=%llu, state=%u)", (long long)rn, (unsigned long long)rd, (double)rn / rd, (unsigned long long)rp, rx);
+        printf("\n");
     }
     if (dumpbest)
         for (int k = 3; k <= PMAX; k++)
