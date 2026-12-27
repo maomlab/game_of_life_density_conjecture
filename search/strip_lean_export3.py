@@ -375,6 +375,7 @@ def main(name, classes, cert, outdir, depth=4):
     z = np.load(cert)
     W_ = S.window_set('classes:' + classes)
     TIMED = 'psi' in z.files
+    assert 'theta' not in z.files, 'the coupling in time on 3 x w blocks is not in the Lean checker yet'
     if TIMED:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         from strip_bf_implicit import all_period_windows

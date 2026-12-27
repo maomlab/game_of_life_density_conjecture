@@ -70,6 +70,39 @@ def all_period_windows():
     return np.flatnonzero(good)
 
 
+def write_time_term(out, theta, tab):
+    """The coupling in time on 3 x w blocks (field theta, 8^w integers; code: columns in base 8, the oldest first, bit r = row r - 1) for csrc/implicit_bf.c: for every state the last w - 1 columns it has read,
+    found by following the table from its start and checked on every transition.  Letters of a row pair (upper row u, lower row l): bits u, l at x, then u, l at F(x)."""
+    w = next(i for i in range(4, 9) if 8 ** i == len(theta))
+    K, tab = len(tab), np.asarray(tab).astype(np.int64)
+    seen, last = np.zeros(K, dtype=bool), np.full((K, w - 1), -1, dtype=np.int64)      # the letters read, the newest last
+    seen[0], front = True, [0]
+    while front:
+        nxt = []
+        for k in front:
+            for g in range(16):
+                t = tab[k, g]
+                if t < 0:
+                    continue
+                v = np.append(last[k, 1:], g)
+                if not seen[t]:
+                    seen[t], last[t] = True, v
+                    nxt.append(int(t))
+                else:
+                    assert (last[t] == v).all(), 'the states do not know the columns that the term in time reads'
+        front = nxt
+    full = seen & (last >= 0).all(axis=1)
+    pw = 8 ** np.arange(w - 2, -1, -1)
+    cols = lambda b: np.where(full, ((last >> b) & 1) @ pw, 0)   # noqa: E731
+    code = [cols(0) + 2 * cols(1), 4 * cols(1), cols(2) + 2 * cols(3), 4 * cols(3)]
+    with open(out, 'wb') as fh:
+        np.array([w], dtype=np.int64).tofile(fh)
+        for c in code:
+            np.where(full, c, -1).astype(np.int32).tofile(fh)
+        np.asarray(theta, dtype=np.int64).tofile(fh)
+    return w
+
+
 def coupled_weights(z, W, D, K):
     """(2026-12-14) The weights of a coupled certificate (search/strip_coupled_exact.py), from the definitions:
     phiD (K x 16) from keys_phi and XD, and for every window w (indexed by its letters, as WL)
@@ -369,6 +402,10 @@ def main():
             wx['WX'].tofile(fx)
             env['IMPLICIT_WX'] = fx
             print(f'coupled: per-window weights on {len(W)} windows (eta {wx["eta"]}, coupling {wx["names"]})', flush=True)
+        if coupled and 'theta' in z.files:
+            assert timed and int(np.abs(z['theta']).max()) < 1 << 58
+            env['IMPLICIT_TIME'] = os.path.join(td, 'time.bin')
+            print(f'coupling in time on 3 x {write_time_term(env["IMPLICIT_TIME"], z["theta"], tab)} blocks', flush=True)
         if os.environ.get('H0'):
             env['IMPLICIT_H0'] = os.path.join(td, 'h0.bin')
             write_h0(env['IMPLICIT_H0'], tab, os.environ['H0'], os.environ['H0_KEYS'])

@@ -71,7 +71,7 @@ def integer_time_term(W, u, D):
     return psi, psi[x] - psi[y]
 
 
-def write_xd(out, W, PHI, F, D, eta, depth, psi=None):
+def write_xd(out, W, PHI, F, D, eta, depth, psi=None, theta=None):
     """The same certificate in the format of search/strip_coupled_exact.py (2026-12-25), read by the independent checker
     (search/strip_bf_implicit.py - CERT) and by the Lean export (which needs FORBID_SPLIT=1).  There phi enters
     as top minus bottom (both upright), and the window term as the coupling functions g_rot, g_flip.  CASCADE_KEEP and CASCADE_PARTS are
@@ -87,7 +87,7 @@ def write_xd(out, W, PHI, F, D, eta, depth, psi=None):
                         classes=np.unique(ct[W]), depth=depth, eta_num=eta.numerator, eta_den=eta.denominator, words='', recency='', restart=0,
                         forbid=int(os.environ.get('FORBID') or 0), forbid_split=int(bool(os.environ.get('FORBID_SPLIT'))),
                         skel_classes=np.array([int(r) for r in json.load(open(os.environ['SKEL_CLASSES']))], dtype=np.int64),
-                        cascade=1, nested=1, T=np.zeros(0, dtype=np.int64), **({} if psi is None else {'psi': psi}))
+                        cascade=1, nested=1, T=np.zeros(0, dtype=np.int64), **({} if psi is None else {'psi': psi}), **({} if theta is None else {'theta': theta}))
     L.say(f'wrote {out}')
 
 
@@ -121,6 +121,17 @@ def main():
             idx, F, err = integer_window_term(W, z['f'].astype(np.float64), D)
             F0 = F
         L.say(f'integer potentials over 2^{int(np.log2(D))}; the window term moved by at most {err:.1e}')
+        theta = None
+        if 'theta' in z.files and len(z['theta']):         # TIME_WIDTH=w: the coupling in time on 3 x w blocks (search/strip_time_words.py)
+            import strip_time_words
+            w = int(z['theta_n'])
+            theta = strip_time_words.blocks(np.rint(z['theta'].astype(np.float64) * D).astype(np.int64), z['theta_id'], w)
+            hx, hy = strip_time_words.history(tab, z['key'], w)
+            assert (z['key'].astype(np.int64) == key).all()
+            ft = os.path.join(td, 'theta')
+            np.concatenate([[8 ** w], (hx.astype(np.int64) << 32) | hy, theta, np.zeros(8, dtype=np.int64)]).astype(np.int64).tofile(ft)
+            os.environ['TIME_TERM'] = ft
+            L.say(f'coupling in time on 3 x {w} blocks: {len(z["theta"])} values')
         chi = np.array([1 if (m >> 1) & 1 and (m >> 4) & 1 else -1 if not (m >> 1) & 1 and not (m >> 4) & 1 else 0 for m in range(64)])
         fp, fw, fh, fo = (os.path.join(td, q) for q in ('phi', 'wx', 'h0', 'hout'))
         PHI.reshape(K, 16)[kof].astype(np.int64).tofile(fp)
@@ -163,7 +174,7 @@ def main():
         L.say(f'EXACT window-coupling bound{" for all periods" if psi is not None else ""}: eta <= {q.numerator}/{q.denominator} = {float(q):.9f}, density <= {0.5 + float(q) / 2:.9f}; '
               f'every one of {ne} edge orbits checked in integers')
         if os.environ.get('XD_OUT'):
-            write_xd(os.environ['XD_OUT'], W, PHI, F0, D, q, depth, psi)
+            write_xd(os.environ['XD_OUT'], W, PHI, F0, D, q, depth, psi, theta)
         if os.environ.get('OUT'):
             np.savez_compressed(os.environ['OUT'], eta_num=hi, D=D, PHI=PHI, F=F, W=W, depth=depth, h=np.fromfile(fo, dtype=np.int64))
 

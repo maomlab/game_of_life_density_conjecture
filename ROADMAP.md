@@ -45,7 +45,7 @@ software. A glossary is at the end.
 **Conjecture (Elkies 1998).** Every oscillator of Conway's Game of Life has average density at
 most 1/2.
 
-- Still lifes: Elkies. Period 3: proved here, in Lean. All periods: ≤ 0.5089 (Lean); **≤ 0.505913298 exact and independently checked, not in Lean yet** (2026-12-26, section 3.0a).
+- Still lifes: Elkies. Period 3: proved here, in Lean. All periods: ≤ 0.5089 (Lean); **≤ 0.504378284 exact and independently checked, not in Lean yet** (2026-12-26, section 3.0a).
 - **Period 2 is the open core.** Write the generations as (A, B) with F(A) = B, F(B) = A; a cell is
   a stator S (live in both), dead D (dead in both) or a rotor. Then
 
@@ -217,9 +217,9 @@ over the generations of an oscillator of *any* period it sums to 0. **η = 0 the
 | soundness in Lean | ☑ `GolDensity/StripTimed.lean`: `TabCert2C.density_timed`, every period, standard axioms, no closure or symmetry hypothesis |
 | LP, large solver, growth loop | ☑ `ALL_PERIODS=1`; `hpc/tools/timeloop.sh`, `timeloop2.sh` |
 | exact stage, independent checker | ☑ (field `psi`; the checker has its own window list; damaged certificates are refused) |
-| first bound | ☑ η ≤ 0.011826596, density ≤ 0.505913298 (`results/strip-all-periods-r5-bound/`) |
+| bounds | ☑ ψ on 3 × 3 blocks: η ≤ 0.011826596, density ≤ 0.505913298 (`results/strip-all-periods-r5-bound/`); **on 3 × 4 blocks: η ≤ 0.008756569, density ≤ 0.504378284** (`results/strip-all-periods-w4-r9-bound/`) |
 | Lean export | ☑ written (`strip_lean_export3.py`, total tables, no orbit folding); ◐ first kernel checks |
-| wider coupling in time, ψ on 3 × w blocks (`TIME_WIDTH=w`) | ☑ in the GPU solver (free if the states know w − 1 letters); not yet in the exact stage, the checker and Lean |
+| wider coupling in time, ψ on 3 × w blocks (`TIME_WIDTH=w`) | ☑ GPU solver (free if the states know w − 1 letters), exact stage, independent checker, soundness in Lean (`GolDensity/StripTimedWide.lean`: `TabCert2W.density_timedW`, standard axioms); ☐ exporter |
 | is ψ on 3 × 3 blocks enough? | open. No obstruction on tori up to 4 × 6 (complete) and by search at 12 × 12: mixtures with stationary block frequencies stay at density ½. If one above ½ exists, ψ needs larger blocks and no memory helps |
 
 **What drives the value.** The same thing as for period 2: memory where the dual asks for it. Giving *every* state a fourth letter first costs 27 times the rows (36.5 M rows at 0.0142–0.0148, then only 0.0103–0.0105 at 281 M). Splitting only where the dual breaks the flip (`timeloop2.sh`, `LSCHED=0:0`, `GROW=0.25`) reads 0.01745 at 1.72 M rows, 0.01505 at 2.18 M, 0.0137–0.0138 at 2.75 M, 0.0125 at 5.5 M.

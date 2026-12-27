@@ -32,6 +32,10 @@ static void *rd(const char *pre, const char *ext, size_t *len) {
     close(fd); if (len) *len = st.st_size;
     return p;
 }
+/* env TIME_TERM=file: the coupling in time on 3 x w blocks (search/strip_time_words.py): int64 n = 8^w, uint64 history per vertex (block code of x in the high half, of F(x) in the low one),
+   int64 theta[n + 8] (the last 8: 0).  The edge weight gets theta[8 hx + (c & 7)] - theta[8 hy + (c >> 3)]. */
+static uint64_t *HIST; static int64_t *TH;
+static inline int64_t timew(int64_t i, int c) { return HIST ? TH[(HIST[i] >> 32) * 8 + (c & 7)] - TH[(HIST[i] & 0xFFFFFFFFu) * 8 + (c >> 3)] : 0; }
 int main(int argc, char **argv) {
     if (argc < 7) { fprintf(stderr, "usage: orbit_bf PRE PHI WX H0|- MAXSWEEPS HOUT|- [RISE]\n"); return 2; }
     double t0 = now(); size_t len, plen;
@@ -41,6 +45,11 @@ int main(int argc, char **argv) {
     uint32_t *dst = rd(argv[1], "dst", NULL);
     int64_t *PHI = rd(argv[2], "", &plen), *WX = rd(argv[3], "", &len); if (len != 8 << 18) { fprintf(stderr, "bad WX\n"); return 2; }
     int64_t *H = strcmp(argv[4], "-") ? rd(argv[4], "", &len) : calloc(nv, 8);
+    if (getenv("TIME_TERM")) {
+        int64_t *t = rd(getenv("TIME_TERM"), "", &len); if (len != 8 * (size_t)(1 + nv + t[0] + 8)) { fprintf(stderr, "bad TIME_TERM\n"); return 2; }
+        HIST = (uint64_t *)t + 1; TH = t + 1 + nv;
+        for (int64_t i = 0; i < nv; i++) if ((int64_t)(HIST[i] >> 32) * 8 > t[0] || (int64_t)(HIST[i] & 0xFFFFFFFFu) * 8 > t[0]) { fprintf(stderr, "bad history\n"); return 2; }
+    }
     long maxsw = atol(argv[5]); int64_t rise = argc > 7 ? atoll(argv[7]) : 0;
     int64_t *H0 = malloc(8 * nv); memcpy(H0, H, 8 * nv);
     int64_t *off = malloc(8 * (nv + 1)); off[0] = 0; for (int64_t i = 0; i < nv; i++) off[i + 1] = off[i] + deg[i];
@@ -56,7 +65,7 @@ int main(int argc, char **argv) {
             uint64_t q = key[i]; int64_t w0 = (int64_t)(q >> 50) << 6, k = ((q >> 25) & 0x1FFFFFF) * 16, kk = (q & 0x1FFFFFF) * 16;
             int64_t h = __atomic_load_n(&H[i], __ATOMIC_ACQUIRE);
             for (int64_t e = off[i]; e < off[i + 1]; e++) {
-                int c = cc[e]; int64_t v = h + WX[w0 | c] + PHI[kk + B[c]] + PHI[k + T[c]];
+                int c = cc[e]; int64_t v = h + WX[w0 | c] + PHI[kk + B[c]] + PHI[k + T[c]] + timew(i, c);
                 int64_t cur = __atomic_load_n(&H[dst[e]], __ATOMIC_RELAXED);
                 while (v > cur) if (__atomic_compare_exchange_n(&H[dst[e]], &cur, v, 0, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) {
                     changed++; __atomic_store_n(&act[dst[e]], 1, __ATOMIC_RELEASE);
@@ -72,7 +81,7 @@ int main(int argc, char **argv) {
 #pragma omp parallel for schedule(dynamic, 16384) reduction(+:bad)
             for (int64_t i = 0; i < nv; i++) {
                 uint64_t q = key[i]; int64_t w0 = (int64_t)(q >> 50) << 6, k = ((q >> 25) & 0x1FFFFFF) * 16, kk = (q & 0x1FFFFFF) * 16;
-                for (int64_t e = off[i]; e < off[i + 1]; e++) { int c = cc[e]; bad += H[i] + WX[w0 | c] + PHI[kk + B[c]] + PHI[k + T[c]] > H[dst[e]]; }
+                for (int64_t e = off[i]; e < off[i + 1]; e++) { int c = cc[e]; bad += H[i] + WX[w0 | c] + PHI[kk + B[c]] + PHI[k + T[c]] + timew(i, c) > H[dst[e]]; }
             }
             if (bad) { fprintf(stderr, "  %lld edges fail the last pass; going on\n", (long long)bad); memset(act, 1, nv); continue; }
             printf("CERTIFIED %lld edges, %ld sweeps (%.0fs)\n", (long long)ne, sw, now() - t0);

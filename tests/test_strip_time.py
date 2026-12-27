@@ -144,3 +144,35 @@ def test_wider_time_blocks(w):
         assert np.array_equal(full, theta[:len(ids)][at])
         tot, big = tot + (full[ix] - full[iy]).sum(), big + abs(full[ix] - full[iy]).sum()
     assert big > 1 and abs(tot) < 1e-9 * big
+
+
+@pytest.mark.parametrize('w', [4, 5])
+def test_checker_reads_the_wider_blocks(w, tmp_path):
+    """The independent checker finds the columns read by each state on its own (write_time_term): the codes it stores give the 3 x w blocks of the strip, and a table whose states forget a column is refused."""
+    import strip_bf_implicit as C
+    n, N = w - 1, sum(16 ** i for i in range(w))
+    first = [sum(16 ** i for i in range(d)) for d in range(w + 1)]
+    tab = np.zeros((N, 16), dtype=np.int64)
+    for d in range(w):
+        i = np.arange(16 ** d)[:, None] * 16 + np.arange(16)
+        tab[first[d]:first[d + 1]] = first[d + 1] + i if d < n else first[n] + i % 16 ** n
+    theta = np.random.default_rng(w).integers(-10 ** 9, 10 ** 9, 8 ** w)
+    out = str(tmp_path / 'time.bin')
+    assert C.write_time_term(out, theta, tab) == w
+    raw = open(out, 'rb').read()
+    L = np.frombuffer(raw, dtype=np.int32, count=4 * N, offset=8).reshape(4, N)
+    assert np.frombuffer(raw, dtype=np.int64, count=1)[0] == w and np.array_equal(np.frombuffer(raw, dtype=np.int64, offset=8 + 16 * N), theta)
+    assert (L[:, :first[n]] == -1).all() and (L[:, first[n]:] >= 0).all()
+    rng = np.random.default_rng(1)
+    for _ in range(50):
+        x, y = rng.integers(0, 2, (2, 3, w))                                # rows -1, 0, 1 of x and F(x); any cells will do here
+        k = q = 0
+        for j in range(n):
+            k = tab[k, x[0, j] | x[1, j] << 1 | y[0, j] << 2 | y[1, j] << 3]
+            q = tab[q, x[1, j] | x[2, j] << 1 | y[1, j] << 2 | y[2, j] << 3]
+        for z, a, b in ((x, 0, 1), (y, 2, 3)):
+            assert (int(L[a, k] | L[b, q]) << 3 | int(z[:, -1] @ [1, 2, 4])) == sum(int(z[r, j]) << (r + 3 * (w - 1 - j)) for r in range(3) for j in range(w))
+    bad = tab.copy()
+    bad[first[n], 1] = bad[first[n], 0]
+    with pytest.raises(AssertionError):
+        C.write_time_term(out, theta, bad)

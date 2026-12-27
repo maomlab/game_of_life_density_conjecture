@@ -82,6 +82,14 @@ static void insert(uint64_t key) {
 }
 
 /* successors of slot s: calls f(t, w) for every step edge */
+/* (2026-12-26) env IMPLICIT_TIME = file: the coupling in time on 3 x w blocks, for all periods: int64 w; int32 L[4][K]; int64 theta[8^w].  A block has the code of its columns in base 8,
+   the oldest first, bit r of a column = row r - 1.  L[0][k], L[1][k]: the last w - 1 columns of x that the state k has read, as the rows -1, 0 (k on the top pair) and as the row 1 (k on the
+   bottom pair) of such a code; L[2], L[3]: of F(x); -1: fewer columns read, no term. */
+static int64_t TW, *THETA; static int32_t *LW[4];
+static inline int64_t timew(int64_t k, int64_t kk, int c) {
+    if (LW[0][k] < 0 || LW[1][kk] < 0) return 0;
+    return THETA[(int64_t)(LW[0][k] | LW[1][kk]) << 3 | (c & 7)] - THETA[(int64_t)(LW[2][k] | LW[3][kk]) << 3 | (c >> 3)];
+}
 #define FOR_EDGES(s, BODY) do {                                                                    \
     uint64_t key_ = KEYS[s]; int type_ = (int)(key_ >> 62), a_ = (int)((key_ >> 56) & 63),         \
         b_ = (int)((key_ >> 50) & 63);                                                              \
@@ -112,7 +120,7 @@ static void insert(uint64_t key) {
             if (k2 < 0 || kk2 < 0) continue;                                                        \
             uint64_t tkey = mkkey(3, b_, c, (uint64_t)k2, (uint64_t)kk2);                           \
             int64_t chi = BSCALE ? BSCALE * CHI[b_] + BX[base_ | c] : CHI[b_];                      \
-            int64_t w = (WX ? WX[base_ | c] : chi * D) - PHI[kk_ * 16 + BOT[c]] + PHI[k_ * 16 + TOP[c]]; \
+            int64_t w = (WX ? WX[base_ | c] : chi * D) - PHI[kk_ * 16 + BOT[c]] + PHI[k_ * 16 + TOP[c]] + (TW ? timew(k_, kk_, c) : 0); \
             BODY                                                                                    \
         }                                                                                           \
     }                                                                                               \
@@ -151,6 +159,17 @@ int main(int argc, char **argv) {
         fclose(f);
         if (BSCALE) { fprintf(stderr, "WX and a bonus bitmap exclude each other\n"); return 2; }
         fprintf(stderr, "per-window weights from %s\n", getenv("IMPLICIT_WX"));
+    }
+    if (getenv("IMPLICIT_TIME")) {
+        f = fopen(getenv("IMPLICIT_TIME"), "rb");
+        if (!f || fread(&TW, 8, 1, f) != 1 || TW < 4 || TW > 8) { fprintf(stderr, "bad IMPLICIT_TIME\n"); return 2; }
+        const size_t n = (size_t)1 << (3 * TW);
+        for (int i = 0; i < 4; i++) { LW[i] = malloc(4 * (size_t)K); if (fread(LW[i], 4, K, f) != (size_t)K) { fprintf(stderr, "short IMPLICIT_TIME\n"); return 2; } }
+        THETA = malloc(8 * n);
+        if (fread(THETA, 8, n, f) != n || fgetc(f) != EOF) { fprintf(stderr, "bad size of IMPLICIT_TIME\n"); return 2; }
+        fclose(f);
+        for (int i = 0; i < 4; i++) for (int64_t k = 0; k < K; k++) if (LW[i][k] < -1 || LW[i][k] >= (int32_t)(n / 8)) { fprintf(stderr, "bad history\n"); return 2; }
+        fprintf(stderr, "coupling in time on 3 x %lld blocks\n", (long long)TW);
     }
     for (int d = 0; d < 64; d++) { TOP[d] = top_(d); BOT[d] = bot_(d); CHI[d] = chi_(d); }
     uint8_t leftok[64] = {0}, pairok[64][64];
