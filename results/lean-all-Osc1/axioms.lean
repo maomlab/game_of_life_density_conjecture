@@ -1,0 +1,3 @@
+import GolDensity.StripOsc1Edges
+import GolDensity.StripOsc1Final
+#print axioms StripRegular.oscillator_density_Osc1

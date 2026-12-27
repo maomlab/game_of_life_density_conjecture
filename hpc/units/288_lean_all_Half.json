@@ -6,7 +6,8 @@
   "manifest": "GolDensity/StripHalf.manifest.json",
   "jobs": 20,
   "threads": 1,
-  "local": true
+  "local": true,
+  "shuffle": 1
  },
  "resources": {
   "partition": "standard",

@@ -1081,7 +1081,7 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
     params: shards [..] (built in parallel first, shard_jobs at a time), pre [..], blocks [..], tops [..],
     jobs (default 8), threads (LEAN_NUM_THREADS per process, default 1), axioms [theorem names to audit
     after the tops]; or manifest (a JSON with those lists, relative to the repository; listed params
-    override it, omit [names] drops some), blocks_slice [i, n] (every n-th block from the i-th).  Resumable: lake skips built modules,
+    override it, omit [names] drops some), blocks_slice [i, n] (every n-th block from the i-th), shuffle (a seed: the blocks in random order).  Resumable: lake skips built modules,
     and finished blocks are recorded; no new block starts in the last 40 minutes before the deadline.
     local (2026-12-25): build in a copy on the node's own disk (_lean_local_copy); finished modules are copied back."""
     import concurrent.futures as cf
@@ -1096,6 +1096,9 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
     if params.get("blocks_slice"):          # [i, n]: every n-th block from the i-th, for parallel jobs
         i, n = params["blocks_slice"]
         params = {**params, "blocks": params["blocks"][i::n]}
+    if params.get("shuffle"):               # (2026-12-26) a seed: neighbouring blocks need alike much memory, the heaviest are not to run together
+        import random
+        params = {**params, "blocks": random.Random(params["shuffle"]).sample(params["blocks"], len(params["blocks"]))}
     env = dict(os.environ, LEAN_NUM_THREADS=str(params.get("threads", 1)))
     lake = shutil.which("lake") or str(Path.home() / ".elan" / "bin" / "lake")
     save_partial = params.get("_save_partial") or (lambda outcome: None)

@@ -45,7 +45,7 @@ software. A glossary is at the end.
 **Conjecture (Elkies 1998).** Every oscillator of Conway's Game of Life has average density at
 most 1/2.
 
-- Still lifes: Elkies. Period 3: proved here, in Lean. All periods: ≤ 0.5089 (Lean); **≤ 0.504248291 exact and independently checked, not in Lean yet** (2026-12-26, section 3.0a).
+- Still lifes: Elkies. Period 3: proved here, in Lean. All periods: **≤ 0.506414443 (Lean, 2026-12-26; certificate modules not in git; 0.5089 with everything in git)**; **≤ 0.504248291 exact and independently checked, not in Lean yet** (2026-12-26, section 3.0a).
 - **Period 2 is the open core.** Write the generations as (A, B) with F(A) = B, F(B) = A; a cell is
   a stator S (live in both), dead D (dead in both) or a rotor. Then
 
@@ -75,6 +75,7 @@ Everything marked Lean is checked with the standard axioms only (`docs/lean.md`,
 |---|---|
 | density ≤ 1/2 | still lifes; period 3; translations of length ≤ √17; several period-2 families; oscillators reappearing translated after ≤ 2 generations (except pure period 2) |
 | density ≤ 0.5089 / ≤ 0.50825 | every oscillator / every period-2 oscillator |
+| **density ≤ 1/2 + 215233/2²⁵ ≈ 0.506414443** (`StripRegular.oscillator_density_Osc1`, phase-averaged; 2026-12-26) | every oscillator of every period: strips of (x, F(x)) with a coupling in time (section 3.0a), unit `289`, kernel-checked in the session, axioms propext, Classical.choice, Quot.sound (`results/lean-all-Osc1/`) |
 | **density ≤ 1/2 + 2247/2²¹ ≈ 0.501071453** (`StripRegular.period2_density_Bnd5`, phase-averaged, every period-2 configuration; 2026-12-25) | every period-2 configuration: G⁺'s cascade with states split by the dual (unit `260`, round 13) × split D_6, 275 862 states, on all 3 103 classes (units `268`, `269`, `271`; kernel-checked on the cluster in 58 min, axioms propext, Classical.choice, Quot.sound) |
 | density ≤ 1/2 + 72927/2²⁴ ≈ 0.504346788 (`StripRegular.period2_density_Bnd3`; 2026-12-24) | every period-2 configuration: the 69's coupled cascade × split D_6 × memory 6:3:j on all 3 103 classes at depth 3 (units `196`, `200`, `205`; kernel-checked on the cluster, axioms propext, Classical.choice, Quot.sound) |
 | **density ≤ 1/2 + 212417/2²⁵ ≈ 0.506330520** (`StripRegular.period2_density_Bnd2`, phase-averaged, every period-2 configuration; 2026-12-19) | every period-2 configuration: the 69's coupled cascade × split D_5 × stripe memory on all 3 103 classes at depth 2 (units `184`, `185b`, `190`; kernel-checked on the cluster and locally) |
@@ -1215,8 +1216,8 @@ or a session that the user has allowed to manage jobs does (`--submit`; since 20
 | `283_strip_lean_export_U212`, `284_lean_all_U212`, `285_lean_U212_sector` | `283` ✓ (156 s); `284` ☑ all modules (359 block files, 3 to 4 jobs in a session, up to 350 s and 10.7 GB each); `285` ☑ | the 212-class sector theorem `StripRegular.U212_sector_density_half`, standard axioms |
 | `279_strip_lean_export_X47s` | ✓ 146 s, 16 shards, 309 block files (run in a session, `hpc/tools/unit.sh`) | the X sector for Lean |
 | `280_lean_all_X47s` | ☑ all 330 modules, axiom audit standard (4 jobs, in a session); then `StripX47sSector` (`FINAL=1 search/strip_lean_sector_gen.py`) | `StripRegular.X47s_density`, `X47s_sector_density_half` |
-| `286` (export, run in the session), **`287_lean_test_Half`, `288a`-`288f` (`lean_slice_Half_0..5`), `288_lean_all_Half`** | `286` ✓; **ready to submit in this order**, each fits a Great Lakes `standard` node (20 cores, 180 GB) | `StripRegular.period2_density_Half`: density ≤ ½ for every period-2 configuration |
-| `289_lean_blocks_Osc1` | running in the session | `StripRegular.oscillator_density_Osc1`: ≤ 0.506414443 for every oscillator |
+| `286` (export, run in the session), **`287_lean_test_Half`, `288a`-`288f` (`lean_slice_Half_0..5`), `288_lean_all_Half`** | `286` ✓; **`287` ✓** (316 modules, 1 h 49 min, 136 GB at most; `StripRegular.HalfF_sound`, standard axioms); `288a`-`288f`, then `288`, on Great Lakes `standard` nodes (20 cores, 180 GB) | `StripRegular.period2_density_Half`: density ≤ ½ for every period-2 configuration |
+| `289_lean_blocks_Osc1` | ☑ all modules, axiom audit standard (2026-12-26, 23:00) | `StripRegular.oscillator_density_Osc1`: ≤ 0.506414443 for every oscillator |
 | `290_lean_blocks_Osc2` | running in the session | `StripRegular.oscillator_density_Osc2`: ≤ 0.504732072 for every oscillator (coupling in time on 3 × 4 blocks) |
 | `291_lean_blocks_Osc3` | ready, 16 cores and 180 GB, estimate 5 to 7 h | `StripRegular.oscillator_density_Osc3`: ≤ 0.504248291 for every oscillator (`results/strip-all-periods-Osc3/`) |
 | `261_strip_split_d4_grow8` | ✗ stopped: 0.00424 at 131 M rows | the same from the depth-4 cascade: worse at three times the rows |
