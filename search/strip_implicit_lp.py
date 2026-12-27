@@ -38,13 +38,13 @@ T0 = time.time()
 say = lambda m: print(f'{m} ({time.time() - T0:.0f}s)', flush=True)   # noqa: E731
 
 
-def binary(name='implicit_orbits'):
-    exe = os.path.join(ROOT, 'bin', name)
+def binary(name='implicit_orbits', shared=False):
+    exe = os.path.join(ROOT, 'bin', f'lib{name}.so' if shared else name)
     src = os.path.join(ROOT, 'csrc', name + '.c')
     if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
         os.makedirs(os.path.dirname(exe), exist_ok=True)
         tmp = f'{exe}.{os.getpid()}'
-        subprocess.run(['gcc', '-O3', '-march=x86-64-v3', '-fopenmp', '-o', tmp, src], check=True)
+        subprocess.run(['gcc', '-O3', '-march=x86-64-v3', '-fopenmp', *(['-shared', '-fPIC'] if shared else []), '-o', tmp, src], check=True)
         os.replace(tmp, exe)
     return exe
 
@@ -578,10 +578,7 @@ def grow(op, y, sweeps, eta):
     return y.cpu().numpy()
 
 
-LIFT_CHUNK = 1 << 26                                       # rows
-
-
-def lift_mu(ed, tab, prefix, ckpt):
+def lift_mu(ed, prefix, ckpt):
     """The dual point of the coarser LP carried to an automaton split by search/strip_split.py.  The class of a state depends
     on the last step only, so one step of the old Markov chain from any distribution over the old one gives the new masses
     exactly; the lifted dual keeps every constraint of the old LP and violates only those of the split states."""
@@ -589,17 +586,7 @@ def lift_mu(ed, tab, prefix, ckpt):
     rd = lambda e, dt: np.fromfile(f'{prefix}.{e}', dtype=dt)   # noqa: E731
     k0, deg0, c0, sig0 = rd('key', np.uint64).astype(np.int64), rd('deg', np.uint8).astype(np.int64), rd('c', np.uint8), rd('sig', np.int32).astype(np.int64)
     mu0 = np.maximum(np.load(ckpt)['mu'], 0)
-    # rows by chunks of vertices: at 10^9 rows one 8-byte array of them is 8 GB (2026-12-26)
-    first0, CH = np.concatenate([[0], np.cumsum(deg0)]), LIFT_CHUNK
-    cuts = lambda first: np.unique(np.concatenate([np.searchsorted(first, np.arange(0, first[-1], CH), side='right') - 1, [len(first) - 1]]))   # noqa: E731
-    out0 = np.zeros(len(k0))
-    ek0 = np.empty(len(c0), dtype=np.int64)                # vertex and letter of every row, increasing
-    cu = cuts(first0)
-    for v0, v1 in zip(cu[:-1], cu[1:]):
-        x, w = slice(first0[v0], first0[v1]), np.repeat(np.arange(v0, v1), deg0[v0:v1])
-        ek0[x] = w * 64 + c0[x]
-        out0[v0:v1] = np.bincount(w - v0, mu0[x], v1 - v0)
-        assert (np.diff(ek0[x]) > 0).all()
+    assert (deg0 > 0).all()
     M = np.int64(0x1FFFFFF)
     q = ed['key'].astype(np.int64)
     a, b, p, r = q >> 56, (q >> 50) & 63, old[(q >> 25) & M], old[q & M]
@@ -611,27 +598,17 @@ def lift_mu(ed, tab, prefix, ckpt):
     i = np.minimum(np.searchsorted(k0, kc), len(k0) - 1)
     hit = k0[i] == kc
     maps = np.stack([np.arange(64), cs, cf, cs[cf]])
-    deg = ed['deg'].astype(np.int64)
-    first = np.concatenate([[0], np.cumsum(deg)])
-    P = np.zeros(first[-1], dtype=np.float32)
-    cu = cuts(first)
-    for v0, v1 in zip(cu[:-1], cu[1:]):
-        x, w = slice(first[v0], first[v1]), np.repeat(np.arange(v0, v1), deg[v0:v1])
-        at = i[w] * 64 + maps[el[w], ed['c'][x]]
-        j = np.minimum(np.searchsorted(ek0, at), len(ek0) - 1)
-        P[x] = np.where((ek0[j] == at) & hit[w] & (out0[i[w]] > 0), mu0[j] / np.maximum(out0[i[w]], 1e-300), 0.0)
-    del ek0
-    over = np.bincount(i[hit], minlength=len(k0))
-    pi = np.where(hit, out0[i] / np.maximum(over[i], 1), 0.0)
-    for _ in range(int(os.environ.get('LIFT_STEPS', '1'))):  # one step per split round between the two automata
-        new = np.zeros(len(q))
-        for v0, v1 in zip(cu[:-1], cu[1:]):
-            x = slice(first[v0], first[v1])
-            new += np.bincount(ed['dst'][x], np.repeat(pi[v0:v1], deg[v0:v1]) * P[x], len(q))
-        pi = new
-    say(f'WARM_MU: lifted mass {pi.sum():.6f} of {mu0.sum():.6f}; {int((~hit).sum())} vertices have no image')
-    for v0, v1 in zip(cu[:-1], cu[1:]):
-        P[first[v0]:first[v1]] *= np.repeat(pi[v0:v1], deg[v0:v1])
+    # the rows themselves in C (csrc/lift_mu.c, 2026-12-26: numpy took 3 minutes at 2.5 10^8 rows)
+    import ctypes
+    ar = lambda x, t: np.ascontiguousarray(x, dtype=t)   # noqa: E731
+    im, P = np.where(hit, i, -1).astype(np.int64), np.empty(len(ed['c']), dtype=np.float32)
+    args = [ar(x, t) for x, t in ((deg0, np.uint8), (c0, np.uint8), (mu0, np.float32), (im, np.int64), (el, np.uint8), (maps, np.uint8), (ed['deg'], np.uint8), (ed['c'], np.uint8), (ed['dst'], np.int32))]
+    ptr = [x.ctypes.data_as(ctypes.c_void_p) for x in args]
+    f = ctypes.CDLL(binary('lift_mu', shared=True)).lift_mu
+    f.restype = ctypes.c_double                            # steps: one per split round between the two automata
+    got = f(ctypes.c_int64(len(k0)), *ptr[:3], ctypes.c_int64(len(q)), *ptr[3:], int(os.environ.get('LIFT_STEPS', '1')), P.ctypes.data_as(ctypes.c_void_p))
+    assert got >= 0, 'lift_mu failed: letters not increasing, or no memory'
+    say(f'WARM_MU: lifted mass {got:.6f} of {mu0.sum():.6f}; {int((~hit).sum())} vertices have no image')
     return P
 
 
@@ -645,8 +622,15 @@ def main():
     with tempfile.TemporaryDirectory(dir=os.environ.get('EDGES_DIR')) as td:
         ed = edges(W, P, os.environ.get('EDGES') or os.path.join(td, 'edges'))
     say(f'{len(ed["key"])} vertex orbits, {len(ed["c"])} rows')
-    if int(os.environ.get('EDGES_ONLY', '0')):             # only write the edge files (EDGES=prefix), without the GPU
+    mu_file, mul = (os.environ['EDGES'] + '.mu0.npy') if os.environ.get('EDGES') else None, None
+    split_mu = os.environ.get('WARM_MU') and not os.path.exists(os.environ.get('CKPT') or '-')
+    if int(os.environ.get('EDGES_ONLY', '0')):             # only write the edge files (EDGES=prefix) and, with WARM_MU, the lifted multipliers (.mu0.npy), without the GPU
+        if split_mu:
+            np.save(mu_file, lift_mu(ed, os.environ['WARM_EDGES'], os.environ['WARM_MU']))
         return
+    if split_mu and mu_file and os.path.exists(mu_file) and os.path.getmtime(mu_file) > os.path.getmtime(os.environ['WARM_MU']):
+        mul = np.load(mu_file)
+        assert len(mul) == len(ed['c']), 'multipliers of another table'
     devs = pdhg.pick_devices(None)
     fast = int(os.environ.get('FAST', '0'))                # the CUDA sweep of search/strip_fast_lp.py: 17 bytes a row (2026-12-26)
     if fast:
@@ -661,7 +645,8 @@ def main():
     else:
         op = ImplicitOp(ed, tab, kof, W, torch.float64 if os.environ.get('DTYPE', 'f4') == 'f8' else torch.float32, devs)
     key = ed['key']
-    mul = lift_mu(ed, tab, os.environ['WARM_EDGES'], os.environ['WARM_MU']) if os.environ.get('WARM_MU') and not os.path.exists(os.environ.get('CKPT') or '-') else None
+    if split_mu and mul is None:
+        mul = lift_mu(ed, os.environ['WARM_EDGES'], os.environ['WARM_MU'])
     if not (fast and rowgen):
         ed.clear()
     say(f'LP: {op.N} rows, {op.nv} columns (h {op.nh}, phi {op.np_}, u {op.nu}, mirror {op.nr} + {op.nm}, time blocks {getattr(op, "nt", 0)}) on {devs}')

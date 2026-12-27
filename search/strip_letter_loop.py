@@ -78,13 +78,16 @@ def main(D, seed, rounds):
             os.replace(tmp, table)
         lock = open(E['GPU_LOCK'], 'w') if E.get('GPU_LOCK') else None      # one process at a time on an exclusive GPU: other runs hold the same file
         if lock:
-            run([py, 'search/strip_implicit_lp.py', '1'], {'SKEL_TABLE': table, 'EDGES': ed, 'EDGES_ONLY': '1'}, f"r{r} edges")
+            run([py, 'search/strip_implicit_lp.py', '1'], {'SKEL_TABLE': table, 'EDGES': ed, 'EDGES_ONLY': '1', 'WARM_EDGES': pe, 'WARM_MU': pk, 'CKPT': ck}, f"r{r} edges")      # also the lifted multipliers: all that needs no GPU
+
             fcntl.flock(lock, fcntl.LOCK_EX)
         run([py, 'search/strip_implicit_lp.py', '1'], {'WARM': pc + ':1', 'WARM_EDGES': pe, 'WARM_MU': pk, 'SKEL_TABLE': table, 'CKPT': ck, 'EDGES': ed, 'SAVE': cert}, f"r{r}")
         if lock:
             lock.close()
         if not os.path.exists(cert):
             sys.exit(f"r{r}: the solve left no point")
+        if os.path.exists(ed + '.mu0.npy'):
+            os.remove(ed + '.mu0.npy')
         if E.get('KEEP_ALL') != '1' and r > 2:
             for f in glob.glob(f"{D}/edges_r{r - 2}.*") + glob.glob(f"{D}/medges_r{r - 2}.*") + [f"{D}/ckpt_r{r - 2}.npz", f"{D}/mckpt_r{r - 2}.npz"]:
                 if os.path.exists(f):

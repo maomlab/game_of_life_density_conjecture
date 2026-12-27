@@ -37,7 +37,7 @@ def main():
         ed = L.edges(W, P, env.get('EDGES') or os.path.join(td, 'edges'))
     dev = pdhg.pick_devices(None)[:1]
     d0, f8 = dev[0], torch.float64
-    mu = L.lift_mu(ed, tab, env['WARM_EDGES'], env['WARM_MU'])
+    mu = L.lift_mu(ed, env['WARM_EDGES'], env['WARM_MU'])
     omega = max(float(np.load(env['WARM_MU'])['omega']), float(env.get('OMEGA_MIN', '0')))
     key, deg, cc, dst = ed['key'], ed['deg'].astype(np.int64), ed['c'], ed['dst']
     src = np.repeat(np.arange(len(deg), dtype=np.int32), deg)
