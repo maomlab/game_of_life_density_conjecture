@@ -469,8 +469,8 @@ class ImplicitOp:
     cs = pdhg.ThinOperator.cs
 
 
-def edges(W, tab, prefix):
-    """Run csrc/implicit_orbits.c (or reuse its files) and read them."""
+def edges(W, tab, prefix, mapped=False):
+    """Run csrc/implicit_orbits.c (or reuse its files) and read them (mapped: c and dst stay on disk, np.memmap)."""
     if not os.path.exists(prefix + '.done'):
         from strip_marked import letter_perms
         sig_s = smap(tab, letter_perms(tab.shape[1])[0])
@@ -490,7 +490,8 @@ def edges(W, tab, prefix):
         r.check_returncode()
         open(prefix + '.done', 'w').close()
     rd = lambda e, dt: np.fromfile(f'{prefix}.{e}', dtype=dt)   # noqa: E731
-    return dict(key=rd('key', np.uint64), deg=rd('deg', np.uint8), c=rd('c', np.uint8), dst=rd('dst', np.int32))
+    big = (lambda e, dt: np.memmap(f'{prefix}.{e}', dtype=dt, mode='r')) if mapped else rd   # noqa: E731
+    return dict(key=rd('key', np.uint64), deg=rd('deg', np.uint8), c=big('c', np.uint8), dst=big('dst', np.int32))
 
 
 def canon_keys(a, b, k, kk, sig_s):

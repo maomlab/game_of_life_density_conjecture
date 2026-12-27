@@ -1,7 +1,7 @@
 {
  "id": "strip-all-periods-w6",
  "kind": "strip-coupled-eta",
- "why": "(2026-12-27) Every period: the pairs (x, F(x)) on all 94592 windows, with the tie between x and F(x) on 3 x 6 blocks. On 13881 windows carrying 99 % of the dual this tie more than halved the value on the same table (0.0029-0.0031 to 0.0012-0.0019), and its loop reads 0.0010-0.0014 at 146 M rows; with 3 x 5 blocks all windows stall near 0.0056. The seed is the last round of the 3 x 5 loop, merged; round 1 is that table with five letters in every state (about 1.24e9 rows), which the 16 GB card of the session holds only in the solver that keeps nearly tight rows. Each round splits 20 % where the dual asks for it and merges what it does not use. Value 0 would be the full conjecture's strip certificate (then: exact stage, independent checker, Lean). Gate: below 0.003 after round 1 and falling by at least a quarter a round; otherwise a wider tie (3 x 7, six letters) is needed before more rows.",
+ "why": "(2026-12-27) Every period: the pairs (x, F(x)) on all 94592 windows, with the tie between x and F(x) on 3 x 6 blocks. On 13881 windows carrying 99 % of the dual this tie more than halved the value on the same table (0.0029-0.0031 to 0.0012-0.0019), and its loop reads 0.0008-0.0010 at 180 M rows and falling; with 3 x 5 blocks all windows stall near 0.0056. Seed (runs/all-periods-w6-seed of the checkout): the last round of the 3 x 5 loop, merged, 369 M rows, 0.0056. Five letters in every state make 2.66e9 rows of it before any split, 51 GB on the GPU (17 bytes a row): it needs a card with 80 GB or more (RTX PRO 6000 Blackwell, H200). Each round splits 20 % where the dual asks for it and merges what it does not use. Value 0 would be the strip certificate of the full conjecture (then: exact stage, independent checker, Lean). Gate: below 0.004 after round 1 and falling by at least a quarter a round; otherwise a wider tie (3 x 7) before more rows.",
  "params": {
   "jobs": [
    {
@@ -10,7 +10,7 @@
     "script": "strip_letter_loop.py",
     "args": [
      "out:loop",
-     "out:seed",
+     "runs/all-periods-w6-seed",
      "12"
     ],
     "env": {
@@ -24,7 +24,7 @@
      "SHARE": "0.35",
      "MAXWORDS": "0",
      "MERGE": "0.01",
-     "MAXROWS": "2.6e9",
+     "MAXROWS": "4.5e9",
      "ETA_STOP": "1e-6",
      "TOL": "1e-5",
      "MAXIT": "20000",
@@ -42,8 +42,9 @@
  },
  "resources": {
   "partition": "gpu",
-  "gpu_partition": "gpu_mig40",
-  "gpu_gres": "gpu:nvidia_a100_80gb_pcie_3g.40gb",
+  "gpu_partition": "gpu-rtx6000",
+  "gpu_gres": "gpu:rtx_pro_6000_blackwell",
+  "torch": "{repo}/runs/torch-cu128",
   "gpus": 1,
   "cpus": 8,
   "mem_gb": 180,

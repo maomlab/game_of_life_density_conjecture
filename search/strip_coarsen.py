@@ -134,11 +134,27 @@ def main():
         carry(T, at, phi, M, c, *os.environ['CARRY'].split(), say)
 
 
+def letter_rows(first, c, v, l):
+    """Row number of letter l at vertex v (rows of a vertex are sorted by letter), and whether it is there; binary search in all vertices at once."""
+    lo, hi = first[v].copy(), first[v + 1].copy()
+    end = hi.copy()
+    while True:
+        go = np.flatnonzero(lo < hi)
+        if not len(go):
+            break
+        mid = (lo[go] + hi[go]) // 2
+        less = c[mid] < l[go]
+        lo[go], hi[go] = np.where(less, mid + 1, lo[go]), np.where(less, hi[go], mid)
+    ok = lo < end
+    ok[ok] = c[lo[ok]] == l[ok]
+    return lo, ok
+
+
 def carry(T, at, phi, M, c, pre, ck, new_pre, new_cert, new_ck, say):
     import strip_implicit_lp as L
     import strip_sym as SY
     W = L.read_classes(os.environ['BASE_CLASSES'])
-    ed = L.edges(W, T, new_pre)
+    ed = L.edges(W, T, new_pre, mapped=True)                      # only rows with a multiplier are touched (a few per cent): 9 bytes a row of memory (2026-12-27; 57 before)
     k0, sig = ed['key'].astype(np.int64), np.fromfile(new_pre + '.sig', dtype=np.int32).astype(np.int64)
     first = np.concatenate([[0], np.cumsum(ed['deg'], dtype=np.int64)])
     say(f'merged table: {len(k0)} vertices, {len(ed["c"])} rows')
@@ -155,40 +171,44 @@ def carry(T, at, phi, M, c, pre, ck, new_pre, new_cert, new_ck, say):
     i = np.searchsorted(k0, kc)
     assert (k0[np.minimum(i, len(k0) - 1)] == kc).all(), 'a vertex has no image'
     deg = np.fromfile(pre + '.deg', dtype=np.uint8)
-    src = np.repeat(np.arange(len(i), dtype=np.int32), deg)
-    cc = np.stack([np.arange(64), cs, cf, cs[cf]]).astype(np.uint8)[el[src], np.fromfile(pre + '.c', dtype=np.uint8)]
+    zc = np.load(ck)
+    mu = zc['mu']
+    e = np.flatnonzero(mu > 0)
+    mass = mu[e].astype(np.float64)
+    del mu
+    src = np.searchsorted(np.cumsum(deg, dtype=np.int64), e, side='right')
+    c0 = np.memmap(pre + '.c', dtype=np.uint8, mode='r')
+    cc = np.stack([np.arange(64), cs, cf, cs[cf]])[el[src], c0[e]]
     # the row (image vertex, image letter); at a vertex with symmetries of its own the letter may be listed by another image
-    ek = np.repeat(np.arange(len(k0), dtype=np.int64), ed['deg']) * 64 + ed['c']
-    assert (np.diff(ek) > 0).all()
-    at_ = i[src] * 64 + cc
-    j = np.minimum(np.searchsorted(ek, at_), len(ek) - 1)
-    bad = np.flatnonzero(ek[j] != at_)
+    v0 = i[src]
+    j, ok = letter_rows(first, ed['c'], v0, cc)
+    bad = np.flatnonzero(~ok)
     for lp in (cs, cf, cs[cf]):                                     # tried in turn; right only for symmetries that keep the vertex, which the search itself tells
         if not len(bad):
             break
-        v = i[src[bad]]
+        v = v0[bad]
         kq = k0[v]
         A, B, Kk, Kr = kq >> 56, (kq >> 50) & 63, (kq >> 25) & X, kq & X
         im = mk(cs[A], cs[B], sig[Kk], sig[Kr]) if lp is cs else mk(cf[A], cf[B], Kr, Kk) if lp is cf else mk(cs[cf[A]], cs[cf[B]], sig[Kr], sig[Kk])
-        t = v * 64 + lp[cc[bad]]
-        jj = np.minimum(np.searchsorted(ek, t), len(ek) - 1)
-        ok = (im == kq) & (ek[jj] == t)
+        jj, there = letter_rows(first, ed['c'], v, lp[cc[bad]])
+        ok = (im == kq) & there
         j[bad[ok]] = jj[ok]
         bad = bad[~ok]
-    zc = np.load(ck)
-    mu = np.maximum(zc['mu'], 0).astype(np.float64)
-    say(f'{len(bad)} rows without an image, mass {mu[bad].sum():.2e}')
-    mu[bad] = 0
-    m2 = np.bincount(j, mu, len(ek))
+    say(f'{len(bad)} rows with a multiplier without an image, mass {mass[bad].sum():.2e}')
+    mass[bad], j[bad] = 0, 0
+    rows, at2 = np.unique(j, return_inverse=True)
+    m2 = np.bincount(at2.ravel(), mass, len(rows))
     h = np.full(len(k0), np.inf)
     np.minimum.at(h, i, c['h'].astype(np.float64))
     lost = ~np.isfinite(h)
     h[lost] = c['h'].min()
-    net = np.bincount(np.repeat(np.arange(len(k0)), ed['deg']), m2, len(k0)) - np.bincount(ed['dst'], m2, len(k0))
-    say(f'multipliers: {mu.sum():.6f} on {int((mu > 0).sum())} rows -> {m2.sum():.6f} on {int((m2 > 0).sum())}; largest imbalance at a vertex {np.abs(net).max():.1e}; {int(lost.sum())} vertices are new')
+    net = np.bincount(np.searchsorted(first, rows, side='right') - 1, m2, len(k0)) - np.bincount(ed['dst'][rows], m2, len(k0))
+    say(f'multipliers: {mass.sum():.6f} on {len(e)} rows -> {m2.sum():.6f} on {int((m2 > 0).sum())}; largest imbalance at a vertex {np.abs(net).max():.1e}; {int(lost.sum())} vertices are new')
+    full = np.zeros(len(ed['c']), dtype=np.float32)
+    full[rows] = m2
     np.savez(new_cert, upside_down=True, eta=c['eta'], h=h.astype(np.float32), key=ed['key'], phi=phi.astype(np.float32), f=c['f'], W=c['W'], pmass=M.astype(np.float32),
              **{x: c[x] for x in ('u', 'theta', 'theta_id', 'theta_n') if x in c.files})      # the coupling in time does not depend on the table
-    np.savez(new_ck, y=np.zeros(0), mu=m2.astype(np.float32), **{x: zc[x] for x in ('iterations', 'omega', 'kkt', 'primal', 'dual')})
+    np.savez(new_ck, y=np.zeros(0), mu=full, **{x: zc[x] for x in ('iterations', 'omega', 'kkt', 'primal', 'dual')})
 
 
 if __name__ == '__main__':

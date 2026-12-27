@@ -11,8 +11,8 @@ block chooses the queue and sizes:
      "image": "compute" | "lean"}
 
 A unit written for one kind of card can name it: "gpu_partition" and "gpu_gres" in "resources" go before GPU_PARTITION and
-GPU_GRES of cluster.env, and ``--gpu-partition``, ``--gpu-gres`` before both.  ``--torch DIR`` (or "torch" in "resources"; {runs} is
-filled in) puts another PyTorch before the one in the image, for cards the image's version does not know (RTX PRO 6000 Blackwell:
+GPU_GRES of cluster.env, and ``--gpu-partition``, ``--gpu-gres`` before both.  ``--torch DIR`` (or "torch" in "resources"; {runs} and
+{repo} are filled in; "none": the image's own) puts another PyTorch before the one in the image, for cards the image's version does not know (RTX PRO 6000 Blackwell:
 hpc/tools/README.md).
 
 Chains of short jobs.  ``--max-hours 4`` (or MAX_HOURS in cluster.env) caps every job at 4 hours;
@@ -154,7 +154,8 @@ def main():
         print("note: enumerating one height and one HiGHS solve are not checkpointed; each must fit in one job "
               "(the PDHG solve, the exact refinement and finished heights carry over)")
     gres = args.gpu_gres or res.get("gpu_gres") or env.get("GPU_GRES", "gpu")
-    torch = (args.torch or res.get("torch") or "").replace("{runs}", env["RUNS"])
+    torch = (args.torch or res.get("torch") or "").replace("{runs}", env["RUNS"]).replace("{repo}", env["REPO"])
+    torch = "" if torch == "none" else torch
     if torch and not Path(torch, "torch").is_dir():
         sys.exit(f"no PyTorch in {torch}: see hpc/tools/README.md")
     if torch and (lean or env.get("CODE", "checkout") == "image"):

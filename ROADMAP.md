@@ -241,14 +241,16 @@ A third generation is **untested** where it could matter: windows (x, F(x), F(F(
 | 9 066 (90 % of the dual's mass) | 3 × 5 | **0, exact, independent checker CERTIFIED** at 20.1 M rows (`results/strip-time-sector-near90-exact/`); with merging already at 11.0 M |
 | 13 881 (99 %) | 3 × 5 | 0.0045 at 35.6 M rows, 0.0041 at 49.2 M, 0.0035 at 70.9 M, 0.0029–0.0030 at 103 M; 60 % of it outside period 2 |
 | 13 881, one table of 110.8 M rows | 3 × 5 against 3 × 6 | 0.0029–0.0031 against **0.0012–0.0019** |
-| 13 881, loop `m99w6` | 3 × 6 | round 1: 0.0010–0.0014 at 146 M rows (running) |
+| 13 881, loop `m99w6` | 3 × 6 | 0.0010–0.0014 at 146 M rows, 0.0008–0.0010 at 180 M (running) |
 | all 94 592 | 3 × 4 | 0.0085 at 69.8 M rows |
 | all 94 592 | 3 × 5 | 0.0070 at 174 M rows, 0.0065 at 210 M, 0.0061 at 253 M, 0.0058 at 321 M, 0.0056 at 407 M: stalls |
-| all 94 592 | 3 × 6 | first table: 1.36 M states, five letters each |
+| all 94 592 | 3 × 6 | first table: 1.36 M states, five letters each, **2.66·10⁹ rows** (not solved: too large for the session's card) |
 
 A tie on 3 × w blocks costs no rows itself, but every state must know w − 1 letters, about 2.5 to 3 times the rows a letter. On the same table all periods need about 8 times the rows of period 2, which closed at 558 M: expect several 10⁹ rows for value 0 on all windows, if it is reached at all. **Nothing shows yet that it is**: the certified sector says nothing about the other windows.
 
-**Where it can run.** 17 bytes a row on the GPU (5 with `ROWGEN`, plus 17 for each nearly tight row), 57 bytes a row of main memory in the merge step. The session's 16 GB card stops near 1.3·10⁹ rows. Great Lakes has A100 slices with 40 GB (`gpu_mig40`, 2.1·10⁹ rows in full) and RTX PRO 6000 cards with 96 GB (`gpu-rtx6000`, 5·10⁹); `hpc/submit.py --gpu-partition --gpu-gres --torch` choose them.
+**Where it can run.** 17 bytes a row on the GPU (5 with `ROWGEN`, plus 17 for each nearly tight row), about 18 bytes a row of main memory (57 in the merge step before 2026-12-27). The first table with 3 × 6 blocks needs 51 GB: a card with 80 GB or more. Great Lakes has RTX PRO 6000 cards with 96 GB (`gpu-rtx6000`, 5·10⁹ rows; long queue), the other cluster H200s with 141 GB. `hpc/submit.py --gpu-partition --gpu-gres --torch` choose them.
+
+**A tie that is wide only where it pays** (measured 2026-12-27, not built). On one table of the 13 881 windows, 80 % of what 3 × 6 blocks gain over 3 × 5 comes from extending 716 of the 2 176 contexts of four columns. On all windows, contexts chosen by gain per row give 22 % of the gain at 0.53·10⁹ rows, 53 % at 1.0·10⁹, 81 % at 1.7·10⁹, all of it at 2.66·10⁹. That is an estimate from one dual, and a saving of about 1.5 at best: kept in reserve.
 
 **Next.** (a) Unit `292`: the loop on all windows with 3 × 6 blocks, from the merged last round of the 3 × 5 loop. (b) The 13 881 windows to 0 with 3 × 6 blocks, then exact stage and checker: a second closed sector would show that the widths needed stay small. (c) Lean: units `290` (≤ 0.504732072, session), `291` (≤ 0.504248291, cluster).
 
@@ -1236,7 +1238,7 @@ or a session that the user has allowed to manage jobs does (`--submit`; since 20
 | `289_lean_blocks_Osc1` | ☑ all modules, axiom audit standard (2026-12-26, 23:00) | `StripRegular.oscillator_density_Osc1`: ≤ 0.506414443 for every oscillator |
 | `290_lean_blocks_Osc2` | running in the session | `StripRegular.oscillator_density_Osc2`: ≤ 0.504732072 for every oscillator (coupling in time on 3 × 4 blocks) |
 | `291_lean_blocks_Osc3` | ready, 16 cores and 180 GB, estimate 5 to 7 h | `StripRegular.oscillator_density_Osc3`: ≤ 0.504248291 for every oscillator (`results/strip-all-periods-Osc3/`) |
-| `292_strip_all_periods_w6` | ready; `gpu_mig40` (40 GB), 180 GB, a chain of 4 h jobs; also runs on `gpu-rtx6000` or an H200 | does the value on all windows of every period go on falling with the tie on 3 × 6 blocks? Gate: below 0.003 after round 1, then at least a quarter a round |
+| `292_strip_all_periods_w6` | ready; a card with 80 GB or more (`gpu-rtx6000`; or `--gpu-partition maom-h200 --gpu-gres gpu:h200`), 180 GB, a chain of 4 h jobs; its seed is on the shared disk | does the value on all windows of every period go on falling with the tie on 3 × 6 blocks? Gate: below 0.004 after round 1, then at least a quarter a round |
 | `261_strip_split_d4_grow8` | ✗ stopped: 0.00424 at 131 M rows | the same from the depth-4 cascade: worse at three times the rows |
 | `262_strip_active_test` | first test unbounded, second correct but slower than the full solve | solving on active rows (`strip_active_lp.py`); not used |
 | `263_strip_active_refine`, `265_…_full_check2` | restricted value 0 after 7 rounds, **no evidence**: round 5's potentials hold on all rows only at η ≈ 0.154 | splitting on 6 M active rows; lower bounds only |
