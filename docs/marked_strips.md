@@ -47,7 +47,9 @@ cancels between the strip in which a pair is the top pair and the one in which i
 over the generations, since the (y, z) of one is the (x, y) of the next. What is left is Σ χ ≤ η · cells + boundary. So the density is at most 1/2 + η/2.
 
 Lean: `GolDensity/StripMarked.lean` has the cancellation of f and Θ for *any* observables, and the density bound from strip potentials
-(`density_of_marked_strips`). The step from a table with silent steps to strip potentials is not written yet (P.4).
+(`density_of_marked_strips`), or from one inequality a step (`density_of_steps`). `GolDensity/StripSilent.lean` has the step from a table with silent steps,
+a rule when to take them, and potentials on pairs of states to the density (`density_of_silent_table`). Its hypotheses are stated about the letters of
+configurations. The finite check that gives them for a numbered certificate is not written yet (P.4).
 
 ## The sea starts closed
 

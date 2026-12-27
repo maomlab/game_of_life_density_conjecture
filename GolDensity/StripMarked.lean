@@ -10,7 +10,8 @@ Here the terms may read any number of generations:
 * `cplObs`: the coupling over the symmetry group for *any* observable `K : Config → ℤ × ℤ → ℝ`, `sum_cplObs_images`;
 * `timeObs`: `Θ y u - Θ (life y) u` for any observable `Θ`, `sum_timeObs_generations`;
 * `density_of_marked_strips`: the density bound for every oscillator from strip potentials for the excess plus such terms;
-* `density_of_step_bounds`: the same from one inequality a step, with a potential of row pairs and a bounded one of strips.
+* `density_of_steps`, `density_of_step_bounds`: the same from one inequality a step, with a potential of row pairs and a bounded one of strips;
+* `sum_blockterm_images`: a block term given by its values, with sum 0 over the eight images, does as well as the coupling.
 
 A marked strip programme (`search/marked_lp.py`) takes `K` a function of the `3 × 3` block of `(y, life y, life (life y))` and `Θ` a
 function of the block of `(y, life y)` (`B33`, `B32`); the marks are the cells where `life (life y)` differs from `y`.
@@ -124,15 +125,16 @@ theorem sum_Ico_range (g : ℤ → ℝ) (a : ℤ) (w : ℕ) : ∑ j ∈ Ico a (a
 /-- **Density of every oscillator from one inequality a step.**  `U y a i n` is a potential of the row pair `(i - 1, i)` of `y` after `n`
 columns from column `a` on, at most `B` a column; `h y a i n` a bounded potential of the strip.  If from column `n0` on every cell of
 every image of every generation satisfies
-`excess + coupling + tie - η ≤ (change of U of the lower pair) - (change of U of the upper pair) + h n - h (n + 1)`,
+`excess + c - η ≤ (change of U of the lower pair) - (change of U of the upper pair) + h n - h (n + 1)`, `c` any cell term that sums to 0,
 then the density is eventually at most `1/2 + η/2 + ε`.  How `U` and `h` are read from the word of a row pair (a table, silent steps,
 a look ahead at the marks) does not matter. -/
-theorem density_of_step_bounds (p : ℕ) (hp : 0 < p) (x : Config) (hx : life^[p] x = x)
-    (K : Bool → Config → ℤ × ℤ → ℝ) (Θ : Config → ℤ × ℤ → ℝ) (η B M : ℝ) (n0 : ℕ)
+theorem density_of_steps (p : ℕ) (hp : 0 < p) (x : Config) (hx : life^[p] x = x) (c : Config → ℤ × ℤ → ℝ)
+    (hc : ∀ v n, ∑ t ∈ range p, ∑ s : Bool × Bool × Bool, ∑ u ∈ _root_.box (lcorner s v n) n, c (life^[t] x ∘ lmap s) u = 0)
+    (η B M : ℝ) (n0 : ℕ)
     (U h : Config → ℤ → ℤ → ℕ → ℝ) (hU : ∀ y a i n, |U y a i n| ≤ n * B) (hh : ∀ y a i n, |h y a i n| ≤ M)
-    (hf : ∀ t s u, (StripBound.excess (life^[t] x ∘ lmap s) u : ℝ) + markedAt K Θ (life^[t] x ∘ lmap s) u ≤ B)
+    (hf : ∀ t s u, (StripBound.excess (life^[t] x ∘ lmap s) u : ℝ) + c (life^[t] x ∘ lmap s) u ≤ B)
     (hstep : ∀ t s a i (n : ℕ), n0 ≤ n →
-      (StripBound.excess (life^[t] x ∘ lmap s) (a + n, i) : ℝ) + markedAt K Θ (life^[t] x ∘ lmap s) (a + n, i) - η ≤
+      (StripBound.excess (life^[t] x ∘ lmap s) (a + n, i) : ℝ) + c (life^[t] x ∘ lmap s) (a + n, i) - η ≤
         (U (life^[t] x ∘ lmap s) a (i + 1) (n + 1) - U (life^[t] x ∘ lmap s) a (i + 1) n) -
           (U (life^[t] x ∘ lmap s) a i (n + 1) - U (life^[t] x ∘ lmap s) a i n) +
           (h (life^[t] x ∘ lmap s) a i n - h (life^[t] x ∘ lmap s) a i (n + 1))) :
@@ -148,12 +150,12 @@ theorem density_of_step_bounds (p : ℕ) (hp : 0 < p) (x : Config) (hx : life^[p
   set W : ℕ := w + n0 + 1 with hW
   have hWpos : (0 : ℝ) < W := by rw [hW]; positivity
   have hWw : (w : ℝ) ≤ W := by rw [hW]; push_cast; linarith [(Nat.cast_nonneg n0 : (0 : ℝ) ≤ n0)]
-  obtain ⟨N, hN⟩ := density_of_marked_strips p hp x hx K Θ W (by omega) (C + η * W) (W * B) B hB hf
+  obtain ⟨N, hN⟩ := density_of_timed_strips p hp x hx c hc W (by omega) (C + η * W) (W * B) B hB hf
     (fun t s a i => U (life^[t] x ∘ lmap s) a i W) (fun t s a i => hU _ a i W)
     (fun t s a i => by
       set y : Config := life^[t] x ∘ lmap s with hy
-      rw [sum_Ico_range (fun j => (StripBound.excess y (j, i) : ℝ) + markedAt K Θ y (j, i)) a W]
-      have hs := sum_steps (fun n => (StripBound.excess y (a + (n : ℤ), i) : ℝ) + markedAt K Θ y (a + (n : ℤ), i))
+      rw [sum_Ico_range (fun j => (StripBound.excess y (j, i) : ℝ) + c y (j, i)) a W]
+      have hs := sum_steps (fun n => (StripBound.excess y (a + (n : ℤ), i) : ℝ) + c y (a + (n : ℤ), i))
         (fun n => U y a (i + 1) n - U y a i n - h y a i n) η B n0 (fun n => hf t s _)
         (fun n hn => by have := hstep t s a i n hn; simp only [← hy] at this ⊢; linarith) W (by omega)
       refine hs.trans ?_
@@ -172,6 +174,46 @@ theorem density_of_step_bounds (p : ℕ) (hp : 0 < p) (x : Config) (hx : life^[p
     nlinarith
   rw [hsplit]
   linarith
+
+/-- The same with the coupling of any observables and a term in time. -/
+theorem density_of_step_bounds (p : ℕ) (hp : 0 < p) (x : Config) (hx : life^[p] x = x)
+    (K : Bool → Config → ℤ × ℤ → ℝ) (Θ : Config → ℤ × ℤ → ℝ) (η B M : ℝ) (n0 : ℕ)
+    (U h : Config → ℤ → ℤ → ℕ → ℝ) (hU : ∀ y a i n, |U y a i n| ≤ n * B) (hh : ∀ y a i n, |h y a i n| ≤ M)
+    (hf : ∀ t s u, (StripBound.excess (life^[t] x ∘ lmap s) u : ℝ) + markedAt K Θ (life^[t] x ∘ lmap s) u ≤ B)
+    (hstep : ∀ t s a i (n : ℕ), n0 ≤ n →
+      (StripBound.excess (life^[t] x ∘ lmap s) (a + n, i) : ℝ) + markedAt K Θ (life^[t] x ∘ lmap s) (a + n, i) - η ≤
+        (U (life^[t] x ∘ lmap s) a (i + 1) (n + 1) - U (life^[t] x ∘ lmap s) a (i + 1) n) -
+          (U (life^[t] x ∘ lmap s) a i (n + 1) - U (life^[t] x ∘ lmap s) a i n) +
+          (h (life^[t] x ∘ lmap s) a i n - h (life^[t] x ∘ lmap s) a i (n + 1))) :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n ≥ N, ∀ v : ℤ × ℤ, phaseAvgDensity x p v n ≤ 1 / 2 + η / 2 + ε :=
+  density_of_steps p hp x hx (markedAt K Θ) (sum_marked_images K Θ p x hx) η B M n0 U h hU hh hf hstep
+
+/-! ### A block function that sums to 0 over the eight images -/
+
+/-- Any cell term whose values at the eight images of a cell sum to 0 sums to 0 over every box. -/
+theorem sum_images_of_zero (x : Config) (f : Config → ℤ × ℤ → ℝ)
+    (hf : ∀ q, ∑ s : Bool × Bool × Bool, f (x ∘ lmap s) (lmap (linv s) q) = 0) (v : ℤ × ℤ) (n : ℕ) :
+    ∑ s : Bool × Bool × Bool, ∑ u ∈ _root_.box (lcorner s v n) n, f (x ∘ lmap s) u = 0 := by
+  have h : ∀ s : Bool × Bool × Bool, ∑ u ∈ _root_.box (lcorner s v n) n, f (x ∘ lmap s) u =
+      ∑ q ∈ _root_.box v n, f (x ∘ lmap s) (lmap (linv s) q) := by
+    intro s
+    have h := sum_box_lmap s v n (fun q => f (x ∘ lmap s) (lmap (linv s) q))
+    simpa only [linv_lmap] using h
+  rw [Finset.sum_congr rfl fun s _ => h s, Finset.sum_comm]
+  exact Finset.sum_eq_zero fun q _ => hf q
+
+/-- A block term `f` that sums to 0 over the eight images of every cell, plus a term in time, sums to 0 over the generations and images
+of an oscillator.  This is the form in which a certificate states its `f` (no generators, no rotated blocks). -/
+theorem sum_blockterm_images (f Θ : Config → ℤ × ℤ → ℝ)
+    (hf : ∀ y q, ∑ s : Bool × Bool × Bool, f (y ∘ lmap s) (lmap (linv s) q) = 0) (p : ℕ) (x : Config)
+    (hx : life^[p] x = x) (v : ℤ × ℤ) (n : ℕ) :
+    ∑ t ∈ range p, ∑ s : Bool × Bool × Bool, ∑ u ∈ _root_.box (lcorner s v n) n,
+      (f (life^[t] x ∘ lmap s) u + timeObs Θ (life^[t] x ∘ lmap s) u) = 0 := by
+  simp only [sum_add_distrib]
+  rw [Finset.sum_eq_zero fun t _ => sum_images_of_zero _ f (hf _) v n, zero_add, Finset.sum_comm]
+  refine Finset.sum_eq_zero fun s _ => ?_
+  rw [Finset.sum_comm]
+  exact Finset.sum_eq_zero fun u _ => sum_timeObs_generations Θ p x hx s u
 
 /-! ### The blocks that a marked strip shows -/
 
