@@ -39,7 +39,7 @@ over the generations of an oscillator, density = 1/2 + mean(χ)/2. A certificate
 | period 2, 379 classes | exact, independent checker |
 | all periods, 9 066 windows (`near90`) and 13 881 windows (`m99`): density ≤ 1/2 | exact at η = 0, independent checker (20 M and 529 M rows) |
 | soundness of strip certificates for every period, tie in time on 3 × w blocks | Lean (`StripTimed`, `StripTimedWide`) |
-| no density-1/2 cycle with a time defect on any lattice with ≤ 24 cells (176 lattices, 6 411 cycles with defects) | complete enumeration, 2026-12-27 (A.1); ≤ 28 cells running |
+| no density-1/2 cycle with a time defect on any lattice with ≤ 28 cells (229 lattices, 16 761 cycles with defects) | complete enumeration, 2026-12-27 (A.1) |
 
 The complete list, with the statements of each Lean theorem, is in [R9] section 2, `README.md` and `docs/lean.md`.
 
@@ -70,6 +70,26 @@ between neighbouring strips, h along each strip, c over the eight images of the 
 Size of the full problem: 10¹⁰ rows if the growth flattens as it did for period 2, 5·10¹¹ if it does not ([AP] fig. 2). One 141 GB card
 holds 0.7·10¹⁰ rows with today's solver.
 
+### 3a. The marked programme (since 2026-12-27, 17:00)
+
+**One LP on a graph known in advance.** The closed period-2 table is used wherever no mark (F(F(x)) ≠ x) is near. A run leaves it two letters
+*before* a defect by a step that reads nothing, keeps three letters with their marks next to defects, and starts the table again behind them
+(`search/marked_sea.py`, `drop_table`). The coupling acts on blocks (x, y, z), the tie is Θ(x, y) − Θ(y, z). Nothing has to grow, unless a dual
+shows that three letters are too few somewhere.
+
+| windows (of period 2 + others) | sea | rows | value (approximate solve; dual) |
+|---|---|---|---|
+| 9 066 (3 987 usable + 3 213) | closed table of the two-generation loop | 30.4 M (without the early step, 4 letters) | −0.000003 (0.000006) |
+| 53 660 (3 987 + **all 49 673**) | the same | 30.9 M | **−0.00001 (0.0000001)** |
+| 55 952 (6 279 + all 49 673) | the closed period-2 table | 520 M | running |
+| **94 592: the conjecture** | the closed period-2 table | **4.57·10⁹** (211 M vertices, 92 GB on the card) | unit `295` |
+
+These are floating-point solves, not certificates. What is certain so far: the graph and the telescoping (`tests/test_marked_strips.py`, real oscillators
+on tori), and that the period-2 certificate carries over to the sea exactly (averaged over the exchange, its coupling sums to 0 over the eight images already).
+Rows by kind on all windows: both pairs in the sea 2.34·10⁹, one pair 2.10·10⁹, none 0.13·10⁹. Without the early step the graph had 21.6·10⁹ rows.
+`near90` and `m99` themselves are easier than they look for this programme: a period-2 window whose exchange is not in the set cannot occur in the sea
+(3 987 of 5 853, 6 279 of 9 179). Sets with all other windows, as above, do not have that defect on the side that matters.
+
 ## 4. Evaluation of [AP]
 
 | [AP] | our view |
@@ -80,7 +100,7 @@ holds 0.7·10¹⁰ rows with today's solver.
 | *Ours:* coupling on triples | with all nine marks of a block known, the coupling over the square's eight images can be asked of (x, y, z) blocks and not only of (x, y). Same cost: one table look-up a row carries χ, coupling and pair tie together |
 | Definite tables have no separate sea | true and checked: `near90` L = 15, `m99` L = 31, the five-letter table L = 5 (`search/strip_definite.py`). **The closed period-2 table on all windows is not definite** (5.8 M rejected steps; 34 567 classes never merge). It cannot be carried over as it stands (A.3 → A.3′) |
 | Price λ of a defect as the measure, memory only at defects | **adopted with an addition**: runs must also *forget* at defects. The ceiling of the gain is known from point 2 above: 3 times on `m99`, about 8 times on all windows |
-| Peierls inequality in time (defects cost density) | supported: no counterexample up to 24 cells. Best ratio (2·density − 1)/(defect frequency) seen: **−1/6** (period 11 on 11 and 22 cells), so β ≤ 1/6 |
+| Peierls inequality in time (defects cost density) | supported: no counterexample up to 28 cells. Best ratio (2·density − 1)/(defect frequency) seen: **−1/6** (period 11 on 11 and 22 cells), so β ≤ 1/6 |
 | Rows regenerated from vertices | **adopted** (Z). It decides what one card can hold, whatever becomes of P |
 | Pressure (positive temperature), canonical dual | second line: for first solves and for merging (Z.4, J.1) |
 | Order-preserving tables, two tiers, rotated blocks for every period | kept as cheap tests (J) |
@@ -99,8 +119,9 @@ not, link the two by marks and pair ties, and store vertices instead of rows.**
    point proves density ≤ 1/2 + η/2 + (λ/2)·(defect frequency).
 5. **The machine.** Regenerated rows, so that one card holds several 10¹⁰.
 
-**Decision after P.2.** If marks close `near90` and `m99` with less than half the rows of the present method, the loop of P becomes the main loop
-and is prepared for the H200s. If they do not, two generations with the 3 × 6 tie go on, carried by Z.
+**Decision taken (2026-12-27).** Marks grown from nothing are worse than two generations (0.0067 at 8.4 M rows on `near90c`, against 0.003). A closed sea with a short
+memory at defects is a different matter: it closes 53 660 windows at once. So the main line is the one LP of section 3a, unit `295`. If its value is 0: exact stage,
+checker, Lean (P.4, P.5). If it is positive: its dual says at which defects memory is missing, and only the 0.13·10⁹ + 2.1·10⁹ rows near defects have to grow.
 
 ## 6. Plan
 
@@ -111,13 +132,13 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed. Letters as in [A
 | **L.1** | period 2 in Lean: units `288a`–`f`, `288` | the period-2 theorem | ◐ parts ☑, assembly running |
 | L.2 | density ≤ 0.502770960 for every oscillator in Lean: units `293`, `294a`–`h`, `294` | a new bound for every period | ◐ `293` ☑ (1 h 29 min); `294a`–`h` ready to submit |
 | L.3 | checker for every period that folds the vertical flip | half of every later Lean check; before any export above 10⁹ edges | ☐ |
-| **A.1** | time defects on all torus cycles (`DEFECTS=1` of `csrc/cycles.c`) | a density-1/2 cycle with defects refutes the Peierls inequality in time | ◐ none up to 24 cells; 25–28 running, 32 later |
+| **A.1** | time defects on all torus cycles (`DEFECTS=1` of `csrc/cycles.c`) | a density-1/2 cycle with defects refutes the Peierls inequality in time | ◐ none up to 28 cells; 32 later |
 | A.2 | the two-generation value v on cylinders of circumference 7, 8 with a tie on three rows | above 1/2: the third generation is a necessity ([AP] question 9.1) | ☐ |
 | A.3 | is the closed period-2 table definite? | base of the sea on all windows | ☑ **no** |
 | A.3′ | close period 2 on all windows once more with a definite, total table (base = last letters, no rejected words), or let a rejected word reset the run | the sea for all windows; needs about 10⁹ rows unfolded | ☐ cluster |
-| A.4 | rows of the marked programme on `near90`, `m99`, `m995`, all windows, with and without forgetting | input for P and Z | ◐ |
-| **P.1** | builder for marked strips of every period: marks, (y, z) allowed, both ties | stop if the short-memory count on `near90` exceeds 5·10⁷ rows | ◐ |
-| P.2 | value against rows on `near90` (baseline: table of section 3), then `m99` | go on if `near90` closes below 5.5 M rows and `m99` below 2.6·10⁸ (half of today's) | ☐ |
+| A.4 | rows of the marked programme on all windows | input for P and Z | ☑ 21.6·10⁹ plain, **4.57·10⁹** when the sea is left before a defect |
+| **P.1** | builder for marked strips of every period: marks, (y, z) allowed, both ties | stop if the short-memory count on `near90` exceeds 5·10⁷ rows | ☑ 0.3–2.9 M |
+| **P.2** | the one LP on all windows (unit `295`); before: value against rows on `near90` (baseline: table of section 3), then `m99` | go on if `near90` closes below 5.5 M rows and `m99` below 2.6·10⁸ (half of today's) | ◐ sets of section 3a close; `295` ready |
 | P.3 | price λ in the loop; forgetting at marks; free and frozen sea | replaces η as the measure | ☐ |
 | P.4 | soundness of marked certificates with pair ties in Lean | the theorem every later export needs | ☐ |
 | P.5 | exact stage and independent checker for marked certificates | first exact certificate with a third generation | ☐ |
@@ -143,6 +164,7 @@ Great Lakes `standard` takes at most about 180 GB a node.
 |---|---|---|
 | `288_lean_all_Half` | running, chain of 4 h jobs | L.1 |
 | `294a`–`294h`, then `294` | **ready: may be submitted now** (`293` passed), eight parts of about 4 h on 20 cores and 180 GB | L.2 |
+| **`295_marked_all_periods`** | **ready, first priority**: one H200, 350 GB, chain of 4 h jobs; reads `runs/marked-seed` on turbo | P.2: the value of every period on all windows |
 | `292_strip_all_periods_w6` | ready, low priority: a card with 80 GB or more | only a measurement: the 3 × 6 tie on all windows |
 
 ## 8. Stopped lines
@@ -165,6 +187,7 @@ Resume only if a decision in section 6 calls for it.
 | growth loop | `search/strip_letter_loop.py`, `search/strip_split.py`, `search/strip_coarsen.py`; scripts in `hpc/tools/` |
 | all periods | `ALL_PERIODS=1`, `TIME_WIDTH=w` (`search/strip_time_lp.py`, `search/strip_time_words.py`), window subsets `SECTOR=` |
 | exact stage | `search/strip_fast_exact.py`, `csrc/tight_solve.cpp` |
+| marked strips | `csrc/marked_orbits.c`, `csrc/marked_rows.cu`, `search/marked_graph.py`, `search/marked_sea.py`, `search/marked_lp.py`, `search/marked_unit.py`; split loop `search/marked_split.py`, `search/marked_loop.py`; `tests/test_marked_strips.py` |
 | audits | `search/strip_definite.py`, `csrc/cycles.c` (`DEFECTS=1`), `search/strip_three_generations.py` |
 | Lean export | `search/strip_lean_export3.py`, `search/strip_lean_assembly.py`; library `GolDensity/` |
 | cluster | `hpc/` |

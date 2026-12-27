@@ -12,7 +12,7 @@ So eta >= the value proves density <= 1/2 + eta / 2 for every oscillator whose w
 
 DEFECT=1: the price of a defect.  The unknown lambda: chi - lambda * (own mark) in place of chi, objective lambda + BIGM * eta with eta >= 0 replaced by the free eta of the LP (not built yet).
 
-usage: marked_lp.py GRAPH SAVE.npz        env TOL, MAXIT, LIMIT (seconds), TIME_WIDTH, WARM=point.npz WARM_GRAPH=prefix, LOG_EVERY, OMEGA0, OMEGA_MIN"""
+usage: marked_lp.py GRAPH SAVE.npz        env TOL, MAXIT, LIMIT (seconds), CKPT=file.npz, SEA_CERT= SEA_TABLE=, TIME_WIDTH, WARM=point.npz WARM_GRAPH=prefix, LOG_EVERY, OMEGA0, OMEGA_MIN"""
 import ctypes
 import os
 import sys
@@ -111,15 +111,16 @@ class MarkedOp(FL.FastOp):
         self.first = np.concatenate([first, [self.N]])
         self.key = torch.as_tensor(ed['key'].view(np.int64), device=dev)
         self.cc = torch.as_tensor(ed['c'], device=dev)
-        self.dst = torch.as_tensor(ed['dst'], device=dev).clone()
+        self.dst = torch.as_tensor(ed['dst'], device=dev)
         self.dst[t_(first, torch.int64)] |= -(1 << 31)
         self.vt = t_(np.searchsorted(first, np.arange(0, self.N, FL.TILE, dtype=np.int64)) - 1, torch.int32)
         self.top, self.tb = t_(TOP, torch.uint8), t_([SY.flip_pair(int(g)) for g in BOT], torch.uint8)
         self.prefix, pre = np.unique(blk & 0x3FFFFFFF, return_inverse=True)
         self.pre = torch.as_tensor((pre.astype(np.uint32) | (blk >> 30 << 30).astype(np.uint32)).view(np.int32), device=dev)
-        src = np.repeat(blk >> 30, deg)                       # rows that read nothing: bit 6 of the byte with bit 30 of blk, bit 7 with bit 31
-        self.silent = int(np.count_nonzero(src & (ed['c'] >> 6)))
-        del src
+        self.silent = 0                                       # rows that read nothing: bit 6 of the byte with bit 30 of blk, bit 7 with bit 31
+        for i in range(0, self.nh, 1 << 24):
+            j = min(i + (1 << 24), self.nh)
+            self.silent += int(np.count_nonzero(np.repeat((blk[i:j] >> 30).astype(np.uint8), deg[i:j]) & (ed['c'][self.first[i]:self.first[j]] >> 6)))
         self.ng = 8 * len(self.prefix)
         w = np.arange(1 << 18)
         x, y = [(w >> 12) >> s & 7 | ((w >> 6) >> s & 7) << 3 | (w >> s & 7) << 6 for s in (0, 3)]
@@ -252,9 +253,10 @@ def history(T, n):
     tab = T['tab'].astype(np.int64)
     val, seen, todo = np.zeros(len(tab), dtype=np.int64), np.zeros(len(tab), dtype=bool), np.array([0])
     seen[0] = True
-    g, full = np.arange(64) & 15, (1 << (4 * n)) - 1
+    g, full, sil = np.arange(64) & 15, (1 << (4 * n)) - 1, (T['last'] >> 20 & 1) == 1
+    step = lambda v, s: np.where(s[:, None] & (np.arange(64) >= 16), v[:, None], ((v[:, None] << 4) | g) & full)      # silent steps read nothing
     while len(todo):
-        t, v = tab[todo], ((val[todo][:, None] << 4) | g) & full
+        t, v = tab[todo], step(val[todo], sil[todo])
         ok = t >= 0
         new, i = np.unique(t[ok], return_index=True)
         fresh = ~seen[new]
@@ -262,7 +264,7 @@ def history(T, n):
         seen[new] = True
         todo = new[fresh]
     ok = (tab >= 0) & seen[:, None]
-    assert (val[np.maximum(tab, 0)] == (((val[:, None] << 4) | g) & full))[ok].all(), f'the states do not know their last {n} letters'
+    assert (val[np.maximum(tab, 0)] == step(val, sil))[ok].all(), f'the states do not know their last {n} letters'
     return val
 
 
@@ -315,6 +317,55 @@ def lift(op, T, point, graph, steps=8):
     return y, (pi[src] * P).astype(np.float32), float(Z['omega'])
 
 
+def from_period_two(op, T, cert, tab, sweeps=24, low=-1e3):
+    """A start from a period-2 certificate (search/strip_implicit_lp.py, SAVE=) of the table under the sea.
+
+    Its window term is booked on (a, b, c) when c is read, here on (a', a, b): so h(here) = h(there) + f(a', a, b), phi and f are the same.  Both programmes put chi on b.
+    Vertices with a pair outside the sea start at `low` and are raised to what their rows ask for, `sweeps` times."""
+    from strip_marked import iso
+    import strip_sym as SY
+    from gol_density import strips as S
+    Z, ed = np.load(cert), op.ed
+    P2 = np.load(tab)['tab'].astype(np.int64)
+    assert Z['phi'].shape == P2.shape
+    swp, swc = [(np.array([((g & 3) << 2) | (g >> 2) for g in range(16)])), np.array([((d & 7) << 3) | (d >> 3) for d in range(64)])]
+    ss = iso(P2, P2, swp)
+    key, sea = ed['key'], T['sea'].astype(np.int64)
+    fc = np.array([SY.flip_col(d) for d in range(64)])
+    mk = lambda a, b, p, q: a.astype(np.uint64) << np.uint64(56) | b.astype(np.uint64) << np.uint64(50) | p.astype(np.uint64) << np.uint64(25) | q.astype(np.uint64)   # noqa: E731
+    kz, hz = Z['key'], Z['h']
+    assert (kz[1:] > kz[:-1]).all()
+    f = np.full(1 << 18, 0.0)
+    let = np.array([S.window_letters(int(w)) for w in Z['W']], dtype=np.int64)
+    f[(let[:, 0] << 12) | (let[:, 1] << 6) | let[:, 2]] = Z['f']
+    h, hit, n = np.full(len(key), low), 0, 0
+    for i in range(0, len(key), 1 << 24):
+        k = key[i:i + (1 << 24)]
+        a, b, p, q = (((k >> np.uint64(s)) & np.uint64(m)).astype(np.int64) for s, m in ((56, 63), (50, 63), (25, 0x1FFFFFF), (0, 0x1FFFFFF)))
+        p, q = sea[p], sea[q]
+        j = np.flatnonzero((p >= 0) & (q >= 0))
+        a, b, p, q = a[j], b[j], p[j], q[j]
+        x = np.minimum.reduce([mk(a, b, p, q), mk(swc[a], swc[b], ss[p], ss[q]), mk(fc[a], fc[b], q, p), mk(swc[fc[a]], swc[fc[b]], ss[q], ss[p])])
+        at = np.minimum(np.searchsorted(kz, x), len(kz) - 1)
+        ok = kz[at] == x
+        h[i + j[ok]] = hz[at[ok]] + f[(ed['blk'][i + j[ok]].astype(np.int64) >> 6) & 0x3FFFF]
+        hit, n = hit + int(ok.sum()), n + len(j)
+    say(f'period-2 point: eta {float(Z["eta"]):.2e}; {hit} of {n} sea vertices are in its graph, {len(key)} in all')
+    y = np.zeros(op.nv)
+    y[op.o_h:op.o_p] = h
+    reps = op.full[0]
+    st, e = sea[reps >> 6], reps & 63
+    y[op.o_p:op.o_u] = np.where((st >= 0) & (e < 16), Z['phi'][np.maximum(st, 0), e & 15], 0)
+    x_, y_, m_ = planes(op.cosets)
+    y[op.o_u:op.o_u + op.o_theta] = np.where(m_ == 0, f[(op.cosets >> 9)], 0)
+    v = op.viol(y)
+    say(f'  worst violation before the sweeps {v[1]:.2e}')
+    y = op.grow(y, sweeps, 0.0)
+    v = op.viol(y)
+    say(f'  after {sweeps}: worst violation {v[1]:.2e}, sum of squares {v[0]:.2e}')
+    return y
+
+
 def load_table(graph):
     K = int(np.fromfile(graph + '.tab', dtype=np.int32, count=1)[0])
     T = dict(tab=np.fromfile(graph + '.tab', dtype=np.int32, offset=4).reshape(K, 64), last=np.fromfile(graph + '.last', dtype=np.int32))
@@ -337,11 +388,24 @@ def main():
         v = op.viol(y0)
         say(f'start: eta {y0[0]:.7f}, worst violation {v[1]:.1e}, mass of the lifted multipliers {mu0.sum():.6f}')
         os.environ.setdefault('OMEGA0', str(om))
+    if E('SEA_CERT') and not (E('CKPT') and os.path.exists(E('CKPT'))):      # SEA_CERT=certificate SEA_TABLE=its table: start the sea from period 2
+        warm = dict(y0=from_period_two(op, T, E('SEA_CERT'), E('SEA_TABLE')))
+    ck = E('CKPT')                                            # CKPT=file.npz, CKPT_EVERY (seconds): a solve that was cut off goes on from there
+    if ck and os.path.exists(ck):
+        z = np.load(ck)
+        assert len(z['y']) == op.nv and len(z['mu']) == op.N, 'the checkpoint belongs to another graph'
+        warm = dict(y0=z['y'], mu0=z['mu'], it0=int(z['iterations']))
+        os.environ['OMEGA0'] = str(float(z['omega']))
+        say(f'going on at iteration {warm["it0"]}, kkt {float(z["kkt"]):.2e}')
+    if ck:
+        def checkpoint(y, mu, info):
+            np.savez(ck + '.tmp.npz', y=y, mu=mu, **{q: info[q] for q in ('iterations', 'omega', 'kkt', 'primal', 'dual')})
+            os.replace(ck + '.tmp.npz', ck)
+        warm.update(checkpoint=checkpoint, checkpoint_every=float(E('CKPT_EVERY', '1800')))
     res = FL.solve(op, tol=float(E('TOL', '1e-5')), max_iter=int(E('MAXIT', '20000')), omega0=float(E('OMEGA0', '1e-3')), omega_min=float(E('OMEGA_MIN', '3e-5')), log=lambda m: print(m, flush=True), log_every=float(E('LOG_EVERY', '15')),
                    time_limit=float(E('LIMIT', '0')) or None, **warm)
     v = op.viol(res.y)
-    m, M = op.torch.as_tensor(res.mu, device=op.dev), None
-    op.m.copy_(m)
+    op.m.copy_(op.torch.as_tensor(res.mu))
     op.accumulate(FL.ATMU, None)
     M = op.gG[op.gi]
     bad = op.torch.as_tensor((op.codes >> 4) & 1, device=op.dev)      # the mark of the middle cell of column a
