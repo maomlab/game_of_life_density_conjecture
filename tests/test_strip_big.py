@@ -52,7 +52,7 @@ def test_choice_and_sub_table(both):
     r = np.concatenate([p[6].cpu().numpy() for p in b.residual_pieces(y)])
     keep = np.random.default_rng(2).random(b.N) < 0.01
     for room in (b.N, int(0.3 * b.N), int((r > 0).sum() * 0.5)):
-        pick, th = B.choose(b, y, 0.05, lambda i, j: keep[i:j], lambda n: room, b.N)
+        pick, th = B.choose(b, y, 0.05, lambda i, j, r: torch.from_numpy(keep[i:j]).cuda(), lambda n: room, b.N)
         assert np.array_equal(pick, keep | (r > np.float32(-th))) and (r > -th).sum() <= room
         assert (r > -th * (0.6 if th > 0 else 1.2)).sum() > 0
     sub, ids = B.sub_table(b, pick)
@@ -70,3 +70,19 @@ def test_solve(both, monkeypatch):
     got = B.solve_big(b, ed, tab, W, 0.05, **kw)
     print(want.primal_obj, want.dual_obj, want.kkt, got.primal_obj, got.dual_obj, got.kkt)
     assert got.kkt < 5e-5 and abs(got.primal_obj - want.primal_obj) < 1e-4 and abs(got.dual_obj - want.dual_obj) < 1e-4
+
+
+@pytest.mark.parametrize("share", [0.6, 0.35])
+def test_solve_from_a_bad_start(both, monkeypatch, share):
+    """From 0 most rows are violated and more want to join than fit: the choice of rows must settle, not swing."""
+    B, FL, W, tab, ed, full, y0 = both
+    monkeypatch.setenv("ROWGEN_CAP", str(int(share * len(full["c"]))))
+    want = float(np.load(f"{DIR}/cert.npz")["eta"])
+    lines = []
+    b = B.BigOp(ed, tab, W)
+    try:
+        got = B.solve_big(b, ed, tab, W, 0.05, tol=5e-5, max_iter=150000, y0=np.zeros(b.nv), omega_min=3e-5, log=lambda m: lines.append(m), log_every=20)
+    finally:
+        print("\n".join(x for x in lines if "rows:" in x)[-6000:])
+    print(want, got.primal_obj, got.dual_obj, got.kkt, got.iterations)
+    assert got.kkt < 3e-4 and abs(got.primal_obj - want) < 1e-3 and abs(got.dual_obj - want) < 1e-3

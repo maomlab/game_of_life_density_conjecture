@@ -1,0 +1,23 @@
+SECTOR: only 13881 windows
+SKEL_TABLE: 1825875 states, 1825875 reachable; it refines D_- and rejects exactly what that rejects
+1454 classes, 13881 windows, depth 1, K 1825875, D 67108864 (4s)
+coupled: per-window weights on 13881 windows (eta 0, coupling ['rot', 'flip', 'time'])
+coupling in time on 3 x 6 blocks
+per-window weights from /scratch/maom_root/maom/maom/gol-density/runs/gl-time/ext/more_m99w6_7/tmpjjch20l4/wx.bin
+coupling in time on 3 x 6 blocks
+K 1825875, D 67108864, bonus scale 0; table 536870912 slots (6.4 GB)
+  expanded 16777216 of 33912462 vertices (26s)
+  expanded 33554432 of 50925268 vertices (42s)
+  expanded 50331648 of 64678309 vertices (57s)
+  expanded 67108864 of 76828642 vertices (72s)
+  expanded 83886080 of 87604681 vertices (87s)
+reachable: 91609064 vertices, 1078756299 step edges (94s)
+vertices 91609064 step_edges 1078756299
+start from 180352904 of 180352904 given potentials, the others at -15881926656 (189s)
+  sweep 1: 1424146 relaxations, max h -9211243286 (268s)
+  sweep 2: 350995 relaxations, max h -9450164566 (339s)
+  sweep 3: 157624 relaxations, max h -14513423168 (412s)
+fixed point after 10 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [-15881926656, -8690343936]) (937s)
+CERTIFIED sweeps 10
+implicit_bf exit 0 (1153s)
+check exit 0
