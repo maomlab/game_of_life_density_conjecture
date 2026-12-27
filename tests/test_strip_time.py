@@ -146,6 +146,93 @@ def test_wider_time_blocks(w):
     assert big > 1 and abs(tot) < 1e-9 * big
 
 
+def _suffix_automaton(depth_of, n):
+    """States: words over the 16 letters kept to their last d letters, d = depth_of(the last two letters) for long words; start: the empty word.  A state knows at most what it keeps."""
+    num, todo, rows = {(): 0}, [()], []
+    for u in todo:
+        r = []
+        for g in range(16):
+            v = u + (g,)
+            if len(u) >= n or (u and u[0] == 's'):        # past the start: 's' marks words that are full
+                v = tuple(z for z in v if z != 's')
+                v = ('s',) + v[-depth_of(v[-2:]):]
+            if v not in num:
+                num[v] = len(num)
+                todo.append(v)
+            r.append(num[v])
+        rows.append(r)
+    return np.array(rows, dtype=np.int64)
+
+
+def test_tie_with_bounds_for_states_that_know_less():
+    """TIME_BOUNDS=1: at every place of an oscillator the slots read off a vertex are upper and lower bounds of Theta on the true blocks, equal to it where the state knows enough; the links hold
+    for them; and the multipliers of the links balance the bounds' columns."""
+    import strip_time_words as T
+    w, rng = 5, np.random.default_rng(3)
+    depth = {(a, b): 2 + (a * 7 + b * 5) % 2 for a in range(16) for b in range(16)}
+    tab = _suffix_automaton(lambda v: depth[v], 3)
+    known = T.known_bits(tab, w - 1)
+    assert (known[0] == 16).all() and (known[1:, 0] >= 0).all() and (known[:, 2] == -1).any() and ((known[:, 2] >= 0) & (known[:, 2] < 16)).any()
+    a = np.zeros((17, 17), dtype=int)
+    for i in (2, 7, 9, 14):
+        for j in (4, 5, 6, 10, 11, 12):
+            a[i, j] = a[j, i] = 1
+    gens = [a]
+    for _ in range(3):
+        c = sum(np.roll(gens[-1], (i, j), (0, 1)) for i in (-1, 0, 1) for j in (-1, 0, 1)) - gens[-1]
+        gens.append(((c == 3) | ((gens[-1] == 1) & (c == 2))).astype(int))
+    gens += [rng.integers(0, 2, (17, 17)) for _ in range(2)]
+    U, L, none = T.slots(w)
+    seen = set()
+    for x, y in zip(gens[:-1], gens[1:]):
+        col = sum(np.roll(x, -r, 0) << (r + 1) for r in (-1, 0, 1)) | sum(np.roll(y, -r, 0) << (r + 4) for r in (-1, 0, 1))
+        top = np.roll(x, 1, 0) | (x << 1) | (np.roll(y, 1, 0) << 2) | (y << 3)
+        bot = np.roll(x, -1, 0) | (x << 1) | (np.roll(y, -1, 0) << 2) | (y << 3)
+        st = [np.zeros((17, 17), dtype=np.int64) for _ in range(2)]
+        for j in range(8 - 17, 17):                                          # run around the torus: the state after column j
+            for z, g in zip(st, (top, bot)):
+                z[:, j] = tab[z[:, j - 1] if j > 8 - 17 else 0, g[:, j]]
+        for j in range(17):                                                  # once more, now from states that have forgotten the start
+            for z, g in zip(st, (top, bot)):
+                z[:, j] = tab[z[:, j - 1], g[:, j]]
+        key = ((np.roll(col, 1, 1) << 56) | (col << 50) | (st[0] << 25) | st[1]).ravel().astype(np.uint64)
+        hist, at, ids, link = T.columns_bounds(tab, key, w)
+        val = T.with_bounds(rng.normal(size=len(ids)), at, ids, w)
+        assert (val[link[0]] <= val[link[1]]).all()
+        c = np.roll(col, -1, 1).ravel()
+        ix, iy = (hist >> np.uint64(32)).astype(np.int64) * 8 + (c & 7), (hist & np.uint64(0xFFFFFFFF)).astype(np.int64) * 8 + (c >> 3)
+        for z, i, low in ((x, ix, False), (y, iy, True)):
+            cells = np.stack([np.stack([np.roll(z, (-r, w - 2 - j), (0, 1)) for r in (-1, 0, 1)], -1) for j in range(w)], -1).reshape(-1, 3, w)
+            true = val[at[sum(cells[:, r, j] << (r + 3 * (w - 1 - j)) for r in range(3) for j in range(w))]]
+            got, exact = val[at[i]], i < 8 ** w
+            assert (i < 8 * none).all() and (got[exact] == true[exact]).all() and ((got <= true) if low else (got >= true)).all()
+            seen |= {n for n, o in (L if low else U).items() if ((i >= 8 * o) & (i < 8 * o + 8 ** (n + 1))).any()}
+        m = rng.random(len(c))
+        lam = T.link_multipliers(np.bincount(ix, m, 8 * none), np.bincount(iy, m, 8 * none), at, link, w)
+        N = len(val)
+        net = np.bincount(at, np.bincount(ix, m, 8 * none) - np.bincount(iy, m, 8 * none), N) + np.bincount(link[0], lam, N) - np.bincount(link[1], lam, N)
+        assert (lam >= 0).all() and np.abs(net[len(ids):]).max() < 1e-12 and np.abs(net[:len(ids)]).max() > 0.01
+    assert seen == set(U)
+
+
+def test_tie_with_bounds_is_the_tie_if_all_letters_are_known():
+    import strip_time_words as T
+    w, n = 4, 3
+    N, first = sum(16 ** i for i in range(w)), [sum(16 ** i for i in range(d)) for d in range(w + 1)]
+    tab = np.zeros((N, 16), dtype=np.int64)
+    for d in range(w):
+        i = np.arange(16 ** d)[:, None] * 16 + np.arange(16)
+        tab[first[d]:first[d + 1]] = first[d + 1] + i if d < n else first[n] + i % 16 ** n
+    rng = np.random.default_rng(0)
+    cols = rng.integers(0, 64, (5000, 3))
+    top, bot = ((cols & 1) | ((cols >> 1 & 1) << 1) | ((cols >> 3 & 1) << 2) | ((cols >> 4 & 1) << 3)), ((cols >> 2 & 1) | ((cols >> 1 & 1) << 1) | ((cols >> 5 & 1) << 2) | ((cols >> 4 & 1) << 3))
+    k, q = (first[n] + (z[:, 0] * 256 + z[:, 1] * 16 + z[:, 2]) for z in (top, bot))
+    key = ((cols[:, 1] << 56) | (cols[:, 2] << 50) | (k << 25) | q).astype(np.uint64)
+    h0, at0, ids0 = T.columns(tab, key, w)
+    h1, at1, ids1, link = T.columns_bounds(tab, key, w)
+    assert np.array_equal(h0, h1) and np.array_equal(ids0, ids1) and np.array_equal(at0, at1[:len(at0)]) and link.shape[1] == 0
+
+
 @pytest.mark.parametrize('w', [4, 5])
 def test_checker_reads_the_wider_blocks(w, tmp_path):
     """The independent checker finds the columns read by each state on its own (write_time_term): the codes it stores give the 3 x w blocks of the strip, and a table whose states forget a column is refused."""

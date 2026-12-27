@@ -85,6 +85,16 @@ def main():
         F = B.with_word_list(F, os.environ['TABLE_WORDS']) if os.environ.get('TABLE_WORDS') else F
         over = B.table_over(T, F)[0]
         say(f'the table lies over {len(F)} states of D_{os.environ["TABLE_FORBID"]} with the words; only states over the same one are merged')
+    if os.environ.get('TIE_KEEP'):                                  # TIE_KEEP=x (with TIME_BOUNDS=1): the states with the share x of the mass keep the last w - 1 letters they know
+        import strip_time_words
+        v = strip_time_words.known_bits(T, int(os.environ['TIME_WIDTH']) - 1).reshape(K, -1)
+        m = M.sum(axis=1)
+        s_ = np.sort(m)[::-1]
+        heavy = m >= max(s_[min(int(np.searchsorted(np.cumsum(s_), float(os.environ['TIE_KEEP']) * s_.sum())), K - 1)], 1e-300) * (1 - 1e-9)
+        o_ = np.unique(np.ascontiguousarray(v).view(np.dtype((np.void, v.shape[1]))).ravel(), return_inverse=True)[1].ravel()
+        o_ = np.where(heavy, o_ + 1, 0)
+        over = o_ if over is None else np.unique(np.stack([over, o_]), axis=1, return_inverse=True)[1].ravel()
+        say(f'TIE_KEEP {os.environ["TIE_KEEP"]}: {int(heavy.sum())} of {K} states keep the letters they know')
     for r in range(rounds):
         f = families(T, over)
         n = np.bincount(f)

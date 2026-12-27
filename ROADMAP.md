@@ -241,16 +241,16 @@ A third generation is **untested** where it could matter: windows (x, F(x), F(F(
 | 9 066 (90 % of the dual's mass) | 3 × 5 | **0, exact, independent checker CERTIFIED** at 20.1 M rows (`results/strip-time-sector-near90-exact/`); with merging already at 11.0 M |
 | 13 881 (99 %) | 3 × 5 | 0.0045 at 35.6 M rows, 0.0041 at 49.2 M, 0.0035 at 70.9 M, 0.0029–0.0030 at 103 M; 60 % of it outside period 2 |
 | 13 881, one table of 110.8 M rows | 3 × 5 against 3 × 6 | 0.0029–0.0031 against **0.0012–0.0019** |
-| 13 881, loop `m99w6` | 3 × 6 | 0.0010–0.0014 at 146 M rows, 0.0008–0.0010 at 180 M (running) |
+| 13 881, loop `m99w6` | 3 × 6 | 0.0010–0.0014 at 146 M rows, 0.0008–0.0010 at 180 M, 0.0005–0.0007 at 225 M, 0.0002–0.0005 at 281 M, 0.0001–0.0003 at 346 M, −0.000003 to 0.00012 at 426 M: probably 0; exact stage running |
 | all 94 592 | 3 × 4 | 0.0085 at 69.8 M rows |
 | all 94 592 | 3 × 5 | 0.0070 at 174 M rows, 0.0065 at 210 M, 0.0061 at 253 M, 0.0058 at 321 M, 0.0056 at 407 M: stalls |
 | all 94 592 | 3 × 6 | first table: 1.36 M states, five letters each, **2.66·10⁹ rows** (not solved: too large for the session's card) |
 
-A tie on 3 × w blocks costs no rows itself, but every state must know w − 1 letters, about 2.5 to 3 times the rows a letter. On the same table all periods need about 8 times the rows of period 2, which closed at 558 M: expect several 10⁹ rows for value 0 on all windows, if it is reached at all. **Nothing shows yet that it is**: the certified sector says nothing about the other windows.
+A tie on 3 × w blocks costs no rows itself, but every state must know w − 1 letters, about 2.5 to 3 times the rows a letter. On the same table all periods need about 8 times the rows of period 2, which closed at 558 M: the table that brings the 13 881 windows to 0.0002–0.0005 at 281 M rows has 4.85·10⁹ rows on all windows. Expect 5·10⁹ or more for value 0 there, if it is reached at all. **Nothing shows yet that it is**: the certified sector says nothing about the other windows.
 
 **Where it can run.** 17 bytes a row on the GPU (5 with `ROWGEN`, plus 17 for each nearly tight row), about 18 bytes a row of main memory (57 in the merge step before 2026-12-27). The first table with 3 × 6 blocks needs 51 GB: a card with 80 GB or more. Great Lakes has RTX PRO 6000 cards with 96 GB (`gpu-rtx6000`, 5·10⁹ rows; long queue), the other cluster H200s with 141 GB. `hpc/submit.py --gpu-partition --gpu-gres --torch` choose them.
 
-**A tie that is wide only where it pays** (measured 2026-12-27, not built). On one table of the 13 881 windows, 80 % of what 3 × 6 blocks gain over 3 × 5 comes from extending 716 of the 2 176 contexts of four columns. On all windows, contexts chosen by gain per row give 22 % of the gain at 0.53·10⁹ rows, 53 % at 1.0·10⁹, 81 % at 1.7·10⁹, all of it at 2.66·10⁹. That is an estimate from one dual, and a saving of about 1.5 at best: kept in reserve.
+**A tie that is wide only where it pays** (measured 2026-12-27, not built). On one table of the 13 881 windows, 80 % of what 3 × 6 blocks gain over 3 × 5 comes from extending 716 of the 2 176 contexts of four columns. On all windows, contexts chosen by gain per row give 22 % of the gain at 0.53·10⁹ rows, 53 % at 1.0·10⁹, 81 % at 1.7·10⁹, all of it at 2.66·10⁹. That is an estimate from one dual, and a saving of about 1.5 at best. **Bounds in place of the tie for states that know fewer columns** were built and tried (`TIME_BOUNDS=1`): no gain, the dual moves to the states that do not enforce it.
 
 **Next.** (a) Unit `292`: the loop on all windows with 3 × 6 blocks, from the merged last round of the 3 × 5 loop. (b) The 13 881 windows to 0 with 3 × 6 blocks, then exact stage and checker: a second closed sector would show that the widths needed stay small. (c) Lean: units `290` (≤ 0.504732072, session), `291` (≤ 0.504248291, cluster).
 

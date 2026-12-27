@@ -95,7 +95,12 @@ class FastOp:
         self.pr, self.pc, self.pv = T(pr, torch.int64), T(pc, torch.int64), T(pv, torch.float64)
         self.gP = torch.zeros(K * nl, dtype=torch.float64, device=dev)
         self.tw = int(os.environ.get('TIME_WIDTH') or 0)
-        self.gG = torch.zeros((1 << 18) + (8 ** self.tw + 8 if self.tw else 0), dtype=torch.float64, device=dev)   # the tail: 3 x w blocks, then 8 zeros for vertices too close to the start
+        self.bounds = bool(self.tw and int(os.environ.get('TIME_BOUNDS', '0')))      # states may know fewer than w - 1 letters (strip_time_words, "the tie with bounds")
+        tail = 0
+        if self.tw:
+            import strip_time_words
+            tail = 8 * (strip_time_words.slots(self.tw)[2] if self.bounds else 8 ** (self.tw - 1)) + 8
+        self.gG = torch.zeros((1 << 18) + tail, dtype=torch.float64, device=dev)   # the tail: 3 x w blocks (and the bounds), then 8 zeros for vertices too close to the start
         # which (state, letter) pairs the rows read: a sweep with multiplier 1
         *_, prep, psgn, pzero = L.phi_space(tab)
         self.m.fill_(1)
@@ -127,9 +132,14 @@ class FastOp:
         self.nr = self.nm = 0
         self.nt, self.o_t = 0, self.nv                       # TIME_WIDTH=w: the coupling in time on 3 x w blocks (search/strip_time_words.py), after u
         if self.tw:
-            import strip_time_words
-            hist, at, self.tid = strip_time_words.columns(tab, np.asarray(key)[:ns], self.tw)
-            self.nt, self.tat = len(self.tid), T(at, torch.int64)
+            if self.bounds:
+                hist, at, self.tid, link = strip_time_words.columns_bounds(tab, np.asarray(key)[:ns], self.tw)
+                self.link, self.cum = link, np.cumsum(deg[:ns], dtype=np.int64)
+                self.xi, self.xj = (T(self.o_t + e, torch.int64) for e in link)
+                self.xm, self.xa, self.xs = (torch.zeros(link.shape[1], dtype=torch.float64, device=dev) for _ in range(3))
+            else:
+                hist, at, self.tid = strip_time_words.columns(tab, np.asarray(key)[:ns], self.tw)
+            self.nt, self.tat, self.ntheta = int(at.max()) + 1, T(at, torch.int64), len(self.tid)      # Theta first, then its bounds
             self.hist = torch.as_tensor(hist.view(np.int64), device=dev)
             self.rows.hist = self.hist.data_ptr()
             self.nv += self.nt
@@ -191,15 +201,62 @@ class FastOp:
         if self.nt:                                          # g is 0 there: o_t > o_u
             g[self.o_t:].index_add_(0, self.tat, self.gG[1 << 18:-8])
 
-    def accumulate(self, mode, x, st=None, const=1.0, **kw):
+    def links(self, mode, x, st=None, xT=None, stats=None, g=None):
+        """The rows y[i] - y[j] <= 0 between Theta and its bounds: what the kernel does for the rows of the graph."""
+        t = self.torch
+        diff = lambda v: v.index_select(0, self.xi) - v.index_select(0, self.xj)   # noqa: E731
+        if mode in (STATINF, STATONE):
+            a, b = x.index_select(0, self.xi), x.index_select(0, self.xj)
+            q = self.xs.sqrt()
+            v = (t.maximum(a, b) if mode == STATINF else a + b) * q
+            self.xs.copy_(t.where(v > 0, self.xs / v, self.xs))
+            for i in (self.xi, self.xj):
+                g.scatter_reduce_(0, i, q, reduce='amax') if mode == STATINF else g.index_add_(0, i, q)
+            return
+        if mode == VIOL:
+            r = diff(x).clamp_(min=0)
+            return float(r.square().sum()), float(r.max()) if len(r) else 0.0
+        if mode == ATMU:
+            mt = self.xm
+        elif mode == NORMAL:
+            mt = self.xs * diff(x)
+        else:
+            mt = (self.xm + st.sigma * self.xs * diff(x)).clamp_(min=0)
+        if mode == CHECK:
+            rT, u, w = diff(xT).clamp_(min=0), mt - self.xm, mt - self.xa
+            stats[0] += rT.square().sum()
+            stats[1] += (u * u / self.xs).sum()
+            stats[2] += (w * w / self.xs).sum()
+        if g is not None:
+            g.index_add_(0, self.xi, mt), g.index_add_(0, self.xj, mt, alpha=-1)
+        if mode in (ITER, UPDATE):
+            self.xm.mul_(st.p).add_(mt, alpha=st.q).add_(self.xa, alpha=st.w)
+        elif mode == COMMIT:
+            self.xm.copy_(mt), self.xa.copy_(mt)
+
+    def link_start(self, mu):
+        """Multipliers of the links that go with multipliers of the rows."""
+        import strip_time_words
+        e = np.flatnonzero(np.asarray(mu) > 0)
+        v = np.searchsorted(self.cum, e, side='right')
+        c = (self.cc[self.torch.as_tensor(e, device=self.dev)] & 63).cpu().numpy().astype(np.int64)
+        hist, m, n = self.hist.cpu().numpy().view(np.uint64)[v], np.asarray(mu)[e].astype(np.float64), len(self.gG) - (1 << 18)
+        x, y = (hist >> np.uint64(32)).astype(np.int64) * 8 + (c & 7), (hist & np.uint64(0xFFFFFFFF)).astype(np.int64) * 8 + (c >> 3)
+        return strip_time_words.link_multipliers(np.bincount(x, m, n)[:-8], np.bincount(y, m, n)[:-8], self.tat.cpu().numpy(), self.link, self.tw)
+
+    def accumulate(self, mode, x, st=None, const=1.0, xT=None, **kw):
         """A sweep with accumulation into self.g."""
         h, P, G = self.expand(x, const) if x is not None else (None, None, None)
         self.g[self.o_h:self.o_p].zero_()
         self.sweep(mode, h, P, G, self.g[self.o_h:self.o_p], st, **kw)
         self.contract(self.g)
+        if self.bounds:
+            self.links(mode, x, st, xT, kw.get('stats'), self.g)
 
     def precondition(self, ruiz=10):
         torch = self.torch
+        if self.bounds:
+            self.xs.fill_(1)
         for i in range(ruiz + 1):
             inf = i < ruiz
             h, P, G = self.expand(self.dc.double(), 0.0, True, inf)
@@ -220,6 +277,8 @@ class FastOp:
                 if self.nt:
                     g[self.o_t:].index_add_(0, self.tat, self.gG[1 << 18:-8])
                 g[0] = f.sum()
+            if self.bounds:
+                self.links(STATINF if inf else STATONE, self.dc.double(), g=g)
             g.mul_(self.dc)
             self.dc /= torch.where(g > 0, g, torch.ones_like(g)).sqrt_().float()
 
@@ -239,8 +298,13 @@ class FastOp:
     def viol(self, y):
         """(sum of squares, maximum) of the positive parts of A y - b at an unscaled point."""
         st = self.torch.zeros(4, dtype=self.torch.float64, device=self.dev)
-        self.sweep(VIOL, *self.expand(self.torch.as_tensor(y, dtype=self.torch.float64, device=self.dev)), stats=st)
-        return tuple(st[:2].tolist())
+        x = self.torch.as_tensor(y, dtype=self.torch.float64, device=self.dev)
+        self.sweep(VIOL, *self.expand(x), stats=st)
+        a, b = st[:2].tolist()
+        if self.bounds:
+            c, d = self.links(VIOL, x)
+            a, b = a + c, max(b, d)
+        return a, b
 
     def grow(self, y, sweeps, eta):
         """strip_implicit_lp.grow: h raised to what its rows ask for, `sweeps` times (phi, f fixed)."""
@@ -307,7 +371,7 @@ class Result:
     pass
 
 
-def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, omega0=None, omega_min=0.0, it0=0, check_every=64, log=print, log_every=300.0,
+def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=None, omega_min=0.0, it0=0, check_every=64, log=print, log_every=300.0,
           checkpoint=None, checkpoint_every=1800.0, reflection=1.0, step_margin=0.95, time_limit=None, eps=0.0):
     """pdhg.solve_operator_halpern, row by row the same iteration.  y0, mu0 unscaled; the result too.
     eps > 0: the centre LP at eta = 0, minimize the sum over the rows of max(residual, -eps) (pdhg's row_eps)"""
@@ -328,6 +392,9 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, omega0=None, omega_m
     else:
         op.m.zero_()
     op.ma.copy_(op.m)
+    if op.bounds:
+        op.xm.copy_(torch.as_tensor(mux0 if mux0 is not None and len(mux0) == len(op.xm) else op.link_start(mu0) if mu0 is not None else np.zeros(len(op.xm))))
+        op.xa.copy_(op.xm)
     y = torch.zeros(n, dtype=torch.float64, device=dev)
     if y0 is not None:
         y.copy_(torch.as_tensor(y0)).div_(op.dc)
@@ -358,7 +425,7 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, omega0=None, omega_m
             lib_ok(lib.cols_bar(n, cost, tau, p(y), p(aty), p(op.dc), p(barT), 1))
             hT, PT, GT = op.expand(barT)
             stats = torch.zeros(8, dtype=torch.float64, device=dev)
-            op.accumulate(CHECK, bar, st, hT=hT, PT=PT, GT=GT, stats=stats)
+            op.accumulate(CHECK, bar, st, xT=barT, hT=hT, PT=PT, GT=GT, stats=stats)
             del hT, PT, GT
             S0, S1, S2, S3, S4, S5 = stats.tolist()[:6]
             pres = math.sqrt(S0)
@@ -389,14 +456,17 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, omega0=None, omega_m
             if restart or stop or save:                                   # go to T(z): a restart, the end, or a checkpoint (which costs one, as resuming does)
                 h, P, G = op.expand(bar)
                 op.sweep(COMMIT, h, P, G, None, st)
+                if op.bounds:
+                    op.links(COMMIT, bar, st)
                 del h, P, G
                 if stop or save:
-                    info = dict(iterations=it, omega=omega, kkt=kk, primal=pobj, dual=dobj)
+                    info = dict(iterations=it, omega=omega, kkt=kk, primal=pobj, dual=dobj, **(dict(mux=op.xm.cpu().numpy()) if op.bounds else {}))
                     yo = barT.mul_(op.dc).cpu().numpy()
                     if stop:
                         r = Result()
                         r.y, r.mu, r.iterations, r.omega, r.kkt, r.primal_obj, r.dual_obj, r.restarts, r.converged, r.timed_out = \
                             yo, op.m.cpu().numpy(), it, omega, kk, pobj, dobj, restarts, conv, timed
+                        r.mux = info.get('mux')
                         return r
                     checkpoint(yo, op.m.cpu().numpy(), info)
                     t_ck = time.time()
@@ -410,6 +480,8 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, omega0=None, omega_m
                 continue
             h, P, G = op.expand(bar)
             op.sweep(UPDATE, h, P, G, None, st)
+            if op.bounds:
+                op.links(UPDATE, bar, st)
             del h, P, G
         lib_ok(lib.cols_step(n, cost, tau, st.p, st.q, st.w, p(y), p(aty), p(ya), p(atya), p(op.dc), p(op.g)))
         k += 1
@@ -433,7 +505,7 @@ def slack_bound(above, th, room, top):
     return -hi
 
 
-def solve_rows(op, ed, tab, W, theta, tol=1e-6, max_iter=300000, y0=None, mu0=None, omega0=None, omega_min=0.0, it0=0, log=print, log_every=300.0, checkpoint=None, checkpoint_every=1800.0, step=2500):
+def solve_rows(op, ed, tab, W, theta, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=None, omega_min=0.0, it0=0, log=print, log_every=300.0, checkpoint=None, checkpoint_every=1800.0, step=2500):
     """solve() on the nearly tight rows, for tables whose rows do not all fit with their multipliers (ROWGEN=theta, 2026-12-26).
 
     op: all rows, parked (5 bytes a row).  The LP is solved on the rows with slack < theta at the point, or a positive multiplier; after `step` iterations (twice as many each time) every

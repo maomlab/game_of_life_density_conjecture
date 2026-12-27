@@ -557,7 +557,8 @@ def lift(op, key, tab, kof, P, W, path, depth0):
         n = int(z['theta_n'])                              # a narrower coupling in time: the same function of the last n columns
         full_t = np.zeros(8 ** n)
         full_t[z['theta_id']] = z['theta']
-        y[op.o_t:] = full_t[np.minimum(op.tid % 8 ** n, strip_time_words.flip(op.tid % 8 ** n, n))]
+        th = full_t[np.minimum(op.tid % 8 ** n, strip_time_words.flip(op.tid % 8 ** n, n))]
+        y[op.o_t:] = strip_time_words.with_bounds(th, op.tat.cpu().numpy(), op.tid, op.tw) if op.bounds else th
     say(f'WARM: depth {depth0} point with eta = {y[0]:.9f}; {int((~hit).sum())} of {len(hit)} vertices have no image')
     return y
 
@@ -655,7 +656,7 @@ def main():
     if ck and os.path.exists(ck):
         z = np.load(ck)
         if len(z['y']) == op.nv and len(z['mu']) == op.N:
-            kw = dict(y0=z['y'], mu0=z['mu'], it0=int(z['iterations']), omega0=float(z['omega']))
+            kw = dict(y0=z['y'], mu0=z['mu'], it0=int(z['iterations']), omega0=float(z['omega']), **(dict(mux0=z['mux']) if 'mux' in z.files else {}))
             say(f'resuming at iteration {kw["it0"]}, kkt {float(z["kkt"]):.2e}')
 
     if os.environ.get('WARM') and 'y0' not in kw:          # WARM=point.npz:DEPTH
@@ -678,7 +679,7 @@ def main():
 
     def save(path, y, mu, info):
         tmp = path + '.tmp.npz'
-        np.savez(tmp, y=y, mu=mu, **{q: info[q] for q in ('iterations', 'omega', 'kkt', 'primal', 'dual')})
+        np.savez(tmp, y=y, mu=mu, **{q: info[q] for q in ('iterations', 'omega', 'kkt', 'primal', 'dual', 'mux') if info.get(q) is not None})
         os.replace(tmp, path)
     if ck:
         kw.update(checkpoint=lambda y, mu, info: save(ck, y, mu, info), checkpoint_every=float(os.environ.get('CKPT_EVERY', '1800')))
@@ -707,9 +708,9 @@ def main():
         at = np.minimum(np.searchsorted(reps, prep), len(reps) - 1)
         phi = np.where((reps[at] == prep) & ~pzero, psgn * res.y[op.o_p:op.o_u][at], 0)
         np.savez(os.environ['SAVE'], upside_down=True, eta=float(res.y[0]), h=res.y[op.o_h:op.o_p].astype(np.float32), key=key, phi=phi.reshape(-1, op.nl), f=F.cpu().numpy(), W=W, u=res.y[op.o_u:op.o_u + op.nu], mass=mass,
-                 kkt=res.kkt, dual=res.dual_obj, slack=slack, **(dict(pmass=op.gP.cpu().numpy().astype(np.float32).reshape(-1, op.nl)) if fast else {}), **(dict(theta=res.y[op.o_t:], theta_id=op.tid, theta_n=op.tw) if fast and op.nt else {}), **(dict(zip(('mirror_entry', 'mirror_var', 'mirror_sign'), op.mirror), mirror_r=res.y[op.o_r:op.o_m]) if op.nr else {}))
+                 kkt=res.kkt, dual=res.dual_obj, slack=slack, **(dict(pmass=op.gP.cpu().numpy().astype(np.float32).reshape(-1, op.nl)) if fast else {}), **(dict(theta=res.y[op.o_t:op.o_t + op.ntheta], theta_id=op.tid, theta_n=op.tw, **(dict(theta_bounds=1) if op.bounds else {})) if fast and op.nt else {}), **(dict(zip(('mirror_entry', 'mirror_var', 'mirror_sign'), op.mirror), mirror_r=res.y[op.o_r:op.o_m]) if op.nr else {}))
     if ck:
-        save(ck, res.y, res.mu, dict(iterations=res.iterations, omega=res.omega, kkt=res.kkt, primal=res.primal_obj, dual=res.dual_obj))
+        save(ck, res.y, res.mu, dict(iterations=res.iterations, omega=res.omega, kkt=res.kkt, primal=res.primal_obj, dual=res.dual_obj, mux=getattr(res, 'mux', None)))
 
 
 if __name__ == '__main__':
