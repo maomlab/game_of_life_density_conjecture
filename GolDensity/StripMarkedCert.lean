@@ -225,7 +225,7 @@ theorem density_of_marked_certificate {σ : Type*} [Finite σ] (T : STab σ (Fin
   classical
   -- bounds exist because everything is finite
   obtain ⟨B1, hB1⟩ := Finite.exists_le (fun z : σ × Fin 64 => |T.φ z.1 z.2|)
-  obtain ⟨B2, hB2⟩ := Finite.exists_le (fun z : σ × σ => |T.ψ z.1 z.2|)
+  obtain ⟨B2, hB2⟩ := Finite.exists_le (fun z : σ × Fin 64 × Fin 64 => |T.ψ z.1 z.2.1 z.2.2|)
   obtain ⟨M, hM⟩ := Finite.exists_le (fun z : σ × σ => |H z.1 z.2|)
   obtain ⟨B3', hB3⟩ := Finite.exists_le (fun z : Three × Three => |payAt f Θ (z.1.1, z.1.2.1, z.1.2.2) (z.2.1, z.2.2.1, z.2.2.2)|)
   set c : Config → ℤ × ℤ → ℝ := fun y u => f (W3 y u) (W3 (life y) u) + timeObs (fun z q => Θ (W3 z q)) y u with hc
@@ -239,7 +239,7 @@ theorem density_of_marked_certificate {σ : Type*} [Finite σ] (T : STab σ (Fin
     simpa only [life_lmap, W3_lmap, lmap_linv] using this
   refine density_of_silent_table T (fun y i j => markLetter y i j) noMarks (fun g => Fin.ext (Nat.mod_mod _ _)) hP hl V H hs p hp x hx c hc0 η
     (max B1 (max B2 B3')) M (fun k g => (hB1 (k, g)).trans (le_max_left _ _))
-    (fun k t => (hB2 (k, t)).trans ((le_max_left _ _).trans (le_max_right _ _))) (fun k q => hM (k, q)) (fun t s u => ?_) (fun t s a i => ?_)
+    (fun k g g' => (hB2 (k, g, g')).trans ((le_max_left _ _).trans (le_max_right _ _))) (fun k q => hM (k, q)) (fun t s u => ?_) (fun t s a i => ?_)
     (fun t s j i k q k' q' hV h1 h2 h3 h4 hk hq => ?_)
   · obtain ⟨j, i⟩ := u
     rw [pay]

@@ -19,14 +19,15 @@ open Finset
 namespace StripRegular
 
 /-- A table that reads the word of a row pair.  `rule k g g'`: the step without reading at the state `k` when `g` is the next letter and
-`g'` the one after it, or `none`: read.  At most `fuel` of them are made between two letters.  `φ`, `ψ`: the weights of the steps. -/
+`g'` the one after it, or `none`: read.  At most `fuel` of them are made between two letters.  `φ`: the weights of the letters read, `ψ`: of
+the silent steps, by the state and the two letters that the rule sees. -/
 structure STab (σ Γ : Type*) where
   s0 : σ
   step : σ → Γ → Option σ
   rule : σ → Γ → Γ → Option σ
   fuel : ℕ
   φ : σ → Γ → ℝ
-  ψ : σ → σ → ℝ
+  ψ : σ → Γ → Γ → ℝ
 
 namespace STab
 
@@ -44,7 +45,7 @@ noncomputable def cost : ℕ → σ → Γ → Γ → ℝ
   | 0, _, _, _ => 0
   | m + 1, k, g, g' => match T.rule k g g' with
     | none => 0
-    | some t => T.ψ k t + cost m t g g'
+    | some t => T.ψ k g g' + cost m t g g'
 
 /-- The state after `n` letters of the word `w` (before the silent steps that follow). -/
 def run (w : ℕ → Γ) : ℕ → σ
@@ -57,20 +58,20 @@ def pre (w : ℕ → Γ) (n : ℕ) : σ := T.norm T.fuel (T.run w n) (w n) (w (n
 /-- The weight of the letter `n` with the silent steps before it. -/
 noncomputable def inc (w : ℕ → Γ) (n : ℕ) : ℝ := T.cost T.fuel (T.run w n) (w n) (w (n + 1)) + T.φ (T.pre w n) (w n)
 
-theorem abs_cost_le {B : ℝ} (hψ : ∀ k t, |T.ψ k t| ≤ B) (g g' : Γ) : ∀ m k, |T.cost m k g g'| ≤ m * B
+theorem abs_cost_le {B : ℝ} (hψ : ∀ k g g', |T.ψ k g g'| ≤ B) (g g' : Γ) : ∀ m k, |T.cost m k g g'| ≤ m * B
   | 0, k => by simp [cost]
   | m + 1, k => by
-    have hB : 0 ≤ B := le_trans (abs_nonneg _) (hψ k k)
+    have hB : 0 ≤ B := le_trans (abs_nonneg _) (hψ k g g')
     unfold cost
     cases T.rule k g g' with
     | none => simp only [abs_zero]; positivity
     | some t =>
       have h1 := abs_cost_le hψ g g' m t
-      have h2 := abs_add_le (T.ψ k t) (T.cost m t g g')
+      have h2 := abs_add_le (T.ψ k g g') (T.cost m t g g')
       push_cast
-      linarith [hψ k t]
+      linarith [hψ k g g']
 
-theorem abs_inc_le {B : ℝ} (hφ : ∀ k g, |T.φ k g| ≤ B) (hψ : ∀ k t, |T.ψ k t| ≤ B) (w : ℕ → Γ) (n : ℕ) :
+theorem abs_inc_le {B : ℝ} (hφ : ∀ k g, |T.φ k g| ≤ B) (hψ : ∀ k g g', |T.ψ k g g'| ≤ B) (w : ℕ → Γ) (n : ℕ) :
     |T.inc w n| ≤ (T.fuel + 1) * B := by
   unfold inc
   have h1 := T.abs_cost_le hψ (w n) (w (n + 1)) T.fuel (T.run w n)
@@ -127,8 +128,8 @@ theorem Remembers.run {fst : Γ → Γ} {last : σ → Γ × Γ × Γ} (h : T.Re
 
 /-- The silent steps: `V` is closed under them, for the upper pair and for the lower pair, and `H` pays for them. -/
 structure SilentRows (T : STab σ Γ) (V : σ → σ → Prop) (H : σ → σ → ℝ) : Prop where
-  top : ∀ k q g g' t, V k q → T.rule k g g' = some t → V t q ∧ H t q + T.ψ k t ≤ H k q
-  bot : ∀ k q g g' t, V k q → T.rule q g g' = some t → V k t ∧ H k t ≤ H k q + T.ψ q t
+  top : ∀ k q g g' t, V k q → T.rule k g g' = some t → V t q ∧ H t q + T.ψ k g g' ≤ H k q
+  bot : ∀ k q g g' t, V k q → T.rule q g g' = some t → V k t ∧ H k t ≤ H k q + T.ψ q g g'
 
 theorem SilentRows.norm_top {V : σ → σ → Prop} {H : σ → σ → ℝ} (h : T.SilentRows V H) (q : σ) (g g' : Γ) :
     ∀ m k, V k q → V (T.norm m k g g') q ∧ H (T.norm m k g g') q + T.cost m k g g' ≤ H k q
@@ -171,7 +172,7 @@ theorem density_of_silent_table {σ Γ : Type*} (T : STab σ Γ) (L : Config →
     (V : σ → σ → Prop) (H : σ → σ → ℝ) (hs : T.SilentRows V H)
     (p : ℕ) (hp : 0 < p) (x : Config) (hx : life^[p] x = x) (c : Config → ℤ × ℤ → ℝ)
     (hc : ∀ v n, ∑ t ∈ range p, ∑ s : Bool × Bool × Bool, ∑ u ∈ _root_.box (lcorner s v n) n, c (life^[t] x ∘ lmap s) u = 0)
-    (η B M : ℝ) (hφ : ∀ k g, |T.φ k g| ≤ B) (hψ : ∀ k t, |T.ψ k t| ≤ B) (hH : ∀ k q, |H k q| ≤ M)
+    (η B M : ℝ) (hφ : ∀ k g, |T.φ k g| ≤ B) (hψ : ∀ k g g', |T.ψ k g g'| ≤ B) (hH : ∀ k q, |H k q| ≤ M)
     (hf : ∀ t s u, (StripBound.excess (life^[t] x ∘ lmap s) u : ℝ) + c (life^[t] x ∘ lmap s) u ≤ B)
     (hstart : ∀ t s a i, V (T.run (wordFrom L fst (life^[t] x ∘ lmap s) a i) 3) (T.run (wordFrom L fst (life^[t] x ∘ lmap s) a (i + 1)) 3))
     (hread : ∀ t s j i k q k' q', V k q →
