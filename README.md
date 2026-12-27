@@ -9,6 +9,12 @@ questions, and the conjecture for several structured classes (table below). Ever
 table compiles with `lake build`, contains no `sorry`/`admit`/new `axiom`/`native_decide`, and
 depends only on `propext`, `Classical.choice`, `Quot.sound`.
 
+Sharper bounds have been checked by the Lean kernel from certificates too large for this repository; their modules are generated,
+not kept, and `lake build` does not include them: **≤ 0.506414443 for every oscillator** ([`results/lean-all-Osc1`](results/lean-all-Osc1/))
+and **≤ 0.501071453 for period 2** ([`results/lean-all-Bnd5`](results/lean-all-Bnd5/)). For period 2 a certificate of density
+≤ 1/2 exists and an independent program has checked it ([`results/strip-all-letters-r9-exact`](results/strip-all-letters-r9-exact/));
+its Lean check has not been run yet, so it is not claimed as proved here.
+
 | start here | |
 |---|---|
 | [`ROADMAP.md`](ROADMAP.md) | what is known, how period 2 is understood, the current strategy and its decision points |

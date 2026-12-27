@@ -444,22 +444,26 @@ def solve_rows(op, ed, tab, W, theta, tol=1e-6, max_iter=300000, y0=None, mu0=No
     y, it, om = np.array(y0, dtype=np.float64), int(it0), omega0
     mu = np.zeros(op.N, dtype=np.float32) if mu0 is None else np.maximum(np.asarray(mu0), 0).astype(np.float32)
     cap = max(1 << 20, int((torch.cuda.get_device_properties(op.dev).total_memory * 0.94 - torch.cuda.memory_allocated(op.dev) - 60 * op.nv - 1e9) / 17))      # what the card holds
+    if 'ROWGEN_CAP' in os.environ:                           # fewer, for tests
+        cap = min(cap, int(float(os.environ['ROWGEN_CAP'])))
 
     def near(th, keep):
-        """The rows with slack < th (less if they are too many, see slack_bound) and those of keep(a, b)."""
+        """The rows of keep(a, b), and those with slack < th (less if there is no room for them, see slack_bound)."""
+        base = torch.zeros(op.N, dtype=torch.bool, device=op.dev)
+        keep(base)
+        if count(base) > 0.6 * cap and keep is not with_mu:         # the old rows that carry nothing go again
+            base.zero_()
+            with_mu(base)
+        n = count(base)
+        if n > cap:
+            raise MemoryError(f'{n} rows carry a multiplier, room for {cap}')
         r = op.residuals(y)
-        th = slack_bound(lambda t: count(r > t), th, int(0.8 * cap), float(r.max()))
+        th = slack_bound(lambda t: count(r > t), th, int(min(0.8 * cap, cap - n)), float(r.max()))
         if th < 0:
             log(f'  rows: more violated rows than the card holds; those violated by more than {-th:.2g} join')
         pick = r > -th
-        n = count(pick)
-        keep(pick)
-        if count(pick) > cap and keep is not with_mu:         # the old rows that carry nothing go again
-            pick = r > -th
-            with_mu(pick)
         del r
-        if count(pick) > cap:
-            raise MemoryError(f'{count(pick)} rows ({n} with slack < {th:.2g}), room for {cap}')
+        pick |= base
         return pick, th
 
     def with_mu(pick):

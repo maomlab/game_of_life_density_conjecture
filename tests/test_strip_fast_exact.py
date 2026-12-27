@@ -106,3 +106,14 @@ def test_rows_left_out(tmp_path, theta):
         assert n < N / 2
         inside, whole = map(float, re.findall(r"worst violation (\S+) inside, (\S+) on all rows", out)[-1])
         assert whole <= max(1.0001 * inside, 1e-7)
+
+
+@needs
+def test_rows_left_out_from_a_bad_start(tmp_path):
+    """From a point that violates more rows than there is room for, the choice of rows ends and the solve goes on (it hung on 2026-12-27)."""
+    z = np.load(CLOSED[3])
+    d = {k: z[k] for k in z.files}
+    d["h"] = (np.random.default_rng(0).normal(size=d["h"].shape) * 0.5).astype(np.float32)
+    np.savez(tmp_path / "bad.npz", **d)
+    out = _run(["search/strip_implicit_lp.py", "1"], WARM_EDGES=CLOSED[2], FAST="1", ROWGEN="0.05", ROWGEN_CAP="2.2e6", WARM=f"{tmp_path}/bad.npz:1", TOL="1e-5", MAXIT="6000", OMEGA0="1e-3", OMEGA_MIN="1e-5")
+    assert "more violated rows than the card holds" in out and re.search(r"eta = \S+ \(dual", out), out[-3000:]

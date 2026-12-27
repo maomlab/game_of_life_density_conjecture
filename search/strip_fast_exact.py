@@ -195,7 +195,7 @@ def main():
     if E.get('WARM'):
         z = np.load(E['WARM'])
         assert (z['key'] == ed['key']).all() and (z['W'] == W).all(), 'WARM is a point of another table'
-        x = np.concatenate([z['h'].astype(np.float64), np.zeros(np_), window_part(z['f'].astype(np.float64), z['u'][len(z['u']) - npsi:].astype(np.float64)), np.zeros(nt)])
+        x = np.concatenate([z['h'].astype(np.float64), np.zeros(np_), window_part(z['f'].astype(np.float64), (z['u'][len(z['u']) - npsi:].astype(np.float64) if npsi else np.zeros(0))), np.zeros(nt)])
         if nt:
             assert int(z['theta_n']) == tw and (z['theta_id'] == op.tid).all(), 'WARM has another coupling in time'
             x[len(x) - nt:] = z['theta']
