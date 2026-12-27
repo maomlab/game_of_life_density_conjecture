@@ -26,9 +26,44 @@ def run(cmd, env, tag, keep=None, must=True):
     return val
 
 
+def climb(D, levels):
+    """LEVELS="table1.npz:MAXIT table2.npz:MAXIT ...": makes the seed instead of reading one (2026-12-27).  The first, coarsest table is solved from nothing on the loop's window set; every
+    next one refines the table before and starts from its point, whose rows all stay satisfied.  A point carried to more windows violates rows by 10 and more, and at 10^9 rows the solver
+    does not repair that.  Each level is a folder D/level{i} that can serve as a seed; levels already solved are kept, an unfinished one goes on from its checkpoint."""
+    E, py, prev = os.environ, sys.executable, None
+    for i, x in enumerate(levels.split(), 1):
+        table, its = x.rsplit(':', 1)
+        L = f"{D}/level{i}"
+        os.makedirs(L, exist_ok=True)
+        if not os.path.exists(f"{L}/cert.npz"):
+            if not os.path.exists(f"{L}/split.npz"):
+                run([py, 'search/strip_over.py', table, f"{prev}/split.npz" if prev else '-', f"{L}/tmp.npz"], {}, f"level {i} table")
+                os.replace(f"{L}/tmp.npz", f"{L}/split.npz")
+            env = {'SKEL_TABLE': f"{L}/split.npz", 'EDGES': f"{L}/edges", 'CKPT': f"{L}/ckpt.npz", 'MAXIT': its}
+            if prev:
+                env.update({'WARM_EDGES': f"{prev}/edges", 'WARM_MU': f"{prev}/ckpt.npz", 'WARM': f"{prev}/cert.npz:1"})
+            lock = open(E['GPU_LOCK'], 'w') if E.get('GPU_LOCK') else None
+            if lock:
+                run([py, 'search/strip_implicit_lp.py', '1'], {**env, 'EDGES_ONLY': '1'}, f"level {i} edges")
+                fcntl.flock(lock, fcntl.LOCK_EX)
+            run([py, 'search/strip_implicit_lp.py', '1'], {**env, 'SAVE': f"{L}/tmp_cert.npz"}, f"level {i}")
+            if lock:
+                lock.close()
+            if not os.path.exists(f"{L}/tmp_cert.npz"):
+                sys.exit(f"level {i}: the solve left no point")
+            os.replace(f"{L}/tmp_cert.npz", f"{L}/cert.npz")
+            for f in [f"{L}/edges.mu0.npy"] + (glob.glob(f"{prev}/edges.*") + [f"{prev}/ckpt.npz"] if prev and E.get('KEEP_ALL') != '1' else []):
+                if os.path.exists(f):
+                    os.remove(f)
+        prev = L
+    return prev
+
+
 def main(D, seed, rounds):
     os.makedirs(D, exist_ok=True)
     E = os.environ
+    if E.get('LEVELS'):
+        seed = climb(D, E['LEVELS'])
     grow, share, maxw = E.get('GROW', '0.12'), E.get('SHARE', '0.35'), E.get('MAXWORDS', '100')
     sched = [tuple(map(int, x.split(':'))) for x in E.get('LSCHED', '0:4').split()]
     py = sys.executable

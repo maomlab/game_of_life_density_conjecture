@@ -1,7 +1,7 @@
 {
  "id": "strip-all-periods-w6",
  "kind": "strip-coupled-eta",
- "why": "(2026-12-27) Every period: the pairs (x, F(x)) on all 94592 windows, with the tie between x and F(x) on 3 x 6 blocks. On 13881 windows carrying 99 % of the dual this tie more than halved the value on the same table (0.0029-0.0031 to 0.0012-0.0019), and its loop reads 0.0008-0.0010 at 180 M rows and falling; with 3 x 5 blocks all windows stall near 0.0056. Seed (runs/all-periods-w6-seed of the checkout): the last round of the 3 x 5 loop, merged, 369 M rows, 0.0056. Five letters in every state make 2.66e9 rows of it before any split, 51 GB on the GPU (17 bytes a row): it needs a card with 80 GB or more (RTX PRO 6000 Blackwell, H200). Each round splits 20 % where the dual asks for it and merges what it does not use. Value 0 would be the strip certificate of the full conjecture (then: exact stage, independent checker, Lean). Gate: below 0.004 after round 1 and falling by at least a quarter a round; otherwise a wider tie (3 x 7) before more rows.",
+ "why": "(2026-12-27, rewritten) Every period: the pairs (x, F(x)) on all 94592 windows, with the tie between x and F(x) on 3 x 6 blocks. On 13881 windows this method reached density <= 1/2 exactly (529 M rows, certified by the independent checker). The unit makes its own start (LEVELS of strip_letter_loop.py): the table of the last five letters (1.02e9 rows on all windows) solved from nothing, then data/all_w6_mid.npz, which refines it (1.99e9 rows, 64 M vertices): the table that closed the 13881 windows, merged. On 18899 windows the two give 0.0130 and 0.0033-0.0036. Then rounds that split 30 % where the dual asks for it and merge what is not used. About 40 GB on the card at the start, 17 bytes a row; it needs a card with 80 GB or more to grow (RTX PRO 6000 Blackwell, H200); beyond the card's memory the solver takes the nearly tight rows only. Value 0 would be the strip certificate of the full conjecture (then: exact stage, independent checker, Lean). Gate: below 0.0056 (all windows, 3 x 5 blocks, 407 M rows) at level 2, and falling by a quarter a round; otherwise look at which windows carry the dual before more rows.",
  "params": {
   "jobs": [
    {
@@ -10,7 +10,7 @@
     "script": "strip_letter_loop.py",
     "args": [
      "out:loop",
-     "runs/all-periods-w6-seed",
+     "unused",
      "12"
     ],
     "env": {
@@ -20,7 +20,7 @@
      "BASE_CLASSES": "unit:data/all_admissible_3103.json",
      "SKEL_CLASSES": "unit:data/Gplus_135_classes.json",
      "LSCHED": "0:5",
-     "GROW": "0.2",
+     "GROW": "0.3",
      "SHARE": "0.35",
      "MAXWORDS": "0",
      "MERGE": "0.01",
@@ -35,7 +35,8 @@
      "OMEGA_MIN": "3e-5",
      "LIFT_STEPS": "8",
      "CKPT_EVERY": "900",
-     "FAST": "1"
+     "FAST": "1",
+     "LEVELS": "hpc/units/data/all_w6_letters5.npz:30000 hpc/units/data/all_w6_mid.npz:40000"
     }
    }
   ]

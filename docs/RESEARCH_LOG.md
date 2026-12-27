@@ -5243,4 +5243,14 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 
 - 31 154 windows (1.144·10⁹ rows) with the streaming solver: no value. Raising h over the new windows (120 sweeps) spoiled the point, and the choice of rows swung between 50 and 500 million, because old rows without a multiplier were dropped and came back at once. Fixed in `strip_big_lp.py` (old rows go by slack, longer stretches only once the choice has settled); new tests from a start at 0 with room for 60 % and 35 % of the rows pass (5 tests).
 - 18 899 windows (543.6 M rows) with all rows on the card, same kind of start: η went to 1.2 and fell by 0.03 per 1 400 iterations; stopped. Refining a table keeps every row satisfied, adding windows does not, and at this size the solver repairs a rough start far too slowly.
-- **Two-step start** (`twostep.sh`, being tested): solve the table of the last five letters on the larger window set from nothing, then lift to the deep table, which refines it. The five-letter table is small: 13.6 M rows on the 18 899 windows, 1.02·10⁹ on all 94 592.
+- **Start by levels** (`LEVELS=` of `strip_letter_loop.py`, `hpc/tools/levels.sh`, `search/strip_over.py`): solve the table of the last five letters on the larger window set from nothing, then go to finer tables that refine it. Works: the lifted point has η = 0.0130 and a worst row violation of 8·10⁻⁶, and falls steadily.
+
+| table | 13 881 windows | 18 899 | 31 154 | all 94 592 |
+|---|---|---|---|---|
+| last five letters (1 118 481 states) | | 13.6 M rows, 0.0130 | 50.6 M, 0.012 | 1.02·10⁹ |
+| in between: round 7 merged giving up 30 % (`all_w6_mid.npz`, 1 217 815 states) | | 164 M, 0.0033–0.0036 | 360 M | **1.99·10⁹** (64.4 M vertex orbits) |
+| round 7 of `m99w6`, merged | 333 M, 0 before merging | 544 M, 0.0020–0.0029 (not converged) | 1.14·10⁹ | 4.65·10⁹ |
+
+  (Rows without a value: not solved. The merged round 7 table was not solved on the 13 881 windows; unmerged, with 529 M rows, it gives 0.)
+- The value depends on the windows: the same table that brings 13 881 windows to 0 leaves 0.002 to 0.003 with 5 018 more. Three times the rows of a memory made for the old windows take only a quarter off the value there. So the memory has to be chosen on the windows it is for. A loop on the 18 899 windows from the in-between table (`m995t`) is running to measure that.
+- Unit `292` rewritten accordingly: it makes its own start on all windows from two small tables in `hpc/units/data` (1.99·10⁹ rows instead of 2.66·10⁹, no seed files), then splits where the dual of all windows asks for it.
