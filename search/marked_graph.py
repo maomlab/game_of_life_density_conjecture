@@ -1,0 +1,121 @@
+"""Tables over 64 letters for strips with a third generation (marks where F(F(x)) != x), and their step graph (csrc/marked_orbits.c).  2026-12-27, ROADMAP P.1.
+
+A table is a dict: tab (K x 64, a letter = g | mark of the outer cell << 4 | of the inner cell << 5, both of the column before), last (K: the last three letters, 6 bits each, the oldest first;
+the marks of the oldest are not used and stored as 0).  State 0 is the start, treated as if only dead cells without marks had been read: the seeds of the graph read three letters first.
+usage: marked_graph.py SECTOR.npy|all NG NM OUT [count]        the table of the last NG letters with the marks of the last NM letters, and its graph"""
+import os
+import subprocess
+import sys
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, 'src'), os.path.join(ROOT, 'search')]
+KEEP = (1 << 12) - 1 | 15 << 12                             # the bits of last that are used: all but the marks of the oldest letter
+
+
+def step_last(last, e):
+    return ((last << 6) | e) & KEEP
+
+
+def local(ng, nm):
+    """The table that knows the last ng letters without marks and the marks read with the last nm of them (ng >= 3, ng >= nm >= 2)."""
+    assert ng >= 3 and 2 <= nm <= ng
+    n = 16 ** ng * 4 ** nm
+    k = np.arange(n, dtype=np.int64)
+    G, M = k % 16 ** ng, k // 16 ** ng                      # base 16 and base 4, the newest digit last
+    e = np.arange(64)
+    tab = ((G[:, None] * 16 + (e & 15)) % 16 ** ng + ((M[:, None] * 4 + (e >> 4)) % 4 ** nm) * 16 ** ng).astype(np.int32)
+    last = sum(((G // 16 ** j) % 16 | ((M // 4 ** j) % 4 << 4 if j < 2 else 0)) << (6 * j) for j in range(3))
+    fl = sum(FLIP64[(G // 16 ** j) % 16].astype(np.int64) * 16 ** j for j in range(ng)) + 16 ** ng * sum((FLIP64[((M // 4 ** j) % 4) << 4] >> 4).astype(np.int64) * 4 ** j for j in range(nm))
+    return dict(tab=tab, last=last.astype(np.int32), flip=fl)
+
+
+FLIP64 = np.array([((e & 5) << 1) | ((e >> 1) & 5) | ((e >> 5) & 1) << 4 | ((e >> 4) & 1) << 5 for e in range(64)])
+
+
+def flip_map(tab):
+    """the state of every state's word upside down (-1: not reached from the start); the table must have this symmetry"""
+    from strip_marked import iso
+    m = iso(tab, tab, FLIP64)
+    ok = m >= 0
+    assert (m[m[ok]] == np.flatnonzero(ok)).all()
+    return m
+
+
+def reduce(T, used):
+    """the table on the states that a graph used (OUT.used) and their flips; steps to the others reject.  The graph stays the same."""
+    used = used.astype(bool).copy()
+    used[0] = True
+    m = T['flip'] if 'flip' in T else flip_map(T['tab'])
+    used[m[used]] = True                                     # the state of the word upside down: a row pair is the top pair of one strip and the bottom pair of the next
+    new = np.where(used, np.cumsum(used) - 1, -1)
+    t = T['tab'][used]
+    return {**{f: x[used] for f, x in T.items() if f not in ('tab', 'flip')}, 'tab': np.where(t >= 0, new[np.maximum(t, 0)], -1).astype(np.int32)}
+
+
+def save(T, path, **more):
+    np.savez(path + '.tmp.npz', **T, **more)
+    os.replace(path + '.tmp.npz', path)
+
+
+def check(T):
+    """last is what the table's own steps say."""
+    tab, last = T['tab'], T['last'].astype(np.int64)
+    ok = tab >= 0
+    assert (last[np.maximum(tab, 0)] == step_last(last[:, None], np.arange(64)))[ok].all(), 'last does not fit the table'
+
+
+def window_bits(sector):
+    """262144 bytes, 1 for the windows of the set, by the letters of the three columns."""
+    from strip_time_lp import windows
+    ok = windows('all')[0].ravel()
+    if sector != 'all':
+        from gol_density import pairwin
+        q = np.load(sector).astype(np.int64)
+        let = [sum((((q >> pairwin.bit_index(i, r, t)) & 1) << ((r + 1) + 3 * t)) for r in (-1, 0, 1) for t in (0, 1)) for i in (-1, 0, 1)]
+        s = np.zeros(1 << 18, dtype=bool)
+        s[(let[0] << 12) | (let[1] << 6) | let[2]] = True
+        assert ok[s].all()
+        ok = s
+    return ok
+
+
+def binary():
+    exe, src = os.path.join(ROOT, 'bin', 'marked_orbits'), os.path.join(ROOT, 'csrc', 'marked_orbits.c')
+    if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
+        subprocess.run(['gcc', '-O3', '-march=x86-64-v3', '-fopenmp', '-o', exe + '.tmp', src], check=True)
+        os.replace(exe + '.tmp', exe)
+    return exe
+
+
+def build(T, wl, out, log2cap=26, count=False):
+    check(T)
+    wl.astype(np.uint8).tofile(out + '.wl')
+    with open(out + '.tab', 'wb') as f:
+        np.array([len(T['tab'])], dtype=np.int32).tofile(f)
+        T['tab'].astype(np.int32).tofile(f)
+    T['last'].astype(np.int32).tofile(out + '.last')
+    r = subprocess.run([binary(), out + '.wl', out + '.tab', out + '.last', out, str(log2cap)] + ['count'] * count, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    print(r.stdout, end='', flush=True)
+    r.check_returncode()
+
+
+def load(out):
+    rd = lambda e, dt: np.fromfile(f'{out}.{e}', dtype=dt)   # noqa: E731
+    return dict(key=rd('key', np.uint64), deg=rd('deg', np.uint16), c=rd('c', np.uint8), dst=rd('dst', np.int32), blk=rd('blk', np.uint32))
+
+
+if __name__ == '__main__':
+    wl = window_bits(sys.argv[1])
+    T = local(int(sys.argv[2]), int(sys.argv[3]))
+    print(f'{int(wl.sum())} windows, {len(T["tab"])} states', flush=True)
+    cap = int(os.environ.get('LOG2CAP', '26'))
+    build(T, wl, sys.argv[4], cap, len(sys.argv) > 5)
+    if len(sys.argv) == 5:
+        n = load(sys.argv[4])
+        R = reduce(T, np.fromfile(sys.argv[4] + '.used', dtype=np.uint8))
+        build(R, wl, sys.argv[4], cap)
+        m = load(sys.argv[4])
+        assert len(m['c']) == len(n['c']) and np.array_equal(np.sort(m['blk']), np.sort(n['blk'])), 'the reduced table has another graph'
+        print(f'{len(R["tab"])} states used', flush=True)

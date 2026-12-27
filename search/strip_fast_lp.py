@@ -57,6 +57,8 @@ def sub_edges(ed, first, e):
 
 
 class FastOp:
+    ng = 1 << 18                                          # the columns of the tie on 3 x w blocks start here in G (search/marked_lp.py: elsewhere)
+
     def __init__(self, ed, tab, W, dev='cuda:0', parked=False):
         """parked: without the three arrays a row of the iteration (5 bytes a row stay), for solve_rows()."""
         import torch
@@ -202,7 +204,7 @@ class FastOp:
         G = torch.zeros_like(self.gG)
         G[self.gi] = f[self.gw] + const * self.chi
         if self.nt:
-            G[1 << 18:-8] = x[self.o_t:][self.tat]
+            G[self.ng:-8] = x[self.o_t:][self.tat]
         return x[self.o_h:self.o_p], P, G
 
     def window_sums(self):
@@ -217,7 +219,7 @@ class FastOp:
         g[self.o_u:] = 0
         g[self.o_u:].index_add_(0, self.pc, self.pv * f[self.pr])
         if self.nt:                                          # g is 0 there: o_t > o_u
-            g[self.o_t:].index_add_(0, self.tat, self.gG[1 << 18:-8])
+            g[self.o_t:].index_add_(0, self.tat, self.gG[self.ng:-8])
 
     def links(self, mode, x, st=None, xT=None, stats=None, g=None):
         """The rows y[i] - y[j] <= 0 between Theta and its bounds: what the kernel does for the rows of the graph."""
@@ -286,14 +288,14 @@ class FastOp:
                 g[self.o_p:self.o_u].scatter_reduce_(0, self.pi.long(), self.gP * self.ps.abs(), reduce='amax')
                 g[self.o_u:].scatter_reduce_(0, self.pc, self.pv.abs() * f[self.pr], reduce='amax')
                 if self.nt:
-                    g[self.o_t:].scatter_reduce_(0, self.tat, self.gG[1 << 18:-8], reduce='amax')
+                    g[self.o_t:].scatter_reduce_(0, self.tat, self.gG[self.ng:-8], reduce='amax')
                 g[0] = f.max()
             else:
                 f.index_add_(0, self.gw, self.gG[self.gi])
                 g[self.o_p:self.o_u].index_add_(0, self.pi, self.gP * self.ps.abs())
                 g[self.o_u:].index_add_(0, self.pc, self.pv.abs() * f[self.pr])
                 if self.nt:
-                    g[self.o_t:].index_add_(0, self.tat, self.gG[1 << 18:-8])
+                    g[self.o_t:].index_add_(0, self.tat, self.gG[self.ng:-8])
                 g[0] = f.sum()
             if self.bounds:
                 self.links(STATINF if inf else STATONE, self.dc.double(), g=g)

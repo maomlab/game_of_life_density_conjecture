@@ -1,0 +1,289 @@
+"""The strip LP of every period with a third generation (ROADMAP P, 2026-12-27): marks d = 1 where z = F(F(x)) differs from x.
+
+The graph is csrc/marked_orbits.c.  For every row (vertex v = (a, b, k, q), letter c of the next column, marks mp, own, mq of column b)
+
+    h(next) - h(v) + phi(k, top letter) + phi(q, bottom letter, upside down) + G(block) + psi(x on 3 x w) - psi(y on 3 x w)  <=  0,
+    G = chi(b) - eta + f(block) + Theta(x, y on the block) - Theta(y, z on the block),      block = x, y, z on columns a', a, b.
+
+phi is a function of a state and a letter with its two marks and odd under the flip (it telescopes from strip to strip because a row pair has the same marks in both strips that contain it);
+f sums to 0 over the eight images of every block (x, y, z); Theta is a function of the pair blocks, one value per class (what else a Theta could do, f can do): summed over the generations of
+an oscillator Theta(X_t, X_t+1) - Theta(X_t+1, X_t+2) cancels; psi is the tie of two generations on wider blocks (TIME_WIDTH=w, the states must know w - 1 letters).
+So eta >= the value proves density <= 1/2 + eta / 2 for every oscillator whose windows lie in the set.
+
+DEFECT=1: the price of a defect.  The unknown lambda: chi - lambda * (own mark) in place of chi, objective lambda + BIGM * eta with eta >= 0 replaced by the free eta of the LP (not built yet).
+
+usage: marked_lp.py GRAPH SECTOR.npy|all SAVE.npz        env TOL, MAXIT, TIME_WIDTH, WARM=point.npz, LOG_EVERY, OMEGA0, OMEGA_MIN"""
+import ctypes
+import os
+import sys
+import time
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, 'src'), os.path.join(ROOT, 'search')]
+import marked_graph as MG            # noqa: E402
+import strip_fast_lp as FL           # noqa: E402
+
+T0 = time.time()
+say = lambda m: print(f'{m} ({time.time() - T0:.0f}s)', flush=True)   # noqa: E731
+
+
+class Rows(ctypes.Structure):
+    _fields_ = FL.Rows._fields_ + [('own', ctypes.c_void_p), ('pre', ctypes.c_void_p), ('ng', ctypes.c_int64)]
+
+
+def library():
+    so = os.path.join(ROOT, 'bin', 'libmarked_rows.so')
+    L = ctypes.CDLL(so)
+    assert os.path.getmtime(so) >= os.path.getmtime(os.path.join(ROOT, 'csrc', 'marked_rows.cu')), 'hpc/tools/build_cuda.sh marked_rows'
+    vp, i64, dbl = ctypes.c_void_p, ctypes.c_int64, ctypes.c_double
+    L.rows_sweep.argtypes = [ctypes.c_int, ctypes.POINTER(Rows), ctypes.POINTER(FL.Step)] + [vp] * 10
+    L.phi_expand.argtypes = L.phi_contract.argtypes = [i64, vp, vp, vp]
+    L.cols_bar.argtypes = [i64, dbl, dbl, vp, vp, vp, vp, ctypes.c_int]
+    L.cols_step.argtypes = [i64, dbl, dbl, dbl, dbl, dbl] + [vp] * 6
+    L.cols_restart.argtypes = [i64, dbl, dbl] + [vp] * 6
+    return L
+
+
+# ---- blocks (x, y, z) on 3 x 3 cells: code = letters of a', a, b (18 bits) << 9 | marks of a', a, b (rows -1, 0, 1: bits 0-2 of each)
+def planes(code):
+    """x, y and the marks as 9-bit numbers, bit r + 3 i for row r of column i"""
+    a, b, c, m = (code >> 21) & 63, (code >> 15) & 63, (code >> 9) & 63, code & 511
+    return (a & 7) | (b & 7) << 3 | (c & 7) << 6, (a >> 3) | (b >> 3) << 3 | (c >> 3) << 6, (m >> 6) | ((m >> 3) & 7) << 3 | (m & 7) << 6
+
+
+def join(x, y, m):
+    lo = lambda q, i: (q >> (3 * i)) & 7   # noqa: E731
+    return ((lo(x, 0) | lo(y, 0) << 3) << 21) | ((lo(x, 1) | lo(y, 1) << 3) << 15) | ((lo(x, 2) | lo(y, 2) << 3) << 9) | lo(m, 0) << 6 | lo(m, 1) << 3 | lo(m, 2)
+
+
+def _moves():
+    """the eight symmetries on 9-bit planes; number 1 is the vertical flip (row r -> 2 - r)"""
+    out = []
+    for f in (lambda i, r: (i, r), lambda i, r: (i, 2 - r), lambda i, r: (2 - i, r), lambda i, r: (2 - i, 2 - r),
+              lambda i, r: (r, i), lambda i, r: (r, 2 - i), lambda i, r: (2 - r, i), lambda i, r: (2 - r, 2 - i)):
+        q, t = np.arange(512), np.zeros(512, dtype=np.int64)
+        for i in range(3):
+            for r in range(3):
+                i2, r2 = f(i, r)
+                t |= ((q >> (r + 3 * i)) & 1) << (r2 + 3 * i2)
+        out.append(t)
+    return out
+
+
+MOVES = _moves()
+
+
+def images(code):
+    x, y, m = planes(np.asarray(code, dtype=np.int64))
+    return np.stack([join(t[x], t[y], t[m]) for t in MOVES])
+
+
+def pair_class(x, y):
+    """the class of the pair block (x, y) under the eight symmetries: its smallest image"""
+    return np.minimum.reduce([t[x] | t[y] << 9 for t in MOVES])
+
+
+def phi_space(tab):
+    """phi is odd under the flip, the only symmetry here (marks do not have the exchange of the generations): per (state, letter) the smaller of the two images, the sign, and where phi is 0"""
+    m = MG.flip_map(tab)
+    m = np.where(m >= 0, m, np.arange(len(tab)))
+    j = np.arange(64 * len(tab))
+    v = m[j >> 6] * 64 + MG.FLIP64[j & 63]
+    return np.minimum(j, v), np.where(v < j, -1, 1), v == j
+
+
+class MarkedOp(FL.FastOp):
+    def __init__(self, ed, T, dev='cuda:0', tw=0, verbose=True):
+        import torch
+        import strip_sym as SY
+        from gol_density import strips as S
+        self.torch, self.dev, self.dev0, self.lib, self.dtype = torch, dev, dev, library(), torch.float64
+        tab, deg, blk = T['tab'], ed['deg'].astype(np.int64), ed['blk'].astype(np.int64)
+        K, nl = tab.shape
+        assert nl == 64 and (deg > 0).all()
+        self.K, self.nl, self.nh, self.N = K, nl, len(ed['key']), len(ed['c'])
+        self.ed = ed
+        TOP, BOT = S._topbot()
+        t_ = lambda x, dt: torch.as_tensor(np.asarray(x), device=dev).to(dt)   # noqa: E731
+        first = np.concatenate([[0], np.cumsum(deg)[:-1]])
+        self.first = np.concatenate([first, [self.N]])
+        self.key = torch.as_tensor(ed['key'].view(np.int64), device=dev)
+        self.cc = torch.as_tensor(ed['c'], device=dev)
+        self.dst = torch.as_tensor(ed['dst'], device=dev).clone()
+        self.dst[t_(first, torch.int64)] |= -(1 << 31)
+        self.vt = t_(np.searchsorted(first, np.arange(0, self.N, FL.TILE, dtype=np.int64)) - 1, torch.int32)
+        self.top, self.tb = t_(TOP, torch.uint8), t_([SY.flip_pair(int(g)) for g in BOT], torch.uint8)
+        self.prefix, pre = np.unique(blk, return_inverse=True)
+        self.pre = t_(pre, torch.int32)
+        self.ng = 8 * len(self.prefix)
+        w = np.arange(1 << 18)
+        x, y = [(w >> 12) >> s & 7 | ((w >> 6) >> s & 7) << 3 | (w >> s & 7) << 6 for s in (0, 3)]
+        n = np.array([bin(i).count('1') for i in range(512)])[y & ~16]
+        self.own = t_(((n == 3) | ((y >> 4 & 1 == 1) & (n == 2))) ^ (x >> 4 & 1 == 1), torch.uint8)
+        self.row_arrays(False)
+        p = lambda t: ctypes.c_void_p(t.data_ptr())   # noqa: E731
+        self.rows = Rows(self.nh, self.N, *[p(t) for t in (self.key, self.cc, self.dst, self.vt, self.top, self.tb, self.m, self.ma, self.s)], None, p(self.own), p(self.pre), self.ng)
+        self.gP = torch.zeros(K * nl, dtype=torch.float64, device=dev)
+        self.tw, self.bounds, tail = tw, False, 0
+        if tw:
+            tail = 8 * 8 ** (tw - 1) + 8
+        self.gG = torch.zeros(self.ng + tail, dtype=torch.float64, device=dev)
+        # a sweep with multiplier 1: which blocks and which (state, letter) pairs the rows read
+        self.m.fill_(1)
+        gh = torch.zeros(self.nh, dtype=torch.float64, device=dev)
+        self.sweep(FL.ATMU, None, None, None, gh)
+        self.m.zero_()
+        del gh
+        used, seen = (self.gP > 0).cpu().numpy(), np.flatnonzero((self.gG[:self.ng] > 0).cpu().numpy())
+        assert float(self.gG[:self.ng].sum()) == self.N
+        self.codes = code = self.prefix[seen >> 3] << 3 | (seen & 7)
+        self.nw = len(code)
+        self.gi, self.gw = t_(seen, torch.int64), torch.arange(self.nw, device=dev)
+        x, y, _ = planes(code)
+        self.chi = t_(((x >> 7) & 1) + ((y >> 7) & 1) - 1.0, torch.float64)       # column b is column 2 of the block, its middle row bit 7
+        nu, (pr, pc, pv), self.missing = self.block_space(code)
+        self.nu = nu
+        self.pr, self.pc, self.pv = t_(pr, torch.int64), t_(pc, torch.int64), t_(pv, torch.float64)
+        # phi, as in FastOp
+        prep, psgn, pzero = phi_space(tab)
+        use = used & ~pzero
+        reps = np.unique(prep[use])
+        pi = np.zeros(K * nl, dtype=np.int64)
+        pi[use] = np.searchsorted(reps, prep[use])
+        self.np_ = len(reps)
+        self.pi, self.ps = t_(pi, torch.int32), t_(np.where(use, psgn, 0), torch.int8)
+        self.full = (reps, prep, psgn, pzero)
+        cd = np.where(use, psgn.astype(np.int64) * (pi + 1), 0)
+        o = np.flatnonzero(use)
+        o = o[np.argsort(pi[o], kind='stable')]
+        cnt = np.bincount(pi[o], minlength=self.np_)
+        mem = np.zeros((self.np_, 4), dtype=np.int32)
+        mem[pi[o], np.arange(len(o)) - np.repeat(np.cumsum(cnt) - cnt, cnt)] = psgn[o] * (o + 1)
+        self.code, self.mem = t_(cd, torch.int32), t_(mem.ravel(), torch.int32)
+        self.o_h, self.o_p = 1, 1 + self.nh
+        self.o_u = self.o_p + self.np_
+        self.o_r = self.o_m = self.nv = self.o_u + nu
+        self.nr = self.nm = 0
+        self.nt, self.o_t = 0, self.nv
+        if tw:
+            hist, at, self.tid = wide_columns(T, ed['key'], tw)
+            self.nt, self.tat, self.ntheta = int(at.max()) + 1, t_(at, torch.int64), len(self.tid)
+            self.hist = torch.as_tensor(hist.view(np.int64), device=dev)
+            self.rows.hist = self.hist.data_ptr()
+            self.nv += self.nt
+        self.dc = torch.ones(self.nv, dtype=torch.float32, device=dev)
+        self.g = torch.zeros(self.nv, dtype=torch.float64, device=dev)
+        if verbose:
+            say(f'LP: {self.N} rows, {self.nv} columns (h {self.nh}, phi {self.np_}, blocks {self.nw} -> u + Theta {nu}, wide tie {self.nt}); {self.missing.sum()} blocks have an image that no row reads')
+
+    def block_space(self, code):
+        """f + Theta - Theta as a matrix on free variables: u on the pairs {block, its flip}, f = u - the mean of u over the class; Theta on the classes of pair blocks."""
+        im = images(code)
+        cos, cls = np.minimum(im[0], im[1]), im.min(axis=0)
+        qs, q = np.unique(cos, return_inverse=True)
+        cs, cq = np.unique(images(qs).min(axis=0), return_inverse=True)                  # class of every coset
+        size_q = 1 + (images(qs)[1] != qs)
+        iq = np.sort(images(cs), axis=0)
+        size_c = 1 + (iq[1:] != iq[:-1]).sum(axis=0)                                        # blocks in the whole class, read by rows or not
+        have = np.bincount(cq, size_q, len(cs))
+        ci = np.searchsorted(cs, cls)
+        missing = have[ci] < size_c[ci]
+        nq = np.bincount(cq, minlength=len(cs))
+        o = np.argsort(cq, kind='stable')
+        st = np.concatenate([[0], np.cumsum(nq)])
+        keep = size_c[cq] > size_q                                                          # a class that is one coset has f = 0
+        col = np.where(keep, np.cumsum(keep) - 1, -1)
+        nu = int(keep.sum())
+        # rows: every block of a class with more than one coset reads all cosets of its class
+        n = np.where(keep[q], nq[ci], 0)
+        r = np.repeat(np.arange(len(code)), n)
+        k = np.arange(len(r)) - np.repeat(np.cumsum(n) - n, n)
+        j = o[st[ci[r]] + k]
+        v = (j == q[r]).astype(np.float64) - size_q[j] / size_c[ci[r]]
+        x, y, m = planes(code)
+        A, B = pair_class(x, y), pair_class(y, x ^ m)
+        self.pairs, ab = np.unique(np.concatenate([A, B]), return_inverse=True)
+        i, l = ab[:len(code)], ab[len(code):]
+        d = np.flatnonzero(i != l)
+        self.nth = len(self.pairs)
+        self.cosets, self.o_theta = qs[keep], nu
+        return nu + self.nth, (np.concatenate([r, d, d]), np.concatenate([col[j], nu + i[d], nu + l[d]]), np.concatenate([v, np.ones(len(d)), -np.ones(len(d))])), missing
+
+    def save(self, path, res, T, **more):
+        reps, prep, psgn, pzero = self.full
+        at = np.minimum(np.searchsorted(reps, prep), len(reps) - 1)
+        phi = np.where((reps[at] == prep) & ~pzero, psgn * res.y[self.o_p:self.o_u][at], 0).reshape(-1, 64)
+        tmp = path + '.tmp.npz'
+        np.savez(tmp, eta=res.primal_obj, dual=res.dual_obj, kkt=res.kkt, omega=res.omega, iterations=res.iterations, h=res.y[self.o_h:self.o_p], key=self.ed['key'], phi=phi.astype(np.float64),
+                 u=res.y[self.o_u:self.o_u + self.o_theta], cosets=self.cosets, theta=res.y[self.o_u + self.o_theta:self.o_t], pairs=self.pairs, mu=res.mu,
+                 **(dict(wide=res.y[self.o_t:], wide_id=self.tid, wide_n=self.tw) if self.nt else {}), **more)
+        os.replace(tmp, path)
+
+
+def wide_columns(T, key, w):
+    """strip_time_words.columns for tables over 64 letters: x and y on the last w - 1 columns of every vertex."""
+    import strip_time_words as TW
+    tab, g = T['tab'], history(T, w - 1)
+    key = key.astype(np.uint64)
+    k, q = (((key >> np.uint64(s)) & np.uint64(0x1FFFFFF)).astype(np.int64) for s in (25, 0))
+    out = []
+    for s in (0, 2):
+        c = 0
+        for j in range(w - 1):                               # j = 0 the last letter
+            a, b = (g[k] >> (4 * j + s)) & 3, (g[q] >> (4 * j + s)) & 3
+            assert np.array_equal(a >> 1, b >> 1), 'the two row pairs disagree on the middle row'
+            c = c | (a | (b & 1) << 2) << (3 * j)
+        out.append(c)
+    ab = (key >> np.uint64(50)).astype(np.int64)
+    for t, h in enumerate(out):
+        assert np.array_equal(h & 7, (ab >> (3 * t)) & 7) and np.array_equal((h >> 3) & 7, (ab >> (6 + 3 * t)) & 7), 'history and key disagree'
+    code = np.arange(8 ** w)
+    ids, at = np.unique(np.minimum(code, TW.flip(code, w)), return_inverse=True)
+    return (out[0].astype(np.uint64) << np.uint64(32)) | out[1].astype(np.uint64), at.ravel(), ids
+
+
+def history(T, n):
+    """the last n letters without marks (4 bits each, the newest lowest) of every state, checked on every step; the start counts as dead cells"""
+    tab = T['tab'].astype(np.int64)
+    val, seen, todo = np.zeros(len(tab), dtype=np.int64), np.zeros(len(tab), dtype=bool), np.array([0])
+    seen[0] = True
+    g, full = np.arange(64) & 15, (1 << (4 * n)) - 1
+    while len(todo):
+        t, v = tab[todo], ((val[todo][:, None] << 4) | g) & full
+        ok = t >= 0
+        new, i = np.unique(t[ok], return_index=True)
+        fresh = ~seen[new]
+        val[new[fresh]] = v[ok][i[fresh]]
+        seen[new] = True
+        todo = new[fresh]
+    ok = (tab >= 0) & seen[:, None]
+    assert (val[np.maximum(tab, 0)] == (((val[:, None] << 4) | g) & full))[ok].all(), f'the states do not know their last {n} letters'
+    return val
+
+
+def load_table(graph):
+    K = int(np.fromfile(graph + '.tab', dtype=np.int32, count=1)[0])
+    return dict(tab=np.fromfile(graph + '.tab', dtype=np.int32, offset=4).reshape(K, 64), last=np.fromfile(graph + '.last', dtype=np.int32))
+
+
+def main():
+    graph, out = sys.argv[1], sys.argv[2]
+    T, ed = load_table(graph), MG.load(graph)
+    E = os.environ.get
+    op = MarkedOp(ed, T, tw=int(E('TIME_WIDTH', '0')))
+    res = FL.solve(op, tol=float(E('TOL', '1e-5')), max_iter=int(E('MAXIT', '20000')), omega0=float(E('OMEGA0', '1e-3')), omega_min=float(E('OMEGA_MIN', '3e-5')), log=lambda m: print(m, flush=True), log_every=float(E('LOG_EVERY', '15')),
+                   time_limit=float(E('LIMIT', '0')) or None)
+    v = op.viol(res.y)
+    m, M = op.torch.as_tensor(res.mu, device=op.dev), None
+    op.m.copy_(m)
+    op.accumulate(FL.ATMU, None)
+    M = op.gG[op.gi]
+    bad = op.torch.as_tensor((op.codes >> 4) & 1, device=op.dev)      # the mark of the middle cell of column a
+    say(f'eta = {res.primal_obj:.7f} (dual {res.dual_obj:.7f}, kkt {res.kkt:.1e}, {res.iterations} iterations); worst violation {v[1]:.1e}; F(F(x)) != x at {float((M * bad).sum() / M.sum()):.5f} of the cells')
+    op.save(out, res, T)
+
+
+if __name__ == '__main__':
+    main()
