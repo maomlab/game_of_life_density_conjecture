@@ -64,7 +64,7 @@ class FastOp:
         import strip_sym as SY
         from gol_density import strips as S
         self.torch, self.dev, self.dev0, self.lib, self.dtype = torch, dev, dev, library(), torch.float64
-        key, deg, c, dst = ed['key'], ed['deg'], ed['c'], ed['dst']
+        key, deg, c = ed['key'], ed['deg'], ed['c']
         K, nl = tab.shape
         assert nl == 16
         self.K, self.nl, self.nh, self.N, self.nw = K, nl, len(key), len(c), len(W)
@@ -73,17 +73,12 @@ class FastOp:
         ns = int(np.count_nonzero(deg))                      # vertices without rows (sub_edges) come last; only their h is read
         assert (np.asarray(deg[:ns]) > 0).all()
         first = np.concatenate([[0], np.cumsum(deg[:ns], dtype=np.int64)[:-1]])
-        self.key = torch.as_tensor(key.view(np.int64), device=dev)
-        self.cc = torch.as_tensor(c, device=dev).clone()
-        self.cc[torch.as_tensor(first, device=dev)] |= 128
+        self.load_rows(ed, first)
         # vertices that start before a tile, minus one: the vertex of the last row before it
         self.vt = T(np.searchsorted(first, np.arange(0, self.N, TILE, dtype=np.int64)) - 1, torch.int32)
         del first
-        self.dst = torch.as_tensor(dst, device=dev)
         self.top, self.tb = T(TOP, torch.uint8), T([SY.flip_pair(int(g)) for g in BOT], torch.uint8)
-        self.m = torch.zeros(self.N, dtype=torch.float32, device=dev)
-        self.ma = None if parked else torch.zeros(self.N, dtype=torch.float32, device=dev)
-        self.s = None if parked else torch.ones(self.N, dtype=torch.float32, device=dev)
+        self.row_arrays(parked)
         p = lambda t: ctypes.c_void_p(t.data_ptr()) if t is not None else None   # noqa: E731
         self.rows = Rows(ns, self.N, *[p(t) for t in (self.key, self.cc, self.dst, self.vt, self.top, self.tb, self.m, self.ma, self.s)])
         lut, nu, (pr, pc, pv), self.cls = L.window_space(W)
@@ -103,12 +98,12 @@ class FastOp:
         self.gG = torch.zeros((1 << 18) + tail, dtype=torch.float64, device=dev)   # the tail: 3 x w blocks (and the bounds), then 8 zeros for vertices too close to the start
         # which (state, letter) pairs the rows read: a sweep with multiplier 1
         *_, prep, psgn, pzero = L.phi_space(tab)
-        self.m.fill_(1)
+        self.ones()
         gh = torch.zeros(self.nh, dtype=torch.float64, device=dev)
         self.sweep(ATMU, None, None, None, gh)
         used = (self.gP > 0).cpu().numpy()
         assert float(self.gG.sum()) == self.N
-        self.m.zero_()
+        self.drop_ones()
         del gh
         use = used & ~pzero
         reps = np.unique(prep[use])
@@ -145,6 +140,29 @@ class FastOp:
             self.nv += self.nt
         self.dc = torch.ones(self.nv, dtype=torch.float32, device=dev)
         self.g = torch.zeros(self.nv, dtype=torch.float64, device=dev)
+        self.finish(parked)
+
+    # ---- what a row stores on the card (strip_big_lp.BigOp stores nothing there)
+    def load_rows(self, ed, first):
+        t = self.torch
+        self.key = t.as_tensor(ed['key'].view(np.int64), device=self.dev)
+        self.cc = t.as_tensor(ed['c'], device=self.dev).clone()
+        self.cc[t.as_tensor(first, device=self.dev)] |= 128
+        self.dst = t.as_tensor(ed['dst'], device=self.dev)
+
+    def row_arrays(self, parked):
+        t = self.torch
+        self.m = t.zeros(self.N, dtype=t.float32, device=self.dev)
+        self.ma = None if parked else t.zeros(self.N, dtype=t.float32, device=self.dev)
+        self.s = None if parked else t.ones(self.N, dtype=t.float32, device=self.dev)
+
+    def ones(self):
+        self.m.fill_(1)
+
+    def drop_ones(self):
+        self.m.zero_()
+
+    def finish(self, parked):
         if parked:
             self.park()
 

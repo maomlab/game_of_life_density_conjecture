@@ -622,7 +622,7 @@ def main():
     say(f'{len(W)} windows, depth {depth}: K {tab.shape[0]}')
     P, kof = pruned(tab)
     with tempfile.TemporaryDirectory(dir=os.environ.get('EDGES_DIR')) as td:
-        ed = edges(W, P, os.environ.get('EDGES') or os.path.join(td, 'edges'))
+        ed = edges(W, P, os.environ.get('EDGES') or os.path.join(td, 'edges'), mapped=bool(int(os.environ.get('BIG', '0')) and os.environ.get('EDGES')))
     say(f'{len(ed["key"])} vertex orbits, {len(ed["c"])} rows')
     mu_file, mul = (os.environ['EDGES'] + '.mu0.npy') if os.environ.get('EDGES') else None, None
     split_mu = os.environ.get('WARM_MU') and not os.path.exists(os.environ.get('CKPT') or '-')
@@ -643,7 +643,12 @@ def main():
         if 'ROWGEN' not in os.environ and 17 * len(ed['c']) + 62 * len(ed["key"]) + 2.0e9 > torch.cuda.get_device_properties(devs[0]).total_memory:
             rowgen = 0.05
             say('more rows than the card holds: ROWGEN=0.05')
-        op = FL.FastOp(ed, tab, W, devs[0], parked=rowgen > 0)
+        big = int(os.environ.get('BIG', '0')) or 11 * len(ed['c']) + 20 * len(ed['key']) + 1.5e9 > torch.cuda.get_device_properties(devs[0]).total_memory     # not even 5 bytes a row fit: they stay in memory (BIG=1)
+        if big:
+            import strip_big_lp
+            rowgen = rowgen or 0.05
+            say(f'the rows stay in memory and go through the card in pieces of {strip_big_lp.CHUNK}')
+        op = (strip_big_lp.BigOp if big else FL.FastOp)(ed, tab, W, devs[0], parked=rowgen > 0)
     else:
         op = ImplicitOp(ed, tab, kof, W, torch.float64 if os.environ.get('DTYPE', 'f4') == 'f8' else torch.float32, devs)
     key = ed['key']
@@ -683,7 +688,7 @@ def main():
         os.replace(tmp, path)
     if ck:
         kw.update(checkpoint=lambda y, mu, info: save(ck, y, mu, info), checkpoint_every=float(os.environ.get('CKPT_EVERY', '1800')))
-    res = ((lambda op, **k: FL.solve_rows(op, ed, tab, W, rowgen, **k)) if fast and rowgen else FL.solve if fast else pdhg.solve_operator_halpern)(
+    res = ((lambda op, **k: (strip_big_lp.solve_big if big else FL.solve_rows)(op, ed, tab, W, rowgen, **k)) if fast and rowgen else FL.solve if fast else pdhg.solve_operator_halpern)(
         op, tol=float(os.environ.get('TOL', '1e-6')), max_iter=int(os.environ.get('MAXIT', '300000')),
         log=lambda m: print(m, flush=True), log_every=float(os.environ.get('LOG_EVERY', '300')),
         omega_min=float(os.environ.get('OMEGA_MIN', '0')), **kw)
