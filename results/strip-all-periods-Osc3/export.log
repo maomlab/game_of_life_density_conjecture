@@ -1,0 +1,31 @@
+[      5s] coupling: g unknowns, |cpl| <= 31497445 (D 16777216), eta 142549/16777216, g_flip nonzero on 0 windows
+[     13s]   implicit_bf: per-window weights from /scratch/maom_root/maom/maom/gol-density/runs/gl-time/pol9/export/tmp0coar_oe/wx
+[     13s]   implicit_bf: coupling in time on 3 x 4 blocks
+[     13s]   implicit_bf: K 37839, D 16777216, bonus scale 0; table 16777216 slots (0.2 GB)
+[     30s]   implicit_bf: reachable: 4682907 vertices, 141897352 step edges (17s)
+[     30s]   implicit_bf: vertices 4682907 step_edges 141897352
+[     47s]   implicit_bf:   sweep 1: 10298452 relaxations, max h 67696551 (34s)
+[     64s]   implicit_bf:   sweep 2: 11711435 relaxations, max h 83955852 (52s)
+[     82s]   implicit_bf:   sweep 3: 11596341 relaxations, max h 92709675 (69s)
+[    360s]   implicit_bf:   sweep 25: 1584 relaxations, max h 64236158 (347s)
+[    396s]   implicit_bf: fixed point after 28 sweeps: every step edge holds, max cycle mean <= 0: CERTIFIED (h in [0, 94445428]) (384s)
+[    397s]   implicit_bf: dumped 4682907 (key, h) pairs to /scratch/maom_root/maom/maom/gol-density/runs/gl-time/pol9/export/tmp0coar_oe/dump
+[    397s]   implicit_bf: CERTIFIED sweeps 28
+[    397s] stream: 4682907 vertices (64 after one letter, 4682842 after two)
+[    401s] stream: 4682842 numbered vertices, C 94445428
+[    458s] stream: 141893872 edges, max degree 64
+[    478s] E padded 141893872 -> 146219736; widths SP 868 Rec 125 E 29; chunk entries SP 16 Rec 128 E 512
+[    478s]   Osc3VOff: 9 chunks, depth 4
+[    478s]   Osc3VE: 47 chunks, depth 6
+[    479s]   Osc3SP: 2365 chunks, depth 12
+[    485s]   Osc3Rec: 36585 chunks, depth 16
+[    534s]   Osc3E: 285586 chunks, depth 19
+[    534s]   Osc3VMask: 16 chunks, depth 4
+[    534s]   Osc3Cpl: 512 chunks, depth 9
+[    535s]   Osc3GR: 512 chunks, depth 9
+[    535s]   Osc3GF: 32 chunks, depth 5
+[    535s]   Osc3PS: 1 chunks, depth 0
+[    535s]   Osc3TH: 8 chunks, depth 3
+[    535s] StripOsc3: 66 shards, 4574 vertex blocks in 572 files, 37 state blocks in 5 files
+[    535s] StripOsc3Final: 8 window-check files, for every period
+exit 0

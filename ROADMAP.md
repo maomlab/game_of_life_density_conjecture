@@ -45,7 +45,7 @@ software. A glossary is at the end.
 **Conjecture (Elkies 1998).** Every oscillator of Conway's Game of Life has average density at
 most 1/2.
 
-- Still lifes: Elkies. Period 3: proved here, in Lean. All periods: ≤ 0.5089 (Lean); **≤ 0.504378284 exact and independently checked, not in Lean yet** (2026-12-26, section 3.0a).
+- Still lifes: Elkies. Period 3: proved here, in Lean. All periods: ≤ 0.5089 (Lean); **≤ 0.504248291 exact and independently checked, not in Lean yet** (2026-12-26, section 3.0a).
 - **Period 2 is the open core.** Write the generations as (A, B) with F(A) = B, F(B) = A; a cell is
   a stator S (live in both), dead D (dead in both) or a rotor. Then
 
@@ -217,7 +217,7 @@ over the generations of an oscillator of *any* period it sums to 0. **η = 0 the
 | soundness in Lean | ☑ `GolDensity/StripTimed.lean`: `TabCert2C.density_timed`, every period, standard axioms, no closure or symmetry hypothesis |
 | LP, large solver, growth loop | ☑ `ALL_PERIODS=1`; `hpc/tools/timeloop.sh`, `timeloop2.sh` |
 | exact stage, independent checker | ☑ (field `psi`; the checker has its own window list; damaged certificates are refused) |
-| bounds | ☑ ψ on 3 × 3 blocks: η ≤ 0.011826596, density ≤ 0.505913298 (`results/strip-all-periods-r5-bound/`); **on 3 × 4 blocks: η ≤ 0.008756569, density ≤ 0.504378284** (`results/strip-all-periods-w4-r9-bound/`) |
+| bounds | ☑ ψ on 3 × 3 blocks: η ≤ 0.011826596, density ≤ 0.505913298 (`results/strip-all-periods-r5-bound/`); **on 3 × 4 blocks: η ≤ 0.008756569, density ≤ 0.504378284** (`results/strip-all-periods-w4-r9-bound/`), solved to convergence **≤ 0.504248291** (`results/strip-all-periods-Osc3/`) |
 | Lean export | ☑ written (`strip_lean_export3.py`, total tables, no orbit folding); ◐ first kernel checks |
 | wider coupling in time, ψ on 3 × w blocks (`TIME_WIDTH=w`) | ☑ GPU solver (free if the states know w − 1 letters), exact stage, independent checker, soundness in Lean (`GolDensity/StripTimedWide.lean`: `TabCert2W.density_timedW`, standard axioms) and Lean exporter |
 | is ψ on 3 × 3 blocks enough? | open. No obstruction on tori up to 4 × 6 (complete) and by search at 12 × 12: mixtures with stationary block frequencies stay at density ½. If one above ½ exists, ψ needs larger blocks and no memory helps |
@@ -231,6 +231,7 @@ The loop with it (`allT`): 0.01028 at 10.9 M rows, 0.00998 at 13.8 M, 0.00971 at
 **Does it reach 0? Nothing shows it, and more rows alone will not do it** (2026-12-26, 20:00). Converged values with 3 × 4 blocks: 0.01027 at 10.9 M rows, 0.00946 at 21.9 M, 0.00904 at about 35 M, 0.00848 at 69.8 M. The period-2 table 12 with all windows and 3 × 5 blocks (620 M rows) reads 0.0066–0.0073 after 30 000 iterations.
 That is rows^−0.1 over the last factor of nine. Period 2 fell like rows^−0.33 at the same values (0.0088 at 1.67 M, 0.0075 at 2.66 M) and faster later. The earlier estimate of 7–8·10⁹ rows assumed period 2's law and is **withdrawn**: at rows^−0.1 no machine gets there. An H200 run on this formulation is not worth its hours; the gate (exponent at least 0.4 near 0.005) is not met.
 The defect sits in time, on blocks wider than the coupled ones, spread evenly over the contexts. So either x and F(x) must be tied together over whole rows without paying for memory (as the swap does for period 2), or ψ of bounded width has a gap that no memory closes. The torus search has not found such a gap.
+A third generation does not help: windows (x, F(x), F(F(x))) with the coupling on whole pair windows give the same value as pairs (0.0323 without memory, `search/strip_three_generations.py`).
 
 **Next.** (a) Lean: unit `290` (≤ 0.504732072, session), unit `291` (round 9, cluster). (b) A cheaper tie between x and F(x): that is the open idea this section needs. (c) Larger tori in the search for an obstruction, with the ψ of the best round.
 
@@ -1216,6 +1217,8 @@ or a session that the user has allowed to manage jobs does (`--submit`; since 20
 | `280_lean_all_X47s` | ☑ all 330 modules, axiom audit standard (4 jobs, in a session); then `StripX47sSector` (`FINAL=1 search/strip_lean_sector_gen.py`) | `StripRegular.X47s_density`, `X47s_sector_density_half` |
 | `286` (export, run in the session), **`287_lean_test_Half`, `288_lean_all_Half`** | `286` ✓; **`287`, `288` ready to submit** | `StripRegular.period2_density_Half`: density ≤ ½ for every period-2 configuration |
 | `289_lean_blocks_Osc1` | running in the session | `StripRegular.oscillator_density_Osc1`: ≤ 0.506414443 for every oscillator |
+| `290_lean_blocks_Osc2` | running in the session | `StripRegular.oscillator_density_Osc2`: ≤ 0.504732072 for every oscillator (coupling in time on 3 × 4 blocks) |
+| `291_lean_blocks_Osc3` | ready, 40 cores, estimate 2 to 3 h | `StripRegular.oscillator_density_Osc3`: ≤ 0.504248291 for every oscillator (`results/strip-all-periods-Osc3/`) |
 | `261_strip_split_d4_grow8` | ✗ stopped: 0.00424 at 131 M rows | the same from the depth-4 cascade: worse at three times the rows |
 | `262_strip_active_test` | first test unbounded, second correct but slower than the full solve | solving on active rows (`strip_active_lp.py`); not used |
 | `263_strip_active_refine`, `265_…_full_check2` | restricted value 0 after 7 rounds, **no evidence**: round 5's potentials hold on all rows only at η ≈ 0.154 | splitting on 6 M active rows; lower bounds only |
