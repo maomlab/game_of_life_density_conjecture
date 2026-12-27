@@ -77,36 +77,37 @@ theorem abs_inc_le {B : ℝ} (hφ : ∀ k g, |T.φ k g| ≤ B) (hψ : ∀ k t, |
   have h2 := abs_add_le (T.cost T.fuel (T.run w n) (w n) (w (n + 1))) (T.φ (T.pre w n) (w n))
   linarith [hφ (T.pre w n) (w n)]
 
-/-- The rule leads every word on: `P k g g'` holds at the start for all letters, and where it holds, the letter `g` is read and `P` holds
+/-- The rule leads every word on: `P k g g'` holds at the start for all first letters (`fst g`: the first letter forgets its marks), and where it holds, the letter `g` is read and `P` holds
 again whatever comes after `g'`. -/
-structure Good (P : σ → Γ → Γ → Prop) : Prop where
-  start : ∀ g g', P T.s0 g g'
+structure Good (fst : Γ → Γ) (P : σ → Γ → Γ → Prop) : Prop where
+  start : ∀ g g', P T.s0 (fst g) g'
   next : ∀ k g g', P k g g' → ∃ t, T.step (T.norm T.fuel k g g') g = some t ∧ ∀ g'', P t g' g''
 
 variable {T}
 
-theorem Good.run {P : σ → Γ → Γ → Prop} (h : T.Good P) (w : ℕ → Γ) : ∀ n, P (T.run w n) (w n) (w (n + 1))
-  | 0 => h.start _ _
+theorem Good.run {fst : Γ → Γ} {P : σ → Γ → Γ → Prop} (h : T.Good fst P) (w : ℕ → Γ) (hw : fst (w 0) = w 0) :
+    ∀ n, P (T.run w n) (w n) (w (n + 1))
+  | 0 => by rw [← hw]; exact h.start _ _
   | n + 1 => by
-    obtain ⟨t, ht, hP⟩ := h.next _ _ _ (h.run w n)
+    obtain ⟨t, ht, hP⟩ := h.next _ _ _ (h.run w hw n)
     show P ((T.step _ _).getD T.s0) _ _
     rw [ht]
     exact hP _
 
-theorem Good.step {P : σ → Γ → Γ → Prop} (h : T.Good P) (w : ℕ → Γ) (n : ℕ) :
+theorem Good.step {fst : Γ → Γ} {P : σ → Γ → Γ → Prop} (h : T.Good fst P) (w : ℕ → Γ) (hw : fst (w 0) = w 0) (n : ℕ) :
     T.step (T.pre w n) (w n) = some (T.run w (n + 1)) := by
-  obtain ⟨t, ht, _⟩ := h.next _ _ _ (h.run w n)
+  obtain ⟨t, ht, _⟩ := h.next _ _ _ (h.run w hw n)
   show T.step (T.norm _ _ _ _) _ = some ((T.step _ _).getD T.s0)
   rw [ht]; rfl
 
 /-! ### What a state remembers -/
 
-/-- `last k`: the last three letters read, the newest in the last place. -/
-structure Remembers (T : STab σ Γ) (last : σ → Γ × Γ × Γ) : Prop where
-  read : ∀ k g t, T.step k g = some t → last t = ((last k).2.1, (last k).2.2, g)
+/-- `last k`: the last three letters read, the newest in the last place; of the oldest only `fst` is known (a state forgets its marks). -/
+structure Remembers (T : STab σ Γ) (fst : Γ → Γ) (last : σ → Γ × Γ × Γ) : Prop where
+  read : ∀ k g t, T.step k g = some t → last t = (fst (last k).2.1, (last k).2.2, g)
   silent : ∀ k g g' t, T.rule k g g' = some t → last t = last k
 
-theorem Remembers.norm {last : σ → Γ × Γ × Γ} (h : T.Remembers last) (g g' : Γ) :
+theorem Remembers.norm {fst : Γ → Γ} {last : σ → Γ × Γ × Γ} (h : T.Remembers fst last) (g g' : Γ) :
     ∀ m k, last (T.norm m k g g') = last k
   | 0, k => rfl
   | m + 1, k => by
@@ -115,11 +116,11 @@ theorem Remembers.norm {last : σ → Γ × Γ × Γ} (h : T.Remembers last) (g 
     | none => rfl
     | some t => exact (h.norm g g' m t).trans (h.silent k g g' t hr)
 
-theorem Remembers.run {last : σ → Γ × Γ × Γ} (h : T.Remembers last) {P : σ → Γ → Γ → Prop} (hP : T.Good P) (w : ℕ → Γ) (n : ℕ) :
-    last (T.run w (n + 3)) = (w n, w (n + 1), w (n + 2)) := by
-  have e : ∀ m, last (T.run w (m + 1)) = ((last (T.run w m)).2.1, (last (T.run w m)).2.2, w m) := by
+theorem Remembers.run {fst : Γ → Γ} {last : σ → Γ × Γ × Γ} (h : T.Remembers fst last) {P : σ → Γ → Γ → Prop} (hP : T.Good fst P) (w : ℕ → Γ)
+    (hw : fst (w 0) = w 0) (n : ℕ) : last (T.run w (n + 3)) = (fst (w n), w (n + 1), w (n + 2)) := by
+  have e : ∀ m, last (T.run w (m + 1)) = (fst (last (T.run w m)).2.1, (last (T.run w m)).2.2, w m) := by
     intro m
-    rw [h.read _ _ _ (hP.step w m), STab.pre, h.norm]
+    rw [h.read _ _ _ (hP.step w hw m), STab.pre, h.norm]
   rw [e (n + 2), e (n + 1), e n]
 
 /-! ### The inequalities -/
@@ -166,7 +167,7 @@ def wordFrom {Γ : Type*} (L : Config → ℤ → ℤ → Γ) (fst : Γ → Γ) 
 `j`.  A strip that has read the columns up to `j + 1` pays the excess and the cell term `c` of its middle cell in column `j` when it
 reads column `j + 2`. -/
 theorem density_of_silent_table {σ Γ : Type*} (T : STab σ Γ) (L : Config → ℤ → ℤ → Γ) (fst : Γ → Γ) (hfst : ∀ g, fst (fst g) = fst g)
-    {P : σ → Γ → Γ → Prop} (hP : T.Good P) {last : σ → Γ × Γ × Γ} (hl : T.Remembers last)
+    {P : σ → Γ → Γ → Prop} (hP : T.Good fst P) {last : σ → Γ × Γ × Γ} (hl : T.Remembers fst last)
     (V : σ → σ → Prop) (H : σ → σ → ℝ) (hs : T.SilentRows V H)
     (p : ℕ) (hp : 0 < p) (x : Config) (hx : life^[p] x = x) (c : Config → ℤ × ℤ → ℝ)
     (hc : ∀ v n, ∑ t ∈ range p, ∑ s : Bool × Bool × Bool, ∑ u ∈ _root_.box (lcorner s v n) n, c (life^[t] x ∘ lmap s) u = 0)
@@ -186,6 +187,7 @@ theorem density_of_silent_table {σ Γ : Type*} (T : STab σ Γ) (L : Config →
   set w : Config → ℤ → ℤ → ℕ → Γ := wordFrom L fst with hw
   have w1 : ∀ y a i (n : ℕ), 1 ≤ n → w y a i n = L y i (a + n) := by
     intro y a i n hn; simp only [hw, wordFrom, ite_eq_right (by omega : ¬ n = 0)]
+  have w0 : ∀ y a i, fst (w y a i 0) = w y a i 0 := fun y a i => hfst _
   have wf : ∀ y a i (n : ℕ), fst (w y a i n) = fst (L y i (a + n)) := by
     intro y a i n
     by_cases hn : n = 0
@@ -208,13 +210,13 @@ theorem density_of_silent_table {σ Γ : Type*} (T : STab σ Γ) (L : Config →
     have lastOf : ∀ r, fst (last (T.pre (w y a r) (m + 3))).1 = fst (L y r (a + ((m + 1 : ℕ) : ℤ) - 1)) ∧
         (last (T.pre (w y a r) (m + 3))).2 = (L y r (a + ((m + 1 : ℕ) : ℤ)), L y r (a + ((m + 1 : ℕ) : ℤ) + 1)) := by
       intro r
-      have h : last (T.pre (w y a r) (m + 3)) = _ := (hl.norm _ _ _ _).trans (hl.run hP (w y a r) m)
+      have h : last (T.pre (w y a r) (m + 3)) = _ := (hl.norm _ _ _ _).trans (hl.run hP (w y a r) (w0 y a r) m)
       rw [h, e1, e2]
-      exact ⟨wf y a r m, by rw [w1 y a r (m + 1) (by omega), w1 y a r (m + 2) (by omega)]⟩
+      exact ⟨(hfst _).trans (wf y a r m), by rw [w1 y a r (m + 1) (by omega), w1 y a r (m + 2) (by omega)]⟩
     have st : ∀ r, T.step (T.pre (w y a r) (m + 3)) (L y r (a + ((m + 1 : ℕ) : ℤ) + 2)) = some (T.run (w y a r) (m + 4)) := by
       intro r
       rw [e3, ← w1 y a r (m + 3) (by omega)]
-      exact hP.step (w y a r) (m + 3)
+      exact hP.step (w y a r) (w0 y a r) (m + 3)
     obtain ⟨v3, h3⟩ := hread t s (a + ((m + 1 : ℕ) : ℤ)) i _ _ _ _ v2 (lastOf i).1 (lastOf i).2 (lastOf (i + 1)).1 (lastOf (i + 1)).2
       (st i) (st (i + 1))
     refine ⟨v3, ?_⟩

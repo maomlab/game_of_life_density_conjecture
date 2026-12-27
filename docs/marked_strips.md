@@ -48,8 +48,13 @@ over the generations, since the (y, z) of one is the (x, y) of the next. What is
 
 Lean: `GolDensity/StripMarked.lean` has the cancellation of f and Θ for *any* observables, and the density bound from strip potentials
 (`density_of_marked_strips`), or from one inequality a step (`density_of_steps`). `GolDensity/StripSilent.lean` has the step from a table with silent steps,
-a rule when to take them, and potentials on pairs of states to the density (`density_of_silent_table`). Its hypotheses are stated about the letters of
-configurations. The finite check that gives them for a numbered certificate is not written yet (P.4).
+a rule when to take them, and potentials on pairs of states to the density (`density_of_silent_table`). `GolDensity/StripMarkedCert.lean` has the same
+with hypotheses about finitely many states, letters and windows (`density_of_marked_certificate`): what `search/marked_check.py` checks, point by point,
+except pruning. The fast form for the kernel and the export of a certificate are not written yet (P.4).
+
+**Pruned certificates in Lean.** A block that pruning takes out needs no theory: give the image that no infinite path reads f = +7L and the other seven −L. The
+rows of the first image lie on no cycle, so the potential h absorbs +7L once; every row of the others is satisfied for large L. Later rounds of
+pruning take smaller L. The certificate then holds on the full graph. Not tried yet.
 
 ## The sea starts closed
 

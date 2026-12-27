@@ -98,6 +98,7 @@ import GolDensity.StripTimed
 import GolDensity.StripTimedWide
 import GolDensity.StripMarked
 import GolDensity.StripSilent
+import GolDensity.StripMarkedCert
 import GolDensity.StripGm69c3Final
 import GolDensity.StripGm69s3Final
 import GolDensity.StripSplit
