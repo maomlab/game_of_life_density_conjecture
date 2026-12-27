@@ -10,6 +10,11 @@ block chooses the queue and sizes:
     {"partition": "gpu" | "cpu" | "bigmem", "gpus": 1, "cpus": 8, "mem_gb": 120, "hours": 6,
      "image": "compute" | "lean"}
 
+A unit written for one kind of card can name it: "gpu_partition" and "gpu_gres" in "resources" go before GPU_PARTITION and
+GPU_GRES of cluster.env, and ``--gpu-partition``, ``--gpu-gres`` before both.  ``--torch DIR`` (or "torch" in "resources"; {runs} is
+filled in) puts another PyTorch before the one in the image, for cards the image's version does not know (RTX PRO 6000 Blackwell:
+hpc/tools/README.md).
+
 Chains of short jobs.  ``--max-hours 4`` (or MAX_HOURS in cluster.env) caps every job at 4 hours;
 a unit that asks for more becomes a chain of ceil(hours / 4) jobs (``--chain N`` to choose N), each
 starting when the previous one ends (``--dependency=afterany``).  Every unit kind resumes: the job
@@ -82,8 +87,8 @@ COMPUTE_BODY_IMAGE = """{container} run {nv} --bind {runs}:{runs} --bind {repo}/
 # a fix does not need a new image.  The C tools are rebuilt inside the container first.
 COMPUTE_BODY = """export GOL_DENSITY_DIRTY=$(git -C {repo} status --porcelain -uno 2>/dev/null | head -1 | wc -l | tr -d ' ')
 {container} exec --bind {repo}:{repo} {image} make -s -C {repo}/csrc
-{container} run {nv} --bind {repo}:{repo} --bind {runs}:{runs} \\
-    --env PYTHONPATH={repo}/src --env GOL_DENSITY_BIN={repo}/csrc/bin \\
+{container} run {nv} --bind {repo}:{repo} --bind {runs}:{runs} {torch_bind}\\
+    --env PYTHONPATH={torch_path}{repo}/src --env GOL_DENSITY_BIN={repo}/csrc/bin \\
     --env GOL_DENSITY_COMMIT=$GOL_DENSITY_COMMIT --env GOL_DENSITY_DIRTY=$GOL_DENSITY_DIRTY \\
     --env GOL_DENSITY_CACHE=$GOL_DENSITY_CACHE --env GOL_DENSITY_DEADLINE=$GOL_DENSITY_DEADLINE --env GOL_DENSITY_RUNS=$GOL_DENSITY_RUNS \\
     {image} unit run {repo}/hpc/units/{unit_file} --out {runs}/{id}"""
@@ -122,6 +127,9 @@ def main():
                     "in cluster.env, else no cap)")
     ap.add_argument("--chain", type=int, help="number of jobs in the chain (default: ceil(hours / max-hours))")
     ap.add_argument("--nice", type=int, help="SLURM nice value, e.g. 100 (default: NICE in cluster.env, else 0)")
+    ap.add_argument("--gpu-partition", help="queue for a GPU unit (default: the unit's gpu_partition, else GPU_PARTITION)")
+    ap.add_argument("--gpu-gres", help="gres string without the count (default: the unit's gpu_gres, else GPU_GRES)")
+    ap.add_argument("--torch", help="directory of a PyTorch to use instead of the image's (default: the unit's torch, else none)")
     args = ap.parse_args()
     unit_path = Path(args.unit).resolve()
     unit = json.loads(unit_path.read_text())
@@ -145,13 +153,20 @@ def main():
     if links > 1 and unit["kind"] == "thin-lp":
         print("note: enumerating one height and one HiGHS solve are not checkpointed; each must fit in one job "
               "(the PDHG solve, the exact refinement and finished heights carry over)")
+    gres = args.gpu_gres or res.get("gpu_gres") or env.get("GPU_GRES", "gpu")
+    torch = (args.torch or res.get("torch") or "").replace("{runs}", env["RUNS"])
+    if torch and not Path(torch, "torch").is_dir():
+        sys.exit(f"no PyTorch in {torch}: see hpc/tools/README.md")
+    if torch and (lean or env.get("CODE", "checkout") == "image"):
+        sys.exit("--torch works with the compute image and CODE=checkout only")
     fields = dict(
+        torch_bind=f"--bind {torch}:{torch} " if torch else "", torch_path=f"{torch}:" if torch else "",
         id=unit["id"], kind=unit["kind"], why=unit.get("why", "").replace("\n", " "),
         unit_path=unit_path, unit_file=unit_path.name,
         account=env["SLURM_ACCOUNT"],
-        partition={"gpu": env["GPU_PARTITION"], "bigmem": env["BIGMEM_PARTITION"]}.get(part, env["CPU_PARTITION"]),
+        partition={"gpu": args.gpu_partition or res.get("gpu_partition") or env["GPU_PARTITION"], "bigmem": env["BIGMEM_PARTITION"]}.get(part, env["CPU_PARTITION"]),
         cpus=int(res.get("cpus", 4)), mem_gb=int(res.get("mem_gb", 16)), time=f"{h:d}:{m:02d}:00",
-        gres=f"#SBATCH --gres={env['GPU_GRES']}:{gpus}\n" if gpus else "",
+        gres=f"#SBATCH --gres={gres}:{gpus}\n" if gpus else "",
         nice=f"#SBATCH --nice={nice}\n" if nice else "", seconds=h * 3600 + m * 60,
         chain_note=(f"Job of a chain of {links} ({h}:{m:02d} each, {total:g} h asked); a resubmission resumes."
                     if links > 1 else "A resubmission resumes from the checkpoints in the run directory."),

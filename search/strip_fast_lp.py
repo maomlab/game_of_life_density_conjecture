@@ -416,6 +416,23 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, omega0=None, omega_m
     raise RuntimeError('no iterations')
 
 
+def slack_bound(above, th, room, top):
+    """The slack below which rows are taken: th, or less until at most `room` rows are taken; above(t) = number of rows violated by more than t.
+    Violated rows count whatever th > 0 is, so if they alone are too many the answer is negative: only rows violated by more than -answer (top: the largest violation).
+    (2026-12-27: a loop that only lowered th never ended in that case.)"""
+    for _ in range(20):
+        if above(-th) <= room:
+            return th
+        th *= 0.7
+    if above(0.0) <= room:
+        return 0.0
+    lo, hi = 0.0, max(top, 0.0)                               # above(lo) > room >= above(hi) = 0
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if above(mid) <= room else (mid, hi)
+    return -hi
+
+
 def solve_rows(op, ed, tab, W, theta, tol=1e-6, max_iter=300000, y0=None, mu0=None, omega0=None, omega_min=0.0, it0=0, log=print, log_every=300.0, checkpoint=None, checkpoint_every=1800.0, step=2500):
     """solve() on the nearly tight rows, for tables whose rows do not all fit with their multipliers (ROWGEN=theta, 2026-12-26).
 
@@ -429,14 +446,18 @@ def solve_rows(op, ed, tab, W, theta, tol=1e-6, max_iter=300000, y0=None, mu0=No
     cap = max(1 << 20, int((torch.cuda.get_device_properties(op.dev).total_memory * 0.94 - torch.cuda.memory_allocated(op.dev) - 60 * op.nv - 1e9) / 17))      # what the card holds
 
     def near(th, keep):
-        """The rows with slack < th (less if they are too many) and those of keep(a, b)."""
+        """The rows with slack < th (less if they are too many, see slack_bound) and those of keep(a, b)."""
         r = op.residuals(y)
-        while count(r > -th) > 0.8 * cap:
-            th *= 0.7
+        th = slack_bound(lambda t: count(r > t), th, int(0.8 * cap), float(r.max()))
+        if th < 0:
+            log(f'  rows: more violated rows than the card holds; those violated by more than {-th:.2g} join')
         pick = r > -th
-        del r
         n = count(pick)
         keep(pick)
+        if count(pick) > cap and keep is not with_mu:         # the old rows that carry nothing go again
+            pick = r > -th
+            with_mu(pick)
+        del r
         if count(pick) > cap:
             raise MemoryError(f'{count(pick)} rows ({n} with slack < {th:.2g}), room for {cap}')
         return pick, th
@@ -448,7 +469,8 @@ def solve_rows(op, ed, tab, W, theta, tol=1e-6, max_iter=300000, y0=None, mu0=No
     def with_old(pick):
         for a in range(0, len(S), 1 << 27):
             pick[torch.as_tensor(S[a:a + (1 << 27)], device=op.dev)] = True
-    pick, theta = near(theta, with_mu)
+    pick, th = near(theta, with_mu)
+    theta = max(th, 1e-3)
     S, o2, t_ck, res, extra = None, None, time.time(), None, 0
     nbs = None
     while True:
