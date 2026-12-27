@@ -6,7 +6,9 @@ Two generations: the law of the windows (x, F(x)) is invariant under shifts, and
 
 The window sets: all 94 592 pair windows without the classes in results/three-generations/classes_removed.json (chosen so that period 2 just closes on 3 x 3 windows), and of these the N
 with the least reduced cost in the LP with two generations, which keeps the value of that LP.
-usage: [GPU=1 LIMIT=seconds] strip_three_generations.py SET N        SET 1..4 or none; N = 0: all
+LINK: what neighbouring windows share of the third generation: full (default), flag (one bit: z = x on the whole shared 3 x 2 block or not),
+row, outer (z on the centre row, on the outer rows), fewK (where z differs from x if at <= K cells, K < 6), none (a control: two generations again).
+usage: [GPU=1 LIMIT=seconds LINK=...] strip_three_generations.py SET N        SET 1..4 or none; N = 0: all
 """
 import json
 import os
@@ -46,8 +48,23 @@ def solve3(B):
     _, of = np.unique(least, return_inverse=True)
     of = of.reshape(-1)
     P = sp.csr_matrix((1 / np.bincount(of)[of], (np.arange(n), of)), shape=(n, of.max() + 1))
+    link = os.environ.get('LINK', 'full')
+    if link == 'full':
+        shared = code
+    elif link == 'flag':                                         # of z only: is z = x on the whole shared block?
+        shared = lambda C: 2 * code(C[:, :2]) + (C[:, 2] == C[:, 0]).all((1, 2))   # noqa: E731
+    elif link in ('row', 'outer'):                               # z on the centre row (a function of y on a wide enough strip) or on the two outer rows
+        shared = lambda C: code(C[:, :2]) * 16 + Q.code((C[:, 2, 1] if link == 'row' else C[:, 2, ::2].reshape(len(C), -1)))   # noqa: E731
+    elif link.startswith('few'):                                 # fewK: where z differs from x, if at no more than K of the 6 cells; else only that there are more
+        def shared(C):
+            d = (C[:, 2] != C[:, 0]).reshape(len(C), -1)
+            return code(C[:, :2]) * 64 + np.where(d.sum(1) <= int(link[3:]), Q.code(d), 63)
+    elif link == 'none':
+        shared = lambda C: code(C[:, :2])   # noqa: E731
+    else:
+        raise SystemExit(f'LINK={link}?')
     eq = []
-    Q.eq_law(eq, n, code(B[:, :, :, :-1]), code(B[:, :, :, 1:]))
+    Q.eq_law(eq, n, shared(B[:, :, :, :-1]), shared(B[:, :, :, 1:]))
     Q.eq_law(eq, n, code(B[:, :2]), code(B[:, 1:]))
     E = (sp.vstack(eq) @ P).tocsr()
     c = -(P.T @ (B[:, 0, 1, 1] + B[:, 1, 1, 1] - 1.0))
@@ -81,7 +98,7 @@ def main():
     if gpu:
         os.environ['GPU'] = gpu
     v, b, text = solve3(triples(A3[k]))
-    print(f'  three generations: {text}' + ('' if b is None else f'; F(F(x)) != x at {b:.4f} of the cells') + f' ({Q.time.time() - Q.t0:.0f}s)', flush=True)
+    print(f'  three generations, link {os.environ.get("LINK", "full")}: {text}' + ('' if b is None else f'; F(F(x)) != x at {b:.4f} of the cells') + f' ({Q.time.time() - Q.t0:.0f}s)', flush=True)
 
 
 if __name__ == '__main__':

@@ -5282,3 +5282,18 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
     | 4 | 14 006 | 0 | 0.0039387 | 0 | 477 184 |
 
     With 8 000 windows all three-generation LPs are infeasible, but so is period 2: no information. Two generations on 3 × 4 windows also give 0 on these sets, with fewer variables (53 275 windows for set 2), so this shows that the third generation is a strong link, not yet that it is the cheaper one.
+  - *The whole of set 2* (94 440 windows, 18 910 792 triples, 2.4 M variables, on the GPU): −0.0010 (primal), −0.0006 (dual), at most 0.0018 in floating point, KKT 2.8·10⁻³ after 7 232 iterations. Two generations: 0.0088.
+  - *How much of z neighbouring windows must share* (`LINK=`; the shared block has 3 × 2 cells). `none` gives back the two generations exactly (0.0087785), as the gluing argument says it must.
+
+    | link | set 1, 12 000 | set 2, 12 007 | set 3, 12 004 | set 1, 24 004 | set 2, 24 003 | set 3, 24 003 |
+    |---|---|---|---|---|---|---|
+    | none (two generations) | 0.00713 | 0.00878 | 0.00637 | 0.00713 | 0.00878 | 0.00637 |
+    | `flag`: z = x on the block or not | 0.00657 | 0.00839 | 0.00538 | | | |
+    | `few1`: where z ≠ x, if at ≤ 1 cell | 0 | 0 | | 0.00177 | 0.00316 | 0.00005 |
+    | `few2`: at ≤ 2 cells | 0 | 0 | | | 0 | |
+    | `row`: z on the centre row | 0 | 0 | | 0.00051 | | |
+    | `full` | 0 | 0 | 0 | | 0 | |
+
+    Empty: not tried. `row` is what a strip of two generations sees by itself once it remembers enough columns, so part of the gain is there already in the strips.
+  - Two generations on 3 × 4 windows give 0 on set 2 with 24 000 windows too. No set has been found yet on which two generations with 3 × 4 blocks keep a gap while period 2 closes on 3 × 4 windows; that is the case the strips are in, and the one to look for next.
+  - Tests: `tests/test_strip_soft_swap.py` (4 pass): the inequality and both ties on real cycles of small tori, also of period > 2; the counts of the window list.
