@@ -9,7 +9,7 @@ Only phase 4, and the independent search/marked_check.py after it, count as proo
 f in integers: a value on every pair {block, its flip}, sum 0 over the eight images.  If rows read every image of a block, the smallest pair of its class is minus the weighted sum of the
 others; otherwise the images that no row reads carry the balance.  Theta: one integer on every class of pair blocks.
 
-usage: marked_exact.py GRAPH POINT.npz OUT        env EPS=1e-4 (slack THETA * EPS counts as nearly tight) THETA=100 EPS2=1e-5 MAXCAND=2.5e7 TOL2A='1e-4 1e-5 1e-6' TOL2=1e-9 MAXIT2=500000 LOG2Q=26 CKPT2=900 WHOLE=1"""
+usage: marked_exact.py GRAPH POINT.npz OUT        env EPS=1e-4 (slack THETA * EPS counts as nearly tight) THETA=100 EPS2=1e-5 MAXCAND=2.5e7 TOL2A='1e-4 1e-5 1e-6' TOL2=1e-9 MAXIT2=500000 LOG2Q=26 ODD=10000 (largest odd factor of the denominator) CKPT2=900 WHOLE=1"""
 import os
 import subprocess
 import sys
@@ -255,15 +255,16 @@ def solve_tight(out, A, rhs, x, nv, np_):
     exe, src = (os.path.join(ML.ROOT, *p) for p in (('bin', 'tight_solve'), ('csrc', 'tight_solve.cpp')))
     if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
         subprocess.run(['g++', '-O3', '-std=c++17', '-march=x86-64-v3', '-o', exe, src], check=True)
-    r = subprocess.run([exe, out + '.sys', out + '.sol'], stdout=subprocess.PIPE, text=True)
+    r = subprocess.run([exe, out + '.sys', out + '.sol', E.get('ODD', '10000')], stdout=subprocess.PIPE, text=True)
     print(r.stdout, end='', flush=True)
     if r.returncode:
         raise SystemExit('tight system not solved')
     with open(out + '.sol', 'rb') as fh:
-        D = 1 << int(np.fromfile(fh, dtype=np.int64, count=1)[0])
+        c = int(np.fromfile(fh, dtype=np.int64, count=1)[0])
+        D = (c // 256 + 1) << c % 256                        # an odd factor times a power of 2
         num = np.fromfile(fh, dtype=np.int64)
     assert (A @ num == rhs.astype(np.int64) * D).all(), 'the solution misses an equation'
-    say(f'solved exactly over 2^{int(np.log2(D))}; largest change {np.abs(num / D - x[cols]).max():.1e}')
+    say(f'solved exactly over {D}; largest change {np.abs(num / D - x[cols]).max():.1e}')
     X = np.rint(x * D / 16).astype(np.int64) * 16
     X[cols] = num
     return X, D

@@ -16,14 +16,14 @@ def exe(tmp_path_factory):
     return out
 
 
-def _run(exe, tmp, A, b, cls, x, lq=26):
+def _run(exe, tmp, A, b, cls, x, lq=26, odd=()):
     m, n = A.shape
     i, j = np.nonzero(A)
     with open(tmp / "in", "wb") as f:
         np.array([m, n, len(i), lq], dtype=np.int64).tofile(f)
         np.concatenate([[0], np.cumsum((A != 0).sum(axis=1))]).astype(np.int64).tofile(f)
         j.astype(np.int32).tofile(f), A[i, j].astype(np.int64).tofile(f), b.astype(np.int64).tofile(f), cls.astype(np.uint8).tofile(f), x.astype(np.float64).tofile(f)
-    r = subprocess.run([str(exe), str(tmp / "in"), str(tmp / "out")], capture_output=True, text=True)
+    r = subprocess.run([str(exe), str(tmp / "in"), str(tmp / "out"), *map(str, odd)], capture_output=True, text=True)
     if r.returncode:
         return r, None, None
     z = np.fromfile(tmp / "out", dtype=np.int64)
@@ -54,3 +54,28 @@ def test_cycle_systems(exe, tmp_path, seed):
     bad[g.integers(m)] += 1                                         # more rows than rank: almost surely a contradiction, else still a solution
     res, l, num = _run(exe, tmp_path, A, bad, np.repeat([0, 1, 2], [nh, np_, nf]), x)
     assert ("INCONSISTENT" in res.stdout) if l is None else (A @ num == bad * 2 ** l).all()
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_odd_denominators(exe, tmp_path, seed):
+    """a system whose solutions need 3, 5 or 9 below the line: refused as before, solved with ODD, refused again if the factor is not allowed"""
+    g = np.random.default_rng(seed)
+    n, m = 12, 9
+    A = np.zeros((m, n), dtype=np.int64)
+    for i in range(m):                                              # a chain: q x_i - x_(i+1) - x_far = b
+        A[i, i], A[i, i + 1], A[i, 10 + i % 2] = 1, -1, 1
+    A = np.r_[A, [[3, 0, 0, 0, 0, 3 * (seed % 2), 0, 0, 0, 0, 0, 0], [0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0]]]
+    b = np.r_[g.integers(-3, 4, m), 1, 2, 1]
+    x = np.linalg.lstsq(A.astype(float), b.astype(float), rcond=None)[0]
+    cls = np.zeros(n)
+    res, l, num = _run(exe, tmp_path, A, b, cls, x)
+    if np.abs(A @ x - b).max() > 1e-9:                              # no solution at all
+        assert "INCONSISTENT" in res.stdout
+        return
+    assert l is None and "other denominators" in res.stdout or "odd factor" in res.stdout
+    res, l, num = _run(exe, tmp_path, A, b, cls, x, odd=[1000])
+    assert l is not None, res.stdout
+    D = (l // 256 + 1) << l % 256
+    assert D % 15 == 0 and (A @ num == b * D).all() and np.abs(num / D - x).max() < 1e-4
+    res, l, num = _run(exe, tmp_path, A, b, cls, x, odd=[4])
+    assert l is None and "is allowed" in res.stdout

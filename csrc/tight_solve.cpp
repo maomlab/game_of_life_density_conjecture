@@ -4,11 +4,11 @@
    divided by its content.  Pivots: h first, then the rest; the column in the fewest live rows, in it the shortest row with an entry +-1 (any entry if there
    is none).  An eliminated column leaves all live rows, so back substitution in reverse order meets only later pivots and free unknowns.  Free unknowns get
    their given floating value rounded to a multiple of 2^-(LOG2Q-4); the pivots follow exactly over 2^LOG2Q, or over a larger power of 2 when a pivot entry
-   other than +-1 asks for it.  The caller checks A x = b again.
+   other than +-1 asks for it.  With ODD (2026-12-28) also over an odd factor times a power of 2: the factor is what the pivots ask for.  The caller checks A x = b again.
    Every number is checked to stay below 2^62.
 
    input file: int64 m, n, nnz, LOG2Q; int64 ptr[m+1]; int32 col[nnz]; int64 val[nnz]; int64 b[m]; uint8 cls[n]; double x[n]
-   output file: int64 LOG2D; int64 num[n]  (x = num / 2^LOG2D)          usage: tight_solve IN OUT */
+   output file: int64 LOG2D + (odd - 1) * 256; int64 num[n]  (x = num / (odd 2^LOG2D); odd = 1 without ODD)          usage: tight_solve IN OUT [ODD] */
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -95,19 +95,25 @@ int main(int argc, char **argv) {
     printf("rank %zu of %lld equations, %lld unknowns (h %lld, phi %lld, f %lld pivots); longest row %zu, largest entry %lld, %lld pivots other than +-1 (%.0fs)\n", piv.size(), (long long)m, (long long)n,
            (long long)npiv[0], (long long)npiv[1], (long long)npiv[2], maxlen, (long long)big, (long long)other, sec());
     std::vector<uint8_t> isp(n, 0); for (auto &q : piv) isp[q.second] = 1;
-    for (int ex = 0; lq + ex <= 44; ex += 2) {
-        std::vector<int64_t> X(n, 0); bool ok = true;
-        for (int64_t c = 0; c < n; c++) if (!isp[c]) X[c] = (int64_t)llround(ldexp(xf[c], lq - 4)) * ((int64_t)1 << (ex + 4));
-        const i128 D = (i128)1 << (lq + ex);
+    int64_t odd = 1; const int64_t most = argc > 3 ? atoll(argv[3]) : 1;   /* the largest odd factor allowed */
+    for (int ex = 0; lq + ex <= 44;) {
+        std::vector<int64_t> X(n, 0); bool ok = true; int64_t need = 1;
+        for (int64_t c = 0; c < n; c++) if (!isp[c]) X[c] = chk((i128)llround(ldexp(xf[c], lq - 4)) * ((int64_t)1 << (ex + 4)) * odd);
+        const i128 D = ((i128)1 << (lq + ex)) * odd;
         for (size_t t = piv.size(); t-- && ok;) {
             i128 acc = (i128)rhs[piv[t].first] * D; int64_t p = 0;
             for (auto &e : R[piv[t].first]) if (e.first == piv[t].second) p = e.second; else acc -= (i128)e.second * X[e.first];
-            if (acc % p != 0) ok = false; else X[piv[t].second] = chk(acc / p);
+            if (acc % p != 0) { ok = false; int64_t q = p < 0 ? -p : p; need = q / std::gcd(q, (int64_t)((acc < 0 ? -acc : acc) % q)); } else X[piv[t].second] = chk(acc / p);
         }
-        if (!ok) continue;
-        double ch = 0; for (int64_t c = 0; c < n; c++) ch = std::max(ch, fabs(ldexp((double)X[c], -(lq + ex)) - xf[c]));
-        printf("solved over 2^%d; largest change %.2e (%.0fs)\n", lq + ex, ch, sec());
-        f = fopen(argv[2], "wb"); int64_t l = lq + ex;
+        if (!ok) {
+            while (need % 2 == 0) need /= 2;
+            if (need == 1) ex += 2; else if (need <= most / odd) odd *= need; else { printf("an odd factor %lld is needed beside %lld, at most %lld is allowed\n", (long long)need, (long long)odd, (long long)most); break; }
+            continue;
+        }
+        const double DD = ldexp((double)odd, lq + ex);
+        double ch = 0; for (int64_t c = 0; c < n; c++) ch = std::max(ch, fabs((double)X[c] / DD - xf[c]));
+        printf("solved over %lld * 2^%d; largest change %.2e (%.0fs)\n", (long long)odd, lq + ex, ch, sec());
+        f = fopen(argv[2], "wb"); int64_t l = lq + ex + (odd - 1) * 256;
         if (!f || fwrite(&l, 8, 1, f) != 1 || fwrite(X.data(), 8, n, f) != (size_t)n || fclose(f)) return 2;
         return 0;
     }
