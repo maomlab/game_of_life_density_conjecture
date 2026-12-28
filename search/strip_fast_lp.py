@@ -455,7 +455,15 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=No
             dobj, pobj = (S3 - eps * S5, S4) if eps else (S3, float(barT[0]))
             g0 = float(op.g[0])
             op.g[0] = g0 + 1 if cost else 0                                # the dual residual c0 + A^T mt (cost 1 on eta), taken back below
-            dres = float(torch.linalg.norm(op.g))
+            box = getattr(op, 'box', None)                                 # (first column, lo, hi): columns held between bounds; what pushes against a bound counts in the dual value
+            if box:
+                q, yb = op.g[box[0]:], barT[box[0]:]
+                red = torch.where(((q > 0) & (yb <= box[1] + 1e-12)) | ((q < 0) & (yb >= box[2] - 1e-12)), q, 0.0)
+                dobj += float(torch.dot(red, yb))
+                dres = math.sqrt(max(0.0, float(torch.sum(op.g[:box[0]] ** 2) + torch.sum((q - red) ** 2))))
+                del q, yb, red
+            else:
+                dres = float(torch.linalg.norm(op.g))
             op.g[0] = g0
             barT.div_(op.dc)                                               # yt, scaled
             dy2 = float(torch.sum((barT - y).square_()))

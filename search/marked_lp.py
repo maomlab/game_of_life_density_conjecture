@@ -40,6 +40,7 @@ def library():
     vp, i64, dbl = ctypes.c_void_p, ctypes.c_int64, ctypes.c_double
     L.rows_sweep.argtypes = [ctypes.c_int, ctypes.POINTER(Rows), ctypes.POINTER(FL.Step)] + [vp] * 10
     L.phi_expand.argtypes = L.phi_contract.argtypes = [i64, vp, vp, vp]
+    L.cols_box.argtypes = [i64, vp, vp]
     L.cols_bar.argtypes = [i64, dbl, dbl, vp, vp, vp, vp, ctypes.c_int]
     L.cols_step.argtypes = [i64, dbl, dbl, dbl, dbl, dbl] + [vp] * 6
     L.cols_restart.argtypes = [i64, dbl, dbl] + [vp] * 6
@@ -95,7 +96,8 @@ def phi_space(tab):
 
 
 class MarkedOp(FL.FastOp):
-    def __init__(self, ed, T, dev='cuda:0', tw=0, verbose=True):
+    def __init__(self, ed, T, dev='cuda:0', tw=0, verbose=True, whole=False):
+        """whole: every image of a block that a row reads gets its column of f, read or not (for LPs on a part of the rows)"""
         import torch
         import strip_sym as SY
         from gol_density import strips as S
@@ -116,6 +118,9 @@ class MarkedOp(FL.FastOp):
         self.vt = t_(np.searchsorted(first, np.arange(0, self.N, FL.TILE, dtype=np.int64)) - 1, torch.int32)
         self.top, self.tb = t_(TOP, torch.uint8), t_([SY.flip_pair(int(g)) for g in BOT], torch.uint8)
         self.prefix, pre = np.unique(blk & 0x3FFFFFFF, return_inverse=True)
+        if whole:
+            old, self.prefix = self.prefix, np.unique(images((self.prefix[:, None] << 3 | np.arange(8)).ravel()) >> 3)
+            pre = np.searchsorted(self.prefix, old)[pre]
         self.pre = torch.as_tensor((pre.astype(np.uint32) | (blk >> 30 << 30).astype(np.uint32)).view(np.int32), device=dev)
         self.silent = 0                                       # rows that read nothing: bit 6 of the byte with bit 30 of blk, bit 7 with bit 31
         for i in range(0, self.nh, 1 << 24):
@@ -143,6 +148,9 @@ class MarkedOp(FL.FastOp):
         used, seen = (self.gP > 0).cpu().numpy(), np.flatnonzero((self.gG[:self.ng] > 0).cpu().numpy())
         assert float(self.gG[:self.ng].sum()) == self.N - self.silent
         self.codes = code = self.prefix[seen >> 3] << 3 | (seen & 7)
+        if whole:
+            self.codes = code = np.unique(images(code))
+            seen = np.searchsorted(self.prefix, code >> 3) << 3 | (code & 7)
         self.nw = len(code)
         self.gi, self.gw = t_(seen, torch.int64), torch.arange(self.nw, device=dev)
         x, y, _ = planes(code)
