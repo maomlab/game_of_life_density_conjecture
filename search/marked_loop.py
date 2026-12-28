@@ -1,6 +1,6 @@
 """The split loop on marked tables (2026-12-27, ROADMAP P.2): solve, split where the dual breaks the flip (marked_split.py), lift, solve, ...
 
-usage: marked_loop.py DIR SECTOR.npy|all TABLE.npz ROUNDS      env GROW (0.5), PRUNE=1, MAXROWS (4e7), ETA_STOP (2e-6), GPU_LOCK, and those of marked_lp.py
+usage: marked_loop.py DIR SECTOR.npy|all TABLE.npz ROUNDS      env GROW (0.5), PRUNE=1, MERGE (price, e.g. 0.25: before every split merge states that do not pay; needs PRUNE=1), MOST, MAXROWS (4e7), ETA_STOP (2e-6), GPU_LOCK, and those of marked_lp.py
 To go on from a solved point: DIR/g0.*, g0.table.npz and p0.npz.  TABLE.npz: from marked_sea.py (GRAPH.table.npz).  DIR/g{r}.* the graphs (the last two are kept), g{r}.table.npz the tables, p{r}.npz the points, log.txt.  DIR/stop ends it.
 CKPT_EVERY=seconds: checkpoints of the solves.  main returns the last round that was solved."""
 import fcntl
@@ -36,16 +36,28 @@ def main(D, sector, table, rounds):
         if p.returncode:
             sys.exit(f'{cmd[0]} failed')
         return p.stdout
-    wl, cap = MG.window_bits(sector), int(E.get('LOG2CAP', '27'))
+    wl, cap, most = MG.window_bits(sector), int(E.get('LOG2CAP', '27')), float(E.get('MAXROWS', '4e7'))
     done = [int(m.group(1)) for f in os.listdir(D) if (m := re.fullmatch(r'p(\d+)\.npz', f))]
     for r in range(max(done, default=-1) + 1, rounds + 1):   # after the last solved round: the points before the last two are gone
         g, p = f'{D}/g{r}', f'{D}/p{r}.npz'
         if os.path.exists(f'{D}/stop'):
             say('stopped by file')
             return r - 1
+        g0, p0 = f'{D}/g{r - 1}', f'{D}/p{r - 1}.npz'         # what this round starts from
+        if r and float(E.get('MERGE', '0')) > 0:             # first forget what does not pay (search/marked_coarsen.py)
+            if not os.path.exists(f'{D}/p{r - 1}m.npz'):
+                for f in glob.glob(f'{g0}m*'):
+                    os.remove(f)
+                run([f'{HERE}/marked_coarsen.py', g0, p0, sector, g0 + 'm', f'{D}/p{r - 1}m.npz'], dict(PRICE=E['MERGE'], MOST=E.get('MOST', '0.1'), LOG2CAP=str(cap)), 'pass|->')
+            g0, p0 = g0 + 'm', f'{D}/p{r - 1}m.npz'
         if not os.path.exists(g + '.table.npz'):
             if r:
-                run([f'{HERE}/marked_split.py', f'{D}/g{r - 1}', f'{D}/g{r - 1}.table.npz', f'{D}/p{r - 1}.npz', g + '.table.npz', E.get('GROW', '0.5')], {}, 'defect|separable|splitting|states|->')
+                n0 = int(np.fromfile(g0 + '.meta', dtype=np.int64)[1]) if os.path.exists(g0 + '.meta') else 0
+                grow = min(float(E.get('GROW', '0.5')), 0.98 * most / max(n0, 1) - 1)      # no more than what fits
+                if grow < 0.02:
+                    say(f'round {r}: {n0} rows leave no room, the end')
+                    return r - 1
+                run([f'{HERE}/marked_split.py', g0, g0 + '.table.npz', p0, g + '.table.npz', str(grow)], {}, 'defect|separable|splitting|states|->')
             else:
                 shutil.copy(table, g + '.table.npz')
         T = dict(np.load(g + '.table.npz'))
@@ -59,12 +71,12 @@ def main(D, sector, table, rounds):
         else:
             MG.build(T, wl, g, cap)
         ne = int(np.fromfile(g + '.meta', dtype=np.int64)[1])
-        if ne > float(E.get('MAXROWS', '4e7')):
+        if ne > most:
             say(f'round {r}: {ne} rows, the end')
             return r - 1
         with open(E.get('GPU_LOCK', f'{D}/lock'), 'a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            env = dict(WARM=f'{D}/p{r - 1}.npz', WARM_GRAPH=f'{D}/g{r - 1}') if r else {}
+            env = dict(WARM=p0, WARM_GRAPH=g0) if r else {}
             if 'CKPT_EVERY' in E:                            # a solve that is cut off goes on where it was
                 env['CKPT'] = f'{D}/ckpt{r}.npz'
                 if os.path.exists(env['CKPT']):
@@ -74,7 +86,7 @@ def main(D, sector, table, rounds):
                 os.remove(f'{D}/ckpt{r}.npz')
         ln = [x for x in o.splitlines() if x.startswith('eta =')][-1]
         say(f'round {r}: {len(T["tab"])} states, {ne} rows, {ln}')
-        for f in glob.glob(f'{D}/g{r - 2}.*') + [f'{D}/p{r - 2}.npz']:
+        for f in glob.glob(f'{D}/g{r - 2}.*') + glob.glob(f'{D}/g{r - 2}m*') + [f'{D}/p{r - 2}.npz', f'{D}/p{r - 2}m.npz']:
             if r > 2 and not f.endswith('.table.npz') and os.path.exists(f):
                 os.remove(f)
         z = np.load(p)
