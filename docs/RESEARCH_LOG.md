@@ -5479,8 +5479,8 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **How to get a point that satisfies every row**: hold eta 4 to 9 % above the optimum. Round 22 (optimum 0.00378) at 0.0041: every one of 948.8 M rows within 6·10⁻⁹ after 1 984 iterations; at 0.00386 (2 %) violated by 1.2·10⁻³ after 11 000.
   Round 24 (optimum 0.00356) at 0.0038: 2 176 iterations; at 0.0037 (4 %, from the point at 0.0038): 3 584, largest violation 9·10⁻⁹. With `FIX_ETA` the solve now ends as soon as a look finds every row within 10⁻⁷.
   Unit `296` tries 4, 7 and 12 % in turn (`last_point` in `search/marked_grow.py`).
-- **Integers**: round 22: η = 276047/2²⁶, density ≤ 0.502056710, 948 785 310 rows; round 24 at 0.0038: η = 255912/2²⁶, **density ≤ 0.501906693**, 1 295 634 051 rows (both by `search/marked_work_exact.py positive`).
-  At 0.0037: η = 249201/2²⁶, **density ≤ 0.501856692**, the same rows. The independent check of this one is running; until it says HOLDS the bound to quote is 0.502217874.
+- **Integers**: round 22: η = 276047/2²⁶, density ≤ 0.502056711, 948 785 310 rows; round 24 at 0.0038: η = 255912/2²⁶, **density ≤ 0.501906693**, 1 295 634 051 rows (both by `search/marked_work_exact.py positive`).
+  At 0.0037: η = 249201/2²⁶, **density ≤ 0.501856693**, the same rows. **The independent check of this one says HOLDS** (104 049 828 vertices, 2 589 659 690 steps, 38 sweeps, 17 minutes): `results/strip-marked-all-r24-exact`, the best bound for every oscillator.
 - **The independent checker keeps its steps** (`STORE=1` in `csrc/marked_check.c`). Every pass of the pruning looked up every step in a hash table of 2³¹ places: round 24 (3.06·10⁹ steps) was still in its first round after 28 minutes. Now each step
   is looked up once and its target and block are kept (8 bytes a step). Round 20 again: the same vertices, steps and lost blocks in each of the three rounds, HOLDS, 8 minutes beside other work instead of 43. The last pass makes every
   step again from the table and compares it with what was kept. `tests/test_marked_check_store.py`: both paths give the same rounds, the same lost blocks and the same least eta on random weights.
