@@ -4,7 +4,7 @@
 37 384 355 numbered vertices). Two runs of the exporter gave the same 4 964 files; the 93 files of the automaton's soundness were added by the second. `files.sha256.gz` lists all of them, `manifest.json` = `GolDensity/StripHalf.manifest.json`.
 
 **Statement:** `StripRegular.period2_density_Half (x) (hx : life (life x) = x)`: phase-averaged density eventually ≤ 1/2 + ε for every ε > 0.
-**It is not a theorem before unit `288` has ended with `all_ok` and the standard axioms.**
+**It is a theorem since 2026-12-27:** unit `288` ended with `all_ok` and the standard axioms (`results/lean-all-Half`).
 
 To check it, on a cluster that sees this folder:
 

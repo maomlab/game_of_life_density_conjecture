@@ -4,16 +4,15 @@ Work on the oscillator density conjecture for Conway's Game of Life: every oscil
 density at most 1/2 (Elkies 1998; task statement in [`OBJECTIVES.md`](OBJECTIVES.md)).
 
 **The conjecture is not proved.** Proved here in Lean 4: the conjecture for period 3, density
-≤ 0.5089 for every oscillator, ≤ 0.50825 for period 2, answers to Elkies' two single-phase
+≤ 0.5089 for every oscillator, ≤ 0.50825 for period 2 (both sharpened below), answers to Elkies' two single-phase
 questions, and the conjecture for several structured classes (table below). Everything in the
 table compiles with `lake build`, contains no `sorry`/`admit`/new `axiom`/`native_decide`, and
 depends only on `propext`, `Classical.choice`, `Quot.sound`.
 
 Sharper bounds have been checked by the Lean kernel from certificates too large for this repository; their modules are generated,
 not kept, and `lake build` does not include them: **≤ 0.504732072 for every oscillator** ([`results/lean-all-Osc2`](results/lean-all-Osc2/))
-and **≤ 0.501071453 for period 2** ([`results/lean-all-Bnd5`](results/lean-all-Bnd5/)). For period 2 a certificate of density
-≤ 1/2 exists and an independent program has checked it ([`results/strip-all-letters-r9-exact`](results/strip-all-letters-r9-exact/));
-its Lean check has not been run yet, so it is not claimed as proved here.
+and **the conjecture for period 2** (`oscillator_density_period2`, 2026-12-27, [`results/lean-all-Half`](results/lean-all-Half/)). So the
+conjecture is proved for the periods 1, 2 and 3, and open for all others.
 
 | start here | |
 |---|---|

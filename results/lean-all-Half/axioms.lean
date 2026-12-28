@@ -1,0 +1,4 @@
+import GolDensity.StripHalfEdges
+import GolDensity.StripHalfFSound
+import GolDensity.StripHalfFinal
+#print axioms StripRegular.period2_density_Half

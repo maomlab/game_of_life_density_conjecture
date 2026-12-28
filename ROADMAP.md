@@ -34,7 +34,7 @@ over the generations of an oscillator, density = 1/2 + mean(χ)/2. A certificate
 | every oscillator: density ≤ 0.504732072 (`StripRegular.oscillator_density_Osc2`) | Lean, 2026-12-27 |
 | every oscillator: density ≤ 0.502770960 (`Osc5`) | exact, independent checker; Lean form written, its sample (unit `293`) passed: 45 blocks, ≤ 27.3 GB each |
 | period 2: density ≤ 0.501071453 (`StripRegular.period2_density_Bnd5`) | Lean, 2026-12-25 |
-| **period 2: density ≤ 1/2** (`StripRegular.period2_density_Half`) | exact at η = 0 on all 44 919 windows (557 951 896 edge orbits), independent checker CERTIFIED. **Lean: all six parts `288a`–`288f` passed; the assembly and axiom audit `288` is running** (2026-12-27, 15:43). Not a theorem here until it ends |
+| **period 2: density ≤ 1/2** (`oscillator_density_period2`, from `StripRegular.period2_density_Half`) | **Lean, 2026-12-27** (unit `288`, 5 057 modules, standard axioms, `results/lean-all-Half`); the certificate: η = 0 on all 44 919 windows, 557 951 896 edge orbits |
 | period 2, sector theorems (69 … 165 … 212 classes), outside bounds, ground states | Lean, see [R9] section 2 |
 | period 2, 379 classes | exact, independent checker |
 | all periods, 9 066 windows (`near90`) and 13 881 windows (`m99`): density ≤ 1/2 | exact at η = 0, independent checker (20 M and 529 M rows) |
