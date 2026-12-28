@@ -91,6 +91,10 @@ The bound in step 4 is needed: rows left out read the same unknowns. Without it 
 What is certain about such a round: the value is a value of a part of the rows, so without the bounds it would be a lower bound for the whole LP; with
 them it is neither bound. A point counts only through step 2 on all rows, and as a proof only through the exact stage and the independent checker.
 
+**The value of a point** is the least η for which some h makes every row hold, found by value iteration on all rows (`relax`). `search/marked_stages.py` takes a step only
+if the value falls; else the box shrinks and the nearly tight rows of the point that failed stay in the set. The η of the small programme can be far below the value (0.0027
+against 0.042 at one point).
+
 **Stages.** Solutions of different parts of the windows cannot be averaged: phi, f and Theta are not unique, and the mean of the five probe solutions
 gains 0.84 a step on some cycles. So the set of windows grows from set 1, about 2 700 windows at a time. Each stage prunes its own rows on the card (blocks of which
 an image is on no endless path go; without this some cycles gain although no oscillator runs along them). Unknowns that no earlier row read are free, and all rows that read

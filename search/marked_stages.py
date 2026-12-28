@@ -1,0 +1,160 @@
+"""The marked programme on all windows by stages of windows on one small card (2026-12-27, ROADMAP P.2), with search/marked_work.py.
+
+A stage is a set of windows; its rows, pruned, are a graph of their own in main memory.  Of a point only phi, f and Theta count: its VALUE is the least eta for which some h makes every row
+of the stage hold (marked_work.relax: h by value iteration, on all rows).  A round solves the LP on the nearly tight rows with phi, f, Theta in a box around the point.  The new point is
+taken only if its value is less.  Otherwise the box gets smaller, and the nearly tight rows of the point that failed stay in the working set.  So the value never rises within a stage.
+(The first version took every step and looked at the eta of the small programme: after 16 000 iterations of stage 2 that was 0.0027, and the value was 0.031.)
+
+The value is also what the point proves in floating point: density <= 1/2 + value / 2 for oscillators with these windows.
+
+usage: marked_stages.py GRAPH STAGES.npz STATE.npz [first point: STATE:GRAPH of marked_work.py]        STAGES.npz: W0, W1, ... masks of windows by x | y << 9, each in the next
+env ROUNDS=12 ITERS=8000 RATIO=16 MOVE=0.02 GOAL=2e-4 (go to the next stage at this value) CARD=15.3e9 STOP=file"""
+import gc
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import marked_lp as ML               # noqa: E402
+import marked_work as MW             # noqa: E402
+
+say = MW.say
+
+
+class Run:
+    def __init__(self, F, T, state, card=15.3e9, stop=''):
+        self.F, self.T, self.state, self.card, self.stop = F, T, state, card, stop
+        self.S = self.st = self.pt = None
+
+    def clean(self):
+        gc.collect()
+        self.F.torch.cuda.empty_cache()
+        sys.stdout.flush()
+
+    def enter(self, k, win, before, seen, pt, old, st=None):
+        """the graph of stage k and the point on it; old: the graph that pt belongs to"""
+        F = self.F
+        F.detach()
+        self.k, self.st = k, st or MW.Stage(F, win, before, seen)
+        say(f'===== stage {k}: {int(win.sum())} windows, {int(self.st.alive.sum())} vertices, {int(self.st.ok.sum())} blocks, {int(self.st.new.sum())} of them new')
+        S = self.st.compact(F)
+        say(f'  its own graph: {S.nv} vertices, {S.N} rows')
+        self.pt = (MW.shrink if len(old.key) > S.nv else MW.carry)(pt, old, S)
+        self.S = S
+        self.clean()
+
+    def near_tight(self, pt, theta, cap):
+        """rows that keep the value of this point from being smaller, as cuts"""
+        h, P, G = self.st.dense(self.S, pt)
+        _, _, e, s, d, _ = self.S.near(h, P, G, theta, cap)
+        del h, P, G
+        self.S.detach()
+        k, nv, _ = self.S.trim(s, d)
+        say(f'  cuts: {len(k)} rows with slack < {theta} on {nv} vertices')
+        return e[k], s[k], d[k]
+
+    def solve(self, pt, iters, theta, move, wide, far, cuts):
+        torch, self.st.wide, self.st.far = self.F.torch, wide, far
+        for _ in range(5):
+            trial = MW.Point.__new__(MW.Point)
+            trial.__dict__.update({f: v.copy() if isinstance(v, np.ndarray) else v for f, v in pt.__dict__.items()})
+            try:
+                r = MW.round_(self.S, self.T, trial, iters, theta, self.card, int(4e8), 0.0, 0, 5e-6, move, self.st, True, cuts)[1]
+                self.clean()
+                return trial, r
+            except torch.OutOfMemoryError as err:
+                msg = str(err)[:120]
+            self.card *= 0.92
+            say(f'OUT OF MEMORY ({msg}): the working set may take {self.card / 1e9:.1f} GB from now on')
+            self.S.detach()
+            self.clean()
+        raise SystemExit('the card is too small')
+
+    def go(self, rounds=12, iters=8000, ratio=16.0, move=0.02, goal=2e-4, first=(3.0, 1.0)):
+        """rounds of one stage; first: slack and box of the unknowns that are new, in the first round.
+        ratio: rows with slack < ratio * move are in the working set.  Measured on stage 2: with a ratio of 4 a step made the value worse, with 10 a tenth of the promised gain was there on all rows, with 16 two thirds."""
+        S, st = self.S, self.st
+        if int(st.new.sum()):
+            st.enter(S, self.pt, 60)
+            self.clean()
+        value, _ = MW.relax(S, st, self.pt, 0.0)
+        cuts, fresh = None, int(st.new.sum()) > 0
+        for i in range(rounds):
+            if value < goal or (self.stop and os.path.exists(self.stop)):
+                break
+            theta = min(max(ratio * move, 0.05), 1.0)
+            say(f'round {i}: value {value:.6f}; {iters} iterations, theta {theta:.3f}, move {move:.4f}')
+            w, f = first if fresh else (0.0, 0.0)
+            trial, r = self.solve(self.pt, iters, theta, move, w, f, cuts)
+            new, left = MW.relax(S, st, trial)
+            self.clean()
+            say(f'STAGE {self.k} round {i}: programme eta {r.primal_obj:.6f} dual {r.dual_obj:.6f} KKT {r.kkt:.1e}; value on its rows {r.value:.6f}, on all rows {new:.6f} (before {value:.6f})')
+            inexact = r.value - r.primal_obj > 0.5 * (value - r.primal_obj)      # the small programme itself is not solved well enough
+            if new < value:
+                kept = (value - new) / max(value - r.primal_obj, 1e-9)          # how much of the promised gain is there on all rows
+                move *= 1.6 if kept > 0.6 else 0.6 if kept < 0.2 and not inexact else 1.0
+                self.pt, value, cuts, fresh = trial, new, None, False
+                self.save()
+            else:
+                cuts = self.near_tight(trial, theta, int(5e7))
+                for q in ('e', 'mu', 'omega'):
+                    setattr(self.pt, q, getattr(trial, q))
+                if not inexact:
+                    move *= 0.5
+            if inexact:
+                iters = min(int(1.5 * iters), 24000)
+        self.pt.eta = value
+        self.save()
+        return value
+
+    def save(self):
+        S, pt = self.S, self.pt
+        src = np.searchsorted(S.first, pt.e, side='right') - 1
+        pt.save(self.state, stage=self.k, key=S.key, row_v=src, row_c=S.c.numpy()[pt.e], seen_phi=self.st.seen['phi'], seen_theta=self.st.seen['theta'], ok=self.st.ok.numpy(), win=self.st.win)
+
+
+def main():
+    graph, stages, state = sys.argv[1:4]
+    E, Z = os.environ.get, np.load(stages)
+    W = [Z[f'W{i}'] for i in range(len(Z.files))]
+    T, F = ML.load_table(graph), MW.Full(graph)
+    R = Run(F, T, state, float(E('CARD', '15.3e9')), E('STOP', ''))
+    opt = dict(rounds=int(E('ROUNDS', '12')), iters=int(E('ITERS', '8000')), ratio=float(E('RATIO', '16')), move=float(E('MOVE', '0.02')), goal=float(E('GOAL', '2e-4')))
+    if os.path.exists(state):                                # go on with the stage of the state
+        k, seen, pt, S = resume(R, state)
+        ok = F.torch.as_tensor(np.load(state)['ok'])
+        R.enter(k, W[k], ok, seen, pt, S)
+        R.go(**opt)
+    else:
+        k, seen = -1, dict(phi=np.zeros(64 * F.K, dtype=bool), theta=np.zeros(1 << 18, dtype=bool))
+        pt, S, ok = MW.Point(F.nv, F.K), F, F.torch.zeros(MW.NB, dtype=F.torch.bool)
+        if len(sys.argv) > 4:
+            a, b = sys.argv[4].split(':')
+            pt = MW.carried(F, a, b)
+            seen['phi'], seen['theta'] = pt.phi != 0, pt.theta != 0
+            ok = F.prune(F.allowed(W[0]))[0]                 # nothing is new in the first stage
+            F.only(None)
+    while k + 1 < len(W) and not (R.stop and os.path.exists(R.stop)):
+        old, before = (R.S, R.st.ok.clone()) if R.S is not None else (S, ok)
+        R.enter(k + 1, W[k + 1], before, seen, R.pt if R.pt is not None else pt, old)
+        k += 1
+        say(f'STAGE {k} ends with value {R.go(**opt):.6f}')
+
+
+def resume(R, state):
+    """(stage, seen, point, a graph stub with its vertices) of a saved state"""
+    Z, pt = np.load(state), MW.Point.load(state)
+
+    class Stub:                                              # what marked_work.carry asks of a graph: rows are numbered by the multipliers
+        key, nv = Z['key'], len(Z['key'])
+        first = c = None
+    v, c = Z['row_v'], Z['row_c']
+    Stub.first = np.searchsorted(v, np.arange(Stub.nv + 1))
+    Stub.c = R.F.torch.as_tensor(c)
+    pt.e = np.arange(len(v))
+    return int(Z['stage']), dict(phi=Z['seen_phi'].copy(), theta=Z['seen_theta'].copy()), pt, Stub
+
+
+if __name__ == '__main__':
+    main()

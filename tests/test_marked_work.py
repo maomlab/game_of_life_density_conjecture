@@ -1,0 +1,192 @@
+"""The working-set solver of the marked programme (search/marked_work.py) on small graphs, against the plain operator, csrc/marked_prune.c, brute force and a direct solve."""
+import os
+import sys
+
+import numpy as np
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, 'search'), os.path.join(ROOT, 'tests')]
+torch = pytest.importorskip('torch')
+from test_marked_strips import gpu, problem, window_set   # noqa: E402, F401
+
+
+def planes_mask(wl):
+    """a window set given by letters (a, b, c), as a mask by x | y << 9"""
+    w = np.flatnonzero(wl)
+    x, y = [(w >> 12) >> s & 7 | ((w >> 6) >> s & 7) << 3 | (w >> s & 7) << 6 for s in (0, 3)]
+    out = np.zeros(1 << 18, dtype=bool)
+    out[x | y << 9] = True
+    return out
+
+
+def setup(problem, name, folder):   # noqa: F811
+    import marked_graph as MG
+    import marked_work as MW
+    T, g = problem[2][name][0], str(folder / 'g')
+    MG.build(T, problem[1], g, 22)
+    return MW, MG, T, g, MW.Full(g, piece=1000)
+
+
+def some_point(MW, F, op, seed=1):
+    """random values in the columns of the operator, and the same point as the solver keeps it"""
+    import marked_lp as ML
+    y, pt = np.random.default_rng(seed).normal(size=op.nv), MW.Point(F.nv, F.K)
+    reps, prep, psgn, pzero = op.full
+    at = np.minimum(np.searchsorted(reps, prep), len(reps) - 1)
+    pt.eta, pt.h = y[0], y[op.o_h:op.o_p].copy()
+    pt.phi = np.where((reps[at] == prep) & ~pzero, psgn * y[op.o_p:op.o_u][at], 0.0)
+    pt.u[op.cosets] = pt.u[ML.images(op.cosets)[1]] = y[op.o_u:op.o_u + op.o_theta]
+    pt.theta[op.pairs] = y[op.o_u + op.o_theta:op.o_t]
+    return y, pt
+
+
+@gpu
+@pytest.mark.parametrize('name', ['words', 'drop'])
+def test_rows_through_the_card(problem, name, tmp_path):   # noqa: F811
+    """residuals, counts and nearly tight rows of a pass in pieces: those of the operator that holds all rows"""
+    import marked_lp as ML
+    MW, MG, T, g, F = setup(problem, name, tmp_path)
+    assert len(F.pieces) > 3
+    ed = MG.load(g)
+    op = ML.MarkedOp(ed, T, verbose=False, whole=True)
+    y, pt = some_point(MW, F, op)
+    want = op.residuals(y).double().cpu().numpy()
+    h, P, G = F.dense(pt)
+    got = []
+    F.sweep(MW.FL.RESID, h, P, G, each=lambda q, r, c, d: got.append(r.cpu().numpy()))
+    assert np.abs(np.concatenate(got) - want).max() < 1e-4
+    theta = -float(np.quantile(want, 0.7))
+    top, cnt, e, s, d, sl = F.near(h, P, G, theta, len(want))
+    assert abs(top - want.max()) < 1e-4
+    assert all(abs(n - (want > -c).sum()) <= (np.abs(want + c) < 1e-4).sum() for c, n in zip(F.CUTS, cnt))
+    src = np.repeat(np.arange(F.nv), ed['deg'])
+    clear = np.abs(want + theta) > 1e-4                     # float32 on the card: rows at the cut may fall on either side
+    assert np.array_equal(e[clear[e]], np.flatnonzero((want > -theta) & clear))
+    assert np.array_equal(s, src[e]) and np.array_equal(d, ed['dst'][e] & 0x7FFFFFFF) and np.abs(sl + want[e]).max() < 1e-4
+    cap = len(e) // 3                                       # with a limit: fewer rows, the most violated ones
+    _, _, e2, _, _, sl2 = F.near(h, P, G, theta, cap)
+    assert 0 < len(e2) <= cap
+    assert np.setdiff1d(np.flatnonzero(-want < sl2.max() - 1e-3), e2).size == 0
+    i = np.random.default_rng(4).integers(0, len(want), 1000)
+    assert np.array_equal(F.places(src[i], ed['c'][i]), i)
+    F.detach()
+
+
+@gpu
+def test_trim(problem, tmp_path):   # noqa: F811
+    """what is left has a row in and a row out at every vertex, and it is the largest such set"""
+    MW, MG, T, g, F = setup(problem, 'words', tmp_path)
+    rng = np.random.default_rng(3)
+    s, d = rng.integers(0, F.nv, 3 * F.nv // 2), rng.integers(0, F.nv, 3 * F.nv // 2)
+    k, nv, _ = F.trim(s, d)
+    left = np.ones(len(s), dtype=bool)
+    while True:
+        good = np.isin(np.arange(F.nv), s[left]) & np.isin(np.arange(F.nv), d[left])
+        new = left & good[s] & good[d]
+        if (new == left).all():
+            break
+        left = new
+    assert 0 < left.sum() < len(s)
+    assert np.array_equal(np.sort(k), np.flatnonzero(left)) and nv == good.sum()
+
+
+@gpu
+@pytest.mark.parametrize('name', ['words', 'drop'])
+def test_prune_is_that_of_the_C_program(problem, name, tmp_path):   # noqa: F811
+    import marked_lp as ML
+    MW, MG, T, g, F = setup(problem, name, tmp_path)
+    MG.prune(g, g + '_p')
+    ed = MG.load(g + '_p')
+    ok, alive = F.prune(F.allowed(planes_mask(problem[1])))
+    assert np.array_equal(F.key[alive.numpy()], ed['key']) and len(ed['key']) < F.nv
+    codes = ML.MarkedOp(ed, T, verbose=False).codes
+    assert np.array_equal(np.flatnonzero(ok.numpy()), np.unique(ML.images(codes)))
+    # the windows of some of the oscillators alone: the graph built from them
+    wl = window_set(problem[0][:3])
+    assert wl.sum() < problem[1].sum()
+    MG.build(T, wl, str(tmp_path / 'part'), 22)
+    MG.prune(str(tmp_path / 'part'), str(tmp_path / 'part_p'))
+    part = MG.load(str(tmp_path / 'part_p'))
+    ok, alive = F.prune(F.allowed(planes_mask(wl)))
+    assert np.array_equal(F.key[alive.numpy()], part['key'])
+    F.only(None)
+
+
+@gpu
+def test_stages_reach_the_value_of_the_direct_solve(problem, tmp_path, monkeypatch):   # noqa: F811
+    """a part of the windows from nothing, then all: the value never rises within a stage, and at the end it is that of the LP on the pruned graph; the saved state gives the same value"""
+    import marked_lp as ML
+    import marked_stages as MS
+    monkeypatch.setenv('OMEGA_MIN', '1e-4')
+    MW, MG, T, g, F = setup(problem, 'words', tmp_path)
+    MG.prune(g, g + '_p')
+    best = MW.FL.solve(ML.MarkedOp(MG.load(g + '_p'), T, verbose=False), tol=1e-5, max_iter=40000, omega0=1e-2, log=lambda m: None)
+    assert best.kkt < 1e-3
+    R, state = MS.Run(F, T, str(tmp_path / 'state.npz')), str(tmp_path / 'state.npz')
+    seen = dict(phi=np.zeros(64 * F.K, dtype=bool), theta=np.zeros(1 << 18, dtype=bool))
+    old, pt, before = F, MW.Point(F.nv, F.K), torch.zeros(MW.NB, dtype=torch.bool)
+    for k, wl in enumerate((window_set(problem[0][:3]), problem[1])):
+        R.enter(k, planes_mask(wl), before, seen, pt, old)
+        value = R.go(rounds=14, iters=3000, ratio=4.0, move=0.3, goal=1e-3, first=(20.0, 20.0))
+        old, pt, before = R.S, R.pt, R.st.ok.clone()
+    print('direct', best.primal_obj, best.dual_obj, 'stages', value)
+    assert abs(value - best.primal_obj) < 5e-3
+    k, seen, pt, stub = MS.resume(R, state)
+    R.enter(k, planes_mask(problem[1]), before, seen, pt, stub)
+    assert np.array_equal(R.S.key, old.key) and len(R.pt.e) == len(pt.e)
+    assert abs(MW.relax(R.S, R.st, R.pt, 0.0)[0] - value) < 5e-3
+
+
+@gpu
+@pytest.mark.parametrize('name', ['words', 'drop'])
+def test_part_is_the_pruned_graph(problem, name, tmp_path):   # noqa: F811
+    """the rows of a stage as a graph of their own: the files that csrc/marked_prune.c writes; and points go there and back"""
+    MW, MG, T, g, F = setup(problem, name, tmp_path)
+    MG.prune(g, g + '_p')
+    ed = MG.load(g + '_p')
+    st = MW.Stage(F, planes_mask(problem[1]), torch.zeros(MW.NB, dtype=torch.bool), dict(phi=np.zeros(64 * F.K, dtype=bool), theta=np.zeros(1 << 18, dtype=bool)))
+    S = st.compact(F)
+    for q in ('key', 'deg', 'blk'):
+        assert np.array_equal(getattr(S, q), ed[q]), q
+    assert np.array_equal(S.c.numpy(), ed['c']) and np.array_equal(S.dst.numpy() & 0x7FFFFFFF, ed['dst'] & 0x7FFFFFFF) and S.N < F.N
+    rng, pt = np.random.default_rng(6), MW.Point(S.nv, F.K)
+    pt.h, pt.core = rng.normal(size=S.nv), rng.random(S.nv) < 0.5
+    pt.e = np.sort(rng.choice(S.N, 100, replace=False))
+    pt.mu = rng.random(100).astype(np.float32)
+    up = MW.carry(pt, S, F)
+    back = MW.shrink(up, F, S)
+    assert np.array_equal(F.c.numpy()[up.e], S.c.numpy()[pt.e]) and np.array_equal(F.key[np.flatnonzero(up.core)], S.key[pt.core])
+    for q in ('h', 'core', 'e', 'mu'):
+        assert np.array_equal(getattr(back, q), getattr(pt, q)), q
+
+
+@gpu
+@pytest.mark.parametrize('name', ['words', 'drop'])
+def test_value_of_a_point(problem, name, tmp_path):   # noqa: F811
+    """Full.gain bounds the largest mean gain of a cycle from above, closely; relax gives an h with which every row holds; the value of all rows as a working set is the same"""
+    import marked_lp as ML
+    MW, MG, T, g, F = setup(problem, name, tmp_path)
+    op = ML.MarkedOp(MG.load(g), T, verbose=False, whole=True)
+    y, pt = some_point(MW, F, op)
+    y[0] = pt.eta = 0.0
+    pt.h[:] = y[op.o_h:op.o_p] = 0.0
+    w = op.residuals(y).double().cpu().numpy()
+    src, dst = np.repeat(np.arange(F.nv), F.deg), F.dst.numpy() & 0x7FFFFFFF
+    d, D = np.zeros(F.nv), [np.zeros(F.nv)]                  # Karp: the largest mean weight of a cycle = max over v of min over k of (D_n - D_k) / (n - k), every vertex a start
+    for _ in range(F.nv):
+        d = np.full(F.nv, -np.inf)
+        np.maximum.at(d, src, D[-1][dst] + w)
+        D.append(d)
+    n, D = F.nv, np.stack(D)
+    with np.errstate(invalid='ignore'):
+        lam = np.nanmax(np.where(np.isfinite(D[n]), np.min((D[n] - D[:n]) / (n - np.arange(n))[:, None], axis=0), -np.inf))
+    h, P, G = F.dense(pt)
+    up = F.gain(h, P, G, k=200)
+    assert lam - 1e-4 <= up <= lam + 0.1 * abs(lam) + 0.05, (lam, up)
+    value, left = MW.relax(F, None, pt, 0.0, 4000)
+    assert left < 1e-4
+    y[0], y[op.o_h:op.o_p] = pt.eta, pt.h
+    assert op.residuals(y).max() < 1e-3
+    if name == 'words':                                     # (silent steps do not pay eta: there it is a lower estimate)
+        assert abs(value - MW.value_of(op, np.where(np.arange(len(y)) == 0, 0.0, y), k=200)) < 0.1 * abs(lam) + 0.05

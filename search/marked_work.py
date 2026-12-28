@@ -68,7 +68,6 @@ class Full:
 
     def __init__(self, graph, dev='cuda:0', piece=1 << 27):
         import torch
-        from gol_density import strips as S
         self.torch, self.dev, self.lib = torch, dev, ML.library()
         self.nv, self.N = (int(x) for x in np.fromfile(graph + '.meta', dtype=np.int64)[:2])
         self.K = int(np.fromfile(graph + '.tab', dtype=np.int32, count=1)[0])
@@ -83,7 +82,14 @@ class Full:
                 while o < len(b):
                     o += f.readinto(b[o:o + (1 << 30)])
         self.dst.numpy()[self.first[:-1]] |= np.int32(-(1 << 31))
-        self.pieces, v = [], 0
+        self.finish(piece)
+        say(f'{self.nv} vertices, {self.N} rows in main memory, {len(self.pieces)} pieces')
+
+    def finish(self, piece):
+        """the pieces and the small tables, once the rows are there"""
+        from gol_density import strips as S
+        torch, dev = self.torch, self.dev
+        self.piece, self.pieces, v = piece, [], 0
         while v < self.nv:
             w = int(np.searchsorted(self.first, self.first[v] + piece, side='right')) - 1
             e0, e1 = int(self.first[v]), int(self.first[w])
@@ -99,7 +105,46 @@ class Full:
         self.moves = [torch.as_tensor(m, device=dev) for m in ML.MOVES]
         self.pair = torch.as_tensor(ML.pair_class(w & 511, w >> 9), device=dev)
         self.kd = None
-        say(f'{self.nv} vertices, {self.N} rows in main memory, {len(self.pieces)} pieces')
+
+    def part(self, ok, alive):
+        """the rows of the blocks `ok` (and the silent ones) between vertices `alive`, as a graph of its own, numbered anew in the same order: a pass over it costs what its rows cost"""
+        t, dev, new = self.torch, self.dev, Full.__new__(Full)
+        self.only(None)
+        self.attach()
+        ids = alive.nonzero().ravel().numpy()
+        new.torch, new.dev, new.lib, new.K, new.nv = t, dev, self.lib, self.K, len(ids)
+        new.key, new.blk, new.ids = self.key[ids], self.blk[ids], ids
+        ok, live, own, got, deg = ok.to(dev), alive.to(dev), self.own.bool(), [], t.zeros(self.nv, dtype=t.int32, device=dev)
+        num = t.cumsum(live, 0, dtype=t.int32) - 1
+        for v, w, e0, e1, _ in self.pieces:
+            c, d = self.c[e0:e1].to(dev), self.dst[e0:e1].to(dev)
+            src, cs, ds = t.cumsum(d < 0, 0, dtype=t.int32) - 1 + v, [], []
+            for a in range(0, e1 - e0, 1 << 26):
+                q = slice(a, a + (1 << 26))
+                x, y, by = src[q], d[q] & 0x7FFFFFFF, c[q].int()
+                b, mp, mq = self.pd[x], by >> 6 & 1, by >> 7
+                win = own[(self.kd[x] >> 50 & 0x3FFF) << 6 | (by & 63).long()].int()
+                keep = (((b >> 30 & 1 & mp) | (b >> 31 & 1 & mq)) > 0) | ok[((b & 0x3FFFFFFF) << 3 | mp | win << 1 | mq << 2).long()]
+                k = (keep & live[x] & live[y]).nonzero().ravel()
+                deg[v:w] += t.bincount(x[k] - v, minlength=w - v).int()
+                cs.append(c[q][k].cpu()), ds.append(num[y[k]].cpu())
+            got.append((t.cat(cs), t.cat(ds)))
+            del c, d, src
+        new.deg = deg.cpu().numpy()[ids].astype(np.uint16)
+        del ok, live, num, deg
+        self.detach()
+        new.first = np.concatenate([[0], np.cumsum(new.deg, dtype=np.int64)])
+        new.N = sum(len(c) for c, _ in got)
+        assert new.first[-1] == new.N and (new.deg > 0).all()
+        new.c, new.dst = t.empty(new.N, dtype=t.uint8, pin_memory=True), t.empty(new.N, dtype=t.int32, pin_memory=True)
+        o = 0
+        while got:
+            c, d = got.pop(0)
+            new.c[o:o + len(c)], new.dst[o:o + len(c)] = c, d
+            o += len(c)
+        new.dst.numpy()[new.first[:-1]] |= np.int32(-(1 << 31))
+        new.finish(self.piece)
+        return new
 
     def places(self, v, c):
         """the places of the rows (vertex, byte of the letter), -1: there is none"""
@@ -231,6 +276,24 @@ class Full:
             if big < tol:
                 break
         return i + 1, big, int((up > tol).sum())
+
+    def gain(self, h, P, G, k=20, most=10):
+        """An upper bound for the largest gain a step on a cycle, whatever h: the largest rise of k sweeps, divided by k.  The first sweeps repair what h lags behind, so blocks of k
+        sweeps go on until the bound no longer falls by a thirtieth.  h is changed.  A cycle that gains g a step makes h rise by at least g a sweep on it for ever."""
+        t, best = self.torch, None
+        for i in range(most):
+            h0 = h.clone()
+            for j in range(k):
+                up = t.zeros(self.nv, dtype=t.float32, device=self.dev)
+                self.sweep(FL.GROW, h, P, G, up)
+                h += up
+                if float(up.max()) < 1e-6:
+                    return 0.0
+            rate = float((h - h0).max()) / k
+            if best is not None and rate > 0.97 * best:
+                return min(rate, best)
+            best = rate
+        return best
 
     CUTS = (-1e-2, -1e-3, -1e-4, -1e-5, 0, 1e-4, 1e-3, 3e-3, 0.01, 0.02, 0.05, 0.1)
 
@@ -367,6 +430,39 @@ def carried(F, state, graph):
     return p
 
 
+def carry(pt, A, B):
+    """the point on graph A (its vertices are all in B), on graph B"""
+    out = Point.__new__(Point)
+    out.__dict__.update(pt.__dict__)
+    at = np.searchsorted(B.key, A.key)
+    assert (B.key[np.minimum(at, B.nv - 1)] == A.key).all(), 'a vertex that the new graph does not have'
+    out.h, out.core = np.zeros(B.nv), np.zeros(B.nv, dtype=bool)
+    out.h[at], out.core[at] = pt.h, pt.core
+    src = np.searchsorted(A.first, pt.e, side='right') - 1
+    e = B.places(at[src], A.c.numpy()[pt.e])
+    assert (e >= 0).all(), 'a row that the new graph does not have'
+    o = np.argsort(e)
+    out.e, out.mu = e[o], pt.mu[o]
+    return out
+
+
+def shrink(pt, A, B):
+    """the same for a graph B whose vertices are all in A; multipliers of rows that B does not have go"""
+    out = Point.__new__(Point)
+    out.__dict__.update(pt.__dict__)
+    at = np.searchsorted(A.key, B.key)
+    assert (A.key[np.minimum(at, A.nv - 1)] == B.key).all()
+    out.h, out.core = pt.h[at], pt.core[at]
+    src = A.key[np.searchsorted(A.first, pt.e, side='right') - 1]
+    v = np.minimum(np.searchsorted(B.key, src), B.nv - 1)
+    k = np.flatnonzero(B.key[v] == src)
+    e = B.places(v[k], A.c.numpy()[pt.e[k]])
+    k, e = k[e >= 0], e[e >= 0]
+    o = np.argsort(e)
+    out.e, out.mu = e[o], pt.mu[k[o]]
+    return out
+
+
 class Stage:
     """A part of the windows (2026-12-27).  Solutions of different parts do not fit together (their mean gains 0.84 a step on some cycles), so the set grows.  The rows of blocks that do not survive
     the pruning of the part are left out; the blocks that the stage before did not have (`before`, a mask) are new: their rows count as near with slack < wide (0: like the others), and their unknowns may move by `far` (0: like the others).
@@ -378,6 +474,13 @@ class Stage:
         self.ok, self.alive = F.prune(F.allowed(win))
         self.new = self.ok & ~before
         F.only(self.alive)
+
+    def compact(self, F):
+        """the rows of this stage as a graph of their own; from then on the stage belongs to that graph"""
+        S = F.part(self.ok, self.alive)
+        F.only(None)
+        self.alive = F.torch.ones(S.nv, dtype=F.torch.bool)
+        return S
 
     def dense(self, F, pt):
         h, P, G = F.dense(pt)
@@ -405,7 +508,7 @@ class Stage:
         pt.h = h.cpu().numpy()
 
 
-def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False):
+def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False, cuts=None):
     """steps 1 to 3: the working set as positions of rows, with sources and targets"""
     h, P, G = F.dense(pt) if stage is None else stage.dense(F, pt)
     if not fresh:                                            # fresh: Stage.enter has just done it
@@ -433,6 +536,10 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False):
             k = sl < theta
             e, s, d, sl = e[k], s[k], d[k], sl[k]
             continue
+        if cuts is not None:                                 # rows that ruled out an earlier step stay
+            e, at = np.unique(np.concatenate([e, cuts[0]]), return_index=True)
+            s, d = np.concatenate([s, cuts[1]])[at], np.concatenate([d, cuts[2]])[at]
+            sl, cuts = np.concatenate([sl, np.full(len(cuts[0]), -9.0, dtype=sl.dtype)])[at], None
         k, nv, i = F.trim(s, d)
         F.torch.cuda.empty_cache()
         need = 14 * len(k) + 64 * nv + 4.6e9
@@ -442,8 +549,51 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False):
         maxrows = int(len(e) * max(0.5, 0.95 * card / need))
 
 
-def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage=None, fresh=False):
-    top, theta, e, s, d = choose(F, pt, theta, card, maxrows, drop, sweeps, stage, fresh)
+def value_of(op, y, k=50, most=12):
+    """Full.gain for the rows of a working set: eta plus the largest gain a step on their cycles"""
+    t, best = op.torch, None
+    op.park()                                                # frees what the iteration needed
+    x = op.expand(t.as_tensor(y, dtype=t.float64, device=op.dev))
+    h = x[0]
+    for i in range(most):
+        h0 = h.clone()
+        for j in range(k):
+            up = t.zeros(op.nh, dtype=t.float32, device=op.dev)
+            op.sweep(FL.GROW, *x, up)
+            h += up
+            if float(up.max()) < 1e-6:
+                return float(y[0])
+        rate = float((h - h0).max()) / k
+        if best is not None and rate > 0.9 * best:
+            break
+        best = rate
+    return float(y[0]) + min(rate, best)
+
+
+def relax(F, stage, pt, drop=0.05, sweeps=200, tol=1e-5):
+    """The value of phi, f and Theta alone: the least eta for which some h makes every row hold, up to the accuracy of Full.gain; and h for it, raised as little as possible from the point's.
+    Changes pt.h and pt.eta.  Returns (value, largest violation left)."""
+    t = F.torch
+    h, P, G = F.dense(pt) if stage is None else stage.dense(F, pt)
+    h -= drop * ~t.as_tensor(pt.core, device=F.dev)
+    all_, was, n = t.ones(F.nv, dtype=t.bool, device=F.dev), pt.eta, 0
+    for i in range(12):                                      # silent steps do not pay eta, so on cycles with many of them the first amount is not enough
+        more = 1.003 * F.gain(h.clone(), P, G) + 1e-5
+        G[:NB] -= more
+        pt.eta += more
+        m, big, left = F.settle(pt, h, P, G, 0.0, sweeps, tol, rest=all_)
+        n += m
+        if big < 10 * tol:
+            break
+    pt.h = h.cpu().numpy()
+    del h, P, G
+    F.detach()
+    say(f'  VALUE on all rows {pt.eta:.6f} (the programme had {was:.6f}); h settled in {n} sweeps, {left} vertices still rising, by at most {big:.1e}')
+    return pt.eta, big
+
+
+def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage=None, fresh=False, cuts=None):
+    top, theta, e, s, d = choose(F, pt, theta, card, maxrows, drop, sweeps, stage, fresh, cuts)
     core = np.zeros(F.nv, dtype=bool)
     core[s] = True
     ids = np.flatnonzero(core)
@@ -478,6 +628,7 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
     if move:
         op.lib.cols_box(0, None, None)
         op.box = None
+    r.value = value_of(op, y)
     step = np.abs(y - old)
     say('  largest change, and at the bound: ' + ', '.join(f'{n} {step[a:b].max():.2e} ({int((step[a:b] > 0.999 * move).sum())})' for n, a, b in (('h', op.o_h, op.o_p), ('phi', op.o_p, op.o_u), ('u', op.o_u, op.o_u + op.o_theta), ('Theta', op.o_u + op.o_theta, op.o_t))))
     pt.eta, pt.h[ids], pt.core, pt.omega, pt.it = float(y[0]), y[op.o_h:op.o_p], core, float(r.omega), pt.it + r.iterations
