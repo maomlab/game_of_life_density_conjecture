@@ -5496,3 +5496,8 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 
   The value falls like rows^-0.55 to rows^-0.75, on all patterns only like rows^-0.2 (rounds 20 to 24). So the floor that the calm part sets can be pushed down, at 9 and 13 minutes for rounds 2 and 3 here. It has not closed.
   These tables still have round 22's memory at defects, and on all windows they are not much larger: 1.33, 1.61 and 1.94·10⁹ rows before trimming and pruning for rounds 1 to 3 (round 24 of the full loop: 1.33·10⁹).
+- **The calm-grown table on all windows** (round 3 of the calm loop: 373 898 states, 71.2 M vertices, 1 655.7 M rows after pruning; the full loop would be expected at about 0.0034 on that many). Started from round 22's point through
+  representative states (`search/marked_represent.py`), η held at 0.0032. **Undecided**: after 3 000 / 6 000 / 10 000 iterations the largest violation on all rows is 0.27 / 0.15 / 0.011, the rows violated by more than 0.01 are 243 522 / 2 627 / 3,
+  by more than 0.001 at the end 898; but KKT stands at 0.04 and the value of the point on all rows is 0.0081. It moves towards a point, it has not arrived, and nothing says yet whether there is one at 0.0032.
+  The start is rough: sampled words give each new state an old one, and only few sweeps of the first look settled. Unit `299` does this with more iterations and `STALL=12` (`runs/marked-grow-seed/calm3.table.npz`).
+- Round 4 of the calm loop is built and not solved: 434 737 states, 457.7 M rows without a defect (`small/calm/g4`).
