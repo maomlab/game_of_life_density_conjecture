@@ -5500,4 +5500,5 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   representative states (`search/marked_represent.py`), η held at 0.0032. **Undecided**: after 3 000 / 6 000 / 10 000 iterations the largest violation on all rows is 0.27 / 0.15 / 0.011, the rows violated by more than 0.01 are 243 522 / 2 627 / 3,
   by more than 0.001 at the end 898; but KKT stands at 0.04 and the value of the point on all rows is 0.0081. It moves towards a point, it has not arrived, and nothing says yet whether there is one at 0.0032.
   The start is rough: sampled words give each new state an old one, and only few sweeps of the first look settled. Unit `299` does this with more iterations and `STALL=12` (`runs/marked-grow-seed/calm3.table.npz`).
+- The same from there at 0.0033: after 2 500 iterations the largest violation is 0.0077, 581 rows by more than 0.001 and 10 145 by more than 0.0001 (at 0.0032: 0.011, 898, 84 515), KKT 0.02. **Undecided as well** when the session's job ended.
 - Round 4 of the calm loop is built and not solved: 434 737 states, 457.7 M rows without a defect (`small/calm/g4`).
