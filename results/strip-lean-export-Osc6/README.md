@@ -24,3 +24,7 @@ tests have no such rule, so these blocks get weights that make every cycle throu
     LOST=x.lost bin/marked_check x.w 30 0
     python3 search/marked_lean_close.py x.exact.npz x.lost x.lean.npz
     SCALE=1 LOG2CAP=30 PER=32 python3 search/marked_lean_export.py x.lean.npz g.table.npz all WORK GolDensity Osc6
+
+**Sample checked by the kernel** (2026-12-28, on gl1009, up to 3 at a time beside other work): the 57 shards that these blocks read, the main module, and the blocks V0 (87 s), V850 (226 s), V1699 (605 s, 18.4 GB),
+W0 (251 s), W64 (176 s), S0 (169 s), S12 (237 s): all pass, 8 to 18 GB each. The shards that a block does not read were axioms there, which the kernel cannot evaluate; a block that needed one would have
+failed. Together with the window blocks A0 and A15 checked before, that is 9 of 1 857 blocks. **The theorem itself needs all of them** (units `298a` to `298h`, then `298`).

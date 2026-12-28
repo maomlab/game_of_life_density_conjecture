@@ -61,7 +61,7 @@ def solve(F, T, pt, theta, steps, card, maxrows, tol, drop=0.05, sweeps=40, look
         pt.eta, pt.omega, pt.e, pt.mu = fix, 1e-3, pt.e[:0], pt.mu[:0]
     while True:
         last = i >= len(steps)
-        if last:                                             # look at what came out
+        if last or (fix is not None and i):                  # look at what came out; at a fixed eta the end is a point that satisfies every row, however few stretches it took
             h, P, G = F.dense(pt)
             n = F.settle(pt, h, P, G, drop, sweeps)
             pt.h, F.also, kept = h.cpu().numpy(), None, F.also
@@ -71,7 +71,7 @@ def solve(F, T, pt, theta, steps, card, maxrows, tol, drop=0.05, sweeps=40, look
             del h, P, G
             F.detach()
             say(f'  LOOK: largest violation {top:.2e} on all rows (rest settled in {n[0]} sweeps, last rise {n[1]:.1e}); rows with slack below ' + ', '.join(f'{c:g}: {x}' for c, x in zip(F.CUTS, cnt)))
-            if top <= bad or i >= len(steps) + looks:
+            if top <= (bad if last else 1e-7) or i >= len(steps) + looks:
                 F.also = None
                 return r, top
         it = steps[min(i, len(steps) - 1)] // (4 if last else 1)
@@ -87,14 +87,14 @@ def solve(F, T, pt, theta, steps, card, maxrows, tol, drop=0.05, sweeps=40, look
         i += 1
 
 
-def save(F, T, pt, r, path):
-    """as marked_lp.MarkedOp.save: what the loop reads"""
+def save(F, T, pt, r, path, worst=np.nan):
+    """as marked_lp.MarkedOp.save: what the loop reads; worst: the largest violation on all rows"""
     pre = np.unique(F.blk & 0x3FFFFFFF).astype(np.int64)
     code = np.unique(ML.images((pre[:, None] << 3 | np.arange(8)).ravel()))
     cos = code[ML.images(code)[1] >= code]                   # one of a block and its flip
     x, y, m = ML.planes(code)
     pairs = np.unique(np.concatenate([ML.pair_class(x, y), ML.pair_class(y, x ^ m)]))
-    np.savez(path + '.tmp.npz', eta=pt.eta, dual=r.dual_obj, kkt=r.kkt, omega=pt.omega, iterations=pt.it, h=pt.h, key=F.key, phi=pt.phi.reshape(-1, 64), u=pt.u[cos], cosets=cos, theta=pt.theta[pairs], pairs=pairs, mu_at=pt.e, mu_val=pt.mu)
+    np.savez(path + '.tmp.npz', eta=pt.eta, dual=r.dual_obj, kkt=r.kkt, omega=pt.omega, iterations=pt.it, h=pt.h, key=F.key, phi=pt.phi.reshape(-1, 64), u=pt.u[cos], cosets=cos, theta=pt.theta[pairs], pairs=pairs, mu_at=pt.e, mu_val=pt.mu, worst=worst)
     os.replace(path + '.tmp.npz', path)
 
 
@@ -115,7 +115,7 @@ def main():
                    float(E.get('TOL', '1e-5')), float(E.get('DROP', '0.05')), int(E.get('SWEEPS', '40')), int(E.get('LOOKS', '2')), float(E.get('BAD', '0.02')),
                    float(E['FIX_ETA']) if E.get('FIX_ETA') else None, [float(x) for x in E.get('MOVES', '0').split()])
     if out != '-':
-        save(F, T, pt, r, out)
+        save(F, T, pt, r, out, top)
     say(f'eta = {pt.eta:.7f} (dual {r.dual_obj:.7f}, kkt {r.kkt:.1e}, {pt.it} iterations); worst violation {top:.1e} on all rows; F(F(x)) != x at {marked_share(F, pt):.5f} of the cells')
 
 

@@ -65,9 +65,12 @@ static FILE *LOST;                          /* LOST=file in the environment: the
 static uint8_t *AL, *IN, *READ, *GOOD; static int P[8][512];
 #define LIVE(to, bl) (AL[find(to)] && ((bl) < 0 || GOOD[bl]))
 static uint32_t image(uint32_t b, int g) { return (uint32_t)P[g][b & 511] | (uint32_t)P[g][b >> 9 & 511] << 9 | (uint32_t)P[g][b >> 18] << 18; }
+static void turns(void) {
+    for (int q = 0; q < 512; q++) for (int g = 0; g < 8; g++) { P[g][q] = 0; for (int r = 0; r < 3; r++) for (int c = 0; c < 3; c++) if (q >> (r + 3 * c) & 1) { int i = r, j = c; for (int n = 0; n < (g & 3); n++) { const int u = i; i = j; j = 2 - u; } if (g & 4) j = 2 - j; P[g][q] |= 1 << (i + 3 * j); } }
+}
 /* AL: vertices on an infinite path of the steps left; GOOD: blocks of which all images are read on such paths.  Returns the number of steps left. */
 static int64_t prune(const uint64_t *V, uint64_t nv, double t0) {
-    for (int q = 0; q < 512; q++) for (int g = 0; g < 8; g++) { P[g][q] = 0; for (int r = 0; r < 3; r++) for (int c = 0; c < 3; c++) if (q >> (r + 3 * c) & 1) { int i = r, j = c; for (int n = 0; n < (g & 3); n++) { const int u = i; i = j; j = 2 - u; } if (g & 4) j = 2 - j; P[g][q] |= 1 << (i + 3 * j); } }
+    turns();
     AL = calloc(CAP, 1); IN = malloc(CAP); READ = malloc(1 << 27); GOOD = malloc(1 << 27); if (!AL || !IN || !READ || !GOOD) exit(2);
     memset(GOOD, 1, 1 << 27); for (uint64_t i = 0; i < nv; i++) AL[find(V[i])] = 1;
     uint64_t na = nv;
@@ -90,6 +93,69 @@ static int64_t prune(const uint64_t *V, uint64_t nv, double t0) {
         fprintf(stderr, "  round %d: %llu vertices, %lld steps on infinite paths; %lld blocks with all images, %lld without go (%.0fs)\n", round, (unsigned long long)na, (long long)left, (long long)have, (long long)lost, now() - t0);
         if (!lost) return left;
     }
+}
+
+/* STORE=1 in the environment: every step is looked up once and kept (target and block, 8 bytes a step), and the hash table goes; what is computed is the same, pass by pass of the outer rounds
+   (2026-12-28: 3.06e9 steps took 25 minutes for the first round through the hash table) */
+static int stored(int argc, char **argv, const uint64_t *V, const uint64_t nv, const int64_t ne, double t0) {
+    const uint32_t NOB = UINT32_MAX; if (nv >= UINT32_MAX) return 2;
+    uint32_t *id = malloc(4 * CAP), *to_, *bl_; uint64_t *off = malloc(8 * (nv + 1)); H = calloc(nv, 8); if (!id || !off || !H) return 2;
+#pragma omp parallel for schedule(static)
+    for (uint64_t i = 0; i < nv; i++) id[find(V[i])] = (uint32_t)i;
+    off[0] = 0;
+#pragma omp parallel for schedule(dynamic, 4096)
+    for (uint64_t i = 0; i < nv; i++) { uint64_t n = 0; EACH(V[i], { n++; }); off[i + 1] = n; }
+    for (uint64_t i = 0; i < nv; i++) off[i + 1] += off[i];
+    if (off[nv] != (uint64_t)ne) { fprintf(stderr, "%llu steps, not %lld\n", (unsigned long long)off[nv], (long long)ne); return 2; }
+    to_ = malloc(4 * (size_t)ne + 4); bl_ = malloc(4 * (size_t)ne + 4); if (!to_ || !bl_) return 2;
+#pragma omp parallel for schedule(dynamic, 4096)
+    for (uint64_t i = 0; i < nv; i++) { uint64_t e = off[i]; EACH(V[i], { to_[e] = id[find(to)]; bl_[e++] = bl < 0 ? NOB : (uint32_t)bl; }); }
+    if (argc > 4) { size_t len; uint64_t *h = rd(argv[4], "", 0, &len); uint64_t hit = 0; for (size_t i = 0; i < len / 16; i++) { const int64_t s = find(h[2 * i]); if (s >= 0) { H[id[s]] = (int64_t)h[2 * i + 1]; hit++; } } fprintf(stderr, "start given for %llu vertices\n", (unsigned long long)hit); free(h); }
+    free(id); free(KEY); fprintf(stderr, "  steps kept (%.0fs)\n", now() - t0);
+    turns(); AL = malloc(nv); IN = malloc(nv); READ = malloc(1 << 27); GOOD = malloc(1 << 27); if (!AL || !IN || !READ || !GOOD) return 2;
+    memset(GOOD, 1, 1 << 27); memset(AL, 1, nv); uint64_t na = nv; int64_t left;
+#define LEFT(e) (AL[to_[e]] && (bl_[e] == NOB || GOOD[bl_[e]]))
+    for (int round = 0;; round++) {
+        for (;;) {
+            memset(IN, 0, nv); uint64_t n = 0;
+#pragma omp parallel for schedule(dynamic, 16384)
+            for (uint64_t i = 0; i < nv; i++) { if (!__atomic_load_n(&AL[i], __ATOMIC_RELAXED)) continue; int o = 0; for (uint64_t e = off[i]; e < off[i + 1]; e++) if (LEFT(e)) { o = 1; if (!IN[to_[e]]) __atomic_store_n(&IN[to_[e]], 1, __ATOMIC_RELAXED); } if (!o) __atomic_store_n(&AL[i], 0, __ATOMIC_RELAXED); }
+#pragma omp parallel for reduction(+:n)
+            for (uint64_t i = 0; i < nv; i++) { if (!IN[i]) AL[i] = 0; n += AL[i]; }
+            if (n == na) break;
+            na = n;
+        }
+        memset(READ, 0, 1 << 27); int64_t lost = 0, have = 0; left = 0;
+#pragma omp parallel for schedule(dynamic, 16384) reduction(+:left)
+        for (uint64_t i = 0; i < nv; i++) if (AL[i]) for (uint64_t e = off[i]; e < off[i + 1]; e++) if (LEFT(e)) { left++; if (bl_[e] != NOB && !READ[bl_[e]]) __atomic_store_n(&READ[bl_[e]], 1, __ATOMIC_RELAXED); }
+#pragma omp parallel for schedule(dynamic, 65536) reduction(+:lost, have)
+        for (uint32_t b = 0; b < 1u << 27; b++) if (READ[b]) { int ok = 1; for (int g = 1; g < 8 && ok; g++) ok = READ[image(b, g)]; if (ok) have++; else { lost++; GOOD[b] = 0; } }
+        if (LOST) { uint32_t b = 0; for (; b < 1u << 27; b++) if (READ[b] && !GOOD[b]) { const uint32_t x = b | (uint32_t)round << 27; fwrite(&x, 4, 1, LOST); } fflush(LOST); }
+        fprintf(stderr, "  round %d: %llu vertices, %lld steps on infinite paths; %lld blocks with all images, %lld without go (%.0fs)\n", round, (unsigned long long)na, (long long)left, (long long)have, (long long)lost, now() - t0);
+        if (!lost) break;
+    }
+    if (LOST) { fclose(LOST); if (atol(argv[3]) == 0) return 3; }
+    uint8_t *nxt = calloc(nv, 1); if (!nxt) return 2;
+    for (long sw = 1; sw <= atol(argv[3]); sw++) {
+        int64_t up = 0, act = 0;
+#pragma omp parallel for schedule(dynamic, 4096) reduction(+:up, act)
+        for (uint64_t i = 0; i < nv; i++) {
+            if (!AL[i] || (sw > 1 && !__atomic_exchange_n(&nxt[i], 0, __ATOMIC_ACQ_REL))) continue;
+            act++; const int64_t h = __atomic_load_n(&H[i], __ATOMIC_ACQUIRE); uint64_t e = off[i];
+            EACH(V[i], { const uint64_t f = e++; if (!LEFT(f)) continue; const int64_t v = h + w; const uint32_t g = to_[f]; int64_t cur = __atomic_load_n(&H[g], __ATOMIC_RELAXED);
+                while (v > cur) if (__atomic_compare_exchange_n(&H[g], &cur, v, 0, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) { up++; __atomic_store_n(&nxt[g], 1, __ATOMIC_RELEASE); break; } });
+        }
+        if (sw <= 3 || sw % 50 == 0) fprintf(stderr, "  sweep %ld: %lld active, %lld raised (%.0fs)\n", sw, (long long)act, (long long)up, now() - t0);
+        if (up) continue;
+        int64_t bad = 0, seen = 0;                                  /* the statement itself, once more over every step, made again from the table: its target and block are those that were kept */
+#pragma omp parallel for schedule(dynamic, 4096) reduction(+:bad, seen)
+        for (uint64_t i = 0; i < nv; i++) if (AL[i]) { const int64_t h = H[i]; uint64_t e = off[i]; EACH(V[i], { const uint64_t f = e++; if (!LEFT(f)) continue; seen++; bad += V[to_[f]] != to || bl_[f] != (bl < 0 ? NOB : (uint32_t)bl) || h + w > H[to_[f]]; }); }
+        if (bad || seen != left) { fprintf(stderr, "%lld steps fail at the end\n", (long long)bad); return 1; }
+        printf("HOLDS: %llu vertices, %lld steps, %ld sweeps (%.0fs)\n", (unsigned long long)na, (long long)left, sw, now() - t0);
+        return 0;
+    }
+    printf("NOT SHOWN within %s sweeps (%.0fs)\n", argv[3], now() - t0);
+    return 1;
 }
 
 int main(int argc, char **argv) {
@@ -125,6 +191,7 @@ int main(int argc, char **argv) {
     }
     fprintf(stderr, "%llu vertices, %lld steps (%.0fs)\n", (unsigned long long)nv, (long long)ne, now() - t0);
     if (getenv("LOST") && !(LOST = fopen(getenv("LOST"), "wb"))) return 2;
+    if (getenv("STORE") && atoi(getenv("STORE"))) return stored(argc, argv, V, nv, ne, t0);
     ne = prune(V, nv, t0);
     if (LOST) { fclose(LOST); if (atol(argv[3]) == 0) return 3; }          /* no sweeps asked: nothing is shown */
     { uint64_t n = 0; for (uint64_t i = 0; i < nv; i++) if (AL[find(V[i])]) V[n++] = V[i]; nv = n; }

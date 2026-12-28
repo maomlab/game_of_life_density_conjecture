@@ -81,13 +81,27 @@ def closed(point):
     return max(float(Z['eta']), float(Z['dual'])) <= float(os.environ.get('ETA_STOP', '2e-6'))
 
 
-def last_solve(point):
-    """what search/marked_rowgen.py is asked at the end: the value 0 to a smaller tolerance, or every row at an eta a little above the value"""
+def last_solves(point):
+    """what search/marked_rowgen.py is asked at the end, one attempt after the other until every row holds: the value 0 to a smaller tolerance, or every row at an eta a little above the
+    value.  Too little room and it does not converge (rounds 22, 24: 2 % over the value the rows stayed violated by 1e-3 after 11 000 iterations, at 7 and 9 % they held to 1e-8 after 2 000)"""
     Z, E = np.load(point), os.environ
-    v, steps = max(float(Z['eta']), float(Z['dual'])), E.get('STEPS_LAST', '2000 4000 8000 16000')
+    v, steps = max(float(Z['eta']), float(Z['dual'])), E.get('STEPS_LAST', '4000 4000 4000')
     if v <= float(E.get('ETA_STOP', '2e-6')):
-        return dict(TOL=E.get('TOL_LAST', '3e-6'), STEPS=steps)
-    return dict(TOL='1e-8', STEPS=steps, FIX_ETA=repr(v * (1 + float(E.get('OVER', '0.012')))))
+        return [dict(TOL=E.get('TOL_LAST', '3e-6'), STEPS=steps)]
+    return [dict(TOL='1e-9', STEPS=steps, FIX_ETA=repr(v * (1 + float(x)))) for x in E.get('OVER', '0.04 0.07 0.12').split()]
+
+
+def last_point(g, start, out, point):
+    """the attempts; a job that is cut off goes on with the one it was at"""
+    for k, q in enumerate(last_solves(start)):
+        f = f'{out}/point{k}.npz'
+        if not os.path.exists(f):
+            MU.run('marked_rowgen.py', g, f, STATE=f'{out}/last{k}.npz', WARM=start, WARM_GRAPH=g, **q)
+        worst = float(np.load(f)['worst'])
+        print(f'attempt {k}: {q}: largest violation {worst:.1e} on all rows', flush=True)
+        if 'FIX_ETA' not in q or worst <= 1e-6:
+            break
+    os.replace(f, point)
 
 
 def main(out, seed, sector):
@@ -107,7 +121,7 @@ def main(out, seed, sector):
     r = int(open(done).read())
     g, p = f'{out}/g{r}', f'{out}/point.npz'
     if rowgen and not os.path.exists(p):
-        MU.run('marked_rowgen.py', g, p, STATE=f'{out}/last.npz', WARM=f'{out}/p{r}.npz', WARM_GRAPH=g, **last_solve(f'{out}/p{r}.npz'))
+        last_point(g, f'{out}/p{r}.npz', out, p)
     if not os.path.exists(p):
         MU.run('marked_lp.py', g, p, CKPT=f'{out}/ckpt_last.npz', WARM=f'{out}/p{r}.npz', WARM_GRAPH=g, MAXIT=os.environ.get('MAXIT_LAST', '60000'), TOL=os.environ.get('TOL_LAST', '3e-6'))
     MU.finish(sector, g, p, f'{out}/x')

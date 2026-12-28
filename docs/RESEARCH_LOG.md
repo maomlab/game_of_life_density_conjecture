@@ -5461,8 +5461,8 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **Where does the excess of round 22 sit?** 6 000 walks of 260 columns drawn from its multipliers. 6.1 % of the columns have a defect (F(F(x)) ≠ x), in about 35 clusters per 1 000 columns.
   - At distance 0 and 1 of a defect the excess is −0.062 and −0.183, at 2 and 3 it is +0.07, and everywhere else it is **+0.015, the same at every distance** (also beyond 45 columns) and the same before and behind a defect.
   - The guess to test was that defects wipe out the memory, so that the excess would be large behind them and fade. It is refuted. The calm stretches run above 1/2 throughout and the defects pay for it.
-  - So what is the table worth on calm patterns alone? All rows with a defect cut out: 116.2 M rows, 7.0 M vertices. After 10 000 iterations 0.00255 / 0.00293, **not converged** (KKT 3.9·10⁻⁴, largest violation 9.3·10⁻³). As it stands,
-    about two thirds to three quarters of the 0.0038 is there without any defect, although density ≤ 1/2 is a theorem for period 2.
+  - So what is the table worth on calm patterns alone? All rows with a defect cut out: 116.2 M rows, 7.0 M vertices, **0.00288 / 0.00290** (KKT 2.4·10⁻⁵, 60 000 iterations; after 10 000 it still said 0.0025 / 0.0029).
+    So 76 % of round 22's 0.0038 is there without any defect, although density ≤ 1/2 is a theorem for period 2.
   - That does not make calm memory the only thing missing. The closed table has all of it, is worth 0 on calm patterns, and on all windows still stood between 0.0019 and 0.0037 when it was stopped (KKT 1.8·10⁻³, not converged).
     The splits of rounds 21 to 24 say the same: of the mass that one more column would separate, 48 to 50 % is in the sea, 38 to 39 % next to a mark, 11 to 12 % just before one, and these shares hardly move. Next to a mark that is 0.27 to 0.29 of the
     mass there, in the sea 0.04. Memory is missing in both places, and the split, which goes by mass for the rows it costs, already pays for both (54 to 58 % of what it separates is in the sea).
@@ -5472,3 +5472,18 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **Less memory between the solves.** Under 1 % of the rows have a multiplier, so points now hold (place, value) instead of one number a row (`marked_graph.multipliers` reads both forms); the merge and the split read the letters and targets
   from the file. Control: round 24's split again with the new code gives the table of the old code up to 2 of 19.7 M entries, one step and its mirror image. That is the order of summation: two runs of the *old* program differ in 10 871 of 130 M
   sums, by at most 1.0·10⁻¹⁹, and old against new differ in 9 261, by the same amount. A mass at the threshold (10⁻¹⁵) can fall on either side. Any such table is sound.
+- **Round 24 on all windows**: 1 295.6 M rows, 52.0 M vertices, 308 115 states, 0.0035607 / 0.0035164 (KKT 4.4·10⁻⁵, 8 000 iterations, 22 min). Afterwards 59 of all rows are violated by more than 0.001, the worst by 0.0016 (rounds 21 to 23:
+  0.59, 0.021, 0.032). The first attempt ran out of memory in the trimming: 565 M rows on the card at once, and a count of them takes 8 bytes each. By pieces it goes through. Exponent of value against rows: −0.24 from round 20 to 24, −0.17 for the
+  last step. At that rate the 3.5·10⁹ rows of unit `296` give about 0.003 and **not 0**.
+- Seed of `296` is now round 24 (`runs/marked-grow-seed/seed.npz`, 305 MB; compared with table, graph and point; round 22's is kept as `seed22.npz`).
+- **How to get a point that satisfies every row**: hold eta 4 to 9 % above the optimum. Round 22 (optimum 0.00378) at 0.0041: every one of 948.8 M rows within 6·10⁻⁹ after 1 984 iterations; at 0.00386 (2 %) violated by 1.2·10⁻³ after 11 000.
+  Round 24 (optimum 0.00356) at 0.0038: 2 176 iterations; at 0.0037 (4 %, from the point at 0.0038): 3 584, largest violation 9·10⁻⁹. With `FIX_ETA` the solve now ends as soon as a look finds every row within 10⁻⁷.
+  Unit `296` tries 4, 7 and 12 % in turn (`last_point` in `search/marked_grow.py`).
+- **Integers**: round 22: η = 276047/2²⁶, density ≤ 0.502056710, 948 785 310 rows; round 24 at 0.0038: η = 255912/2²⁶, **density ≤ 0.501906693**, 1 295 634 051 rows (both by `search/marked_work_exact.py positive`).
+  At 0.0037: η = 249201/2²⁶, **density ≤ 0.501856692**, the same rows. The independent check of this one is running; until it says HOLDS the bound to quote is 0.502217874.
+- **The independent checker keeps its steps** (`STORE=1` in `csrc/marked_check.c`). Every pass of the pruning looked up every step in a hash table of 2³¹ places: round 24 (3.06·10⁹ steps) was still in its first round after 28 minutes. Now each step
+  is looked up once and its target and block are kept (8 bytes a step). Round 20 again: the same vertices, steps and lost blocks in each of the three rounds, HOLDS, 8 minutes beside other work instead of 43. The last pass makes every
+  step again from the table and compares it with what was kept. `tests/test_marked_check_store.py`: both paths give the same rounds, the same lost blocks and the same least eta on random weights.
+- **Lean, export `Osc6`**: 57 shards, the main module and the blocks V0, V850, V1699, W0, W64, S0, S12 pass the kernel here (87 to 605 s, up to 18.4 GB).
+- **Calm patterns alone, growing** (`BLOCKS=file` for `marked_graph.prune`: only these blocks may be read): the growth loop on the rows without a defect, from round 22's table, to see how much memory this part needs for 0.
+  (All 94 592 windows have 44 919 whose exchange is a window too; only these occur in period 2.) Running.

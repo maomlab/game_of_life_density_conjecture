@@ -105,8 +105,9 @@ def build(T, wl, out, log2cap=26, count=False):
 
 
 def prune(graph, out):
-    """the graph without the rows that no oscillator reads (csrc/marked_prune.c), with the same table"""
-    r = subprocess.run([binary('marked_prune'), graph, out], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    """the graph without the rows that no oscillator reads (csrc/marked_prune.c), with the same table; env BLOCKS: a file of 2^27 bits by letters << 9 | marks, only these blocks may be read
+    (e.g. those without a mark: what the table is worth on patterns of period 2)"""
+    r = subprocess.run([binary('marked_prune'), graph, out] + ([os.environ['BLOCKS']] if os.environ.get('BLOCKS') else []), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     print(r.stdout, end='', flush=True)
     r.check_returncode()
     for e in ('tab', 'last', 'wl', 'table.npz'):

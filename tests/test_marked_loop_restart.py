@@ -72,13 +72,29 @@ def test_budget_of_hours_over_the_jobs_of_a_chain(tmp_path, monkeypatch):
     assert MW.grow(out, 'all') == asked[-1] and len(asked) == n + 1      # closed: no further round
 
 
-def test_what_the_last_solve_is_asked(tmp_path, monkeypatch):
-    """marked_grow.py with ROWGEN=1: at the value 0 a smaller tolerance, otherwise every row at an eta a little above both values"""
+def test_what_the_last_solves_are_asked(tmp_path, monkeypatch):
+    """marked_grow.py with ROWGEN=1: at the value 0 a smaller tolerance, otherwise every row at an eta a little above both values, with more room until every row holds"""
     import marked_grow as MW
     for f in ('ETA_STOP', 'OVER', 'STEPS_LAST', 'TOL_LAST'):
         monkeypatch.delenv(f, raising=False)
-    p = str(tmp_path / 'p.npz')
+    p, asked = str(tmp_path / 'p.npz'), []
+
+    def run(prog, g, f, **env):
+        asked.append(env)
+        np.savez(f, worst=1e-3 if len(asked) < 2 else 1e-9, n=len(asked))
+    monkeypatch.setattr(MW.MU, 'run', run)
     np.savez(p, eta=1e-9, dual=-1e-7)
-    assert 'FIX_ETA' not in MW.last_solve(p)
+    MW.last_point('g', p, str(tmp_path), str(tmp_path / 'a.npz'))
+    assert len(asked) == 1 and 'FIX_ETA' not in asked[0] and int(np.load(tmp_path / 'a.npz')['n']) == 1
     np.savez(p, eta=0.0040, dual=0.0041)
-    assert 0.0041 < float(MW.last_solve(p)['FIX_ETA']) < 0.0042
+    asked.clear()
+    MW.last_point('g', p, str(tmp_path), str(tmp_path / 'b.npz'))
+    v = [float(x['FIX_ETA']) for x in asked]
+    assert len(v) == 2 and 0.0041 < v[0] < v[1] < 0.0045 and int(np.load(tmp_path / 'b.npz')['n']) == 2      # the first did not settle, the second did, no third
+    # cut off after the first attempt: it is not made again
+    asked.clear()
+    np.savez(tmp_path / 'point0.npz', worst=1e-3)
+    os.remove(tmp_path / 'point1.npz') if os.path.exists(tmp_path / 'point1.npz') else None
+    asked.append(None)
+    MW.last_point('g', p, str(tmp_path), str(tmp_path / 'c.npz'))
+    assert len(asked) == 2 and float(asked[1]['FIX_ETA']) == v[1]

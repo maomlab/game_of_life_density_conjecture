@@ -74,3 +74,13 @@ def test_fixed_eta_on_nearly_tight_rows(problem, tmp_path):   # noqa: F811
     assert pt.eta == v and top < 1e-4, top
     value, left = MW.relax(F, None, pt)
     assert value < v + 1e-3, value
+    # with more room it ends as soon as every row holds, and the value on all rows is eta itself
+    pt, v, n = RG.lift(F, T, str(tmp_path / 'fine.npz'), g), want.dual_obj + 2e-2, []
+    old = MW.round_
+    MW.round_ = lambda *a, **k: n.append(1) or old(*a, **k)
+    try:
+        r, top = RG.solve(F, T, pt, 0.3, [20000] * 6, 12e9, 10 ** 9, 1e-9, looks=4, bad=1e-4, fix=v)
+    finally:
+        MW.round_ = old
+    assert top <= 1e-7 and len(n) < 6, (top, len(n))
+    assert MW.relax(F, None, pt)[0] < v + 1.1e-5             # relax asks for a margin of 1e-5 itself
