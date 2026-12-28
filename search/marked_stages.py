@@ -116,7 +116,23 @@ class Run:
                 iters = min(int(1.5 * iters), longest)
         self.pt.eta = value
         self.save()
+        os.replace(self.state, f'{self.state[:-4]}_{self.k}.npz')      # the end of every stage stays: a bad start of the next one must not cost it
+        os.link(f'{self.state[:-4]}_{self.k}.npz', self.state)
         return value
+
+    def forget_new(self):
+        """back to the start of the stage, as far as its state on disk allows: what is new is 0 again, and eta is the value of the old rows alone"""
+        S, st, pt, t = self.S, self.st, self.pt, self.F.torch
+        new = st.new.numpy()
+        pt.phi[~st.old['phi']], pt.u[new], pt.theta[~st.old['theta']] = 0.0, 0.0, 0.0
+        pt.eta, pt.core = 0.0, np.zeros(S.nv, dtype=bool)
+        h, P, G = st.dense(S, pt)
+        G[:MW.NB][st.new.to(S.dev)] = -1e6
+        h[:] = 0.0
+        pt.eta = 1.003 * S.gain(h, P, G) + 1e-5
+        del h, P, G
+        S.detach()
+        say(f'  what is new in stage {self.k} is 0 again; the old rows alone have the value {pt.eta:.6f}')
 
     def save(self):
         S, pt = self.S, self.pt

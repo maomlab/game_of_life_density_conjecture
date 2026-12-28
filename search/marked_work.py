@@ -596,7 +596,8 @@ def relax(F, stage, pt, drop=0.05, sweeps=200, tol=1e-5):
     h -= drop * ~t.as_tensor(pt.core, device=F.dev)
     all_, was, n = t.ones(F.nv, dtype=t.bool, device=F.dev), pt.eta, 0
     for i in range(12):                                      # silent steps do not pay eta, so on cycles with many of them the first amount is not enough
-        more = 1.003 * F.gain(h.clone(), P, G) + 1e-5
+        more = F.gain(h.clone(), P, G)
+        more += max(0.01 * more, 1e-5, 0.01 * (pt.eta - was) * 2 ** i if i else 0.0)      # too little above the true value it creeps (1 200 sweeps, 2026-12-28)
         G[:NB] -= more
         pt.eta += more
         m, big, left = F.settle(pt, h, P, G, 0.0, sweeps, tol, rest=all_)
