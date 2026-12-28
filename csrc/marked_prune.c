@@ -4,7 +4,8 @@
    Then vertices without a predecessor or a successor go, other blocks lose their last rows, and so on until nothing changes.  A silent step has no block and stays while its ends do.
    The graph is folded by the vertical flip: a row reads its block and the flip of it.
 
-   input: PRE.meta .key .deg .c .dst .blk (csrc/marked_orbits.c); output: the same files of OUT ('-': only count).  usage: marked_prune PRE OUT|- */
+   input: PRE.meta .key .deg .c .dst .blk (csrc/marked_orbits.c); output: the same files of OUT ('-': only count).  usage: marked_prune PRE OUT|- [BLOCKS]
+   BLOCKS (2026-12-28, ROADMAP P.8): 2^27 bits, 1 for the blocks that may occur (search/triple_sat.py: those that exist in the plane), by letters << 9 | marks as in OUT.blk; the others go first. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,7 +30,7 @@ static uint32_t image(uint32_t b, int g) {
     return c;
 }
 int main(int argc, char **argv) {
-    if (argc < 3) { fprintf(stderr, "usage: marked_prune PRE OUT|-\n"); return 2; }
+    if (argc < 3) { fprintf(stderr, "usage: marked_prune PRE OUT|- [BLOCKS]\n"); return 2; }
     const double t0 = now(); int64_t *meta = rd(argv[1], "meta", 16); const int64_t nv = meta[0], ne = meta[1];
     uint64_t *key = rd(argv[1], "key", 8 * nv); uint16_t *deg = rd(argv[1], "deg", 2 * nv); uint8_t *cc = rd(argv[1], "c", ne); uint32_t *dst = rd(argv[1], "dst", 4 * ne), *blk = rd(argv[1], "blk", 4 * nv);
     for (int w = 0; w < (1 << 18); w++) {
@@ -38,6 +39,10 @@ int main(int argc, char **argv) {
     }
     int64_t *off = malloc(8 * (nv + 1)); off[0] = 0; for (int64_t i = 0; i < nv; i++) off[i + 1] = off[i] + deg[i]; if (off[nv] != ne) return 2;
     uint8_t *al = malloc(nv), *in = malloc(nv); READ = malloc(1 << 27); GOOD = malloc(1 << 27); memset(al, 1, nv); memset(GOOD, 1, 1 << 27);
+    if (argc > 3) {
+        FILE *f = fopen(argv[3], "rb"); uint8_t *bits = malloc(1 << 24); if (!f || fread(bits, 1, 1 << 24, f) != 1 << 24) { fprintf(stderr, "cannot read %s\n", argv[3]); return 2; } fclose(f);
+        for (uint32_t b = 0; b < 1u << 27; b++) GOOD[b] = bits[b >> 3] >> (b & 7) & 1; free(bits);
+    }
 #define CODE(i, by) (((blk[i] & 0x3FFFFFFFu) << 3) | (((by) >> 6) & 1) | (OWN[((key[i] >> 50) << 6) | ((by) & 63)] << 1) | (((by) >> 7) << 2))
 #define SILENT(i, by) (((blk[i] >> 30 & 1) && ((by) & 64)) || ((blk[i] >> 31) && ((by) & 128)))
 #define LIVE(i, e) (al[dst[e]] && (SILENT(i, cc[e]) || GOOD[CODE(i, cc[e])]))

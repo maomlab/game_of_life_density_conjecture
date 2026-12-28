@@ -5,7 +5,8 @@ States get new numbers: the start, those with at most 17 entries, then those wit
   StripNAMED<k>   the records, in shards of SHARD_MB;
   StripNAME       the trees over them and the certificate `NAME : MPack`, with the small tests;
   StripNAMES<k>, StripNAMEW<k>, StripNAMEV<k>   blocks of states, of pairs of column letters, of vertices;
-  StripNAMEFinal  the blocks together and the density bound.
+  StripNAMEA<k>   only for all windows: the set contains every window that a pair (x, F(x)) can show (GolDensity/StripMarkedAll.lean);
+  StripNAMEFinal  the blocks together and the density bound; for all windows also `oscillator_density_NAME`, which assumes nothing but a period.
 NAME.manifest.json lists them in the order in which they can be checked.
 
 usage: marked_lean_export.py CERT.exact.npz TABLE.npz SECTOR.npy|all WORK_PREFIX OUTDIR NAME [PART.npz]      env LOG2CAP=26, MAXSW=3000, SHARD_MB=32, SBLOCK, WBLOCK, VBLOCK (numbers a block), PER (theorems a block)"""
@@ -115,7 +116,7 @@ def main():
     cert, table, sector, work, out, name = sys.argv[1:7]
     os.makedirs(out, exist_ok=True)
     Z, T = np.load(cert), np.load(table)
-    tab, silent, scale = T['tab'], (T['last'] >> 20 & 1) == 1, 840
+    tab, silent, scale = T['tab'], (T['last'] >> 20 & 1) == 1, int(E.get('SCALE', '840'))      # 840: images that the certificate leaves open take equal shares; 1 if there are none
     phi, D, eta = Z['PHI'].astype(np.int64), int(Z['D']) * scale, int(Z['eta_num']) * scale
     if len(sys.argv) > 7:
         phi = MC.carried(phi, np.load(sys.argv[7])['tab'], tab)
@@ -231,13 +232,14 @@ end StripRegular
 ''')
     per = int(E.get('PER', '8'))
     files, last = [], {}
-    for tag, test, total, size in (('S', 'fSt', len(tab), int(E.get('SBLOCK', '512'))), ('W', 'fPair', 4096, int(E.get('WBLOCK', '1'))), ('V', 'fVert', nv, int(E.get('VBLOCK', '512')))):
+    whole = [('A', 'fFull', 4096, 8)] if sector == 'all' else []      # nothing is assumed about the windows then
+    for tag, test, total, size in (('S', 'fSt', len(tab), int(E.get('SBLOCK', '512'))), ('W', 'fPair', 4096, int(E.get('WBLOCK', '1'))), ('V', 'fVert', nv, int(E.get('VBLOCK', '512'))), *whole):
         los = list(range(0, total, size))
         for i in range(0, len(los), per):
             m_ = f'{mod}{tag}{i // per}'
             files.append(m_)
             with open(f'{out}/{m_}.lean', 'w') as f:
-                f.write(f'import GolDensity.{mod}\n\n/-! Tests of `{name}` {note}. -/\n\nnamespace StripRegular\n\n')
+                f.write(f'import GolDensity.{mod}\n' + 'import GolDensity.StripMarkedAll\n' * (tag == 'A') + f'\n/-! Tests of `{name}` {note}. -/\n\nnamespace StripRegular\n\n')
                 for lo in los[i:i + per]:
                     f.write(f"set_option maxHeartbeats 0 in\ntheorem {name}_{tag}{lo} : allF {name}.{test} {lo} {min(size, total - lo)} = true := by decide +kernel\n")
                 lo, hi = los[i], min(total, los[i] + per * size)
@@ -246,7 +248,7 @@ end StripRegular
         last[tag] = -(-len(los) // per)
     with open(f'{out}/{mod}Final.lean', 'w') as f:
         f.write(''.join(f'import GolDensity.{x}\n' for x in files) + f'\n/-! The tests of `{name}` together {note}. -/\n\nnamespace StripRegular\n\n')
-        for tag, test, total in (('S', 'fSt', len(tab)), ('W', 'fPair', 4096), ('V', 'fVert', nv)):
+        for tag, test, total, *_ in (('S', 'fSt', len(tab)), ('W', 'fPair', 4096), ('V', 'fVert', nv), *whole):
             f.write(f'theorem {name}_{tag}all : TabCert2.UpTo {name}.{test} {total} := by\n  have h0 : TabCert2.UpTo {name}.{test} 0 := fun _ h => absurd h (Nat.not_lt_zero _)\n')
             for i in range(last[tag]):
                 f.write(f'  have h{i + 1} := {name}_{tag}upTo{i} h{i}\n')
@@ -257,10 +259,19 @@ theorem {name}_density (p : ℕ) (hp : 0 < p) (x : Config) (hx : life^[p] x = x)
     ∀ ε : ℝ, 0 < ε → ∃ n0 : ℕ, ∀ n ≥ n0, ∀ v : ℤ × ℤ, phaseAvgDensity x p v n ≤ 1 / 2 + (({eta} : ℕ) : ℝ) / ({D} : ℕ) / 2 + ε :=
   MPack.density_of_pack {name} (by decide +kernel) (by decide +kernel) {name}_start {name}_Sall
     (fun a ha => List.all_eq_true.mp {name}_next a (List.mem_range.mpr ha)) {name}_Vall {name}_Wall p hp x hx hwin
-
-end StripRegular
 ''')
-    json.dump(dict(shards=sw.names, main=mod, blocks=files, final=mod + 'Final', vertices=nv, letters=len(edge), states=len(tab), windows=int(win.sum()), D=D, eta=eta), open(f'{out}/{mod}.manifest.json', 'w'), indent=1)
+        if whole:
+            f.write(f'''
+/-- **Every oscillator, of any period**, has phase-averaged density eventually at most `1/2 + {eta}/(2·{D})` = {0.5 + eta / D / 2:.12f}. -/
+theorem oscillator_density_{name} (p : ℕ) (hp : 0 < p) (x : Config) (hx : life^[p] x = x) :
+    ∀ ε : ℝ, 0 < ε → ∃ n0 : ℕ, ∀ n ≥ n0, ∀ v : ℤ × ℤ, phaseAvgDensity x p v n ≤ 1 / 2 + (({eta} : ℕ) : ℝ) / ({D} : ℕ) / 2 + ε :=
+  MPack.oscillator_density_of_pack {name} (by decide +kernel) (by decide +kernel) {name}_start {name}_Sall
+    (fun a ha => List.all_eq_true.mp {name}_next a (List.mem_range.mpr ha)) {name}_Vall {name}_Wall {name}_Aall p hp x hx
+''')
+        f.write('\nend StripRegular\n')
+    lib = lambda m_: 'GolDensity.' + m_                       # noqa: E731    shards, pre, blocks, tops, axioms: what a lean-blocks unit reads
+    json.dump(dict(shards=[lib(x) for x in sw.names], pre=['GolDensity.StripMarkedAll', lib(mod)], blocks=[lib(x) for x in files], tops=[lib(mod + 'Final')],
+                   axioms=[f'StripRegular.{name}_density'] + [f'StripRegular.oscillator_density_{name}'] * len(whole), main=mod, final=mod + 'Final', vertices=nv, letters=len(edge), states=len(tab), windows=int(win.sum()), D=D, eta=eta), open(f'{out}/{mod}.manifest.json', 'w'), indent=1)
     say(f'{len(sw.names)} shards, {len(files)} block modules in {out}')
 
 

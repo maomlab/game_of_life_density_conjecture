@@ -61,6 +61,7 @@ static inline int64_t insert(uint64_t key, int *fresh) {
             const int32_t t_ = TAB[64 * (size_t)k_ + et], u_ = TAB[64 * (size_t)q_ + eb]; if (t_ < 0 || u_ < 0) continue; \
             const uint64_t to = (uint64_t)t_ << 25 | (uint32_t)u_; const int64_t w = wb_ + PHI[64 * (size_t)k_ + et] + PHI[64 * (size_t)q_ + eb]; const int64_t bl = x_ | y_ << 9 | z_ << 18; (void)w; (void)bl; __VA_ARGS__ } } } while (0)
 
+static FILE *LOST;                          /* LOST=file in the environment: the blocks that go, with the round (bits 27 up), for search/marked_lean_close.py */
 static uint8_t *AL, *IN, *READ, *GOOD; static int P[8][512];
 #define LIVE(to, bl) (AL[find(to)] && ((bl) < 0 || GOOD[bl]))
 static uint32_t image(uint32_t b, int g) { return (uint32_t)P[g][b & 511] | (uint32_t)P[g][b >> 9 & 511] << 9 | (uint32_t)P[g][b >> 18] << 18; }
@@ -85,6 +86,7 @@ static int64_t prune(const uint64_t *V, uint64_t nv, double t0) {
         for (uint64_t i = 0; i < nv; i++) if (AL[find(V[i])]) EACH(V[i], { if (LIVE(to, bl)) { left++; if (bl >= 0) READ[bl] = 1; } });
 #pragma omp parallel for schedule(dynamic, 65536) reduction(+:lost, have)
         for (uint32_t b = 0; b < 1u << 27; b++) if (READ[b]) { int ok = 1; for (int g = 1; g < 8 && ok; g++) ok = READ[image(b, g)]; if (ok) have++; else { lost++; GOOD[b] = 0; } }
+        if (LOST) { uint32_t b = 0; for (; b < 1u << 27; b++) if (READ[b] && !GOOD[b]) { const uint32_t x = b | (uint32_t)round << 27; fwrite(&x, 4, 1, LOST); } fflush(LOST); }
         fprintf(stderr, "  round %d: %llu vertices, %lld steps on infinite paths; %lld blocks with all images, %lld without go (%.0fs)\n", round, (unsigned long long)na, (long long)left, (long long)have, (long long)lost, now() - t0);
         if (!lost) return left;
     }
@@ -122,7 +124,9 @@ int main(int argc, char **argv) {
         lo = hi;
     }
     fprintf(stderr, "%llu vertices, %lld steps (%.0fs)\n", (unsigned long long)nv, (long long)ne, now() - t0);
+    if (getenv("LOST") && !(LOST = fopen(getenv("LOST"), "wb"))) return 2;
     ne = prune(V, nv, t0);
+    if (LOST) { fclose(LOST); if (atol(argv[3]) == 0) return 3; }          /* no sweeps asked: nothing is shown */
     { uint64_t n = 0; for (uint64_t i = 0; i < nv; i++) if (AL[find(V[i])]) V[n++] = V[i]; nv = n; }
     H = calloc(CAP, 8); if (!H) return 2;
     if (argc > 4) { size_t len; uint64_t *h = rd(argv[4], "", 0, &len); uint64_t hit = 0; for (size_t i = 0; i < len / 16; i++) { const int64_t s = find(h[2 * i]); if (s >= 0) { H[s] = (int64_t)h[2 * i + 1]; hit++; } } fprintf(stderr, "start given for %llu vertices\n", (unsigned long long)hit); free(h); }

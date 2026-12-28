@@ -232,6 +232,11 @@ def weights(win, Z, D, eta, scale):
     c = act(FLIP, c)                                        # the certificate names a block or its flip, for both: the same value
     assert (~given[c] | (val[c] == F)).all(), 'f is not invariant under the flip'
     given[c], val[c] = True, F
+    if 'more' in Z:                                         # weights of blocks that need none here (search/marked_lean_close.py): all images of a block, the sums are tested below
+        c = Z['more'].astype(np.int64)
+        assert not given[c].any() and win[c & 0x3FFFF].all() and win[c >> 9].all()
+        given[c], val[c] = True, Z['more_f'].astype(np.int64) * scale
+        assert given[act(FLIP, c)].all() and (val[act(FLIP, c)] == val[c]).all(), 'f is not invariant under the flip'
     tot, out = np.zeros(len(B), dtype=np.int64), np.zeros(len(B), dtype=np.int64)
     for g in D4:
         b = act(g, B)

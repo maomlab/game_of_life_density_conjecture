@@ -5425,4 +5425,19 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
     the point is not feasible on all rows: it moves unknowns that rows outside read. With theta = 0.3 (a third of the rows) it is, up to 252 rows.
   - Trimming ends on the card with nothing but sources and targets there: a look at 4.47·10⁹ rows takes 100 s instead of 300 s. The tie entries take 12 bytes instead of 24.
 - **Unit `296`** now runs on this solver: main memory limits the table (2.6·10⁹ rows with 120 GB), seed is round 21.
-
+- **The closed table on all windows stays above 0** as far as an unfinished solve tells (4.47·10⁹ rows on the 16 GB card, 285 to 336 M of them at a time): dual objective 0.0032, 0.0033, 0.0037 after 1 000, 2 000 and 4 000 iterations,
+  primal 0.0014, 0.0010, 0.0019, KKT 1.8·10⁻³ at the last. Not converged, and the dual is no bound while its residual is 4·10⁻⁴; but it rises, and the loop has 0.0039 with 0.8·10⁹ rows. Stopped (state kept, `closed/state.npz`).
+  Unit `295` would solve the same programme: **no longer recommended as a way to 0**.
+- **The tie of two generations on wider blocks brings little here.** Set of 7.7 M rows, 12 000 iterations: no wide tie 0.00710 / 0.00713, 3 × 3 0.00709 / 0.00712, 3 × 4 0.00690 / 0.00705. All windows, round 20 (608 M rows, 0.004258 / 0.004235),
+  3 × 4: 0.004205 / 0.004153 after 6 000 iterations. One to two per cent; not taken up.
+- **What the strips do not know about the plane** (`search/triple_sat.py`, `tests/test_triple_sat.py`). A strip only knows that (x, y) and (y, z) are possible as far as nine cells tell. A SAT solver over patches of 7 × (n + 4) cells says what exists:
+  - *Windows*: 87 851 of the 94 592 exist (checked against all 2^16 rings on 400 of them). The list of the 94 592 is sound, a little too large.
+  - *Blocks of three generations*: 16 415 052 exist; 16 598 110 have two windows that do; round 20 reads 18 061 404 with all images. `csrc/marked_prune.c` can start from the blocks that exist: 607.9 → 574.6 M rows, 5.5 %.
+  - *The solution does not live on what does not exist*: 8 000 of 8 000 blocks drawn by the multipliers of round 20 exist, so the value of that table stays. Of 300 strips drawn as walks by the multipliers, 100 % of 5 columns exist, 99 % of 9,
+    95 % of 16, 87 % of 40; those without a defect all exist up to 24 columns.
+  - So single strips are nearly real. What is not real is how they are stacked: two neighbouring strips agree about their common row pair only as far as the states remember. That is memory, hence the size of the table, and not a missing local constraint.
+  - Longer impossible strips cannot be cut either: the two states of a vertex (4 000 at random) both know 2 columns in 66 % of the cases, 3 in 24 %.
+  - Use: 5 % fewer rows. Price: a proof in Lean that 6 741 windows do not exist. Not worth it yet.
+- **Lean form of the new bound.** `GolDensity/StripMarkedAll.lean`: if the set holds every window that a pair (y, F(y)) can show, as far as nine cells tell, a marked certificate bounds the density of *every* oscillator, with no hypothesis about windows
+  (`MPack.oscillator_density_of_pack`; compiles, no `sorry`). The checker takes out blocks that some image shows to be on no infinite path (381 364, then 137 590); the Lean test has no such rule. `search/marked_lean_close.py` gives them weights
+  that sum to 0 over the images and make every cycle through them lose (`tests/test_marked_lean_close.py`: no positive cycle with them, one without).
