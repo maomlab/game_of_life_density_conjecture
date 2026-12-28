@@ -117,9 +117,31 @@ loop `search/marked_loop.py` starts from a small sea with all windows and change
 A merged or split table is a deterministic table like any other, so every round gives a sound programme, and its value on all rows is a bound. No round is a proof before the exact stage.
 
 **The value of a programme and of its point.** The solver stops with rows violated by about 10⁻³. The value of the point on all rows is therefore above the programme's (0.00765 against 0.00675 at
-round 4). A bound needs a long last solve; the rounds in between do not.
+round 4).
+
+**A fixed η for a bound.** A bound needs a point that satisfies every row, not the least η. So the last solve holds η a little above the value and has no objective (`FIX_ETA`, in `marked_lp.py` and
+`marked_rowgen.py`). It starts from the solved point without its multipliers and takes minutes where the minimum took hours. The value on all rows, by value iteration, is what goes to the integers.
 
 **Denominators.** At value 0 the tight equations are solved in integers. They may ask for an odd factor in the denominator (3 for `nd90`); `csrc/tight_solve.cpp` finds it. D is any positive integer
 for the checker and for Lean.
 
 **On a larger card**: `search/marked_grow.py` takes a seed file (table and point), runs the rounds with a budget of hours over a chain of jobs, then the last solve, the integers and the independent check.
+
+## All rows in main memory, the nearly tight ones on the card
+
+Added 2026-12-28 (ROADMAP P.7), `search/marked_rowgen.py`. A row costs 5 bytes in main memory and 14 on the card. Few rows carry a multiplier (about 1 %), so the card gets only a working set:
+
+1. h outside the last working set is set back a little and raised by value iteration on all rows (`Full.settle`). After that a row can stay violated only near a cycle.
+2. Rows with slack below θ are kept if they lie between vertices that have such a row in and one out. This trimming is done in passes over all rows (`Full.near_core`), because before it
+   there are too many of them for the host. θ goes down only if trimming comes to rest above the limit.
+3. The programme is solved on these rows for some thousand iterations. Rows that were in stay in (`Full.also`).
+4. All rows are looked at again: "largest violation" there is the number to watch, not the η of the working set.
+
+The dual value is one of the whole programme (rows left out have multiplier 0). The primal η is a bound only after a look at all rows.
+
+**A bad start needs bounded moves.** φ, u and Θ are read by rows that are not on the card. From a start with violations of 2 the free solve ran away (2, 579, 3 300 from look to look). With `MOVES` they stay
+within 0.02, 0.05, 0.1 of the last point in the first stretches and are free afterwards.
+
+**A start over a table that does not refine the old one** (`search/marked_represent.py`). The closed table is not a splitting of the loop's table, so no state has a parent. Both tables run over the same random
+words, drawn from the multipliers; every state of the new table gets the state of the old one that it is most often seen with, then those of its neighbours, then one with the same last letters. φ, h and the
+multipliers are carried over this map. It is only a start: nothing is claimed about it.

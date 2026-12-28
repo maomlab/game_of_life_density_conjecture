@@ -152,12 +152,13 @@ class MarkedOp(FL.FastOp):
             self.codes = code = np.unique(images(code))
             seen = np.searchsorted(self.prefix, code >> 3) << 3 | (code & 7)
         self.nw = len(code)
-        self.gi, self.gw = t_(seen, torch.int64), torch.arange(self.nw, device=dev)
+        self.gi, self.gw = t_(seen, torch.int32), torch.arange(self.nw, dtype=torch.int32, device=dev)
         x, y, _ = planes(code)
         self.chi = t_(((x >> 7) & 1) + ((y >> 7) & 1) - 1.0, torch.float64)       # column b is column 2 of the block, its middle row bit 7
         nu, (pr, pc, pv), self.missing = self.block_space(code)
         self.nu = nu
-        self.pr, self.pc, self.pv = t_(pr, torch.int64), t_(pc, torch.int64), t_(pv, torch.float64)
+        assert (pv * 8 == np.rint(pv * 8)).all()             # so 32 bits hold them exactly: 12 bytes an entry instead of 24, 8 entries a block
+        self.pr, self.pc, self.pv = t_(pr, torch.int32), t_(pc, torch.int32), t_(pv, torch.float32)
         # phi, as in FastOp
         prep, psgn, pzero = phi_space(tab)
         use = used & ~pzero

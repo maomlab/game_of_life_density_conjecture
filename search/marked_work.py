@@ -285,7 +285,8 @@ class Full:
                 each(q, out, c, d)
 
     def settle(self, pt, h, P, G, drop, sweeps, tol=1e-6, rest=None):
-        """step 1; rest: the vertices that may move, if not all outside the last working set"""
+        """step 1; rest: the vertices that may move, if not all outside the last working set.  The others must not: when all moved, violated cycles raised h unevenly and the rows with multipliers
+        had slack, so they left the working set (2026-12-28)"""
         t = self.torch
         rest = ~t.as_tensor(pt.core, device=self.dev) if rest is None else rest
         h -= drop * rest
@@ -398,10 +399,10 @@ class Full:
                 break
             alive &= out & inn
             m = int(alive.sum())
-            idle, left = m > 0.98 * left, m
+            idle, left = m > 0.995 * left, m
             if cnt[0] <= cap:                                # what is left of them fits on the host
                 collect = True
-            elif idle or i % 12 == 0:
+            elif idle or i % 30 == 0:                        # not earlier: 303 M rows found after 15 passes with theta from 0.05 to 0.034 were 38 M after trimming (2026-12-28)
                 theta *= 0.7
         del out, inn
         e, s, d, sl = (np.concatenate([g[j] for g in got]) for j in range(4))

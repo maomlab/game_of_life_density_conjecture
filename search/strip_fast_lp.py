@@ -196,19 +196,28 @@ class FastOp:
             torch.index_select(x[self.o_p:self.o_u], 0, self.pi, out=P).mul_(self.ps.abs())
         else:
             assert self.lib.phi_expand(len(P), self.ptr(self.code), self.ptr(x[self.o_p:self.o_u]), self.ptr(P)) == 0
-        v = (self.pv.abs() if absval else self.pv) * x[self.o_u:][self.pc]
         f = torch.zeros(self.nw, dtype=torch.float64, device=self.dev)
+        self.tie(f, self.pr, self.pc, x[self.o_u:], absval, inf)
         if inf:
-            f.scatter_reduce_(0, self.pr, v, reduce='amax')
             f = torch.maximum(f, x[0])
         else:
-            f.index_add_(0, self.pr, v)
             f = f + x[0] if absval else f - x[0]
         G = torch.zeros_like(self.gG)
         G[self.gi] = f[self.gw] + const * self.chi
         if self.nt:
             G[self.ng:-8] = x[self.o_t:][self.tat]
         return x[self.o_h:self.o_p], P, G
+
+    def tie(self, out, to, at, x, absval=False, inf=False, step=1 << 24):
+        """out[to] += pv * x[at] over the entries between u and the windows (inf: the largest instead of the sum); by pieces, a marked programme can have 10^8 of them"""
+        for a in range(0, len(to), step):
+            q = slice(a, a + step)
+            v = (self.pv[q].abs() if absval else self.pv[q]) * x[at[q]]
+            if inf:
+                out.scatter_reduce_(0, to[q].long(), v, reduce='amax')
+            else:
+                out.index_add_(0, to[q], v)
+        return out
 
     def window_sums(self):
         return self.torch.zeros(self.nw, dtype=self.torch.float64, device=self.dev).index_add_(0, self.gw, self.gG[self.gi])
@@ -220,7 +229,7 @@ class FastOp:
         if self.np_:
             assert self.lib.phi_contract(self.np_, self.ptr(self.mem), self.ptr(self.gP), self.ptr(g[self.o_p:self.o_u])) == 0
         g[self.o_u:] = 0
-        g[self.o_u:].index_add_(0, self.pc, self.pv * f[self.pr])
+        self.tie(g[self.o_u:], self.pc, self.pr, f)
         if self.nt:                                          # g is 0 there: o_t > o_u
             g[self.o_t:].index_add_(0, self.tat, self.gG[self.ng:-8])
 
@@ -287,16 +296,16 @@ class FastOp:
             self.sweep(STATINF if inf else STATONE, h, P, G, g[self.o_h:self.o_p])
             f = torch.zeros(self.nw, dtype=torch.float64, device=self.dev)
             if inf:
-                f.scatter_reduce_(0, self.gw, self.gG[self.gi], reduce='amax')
+                f.scatter_reduce_(0, self.gw.long(), self.gG[self.gi], reduce='amax')
                 g[self.o_p:self.o_u].scatter_reduce_(0, self.pi.long(), self.gP * self.ps.abs(), reduce='amax')
-                g[self.o_u:].scatter_reduce_(0, self.pc, self.pv.abs() * f[self.pr], reduce='amax')
+                self.tie(g[self.o_u:], self.pc, self.pr, f, True, True)
                 if self.nt:
                     g[self.o_t:].scatter_reduce_(0, self.tat, self.gG[self.ng:-8], reduce='amax')
                 g[0] = f.max()
             else:
                 f.index_add_(0, self.gw, self.gG[self.gi])
                 g[self.o_p:self.o_u].index_add_(0, self.pi, self.gP * self.ps.abs())
-                g[self.o_u:].index_add_(0, self.pc, self.pv.abs() * f[self.pr])
+                self.tie(g[self.o_u:], self.pc, self.pr, f, True)
                 if self.nt:
                     g[self.o_t:].index_add_(0, self.tat, self.gG[self.ng:-8])
                 g[0] = f.sum()
@@ -382,7 +391,7 @@ class FastOp:
     def window_terms(self, y):
         """f(w), the window term of an unscaled point, per window."""
         x = self.torch.as_tensor(y, dtype=self.torch.float64, device=self.dev)
-        return self.torch.zeros(self.nw, dtype=self.torch.float64, device=self.dev).index_add_(0, self.pr, self.pv * x[self.o_u:][self.pc])
+        return self.tie(self.torch.zeros(self.nw, dtype=self.torch.float64, device=self.dev), self.pr, self.pc, x[self.o_u:])
 
 
 def count(b):

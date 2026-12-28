@@ -53,7 +53,10 @@ def lift(F, T, point, graph, steps=8):
 
 def solve(F, T, pt, theta, steps, card, maxrows, tol, drop=0.05, sweeps=40, looks=2, bad=0.02, fix=None, moves=(0,)):
     """the stretches; fix: eta is held there (above the value), no minimum, only a point that satisfies every row; returns the last result of marked_work.round_ and the largest violation on all rows after it"""
-    r, i, top, F.also = None, 0, None, F.torch.zeros(F.N, dtype=F.torch.bool)
+    r, i, top = None, 0, None
+    if F.also is None:
+        F.also = F.torch.zeros(F.N, dtype=F.torch.bool)
+        F.also[F.torch.as_tensor(pt.e)] = True
     if fix is not None:                                      # the multipliers of the minimum are of no use
         pt.eta, pt.omega, pt.e, pt.mu = fix, 1e-3, pt.e[:0], pt.mu[:0]
     while True:
@@ -80,7 +83,7 @@ def solve(F, T, pt, theta, steps, card, maxrows, tol, drop=0.05, sweeps=40, look
         r.rows = None
         F.torch.cuda.empty_cache()
         if E.get('STATE'):
-            pt.save(E['STATE'], look=i)
+            pt.save(E['STATE'], look=i, also=np.packbits(F.also.numpy()))
         i += 1
 
 
@@ -101,7 +104,9 @@ def main():
     graph, out = sys.argv[1:3]
     T, F = ML.load_table(graph), MW.Full(graph)
     if E.get('STATE') and os.path.exists(E['STATE']):
-        pt = MW.Point.load(E['STATE'])
+        pt, Z = MW.Point.load(E['STATE']), np.load(E['STATE'])
+        if 'also' in Z.files:                                # the rows that were in the working set stay in
+            F.also = F.torch.as_tensor(np.unpackbits(Z['also'], count=F.N).astype(bool))
         say(f'going on after {pt.it} iterations, eta {pt.eta:.7f}')
     else:
         pt = lift(F, T, E['WARM'], E['WARM_GRAPH'])
