@@ -2,7 +2,7 @@
 
 usage: marked_loop.py DIR SECTOR.npy|all TABLE.npz ROUNDS      env GROW (0.5), PRUNE=1, MERGE (price, e.g. 0.25: before every split merge states that do not pay; needs PRUNE=1), MOST, MAXROWS (4e7), ETA_STOP (2e-6), GPU_LOCK, and those of marked_lp.py
 To go on from a solved point: DIR/g0.*, g0.table.npz and p0.npz.  TABLE.npz: from marked_sea.py (GRAPH.table.npz).  DIR/g{r}.* the graphs (the last two are kept), g{r}.table.npz the tables, p{r}.npz the points, log.txt.  DIR/stop ends it.
-CKPT_EVERY=seconds: checkpoints of the solves.  main returns the last round that was solved."""
+CKPT_EVERY=seconds: checkpoints of the solves.  ROWGEN=1: solves on the nearly tight rows (search/marked_rowgen.py; its THETA, STEPS, CARD), for tables of which not all rows fit on the card.  main returns the last round that was solved."""
 import fcntl
 import glob
 import os
@@ -81,7 +81,7 @@ def main(D, sector, table, rounds):
                 env['CKPT'] = f'{D}/ckpt{r}.npz'
                 if os.path.exists(env['CKPT']):
                     env = dict(CKPT=env['CKPT'])
-            o = run([f'{HERE}/marked_lp.py', g, p], env, 'start|going on|card')
+            o = run([f'{HERE}/marked_rowgen.py' if r and E.get('ROWGEN', '0') == '1' else f'{HERE}/marked_lp.py', g, p], env, 'start|going on|card|LOOK|all rows|slack <')
             if os.path.exists(f'{D}/ckpt{r}.npz'):
                 os.remove(f'{D}/ckpt{r}.npz')
         ln = [x for x in o.splitlines() if x.startswith('eta =')][-1]

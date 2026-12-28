@@ -395,13 +395,14 @@ class Result:
 
 
 def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=None, omega_min=0.0, it0=0, check_every=64, log=print, log_every=300.0,
-          checkpoint=None, checkpoint_every=1800.0, reflection=1.0, step_margin=0.95, time_limit=None, eps=0.0):
+          checkpoint=None, checkpoint_every=1800.0, reflection=1.0, step_margin=0.95, time_limit=None, eps=0.0, fixed=False):
     """pdhg.solve_operator_halpern, row by row the same iteration.  y0, mu0 unscaled; the result too.
+    fixed: eta stays 0 (the caller has shifted chi): only a point that satisfies every row is asked for, no cost.
     eps > 0: the centre LP at eta = 0, minimize the sum over the rows of max(residual, -eps) (pdhg's row_eps)"""
     torch, lib = op.torch, op.lib
     t0 = time.time()
     op.precondition()
-    n, dev, cost = op.nv, op.dev, 0.0 if eps else 1.0
+    n, dev, cost = op.nv, op.dev, 0.0 if eps or fixed else 1.0
     p = lambda t: ctypes.c_void_p(t.data_ptr())   # noqa: E731
     eta = step_margin / op.norm()
     op.m.fill_(1)

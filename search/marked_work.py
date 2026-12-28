@@ -613,7 +613,8 @@ def relax(F, stage, pt, drop=0.05, sweeps=200, tol=1e-5):
     return pt.eta, big
 
 
-def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage=None, fresh=False, cuts=None):
+def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage=None, fresh=False, cuts=None, keep=False):
+    """steps 1 to 4; cuts: rows (places, sources, targets) that are in whatever their slack; keep: the result has the working set as r.rows, in the same form"""
     asked = theta
     top, theta, e, s, d = choose(F, pt, theta, card, maxrows, drop, sweeps, stage, fresh, cuts)
     if move and stage is not None and not stage.far and theta < asked:      # rows with more slack are left out, so the steps must be smaller too (2026-12-28)
@@ -624,6 +625,7 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
     ids = np.flatnonzero(core)
     num = np.cumsum(core, dtype=np.int64) - 1
     ed = dict(key=F.key[ids], deg=np.bincount(num[s], minlength=len(ids)).astype(np.uint16), c=F.c.numpy()[e], dst=num[d].astype(np.int32), blk=F.blk[ids])
+    rows = (e, s, d) if keep else None
     del num, s, d
     op = ML.MarkedOp(ed, T, whole=True)
     y = np.zeros(op.nv)
@@ -667,7 +669,7 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
     pt.u[ML.images(op.cosets)[1]] = y[op.o_u:op.o_u + op.o_theta]
     pt.theta[op.pairs] = y[op.o_u + op.o_theta:op.o_t]
     k = np.flatnonzero(r.mu > 0)
-    pt.e, pt.mu = e[k], r.mu[k]
+    pt.e, pt.mu, r.rows = e[k], r.mu[k], rows
     say(f'  card: at most {op.torch.cuda.max_memory_allocated(op.dev) / 1e9:.2f} GB; {len(k)} rows with a multiplier; eta {r.primal_obj:.7f}, dual {r.dual_obj:.7f}, KKT {r.kkt:.1e} after {r.iterations} ({pt.it} in all)')
     return top, r
 

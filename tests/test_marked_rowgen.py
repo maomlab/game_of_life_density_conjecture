@@ -1,0 +1,60 @@
+"""The solve on nearly tight rows (search/marked_rowgen.py) on a small graph, against the plain solver and the exact test of its duals."""
+import os
+import sys
+
+import numpy as np
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, 'search'), os.path.join(ROOT, 'tests')]
+torch = pytest.importorskip('torch')
+from test_marked_strips import gpu, problem, window_set   # noqa: E402, F401
+from test_marked_work import setup                        # noqa: E402
+
+
+def solved(op, T, path, iters, **more):
+    import strip_fast_lp as FL
+    r = FL.solve(op, tol=1e-7, max_iter=iters, omega0=1e-2, omega_min=1e-6, log=None, **more)
+    op.save(path, r, T)
+    return r
+
+
+@gpu
+def test_same_value_from_a_rough_point(problem, tmp_path, monkeypatch):   # noqa: F811
+    """from a point after few plain iterations: the value of the plain solver after many, all rows satisfied as well, balanced multipliers, and a file that the plain solver takes up"""
+    import marked_lp as ML
+    import marked_rowgen as RG
+    MW, MG, T, g, F = setup(problem, 'drop', tmp_path)
+    op = ML.MarkedOp(MG.load(g), T, verbose=False)
+    solved(op, T, str(tmp_path / 'rough.npz'), 300)
+    want = solved(op, T, str(tmp_path / 'fine.npz'), 40000)
+    pt = RG.lift(F, T, str(tmp_path / 'rough.npz'), g)
+    r, top = RG.solve(F, T, pt, 0.3, [1000, 2000, 30000], 12e9, 10 ** 9, 1e-7, looks=4, bad=1e-3)
+    assert abs(r.dual_obj - want.dual_obj) < 1e-3 and top < 2e-3, (r.dual_obj, want.dual_obj, top)
+    RG.save(F, T, pt, r, str(tmp_path / 'rg.npz'))
+    Z = np.load(tmp_path / 'rg.npz')
+    deg, dst = F.deg.astype(np.int64), F.dst.numpy() & 0x7FFFFFFF
+    out, inn = np.bincount(np.repeat(np.arange(F.nv), deg), Z['mu'], F.nv), np.bincount(dst, Z['mu'], F.nv)
+    assert np.abs(out - inn).max() < 1e-3
+    y, mu, om = ML.lift(op, T, str(tmp_path / 'rg.npz'), g)      # the same numbers in the columns of the plain operator
+    a, b = op.viol(y)
+    assert b < 2.5e-3, b
+    assert abs(mu.sum() - Z['mu'].sum()) < 1e-3 * mu.sum()
+
+
+@gpu
+def test_fixed_eta_gives_a_feasible_point(problem, tmp_path):   # noqa: F811
+    """FIX_ETA of search/marked_lp.py: a little above the value there is a point that satisfies every row, and the solve finds it"""
+    import marked_lp as ML
+    import strip_fast_lp as FL
+    MW, MG, T, g, F = setup(problem, 'drop', tmp_path)
+    op = ML.MarkedOp(MG.load(g), T, verbose=False)
+    want = solved(op, T, str(tmp_path / 'fine.npz'), 40000)
+    y, mu, om = ML.lift(op, T, str(tmp_path / 'fine.npz'), g)
+    v = want.dual_obj + 2e-3
+    op.chi -= v
+    r = FL.solve(op, tol=1e-9, max_iter=20000, y0=y, omega0=1e-2, omega_min=1e-6, log=None, fixed=True)
+    op.chi += v
+    assert r.y[0] == 0
+    r.y[0] = v
+    assert op.viol(r.y)[1] < 1e-4

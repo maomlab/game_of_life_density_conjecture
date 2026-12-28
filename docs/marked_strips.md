@@ -100,3 +100,26 @@ gains 0.84 a step on some cycles. So the set of windows grows from set 1, about 
 an image is on no endless path go; without this some cycles gain although no oscillator runs along them). Unknowns that no earlier row read are free, and all rows that read
 one of them, or touch a new vertex, are in the working set.
 
+
+## A smaller sea and memory where it pays
+
+Added 2026-12-28 (ROADMAP P.6). The 4.57·10⁹ rows come from the closed period-2 table. Any period-2 table can be the sea: soundness does not ask that its period-2 value is 0. So the
+loop `search/marked_loop.py` starts from a small sea with all windows and changes the table where the solution asks for it. One round:
+
+1. **Merge** (`search/marked_coarsen.py`). Two states with the same steps, the same last letters and the same kind may be made one, whatever they were. The multipliers of
+   merged rows are added; they stay balanced and stay on the same windows. The cost is estimated as mass times the distance of φ from its mean over the family, and a family is merged if that is
+   less than `MERGE` times what the freed rows are worth. A family is left alone if a φ would move by more than `MOST` (states without mass can have any φ, and the carried point would be bad).
+2. **Split** (`search/marked_split.py`). The word of a row pair has the same law in the strip where the pair is on top and in the one where it is below. φ enforces that for a state and
+   the next letter. Where the multipliers break it one step further back (`csrc/marked_defect.c`, silent steps included), the state is split in two, its flip alike, until the rows have grown by `GROW`.
+3. **Prune** (`csrc/marked_prune.c`): blocks of which some image is on no endless path go.
+4. **Lift and solve** (`search/marked_lp.py`, `WARM=`): the last point goes to the new table, multipliers included.
+
+A merged or split table is a deterministic table like any other, so every round gives a sound programme, and its value on all rows is a bound. No round is a proof before the exact stage.
+
+**The value of a programme and of its point.** The solver stops with rows violated by about 10⁻³. The value of the point on all rows is therefore above the programme's (0.00765 against 0.00675 at
+round 4). A bound needs a long last solve; the rounds in between do not.
+
+**Denominators.** At value 0 the tight equations are solved in integers. They may ask for an odd factor in the denominator (3 for `nd90`); `csrc/tight_solve.cpp` finds it. D is any positive integer
+for the checker and for Lean.
+
+**On a larger card**: `search/marked_grow.py` takes a seed file (table and point), runs the rounds with a budget of hours over a chain of jobs, then the last solve, the integers and the independent check.

@@ -12,7 +12,7 @@ So eta >= the value proves density <= 1/2 + eta / 2 for every oscillator whose w
 
 DEFECT=1: the price of a defect.  The unknown lambda: chi - lambda * (own mark) in place of chi, objective lambda + BIGM * eta with eta >= 0 replaced by the free eta of the LP (not built yet).
 
-usage: marked_lp.py GRAPH SAVE.npz        env TOL, MAXIT, LIMIT (seconds), CKPT=file.npz, SEA_CERT= SEA_TABLE=, TIME_WIDTH, WARM=point.npz WARM_GRAPH=prefix [WARM_SEA=table.npz], LOG_EVERY, OMEGA0, OMEGA_MIN"""
+usage: marked_lp.py GRAPH SAVE.npz        env TOL, MAXIT, LIMIT (seconds), CKPT=file.npz, SEA_CERT= SEA_TABLE=, TIME_WIDTH, WARM=point.npz WARM_GRAPH=prefix [WARM_SEA=table.npz], LOG_EVERY, OMEGA0, OMEGA_MIN, FIX_ETA=v (a point that satisfies every row at eta = v)"""
 import ctypes
 import os
 import sys
@@ -464,14 +464,25 @@ def main():
             np.savez(ck + '.tmp.npz', y=y, mu=mu, **{q: info[q] for q in ('iterations', 'omega', 'kkt', 'primal', 'dual')})
             os.replace(ck + '.tmp.npz', ck)
         warm.update(checkpoint=checkpoint, checkpoint_every=float(E('CKPT_EVERY', '1800')))
+    fix = float(E('FIX_ETA')) if E('FIX_ETA') else None       # FIX_ETA=v (above the value): no minimum, only a point that satisfies every row at eta = v, from the warm point without its multipliers
+    if fix is not None:
+        op.chi -= fix
+        if not (ck and os.path.exists(ck)):
+            warm['mu0'] = None
+        warm['fixed'] = True
     res = FL.solve(op, tol=float(E('TOL', '1e-5')), max_iter=int(E('MAXIT', '20000')), omega0=float(E('OMEGA0', '1e-3')), omega_min=float(E('OMEGA_MIN', '3e-5')), log=lambda m: print(m, flush=True), log_every=float(E('LOG_EVERY', '15')),
                    time_limit=float(E('LIMIT', '0')) or None, **warm)
     say(f'card: at most {op.torch.cuda.max_memory_allocated(op.dev) / 1e9:.2f} GB allocated, {op.torch.cuda.max_memory_reserved(op.dev) / 1e9:.2f} GB reserved')
+    if fix is not None:
+        op.chi += fix
+        res.y[0] = res.primal_obj = res.dual_obj = fix        # not the value of the programme: the value of this point is what counts (search/marked_work_exact.py value)
     v = op.viol(res.y)
     op.m.copy_(op.torch.as_tensor(res.mu))
     op.accumulate(FL.ATMU, None)
     M = op.gG[op.gi]
     bad = op.torch.as_tensor((op.codes >> 4) & 1, device=op.dev)      # the mark of the middle cell of column a
+    if fix is not None:
+        M = M + 1e-300                                        # the multipliers may all be 0
     say(f'eta = {res.primal_obj:.7f} (dual {res.dual_obj:.7f}, kkt {res.kkt:.1e}, {res.iterations} iterations); worst violation {v[1]:.1e}; F(F(x)) != x at {float((M * bad).sum() / M.sum()):.5f} of the cells')
     op.save(out, res, T)
 
