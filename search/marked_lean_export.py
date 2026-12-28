@@ -9,7 +9,7 @@ States get new numbers: the start, those with at most 17 entries, then those wit
   StripNAMEFinal  the blocks together and the density bound; for all windows also `oscillator_density_NAME`, which assumes nothing but a period.
 NAME.manifest.json lists them in the order in which they can be checked.
 
-usage: marked_lean_export.py CERT.exact.npz TABLE.npz SECTOR.npy|all WORK_PREFIX OUTDIR NAME [PART.npz]      env LOG2CAP=26, MAXSW=3000, SHARD_MB=32, SBLOCK, WBLOCK, VBLOCK (numbers a block), PER (theorems a block)"""
+usage: marked_lean_export.py CERT.exact.npz TABLE.npz SECTOR.npy|all WORK_PREFIX OUTDIR|- NAME [PART.npz]      env LOG2CAP=26, MAXSW=3000, SHARD_MB=32, SBLOCK, WBLOCK, VBLOCK (numbers a block), PER (theorems a block)"""
 import json
 import os
 import subprocess
@@ -114,7 +114,8 @@ class Windows(Records):
 
 def main():
     cert, table, sector, work, out, name = sys.argv[1:7]
-    os.makedirs(out, exist_ok=True)
+    if out != '-':
+        os.makedirs(out, exist_ok=True)
     Z, T = np.load(cert), np.load(table)
     tab, silent, scale = T['tab'], (T['last'] >> 20 & 1) == 1, int(E.get('SCALE', '840'))      # 840: images that the certificate leaves open take equal shares; 1 if there are none
     phi, D, eta = Z['PHI'].astype(np.int64), int(Z['D']) * scale, int(Z['eta_num']) * scale
@@ -160,6 +161,8 @@ def main():
     if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
         subprocess.run(['gcc', '-O3', '-march=x86-64-v3', '-fopenmp', '-o', exe, src], check=True)
     subprocess.run([exe, work, E.get('LOG2CAP', '26'), E.get('MAXSW', '3000')], check=True)
+    if out == '-':                                           # only the question whether potentials exist
+        return
     key, h, deg = np.fromfile(work + '.vkey', dtype=np.uint64), np.fromfile(work + '.vh', dtype=np.int64), np.fromfile(work + '.vdeg', dtype=np.uint16)
     edge, sil, first = np.fromfile(work + '.vedge', dtype=np.uint64), np.fromfile(work + '.vsil', dtype=np.uint32).reshape(-1, 4), np.fromfile(work + '.vfst', dtype=np.uint32).reshape(1 << 18, 64)
     nv = len(key)

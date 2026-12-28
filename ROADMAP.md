@@ -32,7 +32,7 @@ over the generations of an oscillator, density = 1/2 + mean(χ)/2. A certificate
 |---|---|
 | still lifes, period 3, several families: density ≤ 1/2 | Lean |
 | every oscillator: density ≤ 0.504732072 (`StripRegular.oscillator_density_Osc2`) | Lean, 2026-12-27 |
-| **every oscillator: density ≤ 0.502217874** (marked programme, round 20 of the growth loop) | exact, independent checker, 2026-12-28 (`results/strip-marked-all-r20-exact`); not in Lean |
+| **every oscillator: density ≤ 0.502217874** (marked programme, round 20 of the growth loop) | exact, independent checker, 2026-12-28 (`results/strip-marked-all-r20-exact`); Lean form written, not checked yet (`results/strip-lean-export-Osc6`, units `297`, `298`) |
 | every oscillator: density ≤ 0.502770960 (`Osc5`) | exact, independent checker; Lean form written, its sample (unit `293`) passed: 45 blocks, ≤ 27.3 GB each |
 | period 2: density ≤ 0.501071453 (`StripRegular.period2_density_Bnd5`) | Lean, 2026-12-25 |
 | **period 2: density ≤ 1/2** (`oscillator_density_period2`, from `StripRegular.period2_density_Half`) | **Lean, 2026-12-27** (unit `288`, 5 057 modules, standard axioms, `results/lean-all-Half`); the certificate: η = 0 on all 44 919 windows, 557 951 896 edge orbits |
@@ -137,7 +137,8 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed. Letters as in [A
 | # | task | decides / stop when | status |
 |---|---|---|---|
 | **L.1** | period 2 in Lean: units `288a`–`f`, `288` | the period-2 theorem | ☑ `oscillator_density_period2` (`GolDensity/Period2Half.lean`, 2026-12-27) |
-| L.2 | density ≤ 0.502770960 for every oscillator in Lean: units `293`, `294a`–`h`, `294` | a new bound for every period | ◐ `293` ☑ (1 h 29 min); `294a`–`h` ready to submit |
+| L.2 | density ≤ 0.502770960 for every oscillator in Lean: units `293`, `294a`–`h`, `294` | a new bound for every period | ☒ replaced by L.4, which gives more for less (`293` had passed) |
+| **L.4** | **density ≤ 0.502217874 for every oscillator in Lean**: marked certificate on all windows, no hypothesis about windows (`GolDensity/StripMarkedAll.lean`); weights for the blocks that the checker prunes (`search/marked_lean_close.py`); export `Osc6` | a new bound for every period, and the path that a certificate with η = 0 would take | ◐ exported, final module fits its blocks; units `297`, then `298a`–`h`, then `298` ready |
 | L.3 | checker for every period that folds the vertical flip | half of every later Lean check; before any export above 10⁹ edges | ☐ |
 | **A.1** | time defects on all torus cycles (`DEFECTS=1` of `csrc/cycles.c`) | a density-1/2 cycle with defects refutes the Peierls inequality in time | ◐ none up to 28 cells; 32 later |
 | A.2 | the two-generation value v on cylinders of circumference 7, 8 with a tie on three rows | above 1/2: the third generation is a necessity ([AP] question 9.1) | ☐ |
@@ -173,7 +174,8 @@ Great Lakes `standard` takes at most about 180 GB a node.
 | unit | state | what it gives |
 |---|---|---|
 | `288_lean_all_Half` | done | L.1 |
-| `294a`–`294h`, then `294` | **ready: may be submitted now** (`293` passed), eight parts of about 4 h on 20 cores and 180 GB | L.2 |
+| **`297`, then `298a`–`298h`, then `298`** | **ready: may be submitted now**; 20 cores and 180 GB each. `297` builds the data and a sample; the eight parts take about 2 h each (290 core-hours in all, estimated) | L.4: density ≤ 0.502217874 for every oscillator, in Lean |
+| `294a`–`294h`, `294` | not needed any more (0.502770960, about 640 core-hours) | L.2 |
 | **`296_marked_grow_all`** | **ready: may be submitted now** (queue estimate of 2026-12-28 for `gpu_mig40`: December 31). One card with 40 GB or more, 120 GB of memory, 8 jobs of 4 h that go on where the one before stopped; 20 h of rounds, then the last solve, integers and check by itself. Its input `runs/marked-grow-seed/seed.npz` (now round 21 of the loop on the V100) is read when the first job starts and may be replaced by a later round until then | P.6 on up to 1.9·10⁹ rows (40 GB) or 3.5·10⁹ (H200) |
 | **`295_marked_all_periods`** | **not recommended any more** (2026-12-28: the same programme, solved in part on the V100, looks like 0.003 to 0.004, not 0; `296` gives more). It needs one card with 96 GB or more. Preset: `gpu-rtx6000` (96 GiB, about 85 GB used). H200: `--gpu-partition maom-h200 --gpu-gres gpu:h200` with that cluster's `cluster.env`; it makes its graph itself (5 min), all input is on turbo. 180 GB, chain of 4 h jobs, checkpoints. Build, warm start, cut-off and restart tested on 392 M rows. If the value is at most 5·10⁻⁵ it goes on by itself: exact stage, independent check | P.2: the value of every period on all windows |
 | `292_strip_all_periods_w6` | ready, low priority: a card with 80 GB or more | only a measurement: the 3 × 6 tie on all windows |

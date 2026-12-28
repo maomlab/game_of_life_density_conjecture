@@ -1,0 +1,29 @@
+{
+ "id": "lean-slice-Osc6-5",
+ "kind": "lean-blocks",
+ "why": "(2026-12-28, ROADMAP L.4) Every oscillator: StripRegular.oscillator_density_Osc6, density <= 0.502217874 (eta 297678/2^26); the marked programme on all 94592 windows, round 20 of the growth loop (results/strip-marked-all-r20-exact), in the Lean form of search/marked_lean_export.py: 27 848 450 vertices, 619 715 189 letters, 261 data shards, 1857 block modules. Better than units 293/294 (0.502770960), which this replaces. Part 6 of 8 of the blocks, after unit 297; the parts do not depend on each other. Estimate for all of them: about 290 core-hours, from the 17.3 of results/lean-marked-nd90.",
+ "params": {
+  "manifest": "GolDensity/StripOsc6.manifest.json",
+  "jobs": 20,
+  "threads": 1,
+  "local": true,
+  "omit": [
+   "shards",
+   "pre",
+   "tops",
+   "axioms"
+  ],
+  "blocks_slice": [
+   5,
+   8
+  ],
+  "shuffle": 1
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 20,
+  "mem_gb": 180,
+  "hours": 8,
+  "image": "lean"
+ }
+}

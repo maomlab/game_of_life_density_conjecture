@@ -1,0 +1,8 @@
+Mon Dec 28 13:35:08 EST 2026
+94592 windows, 18966720 blocks, 202130 states by kind [73661  9239 15664 93818  9747     1], D = 67108864, eta = 297678 (49s)
+27848450 vertices, 657114921 steps (19s)
+potentials after 31 sweeps (157s)
+27848450 vertices, 619715189 letters read, 657114921 steps in all (172s)
+27848450 vertices, 619715189 letters read; records of 1152, 4160, 152, 40, 26368 bits (263s)
+261 shards, 1857 block modules in GolDensity (643s)
+Mon Dec 28 13:45:53 EST 2026
