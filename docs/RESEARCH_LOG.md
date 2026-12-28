@@ -5485,5 +5485,14 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   is looked up once and its target and block are kept (8 bytes a step). Round 20 again: the same vertices, steps and lost blocks in each of the three rounds, HOLDS, 8 minutes beside other work instead of 43. The last pass makes every
   step again from the table and compares it with what was kept. `tests/test_marked_check_store.py`: both paths give the same rounds, the same lost blocks and the same least eta on random weights.
 - **Lean, export `Osc6`**: 57 shards, the main module and the blocks V0, V850, V1699, W0, W64, S0, S12 pass the kernel here (87 to 605 s, up to 18.4 GB).
-- **Calm patterns alone, growing** (`BLOCKS=file` for `marked_graph.prune`: only these blocks may be read): the growth loop on the rows without a defect, from round 22's table, to see how much memory this part needs for 0.
-  (All 94 592 windows have 44 919 whose exchange is a window too; only these occur in period 2.) Running.
+- **Calm patterns alone, growing** (P.9; `BLOCKS=file` for `marked_graph.prune`: only these blocks may be read; merge, split, solve as in P.6, from round 22's table and with the 44 919 windows whose exchange is a window too):
+
+  | round | rows without a defect | states of the table | value (primal / dual) | KKT |
+  |---|---|---|---|---|
+  | 0 (round 22) | 116.2 M | 253 867 | 0.00288 / 0.00290 | 2.4·10⁻⁵ |
+  | 1 | 166.4 M | 285 154 | 0.00230 / 0.00232 | 1.6·10⁻⁵ |
+  | 2 | 240.2 M | 325 795 | 0.00185 / 0.00190 | 5.6·10⁻⁵ |
+  | 3 | 331.9 M | 373 898 | 0.00145 / 0.00152 | 7.0·10⁻⁵ |
+
+  The value falls like rows^-0.55 to rows^-0.75, on all patterns only like rows^-0.2 (rounds 20 to 24). So the floor that the calm part sets can be pushed down, at 9 and 13 minutes for rounds 2 and 3 here. It has not closed.
+  These tables still have round 22's memory at defects, and on all windows they are not much larger: 1.33, 1.61 and 1.94·10⁹ rows before trimming and pruning for rounds 1 to 3 (round 24 of the full loop: 1.33·10⁹).
