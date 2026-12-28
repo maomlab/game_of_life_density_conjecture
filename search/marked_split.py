@@ -63,6 +63,10 @@ def main():
     v0 = np.where(useb, vb, va) * np.where(own, 1, 2)
     total = float(v0.sum())
     cand = v0 > 0
+    if 'kind' in Z.files:                                    # marked_sea.drop_table: where memory is missing
+        for q, name in ((3, 'in the sea'), (2, 'between'), (1, 'before a mark'), (0, 'next to a mark')):
+            h = Z['kind'] == q
+            say(f'  states {name}: {int(h.sum())}; mass {one[h[e >> 6]].sum():.4f}, with one more column {np.abs(D[h[to]]).sum():.5f} of the defect, separable {v0[h].sum():.5f}')
     # the class of every context: representatives first, then the flips; contexts without mass go to class 0
     lab = np.zeros(64 * K, dtype=np.uint8)
     lab[e[sel]] = np.where(useb[ts], np.where(xb > EPS, 1, np.where(xb < -EPS, 0, 2)), np.where(xa > EPS, 1, 0))

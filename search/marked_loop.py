@@ -1,7 +1,7 @@
 """The split loop on marked tables (2026-12-27, ROADMAP P.2): solve, split where the dual breaks the flip (marked_split.py), lift, solve, ...
 
-usage: marked_loop.py DIR SECTOR.npy|all TABLE.npz ROUNDS      env GROW (0.5), MAXROWS (4e7), ETA_STOP (2e-6), GPU_LOCK, and those of marked_lp.py
-TABLE.npz: from marked_sea.py (GRAPH.table.npz).  DIR/g{r}.* the graphs (the last two are kept), g{r}.table.npz the tables, p{r}.npz the points, log.txt.  DIR/stop ends it."""
+usage: marked_loop.py DIR SECTOR.npy|all TABLE.npz ROUNDS      env GROW (0.5), PRUNE=1, MAXROWS (4e7), ETA_STOP (2e-6), GPU_LOCK, and those of marked_lp.py
+To go on from a solved point: DIR/g0.*, g0.table.npz and p0.npz.  TABLE.npz: from marked_sea.py (GRAPH.table.npz).  DIR/g{r}.* the graphs (the last two are kept), g{r}.table.npz the tables, p{r}.npz the points, log.txt.  DIR/stop ends it."""
 import fcntl
 import glob
 import os
@@ -45,11 +45,19 @@ def main(D, sector, table, rounds):
             return
         if not os.path.exists(g + '.table.npz'):
             if r:
-                run([f'{HERE}/marked_split.py', f'{D}/g{r - 1}', f'{D}/g{r - 1}.table.npz', f'{D}/p{r - 1}.npz', g + '.table.npz', E.get('GROW', '0.5')], {}, 'defect|separable|splitting|->')
+                run([f'{HERE}/marked_split.py', f'{D}/g{r - 1}', f'{D}/g{r - 1}.table.npz', f'{D}/p{r - 1}.npz', g + '.table.npz', E.get('GROW', '0.5')], {}, 'defect|separable|splitting|states|->')
             else:
                 shutil.copy(table, g + '.table.npz')
         T = dict(np.load(g + '.table.npz'))
-        MG.build(T, wl, g, cap)
+        if E.get('PRUNE', '0') == '1':                       # without the rows that no oscillator reads (csrc/marked_prune.c)
+            if not os.path.exists(g + '.built'):
+                MG.build(T, wl, g + 'u', cap)
+                MG.prune(g + 'u', g)
+                for e in ('c', 'dst', 'key', 'deg', 'blk'):
+                    os.remove(f'{g}u.{e}')
+                open(g + '.built', 'w').close()
+        else:
+            MG.build(T, wl, g, cap)
         ne = int(np.fromfile(g + '.meta', dtype=np.int64)[1])
         if ne > float(E.get('MAXROWS', '4e7')):
             say(f'round {r}: {ne} rows, the end')

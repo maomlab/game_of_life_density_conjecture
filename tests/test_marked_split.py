@@ -1,0 +1,115 @@
+"""Splitting marked tables by the multipliers (csrc/marked_defect.c, search/marked_split.py), with silent steps, and carrying points between tables (search/marked_lp.py lift, strip_joint_table.py)."""
+import os
+import subprocess
+import sys
+
+import numpy as np
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, 'search'), os.path.join(ROOT, 'tests')]
+from test_marked_strips import problem   # noqa: E402, F401
+
+
+def steps(ed, T):
+    """for every row what each pair does, (state, letter) or None if it waits, and where the pairs are in the target: [(top goes to the top half?, weight), ...]"""
+    import marked_graph as MG
+    import strip_sym as SY
+    from gol_density import strips as S
+    TOP, BOT = S._topbot()
+    tb = [SY.flip_pair(int(g)) for g in BOT]
+    w = np.arange(1 << 18)
+    x, y = [(w >> 12) >> s & 7 | ((w >> 6) >> s & 7) << 3 | (w >> s & 7) << 6 for s in (0, 3)]
+    n = np.array([bin(i).count('1') for i in range(512)])[y & ~16]
+    own = ((n == 3) | ((y >> 4 & 1 == 1) & (n == 2))) ^ (x >> 4 & 1 == 1)
+    key, tab, out = [int(k) for k in ed['key']], T['tab'], []
+    src = np.repeat(np.arange(len(key)), ed['deg'])
+    fc = [SY.flip_col(d) for d in range(64)]
+    mk = lambda a, b, k, q: a << 56 | b << 50 | k << 25 | q   # noqa: E731
+    for e, v in enumerate(src):
+        z, c, bits = key[v], int(ed['c'][e]), int(ed['blk'][v]) >> 30
+        a, b, k, q, l = z >> 56, z >> 50 & 63, z >> 25 & 0x1FFFFFF, z & 0x1FFFFFF, c & 63
+        if bits & 1 and c & 64:
+            p, r, to = (k, l), None, (a, b, int(tab[k, l]), q)
+        elif bits & 2 and c & 128:
+            p, r, to = None, (q, l), (a, b, k, int(tab[q, l]))
+        else:
+            o = int(own[a << 12 | b << 6 | l])
+            p, r = (k, int(TOP[l]) | (c >> 6 & 1) << 4 | o << 5), (q, int(tb[l]) | (c >> 7) << 4 | o << 5)
+            to = (b, l, int(tab[p]), int(tab[r]))
+        d = int(ed['dst'][e]) & 0x7FFFFFFF
+        how = [h for h, x_ in ((True, mk(*to)), (False, mk(fc[to[0]], fc[to[1]], to[3], to[2]))) if x_ == key[d]]
+        assert how
+        out.append((int(v), d, p, r, [(h, 1 / len(how)) for h in how]))
+    return out, MG
+
+
+@pytest.mark.parametrize('name', ['words', 'drop'])
+def test_two_step_masses(problem, name, tmp_path):   # noqa: F811
+    """what a pair does after a step, looked up behind the silent steps of the other pair: against a walk through the graph by hand"""
+    T = problem[2][name][0]
+    import marked_graph as MG
+    g = str(tmp_path / 'g')
+    MG.build(T, problem[1], g, 22)
+    ed = MG.load(g)
+    rows, _ = steps(ed, T)
+    mu = np.random.default_rng(3).random(len(rows)).astype(np.float32)
+    mu.tofile(g + '.mu')
+    subprocess.run([MG.binary('marked_defect'), g, g + '.mu', g + '.m'], check=True)
+    ctx, M = np.fromfile(g + '.m.ctx', dtype=np.int64), np.fromfile(g + '.m.m').reshape(-1, 64)
+    out = [[] for _ in ed['key']]
+    for e, r in enumerate(rows):
+        out[r[0]].append(e)
+    total = [float(sum(mu[e] for e in q)) for q in out]
+    memo = {}
+
+    def ahead(v, top):                                       # the next step of this pair from the vertex: its letters with their shares
+        if (v, top) not in memo:
+            d = np.zeros(64)
+            for e in out[v]:
+                _, to, p, r, how = rows[e]
+                me = p if top else r
+                if me is not None:
+                    d[me[1]] += mu[e] / total[v]
+                else:
+                    for same, w in how:
+                        d += w * mu[e] / total[v] * ahead(to, top == same)
+            memo[v, top] = d
+        return memo[v, top]
+    want, waits = np.zeros((64 * len(T['tab']), 64)), 0
+    for e, (v, to, p, r, how) in enumerate(rows):
+        for me, top in ((p, True), (r, False)):
+            if me is None:
+                waits += 1
+                continue
+            for same, w in how:
+                want[me[0] * 64 + me[1]] += w * mu[e] * ahead(to, top == same)
+    assert (waits > 0) == (name == 'drop')
+    got = np.zeros_like(want)
+    got[ctx] = M
+    assert np.abs(got - want).max() < 1e-4 * want.max()
+
+
+def test_joint_table_and_rejections():
+    """the joint table runs both tables at once; the automaton of the rejected words rejects the same words"""
+    import strip_joint_table as JT
+    rng = np.random.default_rng(5)
+
+    def some(n):
+        t = rng.integers(0, n, (n, 16))
+        t[rng.random((n, 16)) < 0.03] = -1
+        return t.astype(np.int32)
+
+    def run(tab, words):
+        s = np.zeros(len(words), dtype=np.int64)
+        for j in range(words.shape[1]):
+            s = np.where(s >= 0, tab[np.maximum(s, 0), words[:, j]], -1)
+        return s
+    A, B, words = some(12), some(7), rng.integers(0, 16, (4000, 9))
+    J, a, b = JT.joint(A, B), run(A, words), run(B, words)
+    j = run(J['tab'], words)
+    assert ((j >= 0) == ((a >= 0) & (b >= 0))).all() and (j >= 0).any() and (j < 0).any()
+    assert (J['fine'][j[j >= 0]] == a[j >= 0]).all() and (J['old'][j[j >= 0]] == b[j >= 0]).all()
+    cls, small = JT.rejections(J['tab'])
+    r = run(small, words)
+    assert ((r >= 0) == (j >= 0)).all() and (cls[j[j >= 0]] == r[j >= 0]).all() and len(small) <= len(J['tab'])

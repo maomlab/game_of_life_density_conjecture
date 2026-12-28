@@ -82,6 +82,8 @@ shows that three letters are too few somewhere.
 | 9 066 (3 987 usable + 3 213) | closed table of the two-generation loop | 30.4 M (without the early step, 4 letters) | −0.000003 (0.000006) |
 | 53 660 (3 987 + **all 49 673**) | the same | 30.9 M | **0 exactly**, checked independently (`results/strip-marked-nd90-exact`) and by the Lean kernel (`results/lean-marked-nd90`) |
 | 55 952 (6 279 + all 49 673) | the closed period-2 table | 520 M | running |
+| all 94 592 | period-2 table of round 21 (value 0.0029 in period 2) | 0.50·10⁹ | 0.0066 / 0.0071; a point of value 0.0113 is **exact and independently checked** (`results/strip-marked-all-r21-exact`): the whole path works on all windows |
+| all 94 592 | round 9 (0.0094 in period 2) | 0.16·10⁹ | 0.0081 / 0.0097 (not converged); start of the loop P.6 |
 | **94 592: the conjecture** | the closed period-2 table | **4.57·10⁹** (211 M vertices, about 85 GB on the card) | unit `295` |
 
 The other values are floating-point solves, not certificates. What is certain so far: the graph and the telescoping (`tests/test_marked_strips.py`, real oscillators
@@ -120,8 +122,12 @@ not, link the two by marks and pair ties, and store vertices instead of rows.**
 5. **The machine.** Regenerated rows, so that one card holds several 10¹⁰.
 
 **Decision taken (2026-12-27).** Marks grown from nothing are worse than two generations (0.0067 at 8.4 M rows on `near90c`, against 0.003). A closed sea with a short
-memory at defects is a different matter: it closes 53 660 windows at once. So the main line is the one LP of section 3a, unit `295`. If its value is 0: exact stage,
-checker, Lean (P.4, P.5). If it is positive: its dual says at which defects memory is missing, and only the 0.13·10⁹ + 2.1·10⁹ rows near defects have to grow.
+memory at defects is a different matter: it closes 53 660 windows at once.
+
+**Decision changed (2026-12-28).** On *all* windows the memory has to be chosen on this problem, not taken over from period 2. Measured: over two period-2 tables whose own values are 0.0049 and 0.0029
+the marked programme has about 0.0073 and 0.0069, so a better sea helps little; half of what one more letter would separate sits at the states next to a mark, which unit `295` leaves at three letters.
+Unit `295` may therefore stop well above 0. A tiny sea (160 M rows on all windows) starts at 0.0096, and the multipliers say where to add memory: 5 % more rows separate 60 to 70 % of the mismatch.
+So the main line is the growth loop P.6: first here on 16 GB, then on a large card from the table found here.
 
 ## 6. Plan
 
@@ -138,7 +144,8 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed. Letters as in [A
 | A.3′ | close period 2 on all windows once more with a definite, total table (base = last letters, no rejected words), or let a rejected word reset the run | the sea for all windows; needs about 10⁹ rows unfolded | ☐ cluster |
 | A.4 | rows of the marked programme on all windows | input for P and Z | ☑ 21.6·10⁹ plain, **4.57·10⁹** when the sea is left before a defect |
 | **P.1** | builder for marked strips of every period: marks, (y, z) allowed, both ties | stop if the short-memory count on `near90` exceeds 5·10⁷ rows | ☑ 0.3–2.9 M |
-| **P.2** | the one LP on all windows (unit `295`); before: value against rows on `near90` (baseline: table of section 3), then `m99` | go on if `near90` closes below 5.5 M rows and `m99` below 2.6·10⁸ (half of today's) | ◐ sets of section 3a close; `295` ready. Second way, for a 16 GB card: a working set of rows and the windows in 12 stages (`search/marked_work.py`, from set 1 of the probes), running |
+| **P.2** | the one LP on all windows (unit `295`); before: value against rows on `near90` (baseline: table of section 3), then `m99` | go on if `near90` closes below 5.5 M rows and `m99` below 2.6·10⁸ (half of today's) | ◐ sets of section 3a close; `295` ready. Second way, for a 16 GB card: a working set of rows and the windows in 12 stages (`search/marked_work.py`): stopped at stage 3 (value 0.0136), a stage takes over an hour |
+| **P.6** | growth loop on all windows (`search/marked_loop.py` with `PRUNE=1`): solve, split the states where the multipliers of the two strips that share a row pair disagree, lift, solve. Silent steps are now handled (`csrc/marked_defect.c`) | a value below 0.0055 on all windows gives a better bound for every oscillator; value against rows tells how many rows 0 needs. If it flattens above 0: decode the fake (P.3) | ◐ running on the V100 from 0.16·10⁹ rows, at most 0.65·10⁹ |
 | P.3 | price λ in the loop; forgetting at marks; free and frozen sea | replaces η as the measure | ☐ |
 | P.4 | soundness of marked certificates with pair ties in Lean | the theorem every later export needs | ◐ `GolDensity/StripMarked.lean`: `density_of_step_bounds`, the density from one inequality a step, for any coupling, any tie and any way of running a table. `GolDensity/StripSilent.lean`: `density_of_silent_table`, the density from a table with silent steps, its rule and one inequality a step. `GolDensity/StripMarkedCert.lean`: `density_of_marked_certificate`, the same with hypotheses about finitely many states, letters and windows only, for any set of windows; `GolDensity/StripMarkedFold.lean`: `density_of_folded_certificate`, one of every two pairs of states stored. `GolDensity/StripMarkedNum.lean`, `GolDensity/StripMarkedCheck.lean`: `density_of_numbered`, the density from finite tests (Booleans) of numbered states, vertices and blocks. `GolDensity/StripMarkedFast.lean`, `GolDensity/StripMarkedPack.lean`: `density_of_pack`, the same from records in big numbers with tests made for the kernel. `search/marked_lean_export.py` + `csrc/marked_lean.c`: the export. **First theorem for every period with a third generation: `Nd90_density`, density ≤ 1/2 for every oscillator whose windows lie in the 53 660 of `nd90`** (257 modules, 17.3 core hours, `results/lean-marked-nd90`, 2026-12-28). Missing: a certificate for all windows; its graph has 45 times as many vertices |
 | P.5 | exact stage and independent checker for marked certificates | first exact certificate with a third generation | ☑ `search/marked_exact.py`, `search/marked_check.py`; **53 660 windows exactly 0, both checks pass** (`results/strip-marked-nd90-exact`) |
@@ -162,9 +169,9 @@ Great Lakes `standard` takes at most about 180 GB a node.
 
 | unit | state | what it gives |
 |---|---|---|
-| `288_lean_all_Half` | running, chain of 4 h jobs | L.1 |
+| `288_lean_all_Half` | done | L.1 |
 | `294a`–`294h`, then `294` | **ready: may be submitted now** (`293` passed), eight parts of about 4 h on 20 cores and 180 GB | L.2 |
-| **`295_marked_all_periods`** | **ready, first priority**: one card with 96 GB or more. Preset: `gpu-rtx6000` (96 GiB, about 85 GB used). H200: `--gpu-partition maom-h200 --gpu-gres gpu:h200` with that cluster's `cluster.env`; it makes its graph itself (5 min), all input is on turbo. 180 GB, chain of 4 h jobs, checkpoints. Build, warm start, cut-off and restart tested on 392 M rows. If the value is at most 5·10⁻⁵ it goes on by itself: exact stage, independent check | P.2: the value of every period on all windows |
+| **`295_marked_all_periods`** | **ready, but wait for P.6** (2026-12-28: it may stop well above 0, see section 5): one card with 96 GB or more. Preset: `gpu-rtx6000` (96 GiB, about 85 GB used). H200: `--gpu-partition maom-h200 --gpu-gres gpu:h200` with that cluster's `cluster.env`; it makes its graph itself (5 min), all input is on turbo. 180 GB, chain of 4 h jobs, checkpoints. Build, warm start, cut-off and restart tested on 392 M rows. If the value is at most 5·10⁻⁵ it goes on by itself: exact stage, independent check | P.2: the value of every period on all windows |
 | `292_strip_all_periods_w6` | ready, low priority: a card with 80 GB or more | only a measurement: the 3 × 6 tie on all windows |
 
 ## 8. Stopped lines
