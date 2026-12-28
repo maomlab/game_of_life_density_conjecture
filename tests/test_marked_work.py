@@ -128,7 +128,7 @@ def test_stages_reach_the_value_of_the_direct_solve(problem, tmp_path, monkeypat
     old, pt, before = F, MW.Point(F.nv, F.K), torch.zeros(MW.NB, dtype=torch.bool)
     for k, wl in enumerate((window_set(problem[0][:3]), problem[1])):
         R.enter(k, planes_mask(wl), before, seen, pt, old)
-        value = R.go(rounds=14, iters=3000, ratio=4.0, move=0.3, goal=1e-3, first=(20.0, 20.0))
+        value = R.go(rounds=14, iters=3000, ratio=4.0, move=0.3, goal=1e-3, first=20.0)
         old, pt, before = R.S, R.pt, R.st.ok.clone()
     print('direct', best.primal_obj, best.dual_obj, 'stages', value)
     assert abs(value - best.primal_obj) < 5e-3

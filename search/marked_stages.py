@@ -8,7 +8,7 @@ taken only if its value is less.  Otherwise the box gets smaller, and the nearly
 The value is also what the point proves in floating point: density <= 1/2 + value / 2 for oscillators with these windows.
 
 usage: marked_stages.py GRAPH STAGES.npz STATE.npz [first point: STATE:GRAPH of marked_work.py]        STAGES.npz: W0, W1, ... masks of windows by x | y << 9, each in the next
-env ROUNDS=12 ITERS=8000 RATIO=16 MOVE=0.02 GOAL=2e-4 (go to the next stage at this value) CARD=15.3e9 STOP=file"""
+env ROUNDS=12 ITERS=8000 RATIO=16 MOVE=0.02 GOAL=4e-3 (go to the next stage at this value) LAST=2e-4 (the goal of the last stage) LONGEST=24000 (iterations of a round) CARD=15.3e9 STOP=file"""
 import gc
 import os
 import sys
@@ -71,22 +71,23 @@ class Run:
             self.clean()
         raise SystemExit('the card is too small')
 
-    def go(self, rounds=12, iters=8000, ratio=16.0, move=0.02, goal=2e-4, first=(3.0, 1.0)):
-        """rounds of one stage; first: slack and box of the unknowns that are new, in the first round.
+    def go(self, rounds=12, iters=8000, ratio=16.0, move=0.02, goal=2e-4, first=1.0, longest=24000):
+        """rounds of one stage; first: the box of the unknowns that are new, in the first round; then it shrinks to that of the others.
         ratio: rows with slack < ratio * move are in the working set.  Measured on stage 2: with a ratio of 4 a step made the value worse, with 10 a tenth of the promised gain was there on all rows, with 16 two thirds."""
         S, st = self.S, self.st
         if int(st.new.sum()):
             st.enter(S, self.pt, 60)
             self.clean()
         value, _ = MW.relax(S, st, self.pt, 0.0)
-        cuts, fresh = None, int(st.new.sum()) > 0
+        cuts, far = None, first if int(st.new.sum()) else 0.0
         for i in range(rounds):
             if value < goal or (self.stop and os.path.exists(self.stop)):
                 break
             theta = min(max(ratio * move, 0.05), 1.0)
-            say(f'round {i}: value {value:.6f}; {iters} iterations, theta {theta:.3f}, move {move:.4f}')
-            w, f = first if fresh else (0.0, 0.0)
-            trial, r = self.solve(self.pt, iters, theta, move, w, f, cuts)
+            far = far if far > move else 0.0
+            say(f'round {i}: value {value:.6f}; {iters} iterations, theta {theta:.3f}, move {move:.4f}, new {far:.3f}')
+            trial, r = self.solve(self.pt, iters, theta, move, max(theta, min(ratio * far, 3.0)) if far else 0.0, far, cuts)
+            far *= 0.4
             new, left = MW.relax(S, st, trial)
             self.clean()
             say(f'STAGE {self.k} round {i}: programme eta {r.primal_obj:.6f} dual {r.dual_obj:.6f} KKT {r.kkt:.1e}; value on its rows {r.value:.6f}, on all rows {new:.6f} (before {value:.6f})')
@@ -94,7 +95,7 @@ class Run:
             if new < value:
                 kept = (value - new) / max(value - r.primal_obj, 1e-9)          # how much of the promised gain is there on all rows
                 move *= 1.6 if kept > 0.6 else 0.6 if kept < 0.2 and not inexact else 1.0
-                self.pt, value, cuts, fresh = trial, new, None, False
+                self.pt, value, cuts = trial, new, None
                 self.save()
             else:
                 cuts = self.near_tight(trial, theta, int(5e7))
@@ -103,7 +104,7 @@ class Run:
                 if not inexact:
                     move *= 0.5
             if inexact:
-                iters = min(int(1.5 * iters), 24000)
+                iters = min(int(1.5 * iters), longest)
         self.pt.eta = value
         self.save()
         return value
@@ -120,7 +121,7 @@ def main():
     W = [Z[f'W{i}'] for i in range(len(Z.files))]
     T, F = ML.load_table(graph), MW.Full(graph)
     R = Run(F, T, state, float(E('CARD', '15.3e9')), E('STOP', ''))
-    opt = dict(rounds=int(E('ROUNDS', '12')), iters=int(E('ITERS', '8000')), ratio=float(E('RATIO', '16')), move=float(E('MOVE', '0.02')), goal=float(E('GOAL', '2e-4')))
+    opt = dict(rounds=int(E('ROUNDS', '12')), iters=int(E('ITERS', '8000')), ratio=float(E('RATIO', '16')), move=float(E('MOVE', '0.02')), goal=float(E('GOAL', '4e-3')), longest=int(E('LONGEST', '24000')))
     if os.path.exists(state):                                # go on with the stage of the state
         k, seen, pt, S = resume(R, state)
         ok = F.torch.as_tensor(np.load(state)['ok'])
@@ -139,6 +140,7 @@ def main():
         old, before = (R.S, R.st.ok.clone()) if R.S is not None else (S, ok)
         R.enter(k + 1, W[k + 1], before, seen, R.pt if R.pt is not None else pt, old)
         k += 1
+        opt['goal'] = float(E('LAST', '2e-4')) if k == len(W) - 1 else opt['goal']
         say(f'STAGE {k} ends with value {R.go(**opt):.6f}')
 
 

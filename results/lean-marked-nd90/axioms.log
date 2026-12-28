@@ -1,0 +1,7 @@
+StripRegular.Nd90_density : ∀ (p : ℕ),
+  0 < p →
+    ∀ (x : Config),
+      life^[p] x = x →
+        (∀ (t : ℕ) (u : ℤ × ℤ), StripRegular.Nd90.num.Win (StripRegular.W3 (life^[t] x) u) = true) →
+          ∀ (ε : ℝ), 0 < ε → ∃ n0, ∀ n ≥ n0, ∀ (v : ℤ × ℤ), phaseAvgDensity x p v n ≤ 1 / 2 + ↑0 / ↑56371445760 / 2 + ε
+'StripRegular.Nd90_density' depends on axioms: [propext, Classical.choice, Quot.sound]
