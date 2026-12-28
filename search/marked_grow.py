@@ -2,14 +2,15 @@
 
   loop    search/marked_loop.py: solve, split the states where the multipliers ask for memory, lift, solve ... until the value is 0 or HOURS are used (with MERGE the rows never quite fill the card);
   last    the last table once more, for MAXIT_LAST iterations; ROWGEN=1: all solves on the nearly tight rows (search/marked_rowgen.py), and if the value is not 0 the last one looks for a point that
-          satisfies every row at an eta OVER (1.2 %) above it, which takes minutes instead of hours;
+          satisfies every row at an eta OVER (4, 7, 12 % in turn) above it, which takes minutes instead of hours;
   finish  search/marked_unit.py: integers and the independent check, for the value 0 or, below BOUND, for the bound that it is.
 Everything is kept when it is done and the solves have checkpoints: a job that is cut off goes on where it was.
 
-usage: marked_grow.py OUT SEED.npz SECTOR.npy|all        env MAXROWS (at most what the card holds, unless ROWGEN=1; main memory needs about 40 bytes a row), HOURS (for the rounds, over all jobs of a chain), ROUNDS (200), GROW, MERGE, MAXIT, MAXIT_LAST=60000, BOUND, and those of marked_loop.py, marked_unit.py
+usage: marked_grow.py OUT SEED.npz SECTOR.npy|all        env TABLE=file (round 1 is this table, grown elsewhere from the seed's, with the map in `old`), MAXROWS (at most what the card holds, unless ROWGEN=1; main memory needs about 40 bytes a row), HOURS (for the rounds, over all jobs of a chain), ROUNDS (200), GROW, MERGE, MAXIT, MAXIT_LAST=60000, BOUND, and those of marked_loop.py, marked_unit.py
 usage: marked_grow.py pack GRAPH POINT.npz SEED.npz        the table and the point of GRAPH (files of a loop: DIR/g7 DIR/p7.npz), small enough for a shared disk"""
 import os
 import re
+import shutil
 import sys
 import time
 import zlib
@@ -47,6 +48,19 @@ def unpack(out, seed, sector):
     assert zlib.crc32(key.tobytes()) == int(S['crc']) and int(np.fromfile(g + '.meta', dtype=np.int64)[1]) == int(S['n']), 'the graph is not that of the seed'
     np.savez(f'{out}/p0.tmp.npz', key=key, mu_at=S['e'], mu_val=S['m'], **{f[2:]: S[f].astype(np.float64) if f[2:] in F4 else S[f] for f in S.files if f.startswith('P_')})
     os.replace(f'{out}/p0.tmp.npz', f'{out}/p0.npz')
+
+
+def put_table(out, table):
+    """a table grown elsewhere (its `old` = the states of the seed's table, search/marked_represent.py) as round 1 of search/marked_loop.py: solved from the seed's point as it is, without the merge
+    that a round begins with; later rounds go on as always"""
+    if os.path.exists(f'{out}/g1.table.npz'):
+        return
+    for f in [f'g0.{e}' for e in ('blk', 'c', 'deg', 'dst', 'key', 'last', 'meta', 'tab', 'wl', 'table.npz')] + ['p0.npz']:
+        to = f'{out}/' + f.replace('0', '0m', 1)             # what the merge would have left
+        if not os.path.exists(to):
+            os.symlink(os.path.abspath(f'{out}/{f}'), to)
+    shutil.copy(table, f'{out}/g1.table.tmp')
+    os.replace(f'{out}/g1.table.tmp', f'{out}/g1.table.npz')
 
 
 def room():
@@ -108,6 +122,8 @@ def main(out, seed, sector):
     os.makedirs(out, exist_ok=True)
     if not os.path.exists(f'{out}/p0.npz'):
         unpack(out, seed, sector)
+    if os.environ.get('TABLE'):
+        put_table(out, os.environ['TABLE'])
     os.environ['PRUNE'] = '1'
     rowgen = os.environ.get('ROWGEN', '0') == '1'
     os.environ['MAXROWS'] = str(min(float('inf') if rowgen else room(), float(os.environ.get('MAXROWS', 'inf'))))

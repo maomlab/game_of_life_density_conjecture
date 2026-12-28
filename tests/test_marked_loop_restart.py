@@ -98,3 +98,48 @@ def test_what_the_last_solves_are_asked(tmp_path, monkeypatch):
     asked.append(None)
     MW.last_point('g', p, str(tmp_path), str(tmp_path / 'c.npz'))
     assert len(asked) == 2 and float(asked[1]['FIX_ETA']) == v[1]
+
+
+def test_a_table_grown_elsewhere_is_round_one(tmp_path, monkeypatch):
+    """marked_grow.py with TABLE: round 1 takes that table and the seed's point without a merge or a split, round 2 merges and splits again"""
+    import marked_grow as MW
+    import marked_loop as ML
+    D, asked = str(tmp_path / 'grow'), []
+    os.makedirs(D)
+    for e in ('blk', 'c', 'deg', 'dst', 'key', 'last', 'tab', 'wl'):
+        open(f'{D}/g0.{e}', 'w').close()
+    np.array([1, 10], dtype=np.int64).tofile(f'{D}/g0.meta')
+    np.savez(f'{D}/g0.table.npz', tab=np.zeros((2, 64)))
+    np.savez(f'{D}/p0.npz', eta=0.01, dual=0.01)
+    np.savez(tmp_path / 'grown.npz', tab=np.zeros((3, 64)), old=np.array([0, 1, 1]))
+    MW.put_table(D, str(tmp_path / 'grown.npz'))
+    MW.put_table(D, str(tmp_path / 'not there.npz'))         # a second job of the chain: nothing to do
+
+    def build(T, wl, g, cap):
+        np.array([1, 10], dtype=np.int64).tofile(g + '.meta')
+
+    class Done:
+        returncode = 0
+
+    def run(cmd, **kw):
+        name = os.path.basename(cmd[1])[:-3]
+        asked.append(name)
+        if name == 'marked_coarsen':
+            np.savez(cmd[6], eta=0.01)
+            np.savez(cmd[5] + '.table.npz', tab=np.zeros((2, 64)))
+        elif name == 'marked_split':
+            np.savez(cmd[5], tab=np.zeros((2, 64)))
+        else:
+            assert os.path.exists(kw['env']['WARM']) and os.path.exists(kw['env']['WARM_GRAPH'] + '.table.npz')
+            asked[-1] += f" {len(np.load(cmd[2] + '.table.npz')['tab'])}"
+            np.savez(cmd[3], eta=0.01, dual=0.01)
+            kw['stdout'].write('eta = 0.01 (dual 0.01)\n')
+        return Done()
+    monkeypatch.setattr(ML.MG, 'window_bits', lambda s: None)
+    monkeypatch.setattr(ML.MG, 'build', build)
+    monkeypatch.setattr(ML.subprocess, 'run', run)
+    for f in ('PRUNE', 'GPU_LOCK', 'ROWGEN'):
+        monkeypatch.delenv(f, raising=False)
+    monkeypatch.setenv('MERGE', '0.25')
+    assert ML.main(D, 'all', f'{D}/g0.table.npz', 2) == 2
+    assert asked == ['marked_lp 3', 'marked_coarsen', 'marked_split', 'marked_lp 2'], asked
