@@ -7,6 +7,7 @@ taken only if its value is less.  Otherwise the box gets smaller, and the nearly
 
 The value is also what the point proves in floating point: density <= 1/2 + value / 2 for oscillators with these windows.
 
+usage: marked_stages.py whole GRAPH STATE.npz [POINT.npz SMALLER_GRAPH OVER.npz]        no stages: all rows of GRAPH, from a point of search/marked_lp.py over a smaller table of the sea
 usage: marked_stages.py GRAPH STAGES.npz STATE.npz [first point: STATE:GRAPH of marked_work.py]        STAGES.npz: W0, W1, ... masks of windows by x | y << 9, each in the next
 env ROUNDS=12 ITERS=8000 RATIO=16 MOVE=0.02 GOAL=4e-3 (go to the next stage at this value) LAST=2e-4 (the goal of the last stage) LONGEST=24000 (iterations of a round) CARD=15.3e9 STOP=file"""
 import gc
@@ -99,6 +100,7 @@ class Run:
             trial, r = self.solve(self.pt, iters, theta, move, 0.0, 0.0, cuts)
             new, left = MW.relax(S, st, trial)
             self.clean()
+            move = min(move, r.move)                         # what the card allowed
             say(f'STAGE {self.k} round {i}: programme eta {r.primal_obj:.6f} dual {r.dual_obj:.6f} KKT {r.kkt:.1e}; value on its rows {r.value:.6f}, on all rows {new:.6f} (before {value:.6f})')
             inexact = r.value - r.primal_obj > 0.5 * (value - r.primal_obj)      # the small programme itself is not solved well enough
             if new < value:
@@ -169,6 +171,42 @@ def main():
         say(f'STAGE {k} ends with value {R.go(**opt):.6f}')
 
 
+class Whole(MW.Stage):
+    """all rows of a graph as one stage in which nothing is new"""
+
+    def __init__(self, F):
+        t = F.torch
+        self.win, self.wide, self.far = np.zeros(1, dtype=bool), 0.0, 0.0
+        self.ok, self.new, self.alive = t.ones(MW.NB, dtype=t.bool), t.zeros(MW.NB, dtype=t.bool), t.ones(F.nv, dtype=t.bool)
+        self.newv = t.zeros(F.nv, dtype=t.bool)
+        self.seen = dict(phi=np.ones(64 * F.K, dtype=bool), theta=np.ones(1 << 18, dtype=bool))
+        self.old = self.seen
+
+
+def from_coarser(F, T, point, graph, over):
+    """the point that search/marked_lp.py saved over a smaller table of the sea, on this graph; over: for every state of this sea its state in that one (search/strip_joint_table.py)"""
+    Z, od, pt = np.load(point), {f: np.fromfile(f'{graph}.{f}', dtype=dt) for f, dt in (('key', np.uint64), ('deg', np.uint16), ('c', np.uint8), ('blk', np.uint32))}, MW.Point(F.nv, F.K)
+    old = ML.state_map(T, ML.load_table(graph), over)
+    im, up, fl = ML.old_vertices(od['key'], F.key, old)
+    assert (im >= 0).all(), f'{int((im < 0).sum())} vertices over none of the smaller graph: do both tables reject the same words?'
+    pt.eta, pt.h, pt.phi, pt.omega, pt.core = float(Z['eta']), Z['h'][im].astype(np.float64), Z['phi'][old].ravel().astype(np.float64), float(Z['omega']), np.ones(F.nv, dtype=bool)
+    pt.u[Z['cosets']] = pt.u[ML.images(Z['cosets'])[1]] = Z['u']
+    pt.theta[Z['pairs']] = Z['theta']
+    pt.e, pt.mu = ML.lift_mu(F.deg, F.first, F.c.numpy(), F.dst.numpy(), im, up, fl, od, Z['mu'])
+    say(f'lifted: eta {pt.eta:.6f}, {len(od["key"])} -> {F.nv} vertices; multipliers on {len(pt.e)} rows, mass {float(pt.mu.sum()):.5f}')
+    return pt
+
+
+def whole(graph, state, *first):
+    """all rows of one graph from a point over a smaller table"""
+    T, F, E = ML.load_table(graph), MW.Full(graph), os.environ.get
+    R = Run(F, T, state, float(E('CARD', '15.3e9')), E('STOP', ''))
+    R.S, R.st, R.k = F, Whole(F), 0
+    R.pt = MW.Point.load(state) if os.path.exists(state) else from_coarser(F, T, first[0], first[1], np.load(first[2])['old'])
+    value = R.go(rounds=int(E('ROUNDS', '40')), iters=int(E('ITERS', '6000')), ratio=float(E('RATIO', '16')), move=float(E('MOVE', '0.012')), goal=float(E('GOAL', '2e-4')), longest=int(E('LONGEST', '12000')))
+    say(f'ends with value {value:.6f}')
+
+
 def resume(R, state):
     """(stage, seen, point, a graph stub with its vertices) of a saved state"""
     Z, pt = np.load(state), MW.Point.load(state)
@@ -184,4 +222,4 @@ def resume(R, state):
 
 
 if __name__ == '__main__':
-    main()
+    whole(*sys.argv[2:]) if sys.argv[1] == 'whole' else main()

@@ -12,7 +12,7 @@ So eta >= the value proves density <= 1/2 + eta / 2 for every oscillator whose w
 
 DEFECT=1: the price of a defect.  The unknown lambda: chi - lambda * (own mark) in place of chi, objective lambda + BIGM * eta with eta >= 0 replaced by the free eta of the LP (not built yet).
 
-usage: marked_lp.py GRAPH SAVE.npz        env TOL, MAXIT, LIMIT (seconds), CKPT=file.npz, SEA_CERT= SEA_TABLE=, TIME_WIDTH, WARM=point.npz WARM_GRAPH=prefix, LOG_EVERY, OMEGA0, OMEGA_MIN"""
+usage: marked_lp.py GRAPH SAVE.npz        env TOL, MAXIT, LIMIT (seconds), CKPT=file.npz, SEA_CERT= SEA_TABLE=, TIME_WIDTH, WARM=point.npz WARM_GRAPH=prefix [WARM_SEA=table.npz], LOG_EVERY, OMEGA0, OMEGA_MIN"""
 import ctypes
 import os
 import sys
@@ -297,41 +297,85 @@ def old_vertices(old_key, key, old):
     return np.where(old_key[at] == np.minimum(x, y), at, -1), y < x, fl
 
 
+def state_map(T, old, sea):
+    """the state of the table `old` under every state of T, both made by marked_sea.drop_table, if the sea's table of T refines that of `old` (sea: the coarser state under every state)"""
+
+    def code(X, s):
+        short, ones = np.zeros(len(X['tab']), dtype=np.int64), np.unique(X['tab'][0])      # words of one and two letters at the start look like others
+        for q, n in ((X['tab'][ones[ones >= 0]], 2), (X['tab'][0], 1)):
+            short[np.unique(q[q >= 0])] = n
+        short[0] = 3
+        return (((np.where(X['sea'] >= 0, s, -1) + 1).astype(np.int64) * 4 + X['kind']) * 16 + X['marks']) * 4096 * 4 + X['word'].astype(np.int64) * 4 + short
+    a, b = code(T, np.asarray(sea)[np.maximum(T['sea'], 0)]), code(old, old['sea'])
+    o = np.argsort(b)
+    assert (np.diff(b[o]) > 0).all(), 'two states of the coarser table look alike'
+    at = o[np.minimum(np.searchsorted(b[o], a), len(b) - 1)]
+    assert (b[at] == a).all(), f'{int((b[at] != a).sum())} states have none under them'
+    return at
+
+
 def lift(op, T, point, graph, steps=8):
     """A solved point of a coarser table (T['old']) on this graph: the unknowns that every row had before, and the multipliers shared among the copies of a row (strip_implicit_lp.lift_mu)."""
     Z, od, ed = np.load(point), MG.load(graph), op.ed
     old = T['old'].astype(np.int64) if len(od['key']) != len(ed['key']) or not np.array_equal(od['key'], ed['key']) else np.arange(len(T['tab']))      # the same graph: go on
     im, up, fl = old_vertices(od['key'], ed['key'], old)
-    assert (im >= 0).all(), 'the graph has vertices over none of the coarser one'
+    if (im < 0).any():                                       # only where the finer table rejects more (search/strip_joint_table.py)
+        say(f'  {int((im < 0).sum())} vertices over none of the coarser graph start at the smallest h')
     y = np.zeros(op.nv)
     y[0] = float(Z['eta'])
-    y[op.o_h:op.o_p] = Z['h'][im]
+    y[op.o_h:op.o_p] = np.where(im >= 0, Z['h'][im], Z['h'].min())
     reps, _, _, _ = op.full
     y[op.o_p:op.o_u] = Z['phi'][old[reps >> 6], reps & 63]
     for o, mine, ids, val in ((op.o_u, op.cosets, Z['cosets'], Z['u']), (op.o_u + op.o_theta, op.pairs, Z['pairs'], Z['theta'])) + (((op.o_t, op.tid, Z['wide_id'], Z['wide']),) if op.nt and 'wide' in Z.files and int(Z['wide_n']) == op.tw else ()):
         at = np.minimum(np.searchsorted(ids, mine), len(ids) - 1)
         y[o:o + len(mine)] = np.where(ids[at] == mine, val[at], 0)
-    # multipliers: P(v, row) = the share of the old row in the outflow of the old vertex, pi = the old outflow shared among its copies and moved along P
-    c = ed['c'].astype(np.int64)
-    deg, dst = ed['deg'].astype(np.int64), ed['dst'].astype(np.int64)
-    src = np.repeat(np.arange(len(deg)), deg)
-    byte = np.where(up[src], fl[c & 63] | ((c >> 6) & 1) << 7 | (c >> 7) << 6, c)
-    osrc = np.repeat(np.arange(len(od['deg'])), od['deg'].astype(np.int64))
-    ok = osrc * 256 + od['c']
-    o = np.argsort(ok, kind='stable')
-    want = im[src] * 256 + byte
-    at = np.minimum(np.searchsorted(ok[o], want), len(ok) - 1)
-    hit = o[at]
-    found = ok[hit] == want
-    assert found.all(), 'a row over none of the coarser graph'
-    mu = np.maximum(Z['mu'], 0).astype(np.float64)
-    out = np.bincount(osrc, mu, len(od['deg']))
-    P = np.where(out[im[src]] > 0, mu[hit] / np.maximum(out[im[src]], 1e-300), 0)
-    copies = np.bincount(im, minlength=len(out))
-    pi = out[im] / copies[im]
+    first = np.concatenate([[0], np.cumsum(ed['deg'], dtype=np.int64)])
+    e, m = lift_mu(ed['deg'], first, ed['c'], ed['dst'], im, up, fl, od, Z['mu'], steps)
+    mu = np.zeros(len(ed['c']), dtype=np.float32)
+    mu[e] = m
+    return y, mu, float(Z['omega'])
+
+
+def places(deg, first, c, v, byte):
+    """the places of the rows (vertex, byte of the letter), -1: there is none"""
+    e, left = np.full(len(v), -1, dtype=np.int64), np.arange(len(v))
+    for j in range(int(deg.max())):                          # the j-th row of the vertex
+        left = left[deg[v[left]] > j]
+        if not len(left):
+            break
+        at = first[v[left]] + j
+        hit = c[at] == byte[left]
+        e[left[hit]] = at[hit]
+        left = left[~hit]
+    return e
+
+
+def lift_mu(deg, first, c, dst, im, up, fl, od, mu, steps=8):
+    """Multipliers of a coarser graph `od` on a finer one: (rows, multipliers).  P(v, row) = the share of the old row in the outflow of the old vertex; pi = the old outflow shared among the
+    copies of the vertex and moved along P.  Only rows with a multiplier are touched.  im, up, fl: old_vertices."""
+    r = np.flatnonzero(mu > 0)
+    osrc = np.searchsorted(np.cumsum(od['deg'], dtype=np.int64), r, side='right')
+    m, byte, nold = mu[r].astype(np.float64), od['c'][r], len(od['deg'])
+    out = np.bincount(osrc, m, nold)
+    known = np.flatnonzero(im >= 0)
+    order = known[np.argsort(im[known], kind='stable')]      # the copies of every old vertex, one after the other
+    copies = np.bincount(im[known], minlength=nold)
+    at = np.concatenate([[0], np.cumsum(copies)])[:-1]
+    n = copies[osrc]
+    k = np.repeat(np.arange(len(r)), n)
+    v = order[at[osrc][k] + np.arange(len(k)) - np.repeat(np.concatenate([[0], np.cumsum(n)])[:-1], n)]
+    b, bits = byte[k].astype(np.int64), od['blk'][osrc].astype(np.int64)
+    silent = ((bits >> 30 & byte >> 6 | bits >> 31 & byte >> 7) & 1 > 0)[k]      # its low bits are the number of the step, not a column
+    b = np.where(up[v], np.where(silent, b & 63, fl[b & 63]) | ((b >> 6) & 1) << 7 | (b >> 7) << 6, b).astype(np.uint8)
+    e = places(deg, first, c, v, b)
+    ok = e >= 0                                              # some copies have lost the row: no infinite path goes on there
+    e, v, P = e[ok], v[ok], (m / out[osrc])[k[ok]]
+    del k, b, ok, silent
+    pi, to = np.where(im >= 0, out[im] / np.maximum(copies[im], 1), 0.0), dst[e] & 0x7FFFFFFF
     for _ in range(steps):
-        pi = np.bincount(dst, pi[src] * P, len(pi))
-    return y, (pi[src] * P).astype(np.float32), float(Z['omega'])
+        pi = np.bincount(to, pi[v] * P, len(im))
+    o = np.argsort(e)
+    return e[o], (pi[v] * P).astype(np.float32)[o]
 
 
 def from_period_two(op, T, cert, tab, sweeps=0, low=0.0):
@@ -399,6 +443,8 @@ def main():
     op = MarkedOp(ed, T, tw=int(E('TIME_WIDTH', '0')))
     warm = {}
     if E('WARM'):                                             # WARM=point.npz WARM_GRAPH=its graph: this table refines that one (T['old'])
+        if E('WARM_SEA'):                                     # WARM_SEA=table.npz: the sea's table with `old`, its states over those of the sea under the other graph (search/strip_joint_table.py)
+            T['old'] = state_map(T, load_table(E('WARM_GRAPH')), np.load(E('WARM_SEA'))['old'])
         y0, mu0, om = lift(op, T, E('WARM'), E('WARM_GRAPH'))
         warm = dict(y0=y0, mu0=mu0)
         v = op.viol(y0)

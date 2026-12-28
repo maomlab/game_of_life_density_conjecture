@@ -543,6 +543,8 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False, c
     else:
         new = None
     top, cnt, e, s, d, sl = F.near(h, P, G, theta, maxrows, new)
+    if len(sl):
+        theta = min(theta, float(sl.max()) + 1e-6)           # fewer were taken if there are too many
     if stage is not None and new is None:
         stage.last = dict(zip(F.CUTS, cnt), top=top)
     del h, P, G
@@ -612,7 +614,11 @@ def relax(F, stage, pt, drop=0.05, sweeps=200, tol=1e-5):
 
 
 def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage=None, fresh=False, cuts=None):
+    asked = theta
     top, theta, e, s, d = choose(F, pt, theta, card, maxrows, drop, sweeps, stage, fresh, cuts)
+    if move and stage is not None and not stage.far and theta < asked:      # rows with more slack are left out, so the steps must be smaller too (2026-12-28)
+        move *= min(1.0, max(0.1, (theta - pt.eta) / (asked - pt.eta)))
+        say(f'  so phi, u and Theta move by at most {move:.4f}')
     core = np.zeros(F.nv, dtype=bool)
     core[s] = True
     ids = np.flatnonzero(core)
@@ -647,7 +653,7 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
     if move:
         op.lib.cols_box(0, None, None)
         op.box = None
-    r.value = value_of(op, y)
+    r.value, r.move = value_of(op, y), move
     step = np.abs(y - old)
     say('  largest change, and at the bound: ' + ', '.join(f'{n} {step[a:b].max():.2e} ({int((step[a:b] > 0.999 * move).sum())})' for n, a, b in (('h', op.o_h, op.o_p), ('phi', op.o_p, op.o_u), ('u', op.o_u, op.o_u + op.o_theta), ('Theta', op.o_u + op.o_theta, op.o_t))))
     pt.eta, pt.h[ids], pt.core, pt.omega, pt.it = float(y[0]), y[op.o_h:op.o_p], core, float(r.omega), pt.it + r.iterations

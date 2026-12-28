@@ -4,11 +4,12 @@
           (then: WHOLE=1 marked_exact.py OUT.part OUT.part.npz OUT.sub    the exact stage on that graph)
   whole   the integers of OUT.sub.exact.npz on the part, the rounded point elsewhere, f rounded so that it sums to 0 over the eight images of every block: every row of the whole graph
           in integers by csrc/marked_bf.c, which finds h itself: OUT.exact.npz.  Before that a pass in floating point says how far off the rows outside the part are.
+  value   the point of search/marked_lp.py (the whole LP on one card) as a state for `positive`: its value, the least eta for which some h makes every row hold, by value iteration on all rows (card).
   positive   when the value need not be 0 (2026-12-28): phi, f and Theta of a state of search/marked_stages.py rounded to integers over D, eta the state's value and a little more, h in
           integers on every row by csrc/marked_bf.c: OUT.exact.npz.  No card, no small programme.
 Only `whole` or `positive`, and the independent search/marked_check.py after it, count as proof.
 
-usage: marked_work_exact.py part|whole|positive GRAPH STATE.npz OUT        env THETA=0.005 CARD MAXROWS SWEEPS THREADS; positive: D=2^26 MORE=3e-6 (added to the value) MAXSW"""
+usage: marked_work_exact.py part|whole|positive GRAPH STATE.npz OUT;  marked_work_exact.py value GRAPH POINT.npz STATE.npz        env THETA=0.005 CARD MAXROWS SWEEPS THREADS; positive: D=2^26 MORE=3e-6 (added to the value) MAXSW"""
 import os
 import subprocess
 import sys
@@ -116,6 +117,20 @@ def whole(graph, out):
     say(f'EXACT eta = 0 / {D}: every one of {N} rows checked in integers')
 
 
+def value(graph, point, state):
+    F, Z = MW.Full(graph), np.load(point)
+    assert np.array_equal(Z['key'], F.key) and 'wide' not in Z.files
+    pt = MW.Point(F.nv, F.K)
+    pt.eta, pt.h, pt.phi, pt.core = float(Z['eta']), Z['h'].astype(np.float64), Z['phi'].ravel().astype(np.float64), np.ones(F.nv, dtype=bool)
+    cos, im = Z['cosets'], ML.images(Z['cosets'])
+    pt.u[cos] = pt.u[im[1]] = Z['u']                         # the same on a block and its flip
+    pt.theta[Z['pairs']] = Z['theta']
+    eta, left = MW.relax(F, None, pt)
+    pt.save(state, key=F.key)
+    say(f'the LP has eta {float(Z["eta"]):.7f} (dual {float(Z["dual"]):.7f}); on all rows the value is {eta:.7f}: density <= {0.5 + eta / 2:.7f} on these windows, in floating point')
+    return eta
+
+
 def positive(graph, state, out):
     T, Z, pt = ML.load_table(graph), np.load(state), MW.Point.load(state)
     key, blk = np.fromfile(graph + '.key', dtype=np.uint64), np.fromfile(graph + '.blk', dtype=np.uint32)
@@ -142,4 +157,4 @@ def positive(graph, state, out):
 
 
 if __name__ == '__main__':
-    {'positive': lambda: positive(*sys.argv[2:5]), 'part': lambda: part(*sys.argv[2:5]), 'whole': lambda: whole(sys.argv[2], sys.argv[4])}[sys.argv[1]]()
+    {'value': lambda: value(*sys.argv[2:5]), 'positive': lambda: positive(*sys.argv[2:5]), 'part': lambda: part(*sys.argv[2:5]), 'whole': lambda: whole(sys.argv[2], sys.argv[4])}[sys.argv[1]]()

@@ -6,7 +6,7 @@
   check   search/marked_check.py, on a graph of its own; the potentials found are only its starting point.
 Every step is kept when it is done, a job that is cut off goes on where it was.
 
-usage: marked_unit.py OUT SEA_TABLE.npz SEA_CERT.npz|- SECTOR.npy|all        env LOG2CAP=29, ETA_STOP=5e-5, CHECK_LOG2CAP=30, and those of marked_lp.py and marked_exact.py"""
+usage: marked_unit.py OUT SEA_TABLE.npz SEA_CERT.npz|- SECTOR.npy|all        env LOG2CAP=29, ETA_STOP=5e-5, BOUND=v (a value above ETA_STOP but below v is made exact too), CHECK_LOG2CAP=30, and those of marked_lp.py and marked_exact.py"""
 import os
 import subprocess
 import sys
@@ -53,6 +53,25 @@ def hint(g, x, out):
     np.stack([np.concatenate([k << 25 | q, m[q] << 25 | m[k]]), np.concatenate([h, h])], axis=1).tofile(out)
 
 
+def bound(out, table, sector, g, p, x):
+    """the value is not 0: its size on all rows, rounded to integers with a little to spare, and checked: density <= 1/2 + eta / 2 on these windows (2026-12-28)"""
+    if float(os.environ.get('BOUND', '0')) <= 0:
+        return print('no exact stage: the value is not near 0 (BOUND=v: go on if it is below v)', flush=True)
+    if not os.path.exists(x + '.state.npz'):
+        run('marked_work_exact.py', 'value', g, p, x + '.state.npz')
+    value = float(np.load(x + '.state.npz')['eta'])
+    if value > float(os.environ['BOUND']):
+        return print(f'no exact stage: the value on all rows, {value:.6f}, is no better than what is known', flush=True)
+    if not os.path.exists(x + '.exact.npz'):
+        run('marked_work_exact.py', 'positive', g, x + '.state.npz', x, MAXSW='20000')
+    if not os.path.exists(x + '.checked'):
+        hint(g, x, x + '.hint')
+        run('marked_check.py', x + '.exact.npz', g + '.table.npz', sector, x + '.w', H0=x + '.hint', LOG2CAP=os.environ.get('CHECK_LOG2CAP', '30'), MAXSW='20000')
+        open(x + '.checked', 'w').close()
+    Z = np.load(x + '.exact.npz')
+    print(f'exact and checked: density <= {0.5 + int(Z["eta_num"]) / int(Z["D"]) / 2:.9f} on {sector}', flush=True)
+
+
 def main():
     out, table, cert, sector = sys.argv[1:5]
     os.makedirs(out, exist_ok=True)
@@ -63,8 +82,7 @@ def main():
     eta, dual = float(Z['eta']), float(Z['dual'])
     print(f'eta = {eta!r} (dual {dual!r}, kkt {float(Z["kkt"]):.1e})', flush=True)
     if max(eta, dual) > float(os.environ.get('ETA_STOP', '5e-5')):
-        print('no exact stage: the value is not near 0', flush=True)
-        return
+        return bound(out, table, sector, g, p, x)
     if not os.path.exists(x + '.exact.npz'):
         run('marked_exact.py', g, p, x)
     if not os.path.exists(x + '.checked'):

@@ -1,0 +1,7 @@
+LP: 499697837 rows (29938218 silent), 30990084 columns (h 19942406, phi 2155609, blocks 8897482 -> u + Theta 8892068, wide tie 0); 0 blocks have an image that no row reads (56s)
+period-2 point: eta 2.85e-03; 5111353 of 7578359 sea vertices are in its graph, 19942406 in all (61s)
+  worst violation 2.19e+00, sum of squares 4.72e+07 (62s)
+card: at most 12.02 GB allocated, 13.55 GB reserved (1441s)
+eta = 0.0063090 (dual 0.0074170, kkt 1.1e-03, 30000 iterations); worst violation 7.1e-03; F(F(x)) != x at 0.02664 of the cells (1442s)
+  halpern it   28160  kkt 1.14e-03  primal 0.006209452  dual 0.007369190  pres 6.4e-02 dres 1.7e-03  eta 1.10e+00 omega 5.97e-05  restarts 13  0.0456s/it  1293s
+  halpern it   29504  kkt 1.11e-03  primal 0.006284551  dual 0.007405033  pres 5.9e-02 dres 1.4e-03  eta 1.10e+00 omega 5.97e-05  restarts 13  0.0455s/it  1355s

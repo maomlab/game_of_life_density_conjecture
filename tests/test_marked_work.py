@@ -140,6 +140,15 @@ def test_stages_reach_the_value_of_the_direct_solve(problem, tmp_path, monkeypat
     import marked_check as MC
     import marked_work_exact as MX
     from gol_density import pairwin
+    # the way without stages: the point that marked_lp.py saves, its value on all rows, the same integers
+    op = ML.MarkedOp(MG.load(g + '_p'), T, verbose=False)
+    op.save(str(tmp_path / 'point.npz'), best, T)
+    del op
+    direct = MX.value(g + '_p', str(tmp_path / 'point.npz'), str(tmp_path / 'direct.npz'))
+    assert best.dual_obj - 1e-3 < direct < best.primal_obj + 0.02
+    MX.positive(g + '_p', str(tmp_path / 'direct.npz'), str(tmp_path / 'direct'))
+    Z = np.load(tmp_path / 'direct.exact.npz')
+    assert direct <= Z['eta_num'] / Z['D'] < direct + 1e-4
     p = str(tmp_path / 'stage')
     R.S.write(p, g)
     MX.positive(p, state, p)
