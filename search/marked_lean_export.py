@@ -1,0 +1,268 @@
+"""Lean form of an exact certificate for strips with a third generation (2026-12-27, ROADMAP P.4): the records of GolDensity/StripMarkedPack.lean (`MPack`) and the modules that check them.
+
+From the certificate, the table and the windows (read as search/marked_check.py reads them) csrc/marked_lean.c makes the vertices that Lean's test asks for, up to the flip, and their potentials.
+States get new numbers: the start, those with at most 17 entries, then those with 64.  Modules, all in OUTDIR:
+  StripNAMED<k>   the records, in shards of SHARD_MB;
+  StripNAME       the trees over them and the certificate `NAME : MPack`, with the small tests;
+  StripNAMES<k>, StripNAMEW<k>, StripNAMEV<k>   blocks of states, of pairs of column letters, of vertices;
+  StripNAMEFinal  the blocks together and the density bound.
+NAME.manifest.json lists them in the order in which they can be checked.
+
+usage: marked_lean_export.py CERT.exact.npz TABLE.npz SECTOR.npy|all WORK_PREFIX OUTDIR NAME [PART.npz]      env LOG2CAP=26, MAXSW=3000, SHARD_MB=32, SBLOCK, WBLOCK, VBLOCK (numbers a block), PER (theorems a block)"""
+import json
+import os
+import subprocess
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import marked_check as MC                  # noqa: E402
+import strip_lean_export3 as X3            # noqa: E402
+
+E = os.environ
+say, ROOT = MC.say, MC.ROOT
+X3.CHUNK_BITS = int(E.get('CHUNK_BITS', '20480'))
+NENT = 17                                  # entries of a short state record
+
+
+def renumber(tab, kind, silent):
+    """kinds of the Lean form, and the new order of the states"""
+    kind = kind.astype(np.int64).copy()
+    leads = np.where(tab >= 0, kind[np.maximum(tab, 0)], 1)
+    kind[(kind == 0) & (tab[:, 16:] < 0).all(1) & (leads == 1).all(1) & (np.arange(len(tab)) > 0)] = 4
+    kind[0] = 5
+    assert not (tab == 0).any() and ((kind == 2) | (kind == 3))[silent].all() and not silent[(kind != 2) & (kind != 3)].any()
+    n = (tab >= 0).sum(1)
+    want = np.array([64, 48, 2, 17, 16, 16])
+    assert (n == want[kind]).all(), 'a state of its kind does not have all its entries'
+    order = np.concatenate([[0], 1 + np.flatnonzero(np.isin(kind[1:], [2, 3, 4])), np.flatnonzero(np.isin(kind, [0, 1]))])
+    assert len(order) == len(tab)
+    return kind, order
+
+
+class Records(X3.Table):
+    """a table of records whose fields are given as matrices (records x fields of one width)"""
+
+    def __init__(self, name, parts, cb=None):
+        self.name, self.parts, self.n = name, parts, len(parts[0][0])
+        self.W = sum(a.shape[1] * w for a, w in parts)
+        for a, w in parts:
+            assert int(a.min()) >= 0 and int(a.max()) < 1 << w, (name, w)
+        self.cb = max(0, (max(1, X3.CHUNK_BITS // self.W)).bit_length() - 1) if cb is None else cb
+        self.shape()
+
+    def shape(self):
+        self.nch = max(1, -(-self.n // (1 << self.cb)))
+        self.bits = (self.nch - 1).bit_length()
+        self.M = 1 << max(self.bits - 1, 0)
+
+    def rows(self, lo, hi):
+        out = []
+        for a, w in self.parts:
+            x = a[lo:hi].astype(np.uint64)
+            out.append(((x[:, :, None] >> np.arange(w, dtype=np.uint64)) & np.uint64(1)).astype(np.uint8).reshape(hi - lo, -1))
+        return np.concatenate(out, axis=1)
+
+    def chunks(self):
+        s = 1 << self.cb
+        batch = max(1, (1 << 24) // (s * self.W))
+        for c0 in range(0, self.nch, batch):
+            c1 = min(self.nch, c0 + batch)
+            bits = self.rows(c0 * s, min(self.n, c1 * s))
+            pad = (c1 - c0) * s - len(bits)
+            if pad:
+                bits = np.concatenate([bits, np.zeros((pad, self.W), dtype=np.uint8)])
+            for i, r in enumerate(np.packbits(bits.reshape(c1 - c0, -1), axis=1, bitorder='little')):
+                yield c0 + i, int.from_bytes(r.tobytes(), 'little')
+
+    def read(self, i):
+        """the record i, as a Lean term"""
+        return f'NTree.rfld ({self.name}.rwalk {self.M} (Nat.shiftRight {i} {self.cb})) (Nat.mul (Nat.mod {i} {1 << self.cb}) {self.W}) {self.W}'
+
+
+def in_chunks(n):
+    """places for lists of n[i] records, in order, none of them across the border of a chunk of 2^cb: places, their number, cb"""
+    cb = max(9, (int(n.max()) - 1).bit_length())
+    cum = np.concatenate([[0], np.cumsum(n)])
+    off, i, c = np.empty(len(n), dtype=np.int64), 0, 0
+    while i < len(n):
+        j = int(np.searchsorted(cum, cum[i] + (1 << cb), side='right')) - 1
+        off[i:j] = cum[i:j] - cum[i] + (c << cb)
+        i, c = j, c + 1
+    return off, int(off[-1] + n[-1]), cb
+
+
+class Windows(Records):
+    """one chunk for every window of the set, none for the others"""
+
+    def __init__(self, name, win, pay, first):
+        self.name, self.win, self.pay, self.first, self.cb, self.n = name, win, pay, first, 0, 1 << 18
+        self.shape()
+
+    def chunks(self):
+        for w in range(1 << 18):
+            x = 0
+            if self.win[w]:
+                p = self.pay[w].astype('<u8').view(np.uint8).reshape(512, 8)
+                assert not p[:, 6:].any()
+                f = ((self.first[w].astype(np.uint64)[:, None] >> np.arange(28, dtype=np.uint64)) & np.uint64(1)).astype(np.uint8).ravel()
+                x = int.from_bytes(p[:, :6].tobytes(), 'little') | int.from_bytes(np.packbits(f, bitorder='little').tobytes(), 'little') << 24576
+            yield w, x
+
+
+def main():
+    cert, table, sector, work, out, name = sys.argv[1:7]
+    os.makedirs(out, exist_ok=True)
+    Z, T = np.load(cert), np.load(table)
+    tab, silent, scale = T['tab'], (T['last'] >> 20 & 1) == 1, 840
+    phi, D, eta = Z['PHI'].astype(np.int64), int(Z['D']) * scale, int(Z['eta_num']) * scale
+    if len(sys.argv) > 7:
+        phi = MC.carried(phi, np.load(sys.argv[7])['tab'], tab)
+    assert eta >= 0
+    win = MC.read_windows(sector)                            # by x | y << 9
+    kind, order = renumber(tab, T['kind'], silent)
+    flip = MC.check_flip(tab, silent, T['kind'], phi)
+    assert (flip >= 0).all(), 'states that no word reaches'
+    inf = MC.letters_behind(tab, silent)
+    wt, n, _ = MC.weights(win, Z, int(Z['D']), int(Z['eta_num']), scale)
+    say(f'{int(win.sum())} windows, {n} blocks, {len(tab)} states by kind {np.bincount(kind)}, D = {D}, eta = {eta}')
+
+    # the same in the numbers of the Lean form
+    new = np.empty(len(tab), dtype=np.int64)
+    new[order] = np.arange(len(tab))
+    tab = np.where(tab >= 0, new[np.maximum(tab, 0)], -1)[order]
+    kind, inf, phi, flip = kind[order], inf[order], phi[order] * scale, new[flip[order]]
+    w = np.arange(1 << 18)
+    a, b, c = w >> 12, w >> 6 & 63, w & 63
+    code = (a & 7) | (b & 7) << 3 | (c & 7) << 6 | ((a >> 3) | (b >> 3) << 3 | (c >> 3) << 6) << 9
+    has = win[code]
+    masks = (has.reshape(4096, 64).astype(np.uint64) << np.arange(64, dtype=np.uint64)).sum(axis=1, dtype=np.uint64)
+    m = np.arange(512)
+    pay = np.zeros((1 << 18, 512), dtype=np.int64)
+    pay[has] = wt[code[has][:, None] | ((code[has] & 511)[:, None] ^ m) << 18]
+    mid = lambda r: (code >> (1 + 3 * r) & 1) + (code >> (10 + 3 * r) & 1) - 1       # noqa: E731    excess of the middle cell of column r
+    pay[has] += D * (mid(1) - mid(2))[has][:, None]          # the certificate counts the cell of the newest column, the Lean form that of the middle one: a change of the potentials only
+    good = np.zeros((1 << 18, 512), dtype=bool)              # is the second window in the set
+    good[has] = win[(code[has] >> 9)[:, None] | ((code[has] & 511)[:, None] ^ m) << 9]
+    tie = np.zeros(1 << 18, dtype=np.int64)
+    p = Z['pairs'].astype(np.int64)
+    for g in MC.D4:
+        tie[g[p & 511] | g[p >> 9] << 9] = Z['theta'].astype(np.int64) * scale
+    tie = np.where(win, tie, 0)
+    tie -= tie.min()
+    tie = np.where(has, tie[code], 0)
+
+    np.concatenate([np.array([len(tab)], dtype=np.int32), tab.astype(np.int32).ravel()]).tofile(work + '.ltab')
+    kind.astype(np.uint8).tofile(work + '.lkind'), inf.astype(np.int32).tofile(work + '.linf'), masks.tofile(work + '.lwm'), pay.tofile(work + '.lpay'), phi.tofile(work + '.lphi')
+    exe, src = os.path.join(ROOT, 'bin', 'marked_lean'), os.path.join(ROOT, 'csrc', 'marked_lean.c')
+    if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
+        subprocess.run(['gcc', '-O3', '-march=x86-64-v3', '-fopenmp', '-o', exe, src], check=True)
+    subprocess.run([exe, work, E.get('LOG2CAP', '26'), E.get('MAXSW', '3000')], check=True)
+    key, h, deg = np.fromfile(work + '.vkey', dtype=np.uint64), np.fromfile(work + '.vh', dtype=np.int64), np.fromfile(work + '.vdeg', dtype=np.uint16)
+    edge, sil, first = np.fromfile(work + '.vedge', dtype=np.uint64), np.fromfile(work + '.vsil', dtype=np.uint32).reshape(-1, 4), np.fromfile(work + '.vfst', dtype=np.uint32).reshape(1 << 18, 64)
+    nv = len(key)
+
+    # the records
+    ent = np.where(tab >= 0, tab, 0).astype(np.uint64) | (np.where(tab >= 0, phi, 0) + (1 << 39)).astype(np.uint64) << np.uint64(24)
+    assert np.abs(phi).max() < 1 << 39 and len(tab) < 1 << 24
+    ent = np.where(tab >= 0, ent, np.uint64(0))
+    head = [(np.stack([flip], 1), 24), (np.stack([kind], 1), 8), (np.stack([inf], 1), 32)]
+    ka = int(np.isin(kind, [2, 3, 4, 5]).sum())
+    assert np.isin(kind[:ka], [2, 3, 4, 5]).all()
+    short = ent[:ka, :NENT].copy()
+    short[kind[:ka] == 3, 16] = ent[:ka][kind[:ka] == 3, 48]
+    k2 = kind[:ka] == 2
+    short[k2] = 0
+    short[k2, 0], short[k2, 1] = ent[:ka][k2, 51], ent[:ka][k2, 60]
+    SA = Records(name + 'SA', [(x[:ka], v) for x, v in head] + [(short, 64)])
+    SB = Records(name + 'SB', [(x[ka:], v) for x, v in head] + [(ent[ka:], 64)])
+    n = deg.astype(np.int64) + 4
+    off, total, cb = in_chunks(n)
+    assert np.abs(h).max() < 1 << 47 and total < 1 << 40
+    V = Records(name + 'V', [(np.stack([key >> np.uint64(25), key & np.uint64(0x1FFFFFF)], 1), 24), ((h + (1 << 47))[:, None], 48), (off[:, None], 40), (deg[:, None], 16)])
+    e = np.zeros(total, dtype=np.uint64)
+    for j in range(4):
+        e[off + n - 4 + j] = sil[:, j].astype(np.uint64) << np.uint64(12)
+    deg = n - 4
+    e[np.repeat(off - np.concatenate([[0], np.cumsum(deg)[:-1]]), deg) + np.arange(len(edge))] = edge
+    EE = Records(name + 'E', [(e[:, None], 40)], cb)
+    q = np.where(good, pay + eta + (1 << 47), 0)
+    assert q.min() >= 0 and q.max() < 1 << 48 and tie.max() < 1 << 45
+    B = Windows(name + 'B', has, q, first)
+    TT = Records(name + 'T', [(tie[:, None], 48)])
+    say(f'{nv} vertices, {len(edge)} letters read; records of {SA.W}, {SB.W}, {V.W}, 40, 26368 bits')
+
+    mod, note = f'Strip{name}', f'(generated by `search/marked_lean_export.py`, do not edit)'
+    sw = X3.ShardWriter(out, mod)
+    roots = [X3.emit_table(t, sw) for t in (SA, SB, V, EE, B, TT)]
+    sw.close()
+    allw = sum(int(v) << 64 * i for i, v in enumerate(masks))
+    nxt = 0
+    for i, v in enumerate(masks):
+        o = 0
+        for z in range(8):
+            o |= int(v) >> 8 * z & 255
+        nxt |= sum(255 << 8 * j for j in range(8) if o >> j & 1) << 64 * i
+    with open(f'{out}/{mod}.lean', 'w') as f:
+        f.write(''.join(f'import GolDensity.{s}\n' for s in sw.names) + 'import GolDensity.StripMarkedPack\n')
+        f.write(f'\n/-!\n# Marked certificate `{name}` {note}\n\n{int(win.sum())} windows; {len(tab)} states, {nv} vertices, {len(edge)} letters read, eta = {eta} / {D}.\n-/\n\nnamespace StripRegular\n\n' + ''.join(roots))
+        f.write(f'''
+noncomputable def {name} : MPack where
+  K := {len(tab)}
+  D := {D}
+  eta := {eta}
+  nv := {nv}
+  S := fun k => bif Nat.blt k {ka} then {SA.read('k')} else {SB.read(f'(Nat.sub k {ka})')}
+  V := fun i => {V.read('i')}
+  E := fun n => Nat.shiftRight ({EE.name}.rwalk {EE.M} (Nat.shiftRight n {EE.cb})) (Nat.mul (Nat.mod n {1 << EE.cb}) 40)
+  W := 0x{allw:x}
+  X := 0x{nxt:x}
+  B := fun w => {name}B.rwalk {B.M} w
+  T := fun w => {TT.read('w')}
+
+set_option maxHeartbeats 0 in
+theorem {name}_start : {name}.num.startOK = true := by decide +kernel
+
+set_option maxHeartbeats 0 in
+theorem {name}_next : (List.range 64).all {name}.fNext = true := by decide +kernel
+
+end StripRegular
+''')
+    per = int(E.get('PER', '8'))
+    files, last = [], {}
+    for tag, test, total, size in (('S', 'fSt', len(tab), int(E.get('SBLOCK', '512'))), ('W', 'fPair', 4096, int(E.get('WBLOCK', '1'))), ('V', 'fVert', nv, int(E.get('VBLOCK', '512')))):
+        los = list(range(0, total, size))
+        for i in range(0, len(los), per):
+            m_ = f'{mod}{tag}{i // per}'
+            files.append(m_)
+            with open(f'{out}/{m_}.lean', 'w') as f:
+                f.write(f'import GolDensity.{mod}\n\n/-! Tests of `{name}` {note}. -/\n\nnamespace StripRegular\n\n')
+                for lo in los[i:i + per]:
+                    f.write(f"set_option maxHeartbeats 0 in\ntheorem {name}_{tag}{lo} : allF {name}.{test} {lo} {min(size, total - lo)} = true := by decide +kernel\n")
+                lo, hi = los[i], min(total, los[i] + per * size)
+                f.write(f'\ntheorem {name}_{tag}upTo{i // per} (h : TabCert2.UpTo {name}.{test} {lo}) : TabCert2.UpTo {name}.{test} {hi} :=\n  ' +
+                        ''.join('upTo_allF (' for _ in los[i:i + per]) + 'h' + ''.join(f') {name}_{tag}{lo}' for lo in los[i:i + per]) + '\n\nend StripRegular\n')
+        last[tag] = -(-len(los) // per)
+    with open(f'{out}/{mod}Final.lean', 'w') as f:
+        f.write(''.join(f'import GolDensity.{x}\n' for x in files) + f'\n/-! The tests of `{name}` together {note}. -/\n\nnamespace StripRegular\n\n')
+        for tag, test, total in (('S', 'fSt', len(tab)), ('W', 'fPair', 4096), ('V', 'fVert', nv)):
+            f.write(f'theorem {name}_{tag}all : TabCert2.UpTo {name}.{test} {total} := by\n  have h0 : TabCert2.UpTo {name}.{test} 0 := fun _ h => absurd h (Nat.not_lt_zero _)\n')
+            for i in range(last[tag]):
+                f.write(f'  have h{i + 1} := {name}_{tag}upTo{i} h{i}\n')
+            f.write(f'  exact h{last[tag]}\n\n')
+        f.write(f'''/-- **Every oscillator, of any period, whose windows `(x, life x)` in all generations lie in the set of `{name}`** ({int(win.sum())} windows)
+has phase-averaged density eventually at most `1/2 + {eta}/(2·{D})`. -/
+theorem {name}_density (p : ℕ) (hp : 0 < p) (x : Config) (hx : life^[p] x = x) (hwin : ∀ t u, {name}.num.Win (W3 (life^[t] x) u) = true) :
+    ∀ ε : ℝ, 0 < ε → ∃ n0 : ℕ, ∀ n ≥ n0, ∀ v : ℤ × ℤ, phaseAvgDensity x p v n ≤ 1 / 2 + (({eta} : ℕ) : ℝ) / ({D} : ℕ) / 2 + ε :=
+  MPack.density_of_pack {name} (by decide +kernel) (by decide +kernel) {name}_start {name}_Sall
+    (fun a ha => List.all_eq_true.mp {name}_next a (List.mem_range.mpr ha)) {name}_Vall {name}_Wall p hp x hx hwin
+
+end StripRegular
+''')
+    json.dump(dict(shards=sw.names, main=mod, blocks=files, final=mod + 'Final', vertices=nv, letters=len(edge), states=len(tab), windows=int(win.sum()), D=D, eta=eta), open(f'{out}/{mod}.manifest.json', 'w'), indent=1)
+    say(f'{len(sw.names)} shards, {len(files)} block modules in {out}')
+
+
+if __name__ == '__main__':
+    main()

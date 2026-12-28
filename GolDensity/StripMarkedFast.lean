@@ -8,11 +8,15 @@ The numbered certificate `MNum` read from records, and tests in raw natural-numb
 * State record `S k`: bits `0..23` the state upside down, `24..31` the kind, `32..63` the last three letters; then entries of 64 bits: the
   target (24 bits) and phi with `2^39` added (40 bits).  The entry of the letter `g` is at `slot κ g`.
 * Vertex record `V i`: upper state (24), lower state (24), potential with `2^47` added (48), number of the first step (40), number of letters (16).
-* Step record `E n` (40 bits): the letter `c + 64 m` (12), the target vertex (28).  The letters of a vertex come first, then the targets of
-  its silent steps (four places).
+* Step record `E o`, `o` from the vertex: fields of 40 bits, the letter `c + 64 m` (12) and the target vertex (28).  The letters of the vertex
+  come first, then the targets of its silent steps (four places).
 * Window record `B (4096 a + 64 b + c)`: 512 fields of 48 bits, for the marks `m0 + 8 m1 + 64 m2` of the three columns, with what is paid there
   (excess, block term and tie together, `2^47` added); then 64 fields of 28 bits, the vertices after these three columns with the marks `m0, m1`.
 * `T w`: the tie.  `W`, `X`: the windows as masks of 64 bits, and the masks of the letters that such a window lets through.
+
+What costs time in the kernel (2026-12-27): an operation on natural numbers well below 1 microsecond, a step of a recursor 2 to 6, a level of a
+tree 13, a step of a function on lists 100 and more; `+` and `*` through their type classes with a loop variable are worse still.  So the tests use
+`Nat.add`, …, loops made of `Nat.rec` (`allB`, `orB`) and small tables in literals.
 -/
 
 open Finset
@@ -32,6 +36,80 @@ structure MPack where
   B : ℕ → ℕ
   T : ℕ → ℕ
 
+/-! ### Loops -/
+
+/-- `f k` for all `k < n`. -/
+noncomputable def allB (f : ℕ → Bool) (n : ℕ) : Bool := Nat.rec (motive := fun _ => Bool) true (fun k ih => Bool.rec (motive := fun _ => Bool) false ih (f k)) n
+
+/-- `f (lo + k)` for all `k < n`. -/
+noncomputable def allF (f : ℕ → Bool) (lo n : ℕ) : Bool := allB (fun k => f (Nat.add lo k)) n
+
+/-- The numbers `f k`, `k < n`, joined as masks. -/
+noncomputable def orB (f : ℕ → ℕ) (n : ℕ) : ℕ := Nat.rec (motive := fun _ => ℕ) 0 (fun k acc => Nat.lor (f k) acc) n
+
+/-- `x` if `b`, else `y`. -/
+noncomputable def selN (b : Bool) (x y : ℕ) : ℕ := Bool.rec (motive := fun _ => ℕ) y x b
+noncomputable def selB (b : Bool) (x y : Bool) : Bool := Bool.rec (motive := fun _ => Bool) y x b
+
+theorem allB_iff {f : ℕ → Bool} {n : ℕ} : allB f n = true ↔ ∀ k < n, f k = true := by
+  induction n with
+  | zero => exact ⟨fun _ k hk => absurd hk (Nat.not_lt_zero k), fun _ => rfl⟩
+  | succ n ih =>
+    have e : allB f (n + 1) = Bool.rec (motive := fun _ => Bool) false (allB f n) (f n) := rfl
+    rw [e]
+    constructor
+    · intro h k hk
+      cases hn : f n with
+      | false => rw [hn] at h; exact absurd (show false = true from h) (by decide)
+      | true =>
+        rw [hn] at h
+        rcases Nat.lt_succ_iff_lt_or_eq.mp hk with h' | rfl
+        · exact ih.mp h k h'
+        · exact hn
+    · intro h
+      rw [h n (Nat.lt_succ_self n)]
+      exact ih.mpr fun k hk => h k (Nat.lt_succ_of_lt hk)
+
+theorem upTo_allF {f : ℕ → Bool} {a : ℕ} (h : TabCert2.UpTo f a) {n : ℕ} (hb : allF f a n = true) : TabCert2.UpTo f (a + n) := by
+  intro i hi
+  by_cases hia : i < a
+  · exact h i hia
+  · have := allB_iff.mp hb (i - a) (by omega)
+    have e : Nat.add a (i - a) = i := by show a + (i - a) = i; omega
+    rwa [e] at this
+
+theorem testBit_orB (f : ℕ → ℕ) (n x : ℕ) : (orB f n).testBit x = true ↔ ∃ k < n, (f k).testBit x = true := by
+  induction n with
+  | zero => simp [orB]
+  | succ n ih =>
+    have e : orB f (n + 1) = f n ||| orB f n := rfl
+    rw [e, Nat.testBit_or, Bool.or_eq_true, ih]
+    constructor
+    · rintro (h | ⟨k, hk, h⟩)
+      · exact ⟨n, Nat.lt_succ_self n, h⟩
+      · exact ⟨k, Nat.lt_succ_of_lt hk, h⟩
+    · rintro ⟨k, hk, h⟩
+      rcases Nat.lt_succ_iff_lt_or_eq.mp hk with h' | rfl
+      · exact Or.inr ⟨k, h', h⟩
+      · exact Or.inl h
+
+theorem testBit_foldr_lor (f : ℕ → ℕ) (l : List ℕ) (x : ℕ) : (l.foldr (fun k acc => Nat.lor (f k) acc) 0).testBit x = true ↔ ∃ k ∈ l, (f k).testBit x = true := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    show ((f a) ||| (l.foldr (fun k acc => Nat.lor (f k) acc) 0)).testBit x = true ↔ _
+    rw [Nat.testBit_or, Bool.or_eq_true, ih]
+    simp
+
+theorem orB_eq (f : ℕ → ℕ) (n : ℕ) : orB f n = (List.range n).foldr (fun k acc => Nat.lor (f k) acc) 0 := by
+  apply Nat.eq_of_testBit_eq
+  intro x
+  rw [Bool.eq_iff_iff, testBit_orB, testBit_foldr_lor]
+  simp only [List.mem_range]
+
+theorem selN_eq (b : Bool) (x y : ℕ) : selN b x y = if b = true then x else y := by cases b <;> rfl
+theorem selB_eq (b : Bool) (x y : Bool) : selB b x y = if b = true then x else y := by cases b <;> rfl
+
 namespace MPack
 
 /-- `w` bits of `x` from the bit `s`. -/
@@ -50,6 +128,10 @@ def en (s p : ℕ) : ℕ := Nat.shiftRight s (Nat.add 64 (Nat.mul 64 p))
 def tg (e : ℕ) : ℕ := Nat.mod e 16777216
 def ph (e : ℕ) : ℕ := fd e 24 40
 
+/-- The letter and the target of the step `t` of a step record. -/
+def ex (r t : ℕ) : ℕ := fd r (Nat.mul 40 t) 12
+def ej (r t : ℕ) : ℕ := fd r (Nat.add (Nat.mul 40 t) 12) 28
+
 /-- Marks from a window and the window of the next pair of generations. -/
 def mkOf (c c' : ℕ) : ℕ := Nat.xor (c % 8) (c' / 8)
 
@@ -57,6 +139,14 @@ def ix (w : ℕ × ℕ × ℕ) : ℕ := Nat.add (Nat.add (Nat.mul 4096 w.1) (Nat
 
 /-- What is paid at a window with the marks `m`, `2^47` added. -/
 def pay (b m : ℕ) : ℕ := fd b (Nat.mul 48 m) 48
+
+/-- One bit. -/
+def tb (a n : ℕ) : Bool := Nat.beq (Nat.mod (Nat.shiftRight a n) 2) 1
+
+theorem tb_eq (a n : ℕ) : tb a n = a.testBit n := by
+  rw [Bool.eq_iff_iff, Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq, tb, Nat.beq_eq]
+  show (a >>> n) % 2 = 1 ↔ _
+  rw [Nat.shiftRight_eq_div_pow]
 
 variable (P : MPack)
 
@@ -81,30 +171,44 @@ def num : MNum where
   vt := fun i => fd (P.V i) 0 24
   vb := fun i => fd (P.V i) 24 24
   hv := fun i => (fd (P.V i) 48 48 : ℤ) - 140737488355328
-  sil := fun i s => fd (P.E (fd (P.V i) 96 40 + fd (P.V i) 136 16 + s)) 12 28
-  succ := fun i => (List.range (fd (P.V i) 136 16)).map fun t => (fd (P.E (fd (P.V i) 96 40 + t)) 0 12, fd (P.E (fd (P.V i) 96 40 + t)) 12 28)
+  sil := fun i s => ej (P.E (fd (P.V i) 96 40)) (Nat.add (fd (P.V i) 136 16) s)
+  succ := fun i => (List.range (fd (P.V i) 136 16)).map fun t => (ex (P.E (fd (P.V i) 96 40)) t, ej (P.E (fd (P.V i) 96 40)) t)
 
 /-! ### The test of a state -/
 
-/-- The letters and silent steps of a kind. -/
-def okL (κ : ℕ) : List ℕ :=
-  if κ = 0 then List.range 64 else if κ = 1 then List.range' 16 48 else if κ = 2 then [51, 60] else if κ = 3 then 48 :: List.range 16 else List.range 16
+/-- `allow κ g` and `udN g` from tables of bytes. -/
+def alT : ℕ := 578213416234087940416990231168512465850638196087426839867276500375161693143952112483084293697725142000404180140932543843634074450987294442736990472891726977884803837220411940620920931729920645285046010746926439613834792557029066249954350892965086973483791926545981458726468859708184447487562324072188569749928872699645243834281703050319999351864416809399106358445820752454687794076655880153986759583469526499346246785108569578981590300491725295511241922394066461389290253786870435595677370951165084727310315094133467169812616474308306153668813684586946443939721075315113262837947974810410665014541089962248744535965901501155642933746647727427902663683990416052439203946772347407842112966427532390133804381367294714681601877384518069546659697358651370978844742093647295502551300142443764717861102792825177349
+def udTab : ℕ := 3312107270823041538569867112041944922696063951004162523464097555808462915955347094789281639651453051822788614465855160576573504298805852121308097620804096
+def al (κ g : ℕ) : ℕ := fd alT (Nat.mul 8 (Nat.add (Nat.mul 64 κ) g)) 8
+def un (g : ℕ) : ℕ := fd udTab (Nat.mul 8 g) 8
 
-theorem mem_okL : ∀ κ < 6, ∀ g < 64, MNum.allow κ g ≠ 0 → g ∈ okL κ := by decide +kernel
+theorem al_eq : ∀ κ < 6, ∀ g < 64, al κ g = MNum.allow κ g := by decide +kernel
+theorem un_eq : ∀ g < 64, un g = udN g := by decide +kernel
 
-/-- One entry: the target, its kind, its letters, its flip, and phi of the flip. -/
-def fEnt (s su κ l g : ℕ) : Bool :=
-  let e := en s (slot κ g)
-  let st := P.S (tg e)
-  let e' := en su (slot κ (udN g))
-  Nat.blt (tg e) P.K && Nat.testBit (MNum.allow κ g) (kd st) && Nat.beq (la st) (bif Nat.ble 64 (MNum.allow κ g) then l else MNum.push l g) &&
-    Nat.beq (tg e') (ud st) && Nat.beq (Nat.add (ph e) (ph e')) 1099511627776
+/-- `slot`, for the kernel. -/
+noncomputable def sl (κ g : ℕ) : ℕ := selN (Nat.beq κ 2) (selN (Nat.beq g 51) 0 1) (selN (Nat.beq κ 3) (selN (Nat.beq g 48) 16 g) g)
 
-def fSt (k : ℕ) : Bool :=
-  let s := P.S k
-  let su := P.S (ud s)
+theorem sl_eq (κ g : ℕ) : sl κ g = slot κ g := by
+  unfold sl slot
+  simp only [selN_eq, Nat.beq_eq]
+  by_cases h2 : κ = 2
+  · simp [h2]
+  · by_cases h3 : κ = 3 <;> by_cases h4 : g = 48 <;> simp [h2, h3, h4]
+
+/-- One entry that the kind allows (`a`): the target (its record is `st`), its kind, its letters, its flip, and phi of the flip. -/
+noncomputable def fEnt1 (st e e' a l pl g : ℕ) : Bool :=
+  Nat.blt (tg e) P.K && tb a (kd st) && selB (Nat.ble 64 a) (Nat.beq (la st) l) (Nat.beq (la st) (Nat.add g pl)) && Nat.beq (tg e') (ud st) &&
+    Nat.beq (Nat.add (ph e) (ph e')) 1099511627776
+
+noncomputable def fEnt (s su κ l pl g : ℕ) : Bool :=
+  selB (Nat.beq (al κ g) 0) true (P.fEnt1 (P.S (tg (en s (sl κ g)))) (en s (sl κ g)) (en su (sl κ (un g))) (al κ g) l pl g)
+
+/-- The state `k` with its record `s` and the record `su` of the state upside down. -/
+noncomputable def fSt1 (k s su : ℕ) : Bool :=
   Nat.blt (ud s) P.K && Nat.beq (ud su) k && Nat.beq (kd su) (kd s) && Nat.beq (la su) (MNum.udLast (la s)) && Nat.blt (kd s) 6 &&
-    (okL (kd s)).all (P.fEnt s su (kd s) (la s))
+    allB (P.fEnt s su (kd s) (la s) (Nat.add (Nat.mul 64 (Nat.mod (la s) 64)) (Nat.mul 4096 (Nat.mod (Nat.div (la s) 64) 16)))) 64
+
+noncomputable def fSt (k : ℕ) : Bool := P.fSt1 k (P.S k) (P.S (ud (P.S k)))
 
 /-- The entry of the letter `g` of the state `k`. -/
 def ent (k g : ℕ) : ℕ := en (P.S k) (slot (kd (P.S k)) g)
@@ -118,9 +222,10 @@ theorem last_num (k : ℕ) : P.num.last k = la (P.S k) := rfl
 theorem ud_num (k : ℕ) : P.num.ud k = ud (P.S k) := rfl
 
 theorem state_of_fast {k : ℕ} (h : P.fSt k = true) : P.num.stateOK k = true := by
-  unfold fSt at h
-  simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, List.all_eq_true] at h
+  unfold fSt fSt1 at h
+  simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
+  have h6 := allB_iff.mp h6
   unfold MNum.stateOK
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true, List.mem_range]
   refine ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, fun g hg => ?_⟩
@@ -132,8 +237,11 @@ theorem state_of_fast {k : ℕ} (h : P.fSt k = true) : P.num.stateOK k = true :=
     rw [kind_num, ite_eq_left ha, P.tab_none ha, P.tab_none ha', P.phi_none ha, P.phi_none ha', ite_eq_left rfl]
     exact ⟨rfl, rfl⟩
   · have ha' : MNum.allow (kd (P.S (ud (P.S k)))) (udN g) ≠ 0 := by rw [h3, hud]; exact ha
-    have := h6 g (mem_okL _ h5 g hg ha)
+    have := h6 g hg
     unfold fEnt at this
+    rw [al_eq _ h5 _ hg, un_eq _ hg, sl_eq, sl_eq, selB_eq, ite_eq_right (fun h0 => ha (Nat.beq_eq.mp h0))] at this
+    unfold fEnt1 at this
+    rw [selB_eq, tb_eq] at this
     simp only [Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at this
     obtain ⟨⟨⟨⟨e1, e2⟩, e3⟩, e4⟩, e5⟩ := this
     have x4 : tg (P.ent (ud (P.S k)) (udN g)) = ud (P.S (tg (P.ent k g))) := by unfold ent; rw [h3]; exact e4
@@ -142,35 +250,33 @@ theorem state_of_fast {k : ℕ} (h : P.fSt k = true) : P.num.stateOK k = true :=
       kind_num, last_num, last_num, ud_num, x4]
     refine ⟨?_, ?_⟩
     · simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
-      refine ⟨⟨⟨Nat.succ_pos _, e1⟩, e2⟩, e3.trans ?_⟩
+      refine ⟨⟨⟨Nat.succ_pos _, e1⟩, e2⟩, ?_⟩
       by_cases h64 : 64 ≤ MNum.allow (kd (P.S k)) g
-      · rw [ite_eq_left h64, Nat.ble_eq.mpr h64]; rfl
-      · rw [ite_eq_right h64, Bool.eq_false_iff.mpr (fun h' => h64 (Nat.ble_eq.mp h'))]; rfl
+      · rw [ite_eq_left (Nat.ble_eq.mpr h64), Nat.beq_eq] at e3
+        rw [ite_eq_left h64]; exact e3
+      · rw [ite_eq_right (fun h' => h64 (Nat.ble_eq.mp h')), Nat.beq_eq] at e3
+        rw [ite_eq_right h64]
+        refine e3.trans ?_
+        show g + (64 * (la (P.S k) % 64) + 4096 * (la (P.S k) / 64 % 16)) = g + 64 * (la (P.S k) % 64) + 4096 * (la (P.S k) / 64 % 16)
+        ring
     · simp only [Bool.and_eq_true, beq_iff_eq]
       exact ⟨trivial, by omega⟩
 
 /-! ### The test of a vertex -/
 
-/-- One bit. -/
-def tb (a n : ℕ) : Bool := Nat.beq (Nat.mod (Nat.shiftRight a n) 2) 1
-
-theorem tb_eq (a n : ℕ) : tb a n = a.testBit n := by
-  rw [Bool.eq_iff_iff, Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq, tb, Nat.beq_eq]
-  show (a >>> n) % 2 = 1 ↔ _
-  rw [Nat.shiftRight_eq_div_pow]
-
 def rjc (e e' : ℕ) : ℕ := Nat.add (Nat.add (Nat.add (Nat.mod e 4) (Nat.mul 4 (Nat.mod e' 2))) (Nat.mul 8 (Nat.mod (Nat.div e 4) 4))) (Nat.mul 32 (Nat.mod (Nat.div e' 4) 2))
 def rjm (e e' : ℕ) : ℕ := Nat.add (Nat.mod (Nat.div e 16) 4) (Nat.mul 4 (Nat.mod (Nat.div e' 16) 2))
 def rup (c m : ℕ) : ℕ := Nat.add (Nat.div c 8) (Nat.mul 8 (Nat.xor (Nat.mod c 8) m))
 
-/-- The letters that the windows allow. -/
-def fAllowed (c1 c2 z0 z1 : ℕ) : ℕ :=
-  (List.range 8).foldr (fun m acc => Nat.lor (bif tb (P.wm z0 z1) (rup c2 m) then
-    Nat.shiftLeft (Nat.land (P.wm c1 c2) (P.nx z1 (rup c2 m))) (Nat.mul 64 m) else 0) acc) 0
+/-- The letters that the windows allow: `w0`, `w1` the masks of the windows `(z0, z1)`, `(c1, c2)`. -/
+noncomputable def fAllowed1 (w0 w1 c2 z1 : ℕ) : ℕ :=
+  orB (fun m => selN (tb w0 (rup c2 m)) (Nat.shiftLeft (Nat.land w1 (P.nx z1 (rup c2 m))) (Nat.mul 64 m)) 0) 8
+
+noncomputable def fAllowed (c1 c2 z0 z1 : ℕ) : ℕ := P.fAllowed1 (P.wm z0 z1) (P.wm c1 c2) c2 z1
 
 /-- The letters that a state reads, as the upper and as the lower state. -/
-def rdT (κ : ℕ) : ℕ := bif Nat.beq κ 0 then 13407807929942597099574024998205846127479365820592393377723561443721764030073546976801874298166903427690031858186486050853753882811946569946433649006084095 else bif Nat.beq κ 1 then 13407807929942597099574024998205846127479365820592393377721425456685843119991267747184942062247724294152683893324392279230597303650205368533674526339235840 else bif Nat.beq κ 2 then 0 else 2135987035920910082279229616932235919179133537347964862093771623156579161741201412759122666848255
-def rdB (κ : ℕ) : ℕ := bif Nat.beq κ 0 then 13407807929942597099574024998205846127479365820592393377723561443721764030073546976801874298166903427690031858186486050853753882811946569946433649006084095 else bif Nat.beq κ 1 then 13407807929942597099574024998205846127479365820592393377723561443721764030073546976801874298166903427690031858186485710571386961873483106571826217237872640 else bif Nat.beq κ 2 then 0 else 340282366920938463463374607431768211455
+def rdT (κ : ℕ) : ℕ := fd 925523631809047918457636178398472149530979529291862457105808750992917071355413037465274014056775024184693717184535545812055739170421894179105260760891579084180920116545875345618513412833820125597403373407019299114527934287797620044551996530773468972247132669948977606457664702267116911262427748964842351987457240862992021295750643182110911703641080285468446945901484879498272630278745576830838913404511599946839727748291692137956582565216738913612425743449297316689531032092032370856614062858788278217646543143220933165720684730951745493294074356036409973197172623318134806517179512083718521725352560076564080982507647817730501447451875076843303706936897990586938632337791013511421433700285898606126469112090456285169286011649781978471710611418651024939636651994069394815018381173337029635500093535882311255757109700519069982299775152210196760705227230633182757912575 (Nat.mul 512 κ) 512
+def rdB (κ : ℕ) : ℕ := fd 147444421139692424806332508947970678791912740002293844166155507595666231751707788683186494892919911210103065935937798680126688985001760082897932570587390368363717660747156843678095646406327885709977378857526085593455756966723969876049405502548555925271622299825305633042242159151024247062620888305933442038492579081905909569347023046466936741356658624022276815387265287720480913978116647838999632575068182342360478025134361907450469664265606725087577532639219623827770026111712573316473055512815315057149232086351102801361804378542754439284197614981239594026347039443409043613802816306443640330297986263571329263774217984389416121414004096025450160428150429480586673971713396482331555668445089391353317784483850317059580731437938772086917120453014189137130946713157882440315947025374508625778650896435800702975 (Nat.mul 512 κ) 512
 
 theorem rdT_eq : ∀ κ < 6, rdT κ = MNum.reads MNum.topL κ := by decide +kernel
 theorem rdB_eq : ∀ κ < 6, rdB κ = MNum.reads MNum.botL κ := by decide +kernel
@@ -182,46 +288,50 @@ def offB : ℕ := 68172798710072798039256280108991215267304565890706990108254081
 theorem offT_eq : ∀ x < 512, fd offT (Nat.mul 16 x) 16 = Nat.add 64 (Nat.mul 64 (MNum.topL (x % 64) (x / 64))) := by decide +kernel
 theorem offB_eq : ∀ x < 512, fd offB (Nat.mul 16 x) 16 = Nat.add 64 (Nat.mul 64 (MNum.botL (x % 64) (x / 64))) := by decide +kernel
 
-/-- The vertex `j` is the pair `t, u` or `u, t`. -/
-def fAt (j t u : ℕ) : Bool :=
-  Nat.blt j P.nv && (Nat.beq (fd (P.V j) 0 48) (Nat.add t (Nat.mul 16777216 u)) || Nat.beq (fd (P.V j) 0 48) (Nat.add u (Nat.mul 16777216 t)))
+/-- The vertex `j`, of which `v` is the record, is the pair `t, u` or `u, t`. -/
+noncomputable def fAt1 (v j t u : ℕ) : Bool :=
+  Nat.blt j P.nv && selB (Nat.beq (fd v 0 48) (Nat.add t (Nat.mul 16777216 u))) true (Nat.beq (fd v 0 48) (Nat.add u (Nat.mul 16777216 t)))
 
-/-- One letter: `pb` the record of the window from the marks of the vertex on, `R` the potential of the vertex with all offsets. -/
-def fEdge (sa sb pb R e : ℕ) : Bool :=
-  let x := fd e 0 12
-  let ea := Nat.shiftRight sa (fd offT (Nat.mul 16 x) 16)
-  let eb := Nat.shiftRight sb (fd offB (Nat.mul 16 x) 16)
-  P.fAt (fd e 12 28) (tg ea) (tg eb) &&
-    Nat.ble (Nat.add (Nat.add (Nat.add (fd pb (Nat.mul 3072 (Nat.div x 64)) 48) (fd (P.V (fd e 12 28)) 48 48)) (ph ea)) (ph eb)) R
+noncomputable def fAt (j t u : ℕ) : Bool := P.fAt1 (P.V j) j t u
+
+/-- One letter `x` that leads to `j`, with record `v`, by the entries `ea`, `eb`: `pb` the record of the window from the marks of the vertex on,
+`R` the potential of the vertex with all offsets. -/
+noncomputable def fEdge1 (pb R x j v ea eb : ℕ) : Bool :=
+  P.fAt1 v j (tg ea) (tg eb) && Nat.ble (Nat.add (Nat.add (Nat.add (fd pb (Nat.mul 3072 (Nat.div x 64)) 48) (fd v 48 48)) (ph ea)) (ph eb)) R
+
+noncomputable def fEdge (sa sb pb R x j : ℕ) : Bool :=
+  P.fEdge1 pb R x j (P.V j) (Nat.shiftRight sa (fd offT (Nat.mul 16 x) 16)) (Nat.shiftRight sb (fd offB (Nat.mul 16 x) 16))
 
 /-- A silent step: the entry `e`, the other state `u`, the potential `h`, the target `j`. -/
-def fSil1 (e u h j : ℕ) : Bool := P.fAt j (tg e) u && Nat.ble (Nat.add (fd (P.V j) 48 48) (ph e)) (Nat.add h 549755813888)
+noncomputable def fSil1 (e u h j : ℕ) : Bool := P.fAt j (tg e) u && Nat.ble (Nat.add (fd (P.V j) 48 48) (ph e)) (Nat.add h 549755813888)
 
-def fSil (s u h n : ℕ) : Bool :=
-  bif Nat.beq (kd s) 2 then P.fSil1 (en s 0) u h (fd (P.E n) 12 28) && P.fSil1 (en s 1) u h (fd (P.E (Nat.add n 1)) 12 28)
-  else bif Nat.beq (kd s) 3 then P.fSil1 (en s 16) u h (fd (P.E n) 12 28) else true
+/-- The silent steps of a state with record `s`; their targets are the fields `n`, `n + 1` of the step record `r`. -/
+noncomputable def fSil (s u h r n : ℕ) : Bool :=
+  selB (Nat.beq (kd s) 3) (P.fSil1 (en s 16) u h (ej r n))
+    (selB (Nat.beq (kd s) 2) (P.fSil1 (en s 0) u h (ej r n) && P.fSil1 (en s 1) u h (ej r (Nat.add n 1))) true)
 
-def fRead (sa sb h o n : ℕ) : Bool :=
-  let l := la sa
-  let r := la sb
-  let c0 := rjc (Nat.mod (Nat.div l 4096) 64) (Nat.mod (Nat.div r 4096) 64)
-  let c1 := rjc (Nat.mod (Nat.div l 64) 64) (Nat.mod (Nat.div r 64) 64)
-  let c2 := rjc (Nat.mod l 64) (Nat.mod r 64)
-  let m0 := rjm (Nat.mod (Nat.div l 64) 64) (Nat.mod (Nat.div r 64) 64)
-  let m1 := rjm (Nat.mod l 64) (Nat.mod r 64)
-  Nat.beq (Nat.land (Nat.land (P.fAllowed c1 c2 (rup c0 m0) (rup c1 m1)) (rdT (kd sa))) (rdB (kd sb)))
-      ((List.range n).foldr (fun t m => Nat.lor (Nat.pow 2 (fd (P.E (Nat.add o t)) 0 12)) m) 0) &&
-    (List.range n).all fun t => P.fEdge sa sb (Nat.shiftRight (P.B (ix (c0, c1, c2))) (Nat.mul 48 (Nat.add m0 (Nat.mul 8 m1))))
-      (Nat.add h (Nat.add 141836999983104 P.eta)) (P.E (Nat.add o t))
+/-- The letters of a vertex: `sa`, `sb` its states, `h` its potential, `r` its steps, `n` their number, `c0 c1 c2 m0 m1` its columns and marks. -/
+noncomputable def fRead1 (sa sb h r n c0 c1 c2 m0 m1 : ℕ) : Bool :=
+  Nat.beq (Nat.land (Nat.land (P.fAllowed c1 c2 (rup c0 m0) (rup c1 m1)) (rdT (kd sa))) (rdB (kd sb))) (orB (fun t => Nat.pow 2 (ex r t)) n) &&
+    allB (fun t => P.fEdge sa sb (Nat.shiftRight (P.B (ix (c0, c1, c2))) (Nat.mul 48 (Nat.add m0 (Nat.mul 8 m1))))
+      (Nat.add h (Nat.add 141836999983104 P.eta)) (ex r t) (ej r t)) n
 
-def fVert (i : ℕ) : Bool :=
-  let v := P.V i
-  let a := fd v 0 24
-  let b := fd v 24 24
-  let w := P.V (Nat.add i 1)
-  Nat.ble a b && Nat.blt b P.K && (Nat.ble P.nv (Nat.add i 1) || (Nat.blt a (fd w 0 24) || (Nat.beq a (fd w 0 24) && Nat.blt b (fd w 24 24)))) &&
-    (P.fSil (P.S a) b (fd v 48 48) (Nat.add (fd v 96 40) (fd v 136 16)) && P.fSil (P.S b) a (fd v 48 48) (Nat.add (Nat.add (fd v 96 40) (fd v 136 16)) 2)) &&
-    P.fRead (P.S a) (P.S b) (fd v 48 48) (fd v 96 40) (fd v 136 16)
+noncomputable def fRead (sa sb l l' h r n : ℕ) : Bool :=
+  P.fRead1 sa sb h r n (rjc (Nat.mod (Nat.div l 4096) 64) (Nat.mod (Nat.div l' 4096) 64)) (rjc (Nat.mod (Nat.div l 64) 64) (Nat.mod (Nat.div l' 64) 64))
+    (rjc (Nat.mod l 64) (Nat.mod l' 64)) (rjm (Nat.mod (Nat.div l 64) 64) (Nat.mod (Nat.div l' 64) 64)) (rjm (Nat.mod l 64) (Nat.mod l' 64))
+
+/-- The vertex is a pair of states in order, and comes before the next one. -/
+noncomputable def fOrd (i a b w : ℕ) : Bool :=
+  Nat.ble a b && Nat.blt b P.K && (Nat.ble P.nv (Nat.add i 1) || (Nat.blt a (fd w 0 24) || (Nat.beq a (fd w 0 24) && Nat.blt b (fd w 24 24))))
+
+noncomputable def fVert2 (a b sa sb h r n : ℕ) : Bool :=
+  (P.fSil sa b h r n && P.fSil sb a h r (Nat.add n 2)) && P.fRead sa sb (la sa) (la sb) h r n
+
+noncomputable def fVert1 (i v : ℕ) : Bool :=
+  P.fOrd i (fd v 0 24) (fd v 24 24) (P.V (Nat.add i 1)) &&
+    P.fVert2 (fd v 0 24) (fd v 24 24) (P.S (fd v 0 24)) (P.S (fd v 24 24)) (fd v 48 48) (P.E (fd v 96 40)) (fd v 136 16)
+
+noncomputable def fVert (i : ℕ) : Bool := P.fVert1 i (P.V i)
 
 /-! ### Its soundness -/
 
@@ -230,8 +340,14 @@ variable {P}
 theorem tg_lt (e : ℕ) : tg e < 16777216 := Nat.mod_lt _ (by norm_num)
 
 theorem at_of_fast {j t u : ℕ} (ht : t < 16777216) (hu : u < 16777216) (h : P.fAt j t u = true) : P.num.At j t u := by
-  unfold fAt at h
-  simp only [Bool.and_eq_true, Bool.or_eq_true, Nat.blt_eq, Nat.beq_eq] at h
+  unfold fAt fAt1 at h
+  rw [selB_eq, Bool.and_eq_true, Nat.blt_eq] at h
+  have h : j < P.nv ∧ (fd (P.V j) 0 48 = Nat.add t (Nat.mul 16777216 u) ∨ fd (P.V j) 0 48 = Nat.add u (Nat.mul 16777216 t)) := by
+    refine ⟨h.1, ?_⟩
+    have h2 := h.2
+    split_ifs at h2 with h3
+    · exact Or.inl (Nat.beq_eq.mp h3)
+    · exact Or.inr (Nat.beq_eq.mp h2)
   obtain ⟨h1, h2⟩ := h
   have e0 : ∀ v : ℕ, fd v 0 48 = v % 281474976710656 := fun v => rfl
   have e1 : ∀ v : ℕ, fd v 0 24 = v % 16777216 := fun v => rfl
@@ -250,13 +366,12 @@ theorem hv_num (i : ℕ) : P.num.hv i = (fd (P.V i) 48 48 : ℤ) - 1407374883553
 
 theorem nxOK_spec (hx : ∀ a < 64, ∀ b < 64, P.nx a b = MNum.spread (MNum.or8 (P.wm a b))) {c0 c1 c2 m0 m1 : ℕ} (h1 : upC c1 m1 < 64)
     (h2 : ∀ m < 8, upC c2 m < 64) : P.fAllowed c1 c2 (upC c0 m0) (upC c1 m1) = P.num.allowed c0 c1 c2 m0 m1 := by
-  unfold fAllowed MNum.allowed
+  unfold fAllowed fAllowed1 MNum.allowed
+  rw [orB_eq]
   refine List.foldr_ext _ _ _ fun m hm acc => ?_
   rw [List.mem_range] at hm
   have e : rup c2 m = upC c2 m := rfl
-  rw [tb_eq, e, hx _ h1 _ (h2 m hm)]
-  show Nat.lor (bif Nat.testBit (P.wm (upC c0 m0) (upC c1 m1)) (upC c2 m) then _ else 0) acc = Nat.lor (if Nat.testBit (P.wm (upC c0 m0) (upC c1 m1)) (upC c2 m) = true then _ else 0) acc
-  rw [Bool.cond_eq_ite]
+  rw [tb_eq, e, hx _ h1 _ (h2 m hm), selN_eq]
   rfl
 
 theorem vt_num (i : ℕ) : P.num.vt i = fd (P.V i) 0 24 := rfl
@@ -275,8 +390,8 @@ theorem sil_of_fast {k u s q j : ℕ} {h : ℤ} {h0 : ℕ} (hu : u < 16777216) (
   have h2' : fd (P.V j) 48 48 + ph (P.ent k s) ≤ h0 + 549755813888 := h2
   omega
 
-theorem silOK_of_fast {i : ℕ} (h1 : P.fSil (P.S (P.num.vt i)) (P.num.vb i) (fd (P.V i) 48 48) (Nat.add (fd (P.V i) 96 40) (fd (P.V i) 136 16)) = true)
-    (h2 : P.fSil (P.S (P.num.vb i)) (P.num.vt i) (fd (P.V i) 48 48) (Nat.add (Nat.add (fd (P.V i) 96 40) (fd (P.V i) 136 16)) 2) = true) :
+theorem silOK_of_fast {i : ℕ} (h1 : P.fSil (P.S (P.num.vt i)) (P.num.vb i) (fd (P.V i) 48 48) (P.E (fd (P.V i) 96 40)) (fd (P.V i) 136 16) = true)
+    (h2 : P.fSil (P.S (P.num.vb i)) (P.num.vt i) (fd (P.V i) 48 48) (P.E (fd (P.V i) 96 40)) (Nat.add (fd (P.V i) 136 16) 2) = true) :
     P.num.silOK i = true := by
   have ha : P.num.vt i < 16777216 := fd_lt _ _ _
   have hb : P.num.vb i < 16777216 := fd_lt _ _ _
@@ -288,9 +403,10 @@ theorem silOK_of_fast {i : ℕ} (h1 : P.fSil (P.S (P.num.vt i)) (P.num.vb i) (fd
   rw [Bool.and_eq_true]
   constructor
   · unfold fSil at h1
+    rw [selB_eq, selB_eq] at h1
     rw [kind_num]
     by_cases k2 : kd (P.S (P.num.vt i)) = 2
-    · rw [Nat.beq_eq.mpr k2, Bool.cond_true, Bool.and_eq_true] at h1
+    · rw [ite_eq_right (by rw [k2]; decide), ite_eq_left (Nat.beq_eq.mpr k2), Bool.and_eq_true] at h1
       rw [ite_eq_left k2, Bool.and_eq_true]
       have x := sil_of_fast (s := 51) hb (by rw [k2]; exact a51) (by rw [k2]; rfl) hh h1.1
       have y := sil_of_fast (s := 60) hb (by rw [k2]; exact a60) (by rw [k2]; rfl) hh h1.2
@@ -299,7 +415,7 @@ theorem silOK_of_fast {i : ℕ} (h1 : P.fSil (P.S (P.num.vt i)) (P.num.vb i) (fd
       exact ⟨x, y⟩
     · rw [ite_eq_right k2]
       by_cases k3 : kd (P.S (P.num.vt i)) = 3
-      · rw [Bool.eq_false_iff.mpr (fun h => k2 (Nat.beq_eq.mp h)), Nat.beq_eq.mpr k3, Bool.cond_false, Bool.cond_true] at h1
+      · rw [ite_eq_left (Nat.beq_eq.mpr k3)] at h1
         rw [ite_eq_left k3]
         have x := sil_of_fast (s := 48) hb (by rw [k3]; exact a48) (by rw [k3]; rfl) hh h1
         unfold MNum.silT
@@ -307,9 +423,10 @@ theorem silOK_of_fast {i : ℕ} (h1 : P.fSil (P.S (P.num.vt i)) (P.num.vb i) (fd
         exact x
       · rw [ite_eq_right k3]
   · unfold fSil at h2
+    rw [selB_eq, selB_eq] at h2
     rw [kind_num]
     by_cases k2 : kd (P.S (P.num.vb i)) = 2
-    · rw [Nat.beq_eq.mpr k2, Bool.cond_true, Bool.and_eq_true] at h2
+    · rw [ite_eq_right (by rw [k2]; decide), ite_eq_left (Nat.beq_eq.mpr k2), Bool.and_eq_true] at h2
       rw [ite_eq_left k2, Bool.and_eq_true]
       have x := sil_of_fast (s := 51) ha (by rw [k2]; exact a51) (by rw [k2]; rfl) hh h2.1
       have y := sil_of_fast (s := 60) ha (by rw [k2]; exact a60) (by rw [k2]; rfl) hh h2.2
@@ -318,7 +435,7 @@ theorem silOK_of_fast {i : ℕ} (h1 : P.fSil (P.S (P.num.vt i)) (P.num.vb i) (fd
       exact ⟨⟨x.1.symm, x.2⟩, ⟨y.1.symm, y.2⟩⟩
     · rw [ite_eq_right k2]
       by_cases k3 : kd (P.S (P.num.vb i)) = 3
-      · rw [Bool.eq_false_iff.mpr (fun h => k2 (Nat.beq_eq.mp h)), Nat.beq_eq.mpr k3, Bool.cond_false, Bool.cond_true] at h2
+      · rw [ite_eq_left (Nat.beq_eq.mpr k3)] at h2
         rw [ite_eq_left k3]
         have x := sil_of_fast (s := 48) ha (by rw [k3]; exact a48) (by rw [k3]; rfl) hh h2
         unfold MNum.silB
@@ -348,31 +465,30 @@ theorem pay_fast (c0 c1 c2 m0 m1 m : ℕ) (h0 : c0 < 64) (h1 : c1 < 64) (h2 : c2
   rw [e]
   ring
 
-theorem edge_of_fast {i e R c0 c1 c2 m0 m1 : ℕ} (hx : fd e 0 12 < 512)
-    (ha : MNum.allow (kd (P.S (P.num.vt i))) (MNum.topL (fd e 0 12 % 64) (fd e 0 12 / 64)) ≠ 0 ∧ MNum.allow (kd (P.S (P.num.vt i))) (MNum.topL (fd e 0 12 % 64) (fd e 0 12 / 64)) < 64)
-    (hb : MNum.allow (kd (P.S (P.num.vb i))) (MNum.botL (fd e 0 12 % 64) (fd e 0 12 / 64)) ≠ 0 ∧ MNum.allow (kd (P.S (P.num.vb i))) (MNum.botL (fd e 0 12 % 64) (fd e 0 12 / 64)) < 64)
+theorem edge_of_fast {i x j R c0 c1 c2 m0 m1 : ℕ} (hx : x < 512)
+    (ha : MNum.allow (kd (P.S (P.num.vt i))) (MNum.topL (x % 64) (x / 64)) ≠ 0 ∧ MNum.allow (kd (P.S (P.num.vt i))) (MNum.topL (x % 64) (x / 64)) < 64)
+    (hb : MNum.allow (kd (P.S (P.num.vb i))) (MNum.botL (x % 64) (x / 64)) ≠ 0 ∧ MNum.allow (kd (P.S (P.num.vb i))) (MNum.botL (x % 64) (x / 64)) < 64)
     (hs : ∀ κ g, MNum.allow κ g ≠ 0 ∧ MNum.allow κ g < 64 → slot κ g = g)
     (hp : ∀ m < 8, P.num.payAtN i m = (fd (Nat.shiftRight (P.B (ix (c0, c1, c2))) (Nat.mul 48 (Nat.add m0 (Nat.mul 8 m1)))) (Nat.mul 3072 m) 48 : ℤ) - 140737488355328)
     (hR : R = fd (P.V i) 48 48 + (141836999983104 + P.eta))
-    (h : P.fEdge (P.S (P.num.vt i)) (P.S (P.num.vb i)) (Nat.shiftRight (P.B (ix (c0, c1, c2))) (Nat.mul 48 (Nat.add m0 (Nat.mul 8 m1)))) R e = true) :
-    P.num.edgeOK i (fd e 0 12, fd e 12 28) = true := by
-  unfold fEdge at h
-  dsimp only at h
+    (h : P.fEdge (P.S (P.num.vt i)) (P.S (P.num.vb i)) (Nat.shiftRight (P.B (ix (c0, c1, c2))) (Nat.mul 48 (Nat.add m0 (Nat.mul 8 m1)))) R x j = true) :
+    P.num.edgeOK i (x, j) = true := by
+  unfold fEdge fEdge1 at h
   rw [offT_eq _ hx, offB_eq _ hx] at h
   simp only [Bool.and_eq_true, Nat.ble_eq] at h
   obtain ⟨h1, h2⟩ := h
-  have ea : Nat.shiftRight (P.S (P.num.vt i)) (Nat.add 64 (Nat.mul 64 (MNum.topL (fd e 0 12 % 64) (fd e 0 12 / 64)))) =
-      P.ent (P.num.vt i) (MNum.topL (fd e 0 12 % 64) (fd e 0 12 / 64)) := by unfold ent; rw [hs _ _ ha]; rfl
-  have eb : Nat.shiftRight (P.S (P.num.vb i)) (Nat.add 64 (Nat.mul 64 (MNum.botL (fd e 0 12 % 64) (fd e 0 12 / 64)))) =
-      P.ent (P.num.vb i) (MNum.botL (fd e 0 12 % 64) (fd e 0 12 / 64)) := by unfold ent; rw [hs _ _ hb]; rfl
+  have ea : Nat.shiftRight (P.S (P.num.vt i)) (Nat.add 64 (Nat.mul 64 (MNum.topL (x % 64) (x / 64)))) =
+      P.ent (P.num.vt i) (MNum.topL (x % 64) (x / 64)) := by unfold ent; rw [hs _ _ ha]; rfl
+  have eb : Nat.shiftRight (P.S (P.num.vb i)) (Nat.add 64 (Nat.mul 64 (MNum.botL (x % 64) (x / 64)))) =
+      P.ent (P.num.vb i) (MNum.botL (x % 64) (x / 64)) := by unfold ent; rw [hs _ _ hb]; rfl
   rw [ea, eb] at h1 h2
   unfold MNum.edgeOK
   rw [Bool.and_eq_true, MNum.isAt_iff, decide_eq_true_eq]
   dsimp only
   rw [P.tab_some ha.1, P.tab_some hb.1, P.phi_some ha.1, P.phi_some hb.1, Nat.add_sub_cancel, Nat.add_sub_cancel, hv_num, hv_num, hp _ (by omega)]
   refine ⟨at_of_fast (tg_lt _) (tg_lt _) h1, ?_⟩
-  have h2' : fd (Nat.shiftRight (P.B (ix (c0, c1, c2))) (Nat.mul 48 (Nat.add m0 (Nat.mul 8 m1)))) (Nat.mul 3072 (fd e 0 12 / 64)) 48 + fd (P.V (fd e 12 28)) 48 48 +
-      ph (P.ent (P.num.vt i) (MNum.topL (fd e 0 12 % 64) (fd e 0 12 / 64))) + ph (P.ent (P.num.vb i) (MNum.botL (fd e 0 12 % 64) (fd e 0 12 / 64))) ≤ R := h2
+  have h2' : fd (Nat.shiftRight (P.B (ix (c0, c1, c2))) (Nat.mul 48 (Nat.add m0 (Nat.mul 8 m1)))) (Nat.mul 3072 (x / 64)) 48 + fd (P.V (j)) 48 48 +
+      ph (P.ent (P.num.vt i) (MNum.topL (x % 64) (x / 64))) + ph (P.ent (P.num.vb i) (MNum.botL (x % 64) (x / 64))) ≤ R := h2
   have he : P.num.eta = (P.eta : ℤ) := rfl
   rw [he]
   omega
@@ -403,12 +519,12 @@ theorem mem_reads {L : ℕ → ℕ → ℕ} {κ x : ℕ} (h : (MNum.reads L κ).
 /-- **The fast test of a vertex.** -/
 theorem vertex_of_fast (hx : ∀ a < 64, ∀ b < 64, P.nx a b = MNum.spread (MNum.or8 (P.wm a b))) (hst : ∀ k < P.K, P.fSt k = true) {i : ℕ}
     (h : P.fVert i = true) : P.num.vertexOK i = true := by
-  unfold fVert at h
-  dsimp only at h
+  unfold fVert fVert1 fVert2 at h
   rw [Bool.and_eq_true, Bool.and_eq_true] at h
-  obtain ⟨⟨horder, hs⟩, hread⟩ := h
+  obtain ⟨horder, hs, hread⟩ := h
   rw [Bool.and_eq_true] at hs
   obtain ⟨hs1, hs2⟩ := hs
+  unfold fOrd at horder
   have hb : P.num.vb i < P.K := by
     rw [Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq] at horder; exact horder.1.2
   have ha : P.num.vt i < P.K := by
@@ -417,9 +533,8 @@ theorem vertex_of_fast (hx : ∀ a < 64, ∀ b < 64, P.nx a b = MNum.spread (MNu
   unfold MNum.vertexOK
   rw [Bool.and_eq_true, Bool.and_eq_true]
   refine ⟨⟨horder, silOK_of_fast hs1 hs2⟩, ?_⟩
-  unfold fRead at hread
-  dsimp only at hread
-  rw [Bool.and_eq_true, Nat.beq_eq, List.all_eq_true] at hread
+  unfold fRead fRead1 at hread
+  rw [Bool.and_eq_true, Nat.beq_eq, allB_iff] at hread
   obtain ⟨hmask, hall⟩ := hread
   have e0 : P.num.colAt i 0 = rjc (Nat.mod (Nat.div (la (P.S (P.num.vt i))) 4096) 64) (Nat.mod (Nat.div (la (P.S (P.num.vb i))) 4096) 64) := rfl
   have e1 : P.num.colAt i 1 = rjc (Nat.mod (Nat.div (la (P.S (P.num.vt i))) 64) 64) (Nat.mod (Nat.div (la (P.S (P.num.vb i))) 64) 64) := rfl
@@ -432,16 +547,17 @@ theorem vertex_of_fast (hx : ∀ a < 64, ∀ b < 64, P.nx a b = MNum.spread (MNu
     rw [Nat.div_one, Nat.div_one]; rfl
   have hall' : ∀ t < fd (P.V i) 136 16, P.fEdge (P.S (P.num.vt i)) (P.S (P.num.vb i))
       (Nat.shiftRight (P.B (ix (P.num.colAt i 0, P.num.colAt i 1, P.num.colAt i 2))) (Nat.mul 48 (Nat.add (P.num.markAt i 1) (Nat.mul 8 (P.num.markAt i 2)))))
-      (Nat.add (fd (P.V i) 48 48) (Nat.add 141836999983104 P.eta)) (P.E (Nat.add (fd (P.V i) 96 40) t)) = true := by
-    rw [e0, e1, e2, f1, f2]; exact fun t ht => hall t (List.mem_range.mpr ht)
+      (Nat.add (fd (P.V i) 48 48) (Nat.add 141836999983104 P.eta)) (ex (P.E (fd (P.V i) 96 40)) t) (ej (P.E (fd (P.V i) 96 40)) t) = true := by
+    rw [e0, e1, e2, f1, f2]; exact hall
   have hmask' : Nat.land (Nat.land (P.fAllowed (P.num.colAt i 1) (P.num.colAt i 2) (upC (P.num.colAt i 0) (P.num.markAt i 1)) (upC (P.num.colAt i 1) (P.num.markAt i 2)))
       (rdT (kd (P.S (P.num.vt i))))) (rdB (kd (P.S (P.num.vb i)))) = lmask ((P.num.succ i).map Prod.fst) := by
     rw [e0, e1, e2, f1, f2]
     refine Eq.trans hmask ?_
-    show _ = lmask (((List.range (fd (P.V i) 136 16)).map fun t => (fd (P.E (fd (P.V i) 96 40 + t)) 0 12, fd (P.E (fd (P.V i) 96 40 + t)) 12 28)).map Prod.fst)
-    unfold lmask
-    rw [List.foldr_map, List.foldr_map]
-    rfl
+    apply Nat.eq_of_testBit_eq
+    intro x
+    rw [Bool.eq_iff_iff, testBit_orB, testBit_lmask]
+    show (∃ k < _, Nat.testBit (2 ^ _) x = true) ↔ x ∈ ((List.range (fd (P.V i) 136 16)).map fun t => (ex (P.E (fd (P.V i) 96 40)) t, ej (P.E (fd (P.V i) 96 40)) t)).map Prod.fst
+    simp only [Nat.testBit_two_pow, decide_eq_true_eq, List.mem_map, List.mem_range, exists_exists_and_eq_and]
   have c0 : P.num.colAt i 0 < 64 := jc_lt _ _
   have c1 : P.num.colAt i 1 < 64 := jc_lt _ _
   have c2 : P.num.colAt i 2 < 64 := jc_lt _ _

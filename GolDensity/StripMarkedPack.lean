@@ -99,36 +99,79 @@ variable (P : MPack)
 
 /-! ### The tests by windows -/
 
-/-- One choice of the marks of a window: the eight images sum to nothing, and the flip changes nothing.  `rs`: the records of the images, `rhs`: the
-right side, `b0`, `b1`: the records of the window and of its flip. -/
-def fMk (a b c rhs b0 b1 : ℕ) (rs : List ((Bool × Bool × Bool) × ℕ)) (m : ℕ) : Bool :=
-  let x := ix (rup a (Nat.mod m 8), rup b (Nat.mod (Nat.div m 8) 8), rup c (Nat.div m 64))
-  bif tb P.W x then
-    Nat.beq (Nat.add (rs.foldr (fun r acc => Nat.add (fd r.2 (fd (pmT r.1) (Nat.mul 16 m) 16) 48) acc) 0) (Nat.add (Nat.mul 8 (P.T x)) (Nat.mul 8 P.D))) rhs &&
-      Nat.beq (fd b0 (Nat.mul 48 m) 48) (fd b1 (fd (pmT (false, false, true)) (Nat.mul 16 m) 16) 48)
-  else true
+/-- The window `(a, b, c)` moved by one of the eight symmetries, as a number: bit by bit from the top. -/
+def mr : Bool × Bool × Bool → ℕ → ℕ → ℕ → ℕ
+  | (false, false, false), a, b, c => (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.mod (Nat.div a 32) 2)) (Nat.mod (Nat.div a 16) 2))) (Nat.mod (Nat.div a 8) 2))) (Nat.mod (Nat.div a 4) 2))) (Nat.mod (Nat.div a 2) 2))) (Nat.mod a 2))) (Nat.mod (Nat.div b 32) 2))) (Nat.mod (Nat.div b 16) 2))) (Nat.mod (Nat.div b 8) 2))) (Nat.mod (Nat.div b 4) 2))) (Nat.mod (Nat.div b 2) 2))) (Nat.mod b 2))) (Nat.mod (Nat.div c 32) 2))) (Nat.mod (Nat.div c 16) 2))) (Nat.mod (Nat.div c 8) 2))) (Nat.mod (Nat.div c 4) 2))) (Nat.mod (Nat.div c 2) 2))) (Nat.mod c 2))
+  | (false, false, true), a, b, c => (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.mod (Nat.div a 8) 2)) (Nat.mod (Nat.div a 16) 2))) (Nat.mod (Nat.div a 32) 2))) (Nat.mod a 2))) (Nat.mod (Nat.div a 2) 2))) (Nat.mod (Nat.div a 4) 2))) (Nat.mod (Nat.div b 8) 2))) (Nat.mod (Nat.div b 16) 2))) (Nat.mod (Nat.div b 32) 2))) (Nat.mod b 2))) (Nat.mod (Nat.div b 2) 2))) (Nat.mod (Nat.div b 4) 2))) (Nat.mod (Nat.div c 8) 2))) (Nat.mod (Nat.div c 16) 2))) (Nat.mod (Nat.div c 32) 2))) (Nat.mod c 2))) (Nat.mod (Nat.div c 2) 2))) (Nat.mod (Nat.div c 4) 2))
+  | (false, true, false), a, b, c => (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.mod (Nat.div c 32) 2)) (Nat.mod (Nat.div c 16) 2))) (Nat.mod (Nat.div c 8) 2))) (Nat.mod (Nat.div c 4) 2))) (Nat.mod (Nat.div c 2) 2))) (Nat.mod c 2))) (Nat.mod (Nat.div b 32) 2))) (Nat.mod (Nat.div b 16) 2))) (Nat.mod (Nat.div b 8) 2))) (Nat.mod (Nat.div b 4) 2))) (Nat.mod (Nat.div b 2) 2))) (Nat.mod b 2))) (Nat.mod (Nat.div a 32) 2))) (Nat.mod (Nat.div a 16) 2))) (Nat.mod (Nat.div a 8) 2))) (Nat.mod (Nat.div a 4) 2))) (Nat.mod (Nat.div a 2) 2))) (Nat.mod a 2))
+  | (false, true, true), a, b, c => (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.mod (Nat.div c 8) 2)) (Nat.mod (Nat.div c 16) 2))) (Nat.mod (Nat.div c 32) 2))) (Nat.mod c 2))) (Nat.mod (Nat.div c 2) 2))) (Nat.mod (Nat.div c 4) 2))) (Nat.mod (Nat.div b 8) 2))) (Nat.mod (Nat.div b 16) 2))) (Nat.mod (Nat.div b 32) 2))) (Nat.mod b 2))) (Nat.mod (Nat.div b 2) 2))) (Nat.mod (Nat.div b 4) 2))) (Nat.mod (Nat.div a 8) 2))) (Nat.mod (Nat.div a 16) 2))) (Nat.mod (Nat.div a 32) 2))) (Nat.mod a 2))) (Nat.mod (Nat.div a 2) 2))) (Nat.mod (Nat.div a 4) 2))
+  | (true, false, false), a, b, c => (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.mod (Nat.div c 8) 2)) (Nat.mod (Nat.div b 8) 2))) (Nat.mod (Nat.div a 8) 2))) (Nat.mod c 2))) (Nat.mod b 2))) (Nat.mod a 2))) (Nat.mod (Nat.div c 16) 2))) (Nat.mod (Nat.div b 16) 2))) (Nat.mod (Nat.div a 16) 2))) (Nat.mod (Nat.div c 2) 2))) (Nat.mod (Nat.div b 2) 2))) (Nat.mod (Nat.div a 2) 2))) (Nat.mod (Nat.div c 32) 2))) (Nat.mod (Nat.div b 32) 2))) (Nat.mod (Nat.div a 32) 2))) (Nat.mod (Nat.div c 4) 2))) (Nat.mod (Nat.div b 4) 2))) (Nat.mod (Nat.div a 4) 2))
+  | (true, false, true), a, b, c => (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.mod (Nat.div c 32) 2)) (Nat.mod (Nat.div b 32) 2))) (Nat.mod (Nat.div a 32) 2))) (Nat.mod (Nat.div c 4) 2))) (Nat.mod (Nat.div b 4) 2))) (Nat.mod (Nat.div a 4) 2))) (Nat.mod (Nat.div c 16) 2))) (Nat.mod (Nat.div b 16) 2))) (Nat.mod (Nat.div a 16) 2))) (Nat.mod (Nat.div c 2) 2))) (Nat.mod (Nat.div b 2) 2))) (Nat.mod (Nat.div a 2) 2))) (Nat.mod (Nat.div c 8) 2))) (Nat.mod (Nat.div b 8) 2))) (Nat.mod (Nat.div a 8) 2))) (Nat.mod c 2))) (Nat.mod b 2))) (Nat.mod a 2))
+  | (true, true, false), a, b, c => (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.mod (Nat.div a 8) 2)) (Nat.mod (Nat.div b 8) 2))) (Nat.mod (Nat.div c 8) 2))) (Nat.mod a 2))) (Nat.mod b 2))) (Nat.mod c 2))) (Nat.mod (Nat.div a 16) 2))) (Nat.mod (Nat.div b 16) 2))) (Nat.mod (Nat.div c 16) 2))) (Nat.mod (Nat.div a 2) 2))) (Nat.mod (Nat.div b 2) 2))) (Nat.mod (Nat.div c 2) 2))) (Nat.mod (Nat.div a 32) 2))) (Nat.mod (Nat.div b 32) 2))) (Nat.mod (Nat.div c 32) 2))) (Nat.mod (Nat.div a 4) 2))) (Nat.mod (Nat.div b 4) 2))) (Nat.mod (Nat.div c 4) 2))
+  | (true, true, true), a, b, c => (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.mod (Nat.div a 32) 2)) (Nat.mod (Nat.div b 32) 2))) (Nat.mod (Nat.div c 32) 2))) (Nat.mod (Nat.div a 4) 2))) (Nat.mod (Nat.div b 4) 2))) (Nat.mod (Nat.div c 4) 2))) (Nat.mod (Nat.div a 16) 2))) (Nat.mod (Nat.div b 16) 2))) (Nat.mod (Nat.div c 16) 2))) (Nat.mod (Nat.div a 2) 2))) (Nat.mod (Nat.div b 2) 2))) (Nat.mod (Nat.div c 2) 2))) (Nat.mod (Nat.div a 8) 2))) (Nat.mod (Nat.div b 8) 2))) (Nat.mod (Nat.div c 8) 2))) (Nat.mod a 2))) (Nat.mod b 2))) (Nat.mod c 2))
 
-/-- The images of a window are in the set, and the tie does not see them. -/
-def fIm (w : ℕ × ℕ × ℕ) : Bool := allS.all fun s => tb P.W (ix (mv3 s w)) && Nat.beq (P.T (ix (mv3 s w))) (P.T (ix w))
+theorem horner18 (a0 a1 a2 a3 a4 a5 b0 b1 b2 b3 b4 b5 c0 c1 c2 c3 c4 c5 : ℕ) :
+    Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2
+      (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2 (Nat.add (Nat.mul 2
+      (Nat.add (Nat.mul 2 a5) a4)) a3)) a2)) a1)) a0)) b5)) b4)) b3)) b2)) b1)) b0)) c5)) c4)) c3)) c2)) c1)) c0 =
+    ix (a0 + 2 * a1 + 4 * a2 + 8 * a3 + 16 * a4 + 32 * a5, b0 + 2 * b1 + 4 * b2 + 8 * b3 + 16 * b4 + 32 * b5, c0 + 2 * c1 + 4 * c2 + 8 * c3 + 16 * c4 + 32 * c5) := by
+  simp only [ix, Nat.add_eq, Nat.mul_eq]
+  ring
 
-def fSums (a b c : ℕ) : Bool :=
-  (List.range 512).all (P.fMk a b c (Nat.add (Nat.mul 8 (P.T (ix (a, b, c)))) (Nat.add 1125899906842624 (Nat.mul (Nat.mul 8 P.D) (Nat.add (bitk b 1) (bitk b 4)))))
-    (P.B (ix (a, b, c))) (P.B (ix (mv3 (false, false, true) (a, b, c)))) (allS.map fun s => (s, P.B (ix (mv3 s (a, b, c))))))
+theorem bitk0 (x : ℕ) : Nat.mod x 2 = bitk x 0 := by show x % 2 = x / 1 % 2; rw [Nat.div_one]
+
+theorem mr_eq (s : Bool × Bool × Bool) (a b c : ℕ) : mr s a b c = ix (mv3 s (a, b, c)) := by
+  obtain ⟨p, u, v⟩ := s
+  cases p <;> cases u <;> cases v <;>
+  · unfold mr
+    simp only [bitk0 a, bitk0 b, bitk0 c]
+    exact horner18 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+/-- Is the window with the number `y` in the set? -/
+def wt (y : ℕ) : Bool := tb (fd P.W (Nat.mul 64 (Nat.div y 64)) 64) (Nat.mod y 64)
+
+/-- One choice of the marks of a window: the eight images sum to nothing, and the flip changes nothing.  `x`: the next window, `m`: the marks times 16,
+`rhs`: the right side, `b0`, …: the records of the images. -/
+def fMk1 (x m rhs b0 b1 b2 b3 b4 b5 b6 b7 : ℕ) : Bool :=
+  Nat.beq (Nat.add (Nat.add (fd b0 (fd (pmT (false, false, false)) m 16) 48) (Nat.add (fd b1 (fd (pmT (false, false, true)) m 16) 48) (Nat.add (fd b2 (fd (pmT (false, true, false)) m 16) 48) (Nat.add (fd b3 (fd (pmT (false, true, true)) m 16) 48) (Nat.add (fd b4 (fd (pmT (true, false, false)) m 16) 48) (Nat.add (fd b5 (fd (pmT (true, false, true)) m 16) 48) (Nat.add (fd b6 (fd (pmT (true, true, false)) m 16) 48) (Nat.add (fd b7 (fd (pmT (true, true, true)) m 16) 48) 0)))))))) (Nat.add (Nat.mul 8 (P.T x)) (Nat.mul 8 P.D))) rhs &&
+    Nat.beq (fd b0 (Nat.mul 3 m) 48) (fd b1 (fd (pmT (false, false, true)) m 16) 48)
+
+/-- `zz`: the first two letters of the next window, `w` its mask, `k` the marks of these two columns. -/
+noncomputable def fRow1 (c w zz rhs b0 b1 b2 b3 b4 b5 b6 b7 k : ℕ) : Bool :=
+  allB (fun m2 => selB (tb w (rup c m2)) (P.fMk1 (Nat.add (Nat.mul 64 zz) (rup c m2)) (Nat.mul 16 (Nat.add k (Nat.mul 64 m2))) rhs b0 b1 b2 b3 b4 b5 b6 b7) true) 8
+
+noncomputable def fRow (a b c rhs b0 b1 b2 b3 b4 b5 b6 b7 k : ℕ) : Bool :=
+  P.fRow1 c (P.wm (rup a (Nat.mod k 8)) (rup b (Nat.div k 8))) (Nat.add (Nat.mul 64 (rup a (Nat.mod k 8))) (rup b (Nat.div k 8))) rhs b0 b1 b2 b3 b4 b5 b6 b7 k
+
+/-- The images `y` of a window are in the set, and the tie, `t` at the window, does not see them. -/
+def fIm1 (t y : ℕ) : Bool := P.wt y && Nat.beq (P.T y) t
+
+def fIm (t a b c : ℕ) : Bool :=
+  P.fIm1 t (mr (false, false, false) a b c) && P.fIm1 t (mr (false, false, true) a b c) && P.fIm1 t (mr (false, true, false) a b c) && P.fIm1 t (mr (false, true, true) a b c) && P.fIm1 t (mr (true, false, false) a b c) && P.fIm1 t (mr (true, false, true) a b c) && P.fIm1 t (mr (true, true, false) a b c) && P.fIm1 t (mr (true, true, true) a b c)
+
+noncomputable def fSums (t a b c : ℕ) : Bool :=
+  allB (P.fRow a b c (Nat.add (Nat.mul 8 t) (Nat.add 1125899906842624 (Nat.mul (Nat.mul 8 P.D) (Nat.add (Nat.mod (Nat.div b 2) 2) (Nat.mod (Nat.div b 16) 2)))))
+    (P.B (mr (false, false, false) a b c)) (P.B (mr (false, false, true) a b c)) (P.B (mr (false, true, false) a b c)) (P.B (mr (false, true, true) a b c)) (P.B (mr (true, false, false) a b c)) (P.B (mr (true, false, true) a b c)) (P.B (mr (true, true, false) a b c)) (P.B (mr (true, true, true) a b c))) 64
 
 /-- The state after a letter of the upper and of the lower row pair. -/
 def ntT (k x : ℕ) : ℕ := tg (Nat.shiftRight (P.S k) (fd offT (Nat.mul 16 x) 16))
 def ntB (k x : ℕ) : ℕ := tg (Nat.shiftRight (P.S k) (fd offB (Nat.mul 16 x) 16))
 
-/-- The first three columns, with every choice of the marks of two of them, lead to a vertex. -/
-def fFst (a b c : ℕ) : Bool :=
-  (List.range 64).all fun m => P.fAt (fd (P.B (ix (a, b, c))) (Nat.add 24576 (Nat.mul 28 m)) 28)
-    (P.ntT (P.ntT (P.ntT 0 a) (Nat.add b (Nat.mul 64 (Nat.mod m 8)))) (Nat.add c (Nat.mul 64 (Nat.div m 8))))
-    (P.ntB (P.ntB (P.ntB 0 a) (Nat.add b (Nat.mul 64 (Nat.mod m 8)))) (Nat.add c (Nat.mul 64 (Nat.div m 8))))
+/-- The first three columns, with every choice of the marks of two of them, lead to a vertex; `r`: the record of the window, `t`, `u`: the states before. -/
+noncomputable def fFst2 (r t u c m0 : ℕ) : Bool :=
+  allB (fun m1 => P.fAt (fd r (Nat.add 24576 (Nat.mul 28 (Nat.add m0 (Nat.mul 8 m1)))) 28) (P.ntT t (Nat.add c (Nat.mul 64 m1))) (P.ntB u (Nat.add c (Nat.mul 64 m1)))) 8
+
+noncomputable def fFst1 (r t u b c : ℕ) : Bool :=
+  allB (fun m0 => P.fFst2 r (P.ntT t (Nat.add b (Nat.mul 64 m0))) (P.ntB u (Nat.add b (Nat.mul 64 m0))) c m0) 8
+
+noncomputable def fFst (a b c : ℕ) : Bool := P.fFst1 (P.B (ix (a, b, c))) (P.ntT 0 a) (P.ntB 0 a) b c
+
+/-- All windows `(a, b, c)`; `w`: their mask. -/
+noncomputable def fPair1 (a b w : ℕ) : Bool :=
+  allB (fun c => selB (tb w c) (P.fIm (P.T (ix (a, b, c))) a b c && P.fSums (P.T (ix (a, b, c))) a b c && P.fFst a b c) true) 64
 
 /-- All windows `(n / 64, n % 64, c)`. -/
-def fPair (n : ℕ) : Bool :=
-  (List.range 64).all fun c => bif tb P.W (Nat.add (Nat.mul 64 n) c) then
-    P.fIm (Nat.div n 64, Nat.mod n 64, c) && P.fSums (Nat.div n 64) (Nat.mod n 64) c && P.fFst (Nat.div n 64) (Nat.mod n 64) c else true
+noncomputable def fPair (n : ℕ) : Bool := P.fPair1 (Nat.div n 64) (Nat.mod n 64) (P.wm (Nat.div n 64) (Nat.mod n 64))
 
 def fNext (a : ℕ) : Bool := (List.range 64).all fun b => Nat.beq (P.nx a b) (MNum.spread (MNum.or8 (P.wm a b)))
 
@@ -136,32 +179,26 @@ def fNext (a : ℕ) : Bool := (List.range 64).all fun b => Nat.beq (P.nx a b) (M
 
 variable {P}
 
-theorem win_iff (a b c : ℕ) : P.num.Win (a, b, c) = true ↔ a < 64 ∧ b < 64 ∧ c < 64 ∧ tb P.W (ix (a, b, c)) = true := by
+theorem win_iff (a b c : ℕ) : P.num.Win (a, b, c) = true ↔ a < 64 ∧ b < 64 ∧ c < 64 ∧ tb (P.wm a b) c = true := by
   unfold MNum.Win
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq, decide_eq_true_eq, tb_eq]
-  dsimp only
-  have key : c < 64 → (P.num.wm a b).testBit c = P.W.testBit (ix (a, b, c)) := by
-    intro hc
-    show Nat.testBit ((P.W >>> (64 * (64 * a + b))) % 2 ^ 64) c = Nat.testBit P.W (4096 * a + 64 * b + c)
-    rw [Nat.testBit_mod_two_pow, Nat.testBit_shiftRight, decide_eq_true hc, Bool.true_and]
-    congr 1; ring
-  constructor
-  · rintro ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩; exact ⟨h1, h2, h3, (key h3) ▸ h4⟩
-  · rintro ⟨h1, h2, h3, h4⟩; exact ⟨⟨⟨h1, h2⟩, h3⟩, (key h3).symm ▸ h4⟩
+  exact ⟨fun ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ => ⟨h1, h2, h3, h4⟩, fun ⟨h1, h2, h3, h4⟩ => ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩⟩
+
+theorem wt_ix {a b c : ℕ} (hc : c < 64) : P.wt (ix (a, b, c)) = tb (P.wm a b) c := by
+  have e1 : Nat.div (ix (a, b, c)) 64 = Nat.add (Nat.mul 64 a) b := by show (4096 * a + 64 * b + c) / 64 = 64 * a + b; omega
+  have e2 : Nat.mod (ix (a, b, c)) 64 = c := by show (4096 * a + 64 * b + c) % 64 = c; omega
+  unfold wt; rw [e1, e2]; rfl
 
 theorem pair_spec (hw : ∀ n < 4096, P.fPair n = true) {a b c : ℕ} (h : P.num.Win (a, b, c) = true) :
-    P.fIm (a, b, c) = true ∧ P.fSums a b c = true ∧ P.fFst a b c = true := by
+    P.fIm (P.T (ix (a, b, c))) a b c = true ∧ P.fSums (P.T (ix (a, b, c))) a b c = true ∧ P.fFst a b c = true := by
   obtain ⟨ha, hb, hc, h⟩ := (win_iff a b c).mp h
   have := hw (64 * a + b) (by omega)
-  unfold fPair at this
-  rw [List.all_eq_true] at this
-  have := this c (List.mem_range.mpr hc)
-  have e : Nat.add (Nat.mul 64 (64 * a + b)) c = ix (a, b, c) := by
-    show 64 * (64 * a + b) + c = 4096 * a + 64 * b + c
-    ring
   have e1 : Nat.div (64 * a + b) 64 = a := by show (64 * a + b) / 64 = a; omega
   have e2 : Nat.mod (64 * a + b) 64 = b := by show (64 * a + b) % 64 = b; omega
-  rw [e, h, Bool.cond_true, e1, e2, Bool.and_eq_true, Bool.and_eq_true] at this
+  unfold fPair fPair1 at this
+  rw [e1, e2] at this
+  have := allB_iff.mp this c hc
+  rw [h, selB_eq, ite_eq_left rfl, Bool.and_eq_true, Bool.and_eq_true] at this
   exact ⟨this.1.1, this.1.2, this.2⟩
 
 theorem mvL_lt (s : Bool × Bool × Bool) (a b c : ℕ) (u : ℤ) : mvL s a b c u < 64 := by
@@ -173,12 +210,20 @@ theorem mvL_lt (s : Bool × Bool × Bool) (a b c : ℕ) (u : ℤ) : mvL s a b c 
   have x5 := mvBit_lt s a b c u 1 1
   unfold mvL; omega
 
-theorem im_spec {w : ℕ × ℕ × ℕ} (h : P.fIm w = true) (s : Bool × Bool × Bool) : P.num.Win (mv3 s w) = true ∧ P.T (ix (mv3 s w)) = P.T (ix w) := by
-  unfold fIm at h
-  rw [List.all_eq_true] at h
-  have := h s (mem_allS s)
-  rw [Bool.and_eq_true, Nat.beq_eq] at this
-  exact ⟨(win_iff _ _ _).mpr ⟨mvL_lt _ _ _ _ _, mvL_lt _ _ _ _ _, mvL_lt _ _ _ _ _, this.1⟩, this.2⟩
+theorem im_spec {w : ℕ × ℕ × ℕ} (h : P.fIm (P.T (ix w)) w.1 w.2.1 w.2.2 = true) (s : Bool × Bool × Bool) :
+    P.num.Win (mv3 s w) = true ∧ P.T (ix (mv3 s w)) = P.T (ix w) := by
+  have key : P.fIm1 (P.T (ix w)) (mr s w.1 w.2.1 w.2.2) = true := by
+    unfold fIm at h
+    simp only [Bool.and_eq_true] at h
+    obtain ⟨⟨⟨⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
+    obtain ⟨p, u, v⟩ := s
+    cases p <;> cases u <;> cases v <;> assumption
+  unfold fIm1 at key
+  rw [mr_eq, Bool.and_eq_true, Nat.beq_eq] at key
+  have l := fun u => mvL_lt s w.1 w.2.1 w.2.2 u
+  refine ⟨(win_iff _ _ _).mpr ⟨l _, l _, l _, ?_⟩, key.2⟩
+  have := key.1
+  rwa [show mv3 s (w.1, w.2.1, w.2.2) = (mvL s w.1 w.2.1 w.2.2 (-1), mvL s w.1 w.2.1 w.2.2 0, mvL s w.1 w.2.1 w.2.2 1) from rfl, wt_ix (l _)] at this
 
 theorem chi_mv3 (s : Bool × Bool × Bool) (w : ℕ × ℕ × ℕ) : MNum.chiN (mv3 s w).2.1 = MNum.chiN w.2.1 := by
   have h1 : bitk (mv3 s w).2.1 1 = bitk w.2.1 1 ∧ bitk (mv3 s w).2.1 4 = bitk w.2.1 4 := by
@@ -223,29 +268,41 @@ theorem mk_spec (hw : ∀ n < 4096, P.fPair n = true) {w w' : ℕ × ℕ × ℕ}
   have g2 := mkOf_lt _ hc _ hc'
   have hm : mkOf a a' + 8 * mkOf b b' + 64 * mkOf c c' < 512 := by omega
   unfold fSums at hs
-  rw [List.all_eq_true] at hs
-  have hs := hs _ (List.mem_range.mpr hm)
-  have e0 : Nat.mod (mkOf a a' + 8 * mkOf b b' + 64 * mkOf c c') 8 = mkOf a a' := by show _ % 8 = _; omega
-  have e1 : Nat.mod (Nat.div (mkOf a a' + 8 * mkOf b b' + 64 * mkOf c c') 8) 8 = mkOf b b' := by show _ / 8 % 8 = _; omega
-  have e2 : Nat.div (mkOf a a' + 8 * mkOf b b' + 64 * mkOf c c') 64 = mkOf c c' := by show _ / 64 = _; omega
+  have hs := allB_iff.mp hs (mkOf a a' + 8 * mkOf b b') (by omega)
+  have e0 : Nat.mod (mkOf a a' + 8 * mkOf b b') 8 = mkOf a a' := by show _ % 8 = _; omega
+  have e1 : Nat.div (mkOf a a' + 8 * mkOf b b') 8 = mkOf b b' := by show _ / 8 = _; omega
   have r0 : rup a (mkOf a a') = a' := up_mkOf _ ha _ ha' f0
   have r1 : rup b (mkOf b b') = b' := up_mkOf _ hb _ hb' f1
   have r2 : rup c (mkOf c c') = c' := up_mkOf _ hc _ hc' f2
-  have hp : ∀ s, fd (pmT s) (Nat.mul 16 (mkOf a a' + 8 * mkOf b b' + 64 * mkOf c c')) 16 = Nat.mul 48 (mkIx (mk3 (mv3 s (a, b, c)) (mv3 s (a', b', c')))) := by
+  unfold fRow fRow1 at hs
+  rw [e0, e1, r0, r1] at hs
+  have hs := allB_iff.mp hs _ g2
+  rw [r2, h0, selB_eq, ite_eq_left rfl] at hs
+  have hp : ∀ s, fd (pmT s) (Nat.mul 16 (Nat.add (mkOf a a' + 8 * mkOf b b') (Nat.mul 64 (mkOf c c')))) 16 = Nat.mul 48 (mkIx (mk3 (mv3 s (a, b, c)) (mv3 s (a', b', c')))) := by
     intro s
-    rw [pmT_eq s (mem_allS s) _ hm, mk3_mv3 s ⟨ha, hb, hc⟩ ⟨ha', hb', hc'⟩]
+    refine (pmT_eq s (mem_allS s) _ hm).trans ?_
+    rw [mk3_mv3 s ⟨ha, hb, hc⟩ ⟨ha', hb', hc'⟩]
     congr 3
-    exact Prod.ext e0 (Prod.ext e1 e2)
-  unfold fMk at hs
-  dsimp only at hs
-  rw [e0, e1, e2, r0, r1, r2, h0, Bool.cond_true, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq, List.foldr_map, hp] at hs
-  refine ⟨?_, hs.2⟩
-  have e : (allS.foldr (fun s acc => pay (P.B (ix (mv3 s (a, b, c)))) (mkIx (mk3 (mv3 s (a, b, c)) (mv3 s (a', b', c')))) + acc) 0) =
-      allS.foldr (fun s acc => Nat.add (fd (P.B (ix (mv3 s (a, b, c)))) (fd (pmT s) (Nat.mul 16 (mkOf a a' + 8 * mkOf b b' + 64 * mkOf c c')) 16) 48) acc) 0 := by
-    refine List.foldr_ext _ _ _ fun s _ acc => ?_
-    rw [hp]; rfl
-  rw [e]
-  exact hs.1
+    refine Prod.ext ?_ (Prod.ext ?_ ?_)
+    · show (mkOf a a' + 8 * mkOf b b' + 64 * mkOf c c') % 8 = mkOf a a'; omega
+    · show (mkOf a a' + 8 * mkOf b b' + 64 * mkOf c c') / 8 % 8 = mkOf b b'; omega
+    · show (mkOf a a' + 8 * mkOf b b' + 64 * mkOf c c') / 64 = mkOf c c'; omega
+  have hT : Nat.add (Nat.mul 64 (Nat.add (Nat.mul 64 a') b')) c' = ix (a', b', c') := by
+    show 64 * (64 * a' + b') + c' = 4096 * a' + 64 * b' + c'
+    ring
+  have h3 : Nat.mul 3 (Nat.mul 16 (Nat.add (mkOf a a' + 8 * mkOf b b') (Nat.mul 64 (mkOf c c')))) = Nat.mul 48 (mkIx (mk3 (a, b, c) (a', b', c'))) := by
+    show 3 * (16 * (mkOf a a' + 8 * mkOf b b' + 64 * mkOf c c')) = 48 * (mkOf a a' + 8 * mkOf b b' + 64 * mkOf c c')
+    ring
+  have hid : mv3 (false, false, false) (a, b, c) = (a, b, c) := by
+    have key : ∀ c < 64, bitk c 0 + 2 * bitk c 1 + 4 * bitk c 2 + 8 * bitk c 3 + 16 * bitk c 4 + 32 * bitk c 5 = c := by decide +kernel
+    exact Prod.ext (key a ha) (Prod.ext (key b hb) (key c hc))
+  unfold fMk1 at hs
+  simp only [hp, hT, h3, mr_eq] at hs
+  rw [Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq] at hs
+  refine ⟨hs.1, ?_⟩
+  have h2 := hs.2
+  rw [hid] at h2
+  exact h2
 
 theorem blk_num (w w' : ℕ × ℕ × ℕ) : P.num.blk w w' =
     (pay (P.B (ix w)) (mkIx (mk3 w w')) : ℤ) - 140737488355328 - P.D * MNum.chiN w.2.1 - P.T (ix w) + P.T (ix w') := rfl
@@ -302,13 +359,11 @@ theorem ntB_eq {k c m : ℕ} (hc : c < 64) (hm : m < 8) (h : MNum.allow (kd (P.S
 theorem topL_lt : ∀ c < 64, ∀ m < 8, MNum.topL c m < 64 ∧ MNum.topL c 0 < 16 := by decide +kernel
 theorem botL_lt : ∀ c < 64, ∀ m < 8, MNum.botL c m < 64 ∧ MNum.botL c 0 < 16 := by decide +kernel
 
-theorem first_of_fast (hS : P.num.startOK = true) {a b c m : ℕ} (ha : a < 64) (hb : b < 64) (hc : c < 64) (h : P.fFst a b c = true) (hm : m < 64) :
-    P.num.firstOK a b c (m % 8) (m / 8) (fd (P.B (ix (a, b, c))) (Nat.add 24576 (Nat.mul 28 m)) 28) = true := by
+theorem first_of_fast (hS : P.num.startOK = true) {a b c m0 m1 : ℕ} (ha : a < 64) (hb : b < 64) (hc : c < 64) (h : P.fFst a b c = true) (g0 : m0 < 8) (g1 : m1 < 8) :
+    P.num.firstOK a b c m0 m1 (fd (P.B (ix (a, b, c))) (Nat.add 24576 (Nat.mul 28 (Nat.add m0 (Nat.mul 8 m1)))) 28) = true := by
   unfold MNum.startOK at hS
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true, List.mem_range] at hS
   obtain ⟨⟨⟨_, hk0⟩, _⟩, hS⟩ := hS
-  have m0 : m % 8 < 8 := by omega
-  have m1 : m / 8 < 8 := by omega
   have k0 : kd (P.S 0) = 5 := hk0
   have a5 : ∀ g < 16, MNum.allow 5 g ≠ 0 ∧ MNum.allow 5 g < 64 := by decide
   have a0 : ∀ κ g, κ = 0 → MNum.allow κ g ≠ 0 ∧ MNum.allow κ g < 64 := by rintro κ g rfl; exact ⟨(by show (5 : ℕ) ≠ 0; decide), (by show (5 : ℕ) < 64; decide)⟩
@@ -316,13 +371,14 @@ theorem first_of_fast (hS : P.num.startOK = true) {a b c m : ℕ} (ha : a < 64) 
   have b1 := ntB_eq (P := P) (k := 0) ha (by norm_num : 0 < 8) (by rw [k0]; exact a5 _ (botL_lt a ha 0 (by norm_num)).2)
   have T1 := (hS _ (topL_lt a ha 0 (by norm_num)).2)
   have B1 := (hS _ (botL_lt a ha 0 (by norm_num)).2)
-  have t2 := ntT_eq (P := P) (k := P.num.tab 0 (MNum.topL a 0) - 1) hb m0 (a0 _ _ T1.1)
-  have b2 := ntB_eq (P := P) (k := P.num.tab 0 (MNum.botL a 0) - 1) hb m0 (a0 _ _ B1.1)
-  have t3 := ntT_eq (P := P) hc m1 (a0 _ _ (T1.2 _ (topL_lt b hb _ m0).1))
-  have b3 := ntB_eq (P := P) hc m1 (a0 _ _ (B1.2 _ (botL_lt b hb _ m0).1))
-  unfold fFst at h
-  rw [List.all_eq_true] at h
-  have := h m (List.mem_range.mpr hm)
+  have t2 := ntT_eq (P := P) (k := P.num.tab 0 (MNum.topL a 0) - 1) hb g0 (a0 _ _ T1.1)
+  have b2 := ntB_eq (P := P) (k := P.num.tab 0 (MNum.botL a 0) - 1) hb g0 (a0 _ _ B1.1)
+  have t3 := ntT_eq (P := P) hc g1 (a0 _ _ (T1.2 _ (topL_lt b hb _ g0).1))
+  have b3 := ntB_eq (P := P) hc g1 (a0 _ _ (B1.2 _ (botL_lt b hb _ g0).1))
+  unfold fFst fFst1 at h
+  have := allB_iff.mp h m0 g0
+  unfold fFst2 at this
+  have := allB_iff.mp this m1 g1
   unfold MNum.firstOK
   rw [MNum.isAt_iff, t3, b3, t2, b2, t1, b1]
   exact at_of_fast (tg_lt _) (tg_lt _) this
@@ -348,14 +404,12 @@ theorem density_of_pack (P : MPack) (hK : 0 < P.K) (hD : 0 < P.D) (hS : P.num.st
     have e : ((P.num.eta : ℤ) : ℝ) = (P.eta : ℝ) := by show (((P.eta : ℕ) : ℤ) : ℝ) = _; push_cast; rfl
     rw [e] at this
     exact this
-  · intro c0 h0 c1 h1 c2 h2 hb m0 g0 m1 g1
+  · intro c0 h0 c1 h1 c2 h2 hb g0 g0 m1 g1
     have hW : P.num.Win (c0, c1, c2) = true := by
       unfold MNum.Win
       rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq, decide_eq_true_eq]
       exact ⟨⟨⟨h0, h1⟩, h2⟩, hb⟩
-    have := first_of_fast hS h0 h1 h2 (pair_spec hw hW).2.2 (m := m0 + 8 * m1) (by omega)
-    rw [show (m0 + 8 * m1) % 8 = m0 by omega, show (m0 + 8 * m1) / 8 = m1 by omega] at this
-    exact ⟨_, this⟩
+    exact ⟨_, first_of_fast hS h0 h1 h2 (pair_spec hw hW).2.2 g0 g1⟩
   · intro w hW
     rw [udW_mv3 (win_lt hW)]
     exact (im_spec (pair_spec hw hW).1 _).1
