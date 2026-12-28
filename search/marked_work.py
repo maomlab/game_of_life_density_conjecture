@@ -12,7 +12,7 @@ f keeps a column for every image of a block that is read (whole=True), so f sums
 The dual of a working set is a dual of the whole LP (multiplier 0 elsewhere); its primal value is not: what counts is eta plus the violations that step 2 finds on all rows.
 
 usage: marked_work.py GRAPH STATE.npz        STATE is made by the first call and written after every round
-env START='P2' (SEA_CERT= SEA_TABLE=) or START='a.npz:graphA b.npz:graphB ...' (their mean, the rest from period 2), ROUNDS, ITERS='4000 8000 ...', THETA=0.04, MAXROWS, CARD=14.0e9 (bytes for the LP), DROP=0.05, SWEEPS=40, MOVE=0.005 (0: no bound)"""
+env START='P2' (SEA_CERT= SEA_TABLE=) or START='a.npz:graphA b.npz:graphB ...' (their mean, the rest from period 2), ROUNDS, ITERS='4000 8000 ...', THETA=0.04, MAXROWS, CARD=15.3e9 (bytes for the LP), DROP=0.05, SWEEPS=40, MOVE=0.005 (0: no bound)"""
 import ctypes
 import os
 import sys
@@ -71,6 +71,7 @@ class Full:
         from gol_density import strips as S
         self.torch, self.dev, self.lib = torch, dev, ML.library()
         self.nv, self.N = (int(x) for x in np.fromfile(graph + '.meta', dtype=np.int64)[:2])
+        self.K = int(np.fromfile(graph + '.tab', dtype=np.int32, count=1)[0])
         rd = lambda e, dt: np.fromfile(f'{graph}.{e}', dtype=dt)   # noqa: E731
         self.key, self.deg, self.blk = rd('key', np.uint64), rd('deg', np.uint16), rd('blk', np.uint32)
         self.first = np.concatenate([[0], np.cumsum(self.deg, dtype=np.int64)])
@@ -100,19 +101,98 @@ class Full:
         self.kd = None
         say(f'{self.nv} vertices, {self.N} rows in main memory, {len(self.pieces)} pieces')
 
+    def places(self, v, c):
+        """the places of the rows (vertex, byte of the letter), -1: there is none"""
+        cc, e = self.c.numpy(), np.full(len(v), -1, dtype=np.int64)
+        for j in range(int(self.deg.max())):                 # the j-th row of the vertex
+            k = np.flatnonzero((e < 0) & (j < self.deg[v]))
+            if not len(k):
+                break
+            hit = cc[self.first[v[k]] + j] == c[k]
+            e[k[hit]] = self.first[v[k[hit]]] + j
+        return e
+
     def attach(self):
         if self.kd is None:
             self.kd, self.pd = self.torch.as_tensor(self.key.view(np.int64), device=self.dev), self.torch.as_tensor(self.blk.view(np.int32), device=self.dev)
+            if self.alive is not None:                       # rows of vertices that are not there read block NB, whose weight is -1e6
+                self.pd[~self.alive.to(self.dev)] = NB >> 3
+
+    alive = None                                             # vertices whose rows count (a mask on the host), None: all
+
+    def only(self, alive):
+        self.detach()
+        self.alive = alive
 
     def detach(self):
         self.kd = self.pd = None
         self.torch.cuda.empty_cache()
 
+    def allowed(self, win):
+        """blocks (x, y, z) with both windows in the set `win` (by x | y << 9), on the card"""
+        t = self.torch
+        w, out = t.as_tensor(win, device=self.dev), t.empty(NB, dtype=t.bool, device=self.dev)
+        for i in range(0, NB, 1 << 24):
+            x, y, m = ML.planes(t.arange(i, i + (1 << 24), device=self.dev))
+            out[i:i + (1 << 24)] = w[x | y << 9] & w[y | (x ^ m) << 9]
+        return out
+
+    def prune(self, ok, log=say):
+        """csrc/marked_prune.c on the card, for the rows of the blocks `ok`: vertices with no row in or no row out go, then blocks of which an image is read by no row left, until nothing changes.
+        Returns (blocks, vertices) that stay."""
+        t, dev = self.torch, self.dev
+        self.only(None)
+        ok, alive, own = ok.to(dev).clone(), t.ones(self.nv, dtype=t.bool, device=dev), self.own.bool()
+        P = t.full((64 * self.K,), 0.25, dtype=t.float64, device=dev)          # so a row between vertices that are there has r > 0 if it is silent or its block is ok
+        n, idle, i = self.nv, False, 0
+        while True:
+            blocks = idle or i % 8 == 7
+            G, h = t.where(ok, 1.0, -9.0).double(), t.where(alive, 0.0, -20.0).double()
+            out, inn, read = t.zeros_like(alive), t.zeros_like(alive), t.zeros(NB if blocks else 1, dtype=t.bool, device=dev)
+
+            def each(q, r, c, d):
+                src = t.cumsum(d < 0, 0, dtype=t.int32) - 1 + q[0]
+                for a in range(0, len(r), 1 << 26):
+                    k = (r[a:a + (1 << 26)] > 0).nonzero().ravel() + a
+                    s = src[k]
+                    k = k[alive[s]]
+                    s = src[k]
+                    out[s] = True
+                    inn[d[k] & 0x7FFFFFFF] = True
+                    if blocks:
+                        b, by = self.pd[s], c[k].int()
+                        mp, mq = by >> 6 & 1, by >> 7
+                        sil = (b >> 30 & 1 & mp) | (b >> 31 & 1 & mq)
+                        w = own[(self.kd[s] >> 50 & 0x3FFF) << 6 | (by & 63).long()].int()
+                        read[(((b & 0x3FFFFFFF) << 3 | mp | w << 1 | mq << 2)[sil == 0]).long()] = True
+            self.sweep(FL.RESID, h, P, G, each=each)
+            del G, h
+            alive &= out & inn
+            m, lost = int(alive.sum()), 0
+            if blocks:
+                for a in range(0, NB, 1 << 24):              # the graph is folded by the flip (move 1): a block stands for its flip too
+                    x, y, k = ML.planes(t.arange(a, a + (1 << 24), device=dev))
+                    q = self.moves[1]
+                    read[ML.join(q[x], q[y], q[k])[read[a:a + (1 << 24)]]] = True
+                good = read.clone()
+                for a in range(0, NB, 1 << 24):
+                    x, y, k = ML.planes(t.arange(a, a + (1 << 24), device=dev))
+                    for q in self.moves[1:]:
+                        good[a:a + (1 << 24)] &= read[ML.join(q[x], q[y], q[k])]
+                lost = int((read & ~good).sum())
+                ok = good
+            if idle and m == n and not lost:
+                break
+            idle = m == n and not blocks
+            n, i = m, i + 1
+        log(f'  pruned in {i + 1} passes: {n} vertices, {int(ok.sum())} blocks')
+        return ok.cpu(), alive.cpu()
+
     def dense(self, pt):
         """what the rows read of a point, on the card: h, P, G"""
         t, dev = self.torch, self.dev
         u, th = t.as_tensor(pt.u, device=dev), t.as_tensor(pt.theta, device=dev)[self.pair]
-        G = t.empty(NB, dtype=t.float64, device=dev)
+        G = t.full((NB + 8,), -1e6, dtype=t.float64, device=dev)
         for i in range(0, NB, 1 << 24):
             code = t.arange(i, i + (1 << 24), device=dev)
             x, y, m = ML.planes(code)
@@ -131,16 +211,16 @@ class Full:
         for q in self.pieces:
             v, w, e0, e1, vt = q
             c, d, vt = self.c[e0:e1].to(self.dev, non_blocking=True), self.dst[e0:e1].to(self.dev, non_blocking=True), t.as_tensor(vt, device=self.dev)
-            rows = ML.Rows(self.nv, e1 - e0, p(self.kd), p(c), p(d), p(vt), p(self.top), p(self.tb), None, None, None, None, p(self.own), p(self.pd), NB)
+            rows = ML.Rows(self.nv, e1 - e0, p(self.kd), p(c), p(d), p(vt), p(self.top), p(self.tb), None, None, None, None, p(self.own), p(self.pd), NB + 8)
             out = t.empty(e1 - e0, dtype=t.float32, device=self.dev) if mode == FL.RESID else gh
             assert self.lib.rows_sweep(mode, ctypes.byref(rows), ctypes.byref(st), p(h), p(P), p(G), z, z, z, p(out), z, z, p(stats)) == 0
             if each is not None:
                 each(q, out, c, d)
 
-    def settle(self, pt, h, P, G, drop, sweeps, tol=1e-6):
-        """step 1"""
+    def settle(self, pt, h, P, G, drop, sweeps, tol=1e-6, rest=None):
+        """step 1; rest: the vertices that may move, if not all outside the last working set"""
         t = self.torch
-        rest = ~t.as_tensor(pt.core, device=self.dev)
+        rest = ~t.as_tensor(pt.core, device=self.dev) if rest is None else rest
         h -= drop * rest
         for i in range(sweeps):
             up = t.zeros(self.nv, dtype=t.float32, device=self.dev)
@@ -154,14 +234,32 @@ class Full:
 
     CUTS = (-1e-2, -1e-3, -1e-4, -1e-5, 0, 1e-4, 1e-3, 3e-3, 0.01, 0.02, 0.05, 0.1)
 
-    def near(self, h, P, G, theta, cap):
-        """step 2: (largest violation, rows with slack < every cut, the rows with slack < theta as arrays e, source, target, slack on the host); theta goes down if more than cap rows are nearer"""
+    def near(self, h, P, G, theta, cap, fresh=None):
+        """step 2: (largest violation, rows with slack < every cut, the rows with slack < theta as arrays e, source, target, slack on the host); theta goes down if more than cap rows are nearer.
+        fresh = (vertices, lift): rows that touch one of these vertices count as if their slack were less by `lift`"""
         t = self.torch
         n, top, got = t.zeros(len(self.CUTS), dtype=t.int64, device=self.dev), [-1e9], []
         first = t.as_tensor(self.first[:-1], device='cpu')
+        fine = t.tensor(np.concatenate([[theta], theta - np.geomspace(1e-4, 8, 400)]), dtype=t.float32, device=self.dev).flip(0)      # slacks, rising
+        hist = t.zeros(len(fine), dtype=t.int64, device=self.dev)
+
+        def lifted(q, r, d):
+            if fresh is not None:
+                r += fresh[1] * (fresh[0][t.cumsum(d < 0, 0, dtype=t.int32) - 1 + q[0]] | fresh[0][d & 0x7FFFFFFF])
+
+        def look(q, r, c, d):
+            lifted(q, r, d)
+            hist.add_(t.bincount(t.bucketize(-r[r > -theta], fine), minlength=len(fine))[:len(fine)])
+        self.sweep(FL.RESID, h, P, G, each=look)
+        below = hist.cumsum(0)                               # rows with slack at most fine[i]
+        if int(below[-1]) > cap:                             # collecting more would not fit (2026-12-27: 187 GB were not enough on all windows from a bad start)
+            i = int((below <= cap).sum()) - 1
+            theta = float(fine[max(i, 0)])
+            say(f'  {int(below[-1])} rows are near; only those with slack < {theta:.4g} are taken')
 
         def each(q, r, c, d):
             v, w, e0, e1, _ = q
+            lifted(q, r, d)
             top[0] = max(top[0], float(r.max()))
             for i, x in enumerate(self.CUTS):
                 n[i] += (r > -x).sum()
@@ -245,13 +343,7 @@ def start(F, T, pt, spec):
         g = np.cumsum(new) - 1
         m = np.bincount(g, m) / len(pts)
         v, c = v[new], c[new]
-        cc, e = F.c.numpy(), np.full(len(v), -1, dtype=np.int64)
-        for j in range(int(F.deg.max())):                    # the j-th row of the vertex
-            k = np.flatnonzero((e < 0) & (j < F.deg[v]))
-            if not len(k):
-                break
-            hit = cc[F.first[v[k]] + j] == c[k]
-            e[k[hit]] = F.first[v[k[hit]]] + j
+        e = F.places(v, c)
         ok = e >= 0
         o = np.argsort(e[ok])
         pt.e, pt.mu = e[ok][o], m[ok][o].astype(np.float32)
@@ -259,13 +351,76 @@ def start(F, T, pt, spec):
     say(f'start: mean of {len(pts)} points; h on {int((acc["h"][1] > 0).sum())} vertices, phi on {int((acc["phi"][1] > 0).sum())} letters, f on {int((acc["u"][1] > 0).sum())} blocks')
 
 
-def choose(F, pt, theta, card, maxrows, drop, sweeps):
+def carried(F, state, graph):
+    """a point on a smaller graph with the same table, on the whole one: h, working set and multipliers go by the vertex and the letter"""
+    p, rd = Point.load(state), lambda e, dt: np.fromfile(f'{graph}.{e}', dtype=dt)   # noqa: E731
+    key, deg = rd('key', np.uint64), rd('deg', np.uint16)
+    at = np.searchsorted(F.key, key)
+    assert (F.key[np.minimum(at, F.nv - 1)] == key).all(), 'a vertex that the whole graph does not have'
+    h, core = np.zeros(F.nv), np.zeros(F.nv, dtype=bool)
+    h[at], core[at] = p.h, p.core
+    src = np.searchsorted(np.cumsum(deg, dtype=np.int64), p.e, side='right')
+    e = F.places(at[src], rd('c', np.uint8)[p.e])
+    assert (e >= 0).all()
+    o = np.argsort(e)
+    p.h, p.core, p.e, p.mu = h, core, e[o], p.mu[o]
+    return p
+
+
+class Stage:
+    """A part of the windows (2026-12-27).  Solutions of different parts do not fit together (their mean gains 0.84 a step on some cycles), so the set grows.  The rows of blocks that do not survive
+    the pruning of the part are left out; the blocks that the stage before did not have (`before`, a mask) are new: their rows count as near with slack < wide (0: like the others), and their unknowns may move by `far` (0: like the others).
+    seen: the phi and Theta that some working set has read by now (dict of masks, kept up to date)."""
+    LOW = -100.0
+
+    def __init__(self, F, win, before, seen, wide=0.3, far=0.3):
+        self.win, self.wide, self.far, self.seen, self.old = win, wide, far, seen, {f: a.copy() for f, a in seen.items()}
+        self.ok, self.alive = F.prune(F.allowed(win))
+        self.new = self.ok & ~before
+        F.only(self.alive)
+
+    def dense(self, F, pt):
+        h, P, G = F.dense(pt)
+        G[:NB][~self.ok.to(F.dev)] = -1e6
+        h[~self.alive.to(F.dev)] = self.LOW
+        return h, P, G
+
+    def rest(self, F, pt):
+        return ~F.torch.as_tensor(pt.core, device=F.dev) & self.alive.to(F.dev)
+
+    def enter(self, F, pt, sweeps):
+        """h of the vertices outside the last working set from nothing: first by the old rows, then the others by all"""
+        h, P, G = self.dense(F, pt)
+        rest = self.rest(F, pt)
+        h[rest] = self.LOW
+        keep = G.clone()
+        G[:NB][self.new.to(F.dev)] = -1e6
+        n = F.settle(pt, h, P, G, 0.0, sweeps, rest=rest)
+        say(f'  old blocks alone: {n[0]} sweeps (last rise {n[1]:.1e}, {n[2]} vertices still rising); {int((h > self.LOW / 2).sum())} of {int(self.alive.sum())} vertices have h')
+        rest &= h < self.LOW / 2
+        self.newv = rest.cpu()                               # vertices that only steps with something new keep alive
+        G = keep - 1.0                                       # the new unknowns are not chosen yet: at eta = 0 there are cycles of weight up to 1 a step
+        n = F.settle(pt, h, P, G, 0.0, min(sweeps, 20), rest=rest)
+        say(f'  all blocks: {n[0]} sweeps (last rise {n[1]:.1e}, {n[2]} vertices still rising); {int((h > self.LOW / 2).sum())} have h')
+        pt.h = h.cpu().numpy()
+
+
+def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False):
     """steps 1 to 3: the working set as positions of rows, with sources and targets"""
-    h, P, G = F.dense(pt)
-    n, big, left = F.settle(pt, h, P, G, drop, sweeps)
-    pt.h = h.cpu().numpy()
-    say(f'  rest settled in {n} sweeps (last rise {big:.1e}, {left} vertices still rising)')
-    top, cnt, e, s, d, sl = F.near(h, P, G, theta, maxrows)
+    h, P, G = F.dense(pt) if stage is None else stage.dense(F, pt)
+    if not fresh:                                            # fresh: Stage.enter has just done it
+        n, big, left = F.settle(pt, h, P, G, drop, sweeps, rest=None if stage is None else stage.rest(F, pt))
+        pt.h = h.cpu().numpy()
+        say(f'  rest settled in {n} sweeps (last rise {big:.1e}, {left} vertices still rising)')
+    if stage is not None and stage.wide:                     # rows of new blocks: near with a larger slack
+        top, cnt, *_ = F.near(h, P, G, 1e-9, 0)
+        say(f'  all rows: largest violation {top:.2e}; rows with slack below ' + ', '.join(f'{c:g}: {x}' for c, x in zip(F.CUTS, cnt)))
+        G[:NB][stage.new.to(F.dev)] += stage.wide - theta
+        P[~F.torch.as_tensor(stage.old['phi'], device=F.dev)] += stage.wide - theta
+        new = (stage.newv.to(F.dev), stage.wide - theta)
+    else:
+        new = None
+    top, cnt, e, s, d, sl = F.near(h, P, G, theta, maxrows, new)
     del h, P, G
     F.detach()
     say(f'  all rows: largest violation {top:.2e}; rows with slack below ' + ', '.join(f'{c:g}: {x}' for c, x in zip(F.CUTS, cnt)))
@@ -277,15 +432,15 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps):
             continue
         k, nv, i = F.trim(s, d)
         F.torch.cuda.empty_cache()
-        need = 14 * len(k) + 64 * nv + 1.5e9
+        need = 14 * len(k) + 64 * nv + 4.6e9
         say(f'  slack < {theta:.4f}: {len(e)} rows; {len(k)} rows on {nv} vertices after trimming ({i} rounds), {need / 1e9:.1f} GB')
         if need <= card:
             return top, theta, e[k], s[k], d[k]
         maxrows = int(len(e) * max(0.5, 0.95 * card / need))
 
 
-def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move):
-    top, theta, e, s, d = choose(F, pt, theta, card, maxrows, drop, sweeps)
+def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage=None, fresh=False):
+    top, theta, e, s, d = choose(F, pt, theta, card, maxrows, drop, sweeps, stage, fresh)
     core = np.zeros(F.nv, dtype=bool)
     core[s] = True
     ids = np.flatnonzero(core)
@@ -305,7 +460,13 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move):
     v = op.viol(y)
     say(f'  start: worst violation {v[1]:.2e} in the working set')
     if move:                                                 # phi, u and Theta stay within `move` of the point: rows left out read them too
-        lo, hi = (op.torch.as_tensor(y[op.o_p:] + q, device=op.dev) for q in (-move, move))
+        wide = np.full(op.nv - op.o_p, move)
+        if stage is not None and stage.far:                  # what no old row reads is free to move further
+            old = stage.old
+            wide[:op.np_][~old['phi'][reps]] = stage.far
+            wide[op.o_u - op.o_p:op.o_u - op.o_p + op.o_theta][stage.new.numpy()[op.cosets]] = stage.far
+            wide[op.o_u - op.o_p + op.o_theta:][~old['theta'][op.pairs]] = stage.far
+        lo, hi = (op.torch.as_tensor(y[op.o_p:] + q * wide, device=op.dev) for q in (-1, 1))
         op.box = (op.o_p, lo, hi)
         op.lib.cols_box(op.o_p, op.ptr(lo), op.ptr(hi))
     r = FL.solve(op, tol=tol, max_iter=iters, y0=y, mu0=mu, omega0=float(E.get('OMEGA0', '0')) or pt.omega or 1e-4, omega_min=float(E.get('OMEGA_MIN', '1e-6')), log=lambda m: print(m, flush=True), log_every=float(E.get('LOG_EVERY', '60')))
@@ -320,6 +481,9 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move):
     at = np.minimum(np.searchsorted(reps, prep), len(reps) - 1)
     k = np.flatnonzero((reps[at] == prep) & ~pzero)
     pt.phi[k] = psgn[k] * y[op.o_p:op.o_u][at[k]]
+    if stage is not None:
+        for f, i in (('phi', k), ('theta', op.pairs)):
+            stage.seen[f][i] = True
     pt.u[op.cosets] = y[op.o_u:op.o_u + op.o_theta]
     pt.u[ML.images(op.cosets)[1]] = y[op.o_u:op.o_u + op.o_theta]
     pt.theta[op.pairs] = y[op.o_u + op.o_theta:op.o_t]
@@ -344,7 +508,7 @@ def main():
     tol, now = float(E.get('TOL', '5e-6')), lambda a, i: a[min(i, len(a) - 1)]   # noqa: E731
     for rnd in range(int(E.get('ROUNDS', '10'))):
         say(f'round {rnd}')
-        top, r = round_(F, T, pt, int(now(its, rnd)), now(thetas, rnd), float(E.get('CARD', '14.0e9')), int(float(E.get('MAXROWS', '4.5e8'))), float(E.get('DROP', '0.05')), int(E.get('SWEEPS', '40')), tol, now(moves, rnd))
+        top, r = round_(F, T, pt, int(now(its, rnd)), now(thetas, rnd), float(E.get('CARD', '15.3e9')), int(float(E.get('MAXROWS', '4.5e8'))), float(E.get('DROP', '0.05')), int(E.get('SWEEPS', '40')), tol, now(moves, rnd))
         F.torch.cuda.empty_cache()
         pt.save(state)
         say(f'ROUND {rnd}: before it the largest violation on all rows {top:.2e}; LP eta {r.primal_obj:.7f} dual {r.dual_obj:.7f} KKT {r.kkt:.1e}')

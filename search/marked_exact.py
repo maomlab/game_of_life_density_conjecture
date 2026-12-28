@@ -9,7 +9,7 @@ Only phase 4, and the independent search/marked_check.py after it, count as proo
 f in integers: a value on every pair {block, its flip}, sum 0 over the eight images.  If rows read every image of a block, the smallest pair of its class is minus the weighted sum of the
 others; otherwise the images that no row reads carry the balance.  Theta: one integer on every class of pair blocks.
 
-usage: marked_exact.py GRAPH POINT.npz OUT        env EPS=1e-4 (slack THETA * EPS counts as nearly tight) THETA=100 EPS2=1e-5 MAXCAND=2.5e7 TOL2A='1e-4 1e-5 1e-6' TOL2=1e-9 MAXIT2=500000 LOG2Q=26 CKPT2=900"""
+usage: marked_exact.py GRAPH POINT.npz OUT        env EPS=1e-4 (slack THETA * EPS counts as nearly tight) THETA=100 EPS2=1e-5 MAXCAND=2.5e7 TOL2A='1e-4 1e-5 1e-6' TOL2=1e-9 MAXIT2=500000 LOG2Q=26 CKPT2=900 WHOLE=1"""
 import os
 import subprocess
 import sys
@@ -173,7 +173,7 @@ def main():
     graph, point, out = sys.argv[1:4]
     eps, eps2, theta, cap = float(E.get('EPS', '1e-4')), float(E.get('EPS2', '1e-5')), float(E.get('THETA', '100')), int(float(E.get('MAXCAND', '2.5e7')))
     T, ed = ML.load_table(graph), MG.load(graph)
-    op = ML.MarkedOp(ed, T)
+    op = ML.MarkedOp(ed, T, whole=bool(E.get('WHOLE')))       # WHOLE=1: the graph is a part of the rows (search/marked_work_exact.py)
     op.park()
     torch = op.torch
     Q = Problem(op, ed, T)
