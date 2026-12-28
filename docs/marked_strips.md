@@ -149,3 +149,18 @@ than g is violated too, and its rows lie up to g behind. (4) Rows with multiplie
 **A start over a table that does not refine the old one** (`search/marked_represent.py`). The closed table is not a splitting of the loop's table, so no state has a parent. Both tables run over the same random
 words, drawn from the multipliers; every state of the new table gets the state of the old one that it is most often seen with, then those of its neighbours, then one with the same last letters. φ, h and the
 multipliers are carried over this map. It is only a start: nothing is claimed about it.
+
+## What unlimited memory would give
+
+Let the memory of the row pairs grow without bound, for a fixed tie Θ. A solution of the dual programme is then a stationary measure on strips of three rows of (x, y, z) in which the upper and the lower row pair have
+the same law as whole lines. Stacking such strips, each drawn given the row pair it shares with the one before, gives a translation invariant measure on the plane. In every strip the middle row of y is F(x) and the
+middle row of z is F(y), so in the plane y = F(x) and z = F(y) everywhere. The coupling over the eight images costs nothing (average the measure over them). Hence the value is
+
+    η(Θ) = sup over all configurations x of the mean over the cells of  x + F(x) − 1 + Θ(x, F(x)) − Θ(F(x), F(F(x)))
+
+and the best the programme can do is the minimum over Θ. (This is an argument, not a proof in Lean.) Two things follow.
+
+- **The question with unlimited memory is about one generation.** x is any configuration, not an oscillator; y and z are functions of it. The programme can reach 0 if and only if some Θ on 3 × 3 windows makes that mean
+  at most 0 for every x. A real pattern with a positive mean for *every* Θ would show that no table of this kind can work.
+- **It can be tested on real patterns**, without any strip: `csrc/tie_anneal.c` flips single cells on a torus and maximizes the mean. No pattern may beat the value of a certificate with the same Θ (a test of both programs).
+

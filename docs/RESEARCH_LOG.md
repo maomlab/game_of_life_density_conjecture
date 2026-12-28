@@ -5447,3 +5447,12 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **A look must let h settle on every vertex.** Fixing eta at 0.00399 on round 21 with the first settings gave the value 0.0104 on all 798 M rows (0.0040 on the working set): a vertex of the working set whose worst row is violated by 0.5 kept
   its h, and that row was trimmed away because no nearly tight row leads into the vertex. With `BOTH=40` (h settles everywhere), a margin of 0.1 (162 M rows, 8 GB) and the multipliers kept, the largest violation on all rows fell from
   0.59 to 0.033 before any solving and to 0.0014 after 1 500 iterations. Fixing eta comes after that, not before: it throws the multipliers away and then took 3 000 iterations from KKT 0.0075 to 0.0059.
+- **Round 22 on all windows**: 948.8 M rows, 253 867 states, 0.0037755 / 0.0037850 (KKT 1.0·10⁻⁵, 5 856 iterations with `BOTH=40`). Exponent from round 21: −0.23. Seed of unit `296`, which now asks for a V100 node with 170 GB
+  (3.5·10⁹ rows): the main memory and not the card is the limit, and the queue estimate is two days earlier than for the 40 GB cards.
+- **Is it the tie or the memory that keeps the value above 0?** (`docs/marked_strips.md`, "What unlimited memory would give"; `csrc/tie_anneal.c`, `tests/test_tie_anneal.py`.) With unlimited memory the programme bounds the mean of
+  x + F(x) − 1 + Θ(x, F(x)) − Θ(F(x), F(F(x))) over *all* configurations x. Annealing on tori, single cells, 24 to 64 runs a size:
+  - No tie (Θ = 0): +0.30 on 10 × 10, +0.27 on 12 × 12 (density 0.36, then 0.94, then 0). So the tie has real work to do.
+  - The tie of round 20 (certificate, value 0.0044) and that of round 22: **0 is the best on 9 × 10, 10 × 10, 10 × 11, 9 × 14, 10 × 14, 11 × 12, 12 × 12, 10 × 16, 12 × 14, 12 × 16, 14 × 14**, reached by patterns of density 1/2; −0.008 on 9 × 9,
+    −0.005 on 11 × 11. Nothing above 0.
+  - So as far as this search sees, the tie that the strips found is already good enough, and the 0.004 that remains is memory. A search is no proof, and small tori miss long patterns; but a fault of the formulation would most likely have
+    shown up here. It speaks for growing the table (`296`) and against a wider tie (which brought 1 to 2 % above).

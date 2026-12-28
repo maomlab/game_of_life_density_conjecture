@@ -1,7 +1,7 @@
 {
  "id": "marked-grow-all",
  "kind": "strip-coupled-eta",
- "why": "(2026-12-28, ROADMAP P.6, P.7) The growth loop of the marked programme on ALL 94592 windows, for every period, on more main memory than here: solve, merge the states whose memory does not pay, split those where the multipliers of the two strips that share a row pair disagree, lift the point, solve again, until the value is 0 or 20 hours of rounds are used. All rows are in main memory and the card holds the nearly tight ones (search/marked_rowgen.py; 11 % of 798 M rows, 7 GB), so main memory limits the table: about 40 bytes a row in the merging and splitting steps, 2.6e9 rows with 120 GB. It starts from round 21 of the same loop on a 16 GB card (798 M rows, value 0.0039; runs/marked-grow-seed/seed.npz, on turbo). At the end: a point that satisfies every row at an eta 1.2 % above the last value, integers and the independent check by itself. Any value below 0.00443 is a better bound than density <= 0.502217874 (round 20, exact and checked). A job that is cut off goes on where it was; a chain of short jobs works. No claim of 0 is made: here the value falls like rows^-0.3.",
+ "why": "(2026-12-28, ROADMAP P.6, P.7) The growth loop of the marked programme on ALL 94592 windows, for every period, on more main memory than here: solve, merge the states whose memory does not pay, split those where the multipliers of the two strips that share a row pair disagree, lift the point, solve again, until the value is 0 or 20 hours of rounds are used. All rows are in main memory and the card holds the nearly tight ones (search/marked_rowgen.py; 11 % of 798 M rows, 7 GB), so main memory limits the table: about 40 bytes a row in the merging and splitting steps, 3.5e9 rows with 170 GB. Any card with 16 GB will do: the V100 nodes have 180 GB of memory and were the first free ones (2026-12-28). On every look h settles on all vertices (BOTH=40); without that, rows violated by 0.5 stayed unseen. It starts from round 22 of the same loop on a 16 GB card (949 M rows, value 0.0038; runs/marked-grow-seed/seed.npz, on turbo). At the end: a point that satisfies every row at an eta 2 % above the last value, integers and the independent check by itself. Any value below 0.00443 is a better bound than density <= 0.502217874 (round 20, exact and checked). A job that is cut off goes on where it was; a chain of short jobs works. No claim of 0 is made: here the value falls like rows^-0.3.",
  "params": {
   "jobs": [
    {
@@ -15,37 +15,40 @@
      "all"
     ],
     "env": {
-     "LOG2CAP": "29",
-     "OMP_NUM_THREADS": "8",
+     "LOG2CAP": "30",
+     "OMP_NUM_THREADS": "12",
      "TIME_WIDTH": "0",
      "TOL": "1e-5",
      "TOL_LAST": "3e-6",
      "GROW": "0.4",
      "OMEGA_MIN": "1e-6",
      "LOG_EVERY": "300",
-     "MAXROWS": "2.6e9",
+     "MAXROWS": "3.5e9",
      "ETA_STOP": "5e-5",
      "BOUND": "0.00443",
-     "CHECK_LOG2CAP": "30",
+     "CHECK_LOG2CAP": "31",
      "MERGE": "0.25",
      "MOST": "0.1",
      "HOURS": "20",
      "ROWGEN": "1",
-     "STEPS": "1000 2000 6000",
+     "STEPS": "1500 2500 4000",
      "LOOKS": "0",
-     "THETA": "0.04",
-     "STEPS_LAST": "2000 4000 8000 16000"
+     "THETA": "0.1",
+     "STEPS_LAST": "2000 4000 8000 16000",
+     "BOTH": "40",
+     "MOVES": "0.05 0.03 0.03",
+     "OVER": "0.02"
     }
    }
   ]
  },
  "resources": {
   "partition": "gpu",
-  "gpu_partition": "gpu_mig40",
-  "gpu_gres": "gpu:nvidia_a100_80gb_pcie_3g.40gb",
+  "gpu_partition": "gpu",
+  "gpu_gres": "gpu:v100",
   "gpus": 1,
-  "cpus": 8,
-  "mem_gb": 120,
+  "cpus": 12,
+  "mem_gb": 170,
   "hours": 32
  }
 }

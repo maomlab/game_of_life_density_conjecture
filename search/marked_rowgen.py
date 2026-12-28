@@ -8,7 +8,7 @@ No bound on the moves of phi, u and Theta (marked_work's MOVE) from a good start
 The dual value is one of the whole LP (multiplier 0 on the rows left out).  The primal eta is that of the working set; the last line says how far all rows are violated.
 
 usage: marked_rowgen.py GRAPH SAVE.npz|-        the arguments, WARM=, WARM_GRAPH= and the file written are those of search/marked_lp.py
-env THETA=0.04, STEPS='1000 2000 5000' (iterations between the looks), CARD (bytes for the LP; 14.3e9, or what the card has), MAXROWS=4.5e8, TOL, DROP=0.05, SWEEPS=40, MOVES='0' (phi, u and Theta move by at most that much in the stretches, 0: no bound, the last one from then on; for a start with violations above 0.1, from which the solve
+env THETA=0.04, STEPS='1000 2000 5000' (iterations between the looks), CARD (bytes for the LP; 78 % of the card: the estimate is up to 2 GB too low on 4.47e9 rows), MAXROWS=4.5e8, TOL, DROP=0.05, SWEEPS=40, MOVES='0' (phi, u and Theta move by at most that much in the stretches, 0: no bound, the last one from then on; for a start with violations above 0.1, from which the solve
 without a bound ran away: 2.0, 579, 3 300 in two looks), OMEGA_MIN, LOG_EVERY, BOTH=0 (that many sweeps of a look move h on all vertices, and the slack limit is raised by what the worst violated cycle gains a step; 30 for a bad start), LOOKS=2 (more looks of a fourth of the last step while a row is violated by more than BAD=0.02), STATE=file (the point after every stretch, and where to go on from; '-' as SAVE writes nothing else), FIX_ETA=v (as in marked_lp.py: a point that satisfies every row at eta = v)"""
 import os
 import sys
@@ -113,7 +113,7 @@ def main():
         if E.get('STATE'):
             pt.save(E['STATE'])
     size = F.torch.cuda.get_device_properties(F.dev).total_memory
-    r, top = solve(F, T, pt, float(E.get('THETA', '0.04')), [int(float(x)) for x in E.get('STEPS', '1000 2000 5000').split()], float(E.get('CARD', 0.86 * size)), int(float(E.get('MAXROWS', '4.5e8'))),
+    r, top = solve(F, T, pt, float(E.get('THETA', '0.04')), [int(float(x)) for x in E.get('STEPS', '1000 2000 5000').split()], float(E.get('CARD', 0.78 * size)), int(float(E.get('MAXROWS', '4.5e8'))),
                    float(E.get('TOL', '1e-5')), float(E.get('DROP', '0.05')), int(E.get('SWEEPS', '40')), int(E.get('LOOKS', '2')), float(E.get('BAD', '0.02')),
                    float(E['FIX_ETA']) if E.get('FIX_ETA') else None, [float(x) for x in E.get('MOVES', '0').split()])
     if out != '-':
