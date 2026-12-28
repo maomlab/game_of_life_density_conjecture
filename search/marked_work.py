@@ -414,6 +414,7 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False):
         say(f'  rest settled in {n} sweeps (last rise {big:.1e}, {left} vertices still rising)')
     if stage is not None and stage.wide:                     # rows of new blocks: near with a larger slack
         top, cnt, *_ = F.near(h, P, G, 1e-9, 0)
+        stage.last = dict(zip(F.CUTS, cnt), top=top)
         say(f'  all rows: largest violation {top:.2e}; rows with slack below ' + ', '.join(f'{c:g}: {x}' for c, x in zip(F.CUTS, cnt)))
         G[:NB][stage.new.to(F.dev)] += stage.wide - theta
         P[~F.torch.as_tensor(stage.old['phi'], device=F.dev)] += stage.wide - theta
@@ -421,6 +422,8 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False):
     else:
         new = None
     top, cnt, e, s, d, sl = F.near(h, P, G, theta, maxrows, new)
+    if stage is not None and new is None:
+        stage.last = dict(zip(F.CUTS, cnt), top=top)
     del h, P, G
     F.detach()
     say(f'  all rows: largest violation {top:.2e}; rows with slack below ' + ', '.join(f'{c:g}: {x}' for c, x in zip(F.CUTS, cnt)))

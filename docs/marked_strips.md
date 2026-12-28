@@ -50,7 +50,9 @@ Lean: `GolDensity/StripMarked.lean` has the cancellation of f and Θ for *any* o
 (`density_of_marked_strips`), or from one inequality a step (`density_of_steps`). `GolDensity/StripSilent.lean` has the step from a table with silent steps,
 a rule when to take them, and potentials on pairs of states to the density (`density_of_silent_table`). `GolDensity/StripMarkedCert.lean` has the same
 with hypotheses about finitely many states, letters and windows (`density_of_marked_certificate`): what `search/marked_check.py` checks, point by point,
-except pruning. The fast form for the kernel and the export of a certificate are not written yet (P.4).
+except pruning. `density_of_folded_certificate` (`StripMarkedFold.lean`) needs one of every two pairs of states. `density_of_numbered`
+(`StripMarkedNum.lean`, `StripMarkedCheck.lean`) has numbered states and vertices and Boolean tests. `density_of_pack` (`StripMarkedFast.lean`,
+`StripMarkedPack.lean`) has the data as records in big natural numbers and tests made for the kernel; `search/marked_lean_export.py` writes them.
 
 **Pruned certificates in Lean.** A block that pruning takes out needs no theory: give the image that no infinite path reads f = +7L and the other seven −L. The
 rows of the first image lie on no cycle, so the potential h absorbs +7L once; every row of the others is satisfied for large L. Later rounds of
@@ -72,3 +74,25 @@ exact check of a certificate: that needs P.5.
 ## Sizes
 
 All 94 592 windows, P = the closed period-2 table (1 372 236 states): 210 877 683 vertices and 4 574 008 301 rows, up to the vertical flip.
+
+## A working set of rows
+
+`search/marked_work.py`. At a solution few rows are nearly tight: of 404.8 M rows (probe set 1) 5.1 % have slack below 0.01, and 962 852 have a
+positive multiplier. The rows stay in main memory (5 bytes each) and pass through the card in pieces; a look at all 4.47·10⁹ rows takes about 3 seconds.
+The LP is solved on a part of them. One round:
+
+1. **Settle.** h of the vertices outside the last working set is lowered a little and raised again to what their rows ask for.
+2. **Look.** The largest violation on all rows, and the rows with slack < θ.
+3. **Trim.** Only rows between vertices with a row in and a row out stay. The multipliers are a circulation, so other rows carry none.
+4. **Solve** on these, from the last point and multipliers, with every φ, u and Θ held within `move` of the last point.
+
+The bound in step 4 is needed: rows left out read the same unknowns. Without it the largest violation on all rows went 0.0008, 2.4, 21 in three rounds.
+
+What is certain about such a round: the value is a value of a part of the rows, so without the bounds it would be a lower bound for the whole LP; with
+them it is neither bound. A point counts only through step 2 on all rows, and as a proof only through the exact stage and the independent checker.
+
+**Stages.** Solutions of different parts of the windows cannot be averaged: phi, f and Theta are not unique, and the mean of the five probe solutions
+gains 0.84 a step on some cycles. So the set of windows grows from set 1, about 2 700 windows at a time. Each stage prunes its own rows on the card (blocks of which
+an image is on no endless path go; without this some cycles gain although no oscillator runs along them). Unknowns that no earlier row read are free, and all rows that read
+one of them, or touch a new vertex, are in the working set.
+
