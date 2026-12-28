@@ -1,7 +1,7 @@
 {
  "id": "marked-grow-all",
  "kind": "strip-coupled-eta",
- "why": "(2026-12-28, ROADMAP P.6) The growth loop of the marked programme on ALL 94592 windows, for every period, on a larger card: solve, merge the states whose memory does not pay, split those where the multipliers of the two strips that share a row pair disagree, lift the point, solve again, until the rows fill the card or the value is 0. It starts from the table and the point that the same loop found on a 16 GB card (runs/marked-grow-seed/seed.npz, on turbo). At the end: the last table once more to a smaller tolerance, then integers and the independent check by itself, for the value 0 or, if the value on all rows is below 0.0055 (the best exact bound so far: density <= 0.502770960), for the bound that it is: density <= 1/2 + value/2 for every oscillator. Rows: 17.8 bytes each, so about 1.9e9 on 40 GB, at most 3.5e9 (main memory). A job that is cut off goes on where it was (rounds, checkpoints of the solves); a chain of short jobs works. No claim of 0 is made: the value against rows is what this measures.",
+ "why": "(2026-12-28, ROADMAP P.6) The growth loop of the marked programme on ALL 94592 windows, for every period, on a larger card: solve, merge the states whose memory does not pay, split those where the multipliers of the two strips that share a row pair disagree, lift the point, solve again, until the value is 0 or 20 hours of rounds are used. It starts from the table and the point that the same loop found on a 16 GB card (runs/marked-grow-seed/seed.npz, on turbo). At the end: the last table once more to a smaller tolerance, then integers and the independent check by itself, for the value 0 or, if the value on all rows is below 0.0055 (the best exact bound so far: density <= 0.502770960), for the bound that it is: density <= 1/2 + value/2 for every oscillator. Rows: 17.8 bytes each, so about 1.9e9 on 40 GB, at most 3.5e9 (main memory). A job that is cut off goes on where it was (rounds, checkpoints of the solves); a chain of short jobs works. No claim of 0 is made: the value against rows is what this measures.",
  "params": {
   "jobs": [
    {
@@ -20,8 +20,8 @@
      "TIME_WIDTH": "0",
      "TOL": "1e-5",
      "TOL_LAST": "3e-6",
-     "GROW": "0.2",
-     "MAXIT": "10000",
+     "GROW": "0.4",
+     "MAXIT": "8000",
      "MAXIT_LAST": "60000",
      "OMEGA_MIN": "1e-6",
      "LOG_EVERY": "300",
@@ -32,7 +32,7 @@
      "CHECK_LOG2CAP": "30",
      "MERGE": "0.25",
      "MOST": "0.1",
-     "ROUNDS": "60"
+     "HOURS": "20"
     }
    }
   ]
@@ -44,6 +44,6 @@
   "gpus": 1,
   "cpus": 8,
   "mem_gb": 120,
-  "hours": 24
+  "hours": 32
  }
 }

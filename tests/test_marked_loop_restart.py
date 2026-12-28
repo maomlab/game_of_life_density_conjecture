@@ -45,3 +45,27 @@ def test_goes_on_after_the_last_solved_round(tmp_path, monkeypatch):
     stop_at[0] = None
     assert ML.main(D, 'all', table, 6) == 6
     assert solved == [0, 1, 2, 3, 4, 5, 6]
+
+
+def test_budget_of_hours_over_the_jobs_of_a_chain(tmp_path, monkeypatch):
+    import marked_grow as MW
+    out, clock, asked = str(tmp_path), [0.0], []
+
+    def loop(D, sector, table, rounds):
+        asked.append(rounds)
+        clock[0] += 3600                                     # a round takes an hour
+        np.savez(f'{D}/p{rounds}.npz', eta=0.01, dual=0.01 if rounds < 9 else 1e-9)
+        return rounds
+    np.savez(f'{out}/p0.npz', eta=0.01, dual=0.01)
+    monkeypatch.setattr(MW.LOOP, 'main', loop)
+    monkeypatch.setattr(MW.time, 'time', lambda: clock[0])
+    monkeypatch.setenv('HOURS', '3.5')
+    monkeypatch.setenv('ROUNDS', '2')
+    assert MW.grow(out, 'all') == 2 and asked == [1, 2]       # the first job ends after two rounds
+    clock[0] += 1e6                                          # a wait in the queue does not count
+    monkeypatch.setenv('ROUNDS', '50')
+    assert MW.grow(out, 'all') in (4, 5) and asked[:4] == [1, 2, 3, 4]
+    monkeypatch.setenv('HOURS', '100')
+    monkeypatch.setenv('ETA_STOP', '0.02')
+    n = len(asked)
+    assert MW.grow(out, 'all') == asked[-1] and len(asked) == n + 1      # closed: no further round
