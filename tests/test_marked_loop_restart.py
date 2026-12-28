@@ -16,7 +16,7 @@ def test_goes_on_after_the_last_solved_round(tmp_path, monkeypatch):
         np.array([1, 10], dtype=np.int64).tofile(g + '.meta')
 
     class Done:
-        returncode, stdout = 0, 'eta = 0.01 (dual 0.01)\n'
+        returncode = 0
 
     def run(cmd, **kw):
         if cmd[1].endswith('marked_split.py'):
@@ -29,6 +29,7 @@ def test_goes_on_after_the_last_solved_round(tmp_path, monkeypatch):
             assert r == 0 or os.path.exists(kw['env']['WARM'])
             solved.append(r)
             np.savez(cmd[3], eta=0.01, dual=0.01)
+            kw['stdout'].write('eta = 0.01 (dual 0.01)\n')
         return Done()
     monkeypatch.setattr(ML.MG, 'window_bits', lambda s: None)
     monkeypatch.setattr(ML.MG, 'build', build)

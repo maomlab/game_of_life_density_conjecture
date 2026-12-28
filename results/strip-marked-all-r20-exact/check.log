@@ -1,0 +1,25 @@
+Mon Dec 28 10:30:28 EST 2026
+24311311 vertices, 0 of them unknown to the state; its value 0.0044323, here eta = 297678 / 67108864 = 0.0044357 (8s)
+  sweep 1: 24311311 active, 88170 relaxations, largest rise 437 (10s)
+  sweep 2: 25571 active, 2361 relaxations, largest rise 87 (10s)
+  sweep 3: 1531 active, 1 relaxations, largest rise 1 (10s)
+eta = 297678 / 67108864: CERTIFIED 607876921 rows, 4 sweeps (12s) (88s)
+EXACT eta = 297678 / 67108864: density <= 0.502217874 on these windows; every one of 607876921 rows checked in integers (89s)
+Mon Dec 28 10:31:59 EST 2026
+Mon Dec 28 10:32:06 EST 2026
+94592 windows, all of them pairs (x, F(x)); table of 202130 states, 109482 with silent steps; D = 67108864, eta = 297678 (1s)
+every word has a run, chosen by the word alone: 202130 states used, at most 2 silent steps in a row (1s)
+the flip is a symmetry of the table, phi is odd under it (3s)
+18966720 blocks of three generations, closed under the eight symmetries; f sums to 0 over the images of each (671888 that the certificate leaves open take the balance) (63s)
+56877901 vertices, 1434713380 steps (23s)
+  round 0: 49089764 vertices, 1247676422 steps on infinite paths; 18061404 blocks with all images, 381364 without go (535s)
+  round 1: 48695483 vertices, 1223107114 steps on infinite paths; 17778512 blocks with all images, 137590 without go (1197s)
+  round 2: 48603491 vertices, 1214511287 steps on infinite paths; 17727760 blocks with all images, 0 without go (1986s)
+start given for 24397385 vertices
+  sweep 1: 48603491 active, 74765662 raised (2048s)
+  sweep 2: 44873035 active, 98331012 raised (2091s)
+  sweep 3: 47333520 active, 80674797 raised (2135s)
+HOLDS: 48603491 vertices, 1214511287 steps, 24 sweeps (2490s) (2556s)
+HOLDS (checked in integers, not a Lean proof): every oscillator whose pairs (x, F(x)) on 3 x 3 blocks lie in this set of 94592 has density at most 1/2 + 297678 / 134217728 (2556s)
+rc 0
+Mon Dec 28 11:14:44 EST 2026

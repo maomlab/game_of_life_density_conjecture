@@ -4,11 +4,12 @@ A round of the loop starts from the point of a coarser table, close to a solutio
 with slack < THETA / 2 join (those that were in stay), and so on: strip_fast_lp.solve_rows, which closed period 2 that way (11 % of the rows, a third of the time an iteration), for graphs of which
 not even the bare rows fit on the card.  h outside the working set is settled before every look (marked_work.Full.settle), so only rows on cycles can be violated for long.
 
-No bound on the moves of phi, u and Theta (marked_work's MOVE): there the next set replaced the last one; here it contains it.  What to watch is "largest violation" on all rows, from look to look.
+No bound on the moves of phi, u and Theta (marked_work's MOVE) from a good start: there the next set replaced the last one; here it contains it.  What to watch is "largest violation" on all rows, from look to look.
 The dual value is one of the whole LP (multiplier 0 on the rows left out).  The primal eta is that of the working set; the last line says how far all rows are violated.
 
-usage: marked_rowgen.py GRAPH SAVE.npz        the arguments, WARM=, WARM_GRAPH= and the file written are those of search/marked_lp.py
-env THETA=0.04, STEPS='1000 2000 5000' (iterations between the looks), CARD (bytes for the LP; 14.3e9, or what the card has), MAXROWS=4.5e8, TOL, DROP=0.05, SWEEPS=40, OMEGA_MIN, LOG_EVERY, LOOKS=2 (more looks of a fourth of the last step while a row is violated by more than BAD=0.02)"""
+usage: marked_rowgen.py GRAPH SAVE.npz|-        the arguments, WARM=, WARM_GRAPH= and the file written are those of search/marked_lp.py
+env THETA=0.04, STEPS='1000 2000 5000' (iterations between the looks), CARD (bytes for the LP; 14.3e9, or what the card has), MAXROWS=4.5e8, TOL, DROP=0.05, SWEEPS=40, MOVES='0' (phi, u and Theta move by at most that much in the stretches, 0: no bound, the last one from then on; for a start with violations above 0.1, from which the solve
+without a bound ran away: 2.0, 579, 3 300 in two looks), OMEGA_MIN, LOG_EVERY, LOOKS=2 (more looks of a fourth of the last step while a row is violated by more than BAD=0.02), STATE=file (the point after every stretch, and where to go on from; '-' as SAVE writes nothing else), FIX_ETA=v (as in marked_lp.py: a point that satisfies every row at eta = v)"""
 import os
 import sys
 
@@ -28,41 +29,58 @@ def lift(F, T, point, graph, steps=8):
     assert 'wide' not in Z.files, 'a tie on wider blocks has no place here'
     same = len(od['key']) == F.nv and np.array_equal(od['key'], F.key)
     old = np.arange(F.K) if same else T['old'].astype(np.int64)
-    im, up, fl = ML.old_vertices(od['key'], F.key, old)
+    im, up = np.empty(F.nv, dtype=np.int64), np.empty(F.nv, dtype=bool)
+    for a in range(0, F.nv, 1 << 24):                        # by pieces: the closed table has 209 M vertices
+        im[a:a + (1 << 24)], up[a:a + (1 << 24)], fl = ML.old_vertices(od['key'], F.key[a:a + (1 << 24)], old)
+    if (im < 0).any():                                       # T['old'] may be a map that does not refine (search/marked_represent.py): h of these vertices comes from the first settling
+        say(f'  {int((im < 0).sum())} of {F.nv} vertices over none of the other graph')
     h, cos = Z['h'], Z['cosets']
     pt.eta, pt.omega = float(Z['eta']), float(Z['omega'])
     pt.h = np.where(im >= 0, h[im], h.min())
-    pt.phi = Z['phi'][old].ravel().astype(np.float64)
+    phi, m = Z['phi'][old].astype(np.float64), MG.flip_map(T['tab'])
+    m = np.where(m >= 0, m, np.arange(F.K))
+    pt.phi = ((phi - phi[m][:, MG.FLIP64]) / 2).ravel()      # odd under the flip, whatever the map is
     pt.u[cos] = pt.u[ML.images(cos)[1]] = Z['u']             # the same on a block and its flip
     pt.theta[Z['pairs']] = Z['theta']
     pt.e, m = ML.lift_mu(F.deg, F.first, F.c.numpy(), F.dst.numpy(), im, up, fl, od, Z['mu'], steps)
     pt.mu = m.astype(np.float32)
     k = pt.mu > 0
     pt.e, pt.mu = pt.e[k], pt.mu[k]
-    pt.core[:] = True                                        # the first look takes h as it is
+    pt.core[:] = im >= 0                                     # the first look takes h as it is
     say(f'start: eta {pt.eta:.7f}, {len(pt.e)} rows with a multiplier, mass {pt.mu.sum():.6f}')
     return pt
 
 
-def solve(F, T, pt, theta, steps, card, maxrows, tol, drop=0.05, sweeps=40, looks=2, bad=0.02):
-    """the stretches; returns the last result of marked_work.round_ and the largest violation on all rows after it"""
-    cuts, r, i, top = None, None, 0, None
+def solve(F, T, pt, theta, steps, card, maxrows, tol, drop=0.05, sweeps=40, looks=2, bad=0.02, fix=None, moves=(0,)):
+    """the stretches; fix: eta is held there (above the value), no minimum, only a point that satisfies every row; returns the last result of marked_work.round_ and the largest violation on all rows after it"""
+    r, i, top, F.also = None, 0, None, F.torch.zeros(F.N, dtype=F.torch.bool)
+    if fix is not None:                                      # the multipliers of the minimum are of no use
+        pt.eta, pt.omega, pt.e, pt.mu = fix, 1e-3, pt.e[:0], pt.mu[:0]
     while True:
         last = i >= len(steps)
         if last:                                             # look at what came out
             h, P, G = F.dense(pt)
             n = F.settle(pt, h, P, G, drop, sweeps)
-            pt.h = h.cpu().numpy()
+            pt.h, F.also, kept = h.cpu().numpy(), None, F.also
             top, cnt, *_ = F.near(h, P, G, 1e-9, 0)
+            F.also = kept
+            del kept
             del h, P, G
             F.detach()
             say(f'  LOOK: largest violation {top:.2e} on all rows (rest settled in {n[0]} sweeps, last rise {n[1]:.1e}); rows with slack below ' + ', '.join(f'{c:g}: {x}' for c, x in zip(F.CUTS, cnt)))
             if top <= bad or i >= len(steps) + looks:
+                F.also = None
                 return r, top
         it = steps[min(i, len(steps) - 1)] // (4 if last else 1)
-        top, r = MW.round_(F, T, pt, it, theta if i == 0 else theta / 2, card, maxrows, 0.0 if last else drop, 1 if last else sweeps, tol, 0, cuts=cuts, keep=True)
-        cuts, r.rows = r.rows, None
+        top, r = MW.round_(F, T, pt, it, theta if i == 0 else theta / 2, card, maxrows, 0.0 if last else drop, 1 if last else sweeps, tol, moves[min(i, len(moves) - 1)], keep=True, fix=fix is not None)
+        if 14 * (int(F.also.sum()) + len(r.rows)) > 0.4 * card:      # the rows that were in before stay in, as long as they leave room for others
+            F.also[:] = False
+            F.also[F.torch.as_tensor(pt.e)] = True
+        F.also[F.torch.as_tensor(r.rows)] = True
+        r.rows = None
         F.torch.cuda.empty_cache()
+        if E.get('STATE'):
+            pt.save(E['STATE'], look=i)
         i += 1
 
 
@@ -82,11 +100,19 @@ def save(F, T, pt, r, path):
 def main():
     graph, out = sys.argv[1:3]
     T, F = ML.load_table(graph), MW.Full(graph)
-    pt = lift(F, T, E['WARM'], E['WARM_GRAPH'])
+    if E.get('STATE') and os.path.exists(E['STATE']):
+        pt = MW.Point.load(E['STATE'])
+        say(f'going on after {pt.it} iterations, eta {pt.eta:.7f}')
+    else:
+        pt = lift(F, T, E['WARM'], E['WARM_GRAPH'])
+        if E.get('STATE'):
+            pt.save(E['STATE'])
     size = F.torch.cuda.get_device_properties(F.dev).total_memory
     r, top = solve(F, T, pt, float(E.get('THETA', '0.04')), [int(float(x)) for x in E.get('STEPS', '1000 2000 5000').split()], float(E.get('CARD', 0.86 * size)), int(float(E.get('MAXROWS', '4.5e8'))),
-                   float(E.get('TOL', '1e-5')), float(E.get('DROP', '0.05')), int(E.get('SWEEPS', '40')), int(E.get('LOOKS', '2')), float(E.get('BAD', '0.02')))
-    save(F, T, pt, r, out)
+                   float(E.get('TOL', '1e-5')), float(E.get('DROP', '0.05')), int(E.get('SWEEPS', '40')), int(E.get('LOOKS', '2')), float(E.get('BAD', '0.02')),
+                   float(E['FIX_ETA']) if E.get('FIX_ETA') else None, [float(x) for x in E.get('MOVES', '0').split()])
+    if out != '-':
+        save(F, T, pt, r, out)
     say(f'eta = {pt.eta:.7f} (dual {r.dual_obj:.7f}, kkt {r.kkt:.1e}, {pt.it} iterations); worst violation {top:.1e} on all rows; F(F(x)) != x at {marked_share(F, pt):.5f} of the cells')
 
 
@@ -97,7 +123,7 @@ def marked_share(F, pt):
     silent = ((b >> 30 & c >> 6 | b >> 31 & c >> 7) & 1) > 0
     own = F.own.cpu().numpy()[((key >> np.uint64(50)).astype(np.int64) & 0x3FFF) << 6 | (c & 63)] > 0
     m = pt.mu.astype(np.float64) * ~silent
-    return float(m[own].sum() / m.sum())
+    return float(m[own].sum() / max(m.sum(), 1e-300))
 
 
 if __name__ == '__main__':

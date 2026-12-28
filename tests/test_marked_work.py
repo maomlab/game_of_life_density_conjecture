@@ -216,3 +216,33 @@ def test_value_of_a_point(problem, name, tmp_path):   # noqa: F811
     assert op.residuals(y).max() < 1e-3
     if name == 'words':                                     # (silent steps do not pay eta: there it is a lower estimate)
         assert abs(value - MW.value_of(op, np.where(np.arange(len(y)) == 0, 0.0, y), k=200)) < 0.1 * abs(lam) + 0.05
+
+
+@gpu
+def test_near_rows_after_trimming_in_passes(problem, tmp_path):   # noqa: F811
+    """near_core: the rows that near() and then trim() give, also with rows that are in whatever their slack, and with a limit"""
+    import marked_lp as ML
+    MW, MG, T, g, F = setup(problem, 'drop', tmp_path)
+    y, pt = some_point(MW, F, ML.MarkedOp(MG.load(g), T, verbose=False, whole=True))
+    h, P, G = F.dense(pt)
+    r = []
+    F.sweep(MW.FL.RESID, h, P, G, each=lambda q, x, c, d: r.append(x.cpu().numpy()))
+    r = np.concatenate(r)
+    theta = -float(np.quantile(r, 0.6))
+    top, cnt, e, s, d, sl = F.near(h, P, G, theta, F.N)
+    k, *_ = F.trim(s, d)
+    want = e[k]
+    top2, cnt2, e, s, d, sl = F.near_core(h, P, G, theta, F.N)
+    k, *_ = F.trim(s, d)
+    assert top2 == top and cnt2 == cnt and len(want) and np.array_equal(e[k], want)
+    F.also = torch.as_tensor(np.random.default_rng(0).random(F.N) < 0.1)
+    _, _, e, s, d, sl = F.near_core(h, P, G, theta, F.N)
+    k, *_ = F.trim(s, d)
+    x = np.where(F.also.numpy(), 1e3, r)
+    e2 = np.flatnonzero(x > -theta)
+    src = np.repeat(np.arange(F.nv), F.deg)
+    k2, *_ = F.trim(src[e2], F.dst.numpy()[e2] & 0x7FFFFFFF)
+    assert np.array_equal(e[k], e2[k2])
+    F.also = torch.zeros(F.N, dtype=torch.bool)
+    _, _, e, *_ = F.near_core(h, P, G, theta, len(want) // 2)
+    assert 0 < len(e) <= len(want) // 2

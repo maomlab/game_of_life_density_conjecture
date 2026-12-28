@@ -58,3 +58,18 @@ def test_fixed_eta_gives_a_feasible_point(problem, tmp_path):   # noqa: F811
     assert r.y[0] == 0
     r.y[0] = v
     assert op.viol(r.y)[1] < 1e-4
+
+
+@gpu
+def test_fixed_eta_on_nearly_tight_rows(problem, tmp_path):   # noqa: F811
+    """the same on the nearly tight rows; and the value of the point on all rows is what was asked for"""
+    import marked_lp as ML
+    import marked_rowgen as RG
+    MW, MG, T, g, F = setup(problem, 'drop', tmp_path)
+    op = ML.MarkedOp(MG.load(g), T, verbose=False)
+    want = solved(op, T, str(tmp_path / 'fine.npz'), 20000)
+    pt, v = RG.lift(F, T, str(tmp_path / 'fine.npz'), g), want.dual_obj + 3e-3
+    r, top = RG.solve(F, T, pt, 0.3, [3000, 6000, 6000], 12e9, 10 ** 9, 1e-9, looks=4, bad=1e-4, fix=v)
+    assert pt.eta == v and top < 1e-4, top
+    value, left = MW.relax(F, None, pt)
+    assert value < v + 1e-3, value

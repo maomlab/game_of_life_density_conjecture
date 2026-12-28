@@ -29,13 +29,16 @@ def main(D, sector, table, rounds):
         print(f'{time.strftime("%H:%M:%S")} {m}', file=log, flush=True)
 
     def run(cmd, env, keep):
-        p = subprocess.run([sys.executable, *cmd], env={**E, **env}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        for ln in p.stdout.splitlines():
+        with open(f'{D}/now.log', 'w') as f:                 # what the running step prints, to be read while it runs
+            p = subprocess.run([sys.executable, *cmd], env={**E, **env, 'PYTHONUNBUFFERED': '1'}, stdout=f, stderr=subprocess.STDOUT)
+        with open(f'{D}/now.log') as f:
+            said = f.read()
+        for ln in said.splitlines():
             if p.returncode or re.search(keep, ln):
                 say('  ' + ln[:300])
         if p.returncode:
             sys.exit(f'{cmd[0]} failed')
-        return p.stdout
+        return said
     wl, cap, most = MG.window_bits(sector), int(E.get('LOG2CAP', '27')), float(E.get('MAXROWS', '4e7'))
     done = [int(m.group(1)) for f in os.listdir(D) if (m := re.fullmatch(r'p(\d+)\.npz', f))]
     for r in range(max(done, default=-1) + 1, rounds + 1):   # after the last solved round: the points before the last two are gone

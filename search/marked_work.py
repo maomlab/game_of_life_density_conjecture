@@ -17,6 +17,7 @@ import ctypes
 import os
 import sys
 import time
+import weakref
 
 import numpy as np
 
@@ -63,6 +64,16 @@ class Point:
         return o
 
 
+def pinned(t, n, dtype):
+    """an empty tensor on the host that the card reads directly.  torch's own pinned memory comes in powers of two: 43 GB for the 22 GB of 4.47e9 rows (2026-12-28), and the job was near its limit"""
+    if n < 1 << 26:
+        return t.empty(n, dtype=dtype, pin_memory=True)
+    x, rt = t.empty(n, dtype=dtype), t.cuda.cudart()
+    if int(rt.cudaHostRegister(x.data_ptr(), n * x.element_size(), 0)) == 0:      # if it cannot be had the copies are slower, nothing else
+        weakref.finalize(x, rt.cudaHostUnregister, x.data_ptr())
+    return x
+
+
 class Full:
     """all rows, in main memory; they go through the card in pieces"""
 
@@ -75,7 +86,7 @@ class Full:
         self.key, self.deg, self.blk = rd('key', np.uint64), rd('deg', np.uint16), rd('blk', np.uint32)
         self.first = np.concatenate([[0], np.cumsum(self.deg, dtype=np.int64)])
         assert self.first[-1] == self.N and (self.deg > 0).all()
-        self.c, self.dst = torch.empty(self.N, dtype=torch.uint8, pin_memory=True), torch.empty(self.N, dtype=torch.int32, pin_memory=True)
+        self.c, self.dst = pinned(torch, self.N, torch.uint8), pinned(torch, self.N, torch.int32)
         for t, e in ((self.c, 'c'), (self.dst, 'dst')):
             with open(f'{graph}.{e}', 'rb', buffering=0) as f:
                 b, o = memoryview(t.numpy()).cast('B'), 0
@@ -136,7 +147,7 @@ class Full:
         new.first = np.concatenate([[0], np.cumsum(new.deg, dtype=np.int64)])
         new.N = sum(len(c) for c, _ in got)
         assert new.first[-1] == new.N and (new.deg > 0).all()
-        new.c, new.dst = t.empty(new.N, dtype=t.uint8, pin_memory=True), t.empty(new.N, dtype=t.int32, pin_memory=True)
+        new.c, new.dst = pinned(t, new.N, t.uint8), pinned(t, new.N, t.int32)
         o = 0
         while got:
             c, d = got.pop(0)
@@ -306,6 +317,8 @@ class Full:
             best = rate
         return best
 
+    also = None                                              # a mask over all rows (host): these count as near whatever their slack (search/marked_rowgen.py)
+
     CUTS = (-1e-2, -1e-3, -1e-4, -1e-5, 0, 1e-4, 1e-3, 3e-3, 0.01, 0.02, 0.05, 0.1)
 
     def near(self, h, P, G, theta, cap, fresh=None):
@@ -323,6 +336,8 @@ class Full:
 
         def look(q, r, c, d):
             lifted(q, r, d)
+            if self.also is not None:
+                r[self.also[q[2]:q[3]].to(self.dev)] = 1e3
             hist.add_(t.bincount(t.bucketize(-r[r > -theta], fine), minlength=len(fine))[:len(fine)])
         self.sweep(FL.RESID, h, P, G, each=look)
         below = hist.cumsum(0)                               # rows with slack at most fine[i]
@@ -337,11 +352,60 @@ class Full:
             top[0] = max(top[0], float(r.max()))
             for i, x in enumerate(self.CUTS):
                 n[i] += (r > -x).sum()
+            if self.also is not None:
+                r[self.also[q[2]:q[3]].to(self.dev)] = 1e3
             e = (r > -theta).nonzero().ravel()
             s = t.searchsorted(first[v:w].to(self.dev) - e0, e, right=True) - 1 + v
             got.append([a.cpu().numpy() for a in (e + e0, s.int(), d[e] & 0x7FFFFFFF, -r[e])])
         self.sweep(FL.RESID, h, P, G, each=each)
         e, s, d, sl = (np.concatenate([g[i] for g in got]) for i in range(4))
+        return top[0], n.tolist(), e, s, d, sl
+
+    def near_core(self, h, P, G, theta, cap):
+        """near() after trim(), for graphs of which the nearly tight rows are too many to be collected first: vertices without such a row in and one out go in passes over all rows, and only what
+        is left comes to the host (4.47e9 rows at a start: 400 M had slack < 0.016, 20 M after trimming).  theta goes down while more than cap rows are left."""
+        t, dev = self.torch, self.dev
+        n, top, step = t.zeros(len(self.CUTS), dtype=t.int64, device=dev), [-1e9], 1 << 26
+        alive, got, i, idle = t.ones(self.nv, dtype=t.bool, device=dev), [], 0, 0
+
+        def rows(q, r, d):                                   # places in the piece, sources, targets of the nearly tight rows between vertices that are left
+            src = t.cumsum(d < 0, 0, dtype=t.int32) - 1 + q[0]
+            for a in range(0, len(r), step):
+                k = (r[a:a + step] > -theta).nonzero().ravel() + a
+                s, g = src[k], d[k] & 0x7FFFFFFF
+                ok = (alive[s] & alive[g]).nonzero().ravel()
+                yield k[ok], s[ok], g[ok]
+
+        def each(q, r, c, d):
+            if i == 0:
+                top[0] = max(top[0], float(r.max()))
+                for j, x in enumerate(self.CUTS):
+                    n[j] += (r > -x).sum()
+            if self.also is not None:
+                r[self.also[q[2]:q[3]].to(dev)] = 1e3
+            for k, s, g in rows(q, r, d):
+                if collect:
+                    got.append([a.cpu().numpy() for a in (k + q[2], s, g, -r[k])])
+                else:
+                    out[s], inn[g] = True, True
+                    cnt[0] += len(k)
+        collect, left = False, self.nv
+        while True:
+            out, inn, cnt = t.zeros_like(alive), t.zeros_like(alive), [0]
+            self.sweep(FL.RESID, h, P, G, each=each)
+            i += 1
+            if collect:
+                break
+            alive &= out & inn
+            m = int(alive.sum())
+            idle, left = m > 0.98 * left, m
+            if cnt[0] <= cap:                                # what is left of them fits on the host
+                collect = True
+            elif idle or i % 12 == 0:
+                theta *= 0.7
+        del out, inn
+        e, s, d, sl = (np.concatenate([g[j] for g in got]) for j in range(4))
+        say(f'  {i} passes: slack < {theta:.4g}: {len(e)} rows between {left} vertices that have one in and one out')
         return top[0], n.tolist(), e, s, d, sl
 
     def trim(self, s, d, tight=None):
@@ -542,7 +606,7 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False, c
         new = (stage.newv.to(F.dev), stage.wide - theta)
     else:
         new = None
-    top, cnt, e, s, d, sl = F.near(h, P, G, theta, maxrows, new)
+    top, cnt, e, s, d, sl = F.near_core(h, P, G, theta, maxrows) if F.also is not None else F.near(h, P, G, theta, maxrows, new)
     if len(sl):
         theta = min(theta, float(sl.max()) + 1e-6)           # fewer were taken if there are too many
     if stage is not None and new is None:
@@ -613,8 +677,9 @@ def relax(F, stage, pt, drop=0.05, sweeps=200, tol=1e-5):
     return pt.eta, big
 
 
-def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage=None, fresh=False, cuts=None, keep=False):
-    """steps 1 to 4; cuts: rows (places, sources, targets) that are in whatever their slack; keep: the result has the working set as r.rows, in the same form"""
+def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage=None, fresh=False, cuts=None, keep=False, fix=False):
+    """steps 1 to 4; cuts: rows (places, sources, targets) that are in whatever their slack; keep: the result has the places of the working set as r.rows;
+    fix: eta stays what the point has, and only a point that satisfies every row is asked for (FIX_ETA of search/marked_lp.py)"""
     asked = theta
     top, theta, e, s, d = choose(F, pt, theta, card, maxrows, drop, sweeps, stage, fresh, cuts)
     if move and stage is not None and not stage.far and theta < asked:      # rows with more slack are left out, so the steps must be smaller too (2026-12-28)
@@ -625,7 +690,7 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
     ids = np.flatnonzero(core)
     num = np.cumsum(core, dtype=np.int64) - 1
     ed = dict(key=F.key[ids], deg=np.bincount(num[s], minlength=len(ids)).astype(np.uint16), c=F.c.numpy()[e], dst=num[d].astype(np.int32), blk=F.blk[ids])
-    rows = (e, s, d) if keep else None
+    rows = e if keep else None
     del num, s, d
     op = ML.MarkedOp(ed, T, whole=True)
     y = np.zeros(op.nv)
@@ -649,9 +714,14 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
         lo, hi = (op.torch.as_tensor(y[op.o_p:] + q * wide, device=op.dev) for q in (-1, 1))
         op.box = (op.o_p, lo, hi)
         op.lib.cols_box(op.o_p, op.ptr(lo), op.ptr(hi))
-    r = FL.solve(op, tol=tol, max_iter=iters, y0=y, mu0=mu, omega0=float(E.get('OMEGA0', '0')) or pt.omega or 1e-4, omega_min=float(E.get('OMEGA_MIN', '1e-6')), log=lambda m: print(m, flush=True), log_every=float(E.get('LOG_EVERY', '60')))
+    if fix:
+        op.chi -= pt.eta
+    r = FL.solve(op, fixed=fix, tol=tol, max_iter=iters, y0=y, mu0=mu, omega0=float(E.get('OMEGA0', '0')) or pt.omega or 1e-4, omega_min=float(E.get('OMEGA_MIN', '1e-6')), log=lambda m: print(m, flush=True), log_every=float(E.get('LOG_EVERY', '60')))
     E.pop('OMEGA0', None)
     old, y = y, r.y
+    if fix:
+        op.chi += pt.eta
+        y[0] = r.primal_obj = r.dual_obj = pt.eta
     if move:
         op.lib.cols_box(0, None, None)
         op.box = None
