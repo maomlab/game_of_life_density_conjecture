@@ -5418,3 +5418,11 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   - From a bad start (a carried point with violations of 2) it ran away: largest violation 2, 579, 3 300. With bounds on the moves of phi, u and Theta in the first stretches (0.02, 0.05, 0.1, then none) it ends where the plain solve does (0.00703 / 0.00725 against 0.00699 / 0.00721 after 8 000 iterations).
 - **The slope on all windows is flat**: 0.0042 at 608 M rows, 0.0039 at 798 M: rows^-0.26. The two smaller sets fell much faster at half of the rows that 0 took. So this loop alone will hardly reach 0 on all windows with 2·10⁹ rows.
 - **The closed table on all windows on this card.** `search/marked_represent.py` gives every state of the closed table (1 445 373) a representative of round 21: both tables run over 600 000 words of 300 letters drawn from the multipliers; 617 672 states are seen, the representative is there 77 % of the time. Lifted: 193.6 of 208.7 M vertices have a counterpart, 47 % of the multipliers' mass goes along; 141 M of the 4.47·10⁹ rows violated by more than 0.01.
+  - First solves on it, and what they taught about the choice of rows (tests on a set of 7.7 M rows with the known value 0.0070 / 0.0072):
+    rows with a multiplier must be in the working set from the start whatever their slack; the slack must be counted from the worst row of each vertex, not from 0 (a violated cycle raises a whole region, all its rows
+    are violated, and the most violated ones do not hang together: 372 M rows, 71 M after trimming; by the new rule 112 M rows, all of which stay); h must settle on all vertices, or the rows at the edge of the
+    working set are violated by up to 5 and the solver barely moves them. With this 141 497 rows (2 %) gave 0.0073 / 0.0076 after 2 000 iterations, 300 976 rows 0.0070 / 0.0072 after 8 000. The value comes out right,
+    the point is not feasible on all rows: it moves unknowns that rows outside read. With theta = 0.3 (a third of the rows) it is, up to 252 rows.
+  - Trimming ends on the card with nothing but sources and targets there: a look at 4.47·10⁹ rows takes 100 s instead of 300 s. The tie entries take 12 bytes instead of 24.
+- **Unit `296`** now runs on this solver: main memory limits the table (2.6·10⁹ rows with 120 GB), seed is round 21.
+

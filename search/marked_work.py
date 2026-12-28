@@ -631,6 +631,9 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False, c
     h, P, G = F.dense(pt) if stage is None else stage.dense(F, pt)
     if not fresh:                                            # fresh: Stage.enter has just done it
         n, big, left = F.settle(pt, h, P, G, drop, sweeps, rest=None if stage is None else stage.rest(F, pt))
+        if F.also is not None and int(E.get('BOTH', '0')):       # then all vertices: the rows of the working set stay in it whatever their slack
+            n, big, left = F.settle(pt, h, P, G, 0.0, int(E['BOTH']), rest=F.torch.ones(F.nv, dtype=F.torch.bool, device=F.dev))
+            theta += big                                     # the worst cycle gains `big` a step, one that gains less is violated too: its rows are up to `big` behind the worst row of their vertex
         pt.h = h.cpu().numpy()
         say(f'  rest settled in {n} sweeps (last rise {big:.1e}, {left} vertices still rising)')
     if stage is not None and stage.wide:                     # rows of new blocks: near with a larger slack

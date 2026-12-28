@@ -142,6 +142,10 @@ The dual value is one of the whole programme (rows left out have multiplier 0). 
 **A bad start needs bounded moves.** φ, u and Θ are read by rows that are not on the card. From a start with violations of 2 the free solve ran away (2, 579, 3 300 from look to look). With `MOVES` they stay
 within 0.02, 0.05, 0.1 of the last point in the first stretches and are free afterwards.
 
+**Which rows, when much is violated.** A violated cycle that gains g a step lifts h by g a sweep, on it and on everything that leads to it. So (1) h settles on all vertices, not only outside the working set
+(`BOTH`); otherwise the rows between the two are violated by g times the number of sweeps. (2) The slack of a row is counted from the worst row of its vertex. (3) The limit is θ + g, because a cycle that gains less
+than g is violated too, and its rows lie up to g behind. (4) Rows with multipliers and rows that were in stay in. On a set of 7.7 M rows this brought the largest gain down from look to look: 0.74, 0.48, 0.34, 0.09, 0.
+
 **A start over a table that does not refine the old one** (`search/marked_represent.py`). The closed table is not a splitting of the loop's table, so no state has a parent. Both tables run over the same random
 words, drawn from the multipliers; every state of the new table gets the state of the old one that it is most often seen with, then those of its neighbours, then one with the same last letters. φ, h and the
 multipliers are carried over this map. It is only a start: nothing is claimed about it.
