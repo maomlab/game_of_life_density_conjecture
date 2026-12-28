@@ -1,0 +1,79 @@
+"""The growth loop of the marked programme on one large card, from a table and a solved point found on a small one (2026-12-28, ROADMAP P.6, unit 296).
+
+  loop    search/marked_loop.py: solve, split the states where the multipliers ask for memory, lift, solve ... until the rows fill the card or the value is 0;
+  last    the last table once more, for MAXIT_LAST iterations;
+  finish  search/marked_unit.py: integers and the independent check, for the value 0 or, below BOUND, for the bound that it is.
+Everything is kept when it is done and the solves have checkpoints: a job that is cut off goes on where it was.
+
+usage: marked_grow.py OUT SEED.npz SECTOR.npy|all        env MAXROWS (at most what the card holds; main memory needs about 40 bytes a row), GROW, MAXIT, MAXIT_LAST=60000, BOUND, and those of marked_loop.py, marked_unit.py
+usage: marked_grow.py pack GRAPH POINT.npz SEED.npz        the table and the point of GRAPH (files of a loop: DIR/g7 DIR/p7.npz), small enough for a shared disk"""
+import os
+import sys
+import zlib
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import marked_graph as MG             # noqa: E402
+import marked_loop as LOOP            # noqa: E402
+import marked_unit as MU              # noqa: E402
+
+F4 = ('h', 'phi', 'u', 'theta')
+
+
+def pack(graph, point, seed):
+    T, Z = np.load(graph + '.table.npz'), np.load(point)
+    e = np.flatnonzero(Z['mu'] > 0)
+    np.savez_compressed(seed, **{'T_' + f: T[f] for f in T.files if f != 'old'}, **{'P_' + f: Z[f].astype(np.float32) if f in F4 else Z[f] for f in Z.files if f not in ('mu', 'key')},
+                        e=e, m=Z['mu'][e], n=len(Z['mu']), crc=zlib.crc32(Z['key'].tobytes()))
+    print(f'{seed}: {os.path.getsize(seed) / 1e6:.0f} MB, {len(e)} multipliers')
+
+
+def unpack(out, seed, sector):
+    """DIR/g0.*, DIR/p0.npz as search/marked_loop.py wants them"""
+    g, S = f'{out}/g0', np.load(seed)
+    if not os.path.exists(g + '.table.npz'):
+        MG.save({f[2:]: S[f] for f in S.files if f.startswith('T_')}, g + '.table.npz')
+    if not os.path.exists(g + '.built'):
+        MG.build(dict(np.load(g + '.table.npz')), MG.window_bits(sector), g + 'u', int(os.environ.get('LOG2CAP', '28')))
+        MG.prune(g + 'u', g)
+        for e in ('c', 'dst', 'key', 'deg', 'blk'):
+            os.remove(f'{g}u.{e}')
+        open(g + '.built', 'w').close()
+    key = np.fromfile(g + '.key', dtype=np.uint64)
+    assert zlib.crc32(key.tobytes()) == int(S['crc']) and int(np.fromfile(g + '.meta', dtype=np.int64)[1]) == int(S['n']), 'the graph is not that of the seed'
+    mu = np.zeros(int(S['n']), dtype=np.float32)
+    mu[S['e']] = S['m']
+    np.savez(f'{out}/p0.tmp.npz', key=key, mu=mu, **{f[2:]: S[f].astype(np.float64) if f[2:] in F4 else S[f] for f in S.files if f.startswith('P_')})
+    os.replace(f'{out}/p0.tmp.npz', f'{out}/p0.npz')
+
+
+def room():
+    """rows that the card holds: 14 bytes each, 64 a vertex (0.047 a row), 26 for every state and letter, and what the blocks need"""
+    import torch
+    free = 0.93 * torch.cuda.get_device_properties(0).total_memory
+    return int((free - 6e9) / 17.8)
+
+
+def main(out, seed, sector):
+    os.makedirs(out, exist_ok=True)
+    if not os.path.exists(f'{out}/p0.npz'):
+        unpack(out, seed, sector)
+    os.environ['PRUNE'] = '1'
+    os.environ['MAXROWS'] = str(min(room(), float(os.environ.get('MAXROWS', 'inf'))))
+    print(f'at most {float(os.environ["MAXROWS"]):.3g} rows', flush=True)
+    done = f'{out}/last'
+    if not os.path.exists(done):
+        r = LOOP.main(out, sector, f'{out}/g0.table.npz', int(os.environ.get('ROUNDS', '80')))
+        with open(done + '.tmp', 'w') as f:
+            f.write(str(r))
+        os.replace(done + '.tmp', done)
+    r = int(open(done).read())
+    g, p = f'{out}/g{r}', f'{out}/point.npz'
+    if not os.path.exists(p):
+        MU.run('marked_lp.py', g, p, CKPT=f'{out}/ckpt_last.npz', WARM=f'{out}/p{r}.npz', WARM_GRAPH=g, MAXIT=os.environ.get('MAXIT_LAST', '60000'), TOL=os.environ.get('TOL_LAST', '3e-6'))
+    MU.finish(sector, g, p, f'{out}/x')
+
+
+if __name__ == '__main__':
+    pack(*sys.argv[2:5]) if sys.argv[1] == 'pack' else main(*sys.argv[1:4])

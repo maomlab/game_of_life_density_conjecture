@@ -53,7 +53,7 @@ def hint(g, x, out):
     np.stack([np.concatenate([k << 25 | q, m[q] << 25 | m[k]]), np.concatenate([h, h])], axis=1).tofile(out)
 
 
-def bound(out, table, sector, g, p, x):
+def bound(sector, g, p, x):
     """the value is not 0: its size on all rows, rounded to integers with a little to spare, and checked: density <= 1/2 + eta / 2 on these windows (2026-12-28)"""
     if float(os.environ.get('BOUND', '0')) <= 0:
         return print('no exact stage: the value is not near 0 (BOUND=v: go on if it is below v)', flush=True)
@@ -78,11 +78,16 @@ def main():
     g, p, x = graph(out, table, sector), f'{out}/point.npz', f'{out}/x'
     if not os.path.exists(p):
         run('marked_lp.py', g, p, CKPT=f'{out}/ckpt.npz', **(dict(SEA_CERT=cert, SEA_TABLE=table) if cert != '-' else {}))
+    finish(sector, g, p, x)
+
+
+def finish(sector, g, p, x):
+    """from a solved point to a checked certificate, whether its value is 0 or not"""
     Z = np.load(p)
     eta, dual = float(Z['eta']), float(Z['dual'])
     print(f'eta = {eta!r} (dual {dual!r}, kkt {float(Z["kkt"]):.1e})', flush=True)
     if max(eta, dual) > float(os.environ.get('ETA_STOP', '5e-5')):
-        return bound(out, table, sector, g, p, x)
+        return bound(sector, g, p, x)
     if not os.path.exists(x + '.exact.npz'):
         run('marked_exact.py', g, p, x)
     if not os.path.exists(x + '.checked'):

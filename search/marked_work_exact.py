@@ -113,7 +113,8 @@ def whole(graph, out):
     say(f'eta = 0 / {D}: {r.stdout.strip()}')
     if r.returncode:
         raise SystemExit('NO CERTIFICATE: a cycle of positive weight, or not settled')
-    np.savez(out + '.exact.npz', eta_num=0, D=D, PHI=PHI.reshape(-1, 64), codes=codes, F=fv, theta=th[use], pairs=pairs[use])
+    np.savez(out + '.exact.tmp.npz', eta_num=0, D=D, PHI=PHI.reshape(-1, 64), codes=codes, F=fv, theta=th[use], pairs=pairs[use])
+    os.replace(out + '.exact.tmp.npz', out + '.exact.npz')
     say(f'EXACT eta = 0 / {D}: every one of {N} rows checked in integers')
 
 
@@ -152,7 +153,8 @@ def positive(graph, state, out):
     say(f'eta = {eta} / {D}: {r.stdout.strip()}')
     if r.returncode:
         raise SystemExit('NO CERTIFICATE: not settled')
-    np.savez(out + '.exact.npz', eta_num=eta, D=D, PHI=PHI.reshape(-1, 64), codes=code, F=fv, theta=th[use], pairs=use)
+    np.savez(out + '.exact.tmp.npz', eta_num=eta, D=D, PHI=PHI.reshape(-1, 64), codes=code, F=fv, theta=th[use], pairs=use)
+    os.replace(out + '.exact.tmp.npz', out + '.exact.npz')
     say(f'EXACT eta = {eta} / {D}: density <= {0.5 + eta / D / 2:.9f} on these windows; every one of {N} rows checked in integers')
 
 

@@ -301,7 +301,8 @@ def certify(out, graph, op, code, D, PHI, F, theta, pairs, h0, eta=0, rise=None)
     say(f'eta = {eta} / {D}: {r.stdout.strip()}')
     if r.returncode:
         raise SystemExit('NO CERTIFICATE: a cycle of positive weight, or not settled')
-    np.savez(out + '.exact.npz', eta_num=eta, D=D, PHI=PHI.reshape(-1, 64), codes=code, F=F, theta=theta, pairs=pairs)
+    np.savez(out + '.exact.tmp.npz', eta_num=eta, D=D, PHI=PHI.reshape(-1, 64), codes=code, F=F, theta=theta, pairs=pairs)
+    os.replace(out + '.exact.tmp.npz', out + '.exact.npz')
     say(f'EXACT eta = {eta} / {D}: every one of {op.N} rows ({op.silent} silent) checked in integers; {loose} of {len(code)} blocks have an image that no row reads')
 
 

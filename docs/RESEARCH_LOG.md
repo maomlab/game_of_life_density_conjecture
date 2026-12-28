@@ -5383,4 +5383,18 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **Where memory is missing** (`csrc/marked_defect.c`, now with silent steps; checked against a computation by hand in `tests/test_marked_split.py`): the disagreement of the two strips that share a row pair, one letter further back. Round 21: 0.079 in all, of which 0.040 at the states next to a mark (10 % of the mass), 0.009 just before one, 0.028 in the sea (84 % of the mass). Splitting for 5 % more rows separates 61 % of it, for 20 % more 90 %. This memory was never chosen for this problem.
 - **Growth loop on all windows** (`marked_loop.py`, `PRUNE=1`): one split from round 16 (356.9 → 413.2 M rows) gives 0.0064 / 0.0071, what the period-2 loop's table needs 532 M rows for. Started again from the small round 9: 0.0085 / 0.0090 at 194.9 M rows.
 - The tie of x and y on 3 × 4 blocks beside the pair tie costs no rows: 0.0077 / 0.0095 instead of 0.0081 / 0.0097 on round 9 after the same 16 000 iterations. Started from a solved point it did not converge (the step weight ran off to 7·10⁻³).
+- **The growth loop from the small table pays per row.** All 94 592 windows, from round 9 (160 M rows, 0.0081 / 0.0097), 8 000 to 9 000 iterations a round, primal / dual:
+
+  | round | states | rows | value |
+  |---|---|---|---|
+  | 1 | 98 624 | 194.9 M | 0.00847 / 0.00896 |
+  | 2 | 110 333 | 236.7 M | 0.00785 / 0.00813 |
+  | 3 | 117 288 | 261.1 M | 0.00725 / 0.00738 |
+  | 4 | 124 552 | 288.0 M | 0.00675 / 0.00684 |
+  | 5 | 132 626 | 317.5 M | 0.00638 / 0.00639 |
+  | 6 | 141 377 | 349.9 M | 0.00605 / 0.00602 |
+
+  Tables taken over from period 2 needed 532 M rows for 0.0066 / 0.0071. From round 2 to 6 the dual falls about like rows^-0.76; that is a fit of five points, and a power law does not reach 0, so it says nothing yet about whether 0 is reached.
+- **Round 4 exact and checked**: value on all rows 0.007651 (the programme had 0.006753; its rows were violated by up to 1.5·10⁻³), integers eta = 513699 / 2^26, independent checker HOLDS on 18 555 694 vertices and 574 899 207 steps, 20 sweeps, 18 min: density ≤ 0.503827356 for every oscillator, not a Lean proof, weaker than the known 0.502770960. So a point needs a value about 0.001 below the goal, or a longer last solve.
+- **For a larger card**: `search/marked_grow.py` (seed file, loop, last solve, integers, check), unit `296`. Tested whole on the 53 660 windows of `nd90` with a small row limit (exact and checked, 0.503633566 there), and with two interruptions. The second one found a fault: after round 3 `marked_loop.py` began again at round 1 when restarted, because the points before the last two are deleted. Fixed, with a test (`tests/test_marked_loop_restart.py`). Also: the exact files are now written in one step, and a unit job with `"retry": true` that ended with an error is run again by the next job of the chain.
 

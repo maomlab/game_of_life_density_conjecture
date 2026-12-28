@@ -919,7 +919,9 @@ def unit_strip_coupled_eta(params: dict, outdir: Path, log) -> dict:
     res = []
     for job in params["jobs"]:
         key = job["key"]
-        if key in done:
+        if key in done and job.get("retry") and done[key].get("returncode"):
+            log(f"{key}: ended with code {done[key]['returncode']} before, once more")   # (2026-12-28) for scripts that go on where they were
+        elif key in done:
             log(f"{key}: done")
             res.append(done[key])             # (2026-12-14) a resumed unit keeps its finished jobs in the outcome
             continue

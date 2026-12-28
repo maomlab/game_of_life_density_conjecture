@@ -1,7 +1,8 @@
 """The split loop on marked tables (2026-12-27, ROADMAP P.2): solve, split where the dual breaks the flip (marked_split.py), lift, solve, ...
 
 usage: marked_loop.py DIR SECTOR.npy|all TABLE.npz ROUNDS      env GROW (0.5), PRUNE=1, MAXROWS (4e7), ETA_STOP (2e-6), GPU_LOCK, and those of marked_lp.py
-To go on from a solved point: DIR/g0.*, g0.table.npz and p0.npz.  TABLE.npz: from marked_sea.py (GRAPH.table.npz).  DIR/g{r}.* the graphs (the last two are kept), g{r}.table.npz the tables, p{r}.npz the points, log.txt.  DIR/stop ends it."""
+To go on from a solved point: DIR/g0.*, g0.table.npz and p0.npz.  TABLE.npz: from marked_sea.py (GRAPH.table.npz).  DIR/g{r}.* the graphs (the last two are kept), g{r}.table.npz the tables, p{r}.npz the points, log.txt.  DIR/stop ends it.
+CKPT_EVERY=seconds: checkpoints of the solves.  main returns the last round that was solved."""
 import fcntl
 import glob
 import os
@@ -36,13 +37,12 @@ def main(D, sector, table, rounds):
             sys.exit(f'{cmd[0]} failed')
         return p.stdout
     wl, cap = MG.window_bits(sector), int(E.get('LOG2CAP', '27'))
-    for r in range(rounds + 1):
+    done = [int(m.group(1)) for f in os.listdir(D) if (m := re.fullmatch(r'p(\d+)\.npz', f))]
+    for r in range(max(done, default=-1) + 1, rounds + 1):   # after the last solved round: the points before the last two are gone
         g, p = f'{D}/g{r}', f'{D}/p{r}.npz'
-        if os.path.exists(p):
-            continue
         if os.path.exists(f'{D}/stop'):
             say('stopped by file')
-            return
+            return r - 1
         if not os.path.exists(g + '.table.npz'):
             if r:
                 run([f'{HERE}/marked_split.py', f'{D}/g{r - 1}', f'{D}/g{r - 1}.table.npz', f'{D}/p{r - 1}.npz', g + '.table.npz', E.get('GROW', '0.5')], {}, 'defect|separable|splitting|states|->')
@@ -61,10 +61,17 @@ def main(D, sector, table, rounds):
         ne = int(np.fromfile(g + '.meta', dtype=np.int64)[1])
         if ne > float(E.get('MAXROWS', '4e7')):
             say(f'round {r}: {ne} rows, the end')
-            return
+            return r - 1
         with open(E.get('GPU_LOCK', f'{D}/lock'), 'a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            o = run([f'{HERE}/marked_lp.py', g, p], dict(WARM=f'{D}/p{r - 1}.npz', WARM_GRAPH=f'{D}/g{r - 1}') if r else {}, 'start')
+            env = dict(WARM=f'{D}/p{r - 1}.npz', WARM_GRAPH=f'{D}/g{r - 1}') if r else {}
+            if 'CKPT_EVERY' in E:                            # a solve that is cut off goes on where it was
+                env['CKPT'] = f'{D}/ckpt{r}.npz'
+                if os.path.exists(env['CKPT']):
+                    env = dict(CKPT=env['CKPT'])
+            o = run([f'{HERE}/marked_lp.py', g, p], env, 'start|going on|card')
+            if os.path.exists(f'{D}/ckpt{r}.npz'):
+                os.remove(f'{D}/ckpt{r}.npz')
         ln = [x for x in o.splitlines() if x.startswith('eta =')][-1]
         say(f'round {r}: {len(T["tab"])} states, {ne} rows, {ln}')
         for f in glob.glob(f'{D}/g{r - 2}.*') + [f'{D}/p{r - 2}.npz']:
@@ -73,7 +80,8 @@ def main(D, sector, table, rounds):
         z = np.load(p)
         if max(float(z['eta']), float(z['dual'])) <= float(E.get('ETA_STOP', '2e-6')):
             say('closed')
-            return
+            return r
+    return rounds
 
 
 if __name__ == '__main__':
