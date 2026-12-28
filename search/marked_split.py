@@ -28,11 +28,11 @@ def main():
     Z = np.load(ft)
     tab = Z['tab'].astype(np.int64)
     K = len(tab)
-    mu = np.maximum(np.load(fp)['mu'], 0).astype(np.float32)
+    mu, ne = MG.multipliers(np.load(fp)), int(np.fromfile(pre + '.meta', dtype=np.int64)[1])
     run = lambda *a: subprocess.run([MG.binary('marked_defect'), pre, *a], check=True)   # noqa: E731
     with tempfile.TemporaryDirectory(dir=os.environ.get('EDGES_DIR')) as td:
         fm, fo = os.path.join(td, 'mu'), os.path.join(td, 'm')
-        mu.tofile(fm)
+        MG.write_rows(fm, ne, *mu)
         run(fm, fo)
         ctx, M = np.fromfile(fo + '.ctx', dtype=np.int64), np.fromfile(fo + '.m', dtype=np.float64).reshape(-1, 64)
     M /= M.sum()
@@ -85,7 +85,6 @@ def main():
         lab.tofile(fl)
         run(fl, fo, 'count')
         cost = np.bincount(orb, np.fromfile(fo, dtype=np.int64), K)
-    ne = len(mu)
     order = np.argsort(-np.where(cand, v0 / (cost + 1e-7 * ne), 0), kind='stable')[:int(cand.sum())]
     cum, cc = np.cumsum(v0[order]) / max(total, 1e-300), np.cumsum(cost[order]) / ne
     for x in (0.05, 0.2, 0.5, 1.0, 2.0):

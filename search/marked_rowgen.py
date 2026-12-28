@@ -9,7 +9,7 @@ The dual value is one of the whole LP (multiplier 0 on the rows left out).  The 
 
 usage: marked_rowgen.py GRAPH SAVE.npz|-        the arguments, WARM=, WARM_GRAPH= and the file written are those of search/marked_lp.py
 env THETA=0.04, STEPS='1000 2000 5000' (iterations between the looks), CARD (bytes for the LP; 78 % of the card: the estimate is up to 2 GB too low on 4.47e9 rows), MAXROWS=4.5e8, TOL, DROP=0.05, SWEEPS=40, MOVES='0' (phi, u and Theta move by at most that much in the stretches, 0: no bound, the last one from then on; for a start with violations above 0.1, from which the solve
-without a bound ran away: 2.0, 579, 3 300 in two looks), OMEGA_MIN, LOG_EVERY, BOTH=0 (that many sweeps of a look move h on all vertices, and the slack limit is raised by what the worst violated cycle gains a step; 30 for a bad start), LOOKS=2 (more looks of a fourth of the last step while a row is violated by more than BAD=0.02), STATE=file (the point after every stretch, and where to go on from; '-' as SAVE writes nothing else), FIX_ETA=v (as in marked_lp.py: a point that satisfies every row at eta = v)"""
+without a bound ran away: 2.0, 579, 3 300 in two looks), OMEGA_MIN, LOG_EVERY, BOTH=0 (at most that many sweeps of a look move h on all vertices, fewer if the largest rise has not halved in STALL=4 of them, and the slack limit is raised by what the worst violated cycle gains a step; 30 for a bad start), LOOKS=2 (more looks of a fourth of the last step while a row is violated by more than BAD=0.02), STATE=file (the point after every stretch, and where to go on from; '-' as SAVE writes nothing else), FIX_ETA=v (as in marked_lp.py: a point that satisfies every row at eta = v)"""
 import os
 import sys
 
@@ -25,7 +25,7 @@ E, say = os.environ, MW.say
 
 def lift(F, T, point, graph, steps=8):
     """marked_lp.lift without an operator: a solved point of a coarser table (T['old']), or of the same graph, as a marked_work.Point on the graph F"""
-    Z, od, pt = np.load(point), MG.load(graph), MW.Point(F.nv, F.K)
+    Z, od, pt = np.load(point), MG.view(graph), MW.Point(F.nv, F.K)
     assert 'wide' not in Z.files, 'a tie on wider blocks has no place here'
     same = len(od['key']) == F.nv and np.array_equal(od['key'], F.key)
     old = np.arange(F.K) if same else T['old'].astype(np.int64)
@@ -42,7 +42,7 @@ def lift(F, T, point, graph, steps=8):
     pt.phi = ((phi - phi[m][:, MG.FLIP64]) / 2).ravel()      # odd under the flip, whatever the map is
     pt.u[cos] = pt.u[ML.images(cos)[1]] = Z['u']             # the same on a block and its flip
     pt.theta[Z['pairs']] = Z['theta']
-    pt.e, m = ML.lift_mu(F.deg, F.first, F.c.numpy(), F.dst.numpy(), im, up, fl, od, Z['mu'], steps)
+    pt.e, m = ML.lift_mu(F.deg, F.first, F.c.numpy(), F.dst.numpy(), im, up, fl, od, MG.multipliers(Z), steps)
     pt.mu = m.astype(np.float32)
     k = pt.mu > 0
     pt.e, pt.mu = pt.e[k], pt.mu[k]
@@ -94,9 +94,7 @@ def save(F, T, pt, r, path):
     cos = code[ML.images(code)[1] >= code]                   # one of a block and its flip
     x, y, m = ML.planes(code)
     pairs = np.unique(np.concatenate([ML.pair_class(x, y), ML.pair_class(y, x ^ m)]))
-    mu = np.zeros(F.N, dtype=np.float32)
-    mu[pt.e] = pt.mu
-    np.savez(path + '.tmp.npz', eta=pt.eta, dual=r.dual_obj, kkt=r.kkt, omega=pt.omega, iterations=pt.it, h=pt.h, key=F.key, phi=pt.phi.reshape(-1, 64), u=pt.u[cos], cosets=cos, theta=pt.theta[pairs], pairs=pairs, mu=mu)
+    np.savez(path + '.tmp.npz', eta=pt.eta, dual=r.dual_obj, kkt=r.kkt, omega=pt.omega, iterations=pt.it, h=pt.h, key=F.key, phi=pt.phi.reshape(-1, 64), u=pt.u[cos], cosets=cos, theta=pt.theta[pairs], pairs=pairs, mu_at=pt.e, mu_val=pt.mu)
     os.replace(path + '.tmp.npz', path)
 
 

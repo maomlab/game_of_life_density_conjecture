@@ -33,13 +33,14 @@ def test_same_value_from_a_rough_point(problem, tmp_path, monkeypatch):   # noqa
     assert abs(r.dual_obj - want.dual_obj) < 1e-3 and top < 2e-3, (r.dual_obj, want.dual_obj, top)
     RG.save(F, T, pt, r, str(tmp_path / 'rg.npz'))
     Z = np.load(tmp_path / 'rg.npz')
+    mu2 = MG.per_row(Z, F.N)
     deg, dst = F.deg.astype(np.int64), F.dst.numpy() & 0x7FFFFFFF
-    out, inn = np.bincount(np.repeat(np.arange(F.nv), deg), Z['mu'], F.nv), np.bincount(dst, Z['mu'], F.nv)
+    out, inn = np.bincount(np.repeat(np.arange(F.nv), deg), mu2, F.nv), np.bincount(dst, mu2, F.nv)
     assert np.abs(out - inn).max() < 1e-3
     y, mu, om = ML.lift(op, T, str(tmp_path / 'rg.npz'), g)      # the same numbers in the columns of the plain operator
     a, b = op.viol(y)
     assert b < 2.5e-3, b
-    assert abs(mu.sum() - Z['mu'].sum()) < 1e-3 * mu.sum()
+    assert abs(mu.sum() - mu2.sum()) < 1e-3 * mu.sum()
 
 
 @gpu

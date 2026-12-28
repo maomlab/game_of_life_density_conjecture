@@ -253,3 +253,24 @@ def test_near_rows_after_trimming_in_passes(problem, tmp_path):   # noqa: F811
     e2 = np.flatnonzero(r - up[src] > -theta)
     k2, *_ = F.trim(src[e2], F.dst.numpy()[e2] & 0x7FFFFFFF)
     assert len(k2) and np.array_equal(e[k], e2[k2])
+
+
+def test_trimming_by_pieces():
+    """rows between vertices with a row in and a row out: any piece size gives what the plain fixed point gives"""
+    import types
+
+    import torch
+    import marked_work as MW
+    rng = np.random.default_rng(3)
+    for n in (0, 5, 400, 900):
+        s, d = rng.integers(0, 300, n).astype(np.int32), rng.integers(0, 300, n).astype(np.int32)
+        k = np.arange(n)
+        while True:
+            good = np.intersect1d(s[k], d[k])
+            j = k[np.isin(s[k], good) & np.isin(d[k], good)]
+            if len(j) == len(k):
+                break
+            k = j
+        for piece in (7, 64, 1 << 20):
+            at, left, _ = MW.Full.trim(types.SimpleNamespace(torch=torch, dev='cpu', nv=300), s, d, piece)
+            assert np.array_equal(at, k) and left == len(good)

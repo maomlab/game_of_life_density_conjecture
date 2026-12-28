@@ -284,10 +284,12 @@ class Full:
             if each is not None:
                 each(q, out, c, d)
 
-    def settle(self, pt, h, P, G, drop, sweeps, tol=1e-6, rest=None):
+    def settle(self, pt, h, P, G, drop, sweeps, tol=1e-6, rest=None, stall=0):
         """step 1; rest: the vertices that may move, if not all outside the last working set.  The others must not: when all moved, violated cycles raised h unevenly and the rows with multipliers
-        had slack, so they left the working set (2026-12-28)"""
+        had slack, so they left the working set (2026-12-28).  stall: end as soon as the largest rise has not halved in that many sweeps; what is left then is the gain of a cycle, and every further sweep
+        only lifts the vertices behind it by that much once more"""
         t = self.torch
+        was = []
         rest = ~t.as_tensor(pt.core, device=self.dev) if rest is None else rest
         h -= drop * rest
         for i in range(sweeps):
@@ -296,7 +298,8 @@ class Full:
             up *= rest
             h += up
             big = float(up.max())
-            if big < tol:
+            was.append(big)
+            if big < tol or (stall and i >= stall and big > 0.5 * was[-1 - stall]):
                 break
         return i + 1, big, int((up > tol).sum())
 
@@ -444,21 +447,28 @@ class Full:
         t.cuda.empty_cache()
         return top[0], n.tolist(), e, s, d, sl
 
-    def trim(self, s, d, tight=None):
-        """step 3: which rows lie between vertices with a row in and a row out"""
+    def trim(self, s, d, piece=1 << 26):
+        """step 3: which rows lie between vertices with a row in and a row out.  By pieces: indices and counts take 8 bytes a row while they are made, which 565 M rows at once
+        did not leave room for on the 16 GB card (2026-12-28)"""
         t = self.torch
-        s, d = t.as_tensor(s, device=self.dev), t.as_tensor(d, device=self.dev)
-        at = None
+        part = [[a, *(t.as_tensor(x[a:a + piece], device=self.dev) for x in (s, d)), None] for a in range(0, len(s), piece)]
+        good = t.zeros(self.nv, dtype=t.bool, device=self.dev)
         for i in range(2000):
-            good = (t.bincount(s, minlength=self.nv) > 0) & (t.bincount(d, minlength=self.nv) > 0)
-            k = good[s] & good[d]
-            n = int(k.sum())
-            if n == len(s):
+            out, inn = t.zeros_like(good), t.zeros_like(good)
+            for x in part:
+                out[x[1].long()], inn[x[2].long()] = True, True
+            good, lost = out & inn, 0
+            for x in part:
+                k = good[x[1].long()] & good[x[2].long()]
+                n = int(k.sum())
+                if n < len(k):
+                    lost += len(k) - n
+                    k = k.nonzero().ravel()
+                    x[1:] = [x[1][k], x[2][k], k.int() if x[3] is None else x[3][k]]
+            if not lost:
                 break
-            k = k.nonzero().ravel()
-            at = k if at is None else at[k]
-            s, d = s[k], d[k]
-        return (np.arange(len(s)) if at is None else at.cpu().numpy()), int(good.sum()), i
+        at = [x[0] + (np.arange(len(x[1])) if x[3] is None else x[3].cpu().numpy().astype(np.int64)) for x in part]
+        return np.concatenate(at) if at else np.arange(0), int(good.sum()), i
 
 
 def start(F, T, pt, spec):
@@ -499,11 +509,10 @@ def start(F, T, pt, spec):
         add('u', im[1][o], fv[o])
         add('theta', Z['pairs'], Z['theta'])
         # multipliers by the row in the whole graph: the vertex and the byte of the letter
-        mu = Z['mu']
-        e = np.flatnonzero(mu > 0)
+        e, mu = MG.multipliers(Z)
         deg = np.fromfile(graph + '.deg', dtype=np.uint16)
         src = np.searchsorted(np.cumsum(deg, dtype=np.int64), e, side='right')
-        ms.append((at[src], np.fromfile(graph + '.c', dtype=np.uint8)[e], mu[e]))
+        ms.append((at[src], np.asarray(np.memmap(graph + '.c', dtype=np.uint8, mode='r')[e]), mu))
         say(f'start: {path}: eta {float(Z["eta"]):.2e}, {len(key)} vertices, {len(e)} multipliers')
     for f, (s, n) in acc.items():
         x = getattr(pt, f)
@@ -632,7 +641,7 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False, c
     if not fresh:                                            # fresh: Stage.enter has just done it
         n, big, left = F.settle(pt, h, P, G, drop, sweeps, rest=None if stage is None else stage.rest(F, pt))
         if F.also is not None and int(E.get('BOTH', '0')):       # then all vertices: the rows of the working set stay in it whatever their slack
-            n, big, left = F.settle(pt, h, P, G, 0.0, int(E['BOTH']), rest=F.torch.ones(F.nv, dtype=F.torch.bool, device=F.dev))
+            n, big, left = F.settle(pt, h, P, G, 0.0, int(E['BOTH']), rest=F.torch.ones(F.nv, dtype=F.torch.bool, device=F.dev), stall=int(E.get('STALL', '4')))
             theta += big                                     # the worst cycle gains `big` a step, one that gains less is violated too: its rows are up to `big` behind the worst row of their vertex
         pt.h = h.cpu().numpy()
         say(f'  rest settled in {n} sweeps (last rise {big:.1e}, {left} vertices still rising)')

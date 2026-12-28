@@ -5453,6 +5453,22 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   x + F(x) − 1 + Θ(x, F(x)) − Θ(F(x), F(F(x))) over *all* configurations x. Annealing on tori, single cells, 24 to 64 runs a size:
   - No tie (Θ = 0): +0.30 on 10 × 10, +0.27 on 12 × 12 (density 0.36, then 0.94, then 0). So the tie has real work to do.
   - The tie of round 20 (certificate, value 0.0044) and that of round 22: **0 is the best on 9 × 10, 10 × 10, 10 × 11, 9 × 14, 10 × 14, 11 × 12, 12 × 12, 10 × 16, 12 × 14, 12 × 16, 14 × 14**, reached by patterns of density 1/2; −0.008 on 9 × 9,
-    −0.005 on 11 × 11. Nothing above 0.
+    −0.005 on 11 × 11. Nothing above 0. On 15 × 15, 16 × 16 and 18 × 18 the 24 runs end at −0.004 to −0.006, 12 × 24 at 0: on large tori the search is weaker and says less.
   - So as far as this search sees, the tie that the strips found is already good enough, and the 0.004 that remains is memory. A search is no proof, and small tori miss long patterns; but a fault of the formulation would most likely have
     shown up here. It speaks for growing the table (`296`) and against a wider tie (which brought 1 to 2 % above).
+  - *How sensitive is the search?* The tie of round 22 times 0.25 / 0.5 / 0.7 / 0.8 / 0.9 / 0.95, best of 24 short runs on 10 × 10, 12 × 12, 10 × 14: +0.17 to +0.18 / +0.060 to +0.065 / 0 / 0 / 0 / 0. So it finds what a tie that is too
+    weak lets through, and the tie of the loop has room to spare.
+- **Where does the excess of round 22 sit?** 6 000 walks of 260 columns drawn from its multipliers. 6.1 % of the columns have a defect (F(F(x)) ≠ x), in about 35 clusters per 1 000 columns.
+  - At distance 0 and 1 of a defect the excess is −0.062 and −0.183, at 2 and 3 it is +0.07, and everywhere else it is **+0.015, the same at every distance** (also beyond 45 columns) and the same before and behind a defect.
+  - The guess to test was that defects wipe out the memory, so that the excess would be large behind them and fade. It is refuted. The calm stretches run above 1/2 throughout and the defects pay for it.
+  - So what is the table worth on calm patterns alone? All rows with a defect cut out: 116.2 M rows, 7.0 M vertices. After 10 000 iterations 0.00255 / 0.00293, **not converged** (KKT 3.9·10⁻⁴, largest violation 9.3·10⁻³). As it stands,
+    about two thirds to three quarters of the 0.0038 is there without any defect, although density ≤ 1/2 is a theorem for period 2.
+  - That does not make calm memory the only thing missing. The closed table has all of it, is worth 0 on calm patterns, and on all windows still stood between 0.0019 and 0.0037 when it was stopped (KKT 1.8·10⁻³, not converged).
+    The splits of rounds 21 to 24 say the same: of the mass that one more column would separate, 48 to 50 % is in the sea, 38 to 39 % next to a mark, 11 to 12 % just before one, and these shares hardly move. Next to a mark that is 0.27 to 0.29 of the
+    mass there, in the sea 0.04. Memory is missing in both places, and the split, which goes by mass for the rows it costs, already pays for both (54 to 58 % of what it separates is in the sea).
+- **Value of round 22's own point on all rows**: 0.00546 after the minimising solve; 0.00480 after 11 000 more iterations with eta held at 0.00386 and every look settling h on all vertices. Neither beats the 0.0044357 of round 20's certificate.
+  A look now ends its settling when the largest rise has not halved in `STALL=4` sweeps: what is left then is the gain of a cycle, and more sweeps only carry it around.
+- **Round 23 on all windows**: 1 111.9 M rows, 279 829 states, 0.0036518 / 0.0036010 (KKT 5.0·10⁻⁵, 8 000 iterations, stopped by the limit and not by convergence).
+- **Less memory between the solves.** Under 1 % of the rows have a multiplier, so points now hold (place, value) instead of one number a row (`marked_graph.multipliers` reads both forms); the merge and the split read the letters and targets
+  from the file. Control: round 24's split again with the new code gives the table of the old code up to 2 of 19.7 M entries, one step and its mirror image. That is the order of summation: two runs of the *old* program differ in 10 871 of 130 M
+  sums, by at most 1.0·10⁻¹⁹, and old against new differ in 9 261, by the same amount. A mass at the threshold (10⁻¹⁵) can fall on either side. Any such table is sound.

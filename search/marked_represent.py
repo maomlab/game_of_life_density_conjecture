@@ -145,7 +145,7 @@ def represent(A, B, cd, ct, mass):
 def main():
     g, point, new, out = sys.argv[1:5]
     A, B, Z = dict(np.load(g + '.table.npz')), dict(np.load(new)), np.load(point)
-    mass = MC.masses(g, Z['mu'], len(A['tab']), MG.flip_map(A['tab']))
+    mass = MC.masses(g, MG.multipliers(Z), len(A['tab']), MG.flip_map(A['tab']))
     say(f'{len(A["tab"])} old states, {len(B["tab"])} new ones; mass in {int((mass.sum(axis=1) > 0).sum())} old states')
     W = words(A, mass, int(float(E.get('WALKS', '1e6'))), int(E.get('LETTERS', '400')), np.random.default_rng(int(E.get('SEED', '1'))))
     cd, ct = together(A, B, W)

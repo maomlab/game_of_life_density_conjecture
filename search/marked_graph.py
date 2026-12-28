@@ -119,6 +119,39 @@ def load(out):
     return dict(key=rd('key', np.uint64), deg=rd('deg', np.uint16), c=rd('c', np.uint8), dst=rd('dst', np.int32), blk=rd('blk', np.uint32))
 
 
+def view(out):
+    """as load, but the two large arrays (5 bytes a row) stay in the file: for programs that look at few rows"""
+    rd, at = (lambda e, dt: np.fromfile(f'{out}.{e}', dtype=dt)), (lambda e, dt: np.memmap(f'{out}.{e}', dtype=dt, mode='r'))      # noqa: E731
+    return dict(key=rd('key', np.uint64), deg=rd('deg', np.uint16), c=at('c', np.uint8), dst=at('dst', np.int32), blk=rd('blk', np.uint32))
+
+
+def multipliers(Z):
+    """(places, values) of the rows with a multiplier in a saved point: 'mu_at', 'mu_val' (since 2026-12-28; under 1 % of the rows have one) or 'mu', one number a row"""
+    if 'mu_at' in Z:
+        return Z['mu_at'], Z['mu_val']
+    mu = Z['mu']
+    e = np.flatnonzero(mu > 0)
+    return e, mu[e]
+
+
+def per_row(Z, n):
+    """the multipliers as one number a row"""
+    mu = np.zeros(n, dtype=np.float32)
+    e, m = multipliers(Z)
+    mu[e] = m
+    return mu
+
+
+def write_rows(path, n, at, val):
+    """n float32, `val` at the places `at` and 0 elsewhere (a file with holes), as csrc/marked_defect.c reads them"""
+    with open(path, 'wb') as f:
+        f.truncate(4 * n)
+    if len(at):
+        x = np.memmap(path, dtype=np.float32, mode='r+')
+        x[at] = val
+        x.flush()
+
+
 if __name__ == '__main__':
     wl = window_bits(sys.argv[1])
     T = local(int(sys.argv[2]), int(sys.argv[3]))

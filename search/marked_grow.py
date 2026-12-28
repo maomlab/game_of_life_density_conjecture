@@ -26,9 +26,9 @@ F4 = ('h', 'phi', 'u', 'theta')
 
 def pack(graph, point, seed):
     T, Z = np.load(graph + '.table.npz'), np.load(point)
-    e = np.flatnonzero(Z['mu'] > 0)
-    np.savez_compressed(seed, **{'T_' + f: T[f] for f in T.files if f != 'old'}, **{'P_' + f: Z[f].astype(np.float32) if f in F4 else Z[f] for f in Z.files if f not in ('mu', 'key')},
-                        e=e, m=Z['mu'][e], n=len(Z['mu']), crc=zlib.crc32(Z['key'].tobytes()))
+    e, m = MG.multipliers(Z)
+    np.savez_compressed(seed, **{'T_' + f: T[f] for f in T.files if f != 'old'}, **{'P_' + f: Z[f].astype(np.float32) if f in F4 else Z[f] for f in Z.files if f not in ('mu', 'mu_at', 'mu_val', 'key')},
+                        e=e, m=m, n=int(np.fromfile(graph + '.meta', dtype=np.int64)[1]), crc=zlib.crc32(Z['key'].tobytes()))
     print(f'{seed}: {os.path.getsize(seed) / 1e6:.0f} MB, {len(e)} multipliers')
 
 
@@ -45,9 +45,7 @@ def unpack(out, seed, sector):
         open(g + '.built', 'w').close()
     key = np.fromfile(g + '.key', dtype=np.uint64)
     assert zlib.crc32(key.tobytes()) == int(S['crc']) and int(np.fromfile(g + '.meta', dtype=np.int64)[1]) == int(S['n']), 'the graph is not that of the seed'
-    mu = np.zeros(int(S['n']), dtype=np.float32)
-    mu[S['e']] = S['m']
-    np.savez(f'{out}/p0.tmp.npz', key=key, mu=mu, **{f[2:]: S[f].astype(np.float64) if f[2:] in F4 else S[f] for f in S.files if f.startswith('P_')})
+    np.savez(f'{out}/p0.tmp.npz', key=key, mu_at=S['e'], mu_val=S['m'], **{f[2:]: S[f].astype(np.float64) if f[2:] in F4 else S[f] for f in S.files if f.startswith('P_')})
     os.replace(f'{out}/p0.tmp.npz', f'{out}/p0.npz')
 
 

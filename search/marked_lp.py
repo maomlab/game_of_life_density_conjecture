@@ -331,7 +331,7 @@ def lift(op, T, point, graph, steps=8):
         at = np.minimum(np.searchsorted(ids, mine), len(ids) - 1)
         y[o:o + len(mine)] = np.where(ids[at] == mine, val[at], 0)
     first = np.concatenate([[0], np.cumsum(ed['deg'], dtype=np.int64)])
-    e, m = lift_mu(ed['deg'], first, ed['c'], ed['dst'], im, up, fl, od, Z['mu'], steps)
+    e, m = lift_mu(ed['deg'], first, ed['c'], ed['dst'], im, up, fl, od, MG.multipliers(Z), steps)
     mu = np.zeros(len(ed['c']), dtype=np.float32)
     mu[e] = m
     return y, mu, float(Z['omega'])
@@ -354,9 +354,9 @@ def places(deg, first, c, v, byte):
 def lift_mu(deg, first, c, dst, im, up, fl, od, mu, steps=8):
     """Multipliers of a coarser graph `od` on a finer one: (rows, multipliers).  P(v, row) = the share of the old row in the outflow of the old vertex; pi = the old outflow shared among the
     copies of the vertex and moved along P.  Only rows with a multiplier are touched.  im, up, fl: old_vertices."""
-    r = np.flatnonzero(mu > 0)
+    r, m = mu if isinstance(mu, tuple) else MG.multipliers(dict(mu=mu))
     osrc = np.searchsorted(np.cumsum(od['deg'], dtype=np.int64), r, side='right')
-    m, byte, nold = mu[r].astype(np.float64), od['c'][r], len(od['deg'])
+    m, byte, nold = m.astype(np.float64), np.asarray(od['c'][r]), len(od['deg'])
     out = np.bincount(osrc, m, nold)
     known = np.flatnonzero(im >= 0)
     order = known[np.argsort(im[known], kind='stable')]      # the copies of every old vertex, one after the other

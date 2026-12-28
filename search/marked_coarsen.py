@@ -30,9 +30,9 @@ def say(m):
 
 
 def masses(graph, mu, K, sv):
-    """mass(state, letter) of the multipliers, the same for a state and its flip"""
+    """mass(state, letter) of the multipliers (places, values), the same for a state and its flip"""
     with tempfile.TemporaryDirectory(dir=os.environ.get('EDGES_DIR')) as td:
-        np.maximum(mu, 0).astype(np.float32).tofile(td + '/mu')
+        MG.write_rows(td + '/mu', int(np.fromfile(graph + '.meta', dtype=np.int64)[1]), *mu)
         subprocess.run([MG.binary('marked_defect'), graph, td + '/mu', td + '/m'], check=True)
         m = np.zeros(K * 64)
         m[np.fromfile(td + '/m.ctx', dtype=np.int64)] = np.fromfile(td + '/m.m').reshape(-1, 64).sum(axis=1)
@@ -111,8 +111,8 @@ def carry(od, Z, ed, phi, at):
     np.minimum.at(h, im, Z['h'])
     lost = ~np.isfinite(h)
     h[lost] = Z['h'].min()
-    r = np.flatnonzero(Z['mu'] > 0)
-    src, m = np.searchsorted(np.cumsum(od['deg'], dtype=np.int64), r, side='right'), Z['mu'][r].astype(np.float64)
+    r, m = MG.multipliers(Z)
+    src, m = np.searchsorted(np.cumsum(od['deg'], dtype=np.int64), r, side='right'), m.astype(np.float64)
     b, bits, v = od['c'][r].astype(np.int64), od['blk'][src].astype(np.int64), im[src]
     silent = (bits >> 30 & b >> 6 | bits >> 31 & b >> 7) & 1 > 0
     turned = np.where(silent, b & 63, fl[b & 63]) | (b >> 6 & 1) << 7 | (b >> 7) << 6
@@ -125,26 +125,26 @@ def carry(od, Z, ed, phi, at):
     bad = bad[own]
     e[bad] = ML.places(ed['deg'], first, ed['c'], v[bad], np.where(up[src[bad]], b[bad], turned[bad]).astype(np.uint8))
     gone = e < 0
-    mu = np.zeros(len(ed['c']))
-    np.add.at(mu, e[~gone], m[~gone])
+    ue, i = np.unique(e[~gone], return_inverse=True)
+    mu = np.bincount(i.ravel(), m[~gone], len(ue))
     s = np.searchsorted(first, e[~gone], side='right') - 1
     net = np.bincount(s, m[~gone], len(h)) - np.bincount(ed['dst'][e[~gone]] & 0x7FFFFFFF, m[~gone], len(h))
     n0 = np.bincount(src, m, len(im)) - np.bincount(od['dst'][r] & 0x7FFFFFFF, m, len(im))
     say(f'multipliers: {m.sum():.6f} on {len(r)} rows -> {mu.sum():.6f} on {int((mu > 0).sum())}, {int(gone.sum())} without an image; largest imbalance at a vertex {np.abs(net).max():.1e} '
         f'(before {np.abs(n0).max():.1e}), in all {np.abs(net).sum():.1e} ({np.abs(n0).sum():.1e}); {int(lost.sum())} vertices are new')
-    return dict(h=h, key=ed['key'], phi=phi, mu=mu.astype(np.float32), **{f: Z[f] for f in Z.files if f not in ('h', 'key', 'phi', 'mu')})
+    return dict(h=h, key=ed['key'], phi=phi, mu_at=ue, mu_val=mu.astype(np.float32), **{f: Z[f] for f in Z.files if f not in ('h', 'key', 'phi', 'mu', 'mu_at', 'mu_val')})
 
 
 def main():
     graph, point, sector, new, out = sys.argv[1:6]
     T, Z = ML.load_table(graph), np.load(point)
     assert 'wide' not in Z.files, 'the tie on wider blocks needs the letters that a merge forgets'
-    K, od = len(T['tab']), MG.load(graph)
+    K, od = len(T['tab']), MG.view(graph)
     assert np.array_equal(od['key'], Z['key'])
     k, q = ((od['key'].astype(np.uint64) >> np.uint64(s) & np.uint64(0x1FFFFFF)).astype(np.int64) for s in (25, 0))
     sv, deg = MG.flip_map(T['tab'].astype(np.int64)), od['deg'].astype(np.float64)
     rows = np.bincount(k, deg, K) + np.bincount(q, deg, K)
-    m = masses(graph, Z['mu'], K, sv)
+    m = masses(graph, MG.multipliers(Z), K, sv)
     T, phi, at = merge(T, m, Z['phi'].astype(np.float64), (rows + rows[sv]) / 2, max(float(Z['eta']), float(Z['dual']), 0.0), float(os.environ.get('PRICE', '0.4')), int(os.environ.get('PASSES', '3')),
                        float(os.environ.get('MOST', 'inf')))
     del k, q, deg, m
@@ -153,7 +153,7 @@ def main():
     MG.prune(new + 'u', new)
     for e in ('c', 'dst', 'key', 'deg', 'blk'):
         os.remove(f'{new}u.{e}')
-    ed = MG.load(new)
+    ed = MG.view(new)
     say(f'rows {len(od["c"])} -> {len(ed["c"])} ({100 * len(ed["c"]) / len(od["c"]) - 100:+.1f} %), vertices {len(od["key"])} -> {len(ed["key"])}')
     np.savez(out + '.tmp.npz', **carry(od, Z, ed, phi, at))
     os.replace(out + '.tmp.npz', out)

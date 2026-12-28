@@ -5,10 +5,14 @@
    Silent steps (2026-12-28; bits 30 and 31 of .blk, csrc/marked_orbits.c): the pair that steps has the context (state, number of the step), the other one waits; what it does next is looked up
    behind the wait.
    With LAB (uint8 per context, K * 64) in place of MU:  marked_defect PRE LAB OUT count     OUT (int64 K): rows added by splitting each state alone. */
+#include <fcntl.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #include <omp.h>
 static int top_(int d) { int r = 0; for (int rr = -1; rr <= 0; rr++) for (int t = 0; t <= 1; t++) if ((d >> ((rr + 1) + 3 * t)) & 1) r |= 1 << ((rr + 1) + 2 * t); return r; }
 static int bot_(int d) { int r = 0; for (int rr = 0; rr <= 1; rr++) for (int t = 0; t <= 1; t++) if ((d >> ((rr + 1) + 3 * t)) & 1) r |= 1 << (rr + 2 * t); return r; }
@@ -17,9 +21,8 @@ static int flip3(int x) { return ((x & 1) << 2) | (x & 2) | ((x >> 2) & 1); }
 static int flipc(int d) { return flip3(d & 7) | (flip3(d >> 3) << 3); }
 static void *rd(const char *pre, const char *ext, size_t *n) {
     char nm[4096]; snprintf(nm, sizeof nm, "%s%s%s", pre, *ext ? "." : "", ext);
-    FILE *f = fopen(nm, "rb"); if (!f) { fprintf(stderr, "cannot read %s\n", nm); exit(2); }
-    fseek(f, 0, SEEK_END); size_t len = ftell(f); fseek(f, 0, SEEK_SET);
-    void *p = malloc(len + 8); if (!p || fread(p, 1, len, f) != len) { fprintf(stderr, "short %s\n", nm); exit(2); } fclose(f);
+    const int fd = open(nm, O_RDONLY); struct stat st; if (fd < 0 || fstat(fd, &st)) { fprintf(stderr, "cannot read %s\n", nm); exit(2); }      /* mapped: 9 bytes a row need not be in memory at once */
+    const size_t len = (size_t)st.st_size; void *p = len ? mmap(NULL, len, PROT_READ, MAP_PRIVATE, fd, 0) : malloc(8); if (p == MAP_FAILED) { fprintf(stderr, "cannot map %s\n", nm); exit(2); } close(fd);
     if (n) *n = len; return p;
 }
 static void wr(const char *pre, const char *ext, const void *p, size_t sz, size_t n) {

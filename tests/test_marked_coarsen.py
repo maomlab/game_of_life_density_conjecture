@@ -63,7 +63,8 @@ def test_a_circulation_goes_along(problem, name, tmp_path):   # noqa: F811
     class Point(dict):
         files = list(Z)
     N = MC.carry(ed, Point(Z), e2, phi2, at)
-    assert abs(N['mu'].sum() - mu.sum()) < 1e-4 * mu.sum() and np.abs(net(e2, N['mu'].astype(float))).max() < 1e-4 * mu.sum()
+    mu2 = MG.per_row(N, len(e2['c']))
+    assert abs(mu2.sum() - mu.sum()) < 1e-4 * mu.sum() and np.abs(net(e2, mu2.astype(float))).max() < 1e-4 * mu.sum()
     # the same mass on every window (up to the flip), which is what the value of the multipliers is made of
     src, s2 = np.repeat(np.arange(len(ed['deg'])), ed['deg']), np.repeat(np.arange(len(e2['deg'])), e2['deg'])
     f3 = np.array([((e & 1) << 2) | (e & 2) | (e >> 2) for e in range(8)])
@@ -73,4 +74,4 @@ def test_a_circulation_goes_along(problem, name, tmp_path):   # noqa: F811
         a, b = ((E['key'][s].astype(np.uint64) >> np.uint64(q) & np.uint64(63)).astype(np.int64) for q in (56, 50))
         i = np.minimum(a << 6 | b, f6[a] << 6 | f6[b])
         return np.bincount(i, w, 4096)
-    assert np.abs(windows(ed, src, mu) - windows(e2, s2, N['mu'])).max() < 1e-4 * mu.sum()
+    assert np.abs(windows(ed, src, mu) - windows(e2, s2, mu2)).max() < 1e-4 * mu.sum()
