@@ -128,7 +128,7 @@ def test_stages_reach_the_value_of_the_direct_solve(problem, tmp_path, monkeypat
     old, pt, before = F, MW.Point(F.nv, F.K), torch.zeros(MW.NB, dtype=torch.bool)
     for k, wl in enumerate((window_set(problem[0][:3]), problem[1])):
         R.enter(k, planes_mask(wl), before, seen, pt, old)
-        value = R.go(rounds=14, iters=3000, ratio=4.0, move=0.3, goal=1e-3, first=20.0)
+        value = R.go(rounds=14, iters=3000, ratio=4.0, move=0.3, goal=1e-3, opening=((3000, 1.0, 0.5, 20.0, 20.0), (3000, 1.0, 0.5, 5.0, 2.0)))
         old, pt, before = R.S, R.pt, R.st.ok.clone()
     print('direct', best.primal_obj, best.dual_obj, 'stages', value)
     assert abs(value - best.primal_obj) < 5e-3
@@ -136,6 +136,23 @@ def test_stages_reach_the_value_of_the_direct_solve(problem, tmp_path, monkeypat
     R.enter(k, planes_mask(problem[1]), before, seen, pt, stub)
     assert np.array_equal(R.S.key, old.key) and len(R.pt.e) == len(pt.e)
     assert abs(MW.relax(R.S, R.st, R.pt, 0.0)[0] - value) < 5e-3
+    # the rounded point: integers on every row, and the independent checker, which takes the whole table and the windows and knows nothing of the solver
+    import marked_check as MC
+    import marked_work_exact as MX
+    from gol_density import pairwin
+    p = str(tmp_path / 'stage')
+    R.S.write(p, g)
+    MX.positive(p, state, p)
+    cert = dict(np.load(p + '.exact.npz'))
+    assert value <= cert['eta_num'] / cert['D'] < value + 1e-4
+    np.savez(tmp_path / 'full.npz', **{q: v for q, v in MG.local(3, 2).items() if q != 'flip'})
+    np.savez(tmp_path / 'part.npz', tab=T['tab'])
+    let = np.flatnonzero(problem[1])
+    col = [(let >> 12) & 63, (let >> 6) & 63, let & 63]
+    np.save(tmp_path / 'sector.npy', sum(((col[c] >> (r + 3 * t)) & 1) << pairwin.bit_index(c - 1, r - 1, t) for c in range(3) for r in range(3) for t in (0, 1)))
+    monkeypatch.setenv('LOG2CAP', '23')
+    monkeypatch.setattr(sys, 'argv', ['x', p + '.exact.npz', str(tmp_path / 'full.npz'), str(tmp_path / 'sector.npy'), str(tmp_path / 'w'), str(tmp_path / 'part.npz')])
+    MC.main()
 
 
 @gpu

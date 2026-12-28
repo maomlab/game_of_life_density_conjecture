@@ -4,9 +4,11 @@
           (then: WHOLE=1 marked_exact.py OUT.part OUT.part.npz OUT.sub    the exact stage on that graph)
   whole   the integers of OUT.sub.exact.npz on the part, the rounded point elsewhere, f rounded so that it sums to 0 over the eight images of every block: every row of the whole graph
           in integers by csrc/marked_bf.c, which finds h itself: OUT.exact.npz.  Before that a pass in floating point says how far off the rows outside the part are.
-Only `whole`, and the independent search/marked_check.py after it, count as proof.
+  positive   when the value need not be 0 (2026-12-28): phi, f and Theta of a state of search/marked_stages.py rounded to integers over D, eta the state's value and a little more, h in
+          integers on every row by csrc/marked_bf.c: OUT.exact.npz.  No card, no small programme.
+Only `whole` or `positive`, and the independent search/marked_check.py after it, count as proof.
 
-usage: marked_work_exact.py part|whole GRAPH STATE.npz OUT        env THETA=0.005 CARD MAXROWS SWEEPS THREADS"""
+usage: marked_work_exact.py part|whole|positive GRAPH STATE.npz OUT        env THETA=0.005 CARD MAXROWS SWEEPS THREADS; positive: D=2^26 MORE=3e-6 (added to the value) MAXSW"""
 import os
 import subprocess
 import sys
@@ -44,28 +46,30 @@ def part(graph, state, out):
     say(f'part: {len(ids)} vertices, {len(e)} rows with slack < {theta:.4f}; the largest violation at eta = 0 on all rows was {top:.2e}')
 
 
-def integers(F, pt, Z, read, tab):
-    """phi, the window term and Theta as integers over D"""
-    D = int(Z['D'])
-    assert int(Z['eta_num']) == 0
+def integers(blk, pt, tab, D, Z=None, read=None, step=16):
+    """phi, the window term and Theta as integers over D; Z, read: those of an exact certificate of a part, which stay as they are"""
+    assert Z is None or (int(Z['eta_num']) == 0 and D == int(Z['D']))
     j = np.arange(len(pt.phi))
     m = MG.flip_map(tab)
     m = np.where(m >= 0, m, np.arange(len(m)))
     v = m[j >> 6] * 64 + MG.FLIP64[j & 63]
-    PHI = np.rint(pt.phi * D / 16).astype(np.int64) * 16
+    PHI = np.rint(pt.phi * D / step).astype(np.int64) * step
     PHI = np.where(v < j, -PHI[v], np.where(v == j, 0, PHI))
-    PHI = np.where(read, Z['PHI'].ravel(), PHI)
+    if Z is not None:
+        PHI = np.where(read, Z['PHI'].ravel(), PHI)
     assert (PHI[v] == -PHI).all(), 'phi is not odd under the flip'
     th = np.rint(pt.theta * D).astype(np.int64)
-    th[Z['pairs']] = Z['theta']
-    pre = np.unique(F.blk & 0x3FFFFFFF).astype(np.int64)
+    if Z is not None:
+        th[Z['pairs']] = Z['theta']
+    pre = np.unique(blk & 0x3FFFFFFF).astype(np.int64)
     code = np.unique(ML.images((pre[:, None] << 3 | np.arange(8)).ravel()))
     im = ML.images(code)
     a = np.rint(pt.u * D / 8).astype(np.int64)
     a[im[1]] = a[code]                                       # the same on a block and its flip
     fv = 8 * a[code] - a[im].sum(axis=0)
-    at = np.minimum(np.searchsorted(Z['codes'], code), len(Z['codes']) - 1)
-    fv = np.where(Z['codes'][at] == code, Z['F'][at], fv)
+    if Z is not None:
+        at = np.minimum(np.searchsorted(Z['codes'], code), len(Z['codes']) - 1)
+        fv = np.where(Z['codes'][at] == code, Z['F'][at], fv)
     full = np.zeros(MW.NB, dtype=np.int64)
     full[code] = fv
     assert (full[im].sum(axis=0) == 0).all() and (full[im[1]] == fv).all(), 'f does not sum to 0 over the images of a block, or not the same upside down'
@@ -78,7 +82,7 @@ def integers(F, pt, Z, read, tab):
 def whole(graph, out):
     T, F, pt = ML.load_table(graph), MW.Full(graph), MW.Point.load(out + '.point.npz')
     Z, P = np.load(out + '.sub.exact.npz'), np.load(out + '.part.npz')
-    D, PHI, code, fv, th, G = integers(F, pt, Z, P['read'], T['tab'])
+    D, PHI, code, fv, th, G = integers(F.blk, pt, T['tab'], int(Z['D']), Z, P['read'])
     say(f'{len(code)} blocks, D = {D}; phi moved by at most {np.abs(PHI / D - pt.phi).max():.2e} from the point')
     t = F.torch
     core = np.zeros(F.nv, dtype=bool)
@@ -112,5 +116,30 @@ def whole(graph, out):
     say(f'EXACT eta = 0 / {D}: every one of {N} rows checked in integers')
 
 
+def positive(graph, state, out):
+    T, Z, pt = ML.load_table(graph), np.load(state), MW.Point.load(state)
+    key, blk = np.fromfile(graph + '.key', dtype=np.uint64), np.fromfile(graph + '.blk', dtype=np.uint32)
+    D, N = int(E.get('D', 1 << 26)), int(np.fromfile(graph + '.meta', dtype=np.int64)[1])
+    eta = int(np.ceil(D * (pt.eta * (1 + 1e-4) + float(E.get('MORE', '3e-6')))))
+    at = np.minimum(np.searchsorted(Z['key'], key), len(Z['key']) - 1)
+    known = Z['key'][at] == key
+    say(f'{len(key)} vertices, {int((~known).sum())} of them unknown to the state; its value {pt.eta:.7f}, here eta = {eta} / {D} = {eta / D:.7f}')
+    np.rint(-np.where(known, pt.h[at], pt.h.min()) * D).astype(np.int64).tofile(out + '.h0')
+    del at, known, key
+    D, PHI, code, fv, th, G = integers(blk, pt, T['tab'], D, step=1)
+    x, y, k = ML.planes(code)
+    G[code] -= eta
+    PHI.tofile(out + '.phi'), G.tofile(out + '.gw')
+    (blk & 0x3FFFFFFF).astype(np.uint32).tofile(out + '.pre')
+    use = np.unique(np.concatenate([ML.pair_class(x, y), ML.pair_class(y, x ^ k)]))
+    del G, blk, pt, Z
+    r = subprocess.run([MG.binary('marked_bf'), graph, out, E.get('MAXSW', '3000'), '0'], stdout=subprocess.PIPE, text=True)
+    say(f'eta = {eta} / {D}: {r.stdout.strip()}')
+    if r.returncode:
+        raise SystemExit('NO CERTIFICATE: not settled')
+    np.savez(out + '.exact.npz', eta_num=eta, D=D, PHI=PHI.reshape(-1, 64), codes=code, F=fv, theta=th[use], pairs=use)
+    say(f'EXACT eta = {eta} / {D}: density <= {0.5 + eta / D / 2:.9f} on these windows; every one of {N} rows checked in integers')
+
+
 if __name__ == '__main__':
-    {'part': lambda: part(*sys.argv[2:5]), 'whole': lambda: whole(sys.argv[2], sys.argv[4])}[sys.argv[1]]()
+    {'positive': lambda: positive(*sys.argv[2:5]), 'part': lambda: part(*sys.argv[2:5]), 'whole': lambda: whole(sys.argv[2], sys.argv[4])}[sys.argv[1]]()

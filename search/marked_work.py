@@ -146,6 +146,17 @@ class Full:
         new.finish(self.piece)
         return new
 
+    def write(self, out, graph):
+        """the files of csrc/marked_orbits.c; graph: one with the same table"""
+        np.array([self.nv, self.N], dtype=np.int64).tofile(out + '.meta')
+        self.key.tofile(out + '.key'), self.deg.tofile(out + '.deg'), self.blk.tofile(out + '.blk'), self.c.numpy().tofile(out + '.c')
+        with open(out + '.dst', 'wb') as f:
+            for a in range(0, self.N, 1 << 28):
+                (self.dst.numpy()[a:a + (1 << 28)] & 0x7FFFFFFF).astype(np.uint32).tofile(f)
+        for e in ('tab', 'last', 'table.npz'):
+            if os.path.exists(f'{graph}.{e}') and not os.path.exists(f'{out}.{e}'):
+                os.symlink(os.path.realpath(f'{graph}.{e}'), f'{out}.{e}')
+
     def places(self, v, c):
         """the places of the rows (vertex, byte of the letter), -1: there is none"""
         cc, e = self.c.numpy(), np.full(len(v), -1, dtype=np.int64)
@@ -495,6 +506,13 @@ class Stage:
         """h of the vertices outside the last working set from nothing: first by the old rows, then the others by all"""
         h, P, G = self.dense(F, pt)
         rest = self.rest(F, pt)
+        if not pt.core.any():                                # no h to go on from: the most that a path from the vertex gains, the new blocks lowered by 1
+            h[:] = 0.0
+            G[:NB][self.new.to(F.dev)] -= 1.0
+            n = F.settle(pt, h, P, G, 0.0, 3 * sweeps, rest=rest)
+            say(f'  h from nothing: {n[0]} sweeps (last rise {n[1]:.1e}, {n[2]} vertices still rising)')
+            self.newv, pt.h = F.torch.zeros(F.nv, dtype=F.torch.bool), h.cpu().numpy()
+            return
         h[rest] = self.LOW
         keep = G.clone()
         G[:NB][self.new.to(F.dev)] = -1e6

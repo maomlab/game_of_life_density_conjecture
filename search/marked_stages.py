@@ -40,6 +40,8 @@ class Run:
         say(f'===== stage {k}: {int(win.sum())} windows, {int(self.st.alive.sum())} vertices, {int(self.st.ok.sum())} blocks, {int(self.st.new.sum())} of them new')
         S = self.st.compact(F)
         say(f'  its own graph: {S.nv} vertices, {S.N} rows')
+        if self.S is not None and old is self.S:
+            pt.core = np.ones(old.nv, dtype=bool)            # relax gave every vertex its h
         self.pt = (MW.shrink if len(old.key) > S.nv else MW.carry)(pt, old, S)
         self.S = S
         self.clean()
@@ -54,13 +56,13 @@ class Run:
         say(f'  cuts: {len(k)} rows with slack < {theta} on {nv} vertices')
         return e[k], s[k], d[k]
 
-    def solve(self, pt, iters, theta, move, wide, far, cuts):
+    def solve(self, pt, iters, theta, move, wide, far, cuts, settled=True):
         torch, self.st.wide, self.st.far = self.F.torch, wide, far
         for _ in range(5):
             trial = MW.Point.__new__(MW.Point)
             trial.__dict__.update({f: v.copy() if isinstance(v, np.ndarray) else v for f, v in pt.__dict__.items()})
             try:
-                r = MW.round_(self.S, self.T, trial, iters, theta, self.card, int(4e8), 0.0, 0, 5e-6, move, self.st, True, cuts)[1]
+                r = MW.round_(self.S, self.T, trial, iters, theta, self.card, int(4e8), 0.05, 40, 5e-6, move, self.st, settled, cuts)[1]
                 self.clean()
                 return trial, r
             except torch.OutOfMemoryError as err:
@@ -71,23 +73,30 @@ class Run:
             self.clean()
         raise SystemExit('the card is too small')
 
-    def go(self, rounds=12, iters=8000, ratio=16.0, move=0.02, goal=2e-4, first=1.0, longest=24000):
-        """rounds of one stage; first: the box of the unknowns that are new, in the first round; then it shrinks to that of the others.
-        ratio: rows with slack < ratio * move are in the working set.  Measured on stage 2: with a ratio of 4 a step made the value worse, with 10 a tenth of the promised gain was there on all rows, with 16 two thirds."""
+    OPENING = ((6000, 0.12, 0.05, 3.0, 1.0), (5000, 0.12, 0.03, 2.0, 0.4), (5000, 0.12, 0.02, 1.0, 0.15))      # iterations, theta, move, and slack and box of what is new
+
+    def go(self, rounds=12, iters=8000, ratio=16.0, move=0.02, goal=2e-4, longest=24000, opening=OPENING):
+        """rounds of one stage.  While the new unknowns are far from their values the point's own value is large, and at it the old rows all look slack; the first step by such a set promised 0.04 and
+        gave 0.84 (stage 3).  So first `opening`: the old rows at their own eta, the rows of new blocks all in the set, every step taken.  Then only steps that lower the value.
+        ratio: rows with slack < value + ratio * move are in the working set.  Measured on stage 2: with 4 a step made the value worse, with 10 a tenth of the promised gain was there on all rows, with 16 two thirds."""
         S, st = self.S, self.st
         if int(st.new.sum()):
             st.enter(S, self.pt, 60)
             self.clean()
-        value, _ = MW.relax(S, st, self.pt, 0.0)
-        cuts, far = None, first if int(st.new.sum()) else 0.0
+            for i, (n, theta, box, wide, far) in enumerate(opening):
+                say(f'opening {i}: {n} iterations, theta {theta}, move {box}, new {wide} {far}')
+                self.pt, r = self.solve(self.pt, n, theta, box, wide, far, None, i == 0)
+                say(f'STAGE {self.k} opening {i}: programme eta {r.primal_obj:.6f} dual {r.dual_obj:.6f} KKT {r.kkt:.1e}; value on its rows {r.value:.6f}')
+        value, _ = MW.relax(S, st, self.pt)
+        self.clean()
+        self.save()
+        cuts = None
         for i in range(rounds):
             if value < goal or (self.stop and os.path.exists(self.stop)):
                 break
-            theta = min(max(ratio * move, 0.05), 1.0)
-            far = far if far > move else 0.0
-            say(f'round {i}: value {value:.6f}; {iters} iterations, theta {theta:.3f}, move {move:.4f}, new {far:.3f}')
-            trial, r = self.solve(self.pt, iters, theta, move, max(theta, min(ratio * far, 3.0)) if far else 0.0, far, cuts)
-            far *= 0.4
+            theta = min(max(ratio * move, 0.05) + value, 1.5)
+            say(f'round {i}: value {value:.6f}; {iters} iterations, theta {theta:.3f}, move {move:.4f}')
+            trial, r = self.solve(self.pt, iters, theta, move, 0.0, 0.0, cuts)
             new, left = MW.relax(S, st, trial)
             self.clean()
             say(f'STAGE {self.k} round {i}: programme eta {r.primal_obj:.6f} dual {r.dual_obj:.6f} KKT {r.kkt:.1e}; value on its rows {r.value:.6f}, on all rows {new:.6f} (before {value:.6f})')
