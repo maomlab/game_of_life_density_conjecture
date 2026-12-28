@@ -1,11 +1,12 @@
 """The growth loop of the marked programme on one large card, from a table and a solved point found on a small one (2026-12-28, ROADMAP P.6, unit 296).
 
   loop    search/marked_loop.py: solve, split the states where the multipliers ask for memory, lift, solve ... until the value is 0 or HOURS are used (with MERGE the rows never quite fill the card);
-  last    the last table once more, for MAXIT_LAST iterations;
+  last    the last table once more, for MAXIT_LAST iterations; ROWGEN=1: all solves on the nearly tight rows (search/marked_rowgen.py), and if the value is not 0 the last one looks for a point that
+          satisfies every row at an eta OVER (1.2 %) above it, which takes minutes instead of hours;
   finish  search/marked_unit.py: integers and the independent check, for the value 0 or, below BOUND, for the bound that it is.
 Everything is kept when it is done and the solves have checkpoints: a job that is cut off goes on where it was.
 
-usage: marked_grow.py OUT SEED.npz SECTOR.npy|all        env MAXROWS (at most what the card holds; main memory needs about 40 bytes a row), HOURS (for the rounds, over all jobs of a chain), ROUNDS (200), GROW, MERGE, MAXIT, MAXIT_LAST=60000, BOUND, and those of marked_loop.py, marked_unit.py
+usage: marked_grow.py OUT SEED.npz SECTOR.npy|all        env MAXROWS (at most what the card holds, unless ROWGEN=1; main memory needs about 40 bytes a row), HOURS (for the rounds, over all jobs of a chain), ROUNDS (200), GROW, MERGE, MAXIT, MAXIT_LAST=60000, BOUND, and those of marked_loop.py, marked_unit.py
 usage: marked_grow.py pack GRAPH POINT.npz SEED.npz        the table and the point of GRAPH (files of a loop: DIR/g7 DIR/p7.npz), small enough for a shared disk"""
 import os
 import re
@@ -82,12 +83,22 @@ def closed(point):
     return max(float(Z['eta']), float(Z['dual'])) <= float(os.environ.get('ETA_STOP', '2e-6'))
 
 
+def last_solve(point):
+    """what search/marked_rowgen.py is asked at the end: the value 0 to a smaller tolerance, or every row at an eta a little above the value"""
+    Z, E = np.load(point), os.environ
+    v, steps = max(float(Z['eta']), float(Z['dual'])), E.get('STEPS_LAST', '2000 4000 8000 16000')
+    if v <= float(E.get('ETA_STOP', '2e-6')):
+        return dict(TOL=E.get('TOL_LAST', '3e-6'), STEPS=steps)
+    return dict(TOL='1e-8', STEPS=steps, FIX_ETA=repr(v * (1 + float(E.get('OVER', '0.012')))))
+
+
 def main(out, seed, sector):
     os.makedirs(out, exist_ok=True)
     if not os.path.exists(f'{out}/p0.npz'):
         unpack(out, seed, sector)
     os.environ['PRUNE'] = '1'
-    os.environ['MAXROWS'] = str(min(room(), float(os.environ.get('MAXROWS', 'inf'))))
+    rowgen = os.environ.get('ROWGEN', '0') == '1'
+    os.environ['MAXROWS'] = str(min(float('inf') if rowgen else room(), float(os.environ.get('MAXROWS', 'inf'))))
     print(f'at most {float(os.environ["MAXROWS"]):.3g} rows', flush=True)
     done = f'{out}/last'
     if not os.path.exists(done):
@@ -97,6 +108,8 @@ def main(out, seed, sector):
         os.replace(done + '.tmp', done)
     r = int(open(done).read())
     g, p = f'{out}/g{r}', f'{out}/point.npz'
+    if rowgen and not os.path.exists(p):
+        MU.run('marked_rowgen.py', g, p, STATE=f'{out}/last.npz', WARM=f'{out}/p{r}.npz', WARM_GRAPH=g, **last_solve(f'{out}/p{r}.npz'))
     if not os.path.exists(p):
         MU.run('marked_lp.py', g, p, CKPT=f'{out}/ckpt_last.npz', WARM=f'{out}/p{r}.npz', WARM_GRAPH=g, MAXIT=os.environ.get('MAXIT_LAST', '60000'), TOL=os.environ.get('TOL_LAST', '3e-6'))
     MU.finish(sector, g, p, f'{out}/x')

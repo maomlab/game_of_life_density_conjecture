@@ -80,13 +80,17 @@ def main(D, sector, table, rounds):
         with open(E.get('GPU_LOCK', f'{D}/lock'), 'a') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
             env = dict(WARM=p0, WARM_GRAPH=g0) if r else {}
-            if 'CKPT_EVERY' in E:                            # a solve that is cut off goes on where it was
+            rowgen = r > 0 and E.get('ROWGEN', '0') == '1'
+            if rowgen:                                       # the point after every stretch: a solve that is cut off goes on from there
+                env['STATE'] = f'{D}/state{r}.npz'
+            elif 'CKPT_EVERY' in E:                          # a solve that is cut off goes on where it was
                 env['CKPT'] = f'{D}/ckpt{r}.npz'
                 if os.path.exists(env['CKPT']):
                     env = dict(CKPT=env['CKPT'])
-            o = run([f'{HERE}/marked_rowgen.py' if r and E.get('ROWGEN', '0') == '1' else f'{HERE}/marked_lp.py', g, p], env, 'start|going on|card|LOOK|all rows|slack <')
-            if os.path.exists(f'{D}/ckpt{r}.npz'):
-                os.remove(f'{D}/ckpt{r}.npz')
+            o = run([f'{HERE}/marked_rowgen.py' if rowgen else f'{HERE}/marked_lp.py', g, p], env, 'start|going on|card|LOOK|all rows|slack <')
+            for f in (f'{D}/ckpt{r}.npz', f'{D}/state{r}.npz'):
+                if os.path.exists(f):
+                    os.remove(f)
         ln = [x for x in o.splitlines() if x.startswith('eta =')][-1]
         say(f'round {r}: {len(T["tab"])} states, {ne} rows, {ln}')
         for f in glob.glob(f'{D}/g{r - 2}.*') + glob.glob(f'{D}/g{r - 2}m*') + [f'{D}/p{r - 2}.npz', f'{D}/p{r - 2}m.npz']:

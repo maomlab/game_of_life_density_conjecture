@@ -88,6 +88,10 @@ def finish(sector, g, p, x):
     print(f'eta = {eta!r} (dual {dual!r}, kkt {float(Z["kkt"]):.1e})', flush=True)
     if max(eta, dual) > float(os.environ.get('ETA_STOP', '5e-5')):
         return bound(sector, g, p, x)
+    if not os.path.exists(x + '.exact.npz') and os.environ.get('ROWGEN', '0') == '1' and os.path.exists(os.path.dirname(x) + '/last.npz'):
+        run('marked_work_exact.py', 'part', g, os.path.dirname(x) + '/last.npz', x)      # not all rows fit on the card: the exact stage on the nearly tight ones, then every row
+        run('marked_exact.py', x + '.part', x + '.part.npz', x + '.sub', WHOLE='1')
+        run('marked_work_exact.py', 'whole', g, '-', x)
     if not os.path.exists(x + '.exact.npz'):
         run('marked_exact.py', g, p, x)
     if not os.path.exists(x + '.checked'):

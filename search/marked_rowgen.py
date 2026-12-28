@@ -76,7 +76,7 @@ def solve(F, T, pt, theta, steps, card, maxrows, tol, drop=0.05, sweeps=40, look
                 return r, top
         it = steps[min(i, len(steps) - 1)] // (4 if last else 1)
         top, r = MW.round_(F, T, pt, it, theta if i == 0 else theta / 2, card, maxrows, 0.0 if last else drop, 1 if last else sweeps, tol, moves[min(i, len(moves) - 1)], keep=True, fix=fix is not None)
-        if 14 * (int(F.also.sum()) + len(r.rows)) > 0.4 * card:      # the rows that were in before stay in, as long as they leave room for others
+        if int(F.also.sum()) + len(r.rows) > min(0.4 * card / 14, 0.8 * maxrows):      # the rows that were in before stay in, as long as they leave room for others
             F.also[:] = False
             F.also[F.torch.as_tensor(pt.e)] = True
         F.also[F.torch.as_tensor(r.rows)] = True

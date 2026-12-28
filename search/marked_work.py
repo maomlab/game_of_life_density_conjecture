@@ -362,35 +362,38 @@ class Full:
         e, s, d, sl = (np.concatenate([g[i] for g in got]) for i in range(4))
         return top[0], n.tolist(), e, s, d, sl
 
-    def near_core(self, h, P, G, theta, cap):
-        """near() after trim(), for graphs of which the nearly tight rows are too many to be collected first: vertices without such a row in and one out go in passes over all rows, and only what
-        is left comes to the host (4.47e9 rows at a start: 400 M had slack < 0.016, 20 M after trimming).  theta goes down while more than cap rows are left."""
+    def near_core(self, point, theta, cap, room=8e8):
+        """near() after trim(), for graphs of which the nearly tight rows are too many for the card (4.47e9 rows at a start: 1.1e9 had slack < 0.1, 0.06e9 of them after trimming).  Vertices without such
+        a row in and one out go in passes over all rows until at most `room` are left; these go to the host (20 bytes each), h and the rest of the point leave the card, and trimming ends there on sources and
+        targets alone.  point: the list [h, P, G] or [h, P, G, up], which is emptied.  cap: at most that many rows come back, with a smaller theta.
+        up: what h rises by at every vertex in the next sweep; slack is then counted from the vertex's worst row.  Where violated cycles make a region rise for ever all its rows are violated, and the
+        most violated ones do not hang together (372 M of them, 71 M after trimming); the worst rows of every vertex are what the cycles consist of (as in policy iteration)"""
         t, dev = self.torch, self.dev
+        h, P, G, up = (point + [None])[:4]
         n, top, step = t.zeros(len(self.CUTS), dtype=t.int64, device=dev), [-1e9], 1 << 26
-        alive, got, i, idle = t.ones(self.nv, dtype=t.bool, device=dev), [], 0, 0
-
-        def rows(q, r, d):                                   # places in the piece, sources, targets of the nearly tight rows between vertices that are left
-            src = t.cumsum(d < 0, 0, dtype=t.int32) - 1 + q[0]
-            for a in range(0, len(r), step):
-                k = (r[a:a + step] > -theta).nonzero().ravel() + a
-                s, g = src[k], d[k] & 0x7FFFFFFF
-                ok = (alive[s] & alive[g]).nonzero().ravel()
-                yield k[ok], s[ok], g[ok]
+        alive, got, i, left, collect = t.ones(self.nv, dtype=t.bool, device=dev), [], 0, self.nv, False
 
         def each(q, r, c, d):
             if i == 0:
                 top[0] = max(top[0], float(r.max()))
                 for j, x in enumerate(self.CUTS):
                     n[j] += (r > -x).sum()
+            src = t.cumsum(d < 0, 0, dtype=t.int32) - 1 + q[0]
+            if up is not None:
+                for a in range(0, len(r), step):
+                    r[a:a + step] -= up[src[a:a + step]]
             if self.also is not None:
                 r[self.also[q[2]:q[3]].to(dev)] = 1e3
-            for k, s, g in rows(q, r, d):
+            for a in range(0, len(r), step):
+                k = (r[a:a + step] > -theta).nonzero().ravel() + a
+                x, y = src[k], d[k] & 0x7FFFFFFF
+                ok = (alive[x] & alive[y]).nonzero().ravel()
+                k, x, y = k[ok], x[ok], y[ok]
                 if collect:
-                    got.append([a.cpu().numpy() for a in (k + q[2], s, g, -r[k])])
+                    got.append([k.int().cpu(), x.cpu(), y.cpu(), -r[k].cpu(), q[2]])
                 else:
-                    out[s], inn[g] = True, True
+                    out[x], inn[y] = True, True
                     cnt[0] += len(k)
-        collect, left = False, self.nv
         while True:
             out, inn, cnt = t.zeros_like(alive), t.zeros_like(alive), [0]
             self.sweep(FL.RESID, h, P, G, each=each)
@@ -398,15 +401,47 @@ class Full:
             if collect:
                 break
             alive &= out & inn
-            m = int(alive.sum())
-            idle, left = m > 0.995 * left, m
-            if cnt[0] <= cap:                                # what is left of them fits on the host
+            m, left = left, int(alive.sum())
+            if cnt[0] <= room:
                 collect = True
-            elif idle or i % 30 == 0:                        # not earlier: 303 M rows found after 15 passes with theta from 0.05 to 0.034 were 38 M after trimming (2026-12-28)
+            elif left > 0.98 * m or i % 12 == 0:
                 theta *= 0.7
-        del out, inn
-        e, s, d, sl = (np.concatenate([g[j] for g in got]) for j in range(4))
-        say(f'  {i} passes: slack < {theta:.4g}: {len(e)} rows between {left} vertices that have one in and one out')
+        del h, P, G, up
+        point.clear()
+        self.detach()
+        rounds = 0
+        say(f'  {i} passes: slack < {theta:.4g}: {sum(len(x[0]) for x in got)} rows between {left} vertices')
+        card = [[x[1].to(dev), x[2].to(dev)] for x in got]
+        while True:                                          # the end of the trimming: sources and targets on the card
+            out.zero_(), inn.zero_()
+            for x in card:
+                k = alive[x[0]] & alive[x[1]]
+                if int(k.sum()) < 0.9 * len(k):
+                    x[:] = [y[k] for y in x]
+                    k = slice(None)
+                out[x[0][k]], inn[x[1][k]] = True, True
+            alive &= out & inn
+            m, left, rounds = left, int(alive.sum()), rounds + 1
+            if m - left <= 1e-4 * left:                      # the rest is left to trim()
+                break
+        del card, x, k, out, inn
+        t.cuda.empty_cache()
+        keep = [(alive[x[1].to(dev)] & alive[x[2].to(dev)]).cpu() for x in got]
+        most = sum(int(k.sum()) for k in keep)
+        say(f'  {rounds} rounds: {most} rows between {left} vertices')
+        if most > cap:                                       # those with the least slack
+            j = max(1, most // 10 ** 6)
+            some = np.concatenate([x[3][::j][k[::j]].numpy() for x, k in zip(got, keep)])
+            theta = float(np.quantile(some, 0.98 * cap / most))
+            keep = [k & (x[3] < theta) for x, k in zip(got, keep)]
+        for x, k in zip(got, keep):
+            k = k.nonzero().ravel()
+            x[:4] = [y[k] for y in x[:4]]
+        del alive, keep
+        say(f'  slack < {theta:.4g}: {sum(len(x[0]) for x in got)} rows')
+        e, s, d, sl = np.concatenate([x[0].numpy().astype(np.int64) + x[4] for x in got]), *(np.concatenate([x[j].numpy() for x in got]) for j in (1, 2, 3))
+        got.clear()
+        t.cuda.empty_cache()
         return top[0], n.tolist(), e, s, d, sl
 
     def trim(self, s, d, tight=None):
@@ -607,7 +642,15 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False, c
         new = (stage.newv.to(F.dev), stage.wide - theta)
     else:
         new = None
-    top, cnt, e, s, d, sl = F.near_core(h, P, G, theta, maxrows) if F.also is not None else F.near(h, P, G, theta, maxrows, new)
+    if F.also is not None:                                   # search/marked_rowgen.py
+        up = F.torch.zeros(F.nv, dtype=F.torch.float32, device=F.dev)
+        F.sweep(FL.GROW, h, P, G, up)
+        point = [h, P, G, up]
+        del h, P, G, up
+        top, cnt, e, s, d, sl = F.near_core(point, theta, maxrows)
+        h = P = G = None
+    else:
+        top, cnt, e, s, d, sl = F.near(h, P, G, theta, maxrows, new)
     if len(sl):
         theta = min(theta, float(sl.max()) + 1e-6)           # fewer were taken if there are too many
     if stage is not None and new is None:

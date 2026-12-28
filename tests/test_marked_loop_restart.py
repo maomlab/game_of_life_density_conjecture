@@ -70,3 +70,15 @@ def test_budget_of_hours_over_the_jobs_of_a_chain(tmp_path, monkeypatch):
     monkeypatch.setenv('ETA_STOP', '0.02')
     n = len(asked)
     assert MW.grow(out, 'all') == asked[-1] and len(asked) == n + 1      # closed: no further round
+
+
+def test_what_the_last_solve_is_asked(tmp_path, monkeypatch):
+    """marked_grow.py with ROWGEN=1: at the value 0 a smaller tolerance, otherwise every row at an eta a little above both values"""
+    import marked_grow as MW
+    for f in ('ETA_STOP', 'OVER', 'STEPS_LAST', 'TOL_LAST'):
+        monkeypatch.delenv(f, raising=False)
+    p = str(tmp_path / 'p.npz')
+    np.savez(p, eta=1e-9, dual=-1e-7)
+    assert 'FIX_ETA' not in MW.last_solve(p)
+    np.savez(p, eta=0.0040, dual=0.0041)
+    assert 0.0041 < float(MW.last_solve(p)['FIX_ETA']) < 0.0042

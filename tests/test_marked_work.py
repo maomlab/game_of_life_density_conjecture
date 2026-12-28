@@ -232,11 +232,11 @@ def test_near_rows_after_trimming_in_passes(problem, tmp_path):   # noqa: F811
     top, cnt, e, s, d, sl = F.near(h, P, G, theta, F.N)
     k, *_ = F.trim(s, d)
     want = e[k]
-    top2, cnt2, e, s, d, sl = F.near_core(h, P, G, theta, F.N)
+    top2, cnt2, e, s, d, sl = F.near_core([h, P, G], theta, F.N)
     k, *_ = F.trim(s, d)
     assert top2 == top and cnt2 == cnt and len(want) and np.array_equal(e[k], want)
     F.also = torch.as_tensor(np.random.default_rng(0).random(F.N) < 0.1)
-    _, _, e, s, d, sl = F.near_core(h, P, G, theta, F.N)
+    _, _, e, s, d, sl = F.near_core([h, P, G], theta, F.N)
     k, *_ = F.trim(s, d)
     x = np.where(F.also.numpy(), 1e3, r)
     e2 = np.flatnonzero(x > -theta)
@@ -244,5 +244,12 @@ def test_near_rows_after_trimming_in_passes(problem, tmp_path):   # noqa: F811
     k2, *_ = F.trim(src[e2], F.dst.numpy()[e2] & 0x7FFFFFFF)
     assert np.array_equal(e[k], e2[k2])
     F.also = torch.zeros(F.N, dtype=torch.bool)
-    _, _, e, *_ = F.near_core(h, P, G, theta, len(want) // 2)
+    _, _, e, *_ = F.near_core([h, P, G], theta, len(want) // 2)
     assert 0 < len(e) <= len(want) // 2
+    up = np.maximum(np.maximum.reduceat(r, F.first[:-1]), 0)          # slack from the worst row of the source
+    F.also = torch.zeros(F.N, dtype=torch.bool)
+    _, _, e, s, d, sl = F.near_core([h, P, G, torch.as_tensor(up, dtype=torch.float32, device=F.dev)], theta, F.N)
+    k, *_ = F.trim(s, d)
+    e2 = np.flatnonzero(r - up[src] > -theta)
+    k2, *_ = F.trim(src[e2], F.dst.numpy()[e2] & 0x7FFFFFFF)
+    assert len(k2) and np.array_equal(e[k], e2[k2])
