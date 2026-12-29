@@ -5717,3 +5717,8 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   configuration has density ≤ 0.504732073 + ε, averaged over its first T ≥ T₀ generations, in every box of side n ≥ N.** T₀ and N do not depend on the configuration (error 33/(2T)). Axioms: propext, Classical.choice, Quot.sound
   (`results/lean-all-Osc2/orbit.log`). Checked file by file, not with a full `lake build`.
 - Consequence: η = 0 on all windows would prove more than Elkies' conjecture, namely that no configuration of Life has a long-time average density above 1/2. A configuration that did would refute the *method*, even if no oscillator does.
+
+### 18:50: unit 301: no defect is free up to 32 cells
+
+- All 61 lattices with 29 to 32 cells (up to symmetry), complete enumeration: 34 225 cycles in which some cell has F(F(x)) ≠ x, **none of density 1/2, none above**. Largest (2·density − 1) / (defect frequency) −1/5 (30 cells, period 30).
+  With the smaller lattices: 290 lattices, 50 986 cycles, −1/6. 23 minutes on 10 cores (`results/cycle-defects-32`).

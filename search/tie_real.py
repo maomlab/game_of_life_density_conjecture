@@ -8,7 +8,9 @@ is a lower bound for every table of every size with this tie.  v > 0 comes with 
 Loop: search patterns that beat the current Theta (csrc/tie_anneal.cu), add them with their whole orbits, solve the LP (among its solutions one near the start), again.
 
 usage: tie_real.py DIR THETA ROUNDS        DIR/lib.npz the library (goes on from there), DIR/theta the tie, DIR/log
-env TORI ('9 10,10 10,...': some of them, in turn, every round), PER (4 tori a round), SWEEPS, T0, T1, REPLICAS, START, GPU_LOCK, BOX (1.0: |Theta - start| at most that much)"""
+env TORI ('9 10,10 10,...': some of them, in turn, every round), PER (4 tori a round), SWEEPS, T0, T1, REPLICAS, START, GPU_LOCK, BOX (1.0: |Theta - start| at most that much)
+TIE: the ties that are allowed (ROADMAP G.8: how simple can one be?): '' every function of the window up to its symmetries; 'counts' the two centre cells and the live neighbours of each;
+'sums' the live cells of the two blocks; 'x' the centre and the live neighbours of x only; 'cells' the two centres only.  START file 'zero': Theta = 0.  A value v > 0 refutes the whole family."""
 import fcntl
 import os
 import subprocess
@@ -33,8 +35,14 @@ def codes(X):
 
 
 def classes():
+    w, tie = np.arange(W), E.get('TIE', '')
+    if tie:
+        pop = np.array([bin(v).count('1') for v in range(512)])
+        a, b = w & 511, w >> 9
+        ca, cb, na, nb = a >> 4 & 1, b >> 4 & 1, pop[a & ~16], pop[b & ~16]
+        f = {'counts': ca + 2 * cb + 4 * (na + 9 * nb), 'sums': pop[a] + 10 * pop[b], 'x': ca + 2 * na, 'cells': ca + 2 * cb}[tie]
+        return np.unique(f, return_index=True)[1][np.unique(f, return_inverse=True)[1]]      # a class is named by its first window, as below
     import marked_lp as ML
-    w = np.arange(W)
     return ML.pair_class(w & 511, w >> 9)
 
 
@@ -80,7 +88,7 @@ def solve(c, D, start, box):
 
 
 def main():
-    D, start, rounds = sys.argv[1], np.fromfile(sys.argv[2]), int(sys.argv[3])
+    D, start, rounds = sys.argv[1], np.zeros(W) if sys.argv[2] == 'zero' else np.fromfile(sys.argv[2]), int(sys.argv[3])
     os.makedirs(D, exist_ok=True)
     cls, t0, log = classes(), time.time(), open(f'{D}/log', 'a')
 

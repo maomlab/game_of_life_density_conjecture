@@ -5,7 +5,8 @@ two-step masses that is odd under the flip.  A state k is split by the sign of <
 its own flip gets two classes that the flip keeps or two that it exchanges (an entry fixed by it is then a third).  States are taken by separated mass per added row, until the rows have
 grown by GROW (estimated state by state).
 
-usage: marked_split.py GRAPH_PREFIX TABLE.npz POINT.npz OUT.npz GROW      env KINDS (e.g. 012: split only states of these kinds; all)"""
+usage: marked_split.py GRAPH_PREFIX TABLE.npz POINT.npz OUT.npz GROW      env KINDS (e.g. 012: split only states of these kinds; all), RANK=gain: states by the
+gain sum (sqrt(p+) - sqrt(p-))^2 for each added row instead (p+, p-: how often a class and the next letter are read from above and from below; guidance note of 2026-12-29, eq. 14, ROADMAP G.7)"""
 import os
 import subprocess
 import sys
@@ -87,7 +88,13 @@ def main():
         lab.tofile(fl)
         run(fl, fo, 'count')
         cost = np.bincount(orb, np.fromfile(fo, dtype=np.int64), K)
-    order = np.argsort(-np.where(cand, v0 / (cost + 1e-7 * ne), 0), kind='stable')[:int(cand.sum())]
+    worth = v0
+    if os.environ.get('RANK') == 'gain':
+        at = to * 3 + lab[e]                                 # (state, class) of an entry; a state that is its own flip is counted with both of its classes, as in v0
+        P, Q = (np.stack([np.bincount(at, X[:, g], 3 * K) for g in range(64)], axis=1) for X in (A, A[cv][:, GF]))
+        worth = np.bincount(orb, ((np.sqrt(np.maximum(P, 0)) - np.sqrt(np.maximum(Q, 0))) ** 2).reshape(K, -1).sum(axis=1), K)
+        del P, Q
+    order = np.argsort(-np.where(cand, worth / (cost + 1e-7 * ne), 0), kind='stable')[:int(cand.sum())]
     cum, cc = np.cumsum(v0[order]) / max(total, 1e-300), np.cumsum(cost[order]) / ne
     for x in (0.05, 0.2, 0.5, 1.0, 2.0):
         m = min(int(np.searchsorted(cc, x)), len(cc) - 1)

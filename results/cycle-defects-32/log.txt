@@ -1,0 +1,9 @@
+[       0s] unit cycle-defects-32 (strip-coupled-eta) started
+[       0s] job deadline in 4.0 h
+[       3s] tori-29-32: depth 1, env {'MEM_GB': '160'}
+[      38s] tori-29-32: 29 cells: 9 lattices; so far 9 lattices, 1333 cycles with defects, 0 of density 1/2, 0 cycles above 1/2; largest (2 density - 1) / defects -0.250000
+[     197s] tori-29-32: 30 cells: 22 lattices; so far 31 lattices, 12942 cycles with defects, 0 of density 1/2, 0 cycles above 1/2; largest (2 density - 1) / defects -0.200000
+[     346s] tori-29-32: 31 cells: 9 lattices; so far 40 lattices, 14683 cycles with defects, 0 of density 1/2, 0 cycles above 1/2; largest (2 density - 1) / defects -0.200000
+[    1362s] tori-29-32: 32 cells: 21 lattices; so far 61 lattices, 34225 cycles with defects, 0 of density 1/2, 0 cycles above 1/2; largest (2 density - 1) / defects -0.200000
+[    1362s] tori-29-32: DEFECTS a=5 b=6 s=2 N=30 cycles_with_defects=314 of_density_half=0 best_ratio=-120/600=-0.200000 (p=30, state=540055628)
+[    1362s] unit finished: ok = True, complete = True (1362s)

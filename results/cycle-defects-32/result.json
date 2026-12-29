@@ -1,0 +1,69 @@
+{
+ "unit": {
+  "id": "cycle-defects-32",
+  "kind": "strip-coupled-eta",
+  "why": "(2026-12-28, ROADMAP A.1) Complete enumeration of all oscillators on all tori with 29 to 32 cells (61 lattices up to symmetry): is there one of density 1/2 in which some cell has F(F(x)) != x, and what does such a time defect cost? None up to 28 cells (229 lattices, 16761 cycles with defects; a defect costs at least 1/6 there). One of density 1/2 would change the plan (defects would be free and their windows belong to the background); one above 1/2 would refute the conjecture. One text file a lattice, a job that is cut off goes on. No GPU.",
+  "params": {
+   "jobs": [
+    {
+     "key": "tori-29-32",
+     "depth": 1,
+     "retry": true,
+     "script": "cycle_defects.py",
+     "args": [
+      "out:tori",
+      "29",
+      "32"
+     ],
+     "env": {
+      "MEM_GB": "160"
+     }
+    }
+   ],
+   "_unit_dir": "/nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/hpc/units",
+   "_deadline": 1798601238.0,
+   "_job_seconds": 14397.64649772644
+  },
+  "resources": {
+   "partition": "cpu",
+   "cpus": 10,
+   "mem_gb": 175,
+   "hours": 8
+  }
+ },
+ "provenance": {
+  "package": "0.5.0",
+  "python": "3.11.10",
+  "host": "gl3329.arc-ts.umich.edu",
+  "platform": "Linux-4.18.0-553.197.1.el8_10.x86_64-x86_64-with-glibc2.35",
+  "numpy": "2.1.2",
+  "time_utc": "2026-12-29T23:27:20Z",
+  "slurm_job": "2480321",
+  "container": "gol-density:0.5.0",
+  "code_source": "checkout",
+  "image_commit": "17f598c61c6f5c4ea9514b1a4dd36d48c8281bbc",
+  "git_commit": "f2dd8614332526332ad00729b31cf386e4dfc0dc",
+  "git_dirty": "1",
+  "highs": "1.16.0",
+  "torch": "2.5.1+cu124"
+ },
+ "ok": true,
+ "complete": true,
+ "outcome": {
+  "jobs": [
+   {
+    "key": "tori-29-32",
+    "depth": 1,
+    "env": {
+     "MEM_GB": "160"
+    },
+    "eta": null,
+    "eta_bound": null,
+    "returncode": 0,
+    "seconds": 1358.557693719864,
+    "lines": []
+   }
+  ]
+ },
+ "seconds": 1362.005309343338
+}
