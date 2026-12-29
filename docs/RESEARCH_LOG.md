@@ -5695,3 +5695,9 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   cell, and the two do not cancel cell by cell; half of M at the cell and half at the one before do (`sum_halfShift_images`), and the difference telescopes along the strip (`density_of_steps_odd`).
 - Checked file by file against the built library on this node, not with a full `lake build`. Still to do for a certificate in Lean: the finite tests (`StripMarkedCert.lean`, `StripMarkedPack.lean`) and the export.
 - Five columns are no way on: where a state does not know the fifth column (25 % of the mass) the solution may choose it, and that is more than the 3.8 % that such a tie still finds.
+
+### 16:47: round 35 with the ties is not solved yet
+
+- 4 802 673 737 rows, 719 975 states: 0.0017683 / 0.0015903 after 8 000 iterations, KKT 1.8·10⁻⁴. **Not a value of the table**: 10.4 million rows outside the working set are violated by more than 0.01, up to 0.41 (round 34: 12 thousand, up to
+  0.09). The ties began at 0, so this point was far from its solution, and 8 000 iterations with steps of 0.03 to 0.05 were too few. The working set filled the card (348 M rows, 14.5 GB); all violated rows were in it.
+- The loop is stopped after this round. The same table is solved on from there with steps of 0.02 and 0.01 (`refine35.sh`). By the ratio on round 20's table about 0.0020 is expected.
