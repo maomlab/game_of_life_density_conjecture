@@ -1,0 +1,73 @@
+Tue Dec 29 00:55:18 EST 2026
+55510776 vertices, 1366851168 rows in main memory, 11 pieces (25s)
+start: eta 0.0034331, 4007824 rows with a multiplier, mass 1.095528 (83s)
+  rest settled in 1 sweeps (last rise 0.0e+00, 0 vertices still rising) (87s)
+  2 passes: slack < 0.15: 424225000 rows between 44794684 vertices (97s)
+  12 rounds: 349143577 rows between 34249726 vertices (102s)
+  slack < 0.15: 349143577 rows (109s)
+  all rows: largest violation 4.11e-03; rows with slack below -0.01: 0, -0.001: 139, -0.0001: 52617, -1e-05: 430845, 0: 4340813, 0.0001: 15289372, 0.001: 38668356, 0.003: 45978645, 0.01: 66681357, 0.02: 94305989, 0.05: 181113757, 0.1: 336727303 (117s)
+  slack < 0.1500: 349143577 rows; 349122274 rows on 34247765 vertices after trimming (8 rounds), 11.7 GB (123s)
+LP: 349122274 rows (42817596 silent), 44843762 columns (h 34247765, phi 3065917, blocks 15012070 -> u + Theta 7530079, wide tie 0); 0 blocks have an image that no row reads (222s)
+  start: worst violation 4.11e-03 in the working set (223s)
+  halpern it     576  kkt 3.68e-04  primal 0.000000000  dual 0.000368228  pres 6.9e-03 dres 3.1e-04  eta 1.09e+00 omega 1.03e-03  restarts 4  0.0544s/it  43s
+  largest change, and at the bound: h 8.67e-03 (0), phi 5.26e-03 (0), u 3.13e-03 (0), Theta 4.08e-04 (0) (293s)
+  card: at most 10.91 GB; 2322284 rows with a multiplier; eta 0.0035700, dual 0.0035700, KKT 4.4e-04 after 1000 (1000 in all) (303s)
+  19311629 rows are near; only those with slack < -0.0003573 are taken (323s)
+  LOOK: largest violation 3.56e-04 on all rows (rest settled in 15 sweeps, last rise 4.8e-10); rows with slack below -0.01: 0, -0.001: 0, -0.0001: 400, -1e-05: 9001, 0: 5928452, 0.0001: 28926447, 0.001: 39704439, 0.003: 47072449, 0.01: 67556413, 0.02: 95063477, 0.05: 181913801, 0.1: 337620731 (325s)
+  rest settled in 15 sweeps (last rise 1.8e-10, 0 vertices still rising) (337s)
+  2 passes: slack < 0.075: 378980147 rows between 42079827 vertices (346s)
+  10 rounds: 349133962 rows between 34249178 vertices (351s)
+  slack < 0.075: 349133962 rows (358s)
+  all rows: largest violation 3.56e-04; rows with slack below -0.01: 0, -0.001: 0, -0.0001: 400, -1e-05: 9001, 0: 5819015, 0.0001: 28945294, 0.001: 39721436, 0.003: 47087739, 0.01: 67567929, 0.02: 95073081, 0.05: 181921959, 0.1: 337629739 (366s)
+  slack < 0.0750: 349133962 rows; 349122274 rows on 34247765 vertices after trimming (10 rounds), 11.7 GB (373s)
+LP: 349122274 rows (42817596 silent), 44843762 columns (h 34247765, phi 3065917, blocks 15012070 -> u + Theta 7530079, wide tie 0); 0 blocks have an image that no row reads (469s)
+  multipliers: mass 0.12607 of 0.12607 in the working set, on 2322284 rows (491s)
+  start: worst violation 3.56e-04 in the working set (492s)
+  halpern it     576  kkt 4.07e-04  primal 0.000000000  dual 0.000407612  pres 3.8e-03 dres 1.8e-04  eta 1.09e+00 omega 3.38e-04  restarts 4  0.0548s/it  43s
+  halpern it    1152  kkt 3.75e-04  primal 0.000000000  dual 0.000375421  pres 3.4e-03 dres 1.1e-04  eta 1.09e+00 omega 2.44e-04  restarts 5  0.0553s/it  75s
+  halpern it    1728  kkt 3.37e-04  primal 0.000000000  dual 0.000337274  pres 2.9e-03 dres 7.2e-05  eta 1.09e+00 omega 1.94e-04  restarts 6  0.0555s/it  107s
+  largest change, and at the bound: h 1.41e-02 (0), phi 1.17e-02 (0), u 6.50e-03 (0), Theta 6.64e-04 (0) (618s)
+  card: at most 10.91 GB; 3966966 rows with a multiplier; eta 0.0035700, dual 0.0035700, KKT 3.1e-04 after 2000 (3000 in all) (629s)
+  20052686 rows are near; only those with slack < -0.0002617 are taken (646s)
+  LOOK: largest violation 2.56e-04 on all rows (rest settled in 15 sweeps, last rise 3.6e-11); rows with slack below -0.01: 0, -0.001: 0, -0.0001: 103, -1e-05: 7409, 0: 6580737, 0.0001: 29286796, 0.001: 39057857, 0.003: 46953313, 0.01: 67527248, 0.02: 95048369, 0.05: 181910719, 0.1: 337634833 (647s)
+  rest settled in 15 sweeps (last rise 2.2e-16, 0 vertices still rising) (659s)
+  2 passes: slack < 0.075: 378988543 rows between 42079401 vertices (668s)
+  10 rounds: 349133998 rows between 34249184 vertices (671s)
+  slack < 0.075: 349133998 rows (675s)
+  all rows: largest violation 2.56e-04; rows with slack below -0.01: 0, -0.001: 0, -0.0001: 103, -1e-05: 7409, 0: 6467500, 0.0001: 29286804, 0.001: 39057864, 0.003: 46953320, 0.01: 67527255, 0.02: 95048374, 0.05: 181910720, 0.1: 337634835 (683s)
+  slack < 0.0750: 349133998 rows; 349122274 rows on 34247765 vertices after trimming (10 rounds), 11.7 GB (689s)
+LP: 349122274 rows (42817596 silent), 44843762 columns (h 34247765, phi 3065917, blocks 15012070 -> u + Theta 7530079, wide tie 0); 0 blocks have an image that no row reads (781s)
+  multipliers: mass 0.09626 of 0.09626 in the working set, on 3966966 rows (804s)
+  start: worst violation 2.56e-04 in the working set (804s)
+  halpern it     576  kkt 2.75e-04  primal 0.000000000  dual 0.000274764  pres 2.3e-03 dres 4.2e-05  eta 1.09e+00 omega 2.26e-04  restarts 4  0.0556s/it  44s
+  halpern it    1152  kkt 2.24e-04  primal 0.000000000  dual 0.000224160  pres 1.5e-03 dres 3.8e-05  eta 1.09e+00 omega 2.70e-04  restarts 5  0.0555s/it  76s
+  halpern it    1728  kkt 1.65e-04  primal 0.000000000  dual 0.000164572  pres 1.1e-03 dres 4.3e-05  eta 1.09e+00 omega 3.44e-04  restarts 6  0.0553s/it  108s
+  halpern it    2304  kkt 1.10e-04  primal 0.000000000  dual 0.000110257  pres 6.4e-04 dres 4.7e-05  eta 1.09e+00 omega 4.66e-04  restarts 7  0.0551s/it  140s
+  halpern it    2880  kkt 6.38e-05  primal 0.000000000  dual 0.000063771  pres 2.9e-04 dres 4.0e-05  eta 1.09e+00 omega 4.66e-04  restarts 7  0.0550s/it  172s
+  largest change, and at the bound: h 7.24e-03 (0), phi 7.58e-03 (0), u 2.80e-03 (0), Theta 2.35e-04 (0) (986s)
+  card: at most 10.91 GB; 2460071 rows with a multiplier; eta 0.0035700, dual 0.0035700, KKT 5.4e-05 after 3000 (6000 in all) (997s)
+  19454425 rows are near; only those with slack < -0.0001 are taken (1013s)
+  LOOK: largest violation 2.35e-05 on all rows (rest settled in 15 sweeps, last rise 1.7e-10); rows with slack below -0.01: 0, -0.001: 0, -0.0001: 0, -1e-05: 33, 0: 5926758, 0.0001: 28843379, 0.001: 38825389, 0.003: 46905804, 0.01: 67513279, 0.02: 95037998, 0.05: 181905439, 0.1: 337634723 (1015s)
+  rest settled in 15 sweeps (last rise 2.2e-16, 0 vertices still rising) (1026s)
+  2 passes: slack < 0.075: 378990363 rows between 42079115 vertices (1035s)
+  10 rounds: 349134040 rows between 34249186 vertices (1039s)
+  slack < 0.075: 349134040 rows (1043s)
+  all rows: largest violation 2.35e-05; rows with slack below -0.01: 0, -0.001: 0, -0.0001: 0, -1e-05: 33, 0: 5815027, 0.0001: 28843379, 0.001: 38825389, 0.003: 46905804, 0.01: 67513279, 0.02: 95037998, 0.05: 181905439, 0.1: 337634723 (1051s)
+  slack < 0.0750: 349134040 rows; 349122274 rows on 34247765 vertices after trimming (10 rounds), 11.7 GB (1057s)
+LP: 349122274 rows (42817596 silent), 44843762 columns (h 34247765, phi 3065917, blocks 15012070 -> u + Theta 7530079, wide tie 0); 0 blocks have an image that no row reads (1154s)
+  multipliers: mass 0.01756 of 0.01756 in the working set, on 2460071 rows (1176s)
+  start: worst violation 2.35e-05 in the working set (1176s)
+  halpern it     576  kkt 3.03e-05  primal 0.000000000  dual -0.000005242  pres 1.9e-05 dres 3.0e-05  eta 1.09e+00 omega 1.76e-02  restarts 4  0.0543s/it  43s
+  halpern it    1152  kkt 9.66e-06  primal 0.000000000  dual -0.000000361  pres 8.8e-07 dres 9.7e-06  eta 1.09e+00 omega 1.27e-02  restarts 5  0.0541s/it  74s
+  halpern it    1728  kkt 2.74e-07  primal 0.000000000  dual -0.000000274  pres 1.3e-07 dres 5.2e-08  eta 1.09e+00 omega 1.11e-02  restarts 6  0.0540s/it  105s
+  halpern it    2304  kkt 3.43e-07  primal 0.000000000  dual -0.000000343  pres 5.5e-07 dres 6.7e-08  eta 1.09e+00 omega 4.18e-03  restarts 8  0.0540s/it  137s
+  halpern it    2880  kkt 4.17e-08  primal 0.000000000  dual -0.000000042  pres 1.2e-06 dres 9.1e-09  eta 1.09e+00 omega 3.16e-04  restarts 10  0.0540s/it  168s
+  largest change, and at the bound: h 3.84e-04 (0), phi 1.86e-04 (0), u 7.38e-05 (0), Theta 5.18e-06 (0) (1353s)
+  card: at most 10.91 GB; 816527 rows with a multiplier; eta 0.0035700, dual 0.0035700, KKT 1.6e-08 after 3000 (9000 in all) (1363s)
+  19027475 rows are near; only those with slack < -0.0001 are taken (1382s)
+  LOOK: largest violation 5.93e-09 on all rows (rest settled in 15 sweeps, last rise 3.9e-10); rows with slack below -0.01: 0, -0.001: 0, -0.0001: 0, -1e-05: 0, 0: 5241400, 0.0001: 28831370, 0.001: 38824511, 0.003: 46905767, 0.01: 67513229, 0.02: 95037920, 0.05: 181905453, 0.1: 337634858 (1383s)
+eta = 0.0035700 (dual 0.0035700, kkt 1.6e-08, 9000 iterations); worst violation 5.9e-09 on all rows; F(F(x)) != x at 0.15230 of the cells (1427s)
+55510776 vertices, 1366851168 rows in main memory, 11 pieces (17s)
+  VALUE on all rows 0.003580 (the programme had 0.003570); h settled in 1 sweeps, 0 vertices still rising, by at most 3.4e-09 (36s)
+the LP has eta 0.0035700 (dual 0.0035700); on all rows the value is 0.0035800: density <= 0.5017900 on these windows, in floating point (38s)
+Tue Dec 29 01:20:08 EST 2026

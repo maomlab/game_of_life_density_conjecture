@@ -1,6 +1,6 @@
 # Research log
 
-Dated entries, newest first. Each entry says what was done, what came out, and where the evidence
+Dated entries, newest first; those since 2026-12-27 are at the end, oldest first. Each entry says what was done, what came out, and where the evidence
 is. The strategy is in [`ROADMAP.md`](../ROADMAP.md); the log of 2026-10-30 to 2026-11-09 is in
 [`archive/`](archive/ROADMAP_2026-10-30_to_2026-11-09.md).
 
@@ -5537,3 +5537,11 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - From round 24 merged at price 0.25 (1 036.6 M rows) by a step of 30 %: 321 868 states, 1 366.9 M rows, **0.0034331 / 0.0034237** (KKT 9.3·10⁻⁶, 4 064 iterations, largest violation on all rows 0.0042; 18 minutes for the solve, 32 GB of main memory). Rows x 1.055, value x 0.969 against round 24, the best gain a row
   since round 20; a part of it may be that round 24 was solved less far (KKT 4.4·10⁻⁵).
 - Unit `296` now starts from this round (`runs/marked-grow-seed/seed25.npz`). Its start step was run here: 1 366 851 168 rows, the checksum of the vertices and all targets as in round 25.
+
+### 01:05 to 02:11: density ≤ 0.501791686 for every oscillator, exact and checked; round 26
+
+- **Round 25 as a bound** (`results/strip-marked-all-r25-exact`): a point for every row at η = 0.00357 (9 000 iterations, 24 minutes; all of the allowance, at round 24 it was 3 584 from a point at 0.0038), value on all rows 0.0035800; integers: η = 240476/2²⁶ on 1 366 851 168 rows; the independent checker: **HOLDS** on
+  its own graph of 2 732 072 751 steps. Before: 0.501856693.
+- **Round 26** (step of 40 %): 351 867 states, 1 609.7 M rows, **0.0033115 / 0.0032847** (KKT 2.7·10⁻⁵, 8 000 iterations, largest violation on all rows 0.0019). Rows x 1.178, value x 0.962: rows^-0.24 again, so round 25's larger gain was at least in part round 24's rough solve. 48 minutes for the round with 3 cores, 33 GB of main memory.
+- The small set with doubling closed at round 8 with 42.5 M rows, the steps of 20 % at round 10 with 19.6 M.
+- Real patterns: after the tie moved by at most 0.0066, a second search on 9 x 12, 10 x 10, 12 x 16, 13 x 13, 14 x 14 and 16 x 16 found none above 0 (threshold 0.002 on the whole torus). On 13 x 13 no run came back to 0 (-0.0035), on 16 x 16 11 of 10 240.
