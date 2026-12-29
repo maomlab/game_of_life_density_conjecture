@@ -5583,3 +5583,4 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 
 - 512 918 states, 2 889.8 M rows, **0.0027767 / 0.0027541** (KKT 2.2·10⁻⁵, 8 000 iterations: at the cap, the primal value still rising; largest violation on all rows 0.029, on 8 rows above 0.01; 28 minutes, 48 GB). Rows x 1.134, mean of primal and dual x 0.970: rows^-0.24, 2.5·10⁻⁴ per 10⁹ rows.
 - So the larger gains of rounds 29 and 30 (rows^-0.33 and -0.37) were no trend. Over rounds 25 to 31 the fit is rows^-0.29 to -0.30. That gives about 0.0026 at 3.8·10⁹ rows and 0.0022 to 0.0023 at 6·10⁹ (unit `296`).
+- Round 32 (09:38): 555 046 states, 3 272.5 M rows, **0.0026857 / 0.0026598** (KKT 2.6·10⁻⁵, 8 000 iterations: at the cap; largest violation on all rows 0.035, on 14 rows above 0.01). Rows x 1.132, value x 0.967: rows^-0.27, on the fit. 92 minutes for the round, 54 GB.
