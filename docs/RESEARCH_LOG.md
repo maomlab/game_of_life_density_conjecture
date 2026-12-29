@@ -5578,3 +5578,8 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **Correction to the entry above**: in the log of this solve ω was never below 2.3·10⁻⁴, so the floor of 2·10⁻⁴ hardly acted, if at all. The room (7 % instead of 4 %) made the difference. The fall of ω in the first attempt looks like a sign of too little room, not its cause. The floor stays, it does no harm.
 - So the optimum over this table lies between about 0.00285 (the dual, in floating point) and 0.003068 (exact). Whether 4 % is really infeasible or only slow is open; at round 25 it was enough.
 - Bounds now start at 7 % (unit `296`: 7, 10, 15 %).
+
+### 07:39 to 08:06: round 31
+
+- 512 918 states, 2 889.8 M rows, **0.0027767 / 0.0027541** (KKT 2.2·10⁻⁵, 8 000 iterations: at the cap, the primal value still rising; largest violation on all rows 0.029, on 8 rows above 0.01; 28 minutes, 48 GB). Rows x 1.134, mean of primal and dual x 0.970: rows^-0.24, 2.5·10⁻⁴ per 10⁹ rows.
+- So the larger gains of rounds 29 and 30 (rows^-0.33 and -0.37) were no trend. Over rounds 25 to 31 the fit is rows^-0.29 to -0.30. That gives about 0.0026 at 3.8·10⁹ rows and 0.0022 to 0.0023 at 6·10⁹ (unit `296`).
