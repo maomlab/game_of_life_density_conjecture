@@ -5502,3 +5502,24 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   The start is rough: sampled words give each new state an old one, and only few sweeps of the first look settled. Unit `299` does this with more iterations and `STALL=12` (`runs/marked-grow-seed/calm3.table.npz`).
 - The same from there at 0.0033: after 2 500 iterations the largest violation is 0.0077, 581 rows by more than 0.001 and 10 145 by more than 0.0001 (at 0.0032: 0.011, 898, 84 515), KKT 0.02. **Undecided as well** when the session's job ended.
 - Round 4 of the calm loop is built and not solved: 434 737 states, 457.7 M rows without a defect (`small/calm/g4`).
+
+## 2026-12-29
+
+### 2026-12-28, 23:40 to 2026-12-29, 00:30: neither the calm part nor the defects alone hold the value up (V100 16 GB, 5 cores, 100 GB)
+
+- **The calm-grown table on all windows, solved** (`small/J3`, 1 655.7 M rows, the ordinary minimum from the point at the fixed 0.0033, 13 000 iterations): **0.0036474 / 0.0035864** (KKT 6.1·10⁻⁵; largest violation on all rows 0.0062). So 0.0032 and
+  0.0033, on which the last session's two runs did not settle, were most likely below the value. Its calm part is worth 0.00145; round 22, from which it grew, 0.0029. Halving the calm part's value took 4 % off the whole. This answers unit `299`: not better than the loop.
+- **Growing only at the defects** (`KINDS=012` in `search/marked_split.py`; from round 22, no merging, `small/D22`): 1 336.8 M rows, **0.0036477 / 0.0035903** (KKT 5.7·10⁻⁵, 8 000 iterations). The guess before the run was that this would beat the mixed rule. It does not:
+
+  | from round 22 (948.8 M rows, 0.0037755 / 0.0037850) | rows | value (primal / dual) |
+  |---|---|---|
+  | mixed, with merging (rounds 23 and 24) | 1 295.6 M | 0.0035607 / 0.0035164 |
+  | only at the defects | 1 336.8 M | 0.0036477 / 0.0035903 |
+  | only in the calm part | 1 655.7 M | 0.0036474 / 0.0035864 |
+
+  So the rule that splits by separated mass a row, wherever it is, stays. "The calm part is now what limits the value" (P.9) was wrong: it is a floor, but both parts hold the value up together.
+- **Rows at 0 against calm rows at 0** (`marked_prune` with `BLOCKS=calm.bits` on the tables that closed): 53 660 windows 19.6 M rows, 4.9 M of them calm; 61 871 windows 160.2 M, 25.9 M calm. The factor is 4.0 and 6.2.
+- **The curve does not tell whether 0 is reached.** Value = limit + C·rows^-a fits rounds 20 to 24 to 1 % for every a from 0.24 (limit 0) to 2 (limit 0.0034). Five points of a slow curve say nothing about the limit.
+- A diagnostic: the law of the 3 × 4 blocks of (x, y) in round 24's solution differs from its mirror image on 1.5 % of the mass (3 × 3 blocks, which the programme couples: 0.06 %; `search/marked_mirror.py`). Coupling them would cost columns but no rows. One more letter of memory
+  separates 6.6 %, so at most a small gain is expected. Not built.
+- **All oscillators on tori again** (`search/cycle_defects.py`, a driver for A.1): 176 lattices and 6 411 cycles with time defects up to 24 cells, none of density 1/2, as recorded before. Unit `301` does 29 to 32 cells.
