@@ -64,8 +64,9 @@ columns, but no rows:
 unlimited memory would give (below); M does not, since a measure can be averaged over the images. It makes up for memory that reads only to the right.
 
 `search/marked_lp.py` (`FourTies`) has the numbering; −4 is Ψ alone, −6 is M alone. The integers go into the certificate as `psi`, `mir` with their places by cells, and `search/marked_check.py` tests that M is odd. Tests:
-`test_everything_telescopes` (the rows that real oscillators read sum to χ − η for random unknowns), `test_independent_check_has_the_same_threshold` (random ties; a function that is not odd is refused). Not in Lean yet;
-the cancellation there is stated for any observables, so Ψ should need no new theory, M needs the mirror image of a strip.
+`test_everything_telescopes` (the rows that real oscillators read sum to χ − η for random unknowns), `test_independent_check_has_the_same_threshold` (random ties; a function that is not odd is refused). Lean: `density_of_four_column_ties`
+(`GolDensity/StripTies.lean`), the density from one inequality a step with f, Θ, Ψ and M. The mirror image of a window of four columns lies around the cell *beside* the image, so half of M is counted at each of two
+neighbouring cells, which cancels exactly, and the difference goes into the potential of the strip. The finite tests of a certificate (`StripMarkedCert.lean` and what builds on it) do not know the ties yet.
 
 **Pruned certificates in Lean.** A block that pruning takes out needs no theory: give the image that no infinite path reads f = +7L and the other seven −L. The
 rows of the first image lie on no cycle, so the potential h absorbs +7L once; every row of the others is satisfied for large L. Later rounds of

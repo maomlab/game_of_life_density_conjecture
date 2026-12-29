@@ -5674,3 +5674,24 @@ Measured on round 20's table, from the multipliers alone (`five.py`, `timedist2.
 - Tests: 42 passed (`test_marked_exact.py`, `test_marked_strips.py`, `test_marked_rowgen.py`, `test_marked_work.py`, `test_marked_coarsen.py`), with new cases: the rows that real oscillators read sum to χ − η for random Ψ and M; the independent
   check has the same least η as the exact stage with random ties, and refuses a function that is not odd under the mirror image.
 - 16:02: round 35 (719 975 states, 4 802 673 737 rows) is solved with the ties. Without them rows^-0.30 would give 0.0024.
+
+### 16:15: can the rounds tell how many rows 0 needs? No, but they give a lower end
+
+On 61 871 windows the value fell about evenly in the logarithm of the rows (0.0013 at 56 M, 0.0008 at 80 M, 0.0003 at 99 M, 0.00004 at 127 M) and reached 0 at a finite size. The same law and a power law, fitted to the rounds on all windows
+(mean of primal and dual value; without the new ties; `fit.py` on scratch):
+
+| rounds | even in the logarithm: 0 at | its error | power law | its error |
+|---|---|---|---|---|
+| 12 to 34 | 4.2·10¹⁰ rows | 2.6 % | rows^-0.29 | 1.9 % |
+| 20 to 34 | 6.1·10¹⁰ | 0.9 % | rows^-0.28 | 0.8 % |
+| 27 to 34 | 8.1·10¹⁰ | 0.5 % | rows^-0.30 | 0.3 % |
+
+- Both fit, the power law slightly better, and the point where the first one reaches 0 moves out with every round. A power law with a constant gives limits between -0.003 and 0.002, depending on where the fit starts. **So these rounds do not tell whether, or where, the value reaches 0.**
+- If the loop alone gets there, then not below some 10¹¹ rows: with 17 bytes a row about 2 TB. A lower value on the same table, as from the two ties, is worth more than larger cards.
+
+### 16:18: the two ties are sound, in Lean
+
+- `GolDensity/StripTies.lean`: `density_of_four_column_ties` (axioms: propext, Classical.choice, Quot.sound). Ψ is a term in time and needed nothing new. M reads four columns, so its mirror image lies around the cell beside the image of the
+  cell, and the two do not cancel cell by cell; half of M at the cell and half at the one before do (`sum_halfShift_images`), and the difference telescopes along the strip (`density_of_steps_odd`).
+- Checked file by file against the built library on this node, not with a full `lake build`. Still to do for a certificate in Lean: the finite tests (`StripMarkedCert.lean`, `StripMarkedPack.lean`) and the export.
+- Five columns are no way on: where a state does not know the fifth column (25 % of the mass) the solution may choose it, and that is more than the 3.8 % that such a tie still finds.
