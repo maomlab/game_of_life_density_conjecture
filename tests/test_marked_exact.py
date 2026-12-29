@@ -88,10 +88,15 @@ def test_checker_finds_the_least_potential(problem, name, tmp_path):   # noqa: F
 
 
 @gpu
-@pytest.mark.parametrize('name', ['words', 'drop'])
-def test_independent_check_has_the_same_threshold(problem, name, tmp_path, monkeypatch, capfd):   # noqa: F811
-    """the least eta (in steps of 1 / D) that the exact stage's checker accepts for some phi, f, Theta: search/marked_check.py accepts it too, on the whole table, and refuses one less"""
+@pytest.mark.parametrize('name,four', [('words', 0), ('drop', 0), ('words', -5), ('drop', -5), ('drop', -6)])
+def test_independent_check_has_the_same_threshold(problem, name, four, tmp_path, monkeypatch, capfd):   # noqa: F811
+    """the least eta (in steps of 1 / D) that the exact stage's checker accepts for some phi, f, Theta: search/marked_check.py accepts it too, on the whole table, and refuses one less;
+    four: with random ties on four columns (marked_lp.FourTies)"""
+    import types
     import marked_check as MC
+    import marked_lp as ML
+    import marked_work as MW
+    import marked_work_exact as MX
     import marked_exact as ME
     import marked_graph as MG
     import marked_sea as MS
@@ -108,6 +113,12 @@ def test_independent_check_has_the_same_threshold(problem, name, tmp_path, monke
     PHI = np.where((reps[at] == prep) & ~pzero, psgn, 0).astype(np.int64) * X[Q.nv:o][at]
     F, theta, out = Q.M[:, :Q.nf] @ X[o:o + Q.nf], X[o + Q.nf:], str(tmp_path / 'c')
     monkeypatch.setenv('MAXSW', '4000')
+    ties = {}
+    if four:
+        monkeypatch.setattr(MW, 'FOUR', four)
+        A, ties = MX.four_integers(types.SimpleNamespace(wide=rng.integers(-1, 2, len(ML.FourTies.columns(four)[2])) / D), D)
+        A.tofile(out + '.four')
+        assert len(ties['mir']) and bool(len(ties['psi'])) == (four != -6)
 
     def holds(eta):
         try:
@@ -129,7 +140,7 @@ def test_independent_check_has_the_same_threshold(problem, name, tmp_path, monke
     code = sum(((col[c] >> (r + 3 * t)) & 1) << pairwin.bit_index(c - 1, r - 1, t) for c in range(3) for r in range(3) for t in (0, 1))
     np.save(tmp_path / 'sector.npy', code)
     monkeypatch.setenv('LOG2CAP', '23')
-    cert = dict(np.load(out + '.exact.npz'))
+    cert = dict(np.load(out + '.exact.npz'), **ties)
     for eta, good in ((hi, True), (hi - 1, False)):
         np.savez(tmp_path / 'cert.npz', **{**cert, 'eta_num': eta})
         monkeypatch.setattr(sys, 'argv', ['x', str(tmp_path / 'cert.npz'), str(tmp_path / 'full.npz'), str(tmp_path / 'sector.npy'), str(tmp_path / 'w'), str(tmp_path / 'part.npz')])
@@ -145,6 +156,10 @@ def test_independent_check_has_the_same_threshold(problem, name, tmp_path, monke
     np.savez(tmp_path / 'cert.npz', **{**cert, 'eta_num': hi, 'PHI': bad})
     with pytest.raises(AssertionError):
         MC.main()
+    if four:                                                # a function that is not odd under the mirror image
+        np.savez(tmp_path / 'cert.npz', **{**cert, 'eta_num': hi, 'mir': cert['mir'] + (np.arange(len(cert['mir'])) == 0)})
+        with pytest.raises(AssertionError):
+            MC.main()
 
 
 def test_printed_bound_is_rounded_up():

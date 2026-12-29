@@ -2,6 +2,8 @@
    letters of a row pair have two marks (64 letters), a row's byte is c | mp << 6 | mq << 7, the first row of a vertex is flagged by the sign bit of its target, and the window term is
    G[8 pre[v] + marks of b]: pre[v] is the number of the block (x, y on a', a, b; marks of a', a) of the vertex, so G carries chi, eta, the coupling on blocks (x, y, z) and the tie
    Theta(x, y) - Theta(y, z) at once.  The tie of x and F(x) on 3 x w blocks (d.hist) has its columns in G from d.ng on.
+   d.pair: the ties on four columns, also from d.ng on (search/marked_lp.py: FourTies).  First 2^21 numbers Psi: + (x on a', a, b, c; y on a', a, b) - (y on a', a, b, c; z on a', a, b), z = x xor marks; then 2^24
+   numbers for (x, y) on a', a, b, c, which are odd under the mirror image.  a', a, b and the marks of a', a come from d.hist or, if that is null, from d.pre[v], which then is the block itself.
    build: search/marked_lp.py (nvcc -O3 --shared). */
 #include <cuda_runtime.h>
 #include <stdint.h>
@@ -22,10 +24,17 @@ struct Rows {
     const uint8_t *own;         /* mark of the middle cell of the window (a, b, c), 2^18 */
     const uint32_t *pre;        /* number of the block of a vertex; bit 30 / 31: its top / bottom pair can step silently (csrc/marked_orbits.c) */
     int64_t ng;                 /* first column of the tie on 3 x w blocks in G */
+    int64_t pair;               /* 1: the ties on four columns */
 };
 struct Step { double sigma, p, q, w, eps; };      /* eps > 0: the centre LP, objective sum max(r, -eps) at eta = 0 instead of eta */
 
 #define TILE 256
+/* what a vertex knows for the ties on four columns, from its block (letters of a', a, b, marks of a', a): x on b, a, a', y on a, a', b, three bits each from the lowest; and the same with y for x and z for y,
+   without z on b, whose marks come with the row */
+__device__ __forceinline__ uint64_t four(uint32_t q) {
+    const uint32_t xp = q >> 18 & 7, yp = q >> 21 & 7, xa = q >> 12 & 7, ya = q >> 15 & 7, xb = q >> 6 & 7, yb = q >> 9 & 7, zp = xp ^ (q >> 3 & 7), za = xa ^ (q & 7);
+    return (uint64_t)(xb | xa << 3 | xp << 6 | ya << 9 | yp << 12 | yb << 15) << 32 | (yb | ya << 3 | yp << 6 | za << 9 | zp << 12);
+}
 __device__ __forceinline__ float scale(uint8_t b) { return exp2f(0.125f * (128 - (int)b)); }                       /* 2^16 to 2^-15.9 */
 __device__ __forceinline__ uint8_t code(float s) { return (uint8_t)fminf(fmaxf(rintf(128 - 8 * log2f(s)), 0.f), 255.f); }
 
@@ -69,13 +78,16 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
             const double w1 = sl ? 0.0 : 1.0, w2 = su ? 0.0 : 1.0, w3 = silent ? 0.0 : 1.0;                  /* parts of the row that are there */
             const int64_t ig = (int64_t)(pr & 0x3FFFFFFF) * 8 + (mp | ow << 1 | mq << 2);
             const int t = tf & 0x7fffffff;
-            const uint64_t hv = d.hist ? d.hist[v] : 0;
-            const int64_t ix = d.ng + (int64_t)(uint32_t)(hv >> 32) * 8 + (c & 7), iy = d.ng + (int64_t)(uint32_t)hv * 8 + (c >> 3);
+            const bool tie = (d.hist || d.pair) && !silent, more = d.pair && !silent;
+            const uint64_t hv = d.hist ? d.hist[v] : d.pair ? four(pr) : 0;
+            const int64_t ix = d.ng + (int64_t)(uint32_t)(hv >> 32) * 8 + (c & 7), iy = d.ng + (int64_t)(uint32_t)hv * 8 + (c >> 3) + (d.pair ? (int64_t)((ab & 7) ^ (mp | ow << 1 | mq << 2)) << 18 : 0);
+            const int64_t im = d.ng + (1 << 21) + (int64_t)(uint32_t)(hv >> 32) * 64 + c;
             if (stat) {
                 double x;
                 if (MODE == STATINF) x = fmax(fmax((double)h[t], (double)h[v]), fmax(fmax(w1 * P[ip], w2 * P[iq]), w3 * G[ig]));
                 else x = (double)h[t] + (double)h[v] + w1 * P[ip] + w2 * P[iq] + w3 * G[ig];
-                if (d.hist && !silent) x = MODE == STATINF ? fmax(x, fmax(G[ix], G[iy])) : x + G[ix] + G[iy];
+                if (tie) x = MODE == STATINF ? fmax(x, fmax(G[ix], G[iy])) : x + G[ix] + G[iy];
+                if (more) x = MODE == STATINF ? fmax(x, G[im]) : x + G[im];
                 const float s = scale(d.s[e]);
                 mt = sqrtf(s);
                 x *= mt;
@@ -83,7 +95,8 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
             } else {
                 double r = 0;
                 if (res) r = (double)h[t] - (double)h[v] + w1 * P[ip] + w2 * P[iq] + w3 * G[ig];
-                if (res && d.hist && !silent) r += G[ix] - G[iy];
+                if (res && tie) r += G[ix] - G[iy];
+                if (res && more) r += G[im];
                 if (MODE == ITER || MODE == CHECK || MODE == UPDATE || MODE == COMMIT) {
                     const float m = d.m[e], s = scale(d.s[e]);
                     const double z = (double)m + st.sigma * (double)s * r;
@@ -91,7 +104,7 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
                     if (MODE == ITER || MODE == UPDATE) d.m[e] = (float)(st.p * m + st.q * mt + st.w * d.ma[e]);
                     if (MODE == COMMIT) { d.m[e] = mt; d.ma[e] = mt; }
                     if (MODE == CHECK) {
-                        const double rT = (double)hT[t] - (double)hT[v] + w1 * PT[ip] + w2 * PT[iq] + w3 * GT[ig] + (d.hist && !silent ? GT[ix] - GT[iy] : 0.0), x = rT > 0 ? rT : 0;
+                        const double rT = (double)hT[t] - (double)hT[v] + w1 * PT[ip] + w2 * PT[iq] + w3 * GT[ig] + (tie ? GT[ix] - GT[iy] : 0.0) + (more ? GT[im] : 0.0), x = rT > 0 ? rT : 0;
                         const double u = (double)mt - m, w = (double)mt - d.ma[e];
                         S0 += x * x; S1 += u * u / s; S2 += w * w / s;
                         /* chi(b): stator +1, dead -1 */
@@ -109,11 +122,13 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
             if (acc && mt != 0) {
                 if (MODE == STATINF) {
                     amax(gh + t, (H)mt); amax(gh + v, (H)mt); if (!sl) amax(gP + ip, (double)mt); if (!su) amax(gP + iq, (double)mt); if (!silent) amax(gG + ig, (double)mt);
-                    if (d.hist && !silent) { amax(gG + ix, (double)mt); amax(gG + iy, (double)mt); }
+                    if (tie) { amax(gG + ix, (double)mt); amax(gG + iy, (double)mt); }
+                    if (more) amax(gG + im, (double)mt);
                 } else {
                     atomicAdd(gh + t, (H)mt); if (!sl) atomicAdd(gP + ip, (double)mt); if (!su) atomicAdd(gP + iq, (double)mt);
                     if (!silent) atomicAdd(gG + ig, (double)mt);
-                    if (d.hist && !silent && (ix != iy || MODE == STATONE)) { atomicAdd(gG + ix, (double)mt); atomicAdd(gG + iy, MODE == STATONE ? (double)mt : -(double)mt); }
+                    if (more) atomicAdd(gG + im, (double)mt);
+                    if (tie && (ix != iy || MODE == STATONE)) { atomicAdd(gG + ix, (double)mt); atomicAdd(gG + iy, MODE == STATONE ? (double)mt : -(double)mt); }
                 }
             }
         }

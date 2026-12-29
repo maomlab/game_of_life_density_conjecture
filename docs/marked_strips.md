@@ -54,6 +54,19 @@ except pruning. `density_of_folded_certificate` (`StripMarkedFold.lean`) needs o
 (`StripMarkedNum.lean`, `StripMarkedCheck.lean`) has numbered states and vertices and Boolean tests. `density_of_pack` (`StripMarkedFast.lean`,
 `StripMarkedPack.lean`) has the data as records in big natural numbers and tests made for the kernel; `search/marked_lean_export.py` writes them.
 
+**Ties on four columns (2026-12-29, `TIME_WIDTH=-5`).** A row that reads c after a′, a, b shows (x, y) on all four columns and z on a′, a, b (the marks at b are read with c). So two more ties cost
+columns, but no rows:
+
+- Ψ(x on a′, a, b, c; y on a′, a, b) − Ψ(y on a′, a, b, c; z on a′, a, b). It cancels over the generations as Θ does. 1 056 768 columns (one for a number and its flip).
+- M(x, y on a′, a, b, c), **odd** under the mirror image (left and right). It cancels between a strip and its mirror image, which is a strip of one of the eight images. 663 630 columns.
+
+Θ and f see blocks of three columns only; the older tie on four columns (`TIME_WIDTH=4`: ψ(x on a′, a, b, c) − ψ(y on a′, a, b, c)) is contained in Ψ. Ψ is a larger class of ties, so it also lowers what
+unlimited memory would give (below); M does not, since a measure can be averaged over the images. It makes up for memory that reads only to the right.
+
+`search/marked_lp.py` (`FourTies`) has the numbering; −4 is Ψ alone, −6 is M alone. The integers go into the certificate as `psi`, `mir` with their places by cells, and `search/marked_check.py` tests that M is odd. Tests:
+`test_everything_telescopes` (the rows that real oscillators read sum to χ − η for random unknowns), `test_independent_check_has_the_same_threshold` (random ties; a function that is not odd is refused). Not in Lean yet;
+the cancellation there is stated for any observables, so Ψ should need no new theory, M needs the mirror image of a strip.
+
 **Pruned certificates in Lean.** A block that pruning takes out needs no theory: give the image that no infinite path reads f = +7L and the other seven −L. The
 rows of the first image lie on no cycle, so the potential h absorbs +7L once; every row of the others is satisfied for large L. Later rounds of
 pruning take smaller L. The certificate then holds on the full graph. Not tried yet.
@@ -158,7 +171,7 @@ middle row of z is F(y), so in the plane y = F(x) and z = F(y) everywhere. The c
 
     η(Θ) = sup over all configurations x of the mean over the cells of  x + F(x) − 1 + Θ(x, F(x)) − Θ(F(x), F(F(x)))
 
-and the best the programme can do is the minimum over Θ. (This is an argument, not a proof in Lean.) Two things follow.
+and the best the programme can do is the minimum over Θ (with Ψ: over Θ and Ψ, a larger class). (This is an argument, not a proof in Lean.) Two things follow.
 
 - **The question with unlimited memory is about one generation.** x is any configuration, not an oscillator; y and z are functions of it. The programme can reach 0 if and only if some Θ on 3 × 3 windows makes that mean
   at most 0 for every x. A real pattern with a positive mean for *every* Θ would show that no table of this kind can work.

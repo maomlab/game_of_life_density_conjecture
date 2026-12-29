@@ -138,7 +138,7 @@ def carry(od, Z, ed, phi, at):
 def main():
     graph, point, sector, new, out = sys.argv[1:6]
     T, Z = ML.load_table(graph), np.load(point)
-    assert 'wide' not in Z.files, 'the tie on wider blocks needs the letters that a merge forgets'
+    assert 'wide' not in Z.files or int(Z['wide_n']) < 0, 'the tie on wider blocks needs the letters that a merge forgets'      # < 0: marked_lp.FourTies, for which three are enough
     K, od = len(T['tab']), MG.view(graph)
     assert np.array_equal(od['key'], Z['key'])
     k, q = ((od['key'].astype(np.uint64) >> np.uint64(s) & np.uint64(0x1FFFFFF)).astype(np.int64) for s in (25, 0))

@@ -25,6 +25,7 @@ E, say = os.environ, MW.say
 
 
 def part(graph, state, out):
+    assert not MW.FOUR, 'the exact stage at the value 0 does not know the ties on four columns yet'
     T, F, pt = ML.load_table(graph), MW.Full(graph), MW.Point.load(state)
     pt.eta = 0.0
     top, theta, e, s, d = MW.choose(F, pt, float(E.get('THETA', '0.005')), float(E.get('CARD', '12e9')), int(float(E.get('MAXROWS', '4.5e8'))), 0.05, int(E.get('SWEEPS', '60')))
@@ -80,6 +81,18 @@ def integers(blk, pt, tab, D, Z=None, read=None, step=16):
     return D, PHI, code, fv, th, G
 
 
+def four_integers(pt, D):
+    """the ties on four columns over D: the values by the numbers of marked_lp.FourTies for csrc/marked_bf.c, and what search/marked_check.py reads: by cells, bit r + 3 i for row r of the column i"""
+    at, sg, ids = ML.FourTies.columns(MW.FOUR)
+    A = np.concatenate([np.rint(pt.wide * D).astype(np.int64), [0]])[np.where(sg, at, len(ids))] * sg
+    c, v = np.arange(1 << 24), lambda i: c >> i & 7         # noqa: E731
+    mir_at = v(12) | v(9) << 3 | v(6) << 6 | v(0) << 9 | (v(18) | v(15) << 3 | v(21) << 6 | v(3) << 9) << 12
+    c = np.arange(1 << 21)
+    psi_at = v(9) | v(6) << 3 | v(3) << 6 | v(0) << 9 | (v(15) | v(12) << 3 | v(18) << 6) << 12
+    p, m = np.flatnonzero(A[:1 << 21]), np.flatnonzero(A[1 << 21:])
+    return A, dict(psi_at=psi_at[p], psi=A[p], mir_at=mir_at[m], mir=A[(1 << 21) + m])
+
+
 def whole(graph, out):
     T, F, pt = ML.load_table(graph), MW.Full(graph), MW.Point.load(out + '.point.npz')
     Z, P = np.load(out + '.sub.exact.npz'), np.load(out + '.part.npz')
@@ -120,12 +133,15 @@ def whole(graph, out):
 
 def value(graph, point, state):
     F, Z = MW.Full(graph), np.load(point)
-    assert np.array_equal(Z['key'], F.key) and 'wide' not in Z.files
+    assert np.array_equal(Z['key'], F.key) and ('wide' in Z.files) == (MW.FOUR < 0), 'TIME_WIDTH is not that of the point'
     pt = MW.Point(F.nv, F.K)
     pt.eta, pt.h, pt.phi, pt.core = float(Z['eta']), Z['h'].astype(np.float64), Z['phi'].ravel().astype(np.float64), np.ones(F.nv, dtype=bool)
     cos, im = Z['cosets'], ML.images(Z['cosets'])
     pt.u[cos] = pt.u[im[1]] = Z['u']                         # the same on a block and its flip
     pt.theta[Z['pairs']] = Z['theta']
+    if MW.FOUR:
+        assert int(Z['wide_n']) == MW.FOUR
+        pt.wide = Z['wide'].astype(np.float64)
     eta, left = MW.relax(F, None, pt)
     pt.save(state, key=F.key)
     say(f'the LP has eta {float(Z["eta"]):.7f} (dual {float(Z["dual"]):.7f}); on all rows the value is {eta:.7f}: density <= {0.5 + eta / 2:.7f} on these windows, in floating point')
@@ -146,6 +162,14 @@ def positive(graph, state, out):
     x, y, k = ML.planes(code)
     G[code] -= eta
     PHI.tofile(out + '.phi'), G.tofile(out + '.gw')
+    ties = {}
+    if os.path.exists(out + '.four'):
+        os.remove(out + '.four')
+    if MW.FOUR:
+        A, ties = four_integers(pt, D)
+        A.tofile(out + '.four')
+        say(f'ties on four columns: {len(ties["psi"])} and {len(ties["mir"])} numbers that are not 0')
+        del A
     (blk & 0x3FFFFFFF).astype(np.uint32).tofile(out + '.pre')
     use = np.unique(np.concatenate([ML.pair_class(x, y), ML.pair_class(y, x ^ k)]))
     del G, blk, pt, Z
@@ -153,7 +177,7 @@ def positive(graph, state, out):
     say(f'eta = {eta} / {D}: {r.stdout.strip()}')
     if r.returncode:
         raise SystemExit('NO CERTIFICATE: not settled')
-    np.savez(out + '.exact.tmp.npz', eta_num=eta, D=D, PHI=PHI.reshape(-1, 64), codes=code, F=fv, theta=th[use], pairs=use)
+    np.savez(out + '.exact.tmp.npz', eta_num=eta, D=D, PHI=PHI.reshape(-1, 64), codes=code, F=fv, theta=th[use], pairs=use, **ties)
     os.replace(out + '.exact.tmp.npz', out + '.exact.npz')
     say(f'EXACT eta = {eta} / {D}: density <= {MG.bound(int(eta), int(D))} on these windows; every one of {N} rows checked in integers')
 

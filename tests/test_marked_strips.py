@@ -205,7 +205,7 @@ def rows_with_silent_steps(T, ed, X):
 
 
 @gpu
-@pytest.mark.parametrize('name,tw', [('words', 0), ('words', 4), ('longer', 5), ('sea', 4), ('drop', 0), ('drop', 4), ('words_pruned', 0), ('drop_pruned', 0)])
+@pytest.mark.parametrize('name,tw', [('words', 0), ('words', 4), ('longer', 5), ('sea', 4), ('drop', 0), ('drop', 4), ('words_pruned', 0), ('drop_pruned', 0), ('words', -5), ('longer', -4), ('sea', -5), ('drop', -5), ('drop_pruned', -6), ('drop_pruned', -5)])
 def test_everything_telescopes(problem, name, tw):
     import marked_lp as ML
     osc, wl, tables = problem

@@ -10,6 +10,8 @@
 
    input NAME.tab (int32 K, 64 K entries), NAME.sil (uint8 K: 1 = reads only letters without marks, or none; the entries 48, 51, 60 are steps that read nothing), NAME.inf (int32 K: the last three letters,
    the newest lowest, 6 bits each), NAME.win (uint8 2^18 by x | y << 9), NAME.wt (int64 2^27: weight of a block), NAME.phi (int64 64 K), all made by search/marked_check.py.
+   optional NAME.psi (int64 2^21, by x on four columns a', a, b, c, 12 bits, | y on a', a, b << 12) and NAME.mir (int64 2^24, by x | y << 12 on the four columns): a step that reads the column c after
+   a', a, b has the weight + psi(x on a'..c, y on a'..b) - psi(y on a'..c, z on a'..b) + mir(x, y on a'..c).  psi cancels over the generations, mir over a strip and its mirror image.
    optional H0 (int64 pairs key, value; key = state << 25 | state): a start for the potentials, only a hint.
    usage: marked_check NAME LOG2CAP MAXSWEEPS [H0]      exit 0 = holds, 1 = not shown, 2 = error */
 #include <stdint.h>
@@ -19,7 +21,7 @@
 #include <time.h>
 #include <omp.h>
 #define EMPTY UINT64_MAX
-static int32_t K, *TAB, *INF; static uint8_t *SIL, *WIN; static int64_t *WT, *PHI, *H;
+static int32_t K, *TAB, *INF; static uint8_t *SIL, *WIN; static int64_t *WT, *PHI, *H, *PSI, *MIR;
 static uint64_t *KEY, CAP, MASK;
 static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + 1e-9 * t.tv_nsec; }
 static void *rd(const char *pre, const char *ext, size_t want, size_t *len) {
@@ -59,7 +61,7 @@ static inline int64_t insert(uint64_t key, int *fresh) {
             const int et = (cx & 1) | (cx >> 1 & 1) << 1 | (cy & 1) << 2 | (cy >> 1 & 1) << 3 | (m_ & 1) << 4 | (m_ >> 1 & 1) << 5; \
             const int eb = (cx >> 2 & 1) | (cx >> 1 & 1) << 1 | (cy >> 2 & 1) << 2 | (cy >> 1 & 1) << 3 | (m_ >> 2 & 1) << 4 | (m_ >> 1 & 1) << 5; \
             const int32_t t_ = TAB[64 * (size_t)k_ + et], u_ = TAB[64 * (size_t)q_ + eb]; if (t_ < 0 || u_ < 0) continue; \
-            const uint64_t to = (uint64_t)t_ << 25 | (uint32_t)u_; const int64_t w = wb_ + PHI[64 * (size_t)k_ + et] + PHI[64 * (size_t)q_ + eb]; const int64_t bl = x_ | y_ << 9 | z_ << 18; (void)w; (void)bl; __VA_ARGS__ } } } while (0)
+            const uint64_t to = (uint64_t)t_ << 25 | (uint32_t)u_; const int64_t w = wb_ + PHI[64 * (size_t)k_ + et] + PHI[64 * (size_t)q_ + eb] + (PSI ? PSI[x_ | cx << 9 | y_ << 12] - PSI[y_ | cy << 9 | z_ << 12] + MIR[x_ | cx << 9 | (y_ | cy << 9) << 12] : 0); const int64_t bl = x_ | y_ << 9 | z_ << 18; (void)w; (void)bl; __VA_ARGS__ } } } while (0)
 
 static FILE *LOST;                          /* LOST=file in the environment: the blocks that go, with the round (bits 27 up), for search/marked_lean_close.py */
 static uint8_t *AL, *IN, *READ, *GOOD; static int P[8][512];
@@ -166,6 +168,7 @@ int main(int argc, char **argv) {
     if (argc < 4) { fprintf(stderr, "usage: marked_check NAME LOG2CAP MAXSWEEPS [H0]\n"); return 2; }
     const double t0 = now(); int32_t *t = rd(argv[1], ".tab", 0, NULL); K = t[0]; TAB = t + 1; if (K >= 1 << 25) return 2;
     SIL = rd(argv[1], ".sil", K, NULL); INF = rd(argv[1], ".inf", 4 * (size_t)K, NULL); WIN = rd(argv[1], ".win", 1 << 18, NULL); WT = rd(argv[1], ".wt", (size_t)8 << 27, NULL); PHI = rd(argv[1], ".phi", 512 * (size_t)K, NULL);
+    { char nm[4096]; snprintf(nm, sizeof nm, "%s.psi", argv[1]); FILE *f = fopen(nm, "rb"); if (f) { fclose(f); PSI = rd(argv[1], ".psi", (size_t)8 << 21, NULL); MIR = rd(argv[1], ".mir", (size_t)8 << 24, NULL); } }
     CAP = 1ULL << atoi(argv[2]); MASK = CAP - 1; KEY = malloc(8 * CAP); const uint64_t lim = CAP / 10 * 7; uint64_t *V = malloc(8 * lim), nv = 0; if (!KEY || !V) return 2;
 #pragma omp parallel for
     for (uint64_t i = 0; i < CAP; i++) KEY[i] = EMPTY;

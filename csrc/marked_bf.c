@@ -4,6 +4,8 @@
    of a silent step of one pair: PHI[state * 64 + letter] alone.  In-place relaxation H[t] = max(H[t], H[s] + w) from the given H until a sweep changes nothing: that happens iff no
    cycle has positive weight.  All sums are int64.  G and PHI are made and checked by search/marked_exact.py; what makes them a proof is checked again by search/marked_check.py.
 
+   With NAME.four (int64, 2^21 + 2^24) also the ties on four columns, numbered as in search/marked_lp.py: FourTies; a row reads two numbers of the first part and one of the second.
+
    input: PRE.meta .key .deg .c .dst .blk .tab; NAME.phi (int64 64 K), NAME.pre (uint32 per vertex), NAME.gw (int64, 8 per prefix), NAME.h0 (int64 per vertex); MAXSWEEPS; writes NAME.h
    usage: marked_bf PRE NAME MAXSWEEPS [RISE]     exit 0 = fixed point, 1 = none (or a potential rose by more than RISE), 2 = error */
 #include <stdint.h>
@@ -23,13 +25,18 @@ static void *rd(const char *pre, const char *ext, size_t want) {
     if (want && n != want) { fprintf(stderr, "%s has %zu bytes, not %zu\n", nm, n, want); exit(2); }
     char *p = malloc(n + 8); if (!p || fread(p, 1, n, f) != n) { fprintf(stderr, "short %s\n", nm); exit(2); } fclose(f); return p;
 }
-static uint64_t *key; static uint8_t *cc, OWN[1 << 18]; static uint32_t *blk, *pre; static int64_t *PHI, *G; static int T[64], B[64];
+static uint64_t *key; static uint8_t *cc, OWN[1 << 18]; static uint32_t *blk, *pre; static int64_t *PHI, *G, *FOUR; static int T[64], B[64];
+static inline int64_t four(uint32_t q, int c, int marks) {      /* q: letters of a', a, b, marks of a', a; c: the next letter; marks: those of b */
+    const uint32_t xp = q >> 18 & 7, yp = q >> 21 & 7, xa = q >> 12 & 7, ya = q >> 15 & 7, xb = q >> 6 & 7, yb = q >> 9 & 7, zp = xp ^ (q >> 3 & 7), za = xa ^ (q & 7), zb = xb ^ marks, xc = c & 7, yc = c >> 3;
+    return FOUR[xc | xb << 3 | xa << 6 | xp << 9 | ya << 12 | yp << 15 | yb << 18] - FOUR[yc | yb << 3 | ya << 6 | yp << 9 | za << 12 | zp << 15 | zb << 18]
+         + FOUR[(1 << 21) + (xc | yc << 3 | xb << 6 | xa << 9 | xp << 12 | ya << 15 | yp << 18 | yb << 21)];
+}
 static inline int64_t weight(int64_t i, int byte) {
     const uint64_t q = key[i]; const int c = byte & 63; const int64_t k = ((q >> 25) & 0x1FFFFFF) * 64, kk = (q & 0x1FFFFFF) * 64;
     if ((blk[i] >> 30 & 1) && (byte & 64)) return PHI[k + c];
     if ((blk[i] >> 31) && (byte & 128)) return PHI[kk + c];
     const int mp = byte >> 6 & 1, mq = byte >> 7, own = OWN[((q >> 50) << 6) | c];
-    return G[(int64_t)pre[i] * 8 + (mp | own << 1 | mq << 2)] + PHI[k + (T[c] | mp << 4 | own << 5)] + PHI[kk + (B[c] | mq << 4 | own << 5)];
+    return (FOUR ? four(blk[i], c, mp | own << 1 | mq << 2) : 0) + G[(int64_t)pre[i] * 8 + (mp | own << 1 | mq << 2)] + PHI[k + (T[c] | mp << 4 | own << 5)] + PHI[kk + (B[c] | mq << 4 | own << 5)];
 }
 int main(int argc, char **argv) {
     if (argc < 4) { fprintf(stderr, "usage: marked_bf PRE NAME MAXSWEEPS [RISE]\n"); return 2; }
@@ -38,6 +45,7 @@ int main(int argc, char **argv) {
     key = rd(argv[1], "key", 8 * nv); uint16_t *deg = rd(argv[1], "deg", 2 * nv); cc = rd(argv[1], "c", ne); uint32_t *dst = rd(argv[1], "dst", 4 * ne); blk = rd(argv[1], "blk", 4 * nv);
     const int64_t K = *(int32_t *)rd(argv[1], "tab", 0);
     PHI = rd(argv[2], "phi", 512 * K); pre = rd(argv[2], "pre", 4 * nv); G = rd(argv[2], "gw", 0); int64_t *H = rd(argv[2], "h0", 8 * nv);
+    { char nm[4096]; snprintf(nm, sizeof nm, "%s.four", argv[2]); FILE *f = fopen(nm, "rb"); if (f) { fclose(f); FOUR = rd(argv[2], "four", (size_t)8 * ((1 << 21) + (1 << 24))); } }
     const long maxsw = atol(argv[3]); const int64_t rise = argc > 4 ? atoll(argv[4]) : 0;
     for (int d = 0; d < 64; d++) { T[d] = top_(d); B[d] = flipp(bot_(d)); }
     for (int w = 0; w < (1 << 18); w++) {

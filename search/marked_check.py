@@ -6,6 +6,8 @@ What is checked here:
   2  every word of a row pair has a run, chosen by the word alone: at every state and for every next two letters the rule names a step, and the table has it; at most four silent steps in a row;
   3  the table has the vertical flip as a symmetry, the rule too, and phi is odd under it (so phi cancels between the two strips that contain a row pair);
   4  f sums to 0 over the eight images of every block (x, y, z); Theta needs nothing (it cancels over the generations of an oscillator);
+  4b ties on four columns, if the certificate has them: psi(x on four columns, y on the first three) at one generation against the next needs nothing (it cancels over the generations, as Theta);
+     mir(x, y on four columns) is odd under the mirror image (left and right), so it cancels between a strip and its mirror image, which is a strip of one of the eight images;
   5  every step that an oscillator can make satisfies the inequality with some potential: csrc/marked_check.c, on a step graph that it makes from the table and the windows (a block of which
      some image is on no infinite path of the graph is in no oscillator; those steps are left out).
 Then every oscillator whose windows (x, F(x)), in all generations, lie in the set has density at most 1/2 + eta / (2 D).
@@ -258,6 +260,19 @@ def weights(win, Z, D, eta, scale):
     return wt, len(B), int((~given[B]).sum())
 
 
+def four_columns(Z, scale):
+    """4b: psi by x on the columns 0-3 (bit r + 3 i for row r of column i, 12 bits) | y on the columns 0-2 << 12, mir by x | y << 12 on the columns 0-3"""
+    psi, mir = np.zeros(1 << 21, dtype=np.int64), np.zeros(1 << 24, dtype=np.int64)
+    for a, at, v in ((psi, Z['psi_at'], Z['psi']), (mir, Z['mir_at'], Z['mir'])):
+        assert len(np.unique(at)) == len(at) == len(v)
+        a[at] = v.astype(np.int64) * scale
+    c = np.arange(1 << 12)
+    back = sum((c >> (3 * i) & 7) << (3 * (3 - i)) for i in range(4))
+    m = mir.reshape(1 << 12, 1 << 12)
+    assert (m[back][:, back] == -m).all(), 'mir is not odd under the mirror image'
+    return psi, mir
+
+
 def main():
     cert, table, sector, work = sys.argv[1:5]
     Z, T = np.load(cert), np.load(table)
@@ -276,7 +291,15 @@ def main():
     inf = letters_behind(tab, silent)
     wt, n, left = weights(win, Z, D, eta, scale)
     say(f'{n} blocks of three generations, closed under the eight symmetries; f sums to 0 over the images of each ({left} that the certificate leaves open take the balance)')
+    for f in ('.psi', '.mir'):
+        if os.path.exists(work + f):
+            os.remove(work + f)
     big = max(int(np.abs(phi).max()) * scale, int(np.abs(wt).max()))
+    if 'psi' in Z.files:
+        psi, mir = four_columns(Z, scale)
+        psi.tofile(work + '.psi'), mir.tofile(work + '.mir')
+        big = max(big, int(np.abs(psi).max()), int(np.abs(mir).max()))
+        say(f'ties on four columns: psi at {len(Z["psi"])} places, mir at {len(Z["mir"])}, odd under the mirror image')
     assert big < 1 << 48
     with open(work + '.tab', 'wb') as f:
         np.array([len(tab)], dtype=np.int32).tofile(f)

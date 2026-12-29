@@ -26,7 +26,11 @@ E, say = os.environ, MW.say
 def lift(F, T, point, graph, steps=8):
     """marked_lp.lift without an operator: a solved point of a coarser table (T['old']), or of the same graph, as a marked_work.Point on the graph F"""
     Z, od, pt = np.load(point), MG.view(graph), MW.Point(F.nv, F.K)
-    assert 'wide' not in Z.files, 'a tie on wider blocks has no place here'
+    assert 'wide' not in Z.files or MW.FOUR and int(Z['wide_n']) < 0, 'the point has a tie that this run does not'
+    if 'wide' in Z.files:
+        ids = ML.FourTies.columns(MW.FOUR)[2]
+        at = np.minimum(np.searchsorted(Z['wide_id'], ids), len(Z['wide_id']) - 1)
+        pt.wide = np.where(Z['wide_id'][at] == ids, Z['wide'][at], 0.0)
     same = len(od['key']) == F.nv and np.array_equal(od['key'], F.key)
     old = np.arange(F.K) if same else T['old'].astype(np.int64)
     im, up = np.empty(F.nv, dtype=np.int64), np.empty(F.nv, dtype=bool)
@@ -94,7 +98,8 @@ def save(F, T, pt, r, path, worst=np.nan):
     cos = code[ML.images(code)[1] >= code]                   # one of a block and its flip
     x, y, m = ML.planes(code)
     pairs = np.unique(np.concatenate([ML.pair_class(x, y), ML.pair_class(y, x ^ m)]))
-    np.savez(path + '.tmp.npz', eta=pt.eta, dual=r.dual_obj, kkt=r.kkt, omega=pt.omega, iterations=pt.it, h=pt.h, key=F.key, phi=pt.phi.reshape(-1, 64), u=pt.u[cos], cosets=cos, theta=pt.theta[pairs], pairs=pairs, mu_at=pt.e, mu_val=pt.mu, worst=worst)
+    np.savez(path + '.tmp.npz', eta=pt.eta, dual=r.dual_obj, kkt=r.kkt, omega=pt.omega, iterations=pt.it, h=pt.h, key=F.key, phi=pt.phi.reshape(-1, 64), u=pt.u[cos], cosets=cos, theta=pt.theta[pairs], pairs=pairs, mu_at=pt.e, mu_val=pt.mu, worst=worst,
+             **(dict(wide=pt.wide, wide_id=ML.FourTies.columns(MW.FOUR)[2], wide_n=MW.FOUR) if MW.FOUR else {}))
     os.replace(path + '.tmp.npz', path)
 
 

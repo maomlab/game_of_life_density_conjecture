@@ -30,6 +30,7 @@ import strip_sym as SY               # noqa: E402
 E = os.environ
 T0 = time.time()
 say = lambda m: print(f'{m} ({time.time() - T0:.0f}s)', flush=True)   # noqa: E731
+FOUR = min(int(E.get('TIME_WIDTH') or 0), 0)              # marked_lp.FourTies
 NB = 1 << 27                              # blocks: 18 bits of letters, 9 marks
 _space = {}
 
@@ -48,9 +49,10 @@ class Point:
 
     def __init__(self, nv, K):
         self.eta, self.h, self.phi, self.u, self.theta = 0.0, np.zeros(nv), np.zeros(64 * K), np.zeros(NB), np.zeros(1 << 18)
+        self.wide = np.zeros(len(ML.FourTies.columns(FOUR)[2])) if FOUR else None      # the ties on four columns
         self.e, self.mu, self.omega, self.core, self.it = np.zeros(0, np.int64), np.zeros(0, np.float32), None, np.zeros(nv, dtype=bool), 0
 
-    F = ('eta', 'h', 'phi', 'u', 'theta', 'e', 'mu', 'omega', 'core', 'it')
+    F = ('eta', 'h', 'phi', 'u', 'theta', 'e', 'mu', 'omega', 'core', 'it', 'wide')
 
     def save(self, path, **more):
         np.savez(path + '.tmp.npz', **{f: getattr(self, f) for f in self.F if getattr(self, f) is not None}, **more)
@@ -61,6 +63,7 @@ class Point:
         Z, o = np.load(path), cls.__new__(cls)
         for f in cls.F:
             setattr(o, f, (Z[f] if Z[f].ndim else Z[f].item()) if f in Z.files else None)
+        assert (o.wide is None) == (not FOUR) and (not FOUR or len(o.wide) == len(ML.FourTies.columns(FOUR)[2])), 'a state with other ties'
         return o
 
 
@@ -259,7 +262,10 @@ class Full:
         """what the rows read of a point, on the card: h, P, G"""
         t, dev = self.torch, self.dev
         u, th = t.as_tensor(pt.u, device=dev), t.as_tensor(pt.theta, device=dev)[self.pair]
-        G = t.full((NB + 8,), -1e6, dtype=t.float64, device=dev)
+        G = t.full((NB + 8 + (ML.FourTies.SIZE if FOUR else 0),), -1e6, dtype=t.float64, device=dev)
+        if FOUR:
+            at, sg, _ = ML.FourTies.columns(FOUR)
+            G[NB + 8:] = t.as_tensor(pt.wide, device=dev)[t.as_tensor(at, device=dev)] * t.as_tensor(sg, device=dev)
         for i in range(0, NB, 1 << 24):
             code = t.arange(i, i + (1 << 24), device=dev)
             x, y, m = ML.planes(code)
@@ -278,7 +284,7 @@ class Full:
         for q in self.pieces:
             v, w, e0, e1, vt = q
             c, d, vt = self.c[e0:e1].to(self.dev, non_blocking=True), self.dst[e0:e1].to(self.dev, non_blocking=True), t.as_tensor(vt, device=self.dev)
-            rows = ML.Rows(self.nv, e1 - e0, p(self.kd), p(c), p(d), p(vt), p(self.top), p(self.tb), None, None, None, None, p(self.own), p(self.pd), NB + 8)
+            rows = ML.Rows(self.nv, e1 - e0, p(self.kd), p(c), p(d), p(vt), p(self.top), p(self.tb), None, None, None, None, p(self.own), p(self.pd), NB + 8, int(FOUR < 0))
             out = t.empty(e1 - e0, dtype=t.float32, device=self.dev) if mode == FL.RESID else gh
             assert self.lib.rows_sweep(mode, ctypes.byref(rows), ctypes.byref(st), p(h), p(P), p(G), z, z, z, p(out), z, z, p(stats)) == 0
             if each is not None:
@@ -748,11 +754,14 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
     ed = dict(key=F.key[ids], deg=np.bincount(num[s], minlength=len(ids)).astype(np.uint16), c=F.c.numpy()[e], dst=num[d].astype(np.int32), blk=F.blk[ids])
     rows = e if keep else None
     del num, s, d
-    op = ML.MarkedOp(ed, T, whole=True)
+    op = ML.MarkedOp(ed, T, tw=FOUR, whole=True)
+    assert op.nt == (len(pt.wide) if FOUR else 0)
     y = np.zeros(op.nv)
     reps, prep, psgn, pzero = op.full
     y[0], y[op.o_h:op.o_p], y[op.o_p:op.o_u] = pt.eta, pt.h[ids], pt.phi[reps]
     y[op.o_u:op.o_u + op.o_theta], y[op.o_u + op.o_theta:op.o_t] = pt.u[op.cosets], pt.theta[op.pairs]
+    if FOUR:
+        y[op.o_t:] = pt.wide
     mu = None
     if len(pt.e):
         at = np.minimum(np.searchsorted(pt.e, e), len(pt.e) - 1)
@@ -794,6 +803,8 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
     pt.u[op.cosets] = y[op.o_u:op.o_u + op.o_theta]
     pt.u[ML.images(op.cosets)[1]] = y[op.o_u:op.o_u + op.o_theta]
     pt.theta[op.pairs] = y[op.o_u + op.o_theta:op.o_t]
+    if FOUR:
+        pt.wide = y[op.o_t:].copy()
     k = np.flatnonzero(r.mu > 0)
     pt.e, pt.mu, r.rows = e[k], r.mu[k], rows
     say(f'  card: at most {op.torch.cuda.max_memory_allocated(op.dev) / 1e9:.2f} GB; {len(k)} rows with a multiplier; eta {r.primal_obj:.7f}, dual {r.dual_obj:.7f}, KKT {r.kkt:.1e} after {r.iterations} ({pt.it} in all)')

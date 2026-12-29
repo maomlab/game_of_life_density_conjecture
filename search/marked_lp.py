@@ -30,7 +30,7 @@ say = lambda m: print(f'{m} ({time.time() - T0:.0f}s)', flush=True)   # noqa: E7
 
 
 class Rows(ctypes.Structure):
-    _fields_ = FL.Rows._fields_ + [('own', ctypes.c_void_p), ('pre', ctypes.c_void_p), ('ng', ctypes.c_int64)]
+    _fields_ = FL.Rows._fields_ + [('own', ctypes.c_void_p), ('pre', ctypes.c_void_p), ('ng', ctypes.c_int64), ('pair', ctypes.c_int64)]
 
 
 def library():
@@ -133,11 +133,11 @@ class MarkedOp(FL.FastOp):
         self.own = t_(((n == 3) | ((y >> 4 & 1 == 1) & (n == 2))) ^ (x >> 4 & 1 == 1), torch.uint8)
         self.row_arrays(False)
         p = lambda t: ctypes.c_void_p(t.data_ptr())   # noqa: E731
-        self.rows = Rows(self.nh, self.N, *[p(t) for t in (self.key, self.cc, self.dst, self.vt, self.top, self.tb, self.m, self.ma, self.s)], None, p(self.own), p(self.pre), self.ng)
+        self.rows = Rows(self.nh, self.N, *[p(t) for t in (self.key, self.cc, self.dst, self.vt, self.top, self.tb, self.m, self.ma, self.s)], None, p(self.own), p(self.pre), self.ng, int(tw < 0))
         self.gP = torch.zeros(K * nl, dtype=torch.float64, device=dev)
         self.tw, self.bounds, tail = tw, False, 0
         if tw:
-            tail = 8 * 8 ** (tw - 1) + 8
+            tail = (FourTies.SIZE if tw < 0 else 8 * 8 ** (tw - 1)) + 8
         self.gG = torch.zeros(self.ng + tail, dtype=torch.float64, device=dev)
         # a sweep with multiplier 1: which blocks and which (state, letter) pairs the rows read
         self.m.fill_(1)
@@ -181,8 +181,12 @@ class MarkedOp(FL.FastOp):
         self.nr = self.nm = 0
         self.nt, self.o_t = 0, self.nv
         if tw:
-            hist, at, self.tid = wide_columns(T, ed['key'], tw)
-            self.nt, self.tat, self.ntheta = int(at.max()) + 1, t_(at, torch.int64), len(self.tid)
+            if tw < 0:
+                hist, (at, sg, self.tid) = FourTies.history(blk), FourTies.columns(tw)
+                self.tsg = t_(sg, torch.int8)
+            else:
+                hist, at, self.tid = wide_columns(T, ed['key'], tw)
+            self.nt, self.tat, self.ntheta = len(self.tid) if tw < 0 else int(at.max()) + 1, t_(at, torch.int64), len(self.tid)
             self.hist = torch.as_tensor(hist.view(np.int64), device=dev)
             self.rows.hist = self.hist.data_ptr()
             self.nv += self.nt
@@ -242,6 +246,50 @@ class MarkedOp(FL.FastOp):
                  u=res.y[self.o_u:self.o_u + self.o_theta], cosets=self.cosets, theta=res.y[self.o_u + self.o_theta:self.o_t], pairs=self.pairs, mu=res.mu,
                  **(dict(wide=res.y[self.o_t:], wide_id=self.tid, wide_n=self.tw) if self.nt else {}), **more)
         os.replace(tmp, path)
+
+
+class FourTies:
+    """TIME_WIDTH=-4: the tie Psi(x on a', a, b, c; y on a', a, b) - Psi(y on a', a, b, c; z on a', a, b), what a row knows of (x, y) and of (y, z) on 3 x 4 cells; sound as Theta is.  TIME_WIDTH=-5: with it a
+    function of (x, y) on a', a, b, c that is odd under the mirror image (left and right): the sum over a strip and its mirror image is 0.  -6: only that.  No rows, only columns (2026-12-29).
+    Numbers of Psi, three bits each from the lowest: x on c, b, a, a', y on a, a', b; those of the other from 2^21 on: x on c, y on c, x on b, a, a', y on a, a', b."""
+    SIZE = (1 << 21) + (1 << 24)
+    kept = {}
+
+    @staticmethod
+    def history(blk):
+        v = lambda i: blk >> i & 7                           # noqa: E731
+        xp, xa, xb, yp, ya, yb, zp, za = v(18), v(12), v(6), v(21), v(15), v(9), v(18) ^ v(3), v(12) ^ v(0)
+        hi, lo = xb | xa << 3 | xp << 6 | ya << 9 | yp << 12 | yb << 15, yb | ya << 3 | yp << 6 | za << 9 | zp << 12
+        return hi.astype(np.uint64) << np.uint64(32) | lo.astype(np.uint64)
+
+    @classmethod
+    def columns(cls, tw):
+        """for every number its column and sign, and the numbers of the columns"""
+        if tw in cls.kept:
+            return cls.kept[tw]
+        f3 = np.array([(q & 1) << 2 | q & 2 | q >> 2 for q in range(8)])
+        flip = lambda c, n: sum(f3[c >> i & 7] << i for i in range(0, 3 * n, 3))     # noqa: E731
+        at, sg, ids = np.zeros(cls.SIZE, dtype=np.int64), np.zeros(cls.SIZE, dtype=np.int8), []
+        if tw != -6:
+            c = np.arange(1 << 21)
+            i, at[:1 << 21] = np.unique(np.minimum(c, flip(c, 7)), return_inverse=True)
+            sg[:1 << 21] = 1
+            ids.append(i)
+        if tw != -4:
+            wl, c = MG.window_bits('all').astype(bool), np.arange(1 << 24)
+            xc, yc, xb, xa, xp, ya, yp, yb = (c >> i & 7 for i in range(0, 24, 3))
+            join = lambda p, a, b, c: c[0] | c[1] << 3 | b[0] << 6 | a[0] << 9 | p[0] << 12 | a[1] << 15 | p[1] << 18 | b[1] << 21     # noqa: E731
+            P, A, B, C = (xp, yp), (xa, ya), (xb, yb), (xc, yc)
+            assert (join(P, A, B, C) == c).all()
+            w = lambda l, m, r: wl[(l[0] | l[1] << 3) << 12 | (m[0] | m[1] << 3) << 6 | r[0] | r[1] << 3]     # noqa: E731
+            mir = join(C, B, A, P)
+            lo, hi = np.minimum(c, flip(c, 8)), np.minimum(mir, flip(mir, 8))
+            k = np.flatnonzero(w(P, A, B) & w(A, B, C) & (lo != hi))
+            i, j = np.unique(np.minimum(lo, hi)[k], return_inverse=True)
+            at[(1 << 21) + k], sg[(1 << 21) + k] = j + sum(map(len, ids)), np.where(lo[k] < hi[k], 1, -1)
+            ids.append(i + (1 << 21))
+        cls.kept[tw] = at, sg, np.concatenate(ids)
+        return cls.kept[tw]
 
 
 def wide_columns(T, key, w):
@@ -327,7 +375,7 @@ def lift(op, T, point, graph, steps=8):
     y[op.o_h:op.o_p] = np.where(im >= 0, Z['h'][im], Z['h'].min())
     reps, _, _, _ = op.full
     y[op.o_p:op.o_u] = Z['phi'][old[reps >> 6], reps & 63]
-    for o, mine, ids, val in ((op.o_u, op.cosets, Z['cosets'], Z['u']), (op.o_u + op.o_theta, op.pairs, Z['pairs'], Z['theta'])) + (((op.o_t, op.tid, Z['wide_id'], Z['wide']),) if op.nt and 'wide' in Z.files and int(Z['wide_n']) == op.tw else ()):
+    for o, mine, ids, val in ((op.o_u, op.cosets, Z['cosets'], Z['u']), (op.o_u + op.o_theta, op.pairs, Z['pairs'], Z['theta'])) + (((op.o_t, op.tid, Z['wide_id'], Z['wide']),) if op.nt and 'wide' in Z.files and (int(Z['wide_n']) == op.tw or max(int(Z['wide_n']), op.tw) < 0) else ()):
         at = np.minimum(np.searchsorted(ids, mine), len(ids) - 1)
         y[o:o + len(mine)] = np.where(ids[at] == mine, val[at], 0)
     first = np.concatenate([[0], np.cumsum(ed['deg'], dtype=np.int64)])

@@ -5613,3 +5613,64 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   0.0026 with 3 681 M. So on the small sets the fall got steeper below 0.005; on all windows it has not.
 - Test: nested sets of windows between (the 53 660 and more and more of the 40 932 further period-2 windows, at random, in whole orbits; unions of the probe sets): 61 871, 70 074, 78 282, 86 496, all. First what the merged table of round 33 (2.91·10⁹ rows on all) is worth on each of them, then the growth loop on one or two of them down to 0.
 - 70 074 windows: 860 320 020 rows of that table after pruning, 30 % of all.
+- Sizes of the merged table of round 33 on the nested sets, after pruning: 61 871 windows 500.0 M rows, 70 074 860.3 M, 78 282 1 420.1 M, all 2 911.1 M.
+
+### 13:55 to 14:10: a wider tie in time that costs no rows (test queued)
+
+- What a row reads: (x, y) on four columns a', a, b, c and the marks, hence z = F(y), on a', a, b. The programme ties the law of (x, y) to that of (y, z) on 3 × 3 cells (Θ). The rows allow more: **(x on a', a, b, c; y on a', a, b) against (y on a', a, b, c; z on a', a, b)**, a function Ψ of 21 bits. Sound for the same reason as Θ: the
+  second pair is the first one a generation later. New columns (about 150 000), no new rows, no more memory. (The tie of (x, y) and (y, z) on all of 3 × 4 cells would need the marks one column further back, which the states forget.)
+- How far the solutions are from it (half the sum of the absolute differences of the two laws, from the multipliers):
+
+  | round | value | Θ on 3 × 3 (enforced) | x on 3 × 4 against y (`TIME_WIDTH=4`) | Ψ | (x, y) on 3 × 4 against its mirror image |
+  |---|---|---|---|---|---|
+  | 20 | 0.0042 | 0.0003 | 0.0055 | 0.0211 | 0.0164 |
+  | 24 | 0.0035 | 0.0006 | 0.0053 | 0.0203 | 0.0151 |
+  | 33 | 0.0026 | 0.0000 | 0.0052 | 0.0197 | 0.0133 |
+
+  Memory took 39 % off the value from round 20 to 33 and only 7 % off the gap in Ψ. In the programme with two generations the tie had to widen as the table grew (2026-12-26: on 9 066 windows 3 × 5 blocks took away the whole part that is not period 2, at no rows). A gap in one dual says little about the gain, so it is measured by solving:
+  round 20 with Ψ against 0.0042577 / 0.0042347 without. (`TIME_WIDTH=4` had brought 0.004205 / 0.004153 there.)
+
+### 14:17: round 34; the value on 70 074 windows
+
+- Round 34: 653 785 states, 4 175.1 M rows, **0.0024968 / 0.0024731** (KKT 2.4·10⁻⁵, 8 000 iterations, at the cap). Rows x 1.134, value x 0.963: rows^-0.30.
+- The merged table of round 33 on 70 074 windows (860.3 M rows): the working set ended at -0.00055 / -0.00071 (KKT 1.6·10⁻⁴) with rows outside still violated by up to 0.31. The set holds the 53 660 windows, on which 0 is the value and real patterns of density 1/2 reach it, so the value here is not below 0; the solve is not finished. It is near 0,
+  against 0.0026 on all windows. It goes on later.
+
+### 14:38 to 14:50: the tie on four columns takes 12 % off the value at no rows
+
+- Round 20 (607 876 921 rows) with Ψ, from its own solved point: **0.0037828 / 0.0037191** after 8 000 iterations (KKT 6.3·10⁻⁵, both still falling), against 0.0042577 / 0.0042347 without and 0.004205 / 0.004153 with `TIME_WIDTH=4`. 0.055 s an iteration, as before. At rows^-0.29 the loop needs about 1.5 times the rows for the same.
+- Control by a program that takes the cells from the rows itself: the gap in Ψ fell from 0.0211 to 0.0004, the one in `TIME_WIDTH=4` (which Ψ contains) from 0.0055 to 0.0001. The gap to the mirror image on 3 × 4 rose from 0.0164 to 0.0174.
+- So next: the mirror image as well (a function of (x, y) on a', a, b, c that is odd under left-right; 663 630 columns beside the 1 056 768 of Ψ), and both in the solver for large tables, the integers and the independent check. Until that is tested it is a floating-point result on one table.
+
+### 15:13: 78 282 windows; 15:28: both ties on four columns
+
+- The merged table of round 33 on 78 282 windows (1 420.1 M rows): 0.0010216 / 0.0008982 (KKT 1.2·10⁻⁴, 8 000 iterations; rows outside still violated by up to 0.33, so a rough value). With 70 074 windows it was near 0, with all it is 0.0026.
+- Round 20 with Ψ and the mirror tie, from the point with Ψ alone: **0.0036204 / 0.0035213** after 8 000 iterations (KKT 9.8·10⁻⁵, still falling). Without either 0.0042577 / 0.0042347: 16 % off, what about 1.8 times the rows would give at rows^-0.29. An iteration takes 0.094 s instead of 0.055: the numbers of the mirror tie are
+  a table of 128 MB that is read once a row.
+- The rows of the kernel, on a working set and on all rows, agree with the definition written out by cells (7.7 M rows, random numbers), the operator with its transpose, and the second function is odd under the mirror image and even under the flip.
+
+### 15:50: what the two ties leave, and what the next ones would cost
+
+Measured on round 20's table, from the multipliers alone (`five.py`, `timedist2.py`, `know.py` on scratch): how far the solution is from ties it does not know, before and after.
+
+| tie | without | with Ψ and the mirror tie |
+|---|---|---|
+| Ψ: (x on 4 columns, y on 3) against (y; z) | 0.0211 | 0.0003 |
+| (x, y) on 4 columns against the mirror image | 0.0164 | 0.0003 |
+| the same with z on the two middle columns | (0.0222 with Ψ alone) | 0.0070 |
+| (x on 5 columns, y on 4) against (y; z) | 0.0617 | 0.0376 |
+| (x, y) on 5 columns against the mirror image | 0.0507 | 0.0379 |
+
+- The mirror tie with z on the middle columns would again cost no rows, but about ten times the columns; it is not worth that now.
+- **Five columns are not free.** Every state remembers exactly three columns. 46 % of the states know the fourth; both states of a vertex know it at 15 % of the vertices, 11 % of the rows and 75 % of the mass. If every state had to
+  know it, the table would have about 6.6 times the rows.
+- A way around, not tried: where the fourth column is not known, a row may take the largest value of the tie over the columns that are possible there. That is sound (the inequality then holds for each of them) and still a linear
+  programme, with a few more rows in the working set where the tie is not 0.
+
+### 16:01: a certificate with both ties, exact and independently checked, on round 20's table
+
+- Point at η = 0.0039 by the solver for large tables (175.6 M of 607.9 M rows on the card; 0.0039100 on all rows), integers: η = 262624 / 2²⁶, every one of 607 876 921 rows checked; `search/marked_check.py` (48 603 491 vertices, 1 214 511 287 steps after
+  pruning, 33 sweeps, 8 min) says HOLDS: **density ≤ 0.501956702** from the table that gave 0.502217874. Not a new best (round 33: 0.501394146); it shows that the whole path works with the ties.
+- Tests: 42 passed (`test_marked_exact.py`, `test_marked_strips.py`, `test_marked_rowgen.py`, `test_marked_work.py`, `test_marked_coarsen.py`), with new cases: the rows that real oscillators read sum to χ − η for random Ψ and M; the independent
+  check has the same least η as the exact stage with random ties, and refuses a function that is not odd under the mirror image.
+- 16:02: round 35 (719 975 states, 4 802 673 737 rows) is solved with the ties. Without them rows^-0.30 would give 0.0024.
