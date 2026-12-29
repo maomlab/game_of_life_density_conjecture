@@ -5523,3 +5523,11 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - A diagnostic: the law of the 3 × 4 blocks of (x, y) in round 24's solution differs from its mirror image on 1.5 % of the mass (3 × 3 blocks, which the programme couples: 0.06 %; `search/marked_mirror.py`). Coupling them would cost columns but no rows. One more letter of memory
   separates 6.6 %, so at most a small gain is expected. Not built.
 - **All oscillators on tori again** (`search/cycle_defects.py`, a driver for A.1): 176 lattices and 6 411 cycles with time defects up to 24 cells, none of density 1/2, as recorded before. Unit `301` does 29 to 32 cells.
+
+### 00:30 to 00:40: the step size of unit `296` stays at 40 %
+
+- Commit fd0e057 cut the step to 25 % a round, because on 53 660 windows doubling and steps of 20 % gave the same value a round (rounds 1 to 3). **That was no evidence for all windows.** All these solves had stopped at their cap of 8 000 iterations, so the two tables of round 1 were built again and solved
+  to the end from the same point (`small/gt/conv`, KKT 5·10⁻⁶, about 40 000 iterations): 0.0048947 / 0.0048996 on 10.4 M rows, 0.0048932 / 0.0048980 on 15.3 M. The equal value is real, but the split's own report explains it: there 20 % more rows separate 97 to 99.5 % of the separable mass, so a larger step has
+  nothing left to split. On all windows 20 % more rows separate 50 to 53 %, 50 % more 80 to 83 % (rounds 17 to 25). A larger step does buy something there; how much was not measured. The unit is back at 40 %.
+- From round 4 on the doubling run is also lower a round on the small set (round 5: 0.00038 / 0.00077 on 32.7 M rows against 0.00122 / 0.00185 on 15.1 M), but higher at equal rows. These values are at the cap of iterations.
+- Real patterns against round 24's tie on larger tori: nothing above 0 but the 10 × 10 pattern, whose gain one tie removes at once (28 patterns: best largest mean 0). The search is weak there: of 10 240 runs 35 came back to 0 on 14 × 16, 1 on 18 × 18, none on 15 × 15 (best -0.0035) and 20 × 20 (-0.0049).
