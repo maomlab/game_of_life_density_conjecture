@@ -1,0 +1,3 @@
+Checked 2026-12-29 on gl1003: GolDensity/StripOrbit.lean and GolDensity/OrbitDensity.lean, one file at a time (lean, no lake) on the modules that unit 290 and final_build.log built
+'StripRegular.longtime_density_Osc2' depends on axioms: [propext, Classical.choice, Quot.sound]
+rc 0

@@ -7,6 +7,9 @@ repository root). It merges that roadmap's all-period line with the guidance not
 - **[AP]** [`paper/periodall_01_at_once_roadmap/`](paper/periodall_01_at_once_roadmap/): *every period at once*
   (2026-12-27, against `a454d7c`). Evaluated in section 4.
 
+- **[SB]** [`paper/allperiod_02_strip_batches_roadmap/`](paper/allperiod_02_strip_batches_roadmap/): *mini-batches of strips*, stochastic
+  optimization and memory (2026-12-29, against `c4c2c99`). Evaluated in section 4a.
+
 The nine earlier notes ([OS], [CR], [SR], [ST], [BS], [WS], [CA], [SG], in `paper/period2_*_roadmap/`) and their
 evaluations are in [R9]. Dated entries go to [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md). This file states the current
 strategy and is rewritten when the strategy changes.
@@ -32,6 +35,7 @@ over the generations of an oscillator, density = 1/2 + mean(χ)/2. A certificate
 |---|---|
 | still lifes, period 3, several families: density ≤ 1/2 | Lean |
 | every oscillator: density ≤ 0.504732073 (`StripRegular.oscillator_density_Osc2`) | Lean, 2026-12-27 |
+| **every configuration, periodic or not: long-time average density ≤ 0.504732073** (`StripRegular.longtime_density_Osc2`: for ε > 0 there are T₀ and N, the same for all configurations, such that the density averaged over the first T ≥ T₀ generations is at most this plus ε in every box of side ≥ N). Every strip certificate gives this (`TabCert2W.orbit_timedW`, `orbit_of_step_bounds`), so η = 0 would prove more than the conjecture | Lean, 2026-12-29 (`GolDensity/StripOrbit.lean`, `GolDensity/OrbitDensity.lean`; [SB] Remark 4.4) |
 | **every oscillator: density ≤ 0.501394146** (marked programme, round 33 of the growth loop) | exact, independent checker, 2026-12-29 (`results/strip-marked-all-r33-exact`); no Lean form |
 | every oscillator: density ≤ 0.502217874 (round 20) | exact, independent checker, 2026-12-28 (`results/strip-marked-all-r20-exact`); Lean form written, not checked yet (`results/strip-lean-export-Osc6`, units `297`, `298`) |
 | every oscillator: density ≤ 0.502770961 (`Osc5`) | exact, independent checker; Lean form written, its sample (unit `293`) passed: 45 blocks, ≤ 27.3 GB each |

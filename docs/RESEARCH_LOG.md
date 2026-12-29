@@ -5708,3 +5708,12 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   0.01 from 10.4 to 1.5 million. The value of the working set hardly moves while rows join, so about 0.0018 looks right, but it is a value from below until every row holds.
 - Without the ties rows^-0.30 from round 34 gives 0.0024. So they are worth about 0.0006 here and 0.0007 at round 20: about the same amount, not the same share. That fits the gap in Ψ, which hardly shrank from round 20 to 33.
 - 17:40: point for every row at η = 0.0020 (then 0.0021, 0.0023 if that does not settle), integers, independent check: `A35`.
+
+### 18:49: every configuration, not only oscillators, in Lean
+
+- The new guidance note ([SB], `paper/allperiod_02_strip_batches_roadmap`, Remark 4.4) observes that a certificate bounds the long-time average density of every orbit. True, and short in Lean: the period entered `density_of_timed_strips` only where
+  the terms in time cancel. Over T generations of any configuration they leave the first and the last one, at most a constant over T.
+- `GolDensity/StripOrbit.lean`: `orbit_of_timed_strips`, `orbit_of_step_bounds` (the marked programme), `TabCert2W.orbit_timedW`. `GolDensity/OrbitDensity.lean`: **`longtime_density_Osc2`: for every ε > 0 there are T₀ and N such that every
+  configuration has density ≤ 0.504732073 + ε, averaged over its first T ≥ T₀ generations, in every box of side n ≥ N.** T₀ and N do not depend on the configuration (error 33/(2T)). Axioms: propext, Classical.choice, Quot.sound
+  (`results/lean-all-Osc2/orbit.log`). Checked file by file, not with a full `lake build`.
+- Consequence: η = 0 on all windows would prove more than Elkies' conjecture, namely that no configuration of Life has a long-time average density above 1/2. A configuration that did would refute the *method*, even if no oscillator does.

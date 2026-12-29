@@ -1,0 +1,1290 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\linespread{1.04}
+\setlength{\emergencystretch}{2.5em}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\LTcapwidth}{\textwidth}
+
+% ---------------------------------------------------------------- theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{fact*}{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{algorithm}[theorem]{Procedure}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{question}{Question}{Questions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\crefname{observation}{Observation}{Observations}
+\crefname{algorithm}{Procedure}{Procedures}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\st}[1]{\textup{[\emph{#1}]}}
+\newcommand{\OS}[1]{\textup{[OS~#1]}}
+\newcommand{\CR}[1]{\textup{[CR~#1]}}
+\newcommand{\SR}[1]{\textup{[SR~#1]}}
+\newcommand{\ST}[1]{\textup{[ST~#1]}}
+\newcommand{\BS}[1]{\textup{[BS~#1]}}
+\newcommand{\Ws}{W^\ast}
+\newcommand{\WS}[1]{\textup{[WS~#1]}}
+\newcommand{\Csc}{\mathcal{C}}
+\newcommand{\CA}[1]{\textup{[CA~#1]}}
+\newcommand{\W}{\mathcal{W}}
+\newcommand{\Al}{\mathcal{A}}
+\newcommand{\Lg}{\mathcal{L}}
+\newcommand{\Rs}{\mathcal{R}}
+\newcommand{\Co}{\mathsf{C}}
+\newcommand{\Gp}{G^{+}}
+\newcommand{\sea}{\mathrm{sea}}
+\newcommand{\ls}{\operatorname{ls}}
+\newcommand{\Ch}{\operatorname{Ch}}
+\newcommand{\tp}{\mathrm{top}}
+\newcommand{\bt}{\mathrm{bot}}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\Cyc}{\operatorname{Cyc}}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\Pp}{\Pi}
+\newcommand{\Pint}{\Pi^{\circ}}
+\newcommand{\Sk}{\mathcal{S}}
+\newcommand{\Fk}{\mathcal{F}}
+\newcommand{\ETA}{\eta^{*}}
+\newcommand{\toprow}{\operatorname{top}}
+\newcommand{\botrow}{\operatorname{bot}}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\relint}{relint}
+\DeclareMathOperator{\conv}{conv}
+
+
+\newcommand{\cls}[1]{\texttt{#1}}
+\definecolor{done}{RGB}{214,238,214}
+\definecolor{part}{RGB}{252,236,200}
+\definecolor{open}{RGB}{245,245,245}
+\definecolor{tight}{RGB}{200,40,40}
+
+\newcommand{\SG}[1]{\textup{[SG~#1]}}
+\newcommand{\Wt}{\W_{2}}
+\newcommand{\cs}{c^{\ast}}
+\newcommand{\Omg}{\Omega}
+\newcommand{\Vn}{\mathfrak{V}}
+
+\newcommand{\AP}[1]{\textup{[AP~#1]}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\vinf}{v_{\infty}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\dbar}{\bar d}
+
+\title{\textbf{Mini-batches of strips}\\[5pt]
+\large Stochastic optimization, memory, and the density conjecture for every period}
+\author{Matthew J. O'Meara\\[2pt]
+{\small Gilbert S. Omenn Department of Computational Medicine and Bioinformatics,}\\
+{\small University of Michigan, Ann Arbor, MI, USA}\\
+{\small Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA}\\
+{\small \href{mailto:maom@umich.edu}{maom@umich.edu}}}
+\date{29 December 2026\\[2pt] {\small Guidance note written against commit \code{c4c2c99} of branch
+\code{state-splitting-bnd5}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The density conjecture for Conway's Game of Life says that every oscillator has average density at most $\frac12$.
+Period two is now a Lean theorem, and an exact certificate gives density $\le0.501534157$ for every
+oscillator~\cite{GoLDC}. The certificate comes from a linear program whose value $\eta$ must reach $0$. It stands at
+$0.0028$ with $2.9\cdot10^9$ inequalities (``rows''), falls like $R^{-0.29}$ in the number $R$ of rows, and is now
+limited by main memory. This note asks whether stochastic optimization can save memory, and what
+that would buy.
+\begin{enumerate}[itemsep=1pt]
+\item \textbf{Mini-batches of rows do not help.} Only one row in $400$ carries weight in the solution, so a random batch
+is mostly silent. A certificate also needs every row, not most rows. The present working-set solver already is the good
+form of this idea.
+\item \textbf{Mini-batches of strips do.} The gradient of a smoothed objective is an average over random
+strips. Sampling them needs neither a list of rows nor one of vertices, and the number of samples
+does not depend on either (\cref{thm:sgd}). The price is an error like $1/\sqrt{\text{samples}}$ and a temperature. So
+strips are for exploring, forecasting and choosing memory. The proof stays with the exact method.
+\item \textbf{Potentials can be coarser than the tables.} Rows with slack to spare do not need fine vertices.
+Pooling them keeps the certificate sound, and one pass over a stored table tells how much it saves
+(\cref{prop:poolloss}).
+\item \textbf{More memory converges to a clean limit.} We give a rate (\cref{thm:rate}) and identify what is
+missing at any finite memory: the distance between the two laws of a row pair, seen from above and from below
+(\cref{thm:mismatch}). Values that \emph{tend} to $0$ already prove the conjecture.
+\item \textbf{Memory alone is a weak lever.} Under the present power law, ten times the rows only halve $\eta$.
+So the first use of sampled strips should be a \emph{forecast}: does the curve bend towards $0$ at $10^{10}$ to
+$10^{12}$ rows, as it did for period two?
+\end{enumerate}
+\Cref{sec:plan} turns this into ten steps with tests and stop rules. Values are quoted from the repository. We
+solved no linear program and ran nothing on Life. Statements marked ``proved here'' have paper proofs in
+\cref{sec:proofs}. They are not reviewed and not in Lean.
+\end{abstract}
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{Where things stand}\label{sec:stand}
+
+Let $F$ be Conway's rule on configurations $x\in\{0,1\}^{\Z^2}$. An \emph{oscillator} is a configuration with
+$F^p(x)=x$ for some $p\ge1$. Its density is averaged over the plane and over its $p$ generations. Elkies proved density
+$\le\frac12$ for still lifes and asked whether it holds for every oscillator~\cite{Elkies}. We follow the repository in
+calling this the density conjecture. Since the previous note~\cite{AP}, cited as [AP], four things have happened.
+
+\begin{itemize}
+\item \emph{Period two is done.} Density $\le\frac12$ is a Lean theorem with the standard axioms (27 December).
+\item \emph{Three generations work.} The ``marked'' program reads $x$, $F(x)$ and the cells where $F(F(x))\ne x$. It has
+an exact certificate with $\eta=0$ for all oscillators that show only $53\,660$ of the $94\,592$ windows. This is
+also in Lean. A set of $61\,871$ windows reaches $0$ in floating point.
+\item \emph{Every oscillator has density $\le0.501534157$.} This is exact and confirmed by an independent program (29
+December). The best such bound in Lean is $0.504732072$.
+\item \emph{All windows have not closed.} A loop alternates solving, merging and splitting states. In 31 rounds
+it reached $\eta\approx0.0028$. The rows live in main memory at 17 bytes each, and a node with 170~GB would hold
+$6$ to $7\cdot10^9$ of them.
+\end{itemize}
+
+\subsection{The question and the short answer}\label{sec:short}
+
+\emph{Is there something like stochastic gradient descent, with mini-batches of constraints, that needs less memory?}
+Yes, if the batches are chosen along the right axis. \Cref{tab:axes} lists the choices.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.47\linewidth}@{}}
+\toprule
+a batch of & what is stored & verdict\\
+\midrule
+rows, uniformly & unknowns only & no: at least $400$ times too noisy, and no guarantee on the other rows
+(\cref{sec:rows})\\
+\addlinespace
+nearly tight rows & all rows in main memory, a tenth on the card & this is the present solver. Regenerating rows
+instead of storing them (Z.1, Z.2) is still the largest easy saving\\
+\addlinespace
+\textbf{strips} & tables and the visited vertices & \textbf{yes}, for exploring and forecasting beyond $10^{10}$ rows
+(\cref{sec:strips})\\
+\addlinespace
+\textbf{plane patterns} & one small table & \textbf{yes}, for the tie in time, the one part of the certificate that a
+person might understand (\cref{sec:patterns})\\
+\bottomrule
+\end{tabular}
+\caption{Four kinds of mini-batch.}
+\label{tab:axes}
+\end{table}
+
+A second point matters as much. If $\eta$ keeps falling like $R^{-0.29}$, no saving of memory reaches $0$: a hundred
+times the rows would leave a quarter of the value. Either the curve bends, as it did for period two, or the
+form of the memory must change, or the proof must come from the limit. \Cref{sec:limit} prepares the third way, and
+\cref{sec:strips} gives an inexpensive way to decide between the first two.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  bx/.style={draw,rounded corners=2pt,align=center,inner sep=4pt},
+  arr/.style={-{Stealth},semithick}]
+\node[bx,fill=done] (now) at (0,0) {today: $\eta\approx0.0028$ at $2.9\cdot10^9$ rows};
+\node[bx,fill=blue!8] (fc) at (0,-1.6) {G.4--G.6: forecast the curve\\with sampled strips, no rows stored};
+\node[bx,fill=part] (big) at (-4.7,-3.7) {it bends: build $10^{10}$--$10^{11}$ rows\\(Z.1, Z.2 regenerate; G.2, G.3 pool)};
+\node[bx,fill=part] (form) at (0,-5.1) {it flattens above $0$:\\change the tie or the memory\\(G.7--G.9)};
+\node[bx,fill=part] (lim) at (4.7,-3.7) {it stays a power law:\\prove the limit\\(\cref{conj:one})};
+\node[bx,fill=done] (end) at (0,-7.0) {density $\le\frac12$ for every oscillator};
+\draw[arr] (now) -- (fc);
+\draw[arr] (fc) -- (big);
+\draw[arr] (fc) -- (form);
+\draw[arr] (fc) -- (lim);
+\draw[arr] (big) |- (end);
+\draw[arr] (lim) |- (end);
+\draw[arr] (form) -- (end);
+\end{tikzpicture}
+\caption{The proposed order of work. Labels refer to \cref{tab:plan}.}
+\label{fig:tree}
+\end{figure}
+
+\subsection{How to read this note}
+
+\Cref{sec:setting} fixes definitions. \Cref{sec:evidence} reads the evidence of the last two days. \Cref{sec:limit} says
+what more memory converges to. \Cref{sec:rows,sec:strips} answer the question about stochastic methods.
+\Cref{sec:pool,sec:where} are about using memory better, \cref{sec:patterns} about the tie. \Cref{sec:conj,sec:plan} give
+conjectures and the plan. New plan letters are G; A, J, L, P and Z are those of the repository's roadmap.
+
+% =====================================================================
+\section{Setting}\label{sec:setting}
+
+\subsection{Windows, strips and marks}
+
+For a configuration $x$ put $y=F(x)$ and $z=F(y)$. A \emph{window} is a $3\times3$ block of $(x,y)$ in which every cell
+of $y$ is possible given the cells of $x$ shown. There are $94\,592$ of them. The \emph{excess} of a cell is
+$\chi=x+y-1$. Averaged over the generations of an oscillator, density $=\frac12+\frac12\bar\chi$.
+
+A \emph{mark} is a cell with $z\ne x$. Cells without marks nearby look like period two; the repository calls such regions
+the \emph{sea}, and we call them \emph{calm}. A \emph{strip} is three consecutive rows of $(x,y)$ with their marks,
+read column by column. Its \emph{upper} and \emph{lower row pair} share the middle row. The lower pair of one strip is
+the upper pair of the next.
+
+\begin{definition}[tables, vertices, rows]\label{def:prog}
+A \emph{state table} is a deterministic automaton that reads a row pair letter by letter. A letter holds the two cells
+of $x$ and of $y$ in a column, and their marks one column late. A \emph{vertex} $s=(a,b,k,k')$ consists of the last two
+columns of a strip and the states of its two row pairs. A \emph{row} $e:s\to t$ reads one more column. $K$, $V$ and
+$R$ are the numbers of states, vertices and rows. The \emph{plain table of depth $n$} has the last $n$ letters as
+its state.
+\end{definition}
+
+To avoid confusion, a row of cells is always called a row of a strip, a pattern or the plane.
+
+\begin{definition}[certificate]\label{def:cert}
+A \emph{certificate} with constant $\eta$ consists of tables $u=(\varphi,f,\Theta)$ and a potential $h$ on vertices, with
+\begin{equation}\label{eq:row}
+\begin{gathered}
+w_u(e)+h(t)-h(s)\ \le\ \eta\qquad\text{on every row }e:s\to t,\\
+w_u\ =\ \chi+\varphi(\text{upper})-\varphi(\text{lower})+f(x,y,z)+\Theta(x,y)-\Theta(y,z).
+\end{gathered}
+\end{equation}
+Here $\varphi$ is a function of a state and the next letter. $f$ is a function of $3\times3$ blocks of $(x,y,z)$ with
+sum $0$ over the eight images of each block. The \emph{tie} $\Theta$ is a function of windows.
+\end{definition}
+
+\begin{proposition}[soundness; repository, in Lean]\label{prop:sound}
+A certificate on all windows proves density $\le\frac12+\frac\eta2$ for every oscillator.
+\end{proposition}
+
+All terms but $\chi$ telescope: $\varphi$ between neighbouring strips, $h$ along a strip, $f$ over the eight images
+of the plane, and $\Theta$ from one generation to the next.
+
+\subsection{The dual}
+
+For a given state table the least $\eta$ is the largest value of a \emph{fake}. This is a nonnegative weight on rows with
+total $1$, with four properties: inflow equals outflow at each vertex; each (state, letter) has the same weight in upper
+as in lower row pairs; the eight images of a block have the same weight; and $(x,y)$ and $(y,z)$ have the same windows.
+Its value is its mean excess. A fake is a system of random strips that the program cannot tell from a real pattern.
+
+\subsection{Which number is large}
+
+\Cref{tab:sizes} gives the sizes at round 30. The \emph{tables} are what the optimization is really about. The potential
+$h$ is determined by the tables. The rows are determined by the state table.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+object & number & stored today\\
+\midrule
+states $K$ & $471\,660$ & 64 entries each\\
+table entries $d$ & $10.5$~M & card ($\varphi$: $4.2$~M; $f$ and $\Theta$: $6.3$~M)\\
+vertices $V$ & $102.7$~M & main memory, a part on the card\\
+rows $R$ & $2\,547.6$~M & main memory, 5 bytes each (17 at the peak)\\
+rows with a multiplier & $6.2$~M & \\
+\bottomrule
+\end{tabular}
+\caption{Round 30 of the growth loop, from the repository's logs.}
+\label{tab:sizes}
+\end{table}
+
+The largest objects are the two that carry no information of their own. That is why there is hope for memory.
+
+% =====================================================================
+\section{What the last two days show}\label{sec:evidence}
+
+\subsection{Five curves}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\footnotesize]
+\draw[black!12] (0.0,0) -- (0.0,5.972);\node[below] at (0.0,0) {$10^{6}$};
+\draw[black!12] (2.3,0) -- (2.3,5.972);\node[below] at (2.3,0) {$10^{7}$};
+\draw[black!12] (4.6,0) -- (4.6,5.972);\node[below] at (4.6,0) {$10^{8}$};
+\draw[black!12] (6.9,0) -- (6.9,5.972);\node[below] at (6.9,0) {$10^{9}$};
+\draw[black!12] (9.2,0) -- (9.2,5.972);\node[below] at (9.2,0) {$10^{10}$};
+\draw[black!12] (11.5,0) -- (11.5,5.972);\node[below] at (11.5,0) {$10^{11}$};
+\draw[black!12] (0,0.52) -- (11.5,0.52);\node[left] at (0,0.52) {0.0001};
+\draw[black!12] (0,1.761) -- (11.5,1.761);\node[left] at (0,1.761) {0.0003};
+\draw[black!12] (0,3.12) -- (11.5,3.12);\node[left] at (0,3.12) {0.001};
+\draw[black!12] (0,4.361) -- (11.5,4.361);\node[left] at (0,4.361) {0.003};
+\draw[black!12] (0,5.72) -- (11.5,5.72);\node[left] at (0,5.72) {0.01};
+\draw (0,0) rectangle (11.5,5.972);
+\draw[red!75!black,thick] (5.267,5.565) -- (5.461,5.467) -- (5.559,5.367) -- (5.657,5.284) -- (5.754,5.213) -- (5.851,5.15) -- (5.948,5.082) -- (6.045,5.033) -- (6.141,4.976) -- (6.238,4.931) -- (6.275,4.906) -- (6.333,4.865) -- (6.395,4.839) -- (6.403,4.753) -- (6.675,4.664) -- (6.848,4.621) -- (7.006,4.575) -- (7.159,4.547) -- (7.212,4.511) -- (7.376,4.467) -- (7.494,4.427) -- (7.614,4.391) -- (7.724,4.349) -- (7.834,4.303) -- (7.96,4.269);
+\fill[red!75!black] (5.267,5.565) circle (1.1pt);
+\fill[red!75!black] (5.461,5.467) circle (1.1pt);
+\fill[red!75!black] (5.559,5.367) circle (1.1pt);
+\fill[red!75!black] (5.657,5.284) circle (1.1pt);
+\fill[red!75!black] (5.754,5.213) circle (1.1pt);
+\fill[red!75!black] (5.851,5.15) circle (1.1pt);
+\fill[red!75!black] (5.948,5.082) circle (1.1pt);
+\fill[red!75!black] (6.045,5.033) circle (1.1pt);
+\fill[red!75!black] (6.141,4.976) circle (1.1pt);
+\fill[red!75!black] (6.238,4.931) circle (1.1pt);
+\fill[red!75!black] (6.275,4.906) circle (1.1pt);
+\fill[red!75!black] (6.333,4.865) circle (1.1pt);
+\fill[red!75!black] (6.395,4.839) circle (1.1pt);
+\fill[red!75!black] (6.403,4.753) circle (1.1pt);
+\fill[red!75!black] (6.675,4.664) circle (1.1pt);
+\fill[red!75!black] (6.848,4.621) circle (1.1pt);
+\fill[red!75!black] (7.006,4.575) circle (1.1pt);
+\fill[red!75!black] (7.159,4.547) circle (1.1pt);
+\fill[red!75!black] (7.212,4.511) circle (1.1pt);
+\fill[red!75!black] (7.376,4.467) circle (1.1pt);
+\fill[red!75!black] (7.494,4.427) circle (1.1pt);
+\fill[red!75!black] (7.614,4.391) circle (1.1pt);
+\fill[red!75!black] (7.724,4.349) circle (1.1pt);
+\fill[red!75!black] (7.834,4.303) circle (1.1pt);
+\fill[red!75!black] (7.96,4.269) circle (1.1pt);
+\draw[blue!60!black,thick] (1.007,5.645) -- (1.462,5.496) -- (1.885,5.281) -- (2.088,5.196) -- (2.931,4.915) -- (3.585,4.322) -- (3.966,3.958) -- (4.209,3.784) -- (5.069,2.717) -- (5.558,1.303);
+\fill[blue!60!black] (1.007,5.645) circle (1.1pt);
+\fill[blue!60!black] (1.462,5.496) circle (1.1pt);
+\fill[blue!60!black] (1.885,5.281) circle (1.1pt);
+\fill[blue!60!black] (2.088,5.196) circle (1.1pt);
+\fill[blue!60!black] (2.931,4.915) circle (1.1pt);
+\fill[blue!60!black] (3.585,4.322) circle (1.1pt);
+\fill[blue!60!black] (3.966,3.958) circle (1.1pt);
+\fill[blue!60!black] (4.209,3.784) circle (1.1pt);
+\fill[blue!60!black] (5.069,2.717) circle (1.1pt);
+\fill[blue!60!black] (5.558,1.303) circle (1.1pt);
+\draw[orange!85!black,thick] (4.75,4.318) -- (5.109,4.065) -- (5.475,3.83) -- (5.798,3.566);
+\fill[orange!85!black] (4.75,4.318) circle (1.1pt);
+\fill[orange!85!black] (5.109,4.065) circle (1.1pt);
+\fill[orange!85!black] (5.475,3.83) circle (1.1pt);
+\fill[orange!85!black] (5.798,3.566) circle (1.1pt);
+\draw[green!45!black,thick] (2.339,4.96) -- (2.404,4.767) -- (2.49,4.468) -- (2.592,3.903) -- (2.712,3.615) -- (2.8,2.868) -- (2.882,2.337) -- (2.977,0.52);
+\fill[green!45!black] (2.339,4.96) circle (1.1pt);
+\fill[green!45!black] (2.404,4.767) circle (1.1pt);
+\fill[green!45!black] (2.49,4.468) circle (1.1pt);
+\fill[green!45!black] (2.592,3.903) circle (1.1pt);
+\fill[green!45!black] (2.712,3.615) circle (1.1pt);
+\fill[green!45!black] (2.8,2.868) circle (1.1pt);
+\fill[green!45!black] (2.882,2.337) circle (1.1pt);
+\fill[green!45!black] (2.977,0.52) circle (1.1pt);
+\draw[violet,thick] (4.019,3.685) -- (4.232,3.278) -- (4.376,2.868) -- (4.59,1.761);
+\fill[violet] (4.019,3.685) circle (1.1pt);
+\fill[violet] (4.232,3.278) circle (1.1pt);
+\fill[violet] (4.376,2.868) circle (1.1pt);
+\fill[violet] (4.59,1.761) circle (1.1pt);
+\draw[blue!60!black,thick,densely dotted,-{Stealth}] (5.558,1.303) -- (6.317,0.03);
+\draw[green!45!black,thick,densely dotted,-{Stealth}] (2.977,0.52) -- (2.972,0.03);
+\draw[violet,thick,densely dotted,-{Stealth}] (4.59,1.761) -- (5.071,0.03);
+\draw[red!75!black,dashed,thick] (7.96,4.269) -- (11.5,3.108);
+\node[red!75!black,right] at (6.247,5.349) {all $94\,592$ windows};
+\node[blue!60!black,left] at (1.79,4.982) {period two};
+\node[orange!85!black,right] at (5.879,3.484) {calm part of all};
+\node[green!45!black,left] at (2.6,2.936) {$53\,660$ windows};
+\node[violet,align=center] at (3.824,1.642) {$61\,871$\\windows};
+\node[red!75!black,align=center] at (10.362,4.109) {power law\\$R^{-0.29}$};
+\node[below] at (5.697,-0.45) {rows $R$};
+\node[rotate=90] at (-1.15,2.986) {value $\eta$};
+\end{tikzpicture}
+\caption{Value against rows, both on logarithmic scales, from the repository's log. Red: the growth loop on all
+windows, dashed the power law of rounds 25 to 31. Blue: period two alone (two runs joined; rows are also folded by
+the exchange of the generations). Dotted arrows: the size at which $0$ was reached. ``Calm part'': only rows without a
+mark. Most points come from solves stopped at a cap of iterations, so single points are uncertain by a few per cent.}
+\label{fig:curves}
+\end{figure}
+
+\begin{observation}[the curve on all windows is flat, and that is not yet bad news]\label{obs:flat}
+From round 25 to 31 the value falls like $R^{-0.29}$, step by step between $R^{-0.24}$ and $R^{-0.37}$. Five to seven
+points of such a curve do not tell its limit, as the repository notes. But period two looked the same at first. Its
+exponent was about $0.3$ between $2.7$ and $19$~million rows, then $0.6$ to $0.85$ up to $68$~million, then $1.1$ and
+$2.6$. It closed at $558$~million. There the bend began at about one thirtieth of the final size.
+\end{observation}
+
+\begin{observation}[one row in 400]\label{obs:support}
+The share of rows with a multiplier is $0.24\,\%$ on $61\,871$ windows ($4.0\cdot10^8$ rows), $0.26\,\%$ at round 24
+($1.3\cdot10^9$) and $0.24\,\%$ at round 30 ($2.5\cdot10^9$). So the support grows in proportion to the table.
+Methods that touch only the support save a large constant factor. They do not change the exponent.
+\end{observation}
+
+\begin{observation}[it is memory, not the tie]\label{obs:tie}
+With unlimited memory the program bounds a mean over real patterns (\cref{sec:limit}). The repository searched for
+patterns that beat the present tie on 12 tori with $36$ annealing runs. After a correction of the tie by at most
+$0.0066$ none was left. On tori above about $14\times16$ the search is too weak to say much. Without any tie, patterns
+reach $+0.30$. Of the strips of 40 columns drawn from the fake, $87\,\%$ exist in the plane. What does not exist is the
+way they are stacked.
+\end{observation}
+
+\begin{observation}[memory is missing everywhere]\label{obs:mixed}
+Growing only at marks, or only in the calm part, is worse than the mixed rule: $0.00362$ in both cases against $0.00354$
+on fewer rows. About $76\,\%$ of the value at round 22 is present without any mark.
+\end{observation}
+
+\subsection{How many rows will \texorpdfstring{$0$}{0} need?}\label{sec:size}
+
+Nobody knows. Three rough readings of the data give the order of magnitude that a plan has to face.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{By shape.} If the curve bends at one thirtieth of its final size, as for period two, and has not begun to bend, then the final size is
+more than $30\cdot2.9\cdot10^9\approx9\cdot10^{10}$.
+\item \emph{By window sets.} From $53\,660$ to $61\,871$ windows the rows at $0$ grew from $19.6$ to $160$~million, a
+factor $8.2$ for $8\,211$ more windows of period two. Four more such steps cover the rest. If each cost
+the same factor, $0$ would need $7\cdot10^{11}$ rows.
+\item \emph{By the calm part.} At $0$, all rows were $4.0$ times the calm ones on the first set and $6.2$ times on the
+second. The closed period-two table has $2.3\cdot10^9$ calm rows. This gives $10^{10}$ if the ratio stays where it is.
+\end{enumerate}
+
+So we plan for $10^{10}$ to $10^{12}$ rows. The next cluster unit (\code{296}) stops at $6\cdot10^9$, and by its own
+forecast gives $0.0022$. \Cref{tab:ladder} shows what $10^{11}$ rows would cost in each way of storing them.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.40\linewidth}rr>{\raggedright\arraybackslash}p{0.19\linewidth}@{}}
+\toprule
+stored & main memory & card & purpose\\
+\midrule
+17 bytes a row; nearly tight rows on the card & 1\,700 GB & 440 GB & today's loop\\
+\addlinespace
+vertices, rows regenerated (Z.1, Z.2) & 80 GB & 210--440 GB & exact solve\\
+\addlinespace
+fine vertices only where rows are nearly tight (\cref{sec:pool}) & 5--15 GB & 210--440 GB & exact solve, check, Lean\\
+\addlinespace
+\textbf{tables and visited vertices} (\cref{sec:strips}) & --- & \textbf{about 7 GB} & forecast, choice of memory\\
+\bottomrule
+\end{tabular}
+\caption{Estimated memory for a table with $10^{11}$ rows. The assumptions are in \cref{sec:estimates}. Estimates, not
+measurements.}
+\label{tab:ladder}
+\end{table}
+
+The third line helps the main memory, the exact check and Lean, but not the card, because the nearly tight rows are what
+the card must hold. Several cards, or a sharper choice of these rows, would be needed there. Only the last line makes
+$10^{11}$ rows a problem for a small card, and it gives no certificate. That is the division of labour we propose.
+
+% =====================================================================
+\section{What more memory converges to}\label{sec:limit}
+
+\subsection{One generation is enough}
+
+For a tie $\Theta$ and a configuration $x$ let
+\begin{equation}\label{eq:g}
+g_\Theta(x)=x+F(x)-1+\Theta\big(x,F(x)\big)-\Theta\big(F(x),F(F(x))\big)
+\end{equation}
+at each cell, with $\Theta$ read on the $3\times3$ block around it. Let $\vinf(\Theta)$ be the largest mean of $g_\Theta$
+over translation-invariant random configurations. Write $\osc\Theta$ for the difference between the largest and the smallest
+value of $\Theta$. The repository argues that $\vinf(\Theta)$ is what the program converges to when its memory grows,
+for a fixed tie. Note that $x$ is \emph{any} configuration here, not an oscillator. We make this precise in two ways.
+
+\begin{theorem}[more memory converges, with a rate; proved here]\label{thm:rate}
+Let $v_n(\Theta)$ be the least $\eta$ for the plain table of depth $n$ and the fixed tie $\Theta$. Then
+\[
+\vinf(\Theta)\ \le\ v_n(\Theta)\ \le\ \vinf(\Theta)+\frac{12\,(1+\osc\Theta)}{n+1}.
+\]
+The upper bound also holds for every table whose states know at least the last $n$ letters.
+\end{theorem}
+
+The idea is simple. In a fake for depth $n$, the upper and the lower row pair have the same law on $n+1$ columns. So pieces
+of $n+1$ columns can be stacked, each drawn given the one above. This gives a tower that obeys the rule of Life except
+near its two edges. Towers side by side fill the plane. Only six columns in $n+1$ are spoiled.
+
+The rate $1/n$ is slow, since the number of rows grows exponentially in $n$. It is a guarantee, not a description. The
+second theorem describes what is missing. It uses Ornstein's distance between stationary processes: $\dbar(P,Q)$ is the
+least probability that two letters at the same place differ, over all stationary ways of running $P$ and $Q$
+together~\cite{Ornstein}.
+
+\begin{theorem}[the value is at most the mismatch; proved here]\label{thm:mismatch}
+Take any state table, a tie $\Theta$, and a fake with mean $v$ of $\chi+\Theta(x,y)-\Theta(y,z)$. Let $P$ and $Q$ be the
+laws of its upper and lower row pair as infinite words. Then
+\[
+v\ \le\ \vinf(\Theta)+84\,(1+\osc\Theta)\ \dbar(P,Q).
+\]
+\end{theorem}
+
+So memory has one purpose: to make the strips' upper and lower row pairs agree as whole words. If $\vinf(\Theta)=0$, a value
+of $0.0028$ means that the two laws still differ in at least one column in $30\,000\,(1+\osc\Theta)$. The proof is
+constructive. It stacks strips with as few mismatches as possible and reads off a real pattern. We return to it in
+\cref{sec:stack}.
+
+\subsection{Values that tend to zero are enough}
+
+\begin{corollary}\label{cor:limit}
+\begin{enumerate}[label=(\roman*)]
+\item If certificates exist with $\eta$ arbitrarily close to $0$, the density conjecture holds.
+\item The program with three generations reaches values arbitrarily close to $0$, as its tables grow, if and only if
+$\inf_\Theta\vinf(\Theta)=0$.
+\item If $\vinf(\Theta)=0$ for a single $\Theta$, the conjecture holds, and no state table is needed to say so.
+\end{enumerate}
+\end{corollary}
+
+Part (i) is immediate from \cref{prop:sound}, yet it changes the target. A certificate with exactly $\eta=0$ is one way to
+finish. A proof that the values tend to $0$ is another, and it could come from an argument about \cref{eq:g} alone. This
+is a statement about one configuration and its next two generations, with no period in it.
+
+\begin{remark}[every orbit, not only oscillators; proved here]\label{rem:orbits}
+The tie telescopes along any orbit. Let $\eta$ be the constant of a certificate on all windows, with tie $\Theta$. For
+every configuration $x_0$ and every $T\ge1$, the upper density of $x_0,F(x_0),\dots,F^T(x_0)$ over large squares, averaged
+over these generations with half weight on the first and the last, is at most $\frac12+\frac\eta2+\frac{\osc\Theta}{2T}$. By the present
+certificate, the long-time average density of \emph{every} pattern in Life is at most $0.501534157$.
+\end{remark}
+
+\subsection{Where the exponent comes from}\label{sec:exponent}
+
+Suppose that at depth $n$ the excess value falls like $e^{-\gamma n}$, while the rows grow like $e^{Hn}$. Then the value
+falls like $R^{-\gamma/H}$. A power law is thus what one expects if the mismatch decays exponentially with memory. The
+measured exponent $0.29$ is a ratio of two rates, and there are two ways to improve it: forget faster, or multiply fewer
+rows per letter. \Cref{thm:rate} alone gives only $v_n-\vinf=O(1/\log R)$.
+
+The rows count \emph{pairs} of states that can occur together. At round 30 there are $218$ vertices for each
+state. So $H$ is governed by how many pasts two neighbouring row pairs can have jointly, not by the states
+themselves. This is why saving states helps less than one hopes, and why it matters that only pairs that carry weight be
+treated finely (\cref{sec:pool}).
+
+A closing at finite $R$, as in \cref{fig:curves}, is a departure from the power law. It happens when every remaining
+fake is excluded at once. We know no theorem that predicts it. In statistical mechanics the analogous limits can
+behave badly in two dimensions: there are finite-range models whose low-temperature states do not
+converge~\cite{Barbieri}. So the forecast in \cref{sec:strips} is needed.
+
+% =====================================================================
+\section{Mini-batches of rows}\label{sec:rows}
+
+Stochastic gradient descent replaces a sum over all terms by a sum over a random batch~\cite{Nemirovski}. The literal
+translation takes a random batch of rows, measures how far they are violated, and corrects the unknowns. The unknowns
+would be stored and the rows regenerated. We see three obstacles.
+
+\subsection{Most rows are silent}
+
+\begin{proposition}[proved here]\label{prop:silent}
+Let $f$ be a fake with total $1$ on $R$ rows. Suppose the columns of the program restricted to a row have the same norm
+for all rows. Estimate the balance $\sum_ef_ea_e$ from $B$ rows, drawn either uniformly and weighted by
+$Rf_e$, or with probabilities $f_e$. The ratio of the second moments is $R\sum_ef_e^2$. This is at least $R$ divided by
+the number of rows with $f_e>0$.
+\end{proposition}
+
+At round 30 the ratio is at least $2\,547.6/6.2\approx410$. A uniform batch needs $410$ times as many rows for the same
+noise. Drawing rows with probabilities $f_e$ would be ideal, and that is what \cref{sec:strips} does without a list.
+
+\subsection{Most rows is not enough}
+
+A certificate needs every row. One violated row can close a cycle that gains. The theory of random constraints speaks
+about something else. If $N$ rows are drawn at random and the program is solved on them, the expected share of violated rows is at most
+$n/(N+1)$, where $n$ is the number of unknowns~\cite{CampiGaratti}. Here the potentials are unknowns, so
+$n\ge1.0\cdot10^8$. Even with $N=2.9\cdot10^8$ rows, all the card can hold, the guarantee is a share of $36\,\%$. For large
+decision problems de Farias and Van Roy showed that the sample can be independent of the number of
+constraints~\cite{deFarias}, but the error is an average, not a maximum, and the ideal sampling
+law presupposes the solution. Clarkson's algorithm does give exact optima from random samples plus the violated
+constraints~\cite{Clarkson}. Its samples have about $n^2$ constraints, which is meant for small $n$.
+
+\subsection{Cheaper iterations would gain a factor of three at most}
+
+The best randomized solvers keep full gradients at rare anchor points and sample the differences. For matrix games
+this improves the arithmetic of exact methods by a factor $\sqrt{N_1/N_2}$, where $N_1$ is the number of nonzero entries
+and $N_2$ the larger dimension~\cite{Carmon}. For linear programs there is a restarted version with linear
+convergence~\cite{LuYangStoch}. Our rows have eight nonzero entries, so the factor is
+$\sqrt8\approx3$. And the anchor has to be stored, so no memory is saved. For average-reward decision
+problems, which our program resembles for fixed tables, a stochastic method needs on the order of $\tau^2R/\epsilon^2$ samples,
+with $\tau$ the mixing time~\cite{JinSidford}. With $R=2.5\cdot10^9$ and $\epsilon=10^{-4}$ that is more than $10^{17}\tau^2$.
+
+\subsection{What survives}
+
+The solver of 28 December (P.7) keeps all rows in main memory and moves the nearly tight ones to the card. It is a
+mini-batch method in which the batch is chosen by slack instead of chance, and all rows are looked at now and then. In
+view of \cref{prop:silent} this is the right choice. Two things are worth doing with it.
+
+\begin{itemize}
+\item \emph{Regenerate the rows} (Z.1, Z.2 of [AP], not started). Main memory is now the limit, and the rows fill it.
+A look at all rows happens a few times in a solve, so slower rows cost little. The vertices of $10^{11}$ rows fit in 80~GB.
+\item \emph{Choose the batch by a bound, not by a threshold.} \Cref{prop:screen} below says how much weight the
+rows beyond a given slack can carry.
+\end{itemize}
+
+% =====================================================================
+\section{Mini-batches of strips}\label{sec:strips}
+
+\subsection{The smoothed objective}
+
+Fix a state table. For tables $u$ the least $\eta$ is the largest mean of $w_u$ over a cycle, $\eta(u)$. It is convex and
+piecewise linear. [AP] replaced the maximum by a spectral radius at a \emph{temperature} $\varepsilon>0$:
+\[
+P_\varepsilon(u)=\varepsilon\log\rho(L_u),\qquad L_u(s,t)=\sum_{e:s\to t}e^{w_u(e)/\varepsilon}.
+\]
+We recall what is needed~\AP{6.2}. $P_\varepsilon$ is convex, and $\eta(u)\le P_\varepsilon(u)\le\eta(u)+\varepsilon\log D$,
+where $D$ is the largest number of rows leaving a vertex. Its gradient is the mean of a row's reading under a
+stationary Markov chain on the vertices, the \emph{Gibbs strip}. With the positive right eigenvector $r$ of $L_u$, this chain takes the
+row $e:s\to t$ with probability $e^{w_u(e)/\varepsilon}r(t)/(\rho\,r(s))$.
+
+Write $w_u(e)=\chi(e)+\langle u,g(e)\rangle$. The vector $g(e)$ has at most $m=5$ entries $\pm1$: plus one at the entry of
+$\varphi$ that the upper pair reads, minus one at the one the lower pair reads, one for the block, two for the tie. So
+\begin{equation}\label{eq:grad}
+\nabla P_\varepsilon(u)=\E\,g(e),\qquad e\text{ a row of the Gibbs strip.}
+\end{equation}
+
+In words: run random strips. Each time an upper row pair reads an entry of $\varphi$, lower this entry a little. Each time a
+lower row pair reads it, raise it. Do the same for blocks and ties. When upper and lower pairs, the eight images, and the
+two generations are all read equally often, stop. This is stochastic gradient descent, and the mini-batch is a set of
+strips. In machine learning the same scheme trains energy-based models, with the random walkers kept from
+one step to the next~\cite{Tieleman}.
+
+\subsection{How many samples}
+
+\begin{theorem}[the cost does not depend on the number of rows; proved here]\label{thm:sgd}
+Let $u\in\R^d$ and let $u^*$ minimize $P_\varepsilon$. Let $p_i>0$ be weights such that a row of the Gibbs strip reads
+entry $i$ at most $p_i$ times on average, for every $u$. Put $\|v\|_p^2=\sum_ip_iv_i^2$. Suppose that for every $u$ and $v$ the
+sum of $\langle v,g\rangle$ along $\ell$ steps of the Gibbs strip has variance at most
+$\tau\,\ell\;\E\langle v,g\rangle^2(1+o(1))$. Run
+\[
+u_{j+1}=u_j-\gamma\,p^{-1}\cdot\tfrac1B\textstyle\sum_{b=1}^Bg(e_{j,b}),\qquad j<T,
+\]
+with independent rows $e_{j,b}$ of the Gibbs strip at $u_j$ and $0<\gamma\le\varepsilon/(2m\tau)$. Then the average $\bar u$ of
+$u_0,\dots,u_{T-1}$ satisfies
+\[
+\E\,P_\varepsilon(\bar u)-P_\varepsilon(u^*)\ \le\ \frac{\|u_0-u^*\|_p^2}{\gamma T}+\frac{\gamma\,m\,d}{B}.
+\]
+With the best step the right side is $2\|u_0-u^*\|_p\sqrt{md/M}$, where $M=BT$ is the number of rows drawn, provided
+$T\ge4m\tau^2\|u_0-u^*\|_p^2B/(\varepsilon^2d)$.
+\end{theorem}
+
+Neither $R$ nor $V$ appears. What counts is the number $d$ of table entries, the distance to travel, and the correlation
+length $\tau$ of the strips. Division by $p$ matters: entries that are rarely read must move as fast as the others.
+
+\paragraph{Numbers.} At round 30, $d=1.05\cdot10^7$. If typical entries move by $0.005$, then $\|u_0-u^*\|_p^2\approx1.3\cdot10^{-4}$.
+An error of $3\cdot10^{-4}$ needs $M\approx3\cdot10^{11}$ columns, and $10^{-4}$ needs $2.6\cdot10^{12}$. We guess that a V100
+advances one to two times $10^8$ walkers by a column in a second (\cref{sec:estimates}). That is half an hour to an hour for the
+first and four to seven hours for the second. The deterministic solver took 22 minutes for round 30 at higher accuracy. So sampling is
+\emph{slower where rows fit}. Its advantage begins where they do not.
+
+\subsection{Sampling without a list of vertices}
+
+The chain needs the eigenvector $r$, which has an entry for each vertex. An approximation is enough, and it is an
+importance function.
+
+\begin{proposition}[a bracket from any importance function; proved here]\label{prop:bracket}
+Let $\hat h$ be any function on vertices. Put $Z(s)=\sum_{e:s\to t}\exp\big((w_u(e)+\hat h(t)-\hat h(s))/\varepsilon\big)$ and
+let $\hat\kappa$ be the chain that takes the row $e:s\to t$ with probability proportional to its term. For every stationary law
+$\pi$ of $\hat\kappa$,
+\[
+\varepsilon\,\E_\pi\log Z\ \le\ P_\varepsilon(u)\ \le\ \varepsilon\max_s\log Z(s).
+\]
+Both are equalities if $\hat h=\varepsilon\log r$ up to a constant. A walk of $\hat\kappa$ through $s_0,s_1,\dots,s_\ell$ has weight
+$\prod_{i<\ell}Z(s_i)$ relative to the Gibbs strip, up to a factor that depends on its two ends only.
+\end{proposition}
+
+The left side is an average that a simulation can measure. The gap to the growth rate of the weights shows how good
+$\hat h$ is. Uneven weights are repaired by cloning walkers of high weight and dropping the others. This is a standard method for
+rare events~\cite{Giardina,Grassberger}. One warning: right after cloning, the walkers follow the law of a strip's \emph{end}. The
+gradient needs the law of its \emph{middle}. So readings must be counted some hundred columns late, along the
+ancestors of the present walkers.
+
+\subsection{The difficulty is the temperature}\label{sec:temp}
+
+Weights are $e^{w/\varepsilon}$. To resolve a value of $0.003$ the temperature must be about $10^{-3}$. Then an error of
+$0.005$ in $\hat h$ changes a weight by a factor $e^5$. The number of samples that reweighting needs grows exponentially with the
+relative entropy~\cite{ChatterjeeDiaconis}. If the errors of $\hat h$ fluctuate by $\delta$ from column to column and persist for $\tau$ columns,
+cloning copes only if $\delta$ is at most between $\varepsilon/\sqrt\tau$ and $\varepsilon/\tau$. For $\tau=100$ that is $10^{-4}$ to
+$10^{-5}$. A potential taken over from a smaller table is not that good.
+
+So $\hat h$ must be corrected, but only where walkers go. This is \emph{real-time dynamic programming}: a value table is
+updated along simulated walks, and states that good walks never visit are never stored~\cite{Barto}. Each time a walker leaves $s$,
+\begin{equation}\label{eq:rtdp}
+\hat h(s)\ \leftarrow\ \hat h(s)+\varepsilon\log Z(s)-\hat P ,
+\end{equation}
+where $\hat P$ is the running estimate of $P_\varepsilon$. A hash table keeps the correction for visited vertices. All others take $\hat h$ from the smaller table. By
+\cref{obs:support} the visited vertices are a few per cent of all.
+
+\begin{proposition}[what lies beyond a slack; proved here]\label{prop:screen}
+In the Gibbs strip, let the slack of a row be $P_\varepsilon(u)+h(s)-h(t)-w_u(e)\ge0$ with $h=\varepsilon\log r$. All rows with slack at least
+$\sigma$ together carry at most the weight $D\,e^{-\sigma/\varepsilon}$.
+\end{proposition}
+
+At $\varepsilon=10^{-3}$, and even with $D=512$, rows with slack above $0.02$ carry about $10^{-6}$ in all. In the solver's
+potential for round 30 they are $93\,\%$ of the rows.
+
+\subsection{The procedure}
+
+\begin{algorithm}[strip descent over a table that is too large to store]\label{alg:strip}
+\emph{Input:} a solved table $\Sk_0$ with tables $u_0$ and potential $h_0$, and a refinement $\Sk_1$ with 10 to 100 times the
+rows.
+\begin{enumerate}[itemsep=1pt]
+\item Start $10^6$ to $10^7$ walkers, drawn from the fake of $\Sk_0$. Each stores its two last columns and its states in $\Sk_1$, from
+which the states in $\Sk_0$ follow. Set $u=u_0$ and $\hat h=h_0$, both read through $\Sk_0$.
+\item Advance all walkers by one column with $\hat\kappa$. The rows out of a vertex are generated from the state table. Apply
+\cref{eq:rtdp}, multiply weights by $Z$, and clone when the weights are uneven.
+\item Count readings along the lines of ancestors. Every few columns take the step of \cref{thm:sgd}, divided by the running
+frequencies.
+\item Lower $\varepsilon$ in stages from about $10^{-2}$ to $10^{-3}$. Average $u$ over the last half of each stage.
+\item Freeze the averaged $u$. Measure the growth rate and the bracket of \cref{prop:bracket} with fresh walkers.
+\end{enumerate}
+\emph{Output:} an estimate of $P_\varepsilon(\bar u)$, which is above the value of $\Sk_1$ up to noise, and the frequencies of all contexts.
+\end{algorithm}
+
+The start is favourable. As long as $u=u_0$, the weights depend on $\Sk_0$ only and $h_0$ is nearly exact, so the walkers show at once which finer
+contexts are read unequally from above and below. The descent then corrects a known solution. In simulation this is the
+idea of multilevel methods: compute the coarse part exactly and sample the difference~\cite{Giles}.
+
+\subsection{What it would be used for}
+
+\begin{enumerate}[label=(\alph*)]
+\item \emph{A forecast.} The value at $10^{10}$, $10^{11}$ and $10^{12}$ rows, without building these tables. It has to pass a blind test
+first: start from round 20 ($6\cdot10^8$ rows) and predict round 30 ($2.5\cdot10^9$ rows, value $0.0028$--$0.0029$).
+\item \emph{Choosing memory} several letters deep at once (\cref{sec:where}).
+\item \emph{A warm start} for the exact solver on the final table.
+\end{enumerate}
+
+It is not a way to finish. Its answer is noisy, it is taken at positive temperature, and it says nothing certain about vertices that no walker
+visited. The certificate comes from the exact solver, integers, and the checker.
+
+% =====================================================================
+\section{Pooled vertices}\label{sec:pool}
+
+\subsection{Potentials may be coarser than tables}
+
+Sampled strips store only what they visit. Can a \emph{certificate} do something similar? It can, if the unvisited
+part is covered by a bound. The tables $\varphi$ must be fine, since the tie between upper and lower pairs is what memory is
+for. The potential $h$ has no such duty. It may be constant on groups of vertices.
+
+\begin{proposition}[pooling is sound; proved here]\label{prop:pool}
+Let $\mathcal C$ be a partition of the vertices of a table into cells. For cells $C,C'$ let $\hat w(C,C')$ be the largest
+$w_u(e)$ over the rows $e$ from $C$ to $C'$. If $\hat h$ is a function on cells with
+\[
+\hat w(C,C')+\hat h(C')-\hat h(C)\le\eta\qquad\text{for all }C,C'\text{ joined by a row,}
+\]
+then $u$ and $h(s)=\hat h(\text{cell of }s)$ form a certificate with constant $\eta$ on the full table.
+\end{proposition}
+
+The proof is one line, and the certificate is one in the sense of \cref{def:cert}, so the soundness theorems in Lean apply. In
+practice let $\Sk_1$ refine $\Sk_0$. A cell is either a single vertex over $\Sk_1$ or the set of all vertices over one vertex
+of $\Sk_0$. For each state $k_0$ of $\Sk_0$ and each letter one stores the largest and the smallest $\varphi$ among the refinements of
+$k_0$. Two look-ups then give an upper bound for $\hat w$, which serves as well, and the fine rows inside a cell are never
+listed.
+
+\begin{proposition}[when pooling costs nothing; proved here]\label{prop:poolloss}
+Let $(u,h)$ be a certificate with constant $\eta$ and let $\mathcal C$ be a partition. For each pair $(C,C')$ joined by a row let
+$e$ be a row from $C$ to $C'$ with the largest $w_u$, let $\sigma(C,C')$ be its slack, and let $\osc_{C'}h$ be the oscillation of $h$
+over $C'$. Then the tables $u$ have a pooled certificate with constant
+\[
+\eta+\max_{(C,C')}\big(\osc_{C'}h-\sigma(C,C')\big)_+ .
+\]
+\end{proposition}
+
+So a cell may be pooled if the heaviest rows entering it have slack at least the oscillation of $h$ inside. This can be
+read off a solved table in one pass, without a linear program. It is the same kind of argument as \emph{safe screening} in
+sparse regression, where features are discarded with a guarantee~\cite{ElGhaoui}. Dynamic programming knows
+the idea as adaptive aggregation~\cite{BertsekasCastanon}.
+
+\subsection{What to expect}
+
+At round 30, $5.3\,\%$ of the rows have slack below $0.01$ and $13.6\,\%$ below $0.05$. The tables of successive
+rounds differ by $0.001$ to $0.01$. So we expect that one row in $7$ to $20$ must be fine. That would be a factor of 7
+to 20 for main memory, for the exact stage and for the check. By \cref{obs:support} the factor should stay the same as the table grows.
+It lowers the curve of \cref{fig:curves} by a shift, not by a steeper slope.
+
+For Lean the factor is needed. The repository estimates $290$ core-hours for the certificate of round 20, which has
+$6.6\cdot10^8$ steps there. At that rate $10^{11}$ rows would take $4\cdot10^4$ core-hours.
+
+\subsection{How this differs from what was tried}
+
+The roadmap lists three stopped lines that sound alike.
+\begin{itemize}
+\item \emph{Bounds in place of ties for states with short memory.} There $\varphi$ lost its tie for some states, with all partners.
+The fake moved there. Here every tie is kept. Only $h$ is coarse, and only where there is slack.
+\item \emph{Fine memory on one row pair and coarse on the other}, for all vertices alike. Here the choice depends on the pair.
+\item \emph{Merging states} (in the loop). It merges a state with all its partners, and $\varphi$ with it. Pooling merges
+vertices and leaves $\varphi$ alone. The two can be combined.
+\end{itemize}
+
+One danger is common to all three. When the program is solved again after pooling, the fake looks for the weak rows. The
+bound of \cref{prop:poolloss} holds for the old point, not for a better one. So pooling has to be repeated during the solve,
+and cells in which weight appears have to be opened.
+
+\begin{algorithm}[growth with pooled vertices]\label{alg:pool}
+Start from a solved table of the loop.
+\begin{enumerate}[itemsep=1pt]
+\item Solve on the present table. Compute slacks, and for each cell the bound of \cref{prop:poolloss}.
+\item Split states as in the loop. List fine vertices only above cells that fail the bound with a margin of $2$ to $4$ times
+the expected change of the tables. All other cells stay as they are.
+\item Solve on the mixed graph, with regenerated rows. After each stretch, open every cell whose rows received multipliers.
+\item Stop when no cell opens. The point is a certificate for the full fine table.
+\end{enumerate}
+\end{algorithm}
+
+% =====================================================================
+\section{Where to put memory}\label{sec:where}
+
+\subsection{Split by gain, not by mass}
+
+The loop splits a state if one more letter shows a disagreement between upper and lower readings. It ranks states by the
+separated mass for each added row. Let $p^+$ and $p^-$ be the frequencies with which upper and lower pairs read a new
+entry. The separated mass is $|p^+-p^-|$. What the split is worth is another quantity: how much $P_\varepsilon$ falls when the new
+entry of $\varphi$ may be chosen freely.
+
+\begin{observation}[a formula for the gain; heuristic]\label{obs:gain}
+Suppose readings of the entry are rare and nearly independent. Changing its $\varphi$ by $-t$ changes $P_\varepsilon$ by about
+$\varepsilon\big(p^+(e^{-t/\varepsilon}-1)+p^-(e^{t/\varepsilon}-1)\big)$. The minimum over $t$ is
+\begin{equation}\label{eq:gain}
+-\varepsilon\big(\sqrt{p^+}-\sqrt{p^-}\big)^2 .
+\end{equation}
+\end{observation}
+
+This is $\varepsilon$ times a squared Hellinger distance. For small disagreements it is about $\frac\varepsilon2$ times the separated mass
+times the \emph{relative} disagreement $|p^+-p^-|/(p^++p^-)$. So a split that separates $4\,\%$ of a large mass is worth far less
+than one that separates $28\,\%$ of a small one, at equal separated mass: by a factor of about 7. These are the average shares
+in the calm part and next to a mark. On six small random graphs, unrelated to Life, the formula was within a factor of two of the exact gain
+(\cref{sec:prov}). Choosing features by their approximate gain is standard in the theory of random fields~\cite{DellaPietra}.
+
+The repository's test of 29 December is a warning. Splitting \emph{only} next to marks was slightly worse than the mixed
+rule. Formula \cref{eq:gain} is different, since it ranks all splits by one measure, but the difference may be small. The
+test costs one round (G.7).
+
+\subsection{Several letters at once}
+
+One round adds one letter. If a disagreement shows only three letters further back, the loop needs three rounds to find
+it, and sees no reward on the way. Sampled strips have no such limit. From $10^{10}$ columns one can count words of any
+length and grow a \emph{context tree}: a context is extended while the gain of its extensions exceeds a price for each added
+row. Learning automata with variable memory in this way is well understood~\cite{Ron}. The number of rows a context adds
+is the number of partners it meets, which the same sample estimates.
+
+\subsection{Distil}
+
+A table found this way can be large. After descent on it (\cref{alg:strip}), most of its entries will hardly differ from
+their parents. Merging them again leaves a smaller table with nearly the same value. The loop merges already, by the same cost
+estimate. The new point is the order: go deep first, where no rows need to be stored, then reduce until the
+exact solver can hold the result. If memory is being wasted on the wrong contexts, this would show as a better exponent.
+
+% =====================================================================
+\section{Mini-batches of patterns}\label{sec:patterns}
+
+\subsection{The simplest tie}
+
+By \cref{cor:limit} everything rests on one function $\Theta$ on $94\,592$ windows, about $12\,000$ up to symmetry. It works like a
+potential energy. The inequality $\vinf(\Theta)\le0$ says: whenever the density of two successive generations averages more than
+$\frac12$, the mean of $\Theta$ must rise from this step to the next. Since $\Theta$ is bounded, it cannot rise forever.
+
+The present $\Theta$ comes out of the solver. The log records no search for a simple one. That search is a small stochastic
+optimization problem. It has $12\,000$ unknowns and one constraint for each pattern, and the batches are patterns
+found by annealing. The repository already runs this in turns (A.5) to test a given tie. We propose to turn it
+into a design tool.
+
+\begin{algorithm}[sparse ties from patterns]\label{alg:tie}
+Alternate between a small linear program and a search.
+\begin{enumerate}[itemsep=1pt]
+\item Keep a list of patterns $x^1,\dots,x^N$ on tori. Start from those already found.
+\item Solve the small linear program: minimize the sum of $|\Theta|$ over classes of windows, subject to mean
+$g_\Theta(x^i)\le0$ for all $i$.
+\item Anneal for patterns with positive mean of $g_\Theta$. Add those found and repeat.
+\item When none is found, coarsen: ask that $\Theta$ depend only on a few features, such as the two centre cells and the numbers of live
+neighbours. Repeat until no such $\Theta$ survives.
+\end{enumerate}
+\end{algorithm}
+
+The memory is negligible and each step takes minutes. A tie with, say, 20 values would be worth much. The strips could be
+run with it, as a test with the loop at a fixed size. It might also show \emph{why} two dense generations must be paid for, and suggest a
+proof of the inequality by hand or by local discharging. Passing the test on tori proves nothing. Failing it with every sparse tie would
+tell us that the mechanism is complicated.
+
+\subsection{From strips to patterns}\label{sec:stack}
+
+Annealing from random starts is blind on large tori: on $18\times18$ only $1$ run in $30\,720$ came back to the best value, on
+$20\times20$ none. \Cref{thm:mismatch} suggests a better start: \emph{stack the strips of the fake}.
+
+\begin{algorithm}[stacked starts]\label{alg:stack}
+Build a torus of size $n\times n$ from the multipliers of a solved table.
+\begin{enumerate}[itemsep=1pt]
+\item Draw a strip of $n$ columns from the multipliers.
+\item Draw a second one whose upper row pair agrees with the lower pair of the first in as many columns as possible. Do this by
+dynamic programming over $10^3$ to $10^4$ sampled strips, or exactly over the table.
+\item Repeat for $n$ strips. Read off the middle rows, close the torus, and anneal from there at low temperature.
+\end{enumerate}
+\end{algorithm}
+
+Two numbers come out. The share of mismatched columns bounds $\dbar$ from above, so \cref{thm:mismatch} can be tested and the
+quantity followed from round to round. And the annealer starts from patterns that look locally like the fake, on tori of
+$40\times40$ or more. If the tie or its $3\times3$ blocks are at fault, the culprit is most likely to be found there. If the mean always
+returns to $0$, that is much stronger evidence for \cref{conj:one} than we have now.
+
+% =====================================================================
+\section{Conjectures and questions}\label{sec:conj}
+
+\begin{conjecture}[one-generation inequality]\label{conj:one}
+There is a function $\Theta$ on windows such that for every configuration $x$ the upper mean over large squares of
+\[
+x+F(x)-1+\Theta\big(x,F(x)\big)-\Theta\big(F(x),F(F(x))\big)
+\]
+is at most $0$.
+\end{conjecture}
+
+It implies the density conjecture, and the statement of \cref{rem:orbits} with $\eta=0$ for every orbit. It is stronger than both, since
+$\Theta$ is limited to $3\times3$ blocks. The evidence is \cref{obs:tie}. It would be refuted by a translation-invariant random configuration $x$ for which
+$(x,F(x))$ and $(F(x),F(F(x)))$ show the same windows equally often and the mean of $x+F(x)$ exceeds $1$.
+
+\begin{conjecture}[finite closing]\label{conj:finite}
+Some finite state table has a certificate with $\eta=0$ on all $94\,592$ windows.
+\end{conjecture}
+
+It implies \cref{conj:one}. Period two and the sets of $53\,660$ and $61\,871$ windows are the evidence. We estimate $10^{10}$ to
+$10^{12}$ rows with the present kind of table, with little confidence (\cref{sec:size}).
+
+\begin{question}\label{q:exp}
+For a tie with $\vinf(\Theta)=0$, does $v_n(\Theta)$ fall exponentially in the depth $n$? \Cref{thm:rate} gives $1/n$. The power
+laws of \cref{fig:curves} suggest an exponential.
+\end{question}
+
+\begin{question}\label{q:gap}
+Is there $\beta>0$ such that the mean of \cref{eq:g} is at most $-\beta$ times the frequency of marks, for a suitable $\Theta$? This is
+the inequality of [AP, Conjecture~5.5], now for one configuration. The repository's search gives $\beta\le\frac16$. Since the calm part closes by
+the period-two theorem, a positive $\beta$ would make finite closing plausible.
+\end{question}
+
+% =====================================================================
+\section{Plan}\label{sec:plan}
+
+\subsection{Steps, tests and stop rules}
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.07\linewidth}>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}
+\caption{The plan. Baselines are values in the repository.}\label{tab:plan}\\
+\toprule
+step & what & go on if / stop if\\
+\midrule
+\endfirsthead
+\toprule
+step & what & go on if / stop if\\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{3}{@{}l}{\emph{First: measurements on stored tables, hours each}}\\
+\addlinespace
+\textbf{G.1} & Which vertices matter: by value iteration forwards and backwards from the support, the least total slack of a
+detour through each vertex. Rounds 20, 25, 30 & counts below $10^{-3}$, $10^{-2}$, $5\cdot10^{-2}$ as shares of $V$. A share that falls with $R$ would be
+better than \cref{obs:support}\\
+\addlinespace
+\textbf{G.2} & Pooling without a solve: the bound of \cref{prop:poolloss} on the closed table of $53\,660$ windows ($19.6$~M rows), cells
+over the table of an earlier round & go if the loss is $\le10^{-5}$ with at most a fifth of the rows. Stop pooling if it needs more than half\\
+\addlinespace
+\textbf{G.7} & One round from round 22 with splits ranked by \cref{eq:gain}, at $1.30\cdot10^9$ rows & adopt if below $0.00347$ (baseline $0.00354$, less
+$2\,\%$)\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Second: strips, days}}\\
+\addlinespace
+\textbf{G.4} & Strip sampler with a given potential. Test the bracket and the gradient against exact flows on $53\,660$ windows, at
+$\varepsilon=10^{-2},3\cdot10^{-3},10^{-3}$ & growth rate within $10^{-4}$ of the exact $P_\varepsilon$; readings unbiased within noise\\
+\addlinespace
+\textbf{G.5} & Blind test: \cref{alg:strip} from round 20 over the table of round 30, no rows stored & go if the predicted fall is right within a quarter
+($0.0042\to0.0029$). Stop the line if the walkers degenerate at $\varepsilon\ge3\cdot10^{-3}$ even with corrected $\hat h$\\
+\addlinespace
+\textbf{G.6} & Forecast at about $10^{10}$, $10^{11}$, $10^{12}$ rows & decides between the three branches of \cref{fig:tree}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Third: capacity, if G.6 shows a bend}}\\
+\addlinespace
+\textbf{Z.1, Z.2} & Regenerate rows, in main memory and on the card~\AP{Sect.\ 6} & a look at all rows at most 6 times slower than now\\
+\addlinespace
+\textbf{G.3} & Growth with pooled vertices (\cref{alg:pool}) & reproduce round 30 ($0.00285$) with at most $5\cdot10^8$ stored rows\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{In parallel: the tie, small jobs}}\\
+\addlinespace
+\textbf{G.8} & Sparse ties (\cref{alg:tie}) & a tie with at most 100 values that no pattern beats on the 12 tori; then run it in the loop at $2\cdot10^8$ rows
+and compare\\
+\addlinespace
+\textbf{G.9} & Stacked starts (\cref{alg:stack}) on $24\times24$ to $40\times40$ & a pattern above $0$ that survives every tie ends the present
+formulation. Otherwise record $\dbar$ from round to round\\
+\addlinespace
+\textbf{G.10} & \Cref{thm:rate,thm:mismatch} and \cref{rem:orbits} in Lean & the last is short: the soundness theorem without the last step\\
+\end{longtable}
+\endgroup
+
+Two ready cluster units fit this plan as they are. \code{296} gives a true value at $6\cdot10^9$ rows, against which the
+forecast can be checked. \code{300} tells how many rows the calm part needs, which calibrates reading (c) of \cref{sec:size}.
+The Lean units \code{297} and \code{298} are independent of all this.
+
+\subsection{What to do first}
+
+If only three things can be started, we suggest G.2, G.4 and G.8. G.2 is one pass over a stored file and decides whether pooling is
+worth programming. G.4 is the smallest program that shows whether sampled strips work at low temperature, which is the real risk of
+\cref{sec:strips}. G.8 needs almost no resources and is the only one that could lead to an understanding of the inequality.
+Z.1 and Z.2 are safe engineering and should follow as soon as a solve beyond $6\cdot10^9$ rows is wanted.
+
+\subsection{What would change our mind}
+
+\begin{itemize}
+\item \emph{The walkers degenerate} at the temperatures needed. Then strips remain useful at $\varepsilon\approx10^{-2}$ for choosing memory
+(G.7 and \cref{sec:where}), and the forecast must come from unit \code{296} and larger exact solves.
+\item \emph{The forecast stays on the power law up to $10^{12}$ rows.} Then growing tables further is not a way to a proof. The effort should go to
+\cref{conj:one} and to forms of memory with a better exponent.
+\item \emph{A pattern above $0$ for every tie on $3\times3$ blocks.} Then \cref{conj:one} is false as stated, and the tie needs larger blocks or a
+fourth generation.
+\end{itemize}
+
+\subsection{What we do not recommend}
+
+\begin{itemize}
+\item Stochastic gradient steps on random rows, and random subsets of rows as evidence (\cref{sec:rows}).
+\item Variance-reduced or coordinate versions of the present solver as a way to save memory. They gain at most a factor of about three in
+arithmetic and none in storage.
+\item A neural network in place of $h$ or $\varphi$ in the certificate. The maximum over all rows would have to be bounded exactly. Pooled potentials
+are the form of approximation for which this is easy.
+\item Any line in section 8 of the roadmap.
+\end{itemize}
+
+\subsection{Conclusion}
+
+Stochastic optimization does offer a way around the memory limit, in a form that suits this problem: descend on the tables with
+batches of random strips, or on the tie with batches of random patterns. Rows and vertices then need not be stored. What it
+offers is foresight, not proof. That is what is missing now. The program has a clean limit, its values fall steadily, and nobody can
+say whether they reach $0$ at a size that can be built. A few hours of sampling per point should tell, if the walkers can be kept
+alive at low temperature. In the meantime two cheap steps enlarge what can be proved exactly: rows that are regenerated, and potentials that are fine only where
+it matters.
+
+% =====================================================================
+\appendix
+\section{Proofs}\label{sec:proofs}
+
+Throughout, laws on strips may be averaged over the vertical flip, which exchanges the upper and the lower pair, and
+$\varphi$ is taken odd under the flip as in the repository. So (state, letter) balance says that the upper and the lower pair, both read the
+right way up, have the same law on what the states and the next letter show.
+
+\begin{proof}[Proof of \cref{thm:rate}]
+\emph{Lower bound.} Let $x$ be a translation-invariant random configuration. The strips of $(x,F(x),F(F(x)))$, averaged over the eight
+symmetries, form a fake for the program with fixed $\Theta$, for every state table. Its value is the mean of $g_\Theta$, so
+$v_n(\Theta)\ge\vinf(\Theta)$.
+
+\emph{Upper bound.} By duality there is a stationary random strip $\mu$ with mean of $\chi+\Theta(x,y)-\Theta(y,z)$ equal to $v_n(\Theta)$, in
+which the upper and lower pairs have the same law on words of $N=n+1$ letters. Take $N$ consecutive columns of
+$\mu$, a $3\times N$ array $S$. Its upper word $U(S)$ and its lower word $L(S)$ have the same law. So there is a stationary Markov chain
+$(S_r)_{r\in\Z}$ of such arrays, each with the law of $S$, with $U(S_{r+1})=L(S_r)$: given $S_r$, draw $S_{r+1}$ from the law of $S$
+conditioned on its upper word. The arrays overlap consistently and define $x$, $y$ and the marks on $N$ columns and all rows of the plane. In every
+array the windows are possible ones, so the middle cell of $y$ is $F(x)$, and that of $z$ is $F(y)$, away from the edges.
+
+Fill the plane with independent towers of width $N$ side by side, keep only $x$, and compute $y'=F(x)$ and $z'=F(y')$ anew. Number the
+columns of a tower $1,\dots,N$. Then $y'=y$ on columns $2,\dots,N-1$ and $z'=z$ on columns $3,\dots,N-2$. So the $3\times3$ blocks of
+$(x,y',z')$ centred on columns $4,\dots,N-3$ are those of the arrays. There the expectation of $g_\Theta$ is $v_n(\Theta)$. On the other six columns
+$g_\Theta\ge-1-\osc\Theta$. Averaging over the horizontal shifts gives a translation-invariant configuration with
+\[
+\vinf(\Theta)\ \ge\ \tfrac{N-6}N\,v_n(\Theta)-\tfrac6N(1+\osc\Theta)\ \ge\ v_n(\Theta)-\tfrac{12}N(1+\osc\Theta),
+\]
+since $v_n(\Theta)\le1+\osc\Theta$. For $N<6$ the claim is trivial. If the states of a table know at least the last $n$ letters, its fakes
+are fakes for the plain table of depth $n$, so its value is at most $v_n(\Theta)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:mismatch}]
+Let $\mu$ be the stationary random strip of the fake, now as an infinite strip, and $\delta=\dbar(P,Q)$. The infimum is attained by some
+stationary joining of $P$ and $Q$. Build a sequence $(S_r)$ of infinite strips with law $\mu$: given $S_r$, draw a word $U$ from the
+joining conditioned on $L(S_r)$. It has law $P$. Then draw $S_{r+1}$ from $\mu$ conditioned on its upper word $U$. The sequence is
+stationary in $r$ and in the horizontal direction. Say that the joint $(r,j)$ is good if $L(S_r)$ and $U(S_{r+1})$ have the same letter in
+column $j$. It is bad with probability $\delta$.
+
+Let $x(r,j)$ be the middle cell of $x$ in column $j$ of $S_r$, and compute $y'=F(x)$, $z'=F(y')$. The middle cell of $y$ in $S_r$ is $F$ of
+the $x$-cells of $S_r$. These agree with the cells of the plane if the joints $r-1$ and $r$ are good in columns $j-1,j,j+1$. The same argument applied to $y'$
+shows that $z'$ agrees with $z$ at $(r,j)$ if the joints $r-2,\dots,r+1$ are good in columns $j-2,\dots,j+2$. The
+$3\times3$ block of $(x,y',z')$ at $(r,j)$ agrees with that of $S_r$ if the joints $r-3,\dots,r+2$ are good in columns
+$j-3,\dots,j+3$. That is $42$ joints. So the block is wrong with probability at most $42\delta$, and then $g_\Theta$ is off by at most
+$2(1+\osc\Theta)$. Hence $\vinf(\Theta)\ge v-84(1+\osc\Theta)\delta$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{cor:limit} and \cref{rem:orbits}]
+(i) is \cref{prop:sound}. (ii) The least $\eta$ over all ties is $\inf_\Theta v_n(\Theta)$ for the plain table of depth $n$. By \cref{thm:rate} it tends
+to $\inf_\Theta\vinf(\Theta)$ from above. This is at least $0$, because a still life of density $\frac12$ has mean $0$ for every $\Theta$. (iii) If $x$
+has period $q$, add the means of $g_\Theta$ over $x,F(x),\dots,F^{q-1}(x)$. The ties cancel. What remains is
+$q$ times twice the density minus one, and it is at most $0$.
+
+For the remark, sum~\cref{eq:row} over the strips of $(x_t,x_{t+1},x_{t+2})$ in a large square, over the eight images of the square, and over
+$0\le t<T$. The terms $\varphi$, $h$ and $f$ leave only boundary terms. The ties leave $\Theta(x_0,x_1)-\Theta(x_T,x_{T+1})$, at most $\osc\Theta$ per cell in absolute
+value. So the mean over $t<T$ of the density of $x_t$ plus that of $x_{t+1}$ is at most $1+\eta+\osc\Theta/T$, up to the
+boundary. No period was used, and all windows of all configurations are covered.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:silent}]
+A uniformly drawn row contributes $Rf_ea_e$, with second moment $R\sum_ef_e^2\|a_e\|^2$. A row drawn with probability $f_e$ contributes
+$a_e$, with second moment $\sum_ef_e\|a_e\|^2$. With equal norms the ratio is $R\sum_ef_e^2$. By the Cauchy--Schwarz inequality
+$1=(\sum_ef_e)^2\le|\{f_e>0\}|\sum_ef_e^2$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:sgd}]
+The second derivative of $P_\varepsilon$ in direction $v$ is $\frac1\varepsilon$ times the asymptotic variance per step of $\sum\langle v,g\rangle$ along the Gibbs
+strip. By assumption it is at most $\frac\tau\varepsilon\E\langle v,g\rangle^2$. A row reads at most $m$ entries, so
+$\E\langle v,g\rangle^2\le m\sum_ip_iv_i^2=m\|v\|_p^2$. Hence $P_\varepsilon$ is convex and smooth with constant $\Lambda=m\tau/\varepsilon$ in the norm
+$\|\cdot\|_p$. With the dual norm $\|q\|_*^2=\sum_iq_i^2/p_i$ this gives $\|\nabla P_\varepsilon(u)\|_*^2\le2\Lambda(P_\varepsilon(u)-P_\varepsilon(u^*))$.
+A row that reads entry $i$ exactly $k$ times has $g_i^2\le k^2\le mk$, so $\E\|g\|_*^2\le md$, and the average of $B$ independent
+readings has variance at most $md/B$ in the dual norm. Let $\Delta_j=\E P_\varepsilon(u_j)-P_\varepsilon(u^*)$. By convexity
+\[
+\E\|u_{j+1}-u^*\|_p^2\le\E\|u_j-u^*\|_p^2-2\gamma\Delta_j+\gamma^2\big(2\Lambda\Delta_j+md/B\big).
+\]
+For $\gamma\le1/(2\Lambda)$ the terms with $\Delta_j$ add up to at most $-\gamma\Delta_j$. Sum over $j<T$, divide by $\gamma T$, and use convexity
+for the average. The best step is $\gamma=\|u_0-u^*\|_p\sqrt{B/(Tmd)}$, and it is allowed if $T$ is as large as stated. The
+side conditions on the tables ($\varphi$ odd, $f$ with sum $0$ over images) restrict $u$ to a subspace. If $p$ is constant on the classes
+concerned, the projection is orthogonal in $\|\cdot\|_p$ and the argument is unchanged.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:bracket}]
+The upper bound is \AP{6.2(i)}. For the lower bound use the variational formula: $P_\varepsilon(u)$ is the largest value of
+$\E w_u+\varepsilon\cdot$entropy over stationary Markov chains on the rows. For $\hat\kappa$ with stationary law $\pi$ this value is
+$\E\big[w_u(e)-\varepsilon\log\hat\kappa(e)\big]=\E\big[\varepsilon\log Z(s)-\hat h(t)+\hat h(s)\big]=\varepsilon\,\E_\pi\log Z$, since $\hat h(s)$ and
+$\hat h(t)$ have the same mean. For $\hat h=\varepsilon\log r$ the function $Z$ is the constant $\rho$. The weight of a walk
+is the quotient of $\prod e^{w_u/\varepsilon}$ and $\prod\hat\kappa$. The terms with $\hat h$ telescope.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:screen}]
+The chain takes a row with slack $\sigma_e$ from its source with probability $e^{-\sigma_e/\varepsilon}$. At most $D$ rows leave a
+vertex. So a step uses a row with slack at least $\sigma$ with probability at most $De^{-\sigma/\varepsilon}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:pool,prop:poolloss}]
+The first is immediate. For the second put $\hat h(C)=\max_Ch$. For the chosen row $e:s\to t$ from $C$ to $C'$,
+\[
+w_u(e)+\hat h(C')-\hat h(C)=\eta-\sigma(C,C')+\big(h(s)-\hat h(C)\big)+\big(\hat h(C')-h(t)\big)\le\eta-\sigma(C,C')+\osc_{C'}h .
+\qedhere
+\]
+\end{proof}
+
+\section{Estimates}\label{sec:estimates}
+
+\paragraph{\Cref{tab:ladder}.} $10^{11}$ rows at 25 rows a vertex, as at round 30, give $4\cdot10^9$ vertices. \emph{Line 1}: 17 bytes a row in main
+memory. The card held $2.88\cdot10^8$ rows, $11.3\,\%$ of all, in $11.3$ GB, so 39 bytes for each working row including vertices and
+columns. \emph{Line 2}: 20 bytes a vertex (key, mask of letters, potential). On the card $5.3\,\%$ to $11.3\,\%$ of the rows. \emph{Line 3}: $5.3\,\%$ to
+$13.6\,\%$ of the vertices, and the card as before. \emph{Line 4}: the number of states grew like $R^{0.63}$ from round 22 to 31, which gives $4.8\cdot10^6$ states and
+$2.5$ GB for $64$ transitions and $64$ values each. Rows with a multiplier are $0.24\,\%$ of all, so at most $2.4\cdot10^8$ vertices are visited often, at 16 bytes each. $10^7$ walkers
+take $0.3$~GB.
+
+\paragraph{Speed.} [AP] gives $1.5\cdot10^{10}$ stored rows a second for the V100 kernel and guesses a factor of 3 to 6 for regenerated rows. A walker looks at about 25
+rows for each column. That gives $1$ to $2\cdot10^8$ columns a second.
+
+\paragraph{Samples.} $M=4md\|u_0-u^*\|_p^2/\text{error}^2$ with $m=5$, $d=1.05\cdot10^7$ and $\|u_0-u^*\|_p^2=m\cdot0.005^2$. The value $0.005$ is a guess from the
+changes logged in the last solve of round 30 (largest change of $\varphi$: $0.002$ to $0.014$ in a stretch). At $10^{11}$ rows $d$ would be larger, about in
+proportion to the states.
+
+\section{Provenance}\label{sec:prov}
+
+Numbers come from the roadmap, the research log (27 to 29 December), the note on marked strips and the folder of the
+round-30 certificate (\code{results/strip-marked-all-r30-exact}), all at commit \code{c4c2c99}. Exponents, shares and extrapolations in
+\cref{sec:evidence} are our arithmetic on these numbers. The period-two curve joins the loop \code{gl-all-letters} (up to
+$68$~million rows) and merged tables of \code{gl-allM}. We checked \cref{prop:bracket,prop:screen} numerically on 200 random graphs with 40
+vertices, and \cref{eq:gain} on six with 60 vertices (exact gain between $0.75$ and $1.8$ times the formula). These graphs have nothing to do with
+Life. The limit formula for unlimited memory and the statement that it concerns one generation are the repository's. Rates,
+mismatch bound, sample bound and pooling are proposed here. We found no earlier statement of them for this problem, but did not
+search systematically. References were checked against publishers' pages or indexes, not read in full.
+
+\section{Glossary}\label{sec:gloss}
+
+\begin{description}[style=nextline,itemsep=1pt,font=\normalfont\itshape]
+\item[Calm part] strips or rows of the program without a mark. The repository says sea.
+\item[Cell (of a pooling)] a group of vertices with one value of the potential.
+\item[Fake] a solution of the dual program: random strips that look consistent to it.
+\item[Gibbs strip] the random strip whose readings give the gradient of $P_\varepsilon$.
+\item[Importance function] an approximate potential that guides walkers.
+\item[Mark] a cell with $F(F(x))\ne x$.
+\item[Mismatch] the distance $\dbar$ between the laws of a row pair seen from the strips above and below.
+\item[Slack] by how much a row is satisfied.
+\item[Tables] the unknowns $\varphi$, $f$, $\Theta$. A \emph{state table} is the automaton that defines the memory.
+\item[Tie] the function $\Theta$, which cancels over time.
+\item[Walker] one simulated strip.
+\end{description}
+
+
+% =====================================================================
+\begin{thebibliography}{99}\small
+
+\bibitem{Barbieri}
+S.~Barbieri, R.~Bissacot, G.~Dalle Vedove and P.~Thieullen, Zero-temperature chaos in bidimensional models with finite-range
+potentials, \emph{Adv. Math.} \textbf{457} (2024), 109906. \arxiv{2208.10346}.
+
+\bibitem{Barto}
+A.~G. Barto, S.~J. Bradtke and S.~P. Singh, Learning to act using real-time dynamic programming, \emph{Artificial Intelligence}
+\textbf{72} (1995), 81--138. \doi{10.1016/0004-3702(94)00011-O}.
+
+\bibitem{BertsekasCastanon}
+D.~P. Bertsekas and D.~A. Casta\~non, Adaptive aggregation methods for infinite horizon dynamic programming, \emph{IEEE Trans.
+Automat. Control} \textbf{34} (1989), no.~6, 589--598. \doi{10.1109/9.24227}.
+
+\bibitem{CampiGaratti}
+M.~C. Campi and S.~Garatti, The exact feasibility of randomized solutions of uncertain convex programs, \emph{SIAM J.~Optim.}
+\textbf{19} (2008), no.~3, 1211--1230. \doi{10.1137/07069821X}.
+
+\bibitem{Carmon}
+Y.~Carmon, Y.~Jin, A.~Sidford and K.~Tian, Variance reduction for matrix games, in \emph{Advances in Neural Information Processing
+Systems} \textbf{32} (2019). \arxiv{1907.02056}.
+
+\bibitem{ChatterjeeDiaconis}
+S.~Chatterjee and P.~Diaconis, The sample size required in importance sampling, \emph{Ann. Appl. Probab.} \textbf{28} (2018), no.~2,
+1099--1135. \doi{10.1214/17-AAP1326}.
+
+\bibitem{Clarkson}
+K.~L. Clarkson, Las Vegas algorithms for linear and integer programming when the dimension is small, \emph{J.~ACM} \textbf{42}
+(1995), no.~2, 488--499. \doi{10.1145/201019.201036}.
+
+\bibitem{Elkies}
+N.~D. Elkies, The still-life density problem and its generalizations, in \emph{Voronoi's Impact on Modern
+Science, Book~I}, Inst. Math., Kyiv, 1998, 228--253; \arxiv{math/9905194}.
+
+\bibitem{deFarias}
+D.~P. de Farias and B.~Van Roy, On constraint sampling in the linear programming approach to approximate dynamic programming,
+\emph{Math. Oper. Res.} \textbf{29} (2004), no.~3, 462--478. \doi{10.1287/moor.1040.0094}.
+
+\bibitem{ElGhaoui}
+L.~El Ghaoui, V.~Viallon and T.~Rabbani, Safe feature elimination for the LASSO and sparse supervised learning problems, preprint, 2010.
+\arxiv{1009.4219}.
+
+\bibitem{Giardina}
+C.~Giardin\`a, J.~Kurchan and L.~Peliti, Direct evaluation of large-deviation functions, \emph{Phys. Rev. Lett.} \textbf{96} (2006),
+120603. \doi{10.1103/PhysRevLett.96.120603}; \arxiv{cond-mat/0511248}.
+
+\bibitem{Giles}
+M.~B. Giles, Multilevel Monte Carlo path simulation, \emph{Oper. Res.} \textbf{56} (2008), no.~3, 607--617.
+\doi{10.1287/opre.1070.0496}.
+
+\bibitem{Grassberger}
+P.~Grassberger, Go with the winners: a general Monte Carlo strategy, \emph{Comput. Phys. Comm.} \textbf{147} (2002), 64--70.
+\doi{10.1016/S0010-4655(02)00205-9}.
+
+\bibitem{JinSidford}
+Y.~Jin and A.~Sidford, Efficiently solving MDPs with stochastic mirror descent, in \emph{Proc. 37th International Conference on
+Machine Learning (ICML 2020)}. \arxiv{2008.12776}.
+
+\bibitem{LuYangStoch}
+H.~Lu and J.~Yang, Nearly optimal linear convergence of stochastic primal-dual methods for linear programming, preprint, 2021, revised
+2023. \arxiv{2111.05530}.
+
+\bibitem{GoLDC}
+maomlab, \emph{game\_of\_life\_density\_conjecture}, GitHub repository, branch \code{state-splitting-bnd5}, commit
+\code{c4c2c99} (29 December 2026), \url{https://github.com/maomlab/game_of_life_density_conjecture}.
+
+\bibitem{Nemirovski}
+A.~Nemirovski, A.~Juditsky, G.~Lan and A.~Shapiro, Robust stochastic approximation approach to stochastic programming,
+\emph{SIAM J.~Optim.} \textbf{19} (2009), no.~4, 1574--1609. \doi{10.1137/070704277}.
+
+\bibitem{AP}
+M.~J. O'Meara, Every period at once: what the all-period strip programme for the density conjecture lacks, and how to trade its
+memory for time, guidance note, 27 December 2026; in~\cite{GoLDC}, \code{paper/periodall\_01\_at\_once\_roadmap/}.
+
+\bibitem{Ornstein}
+D.~S. Ornstein, An application of ergodic theory to probability theory, \emph{Ann. Probability} \textbf{1} (1973), 43--65.
+
+\bibitem{DellaPietra}
+S.~Della Pietra, V.~Della Pietra and J.~Lafferty, Inducing features of random fields, \emph{IEEE Trans. Pattern Anal. Mach. Intell.}
+\textbf{19} (1997), no.~4, 380--393. \doi{10.1109/34.588021}.
+
+\bibitem{Ron}
+D.~Ron, Y.~Singer and N.~Tishby, The power of amnesia: learning probabilistic automata with variable memory length, \emph{Machine
+Learning} \textbf{25} (1996), 117--149. \doi{10.1023/A:1026490906255}.
+
+\bibitem{Tieleman}
+T.~Tieleman, Training restricted Boltzmann machines using approximations to the likelihood gradient, in \emph{Proc. 25th
+International Conference on Machine Learning (ICML 2008)}, 1064--1071. \doi{10.1145/1390156.1390290}.
+
+\end{thebibliography}
+
+\end{document}
