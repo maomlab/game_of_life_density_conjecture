@@ -1,0 +1,18 @@
+Tue Dec 29 06:56:05 EST 2026
+94592 windows, all of them pairs (x, F(x)); table of 471660 states, 298443 with silent steps; D = 67108864, eta = 205911 (4s)
+every word has a run, chosen by the word alone: 471660 states used, at most 2 silent steps in a row (5s)
+the flip is a symmetry of the table, phi is odd under it (8s)
+18966720 blocks of three generations, closed under the eight symmetries; f sums to 0 over the images of each (671888 that the certificate leaves open take the balance) (49s)
+222321278 vertices, 6010596509 steps (95s)
+start given for 102951771 vertices
+  steps kept (284s)
+  round 0: 206863904 vertices, 5206063009 steps on infinite paths; 18061404 blocks with all images, 381364 without go (577s)
+  round 1: 205562567 vertices, 5121376699 steps on infinite paths; 17778512 blocks with all images, 137590 without go (1006s)
+  round 2: 205276917 vertices, 5093194512 steps on infinite paths; 17727760 blocks with all images, 0 without go (1446s)
+  sweep 1: 205276917 active, 428984810 raised (1528s)
+  sweep 2: 199343351 active, 398427583 raised (1596s)
+  sweep 3: 201065266 active, 348019870 raised (1659s)
+HOLDS: 205276917 vertices, 5093194512 steps, 43 sweeps (2507s) (2563s)
+HOLDS (checked in integers, not a Lean proof): every oscillator whose pairs (x, F(x)) on 3 x 3 blocks lie in this set of 94592 has density at most 1/2 + 205911 / 134217728 (2563s)
+rc 0
+Tue Dec 29 07:38:51 EST 2026

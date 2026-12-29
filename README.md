@@ -14,7 +14,7 @@ not kept, and `lake build` does not include them: **≤ 0.504732072 for every os
 and **the conjecture for period 2** (`oscillator_density_period2`, 2026-12-27, [`results/lean-all-Half`](results/lean-all-Half/)). So the
 conjecture is proved for the periods 1, 2 and 3, and open for all others.
 
-The best bound for every oscillator is **≤ 0.501791686** ([`results/strip-marked-all-r25-exact`](results/strip-marked-all-r25-exact/), 2026-12-29): an exact certificate in integers, accepted by an
+The best bound for every oscillator is **≤ 0.501534157** ([`results/strip-marked-all-r30-exact`](results/strip-marked-all-r30-exact/), 2026-12-29): an exact certificate in integers, accepted by an
 independent checking program, **not yet by Lean**.
 
 | start here | |

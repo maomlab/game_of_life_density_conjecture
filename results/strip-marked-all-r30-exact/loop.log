@@ -1,0 +1,6 @@
+00:54:34 round 25: 321868 states, 1366851168 rows, eta = 0.0034331 (dual 0.0034237, kkt 9.3e-06, 4064 iterations); worst violation 4.2e-03 on all rows; F(F(x)) != x at 0.02451 of the cells (1050s)
+01:42:29 round 26: 351867 states, 1609677648 rows, eta = 0.0033115 (dual 0.0032847, kkt 2.7e-05, 8000 iterations); worst violation 1.9e-03 on all rows; F(F(x)) != x at 0.02428 of the cells (1271s)
+02:31:17 round 27: 376803 states, 1811693194 rows, eta = 0.0031983 (dual 0.0031639, kkt 3.4e-05, 8000 iterations); worst violation 2.3e-03 on all rows; F(F(x)) != x at 0.02459 of the cells (1318s)
+03:21:04 round 28: 408477 states, 2043950045 rows, eta = 0.0030943 (dual 0.0030672, kkt 2.7e-05, 8000 iterations); worst violation 1.5e-03 on all rows; F(F(x)) != x at 0.02421 of the cells (1415s)
+04:08:32 round 29: 436449 states, 2281388999 rows, eta = 0.0029674 (dual 0.0029718, kkt 9.9e-06, 3932 iterations); worst violation 2.8e-03 on all rows; F(F(x)) != x at 0.02478 of the cells (1157s)
+05:11:07 round 30: 471660 states, 2547648653 rows, eta = 0.0028487 (dual 0.0028545, kkt 9.5e-06, 3804 iterations); worst violation 2.8e-03 on all rows; F(F(x)) != x at 0.02497 of the cells (1320s)

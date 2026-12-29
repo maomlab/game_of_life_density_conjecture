@@ -5570,3 +5570,11 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   2·10⁻⁴ to 2·10⁻². In the last stretch ω came back to 10⁻³ and the violation fell again. The limits themselves were not the start of it: in the first two stretches nothing stood at them.
 - Now a floor of 2·10⁻⁴ under ω for solves at a fixed η (`OMEGA_MIN_FIX` in `search/marked_grow.py`, so for the end of unit `296` too; its test is extended), and no integers or check before a point satisfies every row. A second attempt at η = 0.003055 (7 %) is running; it changes both the room and the floor, so it will not
   tell which of them mattered. The older failures at 2 % (rounds 22, 24) may have had the same cause; not checked.
+
+### 06:29 to 07:39: density ≤ 0.501534157 for every oscillator, exact and checked
+
+- **Round 30 as a bound, second attempt** (`results/strip-marked-all-r30-exact`): at η = 0.003055 (7 %) the point settled after 5 752 iterations and 22 minutes, largest violation on all rows 5.2·10⁻⁹, value on all rows 0.0030650; integers: η = 205911/2²⁶ on 2 547 648 653 rows; the independent checker: **HOLDS** on its own graph of
+  5 093 194 512 steps (43 minutes, 60 GB). Before: 0.501791686.
+- **Correction to the entry above**: in the log of this solve ω was never below 2.3·10⁻⁴, so the floor of 2·10⁻⁴ hardly acted, if at all. The room (7 % instead of 4 %) made the difference. The fall of ω in the first attempt looks like a sign of too little room, not its cause. The floor stays, it does no harm.
+- So the optimum over this table lies between about 0.00285 (the dual, in floating point) and 0.003068 (exact). Whether 4 % is really infeasible or only slow is open; at round 25 it was enough.
+- Bounds now start at 7 % (unit `296`: 7, 10, 15 %).
