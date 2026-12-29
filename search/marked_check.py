@@ -13,7 +13,7 @@ Shares no code with the solver and the exact stage: letters, blocks and symmetri
 
 PART: the certificate's table if it is only a part of TABLE (the states that the strips of the set reach): phi is carried over by following both from the start, and is 0 elsewhere.
 
-usage: marked_check.py CERT.exact.npz TABLE.npz SECTOR.npy|all WORK_PREFIX [PART.npz]        env LOG2CAP=25, MAXSW=3000, H0=file (int64 pairs, a hint), STORE=1 (every step is kept, 8 bytes each, and not looked up again: round 20 in 8 minutes instead of 43)"""
+usage: marked_check.py CERT.exact.npz TABLE.npz SECTOR.npy|all WORK_PREFIX [PART.npz]        env LOG2CAP=25, MAXSW=3000, H0=file (int64 pairs, a hint), STORE=1 (every step is kept, 4 bytes and a bit each, and not looked up again: round 20 in 8 minutes instead of 43)"""
 import os
 import subprocess
 import sys

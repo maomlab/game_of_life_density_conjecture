@@ -5584,3 +5584,12 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - 512 918 states, 2 889.8 M rows, **0.0027767 / 0.0027541** (KKT 2.2·10⁻⁵, 8 000 iterations: at the cap, the primal value still rising; largest violation on all rows 0.029, on 8 rows above 0.01; 28 minutes, 48 GB). Rows x 1.134, mean of primal and dual x 0.970: rows^-0.24, 2.5·10⁻⁴ per 10⁹ rows.
 - So the larger gains of rounds 29 and 30 (rows^-0.33 and -0.37) were no trend. Over rounds 25 to 31 the fit is rows^-0.29 to -0.30. That gives about 0.0026 at 3.8·10⁹ rows and 0.0022 to 0.0023 at 6·10⁹ (unit `296`).
 - Round 32 (09:38): 555 046 states, 3 272.5 M rows, **0.0026857 / 0.0026598** (KKT 2.6·10⁻⁵, 8 000 iterations: at the cap; largest violation on all rows 0.035, on 14 rows above 0.01). Rows x 1.132, value x 0.967: rows^-0.27, on the fit. 92 minutes for the round, 54 GB.
+- Round 33 (11:15): 600 430 states, 3 681.5 M rows, **0.0025930 / 0.0025678** (KKT 2.5·10⁻⁵, 8 000 iterations: at the cap; largest violation on all rows 0.062, on 1 323 rows above 0.01). Rows x 1.125, value x 0.965: rows^-0.30. 97 minutes for the round, 60 GB.
+
+### 11:15: the independent check no longer limits the table
+
+- The next round could have grown by 1 % only: the cap of 3.8·10⁹ rows was set by the check, which kept 8 bytes a step (target and block; 60 GB for round 30). `csrc/marked_check.c` with `STORE=1` now keeps the target and one bit (the block can still occur) and makes the block again from the table where it is needed: about
+  4 bytes a step. The last pass still makes every step again and compares target and bit with what was kept. `tests/test_marked_check_store.py` (against the path through the hash table) passes.
+- So the loop goes on to 5.2·10⁹ rows here (about 85 GB in the solve). First a bound from round 33 as an interim result.
+- The new version on round 20's certificate (3 threads beside other work, 581 s) against the record, which was made through the hash table (2 556 s): the same 48 603 491 vertices and 1 214 511 287 steps, the same counts in all three rounds, the list of lost blocks identical byte for byte, HOLDS. (The numbers inside the sweeps depend on the
+  order of the threads.)

@@ -95,11 +95,12 @@ static int64_t prune(const uint64_t *V, uint64_t nv, double t0) {
     }
 }
 
-/* STORE=1 in the environment: every step is looked up once and kept (target and block, 8 bytes a step), and the hash table goes; what is computed is the same, pass by pass of the outer rounds
-   (2026-12-28: 3.06e9 steps took 25 minutes for the first round through the hash table) */
+/* STORE=1 in the environment: every step is looked up once and kept, and the hash table goes; what is computed is the same, pass by pass of the outer rounds (2026-12-28: 3.06e9 steps took 25 minutes
+   for the first round through the hash table).  Kept are the target (4 bytes) and a bit: the block of the step can still occur.  The block itself is made again from the table where it is needed
+   (2026-12-29; before, 4 more bytes a step: 60 GB for 6.0e9 steps) */
 static int stored(int argc, char **argv, const uint64_t *V, const uint64_t nv, const int64_t ne, double t0) {
-    const uint32_t NOB = UINT32_MAX; if (nv >= UINT32_MAX) return 2;
-    uint32_t *id = malloc(4 * CAP), *to_, *bl_; uint64_t *off = malloc(8 * (nv + 1)); H = calloc(nv, 8); if (!id || !off || !H) return 2;
+    if (nv >= UINT32_MAX) return 2;
+    uint32_t *id = malloc(4 * CAP), *to_; uint64_t *can; uint64_t *off = malloc(8 * (nv + 1)); H = calloc(nv, 8); if (!id || !off || !H) return 2;
 #pragma omp parallel for schedule(static)
     for (uint64_t i = 0; i < nv; i++) id[find(V[i])] = (uint32_t)i;
     off[0] = 0;
@@ -107,14 +108,15 @@ static int stored(int argc, char **argv, const uint64_t *V, const uint64_t nv, c
     for (uint64_t i = 0; i < nv; i++) { uint64_t n = 0; EACH(V[i], { n++; }); off[i + 1] = n; }
     for (uint64_t i = 0; i < nv; i++) off[i + 1] += off[i];
     if (off[nv] != (uint64_t)ne) { fprintf(stderr, "%llu steps, not %lld\n", (unsigned long long)off[nv], (long long)ne); return 2; }
-    to_ = malloc(4 * (size_t)ne + 4); bl_ = malloc(4 * (size_t)ne + 4); if (!to_ || !bl_) return 2;
+    to_ = malloc(4 * (size_t)ne + 4); can = malloc((size_t)ne / 64 * 8 + 8); if (!to_ || !can) return 2; memset(can, 0xFF, (size_t)ne / 64 * 8 + 8);
 #pragma omp parallel for schedule(dynamic, 4096)
-    for (uint64_t i = 0; i < nv; i++) { uint64_t e = off[i]; EACH(V[i], { to_[e] = id[find(to)]; bl_[e++] = bl < 0 ? NOB : (uint32_t)bl; }); }
+    for (uint64_t i = 0; i < nv; i++) { uint64_t e = off[i]; EACH(V[i], { to_[e++] = id[find(to)]; }); }
     if (argc > 4) { size_t len; uint64_t *h = rd(argv[4], "", 0, &len); uint64_t hit = 0; for (size_t i = 0; i < len / 16; i++) { const int64_t s = find(h[2 * i]); if (s >= 0) { H[id[s]] = (int64_t)h[2 * i + 1]; hit++; } } fprintf(stderr, "start given for %llu vertices\n", (unsigned long long)hit); free(h); }
     free(id); free(KEY); fprintf(stderr, "  steps kept (%.0fs)\n", now() - t0);
     turns(); AL = malloc(nv); IN = malloc(nv); READ = malloc(1 << 27); GOOD = malloc(1 << 27); if (!AL || !IN || !READ || !GOOD) return 2;
     memset(GOOD, 1, 1 << 27); memset(AL, 1, nv); uint64_t na = nv; int64_t left;
-#define LEFT(e) (AL[to_[e]] && (bl_[e] == NOB || GOOD[bl_[e]]))
+#define CAN(e) ((int)(can[(e) >> 6] >> ((e) & 63) & 1))
+#define LEFT(e) (AL[to_[e]] && CAN(e))
     for (int round = 0;; round++) {
         for (;;) {
             memset(IN, 0, nv); uint64_t n = 0;
@@ -127,12 +129,14 @@ static int stored(int argc, char **argv, const uint64_t *V, const uint64_t nv, c
         }
         memset(READ, 0, 1 << 27); int64_t lost = 0, have = 0; left = 0;
 #pragma omp parallel for schedule(dynamic, 16384) reduction(+:left)
-        for (uint64_t i = 0; i < nv; i++) if (AL[i]) for (uint64_t e = off[i]; e < off[i + 1]; e++) if (LEFT(e)) { left++; if (bl_[e] != NOB && !READ[bl_[e]]) __atomic_store_n(&READ[bl_[e]], 1, __ATOMIC_RELAXED); }
+        for (uint64_t i = 0; i < nv; i++) if (AL[i]) { uint64_t e = off[i]; EACH(V[i], { const uint64_t f = e++; if (!LEFT(f)) continue; left++; if (bl >= 0 && !READ[bl]) __atomic_store_n(&READ[bl], 1, __ATOMIC_RELAXED); }); }
 #pragma omp parallel for schedule(dynamic, 65536) reduction(+:lost, have)
         for (uint32_t b = 0; b < 1u << 27; b++) if (READ[b]) { int ok = 1; for (int g = 1; g < 8 && ok; g++) ok = READ[image(b, g)]; if (ok) have++; else { lost++; GOOD[b] = 0; } }
         if (LOST) { uint32_t b = 0; for (; b < 1u << 27; b++) if (READ[b] && !GOOD[b]) { const uint32_t x = b | (uint32_t)round << 27; fwrite(&x, 4, 1, LOST); } fflush(LOST); }
         fprintf(stderr, "  round %d: %llu vertices, %lld steps on infinite paths; %lld blocks with all images, %lld without go (%.0fs)\n", round, (unsigned long long)na, (long long)left, (long long)have, (long long)lost, now() - t0);
         if (!lost) break;
+#pragma omp parallel for schedule(dynamic, 16384)
+        for (uint64_t i = 0; i < nv; i++) if (AL[i]) { uint64_t e = off[i]; EACH(V[i], { const uint64_t f = e++; if (bl >= 0 && !GOOD[bl]) __atomic_fetch_and(&can[f >> 6], ~(1ULL << (f & 63)), __ATOMIC_RELAXED); }); }
     }
     if (LOST) { fclose(LOST); if (atol(argv[3]) == 0) return 3; }
     uint8_t *nxt = calloc(nv, 1); if (!nxt) return 2;
@@ -147,9 +151,9 @@ static int stored(int argc, char **argv, const uint64_t *V, const uint64_t nv, c
         }
         if (sw <= 3 || sw % 50 == 0) fprintf(stderr, "  sweep %ld: %lld active, %lld raised (%.0fs)\n", sw, (long long)act, (long long)up, now() - t0);
         if (up) continue;
-        int64_t bad = 0, seen = 0;                                  /* the statement itself, once more over every step, made again from the table: its target and block are those that were kept */
+        int64_t bad = 0, seen = 0;                                  /* the statement itself, once more over every step, made again from the table: its target and its bit are those that were kept */
 #pragma omp parallel for schedule(dynamic, 4096) reduction(+:bad, seen)
-        for (uint64_t i = 0; i < nv; i++) if (AL[i]) { const int64_t h = H[i]; uint64_t e = off[i]; EACH(V[i], { const uint64_t f = e++; if (!LEFT(f)) continue; seen++; bad += V[to_[f]] != to || bl_[f] != (bl < 0 ? NOB : (uint32_t)bl) || h + w > H[to_[f]]; }); }
+        for (uint64_t i = 0; i < nv; i++) if (AL[i]) { const int64_t h = H[i]; uint64_t e = off[i]; EACH(V[i], { const uint64_t f = e++; bad += V[to_[f]] != to || CAN(f) != (bl < 0 || GOOD[bl]); if (!LEFT(f)) continue; seen++; bad += h + w > H[to_[f]]; }); }
         if (bad || seen != left) { fprintf(stderr, "%lld steps fail at the end\n", (long long)bad); return 1; }
         printf("HOLDS: %llu vertices, %lld steps, %ld sweeps (%.0fs)\n", (unsigned long long)na, (long long)left, sw, now() - t0);
         return 0;
