@@ -5531,3 +5531,9 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
   nothing left to split. On all windows 20 % more rows separate 50 to 53 %, 50 % more 80 to 83 % (rounds 17 to 25). A larger step does buy something there; how much was not measured. The unit is back at 40 %.
 - From round 4 on the doubling run is also lower a round on the small set (round 5: 0.00038 / 0.00077 on 32.7 M rows against 0.00122 / 0.00185 on 15.1 M), but higher at equal rows. These values are at the cap of iterations.
 - Real patterns against round 24's tie on larger tori: nothing above 0 but the 10 × 10 pattern, whose gain one tie removes at once (28 patterns: best largest mean 0). The search is weak there: of 10 240 runs 35 came back to 0 on 14 × 16, 1 on 18 × 18, none on 15 × 15 (best -0.0035) and 20 × 20 (-0.0049).
+
+### 00:24 to 01:04: round 25 on all windows
+
+- From round 24 merged at price 0.25 (1 036.6 M rows) by a step of 30 %: 321 868 states, 1 366.9 M rows, **0.0034331 / 0.0034237** (KKT 9.3·10⁻⁶, 4 064 iterations, largest violation on all rows 0.0042; 18 minutes for the solve, 32 GB of main memory). Rows x 1.055, value x 0.969 against round 24, the best gain a row
+  since round 20; a part of it may be that round 24 was solved less far (KKT 4.4·10⁻⁵).
+- Unit `296` now starts from this round (`runs/marked-grow-seed/seed25.npz`). Its start step was run here: 1 366 851 168 rows, the checksum of the vertices and all targets as in round 25.
