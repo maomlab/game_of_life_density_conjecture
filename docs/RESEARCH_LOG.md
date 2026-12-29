@@ -5545,3 +5545,10 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **Round 26** (step of 40 %): 351 867 states, 1 609.7 M rows, **0.0033115 / 0.0032847** (KKT 2.7·10⁻⁵, 8 000 iterations, largest violation on all rows 0.0019). Rows x 1.178, value x 0.962: rows^-0.24 again, so round 25's larger gain was at least in part round 24's rough solve. 48 minutes for the round with 3 cores, 33 GB of main memory.
 - The small set with doubling closed at round 8 with 42.5 M rows, the steps of 20 % at round 10 with 19.6 M.
 - Real patterns: after the tie moved by at most 0.0066, a second search on 9 x 12, 10 x 10, 12 x 16, 13 x 13, 14 x 14 and 16 x 16 found none above 0 (threshold 0.002 on the whole torus). On 13 x 13 no run came back to 0 (-0.0035), on 16 x 16 11 of 10 240.
+
+### 01:42 to 02:31: round 27
+
+- 376 803 states, 1 811.7 M rows, **0.0031983 / 0.0031639** (KKT 3.4·10⁻⁵, 8 000 iterations, largest violation on all rows 0.0023). Rows x 1.126, value x 0.965 (rows^-0.30). 49 minutes, 38 GB of main memory.
+- **Real patterns against the tie, finished** (`search/tie_real.py`, 12 rounds, 36 searches of 10 240 runs on 12 tori): the 28 patterns of the first search (10 x 10) are the only ones above 0, and a tie moved by at most 0.0066 brings the best largest mean to 0. After that nothing above 0 (threshold 0.002 on the whole
+  torus). Runs that came back to 0, of 30 720 a torus: 9 x 12 2 896, 10 x 10 2 691, 12 x 16 384, 14 x 14 231, 12 x 18 109, 14 x 16 96, 10 x 20 89, 16 x 16 30, 18 x 18 1, 20 x 20 0: the last three say little. On 13 x 13 (best -0.0032) and 15 x 15 (-0.0034) none did, but a torus with an odd number of cells
+  has no pattern of density exactly 1/2, so 0 may be out of reach there; this is no sign of a weak search, as noted above for 15 x 15. No obstruction was found; this is not a proof that there is none.
