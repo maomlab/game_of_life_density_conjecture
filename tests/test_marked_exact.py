@@ -145,3 +145,13 @@ def test_independent_check_has_the_same_threshold(problem, name, tmp_path, monke
     np.savez(tmp_path / 'cert.npz', **{**cert, 'eta_num': hi, 'PHI': bad})
     with pytest.raises(AssertionError):
         MC.main()
+
+
+def test_printed_bound_is_rounded_up():
+    """'density <= ...' must not lie below 1/2 + eta / 2 (rounds 21, 24 and 33 were printed a last digit too low, 2026-12-29)"""
+    from fractions import Fraction as Q
+    import marked_graph as MG
+    assert [MG.bound(n, 1 << 26) for n in (0, 187119, 205911, 249201)] == ['0.500000000', '0.501394146', '0.501534157', '0.501856693']
+    for n in range(1, 3000, 7):
+        v = Q(1, 2) + Q(n, 1 << 27)
+        assert 0 <= Q(MG.bound(n, 1 << 26)) - v < Q(1, 10 ** 9)

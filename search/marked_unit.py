@@ -69,7 +69,7 @@ def bound(sector, g, p, x):
         run('marked_check.py', x + '.exact.npz', g + '.table.npz', sector, x + '.w', H0=x + '.hint', LOG2CAP=os.environ.get('CHECK_LOG2CAP', '30'), MAXSW='20000')
         open(x + '.checked', 'w').close()
     Z = np.load(x + '.exact.npz')
-    print(f'exact and checked: density <= {0.5 + int(Z["eta_num"]) / int(Z["D"]) / 2:.9f} on {sector}', flush=True)
+    print(f'exact and checked: density <= {MG.bound(int(Z["eta_num"]), int(Z["D"]))} on {sector}', flush=True)
 
 
 def main():

@@ -1,4 +1,4 @@
-# Lean: every oscillator has density at most 0.504732072 (2026-12-27)
+# Lean: every oscillator has density at most 0.504732073 (2026-12-27)
 
 `StripRegular.oscillator_density_Osc2 (p) (hp : 0 < p) (x) (hx : life^[p] x = x)`: the phase-averaged density is eventually at most
 1/2 + 158782/(2·16777216) + ε, uniformly in the place of the square. Axioms: propext, Classical.choice, Quot.sound (`axioms.log`).

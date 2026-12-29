@@ -14,6 +14,12 @@ sys.path[:0] = [os.path.join(ROOT, 'src'), os.path.join(ROOT, 'search')]
 KEEP = (1 << 12) - 1 | 15 << 12                             # the bits of last that are used: all but the marks of the oldest letter
 
 
+def bound(n, D):
+    """1/2 + n / (2 D) with nine digits, rounded up: what eta = n / D proves"""
+    q = -((-(D + n) * 10**9) // (2 * D))
+    return f'{q // 10**9}.{q % 10**9:09d}'
+
+
 def step_last(last, e):
     return ((last << 6) | e) & KEEP
 

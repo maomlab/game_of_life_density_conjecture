@@ -5593,3 +5593,10 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - So the loop goes on to 5.2·10⁹ rows here (about 85 GB in the solve). First a bound from round 33 as an interim result.
 - The new version on round 20's certificate (3 threads beside other work, 581 s) against the record, which was made through the hash table (2 556 s): the same 48 603 491 vertices and 1 214 511 287 steps, the same counts in all three rounds, the list of lost blocks identical byte for byte, HOLDS. (The numbers inside the sweeps depend on the
   order of the threads.)
+
+### 12:30 to 12:45: printed bounds are rounded up now; quoted ones corrected in the last digit
+
+- `search/marked_work_exact.py` and `search/marked_unit.py` printed 1/2 + η/2 rounded to the nearest ninth digit. An upper bound has to be rounded up: round 33's 0.50139414519… is ≤ 0.501394146, the log says 0.501394145. Both now use `marked_graph.bound` (integers, rounded up; tested in `tests/test_marked_exact.py`).
+- The certificates are not touched: they are about the integers. All logs in `results/strip-marked-*` compared: too low in the last digit are the printed values of rounds 21, 24 (corrected when it was written up) and 33.
+- The same slip in two older bounds that were quoted with "≤": 1/2 + 79391/2²⁴ = 0.50473207235… (Lean, `Osc2`) is ≤ 0.504732073, and 1/2 + 46489/2²⁴ = 0.50277096033… (`Osc5`) is ≤ 0.502770961. Corrected in `README.md`, `ROADMAP.md` and the title of `results/lean-all-Osc2`; older entries of this log, the archive,
+  the units and `paper/periodall_01_at_once_roadmap` (its README and line 169 of the note) still have the lower digit. The Lean theorem states the fraction.

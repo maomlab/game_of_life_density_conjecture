@@ -31,10 +31,10 @@ over the generations of an oscillator, density = 1/2 + mean(χ)/2. A certificate
 | statement | status |
 |---|---|
 | still lifes, period 3, several families: density ≤ 1/2 | Lean |
-| every oscillator: density ≤ 0.504732072 (`StripRegular.oscillator_density_Osc2`) | Lean, 2026-12-27 |
+| every oscillator: density ≤ 0.504732073 (`StripRegular.oscillator_density_Osc2`) | Lean, 2026-12-27 |
 | **every oscillator: density ≤ 0.501534157** (marked programme, round 30 of the growth loop) | exact, independent checker, 2026-12-29 (`results/strip-marked-all-r30-exact`); no Lean form |
 | every oscillator: density ≤ 0.502217874 (round 20) | exact, independent checker, 2026-12-28 (`results/strip-marked-all-r20-exact`); Lean form written, not checked yet (`results/strip-lean-export-Osc6`, units `297`, `298`) |
-| every oscillator: density ≤ 0.502770960 (`Osc5`) | exact, independent checker; Lean form written, its sample (unit `293`) passed: 45 blocks, ≤ 27.3 GB each |
+| every oscillator: density ≤ 0.502770961 (`Osc5`) | exact, independent checker; Lean form written, its sample (unit `293`) passed: 45 blocks, ≤ 27.3 GB each |
 | period 2: density ≤ 0.501071453 (`StripRegular.period2_density_Bnd5`) | Lean, 2026-12-25 |
 | **period 2: density ≤ 1/2** (`oscillator_density_period2`, from `StripRegular.period2_density_Half`) | **Lean, 2026-12-27** (unit `288`, 5 057 modules, standard axioms, `results/lean-all-Half`); the certificate: η = 0 on all 44 919 windows, 557 951 896 edge orbits |
 | period 2, sector theorems (69 … 165 … 212 classes), outside bounds, ground states | Lean, see [R9] section 2 |
@@ -141,7 +141,7 @@ Status: ☐ not started, ◐ in progress, ☑ done, ✗ closed. Letters as in [A
 | # | task | decides / stop when | status |
 |---|---|---|---|
 | **L.1** | period 2 in Lean: units `288a`–`f`, `288` | the period-2 theorem | ☑ `oscillator_density_period2` (`GolDensity/Period2Half.lean`, 2026-12-27) |
-| L.2 | density ≤ 0.502770960 for every oscillator in Lean: units `293`, `294a`–`h`, `294` | a new bound for every period | ☒ replaced by L.4, which gives more for less (`293` had passed) |
+| L.2 | density ≤ 0.502770961 for every oscillator in Lean: units `293`, `294a`–`h`, `294` | a new bound for every period | ☒ replaced by L.4, which gives more for less (`293` had passed) |
 | **L.4** | **density ≤ 0.502217874 for every oscillator in Lean**: marked certificate on all windows, no hypothesis about windows (`GolDensity/StripMarkedAll.lean`); weights for the blocks that the checker prunes (`search/marked_lean_close.py`); export `Osc6` | a new bound for every period, and the path that a certificate with η = 0 would take | ◐ exported, final module fits its blocks; units `297`, then `298a`–`h`, then `298` ready |
 | L.3 | checker for every period that folds the vertical flip | half of every later Lean check; before any export above 10⁹ edges | ☐ |
 | **A.1** | time defects on all torus cycles (`DEFECTS=1` of `csrc/cycles.c`) | a density-1/2 cycle with defects refutes the Peierls inequality in time | ◐ none up to 28 cells; 32 later |

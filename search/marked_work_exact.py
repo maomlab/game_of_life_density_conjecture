@@ -155,7 +155,7 @@ def positive(graph, state, out):
         raise SystemExit('NO CERTIFICATE: not settled')
     np.savez(out + '.exact.tmp.npz', eta_num=eta, D=D, PHI=PHI.reshape(-1, 64), codes=code, F=fv, theta=th[use], pairs=use)
     os.replace(out + '.exact.tmp.npz', out + '.exact.npz')
-    say(f'EXACT eta = {eta} / {D}: density <= {0.5 + eta / D / 2:.9f} on these windows; every one of {N} rows checked in integers')
+    say(f'EXACT eta = {eta} / {D}: density <= {MG.bound(int(eta), int(D))} on these windows; every one of {N} rows checked in integers')
 
 
 if __name__ == '__main__':
