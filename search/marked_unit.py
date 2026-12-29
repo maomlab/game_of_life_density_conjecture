@@ -86,6 +86,8 @@ def finish(sector, g, p, x):
     Z = np.load(p)
     eta, dual = float(Z['eta']), float(Z['dual'])
     print(f'eta = {eta!r} (dual {dual!r}, kkt {float(Z["kkt"]):.1e})', flush=True)
+    if os.environ.get('BLOCKS'):
+        return print('only the rows of the blocks in BLOCKS were solved: a floor for the whole programme, not a certificate for a set of windows', flush=True)
     if max(eta, dual) > float(os.environ.get('ETA_STOP', '5e-5')):
         return bound(sector, g, p, x)
     if not os.path.exists(x + '.exact.npz') and os.environ.get('ROWGEN', '0') == '1' and os.path.exists(os.path.dirname(x) + '/last.npz'):

@@ -5,7 +5,7 @@ two-step masses that is odd under the flip.  A state k is split by the sign of <
 its own flip gets two classes that the flip keeps or two that it exchanges (an entry fixed by it is then a third).  States are taken by separated mass per added row, until the rows have
 grown by GROW (estimated state by state).
 
-usage: marked_split.py GRAPH_PREFIX TABLE.npz POINT.npz OUT.npz GROW"""
+usage: marked_split.py GRAPH_PREFIX TABLE.npz POINT.npz OUT.npz GROW      env KINDS (e.g. 012: split only states of these kinds; all)"""
 import os
 import subprocess
 import sys
@@ -63,6 +63,8 @@ def main():
     v0 = np.where(useb, vb, va) * np.where(own, 1, 2)
     total = float(v0.sum())
     cand = v0 > 0
+    if os.environ.get('KINDS'):                              # KINDS='012': only states of these kinds are split (3 the sea, 2 between, 1 before a mark, 0 next to one): where is a row worth most?
+        cand &= np.isin(Z['kind'], [int(x) for x in os.environ['KINDS']])
     if 'kind' in Z.files:                                    # marked_sea.drop_table: where memory is missing
         for q, name in ((3, 'in the sea'), (2, 'between'), (1, 'before a mark'), (0, 'next to a mark')):
             h = Z['kind'] == q

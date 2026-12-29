@@ -1,0 +1,55 @@
+{
+ "id": "marked-calm-close",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-28, ROADMAP P.9) How many rows does the calm part need for 0? Patterns without a defect (F(F(x)) = x) are part of every solution, so their value is a floor for every period, and density <= 1/2 is a theorem for them: some finite table reaches 0. The growth loop on these rows alone (BLOCKS=calm.bits, the 44919 windows whose exchange is a window too) gave 0.0029, 0.0023, 0.0018, 0.0014 on 116, 166, 240, 332 M rows. This unit goes on from the last of them (calm3.npz) until the value is 0 or 14 hours of rounds are used. The table at the end is the small closed sea that P.9 asks for; tables that reached 0 on 53660 and 61871 windows had 4.0 and 6.2 times as many rows in all as calm ones, so the calm rows at 0 also tell what all windows will need. No certificate comes out of it: only calm rows are solved.",
+ "params": {
+  "jobs": [
+   {
+    "key": "grow",
+    "depth": 1,
+    "retry": true,
+    "script": "marked_grow.py",
+    "args": [
+     "out:grow",
+     "runs/marked-grow-seed/calm3.npz",
+     "runs/marked-grow-seed/calm.sector.npy"
+    ],
+    "env": {
+     "LOG2CAP": "30",
+     "OMP_NUM_THREADS": "12",
+     "TIME_WIDTH": "0",
+     "TOL": "1e-5",
+     "TOL_LAST": "3e-6",
+     "GROW": "0.6",
+     "OMEGA_MIN": "1e-6",
+     "LOG_EVERY": "300",
+     "MAXROWS": "4e9",
+     "ETA_STOP": "5e-5",
+     "BOUND": "0",
+     "CHECK_LOG2CAP": "30",
+     "STORE": "1",
+     "MERGE": "0.25",
+     "MOST": "0.1",
+     "HOURS": "14",
+     "ROWGEN": "1",
+     "STEPS": "1500 3000 6000",
+     "STALL": "4",
+     "LOOKS": "0",
+     "THETA": "0.1",
+     "BOTH": "40",
+     "MOVES": "0.05 0.03 0.03",
+     "BLOCKS": "runs/marked-grow-seed/calm.bits"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpu_partition": "gpu",
+  "gpu_gres": "gpu:v100",
+  "gpus": 1,
+  "cpus": 12,
+  "mem_gb": 170,
+  "hours": 20
+ }
+}

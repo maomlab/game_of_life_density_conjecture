@@ -6,7 +6,7 @@
   finish  search/marked_unit.py: integers and the independent check, for the value 0 or, below BOUND, for the bound that it is.
 Everything is kept when it is done and the solves have checkpoints: a job that is cut off goes on where it was.
 
-usage: marked_grow.py OUT SEED.npz SECTOR.npy|all        env TABLE=file (round 1 is this table, grown elsewhere from the seed's, with the map in `old`), MAXROWS (at most what the card holds, unless ROWGEN=1; main memory needs about 40 bytes a row), HOURS (for the rounds, over all jobs of a chain), ROUNDS (200), GROW, MERGE, MAXIT, MAXIT_LAST=60000, BOUND, and those of marked_loop.py, marked_unit.py
+usage: marked_grow.py OUT SEED.npz SECTOR.npy|all        env TABLE=file (round 1 is this table, grown elsewhere from the seed's, with the map in `old`), MAXROWS (at most what the card holds, unless ROWGEN=1; main memory needs about 40 bytes a row), HOURS (for the rounds, over all jobs of a chain), ROUNDS (200), GROW, MERGE, MAXIT, MAXIT_LAST=60000, BOUND, BLOCKS (marked_graph.prune: only these blocks, e.g. the calm part; ends after the rounds), and those of marked_loop.py, marked_unit.py
 usage: marked_grow.py pack GRAPH POINT.npz SEED.npz        the table and the point of GRAPH (files of a loop: DIR/g7 DIR/p7.npz), small enough for a shared disk"""
 import os
 import re
@@ -135,6 +135,9 @@ def main(out, seed, sector):
             f.write(str(r))
         os.replace(done + '.tmp', done)
     r = int(open(done).read())
+    if os.environ.get('BLOCKS'):                             # only the rows of some blocks (the calm part, unit 300): a floor, no certificate
+        Z = np.load(f'{out}/p{r}.npz')
+        return print(f'round {r}: {int(np.fromfile(f"{out}/g{r}.meta", dtype=np.int64)[1])} rows, eta {float(Z["eta"]):.7f} (dual {float(Z["dual"]):.7f}); only the rows of the blocks in BLOCKS, so no certificate', flush=True)
     g, p = f'{out}/g{r}', f'{out}/point.npz'
     if rowgen and not os.path.exists(p):
         last_point(g, f'{out}/p{r}.npz', out, p)
