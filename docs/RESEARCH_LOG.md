@@ -5549,6 +5549,16 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 ### 01:42 to 02:31: round 27
 
 - 376 803 states, 1 811.7 M rows, **0.0031983 / 0.0031639** (KKT 3.4·10⁻⁵, 8 000 iterations, largest violation on all rows 0.0023). Rows x 1.126, value x 0.965 (rows^-0.30). 49 minutes, 38 GB of main memory.
+- Round 28 (03:21): 408 477 states, 2 044.0 M rows, **0.0030943 / 0.0030672** (KKT 2.7·10⁻⁵, 8 000 iterations, largest violation on all rows 0.0015). Rows x 1.128, value x 0.968 (rows^-0.27). 50 minutes, 42 GB.
 - **Real patterns against the tie, finished** (`search/tie_real.py`, 12 rounds, 36 searches of 10 240 runs on 12 tori): the 28 patterns of the first search (10 x 10) are the only ones above 0, and a tie moved by at most 0.0066 brings the best largest mean to 0. After that nothing above 0 (threshold 0.002 on the whole
   torus). Runs that came back to 0, of 30 720 a torus: 9 x 12 2 896, 10 x 10 2 691, 12 x 16 384, 14 x 14 231, 12 x 18 109, 14 x 16 96, 10 x 20 89, 16 x 16 30, 18 x 18 1, 20 x 20 0: the last three say little. On 13 x 13 (best -0.0032) and 15 x 15 (-0.0034) none did, but a torus with an odd number of cells
   has no pattern of density exactly 1/2, so 0 may be out of reach there; this is no sign of a weak search, as noted above for 15 x 15. No obstruction was found; this is not a proof that there is none.
+
+### 03:21 to 05:11: rounds 29 and 30; what a row costs in memory
+
+- Round 29 (04:08): 436 449 states, 2 281.4 M rows, **0.0029674 / 0.0029718** (KKT 9.9·10⁻⁶, 3 932 iterations, 19 minutes). Round 30 (05:11): 471 660 states, 2 547.6 M rows, **0.0028487 / 0.0028545** (KKT 9.5·10⁻⁶, 3 804 iterations, 22 minutes; the card held at most 12.4 GB). Both reached the
+  tolerance before the cap of 8 000 iterations, unlike rounds 26 to 28. Here the loop ended, at its limit of 2.6·10⁹ rows.
+- Mean of primal and dual against rows, rounds 26 to 30: exponents -0.24, -0.31, -0.27, -0.33, -0.37; per 10⁹ rows 5.4, 5.8, 4.3, 4.7, 4.4·10⁻⁴. The roadmap said that the value flattens; these rounds do not show that. They do not show a limit of 0 either.
+- **Memory**: the largest resident size of any step of the loop up to round 30 was 42 GB (`marked_rowgen`), so 17 bytes a row, not the 40 that the caps were set by; the independent check needs most, 32 GB for round 25, so 23 bytes a row. A node with 100 GB can hold about 4·10⁹ rows, one with 170 GB 6 to 7·10⁹.
+- Unit `296` now starts from round 30 (`runs/marked-grow-seed/seed30.npz`, checked against graph, table and point) with a cap of 6·10⁹ rows in place of 3.5·10⁹. No table above 2.6·10⁹ rows has been run in this loop.
+- The bound of round 30 is being made (point at η = 0.002969, integers, check).

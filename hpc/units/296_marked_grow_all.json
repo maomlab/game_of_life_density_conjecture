@@ -1,7 +1,7 @@
 {
  "id": "marked-grow-all",
  "kind": "strip-coupled-eta",
- "why": "(2026-12-28, ROADMAP P.6, P.7) The growth loop of the marked programme on ALL 94592 windows, for every period, on more main memory than here: solve, merge the states whose memory does not pay, split those where the multipliers of the two strips that share a row pair disagree, lift the point, solve again, until the value is 0 or 20 hours of rounds are used. All rows are in main memory and the card holds the nearly tight ones (search/marked_rowgen.py; 11 % of 798 M rows, 7 GB), so main memory limits the table: about 40 bytes a row in the merging and splitting steps, 3.5e9 rows with 170 GB. Any card with 16 GB will do: the V100 nodes have 180 GB of memory and were the first free ones (2026-12-28). On every look h settles on all vertices (BOTH=40); without that, rows violated by 0.5 stayed unseen. It starts from round 25 of the same loop on a 16 GB card (1367 M rows, value 0.00343; runs/marked-grow-seed/seed25.npz, on turbo; 2026-12-29, before that round 24). At the end: a point that satisfies every row at an eta 4 % above the last value, or 7 or 12 % if that does not settle, integers and the independent check by itself. Any value below 0.0037 is a better bound than density <= 0.501856693 (round 24). A job that is cut off goes on where it was; a chain of short jobs works. No claim of 0 is made: here the value falls like rows^-0.2, which gives about 0.003 at 3.5e9 rows.",
+ "why": "(2026-12-28, ROADMAP P.6, P.7) The growth loop of the marked programme on ALL 94592 windows, for every period, on more main memory than here: solve, merge the states whose memory does not pay, split those where the multipliers of the two strips that share a row pair disagree, lift the point, solve again, until the value is 0 or 20 hours of rounds are used. All rows are in main memory and the card holds the nearly tight ones (search/marked_rowgen.py; 11 % of 798 M rows, 7 GB), so main memory limits the table: measured in rounds 25 to 30 (up to 2.6e9 rows) at most 17 bytes a row in the steps of the loop (42 GB) and 23 in the independent check (32 GB on 1.37e9 rows), so 6e9 rows need about 150 GB. Tables above 2.6e9 rows have not been run in this loop. Any card with 16 GB will do: the V100 nodes have 180 GB of memory and were the first free ones (2026-12-28). On every look h settles on all vertices (BOTH=40); without that, rows violated by 0.5 stayed unseen. It starts from round 30 of the same loop on a 16 GB card (2548 M rows, value 0.00285; runs/marked-grow-seed/seed30.npz, on turbo; 2026-12-29, before that round 25). At the end: a point that satisfies every row at an eta 4 % above the last value, or 7 or 12 % if that does not settle, integers and the independent check by itself. Any value below 0.0029 gives a better bound than round 30 can. A job that is cut off goes on where it was; a chain of short jobs works. No claim of 0 is made: from round 25 to 30 the value fell like rows^-0.24 to rows^-0.37, which gives 0.0021 to 0.0023 at 6e9 rows.",
  "params": {
   "jobs": [
    {
@@ -11,7 +11,7 @@
     "script": "marked_grow.py",
     "args": [
      "out:grow",
-     "runs/marked-grow-seed/seed25.npz",
+     "runs/marked-grow-seed/seed30.npz",
      "all"
     ],
     "env": {
@@ -23,9 +23,9 @@
      "GROW": "0.4",
      "OMEGA_MIN": "1e-6",
      "LOG_EVERY": "300",
-     "MAXROWS": "3.5e9",
+     "MAXROWS": "6e9",
      "ETA_STOP": "5e-5",
-     "BOUND": "0.0037",
+     "BOUND": "0.0029",
      "CHECK_LOG2CAP": "30",
      "STORE": "1",
      "MERGE": "0.25",
@@ -50,6 +50,6 @@
   "gpus": 1,
   "cpus": 12,
   "mem_gb": 170,
-  "hours": 32
+  "hours": 36
  }
 }
