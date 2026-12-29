@@ -5600,3 +5600,16 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - The certificates are not touched: they are about the integers. All logs in `results/strip-marked-*` compared: too low in the last digit are the printed values of rounds 21, 24 (corrected when it was written up) and 33.
 - The same slip in two older bounds that were quoted with "≤": 1/2 + 79391/2²⁴ = 0.50473207235… (Lean, `Osc2`) is ≤ 0.504732073, and 1/2 + 46489/2²⁴ = 0.50277096033… (`Osc5`) is ≤ 0.502770961. Corrected in `README.md`, `ROADMAP.md` and the title of `results/lean-all-Osc2`; older entries of this log, the archive,
   the units and `paper/periodall_01_at_once_roadmap` (its README and line 169 of the note) still have the lower digit. The Lean theorem states the fraction.
+
+### 12:02 to 13:46: density ≤ 0.501394146 for every oscillator, exact and checked
+
+- From round 33 (3 681 452 505 rows, value 0.00258): η held at 0.002775 (7 % above) settled in 7 216 iterations, 29 minutes; integers η = 187119/2²⁶ on every row (4 minutes); the independent check HOLDS on 7 360 451 414 steps (69 minutes beside other work). `results/strip-marked-all-r33-exact`. Before: 0.501534157.
+- First bound with the check that keeps one bit instead of the block: 2.36 steps a row before pruning, as at round 30, so about 10 bytes a row where it was 19 (steps only).
+
+### 12:40, started: how do the rows for 0 grow with the set of windows?
+
+- The loop reached 0 on 53 660 windows at 19.6 M rows and on 61 871 at 160 M. On all 94 592 the value falls like rows^-0.29 at 3.7·10⁹ rows; if that went on, 0.0005 would take about 10¹² rows. Between the two sets and all windows there were only the solves in stages (`search/marked_stages.py`, 64 600 windows and a little more), which were stopped unfinished.
+- The slow fall by itself says little: on another small set (`mk90c`, 0.5 to 8.4 M rows) the value also fell only like rows^-0.37 from 1.6 M to 8.4 M rows (0.0123 to 0.0067), and `nd90`, where 0 was reached, went from 0.0050 to 0.0020 between 10.4 and 13.4 M rows, like rows^-3.7. All windows were at 0.0085 with 195 M rows and are at
+  0.0026 with 3 681 M. So on the small sets the fall got steeper below 0.005; on all windows it has not.
+- Test: nested sets of windows between (the 53 660 and more and more of the 40 932 further period-2 windows, at random, in whole orbits; unions of the probe sets): 61 871, 70 074, 78 282, 86 496, all. First what the merged table of round 33 (2.91·10⁹ rows on all) is worth on each of them, then the growth loop on one or two of them down to 0.
+- 70 074 windows: 860 320 020 rows of that table after pruning, 30 % of all.

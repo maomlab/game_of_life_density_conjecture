@@ -1,0 +1,8 @@
+Tue Dec 29 12:32:49 EST 2026
+147454256 vertices, 0 of them unknown to the state; its value 0.0027850, here eta = 187119 / 67108864 = 0.0027883 (54s)
+  sweep 1: 147454256 active, 3384405 relaxations, largest rise 2 (80s)
+  sweep 2: 1027247 active, 19574 relaxations, largest rise 2 (80s)
+  sweep 3: 8271 active, 14 relaxations, largest rise 2 (81s)
+eta = 187119 / 67108864: CERTIFIED 3681452505 rows, 4 sweeps (86s) (217s)
+EXACT eta = 187119 / 67108864: density <= 0.501394145 on these windows; every one of 3681452505 rows checked in integers (218s)
+Tue Dec 29 12:37:09 EST 2026
