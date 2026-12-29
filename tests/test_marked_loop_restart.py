@@ -75,7 +75,7 @@ def test_budget_of_hours_over_the_jobs_of_a_chain(tmp_path, monkeypatch):
 def test_what_the_last_solves_are_asked(tmp_path, monkeypatch):
     """marked_grow.py with ROWGEN=1: at the value 0 a smaller tolerance, otherwise every row at an eta a little above both values, with more room until every row holds"""
     import marked_grow as MW
-    for f in ('ETA_STOP', 'OVER', 'STEPS_LAST', 'TOL_LAST'):
+    for f in ('ETA_STOP', 'OVER', 'STEPS_LAST', 'TOL_LAST', 'OMEGA_MIN_FIX'):
         monkeypatch.delenv(f, raising=False)
     p, asked = str(tmp_path / 'p.npz'), []
 
@@ -91,6 +91,7 @@ def test_what_the_last_solves_are_asked(tmp_path, monkeypatch):
     MW.last_point('g', p, str(tmp_path), str(tmp_path / 'b.npz'))
     v = [float(x['FIX_ETA']) for x in asked]
     assert len(v) == 2 and 0.0041 < v[0] < v[1] < 0.0045 and int(np.load(tmp_path / 'b.npz')['n']) == 2      # the first did not settle, the second did, no third
+    assert all(float(x['OMEGA_MIN']) >= 1e-4 for x in asked)                                                  # without a floor the primal steps grew until the point drifted away (round 30)
     # cut off after the first attempt: it is not made again
     asked.clear()
     np.savez(tmp_path / 'point0.npz', worst=1e-3)

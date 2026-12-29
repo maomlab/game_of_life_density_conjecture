@@ -97,12 +97,13 @@ def closed(point):
 
 def last_solves(point):
     """what search/marked_rowgen.py is asked at the end, one attempt after the other until every row holds: the value 0 to a smaller tolerance, or every row at an eta a little above the
-    value.  Too little room and it does not converge (rounds 22, 24: 2 % over the value the rows stayed violated by 1e-3 after 11 000 iterations, at 7 and 9 % they held to 1e-8 after 2 000)"""
+    value.  Too little room and it does not converge (rounds 22, 24: 2 % over the value the rows stayed violated by 1e-3 after 11 000 iterations, at 7 and 9 % they held to 1e-8 after 2 000).
+    OMEGA_MIN_FIX: a floor for the weight between primal and dual steps; without one it fell to 5e-6 at round 30, the primal steps grew and the violation rose from 5e-4 to 5e-3 (2026-12-29)"""
     Z, E = np.load(point), os.environ
     v, steps = max(float(Z['eta']), float(Z['dual'])), E.get('STEPS_LAST', '4000 4000 4000')
     if v <= float(E.get('ETA_STOP', '2e-6')):
         return [dict(TOL=E.get('TOL_LAST', '3e-6'), STEPS=steps)]
-    return [dict(TOL='1e-9', STEPS=steps, FIX_ETA=repr(v * (1 + float(x)))) for x in E.get('OVER', '0.04 0.07 0.12').split()]
+    return [dict(TOL='1e-9', STEPS=steps, FIX_ETA=repr(v * (1 + float(x))), OMEGA_MIN=E.get('OMEGA_MIN_FIX', '2e-4')) for x in E.get('OVER', '0.04 0.07 0.12').split()]
 
 
 def last_point(g, start, out, point):

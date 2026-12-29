@@ -5562,3 +5562,11 @@ Coupled, the 69's cascade; own = the 69's windows; all = the 3 103 classes. PDHG
 - **Memory**: the largest resident size of any step of the loop up to round 30 was 42 GB (`marked_rowgen`), so 17 bytes a row, not the 40 that the caps were set by; the independent check needs most, 32 GB for round 25, so 23 bytes a row. A node with 100 GB can hold about 4·10⁹ rows, one with 170 GB 6 to 7·10⁹.
 - Unit `296` now starts from round 30 (`runs/marked-grow-seed/seed30.npz`, checked against graph, table and point) with a cap of 6·10⁹ rows in place of 3.5·10⁹. No table above 2.6·10⁹ rows has been run in this loop.
 - The bound of round 30 is being made (point at η = 0.002969, integers, check).
+
+### 05:11 to 06:27: the first bound from round 30 failed; the weight between primal and dual steps needs a floor
+
+- Point at η = 0.002969 (4 % above the value), 17 000 iterations, 40 minutes: **not settled**, rows still violated by 1.5·10⁻³. Its value on all rows is 0.0042244; the integers and the independent check hold for that (density ≤ 0.502113931, 5 093 194 512 steps, 29 minutes, 60 GB), which is worse than round 25's 0.501791686. That stands.
+- What happened: the largest violation went 8.8·10⁻⁴, 4.7·10⁻⁴, then up to 3.1·10⁻³ and 5.0·10⁻³. From the third stretch on ω, the weight between primal and dual steps, fell to 5·10⁻⁶, so the primal steps grew until 100 to 1 500 of the φ and u stood at the limit of 0.02 to 0.03 a stretch. In round 25's solve, which settled, ω was
+  2·10⁻⁴ to 2·10⁻². In the last stretch ω came back to 10⁻³ and the violation fell again. The limits themselves were not the start of it: in the first two stretches nothing stood at them.
+- Now a floor of 2·10⁻⁴ under ω for solves at a fixed η (`OMEGA_MIN_FIX` in `search/marked_grow.py`, so for the end of unit `296` too; its test is extended), and no integers or check before a point satisfies every row. A second attempt at η = 0.003055 (7 %) is running; it changes both the room and the floor, so it will not
+  tell which of them mattered. The older failures at 2 % (rounds 22, 24) may have had the same cause; not checked.
