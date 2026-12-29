@@ -5701,3 +5701,10 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - 4 802 673 737 rows, 719 975 states: 0.0017683 / 0.0015903 after 8 000 iterations, KKT 1.8·10⁻⁴. **Not a value of the table**: 10.4 million rows outside the working set are violated by more than 0.01, up to 0.41 (round 34: 12 thousand, up to
   0.09). The ties began at 0, so this point was far from its solution, and 8 000 iterations with steps of 0.03 to 0.05 were too few. The working set filled the card (348 M rows, 14.5 GB); all violated rows were in it.
 - The loop is stopped after this round. The same table is solved on from there with steps of 0.02 and 0.01 (`refine35.sh`). By the ratio on round 20's table about 0.0020 is expected.
+
+### 17:38: round 35 solved on: about 0.0018
+
+- 11 000 more iterations with steps of 0.02 and 0.01: 0.0017968, 0.0018161, 0.0018144, 0.0018120 after each stretch (dual 0.0016 to 0.0017, KKT 1.7·10⁻⁴). The largest violation outside the working set fell from 0.41 to 0.13, the rows violated by more than
+  0.01 from 10.4 to 1.5 million. The value of the working set hardly moves while rows join, so about 0.0018 looks right, but it is a value from below until every row holds.
+- Without the ties rows^-0.30 from round 34 gives 0.0024. So they are worth about 0.0006 here and 0.0007 at round 20: about the same amount, not the same share. That fits the gap in Ψ, which hardly shrank from round 20 to 33.
+- 17:40: point for every row at η = 0.0020 (then 0.0021, 0.0023 if that does not settle), integers, independent check: `A35`.
