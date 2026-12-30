@@ -84,3 +84,39 @@ def test_fixed_eta_on_nearly_tight_rows(problem, tmp_path):   # noqa: F811
         MW.round_ = old
     assert top <= 1e-7 and len(n) < 6, (top, len(n))
     assert MW.relax(F, None, pt)[0] < v + 1.1e-5             # relax asks for a margin of 1e-5 itself
+
+
+def test_bound_on_the_moves_follows_the_violations():
+    import marked_rowgen as RG
+    assert RG.moves_of('0.03 0.02') == [0.03, 0.02] and RG.moves_of('0') == [0.0]
+    m, = RG.moves_of('auto 0.03')
+    assert m(5.0) == 0.03                                    # the first look says nothing about a step
+    assert np.isclose(m(0.1), 0.012) and np.isclose(m(0.01), 0.012) and np.isclose(m(0.001), 0.024) and np.isclose(m(0.001), 0.03) and np.isclose(m(0.0), 0.03)
+    for _ in range(20):
+        m(1.0)
+    assert m(1.0) == 1e-4
+
+
+@gpu
+def test_value_with_the_adaptive_bound(problem, tmp_path):   # noqa: F811
+    import marked_lp as ML
+    import marked_rowgen as RG
+    MW, MG, T, g, F = setup(problem, 'drop', tmp_path)
+    op = ML.MarkedOp(MG.load(g), T, verbose=False)
+    solved(op, T, str(tmp_path / 'rough.npz'), 300)
+    want = solved(op, T, str(tmp_path / 'fine.npz'), 40000)
+    pt = RG.lift(F, T, str(tmp_path / 'rough.npz'), g)
+    r, top = RG.solve(F, T, pt, 0.3, [1000] + [3000] * 14, 12e9, 10 ** 9, 1e-7, looks=4, bad=1e-3, moves=RG.moves_of('auto 0.1'))
+    assert abs(r.primal_obj - want.dual_obj) < 5e-3 and top < 5e-3, (r.primal_obj, want.dual_obj, top)
+
+
+@gpu
+def test_ceiling_for_the_step_weight(problem, tmp_path):   # noqa: F811
+    """omega_max: the weight stays under it, the value is the same"""
+    import marked_lp as ML
+    import strip_fast_lp as FL
+    MW, MG, T, g, F = setup(problem, 'drop', tmp_path)
+    op = ML.MarkedOp(MG.load(g), T, verbose=False)
+    a = FL.solve(op, tol=1e-6, max_iter=40000, omega0=1e-2, omega_min=1e-6, log=None)
+    b = FL.solve(op, tol=1e-6, max_iter=40000, omega0=1.0, omega_min=1e-6, omega_max=1e-2, log=None)
+    assert b.omega <= 1e-2 and abs(a.dual_obj - b.dual_obj) < 2e-4, (a.omega, b.omega, a.dual_obj, b.dual_obj)

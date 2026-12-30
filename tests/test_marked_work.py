@@ -285,6 +285,28 @@ def test_rows_by_their_detours(problem, tmp_path):   # noqa: F811
     assert np.array_equal(src[e2], s2) and np.array_equal(dst[e2], d2)
 
 
+@gpu
+def test_tight_cycles_far_from_the_core(problem, tmp_path):   # noqa: F811
+    """tight_core: every cycle of rows with slack at most x is in, however far from the core; near_core then takes its rows first"""
+    import marked_lp as ML
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components
+    MW, MG, T, g, F = setup(problem, 'drop', tmp_path)
+    src, dst, rng = np.repeat(np.arange(F.nv), F.deg).astype(np.int32), F.dst.numpy() & 0x7FFFFFFF, np.random.default_rng(2)
+    sl = rng.choice([2e-5, 0.5], F.N, p=[0.35, 0.65]).astype(np.float32)
+    k = sl < 1e-4
+    _, lab = connected_components(csr_matrix((np.ones(k.sum()), (src[k], dst[k])), shape=(F.nv, F.nv)), connection='strong')
+    size = np.bincount(lab)
+    on = (size[lab] > 1) | np.isin(np.arange(F.nv), src[k & (src == dst)])          # vertices on a cycle of tight rows
+    core = torch.as_tensor(np.array([0]), device=F.dev)
+    got = F.tight_core(src, dst, sl, core, F.N).cpu().numpy()
+    assert on.any() and np.isin(np.flatnonzero(on), got).all() and 0 in got and len(got) < F.nv
+    assert np.array_equal(F.tight_core(src, dst, sl, core, 0).cpu().numpy(), [0]) or not len(F.trim(src[k], dst[k])[0])
+    d = F.detours(src, dst, sl, torch.as_tensor(got, device=F.dev), sweeps=10000)
+    inside = k & (lab[src] == lab[dst]) & on[src]
+    assert inside.any() and np.allclose(d[inside], sl[inside], atol=1e-6)
+
+
 def test_trimming_by_pieces():
     """rows between vertices with a row in and a row out: any piece size gives what the plain fixed point gives"""
     import types

@@ -327,6 +327,7 @@ class Full:
             best = rate
         return best
 
+    tight = 0.0                                              # share of the working set for nearly tight cycles (env TIGHT)
     detour = False                                           # choose the rows by their detours (search/marked_rowgen.py, DETOUR=1)
     also = None                                              # a mask over all rows (host): these count as near whatever their slack (search/marked_rowgen.py)
 
@@ -385,31 +386,50 @@ class Full:
             out[k] = self.detours(s[k], d[k], sl[k], core, sweeps)
             return out
         x, y, w = t.as_tensor(s, device=dev), t.as_tensor(d, device=dev), t.as_tensor(sl, device=dev).clamp_(min=0)
-        at = t.full((self.nv,), 1e3, dtype=t.float32, device=dev)
-        at[core] = 0
         far = []
         for a, b in ((x, y), (y, x)):
-            f = at.clone()
-            for i in range(sweeps):
-                g = f.clone()
-                for j in range(0, len(w), step):             # each part sees what the ones before it have found
-                    g.scatter_reduce_(0, b[j:j + step].long(), w[j:j + step] + g[a[j:j + step]], 'amin')
-                n = int((g < f - 1e-6).sum())
-                f = g
-                if not n:
+            f, last = t.full((self.nv,), 1e3, dtype=t.float32, device=dev), None
+            f[core] = 0
+            for i in range(sweeps):                          # in place: each part sees what the ones before it have found
+                for j in range(0, len(w), step):
+                    f.scatter_reduce_(0, b[j:j + step].long(), w[j:j + step] + f[a[j:j + step]], 'amin')
+                now = float(f.sum(dtype=t.float64))          # it only falls
+                if last is not None and last - now <= 1e-3:
                     break
+                last = now
             far.append(f)
         for j in range(0, len(w), step):
             w[j:j + step] += far[0][x[j:j + step]] + far[1][y[j:j + step]]
         out = w.cpu().numpy()
-        del x, y, w, at, far, f, g
+        del x, y, w, far, f
         t.cuda.empty_cache()
         return out
 
-    def near_core(self, point, theta, cap, room=8e8, core=None):
+    def tight_core(self, s, d, sl, core, most):
+        """core and the vertices on cycles of nearly tight rows, wherever they are: what is left when rows of slack at most x between vertices without such a row in and out are taken away, for the largest x
+        that leaves at most `most` rows.  A cycle far from the core costs little by itself, so a small move of the tables can make it gain, but its detour from the core is long: on the 4.9e9 rows of
+        unit 302, detours from the multipliers alone left 1.6 M rows violated by 0.01 after 3000 iterations, slack alone 0.3 M from a worse start (2026-12-30)"""
+        t = self.torch
+        for x in (3e-3, 1e-3, 3e-4, 1e-4, 3e-5, 1e-5, 1e-6):
+            k = np.flatnonzero(sl <= x)
+            if not len(k):
+                break
+            at, nv, _ = self.trim(s[k], d[k])
+            if len(at) <= most:
+                k = k[at]
+                say(f'  tight cycles: {len(k)} rows of slack at most {x:g} between {nv} vertices, core before {len(core)}')
+                on = t.zeros(self.nv, dtype=t.bool, device=self.dev)
+                on[core] = True
+                for a in range(0, len(k), 1 << 26):
+                    on[t.as_tensor(s[k[a:a + (1 << 26)]], device=self.dev).long()] = True
+                return on.nonzero().ravel()
+        return core
+
+    def near_core(self, point, theta, cap, room=8e8, core=None, tight=0):
         """near() after trim(), for graphs of which the nearly tight rows are too many for the card (4.47e9 rows at a start: 1.1e9 had slack < 0.1, 0.06e9 of them after trimming).  Vertices without such
         a row in and one out go in passes over all rows until at most `room` are left; these go to the host (20 bytes each), h and the rest of the point leave the card, and trimming ends there on sources and
         targets alone.  point: the list [h, P, G] or [h, P, G, up], which is emptied.  cap: at most that many rows come back, with a smaller theta.
+        tight: with a core, up to that many rows on nearly tight cycles are put into it first (env TIGHT, the share of what the card holds).
         core: vertices (on the card); the rows are then chosen by their detours, not by their slack (env DETOUR=1).
         up: what h rises by at every vertex in the next sweep; slack is then counted from the vertex's worst row.  Where violated cycles make a region rise for ever all its rows are violated, and the
         most violated ones do not hang together (372 M of them, 71 M after trimming); the worst rows of every vertex are what the cycles consist of (as in policy iteration)"""
@@ -493,6 +513,8 @@ class Full:
         got.clear()
         t.cuda.empty_cache()
         if core is not None:
+            if tight:
+                core = self.tight_core(s, d, sl, core, tight)
             sl = self.detours(s, d, sl, core)
             if len(e) > cap0:
                 k = sl < np.quantile(sl[::max(1, len(sl) // 10 ** 6)], 0.98 * cap0 / len(sl))
@@ -715,7 +737,7 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False, c
         core = None
         if F.detour and len(pt.e):
             core = F.torch.as_tensor(np.unique(np.concatenate([np.searchsorted(F.first, pt.e, side='right') - 1, F.dst.numpy()[pt.e] & 0x7FFFFFFF])), device=F.dev)
-        top, cnt, e, s, d, sl = F.near_core(point, theta, maxrows, room=min(8e8 * max(1.0, F.torch.cuda.get_device_properties(F.dev).total_memory / 17e9), 2.1e9), core=core)
+        top, cnt, e, s, d, sl = F.near_core(point, theta, maxrows, room=min(8e8 * max(1.0, F.torch.cuda.get_device_properties(F.dev).total_memory / 17e9), 2.1e9), core=core, tight=int(F.tight * min(maxrows, card / 45)))
         h = P = G = None
     else:
         top, cnt, e, s, d, sl = F.near(h, P, G, theta, maxrows, new)
@@ -794,6 +816,8 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
     fix: eta stays what the point has, and only a point that satisfies every row is asked for (FIX_ETA of search/marked_lp.py)"""
     asked = theta
     top, theta, e, s, d = choose(F, pt, theta, card, maxrows, drop, sweeps, stage, fresh, cuts)
+    if callable(move):                                       # search/marked_rowgen.py, Trust: by what the last step did to all rows
+        move = move(top)
     if move and stage is not None and not stage.far and theta < asked:      # rows with more slack are left out, so the steps must be smaller too (2026-12-28)
         move *= min(1.0, max(0.1, (theta - pt.eta) / (asked - pt.eta)))
         say(f'  so phi, u and Theta move by at most {move:.4f}')
@@ -831,7 +855,7 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
         op.lib.cols_box(op.o_p, op.ptr(lo), op.ptr(hi))
     if fix:
         op.chi -= pt.eta
-    r = FL.solve(op, fixed=fix, tol=tol, max_iter=iters, y0=y, mu0=mu, omega0=float(E.get('OMEGA0', '0')) or pt.omega or 1e-4, omega_min=float(E.get('OMEGA_MIN', '1e-6')), log=lambda m: print(m, flush=True), log_every=float(E.get('LOG_EVERY', '60')))
+    r = FL.solve(op, fixed=fix, tol=tol, max_iter=iters, y0=y, mu0=mu, omega0=float(E.get('OMEGA0', '0')) or pt.omega or 1e-4, omega_min=float(E.get('OMEGA_MIN', '1e-6')), omega_max=float(E.get('OMEGA_MAX', 'inf')), log=lambda m: print(m, flush=True), log_every=float(E.get('LOG_EVERY', '60')))
     E.pop('OMEGA0', None)
     old, y = y, r.y
     if fix:

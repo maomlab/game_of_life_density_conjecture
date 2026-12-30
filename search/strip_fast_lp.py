@@ -409,8 +409,10 @@ class Result:
 
 
 def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=None, omega_min=0.0, it0=0, check_every=64, log=print, log_every=300.0,
-          checkpoint=None, checkpoint_every=1800.0, reflection=1.0, step_margin=0.95, time_limit=None, eps=0.0, fixed=False):
+          checkpoint=None, checkpoint_every=1800.0, reflection=1.0, step_margin=0.95, time_limit=None, eps=0.0, fixed=False, omega_max=math.inf):
     """pdhg.solve_operator_halpern, row by row the same iteration.  y0, mu0 unscaled; the result too.
+    omega_max: a ceiling for the weight between primal and dual steps.  Where bounds hold the unknowns (op.box) they hardly move between restarts, and the weight rises for that reason alone
+    (unit 302's table, 2026-12-30: 1.7e-6 to 7e-4 in four stretches, then few multipliers, KKT 4e-3 and a value above the true one)
     fixed: eta stays 0 (the caller has shifted chi): only a point that satisfies every row is asked for, no cost.
     eps > 0: the centre LP at eta = 0, minimize the sum over the rows of max(residual, -eps) (pdhg's row_eps)"""
     torch, lib = op.torch, op.lib
@@ -424,7 +426,7 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=No
     op.scale_to_m()
     nbs = math.sqrt(op.chi2())
     ncs = float(op.dc[0]) * cost
-    omega = float(omega0) if omega0 else (ncs / nbs if nbs > 0 and ncs > 0 else 1.0)
+    omega = min(float(omega0) if omega0 else (ncs / nbs if nbs > 0 and ncs > 0 else 1.0), omega_max)
     if mu0 is not None:
         op.m.copy_(torch.as_tensor(np.asarray(mu0, dtype=np.float32)))
     else:
@@ -520,7 +522,7 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=No
                 if restart:
                     dyn, dmn = math.sqrt(dya2), math.sqrt(S2)
                     if dyn > 1e-12 and dmn > 1e-12:
-                        omega = max(math.exp(0.5 * math.log(dmn / dyn) + 0.5 * math.log(omega)), omega_min)
+                        omega = min(max(math.exp(0.5 * math.log(dmn / dyn) + 0.5 * math.log(omega)), omega_min), omega_max)
                 k, it_restart, r0, r_prev = 0, it, None, float('inf')
                 restarts += 1
                 continue

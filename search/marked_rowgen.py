@@ -8,9 +8,9 @@ No bound on the moves of phi, u and Theta (marked_work's MOVE) from a good start
 The dual value is one of the whole LP (multiplier 0 on the rows left out).  The primal eta is that of the working set; the last line says how far all rows are violated.
 
 usage: marked_rowgen.py GRAPH SAVE.npz|-        the arguments, WARM=, WARM_GRAPH= and the file written are those of search/marked_lp.py
-env DETOUR=1 (rows are chosen by the slack of the cheapest way from the rows with a multiplier through the row and back, marked_work.Full.detours: at 5.5 % of the rows of a closed table on the card the solve stays near, by their own slack it runs away; THETA then bounds that, 0.3),
-THETA=0.04, STEPS='1000 2000 5000' (iterations between the looks), CARD (bytes for the LP; 78 % of the card: the estimate is up to 2 GB too low on 4.47e9 rows), MAXROWS=4.5e8, TOL, DROP=0.05, SWEEPS=40, MOVES='0' (phi, u and Theta move by at most that much in the stretches, 0: no bound, the last one from then on; for a start with violations above 0.1, from which the solve
-without a bound ran away: 2.0, 579, 3 300 in two looks), OMEGA_MIN, LOG_EVERY, BOTH=0 (at most that many sweeps of a look move h on all vertices, fewer if the largest rise has not halved in STALL=4 of them, and the slack limit is raised by what the worst violated cycle gains a step; 30 for a bad start), LOOKS=2 (more looks of a fourth of the last step while a row is violated by more than BAD=0.02), STATE=file (the point after every stretch, and where to go on from; '-' as SAVE writes nothing else), FIX_ETA=v (as in marked_lp.py: a point that satisfies every row at eta = v)"""
+env DETOUR=1 (rows are chosen by the slack of the cheapest way from the rows with a multiplier through the row and back, marked_work.Full.detours: at 5.5 % of the rows of a closed table on the card the solve stays near, by their own slack it runs away; THETA then bounds that, 0.3; worse than slack on 4.9e9 rows, ROADMAP G.14), TIGHT=0.5 (with it: share of the card for nearly tight cycles),
+THETA=0.04, STEPS='1000 2000 5000' (iterations between the looks), CARD (bytes for the LP; 78 % of the card: the estimate is up to 2 GB too low on 4.47e9 rows), MAXROWS=4.5e8, TOL, DROP=0.05, SWEEPS=40, MOVES='0' ('auto 0.03': class Trust; phi, u and Theta move by at most that much in the stretches, 0: no bound, the last one from then on; for a start with violations above 0.1, from which the solve
+without a bound ran away: 2.0, 579, 3 300 in two looks), OMEGA_MIN, OMEGA_MAX (with small MOVES: the step weight climbs otherwise, strip_fast_lp.solve), LOG_EVERY, BOTH=0 (at most that many sweeps of a look move h on all vertices, fewer if the largest rise has not halved in STALL=4 of them, and the slack limit is raised by what the worst violated cycle gains a step; 30 for a bad start), LOOKS=2 (more looks of a fourth of the last step while a row is violated by more than BAD=0.02), STATE=file (the point after every stretch, and where to go on from; '-' as SAVE writes nothing else), FIX_ETA=v (as in marked_lp.py: a point that satisfies every row at eta = v)"""
 import os
 import sys
 
@@ -56,10 +56,31 @@ def lift(F, T, point, graph, steps=8):
     return pt
 
 
+class Trust:
+    """MOVES='auto 0.03': how far phi, u and Theta may move in a stretch, by the largest violation on all rows that the stretch before left: over `high` 0.4 of the last bound, under `low` twice as far.
+    Bounds that only shrink make the rows left out hold (70 074 windows with 5.5 % of the rows on the card: worst row 0.1 to 0.001) but may stop above the value (0.0002 there, true value 0, 2026-12-30)"""
+
+    def __init__(self, first, high=0.02, low=0.003, least=1e-4):
+        self.now, self.most, self.high, self.low, self.least, self.seen = first, first, high, low, least, False
+
+    def __call__(self, top):
+        if self.seen:                                        # the first look shows what the lift left, not a step
+            self.now = max(self.least, 0.4 * self.now) if top > self.high else min(self.most, 2 * self.now) if top < self.low else self.now
+        self.seen = True
+        say(f'  phi, u and Theta move by at most {self.now:.2g}')
+        return self.now
+
+
+def moves_of(s):
+    w = s.split()
+    return [Trust(*(float(x) for x in w[1:]))] if w and w[0] == 'auto' else [float(x) for x in w]
+
+
 def solve(F, T, pt, theta, steps, card, maxrows, tol, drop=0.05, sweeps=40, looks=2, bad=0.02, fix=None, moves=(0,)):
     """the stretches; fix: eta is held there (above the value), no minimum, only a point that satisfies every row; returns the last result of marked_work.round_ and the largest violation on all rows after it"""
     r, i, top = None, 0, None
     F.detour = bool(E.get('DETOUR')) and fix is None         # a point at a fixed eta has no multipliers to measure from
+    F.tight = float(E.get('TIGHT', '0.5')) if F.detour else 0.0
     if F.also is None:
         F.also = F.torch.zeros(F.N, dtype=F.torch.bool)
         F.also[F.torch.as_tensor(pt.e)] = True
@@ -121,7 +142,7 @@ def main():
     size = F.torch.cuda.get_device_properties(F.dev).total_memory
     r, top = solve(F, T, pt, float(E.get('THETA', '0.04')), [int(float(x)) for x in E.get('STEPS', '1000 2000 5000').split()], float(E.get('CARD', 0.78 * size)), int(float(E.get('MAXROWS', '4.5e8'))),
                    float(E.get('TOL', '1e-5')), float(E.get('DROP', '0.05')), int(E.get('SWEEPS', '40')), int(E.get('LOOKS', '2')), float(E.get('BAD', '0.02')),
-                   float(E['FIX_ETA']) if E.get('FIX_ETA') else None, [float(x) for x in E.get('MOVES', '0').split()])
+                   float(E['FIX_ETA']) if E.get('FIX_ETA') else None, moves_of(E.get('MOVES', '0')))
     if out != '-':
         save(F, T, pt, r, out, top)
     say(f'eta = {pt.eta:.7f} (dual {r.dual_obj:.7f}, kkt {r.kkt:.1e}, {pt.it} iterations); worst violation {top:.1e} on all rows; F(F(x)) != x at {marked_share(F, pt):.5f} of the cells')
