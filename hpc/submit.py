@@ -26,6 +26,10 @@ cluster.env) lowers the jobs' priority for fair use of a shared allocation.
 
     python3 hpc/submit.py hpc/units/12_thin_A3_3x13.json --max-hours 4 --nice 100 --submit
 
+A unit that needs others first: ``--after NAME`` makes it wait until all jobs of that name (or NAME-...) that are in the queue have ended.
+
+    python3 hpc/submit.py hpc/units/298_lean_all_Osc6.json --after lean-slice-Osc6 --submit
+
 Nothing here needs the gol-density package: it runs with the system python3 on a login node.
 """
 import argparse
@@ -118,6 +122,21 @@ def read_env(path):
     return env
 
 
+def queued(names):
+    """the ids of my jobs in the queue that belong to one of the names, joined for --dependency; stops if a name has none"""
+    r = subprocess.run(["squeue", "--me", "--noheader", "--format=%i %j"], capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(r.stderr.strip())
+    jobs = [ln.split(None, 1) for ln in r.stdout.splitlines() if ln.strip()]
+    ids = []
+    for n in names:
+        hit = [i for i, j in jobs if j.strip() == n or j.strip().startswith(n + "-")]
+        if not hit:
+            sys.exit(f"--after {n}: no such job in the queue; nothing submitted")
+        ids += [i for i in hit if i not in ids]
+    return ":".join(ids)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("unit")
@@ -130,6 +149,7 @@ def main():
     ap.add_argument("--gpu-partition", help="queue for a GPU unit (default: the unit's gpu_partition, else GPU_PARTITION)")
     ap.add_argument("--gpu-gres", help="gres string without the count (default: the unit's gpu_gres, else GPU_GRES)")
     ap.add_argument("--torch", help="directory of a PyTorch to use instead of the image's (default: the unit's torch, else none)")
+    ap.add_argument("--after", action="append", default=[], metavar="NAME", help="start after every job of mine in the queue whose name is NAME or begins with NAME- (may be given more than once; with --submit)")
     args = ap.parse_args()
     unit_path = Path(args.unit).resolve()
     unit = json.loads(unit_path.read_text())
@@ -187,7 +207,9 @@ def main():
     print(f"  {fields['partition']}: {fields['cpus']} cpus, {fields['mem_gb']} GB, {gpus} gpu(s), {fields['time']}"
           + (f" x {links} jobs" if links > 1 else "") + (f", nice {nice}" if nice else ""))
     if args.submit:
-        prev = None
+        prev = queued(args.after) if args.after else None
+        if prev:
+            print(f"  waits for {prev.count(':') + 1} jobs in the queue: {prev.replace(':', ' ')}")
         for i in range(links):
             cmd = ["sbatch", "--parsable"] + ([f"--dependency=afterany:{prev}"] if prev else []) + [str(out)]
             r = subprocess.run(cmd, capture_output=True, text=True)

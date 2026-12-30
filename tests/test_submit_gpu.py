@@ -31,3 +31,19 @@ def test_card_and_torch(tmp_path):
     assert "--partition=g3\n" in c and "--gres=gpu:z:1\n" in c
     p, d = _script(tmp_path, {"torch": "/nowhere"})
     assert p.returncode and not d
+
+
+def test_after_waits_for_every_job_of_that_name(tmp_path, monkeypatch):
+    b = tmp_path / "bin"
+    b.mkdir()
+    (b / "squeue").write_text("#!/bin/sh\nprintf '11 part-0\\n12 part-1\\n13 partial\\n14 other\\n'\n")
+    (b / "sbatch").write_text(f"#!/bin/sh\necho \"$@\" >> {tmp_path}/calls\nwc -l < {tmp_path}/calls\n")
+    for f in ("squeue", "sbatch"):
+        (b / f).chmod(0o755)
+    monkeypatch.setenv("PATH", f"{b}:{os.environ['PATH']}")
+    p, _ = _script(tmp_path, {}, "--after", "part", "--chain", "2", "--submit")
+    calls = (tmp_path / "calls").read_text().splitlines()
+    assert p.returncode == 0 and len(calls) == 2
+    assert "--dependency=afterany:11:12 " in calls[0] and "--dependency=afterany:1 " in calls[1]
+    p, _ = _script(tmp_path, {}, "--after", "none", "--submit")
+    assert p.returncode and len((tmp_path / "calls").read_text().splitlines()) == 2
