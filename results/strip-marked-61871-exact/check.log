@@ -1,0 +1,23 @@
+61871 windows, all of them pairs (x, F(x)); table of 234163 states, 157726 with silent steps; D = 67108864, eta = 0 (1s)
+every word has a run, chosen by the word alone: 234163 states used, at most 2 silent steps in a row (1s)
+the flip is a symmetry of the table, phi is odd under it (3s)
+7458475 blocks of three generations, closed under the eight symmetries; f sums to 0 over the images of each (438046 that the certificate leaves open take the balance) (19s)
+ties on four columns: psi at 201873 places, mir at 652242, odd under the mirror image (21s)
+17586595 vertices, 223398552 steps (4s)
+start given for 5502934 vertices
+  steps kept (10s)
+  round 0: 11856724 vertices, 164547172 steps on infinite paths; 5839957 blocks with all images, 703893 without go (16s)
+  round 1: 11139995 vertices, 145939004 steps on infinite paths; 5527197 blocks with all images, 147060 without go (24s)
+  round 2: 10966565 vertices, 141835525 steps on infinite paths; 5475545 blocks with all images, 13978 without go (30s)
+  round 3: 10944437 vertices, 141487357 steps on infinite paths; 5474133 blocks with all images, 252 without go (36s)
+  round 4: 10944385 vertices, 141482309 steps on infinite paths; 5473149 blocks with all images, 492 without go (40s)
+  round 5: 10944337 vertices, 141479629 steps on infinite paths; 5473149 blocks with all images, 0 without go (43s)
+  sweep 1: 10944337 active, 12657381 raised (46s)
+  sweep 2: 9175175 active, 17317349 raised (48s)
+  sweep 3: 10214648 active, 17882875 raised (50s)
+  sweep 50: 87 active, 42 raised (83s)
+HOLDS: 10944337 vertices, 141479629 steps, 52 sweeps (85s) (107s)
+HOLDS (checked in integers, not a Lean proof): every oscillator whose pairs (x, F(x)) on 3 x 3 blocks lie in this set of 61871 has density at most 1/2 + 0 / 134217728 (107s)
+exact and checked: eta = 0 on /scratch/maom_root/maom/maom/gol-density/runs/gl-marks/probe/c1/set.npy
+exit 0
+Wed Dec 30 09:13:42 EST 2026

@@ -239,13 +239,19 @@ def main():
             os.replace(out + '.tmp.npz', out + '.phase2.npz')
         tol2 = float(E.get('TOL2', '1e-9'))
         for t_ in sorted({max(tol2, float(t)) for t in E.get('TOL2A', '1e-4 1e-5 1e-6').split()} | {tol2}, reverse=True):
-            r2 = pdhg.solve_operator(o2, tol=t_, max_iter=int(E.get('MAXIT2', '500000')), y0=y2, mu0=mu2, log=lambda m: say('phase 2' + m), log_every=float(E.get('LOG_EVERY', '60')), checkpoint=keep, checkpoint_every=float(E.get('CKPT2', '900')), **kw)
-            y2, mu2, kw = r2.y, r2.mu, dict(omega0=r2.omega, it0=r2.iterations, eta0=r2.eta)
-            sl = (o2.b[0] - o2.A(torch.as_tensor(r2.y, device=o2.dev0))[0]).cpu().numpy()
-            tight, mid = sl < eps2 / 2, int(((sl > eps2 / 10) & (sl < 0.99 * eps2)).sum())
-            say(f'phase 2: {r2.iterations} iterations, KKT {r2.kkt:.2e}: {int(tight.sum())} rows tight, {mid} between, |T residual| {float(np.abs(sl[tight]).max()):.1e}')
-            keep(y2, mu2, dict(omega=r2.omega, iterations=r2.iterations, eta=r2.eta, kkt=r2.kkt))
-            if not mid and float(np.abs(sl[tight]).max()) < 1e-4 * eps2:
+            most = int(E.get('MAXIT2', '500000'))
+            while True:                                      # no optimum is needed, only a point where every row is tight or has slack EPS2: look for one every CHUNK2 iterations (61 871 windows, 2026-12-30)
+                r2 = pdhg.solve_operator(o2, tol=t_, max_iter=min(most, kw.get('it0', 0) + int(E.get('CHUNK2', '16000'))), y0=y2, mu0=mu2, log=lambda m: say('phase 2' + m), log_every=float(E.get('LOG_EVERY', '60')),
+                                         checkpoint=keep, checkpoint_every=float(E.get('CKPT2', '900')), **kw)
+                y2, mu2, kw = r2.y, r2.mu, dict(omega0=r2.omega, it0=r2.iterations, eta0=r2.eta)
+                sl = (o2.b[0] - o2.A(torch.as_tensor(r2.y, device=o2.dev0))[0]).cpu().numpy()
+                tight, mid = sl < eps2 / 2, int(((sl > eps2 / 10) & (sl < 0.99 * eps2)).sum())
+                say(f'phase 2: {r2.iterations} iterations, KKT {r2.kkt:.2e}: {int(tight.sum())} rows tight, {mid} between, |T residual| {float(np.abs(sl[tight]).max()):.1e}')
+                keep(y2, mu2, dict(omega=r2.omega, iterations=r2.iterations, eta=r2.eta, kkt=r2.kkt))
+                clean = not mid and float(np.abs(sl[tight]).max()) < 1e-4 * eps2
+                if clean or r2.kkt <= t_ or r2.iterations >= most:
+                    break
+            if clean or r2.iterations >= most:
                 break
         del o2
         x[cols] = r2.y
@@ -255,7 +261,7 @@ def main():
         new, th = near(off)
         off[torch.as_tensor(T_, device=op.dev)] = -1
         say(f'phase 2, round {rnd}: tight {len(T_)}, between {mid}; on all rows the largest residual off the tight ones is {float(off.max()) / eps2:.3f} EPS2')
-        good = r2.kkt <= 1e-4 and float(np.abs(sl[tight]).max()) < 1e-3 * eps2 and float(off.max()) < -0.9 * eps2
+        good = float(np.abs(sl[tight]).max()) < 1e-3 * eps2 and float(off.max()) < -0.9 * eps2
         del off
         if good:
             break
