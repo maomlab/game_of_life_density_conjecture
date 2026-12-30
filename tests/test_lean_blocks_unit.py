@@ -56,3 +56,18 @@ def test_a_slice_builds_the_modules_under_its_blocks_once_and_first(tmp_path, mo
     assert [m["module"] for m in r["modules"] if m["module"] not in blocks] == []          # not one of the slice's own results
     n = len(built())
     assert U.unit_lean_blocks({**p, "_previous": r}, tmp_path, lambda m: None)["all_ok"] and len(built()) == n      # nothing left, nothing built
+
+
+def test_a_resumed_job_builds_the_modules_under_its_blocks_once_and_first(tmp_path, monkeypatch):
+    """Unit 303 (2026-12-30): `pre` is recorded as built, but the library under it is not in the resumed job's new local copy."""
+    built = fake_lake(tmp_path, monkeypatch)
+    blocks = [f"GolDensity.X{i}" for i in range(9)]
+    (tmp_path / "m.json").write_text(json.dumps({"pre": ["GolDensity.P"], "blocks": blocks}))
+    monkeypatch.setattr(U, "_repo_root", lambda params: tmp_path)
+    p = dict(manifest="m.json", jobs=4)
+    done = [{"module": m, "ok": True, "seconds": 1, "peak_gb": 1.0} for m in ["GolDensity.P"] + blocks[:3]]
+    assert U.unit_lean_blocks({**p, "_previous": {"modules": done}}, tmp_path, lambda m: None)["all_ok"]
+    assert built()[0] == "GolDensity.P" and sorted(built()[1:]) == blocks[3:]
+    (tmp_path / "built.txt").unlink()
+    assert U.unit_lean_blocks(p, tmp_path, lambda m: None)["all_ok"]                       # a first job: `pre` once, not twice
+    assert built()[0] == "GolDensity.P" and sorted(built()[1:]) == blocks

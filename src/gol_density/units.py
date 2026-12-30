@@ -1172,8 +1172,10 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
         bad = [m for m in params["shards"] if not rec.get(m, {}).get("ok")]
         if bad:
             return {"modules": list(rec.values()), "all_ok": False, "failed": bad[0]}
+    fresh = False                            # was a module of `pre` built in this job (and with it, by one lake process, the library under the blocks)?
     for mod in params.get("pre", []):
         if mod not in rec:
+            fresh = True
             note(build(mod))
             if not rec[mod]["ok"]:
                 return {"modules": list(rec.values()), "all_ok": False, "failed": mod}
@@ -1181,7 +1183,8 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
     # processes would all build them at once and read each other's half-written files (units 298a-d: 19 blocks failed like that).  So they are built once before the pool starts.
     todo = [m for m in params.get("blocks", []) if m not in rec]
     shared = [m for m in params.get("_shared", []) if root == home or (root / (m.replace(".", "/") + ".lean")).exists()]       # the local copy has only what the blocks import
-    if shared and not params.get("pre") and len(todo) > 1 and int(params.get("jobs", 8)) > 1:
+    # (2026-12-30) the same in a job that resumes: `pre` is recorded as built, the library under it is not in the new local copy.
+    if shared and not fresh and len(todo) > 1 and int(params.get("jobs", 8)) > 1:
         t0 = time.time()
         with open(logs / "shared.log", "w") as fh:
             r = subprocess.run([lake, "build", *shared], cwd=root, env=env, stdout=fh, stderr=subprocess.STDOUT)

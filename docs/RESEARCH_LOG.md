@@ -5862,3 +5862,7 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - **Weights for the pruned blocks** (`search/marked_lean_close.py`): on 61 871 windows, with five rounds of pruning, a factor of 8 from round to round was not enough (no potentials after 27 minutes of sweeps); a factor of 32 gives them after 71 sweeps. But with 262144 for the first round a potential passed 2⁴⁷, the size of its field;
   `M='16384 512 32 4 1'` gives 2^43.6. 8 557 954 vertices, 88 332 970 letters, 64 data modules, 794 blocks: unit `303`.
 - Shrinking 70 074 windows: 417 M rows less 20 % (343.8 M) and less 10 % (379.0 M) are undecided after 20 000 iterations each (0.0000877 and 0.0000215 dual, KKT 9e-5 and 1.4e-4). Undecided is not refuted.
+- 11:30: the exporter without ties, checked: on the certificate of `results/strip-marked-nd90-exact` the version before the ties (ef66437) and the present one write the same files, byte for byte. (They are not the files of `results/lean-marked-nd90/files.sha256.gz`, of which 37 of 257 agree: those were written by an
+  older version or with other settings, not looked into further.)
+- A resumed `lean-blocks` job skipped `pre` as done and let all its lake processes build the library under the blocks at once, the fault of units 298a-d again; now it is built once before (`src/gol_density/units.py`, test added). It would have met unit `303` only in its second job.
+- `298`: all 1 857 blocks are built; the final job (2519606, since 10:51) reads them again and then checks the last theorem.
