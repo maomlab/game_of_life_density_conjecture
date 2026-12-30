@@ -8,7 +8,7 @@ is a lower bound for every table of every size with this tie.  v > 0 comes with 
 Loop: search patterns that beat the current Theta (csrc/tie_anneal.cu), add them with their whole orbits, solve the LP (among its solutions one near the start), again.
 
 usage: tie_real.py DIR THETA ROUNDS        DIR/lib.npz the library (goes on from there), DIR/theta the tie, DIR/log
-env TORI ('9 10,10 10,...': some of them, in turn, every round), PER (4 tori a round), SWEEPS, T0, T1, REPLICAS, START, GPU_LOCK, BOX (1.0: |Theta - start| at most that much)
+env TORI ('9 10,10 10,...': some of them, in turn, every round), PER (4 tori a round), SWEEPS, T0, T1, REPLICAS, START, GPU_LOCK, BOX (1.0: |Theta - start| at most that much), UNTIL (stop when v is above it)
 TIE: the ties that are allowed (ROADMAP G.8: how simple can one be?): '' every function of the window up to its symmetries; 'counts' the two centre cells and the live neighbours of each;
 'sums' the live cells of the two blocks; 'x' the centre and the live neighbours of x only; 'cells' the two centres only.  START file 'zero': Theta = 0.  A value v > 0 refutes the whole family."""
 import fcntl
@@ -137,6 +137,8 @@ def main():
         os.replace(f'{D}/lib.tmp.npz', f'{D}/lib.npz')
         np.savez(f'{D}/dual.npz', w=w, c=c, v=v)
         say(f'round {k}: {len(c)} patterns, {len(np.unique(M.indices))} classes; least largest mean v = {v:.7f} (weights: sum {w.sum():.4f} on {int((w > 1e-9).sum())}; |sum w d| {np.abs(M.T @ w).sum():.1e}); Theta moved by at most {far:.4f}')
+        if v > float(E.get('UNTIL', 'inf')) and np.abs(M.T @ w).sum() < 1e-9:      # the family is refuted: search/tie_refute.py makes it exact
+            break
 
 
 if __name__ == '__main__':
