@@ -80,7 +80,19 @@ class Records(X3.Table):
 
     def read(self, i):
         """the record i, as a Lean term"""
-        return f'NTree.rfld ({self.name}.rwalk {self.M} (Nat.shiftRight {i} {self.cb})) (Nat.mul (Nat.mod {i} {1 << self.cb}) {self.W}) {self.W}'
+        return f'NTree.rfld ({walk(self, f"(Nat.shiftRight {i} {self.cb})")}) (Nat.mul (Nat.mod {i} {1 << self.cb}) {self.W}) {self.W}'
+
+
+def walk(t, i):
+    """the chunk i of a table, as a Lean term.  The kernel evaluates i first (SEQN): the walk down the tree then gets a number and not a term that it would evaluate on
+    every level, and the cache holds the chunk under that number (2026-12-30: 2.2 times faster on a block of vertices, 1.6 on states)"""
+    return f'{t.seq} (fun q => {t.name}.rwalk {t.M} q) {i}'
+
+
+SEQN = """/-- `F e`, with `e` evaluated first: `F` gets a literal. -/
+noncomputable def {} (F : ℕ → ℕ) (e : ℕ) : ℕ := Nat.rec (motive := fun _ => ℕ) 0 (fun n _ => F n) (Nat.add e 1)
+
+"""
 
 
 def in_chunks(n):
@@ -115,6 +127,7 @@ class Windows(Records):
 
 def main():
     cert, table, sector, work, out, name = sys.argv[1:7]
+    Records.seq = name + 'seq'
     if out != '-':
         os.makedirs(out, exist_ok=True)
     Z, T = np.load(cert), np.load(table)
@@ -231,7 +244,7 @@ def main():
     second = f"\nnoncomputable def {name}X : TPack where\n  G := fun w => {GG.read('w')}\n  Q := fun w => {QQ.read('w')}\n" if ties else ''
     with open(f'{out}/{mod}.lean', 'w') as f:
         f.write(''.join(f'import GolDensity.{s}\n' for s in sw.names) + f'import GolDensity.{"StripTiesFast" if ties else "StripMarkedPack"}\n')
-        f.write(f'\n/-!\n# Marked certificate `{name}` {note}\n\n{int(win.sum())} windows; {len(tab)} states, {nv} vertices, {len(edge)} letters read, eta = {eta} / {D}.\n-/\n\nnamespace StripRegular\n\n' + ''.join(roots))
+        f.write(f'\n/-!\n# Marked certificate `{name}` {note}\n\n{int(win.sum())} windows; {len(tab)} states, {nv} vertices, {len(edge)} letters read, eta = {eta} / {D}.\n-/\n\nnamespace StripRegular\n\n' + SEQN.format(Records.seq) + ''.join(roots))
         f.write(f'''
 noncomputable def {name} : MPack where
   K := {len(tab)}
@@ -240,10 +253,10 @@ noncomputable def {name} : MPack where
   nv := {nv}
   S := fun k => bif Nat.blt k {ka} then {SA.read('k')} else {SB.read(f'(Nat.sub k {ka})')}
   V := fun i => {V.read('i')}
-  E := fun n => Nat.shiftRight ({EE.name}.rwalk {EE.M} (Nat.shiftRight n {EE.cb})) (Nat.mul (Nat.mod n {1 << EE.cb}) 40)
+  E := fun n => Nat.shiftRight ({walk(EE, f'(Nat.shiftRight n {EE.cb})')}) (Nat.mul (Nat.mod n {1 << EE.cb}) 40)
   W := 0x{allw:x}
   X := 0x{nxt:x}
-  B := fun w => {name}B.rwalk {B.M} w
+  B := fun w => {walk(B, 'w')}
   T := fun w => {TT.read('w')}
 
 set_option maxHeartbeats 0 in

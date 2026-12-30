@@ -1,0 +1,1 @@
+'StripRegular.W61871_density' depends on axioms: [propext, Classical.choice, Quot.sound]
