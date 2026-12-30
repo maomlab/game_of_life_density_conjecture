@@ -5798,3 +5798,12 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - So the statement of 21:27 that the ties do not change the closing size holds for 53 660 windows only in the sense of 5 to 10 %; on this set they save 15 to 35 %.
 - Shrinking both closed tables here (`shrink/ties_c1` from 103.2·10⁶, `shrink/none_c1` from 160.2·10⁶) is running, and on all windows the memory of the closed 70 074-window table (1.48·10⁹ rows) against round 24's (1.30·10⁹), both with the ties (`staged/go.sh`).
 - 53 660 windows, end of shrinking: 13.55·10⁶ rows with the ties (0 within 4·10⁻⁵, a looser solve than the others), 15.32·10⁶ without.
+
+### 2026-12-30, 00:24: growth in stages does not pay on all windows; Lean parts
+
+- The table that closes 70 074 windows (319 658 states), used on all 94 592: 1 477 117 869 rows after pruning, start from round 20's point with the ties through `marked_represent.py`; **0.0029670 / 0.0029770** after 15 296 steps (KKT 9.9·10⁻⁶; a few rows of all still violated by 0.34,
+  so the value of the point itself is higher). The loop on all windows without the ties: 0.00343 at 1.37·10⁹ rows, 0.00331 at 1.61·10⁹; the ties took 14 % off on round 20's table, which would give about 0.00285. The control solve was dropped for time. So memory chosen for a part of the
+  windows is not better memory for all of them; the gain seen from 53 660 to 61 871 windows (neither solve settled) does not carry over.
+- 53 660 windows, shrinking with the ties went on to 13.24·10⁶ rows (−1.2·10⁻⁵ / 10⁻⁷, KKT 1.2·10⁻⁵).
+- Units `298a` to `298d`: 19 blocks failed in their first minutes. Cause: unit `297` copies back the modules it was asked for, not the eight library modules under them (`StripSilent` to `StripMarkedPack`), so in every part twenty `lake` processes built them at once in one
+  folder and read half-written files. `unit_lean_blocks` now builds them once before the pool. Tested in the container on four of the failed blocks: they pass. Every part's second job repeats what failed.
