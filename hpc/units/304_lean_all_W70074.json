@@ -1,0 +1,19 @@
+{
+ "id": "lean-all-W70074",
+ "kind": "lean-blocks",
+ "why": "(2026-12-30, ROADMAP L.5) Density <= 1/2 in Lean for every oscillator, of any period, whose windows (x, F(x)) lie in a set of 70074 of the 94592: StripRegular.W70074_density, from the certificate at eta = 0 of results/strip-marked-70074-exact (417 262 130 rows). The next step after unit 303 (61871 windows). 35 150 493 vertices, 474 192 659 letters, 235 data shards, 2422 block modules. Estimate from units 297 and 298 (385 s for a block of 365 000 letters, 20 at a time; here 221 000 letters a block): 150 to 200 core-hours, 8 to 10 hours on 20 cores; every job goes on from the last one.",
+ "params": {
+  "manifest": "GolDensity/StripW70074.manifest.json",
+  "jobs": 20,
+  "threads": 1,
+  "local": true,
+  "shuffle": 1
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 20,
+  "mem_gb": 180,
+  "hours": 16,
+  "image": "lean"
+ }
+}
