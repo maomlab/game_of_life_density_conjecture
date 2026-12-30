@@ -5790,3 +5790,11 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   value goes to 0, is right on the way down.
 - 61 871 windows with the ties: 0.000001 / 0.00001 at 120.9·10⁶ rows (KKT 3·10⁻⁴, not settled); without 0.00004 (dual) at 127·10⁶.
 - The full Θ: complete enumeration on tori up to 28 cells and annealing on 12 larger ones up to 20 × 20 give nothing above 0 (`small/sparse/cutfull`). On 9 × 9, 11 × 11 and 13 × 13 the best is below 0.
+
+### 23:47: 61 871 windows with the ties: 0 at 136 M rows, nearly at 103 M
+
+- `ladder/c1_mass`, from the same start as the loop without the ties (55.9·10⁶ rows): 0.0006 / 0.0014 at 69.2·10⁶, 0.00002 / 0.0007 at 79.0, −0.0002 / 0.0002 at 97.3, 0.000001 / 0.00001 at 120.9 (KKT 3·10⁻⁴), 0 / −0.00001 at 103.2 (KKT 1.1·10⁻⁴; this round merged more
+  than it split), **0 at 135.8·10⁶** (KKT 2.4·10⁻⁵, largest violation 3·10⁻⁴). Without: 0.0008 / 0.0015, 0.0002 / 0.0008 at 79.9, −0.0001 / 0.0003 at 99.0, −0.0002 / 0.00004 at 127.0, 0 at 160.2. All rows on the card in every solve.
+- So the statement of 21:27 that the ties do not change the closing size holds for 53 660 windows only in the sense of 5 to 10 %; on this set they save 15 to 35 %.
+- Shrinking both closed tables here (`shrink/ties_c1` from 103.2·10⁶, `shrink/none_c1` from 160.2·10⁶) is running, and on all windows the memory of the closed 70 074-window table (1.48·10⁹ rows) against round 24's (1.30·10⁹), both with the ties (`staged/go.sh`).
+- 53 660 windows, end of shrinking: 13.55·10⁶ rows with the ties (0 within 4·10⁻⁵, a looser solve than the others), 15.32·10⁶ without.
