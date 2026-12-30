@@ -91,8 +91,7 @@ def grow(out, sector):
 
 
 def closed(point):
-    Z = np.load(point)
-    return max(float(Z['eta']), float(Z['dual'])) <= float(os.environ.get('ETA_STOP', '2e-6'))
+    return LOOP.closed(np.load(point))
 
 
 def last_solves(point):

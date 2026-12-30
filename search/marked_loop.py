@@ -1,6 +1,6 @@
 """The split loop on marked tables (2026-12-27, ROADMAP P.2): solve, split where the dual breaks the flip (marked_split.py), lift, solve, ...
 
-usage: marked_loop.py DIR SECTOR.npy|all TABLE.npz ROUNDS      env GROW (0.5), PRUNE=1, MERGE (price, e.g. 0.25: before every split merge states that do not pay; needs PRUNE=1), MOST, MAXROWS (4e7), ETA_STOP (2e-6), GPU_LOCK, and those of marked_lp.py
+usage: marked_loop.py DIR SECTOR.npy|all TABLE.npz ROUNDS      env GROW (0.5), PRUNE=1, MERGE (price, e.g. 0.25: before every split merge states that do not pay; needs PRUNE=1), MOST, MAXROWS (4e7), ETA_STOP (2e-6; the end only if KKT_STOP (5e-5) and WORST_STOP (1e-3, violation on all rows) hold too, else it solves on, AGAIN (4) times), GPU_LOCK, and those of marked_lp.py
 To go on from a solved point: DIR/g0.*, g0.table.npz and p0.npz.  TABLE.npz: from marked_sea.py (GRAPH.table.npz).  DIR/g{r}.* the graphs (the last two are kept), g{r}.table.npz the tables, p{r}.npz the points, log.txt.  DIR/stop ends it.
 CKPT_EVERY=seconds: checkpoints of the solves.  ROWGEN=1: solves on the nearly tight rows (search/marked_rowgen.py; its THETA, STEPS, CARD), for tables of which not all rows fit on the card.  main returns the last round that was solved."""
 import fcntl
@@ -18,6 +18,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import marked_graph as MG             # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def low(z):
+    return max(float(z['eta']), float(z['dual'])) <= float(os.environ.get('ETA_STOP', '2e-6'))
+
+
+def closed(z):
+    """the value is 0: small, and the solve has settled on ALL rows.  A solve on the nearly tight rows that has not settled lies below the value: 70 074 windows gave -0.0003 / -0.0001 (KKT 2e-4, rows outside
+    violated by 0.16) and 0.0009 after 16 000 more iterations (2026-12-29)"""
+    E, f = os.environ, getattr(z, 'files', z)
+    worst = float(z['worst']) if 'worst' in f else 0.0
+    return low(z) and ('kkt' not in f or float(z['kkt']) <= float(E.get('KKT_STOP', '5e-5'))) and worst <= float(E.get('WORST_STOP', '1e-3'))     # nan: not looked at
+
 
 
 def main(D, sector, table, rounds):
@@ -91,13 +104,17 @@ def main(D, sector, table, rounds):
             for f in (f'{D}/ckpt{r}.npz', f'{D}/state{r}.npz'):
                 if os.path.exists(f):
                     os.remove(f)
+            for again in range(int(E.get('AGAIN', '4')) if rowgen else 0):       # it looks like 0 but has not settled: solve on
+                if not low(z := np.load(p)) or closed(z):
+                    break
+                say(f'  looks like 0 but has not settled (KKT {float(z["kkt"]):.1e}, worst violation {float(z["worst"]):.1e}): solving on')
+                o = run([f'{HERE}/marked_rowgen.py', g, p], dict(WARM=p, WARM_GRAPH=g), 'start|card|LOOK|all rows|slack <')
         ln = [x for x in o.splitlines() if x.startswith('eta =')][-1]
         say(f'round {r}: {len(T["tab"])} states, {ne} rows, {ln}')
         for f in glob.glob(f'{D}/g{r - 2}.*') + glob.glob(f'{D}/g{r - 2}m*') + [f'{D}/p{r - 2}.npz', f'{D}/p{r - 2}m.npz']:
             if r > 2 and not f.endswith('.table.npz') and os.path.exists(f):
                 os.remove(f)
-        z = np.load(p)
-        if max(float(z['eta']), float(z['dual'])) <= float(E.get('ETA_STOP', '2e-6')):
+        if closed(np.load(p)):
             say('closed')
             return r
     return rounds

@@ -72,6 +72,16 @@ def test_budget_of_hours_over_the_jobs_of_a_chain(tmp_path, monkeypatch):
     assert MW.grow(out, 'all') == asked[-1] and len(asked) == n + 1      # closed: no further round
 
 
+def test_a_solve_that_has_not_settled_is_not_closed(monkeypatch):
+    """70 074 windows, 2026-12-29: -0.0003 / -0.0001 with KKT 2e-4 and rows violated by 0.16 was taken for 0; the value was 0.0009"""
+    import marked_loop as ML
+    for f in ('ETA_STOP', 'KKT_STOP', 'WORST_STOP'):
+        monkeypatch.delenv(f, raising=False)
+    z = dict(eta=-0.0003, dual=-0.0001, kkt=2e-4, worst=0.16)
+    assert ML.low(z) and not ML.closed(z) and not ML.closed({**z, 'kkt': 1e-6}) and not ML.closed({**z, 'worst': 0.0})
+    assert ML.closed({**z, 'kkt': 1e-6, 'worst': 1e-7}) and not ML.closed(dict(eta=1e-4, dual=0.0, kkt=1e-7, worst=0.0))
+
+
 def test_what_the_last_solves_are_asked(tmp_path, monkeypatch):
     """marked_grow.py with ROWGEN=1: at the value 0 a smaller tolerance, otherwise every row at an eta a little above both values, with more room until every row holds"""
     import marked_grow as MW

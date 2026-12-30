@@ -5747,5 +5747,13 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - Evaluated in ROADMAP 4b, plan letters H. Its strongest question (conjecture 2: is a small tie in time enough for real patterns?) was running already as G.8/H.6; its first experiment (R1, f and Θ from a graph on the pair classes) is written
   (`search/marked_time_graph.py`). First mistake there: the graph is folded, a row stands for its vertical flip too, so blocks have to be taken up to the flip; the count of blocks without an image showed it.
 - Storage: the rank of a target among the vertices with the same visible history takes 5.9 bits a row on round 20's table, 6.5 on 186 M rows.
-- **70 074 windows**: round 20's table restricted to them (186 M rows) has a value between −0.0001 and 0.0001 with the ties; grown to 245 M rows: −0.0003 / −0.0001 (KKT 2·10⁻⁴). 0 is the least possible value, so this is 0 within the solver's error.
+- **70 074 windows**: round 20's table restricted to them (186 M rows) has a value between −0.0001 and 0.0001 with the ties; grown to 245 M rows: −0.0003 / −0.0001 (KKT 2·10⁻⁴). (I took this for 0 within the solver's error. **Wrong**, see 20:55.)
   78 282 windows: 0.0018 at 304 M rows.
+
+### 20:55: correction: 70 074 windows are not closed at 245 M rows
+
+- Solved on from the point above, the value is **0.00084 / 0.00088** (KKT 3.7·10⁻⁵, 16 000 more iterations, still running). At −0.0003 / −0.0001 rows outside the working set were violated by up to 0.16: a solve on the nearly tight rows lies *below*
+  the value until it has all the rows that matter, and its KKT measures only the rows it has. The same holds for the value on 186 M rows (0.0001 / −0.0001) and for the 860 M rows without the ties (−0.0006 / −0.0007, 14:17), which say nothing yet.
+- What is not touched: 53 660 windows (exact), 61 871 (all rows on the card in every iteration), and every bound (each row checked in integers).
+- `search/marked_loop.py` stopped there as closed. Now a loop ends at 0 only if the KKT error is at most 5·10⁻⁵ and no row at all is violated by more than 10⁻³; if it only looks like 0 it solves on. Units 296 and 302 use this. Test:
+  `tests/test_marked_loop_restart.py`.
