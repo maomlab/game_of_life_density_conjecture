@@ -5811,7 +5811,8 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 ### 2026-12-30, 01:15: the ties save more on the larger set; end of the session on the V100
 
 - `search/marked_shrink.py` on 61 871 windows (at most 20 000 steps a solve). With the ties 103.2 → 85.4 → 77.8 → 74.2 → **70.9·10⁶ rows, 0** (KKT 2·10⁻⁶, largest violation 1.3·10⁻⁴). A larger step to a table of the same size, 70.8·10⁶, was not decided. Without 160.2 → 120.4 → 104.8 → **91.1·10⁶, 0**
-  (KKT 4.6·10⁻⁵, a looser solve), 79.4·10⁶ not (0.00002 / 0.0003). Both runs were still going when the job ended.
+  (KKT 4.6·10⁻⁵, a looser solve), 79.4·10⁶ not (0.00002 / 0.0003). Both ended by their own rule at 01:16 and 01:21: the next steps, 67.7·10⁶ with
+  (−0.00005 / 0.000005, KKT 6·10⁻⁵) and 85.1·10⁶ without (−0.00004 / 0.0001, KKT 1.5·10⁻⁴), did not settle in 20 000 steps, so the smallest sizes are known to about 5 %.
 - 53 660 windows, finished: 13.24·10⁶ with the ties (12.93·10⁶ not: 0.00005 / 0.00008), 15.32·10⁶ without. So the ties save 14 % of the rows on the smaller set and about 22 % on the larger. That puts the mirror tie of [PC] (H.3) back on top of the list.
 - From one set to the next (8 200 windows more) the smallest closed tables found grow 5.4 times with the ties and 5.9 times without.
 - State: `runs/marked-closed-small` (tables, points, logs of the four), `runs/marked-closed-u2` (70 074 windows, 417·10⁶ rows, not shrunk). On the cluster: `298a`-`h` (four first jobs done), `298`, `302`, `296`.
