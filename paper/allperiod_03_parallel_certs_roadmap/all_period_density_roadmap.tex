@@ -1,0 +1,559 @@
+% Self-contained source. Run pdfLaTeX twice. No external data, fonts or bibliography files.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,array,tabularx,enumitem,microtype}
+\usepackage[letterpaper,top=0.96in,bottom=0.93in,left=1.02in,right=1.02in,headheight=23pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{xcolor,fancyhdr,titlesec,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{ink}{HTML}{192F42}
+\definecolor{sea}{HTML}{006964}
+\definecolor{pale}{HTML}{EAF5F2}
+\definecolor{rulec}{HTML}{B6CFCE}
+\definecolor{muted}{HTML}{4E6574}
+\definecolor{clay}{HTML}{97481E}
+\definecolor{sand}{HTML}{FCF2E8}
+\usepackage[colorlinks=true,urlcolor=sea,citecolor=sea,linkcolor=sea,bookmarksnumbered=true,
+pdftitle={Parallel certificates for the all-period density bound in Conway's Game of Life},
+pdfsubject={A research roadmap for marked strips, exact separation, and compressed storage},
+pdfauthor={Research guidance for the maomlab project}]{hyperref}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}CONWAY'S GAME OF LIFE\quad /\quad DENSITY}
+\fancyhead[R]{\small\sffamily\color{sea}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulec}\leaders\hrule height .5pt\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted}RESEARCH ROADMAP\quad $\cdot$\quad 29 DECEMBER 2026}
+\fancyfoot[R]{\small\sffamily\color{sea}\bfseries\thepage}
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\setlength{\parindent}{0pt}
+\linespread{1.027}
+\setlength{\parskip}{5.6pt plus 0.6pt minus 0.4pt}
+\setlength{\emergencystretch}{1.3em}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\setlist{leftmargin=1.65em,topsep=3pt,itemsep=3pt,parsep=0pt}
+\setlist[enumerate]{label=\textcolor{sea}{\sffamily\bfseries\arabic*.}}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{5pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\titleformat{\section}{\sffamily\bfseries\color{ink}\fontsize{18.5}{21}\selectfont}{\textcolor{sea}{\thesection}}{0.65em}{}
+\titleformat{\subsection}{\sffamily\bfseries\color{sea}\fontsize{13}{15}\selectfont}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{7pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 1pt}{2pt}
+\newcommand{\sect}[2]{\clearpage\section{#2}\markboth{#1}{}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}\enspace}
+\newcommand{\smcapline}[1]{{\color{sea}\sffamily\bfseries\small #1}}
+\newcommand{\callout}[2]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\small\setlength{\parskip}{3pt}\textcolor{sea}{\sffamily\bfseries #1}\par #2\end{minipage}}\endgroup\par\smallskip}
+\newcommand{\caution}[2]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{sand}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\small\setlength{\parskip}{3pt}\textcolor{clay}{\sffamily\bfseries #1}\par #2\end{minipage}}\endgroup\par\smallskip}
+\newcommand{\note}[1]{\par\vspace{1.5pt}{\footnotesize\color{muted}#1\par}}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\baseurl}{https://github.com/maomlab/game_of_life_density_conjecture}
+\newcommand{\snap}{7e4b67adbcb5f5ea52fc932c18e517e369efc143}
+\newcommand{\gh}[2]{\href{\baseurl/blob/\snap/#1}{#2}}
+\newcommand{\logref}[2]{\gh{docs/RESEARCH_LOG.md\#L#1}{#2}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi\,:\,#1}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv\,:\,#1}}
+\newcommand{\rr}[1]{\textcolor{sea}{\sffamily\bfseries #1}}
+\begin{document}
+\thispagestyle{opening}
+\vspace*{-25pt}
+\smcapline{RESEARCH ROADMAP\hfill DISCRETE DYNAMICS\enspace /\enspace OPTIMIZATION}
+\par\vspace{3pt}{\color{sea}\hrule height 1.3pt}\vspace{11pt}
+{\raggedright\sffamily\bfseries\color{ink}\fontsize{25}{28}\selectfont
+Parallel certificates for the all-period\\
+density bound in Conway's Game of Life\par}
+\vspace{3pt}
+{\large\sffamily\color{muted}Decomposing the marked-strip program, compressing its graph,\\and selecting stronger local constraints\par}
+\vspace{7pt}
+\textbf{Abstract.}
+The strongest all-period certificate reported in the project bounds phase-averaged density by $1/2+187119/2^{27}$. Its search graph has 3.68 billion inequalities. The remaining gap presents two distinct questions. Can a fixed table be solved and checked with less memory? Can a stronger table or family of conservation laws make the gap vanish? The first question admits a concrete parallel experiment. With spatial potentials fixed, workers can report a worst row for each oriented block. Symmetry then leaves a directed graph on \emph{pairs of generations} on which a time potential can be repaired. The second question calls for controlled tests of previously unused data already present on each row, followed by selective recovery of one older column. We specify the proposed reductions, failure witnesses and comparisons needed before scaling them.
+
+\callout{Recommended first experiment}{Replay a fixed certificate through the block maxima and time graph of Sections~\ref{sec:proj}--\ref{sec:repair}. In parallel, profile a lossless index based on the two row-pair states. Both tests use existing tables. Neither requires a new growth run.}
+
+\sub{Decisions for the next allocation}
+{\small
+\begin{tabularx}{\linewidth}{@{}P{.23\linewidth}YP{.29\linewidth}@{}}
+\toprule
+\textbf{Question} & \textbf{First comparison} & \textbf{Decisive observation} \\
+\midrule
+Can workers solve independently? & Partition the active inequalities and count every shared coefficient. & Size of the common problem after partitioning.\\[3pt]
+Can we store less? & Replace destinations by local ranks, then compare with regenerating them. & Peak bytes over the whole run and time per full scan.\\[3pt]
+Can fewer rows suffice? & Add an antisymmetric feature of the third generation using the current four columns. & A smaller checked excess on an unchanged table.\\
+\bottomrule
+\end{tabularx}}
+\sub{Reading paths}
+{\small
+For the proof strategy, start with \hyperref[sec:setup]{the inequality} and \hyperref[sec:limits]{the conjectures and obstruction test}.
+For the solver, see \hyperref[sec:proj]{parallel repair}, \hyperref[sec:parallel]{partitioning} and \hyperref[sec:storage]{storage}.
+For the next allocation, \hyperref[sec:plan]{Section~\ref*{sec:plan}} gives benchmark choices and stopping criteria.}
+\vfill
+\note{Scope. This is a prospective manuscript dated 29 December 2026. All run statistics are reported by \href{\baseurl/tree/\snap}{maomlab, revision \texttt{7e4b67a} on \texttt{state-splitting-bnd5}}. No new Life search, solve, proof or certificate replay was performed. The source guide and literature are on the last two pages.}
+
+\sect{Problem and notation}{What a marked strip certifies}\label{sec:setup}
+Let $F$ be Life on $\{0,1\}^{\ZZ^2}$. A site is alive next if it has three live Moore neighbours, or if it is alive now and has two. Write $x_t=F^t x$ and $Q_n(v)=v+\{0,\ldots,n-1\}^2$.
+
+\callout{Conjecture 1 \enspace / \enspace Elkies' oscillator question in the project's uniform form}{
+For every $p\ge1$ and $x$ with $F^p x=x$,
+\[
+ \limsup_{n\to\infty}\ \sup_{v\in\ZZ^2}
+ \frac{1}{pn^2}\sum_{t=0}^{p-1}\sum_{u\in Q_n(v)}x_t(u)\ \le\ \frac12 .
+\]
+The period need not be minimal. Alternating live and dead columns attain equality. Individual phases can exceed one half \cite{elkies,project}.}
+
+\sub{From configurations to rows}
+Set $y=Fx$, $z=Fy$, $d=x\oplus z$ and $\chi=x+y-1$ pointwise. A mark $d=1$ records failure to return after two steps. A period average of $\chi$ equals twice the density minus one. A \emph{window} is a $3\times3$ pair $(x,y)$ admitted when each displayed next bit is individually possible given the displayed inputs. The all-period set has 94,592 codes. A \emph{block} $B$ includes $z$ as well. Local admission need not imply a global realization.
+
+A strip consists of three consecutive spatial rows, read one column at a time. Each overlapping row pair has a table state. Its 64 possible letters encode four bits of $(x,y)$ in the new column and two marks in the previous column. The delay lets the strip compute the middle mark by Life. It guesses the outer marks subject to the next-window check. Both strips sharing a pair must see the same run, including any silent steps. The two states $k,q$ and the last two columns determine a vertex $v$. Reading a column gives a directed edge $e:v\to w$ and one inequality. A silent edge changes a state without reading a column.
+
+\sub{The finite linear program (LP)}
+Write $s_e=1$ for a read and $0$ for a silent edge. On a read denote the four available columns by $a',a,b,c$, with $B$ on $a',a,b$. Let $X_B=[x,y]$, $Y_B=[y,z]$ be pair classes modulo the eight square symmetries $D_4$. In the convention of \cite{marked}, the program minimizes $\eta$ subject to
+\begin{equation}\label{eq:row}
+ h_w-h_v+\Phi_e+
+ s_e\big[\chi(b)+W_e+f_B+\Theta_{X_B}-\Theta_{Y_B}-\eta\big]\le0 .
+\end{equation}
+Here $\chi(b)$ is at the middle cell of $b$. The entire bracket is absent on silent edges. $\Phi_e$ adds the row-pair charges $\varphi$ for the pairs that step, with the lower pair read upside down. Oddness under flipping a pair makes these charges cancel across strips. The potential $h$ telescopes along a strip. The coupling $f$ sums to zero over the eight images of $B$. The time potential $\Theta$ telescopes over generations. The optional four-column terms $W_e$ are specified in Section~\ref{sec:sketch}.
+
+With the table and window coverage checks in place, the existing soundness argument gives density at most $1/2+\eta/2$, up to a vanishing box boundary term. We call a table \emph{closed} when it has a checked certificate at $\eta=0$. Closure on all windows would suffice for Conjecture~1. Other proofs are possible.
+
+\sect{Evidence}{What the existing runs establish}\label{sec:evidence}
+The branch records substantially newer results than the default branch. The distinction between a search value, a checked integer bound and a Lean theorem is material at this scale. All figures below come from project records \cite{project,record,run,prior}.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}P{.24\linewidth}P{.235\linewidth}Y@{}}
+\toprule
+\textbf{Scope} & \textbf{Reported result} & \textbf{Evidence at the pinned revision}\\
+\midrule
+Periods $1,2,3$ & Density $\le 1/2$ & Lean, including the period-two result from unit 288.\\[3pt]
+All periods, Osc2 & Density $\le 0.504732073$ & Lean. The long-time version also covers arbitrary starting configurations.\\[3pt]
+All periods, round 33 & Density $\le 0.501394146$ & Exact integers, independent checker. The generated certificate is off-repository.\\[3pt]
+All periods, round 35 & $\eta\approx 0.0018$ & Unfinished. The largest violation outside the working set was still about $0.13$.\\[3pt]
+53,660 windows & $\eta=0$ & Lean on the 30.9 million row construction. A separate 19.6 million row solve closed in exact arithmetic.\\[3pt]
+61,871 windows & Near zero & Floating result at 160.2 million rows. No exact closure claimed here.\\
+\bottomrule
+\end{tabularx}}
+\note{The decimals for checked upper bounds round upward. The last two rows concern configurations restricted to those windows at every required position and generation.}
+
+\sub{Four comparisons that change the priorities}
+\lead{A fixed graph can yield a better certificate.}
+On the same 607,876,921-row table, the four-column time and mirror terms changed the checked density from $0.502217874$ to $0.501956702$. This is the best controlled reason to look for additional observables before increasing memory. These feasible points need not be optimal.
+
+\lead{A split by mark requires shared variables.}
+Starting from round 22, growth limited to unmarked blocks roughly halved the unmarked subproblem's value. The full floating estimate changed only from about $0.0038$ to $0.00365$. Growth confined to defects gave much the same full value. The mixed rule reached about $0.00356$ with fewer rows than either restricted run. Earlier, averaging five separately fitted window solutions exposed cycle gains of $0.84$ per step \cite{marked,record}.
+
+\lead{Storage moves between stages.}
+Round 33 used 600,430 table states, 147,454,256 folded vertices and 3,681,452,505 rows. The independent checker retained 7,360,451,414 steps after pruning and took 69 minutes alongside other work. A reduced solver graph can still leave verification as the largest job.
+
+\lead{Local pruning has a measured limit.}
+The project's extension test removed about 5.5\% of round 20's rows. All 8,000 sampled blocks drawn according to the multipliers passed the local test. This motivates testing agreement across successive reads, while leaving open whether rare untested rows matter \cite{record}.
+
+\caution{What the curve cannot say}{The project found that both a slowly decaying power law and a law linear in log row count describe several rounds. They disagree on finite closure. Use exact closure on nested window sets as a comparison of methods. Extrapolation to the final set remains speculative.}
+
+
+\sect{Parallel reduction}{A second graph for repair in time}\label{sec:proj}
+The spatial cycle test fixes all shared charges and optimizes the spatial potential $h$ on a very large strip graph. Reverse the role of the potentials. Hold $h,\varphi,W$ fixed and leave $f,\Theta$ free. The remaining variables interact through the two pair windows of each triple. This suggests a different, much smaller graph for a conditional optimization.
+
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,>=Stealth,
+ bx/.style={draw=sea!65,rounded corners=2pt,fill=pale,align=center,minimum height=23pt,inner sep=5pt},
+ li/.style={-Stealth,semithick,draw=sea}]
+\node[bx,minimum width=2.85cm] (u) at (0,0.63) {Row shard 1};
+\node[bx,minimum width=2.85cm] (v) at (0,-0.63) {Row shard 2};
+\node[bx,minimum width=3.3cm] (m) at (4,0) {Maximum for each\\oriented block};
+\node[bx,minimum width=2.65cm] (a) at (7.75,0) {Mean over\\eight images};
+\node[draw=ink,circle,inner sep=3pt] (x) at (10.5,0) {$X$};
+\node[draw=ink,circle,inner sep=3pt] (y) at (12.3,0) {$Y$};
+\draw[li] (u.east) -- (m.west); \draw[li] (v.east) -- (m.west);
+\draw[li] (m) -- (a); \draw[li] (a) -- (x);
+\draw[li] (x) to[bend left=22] node[above,text=sea] {$L_O$} (y);
+\draw[li] (y) to[bend left=22] (x);
+\end{tikzpicture}
+\end{center}
+\note{Figure 1. Workers process disjoint rows of one fixed table. The final graph has one node per pair class and one arc per surviving triple orbit. Parallel arcs and loops are allowed. The reverse arc is illustrative.}
+
+\sub{Proposed reduction R1}
+Check $h_w-h_v+\Phi_e\le0$ separately for every silent edge. For each read, define
+\[
+ r_e=h_w-h_v+\Phi_e+\chi(b)+W_e,\qquad
+ M_i=\max_{e:\,i(e)=i} r_e .
+\]
+Here $i$ is an oriented triple block modulo the vertical flip already folded by the code. For orbit $O$ of $B$ under $D_4$, let $\alpha_i$ be the fraction of the eight group elements giving class $i$. Use every image with its multiplicity. For each complete orbit form
+\begin{equation}\label{eq:time}
+ L_O=\sum_{i\subset O}\alpha_i M_i,\qquad
+ X_O \xrightarrow{\ L_O\ } Y_O,\qquad
+ L_O+\Theta_{X_O}-\Theta_{Y_O}\le\eta .
+\end{equation}
+
+\callout{Candidate identity R1 \enspace / \enspace conditional optimum}{
+On a fixed, orbit-complete read set with the stated symmetries, feasible silent rows and unrestricted real $f,\Theta$ in their prescribed spaces, the proposed value is
+\[
+ \eta^*(h,\varphi,W)=\max_{C\ \mathrm{directed\ cycle}}\frac{1}{|C|}\sum_{O\in C}L_O .
+\]
+Assume the graph contains a cycle. For reconstruction, test $f_i=L_O-M_i$ on every original row and check the orbit sums. This statement and the implementation obligations below are proposed for verification. No proof is attempted here.}
+
+The right side is a maximum cycle mean \cite{karp}. At fixed $\eta$, only a positive-cycle test with arc weights $L_O-\eta$ is needed. The nodes number at most 94,592 before symmetry reduction. The arc count and reduction traffic still merit measurement. In particular, take maxima \emph{before} averaging. A worker that lacks a particular image cannot supply its mean.
+
+\lead{Further compression.}
+For a frozen point, arcs with identical endpoints can be reduced to their maximum weight. Retain its witness and keep a path to reconstruct every original $f_i$. Recompute the winner whenever the frozen point changes.
+
+\sect{Reconstruction and cuts}{How the parallel results combine}\label{sec:repair}
+\sub{An initial implementation that leaves the solver intact}
+\begin{enumerate}
+\item Freeze one version of the table, pruning manifest and coefficients. Assign disjoint ranges of source vertices to workers. Each returns a maximum and deterministic maximizing row ID for each oriented block it saw, plus its worst silent residual. Sort locally and merge by key, keeping the larger value and a fixed tie-break.
+\item Compare the block coverage with the full graph. An absent bucket in a shard means no local contribution. A globally missing image requires the project's justified pruning or an explicit completion under the original constraints. Never fill it with a zero residual.
+\item Run the time-graph test. At a requested $\eta$, obtain candidate labels satisfying $\Theta_Y\ge\Theta_X+L_O-\eta$ or return a positive cycle. Check every arc directly. Reconstruct $f$, expand the result and apply the existing independent integer checker.
+\item For a silent violation, change $h$ or $\varphi$ first. With the shared charges fixed, use the existing spatial difference-constraint test to repair $h$ on the original graph. A positive all-silent cycle cannot be repaired by raising $\eta$. Count read edges only when forming spatial cycle ratios.
+\end{enumerate}
+
+\sub{What an unsuccessful repair returns}
+Let $e_i$ be a row attaining $M_i$ at the current point. A positive time cycle $C$ suggests the following cut on the still-free coefficients $u=(h,\varphi,W)$,
+\begin{equation}\label{eq:cut}
+ \sum_{O\in C}\sum_{i\subset O}\alpha_i\,r_{e_i}(u)\ \le\ |C|\eta .
+\end{equation}
+Store the row IDs, image weights and cycle, so the affine coefficients can be regenerated. The chosen rows need not remain maximizers. This is a proposed separation oracle for the projection in R1. It differs from the previously considered generation of cycles along one spatial strip. Each arc combines witnesses from several orientations, often supplied by different workers.
+
+\lead{Use it first for repair.}
+Try one temporal update after the current fixed-$\eta$ solve, then one spatial update. Keep the best fully verified point. A spatial or temporal update can stall because each block can be optimal with the other fixed. Neither a stalled sequence nor a positive cycle for frozen $u$ establishes a lower bound on the jointly optimized program. If repeated cuts grow expensive, restore explicit $f,\Theta$ on the troublesome orbits.
+
+\lead{Where it can lose.}
+R1 still reads all rows. The round 33 check log reports 17,727,760 oriented blocks after pruning \cite{run}. Measure the number of distinct keys each worker emits. If most workers emit most keys, partition the reduction by orbit owner and combine locally before communication. Do not replicate a dense array of block records on every device.
+
+\caution{Integer contract}{If frozen values and the proposed $\eta$ have common denominator $D$, the eight-image average admits scale $8D$. Check the labels, reconstructed $f$ and all original inequalities at a common exact scale, including overflow bounds on path sums. A cycle mean used as the target can introduce an additional denominator. This bookkeeping does not remove odd factors already needed by the tight system.}
+
+
+\sect{Parallel optimization}{When independent subproblems are useful}\label{sec:parallel}
+R1 separates scans at fixed coefficients. To solve separate optimization problems concurrently, first measure what they must agree on. A split by window class alone leaves shared spatial potentials, row-pair charges, symmetry terms and time ties. A solution for the union needs a single consistent value for each shared unknown.
+
+\sub{Partition by coefficient incidence}
+On the active rows, make one hypergraph vertex per row and one hyperedge per free coefficient. Fold signs and symmetries first. For a coupling parameterized by subtracting an orbit mean, include the full dependence on its orbit. Compare a partition by source prefix, a partition by triple orbit and a balanced hypergraph partition \cite{partition}. Score them using
+\[
+  V_{\rm comm}=\sum_j b_j(\ell_j-1),
+ \qquad \ell_j=\#\{\text{workers reading coefficient }j\}.
+\]
+Here $b_j$ is the size of one communicated value, the sum runs over used coefficients, and $V_{\rm comm}$ estimates payload in one direction. Record the maximum worker load, actual bytes, messages and synchronization time. Compare on the \emph{same} active set. Repeat after a refresh, when a formerly private coefficient can become shared.
+
+\sub{Two ways to enforce agreement}
+\lead{Small interface.}
+Keep the shared vector $q$, including $\eta$, in a master problem. Worker $j$ owns local variables $z_j$ and tests $A_j z_j+B_jq\le b_j$ at a common trial $q$. If feasible, retain $z_j$. Otherwise ask for a Farkas vector
+\[
+ \lambda_j\ge0,\qquad A_j^\top\lambda_j=0,\qquad
+ \lambda_j^\top(B_jq-b_j)>0.
+\]
+The master receives $\lambda_j^\top B_jq\le\lambda_j^\top b_j$ \cite{benders}. For local $h$ only, use internal cycles and paths between boundary vertices as compact witnesses. Keep the endpoints' potential difference in a path cut. Include silent edges at zero read length. An infeasible local search with movement bounds supplies no global cut unless its dependence on those bounds is removed.
+
+\lead{Large interface.}
+Keep local row multipliers and assign each coefficient an owner. In a synchronized primal--dual hybrid gradient (PDHG) step, exchange the extrapolated shared coordinates, update local multipliers, sum transpose contributions at owners, then update the shared coordinates. Match the serial scaling, global residuals and restart rules. Distributed PDLP provides a useful baseline \cite{pdlp,distributed}. Test this route only with measured interconnect costs.
+
+\lead{Screen omitted rows locally.}
+For a fixed target, a row $a_e^\top u\le b_e$ with slack at least $\sum_i |a_{ei}|\rho_i$ at $u_0$ can be left out while $|u_i-u_{0i}|\le\rho_i$. Include moves of $h$ and all ties. Refresh the bound when the box changes and replay all rows at the end.
+
+\callout{Pilot decision}{Use the original rows first. R1 cuts can connect distant shards. Try a cut master only if the shared vector and a representative batch of cuts fit comfortably on one worker. If the partition barely reduces communication, parallelize full scans and checks across ordinary jobs while keeping the active solve on one device.}
+
+\sect{Storage}{Lossless indexing by common history}\label{sec:storage}
+The solver stores a row label in one byte and a destination in four. The two table states determine the last three letters of their respective pairs, including the marks needed to reconstruct a strip history. The independent checker already identifies a vertex by its two states \cite{code}. Use this structure to replace a global destination ID by an index in a much smaller set.
+
+\sub{A locally computable destination bucket}
+For a source $v$, let $P(v)$ be the $18$ bits of $(x,y)$ on $a',a,b$ and the six marks on $a',a$. The read supplies $c$, two outer marks on $b$ and the middle mark from Life. Before folding, the destination history is
+\[
+   P(w)=\big((x,y)_{a,b,c},\ d_{a,b}\big).
+\]
+A silent step preserves the visible history. Group vertices by a vertical-flip canonical history, retaining an orientation rule for ties. Number vertices within each bucket. A row then needs only its label and the rank of $w$ inside the bucket computed from $v$ and the label. The decoded destination must have the expected pair of successor states. Canonicalizing the history and canonicalizing the full key can select different representatives.
+
+\lead{Variant A. Store the rank.}
+For bucket $j$ of size $n_j$, store $\lceil\log_2 n_j\rceil$ rank bits. Test byte-aligned ranks plus a wide escape path against fixed-width packing per tile. A smaller history such as the last two columns reduces directory cost. With $R$ rows, a first accounting in bits is
+\[
+  8R+\sum_{e:v\to w}\left\lceil\log_2 n_{P(w)}\right\rceil
+      +B_{\rm directory}+B_{\rm offsets}+B_{\rm padding}.
+\]
+Use the destination distribution over \emph{edges}, since high-indegree buckets can dominate. A uniform mean bucket size is misleading.
+
+\lead{Variant B. Regenerate the rank.}
+Within a history bucket order top and bottom states and mark the retained pairs in a bitmap. For dense buckets a prefix count and population count recover the rank. For sparse buckets compare sorted row lists with a dictionary supporting membership and rank \cite{rank}. Use a triangular convention where the flip stabilizes the history. Reject absent pairs. Never infer membership solely from a hash result. Compare directly with the project's proposed global perfect hash.
+
+\lead{Avoid a hidden full copy.}
+Keep the existing row order within each source or publish a reversible permutation. The warm start, row multipliers and working-set mask address individual edges. Preserve a stable key consisting of the source, step type and encoded letter, including silent sides. Build packed tiles in two passes using counts and prefix offsets. A second resident uncompressed graph can erase the entire saving.
+
+\caution{A scale limit already present in the code}{The CUDA row format uses the destination sign bit to flag a new source, leaving 31 destination bits. The packed graph key allocates 25 bits per state. Check both limits before a larger run. Use 64-bit global counts and offsets, with separately checked tile-local IDs and a wide fallback. Include the independent checker's unfolded graph in this audit.}
+
+\sect{Storage and verification}{What to compress after destinations}\label{sec:tiles}
+\sub{Separate the memory budgets}
+Measure peak host resident memory, pinned bytes, device allocations and scratch files separately at build, prune, lift, solve, integer recovery and independent replay. The log reports roughly 17 host bytes per folded row in the growth loop near round 30. Replacing a four-byte target alone cannot yield a fourfold reduction in this peak.
+
+{\small
+\begin{tabularx}{\linewidth}{@{}P{.20\linewidth}P{.31\linewidth}Y@{}}
+\toprule
+\textbf{Object} & \textbf{Existing representation} & \textbf{First change to test}\\
+\midrule
+Full host graph & Label and destination, 5 bytes per row. & History ranks and a bit vector for the persistent working-set mask.\\[3pt]
+Active device rows & 14 bytes per row in the sweep kernel, including two floats and scaling. & Keep these dense initially. Reduce temporary ID lists and reindex only at refreshes.\\[3pt]
+Independent check & Target and one validity bit per stored step, with blocks regenerated. & Stream separate source ranges with fixed integer potentials and a complete coverage manifest.\\
+\bottomrule
+\end{tabularx}}
+\note{Sources \cite{record,code}. Payloads exclude vertex arrays, copies and work space. The checker counts steps on an unfolded graph, so its denominator differs from the solver's.}
+
+\sub{Skip work on a rectangle while keeping distinct potentials}
+A second use of a history bucket is to certify many inequalities at once. Fix a read label, a common history and state flags. Group source pairs into a tile $U\times V$ in an oriented representation. The target states are independent maps $T(k)$ and $S(q)$ before canonicalization. Extend $h$ consistently to flipped pairs. Each valid row has residual
+\[
+ h'_{T(k),S(q)}-h_{kq}+p_k^{\rm top}+p_q^{\rm bot}+w ,
+\]
+where $p_k^{\rm top},p_q^{\rm bot}$ are the two row-pair charges and $w$ collects the common block, time, mirror and excess terms. Store exact additive predictors $h_{kq}=a_k+b_q+E_{kq}$, and analogously $h'=a'+b'+E'$. Test the following sufficient upper envelope,
+\begin{equation}\label{eq:tile}
+ w+\max_{k\in U}(a'_{T(k)}-a_k+p_k^{\rm top})
+ +\max_{q\in V}(b'_{S(q)}-b_q+p_q^{\rm bot})
+ +\overline E'-\underline E\ \le\ 0 .
+\end{equation}
+Use precomputed bounds on the target and source residuals covering all valid pairs. Split tiles with mixed flags or target orientations unless the bounds include every case. For holes, cover a verified superset or list exceptions. A failed test triggers subdivision or direct checking. Silent rows stay separate. A predictor may be fitted approximately if the stored remainder bounds are recomputed exactly.
+
+\lead{When to stop.}
+Charge construction of the extrema, validity masks and exception lists to the test. Continue only if they cost less than a flat exact scan. The earlier pooling experiment kept 96.7\% of rows. This test preserves each $h_{kq}$ and probes whether its \emph{variation after subtracting two one-state functions} is small enough to certify whole rectangles.
+
+
+\sect{Randomization}{Sketch new variables while keeping every row}\label{sec:sketch}
+Row subsampling is a poor first choice here. The earlier study reports positive multipliers on roughly one row in 400 at several sizes \cite{prior}. Rare violations still matter. Instead, constrain a family of \emph{new} potential values to a small randomized linear subspace. Every coefficient choice must have the required cancellation symmetry by construction.
+
+\sub{A test on data the present row already reads}
+Index $a',a,b,c$ by $0,1,2,3$. A subscript $i{:}j$ includes both endpoints and all three rows. The current four-column contribution is
+\[
+ W_e=\Psi(x_{0:3},y_{0:2})-\Psi(y_{0:3},z_{0:2})+M(x_{0:3},y_{0:3}).
+\]
+$M$ is odd under left--right reflection $L$ and even under vertical reflection $V$. The proposed extension of the project's mirror diagnostic uses
+\[
+  P=(x_{0:3},y_{0:3},z_{1:2}),\qquad W_e^{+}=W_e+N(P).
+\]
+The extra two columns of $z$ are the reflection-stable intersection of the $z$ columns available in both orientations. Round 20's recorded mirror discrepancy for this feature was $0.0070$ after the existing ties were enabled. This statistic describes one approximate dual. It does not predict an objective improvement \cite{record}.
+
+\sub{An exact symmetry convention for a hashed feature}
+Define $p=\min(P,VP)$ and $p'=\min(LP,VLP)$ in a fixed bit ordering. If $p=p'$, set $N=0$. Otherwise use $k=\min(p,p')$, $\sigma=+1$ if $p<p'$ and $-1$ otherwise. For a deterministic bucket map $H$ and a fixed random sign $\xi$ on keys, try
+\begin{equation}\label{eq:hash}
+ N(P)=\sigma\,\xi(k)\,\beta_{H(k)} .
+\end{equation}
+The sign from orientation is compulsory. The random sign is optional. Every read evaluates the decoded function, including keys never seen in training. Keep $M$ as a separate baseline so that zero new coefficients recover the old program. This is a restricted family of functions, inspired by feature hashing \cite{hash}. It gives no uniform approximation guarantee for the optimum.
+
+\lead{Control the storage cost.}
+Compute the key from the row with integer operations. A dense expansion indexed by every raw bit string could consume more memory than the coefficients saved. Verify $N(LP)=-N(P)$ and $N(VP)=N(P)$ on the decoded keys, including fixed orbits.
+
+\callout{Proposed test S1}{At a fixed table, compare independent hash seeds, explicit keys with large imbalance, a deterministic basis of low-order bit products projected to the same symmetry, and a separate ordinary-growth run at equal cost. Require a better integer bound on an independent full pass. For formal export, extend the four-column mirror argument to $N$, including the half-cell shift, and verify the finite decoding tests.}
+
+\sect{Refinement}{How to refine a sketch and test its limits}\label{sec:refine}
+\sub{Measure what collisions conceal}
+For a feasible dual flow $\mu$, let $A_e$ denote the coefficient vector in the read or silent row, omitting $\eta$ and the constant. Its objective maximizes $\sum_{e:\,s_e=1}\mu_e\chi_e$, with $\chi_e=\chi(b)$. Its constraints include
+\[
+ \mu_e\ge0,\quad \sum_e s_e\mu_e=1,\quad
+ \sum_e \mu_e A_e=0 .
+\]
+The $h$ coordinates enforce flow conservation. On nonzero mirror keys define $d_k=\sum_{e:k(e)=k}\mu_e\sigma_e$. The full new family requires $d_k=0$ at every key. A hashed family enforces only $\sum_{H(k)=b}\xi(k)d_k=0$ for each bucket $b$. Opposing imbalances can therefore cancel.
+
+\lead{Streaming diagnostic.}
+Sort and reduce the signed updates exactly on active keys when affordable. Otherwise use a separate CountSketch \cite{count} with independent seeds, query keys in a second stream and recompute shortlisted $d_k$ directly. For each shortlisted bucket, inspect the hidden imbalance
+\[
+  D_b=\sum_{H(k)=b}|d_k|-\left|\sum_{H(k)=b}\xi(k)d_k\right|.
+\]
+Exact bucket totals require all their contributing keys. With floating multipliers, compare against already enforced balances and repeat across checkpoints. A large discrepancy can disappear on a different optimal dual.
+
+\lead{Nested refinement.}
+Split a selected bucket using one more hash bit, copying its coefficient to both children. Alternatively keep the hash function and add exact signed corrections on selected keys. The old solution embeds in the new space. With $\eta$ minimized, the expected ordering for exact optima on the same table is
+\[
+ \eta_{\rm full\ feature}\ \le\ \eta_{\rm refined}\ \le\
+ \eta_{\rm hashed}\ \le\ \eta_{\rm baseline}.
+\]
+Changing seeds without retaining the old columns breaks nesting. A violation of this ordering by floating runs is a reason to check tolerance, coverage and warm starts.
+
+\sub{A sharper negative control}
+On a small rung, constrain the old dual to its certified optimal face, or to a stated objective band if the optimum is unknown. Minimize $\sum_k|d_k|$ there. An exactly optimal old flow balancing every new key would rule out improvement from this entire feature family on that table. A balanced suboptimal flow supplies only its own lower bound. Use \emph{reoptimization} to resolve positive signals.
+
+\caution{Why this is different from projecting the constraints}{Random LP projections can be useful for approximate optimization \cite{projectLP}. Here the sketch restricts the function space. Once the coefficients are fixed, the actual step inequalities remain available for an exhaustive integer check. An unobserved heavy key can cost performance without invalidating a checked certificate.}
+
+\sect{A longer observation}{A fifth column without splitting pair states}\label{sec:lift}
+A read sees four columns. The project estimates that forcing all pair states to remember another column would multiply row count by about 6.6 on the table studied \cite{record}. Instead, carry one or two bits at the \emph{strip vertex}, leaving the row-pair automaton and its $\varphi$ variables unchanged. This targets temporal and reflection constraints. It does not enforce a longer shared row-pair law.
+
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily]
+\foreach \i/\t in {0/{-1},1/0,2/1,3/2,4/3}{
+  \node[text=muted] at (1.0*\i,0.48) {$\t$};
+  \foreach \j in {0,1,2}{
+    \draw[fill=pale,draw=white] (\i-.48,-.47*\j+.225) rectangle (\i+.48,-.47*\j-.225);
+  }
+}
+\foreach \j in {0,2}{\fill[white] (-.48,-.47*\j+.225) rectangle (.48,-.47*\j-.225);}
+\draw[fill=clay!14,draw=clay] (-.48,-.695) rectangle (.48,-.245);
+\node[text=clay] at (0,-.47) {$t$};
+\draw[sea,thick] (.52,.225) rectangle (4.48,-1.165);
+\node[anchor=west,align=left,text=ink] at (5.05,-.43) {The previous read supplies $t$.\\The current read sees columns $0$ through $3$.\\The next token comes from column $0$.};
+\end{tikzpicture}
+\end{center}
+\note{Figure 2. Only the middle site at the older column is retained. A silent transition keeps the token. Vertical reflection leaves this middle site unchanged.}
+
+\sub{Two concrete observables}
+Use $x_j^\circ$ for the middle bit of column $j$. For a binary token $t=x_{-1}^\circ$, try the five-column mirror term
+\[
+ K_e(t)=t\,x_3^\circ\,g(x_{0:2},y_{0:2}),
+\]
+where $g$ is even under vertical reflection and odd under reversal of its three columns. Reflection exchanges the two outside bits. For a two-bit token $t=(x_{-1}^\circ,y_{-1}^\circ)$, try the wider time difference
+\[
+ K_e(t)=t_1\,G(x_{0:3},y_{0:2})-t_2\,G(y_{0:3},z_{0:2}),
+\]
+with $G$ vertically even. Its two arguments are the same observable one generation apart. Start with sparse or hashed $g,G$. Set $K=0$ on silent edges.
+
+\sub{A selective lift of the spatial potential}
+For every edge $v\to w$ and admissible token $t$, replace $h_w-h_v$ in \eqref{eq:row} by
+\[
+ H_w(\pi_w(T_e t))-H_v(\pi_v(t))+K_e(t).
+\]
+Here $T_e$ overwrites the token from column 0 on a read and preserves it on a silent edge. At selected vertices $\pi_v$ distinguishes tokens. Elsewhere it is constant. Test every token even at a merged vertex, using lazy separation of the strongest inequality if helpful. Start with all token values possible. Removing a value requires a checked reachability argument.
+
+\lead{Count the actual increase.}
+With $m$ possible tokens, a full lift creates at most $m$ copies per edge. When both endpoints ignore the token and $K_e$ vanishes, the copies coincide. Count distinct lifted inequalities after deduplication. A small number of new $H$ values alone does not guarantee a cheap solve.
+
+\lead{Proof obligation.}
+A real strip must lift through every silent step. The extra observable is evaluated on its actual bits everywhere, including merged states. Multiplying it by a state-dependent selection mask can destroy cancellation. The potential may forget information. The physical observable may not silently change with that decision.
+
+
+\sect{Testing the lift}{Can the old flow survive a new observation?}\label{sec:transport}
+A flow on the old graph does not uniquely specify the joint distribution of a predecessor and a successor. Measuring a five-column discrepancy after stitching them independently can make a soluble consistency problem look like an obstruction. Ask whether \emph{any} stitching preserves the old flow and satisfies the proposed new balance laws. This is a local transportation problem coupled by a few global moments \cite{ot,sontag}.
+
+\sub{The smallest useful test}
+Freeze a feasible old edge flow $\mu$. Consider a fully distinguished binary token and one scalar feature $K_e(t)=\gamma\,t\,c_e$ with coefficient $\gamma$. At a vertex $v$ without incident silent edges, arrivals determine the supply $a_v$ of token 1. Choose the amounts $u_e$ sent on outgoing edges. The attainable contribution at $v$ ranges between
+\begin{equation}\label{eq:transport}
+ [m_v^-,m_v^+]=
+ \left\{\sum_{e\in\delta^+(v)}c_e u_e\
+ \middle|\ 0\le u_e\le\mu_e,\quad
+ \sum_{e\in\delta^+(v)}u_e=a_v\right\}.
+\end{equation}
+Compute the two endpoints by filling the cheapest or most expensive available capacities first. These jobs are independent because the next token on a read is determined by the edge itself. If all vertices are of this type, compare zero with $[\sum_v m_v^-,\sum_v m_v^+]$. A range containing zero signals that this old flow can absorb the scalar test.
+
+\sub{Silent steps and multiple observations}
+For the general fully lifted graph use nonnegative masses $u_{e,t}$ satisfying
+\[
+ \sum_t u_{e,t}=\mu_e,\qquad
+ \sum_{e\in\delta^+(v)}u_{e,t}
+ =\sum_{e\in\delta^-(v)}\ \sum_{r:T_e r=t}u_{e,r}.
+\]
+The symbols $\delta^+$ and $\delta^-$ denote outgoing and incoming edges. Silent edges transport the same token. Solve the extrema jointly within each weak component of the silent-edge subgraph. Read arrivals give fixed supplies. For vector features $c_e(t)$ require $\sum_{e,t}c_e(t)u_{e,t}=0$ jointly. Separate a candidate direction by independent scalar minimizations in the components and sum their support values. Coordinatewise intervals alone do not test joint feasibility.
+
+\lead{A cheap test for a joint obstruction.}
+For a proposed direction $a$, each component returns its minimum of $\sum_{e,t}a^\top c_e(t)u_{e,t}$. A strictly positive sum of exact minima would obstruct this flow. Inconclusive directions can be discarded without ruling the family out.
+
+\callout{Decision rule T1}{A lift of one exactly optimal old dual that balances every proposed feature would exclude a gain for those features on the same base graph. Failure to lift one flow only excludes that flow. Use components with a large change in the support value per added row to select $\pi_v$ for a pilot, then re-solve. For partially merged vertices enforce conservation at the actual merged classes.}
+\note{For floating flows, first report flow residuals, masses and any repair budget. An infeasible transport problem caused by numerical imbalance gives no evidence about the extra column.}
+
+\sect{Mathematical targets}{What would falsify the strategy?}\label{sec:limits}
+A locally balanced distribution on finite patterns need not be a global invariant distribution in dimension two \cite{marginals}. Local discharging nevertheless gives rigorous bounds when a certificate exists \cite{salo}. The following hierarchy separates three ways the computational program might fail.
+
+\sub{A fixed family of temporal observables}
+Let $\nu$ be any probability measure on configurations invariant under translations and $D_4$. For a bounded local statistic $U$ of a pair of successive generations, define
+\[
+ J_U(\nu)=\int\big[x(0)+(Fx)(0)-1+
+ U(x,Fx)-U(Fx,F^2x)\big]\,d\nu(x).
+\]
+Here $U$ is evaluated at the origin. Let $\mathcal U_4$ consist of sums of the pair-class term $\Theta$ and the time term $\Psi$ on four and three columns from Section~\ref{sec:sketch}. Define $\mathcal U_5$ by adjoining the two-bit time observable of Section~\ref{sec:lift}. Each is a finite-dimensional space. Use the same spatial averaging convention as the certificate.
+
+\lead{Conjecture 2 (temporal sufficiency).}
+There exists $U\in\mathcal U_4$ with $J_U(\nu)\le0$ for every such $\nu$. This is the four-column version of the project's one-generation proposal \cite{prior}. It asks for an attained inequality. A sequence approaching zero with diverging coefficients would be a distinct result.
+
+\lead{Exact obstruction.}
+For periodic spatial inputs $x_j$ on finite tori, take their uniform spatial laws $\nu_j$ averaged over $D_4$. Let $b_j$ be the mean excess and $\Delta_j$ the vector of mean changes of a basis of $\mathcal U_4$. Seek rational weights
+\[
+ \lambda_j\ge0,\quad \sum_j\lambda_j=1,\quad
+ \sum_j\lambda_j\Delta_j=0,\quad \sum_j\lambda_j b_j>0.
+\]
+Such a mixture would refute this family even with unlimited spatial memory. It need not describe a time-periodic orbit. The existing four-pattern obstruction of $34/789$ covers only the family observing the two centre bits \cite{record}. Repeat for $\mathcal U_5$ only if $\mathcal U_4$ fails.
+
+\sub{Can finite memory close the gap?}
+\lead{Conjecture 3 (selective finite closure).}
+There exists a finite, sound, all-window marked table with $\eta=0$, the original pair charges and coupling, the four-column terms, $N$ of Section~\ref{sec:sketch}, and a strip potential with at most the four token values of Section~\ref{sec:lift}, allowing both proposed fifth-column terms. Coefficients may be rational. This conjecture permits zero added terms. It is an explicit target for the search, with no claim that four token values are necessary.
+
+\lead{A distinction between two failures.}
+A larger mirror family can exclude spurious strip flows. Its average vanishes on the symmetrized real inputs in this test. A genuine positive mixture therefore calls for enlarging the time family or using a proof specific to periodic recurrence. More spatial memory alone cannot resolve that obstruction.
+
+A sequence of checked all-window inequalities with a proved limit $\eta_j\downarrow0$ would also suffice. A fitted decay curve supplies no such sequence. A time-periodic example above one half would refute Conjecture~1 itself.
+
+
+\sect{Allocation plan}{Which experiments to run first}\label{sec:plan}
+Keep mixed growth with both four-column ties (unit 296) as the control. Use the same merge and split policy as the reference run. Save a fixed copy of each benchmark's table, graph rules, admissible set, ties, seed, starting point and stopping policy. A comparison of two free-running growth loops cannot isolate an improvement in the LP formulation.
+
+\sub{What to run, in order}
+{\small
+\begin{tabularx}{\linewidth}{@{}P{.16\linewidth}YP{.38\linewidth}@{}}
+\toprule
+\textbf{Priority} & \textbf{Work and comparison} & \textbf{Proposed decision gate}\\
+\midrule
+\rr{1A} \enspace Repair & Check R1 against the explicit conditional LP on small graphs, then replay the 53,660-window zero and round 20 with both ties. & Require identical conditional optima and successful reconstruction. Keep as a solver stage if it reduces time to a checked target by 20\% or recovers a missed target.\\[4pt]
+\rr{1B} \enspace Storage & Run the history histogram and width audit on the same graphs. Compare local ranks, regeneration and stored targets. & Require identical row streams after canonical ordering. Seek at least 25\% lower peak host memory with at most 20\% extra end-to-end time.\\[4pt]
+\rr{2A} \enspace Features & Test S1 with three preregistered seeds and matched deterministic controls on round 20. Repeat the best choice on a held-out larger table. & Keep if checked $\eta$ falls by at least 5\% at equal compute on both, or exact closure takes 20\% fewer rows on a held-out rung.\\[4pt]
+\rr{2B} \enspace Parallel LP & Profile active-row incidence. Compare a two-worker run with the serial solver including refresh, transfer and restart costs. & Expand past two workers if speedup is at least $1.4$ at equal feasibility, or if partitioning enables an otherwise infeasible memory footprint.\\[4pt]
+\rr{3} \enspace History & Run T1 first with binary mirror observations, then with the time feature. Compare the selected lift with ordinary splits. & Advance only after a gain survives reoptimization and full token separation at matched peak memory.\\
+\bottomrule
+\end{tabularx}}
+\note{These thresholds are suggested screening criteria. No performance gain is assumed. Compare like hardware, report device-hours and core-hours separately, and keep negative results.}
+
+\sub{Confirmation on the window ladder}
+Use 53,660 windows for correctness, then 61,871, 70,074 and 78,282 for increasing difficulty. Each rung adds whole orbits of locally period-two-compatible windows to a common base. Match the project's G.11 ladder \cite{project}. Hold back 86,496 for a blind comparison before 94,592. Use the same subsets for all methods and add an independent orbit-respecting ordering when possible. A restricted result applies only to that subset. For a run stopped before closure, report the last checked $\eta$, time and memory, with closure cost recorded as censored.
+
+\lead{Recommendation.}
+Fund the two replay experiments first. They can proceed independently of table growth. If the active interface is large, keep distributed work focused on scans, transport components and independent verification. If the temporal obstruction test succeeds, redirect the next large allocation toward richer time observables.
+
+\sect{Evidence and implementation}{Verification and primary sources}\label{sec:sources}
+\sub{Acceptance contract}
+Separate candidate search, rational reconstruction, independent integer checking and Lean kernel checking in the result manifest. A valid bound can be obtained without solving an LP to optimality. At positive slack, the project's fixed-$\eta$ route is the natural control. At zero, preserve tight equations and allow non-dyadic denominators. A tiny positive violation cannot be absorbed by a time average at the sharp target.
+
+For a distributed checker, fix one integer label per vertex and one version of every shared table. Reconstruct edges from the automaton and windows independently of the optimized storage. Verify that the source ranges are disjoint and exhaustive, including silent transitions. Check reachability, image coverage, every justified deletion and every coefficient symmetry. A maximum over shard reports is meaningful only after these checks. If $h$ is absent from the certificate, first reconstruct a consistent global potential. A separate potential per shard does not suffice.
+
+The four-column cancellation theorem is present in Lean. The pinned roadmap says the finite tests and export still need those terms. The new $N$ and token variants would require additional soundness and finite checks. Preserve a route that expands a compressed artifact into ordinary inequalities before investing in a compressed Lean checker.
+
+\sub{Minimum records for a reproducible run}
+{\small Retain the commit, table and window digests, pruning order, feature map and seeds, independent vertex and edge counts, denominator, maximum read and silent residuals, peak memory by phase, time to the first checked bound and final proof status. Include rejected candidate logs. The external round 33 files illustrate why a source revision alone is insufficient.}
+
+\sub{Linked source guide}
+{\small
+\begin{tabularx}{\linewidth}{@{}P{.095\linewidth}Y@{}}
+\toprule
+\textbf{Key} & \textbf{Primary records at the pinned revision}\\
+\midrule
+\hypertarget{refProject}{\rr{P1}} & \gh{OBJECTIVES.md}{Target theorem}, \gh{README.md}{branch overview}, \gh{ROADMAP.md}{roadmap, especially Sections 2--7}, \gh{GolDensity/Period2Half.lean}{period two}, \gh{results/lean-all-Osc2/README.md}{Osc2} and \gh{GolDensity/OrbitDensity.lean}{long-time theorem}. Generated modules are outside the default build.\\[3pt]
+\rr{P2} & \gh{docs/marked_strips.md}{Marked-strip definitions and working sets}, \gh{GolDensity/StripTies.lean}{four-column cancellation}, \gh{search/marked_lp.py}{LP parameterization} and \gh{search/marked_rowgen.py}{active-row solver}.\\[3pt]
+\rr{P3} & \logref{5434}{Local extension}, \logref{5508}{mixed growth}, \logref{5557}{memory}, \logref{5589}{checker revision}, \logref{5652}{fifth-column diagnostic}, \logref{5670}{round 20 with both ties}, \logref{5705}{round 35}, \logref{5726}{pooling} and \gh{results/tie-families/README.md}{restricted tie obstruction}.\\[3pt]
+\rr{P4} & \gh{results/strip-marked-all-r33-exact/README.md}{Round 33 certificate report}, \gh{results/strip-marked-all-r33-exact/check.log}{check log} and \gh{results/strip-marked-all-r33-exact/SHA256SUMS}{checksums}. Replaying this bound requires the archived table and certificate.\\[3pt]
+\rr{P5} & \gh{paper/periodall_01_at_once_roadmap/all_periods_roadmap.tex}{Every period at once} and \gh{paper/allperiod_02_strip_batches_roadmap/strip_batches_roadmap.tex}{Mini-batches of strips}. Earlier guidance and estimates, evaluated in \gh{ROADMAP.md}{the branch roadmap}.\\[3pt]
+\rr{P6} & \gh{csrc/marked_orbits.c}{Edge generator}, \gh{csrc/marked_prune.c}{pruning}, \gh{csrc/marked_rows.cu}{CUDA layout}, \gh{search/marked_work.py}{host buffers}, \gh{search/marked_exact.py}{exact stage} and \gh{csrc/marked_check.c}{independent checker}. Compare decoded rows against both implementations.\\
+\bottomrule
+\end{tabularx}}
+\note{Repository \href{\baseurl}{maomlab/game\_of\_life\_density\_conjecture}. Revision \href{\baseurl/commit/\snap}{\texttt{\snap}}. Links above refer to this revision. The numerical statements are attributed reports, without an independent rerun by the author of this note.}
+
+\clearpage
+\markboth{Literature}{}
+\begingroup
+\makeatletter
+\renewcommand{\@biblabel}[1]{\textcolor{sea}{\sffamily\bfseries #1}}
+\makeatother
+\phantomsection\addcontentsline{toc}{section}{References}
+\renewcommand{\refname}{References}
+\small
+\begin{thebibliography}{P6}
+\markboth{Literature}{}
+\raggedright
+\setlength{\itemsep}{6pt plus 1pt}\setlength{\parskip}{0pt}
+\bibitem[P1]{project} maomlab. \emph{Game of Life oscillator density}. Project objectives, results and Lean statements. \href{\baseurl/tree/\snap}{Revision \texttt{7e4b67a}}. See the linked source guide on p.~\pageref{sec:sources}.
+\bibitem[P2]{marked} maomlab. \gh{docs/marked_strips.md}{\emph{Marked strips: every period with a third generation}}. Project documentation, 27--29 December 2026.
+\bibitem[P3]{record} maomlab. \gh{docs/RESEARCH_LOG.md}{\emph{Research log}}, entries of 27--29 December 2026, and \gh{results/tie-families/README.md}{tie-family records}.
+\bibitem[P4]{run} maomlab. \gh{results/strip-marked-all-r33-exact/README.md}{\emph{Every oscillator has density $\le 0.501394146$}}. Round 33 report, 29 December 2026.
+\bibitem[P5]{prior} maomlab repository. \gh{paper/periodall_01_at_once_roadmap/README.md}{\emph{Every period at once}} and \gh{paper/allperiod_02_strip_batches_roadmap/README.md}{\emph{Mini-batches of strips}}. Project guidance notes, 27 and 29 December 2026.
+\bibitem[P6]{code} maomlab. \href{\baseurl/tree/\snap/csrc}{C and CUDA implementations} and \href{\baseurl/tree/\snap/search}{Python drivers} at the same revision.
+\bibitem[1]{elkies} N. D. Elkies. The still-Life density problem and its generalizations. 1999. \arx{math/9905194}. See the concluding discussion of oscillators.
+\bibitem[2]{marginals} J.-R. Chazottes, J.-M. Gambaudo, M. Hochman and E. Ugalde. On the finite-dimensional marginals of shift-invariant measures. \emph{Ergodic Theory Dynam. Systems} 32 (2012), 1485--1500. \doi{10.1017/S0143385711000526}.
+\bibitem[3]{salo} V. Salo and I. T\"orm\"a. Finding codes on infinite grids automatically. \emph{Fund. Inform.} 191 (2024), 331--349. \doi{10.3233/FI-242186}.
+\bibitem[4]{karp} R. M. Karp. A characterization of the minimum cycle mean in a digraph. \emph{Discrete Math.} 23 (1978), 309--311. \doi{10.1016/0012-365X(78)90011-0}.
+\bibitem[5]{benders} J. F. Benders. Partitioning procedures for solving mixed-variables programming problems. \emph{Numer. Math.} 4 (1962), 238--252. \doi{10.1007/BF01386316}.
+\bibitem[6]{partition} \"U. V. \c{C}ataly\"urek, C. Aykanat and B. U\c{c}ar. On two-dimensional sparse matrix partitioning: Models, methods, and a recipe. \emph{SIAM J. Sci. Comput.} 32 (2010), 656--683. \doi{10.1137/080737770}.
+\bibitem[7]{pdlp} D. Applegate, M. Diaz, O. Hinder, H. Lu, M. Lubin, B. O'Donoghue and W. Schudy. \href{https://proceedings.neurips.cc/paper/2021/hash/a8fbbd3b11424ce032ba813493d95ad7-Abstract.html}{Practical large-scale linear programming using primal-dual hybrid gradient}. \emph{NeurIPS} 34 (2021).
+\bibitem[8]{distributed} H. Li, Y. Huang, H. Liu, D. Ge and Y. Ye. Beyond single-GPU: Scaling PDLP to distributed multi-GPU systems. Preprint, 2026. \arx{2601.07628}.
+\bibitem[9]{rank} R. Raman, V. Raman and S. Rao Satti. Succinct indexable dictionaries with applications to encoding $k$-ary trees, prefix sums and multisets. 2007. \arx{0705.0552}.
+\bibitem[10]{hash} K. Weinberger, A. Dasgupta, J. Attenberg, J. Langford and A. Smola. Feature hashing for large scale multitask learning. \emph{ICML} (2009), 1113--1120. \doi{10.1145/1553374.1553516}.
+\bibitem[11]{count} M. Charikar, K. Chen and M. Farach-Colton. Finding frequent items in data streams. \emph{Theoret. Comput. Sci.} 312 (2004), 3--15. \doi{10.1016/S0304-3975(03)00400-6}.
+\bibitem[12]{projectLP} K. Vu, P.-L. Poirion and L. Liberti. Random projections for linear programming. Preprint, 2017. \arx{1706.02768}.
+\bibitem[13]{ot} G. Peyr\'e and M. Cuturi. Computational optimal transport. 2018. \arx{1803.00567}.
+\bibitem[14]{sontag} D. Sontag, T. Meltzer, A. Globerson, T. Jaakkola and Y. Weiss. \href{https://proceedings.mlr.press/r6/sontag08a.html}{Tightening LP relaxations for MAP using message passing}. \emph{UAI} (2008), 503--510.
+\end{thebibliography}
+\endgroup
+\end{document}
