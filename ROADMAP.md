@@ -11,6 +11,8 @@ repository root). It merges that roadmap's all-period line with the guidance not
   optimization and memory (2026-12-29, against `c4c2c99`). Evaluated in section 4a.
 - **[PC]** [`paper/allperiod_03_parallel_certs_roadmap/`](paper/allperiod_03_parallel_certs_roadmap/): *parallel certificates*, repair in time,
   storage, sketched ties (2026-12-29, against `7e4b67a`). Evaluated in section 4b.
+- **[SC]** [`paper/allperiod_04_shard_contracts_roadmap/`](paper/allperiod_04_shard_contracts_roadmap/): *shards and contracts*, how to cut the marked programme so that it fits in memory
+  (30 December 2026; evaluated in section 4d).
 
 The nine earlier notes ([OS], [CR], [SR], [ST], [BS], [WS], [CA], [SG], in `paper/period2_*_roadmap/`) and their
 evaluations are in [R9]. Dated entries go to [`docs/RESEARCH_LOG.md`](docs/RESEARCH_LOG.md). This file states the current
@@ -184,6 +186,20 @@ So bottleneck 2 is now 1 300 to 3 500 core-hours for 1 to 2.5·10¹⁰ rows. Wha
 mask test all of them: some 20 operations of 4 to 5 µs in place of 16 rows of 1 ms. What the vectors need: the potentials of the sources of a piece (one literal), the entries of the states of the piece by letters (transposed once a piece), the costs by the letter that the piece
 forgets (tables of B, G, Q with that letter as the running field). What has to be proved: that masked shifts and sums act field by field, and that every allowed letter of every source has been tested. The targets need no list any more, so the modules get smaller as well.
 On 53 660 windows there are 14 rows for each pair (target, letter), and 1.2 M state records to fetch in place of 29 M targets. Counted by groups of sources that share their last two letters (piece, letters): 226 rows a group on 53 660 windows, 442 on 61 871, 70 to 80 % of the pairs present; with the measured times about 15 times faster than the test of this morning, so some 6 times faster than the present one. It comes after everything that helps to reach 0: 1 300 to 3 500 core-hours are affordable.
+
+### 4d. Evaluation of [SC] (2026-12-30)
+
+[SC] (`paper/allperiod_04_shard_contracts_roadmap`, 30 December, written against `e6844e0`) asks how the marked programme can be cut so that it fits in memory. Its rule, "cut the rows, not the memory", agrees with I.4 and H.1. Its plan letters are K.
+
+| [SC] | our view |
+|---|---|
+| **K.3, choose rows by detour, not by slack** (its §6.2) | **the same rule as G.14**, found here independently the same afternoon and built (`DETOUR=1`). Its census, on the closed table of 70 074 windows (417 M rows): **1.0 % of the rows have a detour ≤ 0.01** (4.0 M), 2.8 % ≤ 0.05, 14 % ≤ 0.2; its test asked for less than 2 % at 0.01, so the first half of its conjecture 1 holds. But the rows with a multiplier at the *end* of a round are not all that near at its start: 51 % of them (73 % of the mass) within 0.01, 77 % (96 %) within 0.05, 97 % (all of the mass) within 0.2. So 1 % of the rows is not enough for one look, several looks may do |
+| **K.4, core and shards with 5, 2, 1, 0.5 % of the rows on the card** | **adopted, the most informative test**, with the rule of G.14 and a bound on the moves in place of the proximal term (`MOVES`, shrinking): running on 61 871 windows (136 M rows) |
+| **K.1, pieces instead of rows** | ☒ **the pieces do not stay dense.** Counted (`csrc/marked_pieces.c`, half a minute for 4.9·10⁹ rows): on 70 074 windows 138 420 pieces, but half of the rows lie in pieces of at least 349 000, the largest has 12.6 M, and a row's piece has on average **6.3 %** of its pairs present; on 78 282 windows (4.9·10⁹ rows) **1.0 %**, largest piece 123 M rows. The 85 % of 61 871 windows were a property of small tables. Listing vertices would still take 1.1 to 1.4 bytes a row (20 bytes a vertex), but a target has to be looked up among all vertices, which is Z.1 |
+| **K.5, rows read from files** | **not needed up to 2.5·10¹⁰ rows.** Measured on the 4.9·10⁹ rows of `302`: the solver's peak is 66 GB, **13.5 bytes a row** and not 17. By count of its arrays: 5 for the rows, 1 for the mask of kept rows, about 1.3 for the vertices, the rest the up to 8·10⁸ nearly tight rows (20 bytes each) with their copies. At 2.5·10¹⁰ rows about 340 GB, unit `306` asks for 600. Wanted only beyond that |
+| **Two limits before 10¹¹ rows**: 31-bit vertex numbers, 20 bytes a vertex on the card in a look | **right**, and both bind beyond 3·10¹⁰ rows; not before `306` |
+| **Contracts** (one copy of every number for each role; its Theorem 5.1), **frozen interface** (loss at most 10 δ) | correct, and what the Lean export by blocks does already with δ = 0. As a way to *find* the solution [SC] itself advises against it. Kept for K.7 if the independent check no longer fits in one memory |
+| **K.2 keys, K.6 to K.8** (loop by shards, two cards in step) | later, only if `296` and `306` end above 0 with a value that still falls |
 
 ## 5. Strategy
 

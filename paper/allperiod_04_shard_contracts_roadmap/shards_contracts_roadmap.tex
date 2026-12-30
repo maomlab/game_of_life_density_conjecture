@@ -1,0 +1,978 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\linespread{1.04}
+\setlength{\emergencystretch}{2.5em}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\LTcapwidth}{\textwidth}
+
+% ---------------------------------------------------------------- theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{fact*}{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{algorithm}[theorem]{Procedure}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{question}{Question}{Questions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\crefname{observation}{Observation}{Observations}
+\crefname{algorithm}{Procedure}{Procedures}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\st}[1]{\textup{[\emph{#1}]}}
+\newcommand{\OS}[1]{\textup{[OS~#1]}}
+\newcommand{\CR}[1]{\textup{[CR~#1]}}
+\newcommand{\SR}[1]{\textup{[SR~#1]}}
+\newcommand{\ST}[1]{\textup{[ST~#1]}}
+\newcommand{\BS}[1]{\textup{[BS~#1]}}
+\newcommand{\Ws}{W^\ast}
+\newcommand{\WS}[1]{\textup{[WS~#1]}}
+\newcommand{\Csc}{\mathcal{C}}
+\newcommand{\CA}[1]{\textup{[CA~#1]}}
+\newcommand{\W}{\mathcal{W}}
+\newcommand{\Al}{\mathcal{A}}
+\newcommand{\Lg}{\mathcal{L}}
+\newcommand{\Rs}{\mathcal{R}}
+\newcommand{\Co}{\mathsf{C}}
+\newcommand{\Gp}{G^{+}}
+\newcommand{\sea}{\mathrm{sea}}
+\newcommand{\ls}{\operatorname{ls}}
+\newcommand{\Ch}{\operatorname{Ch}}
+\newcommand{\tp}{\mathrm{top}}
+\newcommand{\bt}{\mathrm{bot}}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\Cyc}{\operatorname{Cyc}}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\Pp}{\Pi}
+\newcommand{\Pint}{\Pi^{\circ}}
+\newcommand{\Sk}{\mathcal{S}}
+\newcommand{\Fk}{\mathcal{F}}
+\newcommand{\ETA}{\eta^{*}}
+\newcommand{\toprow}{\operatorname{top}}
+\newcommand{\botrow}{\operatorname{bot}}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\relint}{relint}
+\DeclareMathOperator{\conv}{conv}
+
+
+\newcommand{\cls}[1]{\texttt{#1}}
+\definecolor{done}{RGB}{214,238,214}
+\definecolor{part}{RGB}{252,236,200}
+\definecolor{open}{RGB}{245,245,245}
+\definecolor{tight}{RGB}{200,40,40}
+
+\newcommand{\SG}[1]{\textup{[SG~#1]}}
+\newcommand{\Wt}{\W_{2}}
+\newcommand{\cs}{c^{\ast}}
+\newcommand{\Omg}{\Omega}
+\newcommand{\Vn}{\mathfrak{V}}
+
+\newcommand{\AP}[1]{\textup{[AP~#1]}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\vinf}{v_{\infty}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\dbar}{\bar d}
+
+\newcommand{\SB}[1]{\textup{[SB~#1]}}
+\newcommand{\PC}[1]{\textup{[PC~#1]}}
+\newcommand{\rw}[1]{\operatorname{#1}}
+
+\title{\textbf{Shards and contracts}\\[5pt]
+\large How to cut the all-period strip program so that it fits in memory}
+\author{Matthew J. O'Meara\\[2pt]
+{\small Gilbert S. Omenn Department of Computational Medicine and Bioinformatics,}\\
+{\small University of Michigan, Ann Arbor, MI, USA}\\
+{\small Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA}\\
+{\small \href{mailto:maom@umich.edu}{maom@umich.edu}}}
+\date{30 December 2026\\[2pt] {\small Guidance note written against commits \code{e6844e0} (branch
+\code{state-splitting-bnd5})\\ and \code{52c193a} (branch \code{two-generations})}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Every oscillator in Conway's Game of Life is conjectured to have average density at most $\frac12$. An exact certificate now
+gives $\le0.501056828$ for all of them, and density $\le\frac12$ is certified for all oscillators that show only $70\,074$
+of the $94\,592$ possible windows~\cite{GoLDC}. The certificates solve a linear program over random strips. The full problem is
+forecast to need $1$ to $2.5\cdot10^{10}$ inequalities (``rows'') from the tables on all windows, or $4\cdot10^{10}$ to
+$10^{11}$ from the smaller window sets. Today a row costs 17 bytes of main memory. This note asks how the problem can be cut into
+shards that are solved one after another or side by side.
+\begin{enumerate}[itemsep=1pt]
+\item \textbf{There are two memories, and they need different answers.} The list of all rows fills the main memory. The
+optimization itself uses only the $5$ to $8\,\%$ of rows that are nearly tight, on the card.
+\item \textbf{Everything done with the full list splits exactly.} Settling potentials, looking for violated rows, counting where
+to split, and checking can run shard by shard with the same result (\cref{thm:settle}). Rows need not even be stored, since they
+come in dense pieces (\cref{prop:pieces}). By our estimate this alone covers the lower forecast on one large card.
+\item \textbf{A change of variables makes the program decomposable.} Give every unknown one copy for each role it plays.
+The rows then fall into separate shards, linked only by inequalities between copies, and nothing is lost
+(\cref{thm:contract}). If the copies are frozen instead of negotiated, the shards are independent and always fit together. The
+price is at most ten times the error of the frozen values (\cref{prop:frozen}).
+\item \textbf{Freezing does not find the solution, and solving by turns stalls.} We explain why this happens, and why
+sums of certificates lose almost everything. The rule is: cut the rows, not the memory.
+\item \textbf{The optimization can run with very few rows on the card.} It suffices to keep the rows that carry weight and add one
+violated cycle at a time, with a proximal term. This never stalls and ends at the optimum (\cref{thm:core}). It trades card memory for
+looks at the full list.
+\end{enumerate}
+\Cref{sec:plan} gives nine steps with tests and stop rules. Values are quoted from the repository. We solved no linear program about
+Life. Statements marked ``proved here'' have paper proofs in \cref{sec:proofs}. They are not reviewed and not in Lean.
+\end{abstract}
+
+\setcounter{tocdepth}{2}
+\tableofcontents
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{Where things stand}\label{sec:stand}
+
+Let $F$ be Conway's rule on configurations $x\in\{0,1\}^{\Z^2}$. An oscillator is a configuration with $F^p(x)=x$ for some
+$p\ge1$, and its density is averaged over the plane and the $p$ generations. Elkies asked whether it is always at most
+$\frac12$~\cite{Elkies}. The state of the project on 30 December is as follows.
+
+\begin{itemize}
+\item \emph{Period two} is a Lean theorem. So is density $\le0.502217874$ for every oscillator, and for the long-time average of every
+configuration.
+\item \emph{Window sets.} Density $\le\frac12$ holds for all oscillators within sets of $53\,660$ and $61\,871$ windows (Lean) and
+$70\,074$ windows (exact, checked by a second program, $4.17\cdot10^8$ rows). On $78\,282$ windows the value is $0$ up to about
+$10^{-4}$ at $4.9\cdot10^9$ rows.
+\item \emph{All windows.} The value is about $0.0018$ at $4.8\cdot10^9$ rows. The exact bound from that table is $0.501056828$.
+\item \emph{Forecasts for $0$ on all windows} (roadmap, section~4c): $1$ to $2.5\cdot10^{10}$ rows from the table on all
+windows, $4\cdot10^{10}$ to $10^{11}$ along the window sets.
+\end{itemize}
+
+Three earlier results of the project bear directly on this note. Two workers who split the nearly tight rows share about a fifth of the
+unknowns in use (H.4). A sum of certificates with different memory recovers only $1$ to $2\,\%$ of what the joint table gains (I.4). Improving
+some unknowns while the others are fixed, by turns, stops after one step (H.1). The third was a test of a proposal in the guidance note [PC]. We take all
+three as given.
+
+\subsection{The question and the short answer}\label{sec:short}
+
+\emph{Can the problem be cut into parts that are solved separately and then combined, perhaps after a change of variables or with more
+conservative constraints, even if the total work grows?} Yes. \Cref{tab:short} separates four tasks, because the answer differs.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}@{}}
+\toprule
+task & lives in & can it be sharded?\\
+\midrule
+make the rows, settle $h$, look for violated rows, decide splits & main memory, 17 bytes a row & \textbf{yes, exactly}, one shard at a time
+or in parallel (\cref{sec:exact})\\
+\addlinespace
+find the tables (the optimization) & card, about 40 bytes for each nearly tight row & \textbf{not into independent parts}, but it can run with a small working set
+(\cref{sec:lp}), or in step on several cards\\
+\addlinespace
+finish a nearly right solution & both & \textbf{yes, conservatively}: freeze the interface, solve the shards independently
+(\cref{sec:contracts})\\
+\addlinespace
+exact check, Lean & files & \textbf{yes, exactly}: one contract table and one proof for each shard\\
+\bottomrule
+\end{tabular}
+\caption{Four tasks and how they split.}
+\label{tab:short}
+\end{table}
+
+The practical consequence is an order of work. For $2.5\cdot10^{10}$ rows only the first line is needed, since one card with 96 to 141~GB holds
+the nearly tight rows. For $10^{11}$ rows the second line is needed as well.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  bx/.style={draw,rounded corners=2pt,align=center,inner sep=4pt},
+  arr/.style={-{Stealth},semithick}]
+\foreach \i/\n in {0/1,1/2,2/3,3/\dots,4/J} {
+  \node[bx,fill=done,minimum width=1.7cm] (s\i) at (2.0*\i,0) {shard $\n$\\on disk};
+}
+\node[bx,fill=blue!8,minimum width=9.7cm] (tab) at (4.0,-1.75) {interface: tables $\varphi,f$ and ties, potentials at the cut};
+\node[bx,fill=part,minimum width=9.7cm] (core) at (4.0,-3.4) {on the card: rows that carry weight $+$ violated cycles just found};
+\foreach \i in {0,1,2,4} \draw[arr,{Stealth}-{Stealth}] (s\i) -- (s\i |- tab.north);
+\draw[arr] ([xshift=-1.6cm]core.north) -- node[left]{new tables} ([xshift=-1.6cm]tab.south);
+\draw[arr] ([xshift=1.6cm]tab.south) -- node[right]{violated cycles} ([xshift=1.6cm]core.north);
+\node[align=left,anchor=west] at (9.3,0) {settle and look,\\one shard at a time};
+\node[align=left,anchor=west] at (9.3,-3.4) {optimize};
+\end{tikzpicture}
+\caption{The proposed organization. The upper part is exact and can be parallel. The lower part is the only place where unknowns
+are optimized.}
+\label{fig:org}
+\end{figure}
+
+\subsection{How to read this note}
+
+\Cref{sec:setting} fixes definitions, \cref{sec:sizes} the sizes. \Cref{sec:exact} treats what splits exactly. \Cref{sec:contracts} is about
+the change of variables and conservative shards. \Cref{sec:lp} is about the optimization. \Cref{sec:budget} adds up memory and time.
+\Cref{sec:conj,sec:plan} contain conjectures and the plan. [AP], [SB] and [PC] are the three earlier notes on all
+periods~\cite{AP,SB,PC}. New plan items have the letter K.
+
+% =====================================================================
+\section{Setting}\label{sec:setting}
+
+\subsection{Strips, tables, rows}
+
+For a configuration $x$ put $y=F(x)$ and $z=F(y)$. A \emph{window} is a $3\times3$ block of $(x,y)$ in which each cell of $y$ is possible given
+the cells of $x$ shown. The \emph{excess} of a cell is $\chi=x+y-1$. Averaged over the generations of an oscillator, density
+$=\frac12+\frac12\bar\chi$. A \emph{mark} is a cell with $z\ne x$. Strips without marks look like period two, and we call them \emph{calm}.
+
+A \emph{strip} is three consecutive rows of the plane, read column by column. Its \emph{upper} and \emph{lower row pair} share the \emph{middle
+row}. A \emph{state table} is an automaton that reads the letters of a row pair and remembers what matters of the past. A \emph{vertex}
+$s=(a,b,k,k')$ consists of the last two columns of a strip and the states of its two row pairs. A \emph{row} $e:s\to t$ reads one more column. The
+\emph{plain table of depth $n$} has the last $n$ letters as its state. To avoid confusion, a row of cells is always called an upper, middle
+or lower row, or a row of the plane.
+
+\begin{definition}[certificate]\label{def:cert}
+A certificate with constant $\eta$ consists of tables $u$ and a potential $h$ on vertices with
+\begin{equation}\label{eq:row}
+\begin{gathered}
+w_u(e)+h(t)-h(s)\ \le\ \eta\qquad\text{on every row }e:s\to t,\\
+w_u=\chi+\varphi(\text{upper})-\varphi(\text{lower})+f(B)+\Theta(x,y)-\Theta(y,z)+\Psi_1-\Psi_2+M .
+\end{gathered}
+\end{equation}
+Here $\varphi$ depends on a state and the next letter. $f$ depends on the $3\times3$ block $B$ of $(x,y,z)$ and has sum $0$ over the eight images
+of each block. $\Theta$ and $\Psi$ are ties in time, on three and four columns. $M$ is a function on four columns that is odd under the mirror
+image.
+\end{definition}
+
+A certificate on all windows proves density $\le\frac12+\frac\eta2$ for every oscillator (repository, in Lean). A row reads \emph{eight} numbers of the tables
+and two potentials. We write $F(u)$ for the least $\eta$ that some $h$ allows with tables $u$. It is the largest mean of $w_u$ over a
+cycle, a convex and piecewise linear function of $u$. The linear program is to minimize $F$. By duality its value is the largest mean excess of a
+\emph{fake}, a system of random strips that the table cannot tell from a real pattern.
+
+\subsection{Settling, looking, solving}\label{sec:loop}
+
+One round of the present solver (\code{marked\_rowgen}) has three parts.
+\begin{itemize}
+\item \emph{Settle.} With $u$ and $\eta$ fixed, raise $h$ until all rows hold. In round 35 this took 21 passes over all rows. The solver keeps $h$ fixed on the last working set, which changes nothing in what follows.
+\item \emph{Look.} Find the largest violation and the rows with \emph{slack} $\eta+h(s)-h(t)-w_u(e)$ below a threshold. Drop rows
+that lie on no walk within this set.
+\item \emph{Solve.} Improve $u$, $h$ and $\eta$ on these rows, some thousand steps of a primal-dual method~\cite{LuYang}, on the
+card.
+\end{itemize}
+The first two parts read every row but optimize nothing. The third reads few rows. The growth loop around it merges and splits states and
+starts again.
+
+% =====================================================================
+\section{What is large}\label{sec:sizes}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+ & $70\,074$ windows & all windows, & where\\
+ & at $0$ & round 35 & \\
+\midrule
+rows $R$ & $417.3$ M & $4\,802.7$ M & main memory, 5 to 17 bytes\\
+vertices $V$ & $29.5$ M & $191.5$ M & main memory\\
+rows a vertex & $14$ & $25$ & \\
+states $K$ & $0.32$ M & $0.72$ M & 64 entries each\\
+rows on the card & $20.6$ M ($4.9\,\%$) & $246$--$389$ M ($5$--$8\,\%$) & card, about 40 bytes\\
+rows with a multiplier & & $6.5$--$17.5$ M ($0.14$--$0.36\,\%$) & \\
+rows with slack $<10^{-4}$ & $20.8$ M ($5.0\,\%$) & $164$ M ($3.4\,\%$) & \\
+\bottomrule
+\end{tabular}
+\caption{Sizes of the two largest exact certificates, from their logs.}
+\label{tab:sizes}
+\end{table}
+
+\begin{observation}[most of the main memory holds derived data]\label{obs:derived}
+The rows are determined by the state table, and $h$ by the tables. What the optimization is about are some $10^7$ numbers in the tables. The rest is
+bookkeeping, and bookkeeping can be cut.
+\end{observation}
+
+\begin{observation}[tight rows are not the same as rows that matter]\label{obs:tight}
+Settling leaves most vertices with a row of slack $0$, the one that set their potential. At 25 rows a vertex this alone makes up to $4\,\%$ of all rows
+tight, whatever the solution is. Round 35 has $3.4\,\%$. Only about a tenth of these carry weight. The working set of $5$ to $8\,\%$ is chosen by slack, so it consists
+mostly of rows that are tight for this trivial reason.
+\end{observation}
+
+\begin{observation}[rows come in dense pieces]\label{obs:pieces}
+Join each vertex, seen as a source, to each vertex, seen as a target, by the rows between them. The repository counted the connected pieces of this
+graph on two certificates. The $88.3$ million rows for $61\,871$ windows fall into $97\,191$ pieces, the $29.3$ million rows for $53\,660$
+windows into $53\,127$. Half of the rows lie in pieces with at least $12\,500$ rows. A typical one has 170 sources and 90 targets, and $85\,\%$ of the pairs
+are present.
+\end{observation}
+
+\begin{observation}[cutting the unknowns is expensive]\label{obs:shared}
+A table of $11.6$ million rows was cut in two by source. Among the rows with a multiplier, $21\,\%$ of the potentials, $17\,\%$ of the $\varphi$ entries and $20\,\%$ of $f$ and $\Theta$ in use are read on both sides.
+Cut by block, $72\,\%$ of the $\varphi$ entries are. Both cuts are blind to the structure of the strip. \Cref{sec:key} proposes one that is not.
+\end{observation}
+
+% =====================================================================
+\section{What splits exactly}\label{sec:exact}
+
+\subsection{Settling by shards}
+
+With tables and $\eta$ fixed, \cref{eq:row} says $h(s)\ge w_u(e)-\eta+h(t)$. This is a longest-walk problem, and such problems can be
+solved region by region. Partition the vertices into \emph{shards}. The rows that start in a shard belong to it. To \emph{settle a shard} is
+to raise $h$ on its vertices to the least values, not below the present ones, that satisfy its rows with $h$ fixed outside.
+
+\begin{theorem}[settling by shards; proved here]\label{thm:settle}
+Let $u$ and $\eta$ be fixed and let $h_0$ be any potential. Settle the shards in turn, round after round.
+\begin{enumerate}[label=(\roman*)]
+\item If no cycle has mean above $\eta$, the potentials reach after finitely many rounds the least $h\ge h_0$ that satisfies all rows. This is the
+result of settling without shards.
+\item If the walk that determines $h(s)$ crosses between shards at most $c$ times, for every $s$, then $c+1$ rounds suffice.
+\item If some cycle has mean above $\eta$, then either some shard cannot be settled, because such a cycle lies inside it, or the potentials on the cycle rise forever. In the second case the
+rows that last raised each vertex contain such a cycle after finitely many rounds.
+\end{enumerate}
+At any time only one shard is needed, with the potentials at the ends of its rows.
+\end{theorem}
+
+Nothing here is conservative. It is the standard way to compute on graphs that do not fit in memory. GraphChi runs such computations on billions of edges
+from disk on one computer~\cite{GraphChi}. For the harder maximum-flow problem, Shekhovtsov and Hlaváč load regions one at a time. They
+solved problems with $6\cdot10^8$ edges in under 1~GB with about ten sweeps~\cite{Shekhovtsov}. What matters for speed is $c$, the number of
+crossings, and it depends on how the shards are chosen.
+
+\paragraph{What the solver does now.} \code{marked\_work.py} reads the rows from two files into main memory and passes them to the card in 36 consecutive portions of about $1.3\cdot10^8$ rows. So shards exist already, in the
+order of the sources. New potentials take effect only at the end of a pass, so information moves by one row in each pass. Two small changes follow from \cref{thm:settle}. First, read each
+portion from its file when it is needed, not all at the start. Second, settle a portion completely while it is on the card, and use the new potentials at once. The second change can only save passes, and it costs only
+computing on the card. How many passes it saves depends on $c$, which nobody has counted yet (K.2).
+
+\subsection{What else splits}
+
+The remaining work on the full list consists of sums and maxima over rows, and these can be taken shard by shard:
+the largest violation, the nearly tight rows, the separated mass by which states are split, the cost of merging a family, and the
+row counts that steer the loop. Building the graph is a sort by vertex key, which can be done on disk. The final check asks one
+question of each row, given the potentials. It is a conjunction over shards, as the Lean check by blocks already shows.
+
+\subsection{Pieces instead of rows}\label{sec:pieces}
+
+\begin{proposition}[pieces; proved here]\label{prop:pieces}
+In the plain table of depth $n\ge4$, a vertex is a word of $n$ columns. The pieces of \cref{obs:pieces} correspond to the words $m$ of $n-1$
+columns: the sources are the words $\alpha m$, the targets the words $m\beta$. Whether a row $\alpha m\beta$ exists depends only on $m$ and $\beta$, so a
+piece contains all pairs of its sources and its targets.
+\end{proposition}
+
+For the real tables, whose states remember different lengths, the counts in \cref{obs:pieces} show nearly the same. So the list of
+rows is redundant. A file of pieces lists each vertex twice, once as a source and once as a target, and the rows of a piece are made when
+they are needed. With key, position and potential this is about 20 bytes a vertex, less than $1.5$ bytes a row. The present graph
+takes 5 bytes a row at rest and 17 at the peak.
+
+This is a sharper form of plan item Z.1, which would regenerate rows through a hash table over all vertices. Within a piece a target is found among
+some ten candidates with the same letter, and the data are together in memory or on disk. The design for a faster Lean check (I.3) uses the same pieces.
+
+\subsection{A key that follows the strip}\label{sec:key}
+
+Which pieces should share a shard? Two things should stay inside: walks, so that few rounds are needed, and the readings of $\varphi$, so that few
+unknowns are shared. Both states of a vertex know something of the past of the \emph{middle row}. This suggests to let the middle row decide.
+
+\begin{proposition}[the middle row as key; proved here]\label{prop:key}
+Fix $L$. Call a vertex \emph{deep} if both of its states know at least the last $L$ letters. Let $\kappa$ be a function of the last $L$ cells of the
+middle row, and put the rows that start at a deep vertex into shard $\kappa$ of that vertex.
+\begin{enumerate}[label=(\roman*)]
+\item All these rows that read a given entry of $\varphi$ as the upper pair lie in one shard, and so do all that read it as the lower pair. So among deep
+vertices each entry is shared by at most two shards.
+\item A strip and its vertical flip have the same key. So the key can be used on graphs folded by the flip.
+\end{enumerate}
+\end{proposition}
+
+The reason is that a row pair consists of two rows of the plane. When it is the upper pair of a strip, its lower row is the middle row. When it is the lower
+pair, its upper row is. In both cases the state alone gives the key.
+
+If the key were the last few cells, it would change with every column. Genome assembly has solved this problem. Its graphs of overlapping words have the
+same structure as plain tables, and they are cut by \emph{minimizers}: the key is the least word of length $\ell$, in some random order, among those in view.
+Neighbours on a walk mostly see the same least word. In a random sequence with $w$ words in view the key changes at a share $2/(w+1)$ of the
+steps~\cite{Winnowing,Marcais}. Li and coauthors cut such a graph into parts on disk in this way and brought the memory from hundreds of gigabytes to less
+than ten~\cite{MSP}.
+
+\begin{definition}[minimizer key]\label{def:min}
+Fix $\ell\le L$ and a random order on the words of $\ell$ columns of the middle row (cells of $x$ and $y$). The key of a deep vertex is the least such
+word in the last $L$ columns of its middle row. Shards are groups of keys of about equal size.
+\end{definition}
+
+\begin{observation}[where the key can work]\label{obs:deep}
+On round 20's table both states know the fourth last letter at $11\,\%$ of the rows, but these rows carry $75\,\%$ of the weight. On $53\,660$ windows the share of
+the weight is $94\,\%$. So most rows are shallow, and a key with a view of three columns changes almost at every step.
+\end{observation}
+
+So minimizers can keep the \emph{important} walks inside a shard, not most rows. For the full list we do not count on fewer rounds than the 21 passes of today. The gain there comes from
+pieces, which make each round cheap. For the optimization, where only rows near the weight count, the
+key may do more. Both effects can be counted on stored tables (K.2). Calm patterns repeat themselves, so a few keys may hold many rows. Such a key has to be cut
+once more, for instance by the upper row.
+
+% =====================================================================
+\section{A change of variables, and conservative shards}\label{sec:contracts}
+
+\subsection{One copy for each role}
+
+Every unknown is read in two roles. The potential $h(v)$ is read with a plus sign by rows that end in $v$ and with a minus sign by rows that start there. An entry
+of $\varphi$ is read with plus by upper pairs and with minus by lower pairs. A row only needs its plus-readings to be low enough and its minus-readings to be high
+enough. So the copies need not be equal. An inequality between them is enough.
+
+Let the rows be partitioned into shards $E_1,\dots,E_J$. Shard $j$ has its own copies of all numbers it reads, one for each sign: $h_j^+,h_j^-,\varphi_j^+,\varphi_j^-$
+and so on, and a copy $f_j$ of $f$.
+
+\begin{theorem}[contracts; proved here]\label{thm:contract}
+Suppose shard $j$ satisfies its rows with its own copies and constant $\eta_j$, for each $j$. Suppose further that
+\begin{enumerate}[label=(\alph*)]
+\item for every potential and every entry of $\varphi$, $\Theta$, $\Psi$ and $M$, each copy read with a minus sign is at most each copy read with a plus
+sign, in whatever shards they are;
+\item for every block, the sum of $\min_jf_j$ over its eight images is at least $0$, where the minimum is over the shards that read the image.
+\end{enumerate}
+Then the full program has a certificate with constant $\max_j\eta_j$. Conversely, every certificate gives such copies with $\eta_j=\eta$. So
+the least constant is unchanged.
+\end{theorem}
+
+\begin{definition}[contract]\label{def:contract}
+A \emph{contract} is one table of numbers $v$ for the shared unknowns, where $v$ for $f$ has sum $0$ over images. Shard $j$ \emph{honours} it if its plus-copies are at least $v$, its minus-copies at most
+$v$, and $f_j\ge v$.
+\end{definition}
+
+If all shards honour one contract, (a) and (b) hold. So shards can be solved at different times, by different programs, to different accuracy. They always fit
+together, and the bound is that of the worst shard. If one of them is solved again and gets better, nothing else has to be redone. This is
+the answer to the question whether conservative constraints can make shards combine: yes, and in this form they cost nothing in principle.
+
+With the pieces of \cref{sec:pieces} as shards, the program becomes a network of small programs, $10^5$ of them for $61\,871$ windows and perhaps $10^8$ at $10^{11}$ rows. Each knows the potentials of its sources and targets
+and some entries of the tables, and they are linked by \cref{thm:contract}\,(a) and (b) only. That is the change of variables asked for. It does not remove
+the coupling. It moves all of it into a list of inequalities between pairs of numbers.
+
+\subsection{The price of freezing the contract}
+
+A contract has to be good, not only honoured. Let $v$ be fixed and let each shard minimize its own constant.
+
+\begin{proposition}[frozen interface; proved here]\label{prop:frozen}
+Let $(u^*,h^*)$ be a certificate with constant $\eta^*$. Let the contract $v$ differ from it by at most $\delta$ in every shared number. Then
+each shard, solved alone with its shared numbers set to $v$, reaches a constant $\le\eta^*+10\,\delta$. If only numbers of the tables are shared, $10$
+can be replaced by $8$.
+\end{proposition}
+
+So frozen shards are excellent for \emph{finishing}. The interface comes from an unfinished solve with an error of, say, $10^{-5}$. Then many machines improve their
+shards independently, and the loss is at most $10^{-4}$. They are useless for \emph{finding} the interface, since nothing in them pushes $v$ in the right
+direction. At $\eta=0$ even a small loss is too much. But there the last step is exact arithmetic on the tight rows anyway, and these are few ($57\,319$ of
+$4.17\cdot10^8$ on $70\,074$ windows).
+
+\subsection{Why solving by turns stalls}\label{sec:turns}
+
+The natural next idea is to let shards change the contract by turns, each improving its own numbers with the others fixed. For a maximum of linear functions this can
+stop far from the optimum. A two-variable example shows it: $\max(x-2y,\ y-2x)$ is unbounded below, but at every point with $x=y$ no change of $x$ alone or of $y$
+alone helps~\cite{Dlask}. This is known for the very family to which our program belongs, linear programming relaxations of random fields,
+where such methods get stuck at points that are not optimal~\cite{Werner}. The repository saw it in H.1. We saw it in all four of six small random strip programs in
+which the start was not already optimal: turns between $h$ and $\varphi$ ended $0.14$ to $0.18$ above the optimum (\cref{sec:prov}).
+
+What does not stall is a method that moves shared numbers \emph{as little as needed} instead of as far as it can. Fix a target $\eta$ and let $C_j$ be the set of
+interfaces $v$ for which shard $j$ can satisfy its rows. Each $C_j$ is a convex polyhedron.
+
+\begin{proposition}[projections do not stall]\label{prop:proj}
+If the sets $C_j$ have a common point, then replacing $v$ by the nearest point of $C_1$, then of $C_2$, and so on in rounds, converges to a common point.
+There is a constant $\kappa$, depending on the program only, such that each round reduces the squared distance to $\bigcap_jC_j$ at least by the factor $1-1/(J\kappa^2)$. The same
+holds if all shards project at the same time and the results are averaged.
+\end{proposition}
+
+This is classical~\cite{BauschkeBorwein,Hoffman}. It needs one shard in memory at a time. Its weakness is $\kappa$. In our small examples
+$400$ rounds were often not enough. Variants with a price for each shared number are usually faster. They are known as dual decomposition,
+the alternating direction method of multipliers~\cite{ADMM}, or progressive hedging~\cite{ProgressiveHedging}. Dual decomposition has been used to split random field
+and graph cut problems over machines and to save memory~\cite{Komodakis,Strandmark}. We would try them only after \cref{sec:lp}, which carries more
+information from one shard to the next.
+
+\subsection{Why sums of certificates lose}\label{sec:sums}
+
+A sum of certificates (I.4) cuts in another direction. Table $T_j$ has its own memory, certificate $j$ bounds the mean of $\chi+g_j$, and $\sum_jg_j=0$, where $g_j$ may depend on
+the rows of a common coarse table.
+
+\begin{proposition}[proved here]\label{prop:sum}
+The best constant of such a sum is the largest value of a law of coarse rows that, for each $j$ separately, is the shadow of some fake for $T_j$. For the joint
+table the \emph{same} fake must be consistent for all $T_j$ at once.
+\end{proposition}
+
+The fakes for different $j$ need not agree on anything finer than the coarse rows. That is why the repository found that the sum recovers $1$ to $2\,\%$. In
+\cref{thm:contract}, by contrast, the dual is one single fake, cut into the parts that lie in each shard. Hence the rule: \emph{cut the rows, not the
+memory}. The same reasoning speaks against a division by classes of windows, with one certificate for each class.
+
+% =====================================================================
+\section{The optimization with a small working set}\label{sec:lp}
+
+\subsection{How little has to be on the card?}
+
+By \cref{obs:tight} most of the working set is there by accident. The rows that carry weight are $0.14$ to $0.36\,\%$ of all. Can one work with little more
+than these? The danger is known from the project: with a small set, the program drives unknowns away that absent rows read, and the violation outside grows
+from round to round (0.0008, then 2.4, then 21). The present remedies are a large set or a box around the last point. A proximal term is a better one, and it comes with a
+guarantee.
+
+\begin{theorem}[core and cycles; proved here]\label{thm:core}
+Let $\rho>0$, let $u_0$ be any tables and put $G(u)=F(u)+\frac\rho2\|u-u_0\|^2$, in any weighted Euclidean norm. For a set $W$ of rows let $G_W$ be the same with only the
+cycles inside $W$. Start with any $W_0$ that contains a cycle. In step $k$ let $u_k$ minimize $G_{W_k}$, with value $\eta_k$ for the cycle part. If some cycle has mean above $\eta_k$
+at $u_k$, choose $W_{k+1}$ so that it contains
+\begin{enumerate}[label=(\alph*)]
+\item the rows with a positive multiplier in step $k$, the \emph{core}, and
+\item all rows of at least one cycle with mean above $\eta_k$.
+\end{enumerate}
+All other rows may be dropped. Then $\min G_{W_k}$ increases strictly, and after finitely many steps there is no such cycle. At that point $u_k$ minimizes $G$, and
+settling gives a certificate with constant $F(u_k)\le F(u_0)$.
+
+If one then sets $u_0:=u_k$ and repeats, the constants $F(u_0)$ fall strictly until they reach the optimum of the linear program, which happens after finitely many repetitions.
+\end{theorem}
+
+Cutting-plane methods that drop inactive constraints have been studied since 1970~\cite{Topkis}. The strictly convex objective is what makes dropping safe, as in
+dual methods for quadratic programs~\cite{GoldfarbIdnani}. The outer repetition is the proximal point method~\cite{RockafellarPPA}, and it is known to end in finitely many steps for
+linear programs~\cite{Ferris}.
+
+Three features make it fit the memory problem.
+\begin{itemize}
+\item \emph{The least memory is the core plus one cycle.} Anything beyond that is for speed. On seven random strip programs of up to $4\,096$ rows the largest working set was the core
+plus at most a few rows, never more than a fifth of all rows. The price was steep: from two looks to more than $3\,000$ (\cref{sec:prov}).
+\item \emph{New rows may come from any shard}, in any order. A cycle found while settling one shard is as good as any other. So the look and the solve can overlap in time.
+\item \emph{Every repetition ends with a complete certificate}, and each is better than the last.
+\end{itemize}
+
+It is close to the present program. The changes are a proximal term on the tables in the primal step, a different rule for what enters, and a rule for what leaves. The
+potential $h$ gets no proximal term, since it is settled exactly.
+
+\subsection{Choose rows by detour, not by slack}\label{sec:detour}
+
+One violated cycle at a time is too slow, and all rows with small slack are too many. Between them lies a better measure.
+
+\begin{definition}[detour]\label{def:detour}
+Let $u$ be fixed, let $\eta=F(u)$, and let $h$ be settled, so that all slacks are $\ge0$. Let $C$ be the set of vertices of the core. The \emph{detour} $d(e)$ of a row is
+the least total slack of a walk from $C$ to $C$ through $e$.
+\end{definition}
+
+It is the sum of two distances and the slack of $e$. Both distances come from settling, once along the rows and once against them. So it costs one more look.
+
+\begin{proposition}[what a detour excludes; proved here]\label{prop:detour}
+\begin{enumerate}[label=(\roman*)]
+\item The rows with $d(e)\le\theta$ form a union of walks from $C$ to $C$. No trimming is needed.
+\item Let the tables and $\eta$ change, with $h$ kept, so that no row's slack falls by more than $\kappa$. A row with $d(e)>\theta$ can then lie on a gaining cycle through $C$ only if this cycle has at
+least $\theta/\kappa$ rows.
+\end{enumerate}
+\end{proposition}
+
+A row that is tight only because it set the potential of some remote vertex has a large detour. We expect that far fewer rows have $d(e)\le0.05$ than have slack $\le0.05$. This is
+the census proposed as G.1 in [SB]. It has not been made, and it decides how far this section can carry (K.3).
+
+\subsection{Batches that do not touch each other}\label{sec:fragments}
+
+Take the rows with $d(e)\le\theta$ and remove the vertices of the core. What is left falls into connected pieces, which we call \emph{fragments}. With tables fixed, the potentials in one fragment depend on
+the others only through the core. If $\theta$ is small, fragments are short detours. As $\theta$ grows they merge, and at some point one of them spans everything. Below that point fragments are the
+natural batches. Each batch is a set of whole detours, so it brings complete cycles, and two batches share only the core and the tables. The size of the largest fragment as a function of $\theta$ takes one
+union-find pass over the nearly tight rows (K.3).
+
+\begin{algorithm}[core and shards]\label{alg:core}
+\emph{Input:} shards on disk, tables $u_0$, a core (the lifted multipliers of the last table), a budget of $B$ rows.
+\begin{enumerate}[itemsep=1pt]
+\item \emph{Solve} on the card: minimize $F_W(u)+\frac\rho2\|u-u_0\|^2$ on the present set $W$, starting with the core.
+\item \emph{Look} by shards at the new $u$: settle, record the largest violation, the gaining cycles and the detours.
+\item \emph{Keep} rows that had a multiplier in one of the last two solves. \emph{Add} gaining cycles first, then rows by increasing detour, up to $B$.
+\item If no cycle gains by more than the tolerance, save the certificate, set $u_0:=u$, and lower $\rho$ if the last step was long. Go to 1.
+\end{enumerate}
+\end{algorithm}
+
+With $B$ at $5$ to $8\,\%$ of the rows this is close to what runs now. The question is how the number of looks grows as $B$ shrinks to $2$, $1$ and $0.5\,\%$. This is the central experiment (K.4).
+
+\subsection{Several cards at once}\label{sec:cards}
+
+If a node has several cards, there is a simpler way. The primal-dual method can run in step: each card holds a part of the working rows, and after each step the cards add up their contributions to the shared
+unknowns. The iterates are those of one large card. D-PDLP does this for general linear programs~\cite{DPDLP}. The repository measured $0.6$~MB a step for $11.6$ million rows on two workers (H.4). In
+proportion this is about $50$~MB for $10^9$ working rows, some milliseconds between cards in one node, against some tenths of a second for the step itself. So the communication is
+no obstacle. The conclusion ``no small interface'' is right for independent subproblems, but it does not speak against running in step.
+
+% =====================================================================
+\section{What it adds up to}\label{sec:budget}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.44\linewidth}>{\raggedleft\arraybackslash}p{0.22\linewidth}>{\raggedleft\arraybackslash}p{0.22\linewidth}@{}}
+\toprule
+ & $2.5\cdot10^{10}$ rows & $10^{11}$ rows\\
+\midrule
+\emph{Full list, today:} main memory at 17 bytes a row & 425 GB & 1\,700 GB\\
+\addlinespace
+\emph{Rows on disk} & & \\
+\quad main memory (12 bytes a vertex) & 12--21 GB & 48--86 GB\\
+\quad disk (5 bytes a row, 14 a vertex) & 140--150 GB & 560--600 GB\\
+\quad one look (21 passes at 2 GB/s) & 25 min & 100 min\\
+\addlinespace
+\emph{Pieces on disk} & & \\
+\quad main memory & as above & as above\\
+\quad disk (20 bytes a vertex) & 20--36 GB & 80--140 GB\\
+\quad one look (21 passes at 2 GB/s) & 4--6 min & 14--25 min\\
+\midrule
+\emph{Card}, working set as today ($5$--$8\,\%$ of the rows) & 50--80 GB & 200--320 GB\\
+\emph{Card}, working set $2\,\%$ & 20 GB & 80 GB\\
+\emph{Card}, working set $1\,\%$ & 10 GB & 40 GB\\
+\bottomrule
+\end{tabular}
+\caption{Estimated memory and reading time, with 14 to 25 rows a vertex and 40 bytes for a row on the card. The 12 bytes a vertex are the potential and the two distances of \cref{sec:detour}. These are assumptions, not measurements. The last solve on all windows took
+six looks. The time to generate rows from pieces is not included.}
+\label{tab:budget}
+\end{table}
+
+Three conclusions follow if the estimates hold.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{For $2.5\cdot10^{10}$ rows the optimization need not be cut at all.} One card with 96 or 141~GB holds the working set as it is chosen now. Only the full list has to leave the main memory,
+and that splits exactly. An ordinary node would do.
+\item \emph{For $10^{11}$ rows the working set has to shrink to about $2\,\%$}, or several cards must run in step.
+\item \emph{The simplest change comes first.} Reading the portions from their files needs little new code. Pieces are worth building when looks take too much time.
+\end{enumerate}
+
+\paragraph{Where do 17 bytes come from?} The rows themselves take 5. The code also keeps up to $8\cdot10^8$ nearly tight rows in main memory while it chooses the working set, at 20 bytes each, and makes copies of them. We did not measure
+the shares. This account should be the first step of K.5, since part of the peak may go away without any sharding.
+
+\paragraph{Two limits before $10^{11}$ rows.} Both are in the code, and both disappear with shards.
+\begin{itemize}
+\item Vertices are numbered in 31 bits. At 14 to 25 rows a vertex this ends at $3$ to $5\cdot10^{10}$ rows. A shard can use its own numbers and a list of the outside vertices it reads.
+\item During a look the card holds the key, block, potential and rise of \emph{every} vertex, 20 bytes. That is 20 to 36~GB at $2.5\cdot10^{10}$ rows and 80 to 143~GB at $10^{11}$. Keys and blocks are needed for the sources of the present
+portion only. Then 8 bytes remain, or 4 if new potentials are used at once.
+\end{itemize}
+
+Unit \code{296} asks for 340~GB of main memory and stops at $1.3\cdot10^{10}$ rows. With rows on disk the same card slice could go as far as its 40~GB allow, which is $1.3$ to $2\cdot10^{10}$ rows with
+today's working set.
+
+\paragraph{The growth loop.} Between two solves the loop merges and splits states and lifts the point. It needs sums over rows by family of states, and a sort of the new vertices. Both are one or two passes over the
+shards. The state table itself has 2 to 5 million states at these sizes, about 1 to 2.5~GB, and stays in memory.
+
+\paragraph{The check and Lean.} The independent checker makes its own graph, unfolded, with $2$ to $2.4$ steps for each row. It has to be sharded in the same way. Its result can
+be written as one contract table and one verdict for each shard. For Lean the roadmap estimates $1\,300$ to $3\,500$ core-hours for $1$ to $2.5\cdot10^{10}$ rows, and that work is already cut into
+independent blocks.
+
+% =====================================================================
+\section{Conjectures and questions}\label{sec:conj}
+
+They are stated so that one run on a stored table can refute them.
+
+\begin{conjecture}[few rows have short detours]\label{conj:detour}
+On the closed table for $70\,074$ windows and on round 35, fewer than $2\,\%$ of the rows have detour $\le0.01$. At present $8.5\,\%$ and $5.7\,\%$ have slack $\le0.01$.
+\end{conjecture}
+
+\begin{conjecture}[small working sets suffice]\label{conj:small}
+On the closed table for $61\,871$ windows, core and shards (\cref{alg:core}) with at most $1\,\%$ of the rows on the card reaches a value below $10^{-5}$, with no row violated by more than $10^{-3}$, in at
+most five times the looks that the present solver needs.
+\end{conjecture}
+
+\begin{conjecture}[fragments stay small]\label{conj:frag}
+For $\theta=0.01$ and after the core is removed, no fragment holds more than a tenth of the rows with detour $\le\theta$.
+\end{conjecture}
+
+\begin{conjecture}[pieces scale]\label{conj:pieces}
+On round 35 the pieces need less than a third of the present 5 bytes a row at rest, and generating their rows is at most twice as slow as reading them.
+\end{conjecture}
+
+\begin{question}\label{q:rounds}
+How does the number of looks in \cref{thm:core} depend on the size of the working set? For a core plus one cycle it is very large in small examples. For the present sets it is about six. Everything in
+\cref{sec:lp} depends on the curve between these two points.
+\end{question}
+
+\begin{question}\label{q:zero}
+Is the value on all windows $0$ for some finite table? Nothing here says so. Sharding makes the question affordable, and does not answer it. If the value stops falling between $10^{10}$ and $10^{11}$ rows, more memory was not
+the obstacle.
+\end{question}
+
+% =====================================================================
+\section{Plan}\label{sec:plan}
+
+\subsection{Steps, tests and stop rules}
+
+\Needspace{16\baselineskip}
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.06\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}
+\caption{The plan. Baselines are values in the repository.}\label{tab:plan}\\
+\toprule
+step & what & go on if / stop if\\
+\midrule
+\endfirsthead
+\toprule
+step & what & go on if / stop if\\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{3}{@{}l}{\emph{First: counts on stored tables, no solve, hours each}}\\
+\addlinespace
+\textbf{K.1} & Pieces of the solver's graph on $70\,074$ windows and on round 35: number, sources and targets, share of pairs present, bytes a row & build pieces (K.6) if below 2 bytes a row. Otherwise keep rows on
+disk\\
+\addlinespace
+\textbf{K.2} & Keys: how often the walks that determine $h$ change the shard (the number $c$ of \cref{thm:settle}), and shared entries of $\varphi$ among rows on the card. Compare order by source, upper state, middle row, minimizer; 8 and 32 shards &
+use a key only if it halves $c$ or the shared entries against the order by source. Baseline: a fifth of the unknowns shared by two workers\\
+\addlinespace
+\textbf{K.3} & Census of detours (G.1 of [SB]): rows with $d\le10^{-3},10^{-2},5\cdot10^{-2}$; sizes of the fragments & if fewer than $2\,\%$ have $d\le10^{-2}$, detour replaces slack in the solver. If more than $5\,\%$, the
+card stays the limit, and only K.8 helps beyond $4\cdot10^{10}$ rows\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Second: the two changes that matter, days each}}\\
+\addlinespace
+\textbf{K.4} & Core and shards on $61\,871$ windows ($70.9$~M rows): proximal term; at most $5$, $2$, $1$, $0.5\,\%$ of the rows on the card; count looks and steps & adopt the smallest set that needs at most three times the present
+time. Stop if $2\,\%$ needs more than ten times\\
+\addlinespace
+\textbf{K.5} & Settle and look with the portions read from their files, each settled while it is on the card. First list what fills the 17 bytes. Test on round 35 & same largest violation ($1.5\cdot10^{-4}$) and same counts as in the log; peak at most half
+of today's 82~GB; at most three times the time\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Third: put together}}\\
+\addlinespace
+\textbf{K.6} & Growth loop by shards: merge, split, lift and build from disk; pieces if K.1 says so & one round from round 35 gives the same table as the loop in memory, byte for byte\\
+\addlinespace
+\textbf{K.7} & Contracts: write a certificate as one table of shared numbers and one file for each shard; checker by shards & same verdict on $70\,074$ windows; peak memory falls with the number of shards\\
+\addlinespace
+\textbf{K.8} & Two cards in step (\cref{sec:cards}) & only if K.4 fails or a node with several large cards is available: same iterates as on one card up to rounding\\
+\addlinespace
+\textbf{K.9} & The run on all windows from round 35 or from the last table of unit \code{296}: to $2.5\cdot10^{10}$ rows, then further & go beyond $2.5\cdot10^{10}$ only if the value is below $5\cdot10^{-4}$ there or still falls
+at least like $R^{-0.3}$\\
+\end{longtable}
+\endgroup
+
+Units \code{296} and \code{302} should run as they are. Their values at $1.3\cdot10^{10}$ rows and on $78\,282$ windows decide between the two forecasts, and so whether $2.5\cdot10^{10}$ or $10^{11}$ is the size to
+prepare for.
+
+\subsection{What to do first}
+
+K.5 is the safest step and removes the obstacle for the lower forecast. It changes no mathematics. K.4 is the most informative one. It runs on a table of modest size, and it tells whether card memory can be traded for
+time. K.3 costs two more settlings and explains the outcome of K.4 beforehand. We would start these three together.
+
+\subsection{What would change our mind}
+
+\begin{itemize}
+\item \emph{The working set cannot shrink} (K.3 and K.4 both negative). Then $10^{11}$ rows need several cards in step, and the effort goes to K.8.
+\item \emph{Looks take too long from disk.} Then pieces come first, or several nodes settle different shards at the same time and exchange potentials at the cut. \Cref{thm:settle} covers that too, with the potentials of the last
+round in place of the newest ones.
+\item \emph{Unit \code{296} reaches $0$.} Then K.7 and the Lean export are next, and the rest is not needed.
+\item \emph{The value on all windows flattens above $0$.} Then no way of cutting helps. The question returns to the ties and to conjecture 10.1 of [SB].
+\end{itemize}
+
+\subsection{What we do not recommend}
+
+\begin{itemize}
+\item Independent shards without a contract, or a contract improved by turns (\cref{sec:turns}).
+\item Sums of certificates, by memory or by classes of windows (\cref{sec:sums}).
+\item The program as $10^5$ or more small pieces with a price on every link. It is the fully decomposed form of \cref{thm:contract}, but information then travels one piece at a time, and our small examples suggest very many rounds.
+\item Pooled potentials as a way to save memory. The repository measured that $96.7\,\%$ of the rows remain (G.2). Pieces save the storage of rows without changing the program.
+\end{itemize}
+
+\subsection{Conclusion}
+
+The program does decompose, after every number is given one copy for each role, and the shards then combine by simple inequalities. What does not come for free is the right value of the shared numbers. They have to be
+found by a method that sees the whole problem, but it can see it through a small window: the rows that carry weight and the cycles that are still violated. The rest of the work is large, simple and exact, and it can be done shard by
+shard. For the lower forecast that is a matter of moving rows from memory to disk. For the higher one it depends on one experiment, how small the window can be.
+
+% =====================================================================
+\appendix
+\section{Proofs}\label{sec:proofs}
+
+\begin{proof}[Proof of \cref{thm:settle}]
+For a walk $P$ from $s$ to $v$ let $g(P)=\sum_{e\in P}(w_u(e)-\eta)+h_0(v)$, and let $h^*(s)$ be the supremum of $g$ over all walks from $s$, the empty one included. If no cycle has mean above $\eta$, removing cycles does not
+lower $g$. So the supremum is attained by a walk without repeated vertices, and $h^*$ is finite. It satisfies all rows, $h^*\ge h_0$, and every $h\ge h_0$ that satisfies all rows is $\ge h^*$. By
+induction all potentials stay $\le h^*$, since settling a shard gives the least solution inside it for outside values $\le h^*$.
+
+Claim: after $m$ rounds $h(s)\ge g(P)$ for every walk $P$ from $s$ with at most $m-1$ crossings. Let $A$ be the shard of $s$. If $P$ stays in $A$, settling $A$ once is enough. Otherwise $P$ runs in $A$, takes a row that starts in $A$
+and ends at $t\notin A$, and goes on as a walk $P'$ from $t$ with at most $m-2$ crossings. After $m-1$ rounds $h(t)\ge g(P')$. In round $m$ the shard $A$ is settled with this value or a larger one outside. Its rows include
+the crossing row, so $h(s)\ge g(P)$. This proves (ii), and (i) since optimal walks have finitely many crossings.
+
+(iii) Suppose every shard can be settled in every round, and let a cycle have mean above $\eta$. If the potentials on it stayed bounded, their limits would satisfy its rows, and summing these rows gives a contradiction. So one of them is unbounded, and
+then all are, by the rows of the cycle. Now keep for each vertex the row that last raised it. For such a row $e:s\to t$ we have $h(s)\le w_u(e)-\eta+h(t)$, since $h(t)$ can only have risen since. If the kept rows contained no
+cycle, following them from any vertex would end at a vertex that was never raised, and each potential would be at most $g$ of a walk without repeated vertices. These are finitely many numbers, so the potentials would be bounded.
+Hence a cycle of kept rows appears. When its last row was set, the source of that row rose strictly, so the inequality for the row before it became strict. Adding the inequalities around the cycle gives $\sum(w_u(e)-\eta)>0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:pieces}]
+A vertex of the plain table is given by the last $n$ letters of both row pairs, that is, by the last $n$ columns of the strip. A row reads one more column $\beta$ and drops the first one, $\alpha$. So a row is a word
+$\alpha m\beta$ with source $\alpha m$ and target $m\beta$. Two rows with a common source or target have the same $m$. Whether the row exists depends on the windows of $(x,y)$ on the last three columns and of $(y,z)$ on the three
+columns before the last, because marks are read one column late. For $n\ge4$ all these columns lie in $m\beta$. So for given $m$ every source is joined to every target that is allowed.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:key}]
+Let $k$ be a state that knows at least $L$ letters of its row pair. As the state of the upper pair of a deep vertex it determines the last $L$ cells of the lower row of the pair, which is the middle row of the strip. So $\kappa$ is a function
+of $k$ alone. As the state of the lower pair it determines the last $L$ cells of the upper row of the pair, again the middle row. This is (i). The flip exchanges the upper and the lower row and fixes the middle one, which is (ii).
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:contract}]
+Numbers that the symmetries identify up to sign, such as $\varphi$ of a pair and of its flip or $M$ of a pattern and of its mirror image, count as one number that is read with either sign. By (a) there is for each number a value
+between the largest copy read with minus and the smallest read with plus. Use it in all rows. Plus-readings do not increase and minus-readings do not decrease, so the left side of each row in \cref{eq:row} does not increase. For a
+block $B$ let $a(B)=\min_jf_j(B)$, and let $\bar a\ge0$ be the mean of $a$ over the eight images. Put $f=a-\bar a$. It has sum $0$ and is at most every copy $f_j$. If an image of $B$ is read in no row, $f$ may be
+made large there, and (b) is not needed for this orbit. So all rows hold with $\eta=\max_j\eta_j$. The converse is clear: use the certificate's values for all copies.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:frozen}]
+In shard $j$ take for the numbers that are not shared their values in $(u^*,h^*)$. Each row reads at most ten numbers with coefficient $\pm1$. So replacing shared values by $v$ changes its left side by at most $10\,\delta$. If no
+potential is shared, by at most $8\,\delta$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:proj}]
+Let $C=\bigcap C_j$ and $D(v)$ the distance from $v$ to $C$. The $C_j$ are polyhedra, since they are projections of polyhedra. By Hoffman's theorem~\cite{Hoffman} there is $\kappa$ with $D(v)\le\kappa\max_j\operatorname{dist}(v,C_j)$ for
+all $v$. In one round let $v$ move by steps of lengths $s_1,\dots,s_J$. For a point $c\in C$ each projection onto a convex set containing $c$ reduces the squared distance to $c$ by at least $s_j^2$. So $\sum_js_j^2\le D(v)^2-D(v')^2$, where $v'$ is the
+point after the round. After step $j$ the point lies in $C_j$, so $\operatorname{dist}(v,C_j)\le s_1+\dots+s_j\le\sqrt J(\sum s_i^2)^{1/2}$. Together, $D(v)^2/\kappa^2\le J(D(v)^2-D(v')^2)$. For averaged projections the squared
+distance to $c$ falls by at least $\frac1J\sum_j\operatorname{dist}(v,C_j)^2\ge D(v)^2/(J\kappa^2)$. In both cases the distances to each point of $C$ do not increase, so the sequence converges.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:sum}]
+Let $V_j(g)$ be the largest value of $\mu(\chi+g)$ over fakes $\mu$ for $T_j$. The sum proves the constant $\frac1J\sum_jV_j(g_j)$. Its minimum over $g_1,\dots,g_J$ with sum $0$ is, by linear programming duality, the maximum over tuples
+$(\mu_j)$ of the minimum over $g$ of $\frac1J\sum_j\mu_j(\chi+g_j)$. The inner minimum is finite only if all $\mu_j$ have the same image $\nu$ on coarse rows. Then it is $\nu(\chi)$, since $\chi$ is a function of the coarse row.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:core}]
+Minimizing $G_W$ is the quadratic program: minimize $\eta+\frac\rho2\|u-u_0\|^2$ over $\eta$, $u$ and potentials $h$ on the vertices of $W$, subject to \cref{eq:row} on $W$. Indeed potentials exist for given $(u,\eta)$ if and only if every cycle in $W$ has mean
+$\le\eta$. As $W$ contains a cycle, the objective is bounded below, and $(\eta_k,u_k)$ is unique by strict convexity in $u$. By the optimality conditions the rows with a positive multiplier alone give the same
+minimum $q_k$ with the same $(\eta_k,u_k)$. (The multipliers form a circulation of total $1$, so these rows contain a cycle.) Now $W_{k+1}$ contains these rows, so $q_{k+1}\ge q_k$. If equality held, the solution for $W_{k+1}$ would be a solution of value $q_k$ for the core rows, hence equal to
+$(\eta_k,u_k)$. But it violates the added cycle. So $q_{k+1}>q_k$. Then no set $W$ occurs twice, and since there are finitely many sets the method stops. When it stops, all cycles have mean $\le\eta_k$ at $u_k$, so $u_k$ minimizes $G$ and $F(u_k)=\eta_k$. From
+$F(u_k)+\frac\rho2\|u_k-u_0\|^2\le F(u_0)$ we get $F(u_k)\le F(u_0)$, with equality only if $u_k=u_0$. In that case $u_0$ minimizes $G$, hence $F$, by convexity. The repetition is the proximal point method for the
+polyhedral function $F$, which is bounded below. It ends after finitely many steps~\cite{RockafellarPPA,Ferris}. Conditions such as $\varphi$ being odd or $f$ having sum $0$ restrict $u$ to a linear subspace and change nothing.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:detour}]
+(i) If a walk from $C$ to $C$ through $e$ has total slack $d(e)\le\theta$, all its rows have detour at most $d(e)$. (ii) On a cycle with $\ell$ rows the total slack is $\ell\eta-\sum w_u$, whatever $h$ is. If the cycle passes through $C$ and $e$, its total slack is at
+least $d(e)>\theta$ before the change and more than $\theta-\ell\kappa$ after it. For a gaining cycle it is negative, so $\ell>\theta/\kappa$.
+\end{proof}
+
+\section{Provenance and checks}\label{sec:prov}
+
+\paragraph{Sources.} Numbers come from the roadmap, the research log of 29 and 30 December and the folders of the exact certificates for round 35 and for $70\,074$ windows, all at commit \code{e6844e0}, and from the log entry on sums of certificates. What the solver keeps in memory was read from \code{search/marked\_work.py}.
+Estimates for larger tables are our arithmetic. The assumption of 2~GB/s for reading is ours. The counts of pieces were made on the graphs of the Lean export, which differ from the solver's graph.
+
+\paragraph{Checks on random examples.} To guard against errors in the statements we ran them on small random strip programs. These have three rows of cells $0$ or $1$, a random weight on $3\times3$ blocks, plain tables of depth 2 or 3, and the tie $\varphi$ only. They
+have nothing to do with Life. (a) On six programs with 512 rows, one-sided copies in four shards gave the same optimum as the original program, and with the middle row as key each entry was read by one shard as upper and by one as lower pair. (b) Turns
+between $h$ and $\varphi$ ended $0.14$, $0.18$, $0.18$ and $0.14$ above the optimum on four programs. On the other two the start was optimal. (c) Projections onto four shards at the exact optimal $\eta$ reached the tolerance within 400 rounds on one of these four programs. (d) With an interface off by
+at most $0.01$ the loss was at most $0.0114$. (e) \Cref{thm:core} with single cycles, on seven programs with 512 or $4\,096$ rows: the largest working sets had 99 and 296 rows. The number of looks was 2, 76, 91, 431, 800 and $1\,371$. The seventh run was stopped at $3\,000$ looks, in the middle of a repetition,
+$0.001$ above the optimum. The minimum rose in every step, as the theorem says.
+
+\paragraph{What is new.} Settling by regions, contracts between components, projections, and dropping constraints are standard ideas. Their form for this program, the middle row as key, the choice of rows by detour, and the use of pieces for storage are
+proposed here. Partitioning, compression by common history and cuts from workers were discussed in [PC]. References were checked against publishers' pages or indexes, not read in full.
+
+\section{Glossary}\label{sec:gloss}
+
+\begin{description}[style=nextline,itemsep=1pt,font=\normalfont\itshape]
+\item[Contract] one table of values for the shared unknowns, which every shard must honour from its side.
+\item[Core] the rows with a positive multiplier.
+\item[Detour] the least total slack of a walk from the core through a row and back to the core.
+\item[Fragment] a connected set of nearly tight rows after the vertices of the core are removed.
+\item[Interface] the unknowns that several shards read.
+\item[Key] the function that assigns a vertex to a shard.
+\item[Look] a pass over all rows to find violated and nearly tight ones, after settling.
+\item[Piece] a connected set of rows when each vertex is split into a source and a target.
+\item[Settle] raise potentials until all rows hold, with tables fixed.
+\item[Shard] a set of vertices with the rows that start there.
+\item[Slack] by how much a row is satisfied.
+\item[Working set] the rows on the card.
+\end{description}
+
+
+% =====================================================================
+\begin{thebibliography}{99}\small
+
+\bibitem{BauschkeBorwein}
+H.~H. Bauschke and J.~M. Borwein, On projection algorithms for solving convex feasibility problems, \emph{SIAM Rev.} \textbf{38} (1996),
+no.~3, 367--426. \doi{10.1137/S0036144593251710}.
+
+\bibitem{ADMM}
+S.~Boyd, N.~Parikh, E.~Chu, B.~Peleato and J.~Eckstein, Distributed optimization and statistical learning via the alternating direction
+method of multipliers, \emph{Found. Trends Mach. Learn.} \textbf{3} (2011), no.~1, 1--122. \doi{10.1561/2200000016}.
+
+\bibitem{Dlask}
+T.~Dlask and T.~Werner, A class of linear programs solvable by coordinate-wise minimization, preprint, 2020. \arxiv{2001.10467}.
+
+\bibitem{Elkies}
+N.~D. Elkies, The still-life density problem and its generalizations, in \emph{Voronoi's Impact on Modern
+Science, Book~I}, Inst. Math., Kyiv, 1998, 228--253; \arxiv{math/9905194}.
+
+\bibitem{Ferris}
+M.~C. Ferris, Finite termination of the proximal point algorithm, \emph{Math. Program.} \textbf{50} (1991), 359--366.
+\doi{10.1007/BF01594944}.
+
+\bibitem{GoldfarbIdnani}
+D.~Goldfarb and A.~Idnani, A numerically stable dual method for solving strictly convex quadratic programs, \emph{Math. Program.}
+\textbf{27} (1983), 1--33. \doi{10.1007/BF02591962}.
+
+\bibitem{Hoffman}
+A.~J. Hoffman, On approximate solutions of systems of linear inequalities, \emph{J.~Res. Nat. Bur. Standards} \textbf{49} (1952), no.~4,
+263--265. \doi{10.6028/jres.049.027}.
+
+\bibitem{Komodakis}
+N.~Komodakis, N.~Paragios and G.~Tziritas, MRF energy minimization and beyond via dual decomposition, \emph{IEEE Trans. Pattern Anal.
+Mach. Intell.} \textbf{33} (2011), no.~3, 531--552. \doi{10.1109/TPAMI.2010.108}.
+
+\bibitem{GraphChi}
+A.~Kyrola, G.~Blelloch and C.~Guestrin, GraphChi: large-scale graph computation on just a PC, in \emph{Proc. 10th USENIX Symposium on
+Operating Systems Design and Implementation (OSDI 2012)}, 31--46.
+
+\bibitem{DPDLP}
+H.~Li, Y.~Huang, T.~Liu, D.~Ge and Y.~Ye, D-PDLP: scaling PDLP to distributed multi-GPU systems, preprint, 2026.
+\arxiv{2601.07628}.
+
+\bibitem{MSP}
+Y.~Li, P.~Kamousi, F.~Han, S.~Yang, X.~Yan and S.~Suri, Memory efficient minimum substring partitioning, \emph{Proc. VLDB Endowment}
+\textbf{6} (2013), no.~3, 169--180. \doi{10.14778/2535569.2448951}. \arxiv{1207.3532}.
+
+\bibitem{PC}
+Parallel certificates for the all-period density bound in Conway's Game of Life, guidance note, December 2026; in~\cite{GoLDC},
+\code{paper/allperiod\_03\_parallel\_certs\_roadmap/}.
+
+\bibitem{LuYang}
+H.~Lu and J.~Yang, Restarted Halpern PDHG for linear programming, preprint, 2024. \arxiv{2407.16144}.
+
+\bibitem{GoLDC}
+maomlab, \emph{game\_of\_life\_density\_conjecture}, GitHub repository, branch \code{state-splitting-bnd5}, commit
+\code{e6844e0} (30 December 2026), \url{https://github.com/maomlab/game_of_life_density_conjecture}.
+
+\bibitem{Marcais}
+G.~Mar\c{c}ais, D.~Pellow, D.~Bork, Y.~Orenstein, R.~Shamir and C.~Kingsford, Improving the performance of minimizers and winnowing
+schemes, \emph{Bioinformatics} \textbf{33} (2017), no.~14, i110--i117. \doi{10.1093/bioinformatics/btx235}.
+
+\bibitem{AP}
+M.~J. O'Meara, Every period at once: what the all-period strip programme for the density conjecture lacks, and how to trade its
+memory for time, guidance note, 27 December 2026; in~\cite{GoLDC}, \code{paper/periodall\_01\_at\_once\_roadmap/}.
+
+\bibitem{SB}
+M.~J. O'Meara, Mini-batches of strips: stochastic optimization for the all-period strip program, guidance note, 29 December 2026;
+in~\cite{GoLDC}, \code{paper/allperiod\_02\_strip\_batches\_roadmap/}.
+
+\bibitem{ProgressiveHedging}
+R.~T. Rockafellar and R.~J.-B. Wets, Scenarios and policy aggregation in optimization under uncertainty, \emph{Math. Oper. Res.}
+\textbf{16} (1991), no.~1, 119--147. \doi{10.1287/moor.16.1.119}.
+
+\bibitem{RockafellarPPA}
+R.~T. Rockafellar, Monotone operators and the proximal point algorithm, \emph{SIAM J.~Control Optim.} \textbf{14} (1976), no.~5,
+877--898. \doi{10.1137/0314056}.
+
+\bibitem{Winnowing}
+S.~Schleimer, D.~S. Wilkerson and A.~Aiken, Winnowing: local algorithms for document fingerprinting, in \emph{Proc. ACM SIGMOD
+International Conference on Management of Data (2003)}, 76--85. \doi{10.1145/872757.872770}.
+
+\bibitem{Shekhovtsov}
+A.~Shekhovtsov and V.~Hlav\'a\v{c}, A distributed mincut/maxflow algorithm combining path augmentation and push-relabel, \emph{Int.
+J.~Comput. Vis.} \textbf{104} (2013), 315--342. \doi{10.1007/s11263-012-0571-2}. \arxiv{1109.1146}.
+
+\bibitem{Strandmark}
+P.~Strandmark and F.~Kahl, Parallel and distributed graph cuts by dual decomposition, in \emph{Proc. IEEE Conference on Computer Vision
+and Pattern Recognition (CVPR 2010)}, 2085--2092. \doi{10.1109/CVPR.2010.5539886}.
+
+\bibitem{Topkis}
+D.~M. Topkis, Cutting-plane methods without nested constraint sets, \emph{Oper. Res.} \textbf{18} (1970), no.~3, 404--413.
+\doi{10.1287/opre.18.3.404}.
+
+\bibitem{Werner}
+T.~Werner, A linear programming approach to max-sum problem: a review, \emph{IEEE Trans. Pattern Anal. Mach. Intell.} \textbf{29}
+(2007), no.~7, 1165--1179. \doi{10.1109/TPAMI.2007.1036}.
+
+\end{thebibliography}
+
+\end{document}
