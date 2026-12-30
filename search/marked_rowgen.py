@@ -9,6 +9,7 @@ The dual value is one of the whole LP (multiplier 0 on the rows left out).  The 
 
 usage: marked_rowgen.py GRAPH SAVE.npz|-        the arguments, WARM=, WARM_GRAPH= and the file written are those of search/marked_lp.py
 A solve that starts from a point of the same table with a value below NEAR0=3e-4 takes MOVES_ON='0.005 0.003 0.002 0.001' for MOVES and OMEGA_MAX=1e-5 (MOVES_ON='as before': no change).
+A solve that ends near 0 (both values within NEAR_TAIL=5e-4) without having settled goes on by itself with these moves for STEPS_TAIL='4000 5000 5000' (TAIL=0: not).
 env DETOUR=1 (rows are chosen by the slack of the cheapest way from the rows with a multiplier through the row and back, marked_work.Full.detours: at 5.5 % of the rows of a closed table on the card the solve stays near, by their own slack it runs away; THETA then bounds that, 0.3; worse than slack on 4.9e9 rows, ROADMAP G.14), TIGHT=0.5 (with it: share of the card for nearly tight cycles),
 THETA=0.04, STEPS='1000 2000 5000' (iterations between the looks), CARD (bytes for the LP; 78 % of the card: the estimate is up to 2 GB too low on 4.47e9 rows), MAXROWS=4.5e8, TOL, DROP=0.05, SWEEPS=40, MOVES='0' ('auto 0.03': class Trust; phi, u and Theta move by at most that much in the stretches, 0: no bound, the last one from then on; for a start with violations above 0.1, from which the solve
 without a bound ran away: 2.0, 579, 3 300 in two looks), OMEGA_MIN, OMEGA_MAX (in stretches whose moves are at most SMALL=0.005: the step weight climbs otherwise, strip_fast_lp.solve), LOG_EVERY, BOTH=0 (at most that many sweeps of a look move h on all vertices, fewer if the largest rise has not halved in STALL=4 of them, and the slack limit is raised by what the worst violated cycle gains a step; 30 for a bad start), LOOKS=2 (more looks of a fourth of the last step while a row is violated by more than BAD=0.02), STATE=file (the point after every stretch, and where to go on from; '-' as SAVE writes nothing else), FIX_ETA=v (as in marked_lp.py: a point that satisfies every row at eta = v)"""
@@ -112,7 +113,7 @@ def solve(F, T, pt, theta, steps, card, maxrows, tol, drop=0.05, sweeps=40, look
         r.rows = None
         F.torch.cuda.empty_cache()
         if E.get('STATE'):
-            pt.save(E['STATE'], look=i, also=np.packbits(F.also.numpy()))
+            pt.save(E['STATE'], look=i, also=np.packbits(F.also.numpy()), tail=bool(E.get('IN_TAIL')))
         i += 1
 
 
@@ -139,24 +140,41 @@ def near_zero(graph, eta):
     return True
 
 
+def wants_tail(eta, dual, kkt, top):
+    """the value looks like 0 and the solve has not settled (marked_loop.closed): go on with small moves.  Both numbers near 0 from either side; a solve that is far off is far off on some row or number"""
+    return max(abs(eta), abs(dual)) < float(E.get('NEAR_TAIL', '5e-4')) and (kkt > float(E.get('KKT_STOP', '5e-5')) or top > float(E.get('WORST_STOP', '1e-3')))
+
+
 def main():
     graph, out = sys.argv[1:3]
     T, F = ML.load_table(graph), MW.Full(graph)
+    tail = False
     if E.get('STATE') and os.path.exists(E['STATE']):
         pt, Z = MW.Point.load(E['STATE']), np.load(E['STATE'])
         if 'also' in Z.files:                                # the rows that were in the working set stay in
             F.also = F.torch.as_tensor(np.unpackbits(Z['also'], count=F.N).astype(bool))
+        tail = 'tail' in Z.files and bool(Z['tail'])         # it was cut off in the stretches with small moves
         say(f'going on after {pt.it} iterations, eta {pt.eta:.7f}')
     else:
         pt = lift(F, T, E['WARM'], E['WARM_GRAPH'])
         if E.get('STATE'):
             pt.save(E['STATE'])
-    if near_zero(graph, pt.eta):
+    if on := near_zero(graph, pt.eta):
         say(f'  solving on near 0: moves {E["MOVES"]}, step weight at most {E["OMEGA_MAX"]}')
-    size = F.torch.cuda.get_device_properties(F.dev).total_memory
-    r, top = solve(F, T, pt, float(E.get('THETA', '0.04')), [int(float(x)) for x in E.get('STEPS', '1000 2000 5000').split()], float(E.get('CARD', 0.78 * size)), int(float(E.get('MAXROWS', '4.5e8'))),
-                   float(E.get('TOL', '1e-5')), float(E.get('DROP', '0.05')), int(E.get('SWEEPS', '40')), int(E.get('LOOKS', '2')), float(E.get('BAD', '0.02')),
-                   float(E['FIX_ETA']) if E.get('FIX_ETA') else None, moves_of(E.get('MOVES', '0')))
+    size, fix = F.torch.cuda.get_device_properties(F.dev).total_memory, float(E['FIX_ETA']) if E.get('FIX_ETA') else None
+
+    def go(steps, moves):
+        return solve(F, T, pt, float(E.get('THETA', '0.04')), [int(float(x)) for x in steps.split()], float(E.get('CARD', 0.78 * size)), int(float(E.get('MAXROWS', '4.5e8'))), float(E.get('TOL', '1e-5')),
+                     float(E.get('DROP', '0.05')), int(E.get('SWEEPS', '40')), int(E.get('LOOKS', '2')), float(E.get('BAD', '0.02')), fix, moves_of(moves))
+    if not tail:
+        r, top = go(E.get('STEPS', '1000 2000 5000'), E.get('MOVES', '0'))
+        tail = fix is None and not on and E.get('TAIL', '1') != '0' and wants_tail(pt.eta, r.dual_obj, r.kkt, top)
+    if tail:                                                 # the loop of a unit takes this without being told: large moves end at 0.0003 and never settle on tables that do not fit on the card
+        E['IN_TAIL'] = '1'
+        E.setdefault('OMEGA_MAX', '1e-5')
+        steps, moves = E.get('STEPS_TAIL', '4000 5000 5000'), E.get('MOVES_ON', '0.005 0.003 0.002 0.001')
+        say(f'  near 0 and not settled: on with moves {moves}, step weight at most {E["OMEGA_MAX"]}')
+        r, top = go(steps, moves)
     if out != '-':
         save(F, T, pt, r, out, top)
     say(f'eta = {pt.eta:.7f} (dual {r.dual_obj:.7f}, kkt {r.kkt:.1e}, {pt.it} iterations); worst violation {top:.1e} on all rows; F(F(x)) != x at {marked_share(F, pt):.5f} of the cells')

@@ -24,7 +24,7 @@
      "OMEGA_MIN": "1e-6",
      "LOG_EVERY": "300",
      "MAXROWS": "5e9",
-     "ETA_STOP": "5e-6",
+     "ETA_STOP": "5e-5",
      "BOUND": "0.0012",
      "CHECK_LOG2CAP": "30",
      "STORE": "1",

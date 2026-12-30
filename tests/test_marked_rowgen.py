@@ -138,3 +138,33 @@ def test_small_moves_when_a_solve_goes_on_near_zero(tmp_path, monkeypatch):
     assert got(eta=1e-3) == got(WARM_GRAPH='g0') == got(FIX_ETA='1e-4') == got(MOVES_ON='as before') == kept
     np.savez(p, dual=1e-3)
     assert got() == kept
+
+
+def test_who_goes_on_with_small_moves(monkeypatch):
+    import marked_rowgen as RG
+    monkeypatch.setattr(RG, 'E', {})
+    assert RG.wants_tail(3.0e-4, -2.8e-4, 5.8e-4, 4.5e-2) and RG.wants_tail(-1e-5, 4e-5, 5.3e-5, 1e-4) and RG.wants_tail(1e-6, 1e-6, 1e-6, 2e-3)
+    assert not RG.wants_tail(1e-6, 1e-6, 1e-6, 1e-4) and not RG.wants_tail(2e-3, 1e-4, 1e-3, 1e-1) and not RG.wants_tail(-5e-2, 1e-4, 1e-3, 1e-1)
+
+
+@gpu
+def test_the_tail_from_end_to_end(problem, tmp_path, monkeypatch):   # noqa: F811
+    """main with a value that counts as near 0: the second set of stretches runs, the value stays right, and a run that was cut off in them goes on there"""
+    import marked_lp as ML
+    import marked_rowgen as RG
+    MW, MG, T, g, F = setup(problem, 'drop', tmp_path)
+    op = ML.MarkedOp(MG.load(g), T, verbose=False)
+    solved(op, T, str(tmp_path / 'rough.npz'), 3000)
+    want = solved(op, T, str(tmp_path / 'fine.npz'), 40000)
+    del op, F
+    out, st, said = str(tmp_path / 'out.npz'), str(tmp_path / 'state.npz'), []
+    env = dict(WARM=str(tmp_path / 'rough.npz'), WARM_GRAPH=g, STATE=st, NEAR0='-9', NEAR_TAIL='9', KKT_STOP='0', THETA='0.3', STEPS='1000 3000', MOVES='0', MOVES_ON='0.02 0.01', STEPS_TAIL='3000 3000 3000', OMEGA_MAX='1', CARD='12e9', MAXROWS='1e9')
+    monkeypatch.setattr(RG.sys, 'argv', ['x', g, out])
+    monkeypatch.setattr(RG, 'say', said.append)
+    for again in (0, 1):
+        monkeypatch.setattr(RG, 'E', dict(env))
+        RG.main()
+        Z = np.load(out)
+        assert sum('near 0 and not settled' in x for x in said) == again + 1 and bool(np.load(st)['tail'])
+        assert abs(float(Z['eta']) - want.dual_obj) < 5e-3, (float(Z['eta']), want.dual_obj)
+    assert sum('going on after' in x for x in said) == 1
