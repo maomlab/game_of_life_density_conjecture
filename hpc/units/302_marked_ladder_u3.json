@@ -1,0 +1,55 @@
+{
+ "id": "marked-ladder-u3",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-29, ROADMAP G.11) The third rung of the ladder: how many rows does the marked programme need until its value is 0 on 78282 of the 94592 windows? Known: 0 at 19.6e6 rows on 53660 windows and at 160e6 on 61871, both without the ties on four columns. The answer here says how far the full set is from a proof and which card it needs. It starts from round 33's table restricted to these windows (1420 M rows, value 0.0010 without the ties, runs/marked-grow-seed/u3.npz, on turbo), uses the ties (TIME_WIDTH=-5) and grows until the value is at most 5e-6, the table has 5e9 rows, or 20 hours of rounds are used. If it reaches 0: a point for every row, integers and the independent check by itself, which proves density <= 1/2 for every oscillator whose pairs (x, F(x)) use only these windows. If it does not: the value against rows, and a bound on these windows if the value is below BOUND. A job that is cut off goes on where it was. It replaces unit 300. No claim of 0 is made.",
+ "params": {
+  "jobs": [
+   {
+    "key": "u3",
+    "depth": 1,
+    "retry": true,
+    "script": "marked_grow.py",
+    "args": [
+     "out:u3",
+     "runs/marked-grow-seed/u3.npz",
+     "runs/marked-grow-seed/u3.sector.npy"
+    ],
+    "env": {
+     "LOG2CAP": "29",
+     "OMP_NUM_THREADS": "12",
+     "TIME_WIDTH": "-5",
+     "TOL": "1e-5",
+     "TOL_LAST": "3e-6",
+     "GROW": "0.4",
+     "OMEGA_MIN": "1e-6",
+     "LOG_EVERY": "300",
+     "MAXROWS": "5e9",
+     "ETA_STOP": "5e-6",
+     "BOUND": "0.0012",
+     "CHECK_LOG2CAP": "30",
+     "STORE": "1",
+     "MERGE": "0.25",
+     "MOST": "0.1",
+     "HOURS": "20",
+     "ROWGEN": "1",
+     "STEPS": "3000 4000 5000",
+     "LOOKS": "0",
+     "THETA": "0.1",
+     "STEPS_LAST": "2000 3000 4000 4000",
+     "BOTH": "40",
+     "MOVES": "0.03 0.02 0.01",
+     "OVER": "0.08 0.12 0.2"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpu_partition": "gpu",
+  "gpu_gres": "gpu:v100",
+  "gpus": 1,
+  "cpus": 12,
+  "mem_gb": 170,
+  "hours": 28
+ }
+}

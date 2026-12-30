@@ -143,10 +143,16 @@ class MarkedOp(FL.FastOp):
         self.m.fill_(1)
         gh = torch.zeros(self.nh, dtype=torch.float64, device=dev)
         self.sweep(FL.ATMU, None, None, None, gh)
-        self.m.zero_()
-        del gh
         used, seen = (self.gP > 0).cpu().numpy(), np.flatnonzero((self.gG[:self.ng] > 0).cpu().numpy())
         assert float(self.gG[:self.ng].sum()) == self.N - self.silent
+        if tw < 0:                                           # once more with random multipliers: which places of the ties are read (they come with both signs, so 1 could cancel)
+            self.hist = torch.as_tensor(FourTies.history(blk).view(np.int64), device=dev)         # before the sweep: here d.pre is the number of a block, not the block
+            self.rows.hist = self.hist.data_ptr()
+            self.m.uniform_(0.5, 1.5, generator=torch.Generator(dev).manual_seed(1))
+            self.sweep(FL.ATMU, None, None, None, gh)
+            read = (self.gG[self.ng:-8] != 0).cpu().numpy()
+        self.m.zero_()
+        del gh
         self.codes = code = self.prefix[seen >> 3] << 3 | (seen & 7)
         if whole:
             self.codes = code = np.unique(images(code))
@@ -182,13 +188,14 @@ class MarkedOp(FL.FastOp):
         self.nt, self.o_t = 0, self.nv
         if tw:
             if tw < 0:
-                hist, (at, sg, self.tid) = FourTies.history(blk), FourTies.columns(tw)
-                self.tsg = t_(sg, torch.int8)
+                at, sg, self.tid = FourTies.columns(tw)
+                pos = np.flatnonzero((sg != 0) & read)       # an iteration touches these only, not all 2^21 + 2^24 places
+                at, self.tpos, self.tsg = at[pos], t_(pos + self.ng, torch.int64), t_(sg[pos], torch.int8)
             else:
                 hist, at, self.tid = wide_columns(T, ed['key'], tw)
+                self.hist = torch.as_tensor(hist.view(np.int64), device=dev)
+                self.rows.hist = self.hist.data_ptr()
             self.nt, self.tat, self.ntheta = len(self.tid) if tw < 0 else int(at.max()) + 1, t_(at, torch.int64), len(self.tid)
-            self.hist = torch.as_tensor(hist.view(np.int64), device=dev)
-            self.rows.hist = self.hist.data_ptr()
             self.nv += self.nt
         self.dc = torch.ones(self.nv, dtype=torch.float32, device=dev)
         self.g = torch.zeros(self.nv, dtype=torch.float64, device=dev)

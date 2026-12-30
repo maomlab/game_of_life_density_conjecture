@@ -77,7 +77,7 @@ def solve(c, D, start, box):
     use = np.unique(D.indices)
     A, m = D[:, use].tocsr(), len(use)
     base = c + A @ start[use]
-    r = linprog(np.concatenate([[1.0], np.zeros(m)]), A_ub=sp.hstack([-np.ones((len(c), 1)), A]).tocsr(), b_ub=-base, bounds=[(None, None)] + [(-box, box)] * m, method='highs')
+    r = linprog(np.concatenate([[1.0], np.zeros(m)]), A_ub=sp.hstack([-np.ones((len(c), 1)), A]).tocsr(), b_ub=-base, bounds=[(0, None)] + [(-box, box)] * m, method='highs')      # v >= 0: stripes (a still life of density 1/2) have the mean 0 for every Theta
     assert r.status == 0, r.message
     v, w = float(r.x[0]), -r.ineqlin.marginals
     q = linprog(np.concatenate([np.zeros(m), np.ones(m)]), A_ub=sp.vstack([sp.hstack([A, sp.csr_matrix((len(c), m))]), sp.hstack([sp.eye(m), -sp.eye(m)]), sp.hstack([-sp.eye(m), -sp.eye(m)])]).tocsr(),

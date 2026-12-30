@@ -5722,3 +5722,15 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 
 - All 61 lattices with 29 to 32 cells (up to symmetry), complete enumeration: 34 225 cycles in which some cell has F(F(x)) ≠ x, **none of density 1/2, none above**. Largest (2·density − 1) / (defect frequency) −1/5 (30 cells, period 30).
   With the smaller lattices: 290 lattices, 50 986 cycles, −1/6. 23 minutes on 10 cores (`results/cycle-defects-32`).
+
+### 19:40: the ties on four columns cost no time any more; a mistake on the way; pooling; the ladder's third rung as a unit
+
+- **Solver.** Every step went over all 2²¹ + 2²⁴ numbers of the ties, however small the table. Now only over those that a row reads and that have a column (`tpos` in `search/strip_fast_lp.py`, `search/marked_lp.py`). On 9.9·10⁶ rows 8 000 steps take
+  35 s, before 319 s on 9.3·10⁶ rows. On billions of rows the gain is small, as the rows cost the time there.
+- **Mistake.** The first version (19:22 to 19:28, not committed) looked for the numbers that are read before the vertices' histories were in place, so it took the wrong ones. The test against the definition written out failed at once (difference 8.9). One solve
+  had loaded it, the start value on 70 074 windows; it was stopped and repeated. The solves of round 35, of unit 296's test and the first rounds of the benchmarks had begun before. The corrected version agrees to 4·10⁻⁷ on 7.6·10⁶ rows; the comparison is now
+  a test of its own (`tests/test_marked_ties_four.py`); 33 tests of the marked solver pass.
+- `search/tie_real.py`: the LP for a small tie bounds v by 0 from below. Stripes, a still life of density 1/2, have the mean 0 for every tie, so nothing below 0 can be reached; without the bound the first round ran after −0.78.
+- **Pooling (G.2, `csrc/marked_pool.c`).** The certificate of 53 660 windows with one potential for all vertices that share the last three letters: 96.7 % of the rows remain, for a slack of 0, 1e-5 and 1e-4 alike. With the potential chosen anew for the
+  pooling (`MODE 2`): stopped by its limit of 25 minutes, no answer. So G.3 is not built.
+- **Unit 302**: the growth loop with the ties on 78 282 windows, from round 33's table on them (1.42·10⁹ rows, 0.0010 without the ties), on a V100 with 170 GB. It replaces unit 300. Unit 296 is submitted.
