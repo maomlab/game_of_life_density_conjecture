@@ -1,0 +1,19 @@
+{
+ "id": "lean-all-W61871",
+ "kind": "lean-blocks",
+ "why": "(2026-12-30, ROADMAP L.5) Density <= 1/2 in Lean for every oscillator, of any period, whose windows (x, F(x)) lie in a set of 61871 of the 94592: StripRegular.W61871_density, from the certificate at eta = 0 of results/strip-marked-61871-exact, the first in Lean with the ties on four columns (GolDensity/StripTiesFast.lean). Before: 53660 windows (results/lean-marked-nd90). 8 557 954 vertices, 88 332 970 letters, 64 data shards, 794 block modules. Tried out first on 53660 windows: all data shards, 13 blocks of every kind and the form of the last theorem pass. Estimate from their times: 35 to 50 core-hours, 2 to 3 hours on 20 cores; it resumes if it is cut off.",
+ "params": {
+  "manifest": "GolDensity/StripW61871.manifest.json",
+  "jobs": 20,
+  "threads": 1,
+  "local": true,
+  "shuffle": 1
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 20,
+  "mem_gb": 180,
+  "hours": 8,
+  "image": "lean"
+ }
+}

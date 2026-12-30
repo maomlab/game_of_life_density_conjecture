@@ -5,7 +5,8 @@
 
    input  NAME.ltab (int32 K, 64 K entries, -1 = none), NAME.lkind (uint8 K; 0 any letter, 1 letters with a mark, 2 silent 51 and 60, 3 letters without a mark and silent 48, 4, 5 letters without a mark),
           NAME.linf (int32 K: the last three letters, the newest lowest), NAME.lwm (uint64 4096: window masks), NAME.lpay (int64 2^18 * 512: what is paid at the window 4096 a + 64 b + c with the marks
-          m0 + 8 m1 + 64 m2, minus eta), NAME.lphi (int64 64 K)
+          m0 + 8 m1 + 64 m2, minus eta), NAME.lphi (int64 64 K); with ties on four columns (GolDensity/StripTiesFast.lean) also NAME.lgt (int64 2^18 * 64: paid at the window when the letter c is read)
+          and NAME.lqt (int64 2^18 * 8: given back at the window one generation later, by the cells c >> 3)
    output NAME.vkey (uint64: a << 25 | b, sorted), NAME.vh (int64: potentials, h(target) + weight <= h), NAME.vdeg (uint16), NAME.vedge (uint64: x | target << 12, vertex by vertex), NAME.vsil (uint32, four
           a vertex), NAME.vfst (uint32 2^18 * 64: the vertex after three columns with the marks m0 + 8 m1)
    usage: marked_lean NAME LOG2CAP MAXSWEEPS      exit 0 = done, 1 = no potentials found */
@@ -16,7 +17,7 @@
 #include <time.h>
 #include <omp.h>
 #define EMPTY UINT64_MAX
-static int32_t K, *TAB, *INF; static uint8_t *KIND; static uint64_t *WM, NX[4096], RT[6][8], RB[6][8]; static int64_t *PAY, *PHI, *H;
+static int32_t K, *TAB, *INF; static uint8_t *KIND; static uint64_t *WM, NX[4096], RT[6][8], RB[6][8]; static int64_t *PAY, *PHI, *H, *GT, *QT;
 static uint64_t *KEY, CAP, MASK; static uint32_t *ID; static int TOP[512], BOT[512];
 static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + 1e-9 * t.tv_nsec; }
 static void *rd(const char *pre, const char *ext, size_t want) {
@@ -51,12 +52,12 @@ static inline int jm(int e, int f) { return (e >> 4 & 3) | (f >> 4 & 1) << 2; }
         if (kb == 2 || (kb == 3 && s_ == 0)) { const int g_ = kb == 3 ? 48 : s_ ? 60 : 51; const uint64_t to = pair(a_, tb[g_]); const int64_t w = pb[g_]; const int x = -3 - s_; (void)w; (void)x; __VA_ARGS__ } } \
     if (ka != 2 && kb != 2) { \
         const int l_ = INF[a_], r_ = INF[b_], c0 = jc(l_ >> 12 & 63, r_ >> 12 & 63), c1 = jc(l_ >> 6 & 63, r_ >> 6 & 63), c2 = jc(l_ & 63, r_ & 63), m0 = jm(l_ >> 6 & 63, r_ >> 6 & 63), m1 = jm(l_ & 63, r_ & 63); \
-        const int64_t *py = PAY + 512 * (size_t)(c0 << 12 | c1 << 6 | c2) + (m0 | m1 << 3); const int z0 = up(c0, m0), z1 = up(c1, m1); \
+        const int64_t *py = PAY + 512 * (size_t)(c0 << 12 | c1 << 6 | c2) + (m0 | m1 << 3); const int z0 = up(c0, m0), z1 = up(c1, m1); const int64_t *gt_ = GT ? GT + 64 * (size_t)(c0 << 12 | c1 << 6 | c2) : NULL; \
         for (int m_ = 0; m_ < 8; m_++) { const int z2 = up(c2, m_); if (!(WM[z0 << 6 | z1] >> z2 & 1)) continue; \
             uint64_t L_ = WM[c1 << 6 | c2] & NX[z1 << 6 | z2] & RT[ka][m_] & RB[kb][m_]; \
             while (L_) { const int c_ = __builtin_ctzll(L_); L_ &= L_ - 1; const int x = c_ | m_ << 6; const int32_t t_ = ta[TOP[x]], u_ = tb[BOT[x]]; \
                 if (t_ < 0 || u_ < 0) { fprintf(stderr, "the table rejects a letter\n"); exit(2); } \
-                const uint64_t to = pair(t_, u_); const int64_t w = py[64 * m_] + pa[TOP[x]] + pb[BOT[x]]; (void)w; __VA_ARGS__ } } } } while (0)
+                const uint64_t to = pair(t_, u_); const int64_t w = py[64 * m_] + pa[TOP[x]] + pb[BOT[x]] + (gt_ ? gt_[c_] - QT[8 * (size_t)(z0 << 12 | z1 << 6 | z2) + (c_ >> 3)] : 0); (void)w; __VA_ARGS__ } } } } while (0)
 static int cmp(const void *a, const void *b) { const uint64_t x = *(const uint64_t *)a, y = *(const uint64_t *)b; return x < y ? -1 : x > y; }
 static int reads(int k, int g) { return k == 0 || (k == 1 ? g >= 16 : k == 2 ? 0 : g < 16); }
 
@@ -64,6 +65,7 @@ int main(int argc, char **argv) {
     if (argc < 4) { fprintf(stderr, "usage: marked_lean NAME LOG2CAP MAXSWEEPS\n"); return 2; }
     const char *nm = argv[1]; const double t0 = now(); int32_t *t = rd(nm, ".ltab", 0); K = t[0]; TAB = t + 1; if (K >= 1 << 24) return 2;
     KIND = rd(nm, ".lkind", K); INF = rd(nm, ".linf", 4 * (size_t)K); WM = rd(nm, ".lwm", 8 * 4096); PAY = rd(nm, ".lpay", (size_t)8 << 27); PHI = rd(nm, ".lphi", 512 * (size_t)K);
+    { char p[4096]; snprintf(p, sizeof p, "%s.lgt", nm); FILE *f = fopen(p, "rb"); if (f) { fclose(f); GT = rd(nm, ".lgt", (size_t)8 << 24); QT = rd(nm, ".lqt", (size_t)8 << 21); } }
     for (int x = 0; x < 512; x++) { const int c = x & 63, m = x >> 6; TOP[x] = (c & 3) | (c >> 3 & 3) << 2 | (m & 3) << 4; BOT[x] = (c >> 2 & 1) | (c >> 1 & 1) << 1 | (c >> 5 & 1) << 2 | (c >> 4 & 1) << 3 | (m >> 2 & 1) << 4 | (m >> 1 & 1) << 5; }
     for (int k = 0; k < 6; k++) for (int x = 0; x < 512; x++) { if (reads(k, TOP[x])) RT[k][x >> 6] |= 1ULL << (x & 63); if (reads(k, BOT[x])) RB[k][x >> 6] |= 1ULL << (x & 63); }
     for (int i = 0; i < 4096; i++) { unsigned o = 0; for (int z = 0; z < 8; z++) o |= WM[i] >> (8 * z) & 255; for (int b = 0; b < 8; b++) if (o >> b & 1) NX[i] |= 255ULL << (8 * b); }

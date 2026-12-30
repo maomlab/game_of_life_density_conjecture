@@ -131,3 +131,5 @@ GolDensity/StripOsc1*.lean
 # (2026-12-28) the marked certificate for all windows, density <= 0.502217874 for every oscillator (search/marked_lean_export.py, results/strip-marked-all-r20-exact/)
 GolDensity/StripOsc6*.lean
 GolDensity/StripOsc6.manifest.json
+GolDensity/StripW61871*.lean
+GolDensity/StripW61871.manifest.json
