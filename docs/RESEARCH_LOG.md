@@ -5816,3 +5816,11 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - 53 660 windows, finished: 13.24·10⁶ with the ties (12.93·10⁶ not: 0.00005 / 0.00008), 15.32·10⁶ without. So the ties save 14 % of the rows on the smaller set and about 22 % on the larger. That puts the mirror tie of [PC] (H.3) back on top of the list.
 - From one set to the next (8 200 windows more) the smallest closed tables found grow 5.4 times with the ties and 5.9 times without.
 - State: `runs/marked-closed-small` (tables, points, logs of the four), `runs/marked-closed-u2` (70 074 windows, 417·10⁶ rows, not shrunk). On the cluster: `298a`-`h` (four first jobs done), `298`, `302`, `296`.
+
+### 2026-12-30, 08:00: unit `302` hovers at 0, two Lean parts complete, the mirror tie is on the card
+
+- `302` (78 282 windows, H200, `runs/marked-ladder-u3/u3/log.txt`), value of the working set / dual value, worst violation on all rows: 1.96·10⁹ rows 0.00010 / −0.00007, 0.2; 2.79·10⁹ −0.00012 / 0.00005, 0.03; 3.95·10⁹ −0.00017 / 0.00001, 0.0057; 4.94·10⁹ −0.00012 / −0.00012, 0.0033 after solving on
+  (KKT 6.8·10⁻⁶ on the working set). The value cannot be below 0, so this is 0 up to the solver's error, but **not closed by our rule** (every row within 0.001). Growth ends here (MAXROWS 5·10⁹); three more jobs can solve on.
+- `298e`, `298f`: 232 blocks ok, 0 failed; the shared modules were built once first, as intended. `298a`-`d` have 4, 1, 8 and 6 blocks to repeat.
+- H.3, first step (branch `mirror-tie`, worktree on scratch so that the cluster's jobs keep their code): N(x, y on a', a, b, c; z on a, b) in `csrc/marked_rows.cu` and `search/marked_lp.py`, `TIME_WIDTH=-7`, 2²² numbers by a multiplicative hash of the smallest of the four images; only rows with a mark
+  at a or b read it (without marks z = x there and the tie of P.10 does the same). Tests: the operator is the one written out from the definition, odd under left-right and even under up-down, its transpose is the transpose (6 pass); sums over real oscillators telescope (17 pass).
