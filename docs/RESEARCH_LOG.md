@@ -5734,3 +5734,18 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - **Pooling (G.2, `csrc/marked_pool.c`).** The certificate of 53 660 windows with one potential for all vertices that share the last three letters: 96.7 % of the rows remain, for a slack of 0, 1e-5 and 1e-4 alike. With the potential chosen anew for the
   pooling (`MODE 2`): stopped by its limit of 25 minutes, no answer. So G.3 is not built.
 - **Unit 302**: the growth loop with the ties on 78 282 windows, from round 33's table on them (1.42·10⁹ rows, 0.0010 without the ties), on a V100 with 170 GB. It replaces unit 300. Unit 296 is submitted.
+
+### 20:51: density ≤ 0.501056828 for every oscillator, exact and checked
+
+- Round 35 of the growth loop with the ties on four columns, 4 802 673 737 rows. η = 141845/2²⁶; every row in integers (7 min); the independent check (9.60·10⁹ steps on 383 M vertices, 28 sweeps, 100 min beside other work) says HOLDS
+  (`results/strip-marked-all-r35-exact`). Before: 0.501394146; the excess over 1/2 fell by 24 %.
+- The point did not come from a solve that converged at a fixed η, as before, but from the value on all rows of an unfinished one at η = 0.0020 (0.0021104). That is a cheaper way to a bound: no second attempt was needed.
+- No Lean form: the finite tests in Lean do not know these ties, and the table has eight times the rows of the one that is being checked in Lean now (`Osc6`).
+
+### 20:35: the guidance note on parallel certificates ([PC]); the ladder with the ties
+
+- Evaluated in ROADMAP 4b, plan letters H. Its strongest question (conjecture 2: is a small tie in time enough for real patterns?) was running already as G.8/H.6; its first experiment (R1, f and Θ from a graph on the pair classes) is written
+  (`search/marked_time_graph.py`). First mistake there: the graph is folded, a row stands for its vertical flip too, so blocks have to be taken up to the flip; the count of blocks without an image showed it.
+- Storage: the rank of a target among the vertices with the same visible history takes 5.9 bits a row on round 20's table, 6.5 on 186 M rows.
+- **70 074 windows**: round 20's table restricted to them (186 M rows) has a value between −0.0001 and 0.0001 with the ties; grown to 245 M rows: −0.0003 / −0.0001 (KKT 2·10⁻⁴). 0 is the least possible value, so this is 0 within the solver's error.
+  78 282 windows: 0.0018 at 304 M rows.

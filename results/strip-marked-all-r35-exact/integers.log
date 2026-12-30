@@ -1,0 +1,9 @@
+Tue Dec 29 19:02:18 EST 2026
+191478942 vertices, 0 of them unknown to the state; its value 0.0021104, here eta = 141845 / 67108864 = 0.0021137 (134s)
+ties on four columns: 340300 and 2086932 numbers that are not 0 (202s)
+  sweep 1: 191478942 active, 4999630 relaxations, largest rise 2 (188s)
+  sweep 2: 1411618 active, 24506 relaxations, largest rise 2 (189s)
+  sweep 3: 10830 active, 6 relaxations, largest rise 1 (189s)
+eta = 141845 / 67108864: CERTIFIED 4802673737 rows, 4 sweeps (206s) (423s)
+EXACT eta = 141845 / 67108864: density <= 0.501056828 on these windows; every one of 4802673737 rows checked in integers (426s)
+Tue Dec 29 19:10:31 EST 2026
