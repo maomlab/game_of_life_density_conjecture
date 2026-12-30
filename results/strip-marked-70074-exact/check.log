@@ -1,0 +1,23 @@
+70074 windows, all of them pairs (x, F(x)); table of 319658 states, 202403 with silent steps; D = 67108864, eta = 0 (1s)
+every word has a run, chosen by the word alone: 319658 states used, at most 2 silent steps in a row (1s)
+the flip is a symmetry of the table, phi is odd under it (4s)
+9702806 blocks of three generations, closed under the eight symmetries; f sums to 0 over the images of each (438212 that the certificate leaves open take the balance) (25s)
+ties on four columns: psi at 340539 places, mir at 1985698, odd under the mirror image (27s)
+71795441 vertices, 1167702109 steps (20s)
+start given for 29605061 vertices
+  steps kept (56s)
+  round 0: 61188877 vertices, 904508487 steps on infinite paths; 8273308 blocks with all images, 630612 without go (110s)
+  round 1: 59278011 vertices, 844941121 steps on infinite paths; 8023436 blocks with all images, 114957 without go (164s)
+  round 2: 58934326 vertices, 834071208 steps on infinite paths; 7988340 blocks with all images, 4012 without go (214s)
+  round 3: 58930686 vertices, 833935714 steps on infinite paths; 7987844 blocks with all images, 248 without go (254s)
+  round 4: 58930476 vertices, 833927960 steps on infinite paths; 7986844 blocks with all images, 500 without go (286s)
+  round 5: 58930378 vertices, 833922220 steps on infinite paths; 7986844 blocks with all images, 0 without go (313s)
+  sweep 1: 58930378 active, 105726258 raised (330s)
+  sweep 2: 56905796 active, 112185712 raised (346s)
+  sweep 3: 58412931 active, 105663566 raised (362s)
+  sweep 50: 78374 active, 74942 raised (568s)
+HOLDS: 58930378 vertices, 833922220 steps, 70 sweeps (589s) (617s)
+HOLDS (checked in integers, not a Lean proof): every oscillator whose pairs (x, F(x)) on 3 x 3 blocks lie in this set of 70074 has density at most 1/2 + 0 / 134217728 (617s)
+exact and checked: eta = 0 on /nfs/turbo/umms-maom/opt/game_of_life_density_conjecture/runs/marked-closed-u2/windows.npy
+exit 0
+Wed Dec 30 10:15:12 EST 2026
