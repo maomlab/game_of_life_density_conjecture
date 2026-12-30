@@ -327,6 +327,7 @@ class Full:
             best = rate
         return best
 
+    detour = False                                           # choose the rows by their detours (search/marked_rowgen.py, DETOUR=1)
     also = None                                              # a mask over all rows (host): these count as near whatever their slack (search/marked_rowgen.py)
 
     CUTS = (-1e-2, -1e-3, -1e-4, -1e-5, 0, 1e-4, 1e-3, 3e-3, 0.01, 0.02, 0.05, 0.1)
@@ -371,14 +372,54 @@ class Full:
         e, s, d, sl = (np.concatenate([g[i] for g in got]) for i in range(4))
         return top[0], n.tolist(), e, s, d, sl
 
-    def near_core(self, point, theta, cap, room=8e8):
+    def detours(self, s, d, sl, core, sweeps=100):
+        """for rows s -> d of slack sl: the slack of the cheapest way from the vertices `core` through the row back to one of them (2026-12-30).  h outside the working set is settled before every look, so a row
+        left out can be violated only if phi, u and Theta take away the slack of the whole way; its own slack says less: ways of many rows that are near one by one are not near"""
+        t, dev, step = self.torch, self.dev, 1 << 25
+        t.cuda.empty_cache()
+        most = int((t.cuda.mem_get_info(dev)[0] - 12 * self.nv - 2e9) / 12)      # 12 bytes a row and 12 a vertex on the card
+        if len(s) > most:                                    # the rows with the least slack, the others count as far
+            k = sl < np.quantile(sl[::max(1, len(sl) // 10 ** 6)], 0.98 * most / len(sl))
+            say(f'  {len(s)} rows are too many for the card at once: the detours of the {int(k.sum())} nearest')
+            out = np.full(len(s), 1e3, dtype=np.float32)
+            out[k] = self.detours(s[k], d[k], sl[k], core, sweeps)
+            return out
+        x, y, w = t.as_tensor(s, device=dev), t.as_tensor(d, device=dev), t.as_tensor(sl, device=dev).clamp_(min=0)
+        at = t.full((self.nv,), 1e3, dtype=t.float32, device=dev)
+        at[core] = 0
+        far = []
+        for a, b in ((x, y), (y, x)):
+            f = at.clone()
+            for i in range(sweeps):
+                g = f.clone()
+                for j in range(0, len(w), step):             # each part sees what the ones before it have found
+                    g.scatter_reduce_(0, b[j:j + step].long(), w[j:j + step] + g[a[j:j + step]], 'amin')
+                n = int((g < f - 1e-6).sum())
+                f = g
+                if not n:
+                    break
+            far.append(f)
+        for j in range(0, len(w), step):
+            w[j:j + step] += far[0][x[j:j + step]] + far[1][y[j:j + step]]
+        out = w.cpu().numpy()
+        del x, y, w, at, far, f, g
+        t.cuda.empty_cache()
+        return out
+
+    def near_core(self, point, theta, cap, room=8e8, core=None):
         """near() after trim(), for graphs of which the nearly tight rows are too many for the card (4.47e9 rows at a start: 1.1e9 had slack < 0.1, 0.06e9 of them after trimming).  Vertices without such
         a row in and one out go in passes over all rows until at most `room` are left; these go to the host (20 bytes each), h and the rest of the point leave the card, and trimming ends there on sources and
         targets alone.  point: the list [h, P, G] or [h, P, G, up], which is emptied.  cap: at most that many rows come back, with a smaller theta.
+        core: vertices (on the card); the rows are then chosen by their detours, not by their slack (env DETOUR=1).
         up: what h rises by at every vertex in the next sweep; slack is then counted from the vertex's worst row.  Where violated cycles make a region rise for ever all its rows are violated, and the
         most violated ones do not hang together (372 M of them, 71 M after trimming); the worst rows of every vertex are what the cycles consist of (as in policy iteration)"""
         t, dev = self.torch, self.dev
         h, P, G, up = (point + [None])[:4]
+        cap0 = cap
+        if core is not None:                                 # the rows are chosen by their detours, at the end
+            cap = room
+            if up is not None and float(up.max()) > 1e-6:    # cycles that still rise are near whatever lies between
+                core = t.unique(t.cat([core, (up > 0.5 * up.max()).nonzero().ravel()]))
         n, top, step = t.zeros(len(self.CUTS), dtype=t.int64, device=dev), [-1e9], 1 << 26
         alive, got, i, left, collect = t.ones(self.nv, dtype=t.bool, device=dev), [], 0, self.nv, False
 
@@ -451,6 +492,12 @@ class Full:
         e, s, d, sl = np.concatenate([x[0].numpy().astype(np.int64) + x[4] for x in got]), *(np.concatenate([x[j].numpy() for x in got]) for j in (1, 2, 3))
         got.clear()
         t.cuda.empty_cache()
+        if core is not None:
+            sl = self.detours(s, d, sl, core)
+            if len(e) > cap0:
+                k = sl < np.quantile(sl[::max(1, len(sl) // 10 ** 6)], 0.98 * cap0 / len(sl))
+                e, s, d, sl = e[k], s[k], d[k], sl[k]
+            say(f'  detour < {float(sl.max()) if len(sl) else 0:.4g}: {len(e)} rows')
         return top[0], n.tolist(), e, s, d, sl
 
     def trim(self, s, d, piece=1 << 26):
@@ -665,7 +712,10 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False, c
         F.sweep(FL.GROW, h, P, G, up)
         point = [h, P, G, up]
         del h, P, G, up
-        top, cnt, e, s, d, sl = F.near_core(point, theta, maxrows)
+        core = None
+        if F.detour and len(pt.e):
+            core = F.torch.as_tensor(np.unique(np.concatenate([np.searchsorted(F.first, pt.e, side='right') - 1, F.dst.numpy()[pt.e] & 0x7FFFFFFF])), device=F.dev)
+        top, cnt, e, s, d, sl = F.near_core(point, theta, maxrows, room=min(8e8 * max(1.0, F.torch.cuda.get_device_properties(F.dev).total_memory / 17e9), 2.1e9), core=core)
         h = P = G = None
     else:
         top, cnt, e, s, d, sl = F.near(h, P, G, theta, maxrows, new)

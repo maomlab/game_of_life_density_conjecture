@@ -31,14 +31,17 @@ template <int N> __global__ void sweep0(Cyl d, int eps, unsigned long long *ch, 
     __syncthreads();
     if (t < S && W[t] > NONE) { const int i = atomicAdd(&cnt, 1); L[i] = t; }
     __syncthreads();
+    int32_t up = 0, now = NONE;                              /* W and L are read by all threads until the next barrier (2026-12-30: written before it, wrong from 64 threads on, n >= 6) */
     if (t < S) {
         const int y3 = d.Y[m], y4 = d.Y[(c3 << n | c4) << n | t]; const int32_t *b = d.B + ((uint64_t)(y3 << n | y4) << n); int32_t best = NONE;
         for (int i = 0; i < cnt; i++) { const int y2 = L[i], v = W[y2] - b[y2]; if (v > best) best = v; }
         best += d.A[m] - eps;
         int32_t *p = d.V + ((uint64_t)m << n | t); const int32_t old = *p;
-        if (best > TOP) best = TOP; if (best > old) *p = best; L[t] = best > old || best == TOP;
-        W[t] = best > old ? best : old;
+        if (best > TOP) best = TOP; if (best > old) *p = best; up = best > old || best == TOP;
+        now = best > old ? best : old;
     }
+    __syncthreads();
+    if (t < S) { L[t] = up; W[t] = now; }
     __syncthreads();
     if (!t) { int c = 0, w = NONE; for (int i = 0; i < S; i++) { c += L[i]; if (W[i] > w) w = W[i]; } if (c) atomicAdd(ch, (unsigned long long)c); atomicMax(mx, w); }
 }
@@ -56,6 +59,7 @@ __global__ void sweep1(Cyl d, int eps, unsigned long long *ch, int32_t *mx) {
     __syncthreads();
     if (t < S && W[t] > NONE) { const int i = atomicAdd(&cnt, 1); L[i] = t; }
     __syncthreads();
+    int32_t up = 0, now = NONE;
     if (t < S) {
         int yw[8], base = ((__popc(c4) + __popc(y4) - n) << 20) - eps; const int z5 = Yy(y4, y5, Yy(c5, c6, t));
         #define CODE(a, b, c, r) ({ int w_ = 0; for (int i_ = 0; i_ < 3; i_++) { const int q_ = (r + i_ - 1 + n) % n; w_ |= ((a) >> q_ & 1) << (3 * i_) | ((b) >> q_ & 1) << (3 * i_ + 1) | ((c) >> q_ & 1) << (3 * i_ + 2); } w_; })
@@ -65,9 +69,11 @@ __global__ void sweep1(Cyl d, int eps, unsigned long long *ch, int32_t *mx) {
         for (int i = 0; i < cnt; i++) { const int z3 = L[i]; int v = W[z3]; for (int r = 0; r < n; r++) v -= d.T[zw[r] | CODE(z3, 0, 0, r) << 9]; if (v > best) best = v; }
         best += base;
         int32_t *p = d.V + ((uint64_t)m << n | t); const int32_t old = *p;
-        if (best > TOP) best = TOP; if (best > old) *p = best; L[t] = best > old || best == TOP;
-        W[t] = best > old ? best : old;
+        if (best > TOP) best = TOP; if (best > old) *p = best; up = best > old || best == TOP;
+        now = best > old ? best : old;
     }
+    __syncthreads();
+    if (t < S) { L[t] = up; W[t] = now; }
     __syncthreads();
     if (!t) { int c = 0, w = NONE; for (int i = 0; i < S; i++) { c += L[i]; if (W[i] > w) w = W[i]; } if (c) atomicAdd(ch, (unsigned long long)c); atomicMax(mx, w); }
 }

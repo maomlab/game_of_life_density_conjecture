@@ -1,0 +1,27 @@
+{
+ "id": "tie-cylinder-7",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-30, ROADMAP H.7) The tie in time of results/tie-cylinders, made with vertical periods 3, 4 and 5, holds unchanged for 6. Does it hold for 7? The marked programme can reach 0 on all windows only if one tie holds for every vertical period, so this is the cheapest test of whether units 296 and 306 can succeed; if it holds, every configuration of vertical period 7 has long-time density at most 1/2. About 7e9 states up to symmetry and 9e11 steps a pass, some 200 core-hours. No GPU, no state saved.",
+ "params": {
+  "jobs": [
+   {
+    "key": "n7",
+    "depth": 1,
+    "retry": true,
+    "script": "tie_cyl_check.py",
+    "args": [
+     "out:n7",
+     "7",
+     "1.3e10"
+    ],
+    "env": {}
+   }
+  ]
+ },
+ "resources": {
+  "partition": "cpu",
+  "cpus": 20,
+  "mem_gb": 178,
+  "hours": 36
+ }
+}

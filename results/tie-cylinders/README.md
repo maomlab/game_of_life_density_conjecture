@@ -20,7 +20,13 @@ That e is never above 0 on the mean is a question about longest paths over the c
 - Found by `search/tie_cyl.py` with `csrc/tie_cyl.cu` on a V100 (states: six columns of x, 2³⁰ for n = 5; `search.log`), 37 seconds. The tie is that of a strip programme (`results/tie-families`, full family), made symmetric; one pattern of period 5 along the
   strip asked for a correction. Before it was made symmetric the tie held for n = 3, 4, 5 up to 10⁻⁵ as it was (`search_full.log`).
 - Checked by `csrc/tie_cyl_check.c` on other states (x on three columns, y on two, z on one): `bin/tie_cyl_check T n LOG2CAP`, T = the array of `tie345.npz` as int32. A tie of zeros is not accepted (control).
-- An earlier run of the search reported period 5 for a wrong tie: its potentials had run to the end of the 32-bit range. Both programs now count that as growth without end, with a test (`tests/test_tie_cyl.py`).
+- Two bugs of the search on the way, both with a test now (`tests/test_tie_cyl.py`). A wrong tie passed for period 5: its potentials had run to the end of the 32-bit range (now capped, and capped states count as rising). From period 6 on the kernel read arrays that other threads had overwritten
+  (64 threads and more; up to period 5 there are at most 32, and the C program has no such code and confirms every line of the table).
 
-What it means for the conjecture: the marked programme can reach 0 only if such a T exists for all n at once. This is the first complete test of that beyond small tori; annealing and enumeration are far weaker: the function of one 3 × 3 block
-of x alone (102 numbers) had survived 13 400 patterns, every torus up to 28 cells and 12 quiet rounds of annealing, and needed new corrections at n = 4 and 5 within seconds (`search_block.log`; still open whether a choice of it is left).
+## The function of one 3 × 3 block: 102 numbers
+
+`block345.npz`: T depends on the block of x alone, so e = x + F(x) − 1 + T(x) − T(F(x)) is an inequality about **one step**, without a third generation. After 133 corrections (14 848 patterns, `search_block.log`) a choice **holds for vertical periods 3, 4 and 5, any length**: up to 10⁻⁵ for all three
+(density ≤ 1/2 + 5·10⁻⁶), exactly for 3 and 4 (both programs). **It fails at period 6**: a pattern of 6 × 10 cells has mean 0.019. The search goes on with periods 6 and 7 and the patterns found there; so far there is always another choice.
+
+What it means for the conjecture: the marked programme can reach 0 only if such a T(x, F(x)) exists for all n at once. This is the first complete test of that beyond small tori; annealing and enumeration are far weaker (the function of one block had survived 13 400 patterns, every torus up to 28 cells and
+12 quiet rounds of annealing, and then needed 133 corrections at n = 4 and 5).

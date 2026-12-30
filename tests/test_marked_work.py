@@ -255,6 +255,36 @@ def test_near_rows_after_trimming_in_passes(problem, tmp_path):   # noqa: F811
     assert len(k2) and np.array_equal(e[k], e2[k2])
 
 
+@gpu
+def test_rows_by_their_detours(problem, tmp_path):   # noqa: F811
+    """detours: the least slack of a closed way core -> row -> core, against scipy's shortest paths; near_core with a core gives the rows of least detour"""
+    import marked_lp as ML
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import dijkstra
+    MW, MG, T, g, F = setup(problem, 'drop', tmp_path)
+    y, pt = some_point(MW, F, ML.MarkedOp(MG.load(g), T, verbose=False, whole=True))
+    src, dst, rng = np.repeat(np.arange(F.nv), F.deg), F.dst.numpy() & 0x7FFFFFFF, np.random.default_rng(1)
+    sl = rng.random(F.N).astype(np.float32)
+    core = rng.choice(F.nv, max(2, F.nv // 50), replace=False)
+    w = np.full((F.nv, F.nv), np.inf)
+    np.minimum.at(w, (src, dst), sl.astype(np.float64) + 1e-9)
+    m = csr_matrix((w[np.isfinite(w)], np.nonzero(np.isfinite(w))), shape=w.shape)
+    to, back = dijkstra(m, indices=core, min_only=True), dijkstra(m.T.tocsr(), indices=core, min_only=True)
+    want = np.minimum(to[src], 1e3) + sl + np.minimum(back[dst], 1e3)
+    got = F.detours(src.astype(np.int32), dst.astype(np.int32), sl, torch.as_tensor(core, device=F.dev), sweeps=10000)
+    near = want < 900
+    assert near.any() and np.allclose(got[near], want[near], atol=2e-3) and (got[~near] > 900).all()
+    h, P, G = F.dense(pt)
+    r = []
+    F.sweep(MW.FL.RESID, h, P, G, each=lambda q, x, c, d: r.append(x.cpu().numpy()))
+    theta, core = 1e2, torch.as_tensor(core, device=F.dev)
+    _, _, e, s, d, sl = F.near_core([h, P, G], theta, F.N, core=core)
+    h, P, G = F.dense(pt)
+    _, _, e2, s2, d2, sl2 = F.near_core([h, P, G], theta, len(e) // 3, core=core)
+    assert 0 < len(e2) <= len(e) // 3 and np.isin(e2, e).all() and sl2.max() <= np.sort(sl)[len(e) // 3]
+    assert np.array_equal(src[e2], s2) and np.array_equal(dst[e2], d2)
+
+
 def test_trimming_by_pieces():
     """rows between vertices with a row in and a row out: any piece size gives what the plain fixed point gives"""
     import types

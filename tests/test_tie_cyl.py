@@ -96,3 +96,18 @@ def test_growth_without_end_never_looks_settled(block):
         ch, top = C.sweep(256, -3 * TC.ONE)                  # every step gains
         assert ch > 0 and top <= 1 << 30
     assert top == 1 << 30
+
+
+@pytest.mark.parametrize('n, block', [(4, True), (5, True), (6, True), (7, True), (3, False), (4, False)])
+def test_no_potential_is_more_than_a_path_gives(n, block):
+    """V rises only to what the best state before it gives, and those only rise: V(s) <= max of V(before) + e, for every s that has risen.  Threads read what others had overwritten from 64 on, n >= 6 (2026-12-30)"""
+    C, k = TC.Cylinder(n, ties(block, 3)[1], block), 4 if block else 6
+    C.sweep(6, TC.ONE // 4)
+    V = C.potentials().astype(np.int64)
+    up = np.flatnonzero(V > 0)
+    assert len(up) > 100
+    s = np.random.default_rng(0).choice(up, min(len(up), 4000), replace=False).astype(np.int64)
+    c1 = np.arange(C.S)[:, None]
+    cols = [np.broadcast_to((s >> n * (k - 1 - i)) & (C.S - 1), (C.S, len(s))) for i in range(k)]
+    best = (V[c1 << n * (k - 1) | (s >> n)[None, :]] + C.e([np.broadcast_to(c1, cols[0].shape)] + cols) - TC.ONE // 4).max(0)
+    assert (V[s] <= best).all()
