@@ -5773,3 +5773,11 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   decided. The ties do not change the closing size by more than some percent. H.3 (a further mirror tie) is put back.
 - `search/tie_cut_all.py`, complete enumeration on all tori R × C with 9 to 28 cells, R, C from 3 to 10 and every shift: the Θ of the programme (from the tie of A.5) needed one correction (largest mean 0.0009, Θ moved by at most 0.009), then no configuration beats it; annealing on
   10 × 10 and 12 × 12 finds nothing either. A function of one 3 × 3 block of x (102 classes) also passes, after 21 corrections. This is evidence, not proof, that the value with unlimited memory is 0.
+
+### 22:48: 70 074 windows reach 0 at 417 M rows
+
+- The loop with the ties on 70 074 windows, round 3: 417 262 130 rows, 319 658 states, value 4·10⁻⁷ / −1.5·10⁻⁶ (KKT 2.9·10⁻⁵), largest violation on all rows 2·10⁻⁴, F(F(x)) ≠ x at 0.00001 of the cells. It took four solves (8 576, 16 000, 16 000 and 16 000 steps); after the
+  first the value stood at −0.00006 with rows violated by 0.01, and the corrected stop rule solved on. Before: 0.0008 at 245 M rows, 0.0003 to 0.0004 at 314 M. In floating point, not exact. Kept in `runs/marked-closed-u2`.
+- So the rows until 0 on nested sets: 53 660 windows 21·10⁶, 61 871 between 127 and 160·10⁶ (no ties), 70 074 between 314 and 417·10⁶: factors of about 7 and 2.6 for 8 200 more windows each.
+- Checked in the log before starting: strips of one generation (H.6 with a tie on one 3 × 3 block needs only x) were measured on 2026-12-26 and are far weaker for the same number of rows. Not tried again.
+- Running: `search/marked_shrink.py` (how far can a closed table be merged with its value still 0?) and the memory of the closed 53 660-window table on 61 871 windows (54.1 M rows) against round 21's table there (55.9 M rows, 0.0013 / 0.0020).
