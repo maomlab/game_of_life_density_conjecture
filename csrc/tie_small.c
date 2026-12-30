@@ -1,7 +1,7 @@
 /* Every configuration x on an R x C torus against a tie theta(centre, live neighbours) of ONE generation (2026-12-29, ROADMAP G.8): the largest sum over the torus of
        e = x + F(x) - 1 + theta(x) - theta(F(x)),
    by complete enumeration.  All are sums of counts: H(z)[c][n] = how many cells of z have centre c and n live neighbours, so E = |x| + |F(x)| - RC + <theta, H(x) - H(F(x))>.
-   usage: tie_small THETA18 R C KEEP OUT     THETA18: 18 doubles, theta[c][n] at 9 c + n; R C <= 30, R, C >= 3; OUT: the KEEP best different (c, H(x) - H(F(x))) with E > 1e-9, text; stdout: the largest E and x
+   usage: tie_small THETA18 R C KEEP OUT [SHIFT: the torus closes with this shift between the last row and the first]     THETA18: 18 doubles, theta[c][n] at 9 c + n; R C <= 30, R, C >= 3; OUT: the KEEP best different (c, H(x) - H(F(x))) with E > 1e-9, text; stdout: the largest E and x
    build: gcc -O3 -march=native -fopenmp -o bin/tie_small csrc/tie_small.c -lm */
 #include <math.h>
 #include <stdint.h>
@@ -9,11 +9,12 @@
 #include <stdlib.h>
 #include <string.h>
 typedef uint32_t u32;
-static int R, C, N; static u32 all, col0, colL;
+static int R, C, N, SH; static u32 all, col0, colL;
 static inline u32 right(u32 x) { return ((x & ~colL) << 1) | ((x & colL) >> (C - 1)); }
 static inline u32 left(u32 x) { return ((x & ~col0) >> 1) | ((x & col0) << (C - 1)); }
-static inline u32 up(u32 x) { return ((x << C) | (x >> (N - C))) & all; }
-static inline u32 down(u32 x) { return ((x >> C) | (x << (N - C))) & all; }
+static inline u32 rot(u32 r, int k) { return k ? ((r << k) | (r >> (C - k))) & ((1u << C) - 1) : r; }                       /* a row, turned by k */
+static inline u32 up(u32 x) { return ((x << C) & all) | rot(x >> (N - C), SH); }                           /* the last row comes back as the first, moved by SH */
+static inline u32 down(u32 x) { return (x >> C) | rot(x & ((1u << C) - 1), (C - SH) % C) << (N - C); }
 static inline void count(u32 x, u32 *s) {                    /* the number of live neighbours of every cell in four bit planes */
     const u32 l = left(x), r = right(x), a = l ^ r, b = l & r, t0 = a ^ x, t1 = b | (a & x);              /* t: three in a row */
     const u32 u0 = up(t0), u1 = up(t1), d0 = down(t0), d1 = down(t1);
@@ -36,7 +37,7 @@ static void put(Best *B, int *n, int keep, const Best *b) {
 }
 int main(int argc, char **argv) {
     double th[18]; FILE *f = fopen(argv[1], "rb"); if (!f || fread(th, 8, 18, f) != 18) return 1; fclose(f);
-    R = atoi(argv[2]); C = atoi(argv[3]); N = R * C; const int keep = atoi(argv[4]); if (N > 30 || R < 3 || C < 3) return 2;
+    R = atoi(argv[2]); C = atoi(argv[3]); N = R * C; const int keep = atoi(argv[4]); SH = argc > 6 ? atoi(argv[6]) : 0; if (N > 30 || R < 3 || C < 3 || SH < 0 || SH >= C) return 2;
     all = (u32)((1ull << N) - 1); for (int r = 0; r < R; r++) { col0 |= 1u << (r * C); colL |= 1u << (r * C + C - 1); }
     Best *G = calloc(keep, sizeof *G); int ng = 0; double top = -1e300; u32 at = 0;
 #pragma omp parallel
@@ -53,6 +54,6 @@ int main(int argc, char **argv) {
 #pragma omp critical
         { if (t > top) { top = t; at = w; } for (int i = 0; i < nb; i++) put(G, &ng, keep, B + i); }
     }
-    printf("%d x %d: largest E %.9f (mean %.9f) at x = %u; %d different rows above 0 kept\n", R, C, top, top / N, at, ng);
+    printf("%d x %d shift %d: largest E %.9f (mean %.9f) at x = %u; %d different rows above 0 kept\n", R, C, SH, top, top / N, at, ng);
     f = fopen(argv[5], "w"); for (int i = 0; i < ng; i++) { fprintf(f, "%u %d", G[i].x, G[i].c); for (int k = 0; k < 18; k++) fprintf(f, " %d", G[i].h[k]); fprintf(f, "\n"); } fclose(f); return 0;
 }
