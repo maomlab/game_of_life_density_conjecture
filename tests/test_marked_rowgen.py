@@ -120,3 +120,21 @@ def test_ceiling_for_the_step_weight(problem, tmp_path):   # noqa: F811
     a = FL.solve(op, tol=1e-6, max_iter=40000, omega0=1e-2, omega_min=1e-6, log=None)
     b = FL.solve(op, tol=1e-6, max_iter=40000, omega0=1.0, omega_min=1e-6, omega_max=1e-2, log=None)
     assert b.omega <= 1e-2 and abs(a.dual_obj - b.dual_obj) < 2e-4, (a.omega, b.omega, a.dual_obj, b.dual_obj)
+
+
+def test_small_moves_when_a_solve_goes_on_near_zero(tmp_path, monkeypatch):
+    """only from a point of the same table, only near 0, not when eta is fixed, and MOVES_ON='as before' switches it off"""
+    import marked_rowgen as RG
+    p = str(tmp_path / 'p.npz')
+    np.savez(p, dual=1e-4)
+    env = dict(WARM=p, WARM_GRAPH='g', MOVES='0.03 0.02 0.01')
+
+    def got(eta=1e-5, **more):
+        monkeypatch.setattr(RG, 'E', {**env, **more})
+        return RG.near_zero('g', eta), RG.E['MOVES'], RG.E.get('OMEGA_MAX')
+    assert got() == (True, '0.005 0.003 0.002 0.001', '1e-5')
+    assert got(OMEGA_MAX='1e-4') == (True, '0.005 0.003 0.002 0.001', '1e-4')
+    kept = (False, '0.03 0.02 0.01', None)
+    assert got(eta=1e-3) == got(WARM_GRAPH='g0') == got(FIX_ETA='1e-4') == got(MOVES_ON='as before') == kept
+    np.savez(p, dual=1e-3)
+    assert got() == kept

@@ -307,6 +307,35 @@ def test_tight_cycles_far_from_the_core(problem, tmp_path):   # noqa: F811
     assert inside.any() and np.allclose(d[inside], sl[inside], atol=1e-6)
 
 
+@gpu
+def test_keys_with_the_pieces(problem, tmp_path):   # noqa: F811
+    """slices: the same residuals and the same rises when keys and blocks go to the card piece by piece, also with vertices left out"""
+    import marked_lp as ML
+    MW, MG, T, g, F = setup(problem, 'drop', tmp_path)
+    y, pt = some_point(MW, F, ML.MarkedOp(MG.load(g), T, verbose=False, whole=True))
+    F.finish(max(1024, F.N // 7))
+    assert len(F.pieces) > 3
+    h, P, G = F.dense(pt)
+
+    def both():
+        got = []
+        for F.slices in (False, True):
+            F.detach()
+            r, up = [], torch.zeros(F.nv, dtype=torch.float32, device=F.dev)
+            F.sweep(MW.FL.RESID, h, P, G, each=lambda q, x, c, d: r.append(x.cpu().numpy()))
+            F.sweep(MW.FL.GROW, h, P, G, up)
+            assert (F.kd is None) == F.slices
+            got.append((np.concatenate(r), up.cpu().numpy()))
+        assert np.array_equal(got[0][0], got[1][0]) and np.array_equal(got[0][1], got[1][1])
+        return got[0][0]
+    a = both()
+    F.only(torch.as_tensor(np.random.default_rng(3).random(F.nv) < 0.7))
+    b = both()
+    F.only(None)
+    F.slices = None
+    assert not np.array_equal(a, b)
+
+
 def test_trimming_by_pieces():
     """rows between vertices with a row in and a row out: any piece size gives what the plain fixed point gives"""
     import types

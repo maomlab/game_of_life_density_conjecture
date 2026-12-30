@@ -14,6 +14,7 @@ The dual of a working set is a dual of the whole LP (multiplier 0 elsewhere); it
 usage: marked_work.py GRAPH STATE.npz        STATE is made by the first call and written after every round
 env START='P2' (SEA_CERT= SEA_TABLE=) or START='a.npz:graphA b.npz:graphB ...' (their mean, the rest from period 2), ROUNDS, ITERS='4000 8000 ...', THETA=0.04, MAXROWS, CARD=15.3e9 (bytes for the LP), DROP=0.05, SWEEPS=40, MOVE=0.005 (0: no bound)"""
 import ctypes
+import math
 import os
 import sys
 import time
@@ -188,6 +189,7 @@ class Full:
             if self.alive is not None:                       # rows of vertices that are not there read block NB, whose weight is -1e6
                 self.pd[~self.alive.to(self.dev)] = NB >> 3
 
+    slices = None                                            # keys and blocks (12 bytes a vertex) go to the card with the pieces (2026-12-30); None: from 4e8 vertices on
     alive = None                                             # vertices whose rows count (a mask on the host), None: all
 
     def only(self, alive):
@@ -212,6 +214,7 @@ class Full:
         Returns (blocks, vertices) that stay."""
         t, dev = self.torch, self.dev
         self.only(None)
+        self.attach()                                        # the passes below read self.kd and self.pd themselves
         ok, alive, own = ok.to(dev).clone(), t.ones(self.nv, dtype=t.bool, device=dev), self.own.bool()
         P = t.full((64 * self.K,), 0.25, dtype=t.float64, device=dev)          # so a row between vertices that are there has r > 0 if it is silent or its block is ok
         n, idle, i = self.nv, False, 0
@@ -278,13 +281,21 @@ class Full:
     def sweep(self, mode, h, P, G, gh=None, stats=None, each=None):
         """a pass over all rows; each(piece, r, dst on the card) after a piece of RESID"""
         t, z = self.torch, ctypes.c_void_p(None)
-        self.attach()
+        slices = self.kd is None and (self.nv > 4e8 if self.slices is None else self.slices)
+        if not slices:
+            self.attach()
         p = lambda a: ctypes.c_void_p(a.data_ptr()) if a is not None else z   # noqa: E731
         st = FL.Step(0, 0, 0, 0, 0)
         for q in self.pieces:
             v, w, e0, e1, vt = q
             c, d, vt = self.c[e0:e1].to(self.dev, non_blocking=True), self.dst[e0:e1].to(self.dev, non_blocking=True), t.as_tensor(vt, device=self.dev)
-            rows = ML.Rows(self.nv, e1 - e0, p(self.kd), p(c), p(d), p(vt), p(self.top), p(self.tb), None, None, None, None, p(self.own), p(self.pd), NB + 8, int(FOUR < 0))
+            kd, pd = p(self.kd), p(self.pd)
+            if slices:                                       # a row reads key and block of its source only: those of the piece, addressed as if the array began at vertex 0
+                ks, bs = t.as_tensor(self.key[v:w].view(np.int64), device=self.dev), t.as_tensor(self.blk[v:w].view(np.int32), device=self.dev)
+                if self.alive is not None:
+                    bs[~self.alive[v:w].to(self.dev)] = NB >> 3
+                kd, pd = ctypes.c_void_p(ks.data_ptr() - 8 * v), ctypes.c_void_p(bs.data_ptr() - 4 * v)
+            rows = ML.Rows(self.nv, e1 - e0, kd, p(c), p(d), p(vt), p(self.top), p(self.tb), None, None, None, None, p(self.own), pd, NB + 8, int(FOUR < 0))
             out = t.empty(e1 - e0, dtype=t.float32, device=self.dev) if mode == FL.RESID else gh
             assert self.lib.rows_sweep(mode, ctypes.byref(rows), ctypes.byref(st), p(h), p(P), p(G), z, z, z, p(out), z, z, p(stats)) == 0
             if each is not None:
@@ -855,7 +866,7 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
         op.lib.cols_box(op.o_p, op.ptr(lo), op.ptr(hi))
     if fix:
         op.chi -= pt.eta
-    r = FL.solve(op, fixed=fix, tol=tol, max_iter=iters, y0=y, mu0=mu, omega0=float(E.get('OMEGA0', '0')) or pt.omega or 1e-4, omega_min=float(E.get('OMEGA_MIN', '1e-6')), omega_max=float(E.get('OMEGA_MAX', 'inf')), log=lambda m: print(m, flush=True), log_every=float(E.get('LOG_EVERY', '60')))
+    r = FL.solve(op, fixed=fix, tol=tol, max_iter=iters, y0=y, mu0=mu, omega0=float(E.get('OMEGA0', '0')) or pt.omega or 1e-4, omega_min=float(E.get('OMEGA_MIN', '1e-6')), omega_max=float(E.get('OMEGA_MAX', 'inf')) if 0 < move <= float(E.get('SMALL', '0.005')) else math.inf, log=lambda m: print(m, flush=True), log_every=float(E.get('LOG_EVERY', '60')))
     E.pop('OMEGA0', None)
     old, y = y, r.y
     if fix:

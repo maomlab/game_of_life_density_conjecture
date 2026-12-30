@@ -41,15 +41,15 @@ class X5(pdhg.SparseOperator):
         self.nt = int(cl.max()) + 1
         self.nv = 1 + self.nt + self.S + self.K                                    # eta, T, h, phi
         self.shards = [{'dev': dev, 'a': 0, 'b': self.N}]
-        self.up, self.lo = (t.empty(self.N, dtype=t.int32, device=dev) for _ in range(2))
+        self.top4, self.bot4 = (t.empty(self.N, dtype=t.int32, device=dev) for _ in range(2))
         self.tx, self.ty = (t.empty(self.N, dtype=t.uint8, device=dev) for _ in range(2))
         e = t.empty(self.N, dtype=t.int8, device=dev)
         for a in range(0, self.N, 1 << 24):
             E = t.arange(a, min(a + (1 << 24), self.N), device=dev)
             x = cells(E, w)
             s = slice(a, a + len(E))
-            self.up[s] = sum((E >> 5 * c & 15) << 4 * c for c in range(w)).int()
-            self.lo[s] = sum((E >> 5 * c + 1 & 15) << 4 * c for c in range(w)).int()
+            self.top4[s] = sum((E >> 5 * c & 15) << 4 * c for c in range(w)).int()
+            self.bot4[s] = sum((E >> 5 * c + 1 & 15) << 4 * c for c in range(w)).int()
             y = {}
             for r in range(1, 4):
                 for c in range(1, 4):
@@ -80,7 +80,7 @@ class X5(pdhg.SparseOperator):
         r -= eta
         for a in range(0, self.N, 1 << 26):
             s = slice(a, a + (1 << 26))
-            r[s] += phi[self.up[s]] - phi[self.lo[s]]
+            r[s] += phi[self.top4[s]] - phi[self.bot4[s]]
             if self.fixed is None:
                 r[s] += T[self.tx[s].int()] - T[self.ty[s].int()]
         return [r]
@@ -93,8 +93,8 @@ class X5(pdhg.SparseOperator):
         h += m.view(-1, 32).sum(1) - m.view(32, -1).sum(0)
         for a in range(0, self.N, 1 << 26):
             s = slice(a, a + (1 << 26))
-            phi.index_add_(0, self.up[s], m[s])
-            phi.index_add_(0, self.lo[s], m[s], alpha=-1)
+            phi.index_add_(0, self.top4[s], m[s])
+            phi.index_add_(0, self.bot4[s], m[s], alpha=-1)
             if self.fixed is None:
                 T.index_add_(0, self.tx[s].int(), m[s])
                 T.index_add_(0, self.ty[s].int(), m[s], alpha=-1)
@@ -119,7 +119,7 @@ class X5(pdhg.SparseOperator):
         w = -self.b[0].double()
         for a in range(0, self.N, 1 << 25):
             s = slice(a, a + (1 << 25))
-            w[s] += phi[self.up[s]] - phi[self.lo[s]] + (T[self.tx[s].int()] - T[self.ty[s].int()] if self.fixed is None else 0)
+            w[s] += phi[self.top4[s]] - phi[self.bot4[s]] + (T[self.tx[s].int()] - T[self.ty[s].int()] if self.fixed is None else 0)
         best = np.inf
         for i in range(sweeps):                                                    # any h gives a bound: the largest w + h(target) - h(source)
             g = (w.view(-1, 32) + h.view(-1, 1)).reshape(-1)                       # by target and first letter

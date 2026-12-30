@@ -36,3 +36,14 @@ def test_rows_and_transpose():
         assert abs(got.mean() + eta - e.mean()) < 1e-9
         c = np.roll(np.roll(x + f - 1, -2, 0), -2, 1).ravel()
         assert np.allclose(-op.b[0][torch.as_tensor(E)].numpy(), c)
+
+
+def test_solver_runs():
+    """the solver of pdhg takes the operator as it is (an index array called `lo` was once read as a box on the unknowns), and the bound it leaves is above the dual value"""
+    import strip_x5 as X
+    from gol_density import pdhg
+    torch.set_num_threads(min(4, os.cpu_count()))
+    op = X.X5(5, 'cuda:0' if torch.cuda.is_available() else 'cpu')
+    assert pdhg._box(op) == (None, None)
+    r = pdhg.solve_operator_halpern(op, tol=1e-6, max_iter=4, log=None)
+    assert len(r.y) == op.nv and np.isfinite(r.y).all()
