@@ -12,8 +12,8 @@ depends only on `propext`, `Classical.choice`, `Quot.sound`.
 Sharper bounds have been checked by the Lean kernel from certificates too large for this repository; their modules are generated,
 not kept, and `lake build` does not include them: **≤ 0.502217874 for every oscillator** (2026-12-30, [`results/lean-all-Osc6`](results/lean-all-Osc6/))
 and **the conjecture for period 2** (`oscillator_density_period2`, 2026-12-27, [`results/lean-all-Half`](results/lean-all-Half/)). So the
-conjecture is proved for the periods 1, 2 and 3, and open for all others. The weaker bound 0.504732073 holds in Lean for the long-time average of
-**every configuration, periodic or not** (`longtime_density_Osc2`, [`GolDensity/OrbitDensity.lean`](GolDensity/OrbitDensity.lean)).
+conjecture is proved for the periods 1, 2 and 3, and open for all others. The same bound 0.502217874 holds in Lean for the long-time average of
+**every configuration, periodic or not** (`longtime_density_Osc6`, [`GolDensity/OrbitDensityMarked.lean`](GolDensity/OrbitDensityMarked.lean)).
 
 The best bound for every oscillator is **≤ 0.501056828** ([`results/strip-marked-all-r35-exact`](results/strip-marked-all-r35-exact/), 2026-12-29): an exact certificate in integers, accepted by an
 independent checking program, **not yet by Lean**.

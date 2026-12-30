@@ -9,3 +9,4 @@ This is a bound above 1/2; it does not prove the conjecture.
   The modules `GolDensity/StripOsc6*.lean` are not in git because of their size; the exporter writes them again.
 - Checked by units 297 (data and samples), 298a to 298h (the blocks) and 298 (every block once more from the same library, the last theorem, axiom audit; `result.json`).
   19 blocks failed at first in the parts, because twenty processes had built the same library modules at once; they were built again, and the last run has no failure.
+- `orbit.log`: `StripRegular.longtime_density_Osc6` (`GolDensity/OrbitDensityMarked.lean`), the same bound for the long-time average of every configuration, periodic or not; checked alone on top of the same compiled modules.
