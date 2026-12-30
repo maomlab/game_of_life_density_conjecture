@@ -1,0 +1,8 @@
+vertical period 6: 219791710 states up to symmetry, 14066669440 steps (321s)
+sweep 1 over every step: 388327280 potentials raised, the largest is 9.7925 (585s)
+sweep 2: 317508858 potentials raised, the largest is 9.8967 (823s)
+sweep 3: 219547601 potentials raised, the largest is 9.8967 (1091s)
+sweep 10: 717 potentials raised, the largest is 9.8967 (1458s)
+sweep 11: 0 potentials raised, the largest is 9.8967 (1461s)
+sweep 12 over every step: 0 potentials raised, the largest is 9.8967 (1765s)
+HOLDS: every configuration of vertical period 6 has long-time density at most 1/2 (every step in whole numbers, tie T of tie345.npz)
