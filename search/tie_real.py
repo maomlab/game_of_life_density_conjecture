@@ -10,7 +10,7 @@ Loop: search patterns that beat the current Theta (csrc/tie_anneal.cu), add them
 usage: tie_real.py DIR THETA ROUNDS        DIR/lib.npz the library (goes on from there), DIR/theta the tie, DIR/log
 env TORI ('9 10,10 10,...': some of them, in turn, every round), PER (4 tori a round), SWEEPS, T0, T1, REPLICAS, START, GPU_LOCK, BOX (1.0: |Theta - start| at most that much), UNTIL (stop when v is above it)
 TIE: the ties that are allowed (ROADMAP G.8: how simple can one be?): '' every function of the window up to its symmetries; 'counts' the two centre cells and the live neighbours of each;
-'sums' the live cells of the two blocks; 'x' the centre and the live neighbours of x only; 'cells' the two centres only.  START file 'zero': Theta = 0.  A value v > 0 refutes the whole family."""
+'sums' the live cells of the two blocks; 'x' the centre and the live neighbours of x only; 'edge' the centre, the edge and the corner neighbours of x; 'block' the whole 3 x 3 block of x; 'cells' the two centres only.  START file 'zero': Theta = 0.  A value v > 0 refutes the whole family."""
 import fcntl
 import os
 import subprocess
@@ -39,6 +39,13 @@ def classes():
     if tie:
         pop = np.array([bin(v).count('1') for v in range(512)])
         a, b = w & 511, w >> 9
+        if tie == 'block':                                    # any function of the 3 x 3 block of ONE generation, up to the eight symmetries: 102 classes
+            import marked_lp as ML
+            f = np.minimum.reduce([t[a] for t in ML.MOVES])
+            return np.unique(f, return_index=True)[1][np.unique(f, return_inverse=True)[1]]
+        if tie == 'edge':                                     # the centre, the live edge neighbours and the live corner neighbours of x: 50 classes
+            f = (a >> 4 & 1) + 2 * pop[a & 0b010101010 & ~16] + 10 * pop[a & 0b101000101]
+            return np.unique(f, return_index=True)[1][np.unique(f, return_inverse=True)[1]]
         ca, cb, na, nb = a >> 4 & 1, b >> 4 & 1, pop[a & ~16], pop[b & ~16]
         f = {'counts': ca + 2 * cb + 4 * (na + 9 * nb), 'sums': pop[a] + 10 * pop[b], 'x': ca + 2 * na, 'cells': ca + 2 * cb}[tie]
         return np.unique(f, return_index=True)[1][np.unique(f, return_inverse=True)[1]]      # a class is named by its first window, as below

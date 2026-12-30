@@ -5757,3 +5757,12 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - What is not touched: 53 660 windows (exact), 61 871 (all rows on the card in every iteration), and every bound (each row checked in integers).
 - `search/marked_loop.py` stopped there as closed. Now a loop ends at 0 only if the KKT error is at most 5·10⁻⁵ and no row at all is violated by more than 10⁻³; if it only looks like 0 it solves on. Units 296 and 302 use this. Test:
   `tests/test_marked_loop_restart.py`.
+
+### 21:27: what the ladder says about the ties; the tie with 18 numbers is refuted; R1 stalls
+
+- **53 660 windows, the same growth loop with and without the ties on four columns**: 0 at 20.7·10⁶ rows (round 9; −0.00016 / −0.00004, KKT 1.3·10⁻⁴) and at 21.8·10⁶ (round 9; −0.00004 / 0.00001, KKT 5·10⁻⁵); an earlier run without them closed at 19.6·10⁶. At
+  11.5·10⁶ rows the value is 13 % lower with them. So what they gain while the value is large is gone near 0, and a forecast that shifts the closing size by their gain (section 4a) is not supported on this set. All rows are on the card here.
+- 70 074 windows with the ties: 0.0008 at 245·10⁶ rows, 0.0003 to 0.0004 at 314·10⁶ (KKT 1.2·10⁻⁴).
+- **Θ(centre, live neighbours) of one generation, 18 numbers: refuted exactly**, mean ≥ 3/16153 for every choice, by 14 real patterns (`results/tie-families/x.json`, `search/tie_refute.py check`). Annealing on tori up to 14 × 14 had not found it in eight rounds;
+  complete enumeration on 68 small tori (some closing with a shift) by turns with the LP did, together with one annealing on 10 × 10. On the way: patterns on tori with a shift were first written out with the wrong sign, and the exact checker refused them.
+- R1 of [PC] (f and Θ anew by the largest cycle mean of the time graph, by turns with h): 0.003417 to 0.003382 on one table and 0.00369 to 0.00318 on another, and no further in four more steps, where the solver has a third to two thirds to gain. Not a stage of the solver.

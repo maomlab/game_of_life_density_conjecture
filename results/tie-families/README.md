@@ -11,5 +11,5 @@ patterns has a mean of at least Σ w·c. This says nothing against ties with mor
 
 Found by `search/tie_real.py` (annealing on a GPU and an LP by turns), made exact and checked by `search/tie_refute.py`, in rational numbers with its own Life rule: `python3 search/tie_refute.py check results/tie-families/*.json`.
 
-The family `x` survived eight rounds of annealing on tori up to 14 × 14. It fell to an LP by turns with **every** configuration on 100 small tori (`csrc/tie_small.c`, up to 30 cells) and annealing (`search/tie_cut.py`, log in `x.log`):
+The family `x` survived eight rounds of annealing on tori up to 14 × 14. It fell to an LP by turns with **every** configuration on 68 small tori (`csrc/tie_small.c`, up to 30 cells) and annealing (`search/tie_cut.py`, log in `x.log`):
 18 corrections from the small tori, then 472 new patterns on 10 × 10. Annealing alone is a weak test of a tie.
