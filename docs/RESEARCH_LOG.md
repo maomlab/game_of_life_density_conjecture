@@ -5781,3 +5781,12 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - So the rows until 0 on nested sets: 53 660 windows 21·10⁶, 61 871 between 127 and 160·10⁶ (no ties), 70 074 between 314 and 417·10⁶: factors of about 7 and 2.6 for 8 200 more windows each.
 - Checked in the log before starting: strips of one generation (H.6 with a tie on one 3 × 3 block needs only x) were measured on 2026-12-26 and are far weaker for the same number of rows. Not tried again.
 - Running: `search/marked_shrink.py` (how far can a closed table be merged with its value still 0?) and the memory of the closed 53 660-window table on 61 871 windows (54.1 M rows) against round 21's table there (55.9 M rows, 0.0013 / 0.0020).
+
+### 23:31: closed tables shrink by 30 %; merging on the way does harm; the full tie survives
+
+- `search/marked_shrink.py` on the closed tables of 53 660 windows (one pass merges the families whose potentials differ least for the rows they free, weights half multipliers and half rows; TOL 3·10⁻⁶, at most 30 000 steps):
+  with the ties 20.68 → 17.14 → 15.59 → **14.20·10⁶ rows, all at 0**, 12.94·10⁶ not (0.0003 / 0.0004); without 21.77 → 18.05 → 16.42 → **15.68·10⁶**, 14.97·10⁶ not decided (−0.00002 / 0.00008, KKT 10⁻⁴). The loop's own tables of that size have 0.0007 / 0.0014 (15.1·10⁶) with the ties.
+- The growth loop with SHARE=0.1 (a tenth of the rows merged before every growth by 30 %): 0.0055 / 0.0056 at 12.0·10⁶, 0.0051 / 0.0054 at 14.5·10⁶, 0.0035 / 0.0039 at 17.6·10⁶ rows, where the normal rule has 0.0022 / 0.0024 at 11.6·10⁶. Stopped. The price rule, which stops merging as the
+  value goes to 0, is right on the way down.
+- 61 871 windows with the ties: 0.000001 / 0.00001 at 120.9·10⁶ rows (KKT 3·10⁻⁴, not settled); without 0.00004 (dual) at 127·10⁶.
+- The full Θ: complete enumeration on tori up to 28 cells and annealing on 12 larger ones up to 20 × 20 give nothing above 0 (`small/sparse/cutfull`). On 9 × 9, 11 × 11 and 13 × 13 the best is below 0.
