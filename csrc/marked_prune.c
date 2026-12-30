@@ -35,7 +35,7 @@ int main(int argc, char **argv) {
     uint64_t *key = rd(argv[1], "key", 8 * nv); uint16_t *deg = rd(argv[1], "deg", 2 * nv); uint8_t *cc = rd(argv[1], "c", ne); uint32_t *dst = rd(argv[1], "dst", 4 * ne), *blk = rd(argv[1], "blk", 4 * nv);
     for (int w = 0; w < (1 << 18); w++) {
         const int d[3] = {w >> 12, (w >> 6) & 63, w & 63}; int n = 0; for (int c = 0; c < 3; c++) for (int r = 0; r < 3; r++) n += (d[c] >> (3 + r)) & 1;
-        const int y = (d[1] >> 4) & 1; n -= y; OWN[w] = (uint8_t)((n == 3 || (y && n == 2)) ^ ((d[1] >> 1) & 1));
+        const int y = (d[1] >> 4) & 1; n -= y; OWN[w] = getenv("TWO") && atoi(getenv("TWO")) ? 0 : (uint8_t)((n == 3 || (y && n == 2)) ^ ((d[1] >> 1) & 1));
     }
     int64_t *off = malloc(8 * (nv + 1)); off[0] = 0; for (int64_t i = 0; i < nv; i++) off[i + 1] = off[i] + deg[i]; if (off[nv] != ne) return 2;
     uint8_t *al = malloc(nv), *in = malloc(nv); READ = malloc(1 << 27); GOOD = malloc(1 << 27); memset(al, 1, nv); memset(GOOD, 1, 1 << 27);

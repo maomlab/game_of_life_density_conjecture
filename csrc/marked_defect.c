@@ -40,7 +40,7 @@ int main(int argc, char **argv) {
     int T[64], B[64], CF[64]; for (int d = 0; d < 64; d++) { T[d] = top_(d); B[d] = flipp(bot_(d)); CF[d] = flipc(d); }
     for (int w = 0; w < (1 << 18); w++) {                           /* letters of a, b, c: bits 0-2 x, 3-5 y */
         int l = w >> 12, m = (w >> 6) & 63, r = w & 63, n = __builtin_popcount(l >> 3) + __builtin_popcount(r >> 3) + __builtin_popcount((m >> 3) & 5), y = (m >> 4) & 1;
-        OWN[w] = (uint8_t)((n == 3 || (y && n == 2)) ^ ((m >> 1) & 1));
+        OWN[w] = getenv("TWO") && atoi(getenv("TWO")) ? 0 : (uint8_t)((n == 3 || (y && n == 2)) ^ ((m >> 1) & 1));      /* TWO=1: no marks */
     }
     int64_t *off = malloc(8 * (nv + 1)); off[0] = 0; for (int64_t i = 0; i < nv; i++) off[i + 1] = off[i] + deg[i];
     /* the two contexts of row e of vertex i (-1: this pair waits), and how its target lies in the list: 1 as it is, 2 upside down, 3 both */

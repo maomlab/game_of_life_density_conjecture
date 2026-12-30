@@ -100,8 +100,11 @@ def main():
         m = min(int(np.searchsorted(cc, x)), len(cc) - 1)
         say(f'  rows +{100 * cc[m]:.0f} %: {m + 1} orbits of states, {cum[m]:.3f} of the separable mass {total:.5f}')
     n = max(1, min(len(order), int(np.searchsorted(cc, grow))))
-    chosen = np.zeros(K, dtype=bool)
-    chosen[order[:n]] = True
+    chosen, take = np.zeros(K, dtype=bool), order[:n]
+    if os.environ.get('PART'):                               # PART=j/J: every J-th of them from the j-th, for a sum of J certificates (search/marked_sum.py)
+        j, J = map(int, os.environ['PART'].split('/'))
+        take = take[j::J]
+    chosen[take] = True
     chosen |= chosen[sv]
     if 'sea' in Z.files:
         s = Z['sea'] >= 0

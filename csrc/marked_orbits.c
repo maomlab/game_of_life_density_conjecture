@@ -25,6 +25,7 @@
 #include <omp.h>
 #define EMPTY UINT64_MAX
 static uint8_t WL[1 << 18], OWN[1 << 18];
+static int TWO;                                   /* env TWO=1 (2026-12-30): two generations, no marks: z is unknown and no window (y, z) is asked for */
 static int32_t K, *TAB, *LAST;
 static int TOP[64], BOT[64], CF[64];
 static uint64_t *KEYS, CAP, MASK;
@@ -88,7 +89,7 @@ static inline int nextwin(uint32_t blk, int m) {                   /* the window
 /* the allowed steps of a vertex: runs the body with to_ (key of the target), by_ (byte of the row), m (marks of b; -1 for a silent step) */
 #define STEPS(key, ...) do { UNPACK(key); const uint8_t *wl = WL + ((a_ << 12) | (b_ << 6)), *ow = OWN + ((a_ << 12) | (b_ << 6)); const uint32_t blk = block(a_, b_, k_, q_); \
     const int fk = (blk >> 30) & 1, fq = blk >> 31; \
-    for (int m = 0; m < 8; m++) { if ((fk && (m & 3)) || (fq && (m & 6)) || !WL[nextwin(blk, m)]) continue; const int mp = m & 1, own = (m >> 1) & 1, mq = m >> 2; \
+    for (int m = 0; m < 8; m++) { if ((fk && (m & 3)) || (fq && (m & 6)) || (TWO ? m : !WL[nextwin(blk, m)])) continue; const int mp = m & 1, own = (m >> 1) & 1, mq = m >> 2; \
         for (int c = 0; c < 64; c++) if (wl[c] && ow[c] == own) { \
             const int32_t k2 = TAB[(size_t)k_ * 64 + (TOP[c] | mp << 4 | own << 5)], q2 = TAB[(size_t)q_ * 64 + (BOT[c] | mq << 4 | own << 5)]; \
             if (k2 < 0 || q2 < 0) continue; const uint64_t to_ = canon(b_, c, k2, q2); const uint8_t by_ = (uint8_t)(c | mp << 6 | mq << 7); (void)to_; (void)by_; __VA_ARGS__ } } \
@@ -106,6 +107,7 @@ static int bycell(int r, int c, int l, int m, int rr, int gen) { int d = c == 0 
 int main(int argc, char **argv) {
     if (argc < 5) { fprintf(stderr, "usage: marked_orbits WL TAB LAST OUT [LOG2CAP] [count]\n"); return 2; }
     const double t0 = now();
+    TWO = getenv("TWO") && atoi(getenv("TWO"));
     memcpy(WL, rd(argv[1], sizeof WL), sizeof WL);
     { FILE *f = fopen(argv[2], "rb"); if (!f || fread(&K, 4, 1, f) != 1 || K >= (1 << 25)) { fprintf(stderr, "bad TAB\n"); return 2; }
       TAB = malloc(256 * (size_t)K); if (fread(TAB, 256, K, f) != (size_t)K) { fprintf(stderr, "short TAB\n"); return 2; } fclose(f); }
@@ -117,7 +119,7 @@ int main(int argc, char **argv) {
         if (WL[w] > 1 || WL[(CF[l] << 12) | (CF[m] << 6) | CF[r]] != WL[w]) { fprintf(stderr, "WL not symmetric\n"); return 2; }
         int n = 0; for (int c = 0; c < 3; c++) for (int i = 0; i < 3; i++) if (c != 1 || i != 1) n += bycell(i, c, l, m, r, 1);
         const int y = bycell(1, 1, l, m, r, 1), z = n == 3 || (y && n == 2);
-        OWN[w] = (uint8_t)(z ^ bycell(1, 1, l, m, r, 0));
+        OWN[w] = TWO ? 0 : (uint8_t)(z ^ bycell(1, 1, l, m, r, 0));
     }
     const int lg = argc > 5 ? atoi(argv[5]) : 26;
     CAP = 1ULL << lg; MASK = CAP - 1; KEYS = malloc(8 * CAP); if (!KEYS) { fprintf(stderr, "out of memory\n"); return 2; }
@@ -125,7 +127,7 @@ int main(int argc, char **argv) {
     for (uint64_t i = 0; i < CAP; i++) KEYS[i] = EMPTY;
     uint8_t *used = calloc(K, 1);
     const uint64_t lim = CAP - CAP / 4; uint64_t nv = 0, *V = malloc(8 * lim);
-    for (int w = 0; w < (1 << 18); w++) if (WL[w]) for (int m = 0; m < 64; m++) {
+    for (int w = 0; w < (1 << 18); w++) if (WL[w]) for (int m = 0; m < (TWO ? 1 : 64); m++) {
         const int d[3] = {w >> 12, (w >> 6) & 63, w & 63}, mk_[3] = {0, m >> 3, m & 7};      /* marks read with a', a, b: none, those of a', those of a */
         int32_t k = 0, q = 0;
         for (int j = 0; j < 3 && k >= 0 && q >= 0; j++) { const int o = mk_[j]; k = TAB[(size_t)k * 64 + (TOP[d[j]] | (o & 1) << 4 | ((o >> 1) & 1) << 5)]; q = TAB[(size_t)q * 64 + (BOT[d[j]] | (o >> 2) << 4 | ((o >> 1) & 1) << 5)]; }

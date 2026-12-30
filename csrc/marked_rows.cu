@@ -25,6 +25,11 @@ struct Rows {
     const uint32_t *pre;        /* number of the block of a vertex; bit 30 / 31: its top / bottom pair can step silently (csrc/marked_orbits.c) */
     int64_t ng;                 /* first column of the tie on 3 x w blocks in G */
     int64_t pair;               /* 1: the ties on four columns */
+    /* a sum of certificates (search/marked_sum.py, 2026-12-30), or null: the graph is the union of J graphs over one coarser graph with nc rows.  part[v]: the number j of the vertex' graph; link[e]: 1 + the coarser
+       row under row e, 0: none.  Row e has + L_j(row) (j < J - 1) and - L_{j-1}(row) (j > 0), so the L cancel in the sum over the parts.  L_j starts at ng + 2^21 + 2^24 + j nc in G */
+    const int32_t *link;
+    const uint8_t *part;
+    int64_t nc, parts;
 };
 struct Step { double sigma, p, q, w, eps; };      /* eps > 0: the centre LP, objective sum max(r, -eps) at eta = 0 instead of eta */
 
@@ -82,12 +87,17 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
             const uint64_t hv = d.hist ? d.hist[v] : d.pair ? four(pr) : 0;
             const int64_t ix = d.ng + (int64_t)(uint32_t)(hv >> 32) * 8 + (c & 7), iy = d.ng + (int64_t)(uint32_t)hv * 8 + (c >> 3) + (d.pair ? (int64_t)((ab & 7) ^ (mp | ow << 1 | mq << 2)) << 18 : 0);
             const int64_t im = d.ng + (1 << 21) + (int64_t)(uint32_t)(hv >> 32) * 64 + c;
+            const int lk = d.link ? d.link[e] : 0, pj = lk ? d.part[v] : 0;
+            const bool lp = lk && pj < d.parts - 1, lm = lk && pj > 0;
+            const int64_t il = d.ng + (1 << 21) + (1 << 24) + (int64_t)pj * d.nc + lk - 1, ik = il - d.nc;
             if (stat) {
                 double x;
                 if (MODE == STATINF) x = fmax(fmax((double)h[t], (double)h[v]), fmax(fmax(w1 * P[ip], w2 * P[iq]), w3 * G[ig]));
                 else x = (double)h[t] + (double)h[v] + w1 * P[ip] + w2 * P[iq] + w3 * G[ig];
                 if (tie) x = MODE == STATINF ? fmax(x, fmax(G[ix], G[iy])) : x + G[ix] + G[iy];
                 if (more) x = MODE == STATINF ? fmax(x, G[im]) : x + G[im];
+                if (lp) x = MODE == STATINF ? fmax(x, G[il]) : x + G[il];
+                if (lm) x = MODE == STATINF ? fmax(x, G[ik]) : x + G[ik];
                 const float s = scale(d.s[e]);
                 mt = sqrtf(s);
                 x *= mt;
@@ -97,6 +107,8 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
                 if (res) r = (double)h[t] - (double)h[v] + w1 * P[ip] + w2 * P[iq] + w3 * G[ig];
                 if (res && tie) r += G[ix] - G[iy];
                 if (res && more) r += G[im];
+                if (res && lp) r += G[il];
+                if (res && lm) r -= G[ik];
                 if (MODE == ITER || MODE == CHECK || MODE == UPDATE || MODE == COMMIT) {
                     const float m = d.m[e], s = scale(d.s[e]);
                     const double z = (double)m + st.sigma * (double)s * r;
@@ -104,7 +116,7 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
                     if (MODE == ITER || MODE == UPDATE) d.m[e] = (float)(st.p * m + st.q * mt + st.w * d.ma[e]);
                     if (MODE == COMMIT) { d.m[e] = mt; d.ma[e] = mt; }
                     if (MODE == CHECK) {
-                        const double rT = (double)hT[t] - (double)hT[v] + w1 * PT[ip] + w2 * PT[iq] + w3 * GT[ig] + (tie ? GT[ix] - GT[iy] : 0.0) + (more ? GT[im] : 0.0), x = rT > 0 ? rT : 0;
+                        const double rT = (double)hT[t] - (double)hT[v] + w1 * PT[ip] + w2 * PT[iq] + w3 * GT[ig] + (tie ? GT[ix] - GT[iy] : 0.0) + (more ? GT[im] : 0.0) + (lp ? GT[il] : 0.0) - (lm ? GT[ik] : 0.0), x = rT > 0 ? rT : 0;
                         const double u = (double)mt - m, w = (double)mt - d.ma[e];
                         S0 += x * x; S1 += u * u / s; S2 += w * w / s;
                         /* chi(b): stator +1, dead -1 */
@@ -124,10 +136,14 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const double *__
                     amax(gh + t, (H)mt); amax(gh + v, (H)mt); if (!sl) amax(gP + ip, (double)mt); if (!su) amax(gP + iq, (double)mt); if (!silent) amax(gG + ig, (double)mt);
                     if (tie) { amax(gG + ix, (double)mt); amax(gG + iy, (double)mt); }
                     if (more) amax(gG + im, (double)mt);
+                    if (lp) amax(gG + il, (double)mt);
+                    if (lm) amax(gG + ik, (double)mt);
                 } else {
                     atomicAdd(gh + t, (H)mt); if (!sl) atomicAdd(gP + ip, (double)mt); if (!su) atomicAdd(gP + iq, (double)mt);
                     if (!silent) atomicAdd(gG + ig, (double)mt);
                     if (more) atomicAdd(gG + im, (double)mt);
+                    if (lp) atomicAdd(gG + il, (double)mt);
+                    if (lm) atomicAdd(gG + ik, MODE == STATONE ? (double)mt : -(double)mt);
                     if (tie && (ix != iy || MODE == STATONE)) { atomicAdd(gG + ix, (double)mt); atomicAdd(gG + iy, MODE == STATONE ? (double)mt : -(double)mt); }
                 }
             }

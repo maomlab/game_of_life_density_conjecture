@@ -26,11 +26,12 @@ import marked_graph as MG            # noqa: E402
 import strip_fast_lp as FL           # noqa: E402
 
 T0 = time.time()
+TWO = os.environ.get('TWO', '0') == '1'     # two generations (2026-12-30): no marks; the ties are functions of ONE generation, theta(x) - theta(y) on 3 x 3 and 3 x 4 cells, since z is unknown
 say = lambda m: print(f'{m} ({time.time() - T0:.0f}s)', flush=True)   # noqa: E731
 
 
 class Rows(ctypes.Structure):
-    _fields_ = FL.Rows._fields_ + [('own', ctypes.c_void_p), ('pre', ctypes.c_void_p), ('ng', ctypes.c_int64), ('pair', ctypes.c_int64)]
+    _fields_ = FL.Rows._fields_ + [('own', ctypes.c_void_p), ('pre', ctypes.c_void_p), ('ng', ctypes.c_int64), ('pair', ctypes.c_int64), ('link', ctypes.c_void_p), ('part', ctypes.c_void_p), ('nc', ctypes.c_int64), ('parts', ctypes.c_int64)]
 
 
 def library():
@@ -83,12 +84,14 @@ def images(code):
 
 def pair_class(x, y):
     """the class of the pair block (x, y) under the eight symmetries: its smallest image"""
+    if TWO:
+        return np.minimum.reduce([t[x] for t in MOVES])
     return np.minimum.reduce([t[x] | t[y] << 9 for t in MOVES])
 
 
-def phi_space(tab):
+def phi_space(tab, flip=None):
     """phi is odd under the flip, the only symmetry here (marks do not have the exchange of the generations): per (state, letter) the smaller of the two images, the sign, and where phi is 0"""
-    m = MG.flip_map(tab)
+    m = MG.flip_map(tab) if flip is None else flip
     m = np.where(m >= 0, m, np.arange(len(tab)))
     j = np.arange(64 * len(tab))
     v = m[j >> 6] * 64 + MG.FLIP64[j & 63]
@@ -96,7 +99,7 @@ def phi_space(tab):
 
 
 class MarkedOp(FL.FastOp):
-    def __init__(self, ed, T, dev='cuda:0', tw=0, verbose=True, whole=False):
+    def __init__(self, ed, T, dev='cuda:0', tw=0, verbose=True, whole=False, link=None):
         """whole: every image of a block that a row reads gets its column of f, read or not (for LPs on a part of the rows)"""
         import torch
         import strip_sym as SY
@@ -130,14 +133,18 @@ class MarkedOp(FL.FastOp):
         w = np.arange(1 << 18)
         x, y = [(w >> 12) >> s & 7 | ((w >> 6) >> s & 7) << 3 | (w >> s & 7) << 6 for s in (0, 3)]
         n = np.array([bin(i).count('1') for i in range(512)])[y & ~16]
-        self.own = t_(((n == 3) | ((y >> 4 & 1 == 1) & (n == 2))) ^ (x >> 4 & 1 == 1), torch.uint8)
+        self.own = t_((((n == 3) | ((y >> 4 & 1 == 1) & (n == 2))) ^ (x >> 4 & 1 == 1)) & (not TWO), torch.uint8)
         self.row_arrays(False)
         p = lambda t: ctypes.c_void_p(t.data_ptr())   # noqa: E731
         self.rows = Rows(self.nh, self.N, *[p(t) for t in (self.key, self.cc, self.dst, self.vt, self.top, self.tb, self.m, self.ma, self.s)], None, p(self.own), p(self.pre), self.ng, int(tw < 0))
         self.gP = torch.zeros(K * nl, dtype=torch.float64, device=dev)
-        self.tw, self.bounds, tail = tw, False, 0
+        self.tw, self.bounds, tail, extra = tw, False, 0, 0
+        if link:                                             # a sum of certificates (search/marked_sum.py): dict(row, part, nc, parts)
+            assert tw < 0
+            self.lk, self.pt, extra = t_(link['row'], torch.int32), t_(link['part'], torch.uint8), link['nc'] * (link['parts'] - 1)
+            self.rows.link, self.rows.part, self.rows.nc, self.rows.parts = self.lk.data_ptr(), self.pt.data_ptr(), link['nc'], link['parts']
         if tw:
-            tail = (FourTies.SIZE if tw < 0 else 8 * 8 ** (tw - 1)) + 8
+            tail = (FourTies.SIZE if tw < 0 else 8 * 8 ** (tw - 1)) + extra + 8
         self.gG = torch.zeros(self.ng + tail, dtype=torch.float64, device=dev)
         # a sweep with multiplier 1: which blocks and which (state, letter) pairs the rows read
         self.m.fill_(1)
@@ -166,7 +173,7 @@ class MarkedOp(FL.FastOp):
         assert (pv * 8 == np.rint(pv * 8)).all()             # so 32 bits hold them exactly: 12 bytes an entry instead of 24, 8 entries a block
         self.pr, self.pc, self.pv = t_(pr, torch.int32), t_(pc, torch.int32), t_(pv, torch.float32)
         # phi, as in FastOp
-        prep, psgn, pzero = phi_space(tab)
+        prep, psgn, pzero = phi_space(tab, T.get('flip') if link else None)
         use = used & ~pzero
         reps = np.unique(prep[use])
         pi = np.zeros(K * nl, dtype=np.int64)
@@ -189,6 +196,8 @@ class MarkedOp(FL.FastOp):
         if tw:
             if tw < 0:
                 at, sg, self.tid = FourTies.columns(tw)
+                if extra:
+                    at, sg, self.tid = np.concatenate([at, len(self.tid) + np.arange(extra)]), np.concatenate([sg, np.ones(extra, dtype=sg.dtype)]), np.concatenate([self.tid, FourTies.SIZE + np.arange(extra)])
                 pos = np.flatnonzero((sg != 0) & read)       # an iteration touches these only, not all 2^21 + 2^24 places
                 at, self.tpos, self.tsg = at[pos], t_(pos + self.ng, torch.int64), t_(sg[pos], torch.int8)
             else:
@@ -279,7 +288,8 @@ class FourTies:
         at, sg, ids = np.zeros(cls.SIZE, dtype=np.int64), np.zeros(cls.SIZE, dtype=np.int8), []
         if tw != -6:
             c = np.arange(1 << 21)
-            i, at[:1 << 21] = np.unique(np.minimum(c, flip(c, 7)), return_inverse=True)
+            c = c & 4095 if TWO else c                       # x on the four columns only: the second place of a row then is y on them, whatever z is
+            i, at[:1 << 21] = np.unique(np.minimum(c, flip(c, 4 if TWO else 7)), return_inverse=True)
             sg[:1 << 21] = 1
             ids.append(i)
         if tw != -4:
