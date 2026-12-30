@@ -1,0 +1,7 @@
+vertical period 3: 1926 states up to symmetry, 15408 steps (0s)
+sweep 1 over every step: 2135 potentials raised, the largest is 4.8303 (0s)
+sweep 2: 1398 potentials raised, the largest is 4.8303 (0s)
+sweep 3: 323 potentials raised, the largest is 4.8303 (0s)
+sweep 8: 0 potentials raised, the largest is 4.8303 (0s)
+sweep 9 over every step: 0 potentials raised, the largest is 4.8303 (0s)
+HOLDS: every configuration of vertical period 3 has long-time density at most 1/2 (every step in whole numbers, tie T of tie345.npz)

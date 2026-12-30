@@ -1,0 +1,7 @@
+vertical period 4: 215150 states up to symmetry, 3442400 steps (0s)
+sweep 1 over every step: 289213 potentials raised, the largest is 6.6772 (0s)
+sweep 2: 158890 potentials raised, the largest is 6.7811 (0s)
+sweep 3: 200261 potentials raised, the largest is 6.7811 (0s)
+sweep 9: 0 potentials raised, the largest is 6.7811 (1s)
+sweep 10 over every step: 0 potentials raised, the largest is 6.7811 (1s)
+HOLDS: every configuration of vertical period 4 has long-time density at most 1/2 (every step in whole numbers, tie T of tie345.npz)

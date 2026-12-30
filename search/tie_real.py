@@ -43,6 +43,9 @@ def classes():
             import marked_lp as ML
             f = np.minimum.reduce([t[a] for t in ML.MOVES])
             return np.unique(f, return_index=True)[1][np.unique(f, return_inverse=True)[1]]
+        if tie == 'sym':                                      # Theta(x, y) = Theta(y, x): the tie is 0 on every period-2 pattern, in whole numbers too
+            import marked_lp as ML
+            return np.minimum(ML.pair_class(a, b), ML.pair_class(b, a))
         if tie == 'edge':                                     # the centre, the live edge neighbours and the live corner neighbours of x: 50 classes
             f = (a >> 4 & 1) + 2 * pop[a & 0b010101010 & ~16] + 10 * pop[a & 0b101000101]
             return np.unique(f, return_index=True)[1][np.unique(f, return_inverse=True)[1]]
@@ -78,8 +81,9 @@ def rows(X, cls):
     return (X.sum((1, 2), dtype=np.int64) + Y.sum((1, 2), dtype=np.int64) - N), d
 
 
-def solve(c, D, start, box):
-    """v and Theta (by class): the least largest value, then the Theta nearest to `start` (sum of distances) that gives v + 1e-7; the weights of the patterns"""
+def solve(c, D, start, box, room=0.0):
+    """v and Theta (by class): the least largest value, then the Theta nearest to `start` (sum of distances) that gives v + 1e-7; the weights of the patterns.
+    room: patterns that can be below v by that much are"""
     from scipy.optimize import linprog
     use = np.unique(D.indices)
     A, m = D[:, use].tocsr(), len(use)
@@ -87,6 +91,11 @@ def solve(c, D, start, box):
     r = linprog(np.concatenate([[1.0], np.zeros(m)]), A_ub=sp.hstack([-np.ones((len(c), 1)), A]).tocsr(), b_ub=-base, bounds=[(0, None)] + [(-box, box)] * m, method='highs')      # v >= 0: stripes (a still life of density 1/2) have the mean 0 for every Theta
     assert r.status == 0, r.message
     v, w = float(r.x[0]), -r.ineqlin.marginals
+    if room:                                                 # as much slack as there is, up to `room` a pattern
+        n = len(c)
+        s = linprog(np.concatenate([np.zeros(m), -np.ones(n)]), A_ub=sp.hstack([A, sp.eye(n)]).tocsr(), b_ub=v + 1e-9 - base, bounds=[(-box, box)] * m + [(0, room)] * n, method='highs')
+        if s.status == 0:
+            base = base + np.maximum(s.x[m:] - 1e-7, 0)
     q = linprog(np.concatenate([np.zeros(m), np.ones(m)]), A_ub=sp.vstack([sp.hstack([A, sp.csr_matrix((len(c), m))]), sp.hstack([sp.eye(m), -sp.eye(m)]), sp.hstack([-sp.eye(m), -sp.eye(m)])]).tocsr(),
                 b_ub=np.concatenate([v + 1e-7 - base, np.zeros(2 * m)]), bounds=[(-box, box)] * m + [(0, None)] * m, method='highs')
     t = start.copy()

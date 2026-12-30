@@ -50,6 +50,45 @@ def unpack(out, seed, sector):
     os.replace(f'{out}/p0.tmp.npz', f'{out}/p0.npz')
 
 
+def newest(d):
+    """the last round of the loop in the directory d that has its table and its point; None if there is none"""
+    if not os.path.isdir(d):
+        return None
+    return max((int(m.group(1)) for x in os.listdir(d) if (m := re.fullmatch(r'p(\d+)\.npz', x)) and os.path.exists(f'{d}/g{m.group(1)}.table.npz')), default=None)
+
+
+def adopt(out, d, sector):
+    """AFTER=ID/JOB: begin with the newest round of another unit (it may be running and delete old points meanwhile: then once more) in place of the seed; its files are copied, never changed.
+    False if that unit has solved no round yet"""
+    g = f'{out}/g0'
+    for _ in range(6):
+        r = newest(d)
+        if not r:                                            # no round, or only round 0, which is the seed's own
+            return False
+        try:
+            shutil.copyfile(f'{d}/p{r}.npz', f'{out}/p0.adopted'), shutil.copyfile(f'{d}/g{r}.table.npz', f'{out}/g0.table.adopted')
+            Z = np.load(f'{out}/p0.adopted')
+            key = Z['key']
+            break
+        except (FileNotFoundError, OSError, ValueError, KeyError) as e:
+            print(f'round {r} of {d}: {e}; once more', flush=True)
+            time.sleep(60)
+    else:
+        return False
+    for f in [x for x in os.listdir(out) if x.startswith('g0') and x != 'g0.table.adopted']:      # of a start that was cut off
+        os.remove(f'{out}/{f}')
+    os.replace(f'{out}/g0.table.adopted', g + '.table.npz')
+    MG.build(dict(np.load(g + '.table.npz')), MG.window_bits(sector), g + 'u', int(os.environ.get('LOG2CAP', '28')))
+    MG.prune(g + 'u', g)
+    for e in ('c', 'dst', 'key', 'deg', 'blk'):
+        os.remove(f'{g}u.{e}')
+    open(g + '.built', 'w').close()
+    assert np.array_equal(np.fromfile(g + '.key', dtype=np.uint64), key), 'the graph is not that of the point'
+    print(f'begins with round {r} of {d}: {int(np.fromfile(g + ".meta", dtype=np.int64)[1])} rows, eta {float(Z["eta"]):.7f} (dual {float(Z["dual"]):.7f})', flush=True)
+    os.replace(f'{out}/p0.adopted', f'{out}/p0.npz')
+    return True
+
+
 def put_table(out, table):
     """a table grown elsewhere (its `old` = the states of the seed's table, search/marked_represent.py) as round 1 of search/marked_loop.py: solved from the seed's point as it is, without the merge
     that a round begins with; later rounds go on as always"""
@@ -76,6 +115,8 @@ def grow(out, sector):
     before = float(open(f).read()) if os.path.exists(f) else 0.0
     last = lambda: max(int(m.group(1)) for x in os.listdir(out) if (m := re.fullmatch(r'p(\d+)\.npz', x)))      # noqa: E731
     r = last()
+    if (r or os.environ.get('AFTER')) and closed(f'{out}/p{r}.npz'):       # cut off after the last round, or the other unit had reached 0
+        return r
     while r < int(os.environ.get('ROUNDS', '200')):
         hours = before + (time.time() - clock) / 3600
         with open(f + '.tmp', 'w') as o:
@@ -138,7 +179,9 @@ def last_point(g, start, out, point):
 def main(out, seed, sector):
     os.makedirs(out, exist_ok=True)
     if not os.path.exists(f'{out}/p0.npz'):
-        unpack(out, seed, sector)
+        other = os.environ.get('AFTER')                      # beside the directory of this unit: RUNS/ID/JOB
+        if not other or not adopt(out, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(out))), other), sector):
+            unpack(out, seed, sector)
     if os.environ.get('TABLE'):
         put_table(out, os.environ['TABLE'])
     os.environ['PRUNE'] = '1'

@@ -1,0 +1,7 @@
+13:55:32 family '', 34960 classes, vertical periods [3, 4], eps 1e-05: 13448 patterns to begin with (2s)
+13:55:34   vertical period 3: HOLDS for this tie up to 1e-05 (32 sweeps, highest 4.055) (4s)
+13:55:35   vertical period 4: HOLDS for this tie up to 1e-05 (32 sweeps, highest 6.098) (4s)
+13:55:35 HOLDS for the vertical periods [3, 4], all lengths, one tie (4s)
+13:56:50 family '', 34960 classes, vertical periods [5], eps 1e-05: 13502 patterns to begin with (2s)
+13:58:14   vertical period 5: HOLDS for this tie up to 1e-05 (32 sweeps, highest 7.299) (86s)
+13:58:14 HOLDS for the vertical periods [5], all lengths, one tie (86s)

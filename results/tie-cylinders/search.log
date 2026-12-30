@@ -1,0 +1,7 @@
+14:04:44 family 'sym', 17676 classes, vertical periods [5, 3, 4], eps 0: 0 patterns to begin with (0s)
+14:05:11   vertical period 5: not settled after 32 sweeps (1062326806 states rising, highest 9.622); 8 new patterns of 1 cycles (28s)
+14:05:12 round 1: 8 patterns, v = 0.0000000, the tie moved by at most 0.1604 (28s)
+14:05:20   vertical period 5: HOLDS for this tie up to 0 (32 sweeps, highest 7.150) (36s)
+14:05:20   vertical period 3: HOLDS for this tie up to 0 (32 sweeps, highest 4.187) (37s)
+14:05:21   vertical period 4: HOLDS for this tie up to 0 (32 sweeps, highest 6.041) (37s)
+14:05:21 HOLDS for the vertical periods [3, 4, 5], all lengths, one tie (37s)

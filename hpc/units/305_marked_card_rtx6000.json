@@ -1,0 +1,56 @@
+{
+ "id": "marked-card-rtx6000",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-30, ROADMAP G.13) Does the whole path of the growth loop run on an RTX PRO 6000 Blackwell (96 GB)? No job of this project has run on that card: it needs another PyTorch than the image's (runs/torch-cu128) and the sm_120 code of bin/libmarked_rows.so. Small problem with a known answer: 53 660 windows from round 8 of the ladder's loop with the ties (18.0 M rows, 0.00016 / 0.00041). Expected: 0 after one or two rounds near 20.7 M rows, then integers and the independent check (HOLDS, density <= 1/2 on these windows, which is known since 2026-12-30). On the V100 about 15 minutes. A failure here is about the card or its software, and unit 306 should then not start.",
+ "params": {
+  "jobs": [
+   {
+    "key": "grow",
+    "depth": 1,
+    "retry": true,
+    "script": "marked_grow.py",
+    "args": [
+     "out:grow",
+     "runs/marked-card-check/seed.npz",
+     "results/strip-marked-nd90-exact/sector.npy"
+    ],
+    "env": {
+     "LOG2CAP": "25",
+     "OMP_NUM_THREADS": "8",
+     "TIME_WIDTH": "-5",
+     "TOL": "1e-5",
+     "TOL_LAST": "3e-6",
+     "GROW": "0.2",
+     "OMEGA_MIN": "1e-6",
+     "LOG_EVERY": "300",
+     "MAXROWS": "3e7",
+     "ETA_STOP": "5e-6",
+     "BOUND": "0.0001",
+     "CHECK_LOG2CAP": "26",
+     "STORE": "1",
+     "MERGE": "0.25",
+     "MOST": "0.1",
+     "HOURS": "1",
+     "ROWGEN": "1",
+     "STEPS": "3000 4000 5000",
+     "LOOKS": "0",
+     "THETA": "0.1",
+     "STEPS_LAST": "2000 3000 4000 4000",
+     "BOTH": "40",
+     "MOVES": "0.03 0.02 0.01",
+     "OVER": "0.08 0.12 0.2"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "gpu",
+  "gpu_partition": "gpu-rtx6000",
+  "gpu_gres": "gpu:rtx_pro_6000_blackwell",
+  "gpus": 1,
+  "cpus": 8,
+  "mem_gb": 40,
+  "hours": 1,
+  "torch": "{repo}/runs/torch-cu128"
+ }
+}
