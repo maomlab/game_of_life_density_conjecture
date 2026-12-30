@@ -3,6 +3,9 @@
 **Every configuration x of Life with x(r + n, c) = x(r, c) for all cells, n = 3, 4 or 5, oscillator or not, periodic along the strip or not, has long-time average density at most 1/2.**
 Checked in whole numbers by two programs that share no code; not in Lean. By symmetry the same holds for horizontal periods.
 
+**What of this is new.** For oscillators, periods 1 to 4 were already proved in Lean, for every time period (`oscillator_density_le_half_of_period_v1`–`v4`, `h1`–`h4`, `GolDensity/Cylinder.lean`, October 2026, other certificates), and periods 5, 6, 7 for time period 2. New here: period 5 for
+oscillators of every time period, periods 3 to 5 for configurations that are not oscillators, and that one tie does it for all three.
+
 Why: `tie345.npz` holds one function T of the 3 × 3 blocks of (x, F(x)), 2¹⁸ whole numbers over 2²⁰, unchanged by the eight symmetries and by the exchange of its two arguments. For n = 3, 4, 5 the mean of
 e = x + F(x) − 1 + T(x, F(x)) − T(F(x), F(F(x))) is at most 0 on every configuration of vertical period n. Summed over the generations the terms T cancel, so 2 · density − 1 ≤ O(1/time).
 That e is never above 0 on the mean is a question about longest paths over the columns of x, any number of them: potentials V on the states with V(target) ≥ V(source) + e for every step answer it.
