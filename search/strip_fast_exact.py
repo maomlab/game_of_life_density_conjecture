@@ -294,9 +294,10 @@ def main():
 class EdgeOperator(pdhg.SparseOperator):
     """The rows h[dst] - h[src] + s1 phi[p1] + s2 phi[p2] + (M f)[w] <= b in 64 bits from 21 bytes a row (2026-12-26), the same matrix as rows() gives (about 100 bytes a row as a sparse one).
     Columns h, phi, f; M: windows x f, a small integer csr matrix.
-    time = (i, j, one, n): n further columns at the end, of which a row adds number i and takes away number j where one is 1 (10 bytes more a row)."""
+    time = (i, j, one, n): n further columns at the end, of which a row adds number i and takes away number j where one is 1 (10 bytes more a row).
+    more = [(i, s), ...]: with time, further entries s (-1, 0, 1) in the column i of these."""
 
-    def __init__(self, src, dst, p1, s1, p2, s2, w, M, b, nh, nphi, device='cuda:0', time=None):
+    def __init__(self, src, dst, p1, s1, p2, s2, w, M, b, nh, nphi, device='cuda:0', time=None, more=()):
         torch = pdhg._torch()
         self.torch, self.dtype, self.dev0, self.devices = torch, torch.float64, device, [device]
         T = lambda x, t: torch.as_tensor(np.asarray(x), device=device).to(t)   # noqa: E731
@@ -311,6 +312,7 @@ class EdgeOperator(pdhg.SparseOperator):
         if time:
             one = T(time[2], torch.int8)
             self.cols += [(T(np.asarray(time[0]) + nh + nphi + self.nf, torch.int32), one, 1), (T(np.asarray(time[1]) + nh + nphi + self.nf, torch.int32), one, -1)]
+        self.cols += [(T(np.asarray(i) + nh + nphi + self.nf, torch.int32), T(s, torch.int8), 1) for i, s in more]
         self.w = T(w, torch.int32)
         M = M.tocoo()
         self.nw, self.mr, self.mc, self.mv = M.shape[0], T(M.row, torch.int64), T(M.col, torch.int64), T(M.data, torch.float64)

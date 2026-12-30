@@ -25,10 +25,13 @@ E, say = os.environ, MW.say
 
 
 def part(graph, state, out):
-    assert not MW.FOUR, 'the exact stage at the value 0 does not know the ties on four columns yet'
     T, F, pt = ML.load_table(graph), MW.Full(graph), MW.Point.load(state)
     pt.eta = 0.0
-    top, theta, e, s, d = MW.choose(F, pt, float(E.get('THETA', '0.005')), float(E.get('CARD', '12e9')), int(float(E.get('MAXROWS', '4.5e8'))), 0.05, int(E.get('SWEEPS', '60')))
+    cuts = None
+    if os.path.realpath(state) == os.path.realpath(out + '.next.npz'):       # `whole` found rows outside the last part violated: they join, and the last part stays
+        e = np.load(out + '.part.npz')['rows']
+        cuts = e, np.searchsorted(F.first, e, side='right') - 1, F.dst.numpy()[e].astype(np.int64) & 0x7FFFFFFF
+    top, theta, e, s, d = MW.choose(F, pt, float(E.get('THETA', '0.005')), float(E.get('CARD', '12e9')), int(float(E.get('MAXROWS', '4.5e8'))), 0.05, int(E.get('SWEEPS', '60')), cuts=cuts)
     ids = np.unique(s)
     num = np.zeros(F.nv, dtype=np.int32)
     num[ids] = np.arange(len(ids))
@@ -40,10 +43,11 @@ def part(graph, state, out):
     for f in ('tab', 'last', 'table.npz'):
         if not os.path.exists(f'{g}.{f}'):
             os.symlink(os.path.realpath(f'{graph}.{f}'), f'{g}.{f}')
-    op = ML.MarkedOp(ed, T, whole=True)
+    op = ML.MarkedOp(ed, T, tw=MW.FOUR, whole=True)
     reps, prep, _, pzero = op.full
     at = np.minimum(np.searchsorted(reps, prep), len(reps) - 1)
-    np.savez(g + '.npz', eta=0.0, h=pt.h[ids], key=ed['key'], phi=pt.phi.reshape(-1, 64), u=pt.u[op.cosets], cosets=op.cosets, theta=pt.theta[op.pairs], pairs=op.pairs, read=(reps[at] == prep) & ~pzero)
+    np.savez(g + '.npz', eta=0.0, h=pt.h[ids], key=ed['key'], phi=pt.phi.reshape(-1, 64), u=pt.u[op.cosets], cosets=op.cosets, theta=pt.theta[op.pairs], pairs=op.pairs, read=(reps[at] == prep) & ~pzero, rows=e,
+             **(dict(wide=pt.wide, wide_id=op.tid, wide_n=MW.FOUR) if MW.FOUR else {}))
     pt.save(out + '.point.npz')
     say(f'part: {len(ids)} vertices, {len(e)} rows with slack < {theta:.4f}; the largest violation at eta = 0 on all rows was {top:.2e}')
 
@@ -83,14 +87,7 @@ def integers(blk, pt, tab, D, Z=None, read=None, step=16):
 
 def four_integers(pt, D):
     """the ties on four columns over D: the values by the numbers of marked_lp.FourTies for csrc/marked_bf.c, and what search/marked_check.py reads: by cells, bit r + 3 i for row r of the column i"""
-    at, sg, ids = ML.FourTies.columns(MW.FOUR)
-    A = np.concatenate([np.rint(pt.wide * D).astype(np.int64), [0]])[np.where(sg, at, len(ids))] * sg
-    c, v = np.arange(1 << 24), lambda i: c >> i & 7         # noqa: E731
-    mir_at = v(12) | v(9) << 3 | v(6) << 6 | v(0) << 9 | (v(18) | v(15) << 3 | v(21) << 6 | v(3) << 9) << 12
-    c = np.arange(1 << 21)
-    psi_at = v(9) | v(6) << 3 | v(3) << 6 | v(0) << 9 | (v(15) | v(12) << 3 | v(18) << 6) << 12
-    p, m = np.flatnonzero(A[:1 << 21]), np.flatnonzero(A[1 << 21:])
-    return A, dict(psi_at=psi_at[p], psi=A[p], mir_at=mir_at[m], mir=A[(1 << 21) + m])
+    return ML.FourTies.integers(MW.FOUR, np.rint(pt.wide * D))
 
 
 def whole(graph, out):
@@ -104,7 +101,14 @@ def whole(graph, out):
     h = pt.h
     h[at] = -np.fromfile(out + '.sub.h', dtype=np.int64) / D
     pt.core[:] = core
-    a = [t.as_tensor(x, device=F.dev) for x in (h, PHI / D, G / D)]
+    ties, A, G4 = {}, None, None
+    if os.path.exists(out + '.four'):
+        os.remove(out + '.four')
+    if MW.FOUR:                                              # all their numbers come from the exact stage: it knows every column, read by the part or not
+        A, ties = ML.FourTies.integers(MW.FOUR, Z['wide'])
+        A.tofile(out + '.four')
+        G4 = np.concatenate([G, np.zeros(8, dtype=np.int64), A])
+    a = [t.as_tensor(x, device=F.dev) for x in (h, PHI / D, (G4 if MW.FOUR else G) / D)]
     n, big, left = F.settle(pt, *a, float(E.get('DROP', '0.02')), int(E.get('SWEEPS', '60')))
     top, cnt, *_ = F.near(*a, 1e-9, 0)
     say(f'in floating point: {n} sweeps, last rise {big:.1e}, {left} vertices still rising; largest violation {top:.2e}; rows with slack below ' + ', '.join(f'{c:g}: {x}' for c, x in zip(F.CUTS, cnt)))
@@ -116,17 +120,23 @@ def whole(graph, out):
     pairs, codes = np.arange(1 << 18), code
     use = np.unique(np.concatenate([ML.pair_class(*ML.planes(code)[:2]), ML.pair_class(ML.planes(code)[1], ML.planes(code)[0] ^ ML.planes(code)[2])]))
     N = F.N
-    if top > 1e-3 and not E.get('FORCE'):
+
+    def after():
         pt.h, pt.phi, pt.u, pt.theta = h, PHI / D, np.zeros(MW.NB), th / D
         pt.u[code] = fv / D
+        if MW.FOUR:
+            pt.wide = Z['wide'] / D
         pt.save(out + '.next.npz')
-        raise SystemExit(f'rows outside the part are violated; {out}.next.npz is the point to take the next part from')
+        return f'{out}.next.npz is the point to take the next part from'
+    if top > 1e-3 and not E.get('FORCE'):
+        raise SystemExit('rows outside the part are violated; ' + after())
+    A = G4 = None
     del F, G
     r = subprocess.run([MG.binary('marked_bf'), graph, out, E.get('MAXSW', '3000'), str(D)], stdout=subprocess.PIPE, text=True)
     say(f'eta = 0 / {D}: {r.stdout.strip()}')
     if r.returncode:
-        raise SystemExit('NO CERTIFICATE: a cycle of positive weight, or not settled')
-    np.savez(out + '.exact.tmp.npz', eta_num=0, D=D, PHI=PHI.reshape(-1, 64), codes=codes, F=fv, theta=th[use], pairs=pairs[use])
+        raise SystemExit('NO CERTIFICATE: a cycle of positive weight, or not settled; ' + after())
+    np.savez(out + '.exact.tmp.npz', eta_num=0, D=D, PHI=PHI.reshape(-1, 64), codes=codes, F=fv, theta=th[use], pairs=pairs[use], **ties)
     os.replace(out + '.exact.tmp.npz', out + '.exact.npz')
     say(f'EXACT eta = 0 / {D}: every one of {N} rows checked in integers')
 

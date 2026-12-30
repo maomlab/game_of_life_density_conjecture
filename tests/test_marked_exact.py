@@ -11,7 +11,7 @@ torch = pytest.importorskip('torch')
 from test_marked_strips import gpu, problem   # noqa: E402, F401
 
 
-def setup(problem, name, folder, full=None):   # noqa: F811
+def setup(problem, name, folder, full=None, tw=0):   # noqa: F811
     import marked_exact as ME
     import marked_graph as MG
     import marked_lp as ML
@@ -20,14 +20,14 @@ def setup(problem, name, folder, full=None):   # noqa: F811
     g = str(folder / 'g')
     MG.build(T, wl, g, 22)
     ed = MG.load(g)
-    op = ML.MarkedOp(ed, T, verbose=False)
+    op = ML.MarkedOp(ed, T, tw=tw, verbose=False)
     return g, ed, op, ME.Problem(op, ed, T)
 
 
 @gpu
-@pytest.mark.parametrize('name', ['words', 'sea', 'drop'])
-def test_rows_agree(problem, name, tmp_path):   # noqa: F811
-    g, ed, op, Q = setup(problem, name, tmp_path)
+@pytest.mark.parametrize('name,tw', [('words', 0), ('sea', 0), ('drop', 0), ('words', -5), ('drop', -4), ('drop', -6), ('sea', -5)])
+def test_rows_agree(problem, name, tw, tmp_path):   # noqa: F811
+    g, ed, op, Q = setup(problem, name, tmp_path, tw=tw)
     rng = np.random.default_rng(1)
     A, b = Q.rows(np.arange(op.N))
     # a point of the LP and the same point in the columns of the exact stage
@@ -37,7 +37,7 @@ def test_rows_agree(problem, name, tmp_path):   # noqa: F811
     reps, prep, psgn, pzero = op.full
     at = np.minimum(np.searchsorted(reps, prep), len(reps) - 1)
     phi = np.where((reps[at] == prep) & ~pzero, psgn * y[op.o_p:op.o_u][at], 0).reshape(-1, 64)
-    x = Q.from_point(dict(h=y[op.o_h:op.o_p], phi=phi, u=y[op.o_u:op.o_u + op.o_theta], theta=y[op.o_u + op.o_theta:op.o_t]))
+    x = Q.from_point(dict(h=y[op.o_h:op.o_p], phi=phi, u=y[op.o_u:op.o_u + op.o_theta], theta=y[op.o_u + op.o_theta:op.o_t], **(dict(wide=y[op.o_t:], wide_id=op.tid) if tw else {})))
     assert np.abs(A @ x - b - want).max() < 1e-4
     assert np.abs(Q.residuals(x).cpu().numpy() - want).max() < 1e-5
     # any point of the exact stage; the operator on all its columns, and its transpose

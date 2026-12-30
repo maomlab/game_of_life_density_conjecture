@@ -102,11 +102,28 @@ def last_solves(point):
     v, steps = max(float(Z['eta']), float(Z['dual'])), E.get('STEPS_LAST', '4000 4000 4000')
     if v <= float(E.get('ETA_STOP', '2e-6')):
         return [dict(TOL=E.get('TOL_LAST', '3e-6'), STEPS=steps)]
-    return [dict(TOL='1e-9', STEPS=steps, FIX_ETA=repr(v * (1 + float(x))), OMEGA_MIN=E.get('OMEGA_MIN_FIX', '2e-4')) for x in E.get('OVER', '0.04 0.07 0.12').split()]
+    room = float(E.get('ROOM', '1e-4'))                      # and at least that much, twice, three times: near 0 a share of the value is no room at all
+    return [dict(TOL='1e-9', STEPS=steps, FIX_ETA=repr(v + max(v * float(x), room * (k + 1))), OMEGA_MIN=E.get('OMEGA_MIN_FIX', '2e-4')) for k, x in enumerate(E.get('OVER', '0.04 0.07 0.12').split())]
+
+
+def solve_on(g, start, out):
+    """a value below NEAR0 at the end of the loop may be 0: solve on, longer and to a smaller tolerance, before anything else (unit 302, 2026-12-30: -0.0001, then 0.0001 after 12 000 iterations more)"""
+    Z, E, f = np.load(start), os.environ, f'{out}/on.point.npz'
+    if LOOP.closed(Z) or max(float(Z['eta']), float(Z['dual'])) > float(E.get('NEAR0', '3e-4')):
+        return start
+    if not os.path.exists(f):
+        MU.run('marked_rowgen.py', g, f, STATE=f'{out}/on.npz', WARM=start, WARM_GRAPH=g, TOL=E.get('TOL_LAST', '3e-6'), STEPS=E.get('STEPS_ON', '4000 5000 5000 5000 5000 5000'), LOOKS='0')
+    Z = np.load(f)
+    print(f'solved on: eta {float(Z["eta"]):.7f} (dual {float(Z["dual"]):.7f}, kkt {float(Z["kkt"]):.1e}), largest violation {float(Z["worst"]):.1e} on all rows', flush=True)
+    return f
 
 
 def last_point(g, start, out, point):
     """the attempts; a job that is cut off goes on with the one it was at"""
+    start = solve_on(g, start, out)
+    if LOOP.closed(np.load(start)) and os.path.exists(f'{out}/on.npz'):
+        shutil.copy(start, point + '.tmp')
+        return os.replace(point + '.tmp', point)
     for k, q in enumerate(last_solves(start)):
         f = f'{out}/point{k}.npz'
         if not os.path.exists(f):

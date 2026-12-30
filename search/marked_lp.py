@@ -298,6 +298,28 @@ class FourTies:
         cls.kept[tw] = at, sg, np.concatenate(ids)
         return cls.kept[tw]
 
+    @classmethod
+    def entries(cls, tw, blk, by, own, silent):
+        """what rows read, for arrays: blk (of the row's vertex), its byte, own (the mark of the middle cell of a, b, c): [(column, sign)], sign 0: nothing; the second one is taken away in the row"""
+        at, sg, _ = cls.columns(tw)
+        by, h = by.astype(np.int64), cls.history(blk.astype(np.int64))
+        hx, hy, c, mb = (h >> np.uint64(32)).astype(np.int64), (h & np.uint64(0xFFFFFFFF)).astype(np.int64), by & 63, by >> 6 & 1 | own.astype(np.int64) << 1 | by >> 7 << 2
+        p = [hx * 8 + (c & 7), hy * 8 + (c >> 3) + ((blk.astype(np.int64) >> 6 & 7 ^ mb) << 18), (1 << 21) + hx * 64 + c]
+        off = [silent] * 3
+        return [(at[q].astype(np.int32), np.where(o, 0, sg[q]).astype(np.int8)) for q, o in zip(p, off)]
+
+    @classmethod
+    def integers(cls, tw, num):
+        """integers for the columns: the values at all places for csrc/marked_bf.c, and what search/marked_check.py reads: by cells, bit r + 3 i for row r of the column i"""
+        at, sg, ids = cls.columns(tw)
+        A = np.concatenate([np.asarray(num, dtype=np.int64), [0]])[np.where(sg, at, len(ids))] * sg
+        c, v = np.arange(1 << 24), lambda i: c >> i & 7      # noqa: E731
+        mir_at = v(12) | v(9) << 3 | v(6) << 6 | v(0) << 9 | (v(18) | v(15) << 3 | v(21) << 6 | v(3) << 9) << 12
+        c = np.arange(1 << 21)
+        psi_at = v(9) | v(6) << 3 | v(3) << 6 | v(0) << 9 | (v(15) | v(12) << 3 | v(18) << 6) << 12
+        p, m = np.flatnonzero(A[:1 << 21]), np.flatnonzero(A[1 << 21:])
+        return A, dict(psi_at=psi_at[p], psi=A[p], mir_at=mir_at[m], mir=A[(1 << 21) + m])
+
 
 def wide_columns(T, key, w):
     """strip_time_words.columns for tables over 64 letters: x and y on the last w - 1 columns of every vertex."""

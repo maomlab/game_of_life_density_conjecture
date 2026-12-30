@@ -90,10 +90,34 @@ def finish(sector, g, p, x):
         return print('only the rows of the blocks in BLOCKS were solved: a floor for the whole programme, not a certificate for a set of windows', flush=True)
     if max(eta, dual) > float(os.environ.get('ETA_STOP', '5e-5')):
         return bound(sector, g, p, x)
-    if not os.path.exists(x + '.exact.npz') and os.environ.get('ROWGEN', '0') == '1' and os.path.exists(os.path.dirname(x) + '/last.npz'):
-        run('marked_work_exact.py', 'part', g, os.path.dirname(x) + '/last.npz', x)      # not all rows fit on the card: the exact stage on the nearly tight ones, then every row
-        run('marked_exact.py', x + '.part', x + '.part.npz', x + '.sub', WHOLE='1')
-        run('marked_work_exact.py', 'whole', g, '-', x)
+    state = [f for f in (f'{os.path.dirname(x)}/{n}.npz' for n in ('on', 'last0', 'last')) if os.path.exists(f)]     # of search/marked_grow.py: last_point; the newest
+    if not os.path.exists(x + '.exact.npz') and os.environ.get('ROWGEN', '0') == '1' and state:
+        # not all rows fit on the card: the exact stage on the nearly tight ones, then every row.  THETA is the solver's, here it means something else.  If it does not come out: the value as it is
+        try:
+            if os.path.exists(x + '.not0'):
+                sys.exit('the value 0 was tried')
+            state = max(state, key=os.path.getmtime)
+            for k in range(int(os.environ.get('PARTS', '6'))):                 # rows outside the part that end up violated join the next one
+                nxt = x + '.next.npz'
+                if os.path.exists(nxt):                      # of the last part, or of a job that was cut off
+                    state = nxt
+                run('marked_work_exact.py', 'part', g, state, x, THETA=os.environ.get('THETA_PART', '0.05'), MAXROWS=os.environ.get('MAXROWS_PART', '4.5e8'))
+                for f in (nxt, x + '.sub.phase2.npz'):       # the rows are other ones now
+                    if os.path.exists(f):
+                        os.remove(f)
+                run('marked_exact.py', x + '.part', x + '.part.npz', x + '.sub', WHOLE='1', THETA='100')
+                try:
+                    run('marked_work_exact.py', 'whole', g, '-', x, SWEEPS='200')
+                    break
+                except SystemExit:
+                    if not os.path.exists(nxt):
+                        raise
+            else:
+                sys.exit('rows outside the part stay violated')
+        except SystemExit as e:
+            print(f'not exactly 0: {e}', flush=True)
+            open(x + '.not0', 'w').close()
+            return bound(sector, g, p, x)
     if not os.path.exists(x + '.exact.npz'):
         run('marked_exact.py', g, p, x)
     if not os.path.exists(x + '.checked'):

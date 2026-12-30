@@ -3,6 +3,7 @@ import os
 import sys
 
 import numpy as np
+import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'search'))
@@ -109,6 +110,35 @@ def test_what_the_last_solves_are_asked(tmp_path, monkeypatch):
     asked.append(None)
     MW.last_point('g', p, str(tmp_path), str(tmp_path / 'c.npz'))
     assert len(asked) == 2 and float(asked[1]['FIX_ETA']) == v[1]
+
+
+def test_a_value_near_0_is_solved_on_first(tmp_path, monkeypatch):
+    """unit 302 (2026-12-30) ended its loop at 0.0001 / 0.00004 with rows violated by 0.03: before a bound is asked for, the solve goes on; near 0 the room above the value is not a share of it"""
+    import marked_grow as MW
+    for f in ('ETA_STOP', 'OVER', 'STEPS_LAST', 'STEPS_ON', 'TOL_LAST', 'OMEGA_MIN_FIX', 'NEAR0', 'ROOM', 'KKT_STOP', 'WORST_STOP'):
+        monkeypatch.delenv(f, raising=False)
+    p, asked, after = str(tmp_path / 'p.npz'), [], []
+
+    def run(prog, g, f, **env):
+        asked.append(env)
+        np.savez(env['STATE'], n=len(asked))
+        np.savez(f, n=len(asked), **(after.pop(0) if after else dict(worst=1e-9)))
+    monkeypatch.setattr(MW.MU, 'run', run)
+    np.savez(p, eta=1.26e-4, dual=4e-5, kkt=1e-4, worst=3e-2)
+    after.append(dict(eta=1e-7, dual=-1e-7, kkt=3e-6, worst=1e-4))
+    MW.last_point('g', p, str(tmp_path), str(tmp_path / 'a.npz'))
+    assert len(asked) == 1 and 'FIX_ETA' not in asked[0] and int(np.load(tmp_path / 'a.npz')['n']) == 1       # it was 0
+    for f in ('on.npz', 'on.point.npz'):
+        os.remove(tmp_path / f)
+    asked.clear()
+    after.append(dict(eta=1e-4, dual=9e-5, kkt=3e-6, worst=1e-4))
+    MW.last_point('g', p, str(tmp_path), str(tmp_path / 'b.npz'))
+    assert len(asked) == 2 and float(asked[1]['FIX_ETA']) == pytest.approx(2e-4) and asked[1]['WARM'].endswith('on.point.npz')
+    # a job that was cut off after the first of the two does not make it again
+    asked.clear()
+    os.remove(tmp_path / 'point0.npz') if os.path.exists(tmp_path / 'point0.npz') else None
+    MW.last_point('g', p, str(tmp_path), str(tmp_path / 'c.npz'))
+    assert len(asked) == 1 and 'FIX_ETA' in asked[0]
 
 
 def test_a_table_grown_elsewhere_is_round_one(tmp_path, monkeypatch):
