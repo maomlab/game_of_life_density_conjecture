@@ -8,7 +8,8 @@ about 0.76 % of the value for 1 % more rows (loop of 2026-12-28), so PRICE = 0.4
 The solved point goes along: the multipliers of merged rows are added up (exact: every constraint of the merged programme on the multipliers is a sum of old ones), h is the smallest over
 the merged vertices (every row stays satisfied as far as the members' phi agree), u and Theta do not know the table.
 
-usage: marked_coarsen.py GRAPH POINT.npz SECTOR.npy|all NEW_GRAPH NEW_POINT.npz      env PRICE (0.4), MOST (no potential moves further than this; none), PASSES (3), LOG2CAP      (GRAPH.table.npz is the table)"""
+usage: marked_coarsen.py GRAPH POINT.npz SECTOR.npy|all NEW_GRAPH NEW_POINT.npz      env PRICE (0.4), MOST (no potential moves further than this; none), PASSES (3), LOG2CAP      (GRAPH.table.npz is the table)
+SHARE=0.15: instead of PRICE, one pass over the families whose potentials differ least for the rows they free, until about this share of the rows is gone (for tables of value 0, search/marked_shrink.py)"""
 import os
 import subprocess
 import sys
@@ -103,6 +104,22 @@ def merge(T, m, phi, rows, value, price, rounds, most=np.inf):
     return T, phi, at
 
 
+def price_of(T, m, phi, rows, share, most=np.inf):
+    """the price times value at which one pass of merge frees about this share of the rows"""
+    sv, f, total = MG.flip_map(T['tab'].astype(np.int64)), families(T), rows.sum() / 2
+    n, (_, I, far) = np.bincount(f), means(f, m, phi)
+    top = np.zeros(len(n))
+    np.maximum.at(top, f, rows)
+    free = (np.bincount(f, rows, len(n)) - top) / total
+    img = np.zeros(len(n), dtype=np.int64)
+    img[f[sv]] = f
+    ok = np.flatnonzero((n > 1) & (far <= most) & (far[img] <= most) & (free > 0))
+    cost = np.maximum(I[ok], I[img[ok]]) / np.minimum(free[ok], np.maximum(free[img[ok]], 1e-300))
+    o = np.argsort(cost, kind='stable')
+    k = min(int(np.searchsorted(np.cumsum(free[ok][o]), share)), len(o) - 1)
+    return float(cost[o[k]]) * (1 + 1e-9) + 1e-300
+
+
 def carry(od, Z, ed, phi, at):
     """the point on the merged graph"""
     im, up, fl = ML.old_vertices(ed['key'], od['key'], at)
@@ -145,8 +162,14 @@ def main():
     sv, deg = MG.flip_map(T['tab'].astype(np.int64)), od['deg'].astype(np.float64)
     rows = np.bincount(k, deg, K) + np.bincount(q, deg, K)
     m = masses(graph, MG.multipliers(Z), K, sv)
-    T, phi, at = merge(T, m, Z['phi'].astype(np.float64), (rows + rows[sv]) / 2, max(float(Z['eta']), float(Z['dual']), 0.0), float(os.environ.get('PRICE', '0.4')), int(os.environ.get('PASSES', '3')),
-                       float(os.environ.get('MOST', 'inf')))
+    phi, rows, most = Z['phi'].astype(np.float64), (rows + rows[sv]) / 2, float(os.environ.get('MOST', 'inf'))
+    if 'SHARE' in os.environ:
+        w = (T['tab'] >= 0) * rows[:, None]                    # at value 0 the multipliers sit on few states: half of the weight goes to the rows, or all other families would cost nothing
+        m = (m + w / w.sum()) / 2
+        value, price, passes = price_of(T, m, phi, rows, float(os.environ['SHARE']), most), 1.0, 1
+    else:
+        value, price, passes = max(float(Z['eta']), float(Z['dual']), 0.0), float(os.environ.get('PRICE', '0.4')), int(os.environ.get('PASSES', '3'))
+    T, phi, at = merge(T, m, phi, rows, value, price, passes, most)
     del k, q, deg, m
     MG.save(T, new + '.table.npz')
     MG.build(T, MG.window_bits(sector), new + 'u', int(os.environ.get('LOG2CAP', '28')))
