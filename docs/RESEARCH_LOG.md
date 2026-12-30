@@ -5881,3 +5881,5 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   - `search/marked_sum.py`: the union of the graphs of J tables with one more index a row, the row of the coarse graph below it. Coarse 1 283 103 rows, 0.0243171. Joint table 3 956 482 rows: 0.0181810 / 0.0181877 (KKT 1.6·10⁻⁴). Every second split, 2 466 475 rows: 0.0195298 / 0.0195310. Sum of the two halves, 4 958 285 rows: 0.0195064 / 0.0194993
     (KKT 6.8·10⁻⁶). The other half alone was not solved.
   - Forecast from the approach to 0 (rows at 0 over rows at a given value): 20.7 / 11.6 M from 0.0022 to 0.0024, 103 / 55.9 M from 0.0013 to 0.0020, 417 / 245 M from 0.0008.
+- **12:27: unit `298` finished: `StripRegular.oscillator_density_Osc6`, density ≤ 0.502217874 for every oscillator, in Lean** (2 121 modules, 201 core-hours over units `297`, `298a`-`h`, `298`; peak 28.8 GB; axioms propext, Classical.choice, Quot.sound; `results/lean-all-Osc6`).
+  619 715 189 letters, so 1.1 to 1.2 ms a letter with everything.

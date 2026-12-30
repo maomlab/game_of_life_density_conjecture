@@ -1,0 +1,2 @@
+'StripRegular.Osc6_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StripRegular.oscillator_density_Osc6' depends on axioms: [propext, Classical.choice, Quot.sound]
