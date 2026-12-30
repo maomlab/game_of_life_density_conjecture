@@ -1180,10 +1180,11 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
     # (2026-12-29) a slice without `pre`: the library modules under the blocks are not in the shared folder (copy_back takes the listed modules only), and the first `jobs` lake
     # processes would all build them at once and read each other's half-written files (units 298a-d: 19 blocks failed like that).  So they are built once before the pool starts.
     todo = [m for m in params.get("blocks", []) if m not in rec]
-    if params.get("_shared") and not params.get("pre") and len(todo) > 1 and int(params.get("jobs", 8)) > 1:
+    shared = [m for m in params.get("_shared", []) if root == home or (root / (m.replace(".", "/") + ".lean")).exists()]       # the local copy has only what the blocks import
+    if shared and not params.get("pre") and len(todo) > 1 and int(params.get("jobs", 8)) > 1:
         t0 = time.time()
         with open(logs / "shared.log", "w") as fh:
-            r = subprocess.run([lake, "build", *params["_shared"]], cwd=root, env=env, stdout=fh, stderr=subprocess.STDOUT)
+            r = subprocess.run([lake, "build", *shared], cwd=root, env=env, stdout=fh, stderr=subprocess.STDOUT)
         log(f"modules under the blocks: {'ok' if r.returncode == 0 else 'FAILED, see lake/shared.log; the blocks try themselves'}, {time.time() - t0:.0f} s")
     pool(params.get("blocks", []), int(params.get("jobs", 8)), "blocks")
     blocks_ok = all(rec.get(m, {}).get("ok") for m in params.get("blocks", []))
