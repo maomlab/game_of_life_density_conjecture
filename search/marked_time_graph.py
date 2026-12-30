@@ -4,7 +4,8 @@ A row that reads says h_w - h_v + Phi + chi + W + f_B + Theta_X - Theta_Y <= eta
 eight images of a block, f and Theta exist iff L_O + Theta_X - Theta_Y <= eta for every orbit O, L_O the mean of M over the eight images: a potential on the graph of the pair classes, so
     the least eta is the largest mean of L over the directed cycles of that graph.
 By turns with the spatial step (h free, all else fixed: the largest cycle mean of the strip graph) this is a descent in two blocks; it may stop above the optimum.
-usage: marked_time_graph.py GRAPH POINT.npz ROUNDS        all in main memory, numpy: for graphs up to some 10^7 rows"""
+usage: marked_time_graph.py GRAPH POINT.npz ROUNDS        all in main memory, for graphs up to some 10^8 rows; build bin/liblongest.so (csrc/longest.c)"""
+import ctypes
 import os
 import sys
 import time
@@ -48,27 +49,25 @@ def read(g, p):
     return ed, T, Z, v, dst, ~sil, code, w
 
 
-def cycle_mean(n, src, dst, w, reads, lo, hi, first, tol=2e-6, most=3000):
-    """the least eta (within tol) with h[dst] + w - eta * reads <= h[src], rows sorted by src (first: where each source begins), and h"""
-    best, h = None, np.zeros(n)
-    while hi - lo > tol or best is None:
-        eta = hi if best is None else (lo + hi) / 2
-        c, x, ok = w - eta * reads, (h if best is None else best).copy(), False
-        for k in range(most):
-            new = np.maximum(x, np.maximum.reduceat(x[dst] + c, first))
-            d = float((new - x).max())
-            x = new
-            if d < 1e-10:
-                ok = True
-                break
-            if x.max() > 60:
-                break
-        if ok:
-            hi, best = eta, x - x.min()
-        elif best is None:
-            hi = hi + 2 * max(hi - lo, 1e-3)
-        else:
-            lo = eta
+def cycle_mean(n, dst, w, reads, lo, hi, first, h=None, tol=2e-6, most=int(os.environ.get('MOST_SWEEPS', '1500'))):
+    """the least eta (within tol) with h[dst] + w - eta * reads <= h[source] on all rows (sorted by source), and h.  A trial that has not settled after `most` sweeps counts as not possible: the answer is
+    an upper bound of the largest cycle mean, and the h that comes with it is good"""
+    lib = ctypes.CDLL(os.path.join(ROOT, 'bin', 'liblongest.so'))
+    lib.longest.restype = ctypes.c_int64
+    p = lambda a: ctypes.c_void_p(a.ctypes.data)     # noqa: E731
+    first, dst = np.append(first, len(w)).astype(np.int64), dst.astype(np.int32)
+
+    def tried(eta, x):
+        x, c = np.array(x, dtype=np.float64), np.ascontiguousarray(w - eta * reads)
+        k = lib.longest(ctypes.c_int64(n), p(first), p(dst), p(c), p(x), ctypes.c_int64(most), ctypes.c_double(1e-11), ctypes.c_double(100.0))
+        return x - x.min() if k > 0 else None
+    h = np.zeros(n) if h is None else h
+    while (best := tried(hi, h)) is None:
+        lo, hi = hi, hi + 2 * max(hi - lo, 1e-3)
+    while hi - lo > tol:
+        eta = (lo + hi) / 2
+        x = tried(eta, best)
+        lo, hi, best = (eta, hi, best) if x is None else (lo, eta, x)
     return hi, best
 
 
@@ -105,7 +104,7 @@ def main(g, p, rounds):
         res = h[dst] - h[v] + ww
         if r == 0:
             say(f'  as it is: largest residual of a row that reads {res[rd].max():.6f}, of a silent one {res[~rd].max():.1e}')
-        eta, h = cycle_mean(len(h), v, dst, ww, reads, float(Z['dual']) - 1e-3, float(Z['dual']) + 1e-3, first)
+        eta, h = cycle_mean(len(h), dst, ww, reads, (float(Z['dual']) if r == 0 else eta) - 1e-3, (float(Z['dual']) + 1e-3) if r == 0 else eta + 1e-9, first, h)
         say(f'round {r}: h free: {eta:.7f}')
         if r == rounds:
             break
@@ -120,7 +119,7 @@ def main(g, p, rounds):
         o = np.argsort(xs, kind='stable')
         xs, ys, l = xs[o], ys[o], l[o]
         st = np.flatnonzero(np.r_[True, xs[1:] != xs[:-1]])
-        e2, H = cycle_mean(len(nodes), xs, ys, l, np.ones(len(l)), eta - 0.02, eta, st)      # H[Y] + L - eta <= H[X]: Theta = -H
+        e2, H = cycle_mean(len(nodes), ys, l, np.ones(len(l)), eta - 0.01, eta + 1e-9, st)      # H[Y] + L - eta <= H[X]: Theta = -H
         th = -H
         f = L - M
         assert abs(f[pos].mean(axis=0)).max() < 1e-9
