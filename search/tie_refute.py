@@ -4,7 +4,7 @@ search/tie_real.py finds weights in floating point.  Here, with a Life rule and 
 features of (x, F(x)) minus those of (F(x), F(F(x))).  If w_p >= 0, sum w_p = 1 and sum w_p d_p = 0, then for EVERY Theta of the family some p has mean of e >= sum w_p c_p.  The weights are solved for
 exactly from the supporting patterns.
 
-usage: tie_refute.py TIE DIR OUT.json   from DIR/lib.npz, DIR/dual.npz        tie_refute.py check OUT.json   (python3 alone)"""
+usage: tie_refute.py TIE DIR OUT.json   from DIR/lib.npz, DIR/dual.npz        tie_refute.py cut DIR/refuted.json OUT.json   from search/tie_cut.py        tie_refute.py check OUT.json   (python3 alone)"""
 import json
 import sys
 from collections import Counter
@@ -67,6 +67,14 @@ def check(J):
 def main():
     if sys.argv[1] == 'check':
         return [check(json.load(open(f))) for f in sys.argv[2:]]
+    if sys.argv[1] == 'cut':                                  # search/tie_cut.py: patterns 'R C shift bits' on tori that close with a shift, written out on plain ones
+        tie, pats = 'x', []
+        for q in json.load(open(sys.argv[2]))['src']:
+            R, C, sh, bits = q.split()
+            R, C, sh = int(R), int(C), int(sh)
+            n = next(k for k in range(1, C + 1) if k * sh % C == 0)
+            pats.append([[int(bits[r % R * C + (c + sh * (r // R)) % C]) for c in range(C)] for r in range(n * R)])
+        return finish(tie, pats, sys.argv[3])
     import numpy as np
     tie, D, out = sys.argv[1:4]
     Z, w = np.load(f'{D}/lib.npz'), np.load(f'{D}/dual.npz')['w']
@@ -76,6 +84,10 @@ def main():
         X += [(R, C, b) for b in Z[f]]
     assert len(X) == len(w)
     pats = [np.unpackbits(X[i][2], count=X[i][0] * X[i][1]).reshape(X[i][0], X[i][1]).tolist() for i in np.flatnonzero(w > 1e-9)]
+    finish(tie, pats, out)
+
+
+def finish(tie, pats, out):
     rows = [row(x, tie) for x in pats]
     q = weights(rows)
     v = sum(a * c for a, (c, _) in zip(q, rows))

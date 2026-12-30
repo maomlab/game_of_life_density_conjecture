@@ -7,5 +7,9 @@ patterns has a mean of at least Σ w·c. This says nothing against ties with mor
 | family | Θ depends on | result |
 |---|---|---|
 | `cells` | the centre cell in x and in F(x) | **refuted**: 4 patterns on 9 × 9, 12 × 12 and 9 × 14, mean ≥ 34/789 = 0.0431 for every Θ (`cells.json`) |
+| `x` | the centre cell and the number of its live neighbours in x: 18 numbers | **refuted**, barely: 14 patterns on 4 × 5 to 10 × 12 (some on tori that close with a shift, written out on plain ones), mean ≥ 3/16153 = 0.00019 for every Θ (`x.json`) |
 
-Found by `search/tie_real.py` (annealing on a GPU and an LP by turns), made exact and checked by `search/tie_refute.py`, in rational numbers with its own Life rule: `python3 search/tie_refute.py check results/tie-families/cells.json`.
+Found by `search/tie_real.py` (annealing on a GPU and an LP by turns), made exact and checked by `search/tie_refute.py`, in rational numbers with its own Life rule: `python3 search/tie_refute.py check results/tie-families/*.json`.
+
+The family `x` survived eight rounds of annealing on tori up to 14 × 14. It fell to an LP by turns with **every** configuration on 100 small tori (`csrc/tie_small.c`, up to 30 cells) and annealing (`search/tie_cut.py`, log in `x.log`):
+18 corrections from the small tori, then 472 new patterns on 10 × 10. Annealing alone is a weak test of a tie.
