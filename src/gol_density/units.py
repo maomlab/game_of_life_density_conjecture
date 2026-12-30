@@ -1136,6 +1136,8 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
         p.returncode = os.waitstatus_to_exitcode(status)
         if root != home and p.returncode == 0:
             copy_back(mod)
+        if p.returncode:                                     # the next try writes a new log: keep this one
+            shutil.copy2(logs / f"{mod}.log", logs / f"{mod}.failed-{int(time.time())}.log")
         return {"module": mod, "ok": p.returncode == 0, "seconds": round(time.time() - t0),
                 "peak_gb": round(ru.ru_maxrss * mult / 1e9, 1)}
 
@@ -1147,9 +1149,17 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
     def time_left():
         return deadline - time.time() if deadline else float("inf")
 
-    def pool(mods, jobs, what):
+    def pool(mods, jobs, what, again=True):
+        """again (2026-12-30): what failed is tried once more at the end.  The first job of unit 303 lost 21 of its first 22 data shards in 18 s, and its other three hours with them; the next job built all of them."""
         todo = [m for m in mods if m not in rec]
         log(f"{len(mods) - len(todo)} {what} built earlier, {len(todo)} to build, {jobs} at a time")
+        run_pool(todo, jobs)
+        bad = [m for m in todo if m in rec and not rec[m]["ok"]]
+        if bad and again:
+            log(f"{len(bad)} {what} failed; once more")
+            run_pool(bad, jobs)
+
+    def run_pool(todo, jobs):
         with cf.ThreadPoolExecutor(max_workers=jobs) as ex:
             futs = set()
             it = iter(todo)
@@ -1168,6 +1178,18 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
     # (2026-12-11) data shards of a sharded export (search/strip_lean_export3.py) are independent:
     # built in parallel, shard_jobs at a time, before the modules of `pre`
     if params.get("shards"):
+        import re
+        under = set()                        # (2026-12-30) what the shards import, by one lake process before twenty start at once in a new copy
+        for m in params["shards"]:
+            f = root / (m.replace(".", "/") + ".lean")
+            if m not in rec and f.exists():
+                with open(f) as fh:
+                    under |= set(re.findall(r"^import (GolDensity\.\S+)", fh.read(4000), re.M))
+        if under:
+            t0 = time.time()
+            with open(logs / "under_shards.log", "w") as fh:
+                r = subprocess.run([lake, "build", *sorted(under)], cwd=root, env=env, stdout=fh, stderr=subprocess.STDOUT)
+            log(f"modules under the shards: {'ok' if r.returncode == 0 else 'FAILED, see lake/under_shards.log'}, {time.time() - t0:.0f} s")
         pool(params["shards"], int(params.get("shard_jobs", params.get("jobs", 8))), "data shards")
         bad = [m for m in params["shards"] if not rec.get(m, {}).get("ok")]
         if bad:

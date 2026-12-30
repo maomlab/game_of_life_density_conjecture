@@ -71,3 +71,21 @@ def test_a_resumed_job_builds_the_modules_under_its_blocks_once_and_first(tmp_pa
     (tmp_path / "built.txt").unlink()
     assert U.unit_lean_blocks(p, tmp_path, lambda m: None)["all_ok"]                       # a first job: `pre` once, not twice
     assert built()[0] == "GolDensity.P" and sorted(built()[1:]) == blocks
+
+
+def test_a_failed_module_is_tried_once_more_and_the_shards_wait_for_what_they_import(tmp_path, monkeypatch):
+    """The first job of unit 303 (2026-12-30): 21 data shards failed when 20 lake processes started at once in a new copy."""
+    built = fake_lake(tmp_path, monkeypatch)
+    lake = tmp_path / "bin" / "lake"
+    lake.write_text(f"#!/bin/bash\necho \"$2\" >> {tmp_path}/built.txt\n[ $2 = GolDensity.X1 ] && [ $(grep -c '^GolDensity.X1$' {tmp_path}/built.txt) = 1 ] && {{ echo first; exit 1; }}\n[ $2 = GolDensity.X2 ] && exit 1\nexit 0\n")
+    (tmp_path / "GolDensity").mkdir()
+    for i in range(4):
+        (tmp_path / "GolDensity" / f"X{i}.lean").write_text("import GolDensity.Under\n\nnamespace X\n")
+    monkeypatch.setattr(U, "_repo_root", lambda params: tmp_path)
+    r = U.unit_lean_blocks(dict(shards=[f"GolDensity.X{i}" for i in range(4)], blocks=["GolDensity.B"], jobs=4), tmp_path, lambda m: None)
+    b = built()
+    assert b[0] == "GolDensity.Under" and b.count("GolDensity.Under") == 1
+    assert [b.count(f"GolDensity.X{i}") for i in range(4)] == [1, 2, 2, 1]                   # not a third time
+    ok = {m["module"]: m["ok"] for m in r["modules"]}
+    assert ok["GolDensity.X1"] and not ok["GolDensity.X2"] and r["failed"] == "GolDensity.X2" and "GolDensity.B" not in b
+    assert len(list((tmp_path / "lake").glob("GolDensity.X1.failed-*.log"))) == 1            # the reason is kept
