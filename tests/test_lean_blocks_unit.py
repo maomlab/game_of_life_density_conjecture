@@ -42,3 +42,17 @@ def test_resubmission_skips_finished_blocks(tmp_path, monkeypatch):
     done = [{"module": f"GolDensity.X{i}", "ok": True, "seconds": 1, "peak_gb": 1.0} for i in range(7)]
     r = U.unit_lean_blocks({**p, "_previous": {"modules": done}}, tmp_path, lambda m: None)
     assert r["all_ok"] and sorted(built()) == sorted(f"GolDensity.X{i}" for i in range(7, 12))
+
+
+def test_a_slice_builds_the_modules_under_its_blocks_once_and_first(tmp_path, monkeypatch):
+    """298a-d (2026-12-29): twenty lake processes built the same library modules at once, and blocks failed."""
+    built = fake_lake(tmp_path, monkeypatch)
+    blocks = [f"GolDensity.X{i}" for i in range(9)]
+    (tmp_path / "m.json").write_text(json.dumps({"pre": ["GolDensity.P"], "blocks": blocks}))
+    monkeypatch.setattr(U, "_repo_root", lambda params: tmp_path)
+    p = dict(manifest="m.json", omit=["pre"], jobs=4)
+    r = U.unit_lean_blocks(p, tmp_path, lambda m: None)
+    assert r["all_ok"] and built()[0] == "GolDensity.P" and sorted(built()[1:]) == blocks
+    assert [m["module"] for m in r["modules"] if m["module"] not in blocks] == []          # not one of the slice's own results
+    n = len(built())
+    assert U.unit_lean_blocks({**p, "_previous": r}, tmp_path, lambda m: None)["all_ok"] and len(built()) == n      # nothing left, nothing built

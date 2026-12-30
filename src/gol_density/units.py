@@ -1092,7 +1092,7 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
     root = _repo_root(params)
     if params.get("manifest"):              # (2026-12-11) module lists written by a strip-lean-export unit
         man = json.loads((root / params["manifest"]).read_text())
-        params = {**{k: man[k] for k in ("shards", "pre", "blocks", "tops", "axioms") if k in man}, **params}
+        params = {**{k: man[k] for k in ("shards", "pre", "blocks", "tops", "axioms") if k in man}, "_shared": man.get("pre", []), **params}
         for k in params.get("omit", []):    # e.g. omit ["tops"] in a job that builds a slice of the blocks
             params.pop(k, None)
     if params.get("blocks_slice"):          # [i, n]: every n-th block from the i-th, for parallel jobs
@@ -1177,6 +1177,14 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
             note(build(mod))
             if not rec[mod]["ok"]:
                 return {"modules": list(rec.values()), "all_ok": False, "failed": mod}
+    # (2026-12-29) a slice without `pre`: the library modules under the blocks are not in the shared folder (copy_back takes the listed modules only), and the first `jobs` lake
+    # processes would all build them at once and read each other's half-written files (units 298a-d: 19 blocks failed like that).  So they are built once before the pool starts.
+    todo = [m for m in params.get("blocks", []) if m not in rec]
+    if params.get("_shared") and not params.get("pre") and len(todo) > 1 and int(params.get("jobs", 8)) > 1:
+        t0 = time.time()
+        with open(logs / "shared.log", "w") as fh:
+            r = subprocess.run([lake, "build", *params["_shared"]], cwd=root, env=env, stdout=fh, stderr=subprocess.STDOUT)
+        log(f"modules under the blocks: {'ok' if r.returncode == 0 else 'FAILED, see lake/shared.log; the blocks try themselves'}, {time.time() - t0:.0f} s")
     pool(params.get("blocks", []), int(params.get("jobs", 8)), "blocks")
     blocks_ok = all(rec.get(m, {}).get("ok") for m in params.get("blocks", []))
     out = {"modules": list(rec.values()), "blocks_ok": blocks_ok}
