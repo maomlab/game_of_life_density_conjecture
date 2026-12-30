@@ -5766,3 +5766,10 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - **Θ(centre, live neighbours) of one generation, 18 numbers: refuted exactly**, mean ≥ 3/16153 for every choice, by 14 real patterns (`results/tie-families/x.json`, `search/tie_refute.py check`). Annealing on tori up to 14 × 14 had not found it in eight rounds;
   complete enumeration on 68 small tori (some closing with a shift) by turns with the LP did, together with one annealing on 10 × 10. On the way: patterns on tori with a shift were first written out with the wrong sign, and the exact checker refused them.
 - R1 of [PC] (f and Θ anew by the largest cycle mean of the time graph, by turns with h): 0.003417 to 0.003382 on one table and 0.00369 to 0.00318 on another, and no further in four more steps, where the solver has a third to two thirds to gain. Not a stage of the solver.
+
+### 21:37: the comparison made fair; the full tie passes every configuration on small tori
+
+- The last tables of both loops on 53 660 windows, solved to KKT 3·10⁻⁶: 0 at 20 678 926 rows with the ties (largest violation 1.3·10⁻⁵) and at 21 770 144 without (3.9·10⁻⁶). With the ties at 18 030 675 rows: 0.00003 / −0.0003 after 40 000 iterations, not
+  decided. The ties do not change the closing size by more than some percent. H.3 (a further mirror tie) is put back.
+- `search/tie_cut_all.py`, complete enumeration on all tori R × C with 9 to 28 cells, R, C from 3 to 10 and every shift: the Θ of the programme (from the tie of A.5) needed one correction (largest mean 0.0009, Θ moved by at most 0.009), then no configuration beats it; annealing on
+  10 × 10 and 12 × 12 finds nothing either. A function of one 3 × 3 block of x (102 classes) also passes, after 21 corrections. This is evidence, not proof, that the value with unlimited memory is 0.
