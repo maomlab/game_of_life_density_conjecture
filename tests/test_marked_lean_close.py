@@ -70,3 +70,43 @@ def test_no_positive_cycle_with_the_weights(problem, tmp_path):   # noqa: F811
         np.maximum.at(h, src, (block >= 0) * gone[block] + h[dst])
     assert h.max() > 1000
     del bits, steps
+
+
+def test_the_weights_go_on_top_of_the_certificate():
+    """Certificates at 0 on 70 074 windows (2026-12-30): f is not 0 on some of the pruned blocks."""
+    import marked_check as MC
+    import marked_lean_close as LC
+    images = lambda b: np.unique(np.stack([LC.act(q, np.atleast_1d(b)) for q in MC.D4]).ravel())   # noqa: E731
+    one, two = 0b000010001 | 0b010000100 << 9 | 0b110000001 << 18, 0b000000111 | 0b001000100 << 9 | 0b010000010 << 18
+    a, b = images(one), images(two)
+    assert len(a) == len(b) == 8 and not np.isin(a, b).any()
+    win = np.zeros(1 << 18, dtype=bool)
+    for c in (a, b):
+        win[c & 0x3FFFF] = win[c >> 9] = True
+
+    def code(c):
+        """the certificate's number of a block, the inverse of block_of"""
+        o = np.zeros_like(c)
+        for i in range(3):
+            x, y, z = (c >> 3 * i) & 7, (c >> 9 + 3 * i) & 7, (c >> 18 + 3 * i) & 7
+            o |= (x | y << 3) << (9 + 6 * (2 - i)) | (x ^ z) << (3 * (2 - i))
+        return o
+    assert (MC.block_of(code(a)) == a).all()
+
+    def f_of(orbit, k):
+        """k and -k on two pairs of an orbit, the same on a block and its flip"""
+        f = np.zeros(8, dtype=np.int64)
+        p = np.searchsorted(orbit, LC.act(MC.FLIP, orbit))
+        i = 0
+        j = [n for n in range(8) if n not in (i, p[i])][0]
+        f[[i, p[i]]], f[[j, p[j]]] = k, -k
+        assert f.sum() == 0 and (f[p] == f).all()
+        return f
+    fa, fb, more = f_of(a, 5), f_of(b, 7), f_of(a, 1000)
+    Z = dict(codes=code(np.concatenate([a, b])), F=np.concatenate([fa, fb]), theta=np.zeros(1, dtype=np.int64), pairs=np.zeros(1, dtype=np.int64))
+    w0, *_ = MC.weights(win, Z, 1, 0, 1)
+    w1, *_ = MC.weights(win, dict(Z, more=a, more_f=more), 1, 0, 1)
+    assert (w1[a] - w0[a] == more).all() and (w1[b] == w0[b]).all()
+    d = w1 - w0
+    d[a] = 0
+    assert not d.any()

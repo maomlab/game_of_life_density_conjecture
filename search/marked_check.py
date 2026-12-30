@@ -236,8 +236,8 @@ def weights(win, Z, D, eta, scale):
     given[c], val[c] = True, F
     if 'more' in Z:                                         # weights of blocks that need none here (search/marked_lean_close.py): all images of a block, the sums are tested below
         c = Z['more'].astype(np.int64)
-        assert not val[c].any() and win[c & 0x3FFFF].all() and win[c >> 9].all()      # the certificate says nothing about them, or 0
-        given[c], val[c] = True, Z['more_f'].astype(np.int64) * scale
+        assert len(np.unique(c)) == len(c) and win[c & 0x3FFFF].all() and win[c >> 9].all()
+        given[c], val[c] = True, val[c] + Z['more_f'].astype(np.int64) * scale        # on top of what the certificate says about them (70074 windows, 2026-12-30: small weights on pruned blocks), 0 where it says nothing
         assert given[act(FLIP, c)].all() and (val[act(FLIP, c)] == val[c]).all(), 'f is not invariant under the flip'
     tot, out = np.zeros(len(B), dtype=np.int64), np.zeros(len(B), dtype=np.int64)
     for g in D4:
