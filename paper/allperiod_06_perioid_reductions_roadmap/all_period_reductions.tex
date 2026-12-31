@@ -1,0 +1,493 @@
+% Self-contained source. Run pdfLaTeX twice. No external data, fonts or bibliography files.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,array,tabularx,enumitem,microtype}
+\usepackage[letterpaper,top=0.96in,bottom=0.93in,left=1.02in,right=1.02in,headheight=23pt,headsep=17pt,footskip=31pt]{geometry}
+\usepackage{xcolor,fancyhdr,titlesec,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{ink}{HTML}{192F42}
+\definecolor{sea}{HTML}{006964}
+\definecolor{pale}{HTML}{EAF5F2}
+\definecolor{rulec}{HTML}{B6CFCE}
+\definecolor{muted}{HTML}{4E6574}
+\definecolor{clay}{HTML}{97481E}
+\definecolor{sand}{HTML}{FCF2E8}
+\usepackage[colorlinks=true,urlcolor=sea,citecolor=sea,linkcolor=sea,bookmarksnumbered=true,
+pdftitle={Smaller tables for the all-period density bound in Conway's Game of Life},
+pdfsubject={Mathematical reductions for joint state splitting, merging and temporal consistency},
+pdfauthor={Research guidance for the maomlab project}]{hyperref}
+\urlstyle{same}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}CONWAY'S GAME OF LIFE\quad /\quad DENSITY}
+\fancyhead[R]{\small\sffamily\color{sea}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulec}\leaders\hrule height .5pt\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted}RESEARCH ROADMAP\quad $\cdot$\quad 31 DECEMBER 2026}
+\fancyfoot[R]{\small\sffamily\color{sea}\bfseries\thepage}
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\setlength{\parindent}{0pt}
+\linespread{1.027}
+\setlength{\parskip}{5.6pt plus 0.6pt minus 0.4pt}
+\setlength{\emergencystretch}{1.3em}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\setlist{leftmargin=1.65em,topsep=3pt,itemsep=3pt,parsep=0pt}
+\setlist[enumerate]{label=\textcolor{sea}{\sffamily\bfseries\arabic*.}}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{5pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\titleformat{\section}{\sffamily\bfseries\color{ink}\fontsize{18.5}{21}\selectfont}{\textcolor{sea}{\thesection}}{0.65em}{}
+\titleformat{\subsection}{\sffamily\bfseries\color{sea}\fontsize{13}{15}\selectfont}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{7pt}
+\titlespacing*{\subsection}{0pt}{7pt plus 1pt}{2pt}
+\newcommand{\sect}[2]{\clearpage\section{#2}\markboth{#1}{}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}\enspace}
+\newcommand{\smcapline}[1]{{\color{sea}\sffamily\bfseries\small #1}}
+\newcommand{\callout}[2]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\small\setlength{\parskip}{3pt}\textcolor{sea}{\sffamily\bfseries #1}\par #2\end{minipage}}\endgroup\par\smallskip}
+\newcommand{\caution}[2]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{sand}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\small\setlength{\parskip}{3pt}\textcolor{clay}{\sffamily\bfseries #1}\par #2\end{minipage}}\endgroup\par\smallskip}
+\newcommand{\note}[1]{\par\vspace{1.5pt}{\footnotesize\color{muted}#1\par}}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\baseurl}{https://github.com/maomlab/game_of_life_density_conjecture}
+\newcommand{\snap}{23179f158a7831d8faabc3ef894dccf62c060af5}
+\newcommand{\gh}[2]{\href{\baseurl/blob/\snap/#1}{#2}}
+\newcommand{\logref}[2]{\gh{docs/RESEARCH_LOG.md\#L#1}{#2}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi\,:\,#1}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv\,:\,#1}}
+\newcommand{\rr}[1]{\textcolor{sea}{\sffamily\bfseries #1}}
+\newcommand{\rd}[2]{\gh{ROADMAP.md\#L#1}{#2}}
+\newcommand{\other}[2]{\href{\baseurl/blob/52c193a3d22c65b2374d56c7af0a3310af2b088e/#1}{#2}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathcal F}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\cost}{\mathsf c}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\target}[1]{\par\smallskip{\color{clay}\sffamily\bfseries #1}\par\nobreak}
+\newcommand{\bibline}[2]{\par\noindent\hangindent=2.45em\hangafter=1\makebox[2.45em][l]{\rr{[#1]}}#2\par}
+\begin{document}
+\thispagestyle{opening}
+\vspace*{-25pt}
+\smcapline{RESEARCH ROADMAP\hfill DISCRETE DYNAMICS\enspace /\enspace OPTIMIZATION}
+\par\vspace{3pt}{\color{sea}\hrule height 1.3pt}\vspace{11pt}
+{\raggedright\sffamily\bfseries\color{ink}\fontsize{25}{28}\selectfont
+Smaller tables for the all-period density\\
+bound in Conway's Game of Life\par}
+\vspace{4pt}
+{\large\sffamily\color{muted}Joint state refinement, certificate-preserving quotients\\and tests for missing temporal constraints\par}
+\vspace{9pt}
+\textbf{Abstract.}
+The marked-strip search has reached 24.66 billion inequalities. A proposed split of a row-pair state records one more fact about its past. The immediate mathematical question is whether a distribution that obstructs the current bound can be rearranged to respect that fact. We formulate this as a flow problem on the old table. For binary splits with one affected pair per strip vertex, the proposed reduction uses a capacitated network. Where two histories meet, it keeps their joint distribution explicitly. Separating inequalities can then strengthen the old program without storing every refined row. In the opposite direction, we propose a change of potential that detects when distinct states can share a certificate. Both routes admit exact checks against the current formulation. A separate test asks whether a missing constraint across generations is responsible for the remaining gap.
+
+\callout{First allocation}{Replay one saved split before any subsequent merges. Test the network reduction on isolated splits, then measure the fraction of the joint lift that remains coupled. In parallel, try to compress a checked certificate at its original rational bound by changing the representative of its potentials.}
+
+\sub{Guide to the decisions}
+{\small
+\begin{tabularx}{\linewidth}{@{}P{.31\linewidth}YP{.19\linewidth}@{}}
+\toprule
+\textbf{Question} & \textbf{Decisive object} & \textbf{Sections}\\
+\midrule
+Will a larger table help? & A lifted flow or a separating price, followed by reoptimization. & \ref{sec:split}--\ref{sec:price}\\[3pt]
+Can we delete states now? & A common charge and an exact slack budget for each family. & \ref{sec:gauge}--\ref{sec:budget}\\[3pt]
+Can we avoid a larger table? & Forced equalities at zero or a violated law of three generations. & \ref{sec:face}--\ref{sec:events}\\[3pt]
+When should a pilot stop? & Paired measurements and independent replay. & \ref{sec:plan}\\
+\bottomrule
+\end{tabularx}}
+\note{Research proposal of 31 December 2026. Project measurements are attributed to fixed revisions. The mathematical targets below are stated for future work. No new Life computation or proof is reported.}
+
+\sect{Scope and evidence}{Which bound is being optimized?}\label{sec:scope}
+A configuration is a map $x:\ZZ^2\to\{0,1\}$. For a cell $u$, let $n_x(u)$ count its eight live Moore neighbors. The simultaneous Life update $F$ sets a cell to one if $n_x(u)=3$ or if $x(u)=1$ and $n_x(u)=2$. Write $Q_N(v)=v+\{0,\ldots,N-1\}^2$.
+
+\callout{Conjecture 1 \enspace The all-period density bound}{For every integer $p\ge1$ and every $x$ with $F^p x=x$,
+\[
+ \overline\rho_p(x)=\limsup_{N\to\infty}\ \sup_{v\in\ZZ^2}
+ \frac{1}{pN^2}\sum_{t=0}^{p-1}\sum_{u\in Q_N(v)}(F^t x)(u)\ \le\ \tfrac12 .
+\]
+The return time need not be minimal. No spatial periodicity is assumed.}
+Alternating live and dead columns attain equality. Elkies established the still-life case [1]. The project seeks a Lean proof for all return times. Its strip method also controls sufficiently long time averages from arbitrary starts, a stronger goal [A]. A failure of that method would leave the stated conjecture open.
+
+\sub{Evidence at the branch snapshots}
+{\small
+\begin{tabularx}{\linewidth}{@{}P{.25\linewidth}P{.29\linewidth}Y@{}}
+\toprule
+\textbf{Domain} & \textbf{Reported result} & \textbf{Evidence and scope}\\
+\midrule
+Periods 1, 2 and 3 & $\overline\rho_p\le 1/2$ & Lean. The period-two table covers 44\,919 windows [A].\\[3pt]
+All periods & $\overline\rho_p\le 0.502217874$ & Lean, Osc6. A long-time theorem uses the same certificate [B].\\[3pt]
+All periods, round 35 & $\overline\rho_p\le 1/2+141845/2^{27}$ & Integer check by a separate program. Rounded up, $0.501056828$ [B].\\[3pt]
+Restricted windows & Exact half on sets of sizes 61\,871 and 70\,074 & Lean with four-column terms. Coverage of the specified set is a hypothesis [C].\\[3pt]
+All 94\,592 windows, unit 296, round 2 & Working excess $\eta\simeq 0.000726$ & Solver estimate on 24\,663\,613\,877 rows. No certificate at this value is assumed [D].\\
+\bottomrule
+\end{tabularx}}
+\sub{Units matter}
+For $y=Fx$, let $\chi=x+y-1$ sitewise. A certificate bounding the average of $\chi$ by $\eta$ gives density at most $(1+\eta)/2$. Thus every optimization gap below is in $\eta$ units. The large-table estimate and the checked density in the table have different units and different evidentiary status.
+
+\note{Sources [A]--[F] are linked on the final page. The newer state-splitting branch supplies the status record. The two-generations branch supplies a control experiment.}
+
+\sect{Finite model}{What a table row certifies}\label{sec:model}
+Set $y=Fx$, $z=Fy$ and mark each cell by $m=x\mathbin{\mathrm{xor}}z$. A \emph{window} is a $3\times3$ pair $(x,y)$ passing a cellwise possibility test. For each shown cell the unseen neighbors must admit a count compatible with its next bit. Different cells may require incompatible choices. A \emph{block} $B$ records all three generations on the same square.
+
+A strip consists of three consecutive rows read from left to right. Each adjacent pair runs a finite-state table with its outer row first. Its letter contains the four current $x,y$ bits and the two preceding marks, giving 64 possibilities. A vertex $v=(a,b,k,q)$ retains the last two visible columns and both pair states. On a read edge $e:v\to w$ both pairs move. A silent edge moves just one, leaving the visible columns fixed. Put $s_e=1$ for reads and $0$ for silence. The delayed mark makes the relevant update visible [A].
+
+\sub{The sign convention used throughout}
+Write $u$ for all coefficients and $\Phi_e$ for the sum of the charges $\phi(i,\ell)$ of the moving pairs, with $\ell$ a letter or silent action. The charges are odd under the pair flip. In an unfolded graph, the program minimizes $\eta$ subject to
+\begin{equation}\label{eq:base}
+ \cost_e+A_eu
+ =h(w)-h(v)+\Phi_e+s_e\big[\chi_e+f(B_e)+\Delta\Theta_e+
+ \Delta\Psi_e+M_e\big]\le s_e\eta .
+\end{equation}
+Here $\cost_e=s_e\chi_e$. In the four columns $a',a,b,c$ ending with the new column, $\chi_e$ is centered in $b$ and $B_e$ in $a$. The function $f$ sums to zero over the eight square symmetries. $\Delta\Theta$ is the difference of the values on $(x,y)$ and $(y,z)$ of $B$. The analogous $\Delta\Psi$ sees four columns of the earlier generation and the first three of the later one. $M$ on four columns of $(x,y)$ is odd under left--right reflection. The latter two functions respect the row reflection used by the code.
+
+On valid runs $h$ telescopes, neighboring strips cancel their pair charges, and time and symmetry averaging cancel the other terms. The checker must also cover all runs, including silent steps. These are the existing soundness requirements [A,C].
+
+\sub{The obstruction to a smaller bound}
+After encoding coefficient symmetries in $A$, the dual linear program (LP) is
+\begin{equation}\label{eq:dual}
+ \max_{\mu\ge0}\ \cost\T\mu,\qquad A\T\mu=0,\qquad s\T\mu=1 .
+\end{equation}
+The $h$ equations express flow conservation. The $\phi$ equations match flipped state--action masses. Only reads normalize the flow. A feasible $\mu$ can be a local distribution with no global realization [2]. An exact positive value obstructs this table alone. All formulas use unfolded masses, or equivalent orbit sums with stabilizers accounted for exactly once.
+
+\callout{Why memory costs so much}{A split distinguishes incoming histories that share a pair state. It duplicates outgoing possibilities at that state, and a strip vertex stores \emph{two} such states. Even two binary splits can turn one source into four. This product is the first target for reduction. The use of finite automata to certify density on strips has a related precedent in coding theory [3].}
+
+\sect{What has changed}{Where another billion rows would go}\label{sec:history}
+\lead{The bottleneck has moved.} Round 35 used 719\,975 pair states, 191\,478\,942 strip vertices and 4\,802\,673\,737 search inequalities. Its independent checker regenerated a different, larger graph [B]. At unit 296 the reported peak was 168 GB, about 6.8 host bytes per full row. The GPU working set occupied 36 GB for 1.92 billion rows. The revised cap is 45 billion full rows. The present 31-bit vertex representation is projected to run out near 55 billion at the current ratio of rows to vertices [D]. The limits depend on the implementation.
+
+\sub{Experiments that change the choice of mathematics}
+{\small
+\begin{tabularx}{\linewidth}{@{}P{.236\linewidth}Y P{.30\linewidth}@{}}
+\toprule
+\textbf{Earlier idea} & \textbf{Branch observation} & \textbf{Consequence for a new test}\\
+\midrule
+Link two partial refinements & In I.4 the coarse value was $0.0243$, one half $0.01953$, linked halves $0.01951$, and the joint split $0.0182$ [E]. & Preserve how both histories meet within each coarse edge.\\[4pt]
+Choose a better split score & G.7 did not improve the comparison. N.6 found limited benefit from looking two letters ahead [C]. & Ask whether \emph{any} rearrangement of the flow survives.\\[4pt]
+Merge during growth & High prices nearly canceled growth on unit 296. Late shrinking in G.12 reached 13.2 M from 20.7 M rows and 70.9 M from 103.2 M at numerical zero [C,D]. & Search for an exact certificate on a quotient at a fixed bound.\\[4pt]
+Modify the time terms & H.1 stalled after one repair. H.3 lowered the working value by 1--2\% at $1.6$ times the step cost. H.5 gave little evidence for a fifth column [C]. & Require a violated temporal consistency condition before adding large feature tables.\\[4pt]
+Store less per row & Destination regeneration, sparse merging and a one-pass independent check already exist [C,D]. & Include checker and reconstruction costs when comparing proposals.\\
+\bottomrule
+\end{tabularx}}
+\lead{Implication for parallel work.} H.4 found that a source partition shared $21\%$ of the active $h$ coefficients and $17\%$ of the active $\phi$ coefficients on its test graph [C]. Solving these partitions independently would leave shared coefficients unconstrained across partitions. In the proposed method the parallel work is narrower. Workers test different flip orbits for a \emph{fixed} parent flow, returning a routing or a violated inequality.
+
+\caution{Why extrapolation cannot choose the program}{The project reports similar fits of a logarithmic curve reaching zero and a power law remaining positive [D]. Neither identifies a finite exact certificate. In unit 302, a tightly solved subsystem on 78\,282 windows was followed by violations up to $0.029$ elsewhere and 389\,826 added rows. A numerical zero on a subsystem is a prompt for separation.}
+
+\note{M denotes millions of rows. The linked-halves experiment used two generations. Compare each intervention against its own baseline.}
+
+\sect{Joint refinement}{Ask whether the old obstruction survives}\label{sec:split}
+Fix a parent graph and one simultaneous batch of splits, before any merging. Each child state records its parent and a label. In the current split rule, the label assigned on an advance is determined by the \emph{parent} state and action. The source label is forgotten. A pair that waits keeps its label [E]. This asymmetry is central to the reduction.
+
+\sub{A contract between two tables}
+Let $E$ and $\widehat E$ be the unfolded edge sets. The map $P$ sums child masses over each fiber $\F_e$ of edges projecting to $e$. Require a genuine parent map, identical row constants and read indicators on the fiber, and a lift $L$ of the old coefficients such that
+\[
+ \widehat\cost=P\T\cost,\qquad \widehat s=P\T s,\qquad
+ \widehat A L=P\T A .
+\]
+Choose $D=\widehat A R$ so that $[P\T A\ \ D]$ and $\widehat A$ have identical column spaces. The matrix $R$ maps corrections into fine coefficients. For a pure split these are child $h$ and $\phi$ contrasts. Redundant columns are harmless. Retain all required silent moves and symmetry relations. Assume the fibers are nonempty. If a fiber vanishes, impose $\mu_e=0$ for the projection and justify the deletion separately for certification.
+
+\target{Theorem target A \enspace Exact projection for one specified split}
+Under the contract, a feasible parent flow $\mu$ is the projection of a feasible child flow of identical objective precisely when
+\begin{equation}\label{eq:lift}
+  \xi\ge0,\qquad P\xi=\mu,\qquad D\T\xi=0
+\end{equation}
+is feasible. Equivalently, with $d$ any vector of child corrections, require
+\begin{equation}\label{eq:price}
+ g_e(d)=\max_{\hat e\in\F_e}D_{\hat e}d,\qquad
+ \sum_e\mu_e g_e(d)\ge0 \quad\text{for every }d .
+\end{equation}
+The abstract alternative is finite LP duality [4]. The project-specific work is to verify the contract against graph generation, folding and pruning. With $\mu_e=0$ every child of $e$ has zero mass. Thus a query for one \emph{exact} $\mu$ needs only its positive support.
+
+\callout{A valuable negative result}{Let $U$ be a checked parent upper bound in excess units. One lift with value $L_0=\cost\T\mu$ limits the improvement from this entire split to $U-L_0$. If $L_0=U$, it rules out immediate improvement exactly. A split can still enable useful later descendants.}
+
+The converse is weaker. Excluding one maximizer can leave another with the same value. Unit 191 showed that label imbalance and reweighting a chosen cycle list can mislead [D]. The test above permits new routings, followed by reoptimization over all parent flows.
+
+\note{A graph enlarged by allowing all color combinations may ease verification of an upper bound. A lift on that enlarged graph rules out improvement only there. For the actual split, verify that every child carrying mass belongs to its exact graph, including any reachability and symmetry restrictions.}
+
+\sect{Binary splits}{When a split becomes a network flow}\label{sec:flow}
+Select flip-paired states with two child labels each. Exclude flip-fixed parents and assume labels are named consistently on the two orientations. An \emph{affected} occurrence is a selected pair state at a strip vertex. For now, each positive-mass vertex has at most one. Use the full expansion in which both labels allow the same parent actions. The target label on advance is fixed by the parent edge. These hypotheses concern a single split round.
+
+\sub{Build one network per selected flip orbit}
+Call a representative state $+$ and its flip $-$. At a vertex $v$ with that occurrence write $\epsilon_v=+1$ or $-1$. A parent edge out of $v$ either advances the occurrence or holds it while the other pair moves. Denote by $a_v$ the total incoming mass on edges that \emph{create} the occurrence with label 1. Exclude holds from $a_v$. Every advancing action is named in the representative orientation, including silent actions.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,every node/.style={font=\small},
+site/.style={draw=sea,rounded corners=2pt,fill=pale,minimum height=8mm,minimum width=24mm},
+act/.style={draw=clay,fill=sand,rounded corners=2pt,minimum width=23mm,minimum height=8mm}]
+\node[site] (p) at (0,0) {$v_+$};
+\node[act] (a) at (4.35,0) {action $\ell$};
+\node[site] (m) at (8.7,0) {$w_-$};
+\draw[->,sea] (p)--node[above] {$[0,\mu_e]$} (a);
+\draw[->,sea] (a)--node[above] {$[0,\mu_{e'}]$} (m);
+\node[below=1mm of p] {supply $a_v$};
+\node[below=1mm of a] {balance $0$};
+\node[below=1mm of m] {demand $a_w$};
+\end{tikzpicture}
+\end{center}
+\vspace{-6pt}
+For each advancing edge draw one arc as above. A hold $v\to w$ adds a direct arc $v\to w$ on the $+$ side and $w\to v$ on the $-$ side. All capacities are the corresponding $\mu_e$. Each vertex has prescribed outflow minus inflow $\epsilon_v a_v$. The flow on an arc is the mass whose source occurrence has label 1. Label 0 receives the remainder.
+
+\target{Theorem target B \enspace Isolated binary refinement}
+With the hypotheses above, \eqref{eq:lift} is feasible exactly when every such network admits its prescribed balances. The obligations are to reconstruct both label masses, recover the label-0 equations from parent conservation and flip balance, and verify the orientation of holds. Standard flow feasibility [5] requires total balance zero and, for each node set $S$,
+\begin{equation}\label{eq:cut}
+ \sum_{v\in S}\epsilon_v a_v\ \le\ \sum_{e\in\delta^+(S)}\mu_e ,
+\end{equation}
+with zero supply on action nodes. Here $\delta^+(S)$ denotes network arcs leaving $S$.
+
+\lead{Size.} One scalar capacity per outgoing affected edge replaces enumerated child copies in this query. A failed cut identifies the particular actions and entry masses that conflict. If the isolation assumption is support-specific, extend the price to all fibers by Section~\ref{sec:price} before reuse.
+
+\lead{Cheaper preliminary cut.} With no holds, let $C_v(Q)$ be the outgoing mass for actions in $Q$ in representative coordinates. Test, for a few subsets $Q$,
+\[
+  \sum_{v:+}\max\{0,a_v-C_v(Q^{\rm c})\}
+       \ \le\ \sum_{v:-}\min\{a_v,C_v(Q)\}.
+\]
+The left side is mass forced into $Q$ and the right side is the available receiving capacity. Passing a few subsets leaves the other cuts undecided.
+
+\sect{Joint labels}{Keep the two histories where they meet}\label{sec:joint}
+A \emph{collision} is a source vertex with both pair occurrences selected. At a collision, two marginal assignments to an outgoing edge need not realize the incoming joint law. For example, incoming labels supported on $(0,0)$ and $(1,1)$ require equal top and bottom label-1 mass on every outgoing edge, even though separate networks can route those masses differently. This is the information a sum of independent refinements risks losing [E].
+
+\sub{A small linear program around the collisions}
+Let $S=\{e:\mu_e>0\}$. Mark vertices with collisions, flip-fixed splits, more than two labels on an occurrence, or any excluded local rule. Use a conservative boundary $J\subseteq S$ of all edges touching a marked vertex. For the remaining vertices require the binary hypotheses of Section~\ref{sec:flow}. Retain the following variables and constraints.
+\begin{enumerate}
+\item On each $e\in J$, keep $x_{e,c}\ge0$ for every legal source label tuple $c$, with $\sum_c x_{e,c}=\mu_e$. The fine target is the deterministic update $T_e(c)$. At a marked vertex enforce, for each label tuple $b$,
+\[
+ \sum_{e:\,\mathrm{src}(e)=v}x_{e,b}
+   =\sum_{e:\,\mathrm{dst}(e)=v}\ \sum_{c:T_e(c)=b}x_{e,c}.
+\]
+Missing variables are zero. Enforce all child charge balances not represented by binary networks.
+\item At an ordinary binary vertex use the network on $S\setminus J$. Its supply is $\epsilon_v$ times the sum of internal newly created label-1 mass and incoming boundary label-1 mass, less $\epsilon_v$ times outgoing boundary label-1 mass. Use $T_e$ on arrivals, including held labels.
+\item At each action node, supply equals the signed sum of boundary advances with source label 1 for that action, positive for $+$, negative for $-$. Require balance of each entire network. Separate its remaining capacity inequalities \eqref{eq:cut} by min-cut.
+\end{enumerate}
+
+\target{Theorem target C \enspace Eliminate the ordinary vertices}
+Under the stated partition and exact fiber contract, the remaining feasibility problem in $x$ with all network cuts is equivalent to \eqref{eq:lift}. Its explicit joint storage is $\sum_{e\in J}|\F_e|$ scalars, plus the networks, indices and accumulated cuts. With up to three labels per pair, a deterministic unfolded edge has at most nine source tuples for one split round. This bound does not compound favorably over many rounds.
+
+\lead{Parallelization.} With boundary masses fixed, separate each flip orbit independently. Exchange only boundary coefficients, demands and violated cuts. After inserting them, solve again for the boundary masses. This differs from I.4 because both assignments at a collision use the same $x_{e,c}$.
+
+\callout{What to measure before writing a distributed solver}{Count boundary copies, arc bytes and the largest connected component after including shared action nodes. A small fraction of collision vertices can touch nearly all the mass or nearly all the edges. If the boundary is large, compare directly with a sparse solve of \eqref{eq:lift}.}
+
+\sect{Projected optimization}{Turn a failed lift into a useful column}\label{sec:price}
+A cut valid only on the current support cannot simply be used after the optimizer moves. Find a child price vector $d$ by a dual of the network calculation, or use the following bounded LP on $S$ as an independent reference.
+\begin{equation}\label{eq:oracle}
+ \min_{d,t}\sum_{e\in S}\mu_e t_e,\quad
+ t_e\ge D_{\hat e}d\quad(\hat e\in\F_e,\ e\in S),\quad
+ \|d\|_\infty\le1 .
+\end{equation}
+Zero is feasible. A strictly negative optimum excludes the proposed lift. On every other parent edge, including those with zero mass, evaluate $g_e(d)$ by the \emph{full} maximum in \eqref{eq:price}. A price obtained approximately still defines a usable column once these maxima are checked. Its sign on an approximate flow carries no exact conclusion.
+
+\sub{One master problem for one joint refinement}
+For retained prices $d^1,\ldots,d^K$ augment the old rows with nonnegative coefficients.
+\begin{equation}\label{eq:master}
+ \min_{u,\eta,\lambda}\ \eta,\qquad\lambda\ge0,\qquad
+ \cost_e+A_eu+\sum_{j=1}^K\lambda_j g_e(d^j)\le s_e\eta
+ \quad(e\in E).
+\end{equation}
+On the dual side the new conditions are $\mu\T g(d^j)\ge0$. Reoptimize all old coefficients as well. This is a projection and column-generation strategy in the tradition of Benders and Dantzig--Wolfe [6,7].
+
+\target{Theorem target D \enspace A monotone bound with reconstruction}
+For the same fine table and nested price sets, the intended bracket for finite optima is
+\[
+  \cost\T\widehat\mu\ \le\ \eta_{\rm fine}\ \le\ \eta_{K+1}
+  \ \le\ \eta_K\ \le\ \eta_{\rm parent}
+\]
+for any feasible fine flow $\widehat\mu$. Recover a candidate fine certificate by $Lu+Rd_*$ with $d_*=\sum_j\lambda_jd^j$. The key comparison to check is $g_e(d_*)\le\sum_j\lambda_jg_e(d^j)$. With exact separation, a lifted optimal master flow closes the bracket. No small bound on $K$ is assumed.
+
+\sub{How to avoid a second table}
+Store sparse prices with zero defaults and generate maxima while scanning edges. A dense $|E|\times K$ array defeats the purpose. Replace a group of columns by $g(d_*)$ to retain its current feasible bound, then reprice. The optimal value after deletion need not follow the nested sequence. Cache only measured hot cases. Record repeated scans and the storage of child potentials even when no fine graph is resident.
+
+\caution{Scope of the result}{Combining prices from incompatible child tables requires a common refinement or a separate soundness argument. To claim a density bound, reconstruct and check the resulting certificate on every legal fine transition, including silence and any states restored by independent graph generation.}
+
+\sect{Weighted quotients}{Which parts of memory are dispensable?}\label{sec:gauge}
+The current coarsener groups states of identical kind, visible history and successor list. It measures a mass-weighted deviation of their charges from an actionwise mean [E]. This is a useful search heuristic. Its score depends on how a certificate divides its value between the strip potential and the two charges. That division is adjustable.
+
+\sub{Change representatives before comparing states}
+Write $\bar i$ for the flipped state, $\bar\ell$ for the corresponding action and $t(i,\ell)$ for the successor. Choose scalars $a_{\bar i}=-a_i$, with $a_i=0$ on flip-fixed states. Consider
+\begin{equation}\label{eq:gauge}
+ \begin{split}
+ h^a(r_1,r_2,k,q)&=h(r_1,r_2,k,q)-a_k-a_q,\\
+ \phi^a(i,\ell)&=\phi(i,\ell)+a_{t(i,\ell)}-a_i .
+ \end{split}
+\end{equation}
+Here $r_1,r_2$ are visible columns. The intended invariance is equality of \emph{each} row residual in \eqref{eq:base}, including a move of just one pair. The construction is related to weight pushing in weighted automata [8]. The coupled strip potential and flip constraint must be treated explicitly.
+
+\sub{Specify a quotient that can carry a proof}
+Let $\pi$ preserve type, visible memory, the initial-state convention and flip. Equivalent states must have the same enabled actions and equivalent successors for each action. This is a right congruence. Write $\pi_V$ for the induced vertex map. Require it to be onto the quotient vertices. Require also that every quotient edge can be lifted from \emph{every} old vertex over its source with the same visible terms, advancing roles and projected target. Check this on the graph used for certification. Separate pruning of the two graphs may invalidate this property.
+
+\target{Theorem target E \enspace Transfer of one certificate}
+If $\phi^a(i,\ell)=p(\pi i,\ell)$ with $p$ odd under flip, seek to transfer the bound with the same time and block terms and
+\begin{equation}\label{eq:hmin}
+ \bar h(V)=\min_{v:\pi_V(v)=V}h^a(v).
+\end{equation}
+The proposed assertion is feasibility at the original $\eta$ under the lifting hypotheses. Its scope is one certificate. Other feasible points and future split opportunities may disappear. In particular, identifying states solely because they accept the same words can lose the very freedom that improves the strip bound.
+
+\callout{An inexpensive invariant for siblings}{For two states $i,j$ with identical actual successors, set $d_\ell=\phi(i,\ell)-\phi(j,\ell)$. The range $\max_\ell d_\ell-\min_\ell d_\ell$ is unchanged by \eqref{eq:gauge}. Zero range is necessary for exact charge matching. A large constant difference is harmless if the offsets are compatible with flip and the other selected merges.}
+
+\sect{Slack budgets}{Spend only slack that the checker can see}\label{sec:budget}
+Exact matching may be too stringent. Start from a checked point, and define the rational slack on each old edge by $\sigma_e=s_e\eta-\cost_e-A_eu$. Allow a prescribed increase $\delta\ge0$ in excess. Allocate nonnegative allowances $b_{i,\ell}$ to moving occurrences subject to
+\begin{equation}\label{eq:budget}
+ \sum_{(i,\ell)\ {\rm moving\ on}\ e} b_{i,\ell}
+       \le \sigma_e+s_e\delta .
+\end{equation}
+Count multiplicities. One streaming choice is the minimum, over incident edges, of the right side divided by the number of movers on that edge. Silent edges never receive $\delta$. An unused action needs an explicit domain decision when a quotient can expose it.
+
+\target{Theorem target F \enspace Simultaneous merges with a certified loss cap}
+Under the source-lifting conditions of target E, seek a quotient certificate at $\eta+\delta$ via \eqref{eq:hmin} whenever a single odd $p$ and odd offsets $a$ satisfy
+\begin{equation}\label{eq:interval}
+ \phi^a(i,\ell)-b_{\bar i,\bar\ell}
+ \ \le\ p(\pi i,\ell)\ \le\
+ \phi^a(i,\ell)+b_{i,\ell}
+\end{equation}
+for all enabled occurrences. The lower endpoint encodes the upper allowance on the flipped occurrence. At $\delta=0$ this would give a sufficient test for deletion without weakening the checked result. Failure leaves open the possibility of reoptimizing on the quotient.
+
+\sub{Reduce the sibling test to differences}
+Start with disjoint families and their distinct flip partners, each having identical actual successors within a family. For each ordered pair $i,j$ in a family and each common action, the interval test suggests the constraints
+\begin{equation}\label{eq:diff}
+ a_j-a_i\ \le\ \phi(j,\ell)-\phi(i,\ell)+b_{j,\ell}+b_{\bar i,\bar\ell}.
+\end{equation}
+Take the minimum right side over actions for each ordered pair. Mirror the partner constraints into the representative coordinates. A negative cycle would identify a conflicting set of offsets. To avoid quadratic storage, use an auxiliary common action value after subtracting its shared successor offset. Keep self-flipped families, pinned offsets and nonidentical successors in the general linear formulation until their reductions are justified.
+
+\sub{A comparison that isolates the gain}
+Freeze the graph, checked coefficients and proposed families. Compare raw equality, equality after \eqref{eq:gauge}, intervals without offsets and the full test. Report distinct quotient rows saved after rebuilding, peak bytes, exact denominators and the cost of checking every lifted edge. Prioritize $\delta=0$. For positive $\delta$ publish the resulting density increase $\delta/2$ alongside the saving.
+
+\note{For integer export, scale offsets and common charges exactly or rerun the row inequalities after rounding. The budget must be verified again if several rounds of merging are composed.}
+
+\sect{Equality at one half}{Use known equality cases before rounding}\label{sec:face}
+A second reduction applies specifically to the sharp feasibility problem $\eta=0$. The development log records 5\,698 half-density cycles in a restricted torus survey, including occurrences of 26 windows outside the 53\,660-window set [D]. This makes a universal positive penalty on those windows untenable. The same examples can supply exact equations for a solver. The relevant unit is an actual row with its history, rather than a window name.
+
+\target{Theorem target G \enspace A face exposed by extremal runs}
+For a fixed table obtain an exact flow $\nu$ with $\nu\ge0$, $A\T\nu=0$, $s\T\nu=1$ and $\cost\T\nu=0$. The proposed presolve should impose
+\begin{equation}\label{eq:face}
+ \cost_e+A_eu=0\qquad(e\in\operatorname{supp}\nu)
+\end{equation}
+without losing any feasible certificate at zero. At positive $\eta$ use the slack budget $\sum_e\nu_e\sigma_e=\eta$ instead. This is a specialization of facial reduction for linear programming [9]. A positive combination of verified zero-value flows with weights summing to one can expose the union of their supports.
+
+\sub{How to construct and compress the equations}
+\begin{enumerate}
+\item For each known half-density orbit, find periodic runs in the actual automata, including look-ahead and silent moves. Use a common period of the runs as needed. Average over cells, phases and the square symmetries. Reject the proposed flow unless the equations above check in integers after clearing denominators.
+\item Write a tight row as $h(w)-h(v)=-\cost_e-B_e\beta$ with $\beta$ all other coefficients. On the undirected support choose a spanning forest. Store each vertex as a root value plus the signed path sum. Keep the non-tree rows as cycle equations in $\beta$, including loops and parallel edges.
+\item Prefer implicit tree sums and short fundamental cycles. Compare the nonzeros in the transformed constraints with those in the old ones. Reconstruct $h$ for every original vertex for the final full check.
+\end{enumerate}
+
+\lead{What changes relative to existing elimination?} The project already eliminates $h$ first in its exact solver [E]. Here equality is identified independently of a floating active set, before selecting pivots. Every orbit must be rerun on the particular split table. If extremal runs visit very few of its vertices, the main benefit may be a regression test for signs and rounding.
+
+\lead{A useful diagnostic even if the forest is small.} Give every forced-tight row zero allowance in \eqref{eq:budget} at $\delta=0$. A failed offset cycle supported entirely on these actions identifies a specific merge that the frozen charges cannot sustain. Test it again only after changing the charges or the proposed state partition.
+
+\caution{Boundary of the inference}{A row that shares a block with an equality case need not be tight. A nearly half-density orbit cannot justify an equality. At positive excess, even an exact equality pattern only bounds a weighted sum of slacks.}
+
+\sect{Beyond state splitting}{A test for missing temporal information}\label{sec:shell}
+A finite table can fail because its histories are too short or because its time constraints are too weak. The cylinder results give some evidence for short time terms. A single symmetric pair function with integer-scaled coefficients suffices for all lengths at spatial periods 3 through 6 [F]. This says little about an unrestricted plane. Conversely, even exact compatibility of small spatial marginals can fall short of global consistency [2].
+
+\sub{What the five-by-five experiment did and did not test}
+The project approximately fitted a law with matching spatial overlaps on $5\times5$ single-generation blocks to symmetrized $(x,y)$ frequencies. The final reported $\ell^1$ discrepancies were about $0.000044$ for windows and $0.00007$ for spatial overlaps [D]. The test did not constrain which $z$ followed each particular $(x,y)$. Small residuals alone cannot bound an objective change without price bounds or a system-specific error estimate [10].
+
+\sub{Retain a joint label on every transition}
+Write $X,Y$ for binary $5\times5$ squares, $X^\circ,Y^\circ$ for their central $3\times3$ squares and $F_\circ$ for the update computable on that interior. Make a directed arc $X\to Y$ if there exists a $7\times7$ square with central $X$ whose update on its central $5\times5$ is $Y$. Label the arc by
+\[
+ B(X,Y)=(X^\circ,Y^\circ,F_\circ(Y)).
+\]
+Let $m_B$ be the read mass at block $B$, averaged over the eight images, in a candidate solution of \eqref{eq:dual}. Ask for nonnegative arc weights $\omega$ satisfying
+\begin{equation}\label{eq:time}
+ \sum_{Y:X\to Y}\omega_{XY}=\sum_{W:W\to X}\omega_{WX}
+ \quad(\text{each }X),\qquad
+ \sum_{X\to Y:\, B(X,Y)=B}\omega_{XY}=m_B .
+\end{equation}
+At a fixed center, uniform sampling of phases of a periodic orbit gives such a circulation for its own label law. Averaging over centers and symmetries preserves the equations. Spatial overlap constraints can be added separately. This proposal tests stationarity of the full square while retaining the joint triple on its center.
+
+\target{Theorem target H \enspace A negative control for the outer ring}
+Remove every perimeter update, keeping only $F_\circ(X)=Y^\circ$. Assume the distribution of the first pair of the triple equals that of the last pair, in oriented coordinates after symmetrization. Assume each positive pair $(u,v)$ has a representative $X$ with $(X^\circ,F_\circ(X))=(u,v)$. The target assertion is that the relaxed \eqref{eq:time} always has a solution, using one representative per pair. If so, a gain must come from the omitted perimeter rules or additional spatial constraints. Verify these assumptions first, especially on pruned supports.
+
+\sect{Temporal prices}{Test a boundary rule before storing its graph}\label{sec:events}
+There are $2^{25}$ possible nodes in \eqref{eq:time}. The first experiment should use a few events on these squares. For any square function $U$ invariant under the square symmetries set
+\begin{equation}\label{eq:timeprice}
+ G_B(U)=\max_{X\to Y:\,B(X,Y)=B}\{U(Y)-U(X)\}.
+\end{equation}
+A feasible circulation requires $\sum_B m_BG_B(U)\ge0$. A negative value for an exactly checked maximum identifies an obstruction. The full family of tests, with unrestricted oriented prices for unsymmetrized data, is the projection alternative of Section~\ref{sec:split}. If a required label has no arcs, certify its impossibility separately. Do not take a maximum over an empty set. For symmetrized data and an invariant arc set, justify any restriction to invariant prices by averaging.
+
+\sub{A Boolean experiment with a cheap stopping rule}
+Choose a set $C$ of squares, for example those where a fixed symmetry class of perimeter sites has a specified number of live cells. Prefer an event that varies among realizations of the same inner pair. Let $I_B$ be one if \emph{all} arcs of label $B$ end in $C$, and $O_B$ one if \emph{some} such arc starts in $C$. On nonempty fibers a necessary condition is
+\[
+                   \sum_B m_B I_B\ \le\ \sum_B m_B O_B .
+\]
+This compares forced arrivals with possible departures. It is a possibly weaker test than \eqref{eq:timeprice} with $U=-\ind_C$. Try the decoupled control first. Then impose the four side-center update rules, all side rules, and finally the corner rules, retaining symmetry at every stage. Relaxing the arc set outwards gives conservative upper prices. Sampling a subset of arcs can give a spurious violation.
+
+\sub{Exploit the geometry of Life}
+For fixed $X,Y$, check the nine inner updates directly. The remaining 16 depend on the 24 unknown bits of the outer ring of the $7\times7$ square. A noncorner perimeter cell sees three consecutive unknowns. A corner sees five. A cyclic finite-state computation can condition on the initial four bits, append one bit at a time, and test each constraint as its last bit arrives. Check the closing constraints explicitly. This reduces testing one pair. Finding extrema over \emph{all} compatible $X,Y$ for a label can still dominate the cost.
+
+\callout{How a discovered price enters a proof}{Add $+\lambda s_eG_{B_e}(U)$, $\lambda\ge0$, to the left of \eqref{eq:base}. Its mean is nonnegative on real orbits by temporal telescoping. The checker must verify domination on all true extensions and the new cancellation argument. This adds proof obligations beyond checking a refined table. Before commissioning a new checker, confirm an improvement after reoptimization on the unchanged strip graph.}
+
+\sect{Experimental design}{Make partial answers useful at full scale}\label{sec:rigor}
+The previous proposals have different costs for a failed experiment. A network that routes one large obstruction can save a growth step. A failed quotient test can isolate incompatible actions. A temporal price that disappears after reoptimization may justify no change at all. The following rules give these outcomes comparable meanings.
+
+\sub{Quantify the effect of approximation}
+Let $\tilde\xi\ge0$ be a normalized trial fine flow and let $r=\widehat A\T\tilde\xi$. In a formulation with explicit bounds $|\widehat u_i|\le B_i$, the relevant lower estimate on the bounded optimum is
+\begin{equation}\label{eq:limited}
+ L_B=\widehat\cost\T\tilde\xi-\sum_i B_i |r_i|.
+\end{equation}
+This is a weak-duality diagnostic [4]. Use it for the unrestricted table only if an equally good optimizer within those boxes has been justified. An arbitrary gauge fixing need not bound every coefficient. Normalization uses read mass, while $r$ includes silent edges. If a price has $\|g\|_\infty\le C$, an $\ell^1$ mass error of $\varepsilon$ can shift its score by at most $C\varepsilon$. This controls one price, with no conclusion about all possible prices.
+
+\sub{Use a matched comparison for each claim}
+{\small
+\begin{tabularx}{\linewidth}{@{}P{.245\linewidth}YP{.29\linewidth}@{}}
+\toprule
+\textbf{Claim under test} & \textbf{What to hold fixed} & \textbf{What to report}\\
+\midrule
+The split is unnecessary & Identical parent, candidate children, tie family and pruning. & Checked $U$, feasible lift value $L_0$, upper limit $U-L_0$.\\[4pt]
+Projection saves memory & Exact same joint child graph and target bound as direct refinement. & Peak host and device bytes, largest worker, scans, time through replay.\\[4pt]
+The quotient preserves a certificate & Same original rational point and the same proposed families. & Rows after regeneration, maximum exact residual and export size.\\[4pt]
+The new time rule helps & Same marked table with and without the extra price, after reoptimization. & Bound interval, price evaluation cost and coverage of the extension check.\\
+\bottomrule
+\end{tabularx}}
+\lead{A memory test.} At the same search phase, let $M_0$ be resident parent bytes and $M_1$ the direct fine peak. Projection saves space only if its concurrent networks, boundary data, prices and solver workspace together use less than $M_1-M_0$. The reported $7.8\%$ GPU working fraction [C] does not measure $|\operatorname{supp}\mu|/|E|$. A thresholded multiplier file needs a feasibility check before it can support an exact conclusion.
+
+\sub{Two useful safeguards}
+For approximate discovery, sample vertices or candidate prices and include near-tight and low-mass strata. Recompute the winning price without sampling. For every split selected using a particular flow, retain at least one other near-optimal flow from a different run as a control for degeneracy. These controls help prioritize work. Only a feasible lift or a complete certificate has the stated mathematical force.
+
+\sect{Priorities}{A staged program for the next allocation}\label{sec:plan}
+\lead{Priority 1.} Start with one archived positive-excess parent on the 53\,660-window ladder and its actual split batch. Freeze ties, orientation, row masks and parent identifiers. Retain a direct fine solve as the reference. Include a null split, a nontrivial split on a flip pair, a collision, a waiting pair and a flip-fixed state. Require agreement between an explicitly expanded \eqref{eq:lift} and the network or mixed formulation on small fixtures. A silent move that changes the waiting label should fail a control test.
+
+\lead{Priority 2.} Independently run the quotient test on a checked point from the 61\,871- or 70\,074-window set, before additional shrinking. Use the equal-successor families already found by the coarsener. Save each rejected family with its first conflicting action or cycle. In the zero-bound case collect exact extremal flows for a separate comparison of the equality presolve.
+
+\lead{Priority 3.} Transfer the better method to one full-window parent. Round 35 is a reproducible target if the external certificate and table are available [B]. Use the larger unit 296 only for a support census until peak storage, replay and convergence have been measured. Keep the perimeter test independent of full graph growth.
+
+\sub{Falsifiable working hypotheses}
+The following are proposed investment thresholds. They are deliberately stronger than simply observing a nonzero effect. They are neither estimates from the repository nor requirements for mathematical correctness.
+\begin{enumerate}
+\item \textbf{Joint projection.} For two consecutive pre-merge batches with resolved positive gains, at most 32 retained prices recover at least $80\%$ of the joint improvement,
+\[
+ \frac{\eta_{\rm parent}-\eta_K}{\eta_{\rm parent}-\eta_{\rm fine}}\ge0.8,
+\]
+with at least $25\%$ less peak host memory than direct refinement and at most twice its elapsed time through checking. Use enclosing intervals for the ratio. A denominator interval containing zero leaves the comparison unresolved.
+\item \textbf{Quotient.} On at least one of the two checked restricted sets in Priority 2, a single simultaneous sibling quotient at $\delta=0$ removes at least $10\%$ of original rows and strictly more than the same budget test without offsets.
+\item \textbf{Temporal consistency.} On a fixed full-window parent, a perimeter price separates an obstruction that passes the relaxed control and lowers the reoptimized excess by more than the combined bound uncertainty. Stop if the extra check costs more than an equally effective split.
+\end{enumerate}
+
+\callout{Decision if the pilots fail}{If the networks are nearly as large as the fine graph and few states merge exactly, keep direct growth and the existing checker. If many distinct obstructions lift, put the next mathematical effort into constraints that see more of the joint dynamics. A plateau alone cannot establish that the finite hierarchy has a positive limit.}
+
+\sect{Source notes}{Sources and reproducibility}\label{sec:refs}
+\begingroup
+\small\setlength{\parskip}{5.2pt}
+\smcapline{PROJECT RECORDS\quad /\quad SNAPSHOTS REVIEWED 31 DECEMBER 2026}
+
+The \href{\baseurl}{maomlab repository} is cited by immutable revision. The primary record is
+\href{\baseurl/tree/\snap}{\texttt{state-splitting-bnd5} at \texttt{23179f15}}.
+The comparative branch is
+\href{\baseurl/tree/52c193a3d22c65b2374d56c7af0a3310af2b088e}{\texttt{two-generations} at \texttt{52c193a3}}.
+The earlier \href{\baseurl/tree/075eb1c264885c9115074940f927c5b85aa5e59f}{\texttt{main} at \texttt{075eb1c2}} predates the latest result ledger.
+
+\bibline{A}{\gh{OBJECTIVES.md}{Statement and quantifiers}, \rd{38}{status ledger}, \gh{docs/marked_strips.md}{marked strips and the four-column terms}, and \gh{GolDensity/StripTies.lean}{formal cancellation framework}.}
+\bibline{B}{\gh{results/lean-all-Osc6/README.md}{Osc6 proof record} and \gh{results/strip-marked-all-r35-exact/README.md}{round 35 integer certificate and check}. Some large data and generated proof files are stored outside Git. The status here relies on the committed reports.}
+\bibline{C}{Development roadmap, \rd{297}{N.1--N.4}, \rd{353}{L.5}, \rd{369}{G.12}, \rd{372}{G.7}, \rd{378}{P.8}, \rd{384}{H.1--H.5} and \rd{394}{N.6}. These entries evaluate the preceding parallelization, compression and memory proposals.}
+\bibline{D}{Research log, \logref{4364}{unit 191 lift screen}, \logref{4874}{single-split credit}, \logref{6062}{destination regeneration}, \logref{6152}{growth estimates}, \logref{6162}{unit 302 exact stage}, \logref{6199}{unit 296 resource limits} and \logref{6218}{rare windows and spatial fitting}.}
+\bibline{E}{\gh{search/marked_split.py}{State splitting}, \gh{csrc/marked_defect.c}{two-step masses}, \gh{search/marked_coarsen.py}{coarsening}, \gh{csrc/tight_solve.cpp}{exact elimination}, \other{search/marked_sum.py}{linked programs on the comparative branch} and \rd{176}{I.4 comparison}.}
+\bibline{F}{\gh{results/tie-cylinders/README.md}{Integer cylinder tests} and \rd{390}{H.7}. Two independent programs cover spatial periods 3--5, one covers 6. The separate single-block tests include tolerance-based results.}
+
+\smallskip\smcapline{MATHEMATICAL BACKGROUND}
+\bibline{1}{N. D. Elkies. The still-Life density problem and its generalizations. 1999. \arx{math/9905194}.}
+\bibline{2}{J.-R. Chazottes, J.-M. Gambaudo, M. Hochman and E. Ugalde. On the finite-dimensional marginals of shift-invariant measures. \emph{Ergodic Theory Dynam. Systems} 32 (2012), 1485--1500. \doi{10.1017/S0143385711000526}.}
+\bibline{3}{V. Salo and I. T\"orm\"a. Finding codes on infinite grids automatically. \emph{Fund. Inform.} 191 (2024), 331--349. \href{https://fi.episciences.org/13912}{Journal record and article}.}
+\bibline{4}{S. Boyd and L. Vandenberghe. \href{https://web.stanford.edu/~boyd/cvxbook/}{\emph{Convex Optimization}}. Cambridge University Press, 2004, Ch.~5.}
+\bibline{5}{D. Gale. A theorem on flows in networks. \emph{Pacific J. Math.} 7 (1957), 1073--1082. \href{https://doi.org/10.2140/pjm.1957.7.1073}{Article}.}
+\bibline{6}{J. F. Benders. Partitioning procedures for solving mixed-variables programming problems. \emph{Numer. Math.} 4 (1962), 238--252. \doi{10.1007/BF01386316}.}
+\bibline{7}{G. B. Dantzig and P. Wolfe. Decomposition principle for linear programs. \emph{Oper. Res.} 8 (1960), 101--111. \doi{10.1287/opre.8.1.101}.}
+\bibline{8}{M. Mohri. Weighted automata algorithms. In \emph{Handbook of Weighted Automata}, Springer, 2009, 213--254. \href{https://cs.nyu.edu/~mohri/pub/hbka.pdf}{Author's chapter}.}
+\bibline{9}{J. Im and H. Wolkowicz. Revisiting degeneracy, strict feasibility, stability, in linear programming. 2023 revision. \arx{2203.02795}.}
+\bibline{10}{A. J. Hoffman. \href{https://nvlpubs.nist.gov/nistpubs/jres/049/4/V49.N04.A05.pdf}{On approximate solutions of systems of linear inequalities}. \emph{J. Res. Natl. Bur. Stand.} 49 (1952), 263--265.}
+\endgroup
+\end{document}
