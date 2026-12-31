@@ -170,8 +170,32 @@ def last_point(g, start, out, point):
     os.replace(f, point)
 
 
+def reopen(out):
+    """OUT/more, a file made by hand: a run that had ended goes on growing (its limits were raised).  What belongs to the end of the last table is set aside in OUT/ended<r>, nothing is
+    deleted, and the hours count anew.  Without it a larger MAXROWS does nothing, since OUT/last says that the growth is over (unit 302, 2026-12-31).  Not if the last table has reached 0"""
+    if not os.path.exists(f'{out}/more'):
+        return
+    done = f'{out}/last'
+    if os.path.exists(done):
+        r = int(open(done).read())
+        if any(os.path.exists(f) and closed(f) for f in (f'{out}/p{r}.npz', f'{out}/on.point.npz')):
+            return print(f'round {r} has reached 0: OUT/more is left alone', flush=True)
+        aside, n = f'{out}/ended{r}', 0
+        os.makedirs(aside, exist_ok=True)
+        for f in sorted(os.listdir(out)):                    # `last` goes at the very end: a start that is cut off here does the rest next time
+            if re.fullmatch(r'on\.npz|on\.point\.npz|point\d*\.npz|last\d+\.npz|ckpt_last\.npz|x\..*|x', f):
+                os.replace(f'{out}/{f}', f'{aside}/{f}')
+                n += 1
+        if os.path.exists(f'{out}/spent'):
+            os.replace(f'{out}/spent', f'{aside}/spent')
+        os.replace(done, f'{aside}/last')
+        print(f'goes on growing after round {r}; {n} files of its end are in {aside}', flush=True)
+    os.remove(f'{out}/more')
+
+
 def main(out, seed, sector):
     os.makedirs(out, exist_ok=True)
+    reopen(out)
     if not os.path.exists(f'{out}/p0.npz'):
         other = os.environ.get('AFTER')                      # beside the directory of this unit: RUNS/ID/JOB
         if not other or not adopt(out, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(out))), other), sector):

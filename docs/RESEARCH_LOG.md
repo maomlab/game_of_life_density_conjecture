@@ -6269,3 +6269,10 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - Worth noting for unit `296`: **a round at the same number of rows still lowered the value** (0.0023 to 0.0013 / 0.0018, not settled), and the loop then ended only because the price was too low to make room.
 - **Unit `296`, round 4 (2.923e10 rows), not finished:** near rows 0.000615 / 0.000605 (KKT 9.3e-6) after the third choice of rows, largest violation on all rows 0.029 before it. The two laws of 11:43 give about 0.00063 (logarithm, 0 at 9e10) and 0.00066 (power 0.52) there.
 - The exact stage of the 78 282 windows goes on since 14:34 from its second phase of 13:53.
+
+### 2026-12-31, 14:50: unit 302 did not grow; a finished growth run can be reopened
+
+- **Correction.** At 11:55 the limit of unit `302` was raised from 5e9 to 1e10 rows so that its next job would grow. It did not: `u3/last` = 10 says that the growth is over, and `spent` stands at 19.34 of 20 hours. The job that started at 14:13 solves round 10's table (4.917e9 rows) on, the same table whose exact stage runs on the interactive node.
+  It is not useless: a second point for an exact stage. After 18 000 iterations 0.0000027 / 0.0000023, largest violation on all rows 1.8e-3 (2.2e-3 after 9 000, 2.1e-3 after 13 000); 1e-3 is asked for.
+- `search/marked_grow.py`: a file `OUT/more`, made by hand, reopens a run that had ended: the files of its end go to `OUT/ended<r>/`, nothing is deleted, the hours count anew. Not if the last table has reached 0. Tested. To be used if the exact stage of the 78 282 windows fails; `302` has no further job in the queue, so it would have to be submitted again.
+- Unit `296` has neither problem: no `last`, 4.0 of 30 hours at the start of round 4.

@@ -184,3 +184,29 @@ def test_a_table_grown_elsewhere_is_round_one(tmp_path, monkeypatch):
     monkeypatch.setenv('MERGE', '0.25')
     assert ML.main(D, 'all', f'{D}/g0.table.npz', 2) == 2
     assert asked == ['marked_lp 3', 'marked_coarsen', 'marked_split', 'marked_lp 2'], asked
+
+
+def test_a_finished_run_can_go_on_growing(tmp_path, monkeypatch):
+    """OUT/more: the end of the last table is set aside, nothing is lost; not if it has reached 0; a start without it changes nothing"""
+    import marked_grow as MW
+    d = tmp_path / 'u'
+    d.mkdir()
+    names = ['on.npz', 'point.npz', 'point0.npz', 'last0.npz', 'x.part.key', 'x.sub.phase2.npz']
+    for f in names + ['g10.key', 'g10.last', 'p9.npz', 'log.txt']:
+        (d / f).write_text(f)
+    (d / 'last').write_text('10')
+    (d / 'spent').write_text('19.3')
+    np.savez(d / 'p10.npz', eta=1.0)
+    np.savez(d / 'on.point.npz', eta=0.0)
+    before = sorted(os.listdir(d))
+    MW.reopen(str(d))
+    assert sorted(os.listdir(d)) == before
+    (d / 'more').write_text('')
+    monkeypatch.setattr(MW, 'closed', lambda f: float(np.load(f)['eta']) == 0)
+    MW.reopen(str(d))                                      # solved on, it is at 0
+    assert sorted(os.listdir(d)) == sorted(before + ['more'])
+    np.savez(d / 'on.point.npz', eta=0.5)
+    MW.reopen(str(d))
+    assert sorted(os.listdir(d)) == sorted(['g10.key', 'g10.last', 'p9.npz', 'p10.npz', 'log.txt', 'ended10'])
+    assert sorted(os.listdir(d / 'ended10')) == sorted(names + ['on.point.npz', 'last', 'spent'])
+    assert all((d / 'ended10' / f).read_text() == f for f in names)
