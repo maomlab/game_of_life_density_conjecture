@@ -113,3 +113,42 @@ def test_joint_table_and_rejections():
     cls, small = JT.rejections(J['tab'])
     r = run(small, words)
     assert ((r >= 0) == (j >= 0)).all() and (cls[j[j >= 0]] == r[j >= 0]).all() and len(small) <= len(J['tab'])
+
+
+@pytest.mark.parametrize('name', ['words', 'drop'])
+def test_multipliers_as_lists(problem, name, tmp_path):   # noqa: F811
+    """csrc/marked_defect.c: rows from places and values are the rows of the dense file, bit for bit up to the order of the sums; and rows added by a split against a count by hand"""
+    import marked_graph as MG
+    g = str(tmp_path / 'g')
+    MG.build(problem[2][name][0], problem[1], g, 22)
+    ed = MG.load(g)
+    rng = np.random.default_rng(5)
+    mu = np.where(rng.random(len(ed['c'])) < 0.4, rng.random(len(ed['c'])), 0).astype(np.float32)
+    mu.tofile(g + '.mu')
+    MG.write_lists(g + '.lists', np.arange(len(mu)), mu)
+    for f, o in (('.mu', '.a'), ('.lists', '.b')):
+        subprocess.run([MG.binary('marked_defect'), g, g + f, g + o], check=True)
+    assert np.array_equal(np.fromfile(g + '.a.ctx', dtype=np.int64), np.fromfile(g + '.b.ctx', dtype=np.int64))
+    assert np.abs(np.fromfile(g + '.a.m') - np.fromfile(g + '.b.m')).max() < 1e-12 * mu.sum()
+    np.array([len(mu)], dtype=np.int64).tofile(g + '.bad.at')
+    np.ones(1, dtype=np.float32).tofile(g + '.bad.val')
+    assert subprocess.run([MG.binary('marked_defect'), g, g + '.bad', g + '.c'], stderr=subprocess.DEVNULL).returncode
+
+
+def test_separate_in_c():
+    """csrc/marked_separate.c against search/strip_split.py: the same separated mass a state and the same side of every entry that is not 0 up to rounding"""
+    import marked_split as MS
+    import strip_split as SS
+    rng = np.random.default_rng(11)
+    n, m, GF = 60, 900, np.asarray(MS.GF)
+    k, own = np.sort(rng.integers(0, n, m)), rng.random(n) < 0.3
+    k = k[rng.permutation(m)]
+    D = rng.normal(size=(m, 64)) * (rng.random((m, 64)) < 0.2) / m
+    D[own[k]] = (D - D[:, GF])[own[k]]
+    by = np.argsort(k, kind='stable'), np.concatenate([[0], np.cumsum(np.bincount(k, minlength=n))])
+    for sign in (-1, 1):
+        a, va = MS.separate(D, by, own, sign)
+        b, vb = SS.separate(D, k, n, lambda x: np.where(own[:, None], (x + sign * x[:, GF]) / 2, x))
+        assert va.sum() > 0 and np.abs(va - vb).max() < 1e-12
+        big = np.abs(b) > 1e-12
+        assert np.array_equal(np.sign(a[big]), np.sign(b[big]))

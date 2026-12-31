@@ -33,7 +33,7 @@ def say(m):
 def masses(graph, mu, K, sv):
     """mass(state, letter) of the multipliers (places, values), the same for a state and its flip"""
     with tempfile.TemporaryDirectory(dir=os.environ.get('EDGES_DIR')) as td:
-        MG.write_rows(td + '/mu', int(np.fromfile(graph + '.meta', dtype=np.int64)[1]), *mu)
+        MG.write_lists(td + '/mu', *mu)
         subprocess.run([MG.binary('marked_defect'), graph, td + '/mu', td + '/m'], check=True)
         m = np.zeros(K * 64)
         m[np.fromfile(td + '/m.ctx', dtype=np.int64)] = np.fromfile(td + '/m.m').reshape(-1, 64).sum(axis=1)

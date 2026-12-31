@@ -98,6 +98,16 @@ def binary(name='marked_orbits'):
     return exe
 
 
+def shared(name):
+    """csrc/NAME.c as a library for ctypes"""
+    import ctypes
+    so, src = os.path.join(ROOT, 'bin', f'lib{name}.so'), os.path.join(ROOT, 'csrc', name + '.c')
+    if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(src):
+        subprocess.run(['gcc', '-O3', '-march=x86-64-v3', '-ffp-contract=off', '-fopenmp', '-shared', '-fPIC', '-o', f'{so}.{os.getpid()}', src, '-lm'], check=True)
+        os.replace(f'{so}.{os.getpid()}', so)
+    return ctypes.CDLL(so)
+
+
 def build(T, wl, out, log2cap=26, count=False):
     check(T)
     wl.astype(np.uint8).tofile(out + '.wl')
@@ -147,6 +157,13 @@ def per_row(Z, n):
     e, m = multipliers(Z)
     mu[e] = m
     return mu
+
+
+def write_lists(path, at, val):
+    """the multipliers as csrc/marked_defect.c reads them fastest: PATH.at (int64, rising) and PATH.val (float32), those over 0"""
+    at, val = np.asarray(at, dtype=np.int64), np.asarray(val, dtype=np.float32)
+    at[val > 0].tofile(path + '.at')
+    val[val > 0].tofile(path + '.val')
 
 
 def write_rows(path, n, at, val):

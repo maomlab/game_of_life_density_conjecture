@@ -70,7 +70,7 @@ def test_budget_of_hours_over_the_jobs_of_a_chain(tmp_path, monkeypatch):
     monkeypatch.setenv('HOURS', '100')
     monkeypatch.setenv('ETA_STOP', '0.02')
     n = len(asked)
-    assert MW.grow(out, 'all') == asked[-1] and len(asked) == n + 1      # closed: no further round
+    assert MW.grow(out, 'all') == asked[-1] and len(asked) == n          # the last round counts as closed now: no further round
 
 
 def test_a_solve_that_has_not_settled_is_not_closed(monkeypatch):

@@ -7,6 +7,7 @@ grown by GROW (estimated state by state).
 
 usage: marked_split.py GRAPH_PREFIX TABLE.npz POINT.npz OUT.npz GROW      env KINDS (e.g. 012: split only states of these kinds; all), RANK=gain: states by the
 gain sum (sqrt(p+) - sqrt(p-))^2 for each added row instead (p+, p-: how often a class and the next letter are read from above and from below; guidance note of 2026-12-29, eq. 14, ROADMAP G.7)"""
+import ctypes
 import os
 import subprocess
 import sys
@@ -17,9 +18,19 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import marked_graph as MG             # noqa: E402
-from strip_split import EPS, separate          # noqa: E402
+from strip_split import EPS          # noqa: E402
 
 GF = MG.FLIP64
+
+
+def separate(D, by, own, sign, rounds=12):
+    """separate() of search/strip_split.py in C (csrc/marked_separate.c): by = (entries sorted by state, where every state begins); sigma of a state with `own` is made odd (-1) or even (1) under the flip"""
+    of, at = (np.ascontiguousarray(a, dtype=np.int64) for a in by)
+    D, own, gf = np.ascontiguousarray(D, dtype=np.float64), np.ascontiguousarray(own, dtype=np.uint8), np.ascontiguousarray(GF, dtype=np.int32)
+    val, best = np.zeros(len(D)), np.zeros(len(own))
+    p = lambda a: ctypes.c_void_p(a.ctypes.data)   # noqa: E731
+    assert D.shape[1] == 64 and MG.shared('marked_separate').separate(p(D), p(at), p(of), ctypes.c_int64(len(own)), p(own), sign, p(gf), rounds, p(val), p(best)) == 0
+    return val, best
 
 
 def main():
@@ -33,7 +44,7 @@ def main():
     run = lambda *a: subprocess.run([MG.binary('marked_defect'), pre, *a], check=True)   # noqa: E731
     with tempfile.TemporaryDirectory(dir=os.environ.get('EDGES_DIR')) as td:
         fm, fo = os.path.join(td, 'mu'), os.path.join(td, 'm')
-        MG.write_rows(fm, ne, *mu)
+        MG.write_lists(fm, *mu)
         run(fm, fo)
         ctx, M = np.fromfile(fo + '.ctx', dtype=np.int64), np.fromfile(fo + '.m', dtype=np.float64).reshape(-1, 64)
     M /= M.sum()
@@ -56,10 +67,10 @@ def main():
     sel = np.flatnonzero(rep[to])
     ts = to[sel]
 
-    def proj(sign):
-        return lambda x: np.where(own[:, None], (x + sign * x[:, GF]) / 2, x)
-    xa, va = separate(D[sel], ts, K, proj(-1))               # classes kept by the flip of a state that is its own image
-    xb, vb = separate(D[sel], ts, K, proj(1))                # classes exchanged by it
+    Ds, by = D[sel], (np.argsort(ts, kind='stable'), np.concatenate([[0], np.cumsum(np.bincount(ts, minlength=K))]))
+    xa, va = separate(Ds, by, own, -1)                       # classes kept by the flip of a state that is its own image
+    xb, vb = separate(Ds, by, own, 1)                        # classes exchanged by it
+    del Ds, by
     useb = own & (vb > va)
     v0 = np.where(useb, vb, va) * np.where(own, 1, 2)
     total = float(v0.sum())
