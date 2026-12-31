@@ -152,3 +152,16 @@ def test_separate_in_c():
         assert va.sum() > 0 and np.abs(va - vb).max() < 1e-12
         big = np.abs(b) > 1e-12
         assert np.array_equal(np.sign(a[big]), np.sign(b[big]))
+
+
+@pytest.mark.parametrize('name', ['words', 'drop'])
+def test_build_and_prune_in_one_program(problem, name, tmp_path):   # noqa: F811
+    """csrc/marked_build.c writes what csrc/marked_orbits.c and csrc/marked_prune.c write after each other"""
+    import marked_graph as MG
+    T, a, b = problem[2][name][0], str(tmp_path / 'a'), str(tmp_path / 'b')
+    MG.build(T, problem[1], a + 'u', 22)
+    MG.prune(a + 'u', a)
+    MG.build_pruned(T, problem[1], b, 22)
+    for e in ('meta', 'key', 'deg', 'c', 'dst', 'blk', 'tab', 'last', 'wl'):
+        assert open(f'{a}.{e}', 'rb').read() == open(f'{b}.{e}', 'rb').read(), e
+    assert np.fromfile(a + 'u.meta', dtype=np.int64)[1] > np.fromfile(b + '.meta', dtype=np.int64)[1] > 0 or name == 'words'

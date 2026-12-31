@@ -173,10 +173,7 @@ def main():
     T, phi, at = merge(T, m, phi, rows, value, price, passes, most)
     del k, q, deg, m
     MG.save(T, new + '.table.npz')
-    MG.build(T, MG.window_bits(sector), new + 'u', int(os.environ.get('LOG2CAP', '28')))
-    MG.prune(new + 'u', new)
-    for e in ('c', 'dst', 'key', 'deg', 'blk'):
-        os.remove(f'{new}u.{e}')
+    MG.build_pruned(T, MG.window_bits(sector), new, int(os.environ.get('LOG2CAP', '28')))
     ed = MG.view(new)
     say(f'rows {len(od["c"])} -> {len(ed["c"])} ({100 * len(ed["c"]) / len(od["c"]) - 100:+.1f} %), vertices {len(od["key"])} -> {len(ed["key"])}')
     np.savez(out + '.tmp.npz', **carry(od, Z, ed, phi, at))

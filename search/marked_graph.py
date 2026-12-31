@@ -4,6 +4,7 @@ A table is a dict: tab (K x 64, a letter = g | mark of the outer cell << 4 | of 
 the marks of the oldest are not used and stored as 0).  State 0 is the start, treated as if only dead cells without marks had been read: the seeds of the graph read three letters first.
 usage: marked_graph.py SECTOR.npy|all NG NM OUT [count]        the table of the last NG letters with the marks of the last NM letters, and its graph"""
 import os
+import re
 import subprocess
 import sys
 
@@ -92,9 +93,9 @@ def window_bits(sector):
 
 def binary(name='marked_orbits'):
     exe, src = os.path.join(ROOT, 'bin', name), os.path.join(ROOT, 'csrc', name + '.c')
-    if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
-        subprocess.run(['gcc', '-O3', '-march=x86-64-v3', '-fopenmp', '-o', exe + '.tmp', src], check=True)
-        os.replace(exe + '.tmp', exe)
+    if not os.path.exists(exe) or os.path.getmtime(exe) < max(os.path.getmtime(x) for x in [src] + [os.path.join(ROOT, 'csrc', y) for y in re.findall(r'^#include "(\w+\.c)"', open(src).read(), re.M)]):
+        subprocess.run(['gcc', '-O3', '-march=x86-64-v3', '-fopenmp', '-o', f'{exe}.{os.getpid()}', src], check=True)
+        os.replace(f'{exe}.{os.getpid()}', exe)
     return exe
 
 
@@ -129,6 +130,28 @@ def prune(graph, out):
     for e in ('tab', 'last', 'wl', 'table.npz'):
         if os.path.exists(f'{graph}.{e}') and not os.path.exists(f'{out}.{e}'):
             os.symlink(os.path.abspath(f'{graph}.{e}'), f'{out}.{e}')
+
+
+def build_pruned(T, wl, out, log2cap=26):
+    """build() and prune() in one program (csrc/marked_build.c): the same files in less than half the time, none in between"""
+    if os.environ.get('BLOCKS'):
+        build(T, wl, out + 'u', log2cap)
+        prune(out + 'u', out)
+        for e in ('c', 'dst', 'key', 'deg', 'blk'):
+            os.remove(f'{out}u.{e}')
+        return
+    check(T)
+    for e in ('wl', 'tab', 'last'):                          # of an earlier start these may be links to the files of another graph
+        if os.path.islink(f'{out}.{e}'):
+            os.remove(f'{out}.{e}')
+    wl.astype(np.uint8).tofile(out + '.wl')
+    with open(out + '.tab', 'wb') as f:
+        np.array([len(T['tab'])], dtype=np.int32).tofile(f)
+        T['tab'].astype(np.int32).tofile(f)
+    T['last'].astype(np.int32).tofile(out + '.last')
+    r = subprocess.run([binary('marked_build'), out + '.wl', out + '.tab', out + '.last', out, str(log2cap)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    print(r.stdout, end='', flush=True)
+    r.check_returncode()
 
 
 def load(out):

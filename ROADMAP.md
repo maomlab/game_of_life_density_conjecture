@@ -229,7 +229,9 @@ Measured on unit `302` (78 282 windows, 4.9·10⁹ rows). **One round takes 105 
 | **masses** (`csrc/marked_defect.c`, once in a merge, once in a split) | about 11 minutes a time | C already, but it mapped 25 GB of rows on scratch and a file of 4 bytes a row for 2·10⁷ multipliers, and waited for pages | ☑ **40 s**: the rows stream through in pieces, the multipliers come as two lists |
 | **choice of the split** (`separate`) | about 13 minutes | numpy, one core, over arrays of 64 numbers for each of 7.9 M contexts, 48 times | ☑ C, state by state (`csrc/marked_separate.c`): on 61 871 windows 0.3 s instead of 98 s |
 | the looks at all rows | 5 to 6 minutes each | under measurement (`c` and `dst` are pinned already) | next |
-| build and prune, start of a solve | 8 and 4 minutes | hash table; `lift` in numpy | later |
+| **build and prune**, twice a round | 8 minutes | two programs, about 90 passes over all rows, 25 GB to the disk and back | ☑ one program that counts (`csrc/marked_build.c`): on 70 074 windows 35 s instead of 82 s, same files |
+| **carrying a point** to a new table, twice a round | 4 minutes | numpy, one core; files read page by page | ☑ C (`csrc/marked_carry.c`): half the time on 70 074 windows, same numbers |
+| set-up of the rows for the card, three times a solve | 2 minutes each | under measurement | next |
 
 **Compression.** The targets are 4 bytes a row, the letters 1. A sample of 73 M rows:
 

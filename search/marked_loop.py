@@ -79,10 +79,7 @@ def main(D, sector, table, rounds):
         T = dict(np.load(g + '.table.npz'))
         if E.get('PRUNE', '0') == '1':                       # without the rows that no oscillator reads (csrc/marked_prune.c)
             if not os.path.exists(g + '.built'):
-                MG.build(T, wl, g + 'u', cap)
-                MG.prune(g + 'u', g)
-                for e in ('c', 'dst', 'key', 'deg', 'blk'):
-                    os.remove(f'{g}u.{e}')
+                MG.build_pruned(T, wl, g, cap)
                 open(g + '.built', 'w').close()
         else:
             MG.build(T, wl, g, cap)

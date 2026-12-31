@@ -176,6 +176,9 @@ int main(int argc, char **argv) {
 #pragma omp parallel for schedule(dynamic, 16384)
     for (uint64_t i = 0; i < nv; i++) { uint64_t e = off[i]; STEPS(V[i], { cc[e] = by_; dst[e++] = find(to_); }); }
     free(KEYS); free(ID);
+#ifdef PRUNE_HOOK
+    return PRUNE_HOOK(argv[4], (int64_t)nv, V, off, dst, cc);              /* csrc/marked_build.c */
+#endif
     uint8_t *al = malloc(nv), *in = malloc(nv); memset(al, 1, nv);
     uint64_t na = nv; int round = 0;
     for (;;) {

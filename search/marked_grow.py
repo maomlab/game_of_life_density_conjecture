@@ -39,10 +39,7 @@ def unpack(out, seed, sector):
     if not os.path.exists(g + '.table.npz'):
         MG.save({f[2:]: S[f] for f in S.files if f.startswith('T_')}, g + '.table.npz')
     if not os.path.exists(g + '.built'):
-        MG.build(dict(np.load(g + '.table.npz')), MG.window_bits(sector), g + 'u', int(os.environ.get('LOG2CAP', '28')))
-        MG.prune(g + 'u', g)
-        for e in ('c', 'dst', 'key', 'deg', 'blk'):
-            os.remove(f'{g}u.{e}')
+        MG.build_pruned(dict(np.load(g + '.table.npz')), MG.window_bits(sector), g, int(os.environ.get('LOG2CAP', '28')))
         open(g + '.built', 'w').close()
     key = np.fromfile(g + '.key', dtype=np.uint64)
     assert zlib.crc32(key.tobytes()) == int(S['crc']) and int(np.fromfile(g + '.meta', dtype=np.int64)[1]) == int(S['n']), 'the graph is not that of the seed'
@@ -78,10 +75,7 @@ def adopt(out, d, sector):
     for f in [x for x in os.listdir(out) if x.startswith('g0') and x != 'g0.table.adopted']:      # of a start that was cut off
         os.remove(f'{out}/{f}')
     os.replace(f'{out}/g0.table.adopted', g + '.table.npz')
-    MG.build(dict(np.load(g + '.table.npz')), MG.window_bits(sector), g + 'u', int(os.environ.get('LOG2CAP', '28')))
-    MG.prune(g + 'u', g)
-    for e in ('c', 'dst', 'key', 'deg', 'blk'):
-        os.remove(f'{g}u.{e}')
+    MG.build_pruned(dict(np.load(g + '.table.npz')), MG.window_bits(sector), g, int(os.environ.get('LOG2CAP', '28')))
     open(g + '.built', 'w').close()
     assert np.array_equal(np.fromfile(g + '.key', dtype=np.uint64), key), 'the graph is not that of the point'
     print(f'begins with round {r} of {d}: {int(np.fromfile(g + ".meta", dtype=np.int64)[1])} rows, eta {float(Z["eta"]):.7f} (dual {float(Z["dual"]):.7f})', flush=True)
