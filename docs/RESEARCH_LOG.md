@@ -6030,3 +6030,7 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   are dropped and A^T m is made anew), a column as its restart point and the difference to it, blocks from three numbers (there were 5.99 entries of 9 bytes a block), the averaged point in the room of another array, two sweeps instead of one
   at a check. By count 10.7 bytes a row, 40 a vertex, about 1.9 GB besides at 9.9e9 rows, where it was 14, 48 and 3.7. Tests: same iterates as the double layout after 64 and 640 iterations, same operator and values, 10 passed; solver tests
   with the switches on 10, off 10; exact step 19 (12 and 7: the first run was cut by its time limit while a table was being built).
+- **The tighter layout on 417 M rows** (3 x 700 iterations, 5.1 GB allowed): 148.4 M rows in 3.92 GB, where the layout before took 4.69 GB for 136.6 M; an iteration is a fifth faster a row; same values, largest violation 0.0044, no row above 0.01.
+- **All windows, round 4: 12 948 821 196 rows, 513.0 M vertices, 1 414 217 states**, built in 18 minutes with the lean builder (beside tests). First stretch (3 000 iterations, 0.082 s each): **0.0010221 / 0.0009589, KKT 6.3e-5**. Only 389 M rows
+  went on the card, 0.69 of what was allowed (10.4 GB): the list of near rows from which they are taken was too long, and its threshold fell by 0.7 at once, to 565 M rows where 970 M had room. Now it falls by what the number of rows asks for
+  (`room_for_lists`). 9.3 % of the rows had a multiplier at a restart; besides rows and vertices 2.97 GB.

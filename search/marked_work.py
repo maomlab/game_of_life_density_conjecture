@@ -656,10 +656,10 @@ class Full:
             i += 1
             alive &= out & inn
             was, left = left, FL.count(alive)
-            if n <= min((0.97 * t.cuda.get_device_properties(dev).total_memory - 7 * self.nv - 1e9) / 12.2, 1e9):
+            if n <= self.room_for_lists():
                 break
             if i % 6 == 0 or left > 0.98 * was:
-                theta *= 0.7
+                theta *= min(0.95, max(0.7, 0.97 * self.room_for_lists() / n))      # as if their number went with theta (0.7 at once left 565 M rows on 1.3e10, with room for 970 M)
         del out, inn
         for q, rows, c, d in self.through():
             also, tiles = self.also[q[2]:q[3]].to(dev, non_blocking=True) if self.also is not None else None, t.zeros((len(d) + FL.TILE - 1) // FL.TILE, dtype=t.int32, device=dev)
@@ -831,6 +831,13 @@ class Full:
                 break
         return len(was), was[-1] if was else 0.0
 
+    most_listed = None
+
+    def room_for_lists(self):
+        """how many rows can be listed on the card beside the masks of the trimming: 12.2 bytes a row, 7 a vertex"""
+        card = self.torch.cuda.get_device_properties(self.dev).total_memory
+        return self.most_listed or min((0.97 * card - 7 * self.nv - 1e9) / 12.2, 1.1e9 * max(1.0, card / 17e9))
+
     def slim_listed(self, point, theta, tol=1e-6):
         """Full.listed: (the rows, largest residual and counts over all rows, largest rise, vertices still rising)"""
         t, dev, none = self.torch, self.dev, ctypes.c_void_p(None)
@@ -853,10 +860,10 @@ class Full:
             i += 1
             alive &= inn
             was, left = left, FL.count(alive)
-            if n <= min((0.97 * t.cuda.get_device_properties(dev).total_memory - 7 * self.nv - 1e9) / 12.2, 1e9):
+            if n <= self.room_for_lists():
                 break
             if i % 6 == 0 or left > 0.98 * was:
-                theta *= 0.7
+                theta *= min(0.95, max(0.7, 0.97 * self.room_for_lists() / n))      # as if their number went with theta (0.7 at once left 565 M rows on 1.3e10, with room for 970 M)
         H, unit, P, G = point
         p = lambda a: ctypes.c_void_p(a.data_ptr())          # noqa: E731
         for q, rows, c, d in self.through():

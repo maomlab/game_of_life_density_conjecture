@@ -20,7 +20,7 @@ def setup(problem, name, folder, full=None, tw=0):   # noqa: F811
     g = str(folder / 'g')
     MG.build(T, wl, g, 22)
     ed = MG.load(g)
-    op = ML.MarkedOp(ed, T, tw=tw, verbose=False)
+    op = ML.MarkedOp(ed, T, tw=tw, verbose=False, double=True)      # as search/marked_exact.py, whatever COMPACT says
     return g, ed, op, ME.Problem(op, ed, T)
 
 

@@ -55,7 +55,7 @@ def test_rows_are_those_of_the_definition(problem, name, tw, tmp_path):   # noqa
     assert np.abs(rows(y) - want).max() < 1e-5
     y, m = rng.normal(size=op.nv), torch.as_tensor(rng.random(op.N) < 0.1, device=op.dev).float()       # <A y, m> = <y, A^T m>
     op.m.copy_(m)
-    h = torch.zeros(op.nh, dtype=torch.float64, device=op.dev)
+    h = torch.zeros(op.nh, dtype=op.real, device=op.dev)
     op.sweep(FL.ATMU, None, None, None, h)
     op.g.zero_()
     op.g[op.o_h:op.o_p] = h

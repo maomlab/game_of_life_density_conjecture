@@ -123,11 +123,13 @@ def test_shortlist(problem, name, tmp_path):   # noqa: F811
 
 
 @gpu
-@pytest.mark.parametrize('wide', ['0', 'inf', 'slim'])
+@pytest.mark.parametrize('wide', ['0', 'inf', 'slim', 'few'])
 @pytest.mark.parametrize('name, eta', [('words', 9.0), ('drop', 9.0), ('drop', 1.0)])
 def test_choice_by_shortlists(problem, name, eta, wide, tmp_path, monkeypatch):   # noqa: F811
     """Full.choose: the rows it gives are those with slack below theta from the worst row of their vertex (STAYS times that for the rows of an earlier working set), and those with a multiplier, without the ones that lead nowhere; with a card that is large enough and
     one that is not;  eta = 1: with violated cycles"""
+    monkeypatch.setenv('HOLD', '0')                          # the h with which the rows were chosen, not the one from before all vertices rose
+    few, wide = wide == 'few', 'slim' if wide == 'few' else wide      # few: the lists have no room for all rows below theta
     monkeypatch.setenv('WIDE', '0' if wide == 'slim' else wide)     # 0: by shortlists, inf: by passes over all rows and lists, as where the shortlists have no room, slim: with 10 bytes of the card a vertex
     MW, MG, T, g, F = setup(problem, name, tmp_path)
     ed, rng = MG.load(g), np.random.default_rng(8)
@@ -141,6 +143,7 @@ def test_choice_by_shortlists(problem, name, eta, wide, tmp_path, monkeypatch): 
         for x in (1, 2):
             F.also[np.flatnonzero(also == x)] = x
     for part in (None, 0.5):
+        F.most_listed = None if not few else F.most_listed or 0.5 * len(e) if part else None
         fits = lambda rows, nv: rows / most if part else 0.5     # noqa: E731
         if wide == 'slim':
             top, cnt, theta, h1, e, s, d = F.slim_choose(pt, 1.2 * eta, ~pt.core, 0.05, 40, 40, fits)
@@ -161,8 +164,8 @@ def test_choice_by_shortlists(problem, name, eta, wide, tmp_path, monkeypatch): 
             alive &= a
         assert 0 < len(e) and np.array_equal(e, np.flatnonzero(k)) and np.array_equal(s, src[e]) and np.array_equal(d, dst[e])
         if part:
-            assert 0.8 * most < len(e) <= most
-        most = int(0.5 * len(e))
+            assert (0 if few else 0.8) * most < len(e) <= most - few
+        most = int((0.5 if not few else 1) * len(e))
     F.also = None
     F.detach()
 
