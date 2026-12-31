@@ -161,6 +161,7 @@ Rows by kind on all windows: both pairs in the sea 2.34·10⁹, one pair 2.10·1
    - along the ladder (0 at 20.7 M rows as the loop runs on 53 660 windows, 103 M on 61 871, 417 M on 70 074, about 2 to 5·10⁹ on 78 282, unit `302`, not settled): a factor of 4 to 6 a step, two steps to go, **4·10¹⁰ to 10¹¹**;
    - from the table of round 35 on all windows (0.0021 at 4.8·10⁹ rows): from 0.0022 to 0 took 1.8 times the rows on 53 660 windows (11.6 to 20.7 M), from 0.0013 to 0.0020 to 0 took 1.8 times on 61 871 (55.9 to 103 M), and from 0.0008 to 0 1.7 times on 70 074 (245 to 417 M). With 2 to 5 times:
      **1 to 2.5·10¹⁰**. This one starts from the problem itself, so it counts for more; but the value on all windows falls more slowly (rows^-0.27 in rounds 21 to 33) than on the small sets near 0.
+     *Checked against the next round (2026-12-30):* 0.0018 at 4.8·10⁹ rows, about 0.0015 at 6.2·10⁹ (both with the ties, the second not settled): rows^-0.75, steeper than before. If it goes on evenly in the logarithm of the rows, 0 is at about 2·10¹⁰. Two points only.
    Unit `296` stops at 1.3·10¹⁰: it may reach 0 or end just short of it.
 2. *Lean.* About 1.1 ms a letter (units `297`, `298`): 1 to 2.5·10¹⁰ rows are 3 000 to 8 000 core-hours and 150 to 400 GB of modules.
 3. *Can the programme reach 0?* Open (A.5, H.6), with much better evidence since the afternoon of 2026-12-30: one symmetric Θ holds exactly for every configuration of vertical period 3, 4, 5 and 6, of any length (H.7). It was made with 3 to 5 only.
