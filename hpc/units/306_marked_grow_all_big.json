@@ -23,12 +23,12 @@
      "GROW": "0.4",
      "OMEGA_MIN": "1e-6",
      "LOG_EVERY": "300",
-     "MAXROWS": "4e10",
+     "MAXROWS": "5e10",
      "ETA_STOP": "5e-5",
      "BOUND": "0.0018",
      "CHECK_LOG2CAP": "33",
      "STORE": "1",
-     "MERGE": "0.25",
+     "MERGE": "0.6",
      "MOST": "0.1",
      "HOURS": "60",
      "ROWGEN": "1",
@@ -43,7 +43,9 @@
      "COMPACT": "1",
      "SHORT": "1",
      "SPARSE_MERGE": "1",
-     "STORE_GB": "540"
+     "STORE_GB": "540",
+     "NODST": "1",
+     "LEAN_ROWS": "1e10"
     }
    }
   ]

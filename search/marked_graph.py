@@ -141,6 +141,8 @@ def build_pruned(T, wl, out, log2cap=26):
             os.remove(f'{out}u.{e}')
         return
     check(T)
+    if os.environ.get('NODST') == '1' and os.path.exists(out + '.dst'):      # of an earlier start that was cut off: it would be read with the new rows
+        os.remove(out + '.dst')
     for e in ('wl', 'tab', 'last'):                          # of an earlier start these may be links to the files of another graph
         if os.path.islink(f'{out}.{e}'):
             os.remove(f'{out}.{e}')

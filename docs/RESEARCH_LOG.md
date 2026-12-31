@@ -6056,3 +6056,13 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   differed only by one line of `marked_work_exact.py`), and the first tests of the merge's new log line and of `STORE_GB`; both were repeated on the installed code and pass (4 and 1 tests).
 - **What other prices would free** (merge after round 5, first pass): 0.125: 6.9 % of the rows for 0.41 % of the value; 0.25: 13.6 % for 1.66 %; 0.375: 19.3 % for 3.43 %; 0.5: 23.6 % for 5.29 %; 1: 32.3 % for 11.41 %. With value ~ rows^-0.5 a price of 0.5
   is where the last merge pays for itself. Loops at 0.6 and 1.2 on 53 660 windows are running (`bench/ties_price06`, `ties_price12`; 0.25: `bench/ties_mass`).
+
+### 2026-12-31, 03:55: the whole path without stored targets; limits of `296` and `306` at 5e10 rows
+- **Growth, exact step and check with `NODST=1`** (53 660 windows, `runs/marked-nodst-check`): 0 at 17 951 380 rows, every row in integers, `marked_check.py` HOLDS (3 724 994 vertices, 35 803 761 steps, 77 sweeps).
+- Units `296` and `306` now keep no targets (`NODST`, `LEAN_ROWS=1e10`), merge at price 0.6 and may grow to **5e10 rows** (estimate at that size: 117 GB to build, 174 GB to solve, 20 GB of the card for the passes over all rows). More does not go with
+  32-bit vertex numbers with a sign bit (2.1e9 vertices, 5.5e10 rows). `302` has ended its growth and is settling its last table; its settings stay.
+- **Open: the independent check above 2.4e10 rows.** Without room for its steps (`STORE_GB`) it goes through the hash table, and that is far slower than the factor of 5 I had assumed: about 60 s a sweep instead of 2 on this small problem (three
+  threads, stopped after sweep 3). A table that closes at 4e10 rows needs about 450 GB for the kept steps, so a node with large memory, or a check in pieces.
+- A `.dst` left by a build that was cut off is deleted before a build with `NODST=1` (it would have been read with the new rows). Tests of the target files: 9 passed.
+- **Merging price on 53 660 windows, so far** (rows in millions, value / dual): 0.25: 13.22 0.00108 / 0.00167, 15.09 0.00067 / 0.00139; 0.6: 12.18 0.00106 / 0.00177, 13.69 0.00052 / 0.00122; 1.2: 11.50 0.00149 / 0.00183, 12.59 0.00077 / 0.00120.
+  About the same value with 8 to 10 % (0.6) and some 15 % (1.2) fewer rows. The all-windows loop goes on at 0.6 after round 6.

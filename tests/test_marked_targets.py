@@ -19,6 +19,8 @@ def two(problem, name, folder, monkeypatch):   # noqa: F811
     a, b = str(folder / 'a'), str(folder / 'b')
     MG.build_pruned(T, wl, a, 22)
     monkeypatch.setenv('NODST', '1')
+    with open(b + '.dst', 'wb') as f:                       # left by a start that was cut off: it goes
+        f.write(b'old')
     MG.build_pruned(T, wl, b, 22)
     monkeypatch.setenv('LEAN_ROWS', '1')                    # a builder that does not keep them in memory either
     MG.build_pruned(T, wl, b + 'l', 22)
