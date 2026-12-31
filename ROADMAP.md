@@ -235,7 +235,21 @@ Measured on unit `302` (78 282 windows, 4.9·10⁹ rows). **One round takes 105 
 | **set-up** of the rows for the card, three times a solve | 2 minutes each | images of blocks by shifts, sorting where a table does, a search in the long direction | ☑ 66 s on a table a quarter larger |
 | transfer and kernel one after the other in a pass | – | they could overlap | ☒ no gain: 0.43 to 0.50 s a pass with, 0.49 without; the bus gives 12.3 GB/s |
 | **settling h and choosing the rows** before every stretch | 4 to 6 minutes on 6.2·10⁹ rows, half of a solve | 40 to 60 passes over all rows, 31 GB each | ☑ **shortlists** (`csrc/marked_short.cu`, `SHORT=1`): φ, u and Θ stand still meanwhile, so one pass picks for every vertex the rows close to its worst one, all sweeps run over those on the card, a last pass checks: 3 passes. 417 M rows: 5.7 s instead of 35 s; a whole solve 140 s instead of 261 s, as good; on all windows they have no room, there the sweeps stay passes over all rows and the trimming is done on lists on the card (`csrc/marked_lists.cu`): 359 s to the first iteration instead of 616 s on 7.45·10⁹ rows |
+| **the merged table** between merge and split | 6 to 9 minutes on 7·10⁹ rows | it was built in full, but the split reads only its vertices, the rows with a multiplier and what a split would cost | ☑ not built any more (`csrc/marked_quotient.c`, `SPARSE_MERGE=1`): 8 s instead of 47 on 417 M rows, the same split table |
+| memory of a vertex in the passes over all rows | 19 bytes of the card | h in double precision, and numbers of the sources kept for all pieces at once | ☑ 10 (`slim_pass` in `csrc/marked_lists.cu`, `SLIM`): room for 10⁹ vertices on 16 GB, about 2.4·10¹⁰ rows |
 | memory of a vertex on the card | 72 bytes | double precision where the numbers are made anew in every iteration | ☑ 48 (`COMPACT=1`): same values, iterations 10 % faster, 14 % less in all on 417 M rows |
+
+**What limits this node now** (100 GB, V100 with 16 GB; 2026-12-30). A table of n rows has n/24.5 vertices, and 1.18 n rows before trimming.
+
+| | takes | room for |
+|---|---|---|
+| builder, normal | 5 bytes for each row before trimming, 32 a vertex | 1.2·10¹⁰ rows |
+| builder, lean | 1 byte for each row before trimming, 32 a vertex | over 2·10¹⁰ |
+| solver, main memory | 1 byte a row, 1 for its mark (◐ 2 bits), about 40 a vertex, 16 for each near row in a list | 1.5·10¹⁰; about 2·10¹⁰ with marks of 2 bits |
+| solver, passes over all rows | 10 bytes of the card a vertex | 2.4·10¹⁰ |
+| solver, iterations | about 4·10⁸ rows on the card | 5 % of 8·10⁹ rows, 2 % of 2·10¹⁰ (K.4: 2 % did not settle on a small table) |
+
+So the last line is what binds from about 10¹⁰ rows on: the table still grows, but its last solve, the one that has to settle, may need the 40 GB card of unit `296`.
 
 **Compression.** The targets are 4 bytes a row, the letters 1. A sample of 73 M rows:
 
