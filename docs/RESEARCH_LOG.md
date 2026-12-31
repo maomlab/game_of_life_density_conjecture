@@ -6046,3 +6046,13 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - **The whole path with the new switches** (`COMPACT`, `SHORT`, `SPARSE_MERGE`; the problem of unit `305`, 53 660 windows from 18.0 M rows): 20.68 M rows 0.0000032 / 0.0000413, merged and split to **17 953 568 rows, value 0** (KKT 6.6e-6,
   worst 6.2e-4), every row in integers over 2^26, `marked_check.py` HOLDS. `runs/marked-switches-check`. So units `296`, `302`, `306` have the switches now, with at most 3e10, 5e9 and 4e10 rows.
 - The independent check keeps every step in main memory: 299 GB at 2.4e10 rows, 361 GB at 3e10. With `STORE_GB` it goes through its hash table instead where that does not fit (100 GB, some five times slower, same result; test extended).
+
+### 2026-12-31, 03:20: round 5 of the all-windows run; the integer check without stored targets; what merging costs
+- **All windows, 16 356 061 201 rows, 639.2 M vertices, 1 638 647 states: 0.0009663 / 0.0009581**, KKT 9.9e-6 on 601 M near rows (3.7 % of the table; 4 472 iterations, 42 minutes); 2.9 M rows outside violated by more than 0.01, so no bound.
+  Built in 15 minutes. As a power of the rows the exponent is about -0.5 over the last rounds; a line through the last two settled values reaches 0 at 4.1e10 rows, a line in the logarithm at 9e10.
+- **`csrc/marked_bf.c` without `.dst`**: the target of a row is worked out from its source, its byte and the table (`csrc/marked_target.h`), so the exact step needs 1 byte a row in main memory instead of 5. On the certificate with 17 953 568
+  rows the potentials are the same byte for byte with and without; test with both ways. Purpose: units `296` and `306` can grow with `NODST=1`, and tables of this node can be made exact.
+- **Correction about tests**: `hpc/tools/run.sh` changes into the main checkout, so tests started from a copy with relative paths tested the main checkout. Affected tonight: the run "74 passed with all switches on" (it tested the main checkout, which
+  differed only by one line of `marked_work_exact.py`), and the first tests of the merge's new log line and of `STORE_GB`; both were repeated on the installed code and pass (4 and 1 tests).
+- **What other prices would free** (merge after round 5, first pass): 0.125: 6.9 % of the rows for 0.41 % of the value; 0.25: 13.6 % for 1.66 %; 0.375: 19.3 % for 3.43 %; 0.5: 23.6 % for 5.29 %; 1: 32.3 % for 11.41 %. With value ~ rows^-0.5 a price of 0.5
+  is where the last merge pays for itself. Loops at 0.6 and 1.2 on 53 660 windows are running (`bench/ties_price06`, `ties_price12`; 0.25: `bench/ties_mass`).

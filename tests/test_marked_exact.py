@@ -83,6 +83,9 @@ def test_checker_finds_the_least_potential(problem, name, tmp_path):   # noqa: F
     out = str(tmp_path / 'c')
     ME.certify(out, g, op, op.codes, D, PHI, F, theta, Q.pairs, np.zeros(Q.nv, dtype=np.int64), eta)
     assert np.array_equal(np.fromfile(out + '.h', dtype=np.int64), H)
+    os.rename(g + '.dst', g + '.dst.away')                  # targets worked out instead
+    ME.certify(out, g, op, op.codes, D, PHI, F, theta, Q.pairs, np.zeros(Q.nv, dtype=np.int64), eta)
+    assert np.array_equal(np.fromfile(out + '.h', dtype=np.int64), H)
     with pytest.raises(SystemExit):
         ME.certify(out, g, op, op.codes, D, PHI, F, theta, Q.pairs, np.zeros(Q.nv, dtype=np.int64), -eta)
 

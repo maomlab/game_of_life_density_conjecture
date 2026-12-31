@@ -30,7 +30,7 @@ def part(graph, state, out):
     cuts = None
     if os.path.realpath(state) == os.path.realpath(out + '.next.npz'):       # `whole` found rows outside the last part violated: they join, and the last part stays
         e = np.load(out + '.part.npz')['rows']
-        cuts = e, np.searchsorted(F.first, e, side='right') - 1, F.dst.numpy()[e].astype(np.int64) & 0x7FFFFFFF
+        cuts = e, np.searchsorted(F.first, e, side='right') - 1, F.targets(e).astype(np.int64)
     top, theta, e, s, d = MW.choose(F, pt, float(E.get('THETA', '0.005')), float(E.get('CARD', '12e9')), int(float(E.get('MAXROWS', '4.5e8'))), 0.05, int(E.get('SWEEPS', '60')), cuts=cuts)
     ids = np.unique(s)
     num = np.zeros(F.nv, dtype=np.int32)
