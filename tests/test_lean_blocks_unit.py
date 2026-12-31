@@ -103,7 +103,7 @@ if [ $1 = env ]; then exit 0; fi
 f=$(echo $2 | tr . /); [ -e $f.lean ] || {{ echo "no source $2"; exit 1; }}
 cat $f.lean >> {tmp_path}/seen.txt; touch .lake/build/lib/lean/$f.olean
 """)
-    (tmp_path / "write.sh").write_text("[ $2 = 3 ] && [ -e stop ] && exit 1\necho \"rows $2 to $3\" > $1/XV$2.lean\n")
+    (tmp_path / "write.sh").write_text("[ $2 = 3 ] && [ -e stop ] && exit 1\necho \"rows $2 to $3\" > $1/XV$2.lean; echo data > $1/XV$2.bin\n")
     (here / "P.lean").write_text("namespace X\n")
     (here / "XS0.lean").write_text("import GolDensity.P\n\nnamespace X\n")
     (here / "XV1.lean").write_text("mine\n")                                                # a source that is there is neither written nor deleted
@@ -131,11 +131,13 @@ def test_the_local_copy_takes_what_is_built_of_blocks_without_sources(tmp_path):
     (tmp_path / ".lake" / "packages").mkdir()
     for f in ("lakefile.toml", "lake-manifest.json", "lean-toolchain"):
         (tmp_path / f).touch()
-    (here / "XFinal.lean").write_text("import GolDensity.XV0\nimport GolDensity.XV1\n\nnamespace X\n")
+    (here / "XFinal.lean").write_text("import GolDensity.XV0\nimport GolDensity.XV1\nimport GolDensity.XD0\n\nnamespace X\n")
+    (here / "XD0.lean").write_text("namespace X\nload_nats \"XD0.bin\"\n")
+    (here / "XD0.bin").write_text("numbers")                                               # goes with its source
     (lib / "XV0.olean").write_text("0")
     made = {"GolDensity.XV0", "GolDensity.XV1"}
     loc = U._lean_local_copy(tmp_path, ["GolDensity.XFinal", *made], lambda m: None, made)
     got = sorted(str(f.relative_to(loc)) for f in loc.rglob("*X*"))
     import shutil
     shutil.rmtree(loc)
-    assert got == [".lake/build/lib/lean/GolDensity/XV0.olean", "GolDensity/XFinal.lean"]
+    assert got == [".lake/build/lib/lean/GolDensity/XV0.olean", "GolDensity/XD0.bin", "GolDensity/XD0.lean", "GolDensity/XFinal.lean"]

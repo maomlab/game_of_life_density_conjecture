@@ -113,14 +113,20 @@ static int modules(const char *nm, char **a) {
 static int cmp(const void *a, const void *b) { const uint64_t x = *(const uint64_t *)a, y = *(const uint64_t *)b; return x < y ? -1 : x > y; }
 static int reads(int k, int g) { return k == 0 || (k == 1 ? g >= 16 : k == 2 ? 0 : g < 16); }
 
-int main(int argc, char **argv) {
-    if (argc < 4) { fprintf(stderr, "usage: marked_lean NAME LOG2CAP MAXSWEEPS\n"); return 2; }
-    const char *nm = argv[1]; const double t0 = now(); int32_t *t = rd(nm, ".ltab", 0); K = t[0]; TAB = t + 1; if (K >= 1 << 24) return 2;
+/* the table, the windows and what is paid */
+static void load(const char *nm) {
+    int32_t *t = rd(nm, ".ltab", 0); K = t[0]; TAB = t + 1; if (K >= 1 << 24) { fprintf(stderr, "too many states\n"); exit(2); }
     KIND = rd(nm, ".lkind", K); INF = rd(nm, ".linf", 4 * (size_t)K); WM = rd(nm, ".lwm", 8 * 4096); PAY = rd(nm, ".lpay", (size_t)8 << 27); PHI = rd(nm, ".lphi", 512 * (size_t)K);
     { char p[4096]; snprintf(p, sizeof p, "%s.lgt", nm); FILE *f = fopen(p, "rb"); if (f) { fclose(f); GT = rd(nm, ".lgt", (size_t)8 << 24); QT = rd(nm, ".lqt", (size_t)8 << 21); } }
     for (int x = 0; x < 512; x++) { const int c = x & 63, m = x >> 6; TOP[x] = (c & 3) | (c >> 3 & 3) << 2 | (m & 3) << 4; BOT[x] = (c >> 2 & 1) | (c >> 1 & 1) << 1 | (c >> 5 & 1) << 2 | (c >> 4 & 1) << 3 | (m >> 2 & 1) << 4 | (m >> 1 & 1) << 5; }
     for (int k = 0; k < 6; k++) for (int x = 0; x < 512; x++) { if (reads(k, TOP[x])) RT[k][x >> 6] |= 1ULL << (x & 63); if (reads(k, BOT[x])) RB[k][x >> 6] |= 1ULL << (x & 63); }
     for (int i = 0; i < 4096; i++) { unsigned o = 0; for (int z = 0; z < 8; z++) o |= WM[i] >> (8 * z) & 255; for (int b = 0; b < 8; b++) if (o >> b & 1) NX[i] |= 255ULL << (8 * b); }
+}
+
+#ifndef NO_MAIN
+int main(int argc, char **argv) {
+    if (argc < 4) { fprintf(stderr, "usage: marked_lean NAME LOG2CAP MAXSWEEPS\n"); return 2; }
+    const char *nm = argv[1]; const double t0 = now(); load(nm);
     if (!strcmp(argv[2], "rows")) { if (argc != 9) { fprintf(stderr, "usage: marked_lean NAME rows LEANNAME OUTDIR FIRST LAST VBLOCK PER\n"); return 2; } return modules(nm, argv + 3); }
     const int local = getenv("ROWS") && !strcmp(getenv("ROWS"), "1");
     CAP = 1ULL << atoi(argv[2]); MASK = CAP - 1; KEY = malloc(8 * CAP); const uint64_t lim = CAP / 10 * 7; uint64_t *V = malloc(8 * lim), nv = 0; if (!KEY || !V) return 2;
@@ -191,3 +197,4 @@ int main(int argc, char **argv) {
     printf("%llu vertices, %llu letters read, %lld steps in all (%.0fs)\n", (unsigned long long)nv, (unsigned long long)letters, (long long)ne, now() - t0);
     return 0;
 }
+#endif

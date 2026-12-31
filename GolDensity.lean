@@ -115,6 +115,8 @@ import GolDensity.StripTiesRows
 import GolDensity.StripLanes
 import GolDensity.StripBlocks
 import GolDensity.StripRepeat
+import GolDensity.LoadNats
+import GolDensity.StripLoad
 import GolDensity.StripGm69c3Final
 import GolDensity.StripGm69s3Final
 import GolDensity.StripSplit

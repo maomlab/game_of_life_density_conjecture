@@ -68,17 +68,19 @@ noncomputable def mask1 (l : List ℕ) : ℕ := List.rec (motive := fun _ => ℕ
 /-- The letters of a block. -/
 noncomputable def maskL (l : List (ℕ × List ℕ)) : ℕ := List.rec (motive := fun _ => ℕ) 0 (fun p _ ih => Nat.lor (mask1 p.2) ih) l
 
-/-- The records `Q` of the windows `zz + rup c2 m`, `m < 8`, one after the other. -/
-noncomputable def bQQ (zz c2 : ℕ) : ℕ := loopN (fun m => Nat.shiftLeft (fd (X.Q (Nat.add zz (rup c2 m))) 0 384) (Nat.mul 384 m)) 8
+/-- The records `Q` of the windows `zz + rup c2 m`, `m < 8`, one after the other; only those that `mq` names, 0 for the others (what a window gives back is then missing: the test is
+stricter). -/
+noncomputable def bQQ (mq zz c2 : ℕ) : ℕ :=
+  loopN (fun m => selN (tb mq m) (Nat.shiftLeft (fd (X.Q (Nat.add zz (rup c2 m))) 0 384) (Nat.mul 384 m)) 0) 8
 
-noncomputable def bRead1 (W L O M PR MA OB OA TA FA HR BB nb SB SS ka kb : ℕ) (l : List (ℕ × List ℕ)) (c0 c1 c2 m0 m1 : ℕ) : Bool :=
+noncomputable def bRead1 (mq W L O M PR MA OB OA TA FA HR BB nb SB SS ka kb : ℕ) (l : List (ℕ × List ℕ)) (c0 c1 c2 m0 m1 : ℕ) : Bool :=
   Nat.beq (Nat.land (Nat.land (P.fAllowed c1 c2 (rup c0 m0) (rup c1 m1)) (rdT ka)) (rdB kb)) (maskL l) &&
     seqB (fun pb => seqB (fun gr => seqB (fun QQ => allL (bU W L O M PR MA OB OA TA FA HR BB nb SB pb gr QQ SS) l)
-      (bQQ X (Nat.add (Nat.mul 4096 (rup c0 m0)) (Nat.mul 64 (rup c1 m1))) c2)) (X.G (ix (c0, c1, c2))))
+      (bQQ X mq (Nat.add (Nat.mul 4096 (rup c0 m0)) (Nat.mul 64 (rup c1 m1))) c2)) (X.G (ix (c0, c1, c2))))
       (Nat.shiftRight (P.B (ix (c0, c1, c2))) (Nat.mul 48 (Nat.add m0 (Nat.mul 8 m1))))
 
-noncomputable def bRead (W L O M PR MA OB OA TA FA HR BB nb SB SS ka kb : ℕ) (r : List (ℕ × List ℕ)) (l l' : ℕ) : Bool :=
-  P.bRead1 X W L O M PR MA OB OA TA FA HR BB nb SB SS ka kb r
+noncomputable def bRead (mq W L O M PR MA OB OA TA FA HR BB nb SB SS ka kb : ℕ) (r : List (ℕ × List ℕ)) (l l' : ℕ) : Bool :=
+  P.bRead1 X mq W L O M PR MA OB OA TA FA HR BB nb SB SS ka kb r
     (rjc (Nat.mod (Nat.div l 4096) 64) (Nat.mod (Nat.div l' 4096) 64)) (rjc (Nat.mod (Nat.div l 64) 64) (Nat.mod (Nat.div l' 64) 64))
     (rjc (Nat.mod l 64) (Nat.mod l' 64)) (rjm (Nat.mod (Nat.div l 64) 64) (Nat.mod (Nat.div l' 64) 64)) (rjm (Nat.mod l 64) (Nat.mod l' 64))
 
@@ -97,7 +99,7 @@ noncomputable def bSil (κ : ℕ) (f : ℕ → ℕ → Bool) (z z' : ℕ) : Bool
   selB (Nat.beq κ 3) (f 16 z) (selB (Nat.beq κ 2) (f 0 z && f 1 z') true)
 
 /-- A block: `ns` sources; `na` upper and `nb` lower states, the lists `A`, `B`; `S` lanes a row, `SB` entries of a lower state; the lanes `s` of the sources, 16 bits
-each, rising, `na * S` at the end; the targets of the silent steps; the letters by their lower part, each with its targets; the `q` chunks of 1024 vertices `cs`, 32 bits
+each, rising, `na * S` at the end; the targets of the silent steps; the letters by their lower part, each with its targets; `mq`: the marks that occur in the letters; the `q` chunks of 1024 vertices `cs`, 32 bits
 each, in which the targets lie; `qs`: in how many chunks the sources lie. -/
 structure Blk where
   ns : ℕ
@@ -112,18 +114,19 @@ structure Blk where
   z1 : ℕ
   z2 : ℕ
   z3 : ℕ
+  mq : ℕ
   q : ℕ
   cs : ℕ
   qs : ℕ
   l : List (ℕ × List ℕ)
 
-noncomputable def bK (W L na nb S SB A B z0 z1 z2 z3 : ℕ) (l : List (ℕ × List ℕ)) (ka kb l0 l1 O OA OB BB M TA FA MA HM PR SS : ℕ) : Bool :=
+noncomputable def bK (mq W L na nb S SB A B z0 z1 z2 z3 : ℕ) (l : List (ℕ × List ℕ)) (ka kb l0 l1 O OA OB BB M TA FA MA HM PR SS : ℕ) : Bool :=
   (bSil ka (bSilT W L O M PR MA OB OA TA FA HM nb B SS) z0 z1 && bSil kb (bSilB W L O M PR OB OA HM BB na nb S SB A) z2 z3) &&
-    seqB (fun HR => P.bRead X W L O M PR MA OB OA TA FA HR BB nb SB SS ka kb l l0 l1) (Nat.add HM (Nat.mul (Nat.add 141836999983104 P.eta) O))
+    seqB (fun HR => P.bRead X mq W L O M PR MA OB OA TA FA HR BB nb SB SS ka kb l l0 l1) (Nat.add HM (Nat.mul (Nat.add 141836999983104 P.eta) O))
 
-noncomputable def bJ (W L na nb S SB A B z0 z1 z2 z3 : ℕ) (l : List (ℕ × List ℕ)) (ka kb l0 l1 O OA OB BA BB H : ℕ) : Bool :=
+noncomputable def bJ (mq W L na nb S SB A B z0 z1 z2 z3 : ℕ) (l : List (ℕ × List ℕ)) (ka kb l0 l1 O OA OB BA BB H : ℕ) : Bool :=
   seqB (fun M => seqB (fun TA => seqB (fun FA => seqB (fun MA => seqB (fun HM => seqB (fun PR => seqB (fun SS =>
-    P.bK X W L na nb S SB A B z0 z1 z2 z3 l ka kb l0 l1 O OA OB BB M TA FA MA HM PR SS)
+    P.bK X mq W L na nb S SB A B z0 z1 z2 z3 l ka kb l0 l1 O OA OB BB M TA FA MA HM PR SS)
     (Nat.mul 64 S)) (Nat.land H M)) (Nat.lor H M)) (Nat.mul OA 18446744073709551615)) (Nat.land (Nat.shiftRight BA 24) (Nat.mul 1099511627775 O)))
     (Nat.land BA (Nat.mul 16777215 O))) (Nat.mul 9223372036854775808 O)
 
@@ -148,7 +151,7 @@ noncomputable def blk1 (r : Blk) (ns na nb S SB sa sb W L VS r0 : ℕ) : Bool :=
   ((Nat.ble nb S && Nat.blt 0 S) && (Nat.blt 0 SB && Nat.ble P.eta 140737488355328)) && (Nat.beq (fd r.s (Nat.mul 16 ns) 16) (Nat.mul na S) &&
     seqB (fun O => seqB (fun OA => seqB (fun OB =>
       bS S (fd sa 24 40) (fun k => P.S (fd r.A (Nat.mul 24 k) 24)) (fun BA => bS SB (fd sb 24 40) (fun k => P.S (fd r.B (Nat.mul 24 k) 24)) (fun BB =>
-        P.bV VS r0 ns nb S r.A r.B r.s (P.bJ X W L na nb S SB r.A r.B r.z0 r.z1 r.z2 r.z3 r.l (kd sa) (kd sb) (la sa) (la sb) O OA OB BA BB)) nb) na)
+        P.bV VS r0 ns nb S r.A r.B r.s (P.bJ X r.mq W L na nb S SB r.A r.B r.z0 r.z1 r.z2 r.z3 r.l (kd sa) (kd sb) (la sa) (la sb) O OA OB BA BB)) nb) na)
       (ones nb 64)) (ones na (Nat.mul 64 S))) (ones (Nat.mul na S) 64))
 
 /-- **The test of a block** whose sources are the vertices `i0, i0 + 1, …`; the records of the vertices come in `nc` chunks `C`. -/
@@ -536,24 +539,35 @@ theorem testBit_maskL (l : List (ℕ × List ℕ)) (x : ℕ) : (maskL l).testBit
     rw [Nat.testBit_or, Bool.or_eq_true, ih, testBit_mask1]
     simp
 
-theorem bQQ_ok (zz c2 m d : ℕ) (hm : m < 8) (hd : d < 8) : fd (bQQ X zz c2) (384 * m + 48 * d) 48 = fd (X.Q (zz + rup c2 m)) (48 * d) 48 := by
+theorem bQQ_ok (mq zz c2 m d : ℕ) (hm : m < 8) (hd : d < 8) : fd (bQQ X mq zz c2) (384 * m + 48 * d) 48 ≤ fd (X.Q (zz + rup c2 m)) (48 * d) 48 := by
   unfold bQQ
   rw [loopN_eq]
-  have e0 : ∑ m ∈ range 8, Nat.shiftLeft (fd (X.Q (Nat.add zz (rup c2 m))) 0 384) (Nat.mul 384 m) = ∑ m ∈ range 8, fd (X.Q (zz + rup c2 m)) 0 384 * 2 ^ (384 * m) := by
+  have e0 : ∑ m ∈ range 8, selN (tb mq m) (Nat.shiftLeft (fd (X.Q (Nat.add zz (rup c2 m))) 0 384) (Nat.mul 384 m)) 0 =
+      ∑ m ∈ range 8, (if tb mq m = true then fd (X.Q (zz + rup c2 m)) 0 384 else 0) * 2 ^ (384 * m) := by
     refine sum_congr rfl fun e _ => ?_
-    change _ <<< (384 * e) = _
-    rw [Nat.shiftLeft_eq]; rfl
-  rw [e0, ← fd_fd _ _ 384 _ _ (by omega), fd_sum (f := fun m => fd (X.Q (zz + rup c2 m)) 0 384) (fun _ _ => fd_lt _ _ _) hm, fd_fd _ _ _ _ _ (by omega), Nat.zero_add]
+    rw [selN_eq]
+    split_ifs
+    · change _ <<< (384 * e) = _
+      rw [Nat.shiftLeft_eq]; rfl
+    · rw [Nat.zero_mul]
+  have hlt : ∀ m < 8, (if tb mq m = true then fd (X.Q (zz + rup c2 m)) 0 384 else 0) < 2 ^ 384 := fun m _ => by
+    split_ifs
+    · exact fd_lt _ _ _
+    · positivity
+  rw [e0, ← fd_fd _ _ 384 _ _ (by omega), fd_sum (f := fun m => if tb mq m = true then fd (X.Q (zz + rup c2 m)) 0 384 else 0) hlt hm]
+  split_ifs
+  · rw [fd_fd _ _ _ _ _ (by omega), Nat.zero_add]
+  · rw [show fd 0 (48 * d) 48 = 0 by rw [fd_def, Nat.zero_div, Nat.zero_mod]]; exact Nat.zero_le _
 
 /-- The rows of one source: `Ga k p`, `Gb l p` the entries of the states. -/
 theorem bRead_ok (hx : ∀ a < 64, ∀ b < 64, P.nx a b = MNum.spread (MNum.or8 (P.wm a b))) (hst : ∀ k < P.K, P.fSt k = true)
-    {O' M' W L : ℕ} (hW : Recs P W L) {na nb S SB PR c i : ℕ} {Ga Gb : ℕ → ℕ → ℕ} {hr : ℕ → ℕ} {l : List (ℕ × List ℕ)}
+    {O' M' W L mq : ℕ} (hW : Recs P W L) {na nb S SB PR c i : ℕ} {Ga Gb : ℕ → ℕ → ℕ} {hr : ℕ → ℕ} {l : List (ℕ × List ℕ)}
     (hO : O' = ones (na * S) 64) (hM : M' = Nat.mul 9223372036854775808 O') (hS : 0 < S) (hb : nb ≤ S) (hGb : ∀ l p, Gb l p < 2 ^ 64)
     (hhr : ∀ c < na * S, 2 ^ 63 ≤ hr c ∧ hr c < 2 ^ 63 + 2 ^ 50)
     (hva : P.num.vt i < P.K) (hvb : P.num.vb i < P.K) (hc : c < na * S) (hl : c % S < nb) (hp : PR.testBit (64 * c + 63) = true)
     (ha : ∀ p, Ga (c / S) p = fd (P.S (P.num.vt i)) (64 + 64 * p) 64) (hbe : ∀ p, Gb (c % S) p = fd (P.S (P.num.vb i)) (64 + 64 * p) 64)
     (hh : hr c = 2 ^ 63 + (fd (P.V i) 48 48 + (141836999983104 + P.eta)))
-    (h : P.bRead X W L O' M' PR (Nat.mul (ones na (Nat.mul 64 S)) 18446744073709551615) (ones nb 64) (ones na (Nat.mul 64 S))
+    (h : P.bRead X mq W L O' M' PR (Nat.mul (ones na (Nat.mul 64 S)) 18446744073709551615) (ones nb 64) (ones na (Nat.mul 64 S))
       (lsum (fun c => fd (Ga (c / S) (c % S)) 0 24) (na * S)) (lsum (fun c => fd (Ga (c / S) (c % S)) 24 40) (na * S)) (lsum hr (na * S))
       (lsum (fun c => Gb (c / SB) (c % SB)) (nb * SB)) nb SB (Nat.mul 64 S) (kd (P.S (P.num.vt i))) (kd (P.S (P.num.vb i))) l (la (P.S (P.num.vt i))) (la (P.S (P.num.vb i))) = true) :
     ∀ x < 512, (P.num.lettersAt i).testBit x = true → ∃ j, P.num.edgeOK4 X.t4 i (x, j) = true := by
@@ -597,11 +611,11 @@ theorem bRead_ok (hx : ∀ a < 64, ∀ b < 64, P.nx a b = MNum.spread (MNum.or8 
   obtain ⟨u1, j, u2, u3⟩ := bX_ok (Ta := fun k p => fd (Ga k p) 0 24) (Fa := fun k p => fd (Ga k p) 24 40) (tb := fun l => fd (Gb l q.1) 0 24) (fb := fun l => fd (Gb l q.1) 24 40)
     hW hO hM hb (fun _ _ => fd_lt _ _ _) (fun _ _ => fd_lt _ _ _) (fun _ => fd_lt _ _ _) (fun _ => fd_lt _ _ _) hhr hZ hoff hc hl hp
   rw [hxz] at u1 u3
-  have eQ : fd (bQQ X (Nat.add (Nat.mul 4096 (rup (P.num.colAt i 0) (P.num.markAt i 1))) (Nat.mul 64 (rup (P.num.colAt i 1) (P.num.markAt i 2)))) (P.num.colAt i 2))
-      (Nat.add (Nat.mul 384 (Nat.div x 64)) (Nat.mul 48 (Nat.div (Nat.mod x 64) 8))) 48 =
+  have eQ : fd (bQQ X mq (Nat.add (Nat.mul 4096 (rup (P.num.colAt i 0) (P.num.markAt i 1))) (Nat.mul 64 (rup (P.num.colAt i 1) (P.num.markAt i 2)))) (P.num.colAt i 2))
+      (Nat.add (Nat.mul 384 (Nat.div x 64)) (Nat.mul 48 (Nat.div (Nat.mod x 64) 8))) 48 ≤
       fd (X.Q (Nat.add (Nat.add (Nat.mul 4096 (rup (P.num.colAt i 0) (P.num.markAt i 1))) (Nat.mul 64 (rup (P.num.colAt i 1) (P.num.markAt i 2)))) (rup (P.num.colAt i 2) (Nat.div x 64))))
-        (Nat.mul 48 (Nat.div (Nat.mod x 64) 8)) 48 := bQQ_ok _ _ (x / 64) (x % 64 / 8) (by omega) (by omega)
-  rw [eQ] at u3
+        (Nat.mul 48 (Nat.div (Nat.mod x 64) 8)) 48 := bQQ_ok _ _ _ (x / 64) (x % 64 / 8) (by omega) (by omega)
+  replace u3 := le_trans u3 (Nat.add_le_add_left eQ _)
   have hub : MNum.botL (x % 64) (x / 64) = q.1 := by
     rw [offB_eq x hx5] at u1
     have : 64 + 64 * MNum.botL (x % 64) (x / 64) = 64 + 64 * q.1 := u1

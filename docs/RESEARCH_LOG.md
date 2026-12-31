@@ -6293,3 +6293,15 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - The first form fetched every target by itself (101, 142 and 98 µs a row): a record costs 340 µs from the tree, a state 240, the vector work for a target 70 to 130 (32 to 1 024 lanes). So the records now come in chunks, once a block, and the eight records of the next windows too.
 - Not done: the exporter. The blocks were cut by a script that takes targets from the old certificate; no whole certificate has been checked in this form.
 - **Runs:** second part of the 78 282 windows in phase 2 (KKT not settled); `296` round 5: 0.0004992 / 0.0004898 on near rows (KKT 9.4e-6), not finished.
+
+### 2026-12-31, 18:40: the exporter for the fast Lean check; numbers from binary files
+
+- **`BLOCKS=1`** in `search/marked_lean_export.py` with `csrc/marked_blocks.c`: states numbered by class (last three letters, kind), vertices block by block in the order of the older letters, tiles of 64 x 60 states, the last block repeated up to a multiple of 1024; from 2^28 vertices on the
+  start vertices stand in front once more (Lean's table has 28 bits for them). `tests/test_marked_lean_blocks.py` reads the blocks back: every step of every vertex has its target, no list holds a target without a step, with and without the second copy of the start vertices (one minute). The old formats come out
+  byte for byte as before.
+- **Two changes of the Lean side.** The test fetches only the window records that the letters of a block need (`mq`; a missing one counts as 0, which only makes the test stricter); proved again, standard axioms. And the numbers come from binary files (`GolDensity/LoadNats.lean`, `StripLoad.lean`):
+  reading 1 MB of data as text costs 4.6, 7.7 and 25 s for numerals of 1 280, 5 120 and 24 576 hex digits (the time for one grows with the square of its length), from the file 0.25 s. The commands add the same definitions; the kernel checks them. `lean-blocks` units carry the `.bin` files and delete those they write.
+- **53 660 windows** (3 576 507 vertices, 29.3 M letters): 2 420 070 blocks, 1.5 sources, 8.3 letters, 1.23 rows a target. A module of 2 700 blocks takes 22 s, so some 8 ms a block and 5.5 core-hours in all (15.7 before). Here nearly all of it is the fixed cost of a block.
+- **70 074 windows** (35 150 493 vertices, 474 M letters): 3 424 998 blocks, 10.3 sources and 138 rows on average, but most blocks are small and most rows lie in few large ones. 0.81 GB of source for tables, against several GB of text. Unit `309` is this certificate (`B70074`).
+- **Unit `304` by kind of module** (128 core-hours): rows 105.1, data shards 15.2, windows 3.4, ties 2.5, states 1.6.
+- Found on the way: a chain of 260 parts in one theorem is beyond Lean's default recursion depth; the writer raises it.

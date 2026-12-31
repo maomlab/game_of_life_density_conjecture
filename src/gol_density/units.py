@@ -1069,6 +1069,8 @@ def _lean_local_copy(root: Path, mods: list, log, made=()) -> Path:
     for m in need:
         if m not in made or (root / (m.replace(".", "/") + ".lean")).exists():
             files.append(m.replace(".", "/") + ".lean")
+            if (root / (m.replace(".", "/") + ".bin")).exists():      # numbers that `load_nats` or `load_blocks` reads (2026-12-31)
+                files.append(m.replace(".", "/") + ".bin")
         files += built.get(m, [])
     for d in {os.path.dirname(f) for f in files}:
         (loc / d).mkdir(parents=True, exist_ok=True)
@@ -1158,6 +1160,7 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
         p.returncode = os.waitstatus_to_exitcode(status)
         if own:
             src.unlink(missing_ok=True)
+            src.with_suffix(".bin").unlink(missing_ok=True)
         if root != home and p.returncode == 0:
             copy_back(mod)
         if p.returncode:                                     # the next try writes a new log: keep this one

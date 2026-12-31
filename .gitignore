@@ -135,3 +135,6 @@ GolDensity/StripW61871*.lean
 GolDensity/StripW61871.manifest.json
 GolDensity/StripW70074*.lean
 GolDensity/StripW70074.manifest.json
+GolDensity/StripB70074*.lean
+GolDensity/StripB70074*.bin
+GolDensity/StripB70074.manifest.json
