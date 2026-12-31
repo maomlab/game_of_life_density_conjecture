@@ -21,4 +21,4 @@ The family `x` survived eight rounds of annealing on tori up to 14 × 14. It fel
 | family | what Θ sees | state |
 |---|---|---|
 | full | the 3 × 3 block of x and of F(x), as every table of the programme uses it | one correction of 0.009, then nothing above 0 on the small tori nor by annealing on 12 larger ones, 9 × 9 to 20 × 20 (`logs/full.log`) |
-| `block` | the 3 × 3 block of x alone, up to the eight symmetries: 102 numbers | 43 corrections, then nothing on the small tori; annealing on larger ones stopped part of the way (`logs/block.log`) |
+| `block` | the 3 × 3 block of x alone, up to the eight symmetries: 102 numbers | 43 corrections, then nothing on the small tori; annealing on larger ones stopped part of the way (`logs/block.log`); later, with more corrections, a choice that holds for vertical periods 3 to 7 at any length, up to 10⁻⁵ (`results/tie-cylinders`) |

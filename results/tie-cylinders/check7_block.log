@@ -1,0 +1,8 @@
+vertical period 7: 287578042 states up to symmetry, 36809989376 steps (877s)
+sweep 1 over every step: 985713845 potentials raised, the largest is 8.8423 (1340s)
+sweep 2: 579459302 potentials raised, the largest is 9.4211 (1914s)
+sweep 3: 366732442 potentials raised, the largest is 9.4211 (2554s)
+sweep 10: 23100552 potentials raised, the largest is 9.4211 (4772s)
+sweep 18: 0 potentials raised, the largest is 9.4211 (4853s)
+sweep 19 over every step: 0 potentials raised, the largest is 9.4211 (5826s)
+HOLDS: every configuration of vertical period 7 has long-time density at most 1/2 + half of 1e-5 (every step in whole numbers, tie T, a function of one 3 x 3 block)

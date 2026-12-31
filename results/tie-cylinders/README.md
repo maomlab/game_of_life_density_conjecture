@@ -26,7 +26,17 @@ That e is never above 0 on the mean is a question about longest paths over the c
 ## The function of one 3 × 3 block: 102 numbers
 
 `block345.npz`: T depends on the block of x alone, so e = x + F(x) − 1 + T(x) − T(F(x)) is an inequality about **one step**, without a third generation. After 133 corrections (14 848 patterns, `search_block.log`) a choice **holds for vertical periods 3, 4 and 5, any length**: up to 10⁻⁵ for all three
-(density ≤ 1/2 + 5·10⁻⁶), exactly for 3 and 4 (both programs). **It fails at period 6**: a pattern of 6 × 10 cells has mean 0.019. The search goes on with periods 6 and 7 and the patterns found there; so far there is always another choice.
+(density ≤ 1/2 + 5·10⁻⁶), exactly for 3 and 4 (both programs). **It fails at period 6**: a pattern of 6 × 10 cells has mean 0.019. That choice is superseded by the next one.
+
+`block34567.npz`: after 121 more patterns (`search_block7.log`, 14 969 in all, the 102 numbers moved by at most 0.105) another choice **holds for vertical periods 3, 4, 5, 6 and 7 at once, any length**, up to 10⁻⁵ (density ≤ 1/2 + 5·10⁻⁶), and exactly for 3 and 4.
+Confirmed by both programs for every one of the five periods. The C program for this tie:
+
+| n | states up to symmetry | steps | largest potential | log |
+|---|---|---|---|---|
+| 6 | 13 141 633 | 841 064 512 | 8.16 | `check6_block.log` (108 s) |
+| 7 | 287 578 042 | 36 809 989 376 | 9.42 | `check7_block.log` (97 minutes, 4 threads) |
+
+Not a statement about all configurations: that would need one choice for every n.
 
 What it means for the conjecture: the marked programme can reach 0 only if such a T(x, F(x)) exists for all n at once. This is the first complete test of that beyond small tori; annealing and enumeration are far weaker (the function of one block had survived 13 400 patterns, every torus up to 28 cells and
 12 quiet rounds of annealing, and then needed 133 corrections at n = 4 and 5).
