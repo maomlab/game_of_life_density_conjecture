@@ -6208,3 +6208,9 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - The 31-bit numbers of the vertices on the card end near 5.5e10 rows; the C programs have 32 bits (1.1e11 rows). Beyond that (unit `306`, or an H200) the numbers have to be widened; not needed for `296`.
 - **What the growth will tell.** The last nine tables of all windows (4.80 to 24.66e9 rows), middle values, least squares: value = a - b log(rows) gives 0 at 8.0, 10.4, 9.0e10 rows (last nine, seven, five tables) and 0.00035 to 0.00043 at 4.5e10; value ~ rows^-x gives x = 0.52, 0.51, 0.62, never 0, and 0.00051 to 0.00055 at 4.5e10.
   Both fit about equally well (errors of 1e-5 to 6e-5). The sets that closed fell much faster before the end (53 660 windows: x about 6 from 0.006 on). So the tables at 3 to 4.5e10 rows decide whether 1e11 rows are worth planning for: below about 0.00045 at 4.5e10 speaks for the logarithm.
+
+### 2026-12-31, 12:45: the Lean exporter no longer holds the vertices (L.7)
+
+- Its Python part kept key, potential and three derived arrays: about 56 bytes a vertex, some 110 GB at 2e9 vertices, after a C program that needs about 85 GB there (hash 34, numbers 17, vertices and potentials 32, marks 2; computed from the arrays, not run). `Vertices` in `search/marked_lean_export.py` reads the two files piece by piece.
+- Checked on the certificate of 53 660 windows: all modules the same as before, in the format with rows in the blocks (19 shards and the main and last modules; the blocks are written by the C program) and in the old format (1 575 files); the manifest differs in the folder's name only. Peak of the Python part 3.52 to 3.38 GB there, nearly all of it window tables
+  that do not grow. With 2e7 made-up vertices: 0.12 GB besides the mapped files, 17 s. `tests/test_marked_lean_vertices.py`.

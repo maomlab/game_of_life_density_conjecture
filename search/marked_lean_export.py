@@ -87,6 +87,26 @@ class Records(X3.Table):
         return f'NTree.rfld ({walk(self, f"(Nat.shiftRight {i} {self.cb})")}) (Nat.mul (Nat.mod {i} {1 << self.cb}) {self.W}) {self.W}'
 
 
+class Vertices(Records):
+    """the vertices {a, b} with their potentials: the files .vkey and .vh of csrc/marked_lean.c, read piece by piece (as whole arrays they took some 56 bytes a vertex, 100 GB at 2e9 vertices)"""
+
+    def __init__(self, name, key, h, cb):
+        self.name, self.key, self.h, self.n, self.W, self.cb = name, key, h, len(key), 96, cb
+        assert len(h) == self.n and largest(h) < 1 << 47, 'potentials too large; SCALE=1 if the certificate has no open images'
+        self.shape()
+
+    def rows(self, lo, hi):
+        key, h = np.asarray(self.key[lo:hi]), np.asarray(self.h[lo:hi])
+        self.parts = [(np.stack([key >> np.uint64(25), key & np.uint64(0x1FFFFFF)], 1), 24), ((h + (1 << 47))[:, None], 48)]
+        assert int(self.parts[0][0].max()) < 1 << 24
+        return super().rows(0, hi - lo)
+
+
+def largest(h, piece=1 << 24):
+    """the largest absolute value, piece by piece"""
+    return max(max(int(h[i:i + piece].max()), -int(h[i:i + piece].min())) for i in range(0, len(h), piece))
+
+
 def walk(t, i):
     """the chunk i of a table, as a Lean term.  The kernel evaluates i first (SEQN): the walk down the tree then gets a number and not a term that it would evaluate on
     every level, and the cache holds the chunk under that number (2026-12-30: 2.2 times faster on a block of vertices, 1.6 on states)"""
@@ -199,7 +219,7 @@ def main():
     letters = int(r.stdout.split(' letters read')[0].split()[-1])
     if out == '-':                                           # only the question whether potentials exist
         return
-    key, h, first = np.fromfile(work + '.vkey', dtype=np.uint64), np.fromfile(work + '.vh', dtype=np.int64), np.fromfile(work + '.vfst', dtype=np.uint32).reshape(1 << 18, 64)
+    key, h, first = np.memmap(work + '.vkey', dtype=np.uint64, mode='r'), np.memmap(work + '.vh', dtype=np.int64, mode='r'), np.fromfile(work + '.vfst', dtype=np.uint32).reshape(1 << 18, 64)
     nv = len(key)
 
     # the records
@@ -216,10 +236,11 @@ def main():
     short[k2, 0], short[k2, 1] = ent[:ka][k2, 51], ent[:ka][k2, 60]
     SA = Records(name + 'SA', [(x[:ka], v) for x, v in head] + [(short, 64)])
     SB = Records(name + 'SB', [(x[ka:], v) for x, v in head] + [(ent[ka:], 64)])
-    assert np.abs(h).max() < 1 << 47, 'potentials too large; SCALE=1 if the certificate has no open images'
-    ab = np.stack([key >> np.uint64(25), key & np.uint64(0x1FFFFFF)], 1)
-    V = Records(name + 'V', [(ab, 24), ((h + (1 << 47))[:, None], 48)], int(E.get('VCB', '8')))
-    if not local:
+    if local:
+        V = Vertices(name + 'V', key, h, int(E.get('VCB', '8')))
+    else:
+        assert largest(h) < 1 << 47, 'potentials too large; SCALE=1 if the certificate has no open images'
+        ab = np.stack([key >> np.uint64(25), key & np.uint64(0x1FFFFFF)], 1)
         deg, edge, sil = np.fromfile(work + '.vdeg', dtype=np.uint16), np.fromfile(work + '.vedge', dtype=np.uint64), np.fromfile(work + '.vsil', dtype=np.uint32).reshape(-1, 4)
         n = deg.astype(np.int64) + 4
         off, total, cb = in_chunks(n)
