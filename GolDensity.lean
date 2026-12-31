@@ -112,6 +112,9 @@ import GolDensity.StripTiesFast
 import GolDensity.StripOrbit
 import GolDensity.StripMarkedOrbit
 import GolDensity.StripTiesRows
+import GolDensity.StripLanes
+import GolDensity.StripBlocks
+import GolDensity.StripRepeat
 import GolDensity.StripGm69c3Final
 import GolDensity.StripGm69s3Final
 import GolDensity.StripSplit
