@@ -26,9 +26,10 @@ def test_both_paths_say_the_same(problem, tmp_path):   # noqa: F811
     exe = str(tmp_path / 'check')
     subprocess.run(['gcc', '-O2', '-march=x86-64-v3', '-fopenmp', '-o', exe, os.path.join(ROOT, 'csrc', 'marked_check.c')], check=True)
 
-    def run(eta, store):
+    def run(eta, store, **more):
         (wt - eta).astype(np.int64).tofile(w + '.wt')
-        r = subprocess.run([exe, w, '22', '600'], env=dict(os.environ, STORE=store, LOST=w + '.lost'), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        r = subprocess.run([exe, w, '22', '600'], env=dict(os.environ, STORE=store, LOST=w + '.lost', **more), stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        assert ('not kept' in r.stderr) == bool(more)
         rounds = [re.sub(r' \(\d+s\)', '', x) for x in r.stderr.splitlines() if 'steps' in x and 'kept' not in x]
         return r.returncode, rounds, open(w + '.lost', 'rb').read(), re.findall(r'HOLDS: \d+ vertices, \d+ steps', r.stdout)
     lo, hi = -5, 12                                          # refused, accepted
@@ -41,4 +42,5 @@ def test_both_paths_say_the_same(problem, tmp_path):   # noqa: F811
     good, bad = run(hi, '0'), run(lo, '0')
     assert good[0] == 0 and bad[0] == 1
     assert run(hi, '1') == good and run(lo, '1') == bad
+    assert run(hi, '1', STORE_GB='0.0001') == good           # no room to keep the steps
     assert good[1] == first[1] and good[2] == first[2]

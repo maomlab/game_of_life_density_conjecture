@@ -80,6 +80,9 @@ def merge(T, m, phi, rows, value, price, rounds, most=np.inf):
         take &= img
         say(f'pass {r}: {K} states, {int((n > 1).sum())} families with {int(n[n > 1].sum())} states; merging {int(take.sum())} of them, {int((n[take] - 1).sum())} states less, '
             f'for {I[take].sum():.2e} of the value; about {100 * free[take].sum() / total:.1f} % of the rows')
+        if r == 0:                                           # what other prices would give up and free in this pass
+            some = [(q, (n > 1) & (I < q * value * free / total) & (far <= most)) for q in (0.5 * price, price, 1.5 * price, 2 * price, 4 * price)]
+            say('  by price: ' + ', '.join(f'{q:.3g}: {100 * free[t].sum() / total:.1f} % of the rows for {100 * I[t].sum() / max(value, TINY):.2f} % of the value' for q, t in some))
         if not take.any():
             break
         spent, freed = spent + I[take].sum(), freed + free[take].sum() / total

@@ -198,7 +198,11 @@ int main(int argc, char **argv) {
     }
     fprintf(stderr, "%llu vertices, %lld steps (%.0fs)\n", (unsigned long long)nv, (long long)ne, now() - t0);
     if (getenv("LOST") && !(LOST = fopen(getenv("LOST"), "wb"))) return 2;
-    if (getenv("STORE") && atoi(getenv("STORE"))) return stored(argc, argv, V, nv, ne, t0);
+    if (getenv("STORE") && atoi(getenv("STORE"))) {              /* STORE_GB: not more memory than this; what does not fit goes through the hash table, slower and with the same result */
+        const double gb = (12.0 * (double)CAP + 26.0 * (double)nv + 4.13 * (double)ne) / 1e9;
+        if (!getenv("STORE_GB") || gb <= atof(getenv("STORE_GB"))) return stored(argc, argv, V, nv, ne, t0);
+        fprintf(stderr, "the steps are not kept: that would take %.0f GB\n", gb);
+    }
     ne = prune(V, nv, t0);
     if (LOST) { fclose(LOST); if (atol(argv[3]) == 0) return 3; }          /* no sweeps asked: nothing is shown */
     { uint64_t n = 0; for (uint64_t i = 0; i < nv; i++) if (AL[find(V[i])]) V[n++] = V[i]; nv = n; }
