@@ -132,7 +132,9 @@ def whole(graph, out):
         raise SystemExit('rows outside the part are violated; ' + after())
     A = G4 = None
     del F, G
-    r = subprocess.run([MG.binary('marked_bf'), graph, out, E.get('MAXSW', '3000'), str(D)], stdout=subprocess.PIPE, text=True)
+    # h has settled in floating point up to at most 1e-3 a row, so potentials that rise by 0.01 now are on or behind a cycle that gains; with a whole unit as the limit a gain of 1.3e-4 a sweep would have
+    # taken 7 500 sweeps to be seen (78 282 windows, 4.9e9 rows, 2026-12-31)
+    r = subprocess.run([MG.binary('marked_bf'), graph, out, E.get('MAXSW', '3000'), str(int(D * float(E.get('RISE', '0.01'))))], stdout=subprocess.PIPE, text=True)
     say(f'eta = 0 / {D}: {r.stdout.strip()}')
     if r.returncode:
         raise SystemExit('NO CERTIFICATE: a cycle of positive weight, or not settled; ' + after())
