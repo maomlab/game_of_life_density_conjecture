@@ -49,7 +49,7 @@ def lift(F, T, point, graph, steps=8):
     pt.phi = ((phi - phi[m][:, MG.FLIP64]) / 2).ravel()      # odd under the flip, whatever the map is
     pt.u[cos] = pt.u[ML.images(cos)[1]] = Z['u']             # the same on a block and its flip
     pt.theta[Z['pairs']] = Z['theta']
-    pt.e, m = ML.lift_mu(F.deg, F.first, F.c.numpy(), F.dst.numpy(), im, up, fl, od, MG.multipliers(Z), steps)
+    pt.e, m = ML.lift_mu(F.deg, F.first, F.c.numpy(), F.targets(), im, up, fl, od, MG.multipliers(Z), steps)
     pt.mu = m.astype(np.float32)
     k = pt.mu > 0
     pt.e, pt.mu = pt.e[k], pt.mu[k]

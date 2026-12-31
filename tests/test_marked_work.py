@@ -120,10 +120,12 @@ def test_shortlist(problem, name, tmp_path):   # noqa: F811
 
 
 @gpu
+@pytest.mark.parametrize('wide', ['0', 'inf'])
 @pytest.mark.parametrize('name, eta', [('words', 9.0), ('drop', 9.0), ('drop', 1.0)])
-def test_choice_by_shortlists(problem, name, eta, tmp_path):   # noqa: F811
+def test_choice_by_shortlists(problem, name, eta, wide, tmp_path, monkeypatch):   # noqa: F811
     """Full.choose: the rows it gives are those with slack below theta from the worst row of their vertex (STAYS times that for the rows of an earlier working set), and those with a multiplier, without the ones that lead nowhere; with a card that is large enough and
     one that is not;  eta = 1: with violated cycles"""
+    monkeypatch.setenv('WIDE', wide)                         # 0: by shortlists, inf: by passes over all rows and lists on the card, as where the shortlists have no room
     MW, MG, T, g, F = setup(problem, name, tmp_path)
     ed, rng = MG.load(g), np.random.default_rng(8)
     src, dst = np.repeat(np.arange(F.nv), ed['deg']), (ed['dst'] & 0x7FFFFFFF).astype(np.int64)

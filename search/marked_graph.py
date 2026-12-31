@@ -154,15 +154,82 @@ def build_pruned(T, wl, out, log2cap=26):
     r.check_returncode()
 
 
+class Targets:
+    """stands for the array of the targets of all rows of a graph that has no .dst file (build with NODST=1): t[places] or t[a:b] works them out from the sources, the bytes of the rows and the table
+    (csrc/marked_target.h), 1e8 a second on four cores.  1 byte a row is left of 5, in main memory and on the disk (2026-12-30, ROADMAP 4f)"""
+    dtype = np.dtype(np.int32)
+
+    def __init__(self, out, key, deg, blk, c, first=None):
+        import ctypes
+        self.key, self.blk, self.c = (np.ascontiguousarray(a, dtype=t) for a, t in ((key, np.uint64), (blk, np.uint32), (c, np.uint8))) if not isinstance(c, np.memmap) else (key, blk, c)
+        self.first = np.concatenate([[0], np.cumsum(deg, dtype=np.int64)]) if first is None else first
+        self.lib, p = shared('marked_targets'), lambda a: ctypes.c_void_p(a.ctypes.data)
+        self.lib.targets_of.restype = self.lib.targets_all.restype = ctypes.c_int64
+        tab = np.memmap(out + '.tab', dtype=np.int32, mode='r')
+        self.K, self.small = int(tab[0]), small_tables()
+        self.tab, self.run = np.array(tab[1:]), np.empty((16 * self.K, 2), dtype=np.uint32)
+        bad = self.lib.target_runs(ctypes.c_int64(len(key)), p(self.key), ctypes.c_int64(self.K), p(self.run))
+        assert bad == 0, f'the vertices of {out} are not in the order of their keys ({bad})'
+
+        class Tg(ctypes.Structure):
+            _fields_ = [(f, ctypes.c_void_p) for f in ('key', 'blk', 'q', 'tab', 'run', 'top', 'bot', 'flip', 'own')]
+        self.Tg, self.tg, self.p = Tg, Tg(p(self.key), p(self.blk), None, p(self.tab), p(self.run), *map(p, self.small)), p
+
+    def __len__(self):
+        return int(self.first[-1])
+
+    @property
+    def shape(self):
+        return (len(self),)
+
+    def __getitem__(self, e):
+        import ctypes
+        i64 = ctypes.c_int64
+        if isinstance(e, slice):
+            a, b, step = e.indices(len(self))
+            assert step == 1
+            v0, v1 = (int(np.searchsorted(self.first, x, side=s)) - o for x, s, o in ((a, 'right', 1), (max(a, b), 'left', 0)))
+            out, c = np.empty(int(self.first[v1] - self.first[v0]), dtype=np.int32), np.ascontiguousarray(self.c[self.first[v0]:self.first[v1]])
+            miss = self.lib.targets_all(ctypes.byref(self.tg), i64(v0), i64(v1), self.p(self.first), ctypes.c_void_p(c.ctypes.data - int(self.first[v0])), self.p(out))
+            out = out[a - self.first[v0]:max(a, b) - self.first[v0]]
+        else:
+            e = np.ascontiguousarray(e, dtype=np.int64)
+            v, by, out = np.ascontiguousarray(np.searchsorted(self.first, e, side='right') - 1), np.ascontiguousarray(pick(self.c, e)), np.empty(len(e), dtype=np.int32)
+            miss = self.lib.targets_of(ctypes.byref(self.tg), i64(len(e)), self.p(v), self.p(by), self.p(out))
+        assert miss == 0, f'{miss} rows lead to no vertex'
+        return out
+
+
+def small_tables():
+    """what csrc/marked_target.h looks up: letter of a column -> that of its top pair, of its bottom pair (read upside down), its flip; window (a, b, c) -> mark of its middle cell"""
+    import strip_sym as SY
+    from gol_density import strips as S
+    top, bot = S._topbot()
+    f3 = lambda x: (x & 1) << 2 | x & 2 | x >> 2 & 1         # noqa: E731
+    w, n = np.arange(1 << 18), np.array([bin(i).count('1') for i in range(64)])
+    a, m, r = w >> 12, w >> 6 & 63, w & 63
+    n, y = n[a >> 3] + n[r >> 3] + n[m >> 3 & 5], m >> 4 & 1
+    return [np.array(x, dtype=np.uint8) for x in (top, [SY.flip_pair(int(g)) for g in bot], [f3(d & 7) | f3(d >> 3) << 3 for d in range(64)], ((n == 3) | ((y == 1) & (n == 2))) ^ (m >> 1 & 1 == 1))]
+
+
+def with_targets(out, ed, whole):
+    if os.path.exists(out + '.dst'):
+        ed['dst'] = np.fromfile(out + '.dst', dtype=np.int32) if whole else np.memmap(out + '.dst', dtype=np.int32, mode='r')
+    else:
+        t = Targets(out, ed['key'], ed['deg'], ed['blk'], ed['c'])
+        ed['dst'] = t[:] if whole else t
+    return ed
+
+
 def load(out):
     rd = lambda e, dt: np.fromfile(f'{out}.{e}', dtype=dt)   # noqa: E731
-    return dict(key=rd('key', np.uint64), deg=rd('deg', np.uint16), c=rd('c', np.uint8), dst=rd('dst', np.int32), blk=rd('blk', np.uint32))
+    return with_targets(out, dict(key=rd('key', np.uint64), deg=rd('deg', np.uint16), c=rd('c', np.uint8), blk=rd('blk', np.uint32)), True)
 
 
 def view(out):
     """as load, but the two large arrays (5 bytes a row) stay in the file: for programs that look at few rows"""
     rd, at = (lambda e, dt: np.fromfile(f'{out}.{e}', dtype=dt)), (lambda e, dt: np.memmap(f'{out}.{e}', dtype=dt, mode='r'))      # noqa: E731
-    return dict(key=rd('key', np.uint64), deg=rd('deg', np.uint16), c=at('c', np.uint8), dst=at('dst', np.int32), blk=rd('blk', np.uint32))
+    return with_targets(out, dict(key=rd('key', np.uint64), deg=rd('deg', np.uint16), c=at('c', np.uint8), blk=rd('blk', np.uint32)), False)
 
 
 def pick(a, at):

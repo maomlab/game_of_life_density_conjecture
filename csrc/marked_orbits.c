@@ -152,9 +152,6 @@ int main(int argc, char **argv) {
     wr(argv[4], "used", used, 1, K);
     if (nv >= (1ULL << 31)) { fprintf(stderr, "too many vertices for int32\n"); return 2; }
     radix(V, nv);
-    ID = malloc(4 * CAP);
-#pragma omp parallel for schedule(static)
-    for (uint64_t i = 0; i < nv; i++) { uint64_t h = hsh(V[i]) & MASK; while (KEYS[h] != V[i]) h = (h + 1) & MASK; ID[h] = (uint32_t)i; }
     uint64_t *off = malloc(8 * (nv + 1)); off[0] = 0;
 #pragma omp parallel for schedule(dynamic, 16384)
     for (uint64_t i = 0; i < nv; i++) { int n = 0; STEPS(V[i], { n++; }); off[i + 1] = n; }
@@ -171,6 +168,18 @@ int main(int argc, char **argv) {
         }
         for (int t = 0; t < 16; t++) if (N[4 * t]) printf("kinds %d %d: vertices %lld rows without a mark now %lld with %lld silent %lld\n", t / 4, t % 4, (long long)N[4 * t], (long long)N[4 * t + 1], (long long)N[4 * t + 2], (long long)N[4 * t + 3]);
     }
+#ifdef PRUNE_HOOK
+    if (!only && getenv("LEAN_ROWS") && (double)ne > atof(getenv("LEAN_ROWS"))) {      /* 1 byte a row instead of 5, and no hash table meanwhile: targets are worked out (csrc/marked_target.h) */
+        free(KEYS);
+        uint8_t *cc = malloc(ne); if (!cc) { fprintf(stderr, "out of memory\n"); return 2; }
+#pragma omp parallel for schedule(dynamic, 16384)
+        for (uint64_t i = 0; i < nv; i++) { uint64_t e = off[i]; STEPS(V[i], { cc[e++] = by_; }); }
+        return PRUNE_HOOK(argv[4], (int64_t)nv, V, off, NULL, cc);
+    }
+#endif
+    ID = malloc(4 * CAP);
+#pragma omp parallel for schedule(static)
+    for (uint64_t i = 0; i < nv; i++) { uint64_t h = hsh(V[i]) & MASK; while (KEYS[h] != V[i]) h = (h + 1) & MASK; ID[h] = (uint32_t)i; }
     if (only) { printf("vertices %llu edges %llu (not trimmed)\n", (unsigned long long)nv, (unsigned long long)ne); return 0; }
     uint32_t *dst = malloc(4 * ne); uint8_t *cc = malloc(ne); if (!dst || !cc) { fprintf(stderr, "out of memory\n"); return 2; }
 #pragma omp parallel for schedule(dynamic, 16384)

@@ -18,6 +18,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <omp.h>
+#include "marked_targets.c"
 static int top_(int d) { int r = 0; for (int rr = -1; rr <= 0; rr++) for (int t = 0; t <= 1; t++) if ((d >> ((rr + 1) + 3 * t)) & 1) r |= 1 << ((rr + 1) + 2 * t); return r; }
 static int bot_(int d) { int r = 0; for (int rr = 0; rr <= 1; rr++) for (int t = 0; t <= 1; t++) if ((d >> ((rr + 1) + 3 * t)) & 1) r |= 1 << (rr + 2 * t); return r; }
 static int flipp(int g) { return ((g & 5) << 1) | ((g >> 1) & 5); }
@@ -34,11 +35,11 @@ static void wr(const char *pre, const char *ext, const void *p, size_t sz, size_
     FILE *f = fopen(nm, "wb"); if (!f || fwrite(p, sz, n, f) != n || fclose(f)) { fprintf(stderr, "cannot write %s\n", nm); exit(2); }
 }
 /* the pieces of the rows: f is called by many threads for rows [e0, e1) with their bytes */
-static int FC, FD; static int64_t NE, *off, nv;
+static int FC, FD; static int64_t NE, *off, nv; static Tg TG;              /* FD < 0: there is no file of targets, they are worked out */
 static void must(int fd, void *p, size_t n, size_t at, const char *what) { while (n) { const ssize_t r = pread(fd, p, n, (off_t)at); if (r <= 0) { fprintf(stderr, "short %s\n", what); exit(2); } p = (char *)p + r; n -= (size_t)r; at += (size_t)r; } }
 static void open_rows(const char *pre) {
     char nm[4096]; struct stat a, b; snprintf(nm, sizeof nm, "%s.c", pre); FC = open(nm, O_RDONLY); snprintf(nm, sizeof nm, "%s.dst", pre); FD = open(nm, O_RDONLY);
-    if (FC < 0 || FD < 0 || fstat(FC, &a) || fstat(FD, &b) || a.st_size != NE || b.st_size != 4 * NE) { fprintf(stderr, "bad rows of %s\n", pre); exit(2); }
+    if (FC < 0 || fstat(FC, &a) || a.st_size != NE || (FD >= 0 && (fstat(FD, &b) || b.st_size != 4 * NE))) { fprintf(stderr, "bad rows of %s\n", pre); exit(2); }
 }
 static void *whole(const char *pre, const char *ext, size_t *n) {      /* a file in memory, read by several threads */
     char nm[4096]; snprintf(nm, sizeof nm, "%s.%s", pre, ext); const int fd = open(nm, O_RDONLY); struct stat st; if (fd < 0 || fstat(fd, &st)) { fprintf(stderr, "cannot read %s\n", nm); exit(2); }
@@ -47,6 +48,7 @@ static void *whole(const char *pre, const char *ext, size_t *n) {      /* a file
     for (size_t a = 0; a < len; a += B) must(fd, p + a, len - a < B ? len - a : B, a, nm);
     close(fd); if (n) *n = len; return p;
 }
+static uint32_t to(int64_t i, uint8_t by) { const int64_t x = tg_target(TG, TG.key[i], TG.blk[i], by); if (x < 0) { fprintf(stderr, "a row leads to no vertex\n"); exit(2); } return (uint32_t)x; }
 typedef struct { int64_t i; uint32_t dst; float mu; uint8_t c; } Row;     /* a row that is kept: source, target, multiplier, byte */
 #define PIECE (1 << 22)                                                    /* vertices are cut so that a piece has about this many rows */
 static inline uint64_t mk(int a, int b, uint64_t k, uint64_t q) { return ((uint64_t)a << 56) | ((uint64_t)b << 50) | (k << 25) | q; }
@@ -61,6 +63,11 @@ int main(int argc, char **argv) {
     for (int w = 0; w < (1 << 18); w++) {                           /* letters of a, b, c: bits 0-2 x, 3-5 y */
         int l = w >> 12, m = (w >> 6) & 63, r = w & 63, n = __builtin_popcount(l >> 3) + __builtin_popcount(r >> 3) + __builtin_popcount((m >> 3) & 5), y = (m >> 4) & 1;
         OWN[w] = (uint8_t)((n == 3 || (y && n == 2)) ^ ((m >> 1) & 1));
+    }
+    if (FD < 0) {
+        static uint8_t t8[64], b8[64], f8[64]; uint32_t *run = malloc(128 * (size_t)K); for (int d = 0; d < 64; d++) { t8[d] = (uint8_t)T[d]; b8[d] = (uint8_t)B[d]; f8[d] = (uint8_t)CF[d]; }
+        if (!run || target_runs(nv, key, K, run)) { fprintf(stderr, "no targets for %s\n", argv[1]); return 2; }
+        TG = (Tg){key, blk, NULL, TAB, run, t8, b8, f8, OWN};
     }
     off = malloc(8 * (nv + 1)); off[0] = 0; for (int64_t i = 0; i < nv; i++) off[i + 1] = off[i] + deg[i];
     if (off[nv] != NE) { fprintf(stderr, "degrees and rows do not match\n"); return 2; }
@@ -86,10 +93,11 @@ int main(int argc, char **argv) {
             uint8_t *cc = malloc(PIECE + 65536); uint32_t *dd = malloc(4 * ((size_t)PIECE + 65536));
 #pragma omp for schedule(dynamic)
             for (int64_t p = 0; p < np; p++) {
-                const int64_t e0 = off[cut[p]], n = off[cut[p + 1]] - e0; must(FC, cc, n, e0, "c"); must(FD, dd, 4 * n, 4 * e0, "dst");
+                const int64_t e0 = off[cut[p]], n = off[cut[p + 1]] - e0; must(FC, cc, n, e0, "c"); if (FD >= 0) must(FD, dd, 4 * n, 4 * e0, "dst");
                 int64_t k = 0; for (int64_t i = cut[p]; i < cut[p + 1]; i++) if (blk[i] >> 30) for (int64_t e = off[i] - e0; e < off[i + 1] - e0; e++) k += ((blk[i] >> 30 & 1) && (cc[e] & 64)) || ((blk[i] >> 31) && (cc[e] & 128));
                 Row *q = sil[p] = malloc(sizeof(Row) * (k + 1)); ns[p] = k; k = 0;
                 for (int64_t i = cut[p]; i < cut[p + 1]; i++) for (int64_t e = off[i] - e0; e < off[i + 1] - e0; e++) {
+                    if (FD < 0) dd[e] = to(i, cc[e]);
                     if (((blk[i] >> 30 & 1) && (cc[e] & 64)) || ((blk[i] >> 31) && (cc[e] & 128))) q[k++] = (Row){i, dd[e], 0, cc[e]};
                     MARK(i, cc[e], dd[e], 0);
                 }
@@ -124,8 +132,8 @@ int main(int argc, char **argv) {
         uint8_t *cc = malloc(PIECE + 65536); uint32_t *dd = malloc(4 * ((size_t)PIECE + 65536));
 #pragma omp for schedule(dynamic)
         for (int64_t p = 0; p < np; p++) if (kp[p + 1] > kp[p]) {
-            const int64_t e0 = off[cut[p]], n = off[cut[p + 1]] - e0; must(FC, cc, n, e0, "c"); must(FD, dd, 4 * n, 4 * e0, "dst");
-            for (int64_t k = kp[p], i = cut[p]; k < kp[p + 1]; k++) { while (off[i + 1] <= at_[k]) i++; R[k] = (Row){i, dd[at_[k] - e0], val[k], cc[at_[k] - e0]}; }
+            const int64_t e0 = off[cut[p]], n = off[cut[p + 1]] - e0; must(FC, cc, n, e0, "c"); if (FD >= 0) must(FD, dd, 4 * n, 4 * e0, "dst");
+            for (int64_t k = kp[p], i = cut[p]; k < kp[p + 1]; k++) { while (off[i + 1] <= at_[k]) i++; const int64_t e = at_[k] - e0; R[k] = (Row){i, FD >= 0 ? dd[e] : to(i, cc[e]), val[k], cc[e]}; }
         }
         free(cc); free(dd);
     }
