@@ -10,6 +10,9 @@ States get new numbers: the start, those with at most 17 entries, then those wit
   StripNAMEFinal  the blocks together and the density bound; for all windows also `oscillator_density_NAME`, which assumes nothing but a period.
 NAME.manifest.json lists them in the order in which they can be checked.
 
+With ROWS=1 (GolDensity/StripTiesRows.lean, for certificates of 1e9 rows and more) the rows are in no table: every block of vertices holds its own, csrc/marked_lean.c writes these modules, and
+nothing here holds a row in memory.  With VLATER=1 too, the modules StripNAMEV<k> are left out; `bin/marked_lean WORK rows NAME OUTDIR FIRST LAST VBLOCK PER` writes those of a part.
+
 usage: marked_lean_export.py CERT.exact.npz TABLE.npz SECTOR.npy|all WORK_PREFIX OUTDIR|- NAME [PART.npz]      env LOG2CAP=26, MAXSW=3000, SHARD_MB=32, SBLOCK, WBLOCK, VBLOCK (numbers a block), PER (theorems a block)"""
 import json
 import os
@@ -170,6 +173,8 @@ def main():
     tie = np.where(has, tie[code], 0)
 
     ties = 'psi' in Z.files
+    local = E.get('ROWS') == '1'                             # the rows of the vertices go into the blocks (GolDensity/StripTiesRows.lean), not into tables that every block loads
+    assert ties or not local, 'ROWS=1 is for certificates with the ties on four columns'
     for f in ('.lgt', '.lqt'):
         if os.path.exists(work + f):
             os.remove(work + f)
@@ -187,11 +192,13 @@ def main():
     exe, src = os.path.join(ROOT, 'bin', 'marked_lean'), os.path.join(ROOT, 'csrc', 'marked_lean.c')
     if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
         subprocess.run(['gcc', '-O3', '-march=x86-64-v3', '-fopenmp', '-o', exe, src], check=True)
-    subprocess.run([exe, work, E.get('LOG2CAP', '26'), E.get('MAXSW', '3000')], check=True)
+    r = subprocess.run([exe, work, E.get('LOG2CAP', '26'), E.get('MAXSW', '3000')], stdout=subprocess.PIPE, text=True)
+    print(r.stdout, end='', flush=True)
+    r.check_returncode()
+    letters = int(r.stdout.split(' letters read')[0].split()[-1])
     if out == '-':                                           # only the question whether potentials exist
         return
-    key, h, deg = np.fromfile(work + '.vkey', dtype=np.uint64), np.fromfile(work + '.vh', dtype=np.int64), np.fromfile(work + '.vdeg', dtype=np.uint16)
-    edge, sil, first = np.fromfile(work + '.vedge', dtype=np.uint64), np.fromfile(work + '.vsil', dtype=np.uint32).reshape(-1, 4), np.fromfile(work + '.vfst', dtype=np.uint32).reshape(1 << 18, 64)
+    key, h, first = np.fromfile(work + '.vkey', dtype=np.uint64), np.fromfile(work + '.vh', dtype=np.int64), np.fromfile(work + '.vfst', dtype=np.uint32).reshape(1 << 18, 64)
     nv = len(key)
 
     # the records
@@ -208,28 +215,36 @@ def main():
     short[k2, 0], short[k2, 1] = ent[:ka][k2, 51], ent[:ka][k2, 60]
     SA = Records(name + 'SA', [(x[:ka], v) for x, v in head] + [(short, 64)])
     SB = Records(name + 'SB', [(x[ka:], v) for x, v in head] + [(ent[ka:], 64)])
-    n = deg.astype(np.int64) + 4
-    off, total, cb = in_chunks(n)
-    assert np.abs(h).max() < 1 << 47 and total < 1 << 40
-    V = Records(name + 'V', [(np.stack([key >> np.uint64(25), key & np.uint64(0x1FFFFFF)], 1), 24), ((h + (1 << 47))[:, None], 48), (off[:, None], 40), (deg[:, None], 16)])
-    e = np.zeros(total, dtype=np.uint64)
-    for j in range(4):
-        e[off + n - 4 + j] = sil[:, j].astype(np.uint64) << np.uint64(12)
-    deg = n - 4
-    e[np.repeat(off - np.concatenate([[0], np.cumsum(deg)[:-1]]), deg) + np.arange(len(edge))] = edge
-    EE = Records(name + 'E', [(e[:, None], 40)], cb)
+    assert np.abs(h).max() < 1 << 47, 'potentials too large; SCALE=1 if the certificate has no open images'
+    ab = np.stack([key >> np.uint64(25), key & np.uint64(0x1FFFFFF)], 1)
+    V = Records(name + 'V', [(ab, 24), ((h + (1 << 47))[:, None], 48)], int(E.get('VCB', '8')))
+    if not local:
+        deg, edge, sil = np.fromfile(work + '.vdeg', dtype=np.uint16), np.fromfile(work + '.vedge', dtype=np.uint64), np.fromfile(work + '.vsil', dtype=np.uint32).reshape(-1, 4)
+        n = deg.astype(np.int64) + 4
+        off, total, cb = in_chunks(n)
+        assert total < 1 << 40
+        V = Records(name + 'V', [(ab, 24), ((h + (1 << 47))[:, None], 48), (off[:, None], 40), (deg[:, None], 16)])
+        e = np.zeros(total, dtype=np.uint64)
+        for j in range(4):
+            e[off + n - 4 + j] = sil[:, j].astype(np.uint64) << np.uint64(12)
+        deg = n - 4
+        e[np.repeat(off - np.concatenate([[0], np.cumsum(deg)[:-1]]), deg) + np.arange(len(edge))] = edge
+        EE = Records(name + 'E', [(e[:, None], 40)], cb)
+    assert first.max() < 1 << 28 and nv < 1 << (32 if local else 28)
     q = np.where(good, pay + eta + (1 << 47), 0)
     assert q.min() >= 0 and q.max() < 1 << 48 and tie.max() < 1 << 45
     B = Windows(name + 'B', has, q, first)
     TT = Records(name + 'T', [(tie[:, None], 48)])
-    tabs = [SA, SB, V, EE, B, TT]
+    tabs = [SA, SB, V, B, TT] if local else [SA, SB, V, EE, B, TT]
     if ties:
         assert max(np.abs(gt).max(), np.abs(qt).max()) < 1 << 47
         GG = Records(name + 'G', [(np.where(has[:, None], gt + (1 << 47), 0), 48)])
         QQ = Records(name + 'Q', [(np.where(has[:, None], qt + (1 << 47), 0), 48)])
         tabs += [GG, QQ]
-    say(f'{nv} vertices, {len(edge)} letters read; records of {SA.W}, {SB.W}, {V.W}, 40, 26368 bits')
+    say(f'{nv} vertices, {letters} letters read; records of {SA.W}, {SB.W}, {V.W}, 40, 26368 bits')
 
+    lib_ = 'StripTiesRows' if local else 'StripTiesFast' if ties else 'StripMarkedPack'
+    rows_ = 'fun _ => 0' if local else f"fun n => Nat.shiftRight ({walk(EE, f'(Nat.shiftRight n {EE.cb})')}) (Nat.mul (Nat.mod n {1 << EE.cb}) 40)"
     mod, note = f'Strip{name}', f'(generated by `search/marked_lean_export.py`, do not edit)'
     sw = X3.ShardWriter(out, mod)
     roots = [X3.emit_table(t, sw) for t in tabs]
@@ -243,8 +258,8 @@ def main():
         nxt |= sum(255 << 8 * j for j in range(8) if o >> j & 1) << 64 * i
     second = f"\nnoncomputable def {name}X : TPack where\n  G := fun w => {GG.read('w')}\n  Q := fun w => {QQ.read('w')}\n" if ties else ''
     with open(f'{out}/{mod}.lean', 'w') as f:
-        f.write(''.join(f'import GolDensity.{s}\n' for s in sw.names) + f'import GolDensity.{"StripTiesFast" if ties else "StripMarkedPack"}\n')
-        f.write(f'\n/-!\n# Marked certificate `{name}` {note}\n\n{int(win.sum())} windows; {len(tab)} states, {nv} vertices, {len(edge)} letters read, eta = {eta} / {D}.\n-/\n\nnamespace StripRegular\n\n' + SEQN.format(Records.seq) + ''.join(roots))
+        f.write(''.join(f'import GolDensity.{s}\n' for s in sw.names) + f'import GolDensity.{lib_}\n')
+        f.write(f'\n/-!\n# Marked certificate `{name}` {note}\n\n{int(win.sum())} windows; {len(tab)} states, {nv} vertices, {letters} letters read, eta = {eta} / {D}.\n-/\n\nnamespace StripRegular\n\n' + SEQN.format(Records.seq) + ''.join(roots))
         f.write(f'''
 noncomputable def {name} : MPack where
   K := {len(tab)}
@@ -253,7 +268,7 @@ noncomputable def {name} : MPack where
   nv := {nv}
   S := fun k => bif Nat.blt k {ka} then {SA.read('k')} else {SB.read(f'(Nat.sub k {ka})')}
   V := fun i => {V.read('i')}
-  E := fun n => Nat.shiftRight ({walk(EE, f'(Nat.shiftRight n {EE.cb})')}) (Nat.mul (Nat.mod n {1 << EE.cb}) 40)
+  E := {rows_}
   W := 0x{allw:x}
   X := 0x{nxt:x}
   B := fun w => {walk(B, 'w')}
@@ -279,6 +294,8 @@ end StripRegular
         for i in range(0, len(los), per):
             m_ = f'{mod}{tag}{i // per}'
             files.append(m_)
+            if tag == 'V' and local:                             # written by csrc/marked_lean.c
+                continue
             with open(f'{out}/{m_}.lean', 'w') as f:
                 f.write(f'import GolDensity.{mod}\n' + 'import GolDensity.StripMarkedAll\n' * (tag == 'A') + f'\n/-! Tests of `{name}` {note}. -/\n\nnamespace StripRegular\n\n')
                 for lo in los[i:i + per]:
@@ -287,11 +304,14 @@ end StripRegular
                 f.write(f'\ntheorem {name}_{tag}upTo{i // per} (h : TabCert2.UpTo {term(test)} {lo}) : TabCert2.UpTo {term(test)} {hi} :=\n  ' +
                         ''.join('upTo_allF (' for _ in los[i:i + per]) + 'h' + ''.join(f') {name}_{tag}{lo}' for lo in los[i:i + per]) + '\n\nend StripRegular\n')
         last[tag] = -(-len(los) // per)
-    pack, tall = (f'_ties {name} {name}X', f' {name}_Tall') if ties else (f' {name}', '')
+    if local and E.get('VLATER') != '1':                     # VLATER=1: the jobs that check the blocks write them (the same command for a part of the numbers)
+        subprocess.run([exe, work, 'rows', name, out, '0', str(last['V']), E.get('VBLOCK', '512'), str(per)], check=True)
+    pack, tall = (f'_{"rows" if local else "ties"} {name} {name}X', f' {name}_Tall') if ties else (f' {name}', '')
     with open(f'{out}/{mod}Final.lean', 'w') as f:
         f.write(''.join(f'import GolDensity.{x}\n' for x in files) + f'\n/-! The tests of `{name}` together {note}. -/\n\nnamespace StripRegular\n\n')
         for tag, test, total, *_ in (('S', 'fSt', len(tab)), ('W', 'fPair', 4096), ('V', vert, nv), *whole):
-            f.write(f'theorem {name}_{tag}all : TabCert2.UpTo {term(test)} {total} := by\n  have h0 : TabCert2.UpTo {term(test)} 0 := fun _ h => absurd h (Nat.not_lt_zero _)\n')
+            goal, none = (f'MPack.WUpTo {name} {name}X', 'MPack.wUpTo_zero') if tag == 'V' and local else (f'TabCert2.UpTo {term(test)}', 'fun _ h => absurd h (Nat.not_lt_zero _)')
+            f.write(f'theorem {name}_{tag}all : {goal} {total} := by\n  have h0 : {goal} 0 := {none}\n')
             for i in range(last[tag]):
                 f.write(f'  have h{i + 1} := {name}_{tag}upTo{i} h{i}\n')
             f.write(f'  exact h{last[tag]}\n\n')
@@ -310,10 +330,17 @@ theorem oscillator_density_{name} (p : ℕ) (hp : 0 < p) (x : Config) (hx : life
   MPack.oscillator_density_of_pack{pack} (by decide +kernel) (by decide +kernel) {name}_start {name}_Sall
     (fun a ha => List.all_eq_true.mp {name}_next a (List.mem_range.mpr ha)) {name}_Vall {name}_Wall{tall} {name}_Aall p hp x hx
 ''')
+            if local:
+                f.write(f'''
+/-- **Every configuration, periodic or not**, has long-time average density at most `1/2 + {eta}/(2·{D})` = {0.5 + eta / D / 2:.12f}. -/
+theorem longtime_density_{name} : LongTimeLe (1 / 2 + (({eta} : ℕ) : ℝ) / ({D} : ℕ) / 2) :=
+  MPack.longtime_of_pack_rows {name} {name}X (by decide +kernel) (by decide +kernel) {name}_start {name}_Sall
+    (fun a ha => List.all_eq_true.mp {name}_next a (List.mem_range.mpr ha)) {name}_Vall {name}_Wall{tall} {name}_Aall
+''')
         f.write('\nend StripRegular\n')
     lib = lambda m_: 'GolDensity.' + m_                       # noqa: E731    shards, pre, blocks, tops, axioms: what a lean-blocks unit reads
-    json.dump(dict(shards=[lib(x) for x in sw.names], pre=['GolDensity.StripTiesFast' if ties else 'GolDensity.StripMarkedAll', lib(mod)], blocks=[lib(x) for x in files], tops=[lib(mod + 'Final')],
-                   axioms=[f'StripRegular.{name}_density'] + [f'StripRegular.oscillator_density_{name}'] * (sector == 'all'), main=mod, final=mod + 'Final', vertices=nv, letters=len(edge), states=len(tab), windows=int(win.sum()), D=D, eta=eta), open(f'{out}/{mod}.manifest.json', 'w'), indent=1)
+    json.dump(dict(shards=[lib(x) for x in sw.names], pre=['GolDensity.' + (lib_ if ties else 'StripMarkedAll'), lib(mod)], blocks=[lib(x) for x in files], tops=[lib(mod + 'Final')],
+                   axioms=[f'StripRegular.{name}_density'] + [f'StripRegular.oscillator_density_{name}'] * (sector == 'all') + [f'StripRegular.longtime_density_{name}'] * (sector == 'all' and local), main=mod, final=mod + 'Final', vertices=nv, letters=letters, states=len(tab), windows=int(win.sum()), D=D, eta=eta), open(f'{out}/{mod}.manifest.json', 'w'), indent=1)
     say(f'{len(sw.names)} shards, {len(files)} block modules in {out}')
 
 
