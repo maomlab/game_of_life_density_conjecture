@@ -112,6 +112,9 @@ def test_shortlist(problem, name, tmp_path):   # noqa: F811
     F.also, pt.core = None, ~some
     a, b, rest = h.clone(), h.clone(), torch.as_tensor(some, device=F.dev)
     F.settle(pt, a, P, G, 0.05, 2000)
+    h2, _, big2, left2, top2, cnt2 = F.slim_settled(pt, some, 0.05, 2000)
+    r2 = residuals(MW, F, torch.as_tensor(h2, device=F.dev), P, G)
+    assert big2 < 1e-6 and left2 == 0 and np.abs(h2 - a.cpu().numpy()).max() < 1e-4 and abs(top2 - r2.max()) < 1e-6 and cnt2 == counts(F, r2)
     n, passes, big, left, top, cnt = F.settled(b, P, G, rest, 0.05, 40, theta=0.4)
     r = residuals(MW, F, b, P, G)
     print(f'{n} sweeps over shortlists, {passes} passes; h differs by {float((a - b).abs().max()):.1e}')
@@ -120,12 +123,12 @@ def test_shortlist(problem, name, tmp_path):   # noqa: F811
 
 
 @gpu
-@pytest.mark.parametrize('wide', ['0', 'inf'])
+@pytest.mark.parametrize('wide', ['0', 'inf', 'slim'])
 @pytest.mark.parametrize('name, eta', [('words', 9.0), ('drop', 9.0), ('drop', 1.0)])
 def test_choice_by_shortlists(problem, name, eta, wide, tmp_path, monkeypatch):   # noqa: F811
     """Full.choose: the rows it gives are those with slack below theta from the worst row of their vertex (STAYS times that for the rows of an earlier working set), and those with a multiplier, without the ones that lead nowhere; with a card that is large enough and
     one that is not;  eta = 1: with violated cycles"""
-    monkeypatch.setenv('WIDE', wide)                         # 0: by shortlists, inf: by passes over all rows and lists on the card, as where the shortlists have no room
+    monkeypatch.setenv('WIDE', '0' if wide == 'slim' else wide)     # 0: by shortlists, inf: by passes over all rows and lists, as where the shortlists have no room, slim: with 10 bytes of the card a vertex
     MW, MG, T, g, F = setup(problem, name, tmp_path)
     ed, rng = MG.load(g), np.random.default_rng(8)
     src, dst = np.repeat(np.arange(F.nv), ed['deg']), (ed['dst'] & 0x7FFFFFFF).astype(np.int64)
@@ -133,8 +136,12 @@ def test_choice_by_shortlists(problem, name, eta, wide, tmp_path, monkeypatch): 
     pt.eta, pt.h, pt.phi, pt.theta, pt.core = eta, 6 * rng.normal(size=F.nv), 0.3 * rng.normal(size=len(pt.phi)), 0.3 * rng.normal(size=len(pt.theta)), rng.random(F.nv) < 0.2
     F.also, most = torch.as_tensor(also), None
     for part in (None, 0.5):
-        h, P, G = F.dense(pt)
-        top, cnt, theta, h1, e, s, d = F.choose(h, P, G, 1.2 * eta, ~torch.as_tensor(pt.core, device=F.dev), 0.05, 40, 40, lambda rows, nv: rows / most if part else 0.5)
+        fits = lambda rows, nv: rows / most if part else 0.5     # noqa: E731
+        if wide == 'slim':
+            top, cnt, theta, h1, e, s, d = F.slim_choose(pt, 1.2 * eta, ~pt.core, 0.05, 40, 40, fits)
+        else:
+            h, P, G = F.dense(pt)
+            top, cnt, theta, h1, e, s, d = F.choose(h, P, G, 1.2 * eta, ~torch.as_tensor(pt.core, device=F.dev), 0.05, 40, 40, fits)
         _, P, G = F.dense(pt)
         r = residuals(MW, F, torch.as_tensor(h1, device=F.dev), P, G)
         up = np.zeros(F.nv)

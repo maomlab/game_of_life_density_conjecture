@@ -68,7 +68,7 @@ def main(D, sector, table, rounds):
             g0, p0 = g0 + 'm', f'{D}/p{r - 1}m.npz'
         if not os.path.exists(g + '.table.npz'):
             if r:
-                n0 = int(np.fromfile(g0 + '.meta', dtype=np.int64)[1]) if os.path.exists(g0 + '.meta') else 0
+                n0 = next((int(np.fromfile(g0 + e, dtype=np.int64)[-1]) for e in ('.rows', '.meta') if os.path.exists(g0 + e)), 0)      # .rows: of a merged graph that was not built
                 grow = min(float(E.get('GROW', '0.5')), 0.98 * most / max(n0, 1) - 1)      # no more than what fits
                 if grow < 0.02:
                     say(f'round {r}: {n0} rows leave no room, the end')

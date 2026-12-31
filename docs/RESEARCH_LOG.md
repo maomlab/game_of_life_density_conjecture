@@ -5988,3 +5988,13 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - **Targets are not stored any more** (`NODST=1`; `csrc/marked_target.h`, `marked_targets.c`, `marked_lists.cu`). On 2.2e8 rows of the 7.45e9 row table and all 4.2e8 rows of the ladder's: the same as the stored ones. On the
   card a pass takes 0.24 s with targets worked out, 0.26 s with targets sent over the bus (417 M rows); on the host 1.15e8 rows a second on four cores. 1 byte a row instead of 5 in main memory and on the disk. The
   builder keeps 5 bytes for each row before trimming (1.4 times as many as after); above `LEAN_ROWS` it keeps 1 as well, byte for byte the same table, 57 s instead of 40 s on 417 M rows.
+- **A merge that builds no table** (`SPARSE_MERGE=1`; `csrc/marked_quotient.c`, `search/marked_coarsen.py` `sparse`). A round merged states, built the merged table, split states, built the split table; the first of the two
+  tables was only read for what a split costs and for the rows with a multiplier (6 to 9 minutes a round on 7e9 rows). Now the vertices are the images of the old ones, h the smallest above each, the rows only those with a
+  multiplier, and the costs are counted on the rows of the table before the merge (`marked_defect ... count MAP`). On 417 M rows: 8 s instead of 47; the same 25 945 187 vertices and 371 405 019 rows as the merged table
+  built in full, the same h and multipliers, phi to 6e-17, and the same split table (385 735 states). Small tables: vertices, blocks, h, multipliers, masses and costs against the full merge (`tests/test_marked_coarsen.py`).
+- **The all-windows run stopped at its second choice of rows (22:22)**: with the rows of the earlier working set the first rows of the vertices did not fit into the shortlists (13 135 921 of a piece, room for 12 237 717), and
+  the code gave up instead of going over all rows. The point after the first stretch was saved (0.0013201 / 0.0012068, KKT 1.1e-4 after 3 000 iterations; not settled). Now it goes on with passes over all rows, in the
+  choice of rows and in the last look, and remembers it; if those have no room either, only the rows with a multiplier have to stay (`test_goes_on_where_the_card_is_too_small`).
+- **Passes with 10 bytes of the card a vertex instead of 19** (`SLIM`, on from 1.5e8 vertices; `slim_pass` in `csrc/marked_lists.cu`): h as 32-bit numbers in units of 2^-k, what belongs to the sources only for the piece on the
+  card, the lists of near rows in main memory until the potentials have left the card. Room for 1e9 vertices on 16 GB, and the lists may fill the card. The same rows, h and counts as the brute-force choice (9 tests with the
+  shortlists and the wide lists).

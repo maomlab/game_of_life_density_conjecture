@@ -5,6 +5,8 @@
    Silent steps (2026-12-28; bits 30 and 31 of .blk, csrc/marked_orbits.c): the pair that steps has the context (state, number of the step), the other one waits; what it does next is looked up
    behind the wait.
    With LAB (uint8 per context, K * 64) in place of MU:  marked_defect PRE LAB OUT count     OUT (int64 K): rows added by splitting each state alone.
+   ... count MAP (2026-12-30): PRE is the graph before a merge of its states, LAB and OUT belong to the merged states.  MAP.state (int32, the merged state of every state), MAP.key (uint64, the merged vertices),
+   MAP.at (uint32) and MAP.up (uint8): the merged vertex of every vertex and whether it lies there upside down.  A merged vertex counts with the largest number of rows of those above it.
 
    The rows (2026-12-30): 5 bytes each in two files, read once by pieces with pread.  They were mapped before, and MU was a file with holes of 4 bytes a row: with 4.9e9 rows on scratch the masses took 700 s, nearly all of it
    waiting for pages, for the sake of 2e7 rows with a multiplier.  Now only those are kept (Row below), and in count mode only the silent ones, which the later passes read again.
@@ -74,20 +76,29 @@ int main(int argc, char **argv) {
     int64_t np = 0, *cut = malloc(8 * (NE / PIECE + 3)); for (int64_t i = 0; i < nv; i++) if (!i || off[i + 1] - off[cut[np - 1]] > PIECE) cut[np++] = i;      /* pieces [cut[p], cut[p + 1]) of vertices */
     cut[np] = nv;
     /* the two contexts of a row of vertex i with byte cb and target t (-1: this pair waits), and how its target lies in the list: 1 as it is, 2 upside down, 3 both */
+    const int32_t *pi = NULL; const uint64_t *mkey = NULL; const uint32_t *vat = NULL; const uint8_t *vup = NULL; int64_t nmv = nv, KM = K;
+#define PI(k) (uint64_t)(pi ? pi[k] : (k))
+#define CTX(x) ((size_t)PI((x) >> 6) << 6 | ((x) & 63))
+#define AT(i) (pi ? vat[i] : (uint32_t)(i))
 #define ROW(i, cb, t) const uint64_t q_ = key[i]; const int a_ = (int)(q_ >> 56), b_ = (int)((q_ >> 50) & 63), c_ = (cb) & 63, ow_ = OWN[(a_ << 12) | (b_ << 6) | c_]; \
         const int64_t k0 = (int64_t)((q_ >> 25) & 0x1FFFFFF), q0 = (int64_t)(q_ & 0x1FFFFFF); const int st = (blk[i] >> 30 & 1) && ((cb) & 64), sb = !st && (blk[i] >> 31) && ((cb) & 128); \
         const int64_t x = sb ? -1 : k0 * 64 + (st ? c_ : (T[c_] | (((cb) >> 6) & 1) << 4 | ow_ << 5)), y = st ? -1 : q0 * 64 + (sb ? c_ : (B[c_] | ((cb) >> 7) << 4 | ow_ << 5)); \
-        const int a2 = st || sb ? a_ : b_, b2 = st || sb ? b_ : c_; const uint64_t k2 = sb ? (uint64_t)k0 : (uint64_t)TAB[x], q2 = st ? (uint64_t)q0 : (uint64_t)TAB[y]; \
-        const uint64_t z_ = key[t]; const int how = (mk(a2, b2, k2, q2) == z_) | (mk(CF[a2], CF[b2], q2, k2) == z_) << 1
+        const int a2 = st || sb ? a_ : b_, b2 = st || sb ? b_ : c_; const uint64_t k2 = PI(sb ? k0 : TAB[x]), q2 = PI(st ? q0 : TAB[y]); \
+        const uint64_t z_ = pi ? mkey[vat[t]] : key[t]; const int how = (mk(a2, b2, k2, q2) == z_) | (mk(CF[a2], CF[b2], q2, k2) == z_) << 1
     int64_t bad = 0;
     if (argc > 4) {
-        uint8_t *lab = rd(argv[2], "", &len), *m = calloc(nv, 1); int64_t *cost = calloc(K, 8);
-        if (len != 64 * (size_t)K) { fprintf(stderr, "bad LAB\n"); return 2; }
+        if (argc > 5) {
+            size_t a, b, c, d; pi = whole(argv[5], "state", &a); mkey = whole(argv[5], "key", &b); vat = whole(argv[5], "at", &c); vup = whole(argv[5], "up", &d); nmv = (int64_t)(b / 8); KM = 0;
+            if (a != 4 * (size_t)K || c != 4 * (size_t)nv || d != (size_t)nv) { fprintf(stderr, "bad MAP\n"); return 2; }
+            for (int64_t k = 0; k < K; k++) if (pi[k] >= KM) KM = pi[k] + 1;
+        }
+        uint8_t *lab = rd(argv[2], "", &len), *m = calloc(nmv, 1); int64_t *cost = calloc(KM, 8);
+        if (len != 64 * (size_t)KM) { fprintf(stderr, "bad LAB\n"); return 2; }
         Row **sil = calloc(np, sizeof *sil); int64_t *ns = calloc(np, 8);
 #define MARK(i, cb, t, OWNCLASS) \
             ROW(i, cb, t); if (!how) { bad++; continue; } \
-            const uint8_t own = OWNCLASS, lp = x < 0 ? own & 7 : (uint8_t)(1 << lab[x]), lq = y < 0 ? own >> 3 : (uint8_t)(1 << lab[y]), v = (uint8_t)((how & 1 ? lp | lq << 3 : 0) | (how & 2 ? lq | lp << 3 : 0)); \
-            if ((__atomic_load_n(&m[t], __ATOMIC_RELAXED) & v) != v) __atomic_fetch_or(&m[t], v, __ATOMIC_RELAXED)
+            const uint8_t own = OWNCLASS, lp = x < 0 ? own & 7 : (uint8_t)(1 << lab[CTX(x)]), lq = y < 0 ? own >> 3 : (uint8_t)(1 << lab[CTX(y)]), v = (uint8_t)((how & 1 ? lp | lq << 3 : 0) | (how & 2 ? lq | lp << 3 : 0)); \
+            const uint32_t mt_ = AT(t); if ((__atomic_load_n(&m[mt_], __ATOMIC_RELAXED) & v) != v) __atomic_fetch_or(&m[mt_], v, __ATOMIC_RELAXED)
 #pragma omp parallel reduction(+:bad)
         {
             uint8_t *cc = malloc(PIECE + 65536); uint32_t *dd = malloc(4 * ((size_t)PIECE + 65536));
@@ -106,14 +117,16 @@ int main(int argc, char **argv) {
         }
         for (int pass = 1; pass < 4; pass++)                         /* a pair that waits keeps its class: at most three silent steps of the other in a row matter */
 #pragma omp parallel for schedule(dynamic) reduction(+:bad)
-            for (int64_t p = 0; p < np; p++) for (int64_t k = 0; k < ns[p]; k++) { const Row *w = sil[p] + k; MARK(w->i, w->c, w->dst, __atomic_load_n(&m[w->i], __ATOMIC_RELAXED)); }
+            for (int64_t p = 0; p < np; p++) for (int64_t k = 0; k < ns[p]; k++) { const Row *w = sil[p] + k; const uint8_t c_l = __atomic_load_n(&m[AT(w->i)], __ATOMIC_RELAXED), c_o = pi && vup[w->i] ? (uint8_t)(c_l >> 3 | (c_l & 7) << 3) : c_l; MARK(w->i, w->c, w->dst, c_o); }
         if (bad) { fprintf(stderr, "%lld rows do not match their targets\n", (long long)bad); return 2; }
-        for (int64_t i = 0; i < nv; i++) {
+        const uint64_t *vk = pi ? mkey : key; uint16_t *dm = deg;
+        if (pi) { dm = calloc(nmv + 1, 2); for (int64_t i = 0; i < nv; i++) if (deg[i] > dm[vat[i]]) dm[vat[i]] = deg[i]; }
+        for (int64_t i = 0; i < nmv; i++) {
             const int x = __builtin_popcount(m[i] & 7), y = __builtin_popcount(m[i] >> 3);
-            if (x > 1) cost[(key[i] >> 25) & 0x1FFFFFF] += (int64_t)(x - 1) * deg[i];
-            if (y > 1) cost[key[i] & 0x1FFFFFF] += (int64_t)(y - 1) * deg[i];
+            if (x > 1) cost[(vk[i] >> 25) & 0x1FFFFFF] += (int64_t)(x - 1) * dm[i];
+            if (y > 1) cost[vk[i] & 0x1FFFFFF] += (int64_t)(y - 1) * dm[i];
         }
-        wr(argv[3], "", cost, 8, K); return 0;
+        wr(argv[3], "", cost, 8, KM); return 0;
     }
     /* the rows with a multiplier, in their order */
     char nm[4096]; snprintf(nm, sizeof nm, "%s.at", argv[2]); struct stat sst; int64_t nr = 0; Row *R; int64_t *at_ = NULL; float *val = NULL;

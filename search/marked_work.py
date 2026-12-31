@@ -181,11 +181,15 @@ def list_library():
 
 
 class Listed:
-    """rows with small slack as lists on the card (source, target, slack; their places on the host), made by Full.listed: the choice of the rows as with a Short, 12 bytes for each row that counts and none
-    for the others, so for tables of which a shortlist has no room (7.45e9 rows, 3.0e8 vertices: the first rows of the vertices alone took half of it, 2026-12-30)"""
+    """rows with small slack as lists (place, source, target, slack), made by Full.listed on the host; upload() puts all but the places on the card once h and the rest of the point have left it.  The choice of
+    the rows as with a Short, 12 bytes for each row that counts and none for the others, so for tables of which a shortlist has no room (7.45e9 rows, 3.0e8 vertices: the first rows of the vertices alone took
+    half of it, 2026-12-30)"""
 
     def __init__(self, F):
         self.torch, self.dev, self.lib, self.parts, self.n, self.theta = F.torch, F.dev, list_library(), [], 0, 0.0
+
+    def upload(self):
+        self.parts = [(e0, k, *(a.to(self.dev) for a in rest)) for e0, k, *rest in self.parts]
 
     def trim(self, part, theta, alive, out, inn, words=None):
         p, n = lambda a: ctypes.c_void_p(a.data_ptr() if a is not None else None), self.torch.zeros(1, dtype=self.torch.int64, device=self.dev)      # noqa: E731
@@ -433,8 +437,8 @@ class Full:
         log(f'  pruned in {i + 1} passes: {n} vertices, {int(ok.sum())} blocks')
         return ok.cpu(), alive.cpu()
 
-    def dense(self, pt):
-        """what the rows read of a point, on the card: h, P, G"""
+    def dense(self, pt, with_h=True):
+        """what the rows read of a point, on the card: h (or None), P, G"""
         t, dev = self.torch, self.dev
         u, th = t.as_tensor(pt.u, device=dev), t.as_tensor(pt.theta, device=dev)[self.pair]
         G = t.full((NB + 8 + (ML.FourTies.SIZE if FOUR else 0),), -1e6, dtype=t.float64, device=dev)
@@ -448,7 +452,7 @@ class Full:
             for q in self.moves:
                 s += u[ML.join(q[x], q[y], q[m])]
             G[i:i + (1 << 24)] = u[i:i + (1 << 24)] - s / 8 + th[x | y << 9] - th[y | (x ^ m) << 9] + ((x >> 7) & 1) + ((y >> 7) & 1) - 1 - pt.eta
-        return t.as_tensor(pt.h, device=dev), t.as_tensor(pt.phi, device=dev), G
+        return t.as_tensor(pt.h, device=dev) if with_h else None, t.as_tensor(pt.phi, device=dev), G
 
     def sweep(self, mode, h, P, G, gh=None, stats=None, each=None):
         """a pass over all rows; each(piece, r, dst on the card) after a piece of RESID"""
@@ -556,8 +560,8 @@ class Full:
         return up, S, None if move else (float(t.stack(top).max()), hist.tolist())
 
     def listed(self, h, P, G, theta):
-        """(what h rises by, the rows with slack below theta as a Listed, largest residual and counts over all rows): trimmed by passes over all rows until the list fits on the card; theta goes down if that
-        takes too long"""
+        """(what h rises by, the rows with slack below theta as a Listed, largest residual and counts over all rows): trimmed by passes over all rows until there is room for the list, on the host (16 bytes a
+        row) and later on the card; theta goes down if that takes too long"""
         t, dev, p, z = self.torch, self.dev, lambda a: ctypes.c_void_p(a.data_ptr() if a is not None else None), ctypes.c_void_p(None)      # noqa: E731
         S, up, alive, left, i = Listed(self), t.zeros(self.nv, dtype=t.float32, device=dev), t.ones(self.nv, dtype=t.bool, device=dev), self.nv, 0
         hist, cuts, tops = t.zeros(len(self.CUTS), dtype=t.int64, device=dev), t.tensor(self.CUTS, dtype=t.float32, device=dev), []
@@ -581,9 +585,7 @@ class Full:
             i += 1
             alive &= out & inn
             was, left = left, int(alive.sum())
-            t.cuda.empty_cache()
-            room = (t.cuda.mem_get_info(dev)[0] - 3e9 * self.piece / (1 << 27)) / 12.2
-            if n <= room:
+            if n <= min((0.97 * t.cuda.get_device_properties(dev).total_memory - 3.2 * self.nv - 1e9) / 12.2, 1e9):
                 break
             if i % 6 == 0 or left > 0.98 * was:
                 theta *= 0.7
@@ -596,8 +598,9 @@ class Full:
             k, x, y, sl = (t.empty(int(at[-1]), dtype=a, device=dev) for a in (t.int32, t.int32, t.int32, t.float32))
             at -= tiles
             assert S.lib.list_take(ctypes.byref(rows), ctypes.byref(how), ctypes.c_float(STAYS), p(h), p(P), p(G), p(at), p(k), p(x), p(y), p(sl)) == 0
-            S.parts.append((q[2], k.cpu(), x, y, sl))
+            S.parts.append((q[2], *(a.cpu() for a in (k, x, y, sl))))
             S.n += len(k)
+            del k, x, y, sl, at, tiles, mark, also
         S.theta, S.passes = theta, i + 1
         return up, S, (float(t.stack(tops).max()), hist.tolist())
 
@@ -666,7 +669,19 @@ class Full:
         say(f'  settled in {n[0]} and {n[1]} sweeps over {how}, {passes} passes over all rows (last rise {big:.1e}, {int((up > tol).sum())} vertices still rising); {S.n} rows on the card, slack < {theta:.4g}')
         P.set_(), G.set_()                                   # their memory is free although the caller still has the names
         self.detach()
+        pt_h = h.cpu().numpy()
+        if isinstance(S, Listed):                            # h and up are in its slacks
+            h.set_()
+            h = up = None
+            t.cuda.empty_cache()
+            S.upload()
         t.cuda.empty_cache()
+        theta, alive = self.fitted(S, h, up, theta, fits)
+        return *said, theta, pt_h, *S.take(h, theta, up, alive)
+
+    def fitted(self, S, h, up, theta, fits):
+        """the largest slack, theta at most, at which what is left of the rows of a Short or Listed fits on the card, and the vertices between which they lie"""
+        t, dev = self.torch, self.dev
         alive = t.ones(self.nv, dtype=t.bool, device=dev)
         rows, nv, i = S.core(h, theta, up, alive)
         say(f'  slack < {theta:.4f}: {rows} rows on {nv} vertices after trimming ({i} rounds), {fits(rows, nv):.2f} of the card')
@@ -688,8 +703,141 @@ class Full:
                 raise MemoryError('the rows that stay in do not fit on the card')
             theta, alive = lo, best
             del wide, best
-        pt_h = h.cpu().numpy()
-        return *said, theta, pt_h, *S.take(h, theta, up, alive)
+        return theta, alive
+
+    # ---- the same with 10 bytes of the card for a vertex instead of 19 (csrc/marked_lists.cu, slim_pass): from 1.5e8 vertices on
+    def slim(self):
+        return getattr(self, 'cramped', False) or {'0': False, '1': True}.get(E.get('SLIM', ''), self.nv > 1.5e8)      # cramped: shortlists had no room before
+
+    def fixed(self, pt):
+        """h as 32-bit numbers and their unit, P, G"""
+        t, n = self.torch, 1 << 26
+        self.detach()
+        self.slices = True
+        unit = 2.0 ** (math.ceil(math.log2(max(64.0, 4 * float(np.abs(pt.h).max())))) - 31)      # h may rise by as much as three times its size
+        H = t.empty(self.nv, dtype=t.int32, device=self.dev)
+        for a in range(0, self.nv, n):
+            H[a:a + n] = (t.as_tensor(pt.h[a:a + n], device=self.dev) / unit).round_().int()
+        return (H, unit, *self.dense(pt, False)[1:])
+
+    def slim_pass(self, mode, point, rows, how, *arrays):
+        H, unit, P, G = point
+        p, d = lambda a: a if isinstance(a, ctypes.c_void_p) else ctypes.c_void_p(a.data_ptr() if a is not None else None), ctypes.c_double      # noqa: E731
+        assert list_library().slim_pass(mode, ctypes.byref(rows), ctypes.byref(how), ctypes.c_float(STAYS), p(H), d(unit), p(P), p(G), *map(p, arrays)) == 0
+
+    def slim_rises(self, point, count=False):
+        """a pass over all rows: (piece, what h rises by at its vertices) one after the other; count: a list that gets the largest residual and the counts over all rows at the end"""
+        t, dev, none = self.torch, self.dev, ctypes.c_void_p(None)
+        cuts, hist, tops = t.tensor(self.CUTS, dtype=t.float32, device=dev), t.zeros(len(self.CUTS), dtype=t.int64, device=dev), []
+        for q, rows, c, d in self.through():
+            up, top = t.zeros(q[1] - q[0], dtype=t.float32, device=dev), t.full(((len(d) + FL.TILE - 1) // FL.TILE,), -1e30, dtype=t.float32, device=dev) if count is not False else None
+            how = Near(0, none, none, none, ctypes.c_void_p(cuts.data_ptr()), len(self.CUTS) if count is not False else 0)
+            self.slim_pass(0, point, rows, how, ctypes.c_void_p(up.data_ptr() - 4 * q[0]), none, none, none, hist if count is not False else none, top)
+            if top is not None:
+                tops.append(top.max())
+            yield q, rows, d, up
+        if count is not False:
+            count += [float(t.stack(tops).max()), hist.tolist()]
+
+    def slim_settle(self, point, sweeps, tol=1e-6, rest=None, stall=0):
+        """Full.settle; rest: a mask on the host.  With stall all vertices rise at once (Short.settle), otherwise piece after piece"""
+        t, H, was = self.torch, point[0], []
+        for i in range(sweeps):
+            tops, wait = [], []
+            for (v, w, *_), _, _, up in self.slim_rises(point):
+                if rest is not None:
+                    up *= t.as_tensor(rest[v:w], device=self.dev)
+                tops.append(up.max())
+                up = (up / point[1]).round_().int()
+                if stall:
+                    wait.append((v, w, up.cpu()))
+                else:
+                    H[v:w] += up
+            for v, w, up in wait:
+                H[v:w] += up.to(self.dev)
+            was.append(float(t.stack(tops).max()))
+            if was[-1] < tol or (stall and i >= stall and was[-1] > 0.5 * was[-1 - stall]):
+                break
+        return len(was), was[-1] if was else 0.0
+
+    def slim_listed(self, point, theta, tol=1e-6):
+        """Full.listed: (the rows, largest residual and counts over all rows, largest rise, vertices still rising)"""
+        t, dev, none = self.torch, self.dev, ctypes.c_void_p(None)
+        S, U, alive, left, i, said, rise = Listed(self), t.empty(self.nv, dtype=t.float32), t.ones(self.nv, dtype=t.bool, device=dev), self.nv, 0, [], [0.0, 0]
+        at = lambda a, v: ctypes.c_void_p(a.data_ptr() - a.element_size() * v)      # noqa: E731
+        near = lambda q: Near(theta, none, ctypes.c_void_p(also.data_ptr()) if also is not None else none, ctypes.c_void_p(alive.data_ptr()), none, 0)      # noqa: E731
+        while True:
+            inn, n = t.zeros_like(alive), 0
+            for q, rows, c, d, *up in ((q, rows, None, d, up) for q, rows, d, up in self.slim_rises(point, said)) if i == 0 else self.through():
+                v, w, e0, e1, _ = q
+                if i == 0:
+                    U[v:w] = up[0].cpu()
+                    rise = [max(rise[0], float(up[0].max())), rise[1] + int((up[0] > tol).sum())]
+                up = up[0] if i == 0 else U[v:w].to(dev)
+                also = self.also[e0:e1].to(dev, non_blocking=True) if self.also is not None else None
+                out, tiles = t.zeros(w - v, dtype=t.bool, device=dev), t.zeros((len(d) + FL.TILE - 1) // FL.TILE, dtype=t.int32, device=dev)
+                self.slim_pass(1, point, rows, near(q), at(up, v), at(out, v), inn, tiles, none, none)
+                alive[v:w] &= out                            # the pieces after this one see it already
+                n += int(tiles.sum())
+            i += 1
+            alive &= inn
+            was, left = left, int(alive.sum())
+            if n <= min((0.97 * t.cuda.get_device_properties(dev).total_memory - 3.2 * self.nv - 1e9) / 12.2, 1e9):
+                break
+            if i % 6 == 0 or left > 0.98 * was:
+                theta *= 0.7
+        H, unit, P, G = point
+        p = lambda a: ctypes.c_void_p(a.data_ptr())          # noqa: E731
+        for q, rows, c, d in self.through():
+            v, w, e0, e1, _ = q
+            up, also = U[v:w].to(dev), self.also[e0:e1].to(dev, non_blocking=True) if self.also is not None else None
+            out, tiles = t.zeros(w - v, dtype=t.bool, device=dev), t.zeros((len(d) + FL.TILE - 1) // FL.TILE, dtype=t.int32, device=dev)
+            self.slim_pass(1, point, rows, near(q), at(up, v), at(out, v), inn, tiles, none, none)
+            pos = t.cumsum(tiles, 0, dtype=t.int64)
+            k, x, y, sl = (t.empty(int(pos[-1]), dtype=a, device=dev) for a in (t.int32, t.int32, t.int32, t.float32))
+            pos -= tiles
+            how = near(q)
+            assert S.lib.slim_take(ctypes.byref(rows), ctypes.byref(how), ctypes.c_float(STAYS), p(H), ctypes.c_double(unit), p(P), p(G), at(up, v), p(pos), p(k), p(x), p(y), p(sl)) == 0
+            S.parts.append((e0, *(a.cpu() for a in (k, x, y, sl))))
+            S.n += len(k)
+        S.theta, S.passes = theta, i + 1
+        return S, said, rise
+
+    def slim_done(self, point):
+        """h of a point as doubles on the host; its memory on the card is free"""
+        h = point[0].cpu().numpy() * point[1]
+        for a in (point[0], *point[2:]):
+            a.set_()
+        self.detach()
+        self.torch.cuda.empty_cache()
+        return h
+
+    def slim_choose(self, pt, theta, rest, drop, sweeps, both, fits, tol=1e-6):
+        """Full.choose; rest: a mask on the host"""
+        point = self.fixed(pt)
+        for v, w, *_ in self.pieces:
+            point[0][v:w] -= round(drop / point[1]) * self.torch.as_tensor(rest[v:w], device=self.dev)
+        n0, _ = self.slim_settle(point, sweeps, tol, rest)
+        n1, big = self.slim_settle(point, both, tol, None, int(E.get('STALL', '4')))
+        S, said, (big, left) = self.slim_listed(point, theta + big)
+        theta = S.theta
+        say(f'  settled in {n0} and {n1} sweeps, {n0 + n1 + S.passes} passes over all rows (last rise {big:.1e}, {left} vertices still rising); {S.n} rows with slack < {theta:.4g}')
+        h = self.slim_done(point)
+        del point
+        S.upload()
+        theta, alive = self.fitted(S, None, None, theta, fits)
+        return *said, theta, h, *S.take(None, theta, None, alive)
+
+    def slim_settled(self, pt, rest, drop, sweeps, tol=1e-6):
+        """Full.settled: (h, sweeps, largest rise, vertices still rising, largest residual, counts)"""
+        point, said, big, left = self.fixed(pt), [], 0.0, 0
+        for v, w, *_ in self.pieces:
+            point[0][v:w] -= round(drop / point[1]) * self.torch.as_tensor(rest[v:w], device=self.dev)
+        n, _ = self.slim_settle(point, sweeps, tol, rest)
+        for (v, w, *_), _, _, up in self.slim_rises(point, said):
+            up *= self.torch.as_tensor(rest[v:w], device=self.dev)
+            big, left = max(big, float(up.max())), left + int((up > tol).sum())
+        return self.slim_done(point), n, big, left, *said
 
     def settle(self, pt, h, P, G, drop, sweeps, tol=1e-6, rest=None, stall=0):
         """step 1; rest: the vertices that may move, if not all outside the last working set.  The others must not: when all moved, violated cycles raised h unevenly and the rows with multipliers
@@ -1108,25 +1256,32 @@ def short(F):
 
 def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False, cuts=None):
     """steps 1 to 3: the working set as positions of rows, with sources and targets"""
-    h, P, G = F.dense(pt) if stage is None else stage.dense(F, pt)
+    slim = short(F) and stage is None and cuts is None and int(E.get('BOTH', '0')) and F.slim()
+    if not slim:
+        h, P, G = F.dense(pt) if stage is None else stage.dense(F, pt)
     takes = lambda rows, nv: 14 * rows + per_vertex() * nv + 4.6e9      # noqa: E731
     if short(F) and stage is None and cuts is None and int(E.get('BOTH', '0')):
-        fits, rest = lambda rows, nv: max(takes(rows, nv) / card, rows / maxrows), ~F.torch.as_tensor(pt.core, device=F.dev)
-        for again in (False, True):
+        fits, rest = lambda rows, nv: max(takes(rows, nv) / card, rows / maxrows), None if slim else ~F.torch.as_tensor(pt.core, device=F.dev)
+        bare = False                                         # only the rows with a multiplier have to stay
+        while True:
             try:
-                top, cnt, theta, pt.h, e, s, d = F.choose(h, P, G, theta, rest, drop, sweeps, int(E['BOTH']), fits)
+                if slim:
+                    top, cnt, theta, pt.h, e, s, d = F.slim_choose(pt, theta, ~pt.core, drop, sweeps, int(E['BOTH']), fits)
+                else:
+                    top, cnt, theta, pt.h, e, s, d = F.choose(h, P, G, theta, rest, drop, sweeps, int(E['BOTH']), fits)
                 break
-            except MemoryError as x:                         # then only those with a multiplier have to
-                if again:
+            except MemoryError as x:                         # shortlists have no room: passes over all rows, with lists on the host; if that is not enough, only the rows with a multiplier have to stay
+                if bare:
                     raise
-                say(f'  {x}: once more with the {len(pt.e)} rows that have a multiplier')
-            F.also[:] = 0                                    # out of the except clause: what it caught holds the memory of the card
-            F.also[F.torch.as_tensor(pt.e)] = 2
-            del h, P, G
+                say(f'  {x}: once more ' + (f'with the {len(pt.e)} rows that have a multiplier' if slim else 'with passes over all rows'))
+            if slim:                                         # out of the except clause: what it caught holds the memory of the card
+                F.also[:] = 0
+                F.also[F.torch.as_tensor(pt.e)] = 2
+                bare = True
+            slim, rest, h, P, G, F.cramped = True, None, None, None, None, True
             F.detach()
             F.torch.cuda.empty_cache()
-            h, P, G = F.dense(pt)
-        del h, P, G
+        h = P = G = None
         F.torch.cuda.empty_cache()
         say(f'  all rows: largest violation {top:.2e}; rows with slack below ' + ', '.join(f'{c:g}: {x}' for c, x in zip(F.CUTS, cnt)))
         return top, theta, e, s, d

@@ -40,7 +40,8 @@ def main():
     Z = np.load(ft)
     tab = Z['tab'].astype(np.int64)
     K = len(tab)
-    mu, ne = MG.multipliers(np.load(fp)), int(np.fromfile(pre + '.meta', dtype=np.int64)[1])
+    mu, sparse = MG.multipliers(np.load(fp)), os.path.exists(pre + '.rows')      # sparse: only the rows with a multiplier were made (search/marked_coarsen.py, SPARSE_MERGE=1)
+    ne = int(np.fromfile(pre + ('.rows' if sparse else '.meta'), dtype=np.int64)[-1])
     run = lambda *a: subprocess.run([MG.binary('marked_defect'), pre, *a], check=True)   # noqa: E731
     with tempfile.TemporaryDirectory(dir=os.environ.get('EDGES_DIR')) as td:
         fm, fo = os.path.join(td, 'mu'), os.path.join(td, 'm')
@@ -97,7 +98,11 @@ def main():
     with tempfile.TemporaryDirectory(dir=os.environ.get('EDGES_DIR')) as td:
         fl, fo = os.path.join(td, 'lab'), os.path.join(td, 'cost')
         lab.tofile(fl)
-        run(fl, fo, 'count')
+        if sparse:                                           # what a split costs is counted on the rows of the graph before the merge
+            assert pre.endswith('m')
+            subprocess.run([MG.binary('marked_defect'), pre[:-1], fl, fo, 'count', pre + '.map'], check=True)
+        else:
+            run(fl, fo, 'count')
         cost = np.bincount(orb, np.fromfile(fo, dtype=np.int64), K)
     worth = v0
     if os.environ.get('RANK') == 'gain':

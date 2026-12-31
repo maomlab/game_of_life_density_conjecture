@@ -91,19 +91,29 @@ def solve(F, T, pt, theta, steps, card, maxrows, tol, drop=0.05, sweeps=40, look
     while True:
         last = i >= len(steps)
         if last or (fix is not None and i):                  # look at what came out; at a fixed eta the end is a point that satisfies every row, however few stretches it took
-            h, P, G = F.dense(pt)
-            if MW.short(F):
-                F.also, kept = None, F.also
-                *n, _, top, cnt = F.settled(h, P, G, ~F.torch.as_tensor(pt.core, device=F.dev), drop, sweeps)
-                n = n[0], n[2]
-                pt.h = h.cpu().numpy()
-            else:
+            kept, lists = F.also, MW.short(F)                # short() is asked before the marks are put away
+            if lists and not F.slim():
+                F.also = None
+                try:
+                    h, P, G = F.dense(pt)
+                    *n, _, top, cnt = F.settled(h, P, G, ~F.torch.as_tensor(pt.core, device=F.dev), drop, sweeps)
+                    n, pt.h = (n[0], n[2]), h.cpu().numpy()
+                except MemoryError as x:
+                    say(f'  {x}: passes over all rows')
+                    F.cramped = True
+                h = P = G = None
+            if lists and F.slim():
+                F.detach()
+                F.torch.cuda.empty_cache()
+                pt.h, *n, _, top, cnt = F.slim_settled(pt, ~pt.core, drop, sweeps)
+            elif not lists:
+                h, P, G = F.dense(pt)
                 n = F.settle(pt, h, P, G, drop, sweeps)
-                pt.h, F.also, kept = h.cpu().numpy(), None, F.also
+                pt.h, F.also = h.cpu().numpy(), None
                 top, cnt, *_ = F.near(h, P, G, 1e-9, 0)
+                h = P = G = None
             F.also = kept
             del kept
-            del h, P, G
             F.detach()
             say(f'  LOOK: largest violation {top:.2e} on all rows (rest settled in {n[0]} sweeps, last rise {n[1]:.1e}); rows with slack below ' + ', '.join(f'{c:g}: {x}' for c, x in zip(F.CUTS, cnt)))
             if top <= (bad if last else 1e-7) or i >= len(steps) + looks:

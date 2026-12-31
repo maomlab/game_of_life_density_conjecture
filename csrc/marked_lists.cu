@@ -3,6 +3,8 @@
    list_take:  these rows as (place, source, target, slack; that of also = 1 divided by stays, of also = 2: -1000)
    list_trim:  rows of such a list with slack below theta between vertices that are there: marks of their sources and targets, their number
    list_pick:  the places of these rows in the list, by words of 32
+   slim_pass, slim_take:  the passes over all rows with h as 32-bit numbers in units of `s`, and all that belongs to the sources only (up, out) for the vertices of the piece alone: 10 bytes of the card a
+                vertex instead of 19 (h 4, q of the targets 4, two masks), so 1e9 vertices fit on 16 GB
    targets_fill:  the targets of a piece of the rows (csrc/marked_target.h).  dst comes in with the source of every row, counted from the first of `key`, and the sign bit at the first row of a vertex
    build: hpc/tools/build_cuda.sh marked_lists */
 #include "marked_near.cu"
@@ -70,7 +72,93 @@ __global__ void fill(Tg t, int64_t n, const uint8_t *__restrict__ by, int32_t *_
     if (lost) atomicAdd(missing, 1);
 }
 
+struct Fixed { const int32_t *h; double s; };
+
+/* as residual() in csrc/marked_near.cu */
+__device__ __forceinline__ double residual(const Rows &d, int v, int t, unsigned cf, const Fixed h, const double *__restrict__ P, const double *__restrict__ G) {
+    const int c = cf & 63;
+    const uint64_t key = d.key[v];
+    const int ab = (int)(key >> 50);
+    const uint32_t pr = d.pre[v];
+    const bool su = (pr >> 30 & 1) && (cf & 64), sl = (pr >> 31) && (cf & 128), silent = su || sl;
+    const int mp = (cf >> 6) & 1, mq = cf >> 7, ow = d.own[(ab << 6) | c];
+    const int64_t ip = (int64_t)((key >> 25) & 0x1FFFFFF) * 64 + (silent ? c : (d.top[c] | mp << 4 | ow << 5)), iq = (int64_t)(key & 0x1FFFFFF) * 64 + (silent ? c : (d.tb[c] | mq << 4 | ow << 5));
+    double r = (double)((int64_t)h.h[t] - h.h[v]) * h.s + (sl ? 0.0 : 1.0) * P[ip] + (su ? 0.0 : 1.0) * P[iq] + (silent ? 0.0 : 1.0) * G[(int64_t)(pr & 0x3FFFFFFF) * 8 + (mp | ow << 1 | mq << 2)];
+    if ((d.hist || d.pair) && !silent) {
+        const uint64_t hv = d.hist ? d.hist[v] : four(pr);
+        const int64_t ix = d.ng + (int64_t)(uint32_t)(hv >> 32) * 8 + (c & 7), iy = d.ng + (int64_t)(uint32_t)hv * 8 + (c >> 3) + (d.pair ? (int64_t)((ab & 7) ^ (mp | ow << 1 | mq << 2)) << 18 : 0);
+        r += G[ix] - G[iy];
+        if (d.pair) r += G[d.ng + (1 << 21) + (int64_t)(uint32_t)(hv >> 32) * 64 + c];
+    }
+    return r;
+}
+
+/* MODE 0: up[v] = the largest residual of v, if it is positive, and with hist the numbers over all rows;  1: marks out, inn and the number of near rows by tiles;  2: take them.  up, out: addressed by the
+   vertex, but only those of the piece are there */
+template <int MODE>
+__global__ void slim(Rows d, Near n, float stays, Fixed h, const double *__restrict__ P, const double *__restrict__ G, float *__restrict__ up, uint8_t *__restrict__ out, uint8_t *__restrict__ inn,
+                     int32_t *__restrict__ tiles, int64_t *__restrict__ hist, float *__restrict__ tops, const int64_t *__restrict__ at, int32_t *__restrict__ k, int32_t *__restrict__ x, int32_t *__restrict__ y,
+                     float *__restrict__ sl) {
+    const int lane = threadIdx.x & 31;
+    const int64_t tile = (int64_t)blockIdx.x * 2 + (threadIdx.x >> 5), e0 = tile * TILE;
+    if (e0 >= d.ne) return;
+    int vb = d.vt[tile], found = 0;
+    int64_t o = MODE == 2 ? at[tile] : 0;
+    float most = -1e30f;
+    int above[16] = {0};
+    for (int g = 0; g < TILE / 32; g++) {
+        if (e0 + g * 32 >= d.ne) break;
+        const int64_t e = e0 + g * 32 + lane;
+        const bool on = e < d.ne;
+        const int tf = on ? d.dst[e] : 0;
+        const unsigned fl = __ballot_sync(0xffffffffu, tf < 0);
+        const int v = vb + __popc(fl & (0xffffffffu >> (31 - lane))), t = tf & 0x7fffffff;
+        vb += __popc(fl);
+        if (MODE == 0) {
+            const float r = on ? (float)residual(d, v, t, d.c[e], h, P, G) : -1e30f;
+            if (r > 0) atomicMax((int *)(up + v), __float_as_int(r));
+            if (hist) {
+                if (r > most) most = r;
+                for (int j = 0; j < n.ncuts; j++) { const unsigned b = __ballot_sync(0xffffffffu, on && r > -n.cuts[j]); above[j] += __popc(b); }
+            }
+            continue;
+        }
+        float s = 1e30f;
+        if (on && n.alive[v] && n.alive[t]) {
+            const int also = n.also ? n.also[e] : 0;
+            if (also == 2) s = -1e3f;
+            else { s = up[v] - (float)residual(d, v, t, d.c[e], h, P, G); if (also && s > 0) s /= stays; }
+        }
+        const bool ok = s < n.theta;
+        const unsigned b = __ballot_sync(0xffffffffu, ok);
+        if (MODE == 2) {
+            if (ok) { const int64_t i = o + __popc(b & ((1u << lane) - 1)); k[i] = (int32_t)e; x[i] = v; y[i] = t; sl[i] = s; }
+            o += __popc(b);
+        } else {
+            if (ok) { if (!out[v]) out[v] = 1; if (!inn[t]) inn[t] = 1; }
+            found += __popc(b);
+        }
+    }
+    if (MODE == 1 && lane == 0) tiles[tile] = found;
+    if (MODE == 0 && hist) {
+        for (int o2 = 16; o2; o2 >>= 1) most = fmaxf(most, __shfl_xor_sync(0xffffffffu, most, o2));
+        if (lane == 0) { tops[tile] = most; for (int j = 0; j < n.ncuts; j++) if (above[j]) atomicAdd((unsigned long long *)hist + j, (unsigned long long)above[j]); }
+    }
+}
+
 extern "C" {
+int slim_pass(int mode, const Rows *d, const Near *n, float stays, const int32_t *h, double s, const double *P, const double *G, float *up, uint8_t *out, uint8_t *inn, int32_t *tiles, int64_t *hist, float *tops) {
+    const int blocks = (int)((d->ne + 2 * TILE - 1) / (2 * TILE)); const Fixed f = {h, s};
+    if (n->ncuts > 16) return -1;
+    if (mode == 0) slim<0><<<blocks, 64>>>(*d, *n, stays, f, P, G, up, out, inn, tiles, hist, tops, nullptr, nullptr, nullptr, nullptr, nullptr);
+    else slim<1><<<blocks, 64>>>(*d, *n, stays, f, P, G, up, out, inn, tiles, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    return fail(cudaGetLastError());
+}
+int slim_take(const Rows *d, const Near *n, float stays, const int32_t *h, double s, const double *P, const double *G, float *up, const int64_t *at, int32_t *k, int32_t *x, int32_t *y, float *sl) {
+    const Fixed f = {h, s};
+    slim<2><<<(int)((d->ne + 2 * TILE - 1) / (2 * TILE)), 64>>>(*d, *n, stays, f, P, G, up, nullptr, nullptr, nullptr, nullptr, nullptr, at, k, x, y, sl);
+    return fail(cudaGetLastError());
+}
 int list_near(const Rows *d, const Near *n, float stays, const double *h, const double *P, const double *G, uint8_t *out, uint8_t *inn, int32_t *tiles) {
     lnear<false><<<(int)((d->ne + 2 * TILE - 1) / (2 * TILE)), 64>>>(*d, *n, stays, h, P, G, out, inn, tiles, nullptr, nullptr, nullptr, nullptr, nullptr);
     return fail(cudaGetLastError());

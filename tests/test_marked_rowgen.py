@@ -168,3 +168,45 @@ def test_the_tail_from_end_to_end(problem, tmp_path, monkeypatch):   # noqa: F81
         assert sum('near 0 and not settled' in x for x in said) == again + 1 and bool(np.load(st)['tail'])
         assert abs(float(Z['eta']) - want.dual_obj) < 5e-3, (float(Z['eta']), want.dual_obj)
     assert sum('going on after' in x for x in said) == 1
+
+
+@gpu
+def test_goes_on_where_the_card_is_too_small(problem, tmp_path, monkeypatch):   # noqa: F811
+    """the shortlists have no room, in a choice of rows or only in the last look: passes over all rows from then on; those have none either, once: only the rows with a multiplier stay.
+    The value is that of the plain solver"""
+    import marked_lp as ML
+    import marked_rowgen as RG
+    MW, MG, T, g, F = setup(problem, 'drop', tmp_path)
+    op = ML.MarkedOp(MG.load(g), T, verbose=False)
+    solved(op, T, str(tmp_path / 'rough.npz'), 300)
+    want = solved(op, T, str(tmp_path / 'fine.npz'), 40000)
+    for k, v in dict(SHORT='1', BOTH='40', SLIM='0', COMPACT='1').items():
+        monkeypatch.setenv(k, v)
+    calls, first, lists, slim, done = [], [True], type(F).shortlist, type(F).slim_choose, type(F).slim_settled
+
+    def short(self, *a, **k):
+        calls.append('short')
+        if where == 'choice' or self.also is None:
+            raise MemoryError('no room')
+        return lists(self, *a, **k)
+
+    def passes(self, *a, **k):
+        calls.append(int((self.also == 1).sum()))
+        if first.pop() if first else False:
+            raise MemoryError('no room')
+        return slim(self, *a, **k)
+
+    def look(self, *a, **k):
+        calls.append('look')
+        return done(self, *a, **k)
+    for k, f in dict(shortlist=short, slim_choose=passes, slim_settled=look).items():
+        monkeypatch.setattr(type(F), k, f)
+    for where in ('choice', 'look'):
+        F.cramped, calls[:] = False, []
+        pt = RG.lift(F, T, str(tmp_path / 'rough.npz'), g)
+        r, top = RG.solve(F, T, pt, 0.3, [1000, 2000, 30000], 12e9, 10 ** 9, 1e-7, looks=4, bad=1e-3)
+        assert abs(r.dual_obj - want.dual_obj) < 1e-3 and top < 2e-3, (where, r.dual_obj, want.dual_obj, top)
+        if where == 'choice':
+            assert calls[0] == 'short' and 'short' not in calls[1:] and calls[2] == 0 and calls[3] > 0 and calls[-1] == 'look', calls
+        else:
+            assert calls[-2:] == ['short', 'look'] and calls.count('look') == 1 and set(calls) == {'short', 'look'}, calls

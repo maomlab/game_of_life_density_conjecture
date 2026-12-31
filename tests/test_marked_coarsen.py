@@ -75,3 +75,58 @@ def test_a_circulation_goes_along(problem, name, tmp_path):   # noqa: F811
         i = np.minimum(a << 6 | b, f6[a] << 6 | f6[b])
         return np.bincount(i, w, 4096)
     assert np.abs(windows(ed, src, mu) - windows(e2, s2, mu2)).max() < 1e-4 * mu.sum()
+
+
+@pytest.mark.parametrize('name', ['longer', 'drop'])
+def test_a_merge_without_the_other_rows(problem, name, tmp_path):   # noqa: F811
+    """SPARSE_MERGE=1: vertices, h, blocks and multipliers are those of the merged graph built in full, the split sees the same masses, and what splitting a state costs is about the same (the same if nothing is merged)"""
+    import subprocess
+    import marked_coarsen as MC
+    import marked_graph as MG
+    import marked_lp as ML
+    rng, T, g, full = np.random.default_rng(5), dict(problem[2][name][0]), str(tmp_path / 'g'), str(tmp_path / 'n')
+    T.pop('flip', None)
+    MG.build_pruned(T, problem[1], g, 22)
+    ed, od, K = MG.load(g), MG.view(g), len(T['tab'])
+    sv = MG.flip_map(T['tab'].astype(np.int64))
+    phi, m = rng.normal(size=(K, 64)), rng.random((K, 64))
+    phi, m = (phi - phi[sv][:, MG.FLIP64]) / 2, m + m[sv][:, MG.FLIP64]
+    mu = circulation(ed, rng).astype(np.float32)
+
+    class Point(dict):
+        files = ('h', 'mu_at', 'mu_val', 'key', 'eta')
+    at_ = np.flatnonzero(mu)
+    Z = Point(h=rng.normal(size=len(ed['key'])), mu_at=at_, mu_val=mu[at_], key=ed['key'], eta=0.5)
+    defect = lambda *a: subprocess.run([MG.binary('marked_defect'), *a], check=True)     # noqa: E731
+    for price in (0.0, 1e9):
+        T2, phi2, at = MC.merge(T, m / m.sum(), phi, np.full(K, 2.0), 1.0, price, 9)
+        K2 = len(T2['tab'])
+        assert (K2 == K) == (price == 0)
+        new = str(tmp_path / f's{K2}m')
+        S = MC.sparse(od, Z, T2, phi2, at, new, problem[1])
+        MG.build_pruned(T2, problem[1], full, 22)
+        e2, es = MG.load(full), MG.load(new)
+        N = MC.carry(ed, Z, e2, phi2, at)
+        i = np.searchsorted(e2['key'], es['key'])            # every image is a vertex of the merged graph
+        assert np.array_equal(e2['key'][i], es['key']) and np.array_equal(S['h'], N['h'][i]) and np.array_equal(e2['blk'][i], es['blk'])
+        assert price or len(i) == len(e2['key'])
+        rows, want = np.repeat(np.arange(len(es['deg'])), es['deg']), MG.per_row(N, len(e2['c']))
+        e = ML.places(e2['deg'], np.concatenate([[0], np.cumsum(e2['deg'], dtype=np.int64)]), e2['c'], i[rows], es['c'])
+        assert (e >= 0).all() and np.array_equal(i[es['dst']], e2['dst'][e] & 0x7FFFFFFF) and abs(want.sum() - S['mu_val'].sum()) < 1e-3
+        assert np.abs(want[e] - S['mu_val']).max() < 1e-4 * mu.sum()
+        o = np.argsort(e)                                    # inside a vertex the two graphs may have their rows in different orders
+        assert (np.diff(e[o]) > 0).all() and np.array_equal(rows[o], rows)
+        print('rows in another order', int((o != np.arange(len(o))).sum()), 'of', len(o))
+        MG.write_lists(str(tmp_path / 'a'), e[o], S['mu_val'][o])
+        MG.write_lists(str(tmp_path / 'b'), S['mu_at'], S['mu_val'])
+        defect(full, str(tmp_path / 'a'), str(tmp_path / 'A'))
+        defect(new, str(tmp_path / 'b'), str(tmp_path / 'B'))
+        assert np.array_equal(np.fromfile(tmp_path / 'A.ctx', dtype=np.int64), np.fromfile(tmp_path / 'B.ctx', dtype=np.int64))
+        assert np.abs(np.fromfile(tmp_path / 'A.m') - np.fromfile(tmp_path / 'B.m')).max() < 1e-4 * mu.sum()
+        rng.integers(0, 3, 64 * K2).astype(np.uint8).tofile(tmp_path / 'lab')
+        defect(full, str(tmp_path / 'lab'), str(tmp_path / 'A'), 'count')
+        defect(g, str(tmp_path / 'lab'), str(tmp_path / 'B'), 'count', new + '.map')
+        a, b = (np.fromfile(tmp_path / x, dtype=np.int64) for x in 'AB')
+        assert len(a) == len(b) == K2 and a.sum() > 0 and (b <= a).all() and b.sum() > 0.7 * a.sum(), (a.sum(), b.sum())
+        assert price or np.array_equal(a, b)
+        print(name, price, 'cost', a.sum(), b.sum(), 'rows', len(e2['c']), np.fromfile(new + '.rows', dtype=np.int64))

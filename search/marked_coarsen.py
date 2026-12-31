@@ -153,6 +153,47 @@ def carry(od, Z, ed, phi, at):
     return dict(h=h, key=ed['key'], phi=phi, mu_at=ue, mu_val=mu.astype(np.float32), **{f: Z[f] for f in Z.files if f not in ('h', 'key', 'phi', 'mu', 'mu_at', 'mu_val')})
 
 
+def sparse(od, Z, T, phi, at, new, wl):
+    """the point on the merged graph, of which only the vertices and the rows with a multiplier are made (csrc/marked_quotient.c, 2026-12-30): the split needs no others, and the solve after it neither.
+    NEW.rows: how many there would be, about: for every vertex as many as the vertex above it with the most rows has.  NEW.map.*: the merged state and vertex of every one of the graph before, whose rows say
+    what splitting a merged state costs (csrc/marked_defect.c, count MAP)"""
+    import ctypes
+    L, n64, p = MG.shared('marked_quotient'), ctypes.c_int64, lambda a: ctypes.c_void_p(a.ctypes.data)
+    L.images.restype = n64
+    to, key = np.ascontiguousarray(at, dtype=np.int64), np.empty(len(od['key']), dtype=np.uint64)
+    n = L.images(n64(len(key)), p(od['key']), n64(len(to)), p(to), p(key))
+    assert n > 0
+    key = key[:n].copy()
+    im, up, fl = ML.old_vertices(key, od['key'], at)
+    assert (im >= 0).all(), 'a vertex has no image'
+    h, deg, blk, h0 = np.full(n, np.inf), np.zeros(n, dtype=np.uint16), np.empty(n, dtype=np.uint32), np.ascontiguousarray(Z['h'], dtype=np.float64)
+    L.collect(n64(len(im)), p(im), p(up), p(h0), p(od['deg']), p(od['blk']), p(h), p(deg), p(blk))
+    r, m = MG.multipliers(Z)
+    src = np.searchsorted(np.cumsum(od['deg'], dtype=np.int64), r, side='right')
+    b, bits = MG.pick(od['c'], r).astype(np.int64), od['blk'][src].astype(np.int64)
+    silent = (bits >> 30 & b >> 6 | bits >> 31 & b >> 7) & 1 > 0
+    turned = np.where(silent, b & 63, fl[b & 63]) | (b >> 6 & 1) << 7 | (b >> 7) << 6
+    row, i = np.unique(im[src] << 8 | np.where(up[src], turned, b), return_inverse=True)
+    mu, some = np.bincount(i.ravel(), m.astype(np.float64), len(row)), np.bincount(row >> 8, minlength=n).astype(np.uint16)
+    rows = int(deg.sum(dtype=np.int64))
+    np.array([n, len(row)], dtype=np.int64).tofile(new + '.meta')
+    np.array([rows], dtype=np.int64).tofile(new + '.rows')
+    for e, a in dict(key=key, deg=some, blk=blk, c=(row & 255).astype(np.uint8), wl=wl.astype(np.uint8), last=T['last'].astype(np.int32)).items():
+        a.tofile(f'{new}.{e}')
+    with open(new + '.tab', 'wb') as f:
+        np.array([len(T['tab'])], dtype=np.int32).tofile(f)
+        T['tab'].astype(np.int32).tofile(f)
+    to.astype(np.int32).tofile(new + '.map.state'), im.astype(np.uint32).tofile(new + '.map.at'), up.astype(np.uint8).tofile(new + '.map.up')
+    if os.path.lexists(new + '.map.key'):
+        os.remove(new + '.map.key')
+    os.symlink(os.path.basename(new) + '.key', new + '.map.key')
+    say(f'rows {len(od["c"])} -> about {rows} ({100 * rows / len(od["c"]) - 100:+.1f} %), vertices {len(im)} -> {n}; made: the {len(row)} rows with a multiplier')
+    d, d0 = MG.view(new)['dst'][:], MG.pick(od['dst'], r) & 0x7FFFFFFF
+    net, n0 = np.bincount(row >> 8, mu, n) - np.bincount(d, mu, n), np.bincount(src, m, len(im)) - np.bincount(d0, m, len(im))
+    say(f'multipliers: {m.sum():.6f} on {len(r)} rows -> {mu.sum():.6f} on {len(row)}; largest imbalance at a vertex {np.abs(net).max():.1e} (before {np.abs(n0).max():.1e}), in all {np.abs(net).sum():.1e} ({np.abs(n0).sum():.1e})')
+    return dict(h=h, key=key, phi=phi, mu_at=np.arange(len(row)), mu_val=mu.astype(np.float32), **{f: Z[f] for f in Z.files if f not in ('h', 'key', 'phi', 'mu', 'mu_at', 'mu_val')})
+
+
 def main():
     graph, point, sector, new, out = sys.argv[1:6]
     T, Z = ML.load_table(graph), np.load(point)
@@ -173,6 +214,10 @@ def main():
     T, phi, at = merge(T, m, phi, rows, value, price, passes, most)
     del k, q, deg, m
     MG.save(T, new + '.table.npz')
+    if os.environ.get('SPARSE_MERGE', '0') == '1':
+        np.savez(out + '.tmp.npz', **sparse(od, Z, T, phi, at, new, MG.window_bits(sector)))
+        os.replace(out + '.tmp.npz', out)
+        return
     MG.build_pruned(T, MG.window_bits(sector), new, int(os.environ.get('LOG2CAP', '28')))
     ed = MG.view(new)
     say(f'rows {len(od["c"])} -> {len(ed["c"])} ({100 * len(ed["c"]) / len(od["c"]) - 100:+.1f} %), vertices {len(od["key"])} -> {len(ed["key"])}')
