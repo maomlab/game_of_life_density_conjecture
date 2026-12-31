@@ -6004,3 +6004,10 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   stretch (violated cycles lift h for 5 sweeps), 2.4e6 at the end.
 - **The merge without a table at this size**: 270 s for the whole step (151 to 181 of them the search for families) instead of 541.
 - **Marks in 2 bits** (`marked_work.Marks`): 1.9 GB instead of 7.5 here. Same as bytes under random operations, and in the brute-force choice of rows (10 tests), solver tests 10 passed.
+- **How long to solve in a round** (61 871 windows, value 0, from 52.1e6 rows, 3 rounds, 5 to 10 % of the rows on the card, then the last table solved for 2 x 4 000 iterations with all near rows on the card): 12 000 iterations a
+  round end at 121.3e6 rows, -0.00019 / -0.00017, then 0.0000568 / 0.0000318 (KKT 2.5e-5, worst 5.6e-3, no row over 0.01). 3 000 a round end at 116.9e6 rows, -0.00056 / -0.00071, and the last solve did not settle in 8 000
+  (0.0071 / 0.0057, KKT 1.3e-3), so whether that table is as good is open. The rounds themselves grow alike (75.2, 86.0, 116.9 against 75.2, 84.3, 121.3e6 rows). The third variant (3 x 1 000) was stopped for want of the card.
+- **Slim passes against shortlists**, 417 M rows as above (3 x 700 iterations): 77 549 rows violated by more than 0.01 at the end instead of 426 585, worst 0.148 instead of 0.245, -0.0000577 / -0.0002237; 208 s instead of 140 (52 passes
+  over all rows instead of 9). On 7e9 rows the shortlists have no room anyway.
+- **All windows, round 3: 9 917 779 331 rows, 397.7 M vertices, 1 191 166 states** (merged to 944 654, split to 6.92e9 -> 9.92e9 rows), built in 10 minutes with the normal builder (at most 69 GB seen).
+- **Unit `302`**: grew to 4 917 157 828 rows, where nothing more fits its limit; -0.0000223 / -0.0000122, KKT 1.0e-5, worst 2.2e-3 after 9 000 iterations of its last solve. Cut off by the time limit at 22:43; the next job goes on.
