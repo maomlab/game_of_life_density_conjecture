@@ -6166,3 +6166,14 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   cuts it off at four places.
 - **78 282 windows, exact stage so far:** round 0 of the second phase came out clean after 96 000 iterations (538 132 rows tight, none undecided, |T residual| 3.6e-10), but among all rows of the part some are violated by up to 0.029; 389 826 rows joined, and round 1 is at 128 947 undecided rows after 16 000 iterations.
   It is stopped at a saved point, so that the test of the two-letter rule and the bound from round 7 get the card, and goes on after them.
+
+### 2026-12-31, 11:15: can far vertices share a potential? (G.2, J.2)
+
+- Question: the table is the bottleneck; can vertices that lie far from every tight cycle be stored in coarse cells? Measured on the exact certificates at value 0 (scripts of one day, not kept in the repository). Width of a vertex: least slack of a path from the core (vertices on endless tight paths both
+  ways) to it, plus from it to the core; in units of the value.
+- Core: 10 451 of 1 242 129 vertices (53 660 windows), 18 706 of 5 475 997 (61 871), 26 983 on 70 074 windows. Rows out of vertices of width at most 0.1: 0.253, 0.309, 0.319 of all; at most 0.3: 0.450, 0.553, 0.615. The share of the near ones does not fall as the tables grow.
+- Lower count for cells of the last three letters of both pairs (near vertices keep their rows, a cell has at least the rows of its largest member): width 0.1: 0.525 and 0.467 of the rows; width 0.3: 0.619 and 0.634 (53 660 and 61 871 windows; not counted on 70 074).
+- Do such cells have a potential, with phi, f, Theta as they are? Seven settings on 53 660 windows (whole cells beyond width 1, 0.5, 0.3; steps of 0.1, 0.03, 0.01 in the middle potential): none settled within 250 sweeps. That is no proof that there is none, and phi was not solved anew.
+- Groups that hold by construction (a margin of kappa times the width on every row, equal values where the intervals of a cell meet): kappa 0.03 leaves 0.827 of the rows on 53 660 windows and 0.778 on 61 871; kappa 0.1 and more has no potential within 600 sweeps.
+- Decision: the gate was a fifth of the rows (G.2) or half (J.2). Neither is in sight, so neither is built.
+- **The two-letter loop** ended at 11:10 at its first solve: in the copy the sources were newer than the libraries built from them (copied dates), and the loader refuses that. The dates are those of the originals again, contents compared first; it runs since 11:11.
