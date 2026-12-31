@@ -105,7 +105,7 @@ def solve(F, T, pt, theta, steps, card, maxrows, tol, drop=0.05, sweeps=40, look
                 return r, top
         it = steps[min(i, len(steps) - 1)] // (4 if last else 1)
         top, r = MW.round_(F, T, pt, it, theta if i == 0 or F.detour else theta / 2, card, maxrows, 0.0 if last else drop, 1 if last else sweeps, tol, moves[min(i, len(moves) - 1)], keep=True, fix=fix is not None)
-        if F.detour or int(F.also.sum()) + len(r.rows) > min(0.4 * card / 14, 0.8 * maxrows):      # the rows that were in before stay in, as long as they leave room for others
+        if F.detour or np.count_nonzero(F.also.numpy()) + len(r.rows) > min(0.4 * card / 14, 0.8 * maxrows):      # the rows that were in before stay in, as long as they leave room for others (torch's sum makes 8 bytes of a mark: 60 GB, 2026-12-30)
             F.also[:] = False
             F.also[F.torch.as_tensor(pt.e)] = True
         if not F.detour:
