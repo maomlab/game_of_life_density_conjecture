@@ -4,7 +4,7 @@
  "why": "(2026-12-31, ROADMAP I.3) The first complete certificate for the fast Lean check (GolDensity/StripBlocks.lean, StripRepeat.lean): the same statement as unit 304, density <= 1/2 for every oscillator whose windows (x, F(x)) lie in a set of 70074 of the 94592 (StripRegular.B70074_density), tested by blocks of vertices instead of row by row. It measures what the check of a certificate of 5e9 rows and more will cost: unit 304 took 128 core-hours (105 for the rows, 15 for the data shards). 35 150 493 vertices, 474 192 659 letters. The numbers stand in binary files; each job writes a block, checks it and deletes it.",
  "params": {
   "manifest": "GolDensity/StripB70074.manifest.json",
-  "jobs": 18,
+  "jobs": 20,
   "threads": 1,
   "local": true,
   "shuffle": 1
@@ -12,7 +12,7 @@
  "resources": {
   "partition": "standard",
   "cpus": 20,
-  "mem_gb": 180,
+  "mem_gb": 140,
   "hours": 8,
   "image": "lean"
  }

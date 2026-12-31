@@ -99,8 +99,7 @@ noncomputable def bSil (κ : ℕ) (f : ℕ → ℕ → Bool) (z z' : ℕ) : Bool
   selB (Nat.beq κ 3) (f 16 z) (selB (Nat.beq κ 2) (f 0 z && f 1 z') true)
 
 /-- A block: `ns` sources; `na` upper and `nb` lower states, the lists `A`, `B`; `S` lanes a row, `SB` entries of a lower state; the lanes `s` of the sources, 16 bits
-each, rising, `na * S` at the end; the targets of the silent steps; the letters by their lower part, each with its targets; `mq`: the marks that occur in the letters; the `q` chunks of 1024 vertices `cs`, 32 bits
-each, in which the targets lie; `qs`: in how many chunks the sources lie. -/
+each, rising, `na * S` at the end; the targets of the silent steps; the letters by their lower part, each with its targets; `mq`: the marks that occur in the letters; the `q` targets of the block `cs`, 32 bits each. -/
 structure Blk where
   ns : ℕ
   na : ℕ
@@ -117,7 +116,6 @@ structure Blk where
   mq : ℕ
   q : ℕ
   cs : ℕ
-  qs : ℕ
   l : List (ℕ × List ℕ)
 
 noncomputable def bK (mq W L na nb S SB A B z0 z1 z2 z3 : ℕ) (l : List (ℕ × List ℕ)) (ka kb l0 l1 O OA OB BB M TA FA MA HM PR SS : ℕ) : Bool :=
@@ -138,31 +136,30 @@ noncomputable def bS (S : ℕ) (cl : ℕ) (src : ℕ → ℕ) (k : ℕ → Bool)
 noncomputable def bV1 (nb S A B v o o' : ℕ) : Bool :=
   ((Nat.beq (fd v 0 24) (fd A (Nat.mul 24 (Nat.div o S)) 24) && Nat.beq (fd v 24 24) (fd B (Nat.mul 24 (Nat.mod o S)) 24)) && (Nat.blt (Nat.mod o S) nb && Nat.blt o o')) &&
     (Nat.ble (fd v 0 24) (fd v 24 24) && Nat.blt (fd v 24 24) P.K)
-/-- The chunks `id 0, …, id (q - 1)` of 1024 records of 96 bits each, as one number; `nc` chunks exist. -/
-noncomputable def bW (C : ℕ → ℕ) (nc : ℕ) (id : ℕ → ℕ) (k : ℕ → Bool) (q : ℕ) : Bool :=
-  loopB (fun _ e => Nat.blt (id e) nc) (fun v e => Nat.shiftLeft (fd v 0 98304) (Nat.mul 98304 e)) (fun e => C (id e)) k q 0
+/-- The records of the vertices `id 0, …, id (q - 1)`, 96 bits each, as one number. -/
+noncomputable def bW (id : ℕ → ℕ) (k : ℕ → Bool) (q : ℕ) : Bool :=
+  loopB (fun _ e => Nat.blt (id e) P.nv) (fun v e => Nat.shiftLeft (fd v 0 96) (Nat.mul 96 e)) (fun e => seqN P.V (id e)) k q 0
 
-/-- `VS`: records, that of the first source at the place `r0`. -/
-noncomputable def bV (VS r0 ns nb S A B s : ℕ) (k : ℕ → Bool) : Bool :=
+/-- The sources `i0, i0 + 1, …`, each in its lane. -/
+noncomputable def bV (i0 ns nb S A B s : ℕ) (k : ℕ → Bool) : Bool :=
   loopB (fun v e => seqB (fun o => P.bV1 nb S A B v o (fd s (Nat.mul 16 (Nat.add e 1)) 16)) (fd s (Nat.mul 16 e) 16))
-    (fun v e => Nat.shiftLeft (Nat.add 9223372036854775808 (fd v 48 48)) (Nat.mul 64 (fd s (Nat.mul 16 e) 16))) (fun e => fd VS (Nat.mul 96 (Nat.add r0 e)) 96) k ns 0
+    (fun v e => Nat.shiftLeft (Nat.add 9223372036854775808 (fd v 48 48)) (Nat.mul 64 (fd s (Nat.mul 16 e) 16))) (fun e => seqN P.V (Nat.add i0 e)) k ns 0
 
-noncomputable def blk1 (r : Blk) (ns na nb S SB sa sb W L VS r0 : ℕ) : Bool :=
+noncomputable def blk1 (r : Blk) (ns na nb S SB sa sb W L i0 : ℕ) : Bool :=
   ((Nat.ble nb S && Nat.blt 0 S) && (Nat.blt 0 SB && Nat.ble P.eta 140737488355328)) && (Nat.beq (fd r.s (Nat.mul 16 ns) 16) (Nat.mul na S) &&
     seqB (fun O => seqB (fun OA => seqB (fun OB =>
       bS S (fd sa 24 40) (fun k => P.S (fd r.A (Nat.mul 24 k) 24)) (fun BA => bS SB (fd sb 24 40) (fun k => P.S (fd r.B (Nat.mul 24 k) 24)) (fun BB =>
-        P.bV VS r0 ns nb S r.A r.B r.s (P.bJ X r.mq W L na nb S SB r.A r.B r.z0 r.z1 r.z2 r.z3 r.l (kd sa) (kd sb) (la sa) (la sb) O OA OB BA BB)) nb) na)
+        P.bV i0 ns nb S r.A r.B r.s (P.bJ X r.mq W L na nb S SB r.A r.B r.z0 r.z1 r.z2 r.z3 r.l (kd sa) (kd sb) (la sa) (la sb) O OA OB BA BB)) nb) na)
       (ones nb 64)) (ones na (Nat.mul 64 S))) (ones (Nat.mul na S) 64))
 
-/-- **The test of a block** whose sources are the vertices `i0, i0 + 1, …`; the records of the vertices come in `nc` chunks `C`. -/
-noncomputable def blk (C : ℕ → ℕ) (nc : ℕ) (r : Blk) (i0 : ℕ) : Bool :=
-  Nat.ble (Nat.add (Nat.mod i0 1024) r.ns) (Nat.mul 1024 r.qs) &&
-    seqB (fun c0 => bW C nc (Nat.add c0) (fun VS => bW C nc (fun e => fd r.cs (Nat.mul 32 e) 32) (fun W => seqB (fun sa => seqB (fun sb =>
-      P.blk1 X r r.ns r.na r.nb r.S r.SB sa sb W (Nat.mul 1024 r.q) VS (Nat.mod i0 1024)) (P.S (fd r.B 0 24))) (P.S (fd r.A 0 24))) r.q) r.qs) (Nat.div i0 1024)
+/-- **The test of a block** whose sources are the vertices `i0, i0 + 1, …`. -/
+noncomputable def blk (r : Blk) (i0 : ℕ) : Bool :=
+  P.bW (fun e => fd r.cs (Nat.mul 32 e) 32) (fun W => seqB (fun sa => seqB (fun sb =>
+    P.blk1 X r r.ns r.na r.nb r.S r.SB sa sb W r.q i0) (P.S (fd r.B 0 24))) (P.S (fd r.A 0 24))) r.q
 
 /-- A list of blocks, one after the other. -/
-noncomputable def bAll (C : ℕ → ℕ) (nc : ℕ) (l : List Blk) : ℕ → Bool :=
-  List.rec (motive := fun _ => ℕ → Bool) (fun _ => true) (fun r _ ih i => seqB (fun i => P.blk X C nc r i && ih (Nat.add i r.ns)) i) l
+noncomputable def bAll (l : List Blk) : ℕ → Bool :=
+  List.rec (motive := fun _ => ℕ → Bool) (fun _ => true) (fun r _ ih i => seqB (fun i => P.blk X r i && ih (Nat.add i r.ns)) i) l
 
 /-! ### Its soundness: the test of a list of targets -/
 
@@ -257,7 +254,11 @@ theorem bT1_ok {m : ℕ} {t d : ℕ → ℕ} (ht : ∀ c < m, t c < 2 ^ 48) (hd 
     rw [q3]; split_ifs <;> rfl
 
 /-- The first `L` records of `W` are those of vertices. -/
-def Recs (P : MPack) (W L : ℕ) : Prop := ∀ e < L, ∃ j < P.nv, P.V j = fd W (96 * e) 96
+def Recs (P : MPack) (W L : ℕ) : Prop := ∀ e < L, ∃ j < P.nv, fd (P.V j) 0 96 = fd W (96 * e) 96
+
+theorem bT1_fd (O M TT D sw v : ℕ) : bT1 O M TT D sw (fd v 0 96) = bT1 O M TT D sw v := by
+  unfold bT1
+  rw [fd_fd v 0 96 0 48 (by norm_num), fd_fd v 0 96 24 24 (by norm_num), fd_fd v 0 96 0 24 (by norm_num), fd_fd v 0 96 48 48 (by norm_num)]
 
 theorem bTest_ok {m W L : ℕ} (hW : Recs P W L) {t d : ℕ → ℕ} {z PR : ℕ} (ht : ∀ c < m, t c < 2 ^ 48) (hd : ∀ c < m, 2 ^ 48 ≤ d c ∧ d c < 2 ^ 64)
     (h : bTest W L (ones m 64) (Nat.mul 9223372036854775808 (ones m 64)) PR z (lsum t m) (lsum d m) = true) {c : ℕ} (hc : c < m) (hp : PR.testBit (64 * c + 63) = true) :
@@ -277,30 +278,23 @@ theorem bTest_ok {m W L : ℕ} (hW : Recs P W L) {t d : ℕ → ℕ} {z PR : ℕ
   split_ifs at h3 with hL
   · rw [seqN_eq] at h3
     obtain ⟨j, hj, e⟩ := hW _ (Nat.blt_eq.mp hL)
-    have e' : fd W (Nat.mul 96 (Nat.mod (fd z (Nat.add 24 (Nat.mul 20 k)) 20) 524288)) 96 = P.V j := e.symm
-    rw [e'] at h3
+    have e' : fd W (Nat.mul 96 (Nat.mod (fd z (Nat.add 24 (Nat.mul 20 k)) 20) 524288)) 96 = fd (P.V j) 0 96 := e.symm
+    rw [e', bT1_fd] at h3
     exact ⟨j, bT1_ok ht hd hc hj h3⟩
   · rw [Nat.zero_testBit] at h3; exact absurd h3 (by decide)
 
-/-- The chunks in one number. -/
-theorem bW_ok {C : ℕ → ℕ} {nc q : ℕ} {id : ℕ → ℕ} {k : ℕ → Bool} (hC : ∀ j, P.V j = fd (C (j / 1024)) (96 * (j % 1024)) 96) (h : bW C nc id k q = true) :
-    ∃ W, k W = true ∧ ∀ e < 1024 * q, id (e / 1024) < nc ∧ P.V (1024 * id (e / 1024) + e % 1024) = fd W (96 * e) 96 := by
+/-- The records of the targets in one number. -/
+theorem bW_ok {q : ℕ} {id : ℕ → ℕ} {k : ℕ → Bool} (h : P.bW id k q = true) : ∃ W, k W = true ∧ Recs P W q := by
   unfold bW at h
   obtain ⟨h1, h2⟩ := loopB_spec h
   rw [Nat.zero_add] at h2
-  have e0 : ∑ e ∈ range q, Nat.shiftLeft (fd (C (id e)) 0 98304) (Nat.mul 98304 e) = ∑ e ∈ range q, fd (C (id e)) 0 98304 * 2 ^ (98304 * e) := by
+  have e0 : ∑ e ∈ range q, Nat.shiftLeft (fd (seqN P.V (id e)) 0 96) (Nat.mul 96 e) = ∑ e ∈ range q, fd (P.V (id e)) 0 96 * 2 ^ (96 * e) := by
     refine sum_congr rfl fun e _ => ?_
-    change _ <<< (98304 * e) = _
+    change fd (P.V (id e)) 0 96 <<< (96 * e) = _
     rw [Nat.shiftLeft_eq]
   rw [e0] at h2
-  refine ⟨_, h2, fun e he => ?_⟩
-  have hq : e / 1024 < q := Nat.div_lt_of_lt_mul he
-  have hr : e % 1024 < 1024 := Nat.mod_lt _ (by norm_num)
-  refine ⟨Nat.blt_eq.mp (h1 _ hq), ?_⟩
-  rw [hC, show (1024 * id (e / 1024) + e % 1024) / 1024 = id (e / 1024) by omega, show (1024 * id (e / 1024) + e % 1024) % 1024 = e % 1024 by omega]
-  have h3 := fd_sum (f := fun e => fd (C (id e)) 0 98304) (w := 98304) (m := q) (fun _ _ => fd_lt _ _ _) hq
-  have h4 : 96 * e = 98304 * (e / 1024) + 96 * (e % 1024) := by omega
-  rw [h4, ← fd_fd _ _ 98304 _ _ (by omega), h3, fd_fd _ _ _ _ _ (by omega), Nat.zero_add]
+  refine ⟨_, h2, fun e he => ⟨id e, Nat.blt_eq.mp (h1 _ he), ?_⟩⟩
+  exact (fd_sum (f := fun e => fd (P.V (id e)) 0 96) (w := 96) (m := q) (fun _ _ => fd_lt _ _ _) he).symm
 
 /-! ### The vectors of a block -/
 
@@ -393,8 +387,8 @@ theorem bAV_lsum {S na nb A : ℕ} (hS : 0 < S) (hb : nb ≤ S) :
   exact lsum_congr fun c _ => by simp only [Nat.mul_one]
 
 /-- The sources of a block: their lanes and what lies in them. -/
-theorem bV_ok {VS r0 i0 ns na nb S A B s : ℕ} {k : ℕ → Bool} (hVS : ∀ e < ns, fd VS (96 * (r0 + e)) 96 = P.V (i0 + e)) (hlast : fd s (16 * ns) 16 = na * S)
-    (h : P.bV VS r0 ns nb S A B s k = true) :
+theorem bV_ok {i0 ns na nb S A B s : ℕ} {k : ℕ → Bool} (hlast : fd s (16 * ns) 16 = na * S)
+    (h : P.bV i0 ns nb S A B s k = true) :
     ∃ w : ℕ → ℕ, k (lsum w (na * S)) = true ∧ (∀ c < na * S, w c = 0 ∨ ∃ h < 2 ^ 48, w c = 2 ^ 63 + h) ∧
       ∀ e < ns, ∃ o < na * S, o % S < nb ∧ fd (P.V (i0 + e)) 0 24 = fd A (24 * (o / S)) 24 ∧ fd (P.V (i0 + e)) 24 24 = fd B (24 * (o % S)) 24 ∧
         fd (P.V (i0 + e)) 0 24 ≤ fd (P.V (i0 + e)) 24 24 ∧ fd (P.V (i0 + e)) 24 24 < P.K ∧ w o = 2 ^ 63 + fd (P.V (i0 + e)) 48 48 := by
@@ -402,7 +396,7 @@ theorem bV_ok {VS r0 i0 ns na nb S A B s : ℕ} {k : ℕ → Bool} (hVS : ∀ e 
   obtain ⟨h1, h2⟩ := loopB_spec h
   have h3 : ∀ e < ns, P.bV1 nb S A B (P.V (i0 + e)) (fd s (16 * e) 16) (fd s (16 * (e + 1)) 16) = true := by
     intro e he
-    rw [← hVS e he]; exact h1 e he
+    exact h1 e he
   have rise : ∀ e < ns, fd s (16 * e) 16 < fd s (16 * (e + 1)) 16 := by
     intro e he
     have := h3 e he
@@ -420,11 +414,11 @@ theorem bV_ok {VS r0 i0 ns na nb S A B s : ℕ} {k : ℕ → Bool} (hVS : ∀ e 
   refine ⟨at_ (fun e => 2 ^ 63 + fd (P.V (i0 + e)) 48 48) (fun e => fd s (16 * e) 16) ns, ?_, ?_, ?_⟩
   · rw [← sum_put _ _ _ _ below]
     rw [Nat.zero_add] at h2
-    have e : ∑ e ∈ range ns, Nat.shiftLeft (Nat.add 9223372036854775808 (fd (fd VS (Nat.mul 96 (Nat.add r0 e)) 96) 48 48)) (Nat.mul 64 (fd s (Nat.mul 16 e) 16)) =
+    have e : ∑ e ∈ range ns, Nat.shiftLeft (Nat.add 9223372036854775808 (fd (seqN P.V (Nat.add i0 e)) 48 48)) (Nat.mul 64 (fd s (Nat.mul 16 e) 16)) =
         ∑ e ∈ range ns, (2 ^ 63 + fd (P.V (i0 + e)) 48 48) * 2 ^ (64 * fd s (16 * e) 16) := by
       refine sum_congr rfl fun e he => ?_
-      change (2 ^ 63 + fd (fd VS (96 * (r0 + e)) 96) 48 48) <<< (64 * fd s (16 * e) 16) = _
-      rw [hVS e (mem_range.mp he), Nat.shiftLeft_eq]
+      change (2 ^ 63 + fd (P.V (i0 + e)) 48 48) <<< (64 * fd s (16 * e) 16) = _
+      rw [Nat.shiftLeft_eq]
     rw [← e]; exact h2
   · intro c _
     by_cases hc : ∃ e < ns, fd s (16 * e) 16 = c
@@ -792,34 +786,17 @@ def VOK (P : MPack) (X : TPack) (i : ℕ) : Prop :=
     ∀ x < 512, (P.num.lettersAt i).testBit x = true → ∃ j, P.num.edgeOK4 X.t4 i (x, j) = true
 
 /-- **The test of a block is sound.** -/
-theorem blk_ok (hx : ∀ a < 64, ∀ b < 64, P.nx a b = MNum.spread (MNum.or8 (P.wm a b))) (hst : ∀ k < P.K, P.fSt k = true) {C : ℕ → ℕ} {nc : ℕ}
-    (hC : ∀ j, P.V j = fd (C (j / 1024)) (96 * (j % 1024)) 96) (hnc : 1024 * nc = P.nv) {r : Blk} {i0 : ℕ}
-    (h : P.blk X C nc r i0 = true) : ∀ e < r.ns, VOK P X (i0 + e) := by
+theorem blk_ok (hx : ∀ a < 64, ∀ b < 64, P.nx a b = MNum.spread (MNum.or8 (P.wm a b))) (hst : ∀ k < P.K, P.fSt k = true) {r : Blk} {i0 : ℕ}
+    (h : P.blk X r i0 = true) : ∀ e < r.ns, VOK P X (i0 + e) := by
   unfold blk at h
-  rw [Bool.and_eq_true, Nat.ble_eq, seqB_eq] at h
-  obtain ⟨hq, h⟩ := h
-  obtain ⟨VS, h, hVS'⟩ := bW_ok hC h
-  obtain ⟨W, h, hW'⟩ := bW_ok hC h
-  have hW : Recs P W (Nat.mul 1024 r.q) := by
-    intro e he
-    obtain ⟨g1, g2⟩ := hW' e he
-    exact ⟨_, by have : e % 1024 < 1024 := Nat.mod_lt _ (by norm_num); omega, g2⟩
-  have hVS : ∀ e < r.ns, fd VS (96 * (Nat.mod i0 1024 + e)) 96 = P.V (i0 + e) := by
-    intro e he
-    have hq' : i0 % 1024 + r.ns ≤ 1024 * r.qs := hq
-    obtain ⟨_, g2⟩ := hVS' (i0 % 1024 + e) (by omega)
-    have e1 : 1024 * Nat.add (Nat.div i0 1024) ((i0 % 1024 + e) / 1024) + (i0 % 1024 + e) % 1024 = i0 + e := by
-      show 1024 * (i0 / 1024 + (i0 % 1024 + e) / 1024) + (i0 % 1024 + e) % 1024 = i0 + e
-      omega
-    rw [e1] at g2
-    exact g2.symm
+  obtain ⟨W, h, hW⟩ := bW_ok h
   rw [seqB_eq, seqB_eq] at h
   unfold blk1 at h
   rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, seqB_eq, seqB_eq, seqB_eq, Nat.beq_eq, Nat.ble_eq, Nat.ble_eq, Nat.blt_eq, Nat.blt_eq] at h
   obtain ⟨⟨⟨hb, hS⟩, hSB, heta⟩, hlast, h⟩ := h
   obtain ⟨hA, h⟩ := bS_ok hS h
   obtain ⟨hB, h⟩ := bS_ok hSB h
-  obtain ⟨w, h, hw, hsrc⟩ := bV_ok hVS hlast h
+  obtain ⟨w, h, hw, hsrc⟩ := bV_ok hlast h
   intro e he
   obtain ⟨o, ho, hol, va, vb, hab, hbK, hwo⟩ := hsrc e he
   have hk : o / r.S < r.na := Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact ho)
@@ -903,31 +880,29 @@ def BUpTo (P : MPack) (X : TPack) (n : ℕ) : Prop := ∀ i < n, VOK P X i
 
 theorem bUpTo_zero : BUpTo P X 0 := fun _ h => absurd h (Nat.not_lt_zero _)
 
-theorem bAll_spec (hx : ∀ a < 64, ∀ b < 64, P.nx a b = MNum.spread (MNum.or8 (P.wm a b))) (hst : ∀ k < P.K, P.fSt k = true) {C : ℕ → ℕ} {nc : ℕ}
-    (hC : ∀ j, P.V j = fd (C (j / 1024)) (96 * (j % 1024)) 96) (hnc : 1024 * nc = P.nv) :
-    ∀ (l : List Blk) (i : ℕ), P.bAll X C nc l i = true → ∀ k < (l.map Blk.ns).sum, VOK P X (i + k) := by
+theorem bAll_spec (hx : ∀ a < 64, ∀ b < 64, P.nx a b = MNum.spread (MNum.or8 (P.wm a b))) (hst : ∀ k < P.K, P.fSt k = true) :
+    ∀ (l : List Blk) (i : ℕ), P.bAll X l i = true → ∀ k < (l.map Blk.ns).sum, VOK P X (i + k) := by
   intro l
   induction l with
   | nil => intro i _ k hk; exact absurd hk (Nat.not_lt_zero _)
   | cons r l ih =>
     intro i h k hk
-    have h' : (P.blk X C nc r i && P.bAll X C nc l (Nat.add i r.ns)) = true := h
+    have h' : (P.blk X r i && P.bAll X l (Nat.add i r.ns)) = true := h
     rw [Bool.and_eq_true] at h'
     rw [List.map_cons, List.sum_cons] at hk
     by_cases hr : k < r.ns
-    · exact blk_ok hx hst hC hnc h'.1 k hr
+    · exact blk_ok hx hst h'.1 k hr
     · have := ih _ h'.2 (k - r.ns) (by omega)
       have e : Nat.add i r.ns + (k - r.ns) = i + k := by show i + r.ns + _ = _; omega
       rwa [e] at this
 
 /-- Some blocks more. -/
-theorem bUpTo_add (hx : ∀ a < 64, ∀ b < 64, P.nx a b = MNum.spread (MNum.or8 (P.wm a b))) (hst : ∀ k < P.K, P.fSt k = true) {C : ℕ → ℕ} {nc : ℕ}
-    (hC : ∀ j, P.V j = fd (C (j / 1024)) (96 * (j % 1024)) 96) (hnc : 1024 * nc = P.nv) {n m : ℕ} (h : BUpTo P X n)
-    {l : List Blk} (hl : (l.map Blk.ns).sum = m) (hb : P.bAll X C nc l n = true) : BUpTo P X (n + m) := by
+theorem bUpTo_add (hx : ∀ a < 64, ∀ b < 64, P.nx a b = MNum.spread (MNum.or8 (P.wm a b))) (hst : ∀ k < P.K, P.fSt k = true) {n m : ℕ} (h : BUpTo P X n)
+    {l : List Blk} (hl : (l.map Blk.ns).sum = m) (hb : P.bAll X l n = true) : BUpTo P X (n + m) := by
   intro i hi
   by_cases hn : i < n
   · exact h i hn
-  · have := bAll_spec hx hst hC hnc l n hb (i - n) (by omega)
+  · have := bAll_spec hx hst l n hb (i - n) (by omega)
     have e : n + (i - n) = i := by omega
     rwa [e] at this
 

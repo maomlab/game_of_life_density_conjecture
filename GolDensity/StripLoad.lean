@@ -8,7 +8,7 @@ import GolDensity.StripRepeat
 without the parser.  Written by `csrc/marked_blocks.c`.
 
 The file is a row of 64-bit numbers, the lowest byte first.  For every list: the length of its name in bytes, the name filled up to a multiple of 8, the number of its blocks.  For every block its fields from
-`ns` to `qs`, the number of the entries of `l`, and for each entry its first number, how many numbers follow, and these.  A number: its length in bytes, a multiple of 8, then the number.
+`ns` to `cs`, the number of the entries of `l`, and for each entry its first number, how many numbers follow, and these.  A number: its length in bytes, a multiple of 8, then the number.
 -/
 
 open Lean Elab Command
@@ -48,7 +48,7 @@ def toList (nil cons : Expr) (x : Array Expr) : Expr := x.foldr (fun h t => mkAp
 
 /-- One block from the place `i`. -/
 def readBlock (b : ByteArray) (i : Nat) : Expr × Nat := Id.run do
-  let (fields, j) := readNats b i 16
+  let (fields, j) := readNats b i 15
   let mut i := j + 8
   let mut out := #[]
   for _ in [0:word b j] do

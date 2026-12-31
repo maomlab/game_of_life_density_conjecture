@@ -35,7 +35,7 @@ def work(tmp_path_factory):
 
 
 def blocks_of(path):
-    """the lists of blocks of a data file, as `load_blocks` reads them (GolDensity/StripLoad.lean): name, [(the 16 fields, [(u, [numbers])])]"""
+    """the lists of blocks of a data file, as `load_blocks` reads them (GolDensity/StripLoad.lean): name, [(the 15 fields, [(u, [numbers])])]"""
     b, i, out = path.read_bytes(), 0, []
 
     def word():
@@ -52,7 +52,7 @@ def blocks_of(path):
     while i < len(b):
         n = word()
         name, i = b[i:i + n].decode(), i + (n + 7) // 8 * 8
-        out.append((name, [([number() for _ in range(16)], [(number(), [number() for _ in range(word())]) for _ in range(word())]) for _ in range(word())]))
+        out.append((name, [([number() for _ in range(15)], [(number(), [number() for _ in range(word())]) for _ in range(word())]) for _ in range(word())]))
     assert i == len(b)
     return out
 
@@ -71,7 +71,7 @@ def test_the_blocks_hold_the_rows(work, front):
     key, h, f, blk, mod = rd('bkey', np.uint64), rd('bh', np.int64), rd('bfst', np.uint32), rd('bblk', np.uint64).astype(np.int64), rd('bmod', np.uint64).astype(np.int64)
     n, nf = rd('bnum', np.int64)
     old = np.searchsorted(k0, key)
-    assert len(key) % 1024 == 0 and n == len(k0) and (k0[old] == key).all() and (h0[old] == h).all()
+    assert len(key) == n + nf and n == len(k0) and (k0[old] == key).all() and (h0[old] == h).all()
     assert len(np.unique(old[nf:nf + n])) == n and (nf > 0) == front and (not front or f.max() < nf)
     has = np.unpackbits(rd('lwm', np.uint64).view(np.uint8), bitorder='little').astype(bool)
     assert (key[f.reshape(-1, 64)[has]] == k0[f0.reshape(-1, 64)[has]]).all()
@@ -87,12 +87,15 @@ def test_the_blocks_hold_the_rows(work, front):
         parts = blocks_of(work / f'StripTV{m}.bin')
         assert [x for x, _ in parts] == [f'T_B{m}_{i}' for i in range(len(parts))] and all(f' {x} ' in text for x, _ in parts) and f'load_blocks "StripTV{m}.bin"' in text
         found = [x for _, y in parts for x in y]
-        assert len(found) == mod[m + 1] - mod[m]
-        for b, r in enumerate(found, mod[m]):
-            (ns, na, nb, S, SB, A, B, s, z0, z1, z2, z3, mq, q, cs, qs), tail = r
-            lo = int(blk[b])
-            assert ns == blk[b + 1] - lo and qs * 1024 >= lo % 1024 + ns and S >= nb and cs >> 32 * q == 0
-            chunks = [field(cs, i, 32) for i in range(q)]
+        starts = blk[mod[m]] + np.concatenate([[0], np.cumsum([x[0][0] for x in found])])
+        assert starts[-1] == blk[mod[m + 1]] and set(blk[mod[m]:mod[m + 1]]) <= set(starts)      # a large block may be cut
+        at_part = np.cumsum([0] + [len(y) for _, y in parts])
+        assert all(f'bAll TX {x} {starts[at_part[i]]} =' in text for i, (x, _) in enumerate(parts))
+        for b, r in enumerate(found):
+            (ns, na, nb, S, SB, A, B, s, z0, z1, z2, z3, mq, q, cs), tail = r
+            lo = int(starts[b])
+            assert S >= nb and cs >> 32 * q == 0
+            targets = [field(cs, i, 32) for i in range(q)]
             a, c = np.array([field(A, i, 24) for i in range(na)]), np.array([field(B, i, 24) for i in range(nb)])
             at_ = np.array([field(s, i, 16) for i in range(ns + 1)])
             assert at_[-1] == na * S and (np.diff(at_) > 0).all() and (at_[:-1] % S < nb).all()
@@ -118,7 +121,7 @@ def test_the_blocks_hold_the_rows(work, front):
                         side, letter = pa[i] if x >= -2 else pb[i], 0
                         letter = 48 if kind[side] == 3 else (51, 60)[(-1 - x) % 2]
                         p, r_ = (tab[side, letter], pb[i]) if x >= -2 else (pa[i], tab[side, letter])
-                    good = [y for y in lists[x] if y >> 19 == int(p > r_) and key[chunks[y >> 10 & 511] * 1024 + (y & 1023)] == k0[t]]
+                    good = [y for y in lists[x] if y >> 19 == int(p > r_) and key[targets[y & 524287]] == k0[t]]
                     assert len(good) == 1, (b, i, x)
                     hit[x].add(good[0])
             assert all(hit[x] == set(lists[x]) for x in lists), b

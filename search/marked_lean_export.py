@@ -15,7 +15,7 @@ nothing here holds a row in memory.  With VLATER=1 too, the modules StripNAMEV<k
 unit to do so block by block (keep WORK_PREFIX.vkey, .vh and .table on a folder that the jobs see).
 
 With BLOCKS=1 (GolDensity/StripBlocks.lean, StripRepeat.lean, 2026-12-31) the kernel tests the rows of many vertices at once: csrc/marked_blocks.c numbers the vertices by the last letters of their states and writes
-the blocks, about LETTERS letters a module (default 1e6), BPER blocks a theorem (default 64).  The numbers of the shards and the blocks stand in binary files next to the
+the blocks, about LETTERS letters a module (default 1e6), at most BPER blocks a theorem (default 16).  The numbers of the shards and the blocks stand in binary files next to the
 modules (GolDensity/LoadNats.lean, StripLoad.lean).  VLATER=1 as above, with `bin/marked_blocks WORK blocks NAME OUTDIR FIRST LAST BPER`.
 
 usage: marked_lean_export.py CERT.exact.npz TABLE.npz SECTOR.npy|all WORK_PREFIX OUTDIR|- NAME [PART.npz]      env LOG2CAP=26, MAXSW=3000, SHARD_MB=32, SBLOCK, WBLOCK, VBLOCK (numbers a block), PER (theorems a block)"""
@@ -334,16 +334,6 @@ def main():
             o |= int(v) >> 8 * z & 255
         nxt |= sum(255 << 8 * j for j in range(8) if o >> j & 1) << 64 * i
     second = f"\nnoncomputable def {name}X : TPack where\n  G := fun w => {GG.read('w')}\n  Q := fun w => {QQ.read('w')}\n" if ties else ''
-    vrec, vhyp = V.read('i'), ''
-    if many:                                                 # the vertices of a chunk of 1024 are fetched together
-        assert nv % 1024 == 0
-        second = f"\n/-- The records of the vertices, 1024 in a number. -/\nnoncomputable def {name}C : ℕ → ℕ := fun q => {V.name}.rwalk {V.M} q\n" + second
-        vrec = f'MPack.fd ({V.name}.rwalk {V.M} (Nat.div i 1024)) (Nat.mul 96 (Nat.mod i 1024)) 96'
-        vhyp = f'''
-theorem {name}_hC : ∀ j, {name}.V j = MPack.fd ({name}C (j / 1024)) (96 * (j % 1024)) 96 := fun _ => rfl
-
-theorem {name}_hnc : 1024 * {nv // 1024} = {name}.nv := by decide +kernel
-'''
     with open(f'{out}/{mod}.lean', 'w') as f:
         f.write(''.join(f'import GolDensity.{s}\n' for s in sw.names) + f'import GolDensity.{lib_}\n')
         f.write(f'\n/-!\n# Marked certificate `{name}` {note}\n\n{int(win.sum())} windows; {len(tab)} states, {nv} vertices, {letters} letters read, eta = {eta} / {D}.\n-/\n\nnamespace StripRegular\n\n' + SEQN.format(Records.seq) + ''.join(roots))
@@ -354,7 +344,7 @@ noncomputable def {name} : MPack where
   eta := {eta}
   nv := {nv}
   S := fun k => bif Nat.blt k {ka} then {SA.read('k')} else {SB.read(f'(Nat.sub k {ka})')}
-  V := fun i => {vrec}
+  V := fun i => {V.read('i')}
   E := {rows_}
   W := 0x{allw:x}
   X := 0x{nxt:x}
@@ -366,7 +356,7 @@ theorem {name}_start : {name}.num.startOK = true := by decide +kernel
 
 set_option maxHeartbeats 0 in
 theorem {name}_next : (List.range 64).all {name}.fNext = true := by decide +kernel
-{second}{vhyp}
+{second}
 end StripRegular
 ''')
     per = int(E.get('PER', '8'))
@@ -389,14 +379,14 @@ end StripRegular
             if tag == 'V' and local:                             # written by csrc/marked_lean.c
                 continue
             with open(f'{out}/{m_}.lean', 'w') as f:
-                f.write(f'import GolDensity.{mod}\n' + 'import GolDensity.StripMarkedAll\n' * (tag == 'A') + f'\n/-! Tests of `{name}` {note}. -/\n\nnamespace StripRegular\n\n')
+                f.write(f'import GolDensity.{mod}\n' + 'import GolDensity.StripMarkedAll\n' * (tag == 'A') + f'\n/-! Tests of `{name}` {note}. -/\n\nnamespace StripRegular\n\n' + 'set_option Elab.async false\n\n' * many)      # else every theorem waits in a thread of its own that keeps its memory
                 for lo in los[i:i + per]:
                     f.write(f"set_option maxHeartbeats 0 in\ntheorem {name}_{tag}{lo} : allF {term(test)} {lo} {min(size, total - lo)} = true := by decide +kernel\n")
                 lo, hi = los[i], min(total, los[i] + per * size)
                 f.write(f'\ntheorem {name}_{tag}upTo{i // per} (h : TabCert2.UpTo {term(test)} {lo}) : TabCert2.UpTo {term(test)} {hi} :=\n  ' +
                         ''.join('upTo_allF (' for _ in los[i:i + per]) + 'h' + ''.join(f') {name}_{tag}{lo}' for lo in los[i:i + per]) + '\n\nend StripRegular\n')
         last[tag] = -(-len(los) // per)
-    make = [os.path.abspath(work), 'blocks', name, '{dir}', '{i}', '{j}', E.get('BPER', '64')] if many else [os.path.abspath(work), 'rows', name, '{dir}', '{i}', '{j}', E.get('VBLOCK', '512'), str(per)]
+    make = [os.path.abspath(work), 'blocks', name, '{dir}', '{i}', '{j}', E.get('BPER', '16')] if many else [os.path.abspath(work), 'rows', name, '{dir}', '{i}', '{j}', E.get('VBLOCK', '512'), str(per)]
     if local and E.get('VLATER') != '1':                     # VLATER=1: the jobs that check the blocks write them (the same command for a part of the numbers)
         subprocess.run([exe] + [x.format(dir=out, i=0, j=last['V']) for x in make], check=True)
     pack, tall = (f'_{"rows" if local else "ties"} {name} {name}X', f' {name}_Tall') if ties else (f' {name}', '')
