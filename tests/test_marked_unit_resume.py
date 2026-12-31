@@ -47,10 +47,19 @@ def test_exact_stage_goes_on(tmp_path, monkeypatch):
         go()
     assert calls == [('marked_exact.py', True)]
     calls.clear()
+    os.symlink(tmp_path, str(tmp_path) + '.link')            # the same folder by another path, as inside and outside the container: still the same part
+    x, there = str(tmp_path) + '.link/x', x
+    ends[:] = ['cut']
+    with pytest.raises(Cut):
+        go()
+    assert calls == [('marked_exact.py', True)]
+    x = there
+    calls.clear()
     ends[:] = [None, 'next', None, 'cut']                    # it comes out, but rows outside are violated: the next part, without the old point, and cut off there
     with pytest.raises(Cut):
         go()
     assert calls == [('marked_exact.py', True), ('whole', True), ('part', 'x.next.npz'), ('marked_exact.py', False)]
+    assert os.path.exists(x + '.sub.phase2.old.npz')         # set aside, not deleted
     calls.clear()
     ends[:] = [None, 'next', 'cut']                          # goes on with the second part; the third is cut off while it is chosen
     with pytest.raises(Cut):

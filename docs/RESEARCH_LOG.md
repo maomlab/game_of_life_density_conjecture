@@ -6187,3 +6187,11 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   `search/marked_unit.py` as a job would call it: 12 384 565 vertices, 339 343 990 steps, every allowed one, 23 sweeps, 94 s for the search, 2.8 GB, HOLDS with the same eta. The bound from round 7 goes the same way.
 - **Size rules of the checks were too small.** Against vertices and rows of the pruned graph the checks on all windows visited 1.33, 1.17, 1.11, 1.083, 1.073, 1.068, 1.052 times the vertices (9.3 M to 783 M) and 1.175 to 1.18 times the steps; `check_needs` had 1.05 for both, so its memory was some 9 % too low at 2e10 rows and its hash
   table could be too small below 1e8 vertices. Corrected (`allowed`), with a test against the seven checks. With 340 GB: folded with steps up to about 4.7e10 rows, without steps 55 GB at 5e10.
+
+### 2026-12-31, 11:32: the bound from round 7 was killed for memory; a marker that was not recognised
+
+- **The bound from round 7 ended at 11:27, about four minutes after its start, without a result:** the job reached its 107.4 GB. The table has 1.99e10 rows (about 37 GB for the graph alone, then the nearly tight rows and the point), and three Lean compiles of some 5 GB each ran beside it. My planning mistake. It is started
+  again when the processes of the job hold less than 5 GB (`session-scripts/queue2.sh`). No Lean block was lost.
+- **The exact stage of the 78 282 windows then did not go on from its saved point but began to choose a new part**, after which it would have deleted `x.sub.phase2.npz`, some three hours of the V100. Stopped before that (11:28); the file and the part are unchanged. Cause: the marker `x.part.made`, written by hand this morning,
+  had the path as seen outside the container (`/gpfs/...`), the program compares with the one inside (`/scratch/...`). Now the marker is the file's name, size and time (`made_from` in `search/marked_unit.py`), and a saved second phase is set aside (`.old`), never deleted. The test goes on through a second path to the same folder.
+- 11:30: it goes on in the second phase.

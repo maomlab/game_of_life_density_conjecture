@@ -133,6 +133,12 @@ def main():
     finish(sector, g, p, x)
 
 
+def made_from(state):
+    """what a part was made from.  Not by its whole path: the same file has another one outside the container (2026-12-31: a marker with that path was not recognised, and three hours of phase 2 nearly went)"""
+    st = os.stat(state)
+    return f'{os.path.basename(state)} {st.st_size} {int(st.st_mtime)} {os.environ.get("THETA_PART")} {os.environ.get("MAXROWS_PART")}'
+
+
 def finish(sector, g, p, x):
     """from a solved point to a checked certificate, whether its value is 0 or not"""
     Z = np.load(p)
@@ -153,7 +159,7 @@ def finish(sector, g, p, x):
                 nxt = x + '.next.npz'
                 if os.path.exists(nxt):                      # of the last part, or of a job that was cut off
                     state = nxt
-                made = f'{os.path.realpath(state)} {os.path.getmtime(state)} {os.environ.get("THETA_PART")} {os.environ.get("MAXROWS_PART")}'
+                made = made_from(state)
                 if state != nxt and os.path.exists(x + '.part.made') and open(x + '.part.made').read() == made:
                     print('the part of a job that was cut off, and its second phase where it stopped', flush=True)       # hours of the card (2026-12-31): the point after every quarter of an hour is in x.sub.phase2.npz
                 else:
@@ -161,11 +167,11 @@ def finish(sector, g, p, x):
                         os.remove(x + '.part.made')
                     run('marked_work_exact.py', 'part', g, state, x, THETA=os.environ.get('THETA_PART', '0.05'), MAXROWS=os.environ.get('MAXROWS_PART', '4.5e8'))
                     if os.path.exists(x + '.sub.phase2.npz'):                      # the rows are other ones now
-                        os.remove(x + '.sub.phase2.npz')
+                        os.replace(x + '.sub.phase2.npz', x + '.sub.phase2.old.npz')          # set aside, not deleted: it may be hours of the card
                     if state == nxt:                         # used up; a job that begins again finds the part under the name that it looks for then
                         os.replace(nxt, x + '.from.npz')
                         state = x + '.from.npz'
-                        made = f'{os.path.realpath(state)} {os.path.getmtime(state)} {os.environ.get("THETA_PART")} {os.environ.get("MAXROWS_PART")}'
+                        made = made_from(state)
                     with open(x + '.part.made', 'w') as f:
                         f.write(made)
                 run('marked_exact.py', x + '.part', x + '.part.npz', x + '.sub', WHOLE='1', THETA='100')
