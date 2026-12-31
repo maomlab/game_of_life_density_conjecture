@@ -60,6 +60,11 @@ class FastOp:
     tsg = None                                            # signs of the tie's columns (search/marked_lp.py: FourTies), None: all +
     tpos = None                                           # with signs: the places of G that rows read and that have a column; tat and tsg are for these only
     ng = 1 << 18                                          # the columns of the tie on 3 x w blocks start here in G (search/marked_lp.py: elsewhere)
+    compact = False                                       # single precision for all that is made anew in an iteration (csrc/marked_rows_compact.cu)
+
+    @property
+    def real(self):
+        return self.torch.float32 if self.compact else self.torch.float64
 
     def __init__(self, ed, tab, W, dev='cuda:0', parked=False):
         """parked: without the three arrays a row of the iteration (5 bytes a row stay), for solve_rows()."""
@@ -191,7 +196,8 @@ class FastOp:
     def expand(self, x, const=1.0, absval=False, inf=False):
         """The parts the rows read of an unscaled column vector x: h (a view), P on all (state, letter), G on the letter triples."""
         torch = self.torch
-        P = torch.empty_like(self.gP)
+        x = x.to(self.real)
+        P = torch.empty(len(self.gP), dtype=self.real, device=self.dev)
         if not self.np_:
             P.zero_()
         elif absval:
@@ -208,16 +214,16 @@ class FastOp:
         G[self.gi] = f[self.gw] + const * self.chi
         if self.nt:
             if self.tsg is None:
-                G[self.ng:-8] = x[self.o_t:][self.tat]
+                G[self.ng:-8] = x[self.o_t:][self.tat].double()
             else:
-                G[self.tpos] = x[self.o_t:][self.tat] * (self.tsg.abs() if absval else self.tsg)
+                G[self.tpos] = x[self.o_t:][self.tat].double() * (self.tsg.abs() if absval else self.tsg)
         return x[self.o_h:self.o_p], P, G
 
     def tie(self, out, to, at, x, absval=False, inf=False, step=1 << 24):
         """out[to] += pv * x[at] over the entries between u and the windows (inf: the largest instead of the sum); by pieces, a marked programme can have 10^8 of them"""
         for a in range(0, len(to), step):
             q = slice(a, a + step)
-            v = (self.pv[q].abs() if absval else self.pv[q]) * x[at[q]]
+            v = ((self.pv[q].abs() if absval else self.pv[q]) * x[at[q]].double()).to(out.dtype)
             if inf:
                 out.scatter_reduce_(0, to[q].long(), v, reduce='amax')
             else:
@@ -236,7 +242,7 @@ class FastOp:
         g[self.o_u:] = 0
         self.tie(g[self.o_u:], self.pc, self.pr, f)
         if self.nt:                                          # g is 0 there: o_t > o_u
-            g[self.o_t:].index_add_(0, self.tat, self.gG[self.ng:-8] if self.tsg is None else self.gG[self.tpos] * self.tsg)
+            g[self.o_t:].index_add_(0, self.tat, (self.gG[self.ng:-8] if self.tsg is None else self.gG[self.tpos] * self.tsg).to(g.dtype))
 
     def links(self, mode, x, st=None, xT=None, stats=None, g=None):
         """The rows y[i] - y[j] <= 0 between Theta and its bounds: what the kernel does for the rows of the graph."""
@@ -297,22 +303,22 @@ class FastOp:
         for i in range(ruiz + 1):
             inf = i < ruiz
             h, P, G = self.expand(self.dc.double(), 0.0, True, inf)
-            g = torch.zeros(self.nv, dtype=torch.float64, device=self.dev)
+            g = torch.zeros(self.nv, dtype=self.real, device=self.dev)
             self.sweep(STATINF if inf else STATONE, h, P, G, g[self.o_h:self.o_p])
             f = torch.zeros(self.nw, dtype=torch.float64, device=self.dev)
             if inf:
                 f.scatter_reduce_(0, self.gw.long(), self.gG[self.gi], reduce='amax')
-                g[self.o_p:self.o_u].scatter_reduce_(0, self.pi.long(), self.gP * self.ps.abs(), reduce='amax')
+                g[self.o_p:self.o_u].scatter_reduce_(0, self.pi.long(), (self.gP * self.ps.abs()).to(g.dtype), reduce='amax')
                 self.tie(g[self.o_u:], self.pc, self.pr, f, True, True)
                 if self.nt:
-                    g[self.o_t:].scatter_reduce_(0, self.tat, self.gG[self.ng:-8] if self.tsg is None else self.gG[self.tpos] * self.tsg.abs(), reduce='amax')
+                    g[self.o_t:].scatter_reduce_(0, self.tat, (self.gG[self.ng:-8] if self.tsg is None else self.gG[self.tpos] * self.tsg.abs()).to(g.dtype), reduce='amax')
                 g[0] = f.max()
             else:
                 f.index_add_(0, self.gw, self.gG[self.gi])
-                g[self.o_p:self.o_u].index_add_(0, self.pi, self.gP * self.ps.abs())
+                g[self.o_p:self.o_u].index_add_(0, self.pi, (self.gP * self.ps.abs()).to(g.dtype))
                 self.tie(g[self.o_u:], self.pc, self.pr, f, True)
                 if self.nt:
-                    g[self.o_t:].index_add_(0, self.tat, self.gG[self.ng:-8] if self.tsg is None else self.gG[self.tpos] * self.tsg.abs())
+                    g[self.o_t:].index_add_(0, self.tat, (self.gG[self.ng:-8] if self.tsg is None else self.gG[self.tpos] * self.tsg.abs()).to(g.dtype))
                 g[0] = f.sum()
             if self.bounds:
                 self.links(STATINF if inf else STATONE, self.dc.double(), g=g)
@@ -404,6 +410,18 @@ def count(b):
     return sum(int(b[a:a + (1 << 26)].sum()) for a in range(0, len(b), 1 << 26))
 
 
+def dot(a, b, step=1 << 26):
+    """in double precision, by pieces if the vectors are single"""
+    if a.element_size() == 8:
+        return float(a.dot(b))
+    return sum(float(a[i:i + step].double().dot(b[i:i + step].double())) for i in range(0, len(a), step))
+
+
+def apart(a, b, step=1 << 26):
+    """the square of the distance, by pieces: one vector of doubles for all columns was the largest thing on the card for a moment"""
+    return sum(float((a[i:i + step].double() - b[i:i + step]).square_().sum()) for i in range(0, len(a), step))
+
+
 class Result:
     pass
 
@@ -442,9 +460,10 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=No
             y[0] = 0
     op.accumulate(ATMU, None)
     aty = op.g * op.dc
-    ya, atya = y.float(), aty.float()
-    bar = torch.empty(n, dtype=torch.float64, device=dev)
-    barT = torch.empty(n, dtype=torch.float64, device=dev)
+    ya, atya = y.float(), aty.float() if op.real == torch.float64 else aty.clone()
+    bar = torch.empty(n, dtype=op.real, device=dev)
+    barT = torch.empty(n, dtype=op.real, device=dev)
+    at_bound = 1e-12 if op.real == torch.float64 else 1e-6            # how near to its bound a number counts as being there
     k, restarts, it, it_restart = 0, 0, int(it0), int(it0)
     r0, r_prev, conv, timed = None, float('inf'), False, False
     t_log = t_ck = time.time()
@@ -475,16 +494,15 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=No
             box = getattr(op, 'box', None)                                 # (first column, lo, hi): columns held between bounds; what pushes against a bound counts in the dual value
             if box:
                 q, yb = op.g[box[0]:], barT[box[0]:]
-                red = torch.where(((q > 0) & (yb <= box[1] + 1e-12)) | ((q < 0) & (yb >= box[2] - 1e-12)), q, 0.0)
-                dobj += float(torch.dot(red, yb))
-                dres = math.sqrt(max(0.0, float(torch.sum(op.g[:box[0]] ** 2) + torch.sum((q - red) ** 2))))
+                red = torch.where(((q > 0) & (yb <= box[1] + at_bound)) | ((q < 0) & (yb >= box[2] - at_bound)), q, 0.0)
+                dobj += dot(red, yb)
+                dres = math.sqrt(max(0.0, dot(op.g[:box[0]], op.g[:box[0]]) + dot(q - red, q - red)))
                 del q, yb, red
             else:
                 dres = float(torch.linalg.norm(op.g))
             op.g[0] = g0
             barT.div_(op.dc)                                               # yt, scaled
-            dy2 = float(torch.sum((barT - y).square_()))
-            dya2 = float(torch.sum((barT - ya).square_()))
+            dy2, dya2 = apart(barT, y), apart(barT, ya)
             rfp = math.sqrt(omega * dy2 + S1 / omega)
             kk = max(pres / (1 + nb), dres / (1 + cost), abs(pobj - dobj) / (1 + abs(pobj) + abs(dobj)))
             now = time.time()

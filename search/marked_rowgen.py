@@ -84,17 +84,23 @@ def solve(F, T, pt, theta, steps, card, maxrows, tol, drop=0.05, sweeps=40, look
     F.detour = bool(E.get('DETOUR')) and fix is None         # a point at a fixed eta has no multipliers to measure from
     F.tight = float(E.get('TIGHT', '0.5')) if F.detour else 0.0
     if F.also is None:
-        F.also = F.torch.zeros(F.N, dtype=F.torch.bool)
-        F.also[F.torch.as_tensor(pt.e)] = True
+        F.also = F.torch.zeros(F.N, dtype=F.torch.uint8)
+        F.also[F.torch.as_tensor(pt.e)] = 2
     if fix is not None:                                      # the multipliers of the minimum are of no use
         pt.eta, pt.omega, pt.e, pt.mu = fix, 1e-3, pt.e[:0], pt.mu[:0]
     while True:
         last = i >= len(steps)
         if last or (fix is not None and i):                  # look at what came out; at a fixed eta the end is a point that satisfies every row, however few stretches it took
             h, P, G = F.dense(pt)
-            n = F.settle(pt, h, P, G, drop, sweeps)
-            pt.h, F.also, kept = h.cpu().numpy(), None, F.also
-            top, cnt, *_ = F.near(h, P, G, 1e-9, 0)
+            if MW.short(F):
+                F.also, kept = None, F.also
+                *n, _, top, cnt = F.settled(h, P, G, ~F.torch.as_tensor(pt.core, device=F.dev), drop, sweeps)
+                n = n[0], n[2]
+                pt.h = h.cpu().numpy()
+            else:
+                n = F.settle(pt, h, P, G, drop, sweeps)
+                pt.h, F.also, kept = h.cpu().numpy(), None, F.also
+                top, cnt, *_ = F.near(h, P, G, 1e-9, 0)
             F.also = kept
             del kept
             del h, P, G
@@ -105,11 +111,15 @@ def solve(F, T, pt, theta, steps, card, maxrows, tol, drop=0.05, sweeps=40, look
                 return r, top
         it = steps[min(i, len(steps) - 1)] // (4 if last else 1)
         top, r = MW.round_(F, T, pt, it, theta if i == 0 or F.detour else theta / 2, card, maxrows, 0.0 if last else drop, 1 if last else sweeps, tol, moves[min(i, len(moves) - 1)], keep=True, fix=fix is not None)
-        if F.detour or np.count_nonzero(F.also.numpy()) + len(r.rows) > min(0.4 * card / 14, 0.8 * maxrows):      # the rows that were in before stay in, as long as they leave room for others (torch's sum makes 8 bytes of a mark: 60 GB, 2026-12-30)
-            F.also[:] = False
-            F.also[F.torch.as_tensor(pt.e)] = True
-        if not F.detour:
-            F.also[F.torch.as_tensor(r.rows)] = True
+        if MW.short(F):                                      # which of them stay is decided by their slack (marked_work.Short)
+            F.also.clamp_(max=1)
+            F.also[F.torch.as_tensor(r.rows)] = 1
+        else:
+            if F.detour or np.count_nonzero(F.also.numpy()) + len(r.rows) > min(0.4 * card / 14, 0.8 * maxrows):      # the rows that were in before stay in, as long as they leave room for others (torch's sum makes 8 bytes of a mark: 60 GB, 2026-12-30)
+                F.also[:] = 0
+            if not F.detour:
+                F.also[F.torch.as_tensor(r.rows)] = 1
+        F.also[F.torch.as_tensor(pt.e)] = 2
         r.rows = None
         F.torch.cuda.empty_cache()
         if E.get('STATE'):
@@ -152,7 +162,8 @@ def main():
     if E.get('STATE') and os.path.exists(E['STATE']):
         pt, Z = MW.Point.load(E['STATE']), np.load(E['STATE'])
         if 'also' in Z.files:                                # the rows that were in the working set stay in
-            F.also = F.torch.as_tensor(np.unpackbits(Z['also'], count=F.N).astype(bool))
+            F.also = F.torch.as_tensor(np.unpackbits(Z['also'], count=F.N))
+            F.also[F.torch.as_tensor(pt.e)] = 2
         tail = 'tail' in Z.files and bool(Z['tail'])         # it was cut off in the stretches with small moves
         say(f'going on after {pt.it} iterations, eta {pt.eta:.7f}')
     else:

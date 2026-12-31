@@ -233,7 +233,9 @@ Measured on unit `302` (78 282 windows, 4.9·10⁹ rows). **One round takes 105 
 | **build and prune**, twice a round | 8 minutes | two programs, about 90 passes over all rows, 25 GB to the disk and back | ☑ one program that counts (`csrc/marked_build.c`): on 70 074 windows 35 s instead of 82 s, same files |
 | **carrying a point** to a new table, twice a round | 4 minutes | numpy, one core; files read page by page | ☑ C (`csrc/marked_carry.c`): half the time on 70 074 windows, same numbers |
 | **set-up** of the rows for the card, three times a solve | 2 minutes each | images of blocks by shifts, sorting where a table does, a search in the long direction | ☑ 66 s on a table a quarter larger |
-| transfer and kernel one after the other in a pass | – | they could overlap | ◐ written, waits for the card |
+| transfer and kernel one after the other in a pass | – | they could overlap | ☒ no gain: 0.43 to 0.50 s a pass with, 0.49 without; the bus gives 12.3 GB/s |
+| **settling h and choosing the rows** before every stretch | 4 to 6 minutes on 6.2·10⁹ rows, half of a solve | 40 to 60 passes over all rows, 31 GB each | ☑ **shortlists** (`csrc/marked_short.cu`, `SHORT=1`): φ, u and Θ stand still meanwhile, so one pass picks for every vertex the rows close to its worst one, all sweeps run over those on the card, a last pass checks: 3 passes. 417 M rows: 5.7 s instead of 35 s; a whole solve 140 s instead of 261 s, as good |
+| memory of a vertex on the card | 72 bytes | double precision where the numbers are made anew in every iteration | ☑ 48 (`COMPACT=1`): same values, iterations 10 % faster, 14 % less in all on 417 M rows |
 
 **Compression.** The targets are 4 bytes a row, the letters 1. A sample of 73 M rows:
 
@@ -244,6 +246,7 @@ Measured on unit `302` (78 282 windows, 4.9·10⁹ rows). **One round takes 105 
 | zstd −1, the same | 0.80 |
 
 - **Main memory and files: worth it, 4 to 6 times smaller.** 2.5·10¹⁰ rows take 125 GB now and would take about 30, so a node with 180 GB could hold them. LZ4 is fast enough to be unpacked by the CPU while the card works. To be built when a run needs more than about 1.2·10¹⁰ rows on such a node; before that main memory is not what binds.
+- **Better than any codec: do not store the targets at all.** *(idea of 2026-12-30, to be built)* The target of a row is the table's entry for its source and letter, in one of two orientations, and the vertices are numbered in the order of their keys. So 4 of the 5 bytes follow from the other one; the card can work them out for a piece while it is there, by the state (at most 16 neighbour letters each, so an index of 16 K entries) and a short search. Main memory and files: 1 byte a row, 2·10¹⁰ rows in 20 GB where they take 100 now. It would also leave room to grow the next table on the CPU while the card still iterates.
 - **On the card: no general codec.** Every iteration reads every row in the working set, and nvCOMP's LZ4 unpacks at tens of GB/s on a V100 where the kernels read the memory at hundreds. What helps there is a tighter layout: a vertex takes 72 bytes, 4.5 rows of 14 bytes hang on it, and the numbers of φ take 4 GB. With single precision for what is made anew in every iteration and the history looked up by block, 72 become about 48: **about 40 % more rows on the same card**. ◐ to be built beside the old kernels, which running jobs use.
 - **Assembly:** no. The loops that are left wait for memory, not for instructions; the compiler's AVX2 is enough.
 

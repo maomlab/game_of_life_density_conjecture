@@ -73,6 +73,86 @@ def test_rows_through_the_card(problem, name, tmp_path):   # noqa: F811
     F.detach()
 
 
+def residuals(MW, F, h, P, G):
+    got = []
+    F.sweep(MW.FL.RESID, h, P, G, each=lambda q, r, c, d: got.append(r.cpu().numpy()))
+    return np.concatenate(got).astype(np.float64)
+
+
+def counts(F, r):
+    return [int((r.astype(np.float32) > np.float32(-c)).sum()) for c in F.CUTS]
+
+
+@gpu
+@pytest.mark.parametrize('name', ['words', 'drop'])
+def test_shortlist(problem, name, tmp_path):   # noqa: F811
+    """csrc/marked_short.cu: the rows of a shortlist against the residuals of all rows, what they say about h, and h settled by shortlists against h settled by all rows"""
+    MW, MG, T, g, F = setup(problem, name, tmp_path)
+    ed, rng = MG.load(g), np.random.default_rng(7)
+    src, dst = np.repeat(np.arange(F.nv), ed['deg']), (ed['dst'] & 0x7FFFFFFF).astype(np.int64)
+    pt = MW.Point(F.nv, F.K)
+    pt.eta, pt.h, pt.phi, pt.theta = 9.0, 6 * rng.normal(size=F.nv), 0.3 * rng.normal(size=len(pt.phi)), 0.3 * rng.normal(size=len(pt.theta))      # so large that no cycle gains
+    h, P, G = F.dense(pt)
+    r0 = residuals(MW, F, h, P, G)
+    up0 = np.zeros(F.nv)
+    np.maximum.at(up0, src, r0)
+    also, some, first = rng.choice(np.arange(3, dtype=np.uint8), F.N, p=(0.9, 0.09, 0.01)), rng.random(F.nv) < 0.7, np.r_[True, src[1:] != src[:-1]]
+    bits = lambda x: np.flatnonzero(np.unpackbits(x.numpy().view(np.uint8), bitorder='little'))   # noqa: E731
+    for use_also, rest in ((0, None), (1, None), (1, some)):
+        F.also = torch.as_tensor(also) if use_also else None
+        ok = np.ones(F.nv, dtype=bool) if rest is None else rest
+        up, S, (top, cnt) = F.shortlist(h, P, G, 0.4, None if rest is None else torch.as_tensor(rest, device=F.dev), move=False)
+        assert np.abs(up.cpu().numpy() - up0 * ok).max() < 1e-5 and abs(top - r0.max()) < 1e-6 and cnt == counts(F, r0)
+        want = first | ((also == 2) & bool(use_also)) | (ok[src] & (r0 - (up0 * ok)[src] > -0.4 * np.where((also == 1) & bool(use_also), MW.STAYS, 1)))
+        e = np.concatenate([bits(x[4]) + x[2] for x in S.parts])
+        assert len(S.parts) > 3 and S.n == len(e) < F.N and np.array_equal(e, np.flatnonzero(want))
+        d, w = (np.concatenate([x[5][i].cpu().numpy() for x in S.parts]) for i in (0, 1))
+        assert np.array_equal(d < 0, first[e]) and np.array_equal(d & 0x1FFFFFFF, dst[e]) and np.array_equal((d >> 30 & 1) + 2 * (d >> 29 & 1), also[e] * use_also)
+        assert np.abs(w + pt.h[dst[e]] - pt.h[src[e]] - r0[e]).max() < 1e-5
+    F.also, pt.core = None, ~some
+    a, b, rest = h.clone(), h.clone(), torch.as_tensor(some, device=F.dev)
+    F.settle(pt, a, P, G, 0.05, 2000)
+    n, passes, big, left, top, cnt = F.settled(b, P, G, rest, 0.05, 40, theta=0.4)
+    r = residuals(MW, F, b, P, G)
+    print(f'{n} sweeps over shortlists, {passes} passes; h differs by {float((a - b).abs().max()):.1e}')
+    assert big < 1e-6 and left == 0 and 1 < passes < 40 and float((a - b).abs().max()) < 1e-4 and abs(top - r.max()) < 1e-6 and (r[some[src]] < 2e-6).all() and cnt == counts(F, r)
+    F.detach()
+
+
+@gpu
+@pytest.mark.parametrize('name, eta', [('words', 9.0), ('drop', 9.0), ('drop', 1.0)])
+def test_choice_by_shortlists(problem, name, eta, tmp_path):   # noqa: F811
+    """Full.choose: the rows it gives are those with slack below theta from the worst row of their vertex (STAYS times that for the rows of an earlier working set), and those with a multiplier, without the ones that lead nowhere; with a card that is large enough and
+    one that is not;  eta = 1: with violated cycles"""
+    MW, MG, T, g, F = setup(problem, name, tmp_path)
+    ed, rng = MG.load(g), np.random.default_rng(8)
+    src, dst = np.repeat(np.arange(F.nv), ed['deg']), (ed['dst'] & 0x7FFFFFFF).astype(np.int64)
+    pt, also = MW.Point(F.nv, F.K), rng.choice(np.arange(3, dtype=np.uint8), F.N, p=(0.9, 0.097, 0.003))
+    pt.eta, pt.h, pt.phi, pt.theta, pt.core = eta, 6 * rng.normal(size=F.nv), 0.3 * rng.normal(size=len(pt.phi)), 0.3 * rng.normal(size=len(pt.theta)), rng.random(F.nv) < 0.2
+    F.also, most = torch.as_tensor(also), None
+    for part in (None, 0.5):
+        h, P, G = F.dense(pt)
+        top, cnt, theta, h1, e, s, d = F.choose(h, P, G, 1.2 * eta, ~torch.as_tensor(pt.core, device=F.dev), 0.05, 40, 40, lambda rows, nv: rows / most if part else 0.5)
+        _, P, G = F.dense(pt)
+        r = residuals(MW, F, torch.as_tensor(h1, device=F.dev), P, G)
+        up = np.zeros(F.nv)
+        np.maximum.at(up, src, r)
+        assert abs(top - r.max()) < 1e-6 and cnt == counts(F, r) and (eta < 9 or up.max() < 1e-5)
+        ok, alive = (also == 2) | (r - up[src] > -theta * np.where(also == 1, MW.STAYS, 1)), np.ones(F.nv, dtype=bool)
+        while True:
+            k = ok & alive[src] & alive[dst]
+            a = (np.bincount(src[k], minlength=F.nv) > 0) & (np.bincount(dst[k], minlength=F.nv) > 0)
+            if (a[alive]).all():
+                break
+            alive &= a
+        assert 0 < len(e) and np.array_equal(e, np.flatnonzero(k)) and np.array_equal(s, src[e]) and np.array_equal(d, dst[e])
+        if part:
+            assert 0.8 * most < len(e) <= most
+        most = int(0.5 * len(e))
+    F.also = None
+    F.detach()
+
+
 @gpu
 @pytest.mark.parametrize('name', ['words', 'drop'])
 def test_rows_picked_by_the_kernel(problem, name, tmp_path):   # noqa: F811

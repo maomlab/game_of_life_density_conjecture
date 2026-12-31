@@ -33,10 +33,10 @@ class Rows(ctypes.Structure):
     _fields_ = FL.Rows._fields_ + [('own', ctypes.c_void_p), ('pre', ctypes.c_void_p), ('ng', ctypes.c_int64), ('pair', ctypes.c_int64)]
 
 
-def library():
-    so = os.path.join(ROOT, 'bin', 'libmarked_rows.so')
+def library(name='marked_rows'):
+    so = os.path.join(ROOT, 'bin', f'lib{name}.so')
     L = ctypes.CDLL(so)
-    assert os.path.getmtime(so) >= os.path.getmtime(os.path.join(ROOT, 'csrc', 'marked_rows.cu')), 'hpc/tools/build_cuda.sh marked_rows'
+    assert os.path.getmtime(so) >= os.path.getmtime(os.path.join(ROOT, 'csrc', name + '.cu')), 'hpc/tools/build_cuda.sh ' + name
     vp, i64, dbl = ctypes.c_void_p, ctypes.c_int64, ctypes.c_double
     L.rows_sweep.argtypes = [ctypes.c_int, ctypes.POINTER(Rows), ctypes.POINTER(FL.Step)] + [vp] * 10
     L.phi_expand.argtypes = L.phi_contract.argtypes = [i64, vp, vp, vp]
@@ -132,7 +132,8 @@ class MarkedOp(FL.FastOp):
         import torch
         import strip_sym as SY
         from gol_density import strips as S
-        self.torch, self.dev, self.dev0, self.lib, self.dtype = torch, dev, dev, library(), torch.float64
+        self.compact = os.environ.get('COMPACT', '0') == '1' and tw < 0      # 48 bytes a vertex for the iteration, not 72 (ROADMAP 4f)
+        self.torch, self.dev, self.dev0, self.lib, self.dtype = torch, dev, dev, library('marked_rows_compact' if self.compact else 'marked_rows'), torch.float64
         tab, deg, blk = T['tab'], ed['deg'].astype(np.int64), ed['blk'].astype(np.int64)
         K, nl = tab.shape
         assert nl == 64 and (deg > 0).all()
@@ -176,12 +177,12 @@ class MarkedOp(FL.FastOp):
         self.gG = torch.zeros(self.ng + tail, dtype=torch.float64, device=dev)
         # a sweep with multiplier 1: which blocks and which (state, letter) pairs the rows read
         self.m.fill_(1)
-        gh = torch.zeros(self.nh, dtype=torch.float64, device=dev)
+        gh = torch.zeros(self.nh, dtype=self.real, device=dev)
         self.sweep(FL.ATMU, None, None, None, gh)
         used, seen = (self.gP > 0).cpu().numpy(), np.flatnonzero((self.gG[:self.ng] > 0).cpu().numpy())
         assert float(self.gG[:self.ng].sum()) == self.N - self.silent
         if tw < 0:                                           # once more with random multipliers: which places of the ties are read (they come with both signs, so 1 could cancel)
-            self.hist = torch.as_tensor(FourTies.history(blk).view(np.int64), device=dev)         # before the sweep: here d.pre is the number of a block, not the block
+            self.hist = torch.as_tensor(FourTies.history(self.prefix.astype(np.int64) if self.compact else blk).view(np.int64), device=dev)         # before the sweep: here d.pre is the number of a block, not the block; compact: one a block
             self.rows.hist = self.hist.data_ptr()
             self.m.uniform_(0.5, 1.5, generator=torch.Generator(dev).manual_seed(1))
             self.sweep(FL.ATMU, None, None, None, gh)
@@ -233,7 +234,7 @@ class MarkedOp(FL.FastOp):
             self.nt, self.tat, self.ntheta = len(self.tid) if tw < 0 else int(at.max()) + 1, t_(at, torch.int64), len(self.tid)
             self.nv += self.nt
         self.dc = torch.ones(self.nv, dtype=torch.float32, device=dev)
-        self.g = torch.zeros(self.nv, dtype=torch.float64, device=dev)
+        self.g = torch.zeros(self.nv, dtype=self.real, device=dev)
         if verbose:
             say(f'LP: {self.N} rows ({self.silent} silent), {self.nv} columns (h {self.nh}, phi {self.np_}, blocks {self.nw} -> u + Theta {nu}, wide tie {self.nt}); {self.missing.sum()} blocks have an image that no row reads')
 

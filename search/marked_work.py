@@ -88,6 +88,85 @@ def near_library():
     return ctypes.CDLL(so)
 
 
+def short_library():
+    so, src = (os.path.join(ML.ROOT, *f) for f in (('bin', 'libmarked_short.so'), ('csrc', 'marked_short.cu')))
+    assert os.path.exists(so) and os.path.getmtime(so) >= os.path.getmtime(src), 'hpc/tools/build_cuda.sh marked_short'
+    return ctypes.CDLL(so)
+
+
+STAYS = float(E.get('STAYS', '4'))                          # a row of an earlier working set stays until its slack is that many times what lets a new one in
+
+
+class ShortRows(ctypes.Structure):
+    _fields_ = [('ne', ctypes.c_int64)] + [(f, ctypes.c_void_p) for f in ('dst', 'w', 'vt')]
+
+
+class Short:
+    """rows of a graph that can matter soon, on the card (csrc/marked_short.cu): made by Full.shortlist.  phi, u and Theta must stay what they were; h may move"""
+
+    def __init__(self, F):
+        self.F, self.torch, self.dev, self.lib, self.parts, self.n, self.theta = F, F.torch, F.dev, short_library(), [], 0, 0.0
+
+    def add(self, q, dst, w, vt, words):
+        p = lambda a: ctypes.c_void_p(a.data_ptr())          # noqa: E731
+        self.parts.append((q[0], q[1], q[2], ShortRows(len(dst), p(dst), p(w), p(vt)), words, (dst, w, vt)))
+        self.n += len(dst)
+
+    def settle(self, h, sweeps, rest=None, tol=1e-6, stall=0):
+        """h rises by these rows alone, piece after piece, each seeing what the ones before it did; the rest as in Full.settle: (sweeps, largest rise of the last one)"""
+        t, was = self.torch, []
+        for i in range(sweeps):
+            tops = []
+            for v, w, _, rows, *_ in self.parts:
+                up = t.zeros(w - v, dtype=t.float32, device=self.dev)
+                assert self.lib.short_grow(ctypes.byref(rows), ctypes.c_void_p(h.data_ptr()), ctypes.c_void_p(up.data_ptr() - 4 * v)) == 0
+                if rest is not None:
+                    up *= rest[v:w]
+                h[v:w] += up
+                tops.append(up.max())
+            was.append(float(t.stack(tops).max()))
+            if was[-1] < tol or (stall and i >= stall and was[-1] > 0.5 * was[-1 - stall]):
+                break
+        return len(was), was[-1] if was else 0.0
+
+    def core(self, h, theta, up, alive, rounds=2000):
+        """what is left of the rows with slack below theta (from the worst row of the vertex; STAYS times that for the rows of an earlier working set, any for those with a multiplier) when vertices without such a row in and out go: (rows, vertices, rounds).
+        alive: the vertices to begin with; what is left comes back in it"""
+        t, p, m = self.torch, lambda a: ctypes.c_void_p(a.data_ptr()) if a is not None else ctypes.c_void_p(None), int(alive.sum())   # noqa: E731
+        how = Near(theta, p(up), p(None), p(alive), p(None), 0)
+        for i in range(rounds):
+            out, inn, n = t.zeros_like(alive), t.zeros_like(alive), 0
+            tiles = [t.zeros((x[3].ne + FL.TILE - 1) // FL.TILE, dtype=t.int32, device=self.dev) for x in self.parts]
+            for x, k in zip(self.parts, tiles):
+                assert self.lib.short_near(ctypes.byref(x[3]), ctypes.byref(how), ctypes.c_float(STAYS * theta), p(h), p(out), p(inn), p(k)) == 0
+            n = sum(int(k.sum()) for k in tiles)
+            alive &= out & inn
+            left, m = m, int(alive.sum())
+            if m == left:
+                break
+        return n, m, i + 1
+
+    def take(self, h, theta, up, alive):
+        """these rows, on the host: places in the graph, sources, targets"""
+        t, p, got = self.torch, lambda a: ctypes.c_void_p(a.data_ptr()) if a is not None else ctypes.c_void_p(None), []   # noqa: E731
+        how = Near(theta, p(up), p(None), p(alive), p(None), 0)
+        mark, bit = [t.zeros_like(alive) for _ in range(2)], t.arange(32, device=self.dev, dtype=t.int32)
+        for v, w, e0, rows, words, _ in self.parts:
+            tiles = t.zeros((rows.ne + FL.TILE - 1) // FL.TILE, dtype=t.int32, device=self.dev)
+            assert self.lib.short_near(ctypes.byref(rows), ctypes.byref(how), ctypes.c_float(STAYS * theta), p(h), *map(p, mark), p(tiles)) == 0
+            at = t.cumsum(tiles, 0, dtype=t.int64)
+            k, x, y, sl = (t.empty(int(at[-1]), dtype=z, device=self.dev) for z in (t.int32, t.int32, t.int32, t.float32))
+            at -= tiles
+            assert self.lib.short_list(ctypes.byref(rows), ctypes.byref(how), ctypes.c_float(STAYS * theta), p(h), p(at), p(k), p(x), p(y), p(sl)) == 0
+            place, b = [], words.to(self.dev)                # the places of the bits that are set
+            for a in range(0, len(b), 1 << 20):
+                place.append(((b[a:a + (1 << 20), None] >> bit & 1).ravel().nonzero().ravel() + 32 * a).int())
+            place = t.cat(place)
+            assert len(place) == rows.ne
+            got.append((place[k].cpu().numpy().astype(np.int64) + e0, x.cpu().numpy(), y.cpu().numpy()))
+        return [np.concatenate([g[i] for g in got]) for i in range(3)]
+
+
 class Full:
     """all rows, in main memory; they go through the card in pieces"""
 
@@ -345,6 +424,116 @@ class Full:
                 got.append([a.cpu() for a in (k, x, y, sl)] + [q[2]])
         return n, (top, hist.tolist()) if count else None, got
 
+    def shortlist(self, h, P, G, theta, rest=None, move=True, spare=0):
+        """a pass over all rows: (what h rises by, the rows with slack below theta as a Short, largest residual and counts as in near()).  Slack is counted from the worst row of the vertex.  rest: only these
+        vertices rise, and only their rows are taken.  move: h rises at once, piece after piece (then the counts are of no use and None).  theta goes down if there are too many for the card; `spare`
+        bytes stay free"""
+        t, dev, p = self.torch, self.dev, lambda a: ctypes.c_void_p(a.data_ptr()) if a is not None else ctypes.c_void_p(None)   # noqa: E731
+        lib, z, st = short_library(), ctypes.c_void_p(None), FL.Step(0, 0, 0, 0, 0)
+        if self.slices is None and self.nv > 1.5e8:          # keys and blocks with the pieces: 12 bytes a vertex of the card are worth more here
+            self.detach()
+            self.slices = True
+        up, S, seen = t.zeros(self.nv, dtype=t.float32, device=dev), Short(self), 0
+        cuts, hist, top = t.tensor(self.CUTS, dtype=t.float32, device=dev), None if move else t.zeros(len(self.CUTS), dtype=t.int64, device=dev), []
+        for q, rows, c, d in self.through():
+            v, w, e0, e1, _ = q
+            assert self.lib.rows_sweep(FL.GROW, ctypes.byref(rows), ctypes.byref(st), p(h), p(P), p(G), z, z, z, p(up), z, z, z) == 0
+            if rest is not None:
+                up[v:w] *= rest[v:w]
+            if move:
+                h[v:w] += up[v:w]
+            if not seen:                                     # the first piece is on the card: what may the shortlist take?
+                t.cuda.empty_cache()
+                room = (t.cuda.mem_get_info(dev)[0] - spare - 7e8) / 8.1
+            also = self.also[e0:e1].to(dev, non_blocking=True) if self.also is not None else None
+            nt = (len(d) + FL.TILE - 1) // FL.TILE
+            words, tiles, tops = t.zeros((len(d) + 31) // 32, dtype=t.int32, device=dev), t.zeros(nt, dtype=t.int32, device=dev), t.full((nt,), -1e30, dtype=t.float32, device=dev)
+            share = (room - S.n) * len(d) / (self.N - e0)
+            for i in range(60):
+                how = Near(theta, p(None if move else up), p(also), z, p(cuts), len(self.CUTS))
+                assert lib.short_mark(ctypes.byref(rows), ctypes.byref(how), ctypes.c_float(STAYS * theta), p(rest), p(h), p(P), p(G), p(words), p(tiles), p(None if i else hist), p(tops)) == 0
+                at = t.cumsum(tiles, 0, dtype=t.int64)
+                m = int(at[-1])
+                if m <= share:
+                    break
+                theta *= 0.8
+            else:
+                raise MemoryError(f'the first rows of the vertices and those that stay in do not fit on the card: {m} of a piece, room for {share:.0f}')
+            if not move:
+                top.append(tops.max())
+            dst, x, vt = t.empty(m, dtype=t.int32, device=dev), t.empty(m, dtype=t.float32, device=dev), t.empty((m + FL.TILE - 1) // FL.TILE, dtype=t.int32, device=dev)
+            at -= tiles
+            assert lib.short_take(ctypes.byref(rows), p(also), p(h), p(P), p(G), p(words), p(at), p(dst), p(x), p(vt)) == 0
+            S.add(q, dst, x, vt, words.cpu())
+            seen = e1
+        S.theta = theta
+        return up, S, None if move else (float(t.stack(top).max()), hist.tolist())
+
+    def settled(self, h, P, G, rest, drop, sweeps, tol=1e-6, theta=0.1):
+        """Full.settle for the vertices `rest` by shortlists, until a pass over all rows finds no rise: (sweeps, passes, largest rise, vertices still rising, largest residual, counts), all of them by that last pass"""
+        h -= drop * rest
+        n, i = 0, 0
+        while True:
+            up, S, said = self.shortlist(h, P, G, theta, rest, move=False)
+            big, i = float(up.max()), i + 1
+            if big < tol or n >= sweeps:                     # a violated cycle would lift h for ever
+                break
+            h += up
+            n += 1 + S.settle(h, sweeps - n - 1, rest, tol)[0]
+            del S
+        return n, i, big, int((up > tol).sum()), *said
+
+    def choose(self, h, P, G, theta, rest, drop, sweeps, both, fits, tol=1e-6):
+        """settle(rest), settle(all) and near_core() with trim() by shortlists: a few passes over all rows instead of 40 to 60.  fits(rows, vertices): what they take of the card, 1 is all of it.
+        Returns the largest residual and the counts over all rows, theta, and the rows (places, sources, targets), trimmed to the end"""
+        t, dev = self.torch, self.dev
+        h -= drop * rest
+        n = [0, 0]
+        up, S, _ = self.shortlist(h, P, G, 0.1, rest)
+        n[0], big = S.settle(h, sweeps - 1, rest, tol)
+        stall = int(E.get('STALL', '4'))
+        del up, S
+        up, S, _ = self.shortlist(h, P, G, 0.1)
+        n[1], big = S.settle(h, both - 1, None, tol, stall)
+        for i in range(4):
+            del up, S
+            spare = 3 * self.nv                              # masks of vertices
+            up, S, said = self.shortlist(h, P, G, theta + 1.5 * big, None, move=False, spare=spare)
+            was, big = big, float(up.max())
+            if big <= max(tol, 2 * was) or i == 3:           # nothing outside the shortlist rises faster than what was left inside it
+                break
+            h += up
+            k, big = S.settle(h, both, None, tol, stall)
+            n[1] += k
+        theta = min(S.theta, theta + big)                    # the worst cycle gains `big` a step, one that gains less is violated too: its rows are up to `big` behind the worst row of their vertex
+        say(f'  settled in {n[0]} and {n[1]} sweeps over shortlists, {i + 3} passes over all rows (last rise {big:.1e}, {int((up > tol).sum())} vertices still rising); {S.n} rows on the card, slack < {theta:.4g}')
+        P.set_(), G.set_()                                   # their memory is free although the caller still has the names
+        self.detach()
+        t.cuda.empty_cache()
+        alive = t.ones(self.nv, dtype=t.bool, device=dev)
+        rows, nv, i = S.core(h, theta, up, alive)
+        say(f'  slack < {theta:.4f}: {rows} rows on {nv} vertices after trimming ({i} rounds), {fits(rows, nv):.2f} of the card')
+        if fits(rows, nv) > 1:                               # the largest theta that fits, to 3 % of the card
+            lo, hi, best, wide = 0.0, theta, None, alive
+            for _ in range(14):
+                x = (lo + hi) / 2
+                alive = wide.clone()                         # what a smaller theta leaves lies in what the larger one left
+                rows, nv, i = S.core(h, x, up, alive)
+                full = fits(rows, nv)
+                say(f'  slack < {x:.4f}: {rows} rows on {nv} vertices after trimming ({i} rounds), {full:.2f} of the card')
+                if full <= 1:
+                    lo, best = x, alive
+                    if full > 0.97:
+                        break
+                else:
+                    hi, wide = x, alive
+            if best is None:
+                raise MemoryError('the rows that stay in do not fit on the card')
+            theta, alive = lo, best
+            del wide, best
+        pt_h = h.cpu().numpy()
+        return *said, theta, pt_h, *S.take(h, theta, up, alive)
+
     def settle(self, pt, h, P, G, drop, sweeps, tol=1e-6, rest=None, stall=0):
         """step 1; rest: the vertices that may move, if not all outside the last working set.  The others must not: when all moved, violated cycles raised h unevenly and the rows with multipliers
         had slack, so they left the working set (2026-12-28).  stall: end as soon as the largest rise has not halved in that many sweeps; what is left then is the gain of a cycle, and every further sweep
@@ -384,7 +573,7 @@ class Full:
 
     tight = 0.0                                              # share of the working set for nearly tight cycles (env TIGHT)
     detour = False                                           # choose the rows by their detours (search/marked_rowgen.py, DETOUR=1)
-    also = None                                              # a mask over all rows (host): these count as near whatever their slack (search/marked_rowgen.py)
+    also = None                                              # a byte for each row (host): 1 in an earlier working set, 2 with a multiplier; these count as near whatever their slack, but see Short (search/marked_rowgen.py)
 
     CUTS = (-1e-2, -1e-3, -1e-4, -1e-5, 0, 1e-4, 1e-3, 3e-3, 0.01, 0.02, 0.05, 0.1)
 
@@ -410,7 +599,7 @@ class Full:
         def look(q, r, c, d):
             lifted(q, r, d)
             if self.also is not None:
-                r[self.also[q[2]:q[3]].to(self.dev)] = 1e3
+                r[self.also[q[2]:q[3]].to(self.dev) > 0] = 1e3
             hist.add_(t.bincount(t.bucketize(-r[r > -theta], fine), minlength=len(fine))[:len(fine)])
         self.sweep(FL.RESID, h, P, G, each=look)
         below = hist.cumsum(0)                               # rows with slack at most fine[i]
@@ -426,7 +615,7 @@ class Full:
             for i, x in enumerate(self.CUTS):
                 n[i] += (r > -x).sum()
             if self.also is not None:
-                r[self.also[q[2]:q[3]].to(self.dev)] = 1e3
+                r[self.also[q[2]:q[3]].to(self.dev) > 0] = 1e3
             e = (r > -theta).nonzero().ravel()
             s = t.searchsorted(first[v:w].to(self.dev) - e0, e, right=True) - 1 + v
             got.append([a.cpu().numpy() for a in (e + e0, s.int(), d[e] & 0x7FFFFFFF, -r[e])])
@@ -750,9 +939,40 @@ class Stage:
         pt.h = h.cpu().numpy()
 
 
+def per_vertex():
+    """bytes of the card for a vertex of the working set (marked_lp.MarkedOp: COMPACT=1)"""
+    return 40 if E.get('COMPACT', '0') == '1' and FOUR < 0 else 64
+
+
+def short(F):
+    """whether h is settled and the rows are chosen by shortlists (Full.choose, Full.settled); SHORT=1, for the present.  Not with DETOUR=1, which has its own rule"""
+    return E.get('SHORT', '0') == '1' and F.also is not None and not F.detour
+
+
 def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False, cuts=None):
     """steps 1 to 3: the working set as positions of rows, with sources and targets"""
     h, P, G = F.dense(pt) if stage is None else stage.dense(F, pt)
+    takes = lambda rows, nv: 14 * rows + per_vertex() * nv + 4.6e9      # noqa: E731
+    if short(F) and stage is None and cuts is None and int(E.get('BOTH', '0')):
+        fits, rest = lambda rows, nv: max(takes(rows, nv) / card, rows / maxrows), ~F.torch.as_tensor(pt.core, device=F.dev)
+        for again in (False, True):
+            try:
+                top, cnt, theta, pt.h, e, s, d = F.choose(h, P, G, theta, rest, drop, sweeps, int(E['BOTH']), fits)
+                break
+            except MemoryError as x:                         # then only those with a multiplier have to
+                if again:
+                    raise
+                say(f'  {x}: once more with the {len(pt.e)} rows that have a multiplier')
+            F.also[:] = 0                                    # out of the except clause: what it caught holds the memory of the card
+            F.also[F.torch.as_tensor(pt.e)] = 2
+            del h, P, G
+            F.detach()
+            F.torch.cuda.empty_cache()
+            h, P, G = F.dense(pt)
+        del h, P, G
+        F.torch.cuda.empty_cache()
+        say(f'  all rows: largest violation {top:.2e}; rows with slack below ' + ', '.join(f'{c:g}: {x}' for c, x in zip(F.CUTS, cnt)))
+        return top, theta, e, s, d
     if not fresh:                                            # fresh: Stage.enter has just done it
         n, big, left = F.settle(pt, h, P, G, drop, sweeps, rest=None if stage is None else stage.rest(F, pt))
         if F.also is not None and int(E.get('BOTH', '0')):       # then all vertices: the rows of the working set stay in it whatever their slack
@@ -800,7 +1020,7 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False, c
             sl, cuts = np.concatenate([sl, np.full(len(cuts[0]), -9.0, dtype=sl.dtype)])[at], None
         k, nv, i = F.trim(s, d)
         F.torch.cuda.empty_cache()
-        need = 14 * len(k) + 64 * nv + 4.6e9
+        need = takes(len(k), nv)
         say(f'  slack < {theta:.4f}: {len(e)} rows; {len(k)} rows on {nv} vertices after trimming ({i} rounds), {need / 1e9:.1f} GB')
         if need <= card:
             return top, theta, e[k], s[k], d[k]
@@ -856,6 +1076,8 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
     fix: eta stays what the point has, and only a point that satisfies every row is asked for (FIX_ETA of search/marked_lp.py)"""
     asked = theta
     top, theta, e, s, d = choose(F, pt, theta, card, maxrows, drop, sweeps, stage, fresh, cuts)
+    peak = F.torch.cuda.max_memory_allocated(F.dev) / 1e9
+    F.torch.cuda.reset_peak_memory_stats(F.dev)
     if callable(move):                                       # search/marked_rowgen.py, Trust: by what the last step did to all rows
         move = move(top)
     if move and stage is not None and not stage.far and theta < asked:      # rows with more slack are left out, so the steps must be smaller too (2026-12-28)
@@ -891,7 +1113,7 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
             wide[:op.np_][~old['phi'][reps]] = stage.far
             wide[op.o_u - op.o_p:op.o_u - op.o_p + op.o_theta][stage.new.numpy()[op.cosets]] = stage.far
             wide[op.o_u - op.o_p + op.o_theta:][~old['theta'][op.pairs]] = stage.far
-        lo, hi = (op.torch.as_tensor(y[op.o_p:] + q * wide, device=op.dev) for q in (-1, 1))
+        lo, hi = (op.torch.as_tensor(y[op.o_p:] + q * wide, dtype=op.real, device=op.dev) for q in (-1, 1))
         op.box = (op.o_p, lo, hi)
         op.lib.cols_box(op.o_p, op.ptr(lo), op.ptr(hi))
     if fix:
@@ -922,7 +1144,7 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
         pt.wide = y[op.o_t:].copy()
     k = np.flatnonzero(r.mu > 0)
     pt.e, pt.mu, r.rows = e[k], r.mu[k], rows
-    say(f'  card: at most {op.torch.cuda.max_memory_allocated(op.dev) / 1e9:.2f} GB; {len(k)} rows with a multiplier; eta {r.primal_obj:.7f}, dual {r.dual_obj:.7f}, KKT {r.kkt:.1e} after {r.iterations} ({pt.it} in all)')
+    say(f'  card: at most {op.torch.cuda.max_memory_allocated(op.dev) / 1e9:.2f} GB, for choosing the rows {peak:.2f}; {len(k)} rows with a multiplier; eta {r.primal_obj:.7f}, dual {r.dual_obj:.7f}, KKT {r.kkt:.1e} after {r.iterations} ({pt.it} in all)')
     return top, r
 
 
