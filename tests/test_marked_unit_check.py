@@ -28,6 +28,11 @@ def test_check_is_left_out_where_it_does_not_fit(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv('STORE_GB', '300')                    # only the folded graph fits
     assert MU.checked('all', g, x) and calls.pop()['FOLD'] == '1' and len(calls) == 1
     os.remove(x + '.checked')
+    open(g + '.gone', 'w').close()                           # the pruning wrote down the blocks that went: a check without steps, even in less memory
+    monkeypatch.setenv('STORE_GB', '60')
+    assert MU.closed_needs(10 ** 9)[0] == 31 and 20 < MU.closed_needs(10 ** 9)[1] < 40
+    assert MU.checked('all', g, x) and calls.pop()['CLOSED'] == '1' and calls.pop() == {} and len(calls) == 1
+    os.remove(x + '.checked')
     monkeypatch.delenv('STORE_GB')
     monkeypatch.setenv('CHECK_LOG2CAP', '29')
     assert MU.checked('all', g, x) and calls[1]['LOG2CAP'] == '29'

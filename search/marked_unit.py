@@ -62,15 +62,33 @@ def check_needs(nv, ne, fold=False):
     return cap, (12.0 * 2 ** cap + 26.0 * f * nv + 4.13 * f * ne) / 1e9
 
 
+def closed_needs(nv):
+    """the same for the check that keeps no step (CLOSED=1, folded by the flip): every step that is allowed, also from vertices that the pruning took out: 1.05 times the graph on all windows, 1.22 on 70 074"""
+    cap, n = 20, 1.25 * nv
+    while n > 0.66 * 2 ** cap:
+        cap += 1
+    return cap, (max(8.0 * 2 ** cap + 8 * n, 17 * n) + 3e9) / 1e9
+
+
 def checked(sector, g, x):
     """the independent check.  With STORE_GB, on all windows: not begun if its steps do not fit into that much memory, since without them it takes days (2026-12-31), and a card would wait for it; then it is a job
-    of its own.  First as it always was, on the whole graph; if only the graph folded by the flip fits, on that (FOLD=1)"""
+    of its own.  First as it always was, on the whole graph.  Where that does not fit: without steps, if the pruning wrote down which blocks went (g.gone; every allowed step then has its inequality, CLOSED=1);
+    then on the graph folded by the flip with its steps (FOLD=1)"""
     if os.path.exists(x + '.checked'):
         return True
     cap, fold = os.environ.get('CHECK_LOG2CAP', '30'), os.environ.get('FOLD', '0')
     if sector == 'all' and 'STORE_GB' in os.environ:
         size = [int(a) for a in np.fromfile(g + '.meta', dtype=np.int64)]
         bits, gb = check_needs(*size, fold == '1')
+        if gb > float(os.environ['STORE_GB']) and os.path.exists(g + '.gone') and closed_needs(size[0])[1] <= float(os.environ['STORE_GB']):
+            run('marked_lean_close.py', x + '.exact.npz', g + '.gone', x + '.closed.npz')
+            hint(g, x, x + '.hint')
+            try:
+                run('marked_check.py', x + '.closed.npz', g + '.table.npz', sector, x + '.w', H0=x + '.hint', H0DIV='840', LOG2CAP=str(closed_needs(size[0])[0]), MAXSW='1000', FOLD='1', CLOSED='1', STORE='0')
+                open(x + '.checked', 'w').close()
+                return True
+            except SystemExit:                               # no potentials with these weights of the lost blocks (M), which says nothing about the certificate
+                print('the check without steps found no potentials; with steps, if they fit', flush=True)
         if gb > float(os.environ['STORE_GB']) and fold != '1':
             fold, (bits, gb) = '1', check_needs(*size, True)
         cap = str(bits)

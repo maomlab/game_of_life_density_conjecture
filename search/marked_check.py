@@ -16,8 +16,11 @@ Shares no code with the solver and the exact stage: letters, blocks and symmetri
 PART: the certificate's table if it is only a part of TABLE (the states that the strips of the set reach): phi is carried over by following both from the start, and is 0 elsewhere.
 
 usage: marked_check.py CERT.exact.npz TABLE.npz SECTOR.npy|all WORK_PREFIX [PART.npz]        env LOG2CAP=25, MAXSW=3000, H0=file (int64 pairs, a hint), STORE=1 (every step is kept, 4 bytes and a bit each, and not looked up again: round 20 in 8 minutes instead of 43),
-FOLD=1 (a strip and the same strip upside down are one vertex: half the memory; the weights are tested for it first)"""
+FOLD=1 (a strip and the same strip upside down are one vertex: half the memory; the weights are tested for it first),
+CLOSED=1 (a certificate of search/marked_lean_close.py: every allowed step needs its inequality, no step is kept, 17 bytes a vertex; LIST=PRE writes the vertices with their potentials),
+LISTED=PRE [PART_OF='I N'] (one pass over such a list and nothing else: 16 bytes a vertex, in parts if wanted)"""
 import os
+import resource
 import subprocess
 import sys
 import time
@@ -293,6 +296,10 @@ def main():
     tab, silent = T['tab'], (T['last'] >> 20 & 1) == 1
     kind = T['kind'] if 'kind' in T.files else np.zeros(len(tab), dtype=np.int8)
     phi, D, eta, scale = Z['PHI'].astype(np.int64), int(Z['D']), int(Z['eta_num']), 840       # 840: every number of images left open divides it
+    closed, given = os.environ.get('CLOSED', '0') == '1', os.environ.get('LISTED')
+    if closed or given:
+        assert 'more' in Z, 'CLOSED=1 and LISTED are for certificates with weights for the blocks that no oscillator has (search/marked_lean_close.py)'
+        scale = 1                                            # and then no image is left open: a rest would be found below
     if len(sys.argv) > 5:
         phi = carried(phi, np.load(sys.argv[5])['tab'], tab)
     assert phi.shape == tab.shape and D > 0
@@ -326,11 +333,16 @@ def main():
     exe, src = os.path.join(ROOT, 'bin', 'marked_check'), os.path.join(ROOT, 'csrc', 'marked_check.c')
     if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
         subprocess.run(['gcc', '-O3', '-march=x86-64-v3', '-fopenmp', '-o', exe, src], check=True)
-    r = subprocess.run([exe, work, os.environ.get('LOG2CAP', '25'), os.environ.get('MAXSW', '3000')] + ([os.environ['H0']] if os.environ.get('H0') else []), stdout=subprocess.PIPE, text=True,
+    call = [exe, work, os.environ.get('LOG2CAP', '25'), os.environ.get('MAXSW', '3000')] + ([os.environ['H0']] if os.environ.get('H0') else [])
+    if given:                                                # one pass over a list of vertices with their potentials, or over a part of it: PART_OF='2 8'
+        call = [exe, work, 'list', given] + os.environ.get('PART_OF', '0 1').split()
+    r = subprocess.run(call, stdout=subprocess.PIPE, text=True,
                        env=dict(os.environ, FOLD=str(int(fold))))
-    say(r.stdout.strip())
+    say(f'{r.stdout.strip()} [{resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss * 1024 / 1e9:.1f} GB]')
     if r.returncode:
         raise SystemExit('NOT SHOWN')
+    if given and os.environ.get('PART_OF', '0 1') != '0 1':
+        return say(f'part {os.environ["PART_OF"]} holds; all parts together: density at most 1/2 + {eta} / {2 * D}')
     say(f'HOLDS (checked in integers, not a Lean proof): every oscillator whose pairs (x, F(x)) on 3 x 3 blocks lie in this set of {int(win.sum())} has density at most 1/2 + {eta} / {2 * D}')
 
 

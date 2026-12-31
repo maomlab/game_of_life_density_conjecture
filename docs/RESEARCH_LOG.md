@@ -6123,3 +6123,28 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - **`302`'s last table here:** 46 776 iterations in all, -0.0000029 / -0.0000002, KKT 2.8e-6; 109 of 4 917 157 828 rows violated by more than 1e-3, the worst by 2.15e-3. Not closed by the rule of the loop, which asks for 1e-3; the exact stage began at 08:19 all the same (its value is below `ETA_STOP`), and
   only integers count there.
 - **Round 7 of this node as a bound** (`runs/marked-bound-g7`, `session-scripts/g7bound.sh`, waits for the card): a point that satisfies every row at an eta 8 to 20 % above the value 0.00081, then integers. The check is unit `308` (standard, 178 GB), to be submitted when `x.exact.npz` exists.
+
+### 2026-12-31, 09:45: the fifth note; a check in one pass; does longer memory help?
+
+- **[CP]** (`paper/allperiod_05_code_potentials_roadmap`) is evaluated in section 4g of the roadmap: N.1 built, N.6 begun with a census, N.4 in reserve, N.9 adopted as the order of things, N.2, N.3, N.5, N.7 later, N.8 not run.
+- **N.1, `CLOSED=1` and `LISTED=PRE`** in `search/marked_check.py` (`csrc/marked_check.c`). A certificate that `search/marked_lean_close.py` has closed gives every block weights, so every step that the table and the windows allow has its inequality and nothing about infinite paths is needed.
+  `CLOSED=1` searches for the potentials without keeping a step; `LIST=PRE` writes vertices and potentials; `LISTED=PRE` (`PART_OF='i n'`) reads them from the file and looks at every step once.
+  | windows | vertices, steps | search | one pass |
+  |---|---|---|---|
+  | 53 660 | 3 637 841, 37 799 538 | 62 sweeps, 43 s with a start | 2 s |
+  | 53 660, not folded | 7 257 972, 75 341 979 | 62 sweeps, 81 s | - |
+  | 70 074 | 35 913 311, 584 241 140 | 83 sweeps, 980 s without a start, 2.3 GB | **34 s, 2.1 GB** |
+  (two threads on a busy node). Refused on random weights: one potential less by one, a vertex missing, a list out of order, the weights of a smaller eta. The kept steps of the old check are 58 930 378 vertices and 833 922 220 steps on 70 074 windows, 617 s.
+- **The blocks that go**, which the weights of `marked_lean_close.py` need, came from the check with its steps kept (290 GB at 4.4e10 rows). `csrc/marked_build.c` now writes them while it prunes (`GRAPH.gone`). 53 660 windows: the same 1 317 564 blocks as the independent check, round by round
+  (1 112 785, 169 487, 30 824, 3 228, 812, 208, 220). The vertices and steps before pruning are those of the closed check exactly.
+  The whole way on 53 660 windows, from the pruning's list: the same weights as in the finished Lean certificate, 63 sweeps with the exact stage's start, HOLDS (61 s in all).
+- **Last stage** (`checked` in `search/marked_unit.py`): where the check with its steps does not fit into `STORE_GB`, the one without them (34 GB for 1e9 vertices), then the folded one with steps. Units `296`, `302` and `306` use it for every graph that is built from now on. If the weights of the lost
+  blocks (`M`) give no potentials within 1 000 sweeps, that says nothing about the certificate and the old way is tried. Not tried yet with eta > 0 on a large graph: the bound from round 7 will be the first, and its check then fits on this node, so unit `308` may not be needed.
+- Tests: fold 2, closed 2, store 1, unit 1, closing 2, targets 6 (3 need the card), split 8 and coarsen passed.
+- **N.6, census** (scripts of one day, not kept in the repository): the multipliers of a solved table as a Markov chain, every vertex as an upper and a lower node, exact, no sampling; its masses agree with `csrc/marked_defect.c` to 2e-8.
+  Two classes a state that may depend on the last m letters separate, against m = 1: 2.45 (m = 2), 4.04 (m = 3) on 12.9 M rows of 53 660 windows. Most of that is known from earlier letters; what is new: 1.75 and 2.19, and 1.55 (m = 2) on 54.1 M rows of 61 871 windows (value 0.0008 / 0.0017).
+  The gain of a split (what two classes show beyond the state unsplit), judged by the next two letters: the classes of the present rule 0.01762, the best 0.02187 (1.24 times), 0.00257 of it at 937 states where the present classes show under a tenth; on 61 871 windows 0.05693, 0.06457 (1.13 times), 0.00171.
+  The best 1 000 states by two letters gain 0.0207 against 0.0145 of the 1 000 that one letter picks (0.0349 against 0.0242). So: no blind spot worth a network, but a better order of the splits. `AHEAD=2` (classes and order by two letters; states whose use shows a letter later are not merged in the next
+  round) runs from the start of `bench/ties_price12`; that loop is at 0 with 17.1 M rows, and 15 % less would be adopted.
+- **A slip:** while the copy for this test was made, a folder of last night still had links into the checkout, and for about a minute (09:35 to 09:36) `csrc/marked_defect.c` and `bin/marked_defect` were the version with an extra output. No job was in that step; both are back, the program byte for byte.
+- `302`'s last table, exact stage: after 48 000 iterations of phase 2, 534 376 rows are tight and 6 616 undecided (76 808 at 32 000). It goes on.

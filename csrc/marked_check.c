@@ -16,12 +16,21 @@
    FOLD=1 in the environment (2026-12-31): a strip and the same strip upside down are one vertex.  Both pairs are read with the outer row first, so upside down the two states change places: the steps of (q, k)
    are those of (k, q) with every block upside down, and with the same weights if these are invariant, which search/marked_check.py tests on every number before it asks for this.  So potentials
    on the vertices (k <= q) with every step of theirs give potentials on all.  Half the vertices, steps and memory.
-   usage: marked_check NAME LOG2CAP MAXSWEEPS [H0]      exit 0 = holds, 1 = not shown, 2 = error */
+   CLOSED=1 (2026-12-31; paper/allperiod_05_code_potentials_roadmap, N.1): nothing is said about infinite paths; every step that the table and the windows allow, from any vertex that a strip reaches, needs its
+   inequality.  For certificates that give the blocks which no oscillator has weights of their own (search/marked_lean_close.py).  No step is kept: 17 bytes a vertex after the vertices are found.
+   LIST=PRE writes the vertices, sorted, and their potentials to PRE.lkey, PRE.lval (uint64, int64).
+   usage: marked_check NAME LOG2CAP MAXSWEEPS [H0]      exit 0 = holds, 1 = not shown, 2 = error
+          marked_check NAME list PRE [I N]      one pass, nothing searched for: the starts are on the list PRE.lkey, and for every vertex of its part I of N every allowed step leads to a vertex of the list and
+                                                has its inequality with PRE.lval.  All N parts together show the same as CLOSED=1.  16 bytes a vertex, read from the file */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
 #include <omp.h>
 #define EMPTY UINT64_MAX
 static int32_t K, *TAB, *INF; static uint8_t *SIL, *WIN; static int64_t *WT, *PHI, *H, *PSI, *MIR;
@@ -178,25 +187,113 @@ static int stored(int argc, char **argv, const uint64_t *V, const uint64_t nv, c
     return 1;
 }
 
+/* a sorted list of vertices: FROM[k] is the place of the first one with the first state k */
+static int64_t *FROM;
+static int by_key(const void *a, const void *b) { const uint64_t x = *(const uint64_t *)a, y = *(const uint64_t *)b; return (x > y) - (x < y); }
+static inline int64_t place(const uint64_t *V, uint64_t key) {
+    const uint64_t k = key >> 25; if (k >= (uint64_t)K) return -1;
+    int64_t lo = FROM[k], n = FROM[k + 1] - lo; if (!n) return -1;
+    while (n > 1) { const int64_t m = n >> 1; if (V[lo + m] <= key) lo += m; n -= m; }
+    return V[lo] == key ? lo : -1;
+}
+/* the start: three columns read from state 0, any marks on the first two (the first letter: no marks); 0 if the table rejects one */
+#define STARTS(...) \
+    for (int w = 0; w < 1 << 18; w++) if (WIN[w]) for (int d = 0; d < 64; d++) { \
+        const int x = w & 511, y = w >> 9; int32_t k = 0, q = 0; \
+        for (int i = 0; i < 3 && k >= 0 && q >= 0; i++) { \
+            const int cx = x >> (3 * i) & 7, cy = y >> (3 * i) & 7, m = i ? d >> (3 * (i - 1)) & 7 : 0; \
+            k = TAB[64 * (size_t)k + ((cx & 1) | (cx >> 1 & 1) << 1 | (cy & 1) << 2 | (cy >> 1 & 1) << 3 | (m & 1) << 4 | (m >> 1 & 1) << 5)]; \
+            q = TAB[64 * (size_t)q + ((cx >> 2 & 1) | (cx >> 1 & 1) << 1 | (cy >> 2 & 1) << 2 | (cy >> 1 & 1) << 3 | (m >> 2 & 1) << 4 | (m >> 1 & 1) << 5)]; \
+        } \
+        if (k < 0 || q < 0) { fprintf(stderr, "the table rejects a start\n"); return 1; } \
+        const uint64_t key = one((uint64_t)k << 25 | (uint32_t)q); __VA_ARGS__ }
+
+static const void *map(const char *pre, const char *ext, size_t *n) {
+    char nm[4096]; struct stat st; snprintf(nm, sizeof nm, "%s%s", pre, ext); const int f = open(nm, O_RDONLY); if (f < 0 || fstat(f, &st)) { fprintf(stderr, "cannot read %s\n", nm); exit(2); }
+    void *p = mmap(0, st.st_size, PROT_READ, MAP_SHARED, f, 0); if (p == MAP_FAILED) { fprintf(stderr, "cannot map %s\n", nm); exit(2); } close(f); *n = st.st_size; return p;
+}
+static void index_of(const uint64_t *V, int64_t nv) {
+    FROM = calloc((size_t)K + 2, 8); if (!FROM) exit(2); int64_t bad = 0;
+#pragma omp parallel for reduction(+:bad)
+    for (int64_t i = 0; i < nv; i++) { const uint64_t k = V[i] >> 25; if (k >= (uint64_t)K || (V[i] & 0x1FFFFFF) >= (uint64_t)K || (i && V[i - 1] >= V[i])) bad++; else __atomic_fetch_add(&FROM[k + 1], 1, __ATOMIC_RELAXED); }
+    if (bad) { fprintf(stderr, "the list is not a sorted list of vertices\n"); exit(2); }
+    for (int32_t k = 0; k < K; k++) FROM[k + 1] += FROM[k];
+}
+
+/* one pass over the vertices lo .. hi - 1 of the list V with the potentials h: how many steps lead out of the list or fail */
+static int64_t one_pass(const uint64_t *V, const int64_t *h, int64_t lo, int64_t hi, int64_t *steps) {
+    int64_t bad = 0, seen = 0;
+#pragma omp parallel for schedule(dynamic, 4096) reduction(+:bad, seen)
+    for (int64_t i = lo; i < hi; i++) EACH(V[i], { const int64_t g = place(V, to); seen++; bad += g < 0 || h[i] + w > h[g]; });
+    *steps = seen; return bad;
+}
+static int listed(int argc, char **argv, double t0) {
+    size_t a, b; const uint64_t *V = map(argv[3], ".lkey", &a); const int64_t *h = map(argv[3], ".lval", &b); const int64_t nv = a / 8, i = argc > 5 ? atol(argv[4]) : 0, n = argc > 5 ? atol(argv[5]) : 1;
+    if (a != b || a % 8 || !nv || i < 0 || i >= n) return 2;
+    for (int64_t j = 0; j < nv; j++) if (h[j] > 1LL << 61 || h[j] < -(1LL << 61)) return 2;
+    index_of(V, nv); STARTS(if (place(V, key) < 0) { printf("NOT SHOWN: a start is not on the list\n"); return 1; })
+    const int64_t lo = nv / n * i, hi = i + 1 == n ? nv : nv / n * (i + 1); int64_t steps; const int64_t bad = one_pass(V, h, lo, hi, &steps);
+    if (bad) { printf("NOT SHOWN: %lld of %lld steps fail (%.0fs)\n", (long long)bad, (long long)steps, now() - t0); return 1; }
+    printf("HOLDS: part %lld of %lld: %lld of %lld vertices, %lld steps, one pass (%.0fs)\n", (long long)i, (long long)n, (long long)(hi - lo), (long long)nv, (long long)steps, now() - t0); return 0;
+}
+static int closed(int argc, char **argv, uint64_t *V, const int64_t nv, const int64_t ne, double t0) {
+    free(KEY); KEY = NULL;                                       /* sorted: first by the first state, then every list */
+    { uint64_t *W = malloc(8 * nv); FROM = calloc((size_t)K + 2, 8); int64_t *at = malloc(8 * ((size_t)K + 1)); if (!W || !FROM || !at) return 2;
+#pragma omp parallel for
+      for (int64_t i = 0; i < nv; i++) __atomic_fetch_add(&FROM[(V[i] >> 25) + 1], 1, __ATOMIC_RELAXED);
+      for (int32_t k = 0; k < K; k++) FROM[k + 1] += FROM[k];
+      memcpy(at, FROM, 8 * ((size_t)K + 1));
+#pragma omp parallel for
+      for (int64_t i = 0; i < nv; i++) W[__atomic_fetch_add(&at[V[i] >> 25], 1, __ATOMIC_RELAXED)] = V[i];
+#pragma omp parallel for schedule(dynamic, 256)
+      for (int32_t k = 0; k < K; k++) qsort(W + FROM[k], FROM[k + 1] - FROM[k], 8, by_key);
+#pragma omp parallel for
+      for (int64_t i = 0; i < nv; i++) V[i] = W[i];
+      free(W); free(at); free(FROM); index_of(V, nv); }
+    fprintf(stderr, "  sorted (%.0fs)\n", now() - t0);
+    H = malloc(8 * nv); uint8_t *nxt = malloc(nv); if (!H || !nxt) return 2; memset(nxt, 1, nv);
+    if (argc > 4) { size_t len; const uint64_t *p = map(argv[4], "", &len); const int64_t n = len / 16; int64_t low = 0, hit = 0;
+#pragma omp parallel for reduction(min:low)
+        for (int64_t i = 0; i < n; i++) if ((int64_t)p[2 * i + 1] < low) low = (int64_t)p[2 * i + 1];
+        const int64_t div = getenv("H0DIV") ? atoll(getenv("H0DIV")) : 1;      /* the start is in units of 1 / (840 D), the certificate in 1 / D */
+        low -= (1LL << 45) * div;                                        /* what the hint does not know must not lift what it knows */
+#pragma omp parallel for
+        for (int64_t i = 0; i < nv; i++) H[i] = low / div;
+#pragma omp parallel for reduction(+:hit)
+        for (int64_t i = 0; i < n; i++) { const int64_t g = place(V, one(p[2 * i])); if (g >= 0) { __atomic_store_n(&H[g], (int64_t)p[2 * i + 1] / div, __ATOMIC_RELAXED); hit++; } }
+        fprintf(stderr, "start given for %lld vertices, %lld entries (%.0fs)\n", (long long)hit, (long long)n, now() - t0); munmap((void *)p, len);
+    } else memset(H, 0, 8 * nv);
+    for (long sw = 1; sw <= atol(argv[3]); sw++) {
+        int64_t up = 0, act = 0;
+#pragma omp parallel for schedule(dynamic, 4096) reduction(+:up, act)
+        for (int64_t i = 0; i < nv; i++) {
+            if (!__atomic_load_n(&nxt[i], __ATOMIC_RELAXED) || !__atomic_exchange_n(&nxt[i], 0, __ATOMIC_ACQ_REL)) continue;
+            act++; const int64_t h = __atomic_load_n(&H[i], __ATOMIC_ACQUIRE);
+            EACH(V[i], { const int64_t v = h + w, g = place(V, to); int64_t cur = __atomic_load_n(&H[g], __ATOMIC_RELAXED);
+                while (v > cur) if (__atomic_compare_exchange_n(&H[g], &cur, v, 0, __ATOMIC_ACQ_REL, __ATOMIC_RELAXED)) { up++; __atomic_store_n(&nxt[g], 1, __ATOMIC_RELEASE); break; } });
+        }
+        if (sw <= 3 || sw % 50 == 0) fprintf(stderr, "  sweep %ld: %lld active, %lld raised (%.0fs)\n", sw, (long long)act, (long long)up, now() - t0);
+        if (up) continue;
+        int64_t seen; const int64_t bad = one_pass(V, H, 0, nv, &seen); if (bad || seen != ne) { fprintf(stderr, "%lld steps fail at the end\n", (long long)bad); return 1; }
+        if (getenv("LIST")) for (int j = 0; j < 2; j++) { char nm[4096]; snprintf(nm, sizeof nm, "%s%s", getenv("LIST"), j ? ".lval" : ".lkey"); FILE *f = fopen(nm, "wb");
+            if (!f || fwrite(j ? (void *)H : (void *)V, 8, nv, f) != (size_t)nv || fclose(f)) { fprintf(stderr, "cannot write %s\n", nm); return 2; } }
+        printf("HOLDS: %lld vertices, %lld steps, every allowed one, %ld sweeps (%.0fs)\n", (long long)nv, (long long)ne, sw, now() - t0);
+        return 0;
+    }
+    printf("NOT SHOWN within %s sweeps (%.0fs)\n", argv[3], now() - t0);
+    return 1;
+}
+
 int main(int argc, char **argv) {
     if (argc < 4) { fprintf(stderr, "usage: marked_check NAME LOG2CAP MAXSWEEPS [H0]\n"); return 2; }
     FOLD = getenv("FOLD") && atoi(getenv("FOLD")); const double t0 = now(); int32_t *t = rd(argv[1], ".tab", 0, NULL); K = t[0]; TAB = t + 1; if (K >= 1 << 25) return 2;
     SIL = rd(argv[1], ".sil", K, NULL); INF = rd(argv[1], ".inf", 4 * (size_t)K, NULL); WIN = rd(argv[1], ".win", 1 << 18, NULL); WT = rd(argv[1], ".wt", (size_t)8 << 27, NULL); PHI = rd(argv[1], ".phi", 512 * (size_t)K, NULL);
     { char nm[4096]; snprintf(nm, sizeof nm, "%s.psi", argv[1]); FILE *f = fopen(nm, "rb"); if (f) { fclose(f); PSI = rd(argv[1], ".psi", (size_t)8 << 21, NULL); MIR = rd(argv[1], ".mir", (size_t)8 << 24, NULL); } }
+    if (!strcmp(argv[2], "list")) return listed(argc, argv, t0);
     CAP = 1ULL << atoi(argv[2]); MASK = CAP - 1; KEY = malloc(8 * CAP); const uint64_t lim = CAP / 10 * 7; uint64_t *V = malloc(8 * lim), nv = 0; if (!KEY || !V) return 2;
 #pragma omp parallel for
     for (uint64_t i = 0; i < CAP; i++) KEY[i] = EMPTY;
-    /* the start: three columns read from state 0, any marks on the first two (the first letter: no marks) */
-    for (int w = 0; w < 1 << 18; w++) if (WIN[w]) for (int d = 0; d < 64; d++) {
-        const int x = w & 511, y = w >> 9; int32_t k = 0, q = 0;
-        for (int i = 0; i < 3 && k >= 0 && q >= 0; i++) {
-            const int cx = x >> (3 * i) & 7, cy = y >> (3 * i) & 7, m = i ? d >> (3 * (i - 1)) & 7 : 0;
-            k = TAB[64 * (size_t)k + ((cx & 1) | (cx >> 1 & 1) << 1 | (cy & 1) << 2 | (cy >> 1 & 1) << 3 | (m & 1) << 4 | (m >> 1 & 1) << 5)];
-            q = TAB[64 * (size_t)q + ((cx >> 2 & 1) | (cx >> 1 & 1) << 1 | (cy >> 2 & 1) << 2 | (cy >> 1 & 1) << 3 | (m >> 2 & 1) << 4 | (m >> 1 & 1) << 5)];
-        }
-        if (k < 0 || q < 0) { fprintf(stderr, "the table rejects a start\n"); return 1; }
-        int fr; const uint64_t key = one((uint64_t)k << 25 | (uint32_t)q); insert(key, &fr); if (fr) V[nv++] = key;
-    }
+    STARTS(int fr; insert(key, &fr); if (fr) V[nv++] = key;)
     int64_t ne = 0; uint64_t lo = 0;
     while (lo < nv) {
         const uint64_t hi = nv; int full = 0;
@@ -211,6 +308,7 @@ int main(int argc, char **argv) {
         lo = hi;
     }
     fprintf(stderr, "%llu vertices, %lld steps (%.0fs)\n", (unsigned long long)nv, (long long)ne, now() - t0);
+    if (getenv("CLOSED") && atoi(getenv("CLOSED"))) return closed(argc, argv, V, nv, ne, t0);
     if (getenv("LOST") && !(LOST = fopen(getenv("LOST"), "wb"))) return 2;
     if (getenv("STORE") && atoi(getenv("STORE"))) {              /* STORE_GB: not more memory than this; what does not fit goes through the hash table, slower and with the same result */
         const double gb = (12.0 * (double)CAP + 26.0 * (double)nv + 4.13 * (double)ne) / 1e9;

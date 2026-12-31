@@ -9,7 +9,8 @@ exporter (csrc/marked_lean.c finds them or not); nothing here has to be believed
 The new f has no image left open, so the exporter can count in units of 1 / D instead of 1 / (840 D): SCALE=1.
 
 usage: LOST=x.lost bin/marked_check WORK LOG2CAP 0          (WORK: the files that search/marked_check.py wrote)
-       marked_lean_close.py CERT.exact.npz x.lost OUT.npz          env M='2048 32 1'"""
+       (or GRAPH.gone: the same list from the pruning of the graph, csrc/marked_build.c, which costs nothing; 2026-12-31)
+       marked_lean_close.py CERT.exact.npz x.lost|GRAPH.gone OUT.npz          env M='2048 32 1' (one number a round)"""
 import os
 import sys
 
@@ -42,10 +43,17 @@ def close(blocks, rounds, M, D):
     return b, f.ravel()[i]
 
 
+def read_list(path):
+    """block | round << 27, the blocks numbered as search/marked_check.py does"""
+    x = np.fromfile(path, dtype=np.uint32)
+    return np.sort(MC.block_of((x & 0x7FFFFFF).astype(np.int64)).astype(np.uint32) | x >> 27 << 27) if path.endswith('.gone') else x
+
+
 def main():
     cert, lost, out = sys.argv[1:4]
-    Z, x = dict(np.load(cert)), np.fromfile(lost, dtype=np.uint32)
-    M = [int(v) for v in os.environ.get('M', '2048 32 1').split()]
+    Z, x = dict(np.load(cert)), read_list(lost)
+    rounds = int((x >> 27).max(initial=0)) + 1               # weights that gave potentials: two rounds (all windows); five to seven (53 660 to 70 074 windows, 2026-12-30)
+    M = [int(v) for v in os.environ.get('M', '2048 32 1' if rounds <= 3 else '131072 16384 2048 256 32 6 1 1').split()]
     b, f = close((x & 0x7FFFFFF).astype(np.int64), (x >> 27).astype(np.int8), M, int(Z['D']))
     Z['more'], Z['more_f'] = b, f
     np.savez(out + '.tmp.npz', **Z)

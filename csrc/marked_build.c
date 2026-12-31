@@ -128,6 +128,11 @@ static int prune_all(const char *out, int64_t nv, uint64_t *key, uint64_t *off, 
         for (uint32_t b = 0; b < NBLK; b++) if (READ[b]) { int ok = 1; for (int g = 1; g < 8 && ok; g++) ok = READ[image(b, g)] != 0; if (ok) { have++; withmark += (b & 511) != 0; } else { lost++; CLR(good, b); } }
         fprintf(stderr, "round %d: %lld vertices, %lld rows (%lld silent), %d sweeps so far; blocks in either orientation: %lld with all images, %lld of them with marks; %lld go (%.0fs)\n", round, (long long)na,
                 (long long)rows, (long long)silent, sweeps, (long long)have, (long long)withmark, (long long)lost, now() - t0);
+        {   /* OUT.gone: the blocks that go, letters << 9 | marks, with their round from bit 27 up: search/marked_lean_close.py gives them weights of their own, and then every allowed step has its inequality */
+            char nm[4096]; snprintf(nm, sizeof nm, "%s.gone", out); FILE *f = fopen(nm, round ? "ab" : "wb"); int bad = !f || round > 31;
+            for (uint32_t b = 0; !bad && lost && b < NBLK; b++) if (READ[b] && !(good[b >> 6] >> (b & 63) & 1)) { const uint32_t x = b | (uint32_t)round << 27; bad = fwrite(&x, 4, 1, f) != 1; }
+            if (bad || fclose(f)) { fprintf(stderr, "cannot write %s\n", nm); exit(2); }
+        }
         if (!lost) break;
 #pragma omp parallel for schedule(dynamic, 256)
         for (int64_t w = 0; w < words; w++) for (uint64_t left = al[w]; left; left &= left - 1) {

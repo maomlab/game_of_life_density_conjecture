@@ -1,0 +1,875 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{mathpazo}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{needspace}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyvrb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,patterns,decorations.pathreplacing,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,citecolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\linespread{1.04}
+\setlength{\emergencystretch}{2.5em}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\LTcapwidth}{\textwidth}
+
+% ---------------------------------------------------------------- theorems
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{fact*}{Fact}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{algorithm}[theorem]{Procedure}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{question}{Question}{Questions}
+\crefname{definition}{Definition}{Definitions}
+\crefname{remark}{Remark}{Remarks}
+\crefname{observation}{Observation}{Observations}
+\crefname{algorithm}{Procedure}{Procedures}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\st}[1]{\textup{[\emph{#1}]}}
+\newcommand{\OS}[1]{\textup{[OS~#1]}}
+\newcommand{\CR}[1]{\textup{[CR~#1]}}
+\newcommand{\SR}[1]{\textup{[SR~#1]}}
+\newcommand{\ST}[1]{\textup{[ST~#1]}}
+\newcommand{\BS}[1]{\textup{[BS~#1]}}
+\newcommand{\Ws}{W^\ast}
+\newcommand{\WS}[1]{\textup{[WS~#1]}}
+\newcommand{\Csc}{\mathcal{C}}
+\newcommand{\CA}[1]{\textup{[CA~#1]}}
+\newcommand{\W}{\mathcal{W}}
+\newcommand{\Al}{\mathcal{A}}
+\newcommand{\Lg}{\mathcal{L}}
+\newcommand{\Rs}{\mathcal{R}}
+\newcommand{\Co}{\mathsf{C}}
+\newcommand{\Gp}{G^{+}}
+\newcommand{\sea}{\mathrm{sea}}
+\newcommand{\ls}{\operatorname{ls}}
+\newcommand{\Ch}{\operatorname{Ch}}
+\newcommand{\tp}{\mathrm{top}}
+\newcommand{\bt}{\mathrm{bot}}
+\newcommand{\core}{\operatorname{core}}
+\newcommand{\Cyc}{\operatorname{Cyc}}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\Pp}{\Pi}
+\newcommand{\Pint}{\Pi^{\circ}}
+\newcommand{\Sk}{\mathcal{S}}
+\newcommand{\Fk}{\mathcal{F}}
+\newcommand{\ETA}{\eta^{*}}
+\newcommand{\toprow}{\operatorname{top}}
+\newcommand{\botrow}{\operatorname{bot}}
+\DeclareMathOperator{\argmax}{arg\,max}
+\DeclareMathOperator{\relint}{relint}
+\DeclareMathOperator{\conv}{conv}
+
+
+\newcommand{\cls}[1]{\texttt{#1}}
+\definecolor{done}{RGB}{214,238,214}
+\definecolor{part}{RGB}{252,236,200}
+\definecolor{open}{RGB}{245,245,245}
+\definecolor{tight}{RGB}{200,40,40}
+
+\newcommand{\SG}[1]{\textup{[SG~#1]}}
+\newcommand{\Wt}{\W_{2}}
+\newcommand{\cs}{c^{\ast}}
+\newcommand{\Omg}{\Omega}
+\newcommand{\Vn}{\mathfrak{V}}
+
+\newcommand{\AP}[1]{\textup{[AP~#1]}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\vinf}{v_{\infty}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\dbar}{\bar d}
+
+\newcommand{\SB}[1]{\textup{[SB~#1]}}
+\newcommand{\PC}[1]{\textup{[PC~#1]}}
+\newcommand{\rw}[1]{\operatorname{#1}}
+
+\newcommand{\SC}[1]{\textup{[SC~#1]}}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\val}{\operatorname{val}}
+
+\title{\textbf{Code the potentials, not the rows}\\[5pt]
+\large What compression and learning can still do for the all-period strip program}
+\author{Matthew J. O'Meara\\[2pt]
+{\small Gilbert S. Omenn Department of Computational Medicine and Bioinformatics,}\\
+{\small University of Michigan, Ann Arbor, MI, USA}\\
+{\small Department of Medicinal Chemistry, University of Michigan, Ann Arbor, MI, USA}\\
+{\small \href{mailto:maom@umich.edu}{maom@umich.edu}}}
+\date{31 December 2026\\[2pt] {\small Guidance note written against commit \code{bc30e9a} (branch
+\code{state-splitting-bnd5})}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Every oscillator in Conway's Game of Life is conjectured to have average density at most $\frac12$. The certificates that prove this for growing
+sets of patterns solve a linear program over random strips~\cite{GoLDC}. For all patterns the forecast is $3.2$ to $4.4\cdot10^{10}$ inequalities
+(``rows''). The largest table solved so far has $2.0\cdot10^{10}$ rows and the value $0.0008$, on a card with 16~GB. This note asks what theory can
+still add to the many savings already made, and in particular whether neural compression with bits-back coding would help.
+\begin{enumerate}[itemsep=1pt]
+\item \textbf{Not for the rows.} The rows are determined by the vertices, and the vertices by the state table (\cref{prop:rows}). They contain no information, so no codec can
+beat working them out. The bits that bits-back coding would return for an arbitrary order are already returned by sorting.
+\item \textbf{The idea fits the potentials.} A certificate does not need particular potentials, only valid ones. The bits-back argument gives the exact price of ``some valid
+potential'' (\cref{prop:bitsback}). In practice this means: predict, round, and store exceptions. Any prediction within half the margin is itself a valid certificate
+(\cref{thm:margin}). Rounding brings most of the gain, a learned model perhaps a few bits more.
+\item \textbf{On the card, a working row could take about half the room.} Corrections in 16 bits, multipliers only where they are not $0$, and short targets would let a V100 hold about twice as many rows, by our estimate. The linear program tolerates this because it can be refined around the last point (\cref{prop:refine}).
+\item \textbf{A learned model may be worth more in choosing the memory than in compressing it.} It can tell which past letters the present table should remember. The linear program and the checks
+stay exact (\cref{prop:classifier}).
+\item \textbf{Storage is no longer the first obstacle.} By the project's own estimate the running unit \code{296} has room for $5\cdot10^{10}$ rows. What may stop it is the working set on the card, a value that does
+not reach $0$, the independent check, and the time for Lean.
+\end{enumerate}
+\Cref{sec:plan} gives nine steps with tests and stop rules. Values are quoted from the repository. We solved no linear program about Life. Statements marked ``proved here'' have paper
+proofs in \cref{sec:proofs}. They are not reviewed and not in Lean.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+% =====================================================================
+\section{Introduction}\label{sec:intro}
+
+\subsection{Where things stand}\label{sec:stand}
+
+Let $F$ be Conway's rule on configurations $x\in\{0,1\}^{\Z^2}$. An oscillator satisfies $F^p(x)=x$ for some $p\ge1$, and its density is averaged over the
+plane and the $p$ generations. Elkies asked whether it is always at most $\frac12$~\cite{Elkies}. On the morning of 31 December the project stands as follows.
+
+\begin{itemize}
+\item \emph{In Lean:} density $\le\frac12$ for period two, and for every oscillator whose windows lie in a set of $70\,074$ of the $94\,592$ possible ones. Density $\le0.502217874$ for every
+oscillator.
+\item \emph{Exact and checked by a second program:} density $\le0.501056828$ for every oscillator.
+\item \emph{All windows, floating point:} the value falls from $0.00109$ at $1.29\cdot10^{10}$ rows to $0.00081$ at $1.99\cdot10^{10}$. These solves settle on the rows they hold. Some rows
+outside are still violated, so they are not bounds.
+\item \emph{Running:} unit \code{296} on a 40~GB slice of an A100. It had $2.3\cdot10^{10}$ rows after its first round and may grow to $5\cdot10^{10}$.
+\end{itemize}
+
+Between 30 and 31 December the peak of the solver's main memory fell from $13.5$ bytes a row to about $3.5$ (the project's estimate at $5\cdot10^{10}$ rows). Targets are worked out and not stored, marks take 2 bits, and the card holds
+$\varphi$ only where rows read it. These savings change the question. Rows are now cheap, and the rest has become visible.
+
+\subsection{The question and the short answer}\label{sec:short}
+
+\emph{Are there more theoretical or clever strategies to push the size further? Could neural compression with bits-back coding replace standard compression and stay lossless?} \Cref{tab:short} gives our view of each idea.
+
+\begin{table}[tb]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\toprule
+idea & what it could save & our advice\\
+\midrule
+neural codec with bits-back for rows & nothing: they follow from the vertices and the table & \textbf{no} (\cref{sec:rows})\\
+\addlinespace
+bits-back for the order of the vertices & $28$ bits a vertex, which sorting has already saved & \textbf{done} (\cref{sec:order})\\
+\addlinespace
+predicted potentials, rounded, with exceptions & 4 or 8 bytes a vertex become about 2 & \textbf{yes}, after a census (\cref{sec:pot})\\
+\addlinespace
+16-bit corrections, sparse multipliers, short targets & about half the card for each working row & \textbf{yes}, for V100 cards (\cref{sec:card})\\
+\addlinespace
+check from given potentials & 280~GB become about 40~GB & \textbf{yes, first} (\cref{sec:witness})\\
+\addlinespace
+learned choice of the working set & fewer rows on the card for the same result & \textbf{test} (\cref{sec:learnrows})\\
+\addlinespace
+learned choice of the memory & fewer rows in the table & \textbf{test on the ladder} (\cref{sec:classifier})\\
+\bottomrule
+\end{tabular}
+\caption{Ideas and advice. Savings are estimates for $4.4\cdot10^{10}$ rows.}
+\label{tab:short}
+\end{table}
+
+The common principle is short. \emph{What is determined should be worked out. What only has to be valid should be coded loosely and repaired. Only what is
+neither deserves exact storage.} In this program the third kind is small: the tables of the certificate and the multipliers that are not $0$.
+
+\subsection{How to read this note}
+
+\Cref{sec:setting} fixes definitions. \Cref{sec:ledger} lists what is stored and what determines it. \Cref{sec:rows} is about rows and vertices, \cref{sec:pot} about potentials, \cref{sec:card} about the card.
+\Cref{sec:fewer} asks how the table itself could be smaller. \Cref{sec:budget} adds up. \Cref{sec:conj,sec:plan} contain conjectures and the plan. [AP], [SB], [PC] and [SC] are the four earlier notes on all
+periods~\cite{AP,SB,PC,SC}. New plan items have the letter N.
+
+% =====================================================================
+\section{Setting}\label{sec:setting}
+
+For a configuration $x$ put $y=F(x)$ and $z=F(y)$. A \emph{window} is a $3\times3$ block of $(x,y)$. The \emph{excess} of a cell is $\chi=x+y-1$, and averaged over the
+generations density $=\frac12+\frac12\bar\chi$. A \emph{mark} is a cell with $z\ne x$. A \emph{strip} is three consecutive rows of the plane, read column by column. Its \emph{upper} and \emph{lower row pair}
+share the \emph{middle row}. Upper, middle and lower row always mean rows of cells. Otherwise a row is an inequality, as follows.
+
+\begin{definition}[table, vertex, row]\label{def:table}
+A \emph{state table} $T$ is an automaton that reads the letters of a row pair (its new cells of $x$ and $y$, and marks). Its $K$ states are what is remembered. A \emph{vertex} $s=(k,q)$ consists of the states of
+the upper and the lower pair of a strip. Each state knows at least the last letters of its pair, so $s$ knows the last two columns. A \emph{row} $e:s\to t$ reads one more column. Its target is $t=(k',q')$, where
+$k'$ and $q'$ are the table's entries for $k$ and $q$ at their letters $\ell$ and $\ell'$. A row \emph{reads the block} $\beta(e)$, the $3\times3$ block of $(x,y,z)$ that it completes.
+\end{definition}
+
+\begin{definition}[trimmed graph]\label{def:trim}
+A \emph{candidate} is any vertex and column that the table and the windows allow. The \emph{trimmed graph} is the largest set of candidate rows such that every vertex on it has a row in and a row out, and every
+block that is read has all its eight images read.
+\end{definition}
+
+An oscillator's strips use only rows of the trimmed graph, because all images of an oscillator are oscillators.
+
+\begin{definition}[certificate]\label{def:cert}
+A \emph{certificate} with constant $\eta$ consists of tables $u$ and a \emph{potential} $h$ on vertices such that for every row of the trimmed graph
+\begin{equation}\label{eq:row}
+w_u(e)+h(t)-h(s)\le\eta,\qquad w_u(e)=G_u(\beta,\dots)+\varphi(k,\ell)-\varphi(q,\ell').
+\end{equation}
+Here $\varphi$ is odd under the vertical flip. $G_u$ contains $\chi$, a function of blocks with sum $0$ over the eight images, and ties in time.
+\end{definition}
+
+A certificate proves density $\le\frac12+\frac\eta2$ for every oscillator, and in fact for the long-time average of every configuration (repository, in Lean). A potential that satisfies all rows for given $u$ and $\eta$ is
+called \emph{valid}. The \emph{slack} of a row is $\eta-w_u(e)-h(t)+h(s)\ge0$. We write $F(u)$ for the largest mean of $w_u$ over a cycle. Valid potentials exist exactly if $F(u)\le\eta$. The linear program is to minimize
+$F$. Its value for the table $T$ is $\val(T)$. By duality it is the largest mean excess of a \emph{fake}, a law of random strips that $T$ cannot tell from a real pattern.
+
+The solver works in rounds. It \emph{settles} $h$ in passes over all rows, picks the nearly tight rows, and improves $u$, $h$ and $\eta$ on this \emph{working set} by some thousand steps of a primal-dual
+method~\cite{LuYang} on the card. The loop around it merges and splits states. The \emph{exact stage} makes integers. The \emph{independent check} builds its own graph from the table.
+
+% =====================================================================
+\section{What is stored, and what determines it}\label{sec:ledger}
+
+\Cref{tab:ledger} lists the large objects of the solver, what each is determined by, and what would really have to be stored.
+
+\begin{table}[tb]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}@{}}
+\toprule
+object & now & determined by & what has to be stored\\
+\midrule
+\emph{main memory} & & & \\
+letter of a row & 1 byte a row & vertices, table & nothing\\
+mark ``was near'' & 2 bits a row & -- & a list, $0.2$--$0.3$ bits a row\\
+key of a vertex & 8 bytes & table & at most $14.2$ bits\\
+block, degree, first row & 14 bytes a vertex & key, rows & nothing\\
+potential & 8 bytes a vertex & tables $u$, but slowly & as many bits as the margin asks\\
+\midrule
+\emph{card, one working row} & & & \\
+letter and scaling & 2 bytes & -- & 1 to 2 bytes\\
+target & 4 bytes & table & rank in a short list, 1--2 bytes\\
+multiplier & 4 bytes, and $0.75$ at the restart & nothing & only where it is not $0$ (about $9\,\%$)\\
+\emph{card, one working vertex} & 40 bytes & & \\
+key and block & 12 bytes & table & 4 to 8 bytes\\
+numbers of the iteration & 28 bytes & nothing & 2 bytes each instead of 4\\
+\midrule
+$\varphi$, $f$, ties & where rows read them & nothing & \textbf{this is the certificate}\\
+\bottomrule
+\end{tabular}
+\caption{The ledger. ``Now'' is the layout of 31 December, from \code{search/marked\_work.py}, \code{search/marked\_lp.py} and section~4f of the roadmap.}
+\label{tab:ledger}
+\end{table}
+
+\begin{observation}[vertices now cost more than rows]\label{obs:vertices}
+The table of round 7 has $1.99\cdot10^{10}$ rows, $7.83\cdot10^8$ vertices and $1.90\cdot10^6$ states. So a vertex has $25.4$ rows. In main memory these take about $32$ bytes, and the vertex itself about $40$. A codec for rows alone can no longer halve
+the total.
+\end{observation}
+
+\begin{observation}[the working set binds first]\label{obs:binds}
+On the card a working row costs $10.75$ bytes and its share of a vertex about $9$ more, at $4.5$ rows a vertex. The last solve held $5.8\cdot10^8$ rows, $2.9\,\%$ of the table, on 16~GB. The passes over all rows need 10 bytes a vertex. They would fit
+the same card up to $2.4\cdot10^{10}$ rows.
+\end{observation}
+
+\begin{observation}[the potentials are the only large object that is neither free nor fixed]\label{obs:free}
+Rows and vertices can be worked out quickly. The tables cannot be changed without changing the certificate. The potentials follow from the tables only by a long computation, and there are many valid ones. This freedom is what
+a lossy code can use.
+\end{observation}
+
+% =====================================================================
+\section{Rows and vertices contain no information}\label{sec:rows}
+
+\subsection{Rows follow from vertices}
+
+\begin{proposition}[proved here]\label{prop:rows}
+Let $E$ be the trimmed graph, $V$ its vertices and $B$ the blocks that it reads. Then $E$ consists of \emph{all} candidate rows with both ends in $V$ and block in $B$.
+\end{proposition}
+
+So a pass over all rows needs $V$, the table, and one bit for each of the $2^{27}$ block patterns (17~MB). For each source it runs through the allowed columns and asks whether the target is in $V$. The log reports $1.1$ to $1.4$ rows before
+trimming for each row after it, so few questions are asked in vain. The program already finds the target of each row in this way. The step from there to storing no letters is small.
+
+It would save 1 byte a row, that is 44~GB at $4.4\cdot10^{10}$ rows, and the 10 bytes a vertex that say where its rows begin. It costs time on the card, and it frees the bus.
+
+\begin{corollary}\label{cor:codec}
+Given the table and the windows, the conditional entropy of the rows is $0$, and so is that of the vertices. A learned code for them can at best rediscover a function that the project has as a program.
+\end{corollary}
+
+The measurement in the log agrees: a general codec already brings a letter from 8 bits to $0.4$. What is left is not randomness, only structure that the codec does not see.
+
+\subsection{Why not a neural codec anyway?}\label{sec:speed}
+
+A latent-variable model compresses to its evidence bound if the bits spent on the latent variable are returned. That is the bits-back argument of Hinton and van Camp~\cite{HintonVanCamp}, and Townsend, Bird and Barber made
+it practical with a stack-like entropy coder~\cite{Townsend}. Two properties make it unsuitable for the inner loop.
+
+\begin{itemize}
+\item \emph{Speed.} A pass handles about $1.1\cdot10^9$ rows a second and the iteration $4\cdot10^9$. A recent comparison lists general neural compressors at $0.2$~MB/s or less~\cite{EDPC}. Reading $2\cdot10^{10}$ bytes once at that speed takes more than a
+day. At peak speed a V100 has some $10^4$ operations for each row of a pass and $3\cdot10^3$ in the iteration, before the time doubles. Networks of a few hundred operations are possible. Decoders for images are not.
+\item \emph{Order.} The stack returns symbols last in, first out. The solver needs targets in random order. Cutting the data into blocks restores access but costs the initial bits of each block.
+\end{itemize}
+
+\subsection{Order is worth 28 bits, and sorting has them}\label{sec:order}
+
+There is one place where bits-back coding applies exactly: data without order. A set of $V$ vertices stored as a list carries $\log_2V!$ useless bits, about $\log_2V-1.44=28.1$ bits a vertex for round 7. Shuffle coding
+returns these bits for general unordered objects, graphs included~\cite{Kunze}, and a fast variant works at megabytes per second~\cite{KunzePractical}. For a plain set, sorting does the same and keeps random access.
+
+\begin{proposition}[proved here]\label{prop:ef}
+Store for each state $k$ the increasing list of its partners $q$ by the code of Elias and Fano. This takes at most $V\,(2+\log_2(K^2/V))$ bits, besides an index of lower order. For round 7 that is $14.2$ bits a vertex. The position of a
+target is found from the table's entries and a search in one list.
+\end{proposition}
+
+Codes of this kind have constant-time access and are used in search engines~\cite{Elias,Vigna}. The bound uses nothing about strips. Two states can only be partners if they agree on the middle row, so with states numbered by
+the recent letters of the middle row the lists should become shorter still. For de Bruijn graphs, which are our plain tables, such orders bring the cost of an edge to a few bits~\cite{Bowe}. Merged tables need not have such an
+order~\cite{Gagie}, and the log warns: rows of one state and letter have runs of only about 2. So we count on $14$ bits, not on less.
+
+\begin{remark}[two limits that disappear]\label{rem:limits}
+With lists by state, a vertex is named by a state and a rank. Then 31-bit vertex numbers, which end near $5.5\cdot10^{10}$ rows, are no longer needed. The 4 bytes a vertex that the card holds to find targets become about 2.
+\end{remark}
+
+% =====================================================================
+\section{Potentials: where a learned code fits}\label{sec:pot}
+
+\subsection{The price of ``some valid potential''}
+
+Fix the tables $u$ and the constant $\eta$. Let potentials take values on a grid, and let $\mathcal P$ be the set of valid ones. Sender and receiver share a model, a probability $p$ on all potentials on the grid. The model may be a neural network. The sender wants
+the receiver to have \emph{some} element of $\mathcal P$.
+
+\begin{proposition}[bits-back for certificates; proved here]\label{prop:bitsback}
+If the sender draws $h$ from a law $\pi$ on $\mathcal P$ and gets back the random bits used for the draw, the net cost is $\KL(\pi\,\|\,p)$ bits. The least possible value is $-\log_2p(\mathcal P)$. It is reached by the model conditioned on validity.
+\end{proposition}
+
+Coding one particular potential $h_0$ costs $-\log_2p(h_0)$, which is much more. The difference is the freedom in $h$. This is the bits-back argument applied to the solution of an inequality instead of the weights of a network. Havasi and
+coauthors turned that argument into a code for network weights that sends a random sample at about the cost of the divergence~\cite{Havasi}. We do not need such a code. The next theorem gets most of the gain with rounding.
+
+\subsection{Margins}
+
+\begin{theorem}[anything within the margin is valid; proved here]\label{thm:margin}
+Let $h$ be a potential, $Z$ a set of rows and $\gamma>0$. Suppose all rows hold with constant $\eta$, and those outside $Z$ have slack at least $\gamma$. Let $g$ be any function on vertices that equals $h$ at the ends of rows of $Z$ and differs from $h$ by
+at most $\gamma/2$ elsewhere. Then $g$ is valid with the same $\eta$.
+
+Such an $h$ exists if and only if $\sum_{e\in C}(\eta-w_u(e))\ge\gamma\cdot\#\{e\in C:e\notin Z\}$ for every cycle $C$.
+\end{theorem}
+
+\begin{corollary}[rounding]\label{cor:round}
+If $F(u)\le\eta-\gamma$, then $Z=\emptyset$ is possible, and a valid potential exists whose values are multiples of $\gamma$.
+\end{corollary}
+
+\begin{corollary}[prediction with exceptions]\label{cor:exc}
+Let $g$ be a prediction of $h$ and $X$ the vertices that are ends of rows of $Z$ or where $|g-h|>\gamma/2$. Then $g$ together with the values of $h$ on $X$ is a valid potential. It needs the parameters of $g$, the set $X$, and one number for each vertex in $X$.
+\end{corollary}
+
+The code is lossless in the only sense that matters: the result proves the same bound. Nothing about $g$ has to be trusted, since every row is tested afterwards. Learned indexes in databases use the same pattern of a model, an error bound and an exact
+repair~\cite{Kraska,PGM}.
+
+\subsection{Where margins come from}\label{sec:margins}
+
+For a bound with $\eta$ above the value the margin is their difference. The project takes $\eta$ 8 to $20\,\%$ above the value, so at round 7 $\gamma$ is $6\cdot10^{-5}$ to $1.6\cdot10^{-4}$. If potentials range over about 20 (our assumption), $17$ to
+$18$ bits suffice in place of 32 or 64.
+
+For $\eta=0$ there is no global margin. But the potentials of the solver look worse than they are. Settling returns the \emph{least} valid potential, and in it nearly every vertex has a row with slack $0$, the row that set its value~\SC{Observation~3.2}. The fix is to
+settle with $w_u+\gamma$ in place of $w_u$. If a cycle gains, put its rows into $Z$ and go on. At the end $Z$ holds the rows of the nearly tight cycles, and all others have slack $\gamma$. How many vertices $Z$ touches as a function of $\gamma$ is the number that
+decides everything in this section. It costs a few settlings (N.2). For comparison, the exact stage for $70\,074$ windows had only $57\,319$ tight rows among $4.2\cdot10^8$.
+
+\subsection{How much a model can add}\label{sec:model}
+
+After rounding to steps of $\gamma$, a residual $h-g$ with standard deviation $\sigma$ costs about $\log_2(4.1\,\sigma/\gamma)$ bits if it is normal. With $\gamma=10^{-4}$ this is $16$ bits for $\sigma=2$, $12$ for $\sigma=0.1$, and $10$ for
+$\sigma=0.02$. \emph{Each halving of the residual saves one bit a vertex.} So the step from 32 to 16 bits is free, and a good model may save 4 to 6 more. We suggest three stages.
+
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Additive:} $g(k,q)=a(k)+b(q)+c(\text{last two columns})$. It needs two numbers a state, 15~MB. Part of it is free, see \cref{rem:gauge}.
+\item \emph{Low rank:} $g$ plus $\langle P(k),Q(q)\rangle$ with vectors of length 8 to 16. About $0.1$~GB.
+\item \emph{A small network} of the same inputs, a few hundred operations, evaluated in integers.
+\end{enumerate}
+
+Training may use random mini-batches of vertices. That is safe here, although it failed for the linear program itself \SB{section~5}, because errors only create exceptions. The loss should count residuals above $\gamma/2$, not squares.
+
+\begin{remark}[gauge]\label{rem:gauge}
+Let $a$ be a function on states that changes sign under the flip. Replacing $h(k,q)$ by $h(k,q)+a(k)-a(q)$ and $\varphi(k,\ell)$ by $\varphi(k,\ell)+a(k)-a(k')$ changes no row. So this part of $h$ can be moved into $\varphi$, and one may choose the $a$ that makes $h$
+easiest to code.
+\end{remark}
+
+\begin{remark}[a correction to {[SB]}]\label{rem:sb}
+[SB] advised against a neural network in place of $h$, because the maximum over all rows would have to be bounded exactly. That objection concerned proofs without a list of rows. Since then a pass over all rows has become cheap, and it is that exact bound.
+The advice still holds for $\varphi$: a network there would restrict the certificate itself.
+\end{remark}
+
+\subsection{What it is good for}
+
+Four places store potentials: the passes over all rows (4 bytes a vertex on the card), main memory (8 bytes), the independent check, and the table that all Lean processes share (12 bytes a vertex). In the iteration, potentials are unknowns, and \cref{sec:card}
+applies instead. At $4.4\cdot10^{10}$ rows with $1.8\cdot10^9$ vertices, 2 bytes in place of 4 on the card free $3.6$~GB. That matters on 16~GB and not on 40.
+
+% =====================================================================
+\section{The working set on the card}\label{sec:card}
+
+\subsection{Corrections in 16 bits}
+
+Near the end of a solve the point moves little. The project already bounds the moves in the last stretches, from $0.03$ down to $0.001$. Then full precision is wasted on the difference. Iterative refinement makes this exact. Write the linear program as: minimize
+$\eta$ over $z=(\eta,u,h)$ with $Az\ge b$.
+
+\begin{proposition}[refinement, after Gleixner, Steffy and Wolter; proved here]\label{prop:refine}
+Let $z_0$ violate no row by more than $\varepsilon$, and let $0<\kappa<1$. Consider the program for a correction $d$: minimize $\eta(d)$ subject to $Ad\ge(b-Az_0)/\varepsilon$. If $d$ violates no row of it by more than $\kappa$ and is within $\kappa$ of
+its optimum, then $z_0+\varepsilon d$ violates no row of the original by more than $\kappa\varepsilon$, and its $\eta$ is within $\kappa\varepsilon$ of the optimum. The matrix $A$ and the set of feasible multipliers are the same in both programs.
+
+If each number of $d$ is at most $D$ in size and stored with $b$ bits after the sign, storage changes a row by at most $11\,D\,2^{-b}$.
+\end{proposition}
+
+Gleixner, Steffy and Wolter use the scheme to reach exact solutions with a solver of limited precision~\cite{Gleixner}. Here it serves memory. With $\kappa=\frac14$ and corrections up to $D=100$ times the present violation, $14$ bits keep the rounding below half of $\kappa$. So 16-bit numbers are enough for the \emph{result} of a stretch. The full point $z_0$ stays in main memory, and the card holds what a row has left, $b-Az_0$.
+
+What the proposition does not say is how the \emph{iteration} behaves when its own numbers have 16 bits. Steps smaller than the grid get lost. Known remedies are random rounding and carrying the rounding error along, and only a test can tell what they cost (N.4).
+
+\subsection{Multipliers only where they are not zero}
+
+At the restarts of round 3 about $9\,\%$ of the working rows had a multiplier. The code already uses this for the restart point: one bit a row and a list for each tile of 256 rows. The same format can hold the running multipliers, with some spare places in each tile for
+rows that wake up. This takes about $1$ to $1.5$ bytes a row in place of $4$. The simpler variant is a 16-bit float for every row, 2 bytes.
+
+\subsection{Short targets}
+
+The target of a working row takes 4 bytes. Its history is known from the source and the letter, so only its rank among vertices with this history is needed. On round 20's table such a rank had $5.9$ bits on average, and 8 bits sufficed for $69\,\%$ of the rows (H.2). H.2 was
+not built because it would not have lowered the peak of main memory. On the card, where the working set binds, the case is better. One byte with an escape for long lists gives about $1.3$ bytes.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+bytes on the card & 31 December & proposed\\
+\midrule
+letter, scaling & 2 & 2\\
+target & 4 & 1.3\\
+multiplier and restart & 4.75 & 1.5--2.5\\
+\emph{a row} & \emph{10.75} & \emph{5--6}\\
+\emph{a vertex} & \emph{40} & \emph{22--24}\\
+\textbf{a row with its share of a vertex} & \textbf{19.6} & \textbf{10--11.3}\\
+\midrule
+rows on 16 GB & $6.0\cdot10^8$ & $1.0$--$1.2\cdot10^9$\\
+rows on 40 GB & $1.7\cdot10^9$ & $3.0$--$3.5\cdot10^9$\\
+\bottomrule
+\end{tabular}
+\caption{Estimate for the working set, with $4.5$ working rows a vertex, $3$~GB for tables and $7\,\%$ of the card left free. The first column agrees with the log ($6.4$ to $6.7\cdot10^8$ rows on 16~GB).}
+\label{tab:card}
+\end{table}
+
+Round 7 settled on its working rows with $2.9\,\%$ of the table. If that share holds, a V100 could settle about $4\cdot10^{10}$ rows with the new layout and $2\cdot10^{10}$ with the present one. If $5\,\%$ are needed, as on the small table of K.4, the numbers are
+$2$ and $1.2\cdot10^{10}$. A 40~GB slice reaches $3.5\cdot10^{10}$ at $5\,\%$ as it is.
+
+\subsection{A learned choice of the working set}\label{sec:learnrows}
+
+Which rows go on the card is a prediction: which rows will carry a multiplier at the end of the round? Slack and detour are two hand-made answers. Detour did well on $4\cdot10^8$ rows and badly on $4.9\cdot10^9$. A small model can combine more signs: slack, detour, whether the row or its
+parent in the coarser table had a multiplier, for how many looks it has been nearly tight, the kinds of its states, and its block. The labels exist for every finished round.
+
+The idea is known for families of similar programs, where the active constraints of new members are learned from solved ones~\cite{Misra}. Here it is safe. A row that is wrongly left out is found by the next pass over all rows. The number to beat is measured already: on $70\,074$ windows, rows
+within detour $0.05$ (2.8\,\% of all) had $96\,\%$ of the final mass. A model is useful if it reaches $99.9\,\%$ of the mass with two thirds of the rows that slack needs (N.5).
+
+% =====================================================================
+\section{Can the table itself be smaller?}\label{sec:fewer}
+
+\subsection{What a factor in memory is worth}\label{sec:worth}
+
+Between $1.29$ and $1.99\cdot10^{10}$ rows the value fell like $R^{-0.7}$. At that rate twice the rows give $0.62$ of the value and four times the rows $0.38$. The straight line through the last values reaches $0$ at $3.9$ to $4.4\cdot10^{10}$ rows, depending on the pair of
+rounds. A power law never does. On the small window sets the exponent rose to 6 or 8 before the table closed, so there the line was the better guide. Compression buys a factor of 2 to 4. It decides the matter only if the line is right.
+
+Two facts from the ladder deserve weight. Closed tables could be shrunk by $36\,\%$ ($53\,660$ windows) and $31\,\%$ ($61\,871$ windows) with the value still $0$. So a table that first closes at $3.2$ to $4.4\cdot10^{10}$ rows may contain one of $2.0$ to $3.0\cdot10^{10}$, and
+the check and Lean should wait for it. And the growth rule is not optimal, for otherwise there would be nothing to shrink. This is room for a better choice of memory.
+
+\subsection{Learning what to remember}\label{sec:classifier}
+
+The loop splits a state where the multipliers disagree about it: a row pair must look the same as the upper pair of one strip and as the lower pair of the next. It looks one letter further back at a time. A dependence that shows only through several letters
+together, or that is rare in each single context, is found late or not at all.
+
+\begin{proposition}[proved here]\label{prop:classifier}
+Let $\mu$ be an optimal fake for $T$. Let $T'$ refine $T$, so that its states are functions of more of the past. Extend $\mu$ to a stationary law of strips and let $\mu_\uparrow$ and $\mu_\downarrow$ be the laws of (state of $T'$, next letter) that it gives to upper
+and to lower row pairs. Let $\varphi'$ belong to an optimal certificate on $T'$. Then
+\[
+\val(T')\ \ge\ \val(T)-\osc(\varphi')\cdot\TV(\mu_\uparrow,\mu_\downarrow),
+\]
+where $\osc$ is the difference between largest and smallest value. A classifier that is shown (state, letter) pairs from both laws in equal numbers and names the law correctly with probability $\frac12+\frac a2$ proves $\TV\ge a$. The best classifier has $a=\TV$.
+\end{proposition}
+
+So memory that no classifier can use is useless, and a good classifier points to memory that may be useful. This is the classifier two-sample test~\cite{LopezPaz}, with the two readings of a row pair as the samples. The bound only says when nothing can be gained. In small random
+examples it was some 40 to 300 times larger than the true gain, so it should not be read as a forecast.
+
+\begin{algorithm}[learned memory]\label{alg:learn}
+\emph{Input:} a solved table with its multipliers.
+\begin{enumerate}[itemsep=1pt]
+\item Sample some $10^8$ long strips from the law of the multipliers.
+\item Train a small recurrent network to tell upper from lower reading, given the past letters and the next one. Its output for each letter is a direction in which $\varphi$ should move.
+\item Cluster pasts by these outputs, with a price for the partners that a state will have. This gives a new automaton. Extracting automata from recurrent networks is an established technique~\cite{Weiss}.
+\item Refine the table by the automaton, solve, merge as usual, and compare with the loop at the same number of rows.
+\end{enumerate}
+\end{algorithm}
+
+The network proposes only the table. The program, the exact stage, the check and Lean are as before, so nothing has to be believed about it. Here we see the best chance for learning, and also a real risk: at constant size a round of merging and splitting now gains
+only $3\,\%$, so the greedy rule may already be near a good table of its kind.
+
+\subsection{Why the rows are a product, and what happens without it}\label{sec:product}
+
+The size comes from pairs. A state of round 7 has $412$ partners on average. Could the two sides be treated separately and only be linked by the middle row? In planning, linear programs with too many constraints have been split in this way by eliminating variables~\cite{Guestrin}, and
+sums can be replaced by maxima of a few simple functions~\cite{Akian}. For our program the general form is this. Let the \emph{context} $c$ of a vertex be all that $T$ remembers of the middle row, and the last two columns of the outer rows. Assume that the context
+decides which pairs of states are vertices, and that the context of a target follows from that of the source and the column.
+
+\begin{proposition}[separated certificates; proved here]\label{prop:sep}
+Let $J$ be a finite set of tokens. Suppose there are functions $P_j,Q_j$ on states, $R_j$ on contexts, and numbers $A_{ij}$, $C_{ij}$ such that
+\begin{enumerate}[label=(\arabic*)]
+\item $\varphi(k,\ell)+P_i(k')-P_j(k)\le A_{ij}$ for all states, letters and $i,j$, where $A_{ij}$ may depend on $\ell$ and on the context of $k$ alone;
+\item $-\varphi(q,\ell')+Q_i(q')-Q_j(q)\le C_{ij}$ in the same way for the lower pair;
+\item for every row $c\to c'$ between contexts and every $i$ there is a $j$ with $A_{ij}+C_{ij}+G_u+R_i(c')-R_j(c)\le\eta$.
+\end{enumerate}
+Then $h(k,q)=\max_j\big(P_j(k)+Q_j(q)+R_j(c)\big)$ is valid with constant $\eta$.
+\end{proposition}
+
+The number of inequalities is a sum: $2|J|^2$ for each state and letter, and $|J|$ for each row between contexts. With one token this is a linear program. If it lost little, the memory problem would be gone.
+
+We expect that it loses much. It drops the memory that the two \emph{outer} rows have of each other's past. On six small random strip programs with three letters of memory the separated form with one token kept 3 to $20\,\%$ of what the third letter gave, in the four cases where it gave anything
+(\cref{sec:prov}). The project found the same with other cuts: sums of certificates kept 1 to $2\,\%$ (I.4), and strips that remember more on one side lost most of the value (S.7). So the product is not an accident of the method. \emph{The joint past of the two outer rows is what the rows
+pay for.} Whether a few tokens recover it we do not know. We list one cheap test (N.8) and do not advise more.
+
+% =====================================================================
+\section{What it adds up to}\label{sec:budget}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}>{\raggedleft\arraybackslash}p{0.17\linewidth}>{\raggedleft\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}@{}}
+\toprule
+at $4.4\cdot10^{10}$ rows & 31 December & proposed & by\\
+\midrule
+main memory of the solver & 160 GB & 60--110 GB & N.3, N.7\\
+card, passes over all rows & 18 GB & 11 GB & N.3, N.7\\
+card, iteration, $2.9\,\%$ of the rows & 28 GB & 16--18 GB & N.4\\
+card, iteration, $5\,\%$ of the rows & 46 GB & 25--28 GB & N.4\\
+independent check & 280 GB & 40 GB & N.1\\
+Lean, shared by all processes & 21 GB & 4--7 GB & N.3\\
+Lean, time & $1.4\cdot10^4$ core-hours & $9\cdot10^3$ & N.9\\
+\bottomrule
+\end{tabular}
+\caption{Estimates. Vertices: $1.8\cdot10^9$. The first column scales the project's own figures. The Lean time scales the 128 core-hours for $4.74\cdot10^8$ letters on $70\,074$ windows. The last line assumes that a closed table shrinks by a third.}
+\label{tab:budget}
+\end{table}
+
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Unit \code{296} needs none of this to reach the forecast size.} It has 340~GB and a 40~GB card. The card holds about $1.7\cdot10^9$ working rows, $4\,\%$ of $4.4\cdot10^{10}$. That lies between the $2.9\,\%$ that settled at round 7 and the $5\,\%$ of K.4. So it is close,
+and N.4 is the reserve.
+\item \emph{A V100 becomes possible, not comfortable.} It would need N.4 and either N.3 or N.7. The gain is the short queue.
+\item \emph{After the solve, Lean is the largest cost.} Ten thousand core-hours are affordable, but shrinking first saves a third, and the faster kernel test of I.3 would now save more than any memory trick.
+\end{enumerate}
+
+\subsection{The independent check from given potentials}\label{sec:witness}
+
+The check builds the graph, keeps all its steps, and computes potentials of its own in some 80 sweeps. This needs 134~GB at $2.0\cdot10^{10}$ rows and 321~GB at $5\cdot10^{10}$, folded by the flip. There is a leaner way with the same force. The certificate brings a list of vertices with
+potentials, and weights for the blocks that trimming would remove, as the export to Lean has them already. The check then asks for each vertex on the list and each allowed column: is the target on the list, and does the row hold? The start vertices must be on the list too.
+
+\begin{proposition}[proved here]\label{prop:witness}
+If the list contains the start vertices and is closed under allowed columns, and all rows hold with constant $\eta$, then the certificate is valid. The check reads every row once, keeps none, and can run over any partition of the sources.
+\end{proposition}
+
+It stays independent. Its code shares nothing with the solver, and wrong potentials can only make it fail. Memory is one table of keys and values, about 40~GB with 8-byte entries and a load of $0.7$, and less with \cref{prop:ef}. The present program takes potentials as a hint already
+(\code{H0}), but it still keeps its steps.
+
+% =====================================================================
+\section{Conjectures and questions}\label{sec:conj}
+
+Each of the first four can be refuted by a run on a stored table.
+
+\begin{conjecture}[margins are wide]\label{conj:margin}
+On the closed table for $70\,074$ windows there is a potential with $\eta=0$ whose rows have slack at least $10^{-4}$ except for a set $Z$ that touches fewer than $1\,\%$ of the vertices.
+\end{conjecture}
+
+\begin{conjecture}[potentials are nearly additive]\label{conj:add}
+For such a potential, $a(k)+b(q)+c(\text{last two columns})$ can be chosen so that the residual has at most a tenth of the standard deviation of $h$.
+\end{conjecture}
+
+\begin{conjecture}[16 bits are enough]\label{conj:bits}
+On the same table, an iteration whose numbers per vertex and row have 16 bits, refined from stretch to stretch as in \cref{prop:refine}, reaches the accuracy of the present solver in at most $1.5$ times as many iterations.
+\end{conjecture}
+
+\begin{conjecture}[learned memory is smaller]\label{conj:memory}
+A table chosen by \cref{alg:learn} reaches the value $0$ on $53\,660$ windows with at most $14\cdot10^6$ rows without shrinking. The loop at its best price needed $17.1\cdot10^6$, and shrinking a closed table led to $13.2\cdot10^6$.
+\end{conjecture}
+
+\begin{question}\label{q:tokens}
+How many tokens does \cref{prop:sep} need before it recovers the value of the joint table? If the number grows with the memory, separation is hopeless. If it stays below about ten, the size of the problem collapses.
+\end{question}
+
+\begin{question}\label{q:zero}
+Is the value on all windows $0$ for some finite table? The evidence is good: one symmetric tie holds exactly for every configuration of vertical period 3 to 6. Nothing in this note bears on the question.
+\end{question}
+
+% =====================================================================
+\section{Plan}\label{sec:plan}
+
+\subsection{Steps, tests and stop rules}
+
+\Needspace{16\baselineskip}
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.06\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}>{\raggedright\arraybackslash}p{0.43\linewidth}@{}}
+\caption{The plan. Baselines are values in the repository.}\label{tab:plan}\\
+\toprule
+step & what & go on if / stop if\\
+\midrule
+\endfirsthead
+\toprule
+step & what & go on if / stop if\\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+\multicolumn{3}{@{}l}{\emph{First: no card needed}}\\*
+\addlinespace
+\textbf{N.1} & One-pass check from given vertices, potentials and block weights (\cref{prop:witness}). First on $70\,074$ windows ($417$~M rows), then on the bound of round 7 & same verdict as \code{marked\_check}; refuses a certificate with one changed number; peak
+below a fifth of the present one\\
+\addlinespace
+\textbf{N.2} & Census of margins on $70\,074$ windows and round 7: settle with $w+\gamma$ for $\gamma=10^{-5},10^{-4},10^{-3}$; vertices touched by $Z$; spread of $h$; residual after the additive fit, and after rank 4 and 16 & go to N.3 if potentials with exceptions take at
+most 16 bits a vertex. Train a network only if rank 16 leaves more than 4 bits to gain\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Second: the card}}\\*
+\addlinespace
+\textbf{N.3} & Potentials in 2 bytes in the passes, the check and the table shared by Lean & same near rows up to $1\,\%$; every row holds in integers\\
+\addlinespace
+\textbf{N.4} & New layout of the working set: 16-bit corrections, multipliers only where not $0$, short targets. One change at a time, on $417$~M rows & adopt what keeps value and largest violation, saves at least $15\,\%$ of the card, and costs at most twice the time a row. Stop
+16-bit iterates if they need over $1.5$ times the iterations\\
+\addlinespace
+\textbf{N.5} & Learned choice of rows: train on rounds 3 to 6, predict the multipliers of round 7 & go on if it catches $99.9\,\%$ of the mass with two thirds of the rows that slack needs. Then one real solve\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Third: fewer rows}}\\*
+\addlinespace
+\textbf{N.6} & Learned memory (\cref{alg:learn}) on $53\,660$ windows, then $61\,871$ & go on if the table at $0$ has at least $15\,\%$ fewer rows than the loop at price $1.2$ ($17.1$~M). Stop after two failures\\
+\addlinespace
+\textbf{N.7} & No letters, blocks or row starts in memory; keys as lists by state (\cref{prop:rows,prop:ef}) & only if a run beyond $5\cdot10^{10}$ rows or on a V100 node is decided. A pass may take twice the present time\\
+\addlinespace
+\textbf{N.8} & Separated form with one token: one linear program on the table with four letters for $53\,660$ windows ($0.0062$/$0.0069$ with the joint table) & go to tokens only if it keeps half of the gain over three letters. We expect it to fail\\
+\addlinespace
+\textbf{N.9} & Shrink any table that closes on all windows before the check and Lean & go to Lean when a shrinking step no longer keeps the value $0$\\
+\end{longtable}
+\endgroup
+
+\subsection{What to do first}
+
+Unit \code{296} should run undisturbed. Its next two or three values say more about the size than any estimate here. In the meantime N.1 and N.2 need only main memory and stored tables. N.1 will be needed whatever \code{296} finds, because a table beyond $5\cdot10^{10}$ rows outgrows the present check, and smaller ones become easier. N.4 is the reserve if \code{296} fills its card before it settles. N.6 can run on the interactive node, because the small sets fit there.
+
+\subsection{What would change our mind}
+
+\begin{itemize}
+\item \emph{\code{296} reaches $0$.} Then N.9, N.1 and Lean are next, and N.3 to N.8 are not needed.
+\item \emph{The value falls more slowly than $R^{-0.5}$ beyond $3\cdot10^{10}$ rows.} Then a factor of 2 in memory is worth less than $30\,\%$ of the value, and the effort belongs to N.6 and to the ties.
+\item \emph{Margins are narrow} (N.2). Then potentials need their full precision, and learned codes are closed.
+\item \emph{16-bit iterates stall} (N.4). Then two cards in step (K.8) are the way to a larger working set.
+\end{itemize}
+
+\subsection{What we do not recommend}
+
+\begin{itemize}
+\item A neural codec, with or without bits-back coding, for rows, letters, targets or keys.
+\item A general codec on the card. The roadmap has rejected it for its speed, and we agree.
+\item A neural network in place of $\varphi$ or of the ties. They are the certificate. Making them smooth would raise its value.
+\item Bits-back coding of potentials by random samples. Rounding within the margin gets nearly the same without shared randomness.
+\item More compression of files on disk. It does not touch what binds.
+\end{itemize}
+
+\subsection{Conclusion}
+
+Compression theory gives a clear answer to the question that prompted this note. Most of what the program handles is determined by a table of two million states, and the right code for it is the program that works it out. The project has found this by itself for the targets, and it holds for all
+rows. What bits-back coding teaches is still useful, one level up: pay only for what the proof needs. A proof needs some valid potential, not a particular one, and margins say how loosely it may be written. The larger promise of learning lies elsewhere, in the choice of what to
+remember. That is the one place where it could make the problem smaller and not only its storage.
+
+% =====================================================================
+\appendix
+\section{Proofs}\label{sec:proofs}
+
+\begin{proof}[Proof of \cref{prop:rows}]
+Unions of sets that satisfy the two conditions satisfy them, so there is a largest one. Let $E'$ be the set of all candidates with both ends in $V$ and block in $B$. Then $E\subseteq E'$. Every vertex of $E'$ lies in $V$ and so has a row of $E$ in and out. Every block read by $E'$ is in $B$, and its images are read by $E$.
+So $E'$ satisfies both conditions, and $E'\subseteq E$. Steps that read no block are candidates to which only the first condition applies.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:ef}]
+The code of Elias and Fano for $n$ increasing numbers below $U$ stores the lowest $l=\lfloor\log_2(U/n)\rfloor$ bits of each directly, and the rest in unary with at most $n+U/2^l$ bits. With $y=U/(n2^l)\in[1,2)$ this is $n(l+1+y)=n(\log_2(U/n)+1+y-\log_2y)\le n(2+\log_2(U/n))$. For
+lists of lengths $n_k$ with sum $V$ the total is $2V+\sum_kn_k\log_2(K/n_k)\le2V+V\log_2(K^2/V)$, because $n\mapsto n\log_2(K/n)$ is concave.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:bitsback}]
+A fixed $h$ costs $-\log_2p(h)$. On average the draw uses, and returns, the entropy of $\pi$. The net cost is $\sum\pi(h)\log_2(\pi(h)/p(h))=\KL(\pi\|p)$. For $\pi$ on $\mathcal P$ this equals $\KL(\pi\,\|\,p(\cdot\mid\mathcal P))-\log_2p(\mathcal P)$, and the first term is at least $0$, with equality for the conditioned model.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:margin}]
+On a row of $Z$ nothing changes. On any other row the left side of \cref{eq:row} changes by at most $\gamma/2+\gamma/2$, and the slack was at least $\gamma$. For the second part put $w'=w_u+\gamma$ outside $Z$ and $w'=w_u$ on $Z$. The potential asked for is one that is valid for $w'$. On a finite graph
+it exists if and only if no cycle has $\sum(w'-\eta)>0$.
+\Cref{cor:round}: with $Z=\emptyset$ the condition says that all cycle means are at most $\eta-\gamma$. Take $h$ from the theorem and round each value to the nearest multiple of $\gamma$, which moves it by at most $\gamma/2$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:refine}]
+With $z=z_0+\varepsilon d$ we have $Az-b=\varepsilon\big(Ad-(b-Az_0)/\varepsilon\big)$ and $\eta(z)=\eta(z_0)+\varepsilon\eta(d)$. So violations and gaps are multiplied by $\varepsilon$. Multipliers $\mu\ge0$ are feasible if $\mu A$ equals the objective, a condition that does not
+contain the right side. A row reads ten numbers with coefficient $\pm1$, and $\eta$, each with an error of at most $D2^{-b}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:classifier}]
+Let $\mu$ be a stationary law on the rows of $T$. The Markov chain with these transitions gives a stationary law of strips, and so of the vertices and rows of $T'$. Let $(u',h')$ be a certificate on $T'$ with constant $\eta'=\val(T')$. Take the mean of its rows. The potential $h'$ cancels by stationarity. The mean of $G_{u'}$
+is the mean of $\chi$, since $f'$ and the ties are read from columns that $T$ knows as well, and $\mu$, being feasible in the dual for $T$, gives them mean $0$. So $\eta'\ge\val(T)+\mu_\uparrow(\varphi')-\mu_\downarrow(\varphi')$, and the last difference is at least $-\osc(\varphi')\TV(\mu_\uparrow,\mu_\downarrow)$. The best
+rule for naming one of two equally likely laws is right with probability $\frac12+\frac12\TV$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:sep}]
+Let $e:s\to t$ be a row with contexts $c\to c'$, and let $i$ attain the maximum in $h(t)$. Choose $j$ by (3). Then
+\begin{align*}
+h(s)&\ge P_j(k)+Q_j(q)+R_j(c)\\
+&\ge\varphi(k,\ell)+P_i(k')-A_{ij}-\varphi(q,\ell')+Q_i(q')-C_{ij}+R_j(c)\\
+&\ge\varphi(k,\ell)-\varphi(q,\ell')+G_u-\eta+P_i(k')+Q_i(q')+R_i(c')=w_u(e)-\eta+h(t).\qedhere
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:witness}]
+Every strip of an oscillator, read from any column on, is a walk from a start vertex. By closure it stays on the list. Summing its rows gives a mean excess of at most $\eta$ plus a term that is bounded by the range of the potentials and vanishes in the limit. Blocks that no oscillator shows only add rows.
+\end{proof}
+
+\section{Provenance and checks}\label{sec:prov}
+
+\paragraph{Sources.} Sizes, values and times come from the roadmap (sections 2 to 7) and the research log of 30 and 31 December at commit \code{bc30e9a}. The layouts were read from \code{marked\_work.py}, \code{marked\_lp.py}, \code{marked\_rows\_compact.cu}, \code{marked\_target.h} and
+\code{marked\_check.c}. Figures for $4.4\cdot10^{10}$ rows are our arithmetic with $24.6$ rows a vertex and $3.2\cdot10^6$ states (the number of states grew like $R^{0.68}$ from round 35 to round 7). The range of the potentials, the spread of residuals and the share of rows that must be on the card at larger
+sizes are assumptions.
+
+\paragraph{Checks on random examples.} To guard against errors we tried the statements on small random problems that have nothing to do with Life. (a) \Cref{prop:rows} on 200 random graphs with blocks in groups of four: no exception. (b) \Cref{thm:margin} on 258 and \cref{cor:round} on 228 random graphs:
+no row violated. (c) \Cref{prop:classifier} on four random strip programs, from two to three letters of memory: the gains were $0.008$ to $0.039$, the bounds $1.3$ to $2.3$. (d) \Cref{prop:sep} with one token on six random strip programs (weights on $3\times3$ blocks, tie $\varphi$ only, three letters): valid on every row. In
+two programs the third letter gave nothing. In the other four the separated form kept $10$, $20$, $3$ and $19\,\%$ of its gain, with $1\,536$ rows in place of $4\,096$.
+
+\paragraph{What is new.} Bits-back coding, codes for sorted lists, refinement, two-sample tests by classifiers and variable elimination are known. Their use for this program is proposed here. Regenerated rows go back to plan item Z.1 of [AP], short targets to [PC] and H.2. References were checked against publishers'
+pages or indexes, not read in full.
+
+\section{Glossary}\label{sec:gloss}
+
+\begin{description}[style=nextline,itemsep=1pt,font=\normalfont\itshape]
+\item[Bits-back coding] coding a random choice and recovering the bits that made it.
+\item[Candidate] a row that table and windows allow, before trimming.
+\item[Context] what a table remembers of the middle row, with the last two columns of the outer rows.
+\item[Exceptions] vertices where a predicted potential is not good enough and the value is stored.
+\item[Margin] a slack that all rows outside a small set have.
+\item[Partner] a state that forms a vertex with a given state.
+\item[Pass] reading all rows once.
+\item[Settle] raise potentials until all rows hold, with tables fixed.
+\item[Slack] by how much a row is satisfied.
+\item[Token] a label from a small set over which a potential is a maximum.
+\item[Working set] the rows on the card.
+\end{description}
+
+
+% =====================================================================
+\begin{thebibliography}{99}\small
+
+\bibitem{Akian}
+M.~Akian, S.~Gaubert and A.~Lakhoua, The max-plus finite element method for solving deterministic optimal control problems: basic
+properties and convergence analysis, \emph{SIAM J.~Control Optim.} \textbf{47} (2008), no.~2, 817--848. \doi{10.1137/060655286}.
+\arxiv{math/0603619}.
+
+\bibitem{Bowe}
+A.~Bowe, T.~Onodera, K.~Sadakane and T.~Shibuya, Succinct de Bruijn graphs, in \emph{Algorithms in Bioinformatics (WABI 2012)}, Lecture
+Notes in Computer Science 7534, Springer, 225--235. \doi{10.1007/978-3-642-33122-0_18}.
+
+\bibitem{Elias}
+P.~Elias, Efficient storage and retrieval by content and address of static files, \emph{J.~Assoc. Comput. Mach.} \textbf{21} (1974), no.~2,
+246--260. \doi{10.1145/321812.321820}.
+
+\bibitem{Elkies}
+N.~D. Elkies, The still-life density problem and its generalizations, in \emph{Voronoi's Impact on Modern
+Science, Book~I}, Inst. Math., Kyiv, 1998, 228--253; \arxiv{math/9905194}.
+
+\bibitem{PGM}
+P.~Ferragina and G.~Vinciguerra, The PGM-index: a fully-dynamic compressed learned index with provable worst-case bounds, \emph{Proc. VLDB
+Endowment} \textbf{13} (2020), no.~8, 1162--1175. \doi{10.14778/3389133.3389135}.
+
+\bibitem{Gagie}
+T.~Gagie, G.~Manzini and J.~Sir\'en, Wheeler graphs: a framework for BWT-based data structures, \emph{Theoret. Comput. Sci.} \textbf{698}
+(2017), 67--78. \doi{10.1016/j.tcs.2017.06.016}.
+
+\bibitem{Gleixner}
+A.~M. Gleixner, D.~E. Steffy and K.~Wolter, Iterative refinement for linear programming, \emph{INFORMS J.~Comput.} \textbf{28} (2016),
+no.~3, 449--464. \doi{10.1287/ijoc.2016.0692}.
+
+\bibitem{Guestrin}
+C.~Guestrin, D.~Koller, R.~Parr and S.~Venkataraman, Efficient solution algorithms for factored MDPs, \emph{J.~Artificial Intelligence
+Res.} \textbf{19} (2003), 399--468. \doi{10.1613/jair.1000}. \arxiv{1106.1822}.
+
+\bibitem{Havasi}
+M.~Havasi, R.~Peharz and J.~M. Hern\'andez-Lobato, Minimal random code learning: getting bits back from compressed model parameters, in
+\emph{Proc. 7th International Conference on Learning Representations (ICLR 2019)}. \arxiv{1810.00440}.
+
+\bibitem{HintonVanCamp}
+G.~E. Hinton and D.~van Camp, Keeping the neural networks simple by minimizing the description length of the weights, in \emph{Proc. 6th
+Annual Conference on Computational Learning Theory (COLT 1993)}, 5--13. \doi{10.1145/168304.168306}.
+
+\bibitem{Kraska}
+T.~Kraska, A.~Beutel, E.~H. Chi, J.~Dean and N.~Polyzotis, The case for learned index structures, in \emph{Proc. ACM SIGMOD International
+Conference on Management of Data (2018)}, 489--504. \arxiv{1712.01208}.
+
+\bibitem{Kunze}
+J.~Kunze, D.~Severo, G.~Zani, J.-W. van de Meent and J.~Townsend, Entropy coding of unordered data structures, in \emph{Proc. 12th
+International Conference on Learning Representations (ICLR 2024)}. \arxiv{2408.08837}.
+
+\bibitem{KunzePractical}
+J.~Kunze, D.~Severo, J.-W. van de Meent and J.~Townsend, Practical shuffle coding, in \emph{Advances in Neural Information Processing
+Systems 37 (NeurIPS 2024)}. \doi{10.52202/079017-2672}.
+
+\bibitem{PC}
+Parallel certificates for the all-period density bound in Conway's Game of Life, guidance note, December 2026; in~\cite{GoLDC},
+\code{paper/allperiod\_03\_parallel\_certs\_roadmap/}.
+
+\bibitem{LopezPaz}
+D.~Lopez-Paz and M.~Oquab, Revisiting classifier two-sample tests, in \emph{Proc. 5th International Conference on Learning Representations
+(ICLR 2017)}. \arxiv{1610.06545}.
+
+\bibitem{EDPC}
+Z.~Lu, X.~Ma, Y.~Huang, M.~Chen, B.~Chen, B.~An and S.-T. Xia, EDPC: accelerating lossless compression via lightweight probability models and
+decoupled parallel dataflow, preprint, 2025. \arxiv{2507.18969}.
+
+\bibitem{LuYang}
+H.~Lu and J.~Yang, Restarted Halpern PDHG for linear programming, preprint, 2024. \arxiv{2407.16144}.
+
+\bibitem{GoLDC}
+maomlab, \emph{game\_of\_life\_density\_conjecture}, GitHub repository, branch \code{state-splitting-bnd5}, commit
+\code{bc30e9a} (31 December 2026), \url{https://github.com/maomlab/game_of_life_density_conjecture}.
+
+\bibitem{Misra}
+S.~Misra, L.~Roald and Y.~Ng, Learning for constrained optimization: identifying optimal active constraint sets, \emph{INFORMS J.~Comput.}
+\textbf{34} (2022), no.~1, 463--480. \doi{10.1287/ijoc.2020.1037}.
+
+\bibitem{AP}
+M.~J. O'Meara, Every period at once: what the all-period strip programme for the density conjecture lacks, and how to trade its
+memory for time, guidance note, 27 December 2026; in~\cite{GoLDC}, \code{paper/periodall\_01\_at\_once\_roadmap/}.
+
+\bibitem{SB}
+M.~J. O'Meara, Mini-batches of strips: stochastic optimization for the all-period strip program, guidance note, 29 December 2026;
+in~\cite{GoLDC}, \code{paper/allperiod\_02\_strip\_batches\_roadmap/}.
+
+\bibitem{SC}
+M.~J. O'Meara, Shards and contracts: how to cut the all-period strip program so that it fits in memory, guidance note, 30 December 2026;
+in~\cite{GoLDC}, \code{paper/allperiod\_04\_shard\_contracts\_roadmap/}.
+
+\bibitem{Townsend}
+J.~Townsend, T.~Bird and D.~Barber, Practical lossless compression with latent variables using bits back coding, in \emph{Proc. 7th
+International Conference on Learning Representations (ICLR 2019)}. \arxiv{1901.04866}.
+
+\bibitem{Vigna}
+S.~Vigna, Quasi-succinct indices, in \emph{Proc. 6th ACM International Conference on Web Search and Data Mining (WSDM 2013)}, 83--92.
+\arxiv{1206.4300}.
+
+\bibitem{Weiss}
+G.~Weiss, Y.~Goldberg and E.~Yahav, Extracting automata from recurrent neural networks using queries and counterexamples, in \emph{Proc. 35th
+International Conference on Machine Learning (ICML 2018)}, PMLR 80, 5247--5256. \arxiv{1711.09576}.
+
+\end{thebibliography}
+
+\end{document}
