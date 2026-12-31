@@ -89,3 +89,53 @@ def test_a_failed_module_is_tried_once_more_and_the_shards_wait_for_what_they_im
     ok = {m["module"]: m["ok"] for m in r["modules"]}
     assert ok["GolDensity.X1"] and not ok["GolDensity.X2"] and r["failed"] == "GolDensity.X2" and "GolDensity.B" not in b
     assert len(list((tmp_path / "lake").glob("GolDensity.X1.failed-*.log"))) == 1            # the reason is kept
+
+
+def test_a_job_writes_its_blocks_itself_and_deletes_them(tmp_path, monkeypatch):
+    """Roadmap L.7 (2026-12-31): the blocks with the rows of a large certificate are never stored; `tops` go to lean itself, lake would ask for their sources."""
+    fake_lake(tmp_path, monkeypatch)
+    lib, here = tmp_path / ".lake/build/lib/lean/GolDensity", tmp_path / "GolDensity"
+    lib.mkdir(parents=True)
+    here.mkdir()
+    (tmp_path / "bin" / "lake").write_text(f"""#!/bin/bash
+echo "$*" >> {tmp_path}/calls.txt
+if [ $1 = env ]; then exit 0; fi
+f=$(echo $2 | tr . /); [ -e $f.lean ] || {{ echo "no source $2"; exit 1; }}
+cat $f.lean >> {tmp_path}/seen.txt; touch .lake/build/lib/lean/$f.olean
+""")
+    (tmp_path / "write.sh").write_text("[ $2 = 3 ] && [ -e stop ] && exit 1\necho \"rows $2 to $3\" > $1/XV$2.lean\n")
+    (here / "P.lean").write_text("namespace X\n")
+    (here / "XS0.lean").write_text("import GolDensity.P\n\nnamespace X\n")
+    (here / "XV1.lean").write_text("mine\n")                                                # a source that is there is neither written nor deleted
+    (here / "XFinal.lean").write_text("import GolDensity.XS0\n" + "".join(f"import GolDensity.XV{i}\n" for i in range(5)) + "\nnamespace X\n")
+    blocks = ["GolDensity.XS0"] + [f"GolDensity.XV{i}" for i in range(5)]
+    (tmp_path / "m.json").write_text(json.dumps({"pre": ["GolDensity.P"], "blocks": blocks, "tops": ["GolDensity.XFinal"],
+                                                 "make": {"prefix": "GolDensity.XV", "command": ["bash", "write.sh", "{dir}", "{i}", "{j}"]}}))
+    monkeypatch.setattr(U, "_repo_root", lambda params: tmp_path)
+    (tmp_path / "stop").touch()
+    r = U.unit_lean_blocks(dict(manifest="m.json", jobs=2), tmp_path, lambda m: None)
+    assert not r["all_ok"] and [m["module"] for m in r["modules"] if not m["ok"]] == ["GolDensity.XV3"]
+    assert "the source was not written" in (tmp_path / "lake" / "GolDensity.XV3.log").read_text()
+    (tmp_path / "stop").unlink()
+    r = U.unit_lean_blocks(dict(manifest="m.json", jobs=2, _previous=r), tmp_path, lambda m: None)
+    assert r["all_ok"] and sorted(f.name for f in here.iterdir()) == ["P.lean", "XFinal.lean", "XS0.lean", "XV1.lean"]
+    seen = (tmp_path / "seen.txt").read_text()
+    assert [seen.count(f"rows {i} to {i + 1}\n") for i in range(5)] == [1, 0, 1, 1, 1] and seen.count("mine") == 1
+    assert (tmp_path / "calls.txt").read_text().splitlines()[-1].startswith("env lean ") and "build GolDensity.XFinal" not in (tmp_path / "calls.txt").read_text()
+
+
+def test_the_local_copy_takes_what_is_built_of_blocks_without_sources(tmp_path):
+    lib, here = tmp_path / ".lake/build/lib/lean/GolDensity", tmp_path / "GolDensity"
+    lib.mkdir(parents=True)
+    here.mkdir()
+    (tmp_path / ".lake" / "packages").mkdir()
+    for f in ("lakefile.toml", "lake-manifest.json", "lean-toolchain"):
+        (tmp_path / f).touch()
+    (here / "XFinal.lean").write_text("import GolDensity.XV0\nimport GolDensity.XV1\n\nnamespace X\n")
+    (lib / "XV0.olean").write_text("0")
+    made = {"GolDensity.XV0", "GolDensity.XV1"}
+    loc = U._lean_local_copy(tmp_path, ["GolDensity.XFinal", *made], lambda m: None, made)
+    got = sorted(str(f.relative_to(loc)) for f in loc.rglob("*X*"))
+    import shutil
+    shutil.rmtree(loc)
+    assert got == [".lake/build/lib/lean/GolDensity/XV0.olean", "GolDensity/XFinal.lean"]

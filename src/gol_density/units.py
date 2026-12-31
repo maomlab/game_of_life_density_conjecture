@@ -1027,10 +1027,11 @@ def _repo_root(params: dict) -> Path:
     return root
 
 
-def _lean_local_copy(root: Path, mods: list, log) -> Path:
+def _lean_local_copy(root: Path, mods: list, log, made=()) -> Path:
     """(2026-12-25) The part of the checkout that ``mods`` need, on the node's own disk: their sources and those of every
     GolDensity module they import, the build products that exist, and the packages.  Every lake and lean process opens thousands
-    of Mathlib files; on the shared file system the processes of one job already fill the server's queue (15 ms per open)."""
+    of Mathlib files; on the shared file system the processes of one job already fill the server's queue (15 ms per open).
+    made: modules whose sources the job writes itself; what is built of them is copied all the same."""
     import re
     import tempfile
     t0 = time.time()
@@ -1041,6 +1042,8 @@ def _lean_local_copy(root: Path, mods: list, log) -> Path:
         if m in need or not m.startswith("GolDensity"):
             continue
         need.add(m)
+        if m in made and not (root / (m.replace(".", "/") + ".lean")).exists():
+            continue
         with open(root / (m.replace(".", "/") + ".lean")) as fh:
             for ln in fh:
                 q = re.match(r"\s*(?:public )?import (\S+)", ln)
@@ -1064,7 +1067,8 @@ def _lean_local_copy(root: Path, mods: list, log) -> Path:
                 built.setdefault(pre + f.split(".")[0], []).append(os.path.relpath(os.path.join(d, f), root))
     files = []
     for m in need:
-        files.append(m.replace(".", "/") + ".lean")
+        if m not in made or (root / (m.replace(".", "/") + ".lean")).exists():
+            files.append(m.replace(".", "/") + ".lean")
         files += built.get(m, [])
     for d in {os.path.dirname(f) for f in files}:
         (loc / d).mkdir(parents=True, exist_ok=True)
@@ -1085,14 +1089,16 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
     after the tops]; or manifest (a JSON with those lists, relative to the repository; listed params
     override it, omit [names] drops some), blocks_slice [i, n] (every n-th block from the i-th), shuffle (a seed: the blocks in random order).  Resumable: lake skips built modules,
     and finished blocks are recorded; no new block starts in the last 40 minutes before the deadline.
-    local (2026-12-25): build in a copy on the node's own disk (_lean_local_copy); finished modules are copied back."""
+    local (2026-12-25): build in a copy on the node's own disk (_lean_local_copy); finished modules are copied back.
+    make (2026-12-31, roadmap L.7): {prefix, command}: the sources of the blocks prefix<k> are not in the repository; the command (with {dir}, {i}, {j} = the folder, k, k + 1)
+    writes one just before it is checked, and it is deleted when it is built.  Then `tops` are compiled by lean itself: lake would ask for these sources."""
     import concurrent.futures as cf
     import resource  # noqa: F401  (os.wait4 returns a struct_rusage)
 
     root = _repo_root(params)
     if params.get("manifest"):              # (2026-12-11) module lists written by a strip-lean-export unit
         man = json.loads((root / params["manifest"]).read_text())
-        params = {**{k: man[k] for k in ("shards", "pre", "blocks", "tops", "axioms") if k in man}, "_shared": man.get("pre", []), **params}
+        params = {**{k: man[k] for k in ("shards", "pre", "blocks", "tops", "axioms", "make") if k in man}, "_shared": man.get("pre", []), **params}
         for k in params.get("omit", []):    # e.g. omit ["tops"] in a job that builds a slice of the blocks
             params.pop(k, None)
     if params.get("blocks_slice"):          # [i, n]: every n-th block from the i-th, for parallel jobs
@@ -1112,9 +1118,11 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
     mult = 1 if sys.platform == "darwin" else 1024          # ru_maxrss: bytes on macOS, KiB on Linux
 
     home = root
+    make = params.get("make")
+    made = {m for m in params.get("blocks", []) if m.startswith(make["prefix"]) and m[len(make["prefix"]):].isdigit()} if make else set()
     if params.get("local"):
         import atexit
-        root = _lean_local_copy(root, [m for k in ("shards", "pre", "blocks", "tops") for m in params.get(k, [])], log)
+        root = _lean_local_copy(root, [m for k in ("shards", "pre", "blocks", "tops") for m in params.get(k, [])] + (params.get("_shared", []) if made else []), log, made)
         atexit.register(shutil.rmtree, root, ignore_errors=True)
         env.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.fileMode", GIT_CONFIG_VALUE_0="false")
 
@@ -1130,10 +1138,26 @@ def unit_lean_blocks(params: dict, outdir: Path, log) -> dict:
 
     def build(mod):
         t0 = time.time()
+        src = root / (mod.replace(".", "/") + ".lean")
+        own = mod in made and not src.exists()               # written here, deleted here; a source that was there stays
+        what = [lake, "build", mod]
+        if made and mod in params.get("tops", []):
+            lib = root / ".lake" / "build" / "lib" / "lean" / mod.replace(".", "/")
+            lib.parent.mkdir(parents=True, exist_ok=True)
+            what = [lake, "env", "lean", "-DautoImplicit=false", "-o", f"{lib}.olean", "-i", f"{lib}.ilean", str(src)]
         with open(logs / f"{mod}.log", "w") as fh:
-            p = subprocess.Popen([lake, "build", mod], cwd=root, env=env, stdout=fh, stderr=subprocess.STDOUT)
+            if own:
+                i = int(mod[len(make["prefix"]):])
+                src.parent.mkdir(parents=True, exist_ok=True)
+                w = subprocess.run([str(c).format(dir=src.parent, i=i, j=i + 1) for c in make["command"]], cwd=home, env=dict(env, OMP_NUM_THREADS="1"), stdout=fh, stderr=subprocess.STDOUT)
+                if w.returncode or not src.exists():
+                    fh.write(f"the source was not written: exit code {w.returncode}\n")
+                    what = ["false"]
+            p = subprocess.Popen(what, cwd=root, env=env, stdout=fh, stderr=subprocess.STDOUT)
             _, status, ru = os.wait4(p.pid, 0)
         p.returncode = os.waitstatus_to_exitcode(status)
+        if own:
+            src.unlink(missing_ok=True)
         if root != home and p.returncode == 0:
             copy_back(mod)
         if p.returncode:                                     # the next try writes a new log: keep this one

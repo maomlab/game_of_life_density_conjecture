@@ -11,7 +11,8 @@ States get new numbers: the start, those with at most 17 entries, then those wit
 NAME.manifest.json lists them in the order in which they can be checked.
 
 With ROWS=1 (GolDensity/StripTiesRows.lean, for certificates of 1e9 rows and more) the rows are in no table: every block of vertices holds its own, csrc/marked_lean.c writes these modules, and
-nothing here holds a row in memory.  With VLATER=1 too, the modules StripNAMEV<k> are left out; `bin/marked_lean WORK rows NAME OUTDIR FIRST LAST VBLOCK PER` writes those of a part.
+nothing here holds a row in memory.  With VLATER=1 too, the modules StripNAMEV<k> are left out; `bin/marked_lean WORK rows NAME OUTDIR FIRST LAST VBLOCK PER` writes those of a part.  The manifest's `make` tells a lean-blocks
+unit to do so block by block (keep WORK_PREFIX.vkey, .vh and .table on a folder that the jobs see).
 
 usage: marked_lean_export.py CERT.exact.npz TABLE.npz SECTOR.npy|all WORK_PREFIX OUTDIR|- NAME [PART.npz]      env LOG2CAP=26, MAXSW=3000, SHARD_MB=32, SBLOCK, WBLOCK, VBLOCK (numbers a block), PER (theorems a block)"""
 import json
@@ -340,7 +341,7 @@ theorem longtime_density_{name} : LongTimeLe (1 / 2 + (({eta} : ℕ) : ℝ) / ({
         f.write('\nend StripRegular\n')
     lib = lambda m_: 'GolDensity.' + m_                       # noqa: E731    shards, pre, blocks, tops, axioms: what a lean-blocks unit reads
     json.dump(dict(shards=[lib(x) for x in sw.names], pre=['GolDensity.' + (lib_ if ties else 'StripMarkedAll'), lib(mod)], blocks=[lib(x) for x in files], tops=[lib(mod + 'Final')],
-                   axioms=[f'StripRegular.{name}_density'] + [f'StripRegular.oscillator_density_{name}'] * (sector == 'all') + [f'StripRegular.longtime_density_{name}'] * (sector == 'all' and local), main=mod, final=mod + 'Final', vertices=nv, letters=letters, states=len(tab), windows=int(win.sum()), D=D, eta=eta), open(f'{out}/{mod}.manifest.json', 'w'), indent=1)
+                   axioms=[f'StripRegular.{name}_density'] + [f'StripRegular.oscillator_density_{name}'] * (sector == 'all') + [f'StripRegular.longtime_density_{name}'] * (sector == 'all' and local), **({'make': dict(prefix=lib(mod + 'V'), command=['bin/marked_lean', os.path.abspath(work), 'rows', name, '{dir}', '{i}', '{j}', E.get('VBLOCK', '512'), str(per)])} if local and E.get('VLATER') == '1' else {}), main=mod, final=mod + 'Final', vertices=nv, letters=letters, states=len(tab), windows=int(win.sum()), D=D, eta=eta), open(f'{out}/{mod}.manifest.json', 'w'), indent=1)
     say(f'{len(sw.names)} shards, {len(files)} block modules in {out}')
 
 
