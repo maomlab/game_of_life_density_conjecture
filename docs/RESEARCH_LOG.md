@@ -6034,3 +6034,12 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - **All windows, round 4: 12 948 821 196 rows, 513.0 M vertices, 1 414 217 states**, built in 18 minutes with the lean builder (beside tests). First stretch (3 000 iterations, 0.082 s each): **0.0010221 / 0.0009589, KKT 6.3e-5**. Only 389 M rows
   went on the card, 0.69 of what was allowed (10.4 GB): the list of near rows from which they are taken was too long, and its threshold fell by 0.7 at once, to 565 M rows where 970 M had room. Now it falls by what the number of rows asks for
   (`room_for_lists`). 9.3 % of the rows had a multiplier at a restart; besides rows and vertices 2.97 GB.
+
+### 2026-12-31, 02:15: unit `304` complete; round 4 of the all-windows run settled on its near rows
+- **Unit `304`: `StripRegular.W70074_density` in Lean**: density at most 1/2 for every oscillator, of any period, with windows in the set of 70 074. 2 422 blocks, no module failed, 128 core-hours (80 to 110 expected), standard axioms.
+  `results/lean-marked-70074`.
+- **All windows, 12 948 821 196 rows: 0.0011002 / 0.0010878**, KKT 1.2e-5 on 637 M near rows (4.9 % of the table; 666 M in the stretch before, which stopped by itself at KKT 1e-5 after 2 368 iterations). The first solve of this size that
+  settles on the rows it has; 2.7 M rows outside are still violated by more than 0.01 (worst 0.146), so it is no bound, and the value of the table is at least about this.
+- **The forecast gets worse.** The rounds before had not settled, and such values lie too low (the first stretch here, with 389 M rows: 0.00102 / 0.00096). From 9.92 to 12.95e9 rows the middle fell from at least 0.00118 to 0.00109, so a line
+  reaches 0 not before some 4e10 rows, and as a power of the rows the exponent is about -0.4 since 4.8e9. The value must reach 0 at a finite size only if the ties suffice. So units `296` and `306` get higher limits (3e10, 4e10 rows).
+- Tests with all switches on: exact step, ties, choice, targets, strips 74 passed. `marked_work_exact.py` turns `COMPACT` and `SHORT` off for itself. A working set has at most 2.1e9 rows.

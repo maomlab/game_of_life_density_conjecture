@@ -193,4 +193,5 @@ def positive(graph, state, out):
 
 
 if __name__ == '__main__':
+    E['COMPACT'] = E['SHORT'] = '0'                           # whatever the unit's solves use: the small programme here is in the double layout, and `choose` has to count its bytes
     {'value': lambda: value(*sys.argv[2:5]), 'positive': lambda: positive(*sys.argv[2:5]), 'part': lambda: part(*sys.argv[2:5]), 'whole': lambda: whole(sys.argv[2], sys.argv[4])}[sys.argv[1]]()

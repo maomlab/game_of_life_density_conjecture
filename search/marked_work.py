@@ -1358,7 +1358,7 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False, c
         h, P, G = F.dense(pt) if stage is None else stage.dense(F, pt)
     takes = lambda rows, nv: need_of(F, rows, nv)            # noqa: E731
     if short(F) and stage is None and cuts is None and int(E.get('BOTH', '0')):
-        fits, rest = lambda rows, nv: max(takes(rows, nv) / card, rows / maxrows), None if slim else ~F.torch.as_tensor(pt.core, device=F.dev)
+        fits, rest = lambda rows, nv: max(takes(rows, nv) / card, rows / min(maxrows, 2.1e9)), None if slim else ~F.torch.as_tensor(pt.core, device=F.dev)
         bare = False                                         # only the rows with a multiplier have to stay
         while True:
             try:
