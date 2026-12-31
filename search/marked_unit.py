@@ -53,18 +53,24 @@ def hint(g, x, out):
     np.stack([np.concatenate([k << 25 | q, m[q] << 25 | m[k]]), np.concatenate([h, h])], axis=1).tofile(out)
 
 
+def allowed(nv):
+    """vertices that a check visits, against those of the pruned graph, on all windows.  Counted: 1.33 at 9.3e6, 1.17 at 2.4e7, 1.11 at 5.2e7, 1.083 at 1.03e8, 1.073 at 1.47e8, 1.068 at 1.91e8, 1.052 at 7.8e8
+    (2026-12-31); the steps are 1.175 to 1.18 times the rows at every size"""
+    return (1.05 + 4e6 / nv) * nv
+
+
 def check_needs(nv, ne, fold=False):
     """for all windows, from the vertices and rows of the graph: the size of the hash table that search/marked_check.py needs (bits) and the main memory with its steps kept (GB).  It does not fold by the flip:
-    2.04 times the vertices and the rows, and its hash table may be filled to 0.7.  With FOLD=1 it does, and has as many as the graph and the few that the exact stage never sees"""
-    cap, f = 20, 1.05 if fold else 2.1
-    while f * nv > 0.66 * 2 ** cap:
+    twice the vertices and the steps, and its hash table may be filled to 0.7.  With FOLD=1 it does"""
+    cap, f = 20, 1 if fold else 2
+    while f * allowed(nv) > 0.66 * 2 ** cap:
         cap += 1
-    return cap, (12.0 * 2 ** cap + 26.0 * f * nv + 4.13 * f * ne) / 1e9
+    return cap, (12.0 * 2 ** cap + 26.0 * f * allowed(nv) + 4.13 * f * 1.18 * ne) / 1e9
 
 
 def closed_needs(nv):
-    """the same for the check that keeps no step (CLOSED=1, folded by the flip): every step that is allowed, also from vertices that the pruning took out: 1.05 times the graph on all windows, 1.22 on 70 074"""
-    cap, n = 20, 1.25 * nv
+    """the same for the check that keeps no step (CLOSED=1, folded by the flip): every step that is allowed, also from vertices that the pruning took out"""
+    cap, n = 20, 1.1 * allowed(nv)
     while n > 0.66 * 2 ** cap:
         cap += 1
     return cap, (max(8.0 * 2 ** cap + 8 * n, 17 * n) + 3e9) / 1e9

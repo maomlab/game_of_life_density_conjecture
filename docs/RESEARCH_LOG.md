@@ -6177,3 +6177,13 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - Groups that hold by construction (a margin of kappa times the width on every row, equal values where the intervals of a cell meet): kappa 0.03 leaves 0.827 of the rows on 53 660 windows and 0.778 on 61 871; kappa 0.1 and more has no potential within 600 sweeps.
 - Decision: the gate was a fifth of the rows (G.2) or half (J.2). Neither is in sight, so neither is built.
 - **The two-letter loop** ended at 11:10 at its first solve: in the copy the sources were newer than the libraries built from them (copied dates), and the loader refuses that. The dates are those of the originals again, contents compared first; it runs since 11:11.
+
+### 2026-12-31, 11:25: two letters ahead do not pay (N.6); the check without steps with a value above 0; its size rules
+
+- **Splits judged by the next two letters** (`AHEAD=2`, a copy outside the repository), 53 660 windows, same start, price 1.2, 8 000 iterations a round. Rows and primal / dual value: 9 221 746 0.0059936 / 0.0061714; 9 787 517 0.0048415 / 0.0054142; 10 356 002 0.0038906 / 0.0042098;
+  10 961 998 0.0022083 / 0.0025485; 11 922 659 0.0011826 / 0.0015825; 13 165 628 0.0001761 / 0.0005702; 15 000 606 -0.0001491 / 0.0000574; 17 421 683 0.0000001 / -0.0000196 (KKT 1.5e-4, stopped there by hand). Rows of the present rule (`bench/ties_price12`) at the same middle value, by interpolation:
+  0.998, 1.006, 1.010, 0.993, 0.998, 0.932 times; the next two are below what these solves resolve. The gate was 0 with at most 14.5 M rows; the present rule has 0 at 17.1 M. Not adopted. The states that are split for what shows a letter later were 604 to 817 of some 6 000 a round.
+- **The check without steps (`CLOSED=1`) had not been tried with eta > 0.** Now on the certificate `A4` of all 94 592 windows (no ties, 288 006 158 rows, eta = 513699/2^26): its graph built again (the same vertices and degrees), the list of 381 364 + 137 590 blocks from the pruning, then `checked` of
+  `search/marked_unit.py` as a job would call it: 12 384 565 vertices, 339 343 990 steps, every allowed one, 23 sweeps, 94 s for the search, 2.8 GB, HOLDS with the same eta. The bound from round 7 goes the same way.
+- **Size rules of the checks were too small.** Against vertices and rows of the pruned graph the checks on all windows visited 1.33, 1.17, 1.11, 1.083, 1.073, 1.068, 1.052 times the vertices (9.3 M to 783 M) and 1.175 to 1.18 times the steps; `check_needs` had 1.05 for both, so its memory was some 9 % too low at 2e10 rows and its hash
+  table could be too small below 1e8 vertices. Corrected (`allowed`), with a test against the seven checks. With 340 GB: folded with steps up to about 4.7e10 rows, without steps 55 GB at 5e10.
