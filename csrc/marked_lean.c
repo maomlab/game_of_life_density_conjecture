@@ -10,6 +10,8 @@
    output NAME.vkey (uint64: a << 25 | b, sorted), NAME.vh (int64: potentials, h(target) + weight <= h), NAME.vdeg (uint16), NAME.vedge (uint64: x | target << 12, vertex by vertex), NAME.vsil (uint32, four
           a vertex), NAME.vfst (uint32 2^18 * 64: the vertex after three columns with the marks m0 + 8 m1)
    usage: marked_lean NAME LOG2CAP MAXSWEEPS      exit 0 = done, 1 = no potentials found; more than 2^28 vertices only with env ROWS=1
+   NAME.vnf (int64): with ROWS=1 and 2^28 vertices or more (or FRONT=1) the vertices of .vfst get the first numbers, since Lean's table has 28 bits for them: so many of them, sorted, then the others,
+          sorted; else 0 and all are sorted
    ROWS=1 (GolDensity/StripTiesRows.lean: the rows go into the blocks): .vedge, .vdeg, .vsil are not written.  The blocks are written from the vertices and the table, by whoever needs them:
           marked_lean NAME rows LEANNAME OUTDIR FIRST LAST VBLOCK PER      the modules StripLEANNAMEV<k>.lean, k = FIRST .. LAST - 1; every row is checked against the potentials on the way */
 #include <stdint.h>
@@ -69,12 +71,16 @@ static inline int jm(int e, int f) { return (e >> 4 & 3) | (f >> 4 & 1) << 2; }
                 if (t_ < 0 || u_ < 0) { fprintf(stderr, "the table rejects a letter\n"); exit(2); } \
                 const uint64_t to = pair(t_, u_); const int64_t w = py[64 * m_] + pa[TOP[x]] + pb[BOT[x]] + (gt_ ? gt_[c_] - QT[8 * (size_t)(z0 << 12 | z1 << 6 | z2) + (c_ >> 3)] : 0); (void)w; __VA_ARGS__ } } } } while (0)
 /* the modules of the vertices, as search/marked_lean_export.py writes them with ROWS=1 */
+static int64_t NF;                                                 /* the first NF vertices are a sorted list of their own */
+static int64_t below(const uint64_t *V, int64_t lo, int64_t n, uint64_t key) { while (n > 1) { const int64_t h = n >> 1; if (V[lo + h] <= key) lo += h; n -= h; } return lo; }
 static int64_t place(const uint64_t *V, int64_t nv, uint64_t key) {
-    int64_t lo = 0, n = nv; while (n > 1) { const int64_t h = n >> 1; if (V[lo + h] <= key) lo += h; n -= h; }
-    if (V[lo] != key) { fprintf(stderr, "missing vertex\n"); exit(2); } return lo;
+    if (NF) { const int64_t i = below(V, 0, NF, key); if (V[i] == key) return i; }
+    const int64_t i = NF < nv ? below(V, NF, nv - NF, key) : 0;
+    if (V[i] != key) { fprintf(stderr, "missing vertex\n"); exit(2); } return i;
 }
 static int modules(const char *nm, char **a) {
     size_t n; const uint64_t *V = map(nm, ".vkey", &n); const int64_t nv = n / 8; const int64_t *h = map(nm, ".vh", &n); if ((int64_t)n != 8 * nv) return 2;
+    { char p[4096]; snprintf(p, sizeof p, "%s.vnf", nm); if (!access(p, F_OK)) { int64_t *f = rd(nm, ".vnf", 8); NF = *f; free(f); if (NF < 0 || NF > nv) return 2; } }       /* older exports have none: all sorted */
     const char *N = a[0]; const long first = atol(a[2]), last = atol(a[3]), size = atol(a[4]), per = atol(a[5]); int bad = 0;
 #pragma omp parallel for schedule(dynamic, 1) reduction(|:bad)
     for (long k = first; k < last; k++) {
@@ -126,7 +132,7 @@ int main(int argc, char **argv) {
         for (int i = 0; i < 3; i++) { k = TAB[64 * (size_t)k + TOP[xs[i]]]; q = TAB[64 * (size_t)q + BOT[xs[i]]]; if (k < 0 || q < 0) { fprintf(stderr, "the table rejects a start\n"); return 2; } }
         const uint64_t key = pair(k, q); FST[64 * (size_t)w + d] = key; if (insert(key)) V[nv++] = key;
     }
-    int64_t ne = 0; uint64_t lo = 0;
+    const uint64_t starts = nv; int64_t ne = 0; uint64_t lo = 0;
     while (lo < nv) {
         const uint64_t hi = nv; int full = 0;
 #pragma omp parallel reduction(+:ne) reduction(|:full)
@@ -142,7 +148,9 @@ int main(int argc, char **argv) {
     fprintf(stderr, "%llu vertices, %lld steps (%.0fs)\n", (unsigned long long)nv, (long long)ne, now() - t0);
     if (nv >= 1ULL << (local ? 32 : 28)) { fprintf(stderr, "more than 2^%d vertices\n", local ? 32 : 28); return 2; }
     if (argc > 4) return 0;
-    qsort(V, nv, 8, cmp); ID = malloc(4 * CAP); H = calloc(nv, 8); uint8_t *act = malloc(nv), *nxt = calloc(nv, 1); if (!ID || !H || !act || !nxt) return 2;
+    NF = local && (nv >= 1ULL << 28 || getenv("FRONT")) ? (int64_t)starts : 0;
+    if (NF) qsort(V, NF, 8, cmp);
+    qsort(V + NF, nv - NF, 8, cmp); ID = malloc(4 * CAP); H = calloc(nv, 8); uint8_t *act = malloc(nv); if (!ID || !H || !act) return 2;
 #pragma omp parallel for
     for (uint64_t i = 0; i < nv; i++) ID[find(V[i])] = (uint32_t)i;
     memset(act, 1, nv); int done = 0;
@@ -179,7 +187,7 @@ int main(int argc, char **argv) {
 #pragma omp parallel for
     for (uint64_t i = 0; i < nv; i++) H[i] = -H[i];
     uint32_t *F = calloc((size_t)64 << 18, 4); if (!F) return 2; for (size_t i = 0; i < (size_t)64 << 18; i++) if (FST[i] != EMPTY) F[i] = ID[find(FST[i])];
-    wr(nm, ".vkey", V, 8 * nv); wr(nm, ".vh", H, 8 * nv); wr(nm, ".vfst", F, ((size_t)4 << 18) * 64);
+    wr(nm, ".vkey", V, 8 * nv); wr(nm, ".vh", H, 8 * nv); wr(nm, ".vfst", F, ((size_t)4 << 18) * 64); wr(nm, ".vnf", &NF, 8);
     printf("%llu vertices, %llu letters read, %lld steps in all (%.0fs)\n", (unsigned long long)nv, (unsigned long long)letters, (long long)ne, now() - t0);
     return 0;
 }

@@ -6110,3 +6110,5 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   test `tests/test_marked_lean_rows.py`. The old format gives the same data modules as on 2026-12-30.
 - **Jobs write their own blocks (08:07):** `lean-blocks` units know `make` (prefix, command) from the manifest: a source that is not in the repository is written into the job's folder before its block is checked and deleted after it; the last module is then compiled by `lean` itself, since `lake`
   would ask for the sources. Two new tests with a stand-in for `lake`; all 24 tests of the units pass. Not tried yet with the real `lake` on a cluster job.
+- **First vertices first (08:10):** the table of the first vertices (`vfst`) has 28 bits a number, `296`'s table 8.9e8 vertices. From 2^28 vertices on (or `FRONT=1`) `csrc/marked_lean.c` numbers these vertices first (at most 2^18 * 64 = 1.7e7), `NAME.vnf` says how many. 53 660 windows with `FRONT=1`: 1 724 416 of
+  3 576 507 vertices are first ones; same vertices, potentials and rows as the finished export (29 371 vertices of four modules compared row by row). Without it nothing changes, byte for byte. Test added.
