@@ -28,7 +28,7 @@
      "BOUND": "0.0018",
      "CHECK_LOG2CAP": "33",
      "STORE": "1",
-     "MERGE": "0.6",
+     "MERGE": "0.25",
      "MOST": "0.1",
      "HOURS": "60",
      "ROWGEN": "1",

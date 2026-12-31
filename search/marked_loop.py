@@ -36,18 +36,22 @@ def closed(z):
 
 def price(D, r):
     """what merging may cost before round r, in shares of the value for a share of the rows.  With value ~ rows^-x a merge pays up to the price x (53 660 windows, x about 6: 0 at 20.7e6 rows with 0.25, 17.1e6
-    with 1.2; 2026-12-31).  x from the last two rounds (DIR/values), at least MERGE and at most MERGE_MOST; without MERGE_MOST it is MERGE"""
+    with 1.2; 2026-12-31).  x (DIR/values) from the last round and the latest one before it with at least 15 % fewer rows; at least MERGE and at most MERGE_MOST; without MERGE_MOST it is MERGE.  Only from
+    x = 1.5 on, near the end: with a smaller one merging takes what the split adds and the table stands still (unit 296: 22.99, 24.66, 23.80e9 rows with prices of 0.6 and 1.08, where 0.25 had added 27 % a round)"""
     least, most = float(os.environ.get('MERGE', '0')), float(os.environ.get('MERGE_MOST', '0'))
     f = f'{D}/values'
     if most <= least or not os.path.exists(f):
         return least
     was = {int(a): (float(b), float(c)) for a, b, c in (ln.split() for ln in open(f) if ln.count(' ') == 2)}
-    if r - 1 not in was or r - 2 not in was:
+    if r - 1 not in was:
         return least
-    (n0, v0), (n1, v1) = was[r - 2], was[r - 1]
-    if n1 <= 1.01 * n0 or v0 <= 0:                           # no growth to judge by
+    n1, v1 = was[r - 1]
+    small = [q for q in was if q < r - 1 and 1.15 * was[q][0] <= n1]
+    if not small or was[max(small)][1] <= 0:                 # no growth to judge by
         return least
-    return min(most, max(least, math.log(v0 / max(v1, 1e-3 * v0)) / math.log(n1 / n0)))
+    n0, v0 = was[max(small)]
+    x = math.log(v0 / max(v1, 1e-3 * v0)) / math.log(n1 / n0)
+    return min(most, x) if x >= max(1.5, least) else least
 
 
 def main(D, sector, table, rounds):

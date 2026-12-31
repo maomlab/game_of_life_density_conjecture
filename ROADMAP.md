@@ -283,7 +283,7 @@ A line through the last two reaches 0 at 4.4·10¹⁰ rows; on 61 871 windows th
 (`NODST=1`; the exact step too since 2026-12-31). The independent check counts a strip and the same strip upside down once where memory asks for it (`FOLD=1`, 2026-12-31; it first tests that every weight is the same upside down): 134 GB at 2·10¹⁰ rows, 321 at 5·10¹⁰, half of before, so `296` can check its own tables up to about 4.8·10¹⁰ rows.
 
 **What merging may cost.** With value ~ rows^−x a merge that gives up the share c of the value for the share s of the rows pays if c < x·s. On 53 660 windows x is 6 to 8, and the loop settles at 0 with 17.1 M rows at the price 1.2, where the price 0.25 first showed 0 at
-20.7 M. The loop now measures x and uses it as its price (`MERGE_MOST`). On all windows x is still small, so the gain comes only near the end.
+20.7 M. The loop now measures x and uses it as its price (`MERGE_MOST`). (Corrected 2026-12-31, 11:55: used too early, this stopped the growth of unit `296` at 2.3 to 2.5·10¹⁰ rows; now only from x = 1.5 on, measured over at least 15 % more rows.) On all windows x is still small, so the gain comes only near the end.
 
 **How few rows on the card (K.4)**, 61 871 windows, 103 M rows, value 0, from the 52 M-row point, 31 000 iterations: 5 % by detours −0.00024 / −0.00018 with 9 rows violated by more than 0.01; 5 % by slack −0.0064 / −0.0059 with 23 M; **2 % by detours 0.0040 / 0.0009 with 29 495: too few.** So plan with 5 %: 1.3·10¹⁰ rows need about 24 GB on the card as it is, about 17 GB in the tighter layout.
 

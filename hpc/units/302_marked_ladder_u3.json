@@ -15,7 +15,7 @@
      "runs/marked-grow-seed/u3.sector.npy"
     ],
     "env": {
-     "LOG2CAP": "29",
+     "LOG2CAP": "30",
      "OMP_NUM_THREADS": "12",
      "TIME_WIDTH": "-5",
      "TOL": "1e-5",
@@ -23,10 +23,10 @@
      "GROW": "0.4",
      "OMEGA_MIN": "1e-6",
      "LOG_EVERY": "300",
-     "MAXROWS": "5e9",
+     "MAXROWS": "1e10",
      "ETA_STOP": "5e-5",
      "BOUND": "0.0012",
-     "CHECK_LOG2CAP": "30",
+     "CHECK_LOG2CAP": "31",
      "STORE": "1",
      "MERGE": "0.25",
      "MOST": "0.1",
@@ -39,7 +39,7 @@
      "BOTH": "40",
      "MOVES": "0.03 0.02 0.01",
      "OVER": "0.08 0.12 0.2",
-     "COMPACT": "1",
+     "SPARSE_MERGE": "1", "NODST": "1", "LEAN_ROWS": "2e9", "COMPACT": "1",
      "SHORT": "1"
     }
    }
