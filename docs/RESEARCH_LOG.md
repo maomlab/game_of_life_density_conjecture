@@ -6083,3 +6083,10 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   (310 GB allowed) and `306` (560) end with a message if they do not fit, instead of holding a card for days on the slow path. The certificate is then complete but not independently checked, and the check goes to a node with large memory.
 - Merging 2.0e10 rows took this job to 106.5 of its 107.4 GB (`marked_defect` 63 GB, `marked_coarsen.py` 37 GB, two small loops beside it about 3 GB). The small loops at prices 2.5 (11.65 M rows: 0.00096 / 0.00138) and 5 (9.54 M: 0.00502 / 0.00551)
   were stopped for that; nothing was killed. No other work beside the merge at this size.
+
+### 2026-12-31, 06:45: a round at constant size; `302`'s last table settled here
+- **Round 7 of the all-windows run, 19 917 241 768 rows, 782.8 M vertices, 1 897 893 states: 0.0008120 / 0.0008135** (KKT 1.0e-5, 4 672 iterations, 51 minutes; worst 0.16, 5.7 M rows violated by more than 0.01). Merged at the measured price 0.70:
+  19.99e9 -> 14.77e9 rows (-26.1 %) for an estimated 9.7 % of the value, then split back to the size before. **3 % in value for 90 minutes: that is what merging and splitting at constant size gives here.** From about the same merged size (14.33e9 at
+  price 0.25, 14.77e9 at 0.70) the two rounds came to 0.000836 and 0.000813 at 2.0e10 rows. As expected from the rule (value ~ rows^-0.7) the higher price is worth little on all windows as yet.
+- So this node is at its end for all windows (card and main memory). The loop is stopped; its newest round is what `296` begins with.
+- Now here: the last table of `302` (78 282 windows, 4 917 157 828 rows) from its saved point after 9 000 iterations (-0.0000223 / -0.0000122, worst 2.2e-3), with the tighter layout and no stored targets, in `runs/marked-u3-here`; then integers and check.
