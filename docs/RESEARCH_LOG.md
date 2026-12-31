@@ -6158,3 +6158,11 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - **Round 7's lost blocks:** its graph built again on this node (1 175 s, 23.4e9 rows before pruning, 823 M vertices), the same vertices, degrees and size; `g7.gone` has 381 364 and 137 590 blocks, as many as on round 35's table and on unit `296`'s last one. So the bound from round 7 can be checked here without steps (28 GB).
 - Unit `296`, round 2 settled: **24 663 613 877 rows, 0.000726**.
 - `302`'s last table, exact stage: 80 000 iterations, 538 132 rows tight, 527 undecided, |T residual| 2.2e-6; 3 800 iterations later the constraints hold to 1.7e-8. On 70 074 windows it settled soon after that point.
+
+### 2026-12-31, 11:05: an exact stage that can be cut off; the exact stage of the 78 282 windows
+
+- **A defect in the last stage.** `finish` in `search/marked_unit.py` began the exact stage again with a new part and deleted the saved point of the second phase (`x.sub.phase2.npz`). On the 4.9e9 rows of 78 282 windows this phase has taken three hours of the V100 so far, and a job of units `296`, `302`, `306`
+  is at most 4 to 24 hours long: such a stage could have begun again in every job and never ended. Now `x.part.made` names the point and the settings that a part was made from, and a job that finds them goes on where the last one stopped; so does a second and third part. `tests/test_marked_unit_resume.py`
+  cuts it off at four places.
+- **78 282 windows, exact stage so far:** round 0 of the second phase came out clean after 96 000 iterations (538 132 rows tight, none undecided, |T residual| 3.6e-10), but among all rows of the part some are violated by up to 0.029; 389 826 rows joined, and round 1 is at 128 947 undecided rows after 16 000 iterations.
+  It is stopped at a saved point, so that the test of the two-letter rule and the bound from round 7 get the card, and goes on after them.

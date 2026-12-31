@@ -142,15 +142,26 @@ def finish(sector, g, p, x):
         try:
             if os.path.exists(x + '.not0'):
                 sys.exit('the value 0 was tried')
-            state = max(state, key=os.path.getmtime)
+            state = x + '.from.npz' if os.path.exists(x + '.from.npz') and os.path.exists(x + '.part.made') else max(state, key=os.path.getmtime)
             for k in range(int(os.environ.get('PARTS', '6'))):                 # rows outside the part that end up violated join the next one
                 nxt = x + '.next.npz'
                 if os.path.exists(nxt):                      # of the last part, or of a job that was cut off
                     state = nxt
-                run('marked_work_exact.py', 'part', g, state, x, THETA=os.environ.get('THETA_PART', '0.05'), MAXROWS=os.environ.get('MAXROWS_PART', '4.5e8'))
-                for f in (nxt, x + '.sub.phase2.npz'):       # the rows are other ones now
-                    if os.path.exists(f):
-                        os.remove(f)
+                made = f'{os.path.realpath(state)} {os.path.getmtime(state)} {os.environ.get("THETA_PART")} {os.environ.get("MAXROWS_PART")}'
+                if state != nxt and os.path.exists(x + '.part.made') and open(x + '.part.made').read() == made:
+                    print('the part of a job that was cut off, and its second phase where it stopped', flush=True)       # hours of the card (2026-12-31): the point after every quarter of an hour is in x.sub.phase2.npz
+                else:
+                    if os.path.exists(x + '.part.made'):
+                        os.remove(x + '.part.made')
+                    run('marked_work_exact.py', 'part', g, state, x, THETA=os.environ.get('THETA_PART', '0.05'), MAXROWS=os.environ.get('MAXROWS_PART', '4.5e8'))
+                    if os.path.exists(x + '.sub.phase2.npz'):                      # the rows are other ones now
+                        os.remove(x + '.sub.phase2.npz')
+                    if state == nxt:                         # used up; a job that begins again finds the part under the name that it looks for then
+                        os.replace(nxt, x + '.from.npz')
+                        state = x + '.from.npz'
+                        made = f'{os.path.realpath(state)} {os.path.getmtime(state)} {os.environ.get("THETA_PART")} {os.environ.get("MAXROWS_PART")}'
+                    with open(x + '.part.made', 'w') as f:
+                        f.write(made)
                 run('marked_exact.py', x + '.part', x + '.part.npz', x + '.sub', WHOLE='1', THETA='100')
                 try:
                     run('marked_work_exact.py', 'whole', g, '-', x, SWEEPS='200')
