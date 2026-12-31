@@ -43,7 +43,7 @@
      "COMPACT": "1",
      "SHORT": "1",
      "SPARSE_MERGE": "1",
-     "STORE_GB": "540",
+     "STORE_GB": "560",
      "NODST": "1",
      "LEAN_ROWS": "1e10",
      "MERGE_MOST": "3"

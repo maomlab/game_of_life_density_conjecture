@@ -53,6 +53,33 @@ def hint(g, x, out):
     np.stack([np.concatenate([k << 25 | q, m[q] << 25 | m[k]]), np.concatenate([h, h])], axis=1).tofile(out)
 
 
+def check_needs(nv, ne):
+    """for all windows, from the vertices and rows of the graph: the size of the hash table that search/marked_check.py needs (bits) and the main memory with its steps kept (GB).  It does not fold by the flip:
+    2.04 times the vertices and the rows, and its hash table may be filled to 0.7"""
+    cap = 20
+    while 2.1 * nv > 0.66 * 2 ** cap:
+        cap += 1
+    return cap, (12.0 * 2 ** cap + 26.0 * 2.1 * nv + 4.13 * 2.1 * ne) / 1e9
+
+
+def checked(sector, g, x):
+    """the independent check.  With STORE_GB, on all windows: not begun if its steps do not fit into that much memory, since without them it takes days (2026-12-31), and a card would wait for it; then it is a job
+    of its own"""
+    if os.path.exists(x + '.checked'):
+        return True
+    cap = os.environ.get('CHECK_LOG2CAP', '30')
+    if sector == 'all' and 'STORE_GB' in os.environ:
+        bits, gb = check_needs(*(int(a) for a in np.fromfile(g + '.meta', dtype=np.int64)))
+        cap = str(bits)
+        if gb > float(os.environ['STORE_GB']):
+            print(f'the exact certificate {x}.exact.npz is not checked independently here: that takes {gb:.0f} GB of main memory (LOG2CAP={cap}, STORE=1), more than STORE_GB={os.environ["STORE_GB"]}', flush=True)
+            return False
+    hint(g, x, x + '.hint')
+    run('marked_check.py', x + '.exact.npz', g + '.table.npz', sector, x + '.w', H0=x + '.hint', LOG2CAP=cap, MAXSW='20000')
+    open(x + '.checked', 'w').close()
+    return True
+
+
 def bound(sector, g, p, x):
     """the value is not 0: its size on all rows, rounded to integers with a little to spare, and checked: density <= 1/2 + eta / 2 on these windows (2026-12-28)"""
     if float(os.environ.get('BOUND', '0')) <= 0:
@@ -64,10 +91,8 @@ def bound(sector, g, p, x):
         return print(f'no exact stage: the value on all rows, {value:.6f}, is no better than what is known', flush=True)
     if not os.path.exists(x + '.exact.npz'):
         run('marked_work_exact.py', 'positive', g, x + '.state.npz', x, MAXSW='20000')
-    if not os.path.exists(x + '.checked'):
-        hint(g, x, x + '.hint')
-        run('marked_check.py', x + '.exact.npz', g + '.table.npz', sector, x + '.w', H0=x + '.hint', LOG2CAP=os.environ.get('CHECK_LOG2CAP', '30'), MAXSW='20000')
-        open(x + '.checked', 'w').close()
+    if not checked(sector, g, x):
+        return
     Z = np.load(x + '.exact.npz')
     print(f'exact and checked: density <= {MG.bound(int(Z["eta_num"]), int(Z["D"]))} on {sector}', flush=True)
 
@@ -120,10 +145,8 @@ def finish(sector, g, p, x):
             return bound(sector, g, p, x)
     if not os.path.exists(x + '.exact.npz'):
         run('marked_exact.py', g, p, x)
-    if not os.path.exists(x + '.checked'):
-        hint(g, x, x + '.hint')
-        run('marked_check.py', x + '.exact.npz', g + '.table.npz', sector, x + '.w', H0=x + '.hint', LOG2CAP=os.environ.get('CHECK_LOG2CAP', '30'), MAXSW='20000')
-        open(x + '.checked', 'w').close()
+    if not checked(sector, g, x):
+        return
     print(f'exact and checked: eta = 0 on {sector}', flush=True)
 
 
