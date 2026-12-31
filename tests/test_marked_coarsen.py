@@ -130,3 +130,52 @@ def test_a_merge_without_the_other_rows(problem, name, tmp_path):   # noqa: F811
         assert len(a) == len(b) == K2 and a.sum() > 0 and (b <= a).all() and b.sum() > 0.7 * a.sum(), (a.sum(), b.sum())
         assert price or np.array_equal(a, b)
         print(name, price, 'cost', a.sum(), b.sum(), 'rows', len(e2['c']), np.fromfile(new + '.rows', dtype=np.int64))
+
+
+@pytest.mark.parametrize('name', ['longer', 'drop'])
+def test_constants_between_members_are_free(problem, name, tmp_path):   # noqa: F811
+    """OFFSETS=1: a point of the merged table is spread over the old one with a constant for every state, phi(j, g) = p(at(j), g) + a(j) - a(step(j, g)), h(v) = H + a(k) + a(q).  The merge finds the constants, merges
+    all that can be merged at no cost, and every row, silent steps included, has the residual it had.  Without OFFSETS the same merges look expensive"""
+    import marked_coarsen as MC
+    import marked_graph as MG
+    import marked_lp as ML
+    from test_marked_split import steps
+    rng, T, g = np.random.default_rng(6), dict(problem[2][name][0]), str(tmp_path / 'g')
+    T.pop('flip', None)
+    MG.build(T, problem[1], g, 22)
+    ed, K = MG.load(g), len(T['tab'])
+    sv, ok = MG.flip_map(T['tab'].astype(np.int64)), T['tab'] >= 0
+    m = rng.random((K, 64)) * (rng.random((K, 64)) < 0.7)    # some letters without mass
+    m = np.where(ok, m + m[sv][:, MG.FLIP64], 0)
+    m, one = m / m.sum(), np.full(K, 2.0)
+    T2, _, at = MC.merge(T, m, np.zeros((K, 64)), one, 1.0, 1e9, 9)
+    K2, s2 = len(T2['tab']), MG.flip_map(T2['tab'].astype(np.int64))
+    p, a = rng.normal(size=(K2, 64)), rng.normal(size=K)
+    p, a = (p - p[s2][:, MG.FLIP64]) / 2, (a - a[sv]) / 2
+    phi = np.where(ok, p[at] - a[np.maximum(T['tab'], 0)] + a[:, None], 0)
+    assert np.abs(phi + phi[sv][:, MG.FLIP64]).max() < 1e-12
+    MG.build(T2, problem[1], str(tmp_path / 'n'), 22)
+    e2 = MG.load(str(tmp_path / 'n'))
+    im = ML.old_vertices(e2['key'], ed['key'], at)[0]
+    k, q = ((ed['key'].astype(np.uint64) >> np.uint64(s) & np.uint64(0x1FFFFFF)).astype(np.int64) for s in (25, 0))
+    h = rng.normal(size=len(e2['key']))[im] + a[k] + a[q]
+    price = 1e-3                                            # the constants come from averages by turns: good to some 1e-4
+    assert len(MC.merge(T, m, phi, one, 1.0, price, 9)[0]['tab']) > K2
+    off = np.zeros(K)
+    T3, phi3, at3 = MC.merge(T, m, phi, one, 1.0, price, 9, np.inf, off)
+    assert len(T3['tab']) == K2 and np.array_equal(T3['tab'], T2['tab']) and np.array_equal(at3, at) and np.abs(off + off[sv]).max() < 1e-9 and np.abs(off).max() > 0.1
+
+    class Point(dict):
+        files = ('h', 'mu_at', 'mu_val', 'key', 'eta')
+    Z = Point(h=h, mu_at=np.array([0]), mu_val=np.array([1], dtype=np.float32), key=ed['key'], eta=0.5)
+    N = MC.carry(ed, MC.Moved(Z, ed['key'], off, piece=1000), e2, phi3, at3)
+    was, now, some = [], [], np.random.default_rng(1)
+    for v, d, *pairs, _ in steps(ed, T)[0]:
+        pairs = [x for x in pairs if x is not None]
+        was.append(h[d] - h[v] + sum(phi[x] for x in pairs))
+        now.append(N['h'][im[d]] - N['h'][im[v]] + sum(phi3[at3[x[0]], x[1]] for x in pairs))
+    assert len(was) == len(ed['c']) and np.std(was) > 0.1 and np.abs(np.array(was) - now).max() < 0.02
+    print('largest change of a row', np.abs(np.array(was) - now).max(), 'spread', np.std(was))
+    assert name != 'drop' or min(len([x for x in r[2:4] if x is not None]) for r in steps(ed, T)[0]) == 1
+    # by share: the price at which a tenth of the rows goes is about 0 with the constants taken out
+    assert MC.price_of(T, m, phi, one, 0.1, np.inf, np.zeros(K)) < 1e-4 < 0.01 < MC.price_of(T, m, phi, one, 0.1)

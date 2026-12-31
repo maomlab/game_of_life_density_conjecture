@@ -8,6 +8,9 @@ about 0.76 % of the value for 1 % more rows (loop of 2026-12-28), so PRICE = 0.4
 The solved point goes along: the multipliers of merged rows are added up (exact: every constraint of the merged programme on the multipliers is a sum of old ones), h is the smallest over
 the merged vertices (every row stays satisfied as far as the members' phi agree), u and Theta do not know the table.
 
+OFFSETS=1 (2026-12-31, after paper/allperiod_06, target E): no row changes if h of a vertex {k, q} goes down by a(k) + a(q) and phi(k, g) up by a(step(k, g)) - a(k), a odd under the flip.  So a constant
+between two members of a family, phi(j, g) = a(j) + p(g), costs nothing.  It is taken out before the cost is measured, and phi and h are moved accordingly where families are merged.
+
 usage: marked_coarsen.py GRAPH POINT.npz SECTOR.npy|all NEW_GRAPH NEW_POINT.npz      env PRICE (0.4), MOST (no potential moves further than this; none), PASSES (3), LOG2CAP      (GRAPH.table.npz is the table)
 SHARE=0.15: instead of PRICE, one pass over the families whose potentials differ least for the rows they free, until about this share of the rows is gone (for tables of value 0, search/marked_shrink.py)"""
 import os
@@ -23,6 +26,7 @@ import marked_graph as MG             # noqa: E402
 import marked_lp as ML                # noqa: E402
 
 TINY = 1e-15                                      # where the multipliers have no mass the plain mean decides
+LIGHT = float(os.environ.get('LIGHT', '1e-3'))    # weight of a letter without mass, in parts of the family's mean
 T0 = time.time()
 
 
@@ -64,13 +68,54 @@ def means(f, m, phi):
     return out, I, far
 
 
-def merge(T, m, phi, rows, value, price, rounds, most=np.inf):
-    """-> table, phi, new state of every state"""
+def constants(f, m, phi, ok, sv, rounds=60):
+    """a(j) of phi(j, g) ~ a(j) + p(f(j), g), least squares with the masses as weights, by turns; 0 for states alone in their family and for those that are their own flip.  Odd under the flip as phi is"""
+    n, a = np.bincount(f), np.zeros(len(f))
+    j = np.flatnonzero(n[f] > 1)
+    if not len(j):
+        return a
+    c = np.unique(f[j], return_inverse=True)[1].ravel()
+    F, x, own = int(c.max()) + 1, phi[j], sv[j] == j
+    per = np.bincount(c, m[j].sum(axis=1), F) / np.bincount(c, ok[j].sum(axis=1), F)
+    w = np.where(ok[j], m[j] + LIGHT * per[c][:, None] + TINY, 0)
+    b = np.where(ok[j], x, 0).sum(axis=1) / np.maximum(ok[j].sum(axis=1), 1)            # the start: all letters alike, exact if constants are all there is (members read the same letters); it stays
+    b = np.where(own, 0, b - (np.bincount(c, b, F) / np.bincount(c, minlength=F))[c])   # where members have mass on different letters only
+    W, all_ = np.stack([np.bincount(c, w[:, g], F) for g in range(64)], axis=1), w.sum(axis=1)
+    W[W == 0], all_[all_ == 0] = 1, 1
+    for _ in range(rounds):
+        p = np.stack([np.bincount(c, w[:, g] * (x[:, g] - b), F) for g in range(64)], axis=1) / W
+        new = np.where(own, 0, (w * (x - p[c])).sum(axis=1) / all_)
+        far, b = np.abs(new - b).max(), new
+        if far <= 1e-4 * np.abs(b).max():
+            break
+    a[j] = b
+    return a
+
+
+def costs(f, m, phi, T, sv, offsets):
+    """what merging every family costs, how far a potential moves at most, and the constants that were taken out for it (only where that helps)"""
+    _, I, far = means(f, m, phi)
+    a = np.zeros(len(f))
+    if offsets is not None:
+        ok = T['tab'] >= 0
+        a = constants(f, m, phi, ok, sv)
+        _, J, near = means(f, m, np.where(ok, phi - a[:, None], phi))
+        img = np.zeros(len(I), dtype=np.int64)
+        img[f[sv]] = f
+        less = (J < I - 1e-12) | (J < I + 1e-12) & (near < far)                   # cheaper, or as cheap and the potentials agree better (masses add up to 1)
+        less &= less[img]                                    # a family and its flip in the same way, or a would not be odd
+        a[~less[f]] = 0
+        I, far = np.where(less, J, I), np.where(less, near, far)
+    return I, far, a
+
+
+def merge(T, m, phi, rows, value, price, rounds, most=np.inf, offsets=None):
+    """-> table, phi, new state of every state.  offsets: zeros, one for every state; then constants are taken out, and h of the vertex {k, q} has to go down by offsets[k] + offsets[q]"""
     at, spent, freed = np.arange(len(T['tab'])), 0.0, 0.0
     total = rows.sum() / 2                                   # every row reads a pair above and one below
     for r in range(rounds):
         K, sv, f = len(T['tab']), MG.flip_map(T['tab'].astype(np.int64)), families(T)
-        n, (_, I, far) = np.bincount(f), means(f, m, phi)
+        n, (I, far, a) = np.bincount(f), costs(f, m, phi, T, sv, offsets)
         top = np.zeros(len(n))
         np.maximum.at(top, f, rows)
         free = np.bincount(f, rows, len(n)) - top
@@ -86,6 +131,10 @@ def merge(T, m, phi, rows, value, price, rounds, most=np.inf):
         if not take.any():
             break
         spent, freed = spent + I[take].sum(), freed + free[take].sum() / total
+        if offsets is not None:
+            a[~take[f]] = 0
+            offsets += a[at]
+            phi = np.where(T['tab'] >= 0, phi + a[np.maximum(T['tab'], 0)] - a[:, None], phi)
         _, rep, q = np.unique(np.where(take[f], K + f, np.arange(K)), return_index=True, return_inverse=True)
         q = q.ravel()
         o = np.argsort(np.where(np.arange(len(rep)) == q[0], -1, rep), kind='stable')      # the start first
@@ -107,10 +156,10 @@ def merge(T, m, phi, rows, value, price, rounds, most=np.inf):
     return T, phi, at
 
 
-def price_of(T, m, phi, rows, share, most=np.inf):
+def price_of(T, m, phi, rows, share, most=np.inf, offsets=None):
     """the price times value at which one pass of merge frees about this share of the rows"""
     sv, f, total = MG.flip_map(T['tab'].astype(np.int64)), families(T), rows.sum() / 2
-    n, (_, I, far) = np.bincount(f), means(f, m, phi)
+    n, (I, far, _) = np.bincount(f), costs(f, m, phi, T, sv, offsets)
     top = np.zeros(len(n))
     np.maximum.at(top, f, rows)
     free = (np.bincount(f, rows, len(n)) - top) / total
@@ -197,6 +246,22 @@ def sparse(od, Z, T, phi, at, new, wl):
     return dict(h=h, key=key, phi=phi, mu_at=np.arange(len(row)), mu_val=mu.astype(np.float32), **{f: Z[f] for f in Z.files if f not in ('h', 'key', 'phi', 'mu', 'mu_at', 'mu_val')})
 
 
+class Moved:
+    """a point whose h went down by a(k) + a(q)"""
+
+    def __init__(self, Z, key, a, piece=1 << 24):
+        self.Z, self.files, self.h = Z, Z.files, np.array(Z['h'])
+        for i in range(0, len(key), piece):
+            k = np.asarray(key[i:i + piece]).astype(np.uint64)
+            self.h[i:i + piece] -= (a[(k >> np.uint64(25) & np.uint64(0x1FFFFFF)).astype(np.int64)] + a[(k & np.uint64(0x1FFFFFF)).astype(np.int64)]).astype(self.h.dtype)
+
+    def __getitem__(self, name):
+        return self.h if name == 'h' else self.Z[name]
+
+    def __contains__(self, name):
+        return name in self.files
+
+
 def main():
     graph, point, sector, new, out = sys.argv[1:6]
     T, Z = ML.load_table(graph), np.load(point)
@@ -208,13 +273,17 @@ def main():
     rows = np.bincount(k, deg, K) + np.bincount(q, deg, K)
     m = masses(graph, MG.multipliers(Z), K, sv)
     phi, rows, most = Z['phi'].astype(np.float64), (rows + rows[sv]) / 2, float(os.environ.get('MOST', 'inf'))
+    offsets = np.zeros(K) if os.environ.get('OFFSETS', '0') == '1' else None
     if 'SHARE' in os.environ:
         w = (T['tab'] >= 0) * rows[:, None]                    # at value 0 the multipliers sit on few states: half of the weight goes to the rows, or all other families would cost nothing
         m = (m + w / w.sum()) / 2
-        value, price, passes = price_of(T, m, phi, rows, float(os.environ['SHARE']), most), 1.0, 1
+        value, price, passes = price_of(T, m, phi, rows, float(os.environ['SHARE']), most, offsets), 1.0, 1
     else:
         value, price, passes = max(float(Z['eta']), float(Z['dual']), 0.0), float(os.environ.get('PRICE', '0.4')), int(os.environ.get('PASSES', '3'))
-    T, phi, at = merge(T, m, phi, rows, value, price, passes, most)
+    T, phi, at = merge(T, m, phi, rows, value, price, passes, most, offsets)
+    if offsets is not None:
+        Z = Moved(Z, od['key'], offsets)
+        say(f'constants taken out: {int((offsets != 0).sum())} states, at most {np.abs(offsets).max():.4f}')
     del k, q, deg, m
     MG.save(T, new + '.table.npz')
     if os.environ.get('SPARSE_MERGE', '0') == '1':

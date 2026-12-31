@@ -6260,3 +6260,12 @@ Question: if the value of all windows follows the power law (11:43), what beside
   At the price 1.2 it stood at 0.0060 to 0.0062 from 9.4 to 9.7 M rows and was stopped. Round 8's table merged to 1.632e7 rows (old) and 1.621e7 (new), 16 000 iterations: 0.00050 / -0.00020 and 0.00071 / -0.00027, neither settled.
 - Running: the loop with the new merge until it closes (gate: 17.1 M rows), and two loops with at most 1.15e7 rows, old and new merge.
 - **A slip:** at 13:56 I paused (SIGSTOP) the script that would have started the bound after the exact stage; the harness took that for its end and stopped the exact stage of the 78 282 windows with it, at KKT 2.5e-3. Its second phase was saved at 13:53 and goes on after the loops (`queue3.sh`).
+
+### 2026-12-31, 14:40: merging without the constants is worse for growth; unit 296 at 0.0006
+
+- **Loop on 53 660 windows, `OFFSETS=1`, price 0.25, 18 rounds** (rows in M: value / dual): 9.13: 0.0063 / 0.0064, 9.78: 0.0053 / 0.0054, 10.45: 0.0046 / 0.0046, 11.19: 0.0038 / 0.0040, 11.75: 0.0030 / 0.0033, 12.48: 0.0025 / 0.0028. The present merge: 9.31: 0.0059 / 0.0061, 9.94: 0.0047 / 0.0053, 10.59: 0.0040 / 0.0040, 11.60: 0.0022 / 0.0024, 13.22: 0.0011 / 0.0017. Stopped there.
+- **At most 1.15e7 rows, 12 rounds:** present merge 0.0023 / 0.0024 at 11.38 M (round 4) and 0.0013 / 0.0018 at 11.27 M (round 5), then the merge freed 1 % and the loop ended for want of room; the new one ends at 0.0040 / 0.0041 with 10.81 M.
+- So R.1 is not adopted for growth. It is in the main checkout, off; with it off the merge writes the same 15 files as before (round 8's table).
+- Worth noting for unit `296`: **a round at the same number of rows still lowered the value** (0.0023 to 0.0013 / 0.0018, not settled), and the loop then ended only because the price was too low to make room.
+- **Unit `296`, round 4 (2.923e10 rows), not finished:** near rows 0.000615 / 0.000605 (KKT 9.3e-6) after the third choice of rows, largest violation on all rows 0.029 before it. The two laws of 11:43 give about 0.00063 (logarithm, 0 at 9e10) and 0.00066 (power 0.52) there.
+- The exact stage of the 78 282 windows goes on since 14:34 from its second phase of 13:53.
