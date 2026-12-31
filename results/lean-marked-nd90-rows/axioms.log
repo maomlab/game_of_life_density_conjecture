@@ -1,0 +1,7 @@
+Row1_density : ∀ (p : ℕ),
+  0 < p →
+    ∀ (x : Config),
+      life^[p] x = x →
+        (∀ (t : ℕ) (u : ℤ × ℤ), Row1.num.Win (W3 (life^[t] x) u) = true) →
+          ∀ (ε : ℝ), 0 < ε → ∃ n0, ∀ n ≥ n0, ∀ (v : ℤ × ℤ), phaseAvgDensity x p v n ≤ 1 / 2 + ↑0 / ↑67108864 / 2 + ε
+'StripRegular.Row1_density' depends on axioms: [propext, Classical.choice, Quot.sound]

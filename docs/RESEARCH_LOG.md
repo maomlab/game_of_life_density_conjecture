@@ -6241,3 +6241,10 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - A block with rows inside (L.7) took 200 bytes a vertex as `.olean` on average (437 blocks, 0.71 GB, 3.58e6 vertices), and the rows of block 10 are 16 bytes a vertex: the rest are the terms of the list, `OfNat.ofNat ℕ n _` for every number. `csrc/marked_lean.c` writes raw literals now (`nat_lit 0x...`): 2 198 408 to 1 411 976 bytes for block 10, compiled side by side in 48 and 45 s,
   and 618 056 to 510 976 for the last block. The text is the same but for `nat_lit` (blocks 10, 11, 436). The blocks of the test that is running keep the old form.
 - The chain of the last module, with axioms in place of blocks: 4 000 steps cost nothing measurable, 8 000 steps 7 s more than the axioms alone (29 against 22 s).
+
+### 2026-12-31, 13:40: the new Lean form passes a complete test; unit 296 grows again
+
+- **L.7:** all 1 103 blocks of `Row1` (53 660 windows, rows inside the blocks) and the last module compile; `Row1_density` depends on `propext`, `Classical.choice`, `Quot.sound` only. 15.7 core-hours, three at a time beside the exact stage. `results/lean-marked-nd90-rows`. The theorem itself was known.
+- The last module: 412 MB of its own, 6.8 GB of mapped files touched, 13.2 GB of address space, 24 s. The same without the blocks (`StripRow1`): 404 MB, 6.6 GB, 12.5 GB; `StripTiesRows` alone: 381 MB, 6.2 GB, 12.0 GB. So a block costs some 7 kB of memory and 0.6 MB of address space there.
+- **Unit `296`:** round 3 (2.380e10 rows) settled on its near rows at 0.000747 / 0.000737 (KKT 9.9e-6; no bound), above round 2 (0.000731 / 0.000721 with 2.466e10 rows), as expected for a smaller table. **Round 4 has 29 226 826 495 rows** (1.130e9 vertices), 23 % more, after the change of the merge price (11:43); it is being solved since 13:30.
+- The exact stage of 78 282 windows is in the second round of its second phase (22 654 072 rows, 16 731 added after round 0), 32 000 iterations: 538 489 rows tight, 755 undecided, KKT 23.
