@@ -130,23 +130,24 @@ def carry(od, Z, ed, phi, at):
     h[lost] = Z['h'].min()
     r, m = MG.multipliers(Z)
     src, m = np.searchsorted(np.cumsum(od['deg'], dtype=np.int64), r, side='right'), m.astype(np.float64)
-    b, bits, v = od['c'][r].astype(np.int64), od['blk'][src].astype(np.int64), im[src]
+    b, bits, v = MG.pick(od['c'], r).astype(np.int64), od['blk'][src].astype(np.int64), im[src]
     silent = (bits >> 30 & b >> 6 | bits >> 31 & b >> 7) & 1 > 0
     turned = np.where(silent, b & 63, fl[b & 63]) | (b >> 6 & 1) << 7 | (b >> 7) << 6
     first = np.concatenate([[0], np.cumsum(ed['deg'], dtype=np.int64)])
-    e = ML.places(ed['deg'], first, ed['c'], v, np.where(up[src], turned, b).astype(np.uint8))
+    c = np.fromfile(ed['c'].filename, dtype=np.uint8) if isinstance(ed['c'], np.memmap) else ed['c']
+    e = ML.places(ed['deg'], first, c, v, np.where(up[src], turned, b).astype(np.uint8))
     bad = np.flatnonzero(e < 0)                              # at a vertex that is its own flip a row may be listed by its image
     k = ed['key'][v[bad]].astype(np.uint64)
     x, y, p, q = (((k >> np.uint64(s)) & np.uint64(w)).astype(np.int64) for s, w in ((56, 63), (50, 63), (25, 0x1FFFFFF), (0, 0x1FFFFFF)))
     own = (fl[x] == x) & (fl[y] == y) & (p == q)
     bad = bad[own]
-    e[bad] = ML.places(ed['deg'], first, ed['c'], v[bad], np.where(up[src[bad]], b[bad], turned[bad]).astype(np.uint8))
+    e[bad] = ML.places(ed['deg'], first, c, v[bad], np.where(up[src[bad]], b[bad], turned[bad]).astype(np.uint8))
     gone = e < 0
     ue, i = np.unique(e[~gone], return_inverse=True)
     mu = np.bincount(i.ravel(), m[~gone], len(ue))
     s = np.searchsorted(first, e[~gone], side='right') - 1
-    net = np.bincount(s, m[~gone], len(h)) - np.bincount(ed['dst'][e[~gone]] & 0x7FFFFFFF, m[~gone], len(h))
-    n0 = np.bincount(src, m, len(im)) - np.bincount(od['dst'][r] & 0x7FFFFFFF, m, len(im))
+    net = np.bincount(s, m[~gone], len(h)) - np.bincount(MG.pick(ed['dst'], ue)[i.ravel()] & 0x7FFFFFFF, m[~gone], len(h))
+    n0 = np.bincount(src, m, len(im)) - np.bincount(MG.pick(od['dst'], r) & 0x7FFFFFFF, m, len(im))
     say(f'multipliers: {m.sum():.6f} on {len(r)} rows -> {mu.sum():.6f} on {int((mu > 0).sum())}, {int(gone.sum())} without an image; largest imbalance at a vertex {np.abs(net).max():.1e} '
         f'(before {np.abs(n0).max():.1e}), in all {np.abs(net).sum():.1e} ({np.abs(n0).sum():.1e}); {int(lost.sum())} vertices are new')
     return dict(h=h, key=ed['key'], phi=phi, mu_at=ue, mu_val=mu.astype(np.float32), **{f: Z[f] for f in Z.files if f not in ('h', 'key', 'phi', 'mu', 'mu_at', 'mu_val')})

@@ -142,6 +142,21 @@ def view(out):
     return dict(key=rd('key', np.uint64), deg=rd('deg', np.uint16), c=at('c', np.uint8), dst=at('dst', np.int32), blk=rd('blk', np.uint32))
 
 
+def pick(a, at):
+    """a[at] for a large array that view() left in its file: read by pieces in parallel (csrc/marked_carry.c), not page by page"""
+    if not isinstance(a, np.memmap) or a.offset or os.path.getsize(a.filename) != a.nbytes or not len(at):
+        return a[at]
+    import ctypes
+    p, at = (lambda x: x.ctypes.data_as(ctypes.c_void_p)), np.ascontiguousarray(at, dtype=np.int64)
+    if (np.diff(at) < 0).any():
+        at, i = np.unique(at, return_inverse=True)
+        return pick(a, at)[i.ravel()]
+    x = np.empty(len(at), dtype=a.dtype)
+    r = shared('marked_carry').gather(os.fsencode(a.filename), ctypes.c_int64(a.itemsize), ctypes.c_int64(len(at)), p(at), p(x))
+    assert r == 0, f'{a.filename}: places outside the file, or it cannot be read ({r})'
+    return x
+
+
 def multipliers(Z):
     """(places, values) of the rows with a multiplier in a saved point: 'mu_at', 'mu_val' (since 2026-12-28; under 1 % of the rows have one) or 'mu', one number a row"""
     if 'mu_at' in Z:

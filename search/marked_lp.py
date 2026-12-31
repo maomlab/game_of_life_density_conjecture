@@ -363,16 +363,19 @@ def history(T, n):
     return val
 
 
+def ptr(a):
+    return a.ctypes.data_as(ctypes.c_void_p)
+
+
 def old_vertices(old_key, key, old):
-    """the vertex of the coarser graph under every vertex, and whether it lies there upside down; old: the coarser state under every state"""
-    key = key.astype(np.uint64)
-    a, b, k, q = (((key >> np.uint64(s)) & np.uint64(m)).astype(np.int64) for s, m in ((56, 63), (50, 63), (25, 0x1FFFFFF), (0, 0x1FFFFFF)))
+    """the vertex of the coarser graph under every vertex (-1: none), and whether it lies there upside down; old: the coarser state under every state (csrc/marked_carry.c)"""
+    old_key, key, old = (np.ascontiguousarray(a, dtype=t) for a, t in ((old_key, np.uint64), (key, np.uint64), (old, np.int64)))
     f3 = np.array([((e & 1) << 2) | (e & 2) | (e >> 2) for e in range(8)])
     fl = np.array([f3[e & 7] | f3[e >> 3] << 3 for e in range(64)])
-    mk = lambda *x: x[0].astype(np.uint64) << np.uint64(56) | x[1].astype(np.uint64) << np.uint64(50) | x[2].astype(np.uint64) << np.uint64(25) | x[3].astype(np.uint64)   # noqa: E731
-    x, y = mk(a, b, old[k], old[q]), mk(fl[a], fl[b], old[q], old[k])
-    at = np.minimum(np.searchsorted(old_key, np.minimum(x, y)), len(old_key) - 1)
-    return np.where(old_key[at] == np.minimum(x, y), at, -1), y < x, fl
+    at, up, n = np.empty(len(key), dtype=np.int64), np.empty(len(key), dtype=bool), ctypes.c_int64
+    r = MG.shared('marked_carry').join(n(len(old_key)), ptr(old_key), n(len(key)), ptr(key), n(len(old)), ptr(old), ptr(at), ptr(up))
+    assert r == 0, f'join: {r}'
+    return at, up, fl
 
 
 def state_map(T, old, sea):
@@ -415,16 +418,10 @@ def lift(op, T, point, graph, steps=8):
 
 
 def places(deg, first, c, v, byte):
-    """the places of the rows (vertex, byte of the letter), -1: there is none"""
-    e, left = np.full(len(v), -1, dtype=np.int64), np.arange(len(v))
-    for j in range(int(deg.max())):                          # the j-th row of the vertex
-        left = left[deg[v[left]] > j]
-        if not len(left):
-            break
-        at = first[v[left]] + j
-        hit = c[at] == byte[left]
-        e[left[hit]] = at[hit]
-        left = left[~hit]
+    """the places of the rows (vertex, byte of the letter), -1: there is none (csrc/marked_carry.c)"""
+    deg, first, c, v, byte = (np.ascontiguousarray(a, dtype=t) for a, t in ((deg, np.uint16), (first, np.int64), (c, np.uint8), (v, np.int64), (byte, np.uint8)))
+    e = np.empty(len(v), dtype=np.int64)
+    MG.shared('marked_carry').places(ptr(deg), ptr(first), ptr(c), ctypes.c_int64(len(v)), ptr(v), ptr(byte), ptr(e))
     return e
 
 
@@ -433,9 +430,9 @@ def lift_mu(deg, first, c, dst, im, up, fl, od, mu, steps=8):
     copies of the vertex and moved along P.  Only rows with a multiplier are touched.  im, up, fl: old_vertices."""
     r, m = mu if isinstance(mu, tuple) else MG.multipliers(dict(mu=mu))
     osrc = np.searchsorted(np.cumsum(od['deg'], dtype=np.int64), r, side='right')
-    m, byte, nold = m.astype(np.float64), np.asarray(od['c'][r]), len(od['deg'])
+    m, byte, nold = m.astype(np.float64), MG.pick(od['c'], r), len(od['deg'])
     out = np.bincount(osrc, m, nold)
-    known = np.flatnonzero(im >= 0)
+    known = np.flatnonzero((im >= 0) & (out[im] > 0))        # the copies of vertices that something leaves: a few in a hundred
     order = known[np.argsort(im[known], kind='stable')]      # the copies of every old vertex, one after the other
     copies = np.bincount(im[known], minlength=nold)
     at = np.concatenate([[0], np.cumsum(copies)])[:-1]
@@ -449,9 +446,12 @@ def lift_mu(deg, first, c, dst, im, up, fl, od, mu, steps=8):
     ok = e >= 0                                              # some copies have lost the row: no infinite path goes on there
     e, v, P = e[ok], v[ok], (m / out[osrc])[k[ok]]
     del k, b, ok, silent
-    pi, to = np.where(im >= 0, out[im] / np.maximum(copies[im], 1), 0.0), dst[e] & 0x7FFFFFFF
+    to = dst[e] & 0x7FFFFFFF
+    S = np.unique(np.concatenate([v, to]))                   # the vertices that count, by numbers of their own
+    pi = np.where(im[S] >= 0, out[im[S]] / np.maximum(copies[im[S]], 1), 0.0)
+    v, to = np.searchsorted(S, v), np.searchsorted(S, to)
     for _ in range(steps):
-        pi = np.bincount(to, pi[v] * P, len(im))
+        pi = np.bincount(to, pi[v] * P, len(S))
     o = np.argsort(e)
     return e[o], (pi[v] * P).astype(np.float32)[o]
 
