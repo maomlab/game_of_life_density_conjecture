@@ -889,7 +889,7 @@ class Full:
         for v, w, *_ in self.pieces:
             point[0][v:w] -= round(drop / point[1]) * self.torch.as_tensor(rest[v:w], device=self.dev)
         n0, _ = self.slim_settle(point, sweeps, tol, rest)
-        held = point[0].cpu() if E.get('HOLD', '0') == '1' else None      # h rises at all vertices to find the rows of the worst cycles; the stretch can begin before that
+        held = point[0].cpu() if E.get('HOLD', '1') == '1' else None      # h rises at all vertices to find the rows of the worst cycles; the stretch begins before that (417 M rows, 2100 iterations: 0 rows violated by more than 0.01, not 77 549)
         n1, big = self.slim_settle(point, both, tol, None, int(E.get('STALL', '4')))
         S, said, (big, left) = self.slim_listed(point, theta + big)
         theta = S.theta
@@ -1327,11 +1327,16 @@ def sparse_phi():
     return per_vertex() == 40 and E.get('SPARSE_PHI', '1') == '1'
 
 
+def bytes_a_row():
+    """of the card in the iteration (csrc/marked_rows_compact.cu): 10, a bit, 4 a tile, and the anchor's multipliers"""
+    return 10.15 + 4 * ML.anchor_share()
+
+
 def need_of(F, rows, nv):
     """bytes of the card that a working set takes.  With phi only where it is read: what the last one took besides its rows and vertices, or a guess from the states (2026-12-30: 25 bytes for a place, 104 for a block, 60 for a phi)"""
     if not sparse_phi():
         return 14 * rows + per_vertex() * nv + 4.6e9
-    return 14 * rows + 48 * nv + (1.03 * F.base if getattr(F, 'base', None) else 1.7e9 + 1500 * F.K)
+    return bytes_a_row() * rows + 40 * nv + (1.03 * F.base if getattr(F, 'base', None) else 1.2e9 + 1100 * F.K)
 
 
 def short(F):
@@ -1541,7 +1546,9 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
         pt.wide = y[op.o_t:].copy()
     k = np.flatnonzero(r.mu > 0)
     pt.e, pt.mu, r.rows = e[k], r.mu[k], rows
-    F.base = op.torch.cuda.max_memory_allocated(op.dev) - 14 * len(e) - 48 * len(ids)
+    F.base = op.torch.cuda.max_memory_allocated(op.dev) - bytes_a_row() * len(e) - 40 * len(ids)
+    if op.compact:
+        say(f'  the anchor had multipliers on {op.most:.4f} of the rows at most (room for {ML.anchor_share()}); besides rows and vertices {F.base / 1e9:.2f} GB')
     say(f'  card: at most {op.torch.cuda.max_memory_allocated(op.dev) / 1e9:.2f} GB, for choosing the rows {peak:.2f}; {len(k)} rows with a multiplier; eta {r.primal_obj:.7f}, dual {r.dual_obj:.7f}, KKT {r.kkt:.1e} after {r.iterations} ({pt.it} in all)')
     return top, r
 

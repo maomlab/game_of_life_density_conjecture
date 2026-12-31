@@ -1,5 +1,7 @@
-/* csrc/marked_rows.cu with less on the card (2026-12-30, ROADMAP 4f): 48 bytes a vertex in place of 72, and single precision for phi as the rows read it.
-   What is made anew in every iteration is `real` = float: the gradient g, the extrapolated point bar and the averaged one, A^T m (its rounding is that of the multipliers, which always were float).  The iterate y stays double.
+/* csrc/marked_rows.cu with less on the card (2026-12-30, ROADMAP 4f): 40 bytes a vertex in place of 72, about 10.7 a row in place of 14, and single precision for phi as the rows read it.
+   Since 2026-12-31: (1) the multipliers of the anchor, of which a few percent are not 0, are d.abits, a bit for every row, and the values of these alone in d.ma, those of a tile from d.aat on (pack_*); (2) a column's number y
+   is ya + yd, its anchor in single precision and what is missing, in single precision too: together as good as a double; (3) f + Theta - Theta on the blocks from three numbers a block (blocks_*) and not from up to six entries.
+   What is made anew in every iteration is `real` = float: the gradient g, the extrapolated point bar and the averaged one, A^T m (its rounding is that of the multipliers, which always were float).
    So are the numbers of the blocks, G.  The history of a vertex for the ties on four columns is that of its block: d.hist has one entry a BLOCK here, found by the block's number in d.pre.  The bounds of the box are float.
    d.pl (2026-12-30): phi only at the places (state, letter) that the rows read, 5 to 30 % of them: P and gP hold these alone, 25 bytes a place less with what search/marked_lp.py keeps for them.
    A file of its own because running jobs use the other one.  build: hpc/tools/build_cuda.sh marked_rows_compact
@@ -32,6 +34,8 @@ struct Rows {
     int64_t ng;                 /* first column of the tie on 3 x w blocks in G */
     int64_t pair;               /* 1: the ties on four columns */
     const ulonglong2 *pl;       /* for a state: a bit for every letter at which its phi is read, and how many places come before; null: all 64 */
+    const uint32_t *abits;      /* a bit for every row whose multiplier at the anchor is not 0, eight words a tile */
+    const int32_t *aat;         /* where those of a tile begin in ma */
 };
 /* where phi of a state at a letter stands in P and gP */
 __device__ __forceinline__ int64_t place(const Rows &d, int64_t k, int l) {
@@ -58,7 +62,6 @@ template <> __device__ __forceinline__ void amax<double>(double *p, double x) { 
 
 template <int MODE, typename R, typename H>
 __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const real *__restrict__ P, const real *__restrict__ G,
-                      const R *__restrict__ hT, const real *__restrict__ PT, const real *__restrict__ GT,
                       H *__restrict__ gh, double *__restrict__ gP, double *__restrict__ gG, double *__restrict__ stats) {
     constexpr bool acc = MODE == ITER || MODE == CHECK || MODE == NORMAL || MODE == ATMU || MODE == STATINF || MODE == STATONE;
     constexpr bool stat = MODE == STATINF || MODE == STATONE;
@@ -69,11 +72,15 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const real *__re
     if (e0 >= d.ne) return;
     int vb = d.vt[tile];
     float *vs = Vs[wp];
-    double S0 = 0, S1 = 0, S2 = 0, S3 = 0, S4 = 0, S5 = 0;
+    int64_t ab0 = d.aat[tile];
+    double S0 = 0, S1 = 0, S2 = 0, S3 = 0;
     for (int g = 0; g < TILE / 32; g++) {
         if (e0 + g * 32 >= d.ne) break;                                                /* the whole warp is past the end */
         const int64_t e = e0 + g * 32 + lane;
         const bool on = e < d.ne;
+        const uint32_t aw = d.abits[tile * 8 + g];
+        const float ma = (MODE == ITER || MODE == UPDATE || MODE == CHECK) && (aw >> lane & 1) ? d.ma[ab0 + __popc(aw & ((1u << lane) - 1))] : 0.f;
+        ab0 += __popc(aw);
         const int tf = on ? d.dst[e] : 0;
         const unsigned fl = __ballot_sync(0xffffffffu, tf < 0);
         const int v0 = vb + (int)(fl & 1u);                                            /* vertex of the first lane */
@@ -115,16 +122,14 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const real *__re
                     const float m = d.m[e], s = scale(d.s[e]);
                     const double z = (double)m + st.sigma * (double)s * r;
                     mt = (float)(st.eps > 0 ? fmax(fmin(fmax(z + st.sigma * (double)s * st.eps, 0.0), 1.0), z) : fmax(0.0, z));
-                    if (MODE == ITER || MODE == UPDATE) d.m[e] = (float)(st.p * m + st.q * mt + st.w * d.ma[e]);
-                    if (MODE == COMMIT) { d.m[e] = mt; d.ma[e] = mt; }
+                    if (MODE == ITER || MODE == UPDATE) d.m[e] = (float)(st.p * m + st.q * mt + st.w * ma);
+                    if (MODE == COMMIT) d.m[e] = mt;                          /* the anchor: pack_* */
                     if (MODE == CHECK) {
-                        const double rT = (double)hT[t] - (double)hT[v] + w1 * PT[ip] + w2 * PT[iq] + w3 * (double)GT[ig] + (tie ? (double)GT[ix] - (double)GT[iy] : 0.0) + (more ? (double)GT[im] : 0.0), x = rT > 0 ? rT : 0;
-                        const double u = (double)mt - m, w = (double)mt - d.ma[e];
-                        S0 += x * x; S1 += u * u / s; S2 += w * w / s;
+                        const double u = (double)mt - m, w = (double)mt - ma;                       /* what the rows violate at the averaged point: a sweep of its own (VIOL), with room for one phi and one G less */
+                        S1 += u * u / s; S2 += w * w / s;
                         /* chi(b): stator +1, dead -1 */
                         const int b = ab & 63, live = (b >> 1) & 1, next = (b >> 4) & 1;
                         if (!silent) S3 += (double)mt * (live + next - 1);
-                        if (st.eps > 0) { S4 += fmax(rT, -st.eps); if (mt < 1) S5 += 1.0 - (double)mt; }
                     }
                 }
                 if (MODE == NORMAL) mt = (float)(scale(d.s[e]) * r);
@@ -160,11 +165,9 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const real *__re
         if (MODE == VIOL) { amax(stats + 1, S1); if (S0 > 0) atomicAdd(stats, S0); }
         else {
             for (int o = 16; o; o >>= 1) {                                             /* sum over the warp, one atomic each */
-                S0 += __shfl_xor_sync(0xffffffffu, S0, o); S1 += __shfl_xor_sync(0xffffffffu, S1, o);
-                S2 += __shfl_xor_sync(0xffffffffu, S2, o); S3 += __shfl_xor_sync(0xffffffffu, S3, o);
-                S4 += __shfl_xor_sync(0xffffffffu, S4, o); S5 += __shfl_xor_sync(0xffffffffu, S5, o);
+                S1 += __shfl_xor_sync(0xffffffffu, S1, o); S2 += __shfl_xor_sync(0xffffffffu, S2, o); S3 += __shfl_xor_sync(0xffffffffu, S3, o);
             }
-            if (lane == 0) { atomicAdd(stats, S0); atomicAdd(stats + 1, S1); atomicAdd(stats + 2, S2); atomicAdd(stats + 3, S3); if (st.eps > 0) { atomicAdd(stats + 4, S4); atomicAdd(stats + 5, S5); } }
+            if (lane == 0) { atomicAdd(stats + 1, S1); atomicAdd(stats + 2, S2); atomicAdd(stats + 3, S3); }
         }
     }
 }
@@ -175,24 +178,75 @@ __device__ __forceinline__ double boxed(const Box &b, int64_t i, double yt, floa
     if (!b.lo || i < b.o) return yt;
     return fmin(fmax(yt, b.lo[i - b.o] / (double)dc), b.hi[i - b.o] / (double)dc);
 }
-__global__ void col_bar(int64_t n, double cost, double tau, const double *__restrict__ y, const real *__restrict__ aty, const float *__restrict__ dc, real *__restrict__ bar, int point, Box bx) {
+__global__ void col_bar(int64_t n, double cost, double tau, const float *__restrict__ yd, const real *__restrict__ aty, const float *__restrict__ dc, real *__restrict__ bar, int point, const float *__restrict__ ya, Box bx) {
     for (int64_t i = threadIdx.x + (int64_t)blockIdx.x * blockDim.x; i < n; i += (int64_t)blockDim.x * gridDim.x) {
-        const double yt = i == 0 && cost == 0 ? 0.0 : boxed(bx, i, y[i] - tau * ((i == 0 ? cost * (double)dc[0] : 0.0) + aty[i]), dc[i]);      /* the cost is 1 on eta, column 0 */
-        bar[i] = (real)((double)dc[i] * (point ? yt : 2 * yt - y[i]));
+        const double y = (double)ya[i] + yd[i], yt = i == 0 && cost == 0 ? 0.0 : boxed(bx, i, y - tau * ((i == 0 ? cost * (double)dc[0] : 0.0) + aty[i]), dc[i]);      /* the cost is 1 on eta, column 0 */
+        bar[i] = (real)((double)dc[i] * (point ? yt : 2 * yt - y));
     }
 }
-__global__ void col_step(int64_t n, double cost, double tau, double p, double q, double w, double *__restrict__ y, real *__restrict__ aty, const float *__restrict__ ya, const float *__restrict__ atya,
+/* p + q + w = 1, so the difference to the anchor goes on without it */
+__global__ void col_step(int64_t n, double cost, double tau, double p, double q, double w, float *__restrict__ yd, real *__restrict__ aty, const float *__restrict__ ya, const float *__restrict__ atya,
                          const float *__restrict__ dc, const real *__restrict__ g, Box bx) {
     for (int64_t i = threadIdx.x + (int64_t)blockIdx.x * blockDim.x; i < n; i += (int64_t)blockDim.x * gridDim.x) {
-        const double yt = i == 0 && cost == 0 ? 0.0 : boxed(bx, i, y[i] - tau * ((i == 0 ? cost * (double)dc[0] : 0.0) + aty[i]), dc[i]);
-        y[i] = q * yt + p * y[i] + w * ya[i];
+        const double y = (double)ya[i] + yd[i], yt = i == 0 && cost == 0 ? 0.0 : boxed(bx, i, y - tau * ((i == 0 ? cost * (double)dc[0] : 0.0) + aty[i]), dc[i]);
+        yd[i] = (float)(q * (yt - ya[i]) + p * yd[i]);
         aty[i] = (real)(q * (double)dc[i] * g[i] + p * aty[i] + w * atya[i]);
     }
 }
-__global__ void col_restart(int64_t n, double cost, double tau, double *__restrict__ y, real *__restrict__ aty, float *__restrict__ ya, float *__restrict__ atya, const float *__restrict__ dc, const real *__restrict__ g, Box bx) {
+__global__ void col_restart(int64_t n, double cost, double tau, float *__restrict__ yd, real *__restrict__ aty, float *__restrict__ ya, float *__restrict__ atya, const float *__restrict__ dc, const real *__restrict__ g, Box bx) {
     for (int64_t i = threadIdx.x + (int64_t)blockIdx.x * blockDim.x; i < n; i += (int64_t)blockDim.x * gridDim.x) {
-        const double yt = i == 0 && cost == 0 ? 0.0 : boxed(bx, i, y[i] - tau * ((i == 0 ? cost * (double)dc[0] : 0.0) + aty[i]), dc[i]);
-        y[i] = yt; ya[i] = (float)yt; aty[i] = (real)((double)dc[i] * g[i]); atya[i] = (float)aty[i];
+        const double y = (double)ya[i] + yd[i], yt = i == 0 && cost == 0 ? 0.0 : boxed(bx, i, y - tau * ((i == 0 ? cost * (double)dc[0] : 0.0) + aty[i]), dc[i]);
+        ya[i] = (float)yt; yd[i] = (float)(yt - (double)ya[i]); aty[i] = atya[i] = (real)((double)dc[i] * g[i]);
+    }
+}
+
+/* the multipliers of the anchor: those above cut */
+#define EACH for (int64_t i = threadIdx.x + (int64_t)blockIdx.x * blockDim.x; i < n; i += (int64_t)blockDim.x * gridDim.x)
+__global__ void pk_bits(int64_t n, int64_t ne, const float *__restrict__ m, float cut, uint32_t *__restrict__ bits) {
+    EACH { uint32_t w = 0; for (int j = 0; j < 32; j++) { const int64_t e = i * 32 + j; if (e < ne && m[e] > cut) w |= 1u << j; } bits[i] = w; }
+}
+__global__ void pk_count(int64_t n, const uint32_t *__restrict__ bits, int32_t *__restrict__ cnt) { EACH { int c = 0; for (int j = 0; j < 8; j++) c += __popc(bits[8 * i + j]); cnt[i] = c; } }
+__global__ void pk_take(int64_t n, int64_t ne, const uint32_t *__restrict__ bits, const int32_t *__restrict__ at, float *__restrict__ m, float *__restrict__ ma) {
+    EACH {
+        int64_t k = at[i >> 3]; for (int64_t j = i & ~7LL; j < i; j++) k += __popc(bits[j]);
+        const uint32_t w = bits[i];
+        for (int j = 0; j < 32; j++) { const int64_t e = i * 32 + j; if (e >= ne) break; if (w >> j & 1) ma[k++] = m[e]; else m[e] = 0; }
+    }
+}
+
+/* the blocks: f = u(q) - the mean of u over its class + Theta(i) - Theta(l), q, i = l = -1 where there is none; wt: the share of a coset in its class, in eighths; x: the columns u, then Theta (from nu on) */
+struct Blocks { int64_t n, nu; const int32_t *gi, *q, *i, *l; const float *chi; const int32_t *cls; const int8_t *wt; };
+__global__ void bl_mean(int64_t n, const int32_t *__restrict__ cls, const int8_t *__restrict__ wt, const real *__restrict__ x, double *__restrict__ M) { EACH atomicAdd(M + cls[i], 0.125 * wt[i] * (double)x[i]); }
+__global__ void bl_out(Blocks b, double eta, double konst, const real *__restrict__ x, const double *__restrict__ M, real *__restrict__ G) {
+    const int64_t n = b.n;
+    EACH {
+        double f = konst * b.chi[i] - eta;
+        const int q = b.q[i], j = b.i[i];
+        if (q >= 0) f += (double)x[q] - M[b.cls[q]];
+        if (j >= 0) f += (double)x[b.nu + j] - (double)x[b.nu + b.l[i]];
+        G[b.gi[i]] = (real)f;
+    }
+}
+__global__ void bl_in(Blocks b, const double *__restrict__ gG, double *__restrict__ M, real *__restrict__ g) {
+    const int64_t n = b.n;
+    EACH {
+        const double f = gG[b.gi[i]];
+        if (f == 0) continue;
+        const int q = b.q[i], j = b.i[i];
+        if (q >= 0) { atomicAdd(g + q, (real)f); atomicAdd(M + b.cls[q], f); }
+        if (j >= 0) { atomicAdd(g + b.nu + j, (real)f); atomicAdd(g + b.nu + b.l[i], (real)-f); }
+    }
+}
+__global__ void bl_less(int64_t n, const int32_t *__restrict__ cls, const int8_t *__restrict__ wt, const double *__restrict__ M, real *__restrict__ g) { EACH g[i] = (real)((double)g[i] - 0.125 * wt[i] * M[cls[i]]); }
+/* the ties on four columns: place pos[i] of G is +-(column |code[i]| - 1); how: 0 signed, 1 without signs, 2 the largest */
+__global__ void at_out(int64_t n, const int32_t *__restrict__ pos, const int32_t *__restrict__ code, const real *__restrict__ x, real *__restrict__ G, int how) {
+    EACH { const int c = code[i]; const real v = x[abs(c) - 1]; G[pos[i]] = c < 0 && !how ? -v : v; }
+}
+__global__ void at_in(int64_t n, const int32_t *__restrict__ pos, const int32_t *__restrict__ code, const double *__restrict__ gG, real *__restrict__ g, int how) {
+    EACH {
+        const int c = code[i]; const real v = (real)gG[pos[i]]; real *to = g + (abs(c) - 1);
+        if (v == 0) continue;
+        if (how == 2) amax(to, v); else atomicAdd(to, c < 0 && !how ? -v : v);
     }
 }
 
@@ -211,34 +265,37 @@ __global__ void phi_co(int64_t n, const int32_t *__restrict__ mem, const double 
     }
 }
 
-/* out[to] += pv / 8 * x[at] over the entries between u and the blocks, without the temporary numbers that torch makes for it (28 bytes an entry) */
-template <typename X, typename O>
-__global__ void tie_add(int64_t n, const int32_t *__restrict__ to, const int32_t *__restrict__ at, const int8_t *__restrict__ pv, const X *__restrict__ x, O *__restrict__ out) {
-    for (int64_t i = threadIdx.x + (int64_t)blockIdx.x * blockDim.x; i < n; i += (int64_t)blockDim.x * gridDim.x)
-        if (pv[i]) atomicAdd(out + to[i], (O)(0.125 * pv[i] * (double)x[at[i]]));
-}
-
 static int fail(cudaError_t e) { if (e == cudaSuccess) return 0; fprintf(stderr, "cuda: %s\n", cudaGetErrorString(e)); return (int)e; }
 #define COLGRID cudaDeviceProp pr; int dv; cudaGetDevice(&dv); static int nsm = 0; if (!nsm) { cudaGetDeviceProperties(&pr, dv); nsm = pr.multiProcessorCount; } const int nb = nsm * 16;
 
 static Box BX = {0, nullptr, nullptr};
 extern "C" {
 int cols_box(int64_t o, const real *lo, const real *hi) { BX = Box{o, lo, hi}; return 0; }                     /* for all the cols_ functions that follow; null: none */
-int rows_sweep(int mode, const Rows *d, const Step *st, const real *h, const real *P, const real *G, const real *hT, const real *PT, const real *GT, void *gh, double *gP, double *gG, double *stats) {
+int rows_sweep(int mode, const Rows *d, const Step *st, const real *h, const real *P, const real *G, const real *, const real *, const real *, void *gh, double *gP, double *gG, double *stats) {
     const int64_t nt = (d->ne + TILE - 1) / TILE; const int nb = (int)((nt + 1) / 2);
     switch (mode) {
-#define GO(M, H) case M: sweep<M, real, H><<<nb, 64>>>(*d, *st, h, P, G, hT, PT, GT, (H *)gh, gP, gG, stats); break;
+#define GO(M, H) case M: sweep<M, real, H><<<nb, 64>>>(*d, *st, h, P, G, (H *)gh, gP, gG, stats); break;
         GO(ITER, real) GO(CHECK, real) GO(UPDATE, real) GO(COMMIT, real) GO(NORMAL, real) GO(ATMU, real) GO(VIOL, real) GO(GROW, float) GO(RESID, float) GO(STATINF, real) GO(STATONE, real)
     default: return -1;
     }
     return fail(cudaGetLastError());
 }
-int cols_bar(int64_t n, double cost, double tau, const double *y, const real *aty, const float *dc, real *bar, int point) { COLGRID col_bar<<<nb, 128>>>(n, cost, tau, y, aty, dc, bar, point, BX); return fail(cudaGetLastError()); }
-int cols_step(int64_t n, double cost, double tau, double p, double q, double w, double *y, real *aty, const float *ya, const float *atya, const float *dc, const real *g) { COLGRID col_step<<<nb, 128>>>(n, cost, tau, p, q, w, y, aty, ya, atya, dc, g, BX); return fail(cudaGetLastError()); }
-int cols_restart(int64_t n, double cost, double tau, double *y, real *aty, float *ya, float *atya, const float *dc, const real *g) { COLGRID col_restart<<<nb, 128>>>(n, cost, tau, y, aty, ya, atya, dc, g, BX); return fail(cudaGetLastError()); }
+int cols_bar(int64_t n, double cost, double tau, const float *yd, const real *aty, const float *dc, real *bar, int point, const float *ya) { COLGRID col_bar<<<nb, 128>>>(n, cost, tau, yd, aty, dc, bar, point, ya, BX); return fail(cudaGetLastError()); }
+int cols_step(int64_t n, double cost, double tau, double p, double q, double w, float *yd, real *aty, const float *ya, const float *atya, const float *dc, const real *g) { COLGRID col_step<<<nb, 128>>>(n, cost, tau, p, q, w, yd, aty, ya, atya, dc, g, BX); return fail(cudaGetLastError()); }
+int cols_restart(int64_t n, double cost, double tau, float *yd, real *aty, float *ya, float *atya, const float *dc, const real *g) { COLGRID col_restart<<<nb, 128>>>(n, cost, tau, yd, aty, ya, atya, dc, g, BX); return fail(cudaGetLastError()); }
+int pack_bits(int64_t ne, const float *m, float cut, uint32_t *bits, int32_t *cnt) {
+    COLGRID const int64_t nt = (ne + TILE - 1) / TILE;
+    pk_bits<<<nb, 128>>>(nt * 8, ne, m, cut, bits); pk_count<<<nb, 128>>>(nt, bits, cnt); return fail(cudaGetLastError());
+}
+int pack_take(int64_t ne, const uint32_t *bits, const int32_t *at, float *m, float *ma) { COLGRID pk_take<<<nb, 128>>>((ne + TILE - 1) / TILE * 8, ne, bits, at, m, ma); return fail(cudaGetLastError()); }
+/* M: a number for every class, 0 before; x and g begin with the column u number 0 */
+int blocks_expand(const Blocks *b, double eta, double konst, const real *x, double *M, real *G) {
+    COLGRID bl_mean<<<nb, 128>>>(b->nu, b->cls, b->wt, x, M); bl_out<<<nb, 128>>>(*b, eta, konst, x, M, G); return fail(cudaGetLastError());
+}
+int blocks_contract(const Blocks *b, const double *gG, double *M, real *g) { COLGRID bl_in<<<nb, 128>>>(*b, gG, M, g); bl_less<<<nb, 128>>>(b->nu, b->cls, b->wt, M, g); return fail(cudaGetLastError()); }
+int places_expand(int64_t n, const int32_t *pos, const int32_t *code, const real *x, real *G, int how) { COLGRID at_out<<<nb, 128>>>(n, pos, code, x, G, how); return fail(cudaGetLastError()); }
+int places_contract(int64_t n, const int32_t *pos, const int32_t *code, const double *gG, real *g, int how) { COLGRID at_in<<<nb, 128>>>(n, pos, code, gG, g, how); return fail(cudaGetLastError()); }
 int phi_expand(int64_t n, const int32_t *code, const real *x, real *P) { COLGRID phi_ex<<<nb, 128>>>(n, code, x, P); return fail(cudaGetLastError()); }
 int phi_contract(int64_t n, const int32_t *mem, const double *gP, real *g) { COLGRID phi_co<<<nb, 128>>>(n, mem, gP, g); return fail(cudaGetLastError()); }
-int tie_to_blocks(int64_t n, const int32_t *to, const int32_t *at, const int8_t *pv, const real *x, double *out) { COLGRID tie_add<<<nb, 128>>>(n, to, at, pv, x, out); return fail(cudaGetLastError()); }
-int tie_to_columns(int64_t n, const int32_t *to, const int32_t *at, const int8_t *pv, const double *x, real *out) { COLGRID tie_add<<<nb, 128>>>(n, to, at, pv, x, out); return fail(cudaGetLastError()); }
 int rows_sync(void) { return fail(cudaDeviceSynchronize()); }
 }

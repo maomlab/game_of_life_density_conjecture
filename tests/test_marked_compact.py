@@ -1,4 +1,4 @@
-"""COMPACT=1: the layout with 48 bytes a vertex (csrc/marked_rows_compact.cu) against the one with 72, with phi at all places and only where it is read"""
+"""COMPACT=1: the layout with 40 bytes a vertex and about 11 a row (csrc/marked_rows_compact.cu) against the one with 72 and 14, with phi at all places and only where it is read"""
 import os
 import sys
 
@@ -11,7 +11,8 @@ torch = pytest.importorskip('torch')
 from test_marked_strips import gpu, problem   # noqa: E402, F401
 
 
-def two(problem, tmp_path, monkeypatch, name='drop', tw=-5, sparse=False):
+def two(problem, tmp_path, monkeypatch, name='drop', tw=-5, sparse=False, room=1.0):
+    monkeypatch.setenv('ANCHOR', str(room))
     import marked_graph as MG
     import marked_lp as ML
     T, g = problem[2][name][0], str(tmp_path / 'g')
@@ -50,12 +51,49 @@ def test_same_operator(problem, name, sparse, tmp_path, monkeypatch):   # noqa: 
 
 
 @gpu
-@pytest.mark.parametrize('box, sparse', [(False, False), (True, False), (True, True)])
-def test_same_value(problem, box, sparse, tmp_path, monkeypatch):   # noqa: F811
-    """the solver on both, with and without bounds on the numbers behind h"""
+def test_same_iterates(problem, tmp_path, monkeypatch):   # noqa: F811
+    """the same steps from the same point: 64 and 640 iterations, the second with restarts"""
+    import strip_fast_lp as FL
+    for n, tol in ((64, 1e-5), (640, 1e-3)):
+        got = []
+        for o in two(problem, tmp_path, monkeypatch, sparse=True):
+            rng = np.random.default_rng(5)
+            y, mu = 0.1 * rng.normal(size=o.nv), (rng.random(o.N) * (rng.random(o.N) < 0.05)).astype(np.float32)
+            got.append(FL.solve(o, tol=1e-9, max_iter=n, y0=y, mu0=mu, omega0=1e-2, omega_min=1e-6, log=None))
+        a, b = got
+        assert a.iterations == b.iterations == n and a.restarts == b.restarts and (n == 64 or a.restarts > 2)
+        assert np.abs(a.y - b.y).max() < tol * np.abs(a.y).max() and np.abs(a.mu - b.mu).max() < tol * a.mu.max(), (n, np.abs(a.y - b.y).max(), np.abs(a.mu - b.mu).max())
+        assert abs(a.primal_obj - b.primal_obj) < tol and abs(a.kkt / b.kkt - 1) < 0.05
+
+
+@gpu
+def test_anchor(problem, tmp_path, monkeypatch):   # noqa: F811
+    """the multipliers of the anchor as a list; where there is no room the smallest go"""
+    rng = np.random.default_rng(3)
+    for room in (0.5, 0.05):
+        o = two(problem, tmp_path, monkeypatch, room=room)[1]
+        mu = (rng.random(o.N) * (rng.random(o.N) < 0.2)).astype(np.float32)
+        o.m.copy_(torch.as_tensor(mu))
+        less = o.anchor()
+        bits = np.unpackbits(o.abits.cpu().numpy().view(np.uint8), bitorder='little')
+        assert not bits[o.N:].any()
+        k, m = np.flatnonzero(bits), o.m.cpu().numpy()
+        assert (np.flatnonzero(m) == k).all() and (o.ma[:len(k)].cpu().numpy() == mu[k]).all() and (m[k] == mu[k]).all()
+        at = o.aat.cpu().numpy()
+        assert (at == np.searchsorted(k, 256 * np.arange(len(at)))).all()
+        if room == 0.5:
+            assert not less and (m == mu).all()
+        else:
+            assert less and 0.5 * len(o.ma) < len(k) <= len(o.ma) and mu[bits[:o.N] == 0].max() <= mu[k].min()
+
+
+@gpu
+@pytest.mark.parametrize('box, sparse, room', [(False, False, 1.0), (True, False, 1.0), (True, True, 1.0), (True, True, 0.1)])
+def test_same_value(problem, box, sparse, room, tmp_path, monkeypatch):   # noqa: F811
+    """the solver on both, with and without bounds on the numbers behind h, and with little room for the anchor"""
     import strip_fast_lp as FL
     got = []
-    for o in two(problem, tmp_path, monkeypatch, sparse=sparse):
+    for o in two(problem, tmp_path, monkeypatch, sparse=sparse, room=room):
         if box:
             lo, hi = (torch.full((o.nv - o.o_p,), s * 0.05, dtype=o.real, device=o.dev) for s in (-1, 1))
             o.box = (o.o_p, lo, hi)

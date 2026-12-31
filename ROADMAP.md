@@ -238,6 +238,7 @@ Measured on unit `302` (78 282 windows, 4.9·10⁹ rows). **One round takes 105 
 | **the merged table** between merge and split | 6 to 9 minutes on 7·10⁹ rows | it was built in full, but the split reads only its vertices, the rows with a multiplier and what a split would cost | ☑ not built any more (`csrc/marked_quotient.c`, `SPARSE_MERGE=1`): 8 s instead of 47 on 417 M rows, the same split table |
 | memory of a vertex in the passes over all rows | 19 bytes of the card | h in double precision, and numbers of the sources kept for all pieces at once | ☑ 10 (`slim_pass` in `csrc/marked_lists.cu`, `SLIM`): room for 10⁹ vertices on 16 GB, about 2.4·10¹⁰ rows |
 | memory of a vertex on the card | 72 bytes | double precision where the numbers are made anew in every iteration | ☑ 48 (`COMPACT=1`): same values, iterations 10 % faster, 14 % less in all on 417 M rows |
+| **memory of the iteration, second round** (2026-12-31) | 14 bytes a row, 48 a vertex, 3.7 GB besides (9.9·10⁹ rows) | the multipliers at the restart point were stored for every row, though 91 % of them are 0; every number of a column twice, once in double precision; six entries of 9 bytes for each block | ☑ about 10.7 a row (a bit, and a list of those that are not 0), 40 a vertex (the restart point and the difference to it, both in single precision, together as good as a double), three numbers a block; the averaged point has the room of another array while it is looked at. Same iterates as the double layout. Estimate: 7·10⁸ rows on 16 GB instead of 4·10⁸ |
 
 **What limits this node now** (100 GB, V100 with 16 GB; 2026-12-30). A table of n rows has n/24.5 vertices, and 1.18 n rows before trimming.
 
@@ -247,7 +248,7 @@ Measured on unit `302` (78 282 windows, 4.9·10⁹ rows). **One round takes 105 
 | builder, lean | 1 byte for each row before trimming, 32 a vertex | over 2·10¹⁰ |
 | solver, main memory | 1 byte a row, 1 for its mark (◐ 2 bits), about 40 a vertex, 16 for each near row in a list | 1.5·10¹⁰; about 2·10¹⁰ with marks of 2 bits |
 | solver, passes over all rows | 10 bytes of the card a vertex | 2.4·10¹⁰ |
-| solver, iterations | about 4·10⁸ rows on the card | 5 % of 8·10⁹ rows, 2 % of 2·10¹⁰ (K.4: 2 % did not settle on a small table) |
+| solver, iterations | about 4·10⁸ rows on the card; about 7·10⁸ in the layout of 2026-12-31 (estimate) | 5 % of 8·10⁹ rows; of 1.4·10¹⁰ in the new layout (K.4: 5 % nearly settled on a small table, 2 % did not) |
 
 So the last line is what binds from about 10¹⁰ rows on: the table still grows, but its last solve, the one that has to settle, may need the 40 GB card of unit `296`.
 

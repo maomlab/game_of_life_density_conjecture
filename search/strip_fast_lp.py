@@ -210,25 +210,20 @@ class FastOp:
             f = torch.maximum(f, x[0])
         else:
             f = f + x[0] if absval else f - x[0]
-        G = torch.zeros(len(self.gG), dtype=self.real if getattr(self, 'compact', False) else torch.float64, device=self.dev)
-        G[self.gi] = (f[self.gw] + const * self.chi).to(G.dtype)
+        G = torch.zeros(len(self.gG), dtype=torch.float64, device=self.dev)
+        G[self.gi] = f[self.gw] + const * self.chi
         if self.nt:
             if self.tsg is None:
                 G[self.ng:-8] = x[self.o_t:][self.tat].double()
             else:
-                G[self.tpos] = (x[self.o_t:][self.tat].double() * (self.tsg.abs() if absval else self.tsg)).to(G.dtype)
+                G[self.tpos] = x[self.o_t:][self.tat].double() * (self.tsg.abs() if absval else self.tsg)
         return x[self.o_h:self.o_p], P, G
 
     def tie(self, out, to, at, x, absval=False, inf=False, step=1 << 24):
         """out[to] += pv * x[at] over the entries between u and the windows (inf: the largest instead of the sum); by pieces, a marked programme can have 10^8 of them"""
-        if self.pv.dtype == self.torch.int8 and not absval and not inf and (x.dtype, out.dtype) in ((self.real, self.torch.float64), (self.torch.float64, self.real)):
-            kernel = self.lib.tie_to_blocks if out.dtype == self.torch.float64 else self.lib.tie_to_columns
-            assert kernel(len(to), *map(self.ptr, (to, at, self.pv, x, out))) == 0
-            return out
         for a in range(0, len(to), step):
             q = slice(a, a + step)
-            pv = self.pv[q] if self.pv.is_floating_point() else self.pv[q].double().div_(8)
-            v = ((pv.abs() if absval else pv) * x[at[q]].double()).to(out.dtype)
+            v = ((self.pv[q].abs() if absval else self.pv[q]) * x[at[q]].double()).to(out.dtype)
             if inf:
                 out.scatter_reduce_(0, to[q].long(), v, reduce='amax')
             else:
@@ -422,9 +417,9 @@ def dot(a, b, step=1 << 26):
     return sum(float(a[i:i + step].double().dot(b[i:i + step].double())) for i in range(0, len(a), step))
 
 
-def apart(a, b, step=1 << 26):
-    """the square of the distance, by pieces: one vector of doubles for all columns was the largest thing on the card for a moment"""
-    return sum(float((a[i:i + step].double() - b[i:i + step]).square_().sum()) for i in range(0, len(a), step))
+def apart(a, b, step=1 << 26, more=None):
+    """the square of the distance (more: a - b - more), by pieces: one vector of doubles for all columns was the largest thing on the card for a moment"""
+    return sum(float((a[i:i + step].double() - b[i:i + step] - (0 if more is None else more[i:i + step])).square_().sum()) for i in range(0, len(a), step))
 
 
 class Result:
@@ -439,6 +434,8 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=No
     fixed: eta stays 0 (the caller has shifted chi): only a point that satisfies every row is asked for, no cost.
     eps > 0: the centre LP at eta = 0, minimize the sum over the rows of max(residual, -eps) (pdhg's row_eps)"""
     torch, lib = op.torch, op.lib
+    slim = op.compact                                                      # csrc/marked_rows_compact.cu: y is the difference to its anchor ya, the anchor of the multipliers a list, and barT has the room of atya while it is needed
+    assert not (slim and eps)
     t0 = time.time()
     op.precondition()
     n, dev, cost = op.nv, op.dev, 0.0 if eps or fixed else 1.0
@@ -454,20 +451,29 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=No
         op.m.copy_(torch.as_tensor(np.asarray(mu0, dtype=np.float32)))
     else:
         op.m.zero_()
-    op.ma.copy_(op.m)
+    op.anchor() if slim else op.ma.copy_(op.m)
     if op.bounds:
         op.xm.copy_(torch.as_tensor(mux0 if mux0 is not None and len(mux0) == len(op.xm) else op.link_start(mu0) if mu0 is not None else np.zeros(len(op.xm))))
         op.xa.copy_(op.xm)
-    y = torch.zeros(n, dtype=torch.float64, device=dev)
-    if y0 is not None:
+    if slim:
+        y, ya = op.split(y0 if y0 is not None else np.zeros(n))
+        if not cost:
+            y[0] = ya[0] = 0
+    else:
+        y = torch.zeros(n, dtype=torch.float64, device=dev)
+    if y0 is not None and not slim:
         y.copy_(torch.as_tensor(y0)).div_(op.dc)
         if not cost:
             y[0] = 0
     op.accumulate(ATMU, None)
     aty = op.g * op.dc
-    ya, atya = y.float(), aty.float() if op.real == torch.float64 else aty.clone()
+    if slim:
+        atya, away = aty.clone(), torch.empty(n, dtype=op.real, pin_memory=True)
+    else:
+        ya, atya = y.float(), aty.float()
+        barT = torch.empty(n, dtype=op.real, device=dev)
     bar = torch.empty(n, dtype=op.real, device=dev)
-    barT = torch.empty(n, dtype=op.real, device=dev)
+    also = (p(ya),) if slim else ()
     at_bound = 1e-12 if op.real == torch.float64 else 1e-6            # how near to its bound a number counts as being there
     k, restarts, it, it_restart = 0, 0, int(it0), int(it0)
     r0, r_prev, conv, timed = None, float('inf'), False, False
@@ -480,16 +486,25 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=No
         tau, sigma = eta / omega, eta * omega
         a1, a0 = (k + 1) / (k + 2), 1.0 / (k + 2)
         st = Step(sigma, -a1 * rho, a1 * (1 + rho), a0, eps)
-        lib_ok(lib.cols_bar(n, cost, tau, p(y), p(aty), p(op.dc), p(bar), 0))
+        lib_ok(lib.cols_bar(n, cost, tau, p(y), p(aty), p(op.dc), p(bar), 0, *also))
         it += 1
         check = it % check_every == 0 or it >= max_iter
         if not check:
             op.accumulate(ITER, bar, st)
         else:
-            lib_ok(lib.cols_bar(n, cost, tau, p(y), p(aty), p(op.dc), p(barT), 1))
+            if slim:
+                away.copy_(atya)
+                barT = atya
+            lib_ok(lib.cols_bar(n, cost, tau, p(y), p(aty), p(op.dc), p(barT), 1, *also))
             hT, PT, GT = op.expand(barT)
             stats = torch.zeros(8, dtype=torch.float64, device=dev)
-            op.accumulate(CHECK, bar, st, xT=barT, hT=hT, PT=PT, GT=GT, stats=stats)
+            if slim:                                                       # two sweeps, so one P and one G at a time
+                op.sweep(VIOL, hT, PT, GT, stats=stats)
+                S0, hT, PT, GT = float(stats[0]), None, None, None
+                op.accumulate(CHECK, bar, st, stats=stats.zero_())
+                stats[0] = S0
+            else:
+                op.accumulate(CHECK, bar, st, xT=barT, hT=hT, PT=PT, GT=GT, stats=stats)
             del hT, PT, GT
             S0, S1, S2, S3, S4, S5 = stats.tolist()[:6]
             pres = math.sqrt(S0)
@@ -507,7 +522,7 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=No
                 dres = float(torch.linalg.norm(op.g))
             op.g[0] = g0
             barT.div_(op.dc)                                               # yt, scaled
-            dy2, dya2 = apart(barT, y), apart(barT, ya)
+            dy2, dya2 = apart(barT, ya, more=y) if slim else apart(barT, y), apart(barT, ya)
             rfp = math.sqrt(omega * dy2 + S1 / omega)
             kk = max(pres / (1 + nb), dres / (1 + cost), abs(pobj - dobj) / (1 + abs(pobj) + abs(dobj)))
             now = time.time()
@@ -541,6 +556,8 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=No
                         return r
                     checkpoint(yo, op.m.cpu().numpy(), info)
                     t_ck = time.time()
+                if slim and op.anchor():
+                    op.accumulate(ATMU, None)
                 lib_ok(lib.cols_restart(n, cost, tau, p(y), p(aty), p(ya), p(atya), p(op.dc), p(op.g)))
                 if restart:
                     dyn, dmn = math.sqrt(dya2), math.sqrt(S2)
@@ -549,6 +566,8 @@ def solve(op, tol=1e-6, max_iter=300000, y0=None, mu0=None, mux0=None, omega0=No
                 k, it_restart, r0, r_prev = 0, it, None, float('inf')
                 restarts += 1
                 continue
+            if slim:
+                atya.copy_(away)
             h, P, G = op.expand(bar)
             op.sweep(UPDATE, h, P, G, None, st)
             if op.bounds:

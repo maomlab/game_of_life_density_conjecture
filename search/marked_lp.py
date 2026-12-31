@@ -30,7 +30,12 @@ say = lambda m: print(f'{m} ({time.time() - T0:.0f}s)', flush=True)   # noqa: E7
 
 
 class Rows(ctypes.Structure):
-    _fields_ = FL.Rows._fields_ + [('own', ctypes.c_void_p), ('pre', ctypes.c_void_p), ('ng', ctypes.c_int64), ('pair', ctypes.c_int64), ('pl', ctypes.c_void_p)]
+    _fields_ = FL.Rows._fields_ + [('own', ctypes.c_void_p), ('pre', ctypes.c_void_p), ('ng', ctypes.c_int64), ('pair', ctypes.c_int64), ('pl', ctypes.c_void_p),
+                                    ('abits', ctypes.c_void_p), ('aat', ctypes.c_void_p)]
+
+
+class Blocks(ctypes.Structure):
+    _fields_ = [('n', ctypes.c_int64), ('nu', ctypes.c_int64)] + [(x, ctypes.c_void_p) for x in ('gi', 'q', 'i', 'l', 'chi', 'cls', 'wt')]
 
 
 def library(name='marked_rows'):
@@ -42,8 +47,10 @@ def library(name='marked_rows'):
     L.phi_expand.argtypes = L.phi_contract.argtypes = [i64, vp, vp, vp]
     L.cols_box.argtypes = [i64, vp, vp]
     if name == 'marked_rows_compact':
-        L.tie_to_blocks.argtypes = L.tie_to_columns.argtypes = [i64] + [vp] * 5
-    L.cols_bar.argtypes = [i64, dbl, dbl, vp, vp, vp, vp, ctypes.c_int]
+        L.pack_bits.argtypes, L.pack_take.argtypes = [i64, vp, ctypes.c_float, vp, vp], [i64] + [vp] * 4
+        L.blocks_expand.argtypes, L.blocks_contract.argtypes = [ctypes.POINTER(Blocks), dbl, dbl, vp, vp, vp], [ctypes.POINTER(Blocks), vp, vp, vp]
+        L.places_expand.argtypes = L.places_contract.argtypes = [i64, vp, vp, vp, vp, ctypes.c_int]
+    L.cols_bar.argtypes = [i64, dbl, dbl, vp, vp, vp, vp, ctypes.c_int] + ([vp] if name == 'marked_rows_compact' else [])
     L.cols_step.argtypes = [i64, dbl, dbl, dbl, dbl, dbl] + [vp] * 6
     L.cols_restart.argtypes = [i64, dbl, dbl] + [vp] * 6
     return L
@@ -128,6 +135,11 @@ def phi_space(tab):
     return np.minimum(j, v), np.where(v < j, -1, 1), v == j
 
 
+def anchor_share():
+    """ANCHOR: for which share of the rows there is room for a multiplier at the anchor of the iteration (COMPACT=1)"""
+    return float(os.environ.get('ANCHOR', '0.15'))
+
+
 class MarkedOp(FL.FastOp):
     def __init__(self, ed, T, dev='cuda:0', tw=0, verbose=True, whole=False, sparse=False, double=False):
         """whole: every image of a block that a row reads gets its column of f, read or not (for LPs on a part of the rows)
@@ -136,7 +148,7 @@ class MarkedOp(FL.FastOp):
         import torch
         import strip_sym as SY
         from gol_density import strips as S
-        self.compact = os.environ.get('COMPACT', '0') == '1' and tw < 0 and not double      # 48 bytes a vertex for the iteration, not 72 (ROADMAP 4f)
+        self.compact = os.environ.get('COMPACT', '0') == '1' and tw < 0 and not double      # 40 bytes a vertex for the iteration, not 72, 11 a row, not 14 (ROADMAP 4f)
         self.torch, self.dev, self.dev0, self.lib, self.dtype = torch, dev, dev, library('marked_rows_compact' if self.compact else 'marked_rows'), torch.float64
         tab, deg, blk = T['tab'], ed['deg'].astype(np.int64), ed['blk'].astype(np.int64)
         K, nl = tab.shape
@@ -173,7 +185,7 @@ class MarkedOp(FL.FastOp):
         self.own = t_(((n == 3) | ((y >> 4 & 1 == 1) & (n == 2))) ^ (x >> 4 & 1 == 1), torch.uint8)
         self.row_arrays(False)
         p = lambda t: ctypes.c_void_p(t.data_ptr())   # noqa: E731
-        self.rows = Rows(self.nh, self.N, *[p(t) for t in (self.key, self.cc, self.dst, self.vt, self.top, self.tb, self.m, self.ma, self.s)], None, p(self.own), p(self.pre), self.ng, int(tw < 0))
+        self.rows = Rows(self.nh, self.N, *[p(t) for t in (self.key, self.cc, self.dst, self.vt, self.top, self.tb, self.m, self.ma, self.s)], None, p(self.own), p(self.pre), self.ng, int(tw < 0), None, *([p(self.abits), p(self.aat)] if self.compact else []))
         self.gP = torch.zeros(K * nl, dtype=torch.float64, device=dev)
         self.tw, self.bounds, tail = tw, False, 0
         if tw:
@@ -208,14 +220,22 @@ class MarkedOp(FL.FastOp):
             self.codes = code = np.unique(images(code))
             seen = np.searchsorted(self.prefix, code >> 3) << 3 | (code & 7)
         self.nw = len(code)
-        self.gi, self.gw = t_(seen, torch.int32), torch.arange(self.nw, dtype=torch.int32, device=dev)
+        self.gi = t_(seen, torch.int32)
+        if not self.compact:
+            self.gw = torch.arange(self.nw, dtype=torch.int32, device=dev)
         x, y, _ = planes(code)
-        self.chi = t_(((x >> 7) & 1) + ((y >> 7) & 1) - 1.0, torch.float64)       # column b is column 2 of the block, its middle row bit 7
-        nu, (pr, pc, pv), self.missing = self.block_space(code)
+        self.chi = t_(((x >> 7) & 1) + ((y >> 7) & 1) - 1.0, self.real)       # column b is column 2 of the block, its middle row bit 7
+        nu, entries, self.missing = self.block_space(code)
         self.nu = nu
-        assert (pv * 8 == np.rint(pv * 8)).all()             # so 32 bits hold them exactly: 12 bytes an entry instead of 24, 8 entries a block
-        eighths = self.compact and np.abs(pv).max() < 16         # a byte an entry, in eighths
-        self.pr, self.pc, self.pv = t_(pr, torch.int32), t_(pc, torch.int32), t_(np.rint(pv * 8).astype(np.int8), torch.int8) if eighths else t_(pv, torch.float32)
+        if self.compact:
+            q, i, l, cls, wt = entries
+            self.bq, self.bi, self.bl, self.cls, self.wt, self.ncls = *(t_(v, torch.int32) for v in (q, i, l, cls)), t_(wt, torch.int8), int(cls.max()) + 1 if len(cls) else 1
+            self.blocks = Blocks(self.nw, self.o_theta, *[p(v) for v in (self.gi, self.bq, self.bi, self.bl, self.chi, self.cls, self.wt)])
+        else:
+            pr, pc, pv = entries
+            assert (pv * 8 == np.rint(pv * 8)).all()         # so 32 bits hold them exactly: 12 bytes an entry instead of 24, 8 entries a block
+            self.pr, self.pc, self.pv = t_(pr, torch.int32), t_(pc, torch.int32), t_(pv, torch.float32)
+        del entries
         # phi, as in FastOp
         prep, psgn, pzero = phi_space(tab)
         use = used & ~pzero
@@ -224,7 +244,8 @@ class MarkedOp(FL.FastOp):
         pi[use] = np.searchsorted(reps, prep[use])
         self.np_ = len(reps)
         there = lambda x: x if self.place is None else np.append(x[used], x.dtype.type(0))      # noqa: E731
-        self.pi, self.ps = t_(there(pi), torch.int32), t_(there(np.where(use, psgn, 0)), torch.int8)
+        if not self.compact:                                 # else self.code says it
+            self.pi, self.ps = t_(there(pi), torch.int32), t_(there(np.where(use, psgn, 0)), torch.int8)
         self.full = (reps, prep, psgn, pzero)
         cd = np.where(use, psgn.astype(np.int64) * (pi + 1), 0)
         o = np.flatnonzero(use)
@@ -242,12 +263,18 @@ class MarkedOp(FL.FastOp):
             if tw < 0:
                 at, sg, self.tid = FourTies.columns(tw)
                 pos = np.flatnonzero((sg != 0) & read)       # an iteration touches these only, not all 2^21 + 2^24 places
-                at, self.tpos, self.tsg = at[pos], t_(pos + self.ng, torch.int64), t_(sg[pos], torch.int8)
+                if self.compact:
+                    assert self.ng + tail < 1 << 31
+                    self.tpos, self.tcode = t_(pos + self.ng, torch.int32), t_(sg[pos] * (at[pos].astype(np.int64) + 1), torch.int32)
+                else:
+                    at, self.tpos, self.tsg = at[pos], t_(pos + self.ng, torch.int64), t_(sg[pos], torch.int8)
             else:
                 hist, at, self.tid = wide_columns(T, ed['key'], tw)
                 self.hist = torch.as_tensor(hist.view(np.int64), device=dev)
                 self.rows.hist = self.hist.data_ptr()
-            self.nt, self.tat, self.ntheta = len(self.tid) if tw < 0 else int(at.max()) + 1, t_(at, torch.int64), len(self.tid)
+            self.nt, self.ntheta = len(self.tid) if tw < 0 else int(at.max()) + 1, len(self.tid)
+            if not self.compact:
+                self.tat = t_(at, torch.int64)
             self.nv += self.nt
         self.dc = torch.ones(self.nv, dtype=torch.float32, device=dev)
         self.g = torch.zeros(self.nv, dtype=self.real, device=dev)
@@ -256,12 +283,148 @@ class MarkedOp(FL.FastOp):
 
     def row_arrays(self, parked):
         t = self.torch
-        self.m, self.ma = (t.zeros(self.N, dtype=t.float32, device=self.dev) for _ in range(2))
+        self.m = t.zeros(self.N, dtype=t.float32, device=self.dev)
+        if self.compact:                                     # the anchor of the multipliers: anchor()
+            nt = (self.N + FL.TILE - 1) // FL.TILE
+            self.ma, self.abits, self.aat = t.zeros(max(1024, int(anchor_share() * self.N)), dtype=t.float32, device=self.dev), t.zeros(8 * nt, dtype=t.int32, device=self.dev), t.zeros(nt, dtype=t.int32, device=self.dev)
+            self.most = 0.0                                  # the largest share of rows with a multiplier at an anchor
+        else:
+            self.ma = t.zeros(self.N, dtype=t.float32, device=self.dev)
         self.s = t.full((self.N,), 128, dtype=t.uint8, device=self.dev)      # the scaling 2^((128 - s) / 8)
 
     def scale_to_m(self):
         for i in range(0, self.N, 1 << 27):
             self.m[i:i + (1 << 27)] = self.torch.exp2(0.125 * (128 - self.s[i:i + (1 << 27)].float()))
+
+    # ---- the compact layout: what FastOp does with entries and int64 indices
+    def anchor(self):
+        """The multipliers of now are the anchor.  Room is for anchor_share() of the rows: with more, the smallest become 0, here and in the iterate, and the answer is True: then A^T m has to be made anew."""
+        t, cut = self.torch, 0.0
+        for i in range(100):
+            assert self.lib.pack_bits(self.N, self.ptr(self.m), cut, self.ptr(self.abits), self.ptr(self.aat)) == 0
+            n = int(self.aat.sum(dtype=t.int64))
+            self.most = max(self.most, n / self.N)
+            if n <= len(self.ma):
+                break
+            if cut:
+                cut *= 1.1
+            else:
+                x = self.m[::max(1, self.N >> 22)]
+                x = x[x > 0]
+                cut = float(x.kthvalue(min(len(x), max(1, int((1 - 0.97 * len(self.ma) / n) * len(x)))))[0]) if len(x) else 1e-12
+        else:
+            raise RuntimeError('anchor')
+        self.aat.copy_(self.aat.cumsum(0, dtype=t.int64) - self.aat)
+        assert self.lib.pack_take(self.N, *map(self.ptr, (self.abits, self.aat, self.m, self.ma))) == 0
+        return cut > 0
+
+    def split(self, y0):
+        """the scaled columns of an unscaled point as (what single precision leaves out, single precision)"""
+        t = self.torch
+        yd, ya = (t.empty(self.nv, dtype=t.float32, device=self.dev) for _ in range(2))
+        for a in range(0, self.nv, 1 << 25):
+            x = t.as_tensor(y0[a:a + (1 << 25)], device=self.dev).double() / self.dc[a:a + (1 << 25)]
+            ya[a:a + (1 << 25)] = x.float()
+            yd[a:a + (1 << 25)] = (x - x.float().double()).float()
+        return yd, ya
+
+    def expand(self, x, const=1.0, absval=False, inf=False):
+        if not self.compact:
+            return super().expand(x, const, absval, inf)
+        t = self.torch
+        x = x.to(self.real)
+        P, G = t.zeros(len(self.gP), dtype=self.real, device=self.dev), t.zeros(len(self.gG), dtype=self.real, device=self.dev)
+        if self.np_:
+            assert self.lib.phi_expand(len(P), self.ptr(self.code), self.ptr(x[self.o_p:self.o_u]), self.ptr(P)) == 0
+        if absval:                                           # x > 0 here
+            assert const == 0
+            P.abs_()
+            self.blocks_abs(x, G, inf)
+        else:
+            M = t.zeros(self.ncls, dtype=t.float64, device=self.dev)
+            assert self.lib.blocks_expand(ctypes.byref(self.blocks), float(x[0]), const, self.ptr(x[self.o_u:]), self.ptr(M), self.ptr(G)) == 0
+        if self.nt:
+            assert self.lib.places_expand(len(self.tpos), *map(self.ptr, (self.tpos, self.tcode, x[self.o_t:], G)), int(absval)) == 0
+        return x[self.o_h:self.o_p], P, G
+
+    def contract(self, g):
+        if not self.compact:
+            return super().contract(g)
+        t = self.torch
+        g[0] = -self.gG[:self.ng].sum()                      # every row that reads a block reads one of self.gi
+        g[self.o_p:] = 0
+        if self.np_:
+            assert self.lib.phi_contract(self.np_, self.ptr(self.mem), self.ptr(self.gP), self.ptr(g[self.o_p:self.o_u])) == 0
+        M = t.zeros(self.ncls, dtype=t.float64, device=self.dev)
+        assert self.lib.blocks_contract(ctypes.byref(self.blocks), *map(self.ptr, (self.gG, M, g[self.o_u:]))) == 0
+        if self.nt:
+            assert self.lib.places_contract(len(self.tpos), *map(self.ptr, (self.tpos, self.tcode, self.gG, g[self.o_t:])), 0) == 0
+
+    def window_sums(self):
+        return self.gG[self.gi] if self.compact else super().window_sums()
+
+    def window_terms(self, y):
+        assert not self.compact
+        return super().window_terms(y)
+
+    def parts(self, step=1 << 24):
+        """the blocks by pieces: with a coset, with two numbers of Theta"""
+        for a in range(0, self.nw, step):
+            q, i = self.bq[a:a + step], self.bi[a:a + step]
+            yield a, (q >= 0).nonzero().ravel(), (i >= 0).nonzero().ravel()
+
+    def blocks_abs(self, x, G, inf):
+        """the sums (inf: the largest) of |entry| x over the entries of a block, eta's 1 too.  A coset is at most half of its class, so its own entry 1 - w is at least w"""
+        t, u, w = self.torch, x[self.o_u:].double(), self.wt.double() / 8
+        assert not len(w) or float(w.max()) <= 0.5
+        M = t.zeros(self.ncls, dtype=t.float64, device=self.dev)
+        z = w * u[:len(w)]
+        M.scatter_reduce_(0, self.cls.long(), z, reduce='amax') if inf else M.index_add_(0, self.cls, z)
+        for a, k, j in self.parts():
+            f = x[0].double().expand(min(1 << 24, self.nw - a)).clone()
+            q = self.bq[a + k]
+            own = (1 - w[q] if inf else 1 - 2 * w[q]) * u[q]
+            f[k] = t.maximum(f[k], t.maximum(M[self.cls[q]], own)) if inf else f[k] + M[self.cls[q]] + own
+            for b in (self.bi, self.bl):
+                v = u[self.o_theta + b[a + j]]
+                f[j] = t.maximum(f[j], v) if inf else f[j] + v
+            G[self.gi[a:a + (1 << 24)]] = f.float()
+
+    def columns_abs(self, g, inf):
+        """the other way: from the numbers of the last sweep (STATINF, STATONE) to all columns but h, |entry| in place of the entry"""
+        t, how = self.torch, 'amax' if inf else 'sum'
+        g[0] = self.gG[:self.ng].max() if inf else self.gG[:self.ng].sum()
+        for a in range(0, len(self.code), 1 << 24):
+            c = self.code[a:a + (1 << 24)]
+            k = c.nonzero().ravel()
+            g[self.o_p:self.o_u].scatter_reduce_(0, c[k].abs().long() - 1, self.gP[a + k].to(g.dtype), reduce=how)
+        M, u, w = t.zeros(self.ncls, dtype=t.float64, device=self.dev), t.zeros(self.o_t - self.o_u, dtype=t.float64, device=self.dev), self.wt.double() / 8
+        for a, k, j in self.parts():
+            f = self.gG[self.gi[a:a + (1 << 24)]]
+            q = self.bq[a + k].long()
+            u.scatter_reduce_(0, q, f[k], reduce=how)
+            M.scatter_reduce_(0, self.cls[q].long(), f[k], reduce=how)
+            for b in (self.bi, self.bl):
+                u.scatter_reduce_(0, self.o_theta + b[a + j].long(), f[j], reduce=how)
+        n = len(w)
+        u[:n] = t.maximum((1 - w) * u[:n], w * M[self.cls]) if inf else (1 - 2 * w) * u[:n] + w * M[self.cls]
+        g[self.o_u:self.o_t] = u.to(g.dtype)
+        if self.nt:
+            assert self.lib.places_contract(len(self.tpos), *map(self.ptr, (self.tpos, self.tcode, self.gG, g[self.o_t:])), 2 if inf else 1) == 0
+
+    def precondition(self, ruiz=10):
+        if not self.compact:
+            return super().precondition(ruiz)
+        t = self.torch
+        for i in range(ruiz + 1):
+            inf = i < ruiz
+            h, P, G = self.expand(self.dc, 0.0, True, inf)
+            g = t.zeros(self.nv, dtype=self.real, device=self.dev)
+            self.sweep(FL.STATINF if inf else FL.STATONE, h, P, G, g[self.o_h:self.o_p])
+            del h, P, G
+            self.columns_abs(g, inf)
+            g.mul_(self.dc)
+            self.dc /= t.where(g > 0, g, 1.0).sqrt_()
 
     def block_space(self, code):
         """f + Theta - Theta as a matrix on free variables: u on the pairs {block, its flip}, f = u - the mean of u over the class; Theta on the classes of pair blocks."""
@@ -281,6 +444,15 @@ class MarkedOp(FL.FastOp):
         keep = size_c[cq] > size_q                                                          # a class that is one coset has f = 0
         col = np.where(keep, np.cumsum(keep) - 1, -1)
         nu = int(keep.sum())
+        if self.compact:                                     # three numbers a block (its coset and two classes of pair blocks), two a coset (its class and its share of it, in eighths)
+            x, y, m = planes(code)
+            A, B = pair_class(x, y), pair_class(y, x ^ m)
+            self.pairs, ab = number(np.concatenate([A, B]), 1 << 18)
+            i, l = ab[:len(code)], ab[len(code):]
+            self.nth, self.cosets, self.o_theta = len(self.pairs), qs[keep], nu
+            share = 8 * size_q[keep] // size_c[cq[keep]]
+            assert (share * size_c[cq[keep]] == 8 * size_q[keep]).all()
+            return nu + self.nth, (col[q], np.where(i != l, i, -1), np.where(i != l, l, -1), np.unique(cq[keep], return_inverse=True)[1], share), missing
         # rows: every block of a class with more than one coset reads all cosets of its class
         n = np.where(keep[q], nq[ci], 0)
         r = np.repeat(np.arange(len(code)), n)

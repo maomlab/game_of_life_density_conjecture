@@ -6017,3 +6017,16 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   each stretch and used for the next (`need_of`).
 - **The first solve on 9.92e9 rows failed while choosing rows** (out of memory on the card): torch's sum over a mask makes 8 bytes of every entry, 3 GB for 398 M vertices beside 8.7e8 listed rows. All such counts go by pieces now
   (`strip_fast_lp.count`), and the lists leave 7 bytes a vertex free instead of 3.2. The carried point was saved.
+
+### 2026-12-31, 00:40: round 3 of the all-windows run; the stretch from the undisturbed h
+- **All windows, 9 917 779 331 rows** (1 191 166 states): **0.0012334 / 0.0011188**, KKT 1.1e-4 after 2 x 3 000 iterations, not settled (4.7 M rows violated by more than 0.01), no bound. 407 and 390 M rows on the card, 4.1 and 3.9 %,
+  peak 13.1 GB: the sparse phi freed about 1 GB, not the 2 expected. 35.5 M rows carry a multiplier (9 % of the working set).
+- **Where does it reach 0?** The middle of primal and dual: 0.00168, 0.00150, 0.00136, 0.00118 at 4.80, 6.16, 7.45, 9.92e9 rows. A line through the last two is 0 at 2.6e10 rows (before: 1.8 and 1.9e10); a power has exponent -0.5 and
+  never is. On 53 660 and 61 871 windows the value 0.0012 was reached at 0.67 to 0.7 of the rows that closed them, which would be 1.5e10 here, but the same reading gave 0.8, 1.0 and 1.2e10 in the rounds before, so it is no forecast.
+  All four values are from solves that had not settled.
+- **The stretch begins at the h that settled, not at the one that has risen at all vertices** (`HOLD`, now the default of the slim passes). h rises for 4 sweeps at every vertex to find the rows of the worst cycles; the iteration had to take
+  that back. 417 M rows, 3 x 700 iterations: largest violation 0.0043 on all rows, **none above 0.01**, against 0.148 and 77 549 rows; -0.0000262 / 0.0002089 (KKT 2.4e-4) against -0.0000577 / -0.0002237 (1.7e-4).
+- **A tighter layout for the iteration** (`COMPACT=1`; `csrc/marked_rows_compact.cu`, `marked_lp.MarkedOp`): a bit a row and a list for the multipliers at the restart point (`ANCHOR=0.15`: room for 15 % of the rows; with more the smallest
+  are dropped and A^T m is made anew), a column as its restart point and the difference to it, blocks from three numbers (there were 5.99 entries of 9 bytes a block), the averaged point in the room of another array, two sweeps instead of one
+  at a check. By count 10.7 bytes a row, 40 a vertex, about 1.9 GB besides at 9.9e9 rows, where it was 14, 48 and 3.7. Tests: same iterates as the double layout after 64 and 640 iterations, same operator and values, 10 passed; solver tests
+  with the switches on 10, off 10; exact step 19 (12 and 7: the first run was cut by its time limit while a table was being built).

@@ -185,7 +185,7 @@ def main():
     size, fix = F.torch.cuda.get_device_properties(F.dev).total_memory, float(E['FIX_ETA']) if E.get('FIX_ETA') else None
 
     def go(steps, moves):
-        return solve(F, T, pt, float(E.get('THETA', '0.04')), [int(float(x)) for x in steps.split()], float(E.get('CARD', 0.78 * size)), int(float(E.get('MAXROWS', '4.5e8'))), float(E.get('TOL', '1e-5')),
+        return solve(F, T, pt, float(E.get('THETA', '0.04')), [int(float(x)) for x in steps.split()], float(E.get('CARD', (0.87 if MW.per_vertex() == 40 else 0.78) * size)), int(float(E.get('MAXROWS', '4.5e8'))), float(E.get('TOL', '1e-5')),
                      float(E.get('DROP', '0.05')), int(E.get('SWEEPS', '40')), int(E.get('LOOKS', '2')), float(E.get('BAD', '0.02')), fix, moves_of(moves))
     if not tail:
         r, top = go(E.get('STEPS', '1000 2000 5000'), E.get('MOVES', '0'))
