@@ -6081,5 +6081,5 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - Merging price 2.5 on 53 660 windows: 10.99 M rows 0.00202 / 0.00231, where 1.2 has about 0.0025; a gain of some 2 % in rows over 1.2.
 - **The independent check as its own job where it has no room** (`search/marked_unit.py`, `checked`, `STORE_GB`; test `tests/test_marked_unit_check.py`): on all windows its steps take 267 GB at 2e10 rows, 311 at 2.4e10, 535 at 4e10. Units `296`
   (310 GB allowed) and `306` (560) end with a message if they do not fit, instead of holding a card for days on the slow path. The certificate is then complete but not independently checked, and the check goes to a node with large memory.
-- Merging 2.0e10 rows took this job to 106.5 of its 107.4 GB (`marked_defect` 63 GB, `marked_coarsen.py` 37 GB, two small loops beside it 3 to 25 GB). The small loops at prices 2.5 (11.65 M rows: 0.00096 / 0.00138) and 5 (9.54 M: 0.00502 / 0.00551)
+- Merging 2.0e10 rows took this job to 106.5 of its 107.4 GB (`marked_defect` 63 GB, `marked_coarsen.py` 37 GB, two small loops beside it about 3 GB). The small loops at prices 2.5 (11.65 M rows: 0.00096 / 0.00138) and 5 (9.54 M: 0.00502 / 0.00551)
   were stopped for that; nothing was killed. No other work beside the merge at this size.
