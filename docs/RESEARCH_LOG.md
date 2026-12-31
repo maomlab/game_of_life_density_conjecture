@@ -6310,3 +6310,10 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - Unit `309` is this certificate (`B70074`), 0.8 GB of source for its tables.
 - **Unit `304` by kind of module** (128 core-hours): rows 105.1, data shards 15.2, windows 3.4, ties 2.5, states 1.6.
 - Found on the way: a chain of 260 parts in one theorem is beyond Lean's default recursion depth; the writer raises it.
+
+### 2026-12-31, 18:55: unit 296 at 3.72e10 rows: the forecast by the logarithm held
+
+- Rounds of unit `296`, value / dual on the near rows (no bounds): 29 226 826 495 rows 0.0006145 / 0.0006052 (KKT 9.3e-6), 37 223 214 622 rows 0.0004989 / 0.0004936 (KKT 6.2e-6; its look at all rows found one violated by 0.012, 2 954 by more than 0.001).
+- Forecasts of 11:43 for 3.72e10 rows, fitted before these two rounds: logarithm about 0.00050, power with a fixed exponent about 0.00059.
+- Slope as a power between tables: 0.53 from 4.8 to 23.0e9 rows, 1.04 from 23.0 to 29.2e9, 0.86 from 29.2 to 37.2e9. The last five tables alone do not separate the laws: logarithm 0 at 8.7e10 (7.0e10 without the last table), rms 1.2e-5; power -0.92, rms 7e-6.
+- For 0 at 8 to 10e10 rows: 540 to 680 GB at 6.8 bytes a row (measured on this unit), and vertex numbers wider than 31 bits on the card from about 5.5e10 rows on. Unit `306` as it stands (600 GB, 5e10 rows) does not reach that.
