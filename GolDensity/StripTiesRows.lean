@@ -116,32 +116,8 @@ noncomputable def wVert1 (i v r n : ℕ) : Bool :=
   P.fOrd i (fd v 0 24) (fd v 24 24) (P.V (Nat.add i 1)) &&
     P.wVert2 X (fd v 0 24) (fd v 24 24) (P.S (fd v 0 24)) (P.S (fd v 24 24)) (fd v 48 48) r n
 
-/-! The same test with every value that is used more than once evaluated first; equal by definition, 1.6 times faster in the kernel. -/
-
-/-- One letter: the record of the target and the two entries first. -/
-noncomputable def qEdge (sa sb pb R gr zz c2 x j : ℕ) : Bool :=
-  seqB (fun v => seqB (fun ea => seqB (fun eb => P.fEdge41 pb R x j v ea eb (fd gr (Nat.mul 48 (Nat.mod x 64)) 48)
-      (fd (X.Q (Nat.add zz (rup c2 (Nat.div x 64)))) (Nat.mul 48 (Nat.div (Nat.mod x 64) 8)) 48))
-    (Nat.shiftRight sb (fd offB (Nat.mul 16 x) 16))) (Nat.shiftRight sa (fd offT (Nat.mul 16 x) 16))) (P.V j)
-
-noncomputable def qRead1 (sa sb h r n c0 c1 c2 m0 m1 : ℕ) : Bool :=
-  seqB (fun c0 => seqB (fun c1 => seqB (fun c2 => seqB (fun m0 => seqB (fun m1 =>
-    Nat.beq (Nat.land (Nat.land (P.fAllowed c1 c2 (rup c0 m0) (rup c1 m1)) (rdT (kd sa))) (rdB (kd sb))) (orB (fun t => Nat.pow 2 (wx r t)) n) &&
-      seqB (fun pb => seqB (fun R => seqB (fun gr => seqB (fun zz =>
-        allB (fun t => seqB (fun x => seqB (P.qEdge X sa sb pb R gr zz c2 x) (wj r t)) (wx r t)) n)
-          (Nat.add (Nat.mul 4096 (rup c0 m0)) (Nat.mul 64 (rup c1 m1)))) (X.G (ix (c0, c1, c2)))) (Nat.add h (Nat.add 141836999983104 P.eta)))
-        (Nat.shiftRight (P.B (ix (c0, c1, c2))) (Nat.mul 48 (Nat.add m0 (Nat.mul 8 m1))))) m1) m0) c2) c1) c0
-
-noncomputable def qRead (sa sb l l' h r n : ℕ) : Bool :=
-  P.qRead1 X sa sb h r n (rjc (Nat.mod (Nat.div l 4096) 64) (Nat.mod (Nat.div l' 4096) 64)) (rjc (Nat.mod (Nat.div l 64) 64) (Nat.mod (Nat.div l' 64) 64))
-    (rjc (Nat.mod l 64) (Nat.mod l' 64)) (rjm (Nat.mod (Nat.div l 64) 64) (Nat.mod (Nat.div l' 64) 64)) (rjm (Nat.mod l 64) (Nat.mod l' 64))
-
-noncomputable def qVert1 (i v r n : ℕ) : Bool :=
-  seqB (fun v => seqB (fun a => seqB (fun b => seqB (fun h => P.fOrd i a b (P.V (Nat.add i 1)) && seqB (fun sa => seqB (fun sb =>
-    (P.wSil sa b h r n && P.wSil sb a h r (Nat.add n 2)) && P.qRead X sa sb (la sa) (la sb) h r n) (P.S b)) (P.S a)) (fd v 48 48)) (fd v 24 24)) (fd v 0 24)) v
-
 /-- **The fast test of the vertex `i` with the rows `r`.** -/
-noncomputable def wVert (i r : ℕ) : Bool := seqB (fun q => seqB (P.qVert1 X i (P.V i) q) (fd r 0 16)) (Nat.shiftRight r 16)
+noncomputable def wVert (i r : ℕ) : Bool := seqB (fun q => seqB (P.wVert1 X i (P.V i) q) (fd r 0 16)) (Nat.shiftRight r 16)
 
 /-- The vertices from `i` on with the rows of a list. -/
 noncomputable def wAll (l : List ℕ) : ℕ → Bool :=
@@ -151,10 +127,6 @@ noncomputable def wAll (l : List ℕ) : ℕ → Bool :=
 def WUpTo (n : ℕ) : Prop := ∀ i < n, ∃ r, P.wVert X i r = true
 
 variable {P X}
-
-theorem qEdge_eq (sa sb pb R gr zz c2 x j : ℕ) : P.qEdge X sa sb pb R gr zz c2 x j = P.fEdge4 X sa sb pb R gr zz c2 x j := rfl
-theorem qRead1_eq (sa sb h r n c0 c1 c2 m0 m1 : ℕ) : P.qRead1 X sa sb h r n c0 c1 c2 m0 m1 = P.wRead1 X sa sb h r n c0 c1 c2 m0 m1 := rfl
-theorem qVert1_eq (i v r n : ℕ) : P.qVert1 X i v r n = P.wVert1 X i v r n := rfl
 
 theorem wUpTo_zero : WUpTo P X 0 := fun _ h => absurd h (Nat.not_lt_zero _)
 
@@ -244,7 +216,7 @@ theorem wVert_ok (hx : ∀ a < 64, ∀ b < 64, P.nx a b = MNum.spread (MNum.or8 
     P.num.orderOK i = true ∧ (∃ s : ℕ → ℕ, (P.num.withRows (fun _ => s) P.num.succ).silOK i = true) ∧
       ∀ x < 512, (P.num.lettersAt i).testBit x = true → ∃ j, P.num.edgeOK4 X.t4 i (x, j) = true := by
   unfold wVert at h
-  rw [seqB_eq, seqB_eq, qVert1_eq] at h
+  rw [seqB_eq, seqB_eq] at h
   unfold wVert1 wVert2 at h
   generalize Nat.shiftRight r 16 = q at h
   generalize fd r 0 16 = n at h
