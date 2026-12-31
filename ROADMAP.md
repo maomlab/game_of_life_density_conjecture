@@ -228,10 +228,11 @@ Measured on unit `302` (78 282 windows, 4.9·10⁹ rows). **One round takes 105 
 |---|---|---|---|
 | **masses** (`csrc/marked_defect.c`, once in a merge, once in a split) | about 11 minutes a time | C already, but it mapped 25 GB of rows on scratch and a file of 4 bytes a row for 2·10⁷ multipliers, and waited for pages | ☑ **40 s**: the rows stream through in pieces, the multipliers come as two lists |
 | **choice of the split** (`separate`) | about 13 minutes | numpy, one core, over arrays of 64 numbers for each of 7.9 M contexts, 48 times | ☑ C, state by state (`csrc/marked_separate.c`): on 61 871 windows 0.3 s instead of 98 s |
-| the looks at all rows | 5 to 6 minutes each | under measurement (`c` and `dst` are pinned already) | next |
+| **the looks at all rows** | 5 to 6 minutes each | picking the nearly tight rows with torch took 20 times as long as the pass itself | ☑ one kernel (`csrc/marked_near.cu`): 0.26 s instead of 2.03 s a pass on 417 M rows; on 6.2·10⁹ rows a pass takes 5.6 s, twice as fast a row as before |
 | **build and prune**, twice a round | 8 minutes | two programs, about 90 passes over all rows, 25 GB to the disk and back | ☑ one program that counts (`csrc/marked_build.c`): on 70 074 windows 35 s instead of 82 s, same files |
 | **carrying a point** to a new table, twice a round | 4 minutes | numpy, one core; files read page by page | ☑ C (`csrc/marked_carry.c`): half the time on 70 074 windows, same numbers |
-| set-up of the rows for the card, three times a solve | 2 minutes each | under measurement | next |
+| **set-up** of the rows for the card, three times a solve | 2 minutes each | images of blocks by shifts, sorting where a table does, a search in the long direction | ☑ 66 s on a table a quarter larger |
+| transfer and kernel one after the other in a pass | – | they could overlap | ◐ written, waits for the card |
 
 **Compression.** The targets are 4 bytes a row, the letters 1. A sample of 73 M rows:
 

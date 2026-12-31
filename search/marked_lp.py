@@ -76,14 +76,45 @@ def _moves():
 MOVES = _moves()
 
 
+def image_tables():
+    """a symmetry moves the 27 bits of a block, so the image is that of its low 14 bits | that of its high 13"""
+    out = []
+    for q in (np.arange(1 << 14), np.arange(1 << 13) << 14):
+        x, y, m = planes(q)
+        out.append([join(t[x], t[y], t[m]) for t in MOVES])
+    return out
+
+
+IMAGES = image_tables()
+
+
 def images(code):
-    x, y, m = planes(np.asarray(code, dtype=np.int64))
-    return np.stack([join(t[x], t[y], t[m]) for t in MOVES])
+    code = np.asarray(code, dtype=np.int64)
+    lo, hi, out = code & 0x3FFF, code >> 14, np.empty((8,) + code.shape, dtype=np.int64)
+    for a, b, o in zip(*IMAGES, out):
+        np.take(a, lo, out=o, mode='clip')                   # clip: no copy; no number is out of range
+        o |= b[hi]
+    return out
+
+
+PAIRS = np.minimum.reduce([t[np.arange(1 << 18) & 511] | t[np.arange(1 << 18) >> 9] << 9 for t in MOVES])
 
 
 def pair_class(x, y):
     """the class of the pair block (x, y) under the eight symmetries: its smallest image"""
-    return np.minimum.reduce([t[x] | t[y] << 9 for t in MOVES])
+    return PAIRS[x | y << 9]
+
+
+def number(a, size):
+    """np.unique(a, return_inverse=True) for numbers under `size`, by a table instead of sorting when there are many"""
+    if len(a) < size >> 6:
+        return np.unique(a, return_inverse=True)
+    seen = np.zeros(size, dtype=bool)
+    seen[a] = True
+    val = np.flatnonzero(seen)
+    at = np.empty(size, dtype=np.int64)
+    at[val] = np.arange(len(val))
+    return val, at[a]
 
 
 def phi_space(tab):
@@ -117,15 +148,19 @@ class MarkedOp(FL.FastOp):
         self.dst[t_(first, torch.int64)] |= -(1 << 31)
         self.vt = t_(np.searchsorted(first, np.arange(0, self.N, FL.TILE, dtype=np.int64)) - 1, torch.int32)
         self.top, self.tb = t_(TOP, torch.uint8), t_([SY.flip_pair(int(g)) for g in BOT], torch.uint8)
-        self.prefix, pre = np.unique(blk & 0x3FFFFFFF, return_inverse=True)
+        self.prefix, pre = number(blk & 0x3FFFFFFF, 1 << 24)
         if whole:
             old, self.prefix = self.prefix, np.unique(images((self.prefix[:, None] << 3 | np.arange(8)).ravel()) >> 3)
             pre = np.searchsorted(self.prefix, old)[pre]
         self.pre = torch.as_tensor((pre.astype(np.uint32) | (blk >> 30 << 30).astype(np.uint32)).view(np.int32), device=dev)
         self.silent = 0                                       # rows that read nothing: bit 6 of the byte with bit 30 of blk, bit 7 with bit 31
-        for i in range(0, self.nh, 1 << 24):
-            j = min(i + (1 << 24), self.nh)
-            self.silent += int(np.count_nonzero(np.repeat((blk[i:j] >> 30).astype(np.uint8), deg[i:j]) & (ed['c'][self.first[i]:self.first[j]] >> 6)))
+        step = t_((blk >> 30) != 0, torch.bool)               # most vertices have none
+        for i in range(0, self.N, 1 << 27):                  # the source of a row by a running sum over the marks of the first rows
+            f = self.dst[i:i + (1 << 27)] < 0
+            v = torch.cumsum(f, 0, dtype=torch.int32) + (int(self.vt[i // FL.TILE]) if i else -1)
+            k = step[v].nonzero().ravel()
+            self.silent += int(((self.pre[v[k]] >> 30 & 3) & (self.cc[i + k] >> 6).int() > 0).sum())
+        del step, f, v, k
         self.ng = 8 * len(self.prefix)
         w = np.arange(1 << 18)
         x, y = [(w >> 12) >> s & 7 | ((w >> 6) >> s & 7) << 3 | (w >> s & 7) << 6 for s in (0, 3)]
@@ -215,7 +250,7 @@ class MarkedOp(FL.FastOp):
         """f + Theta - Theta as a matrix on free variables: u on the pairs {block, its flip}, f = u - the mean of u over the class; Theta on the classes of pair blocks."""
         im = images(code)
         cos, cls = np.minimum(im[0], im[1]), im.min(axis=0)
-        qs, q = np.unique(cos, return_inverse=True)
+        qs, q = number(cos, 1 << 27)
         cs, cq = np.unique(images(qs).min(axis=0), return_inverse=True)                  # class of every coset
         size_q = 1 + (images(qs)[1] != qs)
         iq = np.sort(images(cs), axis=0)
@@ -237,7 +272,7 @@ class MarkedOp(FL.FastOp):
         v = (j == q[r]).astype(np.float64) - size_q[j] / size_c[ci[r]]
         x, y, m = planes(code)
         A, B = pair_class(x, y), pair_class(y, x ^ m)
-        self.pairs, ab = np.unique(np.concatenate([A, B]), return_inverse=True)
+        self.pairs, ab = number(np.concatenate([A, B]), 1 << 18)
         i, l = ab[:len(code)], ab[len(code):]
         d = np.flatnonzero(i != l)
         self.nth = len(self.pairs)

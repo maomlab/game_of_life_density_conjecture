@@ -74,6 +74,38 @@ def test_rows_through_the_card(problem, name, tmp_path):   # noqa: F811
 
 
 @gpu
+@pytest.mark.parametrize('name', ['words', 'drop'])
+def test_rows_picked_by_the_kernel(problem, name, tmp_path):   # noqa: F811
+    """csrc/marked_near.cu against the residuals of all rows: with vertices that are not there, slack from the vertex's worst row, and rows that stay in"""
+    MW, MG, T, g, F = setup(problem, name, tmp_path)
+    ed, rng = MG.load(g), np.random.default_rng(6)
+    src, dst = np.repeat(np.arange(F.nv), ed['deg']), (ed['dst'] & 0x7FFFFFFF).astype(np.int64)
+    pt = MW.Point(F.nv, F.K)
+    pt.h, pt.phi, pt.theta = rng.normal(size=F.nv), rng.normal(size=len(pt.phi)), rng.normal(size=len(pt.theta))
+    h, P, G = F.dense(pt)
+    got = []
+    F.sweep(MW.FL.RESID, h, P, G, each=lambda q, r, c, d: got.append(r.cpu().numpy()))
+    r0, theta = np.concatenate(got), 0.3
+    alive, up, also = rng.random(F.nv) < 0.8, rng.random(F.nv).astype(np.float32), rng.random(F.N) < 0.01
+    on = lambda a: torch.as_tensor(a, device=F.dev)   # noqa: E731
+    for use_up, use_also, use_alive in ((0, 0, 0), (1, 0, 1), (0, 1, 1), (1, 1, 1)):
+        r = r0 - up[src] * use_up
+        F.also = torch.as_tensor(also) if use_also else None
+        r = np.where(also, 1e3, r) if use_also else r
+        want = np.flatnonzero((r > -theta) & ((alive[src] & alive[dst]) | (not use_alive)))
+        out, inn = (torch.zeros(F.nv, dtype=torch.bool, device=F.dev) for _ in range(2))
+        n, (top, cnt), rows = F.pick(h, P, G, theta, on(up) if use_up else None, on(alive) if use_alive else None, (out, inn), count=True, take=True)
+        e, s, d, sl = np.concatenate([x[0].numpy() + x[4] for x in rows]), *(np.concatenate([x[j].numpy() for x in rows]) for j in (1, 2, 3))
+        assert len(rows) > 3 and 0 < n == len(want) < F.N and np.array_equal(e, want)
+        assert np.array_equal(s, src[want]) and np.array_equal(d, dst[want]) and np.abs(sl + r[want]).max() < 1e-5
+        assert np.array_equal(np.flatnonzero(out.cpu().numpy()), np.unique(src[want])) and np.array_equal(np.flatnonzero(inn.cpu().numpy()), np.unique(dst[want]))
+        assert top == r0.max() and cnt == [int((r0 > np.float32(-c)).sum()) for c in F.CUTS]
+        assert F.pick(h, P, G, theta, on(up) if use_up else None, on(alive) if use_alive else None)[0] == n
+    F.also = None
+    F.detach()
+
+
+@gpu
 def test_trim(problem, tmp_path):   # noqa: F811
     """what is left has a row in and a row out at every vertex, and it is the largest such set"""
     MW, MG, T, g, F = setup(problem, 'words', tmp_path)

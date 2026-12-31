@@ -78,6 +78,16 @@ def pinned(t, n, dtype):
     return x
 
 
+class Near(ctypes.Structure):
+    _fields_ = [('theta', ctypes.c_float)] + [(f, ctypes.c_void_p) for f in ('up', 'also', 'alive', 'cuts')] + [('ncuts', ctypes.c_int64)]
+
+
+def near_library():
+    so, src = (os.path.join(ML.ROOT, *f) for f in (('bin', 'libmarked_near.so'), ('csrc', 'marked_near.cu')))
+    assert os.path.exists(so) and os.path.getmtime(so) >= os.path.getmtime(src), 'hpc/tools/build_cuda.sh marked_near'
+    return ctypes.CDLL(so)
+
+
 class Full:
     """all rows, in main memory; they go through the card in pieces"""
 
@@ -281,11 +291,21 @@ class Full:
     def sweep(self, mode, h, P, G, gh=None, stats=None, each=None):
         """a pass over all rows; each(piece, r, dst on the card) after a piece of RESID"""
         t, z = self.torch, ctypes.c_void_p(None)
+        p = lambda a: ctypes.c_void_p(a.data_ptr()) if a is not None else z   # noqa: E731
+        st = FL.Step(0, 0, 0, 0, 0)
+        for q, rows, c, d in self.through():
+            out = t.empty(len(d), dtype=t.float32, device=self.dev) if mode == FL.RESID else gh
+            assert self.lib.rows_sweep(mode, ctypes.byref(rows), ctypes.byref(st), p(h), p(P), p(G), z, z, z, p(out), z, z, p(stats)) == 0
+            if each is not None:
+                each(q, out, c, d)
+
+    def through(self):
+        """the pieces on the card, one after the other: (piece, what a kernel reads of it, letters, targets)"""
+        t = self.torch
         slices = self.kd is None and (self.nv > 4e8 if self.slices is None else self.slices)
         if not slices:
             self.attach()
-        p = lambda a: ctypes.c_void_p(a.data_ptr()) if a is not None else z   # noqa: E731
-        st = FL.Step(0, 0, 0, 0, 0)
+        p = lambda a: ctypes.c_void_p(a.data_ptr()) if a is not None else ctypes.c_void_p(None)   # noqa: E731
         for q in self.pieces:
             v, w, e0, e1, vt = q
             c, d, vt = self.c[e0:e1].to(self.dev, non_blocking=True), self.dst[e0:e1].to(self.dev, non_blocking=True), t.as_tensor(vt, device=self.dev)
@@ -296,10 +316,34 @@ class Full:
                     bs[~self.alive[v:w].to(self.dev)] = NB >> 3
                 kd, pd = ctypes.c_void_p(ks.data_ptr() - 8 * v), ctypes.c_void_p(bs.data_ptr() - 4 * v)
             rows = ML.Rows(self.nv, e1 - e0, kd, p(c), p(d), p(vt), p(self.top), p(self.tb), None, None, None, None, p(self.own), pd, NB + 8, int(FOUR < 0))
-            out = t.empty(e1 - e0, dtype=t.float32, device=self.dev) if mode == FL.RESID else gh
-            assert self.lib.rows_sweep(mode, ctypes.byref(rows), ctypes.byref(st), p(h), p(P), p(G), z, z, z, p(out), z, z, p(stats)) == 0
-            if each is not None:
-                each(q, out, c, d)
+            yield q, rows, c, d
+
+    def pick(self, h, P, G, theta, up=None, alive=None, marks=None, count=False, take=False):
+        """a pass that picks the rows with slack below theta between vertices `alive` (csrc/marked_near.cu; with torch the picking took 20 times as long as the pass): how many they are, and
+        marks = (out, inn): these masks get their sources and targets;  count: (largest residual, rows with slack below every cut) over all rows;  take: for every piece [place in it, source, target,
+        slack, start of the piece], on the host.  up, and self.also: see near_core"""
+        t, dev, p = self.torch, self.dev, lambda a: ctypes.c_void_p(a.data_ptr()) if a is not None else ctypes.c_void_p(None)
+        alive = t.ones(self.nv, dtype=t.bool, device=dev) if alive is None else alive
+        out, inn = marks or (t.zeros(self.nv, dtype=t.bool, device=dev) for _ in range(2))
+        cuts, hist = t.tensor(self.CUTS, dtype=t.float32, device=dev), t.zeros(len(self.CUTS), dtype=t.int64, device=dev) if count else None
+        lib, n, top, got = near_library(), 0, -1e30, []
+        for q, rows, c, d in self.through():
+            nt = (len(d) + FL.TILE - 1) // FL.TILE
+            tiles, tops = t.zeros(nt, dtype=t.int32, device=dev), t.full((nt,), -1e30, dtype=t.float32, device=dev) if count else None
+            also = self.also[q[2]:q[3]].to(dev, non_blocking=True) if self.also is not None else None
+            how = Near(theta, p(up), p(also), p(alive), p(cuts), len(self.CUTS))
+            assert lib.near_pass(ctypes.byref(rows), ctypes.byref(how), p(h), p(P), p(G), p(out), p(inn), p(tiles), p(hist), p(tops)) == 0
+            at = t.cumsum(tiles, 0, dtype=t.int64)
+            m = int(at[-1])
+            n += m
+            if count:
+                top = max(top, float(tops.max()))
+            if take:
+                k, x, y, sl = (t.empty(m, dtype=z, device=dev) for z in (t.int32, t.int32, t.int32, t.float32))
+                at -= tiles
+                assert lib.near_take(ctypes.byref(rows), ctypes.byref(how), p(h), p(P), p(G), p(at), p(k), p(x), p(y), p(sl)) == 0
+                got.append([a.cpu() for a in (k, x, y, sl)] + [q[2]])
+        return n, (top, hist.tolist()) if count else None, got
 
     def settle(self, pt, h, P, G, drop, sweeps, tol=1e-6, rest=None, stall=0):
         """step 1; rest: the vertices that may move, if not all outside the last working set.  The others must not: when all moved, violated cycles raised h unevenly and the rows with multipliers
@@ -348,6 +392,12 @@ class Full:
         """step 2: (largest violation, rows with slack < every cut, the rows with slack < theta as arrays e, source, target, slack on the host); theta goes down if more than cap rows are nearer.
         fresh = (vertices, lift): rows that touch one of these vertices count as if their slack were less by `lift`"""
         t = self.torch
+        if fresh is None:
+            m, said, _ = self.pick(h, P, G, theta, count=True)
+            if m <= cap or cap == 0:                         # cap 0: only the numbers are asked for
+                got = self.pick(h, P, G, theta, take=True)[2] if cap else []
+                e = np.concatenate([x[0].numpy().astype(np.int64) + x[4] for x in got]) if got else np.zeros(0, dtype=np.int64)
+                return *said, e, *(np.concatenate([x[j].numpy() for x in got]) if got else np.zeros(0, dtype=z) for j, z in ((1, np.int32), (2, np.int32), (3, np.float32)))
         n, top, got = t.zeros(len(self.CUTS), dtype=t.int64, device=self.dev), [-1e9], []
         first = t.as_tensor(self.first[:-1], device='cpu')
         fine = t.tensor(np.concatenate([[theta], theta - np.geomspace(1e-4, 8, 400)]), dtype=t.float32, device=self.dev).flip(0)      # slacks, rising
@@ -451,39 +501,18 @@ class Full:
             cap = room
             if up is not None and float(up.max()) > 1e-6:    # cycles that still rise are near whatever lies between
                 core = t.unique(t.cat([core, (up > 0.5 * up.max()).nonzero().ravel()]))
-        n, top, step = t.zeros(len(self.CUTS), dtype=t.int64, device=dev), [-1e9], 1 << 26
-        alive, got, i, left, collect = t.ones(self.nv, dtype=t.bool, device=dev), [], 0, self.nv, False
-
-        def each(q, r, c, d):
-            if i == 0:
-                top[0] = max(top[0], float(r.max()))
-                for j, x in enumerate(self.CUTS):
-                    n[j] += (r > -x).sum()
-            src = t.cumsum(d < 0, 0, dtype=t.int32) - 1 + q[0]
-            if up is not None:
-                for a in range(0, len(r), step):
-                    r[a:a + step] -= up[src[a:a + step]]
-            if self.also is not None:
-                r[self.also[q[2]:q[3]].to(dev)] = 1e3
-            for a in range(0, len(r), step):
-                k = (r[a:a + step] > -theta).nonzero().ravel() + a
-                x, y = src[k], d[k] & 0x7FFFFFFF
-                ok = (alive[x] & alive[y]).nonzero().ravel()
-                k, x, y = k[ok], x[ok], y[ok]
-                if collect:
-                    got.append([k.int().cpu(), x.cpu(), y.cpu(), -r[k].cpu(), q[2]])
-                else:
-                    out[x], inn[y] = True, True
-                    cnt[0] += len(k)
+        alive, i, left, collect = t.ones(self.nv, dtype=t.bool, device=dev), 0, self.nv, False
         while True:
-            out, inn, cnt = t.zeros_like(alive), t.zeros_like(alive), [0]
-            self.sweep(FL.RESID, h, P, G, each=each)
+            out, inn = t.zeros_like(alive), t.zeros_like(alive)
+            cnt, said, got = self.pick(h, P, G, theta, up, alive, (out, inn), count=i == 0, take=collect)
+            if i == 0:
+                top, n = said
             i += 1
             if collect:
                 break
             alive &= out & inn
             m, left = left, int(alive.sum())
-            if cnt[0] <= room:
+            if cnt <= room:
                 collect = True
             elif left > 0.98 * m or i % 12 == 0:
                 theta *= 0.7
@@ -531,7 +560,7 @@ class Full:
                 k = sl < np.quantile(sl[::max(1, len(sl) // 10 ** 6)], 0.98 * cap0 / len(sl))
                 e, s, d, sl = e[k], s[k], d[k], sl[k]
             say(f'  detour < {float(sl.max()) if len(sl) else 0:.4g}: {len(e)} rows')
-        return top[0], n.tolist(), e, s, d, sl
+        return top, n, e, s, d, sl
 
     def trim(self, s, d, piece=1 << 26):
         """step 3: which rows lie between vertices with a row in and a row out.  By pieces: indices and counts take 8 bytes a row while they are made, which 565 M rows at once
@@ -849,8 +878,9 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
         y[op.o_t:] = pt.wide
     mu = None
     if len(pt.e):
-        at = np.minimum(np.searchsorted(pt.e, e), len(pt.e) - 1)
-        mu = np.where(pt.e[at] == e, pt.mu[at], 0).astype(np.float32)
+        at = np.minimum(np.searchsorted(e, pt.e), len(e) - 1)      # both rise; the rows with a multiplier are the few
+        k, mu = e[at] == pt.e, np.zeros(len(e), dtype=np.float32)
+        mu[at[k]] = pt.mu[k]
         say(f'  multipliers: mass {float(mu.sum()):.5f} of {float(pt.mu.sum()):.5f} in the working set, on {int((mu > 0).sum())} rows')
     v = op.viol(y)
     say(f'  start: worst violation {v[1]:.2e} in the working set')
