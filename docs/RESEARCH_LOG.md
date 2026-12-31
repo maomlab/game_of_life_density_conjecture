@@ -6073,3 +6073,9 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - **Rule.** With value ~ rows^-x a merge that gives up the share c of the value for the share s of the rows pays if c < x s, so the best price is x. On this set x is 6 to 8 between 0.004 and 0.001, which is why every price tried so far is too low.
   On all windows x is about 0.5 now, so there the gain over 0.25 is small until the value begins to fall faster.
 - **`MERGE_MOST`** (`search/marked_loop.py`): the price is x of the last two rounds, at least `MERGE` and at most `MERGE_MOST` (`DIR/values`; test `tests/test_marked_loop_price.py`). Units `296`, `306` and the loop here from round 7 on: 0.6 to 3.
+
+### 2026-12-31, 05:03: round 6 of the all-windows run, 2.0e10 rows
+- **19 988 209 668 rows, 774.5 M vertices, 1 867 578 states: 0.0008411 / 0.0008312**, KKT 9.9e-6 on 578 M near rows (2.9 % of the table; 5 944 iterations, 54 minutes, 14.3 GB in the iterations and 14.8 GB for the choice). 5.1 M rows outside violated by
+  more than 0.01, so no bound. Built in 29 minutes beside three small loops. The value fell like rows^-0.70 since round 5 (0.55 the round before).
+- The loop started again with the price measured (0.70). At the limit of this node (2e10 rows) it now merges and splits at the same size.
+- Merging price 2.5 on 53 660 windows: 10.99 M rows 0.00202 / 0.00231, where 1.2 has about 0.0025; a gain of some 2 % in rows over 1.2.
