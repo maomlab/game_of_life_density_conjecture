@@ -6066,3 +6066,10 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - A `.dst` left by a build that was cut off is deleted before a build with `NODST=1` (it would have been read with the new rows). Tests of the target files: 9 passed.
 - **Merging price on 53 660 windows, so far** (rows in millions, value / dual): 0.25: 13.22 0.00108 / 0.00167, 15.09 0.00067 / 0.00139; 0.6: 12.18 0.00106 / 0.00177, 13.69 0.00052 / 0.00122; 1.2: 11.50 0.00149 / 0.00183, 12.59 0.00077 / 0.00120.
   About the same value with 8 to 10 % (0.6) and some 15 % (1.2) fewer rows. The all-windows loop goes on at 0.6 after round 6.
+
+### 2026-12-31, 04:15: the price of merging should be the rate at which the value falls
+- **Merging price on 53 660 windows, complete** (from 7.7 M rows, GROW 0.2, ties): first value at 0 / settled at 0, in millions of rows: 0.25: 20.7 / (stopped there); 0.6: 18.9 / 21.7 (it grew twice more before a solve settled); **1.2: 16.7 / 17.1**.
+  2.5 is ahead of 1.2 so far (10.39 M rows: 0.00314 / 0.00322; 1.2 has that at about 10.6 M). 5 is running.
+- **Rule.** With value ~ rows^-x a merge that gives up the share c of the value for the share s of the rows pays if c < x s, so the best price is x. On this set x is 6 to 8 between 0.004 and 0.001, which is why every price tried so far is too low.
+  On all windows x is about 0.5 now, so there the gain over 0.25 is small until the value begins to fall faster.
+- **`MERGE_MOST`** (`search/marked_loop.py`): the price is x of the last two rounds, at least `MERGE` and at most `MERGE_MOST` (`DIR/values`; test `tests/test_marked_loop_price.py`). Units `296`, `306` and the loop here from round 7 on: 0.6 to 3.

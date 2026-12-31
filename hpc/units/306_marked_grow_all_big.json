@@ -45,7 +45,8 @@
      "SPARSE_MERGE": "1",
      "STORE_GB": "540",
      "NODST": "1",
-     "LEAN_ROWS": "1e10"
+     "LEAN_ROWS": "1e10",
+     "MERGE_MOST": "3"
     }
    }
   ]

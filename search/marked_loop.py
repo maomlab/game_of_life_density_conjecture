@@ -1,10 +1,11 @@
 """The split loop on marked tables (2026-12-27, ROADMAP P.2): solve, split where the dual breaks the flip (marked_split.py), lift, solve, ...
 
-usage: marked_loop.py DIR SECTOR.npy|all TABLE.npz ROUNDS      env GROW (0.5), PRUNE=1, MERGE (price, e.g. 0.25: before every split merge states that do not pay; needs PRUNE=1), MOST, MAXROWS (4e7), ETA_STOP (2e-6; the end only if KKT_STOP (5e-5) and WORST_STOP (1e-3, violation on all rows) hold too, else it solves on, AGAIN (4) times), GPU_LOCK, and those of marked_lp.py
+usage: marked_loop.py DIR SECTOR.npy|all TABLE.npz ROUNDS      env GROW (0.5), PRUNE=1, MERGE (price, e.g. 0.25: before every split merge states that do not pay; needs PRUNE=1), MERGE_MOST (then the price follows the rate at which the value falls, up to this), MOST, MAXROWS (4e7), ETA_STOP (2e-6; the end only if KKT_STOP (5e-5) and WORST_STOP (1e-3, violation on all rows) hold too, else it solves on, AGAIN (4) times), GPU_LOCK, and those of marked_lp.py
 To go on from a solved point: DIR/g0.*, g0.table.npz and p0.npz.  TABLE.npz: from marked_sea.py (GRAPH.table.npz).  DIR/g{r}.* the graphs (the last two are kept), g{r}.table.npz the tables, p{r}.npz the points, log.txt.  DIR/stop ends it.
 CKPT_EVERY=seconds: checkpoints of the solves.  ROWGEN=1: solves on the nearly tight rows (search/marked_rowgen.py; its THETA, STEPS, CARD), for tables of which not all rows fit on the card.  main returns the last round that was solved."""
 import fcntl
 import glob
+import math
 import os
 import re
 import shutil
@@ -31,6 +32,22 @@ def closed(z):
     worst = float(z['worst']) if 'worst' in f else 0.0
     return low(z) and ('kkt' not in f or float(z['kkt']) <= float(E.get('KKT_STOP', '5e-5'))) and worst <= float(E.get('WORST_STOP', '1e-3'))     # nan: not looked at
 
+
+
+def price(D, r):
+    """what merging may cost before round r, in shares of the value for a share of the rows.  With value ~ rows^-x a merge pays up to the price x (53 660 windows, x about 6: 0 at 20.7e6 rows with 0.25, 17.1e6
+    with 1.2; 2026-12-31).  x from the last two rounds (DIR/values), at least MERGE and at most MERGE_MOST; without MERGE_MOST it is MERGE"""
+    least, most = float(os.environ.get('MERGE', '0')), float(os.environ.get('MERGE_MOST', '0'))
+    f = f'{D}/values'
+    if most <= least or not os.path.exists(f):
+        return least
+    was = {int(a): (float(b), float(c)) for a, b, c in (ln.split() for ln in open(f) if ln.count(' ') == 2)}
+    if r - 1 not in was or r - 2 not in was:
+        return least
+    (n0, v0), (n1, v1) = was[r - 2], was[r - 1]
+    if n1 <= 1.01 * n0 or v0 <= 0:                           # no growth to judge by
+        return least
+    return min(most, max(least, math.log(v0 / max(v1, 1e-3 * v0)) / math.log(n1 / n0)))
 
 
 def main(D, sector, table, rounds):
@@ -64,7 +81,7 @@ def main(D, sector, table, rounds):
             if not os.path.exists(f'{D}/p{r - 1}m.npz'):
                 for f in glob.glob(f'{g0}m*'):
                     os.remove(f)
-                run([f'{HERE}/marked_coarsen.py', g0, p0, sector, g0 + 'm', f'{D}/p{r - 1}m.npz'], dict(PRICE=E['MERGE'], MOST=E.get('MOST', '0.1'), LOG2CAP=str(cap)), 'pass|->')
+                run([f'{HERE}/marked_coarsen.py', g0, p0, sector, g0 + 'm', f'{D}/p{r - 1}m.npz'], dict(PRICE=repr(price(D, r)), MOST=E.get('MOST', '0.1'), LOG2CAP=str(cap)), 'pass|->')
             g0, p0 = g0 + 'm', f'{D}/p{r - 1}m.npz'
         if not os.path.exists(g + '.table.npz'):
             if r:
@@ -108,6 +125,9 @@ def main(D, sector, table, rounds):
                 o = run([f'{HERE}/marked_rowgen.py', g, p], dict(WARM=p, WARM_GRAPH=g), 'start|card|LOOK|all rows|slack <')
         ln = [x for x in o.splitlines() if x.startswith('eta =')][-1]
         say(f'round {r}: {len(T["tab"])} states, {ne} rows, {ln}')
+        with open(f'{D}/values', 'a') as f:                  # for price()
+            z = np.load(p)
+            f.write(f'{r} {ne} {(float(z["eta"]) + float(z["dual"])) / 2!r}\n')
         for f in glob.glob(f'{D}/g{r - 2}.*') + glob.glob(f'{D}/g{r - 2}m*') + [f'{D}/p{r - 2}.npz', f'{D}/p{r - 2}m.npz']:
             if r > 2 and not f.endswith('.table.npz') and os.path.exists(f):
                 os.remove(f)
