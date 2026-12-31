@@ -97,7 +97,7 @@ static int modules(const char *nm, char **a) {
                 /* c in 16 bits, then c + 4 fields of 44 bits = 11 digits each, the last field first */
                 char d[4 + 11 * 516 + 1], *q = d; for (int t = c + 3; t >= 0; t--) q += sprintf(q, "%011llx", (unsigned long long)r[t]); q += sprintf(q, "%04x", c);
                 q = d; while (*q == '0' && q[1]) q++;
-                fprintf(f, i > lo ? ", 0x%s" : "0x%s", q);
+                fprintf(f, i > lo ? ", nat_lit 0x%s" : "nat_lit 0x%s", q);           /* raw literals: 96 bytes a vertex less in the .olean (2026-12-31) */
             }
             fprintf(f, "]\nset_option maxHeartbeats 0 in\ntheorem %s_V%lld : %s.wAll %sX %s_R%lld %lld = true := by decide +kernel\n", N, (long long)lo, N, N, N, (long long)lo, (long long)lo);
         }

@@ -11,6 +11,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORK = os.environ.get('MARKED_LEAN_WORK', '/scratch/maom_root/maom/maom/gol-density/runs/lean-ties/nd90/w')
 
 
+def literal(x):
+    """a number of a block: a raw literal, which saves 96 bytes a vertex in the compiled module"""
+    assert x.startswith('nat_lit 0x'), x[:20]
+    return int(x[8:], 16)
+
+
 @pytest.mark.skipif(not os.path.exists(WORK + '.vedge') or not os.path.exists(os.path.join(ROOT, 'bin', 'marked_lean')), reason='no finished export here')
 @pytest.mark.parametrize('first', [0, 60, 'last'])
 def test_rows_in_the_blocks_are_those_of_the_tables(tmp_path, first):
@@ -24,7 +30,7 @@ def test_rows_in_the_blocks_are_those_of_the_tables(tmp_path, first):
     lists = re.findall(r'def T_R(\d+) : List ℕ := \[(.*?)\]', text)
     lo, hi = k * size * per, min(nv, (k + 1) * size * per)
     assert [int(a) for a, _ in lists] == list(range(lo, hi, size))
-    rows = [int(x, 16) for _, b in lists for x in b.split(', ')]
+    rows = [literal(x) for _, b in lists for x in b.split(', ')]
     assert len(rows) == hi - lo
     for i, r in zip(range(lo, hi), rows):
         n = r & 65535
@@ -53,6 +59,6 @@ def test_the_first_vertices_get_the_first_numbers(tmp_path):
     for b in (0, last):
         subprocess.run([exe, w, 'rows', 'T', str(tmp_path), str(b), str(b + 1), '1024', '8'], check=True)
         for a, text in re.findall(r'def T_R(\d+) : List ℕ := \[(.*?)\]', (tmp_path / f'StripTV{b}.lean').read_text()):
-            for i, r in enumerate((int(x, 16) for x in text.split(', ')), int(a)):
+            for i, r in enumerate((literal(x) for x in text.split(', ')), int(a)):
                 y, i0 = [r >> 16 + 44 * t & (1 << 44) - 1 for t in range(r & 65535)], int(np.searchsorted(k0, k[i]))
                 assert [(int(k[t >> 12]), t & 4095) for t in y] == [(int(k0[int(t) >> 12]), int(t) & 4095) for t in edge[at[i0]:at[i0 + 1]]]

@@ -6214,3 +6214,30 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - Its Python part kept key, potential and three derived arrays: about 56 bytes a vertex, some 110 GB at 2e9 vertices, after a C program that needs about 85 GB there (hash 34, numbers 17, vertices and potentials 32, marks 2; computed from the arrays, not run). `Vertices` in `search/marked_lean_export.py` reads the two files piece by piece.
 - Checked on the certificate of 53 660 windows: all modules the same as before, in the format with rows in the blocks (19 shards and the main and last modules; the blocks are written by the C program) and in the old format (1 575 files); the manifest differs in the folder's name only. Peak of the Python part 3.52 to 3.38 GB there, nearly all of it window tables
   that do not grow. With 2e7 made-up vertices: 0.12 GB besides the mapped files, 17 s. `tests/test_marked_lean_vertices.py`.
+
+### 2026-12-31, 12:50: help from outside the table: rare windows, and 5 × 5 blocks
+
+Question: if the value of all windows follows the power law (11:43), what besides rows could bring it to 0? Two ideas, measured with the multipliers of unit `296`'s second round (2.47e10 rows, value 0.000726) and of an older table (1.48e9 rows, 0.00297). No GPU was used.
+
+- **Rare windows.** W is a closed set, every window outside it is "rare". A certificate with a price c for each rare window proves: excess ≤ c × frequency of rare windows. By convexity c is at least value / frequency of rare windows in the solution:
+
+  | table | rare = outside 53 660 | outside 61 871 | outside 70 074 | outside 78 282 |
+  |---|---|---|---|---|
+  | 2.47e10 rows: frequency; c at least | 0.0334; 0.022 | 0.0275; 0.026 | 0.0203; 0.036 | 0.0121; 0.060 |
+  | 1.48e9 rows: frequency; c at least | 0.0361; 0.082 | 0.0300; 0.099 | 0.0222; 0.134 | 0.0137; 0.217 |
+
+  These are lower bounds; the c that is really needed was not computed.
+- **What real patterns pay.** Every configuration on the cyclic tori Z_N (lower neighbour i + b, 2 ≤ b ≤ N/2), N = 8 to 28, that comes back within 60 generations and is at most 4 cells below density 1/2 for each generation: 266 537 cycles, 5 698 of density 1/2, none above. 126 windows occur at density 1/2; 26, 22, 16, 16 of them lie outside
+  the four sets, so they must not have a price. With them in the base sets (53 686 and 78 298 windows), and N up to 27: the least that a cycle pays for each rare window is 0.158 and 0.25. Larger tori can only lower these two numbers.
+- **Why it stops all the same.** The argument that would complete the certificate is "every configuration pays at least c for each rare window". That is the conjecture and more, for all configurations, so the certificate with strips would not be needed. If the argument is allowed an error that the strips pay for, it is a sum of two certificates, which kept 1 to 2 % of the gain of one joint table (4c). I had queued solves for the c
+  that is needed and took them out again: the answer would not have changed this, and they could have taken memory from the bound of round 7.
+- **5 × 5 blocks.** Would it help to ask that the window frequencies come from a law of x on 5 × 5 blocks (3.4e7 of them, 11 741 classes of windows) which is the same on its upper and lower four rows and on its left and right four columns? Proportional fitting, rows and columns by turns: after 50, 100, 200, 325 rounds the windows are off by 0.0036, 0.0010, 0.00018, 0.000044 (sum of absolute differences) and the four rows or columns by 0.0055, 0.0015, 0.00028, 0.00007, still falling.
+  So such a law exists up to 0.00004, a sixteenth of the value, and the condition does not help.
+  An earlier run enforced the rows only (off by 0.00005 after 350 rounds); its comment that symmetry gives the columns was wrong, hence the second run. A first attempt with a primal-dual method had a sign error and diverged.
+- What this does not say: only the frequencies of single windows (x, F(x)) were tested, symmetrised, not the joint law with the third generation or with the marks. Conditions on those are stronger and were not tried.
+
+### 2026-12-31, 12:50: Lean blocks a third smaller
+
+- A block with rows inside (L.7) took 200 bytes a vertex as `.olean` on average (437 blocks, 0.71 GB, 3.58e6 vertices), and the rows of block 10 are 16 bytes a vertex: the rest are the terms of the list, `OfNat.ofNat ℕ n _` for every number. `csrc/marked_lean.c` writes raw literals now (`nat_lit 0x...`): 2 198 408 to 1 411 976 bytes for block 10, compiled side by side in 48 and 45 s,
+  and 618 056 to 510 976 for the last block. The text is the same but for `nat_lit` (blocks 10, 11, 436). The blocks of the test that is running keep the old form.
+- The chain of the last module, with axioms in place of blocks: 4 000 steps cost nothing measurable, 8 000 steps 7 s more than the axioms alone (29 against 22 s).
