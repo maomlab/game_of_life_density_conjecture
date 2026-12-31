@@ -6011,3 +6011,9 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   over all rows instead of 9). On 7e9 rows the shortlists have no room anyway.
 - **All windows, round 3: 9 917 779 331 rows, 397.7 M vertices, 1 191 166 states** (merged to 944 654, split to 6.92e9 -> 9.92e9 rows), built in 10 minutes with the normal builder (at most 69 GB seen).
 - **Unit `302`**: grew to 4 917 157 828 rows, where nothing more fits its limit; -0.0000223 / -0.0000122, KKT 1.0e-5, worst 2.2e-3 after 9 000 iterations of its last solve. Cut off by the time limit at 22:43; the next job goes on.
+- **phi on the card only where the rows read it** (`COMPACT=1`; `csrc/marked_rows_compact.cu`, `place`; `marked_lp.MarkedOp(sparse=True)`). The solver kept six arrays (25 bytes) over all pairs of a state and a letter; now a 64-bit mask a
+  state says at which letters its phi is read, and the arrays hold these places only. The block terms are in single precision, their coefficients in eighths in one byte, and a kernel adds them up without temporaries. Same operator
+  and same values as the layout in double precision (7 tests), solver tests 10 passed, exact step 19 passed; the exact step always takes the double layout. What a working set takes besides its rows and vertices is measured after
+  each stretch and used for the next (`need_of`).
+- **The first solve on 9.92e9 rows failed while choosing rows** (out of memory on the card): torch's sum over a mask makes 8 bytes of every entry, 3 GB for 398 M vertices beside 8.7e8 listed rows. All such counts go by pieces now
+  (`strip_fast_lp.count`), and the lists leave 7 bytes a vertex free instead of 3.2. The carried point was saved.

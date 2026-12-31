@@ -139,7 +139,7 @@ class Short:
     def core(self, h, theta, up, alive, rounds=2000):
         """what is left of the rows with slack below theta (from the worst row of the vertex; STAYS times that for the rows of an earlier working set, any for those with a multiplier) when vertices without such a row in and out go: (rows, vertices, rounds).
         alive: the vertices to begin with; what is left comes back in it"""
-        t, p, m = self.torch, lambda a: ctypes.c_void_p(a.data_ptr()) if a is not None else ctypes.c_void_p(None), int(alive.sum())   # noqa: E731
+        t, p, m = self.torch, lambda a: ctypes.c_void_p(a.data_ptr()) if a is not None else ctypes.c_void_p(None), FL.count(alive)   # noqa: E731
         how = Near(theta, p(up), p(None), p(alive), p(None), 0)
         for i in range(rounds):
             out, inn, n = t.zeros_like(alive), t.zeros_like(alive), 0
@@ -148,7 +148,7 @@ class Short:
                 assert self.lib.short_near(ctypes.byref(x[3]), ctypes.byref(how), ctypes.c_float(STAYS * theta), p(h), p(out), p(inn), p(k)) == 0
             n = sum(int(k.sum()) for k in tiles)
             alive &= out & inn
-            left, m = m, int(alive.sum())
+            left, m = m, FL.count(alive)
             if m == left:
                 break
         return n, m, i + 1
@@ -199,12 +199,12 @@ class Listed:
 
     def core(self, h, theta, up, alive, rounds=2000):
         """Short.core; h and up are in the slacks"""
-        m = int(alive.sum())
+        m = FL.count(alive)
         for i in range(rounds):
             out, inn = (self.torch.zeros_like(alive) for _ in range(2))
             n = sum(int(k) for k in [self.trim(x, theta, alive, out, inn) for x in self.parts])
             alive &= out & inn
-            left, m = m, int(alive.sum())
+            left, m = m, FL.count(alive)
             if m == left:
                 break
         return n, m, i + 1
@@ -488,7 +488,7 @@ class Full:
             self.sweep(FL.RESID, h, P, G, each=each)
             del G, h
             alive &= out & inn
-            m, lost = int(alive.sum()), 0
+            m, lost = FL.count(alive), 0
             if blocks:
                 for a in range(0, NB, 1 << 24):              # the graph is folded by the flip (move 1): a block stands for its flip too
                     x, y, k = ML.planes(t.arange(a, a + (1 << 24), device=dev))
@@ -655,8 +655,8 @@ class Full:
                 del also, tiles
             i += 1
             alive &= out & inn
-            was, left = left, int(alive.sum())
-            if n <= min((0.97 * t.cuda.get_device_properties(dev).total_memory - 3.2 * self.nv - 1e9) / 12.2, 1e9):
+            was, left = left, FL.count(alive)
+            if n <= min((0.97 * t.cuda.get_device_properties(dev).total_memory - 7 * self.nv - 1e9) / 12.2, 1e9):
                 break
             if i % 6 == 0 or left > 0.98 * was:
                 theta *= 0.7
@@ -692,7 +692,7 @@ class Full:
             h += up
             n += 1 + S.settle(h, sweeps - n - 1, rest, tol)[0]
             del S
-        return n, i, big, int((up > tol).sum()), *said
+        return n, i, big, FL.count(up > tol), *said
 
     def choose(self, h, P, G, theta, rest, drop, sweeps, both, fits, tol=1e-6):
         """settle(rest), settle(all) and near_core() with trim() by shortlists: a few passes over all rows instead of 40 to 60.  fits(rows, vertices): what they take of the card, 1 is all of it.
@@ -737,7 +737,7 @@ class Full:
             up, S, said = self.listed(h, P, G, theta + big)
             n[1], how, passes, big = n[1] + k + 1, 'all rows', passes + k + S.passes, float(up.max())
         theta = min(S.theta, theta + big)                    # the worst cycle gains `big` a step, one that gains less is violated too: its rows are up to `big` behind the worst row of their vertex
-        say(f'  settled in {n[0]} and {n[1]} sweeps over {how}, {passes} passes over all rows (last rise {big:.1e}, {int((up > tol).sum())} vertices still rising); {S.n} rows on the card, slack < {theta:.4g}')
+        say(f'  settled in {n[0]} and {n[1]} sweeps over {how}, {passes} passes over all rows (last rise {big:.1e}, {FL.count(up > tol)} vertices still rising); {S.n} rows on the card, slack < {theta:.4g}')
         P.set_(), G.set_()                                   # their memory is free although the caller still has the names
         self.detach()
         pt_h = h.cpu().numpy()
@@ -852,8 +852,8 @@ class Full:
                 n += int(tiles.sum())
             i += 1
             alive &= inn
-            was, left = left, int(alive.sum())
-            if n <= min((0.97 * t.cuda.get_device_properties(dev).total_memory - 3.2 * self.nv - 1e9) / 12.2, 1e9):
+            was, left = left, FL.count(alive)
+            if n <= min((0.97 * t.cuda.get_device_properties(dev).total_memory - 7 * self.nv - 1e9) / 12.2, 1e9):
                 break
             if i % 6 == 0 or left > 0.98 * was:
                 theta *= 0.7
@@ -910,7 +910,7 @@ class Full:
         n, _ = self.slim_settle(point, sweeps, tol, rest)
         for (v, w, *_), _, _, up in self.slim_rises(point, said):
             up *= self.torch.as_tensor(rest[v:w], device=self.dev)
-            big, left = max(big, float(up.max())), left + int((up > tol).sum())
+            big, left = max(big, float(up.max())), left + FL.count(up > tol)
         return self.slim_done(point), n, big, left, *said
 
     def settle(self, pt, h, P, G, drop, sweeps, tol=1e-6, rest=None, stall=0):
@@ -930,7 +930,7 @@ class Full:
             was.append(big)
             if big < tol or (stall and i >= stall and big > 0.5 * was[-1 - stall]):
                 break
-        return i + 1, big, int((up > tol).sum())
+        return i + 1, big, FL.count(up > tol)
 
     def gain(self, h, P, G, k=20, most=10):
         """An upper bound for the largest gain a step on a cycle, whatever h: the largest rise of k sweeps, divided by k.  The first sweeps repair what h lags behind, so blocks of k
@@ -1079,7 +1079,7 @@ class Full:
             if collect:
                 break
             alive &= out & inn
-            m, left = left, int(alive.sum())
+            m, left = left, FL.count(alive)
             if cnt <= room:
                 collect = True
             elif left > 0.98 * m or i % 12 == 0:
@@ -1099,7 +1099,7 @@ class Full:
                     k = slice(None)
                 out[x[0][k]], inn[x[1][k]] = True, True
             alive &= out & inn
-            m, left, rounds = left, int(alive.sum()), rounds + 1
+            m, left, rounds = left, FL.count(alive), rounds + 1
             if m - left <= 1e-4 * left:                      # the rest is left to trim()
                 break
         del card, x, k, out, inn
