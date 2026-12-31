@@ -195,7 +195,7 @@ def main():
     graph, point, out = sys.argv[1:4]
     eps, eps2, theta, cap = float(E.get('EPS', '1e-4')), float(E.get('EPS2', '1e-5')), float(E.get('THETA', '100')), int(float(E.get('MAXCAND', '2.5e7')))
     T, ed = ML.load_table(graph), MG.load(graph)
-    op = ML.MarkedOp(ed, T, tw=min(int(E.get('TIME_WIDTH') or 0), 0), whole=bool(E.get('WHOLE')))       # WHOLE=1: the graph is a part of the rows (search/marked_work_exact.py)
+    op = ML.MarkedOp(ed, T, tw=min(int(E.get('TIME_WIDTH') or 0), 0), whole=bool(E.get('WHOLE')), double=True)       # WHOLE=1: the graph is a part of the rows (search/marked_work_exact.py)
     op.park()
     torch = op.torch
     Q = Problem(op, ed, T)

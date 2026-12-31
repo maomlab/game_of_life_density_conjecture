@@ -210,20 +210,25 @@ class FastOp:
             f = torch.maximum(f, x[0])
         else:
             f = f + x[0] if absval else f - x[0]
-        G = torch.zeros_like(self.gG)
-        G[self.gi] = f[self.gw] + const * self.chi
+        G = torch.zeros(len(self.gG), dtype=self.real if getattr(self, 'compact', False) else torch.float64, device=self.dev)
+        G[self.gi] = (f[self.gw] + const * self.chi).to(G.dtype)
         if self.nt:
             if self.tsg is None:
                 G[self.ng:-8] = x[self.o_t:][self.tat].double()
             else:
-                G[self.tpos] = x[self.o_t:][self.tat].double() * (self.tsg.abs() if absval else self.tsg)
+                G[self.tpos] = (x[self.o_t:][self.tat].double() * (self.tsg.abs() if absval else self.tsg)).to(G.dtype)
         return x[self.o_h:self.o_p], P, G
 
     def tie(self, out, to, at, x, absval=False, inf=False, step=1 << 24):
         """out[to] += pv * x[at] over the entries between u and the windows (inf: the largest instead of the sum); by pieces, a marked programme can have 10^8 of them"""
+        if self.pv.dtype == self.torch.int8 and not absval and not inf and (x.dtype, out.dtype) in ((self.real, self.torch.float64), (self.torch.float64, self.real)):
+            kernel = self.lib.tie_to_blocks if out.dtype == self.torch.float64 else self.lib.tie_to_columns
+            assert kernel(len(to), *map(self.ptr, (to, at, self.pv, x, out))) == 0
+            return out
         for a in range(0, len(to), step):
             q = slice(a, a + step)
-            v = ((self.pv[q].abs() if absval else self.pv[q]) * x[at[q]].double()).to(out.dtype)
+            pv = self.pv[q] if self.pv.is_floating_point() else self.pv[q].double().div_(8)
+            v = ((pv.abs() if absval else pv) * x[at[q]].double()).to(out.dtype)
             if inf:
                 out.scatter_reduce_(0, to[q].long(), v, reduce='amax')
             else:

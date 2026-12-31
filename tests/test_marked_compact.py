@@ -1,4 +1,4 @@
-"""COMPACT=1: the layout with 48 bytes a vertex (csrc/marked_rows_compact.cu) against the one with 72"""
+"""COMPACT=1: the layout with 48 bytes a vertex (csrc/marked_rows_compact.cu) against the one with 72, with phi at all places and only where it is read"""
 import os
 import sys
 
@@ -11,7 +11,7 @@ torch = pytest.importorskip('torch')
 from test_marked_strips import gpu, problem   # noqa: E402, F401
 
 
-def two(problem, tmp_path, monkeypatch, name='drop', tw=-5):
+def two(problem, tmp_path, monkeypatch, name='drop', tw=-5, sparse=False):
     import marked_graph as MG
     import marked_lp as ML
     T, g = problem[2][name][0], str(tmp_path / 'g')
@@ -19,17 +19,20 @@ def two(problem, tmp_path, monkeypatch, name='drop', tw=-5):
     out = []
     for c in '01':
         monkeypatch.setenv('COMPACT', c)
-        out.append(ML.MarkedOp(MG.load(g), T, tw=tw, verbose=False))
+        out.append(ML.MarkedOp(MG.load(g), T, tw=tw, verbose=False, sparse=sparse))
         assert out[-1].compact == (c == '1')
+    if sparse:
+        assert out[0].place is None and len(out[1].gP) - 1 == int((out[0].code != 0).sum() + 0) + int(len(out[1].code) - 1 - (out[1].code != 0).sum()) < len(out[0].gP)
     return out
 
 
 @gpu
+@pytest.mark.parametrize('sparse', [False, True])
 @pytest.mark.parametrize('name', ['words', 'drop'])
-def test_same_operator(problem, name, tmp_path, monkeypatch):   # noqa: F811
+def test_same_operator(problem, name, sparse, tmp_path, monkeypatch):   # noqa: F811
     """rows times a point, multipliers times rows, and the scalings"""
     import strip_fast_lp as FL
-    a, b = two(problem, tmp_path, monkeypatch, name)
+    a, b = two(problem, tmp_path, monkeypatch, name, sparse=sparse)
     assert a.g.dtype == torch.float64 and b.g.dtype == torch.float32 and len(b.hist) == len(b.prefix) <= len(a.hist)
     rng = np.random.default_rng(2)
     y, mu = rng.normal(size=a.nv), rng.random(a.N).astype(np.float32)
@@ -47,12 +50,12 @@ def test_same_operator(problem, name, tmp_path, monkeypatch):   # noqa: F811
 
 
 @gpu
-@pytest.mark.parametrize('box', [False, True])
-def test_same_value(problem, box, tmp_path, monkeypatch):   # noqa: F811
+@pytest.mark.parametrize('box, sparse', [(False, False), (True, False), (True, True)])
+def test_same_value(problem, box, sparse, tmp_path, monkeypatch):   # noqa: F811
     """the solver on both, with and without bounds on the numbers behind h"""
     import strip_fast_lp as FL
     got = []
-    for o in two(problem, tmp_path, monkeypatch):
+    for o in two(problem, tmp_path, monkeypatch, sparse=sparse):
         if box:
             lo, hi = (torch.full((o.nv - o.o_p,), s * 0.05, dtype=o.real, device=o.dev) for s in (-1, 1))
             o.box = (o.o_p, lo, hi)

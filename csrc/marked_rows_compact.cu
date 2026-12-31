@@ -1,6 +1,7 @@
 /* csrc/marked_rows.cu with less on the card (2026-12-30, ROADMAP 4f): 48 bytes a vertex in place of 72, and single precision for phi as the rows read it.
    What is made anew in every iteration is `real` = float: the gradient g, the extrapolated point bar and the averaged one, A^T m (its rounding is that of the multipliers, which always were float).  The iterate y stays double.
-   The history of a vertex for the ties on four columns is that of its block: d.hist has one entry a BLOCK here, found by the block's number in d.pre.  The bounds of the box are float.
+   So are the numbers of the blocks, G.  The history of a vertex for the ties on four columns is that of its block: d.hist has one entry a BLOCK here, found by the block's number in d.pre.  The bounds of the box are float.
+   d.pl (2026-12-30): phi only at the places (state, letter) that the rows read, 5 to 30 % of them: P and gP hold these alone, 25 bytes a place less with what search/marked_lp.py keeps for them.
    A file of its own because running jobs use the other one.  build: hpc/tools/build_cuda.sh marked_rows_compact
 
    The sweep of csrc/implicit_rows.cu for strips with a third generation (csrc/marked_orbits.c; ROADMAP P.1, 2026-12-27).  Same modes, same arithmetic, 14 bytes a row: the scaling of a row is one byte b, for 2^((128 - b) / 8).  Any positive scaling is a valid one, as long as every sweep reads the same.  What differs:
@@ -30,7 +31,14 @@ struct Rows {
     const uint32_t *pre;        /* number of the block of a vertex; bit 30 / 31: its top / bottom pair can step silently (csrc/marked_orbits.c) */
     int64_t ng;                 /* first column of the tie on 3 x w blocks in G */
     int64_t pair;               /* 1: the ties on four columns */
+    const ulonglong2 *pl;       /* for a state: a bit for every letter at which its phi is read, and how many places come before; null: all 64 */
 };
+/* where phi of a state at a letter stands in P and gP */
+__device__ __forceinline__ int64_t place(const Rows &d, int64_t k, int l) {
+    if (!d.pl) return k * 64 + l;
+    const ulonglong2 x = d.pl[k];
+    return (int64_t)x.y + __popcll(x.x & ((1ULL << l) - 1));
+}
 struct Step { double sigma, p, q, w, eps; };      /* eps > 0: the centre LP, objective sum max(r, -eps) at eta = 0 instead of eta */
 
 #define TILE 256
@@ -49,8 +57,8 @@ template <> __device__ __forceinline__ void amax<float>(float *p, float x) { ato
 template <> __device__ __forceinline__ void amax<double>(double *p, double x) { atomicMax((unsigned long long *)p, (unsigned long long)__double_as_longlong(x)); }
 
 template <int MODE, typename R, typename H>
-__global__ void sweep(Rows d, Step st, const R *__restrict__ h, const real *__restrict__ P, const double *__restrict__ G,
-                      const R *__restrict__ hT, const real *__restrict__ PT, const double *__restrict__ GT,
+__global__ void sweep(Rows d, Step st, const R *__restrict__ h, const real *__restrict__ P, const real *__restrict__ G,
+                      const R *__restrict__ hT, const real *__restrict__ PT, const real *__restrict__ GT,
                       H *__restrict__ gh, double *__restrict__ gP, double *__restrict__ gG, double *__restrict__ stats) {
     constexpr bool acc = MODE == ITER || MODE == CHECK || MODE == NORMAL || MODE == ATMU || MODE == STATINF || MODE == STATONE;
     constexpr bool stat = MODE == STATINF || MODE == STATONE;
@@ -80,7 +88,7 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const real *__re
             const uint32_t pr = d.pre[v];
             const bool su = (pr >> 30 & 1) && (cf & 64), sl = (pr >> 31) && (cf & 128), silent = su || sl;      /* no window term, eta or chi; phi of the pair that steps */
             const int mp = (cf >> 6) & 1, mq = cf >> 7, ow = d.own[(ab << 6) | c];
-            const int64_t ip = (int64_t)((key >> 25) & 0x1FFFFFF) * 64 + (silent ? c : (d.top[c] | mp << 4 | ow << 5)), iq = (int64_t)(key & 0x1FFFFFF) * 64 + (silent ? c : (d.tb[c] | mq << 4 | ow << 5));
+            const int64_t ip = place(d, (key >> 25) & 0x1FFFFFF, silent ? c : (d.top[c] | mp << 4 | ow << 5)), iq = place(d, key & 0x1FFFFFF, silent ? c : (d.tb[c] | mq << 4 | ow << 5));
             const double w1 = sl ? 0.0 : 1.0, w2 = su ? 0.0 : 1.0, w3 = silent ? 0.0 : 1.0;                  /* parts of the row that are there */
             const int64_t ig = (int64_t)(pr & 0x3FFFFFFF) * 8 + (mp | ow << 1 | mq << 2);
             const int t = tf & 0x7fffffff;
@@ -90,19 +98,19 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const real *__re
             const int64_t im = d.ng + (1 << 21) + (int64_t)(uint32_t)(hv >> 32) * 64 + c;
             if (stat) {
                 double x;
-                if (MODE == STATINF) x = fmax(fmax((double)h[t], (double)h[v]), fmax(fmax(w1 * P[ip], w2 * P[iq]), w3 * G[ig]));
-                else x = (double)h[t] + (double)h[v] + w1 * P[ip] + w2 * P[iq] + w3 * G[ig];
-                if (tie) x = MODE == STATINF ? fmax(x, fmax(G[ix], G[iy])) : x + G[ix] + G[iy];
-                if (more) x = MODE == STATINF ? fmax(x, G[im]) : x + G[im];
+                if (MODE == STATINF) x = fmax(fmax((double)h[t], (double)h[v]), fmax(fmax(w1 * P[ip], w2 * P[iq]), w3 * (double)G[ig]));
+                else x = (double)h[t] + (double)h[v] + w1 * P[ip] + w2 * P[iq] + w3 * (double)G[ig];
+                if (tie) x = MODE == STATINF ? fmax(x, fmax((double)G[ix], (double)G[iy])) : x + (double)G[ix] + (double)G[iy];
+                if (more) x = MODE == STATINF ? fmax(x, (double)G[im]) : x + (double)G[im];
                 const float s = scale(d.s[e]);
                 mt = sqrtf(s);
                 x *= mt;
                 if (x > 0) d.s[e] = code((float)(s / x));
             } else {
                 double r = 0;
-                if (res) r = (double)h[t] - (double)h[v] + w1 * P[ip] + w2 * P[iq] + w3 * G[ig];
-                if (res && tie) r += G[ix] - G[iy];
-                if (res && more) r += G[im];
+                if (res) r = (double)h[t] - (double)h[v] + w1 * P[ip] + w2 * P[iq] + w3 * (double)G[ig];
+                if (res && tie) r += (double)G[ix] - (double)G[iy];
+                if (res && more) r += (double)G[im];
                 if (MODE == ITER || MODE == CHECK || MODE == UPDATE || MODE == COMMIT) {
                     const float m = d.m[e], s = scale(d.s[e]);
                     const double z = (double)m + st.sigma * (double)s * r;
@@ -110,7 +118,7 @@ __global__ void sweep(Rows d, Step st, const R *__restrict__ h, const real *__re
                     if (MODE == ITER || MODE == UPDATE) d.m[e] = (float)(st.p * m + st.q * mt + st.w * d.ma[e]);
                     if (MODE == COMMIT) { d.m[e] = mt; d.ma[e] = mt; }
                     if (MODE == CHECK) {
-                        const double rT = (double)hT[t] - (double)hT[v] + w1 * PT[ip] + w2 * PT[iq] + w3 * GT[ig] + (tie ? GT[ix] - GT[iy] : 0.0) + (more ? GT[im] : 0.0), x = rT > 0 ? rT : 0;
+                        const double rT = (double)hT[t] - (double)hT[v] + w1 * PT[ip] + w2 * PT[iq] + w3 * (double)GT[ig] + (tie ? (double)GT[ix] - (double)GT[iy] : 0.0) + (more ? (double)GT[im] : 0.0), x = rT > 0 ? rT : 0;
                         const double u = (double)mt - m, w = (double)mt - d.ma[e];
                         S0 += x * x; S1 += u * u / s; S2 += w * w / s;
                         /* chi(b): stator +1, dead -1 */
@@ -203,13 +211,20 @@ __global__ void phi_co(int64_t n, const int32_t *__restrict__ mem, const double 
     }
 }
 
+/* out[to] += pv / 8 * x[at] over the entries between u and the blocks, without the temporary numbers that torch makes for it (28 bytes an entry) */
+template <typename X, typename O>
+__global__ void tie_add(int64_t n, const int32_t *__restrict__ to, const int32_t *__restrict__ at, const int8_t *__restrict__ pv, const X *__restrict__ x, O *__restrict__ out) {
+    for (int64_t i = threadIdx.x + (int64_t)blockIdx.x * blockDim.x; i < n; i += (int64_t)blockDim.x * gridDim.x)
+        if (pv[i]) atomicAdd(out + to[i], (O)(0.125 * pv[i] * (double)x[at[i]]));
+}
+
 static int fail(cudaError_t e) { if (e == cudaSuccess) return 0; fprintf(stderr, "cuda: %s\n", cudaGetErrorString(e)); return (int)e; }
 #define COLGRID cudaDeviceProp pr; int dv; cudaGetDevice(&dv); static int nsm = 0; if (!nsm) { cudaGetDeviceProperties(&pr, dv); nsm = pr.multiProcessorCount; } const int nb = nsm * 16;
 
 static Box BX = {0, nullptr, nullptr};
 extern "C" {
 int cols_box(int64_t o, const real *lo, const real *hi) { BX = Box{o, lo, hi}; return 0; }                     /* for all the cols_ functions that follow; null: none */
-int rows_sweep(int mode, const Rows *d, const Step *st, const real *h, const real *P, const double *G, const real *hT, const real *PT, const double *GT, void *gh, double *gP, double *gG, double *stats) {
+int rows_sweep(int mode, const Rows *d, const Step *st, const real *h, const real *P, const real *G, const real *hT, const real *PT, const real *GT, void *gh, double *gP, double *gG, double *stats) {
     const int64_t nt = (d->ne + TILE - 1) / TILE; const int nb = (int)((nt + 1) / 2);
     switch (mode) {
 #define GO(M, H) case M: sweep<M, real, H><<<nb, 64>>>(*d, *st, h, P, G, hT, PT, GT, (H *)gh, gP, gG, stats); break;
@@ -223,5 +238,7 @@ int cols_step(int64_t n, double cost, double tau, double p, double q, double w, 
 int cols_restart(int64_t n, double cost, double tau, double *y, real *aty, float *ya, float *atya, const float *dc, const real *g) { COLGRID col_restart<<<nb, 128>>>(n, cost, tau, y, aty, ya, atya, dc, g, BX); return fail(cudaGetLastError()); }
 int phi_expand(int64_t n, const int32_t *code, const real *x, real *P) { COLGRID phi_ex<<<nb, 128>>>(n, code, x, P); return fail(cudaGetLastError()); }
 int phi_contract(int64_t n, const int32_t *mem, const double *gP, real *g) { COLGRID phi_co<<<nb, 128>>>(n, mem, gP, g); return fail(cudaGetLastError()); }
+int tie_to_blocks(int64_t n, const int32_t *to, const int32_t *at, const int8_t *pv, const real *x, double *out) { COLGRID tie_add<<<nb, 128>>>(n, to, at, pv, x, out); return fail(cudaGetLastError()); }
+int tie_to_columns(int64_t n, const int32_t *to, const int32_t *at, const int8_t *pv, const double *x, real *out) { COLGRID tie_add<<<nb, 128>>>(n, to, at, pv, x, out); return fail(cudaGetLastError()); }
 int rows_sync(void) { return fail(cudaDeviceSynchronize()); }
 }

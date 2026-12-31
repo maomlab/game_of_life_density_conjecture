@@ -30,7 +30,7 @@ say = lambda m: print(f'{m} ({time.time() - T0:.0f}s)', flush=True)   # noqa: E7
 
 
 class Rows(ctypes.Structure):
-    _fields_ = FL.Rows._fields_ + [('own', ctypes.c_void_p), ('pre', ctypes.c_void_p), ('ng', ctypes.c_int64), ('pair', ctypes.c_int64)]
+    _fields_ = FL.Rows._fields_ + [('own', ctypes.c_void_p), ('pre', ctypes.c_void_p), ('ng', ctypes.c_int64), ('pair', ctypes.c_int64), ('pl', ctypes.c_void_p)]
 
 
 def library(name='marked_rows'):
@@ -41,6 +41,8 @@ def library(name='marked_rows'):
     L.rows_sweep.argtypes = [ctypes.c_int, ctypes.POINTER(Rows), ctypes.POINTER(FL.Step)] + [vp] * 10
     L.phi_expand.argtypes = L.phi_contract.argtypes = [i64, vp, vp, vp]
     L.cols_box.argtypes = [i64, vp, vp]
+    if name == 'marked_rows_compact':
+        L.tie_to_blocks.argtypes = L.tie_to_columns.argtypes = [i64] + [vp] * 5
     L.cols_bar.argtypes = [i64, dbl, dbl, vp, vp, vp, vp, ctypes.c_int]
     L.cols_step.argtypes = [i64, dbl, dbl, dbl, dbl, dbl] + [vp] * 6
     L.cols_restart.argtypes = [i64, dbl, dbl] + [vp] * 6
@@ -127,12 +129,14 @@ def phi_space(tab):
 
 
 class MarkedOp(FL.FastOp):
-    def __init__(self, ed, T, dev='cuda:0', tw=0, verbose=True, whole=False):
-        """whole: every image of a block that a row reads gets its column of f, read or not (for LPs on a part of the rows)"""
+    def __init__(self, ed, T, dev='cuda:0', tw=0, verbose=True, whole=False, sparse=False, double=False):
+        """whole: every image of a block that a row reads gets its column of f, read or not (for LPs on a part of the rows)
+        sparse: phi on the card only at the places (state, letter) that the rows read (with COMPACT=1); self.pi, ps, code and gP then have an entry for each of these and a last one that is 0
+        double: the layout in double precision whatever COMPACT says (for what works on exact numbers with these arrays)"""
         import torch
         import strip_sym as SY
         from gol_density import strips as S
-        self.compact = os.environ.get('COMPACT', '0') == '1' and tw < 0      # 48 bytes a vertex for the iteration, not 72 (ROADMAP 4f)
+        self.compact = os.environ.get('COMPACT', '0') == '1' and tw < 0 and not double      # 48 bytes a vertex for the iteration, not 72 (ROADMAP 4f)
         self.torch, self.dev, self.dev0, self.lib, self.dtype = torch, dev, dev, library('marked_rows_compact' if self.compact else 'marked_rows'), torch.float64
         tab, deg, blk = T['tab'], ed['deg'].astype(np.int64), ed['blk'].astype(np.int64)
         K, nl = tab.shape
@@ -181,6 +185,16 @@ class MarkedOp(FL.FastOp):
         self.sweep(FL.ATMU, None, None, None, gh)
         used, seen = (self.gP > 0).cpu().numpy(), np.flatnonzero((self.gG[:self.ng] > 0).cpu().numpy())
         assert float(self.gG[:self.ng].sum()) == self.N - self.silent
+        self.place = None
+        if sparse and self.compact:
+            got = used.reshape(K, nl)
+            before = np.cumsum(got.sum(axis=1), dtype=np.int64)
+            pl = np.stack([np.packbits(got, axis=1, bitorder='little').view(np.int64).ravel(), before - got.sum(axis=1)], axis=1)
+            self.place = torch.as_tensor(pl, device=dev)
+            self.rows.pl = self.place.data_ptr()
+            self.gP = None
+            self.gP = torch.zeros(int(before[-1]) + 1, dtype=torch.float64, device=dev)
+            del got, before, pl
         if tw < 0:                                           # once more with random multipliers: which places of the ties are read (they come with both signs, so 1 could cancel)
             self.hist = torch.as_tensor(FourTies.history(self.prefix.astype(np.int64) if self.compact else blk).view(np.int64), device=dev)         # before the sweep: here d.pre is the number of a block, not the block; compact: one a block
             self.rows.hist = self.hist.data_ptr()
@@ -200,7 +214,8 @@ class MarkedOp(FL.FastOp):
         nu, (pr, pc, pv), self.missing = self.block_space(code)
         self.nu = nu
         assert (pv * 8 == np.rint(pv * 8)).all()             # so 32 bits hold them exactly: 12 bytes an entry instead of 24, 8 entries a block
-        self.pr, self.pc, self.pv = t_(pr, torch.int32), t_(pc, torch.int32), t_(pv, torch.float32)
+        eighths = self.compact and np.abs(pv).max() < 16         # a byte an entry, in eighths
+        self.pr, self.pc, self.pv = t_(pr, torch.int32), t_(pc, torch.int32), t_(np.rint(pv * 8).astype(np.int8), torch.int8) if eighths else t_(pv, torch.float32)
         # phi, as in FastOp
         prep, psgn, pzero = phi_space(tab)
         use = used & ~pzero
@@ -208,15 +223,16 @@ class MarkedOp(FL.FastOp):
         pi = np.zeros(K * nl, dtype=np.int64)
         pi[use] = np.searchsorted(reps, prep[use])
         self.np_ = len(reps)
-        self.pi, self.ps = t_(pi, torch.int32), t_(np.where(use, psgn, 0), torch.int8)
+        there = lambda x: x if self.place is None else np.append(x[used], x.dtype.type(0))      # noqa: E731
+        self.pi, self.ps = t_(there(pi), torch.int32), t_(there(np.where(use, psgn, 0)), torch.int8)
         self.full = (reps, prep, psgn, pzero)
         cd = np.where(use, psgn.astype(np.int64) * (pi + 1), 0)
         o = np.flatnonzero(use)
         o = o[np.argsort(pi[o], kind='stable')]
         cnt = np.bincount(pi[o], minlength=self.np_)
         mem = np.zeros((self.np_, 4), dtype=np.int32)
-        mem[pi[o], np.arange(len(o)) - np.repeat(np.cumsum(cnt) - cnt, cnt)] = psgn[o] * (o + 1)
-        self.code, self.mem = t_(cd, torch.int32), t_(mem.ravel(), torch.int32)
+        mem[pi[o], np.arange(len(o)) - np.repeat(np.cumsum(cnt) - cnt, cnt)] = psgn[o] * (o + 1 if self.place is None else np.cumsum(used, dtype=np.int64)[o])
+        self.code, self.mem = t_(there(cd), torch.int32), t_(mem.ravel(), torch.int32)
         self.o_h, self.o_p = 1, 1 + self.nh
         self.o_u = self.o_p + self.np_
         self.o_r = self.o_m = self.nv = self.o_u + nu
@@ -236,7 +252,7 @@ class MarkedOp(FL.FastOp):
         self.dc = torch.ones(self.nv, dtype=torch.float32, device=dev)
         self.g = torch.zeros(self.nv, dtype=self.real, device=dev)
         if verbose:
-            say(f'LP: {self.N} rows ({self.silent} silent), {self.nv} columns (h {self.nh}, phi {self.np_}, blocks {self.nw} -> u + Theta {nu}, wide tie {self.nt}); {self.missing.sum()} blocks have an image that no row reads')
+            say(f'LP: {self.N} rows ({self.silent} silent), {self.nv} columns (h {self.nh}, phi {self.np_} at {len(self.gP)} of {K * nl} places, blocks {self.nw} -> u + Theta {nu}, wide tie {self.nt}); {self.missing.sum()} blocks have an image that no row reads')
 
     def row_arrays(self, parked):
         t = self.torch

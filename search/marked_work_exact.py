@@ -43,7 +43,7 @@ def part(graph, state, out):
     for f in ('tab', 'last', 'table.npz'):
         if not os.path.exists(f'{g}.{f}'):
             os.symlink(os.path.realpath(f'{graph}.{f}'), f'{g}.{f}')
-    op = ML.MarkedOp(ed, T, tw=MW.FOUR, whole=True)
+    op = ML.MarkedOp(ed, T, tw=MW.FOUR, whole=True, double=True)
     reps, prep, _, pzero = op.full
     at = np.minimum(np.searchsorted(reps, prep), len(reps) - 1)
     np.savez(g + '.npz', eta=0.0, h=pt.h[ids], key=ed['key'], phi=pt.phi.reshape(-1, 64), u=pt.u[op.cosets], cosets=op.cosets, theta=pt.theta[op.pairs], pairs=op.pairs, read=(reps[at] == prep) & ~pzero, rows=e,

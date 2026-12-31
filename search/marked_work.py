@@ -889,12 +889,15 @@ class Full:
         for v, w, *_ in self.pieces:
             point[0][v:w] -= round(drop / point[1]) * self.torch.as_tensor(rest[v:w], device=self.dev)
         n0, _ = self.slim_settle(point, sweeps, tol, rest)
+        held = point[0].cpu() if E.get('HOLD', '0') == '1' else None      # h rises at all vertices to find the rows of the worst cycles; the stretch can begin before that
         n1, big = self.slim_settle(point, both, tol, None, int(E.get('STALL', '4')))
         S, said, (big, left) = self.slim_listed(point, theta + big)
         theta = S.theta
         say(f'  settled in {n0} and {n1} sweeps, {n0 + n1 + S.passes} passes over all rows (last rise {big:.1e}, {left} vertices still rising); {S.n} rows with slack < {theta:.4g}')
-        h = self.slim_done(point)
-        del point
+        unit, h = point[1], self.slim_done(point)
+        if held is not None:
+            h = held.numpy() * unit
+        del point, held
         S.upload()
         theta, alive = self.fitted(S, None, None, theta, fits)
         return *said, theta, h, *S.take(None, theta, None, alive)
@@ -1320,6 +1323,17 @@ def per_vertex():
     return 40 if E.get('COMPACT', '0') == '1' and FOUR < 0 else 64
 
 
+def sparse_phi():
+    return per_vertex() == 40 and E.get('SPARSE_PHI', '1') == '1'
+
+
+def need_of(F, rows, nv):
+    """bytes of the card that a working set takes.  With phi only where it is read: what the last one took besides its rows and vertices, or a guess from the states (2026-12-30: 25 bytes for a place, 104 for a block, 60 for a phi)"""
+    if not sparse_phi():
+        return 14 * rows + per_vertex() * nv + 4.6e9
+    return 14 * rows + 48 * nv + (1.03 * F.base if getattr(F, 'base', None) else 1.7e9 + 1500 * F.K)
+
+
 def short(F):
     """whether h is settled and the rows are chosen by shortlists (Full.choose, Full.settled); SHORT=1, for the present.  Not with DETOUR=1, which has its own rule"""
     return E.get('SHORT', '0') == '1' and F.also is not None and not F.detour
@@ -1330,7 +1344,7 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False, c
     slim = short(F) and stage is None and cuts is None and int(E.get('BOTH', '0')) and F.slim()
     if not slim:
         h, P, G = F.dense(pt) if stage is None else stage.dense(F, pt)
-    takes = lambda rows, nv: 14 * rows + per_vertex() * nv + 4.6e9      # noqa: E731
+    takes = lambda rows, nv: need_of(F, rows, nv)            # noqa: E731
     if short(F) and stage is None and cuts is None and int(E.get('BOTH', '0')):
         fits, rest = lambda rows, nv: max(takes(rows, nv) / card, rows / maxrows), None if slim else ~F.torch.as_tensor(pt.core, device=F.dev)
         bare = False                                         # only the rows with a multiplier have to stay
@@ -1473,7 +1487,7 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
     ed = dict(key=F.key[ids], deg=np.bincount(num[s], minlength=len(ids)).astype(np.uint16), c=F.c.numpy()[e], dst=num[d].astype(np.int32), blk=F.blk[ids])
     rows = e if keep else None
     del num, s, d
-    op = ML.MarkedOp(ed, T, tw=FOUR, whole=True)
+    op = ML.MarkedOp(ed, T, tw=FOUR, whole=True, sparse=sparse_phi())
     assert op.nt == (len(pt.wide) if FOUR else 0)
     y = np.zeros(op.nv)
     reps, prep, psgn, pzero = op.full
@@ -1527,6 +1541,7 @@ def round_(F, T, pt, iters, theta, card, maxrows, drop, sweeps, tol, move, stage
         pt.wide = y[op.o_t:].copy()
     k = np.flatnonzero(r.mu > 0)
     pt.e, pt.mu, r.rows = e[k], r.mu[k], rows
+    F.base = op.torch.cuda.max_memory_allocated(op.dev) - 14 * len(e) - 48 * len(ids)
     say(f'  card: at most {op.torch.cuda.max_memory_allocated(op.dev) / 1e9:.2f} GB, for choosing the rows {peak:.2f}; {len(k)} rows with a multiplier; eta {r.primal_obj:.7f}, dual {r.dual_obj:.7f}, KKT {r.kkt:.1e} after {r.iterations} ({pt.it} in all)')
     return top, r
 
