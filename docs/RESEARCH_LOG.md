@@ -5998,3 +5998,9 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - **Passes with 10 bytes of the card a vertex instead of 19** (`SLIM`, on from 1.5e8 vertices; `slim_pass` in `csrc/marked_lists.cu`): h as 32-bit numbers in units of 2^-k, what belongs to the sources only for the piece on the
   card, the lists of near rows in main memory until the potentials have left the card. Room for 1e9 vertices on 16 GB, and the lists may fill the card. The same rows, h and counts as the brute-force choice (9 tests with the
   shortlists and the wide lists).
+- **All windows, 7 451 353 619 rows (992 816 states): 0.0014152 / 0.0013053, KKT 1.1e-4, not settled**, 15 000 iterations; no bound. Before: 0.0015636 / 0.0014462 at 6.16e9 rows, about 0.0018 at 4.80e9. After 3 000, 6 000,
+  10 000 and 15 000 iterations: KKT 1.1e-4, **4.8e-5** (0.0013809 / 0.0013323), 7.1e-5, 1.1e-4. So the last two stretches (31 minutes) made it worse; the loop now does two of 3 000. With the slim passes the working set
+  fills the card (3.9e8 to 4.1e8 rows, 0.96 to 0.99; 0.72 before), at most 14.24 GB in the iterations, 0.093 s each. A choice of rows takes 5 to 6 minutes, 38 to 59 passes. About 2.9e8 rows are violated by more than 0.01 before each
+  stretch (violated cycles lift h for 5 sweeps), 2.4e6 at the end.
+- **The merge without a table at this size**: 270 s for the whole step (151 to 181 of them the search for families) instead of 541.
+- **Marks in 2 bits** (`marked_work.Marks`): 1.9 GB instead of 7.5 here. Same as bytes under random operations, and in the brute-force choice of rows (10 tests), solver tests 10 passed.

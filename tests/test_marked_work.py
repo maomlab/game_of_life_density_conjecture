@@ -135,6 +135,11 @@ def test_choice_by_shortlists(problem, name, eta, wide, tmp_path, monkeypatch): 
     pt, also = MW.Point(F.nv, F.K), rng.choice(np.arange(3, dtype=np.uint8), F.N, p=(0.9, 0.097, 0.003))
     pt.eta, pt.h, pt.phi, pt.theta, pt.core = eta, 6 * rng.normal(size=F.nv), 0.3 * rng.normal(size=len(pt.phi)), 0.3 * rng.normal(size=len(pt.theta)), rng.random(F.nv) < 0.2
     F.also, most = torch.as_tensor(also), None
+    if wide != 'inf':                                        # in 2 bits as well as in bytes
+        monkeypatch.setenv('SHORT', '1')
+        F.also = MW.marks(F)
+        for x in (1, 2):
+            F.also[np.flatnonzero(also == x)] = x
     for part in (None, 0.5):
         fits = lambda rows, nv: rows / most if part else 0.5     # noqa: E731
         if wide == 'slim':
@@ -476,3 +481,30 @@ def test_trimming_by_pieces():
         for piece in (7, 64, 1 << 20):
             at, left, _ = MW.Full.trim(types.SimpleNamespace(torch=torch, dev='cpu', nv=300), s, d, piece)
             assert np.array_equal(at, k) and left == len(good)
+
+
+def test_marks_in_two_bits(monkeypatch):
+    """marked_work.Marks does what a tensor of bytes does, for any end of the pieces, and comes back from the file of a point"""
+    import types
+    import marked_work as MW
+    monkeypatch.setattr(MW, 'pinned', lambda t, n, dt: t.empty(n, dtype=dt))
+    rng, F = np.random.default_rng(3), types.SimpleNamespace(torch=torch)
+    for n in (1, 7, 64, 1001):
+        F.N = n
+        monkeypatch.setenv('SHORT', '0')
+        a = MW.marks(F)
+        monkeypatch.setenv('SHORT', '1')
+        b = MW.marks(F)
+        assert isinstance(b, MW.Marks) and not isinstance(a, MW.Marks) and len(a) == len(b) == n
+        for step in range(60):
+            e, x = np.flatnonzero(rng.random(n) < rng.random()), int(rng.integers(1, 3))
+            if step % 7 == 6:
+                a.clamp_(max=1), b.clamp_(max=1)
+            elif step % 20 == 19:
+                a[:], b[:] = 0, 0
+            else:
+                a[e], b[e] = x, x
+            i, j = sorted(rng.integers(0, n + 1, 2))
+            assert torch.equal(b[int(i):int(j)].to('cpu'), a[i:j]) and torch.equal(b[0:n].to('cpu'), a)
+            bits = np.packbits(a.numpy())
+            assert np.array_equal(b.bits(), bits) and torch.equal(MW.marks(F, bits)[0:n].to('cpu'), a.clamp(max=1))

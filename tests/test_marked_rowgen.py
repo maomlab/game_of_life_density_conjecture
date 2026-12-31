@@ -191,7 +191,7 @@ def test_goes_on_where_the_card_is_too_small(problem, tmp_path, monkeypatch):   
         return lists(self, *a, **k)
 
     def passes(self, *a, **k):
-        calls.append(int((self.also == 1).sum()))
+        calls.append(int((self.also[0:self.N].to('cpu') == 1).sum()))
         if first.pop() if first else False:
             raise MemoryError('no room')
         return slim(self, *a, **k)

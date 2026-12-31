@@ -221,6 +221,77 @@ class Listed:
         return [np.concatenate([g[i] for g in got]) for i in range(3)]
 
 
+class Marks:
+    """0, 1 or 2 for every row in 2 bits instead of a byte: 15 GB less for 2e10 rows.  Used like the tensor of bytes that Full.also is otherwise: [e0:e1].to(card), [rows] = x (rows ascending), [:] = 0, clamp_(max=1)"""
+
+    def __init__(self, torch, n):
+        self.torch, self.n, self.a = torch, n, pinned(torch, n // 4 + 1, torch.uint8)
+        self.a.zero_()
+
+    def __len__(self):
+        return self.n
+
+    def __getitem__(self, s):
+        return MarksOf(self, s.start or 0, self.n if s.stop is None else s.stop)
+
+    def __setitem__(self, rows, x):
+        if isinstance(rows, slice):
+            assert rows == slice(None) and x == 0
+            self.a.zero_()
+            return
+        a, rows = self.a.numpy(), np.asarray(rows)
+        for i in range(0, len(rows), 1 << 25):
+            r = rows[i:i + (1 << 25)]
+            b, s = r >> 2, ((r & 3) << 1).astype(np.uint8)
+            assert (np.diff(r) > 0).all()
+            at = np.flatnonzero(np.concatenate([[True], b[1:] != b[:-1]]))
+            b = b[at]
+            a[b] = a[b] & ~np.bitwise_or.reduceat(np.uint8(3) << s, at) | np.bitwise_or.reduceat(np.uint8(x) << s, at)
+
+    def clamp_(self, max):
+        assert max == 1
+        a = self.a.numpy()
+        for i in range(0, len(a), 1 << 26):
+            y = a[i:i + (1 << 26)]
+            y[:] = (y | y >> 1) & 0x55
+        return self
+
+    def bits(self):
+        """np.packbits of the marks that are not 0"""
+        out = []
+        for e in range(0, self.n, 1 << 27):
+            out.append(np.packbits(self[e:min(self.n, e + (1 << 27))].to('cpu').numpy()))
+        return np.concatenate(out)
+
+
+def marks(F, bits=None):
+    """no marks yet, or 1 where np.packbits of the marks has a bit: Marks where rows are chosen by Full.choose or slim_choose, bytes elsewhere"""
+    t = F.torch
+    if not E.get('SHORT', '0') == '1' or E.get('DETOUR'):
+        return t.zeros(F.N, dtype=t.uint8) if bits is None else t.as_tensor(np.unpackbits(bits, count=F.N))
+    out = Marks(t, F.N)
+    if bits is not None:                                     # a row to a bit, the first in the highest; here two bits, the first in the lowest
+        two = np.array([sum((b >> 7 - j & 1) << 2 * j for j in range(8)) for b in range(256)], dtype='<u2')
+        a = out.a.numpy()
+        for i in range(0, len(bits), 1 << 26):
+            x = two[bits[i:i + (1 << 26)]].view(np.uint8)[:len(a) - 2 * i]
+            a[2 * i:2 * i + len(x)] = x
+    return out
+
+
+class MarksOf:
+    def __init__(self, m, e0, e1):
+        self.m, self.e0, self.e1 = m, e0, e1
+
+    def to(self, dev, non_blocking=False):
+        t, e0, e1 = self.m.torch, self.e0, self.e1
+        a = self.m.a[e0 >> 2:(e1 + 3) >> 2].to(dev, non_blocking=non_blocking)
+        out = t.empty((len(a), 4), dtype=t.uint8, device=a.device)
+        for j in range(4):
+            t.bitwise_and(a >> 2 * j, 3, out=out[:, j])
+        return out.view(-1)[e0 & 3:(e0 & 3) + e1 - e0]
+
+
 class Full:
     """all rows, in main memory; they go through the card in pieces"""
 
@@ -878,7 +949,7 @@ class Full:
 
     tight = 0.0                                              # share of the working set for nearly tight cycles (env TIGHT)
     detour = False                                           # choose the rows by their detours (search/marked_rowgen.py, DETOUR=1)
-    also = None                                              # a byte for each row (host): 1 in an earlier working set, 2 with a multiplier; these count as near whatever their slack, but see Short (search/marked_rowgen.py)
+    also = None                                              # a mark for each row (host, a tensor of bytes or Marks): 1 in an earlier working set, 2 with a multiplier; these count as near whatever their slack, but see Short (search/marked_rowgen.py)
 
     CUTS = (-1e-2, -1e-3, -1e-4, -1e-5, 0, 1e-4, 1e-3, 3e-3, 0.01, 0.02, 0.05, 0.1)
 
@@ -1276,7 +1347,7 @@ def choose(F, pt, theta, card, maxrows, drop, sweeps, stage=None, fresh=False, c
                 say(f'  {x}: once more ' + (f'with the {len(pt.e)} rows that have a multiplier' if slim else 'with passes over all rows'))
             if slim:                                         # out of the except clause: what it caught holds the memory of the card
                 F.also[:] = 0
-                F.also[F.torch.as_tensor(pt.e)] = 2
+                F.also[pt.e] = 2
                 bare = True
             slim, rest, h, P, G, F.cramped = True, None, None, None, None, True
             F.detach()
