@@ -6090,3 +6090,16 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   price 0.25, 14.77e9 at 0.70) the two rounds came to 0.000836 and 0.000813 at 2.0e10 rows. As expected from the rule (value ~ rows^-0.7) the higher price is worth little on all windows as yet.
 - So this node is at its end for all windows (card and main memory). The loop is stopped; its newest round is what `296` begins with.
 - Now here: the last table of `302` (78 282 windows, 4 917 157 828 rows) from its saved point after 9 000 iterations (-0.0000223 / -0.0000122, worst 2.2e-3), with the tighter layout and no stored targets, in `runs/marked-u3-here`; then integers and check.
+
+### 2026-12-31, 07:50: Lean at the size of `296`; rows inside the blocks
+- **`296` started at 07:02** (A100 slice of 40 GB, 340 GB, gl1251), from round 7 of this node; its first round grew the table to 22 986 986 969 rows (892.5 M vertices) by 07:29.
+- **Correction of my own estimate:** a Lean block does not need memory in proportion to the table. Own memory of one process 4.8 GB at 70.9 M rows (61 871 windows) and 5.2 GB at 417 M (70 074); mapped files 7.3 and 10.8 GB, of which 6.0 GB are Mathlib. The files
+  are shared by the processes of a node. What does grow is the shared part, 8 bytes a row, some 300 GB at 4e10 rows, more than a node of `standard` has; and a target has only 28 bits (2.7e8 vertices).
+- **Rows of one state and one letter as lists** (idea I.3), measured before building: consecutive sources lead to consecutive targets or to one for 2.1 rows on average (states ordered by the newest letter first; 1.5 as they are); lists of one state and one letter have 28 to 33 rows,
+  different targets in them 4.1 to 4.5 rows each; the lists of partners of the states are nearly all different (1.3 to 1.4 times fewer than runs). So the entries of the states would have to be gathered row by row; estimated 10 times faster at best for a new format and a
+  long proof. **Not built.**
+- **`GolDensity/StripTiesRows.lean`**: `MNum.RowsOK` asks only that targets exist; `exists_tables` puts them into tables, so all theorems on numbered certificates stay as they are. `MPack.wVert`: the vertex test with its rows as one number. `oscillator_density_of_pack_rows`,
+  `longtime_of_pack_rows`; axioms propext, Classical.choice, Quot.sound; 28 s.
+- **Kernel times.** The first version was 1.7 times slower than the old test. Cause: `P.V j` with `j` a term costs 4 ms, with `j` a literal 0.2 ms (128 vertices, 482 letters: 2 004 against 103 ms; the old format 186). After forcing letter and target 642 to 656 ms against 767 to 841 (old);
+  after forcing letters of the windows, entries, records and constants too 407. A block of 1 024 vertices with 7 799 letters: 5.65 s against 10.5. 128 vertices with 26 letters each: 2 168 ms against 2 876; there the loop takes 155, the targets 479, the entries 193, record Q 75.
+- **The last table of `302` here:** 38 000 iterations, 0.0000015 / 0.0000153, KKT 1.4e-5, worst row 1.16e-3 (limit 1e-3), 40 of 4 917 157 828 rows violated by more than 1e-3. Just not settled; goes on from there.
