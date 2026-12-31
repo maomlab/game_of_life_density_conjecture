@@ -6196,7 +6196,7 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   had the path as seen outside the container (`/gpfs/...`), the program compares with the one inside (`/scratch/...`). Now the marker is the file's name, size and time (`made_from` in `search/marked_unit.py`), and a saved second phase is set aside (`.old`), never deleted. The test goes on through a second path to the same folder.
 - 11:30: it goes on in the second phase.
 
-### 2026-12-31, 11:55: unit 296 had stopped growing; its price, and the limits of 296 and 302
+### 2026-12-31, 11:43: unit 296 had stopped growing; its price, and the limits of 296 and 302
 
 - **Unit `296` stands still.** Rows after each round 22 986 986 969, 24 663 613 877, 23 801 005 942 (round 3, being solved). A split adds 43 %, and merging took 19.5, 25.2 and 32.8 % of the rows, with prices 0.6, 0.6 and 1.08. Up to round 6 of this node the price was 0.25, merging took 7 to 12 % and the
   table grew by 21 to 33 % a round. The cause is `MERGE_MOST` of last night (price = the exponent x of value ~ rows^-x, at least 0.6), with x measured between two tables of nearly the same size (7 % more rows). At this size the limit of 5e10 would never have been reached.
@@ -6206,3 +6206,5 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - **Unit `302`** could not grow either (`MAXROWS` 5e9, its table 4.92e9), and its next job would have repeated the exact stage of this node from a point that is less settled. This node solved 1.99e10 rows on the same card in 107 GB, the unit has 170 GB: `MAXROWS` 1e10, with `NODST`, `SPARSE_MERGE`, `LEAN_ROWS=2e9`,
   `LOG2CAP=30`, `CHECK_LOG2CAP=31`. When it grows it deletes older rounds, so the table that the exact stage here reads is held by hard links now.
 - The 31-bit numbers of the vertices on the card end near 5.5e10 rows; the C programs have 32 bits (1.1e11 rows). Beyond that (unit `306`, or an H200) the numbers have to be widened; not needed for `296`.
+- **What the growth will tell.** The last nine tables of all windows (4.80 to 24.66e9 rows), middle values, least squares: value = a - b log(rows) gives 0 at 8.0, 10.4, 9.0e10 rows (last nine, seven, five tables) and 0.00035 to 0.00043 at 4.5e10; value ~ rows^-x gives x = 0.52, 0.51, 0.62, never 0, and 0.00051 to 0.00055 at 4.5e10.
+  Both fit about equally well (errors of 1e-5 to 6e-5). The sets that closed fell much faster before the end (53 660 windows: x about 6 from 0.006 on). So the tables at 3 to 4.5e10 rows decide whether 1e11 rows are worth planning for: below about 0.00045 at 4.5e10 speaks for the logarithm.
