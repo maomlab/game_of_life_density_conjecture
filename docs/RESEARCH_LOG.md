@@ -6148,3 +6148,10 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   round) runs from the start of `bench/ties_price12`; that loop is at 0 with 17.1 M rows, and 15 % less would be adopted.
 - **A slip:** while the copy for this test was made, a folder of last night still had links into the checkout, and for about a minute (09:35 to 09:36) `csrc/marked_defect.c` and `bin/marked_defect` were the version with an extra output. No job was in that step; both are back, the program byte for byte.
 - `302`'s last table, exact stage: after 48 000 iterations of phase 2, 534 376 rows are tight and 6 616 undecided (76 808 at 32 000). It goes on.
+
+### 2026-12-31, 09:55: the forecast for all windows, again
+
+- Values (middle of primal and dual) against rows: 0.00118 at 9.92e9, 0.00109 at 1.295e10, 0.00096 at 1.636e10, 0.00084 and 0.00081 at 1.99e10, 0.00078 at 2.30e10 (unit `296`), 0.00072 at 2.47e10 (its second stretch, KKT 9.5e-6 on the near rows, not finished).
+- Zero of a straight line in the rows / in their logarithm, last four, five, six values: 6.2 / 13.6, 5.2 / 9.3, 4.7 / 8.8 e10. As a power: -0.55, -0.65, -0.63; that never reaches 0.
+- The same two lines where the end is known, from the first two or three rounds (values 0.0018 to 0.0003): 53 660 windows 14.7 to 15.0 M, closed at 16.7; 61 871 windows without ties 92 to 107 M, closed at 160. So they come out too low.
+- The forecast of this morning, 3.2 to 4.4e10, is withdrawn: **5 to 15e10 rows**. The limit of units `296` and `306` is 5e10.

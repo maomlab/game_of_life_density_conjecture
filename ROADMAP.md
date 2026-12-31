@@ -277,6 +277,9 @@ So the last line is what binds from about 10¹⁰ rows on: the table still grows
 | 1.999·10¹⁰ | 1.87 M | 0.00084 | 0.70 |
 
 A line through the last two reaches 0 at 4.4·10¹⁰ rows; on 61 871 windows the value 0.0008 came at 0.63 of the rows with which the loop first showed 0, which would be 3.2·10¹⁰ here. So `296` and `306` may grow to 5·10¹⁰ rows: no stored targets in any stage
+**The forecast is worse than that (2026-12-31, 09:50).** Unit `296` has 0.000783 at 2.30·10¹⁰ rows and about 0.00072 at 2.47·10¹⁰ (still solving). Through the last four to six values a straight line in the rows reaches 0 at 4.7 to 6.2·10¹⁰, a line in the logarithm of the rows at 9 to 14·10¹⁰, and the slope as a power is
+−0.55 to −0.65, no steeper than before. The same two lines, drawn at values between 0.0008 and 0.0018 on the sets that closed, came out too low: 53 660 windows closed at 1.15 times, 61 871 at 1.5 to 1.7 times what they said. So **5 to 15·10¹⁰ rows**, and the limit of `296` and `306`, 5·10¹⁰, is probably too small. What follows from it:
+(1) a smaller table for the same value (N.6, G.12) is worth more than any storage; (2) beyond 5.5·10¹⁰ rows the 31-bit vertex numbers end, and N.7 and N.4 are then needed together; (3) Lean's time, proportional to the rows, makes N.9 and a faster test (I.3) part of the plan.
 (`NODST=1`; the exact step too since 2026-12-31). The independent check counts a strip and the same strip upside down once where memory asks for it (`FOLD=1`, 2026-12-31; it first tests that every weight is the same upside down): 134 GB at 2·10¹⁰ rows, 321 at 5·10¹⁰, half of before, so `296` can check its own tables up to about 4.8·10¹⁰ rows.
 
 **What merging may cost.** With value ~ rows^−x a merge that gives up the share c of the value for the share s of the rows pays if c < x·s. On 53 660 windows x is 6 to 8, and the loop settles at 0 with 17.1 M rows at the price 1.2, where the price 0.25 first showed 0 at
