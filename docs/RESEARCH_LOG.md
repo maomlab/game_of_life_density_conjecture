@@ -6155,3 +6155,6 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
 - Zero of a straight line in the rows / in their logarithm, last four, five, six values: 6.2 / 13.6, 5.2 / 9.3, 4.7 / 8.8 e10. As a power: -0.55, -0.65, -0.63; that never reaches 0.
 - The same two lines where the end is known, from the first two or three rounds (values 0.0018 to 0.0003): 53 660 windows 14.7 to 15.0 M, closed at 16.7; 61 871 windows without ties 92 to 107 M, closed at 160. So they come out too low.
 - The forecast of this morning, 3.2 to 4.4e10, is withdrawn: **5 to 15e10 rows**. The limit of units `296` and `306` is 5e10.
+- **Round 7's lost blocks:** its graph built again on this node (1 175 s, 23.4e9 rows before pruning, 823 M vertices), the same vertices, degrees and size; `g7.gone` has 381 364 and 137 590 blocks, as many as on round 35's table and on unit `296`'s last one. So the bound from round 7 can be checked here without steps (28 GB).
+- Unit `296`, round 2 settled: **24 663 613 877 rows, 0.000726**.
+- `302`'s last table, exact stage: 80 000 iterations, 538 132 rows tight, 527 undecided, |T residual| 2.2e-6; 3 800 iterations later the constraints hold to 1.7e-8. On 70 074 windows it settled soon after that point.
