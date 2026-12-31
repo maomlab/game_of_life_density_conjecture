@@ -15,7 +15,8 @@ Shares no code with the solver and the exact stage: letters, blocks and symmetri
 
 PART: the certificate's table if it is only a part of TABLE (the states that the strips of the set reach): phi is carried over by following both from the start, and is 0 elsewhere.
 
-usage: marked_check.py CERT.exact.npz TABLE.npz SECTOR.npy|all WORK_PREFIX [PART.npz]        env LOG2CAP=25, MAXSW=3000, H0=file (int64 pairs, a hint), STORE=1 (every step is kept, 4 bytes and a bit each, and not looked up again: round 20 in 8 minutes instead of 43)"""
+usage: marked_check.py CERT.exact.npz TABLE.npz SECTOR.npy|all WORK_PREFIX [PART.npz]        env LOG2CAP=25, MAXSW=3000, H0=file (int64 pairs, a hint), STORE=1 (every step is kept, 4 bytes and a bit each, and not looked up again: round 20 in 8 minutes instead of 43),
+FOLD=1 (a strip and the same strip upside down are one vertex: half the memory; the weights are tested for it first)"""
 import os
 import subprocess
 import sys
@@ -273,6 +274,19 @@ def four_columns(Z, scale):
     return psi, mir
 
 
+def same_upside_down(wt, psi, mir):
+    """for FOLD=1: the weights of a strip and of the same strip upside down agree, number by number.  A step has the weight of its block, phi of its two pairs, which change places, and the ties"""
+    q, top = np.arange(1 << 18), FLIP[np.arange(1 << 18) & 511] | FLIP[np.arange(1 << 18) >> 9] << 9
+    for z in range(512):                                     # blocks x | y << 9 | z << 18
+        if not (wt[(z << 18) + q] == wt[(int(FLIP[z]) << 18) + top]).all():
+            return False
+    if psi is None:
+        return True
+    row = lambda v, n: sum((v >> 3 * i + 2 & 1) << 3 * i | (v >> 3 * i + 1 & 1) << 3 * i + 1 | (v >> 3 * i & 1) << 3 * i + 2 for i in range(n))     # noqa: E731
+    a, b = np.arange(1 << 21), np.arange(1 << 24)
+    return bool((psi[row(a, 7)] == psi).all() and (mir[row(b, 8)] == mir).all())
+
+
 def main():
     cert, table, sector, work = sys.argv[1:5]
     Z, T = np.load(cert), np.load(table)
@@ -294,13 +308,17 @@ def main():
     for f in ('.psi', '.mir'):
         if os.path.exists(work + f):
             os.remove(work + f)
-    big = max(int(np.abs(phi).max()) * scale, int(np.abs(wt).max()))
+    big, psi, mir = max(int(np.abs(phi).max()) * scale, int(np.abs(wt).max())), None, None
     if 'psi' in Z.files:
         psi, mir = four_columns(Z, scale)
         psi.tofile(work + '.psi'), mir.tofile(work + '.mir')
         big = max(big, int(np.abs(psi).max()), int(np.abs(mir).max()))
         say(f'ties on four columns: psi at {len(Z["psi"])} places, mir at {len(Z["mir"])}, odd under the mirror image')
     assert big < 1 << 48
+    fold = os.environ.get('FOLD', '0') == '1'
+    if fold:
+        assert same_upside_down(wt, psi, mir), 'the weights are not the same upside down: FOLD=0'
+        say('every weight is the same upside down: a strip and its image under the flip are one vertex')
     with open(work + '.tab', 'wb') as f:
         np.array([len(tab)], dtype=np.int32).tofile(f)
         tab.astype(np.int32).tofile(f)
@@ -308,7 +326,8 @@ def main():
     exe, src = os.path.join(ROOT, 'bin', 'marked_check'), os.path.join(ROOT, 'csrc', 'marked_check.c')
     if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
         subprocess.run(['gcc', '-O3', '-march=x86-64-v3', '-fopenmp', '-o', exe, src], check=True)
-    r = subprocess.run([exe, work, os.environ.get('LOG2CAP', '25'), os.environ.get('MAXSW', '3000')] + ([os.environ['H0']] if os.environ.get('H0') else []), stdout=subprocess.PIPE, text=True)
+    r = subprocess.run([exe, work, os.environ.get('LOG2CAP', '25'), os.environ.get('MAXSW', '3000')] + ([os.environ['H0']] if os.environ.get('H0') else []), stdout=subprocess.PIPE, text=True,
+                       env=dict(os.environ, FOLD=str(int(fold))))
     say(r.stdout.strip())
     if r.returncode:
         raise SystemExit('NOT SHOWN')

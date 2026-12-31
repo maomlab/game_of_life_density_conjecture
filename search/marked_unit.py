@@ -53,29 +53,32 @@ def hint(g, x, out):
     np.stack([np.concatenate([k << 25 | q, m[q] << 25 | m[k]]), np.concatenate([h, h])], axis=1).tofile(out)
 
 
-def check_needs(nv, ne):
+def check_needs(nv, ne, fold=False):
     """for all windows, from the vertices and rows of the graph: the size of the hash table that search/marked_check.py needs (bits) and the main memory with its steps kept (GB).  It does not fold by the flip:
-    2.04 times the vertices and the rows, and its hash table may be filled to 0.7"""
-    cap = 20
-    while 2.1 * nv > 0.66 * 2 ** cap:
+    2.04 times the vertices and the rows, and its hash table may be filled to 0.7.  With FOLD=1 it does, and has as many as the graph and the few that the exact stage never sees"""
+    cap, f = 20, 1.05 if fold else 2.1
+    while f * nv > 0.66 * 2 ** cap:
         cap += 1
-    return cap, (12.0 * 2 ** cap + 26.0 * 2.1 * nv + 4.13 * 2.1 * ne) / 1e9
+    return cap, (12.0 * 2 ** cap + 26.0 * f * nv + 4.13 * f * ne) / 1e9
 
 
 def checked(sector, g, x):
     """the independent check.  With STORE_GB, on all windows: not begun if its steps do not fit into that much memory, since without them it takes days (2026-12-31), and a card would wait for it; then it is a job
-    of its own"""
+    of its own.  First as it always was, on the whole graph; if only the graph folded by the flip fits, on that (FOLD=1)"""
     if os.path.exists(x + '.checked'):
         return True
-    cap = os.environ.get('CHECK_LOG2CAP', '30')
+    cap, fold = os.environ.get('CHECK_LOG2CAP', '30'), os.environ.get('FOLD', '0')
     if sector == 'all' and 'STORE_GB' in os.environ:
-        bits, gb = check_needs(*(int(a) for a in np.fromfile(g + '.meta', dtype=np.int64)))
+        size = [int(a) for a in np.fromfile(g + '.meta', dtype=np.int64)]
+        bits, gb = check_needs(*size, fold == '1')
+        if gb > float(os.environ['STORE_GB']) and fold != '1':
+            fold, (bits, gb) = '1', check_needs(*size, True)
         cap = str(bits)
         if gb > float(os.environ['STORE_GB']):
-            print(f'the exact certificate {x}.exact.npz is not checked independently here: that takes {gb:.0f} GB of main memory (LOG2CAP={cap}, STORE=1), more than STORE_GB={os.environ["STORE_GB"]}', flush=True)
+            print(f'the exact certificate {x}.exact.npz is not checked independently here: that takes {gb:.0f} GB of main memory (LOG2CAP={cap}, STORE=1, FOLD=1), more than STORE_GB={os.environ["STORE_GB"]}', flush=True)
             return False
     hint(g, x, x + '.hint')
-    run('marked_check.py', x + '.exact.npz', g + '.table.npz', sector, x + '.w', H0=x + '.hint', LOG2CAP=cap, MAXSW='20000')
+    run('marked_check.py', x + '.exact.npz', g + '.table.npz', sector, x + '.w', H0=x + '.hint', LOG2CAP=cap, MAXSW='20000', FOLD=fold)
     open(x + '.checked', 'w').close()
     return True
 

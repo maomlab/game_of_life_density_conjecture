@@ -1,0 +1,59 @@
+{
+ "id": "marked-check-g7",
+ "kind": "strip-coupled-eta",
+ "why": "(2026-12-31, ROADMAP P.6) The independent check (search/marked_check.py) of the exact certificate on all windows that is made from round 7 of the interactive node's run: 19 917 241 768 rows, 782 784 205 vertices. The check makes its own graph; folded by the flip (FOLD=1) its steps take 134 GB of memory, so that a standard node is enough. No card. Submit it only when runs/marked-bound-g7/b/x.exact.npz exists on scratch; it goes on in that directory. At the end: 'exact and checked: density <= ...', a bound for every oscillator, or a message that it fails. It is also the rehearsal of the same check for the last table of unit 296.",
+ "params": {
+  "jobs": [
+   {
+    "key": "check",
+    "depth": 1,
+    "retry": true,
+    "script": "marked_grow.py",
+    "args": [
+     "out:../marked-bound-g7/b",
+     "runs/marked-grow-seed/seed35.npz",
+     "all"
+    ],
+    "env": {
+     "LOG2CAP": "32",
+     "OMP_NUM_THREADS": "20",
+     "TIME_WIDTH": "-5",
+     "TOL": "1e-5",
+     "TOL_LAST": "3e-6",
+     "GROW": "0.4",
+     "OMEGA_MIN": "1e-6",
+     "LOG_EVERY": "300",
+     "ETA_STOP": "5e-5",
+     "BOUND": "0.0018",
+     "CHECK_LOG2CAP": "33",
+     "STORE": "1",
+     "MERGE": "0.6",
+     "MOST": "0.1",
+     "ROWGEN": "1",
+     "STEPS": "3000 4000 5000",
+     "LOOKS": "0",
+     "THETA": "0.1",
+     "STEPS_LAST": "2000 3000 4000 4000",
+     "BOTH": "40",
+     "MOVES": "0.03 0.02 0.01",
+     "OVER": "0.08 0.12 0.2",
+     "COMPACT": "1",
+     "SHORT": "1",
+     "SPARSE_MERGE": "1",
+     "NODST": "1",
+     "LEAN_ROWS": "1e10",
+     "MERGE_MOST": "3",
+     "HOURS": "0",
+     "MAXROWS": "5e10",
+     "STORE_GB": "160"
+    }
+   }
+  ]
+ },
+ "resources": {
+  "partition": "cpu",
+  "cpus": 20,
+  "mem_gb": 178,
+  "hours": 8
+ }
+}

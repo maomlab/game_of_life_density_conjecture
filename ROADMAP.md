@@ -275,7 +275,7 @@ So the last line is what binds from about 10¹⁰ rows on: the table still grows
 | 1.999·10¹⁰ | 1.87 M | 0.00084 | 0.70 |
 
 A line through the last two reaches 0 at 4.4·10¹⁰ rows; on 61 871 windows the value 0.0008 came at 0.63 of the rows with which the loop first showed 0, which would be 3.2·10¹⁰ here. So `296` and `306` may grow to 5·10¹⁰ rows: no stored targets in any stage
-(`NODST=1`; the exact step too since 2026-12-31). Above 2.4·10¹⁰ rows the independent check needs a node with more than 340 GB (about 450 GB at 4·10¹⁰).
+(`NODST=1`; the exact step too since 2026-12-31). The independent check counts a strip and the same strip upside down once where memory asks for it (`FOLD=1`, 2026-12-31; it first tests that every weight is the same upside down): 134 GB at 2·10¹⁰ rows, 321 at 5·10¹⁰, half of before, so `296` can check its own tables up to about 4.8·10¹⁰ rows.
 
 **What merging may cost.** With value ~ rows^−x a merge that gives up the share c of the value for the share s of the rows pays if c < x·s. On 53 660 windows x is 6 to 8, and the loop settles at 0 with 17.1 M rows at the price 1.2, where the price 0.25 first showed 0 at
 20.7 M. The loop now measures x and uses it as its price (`MERGE_MOST`). On all windows x is still small, so the gain comes only near the end.

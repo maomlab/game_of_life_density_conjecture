@@ -13,6 +13,9 @@
    optional NAME.psi (int64 2^21, by x on four columns a', a, b, c, 12 bits, | y on a', a, b << 12) and NAME.mir (int64 2^24, by x | y << 12 on the four columns): a step that reads the column c after
    a', a, b has the weight + psi(x on a'..c, y on a'..b) - psi(y on a'..c, z on a'..b) + mir(x, y on a'..c).  psi cancels over the generations, mir over a strip and its mirror image.
    optional H0 (int64 pairs key, value; key = state << 25 | state): a start for the potentials, only a hint.
+   FOLD=1 in the environment (2026-12-31): a strip and the same strip upside down are one vertex.  Both pairs are read with the outer row first, so upside down the two states change places: the steps of (q, k)
+   are those of (k, q) with every block upside down, and with the same weights if these are invariant, which search/marked_check.py tests on every number before it asks for this.  So potentials
+   on the vertices (k <= q) with every step of theirs give potentials on all.  Half the vertices, steps and memory.
    usage: marked_check NAME LOG2CAP MAXSWEEPS [H0]      exit 0 = holds, 1 = not shown, 2 = error */
 #include <stdint.h>
 #include <stdio.h>
@@ -23,6 +26,8 @@
 #define EMPTY UINT64_MAX
 static int32_t K, *TAB, *INF; static uint8_t *SIL, *WIN; static int64_t *WT, *PHI, *H, *PSI, *MIR;
 static uint64_t *KEY, CAP, MASK;
+static int FOLD;
+static inline uint64_t one(uint64_t key) { const uint64_t k = key >> 25, q = key & 0x1FFFFFF; return FOLD && k > q ? q << 25 | k : key; }
 static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + 1e-9 * t.tv_nsec; }
 static void *rd(const char *pre, const char *ext, size_t want, size_t *len) {
     char nm[4096]; snprintf(nm, sizeof nm, "%s%s", pre, ext); FILE *f = fopen(nm, "rb"); if (!f) { fprintf(stderr, "cannot read %s\n", nm); exit(2); }
@@ -44,8 +49,8 @@ static inline int64_t insert(uint64_t key, int *fresh) {
 #define EACH(key, ...) do { \
     const int32_t k_ = (int32_t)((key) >> 25), q_ = (int32_t)((key) & 0x1FFFFFF); const int sk = SIL[k_], sq = SIL[q_]; \
     static const int QUIET[3] = {48, 51, 60}; \
-    if (sk) for (int j_ = 0; j_ < 3; j_++) { const int32_t t_ = TAB[64 * (size_t)k_ + QUIET[j_]]; if (t_ >= 0) { const uint64_t to = (uint64_t)t_ << 25 | (uint32_t)q_; const int64_t w = PHI[64 * (size_t)k_ + QUIET[j_]]; const int64_t bl = -1; (void)w; (void)bl; __VA_ARGS__ } } \
-    if (sq) for (int j_ = 0; j_ < 3; j_++) { const int32_t t_ = TAB[64 * (size_t)q_ + QUIET[j_]]; if (t_ >= 0) { const uint64_t to = (uint64_t)k_ << 25 | (uint32_t)t_; const int64_t w = PHI[64 * (size_t)q_ + QUIET[j_]]; const int64_t bl = -1; (void)w; (void)bl; __VA_ARGS__ } } \
+    if (sk) for (int j_ = 0; j_ < 3; j_++) { const int32_t t_ = TAB[64 * (size_t)k_ + QUIET[j_]]; if (t_ >= 0) { const uint64_t to = one((uint64_t)t_ << 25 | (uint32_t)q_); const int64_t w = PHI[64 * (size_t)k_ + QUIET[j_]]; const int64_t bl = -1; (void)w; (void)bl; __VA_ARGS__ } } \
+    if (sq) for (int j_ = 0; j_ < 3; j_++) { const int32_t t_ = TAB[64 * (size_t)q_ + QUIET[j_]]; if (t_ >= 0) { const uint64_t to = one((uint64_t)k_ << 25 | (uint32_t)t_); const int64_t w = PHI[64 * (size_t)q_ + QUIET[j_]]; const int64_t bl = -1; (void)w; (void)bl; __VA_ARGS__ } } \
     /* x, y on the last three columns and the marks of the first two of them, from the letters of the two pairs: rows 0, 1 from the top pair (outer, inner), row 2 from the bottom pair (outer) */ \
     int x_ = 0, y_ = 0, d_ = 0; const int ik = INF[k_], iq = INF[q_]; \
     for (int i = 0; i < 3; i++) { const int e = (ik >> (6 * (2 - i))) & 63, f = (iq >> (6 * (2 - i))) & 63; \
@@ -61,7 +66,7 @@ static inline int64_t insert(uint64_t key, int *fresh) {
             const int et = (cx & 1) | (cx >> 1 & 1) << 1 | (cy & 1) << 2 | (cy >> 1 & 1) << 3 | (m_ & 1) << 4 | (m_ >> 1 & 1) << 5; \
             const int eb = (cx >> 2 & 1) | (cx >> 1 & 1) << 1 | (cy >> 2 & 1) << 2 | (cy >> 1 & 1) << 3 | (m_ >> 2 & 1) << 4 | (m_ >> 1 & 1) << 5; \
             const int32_t t_ = TAB[64 * (size_t)k_ + et], u_ = TAB[64 * (size_t)q_ + eb]; if (t_ < 0 || u_ < 0) continue; \
-            const uint64_t to = (uint64_t)t_ << 25 | (uint32_t)u_; const int64_t w = wb_ + PHI[64 * (size_t)k_ + et] + PHI[64 * (size_t)q_ + eb] + (PSI ? PSI[x_ | cx << 9 | y_ << 12] - PSI[y_ | cy << 9 | z_ << 12] + MIR[x_ | cx << 9 | (y_ | cy << 9) << 12] : 0); const int64_t bl = x_ | y_ << 9 | z_ << 18; (void)w; (void)bl; __VA_ARGS__ } } } while (0)
+            const uint64_t to = one((uint64_t)t_ << 25 | (uint32_t)u_); const int64_t w = wb_ + PHI[64 * (size_t)k_ + et] + PHI[64 * (size_t)q_ + eb] + (PSI ? PSI[x_ | cx << 9 | y_ << 12] - PSI[y_ | cy << 9 | z_ << 12] + MIR[x_ | cx << 9 | (y_ | cy << 9) << 12] : 0); const int64_t bl = x_ | y_ << 9 | z_ << 18; (void)w; (void)bl; __VA_ARGS__ } } } while (0)
 
 static FILE *LOST;                          /* LOST=file in the environment: the blocks that go, with the round (bits 27 up), for search/marked_lean_close.py */
 static uint8_t *AL, *IN, *READ, *GOOD; static int P[8][512];
@@ -69,6 +74,13 @@ static uint8_t *AL, *IN, *READ, *GOOD; static int P[8][512];
 static uint32_t image(uint32_t b, int g) { return (uint32_t)P[g][b & 511] | (uint32_t)P[g][b >> 9 & 511] << 9 | (uint32_t)P[g][b >> 18] << 18; }
 static void turns(void) {
     for (int q = 0; q < 512; q++) for (int g = 0; g < 8; g++) { P[g][q] = 0; for (int r = 0; r < 3; r++) for (int c = 0; c < 3; c++) if (q >> (r + 3 * c) & 1) { int i = r, j = c; for (int n = 0; n < (g & 3); n++) { const int u = i; i = j; j = 2 - u; } if (g & 4) j = 2 - j; P[g][q] |= 1 << (i + 3 * j); } }
+}
+/* with FOLD the strips upside down read their blocks too: every block upside down (row r becomes 2 - r) */
+static inline uint32_t over(uint32_t b) { const uint32_t t = 0111111111; return (b & t) << 2 | (b & t << 1) | (b >> 2 & t); }
+static void upside(uint8_t *R) {
+    if (!FOLD) return;
+#pragma omp parallel for schedule(static)
+    for (uint32_t b = 0; b < 1u << 27; b++) { const uint32_t c = over(b); if (c > b && (R[b] || R[c])) R[b] = R[c] = 1; }
 }
 /* AL: vertices on an infinite path of the steps left; GOOD: blocks of which all images are read on such paths.  Returns the number of steps left. */
 static int64_t prune(const uint64_t *V, uint64_t nv, double t0) {
@@ -89,6 +101,7 @@ static int64_t prune(const uint64_t *V, uint64_t nv, double t0) {
         memset(READ, 0, 1 << 27); int64_t left = 0, lost = 0, have = 0;
 #pragma omp parallel for schedule(dynamic, 4096) reduction(+:left)
         for (uint64_t i = 0; i < nv; i++) if (AL[find(V[i])]) EACH(V[i], { if (LIVE(to, bl)) { left++; if (bl >= 0) READ[bl] = 1; } });
+        upside(READ);
 #pragma omp parallel for schedule(dynamic, 65536) reduction(+:lost, have)
         for (uint32_t b = 0; b < 1u << 27; b++) if (READ[b]) { int ok = 1; for (int g = 1; g < 8 && ok; g++) ok = READ[image(b, g)]; if (ok) have++; else { lost++; GOOD[b] = 0; } }
         if (LOST) { uint32_t b = 0; for (; b < 1u << 27; b++) if (READ[b] && !GOOD[b]) { const uint32_t x = b | (uint32_t)round << 27; fwrite(&x, 4, 1, LOST); } fflush(LOST); }
@@ -113,7 +126,7 @@ static int stored(int argc, char **argv, const uint64_t *V, const uint64_t nv, c
     to_ = malloc(4 * (size_t)ne + 4); can = malloc((size_t)ne / 64 * 8 + 8); if (!to_ || !can) return 2; memset(can, 0xFF, (size_t)ne / 64 * 8 + 8);
 #pragma omp parallel for schedule(dynamic, 4096)
     for (uint64_t i = 0; i < nv; i++) { uint64_t e = off[i]; EACH(V[i], { to_[e++] = id[find(to)]; }); }
-    if (argc > 4) { size_t len; uint64_t *h = rd(argv[4], "", 0, &len); uint64_t hit = 0; for (size_t i = 0; i < len / 16; i++) { const int64_t s = find(h[2 * i]); if (s >= 0) { H[id[s]] = (int64_t)h[2 * i + 1]; hit++; } } fprintf(stderr, "start given for %llu vertices\n", (unsigned long long)hit); free(h); }
+    if (argc > 4) { size_t len; uint64_t *h = rd(argv[4], "", 0, &len); uint64_t hit = 0; for (size_t i = 0; i < len / 16; i++) { const int64_t s = find(one(h[2 * i])); if (s >= 0) { H[id[s]] = (int64_t)h[2 * i + 1]; hit++; } } fprintf(stderr, "start given for %llu vertices\n", (unsigned long long)hit); free(h); }
     free(id); free(KEY); fprintf(stderr, "  steps kept (%.0fs)\n", now() - t0);
     turns(); AL = malloc(nv); IN = malloc(nv); READ = malloc(1 << 27); GOOD = malloc(1 << 27); if (!AL || !IN || !READ || !GOOD) return 2;
     memset(GOOD, 1, 1 << 27); memset(AL, 1, nv); uint64_t na = nv; int64_t left;
@@ -132,6 +145,7 @@ static int stored(int argc, char **argv, const uint64_t *V, const uint64_t nv, c
         memset(READ, 0, 1 << 27); int64_t lost = 0, have = 0; left = 0;
 #pragma omp parallel for schedule(dynamic, 16384) reduction(+:left)
         for (uint64_t i = 0; i < nv; i++) if (AL[i]) { uint64_t e = off[i]; EACH(V[i], { const uint64_t f = e++; if (!LEFT(f)) continue; left++; if (bl >= 0 && !READ[bl]) __atomic_store_n(&READ[bl], 1, __ATOMIC_RELAXED); }); }
+        upside(READ);
 #pragma omp parallel for schedule(dynamic, 65536) reduction(+:lost, have)
         for (uint32_t b = 0; b < 1u << 27; b++) if (READ[b]) { int ok = 1; for (int g = 1; g < 8 && ok; g++) ok = READ[image(b, g)]; if (ok) have++; else { lost++; GOOD[b] = 0; } }
         if (LOST) { uint32_t b = 0; for (; b < 1u << 27; b++) if (READ[b] && !GOOD[b]) { const uint32_t x = b | (uint32_t)round << 27; fwrite(&x, 4, 1, LOST); } fflush(LOST); }
@@ -166,7 +180,7 @@ static int stored(int argc, char **argv, const uint64_t *V, const uint64_t nv, c
 
 int main(int argc, char **argv) {
     if (argc < 4) { fprintf(stderr, "usage: marked_check NAME LOG2CAP MAXSWEEPS [H0]\n"); return 2; }
-    const double t0 = now(); int32_t *t = rd(argv[1], ".tab", 0, NULL); K = t[0]; TAB = t + 1; if (K >= 1 << 25) return 2;
+    FOLD = getenv("FOLD") && atoi(getenv("FOLD")); const double t0 = now(); int32_t *t = rd(argv[1], ".tab", 0, NULL); K = t[0]; TAB = t + 1; if (K >= 1 << 25) return 2;
     SIL = rd(argv[1], ".sil", K, NULL); INF = rd(argv[1], ".inf", 4 * (size_t)K, NULL); WIN = rd(argv[1], ".win", 1 << 18, NULL); WT = rd(argv[1], ".wt", (size_t)8 << 27, NULL); PHI = rd(argv[1], ".phi", 512 * (size_t)K, NULL);
     { char nm[4096]; snprintf(nm, sizeof nm, "%s.psi", argv[1]); FILE *f = fopen(nm, "rb"); if (f) { fclose(f); PSI = rd(argv[1], ".psi", (size_t)8 << 21, NULL); MIR = rd(argv[1], ".mir", (size_t)8 << 24, NULL); } }
     CAP = 1ULL << atoi(argv[2]); MASK = CAP - 1; KEY = malloc(8 * CAP); const uint64_t lim = CAP / 10 * 7; uint64_t *V = malloc(8 * lim), nv = 0; if (!KEY || !V) return 2;
@@ -181,7 +195,7 @@ int main(int argc, char **argv) {
             q = TAB[64 * (size_t)q + ((cx >> 2 & 1) | (cx >> 1 & 1) << 1 | (cy >> 2 & 1) << 2 | (cy >> 1 & 1) << 3 | (m >> 2 & 1) << 4 | (m >> 1 & 1) << 5)];
         }
         if (k < 0 || q < 0) { fprintf(stderr, "the table rejects a start\n"); return 1; }
-        int fr; insert((uint64_t)k << 25 | (uint32_t)q, &fr); if (fr) V[nv++] = (uint64_t)k << 25 | (uint32_t)q;
+        int fr; const uint64_t key = one((uint64_t)k << 25 | (uint32_t)q); insert(key, &fr); if (fr) V[nv++] = key;
     }
     int64_t ne = 0; uint64_t lo = 0;
     while (lo < nv) {
@@ -207,7 +221,7 @@ int main(int argc, char **argv) {
     if (LOST) { fclose(LOST); if (atol(argv[3]) == 0) return 3; }          /* no sweeps asked: nothing is shown */
     { uint64_t n = 0; for (uint64_t i = 0; i < nv; i++) if (AL[find(V[i])]) V[n++] = V[i]; nv = n; }
     H = calloc(CAP, 8); if (!H) return 2;
-    if (argc > 4) { size_t len; uint64_t *h = rd(argv[4], "", 0, &len); uint64_t hit = 0; for (size_t i = 0; i < len / 16; i++) { const int64_t s = find(h[2 * i]); if (s >= 0) { H[s] = (int64_t)h[2 * i + 1]; hit++; } } fprintf(stderr, "start given for %llu vertices\n", (unsigned long long)hit); free(h); }
+    if (argc > 4) { size_t len; uint64_t *h = rd(argv[4], "", 0, &len); uint64_t hit = 0; for (size_t i = 0; i < len / 16; i++) { const int64_t s = find(one(h[2 * i])); if (s >= 0) { H[s] = (int64_t)h[2 * i + 1]; hit++; } } fprintf(stderr, "start given for %llu vertices\n", (unsigned long long)hit); free(h); }
     uint8_t *act = malloc(nv), *nxt = calloc(CAP, 1); if (!act || !nxt) return 2; memset(act, 1, nv);
     for (long sw = 1; sw <= atol(argv[3]); sw++) {
         int64_t up = 0, na = 0;

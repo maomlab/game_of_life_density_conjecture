@@ -6112,3 +6112,14 @@ On 61 871 windows the value fell about evenly in the logarithm of the rows (0.00
   would ask for the sources. Two new tests with a stand-in for `lake`; all 24 tests of the units pass. Not tried yet with the real `lake` on a cluster job.
 - **First vertices first (08:10):** the table of the first vertices (`vfst`) has 28 bits a number, `296`'s table 8.9e8 vertices. From 2^28 vertices on (or `FRONT=1`) `csrc/marked_lean.c` numbers these vertices first (at most 2^18 * 64 = 1.7e7), `NAME.vnf` says how many. 53 660 windows with `FRONT=1`: 1 724 416 of
   3 576 507 vertices are first ones; same vertices, potentials and rows as the finished export (29 371 vertices of four modules compared row by row). Without it nothing changes, byte for byte. Test added.
+
+### 2026-12-31, 08:25: the independent check folded by the flip; a bound from this node's last table
+
+- **Memory of the independent check.** `csrc/marked_check.c` kept a strip and the same strip upside down as two vertices: 267 GB for the 1.99e10 rows of round 7, 643 GB at 5e10. Both row pairs are read with the outer row first, so upside down the two states of a vertex change places; the steps of (q, k)
+  are those of (k, q) with every block upside down, and with the same weights if these are invariant. `FOLD=1`: `search/marked_check.py` first tests this for every one of the 2^27 weights of blocks and all ties, number by number (`same_upside_down`), then the C program keeps one vertex for both.
+  **134 GB for 1.99e10 rows (a standard node), 150 at 2.3e10, 294 at 4.5e10, 321 at 5e10.** `search/marked_unit.py` takes the whole graph where it fits into `STORE_GB` and the folded one where only that fits, so unit `296` can check its own last table up to about 4.8e10 rows.
+- 53 660 windows, both ways: the same blocks go in every one of the eight rounds; 2 480 608 vertices and 26 381 852 steps against 1 242 129 and 13 236 547; both HOLD (74 s and 39 s). Random weights that are the same upside down, with and without ties: the same least eta is accepted, the lost blocks are
+  the same byte for byte, with the steps kept or not. One weight changed: refused. Round 35's certificate on all windows: its weights are the same upside down.
+- **`302`'s last table here:** 46 776 iterations in all, -0.0000029 / -0.0000002, KKT 2.8e-6; 109 of 4 917 157 828 rows violated by more than 1e-3, the worst by 2.15e-3. Not closed by the rule of the loop, which asks for 1e-3; the exact stage began at 08:19 all the same (its value is below `ETA_STOP`), and
+  only integers count there.
+- **Round 7 of this node as a bound** (`runs/marked-bound-g7`, `session-scripts/g7bound.sh`, waits for the card): a point that satisfies every row at an eta 8 to 20 % above the value 0.00081, then integers. The check is unit `308` (standard, 178 GB), to be submitted when `x.exact.npz` exists.
