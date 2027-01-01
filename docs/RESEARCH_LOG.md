@@ -6497,3 +6497,11 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - Unit `296`, round 8 (48.76e9 rows), after the first 3 000 iterations: 0.0003212 / 0.0003428 (KKT 2.2e-5), on the nearly tight rows, unfinished.
 - The interactive job ends at 09:50. Next on a free card: the loop with small steps from a smaller table.
 
+### 2027-01-01, 09:50: where should the loop with small steps start? (interactive job 2702679, 50 h)
+
+- All runs with small steps so far began at tables of the old loop. Two tests on 53 660 windows, 10 % a round, 50 000 iterations, everything else as in `ties_step10` (from 13 720 097 rows: closed at 18 032 879):
+  - `ties_early10` from 7 693 935 rows (table of the 27th of December, `small/gt/m4`);
+  - `ties_seed10` from the smallest marked table (`mk90c/g0`, 37 608 states), which has 2 418 394 rows on these windows, solved from nothing, with the ties from the start.
+- **Rule, before the results:** if the earlier start closes at clearly fewer rows (below about 16 M), the loop on all windows is grown again on this node from an early table in steps of 12 % (kept with their points: rounds 22, 25, 30, 35 with 0.95, 1.37, 2.55, 4.80e9 rows), and its
+  values are compared with the old loop at equal rows. Otherwise it is grown from round 35. On this node a round of the old loop took 27 to 54 minutes of solving between 6e9 and 2e10 rows.
+
