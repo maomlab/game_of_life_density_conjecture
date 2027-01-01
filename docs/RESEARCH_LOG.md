@@ -6507,4 +6507,8 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - **`ties_seed10` stopped (09:50): its start was not valid.** `marked_check.check_runs` says "a word without a run" for `mk90c/g0` (an old table without `kind`): some strips have no path through it, so a value 0 on it would have meant nothing. `ties_early10`'s table covers every word (87 036 states, at most 2 silent steps in a row).
   A table that begins a run is now put through `check_runs` first.
 - Smaller valid starts can be made instead by merging: `marked_coarsen.py` only unites states, so every word keeps its run.
+- **Third start, by merging** (`ties_merged10`): the solved table of 13 720 097 rows, four passes of `marked_coarsen.py` with `SHARE=0.5` (11 379 439, 9 950 761, 8 961 029, 8 299 457 rows; a pass can only undo the last split of a state), 87 893 states, every word has a run. Then 10 % a round as the others. If it beats the early table at equal rows, the large
+  table of all windows can be condensed in the same way instead of going back to an early one.
+- `ties_early10` so far: 8 443 459 rows 0.0059533 / 0.0059761, 8 937 636 rows 0.0051505 / 0.0051749. The old loop: 9 314 651 rows 0.0058502 / 0.0060695, 9 935 704 rows 0.0047335 / 0.0053423.
+- The start tables of all windows cover every word (`check_runs`): seed22 253 867 states, seed25 321 868, seed35 719 975. The graph of seed22 (948 785 310 rows) is built in `runs/marked-grow-small/seed22`.
 
