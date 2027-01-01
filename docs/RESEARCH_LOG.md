@@ -6490,3 +6490,10 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - All three runs started from tables of the old loop. Open: does a start from a smaller table close with fewer rows still? (61 871 windows, from about 30 M rows.) It decides whether `306` should go on from the last table of `296` or from an early one.
 - Unit `296`, round 8: 48 763 230 896 rows, being solved. Unit `310` runs since 08:51: 59 shards and the first blocks passed.
 
+### 2027-01-01, 09:31: the table of 277 million rows holds exactly
+
+- 70 074 windows, 277 382 112 rows: exact stage 1 001 s (16 484 471 nearly tight rows), all rows in integers with eta = 0 (3 sweeps, 89 s), independent check 254 s: 40 249 117 vertices, 554 275 081 steps, 1 sweep, 0 raised, **HOLDS**. So the 34 % are real, not an early reading of the loop. `results/strip-marked-70074-small`. No new theorem.
+  On 53 660 and 61 871 windows the sizes at the closing are still by the loop's criterion only.
+- Unit `296`, round 8 (48.76e9 rows), after the first 3 000 iterations: 0.0003212 / 0.0003428 (KKT 2.2e-5), on the nearly tight rows, unfinished.
+- The interactive job ends at 09:50. Next on a free card: the loop with small steps from a smaller table.
+
