@@ -6384,3 +6384,12 @@ Question: if the value of all windows follows the power law (11:43), what beside
   with 40 000 steps a round.
 - An augmented Lagrangian with Newton steps on the active rows for the value itself (scratch only): with a weak proximal term the steps are 1e-5 to 1e-3 of full length, with a strong one they are full but the progress is that of the first-order method. Not pursued for now.
 
+### 2027-01-01, 04:45: 78 282 windows HOLD; long solves are worth a factor of ten near 0
+
+- **The independent check accepts the certificate for 78 282 windows** (04:44): 283 151 472 vertices, 4 917 157 828 steps, 1 sweep, 0 values raised, every step tested once more, 2 617 s on five cores, 50.5 GB. Density <= 1/2 for every oscillator whose windows lie in this set; in integers by two programs, not in Lean.
+  `results/strip-marked-78282-exact`, certificate in `runs/marked-exact-78282`.
+- **Long solves** (53 660 windows). One round of the loop from the table of 13.72 M rows after 48 000 steps on it, then 50 000 steps: **16.53 M rows, 0.0000407 / 0.0000868** (KKT 4.6e-5, no row violated by more than 3.9e-4). The reference loop with 8 000 steps a round: 0.00051 / 0.00099 at 16.53 M, 0.00016 / 0.00041 at 18.03 M,
+  0 at 20.7 M. At larger values the two agree (9.31 M rows: 0.00596 / 0.00598 against 0.00585 / 0.00607). Part of the gain is the better value of the same table, part the better split; not told apart.
+- **Units `296` and `306`: `TOL` 1e-7 instead of 1e-5**, so that every stretch takes all its steps (up to 26 000 a round with the tail instead of 3 000; about 1.8 h more a round). Read by the next job of `296` (05:45).
+  What to expect: lower values from round 8 on, also at the same number of rows. The forecasts of section 4g rest on values of short solves, so they have to be made anew from the first long ones.
+
