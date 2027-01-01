@@ -6414,4 +6414,8 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - **The bound from round 7 was slow because of an error of mine.** I had made its state from the file that is saved after a stretch of steps, before the look that settles h outside the working set. The integer step therefore began with rows violated by up to 0.021 (rises of 1 414 848 units; 2 units at the last bound),
   and with only 3e-5 of room a step the waves of corrections needed hundreds of sweeps: at sweep 50, after 24 minutes, 7.4 million vertices were active. Ended at 05:27. `runs/session-scripts/g7settle.py` settled h on the card (16 sweeps, 5 minutes; 27 292 145 vertices had been off by more than 1e-3, by up to 0.05; largest violation on all rows
   now 8.6e-5, 584 rows above 1e-5), and the integer step began again at 05:36. Units are not touched by this: their value step settles h.
+- **Unit `296`, round 7:** 44 127 017 813 rows, 0.0003708 / 0.0003805 (KKT 9.7e-6, 2 368 iterations; worst violation on all rows 7.1e-3; no bound); a short solve still (`TOL` 1e-5).
+- **The merge price that follows the slope, again:** x measured 1.62 between rounds 5 and 7 (0.000496 at 3.72e10 rows, 0.000376 at 4.41e10), just over the threshold of 1.5, so round 8 began with a merge at that price: 3 203 383 -> 2 500 467 states, 39.1 % of the rows for 1.05e-4 of the value 0.00038. The job's time ended (05:45) before the
+  merged graph was written, so the next job merges again, with `MERGE_MOST=0.25` (8 to 10 % of the rows in the rounds before). `306` the same.
+- **Growth by 10 %** (53 660 windows): 15 060 128 rows, 0.0000481 / 0.0001100 (KKT 6.2e-5), where the step of 20 % had 0.0000407 / 0.0000868 at 16 525 723. Going on.
 
