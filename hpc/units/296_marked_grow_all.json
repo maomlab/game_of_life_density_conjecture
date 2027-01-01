@@ -1,7 +1,7 @@
 {
  "id": "marked-grow-all",
  "kind": "strip-coupled-eta",
- "why": "(2026-12-29, ROADMAP P.6, P.7, P.10) The growth loop of the marked programme on ALL 94592 windows, for every period, on more memory than the interactive node has: solve, merge the states whose memory does not pay, split those where the multipliers of the two strips that share a row pair disagree, lift the point, solve again, until the value is 0, the table has 1.3e10 rows, or 30 hours of rounds are used. All rows are in main memory (17 bytes a row in the loop, about 16 in the independent check), the card holds the nearly tight ones. It has the two ties on four columns (TIME_WIDTH=-5), which cost no rows and took 16 % off the value on round 20's table. It starts from round 35 of the same loop (4803 M rows, about 0.0018, solved here with the ties; runs/marked-grow-seed/seed35.npz, on turbo). With the ties round 35 filled a 16 GB card (350 M rows in the working set, 8000 iterations were not enough), so it asks for a 40 GB slice of an A100 and 340 GB of memory: partition gpu_mig40, whose nodes have 1 TB; a start was estimated for 2027-01-06. At the end: a point that satisfies every row at an eta 8, 12 or 20 % above the last value, integers and the independent check by itself, if the value is below BOUND. A job that is cut off goes on where it was; a chain of short jobs works. No claim of 0 is made. Not run before: tables above 4.8e9 rows, this kind of card. (2026-12-30) AFTER: the same loop runs on the interactive node since this evening (marked-grow-here, at most 7.5e9 rows); this unit begins with its newest finished round, or with round 35 if there is none. (2026-12-31: limit raised to 3e10 rows; tighter layout on the card.) (2027-01-01) TOL 1e-7 instead of 1e-5: every stretch of a solve now takes all its STEPS. Before, most ended after 64 steps, 13 minutes of a round of 3.4 hours on the card, and the values were too high (53660 windows at 16.5e6 rows: 0.00051 / 0.00099 with short solves, 0.00004 / 0.00009 with long ones). (2027-01-01, 05:20) MAXROWS 6.5e10 instead of 4.5e10: the peaks of five jobs (180 to 240 GB at 24.7e9 to 44.8e9 rows) lie on 102 GB + 3.1 bytes a row, so 303 of the 365 GB; the 6.8 bytes a row used before counted the fixed part as if it grew.",
+ "why": "(2026-12-29, ROADMAP P.6, P.7, P.10) The growth loop of the marked programme on ALL 94592 windows, for every period, on more memory than the interactive node has: solve, merge the states whose memory does not pay, split those where the multipliers of the two strips that share a row pair disagree, lift the point, solve again, until the value is 0, the table has 1.3e10 rows, or 30 hours of rounds are used. All rows are in main memory (17 bytes a row in the loop, about 16 in the independent check), the card holds the nearly tight ones. It has the two ties on four columns (TIME_WIDTH=-5), which cost no rows and took 16 % off the value on round 20's table. It starts from round 35 of the same loop (4803 M rows, about 0.0018, solved here with the ties; runs/marked-grow-seed/seed35.npz, on turbo). With the ties round 35 filled a 16 GB card (350 M rows in the working set, 8000 iterations were not enough), so it asks for a 40 GB slice of an A100 and 340 GB of memory: partition gpu_mig40, whose nodes have 1 TB; a start was estimated for 2027-01-06. At the end: a point that satisfies every row at an eta 8, 12 or 20 % above the last value, integers and the independent check by itself, if the value is below BOUND. A job that is cut off goes on where it was; a chain of short jobs works. No claim of 0 is made. Not run before: tables above 4.8e9 rows, this kind of card. (2026-12-30) AFTER: the same loop runs on the interactive node since this evening (marked-grow-here, at most 7.5e9 rows); this unit begins with its newest finished round, or with round 35 if there is none. (2026-12-31: limit raised to 3e10 rows; tighter layout on the card.) (2027-01-01) TOL 1e-7 instead of 1e-5: every stretch of a solve now takes all its STEPS. Before, most ended after 64 steps, 13 minutes of a round of 3.4 hours on the card, and the values were too high (53660 windows at 16.5e6 rows: 0.00051 / 0.00099 with short solves, 0.00004 / 0.00009 with long ones). (2027-01-01, 05:20) MAXROWS 6.5e10 instead of 4.5e10: the peaks of five jobs (180 to 240 GB at 24.7e9 to 44.8e9 rows) lie on 102 GB + 3.1 bytes a row, so 303 of the 365 GB; the 6.8 bytes a row used before counted the fixed part as if it grew. (2027-01-01, 05:30) GROW 0.25 instead of 0.4: on 53660 windows one step of 45 % ended at 20.5e6 rows with 0.00003 / 0.00008, two of 20 % closed at 19.4e6, and the first of these alone had 0.00004 / 0.00009 at 16.5e6: what limits the unit is rows, not rounds.",
  "params": {
   "jobs": [
    {
@@ -20,7 +20,7 @@
      "TIME_WIDTH": "-5",
      "TOL": "1e-7",
      "TOL_LAST": "3e-6",
-     "GROW": "0.4",
+     "GROW": "0.25",
      "OMEGA_MIN": "1e-6",
      "LOG_EVERY": "300",
      "MAXROWS": "6.5e10",
@@ -31,7 +31,7 @@
      "STORE": "1",
      "MERGE": "0.25",
      "MOST": "0.1",
-     "HOURS": "30",
+     "HOURS": "36",
      "ROWGEN": "1",
      "STEPS": "3000 4000 5000",
      "LOOKS": "0",

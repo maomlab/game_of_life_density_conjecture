@@ -6406,3 +6406,12 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - **The corrected start potentials have a test:** `test_independent_check_has_the_same_threshold` now gives the checker the exact stage's potentials: one sweep, 0 raised (5 cases). With the old function it fails (3 sweeps, 124 raised).
 - **Lean export `B78282`:** 304 778 437 vertices, 5 131 632 984 letters, 3 923 modules, 58 minutes, 18.2 GB at most; potentials after 17 sweeps. Samples are being compiled before a unit is proposed.
 
+### 2027-01-01, 05:35: small steps of growth are worth more; the bound from round 7 had begun from stale potentials
+
+- **One large step against two small ones** (53 660 windows, from the same table of 13.72 M rows and its point after 48 000 steps, 50 000 steps a round): 45 % at once gives 20 493 850 rows with 0.0000300 / 0.0000829, not closed (KKT 5.3e-5). 20 % gives 16 525 723 rows with 0.0000407 / 0.0000868, and 20 % more 19 413 784 rows, closed.
+  So the rows that a large step adds beyond the first 20 % are nearly worthless: later splits need the solution of the earlier ones. `GROW` of `296` and `306` is 0.25 now instead of 0.4 (`HOURS` of `296` 36 instead of 30, it had used 11.7 after round 6). Growth by 10 % a round is being tried.
+- **Where `296`'s splits lie** (round 7): the first 20 % of rows take 54 % of the separable mass, 50 % take 80 %, 109 % all.
+- **The bound from round 7 was slow because of an error of mine.** I had made its state from the file that is saved after a stretch of steps, before the look that settles h outside the working set. The integer step therefore began with rows violated by up to 0.021 (rises of 1 414 848 units; 2 units at the last bound),
+  and with only 3e-5 of room a step the waves of corrections needed hundreds of sweeps: at sweep 50, after 24 minutes, 7.4 million vertices were active. Ended at 05:27. `runs/session-scripts/g7settle.py` settled h on the card (16 sweeps, 5 minutes; 27 292 145 vertices had been off by more than 1e-3, by up to 0.05; largest violation on all rows
+  now 8.6e-5, 584 rows above 1e-5), and the integer step began again at 05:36. Units are not touched by this: their value step settles h.
+
