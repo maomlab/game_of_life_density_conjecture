@@ -6468,5 +6468,5 @@ Question: if the value of all windows follows the power law (11:43), what beside
 
 - 48 % fewer rows at the closing, against 7 to 19 % on 53 660 windows: the gain grows with the set here. Two things changed at once (the step and the length of the solves), and the criterion is the loop's, not an exact certificate. The new loop ends about where shrinking the old closed table ended (70.9 M).
 - **Unit `296`:** `GROW` 0.15 from its next job on (before 0.25). In round 7 (11 724 s) the iterations took 20 minutes, 0.25 s each; the rest went into the passes over all rows (about 18 minutes a stretch). So long solves add 30 to 40 minutes a round, and three rounds to 6.37e10 rows fit in the 20.5 h that are left.
-- Begun at 07:27: the same on 70 074 windows (`runs/session-scripts/u2small.sh`, `ladder/u2_step12`), from 186.3 M rows, with rows chosen for the card as in `296`. The old loop closed at 417.3 M.
+- Begun at 07:18: the same on 70 074 windows (`runs/session-scripts/u2small.sh`, `ladder/u2_step12`), from 186.3 M rows, with rows chosen for the card as in `296`. The old loop closed at 417.3 M.
 
