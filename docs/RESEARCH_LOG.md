@@ -6317,3 +6317,16 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - Forecasts of 11:43 for 3.72e10 rows, fitted before these two rounds: logarithm about 0.00050, power with a fixed exponent about 0.00059.
 - Slope as a power between tables: 0.53 from 4.8 to 23.0e9 rows, 1.04 from 23.0 to 29.2e9, 0.86 from 29.2 to 37.2e9. The last five tables alone do not separate the laws: logarithm 0 at 8.7e10 (7.0e10 without the last table), rms 1.2e-5; power -0.92, rms 7e-6.
 - For 0 at 8 to 10e10 rows: 540 to 680 GB at 6.8 bytes a row (measured on this unit), and vertex numbers wider than 31 bits on the card from about 5.5e10 rows on. Unit `306` (600 GB, in the queue) has the memory for about 8.5e10 rows; its row limit (5e10) is set by the 31 bits and is read when the job starts. The nodes of `gpu-rtx6000` have 1.5 TB. Plan: G.15.
+
+### 2026-12-31, 19:20: the export for unit 309 once more; vertex numbers of 32 bits (G.15)
+
+- **Export `B70074`, final:** 12 data shards, 761 block modules, the block writer gives the same bytes in the image that units use. Compiled here as samples: the main module, all 12 shards (26 to 96 s), block modules 401 and 5 (154 to 165 s, 8.5 to 8.9 GB of which 7.5 mapped), window module 9 (64 s),
+  tie modules 0 and 77, state modules 3 and 19 (55 s). Not compiled: the other 758 block modules, the final module.
+- **An error of mine, found by a sample:** I had exported with 2 048 states a theorem and written that unit `304` had the same. It had 512 (the default); 2 048 exceeds the kernel's recursion depth, with and without `Elab.async false`. Exported again with 512, the data shards and the main module came out the same.
+- **32-bit vertex numbers:** a target's sign bit said "first row of its vertex". `csrc/marked_wide.cu` builds the kernels of `marked_lists.cu` that large tables need with the flags as bits of their own (a word for 32 rows). The working problem numbers its vertices anew, so nothing else on the card changes; on the host
+  targets come back unsigned (`marked_graph.plain`). Used from 2^31 vertices on, or with `VID32=1`.
+- **Tests:** `tests/test_marked_wide.py` (8 cases: numbers raised by 0, 2^31 - 77, 2^31 + 12345 and 4.2e9 with the arrays addressed as if they began that much earlier, equal to the old kernels); with `VID32=1` the 14 tests of shortlists and choices and the 10 of row generation, 3 of these also with `NODST=1 SLIM=1`;
+  a whole choice of rows and the settling after it on the tables of 53 660 (1.24e6 vertices, 1.3e7 rows) and 70 074 windows (2.95e7, 4.17e8 rows): every number the same, 22 s against 28 s. Still to come: a table that has so many vertices.
+- **Unit `306`:** `MAXROWS` 8e10 (was 5e10), `LOG2CAP` 33 (2^32 slots take 3.2e9 vertices before pruning; 8e10 rows need about 3.0e9 after it at 26.3 rows a vertex).
+- **Exact stage of 78 282 windows on this node:** stopped at 19:04 after a save (second phase, 89 664 iterations, KKT 76); the bound for all windows from round 7 started at 19:18.
+

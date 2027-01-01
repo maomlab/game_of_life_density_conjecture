@@ -670,7 +670,7 @@ def lift_mu(deg, first, c, dst, im, up, fl, od, mu, steps=8):
     ok = e >= 0                                              # some copies have lost the row: no infinite path goes on there
     e, v, P = e[ok], v[ok], (m / out[osrc])[k[ok]]
     del k, b, ok, silent
-    to = dst[e] & 0x7FFFFFFF
+    to = MG.plain(dst[e])
     S = np.unique(np.concatenate([v, to]))                   # the vertices that count, by numbers of their own
     pi = np.where(im[S] >= 0, out[im[S]] / np.maximum(copies[im[S]], 1), 0.0)
     v, to = np.searchsorted(S, v), np.searchsorted(S, to)

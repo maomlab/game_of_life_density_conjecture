@@ -156,13 +156,17 @@ def build_pruned(T, wl, out, log2cap=26):
     r.check_returncode()
 
 
+def plain(d):
+    """targets without the sign bit, which may mark the first row of a vertex; those without a sign (Targets, from 2^31 vertices on they need all 32 bits) have no such mark"""
+    return d if d.dtype == np.uint32 else d & 0x7FFFFFFF
+
+
 class Targets:
     """stands for the array of the targets of all rows of a graph that has no .dst file (build with NODST=1): t[places] or t[a:b] works them out from the sources, the bytes of the rows and the table
     (csrc/marked_target.h), 1e8 a second on four cores.  1 byte a row is left of 5, in main memory and on the disk (2026-12-30, ROADMAP 4f)"""
-    dtype = np.dtype(np.int32)
-
     def __init__(self, out, key, deg, blk, c, first=None):
         import ctypes
+        self.dtype = np.dtype(np.uint32 if len(key) >= 1 << 31 or os.environ.get('VID32', '0') == '1' else np.int32)
         self.key, self.blk, self.c = (np.ascontiguousarray(a, dtype=t) for a, t in ((key, np.uint64), (blk, np.uint32), (c, np.uint8))) if not isinstance(c, np.memmap) else (key, blk, c)
         self.first = np.concatenate([[0], np.cumsum(deg, dtype=np.int64)]) if first is None else first
         self.lib, p = shared('marked_targets'), lambda a: ctypes.c_void_p(a.ctypes.data)
@@ -199,7 +203,7 @@ class Targets:
             v, by, out = np.ascontiguousarray(np.searchsorted(self.first, e, side='right') - 1), np.ascontiguousarray(pick(self.c, e)), np.empty(len(e), dtype=np.int32)
             miss = self.lib.targets_of(ctypes.byref(self.tg), i64(len(e)), self.p(v), self.p(by), self.p(out))
         assert miss == 0, f'{miss} rows lead to no vertex'
-        return out
+        return out.view(self.dtype)
 
 
 def small_tables():

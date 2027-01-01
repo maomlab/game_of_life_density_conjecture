@@ -174,9 +174,11 @@ class Short:
         return [np.concatenate([g[i] for g in got]) for i in range(3)]
 
 
-def list_library():
-    so, src = os.path.join(ML.ROOT, 'bin', 'libmarked_lists.so'), [os.path.join(ML.ROOT, 'csrc', f) for f in ('marked_lists.cu', 'marked_target.h')]
-    assert os.path.exists(so) and os.path.getmtime(so) >= max(map(os.path.getmtime, src)), 'hpc/tools/build_cuda.sh marked_lists'
+def list_library(wide=False):
+    """wide: with vertex numbers of 32 bits without a sign (csrc/marked_wide.cu)"""
+    name = 'marked_wide' if wide else 'marked_lists'
+    so, src = os.path.join(ML.ROOT, 'bin', f'lib{name}.so'), [os.path.join(ML.ROOT, 'csrc', f) for f in ('marked_lists.cu', 'marked_target.h')]
+    assert os.path.exists(so) and os.path.getmtime(so) >= max(map(os.path.getmtime, src)), 'hpc/tools/build_cuda.sh ' + name
     return ctypes.CDLL(so)
 
 
@@ -185,8 +187,9 @@ class Listed:
     the rows as with a Short, 12 bytes for each row that counts and none for the others, so for tables of which a shortlist has no room (7.45e9 rows, 3.0e8 vertices: the first rows of the vertices alone took
     half of it, 2026-12-30)"""
 
-    def __init__(self, F):
-        self.torch, self.dev, self.lib, self.parts, self.n, self.theta = F.torch, F.dev, list_library(), [], 0, 0.0
+    def __init__(self, F, wide=False):
+        self.torch, self.dev, self.lib, self.parts, self.n, self.theta = F.torch, F.dev, list_library(wide), [], 0, 0.0
+        self.number = np.uint32 if wide else np.int32       # of sources and targets on the host
 
     def upload(self):
         self.parts = [(e0, k, *(a.to(self.dev) for a in rest)) for e0, k, *rest in self.parts]
@@ -217,7 +220,7 @@ class Listed:
             n = int(self.trim(x, theta, alive, None, None, words))
             i = t.cat([((words[a:a + (1 << 20), None] >> bit & 1).ravel().nonzero().ravel() + 32 * a).int() for a in range(0, len(words), 1 << 20)]) if n else t.zeros(0, dtype=t.int32, device=self.dev)
             assert len(i) == n
-            got.append((x[1][i.cpu().long()].numpy().astype(np.int64) + x[0], x[2][i].cpu().numpy(), x[3][i].cpu().numpy()))
+            got.append((x[1][i.cpu().long()].numpy().astype(np.int64) + x[0], x[2][i].cpu().numpy().view(self.number), x[3][i].cpu().numpy().view(self.number)))
         return [np.concatenate([g[i] for g in got]) for i in range(3)]
 
 
@@ -302,8 +305,9 @@ class Full:
         self.K = int(np.fromfile(graph + '.tab', dtype=np.int32, count=1)[0])
         rd = lambda e, dt: np.fromfile(f'{graph}.{e}', dtype=dt)   # noqa: E731
         self.key, self.deg, self.blk = rd('key', np.uint64), rd('deg', np.uint16), rd('blk', np.uint32)
+        self.wide = self.nv >= 1 << 31 or E.get('VID32', '0') == '1'
         self.first = np.concatenate([[0], np.cumsum(self.deg, dtype=np.int64)])
-        assert self.first[-1] == self.N and (self.deg > 0).all()
+        assert self.first[-1] == self.N and (self.deg > 0).all() and self.nv < (1 << 32) - 1
         self.c, stored, self.graph = pinned(torch, self.N, torch.uint8), os.path.exists(graph + '.dst'), graph
         self.dst = pinned(torch, self.N, torch.int32) if stored else None
         for t, e in ((self.c, 'c'), (self.dst, 'dst'))[:1 + stored]:
@@ -312,6 +316,7 @@ class Full:
                 while o < len(b):
                     o += f.readinto(b[o:o + (1 << 30)])
         if stored:
+            assert self.nv < 1 << 31
             self.dst.numpy()[self.first[:-1]] |= np.int32(-(1 << 31))
         else:                                                # 1 byte a row in main memory; the targets are worked out where they are needed (csrc/marked_target.h)
             self.lazy = MG.Targets(graph, self.key, self.deg, self.blk, self.c.numpy(), self.first)
@@ -319,19 +324,22 @@ class Full:
         say(f'{self.nv} vertices, {self.N} rows in main memory, {len(self.pieces)} pieces' + ('' if stored else '; targets are worked out'))
 
     lazy = tg = None
+    wide = False                                             # the passes of slim_choose and slim_settled with vertex numbers of 32 bits without a sign (2026-12-31); those of the other methods have 31
 
     def targets(self, e=None):
         """the targets of the rows e on the host; without e: something that gives them when it is indexed"""
         d = self.lazy if self.dst is None else self.dst.numpy()
-        return d if e is None else d[e] & 0x7FFFFFFF
+        return d if e is None else MG.plain(d[e])
 
-    def rows_of(self, q, ks=None, bs=None):
-        """bytes and targets of a piece on the card; ks, bs: keys and blocks of its sources there"""
+    def rows_of(self, q, ks=None, bs=None, wide=False):
+        """bytes and targets of a piece on the card; ks, bs: keys and blocks of its sources there.  The sign bit of a target says that its row is the first of a vertex; wide: no such marks (flags() has them)"""
+        assert wide or self.nv < 1 << 31, 'vertex numbers have 31 bits here'
         t, dev, p = self.torch, self.dev, lambda a: ctypes.c_void_p(a.data_ptr())      # noqa: E731
         v, w, e0, e1, _ = q
         c = self.c[e0:e1].to(dev, non_blocking=True)
         if self.dst is not None:
-            return c, self.dst[e0:e1].to(dev, non_blocking=True)
+            d = self.dst[e0:e1].to(dev, non_blocking=True)
+            return c, d & 0x7FFFFFFF if wide else d
         if self.tg is None:                                  # 4 bytes a vertex, 384 a state
             z, low = self.lazy, t.empty(self.nv, dtype=t.int32, device=dev)
             for a in range(0, self.nv, 1 << 26):
@@ -341,10 +349,18 @@ class Full:
             ks, bs = t.as_tensor(self.key[v:w].view(np.int64), device=dev), t.as_tensor(self.blk[v:w].view(np.int32), device=dev)
         deg = t.as_tensor(self.deg[v:w].astype(np.int32), device=dev)
         d, miss = t.repeat_interleave(deg, output_size=e1 - e0).int(), t.zeros(1, dtype=t.int32, device=dev)
-        d[t.cumsum(deg, 0) - deg] |= -(1 << 31)
+        if not wide:
+            d[t.cumsum(deg, 0) - deg] |= -(1 << 31)
         T = self.lazy.Tg(p(ks), p(bs), *map(p, self.tg))
-        assert list_library().targets_fill(ctypes.byref(T), ctypes.c_int64(e1 - e0), p(c), p(d), p(miss)) == 0 and int(miss) == 0, 'a row leads to no vertex'
+        assert list_library(wide).targets_fill(ctypes.byref(T), ctypes.c_int64(e1 - e0), p(c), p(d), p(miss)) == 0 and int(miss) == 0, 'a row leads to no vertex'
         return c, d
+
+    def flags(self, q):
+        """a bit for every row of a piece that is the first of its vertex, by words of 32, on the card"""
+        t, (v, w, e0, e1, _) = self.torch, q
+        at = t.as_tensor(self.first[v:w] - e0, device=self.dev)
+        words = t.zeros((e1 - e0 + 31) // 32, dtype=t.int32, device=self.dev)
+        return words.index_add_(0, at >> 5, t.ones(1, dtype=t.int32, device=self.dev) << (at & 31).int())      # different bits, so the sum is the union
 
     def finish(self, piece):
         """the pieces and the small tables, once the rows are there"""
@@ -354,7 +370,7 @@ class Full:
         while v < self.nv:
             w = int(np.searchsorted(self.first, self.first[v] + piece, side='right')) - 1
             e0, e1 = int(self.first[v]), int(self.first[w])
-            self.pieces.append((v, w, e0, e1, (np.searchsorted(self.first[v:w] - e0, np.arange(0, e1 - e0, FL.TILE)) - 1 + v).astype(np.int32)))
+            self.pieces.append((v, w, e0, e1, (np.searchsorted(self.first[v:w] - e0, np.arange(0, e1 - e0, FL.TILE)) - 1 + v).astype(np.uint32).view(np.int32)))
             v = w
         TOP, BOT = S._topbot()
         t_ = lambda x, dt: torch.as_tensor(np.asarray(x), device=dev).to(dt)   # noqa: E731
@@ -536,8 +552,8 @@ class Full:
             if each is not None:
                 each(q, out, c, d)
 
-    def through(self):
-        """the pieces on the card, one after the other: (piece, what a kernel reads of it, letters, targets)"""
+    def through(self, wide=False):
+        """the pieces on the card, one after the other: (piece, what a kernel reads of it, letters, targets); wide: for the kernels of list_library(True)"""
         t = self.torch
         slices = self.kd is None and (self.nv > 4e8 if self.slices is None else self.slices)
         if not slices:
@@ -547,14 +563,15 @@ class Full:
             v, w, e0, e1, vt = q
             vt, kd, pd = t.as_tensor(vt, device=self.dev), p(self.kd), p(self.pd)
             if not slices:
-                c, d = self.rows_of(q)
+                c, d = self.rows_of(q, wide=wide)
             if slices:                                       # a row reads key and block of its source only: those of the piece, addressed as if the array began at vertex 0
                 ks, bs = t.as_tensor(self.key[v:w].view(np.int64), device=self.dev), t.as_tensor(self.blk[v:w].view(np.int32), device=self.dev)
-                c, d = self.rows_of(q, ks, bs)
+                c, d = self.rows_of(q, ks, bs, wide)
                 if self.alive is not None:                   # after the targets: they read whether a vertex may wait
                     bs[~self.alive[v:w].to(self.dev)] = NB >> 3
                 kd, pd = ctypes.c_void_p(ks.data_ptr() - 8 * v), ctypes.c_void_p(bs.data_ptr() - 4 * v)
             rows = ML.Rows(self.nv, e1 - e0, kd, p(c), p(d), p(vt), p(self.top), p(self.tb), None, None, None, None, p(self.own), pd, NB + 8, int(FOUR < 0))
+            rows.first = self.flags(q) if wide else None
             yield q, rows, c, d
 
     def pick(self, h, P, G, theta, up=None, alive=None, marks=None, count=False, take=False):
@@ -794,13 +811,14 @@ class Full:
     def slim_pass(self, mode, point, rows, how, *arrays):
         H, unit, P, G = point
         p, d = lambda a: a if isinstance(a, ctypes.c_void_p) else ctypes.c_void_p(a.data_ptr() if a is not None else None), ctypes.c_double      # noqa: E731
-        assert list_library().slim_pass(mode, ctypes.byref(rows), ctypes.byref(how), ctypes.c_float(STAYS), p(H), d(unit), p(P), p(G), *map(p, arrays)) == 0
+        flags = () if rows.first is None else (rows.first,)
+        assert list_library(bool(flags)).slim_pass(mode, ctypes.byref(rows), ctypes.byref(how), ctypes.c_float(STAYS), p(H), d(unit), p(P), p(G), *map(p, arrays + flags)) == 0
 
     def slim_rises(self, point, count=False):
         """a pass over all rows: (piece, what h rises by at its vertices) one after the other; count: a list that gets the largest residual and the counts over all rows at the end"""
         t, dev, none = self.torch, self.dev, ctypes.c_void_p(None)
         cuts, hist, tops = t.tensor(self.CUTS, dtype=t.float32, device=dev), t.zeros(len(self.CUTS), dtype=t.int64, device=dev), []
-        for q, rows, c, d in self.through():
+        for q, rows, c, d in self.through(self.wide):
             up, top = t.zeros(q[1] - q[0], dtype=t.float32, device=dev), t.full(((len(d) + FL.TILE - 1) // FL.TILE,), -1e30, dtype=t.float32, device=dev) if count is not False else None
             how = Near(0, none, none, none, ctypes.c_void_p(cuts.data_ptr()), len(self.CUTS) if count is not False else 0)
             self.slim_pass(0, point, rows, how, ctypes.c_void_p(up.data_ptr() - 4 * q[0]), none, none, none, hist if count is not False else none, top)
@@ -841,12 +859,12 @@ class Full:
     def slim_listed(self, point, theta, tol=1e-6):
         """Full.listed: (the rows, largest residual and counts over all rows, largest rise, vertices still rising)"""
         t, dev, none = self.torch, self.dev, ctypes.c_void_p(None)
-        S, U, alive, left, i, said, rise = Listed(self), t.empty(self.nv, dtype=t.float32), t.ones(self.nv, dtype=t.bool, device=dev), self.nv, 0, [], [0.0, 0]
+        S, U, alive, left, i, said, rise = Listed(self, self.wide), t.empty(self.nv, dtype=t.float32), t.ones(self.nv, dtype=t.bool, device=dev), self.nv, 0, [], [0.0, 0]
         at = lambda a, v: ctypes.c_void_p(a.data_ptr() - a.element_size() * v)      # noqa: E731
         near = lambda q: Near(theta, none, ctypes.c_void_p(also.data_ptr()) if also is not None else none, ctypes.c_void_p(alive.data_ptr()), none, 0)      # noqa: E731
         while True:
             inn, n = t.zeros_like(alive), 0
-            for q, rows, c, d, *up in ((q, rows, None, d, up) for q, rows, d, up in self.slim_rises(point, said)) if i == 0 else self.through():
+            for q, rows, c, d, *up in ((q, rows, None, d, up) for q, rows, d, up in self.slim_rises(point, said)) if i == 0 else self.through(self.wide):
                 v, w, e0, e1, _ = q
                 if i == 0:
                     U[v:w] = up[0].cpu()
@@ -866,7 +884,7 @@ class Full:
                 theta *= min(0.95, max(0.7, 0.97 * self.room_for_lists() / n))      # as if their number went with theta (0.7 at once left 565 M rows on 1.3e10, with room for 970 M)
         H, unit, P, G = point
         p = lambda a: ctypes.c_void_p(a.data_ptr())          # noqa: E731
-        for q, rows, c, d in self.through():
+        for q, rows, c, d in self.through(self.wide):
             v, w, e0, e1, _ = q
             up, also = U[v:w].to(dev), self.also[e0:e1].to(dev, non_blocking=True) if self.also is not None else None
             out, tiles = t.zeros(w - v, dtype=t.bool, device=dev), t.zeros((len(d) + FL.TILE - 1) // FL.TILE, dtype=t.int32, device=dev)
@@ -875,7 +893,7 @@ class Full:
             k, x, y, sl = (t.empty(int(pos[-1]), dtype=a, device=dev) for a in (t.int32, t.int32, t.int32, t.float32))
             pos -= tiles
             how = near(q)
-            assert S.lib.slim_take(ctypes.byref(rows), ctypes.byref(how), ctypes.c_float(STAYS), p(H), ctypes.c_double(unit), p(P), p(G), at(up, v), p(pos), p(k), p(x), p(y), p(sl)) == 0
+            assert S.lib.slim_take(ctypes.byref(rows), ctypes.byref(how), ctypes.c_float(STAYS), p(H), ctypes.c_double(unit), p(P), p(G), at(up, v), p(pos), p(k), p(x), p(y), p(sl), *([p(rows.first)] if self.wide else [])) == 0
             S.parts.append((e0, *(a.cpu() for a in (k, x, y, sl))))
             S.n += len(k)
         S.theta, S.passes = theta, i + 1

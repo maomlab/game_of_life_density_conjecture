@@ -1,7 +1,7 @@
 {
  "id": "marked-grow-all-big",
  "kind": "strip-coupled-eta",
- "why": "(2026-12-30, ROADMAP G.13) The growth loop on ALL 94592 windows beyond what unit 296 can hold: a 96 GB card (RTX PRO 6000 Blackwell) and 600 GB of memory, up to 2.5e10 rows. Forecast for 0 on all windows: 1 to 2.5e10 rows from the table of round 35, 4e10 to 1e11 from the ladder (ROADMAP 4c), so this may end above 0 too. AFTER: it begins with the newest round of unit 296 (its files are copied), or with round 35 itself if that unit has solved nothing yet; if 296 has reached 0 it only makes the certificate. Unit 302 shows what a full card does: at 4.9e9 rows on 16 GB the value is 0 to 1e-4 and does not settle, because the nearly tight rows no longer fit. Limits of the formats: 2^31 vertices for the solver (about 3.7e10 rows at 17.6 rows a vertex), 2^32 for the independent check. Not run before: tables above 4.9e9 rows, this card on a large table (unit 305 tests it on a small one). Main memory: 17 bytes a row in the loop, about 16 in the check. A job that is cut off goes on where it was. No claim of 0 is made. (2026-12-31: limit raised to 4e10 rows; tighter layout on the card.)",
+ "why": "(2026-12-30, ROADMAP G.13) The growth loop on ALL 94592 windows beyond what unit 296 can hold: a 96 GB card (RTX PRO 6000 Blackwell) and 600 GB of memory, up to 2.5e10 rows. Forecast for 0 on all windows: 1 to 2.5e10 rows from the table of round 35, 4e10 to 1e11 from the ladder (ROADMAP 4c), so this may end above 0 too. AFTER: it begins with the newest round of unit 296 (its files are copied), or with round 35 itself if that unit has solved nothing yet; if 296 has reached 0 it only makes the certificate. Unit 302 shows what a full card does: at 4.9e9 rows on 16 GB the value is 0 to 1e-4 and does not settle, because the nearly tight rows no longer fit. Limits of the formats: 2^31 vertices for the solver (about 3.7e10 rows at 17.6 rows a vertex), 2^32 for the independent check. Not run before: tables above 4.9e9 rows, this card on a large table (unit 305 tests it on a small one). Main memory: 17 bytes a row in the loop, about 16 in the check. A job that is cut off goes on where it was. No claim of 0 is made. (2026-12-31: limit raised to 4e10 rows; tighter layout on the card.) (2026-12-31, evening: vertices have 32 bits in the solver (ROADMAP G.15), so the limit is now the memory: 8e10 rows, 544 GB at the 6.8 bytes a row measured on unit 296, about 3.0e9 vertices.)",
  "params": {
   "jobs": [
    {
@@ -15,7 +15,7 @@
      "all"
     ],
     "env": {
-     "LOG2CAP": "32",
+     "LOG2CAP": "33",
      "OMP_NUM_THREADS": "16",
      "TIME_WIDTH": "-5",
      "TOL": "1e-5",
@@ -23,7 +23,7 @@
      "GROW": "0.4",
      "OMEGA_MIN": "1e-6",
      "LOG_EVERY": "300",
-     "MAXROWS": "5e10",
+     "MAXROWS": "8e10",
      "ETA_STOP": "5e-5",
      "BOUND": "0.0018",
      "CHECK_LOG2CAP": "33",

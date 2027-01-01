@@ -6,10 +6,23 @@
    slim_pass, slim_take:  the passes over all rows with h as 32-bit numbers in units of `s`, and all that belongs to the sources only (up, out) for the vertices of the piece alone: 10 bytes of the card a
                 vertex instead of 19 (h 4, q of the targets 4, two masks), so 1e9 vertices fit on 16 GB
    targets_fill:  the targets of a piece of the rows (csrc/marked_target.h).  dst comes in with the source of every row, counted from the first of `key`, and the sign bit at the first row of a vertex
-   build: hpc/tools/build_cuda.sh marked_lists */
+   build: hpc/tools/build_cuda.sh marked_lists
+   WIDE (csrc/marked_wide.cu, 2026-12-31; ROADMAP G.15): vertices have 32 bits without a sign, for tables with 2^31 of them or more.  The sign bit of a target then belongs to its number, and the flags "first row
+                of its vertex" come as bits of their own, fst, a word for 32 rows.  Only slim_pass, slim_take, list_trim and targets_fill are built so: the others are for smaller tables */
 #include "marked_near.cu"
 #include "marked_target.h"
 
+#ifdef WIDE
+typedef uint32_t vid;
+#define FST , const uint32_t *fst
+#define FST_ARG , fst
+#else
+typedef int vid;
+#define FST
+#define FST_ARG
+#endif
+
+#ifndef WIDE
 template <bool TAKE>
 __global__ void lnear(Rows d, Near n, float stays, const double *__restrict__ h, const double *__restrict__ P, const double *__restrict__ G, uint8_t *__restrict__ out, uint8_t *__restrict__ inn,
                       int32_t *__restrict__ tiles, const int64_t *__restrict__ at, int32_t *__restrict__ k, int32_t *__restrict__ x, int32_t *__restrict__ y, float *__restrict__ sl) {
@@ -45,6 +58,8 @@ __global__ void lnear(Rows d, Near n, float stays, const double *__restrict__ h,
     if (!TAKE && lane == 0) tiles[tile] = found;
 }
 
+#endif
+
 /* words: null, or a bit for every row that is in */
 __global__ void trim(int64_t n, const int32_t *__restrict__ x, const int32_t *__restrict__ y, const float *__restrict__ sl, float theta, const uint8_t *__restrict__ alive, uint8_t *__restrict__ out,
                      uint8_t *__restrict__ inn, uint32_t *__restrict__ words, unsigned long long *__restrict__ count) {
@@ -53,10 +68,10 @@ __global__ void trim(int64_t n, const int32_t *__restrict__ x, const int32_t *__
     int found = 0;
     for (int64_t w = w0; w * 32 < n; w += (int64_t)gridDim.x * (blockDim.x >> 5)) {
         const int64_t e = w * 32 + lane;
-        const bool ok = e < n && sl[e] < theta && alive[x[e]] && alive[y[e]];
+        const bool ok = e < n && sl[e] < theta && alive[(vid)x[e]] && alive[(vid)y[e]];
         const unsigned b = __ballot_sync(0xffffffffu, ok);
         if (words) { if (lane == 0) words[w] = b; }
-        else if (ok) { if (!out[x[e]]) out[x[e]] = 1; if (!inn[y[e]]) inn[y[e]] = 1; }
+        else if (ok) { const vid a = (vid)x[e], b2 = (vid)y[e]; if (!out[a]) out[a] = 1; if (!inn[b2]) inn[b2] = 1; }
         found += __popc(b);
     }
     if (lane == 0) atomicAdd(count, (unsigned long long)found);
@@ -65,9 +80,15 @@ __global__ void trim(int64_t n, const int32_t *__restrict__ x, const int32_t *__
 __global__ void fill(Tg t, int64_t n, const uint8_t *__restrict__ by, int32_t *__restrict__ dst, unsigned *__restrict__ missing) {
     int lost = 0;
     for (int64_t e = (int64_t)blockIdx.x * blockDim.x + threadIdx.x; e < n; e += (int64_t)gridDim.x * blockDim.x) {
+#ifdef WIDE
+        const uint32_t v = (uint32_t)dst[e];
+        const int64_t x = tg_target(t, t.key[v], t.blk[v], by[e]);
+        if (x < 0) lost = 1; else dst[e] = (int32_t)(uint32_t)x;
+#else
         const int32_t s = dst[e], v = s & 0x7fffffff;
         const int64_t x = tg_target(t, t.key[v], t.blk[v], by[e]);
         if (x < 0) lost = 1; else dst[e] = (int32_t)x | (s & (int32_t)0x80000000);
+#endif
     }
     if (lost) atomicAdd(missing, 1);
 }
@@ -75,7 +96,7 @@ __global__ void fill(Tg t, int64_t n, const uint8_t *__restrict__ by, int32_t *_
 struct Fixed { const int32_t *h; double s; };
 
 /* as residual() in csrc/marked_near.cu */
-__device__ __forceinline__ double residual(const Rows &d, int v, int t, unsigned cf, const Fixed h, const double *__restrict__ P, const double *__restrict__ G) {
+__device__ __forceinline__ double residual(const Rows &d, vid v, vid t, unsigned cf, const Fixed h, const double *__restrict__ P, const double *__restrict__ G) {
     const int c = cf & 63;
     const uint64_t key = d.key[v];
     const int ab = (int)(key >> 50);
@@ -98,11 +119,12 @@ __device__ __forceinline__ double residual(const Rows &d, int v, int t, unsigned
 template <int MODE>
 __global__ void slim(Rows d, Near n, float stays, Fixed h, const double *__restrict__ P, const double *__restrict__ G, float *__restrict__ up, uint8_t *__restrict__ out, uint8_t *__restrict__ inn,
                      int32_t *__restrict__ tiles, int64_t *__restrict__ hist, float *__restrict__ tops, const int64_t *__restrict__ at, int32_t *__restrict__ k, int32_t *__restrict__ x, int32_t *__restrict__ y,
-                     float *__restrict__ sl) {
+                     float *__restrict__ sl FST) {
     const int lane = threadIdx.x & 31;
     const int64_t tile = (int64_t)blockIdx.x * 2 + (threadIdx.x >> 5), e0 = tile * TILE;
     if (e0 >= d.ne) return;
-    int vb = d.vt[tile], found = 0;
+    vid vb = (vid)d.vt[tile];
+    int found = 0;
     int64_t o = MODE == 2 ? at[tile] : 0;
     float most = -1e30f;
     int above[16] = {0};
@@ -110,9 +132,14 @@ __global__ void slim(Rows d, Near n, float stays, Fixed h, const double *__restr
         if (e0 + g * 32 >= d.ne) break;
         const int64_t e = e0 + g * 32 + lane;
         const bool on = e < d.ne;
-        const int tf = on ? d.dst[e] : 0;
+#ifdef WIDE
+        const vid t = on ? (vid)d.dst[e] : 0;
+        const unsigned fl = fst[(e0 >> 5) + g];
+#else
+        const int tf = on ? d.dst[e] : 0, t = tf & 0x7fffffff;
         const unsigned fl = __ballot_sync(0xffffffffu, tf < 0);
-        const int v = vb + __popc(fl & (0xffffffffu >> (31 - lane))), t = tf & 0x7fffffff;
+#endif
+        const vid v = vb + __popc(fl & (0xffffffffu >> (31 - lane)));
         vb += __popc(fl);
         if (MODE == 0) {
             const float r = on ? (float)residual(d, v, t, d.c[e], h, P, G) : -1e30f;
@@ -132,7 +159,7 @@ __global__ void slim(Rows d, Near n, float stays, Fixed h, const double *__restr
         const bool ok = s < n.theta;
         const unsigned b = __ballot_sync(0xffffffffu, ok);
         if (MODE == 2) {
-            if (ok) { const int64_t i = o + __popc(b & ((1u << lane) - 1)); k[i] = (int32_t)e; x[i] = v; y[i] = t; sl[i] = s; }
+            if (ok) { const int64_t i = o + __popc(b & ((1u << lane) - 1)); k[i] = (int32_t)e; x[i] = (int32_t)v; y[i] = (int32_t)t; sl[i] = s; }
             o += __popc(b);
         } else {
             if (ok) { if (!out[v]) out[v] = 1; if (!inn[t]) inn[t] = 1; }
@@ -147,18 +174,19 @@ __global__ void slim(Rows d, Near n, float stays, Fixed h, const double *__restr
 }
 
 extern "C" {
-int slim_pass(int mode, const Rows *d, const Near *n, float stays, const int32_t *h, double s, const double *P, const double *G, float *up, uint8_t *out, uint8_t *inn, int32_t *tiles, int64_t *hist, float *tops) {
+int slim_pass(int mode, const Rows *d, const Near *n, float stays, const int32_t *h, double s, const double *P, const double *G, float *up, uint8_t *out, uint8_t *inn, int32_t *tiles, int64_t *hist, float *tops FST) {
     const int blocks = (int)((d->ne + 2 * TILE - 1) / (2 * TILE)); const Fixed f = {h, s};
     if (n->ncuts > 16) return -1;
-    if (mode == 0) slim<0><<<blocks, 64>>>(*d, *n, stays, f, P, G, up, out, inn, tiles, hist, tops, nullptr, nullptr, nullptr, nullptr, nullptr);
-    else slim<1><<<blocks, 64>>>(*d, *n, stays, f, P, G, up, out, inn, tiles, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr);
+    if (mode == 0) slim<0><<<blocks, 64>>>(*d, *n, stays, f, P, G, up, out, inn, tiles, hist, tops, nullptr, nullptr, nullptr, nullptr, nullptr FST_ARG);
+    else slim<1><<<blocks, 64>>>(*d, *n, stays, f, P, G, up, out, inn, tiles, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr FST_ARG);
     return fail(cudaGetLastError());
 }
-int slim_take(const Rows *d, const Near *n, float stays, const int32_t *h, double s, const double *P, const double *G, float *up, const int64_t *at, int32_t *k, int32_t *x, int32_t *y, float *sl) {
+int slim_take(const Rows *d, const Near *n, float stays, const int32_t *h, double s, const double *P, const double *G, float *up, const int64_t *at, int32_t *k, int32_t *x, int32_t *y, float *sl FST) {
     const Fixed f = {h, s};
-    slim<2><<<(int)((d->ne + 2 * TILE - 1) / (2 * TILE)), 64>>>(*d, *n, stays, f, P, G, up, nullptr, nullptr, nullptr, nullptr, nullptr, at, k, x, y, sl);
+    slim<2><<<(int)((d->ne + 2 * TILE - 1) / (2 * TILE)), 64>>>(*d, *n, stays, f, P, G, up, nullptr, nullptr, nullptr, nullptr, nullptr, at, k, x, y, sl FST_ARG);
     return fail(cudaGetLastError());
 }
+#ifndef WIDE
 int list_near(const Rows *d, const Near *n, float stays, const double *h, const double *P, const double *G, uint8_t *out, uint8_t *inn, int32_t *tiles) {
     lnear<false><<<(int)((d->ne + 2 * TILE - 1) / (2 * TILE)), 64>>>(*d, *n, stays, h, P, G, out, inn, tiles, nullptr, nullptr, nullptr, nullptr, nullptr);
     return fail(cudaGetLastError());
@@ -167,6 +195,7 @@ int list_take(const Rows *d, const Near *n, float stays, const double *h, const 
     lnear<true><<<(int)((d->ne + 2 * TILE - 1) / (2 * TILE)), 64>>>(*d, *n, stays, h, P, G, nullptr, nullptr, nullptr, at, k, x, y, sl);
     return fail(cudaGetLastError());
 }
+#endif
 int list_trim(int64_t n, const int32_t *x, const int32_t *y, const float *sl, float theta, const uint8_t *alive, uint8_t *out, uint8_t *inn, uint32_t *words, int64_t *count) {
     trim<<<(int)min((n + 255) / 256, (int64_t)16384), 256>>>(n, x, y, sl, theta, alive, out, inn, words, (unsigned long long *)count);
     return fail(cudaGetLastError());

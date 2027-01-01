@@ -198,8 +198,8 @@ def carry(od, Z, ed, phi, at):
     ue, i = np.unique(e[~gone], return_inverse=True)
     mu = np.bincount(i.ravel(), m[~gone], len(ue))
     s = np.searchsorted(first, e[~gone], side='right') - 1
-    net = np.bincount(s, m[~gone], len(h)) - np.bincount(MG.pick(ed['dst'], ue)[i.ravel()] & 0x7FFFFFFF, m[~gone], len(h))
-    n0 = np.bincount(src, m, len(im)) - np.bincount(MG.pick(od['dst'], r) & 0x7FFFFFFF, m, len(im))
+    net = np.bincount(s, m[~gone], len(h)) - np.bincount(MG.plain(MG.pick(ed['dst'], ue))[i.ravel()], m[~gone], len(h))
+    n0 = np.bincount(src, m, len(im)) - np.bincount(MG.plain(MG.pick(od['dst'], r)), m, len(im))
     say(f'multipliers: {m.sum():.6f} on {len(r)} rows -> {mu.sum():.6f} on {int((mu > 0).sum())}, {int(gone.sum())} without an image; largest imbalance at a vertex {np.abs(net).max():.1e} '
         f'(before {np.abs(n0).max():.1e}), in all {np.abs(net).sum():.1e} ({np.abs(n0).sum():.1e}); {int(lost.sum())} vertices are new')
     return dict(h=h, key=ed['key'], phi=phi, mu_at=ue, mu_val=mu.astype(np.float32), **{f: Z[f] for f in Z.files if f not in ('h', 'key', 'phi', 'mu', 'mu_at', 'mu_val')})
@@ -240,7 +240,7 @@ def sparse(od, Z, T, phi, at, new, wl):
         os.remove(new + '.map.key')
     os.symlink(os.path.basename(new) + '.key', new + '.map.key')
     say(f'rows {len(od["c"])} -> about {rows} ({100 * rows / len(od["c"]) - 100:+.1f} %), vertices {len(im)} -> {n}; made: the {len(row)} rows with a multiplier')
-    d, d0 = MG.view(new)['dst'][:], MG.pick(od['dst'], r) & 0x7FFFFFFF
+    d, d0 = MG.view(new)['dst'][:], MG.plain(MG.pick(od['dst'], r))
     net, n0 = np.bincount(row >> 8, mu, n) - np.bincount(d, mu, n), np.bincount(src, m, len(im)) - np.bincount(d0, m, len(im))
     say(f'multipliers: {m.sum():.6f} on {len(r)} rows -> {mu.sum():.6f} on {len(row)}; largest imbalance at a vertex {np.abs(net).max():.1e} (before {np.abs(n0).max():.1e}), in all {np.abs(net).sum():.1e} ({np.abs(n0).sum():.1e})')
     return dict(h=h, key=key, phi=phi, mu_at=np.arange(len(row)), mu_val=mu.astype(np.float32), **{f: Z[f] for f in Z.files if f not in ('h', 'key', 'phi', 'mu', 'mu_at', 'mu_val')})
