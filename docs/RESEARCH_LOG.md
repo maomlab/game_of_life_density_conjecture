@@ -6457,3 +6457,16 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - **For the large units:** `306` has 60 h for the way from about 6.5e10 to 1e11 rows, so it takes steps of 12 % (`GROW` 0.25 before). `296` stays at 25 %: 15.5 of its 36 h are spent, a round takes 3 to 4 h with short solves, and its limit of 6.5e10 rows is two such steps away.
 - Begun: 61 871 windows from 55.9 M rows with steps of 12 % and 30 000 iterations (`runs/session-scripts/c1small.sh`). With steps of 30 % and 8 000 iterations that loop read 0.0000014 / 0.0000126 at 120.9 M rows and closed at 135.8 M. Does the gain hold on a larger set?
 
+### 2027-01-01, 07:17: 61 871 windows close at 70.6 million rows instead of 135.8
+
+| 61 871 windows, same start (55.9 M rows) | old loop: 30 % a round, 8 000 iterations | 12 % a round, 30 000 iterations |
+|---|---|---|
+| round 1 | 69 175 944: 0.0005960 / 0.0014452 | 58 638 912: 0.0005732 / 0.0008480 |
+| round 2 | 79 031 141: 0.0000170 / 0.0006555 | 63 852 595: 0.0001138 / 0.0003689 |
+| round 3 | 97 313 912: -0.0002313 / 0.0001948 | **70 634 832: 0.0000001 / -0.0000008, closed** (KKT 6.2e-6, worst violation 1.8e-4) |
+| rounds 4 to 6 | 120 869 787, 103 204 127, 135 827 627: closed | |
+
+- 48 % fewer rows at the closing, against 7 to 19 % on 53 660 windows: the gain grows with the set here. Two things changed at once (the step and the length of the solves), and the criterion is the loop's, not an exact certificate. The new loop ends about where shrinking the old closed table ended (70.9 M).
+- **Unit `296`:** `GROW` 0.15 from its next job on (before 0.25). In round 7 (11 724 s) the iterations took 20 minutes, 0.25 s each; the rest went into the passes over all rows (about 18 minutes a stretch). So long solves add 30 to 40 minutes a round, and three rounds to 6.37e10 rows fit in the 20.5 h that are left.
+- Begun at 07:27: the same on 70 074 windows (`runs/session-scripts/u2small.sh`, `ladder/u2_step12`), from 186.3 M rows, with rows chosen for the card as in `296`. The old loop closed at 417.3 M.
+
