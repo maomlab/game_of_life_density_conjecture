@@ -85,7 +85,11 @@ def main(D, sector, table, rounds):
             if not os.path.exists(f'{D}/p{r - 1}m.npz'):
                 for f in glob.glob(f'{g0}m*'):
                     os.remove(f)
-                run([f'{HERE}/marked_coarsen.py', g0, p0, sector, g0 + 'm', f'{D}/p{r - 1}m.npz'], dict(PRICE=repr(price(D, r)), MOST=E.get('MOST', '0.1'), LOG2CAP=str(cap)), 'pass|->')
+                free, swap = {}, float(E.get('SWAP', '0'))   # at the limit: so many rows go that a split can add this share again (without it the loop ends there)
+                if swap > 0:
+                    n = int(np.fromfile(g0 + '.meta', dtype=np.int64)[1])
+                    free = dict(FREE=repr(round(max(0.0, 1 - 0.98 * most / (n * (1 + swap))), 4)))
+                run([f'{HERE}/marked_coarsen.py', g0, p0, sector, g0 + 'm', f'{D}/p{r - 1}m.npz'], dict(PRICE=repr(price(D, r)), MOST=E.get('MOST', '0.1'), LOG2CAP=str(cap), **free), 'pass|->|must go')
             g0, p0 = g0 + 'm', f'{D}/p{r - 1}m.npz'
         if not os.path.exists(g + '.table.npz'):
             if r:

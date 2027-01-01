@@ -210,3 +210,50 @@ def test_a_finished_run_can_go_on_growing(tmp_path, monkeypatch):
     assert sorted(os.listdir(d)) == sorted(['g10.key', 'g10.last', 'p9.npz', 'p10.npz', 'log.txt', 'ended10'])
     assert sorted(os.listdir(d / 'ended10')) == sorted(names + ['on.point.npz', 'last', 'spent'])
     assert all((d / 'ended10' / f).read_text() == f for f in names)
+
+
+@pytest.mark.parametrize('swap', [0.0, 0.15])
+def test_room_for_a_split_at_the_limit(tmp_path, monkeypatch, swap):
+    """at the limit of the rows merging at the usual price frees almost nothing: the loop ends there, or with SWAP asks for so much that the next split can add this share"""
+    import marked_loop as ML
+    D, rows, asked, grown = str(tmp_path / 'loop'), [1000], [], []
+    os.makedirs(D)
+
+    def build(T, wl, g, cap):
+        np.array([1, rows[0]], dtype=np.int64).tofile(g + '.meta')
+
+    class Done:
+        returncode = 0
+
+    def run(cmd, **kw):
+        if cmd[1].endswith('marked_coarsen.py'):
+            free = max(0.005, float(kw['env'].get('FREE', '0')))
+            asked.append(free)
+            rows[0] = int(rows[0] * (1 - free))
+            np.array([1, rows[0]], dtype=np.int64).tofile(cmd[5] + '.meta')
+            np.savez(cmd[6], eta=0.01, dual=0.01)
+        elif cmd[1].endswith('marked_split.py'):
+            grown.append(float(cmd[6]))
+            rows[0] = int(rows[0] * (1 + grown[-1]))
+            np.savez(cmd[5], tab=np.zeros((2, 64)))
+        else:
+            np.savez(cmd[3], eta=0.01, dual=0.01)
+            kw['stdout'].write('eta = 0.01 (dual 0.01)\n')
+        return Done()
+    monkeypatch.setattr(ML.MG, 'window_bits', lambda s: None)
+    monkeypatch.setattr(ML.MG, 'build', build)
+    monkeypatch.setattr(ML.subprocess, 'run', run)
+    for k in ('PRUNE', 'GPU_LOCK', 'MERGE_MOST'):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv('MAXROWS', '1010')
+    monkeypatch.setenv('MERGE', '0.25')
+    monkeypatch.setenv('GROW', '0.4')
+    monkeypatch.setenv('SWAP', str(swap))
+    table = str(tmp_path / 'table.npz')
+    np.savez(table, tab=np.zeros((2, 64)))
+    last = ML.main(D, 'all', table, 5)
+    if not swap:
+        assert last == 0 and not grown
+        return
+    assert last == 5 and len(grown) == 5 and min(grown) > swap - 0.01 and rows[0] <= 1010
+    assert all(0.1 < f < 0.16 for f in asked)

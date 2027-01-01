@@ -154,6 +154,24 @@ def test_independent_check_has_the_same_threshold(problem, name, four, tmp_path,
         else:
             with pytest.raises(SystemExit):
                 MC.main()
+    # the potentials of the exact stage as its start: nothing is left to raise (until 2027-01-01 half of them were given to the wrong vertices, and it took dozens of sweeps)
+    import marked_unit as MU
+    MU.hint(g, out, str(tmp_path / 'start'))
+    part = np.load(tmp_path / 'part.npz')['tab']            # the graph of this test has state numbers of its own
+    there = MC.carried(np.repeat(np.arange(1, len(part) + 1)[:, None], 64, axis=1), part, full['tab'])[:, 0]
+    to = np.zeros(len(part) + 1, dtype=np.int64)
+    to[there] = np.arange(len(there))
+    start = np.fromfile(tmp_path / 'start', dtype=np.int64).reshape(-1, 2)
+    start[:, 0] = to[(start[:, 0] >> 25) + 1] << 25 | to[(start[:, 0] & 0x1FFFFFF) + 1]
+    start.tofile(tmp_path / 'start')
+    monkeypatch.setenv('H0', str(tmp_path / 'start'))
+    np.savez(tmp_path / 'cert.npz', **cert)
+    capfd.readouterr()
+    monkeypatch.setattr(sys, 'argv', ['x', str(tmp_path / 'cert.npz'), str(tmp_path / 'full.npz'), str(tmp_path / 'sector.npy'), str(tmp_path / 'w'), str(tmp_path / 'part.npz')])
+    MC.main()
+    said = ''.join(capfd.readouterr())
+    assert ' active, 0 raised' in said and 'sweep 2' not in said, said[-1500:]
+    monkeypatch.delenv('H0')
     # a wrong certificate: one value of phi changed
     bad = cert['PHI'].copy()
     i = np.flatnonzero(bad.ravel())[0]

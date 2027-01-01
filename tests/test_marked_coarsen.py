@@ -179,3 +179,26 @@ def test_constants_between_members_are_free(problem, name, tmp_path):   # noqa: 
     assert name != 'drop' or min(len([x for x in r[2:4] if x is not None]) for r in steps(ed, T)[0]) == 1
     # by share: the price at which a tenth of the rows goes is about 0 with the constants taken out
     assert MC.price_of(T, m, phi, one, 0.1, np.inf, np.zeros(K)) < 1e-4 < 0.01 < MC.price_of(T, m, phi, one, 0.1)
+
+
+@pytest.mark.parametrize('name', ['longer', 'drop'])
+def test_a_share_of_the_rows_must_go(problem, name):   # noqa: F811
+    """FREE: the price for a share of the rows frees about this share with the weights of the point, more for a larger share, and the families that cost least go first"""
+    import marked_coarsen as MC
+    import marked_graph as MG
+    rng, T = np.random.default_rng(7), dict(problem[2][name][0])
+    T.pop('flip', None)
+    K = len(T['tab'])
+    sv = MG.flip_map(T['tab'].astype(np.int64))
+    phi, m, rows = rng.normal(size=(K, 64)), rng.random((K, 64)) * (rng.random((K, 1)) < 0.5), rng.random(K) + 0.1
+    phi, m, rows = (phi - phi[sv][:, MG.FLIP64]) / 2, m + m[sv][:, MG.FLIP64], rows + rows[sv]
+    gone, paid = [], []
+    for share in (0.02, 0.1, 0.3):
+        value = MC.price_of(T, m / m.sum(), phi, rows, share)
+        T2, _, at = MC.merge(T, m / m.sum(), phi, rows, value, 1.0, 1)
+        kept = np.zeros(len(T2['tab']))
+        np.maximum.at(kept, at, rows)
+        gone.append(1 - kept.sum() / rows.sum())
+        paid.append(value)
+    print(name, K, 'states', gone, paid)
+    assert gone == sorted(gone) and paid == sorted(paid) and gone[-1] > gone[0]

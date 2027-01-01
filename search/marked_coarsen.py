@@ -12,6 +12,7 @@ OFFSETS=1 (2026-12-31, after paper/allperiod_06, target E): no row changes if h 
 between two members of a family, phi(j, g) = a(j) + p(g), costs nothing.  It is taken out before the cost is measured, and phi and h are moved accordingly where families are merged.
 
 usage: marked_coarsen.py GRAPH POINT.npz SECTOR.npy|all NEW_GRAPH NEW_POINT.npz      env PRICE (0.4), MOST (no potential moves further than this; none), PASSES (3), LOG2CAP      (GRAPH.table.npz is the table)
+FREE=0.1: at least about this share of the rows, at a higher price if need be (a table at its limit; search/marked_loop.py, SWAP)
 SHARE=0.15: instead of PRICE, one pass over the families whose potentials differ least for the rows they free, until about this share of the rows is gone (for tables of value 0, search/marked_shrink.py)"""
 import os
 import subprocess
@@ -280,6 +281,11 @@ def main():
         value, price, passes = price_of(T, m, phi, rows, float(os.environ['SHARE']), most, offsets), 1.0, 1
     else:
         value, price, passes = max(float(Z['eta']), float(Z['dual']), 0.0), float(os.environ.get('PRICE', '0.4')), int(os.environ.get('PASSES', '3'))
+        if float(os.environ.get('FREE', '0')) > 0:             # at the limit of the rows: at least this share of them, whatever it costs, the cheapest families first
+            dear = price_of(T, m, phi, rows, float(os.environ['FREE']), most, offsets)
+            if dear > price * value:
+                say(f'at least {100 * float(os.environ["FREE"]):.1f} % of the rows must go: {dear / max(value, 1e-12):.3g} of the value for them, not {price:.3g}')
+                value, price, passes = dear, 1.0, 1
     T, phi, at = merge(T, m, phi, rows, value, price, passes, most, offsets)
     if offsets is not None:
         Z = Moved(Z, od['key'], offsets)

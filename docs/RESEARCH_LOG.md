@@ -6393,3 +6393,16 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - **Units `296` and `306`: `TOL` 1e-7 instead of 1e-5**, so that every stretch takes all its steps (up to 26 000 a round with the tail instead of 3 000; about 1.8 h more a round). Read by the next job of `296` (05:45).
   What to expect: lower values from round 8 on, also at the same number of rows. The forecasts of section 4g rest on values of short solves, so they have to be made anew from the first long ones.
 
+### 2027-01-01, 05:25: unit 296 has room for 6.5e10 rows; a guard that would have ended 296 and 306
+
+- **Growth with long solves, 53 660 windows, continued:** 19 413 784 rows, -0.0000076 / 0.0000046 (KKT 1.2e-5, worst violation 2.0e-4): closed by the loop's rule. The reference loop with 8 000 steps closed at 20 678 926. So long solves save one round and 6 % of the rows. What they change is the value that is read near 0.
+- **At a fixed limit (1.4e7 rows, `SWAP=0.12`, 50 000 steps a round):** means 0.000236, 0.000231, 0.000230, 0.000226 after 0.000298. The first exchange helps, then nothing. `SWAP` and `FREE` are in `search/marked_loop.py` and `search/marked_coarsen.py`, off, and stay off.
+- **Memory of unit `296`** (Slurm's peak of each job against the largest table it solved on): 180.3 GB at 24.66e9 rows, 189.1 at 29.23e9, 218.2 at 37.22e9, 238.8 at 44.76e9, 240.2 at 44.13e9 (the running job so far). Least squares: 101.8 GB + 3.10 bytes a row, errors -2.1 to 3.3 GB. I had set `MAXROWS` by 6.8 bytes a row,
+  the first of these numbers divided by its rows. The job has 365 GB (340 GiB). Now `MAXROWS=6.5e10`: 303 GB, hash table filled to 0.60, about 25 of 40 GB of the card for the vertices in the passes over all rows. Unit `306`: 1e11 rows, 463 of 644 GB.
+- **A guard I had overlooked:** `csrc/marked_orbits.c` ended with "too many vertices for int32" at 2^31 allowed vertices, also where targets are worked out and numbers are unsigned everywhere. Yesterday's note that the C programs could do this already was wrong there. `306` would have stopped in the build of its first table
+  above some 5.4e10 rows. Now the guard holds only where targets are stored; the other path ends at 2^32. Tests with the limit set to small numbers (3 771 820 allowed vertices): above it and below twice as many, the lean path gives the same seven files as the old program, the other path refuses; above twice as many both refuse.
+  A table with more than 2^31 vertices has still not been run.
+- **How the change came in:** I edited a file of a scratch copy that was a link into the main checkout, so `csrc/marked_orbits.c` changed there before it was tested (05:14:45 to 05:19), and the loop on this node built `bin/marked_build` from it. No cluster job built a graph in that time.
+- **The corrected start potentials have a test:** `test_independent_check_has_the_same_threshold` now gives the checker the exact stage's potentials: one sweep, 0 raised (5 cases). With the old function it fails (3 sweeps, 124 raised).
+- **Lean export `B78282`:** 304 778 437 vertices, 5 131 632 984 letters, 3 923 modules, 58 minutes, 18.2 GB at most; potentials after 17 sweeps. Samples are being compiled before a unit is proposed.
+

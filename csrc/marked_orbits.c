@@ -150,7 +150,10 @@ int main(int argc, char **argv) {
     fprintf(stderr, "%llu vertex orbits, %d levels (%.0fs)\n", (unsigned long long)nv, level, now() - t0);
     for (uint64_t i = 0; i < nv; i++) { UNPACK(V[i]); (void)a_; (void)b_; used[k_] = used[q_] = 1; }
     wr(argv[4], "used", used, 1, K);
-    if (nv >= (1ULL << 31)) { fprintf(stderr, "too many vertices for int32\n"); return 2; }
+#ifndef VMAX                                                        /* stored targets are int32 for the programs that read them; where they are worked out (LEAN_ROWS) a number is uint32 everywhere */
+#define VMAX (1ULL << 31)
+#endif
+    if (nv >= 2 * VMAX - 1) { fprintf(stderr, "too many vertices for uint32\n"); return 2; }
     radix(V, nv);
     uint64_t *off = malloc(8 * (nv + 1)); off[0] = 0;
 #pragma omp parallel for schedule(dynamic, 16384)
@@ -177,6 +180,7 @@ int main(int argc, char **argv) {
         return PRUNE_HOOK(argv[4], (int64_t)nv, V, off, NULL, cc);
     }
 #endif
+    if (nv >= VMAX) { fprintf(stderr, "too many vertices for int32\n"); return 2; }
     ID = malloc(4 * CAP);
 #pragma omp parallel for schedule(static)
     for (uint64_t i = 0; i < nv; i++) { uint64_t h = hsh(V[i]) & MASK; while (KEYS[h] != V[i]) h = (h + 1) & MASK; ID[h] = (uint32_t)i; }
