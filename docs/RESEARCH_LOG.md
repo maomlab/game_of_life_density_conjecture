@@ -6445,3 +6445,15 @@ Question: if the value of all windows follows the power law (11:43), what beside
   The distance to 1/2 falls from 0.001057 to 0.000602. Unit `308` is not needed any more.
 - **Growth by 5 % a round** (53 660 windows, 50 000 steps): 14 418 657 rows 0.0000680 / 0.0001318; 15 162 602 rows 0.0000207 / 0.0000631; 15 924 440 rows -0.0000032 / 0.0000201 (KKT 2.3e-5, not closed yet). Going on.
 
+### 2027-01-01, 06:58: growth by 5 % a round closes at 16.8 million rows
+
+| 53 660 windows, 50 000 steps a solve, from 13.72 M rows | closes at | rounds |
+|---|---|---|
+| 20 % a round | 19 413 784 | 2 |
+| 10 % | 18 032 879 | 3 |
+| **5 %** | **16 766 905** (-0.0000110 / 0.0000006, KKT 1.2e-5) | 4 |
+
+- Against the old loop (20 678 926) 19 % fewer rows. Each halving of the step saves about 7 %, and roughly doubles the solves for the same growth.
+- **For the large units:** `306` has 60 h for the way from about 6.5e10 to 1e11 rows, so it takes steps of 12 % (`GROW` 0.25 before). `296` stays at 25 %: 15.5 of its 36 h are spent, a round takes 3 to 4 h with short solves, and its limit of 6.5e10 rows is two such steps away.
+- Begun: 61 871 windows from 55.9 M rows with steps of 12 % and 30 000 iterations (`runs/session-scripts/c1small.sh`). With steps of 30 % and 8 000 iterations that loop read 0.0000014 / 0.0000126 at 120.9 M rows and closed at 135.8 M. Does the gain hold on a larger set?
+
