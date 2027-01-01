@@ -6341,3 +6341,30 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - **Unit `302`** ended at 21:14 in its exact stage: after the first round of the second phase 391 625 rows were added, after the second 16 675; the third was running and is saved (21:09). Its next job would go on from there.
 - All partitions of the cluster are DOWN since some time before 00:40; running jobs go on, nothing new starts.
 
+### 2027-01-01, 01:30: the end of the exact stage by Newton steps on the active rows (`csrc/tight_point.cpp`)
+
+- Phase 2 of the exact stage (which rows must be tight; a point where they are and all others have slack 1e-5) was the slowest step: first-order steps on all nearly tight rows, 5 h on a V100 for one round and a bit on 78 282 windows. But only the active rows matter.
+  New: minimize W^2/2 sum_T r^2 + 1/2 sum_{not T} max(r + eps, 0)^2 by Newton steps, each a sparse least squares problem on the active rows (LSMR, columns scaled, exact line search). At the minimum A^T mu = 0, so a row off T with mu > 0 is tight for every solution and joins T;
+  the end is a minimum of 0. Not a proof and need not be one: the equations are solved exactly afterwards and every row is checked in integers.
+- **53 660-window test case (471 671 rows), from a point spoiled by 5 %:** the same 18 257 tight rows as the old method in 20 s; the whole exact stage including integers on every row in 79 s without the card.
+- **78 282 windows, unit `302`'s state of 21:09** (22 657 319 rows; 528 570 taken as tight because |r| < 1e-7 and the multiplier is above 1): 823 s on four cores, 539 227 rows tight, |r| <= 1.1e-15, every other row with the full slack. Of all 48 081 366 rows of the part 3 are violated.
+- What did not work: a start from the LP's point itself (110 000 to 230 000 active rows, steps of length 0.1); so the first-order method still has to bring the point near. W = 1: a missing row on a circulation through L known ones gets only mu = eps / (1 + L / W^2), and stages added 200 to 300 rows each (219, 295);
+  with W = 10 6 513, 2 221, 1 300, 623. W = 30 to 50: LSMR needs too many steps. Converging every stage fully: steps of length 0.02, because 8 million rows sit exactly at slack eps; a stage now ends when a step gains less than 0.1 %. This marks a few rows more than necessary (18 289 for 18 257), which does no harm: the point shows that they can be tight together.
+- **Bound from round 7:** after one further stretch of 4 000 iterations from the third attempt's state the largest violation on all rows is 6.8e-5, 118 rows above 1e-5 (before: 1.48e-2 and 20 305). Going on instead of beginning anew was all it needed.
+
+### 2027-01-01, 02:55: 78 282 windows at exactly 0; the full Lean check in the fast form is complete
+
+- **Unit `309`: complete** (01:13 to 02:49). `StripRegular.B70074_density`, standard axioms, 834 modules, none failed, 32 core-hours (`304`: 128). `results/lean-blocks-70074`.
+- **78 282 windows, table of unit `302` (4 917 157 828 rows, 283 151 472 vertices): value exactly 0.** Every row in integers over D = 2^26 (`marked_work_exact.py whole`, 02:55). The independent check is running; before it says HOLDS this is one program's word.
+  The way there, all on this node (V100, 5 cores):
+  1. The first part (48 081 366 rows with slack below 0.05), from unit `302`'s state: settled in 14 minutes on the processor, 539 227 tight rows, 3 rows outside the selection violated, second round 6 minutes, exact solution over 3 * 2^26.
+  2. On all rows: phi had moved by 2.2e-2 from the point, rows outside the part violated by up to 4.7e-3 (the old method ended at the same place the evening before).
+  3. The next part. First try: 7.6 million rows violated at its start, because the sweeps over all rows lift h behind every cycle that gains. Corrected: the exact solution keeps its h on the old part and only the rest settles: **4 rows violated**, part only 147 633 rows larger.
+     The rows known to be tight are handed on (`x.sub.known.npy`), so no first-order steps at all.
+  4. Settled in 35 s on the card (`search/tight_card.py`), the same 539 227 tight rows; exact over 2^26; phi moved by 2.5e-3; on all 4.9e9 rows 24 sweeps, largest violation 4e-16; integers on every row in 59 s.
+- **`search/tight_card.py`**: the Newton steps on the card. The same case as above in 36 s (processor: 823 s; the first-order method had not ended after 5 h). Same numbers: 13 081 against 13 091 steps of LSMR in the first stage, 539 228 against 539 227 tight rows.
+- So on the ladder 0 needed 20.7 M, 103 M, 417 M and now at most 4.9e9 rows (this table was at its row limit; nobody has looked for a smaller one). The last step is a factor of at most 12. Round 2 of the same run, 2.79e9 rows, had read -0.00012 / 0.00005 without settling (KKT 1.7e-4), rounds 3 to 9 (3.95 to 4.94e9 rows) between -0.0002 and 0.0003: so 0 may well lie near 3e9 rows, a factor of 7.
+  With the exact stage that fast, it can now decide such cases instead of long solves.
+- A scratch copy of `search/marked_exact.py` was a link, so unfinished edits were in the main checkout from 01:10 to 01:45. No job had read them (`296` was merging and splitting, nothing else ran from there).
+- The bound from round 7: the integer step was ended by its memory guard (two integer steps at once, 103 GB) after 30 minutes and has begun again.
+
