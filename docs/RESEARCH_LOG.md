@@ -6419,3 +6419,16 @@ Question: if the value of all windows follows the power law (11:43), what beside
   merged graph was written, so the next job merges again, with `MERGE_MOST=0.25` (8 to 10 % of the rows in the rounds before). `306` the same.
 - **Growth by 10 %** (53 660 windows): 15 060 128 rows, 0.0000481 / 0.0001100 (KKT 6.2e-5), where the step of 20 % had 0.0000407 / 0.0000868 at 16 525 723. Going on.
 
+### 2027-01-01, 05:57: growth by 10 % a round closes with 13 % fewer rows than the old loop
+
+| 53 660 windows | rows at which the loop closes | rounds from 13.7 M |
+|---|---|---|
+| reference: 20 % a round, 8 000 steps | 20 678 926 | 4 (from 13.2 M) |
+| 20 % a round, 50 000 steps | 19 413 784 | 2 |
+| **10 % a round, 50 000 steps** | **18 032 879** | 3 |
+| 45 % at once, 50 000 steps | not closed at 20 493 850 (0.00003 / 0.00008) | 1 |
+
+- The rounds of 10 %: 15 060 128 rows 0.0000481 / 0.0001100; 16 481 348 rows 0.0000003 / 0.0000286; 18 032 879 rows -0.0000124 / -0.0000067 (KKT 5.7e-6). Shrinking a closed table afterwards gave 13.2 M, so growth still wastes a quarter.
+- **The bound from round 7, room:** from settled potentials at eta + 3e-5 the active vertices fell to 48 149 in sweep 3 and then grew again (19.4 million at sweep 50, largest rise 27 664 -> 411 350): some cycles lie above that bound. No row is violated by more than 8.62e-5, so at eta + 9e-5 every row holds by itself. Begun again at 05:56 with that
+  room; the bound will be 0.50060 instead of 0.50057.
+
