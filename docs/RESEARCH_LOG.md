@@ -6470,3 +6470,9 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - **Unit `296`:** `GROW` 0.15 from its next job on (before 0.25). In round 7 (11 724 s) the iterations took 20 minutes, 0.25 s each; the rest went into the passes over all rows (about 18 minutes a stretch). So long solves add 30 to 40 minutes a round, and three rounds to 6.37e10 rows fit in the 20.5 h that are left.
 - Begun at 07:18: the same on 70 074 windows (`runs/session-scripts/u2small.sh`, `ladder/u2_step12`), from 186.3 M rows, with rows chosen for the card as in `296`. The old loop closed at 417.3 M.
 
+### 2027-01-01, 08:10: two rounds on 70 074 windows; predictions for unit `296`
+
+- 70 074 windows, 12 % a round, 30 000 to 44 000 iterations: 208 148 639 rows 0.0005658 / 0.0007176 (KKT 1.5e-4), 225 166 297 rows 0.0002946 / 0.0003249 (KKT 3.0e-5, worst violation on all rows 2.5e-3). The old loop read 0.0008 at 245 M and 0.0002726 / 0.0003894 at 314 M: the same value at 28 % fewer rows. Going on.
+- **Unit `296`, next job** (started 07:31, new settings): merge before round 8 gives up 4.6 % of the rows for 0.56 % of the value (at the price that followed the slope it was 39 %).
+- **Written down before round 8 is known** (about 4.85e10 rows, from 0.000376 at 4.41e10): the slope of rounds 4 to 6, 0.00048 per factor e, gives 0.00033 there and 0 at 9.4e10 rows. If small steps and long solves make it twice as steep, 0.00028 and 0 at 6.4e10. On 70 074 windows the slope went from 0.0012 to 0.0019 (old loop) to 0.0042 (the two rounds above).
+
