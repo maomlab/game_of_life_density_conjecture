@@ -6512,3 +6512,16 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - `ties_early10` so far: 8 443 459 rows 0.0059533 / 0.0059761, 8 937 636 rows 0.0051505 / 0.0051749. The old loop: 9 314 651 rows 0.0058502 / 0.0060695, 9 935 704 rows 0.0047335 / 0.0053423.
 - The start tables of all windows cover every word (`check_runs`): seed22 253 867 states, seed25 321 868, seed35 719 975. The graph of seed22 (948 785 310 rows) is built in `runs/marked-grow-small/seed22`.
 
+### 2027-01-01, 10:16: both early starts beat the old loop; all windows are condensed and grown again
+
+| 53 660 windows, 10 % a round | value (eta / dual) at rows |
+|---|---|
+| old loop | 0.0040272 / 0.0040482 at 10 592 516; 0.0022175 / 0.0023718 at 11 604 205 |
+| from the early table (`ties_early10`) | 0.0042809 / 0.0042845 at 9 556 945; 0.0026557 / 0.0027829 at 10 161 737; 0.0024787 / 0.0025737 at 10 972 774 (KKT 1.2e-3, not settled) |
+| from the merged table (`ties_merged10`) | 0.0041619 / 0.0042438 at 9 171 755; 0.0025426 / 0.0025813 at 9 907 675 |
+
+- **Large tables hold more waste.** One merge at a high price on 53 660 windows (13.72 M rows, value 0.00031): price 2 frees 3.7 % of the rows, 8 frees 7.4 %, 30 frees 18.8 %. On all windows the merge before round 7 (19.99e9 rows, value 0.00084, price 0.6 to 1.5) freed 26.1 % for 9.7 % of the value, in 8 minutes on this node.
+- **Change to the rule of 09:50**, before its tests have ended: all windows start neither from round 22 nor from round 35, but from round 7's table of 19.9e9 rows, condensed (`runs/session-scripts/allcond.sh`, `runs/marked-grow-small/cond`; price 4, five passes). Reason: the merged start is the best of the three at equal rows so far, and it saves about twenty
+  rounds. If the early table closes with clearly fewer rows than the merged one, this is to be looked at again (the graph of round 22 is ready).
+- Then steps of 12 % with 18 000 iterations up to 2e10 rows. **What it has to beat** (old loop, short solves, the mean of eta and dual): 0.001094 at 12.95e9 rows, 0.000962 at 16.36e9, 0.000836 at 19.99e9, 0.000813 at 19.92e9.
+
