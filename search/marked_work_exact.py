@@ -27,10 +27,12 @@ E, say = os.environ, MW.say
 def part(graph, state, out):
     T, F, pt = ML.load_table(graph), MW.Full(graph), MW.Point.load(state)
     pt.eta = 0.0
-    cuts = None
+    cuts = known = None
     if os.path.realpath(state) == os.path.realpath(out + '.next.npz'):       # `whole` found rows outside the last part violated: they join, and the last part stays
         e = np.load(out + '.part.npz')['rows']
         cuts = e, np.searchsorted(F.first, e, side='right') - 1, F.targets(e).astype(np.int64)
+        if os.path.exists(out + '.sub.tight.npy'):           # the rows that had to be tight on the last part have to be on this one too: search/marked_exact.py goes on from them (2027-01-01)
+            known = e[np.load(out + '.sub.tight.npy')]
     top, theta, e, s, d = MW.choose(F, pt, float(E.get('THETA', '0.005')), float(E.get('CARD', '12e9')), int(float(E.get('MAXROWS', '4.5e8'))), 0.05, int(E.get('SWEEPS', '60')), cuts=cuts)
     ids = np.unique(s)
     num = np.zeros(F.nv, dtype=np.int32)
@@ -48,6 +50,13 @@ def part(graph, state, out):
     at = np.minimum(np.searchsorted(reps, prep), len(reps) - 1)
     np.savez(g + '.npz', eta=0.0, h=pt.h[ids], key=ed['key'], phi=pt.phi.reshape(-1, 64), u=pt.u[op.cosets], cosets=op.cosets, theta=pt.theta[op.pairs], pairs=op.pairs, read=(reps[at] == prep) & ~pzero, rows=e,
              **(dict(wide=pt.wide, wide_id=op.tid, wide_n=MW.FOUR) if MW.FOUR else {}))
+    if os.path.exists(out + '.sub.known.npy'):
+        os.remove(out + '.sub.known.npy')
+    if known is not None:
+        o = np.argsort(e)
+        at = o[np.minimum(np.searchsorted(e[o], known), len(e) - 1)]
+        np.save(out + '.sub.known.npy', np.sort(at[e[at] == known]))
+        say(f'{len(known)} rows were tight on the last part, {int((e[at] == known).sum())} of them are in this one')
     pt.save(out + '.point.npz')
     say(f'part: {len(ids)} vertices, {len(e)} rows with slack < {theta:.4f}; the largest violation at eta = 0 on all rows was {top:.2e}')
 
@@ -96,11 +105,10 @@ def whole(graph, out):
     D, PHI, code, fv, th, G = integers(F.blk, pt, T['tab'], int(Z['D']), Z, P['read'])
     say(f'{len(code)} blocks, D = {D}; phi moved by at most {np.abs(PHI / D - pt.phi).max():.2e} from the point')
     t = F.torch
-    core = np.zeros(F.nv, dtype=bool)
     at = np.searchsorted(F.key, P['key'])
-    h = pt.h
+    start = h = pt.h
     h[at] = -np.fromfile(out + '.sub.h', dtype=np.int64) / D
-    pt.core[:] = core
+    pt.core[:] = False
     ties, A, G4 = {}, None, None
     if os.path.exists(out + '.four'):
         os.remove(out + '.four')
@@ -109,6 +117,17 @@ def whole(graph, out):
         A.tofile(out + '.four')
         G4 = np.concatenate([G, np.zeros(8, dtype=np.int64), A])
     a = [t.as_tensor(x, device=F.dev) for x in (h, PHI / D, (G4 if MW.FOUR else G) / D)]
+    def after():
+        pt.h, pt.phi, pt.u, pt.theta = start, PHI / D, np.zeros(MW.NB), th / D
+        pt.core[at] = True                                   # `part` settles h outside the last part only: there every row holds with the exact solution's h.  The sweeps here have lifted h
+                                                             # behind every cycle that gains: 7.6e6 rows violated on the next part instead of the few that close such a cycle (2027-01-01)
+        pt.u[code] = fv / D
+        if MW.FOUR:
+            pt.wide = Z['wide'] / D
+        pt.save(out + '.next.npz')
+        return f'{out}.next.npz is the point to take the next part from'
+    if E.get('ONLY_NEXT'):                                   # known to be violated
+        raise SystemExit(after())
     n, big, left = F.settle(pt, *a, float(E.get('DROP', '0.02')), int(E.get('SWEEPS', '60')))
     top, cnt, *_ = F.near(*a, 1e-9, 0)
     say(f'in floating point: {n} sweeps, last rise {big:.1e}, {left} vertices still rising; largest violation {top:.2e}; rows with slack below ' + ', '.join(f'{c:g}: {x}' for c, x in zip(F.CUTS, cnt)))
@@ -121,15 +140,8 @@ def whole(graph, out):
     use = np.unique(np.concatenate([ML.pair_class(*ML.planes(code)[:2]), ML.pair_class(ML.planes(code)[1], ML.planes(code)[0] ^ ML.planes(code)[2])]))
     N = F.N
 
-    def after():
-        pt.h, pt.phi, pt.u, pt.theta = h, PHI / D, np.zeros(MW.NB), th / D
-        pt.u[code] = fv / D
-        if MW.FOUR:
-            pt.wide = Z['wide'] / D
-        pt.save(out + '.next.npz')
-        return f'{out}.next.npz is the point to take the next part from'
-    if top > 1e-3 and not E.get('FORCE'):
-        raise SystemExit('rows outside the part are violated; ' + after())
+    if (top > 1e-3 or (big > 1e-5 and left > 1000)) and not E.get('FORCE'):         # potentials that still rise after all these sweeps: a cycle gains, and the integers would only find it again (7 minutes for 4.9e9 rows)
+        raise SystemExit(f'rows outside the part are violated{"" if top > 1e-3 else ": potentials still rise by " + format(big, ".1e") + " a sweep"}; ' + after())
     A = G4 = None
     del F, G
     # h has settled in floating point up to at most 1e-3 a row, so potentials that rise by 0.01 now are on or behind a cycle that gains; with a whole unit as the limit a gain of 1.3e-4 a sweep would have

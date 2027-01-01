@@ -43,6 +43,8 @@ def test_rows_agree(problem, name, tw, tmp_path):   # noqa: F811
     # any point of the exact stage; the operator on all its columns, and its transpose
     x = rng.normal(size=Q.n)
     assert np.abs(A @ x - b - Q.residuals(x).cpu().numpy()).max() < 1e-4
+    some = np.sort(rng.choice(op.N, op.N // 2, replace=False))
+    assert np.abs((A @ x - b)[some] + Q.slack(some, x, piece=1000)).max() < 1e-9
     o2, cols = Q.compact(np.arange(op.N))
     t = lambda v: torch.as_tensor(v, device=o2.dev0)   # noqa: E731
     assert np.abs(o2.A(t(x[cols]))[0].cpu().numpy() - A @ x).max() < 1e-10

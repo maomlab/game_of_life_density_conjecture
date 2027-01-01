@@ -797,12 +797,12 @@ class Full:
     def slim(self):
         return getattr(self, 'cramped', False) or {'0': False, '1': True}.get(E.get('SLIM', ''), self.nv > 1.5e8)      # cramped: shortlists had no room before
 
-    def fixed(self, pt):
-        """h as 32-bit numbers and their unit, P, G"""
+    def fixed(self, pt, room=64.0):
+        """h as 32-bit numbers and their unit, P, G; room: |h| stays below it"""
         t, n = self.torch, 1 << 26
         self.detach()
         self.slices = True
-        unit = 2.0 ** (math.ceil(math.log2(max(64.0, 4 * float(np.abs(pt.h).max())))) - 31)      # h may rise by as much as three times its size
+        unit = 2.0 ** (math.ceil(math.log2(max(room, 4 * float(np.abs(pt.h).max())))) - 31)      # h may rise by as much as three times its size
         H = t.empty(self.nv, dtype=t.int32, device=self.dev)
         for a in range(0, self.nv, n):
             H[a:a + n] = (t.as_tensor(pt.h[a:a + n], device=self.dev) / unit).round_().int()
@@ -855,6 +855,19 @@ class Full:
         """how many rows can be listed on the card beside the masks of the trimming: 12.2 bytes a row, 7 a vertex"""
         card = self.torch.cuda.get_device_properties(self.dev).total_memory
         return self.most_listed or min((0.97 * card - 7 * self.nv - 1e9) / 12.2, 1.1e9 * max(1.0, card / 17e9))
+
+    def slim_gain(self, point, k=20, most=10):
+        """Full.gain by slim passes: one copy of h on the card, the one to compare with on the host.  h is changed"""
+        H, unit, best = point[0], point[1], None
+        for _ in range(most):
+            was = H.cpu()
+            if self.slim_settle(point, k, 1e-6, None, k)[1] < 1e-6:      # all vertices rise at once, as in Full.gain
+                return 0.0
+            rate = max(int((H[a:a + (1 << 26)] - was[a:a + (1 << 26)].to(self.dev)).max()) for a in range(0, self.nv, 1 << 26)) * unit / k
+            if best is not None and rate > 0.97 * best:
+                return min(rate, best)
+            best = rate
+        return best
 
     def slim_listed(self, point, theta, tol=1e-6):
         """Full.listed: (the rows, largest residual and counts over all rows, largest rise, vertices still rising)"""
@@ -1479,6 +1492,8 @@ def relax(F, stage, pt, drop=0.05, sweeps=200, tol=1e-5):
     """The value of phi, f and Theta alone: the least eta for which some h makes every row hold, up to the accuracy of Full.gain; and h for it, raised as little as possible from the point's.
     Changes pt.h and pt.eta.  Returns (value, largest violation left)."""
     t = F.torch
+    if stage is None and F.slim():
+        return slim_relax(F, pt, sweeps, tol)
     h, P, G = F.dense(pt) if stage is None else stage.dense(F, pt)
     h -= drop * ~t.as_tensor(pt.core, device=F.dev)
     all_, was, n = t.ones(F.nv, dtype=t.bool, device=F.dev), pt.eta, 0
@@ -1495,6 +1510,30 @@ def relax(F, stage, pt, drop=0.05, sweeps=200, tol=1e-5):
     del h, P, G
     F.detach()
     say(f'  VALUE on all rows {pt.eta:.6f} (the programme had {was:.6f}); h settled in {n} sweeps, {left} vertices still rising, by at most {big:.1e}')
+    return pt.eta, big
+
+
+def slim_relax(F, pt, sweeps=200, tol=1e-5):
+    """relax() for tables of which h does not fit on the card three times as doubles (7.8e8 vertices on 16 GB, 2027-01-01; from 1.6e9 on also on 40 GB): passes with h as 32-bit numbers, one copy"""
+    was, n, room, i = pt.eta, 0, 64.0, 0
+    while i < 12:
+        point = F.fixed(pt, room)                            # from the h of the point every time: sweeps at too small an eta lift whatever lies behind a cycle
+        more = F.slim_gain(point)
+        if i == 0 and max(int(point[0][a:a + (1 << 26)].abs().max()) for a in range(0, F.nv, 1 << 26)) > 1 << 30:
+            room *= 64                                       # it would run over
+            continue
+        say(f'  the worst cycle gains at most {more:.3e} a step')
+        if more or i:
+            pt.eta += more + max(0.01 * more, 1e-5, 0.01 * (pt.eta - was) * 2 ** i if i else 0.0)
+            point = None
+            point = F.fixed(pt, room)
+        m, big = F.slim_settle(point, sweeps, tol)
+        n, i = n + m, i + 1
+        say(f'  eta {pt.eta:.7f}: {m} sweeps, last rise {big:.1e}')
+        if big < 10 * tol:
+            break
+    pt.h = F.slim_done(point)
+    say(f'  VALUE on all rows {pt.eta:.6f} (the programme had {was:.6f}); h settled in {n} sweeps, the last rise at most {big:.1e}')
     return pt.eta, big
 
 

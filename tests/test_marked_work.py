@@ -317,6 +317,30 @@ def test_part_is_the_pruned_graph(problem, name, tmp_path):   # noqa: F811
 
 
 @gpu
+@pytest.mark.parametrize('vid', ['0', '1'])
+@pytest.mark.parametrize('name', ['words', 'drop'])
+def test_value_with_one_copy_of_h(problem, name, vid, tmp_path, monkeypatch):   # noqa: F811
+    """relax by slim passes: the value of the other way, and an h with which every row holds"""
+    import marked_lp as ML
+    monkeypatch.setenv('VID32', vid)
+    MW, MG, T, g, F = setup(problem, name, tmp_path)
+    op = ML.MarkedOp(MG.load(g), T, verbose=False, whole=True)
+    y, pt = some_point(MW, F, op)
+    y[0] = pt.eta = 0.0
+    pt.h[:] = 0.0
+    monkeypatch.setenv('SLIM', '0')
+    want, _ = MW.relax(F, None, pt, 0.0, 4000)
+    pt.eta, pt.h[:] = 0.0, 0.0
+    monkeypatch.setenv('SLIM', '1')
+    value, left = MW.relax(F, None, pt, 0.0, 4000)
+    assert left < 1e-4 and value == pt.eta and abs(value - want) < 0.02 * want + 2e-3, (value, want)
+    y[0], y[op.o_h:op.o_p] = pt.eta, pt.h
+    assert op.residuals(y).max() < 1e-3
+    again, left = MW.relax(F, None, pt, 0.0, 4000)           # nothing to do for a point that holds
+    assert again < value + 1e-3 and left < 1e-4
+
+
+@gpu
 @pytest.mark.parametrize('name', ['words', 'drop'])
 def test_value_of_a_point(problem, name, tmp_path):   # noqa: F811
     """Full.gain bounds the largest mean gain of a cycle from above, closely; relax gives an h with which every row holds; the value of all rows as a working set is the same"""

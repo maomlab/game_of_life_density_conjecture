@@ -2,6 +2,7 @@
 
   phase 2  at eta = 0, minimize the sum of max(residual, -EPS2) over the rows that are nearly tight at the given point, in 64 bits.  At the optimum the rows that must be tight have slack 0
            and all others slack EPS2; rows outside that the point violates or nearly touches join and it is solved again;
+           The first-order method brings the point near; as soon as few rows are undecided, Newton steps on the active rows end it (2027-01-01; search/tight_card.py on the card, csrc/tight_point.cpp on the processor with NEWTON_CARD=0 or where the card is too small; NEWTON=0: none);
   phase 3  the tight rows as integer equations in h, phi, f, Theta, solved exactly by csrc/tight_solve.cpp; everything else rounded to multiples of 16 / D;
   phase 4  every row, silent steps included, in integers by csrc/marked_bf.c.
 Only phase 4, and the independent search/marked_check.py after it, count as proof.
@@ -88,6 +89,60 @@ def where(mask):
     return np.concatenate([(mask[i:i + (1 << 30)].nonzero().ravel() + i).cpu().numpy() for i in range(0, len(mask), 1 << 30)])
 
 
+def program(name, *more):
+    """bin/NAME, built from csrc/NAME.cpp if that is newer"""
+    exe, src = (os.path.join(ML.ROOT, *p) for p in (('bin', name), ('csrc', name + '.cpp')))
+    if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
+        subprocess.run(['g++', '-O3', '-std=c++17', '-march=x86-64-v3', *more, '-o', exe, src], check=True)
+    return exe
+
+
+def newton(out, Q, cand, x, tight, eps2, seconds=7200, cut=30):
+    """The end of phase 2 on the rows `cand` by Newton steps on the active rows, from x and the rows `tight` (numbers of rows of the graph, known or taken to be tight).
+    Only rows with slack below cut * eps2 take part; if the new point violates another one it joins.  Returns (x, tight rows) or None"""
+    import scipy.sparse as sp
+    use = None
+    for turn in range(8):
+        if use is None:
+            use = np.union1d(cand[Q.slack(cand, x) < cut * eps2], tight)
+        parts = [Q.rows(use[a:a + (1 << 21)]) for a in range(0, len(use), 1 << 21)]
+        A, b = sp.vstack([p[0].astype(np.int16) for p in parts]).tocsr(), np.concatenate([p[1] for p in parts])
+        del parts
+        known, got = np.isin(use, tight), None
+        if E.get('NEWTON_CARD', '1') != '0' and Q.op.torch.cuda.is_available():
+            import tight_card
+            try:
+                got = tight_card.settle(A.indptr, A.indices, A.data, b, x, known, eps2, seconds, device=Q.op.dev, say=lambda m: print(m, flush=True))
+            except Q.op.torch.cuda.OutOfMemoryError:
+                print('the Newton steps do not fit on the card: on the processor', flush=True)
+            Q.op.torch.cuda.empty_cache()
+        if got is None:
+            exe = program('tight_point', '-fopenmp')
+            with open(out + '.tp.in', 'wb') as fh:
+                np.array([len(use), Q.n, A.nnz], dtype=np.int64).tofile(fh), np.array([eps2]).tofile(fh)
+                A.indptr.astype(np.int64).tofile(fh), A.indices.astype(np.int32).tofile(fh), A.data.tofile(fh), b.astype(np.float64).tofile(fh), x.astype(np.float64).tofile(fh)
+                known.astype(np.uint8).tofile(fh)
+            with subprocess.Popen([exe, out + '.tp.in', out + '.tp.out', str(seconds)], stdout=subprocess.PIPE, text=True) as r:
+                for m in r.stdout:
+                    print(m, end='', flush=True)
+            with open(out + '.tp.out', 'rb') as fh:
+                got = r.returncode, np.fromfile(fh, dtype=np.float64, count=Q.n), np.fromfile(fh, dtype=np.float64, count=len(use)), np.fromfile(fh, dtype=np.uint8).astype(bool)
+            for f in ('.tp.in', '.tp.out'):
+                os.remove(out + f)
+        del A, b
+        code, x1, _, T = got
+        if code:
+            say(f'Newton steps: not settled (code {code})')
+            return None
+        x, tight = x1, use[T]
+        more = np.setdiff1d(cand[Q.slack(cand, x) < 0.99 * eps2], use)
+        say(f'Newton steps: {len(tight)} rows tight; {len(more)} of the rows left out have slack below {0.99 * eps2:g}')
+        if not len(more):
+            return x, tight
+        use = np.union1d(use, more)
+    return None
+
+
 class Problem:
     """The rows of a graph as integer equations over (h, phi, f, Theta), and as the 64-bit operator of phase 2."""
 
@@ -138,6 +193,17 @@ class Problem:
                           shape=(len(e), self.n)).tocsr()
         A.eliminate_zeros()
         return A, self.rhs(w)
+
+    def slack(self, e, x, piece=1 << 22):
+        """slack at eta = 0 of the rows e at x, in 64 bits on the processor"""
+        W, out = self.M1 @ x[self.nv + self.np_:self.o_t], np.empty(len(e))
+        for a in range(0, len(e), piece):
+            v, d, p1, s1, p2, s2, w = self.parts(e[a:a + piece])
+            r = x[d] - x[v] + s1 * x[self.nv + p1] + s2 * x[self.nv + p2] + W[w] - self.rhs(w)
+            for q, (c, s) in enumerate(self.tie):
+                r += x[self.o_t + c] * s * (-1 if q == 1 else 1)
+            out[a:a + piece] = -r
+        return out
 
     def compact(self, e):
         v, d, p1, s1, p2, s2, w = self.parts(e)
@@ -191,6 +257,14 @@ class Problem:
         return r
 
 
+def look(Q, x, tight, near):
+    """(the nearly tight rows at x, the largest residual of a row that is not in `tight`)"""
+    off = Q.residuals(x)
+    new = near(off)[0]
+    off[Q.op.torch.as_tensor(tight, device=Q.op.dev)] = -1
+    return new, float(off.max())
+
+
 def main():
     graph, point, out = sys.argv[1:4]
     eps, eps2, theta, cap = float(E.get('EPS', '1e-4')), float(E.get('EPS2', '1e-5')), float(E.get('THETA', '100')), int(float(E.get('MAXCAND', '2.5e7')))
@@ -214,16 +288,32 @@ def main():
     new, th = near(r)
     say(f'{len(new)} rows with slack < {th:.2e}')
     del r
-    cand, saved, good = np.zeros(0, dtype=np.int64), None, False
+    cand, saved, good, T_ = np.zeros(0, dtype=np.int64), None, False, None
+    steps, share = E.get('NEWTON', '1') != '0', float(E.get('NEWTON_MID', '0.05'))       # Newton steps end phase 2 once fewer than this share of the tight rows is undecided
     if os.path.exists(out + '.phase2.npz'):
         saved = np.load(out + '.phase2.npz')
         new, x = saved['cand'], saved['x'].copy()
+    elif os.path.exists(out + '.known.npy') and steps:       # from the last part of search/marked_work_exact.py
+        T_ = np.load(out + '.known.npy')
+        new = np.union1d(new, T_)
+        say(f'{len(T_)} rows are known to be tight')
     for rnd in range(10):
         add = np.setdiff1d(new, cand)
         if rnd and not len(add):
             break
         cand = np.union1d(cand, new)
         torch.cuda.empty_cache()
+        if T_ is not None and steps:                         # the last round settled: with more rows those that were tight stay tight, so it goes on from there
+            say(f'phase 2, round {rnd}: {len(cand)} rows (+{len(add)})')
+            got = newton(out, Q, cand, x, T_, eps2)
+            if got is not None:
+                x, T_ = got
+                new, off = look(Q, x, T_, near)
+                say(f'phase 2, round {rnd}: tight {len(T_)}; on all rows the largest residual off the tight ones is {off / eps2:.3f} EPS2')
+                good = off < -0.9 * eps2
+                if good:
+                    break
+                continue
         o2, cols = Q.compact(cand)
         o2.row_eps = eps2
         say(f'phase 2, round {rnd}: {len(cand)} rows (+{len(add)}) x {len(cols)} columns; {torch.cuda.memory_allocated() / 1e9:.1f} GB on the card')
@@ -237,8 +327,19 @@ def main():
             x_[cols] = y_
             np.savez(out + '.tmp.npz', x=x_, mu=mu_, cand=cand, omega=info['omega'], it=info['iterations'], eta=info['eta'], kkt=info['kkt'])
             os.replace(out + '.tmp.npz', out + '.phase2.npz')
-        tol2 = float(E.get('TOL2', '1e-9'))
-        for t_ in sorted({max(tol2, float(t)) for t in E.get('TOL2A', '1e-4 1e-5 1e-6').split()} | {tol2}, reverse=True):
+        def finish(y_, mu_, sl):
+            tight, mid = sl < eps2 / 2, int(((sl > eps2 / 10) & (sl < 0.99 * eps2)).sum())
+            if not steps or mid >= share * int(tight.sum()):
+                return None
+            x_ = x.copy()
+            x_[cols] = y_
+            return newton(out, Q, cand, x_, cand[(np.abs(sl) < 0.01 * eps2) & (mu_ > 1)], eps2)
+        tol2, got = float(E.get('TOL2', '1e-9')), None
+        if mu2 is not None:                                  # a saved state: perhaps the Newton steps can end it at once
+            sl = (o2.b[0] - o2.A(torch.as_tensor(y2, device=o2.dev0))[0]).cpu().numpy()
+            tight, mid = sl < eps2 / 2, 0
+            got = finish(y2, mu2, sl)
+        for t_ in sorted({max(tol2, float(t)) for t in E.get('TOL2A', '1e-4 1e-5 1e-6').split()} | {tol2}, reverse=True) if got is None else []:
             most = int(E.get('MAXIT2', '500000'))
             while True:                                      # no optimum is needed, only a point where every row is tight or has slack EPS2: look for one every CHUNK2 iterations (61 871 windows, 2026-12-30)
                 r2 = pdhg.solve_operator(o2, tol=t_, max_iter=min(most, kw.get('it0', 0) + int(E.get('CHUNK2', '16000'))), y0=y2, mu0=mu2, log=lambda m: say('phase 2' + m), log_every=float(E.get('LOG_EVERY', '60')),
@@ -248,25 +349,32 @@ def main():
                 tight, mid = sl < eps2 / 2, int(((sl > eps2 / 10) & (sl < 0.99 * eps2)).sum())
                 say(f'phase 2: {r2.iterations} iterations, KKT {r2.kkt:.2e}: {int(tight.sum())} rows tight, {mid} between, |T residual| {float(np.abs(sl[tight]).max()):.1e}')
                 keep(y2, mu2, dict(omega=r2.omega, iterations=r2.iterations, eta=r2.eta, kkt=r2.kkt))
-                clean = not mid and float(np.abs(sl[tight]).max()) < 1e-4 * eps2
+                clean, got = not mid and float(np.abs(sl[tight]).max()) < 1e-4 * eps2, None
+                if not clean:
+                    got = finish(y2, mu2, sl)
+                    if got is not None:
+                        break
                 if clean or r2.kkt <= t_ or r2.iterations >= most:
                     break
-            if clean or r2.iterations >= most:
+            if clean or got is not None or r2.iterations >= most:
                 break
         del o2
-        x[cols] = r2.y
-        T_ = cand[tight]
         torch.cuda.empty_cache()
-        off = Q.residuals(x)
-        new, th = near(off)
-        off[torch.as_tensor(T_, device=op.dev)] = -1
-        say(f'phase 2, round {rnd}: tight {len(T_)}, between {mid}; on all rows the largest residual off the tight ones is {float(off.max()) / eps2:.3f} EPS2')
-        good = float(np.abs(sl[tight]).max()) < 1e-3 * eps2 and float(off.max()) < -0.9 * eps2
-        del off
+        if got is not None:
+            (x, T_), exactly = got, True
+        else:
+            x[cols] = r2.y
+            T_, exactly = cand[tight], float(np.abs(sl[tight]).max()) < 1e-3 * eps2
+        new, off = look(Q, x, T_, near)
+        say(f'phase 2, round {rnd}: tight {len(T_)}, between {0 if got else mid}; on all rows the largest residual off the tight ones is {off / eps2:.3f} EPS2')
+        good = exactly and off < -0.9 * eps2
+        if not exactly:
+            T_ = None                                        # the next round begins with the first-order method
         if good:
             break
     if not good:
         raise SystemExit('no point with a clean set of tight rows: the value is probably above 0')
+    np.save(out + '.tight.npy', T_)
     exact(out, graph, Q, T_, x)
 
 
@@ -281,10 +389,7 @@ def solve_tight(out, A, rhs, x, nv, np_):
         ((cols >= nv).astype(np.uint8) + (cols >= nv + np_).astype(np.uint8)).tofile(fh)
         x[cols].astype(np.float64).tofile(fh)
     say(f'tight system: {A.shape[0]} equations, {A.shape[1]} unknowns')
-    exe, src = (os.path.join(ML.ROOT, *p) for p in (('bin', 'tight_solve'), ('csrc', 'tight_solve.cpp')))
-    if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
-        subprocess.run(['g++', '-O3', '-std=c++17', '-march=x86-64-v3', '-o', exe, src], check=True)
-    r = subprocess.run([exe, out + '.sys', out + '.sol', E.get('ODD', '10000')], stdout=subprocess.PIPE, text=True)
+    r = subprocess.run([program('tight_solve'), out + '.sys', out + '.sol', E.get('ODD', '10000')], stdout=subprocess.PIPE, text=True)
     print(r.stdout, end='', flush=True)
     if r.returncode:
         raise SystemExit('tight system not solved')
