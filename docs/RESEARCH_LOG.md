@@ -6432,3 +6432,10 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - **The bound from round 7, room:** from settled potentials at eta + 3e-5 the active vertices fell to 48 149 in sweep 3 and then grew again (19.4 million at sweep 50, largest rise 27 664 -> 411 350): some cycles lie above that bound. No row is violated by more than 8.62e-5, so at eta + 9e-5 every row holds by itself. Begun again at 05:56 with that
   room; the bound will be 0.50060 instead of 0.50057.
 
+### 2027-01-01, 06:45: unit `310`, the 78 282 windows in Lean
+
+- All 59 data shards (0.76 core-hours, 7.3 GB each, the last five up to 15.3 GB), the main module and samples of every kind of module compile on the GPU node. Core-seconds: blocks of rows 370, 97, 144, 177 (the last, nearly empty one 22), S 109, W 68, T 30. That makes about 200 core-hours; by letters and unit `309` (27.15 core-hours for
+  4.74e8 letters) 290. The earlier forecasts of 20 to 55 and of 100 core-hours were too low.
+- Memory: a block of rows peaks at 11.7 GB, of which 0.9 GB is its own and the rest mapped files that all processes share; the program that writes a block takes 2.2 GB. Twenty at a time fit in 140 GB, twenty shards would not: `shard_jobs` 8.
+- Not tried here: the final module (it needs every block).
+

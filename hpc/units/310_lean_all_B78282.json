@@ -1,0 +1,20 @@
+{
+ "id": "lean-all-B78282",
+ "kind": "lean-blocks",
+ "why": "(2027-01-01, ROADMAP G.11, I.3) Density <= 1/2 for every oscillator whose windows (x, F(x)) lie in a set of 78282 of the 94592, in Lean (StripRegular.B78282_density): the certificate of results/strip-marked-78282-exact, 4.9e9 rows, which holds exactly and for the independent check. 304 778 437 vertices, 5.13e9 letters, 3923 modules in the form that tests all rows of a target at once (GolDensity/StripBlocks.lean), as unit 309. The numbers stand in binary files; each job writes a block, checks it and deletes it. Cost: samples of every kind compile on the GPU node (4 of the 3358 blocks of rows: 96 to 370 core-seconds, mean 197), which makes about 200 core-hours; by the letters and the 27 core-hours of unit 309 it would be 290. So 10 to 15 h on 20 cores, in a chain of 4 h jobs that goes on where the last one stopped. shard_jobs 8: a data shard takes 7 to 15 GB while it is built.",
+ "params": {
+  "manifest": "GolDensity/StripB78282.manifest.json",
+  "jobs": 20,
+  "threads": 1,
+  "local": true,
+  "shuffle": 1,
+  "shard_jobs": 8
+ },
+ "resources": {
+  "partition": "standard",
+  "cpus": 20,
+  "mem_gb": 140,
+  "hours": 24,
+  "image": "lean"
+ }
+}
