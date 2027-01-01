@@ -1,0 +1,8 @@
+782784205 vertices, 0 of them unknown to the state; its value 0.0011135, here eta = 80776 / 67108864 = 0.0012037 (132s)
+ties on four columns: 342732 and 2239216 numbers that are not 0 (210s)
+targets are worked out (37s)
+  sweep 1: 782784205 active, 32814801 relaxations, largest rise 760 (425s)
+  sweep 2: 9455487 active, 112841 relaxations, largest rise 253 (436s)
+  sweep 3: 48216 active, 93 relaxations, largest rise 146 (437s)
+eta = 80776 / 67108864: CERTIFIED 19917241768 rows, 5 sweeps (731s) (957s)
+EXACT eta = 80776 / 67108864: density <= 0.500601829 on these windows; every one of 19917241768 rows checked in integers (960s)

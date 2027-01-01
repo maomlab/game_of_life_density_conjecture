@@ -1,0 +1,16 @@
+518954 blocks taken out in 2 rounds ([381364, 137590]); weights for 1037908 blocks, at most 8192
+94592 windows, all of them pairs (x, F(x)); table of 1897893 states, 1289494 with silent steps; D = 67108864, eta = 80776 (4s)
+every word has a run, chosen by the word alone: 1897893 states used, at most 2 silent steps in a row (7s)
+the flip is a symmetry of the table, phi is odd under it (25s)
+18966720 blocks of three generations, closed under the eight symmetries; f sums to 0 over the images of each (117740 that the certificate leaves open take the balance) (73s)
+ties on four columns: psi at 342732 places, mir at 2239216, odd under the mirror image (76s)
+every weight is the same upside down: a strip and its image under the flip are one vertex (81s)
+823233432 vertices, 23396259488 steps (551s)
+  sorted (598s)
+start given for 1565568410 vertices, 1565568410 entries (808s)
+  sweep 1: 823233432 active, 104327451 raised (1408s)
+  sweep 2: 20104677 active, 8228850 raised (1414s)
+  sweep 3: 2127667 active, 782088 raised (1417s)
+HOLDS: 823233432 vertices, 23396259488 steps, every allowed one, 9 sweeps (2014s) [41.8 GB] (2098s)
+HOLDS (checked in integers, not a Lean proof): every oscillator whose pairs (x, F(x)) on 3 x 3 blocks lie in this set of 94592 has density at most 1/2 + 80776 / 134217728 (2098s)
+exact and checked: density <= 0.500601829 on all

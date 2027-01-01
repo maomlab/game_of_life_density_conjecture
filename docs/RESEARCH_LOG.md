@@ -6439,3 +6439,9 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - Memory: a block of rows peaks at 11.7 GB, of which 0.9 GB is its own and the rest mapped files that all processes share; the program that writes a block takes 2.2 GB. Twenty at a time fit in 140 GB, twenty shards would not: `shard_jobs` 8.
 - Not tried here: the final module (it needs every block).
 
+### 2027-01-01, 06:48: every oscillator has density <= 0.500601829
+
+- Round 7 of all windows with MORE=9e-5: eta = 80776/2^26, every one of 19 917 241 768 rows in integers (5 sweeps, 960 s, largest rises 760, 253, 146 units). `search/marked_check.py` (CLOSED=1, no kept steps): 823 233 432 vertices, 23 396 259 488 steps, 9 sweeps, 2 098 s, 41.8 GB, **HOLDS**. Not in Lean. `results/strip-marked-all-g7-exact`.
+  The distance to 1/2 falls from 0.001057 to 0.000602. Unit `308` is not needed any more.
+- **Growth by 5 % a round** (53 660 windows, 50 000 steps): 14 418 657 rows 0.0000680 / 0.0001318; 15 162 602 rows 0.0000207 / 0.0000631; 15 924 440 rows -0.0000032 / 0.0000201 (KKT 2.3e-5, not closed yet). Going on.
+

@@ -15,7 +15,7 @@ and **the conjecture for period 2** (`oscillator_density_period2`, 2026-12-27, [
 conjecture is proved for the periods 1, 2 and 3, and open for all others. The same bound 0.502217874 holds in Lean for the long-time average of
 **every configuration, periodic or not** (`longtime_density_Osc6`, [`GolDensity/OrbitDensityMarked.lean`](GolDensity/OrbitDensityMarked.lean)).
 
-The best bound for every oscillator is **≤ 0.501056828** ([`results/strip-marked-all-r35-exact`](results/strip-marked-all-r35-exact/), 2026-12-29): an exact certificate in integers, accepted by an
+The best bound for every oscillator is **≤ 0.500601829** ([`results/strip-marked-all-g7-exact`](results/strip-marked-all-g7-exact/), 2027-01-01): an exact certificate in integers, accepted by an
 independent checking program, **not yet by Lean**. In the same sense **the conjecture holds for every oscillator, of any period, whose windows (3×3 block and the same block one generation later) lie in a certain set of 78 282
 of the 94 592** ([`results/strip-marked-78282-exact`](results/strip-marked-78282-exact/), 2027-01-01); for 70 074 of them in Lean.
 
