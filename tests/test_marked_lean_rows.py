@@ -62,3 +62,24 @@ def test_the_first_vertices_get_the_first_numbers(tmp_path):
             for i, r in enumerate((literal(x) for x in text.split(', ')), int(a)):
                 y, i0 = [r >> 16 + 44 * t & (1 << 44) - 1 for t in range(r & 65535)], int(np.searchsorted(k0, k[i]))
                 assert [(int(k[t >> 12]), t & 4095) for t in y] == [(int(k0[int(t) >> 12]), int(t) & 4095) for t in edge[at[i0]:at[i0 + 1]]]
+
+
+@pytest.mark.skipif(not os.path.exists(WORK + '.vedge') or not os.path.exists(os.path.join(ROOT, 'bin', 'marked_lean')), reason='no finished export here')
+@pytest.mark.parametrize('known', [1.0, 0.9])
+def test_a_start_is_only_a_hint(tmp_path, known):
+    """START: potentials that are right need one sweep and come out as they are; where some are missing the search fills them in, and where they are wrong the result is still a set of potentials (the program tests every step)"""
+    for e in ('lgt', 'linf', 'lkind', 'lpay', 'lphi', 'lqt', 'ltab', 'lwm'):
+        os.symlink(f'{WORK}.{e}', tmp_path / f'w.{e}')
+    w, rng = str(tmp_path / 'w'), np.random.default_rng(3)
+    k0, h0 = np.fromfile(WORK + '.vkey', dtype=np.uint64).astype(np.int64), np.fromfile(WORK + '.vh', dtype=np.int64)
+    a, b, have = k0 >> 25, k0 & 0x1FFFFFF, rng.random(len(k0)) < known
+    turn = rng.random(len(k0)) < 0.5                         # either order of the two states
+    key, h = np.where(turn, a << 25 | b, b << 25 | a), -h0
+    if known < 1:
+        h = h + np.where(rng.random(len(h)) < 1e-4, rng.integers(0, 1 << 20, len(h)), 0)
+    np.stack([key, h], axis=1)[have].tofile(tmp_path / 'start')
+    r = subprocess.run([os.path.join(ROOT, 'bin', 'marked_lean'), w, '24', '3000'], check=True, env=dict(os.environ, ROWS='1', START=str(tmp_path / 'start')), stderr=subprocess.PIPE, text=True).stderr
+    assert f'start given for {int(have.sum())} vertices' in r
+    assert np.array_equal(np.fromfile(w + '.vkey', dtype=np.uint64).astype(np.int64), k0)
+    if known == 1:
+        assert 'potentials after 1 sweeps' in r and np.array_equal(np.fromfile(w + '.vh', dtype=np.int64), h0)

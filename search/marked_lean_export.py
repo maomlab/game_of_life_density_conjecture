@@ -263,8 +263,17 @@ def main():
             subprocess.run(['gcc', '-O3', '-march=x86-64-v3', '-fopenmp', '-o', f'{exe}.{os.getpid()}', src[0]], check=True)
             os.replace(f'{exe}.{os.getpid()}', exe)
         return exe
-    exe = program('marked_lean')
-    r = subprocess.run([exe, work, E.get('LOG2CAP', '26'), E.get('MAXSW', '3000')], stdout=subprocess.PIPE, text=True, env={**E, 'ROWS': '1'} if many else None)
+    exe, start = program('marked_lean'), {}
+    if E.get('START'):                                       # START=GRAPH,X: the potentials X.h (csrc/marked_bf.c) on the vertices of GRAPH as a start, in the new numbers; the middle cell is counted one column later here (pay above)
+        g_, x_ = E['START'].split(',')
+        k_, h_ = np.fromfile(g_ + '.key', dtype=np.uint64).astype(np.int64), np.fromfile(x_ + '.h', dtype=np.int64) * scale
+        k_, q_ = (k_ >> 25) & 0x1FFFFFF, k_ & 0x1FFFFFF
+        mid_ = ((inf >> 7) & 1) + ((inf >> 9) & 1) - 1       # of the middle column, from the upper state (inf is in the new order)
+        k_, q_ = new[k_], new[q_]
+        np.stack([k_ << 25 | q_, h_ - D * mid_[k_]], axis=1).tofile(work + '.start')
+        del k_, q_, h_
+        start = {'START': work + '.start'}
+    r = subprocess.run([exe, work, E.get('LOG2CAP', '26'), E.get('MAXSW', '3000')], stdout=subprocess.PIPE, text=True, env={**E, 'START': '', **start, **({'ROWS': '1'} if many else {})})
     print(r.stdout, end='', flush=True)
     r.check_returncode()
     letters = int(r.stdout.split(' letters read')[0].split()[-1])

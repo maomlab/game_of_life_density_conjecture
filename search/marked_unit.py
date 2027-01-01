@@ -43,14 +43,11 @@ def graph(out, table, sector):
 
 
 def hint(g, x, out):
-    """the potentials of the exact stage for search/marked_check.py: by pairs of states, for every vertex and its flip, in its units"""
-    import marked_check as MC
-    T = np.load(g + '.table.npz')
+    """the potentials of the exact stage for search/marked_check.py: by pairs of states, in its units, for every vertex and the same strip upside down, whose states change places.  Until 2027-01-01 the second
+    half had the flips of the two states (m[q], m[k]): mostly no vertices, and a wrong value at the others, half of them too high, which lifts everything behind them (61 871 windows: 52 sweeps, now 1)"""
     key, h = np.fromfile(g + '.key', dtype=np.uint64).astype(np.int64), np.fromfile(x + '.h', dtype=np.int64) * 840
     k, q = (key >> 25) & 0x1FFFFFF, key & 0x1FFFFFF
-    silent = (T['last'] >> 20 & 1) == 1
-    m = MC.check_flip(T['tab'], silent, T['kind'], np.zeros(T['tab'].shape, dtype=np.int64))
-    np.stack([np.concatenate([k << 25 | q, m[q] << 25 | m[k]]), np.concatenate([h, h])], axis=1).tofile(out)
+    np.stack([np.concatenate([key & 0x3FFFFFFFFFFFF, q << 25 | k]), np.concatenate([h, h])], axis=1).tofile(out)
 
 
 def allowed(nv):

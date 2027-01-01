@@ -159,6 +159,17 @@ int main(int argc, char **argv) {
     qsort(V + NF, nv - NF, 8, cmp); ID = malloc(4 * CAP); H = calloc(nv, 8); uint8_t *act = malloc(nv); if (!ID || !H || !act) return 2;
 #pragma omp parallel for
     for (uint64_t i = 0; i < nv; i++) ID[find(V[i])] = (uint32_t)i;
+    if (getenv("START") && *getenv("START")) {                       /* START=file (int64 pairs: a << 25 | b, potential as -h): a start from the exact stage, only a hint; what it does not know begins far below */
+        size_t len; const int64_t *p = map(getenv("START"), "", &len); const int64_t n = len / 16; int64_t low = 0, hit = 0;
+#pragma omp parallel for reduction(min:low)
+        for (int64_t i = 0; i < n; i++) if (p[2 * i + 1] < low) low = p[2 * i + 1];
+        low -= 1LL << 45;
+#pragma omp parallel for
+        for (uint64_t i = 0; i < nv; i++) H[i] = low;
+#pragma omp parallel for reduction(+:hit)
+        for (int64_t i = 0; i < n; i++) { const uint64_t k = pair((uint64_t)p[2 * i] >> 25, (uint64_t)p[2 * i] & 0x1FFFFFF); uint64_t s = slot(k); while (KEY[s] != EMPTY && KEY[s] != k) s = (s + 1) & MASK; if (KEY[s] == k) { H[ID[s]] = p[2 * i + 1]; hit++; } }
+        fprintf(stderr, "start given for %lld vertices of %lld (%.0fs)\n", (long long)hit, (long long)n, now() - t0); munmap((void *)p, len);
+    }
     memset(act, 1, nv); int done = 0;
     for (long sw = 1; sw <= atol(argv[3]) && !done; sw++) {          /* H = -h: H(target) >= H + w */
         int64_t raised = 0;

@@ -6368,3 +6368,19 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - A scratch copy of `search/marked_exact.py` was a link, so unfinished edits were in the main checkout from 01:10 to 01:45. No job had read them (`296` was merging and splitting, nothing else ran from there).
 - The bound from round 7: the integer step was ended by its memory guard (two integer steps at once, 103 GB) after 30 minutes and has begun again.
 
+### 2027-01-01, 04:10: start potentials that never worked; solves that were not settled
+
+- **The independent check never profited from its start.** `hint` in `search/marked_unit.py` gave the potential of a vertex (k, q) also to (m(q), m(k)), m the flip of a state. The same strip upside down is (q, k): both pairs are read with the outer row first. On 61 871 windows 23 636 of the second entries
+  were vertices and 23 240 of these got a wrong value, half of them too high (by up to 1.04), which lifts everything behind them. Corrected: **1 sweep, 0 values raised**, instead of 52 sweeps; same verdict. On 78 282 windows the check had made three sweeps of 130 s with 3.5e8 to 5e8 values raised
+  each; it was ended and begun again. A start is only a hint, so no earlier verdict is touched. (The checks without a fold before 2026-12-31 had half of the vertices at 0, with the same effect.)
+- **The Lean exporter's search takes a start too** (`START=GRAPH,X` in `search/marked_lean_export.py`, `csrc/marked_lean.c`): state numbers of the Lean form, and the middle cell counted one column later, h - D (x + y - 1 of the middle column's middle cell). 61 871 windows: 7 sweeps, all for the vertices that the
+  pruning had taken out. Test: `test_a_start_is_only_a_hint`.
+- **Pruning counts of the independent check on 78 282 windows:** 308 727 431 vertices, 6 156 471 945 steps; after four rounds 283 151 472 and 4 917 157 828, the numbers of `csrc/marked_build.c`.
+- **Does a table at its row limit go on to 0 by merging and splitting alone?** Begun on 53 660 windows at 11.3 M and 13.7 M rows, and ended: the control showed that the fall came largely from the solver. Values (eta / dual), 13.72 M rows, the same table: 8 000 steps 0.00040 / 0.00077 (KKT 3.7e-4); 21 000 steps
+  0.00048 / 0.00047 (KKT 2.1e-5, violation norm 0.05 or more); 48 000 steps 0.00029 / 0.00031; 75 000 steps 0.000295 / 0.000314 (KKT 2.0e-5, violation norm 9.5e-4). So it does not close, and its value is half of what the loop had written down. **Equal eta and dual and a KKT error of 2e-5 do not mean that
+  a solve has settled**: the error divides the violation norm by the norm of the right-hand side, which is in the thousands.
+- `SWAP` (`search/marked_loop.py`) and `FREE` (`search/marked_coarsen.py`): at the limit of the rows a merge frees enough for the next split. Tested, not installed, since its use is not shown.
+- **Unit `296`, round 6:** 3 008 steps on the card in 12 123 s, 13 minutes of 3.4 hours; most stretches ended after 64 steps, with KKT below 1e-5 at a violation norm of 0.25. Its values are probably too high, and its splits are made from points that are not solutions. Being tested on 53 660 windows: the same loop
+  with 40 000 steps a round.
+- An augmented Lagrangian with Newton steps on the active rows for the value itself (scratch only): with a weak proximal term the steps are 1e-5 to 1e-3 of full length, with a strong one they are full but the progress is that of the first-order method. Not pursued for now.
+
