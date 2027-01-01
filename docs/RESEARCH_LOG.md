@@ -6504,4 +6504,7 @@ Question: if the value of all windows follows the power law (11:43), what beside
   - `ties_seed10` from the smallest marked table (`mk90c/g0`, 37 608 states), which has 2 418 394 rows on these windows, solved from nothing, with the ties from the start.
 - **Rule, before the results:** if the earlier start closes at clearly fewer rows (below about 16 M), the loop on all windows is grown again on this node from an early table in steps of 12 % (kept with their points: rounds 22, 25, 30, 35 with 0.95, 1.37, 2.55, 4.80e9 rows), and its
   values are compared with the old loop at equal rows. Otherwise it is grown from round 35. On this node a round of the old loop took 27 to 54 minutes of solving between 6e9 and 2e10 rows.
+- **`ties_seed10` stopped (09:50): its start was not valid.** `marked_check.check_runs` says "a word without a run" for `mk90c/g0` (an old table without `kind`): some strips have no path through it, so a value 0 on it would have meant nothing. `ties_early10`'s table covers every word (87 036 states, at most 2 silent steps in a row).
+  A table that begins a run is now put through `check_runs` first.
+- Smaller valid starts can be made instead by merging: `marked_coarsen.py` only unites states, so every word keeps its run.
 
