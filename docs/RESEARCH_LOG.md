@@ -6330,3 +6330,14 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - **Unit `306`:** `MAXROWS` 8e10 (was 5e10), `LOG2CAP` 33 (2^32 slots take 3.2e9 vertices before pruning; 8e10 rows need about 3.0e9 after it at 26.3 rows a vertex).
 - **Exact stage of 78 282 windows on this node:** stopped at 19:04 after a save (second phase, 89 664 iterations, KKT 76); the bound for all windows from round 7 started at 19:18.
 
+### 2027-01-01, 00:50: unit 296 at its row limit; the bound from round 7 needs more steps, and a value step that fits on the card
+
+- **Unit `296`, round 6:** 44 755 755 657 rows, 1 694 366 579 vertices, 0.0004046 / 0.0004116 on the near rows (KKT 8.3e-6; worst violation on all rows 7.9e-3; no bound). The mark set on 2026-12-31, 11:43 was: below about 0.00045 at 4.5e10 rows speaks for the logarithm. Laws fitted before it: logarithm 0.00035 to 0.00043, power 0.00051 to 0.00055.
+- Refitted (middle of value and dual): six tables from 2.30e10 rows on give 0 at 9.2e10 by the logarithm, the last three at 1.06e11 (rms 4e-7); a power of -0.95 fits all six better (rms 6e-6 against 1.3e-5) and never reaches 0. At 8e10 rows (limit of unit `306`): 0.00008 to 0.00013 by the logarithm, 0.00024 by the power.
+  So the limit of `306` is probably a little short of 0, unless the value falls faster near the end, as on the sets that closed.
+- **Bound from round 7** (19 917 241 768 rows, value 0.000812 / 0.000814): three attempts of 13 000 iterations at eta 0.0009135, 0.0010135, 0.0011135, 1 h 45 min each, none settled. Rows violated by more than 0.01 after each stretch: 887 757, 351 151, 49 458, 261 (first); 854 255, 313 551, 26 027, 32 (second); 820 557, 271 499,
+  17 994, 45 (third; largest violation 0.0148, 20 305 rows above 1e-5). They converge, but each attempt began anew from the same point. Since 00:44 the third goes on from its last state with smaller moves (`session-scripts/g7go.sh`).
+- **The value step (`marked_work.relax`) ran out of the card's memory**: three copies of h as doubles are 19 GB with 7.8e8 vertices. The same would have happened to unit `296` (1.7e9 vertices, 41 GB on a 40 GB card) and to `306`. `slim_relax` keeps one copy as 32-bit numbers.
+- **Unit `302`** ended at 21:14 in its exact stage: after the first round of the second phase 391 625 rows were added, after the second 16 675; the third was running and is saved (21:09). Its next job would go on from there.
+- All partitions of the cluster are DOWN since some time before 00:40; running jobs go on, nothing new starts.
+
