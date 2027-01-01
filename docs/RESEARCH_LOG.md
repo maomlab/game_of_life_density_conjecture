@@ -6476,3 +6476,17 @@ Question: if the value of all windows follows the power law (11:43), what beside
 - **Unit `296`, next job** (started 07:31, new settings): merge before round 8 gives up 4.6 % of the rows for 0.56 % of the value (at the price that followed the slope it was 39 %).
 - **Written down before round 8 is known** (about 4.85e10 rows, from 0.000376 at 4.41e10): the slope of rounds 4 to 6, 0.00048 per factor e, gives 0.00033 there and 0 at 9.4e10 rows. If small steps and long solves make it twice as steep, 0.00028 and 0 at 6.4e10. On 70 074 windows the slope went from 0.0012 to 0.0019 (old loop) to 0.0042 (the two rounds above).
 
+### 2027-01-01, 09:07: 70 074 windows close at 277 million rows instead of 417
+
+| 70 074 windows, same start (186.3 M rows) | old loop: 30 % a round, 8 000 to 16 000 iterations | 12 % a round, 30 000 to 44 000 iterations |
+|---|---|---|
+| round 1 | 244 646 521: about 0.0008 | 208 148 639: 0.0005658 / 0.0007176 |
+| round 2 | 313 991 728: 0.0002726 / 0.0003894 | 225 166 297: 0.0002946 / 0.0003249 |
+| round 3 | 417 262 130: closed | 250 460 685: 0.0001596 / 0.0002055 |
+| round 4 | | **277 382 112: -0.0000502 / -0.0000670, closed** (KKT 1.7e-5, worst violation on all rows 7.7e-4) |
+
+- The loop's criterion, not yet a certificate; the exact stage was begun at 09:08 (`runs/session-scripts/u2exact.sh`, `runs/marked-u2-step12`).
+- Rows at the closing, new against old: 53 660 windows 0.81 (steps of 5 %), 61 871 windows 0.52, 70 074 windows 0.66. So the gain does **not** simply grow with the set, as the entry of 07:17 has it from two sets. The same factors on the forecast of 80 to 105e9 rows for all windows give 42 to 85e9.
+- All three runs started from tables of the old loop. Open: does a start from a smaller table close with fewer rows still? (61 871 windows, from about 30 M rows.) It decides whether `306` should go on from the last table of `296` or from an early one.
+- Unit `296`, round 8: 48 763 230 896 rows, being solved. Unit `310` runs since 08:51: 59 shards and the first blocks passed.
+
